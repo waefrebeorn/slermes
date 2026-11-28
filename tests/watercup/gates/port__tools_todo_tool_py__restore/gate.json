@@ -31,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "DEAD DATA PATH, not a formatting bug. tools/todo_tool.c declares `static TodoItem *_items` and `static int _item_count = 0`, and NOTHING EVER ASSIGNS EITHER: there is no parse-from-JSON in the file and no setter exported anywhere in src/ (checked: no todo_tool_set_items / tdt_add_item / todo_tool_add). So _item_count is permanently 0, and every function that reads the store -- todo_tool_format_for_injection and tdt_normalize_order -- returns from its empty guard on every call. The gate's literal cup was reporting that honestly; what is missing is the store, not the reorder.\n\nTwo further gaps that would surface the moment the store were populated:\n  * TodoItem has NO parent field, so Python's `any(item.get(\"parent\") for item in items)` early return -- nested lists keep authored order because reordering would tear a subtask from its siblings -- cannot be honoured; the C would reorder nested todos that Python deliberately leaves alone;\n  * the reorder itself (shift [pending_index, active_index) right, place active at pending_index) DOES match Python's insert(statuses.index(\"pending\"), pop(active_index)) -- that part is correct.\n\nSo the honest label is REAL_GAP with the missing piece named: a populated store plus the parent guard, and only then is there anything for a gate to compare.",
+  "classification": "UNMEASURED",
+  "relabel_note": "STORE NOW EXISTS, READER STILL UNVERIFIED. tools/todo_tool.c previously had no data path at all (_items NULL, _item_count 0, no setter in src/), so this function could only take its empty branch. todo_tool_set_items() now populates the store from JSON and todo_tool_items_json() exposes the order; _normalize_order is verified against LIVE Python (11/11). This reader has NOT been exercised against Python, so it stays unmeasured rather than assumed fixed by proximity.",
   "previous_classification": "REAL_GAP"
 }

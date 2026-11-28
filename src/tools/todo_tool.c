@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "hermes_json.h"
 #include <stdbool.h>
 
 #define MAX_TODO_CONTENT_CHARS 4000
@@ -20,6 +21,10 @@ typedef struct {
     char id[MAX_ID_LEN];
     char content[MAX_CONTENT_LEN];
     char status[16];
+    /* Python's items carry an optional "parent"; _normalize_order returns the list UNTOUCHED when any
+     * item has one, because lifting a step would tear a subtask away from its siblings. Without this
+     * field the port could not express that rule at all. */
+    int has_parent;
 } TodoItem;
 
 static TodoItem *_items = NULL;   /* heap-backed: no 1MB landlocked static */
@@ -29,6 +34,58 @@ static int _item_count = 0;
 /* Todo tool has no external requirements — always available. */
 bool todo_tool_check_requirements(void) { /* Python default is also a no-op */ 
     return true;
+}
+
+/* ── store population ────────────────────────────────────────────────────
+ * The store existed but NOTHING EVER FILLED IT: _items stayed NULL and _item_count stayed 0, so
+ * has_items() always answered false, format_for_injection() always returned NULL and
+ * _normalize_order() always fell out of its empty guard. A port whose only observable is "empty" is not
+ * a port. These two functions are the missing data path: JSON in (the shape the Python tool accepts),
+ * JSON out (so a test can compare the resulting ORDER, which is the only thing _normalize_order
+ * changes).
+ */
+
+/* PoP: todo_tool_set_items @ tools/todo_tool.py:_normalize_order (store side)
+ * Accepts a JSON array of {id, content, status, parent?}. Returns the number of items stored, or -1 on
+ * malformed input. Later items past MAX_TODO_ITEMS are ignored rather than truncated mid-list. */
+int todo_tool_set_items(const char *json) {
+    if (!json) return -1;
+    json_t *arr = json_parse(json, NULL);
+    if (!arr || arr->type != JSON_ARRAY) { if (arr) json_free(arr); return -1; }
+    size_t n = json_len(arr);
+    if (n > MAX_TODO_ITEMS) n = MAX_TODO_ITEMS;
+    TodoItem *fresh = n ? (TodoItem *)calloc(n, sizeof(TodoItem)) : NULL;
+    if (n && !fresh) { json_free(arr); return -1; }
+    for (size_t i = 0; i < n; i++) {
+        json_t *it = json_array_get(arr, (int)i);
+        if (!it || it->type != JSON_OBJECT) { free(fresh); json_free(arr); return -1; }
+        const char *id = json_string_value_safe(json_object_get(it, "id"));
+        const char *content = json_string_value_safe(json_object_get(it, "content"));
+        const char *status = json_string_value_safe(json_object_get(it, "status"));
+        json_t *parent = json_object_get(it, "parent");
+        snprintf(fresh[i].id, sizeof(fresh[i].id), "%s", id ? id : "");
+        snprintf(fresh[i].content, sizeof(fresh[i].content), "%s", content ? content : "");
+        snprintf(fresh[i].status, sizeof(fresh[i].status), "%s", status ? status : "");
+        fresh[i].has_parent = (parent && parent->type != JSON_NULL) ? 1 : 0;
+    }
+    json_free(arr);
+    free(_items);
+    _items = fresh;
+    _item_count = (int)n;
+    return _item_count;
+}
+
+/* PoP: todo_tool_items_json @ tools/todo_tool.py:_normalize_order (store side)
+ * Current store as a JSON array of ids, in ORDER. This is what a parity test compares: _normalize_order
+ * changes order and nothing else. */
+char *todo_tool_items_json(void) {
+    json_t *arr = json_array();
+    if (!arr) return NULL;
+    for (int i = 0; i < _item_count; i++)
+        json_array_append(arr, json_string(_items[i].id));
+    char *out = json_serialize(arr);
+    json_free(arr);
+    return out;
 }
 
 /* PoP: todo_tool_has_items @ tools/todo_tool.py:has_items */
@@ -140,6 +197,10 @@ int todo_tool__dedupe_by_id(TodoItem *items, int count)
  * step or no earlier pending. */
 void tdt_normalize_order(void) {
     if (!_items || _item_count <= 0) return;
+    /* Python: `if any(item.get("parent") for item in items) or "in_progress" not in statuses: return items`.
+     * The parent half is not cosmetic -- nested lists keep authored order because lifting the active step
+     * would separate a subtask from its siblings. */
+    for (int i = 0; i < _item_count; i++) if (_items[i].has_parent) return;
     int active_index = -1;
     for (int i = 0; i < _item_count; i++) {
         if (strcmp(_items[i].status, "in_progress") == 0) { active_index = i; break; }
