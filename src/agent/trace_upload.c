@@ -49,7 +49,14 @@ static char *_tu_text_block(const char *text, int enabled) {
     size_t n = strlen(js), cap = n * 2 + 16, k = 0;
     char *out = malloc(cap);
     for (size_t i = 0; i < n; i++) {
-        if (k + 8 >= cap) { cap *= 2; out = realloc(out, cap); }
+        if (k + 8 >= cap) {
+            size_t ncap = cap * 2;
+            /* cppcheck memleakOnRealloc: the old block was lost on failure and out[] was then written
+             * through NULL. This function owns out and js, so unwind both. */
+            char *grown = realloc(out, ncap);
+            if (!grown) { free(out); free(js); return NULL; }
+            out = grown; cap = ncap;
+        }
         if ((js[i] == ':' || js[i] == ',') && i + 1 < n && js[i+1] != ' ') {
             out[k++] = js[i]; out[k++] = ' ';
         } else out[k++] = js[i];
@@ -61,7 +68,19 @@ static char *_tu_text_block(const char *text, int enabled) {
 static char *_tu_dump_obj_strings(const json_t *o) {
     size_t cap = 64, k = 0;
     char *out = malloc(cap); out[0] = 0;
-#define _PUSH(str) do { size_t _L = strlen(str); while (k + _L + 2 > cap) { cap *= 2; out = realloc(out, cap); } memcpy(out + k, str, _L); k += _L; out[k] = 0; } while (0)
+/* cppcheck memleakOnRealloc x8 (one per call site): the loop grew `out` by assigning realloc straight
+ * back, so a failed resize lost the buffer and the memcpy wrote through NULL. Grow through a temporary
+ * and abandon the object rather than corrupt it -- the caller already handles a NULL return. */
+#define _PUSH(str) do { \
+    size_t _L = strlen(str); \
+    while (k + _L + 2 > cap) { \
+        size_t _nc = cap * 2; \
+        char *_g = realloc(out, _nc); \
+        if (!_g) { free(out); return NULL; } \
+        out = _g; cap = _nc; \
+    } \
+    memcpy(out + k, str, _L); k += _L; out[k] = 0; \
+} while (0)
     _PUSH("{");
     size_t cnt = json_object_size(o);
     for (size_t i = 0; i < cnt; i++) {
