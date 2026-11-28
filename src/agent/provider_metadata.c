@@ -1673,33 +1673,117 @@ int estimate_tokens_rough_text(const char *text) {
  * Sums char-based tokens + image tokens for a message array.
  * Uses ceiling division: (total_chars + 3) / 4. */
 /* PoP: estimate_messages_tokens_rough @ agent/model_metadata.py:estimate_messages_tokens_rough */
+/* Python PERSISTENCE_ONLY_MESSAGE_FIELDS (16 keys), copied from live Python at edit time. */
+static const char *const PM_PERSISTENCE_ONLY[] = {
+    "_absorbed_message_uids", "_canonical_row", "_db_row_snapshot", "_merged_durable_rows",
+    "_merged_turn_prefix", "_restored_from_store", "_retired_durable_rows", "_row_id",
+    "_submit_row_session_id", "_tool_call_uid", "_tool_call_uids", "_unnamed_durable_rows",
+    "display_kind", "display_metadata", "message_uid", "timestamp", NULL
+};
+static int pm_is_persistence_only(const char *k) {
+    for (int i = 0; PM_PERSISTENCE_ONLY[i]; i++) if (strcmp(k, PM_PERSISTENCE_ONLY[i]) == 0) return 1;
+    return 0;
+}
+static int pm_is_image_type(const char *t) {
+    return t && (strcmp(t, "image") == 0 || strcmp(t, "image_url") == 0 || strcmp(t, "input_image") == 0);
+}
+static json_t *pm_strip_images_in_parts(const json_t *arr) {
+    json_t *out = json_array();
+    if (!out) return NULL;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *part = arr->c.items[i];
+        if (part && part->type == JSON_OBJECT) {
+            const char *t = json_get_str(part, "type", NULL);
+            if (pm_is_image_type(t)) {
+                json_t *ph = json_object();
+                if (!ph) continue;
+                json_set(ph, "type", json_string(t));
+                json_set(ph, "image", json_string("[stripped]"));
+                json_append(out, ph);
+                continue;
+            }
+        }
+        json_append(out, json_copy(part));
+    }
+    return out;
+}
+static json_t *pm_wire_shadow(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return NULL;
+    const char *role = json_get_str(msg, "role", "");
+    const char *sidecar = json_get_str(msg, "api_content", NULL);
+    int sidecar_wins = sidecar && *sidecar && (strcmp(role, "user") == 0 || strcmp(role, "assistant") == 0);
+    const char *rc = json_get_str(msg, "reasoning_content", NULL);
+    int drop_reasoning = rc && *rc;
+    json_t *shadow = json_object();
+    if (!shadow) return NULL;
+    for (size_t i = 0; i < msg->c.count; i++) {
+        const char *k = msg->c.keys ? msg->c.keys[i] : NULL;
+        json_t *v = msg->c.items[i];
+        if (!k) continue;
+        if (pm_is_persistence_only(k)) continue;
+        if (drop_reasoning && strcmp(k, "reasoning") == 0) continue;
+        if (strcmp(k, "api_content") == 0) {
+            if (sidecar_wins) json_set(shadow, "content", json_copy(v));
+            continue;
+        }
+        if (strcmp(k, "content") == 0) {
+            if (sidecar_wins) continue;
+            if (v && v->type == JSON_ARRAY) { json_set(shadow, k, pm_strip_images_in_parts(v)); continue; }
+            if (v && v->type == JSON_OBJECT) {
+                json_t *mm = json_obj_get(v, "_multimodal");
+                if (mm && mm->type == JSON_BOOL && mm->bool_val) {
+                    json_set(shadow, k, json_string(json_get_str(v, "text_summary", "")));
+                    continue;
+                }
+            }
+        }
+        if (strcmp(k, "output") == 0 && v && v->type == JSON_ARRAY) {
+            json_set(shadow, k, pm_strip_images_in_parts(v));
+            continue;
+        }
+        if (strcmp(k, "encrypted_content") == 0) { json_set(shadow, k, json_string("")); continue; }
+        json_set(shadow, k, json_copy(v));
+    }
+    return shadow;
+}
+static int pm_count_images(const json_t *msg) {
+    json_t *c = json_obj_get(msg, "content");
+    if (!c || c->type != JSON_ARRAY) return 0;
+    int n = 0;
+    for (size_t i = 0; i < c->c.count; i++) {
+        json_t *part = c->c.items[i];
+        if (part && part->type == JSON_OBJECT && pm_is_image_type(json_get_str(part, "type", NULL))) n++;
+    }
+    return n;
+}
+
 int estimate_messages_tokens_rough(const json_t *messages) {
     if (!messages || messages->type != JSON_ARRAY) return 0;
+    /* Python (agent/model_metadata.py): estimate_tokens_rough(str(_wire_message_shadow(msg))) per message,
+     * plus images * current_image_token_cost(). This now does exactly that, over the three layers that were
+     * built and verified separately: wire-shadow field rules, cpy_repr_json, estimate_tokens_rough_text.
+     * STILL MISSING, documented rather than assumed: codex_reasoning_replay_tokens(msg) per message, the
+     * charge_stale_thinking=False variant, unpriced replay-field filtering, codex_reasoning_items stripping
+     * and strip_opaque_replay_items(). A message carrying those fields will over-count here. */
     int img_price = 1500;
     {
         json_t *_ic = w8_imagetoken_c457d3_current(NULL);
         if (_ic && _ic->type == JSON_NUMBER) img_price = (int)_ic->num_val;
         if (_ic) json_free(_ic);
     }
-    /* REAL GAP, measured vs live Python -- not parity: Python estimates over str(_wire_message_shadow(msg)),
-     * the message-dict REPR ('{'role': 'user', 'content': 'hello world'}' = 42 chars -> 11 tokens), while
-     * this sums content fields. Measured C 10 / PY 11, C 16 / PY 18 (two messages), C 1526 / PY 1527 (one
-     * image): the deficit grows with message count, so the pre-flight estimate is too small and compaction
-     * fires later than intended. Closing it needs _wire_message_shadow plus CPython's dict repr.
-     * Also missing: codex_reasoning_replay_tokens(msg) and charge_stale_thinking=False. */
-    int total_chars = 0;
-    int image_tokens = 0;
+    int total = 0;
     for (size_t i = 0; i < messages->c.count; i++) {
         json_t *msg = messages->c.items[i];
-        if (!msg || msg->type != JSON_OBJECT) continue;
-        total_chars += estimate_message_chars(msg);
-        /* Python prices each image at current_image_token_cost() (learned, default 1500). This now
-         * reads the ported accessor instead of an inline 1500 -- de-duplication only: with a NULL bound
-         * that accessor returns DEFAULT_COST, so behaviour here is unchanged. */
-        image_tokens += estimate_count_image_tokens(msg, img_price);
+        json_t *shadow = pm_wire_shadow(msg);
+        const json_t *target = shadow ? shadow : msg;
+        char *repr = cpy_repr_json(target);
+        if (repr) { total += estimate_tokens_rough_text(repr); free(repr); }
+        if (shadow) json_free(shadow);
+        total += pm_count_images(msg) * img_price;
     }
-    return ((total_chars + 3) / 4) + image_tokens;
+    return total;
 }
+
 
 /* ---- estimate_request_tokens_rough ---- */
 /* Port of Python model_metadata.estimate_request_tokens_rough().
