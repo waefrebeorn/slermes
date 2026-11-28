@@ -1274,7 +1274,16 @@ char *hermes_cli_tips_get_random_composer_placeholder(void) {
 
 /* PoP: _lock_variants @ hermes_cli/pt_input_extras.py:_lock_variants */
 json_t *hermes_cli_pt_input_extras_lock_variants(const char *modifier) {
-    /* Python: return tuple(modifier + off for off in _LOCK_BIT_OFFSETS) */
-    (void)modifier;
-    return json_new_array();
+    /* Python: return tuple(modifier + off for off in _LOCK_BIT_OFFSETS), offsets (0, 64, 128, 192) --
+     * base, +CapsLock, +NumLock, +both.
+     *
+     * This used to ignore its argument and return an EMPTY array while carrying a PoP comment that named
+     * the Python function, so it read as a finished port in every scan. It is a real implementation now;
+     * the tuple form the callers expect is the json array of the four sums. */
+    static const int offsets[4] = { 0, 64, 128, 192 };
+    int m = modifier ? (int)strtol(modifier, NULL, 10) : 0;
+    json_t *arr = json_new_array();
+    if (!arr) return NULL;
+    for (int i = 0; i < 4; i++) json_array_append(arr, json_new_number((double)(m + offsets[i])));
+    return arr;
 }
