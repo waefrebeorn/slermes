@@ -31,5 +31,7 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
 }

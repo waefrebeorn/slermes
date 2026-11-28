@@ -25,5 +25,7 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "classification": "REAL_GAP",
+  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
 }

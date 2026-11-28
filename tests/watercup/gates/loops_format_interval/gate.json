@@ -13,5 +13,7 @@
     1024.0,
     -2.5
   ],
-  "notes": "Compact human interval (h/m/s assembly, '0s' fallback when empty). C port (hermes_cli/loops_pure.c::loops_format_interval) vs LIVE hermes_cli/loops.py::format_interval. Negative input clamps to 0 on both sides."
+  "notes": "Compact human interval (h/m/s assembly, '0s' fallback when empty). C port (hermes_cli/loops_pure.c::loops_format_interval) vs LIVE hermes_cli/loops.py::format_interval. Negative input clamps to 0 on both sides.",
+  "classification": "REAL_GAP",
+  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
 }

@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "relabel_note": "HARVEST HAZARD: importing this twin arms the gateway shutdown watchdog, which then forces the\ninterpreter to exit mid-sweep (traceback: wc_run.py:1868 -> run_cup_gate). Measured: a 116-gate\nbatch died at gate 4 on gateway_shutdown_watchdog_py__resolve_shutdown_watchdog_delay, losing every\ngate after it. Run this family ONLY with --each-isolated so the exit costs one gate, not the batch."
+  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
+  "classification": "REAL_GAP"
 }
