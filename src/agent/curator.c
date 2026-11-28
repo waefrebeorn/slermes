@@ -7,6 +7,10 @@
  * Port of Python agent/curator.py (1843 lines).
  * State is stored in <hermes_home>/skills/.curator_state as JSON.
  */
+/* shlex.quote port, gated 20/20 against live python (see the shlex_quote gate).
+ * Used here because these mkdir calls go through system(), which adds a shell python's
+ * subprocess list-form never invokes -- an unquoted path is an injection point. */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_curator.h"
 #include "hermes_json.h"
 #include "skill_usage.h"
@@ -215,7 +219,9 @@ __attribute__((used)) static void reports_root(char *buf, size_t sz) {
     snprintf(buf, sz, "%s/logs/curator", home);
     /* Ensure directory exists */
     char mkdir_cmd[2048];
-    snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s 2>/dev/null", buf);
+    char *qbuf = hcsstuck_shlex_quote(buf);
+    snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s 2>/dev/null", qbuf ? qbuf : "");
+    free(qbuf);
     int mkrc = system(mkdir_cmd);
     (void)mkrc;
 }
@@ -448,7 +454,9 @@ void save_state(const curator_state_t *state) {
     if (slash) {
         *slash = '\0';
         char mkdir_cmd[2048];
-        snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s 2>/dev/null", dir);
+        char *qdir = hcsstuck_shlex_quote(dir);
+        snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s 2>/dev/null", qdir ? qdir : "");
+        free(qdir);
         int mkrc = system(mkdir_cmd);
         (void)mkrc;
     }
