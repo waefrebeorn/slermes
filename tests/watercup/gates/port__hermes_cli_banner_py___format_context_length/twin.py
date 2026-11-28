@@ -1,21 +1,12 @@
-"""twin for hermes_cli/banner.py:_format_context_length (thin: shared runtime, cross-OS)."""
+"""twin: hermes_cli.banner._format_context_length, LIVE."""
+import hermes_cli.banner as _mod
 from watercup_twin_runtime import TwinBase
-
-
-
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/banner.py"
     PY_FN = "_format_context_length"
     C_FN = "banner_format_context_length"
-
+    def call(self, inp, inputs, idx=0):
+        return self._fn(int(inp))
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+        c.valstr(result)
+_t=_Twin(); trace=_t.trace; run=_t.run

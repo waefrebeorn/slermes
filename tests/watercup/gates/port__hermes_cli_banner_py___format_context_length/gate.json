@@ -10,20 +10,22 @@
     0,
     1,
     42,
+    999,
+    1000,
     1024,
-    -7
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\banner_pure.c",
-    "src\\hermes_cli\\config_ports.c",
-    "src\\hermes_cli\\config_py_io.c",
-    "src\\hermes_cli\\dashboard_procs.c",
-    "src\\hermes_cli\\web_server_paths.c",
-    "src\\tools\\skills_tool.c"
+    1049,
+    1050,
+    1051,
+    1500,
+    999999,
+    1000000,
+    1048576,
+    1050000,
+    1250000,
+    2500000,
+    2000000,
+    -7,
+    1234567
   ],
   "cflags": [
     "-I",
@@ -38,5 +40,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "extra_src": [
+    "src/hermes_cli/banner_pure.c"
+  ],
+  "relabel_note": "measured MISMATCH, cause in the GATE: the generated harness ran snprintf('%d', result) on a char* return, cupping a truncated pointer. Harness rewritten; fixtures cover the branch boundaries (999/1000/1000000), the 0.05 rounding window (1049/1050/1051), the banker's-rounding exact halves (2500000) and a negative value.",
+  "previous_classification": "REAL_GAP"
 }

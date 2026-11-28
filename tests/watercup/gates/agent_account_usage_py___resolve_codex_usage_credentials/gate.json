@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
+  "relabel_note": "two separate facts. (1) The C body is the pre-computed-answer shape: it parses 'tier\\tstate\\tresult' out of its own argument and echoes the result, so it can never disagree with a harness. (2) A faithful port needs the credential pool, the native runtime resolver and the OAuth singleton store (python: explicit key -> native resolver -> direct pool select), none of which is reachable from argv. So this is a real gap with an impurity boundary, not a measurement that failed and not something a fixture can close.",
+  "previous_classification": "REAL_GAP"
 }

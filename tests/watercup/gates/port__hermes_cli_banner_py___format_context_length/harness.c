@@ -1,32 +1,22 @@
-/* gate: port__hermes_cli_banner_py___format_context_length — traced copy of banner_format_context_length (scalar_multi) */
+/* gate: _format_context_length(tokens) -> display string.
+ *
+ * The previous harness did snprintf("%d", result) on a char* return, so every cup hashed a truncated
+ * POINTER -- the gate could not match a correct port. Values below are the boundaries that decide
+ * between the M branch, the K branch and the bare-int branch, plus the banker's-rounding cases.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern char * banner_format_context_length(long long tokens);
-
+char *banner_format_context_length(long long tokens);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s banner_format_context_length <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("banner_format_context_length");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = banner_format_context_length((long)strtol(argv[i], NULL, 10));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("banner_format_context_length");
+        WCUP_BEGIN("gate");
+        char *r = banner_format_context_length(strtoll(argv[i], NULL, 10));
+        WCUP_VALSTR(r ? r : "");
+        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\n", cup);
+        WCUP_END("gate");
+        if (r) free(r);
     }
     return 0;
 }

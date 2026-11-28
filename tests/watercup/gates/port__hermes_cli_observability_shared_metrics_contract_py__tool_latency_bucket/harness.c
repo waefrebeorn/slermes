@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }    if (_j0) json_free(_j0);
     if (_j1) json_free(_j1);
     char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
+    snprintf(buf, sizeof(buf), "%s", result ? result : "");
     WCUP_VALSTR(buf);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
