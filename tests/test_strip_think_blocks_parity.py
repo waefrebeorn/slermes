@@ -47,11 +47,11 @@ FIXED = [
     "plain text only",
     "orphan </thinking> tag",
     "p<mm:think>hid</mm:think>q",          # mm: namespace -- was unmatchable due to a missing comma
+    "A\n<thinking>unterminated tail",      # unterminated: the leading newline is inside Python's match
 ]
 DIVERGENT = [
     "A<think>hidden</think>B",
     'keep <function name="x">body</function> here',
-    "A\n<thinking>unterminated tail",
 ]
 
 PY_SCRIPT = r'''

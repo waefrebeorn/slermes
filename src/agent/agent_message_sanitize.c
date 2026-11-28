@@ -52,8 +52,14 @@ static const char *STRIP_CLOSE[] = {
 /* Additional tool-call XML blocks to strip (Gemma-style inline tool calls) */
 #define TOOLCALL_TAG_COUNT 6
 static const char *TOOLCALL_TAGS[] = {
+    /* LIVE Python _TOOL_CALL_TAG_NAMES = tool_call, tool_calls, tool_result, function_call,
+     * function_calls, toolcall -- bare "function" is NOT in the ungated list: Python gates it on a block
+     * boundary AND a name= attribute, so prose like "keep <function name="x">body</function>" survives.
+     * This table stripped every <function ...> block wherever it appeared, corrupting visible text.
+     * KNOWN GAP: the gated bare-<function> stripper is not implemented here yet, so a real boundary-anchored
+     * function block is left in place where Python removes it. Under-stripping beats corrupting prose. */
     "tool_call", "tool_calls", "tool_result",
-    "function_call", "function_calls", "function"
+    "function_call", "function_calls", "toolcall"
 };
 
 /* Case-insensitive match at position pos */
@@ -204,6 +210,10 @@ char *strip_think_blocks(const char *text) {
                 }
             }
             if (found) {
+                /* Python's unterminated pattern is (?:^|\n)[ \t]*<tag\b[^>]*>.*$ -- the leading newline
+                 * is INSIDE the match, so it disappears with the block. This walk had already copied that
+                 * newline out, leaving "A\n" where Python yields "A". Drop it. */
+                if (out3_pos > 0 && out3[out3_pos - 1] == '\n') out3_pos--;
                 break;  /* strip remaining */
             }
             out3[out3_pos++] = out[src3_pos++];
