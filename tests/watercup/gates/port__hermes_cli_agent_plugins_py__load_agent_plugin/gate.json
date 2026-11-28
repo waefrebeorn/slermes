@@ -35,5 +35,5 @@
   ],
   "classification": "UNMEASURED",
   "previous_classification": "PORTED",
-  "relabel_note": "MEASURED: BUILD FAIL -- the harness does not compile, so this gate cannot have been green. Two defects: (a) every cup it emits is a LITERAL (WCUP_VALSTR of a string/int constant), so no fixture could ever change the answer; (b) the harness is stale against the port's signature -- for example banner_compute_git_banner_state is called with 0 arguments where the port takes (char *out_json, size_t out_sz), giving 'too few arguments to function'. A compiling harness that also derives its cups from the real return value is required before this can carry any verdict."
+  "relabel_note": "NOT ARGV-GATEABLE: ap_load_agent_plugin(root, out_json, out_sz) takes a plugin ROOT and reads plugin.json (plus skill files) from disk; LIVE Python does the same through pathlib. Needs a fixture tree, not an argv value. Its old harness also did not compile and emitted literal cups.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups "
 }

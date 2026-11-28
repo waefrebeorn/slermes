@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "REAL_GAP",
   "previous_classification": "PORTED",
-  "relabel_note": "MEASURED: BUILD FAIL -- the harness does not compile, so this gate cannot have been green. Two defects: (a) every cup it emits is a LITERAL (WCUP_VALSTR of a string/int constant), so no fixture could ever change the answer; (b) the harness is stale against the port's signature -- for example banner_compute_git_banner_state is called with 0 arguments where the port takes (char *out_json, size_t out_sz), giving 'too few arguments to function'. A compiling harness that also derives its cups from the real return value is required before this can carry any verdict."
+  "relabel_note": "REAL_GAP, not measurable from argv. The port is a STUB: ap_validate_manifest() builds root+\"/plugin.json\" and returns ap_read_json_object()'s output -- it performs NONE of the validation LIVE Python does (reject non-file/outside-root plugin.json, drop and report unknown top-level fields, require PLUGIN_SCHEMA_V1, enforce the 1..64-char name against _PLUGIN_NAME_RE, check version/description/homepage/repository/license). Gating it needs a fixture DIRECTORY containing a plugin.json per case, which argv cannot supply.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups "
 }
