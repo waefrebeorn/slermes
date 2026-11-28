@@ -205,6 +205,12 @@ void ap_expand(const char *value, const char *plugin_root, const char *data_root
      * a data root, so a manifest using the data placeholder was passed through with the placeholder intact
      * and the caller then resolved a literal "${PLUGIN_DATA}/..." path. It also had no callers, which is
      * why nothing caught it.
+     *
+     * WIRING STATE, re-checked: it STILL has exactly one caller -- a gate harness under
+     * tests/watercup/gates/port__hermes_cli_agent_plugins_py___expand/. No production path calls it, so
+     * manifest placeholder expansion is verified against Python (8/8) but NOT wired into anything. That is
+     * the real remaining gap here: a correct function nobody calls. Whatever wires the manifest loader must
+     * pass BOTH the plugin root and the per-plugin data root -- do not "fix" this by passing one for both.
      */
     if (!value) { if (out_sz) out[0] = '\0'; return; }
     static const struct { const char *tok; size_t len; } toks[] = {
