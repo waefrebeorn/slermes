@@ -152,7 +152,12 @@ int credential_pool_tick(credential_pool_t *pool);
 
 /* === Credential persistence sanitization (AG29) === */
 bool is_borrowed_credential_source(const char *source, const char *provider_id);
-json_node_t *sanitize_borrowed_credential_payload(const json_node_t *payload, const char *provider_id);
+/* Returns SERIALIZED JSON as char* -- the canonical contract in include/credential_persistence.h.
+ * This header previously declared the SAME function as returning json_node_t*, which is why a second,
+ * divergent implementation existed in credential_pool_persistence.c (strcasecmp, no whitespace strip,
+ * unlike Python's str(source).strip().lower()) and why the two collided at link time. One name, one
+ * signature, one implementation. */
+char *sanitize_borrowed_credential_payload(const json_t *payload, const char *provider_id);
 
 /* Serialize one credential_entry_t to its disk-safe JSON object (port of
  * Python CredentialEntry.to_dict() — runs sanitize_borrowed_credential_payload).
