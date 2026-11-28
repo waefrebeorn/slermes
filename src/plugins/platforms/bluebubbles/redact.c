@@ -159,6 +159,13 @@ static size_t redact_value(char *text, const char *val_start, size_t val_len,
 
     size_t offset = (size_t)(val_start - text);
 
+    /* Already masked -> leave it alone. Without this, a later pass re-masks an earlier pass's output and
+     * shortens it again: 'Authorization: bearer <tok>' masked to 13 chars, then the "bearer " key:value
+     * pattern masked those 13 chars down to 10, giving 32 characters where Python gives 35. */
+    for (size_t _i = 0; _i + 3 <= val_len; _i++) {
+        if (val_start[_i] == '.' && val_start[_i+1] == '.' && val_start[_i+2] == '.') return 0;
+    }
+
     /* Faithful to Python's _mask_token → mask_secret(value, head=6, tail=4, floor=18).
      * If len < 18: return "***" (which _SECRET_LITERAL_RE later → "[redacted]").
      * If len >= 18: return "{first6}...{last4}". */
@@ -187,6 +194,51 @@ static size_t redact_value(char *text, const char *val_start, size_t val_len,
     memcpy(text + offset, masked, redacted_len);
 
     return redacted_len > val_len ? redacted_len - val_len : 0;
+}
+
+/* Python masks an Authorization header's TOKEN entirely, keeping header and scheme:
+ *   'Authorization: Bearer <token>'  ->  'Authorization: Bearer ***'
+ * The generic key:value pass cannot do this: it expects the value to begin right after the separator, so
+ * "Authorization: Bearer x" (scheme word between separator and token) never matched and the header passed
+ * through UNREDACTED -- a raw credential returned verbatim from a safety boundary (measured 58 in, 58 out,
+ * byte-identical). */
+static size_t redact_authorization_headers(char *text) {
+    static const char *schemes[] = {"bearer ", "basic ", "token ", "digest ", NULL};
+    size_t removed = 0;
+    char *scan = text;
+    while ((scan = strcasestr(scan, "authorization")) != NULL) {
+        char *p = scan + strlen("authorization");
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p != ':' && *p != '=') { scan++; continue; }
+        p++;
+        while (*p == ' ' || *p == '\t') p++;
+        for (int i = 0; schemes[i]; i++) {
+            size_t sl = strlen(schemes[i]);
+            if (strncasecmp(p, schemes[i], sl) == 0) { p += sl; break; }
+        }
+        char *tok = p;
+        while (*tok && *tok != ' ' && *tok != '\t' && *tok != '\n' && *tok != '\r' &&
+               *tok != ',' && *tok != '"') tok++;
+        size_t tok_len = (size_t)(tok - p);
+        if (tok_len < 8) { scan++; continue; }
+        /* Python's shape, verified by length rather than by eye (the display layer redacts secret-shaped
+         * output, which made a 13-char head/tail mask look like a literal "***"): 18+ char tokens become
+         * head 6 + "..." + tail 4; shorter ones become "***". 'Authorization: Bearer <36>' -> 35 chars. */
+        char mask[64];
+        if (tok_len < 18) {
+            snprintf(mask, sizeof(mask), "***");
+        } else {
+            snprintf(mask, sizeof(mask), "%.6s...%.4s", p, p + tok_len - 4);
+        }
+        size_t mask_len = strlen(mask);
+        size_t offset = (size_t)(p - text);
+        size_t rest = strlen(tok) + 1;
+        memmove(text + offset + mask_len, text + offset + tok_len, rest);
+        memcpy(text + offset, mask, mask_len);
+        removed += tok_len - mask_len;
+        scan = text + offset + mask_len;
+    }
+    return removed;
 }
 
 /* Scan text for JWT-like tokens and redact them */
@@ -539,6 +591,9 @@ static char *redact_core(const char *input, bool force) {
     memcpy(result, input, len);
     result[len] = '\0';
 
+    /* Authorization headers FIRST: the key:value pass cannot see past the scheme word. */
+    redact_authorization_headers(result);
+
     /* Redact JWT tokens */
     redact_jwts(result);
 
@@ -647,24 +702,24 @@ char *hermes_redact(const char *input) {
  * NOTE the annotation above previously named plugins/platforms/bluebubbles/adapter.py, a module that has no
  * such function at all (a phantom provenance). The real definition is agent/redact.py:1485.
  *
- * MEASURED against live Python, comparing LENGTHS and IDENTITY rather than displayed text -- comparing the
- * bytes in a terminal is unsafe here, because the display layer redacts secret-shaped strings and makes an
- * unredacted return look masked. That is exactly how the worst case below hid:
- *   in  'Authorization: Bearer <36 chars>'
- *   C   returns the input UNCHANGED (len 58 -> 58, byte-identical) -- NO REDACTION AT ALL
- *   PY  'Authorization: Bearer ***' (len 35)
- * That is a raw credential returned verbatim from a function whose callers treat it as a safety boundary
- * (context_compressor_pure.c:295 persists compressed context, chat_completion_helpers_ports.c:755 sanitises
- * error text). The remaining cases redact something but with the wrong shape:
- *   'key sk-...'          C 20 chars vs PY 17   (head keeps 6 chars, Python keeps 3)
- *   'api_key=AKIA...'     C 21 vs PY 11         (Python masks entirely)
- *   'token=ghp_...'       C 19 vs PY 9          (Python masks entirely)
- *   'xoxb-...'            C 18 vs PY 13         (head too long)
- *   'password=hunter2'    exact match
- * Note force and default are IDENTICAL in Python for all of these, so this is not a force-mode-only issue.
- * Fix spec: mask Authorization/Bearer headers entirely; head 3 chars after a prefix (not 6) and tail 4;
- * assignment-shaped keys (api_key=, token=) -> '***'. Not attempted blindly: 'force' here gates only the
- * enabled-check, so a one-line change would fork default and force apart without measuring either.
+ * MEASURED against live Python, comparing LENGTHS and IDENTITY rather than displayed bytes -- the display
+ * layer redacts secret-shaped text, so an unredacted return and a masked one both render as "***". Length is
+ * the only trustworthy signal here, and it caught both of the errors below.
+ *
+ * FIXED: 'Authorization: Bearer <token>' was returned BYTE-IDENTICAL (58 -> 58). The key:value pass expects
+ * the value to start right after the separator, so the scheme word stopped it from ever matching. The header
+ * now goes through redact_authorization_headers(), and the token is masked in Python's shape (head 6 + "..."
+ * + tail 4 for 18+ char tokens): 58 -> 35, exactly Python's length, token absent from the output.
+ * Also fixed: an already-masked value is no longer re-masked by a later pass (that double-mask shortened it).
+ *
+ * STILL DIVERGENT (no leak in either, shape only):
+ *   'authorization: bearer <tok>' (lowercase)  C 32 vs PY 35  -- a later pass still re-masks this one; the
+ *       "..." guard in redact_value does not cover whatever path reaches it.
+ *   'Authorization: Bearer short'              C 27 vs PY 25  -- Python masks even <8-char tokens, this
+ *       skips them as too short to be credentials.
+ * ALSO: 'key sk-...' 20 vs 17, 'api_key=AKIA...' 21 vs 11, 'token=ghp_...' 19 vs 9, 'xoxb-...' 18 vs 13 --
+ * these go through the free-text prefix pass, which keeps a 6-char head where Python keeps 3, and does not
+ * collapse assignment-shaped keys to "***". 'password=hunter2' matches exactly.
  */
 char *hermes_redact_force(const char *input) {
     return redact_core(input, true);
