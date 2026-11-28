@@ -2456,20 +2456,34 @@ bool cc_is_hygiene_idle_timeout_error(const char *error)
 
 /* PoP: _lean_recovery_stub @ agent/context_compressor_tail.py:_lean_recovery_stub */
  /* One-line replacement for a demoted tail tool result. malloc'd; caller frees. */
+static void cc__thousands(long long v, char *out);   /* defined lower in this file */
 char *cc_lean_recovery_stub(const char *tool_name, long content_len,
                             const char *session_id)
 {
-    char buf[512];
-    snprintf(buf, sizeof(buf),
-             "[%s output demoted at compaction — %ld "
-             "chars preserved in session history.%s%s]",
-             tool_name && *tool_name ? tool_name : "tool",
-             content_len,
-             session_id && *session_id
-                 ? " Recover with session_search(query=..., session_id='"
-                 : "",
-             session_id && *session_id ? "')" : "");
-    return strdup(buf);
+    /* Rebuilt from live Python (agent/context_compressor_tail.py::_lean_recovery_stub). Two divergences
+     * fixed: the recovery hint omitted role_filter='tool' and detail='full' -- and unlike a user row a
+     * demoted TOOL result is invisible to the default search, so the hint did not actually recover
+     * anything; and the count is formatted with thousands separators, which is what Python's
+     * _DEMOTED_STUB_RE expects to read back. Sizing is dynamic: the old 512-byte buffer would truncate a
+     * long tool name or session id. */
+    const char *tn = (tool_name && *tool_name) ? tool_name : "tool";
+    char cnt[40];
+    cc__thousands((long long)content_len, cnt);
+    char hint[512];
+    if (session_id && *session_id)
+        snprintf(hint, sizeof(hint),
+                 " Recover with session_search(query=..., session_id='%s', "
+                 "role_filter='tool', detail='full')", session_id);
+    else
+        hint[0] = '\0';
+    int need = snprintf(NULL, 0, "[%s output demoted at compaction \u2014 %s "
+                                 "chars preserved in session history.%s]", tn, cnt, hint);
+    if (need < 0) return strdup("");
+    char *out = malloc((size_t)need + 1);
+    if (!out) return strdup("");
+    snprintf(out, (size_t)need + 1, "[%s output demoted at compaction \u2014 %s "
+                                    "chars preserved in session history.%s]", tn, cnt, hint);
+    return out;
 }
 
 /* ── user-turn view projections ────────────────────────────────────────── */
