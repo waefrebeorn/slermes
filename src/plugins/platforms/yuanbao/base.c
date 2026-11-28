@@ -1181,8 +1181,14 @@ char *pb_thread_metadata_for_source(const char *thread_id, const char *reply_anc
         /* fix trailing quote */
         size_t n = strlen(out);
         if (n > 1 && out[n-1] == '}') out[n-1] = '\0';
-        out = realloc(out, strlen(out) + 2);
-        strcat(out, "\"}");
+        {
+            size_t need = strlen(out) + 2;
+            char *grown = realloc(out, need);
+            /* cppcheck memleakOnRealloc + null deref: the old block was lost on failure and the
+             * following strcat wrote through NULL */
+            if (!grown) { out = NULL; }
+            else { out = grown; strcat(out, "\"}"); }
+        }
     }
     return out ? out : strdup("{}");
 }

@@ -124,7 +124,24 @@ char *activesess_summarize_holders(const char *arg) {
             if (strcmp(surfaces[i], p) == 0) { counts[i]++; found = 1; break; }
         }
         if (!found) {
-            if (n >= cap) { cap *= 2; surfaces = realloc(surfaces, cap*sizeof(char*)); counts = realloc(counts, cap*sizeof(int)); }
+            if (n >= cap) {
+                /* cppcheck (--platform=unix64) flagged the original as memleakOnRealloc: assigning
+                 * realloc() straight back loses the old block on failure AND leaves a NULL that the
+                 * next statement dereferences. Grow through temporaries and stop collecting if the
+                 * allocation cannot be made -- the phrase is still rendered from what we have. */
+                size_t ncap = cap * 2;
+                char **nsurf = realloc(surfaces, ncap * sizeof(char *));
+                int *ncounts = realloc(counts, ncap * sizeof(int));
+                if (!nsurf || !ncounts) {
+                    /* one may have succeeded: keep that capacity so nothing leaks, then stop growing */
+                    if (nsurf) { surfaces = nsurf; }
+                    if (ncounts) { counts = ncounts; }
+                    break;
+                }
+                surfaces = nsurf;
+                counts = ncounts;
+                cap = ncap;
+            }
             surfaces[n] = strndup(p, len);
             counts[n] = 1;
             n++;

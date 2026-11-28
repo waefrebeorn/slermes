@@ -1,11 +1,13 @@
 """twin: hermes_cli.gateway._systemctl_cmd, LIVE.
 
-Measured on this host: the FALSY branch is not measurable at all. python does
-`if not system: _ensure_user_systemd_env()`, and that helper calls os.getuid(), which Windows does not
-have -- so the reference raises AttributeError for system=False/""/0. Only the truthy branch runs, and it
-returns one constant list, so no fixture set can discriminate. The runner reports this as
-NON-DISCRIMINATING, which is the honest verdict: the C truthiness fix is correct but unprovable here.
+The falsy branch calls _ensure_user_systemd_env() -> os.getuid(), which Windows lacks, so without the
+shim the reference raises and only the truthy branch is reachable. posix_shim installs getuid/geteuid
+returning 1000 -- the value is not part of this function's contract beyond "not root"; what it buys is
+that the USER branch becomes reachable, which is the branch the C port had wrong.
 """
+from posix_shim import install_posix_shim
+install_posix_shim()
+
 import json as _j
 import hermes_cli.gateway as _mod
 from watercup_twin_runtime import TwinBase

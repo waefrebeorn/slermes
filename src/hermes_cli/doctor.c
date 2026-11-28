@@ -341,10 +341,10 @@ char *doctor_sqlite_upgrade_hint(const char *install_method) {
     const char *fmt = "(%s; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)";
     size_t len = snprintf(NULL, 0, fmt, action ? action : "") + 1;
     char *result = malloc(len);
-    if (result && action)
-        snprintf(result, len, fmt, action);
+    if (!result) { free(action); return strdup(""); }
+    if (action) snprintf(result, len, fmt, action);
     free(action);
-    return result ? result : strdup("");
+    return result;
 }
 
 /* === merged from port_doctor.c === */

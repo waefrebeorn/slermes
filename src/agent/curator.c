@@ -778,7 +778,9 @@ int parse_structured_summary(const char *llm_final,
 
     /* Extract YAML body */
     size_t body_len = (size_t)(end - start);
-    if (body_len == 0 || body_len > 8192) return 0;
+    /* cppcheck (--platform=unix64): the old guard allowed body_len == 8192 and then wrote the NUL at
+     * yaml_body[8192] -- one byte past a 8192-element array. Reject that size instead of overflowing. */
+    if (body_len == 0 || body_len >= 8192) return 0;
 
     char yaml_body[8192];
     memcpy(yaml_body, start, body_len);
@@ -936,7 +938,14 @@ size_t agent_curator_cron_referenced_skills(char ***out_names) {
                 int dup = 0;
                 for (size_t d = 0; d < count; d++) if (strcmp(names[d], cleaned) == 0) { dup = 1; break; }
                 if (dup) { free(cleaned); continue; }
-                if (count == cap) { cap = cap ? cap*2 : 8; names = realloc(names, cap*sizeof(char*)); }
+                if (count == cap) {
+                    size_t ncap = cap ? cap * 2 : 8;
+                    char **grown = realloc(names, ncap * sizeof(char *));
+                    /* cppcheck: assigning realloc straight back loses the array on failure and the next
+                     * line then writes through a NULL. Stop growing, keep what was collected. */
+                    if (!grown) break;
+                    names = grown; cap = ncap;
+                }
                 names[count++] = cleaned;
             }
         }

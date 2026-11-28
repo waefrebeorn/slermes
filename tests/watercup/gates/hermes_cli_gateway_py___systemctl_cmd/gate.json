@@ -8,10 +8,14 @@
   "py_fn": "_systemctl_cmd",
   "inputs": [
     "true",
-    "1",
+    "false",
+    "",
     "hello",
+    "0",
+    "null",
     "yes",
-    "TRUE"
+    "TRUE",
+    "1"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "the C truthiness rule WAS wrong and is now fixed (it accepted only '1'/'true', while python's `if not system` treats any non-empty non-false value as system scope -- 'hello' and even the fixture text 'True' took the user branch in C). But this gate cannot PROVE that fix on this host: the falsy branch calls _ensure_user_systemd_env() -> os.getuid(), which Windows lacks, so the reference raises AttributeError for False/''/0, and the truthy branch returns one constant ['systemctl']. Hence STUB_GATE with the reason, not PORTED. The behaviour is verifiable only on a posix host.",
-  "previous_classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "relabel_note": "re-measured with tests/watercup/posix_shim.py: the falsy branch needs os.getuid(), which Windows lacks, so the reference used to raise and only the constant truthy branch was reachable. The shim supplies getuid/geteuid = 1000 (any non-zero value; this function only tests truthiness and _runtime_dir_is_ours still answers False here, so the branch leaves os.environ alone). That makes the USER branch reachable -- the branch the C had wrong, since it accepted only '1'/'true' as system scope while python treats every non-empty non-false value as system scope.",
+  "previous_classification": "STUB_GATE"
 }

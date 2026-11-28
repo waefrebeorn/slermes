@@ -198,8 +198,12 @@ char *cub_prune_old(const char *backups_dir, long keep) {
     struct dirent *e;
     while ((e = readdir(d)) != NULL) {
         if (e->d_name[0] == '.') continue;
-        names = realloc(names, (size_t)(count + 1) * sizeof(char *));
-        if (!names) break;
+        {
+            char **grown = realloc(names, (size_t)(count + 1) * sizeof(char *));
+            /* cppcheck memleakOnRealloc: the old array was lost whenever the resize failed */
+            if (!grown) break;
+            names = grown;
+        }
         names[count++] = strdup(e->d_name);
     }
     closedir(d);
@@ -282,8 +286,12 @@ char *cub_list_backups(void) {
     struct dirent *e;
     while ((e = readdir(d)) != NULL) {
         if (e->d_name[0] == '.') continue;
-        names = realloc(names, (size_t)(count + 1) * sizeof(char *));
-        if (!names) break;
+        {
+            char **grown = realloc(names, (size_t)(count + 1) * sizeof(char *));
+            /* cppcheck memleakOnRealloc: the old array was lost whenever the resize failed */
+            if (!grown) break;
+            names = grown;
+        }
         names[count++] = strdup(e->d_name);
     }
     closedir(d);
@@ -481,8 +489,10 @@ char *cub_unstage(unstage_move_t *moved, int n_moves) {
                 size_t name_len = strlen(name);
                 size_t need = strlen(failed_buf) + name_len + 4; /* ,"" */
                 if (need > failed_cap) {
-                    failed_cap = need * 2;
-                    failed_buf = realloc(failed_buf, failed_cap);
+                    size_t ncap = need * 2;
+                    char *grown = realloc(failed_buf, ncap);
+                    if (!grown) break;      /* cppcheck: the next strcat would deref NULL */
+                    failed_buf = grown; failed_cap = ncap;
                 }
                 if (failed_count > 0) strcat(failed_buf, ",");
                 strcat(failed_buf, "\"");
