@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PARTIAL",
-  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: 5 of its cups diverge from LIVE Python, on fixtures that do discriminate."
+  "classification": "UNMEASURED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "WRONG INSTRUMENT, not a port defect. get_random_tip is `t(random.choice(tip_keys())) if keys else \"\"` -- non-deterministic by design. An equality cup can never match it: LIVE Python re-rolls on every fixture, which is visible in the run itself (each of the five fixtures produced a different PY cup), and the C answered one constant.\n\nWhat WOULD be measurable is the contract, not the value: the result must be '' when the catalog is empty and otherwise a member of tip_keys() for the active language. That needs a membership-style gate -- a different cup type -- so this is recorded rather than faked with a fixed seed, which would only pin the test to one draw."
 }

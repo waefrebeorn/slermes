@@ -8,10 +8,9 @@
   "py_fn": "icon_path",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_rb79viho.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_r32gtrcr.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_hgd7vq7v.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_myg2my28.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_j25p2d4s.txt"
+    "/home/wubu/.hermes/profiles/null/cache/scratch/",
+    "/",
+    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_rb79viho.txt"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Harness/twin now agree on a stated separator policy: the twin compares Path results with as_posix(), because str(Path) uses the HOST separator and live Python on Windows answered '\\home\\wubu\\...\\icon.png' while the C (a POSIX join, in a Linux-only module producing a .desktop path) answered '/home/wubu/.../icon.png'.\n\nThe C also dropped a redundant separator the way pathlib does: '/x/' + apps is '/x/apps' and '/' + apps is '/apps', where the old '%s/apps/...' produced '//apps' for the root and doubled the slash for a trailing one. Fixtures now include both of those shapes, which the original five did not exercise at all."
 }

@@ -66,8 +66,14 @@ char *lde_desktop_entry_path(void) {
 /* PoP: lde_icon_path @ hermes_cli/linux_desktop_entry.py:icon_path */
 char *lde_icon_path(const char *project_root) {
     if (!project_root) return NULL;
+    /* Python is `project_root / "apps" / "desktop" / "assets" / "icon.png"`, and pathlib drops a
+     * redundant separator: Path("/x/")/"apps" is "/x/apps", Path("/")/"apps" is "/apps". Concatenating
+     * "%s/apps/..." doubled the slash whenever the caller passed a trailing one, and produced "//apps"
+     * for the filesystem root. */
+    size_t n = strlen(project_root);
+    const char *sep = (n > 0 && project_root[n - 1] == '/') ? "" : "/";
     char *out = NULL;
-    asprintf(&out, "%s/apps/desktop/assets/icon.png", project_root);
+    if (asprintf(&out, "%s%sapps/desktop/assets/icon.png", project_root, sep) < 0) return NULL;
     return out;
 }
 
