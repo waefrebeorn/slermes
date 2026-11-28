@@ -54,6 +54,7 @@ static char *md_pad_to_width(const char *s, int target)
     int pad = target - w;
     if (pad < 0) pad = 0;
     char *out = malloc(strlen(s) + (size_t)pad + 1);
+    if (!out) return NULL;
     strcpy(out, s);
     for (int i = 0; i < pad; i++) strcat(out, " ");
     return out;
@@ -68,6 +69,7 @@ static md_row_t md_split_table_row(const char *row)
     size_t len = strlen(row);
     while (len > 0 && (row[len-1] == ' ' || row[len-1] == '\t' || row[len-1] == '\r')) len--;
     char *s = malloc(len + 1);
+    if (!s) return r;                 /* empty row: cells==NULL is this function's no-row answer */
     memcpy(s, row, len); s[len] = '\0';
     if (len > 0 && s[0] == '|') { memmove(s, s + 1, len); s[--len] = '\0'; }
     if (len > 0 && s[len-1] == '|') s[--len] = '\0';
@@ -138,6 +140,7 @@ static bool md_looks_like_table_row(const char *row)
 static char *md_hard_break(const char *word, int width)
 {
     char *buf = malloc(strlen(word) + 1);
+    if (!buf) return NULL;
     buf[0] = '\0';
     int bw = 0;
     for (const char *p = word; *p; p++) {
