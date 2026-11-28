@@ -941,7 +941,10 @@ char *coding_context_project_facts(const char *root)
     }
 
     if (nm) {
-        len += (size_t)snprintf(line, sizeof(line), "- Project: %s%s%s",
+        /* four segments: manifests, optional " (", the package managers, optional ")". The format
+         * listed three %s for four arguments (cppcheck wrongPrintfScanfArgNum), so the closing paren
+         * was silently dropped from every project line. */
+        len += (size_t)snprintf(line, sizeof(line), "- Project: %s%s%s%s",
             manifests, npm ? " (" : "", npm ? pms : "", npm ? ")" : "");
         size_t need = len + strlen(line) + 2;
         if (need >= cap) { cap = need + 64; char *nb = realloc(out, cap); if(!nb){free(out);return NULL;} out = nb; }
@@ -1947,6 +1950,7 @@ const char *coding_ctx_mode(json_t *config) {
             }
         }
     }
+    if (!raw) raw = "auto";   /* defensive: every assignment above is non-NULL, but the loop derefs it */
     static char mode[64];
     size_t i = 0;
     for (; raw[i] && i < sizeof(mode) - 1; i++)
