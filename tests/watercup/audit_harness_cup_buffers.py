@@ -97,9 +97,13 @@ def main() -> int:
     print(f"harnesses scanned: {scanned}")
     for key in ("AT_RISK", "UNKNOWN", "EXEMPT"):
         print(f"  {key:8s} {verdicts[key]}")
-    print(f"\nAT_RISK harnesses hash a string through a buffer smaller than {SAFE_MIN} B.")
+    print(f"\nAT_RISK harnesses hash a value through a buffer smaller than {SAFE_MIN} B.")
     print("A value longer than its buffer is compared as a PREFIX -- a gate that cannot pass.")
-    print("This is exposure, not proof: most values are short and fit.\n")
+    print("EXPOSURE ONLY. This tool does not know what the port will return, and a probe of the three")
+    print("smallest cases found NO truncation: char mb[2] holding a '0'/'1' flag, char v[8] holding")
+    print('"False", and char v[4] holding "%d" of a 0/1 boolean are all safe by construction.')
+    print("The only CONFIRMED case so far is focus_view (buf[32] on a ~100-char message). Treat this")
+    print("list as 'check these first', never as a count of broken gates.\n")
     print("smallest buffers first:")
     for size, name, buf in at_risk[:15]:
         print(f"  {size:4d} B  {name}  ({buf})")
