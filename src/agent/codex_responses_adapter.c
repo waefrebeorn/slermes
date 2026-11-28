@@ -120,6 +120,7 @@ char *neutralize_harmony_tokens(const char *text) {
     size_t clen = o;
     size_t cap = clen * 3 + 16;
     char *out = malloc(cap);
+    if (!out) { free(clean); return NULL; }
     size_t w = 0;
     for (size_t i = 0; i < clen; ) {
         size_t end;
@@ -321,6 +322,7 @@ char *deterministic_call_id(const char *fn_name, const char *arguments,
              arguments ? arguments : "", index);
     char *hex = crypto_md5_hex((const unsigned char *)seed, strlen(seed));
     char *out = malloc(32);
+    if (!out) { free(hex); return NULL; }
     snprintf(out, 32, "call_%s", hex ? hex : "000000000000000000000000");
     free(hex);
     return out;
@@ -336,6 +338,7 @@ char *clamp_responses_call_id(const char *call_id) {
     char hex[CRYPTO_SHA256_LEN * 2 + 1];
     to_hex(digest, CRYPTO_SHA256_LEN, hex);
     char *out = malloc(64);
+    if (!out) return NULL;
     snprintf(out, 64, "call_%s", hex);
     return out;
 }
@@ -346,6 +349,7 @@ void split_responses_tool_id(const char *raw_id, char **out_call_id,
     *out_call_id = NULL; *out_response_item_id = NULL;
     if (!raw_id || !*raw_id) return;
     char *v = strdup(raw_id);
+    if (!v) return;
     /* strip */
     char *p = v; while (*p && isspace((unsigned char)*p)) p++;
     size_t sl = strlen(p); while (sl && isspace((unsigned char)p[sl-1])) p[--sl] = '\0';
@@ -382,7 +386,7 @@ char *derive_responses_function_call_id(const char *call_id,
         size_t n2 = strlen(a);                       /* length AFTER the left trim */
         while (n2 > 0 && isspace((unsigned char)a[n2-1])) n2--;
         if (n2 >= 3 && strncmp(a, "fc_", 3) == 0) {
-            char *r = malloc(n2 + 1); memcpy(r, a, n2); r[n2] = 0; return r;
+            char *r = malloc(n2 + 1); if (!r) return NULL; memcpy(r, a, n2); r[n2] = 0; return r;
         }
     }
     char src[2048];
@@ -393,6 +397,7 @@ char *derive_responses_function_call_id(const char *call_id,
     if (strncmp(s, "fc_", 3) == 0) return strdup(s);
     if (strncmp(s, "call_", 5) == 0 && strlen(s) > 5) {
         char *out = malloc(strlen(s) + 1);
+        if (!out) return NULL;
         snprintf(out, strlen(s) + 1, "fc_%s", s + 5);
         return out;
     }
@@ -404,6 +409,7 @@ char *derive_responses_function_call_id(const char *call_id,
     if (strncmp(san, "fc_", 3) == 0) return strdup(san);
     if (strncmp(san, "call_", 5) == 0 && strlen(san) > 5) {
         char *out = malloc(strlen(san) + 1);
+        if (!out) return NULL;
         snprintf(out, strlen(san) + 1, "fc_%s", san + 5);
         return out;
     }
@@ -412,6 +418,7 @@ char *derive_responses_function_call_id(const char *call_id,
          * under-allocated by one and truncated every id ("abc" -> "fc_ab"). */
         size_t keep = strlen(san) > 48 ? 48 : strlen(san);
         char *out = malloc(keep + 4);
+        if (!out) return NULL;
         snprintf(out, keep + 4, "fc_%.48s", san);
         return out;
     }
@@ -424,6 +431,7 @@ char *derive_responses_function_call_id(const char *call_id,
     char hex[CRYPTO_SHA1_LEN * 2 + 1];
     to_hex(raw, CRYPTO_SHA1_LEN, hex);
     char *out = malloc(64);
+    if (!out) return NULL;
     snprintf(out, 64, "fc_%.24s", hex);
     return out;
 }
@@ -529,7 +537,9 @@ char *extract_responses_reasoning_text(const json_node_t *item) {
     if (!item || item->type != JSON_OBJECT) return strdup("");
     json_node_t *summary = json_object_get(item, "summary");
     if (summary && summary->type == JSON_ARRAY) {
-        size_t cap = 4096, len = 0; char *buf = malloc(cap); buf[0] = '\0';
+        size_t cap = 4096, len = 0; char *buf = malloc(cap);
+        if (!buf) return NULL;
+        buf[0] = '\0';
         size_t n = json_array_count(summary);
         for (size_t i = 0; i < n; i++) {
             json_node_t *part = json_get(summary, i);
@@ -571,11 +581,18 @@ char *format_responses_error(const json_node_t *error_obj,
     cb[0] = mb[0] = '\0';
     if (code) { snprintf(cb, sizeof(cb), "%s", code); }
     if (message) { snprintf(mb, sizeof(mb), "%s", message); }
-    if (*cb && *mb) { char *o = malloc(strlen(cb) + strlen(mb) + 4); snprintf(o, strlen(cb)+strlen(mb)+4, "%s: %s", cb, mb); return o; }
+    if (*cb && *mb) {
+        size_t on = strlen(cb) + strlen(mb) + 4;
+        char *o = malloc(on);
+        if (!o) return NULL;
+        snprintf(o, on, "%s: %s", cb, mb);
+        return o;
+    }
     if (*mb) return strdup(mb);
     if (*cb) return strdup(cb);
-    if (error_obj) { char *o = malloc(256); snprintf(o, 256, "%s", "<error-object>"); return o; }
+    if (error_obj) { char *o = malloc(256); if (!o) return NULL; snprintf(o, 256, "%s", "<error-object>"); return o; }
     char *o = malloc(96);
+    if (!o) return NULL;
     snprintf(o, 96, "Responses API returned status '%s'",
              response_status ? response_status : "");
     return o;
@@ -738,8 +755,14 @@ json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
                         const char *call_id = json_get_str(tc, "call_id", NULL);
                         if (!call_id || !*call_id) call_id = emb_call_id;
                         if (!call_id || !*call_id) {
-                            if (emb_resp_id && strncmp(emb_resp_id, "fc_", 3) == 0)
-                                { char *tmp = malloc(strlen(emb_resp_id)+6); snprintf(tmp,strlen(emb_resp_id)+6,"call_%s",emb_resp_id+3); call_id = tmp; free(emb_resp_id); emb_resp_id=NULL; }
+                            if (emb_resp_id && strncmp(emb_resp_id, "fc_", 3) == 0) {
+                                size_t tn = strlen(emb_resp_id) + 6;
+                                char *tmp = malloc(tn);
+                                /* free emb_resp_id either way: on OOM call_id stays NULL and the clamp
+                                 * below turns it into "", rather than leaking the split id. */
+                                if (tmp) { snprintf(tmp, tn, "call_%s", emb_resp_id + 3); call_id = tmp; }
+                                free(emb_resp_id); emb_resp_id = NULL;
+                            }
                             else {
                                 char *args = NULL;
                                 json_node_t *a = json_object_get(fn, "arguments");
@@ -843,7 +866,7 @@ json_node_t *preflight_codex_input_items(const json_node_t *raw_items,
             json_object_set(o, "type", json_new_string("function_call"));
             json_object_set(o, "call_id", json_new_string(call_id));
             json_object_set(o, "name", json_new_string(name));
-            char *san = sanitize_harmony ? neutralize_harmony_tokens(args) : strdup(args);
+            char *san = sanitize_harmony ? neutralize_harmony_tokens(args) : strdup(args ? args : "{}");
             json_object_set(o, "arguments", json_new_string(san ? san : "{}"));
             free(san); free(args);
             json_array_append(normalized, o);
@@ -1364,13 +1387,15 @@ char *agent_codex_responses_u_format_responses_error(const char *arg){
     const char *status = "";
     if(o&&json_is_object(o)){ json_t*st=json_obj_get(o,"status"); if(st&&json_is_string(st)&&st->str_val) status=st->str_val; }
     char *code=_cre_field(err,"code"), *msg=_cre_field(err,"message");
-    char *out;
-    if(*code && *msg){ size_t n=strlen(code)+strlen(msg)+3; out=malloc(n); snprintf(out,n,"%s: %s",code,msg); }
+    char *out = NULL;
+    if(*code && *msg){ size_t n=strlen(code)+strlen(msg)+3; out=malloc(n); if(!out) goto cre_fail; snprintf(out,n,"%s: %s",code,msg); }
     else if(*msg) out=strdup(msg);
     else if(*code) out=strdup(code);
-    else if(_cre_truthy(err)){ out=malloc(600); snprintf(out,600,"%s", arg?arg:""); }
-    else { size_t n=strlen(status)+40; out=malloc(n); snprintf(out,n,"Responses API returned status '%s'",status); }
+    else if(_cre_truthy(err)){ out=malloc(600); if(!out) goto cre_fail; snprintf(out,600,"%s", arg?arg:""); }
+    else { size_t n=strlen(status)+40; out=malloc(n); if(!out) goto cre_fail; snprintf(out,n,"Responses API returned status '%s'",status); }
     free(code); free(msg); if(o) json_free(o); return out;
+cre_fail:                       /* OOM: release the parsed doc and the borrowed field copies */
+    free(code); free(msg); if(o) json_free(o); return NULL;
 }
 
 /* PoP: agent_codex_responses_adapter_u_derive_responses_function_call_id
