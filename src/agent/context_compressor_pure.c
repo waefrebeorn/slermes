@@ -689,6 +689,7 @@ int cc_starts_with_summary_prefix(const char *text) {
 char *cc_strip_summary_prefix(const char *summary) {
     if (!summary) return strdup("");
     char *text = strdup(summary);
+    if (!text) return NULL;
     /* strip leading whitespace */
     char *s = text;
     while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
@@ -936,6 +937,7 @@ json_t *cc_strip_context_summary_handoff_message(const json_t *message) {
         const char *c = content->str_val;
         if (strstr(c, CC_MERGED_SUMMARY_DELIMITER)) {
             char *prior = strdup(c);
+            if (!prior) return NULL;
             char *d = strstr(prior, CC_MERGED_SUMMARY_DELIMITER);
             *d = '\0';
             char *p = prior;
@@ -956,6 +958,7 @@ json_t *cc_strip_context_summary_handoff_message(const json_t *message) {
             char *mc = strstr(c, CC_SUMMARY_END_MARKER);
             if (mc) {
                 char *remainder = strdup(mc + strlen(CC_SUMMARY_END_MARKER));
+                if (!remainder) return NULL;
                 char *r = remainder;
                 while (*r == ' ' || *r == '\t' || *r == '\n' || *r == '\r') r++;
                 if (*r) {
@@ -2010,7 +2013,12 @@ char *cc_retryable_user_text(const json_t *content, char *err, size_t errsz)
             json_t *part = json_get(content, k);
             if (part && part->type == JSON_STRING && part->str_val) {
                 size_t pl = strlen(part->str_val);
-                while (off + pl + 1 > cap) { cap *= 2; text = realloc(text, cap); }
+                while (off + pl + 1 > cap) {
+                    size_t nc = cap * 2;
+                    char *g = realloc(text, nc);
+                    if (!g) { free(text); return NULL; }
+                    text = g; cap = nc;
+                }
                 memcpy(text + off, part->str_val, pl); off += pl; text[off] = '\0';
                 continue;
             }
@@ -2049,7 +2057,12 @@ char *cc_retryable_user_text(const json_t *content, char *err, size_t errsz)
                 return NULL;
             }
             size_t pl = strlen(ptext);
-            while (off + pl + 1 > cap) { cap *= 2; text = realloc(text, cap); }
+            while (off + pl + 1 > cap) {
+                size_t nc = cap * 2;
+                char *g = realloc(text, nc);
+                if (!g) { free(text); return NULL; }
+                text = g; cap = nc;
+            }
             memcpy(text + off, ptext, pl); off += pl; text[off] = '\0';
         }
     } else {
@@ -2370,7 +2383,12 @@ char *cc_serialize_turns_for_digest(json_t *turns, json_t *pristine)
         if (!cc_digest_worthy(role ? role : "", content)) continue;
 
         size_t need = 4 + strlen(role ? role : "") + 1 + strlen(content) + 2;
-        while (off + need > cap) { cap *= 2; out = realloc(out, cap); }
+        while (off + need > cap) {
+            size_t nc = cap * 2;
+            char *g = realloc(out, nc);
+            if (!g) { free(out); return NULL; }
+            out = g; cap = nc;
+        }
         off += (size_t)snprintf(out + off, cap - off, "[%s] %s\n\n",
                                 role ? role : "", content);
     }
@@ -2626,7 +2644,12 @@ char *cc_build_anchor_index(json_t *turns)
         json_t *cj = json_obj_get(msg, "content");
         if (!cj || cj->type != JSON_STRING || !cj->str_val) continue;
         size_t cl = strlen(cj->str_val);
-        while (off + cl + 2 > cap) { cap *= 2; text = realloc(text, cap); }
+        while (off + cl + 2 > cap) {
+            size_t nc = cap * 2;
+            char *g = realloc(text, nc);
+            if (!g) { free(text); return NULL; }
+            text = g; cap = nc;
+        }
         if (off) text[off++] = '\n';
         memcpy(text + off, cj->str_val, cl); off += cl; text[off] = '\0';
     }
