@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "PARTIAL"
+  "classification": "REAL_GAP",
+  "previous_classification": "PARTIAL",
+  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: 5 of its cups diverge from LIVE Python, on fixtures that do discriminate."
 }

@@ -36,5 +36,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_origin_allowed",
-  "classification": "bool_scenario_2arg"
+  "classification": "PORTED",
+  "previous_classification": "bool_scenario_2arg",
+  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board."
 }

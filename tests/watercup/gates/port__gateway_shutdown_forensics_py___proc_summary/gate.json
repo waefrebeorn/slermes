@@ -25,5 +25,7 @@
     "-I",
     "src"
   ],
-  "classification": "json_out_de_static"
+  "classification": "PORTED",
+  "previous_classification": "json_out_de_static",
+  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board."
 }

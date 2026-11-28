@@ -20,5 +20,7 @@
     "-I",
     "src"
   ],
-  "classification": "bool_simple_inline"
+  "classification": "REAL_GAP",
+  "previous_classification": "bool_simple_inline",
+  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: 1 cup diverges from LIVE Python, on fixtures that do discriminate."
 }

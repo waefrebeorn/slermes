@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "DIVERGENT",
-  "relabel_note": "measured: ran the gate live and the C cup does not match Python (correctly-classified earlier gates read PORTED); needs a real port or fixture work.",
+  "previous_classification": "DIVERGENT",
+  "classification": "STUB_GATE",
+  "relabel_note": "MEASURED this run: NON-DISCRIMINATING -- every fixture produced one cup (C=9b9b5d1adafe2c14 Py=1746ccd542236066), so the gate cannot separate a correct port from a wrong one. Note the two sides do NOT agree, which is a real difference the fixtures cannot resolve; fixing the fixtures is what would turn this into a verdict.",
   "supersedes": [
     "port__hermes_cli_skills_hub_py__do_browse"
   ]

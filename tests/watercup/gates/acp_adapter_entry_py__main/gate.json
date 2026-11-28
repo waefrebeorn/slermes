@@ -27,5 +27,7 @@
     "-I",
     "src"
   ],
-  "relabel_note": "measured CRASH: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap."
+  "relabel_note": "MEASURED this run: HARNESS CRASH, exit 3221225477 (0xC0000005, access violation), no cups produced. Neither parity evidence nor a proven gap -- recorded as UNMEASURED instead of letting the leaked recipe name stand.",
+  "previous_classification": null,
+  "classification": "UNMEASURED"
 }
