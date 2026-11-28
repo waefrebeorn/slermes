@@ -28,12 +28,18 @@
  * ================================================================ */
 
 /* Tag definitions — must match think_scrubber.c */
-#define STRIP_TAG_COUNT 5
+#define STRIP_TAG_COUNT 10
 static const char *STRIP_OPEN[] = {
+    " thinking", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>",
+    /* LIVE Python (agent/think_scrubber.py::THINK_TAG_NAMES) has TEN names; the C had five. Missing were
+     * the CJK reasoning tags and the mm: namespace, so reasoning blocks from Chinese-language models
+     * and mm:think survived scrubbing and reached the model as visible text. Kept in Python order. */
+    "<\u601d\u8003>", "<\u53cd\u601d>", "<\u63a8\u7406>", "<\u63a8\u6572>", "<mm:think>"
     "<think>", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>"
 };
 static const char *STRIP_CLOSE[] = {
-    "</think>", "</thinking>", "</reasoning>", "</thought>", "</REASONING_SCRATCHPAD>"
+    "</think>", "</thinking>", "</reasoning>", "</thought>", "</REASONING_SCRATCHPAD>",
+    "</\u601d\u8003>", "</\u53cd\u601d>", "</\u63a8\u7406>", "</\u63a8\u6572>", "</mm:think>"
 };
 
 /* Additional tool-call XML blocks to strip (Gemma-style inline tool calls) */
