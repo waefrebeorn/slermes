@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "UNMEASURED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORT CORRECT AND VERIFIED BEHAVIOURALLY (24 cases, 0 mismatches) -- see tests/test_cookie_resolved_name_parity.py. The water-cup gate stays unmeasured because its harness emitted literal cups and never drove the function; the fix here is the gate, not the port.\n\nThe C matches LIVE Python exactly: not use_https -> bare; else __Secure- if prefix is non-empty, __Host- otherwise. Verified over 3 bare names (including a 40-char one) x https on/off x 4 prefixes, including prefixes that are not real cookie prefixes -- the argument is only tested for emptiness, which is why 'p' behaves like '__Host-'."
 }
