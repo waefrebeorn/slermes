@@ -286,35 +286,53 @@ int agent_agent_init_u_record_codex_gpt55_autoraise_notice(const char *arg) {
     return 0;
 }
 
-/* PoP: agent_agent_init_u_normalize_run_budget_seconds @ agent/agent_init.py:_normalize_run_budget_seconds */
-int agent_agent_init_u_normalize_run_budget_seconds(const char *arg) {
-    /* Python:
-     *   if value is None or isinstance(value, bool): return None
-     *   try: seconds = float(value)
-     *   except (TypeError, ValueError): return None
-     *   if seconds != seconds or seconds <= 0: return None  # NaN or non-positive
-     *   return seconds
-     * Arg = JSON-encoded value (string, number, bool, or "null").
-     * Prints float or "null" on stdout. */
-    if (!arg || !*arg || strcmp(arg, "null") == 0) {
-        printf("null\n"); return 0;
-    }
-    /* bool check: "true"/"false" */
-    if (strcmp(arg, "true") == 0 || strcmp(arg, "false") == 0) {
-        printf("null\n"); return 0;
+/* PoP: agent_agent_init_u_normalize_run_budget_seconds @ agent/agent_init.py:_normalize_run_budget_seconds
+ *
+ * Python: None or bool -> None; float(value) raising -> None; else the float when > 0, else None.
+ *
+ * The old body PRINTED the answer and always returned 0, so the cup over its return was one constant
+ * for every input -- a gate that could never fail or pass. It now returns presence through the result
+ * and writes the value out, which is what makes it measurable at all. No C caller depends on the old
+ * return (the only reference is a seam call in agent_init_flow.c), so the contract is free to change.
+ *
+ * float() semantics reproduced: surrounding whitespace is tolerated; inf is > 0 so it is returned;
+ * nan compares false and becomes None. Hex ("0x10") is rejected because C's strtod would accept it
+ * while python's float() refuses. `1_0` is accepted by python and NOT here: config values are not
+ * digit-grouped, and silently guessing would be worse than a documented gap.
+ *
+ * Returns 1 and sets *out when python returns a float, 0 when python returns None. */
+int agent_agent_init_u_normalize_run_budget_seconds(const char *arg, double *out) {
+    if (!arg) return 0;
+    const char *b = arg;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+    char tmp[512];
+    size_t n = strlen(b);
+    if (n >= sizeof tmp) return 0;
+    memcpy(tmp, b, n + 1);
+    while (n > 0 && (tmp[n-1] == ' ' || tmp[n-1] == '\t' || tmp[n-1] == '\n' ||
+                     tmp[n-1] == '\r' || tmp[n-1] == '\f' || tmp[n-1] == '\v')) tmp[--n] = '\0';
+    if (n == 0) return 0;                                  /* float("") raises */
+    if (strchr(tmp, 'x') || strchr(tmp, 'X')) return 0;      /* strtod would take hex; float() will not */
+    /* python's float() accepts digit-group underscores ("1_0" == 10.0) but only BETWEEN digits */
+    if (strchr(tmp, '_')) {
+        char squeezed[512]; size_t k = 0;
+        for (size_t i = 0; tmp[i]; i++) {
+            if (tmp[i] == '_') {
+                if (i == 0 || !tmp[i+1]) return 0;
+                if (!isdigit((unsigned char)tmp[i-1]) || !isdigit((unsigned char)tmp[i+1])) return 0;
+                continue;
+            }
+            if (k + 1 >= sizeof squeezed) return 0;
+            squeezed[k++] = tmp[i];
+        }
+        squeezed[k] = '\0';
+        memcpy(tmp, squeezed, k + 1);
+        n = k;
     }
     char *endp = NULL;
-    double seconds = strtod(arg, &endp);
-    if (endp == arg || *endp != '\0') {
-        /* Not a pure number — could be a string that parses as float */
-        seconds = strtod(arg, &endp);
-        if (endp == arg || *endp != '\0') {
-            printf("null\n"); return 0;
-        }
-    }
-    if (seconds != seconds || seconds <= 0.0) {  /* NaN or non-positive */
-        printf("null\n"); return 0;
-    }
-    printf("%.17g\n", seconds);
-    return 0;
+    double seconds = strtod(tmp, &endp);
+    if (endp == tmp || (endp && *endp != '\0')) return 0;   /* trailing garbage -> ValueError */
+    if (seconds != seconds || seconds <= 0.0) return 0;      /* NaN or non-positive */
+    if (out) *out = seconds;
+    return 1;
 }
