@@ -51,6 +51,11 @@ FIXED = [
     "A thinkinghiddenB",                   # bare close tag, no open tag
     "no open tag, stray closer </tool_call> left",   # stray closer + the whitespace after it
     'keep <function name="x">body</function> here',  # prose mention survives; only the closer is removed
+    '<function name="f">body</function>',            # gated block at start of text
+    'text\n<function name="f">body</function>tail',   # newline boundary: block removed, newline kept
+    '  <function name="f">body</function>',            # leading spaces are inside the match
+    'text.<function name = "f" >b</function>x',        # '.' boundary, spaces around '='
+    'text\n<function>nobody</function>',               # no name= -> NOT a block, only the closer goes
 ]
 DIVERGENT = [  # all previously-documented divergences are now fixed; kept as a hook
 ]

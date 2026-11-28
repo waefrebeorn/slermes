@@ -56,8 +56,9 @@ static const char *TOOLCALL_TAGS[] = {
      * function_calls, toolcall -- bare "function" is NOT in the ungated list: Python gates it on a block
      * boundary AND a name= attribute, so prose like "keep <function name="x">body</function>" survives.
      * This table stripped every <function ...> block wherever it appeared, corrupting visible text.
-     * KNOWN GAP: the gated bare-<function> stripper is not implemented here yet, so a real boundary-anchored
-     * function block is left in place where Python removes it. Under-stripping beats corrupting prose. */
+     * The gated bare-<function> stripper IS implemented (strip_named_function_blocks), so a boundary-anchored
+     * <function name=...> block is removed exactly as Python removes it, while a mid-sentence mention is
+     * kept. Under-stripping the ungated form remains deliberate: corrupting prose is the worse failure. */
     "tool_call", "tool_calls", "tool_result",
     "function_call", "function_calls", "toolcall"
 };
@@ -105,6 +106,56 @@ static int find_close_for(const char *text, int text_len, int pos, int tag_idx) 
  * Returns malloc'd string; caller must free. Returns NULL on NULL input.
  * Declared extern so other port files (e.g. port_context_compressor_ports.c
  * _serialize_for_summary) can reuse it without duplicating the scrubbing logic. */
+/* Python _NAMED_FUNCTION_BLOCK_PATTERN:
+ *     (?:(?<=^)|(?<=[\n\r.!?:]))[ \t]*<function\b[^>]*\bname\s*=[^>]*>(?:(?:(?!</function>).)*)</function>
+ * The lookbehind is ZERO-WIDTH, so the character that anchors the block survives and only the optional
+ * spaces plus the block are removed. Deliberately narrow: a bare <function> mentioned mid-sentence is
+ * prose and must survive, which is why this is not part of the ungated tool-call table. */
+static char *strip_named_function_blocks(const char *in) {
+    size_t len = strlen(in);
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    size_t o = 0, i = 0;
+    while (i < len) {
+        int boundary = (i == 0) ||
+            (in[i-1]=='\n' || in[i-1]=='\r' || in[i-1]=='.' || in[i-1]=='!' || in[i-1]=='?' || in[i-1]==':');
+        if (boundary) {
+            size_t j = i;
+            while (j < len && (in[j] == ' ' || in[j] == '\t')) j++;
+            if (j + 9 <= len && strncasecmp(in + j, "<function", 9) == 0) {
+                size_t k = j + 9;
+                int word_ok = (k >= len) || !(isalnum((unsigned char)in[k]) || in[k] == '_');
+                if (word_ok) {
+                    size_t gt = k;
+                    while (gt < len && in[gt] != '>') gt++;
+                    if (gt < len) {
+                        int has_name = 0;
+                        for (size_t q = j + 9; q + 4 <= gt; q++) {
+                            if (strncasecmp(in + q, "name", 4) == 0) {
+                                int pre_ok = (q == j + 9) ||
+                                    !(isalnum((unsigned char)in[q-1]) || in[q-1] == '_');
+                                size_t r = q + 4;
+                                while (r < gt && (in[r] == ' ' || in[r] == '\t')) r++;
+                                if (pre_ok && r < gt && in[r] == '=') { has_name = 1; break; }
+                            }
+                        }
+                        if (has_name) {
+                            size_t close = 0; int found = 0;
+                            for (size_t q2 = gt + 1; q2 + 11 <= len; q2++) {
+                                if (strncasecmp(in + q2, "</function>", 11) == 0) { close = q2 + 11; found = 1; break; }
+                            }
+                            if (found) { i = close; continue; }   /* drop the spaces and the block */
+                        }
+                    }
+                }
+            }
+        }
+        out[o++] = in[i++];
+    }
+    out[o] = '\0';
+    return out;
+}
+
 /* Python agent_runtime_helpers._STRAY_TOOL_CALL_CLOSER_PATTERN:
  *     </(?:[\w.-]+:)?(?:tool_call|tool_calls|tool_result|function_call|function_calls|toolcall|function)>\s*
  * A closer left behind when its block was never matched (a truncated stream, or the boundary-gated bare
@@ -268,6 +319,12 @@ char *strip_think_blocks(const char *text) {
         out = shrunk;
         cur_len = out3_pos;
     }
+    /* Boundary-gated bare <function name=...> blocks -- Python runs this BEFORE the stray-closer pass. */
+    {
+        char *clean = strip_named_function_blocks(out);
+        if (clean) { free(out); out = clean; cur_len = (int)strlen(clean); }
+    }
+
     /* Stray tool-call closers (Python's final removal before the unterminated-tool-call pass). */
     {
         char *clean = strip_stray_toolcall_closers(out);
