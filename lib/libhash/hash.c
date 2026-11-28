@@ -121,7 +121,15 @@ char *hash_md5_hex(const unsigned char *data, size_t len) {
 
 unsigned char *hash_hmac_sha256(const unsigned char *key, size_t key_len,
                                  const unsigned char *data, size_t data_len) {
-    if (!key || key_len == 0 || !data) return NULL;
+    /* An EMPTY key and an EMPTY message are both legal HMAC inputs -- Python computes hmac.new(b"", b"")
+     * happily. Rejecting key_len == 0 made this return NULL, so a caller verifying a webhook signature
+     * got no value at all instead of a mismatch it could act on (fail-closed only by accident). Only a
+     * NULL pointer with a non-zero length is actually invalid. */
+    static const unsigned char kEmptyHMAC[1] = {0};
+    if (!key && key_len) return NULL;
+    if (!data && data_len) return NULL;
+    if (!key) key = kEmptyHMAC;
+    if (!data) data = kEmptyHMAC;
     unsigned char *out = (unsigned char *)malloc(HASH_SHA256_LEN);
     if (!out) return NULL;
 
