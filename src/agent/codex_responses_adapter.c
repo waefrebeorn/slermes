@@ -315,16 +315,30 @@ char *summarize_user_message_for_log(const json_node_t *content,
 /* delegates to agent/message_sanitization.deterministic_call_id (C port) */
 char *deterministic_call_id(const char *fn_name, const char *arguments,
                                   int index) {
-    /* Ported inline: hash(fn_name|arguments|index) hex — matches Python's
-     * deterministic_call_id policy (md5 of joined content, first 24 hex). */
-    char seed[4096];
-    snprintf(seed, sizeof(seed), "%s\x1f%s\x1f%d", fn_name ? fn_name : "",
-             arguments ? arguments : "", index);
-    char *hex = crypto_md5_hex((const unsigned char *)seed, strlen(seed));
-    char *out = malloc(32);
-    if (!out) { free(hex); return NULL; }
-    snprintf(out, 32, "call_%s", hex ? hex : "000000000000000000000000");
-    free(hex);
+    /* LIVE Python (agent/message_sanitization.py):
+     *     seed = f"{fn_name}:{arguments}:{index}"
+     *     return f"call_{hashlib.sha256(seed.encode()).hexdigest()[:12]}"
+     *
+     * The previous body was a second, WRONG implementation under the same name: MD5 instead of SHA256,
+     * 0x1F field separators instead of colons, the whole 32-char digest instead of the first 12, and a
+     * fixed 4096-byte seed that silently truncated long arguments. It produced a different id for every
+     * possible input, so nothing that derives a cache key from a deterministic call id could ever match
+     * Python. (A correct port already lives in src/agent/message_sanitization.c; this one was never
+     * reconciled with it.) */
+    const char *fn = fn_name ? fn_name : "";
+    const char *ar = arguments ? arguments : "";
+    size_t need = strlen(fn) + strlen(ar) + 40;
+    char *seed = malloc(need);
+    if (!seed) return NULL;
+    snprintf(seed, need, "%s:%s:%d", fn, ar, index);
+    unsigned char digest[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)seed, strlen(seed), digest);
+    free(seed);
+    char hex[CRYPTO_SHA256_LEN * 2 + 1];
+    to_hex(digest, CRYPTO_SHA256_LEN, hex);
+    char *out = malloc(6 + 12 + 1);
+    if (!out) return NULL;
+    snprintf(out, 6 + 12 + 1, "call_%.12s", hex);
     return out;
 }
 
