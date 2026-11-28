@@ -241,7 +241,11 @@ char *hcli_session_export_ts(const char *value, bool *ok)
 /* PoP: hcli_session_export_html_ts @ hermes_cli/session_export_html.py:_format_timestamp */
 char *hcli_session_export_html_ts(double ts)
 {
-    if (ts == 0.0) return strdup("N/A");
+    /* LIVE Python is `... if ts and (ts := coerce_epoch(ts)) else "N/A"`, and coerce_epoch accepts only
+     * EPOCH_MIN..EPOCH_MAX (0.0 .. 4.2e9). So a falsy zero AND anything negative or absurd is "N/A" --
+     * the old `ts == 0.0` test let -2.5 through and rendered 1969-12-31 instead of N/A. The negation
+     * form also rejects NaN, which neither comparison would. */
+    if (!(ts > 0.0) || !(ts <= 4200000000.0)) return strdup("N/A");
     time_t t = (time_t)ts;
     struct tm tmv;
     localtime_r(&t, &tmv);

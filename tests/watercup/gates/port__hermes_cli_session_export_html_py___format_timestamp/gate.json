@@ -44,7 +44,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "5/5 MATCH LIVE Python after honouring coerce_epoch's EPOCH_MIN..EPOCH_MAX window: a negative or out-of-range timestamp renders \"N/A\", not a 1969 date."
 }

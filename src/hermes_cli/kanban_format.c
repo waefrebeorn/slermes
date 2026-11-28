@@ -45,9 +45,11 @@ const char *kanban_status_icon(const char *status) {
 /* PoP: _fmt_ts @ hermes_cli/kanban.py:_fmt_ts */
 char *kanban_fmt_ts (long ts) {
     if (!ts) return xstrdup("");
-    /* localtime_r is not part of C11 and this MinGW target returns NULL for it, so EVERY non-zero
-     * timestamp used to come back as "" -- a constant that the gate could not distinguish from the
-     * falsy-zero branch. Use the C89 localtime and copy the struct immediately. */
+    /* The old code passed `(time_t *)&ts` -- a pointer to the 4-byte `long` PARAMETER -- to
+     * localtime_r, which reads a full 8-byte time_t on this LLP64 target, so it consumed adjacent stack
+     * bytes and always failed. Every non-zero timestamp came back "", a constant the gate could not tell
+     * apart from the falsy-zero branch. Copy into a real time_t first (earlier note here blamed
+     * localtime_r itself; it works fine when given a correctly-sized object). */
     struct tm tm;
     time_t t = (time_t)ts;
     struct tm *lt = localtime(&t);
