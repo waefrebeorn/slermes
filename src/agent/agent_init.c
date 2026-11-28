@@ -191,13 +191,51 @@ char *agent_agent_init_u_normalize_custom_provider_name(const char *value) {
     return out;
 }
 
-/* PoP: agent_agent_init_u_custom_provider_runtime_ids @ agent/agent_init.py:_custom_provider_runtime_ids */
-int agent_agent_init_u_custom_provider_runtime_ids(const char *arg) {
-    /* Python: {normalized, f"custom:{normalized}"} or empty set. Arg =
-     * provider name (empty = none). */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    printf("%s\ncustom:%s\n", arg, arg);
-    return 0;
+/* PoP: agent_agent_init_u_custom_provider_runtime_ids @ agent/agent_init.py:_custom_provider_runtime_ids
+ *
+ * Python:
+ *   normalized = _normalize_custom_provider_name(value)   # str(value or "").strip().lower().replace(" ", "-")
+ *   if not normalized: return set()
+ *   return {normalized, f"custom:{normalized}"}
+ *
+ * The old body printed the raw argument twice and returned 0: no normalization at all (so "My Provider"
+ * came out as "My Provider", not "my-provider"), and a constant return made it ungateable. It now returns
+ * a caller-owned compact JSON array of the two identities in sorted order -- the same normalization the
+ * set would produce, rendered deterministically. No C caller depends on the old return.
+ *
+ * Returns a malloc'd string ("[]" when python returns set()). */
+char *agent_agent_init_u_custom_provider_runtime_ids(const char *value) {
+    const char *raw = value ? value : "";
+    /* strip() -- str.strip() removes all six whitespace chars, not just the space */
+    const char *b = raw;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+    size_t n = strlen(b);
+    while (n > 0 && (b[n-1] == ' ' || b[n-1] == '\t' || b[n-1] == '\n' ||
+                     b[n-1] == '\r' || b[n-1] == '\f' || b[n-1] == '\v')) n--;
+    if (n == 0) return strdup("[]");
+
+    char *norm = malloc(n + 1);
+    if (!norm) return strdup("[]");
+    for (size_t i = 0; i < n; i++) {
+        char c = b[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        else if (c == ' ') c = '-';
+        norm[i] = c;
+    }
+    norm[n] = '\0';
+
+    char *prefixed = malloc(n + 8);
+    if (!prefixed) { free(norm); return strdup("[]"); }
+    snprintf(prefixed, n + 8, "custom:%s", norm);
+
+    /* sorted(): "custom:<name>" sorts before "<name>" only when the name's first char is > 'c' */
+    const char *first = (strcmp(prefixed, norm) < 0) ? prefixed : norm;
+    const char *second = (first == prefixed) ? norm : prefixed;
+    size_t need = strlen(first) + strlen(second) + 8;
+    char *out = malloc(need);
+    if (out) snprintf(out, need, "[\"%s\",\"%s\"]", first, second);
+    free(norm); free(prefixed);
+    return out ? out : strdup("[]");
 }
 
 /* PoP: agent_agent_init_u_build_codex_gpt5_autoraise_notice @ agent/agent_init_compression_notice.py:_build_codex_gpt5_autoraise_notice */
