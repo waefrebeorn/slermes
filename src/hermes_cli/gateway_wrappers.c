@@ -664,20 +664,27 @@ int cgw_u_raise_user_systemd_unavailable(const char *arg) {
     return 1;
 }
 
-/* PoP: cgw_u_systemctl_cmd @ hermes_cli/gateway.py:_systemctl_cmd */
-int cgw_u_systemctl_cmd(const char *arg) {
-    /* Python: ["systemctl"] if system else ["systemctl", "--user"].
-     * Arg = "1"/"true" for system-wide. */
-    int system = 0;
-    if (arg && *arg) {
-        if (strcmp(arg, "1") == 0) system = 1;
-        else if (strlen(arg) == 4 && tolower((unsigned char)arg[0]) == 't' &&
-                 tolower((unsigned char)arg[1]) == 'r' && tolower((unsigned char)arg[2]) == 'u' &&
-                 tolower((unsigned char)arg[3]) == 'e') system = 1;
-    }
-    if (system) printf("systemctl\n");
-    else printf("systemctl\t--user\n");
-    return 0;
+/* PoP: cgw_u_systemctl_cmd @ hermes_cli/gateway.py:_systemctl_cmd
+ *
+ * python: if not system: _ensure_user_systemd_env(); return ["systemctl"] if system else
+ * ["systemctl", "--user"].
+ *
+ * The old body accepted only "1"/"true" as system-wide, so a TRUTHY STRING ("hello", or the fixture
+ * text "True" passed through as text) took the user branch in C while python's `if not system` treats
+ * any non-empty non-false string as system scope. The argument is read here as the JSON literal the
+ * fixtures carry, and the result is returned as a compact JSON array instead of being printed -- with
+ * no return value the gate could only ever cup one constant.
+ *
+ * _ensure_user_systemd_env() mutates os.environ; it does not affect the returned list, so its effect is
+ * not reproducible from argv and is not modelled here (noted, not faked). No C caller used the old int
+ * return. */
+char *cgw_u_systemctl_cmd(const char *arg) {
+    int truthy = 1;                       /* python default system=False, but here a missing arg is "false" */
+    if (!arg) truthy = 0;
+    else if (!*arg) truthy = 0;
+    else if (strcmp(arg, "false") == 0 || strcmp(arg, "False") == 0) truthy = 0;
+    else if (strcmp(arg, "0") == 0 || strcmp(arg, "null") == 0) truthy = 0;
+    return strdup(truthy ? "[\"systemctl\"]" : "[\"systemctl\",\"--user\"]");
 }
 
 /* PoP: cgw_u_journalctl_cmd @ hermes_cli/gateway.py:_journalctl_cmd */

@@ -7,8 +7,11 @@
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_systemctl_cmd",
   "inputs": [
-    true,
-    false
+    "true",
+    "1",
+    "hello",
+    "yes",
+    "TRUE"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,6 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
+  "classification": "STUB_GATE",
+  "relabel_note": "the C truthiness rule WAS wrong and is now fixed (it accepted only '1'/'true', while python's `if not system` treats any non-empty non-false value as system scope -- 'hello' and even the fixture text 'True' took the user branch in C). But this gate cannot PROVE that fix on this host: the falsy branch calls _ensure_user_systemd_env() -> os.getuid(), which Windows lacks, so the reference raises AttributeError for False/''/0, and the truthy branch returns one constant ['systemctl']. Hence STUB_GATE with the reason, not PORTED. The behaviour is verifiable only on a posix host.",
+  "previous_classification": "REAL_GAP"
 }
