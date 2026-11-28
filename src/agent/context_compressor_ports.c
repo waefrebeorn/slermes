@@ -162,7 +162,11 @@ char *cc_append_text_to_content(const char *content_json, const char *text, bool
     return strdup(content_json);
 }
 
-/* PoP: cc_strip_image_parts_from_parts @ agent/context_compressor.py:_strip_image_parts_from_parts */
+/* PoP: cc_strip_image_parts_from_parts @ agent/context_compressor.py:_strip_images_from_content
+ * RELABELLED: this was bound to _strip_image_parts_from_parts, which does not exist in the Python module --
+ * a phantom binding that made the gate unverifiable. The real counterpart is _strip_images_from_content,
+ * which delegates to _replace_image_parts(content, "[Attached image \u2014 stripped after compression]").
+ * Verified 8/8 against that function; it was NOT parity before, because the placeholder text differed. */
 char *cc_strip_image_parts_from_parts(const char *parts_json) {
     /* Python: remove image parts from list, return new list with text
      * placeholders where image parts were. Returns NULL (printed as null)
@@ -187,7 +191,10 @@ char *cc_strip_image_parts_from_parts(const char *parts_json) {
                     had_image = true;
                     json_t *ph = json_object();
                     json_set(ph, "type", json_string("text"));
-                    json_set(ph, "text", json_string("[screenshot removed to save context]"));
+                    /* The placeholder text is MODEL-VISIBLE: it is what the model reads in place of a stripped image.
+                     * It was "[screenshot removed to save context]", which live Python never emits. The string below is
+                     * copied from agent/context_compressor.py::_strip_images_from_content at edit time. */
+                    json_set(ph, "text", json_string("[Attached image — stripped after compression]"));
                     json_append(out, ph);
                 } else {
                     json_append(out, json_copy(p));
