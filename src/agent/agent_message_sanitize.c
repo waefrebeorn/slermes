@@ -105,6 +105,44 @@ static int find_close_for(const char *text, int text_len, int pos, int tag_idx) 
  * Returns malloc'd string; caller must free. Returns NULL on NULL input.
  * Declared extern so other port files (e.g. port_context_compressor_ports.c
  * _serialize_for_summary) can reuse it without duplicating the scrubbing logic. */
+/* Python agent_runtime_helpers._STRAY_TOOL_CALL_CLOSER_PATTERN:
+ *     </(?:[\w.-]+:)?(?:tool_call|tool_calls|tool_result|function_call|function_calls|toolcall|function)>\s*
+ * A closer left behind when its block was never matched (a truncated stream, or the boundary-gated bare
+ * <function> case). Python removes the tag AND the whitespace after it. Ordering is simplified: Python
+ * runs this between the orphan-tag and unterminated-tool-call patterns; here it runs last, which cannot
+ * change the result because no later pass can re-introduce a closer. */
+static char *strip_stray_toolcall_closers(const char *in) {
+    static const char *names[] = { "tool_call", "tool_calls", "tool_result", "function_call",
+                                   "function_calls", "toolcall", "function", NULL };
+    size_t len = strlen(in);
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    size_t o = 0, i = 0;
+    while (i < len) {
+        if (in[i] == '<' && i + 1 < len && in[i + 1] == '/') {
+            size_t j = i + 2;
+            size_t k = j;
+            while (k < len && (isalnum((unsigned char)in[k]) || in[k]=='_' || in[k]=='.' || in[k]=='-')) k++;
+            if (k < len && in[k] == ':') j = k + 1;
+            int matched = -1;
+            for (int t = 0; names[t]; t++) {
+                size_t nl = strlen(names[t]);
+                if (j + nl < len && strncasecmp(in + j, names[t], nl) == 0 && in[j + nl] == '>') {
+                    matched = t; break;
+                }
+            }
+            if (matched >= 0) {
+                i = j + strlen(names[matched]) + 1;
+                while (i < len && (in[i]==' '||in[i]=='\t'||in[i]=='\n'||in[i]=='\r')) i++;
+                continue;
+            }
+        }
+        out[o++] = in[i++];
+    }
+    out[o] = '\0';
+    return out;
+}
+
 char *strip_think_blocks(const char *text) {
     if (!text) return NULL;
 
@@ -230,6 +268,12 @@ char *strip_think_blocks(const char *text) {
         out = shrunk;
         cur_len = out3_pos;
     }
+    /* Stray tool-call closers (Python's final removal before the unterminated-tool-call pass). */
+    {
+        char *clean = strip_stray_toolcall_closers(out);
+        if (clean) { free(out); out = clean; cur_len = (int)strlen(clean); }
+    }
+
 
     /* Pass 4: Strip orphan tags (any remaining open/close reasoning tags) */
     {

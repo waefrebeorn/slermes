@@ -48,10 +48,11 @@ FIXED = [
     "orphan </thinking> tag",
     "p<mm:think>hid</mm:think>q",          # mm: namespace -- was unmatchable due to a missing comma
     "A\n<thinking>unterminated tail",      # unterminated: the leading newline is inside Python's match
+    "A thinkinghiddenB",                   # bare close tag, no open tag
+    "no open tag, stray closer </tool_call> left",   # stray closer + the whitespace after it
+    'keep <function name="x">body</function> here',  # prose mention survives; only the closer is removed
 ]
-DIVERGENT = [
-    "A<think>hidden</think>B",
-    'keep <function name="x">body</function> here',
+DIVERGENT = [  # all previously-documented divergences are now fixed; kept as a hook
 ]
 
 PY_SCRIPT = r'''
