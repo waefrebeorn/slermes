@@ -351,9 +351,14 @@ char *clamp_responses_call_id(const char *call_id) {
     crypto_sha256((const unsigned char *)call_id, L, digest);
     char hex[CRYPTO_SHA256_LEN * 2 + 1];
     to_hex(digest, CRYPTO_SHA256_LEN, hex);
-    char *out = malloc(64);
+    /* LIVE Python: f"call_{sha256(call_id).hexdigest()[:32]}" -- 37 characters. The C emitted
+     * "call_" + the WHOLE 64-char digest into a 64-byte buffer, so snprintf truncated it to 63: a
+     * different id for every clamped call. The docstring's whole point is that the surrogate is a pure
+     * function of the original so a function_call and its function_call_output agree -- they cannot agree
+     * with Python while the derivation differs. */
+    char *out = malloc(5 + 32 + 1);
     if (!out) return NULL;
-    snprintf(out, 64, "call_%s", hex);
+    snprintf(out, 5 + 32 + 1, "call_%.32s", hex);
     return out;
 }
 
