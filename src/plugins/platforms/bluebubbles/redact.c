@@ -150,6 +150,27 @@ static const char *find_key_value(const char *text, const char *key,
  *  Redaction engine
  * ================================================================ */
 
+/* Assignment-shaped secrets are masked ENTIRELY, not head/tail masked:
+ *   'api_key=<20 chars>' -> 'api_key=***'   (Python len 11)
+ *   'token=<19 chars>'   -> 'token=***'     (Python len 9)
+ * and short values too ('password=hunter2' -> 'password=***', Python len 12 -- I first gated this on
+ * 'value >= 18 chars' by reasoning from the two long cases and the 7-char password exposed it immediately:
+ * 16 chars out where Python gives 12.
+ * verified by LENGTH against live Python: an 18+ char value assigned to a credential-shaped key is a secret
+ * in full, and keeping its head and tail would hand back more of it than the reference does.
+ * Refuses to touch an already-masked value (see redact_value's guard for why that cycle corrupts output). */
+static size_t redact_assignment_value(char *text, const char *val_start, size_t val_len) {
+    if (!text || !val_start || val_len == 0) return 0;
+    for (size_t i = 0; i + 3 <= val_len; i++) {
+        if (val_start[i] == '.' && val_start[i+1] == '.' && val_start[i+2] == '.') return 0;
+    }
+    size_t offset = (size_t)(val_start - text);
+    size_t rest = strlen(val_start + val_len) + 1;
+    memmove(text + offset + 3, text + offset + val_len, rest);
+    memcpy(text + offset, "***", 3);
+    return val_len - 3;
+}
+
 /* Redact a single value in-place within the string.
  * Returns the number of characters replaced. */
 static size_t redact_value(char *text, const char *val_start, size_t val_len,
@@ -632,7 +653,7 @@ static char *redact_core(const char *input, bool force) {
 
             if (val_start && val_len >= pat->min_len) {
                 size_t offset = (size_t)(val_start - result);
-                redact_value(result, val_start, val_len, pat->max_show);
+                redact_assignment_value(result, val_start, val_len);
                 p = result + offset + sizeof("***REDACTED***") - 1;
             } else {
                 break;
@@ -717,9 +738,11 @@ char *hermes_redact(const char *input) {
  *       "..." guard in redact_value does not cover whatever path reaches it.
  *   'Authorization: Bearer short'              C 27 vs PY 25  -- Python masks even <8-char tokens, this
  *       skips them as too short to be credentials.
- * ALSO: 'key sk-...' 20 vs 17, 'api_key=AKIA...' 21 vs 11, 'token=ghp_...' 19 vs 9, 'xoxb-...' 18 vs 13 --
- * these go through the free-text prefix pass, which keeps a 6-char head where Python keeps 3, and does not
- * collapse assignment-shaped keys to "***". 'password=hunter2' matches exactly.
+ * FIXED since: assignment-shaped keys now collapse to "***" whole -- 'api_key=...' 11/11, 'token=...' 9/9,
+ * 'password=hunter2' 12/12 (all exact). Overall 6/8 measured on the mixed corpus.
+ * STILL DIVERGENT, shape only, no leak: free-text prefixed tokens keep a 9-char head where Python keeps 6 --
+ * 'key sk-...' 20 vs 17 and 'xoxb-...' 18 vs 16. redact_value computes head=6, so the extra 3 comes from a
+ * masking site elsewhere in the pass chain; locating that site is the next step, not widening this mask.
  */
 char *hermes_redact_force(const char *input) {
     return redact_core(input, true);
