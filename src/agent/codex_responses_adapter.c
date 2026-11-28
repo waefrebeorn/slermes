@@ -248,8 +248,10 @@ char *summarize_user_message_for_log(const json_node_t *content,
         char tmp[64]; snprintf(tmp, sizeof(tmp), "%p", (void *)content);
         return strdup(tmp);
     }
+    if (!sep) sep = " ";     /* python's separator parameter has a default; NULL here crashed on strlen */
     size_t cap = 4096, len = 0;
     char *buf = malloc(cap);
+    if (!buf) return NULL;
     buf[0] = '\0';
     size_t n = json_array_count(content);
     int image_count = 0;
@@ -260,7 +262,12 @@ char *summarize_user_message_for_log(const json_node_t *content,
             const char *s = json_string_value(part);
             if (s && *s) {
                 size_t need = len + strlen(s) + (len ? strlen(sep) : 0) + 1;
-                if (need > cap) { cap = need * 2; buf = realloc(buf, cap); }
+                if (need > cap) {
+                    size_t nc = need * 2;
+                    char *g = realloc(buf, nc);
+                    if (!g) { free(buf); return NULL; }
+                    buf = g; cap = nc;
+                }
                 if (len) { strcat(buf, sep); len += strlen(sep); }
                 strcat(buf, s); len += strlen(s);
             }
@@ -273,7 +280,12 @@ char *summarize_user_message_for_log(const json_node_t *content,
             const char *t = json_get_str(part, "text", "");
             if (t && *t) {
                 size_t need = len + strlen(t) + (len ? strlen(sep) : 0) + 1;
-                if (need > cap) { cap = need * 2; buf = realloc(buf, cap); }
+                if (need > cap) {
+                    size_t nc = need * 2;
+                    char *g = realloc(buf, nc);
+                    if (!g) { free(buf); return NULL; }
+                    buf = g; cap = nc;
+                }
                 if (len) { strcat(buf, sep); len += strlen(sep); }
                 strcat(buf, t); len += strlen(t);
             }
@@ -287,7 +299,11 @@ char *summarize_user_message_for_log(const json_node_t *content,
         char note[32];
         snprintf(note, sizeof(note), "[%d image%s]", image_count, image_count == 1 ? "" : "s");
         size_t need = len + strlen(note) + 2;
-        if (need > cap) { cap = need; buf = realloc(buf, cap); }
+        if (need > cap) {
+            char *g = realloc(buf, need);
+            if (!g) { free(buf); return NULL; }
+            buf = g; cap = need;
+        }
         if (len) { strcat(buf, " "); }
         strcat(buf, note);
     }
@@ -452,11 +468,20 @@ char *normalize_responses_message_status(const json_node_t *value,
     static const char *statuses[] = {"completed","incomplete","in_progress"};
     const char *def = default_status ? default_status : "completed";
     if (value && value->type == JSON_STRING) {
-        char buf[64];
+        /* LIVE Python: value.strip().lower().replace("-","_").replace(" ","_"), then membership in
+         * _RESPONSE_MESSAGE_STATUSES else default. The strip happens BEFORE the space->underscore
+         * replacement, so " completed " is "completed"; the old body replaced the edge spaces too and
+         * produced "_completed_", which is not a member -- so with any non-default `default` it answered
+         * the default instead of the real status. json_string_value can also be NULL. */
         const char *s = json_string_value(value);
+        if (!s) s = "";
+        while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+        size_t sl = strlen(s);
+        while (sl && (s[sl-1] == ' ' || s[sl-1] == '\t' || s[sl-1] == '\n' || s[sl-1] == '\r')) sl--;
+        char buf[64];
         size_t i = 0;
-        while (s[i] && i < sizeof(buf) - 1) {
-            char c = s[i];
+        for (size_t k = 0; k < sl && i < sizeof(buf) - 1; k++) {
+            char c = s[k];
             if (c == '-' || c == ' ') c = '_';
             else if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
             buf[i++] = c;
@@ -473,7 +498,9 @@ char *extract_responses_message_text(const json_node_t *item) {
     json_node_t *content = json_object_get(item, "content");
     if (!content || content->type != JSON_ARRAY) return strdup("");
     size_t cap = 4096, len = 0;
-    char *buf = malloc(cap); buf[0] = '\0';
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    buf[0] = '\0';
     size_t n = json_array_count(content);
     for (size_t i = 0; i < n; i++) {
         json_node_t *part = json_get(content, i);
@@ -483,7 +510,12 @@ char *extract_responses_message_text(const json_node_t *item) {
         const char *t = json_get_str(part, "text", "");
         if (t && *t) {
             size_t need = len + strlen(t) + 2;
-            if (need > cap) { cap = need * 2; buf = realloc(buf, cap); }
+            if (need > cap) {
+                size_t nc = need * 2;
+                char *g = realloc(buf, nc);
+                if (!g) { free(buf); return NULL; }
+                buf = g; cap = nc;
+            }
             strcat(buf, t); len += strlen(t);
         }
     }
@@ -505,7 +537,12 @@ char *extract_responses_reasoning_text(const json_node_t *item) {
             const char *t = json_get_str(part, "text", "");
             if (t && *t) {
                 size_t need = len + strlen(t) + 2;
-                if (need > cap) { cap = need * 2; buf = realloc(buf, cap); }
+                if (need > cap) {
+                    size_t nc = need * 2;
+                    char *g = realloc(buf, nc);
+                    if (!g) { free(buf); return NULL; }
+                    buf = g; cap = nc;
+                }
                 if (len) { strcat(buf, "\n"); len += 1; }
                 strcat(buf, t); len += strlen(t);
             }
@@ -574,15 +611,25 @@ json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
             if (content && content->type == JSON_ARRAY) {
                 content_parts = chat_content_to_responses_parts(content, role);
                 /* join text_type parts */
-                size_t cap = 4096, len = 0; content_text = malloc(cap); content_text[0] = '\0';
+                size_t cap = 4096, len = 0; content_text = malloc(cap);
+                if (!content_text) { json_free(content_parts); json_free(items); return NULL; }
+                content_text[0] = '\0';
                 size_t cn = json_array_count(content_parts);
                 for (size_t i = 0; i < cn; i++) {
                     json_node_t *p = json_get(content_parts, i);
+                    if (!p) continue;
                     const char *pt = json_get_str(p, "type", "");
                     if (strcmp(pt, text_type) == 0) {
                         const char *t = json_get_str(p, "text", "");
                         size_t need = len + strlen(t) + 1;
-                        if (need > cap) { cap = need*2; content_text = realloc(content_text, cap); }
+                        if (need > cap) {
+                            size_t nc = need * 2;
+                            char *g = realloc(content_text, nc);
+                            /* unwind what this scope owns: the joined text, the parts it came from and the
+                             * array being built. Leaking items on OOM would be the only alternative. */
+                            if (!g) { free(content_text); json_free(content_parts); json_free(items); return NULL; }
+                            content_text = g; cap = nc;
+                        }
                         strcat(content_text, t); len += strlen(t);
                     }
                 }
@@ -1214,9 +1261,27 @@ json_node_t *normalize_codex_response(const json_node_t *response,
         }
     }
     /* join content_parts / reasoning_parts */
-    size_t cap = 8192, len = 0; char *final_text = malloc(cap); final_text[0]='\0';
+    size_t cap = 8192, len = 0; char *final_text = malloc(cap);
+    if (!final_text) { json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
+    final_text[0]='\0';
     size_t cn = json_array_count(content_parts);
-    for (size_t i = 0; i < cn; i++) { const char *s = json_string_value(json_get(content_parts, i)); size_t need = len+strlen(s)+2; if (need>cap){cap=need*2;final_text=realloc(final_text,cap);} if (len){strcat(final_text,"\n");len++;} strcat(final_text,s); len+=strlen(s); }
+    for (size_t i = 0; i < cn; i++) {
+        json_node_t *node_i = json_get(content_parts, i);
+        const char *s = node_i ? json_string_value(node_i) : NULL;
+        if (!s) continue;                       /* a non-string part used to reach strlen(NULL) */
+        size_t need = len + strlen(s) + 2;
+        if (need > cap) {
+            size_t nc = need * 2;
+            char *g = realloc(final_text, nc);
+            if (!g) { free(final_text); json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
+            final_text = g; cap = nc;
+        }
+        if (len) { strcat(final_text, "\n"); len++; }
+        strcat(final_text, s); len += strlen(s);
+    }
+    /* final_text is freed below, but its EMPTINESS is still needed by the finish_reason chain -- reading
+     * *final_text after the free was a use-after-free. Capture it while the buffer is alive. */
+    int has_final_text = final_text[0] != '\0';
     if (!*final_text && json_object_get(response, "output_text")) {
         const char *ot = json_get_str(response, "output_text", "");
         if (ot && !(*final_text) && !(saw_commentary && !saw_final)) { free(final_text); final_text = strdup(ot); }
@@ -1227,9 +1292,24 @@ json_node_t *normalize_codex_response(const json_node_t *response,
     json_object_set(result, "content", json_new_string(final_text));
     free(final_text);
     /* reasoning -> single string */
-    cap = 8192; len = 0; char *reasoning = malloc(cap); reasoning[0]='\0';
+    cap = 8192; len = 0; char *reasoning = malloc(cap);
+    if (!reasoning) { json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
+    reasoning[0]='\0';
     size_t rn = json_array_count(reasoning_parts);
-    for (size_t i = 0; i < rn; i++) { const char *s = json_string_value(json_get(reasoning_parts, i)); size_t need = len+strlen(s)+2; if (need>cap){cap=need*2;reasoning=realloc(reasoning,cap);} if (len){strcat(reasoning,"\n\n");len+=2;} strcat(reasoning,s); len+=strlen(s); }
+    for (size_t i = 0; i < rn; i++) {
+        json_node_t *node_i = json_get(reasoning_parts, i);
+        const char *s = node_i ? json_string_value(node_i) : NULL;
+        if (!s) continue;
+        size_t need = len + strlen(s) + 3;
+        if (need > cap) {
+            size_t nc = need * 2;
+            char *g = realloc(reasoning, nc);
+            if (!g) { free(reasoning); json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
+            reasoning = g; cap = nc;
+        }
+        if (len) { strcat(reasoning, "\n\n"); len += 2; }
+        strcat(reasoning, s); len += strlen(s);
+    }
     json_object_set(result, "reasoning", rn ? json_new_string(reasoning) : json_new_string(""));
     free(reasoning);
     json_object_set(result, "tool_calls", tool_calls);
@@ -1241,7 +1321,7 @@ json_node_t *normalize_codex_response(const json_node_t *response,
     else if (response_incomplete_content_filter) snprintf(fr, sizeof(fr), "content_filter");
     else if (saw_streaming_incomplete) snprintf(fr, sizeof(fr), "incomplete");
     else if ((has_incomplete || saw_commentary) && !saw_final) snprintf(fr, sizeof(fr), "incomplete");
-    else if ((json_array_count(reasoning_items_raw) > 0 || rn > 0) && !*final_text) {
+    else if ((json_array_count(reasoning_items_raw) > 0 || rn > 0) && !has_final_text) {
         int special = (strcmp(rs,"completed")==0 && issuer_kind && (strcmp(issuer_kind,"codex_backend")==0||strcmp(issuer_kind,"xai_responses")==0||strcmp(issuer_kind,"github_responses")==0));
         snprintf(fr, sizeof(fr), special ? "incomplete" : "stop");
     } else snprintf(fr, sizeof(fr), "stop");
