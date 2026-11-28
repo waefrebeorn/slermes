@@ -41,14 +41,22 @@ def _cvt(p, v):
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/journey.py"
     PY_FN = "_clamp"
-    C_FN = "pty_win_clamp"
+    C_FN = "w_journey_clamp"
 
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):
             import asyncio as _aio
             result = _aio.run(result)
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        # A float must be canonicalised the same way the runner canonicalises Python floats
+        # ("%.17g", wc_run.py), NOT with str(): str(3.14159) is "3.14159" while the C printf("%.17g")
+        # emits "3.1415899999999999", which reported four fixtures as divergent for a correct port.
+        if isinstance(result, float):
+            c.valstr("%.17g" % result)
+        elif isinstance(result, (int, bool)) and not isinstance(result, str):
+            c.valstr(str(int(result)))
+        else:
+            c.valstr("0" if result is None else str(result))
 
 
 _t = _Twin()

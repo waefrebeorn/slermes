@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "5/5 MATCH LIVE Python after fixing clamp_dim to max(MIN, min(n, max)); fixture (1024,-7) had returned the cap (-7) where Python returns the floor (1)."
 }

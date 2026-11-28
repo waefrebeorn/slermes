@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pty_win_clamp",
+  "c_fn": "w_journey_clamp",
   "py_module": "hermes_cli/journey.py",
   "py_fn": "_clamp",
   "inputs": [
@@ -18,7 +18,7 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/pty_clamp_helpers.c"
+    "src/hermes_cli/journey_clamp_port.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "5/5 MATCH LIVE Python after rewiring: the gate had been bound to pty_win_clamp (a different module's same-named 2-arg int clamp), so it had never tested journey._clamp. Now bound to w_journey_clamp with %.17g cups on both sides."
 }

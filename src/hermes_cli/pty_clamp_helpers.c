@@ -31,9 +31,16 @@ static const int PTY_MIN_DIMENSION = 1;
  * clamp(-7, 0) reach `n > maximum` (1 > 0) and return 0, where Python returns
  * 1 because its `if n < _MIN_DIMENSION: return _MIN_DIMENSION` fires first. */
 static int clamp_dim(int value, int maximum) {
-    if (value < PTY_MIN_DIMENSION) return PTY_MIN_DIMENSION;
-    if (value > maximum) return maximum;
-    return value;
+    /* Python is max(_MIN_DIMENSION, min(n, maximum)) -- the floor is applied to the RESULT of the
+     * upper clamp, not only to the raw value. So when maximum < _MIN_DIMENSION the answer is
+     * _MIN_DIMENSION, not maximum: clamp(1024, -7) is 1, where the previous early-return chain gave -7.
+     *
+     * The comment this replaces argued the opposite ("folding the min-floor into n makes clamp(-7,0)
+     * return 0") -- that reasoning was about value < floor, which the raw test below still handles,
+     * and it hid the maximum < floor case entirely.
+     */
+    int capped = (value < maximum) ? value : maximum;          /* min(n, maximum) */
+    return (PTY_MIN_DIMENSION > capped) ? PTY_MIN_DIMENSION : capped;  /* max(floor, capped) */
 }
 
 /* PoP: pty_clamp_dimension @ hermes_cli/pty_bridge.py:_clamp_dimension */

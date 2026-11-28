@@ -17,8 +17,11 @@ for ln in lines:
         v = int(value)
     except (TypeError, ValueError, OverflowError):
         v = 1
-    if v < 1: v = 1
-    if v > maximum: v = maximum
+    # LIVE Python is max(_MIN_DIMENSION, min(n, maximum)) -- the floor applies to the RESULT of the
+    # upper clamp. Writing this as the two sequential ifs below (floor first, then cap) reproduces the
+    # C port's old bug instead of Python's behaviour: with maximum < 1 it answers `maximum` where
+    # Python answers 1. An oracle that mirrors the C is not an oracle, it is a second copy of the bug.
+    v = max(1, min(v, maximum))
     if got != v:
         mism += 1
         print(f"MISMATCH fn={fn} value={value} max={maximum} got={got} exp={v}")
