@@ -168,13 +168,33 @@ static regex_match_t *fill_match(hregex_t *re, const char *str) {
     return m;
 }
 
+/* Python re.match anchors at position 0; re.search does not. fill_match() has SEARCH semantics, so until now
+ * both entry points behaved like re.search and re.match was simply never implemented -- measured: pattern
+ * 'abc' against 'xabc' returned a match where Python returns None, same for '[0-9]+' against 'a12'.
+ * That matters wherever a port uses regex_match as a validation gate ("must start with ./", hostname or
+ * prefix checks): a substring match silently accepts input the Python original rejects.
+ * Rejecting a non-zero start is the whole difference, and it keeps group numbering intact -- rewriting the
+ * pattern as "^..." would not, since alternation binds looser than concatenation ('a|b' -> '^a|b' is wrong)
+ * and wrapping it in a group would shift every group index callers rely on. */
 regex_match_t *regex_match(hregex_t *re, const char *str) {
     if (!re || !str) return NULL;
-    return fill_match(re, str);
+    regex_match_t *m = fill_match(re, str);
+    if (!m) return NULL;
+    if (m->matched && m->start[0] != 0) {
+        m->matched = false;
+        for (int i = 0; i < REGEX_MAX_GROUPS; i++) {
+            free(m->groups[i]);
+            m->groups[i] = NULL;
+            m->start[i] = -1;
+            m->end[i] = -1;
+        }
+    }
+    return m;
 }
 
 regex_match_t *regex_search(hregex_t *re, const char *str) {
-    return regex_match(re, str);
+    if (!re || !str) return NULL;
+    return fill_match(re, str);
 }
 
 /* Expand "$N" backreferences in `replacement` given match offsets.
