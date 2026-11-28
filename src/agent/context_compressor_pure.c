@@ -1009,6 +1009,17 @@ long cc_compute_threshold_tokens(long context_length, double threshold_percent,
     if (effective_window <= 0) effective_window = context_length;
     long pct_value = (long)(effective_window * threshold_percent);
     long floored = pct_value > CC_MINIMUM_CONTEXT_LENGTH ? pct_value : CC_MINIMUM_CONTEXT_LENGTH;
+    /* MISSING RULE, added after measuring against live Python: the floor must not consume output headroom.
+     * Python: trigger_cap = int(effective_window * 0.85);
+     *         if effective_window > 0 and floored > pct_value and floored > trigger_cap:
+     *             floored = max(pct_value, trigger_cap)
+     * Without it, a near-minimum window whose floor binds returns the floor and triggers at ~98% of the
+     * budget instead of 85% -- the case the rule was introduced for (#14690), where providers that clip
+     * over-window prompts never raise the overflow backstop and the session wedges. */
+    long trigger_cap = (long)(effective_window * CC_MIN_CTX_TRIGGER_RATIO);
+    if (effective_window > 0 && floored > pct_value && floored > trigger_cap) {
+        floored = pct_value > trigger_cap ? pct_value : trigger_cap;
+    }
     if (effective_window > 0 && floored >= effective_window) {
         long r = (long)(effective_window * CC_MIN_CTX_TRIGGER_RATIO);
         if (r > effective_window - 1) r = effective_window - 1;
