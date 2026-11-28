@@ -1554,6 +1554,43 @@ int estimate_message_chars(const json_t *msg) {
     return len;
 }
 
+/* PoP: estimate_tokens_rough @ agent/model_metadata.py:estimate_tokens_rough
+ * Rough token estimate over TEXT: CJK/Hangul/Kana code points cost 1 each; everything else
+ * ceil(UTF-8 bytes / 4). Byte-counting is not a style choice -- Cyrillic/Greek/Arabic are 2 bytes per
+ * character, and counting characters would under-estimate them ~2x, letting a session ride the provider
+ * ceiling below the compaction threshold. This is the building block the message-level estimate needs;
+ * the message-level function above still sums content fields and is documented as a known gap. */
+int estimate_tokens_rough_text(const char *text) {
+    if (!text || !*text) return 0;
+    size_t len = strlen(text);
+    int all_ascii = 1;
+    for (size_t i = 0; i < len; i++) {
+        if ((unsigned char)text[i] >= 0x80) { all_ascii = 0; break; }
+    }
+    if (all_ascii) return (int)((len + 3) / 4);
+
+    long dense = 0;
+    size_t rest_bytes = 0;
+    for (size_t i = 0; i < len; ) {
+        unsigned char c = (unsigned char)text[i];
+        unsigned int cp = c;
+        size_t n = 1;
+        if (c >= 0xF0) { n = 4; cp = (unsigned int)(c & 0x07); }
+        else if (c >= 0xE0) { n = 3; cp = (unsigned int)(c & 0x0F); }
+        else if (c >= 0xC0) { n = 2; cp = (unsigned int)(c & 0x1F); }
+        if (i + n > len) { rest_bytes += len - i; break; }
+        for (size_t k = 1; k < n; k++) cp = (cp << 6) | ((unsigned char)text[i + k] & 0x3F);
+        /* Python _CJK_DENSE_RE: [\u1100-\u11ff\u2e80-\u9fff\ua960-\ua97f\uac00-\ud7af
+         *                          \uf900-\ufaff\uff00-\uffef] */
+        int is_dense = (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x2E80 && cp <= 0x9FFF) ||
+                       (cp >= 0xA960 && cp <= 0xA97F) || (cp >= 0xAC00 && cp <= 0xD7AF) ||
+                       (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFF00 && cp <= 0xFFEF);
+        if (is_dense) dense++; else rest_bytes += n;
+        i += n;
+    }
+    return (int)(dense + (long)((rest_bytes + 3) / 4));
+}
+
 /* ---- estimate_messages_tokens_rough ---- */
 /* Port of Python model_metadata.estimate_messages_tokens_rough().
  * Sums char-based tokens + image tokens for a message array.
