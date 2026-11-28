@@ -52,7 +52,10 @@ int pty_clamp_dimension(int value, int maximum) {
 }
 
 /* PoP: pty_win_clamp @ hermes_cli/win_pty_bridge.py:_clamp */
-/* PoP: pty_win_clamp @ hermes_cli/journey.py:_clamp */
+/* journey.py::_clamp is a DIFFERENT function (three floats, not two ints) and now has its own port in
+ * src/hermes_cli/journey_clamp_port.c. Claiming it here was false evidence: one C function cannot port
+ * two Python functions, and it is what made the journey gate compare win_pty's clamp against it and
+ * report five mismatches for a function that had never been ported at all. */
 int pty_win_clamp(int value, int maximum) {
     return clamp_dim(value, maximum);
 }
