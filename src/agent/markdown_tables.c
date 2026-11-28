@@ -248,6 +248,7 @@ static char **wrap_to_width(const char *text, int width, size_t *out_lines)
         if (*p == ' ') max_words++;
 
     char **words = malloc(sizeof(char *) * max_words);
+    if (!words) { free(copy); return NULL; }
     size_t word_count = 0;
     char *tok = strtok(copy, " ");
     while (tok) {
@@ -775,6 +776,7 @@ static char *md_pad_to_width(const char *s, int target)
     int pad = target - w;
     if (pad < 0) pad = 0;
     char *out = malloc(strlen(s) + (size_t)pad + 1);
+    if (!out) return NULL;
     strcpy(out, s);
     for (int i = 0; i < pad; i++) strcat(out, " ");
     return out;
@@ -789,6 +791,7 @@ static md_row_t md_split_table_row(const char *row)
     size_t len = strlen(row);
     while (len > 0 && (row[len-1] == ' ' || row[len-1] == '\t' || row[len-1] == '\r')) len--;
     char *s = malloc(len + 1);
+    if (!s) return r;                 /* md_row_t with cells==NULL is the function's empty answer */
     memcpy(s, row, len); s[len] = '\0';
     if (len > 0 && s[0] == '|') { memmove(s, s + 1, len); s[--len] = '\0'; }
     if (len > 0 && s[len-1] == '|') s[--len] = '\0';
@@ -858,6 +861,7 @@ static bool md_looks_like_table_row(const char *row)
 static char *md_hard_break(const char *word, int width)
 {
     char *buf = malloc(strlen(word) + 1);
+    if (!buf) return NULL;
     buf[0] = '\0';
     int bw = 0;
     for (const char *p = word; *p; p++) {
@@ -1202,6 +1206,7 @@ int mt_split_table_row(const char *row, char **out_cells, int max_cells) {
     if (end > start && *(end-1) == '|') end--;
     /* Split by | */
     char *buf = malloc(end - start + 1);
+    if (!buf) { *out_cells = NULL; return 0; }
     memcpy(buf, start, end - start);
     buf[end - start] = '\0';
     int count = 0;
