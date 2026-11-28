@@ -344,7 +344,10 @@ bool agent_runtime_helpers__has_litellm_token(const char *value, const char *del
         for (char *p = buf; *p; p++)
             if (*p == delim) *p = ' ';
     }
-    for (char *tok = strtok(buf, " "); tok; tok = strtok(NULL, " "))
+    /* python does value.translate(...).split(), and str.split() with no argument breaks on ANY
+     * whitespace: a value like "x\tlitellm" yields the token "litellm". Splitting on " " alone made
+     * that False where python says True. */
+    for (char *tok = strtok(buf, " \t\n\r\f\v"); tok; tok = strtok(NULL, " \t\n\r\f\v"))
         if (strcmp(tok, "litellm") == 0) return true;
     return false;
 }

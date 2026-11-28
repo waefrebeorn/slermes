@@ -7,23 +7,18 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_has_litellm_token",
   "inputs": [
-    "hello",
-    "Hello World-X",
-    "",
-    "a_b-c",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/agent_runtime_helpers.c",
-    "src/agent/logger.c",
-    "src/hermes_cli/config_py_io.c",
-    "lib/libyaml/yaml.c",
-    "src/cli/paths.c",
-    "src/cron/jobs.c",
-    "src/hermes_cli/config.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/fs_replace.c"
+    "litellm|:",
+    "a:litellm:b|:",
+    "a:litellmX:b|:",
+    "litellm-api|:-_",
+    "a-litellm|-",
+    "x\tlitellm|:",
+    "litellm|litellm",
+    "LITELLM|:",
+    "|:",
+    "a b litellm|",
+    "litellm\tlitellm|:",
+    "prefix-litellm-suffix|"
   ],
   "cflags": [
     "-I",
@@ -35,6 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
+  "classification": "PORTED",
+  "relabel_note": "measured MISMATCH. Two problems: the fixtures were generator placeholders passed as BOTH arguments (the harness indexes in[(idx)%n] for each), and the C split tokens on a space only where python's str.split() breaks on any whitespace -- so 'x\\tlitellm' was False in C and True in the reference. Split widened to all six whitespace characters; fixtures now carry value|delimiters explicitly.",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "previous_classification": "REAL_GAP"
 }

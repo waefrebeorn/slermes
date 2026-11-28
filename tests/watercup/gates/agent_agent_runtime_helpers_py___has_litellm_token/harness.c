@@ -1,25 +1,23 @@
-/* gate: agent_agent_runtime_helpers_py___has_litellm_token — traced copy of agent_runtime_helpers__has_litellm_token */
+/* gate: _has_litellm_token(value, delimiters) -> bool. Fixture: "<value>|<delimiters>". */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-extern int agent_runtime_helpers__has_litellm_token(const char *a0, const char *a1);
-
-static void trace_one(const char **in, int n, int idx) {
-    WCUP_BEGIN("agent_runtime_helpers__has_litellm_token");
-    int result = agent_runtime_helpers__has_litellm_token(in[(idx + 0) % n], in[(idx + 1) % n]);
-    WCUP_VALINT(result);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("agent_runtime_helpers__has_litellm_token");
-}
-
+int agent_runtime_helpers__has_litellm_token(const char *value, const char *delimiters);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_runtime_helpers__has_litellm_token <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one((const char **)(argv + 2), argc - 2, i - 2);
+        char work[1024];
+        snprintf(work, sizeof work, "%s", argv[i]);
+        char *bar = strchr(work, '|');
+        if (bar) *bar = 0;
+        const char *value = work;
+        const char *delims = bar ? bar + 1 : "";
+        WCUP_BEGIN("gate");
+        int r = agent_runtime_helpers__has_litellm_token(value, delims);
+        WCUP_VALSTR(r ? "1" : "0");
+        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\n", cup);
+        WCUP_END("gate");
     }
     return 0;
 }
