@@ -196,6 +196,84 @@ char *todo_tool_format_for_injection(void)
     return out.buf;
 }
 
+/* PoP: todo_tool_sanitize_parents @ tools/todo_tool.py:_sanitize_parents
+ *
+ * LIVE Python, in place:
+ *   for item in items:                       # drop refs to ids that do not exist
+ *       if item.get("parent") and item["parent"] not in by_id: item.pop("parent")
+ *   for item in items:                       # break cycles
+ *       walked, node = {item["id"]: item}, item
+ *       while node.get("parent"):
+ *           if node["parent"] in walked:
+ *               walked[node["parent"]].pop("parent")   # cut AT the node the loop returns to
+ *               break
+ *           node = by_id[node["parent"]]
+ *           walked[node["id"]] = node
+ *
+ * This function did not exist in the C at all: a todo list with a dangling parent or a parent cycle
+ * would have been rendered as-is, and the recursive render added for format_for_injection would walk
+ * that cycle until the depth cap. Cutting at the node the walk RETURNS TO (not at the starting item)
+ * is the part worth keeping: an item may hang below a cycle and legitimately keep its link.
+ */
+int todo_tool_sanitize_parents(void)
+{
+    if (!_items || _item_count <= 0) return 0;
+    int changed = 0;
+    for (int i = 0; i < _item_count; i++) {
+        if (!_items[i].has_parent) continue;
+        int exists = 0;
+        for (int j = 0; j < _item_count; j++)
+            if (strcmp(_items[j].id, _items[i].parent_id) == 0) { exists = 1; break; }
+        if (!exists) { _items[i].has_parent = 0; _items[i].parent_id[0] = '\0'; changed++; }
+    }
+    for (int i = 0; i < _item_count; i++) {
+        int walked[MAX_ITEMS];
+        int nwalked = 0;
+        int node = i;
+        walked[nwalked++] = node;
+        while (_items[node].has_parent) {
+            int pid = -1;
+            for (int j = 0; j < _item_count; j++)
+                if (strcmp(_items[j].id, _items[node].parent_id) == 0) { pid = j; break; }
+            if (pid < 0) { _items[node].has_parent = 0; _items[node].parent_id[0] = '\0'; changed++; break; }
+            int in_walk = -1;
+            for (int k = 0; k < nwalked; k++)
+                if (strcmp(_items[walked[k]].id, _items[pid].id) == 0) { in_walk = walked[k]; break; }
+            if (in_walk >= 0) { _items[in_walk].has_parent = 0; _items[in_walk].parent_id[0] = '\0'; changed++; break; }
+            node = pid;
+            if (nwalked < MAX_ITEMS) walked[nwalked++] = node;
+        }
+    }
+    return changed;
+}
+
+int todo_tool__dedupe_by_id(TodoItem *items, int count);   /* defined below */
+
+/* store-level wrapper: Python's _dedupe_by_id is a static method over a list; the store owns the list,
+ * so this is the callable form. Takes no locks -- the store is single-threaded by contract, like the rest. */
+int todo_tool_dedupe_store(void)
+{
+    if (!_items || _item_count <= 0) return 0;
+    int n = todo_tool__dedupe_by_id(_items, _item_count);
+    _item_count = n;
+    return n;
+}
+
+/* parents as JSON, for parity tests: [{"id":..,"parent":..|null}] */
+char *todo_tool_items_parents_json(void) {
+    json_t *arr = json_array();
+    if (!arr) return NULL;
+    for (int i = 0; i < _item_count; i++) {
+        json_t *o = json_object();
+        json_object_set(o, "id", json_string(_items[i].id));
+        json_object_set(o, "parent", _items[i].has_parent ? json_string(_items[i].parent_id) : json_null());
+        json_array_append(arr, o);
+    }
+    char *out = json_serialize(arr);
+    json_free(arr);
+    return out;
+}
+
 /* PoP: todo_tool__cap_content @ tools/todo_tool.py:_cap_content */
 
 /* Port of Python tools/todo_tool.py:_cap_content */
@@ -225,21 +303,45 @@ char *todo_tool__cap_content(const char *content)
 /* Remove duplicate items by ID, keeping the first occurrence. Returns new count. */
 int todo_tool__dedupe_by_id(TodoItem *items, int count)
 {
+    /* LIVE Python:
+     *     key  = str(item.get("id","")).strip() if isinstance(item, dict) else f"__invalid_{i}"
+     *     last_index[key or "?"] = i
+     *     return [todos[i] for i in sorted(last_index.values())]
+     *
+     * Two behaviours the old body got backwards:
+     *   * the LAST occurrence of an id wins (it recorded the final index per key); the old loop kept
+     *     the FIRST -- so for [a, b, a] Python answers [b, a] and the C answered [a, b], keeping the
+     *     stale copy and dropping the freshly written one;
+     *   * the key is the id with surrounding whitespace STRIPPED, and an empty key becomes "?" -- so
+     *     " a" and "a " collapse together, and all empty-id items collapse into one.
+     * Non-dict entries get synthetic keys in Python; here every entry is a struct, so the id rules
+     * above are the whole contract.
+     */
     if (count <= 0) return 0;
 
+    char keys[MAX_ITEMS][MAX_ID_LEN];
+    int last[MAX_ITEMS];
+    for (int i = 0; i < count; i++) {
+        const char *src = items[i].id;
+        while (*src == ' ' || *src == '\t') src++;
+        const char *end = src + strlen(src);
+        while (end > src && (end[-1] == ' ' || end[-1] == '\t')) end--;
+        size_t n = (size_t)(end - src);
+        if (n >= sizeof(keys[0])) n = sizeof(keys[0]) - 1;
+        if (n == 0) snprintf(keys[i], sizeof(keys[i]), "?");
+        else { memcpy(keys[i], src, n); keys[i][n] = '\0'; }
+        last[i] = -1;
+    }
+    for (int i = 0; i < count; i++) {
+        int seen = -1;
+        for (int j = 0; j < count; j++) if (strcmp(keys[i], keys[j]) == 0) seen = j;
+        last[i] = seen;                       /* last index carrying this key */
+    }
     int write = 0;
     for (int i = 0; i < count; i++) {
-        int found = 0;
-        for (int j = 0; j < write; j++) {
-            if (strcmp(items[i].id, items[j].id) == 0) {
-                found = 1;
-                break;
-            }
-        }
-        if (!found) {
-            if (write != i) items[write] = items[i];
-            write++;
-        }
+        if (last[i] != i) continue;           /* superseded by a later duplicate */
+        if (write != i) items[write] = items[i];
+        write++;
     }
     hermes_log(LOG_DEBUG, "todo_tool", "Deduped %d items to %d", count, write);
     return write;

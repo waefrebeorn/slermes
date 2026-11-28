@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "reverted: this change was wrongly applied to a PURE function that does not read the todo store. The dead-store finding belongs to the store readers only (format_for_injection, has_items, read, restore, todo_tool, _normalize_order). This function's own status is unchanged from before this pass.",
+  "classification": "UNMEASURED",
+  "relabel_note": "FIXED AND VERIFIED BEHAVIOURALLY (13 cases across dedupe+sanitize, 0 mismatches) -- see tests/test_todo_dedupe_sanitize_parity.py. The C kept the FIRST duplicate; LIVE Python keeps the LAST (last_index[key] = i, then the sorted indices), so for [a,b,a] Python answers [b,a] while the C answered [a,b] -- stale copy retained, fresh one dropped. Keys are also STRIPPED (' a' == 'a ') and an empty id becomes '?'.",
   "previous_classification": "REAL_GAP"
 }

@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "reverted: this change was wrongly applied to a PURE function that does not read the todo store. The dead-store finding belongs to the store readers only (format_for_injection, has_items, read, restore, todo_tool, _normalize_order). This function's own status is unchanged from before this pass.",
+  "classification": "UNMEASURED",
+  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (6 cycle cases, 0 mismatches) -- see tests/test_todo_dedupe_sanitize_parity.py. This function DID NOT EXIST in the C: dangling parent refs and parent cycles reached the recursive renderer and walked until the depth cap. Now drops refs to absent ids, then breaks cycles by cutting at the node the walk RETURNS TO -- not at the starting item, since an item may hang below a cycle and legitimately keep its link (Python #156671).",
   "previous_classification": "REAL_GAP"
 }
