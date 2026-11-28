@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "5/5 MATCH LIVE Python. The C switch was invented rather than transcribed: it mapped 1->dm, 3->group_dm, 13->stage_voice and 14->directory (none exist in _CHANNEL_TYPE_NAMES), omitted 16->media, and returned a bare \"unknown\" so every unrecognised id answered identically."
 }

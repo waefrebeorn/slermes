@@ -30,14 +30,29 @@ char *discord_token_cache_key(const char *bot_id) {
 
 /* PoP: discord_channel_type_name @ tools/discord_tool.py:_channel_type_name */
 const char *discord_channel_type_name(int type) {
+    /* Transcribed from tools/discord_tool.py::_CHANNEL_TYPE_NAMES. The previous table was invented
+     * rather than read: it had 1 "dm", 3 "group_dm", 13 "stage_voice" and 14 "directory", none of which
+     * exist in Python (so those ids must fall through to the unknown form), called 13 "stage_voice"
+     * where Python says "stage", and omitted 16 "media" entirely. */
     switch (type) {
-        case 0: return "text"; case 1: return "dm"; case 2: return "voice";
-        case 3: return "group_dm"; case 4: return "category"; case 5: return "announcement";
-        case 10: return "announcement_thread"; case 11: return "public_thread";
-        case 12: return "private_thread"; case 13: return "stage_voice";
-        case 14: return "directory"; case 15: return "forum";
-        default: return "unknown";
+        case 0: return "text";
+        case 2: return "voice";
+        case 4: return "category";
+        case 5: return "announcement";
+        case 10: return "announcement_thread";
+        case 11: return "public_thread";
+        case 12: return "private_thread";
+        case 13: return "stage";
+        case 15: return "forum";
+        case 16: return "media";
+        default: break;
     }
+    /* Python's default is f"unknown({type_id})" -- the id is part of the answer, and dropping it made
+     * every unrecognised id return the same string. Static buffer: the return type is const char* and
+     * callers do not own it. */
+    static char unknown_buf[32];
+    snprintf(unknown_buf, sizeof(unknown_buf), "unknown(%d)", type);
+    return unknown_buf;
 }
 
 static const char *discord_cache_dir(void) {
