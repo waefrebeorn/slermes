@@ -311,6 +311,7 @@ static char *lg_lstrip_chars(const char *s, const char *chars) {
 }
 static char *lg_lower(const char *s) {
     char *o = strdup(s ? s : "");
+    if (!o) return NULL;
     for (char *p = o; *p; p++) if (*p >= 'A' && *p <= 'Z') *p += 32;
     return o;
 }
@@ -334,6 +335,7 @@ static json_t *lg_split_char(const char *s, char sep) {
         if (*p == sep || *p == '\0') {
             size_t n = (size_t)(p - start);
             char *piece = malloc(n + 1);
+            if (!piece) { json_free(arr); return NULL; }
             memcpy(piece, start, n);
             piece[n] = '\0';
             json_append(arr, json_string(piece));
@@ -432,6 +434,7 @@ static char *lg_sha256_hex(const uint8_t *data, size_t n) {
     uint8_t dig[32]; lg_sha256_final(&c, dig);
     static const char *hexd = "0123456789abcdef";
     char *o = malloc(65);
+    if (!o) return NULL;
     for (int i = 0; i < 32; i++) { o[i*2] = hexd[dig[i] >> 4]; o[i*2+1] = hexd[dig[i] & 15]; }
     o[64] = '\0';
     return o;
@@ -598,6 +601,7 @@ static json_t *lg_memory_node_id(json_t *card, long long index) {
     char *s_fp = lg_pystr(fp);
     size_t need = strlen(s_src) + strlen(s_fp) + 64;
     char *buf = malloc(need);
+    if (!buf) { free(s_src); free(s_fp); return NULL; }
     snprintf(buf, need, "memory:%s:%lld:%s", s_src, index, s_fp);
     free(s_src); free(s_fp);
     json_t *r = json_string(buf);
@@ -711,6 +715,7 @@ static json_t *lg_build_edges(json_t *nodes) {
             if (strcmp(a, b) > 0) { const char *t = a; a = b; b = t; }
             size_t kl = strlen(a) + strlen(b) + 2;
             char *key = malloc(kl);
+            if (!key) { for (size_t _k = 0; _k < nseen; _k++) free(seen[_k]); free(seen); return NULL; }
             snprintf(key, kl, "%s\x01%s", a, b);
             int dup = 0;
             for (size_t s = 0; s < nseen; s++) if (strcmp(seen[s], key) == 0) { dup = 1; break; }
@@ -807,6 +812,8 @@ static json_t *lg_density_stats(json_t *nodes, json_t *edges) {
     json_set(res, "used", json_number((double)used));
     /* top_categories: STABLE sort by count desc (first-seen tie), top 8 */
     size_t *order = malloc((ncat ? ncat : 1) * sizeof(size_t));
+    /* res is already built; on OOM release it and the tallies this function owns */
+    if (!order) { for (size_t _k = 0; _k < ncat; _k++) free(cats[_k]); free(cats); free(counts); json_free(res); return NULL; }
     for (size_t i = 0; i < ncat; i++) order[i] = i;
     for (size_t i = 1; i < ncat; i++) {
         size_t key = order[i]; long kc = counts[key];
@@ -905,6 +912,7 @@ static json_t *lg_memory_skill_edges(lg_io_t *io, json_t *memory_cards, json_t *
         const char *body = sval(lg_get(card, "body"));
         size_t tl = strlen(title) + strlen(body) + 2;
         char *text = malloc(tl);
+        if (!text) continue;               /* skip this card rather than crash; the loop is per-record */
         snprintf(text, tl, "%s\n%s", title, body);
         char *ltext = lg_lower(text);
         free(text);
@@ -993,11 +1001,13 @@ static json_t *lg_build_learning_graph(lg_io_t *io) {
     json_t *roots = json_array();
     json_t *r0 = json_object();
     json_set_hdr(r0, "source", "base");
-    { size_t n = strlen(pr_s) + 16; char *p = malloc(n); snprintf(p, n, "%s/skills", pr_s); json_set_hdr(r0, "root", p); free(p); }
+    { size_t n = strlen(pr_s) + 16; char *p = malloc(n);
+      if (p) { snprintf(p, n, "%s/skills", pr_s); json_set_hdr(r0, "root", p); free(p); } }
     json_append(roots, r0);
     json_t *r1 = json_object();
     json_set_hdr(r1, "source", "profile");
-    { size_t n = strlen(home_s) + 16; char *p = malloc(n); snprintf(p, n, "%s/skills", home_s); json_set_hdr(r1, "root", p); free(p); }
+    { size_t n = strlen(home_s) + 16; char *p = malloc(n);
+      if (p) { snprintf(p, n, "%s/skills", home_s); json_set_hdr(r1, "root", p); free(p); } }
     json_append(roots, r1);
     free(pr_s); free(home_s);
 
@@ -1152,6 +1162,7 @@ static json_t *lg_build_learning_graph(lg_io_t *io) {
 
     /* clusters sorted desc (STABLE, first-seen tie) */
     size_t *order = malloc((nck ? nck : 1) * sizeof(size_t));
+    if (!order) { for (size_t _k = 0; _k < nck; _k++) free(ck[_k]); free(ck); free(cv); return NULL; }
     for (size_t i = 0; i < nck; i++) order[i] = i;
     for (size_t i = 1; i < nck; i++) {
         size_t key = order[i]; long kc = cv[key];
