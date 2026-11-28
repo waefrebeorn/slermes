@@ -31,7 +31,24 @@
 
 /* PoP: forensics_signal_name @ gateway/shutdown_forensics.py:_signal_name */
 
-static const char *forensics_signal_name(int sig, char *buf, size_t buf_size) {
+/* exported: the water-cup gate must exercise THIS function, not a traced copy in the harness.
+ * (It was static, which is exactly why harness.c carried a duplicate switch and drifted.) */
+const char *forensics_signal_name(int sig, char *buf, size_t buf_size) {
+    /* Python builds its table at import time:
+     *     {int(getattr(signal, _name)): _name for _name in
+     *      ("SIGTERM","SIGINT","SIGHUP","SIGQUIT","SIGUSR1","SIGUSR2")
+     *      if getattr(signal, _name, None) is not None}
+     * so a signal is only named if THAT interpreter defines it. CPython's Windows signal module
+     * defines only SIGINT and SIGTERM from that tuple -- measured here: _SIGNAL_NAME_BY_NUM is
+     * {15:'SIGTERM', 2:'SIGINT'} -- while MinGW's headers still define SIGHUP. Mapping SIGHUP on
+     * Windows therefore answered "SIGHUP" where Python answers "signal#1".
+     * Mirror the interpreter, not the C library. */
+#if defined(_WIN32)
+    if (sig == SIGTERM) return "SIGTERM";
+    if (sig == SIGINT)  return "SIGINT";
+    snprintf(buf, buf_size, "signal#%d", sig);
+    return buf;
+#else
     switch (sig) {
         case SIGTERM: return "SIGTERM";
         case SIGINT:  return "SIGINT";
@@ -49,6 +66,7 @@ static const char *forensics_signal_name(int sig, char *buf, size_t buf_size) {
             snprintf(buf, buf_size, "signal#%d", sig);
             return buf;
     }
+#endif
 }
 
 /* ================================================================

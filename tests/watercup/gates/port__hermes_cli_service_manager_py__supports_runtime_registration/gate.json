@@ -20,7 +20,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "bool_simple_inline",
-  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: 1 cup diverges from LIVE Python, on fixtures that do discriminate."
+  "classification": "UNMEASURED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NOT GATE-ABLE FROM ARGV: supports_runtime_registration is a SELF-BOUND METHOD, not a function (service_manager.py:140 returns False for the base manager, :668 returns True for the s6 manager). The answer depends entirely on which class instance is asked, which argv cannot express, and the C takes a bare int. One of its fixtures diverges, but that divergence is the class choice, not a port defect. Comparing it needs the gate to name an implementation the way the Python does."
 }
