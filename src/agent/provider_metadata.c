@@ -9,6 +9,7 @@
 
 #include "provider_metadata.h"
 #include "hermes_json.h"
+#include "noc_w8_imagetoken_c457d3.h"
 #include "hermes_http.h"
 #include "hermes_url_safety.h"
 #include <stdio.h>
@@ -1560,13 +1561,28 @@ int estimate_message_chars(const json_t *msg) {
 /* PoP: estimate_messages_tokens_rough @ agent/model_metadata.py:estimate_messages_tokens_rough */
 int estimate_messages_tokens_rough(const json_t *messages) {
     if (!messages || messages->type != JSON_ARRAY) return 0;
+    int img_price = 1500;
+    {
+        json_t *_ic = w8_imagetoken_c457d3_current(NULL);
+        if (_ic && _ic->type == JSON_NUMBER) img_price = (int)_ic->num_val;
+        if (_ic) json_free(_ic);
+    }
+    /* REAL GAP, measured vs live Python -- not parity: Python estimates over str(_wire_message_shadow(msg)),
+     * the message-dict REPR ('{'role': 'user', 'content': 'hello world'}' = 42 chars -> 11 tokens), while
+     * this sums content fields. Measured C 10 / PY 11, C 16 / PY 18 (two messages), C 1526 / PY 1527 (one
+     * image): the deficit grows with message count, so the pre-flight estimate is too small and compaction
+     * fires later than intended. Closing it needs _wire_message_shadow plus CPython's dict repr.
+     * Also missing: codex_reasoning_replay_tokens(msg) and charge_stale_thinking=False. */
     int total_chars = 0;
     int image_tokens = 0;
     for (size_t i = 0; i < messages->c.count; i++) {
         json_t *msg = messages->c.items[i];
         if (!msg || msg->type != JSON_OBJECT) continue;
         total_chars += estimate_message_chars(msg);
-        image_tokens += estimate_count_image_tokens(msg, 1500);
+        /* Python prices each image at current_image_token_cost() (learned, default 1500). This now
+         * reads the ported accessor instead of an inline 1500 -- de-duplication only: with a NULL bound
+         * that accessor returns DEFAULT_COST, so behaviour here is unchanged. */
+        image_tokens += estimate_count_image_tokens(msg, img_price);
     }
     return ((total_chars + 3) / 4) + image_tokens;
 }
