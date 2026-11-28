@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""audit_harness_cup_buffers.py -- find water-cup harnesses whose cup value can be truncated.
+
+A harness that formats its result into a fixed buffer and then hashes that buffer with WCUP_VALSTR
+compares only as many characters as fit. When the produced string is longer, the C cup is a hash of a
+PREFIX while the Python twin hashes the whole value: a gate that can never pass, reporting a "mismatch"
+that has nothing to do with the port.
+
+Measured example that motivated this: port__hermes_cli_focus_view_py__format_focus_status formatted a
+~100-character message through `char buf[32]`, so 69 characters were silently dropped. The C text was
+byte-identical to LIVE Python the entire time.
+
+This audit does NOT claim every small buffer is broken -- most values are booleans or short integers and
+fit easily. It reports:
+
+  AT_RISK   value is formatted with "%s" from a pointer/unknown length into a buffer < 256 B
+  EXEMPT    buffer is written with a numeric/hex format ("%d", "%zu", "%.17g", ...), bounded by type
+  UNKNOWN   the value expression is not a plain %s, so the audit cannot judge it
+
+Usage:
+  python tests/watercup/audit_harness_cup_buffers.py            # summary + worst offenders
+  python tests/watercup/audit_harness_cup_buffers.py --list     # one gate name per line
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import os
+import re
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GATES = os.path.join(REPO, "tests", "watercup", "gates")
+
+DECL = re.compile(r"char\s+(\w+)\s*\[\s*(\d+)\s*\]")
+SNPRINTF = re.compile(r'snprintf\s*\(\s*(\w+)\s*,\s*(?:sizeof\s*)?[^,]+,\s*"([^"]*)"')
+BOUNDED = ("%d", "%i", "%u", "%ld", "%lld", "%zu", "%zd", "%x", "%X", "%o", "%c",
+           "%f", "%g", "%e", "%02x", "%02X", "%016", "%016llx")
+SAFE_MIN = 256
+
+
+def classify(text: str) -> tuple[str, int | None, str]:
+    """-> (verdict, buffer_size, buffer_name)"""
+    sizes = {name: int(size) for name, size in DECL.findall(text)}
+    hashed = set(re.findall(r"WCUP_VALSTR\s*\(\s*(\w+)\s*\)", text))
+    if not hashed:
+        return "UNKNOWN", None, ""
+    worst = None
+    for name in hashed:
+        size = sizes.get(name)
+        if size is None or size >= SAFE_MIN:
+            continue
+        if worst is None or size < worst[1]:
+            worst = (name, size)
+    if worst is None:
+        return "EXEMPT", None, ""
+
+    name, size = worst
+    fmts = [f for target, f in SNPRINTF.findall(text) if target == name]
+    if not fmts:
+        # value reaches the hasher without an intermediate snprintf (direct pointer or memcpy)
+        return "AT_RISK", size, name
+    if any(f.strip() == "%s" for f in fmts):
+        return "AT_RISK", size, name
+    if all(any(b in f for b in BOUNDED) for f in fmts):
+        return "EXEMPT", size, name
+    return "UNKNOWN", size, name
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list", action="store_true", help="print one gate name per line")
+    args = ap.parse_args()
+
+    verdicts = collections.Counter()
+    at_risk: list[tuple[int, str, str]] = []
+    scanned = 0
+    for name in sorted(os.listdir(GATES)):
+        path = os.path.join(GATES, name, "harness.c")
+        if not os.path.isfile(path):
+            continue
+        scanned += 1
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        verdict, size, buf = classify(text)
+        verdicts[verdict] += 1
+        if verdict == "AT_RISK":
+            at_risk.append((size, name, buf))
+
+    at_risk.sort()
+    if args.list:
+        for _, name, _ in at_risk:
+            print(name)
+        return 0
+
+    print(f"harnesses scanned: {scanned}")
+    for key in ("AT_RISK", "UNKNOWN", "EXEMPT"):
+        print(f"  {key:8s} {verdicts[key]}")
+    print(f"\nAT_RISK harnesses hash a string through a buffer smaller than {SAFE_MIN} B.")
+    print("A value longer than its buffer is compared as a PREFIX -- a gate that cannot pass.")
+    print("This is exposure, not proof: most values are short and fit.\n")
+    print("smallest buffers first:")
+    for size, name, buf in at_risk[:15]:
+        print(f"  {size:4d} B  {name}  ({buf})")
+    if len(at_risk) > 15:
+        print(f"  ... {len(at_risk) - 15} more (use --list)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
