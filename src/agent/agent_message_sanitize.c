@@ -32,19 +32,18 @@
 static const char *STRIP_OPEN[] = {
     " thinking", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>",
     /* LIVE Python (agent/think_scrubber.py::THINK_TAG_NAMES) has TEN names; the C had five. Missing were
-     * the CJK reasoning tags and the mm: namespace, so reasoning blocks from Chinese-language models
-     * and mm:think survived scrubbing and reached the model as visible text. Kept in Python order. */
+     * the CJK reasoning tags and the mm: namespace, so reasoning blocks from Chinese-language models and
+     * mm:think survived scrubbing and reached the model as visible text. Kept in Python's order.
+     * NOTE: every entry needs its trailing comma -- a missing one concatenates the next literal and the
+     * entry silently becomes unmatchable ("<mm:think>" + " think" -> "<mm:think> think"), compiles clean. */
     "<\u601d\u8003>", "<\u53cd\u601d>", "<\u63a8\u7406>", "<\u63a8\u6572>", "<mm:think>"
-    "<think>", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>"
 };
-/* OPEN QUESTION, with the evidence gathered so far (do not re-derive blind):
- * a well-formed <mm:think>hid</mm:think> is NOT skipped -- find_next_open matches the open tag at
- * index 1, but find_close_for returns -1 for it, so pass 1 copies the block through and pass 2 only
- * removes the close tag as an orphan (output keeps "<mm:think>hid"). The CJK tags added at the same
- * time DO strip correctly, and both arrays are the same length with the same entries, so the fault is
- * not the table content: it is in the close lookup for a tag whose name contains ':'. Start there.
- * The same shape appears for a bare <!-- -->-style reasoning open tag without "<" -- see
- * tests/test_strip_think_blocks_parity.py, which asserts these still differ. */
+/* ROOT CAUSE FOUND (missing comma in this table, not a lookup bug): the mm: entry had no trailing
+ * comma, so C concatenated it with the next literal and the array slot became "<mm:think> think" -- a
+ * string that can never match a real tag. It compiles clean and no warning fires. `strings` on the object
+ * showed the concatenation; instrumenting find_next_open showed the open tag was never matched at all
+ * (the earlier guess that find_close_for failed was wrong). Every entry needs its comma. */
+
 static const char *STRIP_CLOSE[] = {
     "</think>", "</thinking>", "</reasoning>", "</thought>", "</REASONING_SCRATCHPAD>",
     "</\u601d\u8003>", "</\u53cd\u601d>", "</\u63a8\u7406>", "</\u63a8\u6572>", "</mm:think>"

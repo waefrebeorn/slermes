@@ -46,10 +46,10 @@ FIXED = [
     "<tool_call>{}</tool_call>after",
     "plain text only",
     "orphan </thinking> tag",
+    "p<mm:think>hid</mm:think>q",          # mm: namespace -- was unmatchable due to a missing comma
 ]
 DIVERGENT = [
     "A<think>hidden</think>B",
-    "p<mm:think>hid</mm:think>q",
     'keep <function name="x">body</function> here',
     "A\n<thinking>unterminated tail",
 ]
