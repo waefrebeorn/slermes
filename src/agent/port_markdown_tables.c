@@ -316,7 +316,7 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
         for (size_t c = 0; c < ncols; c++) {
             if (c) strcat(row, " | ");
             char *p = md_pad_to_width(rows[0].cells[c], widths[c]);
-            strcat(row, p); free(p);
+            if (p) { strcat(row, p); free(p); }
         }
         strcat(row, " |");
         PUSH(row);
@@ -339,7 +339,7 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
         for (size_t c = 0; c < ncols; c++) {
             if (c) strcat(row, " | ");
             char *p = md_pad_to_width(rows[r].cells[c], widths[c]);
-            strcat(row, p); free(p);
+            if (p) { strcat(row, p); free(p); }
         }
         strcat(row, " |");
         PUSH(row);
@@ -352,8 +352,19 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
 
 /* ---------- top-level ---------- */
 
-/* PoP: md_realign_markdown_tables @ agent/markdown_tables.py:realign_markdown_tables */
-char *md_realign_markdown_tables(const char *text, int available_width /* -1 = None */)
+/* PoP: port_md_realign_markdown_tables @ agent/markdown_tables.py:realign_markdown_tables
+ *
+ * RENAMED from md_realign_markdown_tables: this file is a second implementation of the same renderer, and
+ * both this object and src/agent/markdown_tables.o are listed in the link set (CUPBOARD_AGENT and
+ * CUPBOARD_PORT_AGENT respectively, both reached through CLI_OBJ). Two strong definitions of one global
+ * symbol is a hard link error -- measured directly:
+ *     multiple definition of `md_realign_markdown_tables';
+ *     src/agent/markdown_tables.o:markdown_tables.c: first defined here
+ * and there is no --allow-multiple-definition in the build. Whichever copy a given link order would
+ * silently prefer, the other's fixes would not apply. The canonical public symbol stays in
+ * markdown_tables.c (declared in markdown_tables.h); this copy keeps a distinct name so both can exist
+ * in one binary without one shadowing the other. */
+char *port_md_realign_markdown_tables(const char *text, int available_width /* -1 = None */)
 {
     setlocale(LC_ALL, "C.UTF-8");
     if (!text) return strdup("");
@@ -362,20 +373,30 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
     size_t n = 1;
     for (const char *p = text; *p; p++) if (*p == '\n') n++;
     char **lines = malloc(n * sizeof(char *));
+    if (!lines) return NULL;
     size_t li = 0;
     const char *start = text;
     for (size_t i = 0; text[i]; i++) {
         if (text[i] == '\n') {
             size_t l = (size_t)(&text[i] - start);
-            char *cpy = malloc(l + 1); memcpy(cpy, start, l); cpy[l] = '\0';
+            char *cpy = malloc(l + 1);
+            if (!cpy) { for (size_t _k = 0; _k < li; _k++) free(lines[_k]); free(lines); return NULL; }
+            memcpy(cpy, start, l); cpy[l] = '\0';
             lines[li++] = cpy; start = text + i + 1;
         }
     }
-    { size_t l = strlen(start); char *cpy = malloc(l + 1); memcpy(cpy, start, l); cpy[l] = '\0'; lines[li++] = cpy; }
+    { size_t l = strlen(start); char *cpy = malloc(l + 1);
+      if (!cpy) { for (size_t _k = 0; _k < li; _k++) free(lines[_k]); free(lines); return NULL; }
+      memcpy(cpy, start, l); cpy[l] = '\0'; lines[li++] = cpy; }
     n = li;
 
     char **out = NULL;
     size_t oc = 0, ocap = 0;
+    #define REALIGN_FAIL() do { \
+        for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); \
+        for (size_t _k = 0; _k < n; _k++) free(lines[_k]); free(lines); \
+        return NULL; \
+    } while (0)
     #define OUT_PUSH(s) do { \
         if (oc + 1 > ocap) { \
             size_t _nc = ocap ? ocap*2 : 16; \
@@ -399,7 +420,8 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
                 if (bc + 1 > bcap) {
                     size_t _nc = bcap ? bcap*2 : 4;
                     md_row_t *_g = realloc(body, _nc*sizeof(md_row_t));
-                    if (!_g) { for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]); free(body); return NULL; }
+                    if (!_g) { for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]); free(body);
+                               md_row_free(&header); REALIGN_FAIL(); }
                     body = _g; bcap = _nc;
                 }
                 body[bc++] = md_split_table_row(lines[j]);
@@ -409,11 +431,19 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
             for (size_t b = 0; b < bc; b++) if (body[b].n > ncols) ncols = body[b].n;
 
             md_row_t *grid = malloc((bc + 1) * sizeof(md_row_t));
+            if (!grid) {
+                for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]);
+                free(body); md_row_free(&header); REALIGN_FAIL();
+            }
             grid[0] = header;
             for (size_t b = 0; b < bc; b++) grid[b + 1] = body[b];
             for (size_t r = 0; r < bc + 1; r++) {
                 if (grid[r].n < ncols) {
                     char **nr = malloc((ncols + 1) * sizeof(char *));
+                    if (!nr) {
+                        for (size_t _k = 0; _k < bc + 1; _k++) md_row_free(&grid[_k]);
+                        free(grid); free(body); REALIGN_FAIL();
+                    }
                     for (size_t c = 0; c < grid[r].n; c++) nr[c] = grid[r].cells[c];
                     for (size_t c = grid[r].n; c < ncols; c++) nr[c] = strdup("");
                     free(grid[r].cells);
@@ -444,6 +474,7 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
     size_t total = 1;
     for (size_t k = 0; k < oc; k++) total += strlen(out[k]) + 1;
     char *result = malloc(total);
+    if (!result) REALIGN_FAIL();
     result[0] = '\0';
     for (size_t k = 0; k < oc; k++) {
         strcat(result, out[k]);
