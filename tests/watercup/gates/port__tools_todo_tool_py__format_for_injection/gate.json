@@ -27,6 +27,6 @@
     "src"
   ],
   "classification": "UNMEASURED",
-  "relabel_note": "STORE NOW EXISTS, READER STILL UNVERIFIED. tools/todo_tool.c previously had no data path at all (_items NULL, _item_count 0, no setter in src/), so this function could only take its empty branch. todo_tool_set_items() now populates the store from JSON and todo_tool_items_json() exposes the order; _normalize_order is verified against LIVE Python (11/11). This reader has NOT been exercised against Python, so it stays unmeasured rather than assumed fixed by proximity.",
+  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (9 cases, 0 mismatches, exact string equality) -- see tests/test_todo_format_for_injection_parity.py. Water-cup gate stays unmeasured (literal cups; the input is a store, not an argv value).\n\nThe C was a FLAT loop: parent ignored, no indentation, and a parent dropped even when its children were active -- so a subtask was injected with no context. Now a recursive tree render matching Python: children map by parent, roots only at top level, recurse before emitting, two spaces per depth, and keep = active-status OR has_active_kid so a COMPLETED parent survives with its real [x] marker while any descendant is active. Buffer sizing is a growable sink instead of active*MAX_CONTENT_LEN, and all-inactive returns NULL like Python's None.",
   "previous_classification": "REAL_GAP"
 }

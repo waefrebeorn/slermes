@@ -25,6 +25,7 @@ typedef struct {
      * item has one, because lifting a step would tear a subtask away from its siblings. Without this
      * field the port could not express that rule at all. */
     int has_parent;
+    char parent_id[MAX_ID_LEN];
 } TodoItem;
 
 static TodoItem *_items = NULL;   /* heap-backed: no 1MB landlocked static */
@@ -67,6 +68,11 @@ int todo_tool_set_items(const char *json) {
         snprintf(fresh[i].content, sizeof(fresh[i].content), "%s", content ? content : "");
         snprintf(fresh[i].status, sizeof(fresh[i].status), "%s", status ? status : "");
         fresh[i].has_parent = (parent && parent->type != JSON_NULL) ? 1 : 0;
+        if (fresh[i].has_parent) {
+            const char *pv = json_string_value_safe(parent);
+            snprintf(fresh[i].parent_id, sizeof(fresh[i].parent_id), "%s", pv ? pv : "");
+            if (fresh[i].parent_id[0] == '\0') fresh[i].has_parent = 0;
+        }
     }
     json_free(arr);
     free(_items);
@@ -101,43 +107,93 @@ int todo_tool_has_items(void)
 
 /* Port of Python tools/todo_tool.py:format_for_injection */
 /* Render the todo list for post-compression injection. Returns NULL if empty. */
+/* growable line sink -- the flat malloc(active * MAX_CONTENT_LEN) sizing under-allocates once
+ * nested lines are indented and parents are kept for active descendants. */
+typedef struct { char *buf; size_t len, cap; } tdt_sink;
+
+static int tdt_sink_add(tdt_sink *sk, const char *text) {
+    size_t n = strlen(text);
+    if (sk->len + n + 1 > sk->cap) {
+        size_t ncap = sk->cap ? sk->cap : 512;
+        while (sk->len + n + 1 > ncap) ncap *= 2;
+        char *nb = (char *)realloc(sk->buf, ncap);
+        if (!nb) return 0;
+        sk->buf = nb; sk->cap = ncap;
+    }
+    memcpy(sk->buf + sk->len, text, n);
+    sk->len += n;
+    sk->buf[sk->len] = '\0';
+    return 1;
+}
+
+static int tdt_is_active_status(const char *st) {
+    return strcmp(st, "pending") == 0 || strcmp(st, "in_progress") == 0;
+}
+
+static const char *tdt_marker_for(const char *st) {
+    if (strcmp(st, "completed") == 0) return "[x]";
+    if (strcmp(st, "in_progress") == 0) return "[>]";
+    if (strcmp(st, "pending") == 0) return "[ ]";
+    if (strcmp(st, "cancelled") == 0) return "[~]";
+    return "[?]";
+}
+
+/* Mirror of Python's nested render(item, depth, out) -> bool.
+ * Children are rendered FIRST into their own sink, because `keep` depends on has_active_kid; the item's
+ * own line is then emitted before the child lines. A cycle in parent refs cannot hang this: depth is
+ * capped. */
+static int tdt_render_item(int idx, int depth, tdt_sink *out) {
+    if (depth > 32) return 0;
+    tdt_sink kids = {0};
+    int has_active_kid = 0;
+    for (int i = 0; i < _item_count; i++) {
+        if (!_items[i].has_parent) continue;
+        if (strcmp(_items[i].parent_id, _items[idx].id) != 0) continue;
+        has_active_kid |= tdt_render_item(i, depth + 1, &kids);
+    }
+    int keep = tdt_is_active_status(_items[idx].status) || has_active_kid;
+    if (keep) {
+        char line[MAX_CONTENT_LEN + 256];
+        char indent[68];
+        int d = depth * 2; if (d > 64) d = 64;
+        memset(indent, ' ', (size_t)d); indent[d] = '\0';
+        snprintf(line, sizeof(line), "%s- %s %s. %s (%s)", indent,
+                 tdt_marker_for(_items[idx].status), _items[idx].id,
+                 _items[idx].content, _items[idx].status);
+        tdt_sink_add(out, line);
+        if (kids.len) { tdt_sink_add(out, "\n"); tdt_sink_add(out, kids.buf); }
+    }
+    free(kids.buf);
+    return keep;
+}
+
+/* PoP: todo_tool_format_for_injection @ tools/todo_tool.py:format_for_injection
+ *
+ * Python renders a TREE: a children map keyed by parent, roots only at the top level, each item
+ * recursed before it is emitted, depth indented by two spaces per level, and a parent KEPT (with its
+ * real status marker) whenever any descendant is active so subtasks keep their context. The previous
+ * body was a flat loop over active items: it ignored parent entirely, emitted no indentation, dropped
+ * parents whose children were active, and sized its buffer as active*MAX_CONTENT_LEN.
+ * Returns NULL when nothing is active, as Python returns None. */
 char *todo_tool_format_for_injection(void)
 {
     if (_item_count == 0 || !_items) return NULL;
 
-    /* Count active items */
-    int active = 0;
+    tdt_sink out = {0};
+    if (!tdt_sink_add(&out, "[Your active task list was preserved across context compression]")) return NULL;
+    size_t before = out.len;
+    int emitted = 0;
     for (int i = 0; i < _item_count; i++) {
-        if (strcmp(_items[i].status, "pending") == 0 ||
-            strcmp(_items[i].status, "in_progress") == 0) {
-            active++;
-        }
+        if (_items[i].has_parent) continue;          /* roots only; children come through recursion */
+        size_t mark = out.len;
+        if (!tdt_sink_add(&out, "\n")) { free(out.buf); return NULL; }
+        if (!tdt_render_item(i, 0, &out)) out.len = mark, out.buf[out.len] = '\0';
+        else emitted++;
     }
-    if (active == 0) return NULL;
-
-    /* Build output string */
-    char *result = (char *)malloc(active * MAX_CONTENT_LEN + 256);
-    if (!result) return NULL;
-
-    strcpy(result, "[Your active task list was preserved across context compression]\n");
-    for (int i = 0; i < _item_count; i++) {
-        if (strcmp(_items[i].status, "pending") != 0 &&
-            strcmp(_items[i].status, "in_progress") != 0) continue;
-
-        const char *marker = "[?]";
-        if (strcmp(_items[i].status, "completed") == 0) marker = "[x]";
-        else if (strcmp(_items[i].status, "in_progress") == 0) marker = "[>]";
-        else if (strcmp(_items[i].status, "pending") == 0) marker = "[ ]";
-        else if (strcmp(_items[i].status, "cancelled") == 0) marker = "[~]";
-
-        char line[MAX_CONTENT_LEN + 128];
-        snprintf(line, sizeof(line), "- %s %s. %s (%s)\n",
-                 marker, _items[i].id, _items[i].content, _items[i].status);
-        strcat(result, line);
-    }
-
-    hermes_log(LOG_DEBUG, "todo_tool", "Formatted %d active items for injection", active);
-    return result;
+    if (!emitted) { free(out.buf); return NULL; }    /* Python: len(lines) > 1 else None */
+    (void)before;
+    hermes_log(LOG_DEBUG, "todo_tool", "Formatted %d root item(s) for injection", emitted);
+    return out.buf;
 }
 
 /* PoP: todo_tool__cap_content @ tools/todo_tool.py:_cap_content */
