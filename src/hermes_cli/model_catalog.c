@@ -407,17 +407,53 @@ void model_strip_vendor_prefix(const char *model_id, char *out, size_t outsz) {
 
 /* ── Parse "provider:model" input ───────────────────────────────────── */
 
+/* GENERATED from hermes_cli/models.py::_KNOWN_PROVIDER_NAMES
+ *     set(_PROVIDER_LABELS) | set(_PROVIDER_ALIASES) | {"openrouter", "custom"}
+ * Regenerate with scripts/gen_known_provider_names.py; do not hand-edit.
+ *
+ * The old body consulted PROVIDER_MODELS[].provider, which is a MODEL catalogue, not the provider
+ * label set. That over-accepted: it treated "openai" as a known provider, so "openai:gpt-4o" was split
+ * into provider="openai" where LIVE Python keeps the whole string as the model under the current
+ * provider ("openai" is genuinely absent from _KNOWN_PROVIDER_NAMES). Measured against live Python:
+ * that input and its padded form diverged, and so did "custom:other:x". */
+/* BEGIN GENERATED _KNOWN_PROVIDER_NAMES */
+static const char *const MC_KNOWN_PROVIDER_NAMES[] = {
+    "aci", "actual", "actual-computer", "actualcomputer", "ai-gateway", "aigateway",
+    "alibaba", "alibaba-cloud", "alibaba-cn", "alibaba-coding-plan", "alibaba-coding-plan-cn", "alibaba-token-plan",
+    "alibaba-token-plan-cn", "aliyun", "amazon", "amazon-bedrock", "anthropic", "arcee",
+    "arcee-ai", "arceeai", "aws", "aws-bedrock", "azure-foundry", "bedrock",
+    "build-nvidia", "chatgpt", "chatgpt-codex", "claude", "claude-code", "commandcode",
+    "commandcode-anthropic", "custom", "dashscope", "deep-seek", "deepinfra", "deepseek",
+    "fireworks", "fireworks-ai", "fw", "gcp-vertex", "gemini", "glm",
+    "gmi", "gmi-cloud", "gmicloud", "go", "google", "google-ai-studio",
+    "google-gemini", "google-vertex", "grok", "grok-oauth", "hf", "hugging-face",
+    "huggingface", "huggingface-hub", "kilo", "kilo-code", "kilo-gateway", "kilocode",
+    "kimi", "kimi-cn", "kimi-coding", "kimi-coding-cn", "lm-studio", "lm_studio",
+    "lmstudio", "local", "meta-ai", "mimo", "minimax", "minimax-china",
+    "minimax-cn", "minimax-global", "minimax-oauth", "minimax-portal", "minimax_cn", "minimax_oauth",
+    "moa", "moonshot", "moonshot-cn", "nebius", "nebius-tf", "nebius-token-factory",
+    "nebius-tokenfactory", "nemotron", "nim", "nous", "novita", "novita-ai",
+    "novitaai", "nvidia", "nvidia-nim", "ollama", "ollama-cloud", "ollama_cloud",
+    "openai-api", "openai-codex", "opencode", "opencode-go", "opencode-go-sub", "opencode-zen",
+    "openrouter", "qwen", "qwen-oauth", "qwen-portal", "router", "solstice",
+    "step", "stepfun", "stepfun-coding-plan", "tencent", "tencent-cloud", "tencent-lkeap",
+    "tencent-tokenhub", "tencent-tokenplan", "tencentmaas", "token-factory", "tokenfactory", "tokenhub",
+    "tokenplan", "upstage", "vercel", "vercel-ai-gateway", "vertex", "vertex-ai",
+    "vertexai", "vllm", "x-ai", "x-ai-oauth", "x.ai", "xai",
+    "xai-grok-oauth", "xai-oauth", "xiaomi", "xiaomi-mimo", "z-ai", "z.ai",
+    "zai", "zen", "zhipu",
+};
+/* END GENERATED _KNOWN_PROVIDER_NAMES */
+
 static int is_known_provider_name(const char *s) {
     if (!s || !*s) return 0;
-    for (int i = 0; i < N_PROVIDER_MODELS; i++)
-        if (strcmp(PROVIDER_MODELS[i].provider, s) == 0) return 1;
-    for (int i = 0; i < N_ALIASES; i++)
-        if (strcmp(PROVIDER_ALIASES[i].alias, s) == 0) return 1;
-    return strcmp(s, "openrouter") == 0 || strcmp(s, "custom") == 0;
+    for (size_t i = 0; i < sizeof(MC_KNOWN_PROVIDER_NAMES) / sizeof(MC_KNOWN_PROVIDER_NAMES[0]); i++)
+        if (strcmp(MC_KNOWN_PROVIDER_NAMES[i], s) == 0) return 1;
+    return 0;
 }
 
 /* PoP: model_parse_model_input @ hermes_cli/models.py:parse_model_input */
-void model_parse_model_input(const char *raw, const char *current_provider,
+void model_parse_model_input(const char *raw, const char *current_provider, const char *configured_custom_csv,
                              char *provider_out, size_t poutsz,
                              char *model_out, size_t moutsz) {
     if (provider_out && poutsz) provider_out[0] = '\0';
@@ -446,16 +482,83 @@ void model_parse_model_input(const char *raw, const char *current_provider,
         for (size_t i = 0; i < pn; i++) pp[i] = (char)tolower((unsigned char)start[i]);
         pp[pn] = '\0';
         if (pp[0] && mpart[0] && is_known_provider_name(pp)) {
-            /* custom:name:model triple syntax */
+            /* custom: handling, transcribed from LIVE Python:
+             *   for custom_id in sorted(configured - {"custom"}, key=len, reverse=True):
+             *       if stripped.lower().startswith(f"{custom_id.lower()}:"):
+             *           return custom_id, stripped[len(custom_id)+1:].strip()
+             *   if ":" in model_part:
+             *       custom_name, actual_model = model_part.split(":", 1)
+             *       if custom_name and actual_model:
+             *           if f"custom:{custom_name.lower()}" in configured:
+             *               return f"custom:{custom_name.lower()}", actual_model
+             *           return "custom", model_part
+             *
+             * configured_custom_csv is the caller's already-loaded set (Python's custom_ids). NULL means
+             * empty, which is what Python sees when the config has no custom providers. The old code
+             * assumed EVERY custom:<name> was configured, so "custom:other:x" became
+             * provider="custom:other" where Python answers ("custom", "other:x").
+             */
             if (strcmp(pp, "custom") == 0) {
-                char *second = strchr(mpart, ':');
-                if (second) {
-                    *second = '\0';
-                    char *actual = second + 1;
+                char lowered[1024];
+                size_t ln = strlen(start);
+                if (ln >= sizeof(lowered)) ln = sizeof(lowered) - 1;
+                for (size_t i = 0; i < ln; i++) lowered[i] = (char)tolower((unsigned char)start[i]);
+                lowered[ln] = '\0';
+
+                /* longest configured id that prefixes "<id>:" wins */
+                const char *best = NULL; size_t best_len = 0;
+                if (configured_custom_csv) {
+                    char ids[1024]; snprintf(ids, sizeof(ids), "%s", configured_custom_csv);
+                    for (char *tok = strtok(ids, ","); tok; tok = strtok(NULL, ",")) {
+                        while (*tok == ' ') tok++;
+                        size_t tl = strlen(tok);
+                        while (tl && (tok[tl-1] == ' ')) tok[--tl] = '\0';
+                        if (tl == 0 || strcmp(tok, "custom") == 0) continue;
+                        char pre[1088];
+                        snprintf(pre, sizeof(pre), "%s:", tok);
+                        size_t pl = strlen(pre);
+                        if (pl > ln) continue;
+                        char head[1088];
+                        snprintf(head, sizeof(head), "%.*s", (int)pl, lowered);
+                        if (strcmp(head, pre) != 0) continue;
+                        if (pl > best_len) { best_len = pl; best = tok; }
+                    }
+                }
+                if (best) {
+                    snprintf(provider_out, poutsz, "%s", best);
+                    const char *rest = start + best_len;
+                    while (*rest == ' ' || *rest == '\t') rest++;
+                    snprintf(model_out, moutsz, "%s", rest);
+                    return;
+                }
+                char *c2 = strchr(mpart, ':');
+                if (c2) {
+                    char namebuf[256];
+                    size_t nl = (size_t)(c2 - mpart);
+                    if (nl >= sizeof(namebuf)) nl = sizeof(namebuf) - 1;
+                    for (size_t i = 0; i < nl; i++) namebuf[i] = (char)tolower((unsigned char)mpart[i]);
+                    namebuf[nl] = '\0';
+                    const char *actual = c2 + 1;
                     while (*actual == ' ' || *actual == '\t') actual++;
-                    if (mpart[0] && actual[0]) {
-                        snprintf(provider_out, poutsz, "custom:%s", mpart);
-                        snprintf(model_out, moutsz, "%s", actual);
+                    if (namebuf[0] && actual[0]) {
+                        char want[300]; snprintf(want, sizeof(want), "custom:%s", namebuf);
+                        int configured = 0;
+                        if (configured_custom_csv) {
+                            char ids2[1024]; snprintf(ids2, sizeof(ids2), "%s", configured_custom_csv);
+                            for (char *tok = strtok(ids2, ","); tok; tok = strtok(NULL, ",")) {
+                                while (*tok == ' ') tok++;
+                                size_t tl = strlen(tok);
+                                while (tl && tok[tl-1] == ' ') tok[--tl] = '\0';
+                                if (strcmp(tok, want) == 0) { configured = 1; break; }
+                            }
+                        }
+                        if (configured) {
+                            snprintf(provider_out, poutsz, "%s", want);
+                            snprintf(model_out, moutsz, "%s", actual);
+                        } else {
+                            snprintf(provider_out, poutsz, "custom");
+                            snprintf(model_out, moutsz, "%s", mpart);
+                        }
                         return;
                     }
                 }

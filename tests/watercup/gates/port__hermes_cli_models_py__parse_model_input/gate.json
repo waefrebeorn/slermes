@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "UNMEASURED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORT FIXED AND VERIFIED BEHAVIOURALLY (18 cases, 0 mismatches) -- see tests/test_model_parse_input_parity.py. The water-cup gate stays unmeasured: its harness emitted literal cups and never drove the function, and the answer depends on the caller's configured custom-provider ids, which is a parameter rather than an argv value.\n\nTwo real defects fixed: (1) the C used PROVIDER_MODELS[].provider -- a MODEL catalogue -- as its known-provider set, so it split 'openai:gpt-4o' where LIVE Python keeps it whole ('openai' is absent from the 141-name set); the table is now generated from Python. (2) it assumed every custom:<name> was configured, answering provider='custom:other' where Python answers ('custom','other:x'); it now takes the configured set the way Python's custom_ids parameter does."
 }

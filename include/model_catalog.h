@@ -92,8 +92,13 @@ void model_strip_vendor_prefix(const char *model_id, char *out, size_t outsz);
 /* Parse "provider:model" (or bare "model") input into (provider, model).
  * provider_out / model_out must be char* buffers. current_provider is used
  * when no explicit provider is present. */
+/* configured_custom_csv: comma-separated already-loaded configured "custom:<name>" ids (Python's
+ * custom_ids parameter). NULL means none configured, which is what Python sees when config.yaml declares
+ * no custom providers. Pass NULL rather than guessing: the old code assumed every custom:<name> existed
+ * and answered provider="custom:other" where Python answers ("custom", "other:x"). */
 void model_parse_model_input(const char *raw,
                               const char *current_provider,
+                              const char *configured_custom_csv,
                               char *provider_out, size_t poutsz,
                               char *model_out, size_t moutsz);
 
