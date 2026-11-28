@@ -2372,17 +2372,18 @@ bool cc_synthetic_user_row(const json_t *content)
 char *cc_build_recovery_footer(const char *session_id, long region_len)
 {
     if (!session_id || !*session_id) return strdup("");
-    char buf[1024];
-    snprintf(buf, sizeof(buf),
-             "\n\n" CC_LEAN_RECOVERY_HEADING "\n"
-             "The %ld compacted message(s) remain fully preserved in "
-             "session history. If you need any detail this summary does not carry "
-             "(exact command output, file contents, error text, earlier "
-             "reasoning), recover it with: "
-             "session_search(query='<keywords>', session_id='%s') — "
-             "do not guess at lost specifics when you can look them up.",
-             region_len, session_id);
-    return strdup(buf);
+    /* Text rebuilt from live Python at edit time. The C was MISSING the role_filter and detail arguments
+     * from the session_search call it tells the model to run, so the model would issue a differently
+     * scoped search than the reference instructs. It also formatted into a fixed 1024-byte buffer, which
+     * truncated silently for a long session id; this sizes the buffer from snprintf instead. */
+    static const char *fmt =
+        "\n\n## Context Recovery\nThe %ld compacted message(s) remain fully preserved in session history. If you need any detail this summary does not carry (exact command output, file contents, error text, earlier reasoning), recover it with: session_search(query='<keywords>', session_id='%s', role_filter='user,assistant,tool', detail='full') — do not guess at lost specifics when you can look them up.";
+    int need = snprintf(NULL, 0, fmt, region_len, session_id);
+    if (need < 0) return strdup("");
+    char *out = malloc((size_t)need + 1);
+    if (!out) return strdup("");
+    snprintf(out, (size_t)need + 1, fmt, region_len, session_id);
+    return out;
 }
 
 /* PoP: _serialize_turns_for_digest @ agent/context_compressor.py:_serialize_turns_for_digest */
