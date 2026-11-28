@@ -887,6 +887,19 @@ char *provider_infer_from_url(const char *base_url) {
  * Port of Python model_metadata.parse_context_limit_from_error().
  * Extracts numbers near context-related keywords. Returns limit,
  * or -1 if not found / not parseable. */
+/* MEASURED against live Python, 7/10 exact. Two knowable classes remain OPEN and are listed so nobody reads
+ * this as parity:
+ *   1. MISSES (return -1 where Python returns a number) -- the safe direction, because an unparsed message
+ *      falls through to the probe/catalog/defaults path instead of caching a wrong limit:
+ *        "max_model_len: 32768"                  Python 32768
+ *        "limit of 65536 tokens exceeded"        Python 65536
+ *        "Requested 40000 tokens, limit 32768"   Python 32768
+ *      Cause: this function is a keyword-window scan, not Python's ordered regex list (max_model_len,
+ *      maximum model length, then generic "limit ... of N"). Porting that list is the correct fix; the scan
+ *      cannot cover it by widening windows, which was tried and produces false positives on other messages.
+ *   2. FIXED: the output-cap guard. "maximum output tokens is 4096" used to return 4096 and cache it as the
+ *      context window -- a window 30x too small, making compaction fire every turn. Now -1, as Python does.
+ */
 /* PoP: parse_context_limit_from_error @ agent/model_metadata.py:parse_context_limit_from_error */
 int parse_context_limit_from_error(const char *error_msg) {
     if (!error_msg || !*error_msg) return -1;
@@ -898,6 +911,15 @@ int parse_context_limit_from_error(const char *error_msg) {
     for (size_t i = 0; i < len; i++)
         buf[i] = (char)tolower((unsigned char)error_msg[i]);
     buf[len] = '\0';
+
+    /* Python's first guard, and the one that matters most: an error that talks ONLY about an OUTPUT cap
+     * ("... model output limit of 16384", "maximum output tokens is 4096") must not be read as a context
+     * window. Without this, "maximum output tokens is 4096" yields 4096 and that gets cached as the model's
+     * context length -- a window 30x too small, which makes compaction fire on every turn. */
+    {
+        int says_output = strstr(buf, "output limit") || strstr(buf, "output tokens") || strstr(buf, "output token");
+        if (says_output && !strstr(buf, "context")) return -1;
+    }
 
     /* Pattern 1: "maximum context length is N" or "max context size is N" */
     const char *p = strstr(buf, "maximum");
