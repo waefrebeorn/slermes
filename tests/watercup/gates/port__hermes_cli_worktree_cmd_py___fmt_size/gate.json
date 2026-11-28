@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "REWIRED: the harness passed the fixture as has_size and a neighbouring fixture as size_mb, so size_mb -- the only value Python formats -- was never under test; its cups were Python's answers for the NEXT fixture, which identifies the wiring error rather than a port error.\n\nKNOWN UNREACHABLE: the Optional branch (size_mb is None -> \"?\") cannot be gated from argv. The runner sends a null fixture as the literal \"None\", and this twin's coercion turns it into 0 (_strtol), so Python answers \"0M\" where the C answers \"?\". The branch is implemented and reviewed but is NOT covered by this gate; adding a None fixture silently re-tests the 0 case instead. Fixing it needs a coercion change inside the shared twin runtime, not in this gate."
 }
