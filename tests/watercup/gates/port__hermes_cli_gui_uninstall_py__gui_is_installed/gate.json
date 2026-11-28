@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_gui_uninstall_py__gui_is_installed"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

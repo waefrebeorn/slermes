@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_secrets_cli_py___bws_version"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
 }

@@ -28,7 +28,9 @@
     "src"
   ],
   "classification": "DUPLICATE",
-  "previous_classification": "PORTED",
+  "previous_classification": "DUPLICATE",
   "superseded_by": "hermes_cli_curses_ui_py__radio_item_plain",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_curses_ui_py__radio_item_plain both point at hermes_cli/curses_ui.py:radio_item_plain. Only one claim per function may be counted, and hermes_cli_curses_ui_py__radio_item_plain is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
+  "relabel_note": "duplicate binding: both this dir and hermes_cli_curses_ui_py__radio_item_plain point at hermes_cli/curses_ui.py:radio_item_plain; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
+  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_curses_ui_py__radio_item_plain both point at hermes_cli/curses_ui.py:radio_item_plain. Only one claim per function may be counted, and hermes_cli_curses_ui_py__radio_item_plain is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "measured_note": "re-measured: all cups MATCH LIVE Python"
 }

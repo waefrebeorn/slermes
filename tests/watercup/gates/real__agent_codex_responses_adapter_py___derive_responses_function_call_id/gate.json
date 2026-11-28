@@ -21,5 +21,7 @@
     "{\"call_id\": \"!!!\", \"response_item_id\": null}",
     "{\"call_id\": \"\", \"response_item_id\": \"seed\"}",
     "{\"call_id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"response_item_id\": null}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

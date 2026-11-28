@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_pets_py__set_pet_scale"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
 }

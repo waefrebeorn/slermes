@@ -35,5 +35,7 @@
     "2|a\\",
     "-1|abc"
   ],
-  "relabel_note": "Known divergence outside the gated range: python raises IndexError when position exceeds len(template); the C walks to NUL and returns None. Callers pass an in-string position, so fixtures stay in range; recorded rather than papered over."
+  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "Known divergence outside the gated range: python raises IndexError when position exceeds len(template); the C walks to NUL and returns None. Callers pass an in-string position, so fixtures stay in range; recorded rather than papered over."
 }

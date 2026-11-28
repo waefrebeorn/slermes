@@ -22,5 +22,7 @@
     "[{\"kind\": {\"type\": \"update\"}}]",
     "[{\"kind\": {\"type\": \"delete\"}, \"path\": \"z.py\"}, {\"kind\": {\"type\": \"add\"}, \"path\": \"y.py\"}]",
     "[{\"kind\": {\"type\": \"Add\"}, \"path\": \"q.py\"}]"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

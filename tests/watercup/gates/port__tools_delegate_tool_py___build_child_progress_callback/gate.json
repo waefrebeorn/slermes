@@ -31,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "tools_delegate_tool_py___build_child_progress_callback"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

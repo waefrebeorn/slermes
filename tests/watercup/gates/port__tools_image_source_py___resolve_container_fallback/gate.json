@@ -31,9 +31,10 @@
     "src"
   ],
   "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "withdrawn: the C body of tools_image_source_u_resolve_container_fallback (src\\tools\\image_source.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "supersedes": [
     "tools_image_source_py___resolve_container_fallback"
-  ]
+  ],
+  "previous_relabel_note": "withdrawn: the C body of tools_image_source_u_resolve_container_fallback (src\\tools\\image_source.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one."
 }

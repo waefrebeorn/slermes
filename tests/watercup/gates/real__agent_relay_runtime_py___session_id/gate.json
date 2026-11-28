@@ -18,5 +18,7 @@
     "{\"session_id\": null}",
     "{\"session_id\": \"\"}",
     "{\"session_id\": \"x y\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

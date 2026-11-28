@@ -73,8 +73,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_cron_py__cron_runs"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
 }

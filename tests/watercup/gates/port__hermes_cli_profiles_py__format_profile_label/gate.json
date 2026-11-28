@@ -19,5 +19,7 @@
     "{\"name\": \"default\", \"display_name\": \"  Work  \"}",
     "{\"name\": \"\", \"display_name\": \"X\"}",
     "{\"name\": \"a\", \"display_name\": \"b\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

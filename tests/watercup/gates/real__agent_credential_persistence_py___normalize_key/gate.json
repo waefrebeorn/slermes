@@ -39,5 +39,7 @@
     "already_snake",
     "MixedCaseKey",
     "v2Key"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

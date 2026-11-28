@@ -30,10 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "withdrawn: the C body of tools_delegation_live_log_prune_stale_live_dirs (src\\tools\\delegation_live_log.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
+  "classification": "UNMEASURED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "supersedes": [
     "tools_delegation_live_log_py__prune_stale_live_dirs"
-  ]
+  ],
+  "previous_relabel_note": "withdrawn: the C body of tools_delegation_live_log_prune_stale_live_dirs (src\\tools\\delegation_live_log.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one."
 }

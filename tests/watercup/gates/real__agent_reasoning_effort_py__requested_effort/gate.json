@@ -20,5 +20,7 @@
     "{\"enabled\": null, \"effort\": \"low\"}",
     "{\"effort\": null}",
     "{\"enabled\": true}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

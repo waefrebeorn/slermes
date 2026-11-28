@@ -21,5 +21,7 @@
     "{\"job_id\": \"job1\", \"error\": \"no durations here\"}",
     "{\"job_id\": \"\", \"error\": \"12s\"}",
     "{\"job_id\": \"j\", \"error\": \"1.5 s ok\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

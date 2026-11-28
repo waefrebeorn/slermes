@@ -32,5 +32,7 @@
   "classification": "PORTED",
   "supersedes": [
     "agent_skill_utils_py__is_valid_namespace"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

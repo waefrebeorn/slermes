@@ -22,5 +22,7 @@
   "supersedes": [
     "agent_model_metadata_py___codex_oauth_token_fingerprint",
     "real__agent_model_metadata_py___codex_oauth_token_fingerprint"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -28,5 +28,7 @@
     "general|off",
     "coding|",
     "general|"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

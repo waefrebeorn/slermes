@@ -32,5 +32,7 @@
   "classification": "PORTED",
   "supersedes": [
     "usage_pricing_format_cost_label"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

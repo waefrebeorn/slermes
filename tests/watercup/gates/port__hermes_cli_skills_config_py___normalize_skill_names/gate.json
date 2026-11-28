@@ -26,5 +26,7 @@
   ],
   "supersedes": [
     "hermes_cli_skills_config_py___normalize_skill_names"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

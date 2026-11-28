@@ -31,5 +31,7 @@
     "? only",
     "1 .. unchanged",
     "# branch.head main\n1 A. added\n2 R. renamed\n? new\n# branch.ab +12 -34"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

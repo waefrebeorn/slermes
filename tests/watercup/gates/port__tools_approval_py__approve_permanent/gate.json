@@ -43,5 +43,7 @@
   "notes": "'Always allow' behaviour: approve a pattern key, then ask whether it is remembered. The port printed 'permanent approval added' and stored nothing; now it writes the real allowlist cache and the gate compares membership against Python's _permanent_set on the same sequence.",
   "supersedes": [
     "tools_approval_py__approve_permanent"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

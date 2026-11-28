@@ -24,5 +24,7 @@
   ],
   "supersedes": [
     "agent_nous_rate_guard_py___has_exhausted_bucket"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

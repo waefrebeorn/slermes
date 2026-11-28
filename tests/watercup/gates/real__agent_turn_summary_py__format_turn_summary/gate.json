@@ -35,5 +35,7 @@
     "{\"elapsed\": 120.0, \"max_segments\": 4, \"tally\": {\"verbs\": {\"edited\": {\"file\": 0, \"files\": 0}}, \"other_tools\": 0, \"lines_added\": 0, \"lines_removed\": 0, \"has_line_deltas\": false}}",
     "{\"elapsed\": null, \"max_segments\": 4, \"tally\": {\"verbs\": {\"delegated\": {\"task\": 4}}, \"other_tools\": 0, \"lines_added\": 0, \"lines_removed\": 0, \"has_line_deltas\": false}}",
     "{\"elapsed\": 3600.0, \"max_segments\": 4, \"tally\": {\"verbs\": {\"searched the web\": {\"time\": 2}}, \"other_tools\": 1, \"lines_added\": 0, \"lines_removed\": 0, \"has_line_deltas\": false}}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -18,5 +18,7 @@
     "{\"text\": \"abcdefghij\", \"limit\": 10}",
     "{\"text\": \"abcdefghij\", \"limit\": -3}",
     "{\"text\": \"abcdefghij\", \"limit\": 1}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

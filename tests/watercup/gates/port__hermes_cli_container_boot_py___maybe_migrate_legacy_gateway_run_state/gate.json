@@ -32,8 +32,9 @@
     "src"
   ],
   "classification": "DUPLICATE",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state both point at hermes_cli/container_boot.py:_maybe_migrate_legacy_gateway_run_state. Only one claim per function may be counted, and hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "withdrawn: the C body of hermes_cli_container_boot_u_maybe_migrate_legacy_gateway_run_te (src\\hermes_cli\\container_boot.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
-  "superseded_by": "hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state"
+  "previous_classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: both this dir and hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state point at hermes_cli/container_boot.py:_maybe_migrate_legacy_gateway_run_state; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
+  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state both point at hermes_cli/container_boot.py:_maybe_migrate_legacy_gateway_run_state. Only one claim per function may be counted, and hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "superseded_by": "hermes_cli_container_boot_py___maybe_migrate_legacy_gateway_run_state",
+  "measured_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_profile_distribution_py___has_cron_jobs"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

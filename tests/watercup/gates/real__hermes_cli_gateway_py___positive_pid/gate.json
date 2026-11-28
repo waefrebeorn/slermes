@@ -20,5 +20,7 @@
     "1.9",
     "0x10",
     "+7"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -20,5 +20,7 @@
     "{\"content\": \"same\\ntext\\n\", \"pattern\": \"same\\ntext\"}",
     "{\"content\": \"\", \"pattern\": \"x\"}",
     "{\"content\": \"only\\n\", \"pattern\": \"\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

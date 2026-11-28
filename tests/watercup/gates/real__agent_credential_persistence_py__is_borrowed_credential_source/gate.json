@@ -36,5 +36,7 @@
     "{\"source\": \"env\", \"provider\": \"nous\"}",
     "{\"source\": \"  device_code  \", \"provider\": \"  NOUS  \"}",
     "{\"source\": \"device_code\", \"provider\": null}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

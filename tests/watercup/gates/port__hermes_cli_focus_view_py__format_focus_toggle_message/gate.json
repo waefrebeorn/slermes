@@ -23,5 +23,7 @@
     "{\"enabled\": false, \"mode\": \"log\"}",
     "{\"enabled\": false, \"mode\": \"  NEW  \"}",
     "{\"enabled\": true, \"mode\": null}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

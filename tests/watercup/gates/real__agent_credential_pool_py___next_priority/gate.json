@@ -20,5 +20,7 @@
   ],
   "supersedes": [
     "agent_credential_pool_py___next_priority"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -22,5 +22,7 @@
   ],
   "extra_src": [
     "src/agent/error_surface_ports.c"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

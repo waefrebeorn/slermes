@@ -31,8 +31,9 @@
     "src"
   ],
   "classification": "DUPLICATE",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_env_loader_py__hydrate_profile_secret_sources both point at hermes_cli/env_loader.py:hydrate_profile_secret_sources. Only one claim per function may be counted, and hermes_cli_env_loader_py__hydrate_profile_secret_sources is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "withdrawn: the C body of hermes_cli_env_loader_hydrate_profile_secret_sources (src\\hermes_cli\\env_loader.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
-  "superseded_by": "hermes_cli_env_loader_py__hydrate_profile_secret_sources"
+  "previous_classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: both this dir and hermes_cli_env_loader_py__hydrate_profile_secret_sources point at hermes_cli/env_loader.py:hydrate_profile_secret_sources; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
+  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_env_loader_py__hydrate_profile_secret_sources both point at hermes_cli/env_loader.py:hydrate_profile_secret_sources. Only one claim per function may be counted, and hermes_cli_env_loader_py__hydrate_profile_secret_sources is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "superseded_by": "hermes_cli_env_loader_py__hydrate_profile_secret_sources",
+  "measured_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

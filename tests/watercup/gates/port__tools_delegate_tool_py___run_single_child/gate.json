@@ -31,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "REAL_GAP",
   "supersedes": [
     "tools_delegate_tool_py___run_single_child"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
 }

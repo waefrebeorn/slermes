@@ -26,5 +26,7 @@
     "GIT_INDEX_FILE|/s t|/w t|/i d x",
     "GIT_INDEX_FILE|/store|/work|"
   ],
-  "relabel_note": "Gated keys: GIT_DIR and GIT_INDEX_FILE (both match live python). GIT_WORK_TREE is NOT gated: python runs _normalize_path = Path(v).expanduser().resolve(), which is filesystem- and cwd-dependent (relative paths, symlinks), so a pure C function cannot reproduce it and the value legitimately differs for anything but an already-absolute path. Left as a documented gap rather than a fixture that would have to be rigged."
+  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "Gated keys: GIT_DIR and GIT_INDEX_FILE (both match live python). GIT_WORK_TREE is NOT gated: python runs _normalize_path = Path(v).expanduser().resolve(), which is filesystem- and cwd-dependent (relative paths, symlinks), so a pure C function cannot reproduce it and the value legitimately differs for anything but an already-absolute path. Left as a documented gap rather than a fixture that would have to be rigged."
 }

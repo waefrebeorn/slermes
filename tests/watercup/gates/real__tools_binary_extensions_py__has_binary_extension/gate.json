@@ -33,5 +33,7 @@
   "supersedes": [
     "binary_extensions_has_binary",
     "tools_binary_extensions_py__has_binary_extension"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

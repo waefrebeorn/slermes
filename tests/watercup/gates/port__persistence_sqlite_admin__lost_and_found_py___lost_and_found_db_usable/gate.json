@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_session_lost_and_found_py___lost_and_found_db_usable"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
 }

@@ -16,5 +16,7 @@
     "{\"job_id\": \"\", \"error_sig\": \"\"}",
     "{\"job_id\": \"abcdef\", \"error_sig\": \"\"}",
     "{\"job_id\": \"1234567890\", \"error_sig\": \"e\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

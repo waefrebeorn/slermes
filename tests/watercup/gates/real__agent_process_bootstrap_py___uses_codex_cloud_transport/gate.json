@@ -19,5 +19,7 @@
     "",
     "https://proxy.test/chatgpt.com/backend-api/codex",
     "https://chatgpt.com/Backend-Api/Codex"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

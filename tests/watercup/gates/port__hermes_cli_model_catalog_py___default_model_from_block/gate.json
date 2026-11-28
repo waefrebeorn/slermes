@@ -28,7 +28,9 @@
     "src"
   ],
   "classification": "DUPLICATE",
-  "previous_classification": "PORTED",
+  "previous_classification": "DUPLICATE",
   "superseded_by": "hermes_cli_model_catalog_py___default_model_from_block",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_model_catalog_py___default_model_from_block both point at hermes_cli/model_catalog.py:_default_model_from_block. Only one claim per function may be counted, and hermes_cli_model_catalog_py___default_model_from_block is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
+  "relabel_note": "duplicate binding: both this dir and hermes_cli_model_catalog_py___default_model_from_block point at hermes_cli/model_catalog.py:_default_model_from_block; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
+  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_model_catalog_py___default_model_from_block both point at hermes_cli/model_catalog.py:_default_model_from_block. Only one claim per function may be counted, and hermes_cli_model_catalog_py___default_model_from_block is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "measured_note": "re-measured: all cups MATCH LIVE Python"
 }

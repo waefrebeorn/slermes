@@ -36,5 +36,7 @@
   "classification": "PORTED",
   "supersedes": [
     "tools_computer_use_tool_py___canon_key_combo"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

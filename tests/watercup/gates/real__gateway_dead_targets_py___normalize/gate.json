@@ -30,5 +30,7 @@
     "{\"platform\": \"tele gram\", \"chat_id\": \" x \"}",
     "{\"platform\": \"\\tSlack\\n\", \"chat_id\": \"\\u000bC1\\f\"}",
     "{\"platform\": \"Telegram\", \"chat_id\": \"AbC\"}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -34,5 +34,7 @@
   "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___is_cjk_token_dense_char"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -30,10 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "withdrawn: the C body of tools_image_source_u_permitted_host_read_target (src\\tools\\image_source.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
+  "classification": "REAL_GAP",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
   "supersedes": [
     "tools_image_source_py___permitted_host_read_target"
-  ]
+  ],
+  "previous_relabel_note": "withdrawn: the C body of tools_image_source_u_permitted_host_read_target (src\\tools\\image_source.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one."
 }

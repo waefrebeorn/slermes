@@ -30,5 +30,7 @@
     "{\"event\": \"post_tool_call\", \"raw\": {\"command\": \"x\", \"fail_closed\": true}}",
     "{\"event\": \"pre_tool_call\", \"raw\": {\"command\": \"x\", \"failClosed\": true}}",
     "{\"event\": \"pre_tool_call\", \"raw\": {\"command\": \"x\", \"fail_closed\": \"true\"}}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

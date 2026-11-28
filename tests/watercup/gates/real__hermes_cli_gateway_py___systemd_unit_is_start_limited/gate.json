@@ -20,5 +20,7 @@
   ],
   "supersedes": [
     "hermes_cli_gateway_py___systemd_unit_is_start_limited"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

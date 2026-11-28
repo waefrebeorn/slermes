@@ -23,5 +23,7 @@
     "",
     "Moonshot/k3",
     "kimi-k33"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

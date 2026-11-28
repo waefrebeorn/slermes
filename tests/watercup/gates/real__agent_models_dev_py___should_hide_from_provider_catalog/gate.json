@@ -25,5 +25,7 @@
   ],
   "supersedes": [
     "agent_models_dev_py___should_hide_from_provider_catalog"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

@@ -35,5 +35,7 @@
     "{\"mcp_servers\":{\"z\":{\"enabled\":0},\"a\":{\"enabled\":1}}}",
     "{\"mcp_servers\":{\"b\":{\"enabled\":true},\"a\":{\"enabled\":false},\"c\":{\"disabled\":false}}}",
     "{\"mcp_servers\":{\"a\":{\"nested\":{\"x\":1}}}}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

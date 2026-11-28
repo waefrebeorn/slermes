@@ -36,5 +36,7 @@
   "classification": "PORTED",
   "supersedes": [
     "loops_format_interval"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }
