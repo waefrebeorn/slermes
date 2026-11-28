@@ -655,6 +655,12 @@ char *context_compressor_content_text(const json_t *content) {
         return strdup(s ? s : "");
     }
     if (content->type != JSON_ARRAY) {
+        /* Python falls through to str(content) here: str(True) is "True", NOT JSON's "true". Substring
+         * checks built on this text ("contains") therefore disagreed with the reference on any boolean
+         * body. Numbers happen to agree (str(7) == "7"), so only the bool case needed special handling.
+         * Dict/object bodies still differ by repr-vs-JSON; that is documented, not reachable as message
+         * content, and left alone. */
+        if (content->type == JSON_BOOL) return strdup(content->bool_val ? "True" : "False");
         const char *s = json_serialize(content);
         char *ret = strdup(s ? s : "");
         free((void *)s);
