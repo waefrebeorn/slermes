@@ -942,6 +942,22 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
         if (!sep) { MD_BLOCK_FAIL_LABELS(ncols); }
         sep[0] = '\0';
         for (int i = 0; i < sep_width; i++) strcat(sep, "\xe2\x94\x80"); /* ─ U+2500 */
+        /* Everything the VERTICAL branch owns at function scope. */
+        #define MD_FAIL_VERT() do { \
+            for (size_t _k = 0; _k < oc; _k++) free(out[_k]); \
+            free(out); free(widths); free(sep); \
+            for (size_t _k = 0; _k < ncols; _k++) free(labels[_k]); \
+            free(labels); *out_n = 0; return NULL; \
+        } while (0)
+        /* ...plus the per-cell working set. `cl` is nulled the moment it moves into wrapped[], so
+         * freeing it here is always correct (free(NULL) is a no-op) and never a double free. */
+        #define MD_FAIL_CELL(clv) do { \
+            for (size_t _k = 0; _k < wn; _k++) free(wrapped[_k]); \
+            free(wrapped); free(clv); \
+            for (size_t _k = 0; _k < wc; _k++) free(words[_k]); \
+            free(words); free(vcopy); \
+            MD_FAIL_VERT(); \
+        } while (0)
         int indent_w = 2;
 
         for (size_t r = 1; r < nrows; r++) {
@@ -982,51 +998,52 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
                 /* greedy wrap at `budget`, returns NULL-terminated array + count */
                 char **wrapped = NULL; size_t wn = 0;
                 {
-                    char *cl = malloc(1024); cl[0] = '\0'; int clw = 0;
+                    char *cl = malloc(1024); if (!cl) MD_FAIL_CELL(cl); cl[0] = '\0'; int clw = 0;
                     int budget = first_budget;
                     for (size_t wi = 0; wi < wc; wi++) {
                         int ww = md_disp_width(words[wi]);
                         if (clw == 0) {
                             if (ww <= budget) { strcpy(cl, words[wi]); clw = ww; }
-                            else { char *hb = md_hard_break(words[wi], budget); free(cl); cl = strdup(hb); clw = md_disp_width(cl); free(hb); }
+                            else { char *hb = md_hard_break(words[wi], budget); free(cl); cl = strdup(hb ? hb : ""); if (!cl) { free(hb); MD_FAIL_CELL(cl); } clw = md_disp_width(cl); free(hb); }
                         } else if (clw + 1 + ww <= budget) {
                             strcat(cl, " "); strcat(cl, words[wi]); clw += 1 + ww;
                         } else {
                             {
                                 /* cppcheck memleakOnRealloc: in-place growth of the wrap accumulator */
                                 char **_g = realloc(wrapped, (wn + 1) * sizeof(char *));
-                                if (!_g) {
-                                    for (size_t _k = 0; _k < wn; _k++) free(wrapped[_k]);
-                                    free(wrapped); free(cl);
-                                    for (size_t _k = 0; _k < wc; _k++) free(words[_k]);
-                                    free(words); free(vcopy);
-                                    return NULL;
-                                }
+                                if (!_g) MD_FAIL_CELL(cl);
                                 wrapped = _g;
                             }
                             wrapped[wn++] = cl;
+                            cl = NULL;              /* ownership moved into wrapped[] */
                             budget = cont_budget;
-                            if (ww <= budget) { cl = malloc(1024); strcpy(cl, words[wi]); clw = ww; }
-                            else { char *hb = md_hard_break(words[wi], budget); cl = strdup(hb); clw = md_disp_width(cl); free(hb); }
+                            if (ww <= budget) { cl = malloc(1024); if (!cl) MD_FAIL_CELL(cl); strcpy(cl, words[wi]); clw = ww; }
+                            else { char *hb = md_hard_break(words[wi], budget); cl = strdup(hb ? hb : ""); if (!cl) { free(hb); MD_FAIL_CELL(cl); } clw = md_disp_width(cl); free(hb); }
                         }
                     }
                     if (clw > 0) {
-                        wrapped = realloc(wrapped, (wn+1)*sizeof(char*));
+                        char **_g = realloc(wrapped, (wn+1)*sizeof(char*));
+                        if (!_g) MD_FAIL_CELL(cl);
+                        wrapped = _g;
                         wrapped[wn++] = cl;
-                    } else free(cl);
+                        cl = NULL;                  /* ownership moved into wrapped[] */
+                    } else { free(cl); cl = NULL; }
                 }
                 if (wn > 0) {
                     char *full = malloc(strlen(label) + 2 + strlen(wrapped[0]) + 1);
+                    if (!full) MD_FAIL_CELL(NULL);
                     sprintf(full, "%s: %s", label, wrapped[0]);
                     PUSH(full);
                     for (size_t wi = 1; wi < wn; wi++) {
                         if (wrapped[wi][0] == '\0') continue;
                         char *ind = malloc(strlen(wrapped[wi]) + 3);
+                        if (!ind) MD_FAIL_CELL(NULL);
                         sprintf(ind, "  %s", wrapped[wi]);
                         PUSH(ind);
                     }
                 } else {
                     char *full = malloc(strlen(label) + 2);
+                    if (!full) MD_FAIL_CELL(NULL);
                     sprintf(full, "%s:", label);
                     PUSH(full);
                 }
