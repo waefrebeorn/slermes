@@ -86,11 +86,22 @@ static char *aa2_word_replace(const char *text, const char *word, const char *wi
         if (i + wl <= tl && strncmp(text + i, word, wl) == 0 &&
             (i == 0 || !aa2_is_wordchar(text[i - 1])) &&
             (i + wl == tl || !aa2_is_wordchar(text[i + wl]))) {
-            if (len + nwire + 1 > cap) { cap = (len + nwire + 1) * 2; out = (char *)realloc(out, cap); }
+            if (len + nwire + 1 > cap) {
+                size_t ncap = (len + nwire + 1) * 2;
+                char *grown = (char *)realloc(out, ncap);
+                /* cppcheck memleakOnRealloc: the old block was lost on failure and out[] written via NULL */
+                if (!grown) { free(out); return NULL; }
+                out = grown; cap = ncap;
+            }
             memcpy(out + len, wire, nwire); len += nwire; i += wl;
             continue;
         }
-        if (len + 2 > cap) { cap = (len + 2) * 2; out = (char *)realloc(out, cap); }
+        if (len + 2 > cap) {
+            size_t ncap = (len + 2) * 2;
+            char *grown = (char *)realloc(out, ncap);
+            if (!grown) { free(out); return NULL; }
+            out = grown; cap = ncap;
+        }
         out[len++] = text[i++];
     }
     out[len] = '\0';

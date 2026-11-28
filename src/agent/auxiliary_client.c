@@ -2719,7 +2719,12 @@ int auxc_relay_auxiliary_call(const char *task) {
     g_aux_relay_active = true;
     char *out = strdup(g_aux_relay_request_id);
     pthread_mutex_unlock(&g_aux_relay_lock);
-    return out ? 1 : 0;
+    /* cppcheck (memleak): `out` was allocated and dropped on the floor -- the function returns 1/0 and
+     * its only caller does the same, so the id never reaches anyone. The docstring promising a malloc'd
+     * id was never true of this signature; free it here rather than leak one string per retry. */
+    int ok = out ? 1 : 0;
+    free(out);
+    return ok;
 }
 
 /* PoP: auxc_relay_auxiliary_call_async @ agent/auxiliary_client.py:_relay_auxiliary_call_async */
@@ -2821,23 +2826,20 @@ relay_llm_managed_stream_t *auxc_relay_sync_stream(
 {
     if (!stream_factory) return NULL;
     char *route_meta = auxc_relay_auxiliary_metadata(NULL, NULL);
-    bool has_route = route_meta != NULL;
-    free(route_meta);
-    if (!has_route) {
-        /* No Relay route: stream_current inherits no turn, so it runs the
-         * raw factory and yields the result directly (the Python fallback
-         * branch). Route metadata stays NULL so no logical parent is
-         * created. */
-        route_meta = NULL;
-    }
-    return relay_llm_stream_current(
-        request_json ? json_parse(request_json, NULL) : json_null(),
+    /* cppcheck (deallocret): route_meta was freed here and then passed to stream_current, which takes a
+     * const char * and does NOT take ownership -- so the metadata argument was a dangling pointer on the
+     * path where a Relay route exists. Keep it alive across the call and free it afterwards. */
+    json_t *req_json = request_json ? json_parse(request_json, NULL) : json_null();
+    void *result = relay_llm_stream_current(
+        req_json,
         stream_factory, sf_user,
         name, model_name,
         finalizer, fin_user,
         completed_response_predicate,
         route_meta,
         false);
+    free(route_meta);
+    return result;
 }
 
 /* ════════════════════════════════════════════════════════════════════

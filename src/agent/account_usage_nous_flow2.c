@@ -472,7 +472,14 @@ static char *aun2_cv_field_repr(const json_t *v, int is_tuple)
             char *item = aun2_cv_field_repr(v->c.items[i], 0);
             size_t il = item ? strlen(item) : 4;
             size_t need = n + il + 4;
-            if (need >= cap) { while (need >= cap) cap *= 2; out = (char *)realloc(out, cap); }
+            if (need >= cap) {
+                while (need >= cap) cap *= 2;
+                /* cppcheck memleakOnRealloc: on failure the old block is lost and out[] is then
+                 * written through a NULL. This function owns the buffer, so unwind cleanly. */
+                char *grown = (char *)realloc(out, cap);
+                if (!grown) { free(out); free(item); return NULL; }
+                out = grown;
+            }
             if (i) { out[n++] = ','; out[n++] = ' '; }
             if (item) { memcpy(out + n, item, il); n += il; free(item); }
             else { memcpy(out + n, "None", 4); n += 4; }
@@ -783,7 +790,13 @@ static char *aun2_join_str(const json_t *arr, const char *sep)
             if (!s) s = "";
             size_t il = strlen(s);
             size_t need = n + il + sl + 1;
-            if (need >= cap) { while (need >= cap) cap *= 2; out = (char *)realloc(out, cap); }
+            if (need >= cap) {
+                while (need >= cap) cap *= 2;
+                /* cppcheck memleakOnRealloc: same unchecked-growth shape; unwind instead of writing NULL */
+                char *grown = (char *)realloc(out, cap);
+                if (!grown) { free(out); return NULL; }
+                out = grown;
+            }
             if (i) { memcpy(out + n, sep, sl); n += sl; }
             memcpy(out + n, s, il); n += il;
         }

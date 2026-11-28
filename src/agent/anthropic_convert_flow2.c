@@ -1527,7 +1527,21 @@ static void acv2_evict_old_screenshots(acv2_ctx *ctx, json_t *result) {
                 acv2_evict_cleanup(reserved, rn, carriers, cn);
                 return;
             }
-            if (rn == cap) { cap *= 2; reserved = (acv2_img_ref *)realloc(reserved, cap * sizeof(acv2_img_ref)); carriers = (acv2_carrier *)realloc(carriers, cap * sizeof(acv2_carrier)); }
+            if (rn == cap) {
+                size_t ncap = cap * 2;
+                /* cppcheck memleakOnRealloc x2: growing two arrays in one statement loses whichever
+                 * block fails AND leaves a NULL that the very next lines write through. Grow both into
+                 * temporaries and take the function's own unwind path if either fails. */
+                acv2_img_ref *nres = (acv2_img_ref *)realloc(reserved, ncap * sizeof(acv2_img_ref));
+                acv2_carrier *ncar = (acv2_carrier *)realloc(carriers, ncap * sizeof(acv2_carrier));
+                if (!nres || !ncar) {
+                    if (nres) reserved = nres;
+                    if (ncar) carriers = ncar;
+                    acv2_evict_cleanup(reserved, rn, carriers, cn);
+                    return;
+                }
+                reserved = nres; carriers = ncar; cap = ncap;
+            }
             reserved[rn].block = b;
             reserved[rn].data = data;
             rn++;
