@@ -196,21 +196,40 @@ char *ap_valid_skill_frontmatter(const char *name, const char *description) {
 }
 
 /* PoP: ap_expand @ hermes_cli/agent_plugins.py:_expand */
-void ap_expand(const char *value, const char *plugin_root, char *out, size_t out_sz) {
-    if (!value) { out[0] = '\0'; return; }
-    /* Replace PLUGIN_ROOT and PLUGIN_DATA placeholders */
+void ap_expand(const char *value, const char *plugin_root, const char *data_root, char *out, size_t out_sz) {
+    /* Python: replacements = {"PLUGIN_ROOT": str(plugin_root), "PLUGIN_DATA": str(data_root)}
+     *         return _PLACEHOLDER_RE.sub(lambda m: replacements[m.group(1)], value)
+     * with _PLACEHOLDER_RE = \$\{(PLUGIN_ROOT|PLUGIN_DATA)\}.
+     *
+     * The previous body only knew ${PLUGIN_ROOT} -- it never replaced ${PLUGIN_DATA} and did not even take
+     * a data root, so a manifest using the data placeholder was passed through with the placeholder intact
+     * and the caller then resolved a literal "${PLUGIN_DATA}/..." path. It also had no callers, which is
+     * why nothing caught it.
+     */
+    if (!value) { if (out_sz) out[0] = '\0'; return; }
+    static const struct { const char *tok; size_t len; } toks[] = {
+        { "${PLUGIN_ROOT}", 14 },
+        { "${PLUGIN_DATA}", 14 },
+    };
     const char *p = value;
     size_t j = 0;
-    while (*p && j < out_sz - 1) {
-        if (strncmp(p, "${PLUGIN_ROOT}", 14) == 0) {
-            if (plugin_root) {
-                size_t len = strlen(plugin_root);
-                if (j + len < out_sz) { memcpy(out + j, plugin_root, len); j += len; }
+    while (*p && j + 1 < out_sz) {
+        int matched = 0;
+        for (size_t t = 0; t < sizeof(toks) / sizeof(toks[0]); t++) {
+            if (strncmp(p, toks[t].tok, toks[t].len) != 0) continue;
+            const char *rep = (t == 0) ? plugin_root : data_root;
+            if (rep) {
+                size_t len = strlen(rep);
+                size_t room = out_sz - 1 - j;
+                if (len > room) len = room;          /* truncate rather than overflow */
+                memcpy(out + j, rep, len);
+                j += len;
             }
-            p += 14;
-        } else {
-            out[j++] = *p++;
+            p += toks[t].len;
+            matched = 1;
+            break;
         }
+        if (!matched) out[j++] = *p++;
     }
     out[j] = '\0';
 }
