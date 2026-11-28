@@ -1038,7 +1038,13 @@ json_t *cc_demote_stale_tail_tools(json_t *messages, long tail_start,
     return result;
 }
 
-/* PoP: cc_build_chunk_digests @ agent/context_compressor.py:ContextCompressor._build_chunk_digests */
+/* RELABELLED -- NO PYTHON COUNTERPART (verified 2026-11-27): the PoP above bound this to
+ * ContextCompressor._build_chunk_digests, which DOES NOT EXIST. A whole-tree search for chunk_digest /
+ * _LEAN_DIGEST returns nothing, so this is C-only code with no reference implementation: it cannot be
+ * parity-verified, and any gate reporting PORTED for it is reporting a phantom binding.
+ *
+ * cc_build_chunk_digests @ agent/context_compressor.py:ContextCompressor._build_chunk_digests
+ * (original annotation kept above for traceability; do not treat it as a real binding) */
  /* Map-reduce the compacted region into identifier-preserving digests:
  * chunks of _LEAN_DIGEST_CHUNK_CHARS (capped at _LEAN_DIGEST_MAX_CHUNKS),
  * each digested with the compression LLM via aux__call_llm_impl(task=

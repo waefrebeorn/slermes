@@ -2389,6 +2389,10 @@ char *cc_build_recovery_footer(const char *session_id, long region_len)
 /* PoP: _serialize_turns_for_digest @ agent/context_compressor.py:_serialize_turns_for_digest */
  /* "[role] content" lines for digest input; tool rows prefer the pristine
  * snapshot when longer (phase-1 pruning stubs); no-signal rows filtered. */
+/* C-ONLY, NO PYTHON COUNTERPART (verified 2026-11-27): there is no _serialize_turns_for_digest and no
+ * chunk-digest machinery anywhere in the Python tree. This helper exists only to feed
+ * cc_build_chunk_digests, which is itself unbound. It is therefore NOT gate-able for parity: treat its
+ * behaviour as a C-side design, and do not read a PORTED verdict on it as evidence. */
 char *cc_serialize_turns_for_digest(json_t *turns, json_t *pristine)
 {
     if (!turns || turns->type != JSON_ARRAY) return strdup("");
