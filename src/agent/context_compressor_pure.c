@@ -2784,15 +2784,15 @@ char *cc_build_anchor_index(json_t *turns)
  * so these are boundary-approximate and may match inside a longer token where Python would not. */
         { "branches",   "\\b(fix|feat|docs|refactor|chore|salvage|ent)/[A-Za-z0-9._/-]{3,60}", 40 },
         { "files",      "\\b[[:alnum:]_./-]+/[[:alnum:]._-]+[.](py|ts|tsx|js|rs|md|yaml|yml|json|toml|sh)\\b", 80 },
-        { "errors",     "\\b([A-Z][a-zA-Z]*Error|Exception|ENOSPC|EACCES|SIGKILL|Traceback)\\b[^\\n]{0,90}", 40 },
-        /* KNOWN WRONG, not fixed (measured 3-way against live Python):
-         *  - values are truncated to about 20 chars by the shared hit buffer, so an error entry loses
-         *    its message text that Python keeps (90 chars of context);
-         *  - regex_findall yields matches in REVERSE discovery order here, which flips the tie-break
-         *    (Python ranks equal counts by last-seen descending);
-         *  - urls: Python emits a urls section, this function currently emits none at all.
-         * The branches/files/commits/PRs sections DO match live Python and are covered by
-         * tests/test_cc_anchor_index_parity.py; do not read a greenscore on that test as covering these. */
+        { "errors",     "\\b([A-Z][a-zA-Z]*Error|Exception|ENOSPC|EACCES|SIGKILL|Traceback)\\b[^\n]{0,90}", 40 },
+        /* errors and urls FIXED after measuring against live Python. Two separate root causes:
+         *  - errors was cut at the letter 'n'. POSIX treats backslash as a LITERAL inside a bracket
+         *    expression, so [^\n] meant "not the letter n", not "not newline"; the pattern must carry a
+         *    real newline byte in the class. Confirmed by instrumenting the loop: the hit arrived as
+         *    "ENOSPC " (len 7) straight out of regex_findall, not truncated downstream.
+         *  - urls was never implemented at all; the comment claimed a scanner existed. Added, matching
+         *    Python's https?://[^\s)"']{10,110} with a cap of 30.
+         * Both are covered by tests/test_cc_anchor_index_parity.py as verified sections. */
         { NULL, NULL, 0 },
     };
     /* The remaining LIVE categories (branches/files/errors/handles/urls)
@@ -2926,6 +2926,66 @@ char *cc_build_anchor_index(json_t *turns)
             }
             for (size_t q=0;q<n_h;q++) free(h_ents[q].val);
             free(h_ents);
+        }
+    }
+
+    /* urls: Python emits this section (pattern https?://[^\s)"']{10,110}, cap 30). It was NEVER
+     * implemented here -- the comment above claimed a scanner existed, so every anchor index silently
+     * omitted every URL in the compacted region. */
+    {
+        typedef struct { char *val; long count; long last; } ent_t;
+        ent_t *u_ents = NULL; size_t n_u = 0;
+        const char *p2 = text;
+        while (p2 && *p2) {
+            const char *u = strstr(p2, "http");
+            if (!u) break;
+            const char *scheme_end = NULL;
+            if (strncmp(u, "https://", 8) == 0) scheme_end = u + 8;
+            else if (strncmp(u, "http://", 7) == 0) scheme_end = u + 7;
+            if (!scheme_end) { p2 = u + 1; continue; }
+            const char *e2 = scheme_end;
+            while (*e2 && !(*e2==' '||*e2=='\t'||*e2=='\n'||*e2=='\r'||*e2==')'||*e2=='"'||*e2=='\'')) e2++;
+            size_t body = (size_t)(e2 - scheme_end);
+            if (body >= 10 && body <= 110) {
+                size_t full = (size_t)(e2 - u);
+                char *val = malloc(full + 1);
+                if (val) {
+                    memcpy(val, u, full); val[full] = 0;
+                    bool found=false;
+                    for (size_t q=0;q<n_u;q++)
+                        if (strcmp(u_ents[q].val, val)==0){u_ents[q].count++;u_ents[q].last=n_u;found=true;free(val);break;}
+                    if(!found){
+                        ent_t *ne=realloc(u_ents,(n_u+1)*sizeof(ent_t));
+                        if(ne){u_ents=ne;u_ents[n_u].val=val;u_ents[n_u].count=1;u_ents[n_u].last=n_u;n_u++;}
+                        else free(val);
+                    }
+                }
+            }
+            p2 = e2 > u ? e2 : u + 1;
+        }
+        if (n_u > 0) {
+            size_t scap = strlen("urls: ") + 16;
+            for (size_t q=0;q<n_u;q++) scap += strlen(u_ents[q].val) + 16;
+            char *line = malloc(scap);
+            if (line) {
+                size_t o3 = 0;
+                o3 += (size_t)snprintf(line, scap, "urls: ");
+                long shown = 0;
+                for (size_t q = 0; q < n_u && shown < 30; q++, shown++) {
+                    if (shown) { line[o3++]=','; line[o3++]=' '; }
+                    o3 += (size_t)snprintf(line + o3, scap - o3, "%s", u_ents[q].val);
+                    if (u_ents[q].count > 1)
+                        o3 += (size_t)snprintf(line + o3, scap - o3, "(x%ld)", u_ents[q].count);
+                }
+                line[o3]='\0';
+                if (used + strlen(line) <= CC_LEAN_ANCHOR_BUDGET_CHARS) {
+                    char **ns = realloc(sections, (n_sections+1)*sizeof(char*));
+                    if (ns) { sections = ns; sections[n_sections++] = line; used += strlen(line); }
+                    else free(line);
+                } else free(line);
+            }
+            for (size_t q=0;q<n_u;q++) free(u_ents[q].val);
+            free(u_ents);
         }
     }
 

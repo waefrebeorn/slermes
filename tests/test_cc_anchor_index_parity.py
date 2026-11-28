@@ -59,8 +59,8 @@ CASES = [
 GAP_CORPUS = "Saw ValueError: bad input at startup and https://github.com/WaefreBeorn/slermes for details."
 GAP_CASES = [[{"role": "user", "content": GAP_CORPUS}]]
 
-VERIFIED_SECTIONS = ("PRs/issues", "commits", "branches", "files", "handles")
-KNOWN_WRONG_SECTIONS = ("errors", "urls")
+VERIFIED_SECTIONS = ("PRs/issues", "commits", "branches", "files", "handles", "errors", "urls")
+KNOWN_WRONG_SECTIONS = ()  # errors and urls are fixed; kept as a hook
 
 PY_SCRIPT = r'''
 import sys, json
@@ -176,7 +176,7 @@ def main() -> int:
 
     print(f"anchor index: {len(CASES)} cases, {mismatches} mismatches in verified sections")
     print(f"  known-wrong sections still differing (errors, urls): {known_wrong_seen}")
-    if known_wrong_seen == 0:
+    if KNOWN_WRONG_SECTIONS and known_wrong_seen == 0:
         print("  NOTE: the known-wrong sections now match Python -- update the source note and this test")
     return 1 if mismatches else 0
 
