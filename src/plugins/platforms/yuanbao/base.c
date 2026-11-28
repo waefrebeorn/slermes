@@ -7,6 +7,8 @@
  * media caching, message formatting, and platform vtable helpers.
  */
 
+/* shlex.quote port (gated 20/20). */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_gateway_core.h"
 #include "hermes_json.h"
 #include "hermes_http.h"
@@ -797,7 +799,13 @@ long pb_cleanup_document_cache(const char *cache_dir, double max_age_hours) {
     /* Python: clear cache dir — REAL rm. */
     if (!cache_dir) return 0;
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "rm -rf %s/* 2>/dev/null", cache_dir);
+    {
+        /* the quoted prefix keeps the glob: 'dir with space'/* still expands, and the directory
+         * itself is no longer split into arguments */
+        char *qc = hcsstuck_shlex_quote(cache_dir);
+        snprintf(cmd, sizeof(cmd), "rm -rf %s/* 2>/dev/null", qc ? qc : "");
+        free(qc);
+    }
     system(cmd);
     return 0;
 }

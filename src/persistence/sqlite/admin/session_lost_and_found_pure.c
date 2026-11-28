@@ -12,6 +12,8 @@
  * The sqlite/.recover/CLI glue is NOT ported (subprocess + DB, not pure logic).
  */
 
+/* shlex.quote port (gated 20/20). */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 
@@ -229,7 +231,12 @@ int laf_cli_supports_recover(const char *binary)
     }
     /* shutil.rmtree(scratch_dir, ignore_errors=True) */
     char cmd[640];
-    snprintf(cmd, sizeof(cmd), "rm -rf %s", scratch);
+    {
+        /* unquoted, a scratch path with a space becomes two rm arguments */
+        char *qs = hcsstuck_shlex_quote(scratch);
+        snprintf(cmd, sizeof(cmd), "rm -rf %s", qs ? qs : "");
+        free(qs);
+    }
     int rc = system(cmd);
     (void)rc;
     return supports;
