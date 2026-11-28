@@ -667,7 +667,12 @@ static json_t *lg_tokenize(const char *text) {
                 int dup = 0;
                 for (size_t i = 0; i < ntok; i++) if (strncmp(toks[i], start, len) == 0 && toks[i][len] == '\0') { dup = 1; break; }
                 if (!dup) {
-                    if (ntok >= cap) { cap = cap ? cap * 2 : 16; toks = realloc(toks, cap * sizeof(char *)); }
+                    if (ntok >= cap) {
+                        size_t nc = cap ? cap * 2 : 16;
+                        char **_g = realloc(toks, nc * sizeof(char *));
+                        if (!_g) { for (size_t _k = 0; _k < ntok; _k++) free(toks[_k]); free(toks); return NULL; }
+                        toks = _g; cap = nc;
+                    }
                     toks[ntok] = lg_truncn(start, len);
                     ntok++;
                 }
@@ -710,7 +715,16 @@ static json_t *lg_build_edges(json_t *nodes) {
             int dup = 0;
             for (size_t s = 0; s < nseen; s++) if (strcmp(seen[s], key) == 0) { dup = 1; break; }
             if (dup) { free(key); continue; }
-            if (nseen >= scap) { scap = scap ? scap * 2 : 16; seen = realloc(seen, scap * sizeof(char *)); }
+            if (nseen >= scap) {
+                size_t nc = scap ? scap * 2 : 16;
+                char **_g = realloc(seen, nc * sizeof(char *));
+                if (!_g) {
+                    for (size_t _k = 0; _k < nseen; _k++) free(seen[_k]);
+                    free(seen); free(key);
+                    return NULL;
+                }
+                seen = _g; scap = nc;
+            }
             seen[nseen++] = key;
             json_t *pair = json_array();
             json_append(pair, json_string(a));
@@ -741,7 +755,12 @@ static json_t *lg_density_stats(json_t *nodes, json_t *edges) {
             int dup = 0;
             for (size_t j = 0; j < nlinked; j++) if (strcmp(linked[j], sv) == 0) { dup = 1; break; }
             if (!dup) {
-                if (nlinked >= lcap) { lcap = lcap ? lcap * 2 : 16; linked = realloc(linked, lcap * sizeof(char *)); }
+                if (nlinked >= lcap) {
+                    size_t nc = lcap ? lcap * 2 : 16;
+                    char **_g = realloc(linked, nc * sizeof(char *));
+                    if (!_g) { for (size_t _k = 0; _k < nlinked; _k++) free(linked[_k]); free(linked); return NULL; }
+                    linked = _g; lcap = nc;
+                }
                 linked[nlinked++] = strdup(sv);
             }
         }
@@ -757,7 +776,17 @@ static json_t *lg_density_stats(json_t *nodes, json_t *edges) {
         long idx = -1;
         for (size_t j = 0; j < ncat; j++) if (strcmp(cats[j], cat) == 0) { idx = (long)j; break; }
         if (idx < 0) {
-            if (ncat >= ccap) { ccap = ccap ? ccap * 2 : 16; cats = realloc(cats, ccap * sizeof(char *)); counts = realloc(counts, ccap * sizeof(long)); }
+            if (ncat >= ccap) {
+                /* the category list and its parallel count array must grow together: grow one through a
+                 * temporary, then the other, so a failure never leaves the pair at different lengths. */
+                size_t nc = ccap ? ccap * 2 : 16;
+                char **_gc = realloc(cats, nc * sizeof(char *));
+                if (!_gc) { for (size_t _k = 0; _k < ncat; _k++) free(cats[_k]); free(cats); free(counts); return NULL; }
+                cats = _gc;
+                long *_gv = realloc(counts, nc * sizeof(long));
+                if (!_gv) { for (size_t _k = 0; _k < ncat; _k++) free(cats[_k]); free(cats); free(counts); return NULL; }
+                counts = _gv; ccap = nc;
+            }
             cats[ncat] = strdup(cat); counts[ncat] = 1; ncat++;
         } else counts[idx]++;
         json_t *cb = lg_get(nd, "created_by");
@@ -1030,7 +1059,15 @@ static json_t *lg_build_learning_graph(lg_io_t *io) {
         long idx = -1;
         for (size_t j = 0; j < nck; j++) if (strcmp(ck[j], cat) == 0) { idx = (long)j; break; }
         if (idx < 0) {
-            if (nck >= ccap) { ccap = ccap ? ccap * 2 : 16; ck = realloc(ck, ccap * sizeof(char *)); cv = realloc(cv, ccap * sizeof(long)); }
+            if (nck >= ccap) {
+                size_t nc = ccap ? ccap * 2 : 16;
+                char **_gc = realloc(ck, nc * sizeof(char *));
+                if (!_gc) { for (size_t _k = 0; _k < nck; _k++) free(ck[_k]); free(ck); free(cv); return NULL; }
+                ck = _gc;
+                long *_gv = realloc(cv, nc * sizeof(long));
+                if (!_gv) { for (size_t _k = 0; _k < nck; _k++) free(ck[_k]); free(ck); free(cv); return NULL; }
+                cv = _gv; ccap = nc;
+            }
             ck[nck] = strdup(cat); cv[nck] = 1; nck++;
         } else cv[idx]++;
     }
@@ -1039,7 +1076,15 @@ static json_t *lg_build_learning_graph(lg_io_t *io) {
         long idx = -1;
         for (size_t j = 0; j < nck; j++) if (strcmp(ck[j], "memory") == 0) { idx = (long)j; break; }
         if (idx < 0) {
-            if (nck >= ccap) { ccap = ccap ? ccap * 2 : 16; ck = realloc(ck, ccap * sizeof(char *)); cv = realloc(cv, ccap * sizeof(long)); }
+            if (nck >= ccap) {
+                size_t nc = ccap ? ccap * 2 : 16;
+                char **_gc = realloc(ck, nc * sizeof(char *));
+                if (!_gc) { for (size_t _k = 0; _k < nck; _k++) free(ck[_k]); free(ck); free(cv); return NULL; }
+                ck = _gc;
+                long *_gv = realloc(cv, nc * sizeof(long));
+                if (!_gv) { for (size_t _k = 0; _k < nck; _k++) free(ck[_k]); free(ck); free(cv); return NULL; }
+                cv = _gv; ccap = nc;
+            }
             ck[nck] = strdup("memory"); cv[nck] = (long)mem_count; nck++;
         } else cv[idx] = (long)mem_count;
     }
