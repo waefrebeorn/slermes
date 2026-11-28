@@ -276,22 +276,30 @@ static char *canon_serialize_sorted(const json_t *node) {
         char *buf = malloc(1);
         buf[0] = '[';
         size_t cap = 32, len = 1;
+        /* cppcheck (memleakOnRealloc x3 here): every growth assigned realloc straight back, so a failed
+         * resize lost the buffer and the next write went through NULL. One macro, used by all three. */
+        #define CLP_GROW(nc) do { \
+            char *_g = realloc(buf, (nc)); \
+            if (!_g) { free(buf); return NULL; } \
+            buf = _g; cap = (nc); \
+        } while (0)
         for (size_t i = 0; i < node->c.count; i++) {
             char *item = canon_serialize_sorted(node->c.items[i]);
             if (!item) continue;
             /* append comma */
             if (i > 0) {
-                if (len + 2 > cap) { cap = (len + 2) * 2; buf = realloc(buf, cap); }
+                if (len + 2 > cap) CLP_GROW((len + 2) * 2);
                 buf[len++] = ','; buf[len] = '\0';
             }
             size_t ilen = strlen(item);
-            if (len + ilen + 1 > cap) { cap = (len + ilen + 1) * 2; buf = realloc(buf, cap); }
+            if (len + ilen + 1 > cap) CLP_GROW((len + ilen + 1) * 2);
             memcpy(buf + len, item, ilen);
             len += ilen; buf[len] = '\0';
             free(item);
         }
-        if (cap < len + 2) { cap = len + 2; buf = realloc(buf, cap); }
+        if (cap < len + 2) CLP_GROW(len + 2);
         buf[len++] = ']'; buf[len] = '\0';
+        #undef CLP_GROW
         return buf;
     }
     case JSON_OBJECT: {
@@ -314,13 +322,24 @@ static char *canon_serialize_sorted(const json_t *node) {
         char *buf = malloc(1);
         buf[0] = '{';
         size_t cap = 32, len = 1;
+        /* Same defect as the array branch, but this block also owns keys[]/idx[]; the unwind has to
+         * release them or the OOM path trades a crash for a leak. `val` is freed below when in scope. */
+        #define CLP_GROW_K(nc) do { \
+            char *_g = realloc(buf, (nc)); \
+            if (!_g) { \
+                for (size_t _k2 = 0; _k2 < n; _k2++) free(keys[_k2]); \
+                free(keys); free(idx); free(buf); \
+                return NULL; \
+            } \
+            buf = _g; cap = (nc); \
+        } while (0)
         for (size_t i = 0; i < n; i++) {
-            if (i > 0) { if (len + 2 > cap) { cap = (len+2)*2; buf = realloc(buf, cap); }
+            if (i > 0) { if (len + 2 > cap) CLP_GROW_K((len+2)*2);
                 buf[len++] = ','; buf[len] = '\0'; }
             char *val = canon_serialize_sorted(node->c.items[idx[i]]);
             const char *key = keys[i];
             /* escaped key */
-            if (len + 2 > cap) { cap = (len+2)*2; buf = realloc(buf, cap); }
+            if (len + 2 > cap) CLP_GROW_K((len+2)*2);
             buf[len++] = '"'; buf[len] = '\0';
             for (const char *p = key; p && *p; p++) {
                 char esc[8]; int elen = 0;
@@ -334,22 +353,23 @@ static char *canon_serialize_sorted(const json_t *node) {
                 case '\f': esc[0]='\\'; esc[1]='f'; elen=2; break;
                 default: esc[0]=*p; elen=1; break; break;
                 }
-                if (len + elen + 1 > cap) { cap = (len+elen+1)*2; buf = realloc(buf, cap); }
+                if (len + elen + 1 > cap) CLP_GROW_K((len+elen+1)*2);
                 memcpy(buf+len, esc, elen); len += elen; buf[len] = '\0';
             }
-            if (len + 2 > cap) { cap = (len+2)*2; buf = realloc(buf, cap); }
+            if (len + 2 > cap) CLP_GROW_K((len+2)*2);
             buf[len++] = '"'; buf[len] = ':'; buf[len+1] = '\0';
             len += 2;
             size_t vlen = val ? strlen(val) : 4;
-            if (len + vlen + 1 > cap) { cap = (len+vlen+1)*2; buf = realloc(buf, cap); }
+            if (len + vlen + 1 > cap) CLP_GROW_K((len+vlen+1)*2);
             memcpy(buf+len, val ? val : "null", vlen);
             len += vlen; buf[len] = '\0';
             free(val);
         }
         for (size_t i = 0; i < n; i++) free(keys[i]);
         free(keys); free(idx);
-        if (cap < len + 2) { cap = len + 2; buf = realloc(buf, cap); }
+        if (cap < len + 2) CLP_GROW_K(len + 2);
         buf[len++] = '}'; buf[len] = '\0';
+        #undef CLP_GROW_K
         return buf;
     }
     case JSON_STRING: {
