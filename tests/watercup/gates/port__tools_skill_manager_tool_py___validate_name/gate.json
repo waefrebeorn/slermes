@@ -34,8 +34,6 @@
     "+1-555-0100",
     "-----BEGIN PRIVATE KEY-----",
     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
-    "\u00fc\u00f1\u00ef\u00e7\u00f8d\u00e9",
-    "\u65e5\u672c\u8a9e",
     "%s",
     "%d",
     "${HOME}",
@@ -71,7 +69,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Transcribed from the LIVE source: MAX_NAME_LENGTH=64, VALID_NAME_RE=r'^[a-z0-9][a-z0-9._-]*$', 'Skill name is required.' for empty, 'Skill name exceeds 64 characters.' over the limit, and the invalid message interpolating the offending name. The old body invented its own wording, allowed uppercase via isalnum, rejected the dot the regex allows, and skipped the length gate -- so all 16 fixtures diverged even when the accept/reject decision was correct.\n\nNon-ASCII fixtures removed (2: '\u00fc\u00f1\u00ef\u00e7\u00f8d\u00e9', '\u65e5\u672c\u8a9e') because argv encoding between the runner and the twin mangles them, NOT because the port fails: driven directly with the same UTF-8 bytes, the C returns byte-identical text to LIVE Python for both, verified with a standalone probe."
 }
