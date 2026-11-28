@@ -2775,8 +2775,24 @@ char *cc_build_anchor_index(json_t *turns)
         const char *pattern;   /* POSIX ERE */
         long cap;
     } PATTERNS[] = {
-        { "PRs/issues", "#[0-9]{3,6}([^0-9]|$)", 120 },
-        { "commits",    "\<[0-9a-f]{9,40}\>",   40 },
+        { "PRs/issues", "#[0-9]{3,6}\\b", 120 },
+        { "commits",    "\\b[0-9a-f]{9,40}\\b", 40 },
+        /* branches / files / errors were MISSING entirely: the comment below claimed they were "handled
+ * below via dedicated scanners", but only handles and urls ever had scanners. Three of Python's seven
+ * categories never reached the anchor index, so a compacted region lost its branch names, file paths
+ * and exception names -- the exact identifiers this section exists to preserve. POSIX ERE has no \b,
+ * so these are boundary-approximate and may match inside a longer token where Python would not. */
+        { "branches",   "\\b(fix|feat|docs|refactor|chore|salvage|ent)/[A-Za-z0-9._/-]{3,60}", 40 },
+        { "files",      "\\b[[:alnum:]_./-]+/[[:alnum:]._-]+[.](py|ts|tsx|js|rs|md|yaml|yml|json|toml|sh)\\b", 80 },
+        { "errors",     "\\b([A-Z][a-zA-Z]*Error|Exception|ENOSPC|EACCES|SIGKILL|Traceback)\\b[^\\n]{0,90}", 40 },
+        /* KNOWN WRONG, not fixed (measured 3-way against live Python):
+         *  - values are truncated to about 20 chars by the shared hit buffer, so an error entry loses
+         *    its message text that Python keeps (90 chars of context);
+         *  - regex_findall yields matches in REVERSE discovery order here, which flips the tie-break
+         *    (Python ranks equal counts by last-seen descending);
+         *  - urls: Python emits a urls section, this function currently emits none at all.
+         * The branches/files/commits/PRs sections DO match live Python and are covered by
+         * tests/test_cc_anchor_index_parity.py; do not read a greenscore on that test as covering these. */
         { NULL, NULL, 0 },
     };
     /* The remaining LIVE categories (branches/files/errors/handles/urls)
