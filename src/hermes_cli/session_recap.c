@@ -210,33 +210,95 @@ void session_shortened_path(const char *path, const char *cwd, const char *home,
 }
 
 /* PoP: session_truncate @ hermes_cli/session_recap.py:_truncate */
+/* Sanitise stored/untrusted text before it reaches a terminal -- C mirror of
+ * tools/ansi_strip.py::sanitize_display_text, which _truncate() calls first:
+ *   strip ANSI escapes, turn CR into LF (so \r-overwrite spoofing can't hide content), then drop the
+ *   remaining control characters, keeping \n and \t.
+ * The Python comment is explicit about why: a replayed /resume message must not be able to clear the
+ * screen, retitle the window, move the cursor or restyle adjacent UI. The C skipped this entirely. */
+static void sr_sanitize(const char *in, char *out, size_t cap) {
+    size_t o = 0;
+    const unsigned char *p = (const unsigned char *)(in ? in : "");
+    while (*p && o + 1 < cap) {
+        if (*p == 0x1b) {                          /* ESC */
+            if (p[1] == '[') {                     /* CSI ... final 0x40..0x7e */
+                p += 2;
+                while (*p && !(*p >= 0x40 && *p <= 0x7e)) p++;
+                if (*p) p++;
+                continue;
+            }
+            if (p[1] == ']') {                     /* OSC ... BEL or ST */
+                p += 2;
+                while (*p && *p != 0x07 && !(*p == 0x1b && p[1] == '\\')) p++;
+                if (*p == 0x07) p++;
+                else if (*p == 0x1b) p += 2;
+                continue;
+            }
+            if (p[1]) { p += 2; continue; }         /* other 2-byte ESC sequence */
+            p++;
+            continue;
+        }
+        if (*p == '\r') { out[o++] = '\n'; p++; continue; }
+        if (*p < 0x20 && *p != '\n' && *p != '\t') { p++; continue; }
+        if (*p == 0x7f) { p++; continue; }
+        out[o++] = (char)*p++;
+    }
+    out[o] = '\0';
+}
+
+/* PoP: session_truncate @ hermes_cli/session_recap.py:_truncate
+ *
+ * Python:
+ *     text = " ".join(sanitize_display_text(text).split())
+ *     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+ *
+ * Three defects fixed here, all measured against LIVE Python:
+ *   1. NO SANITISATION -- ANSI escapes and control bytes went straight to the terminal, which is the
+ *      exact injection sanitize_display_text exists to stop on a /resume recap;
+ *   2. TRAILING SPACE -- " ".join(x.split()) trims both ends; the old loop left a trailing space
+ *      whenever the input ended in whitespace;
+ *   3. BYTE truncation -- Python slices CHARACTERS, so the old byte-based cut split a multi-byte UTF-8
+ *      codepoint and emitted invalid UTF-8 for non-ASCII text.
+ */
 void session_truncate(const char *text, int limit, char *out, size_t out_cap) {
-    /* collapse whitespace */
+    if (limit < 1) limit = 1;
+    char sane[8192];
+    sr_sanitize(text, sane, sizeof(sane));
+
+    /* collapse runs of whitespace and trim both ends, like " ".join(x.split()) */
     char collapsed[8192];
     size_t o = 0;
-    int in_space = 0;
-    for (const char *p = text ? text : ""; *p && o < sizeof(collapsed)-1; p++) {
-        if (*p==' '||*p=='\t'||*p=='\r'||*p=='\n') {
-            if (!in_space && o > 0) { collapsed[o++] = ' '; in_space = 1; }
-        } else { collapsed[o++] = *p; in_space = 0; }
+    int pending_space = 0;
+    for (const char *p = sane; *p; p++) {
+        if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') { pending_space = (o > 0); continue; }
+        if (pending_space && o + 1 < sizeof(collapsed)) { collapsed[o++] = ' '; pending_space = 0; }
+        if (o + 1 < sizeof(collapsed)) collapsed[o++] = *p;
     }
     collapsed[o] = '\0';
-    size_t len = strlen(collapsed);
-    if ((int)len <= limit) {
-        strncpy(out, collapsed, out_cap-1);
-        out[out_cap-1] = '\0';
+
+    /* count UTF-8 codepoints, not bytes */
+    size_t chars = 0;
+    for (size_t i = 0; collapsed[i]; i++)
+        if (((unsigned char)collapsed[i] & 0xC0) != 0x80) chars++;
+
+    if ((int)chars <= limit) {
+        snprintf(out, out_cap, "%s", collapsed);
         return;
     }
-    /* text[:limit-1].rstrip() + "…" */
-    size_t cut = limit - 1;
-    if (cut > len) cut = len;
-    while (cut > 0 && (collapsed[cut-1]==' '||collapsed[cut-1]=='\t')) cut--;
-    if (cut >= out_cap - 1) cut = out_cap - 2;
+
+    /* keep (limit-1) codepoints, rstrip spaces, then append the single-codepoint ellipsis */
+    size_t keep = (size_t)(limit - 1), seen = 0, cut = 0;
+    for (; collapsed[cut]; cut++) {
+        if (((unsigned char)collapsed[cut] & 0xC0) != 0x80) {
+            if (seen == keep) break;
+            seen++;
+        }
+    }
+    while (cut > 0 && collapsed[cut - 1] == ' ') cut--;
+    if (cut + 4 >= out_cap) cut = out_cap > 4 ? out_cap - 4 : 0;
     memcpy(out, collapsed, cut);
-    out[cut] = 0xE2;  /* … UTF-8 */
-    out[cut+1] = 0x80;
-    out[cut+2] = 0xA6;
-    out[cut+3] = '\0';
+    out[cut] = (char)0xE2; out[cut + 1] = (char)0x80; out[cut + 2] = (char)0xA6;
+    out[cut + 3] = '\0';
 }
 
 /* PoP: session_summarise_tool_activity @ hermes_cli/session_recap.py:_summarise_tool_activity */
