@@ -278,23 +278,152 @@ char *todo_tool_items_parents_json(void) {
 
 /* Port of Python tools/todo_tool.py:_cap_content */
 /* Truncate oversized todo content to MAX_TODO_CONTENT_CHARS. */
+/* byte length of the UTF-8 sequence starting at p (1 for ASCII, up to 4) */
+static size_t tdt_utf8_len(unsigned char c) {
+    if (c < 0x80) return 1;
+    if ((c & 0xE0) == 0xC0) return 2;
+    if ((c & 0xF0) == 0xE0) return 3;
+    if ((c & 0xF8) == 0xF0) return 4;
+    return 1;
+}
+
 char *todo_tool__cap_content(const char *content)
 {
+    /* LIVE Python: len() counts CODE POINTS, and _TRUNCATION_MARKER is 13 characters
+     * ("\u2026 [truncated]"). The old body compared strlen() -- BYTES -- against 4000 and kept
+     * 4000 - strlen(marker) = 3985 BYTES, because the ellipsis is 3 bytes in UTF-8. Two consequences:
+     *   * for plain ASCII it cut 2 characters early (3985 kept where Python keeps 3987), so the
+     *     truncation point itself disagreed;
+     *   * for non-ASCII it cut at a byte boundary, which can split a multi-byte sequence and emit
+     *     invalid UTF-8 into a model prompt.
+     * Now: walk code points, keep up to (4000 - 13) of them, never mid-character. */
     if (!content) return strdup("");
 
-    size_t len = strlen(content);
-    if (len <= MAX_TODO_CONTENT_CHARS) return strdup(content);
+    const char *marker = "\xE2\x80\xA6 [truncated]";   /* U+2026 + " [truncated]" = 13 chars, 15 bytes */
+    const size_t marker_chars = 13;
+    const size_t limit = (size_t)MAX_TODO_CONTENT_CHARS;
 
-    const char *marker = "… [truncated]";
-    size_t keep = MAX_TODO_CONTENT_CHARS - strlen(marker);
-    char *result = (char *)malloc(MAX_TODO_CONTENT_CHARS + 1);
+    size_t chars = 0, bytes = 0;
+    const char *p = content;
+    while (*p) {
+        size_t w = tdt_utf8_len((unsigned char)*p);
+        for (size_t k = 1; k < w && p[k]; k++) if (((unsigned char)p[k] & 0xC0) != 0x80) { w = k; break; }
+        chars++; bytes += w; p += w;
+    }
+    if (chars <= limit) return strdup(content);
+
+    size_t keep_chars = limit - marker_chars;
+    size_t keep_bytes = 0, seen = 0;
+    for (const char *q = content; *q && seen < keep_chars; seen++) {
+        size_t w = tdt_utf8_len((unsigned char)*q);
+        for (size_t k = 1; k < w && q[k]; k++) if (((unsigned char)q[k] & 0xC0) != 0x80) { w = k; break; }
+        keep_bytes += w; q += w;
+    }
+    char *result = (char *)malloc(keep_bytes + strlen(marker) + 1);
     if (!result) return strdup("");
-
-    memcpy(result, content, keep);
-    result[keep] = '\0';
-    strcat(result, marker);
-    hermes_log(LOG_DEBUG, "todo_tool", "Truncated content from %zu to %d chars", len, MAX_TODO_CONTENT_CHARS);
+    memcpy(result, content, keep_bytes);
+    memcpy(result + keep_bytes, marker, strlen(marker) + 1);
+    hermes_log(LOG_DEBUG, "todo_tool", "Truncated content from %zu to %zu chars", chars, limit);
     return result;
+}
+
+/* PoP: todo_tool__validate @ tools/todo_tool.py:_validate
+ *
+ * This did not exist in the C. LIVE Python, for one item:
+ *   non-dict            -> {"id":"?","content":"(invalid item)","status":"pending"}
+ *   id      = str(id).strip() or "?"
+ *   content = str(content).strip();  EMPTY -> ValueError "Todo item '<id>' has empty or missing content.
+ *             Each item must have a non-empty description."   (an error, not a default)
+ *   status  = str(status).strip().lower(); unknown -> "pending"
+ *   content passed through _cap_content
+ *   parent  = str(parent or "").strip(); kept only if non-empty AND != item_id
+ * The self-parent rule matters: an item naming itself as parent would otherwise be its own child in the
+ * render tree. Returns malloc'd JSON, or NULL with *error_out set (caller frees both). */
+char *todo_tool__validate(const char *json_item, char **error_out)
+{
+    if (error_out) *error_out = NULL;
+    if (!json_item) return NULL;
+    /* A dict is the only shape Python accepts here, and this libjson rejects bare scalars outright, so
+     * decide on the first significant byte: anything that is not '{' is the non-dict placeholder. */
+    const char *head = json_item;
+    while (*head == ' ' || *head == '\t' || *head == '\n' || *head == '\r') head++;
+    if (*head != '{') {
+        return strdup("{\"id\":\"?\",\"content\":\"(invalid item)\",\"status\":\"pending\"}");
+    }
+    json_t *it = json_parse(json_item, NULL);
+    if (!it) return NULL;
+
+    if (it->type != JSON_OBJECT) {
+        json_free(it);
+        return strdup("{\"id\":\"?\",\"content\":\"(invalid item)\",\"status\":\"pending\"}");
+    }
+
+    const char *raw_id = json_string_value_safe(json_object_get(it, "id"));
+    const char *raw_content = json_string_value_safe(json_object_get(it, "content"));
+    const char *raw_status = json_string_value_safe(json_object_get(it, "status"));
+    const char *raw_parent = json_string_value_safe(json_object_get(it, "parent"));
+
+    char id[256];
+    const char *s = raw_id ? raw_id : "";
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+    size_t n = strlen(s);
+    while (n && (s[n-1] == ' ' || s[n-1] == '\t' || s[n-1] == '\n' || s[n-1] == '\r')) n--;
+    if (n == 0) snprintf(id, sizeof(id), "?");
+    else { if (n >= sizeof(id)) n = sizeof(id) - 1; memcpy(id, s, n); id[n] = '\0'; }
+
+    char content[8192];
+    const char *c = raw_content ? raw_content : "";
+    while (*c == ' ' || *c == '\t' || *c == '\n' || *c == '\r') c++;
+    size_t cn = strlen(c);
+    while (cn && (c[cn-1] == ' ' || c[cn-1] == '\t' || c[cn-1] == '\n' || c[cn-1] == '\r')) cn--;
+    if (cn == 0) {
+        if (error_out) {
+            size_t need = strlen(id) + 160;
+            char *msg = (char *)malloc(need);
+            if (msg) snprintf(msg, need,
+                "Todo item '%s' has empty or missing content. Each item must have a non-empty description.", id);
+            *error_out = msg;
+        }
+        json_free(it);
+        return NULL;
+    }
+    if (cn >= sizeof(content)) cn = sizeof(content) - 1;
+    memcpy(content, c, cn); content[cn] = '\0';
+
+    char *capped = todo_tool__cap_content(content);
+
+    char status[32];
+    const char *st = raw_status ? raw_status : "pending";
+    size_t sn = 0;
+    while (*st && sn + 1 < sizeof(status)) { char ch = *st++; if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a'); status[sn++] = ch; }
+    status[sn] = '\0';
+    char *b = status; while (*b == ' ' || *b == '\t') b++;
+    size_t bl = strlen(b); while (bl && (b[bl-1] == ' ' || b[bl-1] == '\t')) bl--; b[bl] = '\0';
+    int valid = strcmp(b, "pending") == 0 || strcmp(b, "in_progress") == 0 ||
+                strcmp(b, "completed") == 0 || strcmp(b, "cancelled") == 0;
+
+    char parent[256]; parent[0] = '\0';
+    if (raw_parent) {
+        const char *ps = raw_parent;
+        while (*ps == ' ' || *ps == '\t') ps++;
+        size_t pn = strlen(ps);
+        while (pn && (ps[pn-1] == ' ' || ps[pn-1] == '\t')) pn--;
+        if (pn && (pn != strlen(id) || strncmp(ps, id, pn) != 0)) {
+            if (pn >= sizeof(parent)) pn = sizeof(parent) - 1;
+            memcpy(parent, ps, pn); parent[pn] = '\0';
+        }
+    }
+
+    json_t *out = json_object();
+    json_object_set(out, "id", json_string(id));
+    json_object_set(out, "content", json_string(capped ? capped : ""));
+    json_object_set(out, "status", json_string(valid ? b : "pending"));
+    if (parent[0]) json_object_set(out, "parent", json_string(parent));
+    char *res = json_serialize(out);
+    json_free(out);
+    free(capped);
+    json_free(it);
+    return res;
 }
 
 /* PoP: todo_tool__dedupe_by_id @ tools/todo_tool.py:_dedupe_by_id */

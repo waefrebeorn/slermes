@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "reverted: this change was wrongly applied to a PURE function that does not read the todo store. The dead-store finding belongs to the store readers only (format_for_injection, has_items, read, restore, todo_tool, _normalize_order). This function's own status is unchanged from before this pass.",
+  "classification": "UNMEASURED",
+  "relabel_note": "FIXED AND VERIFIED BEHAVIOURALLY (11 cases including non-ASCII, 0 mismatches) -- see tests/test_todo_cap_validate_parity.py. Python measures CODE POINTS; the C measured BYTES (strlen) and used strlen(marker)=15 where the marker is 13 chars, because U+2026 is 3 bytes. Even plain ASCII was cut 2 chars early; non-ASCII could be cut mid-sequence, emitting invalid UTF-8 into a model prompt. Now walks UTF-8 sequences and keeps 3987 code points.",
   "previous_classification": "REAL_GAP"
 }

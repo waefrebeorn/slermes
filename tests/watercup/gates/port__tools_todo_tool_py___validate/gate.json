@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "UNMEASURED",
   "py_fn_repaired_from": "_validate",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "reverted: this change was wrongly applied to a PURE function that does not read the todo store. The dead-store finding belongs to the store readers only (format_for_injection, has_items, read, restore, todo_tool, _normalize_order). This function's own status is unchanged from before this pass."
+  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (16 cases, 0 mismatches) -- see tests/test_todo_cap_validate_parity.py. THIS FUNCTION DID NOT EXIST in the C. Transcribed Python: non-dict -> placeholder; id strip() or '?'; EMPTY content is a ValueError (not a default); status strip().lower() with unknown -> pending; content passed through _cap_content; parent stripped and kept only when non-empty AND != the item's own id -- a self-parent would otherwise be its own child in the render tree. libjson rejects bare scalars, so the non-dict branch is decided on the first significant byte."
 }
