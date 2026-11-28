@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "reverted: this change was wrongly applied to a PURE function that does not read the todo store. The dead-store finding belongs to the store readers only (format_for_injection, has_items, read, restore, todo_tool, _normalize_order). This function's own status is unchanged from before this pass.",
+  "previous_classification": "REAL_GAP"
 }

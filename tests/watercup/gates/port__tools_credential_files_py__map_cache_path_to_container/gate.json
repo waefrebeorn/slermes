@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "UNMEASURED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "MIS-BOUND and not argv-gateable. The gate names cli_tools_credential_files_clear_credential_files -- a void f(void) that clears the registry and does not translate paths at all. The REAL port is cli_tools_credential_files_map_cache_path_to_container(host_path, container_base, buf, bufsz) in src/tools/credential_files.c:193. Even bound correctly it cannot be driven from argv: the answer comes from get_cache_directory_mounts(), i.e. the machine's HERMES_HOME/cache layout, and there is no pure inner helper to isolate (the shared _remap_cache_path iterates the same mounts)."
 }

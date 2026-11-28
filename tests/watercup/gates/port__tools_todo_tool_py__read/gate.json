@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "REAL_GAP",
   "py_fn_repaired_from": "read",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DEAD DATA PATH, not a formatting bug. tools/todo_tool.c declares `static TodoItem *_items` and `static int _item_count = 0`, and NOTHING EVER ASSIGNS EITHER: there is no parse-from-JSON in the file and no setter exported anywhere in src/ (checked: no todo_tool_set_items / tdt_add_item / todo_tool_add). So _item_count is permanently 0, and every function that reads the store -- todo_tool_format_for_injection and tdt_normalize_order -- returns from its empty guard on every call. The gate's literal cup was reporting that honestly; what is missing is the store, not the reorder.\n\nTwo further gaps that would surface the moment the store were populated:\n  * TodoItem has NO parent field, so Python's `any(item.get(\"parent\") for item in items)` early return -- nested lists keep authored order because reordering would tear a subtask from its siblings -- cannot be honoured; the C would reorder nested todos that Python deliberately leaves alone;\n  * the reorder itself (shift [pending_index, active_index) right, place active at pending_index) DOES match Python's insert(statuses.index(\"pending\"), pop(active_index)) -- that part is correct.\n\nSo the honest label is REAL_GAP with the missing piece named: a populated store plus the parent guard, and only then is there anything for a gate to compare."
 }

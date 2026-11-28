@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
+  "classification": "UNMEASURED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "MIS-BOUND and not argv-gateable. The gate names cli_tools_credential_files_clear_credential_files (unrelated). LIVE Python _safe_skills_path(skills_dir: Path) walks the directory tree with rglob looking for symlinks and returns either the same path or a sanitised temp copy -- pure filesystem behaviour with no argv-expressible input."
 }
