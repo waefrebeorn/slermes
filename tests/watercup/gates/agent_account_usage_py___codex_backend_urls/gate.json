@@ -7,11 +7,17 @@
   "py_module": "agent/account_usage.py",
   "py_fn": "_codex_backend_urls",
   "inputs": [
-    "hello",
-    "Hello World-X",
+    "https://chatgpt.com/backend-api/codex",
+    "https://api.openai.com/v1",
     "",
-    "a_b-c",
-    "NULL"
+    "  https://x/  ",
+    "https://x/codex",
+    "https://x/backend-api/codex/",
+    "https://x/backend-api/y",
+    "https://x//",
+    "https://chatgpt.com/backend-api/codex/x",
+    "https://x/codex/codex",
+    "x"
   ],
   "extra_src": [
     "src/agent/account_usage.c"
@@ -26,6 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
+  "classification": "PORTED",
+  "relabel_note": "measured MISMATCH, and the defect was in the GATE: the generated harness declared the function as returning int and cupped '%d' of the return, while the port returns a heap char* -- so every cup hashed a truncated pointer. Harness rewritten against the real signature and fixtures made to exercise the normalization order that the port's own comment names: strip -> rstrip('/') -> default when empty -> removesuffix('/codex') -> /wham vs /api/codex.",
+  "previous_classification": "REAL_GAP"
 }
