@@ -494,6 +494,9 @@ const char *cc_historical_summary_prefixes[] = {
 #if CC_NUM_HISTORICAL_PREFIXES > 3
     CC_HISTORICAL_PREFIX_3,
 #endif
+#if CC_NUM_HISTORICAL_PREFIXES > 4
+    CC_HISTORICAL_PREFIX_4,
+#endif
 };
 const size_t cc_num_historical_prefixes = CC_NUM_HISTORICAL_PREFIXES;
 
