@@ -137,7 +137,10 @@ def main() -> int:
         if res.returncode == 0:
             break
         missing = sorted(set(re.findall(r"undefined reference to [`']([A-Za-z_][A-Za-z0-9_]*)'", res.stderr)))
-        missing = [m for m in missing if m not in stubs]
+        # NEVER stub a regex symbol: the real engine (hermes_regex.o + libtre) is linked above, and a stub
+        # here silently replaces it -- which is how an earlier run reported phantom "truncated, reversed"
+        # matches that were pure harness.
+        missing = [m for m in missing if m not in stubs and not m.startswith("regex_")]
         if not missing:
             print("cannot link:\n" + res.stderr[-1200:], file=sys.stderr)
             return 2
