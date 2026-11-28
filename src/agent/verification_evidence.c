@@ -34,6 +34,10 @@ static char **shell_tokenize(const char *s, int *out_n) {
     int cap = 0, n = 0;
     char *buf = (char *)malloc(strlen(s) + 1);
     if (!buf) { *out_n = 0; return NULL; }
+    /* cppcheck (memleakOnRealloc): both growth sites assigned realloc straight back, so a failed resize
+     * lost the array and the next `toks[n++]` wrote through NULL, leaking every token collected so far.
+     * This unwind is used by both. */
+#define VE_TOKENIZE_UNWIND() do { for (int _k = 0; _k < n; _k++) free(toks[_k]); free(toks); free(buf); *out_n = 0; return NULL; } while (0)
     int bi = 0;
     int i = 0, L = (int)strlen(s);
     int in_sq = 0, in_dq = 0, escaped = 0;
@@ -48,7 +52,12 @@ static char **shell_tokenize(const char *s, int *out_n) {
         if (!in_sq && !in_dq && (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\0')) {
             if (bi > 0) {
                 buf[bi] = '\0';
-                if (n >= cap) { cap = cap ? cap*2 : 8; toks = (char**)realloc(toks, cap*sizeof(char*)); }
+                if (n >= cap) {
+                    int ncap = cap ? cap * 2 : 8;
+                    char **grown = (char **)realloc(toks, (size_t)ncap * sizeof(char *));
+                    if (!grown) VE_TOKENIZE_UNWIND();
+                    toks = grown; cap = ncap;
+                }
                 toks[n++] = xstrdup(buf);
                 bi = 0;
             }
@@ -56,10 +65,16 @@ static char **shell_tokenize(const char *s, int *out_n) {
         }
         buf[bi++] = c; i++;
     }
-    if (n >= cap) { cap = n+1; toks = (char**)realloc(toks, cap*sizeof(char*)); }
+    if (n >= cap) {
+        int ncap = n + 1;
+        char **grown = (char **)realloc(toks, (size_t)ncap * sizeof(char *));
+        if (!grown) VE_TOKENIZE_UNWIND();
+        toks = grown; cap = ncap;
+    }
     toks[n] = NULL;
     *out_n = n;
     free(buf);
+#undef VE_TOKENIZE_UNWIND
     return toks;
 }
 
