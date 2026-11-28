@@ -229,11 +229,14 @@ static char *vx_mint_from_sa(const char *sa_path, char **out_project)
     free(h_b64); free(c_b64);
 
     char *sig = crypto_rs256_sign_b64url(pk, (const unsigned char *)signing_input, strlen(signing_input));
-    free(signing_input);
-    if (!sig) { json_free(sa); return NULL; }
+    if (!sig) { free(signing_input); json_free(sa); return NULL; }
+    /* cppcheck (deallocuse): signing_input was freed here and then measured and copied, so both the
+     * length and the JWT payload came from released memory. Keep it alive until the assertion is built. */
     size_t assertion_len = strlen(signing_input) + 1 + strlen(sig);
     char *assertion = malloc(assertion_len + 1);
+    if (!assertion) { free(signing_input); free(sig); json_free(sa); return NULL; }
     snprintf(assertion, assertion_len + 1, "%s.%s", signing_input, sig);
+    free(signing_input);
     free(sig);
 
     /* Build form body. */

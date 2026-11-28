@@ -45,7 +45,9 @@ char *sa_bound_activity_description(const char *description) {
         return out;
     }
     /* truncated: first 119 chars + ellipsis */
-    char *out = malloc(ACTIVITY_DESCRIPTION_MAX + 1);
+    /* cppcheck (arrayIndexOutOfBounds): this branch writes MAX-1 bytes of text plus the three bytes of
+     * U+2026 and a NUL -- MAX+3 bytes -- into a MAX+1 allocation, two bytes past the end of the block. */
+    char *out = malloc(ACTIVITY_DESCRIPTION_MAX + 3);
     if (!out) return strdup("");
     memcpy(out, description + start, ACTIVITY_DESCRIPTION_MAX - 1);
     out[ACTIVITY_DESCRIPTION_MAX - 1] = 0xE2; /* UTF-8 … (3 bytes) */
