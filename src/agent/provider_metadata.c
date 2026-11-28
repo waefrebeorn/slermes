@@ -1242,6 +1242,83 @@ int coerce_reasonable_int(const char *value, int minimum, int maximum) {
 /* ---- estimate_tokens_rough ---- */
 /* Port of Python model_metadata.estimate_tokens_rough().
  * Rough token estimate using ceiling division: (len + 3) / 4. */
+/* ---- CPython-compatible repr of a JSON value ----
+ * The message-token estimate is taken over str(dict), so the REPR ITSELF is part of the contract:
+ * single quotes unless the string contains ' and not " (then double), True/False/None, "{'k': v}".
+ * Built as a growable buffer; caller frees. Floats are emitted via %r-equivalent (shortest round-trip
+ * is not reproduced exactly -- see the KNOWN LIMIT note below). */
+typedef struct { char *buf; size_t len, cap; } cpy_sb_t;
+static void cpy_sb_put(cpy_sb_t *sb, const char *s, size_t n) {
+    if (sb->len + n + 1 > sb->cap) {
+        size_t nc = sb->cap ? sb->cap * 2 : 64;
+        while (nc < sb->len + n + 1) nc *= 2;
+        char *g = realloc(sb->buf, nc);
+        if (!g) return;
+        sb->buf = g; sb->cap = nc;
+    }
+    memcpy(sb->buf + sb->len, s, n); sb->len += n; sb->buf[sb->len] = 0;
+}
+static void cpy_sb_puts(cpy_sb_t *sb, const char *s) { cpy_sb_put(sb, s, strlen(s)); }
+static void cpy_repr_str(cpy_sb_t *sb, const char *s) {
+    size_t n = strlen(s);
+    char quote = '\'';
+    if (strchr(s, '\'') && !strchr(s, '"')) quote = '"';
+    cpy_sb_put(sb, &quote, 1);
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == (unsigned char)quote || c == '\\') { cpy_sb_put(sb, "\\", 1); cpy_sb_put(sb, (const char *)&c, 1); }
+        else if (c == '\n') cpy_sb_puts(sb, "\\n");
+        else if (c == '\r') cpy_sb_puts(sb, "\\r");
+        else if (c == '\t') cpy_sb_puts(sb, "\\t");
+        else if (c < 0x20) { char tmp[8]; snprintf(tmp, sizeof tmp, "\\x%02x", c); cpy_sb_puts(sb, tmp); }
+        else cpy_sb_put(sb, (const char *)&c, 1);
+    }
+    cpy_sb_put(sb, &quote, 1);
+}
+static void cpy_repr_val(cpy_sb_t *sb, const json_t *v);
+static void cpy_repr_val(cpy_sb_t *sb, const json_t *v) {
+    if (!v) { cpy_sb_puts(sb, "None"); return; }
+    switch (v->type) {
+    case JSON_NULL: cpy_sb_puts(sb, "None"); break;
+    case JSON_BOOL: cpy_sb_puts(sb, v->bool_val ? "True" : "False"); break;
+    case JSON_NUMBER: {
+        double d = v->num_val;
+        char tmp[64];
+        if (d == (double)(long long)d) snprintf(tmp, sizeof tmp, "%lld", (long long)d);
+        else snprintf(tmp, sizeof tmp, "%.17g", d);
+        cpy_sb_puts(sb, tmp);
+        break; }
+    case JSON_STRING: cpy_repr_str(sb, v->str_val ? v->str_val : ""); break;
+    case JSON_ARRAY:
+        cpy_sb_put(sb, "[", 1);
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cpy_sb_puts(sb, ", ");
+            cpy_repr_val(sb, v->c.items[i]);
+        }
+        cpy_sb_put(sb, "]", 1);
+        break;
+    case JSON_OBJECT:
+        cpy_sb_put(sb, "{", 1);
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cpy_sb_puts(sb, ", ");
+            const char *k = v->c.keys ? v->c.keys[i] : "";
+            cpy_repr_str(sb, k ? k : "");
+            cpy_sb_puts(sb, ": ");
+            cpy_repr_val(sb, v->c.items[i]);
+        }
+        cpy_sb_put(sb, "}", 1);
+        break;
+    default: cpy_sb_puts(sb, "None"); break;
+    }
+}
+char *cpy_repr_json(const json_t *v) {
+    cpy_sb_t sb; sb.buf = NULL; sb.len = 0; sb.cap = 0;
+    cpy_sb_put(&sb, "", 0);
+    if (!sb.buf) return NULL;
+    cpy_repr_val(&sb, v);
+    return sb.buf;
+}
+
 /* PoP: estimate_tokens_rough @ agent/model_metadata.py:estimate_tokens_rough */
 int estimate_tokens_rough(const char *text) {
     if (!text) return 0;
