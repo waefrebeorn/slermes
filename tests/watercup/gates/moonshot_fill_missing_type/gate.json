@@ -14,9 +14,10 @@
     "NULL"
   ],
   "notes": "Type-inference ladder traced on the agreed sub-contract. KNOWN DIVERGENCES (documented, excluded from the walk): type-list nodes (LIVE picks first concrete, C keeps node unchanged), \"type\":null/\"\" nodes (LIVE re-infers, C treats as typed), enum samples of non-string runtime type (LIVE infers boolean/integer/number, C always answers string), and extra-field preservation (LIVE spreads the node, C emits a canned object) \u2014 the gate hashes only control rungs + the inferred type.",
-  "previous_classification": "REAL_GAP",
+  "previous_classification": "DUPLICATE",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_moonshot_schema_py___fill_missing_type both point at agent/moonshot_schema.py:_fill_missing_type. Only one claim per function may be counted, and real__agent_moonshot_schema_py___fill_missing_type is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "duplicate binding: this dir and real__agent_moonshot_schema_py___fill_missing_type both point at agent/moonshot_schema.py:_fill_missing_type; only the keeper is counted. The measurement this pass made is kept in measured_note so the evidence is not lost, but this dir must not contribute a second row to any class count.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__agent_moonshot_schema_py___fill_missing_type"
+  "superseded_by": "real__agent_moonshot_schema_py___fill_missing_type",
+  "measured_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }

@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "NOT ARGV-GATEABLE: ap_load_agent_plugin(root, out_json, out_sz) takes a plugin ROOT and reads plugin.json (plus skill files) from disk; LIVE Python does the same through pathlib. Needs a fixture tree, not an argv value. Its old harness also did not compile and emitted literal cups.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups "
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }

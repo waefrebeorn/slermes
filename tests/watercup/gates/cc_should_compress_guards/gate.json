@@ -14,9 +14,10 @@
     "NULL"
   ],
   "notes": "Compression threshold + automatic-compaction guard ladder: below-threshold no-compress, summary-LLM cooldown block, anti-thrash ineffective block (ineffective>=2 OR fallback streak>=2), and clear-to-fire. Cooldown passed as remaining seconds so both sides build an equivalent monotonic deadline.",
-  "previous_classification": "REAL_GAP",
+  "previous_classification": "DUPLICATE",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_context_compressor_py__should_compress_info both point at agent/context_compressor.py:should_compress_info. Only one claim per function may be counted, and real__agent_context_compressor_py__should_compress_info is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "duplicate binding: this dir and real__agent_context_compressor_py__should_compress_info both point at agent/context_compressor.py:should_compress_info; only the keeper is counted. The measurement this pass made is kept in measured_note so the evidence is not lost, but this dir must not contribute a second row to any class count.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__agent_context_compressor_py__should_compress_info"
+  "superseded_by": "real__agent_context_compressor_py__should_compress_info",
+  "measured_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
 }

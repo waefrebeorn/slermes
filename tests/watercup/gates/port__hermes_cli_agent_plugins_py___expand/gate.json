@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORT COMPLETED AND VERIFIED BEHAVIOURALLY (15 cases, 0 mismatches) -- see tests/test_agent_plugins_expand_parity.py. The water-cup gate stays unmeasured by design: LIVE Python takes (value, plugin_root: Path, data_root: Path), and routing those through the twin's Path coercion would compare the host's path separator instead of the substitution, so the parity run passes identical root strings to both sides.\n\nWas incomplete: the C replaced ${PLUGIN_ROOT} only -- it never substituted ${PLUGIN_DATA} and did not even accept a data root. A manifest using the data placeholder came back with the placeholder intact and the caller resolved a literal '${PLUGIN_DATA}/...' path. The function had no callers, which is why nothing caught it."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }

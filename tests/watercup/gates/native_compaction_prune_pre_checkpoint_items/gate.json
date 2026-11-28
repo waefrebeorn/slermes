@@ -23,9 +23,10 @@
     "NULL"
   ],
   "notes": "Checkpoint pruning / retention-budget walk (native_compaction.c vs LIVE agent/native_compaction.py). KNOWN DIVERGENCES (documented; inputs restricted around them): (1) C port has NO summary retention \u2014 LIVE retains canonical compaction summaries via _is_summary_item within a separate summary budget; no summary items are exercised. (2) On budget exhaustion C BREAKS the retention walk while LIVE CONTINUES scanning; inputs exhaust the budget only at the final pre item or never. (3) C token-costs the JSON-serialized content string (+2 quote chars) vs LIVE's raw text; all content strings have len % 4 in {0, 1} so both estimates agree. (4) Whitespace-only contents excluded (LIVE treats as unmeasurable, C as text). The multipart input (last) exercises the array-content path where C joins input_text parts.",
-  "previous_classification": "REAL_GAP",
+  "previous_classification": "DUPLICATE",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_native_compaction_py__prune_pre_checkpoint_items both point at agent/native_compaction.py:prune_pre_checkpoint_items. Only one claim per function may be counted, and real__agent_native_compaction_py__prune_pre_checkpoint_items is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "duplicate binding: this dir and real__agent_native_compaction_py__prune_pre_checkpoint_items both point at agent/native_compaction.py:prune_pre_checkpoint_items; only the keeper is counted. The measurement this pass made is kept in measured_note so the evidence is not lost, but this dir must not contribute a second row to any class count.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__agent_native_compaction_py__prune_pre_checkpoint_items"
+  "superseded_by": "real__agent_native_compaction_py__prune_pre_checkpoint_items",
+  "measured_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }

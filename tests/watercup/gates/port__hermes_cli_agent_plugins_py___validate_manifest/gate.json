@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORT IMPLEMENTED AND VERIFIED BEHAVIOURALLY (23 cases, 0 mismatches) -- see tests/test_agent_plugins_manifest_parity.py. The water-cup gate itself stays unmeasured because both sides take a plugin ROOT and read root/plugin.json, so argv cannot supply the input; the parity run uses fixture DIRECTORIES instead.\n\nWas a stub: it read plugin.json and echoed it back, accepting manifests Python rejects. Now transcribed in Python's order -- regular-file-inside-root check, unknown top-level fields dropped AND reported, $schema must be PLUGIN_SCHEMA_V1, name 1..64 chars matching ^(?!.*(?:--|\\.\\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$, the five optional string fields, keywords as an array of strings, author restricted to string name/email/url, non-object extensions dropped with a diagnostic, and extension namespace values required to be objects."
+  "classification": "STUB_GATE",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }

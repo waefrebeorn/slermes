@@ -38,7 +38,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
-  "relabel_note": "REWIRED from a non-compiling, literal-cup harness to a real one: bound to activesess_format_age(double) and the cup is the returned string. Inputs cover the boundaries the Python branches on -- under a minute, exactly 60s, just under an hour, exactly an hour, hours+minutes, and negative values (max(0, ...) floor)."
+  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
 }
