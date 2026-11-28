@@ -1381,6 +1381,9 @@ json_node_t *auxiliary_convert_openai_images_to_anthropic(json_node_t *messages)
                 if (strncmp(url, "data:", 5) == 0) {
                     /* data URI: data:<media_type>;base64,<data> */
                     const char *comma = strchr(url, ',');
+                    /* cppcheck (invalidLifetime): mt was declared inside the nested if and then
+                     * assigned to media_type, which is dereferenced after that block -- dead stack. */
+                    char mt[64] = {0};
                     const char *media_type = "image/png";
                     if (comma) {
                         /* Extract media type between "data:" and ";base64" */
@@ -1388,7 +1391,6 @@ json_node_t *auxiliary_convert_openai_images_to_anthropic(json_node_t *messages)
                         if (semi && semi < comma) {
                             size_t mt_len = (size_t)(semi - url - 5);
                             if (mt_len > 0 && mt_len < 64) {
-                                char mt[64];
                                 memcpy(mt, url + 5, mt_len); mt[mt_len] = '\0';
                                 media_type = mt;
                             }

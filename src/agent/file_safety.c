@@ -681,9 +681,12 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
     }
 
     /* Case 2: <root>/profiles/<name>/<area>/... → named profile */
+    /* cppcheck (invalidLifetime): pname used to be declared inside this block while target_profile --
+     * pointed at it -- is dereferenced AFTER the block closes, so the warning text read dead stack.
+     * Its lifetime has to cover the whole function. */
+    char pname[128] = {0};
     if (!target_profile && strcmp(first, "profiles") == 0 && slash) {
         const char *rest = slash + 1;
-        char pname[128] = {0};
         const char *pslash = strchr(rest, '/');
         if (pslash) {
             size_t plen = pslash - rest;

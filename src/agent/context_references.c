@@ -697,6 +697,10 @@ static void expand_git_ref(const context_ref_t *ref, const char *cwd,
     char *args_buffer[16] = {0};
     int arg_count = 0;
 
+    /* cppcheck (invalidLifetime): count_str was declared inside the CONTEXT_REF_GIT branch and then
+     * stored into args_buffer, which run_git_command() reads AFTER that branch closes -- a pointer into
+     * dead stack. Its lifetime must cover the call. */
+    char count_str[16] = {0};
     if (ref->kind == CONTEXT_REF_DIFF) {
         args_buffer[arg_count++] = "diff";
         label = "git diff";
@@ -711,7 +715,6 @@ static void expand_git_ref(const context_ref_t *ref, const char *cwd,
             if (count < 1) count = 1;
             if (count > 10) count = 10;
         }
-        char count_str[16];
         snprintf(count_str, sizeof(count_str), "%d", count);
         args_buffer[arg_count++] = "log";
         args_buffer[arg_count++] = "-p";

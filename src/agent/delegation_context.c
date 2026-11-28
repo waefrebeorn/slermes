@@ -183,9 +183,12 @@ static char *dc_resolve(const char *p)
         }
     }
     char cwdbuf[2048];
+    /* cppcheck (--platform=unix64, invalidLifetime): `joined` was declared INSIDE the if-block while
+     * `src` outlives that block -- every use after it read dead stack. Declared here so its lifetime
+     * covers all the uses below. */
+    char joined[4096];
     if (src[0] != '/') {
         if (getcwd(cwdbuf, sizeof(cwdbuf))) {
-            char joined[4096];
             snprintf(joined, sizeof(joined), "%s/%s", cwdbuf, src);
             src = joined;
         }
