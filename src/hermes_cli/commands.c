@@ -3,6 +3,8 @@
  * Central registry of all slash commands. Phase 51-60: CLI parity.
  */
 
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_agent.h"
 #include "hermes_core_types.h"
 #include "hermes_cron.h"
@@ -915,7 +917,12 @@ void handoff_write_request(const char *handoff_id, const char *platform,
 
     /* Ensure directory exists */
     char mkdir_cmd[8192];
-    snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s", handoff_dir);
+    /* handoff_dir can contain spaces (a user home like "C:/Users/eman 5") */
+    {
+        char *qdir = hcsstuck_shlex_quote(handoff_dir);
+        snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s", qdir ? qdir : "");
+        free(qdir);
+    }
     system(mkdir_cmd);
 
     json_node_t *req = json_new_object();

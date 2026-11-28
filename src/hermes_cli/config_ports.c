@@ -4,6 +4,8 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -144,7 +146,12 @@ int cfg_ensure_hermes_home(const char *hermes_home) {
     if (!hermes_home) return -1;
     if (access(hermes_home, F_OK) == 0) return 0;
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "mkdir -p %s && chmod 700 %s", hermes_home, hermes_home);
+    /* hermes_home is a filesystem path; quoting both expansions also keeps chmod on the same dir */
+    {
+        char *qhome = hcsstuck_shlex_quote(hermes_home);
+        snprintf(cmd, sizeof(cmd), "mkdir -p %s && chmod 700 %s", qhome ? qhome : "", qhome ? qhome : "");
+        free(qhome);
+    }
     return system(cmd) == 0 ? 0 : -1;
 }
 

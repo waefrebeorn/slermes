@@ -2,6 +2,8 @@
  * dep_ensure.c — canonical C11 port of hermes_cli/dep_ensure.py.
  */
 
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include <stdio.h>
@@ -21,7 +23,11 @@ int hermes_cli_dep_ensure_u_has_system_browser(const char *arg) {
     size_t n = sizeof(posix) / sizeof(posix[0]);
     for (size_t i = 0; i < n; i++) {
         char which[1400];
-        snprintf(which, sizeof(which), "command -v %s >/dev/null 2>&1", names[i]);
+        {
+            char *qname = hcsstuck_shlex_quote(names[i]);
+            snprintf(which, sizeof(which), "command -v %s >/dev/null 2>&1", qname ? qname : "");
+            free(qname);
+        }
         if (system(which) == 0) { printf("1\n"); return 0; }
     }
     printf("0\n");

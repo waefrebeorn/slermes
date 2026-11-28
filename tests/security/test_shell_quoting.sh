@@ -24,7 +24,12 @@ char *hcsstuck_shlex_quote(const char *s);
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         char *q = hcsstuck_shlex_quote(argv[i]);
-        printf("mkdir -p %s 2>/dev/null\n", q ? q : "");
+        const char *v = q ? q : "";
+        printf("mkdir -p %s 2>/dev/null\n", v);
+        printf("cd %s && git show %s 2>/dev/null\n", v, v);
+        printf("mkdir -p %s && chmod 700 %s\n", v, v);
+        printf("command -v %s >/dev/null 2>&1\n", v);
+        printf("which %s >/dev/null 2>&1\n", v);
         free(q);
     }
     return 0;
@@ -42,6 +47,7 @@ C:/x; rm -rf ~/data
 C:/a$(id)/b
 C:/it's here
 /tmp/plain
+rev-with"quote
 PATHS
 
 fail=0
@@ -52,11 +58,16 @@ done < <("$OUT" "${PATHS[@]}" | tr -d '\r') > .testbin/sec_c.txt
 "$PY" - "${PATHS[@]}" <<'PYEOF' | tr -d '\r' > .testbin/sec_py.txt
 import shlex, sys
 for p in sys.argv[1:]:
-    print("mkdir -p %s 2>/dev/null" % shlex.quote(p))
+    q = shlex.quote(p)
+    print("mkdir -p %s 2>/dev/null" % q)
+    print("cd %s && git show %s 2>/dev/null" % (q, q))
+    print("mkdir -p %s && chmod 700 %s" % (q, q))
+    print("command -v %s >/dev/null 2>&1" % q)
+    print("which %s >/dev/null 2>&1" % q)
 PYEOF
 
 if diff -u .testbin/sec_py.txt .testbin/sec_c.txt > .testbin/sec_diff.txt; then
-    echo "OK: ${#PATHS[@]} mkdir commands match shlex.quote exactly"
+    echo "OK: $(( ${#PATHS[@]} * 5 )) command renderings match shlex.quote exactly"
 else
     echo "DIVERGENCE: C command builder does not match shlex.quote"
     cat .testbin/sec_diff.txt

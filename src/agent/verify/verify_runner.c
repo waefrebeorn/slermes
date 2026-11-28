@@ -1,3 +1,5 @@
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_posix_compat.h"
 /* Slermes C port — agent/verify/runner.py (dataclass methods + standalone helpers) */
 
@@ -336,7 +338,13 @@ json_t *runner_run_start_phase(
 
     char cmd[8192];
     if (root) {
-        snprintf(cmd, sizeof(cmd), "cd %s && %s", root, start_command ? start_command : "");
+        /* the root is a path (quote it); start_command is shell input by design (leave it) */
+        {
+            char *qroot2 = hcsstuck_shlex_quote(root);
+            snprintf(cmd, sizeof(cmd), "cd %s && %s", qroot2 ? qroot2 : "",
+                     start_command ? start_command : "");
+            free(qroot2);
+        }
     } else {
         snprintf(cmd, sizeof(cmd), "%s", start_command ? start_command : "");
     }

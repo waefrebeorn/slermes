@@ -5,6 +5,8 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -150,7 +152,13 @@ char *crf_expand_git_reference(const char *cwd, const char *target) {
     /* Python: git show <ref>. */
     if (!cwd || !target) return NULL;
     char *cmd = NULL;
-    asprintf(&cmd, "cd %s && git show %s 2>/dev/null", cwd, target);
+    /* both halves are caller-supplied: a cwd or rev containing a space broke the command and a
+     * rev containing ';' ran a second one. shlex.quote port (gated 20/20). */
+    {
+        char *qcwd = hcsstuck_shlex_quote(cwd), *qtgt = hcsstuck_shlex_quote(target);
+        asprintf(&cmd, "cd %s && git show %s 2>/dev/null", qcwd ? qcwd : "", qtgt ? qtgt : "");
+        free(qcwd); free(qtgt);
+    }
     FILE *f = popen(cmd, "r");
     free(cmd);
     if (!f) return NULL;

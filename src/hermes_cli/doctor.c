@@ -8,6 +8,8 @@
  * API key + connectivity in one step.
  */
 
+/* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "port_config_py_helpers.h"  /* config_py_recommended_update_command_for_method */
@@ -60,7 +62,11 @@ static bool file_exists(const char *path) {
 
 static bool binary_exists(const char *name) {
     char cmd[256];
-    snprintf(cmd, sizeof(cmd), "which %s >/dev/null 2>&1", name);
+    {
+        char *qname = hcsstuck_shlex_quote(name);
+        snprintf(cmd, sizeof(cmd), "which %s >/dev/null 2>&1", qname ? qname : "");
+        free(qname);
+    }
     return system(cmd) == 0;
 }
 
