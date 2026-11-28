@@ -3,22 +3,30 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "format_age",
+  "c_fn": "activesess_format_age",
   "py_module": "hermes_cli/active_sessions.py",
   "py_fn": "format_age",
   "inputs": [
-    0.0,
-    1.5,
-    3.14159,
+    0,
+    59,
+    60,
+    3599,
+    3600,
+    3660,
+    86400,
+    5400,
+    -30,
+    -90,
     1024.0,
-    -2.5
+    3.14159
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/chat_view.c"
+    "src/chat_view.c",
+    "src/hermes_cli/active_sessions_ports.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +38,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "MEASURED: BUILD FAIL -- the harness does not compile, so this gate cannot have been green. Two defects: (a) every cup it emits is a LITERAL (WCUP_VALSTR of a string/int constant), so no fixture could ever change the answer; (b) the harness is stale against the port's signature -- for example banner_compute_git_banner_state is called with 0 arguments where the port takes (char *out_json, size_t out_sz), giving 'too few arguments to function'. A compiling harness that also derives its cups from the real return value is required before this can carry any verdict."
+  "relabel_note": "REWIRED from a non-compiling, literal-cup harness to a real one: bound to activesess_format_age(double) and the cup is the returned string. Inputs cover the boundaries the Python branches on -- under a minute, exactly 60s, just under an hour, exactly an hour, hours+minutes, and negative values (max(0, ...) floor)."
 }
