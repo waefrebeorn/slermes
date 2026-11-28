@@ -66,6 +66,39 @@ def classify(text: str) -> tuple[str, int | None, str]:
     return "UNKNOWN", size, name
 
 
+VALSTR = re.compile(r"WCUP_VALSTR\s*\(([^;]*?)\)\s*;")
+
+
+def literal_cup_harnesses() -> list[tuple[str, int]]:
+    """Harnesses whose every cup is a string or integer LITERAL.
+
+    Such a harness decides the answer itself and emits a label; no fixture can change the cup, so the
+    gate reports NON-DISCRIMINATING forever while looking like a parity test. Measured example:
+    contextcompressor_strip_handoff emits WCUP_VALSTR("none") / ("0") / ("<unchanged>") -- one constant
+    cup for all five fixtures, while live Python varied on every one.
+
+    A few functions genuinely return a constant, so this is a shortlist for inspection, not a verdict.
+    """
+
+    def is_literal(arg: str) -> bool:
+        arg = arg.strip()
+        return (len(arg) >= 2 and arg.startswith('"') and arg.endswith('"')) or re.fullmatch(r"-?\d+", arg) is not None
+
+    out: list[tuple[str, int]] = []
+    for name in sorted(os.listdir(GATES)):
+        path = os.path.join(GATES, name, "harness.c")
+        if not os.path.isfile(path):
+            continue
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        args = VALSTR.findall(text)
+        if args and all(is_literal(a) for a in args):
+            out.append((name, len(args)))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="print one gate name per line")
@@ -109,6 +142,16 @@ def main() -> int:
         print(f"  {size:4d} B  {name}  ({buf})")
     if len(at_risk) > 15:
         print(f"  ... {len(at_risk) - 15} more (use --list)")
+
+    lit = literal_cup_harnesses()
+    print(f"\nharnesses whose every cup is a LITERAL: {len(lit)}")
+    print("These decide the answer themselves and emit a label, so no fixture can change the cup --")
+    print("they report NON-DISCRIMINATING forever while looking like a parity test. Shortlist for")
+    print("inspection: a few functions really do return a constant.")
+    for name, count in lit[:10]:
+        print(f"  {name}  ({count} cups)")
+    if len(lit) > 10:
+        print(f"  ... {len(lit) - 10} more")
     return 0
 
 
