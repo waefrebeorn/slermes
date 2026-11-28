@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "gateway_shutdown_flush_py__flush_agent_history_to_file"
+  ]
 }

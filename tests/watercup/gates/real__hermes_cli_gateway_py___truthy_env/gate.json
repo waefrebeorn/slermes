@@ -19,5 +19,8 @@
     "tru",
     "2",
     "On"
+  ],
+  "supersedes": [
+    "hermes_cli_gateway_py___truthy_env"
   ]
 }

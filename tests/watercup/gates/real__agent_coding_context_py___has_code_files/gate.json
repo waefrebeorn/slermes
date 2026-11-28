@@ -28,5 +28,8 @@
   ],
   "classification": "REAL_GAP",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "impure: _has_code_files walks the filesystem (Path.rglob over the root), so no pure value exists to compare. The C also scans only two levels with a bounded stat budget -- a documented behavioural difference from the live walk, not something a cup can settle."
+  "relabel_note": "impure: _has_code_files walks the filesystem (Path.rglob over the root), so no pure value exists to compare. The C also scans only two levels with a bounded stat budget -- a documented behavioural difference from the live walk, not something a cup can settle.",
+  "supersedes": [
+    "agent_coding_context_py___has_code_files"
+  ]
 }

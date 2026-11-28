@@ -20,7 +20,9 @@
     "NULL"
   ],
   "notes": "Post-compaction user-ask restore. Harness links the repo's libjson and traces a faithful copy of conversation_loop_py_parity.c::agent_conversation_loop_restore_user_after_reference_handoff; twin drives LIVE _restore_user_after_reference_handoff with identical rung order (outcome-code value events + post-call message count). DOCUMENTED DIVERGENCE (inputs excluded): (1) LIVE checks `not user_message.strip()` (whitespace-only rejected); C only rejects truly empty strings. (2) The already-restored rung: LIVE compares last-message content by VALUE, C by node pointer \u2014 pointer comparison never fires across independently parsed trees, so inputs with an exact duplicate tail would diverge and are excluded (a real semantic gap worth a follow-up).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_conversation_loop_py___restore_user_after_reference_handoff both point at agent/conversation_loop.py:_restore_user_after_reference_handoff. Only one claim per function may be counted, and real__agent_conversation_loop_py___restore_user_after_reference_handoff is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_conversation_loop_py___restore_user_after_reference_handoff"
 }

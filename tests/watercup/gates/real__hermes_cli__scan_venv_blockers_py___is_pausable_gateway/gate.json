@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli__scan_venv_blockers_py___is_pausable_gateway"
+  ]
 }

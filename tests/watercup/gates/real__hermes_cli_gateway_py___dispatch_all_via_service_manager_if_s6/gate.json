@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_gateway_py___dispatch_all_via_service_manager_if_s6"
+  ]
 }

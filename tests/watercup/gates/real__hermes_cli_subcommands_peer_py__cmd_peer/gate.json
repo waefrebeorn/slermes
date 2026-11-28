@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_subcommands_peer_py__cmd_peer"
+  ]
 }

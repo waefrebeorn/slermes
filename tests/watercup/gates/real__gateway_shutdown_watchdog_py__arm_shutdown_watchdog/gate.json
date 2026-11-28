@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "gateway_shutdown_watchdog_py__arm_shutdown_watchdog"
+  ]
 }

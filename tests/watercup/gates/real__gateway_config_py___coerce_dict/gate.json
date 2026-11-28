@@ -19,5 +19,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c"
+  ],
+  "supersedes": [
+    "gateway_config_py___coerce_dict"
   ]
 }

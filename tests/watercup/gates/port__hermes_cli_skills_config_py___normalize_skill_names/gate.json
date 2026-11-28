@@ -23,5 +23,8 @@
     "[\"  \", \"   \"]",
     "5",
     "{}"
+  ],
+  "supersedes": [
+    "hermes_cli_skills_config_py___normalize_skill_names"
   ]
 }

@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_gateway_py___normalize_launchd_plist_for_comparison"
+  ]
 }

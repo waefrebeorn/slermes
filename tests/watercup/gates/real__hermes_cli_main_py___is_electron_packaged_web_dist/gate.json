@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_main_py___is_electron_packaged_web_dist"
+  ]
 }

@@ -17,5 +17,8 @@
   "previous_classification": "REAL_GAP",
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/doctor.py does not expose _render_state_db_stats (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "supersedes": [
+    "port__hermes_cli_doctor_py___render_state_db_stats"
+  ]
 }

@@ -15,8 +15,9 @@
   ],
   "notes": "Markdown block splitting for WeChat delivery (code fences, paragraph breaks, empty-block filtering). Traced copy of src/plugins/platforms/weixin/weixin.c::weixin_split_markdown_blocks vs LIVE gateway/platforms/weixin.py::_split_markdown_blocks. Cup value encodes block count + \\x1f-joined blocks so content is parity-checked too. Inputs avoid two documented C/LIVE edge divergences: (1) LIVE rstrips each line while C only strips CR, so mid-block trailing whitespace differs; (2) a fence-like line containing an embedded backtick after ``` matches C's strncmp prefix test but fails LIVE's ^```[^`]*$ regex.",
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
   "dead_python_path": "gateway/platforms/weixin.py",
-  "relabel_note": "python module gateway/platforms/weixin.py does not import, so _split_markdown_blocks can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_weixin_py___split_markdown_blocks both point at gateway/platforms/weixin.py:_split_markdown_blocks. Only one claim per function may be counted, and real__gateway_platforms_weixin_py___split_markdown_blocks is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "python module gateway/platforms/weixin.py does not import, so _split_markdown_blocks can never be reached; the gate is a dead path, not a port gap",
+  "superseded_by": "real__gateway_platforms_weixin_py___split_markdown_blocks"
 }

@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "agent_onboarding_py__mark_seen"
+  ]
 }

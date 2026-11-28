@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/run.py does not expose _sync_voice_mode_state_to_adapter (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_run_py___sync_voice_mode_state_to_adapter both point at gateway/run.py:_sync_voice_mode_state_to_adapter. Only one claim per function may be counted, and real__gateway_run_py___sync_voice_mode_state_to_adapter is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _sync_voice_mode_state_to_adapter (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__gateway_run_py___sync_voice_mode_state_to_adapter"
 }

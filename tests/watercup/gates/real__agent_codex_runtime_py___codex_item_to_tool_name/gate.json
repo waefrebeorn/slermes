@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_codex_runtime_py___codex_item_to_tool_name"
+  ]
 }

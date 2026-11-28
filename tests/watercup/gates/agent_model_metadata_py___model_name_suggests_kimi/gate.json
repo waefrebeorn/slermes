@@ -36,5 +36,8 @@
   "hand_written": true,
   "notes": "Family marker is the PREFIX: kimi* (case-insensitive) or any 'moonshot'. The port used strstr('kimi'), so 'notkimi-32k' and 'my-kimi-alias' counted as Kimi and the stale-32K context guard fired for non-Kimi models. Fixtures cover both directions plus the near misses.",
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "supersedes": [
+    "real__agent_model_metadata_py___model_name_suggests_kimi"
+  ]
 }

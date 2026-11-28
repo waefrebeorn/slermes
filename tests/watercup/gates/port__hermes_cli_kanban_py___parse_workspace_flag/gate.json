@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and kanban_parse_workspace_flag both point at hermes_cli/kanban.py:_parse_workspace_flag. Only one claim per function may be counted, and kanban_parse_workspace_flag is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "kanban_parse_workspace_flag"
 }

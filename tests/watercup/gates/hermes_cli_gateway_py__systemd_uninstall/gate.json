@@ -23,7 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "DIVERGENT",
-  "relabel_note": "measured: ran the gate live and the C cup does not match Python (correctly-classified earlier gates read PORTED); needs a real port or fixture work."
+  "previous_classification": "DIVERGENT",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_gateway_py__systemd_uninstall both point at hermes_cli/gateway.py:systemd_uninstall. Only one claim per function may be counted, and real__hermes_cli_gateway_py__systemd_uninstall is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "measured: ran the gate live and the C cup does not match Python (correctly-classified earlier gates read PORTED); needs a real port or fixture work.",
+  "superseded_by": "real__hermes_cli_gateway_py__systemd_uninstall"
 }

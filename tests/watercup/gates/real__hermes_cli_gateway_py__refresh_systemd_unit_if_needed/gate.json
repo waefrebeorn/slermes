@@ -23,5 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_gateway_py__refresh_systemd_unit_if_needed"
+  ]
 }

@@ -33,6 +33,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_computer_use_tool_py___canon_key_combo both point at tools/computer_use/tool.py:_canon_key_combo. Only one claim per function may be counted, and port__tools_computer_use_tool_py___canon_key_combo is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "superseded_by": "port__tools_computer_use_tool_py___canon_key_combo"
 }

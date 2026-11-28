@@ -27,5 +27,8 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
+  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
+  "supersedes": [
+    "port__hermes_cli_active_sessions_py__active_session_limit_message"
+  ]
 }

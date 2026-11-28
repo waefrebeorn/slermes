@@ -27,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DUPLICATE",
+  "previous_classification": "PORTED",
+  "superseded_by": "hermes_cli_model_catalog_py___default_model_from_block",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_model_catalog_py___default_model_from_block both point at hermes_cli/model_catalog.py:_default_model_from_block. Only one claim per function may be counted, and hermes_cli_model_catalog_py___default_model_from_block is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

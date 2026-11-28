@@ -37,5 +37,8 @@
   "hand_written": true,
   "notes": "Anchored family test: optional inference-profile prefix (global/us/eu/apac/ap/au/jp/ca/sa/me/af) then anthropic.claude, case-insensitive. The port matched the substring 'anthropic' anywhere, so 'my-anthropic-model' counted as Claude and 'in.' (not a profile) was accepted. Fixtures cover both directions plus the exact boundary.",
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "supersedes": [
+    "real__agent_bedrock_adapter_py__is_anthropic_bedrock_model"
+  ]
 }

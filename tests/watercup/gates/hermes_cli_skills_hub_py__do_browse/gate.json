@@ -28,5 +28,8 @@
   ],
   "previous_classification": null,
   "classification": "DIVERGENT",
-  "relabel_note": "measured: ran the gate live and the C cup does not match Python (correctly-classified earlier gates read PORTED); needs a real port or fixture work."
+  "relabel_note": "measured: ran the gate live and the C cup does not match Python (correctly-classified earlier gates read PORTED); needs a real port or fixture work.",
+  "supersedes": [
+    "port__hermes_cli_skills_hub_py__do_browse"
+  ]
 }

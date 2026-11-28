@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_retry_utils_py__is_zai_coding_overload_error"
+  ]
 }

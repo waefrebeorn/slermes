@@ -27,7 +27,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_before_execute",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_environments_daytona_py___before_execute both point at tools/environments/daytona.py:DaytonaEnvironment._before_execute. Only one claim per function may be counted, and port__tools_environments_daytona_py___before_execute is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "superseded_by": "port__tools_environments_daytona_py___before_execute"
 }

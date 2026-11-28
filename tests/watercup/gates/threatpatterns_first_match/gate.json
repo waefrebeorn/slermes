@@ -26,7 +26,9 @@
     "NULL"
   ],
   "notes": "Threat-pattern detection first-match ladder \u2014 real C lib (lib/libthreatpatterns + libregex POSIX translation) vs LIVE tools/threat_patterns.py. Cup hashes whether a pattern fired and WHICH pattern_id. Scope masks mirror the LIVE scope-set semantics (all \u2282 context \u2282 strict). Known non-gated divergences: LIVE's NFKC normalisation and invisible-unicode pass have no C port; inputs avoid them.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_threat_patterns_py__scan_for_threats both point at tools/threat_patterns.py:scan_for_threats. Only one claim per function may be counted, and port__tools_threat_patterns_py__scan_for_threats is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "port__tools_threat_patterns_py__scan_for_threats"
 }

@@ -29,5 +29,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/env_loader.py does not expose _known_hermes_env_keys (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "supersedes": [
+    "port__hermes_cli_env_loader_py___known_hermes_env_keys"
+  ]
 }

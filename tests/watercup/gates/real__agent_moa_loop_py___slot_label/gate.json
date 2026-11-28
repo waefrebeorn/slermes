@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "agent_moa_loop_py___slot_label",
+  "relabel_note": "duplicate binding: this directory and agent_moa_loop_py___slot_label both point at agent/moa_loop.py:_slot_label. Only one claim per function may be counted, and agent_moa_loop_py___slot_label is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

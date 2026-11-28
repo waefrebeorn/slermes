@@ -32,6 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_runtime_provider_py___config_base_url_trustworthy_for_bare_custom both point at hermes_cli/runtime_provider.py:_config_base_url_trustworthy_for_bare_custom. Only one claim per function may be counted, and hermes_cli_runtime_provider_py___config_base_url_trustworthy_for_bare_custom is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "hermes_cli_runtime_provider_py___config_base_url_trustworthy_for_bare_custom"
 }

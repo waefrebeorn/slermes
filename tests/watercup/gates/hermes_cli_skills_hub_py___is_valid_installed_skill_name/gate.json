@@ -36,5 +36,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "supersedes": [
+    "port__hermes_cli_skills_hub_py___is_valid_installed_skill_name"
+  ]
 }

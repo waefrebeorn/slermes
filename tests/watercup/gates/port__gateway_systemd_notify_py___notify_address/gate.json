@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/systemd_notify.py does not expose _notify_address (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and gateway_systemd_notify_py___notify_address both point at gateway/systemd_notify.py:_notify_address. Only one claim per function may be counted, and gateway_systemd_notify_py___notify_address is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: gateway/systemd_notify.py does not expose _notify_address (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "gateway_systemd_notify_py___notify_address"
 }

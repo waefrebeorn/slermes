@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_session_lost_and_found_py___lost_and_found_db_usable"
+  ]
 }

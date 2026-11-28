@@ -30,5 +30,8 @@
     "{\"argv\": [\"hermes\", \"--profile\", \"x\", \"gateway\", \"run\"], \"xpc\": \"  label  \"}",
     "{\"argv\": [], \"xpc\": \"label\"}",
     "{\"argv\": [\"hermes\", \"gateway\", \"status\"], \"xpc\": \"label\"}"
+  ],
+  "supersedes": [
+    "port__hermes_cli_stderr_timestamp_py___prepare_child_command"
   ]
 }

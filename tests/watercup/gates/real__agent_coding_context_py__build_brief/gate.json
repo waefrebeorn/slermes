@@ -29,5 +29,8 @@
     "None|-1",
     "codex-mini|0",
     "sonnet|1"
+  ],
+  "supersedes": [
+    "real__agent_coding_context_py__system_prompt_parts"
   ]
 }

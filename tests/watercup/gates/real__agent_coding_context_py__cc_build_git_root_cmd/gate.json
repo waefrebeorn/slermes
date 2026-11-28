@@ -30,5 +30,8 @@
     "/a b",
     "plain",
     "/x/y-z_1.2"
+  ],
+  "supersedes": [
+    "real__agent_coding_context_py___git_root"
   ]
 }

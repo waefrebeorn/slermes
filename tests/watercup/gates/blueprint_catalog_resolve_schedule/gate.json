@@ -14,7 +14,9 @@
     -7
   ],
   "notes": "Schedule-template placeholder fill (blueprint_catalog_helpers.c::blueprint_catalog_resolve_schedule vs LIVE cron/blueprint_catalog.py::_resolve_schedule). Covers: free-text passthrough, time validation (missing/invalid/range), weekday presets, day names, interval_min, verbatim remaining-slot fill, substitution. Dropped inputs (documented C/LIVE divergences, not traced): non-canonical times like '9:5' (C sscanf accepts, LIVE regex rejects); '+5'/'  5' interval values (strtol accepts, isdigit rejects); templates with unfilled placeholders (C leaves them verbatim, LIVE raises BlueprintFillError); non-string slot values (C only fills strings). LIVE raises BlueprintFillError where the port returns NULL \u2014 both trace as value 'ERROR'.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__cron_blueprint_catalog_py___resolve_schedule both point at cron/blueprint_catalog.py:_resolve_schedule. Only one claim per function may be counted, and port__cron_blueprint_catalog_py___resolve_schedule is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "port__cron_blueprint_catalog_py___resolve_schedule"
 }

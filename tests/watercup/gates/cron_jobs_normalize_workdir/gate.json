@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Cron workdir normaliser (jobs.c vs LIVE cron/jobs.py). Error MESSAGE text differs between sides by design (LIVE raises ValueError with prose; the port sets a shorter err); the cup traces the outcome ladder only. Path values resolved with realpath/Path.resolve against the live filesystem under the same $HOME.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__cron_jobs_py___normalize_workdir both point at cron/jobs.py:_normalize_workdir. Only one claim per function may be counted, and real__cron_jobs_py___normalize_workdir is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__cron_jobs_py___normalize_workdir"
 }

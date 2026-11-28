@@ -22,5 +22,8 @@
     "{\"content\": [\"x\"], \"redact\": true}",
     "{\"content\": [{\"type\": \"text\", \"text\": \"y\"}], \"redact\": true}",
     "{}"
+  ],
+  "supersedes": [
+    "agent_trace_upload_py___content_to_blocks"
   ]
 }

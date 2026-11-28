@@ -17,7 +17,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DUPLICATE",
   "inputs": [
     "{\"agent\":{\"coding_context\":\"focus\"}}",
     "{\"agent\":{\"coding_context\":\"FOCUS\"}}",
@@ -41,5 +41,8 @@
     "{\"agent\":{\"coding_context\":\"1\"}}",
     "{\"agent\":{\"coding_context\":\"yes\"}}",
     "{\"agent\":{\"coding_context\":\"no\"}}"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "superseded_by": "coding_context_coding_mode",
+  "relabel_note": "duplicate binding: this directory and coding_context_coding_mode both point at agent/coding_context.py:_coding_mode. Only one claim per function may be counted, and coding_context_coding_mode is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

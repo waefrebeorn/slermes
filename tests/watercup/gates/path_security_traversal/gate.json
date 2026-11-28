@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Path traversal component detector \u2014 C char-scan (src/tools/path_security.c::cli_tools_path_security_has_traversal_component) vs LIVE tools/path_security.py::has_traversal_component (Path.parts membership). Rung contract: one B per component compared against '..'.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_path_security_py__has_traversal_component both point at tools/path_security.py:has_traversal_component. Only one claim per function may be counted, and real__tools_path_security_py__has_traversal_component is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_path_security_py__has_traversal_component"
 }

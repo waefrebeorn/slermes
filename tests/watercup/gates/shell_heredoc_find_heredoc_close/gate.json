@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Heredoc terminator scan: line extraction, \\r trim, <<- tab-strip, exact-match, unterminated->None. Inputs tab-encoded cmd\\tstart\\tdelim\\tflag. C port src/tools/shell_heredoc.c::find_heredoc_close traced as a faithful copy (SIZE_MAX encodes Python None).",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_shell_heredoc_py___find_heredoc_close both point at tools/shell_heredoc.py:_find_heredoc_close. Only one claim per function may be counted, and real__tools_shell_heredoc_py___find_heredoc_close is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__tools_shell_heredoc_py___find_heredoc_close"
 }

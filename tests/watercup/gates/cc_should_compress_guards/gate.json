@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Compression threshold + automatic-compaction guard ladder: below-threshold no-compress, summary-LLM cooldown block, anti-thrash ineffective block (ineffective>=2 OR fallback streak>=2), and clear-to-fire. Cooldown passed as remaining seconds so both sides build an equivalent monotonic deadline.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_context_compressor_py__should_compress_info both point at agent/context_compressor.py:should_compress_info. Only one claim per function may be counted, and real__agent_context_compressor_py__should_compress_info is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_context_compressor_py__should_compress_info"
 }

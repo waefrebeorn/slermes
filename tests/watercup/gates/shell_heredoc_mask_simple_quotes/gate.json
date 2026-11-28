@@ -18,7 +18,9 @@
     "NULL"
   ],
   "notes": "Quote-masking for heredoc scoping. mask_simple_quotes is static in src/tools/shell_heredoc.c, so the harness #includes the REAL shipped source directly and the actual C function computes every V value; twin imports LIVE tools/shell_heredoc.py::_mask_simple_quotes. Ladder pins quote-class presence; output parity across terminated/unterminated/escaped/executable-substitution spans enforces deep agreement.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_shell_heredoc_py___mask_simple_quotes both point at tools/shell_heredoc.py:_mask_simple_quotes. Only one claim per function may be counted, and real__tools_shell_heredoc_py___mask_simple_quotes is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__tools_shell_heredoc_py___mask_simple_quotes"
 }

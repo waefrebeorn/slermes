@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Webhook source CIDR allowlist parser (msgraph_webhook_security.c vs LIVE msgraph_webhook.py). Count ladder traced; validity via LIVE ipaddress.ip_network(chunk, strict=False). Inputs avoid out-of-range prefixes (/33+) where the port accepts the mask but ipaddress rejects \u2014 a documented divergence outside this class.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_msgraph_webhook_py___parse_allowed_source_cidrs both point at gateway/platforms/msgraph_webhook.py:_parse_allowed_source_cidrs. Only one claim per function may be counted, and real__gateway_platforms_msgraph_webhook_py___parse_allowed_source_cidrs is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__gateway_platforms_msgraph_webhook_py___parse_allowed_source_cidrs"
 }

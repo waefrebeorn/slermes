@@ -33,5 +33,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/file_operations.py does not expose _has_ancestor_tsconfig (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "supersedes": [
+    "tools_file_operations_py___has_ancestor_tsconfig"
+  ]
 }

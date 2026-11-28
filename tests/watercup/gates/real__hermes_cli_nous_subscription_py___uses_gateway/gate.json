@@ -33,5 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "hermes_cli_nous_subscription_py___uses_gateway",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_nous_subscription_py___uses_gateway both point at hermes_cli/nous_subscription.py:_uses_gateway. Only one claim per function may be counted, and hermes_cli_nous_subscription_py___uses_gateway is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

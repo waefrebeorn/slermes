@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "tools_environments_local_py___apply_windows_msys_bash_env_defaults"
+  ]
 }

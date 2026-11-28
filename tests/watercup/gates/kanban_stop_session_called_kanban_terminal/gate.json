@@ -23,7 +23,9 @@
     "NULL"
   ],
   "notes": "Terminal kanban-tool scan traced over lib/libjson against the LIVE frozenset scan. Covers: empty/null messages, non-array JSON, plain user turns, function/name tool-call shapes, tool-role hits and misses, non-dict items, multi-call arrays.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and agent_kanban_stop_py__session_called_kanban_terminal both point at agent/kanban_stop.py:session_called_kanban_terminal. Only one claim per function may be counted, and agent_kanban_stop_py__session_called_kanban_terminal is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "agent_kanban_stop_py__session_called_kanban_terminal"
 }

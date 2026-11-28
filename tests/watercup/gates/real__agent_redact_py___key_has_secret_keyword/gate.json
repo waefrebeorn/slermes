@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_redact_key_has_secret_keyword",
+    "agent_redact_py___key_has_secret_keyword"
+  ]
 }

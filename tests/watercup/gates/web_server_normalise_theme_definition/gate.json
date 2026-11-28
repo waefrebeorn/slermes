@@ -23,8 +23,9 @@
     "NULL"
   ],
   "notes": "Theme YAML normaliser. REAL src/hermes_cli/web_server_themes.c::ws_theme_normalise_definition linked via extra_src (with link shims for yaml/events helpers and slermes_home.c) against LIVE _normalise_theme_definition. V event hashes the C json_serialize canonical form; the twin replicates that serializer byte-for-byte (compact separators, %.0f for int-valued floats, %.17g otherwise, JSON escapes, raw non-ASCII). Rung ladder B1-B11 mirrors the branch skeleton on both sides.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _normalise_theme_definition (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_web_server_py___normalise_theme_definition both point at hermes_cli/web_server.py:_normalise_theme_definition. Only one claim per function may be counted, and port__hermes_cli_web_server_py___normalise_theme_definition is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _normalise_theme_definition (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "port__hermes_cli_web_server_py___normalise_theme_definition"
 }

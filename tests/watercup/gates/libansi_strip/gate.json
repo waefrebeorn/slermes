@@ -21,7 +21,9 @@
     "NULL"
   ],
   "notes": "ANSI strip state machine (lib/libansi/ansi_strip.c vs LIVE tools/ansi_strip.py): fast-path detection, CSI (params/intermediates/private-mode), OSC BEL+ST, DCS, nF/Fp/Fe single-byte, unterminated sequences, passthrough of tabs/newlines.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_ansi_strip_py__strip_ansi both point at tools/ansi_strip.py:strip_ansi. Only one claim per function may be counted, and real__tools_ansi_strip_py__strip_ansi is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_ansi_strip_py__strip_ansi"
 }

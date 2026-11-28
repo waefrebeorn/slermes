@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/cronjob_tools.py does not expose _is_emoji_cp (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_cronjob_tools_py___is_emoji_cp both point at tools/cronjob_tools.py:_is_emoji_cp. Only one claim per function may be counted, and real__tools_cronjob_tools_py___is_emoji_cp is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: tools/cronjob_tools.py does not expose _is_emoji_cp (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_cronjob_tools_py___is_emoji_cp"
 }

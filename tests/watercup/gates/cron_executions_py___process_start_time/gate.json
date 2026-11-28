@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__cron_executions_py___process_start_time both point at cron/executions.py:_process_start_time. Only one claim per function may be counted, and real__cron_executions_py___process_start_time is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body.",
+  "superseded_by": "real__cron_executions_py___process_start_time"
 }

@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Graph webhook accepted-resource gate (normalize + wildcard/non-wildcard prefix match). C port msgraph_webhook_security.c::msgraph_resource_accepted traced as faithful copy; twin drives LIVE _normalize_resource_value/_resource_accepted logic with the same rung order. Input encoding 'resource|pat,pat,...' (argv-safe); empty pattern list => accept-all. All 10 cups match LIVE exactly, including wildcard prefix and subpath cases.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_msgraph_webhook_py___resource_accepted both point at gateway/platforms/msgraph_webhook.py:_resource_accepted. Only one claim per function may be counted, and real__gateway_platforms_msgraph_webhook_py___resource_accepted is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__gateway_platforms_msgraph_webhook_py___resource_accepted"
 }

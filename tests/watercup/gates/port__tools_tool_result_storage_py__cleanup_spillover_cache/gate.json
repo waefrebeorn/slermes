@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "tools_tool_result_storage_py__cleanup_spillover_cache"
+  ]
 }

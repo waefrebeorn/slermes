@@ -35,5 +35,8 @@
   "extra_src": [
     "lib/libjson/json.c"
   ],
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "real__agent_agent_runtime_helpers_py___has_litellm_token"
+  ]
 }

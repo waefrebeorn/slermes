@@ -14,8 +14,9 @@
     "NULL"
   ],
   "notes": "Tar-member selection (src/agent/proxy_sources/iron_proxy.c::ip_pick_tar_member vs LIVE agent/proxy_sources/iron_proxy.py::_pick_tar_member). Members are tab-separated names (all regular files \u2014 the gate's sub-contract; non-file TarInfo entries are excluded since C has no file-type input). Ladder per member: absolute skip / '..' traversal skip / leaf match / root-level immediate win; miss probes hash 'NONE' (LIVE would raise RuntimeError on a fully empty candidate set \u2014 that raise path is outside the traced sub-contract). KNOWN DIVERGENCE (documented, excluded): multiple directory-qualified candidates resolve by shortest-name sort in LIVE but by FIRST match in C \u2014 such probes are excluded from the agreed sub-contract. Twin builds real tarfile.TarInfo members and asserts its traced winner against the LIVE fn.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/proxy_sources/iron_proxy.py does not expose _pick_tar_member (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_proxy_sources_iron_proxy_py___pick_tar_member both point at agent/proxy_sources/iron_proxy.py:_pick_tar_member. Only one claim per function may be counted, and real__agent_proxy_sources_iron_proxy_py___pick_tar_member is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: agent/proxy_sources/iron_proxy.py does not expose _pick_tar_member (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__agent_proxy_sources_iron_proxy_py___pick_tar_member"
 }

@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _resolve_server_lazy (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_mcp_tool_py___resolve_server_lazy both point at tools/mcp_tool.py:_resolve_server_lazy. Only one claim per function may be counted, and port__tools_mcp_tool_py___resolve_server_lazy is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _resolve_server_lazy (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "port__tools_mcp_tool_py___resolve_server_lazy"
 }

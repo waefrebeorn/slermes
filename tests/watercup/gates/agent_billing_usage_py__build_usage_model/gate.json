@@ -27,7 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_billing_usage_py__build_usage_model both point at agent/billing_usage.py:build_usage_model. Only one claim per function may be counted, and real__agent_billing_usage_py__build_usage_model is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "superseded_by": "real__agent_billing_usage_py__build_usage_model"
 }

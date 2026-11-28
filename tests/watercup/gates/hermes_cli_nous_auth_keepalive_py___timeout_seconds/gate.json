@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_nous_auth_keepalive_py___timeout_seconds both point at hermes_cli/nous_auth_keepalive.py:_timeout_seconds. Only one claim per function may be counted, and port__hermes_cli_nous_auth_keepalive_py___timeout_seconds is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
+  "superseded_by": "port__hermes_cli_nous_auth_keepalive_py___timeout_seconds"
 }

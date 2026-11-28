@@ -37,5 +37,9 @@
   ],
   "classification": "PORTED",
   "hand_written": true,
-  "notes": "Session YOLO registry, behaviour-level: enable/clear then membership. The port used to print 'yolo probe' and return false for every key, so /yolo printed 'enabled' and the bypass never activated. Now a real registry is compared against Python's own _session_yolo on the same action sequence."
+  "notes": "Session YOLO registry, behaviour-level: enable/clear then membership. The port used to print 'yolo probe' and return false for every key, so /yolo printed 'enabled' and the bypass never activated. Now a real registry is compared against Python's own _session_yolo on the same action sequence.",
+  "supersedes": [
+    "port__tools_approval_py__is_session_yolo_enabled",
+    "tools_approval_py__is_session_yolo_enabled"
+  ]
 }

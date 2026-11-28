@@ -23,7 +23,9 @@
     "NULL"
   ],
   "notes": "Reasoning-effort clamping policy. Harness traces a faithful C copy of src/agent/reasoning_effort.c::clamp_effort (real file not linked; it carries no cup instrumentation). Input token = JSON [effort, supported, overrides]. Twin transcribes the LIVE body with the same rung ladder, including the override iteration shape so dict-lookup and array-scan carve identical events.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_reasoning_effort_py__clamp_effort both point at agent/reasoning_effort.py:clamp_effort. Only one claim per function may be counted, and real__agent_reasoning_effort_py__clamp_effort is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__agent_reasoning_effort_py__clamp_effort"
 }

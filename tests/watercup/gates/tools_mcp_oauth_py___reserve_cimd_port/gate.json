@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/mcp_oauth.py does not expose _reserve_cimd_port (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_mcp_oauth_py___reserve_cimd_port both point at tools/mcp_oauth.py:_reserve_cimd_port. Only one claim per function may be counted, and real__tools_mcp_oauth_py___reserve_cimd_port is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: tools/mcp_oauth.py does not expose _reserve_cimd_port (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_mcp_oauth_py___reserve_cimd_port"
 }

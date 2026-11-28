@@ -33,6 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and fuzzy_match_reindent_replacement both point at tools/fuzzy_match.py:_reindent_replacement. Only one claim per function may be counted, and fuzzy_match_reindent_replacement is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "fuzzy_match_reindent_replacement"
 }

@@ -53,7 +53,9 @@
     "-lcrypto",
     "-lm"
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_config_py___unset_nested both point at hermes_cli/config.py:_unset_nested. Only one claim per function may be counted, and real__hermes_cli_config_py___unset_nested is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__hermes_cli_config_py___unset_nested"
 }

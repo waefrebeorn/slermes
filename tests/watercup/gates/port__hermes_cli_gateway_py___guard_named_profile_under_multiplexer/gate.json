@@ -27,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_gateway_py___guard_named_profile_under_multiplexer"
+  ]
 }

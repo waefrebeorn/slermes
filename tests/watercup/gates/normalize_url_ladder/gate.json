@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "URL normalization scheme/host ladder: empty passthrough, non-http(s) passthrough, hostname presence, IDNA/punycode host rewrite, percent-encoding of path/query/fragment. Harness mirrors the shipped cli_tools_url_safety_normalize_url_for_request ladder (minus hermes_log).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_url_safety_py__normalize_url_for_request both point at tools/url_safety.py:normalize_url_for_request. Only one claim per function may be counted, and real__tools_url_safety_py__normalize_url_for_request is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_url_safety_py__normalize_url_for_request"
 }

@@ -33,8 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _status_platform_key_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_web_server_py___status_platform_key_allowed both point at hermes_cli/web_server.py:_status_platform_key_allowed. Only one claim per function may be counted, and hermes_cli_web_server_py___status_platform_key_allowed is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _status_platform_key_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "hermes_cli_web_server_py___status_platform_key_allowed"
 }

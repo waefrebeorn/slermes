@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "tools_environments_vercel_sandbox_py___is_transient_vercel_error"
+  ]
 }

@@ -14,7 +14,9 @@
     -7
   ],
   "notes": "lost_and_found row classifier (src/persistence/sqlite/admin/session_lost_and_found_pure.c::laf_classify_row + helpers vs LIVE hermes_cli/session_lost_and_found.py::classify_lost_and_found_row). Inputs encoded argv-safe as <nfield>|<cells> with N=NULL, S<text>=string. Traces the classify-level ladder (rowid-alias/messages shape, session-id gate, nfield layouts, source heuristics) plus the classification value.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_session_lost_and_found_py__classify_lost_and_found_row both point at persistence/sqlite/admin/_lost_and_found.py:classify_lost_and_found_row. Only one claim per function may be counted, and port__hermes_cli_session_lost_and_found_py__classify_lost_and_found_row is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "port__hermes_cli_session_lost_and_found_py__classify_lost_and_found_row"
 }

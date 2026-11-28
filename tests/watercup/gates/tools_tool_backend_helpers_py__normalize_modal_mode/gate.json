@@ -24,8 +24,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/tool_backend_helpers.py does not expose normalize_modal_mode (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_tool_backend_helpers_py__normalize_modal_mode both point at tools/tool_backend_helpers.py:normalize_modal_mode. Only one claim per function may be counted, and real__tools_tool_backend_helpers_py__normalize_modal_mode is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/tool_backend_helpers.py does not expose normalize_modal_mode (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_tool_backend_helpers_py__normalize_modal_mode"
 }

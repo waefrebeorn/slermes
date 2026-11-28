@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_chat_completion_helpers_bedrock_reasoning_stale_floor",
+    "agent_chat_completion_helpers_py___bedrock_reasoning_stale_floor"
+  ]
 }

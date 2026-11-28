@@ -14,6 +14,9 @@
     -7
   ],
   "notes": "Token-count compact formatting edge cases (src/agent/usage_pricing.c::usage_pricing_format_token_count vs LIVE format_token_count_compact): sign handling, K/M/B unit selection, %.2f/%.1f/%.0f rounding bands, trailing-zero/dot stripping.",
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_usage_pricing_py__format_token_count_compact both point at agent/usage_pricing.py:format_token_count_compact. Only one claim per function may be counted, and real__agent_usage_pricing_py__format_token_count_compact is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
+  "superseded_by": "real__agent_usage_pricing_py__format_token_count_compact"
 }

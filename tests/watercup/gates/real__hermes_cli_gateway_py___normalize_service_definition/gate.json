@@ -18,5 +18,8 @@
     "a\n\nb",
     "no-breaks",
     "\ttab\tindent\n"
+  ],
+  "supersedes": [
+    "hermes_cli_gateway_py___normalize_service_definition"
   ]
 }

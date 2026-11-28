@@ -23,7 +23,9 @@
     "NULL"
   ],
   "notes": "Wire-payload emptiness check. Harness traces a faithful C copy of src/agent/agent_message_payload.c::msg_has_payload + content_list_has_payload (the real file is linked for json support and its repair sibling; hermes_log stubbed locally since the traced path never logs). Twin transcribes the LIVE Python body verbatim with interleaved Cup events. KNOWN DIVERGENCE (documented): {'content': []} returns False in C (empty-array fast path) but True in LIVE Python (empty list falls through to `content not in (None, \"\")`); that input is excluded from the walk.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_agent_runtime_helpers_py___msg_has_payload both point at agent/agent_runtime_helpers.py:_msg_has_payload. Only one claim per function may be counted, and real__agent_agent_runtime_helpers_py___msg_has_payload is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__agent_agent_runtime_helpers_py___msg_has_payload"
 }

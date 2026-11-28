@@ -42,5 +42,8 @@
   ],
   "classification": "PORTED",
   "relabel_note": "measured MISMATCH on all 5 generator fixtures, root cause the port itself: it PRINTED the answer and always returned 0, so the cup over its return was one constant for every input. Rewritten to return presence and write the value out (no C caller depends on the old return; the only reference is a seam call in agent_init_flow.c). Fixtures now exercise the real edges: non-positive, empty, garbage, whitespace padding, hex (strtod accepts, float() refuses), inf, nan, exponent form, digit-group underscores and a value whose repr needs 17 digits (0.1).",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "real__agent_agent_init_py___normalize_run_budget_seconds"
+  ]
 }

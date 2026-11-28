@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_tool_result_classification_py__file_mutation_result_landed",
+    "tool_result_class_ladder"
+  ]
 }

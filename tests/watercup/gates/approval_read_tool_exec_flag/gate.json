@@ -14,8 +14,9 @@
     "NULL"
   ],
   "notes": "Read-only-tool program-execution flag finder. Harness traces a faithful copy of src/tools/approval_wrappers.c::appr_u_read_tool_exec_flag (the real shim prints to stdout, which would pollute the cup stream). Twin calls the LIVE tools/approval.py::_read_tool_exec_flag for the authoritative result and asserts its mirror ladder agrees on every input. Inputs restricted to the agreed contract; the shim does not model LIVE's long-options-with-arg skip or short-bundle ownership (documented gap), so inputs exercising those paths are excluded.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/approval.py does not expose _read_tool_exec_flag (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_approval_py___read_tool_exec_flag both point at tools/approval.py:_read_tool_exec_flag. Only one claim per function may be counted, and real__tools_approval_py___read_tool_exec_flag is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _read_tool_exec_flag (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_approval_py___read_tool_exec_flag"
 }

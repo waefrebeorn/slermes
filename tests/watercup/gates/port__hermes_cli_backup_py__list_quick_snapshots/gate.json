@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_backup_py__list_quick_snapshots"
+  ]
 }

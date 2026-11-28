@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Bedrock cross-region model id normalization (strip region prefix, dots->dashes, drop :N / -vN / -DATE). C port (usage_pricing.c::usage_pricing_normalize_bedrock_model) traced + LIVE Python twin (_normalize_bedrock_model_name). 9 cups match. REAL FIX this session: C previously stripped only 5 prefixes (us./global./eu./ap./jp.) and did NOT strip trailing :N/-vN/-DATE components; LIVE strips 11 prefixes (incl apac./au./ca./sa./me./af.) AND the trailing components. apac.*/au.* Bedrock ids therefore priced as unknown in C. Extended the prefix list to 11 and added the trailing-strip pass to match LIVE exactly.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_usage_pricing_py___normalize_bedrock_model_name both point at agent/usage_pricing.py:_normalize_bedrock_model_name. Only one claim per function may be counted, and real__agent_usage_pricing_py___normalize_bedrock_model_name is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_usage_pricing_py___normalize_bedrock_model_name"
 }

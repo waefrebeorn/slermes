@@ -35,7 +35,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/banner.py does not expose _is_full_sha (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_banner_py___is_full_sha both point at hermes_cli/banner.py:_is_full_sha. Only one claim per function may be counted, and hermes_cli_banner_py___is_full_sha is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/banner.py does not expose _is_full_sha (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "hermes_cli_banner_py___is_full_sha"
 }

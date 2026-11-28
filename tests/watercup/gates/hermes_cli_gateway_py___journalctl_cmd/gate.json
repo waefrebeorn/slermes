@@ -23,6 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/gateway.py does not expose _journalctl_cmd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_gateway_py___journalctl_cmd both point at hermes_cli/gateway.py:_journalctl_cmd. Only one claim per function may be counted, and real__hermes_cli_gateway_py___journalctl_cmd is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/gateway.py does not expose _journalctl_cmd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__hermes_cli_gateway_py___journalctl_cmd"
 }

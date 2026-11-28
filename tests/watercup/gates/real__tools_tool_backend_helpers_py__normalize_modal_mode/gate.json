@@ -26,5 +26,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/tool_backend_helpers.py does not expose normalize_modal_mode (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "tools_tool_backend_helpers_py__normalize_modal_mode"
+  ]
 }

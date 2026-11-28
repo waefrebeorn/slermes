@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _is_profile_platform_status_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_web_server_py___is_profile_platform_status_key both point at hermes_cli/web_server.py:_is_profile_platform_status_key. Only one claim per function may be counted, and hermes_cli_web_server_py___is_profile_platform_status_key is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _is_profile_platform_status_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "hermes_cli_web_server_py___is_profile_platform_status_key"
 }

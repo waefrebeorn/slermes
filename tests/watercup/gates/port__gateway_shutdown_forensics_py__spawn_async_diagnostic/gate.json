@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "gateway_shutdown_forensics_py__spawn_async_diagnostic"
+  ]
 }

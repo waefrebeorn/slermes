@@ -32,5 +32,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/computer_use/tool.py does not expose reset_backend_for_tests (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "previous_classification": "PORTED",
+  "supersedes": [
+    "tools_computer_use_tool_py__reset_backend_for_tests"
+  ]
 }

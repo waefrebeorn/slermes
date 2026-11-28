@@ -18,5 +18,8 @@
     "{\"ttl\": 7200}",
     "{\"ttl\": 2}",
     "{\"ttl\": null}"
+  ],
+  "supersedes": [
+    "hermes_cli_kanban_db_py___resolve_claim_ttl_seconds"
   ]
 }

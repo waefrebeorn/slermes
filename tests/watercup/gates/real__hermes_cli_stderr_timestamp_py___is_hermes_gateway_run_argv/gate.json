@@ -32,5 +32,8 @@
     "[\"hermes\", \"gateway\", \"run\", \"--external-supervisor\"]",
     "[\"hermes\"]",
     "[\"npx\", \"hermes\", \"gateway\", \"run\"]"
+  ],
+  "supersedes": [
+    "port__hermes_cli_stderr_timestamp_py___is_hermes_gateway_run_argv"
   ]
 }

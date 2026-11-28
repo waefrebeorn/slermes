@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/browser_tool.py does not expose _cdp_http_ready (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_browser_tool_py___cdp_http_ready both point at tools/browser_tool.py:_cdp_http_ready. Only one claim per function may be counted, and real__tools_browser_tool_py___cdp_http_ready is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/browser_tool.py does not expose _cdp_http_ready (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_browser_tool_py___cdp_http_ready"
 }

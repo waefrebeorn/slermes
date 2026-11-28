@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "path_security_traversal",
+    "tools_path_security_py__has_traversal_component"
+  ]
 }

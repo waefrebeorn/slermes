@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_gui_uninstall_py__gui_is_installed"
+  ]
 }

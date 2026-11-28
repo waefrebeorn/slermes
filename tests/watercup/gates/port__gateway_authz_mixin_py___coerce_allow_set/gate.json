@@ -33,5 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DUPLICATE",
+  "previous_classification": "PORTED",
+  "superseded_by": "gateway_authz_mixin_py___coerce_allow_set",
+  "relabel_note": "duplicate binding: this directory and gateway_authz_mixin_py___coerce_allow_set both point at gateway/authz_mixin.py:_coerce_allow_set. Only one claim per function may be counted, and gateway_authz_mixin_py___coerce_allow_set is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

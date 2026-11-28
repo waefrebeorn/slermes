@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Trailing ~[[e corruption-signature collapse (#62557). Marker loop, min_repeats floor, and the [e / [ partial-prefix trim ladder all traced.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts both point at hermes_cli/input_sanitize.py:collapse_repeated_input_artifacts. Only one claim per function may be counted, and real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts"
 }

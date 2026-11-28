@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "relabel_note": "measured OTHER: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap."
+  "relabel_note": "duplicate binding: this directory and real__gateway_run_py___exit_after_graceful_shutdown both point at gateway/run.py:_exit_after_graceful_shutdown. Only one claim per function may be counted, and real__gateway_run_py___exit_after_graceful_shutdown is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": null,
+  "previous_relabel_note": "measured OTHER: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap.",
+  "classification": "DUPLICATE",
+  "superseded_by": "real__gateway_run_py___exit_after_graceful_shutdown"
 }

@@ -19,5 +19,8 @@
     "{\"MainPID\":\" 42 \"}",
     "{\"MainPID\":\"abc\"}",
     "{\"Other\":\"1\"}"
+  ],
+  "supersedes": [
+    "hermes_cli_gateway_py___systemd_main_pid_from_props"
   ]
 }

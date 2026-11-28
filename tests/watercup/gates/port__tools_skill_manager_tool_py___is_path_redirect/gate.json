@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "tools_skill_manager_tool_py___is_path_redirect"
+  ]
 }

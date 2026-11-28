@@ -21,7 +21,9 @@
     "NULL"
   ],
   "notes": "Links the REAL port. Inputs avoid documented divergences: LIVE strip()s output_summary before use and rstrips the 1200-char truncation slice while the port copies verbatim (inputs carry no leading/trailing whitespace); LIVE's falsy-empty canonical_command falls through to command only when command exists (covered), and a missing status key defaults to 'unverified' on both sides.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__agent_verification_stop_py___status_detail both point at agent/verification_stop.py:_status_detail. Only one claim per function may be counted, and port__agent_verification_stop_py___status_detail is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "port__agent_verification_stop_py___status_detail"
 }

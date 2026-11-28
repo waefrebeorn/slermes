@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "tools_bot_mode_probe_py__stored_bot_chat_prompt_needs_upgrade"
+  ]
 }

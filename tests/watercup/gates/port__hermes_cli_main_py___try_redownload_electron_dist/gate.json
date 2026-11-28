@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _try_redownload_electron_dist (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_main_py___try_redownload_electron_dist both point at hermes_cli/main.py:_try_redownload_electron_dist. Only one claim per function may be counted, and hermes_cli_main_py___try_redownload_electron_dist is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _try_redownload_electron_dist (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "hermes_cli_main_py___try_redownload_electron_dist"
 }

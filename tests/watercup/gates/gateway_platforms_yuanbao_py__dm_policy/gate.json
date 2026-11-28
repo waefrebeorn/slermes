@@ -27,8 +27,9 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
   "dead_python_path": "gateway/platforms/yuanbao.py",
-  "relabel_note": "python module gateway/platforms/yuanbao.py does not import, so dm_policy can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_yuanbao_py__dm_policy both point at gateway/platforms/yuanbao.py:dm_policy. Only one claim per function may be counted, and real__gateway_platforms_yuanbao_py__dm_policy is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "python module gateway/platforms/yuanbao.py does not import, so dm_policy can never be reached; the gate is a dead path, not a port gap",
+  "superseded_by": "real__gateway_platforms_yuanbao_py__dm_policy"
 }

@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "skill_manager_tool_validate_category",
+    "tools_skill_manager_tool_py___validate_category"
+  ]
 }

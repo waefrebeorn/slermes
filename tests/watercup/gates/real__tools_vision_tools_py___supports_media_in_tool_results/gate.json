@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "tools_vision_tools_py___supports_media_in_tool_results",
+    "vision_supports_media_in_tool_results"
+  ]
 }

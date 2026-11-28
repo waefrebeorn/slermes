@@ -27,6 +27,8 @@
     "src"
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "REAL_GAP",
-  "relabel_note": "impure: _has_code_files walks the filesystem (Path.rglob over the root). Not argument-shaped; duplicate of real__agent_coding_context_py___has_code_files, which carries the same verdict."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_coding_context_py___has_code_files both point at agent/coding_context.py:_has_code_files. Only one claim per function may be counted, and real__agent_coding_context_py___has_code_files is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "impure: _has_code_files walks the filesystem (Path.rglob over the root). Not argument-shaped; duplicate of real__agent_coding_context_py___has_code_files, which carries the same verdict.",
+  "superseded_by": "real__agent_coding_context_py___has_code_files"
 }

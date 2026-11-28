@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and platforms_base_resolve_channel_skills both point at gateway/platforms/base.py:resolve_channel_skills. Only one claim per function may be counted, and platforms_base_resolve_channel_skills is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "platforms_base_resolve_channel_skills"
 }

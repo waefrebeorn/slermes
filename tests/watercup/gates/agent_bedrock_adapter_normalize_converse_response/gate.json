@@ -37,5 +37,9 @@
     "{\"k\": \"v\"}"
   ],
   "notes": "Bedrock Converse -> OpenAI response normalizer. FIXED THE PORT before gating: src/agent/bedrock_adapter_ports.c::brd_normalize_converse_response was an echo stub (returned its input verbatim). Rewrote it to the full LIVE semantics \u2014 text/reasoning/toolUse block loop, '\\n'/'\\n\\n' joins with null when empty, Converse->OpenAI stop-reason mapping (+ added the missing 'content_filtered' case to the shared mapping helper), OpenAI-style cache-inclusive prompt_tokens, modelId passthrough. Also added the missing hermes_json.h include to the file. Cup = per-block branch ladder + B4 tool-calls finish fixup + VSTR of the canonical OpenAI shape.",
-  "relabel_note": "measured CRASH: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap."
+  "relabel_note": "duplicate binding: this directory and real__agent_bedrock_adapter_py__normalize_converse_response both point at agent/bedrock_adapter.py:normalize_converse_response. Only one claim per function may be counted, and real__agent_bedrock_adapter_py__normalize_converse_response is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": null,
+  "previous_relabel_note": "measured CRASH: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap.",
+  "classification": "DUPLICATE",
+  "superseded_by": "real__agent_bedrock_adapter_py__normalize_converse_response"
 }

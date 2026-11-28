@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/hosted_room_driver.py does not expose _authority_epoch (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and gateway_hosted_room_driver_py___authority_epoch both point at gateway/hosted_room_driver.py:_authority_epoch. Only one claim per function may be counted, and gateway_hosted_room_driver_py___authority_epoch is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: gateway/hosted_room_driver.py does not expose _authority_epoch (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "gateway_hosted_room_driver_py___authority_epoch"
 }

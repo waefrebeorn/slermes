@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_model_metadata_py__parse_available_output_tokens_from_error",
+    "model_metadata_parse_available_output_tokens"
+  ]
 }

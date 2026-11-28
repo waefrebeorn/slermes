@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: gateway/run.py does not expose _start_loop_liveness_guards (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "gateway_run_py___start_loop_liveness_guards"
+  ]
 }

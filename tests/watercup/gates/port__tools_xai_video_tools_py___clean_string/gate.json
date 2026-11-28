@@ -29,5 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "tools_xai_video_tools_py___clean_string"
+  ]
 }

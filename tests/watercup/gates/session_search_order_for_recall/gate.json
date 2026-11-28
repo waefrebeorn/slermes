@@ -23,8 +23,9 @@
     "NULL"
   ],
   "notes": "Traced copy of session_search_tool.c::order_for_recall vs LIVE tools/session_search_tool.py::_order_for_recall (stable demoted-cron partition). Harness links the real libjson and runs a faithful copy of the port body; the twin asserts LIVE output equals the stable front+back partition on every acting input.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/session_search_tool.py does not expose _order_for_recall (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_session_search_tool_py___order_for_recall both point at tools/session_search_tool.py:_order_for_recall. Only one claim per function may be counted, and real__tools_session_search_tool_py___order_for_recall is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/session_search_tool.py does not expose _order_for_recall (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_session_search_tool_py___order_for_recall"
 }

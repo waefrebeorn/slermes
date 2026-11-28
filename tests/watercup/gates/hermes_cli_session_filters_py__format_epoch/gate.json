@@ -36,5 +36,8 @@
   ],
   "classification": "PORTED",
   "relabel_note": "measured MISMATCH: print-stub (prints the answer, returns 0) AND no range check at all, so -5 rendered as 1969-12-31 where python returns '-'. Now returns the owned string and enforces coerce_epoch's EPOCH_MIN..EPOCH_MAX and strict-float rules; local time on both sides.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "port__hermes_cli_session_filters_py__format_epoch"
+  ]
 }

@@ -30,6 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_update_cmd_py___print_verified_update_completion both point at hermes_cli/update_cmd.py:_print_verified_update_completion. Only one claim per function may be counted, and hermes_cli_update_cmd_py___print_verified_update_completion is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "hermes_cli_update_cmd_py___print_verified_update_completion"
 }

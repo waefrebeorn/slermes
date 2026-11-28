@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_proxy_sources_iron_proxy_py___verify_checksums_signature"
+  ]
 }

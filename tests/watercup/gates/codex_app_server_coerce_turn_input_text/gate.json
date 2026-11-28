@@ -17,8 +17,9 @@
     "NULL"
   ],
   "notes": "Rich content -> app-server text coercion. C port (codex_app_server_session_ports.c::cas2_coerce_turn_input_text) was DIVERGENT (strstr scraping, space-join, no image marker, no default question) \u2014 rewritten faithfully over libjson; real parity win. Inputs are JSON-encoded; non-dict scalars restricted to str/bool/int so Python str() and the C %lld formatting agree.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose _coerce_turn_input_text (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_transports_codex_app_server_session_py___coerce_turn_input_text both point at agent/transports/codex_app_server_session.py:_coerce_turn_input_text. Only one claim per function may be counted, and real__agent_transports_codex_app_server_session_py___coerce_turn_input_text is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose _coerce_turn_input_text (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__agent_transports_codex_app_server_session_py___coerce_turn_input_text"
 }

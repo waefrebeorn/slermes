@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Traced copy of moa_loop_wrappers.c::moa_u_reference_messages vs LIVE agent/moa_loop.py::_reference_messages. Inputs encode <scenario>\\t<state>\\t<result>; the twin maps the scenario to a synthetic conversation and derives both flags from LIVE behavior (asserting consistency, so an encoded flag that disagrees with LIVE fails loudly). The C wrapper models only two summary decisions (conversation present; trailing synthetic user appended) \u2014 its full advisory text is a fixed rendering and the per-message flattening ladder lives in the LIVE call.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_moa_loop_py___reference_messages both point at agent/moa_loop.py:_reference_messages. Only one claim per function may be counted, and real__agent_moa_loop_py___reference_messages is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__agent_moa_loop_py___reference_messages"
 }

@@ -44,5 +44,8 @@
     "apikey",
     "key",
     "_key"
+  ],
+  "supersedes": [
+    "agent_credential_persistence_py___is_secret_payload_key"
   ]
 }

@@ -33,9 +33,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
+  "classification": "DUPLICATE",
+  "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/signal.py",
-  "relabel_note": "python module gateway/platforms/signal.py does not import, so _quote_references_own_message can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "duplicate binding: this directory and gateway_platforms_signal_py___quote_references_own_message both point at gateway/platforms/signal.py:_quote_references_own_message. Only one claim per function may be counted, and gateway_platforms_signal_py___quote_references_own_message is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "python module gateway/platforms/signal.py does not import, so _quote_references_own_message can never be reached; the gate is a dead path, not a port gap",
+  "superseded_by": "gateway_platforms_signal_py___quote_references_own_message"
 }

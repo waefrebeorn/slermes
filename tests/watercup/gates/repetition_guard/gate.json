@@ -19,7 +19,9 @@
     "NULL"
   ],
   "notes": "Repetition-loop guard (issue #86581): fail-open on empty, short-input rejection, line-repeat fast path, window-repeat general path, clean text. Harness links the REAL src/agent/repetition_guard.c so the cup traces shipped code. Probes are files under the gate dir; '-' is the empty probe.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_repetition_guard_py__is_repetition_dominated both point at agent/repetition_guard.py:is_repetition_dominated. Only one claim per function may be counted, and real__agent_repetition_guard_py__is_repetition_dominated is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
+  "superseded_by": "real__agent_repetition_guard_py__is_repetition_dominated"
 }

@@ -33,5 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "tools_computer_use_tool_py___canon_key_combo"
+  ]
 }

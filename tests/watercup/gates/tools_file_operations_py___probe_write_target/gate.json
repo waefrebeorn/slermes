@@ -26,7 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_file_operations_py___probe_write_target both point at tools/file_operations.py:_probe_write_target. Only one claim per function may be counted, and port__tools_file_operations_py___probe_write_target is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
+  "superseded_by": "port__tools_file_operations_py___probe_write_target"
 }

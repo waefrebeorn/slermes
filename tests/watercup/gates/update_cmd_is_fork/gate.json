@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Fork detection vs OFFICIAL_REPO_URLS with .git// normalization. LIVE stores a set \u2014 both sides trace the URL list in SORTED order so cups are hash-seed stable. Empty-string input hits C's !*origin_url branch; LIVE treats '' as falsy identically (both False).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_update_cmd_py___is_fork both point at hermes_cli/update_cmd.py:_is_fork. Only one claim per function may be counted, and hermes_cli_update_cmd_py___is_fork is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "hermes_cli_update_cmd_py___is_fork"
 }

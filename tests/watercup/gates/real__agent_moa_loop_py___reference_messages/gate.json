@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_moa_loop_py___reference_messages",
+    "moa_loop_reference_messages"
+  ]
 }

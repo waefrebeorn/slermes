@@ -30,5 +30,8 @@
   "previous_classification": "REAL_GAP",
   "dead_python_path": "gateway/platforms/qqbot/chunked_upload.py",
   "relabel_note": "python module gateway/platforms/qqbot/chunked_upload.py does not import, so _part_finish_with_retry can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "supersedes": [
+    "gateway_platforms_qqbot_chunked_upload_py___part_finish_with_retry"
+  ]
 }

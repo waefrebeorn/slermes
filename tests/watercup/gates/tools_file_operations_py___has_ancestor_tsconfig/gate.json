@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/file_operations.py does not expose _has_ancestor_tsconfig (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_file_operations_py___has_ancestor_tsconfig both point at tools/file_operations.py:_has_ancestor_tsconfig. Only one claim per function may be counted, and port__tools_file_operations_py___has_ancestor_tsconfig is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/file_operations.py does not expose _has_ancestor_tsconfig (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "port__tools_file_operations_py___has_ancestor_tsconfig"
 }

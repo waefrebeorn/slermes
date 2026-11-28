@@ -28,5 +28,8 @@
   ],
   "previous_classification": null,
   "classification": "REAL_GAP",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
+  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
+  "supersedes": [
+    "port__agent_display_py__summarize_shell_command"
+  ]
 }

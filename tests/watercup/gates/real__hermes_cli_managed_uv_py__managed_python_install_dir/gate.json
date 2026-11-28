@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/managed_uv.py does not expose managed_python_install_dir (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_managed_uv_py__managed_python_install_dir"
+  ]
 }

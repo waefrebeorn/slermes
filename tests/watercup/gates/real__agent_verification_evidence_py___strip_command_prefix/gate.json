@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "agent_verification_evidence_py___strip_command_prefix",
+  "relabel_note": "duplicate binding: this directory and agent_verification_evidence_py___strip_command_prefix both point at agent/verification_evidence.py:_strip_command_prefix. Only one claim per function may be counted, and agent_verification_evidence_py___strip_command_prefix is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

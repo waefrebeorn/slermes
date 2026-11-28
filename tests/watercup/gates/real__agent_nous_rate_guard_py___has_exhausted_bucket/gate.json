@@ -21,5 +21,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c"
+  ],
+  "supersedes": [
+    "agent_nous_rate_guard_py___has_exhausted_bucket"
   ]
 }

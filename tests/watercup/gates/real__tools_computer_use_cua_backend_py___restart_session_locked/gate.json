@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/computer_use/cua_backend.py does not expose _restart_session_locked (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "tools_computer_use_cua_backend_py___restart_session_locked"
+  ]
 }

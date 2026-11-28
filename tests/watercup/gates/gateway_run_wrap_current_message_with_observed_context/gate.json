@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Wraps the current user turn with observed Telegram group context. Input encoding '<observed_context>\\t<message>' over argv. Harness is a faithful traced copy of src/gateway/run_pure2.c::gw_wrap_current_message_with_observed_context (run_pure2.c itself drags config/hash/logger deps, so it is not linked; header strings copied byte-for-byte from the port). Value event hashes the LIVE-returned wrapped string. SCOPE: only the str-message path \u2014 the C port implements no list-of-parts / non-str branches (LIVE wraps the first {'type':'text'} part or prepends a synthetic one); that gap is a real port limitation noted for follow-up, not exercised here.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_run_py___wrap_current_message_with_observed_context both point at gateway/run.py:_wrap_current_message_with_observed_context. Only one claim per function may be counted, and real__gateway_run_py___wrap_current_message_with_observed_context is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__gateway_run_py___wrap_current_message_with_observed_context"
 }

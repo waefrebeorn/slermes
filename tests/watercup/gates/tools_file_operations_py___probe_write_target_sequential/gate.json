@@ -26,7 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_file_operations_py___probe_write_target_sequential both point at tools/file_operations.py:_probe_write_target_sequential. Only one claim per function may be counted, and port__tools_file_operations_py___probe_write_target_sequential is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
+  "superseded_by": "port__tools_file_operations_py___probe_write_target_sequential"
 }

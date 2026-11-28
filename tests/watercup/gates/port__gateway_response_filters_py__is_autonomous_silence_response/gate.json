@@ -31,5 +31,8 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "supersedes": [
+    "response_filters_is_autonomous_silence_response"
+  ]
 }

@@ -31,5 +31,8 @@
     "[\"  \",\"\\t\"]",
     "\"only\"",
     "[\"\",\"\"]"
+  ],
+  "supersedes": [
+    "real__agent_coding_context_py__resolve_runtime_mode"
   ]
 }

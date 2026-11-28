@@ -38,6 +38,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_binary_extensions_py__has_binary_extension both point at tools/binary_extensions.py:has_binary_extension. Only one claim per function may be counted, and real__tools_binary_extensions_py__has_binary_extension is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "superseded_by": "real__tools_binary_extensions_py__has_binary_extension"
 }

@@ -33,5 +33,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "supersedes": [
+    "real__tools_tool_backend_helpers_py__coerce_modal_mode"
+  ]
 }

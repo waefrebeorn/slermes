@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_tool_dispatch_helpers_py___extract_file_mutation_targets",
+    "tool_dispatch_helpers_extract_file_mutation_targets"
+  ]
 }

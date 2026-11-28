@@ -42,5 +42,9 @@
     "{\"agent\":{\"coding_context\":\"yes\"}}",
     "{\"agent\":{\"coding_context\":\"no\"}}"
   ],
-  "relabel_note": "duplicate of real__agent_coding_context_py__coding_ctx_mode: three gate dirs covered _coding_mode with different harnesses, so the same function read green in one and red in another. Consolidated on the gate that matches live python."
+  "relabel_note": "duplicate of real__agent_coding_context_py__coding_ctx_mode: three gate dirs covered _coding_mode with different harnesses, so the same function read green in one and red in another. Consolidated on the gate that matches live python.",
+  "supersedes": [
+    "real__agent_coding_context_py___coding_mode",
+    "real__agent_coding_context_py__coding_ctx_mode"
+  ]
 }

@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Traced C copy of base_ext2.c::gw_extract_media vs LIVE gateway/platforms/base.py::extract_media (media-list rung). KNOWN DIVERGENCES documented in harness.c header: LIVE dedupes expanded paths, masks protected spans (code blocks / JSON strings) before scanning, and gates is_voice on audio extensions \u2014 the simplified C port does none of these. Inputs are curated to the agreeing subset: distinct unmasked media-extension paths; [[audio_as_voice]] inputs contain exactly one audio entry. Duplicate-path, code-wrapped, and voice+non-audio inputs are excluded because C/LIVE provably diverge there.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_base_py__extract_media both point at gateway/platforms/base.py:extract_media. Only one claim per function may be counted, and real__gateway_platforms_base_py__extract_media is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__gateway_platforms_base_py__extract_media"
 }

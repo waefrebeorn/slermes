@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "agent_file_safety_py__is_write_denied",
+  "relabel_note": "duplicate binding: this directory and agent_file_safety_py__is_write_denied both point at agent/file_safety.py:is_write_denied. Only one claim per function may be counted, and agent_file_safety_py__is_write_denied is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

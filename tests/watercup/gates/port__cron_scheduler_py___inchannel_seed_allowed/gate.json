@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cron/scheduler.py does not expose _inchannel_seed_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and cron_scheduler_py___inchannel_seed_allowed both point at cron/scheduler.py:_inchannel_seed_allowed. Only one claim per function may be counted, and cron_scheduler_py___inchannel_seed_allowed is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: cron/scheduler.py does not expose _inchannel_seed_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "cron_scheduler_py___inchannel_seed_allowed"
 }

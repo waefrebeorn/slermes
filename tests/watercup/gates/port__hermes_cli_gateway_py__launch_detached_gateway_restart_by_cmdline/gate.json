@@ -30,5 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_gateway_py__launch_detached_gateway_restart_by_cmdline"
+  ]
 }

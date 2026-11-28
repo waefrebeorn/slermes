@@ -28,5 +28,8 @@
   ],
   "previous_classification": null,
   "classification": "REAL_GAP",
-  "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate."
+  "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
+  "supersedes": [
+    "port__hermes_cli_setup_py__setup_telemetry"
+  ]
 }

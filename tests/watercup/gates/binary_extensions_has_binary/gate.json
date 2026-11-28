@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Binary-extension classification (lib/libbinary/binary.c vs LIVE tools/binary_extensions.py). Probes include case-mangling, hidden files, multi-dot names, and extensions (.wad/.x) present in one side only.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_binary_extensions_py__has_binary_extension both point at tools/binary_extensions.py:has_binary_extension. Only one claim per function may be counted, and real__tools_binary_extensions_py__has_binary_extension is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_binary_extensions_py__has_binary_extension"
 }

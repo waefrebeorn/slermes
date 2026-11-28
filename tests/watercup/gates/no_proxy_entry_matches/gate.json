@@ -14,8 +14,9 @@
     "NULL"
   ],
   "notes": "NO_PROXY single-entry matching (traced copy of src/plugins/platforms/yuanbao/base.c::no_proxy_entry_matches vs LIVE _no_proxy_entry_matches). PARITY FIX APPLIED TO PORT: C suffix-matched without the leading dot ('notexample.com' wrongly matched 'example.com') and '*.'-tokens wrongly matched the bare host \u2014 both corrected to LIVE semantics. Scope limits (documented): (1) C omits the LIVE ipaddress CIDR/IP-literal branches \u2014 only domain/wildcard/port cases gated; (2) C lowercases the HOST before comparison while LIVE compares original case \u2014 inputs use lowercase hosts. Twin asserts traced result == LIVE result per input.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/platforms/base.py does not expose _no_proxy_entry_matches (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_base_py___no_proxy_entry_matches both point at gateway/platforms/base.py:_no_proxy_entry_matches. Only one claim per function may be counted, and real__gateway_platforms_base_py___no_proxy_entry_matches is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: gateway/platforms/base.py does not expose _no_proxy_entry_matches (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__gateway_platforms_base_py___no_proxy_entry_matches"
 }

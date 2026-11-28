@@ -17,7 +17,9 @@
     "NULL"
   ],
   "notes": "Recursive Gemini schema sanitizer (gemini_schema.c vs LIVE agent/gemini_schema.py). KNOWN DIVERGENCES (documented; inputs restricted to the agreed region): (1) typed enums with non-string entries \u2014 Py stringifies entries, C drops the whole enum key; (2) required names missing from this node's properties, or an empty valid set \u2014 Py filters/replaces/drops, C keeps required verbatim (no required filtering in the port); (3) 'items'/'properties'/'anyOf' holding a wrongly-typed value \u2014 Py drops or returns {}, C copies verbatim; (4) top-level non-object JSON \u2014 Py returns {}, C sanitize_node copies arrays/scalars through. All inputs keep all-string enums (or untyped enums), fully-valid non-empty required lists, and well-formed nested containers so both sides agree; the twin asserts its traced result equals LIVE output on every input.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_gemini_schema_py__sanitize_gemini_schema both point at agent/gemini_schema.py:sanitize_gemini_schema. Only one claim per function may be counted, and real__agent_gemini_schema_py__sanitize_gemini_schema is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__agent_gemini_schema_py__sanitize_gemini_schema"
 }

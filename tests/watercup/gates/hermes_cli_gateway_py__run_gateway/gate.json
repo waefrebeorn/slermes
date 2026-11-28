@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "relabel_note": "measured CRASH: no comparable cup was produced -- neither parity evidence nor a port gap."
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_gateway_py__run_gateway both point at hermes_cli/gateway.py:run_gateway. Only one claim per function may be counted, and real__hermes_cli_gateway_py__run_gateway is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": null,
+  "previous_relabel_note": "measured CRASH: no comparable cup was produced -- neither parity evidence nor a port gap.",
+  "classification": "DUPLICATE",
+  "superseded_by": "real__hermes_cli_gateway_py__run_gateway"
 }

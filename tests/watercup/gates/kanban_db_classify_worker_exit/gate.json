@@ -15,5 +15,8 @@
   ],
   "notes": "Traced copy of kanban_workers.c::kdb_classify_worker_exit vs LIVE hermes_cli/kanban_db.py::_classify_worker_exit over wait raw-status integers (pid fixed 4242, 'none' = registry miss). Covers clean_exit / nonzero_exit / rate_limited(75) / signaled / unknown rungs.",
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/kanban_db.py does not expose _classify_worker_exit (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "phantom py_fn: hermes_cli/kanban_db.py does not expose _classify_worker_exit (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "supersedes": [
+    "port__hermes_cli_kanban_db_py___classify_worker_exit"
+  ]
 }

@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "cron_jobs_py__claim_dispatch",
+    "jobs_claim_dispatch"
+  ]
 }

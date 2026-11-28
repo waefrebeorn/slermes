@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "tools_tool_backend_helpers_py__resolve_openai_audio_api_key"
+  ]
 }

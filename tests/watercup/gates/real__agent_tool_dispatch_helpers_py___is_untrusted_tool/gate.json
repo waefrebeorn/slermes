@@ -18,5 +18,8 @@
     "browser",
     "mcp_",
     "web_searchx"
+  ],
+  "supersedes": [
+    "agent_tool_dispatch_helpers_py___is_untrusted_tool"
   ]
 }

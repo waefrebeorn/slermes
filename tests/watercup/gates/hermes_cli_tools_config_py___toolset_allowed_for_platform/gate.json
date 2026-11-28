@@ -38,5 +38,8 @@
   ],
   "classification": "PORTED",
   "relabel_note": "gate repointed: it named hermes_cli/tools_config.py:_toolset_allowed_for_platform, which that module does not expose (and which does not exist anywhere upstream), and c_fn 'toolset_allowed_for_platform', which exists only as a seam call in src/cli/tools_config_flow2.c -- no implementation. The real port is tscope_toolset_allowed_for_platform in src/hermes_cli/toolset_scope.c; fixtures are now tailored instead of the generator placeholders.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "supersedes": [
+    "port__hermes_cli_toolset_scope_py__toolset_allowed_for_platform"
+  ]
 }

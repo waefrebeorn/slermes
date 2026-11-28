@@ -27,5 +27,9 @@
     "-I",
     "src"
   ],
-  "relabel_note": "measured BLIND: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap."
+  "relabel_note": "duplicate binding: this directory and real__agent_agent_init_py___custom_provider_model_matches both point at agent/agent_init.py:_custom_provider_model_matches. Only one claim per function may be counted, and real__agent_agent_init_py___custom_provider_model_matches is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": null,
+  "previous_relabel_note": "measured BLIND: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap.",
+  "classification": "DUPLICATE",
+  "superseded_by": "real__agent_agent_init_py___custom_provider_model_matches"
 }

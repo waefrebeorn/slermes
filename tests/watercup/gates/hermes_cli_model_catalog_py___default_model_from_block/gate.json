@@ -28,5 +28,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "supersedes": [
+    "port__hermes_cli_model_catalog_py___default_model_from_block"
+  ]
 }

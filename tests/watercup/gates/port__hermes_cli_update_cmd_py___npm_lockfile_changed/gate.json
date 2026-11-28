@@ -32,5 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_update_cmd_py___npm_lockfile_changed"
+  ]
 }

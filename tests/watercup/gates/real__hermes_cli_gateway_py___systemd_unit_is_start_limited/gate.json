@@ -17,5 +17,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c"
+  ],
+  "supersedes": [
+    "hermes_cli_gateway_py___systemd_unit_is_start_limited"
   ]
 }

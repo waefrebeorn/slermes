@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_base_py__cleanup_audio_cache both point at gateway/platforms/base.py:cleanup_audio_cache. Only one claim per function may be counted, and real__gateway_platforms_base_py__cleanup_audio_cache is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted.",
+  "superseded_by": "real__gateway_platforms_base_py__cleanup_audio_cache"
 }

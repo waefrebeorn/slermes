@@ -33,5 +33,8 @@
     "/tmp/repo|log --oneline",
     "/tmp/my repo|log --oneline",
     "/tmp/it's|log --oneline"
+  ],
+  "supersedes": [
+    "real__agent_coding_context_py___git"
   ]
 }

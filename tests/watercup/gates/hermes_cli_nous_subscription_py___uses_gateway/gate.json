@@ -34,5 +34,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)"
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "supersedes": [
+    "real__hermes_cli_nous_subscription_py___uses_gateway"
+  ]
 }

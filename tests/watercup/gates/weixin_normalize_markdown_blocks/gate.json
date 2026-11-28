@@ -15,8 +15,9 @@
   ],
   "notes": "WeChat copy-friendly markdown collapse: fence toggle, code-block passthrough, blank-run squash, final strip. PARITY FIX applied to src/plugins/platforms/weixin/weixin.c during gating: the final join strip only trimmed trailing newlines, missing Python .strip()'s leading-whitespace/other-WS removal. Fence regex approximated as prefix ``` match (inputs avoid backticks inside fence markers). Inputs avoid \\r-only / vertical-tab splitlines divergences.",
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
   "dead_python_path": "gateway/platforms/weixin.py",
-  "relabel_note": "python module gateway/platforms/weixin.py does not import, so _normalize_markdown_blocks can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_weixin_py___normalize_markdown_blocks both point at gateway/platforms/weixin.py:_normalize_markdown_blocks. Only one claim per function may be counted, and real__gateway_platforms_weixin_py___normalize_markdown_blocks is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "python module gateway/platforms/weixin.py does not import, so _normalize_markdown_blocks can never be reached; the gate is a dead path, not a port gap",
+  "superseded_by": "real__gateway_platforms_weixin_py___normalize_markdown_blocks"
 }

@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_markdown_tables_is_table_divider",
+    "agent_markdown_tables_py__is_table_divider"
+  ]
 }

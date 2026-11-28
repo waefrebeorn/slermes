@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one."
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__tools_delegate_tool_py___build_child_progress_callback both point at tools/delegate_tool.py:_build_child_progress_callback. Only one claim per function may be counted, and port__tools_delegate_tool_py___build_child_progress_callback is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
+  "superseded_by": "port__tools_delegate_tool_py___build_child_progress_callback"
 }

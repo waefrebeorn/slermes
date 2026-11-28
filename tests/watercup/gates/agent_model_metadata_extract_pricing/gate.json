@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Pricing extraction (provider_metadata.c vs LIVE agent/model_metadata.py). Documented divergences / exclusions: (1) C formats numeric prices with %.12g while LIVE uses str(float) \u2014 integer-valued results differ textually ('5' vs '5.0'); the cup therefore hashes result KEY names, not values. (2) C lacks the LIVE DeepInfra metadata.pricing branch \u2014 deepinfra payloads excluded. (3) C walks only two nesting levels vs LIVE's full recursion \u2014 payloads kept to one level. (4) String-valued novita keys diverge (LIVE float()-coerces, C ignores).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_model_metadata_py___extract_pricing both point at agent/model_metadata.py:_extract_pricing. Only one claim per function may be counted, and real__agent_model_metadata_py___extract_pricing is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_model_metadata_py___extract_pricing"
 }

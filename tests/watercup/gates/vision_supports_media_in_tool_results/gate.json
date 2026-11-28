@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Provider/model gate for media in tool results (src/tools/vision.c vs LIVE tools/vision_tools.py). Inputs restricted to clean lowercase providers because of two KNOWN, documented divergences: (1) LIVE strip()+lower()s the provider before the set checks; C strcmp's it raw \u2014 mixed-case/padded providers diverge. (2) LIVE falls back to ProviderProfile.supports_vision for unknown providers (e.g. xiaomi may be True); C has no profile lookup and always returns false. Also LIVE tests 'gemini-3' as a plain substring while C requires 'gemini-3.'/'gemini-3-'/'==gemini-3'/pro-3/flash-3 \u2014 models like 'gemini-30' would diverge and are avoided.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_vision_tools_py___supports_media_in_tool_results both point at tools/vision_tools.py:_supports_media_in_tool_results. Only one claim per function may be counted, and real__tools_vision_tools_py___supports_media_in_tool_results is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_vision_tools_py___supports_media_in_tool_results"
 }

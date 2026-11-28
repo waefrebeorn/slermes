@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "tools_tool_backend_helpers_py__coerce_modal_mode",
+  "relabel_note": "duplicate binding: this directory and tools_tool_backend_helpers_py__coerce_modal_mode both point at tools/tool_backend_helpers.py:coerce_modal_mode. Only one claim per function may be counted, and tools_tool_backend_helpers_py__coerce_modal_mode is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

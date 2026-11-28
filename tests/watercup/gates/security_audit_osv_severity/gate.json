@@ -23,7 +23,9 @@
     "NULL"
   ],
   "notes": "OSV severity tier extraction: drives the REAL src/hermes_cli/security_audit.c::security_osv_severity_from_record (linked via extra_src with lib/libjson) against LIVE hermes_cli/security_audit.py::_osv_severity_from_record. Coarse rung ladder traced identically; result tier hashed as a V event. KNOWN DIVERGENCE (documented, inputs dropped): on structurally-malformed records (non-dict database_specific string, non-dict affected entries) LIVE raises AttributeError while C fails closed to UNKNOWN \u2014 such inputs are excluded from the agreed sub-contract.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_security_audit_py___osv_severity_from_record both point at hermes_cli/security_audit.py:_osv_severity_from_record. Only one claim per function may be counted, and port__hermes_cli_security_audit_py___osv_severity_from_record is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "port__hermes_cli_security_audit_py___osv_severity_from_record"
 }

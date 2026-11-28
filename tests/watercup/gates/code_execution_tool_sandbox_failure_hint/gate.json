@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Sandbox failure-hint ladder (first-match-wins). Harness is a faithful traced copy of code_execution_tool.c::cet_sandbox_failure_hint using POSIX regex; twin uses LIVE module regexes. KNOWN TEXT DIVERGENCE (documented, not rung-affecting): for the not-available hint the C port emits SANDBOX tools in declaration order while LIVE emits sorted(SANDBOX_ALLOWED_TOOLS & enabled) \u2014 hint STRING ordering differs when enabled_tools is a non-alphabetical subset. The cup traces control rungs + captured names only, which agree. Also: C renders '--' where LIVE has an em-dash in built-in/stdlib hints.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_code_execution_tool_py___sandbox_failure_hint both point at tools/code_execution_tool.py:_sandbox_failure_hint. Only one claim per function may be counted, and real__tools_code_execution_tool_py___sandbox_failure_hint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__tools_code_execution_tool_py___sandbox_failure_hint"
 }

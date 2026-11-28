@@ -27,5 +27,8 @@
     "src"
   ],
   "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one."
+  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
+  "supersedes": [
+    "port__hermes_cli_skills_hub_py__browse_skills"
+  ]
 }

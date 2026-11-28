@@ -27,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "str_return"
+  "classification": "DUPLICATE",
+  "previous_classification": "str_return",
+  "superseded_by": "real__agent_bedrock_adapter_py___safe_text",
+  "relabel_note": "duplicate binding: this directory and real__agent_bedrock_adapter_py___safe_text both point at agent/bedrock_adapter.py:_safe_text. Only one claim per function may be counted, and real__agent_bedrock_adapter_py___safe_text is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

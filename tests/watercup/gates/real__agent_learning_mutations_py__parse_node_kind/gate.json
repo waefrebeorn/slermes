@@ -32,5 +32,8 @@
     "memory:",
     "xmemory:1",
     "memoryx:1"
+  ],
+  "supersedes": [
+    "port__agent_learning_mutations_py__parse_node_kind"
   ]
 }

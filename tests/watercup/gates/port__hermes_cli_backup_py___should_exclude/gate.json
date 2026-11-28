@@ -30,5 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "backup_should_exclude",
+    "hermes_cli_backup_py___should_exclude"
+  ]
 }

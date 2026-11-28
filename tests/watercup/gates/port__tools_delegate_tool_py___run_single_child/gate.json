@@ -31,5 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "tools_delegate_tool_py___run_single_child"
+  ]
 }

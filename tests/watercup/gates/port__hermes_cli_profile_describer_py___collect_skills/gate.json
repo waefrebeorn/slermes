@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "withdrawn: the C body of hermes_cli_profile_describer_u_collect_skills (src\\hermes_cli\\profile_describer.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one."
+  "classification": "DUPLICATE",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_profile_describer_py___collect_skills both point at hermes_cli/profile_describer.py:_collect_skills. Only one claim per function may be counted, and hermes_cli_profile_describer_py___collect_skills is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "withdrawn: the C body of hermes_cli_profile_describer_u_collect_skills (src\\hermes_cli\\profile_describer.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
+  "superseded_by": "hermes_cli_profile_describer_py___collect_skills"
 }

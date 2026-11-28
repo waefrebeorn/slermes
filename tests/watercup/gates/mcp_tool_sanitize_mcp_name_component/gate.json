@@ -14,8 +14,9 @@
     "NULL"
   ],
   "notes": "MCP tool-name component sanitizer (mcp_tool.c::mcp_tool_sanitize_mcp_name_component vs LIVE tools/mcp_tool.py::sanitize_mcp_name_component). DOCUMENTED DIVERGENCE (excluded): LIVE maps '-' to '_' but the C port preserves hyphens, so hyphen-bearing inputs are not exercised; also the C port loops over UTF-8 bytes where LIVE iterates codepoints, so non-ASCII inputs are excluded too.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose sanitize_mcp_name_component (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_mcp_tool_py__sanitize_mcp_name_component both point at tools/mcp_tool.py:sanitize_mcp_name_component. Only one claim per function may be counted, and real__tools_mcp_tool_py__sanitize_mcp_name_component is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose sanitize_mcp_name_component (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__tools_mcp_tool_py__sanitize_mcp_name_component"
 }

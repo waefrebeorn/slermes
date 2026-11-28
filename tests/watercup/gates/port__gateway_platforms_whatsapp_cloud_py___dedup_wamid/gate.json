@@ -30,9 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
+  "classification": "DUPLICATE",
+  "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/whatsapp_cloud.py",
-  "relabel_note": "python module gateway/platforms/whatsapp_cloud.py does not import, so _dedup_wamid can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "duplicate binding: this directory and gateway_platforms_whatsapp_cloud_py___dedup_wamid both point at gateway/platforms/whatsapp_cloud.py:_dedup_wamid. Only one claim per function may be counted, and gateway_platforms_whatsapp_cloud_py___dedup_wamid is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "python module gateway/platforms/whatsapp_cloud.py does not import, so _dedup_wamid can never be reached; the gate is a dead path, not a port gap",
+  "superseded_by": "gateway_platforms_whatsapp_cloud_py___dedup_wamid"
 }

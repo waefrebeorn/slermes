@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_agent_runtime_helpers_py__copy_reasoning_content_for_api"
+  ]
 }

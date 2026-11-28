@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/cli_commands_mixin.py does not expose _handle_tools_command (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_cli_commands_mixin_py___handle_tools_command"
+  ]
 }

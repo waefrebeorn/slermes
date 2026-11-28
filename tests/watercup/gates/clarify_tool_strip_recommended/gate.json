@@ -16,7 +16,9 @@
     "NULL"
   ],
   "notes": "Traced copy of src/tools/clarify_tool.c::clarify_strip_recommended; LIVE twin tools/clarify_tool.py::strip_recommended. Empty-string argv is the NULL sentinel (same result either way: empty in -> empty out). C uses ASCII strcasecmp, LIVE uses casefold \u2014 equivalent for the ASCII inputs walked here.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_clarify_tool_py__strip_recommended both point at tools/clarify_tool.py:strip_recommended. Only one claim per function may be counted, and real__tools_clarify_tool_py__strip_recommended is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_clarify_tool_py__strip_recommended"
 }

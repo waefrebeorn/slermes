@@ -23,7 +23,9 @@
     "NULL"
   ],
   "notes": "Harness is a traced copy of src/agent/shell_hooks_ports.c::shk_evaluate_result; twin drives LIVE agent/shell_hooks.py::_evaluate_result via a real ShellHookSpec and asserts outcome labels. Inputs restricted to semantics shared by C and LIVE (block/decision-block/context directives); the C port's parse_response does not implement 'modify'/'pre_verify' translation, so those shapes are deliberately not exercised (documented divergence, not faked). Cup hashes branch ladder + coarse outcome, not message strings (C timeout reason uses elapsed seconds vs LIVE spec.timeout).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_shell_hooks_py___evaluate_result both point at agent/shell_hooks.py:_evaluate_result. Only one claim per function may be counted, and real__agent_shell_hooks_py___evaluate_result is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_shell_hooks_py___evaluate_result"
 }

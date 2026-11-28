@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "previous_classification": "REAL_GAP",
+  "superseded_by": "agent_account_usage_title_case_slug",
+  "relabel_note": "duplicate binding: this directory and agent_account_usage_title_case_slug both point at agent/account_usage.py:_title_case_slug. Only one claim per function may be counted, and agent_account_usage_title_case_slug is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

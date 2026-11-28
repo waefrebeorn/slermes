@@ -36,5 +36,8 @@
   ],
   "classification": "PORTED",
   "relabel_note": "measured MISMATCH: the port printed the raw argument twice and returned 0 -- it did no normalization at all, even though python runs str(value or '').strip().lower().replace(' ','-') first, so 'My Provider' must become 'my-provider'. Rewritten to return the sorted pair of identities as compact JSON (sets render sorted on both sides).",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "real__agent_agent_init_py___custom_provider_runtime_ids"
+  ]
 }

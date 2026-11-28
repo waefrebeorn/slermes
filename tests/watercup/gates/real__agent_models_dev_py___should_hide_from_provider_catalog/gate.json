@@ -22,5 +22,8 @@
     "{\"provider\": \"google\", \"model_id\": \"gemma-9\"}",
     "{\"provider\": null, \"model_id\": null}",
     "{\"provider\": \"gemini\", \"model_id\": \"GEMINI-2.0-FLASH-LITE\"}"
+  ],
+  "supersedes": [
+    "agent_models_dev_py___should_hide_from_provider_catalog"
   ]
 }

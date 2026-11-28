@@ -16,7 +16,9 @@
   "notes": [
     "PORT FIX (this batch): ports_wrappers.c wrapper had a stale 4-flag no-value prefix-match table (--web/--gateway are NOT inherited by LIVE and --profile/-m/-s/--skills take values). Rewritten to mirror LIVE _INHERITED_FLAGS_TABLE exactly (exact match, '=' form, value consumption). Traced copy vs LIVE over 12 argv walks. NOTE: C table snapshots LIVE's argparse-derived table; CLI flag changes must update both sides."
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_relaunch_py___extract_inherited_flags both point at hermes_cli/relaunch.py:_extract_inherited_flags. Only one claim per function may be counted, and hermes_cli_relaunch_py___extract_inherited_flags is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "hermes_cli_relaunch_py___extract_inherited_flags"
 }

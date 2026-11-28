@@ -14,7 +14,9 @@
     -7
   ],
   "notes": "Substitute for batch candidate translate_stream_event (its C port is a printf stub, not gateable). This sibling pure predicate in the same module has a faithful C port (gna_is_standard_key_auth_error); the twin also asserts ladder result == LIVE result per input.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_gemini_native_adapter_py__is_standard_key_auth_error both point at agent/gemini_native_adapter.py:is_standard_key_auth_error. Only one claim per function may be counted, and real__agent_gemini_native_adapter_py__is_standard_key_auth_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__agent_gemini_native_adapter_py__is_standard_key_auth_error"
 }

@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and gateway_platforms_base_py__coerce_plaintext_gateway_command both point at gateway/platforms/base.py:coerce_plaintext_gateway_command. Only one claim per function may be counted, and gateway_platforms_base_py__coerce_plaintext_gateway_command is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "gateway_platforms_base_py__coerce_plaintext_gateway_command"
 }

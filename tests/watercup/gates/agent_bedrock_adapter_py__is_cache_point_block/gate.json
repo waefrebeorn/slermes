@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/bedrock_adapter.py does not expose _is_cache_point_block (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_bedrock_adapter_py___is_cache_point_block both point at agent/bedrock_adapter.py:_is_cache_point_block. Only one claim per function may be counted, and real__agent_bedrock_adapter_py___is_cache_point_block is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: agent/bedrock_adapter.py does not expose _is_cache_point_block (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__agent_bedrock_adapter_py___is_cache_point_block"
 }

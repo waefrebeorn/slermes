@@ -18,8 +18,9 @@
     "NULL"
   ],
   "notes": "Platform-aware computer-use guidance. Harness traces the REAL port's branch ladder (prompt_builder_guidance.c linked via extra_src and called per input as a sanity check). Value events hash the SHORT per-platform fields (os_name/save_combo/example_app) which agree byte-for-byte. DOCUMENTED DIVERGENCE (excluded from value events): the long prose body embedded in the C port carries an older escalation-ladder wording than LIVE agent/prompt_builder.py (e.g. 'effect: confirmed + verified: true \u2014 Done.' vs LIVE's '(or verified: true) ... even if an advisory escalation is also present'), so a whole-string V event would red-flag prose drift, not logic drift. The branch/control parity is exact across all 3 platform classes plus unknown-platform fallback.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/prompt_builder.py does not expose computer_use_guidance (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_prompt_builder_py__computer_use_guidance both point at agent/prompt_builder.py:computer_use_guidance. Only one claim per function may be counted, and real__agent_prompt_builder_py__computer_use_guidance is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: agent/prompt_builder.py does not expose computer_use_guidance (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__agent_prompt_builder_py__computer_use_guidance"
 }

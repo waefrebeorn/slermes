@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_reasoning_effort_py__clamp_effort both point at agent/reasoning_effort.py:clamp_effort. Only one claim per function may be counted, and real__agent_reasoning_effort_py__clamp_effort is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "superseded_by": "real__agent_reasoning_effort_py__clamp_effort"
 }

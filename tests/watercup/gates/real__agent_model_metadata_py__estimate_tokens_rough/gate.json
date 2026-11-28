@@ -31,5 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "agent_model_metadata_py__estimate_tokens_rough"
+  ]
 }

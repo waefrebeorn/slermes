@@ -31,5 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "tuple_str"
+  "classification": "tuple_str",
+  "supersedes": [
+    "port__hermes_cli_auth_commands_py___classify_exhausted_status"
+  ]
 }

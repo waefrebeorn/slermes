@@ -27,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_secrets_cli_py___yn"
+  ]
 }

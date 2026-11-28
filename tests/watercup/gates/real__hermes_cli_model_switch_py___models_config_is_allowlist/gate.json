@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_model_switch_py___models_config_is_allowlist",
+    "model_switch_models_config_is_allowlist"
+  ]
 }

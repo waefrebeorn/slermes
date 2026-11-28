@@ -14,8 +14,9 @@
     "NULL"
   ],
   "notes": "git worktree --porcelain parser (parsing rungs of src/plugins/platforms/yuanbao/web_git.c::web_git_worktree_list vs LIVE hermes_cli/web_git.py::_parse_worktrees). The git subprocess itself is I/O and untraced. Result serialized canonically as path|branch|detached,bare,locked,isMain; per tree. Known accepted divergences excluded from inputs: LIVE strips whitespace on worktree/branch values while the C port does not, and preamble lines before the first 'worktree ' entry are skipped by both but the C port would retain pre-parsed branch state (unreachable in real git output); no trailing-newline inputs (strtok vs split differ there).",
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/web_git.py does not expose _parse_worktrees (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_web_git_py___parse_worktrees both point at hermes_cli/web_git.py:_parse_worktrees. Only one claim per function may be counted, and port__hermes_cli_web_git_py___parse_worktrees is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/web_git.py does not expose _parse_worktrees (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "port__hermes_cli_web_git_py___parse_worktrees"
 }

@@ -17,5 +17,8 @@
   "previous_classification": "REAL_GAP",
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/memory_tool.py does not expose apply_batch (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "supersedes": [
+    "port__tools_memory_tool_py__apply_batch"
+  ]
 }

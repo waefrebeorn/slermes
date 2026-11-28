@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "xAI storage TTL coercion. C port xai_http.c::cli_tools_xai_http__coerce_expires_after traced as faithful copy; twin calls LIVE _coerce_expires_after and mirrors the keyword/int/clamp ladder with exact value parity (None='null', unparseable=SAFE 172800). argv inputs exercise the string rung of the LIVE Any-type ladder; the int/float-object rungs are unreachable from argv and not traced.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_xai_http_py___coerce_expires_after both point at tools/xai_http.py:_coerce_expires_after. Only one claim per function may be counted, and real__tools_xai_http_py___coerce_expires_after is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_xai_http_py___coerce_expires_after"
 }

@@ -29,5 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "usage_pricing_format_cost_label"
+  ]
 }

@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "FIXED THE PORT as a parity win: src/agent/hermes_state_gaps.c::hs_classify_persistence_error previously returned wrong buckets ('disk_full'/'malformed'/'busy'), skipped lowercase normalization, and lacked the turn_lease/compression_closed/compression/corrupt rungs entirely (so gateway/run_gaps2.c's corrupt-broadcast check could never fire). Rewrote to the LIVE ladder; applied the same fix to the duplicate port src/persistence/sqlite/_state/hermes_state_gaps.c::hermes_state_classify_persistence_error. Harness is a traced copy of the fixed C logic (self-contained). Typed-exception isinstance rungs are constant-false for argv string inputs on both sides.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_state_py__classify_persistence_error both point at hermes_state.py:classify_persistence_error. Only one claim per function may be counted, and real__hermes_state_py__classify_persistence_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "real__hermes_state_py__classify_persistence_error"
 }

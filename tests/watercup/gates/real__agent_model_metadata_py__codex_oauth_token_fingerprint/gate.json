@@ -18,5 +18,9 @@
     "{\"access_token\": \"tok123\", \"base_url\": \"https://api.openai.com\"}",
     "{\"access_token\": \"\", \"base_url\": \"\"}",
     "{\"access_token\": \"tok123\"}"
+  ],
+  "supersedes": [
+    "agent_model_metadata_py___codex_oauth_token_fingerprint",
+    "real__agent_model_metadata_py___codex_oauth_token_fingerprint"
   ]
 }

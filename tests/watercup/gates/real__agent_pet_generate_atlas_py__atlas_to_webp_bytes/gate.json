@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/pet/generate/atlas.py does not expose atlas_to_webp_bytes (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "agent_pet_generate_atlas_py__atlas_to_webp_bytes"
+  ]
 }

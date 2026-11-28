@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/env_loader.py does not expose _known_hermes_env_keys (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_env_loader_py___known_hermes_env_keys both point at hermes_cli/env_loader.py:_known_hermes_env_keys. Only one claim per function may be counted, and hermes_cli_env_loader_py___known_hermes_env_keys is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/env_loader.py does not expose _known_hermes_env_keys (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "hermes_cli_env_loader_py___known_hermes_env_keys"
 }

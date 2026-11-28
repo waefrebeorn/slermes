@@ -30,7 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "DUPLICATE",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_session_export_html_py___escape_html both point at hermes_cli/session_export_html.py:_escape_html. Only one claim per function may be counted, and hermes_cli_session_export_html_py___escape_html is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "superseded_by": "hermes_cli_session_export_html_py___escape_html"
 }

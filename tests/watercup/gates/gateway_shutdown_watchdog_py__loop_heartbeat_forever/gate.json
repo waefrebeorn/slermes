@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "HARVEST HAZARD: importing this twin arms the gateway shutdown watchdog, which then forces the\ninterpreter to exit mid-sweep (traceback: wc_run.py:1868 -> run_cup_gate). Measured: a 116-gate\nbatch died at gate 4 on gateway_shutdown_watchdog_py__resolve_shutdown_watchdog_delay, losing every\ngate after it. Run this family ONLY with --each-isolated so the exit costs one gate, not the batch.",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_shutdown_watchdog_py__loop_heartbeat_forever both point at gateway/shutdown_watchdog.py:loop_heartbeat_forever. Only one claim per function may be counted, and real__gateway_shutdown_watchdog_py__loop_heartbeat_forever is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "HARVEST HAZARD: importing this twin arms the gateway shutdown watchdog, which then forces the\ninterpreter to exit mid-sweep (traceback: wc_run.py:1868 -> run_cup_gate). Measured: a 116-gate\nbatch died at gate 4 on gateway_shutdown_watchdog_py__resolve_shutdown_watchdog_delay, losing every\ngate after it. Run this family ONLY with --each-isolated so the exit costs one gate, not the batch.",
+  "superseded_by": "real__gateway_shutdown_watchdog_py__loop_heartbeat_forever"
 }

@@ -21,7 +21,9 @@
   "notes": [
     "Harness LINKS the real C port (src/gateway/platforms/platforms_helpers_md.c) via extra_src and traces the short-circuit branch plus one loop tick/value per emitted chunk; twin calls LIVE _chunk_markdown_paragraphs and mirrors that observable ladder."
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_helpers_py___chunk_markdown_paragraphs both point at gateway/platforms/helpers.py:_chunk_markdown_paragraphs. Only one claim per function may be counted, and real__gateway_platforms_helpers_py___chunk_markdown_paragraphs is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__gateway_platforms_helpers_py___chunk_markdown_paragraphs"
 }

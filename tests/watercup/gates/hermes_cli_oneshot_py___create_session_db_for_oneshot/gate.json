@@ -29,5 +29,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/oneshot.py does not expose _create_session_db_for_oneshot (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "supersedes": [
+    "port__hermes_cli_oneshot_py___create_session_db_for_oneshot"
+  ]
 }

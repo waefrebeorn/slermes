@@ -34,5 +34,8 @@
   ],
   "classification": "PORTED",
   "relabel_note": "measured MISMATCH, and the defect was in the GATE: the generated harness declared the function as returning int and cupped '%d' of the return, while the port returns a heap char* -- so every cup hashed a truncated pointer. Harness rewritten against the real signature and fixtures made to exercise the normalization order that the port's own comment names: strip -> rstrip('/') -> default when empty -> removesuffix('/codex') -> /wham vs /api/codex.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "port__agent_account_usage_py___codex_backend_urls"
+  ]
 }

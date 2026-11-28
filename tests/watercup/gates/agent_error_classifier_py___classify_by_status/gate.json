@@ -25,5 +25,8 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/error_classifier.py does not expose _classify_by_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "phantom py_fn: agent/error_classifier.py does not expose _classify_by_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "supersedes": [
+    "port__agent_error_classifier_py___classify_by_status"
+  ]
 }

@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Agreed sub-contract restricts inputs to paths that exist on disk: LIVE Path.resolve() normalizes nonexistent paths while C realpath() fails open and returns the unresolved join. Alias keys are lowercase in all inputs (both sides lowercase; inputs avoid the case path). Input grammar: cwd|envspec|argspec, '-' = empty, '+' joins args, ';' joins env pairs.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_self_repo_guard_py___git_target_and_subcommand both point at tools/self_repo_guard.py:_git_target_and_subcommand. Only one claim per function may be counted, and real__tools_self_repo_guard_py___git_target_and_subcommand is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "real__tools_self_repo_guard_py___git_target_and_subcommand"
 }

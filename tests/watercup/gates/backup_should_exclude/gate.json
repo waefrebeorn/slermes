@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Backup path exclusion ladder. PARITY FIX applied to src/hermes_cli/backup.c during gating: EXCLUDED_DIRS was missing browser-profiles and state-snapshots (_QUICK_SNAPSHOTS_DIR), and EXCLUDED_NAMES wrongly carried the _IMPORT_SKIP_NAMES set (gateway_state.json/gateway.lock/processes.json) instead of backup.py's .backup.lock set. Tables aligned to LIVE before tracing.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_backup_py___should_exclude both point at hermes_cli/backup.py:_should_exclude. Only one claim per function may be counted, and port__hermes_cli_backup_py___should_exclude is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "superseded_by": "port__hermes_cli_backup_py___should_exclude"
 }

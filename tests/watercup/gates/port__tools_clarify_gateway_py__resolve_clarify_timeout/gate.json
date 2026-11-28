@@ -37,5 +37,8 @@
   ],
   "classification": "PORTED",
   "hand_written": true,
-  "notes": "The clarify timeout that every surface reads. Python: clarify.timeout -> agent.clarify_timeout -> 90, non-numeric -> 90, <=0 verbatim. The port printed and returned 0 with a 3600 default, so a bad config held the agent for an hour instead of 90 s, and no caller ever got the number."
+  "notes": "The clarify timeout that every surface reads. Python: clarify.timeout -> agent.clarify_timeout -> 90, non-numeric -> 90, <=0 verbatim. The port printed and returned 0 with a 3600 default, so a bad config held the agent for an hour instead of 90 s, and no caller ever got the number.",
+  "supersedes": [
+    "tools_clarify_gateway_py__resolve_clarify_timeout"
+  ]
 }

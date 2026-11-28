@@ -14,7 +14,9 @@
     "NULL"
   ],
   "notes": "Retired-xAI config scan (src/hermes_cli/xai_retirement.c::hermes_xai_find_retired/check_slot walk vs LIVE hermes_cli/xai_retirement.py::find_retired_xai_refs). Input encodes 4 model slots (principal/delegation/aux.vision/aux.curator; empty=unset). Covers: empty config, non-xAI models, prefix/case/whitespace normalization (x-ai/, xai/, uppercase, padded), retired matches in every slot, reasoning_effort=none variants, and near-miss grok names. Dropped inputs (documented table divergence, not traced): 'grok-3' (LIVE-retired, C table lacks it) and 'grok-4'/'grok-4-fast'/'grok-4-1-fast' (C table has them, LIVE does not) \u2014 the C retired-model table is NOT in lock-step with LIVE _RETIRED_MODELS; input 10 exercises 'grok-3' only as a looks-like-xAI non-match (no table hit on either side). Also LIVE walks tts.xai.model and plugins.image_gen.xai.model slots which the C config walk does not have; those slots are left unset in every input.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_xai_retirement_py__find_retired_xai_refs both point at hermes_cli/xai_retirement.py:find_retired_xai_refs. Only one claim per function may be counted, and port__hermes_cli_xai_retirement_py__find_retired_xai_refs is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "port__hermes_cli_xai_retirement_py__find_retired_xai_refs"
 }

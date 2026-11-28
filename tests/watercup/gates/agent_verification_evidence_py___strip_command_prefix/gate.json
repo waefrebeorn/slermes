@@ -37,5 +37,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "supersedes": [
+    "real__agent_verification_evidence_py___strip_command_prefix"
+  ]
 }

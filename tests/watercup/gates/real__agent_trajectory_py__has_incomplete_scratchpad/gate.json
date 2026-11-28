@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_trajectory_has_incomplete_scratchpad",
+    "agent_trajectory_py__has_incomplete_scratchpad"
+  ]
 }

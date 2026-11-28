@@ -26,5 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "audio_container_sniff_container",
+    "tools_audio_container_py__sniff_container"
+  ]
 }

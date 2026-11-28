@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "supersedes": [
+    "agent_transports_codex_app_server_session_py___has_turn_aborted_marker"
+  ]
 }

@@ -32,5 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "supersedes": [
+    "hermes_cli_main_py___pytest_owns_live_checkout"
+  ]
 }

@@ -25,8 +25,9 @@
     "NULL"
   ],
   "notes": "Slash-command ghost-text suggestion (still-typing branch): shortest matching registry command wins; exact match and gateway-only commands excluded. Harness is a traced copy of commands_wrappers.c::cmd_get_suggestion walking the REAL C registry (linked via extra_src); twin drives the LIVE SlashCommandAutoSuggest.get_suggestion with completer=None over the same ladder. Per-command iteration emits no cup events because C's CLI_COMMAND_REGISTRY (83 names, declaration order) and LIVE's COMMANDS map (alias-inclusive, length-sorted) differ in membership/order \u2014 only the resolved remainder is the contract. DOCUMENTED DIVERGENCES (excluded inputs): prefixes where the registries resolve different shortest commands (/re, /b, /s, /t, /i, /h, /in, /lo, /memory, /learn, ...), empty word '' (LIVE would suggest from startswith(''), C returns NULL), non-slash input (LIVE falls back to history suggestions by design).",
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/commands.py does not expose get_suggestion (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "DEAD_PATH",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_commands_py__get_suggestion both point at hermes_cli/commands.py:get_suggestion. Only one claim per function may be counted, and real__hermes_cli_commands_py__get_suggestion is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/commands.py does not expose get_suggestion (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__hermes_cli_commands_py__get_suggestion"
 }
