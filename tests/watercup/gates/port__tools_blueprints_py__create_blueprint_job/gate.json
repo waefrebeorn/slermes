@@ -30,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: cron/skill_blueprints.py does not expose create_blueprint_job (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

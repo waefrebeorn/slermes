@@ -14,7 +14,8 @@
     "NULL"
   ],
   "notes": "Traced copy of skills_guard.c cli_tools_skills_guard__load_skill_ignore's per-line parse ladder, wrapped in LIVE's two-filename loop (.skillignore then .clawhubignore). Fixture files are built identically by harness and twin at $TMPDIR/wcup_skills_guard_g2 outside the traced path. Twin's B3 (empty after CRLF strip) is constant-False because Python strip() subsumes it \u2014 mirrored so event streams align. KNOWN DIVERGENCE: C keeps trailing spaces in patterns while LIVE strips both ends; control flow identical, inputs avoid trailing-space lines. The C port reads a single caller-supplied file and returns counts \u2014 it has no counterpart of LIVE's ignore() matcher closure (fnmatch/dir rules); that surface is ungated.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: tools/skills_guard.py does not expose _load_skill_ignore (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }

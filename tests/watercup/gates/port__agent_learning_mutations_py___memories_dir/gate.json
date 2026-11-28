@@ -26,6 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "returns the agent's memories directory from the live profile/XDG environment; pure only once env is injected."
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: agent/learning_mutations.py does not expose _memories_dir (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "returns the agent's memories directory from the live profile/XDG environment; pure only once env is injected."
 }

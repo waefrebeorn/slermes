@@ -30,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: tools/tts_tool.py does not expose _write_tts_response_to_file (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

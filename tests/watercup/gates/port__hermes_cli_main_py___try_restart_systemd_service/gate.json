@@ -32,5 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _try_restart_systemd_service (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

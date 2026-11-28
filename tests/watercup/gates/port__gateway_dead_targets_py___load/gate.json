@@ -26,6 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "DeadTargetRegistry instance method over live in-memory state (self._dead dict guarded by a threading lock) plus JSON persistence under the hermes home; not expressible as a pure argv call."
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: gateway/dead_targets.py does not expose _load (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "DeadTargetRegistry instance method over live in-memory state (self._dead dict guarded by a threading lock) plus JSON persistence under the hermes home; not expressible as a pure argv call."
 }

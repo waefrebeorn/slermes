@@ -14,7 +14,8 @@
     "NULL"
   ],
   "notes": "Skill-name resolver (skills_hub.c vs LIVE skills_hub.py GitHubSource._resolve_skill_name). Input encodes the frontmatter name before '|' ('-' = absent). Validity via LIVE _is_valid_skill_name; result via the shared ladder. FM names avoid non-space whitespace where the port's strip differs from Python str.strip().",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: tools/skills_hub.py does not expose _resolve_skill_name (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }

@@ -30,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_cli/foreign_sessions.py does not expose _is_wrapper_text (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

@@ -14,7 +14,8 @@
     "NULL"
   ],
   "notes": "Provider-error classification ladder + auto-continue noise strip from gateway/run.py. Cup pins rung order: empty/len/newlines/shape gates, then auth->policy->rate->connection->generic reply classes, plus noise detect/strip loop.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: gateway/run.py does not expose _looks_like_gateway_provider_error/_gateway_provider_error_reply/_strip_auto_continue_noise (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }

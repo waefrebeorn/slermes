@@ -22,5 +22,7 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_cli/onepassword_secrets_cli.py does not expose _yn (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_state.py does not expose _is_structural_corruption_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written."
 }

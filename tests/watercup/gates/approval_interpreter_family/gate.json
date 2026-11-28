@@ -14,7 +14,8 @@
     "NULL"
   ],
   "notes": "Traced C copy of approval_wrappers.c::appr_u_interpreter_family vs LIVE tools/approval.py::_interpreter_family regex ladder (11 inputs, all families + miss). KNOWN DIVERGENCE (avoided here): C matches by case-sensitive prefix/strcmp while LIVE fullmatches a regex on basename.lower(), so uppercase basenames ('Python3') and over-broad prefixes ('py2', 'python4', 'pythonx') would classify differently \u2014 real normalization gap worth a follow-up port fix.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: tools/approval.py does not expose _interpreter_family (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }

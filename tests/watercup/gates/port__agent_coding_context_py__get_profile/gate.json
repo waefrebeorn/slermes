@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "phantom: py_fn='get_profile' does not exist in agent/coding_context.py (only as a self-bound plugin method under plugins/memory/retaindb). The gate cannot resolve a live function, so it was measuring nothing; relabelled rather than counted as ported.",
-  "previous_classification": "REAL_GAP"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: agent/coding_context.py does not expose get_profile (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "phantom: py_fn='get_profile' does not exist in agent/coding_context.py (only as a self-bound plugin method under plugins/memory/retaindb). The gate cannot resolve a live function, so it was measuring nothing; relabelled rather than counted as ported."
 }

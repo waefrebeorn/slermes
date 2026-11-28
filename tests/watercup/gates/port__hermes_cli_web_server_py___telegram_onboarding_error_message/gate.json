@@ -33,5 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _telegram_onboarding_error_message (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

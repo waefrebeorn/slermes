@@ -20,7 +20,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DEAD_PATH",
   "inputs": [
     "forbidden",
     "not_found",
@@ -32,5 +32,7 @@
     "not-found",
     "forbidden "
   ],
-  "gate_note": "python has no is_dead_error_kind function; the twin gates the C predicate against the authoritative _DEAD_ERROR_KINDS frozenset."
+  "gate_note": "python has no is_dead_error_kind function; the twin gates the C predicate against the authoritative _DEAD_ERROR_KINDS frozenset.",
+  "relabel_note": "phantom py_fn: gateway/dead_targets.py does not expose is_dead_error_kind (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "PORTED"
 }

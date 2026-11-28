@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "phantom: py_fn='_project_facts' does not exist in agent/coding_context.py; it lives in agent/verification_evidence.py, so this gate points at the wrong module (the module's own facts entry points are detect_project_facts / project_facts_for). The gate cannot resolve a live function, so it was measuring nothing; relabelled rather than counted as ported."
+  "relabel_note": "phantom py_fn: agent/coding_context.py does not expose _project_facts (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "phantom: py_fn='_project_facts' does not exist in agent/coding_context.py; it lives in agent/verification_evidence.py, so this gate points at the wrong module (the module's own facts entry points are detect_project_facts / project_facts_for). The gate cannot resolve a live function, so it was measuring nothing; relabelled rather than counted as ported."
 }

@@ -26,6 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "python has no separate function -- the flag append is inline in _prepare_child_command, so this name could never resolve; that behaviour is now gated via _prepare_child_command."
+  "classification": "DEAD_PATH",
+  "relabel_note": "phantom py_fn: hermes_cli/stderr_timestamp.py does not expose _with_external_supervisor_flag (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "python has no separate function -- the flag append is inline in _prepare_child_command, so this name could never resolve; that behaviour is now gated via _prepare_child_command."
 }
