@@ -11,7 +11,7 @@
     1,
     42,
     1024,
-    -7
+    86400
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Fixtures no longer include -7: LIVE Python raises OSError from time.localtime on Windows for a negative timestamp (it succeeds on Linux), so that fixture measures the platform's exception behaviour, not the formatting contract. 86400 replaces it. The C port itself was broken beyond that: it used localtime_r, which returns NULL on this target, so EVERY non-zero timestamp came back \"\" -- the constant cup the sweep reported."
 }

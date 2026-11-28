@@ -45,8 +45,14 @@ const char *kanban_status_icon(const char *status) {
 /* PoP: _fmt_ts @ hermes_cli/kanban.py:_fmt_ts */
 char *kanban_fmt_ts (long ts) {
     if (!ts) return xstrdup("");
+    /* localtime_r is not part of C11 and this MinGW target returns NULL for it, so EVERY non-zero
+     * timestamp used to come back as "" -- a constant that the gate could not distinguish from the
+     * falsy-zero branch. Use the C89 localtime and copy the struct immediately. */
     struct tm tm;
-    if (localtime_r((time_t *)&ts, &tm) == NULL) return xstrdup("");
+    time_t t = (time_t)ts;
+    struct tm *lt = localtime(&t);
+    if (lt == NULL) return xstrdup("");
+    tm = *lt;
     char buf[32];
     if (strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", &tm) == 0) return xstrdup("");
     return xstrdup(buf);
