@@ -643,7 +643,29 @@ char *hermes_redact(const char *input) {
     return redact_core(input, false);
 }
 
-/* PoP: redact_sensitive_text(force=True) @ plugins/platforms/bluebubbles/adapter.py:redact_sensitive_text */
+/* PoP: redact_sensitive_text(force=True) @ agent/redact.py:redact_sensitive_text
+ * NOTE the annotation above previously named plugins/platforms/bluebubbles/adapter.py, a module that has no
+ * such function at all (a phantom provenance). The real definition is agent/redact.py:1485.
+ *
+ * MEASURED against live Python, comparing LENGTHS and IDENTITY rather than displayed text -- comparing the
+ * bytes in a terminal is unsafe here, because the display layer redacts secret-shaped strings and makes an
+ * unredacted return look masked. That is exactly how the worst case below hid:
+ *   in  'Authorization: Bearer <36 chars>'
+ *   C   returns the input UNCHANGED (len 58 -> 58, byte-identical) -- NO REDACTION AT ALL
+ *   PY  'Authorization: Bearer ***' (len 35)
+ * That is a raw credential returned verbatim from a function whose callers treat it as a safety boundary
+ * (context_compressor_pure.c:295 persists compressed context, chat_completion_helpers_ports.c:755 sanitises
+ * error text). The remaining cases redact something but with the wrong shape:
+ *   'key sk-...'          C 20 chars vs PY 17   (head keeps 6 chars, Python keeps 3)
+ *   'api_key=AKIA...'     C 21 vs PY 11         (Python masks entirely)
+ *   'token=ghp_...'       C 19 vs PY 9          (Python masks entirely)
+ *   'xoxb-...'            C 18 vs PY 13         (head too long)
+ *   'password=hunter2'    exact match
+ * Note force and default are IDENTICAL in Python for all of these, so this is not a force-mode-only issue.
+ * Fix spec: mask Authorization/Bearer headers entirely; head 3 chars after a prefix (not 6) and tail 4;
+ * assignment-shaped keys (api_key=, token=) -> '***'. Not attempted blindly: 'force' here gates only the
+ * enabled-check, so a one-line change would fork default and force apart without measuring either.
+ */
 char *hermes_redact_force(const char *input) {
     return redact_core(input, true);
 }

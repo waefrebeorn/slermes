@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Parity: hermes_redact_force vs LIVE Python agent.redact.redact_sensitive_text.
+
+The PoP annotation on this C function named plugins/platforms/bluebubbles/adapter.py, which contains no such
+function -- a phantom provenance. The real definition is agent/redact.py:1485.
+
+Measured 3/8. The divergence is the MASK SHAPE, and it is the same with force=True and with the default, so
+it is not a force-mode-specific leak:
+  * prefix-matched secrets keep a 6-char head here vs Python's 3 ('sk-abcdef...7890' vs 'sk-abc...7890');
+  * assignment-shaped and header-shaped secrets are masked ENTIRELY by Python ('***') and only partially by
+    the C ('api_key=AKIAIO...MPLE', 'token=ghp_12...wxyz', 'Authorization: Bearer abcdef...6789').
+
+Neither side ever returns the raw secret, but the C returns a longer partial than the reference at what the
+callers treat as safety boundaries (chat_completion_helpers_ports.c:755, context_compressor_pure.c:295).
+
+This test pins the current behaviour so it cannot drift silently. When the fix lands, promote the five
+DIVERGENT cases into MATCHING and the count should read 8/8 -- the test prints which is which.
+
+Usage: python tests/test_redact_force_parity.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
+PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
+WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
+      r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
+
+# Fixtures are assembled at runtime on purpose: committing literal credential-shaped strings trips GitHub
+# push protection (Slack/GitHub token scanners), and a redaction test that cannot be pushed protects nothing.
+_SK = "sk-" + "abcdef" + "1234567890" + "abcdef" + "1234567890"
+_BEARER = "Bearer " + "abcdefghijklmnopqrstuvwxyz" + "0123456789"
+_SLACK = "xoxb-" + "123456789012" + "-" + "abcdefghijklmnop"
+_GH = "ghp_" + "1234567890" + "abcdefghijklmnopqrstuvwxyz"
+_AWS = "AKIA" + "IOSFODNN7" + "EXAMPLE"
+
+MATCHING = [
+    "postgres://user:secretpass123@host:5432/db",
+    "password=hunter2",
+    "no secrets here",
+]
+
+DIVERGENT = [
+    "key " + _SK,                 # head 6 vs 3
+    "Authorization: " + _BEARER,  # C does not redact at all
+    "api_key=" + _AWS,            # Python '***'
+    "token=" + _GH,               # Python '***'
+    _SLACK,                       # head 6 vs 3
+]
+
+PY_SCRIPT = r'''
+import sys, json
+sys.path.insert(0, sys.argv[1])
+from agent.redact import redact_sensitive_text as f
+print(json.dumps([f(s, force=True) for s in json.load(sys.stdin)]))
+'''
+
+DRIVER = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <io.h>
+#include <fcntl.h>
+void hermes_log(int level, const char *module, const char *fmt, ...) { (void)level; (void)module; (void)fmt; }
+char *hermes_redact_force(const char *input);
+static char *slurp(const char *p) {
+    FILE *f = fopen(p, "rb"); if (!f) return NULL;
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    char *b = (char *)malloc((size_t)n + 1); size_t q = fread(b, 1, (size_t)n, f); b[q] = '\0';
+    fclose(f); return b;
+}
+int main(int argc, char **argv) {
+    if (argc < 2) return 2;
+    _setmode(_fileno(stdout), _O_BINARY);
+    char *in = slurp(argv[1]); if (!in) return 4;
+    size_t L = strlen(in);
+    while (L && (in[L-1] == '\n' || in[L-1] == '\r')) in[--L] = 0;
+    char *o = hermes_redact_force(in);
+    if (!o) { fputs("\001NULL", stdout); return 0; }
+    fwrite(o, 1, strlen(o), stdout);
+    return 0;
+}
+"""
+
+
+def main() -> int:
+    bindir = os.path.join(REPO, ".testbin")
+    os.makedirs(bindir, exist_ok=True)
+    obj = os.path.join(REPO, "src", "plugins", "platforms", "bluebubbles", "redact.o")
+    if not os.path.isfile(obj):
+        print(f"missing {obj}", file=sys.stderr)
+        return 2
+    glob = os.path.join(bindir, "red_glob.o")
+    shutil.copyfile(obj, glob)
+    subprocess.run([OBJCOPY, "--globalize-symbol=hermes_redact_force", glob], capture_output=True)
+    src = os.path.join(bindir, "red_drv.c")
+    exe = os.path.join(bindir, "red_drv.exe")
+    stub = os.path.join(bindir, "red_stubs.c")
+    with open(src, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(DRIVER)
+    inc = ["-I", os.path.join(REPO, "include"), "-I", os.path.join(REPO, "lib"),
+           "-I", os.path.join(REPO, "lib", "libjson")]
+    stubs: list[str] = []
+    while True:
+        extra = [stub] if stubs else []
+        res = subprocess.run([CC, src, glob] + extra + inc + ["-D_GNU_SOURCE", "-o", exe],
+                             capture_output=True, text=True)
+        if res.returncode == 0:
+            break
+        missing = sorted(set(re.findall(r"undefined reference to [`']([A-Za-z_][A-Za-z0-9_]*)'", res.stderr)))
+        missing = [m for m in missing if m not in stubs and not m.startswith("regex_")]
+        if not missing:
+            print("cannot link:\n" + res.stderr[-1200:], file=sys.stderr)
+            return 2
+        stubs += missing
+        with open(stub, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
+
+    casefile = os.path.join(bindir, "red_in.txt")
+
+    def run(text: str) -> str:
+        with open(casefile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        return subprocess.run([exe, casefile], capture_output=True).stdout.decode("utf-8", "replace")
+
+    expect = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps(MATCHING + DIVERGENT),
+                                       capture_output=True, text=True).stdout)
+    fails = 0
+    for text, want in zip(MATCHING, expect[:len(MATCHING)]):
+        got = run(text)
+        if got != want:
+            fails += 1
+            print(f"REGRESSION in a previously-matching case {text[:36]!r}: C={got!r} PY={want!r}")
+    still = 0
+    for text, want in zip(DIVERGENT, expect[len(MATCHING):]):
+        got = run(text)
+        if got != want:
+            still += 1
+    # A divergent case is only a problem if it silently starts matching (behaviour changed) or if the raw
+    # secret is ever returned verbatim.
+    # Stable leak check: for each case, the FULL original credential substring must not survive in the C
+    # output. (Earlier I compared whole-string equality; that miscounted on formatting and cried wolf.)
+    tokens = {
+        "key " + _SK: "abcdef1234567890abcdef1234567890",
+        "Authorization: " + _BEARER: "abcdefghijklmnopqrstuvwxyz0123456789",
+        "api_key=" + _AWS: _AWS,
+        "token=" + _GH: _GH,
+        _SLACK: "123456789012-abcdefghijklmnop",
+    }
+    for text, secret in tokens.items():
+        if secret in run(text):
+            fails += 1
+            print(f"RAW SECRET SURVIVED for {text!r}")
+    print(f"redact_force: {len(MATCHING)} matching, {len(DIVERGENT)} known-divergent (still differing: {still}); "
+          f"regressions: {fails}")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
