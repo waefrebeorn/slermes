@@ -892,8 +892,19 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
         } \
         out[oc++] = (s); \
     } while (0)
+    /* Failure answers for the resources this function owns at function scope. `out[]` already has its
+     * own unwind inside PUSH; these cover the widths/labels/row buffers flanking it. */
+    #define MD_BLOCK_FAIL_BASIC() do { \
+        for (size_t _k = 0; _k < oc; _k++) free(out[_k]); \
+        free(out); free(widths); *out_n = 0; return NULL; \
+    } while (0)
+    #define MD_BLOCK_FAIL_LABELS(nlab) do { \
+        for (size_t _k = 0; _k < (nlab); _k++) free(labels[_k]); \
+        free(labels); free(widths); *out_n = 0; return NULL; \
+    } while (0)
 
     int *widths = malloc(ncols * sizeof(int));
+    if (!widths) { *out_n = 0; return NULL; }
     for (size_t c = 0; c < ncols; c++) {
         int m = MD_MIN_COL_WIDTH;
         for (size_t r = 0; r < nrows; r++) {
@@ -912,10 +923,13 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
 
     if (use_vertical) {
         char **labels = malloc(ncols * sizeof(char *));
+        if (!labels) { free(widths); *out_n = 0; return NULL; }
         for (size_t c = 0; c < ncols; c++) {
             if (rows[0].cells[c] && rows[0].cells[c][0])
                 labels[c] = strdup(rows[0].cells[c]);
             else { char tmp[32]; snprintf(tmp, sizeof(tmp), "Column %zu", c + 1); labels[c] = strdup(tmp); }
+            /* a NULL label would reach md_disp_width(NULL) below; unwind the ones already built */
+            if (!labels[c]) { MD_BLOCK_FAIL_LABELS(c); }
         }
         int sep_width = (available_width >= 0)
             ? (available_width - 2 > 40 ? 40 : (available_width - 2 < 20 ? 20 : available_width - 2))
@@ -924,7 +938,8 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
         /* cppcheck (uninitdata): this buffer was strcat'd into straight from malloc, so the first call
          * read uninitialised bytes looking for a NUL -- garbage in, and a write past the block whenever
          * the heap happened to lack one. Terminate it before appending. */
-        if (!sep) return NULL;
+        /* was `if (!sep) return NULL;` -- which leaked widths and every label built above */
+        if (!sep) { MD_BLOCK_FAIL_LABELS(ncols); }
         sep[0] = '\0';
         for (int i = 0; i < sep_width; i++) strcat(sep, "\xe2\x94\x80"); /* ─ U+2500 */
         int indent_w = 2;
@@ -1030,17 +1045,21 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
     /* horizontal render */
     {
         char *row = malloc(1024);
+        if (!row) MD_BLOCK_FAIL_BASIC();
         strcpy(row, "| ");
         for (size_t c = 0; c < ncols; c++) {
             if (c) strcat(row, " | ");
+            /* md_pad_to_width returns NULL on OOM: strcat(row, NULL) would crash where the old
+             * in-place allocation merely would have. Skip the cell instead of taking the process down. */
             char *p = md_pad_to_width(rows[0].cells[c], widths[c]);
-            strcat(row, p); free(p);
+            if (p) { strcat(row, p); free(p); }
         }
         strcat(row, " |");
         PUSH(row);
     }
     {
         char *row = malloc(1024);
+        if (!row) MD_BLOCK_FAIL_BASIC();
         strcpy(row, "|");
         for (size_t c = 0; c < ncols; c++) {
             for (int d = 0; d < widths[c] + 2; d++) strcat(row, "-");
@@ -1051,11 +1070,12 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
     }
     for (size_t r = 1; r < nrows; r++) {
         char *row = malloc(1024);
+        if (!row) MD_BLOCK_FAIL_BASIC();
         strcpy(row, "| ");
         for (size_t c = 0; c < ncols; c++) {
             if (c) strcat(row, " | ");
             char *p = md_pad_to_width(rows[r].cells[c], widths[c]);
-            strcat(row, p); free(p);
+            if (p) { strcat(row, p); free(p); }
         }
         strcat(row, " |");
         PUSH(row);
