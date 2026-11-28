@@ -22,6 +22,7 @@
 
 #include "hermes_redact.h"
 #include "hermes_json.h"
+#include "noc_w8_imagetoken_c457d3.h"
 #include "libregex/hermes_regex.h"
 #include "provider_metadata.h"  /* get_model_context_length() */
 
@@ -608,8 +609,17 @@ char *cc_content_text_for_contains(const json_t *content) {
 /* PoP: cc_content_length_for_budget @ agent/context_compressor.py:_content_length_for_budget */
 int cc_content_length_for_budget(const json_t *raw_content) {
     if (!raw_content) return 0;
+    /* LIVE Python uses len(str(raw_content or "")): a JSON null becomes the empty string, so it
+     * contributes 0. Serializing it would say "null" and charge 4 characters. */
+    if (raw_content->type == JSON_NULL) return 0;
     if (raw_content->type == JSON_STRING) return (int)strlen(raw_content->str_val);
     if (raw_content->type != JSON_ARRAY) {
+        /* KNOWN DIVERGENCE, not fixed: Python measures len(str(raw_content or "")) -- the REPR -- for
+         * anything that is neither a string nor a list. A dict {"a": 1} therefore costs 8 there
+         * ("{'a': 1}", single quotes and ", "/": " separators) and 7 here (compact JSON). Reproducing
+         * CPython's repr is a whole formatter for a path that real message content never takes (content
+         * is a string or a parts list), so this is documented instead of half-implemented. Everything
+         * above -- strings, text parts, image parts, null -- matches Python exactly. */
         char *s = json_serialize(raw_content);
         int r = s ? (int)strlen(s) : 0;
         free(s);
@@ -626,7 +636,17 @@ int cc_content_length_for_budget(const json_t *raw_content) {
         int is_img = 0;
         for (size_t k = 0; k < cc_num_image_part_types; k++)
             if (strcmp(ptype, cc_image_part_types[k]) == 0) { is_img = 1; break; }
-        if (is_img) total += CC_IMAGE_CHAR_EQUIVALENT;
+        if (is_img) {
+            /* LIVE Python: current_image_token_cost() * _CHARS_PER_TOKEN -- a LEARNED per-image price,
+             * not a constant. The old CC_IMAGE_CHAR_EQUIVALENT was 6400 while the live product is
+             * 1500 * 4 = 6000, so every image over-counted its budget by 400 chars and compaction
+             * triggered earlier than Python intends -- and the gap would widen as learning updates the
+             * cost. The ported accessor carries the same DEFAULT_COST as Python (1500). */
+            json_t *_ic = w8_imagetoken_c457d3_current(NULL);
+            double _per = (_ic && _ic->type == JSON_NUMBER) ? _ic->num_val : 1500.0;
+            total += (int)(_per * CC_CHARS_PER_TOKEN);
+            if (_ic) json_free(_ic);
+        }
         else total += (int)strlen(json_get_str(p, "text", ""));
     }
     return total;
