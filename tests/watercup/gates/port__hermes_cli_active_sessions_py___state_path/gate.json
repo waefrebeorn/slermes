@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "acs_state_path",
+  "c_fn": "acs_state_path_at",
   "py_module": "hermes_cli/active_sessions.py",
   "py_fn": "_state_path",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_ve214vt3.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_gnr_8lhw.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_5sbzcxe1.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_vctzghe8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_o08gnezt.txt"
+    "C:/Users/x",
+    "/tmp/x",
+    "/",
+    "C:/a/b c",
+    "/tmp/trailing/",
+    "relative/dir",
+    "",
+    "C:/Users/x/"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,5 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "relabel_note": "measured MISMATCH, and the port was genuinely wrong: it joined '<home>/state', while python uses <home>/runtime -- a DIFFERENT directory, so the C registry could never be read by anything expecting the reference file. It also took no argument at all (env-only), so no fixture could drive it. Fixed the directory, added the explicit-home entry point the reference already has, and gated it. Separator policy: the C joins with '/' and the twin renders as_posix(), so the gate measures the join; rewriting caller-supplied backslashes to match str(Path) on Windows is a separate decision, recorded as a gap rather than silently baked in.",
+  "previous_classification": "REAL_GAP"
 }

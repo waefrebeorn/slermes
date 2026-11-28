@@ -1,32 +1,23 @@
-/* gate: port__hermes_cli_active_sessions_py___state_path — traced copy of acs_state_path (charptr_noargs) */
+/* gate: _state_path(registry_home) -> Path("active_sessions.json").
+ *
+ * Separator policy: the C joins with forward slashes throughout, so the twin renders with as_posix()
+ * and fixtures carry forward-slash homes. That measures the JOIN and the runtime/ directory, which is
+ * what the port decides, instead of os.sep. A str(Path) rendering with backslashes would additionally
+ * require the C to rewrite the caller's own separators -- a separate decision, documented as a gap.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern char * acs_state_path(void);
-
+char *acs_state_path_at(const char *registry_home);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s acs_state_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("acs_state_path");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = acs_state_path();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%p", (void*)&result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("acs_state_path");
+        WCUP_BEGIN("gate");
+        char *r = acs_state_path_at(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\n", cup);
+        WCUP_END("gate");
+        if (r) free(r);
     }
     return 0;
 }

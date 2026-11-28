@@ -18,31 +18,59 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-static char *state_dir(void) {
-    const char *h = getenv("HERMES_HOME");
+/* python: _registry_home() / "runtime" / "<file>", where _registry_home() is Path(registry_home)
+ * when one is passed and Path(get_hermes_home()) otherwise.
+ *
+ * This used to join "$HERMES_HOME/state" -- a DIFFERENT directory from the one the reference writes,
+ * so the C's active-session registry could never be read by anything expecting python's file. Fixed to
+ * "runtime" and given the explicit-home entry point the reference has (acs_*_path_at), because the
+ * original took no argument at all and was therefore impossible to gate from argv.
+ *
+ * Fallback base: get_hermes_home() is LOCALAPPDATA/hermes on this host, ~/.hermes elsewhere. */
+static char *hermes_runtime_dir(const char *registry_home) {
     char *out = NULL;
-    if (h && *h) asprintf(&out, "%s/state", h);
-    else asprintf(&out, "%s/.hermes/state", getenv("HOME") ? getenv("HOME") : ".");
+    if (registry_home) {
+        /* Path("") is ".", and pathlib DROPS the "." when joining, so an empty home yields a bare
+         * "runtime". pathlib also collapses trailing separators (but keeps a bare "/"). */
+        if (!*registry_home) return strdup("runtime");
+        size_t n = strlen(registry_home);
+        while (n > 1 && registry_home[n-1] == '/') n--;
+        if (n == 1 && registry_home[0] == '/') return strdup("/runtime");
+        asprintf(&out, "%.*s/runtime", (int)n, registry_home);
+        return out;
+    }
+    const char *h = getenv("HERMES_HOME");
+    if (h && *h) { asprintf(&out, "%s/runtime", h); return out; }
+#ifdef _WIN32
+    const char *la = getenv("LOCALAPPDATA");
+    if (la && *la) { asprintf(&out, "%s/hermes/runtime", la); return out; }
+#endif
+    const char *home = getenv("HOME");
+    asprintf(&out, "%s/.hermes/runtime", home && *home ? home : ".");
     return out;
 }
 
 /* PoP: acs_state_path @ hermes_cli/active_sessions.py:_state_path */
-char *acs_state_path(void) {
-    char *d = state_dir();
+char *acs_state_path_at(const char *registry_home) {
+    char *d = hermes_runtime_dir(registry_home);
     char *out = NULL;
     asprintf(&out, "%s/active_sessions.json", d);
     free(d);
     return out;
 }
 
+char *acs_state_path(void) { return acs_state_path_at(NULL); }
+
 /* PoP: acs_lock_path @ hermes_cli/active_sessions.py:_lock_path */
-char *acs_lock_path(void) {
-    char *d = state_dir();
+char *acs_lock_path_at(const char *registry_home) {
+    char *d = hermes_runtime_dir(registry_home);
     char *out = NULL;
     asprintf(&out, "%s/active_sessions.lock", d);
     free(d);
     return out;
 }
+
+char *acs_lock_path(void) { return acs_lock_path_at(NULL); }
 
 /* PoP: acs_init @ hermes_cli/active_sessions.py:__init__ */
 char *acs_init(const char *path) {
