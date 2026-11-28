@@ -7,6 +7,8 @@
  * PoP annotations link each C function to its Python counterpart.
  */
 
+/* shlex.quote port (gated 20/20). */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "checkpoint_manager.h"
@@ -408,8 +410,12 @@ static void cm_drop_oversize(tool_checkpoint_mgr_t *self,
     for (int i = 0; i < npaths; i += 200) {
         char cmd[MAX_PATH * 8];
         int off = snprintf(cmd, sizeof(cmd), "rm --cached --quiet --");
-        for (int j = i; j < i + 200 && j < npaths; j++)
-            off += snprintf(cmd + off, sizeof(cmd) - off, " '%s'", paths + j * MAX_PATH);
+        for (int j = i; j < i + 200 && j < npaths; j++) {
+            /* '%s' breaks on a path containing an apostrophe, and the path is user content */
+            char *qp = hcsstuck_shlex_quote(paths + j * MAX_PATH);
+            off += snprintf(cmd + off, sizeof(cmd) - off, " %s", qp ? qp : "");
+            free(qp);
+        }
         run_git_idx(shadow_repo, working_dir, index_file, cmd, NULL, 0);
     }
 }
@@ -447,12 +453,17 @@ static void cm_prune(tool_checkpoint_mgr_t *self,
         if (run_git_idx(shadow_repo, working_dir, NULL, log_cmd, out2, sizeof(out2)))
             snprintf(msg, sizeof(msg), "%s", out2);
         msg[strcspn(msg, "\n")] = '\0';
+        /* msg is the previous commit's subject line: arbitrary text, and unquoted it reaches the
+         * shell. A subject containing ';' ran a second command inside the checkpoint store. */
+        char *qmsg = hcsstuck_shlex_quote(msg);
+        const char *qm = qmsg ? qmsg : "''";
         if (new_parent)
             snprintf(commit_cmd, sizeof(commit_cmd),
-                     "commit-tree %s -p %s -m %s --no-gpg-sign", out2, new_parent, msg);
+                     "commit-tree %s -p %s -m %s --no-gpg-sign", out2, new_parent, qm);
         else
             snprintf(commit_cmd, sizeof(commit_cmd),
-                     "commit-tree %s -m %s --no-gpg-sign", out2, msg);
+                     "commit-tree %s -m %s --no-gpg-sign", out2, qm);
+        free(qmsg);
         if (!run_git_idx(shadow_repo, working_dir, NULL, commit_cmd, out2, sizeof(out2))) return;
         out2[strcspn(out2, "\n")] = '\0';
         new_parent = strdup(out2);
