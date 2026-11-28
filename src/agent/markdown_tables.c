@@ -877,8 +877,15 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
 {
     char **out = NULL;
     size_t oc = 0, ocap = 0;
+    /* cppcheck memleakOnRealloc: grew `out` in place, so a failed resize lost the array and the next
+     * line wrote through NULL, leaking every rendered line so far. */
     #define PUSH(s) do { \
-        if (oc + 1 > ocap) { ocap = ocap ? ocap*2 : 8; out = realloc(out, ocap*sizeof(char*)); } \
+        if (oc + 1 > ocap) { \
+            size_t _nc = ocap ? ocap*2 : 8; \
+            char **_g = realloc(out, _nc*sizeof(char*)); \
+            if (!_g) { for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); free(s); *out_n = 0; return NULL; } \
+            out = _g; ocap = _nc; \
+        } \
         out[oc++] = (s); \
     } while (0)
 
@@ -940,7 +947,17 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
                 char **words = NULL; size_t wc = 0, wcap = 0;
                 char *tk = strtok(vcopy, " ");
                 while (tk) {
-                    if (wc+1 > wcap) { wcap = wcap?wcap*2:8; words = realloc(words, wcap*sizeof(char*)); }
+                    if (wc+1 > wcap) {
+                        size_t _nc = wcap ? wcap*2 : 8;
+                        char **_g = realloc(words, _nc*sizeof(char*));
+                        /* cppcheck memleakOnRealloc: same in-place growth; unwind the words already
+                         * copied plus the working copy this function owns. */
+                        if (!_g) {
+                            for (size_t _k = 0; _k < wc; _k++) free(words[_k]);
+                            free(words); free(vcopy); return NULL;   /* cl is not allocated yet here */
+                        }
+                        words = _g; wcap = _nc;
+                    }
                     words[wc++] = strdup(tk); tk = strtok(NULL, " ");
                 }
                 /* greedy wrap at `budget`, returns NULL-terminated array + count */
@@ -956,7 +973,18 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
                         } else if (clw + 1 + ww <= budget) {
                             strcat(cl, " "); strcat(cl, words[wi]); clw += 1 + ww;
                         } else {
-                            if (wn+1 > 0) { wrapped = realloc(wrapped, (wn+1)*sizeof(char*)); }
+                            {
+                                /* cppcheck memleakOnRealloc: in-place growth of the wrap accumulator */
+                                char **_g = realloc(wrapped, (wn + 1) * sizeof(char *));
+                                if (!_g) {
+                                    for (size_t _k = 0; _k < wn; _k++) free(wrapped[_k]);
+                                    free(wrapped); free(cl);
+                                    for (size_t _k = 0; _k < wc; _k++) free(words[_k]);
+                                    free(words); free(vcopy);
+                                    return NULL;
+                                }
+                                wrapped = _g;
+                            }
                             wrapped[wn++] = cl;
                             budget = cont_budget;
                             if (ww <= budget) { cl = malloc(1024); strcpy(cl, words[wi]); clw = ww; }
@@ -1060,8 +1088,15 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
 
     char **out = NULL;
     size_t oc = 0, ocap = 0;
+    /* cppcheck memleakOnRealloc: in-place growth of the output array; on failure every rendered line
+     * collected so far and the incoming one would leak while the next line wrote through NULL. */
     #define OUT_PUSH(s) do { \
-        if (oc + 1 > ocap) { ocap = ocap ? ocap*2 : 16; out = realloc(out, ocap*sizeof(char*)); } \
+        if (oc + 1 > ocap) { \
+            size_t _nc = ocap ? ocap*2 : 16; \
+            char **_g = realloc(out, _nc*sizeof(char*)); \
+            if (!_g) { for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); free(s); return NULL; } \
+            out = _g; ocap = _nc; \
+        } \
         out[oc++] = (s); \
     } while (0)
 
@@ -1074,7 +1109,18 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
             size_t j = i + 2;
             while (j < n && strchr(lines[j], '|') && lines[j][0] != '\0') {
                 if (md_is_table_divider(lines[j])) { j++; continue; }
-                if (bc + 1 > bcap) { bcap = bcap ? bcap*2 : 4; body = realloc(body, bcap*sizeof(md_row_t)); }
+                if (bc + 1 > bcap) {
+                    size_t _nc = bcap ? bcap*2 : 4;
+                    md_row_t *_g = realloc(body, _nc*sizeof(md_row_t));
+                    /* cppcheck memleakOnRealloc: the previous rows were lost on failure and body[bc]
+                     * was then written through NULL. Free what was parsed and give up on this table. */
+                    if (!_g) {
+                        for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]);
+                        free(body);
+                        return NULL;   /* grid is not in scope at this point */
+                    }
+                    body = _g; bcap = _nc;
+                }
                 body[bc++] = md_split_table_row(lines[j]);
                 j++;
             }
