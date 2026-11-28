@@ -112,7 +112,9 @@ static char *ss3_fmt(const char *fmt, ...) {
     va_copy(ap2, ap);
     int n = vsnprintf(NULL, 0, fmt, ap);
     va_end(ap);
-    if (n < 0) return ss3_strdup("");
+    /* cppcheck (va_end_missing): the early return below left ap2 unclosed, which is undefined behaviour
+     * for the caller's argument list. Keep the copy closed on every path. */
+    if (n < 0) { va_end(ap2); return ss3_strdup(""); }
     char *buf = malloc((size_t)n + 1);
     if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
     va_end(ap2);

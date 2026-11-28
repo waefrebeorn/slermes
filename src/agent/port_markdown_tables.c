@@ -190,6 +190,11 @@ static char **md_render_block(md_row_t *rows, size_t nrows, size_t ncols,
             ? (available_width - 2 > 40 ? 40 : (available_width - 2 < 20 ? 20 : available_width - 2))
             : 30;
         char *sep = malloc((size_t)sep_width * 3 + 1);
+        /* cppcheck (uninitdata): this buffer was strcat'd into straight from malloc, so the first call
+         * read uninitialised bytes looking for a NUL -- garbage in, and a write past the block whenever
+         * the heap happened to lack one. Terminate it before appending. */
+        if (!sep) return NULL;
+        sep[0] = '\0';
         for (int i = 0; i < sep_width; i++) strcat(sep, "\xe2\x94\x80"); /* ─ U+2500 */
         int indent_w = 2;
 

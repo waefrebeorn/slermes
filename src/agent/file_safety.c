@@ -622,7 +622,12 @@ static const char *resolve_active_profile_name(void) {
             name_buf[nlen] = '\0';
             return name_buf;
         }
-        return name_start;
+        /* cppcheck (returnDanglingLifetime): name_start points INTO the caller's local r_home[PATH_MAX],
+         * so returning it handed back a pointer to a dead stack frame. Copy into static storage the same
+         * way the branch above does. */
+        static char tail_buf[PATH_MAX];
+        hermes_strlcpy(tail_buf, name_start, sizeof tail_buf - 1);
+        return tail_buf;
     }
     return "default";
 }
