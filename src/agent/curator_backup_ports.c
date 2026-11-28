@@ -5,6 +5,9 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
+/* shlex.quote port (gated 20/20): these build rm/cp/mv for system(), so an unquoted
+ * path with a space deletes or moves the wrong tree. */
+#include "noc_w5_hermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -218,8 +221,9 @@ char *cub_prune_old(const char *backups_dir, long keep) {
         char *mf = NULL;
         asprintf(&mf, "%s/manifest.json", path);
         if (access(mf, F_OK) == 0) {
-            char *cmd = NULL;
-            asprintf(&cmd, "rm -rf %s", path);
+            char *cmd = NULL, *qpath = hcsstuck_shlex_quote(path);
+            asprintf(&cmd, "rm -rf %s", qpath ? qpath : "");
+            free(qpath);
             if (cmd) { system(cmd); free(cmd); }
             size_t need = len + strlen(names[i]) + 8;
             if (need > cap) {
@@ -357,8 +361,9 @@ int cub_restore_cron_skill_links(const char *snap_dir) {
     asprintf(&src, "%s/cron-jobs.json", snap_dir);
     char *dst = cub_cron_jobs_file();
     if (access(src, F_OK) == 0 && access(dst, F_OK) != 0) {
-        char *cmd = NULL;
-        asprintf(&cmd, "cp %s %s", src, dst);
+        char *cmd = NULL, *qsrc = hcsstuck_shlex_quote(src), *qdst = hcsstuck_shlex_quote(dst);
+        asprintf(&cmd, "cp %s %s", qsrc ? qsrc : "", qdst ? qdst : "");
+        free(qsrc); free(qdst);
         if (cmd) { system(cmd); free(cmd); }
     }
     free(src);
@@ -373,8 +378,13 @@ char *cub_rollback(const char *backup_id) {
     if (!snap) return strdup("{\"success\": false, \"error\": \"no backup\"}");
     char *skills = cub_skills_dir();
     char *cmd = NULL;
-    asprintf(&cmd, "rm -rf %s && cp -a %s/skills %s 2>/dev/null",
-             skills, snap, skills);
+    /* three expansions of two paths; the quoted base stays valid when "/skills" is appended */
+    {
+        char *qsk = hcsstuck_shlex_quote(skills), *qsn = hcsstuck_shlex_quote(snap);
+        asprintf(&cmd, "rm -rf %s && cp -a %s/skills %s 2>/dev/null",
+                 qsk ? qsk : "", qsn ? qsn : "", qsk ? qsk : "");
+        free(qsk); free(qsn);
+    }
     int rc = system(cmd);
     free(cmd);
     cub_restore_cron_skill_links(snap);
@@ -447,8 +457,9 @@ char *cub_unstage(unstage_move_t *moved, int n_moves) {
         /* Clear whatever the failed extract created at orig */
         if (orig_is_dir && !orig_is_symlink) {
             /* rmtree equivalent: use system rm -rf */
-            char *cmd = NULL;
-            asprintf(&cmd, "rm -rf %s", orig);
+            char *cmd = NULL, *qorig = hcsstuck_shlex_quote(orig);
+            asprintf(&cmd, "rm -rf %s", qorig ? qorig : "");
+            free(qorig);
             if (cmd) { system(cmd); free(cmd); }
         } else if (orig_is_symlink || stat(orig, &st) == 0) {
             /* unlink equivalent */
@@ -457,8 +468,9 @@ char *cub_unstage(unstage_move_t *moved, int n_moves) {
 
         /* Move the staged copy back to orig */
         /* shutil.move(str(dest), str(orig)) */
-        char *cmd = NULL;
-        asprintf(&cmd, "mv %s %s", dest, orig);
+        char *cmd = NULL, *qdest = hcsstuck_shlex_quote(dest), *qorig2 = hcsstuck_shlex_quote(orig);
+        asprintf(&cmd, "mv %s %s", qdest ? qdest : "", qorig2 ? qorig2 : "");
+        free(qdest); free(qorig2);
         if (cmd) {
             int rc = system(cmd);
             free(cmd);
