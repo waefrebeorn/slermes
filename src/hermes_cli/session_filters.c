@@ -52,19 +52,51 @@ int hermes_cli_session_filters_parse_point_in_time(const char *arg) {
     return 0;
 }
 
-/* PoP: hermes_cli_session_filters_format_epoch @ hermes_cli/session_filters.py:format_epoch */
-int hermes_cli_session_filters_format_epoch(const char *arg) {
-    /* Python: "-" if ts is None; else fromtimestamp(ts).strftime(
-     * "%Y-%m-%d %H:%M"). Arg = epoch seconds (or empty). */
-    if (!arg || !*arg || strcmp(arg, "None") == 0) { printf("-\n"); return 0; }
-    long long ts = strtoll(arg, NULL, 10);
-    time_t t = (time_t)ts;
+/* PoP: hermes_cli_session_filters_format_epoch @ hermes_cli/session_filters.py:format_epoch
+ *
+ * python: "-" when coerce_epoch(ts) is None, else fromtimestamp(ts).strftime("%Y-%m-%d %H:%M").
+ *
+ * coerce_epoch (hermes_cli/timefmt.py) is not a plain atof: None and "" mean unset, a non-numeric
+ * value is treated as corrupt, and anything outside EPOCH_MIN..EPOCH_MAX (0.0 .. 4.2e9) is refused --
+ * NaN falls out of that range test automatically. The old body printed the answer and always returned
+ * 0, so no cup could ever distinguish a right answer from a wrong one, and it had no range check at
+ * all: -5 rendered as 1969-12-31 where python says "-".
+ *
+ * No C caller used the old int return (checked: the only reference was this definition), so it now
+ * returns the owned string. Local time on both sides (fromtimestamp / localtime_r), so the gate is
+ * timezone-neutral on one host. */
+char *hermes_cli_session_filters_format_epoch(const char *value) {
+    if (!value) return strdup("-");
+    const char *b = value;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+    size_t n = strlen(b);
+    if (n == 0) return strdup("-");
+    char tmp[128];
+    if (n >= sizeof tmp) return strdup("-");
+    memcpy(tmp, b, n + 1);
+    while (n > 0 && (tmp[n-1] == ' ' || tmp[n-1] == '\t' || tmp[n-1] == '\n' ||
+                     tmp[n-1] == '\r' || tmp[n-1] == '\f' || tmp[n-1] == '\v')) tmp[--n] = '\0';
+    if (n == 0) return strdup("-");
+    if (strchr(tmp, 'x') || strchr(tmp, 'X')) return strdup("-");   /* float() refuses hex, strtod does not */
+
+    char *endp = NULL;
+    double ts = strtod(tmp, &endp);
+    if (endp == tmp || (endp && *endp != '\0')) return strdup("-");  /* ValueError -> nan -> out of range */
+    if (!(ts >= 0.0 && ts <= 4200000000.0)) return strdup("-");       /* EPOCH_MIN..EPOCH_MAX, NaN-safe */
+
+    time_t t = (time_t)ts;                 /* fromtimestamp truncates the fraction the same way */
     struct tm tmv;
-    if (!localtime_r(&t, &tmv)) { printf("-\n"); return 0; }
-    printf("%04d-%02d-%02d %02d:%02d\n",
-           tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday,
-           tmv.tm_hour, tmv.tm_min);
-    return 0;
+#ifdef _WIN32
+    struct tm *lt = localtime(&t);
+    if (!lt) return strdup("-");
+    tmv = *lt;
+#else
+    if (!localtime_r(&t, &tmv)) return strdup("-");
+#endif
+    char *out = NULL;
+    asprintf(&out, "%04d-%02d-%02d %02d:%02d",
+             tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday, tmv.tm_hour, tmv.tm_min);
+    return out ? out : strdup("-");
 }
 
 /* PoP: hermes_cli_session_filters_build_prune_filters @ hermes_cli/session_filters.py:build_prune_filters */

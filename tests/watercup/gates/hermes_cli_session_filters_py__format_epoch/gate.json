@@ -7,11 +7,19 @@
   "py_module": "hermes_cli/session_filters.py",
   "py_fn": "format_epoch",
   "inputs": [
-    0.0,
-    1.5,
-    3.14159,
-    1024.0,
-    -2.5
+    "0",
+    "1",
+    "1700000000",
+    "1700000000.9",
+    "-5",
+    "",
+    "hello",
+    "4200000000",
+    "4200000001",
+    "0x10",
+    "None",
+    " 1700000000 ",
+    "1e9"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body."
+  "classification": "PORTED",
+  "relabel_note": "measured MISMATCH: print-stub (prints the answer, returns 0) AND no range check at all, so -5 rendered as 1969-12-31 where python returns '-'. Now returns the owned string and enforces coerce_epoch's EPOCH_MIN..EPOCH_MAX and strict-float rules; local time on both sides.",
+  "previous_classification": "REAL_GAP"
 }

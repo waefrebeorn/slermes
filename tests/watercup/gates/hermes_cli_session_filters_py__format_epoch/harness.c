@@ -1,25 +1,18 @@
-/* gate: hermes_cli_session_filters_py__format_epoch — traced copy of hermes_cli_session_filters_format_epoch */
+/* gate: format_epoch(ts) -> "%Y-%m-%d %H:%M" or "-".
+ * Both sides use local time, so the gate is timezone-neutral on a single host. */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
-
-extern int hermes_cli_session_filters_format_epoch(const char *input);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("hermes_cli_session_filters_format_epoch");
-    int result = hermes_cli_session_filters_format_epoch(input);
-    WCUP_VALINT(result);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("hermes_cli_session_filters_format_epoch");
-}
-
+char *hermes_cli_session_filters_format_epoch(const char *value);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hermes_cli_session_filters_format_epoch <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("gate");
+        char *r = hermes_cli_session_filters_format_epoch(argv[i]);
+        WCUP_VALSTR(r ? r : "-");
+        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\n", cup);
+        WCUP_END("gate");
+        if (r) free(r);
     }
     return 0;
 }
