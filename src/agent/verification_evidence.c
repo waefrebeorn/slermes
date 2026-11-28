@@ -114,7 +114,25 @@ char ***verify_split_segments(const char *command, int *out_count, int **out_len
             int tn; char **toks = shell_tokenize(p + seg_start, &tn);
             p[seg_end] = tmp;
             if (toks && tn > 0) {
-                if (n >= cap) { cap = cap?cap*2:8; segs = (char***)realloc(segs, cap*sizeof(char**)); }
+                if (n >= cap) {
+                    int ncap = cap ? cap * 2 : 8;
+                    char ***grown = (char ***)realloc(segs, (size_t)ncap * sizeof(char **));
+                    /* cppcheck memleakOnRealloc: a failed resize lost the array and the next line wrote
+                     * through NULL, leaking the segments already collected and this token list. */
+                    if (!grown) {
+                        free_tokens(toks, tn);
+                        for (int k = 0; k < n; k++) {
+                            int cnt = 0;
+                            while (segs[k][cnt]) cnt++;
+                            free_tokens(segs[k], cnt);
+                        }
+                        free(segs);
+                        free(work);
+                        *out_count = 0; *out_lens = NULL;
+                        return NULL;
+                    }
+                    segs = grown; cap = ncap;
+                }
                 segs[n] = toks; n++;
             } else free_tokens(toks, tn);
         }
@@ -162,7 +180,20 @@ char **verify_canonical_tokens(const char *canonical, int *out_count) {
         if (raw[i][0] == '\0') continue;
         char *ct = verify_clean_token(raw[i]);
         if (!ct) continue;
-        out = (char**)realloc(out, (m+1)*sizeof(char*));
+        {
+            /* cppcheck memleakOnRealloc: failed resize lost `out` and then wrote through NULL, leaking
+             * the cleaned tokens already collected plus this one and the raw list. */
+            char **grown = (char **)realloc(out, (size_t)(m + 1) * sizeof(char *));
+            if (!grown) {
+                free(ct);
+                for (int k = 0; k < m; k++) free(out[k]);
+                free(out);
+                free_tokens(raw, n);
+                *out_count = 0;
+                return NULL;
+            }
+            out = grown;
+        }
         out[m++] = ct;
     }
     free_tokens(raw, n);
@@ -205,10 +236,31 @@ char ***verify_equivalent_needles(char **needle, int m, int *out_count, int **ou
     char ***out = NULL;
     int cap = 0, n = 0;
     int *lens = NULL;
-    /* push a copy of `copy[0..cn)` as a new needle */
+    /* push a copy of `copy[0..cn)` as a new needle.
+     * cppcheck (memleakOnRealloc x2 per use): the growth grew TWO arrays in one statement, so a failed
+     * resize lost whichever block failed AND left a NULL that the next two lines wrote through, leaking
+     * every needle already built. Grow through temporaries and unwind through the function's contract. */
+    #define VE_NEEDLES_UNWIND() do { \
+        for (int _k = 0; _k < n; _k++) { \
+            for (int _j = 0; out[_k][_j]; _j++) free(out[_k][_j]); \
+            free(out[_k]); \
+        } \
+        free(out); free(lens); *out_count = 0; if (out_lens) *out_lens = NULL; return NULL; \
+    } while (0)
     #define PUSH_N(copy, cn) do { \
-        if (n >= cap) { cap = cap?cap*2:8; out=(char***)realloc(out,cap*sizeof(char**)); lens=(int*)realloc(lens,cap*sizeof(int)); } \
+        if (n >= cap) { \
+            int _ncap = cap ? cap*2 : 8; \
+            char ***_nout = (char***)realloc(out, (size_t)_ncap*sizeof(char**)); \
+            int *_nlens = (int*)realloc(lens, (size_t)_ncap*sizeof(int)); \
+            if (!_nout || !_nlens) { \
+                if (_nout) out = _nout; \
+                if (_nlens) lens = _nlens; \
+                VE_NEEDLES_UNWIND(); \
+            } \
+            out = _nout; lens = _nlens; cap = _ncap; \
+        } \
         char **cp = (char**)malloc(((cn)+1)*sizeof(char*)); \
+        if (!cp) VE_NEEDLES_UNWIND(); \
         for (int _i=0;_i<(cn);_i++) cp[_i]=xstrdup((copy)[_i]); \
         cp[cn]=NULL; \
         out[n]=cp; lens[n]=(cn); n++; \
