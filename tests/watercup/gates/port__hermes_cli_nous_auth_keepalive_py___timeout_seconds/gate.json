@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_nous_auth_keepalive_py___timeout_seconds"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "5/5 MATCH LIVE Python after both sides agreed on \"%.17g\". NOT COVERED by this gate: the None/invalid branch (env HERMES_NOUS_TIMEOUT_SECONDS, else 15.0) -- every fixture is a finite number, and the runner's null literal gets coerced to 0 by the shared twin runtime, so that limb needs a coercion change upstream before it can be measured."
 }

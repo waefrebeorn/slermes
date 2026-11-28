@@ -17,15 +17,15 @@ int hermes_cli_nous_auth_keepalive_u_timeout_seconds(const char *arg) {
     if (arg && *arg && strcmp(arg, "None") != 0) {
         char *end = NULL;
         double v = strtod(arg, &end);
-        if (end != arg && end && *end == '\0') { printf("%.6g\n", v); return 0; }
+        if (end != arg && end && *end == '\0') { printf("%.17g\n", v); return 0; }
     }
     const char *env = getenv("HERMES_NOUS_TIMEOUT_SECONDS");
     if (env && *env) {
         char *end = NULL;
         double v = strtod(env, &end);
-        if (end != env && end && *end == '\0') { printf("%.6g\n", v); return 0; }
+        if (end != env && end && *end == '\0') { printf("%.17g\n", v); return 0; }
     }
-    printf("15\n");
+    printf("%.17g\n", 15.0);
     return 0;
 }
 
