@@ -1115,16 +1115,21 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
     size_t n = 1;
     for (const char *p = text; *p; p++) if (*p == '\n') n++;
     char **lines = malloc(n * sizeof(char *));
+    if (!lines) return NULL;
     size_t li = 0;
     const char *start = text;
     for (size_t i = 0; text[i]; i++) {
         if (text[i] == '\n') {
             size_t l = (size_t)(&text[i] - start);
-            char *cpy = malloc(l + 1); memcpy(cpy, start, l); cpy[l] = '\0';
+            char *cpy = malloc(l + 1);
+            if (!cpy) { for (size_t _k = 0; _k < li; _k++) free(lines[_k]); free(lines); return NULL; }
+            memcpy(cpy, start, l); cpy[l] = '\0';
             lines[li++] = cpy; start = text + i + 1;
         }
     }
-    { size_t l = strlen(start); char *cpy = malloc(l + 1); memcpy(cpy, start, l); cpy[l] = '\0'; lines[li++] = cpy; }
+    { size_t l = strlen(start); char *cpy = malloc(l + 1);
+      if (!cpy) { for (size_t _k = 0; _k < li; _k++) free(lines[_k]); free(lines); return NULL; }
+      memcpy(cpy, start, l); cpy[l] = '\0'; lines[li++] = cpy; }
     n = li;
 
     char **out = NULL;
@@ -1135,10 +1140,17 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
         if (oc + 1 > ocap) { \
             size_t _nc = ocap ? ocap*2 : 16; \
             char **_g = realloc(out, _nc*sizeof(char*)); \
-            if (!_g) { for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); free(s); return NULL; } \
+            if (!_g) { for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); free(s); \
+                       for (size_t _k = 0; _k < n; _k++) free(lines[_k]); free(lines); return NULL; } \
             out = _g; ocap = _nc; \
         } \
         out[oc++] = (s); \
+    } while (0)
+    /* every failure below also owns the split lines + whatever was rendered */
+    #define REALIGN_FAIL() do { \
+        for (size_t _k = 0; _k < oc; _k++) free(out[_k]); free(out); \
+        for (size_t _k = 0; _k < n; _k++) free(lines[_k]); free(lines); \
+        return NULL; \
     } while (0)
 
     size_t i = 0;
@@ -1158,7 +1170,8 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
                     if (!_g) {
                         for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]);
                         free(body);
-                        return NULL;   /* grid is not in scope at this point */
+                        md_row_free(&header);
+                        REALIGN_FAIL();   /* lines[] and out[] were leaking here before */
                     }
                     body = _g; bcap = _nc;
                 }
@@ -1169,11 +1182,22 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
             for (size_t b = 0; b < bc; b++) if (body[b].n > ncols) ncols = body[b].n;
 
             md_row_t *grid = malloc((bc + 1) * sizeof(md_row_t));
+            if (!grid) {
+                for (size_t _k = 0; _k < bc; _k++) md_row_free(&body[_k]);
+                free(body); md_row_free(&header);
+                REALIGN_FAIL();
+            }
             grid[0] = header;
             for (size_t b = 0; b < bc; b++) grid[b + 1] = body[b];
             for (size_t r = 0; r < bc + 1; r++) {
                 if (grid[r].n < ncols) {
                     char **nr = malloc((ncols + 1) * sizeof(char *));
+                    if (!nr) {
+                        /* grid owns every row at this point (body is only the shell array) */
+                        for (size_t _k = 0; _k < bc + 1; _k++) md_row_free(&grid[_k]);
+                        free(grid); free(body);
+                        REALIGN_FAIL();
+                    }
                     for (size_t c = 0; c < grid[r].n; c++) nr[c] = grid[r].cells[c];
                     for (size_t c = grid[r].n; c < ncols; c++) nr[c] = strdup("");
                     free(grid[r].cells);
@@ -1204,6 +1228,7 @@ char *md_realign_markdown_tables(const char *text, int available_width /* -1 = N
     size_t total = 1;
     for (size_t k = 0; k < oc; k++) total += strlen(out[k]) + 1;
     char *result = malloc(total);
+    if (!result) REALIGN_FAIL();
     result[0] = '\0';
     for (size_t k = 0; k < oc; k++) {
         strcat(result, out[k]);
@@ -1271,6 +1296,7 @@ int mt_render_block(char ***rows, int nrows, int ncols, int available_width,
     if (!rows || nrows == 0 || !out_lines) return 0;
     /* Calculate column widths */
     int *widths = calloc(ncols, sizeof(int));
+    if (!widths) return 0;                 /* nothing rendered yet: the empty answer */
     for (int c = 0; c < ncols; c++) {
         for (int r = 0; r < nrows; r++) {
             if (rows[r][c]) {
@@ -1289,6 +1315,7 @@ int mt_render_block(char ***rows, int nrows, int ncols, int available_width,
     int line_count = 0;
     for (int r = 0; r < nrows && line_count < max_lines; r++) {
         char *line = malloc(total_width + 2);
+        if (!line) break;                  /* partial render: the lines already produced stay valid */
         int pos = 0;
         line[pos++] = '|';
         for (int c = 0; c < ncols; c++) {
