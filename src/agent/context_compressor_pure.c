@@ -2563,6 +2563,72 @@ extern char *cc_content_text_for_contains(const json_t *content);
  /* Real user messages embedded verbatim, newest-first under a char budget;
  * straddler truncated rather than dropped. "" when no real user rows.
  * malloc'd; caller frees. */
+/* ---- Python agent/compression_marker.py: elide() and the elision marker ----
+ * The marker is deliberately verbose and carries ACCURATE omitted/total counts, because it is designed to
+ * be non-imitable: a model must never reproduce it in new output. The C previously appended a hardcoded
+ * " ...seq[truncated]" with no counts, so every truncated user message in a compacted summary differed
+ * from the reference. Lengths below are CODE POINTS (Python len()), not bytes. */
+/* Python ELISION_MARKER_MAX_LEN = len(_elision_marker(10**12-1, 10**12-1)) = 115 code points. */
+#define CC_ELISION_MARKER_MAX_LEN 115
+static int cc__is_cont(unsigned char c) { return (c & 0xC0) == 0x80; }
+static long cc__cp_len(const char *s, size_t bytes) {
+    long n = 0; for (size_t i = 0; i < bytes; i++) if (!cc__is_cont((unsigned char)s[i])) n++;
+    return n;
+}
+static size_t cc__byte_off(const char *s, size_t bytes, long cp) {
+    size_t i = 0; long n = 0;
+    while (i < bytes && n < cp) { if (!cc__is_cont((unsigned char)s[i])) n++; i++; }
+    return i;
+}
+static void cc__thousands(long long v, char *out) {
+    char tmp[32]; int k = 0; long long a = v < 0 ? -v : v;
+    do { tmp[k++] = (char)('0' + (int)(a % 10)); a /= 10; } while (a > 0);
+    int w = 0; if (v < 0) out[w++] = '-';
+    /* Group by 3 counting from the RIGHT: a comma goes before digit d when d%3==2, except for the
+     * leading digit. Counting emitted digits from the left (the first attempt) produced "409,5" instead
+     * of "4,095" and "800,0" instead of "8,000". */
+    for (int d = k - 1; d >= 0; d--) {
+        if (d < k - 1 && d % 3 == 2) out[w++] = ',';
+        out[w++] = tmp[d];
+    }
+    out[w] = '\0';
+}
+/* U+27EA / U+27EB brackets; template copied from live Python at edit time. */
+static char *cc__elision_marker(long long omitted, long long total) {
+    char o[40], t[40]; cc__thousands(omitted, o); cc__thousands(total, t);
+    const char *pre = "\xE2\x9F\xAA" "HERMES-CONTEXT-COMPRESSION: ";
+    const char *mid = " of ";
+    const char *suf = " chars omitted here by Hermes's context compressor." "\xE2\x9F\xAB";
+    size_t need = strlen(pre) + strlen(o) + strlen(mid) + strlen(t) + strlen(suf) + 1;
+    char *m = malloc(need);
+    if (!m) return NULL;
+    snprintf(m, need, "%s%s%s%s%s", pre, o, mid, t, suf);
+    return m;
+}
+/* Python elide(): unchanged when it fits; else head (rstripped) + marker with accurate counts, never
+ * exceeding `limit` code points -- unless the limit cannot hold the marker, in which case marker alone. */
+static char *cc__elide(const char *text, size_t bytes, long limit) {
+    long n = cc__cp_len(text, bytes);
+    if (n <= limit) { char *c = malloc(bytes + 1); if (!c) return NULL; memcpy(c, text, bytes); c[bytes] = 0; return c; }
+    char *mk = cc__elision_marker(n, n);
+    if (!mk) return NULL;
+    long mlen = cc__cp_len(mk, strlen(mk));
+    long head_cp = limit - mlen;
+    if (head_cp <= 0) return mk;
+    size_t boff = cc__byte_off(text, bytes, head_cp);
+    while (boff > 0 && (text[boff-1]==' '||text[boff-1]=='\t'||text[boff-1]=='\n'||text[boff-1]=='\r')) boff--;
+    long kept = cc__cp_len(text, boff);
+    char *mk2 = cc__elision_marker(n - kept, n);
+    free(mk);
+    if (!mk2) return NULL;
+    size_t sl = strlen(mk2);
+    char *out = malloc(boff + sl + 1);
+    if (!out) { free(mk2); return NULL; }
+    memcpy(out, text, boff); memcpy(out + boff, mk2, sl); out[boff + sl] = 0;
+    free(mk2);
+    return out;
+}
+
 char *cc_build_verbatim_user_section(json_t *turns)
 {
     if (!turns || turns->type != JSON_ARRAY) return strdup("");
@@ -2586,44 +2652,58 @@ char *cc_build_verbatim_user_section(json_t *turns)
             content = projected;
         }
         if (!content) continue;
-        if (cc_synthetic_user_row(cj)) { free(projected); continue; }
+        /* Python flattens FIRST and hands _synthetic_user_row the TEXT:
+         *     content = _typed_user_text(_content_text_for_contains(msg.get("content")))
+         *     if _synthetic_user_row(content): continue
+         * This passed the raw content object, but cc_synthetic_user_row returns TRUE for anything that is
+         * not a JSON string -- so every parts-list or non-string user body was classified synthetic and
+         * silently DROPPED from the verbatim section. Flatten, then test the text. */
+        json_t *ctext = json_string(content ? content : "");
+        bool synth = cc_synthetic_user_row(ctext);
+        if (ctext) json_free(ctext);
+        if (synth) { free(projected); continue; }
 
-        /* strip */
+        /* strip (Python: content.strip()) */
         const char *s = content;
         while (*s==' '||*s=='\t'||*s=='\n'||*s=='\r') s++;
         const char *e = s + strlen(s);
         while (e > s && (e[-1]==' '||e[-1]=='\t'||e[-1]=='\n'||e[-1]=='\r')) e--;
-        size_t tlen = (size_t)(e - s);
-        if (tlen > (size_t)CC_LEAN_USER_MESSAGE_MAX_CHARS)
-            tlen = (size_t)CC_LEAN_USER_MESSAGE_MAX_CHARS;
+        size_t blen = (size_t)(e - s);
+
         long remaining = CC_LEAN_USER_MESSAGES_BUDGET_CHARS - (long)used_len;
         if (remaining <= 0) { free(projected); break; }
-        if ((long)tlen > remaining) tlen = (size_t)remaining;
+        /* Python: a marker-only quote would overshoot the budget, so skip the item entirely when the
+         * leftover cannot hold the widest elision marker plus content. The C had no such guard and would
+         * emit a truncated line that exceeded the budget. */
+        long cp_all = cc__cp_len(s, blen);
+        if (cp_all > remaining && remaining <= CC_ELISION_MARKER_MAX_LEN) { free(projected); break; }
 
-        /* "> " + text with newlines prefixed, optional truncation suffix */
+        long lim = CC_LEAN_USER_MESSAGE_MAX_CHARS < remaining ? CC_LEAN_USER_MESSAGE_MAX_CHARS : remaining;
+        char *elided = cc__elide(s, blen, lim);
+        if (!elided) { free(projected); break; }
+        size_t elen_b = strlen(elided);
+        long elen_cp = cc__cp_len(elided, elen_b);
+
+        /* "> " + text with "\n" rendered as "\n> " (Python: text.replace("\n", "\n> ")) */
         size_t nl = 0;
-        for (size_t k2 = 0; k2 < tlen; k2++) if (s[k2]=='\n') nl++;
-        size_t line_cap = 2 + tlen + nl * 2 + 32;
+        for (size_t k2 = 0; k2 < elen_b; k2++) if (elided[k2]=='\n') nl++;
+        size_t line_cap = 2 + elen_b + nl * 2 + 1;
         char *line = malloc(line_cap);
-        if (!line) { free(projected); break; }
+        if (!line) { free(elided); free(projected); break; }
         size_t off = 0;
         line[off++]='>'; line[off++]=' ';
-        for (size_t k2 = 0; k2 < tlen; k2++) {
-            line[off++] = s[k2];
-            if (s[k2]=='\n') { line[off++]='>'; line[off++]=' '; }
-        }
-        if ((long)tlen == remaining && (size_t)(e - s) > tlen) {
-            const char *suffix = " …[truncated]";
-            size_t sl = strlen(suffix);
-            memcpy(line + off, suffix, sl); off += sl;
+        for (size_t k2 = 0; k2 < elen_b; k2++) {
+            line[off++] = elided[k2];
+            if (elided[k2]=='\n') { line[off++]='>'; line[off++]=' '; }
         }
         line[off] = '\0';
+        free(elided);
 
         char **nc = realloc(collected, (n_collected + 1) * sizeof(char *));
         if (!nc) { free(line); free(projected); break; }
         collected = nc;
         collected[n_collected++] = line;
-        used_len += tlen;
+        used_len += (size_t)elen_cp;   /* Python: used += len(text) AFTER elision, in code points */
         free(projected);
     }
 
