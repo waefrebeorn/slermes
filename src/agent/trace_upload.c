@@ -64,10 +64,78 @@ static char *_tu_text_block(const char *text, int enabled) {
     out[k] = 0; free(js);
     return out;
 }
+/* ── Python-compatible string escaping ─────────────────────────────────────────────────────────────
+ * json.dumps() escapes every value it emits; this renderer emitted the RAW text, so:
+ *   * a value containing a double quote produced INVALID JSON (`{"quote": "say "hi""}`);
+ *   * backslashes, tabs and newlines went out raw instead of \\, \t, \n;
+ *   * non-ASCII stayed UTF-8 where json.dumps (ensure_ascii=True) writes \uXXXX.
+ * Anything hashed or compared from this text therefore disagreed with Python for any non-trivial value.
+ * Escapes match CPython: \" \\ \b \f \n \r \t, other C0 controls as \u00XX, and every code point above
+ * 0x7E as \uXXXX (surrogate pair above 0xFFFF).
+ */
+static int _tu_utf8_decode(const unsigned char *s, unsigned *cp) {
+    if (s[0] < 0x80) { *cp = s[0]; return 1; }
+    if ((s[0] & 0xE0) == 0xC0 && (s[1] & 0xC0) == 0x80) {
+        *cp = ((unsigned)(s[0] & 0x1F) << 6) | (unsigned)(s[1] & 0x3F); return 2;
+    }
+    if ((s[0] & 0xF0) == 0xE0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) {
+        *cp = ((unsigned)(s[0] & 0x0F) << 12) | ((unsigned)(s[1] & 0x3F) << 6) | (unsigned)(s[2] & 0x3F);
+        return 3;
+    }
+    if ((s[0] & 0xF8) == 0xF0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80 && (s[3] & 0xC0) == 0x80) {
+        *cp = ((unsigned)(s[0] & 0x07) << 18) | ((unsigned)(s[1] & 0x3F) << 12)
+            | ((unsigned)(s[2] & 0x3F) << 6) | (unsigned)(s[3] & 0x3F);
+        return 4;
+    }
+    *cp = s[0]; return 1;
+}
+
+/* append the ESCAPED form of s (no surrounding quotes) */
+static int _tu_esc_append(char **pout, size_t *pk, size_t *pcap, const char *s) {
+    char *out = *pout; size_t k = *pk, cap = *pcap;
+    #define TU_GROW(need) do { \
+        if (k + (need) + 1 > cap) { \
+            size_t _nc = cap ? cap : 64; \
+            while (k + (need) + 1 > _nc) _nc *= 2; \
+            char *_g = realloc(out, _nc); \
+            if (!_g) { *pout = out; *pk = k; *pcap = cap; return 0; } \
+            out = _g; cap = _nc; \
+        } \
+    } while (0)
+    if (!s) s = "";
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p) {
+        unsigned cp = 0; int adv = _tu_utf8_decode(p, &cp);
+        char tmp[16];
+        if (cp == '"')       { memcpy(tmp, "\\\"", 2); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
+        else if (cp == '\\') { memcpy(tmp, "\\\\", 2); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
+        else if (cp == '\n') { TU_GROW(2); memcpy(out+k,"\\n",2); k+=2; }
+        else if (cp == '\t') { TU_GROW(2); memcpy(out+k,"\\t",2); k+=2; }
+        else if (cp == '\r') { TU_GROW(2); memcpy(out+k,"\\r",2); k+=2; }
+        else if (cp == '\b') { TU_GROW(2); memcpy(out+k,"\\b",2); k+=2; }
+        else if (cp == '\f') { TU_GROW(2); memcpy(out+k,"\\f",2); k+=2; }
+        else if (cp >= 0x20 && cp <= 0x7E) { TU_GROW(1); out[k++] = (char)cp; }
+        else if (cp <= 0xFFFF) {
+            int n = snprintf(tmp, sizeof(tmp), "\\u%04x", (unsigned)cp);
+            TU_GROW((size_t)n); memcpy(out+k, tmp, (size_t)n); k += (size_t)n;
+        } else {
+            unsigned v = cp - 0x10000;
+            unsigned hi = 0xD800 + (v >> 10), lo = 0xDC00 + (v & 0x3FF);
+            int n = snprintf(tmp, sizeof(tmp), "\\u%04x\\u%04x", hi, lo);
+            TU_GROW((size_t)n); memcpy(out+k, tmp, (size_t)n); k += (size_t)n;
+        }
+        p += adv;
+    }
+    out[k] = 0;
+    *pout = out; *pk = k; *pcap = cap;
+    return 1;
+    #undef TU_GROW
+}
+
 /* Python-style spaced rendering for objects whose values are ALL strings. */
 static char *_tu_dump_obj_strings(const json_t *o) {
     size_t cap = 64, k = 0;
-    char *out = malloc(cap); out[0] = 0;
+    char *out = malloc(cap); if (!out) return NULL; out[0] = 0;
 /* cppcheck memleakOnRealloc x8 (one per call site): the loop grew `out` by assigning realloc straight
  * back, so a failed resize lost the buffer and the memcpy wrote through NULL. Grow through a temporary
  * and abandon the object rather than corrupt it -- the caller already handles a NULL return. */
@@ -89,9 +157,9 @@ static char *_tu_dump_obj_strings(const json_t *o) {
         if (!key || !json_is_string(v)) { free(out); return NULL; }
         if (i) _PUSH(", ");
         _PUSH("\"");
-        _PUSH(key);
+        if (!_tu_esc_append(&out, &k, &cap, key)) { free(out); return NULL; }
         _PUSH("\": \"");
-        _PUSH(v->str_val ? v->str_val : "");
+        if (!_tu_esc_append(&out, &k, &cap, v->str_val ? v->str_val : "")) { free(out); return NULL; }
         _PUSH("\"");
     }
     _PUSH("}");
