@@ -27,10 +27,161 @@ void ap_read_json_object(const char *path, char *out_json, size_t out_sz) {
 }
 
 /* PoP: ap_validate_manifest @ hermes_cli/agent_plugins.py:_validate_manifest */
+/* ---- helpers transcribed from hermes_cli/agent_plugins.py ---- */
+
+#define AP_SCHEMA_V1 "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+
+static const char *const AP_PLUGIN_FIELDS[] = {
+    "$schema", "name", "version", "description", "author", "homepage",
+    "repository", "license", "keywords", "extensions", NULL
+};
+
+/* _PLUGIN_NAME_RE = ^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$ */
+static int ap_plugin_name_ok(const char *s) {
+    if (!s || !*s) return 0;
+    size_t n = strlen(s);
+    if (strstr(s, "--") || strstr(s, "..")) return 0;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        int low = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+        if (i == 0 || i == n - 1) { if (!low) return 0; }
+        else if (!low && c != '.' && c != '-') return 0;
+    }
+    return 1;
+}
+
+static int ap_field_known(const char *key) {
+    for (int i = 0; AP_PLUGIN_FIELDS[i]; i++)
+        if (strcmp(key, AP_PLUGIN_FIELDS[i]) == 0) return 1;
+    return 0;
+}
+
+static void ap_fail(char *out, size_t out_sz, const char *msg) {
+    json_t *o = json_new_object();
+    if (!o) { snprintf(out, out_sz, "{\"ok\":false,\"error\":\"oom\"}"); return; }
+    json_object_set(o, "ok", json_new_bool(0));
+    json_object_set(o, "error", json_new_string(msg));
+    char *txt = json_serialize(o);
+    snprintf(out, out_sz, "%s", txt ? txt : "{\"ok\":false}");
+    free(txt); json_free(o);
+}
+
+/* PoP: ap_validate_manifest @ hermes_cli/agent_plugins.py:_validate_manifest
+ *
+ * The previous body only read root/plugin.json and echoed it back under a PoP comment claiming the port.
+ * It accepted every manifest Python rejects. Transcribed now, in Python's order:
+ *   1. plugin.json must be a regular file inside root
+ *   2. unknown top-level fields are DROPPED and reported as "ignored unknown top-level field: <f>"
+ *   3. $schema must equal PLUGIN_SCHEMA_V1
+ *   4. name must be 1..64 chars and match _PLUGIN_NAME_RE
+ *   5. version/description/homepage/repository/license must be strings when present
+ *   6. keywords must be an array of strings (default [])
+ *   7. author must be an object whose keys are a subset of {name,email,url} and whose values are strings
+ *   8. a non-object extensions is dropped with a diagnostic; extension namespace values must be objects
+ *
+ * Output: {"ok":true,"diagnostics":[...]} or {"ok":false,"error":"..."} -- Python raises instead of
+ * returning, so the error string carries the same message text.
+ */
 void ap_validate_manifest(const char *root, char *out_json, size_t out_sz) {
+    if (!root) { ap_fail(out_json, out_sz, "plugin.json must be a regular file within the plugin root"); return; }
+
     char path[2048];
     snprintf(path, sizeof(path), "%s/plugin.json", root);
-    ap_read_json_object(path, out_json, out_sz);
+
+    FILE *f = fopen(path, "rb");
+    if (!f || !ap_inside(path, root)) { if (f) fclose(f); ap_fail(out_json, out_sz, "plugin.json must be a regular file within the plugin root"); return; }
+    char *raw = malloc(1 << 20);
+    size_t n = raw ? fread(raw, 1, (1 << 20) - 1, f) : 0;
+    fclose(f);
+    if (!raw) { ap_fail(out_json, out_sz, "plugin.json must be a regular file within the plugin root"); return; }
+    raw[n] = '\0';
+
+    json_t *m = json_parse(raw, NULL);
+    free(raw);
+    if (!m || m->type != JSON_OBJECT) { ap_fail(out_json, out_sz, "plugin.json must contain a JSON object"); if (m) json_free(m); return; }
+
+    json_t *diags = json_new_array();
+
+    /* 2. unknown top-level fields, removed in place (Python pops them from the dict) */
+    for (size_t i = json_object_size(m); i > 0; i--) {
+        const char *key = json_object_get_key_at(m, i - 1);
+        if (key && !ap_field_known(key)) {
+            char msg[512];
+            snprintf(msg, sizeof(msg), "ignored unknown top-level field: %s", key);
+            json_array_append(diags, json_new_string(msg));
+            json_object_del(m, key);
+        }
+    }
+
+    /* 3. schema */
+    const char *schema = json_string_value_safe(json_object_get(m, "$schema"));
+    if (!schema || strcmp(schema, AP_SCHEMA_V1) != 0) {
+        ap_fail(out_json, out_sz, "plugin.json declares an unsupported or missing Agent Plugins schema");
+        json_free(m); json_free(diags); return;
+    }
+
+    /* 4. name */
+    json_t *name_node = json_object_get(m, "name");
+    const char *name = json_string_value_safe(name_node);
+    if (!json_is_string(name_node) || !name || strlen(name) < 1 || strlen(name) > 64 || !ap_plugin_name_ok(name)) {
+        ap_fail(out_json, out_sz, "plugin.json name does not satisfy v1 constraints");
+        json_free(m); json_free(diags); return;
+    }
+
+    /* 5. optional string fields */
+    static const char *const sv[] = { "version", "description", "homepage", "repository", "license", NULL };
+    for (int i = 0; sv[i]; i++) {
+        json_t *v = json_object_get(m, sv[i]);
+        if (v && !json_is_string(v)) {
+            char msg[128];
+            snprintf(msg, sizeof(msg), "plugin.json %s must be a string", sv[i]);
+            ap_fail(out_json, out_sz, msg);
+            json_free(m); json_free(diags); return;
+        }
+    }
+
+    /* 6. keywords */
+    json_t *kw = json_object_get(m, "keywords");
+    if (kw) {
+        if (!json_is_array(kw)) { ap_fail(out_json, out_sz, "plugin.json keywords must be an array of strings"); json_free(m); json_free(diags); return; }
+        for (size_t i = 0; i < json_array_size(kw); i++)
+            if (!json_is_string(json_array_get(kw, (int)i))) { ap_fail(out_json, out_sz, "plugin.json keywords must be an array of strings"); json_free(m); json_free(diags); return; }
+    }
+
+    /* 7. author */
+    json_t *author = json_object_get(m, "author");
+    if (author) {
+        if (!json_is_object(author)) { ap_fail(out_json, out_sz, "plugin.json author must be an object"); json_free(m); json_free(diags); return; }
+        for (size_t i = 0; i < json_object_size(author); i++) {
+            const char *k = json_object_get_key_at(author, i);
+            json_t *v = json_object_get_at(author, i);
+            if (!k || (strcmp(k, "name") && strcmp(k, "email") && strcmp(k, "url")) || !json_is_string(v)) {
+                ap_fail(out_json, out_sz, "plugin.json author may contain only string name, email, and url fields");
+                json_free(m); json_free(diags); return;
+            }
+        }
+    }
+
+    /* 8. extensions */
+    json_t *ext = json_object_get(m, "extensions");
+    if (ext) {
+        if (!json_is_object(ext)) {
+            json_array_append(diags, json_new_string("ignored non-object extensions field"));
+            json_object_del(m, "extensions");
+        } else {
+            for (size_t i = 0; i < json_object_size(ext); i++) {
+                json_t *v = json_object_get_at(ext, i);
+                if (!json_is_object(v)) { ap_fail(out_json, out_sz, "plugin.json extension namespace values must be objects"); json_free(m); json_free(diags); return; }
+            }
+        }
+    }
+
+    json_t *out = json_new_object();
+    json_object_set(out, "ok", json_new_bool(1));
+    json_object_set(out, "diagnostics", diags);
+    char *txt = json_serialize(out);
+    snprintf(out_json, out_sz, "%s", txt ? txt : "{\"ok\":true}");
+    free(txt); json_free(out); json_free(m);
 }
 
 /* PoP: ap_valid_skill_frontmatter @ hermes_cli/agent_plugins.py:_valid_skill_frontmatter */
