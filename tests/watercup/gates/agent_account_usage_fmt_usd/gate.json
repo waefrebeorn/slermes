@@ -28,5 +28,7 @@
     "-2.5",
     "1024",
     "hello"
-  ]
+  ],
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
 }

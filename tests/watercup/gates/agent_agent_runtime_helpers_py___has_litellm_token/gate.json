@@ -34,5 +34,7 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "classification": "REAL_GAP",
+  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
 }

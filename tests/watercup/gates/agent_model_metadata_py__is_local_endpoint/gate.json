@@ -43,5 +43,7 @@
     "src"
   ],
   "hand_written": true,
-  "notes": "Host-based matching, not substring: an attacker host containing openrouter.ai must not match, and openrouter.ai.evil.com must not either; local endpoint covers loopback, IPv6 literal, RFC1918, container DNS and unqualified names."
+  "notes": "Host-based matching, not substring: an attacker host containing openrouter.ai must not match, and openrouter.ai.evil.com must not either; local endpoint covers loopback, IPv6 literal, RFC1918, container DNS and unqualified names.",
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
 }

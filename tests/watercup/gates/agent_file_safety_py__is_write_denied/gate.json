@@ -49,5 +49,7 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
 }

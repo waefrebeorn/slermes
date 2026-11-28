@@ -27,5 +27,7 @@
     "0,1,NULL",
     "1,2,NULL",
     "0,0,error"
-  ]
+  ],
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
 }

@@ -28,5 +28,7 @@
     "a_b-c",
     "| x |"
   ],
-  "notes": "True when row could plausibly be a markdown table row."
+  "notes": "True when row could plausibly be a markdown table row.",
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
 }

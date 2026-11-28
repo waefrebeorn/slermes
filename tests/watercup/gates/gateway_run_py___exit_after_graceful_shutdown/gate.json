@@ -25,5 +25,6 @@
     "lib/libjson",
     "-I",
     "src"
-  ]
+  ],
+  "relabel_note": "measured OTHER: the gate cannot produce a comparable cup (no verdict either way). Left unclassified on purpose -- it is not evidence of parity and not a port gap."
 }

@@ -13,5 +13,7 @@
     1024,
     -7
   ],
-  "notes": "Width-adaptive token-count formatting ladder (M/K/plain, near-integer vs .1f). Exact-half probes (2500, 998500, 2500000) pin Python's banker's rounding; the port's round() is half-away-from-zero."
+  "notes": "Width-adaptive token-count formatting ladder (M/K/plain, near-integer vs .1f). Exact-half probes (2500, 998500, 2500000) pin Python's banker's rounding; the port's round() is half-away-from-zero.",
+  "classification": "REAL_GAP",
+  "relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body."
 }
