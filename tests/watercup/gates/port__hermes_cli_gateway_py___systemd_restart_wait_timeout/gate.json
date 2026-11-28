@@ -27,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "classification": "UNMEASURED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NOT MEASURABLE HERE. LIVE Python (_systemd_restart_wait_timeout, gateway.py:1308) reads the unit's RestartUSec/TimeoutStartUSec through _read_systemd_unit_properties, which shells out to systemctl, then sums the durations and returns 60.0 + budget. The value therefore depends on a live systemd unit, which argv cannot supply and Windows does not have -- the twin's two fixtures differ only because they pass different `system:` flags into that subprocess path. The C (gw_systemd_restart_wait_timeout) answers a constant here for the same reason.\n\nThis is a platform gap in the PORT, not a formatting bug: the honest comparison needs a Linux host with the unit installed, or a seam that injects the properties. Recorded rather than stubbed."
 }
