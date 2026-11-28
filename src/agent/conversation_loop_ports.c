@@ -273,9 +273,13 @@ static char *canon_serialize_sorted(const json_t *node) {
     switch (node->type) {
     case JSON_ARRAY: {
         /* arrays preserve order */
-        char *buf = malloc(1);
-        buf[0] = '[';
+        /* cap said 32 but only ONE byte was allocated: every write up to the first growth overflowed
+         * the block (silent heap corruption that only crashed once the payload grew). Allocate the
+         * capacity that is claimed. */
         size_t cap = 32, len = 1;
+        char *buf = malloc(cap);
+        if (!buf) return NULL;
+        buf[0] = '[';
         /* cppcheck (memleakOnRealloc x3 here): every growth assigned realloc straight back, so a failed
          * resize lost the buffer and the next write went through NULL. One macro, used by all three. */
         #define CLP_GROW(nc) do { \
@@ -306,9 +310,19 @@ static char *canon_serialize_sorted(const json_t *node) {
         /* sort keys alphabetically */
         char **keys = malloc(sizeof(char*) * (node->c.count + 1));
         size_t *idx = malloc(sizeof(size_t) * (node->c.count + 1));
+        if (!keys || !idx) { free(keys); free(idx); return NULL; }
         size_t n = 0;
         for (size_t i = 0; i < node->c.count; i++) {
-            keys[n] = node->c.keys[i] ? strdup(node->c.keys[i]) : NULL;
+            /* A JSON key is never absent in practice, but strdup can still fail, and the insertion sort
+             * below calls strcmp(keys[k2-1], k) unconditionally -- a NULL here is a crash, not a formatting
+             * difference. Missing key sorts as "" (matching the empty-key rendering below); a failed
+             * strdup unwinds. */
+            keys[n] = node->c.keys[i] ? strdup(node->c.keys[i]) : strdup("");
+            if (!keys[n]) {
+                for (size_t _z = 0; _z < n; _z++) free(keys[_z]);
+                free(keys); free(idx);
+                return NULL;
+            }
             idx[n] = i; n++;
         }
         /* insertion sort on keys */
@@ -319,9 +333,15 @@ static char *canon_serialize_sorted(const json_t *node) {
             }
             keys[k2] = k; idx[k2] = j;
         }
-        char *buf = malloc(1);
-        buf[0] = '{';
+        /* same one-byte-allocation-versus-cap=32 overflow as the array branch */
         size_t cap = 32, len = 1;
+        char *buf = malloc(cap);
+        if (!buf) {
+            for (size_t _z = 0; _z < n; _z++) free(keys[_z]);
+            free(keys); free(idx);
+            return NULL;
+        }
+        buf[0] = '{';
         /* Same defect as the array branch, but this block also owns keys[]/idx[]; the unwind has to
          * release them or the OOM path trades a crash for a leak. `val` is freed below when in scope. */
         #define CLP_GROW_K(nc) do { \
@@ -356,9 +376,12 @@ static char *canon_serialize_sorted(const json_t *node) {
                 if (len + elen + 1 > cap) CLP_GROW_K((len+elen+1)*2);
                 memcpy(buf+len, esc, elen); len += elen; buf[len] = '\0';
             }
-            if (len + 2 > cap) CLP_GROW_K((len+2)*2);
-            buf[len++] = '"'; buf[len] = ':'; buf[len+1] = '\0';
-            len += 2;
+            /* Was: buf[len++]='"' ; buf[len]=':' ; buf[len+1]='\0' ; len += 2;
+             * which left the NUL BETWEEN the colon and the value, so every object came out as
+             * `{"key":` and nothing after it -- the canonical form was truncated after the first
+             * separator, which silently changes any hash or cache key derived from it. */
+            if (len + 3 > cap) CLP_GROW_K((len+3)*2);
+            buf[len++] = '"'; buf[len++] = ':'; buf[len] = '\0';
             size_t vlen = val ? strlen(val) : 4;
             if (len + vlen + 1 > cap) CLP_GROW_K((len+vlen+1)*2);
             memcpy(buf+len, val ? val : "null", vlen);
@@ -375,6 +398,7 @@ static char *canon_serialize_sorted(const json_t *node) {
     case JSON_STRING: {
         const char *s = node->str_val ? node->str_val : "";
         char *buf = malloc(strlen(s) + 3);
+        if (!buf) return NULL;
         buf[0] = '"';
         /* escape */
         size_t j = 1;
@@ -395,6 +419,7 @@ static char *canon_serialize_sorted(const json_t *node) {
     }
     case JSON_NUMBER: {
         char *buf = malloc(32);
+        if (!buf) return NULL;
         snprintf(buf, 32, "%.17g", node->num_val);
         return buf;
     }
@@ -627,7 +652,7 @@ char *conversation_loop_join_truncated_parts(const char *parts_json) {
         json_t *p = parts->c.items[i];
         if (!p || p->type != JSON_STRING) continue;
         const char *part = p->str_val;
-        if (joined[0] && joined[strlen(joined)-1] != ' ' && joined[strlen(joined)-1] != '\n' && part && part[0] != ' ' && part[0] != '\n') {
+        if (joined[0] && joined[strlen(joined)-1] != ' ' && joined[strlen(joined)-1] != '\n' && part[0] != ' ' && part[0] != '\n') {
             strcat(joined, "\n");
         }
         strcat(joined, part);
