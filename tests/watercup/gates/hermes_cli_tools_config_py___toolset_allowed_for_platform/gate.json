@@ -3,19 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "toolset_allowed_for_platform",
-  "py_module": "hermes_cli/tools_config.py",
-  "py_fn": "_toolset_allowed_for_platform",
+  "c_fn": "tscope_toolset_allowed_for_platform",
+  "py_module": "hermes_cli/toolset_scope.py",
+  "py_fn": "toolset_allowed_for_platform",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "discord|discord",
+    "discord|telegram",
+    "discord|slack",
+    "discord|",
+    "discord_admin|discord",
+    "discord_admin|telegram",
+    "terminal|discord",
+    "terminal|telegram",
+    "terminal|",
+    "|discord",
+    "|",
+    "Discord|discord",
+    "discord|Discord",
+    "DISCORD|discord",
+    "discord_admin|",
+    "connections|discord",
+    "nonexistent|string"
   ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
+  "extra_src": [],
   "cflags": [
     "-I",
     "include",
@@ -26,7 +36,7 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "classification": "PORTED",
+  "relabel_note": "gate repointed: it named hermes_cli/tools_config.py:_toolset_allowed_for_platform, which that module does not expose (and which does not exist anywhere upstream), and c_fn 'toolset_allowed_for_platform', which exists only as a seam call in src/cli/tools_config_flow2.c -- no implementation. The real port is tscope_toolset_allowed_for_platform in src/hermes_cli/toolset_scope.c; fixtures are now tailored instead of the generator placeholders.",
+  "previous_classification": "STUB_GATE"
 }
