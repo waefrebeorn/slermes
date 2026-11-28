@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Oracle for the agent/learning_graph.py FLOW + leaf port
+"""
+
+MEASUREMENT STATUS (why a bare run prints '0 cases'):
+  This oracle reads JSONL cases from STDIN; with nothing piped in it fails closed with 0 cases, which is
+  correct behaviour, not breakage. Piping the fixture in gives 84 cases and 84 mismatches, every one of
+  them 'missing C out': the cases record only {func, in}, and the comparison needs a C-produced 'out'
+  column that was never generated for this module. The 'flow2' generators in this directory embed that
+  column; tests/gen_learning_graph_flow_cases.py does not.
+
+  So: these 84 cases are real and could discriminate, but no run has ever compared C against Python for
+  this module. Do not read a green summary elsewhere as covering it. The consumer must either run a C
+  harness that emits 'out' per case, or the generator must learn to do what the flow2 ones do.
+Oracle for the agent/learning_graph.py FLOW + leaf port
 (src/agent/learning_graph_flow.c).
 
 Drives the LIVE agent/learning_graph.py functions with SCRIPTED I/O: every
