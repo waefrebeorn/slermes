@@ -682,7 +682,10 @@ static char *redact_core(const char *input, bool force) {
             const char *val_start = find_free_text_key(p, prefix, plen, &val_len, 20);
             if (val_start) {
                 size_t offset = (size_t)(val_start - result);
-                redact_value(result, val_start, val_len, 4);
+                /* Mask from the PREFIX, not from the secret: Python keeps 6 characters of the WHOLE token
+                 * ('sk-abc...6789', 13 chars) at every length. Passing the post-prefix secret made the head
+                 * prefix_len+6 -- 16 for sk-, 18 for xoxb-, 17 for ghp_ where Python gives 13 for all three. */
+                redact_value(result, val_start - plen, val_len + plen, 4);
                 p = result + offset + sizeof("***REDACTED***") - 1;
             } else {
                 break;
@@ -740,9 +743,11 @@ char *hermes_redact(const char *input) {
  *       skips them as too short to be credentials.
  * FIXED since: assignment-shaped keys now collapse to "***" whole -- 'api_key=...' 11/11, 'token=...' 9/9,
  * 'password=hunter2' 12/12 (all exact). Overall 6/8 measured on the mixed corpus.
- * STILL DIVERGENT, shape only, no leak: free-text prefixed tokens keep a 9-char head where Python keeps 6 --
- * 'key sk-...' 20 vs 17 and 'xoxb-...' 18 vs 16. redact_value computes head=6, so the extra 3 comes from a
- * masking site elsewhere in the pass chain; locating that site is the next step, not widening this mask.
+ * FIXED since (measured 8/8 exact on the test corpus, 9/9 on a wider one): free-text prefixed tokens now keep
+ * 6 characters of the WHOLE token -- 'sk-...' 13/13, 'xoxb-...' 13/13, 'ghp_...' 13/13, 'key sk-...' 17/17.
+ * The cause was passing the post-prefix secret to redact_value, so the head became prefix_len+6: three
+ * prefixes produced three different wrong lengths (16/18/17) from one bug -- that pattern is what identified
+ * it.
  */
 char *hermes_redact_force(const char *input) {
     return redact_core(input, true);

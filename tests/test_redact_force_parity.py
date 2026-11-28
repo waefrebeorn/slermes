@@ -139,11 +139,15 @@ def main() -> int:
         if got != want:
             fails += 1
             print(f"REGRESSION in a previously-matching case {text[:36]!r}: C={got!r} PY={want!r}")
+    # These five used to diverge (head 9 vs 6, whole-value vs head/tail). They now match exactly, so a
+    # difference here is a REGRESSION, not a known gap -- the test fails on it.
     still = 0
     for text, want in zip(DIVERGENT, expect[len(MATCHING):]):
         got = run(text)
         if got != want:
             still += 1
+            fails += 1
+            print(f"DIVERGENCE {text[:36]!r}: C={got!r} PY={want!r}")
     # A divergent case is only a problem if it silently starts matching (behaviour changed) or if the raw
     # secret is ever returned verbatim.
     # Stable leak check: for each case, the FULL original credential substring must not survive in the C
@@ -159,8 +163,9 @@ def main() -> int:
         if secret in run(text):
             fails += 1
             print(f"RAW SECRET SURVIVED for {text!r}")
-    print(f"redact_force: {len(MATCHING)} matching, {len(DIVERGENT)} known-divergent (still differing: {still}); "
-          f"regressions: {fails}")
+    total = len(MATCHING) + len(DIVERGENT)
+    print(f"redact_force: {total - still - fails}/{total} exact vs live Python "
+          f"(previously-divergent cases now differing: {still}); regressions: {fails}")
     return 1 if fails else 0
 
 
