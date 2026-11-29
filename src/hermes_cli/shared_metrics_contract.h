@@ -239,6 +239,8 @@ const char *smce_duration_bucket(int duration_ms);
 const char *smce_count_bucket(int count);
 const char *smce_client_os_family(const char *value);
 const char *smce_client_architecture(const char *value);
+const char *smce_tool_latency_bucket(const json_t *value, const json_t *fallback);
+const char *smce_tool_retry_bucket(const json_t *value);
 
 /* PoP: _metric_identifier @ hermes_cli/observability/shared_metrics_contract.py:_metric_identifier
  * Caller frees the returned string. */
@@ -248,7 +250,8 @@ char *smce_metric_identifier(const char *value, int max_length);
 const char *smce_skill_provenance(const char *value);
 
 /* PoP: tool_category @ hermes_cli/observability/shared_metrics_contract.py:tool_category */
-const char *smc_tool_category(const char *toolset);
+const char *smce_tool_category(const char *toolset);
+const char *smc_tool_category(json_t *kwargs); /* the PORT's signature, for reference */
 /* PoP: tool_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_outcome */
 const char *smce_tool_outcome(const char *status);
 /* PoP: tool_approval_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_approval_outcome */

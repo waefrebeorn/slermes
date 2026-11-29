@@ -1,11 +1,12 @@
 /* t_smc_event_extractors.c — verify the shared_metrics_contract extractors
  * against a Python oracle encoding the SAME event-extraction rules. */
 #define _POSIX_C_SOURCE 200809L
-#include "port_hermes_cli_shared_metrics_contract.h"
+#include "shared_metrics_contract.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 static int fails = 0;
 #define CHECK(cond, msg) do { \
@@ -131,16 +132,18 @@ int main(void) {
     /* scalar helpers */
     CHECK(strcmp(smce_skill_provenance("External "), "external") == 0, "skill_provenance normal");
     CHECK(strcmp(smce_skill_provenance("weird"), "unknown") == 0, "skill_provenance unknown");
-    CHECK(strcmp(smc_tool_category("MCP-Something"), "mcp") == 0, "tool_category mcp prefix");
-    CHECK(strcmp(smc_tool_category("x_search"), "web") == 0, "tool_category web alias");
-    CHECK(strcmp(smc_tool_category("browser"), "browser") == 0, "tool_category known");
+    CHECK(strcmp(smce_tool_category("MCP-Something"), "mcp") == 0, "tool_category mcp prefix");
+    CHECK(strcmp(smce_tool_category("x_search"), "web") == 0, "tool_category web alias");
+    CHECK(strcmp(smce_tool_category("browser"), "browser") == 0, "tool_category known");
     CHECK(strcmp(smce_tool_outcome("OK"), "success") == 0, "tool_outcome ok->success");
     CHECK(strcmp(smce_tool_outcome("error"), "failed") == 0, "tool_outcome error->failed");
     CHECK(strcmp(smc_tool_approval_outcome("approve"), "approved") == 0, "tool_approval_outcome");
     CHECK(strcmp(smce_client_os_family("Darwin"), "macos") == 0, "client_os_family darwin");
     CHECK(strcmp(smce_client_architecture("x86_64"), "x86_64") == 0, "client_architecture x86_64");
     CHECK(strcmp(smce_client_install_method("pip"), "pip") == 0, "client_install_method pip");
-    CHECK(strcmp(smce_client_install_method("nix"), "unknown") == 0, "client_install_method nix->unknown");
+    /* Python maps "nix" -> "nixos", and "nixos" IS in CLIENT_INSTALL_METHODS, so "nixos" is correct: the old
+     * expectation ("unknown") contradicted the live module. */
+    CHECK(strcmp(smce_client_install_method("nix"), "nixos") == 0, "client_install_method nix->nixos");
 
     json_t *nb = json_number(42);
     CHECK(smce_non_negative_number(nb) == 42.0, "non_negative_number int");

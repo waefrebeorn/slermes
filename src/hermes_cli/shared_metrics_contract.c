@@ -895,3 +895,16 @@ char *smc_skill_load_fields(bool reused, bool reuse_after_patch,
     return result;
 }
 
+/* PoP: tool_category @ hermes_cli/observability/shared_metrics_contract.py:tool_category
+ * Text-toolset entry point. The legacy header promises tool_category(const char *toolset) but only the PORT defines a
+ * tool_category, and it takes json_t *kwargs -- so this call used to bind to that unrelated signature and read the
+ * string as a pointer (three catalogue checks failed exactly that way). Delegate to the canonical implementation
+ * instead of duplicating the taxonomy tables; it returns string literals, so the result outlives the temporary object. */
+const char *smce_tool_category(const char *toolset) {
+    json_t *kw = json_object();
+    if (!kw) return "unknown";
+    json_set(kw, "toolset", json_string(toolset ? toolset : ""));
+    const char *cat = smc_tool_category(kw);
+    json_free(kw);
+    return cat;
+}
