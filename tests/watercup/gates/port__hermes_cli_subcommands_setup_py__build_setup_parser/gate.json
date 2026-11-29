@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "DUPLICATE",
-  "relabel_note": "STUB_GATE: the C side is a descriptive print stub -- a one-string signature (const char *arg) whose body contains ONLY printf and return, identified in src\\hermes_cli\\subcommands\\setup.c. Such a body cannot implement the Python function it is annotated with: the annotation supplies the parity claim and the printf supplies the gate output. Criterion: descriptive printf (format string talks about the behaviour) + zero logic tokens (no switch/malloc/strcmp/loop/json_*) + one-string signature. 21 further hits in the same sweep DO contain logic and were deliberately left unrelabelled pending individual reading -- this note covers only the zero-logic ones. Census tool: tests/watercup/audit_descriptive_printf_stubs.py",
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "NON_DISCRIMINATING: nothing comparable is traced. Python's build_*_parser returns None (argparse attaches as a side effect -- signature is '-> None'), the twin normalises that to the string '0', and the C binds a printf sentence like 'logs parser attached' and returns 0. The gate therefore compares a description against \"0\". No implementation of that C body can make it pass, and no port would be validated by it. Body: src\\hermes_cli\\subcommands\\setup.c. To make this measurable the C would have to build a real option table and the harness compare THAT; not attempted here.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "superseded_by": "hermes_cli_subcommands_setup_py__build_setup_parser"
 }
