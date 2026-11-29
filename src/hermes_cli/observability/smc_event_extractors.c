@@ -508,7 +508,7 @@ const char *smc_skill_provenance(const char *value) {
 }
 
 /* PoP: smc_tool_category @ hermes_cli/observability/shared_metrics_contract.py:tool_category */
-const char *smc_tool_category(const char *toolset) {
+const char *smc_tool_category_str(const char *toolset) {
     char *s = smc_dup_lower_strip(toolset);
     if (!s || !*s) { if (s) free(s); return "unknown"; }
     static const char *known[] = {
@@ -625,7 +625,7 @@ char *smc_tool_terminal_fields_json(const json_t *data, const char *category,
         else {
             const json_t *ts = json_obj_get(data, "toolset");
             const char *toolset = (ts && ts->type == JSON_STRING) ? ts->str_val : "";
-            cat_final = smc_tool_category(toolset);
+            cat_final = smc_tool_category_str(toolset);
         }
     }
     static const char *keys[] = {"approval_outcome","latency_bucket","outcome",

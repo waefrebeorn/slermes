@@ -84,6 +84,22 @@ def symbol_index() -> dict[str, str]:
     # happened to be met first: measured MEASURED_MATCH on one run and MEASURED_DIVERGENT on the next, with no source
     # change in between. The index is per-build, and the full rebuild moved every symbol anyway, so the name carries v2.
     cache = os.path.join(BIN, "symindex2.json")
+    # The cache must expire when the OBJECTS change. It kept pointing smc_tool_category at the object that USED to
+    # define it after the symbol was renamed away, so the gate linked a symbol-less object and reported
+    # "missing=..." -- three rebuilds looked broken before the cache was suspected. Cheap guard: if any .o is newer
+    # than the cache, rebuild it.
+    if os.path.isfile(cache):
+        try:
+            cache_mtime = os.path.getmtime(cache)
+            newest = 0.0
+            for root, _dirs, files in os.walk(os.path.join(REPO, "src")):
+                for f in files:
+                    if f.endswith(".o"):
+                        newest = max(newest, os.path.getmtime(os.path.join(root, f)))
+            if newest > cache_mtime:
+                os.remove(cache)
+        except OSError:
+            pass
     if os.path.isfile(cache):
         with open(cache, encoding="utf-8") as fh:
             d = json.load(fh)

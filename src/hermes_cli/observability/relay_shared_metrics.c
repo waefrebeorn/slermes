@@ -34,7 +34,7 @@
 /* Contracts ported in port_smc_event_extractors.c / the contract port: the
  * global header predates the bounded-taxonomy helpers; declare the exact
  * signatures actually defined so this TU type-checks. */
-extern const char *smc_tool_category(const char *toolset);
+extern const char *smc_tool_category_str(const char *toolset);
 extern const char *smc_tool_outcome(const char *status);
 extern const char *smc_tool_approval_outcome(const char *choice);
 extern double smc_non_negative_number(const json_t *value);
@@ -575,7 +575,7 @@ static rsm_toolcall_t *rsm_open_tool_call(rsm_task_t *task, const json_t *event)
     if (!tc) return NULL;
     snprintf(tc->task_id, sizeof(tc->task_id), "%s", task->task_id);
     snprintf(tc->category, sizeof(tc->category), "%s",
-             smc_tool_category(rsm_f(event, "toolset")));
+             smc_tool_category_str(rsm_f(event, "toolset")));
     tc->started_ns = (double)time(NULL) * 1e9;
     snprintf(tc->approval_outcome, sizeof(tc->approval_outcome), "%s",
              "not_required");
