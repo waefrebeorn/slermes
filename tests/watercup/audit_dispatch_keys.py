@@ -37,22 +37,29 @@ BAKEDIR = os.path.join(REPO, ".testbin", "bake_all")
 sys.path.insert(0, TESTS)
 import bake_all_oracles as bake  # noqa: E402
 
-GETKEY = re.compile(r'\.get\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*\)')
+GETKEY = re.compile(r'(\w+(?:\.\w+)*)\s*\.get\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*\)')
+# `.get()` on these is an ENVIRONMENT lookup, not a record field: os.environ.get("KP_FORCE_IMPORT_STUBS") == "1" said
+# nothing about the harness's output keys, and four ALL-CAPS "dead dispatches" were exactly that.
+ENV_RECV = ("os.environ", "environ", "env", "os.getenv", "getenv")
+# Markers the FIXTURE carries but the harness never echoes. `_note: "fail-closed"` exempts a case whose failure is
+# expected; the branch cannot fire, so those cases are graded STRICTLY -- and they pass, so the marker is merely inert.
+FIXTURE_ONLY = {"_note"}
 # An `if x.get("key") == "lit"` / `elif ...` chain: the key is being used to choose a branch.
-DISPATCH = re.compile(r'\.get\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*\)\s*==\s*"')
+DISPATCH = re.compile(r'(\w+(?:\.\w+)*)\s*\.get\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*\)\s*==\s*"')
 
 
 ASSIGN = re.compile(r'(\w+)\s*=\s*[\w.]+\.get\(\s*"([A-Za-z_][A-Za-z0-9_]*)"\s*\)')
 
 
 def oracle_reads(src: str):
-    keys = set(GETKEY.findall(src))
-    dispatch = set(DISPATCH.findall(src))
+    keys = {k for recv, k in GETKEY.findall(src) if recv not in ENV_RECV and k not in FIXTURE_ONLY}
+    dispatch = {k for recv, k in DISPATCH.findall(src) if recv not in ENV_RECV and k not in FIXTURE_ONLY}
     # `fam = b.get("family")` followed by `if fam == "elapsed"` is the same dispatch in two steps, and it is the shape
     # the dead turn_summary oracle used. Missing it would have reported MISSING_KEYS instead of DEAD_DISPATCH.
     for var, key in ASSIGN.findall(src):
         if re.search(r'\b' + re.escape(var) + r'\s*==\s*"', src):
-            dispatch.add(key)
+            if key not in FIXTURE_ONLY:
+                dispatch.add(key)
     return keys, dispatch
 
 
@@ -103,7 +110,28 @@ def check(area: str):
     dead_dispatch = sorted(k for k in dispatch if k not in emitted)
     missing = sorted(k for k in reads if k not in emitted)
     if dead_dispatch:
-        return {"area": area, "status": "DEAD_DISPATCH", "keys": dead_dispatch,
+        # Is the key in the FIXTURE? If yes, the harness simply does not echo it and a fixture<->harness gap is real.
+        # If no, the oracle's branch is for cases this fixture does not contain, which is inert rather than dead --
+        # `__raise__` and `type` dispatch only appear on raise/mixed cases that many fixtures never exercise.
+        fix_keys = set()
+        stack = []
+        for raw in cases.decode("utf-8", "replace").split("\n"):
+            if '"' not in raw:
+                continue
+            try:
+                stack = [json.loads(raw)]
+            except ValueError:
+                continue
+            while stack:
+                cur = stack.pop()
+                if isinstance(cur, dict):
+                    fix_keys |= set(cur.keys())
+                    stack.extend(cur.values())
+                elif isinstance(cur, list):
+                    stack.extend(cur)
+        in_fix = [k for k in dead_dispatch if k in fix_keys]
+        return {"area": area, "status": "DEAD_DISPATCH" if in_fix else "INERT_BRANCH",
+                "keys": dead_dispatch, "in_fixture": in_fix,
                 "emitted_sample": sorted(emitted)[:8], "lines": nlines}
     if missing:
         return {"area": area, "status": "MISSING_KEYS", "keys": missing[:6], "lines": nlines}
