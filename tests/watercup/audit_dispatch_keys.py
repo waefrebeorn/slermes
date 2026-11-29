@@ -109,32 +109,35 @@ def check(area: str):
     # Ignore keys an oracle reads that are obviously not record fields.
     dead_dispatch = sorted(k for k in dispatch if k not in emitted)
     missing = sorted(k for k in reads if k not in emitted)
+    # Is the key in the FIXTURE? If yes, the harness simply does not emit it and the gap is REAL. If no, the branch is
+    # for cases this fixture does not contain -- `__raise__` and `type` dispatch only on raise/mixed cases many
+    # fixtures never exercise -- which is inert rather than dead.
+    fix_keys = set()
+    for raw in cases.decode("utf-8", "replace").split("\n"):
+        raw = raw.strip()
+        if not raw.startswith("{"):
+            continue
+        try:
+            rec0 = json.loads(raw)
+        except ValueError:
+            continue
+        stack = [rec0]
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, dict):
+                fix_keys |= set(cur.keys())
+                stack.extend(cur.values())
+            elif isinstance(cur, list):
+                stack.extend(cur)
     if dead_dispatch:
-        # Is the key in the FIXTURE? If yes, the harness simply does not echo it and a fixture<->harness gap is real.
-        # If no, the oracle's branch is for cases this fixture does not contain, which is inert rather than dead --
-        # `__raise__` and `type` dispatch only appear on raise/mixed cases that many fixtures never exercise.
-        fix_keys = set()
-        stack = []
-        for raw in cases.decode("utf-8", "replace").split("\n"):
-            if '"' not in raw:
-                continue
-            try:
-                stack = [json.loads(raw)]
-            except ValueError:
-                continue
-            while stack:
-                cur = stack.pop()
-                if isinstance(cur, dict):
-                    fix_keys |= set(cur.keys())
-                    stack.extend(cur.values())
-                elif isinstance(cur, list):
-                    stack.extend(cur)
         in_fix = [k for k in dead_dispatch if k in fix_keys]
         return {"area": area, "status": "DEAD_DISPATCH" if in_fix else "INERT_BRANCH",
                 "keys": dead_dispatch, "in_fixture": in_fix,
                 "emitted_sample": sorted(emitted)[:8], "lines": nlines}
     if missing:
-        return {"area": area, "status": "MISSING_KEYS", "keys": missing[:6], "lines": nlines}
+        in_fix_m = [k for k in missing if k in fix_keys]
+        return {"area": area, "status": "ECHO_GAP" if in_fix_m else "MISSING_KEYS",
+                "keys": missing[:6], "in_fixture": in_fix_m, "lines": nlines}
     return {"area": area, "status": "OK", "lines": nlines}
 
 
