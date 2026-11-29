@@ -441,6 +441,106 @@ char *antr_sanitize_tool_id(const char *tool_id) {
     return out;
 }
 
+/* PoP: _orphaned_tool_calls @ agent/message_sanitization.py:_orphaned_tool_calls
+ *
+ * True when assistant row i has a tool call whose result is not among the CONTIGUOUS tool rows right after it:
+ * the converter strips that tool_use and, with it, the turn's signed thinking. Both sides are normalised through
+ * _sanitize_tool_id first, so "call#1" and "call_1" compare equal. */
+static bool antr_orphaned_tool_calls(const json_t *messages, size_t i) {
+    json_t *msg = messages->c.items[i];
+    if (!msg || msg->type != JSON_OBJECT) return false;
+    json_t *tcs = json_obj_get(msg, "tool_calls");
+    if (!tcs || tcs->type != JSON_ARRAY || tcs->c.count == 0) return false;
+
+    /* ids present on this assistant row */
+    char **ids = NULL;
+    size_t n_ids = 0;
+    for (size_t k = 0; k < tcs->c.count; k++) {
+        json_t *tc = tcs->c.items[k];
+        if (!tc || tc->type != JSON_OBJECT) continue;
+        char *sid = antr_sanitize_tool_id(json_get_str(tc, "id", ""));
+        if (!sid) continue;
+        char **g = realloc(ids, (n_ids + 1) * sizeof(char *));
+        if (!g) { free(sid); break; }
+        ids = g; ids[n_ids++] = sid;
+    }
+    if (n_ids == 0) { free(ids); return false; }
+
+    /* results from the contiguous tool rows that follow */
+    char **res = NULL;
+    size_t n_res = 0;
+    for (size_t j = i + 1; j < messages->c.count; j++) {
+        json_t *row = messages->c.items[j];
+        if (!row || row->type != JSON_OBJECT) break;
+        if (strcmp(json_get_str(row, "role", ""), "tool") != 0) break;
+        char *rid = antr_sanitize_tool_id(json_get_str(row, "tool_call_id", ""));
+        if (!rid) continue;
+        char **g = realloc(res, (n_res + 1) * sizeof(char *));
+        if (!g) { free(rid); break; }
+        res = g; res[n_res++] = rid;
+    }
+
+    bool orphan = false;
+    for (size_t a = 0; a < n_ids && !orphan; a++) {
+        bool found = false;
+        for (size_t b = 0; b < n_res; b++) if (strcmp(ids[a], res[b]) == 0) { found = true; break; }
+        if (!found) orphan = true;
+    }
+    for (size_t a = 0; a < n_ids; a++) free(ids[a]);
+    for (size_t b = 0; b < n_res; b++) free(res[b]);
+    free(ids); free(res);
+    return orphan;
+}
+
+/* PoP: antr_anthropic_thinking_fate @ agent/message_sanitization.py:_anthropic_thinking_fate
+ *
+ * Per row, what convert_messages_to_anthropic leaves of its signed thinking: "keep"; "demote" (an orphaned
+ * tool call killed the signature, only readable text ships); "drop" (a second consecutive assistant row merged
+ * into the first loses its thinking, and an invalidated one demotes the first).
+ *
+ * Returns a JSON ARRAY of fate strings aligned with `messages`. This is the first piece of the native-Anthropic
+ * accounting chain (native_anthropic_row_costs), which decides whether a SIGNED thinking carrier survives
+ * conversion -- the reason those rows are priced at the provider-reported count rather than their summary.
+ *
+ * Subtleties mirrored exactly: None/system rows are skipped WITHOUT updating prev_role, and a "tool" row
+ * participates as "user" (it is a user-side turn for role merging). */
+json_t *antr_anthropic_thinking_fate(const json_t *messages) {
+    json_t *fate = json_array();
+    if (!fate || !messages || messages->type != JSON_ARRAY) return fate ? fate : json_array();
+    size_t n = messages->c.count;
+    for (size_t i = 0; i < n; i++) json_append(fate, json_string("keep"));
+
+    const char *prev_role = NULL;
+    long group_head = -1;
+    for (size_t i = 0; i < n; i++) {
+        json_t *m = messages->c.items[i];
+        const char *role = (m && m->type == JSON_OBJECT) ? json_get_str(m, "role", NULL) : NULL;
+        if (!role || strcmp(role, "system") == 0) continue;      /* skips prev_role update, like the reference */
+
+        if (strcmp(role, "assistant") == 0) {
+            if (antr_orphaned_tool_calls(messages, i)) {
+                json_t *v = json_string("demote");
+                json_free(fate->c.items[i]);
+                fate->c.items[i] = v;
+            }
+            if (prev_role && strcmp(prev_role, "assistant") == 0 && group_head >= 0) {
+                if (strcmp(json_get_str(fate->c.items[i], "", "keep"), "demote") == 0) {
+                    json_t *hv = json_string("demote");
+                    json_free(fate->c.items[(size_t)group_head]);
+                    fate->c.items[(size_t)group_head] = hv;
+                }
+                json_t *dv = json_string("drop");
+                json_free(fate->c.items[i]);
+                fate->c.items[i] = dv;
+            } else {
+                group_head = (long)i;
+            }
+        }
+        prev_role = (strcmp(role, "tool") == 0) ? "user" : role;
+    }
+    return fate;
+}
+
 /* PoP: antr_normalize_tool_input_schema @ agent/anthropic_message_convert.py:_normalize_tool_input_schema */
 char *antr_normalize_tool_input_schema(const char *schema_json) {
     /* Python: nullable unions (anyOf + null) → optional property —

@@ -1398,6 +1398,7 @@ static double mm_sum_nums(const json_t *arr) {
  * estimate and is not one -- the failure mode this file's sibling functions were just fixed for.
  *
  * Status: NOT IMPLEMENTED. No gate claims these symbols, and none should be written until the chain exists.
+ * Chain progress: _anthropic_thinking_fate is ported (antr_anthropic_thinking_fate, tests/test_anthropic_thinking_fate_parity.py 9/9, all three fates exercised) and _sanitize_tool_id was already ported. Still needed: _replay_ordered_blocks + _extract_preserved_thinking_blocks (assistant_replay_carrier), signed_thinking_replay_tokens (5 lines over the existing stamped-token helper), and then native_anthropic_row_costs itself.
  */
 /* PoP: mm_estimate_native_anthropic_messages_tokens_rough @ agent/model_metadata.py:estimate_native_anthropic_messages_tokens_rough */
 static json_t *mm_estimate_native_anthropic_messages_tokens_rough(mm_ctx *ctx, json_t *in) {
