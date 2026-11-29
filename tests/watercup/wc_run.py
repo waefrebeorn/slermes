@@ -52,6 +52,7 @@ import os
 import re
 import shutil
 import subprocess
+import signal
 import sys
 import tempfile
 from contextlib import suppress
@@ -1367,6 +1368,46 @@ def _is_side_effecting(g):
     return g.get("py_fn") in SIDE_EFFECTING_FNS
 
 
+def _kill_tree(pid):
+    """Kill a process AND its children.
+
+    subprocess.run(timeout=) only terminates the process it started. On this box that is the venv python launcher
+    shim, so a timed-out gate leaves the REAL interpreter running: a leaked _twin_driver.py was found holding
+    205 MB and two listening ports hours after its gate had "timed out". Windows needs an explicit tree kill.
+    """
+    if os.name == "nt":
+        with suppress(Exception):
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                           capture_output=True, timeout=10)
+        return
+    with suppress(Exception):
+        os.killpg(os.getpgid(pid), signal.SIGKILL)
+
+
+def _run_capture(cmd, timeout, env=None, cwd=None):
+    """subprocess.run(stdout=PIPE) that does not leak the child's children on timeout."""
+    flags = 0
+    if os.name == "nt":
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    else:
+        flags = 0
+    kw = dict(stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+              errors="replace", env=env, cwd=cwd)
+    if os.name == "nt":
+        kw["creationflags"] = flags
+    else:
+        kw["start_new_session"] = True
+    proc = subprocess.Popen(cmd, **kw)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+        return proc.returncode, (out or ""), (err or "")
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc.pid)
+        with suppress(Exception):
+            proc.communicate(timeout=10)
+        raise
+
+
 def _run_twin_isolated(g, inputs, timeout=None):
     """Run an entry-point gate's twin in a subprocess. Returns (cups, error).
 
@@ -1393,13 +1434,12 @@ def _run_twin_isolated(g, inputs, timeout=None):
         inputs_file = f.name
 
     try:
-        r = subprocess.run([sys.executable, driver, twin_path, inputs_file],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                           env=os.environ)
-        out = (r.stdout or "").strip()
+        rc, stdout, stderr = _run_capture([sys.executable, driver, twin_path, inputs_file],
+                                          timeout, env=os.environ)
+        out = (stdout or "").strip()
         if not out:
             return None, ("isolated twin produced no output (rc=%s): %s"
-                          % (r.returncode, (r.stderr or "").strip()[:300]))
+                          % (rc, (stderr or "").strip()[:300]))
         try:
             payload = json.loads(out.splitlines()[-1])
         except ValueError:
