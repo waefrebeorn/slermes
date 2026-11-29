@@ -45,6 +45,15 @@ def check(area):
     exe = os.path.join(BAKE, area + ".exe")
     oracle = os.path.join(TESTS, "oracle_" + area + ".py")
     fixture = os.path.join(FIXTURES, area + ".jsonl")
+    if not os.path.isfile(exe):
+        # The poison sweep DELETES the normal exe after copying it aside, so any audit that runs after a sweep found
+        # nothing and reported SKIP for all 2,484 areas. Build on demand instead of silently skipping the tree.
+        sys.path.insert(0, TESTS)
+        import bake_all_oracles as bake  # noqa: E402
+        built, _why = bake.build(area)
+        if not built:
+            return {"area": area, "status": "SKIP"}
+        exe = built
     if not (os.path.isfile(exe) and os.path.isfile(oracle) and os.path.isfile(fixture)):
         return {"area": area, "status": "SKIP"}
     cases = open(fixture, "rb").read()
