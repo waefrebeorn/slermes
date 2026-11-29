@@ -877,6 +877,7 @@ static json_t *bk3_quick_snapshot_dir(const bk3_seams_t *s, const json_t *inp) {
     bool invalid = !sid[0] || strchr(sid, '/') || strchr(sid, '\\') ||
                    !strcmp(sid, ".") || !strcmp(sid, "..");
     if (invalid) {
+        free(rt); /* the invalid-id branch returns without ever using or freeing the snapshot root */
         a = json_object(); bk3_aset_s(a, "fmt", "Invalid snapshot_id: %s");
         json_t *arr = json_array(); json_append(arr, json_string(sid)); json_set(a, "args", arr);
         json_t *er = bk3_seam(s, "logger_error", a); json_free(a);

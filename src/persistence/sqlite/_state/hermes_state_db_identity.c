@@ -150,7 +150,10 @@ char *iter_deleted_sqlite_sidecar_holders(const char *db_path) {
     char *watched = watched_sqlite_sidecar_paths(db_path);
     if (!watched) return strdup("[]");
     /* Parse watched paths into a set */
-    char *wal_path = strdup(watched);
+    /* `watched` is "wal,shm": the split below truncates it at the comma, so `watched` ITSELF is the wal path. The old
+     * code kept a strdup of the UNSplit string in `wal_path` and matched the fd target against that (line "strstr(
+     * link_target, wal_path)"), which can never match -- a single path cannot contain "wal,shm". It also never freed the
+     * copy, on the success path or on either early return, in a function called once per watcher sweep. */
     char *shm_path = strchr(watched, ',');
     if (shm_path) { *shm_path = '\0'; shm_path++; }
     /* Walk /proc/<pid>/fd */
@@ -177,7 +180,7 @@ char *iter_deleted_sqlite_sidecar_holders(const char *db_path) {
             link_target[len] = '\0';
             if (!strstr(link_target, " (deleted)")) continue;
             /* Check if this matches a watched path */
-            if ((wal_path && strstr(link_target, wal_path)) ||
+            if ((watched && *watched && strstr(link_target, watched)) ||
                 (shm_path && strstr(link_target, shm_path))) {
                 off += snprintf(result + off, 4096 - off, "[%s,\"%s\"],", dent->d_name, link_target);
             }

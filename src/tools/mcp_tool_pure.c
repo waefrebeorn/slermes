@@ -176,9 +176,9 @@ char **mcp_warn_hidden_whitespace(const char *server_name,
     struct frame { json_t *val; char *path; };
     struct frame *stack = NULL;
     size_t sp = 0, cap_s = 0;
-    char *empty = strdup("");
+    if (!config) return NULL; /* before allocating `empty`: it used to leak on this path */
 
-    if (!config) return NULL;
+    char *empty = strdup("");
     /* push root */
     if (sp == cap_s) { cap_s = 16; stack = malloc(sizeof(*stack)*cap_s); }
     stack[sp++] = (struct frame){(json_t*)config, empty};

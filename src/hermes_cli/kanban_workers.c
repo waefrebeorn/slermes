@@ -1399,7 +1399,7 @@ char **kdb_detect_crashed_workers(sqlite3 *conn)
     char **reclaimed = calloc(256, sizeof(char *));
     char **autoblk   = calloc(64, sizeof(char *));
     int rn = 0, an = 0;
-    if (!conn) { reclaimed[0] = NULL; return reclaimed; }
+    if (!conn) { free(autoblk); reclaimed[0] = NULL; return reclaimed; }
     long now = kdb_now();
     char *claimer = kdb_claimer_id();
     char host_prefix[128];
