@@ -1,0 +1,64 @@
+{"fn":"_strip_yaml_frontmatter","case":"no-frontmatter","out":"# Title
+body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"simple","out":"body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"closing-only","out":"---
+body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"bom","out":"body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"bom-only","out":"# Title
+"}
+{"fn":"_strip_yaml_frontmatter","case":"empty-after","out":"---
+title: x
+---
+"}
+{"fn":"_strip_yaml_frontmatter","case":"newlines-after","out":"body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"dash-in-body","out":"intro
+---
+body
+"}
+{"fn":"_strip_yaml_frontmatter","case":"not-closed","out":"---
+no closing fence
+"}
+{"fn":"_strip_yaml_frontmatter","case":"empty","out":""}
+{"fn":"_strip_yaml_frontmatter","case":"null","out":null}
+{"fn":"_strip_yaml_frontmatter","case":"four-dashes","out":"----
+body
+"}
+{"fn":"format_steer_marker","case":"simple","out":"
+
+[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]
+please stop
+[/OUT-OF-BAND USER MESSAGE]"}
+{"fn":"format_steer_marker","case":"multi","out":"
+
+[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]
+line one
+line two
+[/OUT-OF-BAND USER MESSAGE]"}
+{"fn":"format_steer_marker","case":"empty","out":"
+
+[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]
+
+[/OUT-OF-BAND USER MESSAGE]"}
+{"fn":"_format_backend_probe","case":"both","out":"  OS: Linux 5.15"}
+{"fn":"_format_backend_probe","case":"os-only","out":"  OS: Windows"}
+{"fn":"_format_backend_probe","case":"kernel-only","out":"  OS: 6.1"}
+{"fn":"_format_backend_probe","case":"unknown","out":""}
+{"fn":"_format_backend_probe","case":"mixed","out":"  OS: 6.1"}
+{"fn":"_format_backend_probe","case":"spaces","out":"  OS: Linux 5.15"}
+{"fn":"_format_backend_probe","case":"later-wins","out":"  OS: Second"}
+{"fn":"_format_backend_probe","case":"no-eq","out":""}
+{"fn":"_format_backend_probe","case":"empty","out":""}
+{"fn":"_format_backend_probe","case":"crlf","out":"  OS: Linux 5.15"}
+{"fn":"_format_backend_probe","case":"other-keys","out":""}
+{"fn":"_plugin_backend_is_remote","case":"local","out":false}
+{"fn":"_plugin_backend_is_remote","case":"remote-set","out":false}
+{"fn":"_plugin_backend_is_remote","case":"ssh","out":false}
+{"fn":"_plugin_backend_is_remote","case":"remote-attr","out":true}
+{"fn":"_plugin_backend_is_remote","case":"unknown-local","out":false}
+{"fn":"_plugin_backend_is_remote","case":"empty","out":false}
+{"fn":"_plugin_backend_is_remote","case":"modal","out":false}

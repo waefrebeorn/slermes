@@ -1,0 +1,25 @@
+{"case":"u_0","in":null,"out":null}
+{"case":"u_1","in":"","out":""}
+{"case":"u_2","in":"   ","out":""}
+{"case":"u_3","in":"example.com","out":"example.com"}
+{"case":"u_4","in":"  example.com  ","out":"example.com"}
+{"case":"u_5","in":"	example.com
+","out":"example.com"}
+{"case":"u_6","in":"::1","out":"[::1]"}
+{"case":"u_7","in":"fe80::1%eth0","out":"[fe80::1%25eth0]"}
+{"case":"u_8","in":"[::1]","out":"[::1]"}
+{"case":"u_9","in":"[fe80::1%eth0]","out":"[fe80::1%25eth0]"}
+{"case":"u_10","in":"[fe80::1%25eth0]","out":"[fe80::1%2525eth0]"}
+{"case":"u_11","in":"[example.com]","out":"[example.com]"}
+{"case":"u_12","in":"[]","out":"[]"}
+{"case":"u_13","in":"[","out":"["}
+{"case":"u_14","in":"]","out":"]"}
+{"case":"u_15","in":"[::1","out":"[[::1]"}
+{"case":"u_16","in":"::1]","out":"[::1]]"}
+{"case":"u_17","in":"2001:db8::1","out":"[2001:db8::1]"}
+{"case":"u_18","in":"[2001:db8::1]","out":"[2001:db8::1]"}
+{"case":"u_19","in":"host:8080","out":"[host:8080]"}
+{"case":"u_20","in":"[host:8080]","out":"[host:8080]"}
+{"case":"u_21","in":"192.168.1.1","out":"192.168.1.1"}
+{"case":"u_22","in":"  [ ::1 ]  ","out":"[ ::1 ]"}
+{"case":"u_23","in":"a:b:c","out":"[a:b:c]"}
