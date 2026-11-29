@@ -1,10 +1,10 @@
-{"func":"shape"}
-{"func":"name"}
-{"func":"help"}
-{"func":"description"}
-{"func":"aliases"}
-{"func":"arguments"}
-{"func":"subparsers"}
-{"func":"defaults"}
-{"func":"keys"}
-{"func":"missing"}
+{"func":"shape","out":{"name":"bundles","help":"Create, list, and manage skill bundles (aliases for multiple skills)","description":"Skill bundles let you load several skills under one slash command. `/<bundle>` from the CLI or gateway loads every referenced skill at once.","aliases":[],"arguments":[],"subparsers":null,"defaults":["func"]}}
+{"func":"name","out":"bundles"}
+{"func":"help","out":"Create, list, and manage skill bundles (aliases for multiple skills)"}
+{"func":"description","out":"Skill bundles let you load several skills under one slash command. `/<bundle>` from the CLI or gateway loads every referenced skill at once."}
+{"func":"aliases","out":[]}
+{"func":"arguments","out":[]}
+{"func":"subparsers","out":null}
+{"func":"defaults","out":["func"]}
+{"func":"keys","out":["aliases","arguments","defaults","description","help","name","subparsers"]}
+{"func":"missing","out":null}

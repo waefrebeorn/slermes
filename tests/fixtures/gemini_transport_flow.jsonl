@@ -1,288 +1,288 @@
-{"func": "_api_client", "in": {"io": {"hermes_user_agent": "hermes-agent/1.2.3"}}}
-{"func": "_api_client", "in": {"io": {"hermes_user_agent": ""}}}
-{"func": "_api_client", "in": {"io": {"hermes_user_agent": null}}}
-{"func": "_api_client", "in": {"io": {"hermes_user_agent": {"__raise__": "RuntimeError", "msg": "version gone"}}}}
-{"func": "_api_client", "in": {"io": {}}}
-{"func": "_api_client", "in": {"io": {"hermes_user_agent": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "_response_text", "in": {"response": {"text": "body text"}}}
-{"func": "_response_text", "in": {"response": {"text": ""}}}
-{"func": "_response_text", "in": {"response": {"text": null}}}
-{"func": "_response_text", "in": {"response": {}}}
-{"func": "_response_text", "in": {"response": null}}
-{"func": "_response_text", "in": {"response": "plain"}}
-{"func": "_response_text", "in": {"response": {"__raise__": "RuntimeError", "msg": "stream not read"}}}
-{"func": "_response_text", "in": {"response": {"__raise__": "ValueError", "msg": "closed"}}}
-{"func": "_response_text", "in": {"response": {"__raise__": "KeyboardInterrupt", "msg": "int"}}}
-{"func": "_response_text", "in": {"response": {"__raise__": "GeneratorExit", "msg": "gen"}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://aiplatform.googleapis.com/v1beta1/publishers/google", "api_key": "AQ.x", "err_status": "PERMISSION_DENIED", "io": {"is_vertex_express_base_url": true}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://generativelanguage.googleapis.com/v1beta", "api_key": "AQ.abc", "err_status": "PERMISSION_DENIED", "io": {"is_vertex_express_base_url": false}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://generativelanguage.googleapis.com/v1beta", "api_key": "AIzaabc", "err_status": "PERMISSION_DENIED", "io": {"is_vertex_express_base_url": false}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "  HTTPS://GENERATIVELANGUAGE.GOOGLEAPIS.COM/V1BETA  ", "api_key": "  aq.Z  ", "err_status": " permission_denied ", "io": {"is_vertex_express_base_url": false}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://generativelanguage.googleapis.com/v1beta", "api_key": "AQ.x", "err_status": "INVALID_ARGUMENT", "io": {}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": null, "api_key": null, "err_status": null, "io": {}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://proxy.example/v1beta", "api_key": "AQ.x", "err_status": "PERMISSION_DENIED", "io": {"is_vertex_express_base_url": false}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://aiplatform.googleapis.com/v1beta1/publishers/google", "api_key": "AQ.x", "err_status": "PERMISSION_DENIED", "io": {}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://aiplatform.googleapis.com/v1beta1/publishers/google", "api_key": "AQ.x", "err_status": "PERMISSION_DENIED", "io": {"is_vertex_express_base_url": {"__raise__": "RuntimeError", "msg": "table gone"}}}}
-{"func": "wrong_gemini_surface_guidance", "in": {"base_url": "https://generativelanguage.googleapis.com/v1beta", "api_key": "AQ.x", "err_status": 5, "io": {}}}
-{"func": "_text_of", "in": {"item": "plain"}}
-{"func": "_text_of", "in": {"item": {"type": "text", "text": "hello"}}}
-{"func": "_text_of", "in": {"item": {"type": "text", "text": ""}}}
-{"func": "_text_of", "in": {"item": {"type": "text", "text": 5}}}
-{"func": "_text_of", "in": {"item": {"type": "image_url", "text": "x"}}}
-{"func": "_text_of", "in": {"item": {"text": "x"}}}
-{"func": "_text_of", "in": {"item": null}}
-{"func": "_text_of", "in": {"item": 5}}
-{"func": "_text_of", "in": {"item": ["a"]}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png;base64,aGVsbG8="}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/jpeg;name=x,!!!!"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png,aG!VsbG8=!!"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png,aGVsbG8=="}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png,aGVsbG8"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png,A"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:imagebase64,aGVsbG8="}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": "https://x/y.png"}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "text", "image_url": {"url": "data:img/x,aGVsbG8="}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": null}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": {"url": null}}}}
-{"func": "_inline_data_part", "in": {"item": {"type": "image_url", "image_url": "oops"}}}
-{"func": "_inline_data_part", "in": {"item": "oops"}}
-{"func": "_inline_data_part", "in": {"item": null}}
-{"func": "_multimodal_part", "in": {"item": "plain"}}
-{"func": "_multimodal_part", "in": {"item": ""}}
-{"func": "_multimodal_part", "in": {"item": {"type": "text", "text": "hello"}}}
-{"func": "_multimodal_part", "in": {"item": {"type": "text", "text": ""}}}
-{"func": "_multimodal_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png;base64,aGVsbG8="}}}}
-{"func": "_multimodal_part", "in": {"item": {"type": "image_url", "image_url": {"url": "data:image/png,A"}}}}
-{"func": "_multimodal_part", "in": {"item": null}}
-{"func": "_multimodal_part", "in": {"item": 5}}
-{"func": "_multimodal_part", "in": {"item": ["x"]}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": "call_1"}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": "", "call_id": "c2"}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": null, "call_id": "c3"}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"call_id": "c4"}}}
-{"func": "_tool_call_id", "in": {"tool_call": {}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": 5}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": true}}}
-{"func": "_tool_call_id", "in": {"tool_call": {"id": 0, "call_id": false}}}
-{"func": "_tool_call_id", "in": {"tool_call": null}}
-{"func": "_looks_like_json_schema", "in": {"node": {"$ref": "#/$defs/x"}}}
-{"func": "_looks_like_json_schema", "in": {"node": {"$ref": "https://x/y"}}}
-{"func": "_looks_like_json_schema", "in": {"node": {"$ref": 5}}}
-{"func": "_looks_like_json_schema", "in": {"node": {"a": {"b": [{"$ref": "#/x"}]}}}}
-{"func": "_looks_like_json_schema", "in": {"node": [{"$ref": "#/x"}, 1]}}
-{"func": "_looks_like_json_schema", "in": {"node": {"type": "object", "properties": {"a": {"type": "string"}}}}}
-{"func": "_looks_like_json_schema", "in": {"node": []}}
-{"func": "_looks_like_json_schema", "in": {"node": {}}}
-{"func": "_looks_like_json_schema", "in": {"node": "text"}}
-{"func": "_looks_like_json_schema", "in": {"node": null}}
-{"func": "_has_function_response", "in": {"content": {"parts": [{"functionResponse": {"name": "f"}}]}}}
-{"func": "_has_function_response", "in": {"content": {"parts": [{"text": "x"}]}}}
-{"func": "_has_function_response", "in": {"content": {"parts": []}}}
-{"func": "_has_function_response", "in": {"content": {}}}
-{"func": "_has_function_response", "in": {"content": {"parts": ["str", 5, null]}}}
-{"func": "_has_function_response", "in": {"content": {"parts": null}}}
-{"func": "_has_function_response", "in": {"content": null}}
-{"func": "_merge_alternating", "in": {"contents": []}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "a"}]}, {"role": "model", "parts": [{"text": "b"}]}, {"role": "user", "parts": [{"text": "c"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "a"}]}, {"role": "user", "parts": [{"text": "b"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "model", "parts": [{"text": "a"}]}, {"role": "model", "parts": [{"text": "b"}]}, {"role": "model", "parts": [{"text": "c"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"functionResponse": {"name": "f", "response": {}}}]}, {"role": "user", "parts": [{"text": "human"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "human"}]}, {"role": "user", "parts": [{"functionResponse": {"name": "f", "response": {}}}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"functionResponse": {"name": "f", "response": {}}}]}, {"role": "user", "parts": [{"functionResponse": {"name": "g", "response": {}}}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "a"}]}, {"role": "user", "parts": [{"functionResponse": {"name": "f", "response": {}}}]}, {"role": "user", "parts": [{"text": "b"}]}, {"role": "model", "parts": [{"text": "c"}]}, {"role": "user", "parts": [{"text": "d"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"parts": [{"text": "x"}]}, {"role": "user", "parts": [{"text": "y"}]}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "a"}]}, {"role": "user"}]}}
-{"func": "_merge_alternating", "in": {"contents": [{"role": "user", "parts": [{"text": "a"}]}, {"parts": []}]}}
-{"func": "_function_declaration", "in": {"tool": {"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}, "json_schema": false, "io": {"sanitize_gemini_tool_parameters": {"type": "object", "properties": {}}}}}
-{"func": "_function_declaration", "in": {"tool": {"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}, "json_schema": true, "io": {"prepare_gemini_tool_parameters": {"type": "object", "$defs": {}}}}}
-{"func": "_function_declaration", "in": {"tool": {"function": {"name": "f"}}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"function": {"name": "f", "description": "", "parameters": []}}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"function": {"name": ""}}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"function": {"name": 5}}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"function": "oops"}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"function": null}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": null, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": "oops", "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}, "json_schema": false, "io": {}}}
-{"func": "_function_declaration", "in": {"tool": {"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}, "json_schema": true, "io": {"prepare_gemini_tool_parameters": {"__raise__": "ValueError", "msg": "bad schema"}}}}
-{"func": "_function_declaration", "in": {"tool": {"type": "function", "function": {"name": "f", "description": "d", "parameters": {"type": "object"}}}, "json_schema": false, "io": {"sanitize_gemini_tool_parameters": {"__raise__": "GeneratorExit", "msg": "gen"}}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": {"max_output_tokens": 200}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 300, "extra_body": {"max_output_tokens": 200}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": null, "extra_body": {"max_output_tokens": 200}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": {"max_output_tokens": 0}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": {"max_output_tokens": "200"}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": {"max_output_tokens": null}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": {}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": "50", "extra_body": {"max_output_tokens": 60}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": "abc", "extra_body": {"max_output_tokens": 60}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": true, "extra_body": {"max_output_tokens": 2}}}
-{"func": "_long_decode_cap", "in": {"max_tokens": 100, "extra_body": null}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_object"}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"name": "s", "schema": {"type": "object"}}}, "json_schema": false, "io": {"sanitize_gemini_tool_parameters": {"type": "object"}}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"name": "s", "schema": {"type": "object"}}}, "json_schema": true, "io": {"prepare_gemini_tool_parameters": {"type": "object", "anyOf": []}}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema"}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"name": "s"}}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": "oops"}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"schema": []}}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "text"}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": null, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": "oops", "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"name": "s", "schema": {"type": "object"}}}, "json_schema": false, "io": {}}}
-{"func": "_translate_response_format", "in": {"response_format": {"type": "json_schema", "json_schema": {"name": "s", "schema": {"type": "object"}}}, "json_schema": true, "io": {"prepare_gemini_tool_parameters": {"__raise__": "KeyboardInterrupt", "msg": "int"}}}}
-{"func": "_provider_call_id", "in": {"fc": {"id": "fc-1"}}}
-{"func": "_provider_call_id", "in": {"fc": {"id": ""}}}
-{"func": "_provider_call_id", "in": {"fc": {"id": null}}}
-{"func": "_provider_call_id", "in": {"fc": {"id": 5}}}
-{"func": "_provider_call_id", "in": {"fc": {}}}
-{"func": "_provider_call_id", "in": {"fc": null}}
-{"func": "_new_call_id", "in": {"fc": {"id": "fc-9"}, "io": {}}}
-{"func": "_new_call_id", "in": {"fc": {"id": ""}, "io": {"uuid4": "0123456789abcdef0123456789abcdef"}}}
-{"func": "_new_call_id", "in": {"fc": {}, "io": {"uuid4": "abcdef0123456789abcdef0123456789"}}}
-{"func": "_new_call_id", "in": {"fc": {"id": 5}, "io": {"uuid4": "ffffffffffffffffffffffffffffffff"}}}
-{"func": "_new_call_id", "in": {"fc": {"id": ""}, "io": {"uuid4": {"__raise__": "RuntimeError", "msg": "entropy gone"}}}}
-{"func": "_new_call_id", "in": {"fc": {}, "io": {}}}
-{"func": "_new_call_id", "in": {"fc": {}, "io": {"uuid4": null}}}
-{"func": "_new_call_id", "in": {"fc": {}, "io": {"uuid4": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "_new_call_id", "in": {"fc": {}, "io": {"uuid4": "short"}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": {"b": 1, "a": "x"}}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": {"b": 1, "a": {"y": 2, "x": [true, null]}}}, "kwargs": {"sort_keys": true}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": null}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": []}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": "raw"}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": {"s": "q\"b\\n\t\u0001"}}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": {"a": 1}}, "kwargs": {"ensure_ascii": false}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": {"a": 1}}, "kwargs": {"bogus": 1}}}
-{"func": "_dump_call_args", "in": {"fc": {"args": 0}, "kwargs": {}}}
-{"func": "_dump_call_args", "in": {"fc": null, "kwargs": {}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": 10, "candidatesTokenCount": 20, "totalTokenCount": 30}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": 10, "candidatesTokenCount": 20, "totalTokenCount": 40, "thoughtsTokenCount": 10, "cachedContentTokenCount": 5}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": "12", "candidatesTokenCount": " 3 ", "totalTokenCount": null}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": 1.9, "candidatesTokenCount": -1.9, "totalTokenCount": true}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": 10, "initialPromptTokenCount": 7, "initialCachedContentTokenCount": 2}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"initialPromptTokenCount": 0}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": "1_0"}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": "1.5"}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": {"promptTokenCount": "1\u001c"}}}
-{"func": "_usage_from_metadata", "in": {"usage_meta": null}}
-{"func": "_envelope", "in": {"model": "gemini-3.7-flash", "object_": "chat.completion", "choice": {"index": 0, "finish_reason": "stop"}, "usage": {"total_tokens": 5}, "io": {"uuid4": "0123456789abcdef0123456789abcdef", "time_time": 1700000000.9}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion.chunk", "choice": {"index": 0, "finish_reason": "stop"}, "usage": null, "io": {"uuid4": "ffffffffffffffffffffffffffffffff", "time_time": 0}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion", "choice": null, "usage": null, "io": {"uuid4": "abcdef0123456789abcdef0123456789", "time_time": -5.5}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion", "choice": {"index": 0, "finish_reason": "stop"}, "usage": null, "io": {"uuid4": "0123456789abcdef0123456789abcdef", "time_time": {"__raise__": "RuntimeError", "msg": "clock gone"}}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion", "choice": {"index": 0, "finish_reason": "stop"}, "usage": null, "io": {"uuid4": "0123456789abcdef0123456789abcdef"}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion", "choice": {"index": 0, "finish_reason": "stop"}, "usage": null, "io": {"time_time": 1}}}
-{"func": "_envelope", "in": {"model": "m", "object_": "chat.completion", "choice": {"index": 0, "finish_reason": "stop"}, "usage": null, "io": {"uuid4": {"__raise__": "GeneratorExit", "msg": "gen"}, "time_time": 1}}}
-{"func": "_tool_call_ns", "in": {"name": "f", "arguments": "{}", "index": 0, "call_id": "c1", "extra_content": {"google": {"thought_signature": "s"}}}}
-{"func": "_tool_call_ns", "in": {"name": "f", "arguments": "{}", "index": 2, "call_id": "c2", "extra_content": null}}
-{"func": "_tool_call_ns", "in": {"name": "f", "arguments": "{}", "index": 1, "call_id": "c3", "extra_content": "not-a-dict"}}
-{"func": "_tool_call_ns", "in": {"name": "", "arguments": "", "index": 0, "call_id": "", "extra_content": {}}}
-{"func": "_tool_call_ns", "in": {"name": "f", "arguments": "{}", "index": 0, "call_id": "c4", "extra_content": []}}
-{"func": "_part_text", "in": {"part": {"text": "hello"}}}
-{"func": "_part_text", "in": {"part": {"text": "thought", "thought": true}}}
-{"func": "_part_text", "in": {"part": {"text": "x", "thought": false}}}
-{"func": "_part_text", "in": {"part": {"text": "x", "thought": 1}}}
-{"func": "_part_text", "in": {"part": {"text": ""}}}
-{"func": "_part_text", "in": {"part": {"text": 5}}}
-{"func": "_part_text", "in": {"part": {"thought": true}}}
-{"func": "_part_text", "in": {"part": {}}}
-{"func": "_part_text", "in": {"part": null}}
-{"func": "_text_part_signature", "in": {"part": {"thoughtSignature": "sig"}}}
-{"func": "_text_part_signature", "in": {"part": {"thoughtSignature": "sig", "functionCall": {"name": "f"}}}}
-{"func": "_text_part_signature", "in": {"part": {"thoughtSignature": ""}}}
-{"func": "_text_part_signature", "in": {"part": {"thoughtSignature": 5}}}
-{"func": "_text_part_signature", "in": {"part": {"thoughtSignature": null}}}
-{"func": "_text_part_signature", "in": {"part": {}}}
-{"func": "_text_part_signature", "in": {"part": null}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": {"name": "f", "args": {}}}}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": {"name": ""}}}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": {"args": {}}}}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": {"name": 5}}}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": "oops"}}}
-{"func": "_part_function_call", "in": {"part": {"functionCall": null}}}
-{"func": "_part_function_call", "in": {"part": {}}}
-{"func": "_part_function_call", "in": {"part": null}}
-{"func": "raise_on_prompt_block", "in": {"payload": {}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": null}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": "oops"}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "SAFETY"}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "BLOCKLIST"}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "OTHER"}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "safety", "blockReasonMessage": "  custom reason  "}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "SAFETY", "blockReasonMessage": "   "}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": "SAFETY", "blockReasonMessage": 5}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": 5}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": true}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": ""}}}}
-{"func": "raise_on_prompt_block", "in": {"payload": {"promptFeedback": {"blockReason": null}}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {\"candidates\": []}", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: [DONE]", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: [DONE]\r", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "event: ping", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data:{\"a\":1}", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: null", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: [1]", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: 5", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: ", "io": {"logger_debug": null}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {bad", "io": {"logger_debug": null}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {\"a\":1,}", "io": {"logger_debug": null}}}
-{"func": "_parse_sse_line", "in": {"line": "data: 01", "io": {"logger_debug": null}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {\"a\": \"\\u0041\"}", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {bad", "io": {}}}
-{"func": "_parse_sse_line", "in": {"line": "data: {bad", "io": {"logger_debug": {"__raise__": "RuntimeError", "msg": "log gone"}}}}
-{"func": "_parse_sse_line", "in": {"line": "data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "io": {"logger_debug": null}}}
-{"func": "_tool_call_slot", "in": {"fc": {"id": "fc-1", "name": "f"}, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {}}}
-{"func": "_tool_call_slot", "in": {"fc": {"id": "fc-1", "name": "f"}, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {"{\"provider_call_id\": \"fc-1\"}": {"index": 0, "id": "c1", "last_arguments": "{\"a\": 1}"}}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {"thoughtSignature": "sig"}, "part_index": 1, "args_str": "{\"a\": 1}", "tool_call_indices": {}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {}, "part_index": 0, "args_str": "{\"a\": 1, \"b\": 2}", "tool_call_indices": {"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}": {"index": 0, "id": "c1", "last_arguments": "{\"a\": 1}"}}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {}, "part_index": 0, "args_str": "{\"z\": 9}", "tool_call_indices": {"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}": {"index": 0, "id": "c1", "last_arguments": "{\"a\": 1}"}}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {}, "part_index": 0, "args_str": "{\"a\": 1, \"b\": 2}", "tool_call_indices": {"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}": {"index": 0, "id": "c1", "last_arguments": "{\"a\": 1}"}, "{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}#1": {"index": 1, "id": "c2", "last_arguments": "{\"a\": 1}"}}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {"thoughtSignature": 5}, "part_index": 2, "args_str": "{}", "tool_call_indices": {}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {"k#0": {"index": 0, "id": "c", "last_arguments": ""}}}}
-{"func": "_tool_call_slot", "in": {"fc": {}, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {}}}
-{"func": "_tool_call_slot", "in": {"fc": {"name": "f"}, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}": {"index": 0}}}}
-{"func": "_tool_call_slot", "in": {"fc": null, "part": {}, "part_index": 0, "args_str": "{}", "tool_call_indices": {}}}
-{"func": "_error_info", "in": {"err_obj": {"details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "RATE_LIMIT", "metadata": {"quota": "100"}}]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "RATE_LIMIT", "metadata": {"quota": "100"}}, {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "SECOND", "metadata": {"x": "1"}}]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "metadata": {"m": "1"}}]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": 5, "metadata": []}]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "reason": "X"}]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": ["str", 5, null]}}}
-{"func": "_error_info", "in": {"err_obj": {"details": null}}}
-{"func": "_error_info", "in": {"err_obj": {"details": "oops"}}}
-{"func": "_error_info", "in": {"err_obj": {}}}
-{"func": "_error_info", "in": {"err_obj": null}}
-{"func": "_error_object", "in": {"body_text": "{\"error\": {\"status\": \"RESOURCE_EXHAUSTED\", \"message\": \"m\"}}"}}
-{"func": "_error_object", "in": {"body_text": "{\"error\": \"not-a-dict\"}"}}
-{"func": "_error_object", "in": {"body_text": "{\"other\": 1}"}}
-{"func": "_error_object", "in": {"body_text": "[1]"}}
-{"func": "_error_object", "in": {"body_text": "null"}}
-{"func": "_error_object", "in": {"body_text": ""}}
-{"func": "_error_object", "in": {"body_text": null}}
-{"func": "_error_object", "in": {"body_text": "{bad"}}
-{"func": "_error_object", "in": {"body_text": "{\"error\": {\"message\": \"m\"},}"}}
-{"func": "_error_object", "in": {"body_text": "  {\"error\": {}}  "}}
-{"func": "GeminiNativeClient._auth_headers", "in": {"self": {"api_key": "k1"}}}
-{"func": "GeminiNativeClient._auth_headers", "in": {"self": {"api_key": ""}}}
-{"func": "GeminiNativeClient._auth_headers", "in": {"self": {"api_key": null}}}
-{"func": "GeminiNativeClient._auth_headers", "in": {"self": {}}}
-{"func": "GeminiNativeClient._auth_headers", "in": {"self": {"api_key": "k", "extra": 1}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": null, "io": {"gemini_http_error": {"message": "Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota", "code": "gemini_rate_limited", "status_code": 429, "retry_after": 1.5, "details": {"status": "RESOURCE_EXHAUSTED"}}}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": "custom body", "io": {"gemini_http_error": {"message": "Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota", "code": "gemini_rate_limited", "status_code": 429, "retry_after": 1.5, "details": {"status": "RESOURCE_EXHAUSTED"}}}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": "", "io": {"gemini_http_error": {"message": "Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota", "code": "gemini_rate_limited", "status_code": 429, "retry_after": 1.5, "details": {"status": "RESOURCE_EXHAUSTED"}}}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": null, "io": {"gemini_http_error": null}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": null, "io": {}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k", "base_url": "https://generativelanguage.googleapis.com/v1beta"}, "response": {"status_code": 429, "text": "quota"}, "body_text": null, "io": {"gemini_http_error": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "GeminiNativeClient._http_error", "in": {"self": {"api_key": "k"}, "response": {"status_code": 429, "text": "quota"}, "body_text": null, "io": {"gemini_http_error": {"message": "Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota", "code": "gemini_rate_limited", "status_code": 429, "retry_after": 1.5, "details": {"status": "RESOURCE_EXHAUSTED"}}}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 100, "extra_body": null, "io": {"_effective_gemini_max_output_tokens": 100}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 100, "extra_body": {"max_output_tokens": 500}, "io": {"_effective_gemini_max_output_tokens": 500}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": null, "extra_body": {"thinking_config": {"thinkingBudget": 0}}, "io": {"_effective_gemini_max_output_tokens": 65535}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": {"thinkingConfig": {"includeThoughts": false}}, "io": {"_effective_gemini_max_output_tokens": 64}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": {"thinking_config": null, "thinkingConfig": {"thinkingLevel": "low"}}, "io": {"_effective_gemini_max_output_tokens": 65535}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": "oops", "io": {"_effective_gemini_max_output_tokens": 64}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": {}, "io": {}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": {}, "io": {"_effective_gemini_max_output_tokens": {"__raise__": "ValueError", "msg": "bad cap"}}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": "abc", "extra_body": {}, "io": {"_effective_gemini_max_output_tokens": 65535}}}
-{"func": "GeminiNativeClient.effective_output_cap", "in": {"max_tokens": 64, "extra_body": {"max_output_tokens": 100}, "io": {"_effective_gemini_max_output_tokens": {"$seq": [100, 200]}}}}
+{"func":"_api_client","in":{"io":{"hermes_user_agent":"hermes-agent/1.2.3"}},"out":{"ret":"hermes-agent/1.2.3","trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":"hermes-agent/1.2.3"}],"state":{}}}
+{"func":"_api_client","in":{"io":{"hermes_user_agent":""}},"out":{"ret":"","trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":""}],"state":{}}}
+{"func":"_api_client","in":{"io":{"hermes_user_agent":null}},"out":{"ret":null,"trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":null}],"state":{}}}
+{"func":"_api_client","in":{"io":{"hermes_user_agent":{"__raise__":"RuntimeError","msg":"version gone"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"version gone"},"trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":{"__raise__":"RuntimeError","msg":"version gone"}}],"state":{}}}
+{"func":"_api_client","in":{"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for hermes_user_agent"},"trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":{"__raise__":"RuntimeError","msg":"no script for hermes_user_agent"}}],"state":{}}}
+{"func":"_api_client","in":{"io":{"hermes_user_agent":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"hermes_user_agent","args":{"product":"hermes-agent"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"_response_text","in":{"response":{"text":"body text"}},"out":{"ret":"body text","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"text":""}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"text":null}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":null},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":"plain"},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"__raise__":"RuntimeError","msg":"stream not read"}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"__raise__":"ValueError","msg":"closed"}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"__raise__":"KeyboardInterrupt","msg":"int"}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":"int"},"trace":[],"state":{}}}
+{"func":"_response_text","in":{"response":{"__raise__":"GeneratorExit","msg":"gen"}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"gen"},"trace":[],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google","api_key":"AQ.x","err_status":"PERMISSION_DENIED","io":{"is_vertex_express_base_url":true}},"out":{"ret":"\n\nIf this 'AQ.' key came from Google AI Studio (https://aistudio.google.com/apikey), it only works on the default generativelanguage.googleapis.com host — remove the explicit aiplatform base_url so the default surface is used.","trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google"},"ret":true}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://generativelanguage.googleapis.com/v1beta","api_key":"AQ.abc","err_status":"PERMISSION_DENIED","io":{"is_vertex_express_base_url":false}},"out":{"ret":"\n\nGoogle issues 'AQ.' keys for both Google AI Studio and Vertex AI express mode, and each surface only accepts its own keys: a Vertex express key always gets 403 PERMISSION_DENIED on generativelanguage.googleapis.com. If this key came from Google Cloud / Vertex (express mode), point the provider at the express surface, e.g. set base_url / GEMINI_BASE_URL to https://aiplatform.googleapis.com/v1beta1.","trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":false}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://generativelanguage.googleapis.com/v1beta","api_key":"AIzaabc","err_status":"PERMISSION_DENIED","io":{"is_vertex_express_base_url":false}},"out":{"ret":"","trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":false}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"  HTTPS://GENERATIVELANGUAGE.GOOGLEAPIS.COM/V1BETA  ","api_key":"  aq.Z  ","err_status":" permission_denied ","io":{"is_vertex_express_base_url":false}},"out":{"ret":"\n\nGoogle issues 'AQ.' keys for both Google AI Studio and Vertex AI express mode, and each surface only accepts its own keys: a Vertex express key always gets 403 PERMISSION_DENIED on generativelanguage.googleapis.com. If this key came from Google Cloud / Vertex (express mode), point the provider at the express surface, e.g. set base_url / GEMINI_BASE_URL to https://aiplatform.googleapis.com/v1beta1.","trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":false}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://generativelanguage.googleapis.com/v1beta","api_key":"AQ.x","err_status":"INVALID_ARGUMENT","io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":null,"api_key":null,"err_status":null,"io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://proxy.example/v1beta","api_key":"AQ.x","err_status":"PERMISSION_DENIED","io":{"is_vertex_express_base_url":false}},"out":{"ret":"","trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://proxy.example/v1beta"},"ret":false}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google","api_key":"AQ.x","err_status":"PERMISSION_DENIED","io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for is_vertex_express_base_url"},"trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google"},"ret":{"__raise__":"RuntimeError","msg":"no script for is_vertex_express_base_url"}}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google","api_key":"AQ.x","err_status":"PERMISSION_DENIED","io":{"is_vertex_express_base_url":{"__raise__":"RuntimeError","msg":"table gone"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"table gone"},"trace":[{"ev":"is_vertex_express_base_url","args":{"base_url":"https://aiplatform.googleapis.com/v1beta1/publishers/google"},"ret":{"__raise__":"RuntimeError","msg":"table gone"}}],"state":{}}}
+{"func":"wrong_gemini_surface_guidance","in":{"base_url":"https://generativelanguage.googleapis.com/v1beta","api_key":"AQ.x","err_status":5,"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'int' object has no attribute 'strip'"},"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":"plain"},"out":{"ret":"plain","trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":{"type":"text","text":"hello"}},"out":{"ret":"hello","trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":{"type":"text","text":""}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":{"type":"text","text":5}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":{"type":"image_url","text":"x"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":{"text":"x"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":null},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":5},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_of","in":{"item":["a"]},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png;base64,aGVsbG8="}}},"out":{"ret":{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/jpeg;name=x,!!!!"}}},"out":{"ret":{"inlineData":{"mimeType":"image/jpeg","data":""}},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png,aG!VsbG8=!!"}}},"out":{"ret":{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png,aGVsbG8=="}}},"out":{"ret":{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png,aGVsbG8"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png,A"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"data:imagebase64,aGVsbG8="}}},"out":{"ret":{"inlineData":{"mimeType":"imagebase64","data":"aGVsbG8="}},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":"https://x/y.png"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"text","image_url":{"url":"data:img/x,aGVsbG8="}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":{"url":null}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":{"type":"image_url","image_url":"oops"}},"out":{"ret":{"__raise__":"AttributeError","msg":"'str' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":"oops"},"out":{"ret":{"__raise__":"AttributeError","msg":"'str' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_inline_data_part","in":{"item":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":"plain"},"out":{"ret":{"text":"plain"},"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":""},"out":{"ret":{"text":""},"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":{"type":"text","text":"hello"}},"out":{"ret":{"text":"hello"},"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":{"type":"text","text":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png;base64,aGVsbG8="}}},"out":{"ret":{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}},"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":{"type":"image_url","image_url":{"url":"data:image/png,A"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":null},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":5},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_multimodal_part","in":{"item":["x"]},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":"call_1"}},"out":{"ret":"call_1","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":"","call_id":"c2"}},"out":{"ret":"c2","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":null,"call_id":"c3"}},"out":{"ret":"c3","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"call_id":"c4"}},"out":{"ret":"c4","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":5}},"out":{"ret":"5","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":true}},"out":{"ret":"True","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":{"id":0,"call_id":false}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_tool_call_id","in":{"tool_call":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{"$ref":"#/$defs/x"}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{"$ref":"https://x/y"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{"$ref":5}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{"a":{"b":[{"$ref":"#/x"}]}}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":[{"$ref":"#/x"},1]},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{"type":"object","properties":{"a":{"type":"string"}}}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":[]},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":{}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":"text"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_looks_like_json_schema","in":{"node":null},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{"parts":[{"functionResponse":{"name":"f"}}]}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{"parts":[{"text":"x"}]}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{"parts":[]}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{"parts":["str",5,null]}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":{"parts":null}},"out":{"ret":{"__raise__":"TypeError","msg":"'NoneType' object is not iterable"},"trace":[],"state":{}}}
+{"func":"_has_function_response","in":{"content":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_merge_alternating","in":{"contents":[]},"out":{"ret":[],"trace":[],"state":{"contents":[]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"model","parts":[{"text":"b"}]},{"role":"user","parts":[{"text":"c"}]}]},"out":{"ret":[{"role":"user","parts":[{"text":"a"}]},{"role":"model","parts":[{"text":"b"}]},{"role":"user","parts":[{"text":"c"}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"model","parts":[{"text":"b"}]},{"role":"user","parts":[{"text":"c"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"user","parts":[{"text":"b"}]}]},"out":{"ret":[{"role":"user","parts":[{"text":"a"},{"text":"b"}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"a"},{"text":"b"}]},{"role":"user","parts":[{"text":"b"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"model","parts":[{"text":"a"}]},{"role":"model","parts":[{"text":"b"}]},{"role":"model","parts":[{"text":"c"}]}]},"out":{"ret":[{"role":"model","parts":[{"text":"a"},{"text":"b"},{"text":"c"}]}],"trace":[],"state":{"contents":[{"role":"model","parts":[{"text":"a"},{"text":"b"},{"text":"c"}]},{"role":"model","parts":[{"text":"b"}]},{"role":"model","parts":[{"text":"c"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"user","parts":[{"text":"human"}]}]},"out":{"ret":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"model","parts":[{"text":"[The previous response was interrupted before it completed.]"}]},{"role":"user","parts":[{"text":"human"}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"user","parts":[{"text":"human"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"human"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]}]},"out":{"ret":[{"role":"user","parts":[{"text":"human"}]},{"role":"model","parts":[{"text":"[The previous response was interrupted before it completed.]"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"human"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"g","response":{}}}]}]},"out":{"ret":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}},{"functionResponse":{"name":"g","response":{}}}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}},{"functionResponse":{"name":"g","response":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"g","response":{}}}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"user","parts":[{"text":"b"}]},{"role":"model","parts":[{"text":"c"}]},{"role":"user","parts":[{"text":"d"}]}]},"out":{"ret":[{"role":"user","parts":[{"text":"a"}]},{"role":"model","parts":[{"text":"[The previous response was interrupted before it completed.]"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"model","parts":[{"text":"[The previous response was interrupted before it completed.]"}]},{"role":"user","parts":[{"text":"b"}]},{"role":"model","parts":[{"text":"c"}]},{"role":"user","parts":[{"text":"d"}]}],"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"user","parts":[{"functionResponse":{"name":"f","response":{}}}]},{"role":"user","parts":[{"text":"b"}]},{"role":"model","parts":[{"text":"c"}]},{"role":"user","parts":[{"text":"d"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"parts":[{"text":"x"}]},{"role":"user","parts":[{"text":"y"}]}]},"out":{"ret":{"__raise__":"KeyError","msg":"'role'"},"trace":[],"state":{"contents":[{"parts":[{"text":"x"}]},{"role":"user","parts":[{"text":"y"}]}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"user"}]},"out":{"ret":{"__raise__":"KeyError","msg":"'parts'"},"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"role":"user"}]}}}
+{"func":"_merge_alternating","in":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"parts":[]}]},"out":{"ret":{"__raise__":"KeyError","msg":"'role'"},"trace":[],"state":{"contents":[{"role":"user","parts":[{"text":"a"}]},{"parts":[]}]}}}
+{"func":"_function_declaration","in":{"tool":{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}},"json_schema":false,"io":{"sanitize_gemini_tool_parameters":{"type":"object","properties":{}}}},"out":{"ret":{"name":"f","description":"d","parameters":{"type":"object","properties":{}}},"trace":[{"ev":"sanitize_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"type":"object","properties":{}}}],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}},"json_schema":true,"io":{"prepare_gemini_tool_parameters":{"type":"object","$defs":{}}}},"out":{"ret":{"name":"f","description":"d","parametersJsonSchema":{"type":"object","$defs":{}}},"trace":[{"ev":"prepare_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"type":"object","$defs":{}}}],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":{"name":"f"}},"json_schema":false,"io":{}},"out":{"ret":{"name":"f"},"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":{"name":"f","description":"","parameters":[]}},"json_schema":false,"io":{}},"out":{"ret":{"name":"f"},"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":{"name":""}},"json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":{"name":5}},"json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":"oops"},"json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"function":null},"json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":null,"json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":"oops","json_schema":false,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}},"json_schema":false,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for sanitize_gemini_tool_parameters"},"trace":[{"ev":"sanitize_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"__raise__":"RuntimeError","msg":"no script for sanitize_gemini_tool_parameters"}}],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}},"json_schema":true,"io":{"prepare_gemini_tool_parameters":{"__raise__":"ValueError","msg":"bad schema"}}},"out":{"ret":{"__raise__":"ValueError","msg":"bad schema"},"trace":[{"ev":"prepare_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"__raise__":"ValueError","msg":"bad schema"}}],"state":{}}}
+{"func":"_function_declaration","in":{"tool":{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}},"json_schema":false,"io":{"sanitize_gemini_tool_parameters":{"__raise__":"GeneratorExit","msg":"gen"}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"gen"},"trace":[{"ev":"sanitize_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"__raise__":"GeneratorExit","msg":"gen"}}],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":{"max_output_tokens":200}},"out":{"ret":200,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":300,"extra_body":{"max_output_tokens":200}},"out":{"ret":300,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":null,"extra_body":{"max_output_tokens":200}},"out":{"ret":200,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":{"max_output_tokens":0}},"out":{"ret":100,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":{"max_output_tokens":"200"}},"out":{"ret":100,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":{"max_output_tokens":null}},"out":{"ret":100,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":{}},"out":{"ret":100,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":"50","extra_body":{"max_output_tokens":60}},"out":{"ret":60,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":"abc","extra_body":{"max_output_tokens":60}},"out":{"ret":{"__raise__":"ValueError","msg":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":true,"extra_body":{"max_output_tokens":2}},"out":{"ret":2,"trace":[],"state":{}}}
+{"func":"_long_decode_cap","in":{"max_tokens":100,"extra_body":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_object"},"json_schema":false,"io":{}},"out":{"ret":{"responseMimeType":"application/json"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"name":"s","schema":{"type":"object"}}},"json_schema":false,"io":{"sanitize_gemini_tool_parameters":{"type":"object"}}},"out":{"ret":{"responseMimeType":"application/json","responseSchema":{"type":"object"}},"trace":[{"ev":"sanitize_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"type":"object"}}],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"name":"s","schema":{"type":"object"}}},"json_schema":true,"io":{"prepare_gemini_tool_parameters":{"type":"object","anyOf":[]}}},"out":{"ret":{"responseMimeType":"application/json","responseJsonSchema":{"type":"object","anyOf":[]}},"trace":[{"ev":"prepare_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"type":"object","anyOf":[]}}],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema"},"json_schema":false,"io":{}},"out":{"ret":{"responseMimeType":"application/json"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"name":"s"}},"json_schema":false,"io":{}},"out":{"ret":{"responseMimeType":"application/json"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":"oops"},"json_schema":false,"io":{}},"out":{"ret":{"responseMimeType":"application/json"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"schema":[]}},"json_schema":false,"io":{}},"out":{"ret":{"responseMimeType":"application/json"},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"text"},"json_schema":false,"io":{}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":null,"json_schema":false,"io":{}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":"oops","json_schema":false,"io":{}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"name":"s","schema":{"type":"object"}}},"json_schema":false,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for sanitize_gemini_tool_parameters"},"trace":[{"ev":"sanitize_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"__raise__":"RuntimeError","msg":"no script for sanitize_gemini_tool_parameters"}}],"state":{}}}
+{"func":"_translate_response_format","in":{"response_format":{"type":"json_schema","json_schema":{"name":"s","schema":{"type":"object"}}},"json_schema":true,"io":{"prepare_gemini_tool_parameters":{"__raise__":"KeyboardInterrupt","msg":"int"}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":"int"},"trace":[{"ev":"prepare_gemini_tool_parameters","args":{"parameters":{"type":"object"}},"ret":{"__raise__":"KeyboardInterrupt","msg":"int"}}],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":{"id":"fc-1"}},"out":{"ret":"fc-1","trace":[],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":{"id":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":{"id":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":{"id":5}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_provider_call_id","in":{"fc":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{"id":"fc-9"},"io":{}},"out":{"ret":"fc-9","trace":[],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{"id":""},"io":{"uuid4":"0123456789abcdef0123456789abcdef"}},"out":{"ret":"call_0123456789ab","trace":[{"ev":"uuid4","args":{},"ret":"0123456789abcdef0123456789abcdef"}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{},"io":{"uuid4":"abcdef0123456789abcdef0123456789"}},"out":{"ret":"call_abcdef012345","trace":[{"ev":"uuid4","args":{},"ret":"abcdef0123456789abcdef0123456789"}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{"id":5},"io":{"uuid4":"ffffffffffffffffffffffffffffffff"}},"out":{"ret":"call_ffffffffffff","trace":[{"ev":"uuid4","args":{},"ret":"ffffffffffffffffffffffffffffffff"}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{"id":""},"io":{"uuid4":{"__raise__":"RuntimeError","msg":"entropy gone"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"entropy gone"},"trace":[{"ev":"uuid4","args":{},"ret":{"__raise__":"RuntimeError","msg":"entropy gone"}}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for uuid4"},"trace":[{"ev":"uuid4","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for uuid4"}}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{},"io":{"uuid4":null}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'hex'"},"trace":[{"ev":"uuid4","args":{},"ret":null}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{},"io":{"uuid4":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"uuid4","args":{},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"_new_call_id","in":{"fc":{},"io":{"uuid4":"short"}},"out":{"ret":"call_short","trace":[{"ev":"uuid4","args":{},"ret":"short"}],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":{"b":1,"a":"x"}},"kwargs":{}},"out":{"ret":"{\"b\": 1, \"a\": \"x\"}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":{"b":1,"a":{"y":2,"x":[true,null]}}},"kwargs":{"sort_keys":true}},"out":{"ret":"{\"a\": {\"x\": [true, null], \"y\": 2}, \"b\": 1}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":null},"kwargs":{}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{},"kwargs":{}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":[]},"kwargs":{}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":"raw"},"kwargs":{}},"out":{"ret":"\"raw\"","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":{"s":"q\"b\\n\t\u0001"}},"kwargs":{}},"out":{"ret":"{\"s\": \"q\\\"b\\\\n\\t\\u0001\"}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":{"a":1}},"kwargs":{"ensure_ascii":false}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":{"a":1}},"kwargs":{"bogus":1}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":{"args":0},"kwargs":{}},"out":{"ret":"{}","trace":[],"state":{}}}
+{"func":"_dump_call_args","in":{"fc":null,"kwargs":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":10,"candidatesTokenCount":20,"totalTokenCount":30}},"out":{"ret":{"prompt_tokens":10,"completion_tokens":20,"total_tokens":30,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":10,"candidatesTokenCount":20,"totalTokenCount":40,"thoughtsTokenCount":10,"cachedContentTokenCount":5}},"out":{"ret":{"prompt_tokens":10,"completion_tokens":30,"total_tokens":40,"prompt_tokens_details":{"cached_tokens":5},"completion_tokens_details":{"reasoning_tokens":10}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":"12","candidatesTokenCount":" 3 ","totalTokenCount":null}},"out":{"ret":{"prompt_tokens":12,"completion_tokens":3,"total_tokens":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":1.8999999999999999,"candidatesTokenCount":-1.8999999999999999,"totalTokenCount":true}},"out":{"ret":{"prompt_tokens":1,"completion_tokens":-1,"total_tokens":1,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":10,"initialPromptTokenCount":7,"initialCachedContentTokenCount":2}},"out":{"ret":{"prompt_tokens":10,"completion_tokens":0,"total_tokens":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0},"initial_prompt_tokens":7,"initial_cached_tokens":2},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"initialPromptTokenCount":0}},"out":{"ret":{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0},"initial_prompt_tokens":0,"initial_cached_tokens":0},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{}},"out":{"ret":{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":"1_0"}},"out":{"ret":{"prompt_tokens":10,"completion_tokens":0,"total_tokens":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":"1.5"}},"out":{"ret":{"__raise__":"ValueError","msg":"invalid literal for int() with base 10: '1.5'"},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":{"promptTokenCount":"1\u001c"}},"out":{"ret":{"__raise__":"ValueError","msg":"invalid literal for int() with base 10: '1\\x1c'"},"trace":[],"state":{}}}
+{"func":"_usage_from_metadata","in":{"usage_meta":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_envelope","in":{"model":"gemini-3.7-flash","object_":"chat.completion","choice":{"index":0,"finish_reason":"stop"},"usage":{"total_tokens":5},"io":{"uuid4":"0123456789abcdef0123456789abcdef","time_time":1700000000.9000001}},"out":{"ret":{"id":"chatcmpl-0123456789ab","object":"chat.completion","created":1700000000,"model":"gemini-3.7-flash","choices":[{"index":0,"finish_reason":"stop"}],"usage":{"total_tokens":5}},"trace":[{"ev":"uuid4","args":{},"ret":"0123456789abcdef0123456789abcdef"},{"ev":"time_time","args":{},"ret":1700000000.9000001}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion.chunk","choice":{"index":0,"finish_reason":"stop"},"usage":null,"io":{"uuid4":"ffffffffffffffffffffffffffffffff","time_time":0}},"out":{"ret":{"id":"chatcmpl-ffffffffffff","object":"chat.completion.chunk","created":0,"model":"m","choices":[{"index":0,"finish_reason":"stop"}],"usage":null},"trace":[{"ev":"uuid4","args":{},"ret":"ffffffffffffffffffffffffffffffff"},{"ev":"time_time","args":{},"ret":0}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion","choice":null,"usage":null,"io":{"uuid4":"abcdef0123456789abcdef0123456789","time_time":-5.5}},"out":{"ret":{"id":"chatcmpl-abcdef012345","object":"chat.completion","created":-5,"model":"m","choices":[null],"usage":null},"trace":[{"ev":"uuid4","args":{},"ret":"abcdef0123456789abcdef0123456789"},{"ev":"time_time","args":{},"ret":-5.5}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion","choice":{"index":0,"finish_reason":"stop"},"usage":null,"io":{"uuid4":"0123456789abcdef0123456789abcdef","time_time":{"__raise__":"RuntimeError","msg":"clock gone"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"clock gone"},"trace":[{"ev":"uuid4","args":{},"ret":"0123456789abcdef0123456789abcdef"},{"ev":"time_time","args":{},"ret":{"__raise__":"RuntimeError","msg":"clock gone"}}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion","choice":{"index":0,"finish_reason":"stop"},"usage":null,"io":{"uuid4":"0123456789abcdef0123456789abcdef"}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for time_time"},"trace":[{"ev":"uuid4","args":{},"ret":"0123456789abcdef0123456789abcdef"},{"ev":"time_time","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for time_time"}}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion","choice":{"index":0,"finish_reason":"stop"},"usage":null,"io":{"time_time":1}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for uuid4"},"trace":[{"ev":"uuid4","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for uuid4"}}],"state":{}}}
+{"func":"_envelope","in":{"model":"m","object_":"chat.completion","choice":{"index":0,"finish_reason":"stop"},"usage":null,"io":{"uuid4":{"__raise__":"GeneratorExit","msg":"gen"},"time_time":1}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"gen"},"trace":[{"ev":"uuid4","args":{},"ret":{"__raise__":"GeneratorExit","msg":"gen"}}],"state":{}}}
+{"func":"_tool_call_ns","in":{"name":"f","arguments":"{}","index":0,"call_id":"c1","extra_content":{"google":{"thought_signature":"s"}}},"out":{"ret":{"id":"c1","type":"function","index":0,"function":{"name":"f","arguments":"{}"},"extra_content":{"google":{"thought_signature":"s"}}},"trace":[],"state":{}}}
+{"func":"_tool_call_ns","in":{"name":"f","arguments":"{}","index":2,"call_id":"c2","extra_content":null},"out":{"ret":{"id":"c2","type":"function","index":2,"function":{"name":"f","arguments":"{}"}},"trace":[],"state":{}}}
+{"func":"_tool_call_ns","in":{"name":"f","arguments":"{}","index":1,"call_id":"c3","extra_content":"not-a-dict"},"out":{"ret":{"id":"c3","type":"function","index":1,"function":{"name":"f","arguments":"{}"}},"trace":[],"state":{}}}
+{"func":"_tool_call_ns","in":{"name":"","arguments":"","index":0,"call_id":"","extra_content":{}},"out":{"ret":{"id":"","type":"function","index":0,"function":{"name":"","arguments":""},"extra_content":{}},"trace":[],"state":{}}}
+{"func":"_tool_call_ns","in":{"name":"f","arguments":"{}","index":0,"call_id":"c4","extra_content":[]},"out":{"ret":{"id":"c4","type":"function","index":0,"function":{"name":"f","arguments":"{}"}},"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":"hello"}},"out":{"ret":["hello",false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":"thought","thought":true}},"out":{"ret":["thought",true],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":"x","thought":false}},"out":{"ret":["x",false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":"x","thought":1}},"out":{"ret":["x",false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":""}},"out":{"ret":["",false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"text":5}},"out":{"ret":[null,false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{"thought":true}},"out":{"ret":[null,false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":{}},"out":{"ret":[null,false],"trace":[],"state":{}}}
+{"func":"_part_text","in":{"part":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{"thoughtSignature":"sig"}},"out":{"ret":"sig","trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{"thoughtSignature":"sig","functionCall":{"name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{"thoughtSignature":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{"thoughtSignature":5}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{"thoughtSignature":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_text_part_signature","in":{"part":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":{"name":"f","args":{}}}},"out":{"ret":{"name":"f","args":{}},"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":{"name":""}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":{"args":{}}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":{"name":5}}},"out":{"ret":{"name":5},"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":"oops"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{"functionCall":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_part_function_call","in":{"part":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":"oops"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"SAFETY"}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=SAFETY): The prompt was blocked by Gemini's safety filters. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"SAFETY"}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"BLOCKLIST"}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=BLOCKLIST): The prompt includes blocked terms. Rephrase and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"BLOCKLIST"}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"OTHER"}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=OTHER): The prompt was blocked. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"OTHER"}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"safety","blockReasonMessage":"  custom reason  "}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=SAFETY): custom reason","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"safety","blockReasonMessage":"  custom reason  "}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"SAFETY","blockReasonMessage":"   "}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=SAFETY): The prompt was blocked by Gemini's safety filters. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"SAFETY","blockReasonMessage":"   "}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":"SAFETY","blockReasonMessage":5}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=SAFETY): The prompt was blocked by Gemini's safety filters. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":"SAFETY","blockReasonMessage":5}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":5}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=5): The prompt was blocked. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":5}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":true}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini blocked this prompt (blockReason=TRUE): The prompt was blocked. Adjust it and try again.","code":"gemini_prompt_blocked","status_code":null,"retry_after":null,"details":{"promptFeedback":{"blockReason":true}}},"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":""}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"raise_on_prompt_block","in":{"payload":{"promptFeedback":{"blockReason":null}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {\"candidates\": []}","io":{}},"out":{"ret":{"candidates":[]},"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: [DONE]","io":{}},"out":{"ret":"__SSE_DONE__","trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: [DONE]\r","io":{}},"out":{"ret":"__SSE_DONE__","trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"event: ping","io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data:{\"a\":1}","io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: null","io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: [1]","io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: 5","io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: ","io":{"logger_debug":null}},"out":{"ret":null,"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":""},"ret":null}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {bad","io":{"logger_debug":null}},"out":{"ret":null,"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"{bad"},"ret":null}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {\"a\":1,}","io":{"logger_debug":null}},"out":{"ret":null,"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"{\"a\":1,}"},"ret":null}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: 01","io":{"logger_debug":null}},"out":{"ret":null,"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"01"},"ret":null}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {\"a\": \"\\u0041\"}","io":{}},"out":{"ret":{"a":"A"},"trace":[],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {bad","io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for logger_debug"},"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"{bad"},"ret":{"__raise__":"RuntimeError","msg":"no script for logger_debug"}}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: {bad","io":{"logger_debug":{"__raise__":"RuntimeError","msg":"log gone"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"log gone"},"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"{bad"},"ret":{"__raise__":"RuntimeError","msg":"log gone"}}],"state":{}}}
+{"func":"_parse_sse_line","in":{"line":"data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","io":{"logger_debug":null}},"out":{"ret":null,"trace":[{"ev":"logger_debug","args":{"msg":"Non-JSON Gemini SSE line: %s","arg":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"ret":null}],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"id":"fc-1","name":"f"},"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{}},"out":{"ret":["{\"provider_call_id\": \"fc-1\"}",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"id":"fc-1","name":"f"},"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{"{\"provider_call_id\": \"fc-1\"}":{"index":0,"id":"c1","last_arguments":"{\"a\": 1}"}}},"out":{"ret":["{\"provider_call_id\": \"fc-1\"}",{"index":0,"id":"c1","last_arguments":"{\"a\": 1}"}],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{"thoughtSignature":"sig"},"part_index":1,"args_str":"{\"a\": 1}","tool_call_indices":{}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 1, \"thought_signature\": \"sig\"}",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{},"part_index":0,"args_str":"{\"a\": 1, \"b\": 2}","tool_call_indices":{"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}":{"index":0,"id":"c1","last_arguments":"{\"a\": 1}"}}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}#1",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{},"part_index":0,"args_str":"{\"z\": 9}","tool_call_indices":{"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}":{"index":0,"id":"c1","last_arguments":"{\"a\": 1}"}}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}#1",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{},"part_index":0,"args_str":"{\"a\": 1, \"b\": 2}","tool_call_indices":{"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}":{"index":0,"id":"c1","last_arguments":"{\"a\": 1}"},"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}#1":{"index":1,"id":"c2","last_arguments":"{\"a\": 1}"}}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}#2",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{"thoughtSignature":5},"part_index":2,"args_str":"{}","tool_call_indices":{}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 2, \"thought_signature\": \"\"}",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{"k#0":{"index":0,"id":"c","last_arguments":""}}},"out":{"ret":["{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}",null],"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{},"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{}},"out":{"ret":{"__raise__":"KeyError","msg":"'name'"},"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":{"name":"f"},"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{"{\"name\": \"f\", \"part_index\": 0, \"thought_signature\": \"\"}":{"index":0}}},"out":{"ret":{"__raise__":"KeyError","msg":"'last_arguments'"},"trace":[],"state":{}}}
+{"func":"_tool_call_slot","in":{"fc":null,"part":{},"part_index":0,"args_str":"{}","tool_call_indices":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"RATE_LIMIT","metadata":{"quota":"100"}}]}},"out":{"ret":["RATE_LIMIT",{"quota":"100"}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"RATE_LIMIT","metadata":{"quota":"100"}},{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"SECOND","metadata":{"x":"1"}}]}},"out":{"ret":["RATE_LIMIT",{"quota":"100"}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","metadata":{"m":"1"}}]}},"out":{"ret":["",{"m":"1"}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":5,"metadata":[]}]}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","reason":"X"}]}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":["str",5,null]}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":null}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{"details":"oops"}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":{}},"out":{"ret":["",{}],"trace":[],"state":{}}}
+{"func":"_error_info","in":{"err_obj":null},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"{\"error\": {\"status\": \"RESOURCE_EXHAUSTED\", \"message\": \"m\"}}"},"out":{"ret":{"status":"RESOURCE_EXHAUSTED","message":"m"},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"{\"error\": \"not-a-dict\"}"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"{\"other\": 1}"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"[1]"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"null"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":""},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":null},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"{bad"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"{\"error\": {\"message\": \"m\"},}"},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_error_object","in":{"body_text":"  {\"error\": {}}  "},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._auth_headers","in":{"self":{"api_key":"k1"}},"out":{"ret":{"x-goog-api-key":"k1"},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._auth_headers","in":{"self":{"api_key":""}},"out":{"ret":{"x-goog-api-key":""},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._auth_headers","in":{"self":{"api_key":null}},"out":{"ret":{"x-goog-api-key":null},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._auth_headers","in":{"self":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'types.SimpleNamespace' object has no attribute 'api_key'"},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._auth_headers","in":{"self":{"api_key":"k","extra":1}},"out":{"ret":{"x-goog-api-key":"k"},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":null,"io":{"gemini_http_error":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota"},"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":"custom body","io":{"gemini_http_error":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota"},"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"body_text":"custom body","api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":"","io":{"gemini_http_error":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}},"out":{"ret":{"__raise__":"GeminiAPIError","msg":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota"},"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"body_text":"","api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":null,"io":{"gemini_http_error":null}},"out":{"ret":null,"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":null}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":null,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for gemini_http_error"},"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":{"__raise__":"RuntimeError","msg":"no script for gemini_http_error"}}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"response":{"status_code":429,"text":"quota"},"body_text":null,"io":{"gemini_http_error":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"gemini_http_error","args":{"response":{"status_code":429,"text":"quota"},"api_key":"k","base_url":"https://generativelanguage.googleapis.com/v1beta"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"GeminiNativeClient._http_error","in":{"self":{"api_key":"k"},"response":{"status_code":429,"text":"quota"},"body_text":null,"io":{"gemini_http_error":{"message":"Gemini HTTP 429 (RESOURCE_EXHAUSTED): quota","code":"gemini_rate_limited","status_code":429,"retry_after":1.5,"details":{"status":"RESOURCE_EXHAUSTED"}}}},"out":{"ret":{"__raise__":"AttributeError","msg":"'types.SimpleNamespace' object has no attribute 'base_url'"},"trace":[],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":100,"extra_body":null,"io":{"_effective_gemini_max_output_tokens":100}},"out":{"ret":100,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":100},"ret":100}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":100,"extra_body":{"max_output_tokens":500},"io":{"_effective_gemini_max_output_tokens":500}},"out":{"ret":500,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":500},"ret":500}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":null,"extra_body":{"thinking_config":{"thinkingBudget":0}},"io":{"_effective_gemini_max_output_tokens":65535}},"out":{"ret":65535,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"thinking_config":{"thinkingBudget":0}},"ret":65535}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":{"thinkingConfig":{"includeThoughts":false}},"io":{"_effective_gemini_max_output_tokens":64}},"out":{"ret":64,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":64,"thinking_config":{"includeThoughts":false}},"ret":64}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":{"thinking_config":null,"thinkingConfig":{"thinkingLevel":"low"}},"io":{"_effective_gemini_max_output_tokens":65535}},"out":{"ret":65535,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":64,"thinking_config":{"thinkingLevel":"low"}},"ret":65535}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":"oops","io":{"_effective_gemini_max_output_tokens":64}},"out":{"ret":64,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":64},"ret":64}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for _effective_gemini_max_output_tokens"},"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":64},"ret":{"__raise__":"RuntimeError","msg":"no script for _effective_gemini_max_output_tokens"}}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":{},"io":{"_effective_gemini_max_output_tokens":{"__raise__":"ValueError","msg":"bad cap"}}},"out":{"ret":{"__raise__":"ValueError","msg":"bad cap"},"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":64},"ret":{"__raise__":"ValueError","msg":"bad cap"}}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":"abc","extra_body":{},"io":{"_effective_gemini_max_output_tokens":65535}},"out":{"ret":65535,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":"abc"},"ret":65535}],"state":{}}}
+{"func":"GeminiNativeClient.effective_output_cap","in":{"max_tokens":64,"extra_body":{"max_output_tokens":100},"io":{"_effective_gemini_max_output_tokens":{"$seq":[100,200]}}},"out":{"ret":100,"trace":[{"ev":"_effective_gemini_max_output_tokens","args":{"max_tokens":100},"ret":100}],"state":{}}}

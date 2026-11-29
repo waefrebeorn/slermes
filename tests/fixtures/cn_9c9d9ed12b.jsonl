@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_PROVISION_PATH":"/api/agent-cron/provision","_CANCEL_PATH":"/api/agent-cron/cancel","_LIST_PATH":"/api/agent-cron/list"}}

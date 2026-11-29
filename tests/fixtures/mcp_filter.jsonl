@@ -1,14 +1,14 @@
-{"toolsets": "a,b,c"}
-{"toolsets": " a , b ,, c "}
-{"toolsets": ""}
-{"toolsets": null}
-{"toolsets": "all"}
-{"toolsets": "a,ALL,b"}
-{"toolsets": "a,*,b"}
-{"toolsets": ["a", "b,c"]}
-{"toolsets": [" a ", ""]}
-{"toolsets": ["all"]}
-{"toolsets": []}
-{"toolsets": [true, 5, null]}
-{"toolsets": ["a,b", "c,d"]}
-{"toolsets": ["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"toolsets":"a,b,c","out":["a","b","c"]}
+{"toolsets":" a , b ,, c ","out":["a","b","c"]}
+{"toolsets":"","out":null}
+{"toolsets":null,"out":null}
+{"toolsets":"all","out":null}
+{"toolsets":"a,ALL,b","out":["a","ALL","b"]}
+{"toolsets":"a,*,b","out":null}
+{"toolsets":["a","b,c"],"out":["a","b","c"]}
+{"toolsets":[" a ",""],"out":["a"]}
+{"toolsets":["all"],"out":null}
+{"toolsets":[],"out":null}
+{"toolsets":[true,5,null],"out":["True","5","None"]}
+{"toolsets":["a,b","c,d"],"out":["a","b","c","d"]}
+{"toolsets":["a","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],"out":["a","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}

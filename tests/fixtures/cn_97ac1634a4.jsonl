@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_HERMES_HOME_ROOT":"(?:~/\\.hermes|(?:\\$home|\\$\\{home\\})/\\.hermes|(?:\\$hermes_home|\\$\\{hermes_home\\}))","_PATH_WORD_END":"[\"\\']?(?=[\\s\"\\'`;|&<>()]|$)"}}

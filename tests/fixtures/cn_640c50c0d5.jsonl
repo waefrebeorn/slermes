@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"VOICE_DEFAULTS":{"auto_tts":false,"auto_tts_mode":"all","barge_in":true,"barge_in_grace_seconds":0.5,"barge_in_threshold_multiplier":3,"beep_enabled":true,"beep_volume":0.29999999999999999,"client_direct":true,"gpt_live":{"instructions":"","model":"gpt-live-1","voice":"marin"},"max_recording_seconds":120,"record_key":"ctrl+b","silence_duration":3,"silence_threshold":200,"stop_phrases":["stop"],"submit_mode":"direct","thinking_sound":true,"voice_chat_mode":"chained"}}}

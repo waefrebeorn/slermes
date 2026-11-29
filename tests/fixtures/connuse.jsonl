@@ -1,9 +1,9 @@
-{"func": "collect", "batches": [["a", "b"], ["b", "c"]]}
-{"func": "collect", "batches": [["x"], ["x"]]}
-{"func": "collect", "batches": []}
-{"func": "collect", "batches": [["db", "write"], ["write", "net"]]}
-{"func": "collect", "batches": [["A", "a", "A"]]}
-{"func": "collect", "batches": [["b", "a", "c"]]}
-{"func": "after_scope", "inside": ["a"], "outside": ["b"]}
-{"func": "after_scope", "inside": [], "outside": ["z"]}
-{"func": "outside", "requires": ["a", "b"]}
+{"func":"collect","out":["a","b","c"],"batches":[["a","b"],["b","c"]]}
+{"func":"collect","out":["x"],"batches":[["x"],["x"]]}
+{"func":"collect","out":[],"batches":[]}
+{"func":"collect","out":["db","net","write"],"batches":[["db","write"],["write","net"]]}
+{"func":"collect","out":["A","a"],"batches":[["A","a","A"]]}
+{"func":"collect","out":["a","b","c"],"batches":[["b","a","c"]]}
+{"func":"after_scope","out":["a"],"inside":["a"],"outside":["b"]}
+{"func":"after_scope","out":[],"inside":[],"outside":["z"]}
+{"func":"outside","out":[],"requires":["a","b"]}

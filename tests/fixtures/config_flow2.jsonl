@@ -1,184 +1,184 @@
-{"func": "format_docker_update_message", "in": {"state": {"_DOCKER_UPDATE_MESSAGE": "docker update message A"}}}
-{"func": "format_docker_update_message", "in": {"state": {"_DOCKER_UPDATE_MESSAGE": "msg B"}}}
-{"func": "format_docker_update_message", "in": {"state": {"_DOCKER_UPDATE_MESSAGE": ""}}}
-{"func": "format_docker_update_message", "in": {"state": {"_DOCKER_UPDATE_MESSAGE": "line1\nline2"}}}
-{"func": "format_docker_update_message", "in": {"state": {"_DOCKER_UPDATE_MESSAGE": "pull nousresearch/hermes-agent:latest"}}}
-{"func": "module_getattr", "in": {"name": "CORE_DECLARED_ENV_NAMES", "io": {"core_declared_env_names": {"ret": ["OPENAI_API_KEY", "ANTHROPIC_API_KEY"]}}}}
-{"func": "module_getattr", "in": {"name": "CORE_DECLARED_ENV_NAMES", "io": {"core_declared_env_names": {"ret": []}}}}
-{"func": "module_getattr", "in": {"name": "CORE_DECLARED_ENV_NAMES", "io": {"core_declared_env_names": {"raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "module_getattr", "in": {"name": "OTHER_ATTR"}}
-{"func": "module_getattr", "in": {"name": "foo"}}
-{"func": "module_getattr", "in": {"name": "CORE_DECLARED_ENV_NAMES", "io": {}}}
-{"func": "managed_source", "in": {"filename": ".env", "io": {"get_managed_dir": {"ret": "/managed"}}}}
-{"func": "managed_source", "in": {"filename": "config.yaml", "io": {"get_managed_dir": {"ret": "/m"}}}}
-{"func": "managed_source", "in": {"filename": ".env", "io": {"get_managed_dir": {"ret": null}}}}
-{"func": "managed_source", "in": {"filename": ".env", "io": {"get_managed_dir": {"ret": ""}}}}
-{"func": "managed_source", "in": {"filename": ".env", "io": {"get_managed_dir": {"raise": {"type": "OSError", "message": "denied"}}}}}
-{"func": "managed_source", "in": {"filename": ".env", "io": {}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": true}, "format_managed_message": {"ret": "managed msg"}}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": true}, "get_managed_dir": {"ret": "/m"}}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "remove", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": true}, "get_managed_dir": {"ret": null}}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": false}}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "set", "io": {"is_managed": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "env_write_refusal", "in": {"key": "K", "action": "set", "io": {}}}
-{"func": "env_write_blocked", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": false}}}}
-{"func": "env_write_blocked", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": true}, "format_managed_message": {"ret": "refusal text"}}}}
-{"func": "env_write_blocked", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": true}, "format_managed_message": {"ret": ""}}}}
-{"func": "env_write_blocked", "in": {"key": "K", "action": "remove", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": true}, "get_managed_dir": {"ret": "/m"}}}}
-{"func": "env_write_blocked", "in": {"key": "K", "action": "set", "io": {"is_managed": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "require_env_writable", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": false}}}}
-{"func": "require_env_writable", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": true}, "format_managed_message": {"ret": "refusal text"}}}}
-{"func": "require_env_writable", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": true}, "format_managed_message": {"ret": ""}}}}
-{"func": "require_env_writable", "in": {"key": "K", "action": "set", "io": {"is_managed": {"ret": false}, "is_env_managed": {"ret": true}, "get_managed_dir": {"ret": null}}}}
-{"func": "require_env_writable", "in": {"key": "K", "action": "set", "io": {"is_managed": {"raise": {"type": "ValueError", "message": "x"}}}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "io": {"save_env_value": [{"ret": null}, {"ret": null}]}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "token_first": false, "io": {"save_env_value": [{"ret": null}, {"ret": null}]}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "save_fn": {"fn": 1}, "io": {"save_fn": [{"ret": null}, {"ret": null}]}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "io": {"save_env_value": [{"raise": {"type": "ValueError", "message": "bad"}}]}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "io": {"save_env_value": [{"ret": null}, {"raise": {"type": "RuntimeError", "message": "x"}}]}}}
-{"func": "write_anthropic_slots", "in": {"token": "tok", "api_key": "key", "io": {}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {"get_secret": {"ret": "val"}}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {"get_secret": {"ret": null}}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {"get_secret": {"import_raise": {"type": "ImportError", "message": "no module"}}, "os.environ.get": {"ret": "envval"}}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {"get_secret": {"raise": {"type": "RuntimeError", "message": "scope fail"}}}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {"get_secret": {"import_raise": {"type": "KeyboardInterrupt", "message": ""}}}}}
-{"func": "scoped_environ_get", "in": {"key": "K", "io": {}}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "gateway.platforms.discord.token"}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "gateway.platforms"}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "gateway.platforms.x"}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "model.default"}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "gateway.other.x"}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": ""}}
-{"func": "legacy_gateway_platforms_key", "in": {"requested_key": "gateway.platforms.a\\.b"}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {"is_key_managed": {"ret": true}, "get_managed_dir": {"ret": "/m"}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {"is_key_managed": {"ret": true}, "get_managed_dir": {"ret": null}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {"is_key_managed": {"ret": false}, "get_config_backend": {"ret": null}, "get_config_path": {"ret": "/h/c.yaml"}, "backend_locked": {"ret": null}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "unset", "io": {"is_key_managed": {"ret": false}, "get_config_backend": {"ret": null}, "get_config_path": {"ret": "/h/c.yaml"}, "backend_locked": {"ret": "org"}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {"is_key_managed": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {"is_key_managed": {"ret": false}, "get_config_backend": {"ret": null}, "get_config_path": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "exit_if_key_managed", "in": {"key": "model", "action": "set", "io": {}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "dark", "io": {"get_hermes_home": {"ret": "/h"}, "path_exists": {"ret": true}, "touch": {"ret": null}}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "dark", "io": {"get_hermes_home": {"ret": "/h"}, "path_exists": {"ret": false}}}}
-{"func": "touch_skin_file", "in": {"key": "other", "value": "dark", "io": {}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "", "io": {}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": 5, "io": {}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "dark", "io": {"get_hermes_home": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "dark", "io": {"get_hermes_home": {"ret": "/h"}, "path_exists": {"ret": true}, "touch": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "touch_skin_file", "in": {"key": "display.skin", "value": "dark", "io": {"get_hermes_home": {"raise": {"type": "KeyboardInterrupt", "message": ""}}}}}
-{"func": "exit_invalid", "in": {"msg": "bad key"}}
-{"func": "exit_invalid", "in": {"msg": ""}}
-{"func": "exit_invalid", "in": {"msg": "Invalid config key: 'x'"}}
-{"func": "exit_invalid", "in": {"msg": "nope"}}
-{"func": "exit_invalid", "in": {"msg": "a b c"}}
-{"func": "write_user_config", "in": {"config_path": "/h/c.yaml", "user_config": {"model": "x"}, "io": {"ensure_hermes_home": {"ret": null}, "recording_raw_config_write": {"ret": null}}}}
-{"func": "write_user_config", "in": {"config_path": "/h/c.yaml", "user_config": {}, "io": {"ensure_hermes_home": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "write_user_config", "in": {"config_path": "/h/c.yaml", "user_config": {"a": 1}, "io": {"ensure_hermes_home": {"ret": null}, "recording_raw_config_write": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "write_user_config", "in": {"config_path": "/h/c.yaml", "user_config": {}, "io": {"ensure_hermes_home": {"ret": null}, "recording_raw_config_write": {"import_raise": {"type": "ImportError", "message": "no"}}}}}
-{"func": "write_user_config", "in": {"config_path": "/h/c.yaml", "user_config": {}, "io": {}}}
-{"func": "print_unknown_key_notice", "in": {"key": "foo", "suggestion": null}}
-{"func": "print_unknown_key_notice", "in": {"key": "foo", "suggestion": "food"}}
-{"func": "print_unknown_key_notice", "in": {"key": "a.b", "suggestion": null}}
-{"func": "print_unknown_key_notice", "in": {"key": "a.b", "suggestion": "a.c"}}
-{"func": "print_unknown_key_notice", "in": {"key": "", "suggestion": null}}
-{"func": "print_unknown_key_notice", "in": {"key": "stt.provider", "suggestion": "stt"}}
-{"func": "dropped_shadow_notes", "in": {"key": "discord.token", "legacy_key": "gateway.platforms.x", "state": {"user_config": {"gateway": {"platforms": {"x": 1}}}}, "io": {"unset_nested": {"ret": true, "state": {"user_config": {"gateway": {"platforms": {}}}}}, "locate_nested": {"ret": null}, "drop_legacy_disabled": {"ret": false}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "mcp_servers.s.disabled", "legacy_key": null, "state": {"user_config": {"mcp_servers": {"s": {"disabled": true}}}}, "io": {"locate_nested": {"ret": {"container": "mcp_servers.s", "key": "disabled"}}, "drop_legacy_disabled": {"ret": true}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "k", "legacy_key": "x", "state": {"user_config": {}}, "io": {"unset_nested": {"ret": false}, "locate_nested": {"ret": null}, "drop_legacy_disabled": {"ret": false}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "k", "legacy_key": "gateway.platforms.x", "state": {"user_config": {"gateway": {"platforms": {"x": 1}}}}, "io": {"unset_nested": {"ret": true, "state": {"user_config": {}}}, "locate_nested": {"ret": {"k": 1}}, "drop_legacy_disabled": {"ret": true}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "k", "legacy_key": "x", "state": {"user_config": {}}, "io": {"unset_nested": {"raise": {"type": "ValueError", "message": "x"}}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "k", "legacy_key": null, "state": {"user_config": {}}, "io": {"locate_nested": {"ret": null}, "drop_legacy_disabled": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "dropped_shadow_notes", "in": {"key": "k", "legacy_key": null, "state": {"user_config": {}}, "io": {}}}
-{"func": "usage_exit", "in": {"usage": "Usage: U", "examples": ["a", "b"], "extra": null}}
-{"func": "usage_exit", "in": {"usage": "Usage: U", "examples": [], "extra": ["x", ""]}}
-{"func": "usage_exit", "in": {"usage": "Usage: U", "examples": ["a"], "extra": ["e1", "e2"]}}
-{"func": "usage_exit", "in": {"usage": "Usage: U", "examples": ["only"], "extra": null}}
-{"func": "usage_exit", "in": {"usage": "", "examples": [], "extra": null}}
-{"func": "run_write_command", "in": {"fn_name": "set_config_value", "args": ["k", "v", false], "io": {"set_config_value": {"ret": null}}}}
-{"func": "run_write_command", "in": {"fn_name": "set_config_value", "args": ["k", "v", false], "io": {"set_config_value": {"raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "run_write_command", "in": {"fn_name": "set_config_value", "args": ["k", "v"], "io": {"set_config_value": {"raise": {"type": "ValueError", "message": "bad"}}}}}
-{"func": "run_write_command", "in": {"fn_name": "unset_config_value", "args": ["k"], "io": {"unset_config_value": {"ret": null}}}}
-{"func": "run_write_command", "in": {"fn_name": "set_config_value", "args": ["k"], "io": {}}}
-{"func": "cmd_config_get", "in": {"args": {"key": "model"}, "io": {"get_config_value": {"ret": null}}}}
-{"func": "cmd_config_get", "in": {"args": {"key": ""}}}
-{"func": "cmd_config_get", "in": {"args": {}}}
-{"func": "cmd_config_get", "in": {"args": {"key": "model", "json": true, "raw": true}, "io": {"get_config_value": {"ret": "v"}}}}
-{"func": "cmd_config_get", "in": {"args": {"key": "model"}, "io": {"get_config_value": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "cmd_config_set", "in": {"args": {"key": "k", "value": "v"}, "io": {"set_config_value": {"ret": null}}}}
-{"func": "cmd_config_set", "in": {"args": {"key": "k", "value": ""}, "io": {"set_config_value": {"ret": null}}}}
-{"func": "cmd_config_set", "in": {"args": {"key": "k"}}}
-{"func": "cmd_config_set", "in": {"args": {"key": "", "value": "v"}}}
-{"func": "cmd_config_set", "in": {"args": {"key": "k", "value": "v", "force": true}, "io": {"set_config_value": {"raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "cmd_config_unset", "in": {"args": {"key": "k"}, "io": {"unset_config_value": {"ret": null}}}}
-{"func": "cmd_config_unset", "in": {"args": {"key": ""}}}
-{"func": "cmd_config_unset", "in": {"args": {}}}
-{"func": "cmd_config_unset", "in": {"args": {"key": "k"}, "io": {"unset_config_value": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "cmd_config_unset", "in": {"args": {"key": "k"}, "io": {"unset_config_value": {"raise": {"type": "ValueError", "message": "bad"}}}}}
-{"func": "tools_suffix", "in": {"info": {"tools": ["a", "b", "c"]}, "fmt": " -> {}"}}
-{"func": "tools_suffix", "in": {"info": {"tools": ["a"]}, "fmt": "{}"}}
-{"func": "tools_suffix", "in": {"info": {"tools": []}, "fmt": "{}"}}
-{"func": "tools_suffix", "in": {"info": {}, "fmt": "{}"}}
-{"func": "tools_suffix", "in": {"info": {"tools": ["a", "b"]}, "fmt": "x{}y"}}
-{"func": "tools_suffix", "in": {"info": {"tools": ["a", "b"]}, "fmt": "no placeholder"}}
-{"func": "print_banner", "in": {"text": "Hello"}}
-{"func": "print_banner", "in": {"text": ""}}
-{"func": "print_banner", "in": {"text": "X Y"}}
-{"func": "print_banner", "in": {"text": "Configuration Status"}}
-{"func": "print_banner", "in": {"text": "a"}}
-{"func": "cmd_config_show", "in": {"io": {"show_config": {"ret": null}}}}
-{"func": "cmd_config_show", "in": {"io": {"show_config": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "cmd_config_show", "in": {"io": {"show_config": {"import_raise": {"type": "ImportError", "message": "no"}}}}}
-{"func": "cmd_config_show", "in": {"io": {}}}
-{"func": "cmd_config_show", "in": {"io": {"show_config": {"ret": "shown"}}}}
-{"func": "is_plugin_dir_name", "in": {"name": "telegram"}}
-{"func": "is_plugin_dir_name", "in": {"name": "__pycache__"}}
-{"func": "is_plugin_dir_name", "in": {"name": "__init__"}}
-{"func": "is_plugin_dir_name", "in": {"name": ".hidden"}}
-{"func": "is_plugin_dir_name", "in": {"name": "__"}}
-{"func": "is_plugin_dir_name", "in": {"name": "a__"}}
-{"func": "is_plugin_dir_name", "in": {"name": ""}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": ["FOO_TOKEN", "BAR"]}}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": [{"name": "X_KEY", "password": false}]}}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": [{"name": "Y", "secret": true}]}}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": ["A"], "optional_env": ["B_SECRET"]}, "optional": true}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": ["A"], "optional_env": ["B_SECRET"]}, "optional": false}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": [123, null, "", {"name": ""}]}}}
-{"func": "platform_manifest_env_entries", "in": {"manifest": {"requires_env": [{"name": "Z_JSON", "category": "messaging"}]}}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": ["FOO_TOKEN", "BAR"]}]], "core": ["BAR"]}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": ["FOO_TOKEN"]}]], "core": null, "io": {"core_declared_env_names": {"ret": []}}}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": ["FOO_TOKEN"]}]], "core": null, "io": {"core_declared_env_names": {"ret": ["FOO_TOKEN"]}}}}
-{"func": "manifest_secret_envs", "in": {"manifests": [], "core": null, "io": {"core_declared_env_names": {"ret": []}}}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": [{"name": "X_KEY", "category": "other"}]}]], "core": []}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": ["B_SECRET", "A_TOKEN"]}]], "core": []}}
-{"func": "manifest_secret_envs", "in": {"manifests": [["d", {"requires_env": ["A_TOKEN"]}]], "core": null, "io": {"core_declared_env_names": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "user", "io": {"platform_plugin_manifests": {"ret": [["d", {"requires_env": ["FOO_TOKEN"]}]]}, "core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "bundled", "state": {"BUNDLED_PLATFORM_SECRET_ENVS": ["A_TOKEN", "B"]}, "io": {"core_declared_env_names": {"ret": ["B"]}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "bundled", "state": {"BUNDLED_PLATFORM_SECRET_ENVS": null}, "io": {"platform_plugin_manifests": {"ret": []}, "core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "bundled", "state": {"BUNDLED_PLATFORM_SECRET_ENVS": []}, "io": {"core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "user", "io": {"platform_plugin_manifests": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "platform_manifest_secret_envs", "in": {"source": "user", "io": {}}}
-{"func": "platform_manifest_secret_scan", "in": {"state": {}, "io": {"platform_plugin_manifests": {"ret": [["d", {"requires_env": ["FOO_TOKEN"]}]], "state": {"skipped": []}}, "core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_scan", "in": {"state": {}, "io": {"platform_plugin_manifests": {"ret": [], "state": {"skipped": ["p1"]}}, "core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_scan", "in": {"state": {}, "io": {"platform_plugin_manifests": {"ret": [["d", {"requires_env": ["A_TOKEN"]}]], "state": {"skipped": ["p1"]}}, "core_declared_env_names": {"ret": []}}}}
-{"func": "platform_manifest_secret_scan", "in": {"state": {}, "io": {"platform_plugin_manifests": {"raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "platform_manifest_secret_scan", "in": {"state": {}, "io": {}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"ret": "y"}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"ret": "YES"}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"ret": "  yes  "}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"ret": "n"}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"ret": "maybe"}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"raise": {"type": "EOFError", "message": ""}}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"raise": {"type": "KeyboardInterrupt", "message": ""}}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {"input": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "ask_yes_no", "in": {"prompt": "Q?", "io": {}}}
-{"func": "offer_list", "in": {"heading": "H", "items": ["a", "b"], "question": "Q?", "io": {"input": {"ret": "y"}}}}
-{"func": "offer_list", "in": {"heading": "H", "items": ["a", "b"], "question": "Q?", "io": {"input": {"ret": "n"}}}}
-{"func": "offer_list", "in": {"heading": "H", "items": [], "question": "Q?", "io": {"input": {"ret": "y"}}}}
-{"func": "offer_list", "in": {"heading": "H", "items": ["a"], "question": "Q?", "io": {"input": {"raise": {"type": "EOFError", "message": ""}}}}}
-{"func": "offer_list", "in": {"heading": "H", "items": ["a"], "question": "Q?", "io": {"input": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": false}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"line_input": {"ret": "val"}, "save_env_value": {"ret": null}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": true}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"masked_secret_prompt": {"ret": "secret"}, "save_env_value": {"ret": null}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": false}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"line_input": {"ret": ""}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": false}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"line_input": {"ret": "   "}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": false}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"line_input": {"ret": "v"}, "save_env_value": {"raise": {"type": "ValueError", "message": "bad"}}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": false}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"line_input": {"raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "prompt_and_save_env", "in": {"name": "K", "info": {"password": true}, "prompt": "P", "state": {"results": {"env_added": []}}, "io": {"masked_secret_prompt": {"ret": ""}}}}
+{"func":"format_docker_update_message","in":{"state":{"_DOCKER_UPDATE_MESSAGE":"docker update message A"}},"out":{"ret":"docker update message A","trace":[],"state":{"_DOCKER_UPDATE_MESSAGE":"docker update message A"},"stdout":[],"stderr":[]}}
+{"func":"format_docker_update_message","in":{"state":{"_DOCKER_UPDATE_MESSAGE":"msg B"}},"out":{"ret":"msg B","trace":[],"state":{"_DOCKER_UPDATE_MESSAGE":"msg B"},"stdout":[],"stderr":[]}}
+{"func":"format_docker_update_message","in":{"state":{"_DOCKER_UPDATE_MESSAGE":""}},"out":{"ret":"","trace":[],"state":{"_DOCKER_UPDATE_MESSAGE":""},"stdout":[],"stderr":[]}}
+{"func":"format_docker_update_message","in":{"state":{"_DOCKER_UPDATE_MESSAGE":"line1\nline2"}},"out":{"ret":"line1\nline2","trace":[],"state":{"_DOCKER_UPDATE_MESSAGE":"line1\nline2"},"stdout":[],"stderr":[]}}
+{"func":"format_docker_update_message","in":{"state":{"_DOCKER_UPDATE_MESSAGE":"pull nousresearch/hermes-agent:latest"}},"out":{"ret":"pull nousresearch/hermes-agent:latest","trace":[],"state":{"_DOCKER_UPDATE_MESSAGE":"pull nousresearch/hermes-agent:latest"},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"CORE_DECLARED_ENV_NAMES","io":{"core_declared_env_names":{"ret":["OPENAI_API_KEY","ANTHROPIC_API_KEY"]}}},"out":{"ret":["ANTHROPIC_API_KEY","OPENAI_API_KEY"],"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"CORE_DECLARED_ENV_NAMES","io":{"core_declared_env_names":{"ret":[]}}},"out":{"ret":[],"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"CORE_DECLARED_ENV_NAMES","io":{"core_declared_env_names":{"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"boom"}},"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"OTHER_ATTR"},"out":{"ret":{"__raise__":{"type":"AttributeError","message":"module 'hermes_cli.config' has no attribute 'OTHER_ATTR'"}},"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"foo"},"out":{"ret":{"__raise__":{"type":"AttributeError","message":"module 'hermes_cli.config' has no attribute 'foo'"}},"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"module_getattr","in":{"name":"CORE_DECLARED_ENV_NAMES","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: core_declared_env_names"}},"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":".env","io":{"get_managed_dir":{"ret":"/managed"}}},"out":{"ret":"/managed/.env","trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":"config.yaml","io":{"get_managed_dir":{"ret":"/m"}}},"out":{"ret":"/m/config.yaml","trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":".env","io":{"get_managed_dir":{"ret":null}}},"out":{"ret":"the managed scope","trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":".env","io":{"get_managed_dir":{"ret":""}}},"out":{"ret":"/.env","trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":".env","io":{"get_managed_dir":{"raise":{"type":"OSError","message":"denied"}}}},"out":{"ret":{"__raise__":{"type":"OSError","message":"denied"}},"trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"managed_source","in":{"filename":".env","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: get_managed_dir"}},"trace":["get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"set","io":{"is_managed":{"ret":true},"format_managed_message":{"ret":"managed msg"}}},"out":{"ret":"managed msg","trace":["is_managed","format_managed_message"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"set","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":true},"get_managed_dir":{"ret":"/m"}}},"out":{"ret":"Cannot set K: it is managed by your administrator (/m/.env) and cannot be changed.","trace":["is_managed","is_env_managed","get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"remove","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":true},"get_managed_dir":{"ret":null}}},"out":{"ret":"Cannot remove K: it is managed by your administrator (the managed scope) and cannot be changed.","trace":["is_managed","is_env_managed","get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"set","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":false}}},"out":{"ret":null,"trace":["is_managed","is_env_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"set","io":{"is_managed":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["is_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_refusal","in":{"key":"K","action":"set","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: is_managed"}},"trace":["is_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_blocked","in":{"key":"K","action":"set","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":false}}},"out":{"ret":false,"trace":["is_managed","is_env_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_blocked","in":{"key":"K","action":"set","io":{"is_managed":{"ret":true},"format_managed_message":{"ret":"refusal text"}}},"out":{"ret":true,"trace":["is_managed","format_managed_message","print"],"state":{},"stdout":[],"stderr":["refusal text"]}}
+{"func":"env_write_blocked","in":{"key":"K","action":"set","io":{"is_managed":{"ret":true},"format_managed_message":{"ret":""}}},"out":{"ret":true,"trace":["is_managed","format_managed_message"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"env_write_blocked","in":{"key":"K","action":"remove","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":true},"get_managed_dir":{"ret":"/m"}}},"out":{"ret":true,"trace":["is_managed","is_env_managed","get_managed_dir","print"],"state":{},"stdout":[],"stderr":["Cannot remove K: it is managed by your administrator (/m/.env) and cannot be changed."]}}
+{"func":"env_write_blocked","in":{"key":"K","action":"set","io":{"is_managed":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["is_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"require_env_writable","in":{"key":"K","action":"set","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":false}}},"out":{"ret":null,"trace":["is_managed","is_env_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"require_env_writable","in":{"key":"K","action":"set","io":{"is_managed":{"ret":true},"format_managed_message":{"ret":"refusal text"}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"refusal text"}},"trace":["is_managed","format_managed_message"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"require_env_writable","in":{"key":"K","action":"set","io":{"is_managed":{"ret":true},"format_managed_message":{"ret":""}}},"out":{"ret":null,"trace":["is_managed","format_managed_message"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"require_env_writable","in":{"key":"K","action":"set","io":{"is_managed":{"ret":false},"is_env_managed":{"ret":true},"get_managed_dir":{"ret":null}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"Cannot set K: it is managed by your administrator (the managed scope) and cannot be changed."}},"trace":["is_managed","is_env_managed","get_managed_dir"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"require_env_writable","in":{"key":"K","action":"set","io":{"is_managed":{"raise":{"type":"ValueError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"x"}},"trace":["is_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","io":{"save_env_value":[{"ret":null},{"ret":null}]}},"out":{"ret":null,"trace":["save_env_value","save_env_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","token_first":false,"io":{"save_env_value":[{"ret":null},{"ret":null}]}},"out":{"ret":null,"trace":["save_env_value","save_env_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","save_fn":{"fn":1},"io":{"save_fn":[{"ret":null},{"ret":null}]}},"out":{"ret":null,"trace":["save_fn","save_fn"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","io":{"save_env_value":[{"raise":{"type":"ValueError","message":"bad"}}]}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"bad"}},"trace":["save_env_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","io":{"save_env_value":[{"ret":null},{"raise":{"type":"RuntimeError","message":"x"}}]}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["save_env_value","save_env_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_anthropic_slots","in":{"token":"tok","api_key":"key","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: save_env_value"}},"trace":["save_env_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{"get_secret":{"ret":"val"}}},"out":{"ret":"val","trace":["get_secret"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{"get_secret":{"ret":null}}},"out":{"ret":null,"trace":["get_secret"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{"get_secret":{"import_raise":{"type":"ImportError","message":"no module"}},"os.environ.get":{"ret":"envval"}}},"out":{"ret":"envval","trace":["os.environ.get"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{"get_secret":{"raise":{"type":"RuntimeError","message":"scope fail"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"scope fail"}},"trace":["get_secret"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{"get_secret":{"import_raise":{"type":"KeyboardInterrupt","message":""}}}},"out":{"ret":{"__raise__":{"type":"KeyboardInterrupt","message":""}},"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"scoped_environ_get","in":{"key":"K","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: get_secret"}},"trace":["get_secret"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"gateway.platforms.discord.token"},"out":{"ret":"gateway.platforms.discord.token","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"gateway.platforms"},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"gateway.platforms.x"},"out":{"ret":"gateway.platforms.x","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"model.default"},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"gateway.other.x"},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":""},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"legacy_gateway_platforms_key","in":{"requested_key":"gateway.platforms.a\\.b"},"out":{"ret":"gateway.platforms.a.b","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{"is_key_managed":{"ret":true},"get_managed_dir":{"ret":"/m"}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["is_key_managed","get_managed_dir","print"],"state":{},"stdout":[],"stderr":["Cannot set 'model': it is managed by your administrator (/m/config.yaml) and cannot be changed. Contact your administrator to modify it."]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{"is_key_managed":{"ret":true},"get_managed_dir":{"ret":null}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["is_key_managed","get_managed_dir","print"],"state":{},"stdout":[],"stderr":["Cannot set 'model': it is managed by your administrator (the managed scope) and cannot be changed. Contact your administrator to modify it."]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{"is_key_managed":{"ret":false},"get_config_backend":{"ret":null},"get_config_path":{"ret":"/h/c.yaml"},"backend_locked":{"ret":null}}},"out":{"ret":null,"trace":["is_key_managed","get_config_backend","get_config_path","backend_locked"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"unset","io":{"is_key_managed":{"ret":false},"get_config_backend":{"ret":null},"get_config_path":{"ret":"/h/c.yaml"},"backend_locked":{"ret":"org"}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["is_key_managed","get_config_backend","get_config_path","backend_locked","print"],"state":{},"stdout":[],"stderr":["Cannot unset 'model': it is locked by the org level of Remote Config and cannot be changed from this agent."]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{"is_key_managed":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["is_key_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{"is_key_managed":{"ret":false},"get_config_backend":{"ret":null},"get_config_path":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"OSError","message":"x"}},"trace":["is_key_managed","get_config_backend","get_config_path"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"exit_if_key_managed","in":{"key":"model","action":"set","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: is_key_managed"}},"trace":["is_key_managed"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"dark","io":{"get_hermes_home":{"ret":"/h"},"path_exists":{"ret":true},"touch":{"ret":null}}},"out":{"ret":null,"trace":["get_hermes_home","path_exists","touch"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"dark","io":{"get_hermes_home":{"ret":"/h"},"path_exists":{"ret":false}}},"out":{"ret":null,"trace":["get_hermes_home","path_exists"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"other","value":"dark","io":{}},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"","io":{}},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":5,"io":{}},"out":{"ret":null,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"dark","io":{"get_hermes_home":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":null,"trace":["get_hermes_home"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"dark","io":{"get_hermes_home":{"ret":"/h"},"path_exists":{"ret":true},"touch":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":null,"trace":["get_hermes_home","path_exists","touch"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"touch_skin_file","in":{"key":"display.skin","value":"dark","io":{"get_hermes_home":{"raise":{"type":"KeyboardInterrupt","message":""}}}},"out":{"ret":{"__raise__":{"type":"KeyboardInterrupt","message":""}},"trace":["get_hermes_home"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"exit_invalid","in":{"msg":"bad key"},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print"],"state":{},"stdout":[],"stderr":["bad key"]}}
+{"func":"exit_invalid","in":{"msg":""},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print"],"state":{},"stdout":[],"stderr":[""]}}
+{"func":"exit_invalid","in":{"msg":"Invalid config key: 'x'"},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print"],"state":{},"stdout":[],"stderr":["Invalid config key: 'x'"]}}
+{"func":"exit_invalid","in":{"msg":"nope"},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print"],"state":{},"stdout":[],"stderr":["nope"]}}
+{"func":"exit_invalid","in":{"msg":"a b c"},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print"],"state":{},"stdout":[],"stderr":["a b c"]}}
+{"func":"write_user_config","in":{"config_path":"/h/c.yaml","user_config":{"model":"x"},"io":{"ensure_hermes_home":{"ret":null},"recording_raw_config_write":{"ret":null}}},"out":{"ret":null,"trace":["ensure_hermes_home","recording_raw_config_write"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_user_config","in":{"config_path":"/h/c.yaml","user_config":{},"io":{"ensure_hermes_home":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"OSError","message":"x"}},"trace":["ensure_hermes_home"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_user_config","in":{"config_path":"/h/c.yaml","user_config":{"a":1},"io":{"ensure_hermes_home":{"ret":null},"recording_raw_config_write":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["ensure_hermes_home","recording_raw_config_write"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_user_config","in":{"config_path":"/h/c.yaml","user_config":{},"io":{"ensure_hermes_home":{"ret":null},"recording_raw_config_write":{"import_raise":{"type":"ImportError","message":"no"}}}},"out":{"ret":{"__raise__":{"type":"ImportError","message":"no"}},"trace":["ensure_hermes_home"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"write_user_config","in":{"config_path":"/h/c.yaml","user_config":{},"io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: ensure_hermes_home"}},"trace":["ensure_hermes_home"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"foo","suggestion":null},"out":{"ret":null,"trace":["color","print","color","print"],"state":{},"stdout":["⚠ 'foo' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  (Custom top-level keys are supported and bridged to the environment for skills/external tools. Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"foo","suggestion":"food"},"out":{"ret":null,"trace":["color","print","color","print","color","print"],"state":{},"stdout":["⚠ 'foo' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  Did you mean: food","  (Custom top-level keys are supported and bridged to the environment for skills/external tools. Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"a.b","suggestion":null},"out":{"ret":null,"trace":["color","print","color","print"],"state":{},"stdout":["⚠ 'a.b' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  (Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"a.b","suggestion":"a.c"},"out":{"ret":null,"trace":["color","print","color","print","color","print"],"state":{},"stdout":["⚠ 'a.b' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  Did you mean: a.c","  (Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"","suggestion":null},"out":{"ret":null,"trace":["color","print","color","print"],"state":{},"stdout":["⚠ '' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  (Custom top-level keys are supported and bridged to the environment for skills/external tools. Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"print_unknown_key_notice","in":{"key":"stt.provider","suggestion":"stt"},"out":{"ret":null,"trace":["color","print","color","print","color","print"],"state":{},"stdout":["⚠ 'stt.provider' is not a recognized config key — it was saved anyway, but Hermes may not read it.","  Did you mean: stt","  (Use --force to skip this notice.)"],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"discord.token","legacy_key":"gateway.platforms.x","state":{"user_config":{"gateway":{"platforms":{"x":1}}}},"io":{"unset_nested":{"ret":true,"state":{"user_config":{"gateway":{"platforms":{}}}}},"locate_nested":{"ret":null},"drop_legacy_disabled":{"ret":false}}},"out":{"ret":["  (removed the shadowed gateway.platforms.x duplicate)"],"trace":["unset_nested","locate_nested","drop_legacy_disabled"],"state":{"user_config":{"gateway":{"platforms":{}}}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"mcp_servers.s.disabled","legacy_key":null,"state":{"user_config":{"mcp_servers":{"s":{"disabled":true}}}},"io":{"locate_nested":{"ret":{"container":"mcp_servers.s","key":"disabled"}},"drop_legacy_disabled":{"ret":true}}},"out":{"ret":["  (removed the legacy `disabled` key, which would keep the server off)"],"trace":["locate_nested","drop_legacy_disabled"],"state":{"user_config":{"mcp_servers":{"s":{"disabled":true}}}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"k","legacy_key":"x","state":{"user_config":{}},"io":{"unset_nested":{"ret":false},"locate_nested":{"ret":null},"drop_legacy_disabled":{"ret":false}}},"out":{"ret":[],"trace":["unset_nested","locate_nested","drop_legacy_disabled"],"state":{"user_config":{}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"k","legacy_key":"gateway.platforms.x","state":{"user_config":{"gateway":{"platforms":{"x":1}}}},"io":{"unset_nested":{"ret":true,"state":{"user_config":{}}},"locate_nested":{"ret":{"k":1}},"drop_legacy_disabled":{"ret":true}}},"out":{"ret":["  (removed the shadowed gateway.platforms.x duplicate)","  (removed the legacy `disabled` key, which would keep the server off)"],"trace":["unset_nested","locate_nested","drop_legacy_disabled"],"state":{"user_config":{}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"k","legacy_key":"x","state":{"user_config":{}},"io":{"unset_nested":{"raise":{"type":"ValueError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"x"}},"trace":["unset_nested"],"state":{"user_config":{}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"k","legacy_key":null,"state":{"user_config":{}},"io":{"locate_nested":{"ret":null},"drop_legacy_disabled":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["locate_nested","drop_legacy_disabled"],"state":{"user_config":{}},"stdout":[],"stderr":[]}}
+{"func":"dropped_shadow_notes","in":{"key":"k","legacy_key":null,"state":{"user_config":{}},"io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: locate_nested"}},"trace":["locate_nested"],"state":{"user_config":{}},"stdout":[],"stderr":[]}}
+{"func":"usage_exit","in":{"usage":"Usage: U","examples":["a","b"],"extra":null},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print"],"state":{},"stdout":["Usage: U","","Examples:","  a","  b"],"stderr":[]}}
+{"func":"usage_exit","in":{"usage":"Usage: U","examples":[],"extra":["x",""]},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print"],"state":{},"stdout":["Usage: U","","Examples:","x",""],"stderr":[]}}
+{"func":"usage_exit","in":{"usage":"Usage: U","examples":["a"],"extra":["e1","e2"]},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print"],"state":{},"stdout":["Usage: U","","Examples:","  a","e1","e2"],"stderr":[]}}
+{"func":"usage_exit","in":{"usage":"Usage: U","examples":["only"],"extra":null},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print"],"state":{},"stdout":["Usage: U","","Examples:","  only"],"stderr":[]}}
+{"func":"usage_exit","in":{"usage":"","examples":[],"extra":null},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print"],"state":{},"stdout":["","","Examples:"],"stderr":[]}}
+{"func":"run_write_command","in":{"fn_name":"set_config_value","args":["k","v",false],"io":{"set_config_value":{"ret":null}}},"out":{"ret":null,"trace":["set_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"run_write_command","in":{"fn_name":"set_config_value","args":["k","v",false],"io":{"set_config_value":{"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["set_config_value","print"],"state":{},"stdout":[],"stderr":["✗ boom"]}}
+{"func":"run_write_command","in":{"fn_name":"set_config_value","args":["k","v"],"io":{"set_config_value":{"raise":{"type":"ValueError","message":"bad"}}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"bad"}},"trace":["set_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"run_write_command","in":{"fn_name":"unset_config_value","args":["k"],"io":{"unset_config_value":{"ret":null}}},"out":{"ret":null,"trace":["unset_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"run_write_command","in":{"fn_name":"set_config_value","args":["k"],"io":{}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["set_config_value","print"],"state":{},"stdout":[],"stderr":["✗ unscripted seam: set_config_value"]}}
+{"func":"cmd_config_get","in":{"args":{"key":"model"},"io":{"get_config_value":{"ret":null}}},"out":{"ret":null,"trace":["get_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_get","in":{"args":{"key":""}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config get <key> [--json] [--raw]","","Examples:","  hermes config get model","  hermes config get terminal.backend","  hermes config get skills.config --json"],"stderr":[]}}
+{"func":"cmd_config_get","in":{"args":{}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config get <key> [--json] [--raw]","","Examples:","  hermes config get model","  hermes config get terminal.backend","  hermes config get skills.config --json"],"stderr":[]}}
+{"func":"cmd_config_get","in":{"args":{"key":"model","json":true,"raw":true},"io":{"get_config_value":{"ret":"v"}}},"out":{"ret":null,"trace":["get_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_get","in":{"args":{"key":"model"},"io":{"get_config_value":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["get_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_set","in":{"args":{"key":"k","value":"v"},"io":{"set_config_value":{"ret":null}}},"out":{"ret":null,"trace":["set_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_set","in":{"args":{"key":"k","value":""},"io":{"set_config_value":{"ret":null}}},"out":{"ret":null,"trace":["set_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_set","in":{"args":{"key":"k"}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config set [--force] <key> <value>","","Examples:","  hermes config set model anthropic/claude-sonnet-4","  hermes config set terminal.backend docker","  hermes config set OPENROUTER_API_KEY sk-or-...","","  --force: skip the unknown-key notice for unrecognized keys,","           and allow a scalar to replace a whole mapping section"],"stderr":[]}}
+{"func":"cmd_config_set","in":{"args":{"key":"","value":"v"}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config set [--force] <key> <value>","","Examples:","  hermes config set model anthropic/claude-sonnet-4","  hermes config set terminal.backend docker","  hermes config set OPENROUTER_API_KEY sk-or-...","","  --force: skip the unknown-key notice for unrecognized keys,","           and allow a scalar to replace a whole mapping section"],"stderr":[]}}
+{"func":"cmd_config_set","in":{"args":{"key":"k","value":"v","force":true},"io":{"set_config_value":{"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["set_config_value","print"],"state":{},"stdout":[],"stderr":["✗ boom"]}}
+{"func":"cmd_config_unset","in":{"args":{"key":"k"},"io":{"unset_config_value":{"ret":null}}},"out":{"ret":null,"trace":["unset_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_unset","in":{"args":{"key":""}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config unset <key>","","Examples:","  hermes config unset model","  hermes config unset terminal.backend","  hermes config unset OPENROUTER_API_KEY"],"stderr":[]}}
+{"func":"cmd_config_unset","in":{"args":{}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["print","print","print","print","print","print"],"state":{},"stdout":["Usage: hermes config unset <key>","","Examples:","  hermes config unset model","  hermes config unset terminal.backend","  hermes config unset OPENROUTER_API_KEY"],"stderr":[]}}
+{"func":"cmd_config_unset","in":{"args":{"key":"k"},"io":{"unset_config_value":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"SystemExit","message":"1","code":1}},"trace":["unset_config_value","print"],"state":{},"stdout":[],"stderr":["✗ x"]}}
+{"func":"cmd_config_unset","in":{"args":{"key":"k"},"io":{"unset_config_value":{"raise":{"type":"ValueError","message":"bad"}}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"bad"}},"trace":["unset_config_value"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{"tools":["a","b","c"]},"fmt":" -> {}"},"out":{"ret":" -> a, b","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{"tools":["a"]},"fmt":"{}"},"out":{"ret":"a","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{"tools":[]},"fmt":"{}"},"out":{"ret":"","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{},"fmt":"{}"},"out":{"ret":"","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{"tools":["a","b"]},"fmt":"x{}y"},"out":{"ret":"xa, by","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"tools_suffix","in":{"info":{"tools":["a","b"]},"fmt":"no placeholder"},"out":{"ret":"no placeholder","trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"print_banner","in":{"text":"Hello"},"out":{"ret":null,"trace":["print","color","print","print"],"state":{},"stdout":["","Hello",""],"stderr":[]}}
+{"func":"print_banner","in":{"text":""},"out":{"ret":null,"trace":["print","color","print","print"],"state":{},"stdout":["","",""],"stderr":[]}}
+{"func":"print_banner","in":{"text":"X Y"},"out":{"ret":null,"trace":["print","color","print","print"],"state":{},"stdout":["","X Y",""],"stderr":[]}}
+{"func":"print_banner","in":{"text":"Configuration Status"},"out":{"ret":null,"trace":["print","color","print","print"],"state":{},"stdout":["","Configuration Status",""],"stderr":[]}}
+{"func":"print_banner","in":{"text":"a"},"out":{"ret":null,"trace":["print","color","print","print"],"state":{},"stdout":["","a",""],"stderr":[]}}
+{"func":"cmd_config_show","in":{"io":{"show_config":{"ret":null}}},"out":{"ret":null,"trace":["show_config"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_show","in":{"io":{"show_config":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["show_config"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_show","in":{"io":{"show_config":{"import_raise":{"type":"ImportError","message":"no"}}}},"out":{"ret":{"__raise__":{"type":"ImportError","message":"no"}},"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_show","in":{"io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: show_config"}},"trace":["show_config"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"cmd_config_show","in":{"io":{"show_config":{"ret":"shown"}}},"out":{"ret":null,"trace":["show_config"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":"telegram"},"out":{"ret":true,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":"__pycache__"},"out":{"ret":false,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":"__init__"},"out":{"ret":false,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":".hidden"},"out":{"ret":true,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":"__"},"out":{"ret":false,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":"a__"},"out":{"ret":true,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"is_plugin_dir_name","in":{"name":""},"out":{"ret":true,"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":["FOO_TOKEN","BAR"]}},"out":{"ret":[["FOO_TOKEN",true,{"name":"FOO_TOKEN"}],["BAR",false,{"name":"BAR"}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":[{"name":"X_KEY","password":false}]}},"out":{"ret":[["X_KEY",false,{"name":"X_KEY","password":false}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":[{"name":"Y","secret":true}]}},"out":{"ret":[["Y",true,{"name":"Y","secret":true}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":["A"],"optional_env":["B_SECRET"]},"optional":true},"out":{"ret":[["A",false,{"name":"A"}],["B_SECRET",true,{"name":"B_SECRET"}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":["A"],"optional_env":["B_SECRET"]},"optional":false},"out":{"ret":[["A",false,{"name":"A"}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":[123,null,"",{"name":""}]}},"out":{"ret":[],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_env_entries","in":{"manifest":{"requires_env":[{"name":"Z_JSON","category":"messaging"}]}},"out":{"ret":[["Z_JSON",true,{"name":"Z_JSON","category":"messaging"}]],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":["FOO_TOKEN","BAR"]}]],"core":["BAR"]},"out":{"ret":["FOO_TOKEN"],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":["FOO_TOKEN"]}]],"core":null,"io":{"core_declared_env_names":{"ret":[]}}},"out":{"ret":["FOO_TOKEN"],"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":["FOO_TOKEN"]}]],"core":null,"io":{"core_declared_env_names":{"ret":["FOO_TOKEN"]}}},"out":{"ret":[],"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[],"core":null,"io":{"core_declared_env_names":{"ret":[]}}},"out":{"ret":[],"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":[{"name":"X_KEY","category":"other"}]}]],"core":[]},"out":{"ret":[],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":["B_SECRET","A_TOKEN"]}]],"core":[]},"out":{"ret":["A_TOKEN","B_SECRET"],"trace":[],"state":{},"stdout":[],"stderr":[]}}
+{"func":"manifest_secret_envs","in":{"manifests":[["d",{"requires_env":["A_TOKEN"]}]],"core":null,"io":{"core_declared_env_names":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"user","io":{"platform_plugin_manifests":{"ret":[["d",{"requires_env":["FOO_TOKEN"]}]]},"core_declared_env_names":{"ret":[]}}},"out":{"ret":["FOO_TOKEN"],"trace":["platform_plugin_manifests","core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"bundled","state":{"BUNDLED_PLATFORM_SECRET_ENVS":["A_TOKEN","B"]},"io":{"core_declared_env_names":{"ret":["B"]}}},"out":{"ret":["A_TOKEN"],"trace":["core_declared_env_names"],"state":{"BUNDLED_PLATFORM_SECRET_ENVS":["A_TOKEN","B"]},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"bundled","state":{"BUNDLED_PLATFORM_SECRET_ENVS":null},"io":{"platform_plugin_manifests":{"ret":[]},"core_declared_env_names":{"ret":[]}}},"out":{"ret":[],"trace":["platform_plugin_manifests","core_declared_env_names"],"state":{"BUNDLED_PLATFORM_SECRET_ENVS":null},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"bundled","state":{"BUNDLED_PLATFORM_SECRET_ENVS":[]},"io":{"core_declared_env_names":{"ret":[]}}},"out":{"ret":[],"trace":["core_declared_env_names"],"state":{"BUNDLED_PLATFORM_SECRET_ENVS":[]},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"user","io":{"platform_plugin_manifests":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"OSError","message":"x"}},"trace":["platform_plugin_manifests"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_envs","in":{"source":"user","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: platform_plugin_manifests"}},"trace":["platform_plugin_manifests"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_scan","in":{"state":{},"io":{"platform_plugin_manifests":{"ret":[["d",{"requires_env":["FOO_TOKEN"]}]],"state":{"skipped":[]}},"core_declared_env_names":{"ret":[]}}},"out":{"ret":[["FOO_TOKEN"],true],"trace":["platform_plugin_manifests","core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_scan","in":{"state":{},"io":{"platform_plugin_manifests":{"ret":[],"state":{"skipped":["p1"]}},"core_declared_env_names":{"ret":[]}}},"out":{"ret":[[],false],"trace":["platform_plugin_manifests","core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_scan","in":{"state":{},"io":{"platform_plugin_manifests":{"ret":[["d",{"requires_env":["A_TOKEN"]}]],"state":{"skipped":["p1"]}},"core_declared_env_names":{"ret":[]}}},"out":{"ret":[["A_TOKEN"],false],"trace":["platform_plugin_manifests","core_declared_env_names"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_scan","in":{"state":{},"io":{"platform_plugin_manifests":{"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"OSError","message":"x"}},"trace":["platform_plugin_manifests"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"platform_manifest_secret_scan","in":{"state":{},"io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: platform_plugin_manifests"}},"trace":["platform_plugin_manifests"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"ret":"y"}}},"out":{"ret":true,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"ret":"YES"}}},"out":{"ret":true,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"ret":"  yes  "}}},"out":{"ret":true,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"ret":"n"}}},"out":{"ret":false,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"ret":"maybe"}}},"out":{"ret":false,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"raise":{"type":"EOFError","message":""}}}},"out":{"ret":false,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"raise":{"type":"KeyboardInterrupt","message":""}}}},"out":{"ret":false,"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{"input":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"ask_yes_no","in":{"prompt":"Q?","io":{}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"unscripted seam: input"}},"trace":["input"],"state":{},"stdout":[],"stderr":[]}}
+{"func":"offer_list","in":{"heading":"H","items":["a","b"],"question":"Q?","io":{"input":{"ret":"y"}}},"out":{"ret":true,"trace":["print","print","print","print","input","print"],"state":{},"stdout":["H","    • a","    • b","",""],"stderr":[]}}
+{"func":"offer_list","in":{"heading":"H","items":["a","b"],"question":"Q?","io":{"input":{"ret":"n"}}},"out":{"ret":false,"trace":["print","print","print","print","input","print"],"state":{},"stdout":["H","    • a","    • b","","  Set later with: hermes config set <key> <value>"],"stderr":[]}}
+{"func":"offer_list","in":{"heading":"H","items":[],"question":"Q?","io":{"input":{"ret":"y"}}},"out":{"ret":true,"trace":["print","print","input","print"],"state":{},"stdout":["H","",""],"stderr":[]}}
+{"func":"offer_list","in":{"heading":"H","items":["a"],"question":"Q?","io":{"input":{"raise":{"type":"EOFError","message":""}}}},"out":{"ret":false,"trace":["print","print","print","input","print"],"state":{},"stdout":["H","    • a","","  Set later with: hermes config set <key> <value>"],"stderr":[]}}
+{"func":"offer_list","in":{"heading":"H","items":["a"],"question":"Q?","io":{"input":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["print","print","print","input"],"state":{},"stdout":["H","    • a",""],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":false},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"line_input":{"ret":"val"},"save_env_value":{"ret":null}}},"out":{"ret":true,"trace":["line_input","save_env_value","print"],"state":{"results":{"env_added":["K"]}},"stdout":["  ✓ Saved K"],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":true},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"masked_secret_prompt":{"ret":"secret"},"save_env_value":{"ret":null}}},"out":{"ret":true,"trace":["masked_secret_prompt","save_env_value","print"],"state":{"results":{"env_added":["K"]}},"stdout":["  ✓ Saved K"],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":false},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"line_input":{"ret":""}}},"out":{"ret":false,"trace":["line_input"],"state":{"results":{"env_added":[]}},"stdout":[],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":false},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"line_input":{"ret":"   "}}},"out":{"ret":false,"trace":["line_input"],"state":{"results":{"env_added":[]}},"stdout":[],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":false},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"line_input":{"ret":"v"},"save_env_value":{"raise":{"type":"ValueError","message":"bad"}}}},"out":{"ret":{"__raise__":{"type":"ValueError","message":"bad"}},"trace":["line_input","save_env_value"],"state":{"results":{"env_added":[]}},"stdout":[],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":false},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"line_input":{"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":{"type":"RuntimeError","message":"x"}},"trace":["line_input"],"state":{"results":{"env_added":[]}},"stdout":[],"stderr":[]}}
+{"func":"prompt_and_save_env","in":{"name":"K","info":{"password":true},"prompt":"P","state":{"results":{"env_added":[]}},"io":{"masked_secret_prompt":{"ret":""}}},"out":{"ret":false,"trace":["masked_secret_prompt"],"state":{"results":{"env_added":[]}},"stdout":[],"stderr":[]}}

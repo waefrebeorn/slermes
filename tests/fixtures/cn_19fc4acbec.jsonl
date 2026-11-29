@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"RESERVED_TASK_PARAMETERS":["acp_args","acp_command","api_key","api_mode","base_url","context","goal","group","images","index","model","output_schema","provider","role","toolsets"],"ROUTE_KEYS":["api_key","api_mode","base_url","fallback_providers","label","model","profile","provider","reasoning_effort","request_overrides","service_tier"]}}

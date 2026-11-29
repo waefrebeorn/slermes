@@ -1,32 +1,32 @@
-{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":false}}}
-{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":"fatal"}}}
-{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":null}}}
-{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":""}}}
-{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":"startup aborted"}}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":true}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{"exit_code":3},"failure_verdict":false}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":false,"signal_initiated_shutdown":true}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{"_restart_via_service":true},"failure_verdict":false}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":false}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{"_restart_requested":true},"failure_verdict":false,"signal_initiated_shutdown":true}}
-{"func":"resolve_gateway_exit_verdict","in":{"runner":{"exit_code":0},"failure_verdict":false}}
-{"func":"notice_allowed","in":{"config_platforms":{"telegram":{"gateway_restart_notification":false}},"platform_value":"telegram","what":"shutdown"}}
-{"func":"notice_allowed","in":{"config_platforms":{"telegram":{"gateway_restart_notification":true}},"platform_value":"telegram","what":"shutdown"}}
-{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"shutdown"}}
-{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"shutdown","platform_cfg":{"gateway_restart_notification":false}}}
-{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"restart","platform_cfg":{"gateway_restart_notification":true}}}
-{"func":"notice_allowed","in":{"config_platforms":{"discord":{"gateway_restart_notification":false}},"platform_value":"discord","what":"shutdown","platform_cfg":{"gateway_restart_notification":true}}}
-{"func":"shutdown_interrupt_reason","in":{"restart_requested":true}}
-{"func":"shutdown_interrupt_reason","in":{"restart_requested":false}}
-{"func":"shutdown_interrupt_reason","in":{"restart_requested":true}}
-{"func":"shutdown_interrupt_reason","in":{"restart_requested":false}}
-{"func":"quiet_step","in":{"label":"kill","step_ret":5}}
-{"func":"quiet_step","in":{"label":"kill","step_ret":"ok"}}
-{"func":"quiet_step","in":{"label":"kill","step_raises":true,"step_error":"boom"}}
-{"func":"quiet_step","in":{"label":"kill","step_ret":null}}
-{"func":"quiet_step","in":{"label":"cleanup","step_raises":true,"step_error":"subprocess failed"}}
-{"func":"quiet_step","in":{"label":"flush","step_ret":{"n":2}}}
-{"func":"scale_to_zero_status","in":{"state":"running","fail_msg":"restore failed"}}
-{"func":"scale_to_zero_status","in":{"state":"degraded","fail_msg":"restore failed"}}
-{"func":"scale_to_zero_status","in":{"state":"running","fail_msg":"restore failed","status_raises":true}}
-{"func":"scale_to_zero_status","in":{"state":"draining","fail_msg":"scale-to-zero: status restore failed","status_raises":true}}
+{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":false}},"out":{"ret":false,"trace":[]}}
+{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":"fatal"}},"out":{"ret":true,"trace":[{"ev":"log","level":40,"fmt":"Gateway exiting with failure: %s","args":["fatal"]}]}}
+{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":null}},"out":{"ret":true,"trace":[]}}
+{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":""}},"out":{"ret":true,"trace":[]}}
+{"func":"exit_with_failure_verdict","in":{"runner":{"should_exit_with_failure":true,"exit_reason":"startup aborted"}},"out":{"ret":true,"trace":[{"ev":"log","level":40,"fmt":"Gateway exiting with failure: %s","args":["startup aborted"]}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":true},"out":{"ret":false,"trace":[{"ev":"exit_with_failure_verdict","ret":true}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{"exit_code":3},"failure_verdict":false},"out":{"ret":null,"exit":3,"trace":[{"ev":"exit_with_failure_verdict","ret":false},{"ev":"system_exit","code":3}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":false,"signal_initiated_shutdown":true},"out":{"ret":false,"trace":[{"ev":"exit_with_failure_verdict","ret":false},{"ev":"log","level":20,"fmt":"Exiting with code 1 (signal-initiated shutdown without restart request) so the service manager can revive the gateway.","args":[]}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{"_restart_via_service":true},"failure_verdict":false},"out":{"ret":null,"exit":75,"trace":[{"ev":"exit_with_failure_verdict","ret":false},{"ev":"log","level":20,"fmt":"Exiting with code %d (service-restart requested) so the service manager relaunches the gateway.","args":[75]},{"ev":"system_exit","code":75}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{},"failure_verdict":false},"out":{"ret":true,"trace":[{"ev":"exit_with_failure_verdict","ret":false}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{"_restart_requested":true},"failure_verdict":false,"signal_initiated_shutdown":true},"out":{"ret":true,"trace":[{"ev":"exit_with_failure_verdict","ret":false}]}}
+{"func":"resolve_gateway_exit_verdict","in":{"runner":{"exit_code":0},"failure_verdict":false},"out":{"ret":null,"exit":0,"trace":[{"ev":"exit_with_failure_verdict","ret":false},{"ev":"system_exit","code":0}]}}
+{"func":"notice_allowed","in":{"config_platforms":{"telegram":{"gateway_restart_notification":false}},"platform_value":"telegram","what":"shutdown"},"out":{"ret":false,"trace":[{"ev":"log","level":20,"fmt":"Shutdown notification suppressed for %s: %s has gateway_restart_notification=false","args":["shutdown","telegram"]}]}}
+{"func":"notice_allowed","in":{"config_platforms":{"telegram":{"gateway_restart_notification":true}},"platform_value":"telegram","what":"shutdown"},"out":{"ret":true,"trace":[]}}
+{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"shutdown"},"out":{"ret":true,"trace":[]}}
+{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"shutdown","platform_cfg":{"gateway_restart_notification":false}},"out":{"ret":false,"trace":[{"ev":"log","level":20,"fmt":"Shutdown notification suppressed for %s: %s has gateway_restart_notification=false","args":["shutdown","slack"]}]}}
+{"func":"notice_allowed","in":{"config_platforms":{},"platform_value":"slack","what":"restart","platform_cfg":{"gateway_restart_notification":true}},"out":{"ret":true,"trace":[]}}
+{"func":"notice_allowed","in":{"config_platforms":{"discord":{"gateway_restart_notification":false}},"platform_value":"discord","what":"shutdown","platform_cfg":{"gateway_restart_notification":true}},"out":{"ret":true,"trace":[]}}
+{"func":"shutdown_interrupt_reason","in":{"restart_requested":true},"out":{"ret":"Gateway restarting","trace":[]}}
+{"func":"shutdown_interrupt_reason","in":{"restart_requested":false},"out":{"ret":"Gateway shutting down","trace":[]}}
+{"func":"shutdown_interrupt_reason","in":{"restart_requested":true},"out":{"ret":"Gateway restarting","trace":[]}}
+{"func":"shutdown_interrupt_reason","in":{"restart_requested":false},"out":{"ret":"Gateway shutting down","trace":[]}}
+{"func":"quiet_step","in":{"label":"kill","step_ret":5},"out":{"ret":5,"trace":[{"ev":"fn","ret":5}]}}
+{"func":"quiet_step","in":{"label":"kill","step_ret":"ok"},"out":{"ret":"ok","trace":[{"ev":"fn","ret":"ok"}]}}
+{"func":"quiet_step","in":{"label":"kill","step_raises":true,"step_error":"boom"},"out":{"ret":null,"trace":[{"ev":"fn","raised":true},{"ev":"log","level":10,"fmt":"%s: %s","args":["kill","boom"]}]}}
+{"func":"quiet_step","in":{"label":"kill","step_ret":null},"out":{"ret":null,"trace":[{"ev":"fn","ret":null}]}}
+{"func":"quiet_step","in":{"label":"cleanup","step_raises":true,"step_error":"subprocess failed"},"out":{"ret":null,"trace":[{"ev":"fn","raised":true},{"ev":"log","level":10,"fmt":"%s: %s","args":["cleanup","subprocess failed"]}]}}
+{"func":"quiet_step","in":{"label":"flush","step_ret":{"n":2}},"out":{"ret":{"n":2},"trace":[{"ev":"fn","ret":{"n":2}}]}}
+{"func":"scale_to_zero_status","in":{"state":"running","fail_msg":"restore failed"},"out":{"ret":null,"trace":[{"ev":"update_runtime_status","state":"running","raised":false}]}}
+{"func":"scale_to_zero_status","in":{"state":"degraded","fail_msg":"restore failed"},"out":{"ret":null,"trace":[{"ev":"update_runtime_status","state":"degraded","raised":false}]}}
+{"func":"scale_to_zero_status","in":{"state":"running","fail_msg":"restore failed","status_raises":true},"out":{"ret":null,"trace":[{"ev":"update_runtime_status","state":"running","raised":true},{"ev":"log","level":10,"fmt":"restore failed","args":[]}]}}
+{"func":"scale_to_zero_status","in":{"state":"draining","fail_msg":"scale-to-zero: status restore failed","status_raises":true},"out":{"ret":null,"trace":[{"ev":"update_runtime_status","state":"draining","raised":true},{"ev":"log","level":10,"fmt":"scale-to-zero: status restore failed","args":[]}]}}

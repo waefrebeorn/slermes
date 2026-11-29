@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"MAX_SEARCH_QUERY_CHARS":2048,"FTS_TOOL_CONTENT_PREFIX_CHARS":8192,"SEARCH_RESULT_FIELDS":["id","session_id","role","snippet","timestamp","tool_name","source","model","session_started","context"]}}

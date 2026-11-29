@@ -1,249 +1,249 @@
-{"func": "js_string", "in": {"value": null}}
-{"func": "js_string", "in": {"value": true}}
-{"func": "js_string", "in": {"value": false}}
-{"func": "js_string", "in": {"value": 0}}
-{"func": "js_string", "in": {"value": 3}}
-{"func": "js_string", "in": {"value": "x"}}
-{"func": "js_string", "in": {"value": ""}}
-{"func": "js_string", "in": {"value": [1, null, "a"]}}
-{"func": "js_string", "in": {"value": {"a": 1}}}
-{"func": "js_string", "in": {"value": 3.0}}
-{"func": "js_string", "in": {"value": 2.5}}
-{"func": "js_falsy", "in": {"value": null}}
-{"func": "js_falsy", "in": {"value": false}}
-{"func": "js_falsy", "in": {"value": true}}
-{"func": "js_falsy", "in": {"value": 0}}
-{"func": "js_falsy", "in": {"value": 5}}
-{"func": "js_falsy", "in": {"value": ""}}
-{"func": "js_falsy", "in": {"value": "x"}}
-{"func": "js_falsy", "in": {"value": []}}
-{"func": "js_falsy", "in": {"value": {}}}
-{"func": "js_falsy", "in": {"value": 2.5}}
-{"func": "js_str", "in": {"value": null}}
-{"func": "js_str", "in": {"value": false}}
-{"func": "js_str", "in": {"value": 0}}
-{"func": "js_str", "in": {"value": ""}}
-{"func": "js_str", "in": {"value": "abc"}}
-{"func": "js_str", "in": {"value": []}}
-{"func": "js_str", "in": {"value": {}}}
-{"func": "js_str", "in": {"value": 7}}
-{"func": "label_key", "in": {"value": "  Hello World  "}}
-{"func": "label_key", "in": {"value": "MiXeD  Case"}}
-{"func": "label_key", "in": {"value": ""}}
-{"func": "label_key", "in": {"value": 5}}
-{"func": "label_key", "in": {"value": null}}
-{"func": "label_key", "in": {"value": "a-b_C"}}
-{"func": "unique_label", "in": {"candidate": "Work", "taken": []}}
-{"func": "unique_label", "in": {"candidate": "work", "taken": ["work"]}}
-{"func": "unique_label", "in": {"candidate": "Home", "taken": ["home", "home 2"]}}
-{"func": "unique_label", "in": {"candidate": "", "taken": []}}
-{"func": "unique_label", "in": {"candidate": "A", "taken": ["a", "a 2", "a 3"]}}
-{"func": "unique_label", "in": {"candidate": "X", "taken": ["x 2"]}}
-{"func": "label_slug", "in": {"label": "Hello, World!"}}
-{"func": "label_slug", "in": {"label": "foo_bar"}}
-{"func": "label_slug", "in": {"label": "!!!"}}
-{"func": "label_slug", "in": {"label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
-{"func": "label_slug", "in": {"label": "A B"}}
-{"func": "label_slug", "in": {"label": "  --x--  "}}
-{"func": "connection_id_for_label", "in": {"label": "Home", "taken": []}}
-{"func": "connection_id_for_label", "in": {"label": "Home", "taken": ["home", "home-2"]}}
-{"func": "connection_id_for_label", "in": {"label": "local", "taken": []}}
-{"func": "connection_id_for_label", "in": {"label": "Work Box", "taken": ["work-box"]}}
-{"func": "connection_id_for_label", "in": {"label": "!!!", "taken": ["connection"]}}
-{"func": "connection_id_for_label", "in": {"label": "x", "taken": ["local"]}}
-{"func": "norm_auth_mode", "in": {"mode": "oauth"}}
-{"func": "norm_auth_mode", "in": {"mode": "token"}}
-{"func": "norm_auth_mode", "in": {"mode": null}}
-{"func": "norm_auth_mode", "in": {"mode": 5}}
-{"func": "norm_auth_mode", "in": {"mode": "OAUTH"}}
-{"func": "stored_auth_mode", "in": {"kind": "cloud", "auth_mode": "token", "token": null}}
-{"func": "stored_auth_mode", "in": {"kind": "cloud", "auth_mode": "oauth", "token": null}}
-{"func": "stored_auth_mode", "in": {"kind": "cloud", "auth_mode": "token", "token": "t"}}
-{"func": "stored_auth_mode", "in": {"kind": "remote", "auth_mode": "oauth", "token": "t"}}
-{"func": "stored_auth_mode", "in": {"kind": "ssh", "auth_mode": "token", "token": null}}
-{"func": "_url_host", "in": {"url": "http://Host:123/x"}}
-{"func": "_url_host", "in": {"url": "http://[::1]/x"}}
-{"func": "_url_host", "in": {"url": "https://example.com"}}
-{"func": "_url_host", "in": {"url": "ftp://Foo"}}
-{"func": "_url_host", "in": {"url": "http://user@HOST/p"}}
-{"func": "_url_host", "in": {"url": "host"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "example.com/path"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "http://host"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "https://host:443/a/b/"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "http://host:8080/a/b/"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "https://[::1]:8443/x"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "   "}}
-{"func": "normalize_remote_base_url", "in": {"raw": "ftp://x/y"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "http://host:abc/x"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "http://host:99999/x"}}
-{"func": "normalize_remote_base_url", "in": {"raw": "http://user:pass@Host:1234/p?q#f"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "http://host:8080/x"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "http://host/x"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "ws://host:1234/x"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "https://[::1]/x"}}
-{"func": "host_label_from_base_url", "in": {"base_url": ""}}
-{"func": "host_label_from_base_url", "in": {"base_url": "ftp://x/y"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "http://host:abc/x"}}
-{"func": "host_label_from_base_url", "in": {"base_url": "host:9000"}}
-{"func": "sanitize_header_value", "in": {"value": "a\r\nb"}}
-{"func": "sanitize_header_value", "in": {"value": "  x  "}}
-{"func": "sanitize_header_value", "in": {"value": null}}
-{"func": "sanitize_header_value", "in": {"value": 5}}
-{"func": "sanitize_header_value", "in": {"value": "clean"}}
-{"func": "sanitize_header_value", "in": {"value": true}}
-{"func": "normalize_remote_headers", "in": {"raw": {"X-Test": "abc", "Authorization": "secret", "bad name": "v", "Host": "h"}}}
-{"func": "normalize_remote_headers", "in": {"raw": {"X-Ok": {"encoding": "plain", "value": "v"}, "X-Safe": {"encoding": "safeStorage", "value": "s"}}}}
-{"func": "normalize_remote_headers", "in": {"raw": {"X-Empty": "", "X-BadEnc": {"encoding": "bogus", "value": "v"}}}}
-{"func": "normalize_remote_headers", "in": {"raw": "not-a-dict"}}
-{"func": "normalize_remote_headers", "in": {"raw": {}}}
-{"func": "normalize_remote_headers", "in": {"raw": {"A-B": "yes", "te": "no", "x-hermes-session-token": "no"}}}
-{"func": "normalize_remote_headers", "in": {"raw": {"UPGRADE": "v", "X_C": "ok", "dot.name": "ok"}}}
-{"func": "_split_ssh_host", "in": {"host": "user@host:2222"}}
-{"func": "_split_ssh_host", "in": {"host": "[::1]:2200"}}
-{"func": "_split_ssh_host", "in": {"host": "host"}}
-{"func": "_split_ssh_host", "in": {"host": "a@b@c:22"}}
-{"func": "_split_ssh_host", "in": {"host": "host:abc"}}
-{"func": "_split_ssh_host", "in": {"host": ""}}
-{"func": "_explicit_port", "in": {"raw": null}}
-{"func": "_explicit_port", "in": {"raw": 22}}
-{"func": "_explicit_port", "in": {"raw": "2222"}}
-{"func": "_explicit_port", "in": {"raw": "abc"}}
-{"func": "_explicit_port", "in": {"raw": 0}}
-{"func": "_explicit_port", "in": {"raw": "007"}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "ssh", "host": "user@myhost:2222"}}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "ssh", "host": "SSH  myhost", "user": "bob", "keyPath": "/k"}}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "remote", "host": "x"}}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "ssh", "host": ""}}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "ssh", "host": "[::1]:2200", "port": 3000, "remoteProfile": "dev-1"}}}
-{"func": "normalize_ssh_config", "in": {"entry": {"mode": "ssh", "host": "h", "port": 22, "remoteProfile": "root"}}}
-{"func": "_ssh_fields", "in": {"ssh": {"mode": "ssh", "host": "h", "user": "u"}}}
-{"func": "_ssh_fields", "in": {"ssh": {"mode": "ssh"}}}
-{"func": "_ssh_fields", "in": {"ssh": {}}}
-{"func": "_ssh_fields", "in": {"ssh": {"mode": "ssh", "host": "h", "port": 22, "user": "u", "keyPath": "/k"}}}
-{"func": "_ssh_fields", "in": {"ssh": {"mode": "remote", "host": "h"}}}
-{"func": "_local_entry", "in": {"label": null}}
-{"func": "_local_entry", "in": {"label": "My Device"}}
-{"func": "_local_entry", "in": {"label": ""}}
-{"func": "_local_entry", "in": {"label": "A"}}
-{"func": "_local_entry", "in": {"label": 5}}
-{"func": "_remote_like_clean", "in": {"state": {"clean": {"id": "c", "kind": "remote", "label": "L"}}, "entry": {"url": "https://h/x", "authMode": "oauth", "token": "t"}, "kind": "remote"}}
-{"func": "_remote_like_clean", "in": {"state": {"clean": {"id": "c", "kind": "cloud", "label": "L"}}, "entry": {"url": "", "name": "N"}, "kind": "cloud"}}
-{"func": "_remote_like_clean", "in": {"state": {"clean": {"id": "c", "kind": "cloud", "label": "L"}}, "entry": {"url": "h/x", "headers": {"X-A": "v"}, "name": "C", "org": "O"}, "kind": "cloud"}}
-{"func": "_remote_like_clean", "in": {"state": {"clean": {"id": "c", "kind": "remote", "label": "L"}}, "entry": {"url": "h", "authMode": "token"}, "kind": "remote"}}
-{"func": "_remote_like_clean", "in": {"state": {"clean": {"id": "c", "kind": "remote", "label": "L"}}, "entry": {"url": "https://h", "token": null}, "kind": "remote"}}
-{"func": "_ssh_clean", "in": {"state": {"clean": {"id": "c", "kind": "ssh", "label": "L"}}, "entry": {"mode": "ssh", "host": "h", "user": "u"}}}
-{"func": "_ssh_clean", "in": {"state": {"clean": {"id": "c", "kind": "ssh", "label": "L"}}, "entry": {"host": "myhost:2222", "keyPath": "/k"}}}
-{"func": "_ssh_clean", "in": {"state": {"clean": {"id": "c", "kind": "ssh", "label": "L"}}, "entry": {"host": ""}}}
-{"func": "_ssh_clean", "in": {"state": {"clean": {"id": "c", "kind": "ssh", "label": "L"}}, "entry": {"mode": "ssh", "host": "h", "token": "t"}}}
-{"func": "_ssh_clean", "in": {"state": {"clean": {"id": "c", "kind": "ssh", "label": "L"}}, "entry": {"mode": "remote", "host": "h"}}}
-{"func": "quarantine", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "reason": "why", "entry": {"a": 1}}}
-{"func": "quarantine", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "reason": "r2", "entry": [1, 2]}}
-{"func": "quarantine", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "reason": "r3", "entry": 5}}
-{"func": "quarantine", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "reason": "r4", "entry": null}}
-{"func": "quarantine", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "reason": "r5", "entry": "text"}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": {"kind": "local", "label": "Here"}}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": {"kind": "remote", "url": "h/x", "label": "R"}}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": {"kind": "weird"}}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": [1, 2]}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": 5}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": null}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": {"kind": "ssh", "host": "u@h:2222", "label": "S"}}}
-{"func": "add", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "item": {"kind": "cloud", "url": "https://h", "label": "C"}}}
-{"func": "_add_entry", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "entry": {"kind": "local", "label": "Here"}}}
-{"func": "_add_entry", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "entry": {"kind": "local", "label": "Here"}}}
-{"func": "_add_entry", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "entry": {"kind": "remote", "url": "h/x", "label": "R"}}}
-{"func": "_add_entry", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "entry": {"kind": "ssh", "host": "h:22", "label": "S"}}}
-{"func": "_add_entry", "in": {"state": {"labels": [], "ids": [], "connections": [], "quarantined": []}, "entry": {"kind": "unknown", "label": "U"}}}
-{"func": "normalize_registry", "in": {"raw": {}}}
-{"func": "normalize_registry", "in": {"raw": "not-dict"}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "local"}, {"kind": "remote", "url": "example.com:8080/x"}]}}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "remote", "url": "h/x", "label": "A"}, {"kind": "remote", "url": "h/y", "label": "B"}], "primary": "r", "lastUsed": "local", "launchMode": "last-used"}}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "ssh", "host": "u@h", "label": "S"}], "primary": "s"}}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "weird"}, [1], 7]}}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "local", "label": "L"}], "quarantined": [{"reason": "old", "entry": {"x": 1}}]}}}
-{"func": "normalize_registry", "in": {"raw": {"connections": [{"kind": "cloud", "url": "https://h", "label": "C", "name": "N"}]}}}
-{"func": "_url_key", "in": {"value": "  HTTPS://H/x/  "}}
-{"func": "_url_key", "in": {"value": "http://a/b///"}}
-{"func": "_url_key", "in": {"value": ""}}
-{"func": "_url_key", "in": {"value": "X/Y"}}
-{"func": "_url_key", "in": {"value": "  "}}
-{"func": "_url_key", "in": {"value": "A/B/"}}
-{"func": "_ssh_key", "in": {"conn": {"user": "U@H", "host": "H", "port": 2222, "remoteProfile": "dev"}}}
-{"func": "_ssh_key", "in": {"conn": {"host": "h"}}}
-{"func": "_ssh_key", "in": {"conn": {"user": "u", "host": "h", "port": 22}}}
-{"func": "_ssh_key", "in": {"conn": {"user": null, "host": null, "remoteProfile": " x "}}}
-{"func": "_ssh_key", "in": {"conn": {"user": "u", "host": "h", "port": 2200, "remoteProfile": ""}}}
-{"func": "_check_label", "in": {"label": "Work", "input_id": "b", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": "home", "input_id": "a", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": "home", "input_id": "b", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": "", "input_id": "b", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "input_id": "b", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": "WORK", "input_id": null, "registry": {"connections": [{"id": "a", "kind": "remote", "label": "Home", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_check_label", "in": {"label": " Unique ", "input_id": "z", "registry": {"connections": [{"id": "a", "kind": "remote", "label": "other"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_ssh_input", "in": {"data": {"_label": "New", "host": "u@h2:2222"}, "cid": "s2", "registry": {"connections": [{"id": "s1", "kind": "ssh", "label": "Old", "host": "h1", "user": "u1", "port": 2200}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_ssh_input", "in": {"data": {"_label": "Dup", "host": "u1@h1:2200"}, "cid": "s2", "registry": {"connections": [{"id": "s1", "kind": "ssh", "label": "Old", "host": "h1", "user": "u1", "port": 2200}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_ssh_input", "in": {"data": {"_label": "Bad", "host": ""}, "cid": "s2", "registry": {"connections": [{"id": "s1", "kind": "ssh", "label": "Old", "host": "h1", "user": "u1", "port": 2200}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_ssh_input", "in": {"data": {"_label": "Tok", "host": "h3", "token": "t"}, "cid": "s3", "registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_ssh_input", "in": {"data": {"_label": "P", "host": "h4", "keyPath": "/k", "remoteProfile": "dev"}, "cid": "s4", "registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_remote_input", "in": {"data": {"_label": "New", "url": "http://h2/x"}, "cid": "r2", "kind": "remote", "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Old", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_remote_input", "in": {"data": {"_label": "Dup", "url": "http://h1/x/"}, "cid": "r2", "kind": "remote", "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Old", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_remote_input", "in": {"data": {"_label": "C", "url": "https://h3", "name": "N", "org": "O"}, "cid": "c2", "kind": "cloud", "registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_remote_input", "in": {"data": {"_label": "T", "url": "http://h4", "authMode": "oauth", "token": "t"}, "cid": "r3", "kind": "remote", "registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "_remote_input", "in": {"data": {"_label": "H", "url": "h5", "headers": {"X-A": "v"}}, "cid": "r4", "kind": "remote", "registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "Local", "kind": "local"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "New", "kind": "remote", "url": "http://h2/x"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "Dup", "kind": "remote", "url": "http://h1/x"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "S", "kind": "ssh", "host": "u@h:2222"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "C", "kind": "cloud", "url": "https://h3", "name": "N"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "", "kind": "remote", "url": "h"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "X", "kind": "local", "id": "local"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "U", "kind": "weird"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "normalize_connection_input", "in": {"data": {"label": "WithId", "kind": "remote", "url": "http://h9", "id": "custom"}, "registry": {"connections": [{"id": "r1", "kind": "remote", "label": "Home", "url": "http://h1/x"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "remote", "url": "http://h"}, "existing": {"kind": "remote", "authMode": "oauth", "org": "O"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "ssh", "host": "h"}, "existing": {"kind": "ssh", "user": "u", "port": 22, "host": "old"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "remote", "url": "http://h"}, "existing": null}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "remote", "url": "http://h"}, "existing": {"kind": "cloud", "org": "O"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "cloud", "url": "http://h/"}, "existing": {"kind": "cloud", "url": "http://h", "name": "N"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "cloud", "url": "http://other"}, "existing": {"kind": "cloud", "url": "http://h", "name": "N"}}}
-{"func": "merge_connection_input", "in": {"data": {"kind": "ssh", "host": ""}, "existing": {"kind": "ssh", "user": "u", "port": 2200}}}
-{"func": "_same_url", "in": {"a": "http://h/x/", "b": "http://h/x"}}
-{"func": "_same_url", "in": {"a": "http://a", "b": "http://b"}}
-{"func": "_same_url", "in": {"a": "https://h:443", "b": "https://h"}}
-{"func": "_same_url", "in": {"a": "bad://x", "b": "http://y"}}
-{"func": "_same_url", "in": {"a": "", "b": ""}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}, "after": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}, "after": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h2", "authMode": "token"}}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}, "after": {"id": "r1", "kind": "ssh", "label": "Home", "url": "http://h", "authMode": "token"}}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}, "after": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token", "token": "t"}}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token"}, "after": {"id": "r1", "kind": "remote", "label": "Home", "url": "http://h", "authMode": "token", "headers": {"X": "1"}}}}
-{"func": "connection_dial_fields_changed", "in": {"before": {"id": "s", "kind": "ssh", "label": "S", "host": "h"}, "after": {"id": "s", "kind": "ssh", "label": "S", "host": "h", "port": 2200}}}
-{"func": "upsert_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "entry": {"id": "r1", "kind": "remote", "label": "R1-new", "url": "http://h2"}}}
-{"func": "upsert_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "entry": {"id": "r2", "kind": "remote", "label": "R2", "url": "http://h3"}}}
-{"func": "upsert_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "entry": {"id": "l", "kind": "local", "label": "Local"}}}
-{"func": "upsert_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "entry": {"id": "r3", "kind": "remote", "label": "R3", "url": "http://h4"}}}
-{"func": "upsert_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "entry": {"id": "r1", "kind": "remote", "label": "R1"}}}
-{"func": "remove_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "r1", "lastUsed": "r1", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "remove_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "r1", "lastUsed": "r1", "launchMode": "primary"}, "cid": "l"}}
-{"func": "remove_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "r1", "lastUsed": "r1", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "remove_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "r1", "lastUsed": "r1", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "remove_connection", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1", "url": "http://h"}], "primary": "r1", "lastUsed": "r1", "launchMode": "primary"}, "cid": "l"}}
-{"func": "_require", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "_require", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "_require", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "l"}}
-{"func": "_require", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "_require", "in": {"registry": {"connections": [{"id": "l", "kind": "local", "label": "Local"}, {"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "set_primary_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "set_primary_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "set_primary_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "l"}}
-{"func": "set_primary_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "set_primary_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "set_last_used_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "set_last_used_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "set_last_used_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "l"}}
-{"func": "set_last_used_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "r1"}}
-{"func": "set_last_used_connection", "in": {"registry": {"connections": [{"id": "r1", "kind": "remote", "label": "R1"}], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "cid": "missing"}}
-{"func": "set_connection_launch_mode", "in": {"registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "mode": "last-used"}}
-{"func": "set_connection_launch_mode", "in": {"registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "mode": "primary"}}
-{"func": "set_connection_launch_mode", "in": {"registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "mode": "bogus"}}
-{"func": "set_connection_launch_mode", "in": {"registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "mode": "last-used"}}
-{"func": "set_connection_launch_mode", "in": {"registry": {"connections": [], "primary": "local", "lastUsed": "local", "launchMode": "primary"}, "mode": "primary"}}
+{"func":"js_string","in":{"value":null},"out":{"ret":"null","state":{}}}
+{"func":"js_string","in":{"value":true},"out":{"ret":"true","state":{}}}
+{"func":"js_string","in":{"value":false},"out":{"ret":"false","state":{}}}
+{"func":"js_string","in":{"value":0},"out":{"ret":"0","state":{}}}
+{"func":"js_string","in":{"value":3},"out":{"ret":"3","state":{}}}
+{"func":"js_string","in":{"value":"x"},"out":{"ret":"x","state":{}}}
+{"func":"js_string","in":{"value":""},"out":{"ret":"","state":{}}}
+{"func":"js_string","in":{"value":[1,null,"a"]},"out":{"ret":"1,,a","state":{}}}
+{"func":"js_string","in":{"value":{"a":1}},"out":{"ret":"[object Object]","state":{}}}
+{"func":"js_string","in":{"value":3},"out":{"ret":"3","state":{}}}
+{"func":"js_string","in":{"value":2.5},"out":{"ret":"2.5","state":{}}}
+{"func":"js_falsy","in":{"value":null},"out":{"ret":true,"state":{}}}
+{"func":"js_falsy","in":{"value":false},"out":{"ret":true,"state":{}}}
+{"func":"js_falsy","in":{"value":true},"out":{"ret":false,"state":{}}}
+{"func":"js_falsy","in":{"value":0},"out":{"ret":true,"state":{}}}
+{"func":"js_falsy","in":{"value":5},"out":{"ret":false,"state":{}}}
+{"func":"js_falsy","in":{"value":""},"out":{"ret":true,"state":{}}}
+{"func":"js_falsy","in":{"value":"x"},"out":{"ret":false,"state":{}}}
+{"func":"js_falsy","in":{"value":[]},"out":{"ret":false,"state":{}}}
+{"func":"js_falsy","in":{"value":{}},"out":{"ret":false,"state":{}}}
+{"func":"js_falsy","in":{"value":2.5},"out":{"ret":false,"state":{}}}
+{"func":"js_str","in":{"value":null},"out":{"ret":"","state":{}}}
+{"func":"js_str","in":{"value":false},"out":{"ret":"","state":{}}}
+{"func":"js_str","in":{"value":0},"out":{"ret":"","state":{}}}
+{"func":"js_str","in":{"value":""},"out":{"ret":"","state":{}}}
+{"func":"js_str","in":{"value":"abc"},"out":{"ret":"abc","state":{}}}
+{"func":"js_str","in":{"value":[]},"out":{"ret":"","state":{}}}
+{"func":"js_str","in":{"value":{}},"out":{"ret":"[object Object]","state":{}}}
+{"func":"js_str","in":{"value":7},"out":{"ret":"7","state":{}}}
+{"func":"label_key","in":{"value":"  Hello World  "},"out":{"ret":"hello world","state":{}}}
+{"func":"label_key","in":{"value":"MiXeD  Case"},"out":{"ret":"mixed  case","state":{}}}
+{"func":"label_key","in":{"value":""},"out":{"ret":"","state":{}}}
+{"func":"label_key","in":{"value":5},"out":{"ret":"5","state":{}}}
+{"func":"label_key","in":{"value":null},"out":{"ret":"","state":{}}}
+{"func":"label_key","in":{"value":"a-b_C"},"out":{"ret":"a-b_c","state":{}}}
+{"func":"unique_label","in":{"candidate":"Work","taken":[]},"out":{"ret":"Work","state":{}}}
+{"func":"unique_label","in":{"candidate":"work","taken":["work"]},"out":{"ret":"work 2","state":{}}}
+{"func":"unique_label","in":{"candidate":"Home","taken":["home","home 2"]},"out":{"ret":"Home 3","state":{}}}
+{"func":"unique_label","in":{"candidate":"","taken":[]},"out":{"ret":"","state":{}}}
+{"func":"unique_label","in":{"candidate":"A","taken":["a","a 2","a 3"]},"out":{"ret":"A 4","state":{}}}
+{"func":"unique_label","in":{"candidate":"X","taken":["x 2"]},"out":{"ret":"X","state":{}}}
+{"func":"label_slug","in":{"label":"Hello, World!"},"out":{"ret":"hello-world","state":{}}}
+{"func":"label_slug","in":{"label":"foo_bar"},"out":{"ret":"foo-bar","state":{}}}
+{"func":"label_slug","in":{"label":"!!!"},"out":{"ret":"connection","state":{}}}
+{"func":"label_slug","in":{"label":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"ret":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","state":{}}}
+{"func":"label_slug","in":{"label":"A B"},"out":{"ret":"a-b","state":{}}}
+{"func":"label_slug","in":{"label":"  --x--  "},"out":{"ret":"x","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"Home","taken":[]},"out":{"ret":"home","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"Home","taken":["home","home-2"]},"out":{"ret":"home-3","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"local","taken":[]},"out":{"ret":"local-2","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"Work Box","taken":["work-box"]},"out":{"ret":"work-box-2","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"!!!","taken":["connection"]},"out":{"ret":"connection-2","state":{}}}
+{"func":"connection_id_for_label","in":{"label":"x","taken":["local"]},"out":{"ret":"x","state":{}}}
+{"func":"norm_auth_mode","in":{"mode":"oauth"},"out":{"ret":"oauth","state":{}}}
+{"func":"norm_auth_mode","in":{"mode":"token"},"out":{"ret":"token","state":{}}}
+{"func":"norm_auth_mode","in":{"mode":null},"out":{"ret":"token","state":{}}}
+{"func":"norm_auth_mode","in":{"mode":5},"out":{"ret":"token","state":{}}}
+{"func":"norm_auth_mode","in":{"mode":"OAUTH"},"out":{"ret":"token","state":{}}}
+{"func":"stored_auth_mode","in":{"kind":"cloud","auth_mode":"token","token":null},"out":{"ret":"oauth","state":{}}}
+{"func":"stored_auth_mode","in":{"kind":"cloud","auth_mode":"oauth","token":null},"out":{"ret":"oauth","state":{}}}
+{"func":"stored_auth_mode","in":{"kind":"cloud","auth_mode":"token","token":"t"},"out":{"ret":"token","state":{}}}
+{"func":"stored_auth_mode","in":{"kind":"remote","auth_mode":"oauth","token":"t"},"out":{"ret":"oauth","state":{}}}
+{"func":"stored_auth_mode","in":{"kind":"ssh","auth_mode":"token","token":null},"out":{"ret":"token","state":{}}}
+{"func":"_url_host","in":{"url":"http://Host:123/x"},"out":{"ret":"host","state":{}}}
+{"func":"_url_host","in":{"url":"http://[::1]/x"},"out":{"ret":"[::1]","state":{}}}
+{"func":"_url_host","in":{"url":"https://example.com"},"out":{"ret":"example.com","state":{}}}
+{"func":"_url_host","in":{"url":"ftp://Foo"},"out":{"ret":"foo","state":{}}}
+{"func":"_url_host","in":{"url":"http://user@HOST/p"},"out":{"ret":"host","state":{}}}
+{"func":"_url_host","in":{"url":"host"},"out":{"ret":"","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"example.com/path"},"out":{"ret":"http://example.com/path","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"http://host"},"out":{"ret":"http://host","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"https://host:443/a/b/"},"out":{"ret":"https://host/a/b","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"http://host:8080/a/b/"},"out":{"ret":"http://host:8080/a/b","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"https://[::1]:8443/x"},"out":{"ret":"https://[::1]:8443/x","state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"   "},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL is required."}},"state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"ftp://x/y"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL must be http:// or https://, got ftp:"}},"state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"http://host:abc/x"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL is not valid: Port could not be cast to integer value as 'abc'"}},"state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"http://host:99999/x"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL is not valid: Port out of range 0-65535"}},"state":{}}}
+{"func":"normalize_remote_base_url","in":{"raw":"http://user:pass@Host:1234/p?q#f"},"out":{"ret":"http://user:pass@host:1234/p","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"http://host:8080/x"},"out":{"ret":"host:8080","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"http://host/x"},"out":{"ret":"host","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"ws://host:1234/x"},"out":{"ret":"host:1234","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"https://[::1]/x"},"out":{"ret":"[::1]","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":""},"out":{"ret":null,"state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"ftp://x/y"},"out":{"ret":"x","state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"http://host:abc/x"},"out":{"ret":null,"state":{}}}
+{"func":"host_label_from_base_url","in":{"base_url":"host:9000"},"out":{"ret":null,"state":{}}}
+{"func":"sanitize_header_value","in":{"value":"a\r\nb"},"out":{"ret":"ab","state":{}}}
+{"func":"sanitize_header_value","in":{"value":"  x  "},"out":{"ret":"x","state":{}}}
+{"func":"sanitize_header_value","in":{"value":null},"out":{"ret":"","state":{}}}
+{"func":"sanitize_header_value","in":{"value":5},"out":{"ret":"5","state":{}}}
+{"func":"sanitize_header_value","in":{"value":"clean"},"out":{"ret":"clean","state":{}}}
+{"func":"sanitize_header_value","in":{"value":true},"out":{"ret":"true","state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{"X-Test":"abc","Authorization":"secret","bad name":"v","Host":"h"}},"out":{"ret":{"X-Test":{"encoding":"plain","value":"abc"}},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{"X-Ok":{"encoding":"plain","value":"v"},"X-Safe":{"encoding":"safeStorage","value":"s"}}},"out":{"ret":{"X-Ok":{"encoding":"plain","value":"v"},"X-Safe":{"encoding":"safeStorage","value":"s"}},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{"X-Empty":"","X-BadEnc":{"encoding":"bogus","value":"v"}}},"out":{"ret":{},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":"not-a-dict"},"out":{"ret":{},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{}},"out":{"ret":{},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{"A-B":"yes","te":"no","x-hermes-session-token":"no"}},"out":{"ret":{"A-B":{"encoding":"plain","value":"yes"}},"state":{}}}
+{"func":"normalize_remote_headers","in":{"raw":{"UPGRADE":"v","X_C":"ok","dot.name":"ok"}},"out":{"ret":{"X_C":{"encoding":"plain","value":"ok"},"dot.name":{"encoding":"plain","value":"ok"}},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":"user@host:2222"},"out":{"ret":{"host":"host","user":"user","port":2222},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":"[::1]:2200"},"out":{"ret":{"host":"::1","user":"","port":2200},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":"host"},"out":{"ret":{"host":"host","user":"","port":null},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":"a@b@c:22"},"out":{"ret":{"host":"b@c","user":"a","port":22},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":"host:abc"},"out":{"ret":{"host":"host:abc","user":"","port":null},"state":{}}}
+{"func":"_split_ssh_host","in":{"host":""},"out":{"ret":{"host":"","user":"","port":null},"state":{}}}
+{"func":"_explicit_port","in":{"raw":null},"out":{"ret":null,"state":{}}}
+{"func":"_explicit_port","in":{"raw":22},"out":{"ret":22,"state":{}}}
+{"func":"_explicit_port","in":{"raw":"2222"},"out":{"ret":2222,"state":{}}}
+{"func":"_explicit_port","in":{"raw":"abc"},"out":{"ret":null,"state":{}}}
+{"func":"_explicit_port","in":{"raw":0},"out":{"ret":0,"state":{}}}
+{"func":"_explicit_port","in":{"raw":"007"},"out":{"ret":7,"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"ssh","host":"user@myhost:2222"}},"out":{"ret":{"mode":"ssh","host":"myhost","user":"user","port":2222},"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"ssh","host":"SSH  myhost","user":"bob","keyPath":"/k"}},"out":{"ret":{"mode":"ssh","host":"myhost","user":"bob","keyPath":"/k"},"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"remote","host":"x"}},"out":{"ret":null,"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"ssh","host":""}},"out":{"ret":null,"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"ssh","host":"[::1]:2200","port":3000,"remoteProfile":"dev-1"}},"out":{"ret":{"mode":"ssh","host":"::1","port":3000,"remoteProfile":"dev-1"},"state":{}}}
+{"func":"normalize_ssh_config","in":{"entry":{"mode":"ssh","host":"h","port":22,"remoteProfile":"root"}},"out":{"ret":{"mode":"ssh","host":"h"},"state":{}}}
+{"func":"_ssh_fields","in":{"ssh":{"mode":"ssh","host":"h","user":"u"}},"out":{"ret":{"host":"h","user":"u"},"state":{}}}
+{"func":"_ssh_fields","in":{"ssh":{"mode":"ssh"}},"out":{"ret":{},"state":{}}}
+{"func":"_ssh_fields","in":{"ssh":{}},"out":{"ret":{},"state":{}}}
+{"func":"_ssh_fields","in":{"ssh":{"mode":"ssh","host":"h","port":22,"user":"u","keyPath":"/k"}},"out":{"ret":{"host":"h","port":22,"user":"u","keyPath":"/k"},"state":{}}}
+{"func":"_ssh_fields","in":{"ssh":{"mode":"remote","host":"h"}},"out":{"ret":{"host":"h"},"state":{}}}
+{"func":"_local_entry","in":{"label":null},"out":{"ret":{"id":"local","kind":"local","label":null},"state":{}}}
+{"func":"_local_entry","in":{"label":"My Device"},"out":{"ret":{"id":"local","kind":"local","label":"My Device"},"state":{}}}
+{"func":"_local_entry","in":{"label":""},"out":{"ret":{"id":"local","kind":"local","label":""},"state":{}}}
+{"func":"_local_entry","in":{"label":"A"},"out":{"ret":{"id":"local","kind":"local","label":"A"},"state":{}}}
+{"func":"_local_entry","in":{"label":5},"out":{"ret":{"id":"local","kind":"local","label":5},"state":{}}}
+{"func":"_remote_like_clean","in":{"state":{"clean":{"id":"c","kind":"remote","label":"L"}},"entry":{"url":"https://h/x","authMode":"oauth","token":"t"},"kind":"remote"},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"remote","label":"L","url":"https://h/x","authMode":"oauth","token":"t"}}}}
+{"func":"_remote_like_clean","in":{"state":{"clean":{"id":"c","kind":"cloud","label":"L"}},"entry":{"url":"","name":"N"},"kind":"cloud"},"out":{"ret":"entry-missing-url","state":{"clean":{"id":"c","kind":"cloud","label":"L"}}}}
+{"func":"_remote_like_clean","in":{"state":{"clean":{"id":"c","kind":"cloud","label":"L"}},"entry":{"url":"h/x","headers":{"X-A":"v"},"name":"C","org":"O"},"kind":"cloud"},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"cloud","label":"L","url":"h/x","authMode":"oauth","headers":{"X-A":{"encoding":"plain","value":"v"}},"name":"C","org":"O"}}}}
+{"func":"_remote_like_clean","in":{"state":{"clean":{"id":"c","kind":"remote","label":"L"}},"entry":{"url":"h","authMode":"token"},"kind":"remote"},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"remote","label":"L","url":"h","authMode":"token"}}}}
+{"func":"_remote_like_clean","in":{"state":{"clean":{"id":"c","kind":"remote","label":"L"}},"entry":{"url":"https://h","token":null},"kind":"remote"},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"remote","label":"L","url":"https://h","authMode":"token","token":null}}}}
+{"func":"_ssh_clean","in":{"state":{"clean":{"id":"c","kind":"ssh","label":"L"}},"entry":{"mode":"ssh","host":"h","user":"u"}},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"ssh","label":"L","host":"h","user":"u"}}}}
+{"func":"_ssh_clean","in":{"state":{"clean":{"id":"c","kind":"ssh","label":"L"}},"entry":{"host":"myhost:2222","keyPath":"/k"}},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"ssh","label":"L","host":"myhost","port":2222,"keyPath":"/k"}}}}
+{"func":"_ssh_clean","in":{"state":{"clean":{"id":"c","kind":"ssh","label":"L"}},"entry":{"host":""}},"out":{"ret":"entry-missing-ssh-host","state":{"clean":{"id":"c","kind":"ssh","label":"L"}}}}
+{"func":"_ssh_clean","in":{"state":{"clean":{"id":"c","kind":"ssh","label":"L"}},"entry":{"mode":"ssh","host":"h","token":"t"}},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"ssh","label":"L","host":"h","token":"t"}}}}
+{"func":"_ssh_clean","in":{"state":{"clean":{"id":"c","kind":"ssh","label":"L"}},"entry":{"mode":"remote","host":"h"}},"out":{"ret":null,"state":{"clean":{"id":"c","kind":"ssh","label":"L","host":"h"}}}}
+{"func":"quarantine","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"reason":"why","entry":{"a":1}},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"why","entry":{"a":1}}]}}}
+{"func":"quarantine","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"reason":"r2","entry":[1,2]},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"r2","entry":[1,2]}]}}}
+{"func":"quarantine","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"reason":"r3","entry":5},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"r3","entry":5}]}}}
+{"func":"quarantine","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"reason":"r4","entry":null},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"r4","entry":null}]}}}
+{"func":"quarantine","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"reason":"r5","entry":"text"},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"r5","entry":"text"}]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":{"kind":"local","label":"Here"}},"out":{"ret":null,"state":{"labels":["here"],"ids":["local"],"connections":[{"id":"local","kind":"local","label":"Here"}],"quarantined":[]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":{"kind":"remote","url":"h/x","label":"R"}},"out":{"ret":null,"state":{"labels":["r"],"ids":["r"],"connections":[{"id":"r","kind":"remote","label":"R","url":"h/x","authMode":"token"}],"quarantined":[]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":{"kind":"weird"}},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"entry-unrecognized-kind","entry":{"kind":"weird"}}]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":[1,2]},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"entry-unrecognized-kind","entry":[1,2]}]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":5},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"entry-malformed","entry":5}]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":null},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":{"kind":"ssh","host":"u@h:2222","label":"S"}},"out":{"ret":null,"state":{"labels":["s"],"ids":["s"],"connections":[{"id":"s","kind":"ssh","label":"S","host":"h","user":"u","port":2222}],"quarantined":[]}}}
+{"func":"add","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"item":{"kind":"cloud","url":"https://h","label":"C"}},"out":{"ret":null,"state":{"labels":["c"],"ids":["c"],"connections":[{"id":"c","kind":"cloud","label":"C","url":"https://h","authMode":"oauth"}],"quarantined":[]}}}
+{"func":"_add_entry","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"entry":{"kind":"local","label":"Here"}},"out":{"ret":null,"state":{"labels":["here"],"ids":["local"],"connections":[{"id":"local","kind":"local","label":"Here"}],"quarantined":[]}}}
+{"func":"_add_entry","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"entry":{"kind":"local","label":"Here"}},"out":{"ret":null,"state":{"labels":["here"],"ids":["local"],"connections":[{"id":"local","kind":"local","label":"Here"}],"quarantined":[]}}}
+{"func":"_add_entry","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"entry":{"kind":"remote","url":"h/x","label":"R"}},"out":{"ret":null,"state":{"labels":["r"],"ids":["r"],"connections":[{"id":"r","kind":"remote","label":"R","url":"h/x","authMode":"token"}],"quarantined":[]}}}
+{"func":"_add_entry","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"entry":{"kind":"ssh","host":"h:22","label":"S"}},"out":{"ret":null,"state":{"labels":["s"],"ids":["s"],"connections":[{"id":"s","kind":"ssh","label":"S","host":"h"}],"quarantined":[]}}}
+{"func":"_add_entry","in":{"state":{"labels":[],"ids":[],"connections":[],"quarantined":[]},"entry":{"kind":"unknown","label":"U"}},"out":{"ret":null,"state":{"labels":[],"ids":[],"connections":[],"quarantined":[{"reason":"entry-unrecognized-kind","entry":{"kind":"unknown","label":"U"}}]}}}
+{"func":"normalize_registry","in":{"raw":{}},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"This device"}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":"not-dict"},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"This device"}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"local"},{"kind":"remote","url":"example.com:8080/x"}]}},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"local"},{"id":"remote","kind":"remote","label":"remote","url":"example.com:8080/x","authMode":"token"}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"remote","url":"h/x","label":"A"},{"kind":"remote","url":"h/y","label":"B"}],"primary":"r","lastUsed":"local","launchMode":"last-used"}},"out":{"ret":{"version":2,"primary":"local","launchMode":"last-used","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"This device"},{"id":"a","kind":"remote","label":"A","url":"h/x","authMode":"token"},{"id":"b","kind":"remote","label":"B","url":"h/y","authMode":"token"}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"ssh","host":"u@h","label":"S"}],"primary":"s"}},"out":{"ret":{"version":2,"primary":"s","launchMode":"primary","lastUsed":"s","connections":[{"id":"local","kind":"local","label":"This device"},{"id":"s","kind":"ssh","label":"S","host":"h","user":"u"}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"weird"},[1],7]}},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"This device"}],"quarantined":[{"reason":"entry-unrecognized-kind","entry":{"kind":"weird"}},{"reason":"entry-unrecognized-kind","entry":[1]},{"reason":"entry-malformed","entry":7}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"local","label":"L"}],"quarantined":[{"reason":"old","entry":{"x":1}}]}},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"L"}],"quarantined":[{"reason":"old","entry":{"x":1}}]},"state":{}}}
+{"func":"normalize_registry","in":{"raw":{"connections":[{"kind":"cloud","url":"https://h","label":"C","name":"N"}]}},"out":{"ret":{"version":2,"primary":"local","launchMode":"primary","lastUsed":"local","connections":[{"id":"local","kind":"local","label":"This device"},{"id":"c","kind":"cloud","label":"C","url":"https://h","authMode":"oauth","name":"N"}]},"state":{}}}
+{"func":"_url_key","in":{"value":"  HTTPS://H/x/  "},"out":{"ret":"https://h/x","state":{}}}
+{"func":"_url_key","in":{"value":"http://a/b///"},"out":{"ret":"http://a/b","state":{}}}
+{"func":"_url_key","in":{"value":""},"out":{"ret":"","state":{}}}
+{"func":"_url_key","in":{"value":"X/Y"},"out":{"ret":"x/y","state":{}}}
+{"func":"_url_key","in":{"value":"  "},"out":{"ret":"","state":{}}}
+{"func":"_url_key","in":{"value":"A/B/"},"out":{"ret":"a/b","state":{}}}
+{"func":"_ssh_key","in":{"conn":{"user":"U@H","host":"H","port":2222,"remoteProfile":"dev"}},"out":{"ret":"u@h@h:2222::dev","state":{}}}
+{"func":"_ssh_key","in":{"conn":{"host":"h"}},"out":{"ret":"@h:22::","state":{}}}
+{"func":"_ssh_key","in":{"conn":{"user":"u","host":"h","port":22}},"out":{"ret":"u@h:22::","state":{}}}
+{"func":"_ssh_key","in":{"conn":{"user":null,"host":null,"remoteProfile":" x "}},"out":{"ret":"@:22::x","state":{}}}
+{"func":"_ssh_key","in":{"conn":{"user":"u","host":"h","port":2200,"remoteProfile":""}},"out":{"ret":"u@h:2200::","state":{}}}
+{"func":"_check_label","in":{"label":"Work","input_id":"b","registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":null,"state":{}}}
+{"func":"_check_label","in":{"label":"home","input_id":"a","registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":null,"state":{}}}
+{"func":"_check_label","in":{"label":"home","input_id":"b","registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"DuplicateConnection","message":"A connection named \"Home\" already exists. Connection names must be unique."}},"state":{}}}
+{"func":"_check_label","in":{"label":"","input_id":"b","registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Every connection needs a name. Give this instance a device name (e.g. \"Homelab\", \"Work laptop\")."}},"state":{}}}
+{"func":"_check_label","in":{"label":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","input_id":"b","registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Connection name is too long (max 64 characters)."}},"state":{}}}
+{"func":"_check_label","in":{"label":"WORK","input_id":null,"registry":{"connections":[{"id":"a","kind":"remote","label":"Home","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":null,"state":{}}}
+{"func":"_check_label","in":{"label":" Unique ","input_id":"z","registry":{"connections":[{"id":"a","kind":"remote","label":"other"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":null,"state":{}}}
+{"func":"_ssh_input","in":{"data":{"_label":"New","host":"u@h2:2222"},"cid":"s2","registry":{"connections":[{"id":"s1","kind":"ssh","label":"Old","host":"h1","user":"u1","port":2200}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"s2","kind":"ssh","label":"New","host":"h2","user":"u","port":2222},"state":{}}}
+{"func":"_ssh_input","in":{"data":{"_label":"Dup","host":"u1@h1:2200"},"cid":"s2","registry":{"connections":[{"id":"s1","kind":"ssh","label":"Old","host":"h1","user":"u1","port":2200}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"DuplicateConnection","message":"A connection to this SSH host already exists (\"Old\")."}},"state":{}}}
+{"func":"_ssh_input","in":{"data":{"_label":"Bad","host":""},"cid":"s2","registry":{"connections":[{"id":"s1","kind":"ssh","label":"Old","host":"h1","user":"u1","port":2200}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"SSH connections need a host."}},"state":{}}}
+{"func":"_ssh_input","in":{"data":{"_label":"Tok","host":"h3","token":"t"},"cid":"s3","registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"s3","kind":"ssh","label":"Tok","host":"h3","token":"t"},"state":{}}}
+{"func":"_ssh_input","in":{"data":{"_label":"P","host":"h4","keyPath":"/k","remoteProfile":"dev"},"cid":"s4","registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"s4","kind":"ssh","label":"P","host":"h4","keyPath":"/k","remoteProfile":"dev"},"state":{}}}
+{"func":"_remote_input","in":{"data":{"_label":"New","url":"http://h2/x"},"cid":"r2","kind":"remote","registry":{"connections":[{"id":"r1","kind":"remote","label":"Old","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"r2","kind":"remote","label":"New","url":"http://h2/x","authMode":"token"},"state":{}}}
+{"func":"_remote_input","in":{"data":{"_label":"Dup","url":"http://h1/x/"},"cid":"r2","kind":"remote","registry":{"connections":[{"id":"r1","kind":"remote","label":"Old","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"DuplicateConnection","message":"A connection to this gateway URL already exists (\"Old\")."}},"state":{}}}
+{"func":"_remote_input","in":{"data":{"_label":"C","url":"https://h3","name":"N","org":"O"},"cid":"c2","kind":"cloud","registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"c2","kind":"cloud","label":"C","url":"https://h3","authMode":"oauth","name":"N","org":"O"},"state":{}}}
+{"func":"_remote_input","in":{"data":{"_label":"T","url":"http://h4","authMode":"oauth","token":"t"},"cid":"r3","kind":"remote","registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"r3","kind":"remote","label":"T","url":"http://h4","authMode":"oauth"},"state":{}}}
+{"func":"_remote_input","in":{"data":{"_label":"H","url":"h5","headers":{"X-A":"v"}},"cid":"r4","kind":"remote","registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"r4","kind":"remote","label":"H","url":"http://h5","authMode":"token","headers":{"X-A":{"encoding":"plain","value":"v"}}},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"Local","kind":"local"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"local","kind":"local","label":"Local"},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"New","kind":"remote","url":"http://h2/x"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"new","kind":"remote","label":"New","url":"http://h2/x","authMode":"token"},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"Dup","kind":"remote","url":"http://h1/x"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"DuplicateConnection","message":"A connection to this gateway URL already exists (\"Home\")."}},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"S","kind":"ssh","host":"u@h:2222"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"s","kind":"ssh","label":"S","host":"h","user":"u","port":2222},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"C","kind":"cloud","url":"https://h3","name":"N"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"c","kind":"cloud","label":"C","url":"https://h3","authMode":"oauth","name":"N"},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"","kind":"remote","url":"h"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Every connection needs a name. Give this instance a device name (e.g. \"Homelab\", \"Work laptop\")."}},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"X","kind":"local","id":"local"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"local","kind":"local","label":"X"},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"U","kind":"weird"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Unknown connection kind: weird"}},"state":{}}}
+{"func":"normalize_connection_input","in":{"data":{"label":"WithId","kind":"remote","url":"http://h9","id":"custom"},"registry":{"connections":[{"id":"r1","kind":"remote","label":"Home","url":"http://h1/x"}],"primary":"local","lastUsed":"local","launchMode":"primary"}},"out":{"ret":{"id":"custom","kind":"remote","label":"WithId","url":"http://h9","authMode":"token"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"remote","url":"http://h"},"existing":{"kind":"remote","authMode":"oauth","org":"O"}},"out":{"ret":{"kind":"remote","url":"http://h","authMode":"oauth","org":"O"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"ssh","host":"h"},"existing":{"kind":"ssh","user":"u","port":22,"host":"old"}},"out":{"ret":{"kind":"ssh","host":"h"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"remote","url":"http://h"},"existing":null},"out":{"ret":{"kind":"remote","url":"http://h"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"remote","url":"http://h"},"existing":{"kind":"cloud","org":"O"}},"out":{"ret":{"kind":"remote","url":"http://h"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"cloud","url":"http://h/"},"existing":{"kind":"cloud","url":"http://h","name":"N"}},"out":{"ret":{"kind":"cloud","url":"http://h/","name":"N"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"cloud","url":"http://other"},"existing":{"kind":"cloud","url":"http://h","name":"N"}},"out":{"ret":{"kind":"cloud","url":"http://other"},"state":{}}}
+{"func":"merge_connection_input","in":{"data":{"kind":"ssh","host":""},"existing":{"kind":"ssh","user":"u","port":2200}},"out":{"ret":{"kind":"ssh","host":"","user":"u","port":2200},"state":{}}}
+{"func":"_same_url","in":{"a":"http://h/x/","b":"http://h/x"},"out":{"ret":true,"state":{}}}
+{"func":"_same_url","in":{"a":"http://a","b":"http://b"},"out":{"ret":false,"state":{}}}
+{"func":"_same_url","in":{"a":"https://h:443","b":"https://h"},"out":{"ret":true,"state":{}}}
+{"func":"_same_url","in":{"a":"bad://x","b":"http://y"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL must be http:// or https://, got bad:"}},"state":{}}}
+{"func":"_same_url","in":{"a":"","b":""},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Remote gateway URL is required."}},"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"},"after":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"}},"out":{"ret":false,"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"},"after":{"id":"r1","kind":"remote","label":"Home","url":"http://h2","authMode":"token"}},"out":{"ret":true,"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"},"after":{"id":"r1","kind":"ssh","label":"Home","url":"http://h","authMode":"token"}},"out":{"ret":true,"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"},"after":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token","token":"t"}},"out":{"ret":true,"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token"},"after":{"id":"r1","kind":"remote","label":"Home","url":"http://h","authMode":"token","headers":{"X":"1"}}},"out":{"ret":true,"state":{}}}
+{"func":"connection_dial_fields_changed","in":{"before":{"id":"s","kind":"ssh","label":"S","host":"h"},"after":{"id":"s","kind":"ssh","label":"S","host":"h","port":2200}},"out":{"ret":true,"state":{}}}
+{"func":"upsert_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"entry":{"id":"r1","kind":"remote","label":"R1-new","url":"http://h2"}},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1-new","url":"http://h2"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"upsert_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"entry":{"id":"r2","kind":"remote","label":"R2","url":"http://h3"}},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"},{"id":"r2","kind":"remote","label":"R2","url":"http://h3"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"upsert_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"entry":{"id":"l","kind":"local","label":"Local"}},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"upsert_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"entry":{"id":"r3","kind":"remote","label":"R3","url":"http://h4"}},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"},{"id":"r3","kind":"remote","label":"R3","url":"http://h4"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"upsert_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"entry":{"id":"r1","kind":"remote","label":"R1"}},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"remove_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"remove_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"cid":"l"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"The local connection cannot be removed."}},"state":{}}}
+{"func":"remove_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"state":{}}}
+{"func":"remove_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"l","kind":"local","label":"Local"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"remove_connection","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1","url":"http://h"}],"primary":"r1","lastUsed":"r1","launchMode":"primary"},"cid":"l"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"The local connection cannot be removed."}},"state":{}}}
+{"func":"_require","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":null,"state":{}}}
+{"func":"_require","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"_require","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"l"},"out":{"ret":null,"state":{}}}
+{"func":"_require","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":null,"state":{}}}
+{"func":"_require","in":{"registry":{"connections":[{"id":"l","kind":"local","label":"Local"},{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"set_primary_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"r1","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"set_primary_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"set_primary_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"l"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"l\"."}},"state":{}}}
+{"func":"set_primary_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"r1","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"set_primary_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"set_last_used_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"r1","launchMode":"primary"},"state":{}}}
+{"func":"set_last_used_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"set_last_used_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"l"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"l\"."}},"state":{}}}
+{"func":"set_last_used_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"r1"},"out":{"ret":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"r1","launchMode":"primary"},"state":{}}}
+{"func":"set_last_used_connection","in":{"registry":{"connections":[{"id":"r1","kind":"remote","label":"R1"}],"primary":"local","lastUsed":"local","launchMode":"primary"},"cid":"missing"},"out":{"ret":{"__raise__":{"type":"NoSuchConnection","message":"No connection with id \"missing\"."}},"state":{}}}
+{"func":"set_connection_launch_mode","in":{"registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"mode":"last-used"},"out":{"ret":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"last-used"},"state":{}}}
+{"func":"set_connection_launch_mode","in":{"registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"mode":"primary"},"out":{"ret":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}
+{"func":"set_connection_launch_mode","in":{"registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"mode":"bogus"},"out":{"ret":{"__raise__":{"type":"ConnectionStoreError","message":"Unknown connection launch mode \"bogus\"."}},"state":{}}}
+{"func":"set_connection_launch_mode","in":{"registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"mode":"last-used"},"out":{"ret":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"last-used"},"state":{}}}
+{"func":"set_connection_launch_mode","in":{"registry":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"mode":"primary"},"out":{"ret":{"connections":[],"primary":"local","lastUsed":"local","launchMode":"primary"},"state":{}}}

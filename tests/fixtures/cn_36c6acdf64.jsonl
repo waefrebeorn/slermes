@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["DINGTALK_CLIENT_ID","DINGTALK_CLIENT_SECRET"],"AUTHZ":{"allow_all_env":"DINGTALK_ALLOW_ALL_USERS","allowed_users_env":"DINGTALK_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

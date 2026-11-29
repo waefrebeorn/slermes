@@ -1,97 +1,97 @@
-{"func": "_lerp", "in": {"a": 0.0, "b": 1.0, "t": 0.5}}
-{"func": "_lerp", "in": {"a": 2.0, "b": 4.0, "t": 0.25}}
-{"func": "_lerp", "in": {"a": 10.0, "b": 0.0, "t": 0.3}}
-{"func": "_lerp", "in": {"a": -1.0, "b": 1.0, "t": 1.0}}
-{"func": "_lerp", "in": {"a": 5.0, "b": 5.0, "t": 0.9}}
-{"func": "_lerp", "in": {"a": 0.0, "b": 3.0, "t": 0.1}}
-{"func": "_is_memory", "in": {"node": {"id": "a", "kind": "memory"}}}
-{"func": "_is_memory", "in": {"node": {"id": "a", "kind": "skill"}}}
-{"func": "_is_memory", "in": {"node": {"id": "a"}}}
-{"func": "_is_memory", "in": {"node": {"id": "a", "kind": "MEMORY"}}}
-{"func": "_is_memory", "in": {"node": {"id": "a", "kind": "memory", "label": "x"}}}
-{"func": "_is_memory", "in": {"node": {}}}
-{"func": "_node_id", "in": {"node": {"id": "abc", "kind": "skill"}}}
-{"func": "_node_id", "in": {"node": {"id": ""}}}
-{"func": "_node_id", "in": {"node": {}}}
-{"func": "_node_id", "in": {"node": {"id": null}}}
-{"func": "_node_id", "in": {"node": {"id": "memory:memory:0:fp", "kind": "memory"}}}
-{"func": "_node_id", "in": {"node": {"id": "x y", "kind": "skill"}}}
-{"func": "_utc", "in": {"ts": 0.0}}
-{"func": "_utc", "in": {"ts": 1700000000.0}}
-{"func": "_utc", "in": {"ts": 1000000000.0}}
-{"func": "_utc", "in": {"ts": 86400.0}}
-{"func": "_utc", "in": {"ts": -1.0}}
-{"func": "_utc", "in": {"ts": 1609459200.0}}
-{"func": "_utc", "in": {"ts": 1700000000.75}}
-{"func": "_lead_in", "in": {"ratio": 0.0}}
-{"func": "_lead_in", "in": {"ratio": 0.5}}
-{"func": "_lead_in", "in": {"ratio": 1.0}}
-{"func": "_lead_in", "in": {"ratio": 0.25}}
-{"func": "_lead_in", "in": {"ratio": 0.75}}
-{"func": "_lead_in", "in": {"ratio": 2.0}}
-{"func": "_visible_count", "in": {"reveal": 0.0, "n": 10}}
-{"func": "_visible_count", "in": {"reveal": 1.0, "n": 10}}
-{"func": "_visible_count", "in": {"reveal": 0.5, "n": 5}}
-{"func": "_visible_count", "in": {"reveal": 0.33, "n": 10}}
-{"func": "_visible_count", "in": {"reveal": 1.5, "n": 4}}
-{"func": "_visible_count", "in": {"reveal": -0.2, "n": 7}}
-{"func": "_node_raw_label", "in": {"node": {"id": "id1", "kind": "skill", "label": "  Hello  "}}}
-{"func": "_node_raw_label", "in": {"node": {"id": "id1", "kind": "skill"}}}
-{"func": "_node_raw_label", "in": {"node": {"id": "fallback"}}}
-{"func": "_node_raw_label", "in": {"node": {}}}
-{"func": "_node_raw_label", "in": {"node": {"id": "id1", "kind": "skill", "label": ""}}}
-{"func": "_node_raw_label", "in": {"node": {"id": "id1", "kind": "skill", "label": "\t spaced \n"}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill", "timestamp": 1700000000.5}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill", "timestamp": "1700000000.25"}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill"}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill"}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill", "timestamp": "not-a-number"}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill", "timestamp": true}}}
-{"func": "_node_ts", "in": {"node": {"id": "a", "kind": "skill", "timestamp": "  12.5  "}}}
-{"func": "_node_card", "in": {"node": {"id": "a", "kind": "skill", "category": "coding"}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "_node_card", "in": {"node": {"id": "m", "kind": "memory"}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "_node_card", "in": {"node": {"id": "p", "kind": "memory", "memorySource": "profile"}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "_node_card", "in": {"node": {"id": "a", "kind": "skill", "category": "cat", "useCount": 5, "pinned": true}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "_node_card", "in": {"node": {"id": "a", "kind": "skill", "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "_node_card", "in": {"node": {"id": "a", "kind": "skill"}, "io": {"format_date": {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad date"}}}}}
-{"func": "_node_card", "in": {"node": {"id": "a", "kind": "skill"}, "io": {"format_date": {"__script__": true, "ret": null, "raise": {"type": "KeyboardInterrupt", "message": "halt"}}}}}
-{"func": "_skill_category_counts", "in": {"nodes": [{"id": "a", "kind": "skill", "category": "coding"}, {"id": "b", "kind": "skill", "category": "coding"}, {"id": "c", "kind": "skill", "category": "music"}]}}
-{"func": "_skill_category_counts", "in": {"nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}]}}
-{"func": "_skill_category_counts", "in": {"nodes": [{"id": "a", "kind": "memory", "category": "coding"}, {"id": "b", "kind": "skill", "category": "music"}]}}
-{"func": "_skill_category_counts", "in": {"nodes": []}}
-{"func": "_skill_category_counts", "in": {"nodes": [{"id": "a", "kind": "skill", "category": "c1"}, {"id": "b", "kind": "skill", "category": "c2"}, {"id": "c", "kind": "skill", "category": "c3"}]}}
-{"func": "_skill_category_counts", "in": {"nodes": [{"id": "a", "kind": "skill", "category": ""}, {"id": "b", "kind": "skill", "category": "x"}]}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill", "category": "coding"}, {"id": "b", "kind": "skill", "category": "coding"}, {"id": "c", "kind": "skill", "category": "music"}]}}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill", "category": "music"}, {"id": "b", "kind": "skill", "category": "coding"}, {"id": "c", "kind": "skill", "category": "music"}]}}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "memory", "category": "coding"}, {"id": "b", "kind": "skill", "category": "music"}]}}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "memory"}]}}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": []}}}
-{"func": "category", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill", "category": "music"}]}}}
-{"func": "_period", "in": {"ts": 1700000000.0, "granularity": "day"}}
-{"func": "_period", "in": {"ts": 1700000000.0, "granularity": "month"}}
-{"func": "_period", "in": {"ts": 1700000000.0, "granularity": "year"}}
-{"func": "_period", "in": {"ts": 0.0, "granularity": "day"}}
-{"func": "_period", "in": {"ts": 1609459200.0, "granularity": "month"}}
-{"func": "_period", "in": {"ts": 1700000000.0, "granularity": "week"}}
-{"func": "_fill_even_bins", "in": {"buckets": [{"label": "#1", "ts": 0, "rec": 1.0, "nodes": []}, {"label": "#2", "ts": 1, "rec": 1.0, "nodes": []}, {"label": "#3", "ts": 2, "rec": 1.0, "nodes": []}], "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}, {"id": "c", "kind": "skill"}, {"id": "d", "kind": "skill"}], "rec": {"rec": {"a": 0.0, "b": 0.5, "c": 0.9, "d": 1.0}, "timed": true}}}
-{"func": "_fill_even_bins", "in": {"buckets": [{"label": "#1", "ts": 0, "rec": 1.0, "nodes": []}, {"label": "#2", "ts": 1, "rec": 1.0, "nodes": []}], "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}], "rec": {"rec": {"a": 0.0, "b": 1.0}, "timed": true}}}
-{"func": "_fill_even_bins", "in": {"buckets": [{"label": "#1", "ts": 0, "rec": 1.0, "nodes": []}], "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}], "rec": {"rec": {}, "timed": false}}}
-{"func": "_fill_even_bins", "in": {"buckets": [{"label": "#1", "ts": 0, "rec": 1.0, "nodes": []}, {"label": "#2", "ts": 1, "rec": 1.0, "nodes": []}, {"label": "#3", "ts": 2, "rec": 1.0, "nodes": []}, {"label": "#4", "ts": 3, "rec": 1.0, "nodes": []}], "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}, {"id": "c", "kind": "skill"}], "rec": {"rec": {"a": 0.1, "b": 0.4, "c": 0.6}, "timed": true}}}
-{"func": "_fill_even_bins", "in": {"buckets": [{"label": "#1", "ts": 0, "rec": 1.0, "nodes": [{"id": "seed", "kind": "skill"}]}, {"label": "#2", "ts": 1, "rec": 1.0, "nodes": []}], "nodes": [{"id": "x", "kind": "skill"}], "rec": {"rec": {"x": 0.99}, "timed": true}}}
-{"func": "node_row", "in": {"node": {"id": "a", "kind": "skill", "label": "Alpha", "category": "coding"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "node_row", "in": {"node": {"id": "m", "kind": "memory", "label": "Memo"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "node_row", "in": {"node": {"id": "zz", "kind": "skill", "label": "No memo"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "node_row", "in": {"node": {"id": "a", "kind": "skill", "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "node_row", "in": {"node": {"id": "a", "kind": "skill"}, "memory_lookup": {}, "io": {"format_date": "14 Nov 2023"}}}
-{"func": "node_row", "in": {"node": {"id": "a", "kind": "skill"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad date"}}}}}
-{"func": "bucket_row", "in": {"idx": 0, "bucket": {"label": "14 Nov", "ts": 1700000000.0, "rec": 1.0, "nodes": [{"id": "n1", "kind": "skill", "category": "coding", "timestamp": 50.0}, {"id": "n2", "kind": "skill", "category": "music", "timestamp": 200.0}]}, "cmap": {"coding": "#FF0000", "music": "#00FF00"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": ["14 Nov 2023", "1 Jan 2020", "2 Feb 2021"]}}}
-{"func": "bucket_row", "in": {"idx": 2, "bucket": {"label": "15 Nov", "ts": 1700000008.0, "rec": 1.0, "nodes": [{"id": "m", "kind": "memory", "timestamp": 100.0}]}, "cmap": {}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": ["14 Nov 2023", "14 Nov 2023"]}}}
-{"func": "bucket_row", "in": {"idx": 1, "bucket": {"label": "empty", "ts": 1700000000.0, "rec": 1.0, "nodes": []}, "cmap": {"coding": "#FF0000"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": ["14 Nov 2023"]}}}
-{"func": "bucket_row", "in": {"idx": 0, "bucket": {"label": "14 Nov", "ts": 1700000000.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill", "category": "coding", "timestamp": 100.0}]}, "cmap": {"coding": "#FF0000"}, "memory_lookup": {}, "io": {"format_date": ["14 Nov 2023", "14 Nov 2023"]}}}
-{"func": "bucket_row", "in": {"idx": 3, "bucket": {"label": "16 Nov", "ts": 1700000016.0, "rec": 1.0, "nodes": [{"id": "x", "kind": "skill", "category": "z", "timestamp": 10.0}, {"id": "y", "kind": "skill", "category": "a", "timestamp": 20.0}]}, "cmap": {"a": "#ABCDEF"}, "memory_lookup": {"a": {"body": "alpha body"}, "m": {"body": "memory text"}}, "io": {"format_date": ["14 Nov 2023", "14 Nov 2023", "14 Nov 2023"]}}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}, {"id": "c", "kind": "skill"}]}, "max_total": 6, "bar_w": 20}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": []}, "max_total": 4, "bar_w": 12}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "memory"}, {"id": "b", "kind": "memory"}]}, "max_total": 4, "bar_w": 10}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "skill"}, {"id": "c", "kind": "skill"}]}, "max_total": 6, "bar_w": 7}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill"}, {"id": "b", "kind": "memory"}, {"id": "c", "kind": "memory"}]}, "max_total": 5, "bar_w": 9}}
-{"func": "_bar_lengths", "in": {"bucket": {"label": "#1", "ts": 100.0, "rec": 1.0, "nodes": [{"id": "a", "kind": "skill"}]}, "max_total": 1, "bar_w": 14}}
+{"func":"_lerp","in":{"a":0,"b":1,"t":0.5},"out":{"ret":0.5,"trace":[],"state":{}}}
+{"func":"_lerp","in":{"a":2,"b":4,"t":0.25},"out":{"ret":2.5,"trace":[],"state":{}}}
+{"func":"_lerp","in":{"a":10,"b":0,"t":0.29999999999999999},"out":{"ret":7,"trace":[],"state":{}}}
+{"func":"_lerp","in":{"a":-1,"b":1,"t":1},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_lerp","in":{"a":5,"b":5,"t":0.90000000000000002},"out":{"ret":5,"trace":[],"state":{}}}
+{"func":"_lerp","in":{"a":0,"b":3,"t":0.10000000000000001},"out":{"ret":0.30000000000000004,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{"id":"a","kind":"memory"}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{"id":"a","kind":"skill"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{"id":"a"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{"id":"a","kind":"MEMORY"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{"id":"a","kind":"memory","label":"x"}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_is_memory","in":{"node":{}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{"id":"abc","kind":"skill"}},"out":{"ret":"abc","trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{"id":""}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{"id":null}},"out":{"ret":"None","trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{"id":"memory:memory:0:fp","kind":"memory"}},"out":{"ret":"memory:memory:0:fp","trace":[],"state":{}}}
+{"func":"_node_id","in":{"node":{"id":"x y","kind":"skill"}},"out":{"ret":"x y","trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":0},"out":{"ret":[1970,1,1,0,0,0],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":1700000000},"out":{"ret":[2023,11,14,22,13,20],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":1000000000},"out":{"ret":[2001,9,9,1,46,40],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":86400},"out":{"ret":[1970,1,2,0,0,0],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":-1},"out":{"ret":[1969,12,31,23,59,59],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":1609459200},"out":{"ret":[2021,1,1,0,0,0],"trace":[],"state":{}}}
+{"func":"_utc","in":{"ts":1700000000.75},"out":{"ret":[2023,11,14,22,13,20],"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":0},"out":{"ret":0.059999999999999998,"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":0.5},"out":{"ret":0.53000000000000003,"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":1},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":0.25},"out":{"ret":0.29499999999999998,"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":0.75},"out":{"ret":0.7649999999999999,"trace":[],"state":{}}}
+{"func":"_lead_in","in":{"ratio":2},"out":{"ret":1.9399999999999999,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":0,"n":10},"out":{"ret":0,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":1,"n":10},"out":{"ret":10,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":0.5,"n":5},"out":{"ret":3,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":0.33000000000000002,"n":10},"out":{"ret":4,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":1.5,"n":4},"out":{"ret":4,"trace":[],"state":{}}}
+{"func":"_visible_count","in":{"reveal":-0.20000000000000001,"n":7},"out":{"ret":0,"trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{"id":"id1","kind":"skill","label":"  Hello  "}},"out":{"ret":"Hello","trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{"id":"id1","kind":"skill"}},"out":{"ret":"id1","trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{"id":"fallback"}},"out":{"ret":"fallback","trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{}},"out":{"ret":"unknown","trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{"id":"id1","kind":"skill","label":""}},"out":{"ret":"id1","trace":[],"state":{}}}
+{"func":"_node_raw_label","in":{"node":{"id":"id1","kind":"skill","label":"\t spaced \n"}},"out":{"ret":"spaced","trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill","timestamp":1700000000.5}},"out":{"ret":1700000000.5,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill","timestamp":"1700000000.25"}},"out":{"ret":1700000000.25,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill","timestamp":"not-a-number"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill","timestamp":true}},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_node_ts","in":{"node":{"id":"a","kind":"skill","timestamp":"  12.5  "}},"out":{"ret":12.5,"trace":[],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"a","kind":"skill","category":"coding"},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"glyph":"●","label":"a","meta":"coding · 14 Nov 2023","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"m","kind":"memory"},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"glyph":"◆","label":"m","meta":"memory · 14 Nov 2023","style":"memory"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"p","kind":"memory","memorySource":"profile"},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"glyph":"◆","label":"p","meta":"profile memory · 14 Nov 2023","style":"memory"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"a","kind":"skill","category":"cat","useCount":5,"pinned":true},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"glyph":"●","label":"a","meta":"cat · 14 Nov 2023 · x5 · pinned","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"a","kind":"skill","label":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"glyph":"●","label":"xxxxxxxxxxxxxxxxxxxxxxx…","meta":"skill · 14 Nov 2023","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"a","kind":"skill"},"io":{"format_date":{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad date"}}}},"out":{"ret":{"__raise__":"ValueError","message":"bad date"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_node_card","in":{"node":{"id":"a","kind":"skill"},"io":{"format_date":{"__script__":true,"ret":null,"raise":{"type":"KeyboardInterrupt","message":"halt"}}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"halt"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[{"id":"a","kind":"skill","category":"coding"},{"id":"b","kind":"skill","category":"coding"},{"id":"c","kind":"skill","category":"music"}]},"out":{"ret":{"coding":2,"music":1},"trace":[],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"}]},"out":{"ret":{"skill":2},"trace":[],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[{"id":"a","kind":"memory","category":"coding"},{"id":"b","kind":"skill","category":"music"}]},"out":{"ret":{"music":1},"trace":[],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[]},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[{"id":"a","kind":"skill","category":"c1"},{"id":"b","kind":"skill","category":"c2"},{"id":"c","kind":"skill","category":"c3"}]},"out":{"ret":{"c1":1,"c2":1,"c3":1},"trace":[],"state":{}}}
+{"func":"_skill_category_counts","in":{"nodes":[{"id":"a","kind":"skill","category":""},{"id":"b","kind":"skill","category":"x"}]},"out":{"ret":{"skill":1,"x":1},"trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill","category":"coding"},{"id":"b","kind":"skill","category":"coding"},{"id":"c","kind":"skill","category":"music"}]}},"out":{"ret":"coding","trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill","category":"music"},{"id":"b","kind":"skill","category":"coding"},{"id":"c","kind":"skill","category":"music"}]}},"out":{"ret":"music","trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"memory","category":"coding"},{"id":"b","kind":"skill","category":"music"}]}},"out":{"ret":"music","trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"memory"}]}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[]}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"category","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill","category":"music"}]}},"out":{"ret":"skill","trace":[],"state":{}}}
+{"func":"_period","in":{"ts":1700000000,"granularity":"day"},"out":{"ret":[[2023,11,14],"14 Nov"],"trace":[],"state":{}}}
+{"func":"_period","in":{"ts":1700000000,"granularity":"month"},"out":{"ret":[[2023,11],"Nov 2023"],"trace":[],"state":{}}}
+{"func":"_period","in":{"ts":1700000000,"granularity":"year"},"out":{"ret":[[2023],"2023"],"trace":[],"state":{}}}
+{"func":"_period","in":{"ts":0,"granularity":"day"},"out":{"ret":[[1970,1,1],"1 Jan"],"trace":[],"state":{}}}
+{"func":"_period","in":{"ts":1609459200,"granularity":"month"},"out":{"ret":[[2021,1],"Jan 2021"],"trace":[],"state":{}}}
+{"func":"_period","in":{"ts":1700000000,"granularity":"week"},"out":{"ret":[[2023],"2023"],"trace":[],"state":{}}}
+{"func":"_fill_even_bins","in":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[]},{"label":"#2","ts":1,"rec":1,"nodes":[]},{"label":"#3","ts":2,"rec":1,"nodes":[]}],"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"},{"id":"c","kind":"skill"},{"id":"d","kind":"skill"}],"rec":{"rec":{"a":0,"b":0.5,"c":0.90000000000000002,"d":1},"timed":true}},"out":{"ret":null,"trace":[],"state":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"a","kind":"skill"}]},{"label":"#2","ts":1,"rec":1,"nodes":[{"id":"b","kind":"skill"}]},{"label":"#3","ts":2,"rec":1,"nodes":[{"id":"c","kind":"skill"},{"id":"d","kind":"skill"}]}]}}}
+{"func":"_fill_even_bins","in":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[]},{"label":"#2","ts":1,"rec":1,"nodes":[]}],"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"}],"rec":{"rec":{"a":0,"b":1},"timed":true}},"out":{"ret":null,"trace":[],"state":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"a","kind":"skill"}]},{"label":"#2","ts":1,"rec":1,"nodes":[{"id":"b","kind":"skill"}]}]}}}
+{"func":"_fill_even_bins","in":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[]}],"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"}],"rec":{"rec":{},"timed":false}},"out":{"ret":null,"trace":[],"state":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"}]}]}}}
+{"func":"_fill_even_bins","in":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[]},{"label":"#2","ts":1,"rec":1,"nodes":[]},{"label":"#3","ts":2,"rec":1,"nodes":[]},{"label":"#4","ts":3,"rec":1,"nodes":[]}],"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"},{"id":"c","kind":"skill"}],"rec":{"rec":{"a":0.10000000000000001,"b":0.40000000000000002,"c":0.59999999999999998},"timed":true}},"out":{"ret":null,"trace":[],"state":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"a","kind":"skill"}]},{"label":"#2","ts":1,"rec":1,"nodes":[{"id":"b","kind":"skill"}]},{"label":"#3","ts":2,"rec":1,"nodes":[{"id":"c","kind":"skill"}]},{"label":"#4","ts":3,"rec":1,"nodes":[]}]}}}
+{"func":"_fill_even_bins","in":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"seed","kind":"skill"}]},{"label":"#2","ts":1,"rec":1,"nodes":[]}],"nodes":[{"id":"x","kind":"skill"}],"rec":{"rec":{"x":0.98999999999999999},"timed":true}},"out":{"ret":null,"trace":[],"state":{"buckets":[{"label":"#1","ts":0,"rec":1,"nodes":[{"id":"seed","kind":"skill"}]},{"label":"#2","ts":1,"rec":1,"nodes":[{"id":"x","kind":"skill"}]}]}}}
+{"func":"node_row","in":{"node":{"id":"a","kind":"skill","label":"Alpha","category":"coding"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"id":"a","glyph":"●","label":"Alpha","fullLabel":"Alpha","meta":"coding · 14 Nov 2023","body":"alpha body","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"node_row","in":{"node":{"id":"m","kind":"memory","label":"Memo"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"id":"m","glyph":"◆","label":"Memo","fullLabel":"Memo","meta":"memory · 14 Nov 2023","body":"memory text","style":"memory"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"node_row","in":{"node":{"id":"zz","kind":"skill","label":"No memo"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"id":"zz","glyph":"●","label":"No memo","fullLabel":"No memo","meta":"skill · 14 Nov 2023","body":"","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"node_row","in":{"node":{"id":"a","kind":"skill","label":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"id":"a","glyph":"●","label":"xxxxxxxxxxxxxxxxxxxxxxx…","fullLabel":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","meta":"skill · 14 Nov 2023","body":"alpha body","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"node_row","in":{"node":{"id":"a","kind":"skill"},"memory_lookup":{},"io":{"format_date":"14 Nov 2023"}},"out":{"ret":{"id":"a","glyph":"●","label":"a","fullLabel":"a","meta":"skill · 14 Nov 2023","body":"","style":"skill"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"node_row","in":{"node":{"id":"a","kind":"skill"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad date"}}}},"out":{"ret":{"__raise__":"ValueError","message":"bad date"},"trace":[{"name":"format_date","args":{"ts":null}}],"state":{}}}
+{"func":"bucket_row","in":{"idx":0,"bucket":{"label":"14 Nov","ts":1700000000,"rec":1,"nodes":[{"id":"n1","kind":"skill","category":"coding","timestamp":50},{"id":"n2","kind":"skill","category":"music","timestamp":200}]},"cmap":{"coding":"#FF0000","music":"#00FF00"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":["14 Nov 2023","1 Jan 2020","2 Feb 2021"]}},"out":{"ret":{"index":0,"label":"14 Nov","date":"14 Nov 2023","skills":2,"memories":0,"total":2,"category":"coding","color":"#FF0000","nodes":[{"id":"n1","glyph":"●","label":"n1","fullLabel":"n1","meta":"coding · 1 Jan 2020","body":"","style":"skill"},{"id":"n2","glyph":"●","label":"n2","fullLabel":"n2","meta":"music · 2 Feb 2021","body":"","style":"skill"}]},"trace":[{"name":"format_date","args":{"ts":1700000000}},{"name":"format_date","args":{"ts":50}},{"name":"format_date","args":{"ts":200}}],"state":{}}}
+{"func":"bucket_row","in":{"idx":2,"bucket":{"label":"15 Nov","ts":1700000008,"rec":1,"nodes":[{"id":"m","kind":"memory","timestamp":100}]},"cmap":{},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":["14 Nov 2023","14 Nov 2023"]}},"out":{"ret":{"index":2,"label":"15 Nov","date":"14 Nov 2023","skills":0,"memories":1,"total":1,"category":null,"color":null,"nodes":[{"id":"m","glyph":"◆","label":"m","fullLabel":"m","meta":"memory · 14 Nov 2023","body":"memory text","style":"memory"}]},"trace":[{"name":"format_date","args":{"ts":1700000008}},{"name":"format_date","args":{"ts":100}}],"state":{}}}
+{"func":"bucket_row","in":{"idx":1,"bucket":{"label":"empty","ts":1700000000,"rec":1,"nodes":[]},"cmap":{"coding":"#FF0000"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":["14 Nov 2023"]}},"out":{"ret":{"index":1,"label":"empty","date":"14 Nov 2023","skills":0,"memories":0,"total":0,"category":null,"color":null,"nodes":[]},"trace":[{"name":"format_date","args":{"ts":1700000000}}],"state":{}}}
+{"func":"bucket_row","in":{"idx":0,"bucket":{"label":"14 Nov","ts":1700000000,"rec":1,"nodes":[{"id":"a","kind":"skill","category":"coding","timestamp":100}]},"cmap":{"coding":"#FF0000"},"memory_lookup":{},"io":{"format_date":["14 Nov 2023","14 Nov 2023"]}},"out":{"ret":{"index":0,"label":"14 Nov","date":"14 Nov 2023","skills":1,"memories":0,"total":1,"category":"coding","color":"#FF0000","nodes":[{"id":"a","glyph":"●","label":"a","fullLabel":"a","meta":"coding · 14 Nov 2023","body":"","style":"skill"}]},"trace":[{"name":"format_date","args":{"ts":1700000000}},{"name":"format_date","args":{"ts":100}}],"state":{}}}
+{"func":"bucket_row","in":{"idx":3,"bucket":{"label":"16 Nov","ts":1700000016,"rec":1,"nodes":[{"id":"x","kind":"skill","category":"z","timestamp":10},{"id":"y","kind":"skill","category":"a","timestamp":20}]},"cmap":{"a":"#ABCDEF"},"memory_lookup":{"a":{"body":"alpha body"},"m":{"body":"memory text"}},"io":{"format_date":["14 Nov 2023","14 Nov 2023","14 Nov 2023"]}},"out":{"ret":{"index":3,"label":"16 Nov","date":"14 Nov 2023","skills":2,"memories":0,"total":2,"category":"z","color":null,"nodes":[{"id":"x","glyph":"●","label":"x","fullLabel":"x","meta":"z · 14 Nov 2023","body":"","style":"skill"},{"id":"y","glyph":"●","label":"y","fullLabel":"y","meta":"a · 14 Nov 2023","body":"","style":"skill"}]},"trace":[{"name":"format_date","args":{"ts":1700000016}},{"name":"format_date","args":{"ts":10}},{"name":"format_date","args":{"ts":20}}],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"},{"id":"c","kind":"skill"}]},"max_total":6,"bar_w":20},"out":{"ret":[10,10,0],"trace":[],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[]},"max_total":4,"bar_w":12},"out":{"ret":[0,0,0],"trace":[],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"memory"},{"id":"b","kind":"memory"}]},"max_total":4,"bar_w":10},"out":{"ret":[5,0,5],"trace":[],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"skill"},{"id":"c","kind":"skill"}]},"max_total":6,"bar_w":7},"out":{"ret":[4,4,0],"trace":[],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill"},{"id":"b","kind":"memory"},{"id":"c","kind":"memory"}]},"max_total":5,"bar_w":9},"out":{"ret":[5,2,3],"trace":[],"state":{}}}
+{"func":"_bar_lengths","in":{"bucket":{"label":"#1","ts":100,"rec":1,"nodes":[{"id":"a","kind":"skill"}]},"max_total":1,"bar_w":14},"out":{"ret":[14,14,0],"trace":[],"state":{}}}

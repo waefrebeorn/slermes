@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"PUBLIC_API_PATHS":["/api/config/defaults","/api/config/schema","/api/cron/fire","/api/dashboard/plugins","/api/dashboard/themes","/api/health","/api/model/info","/api/status"]}}

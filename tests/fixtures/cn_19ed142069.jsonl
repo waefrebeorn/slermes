@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_FMT":{"ENTER":"timeout=%ss activity_cb=%s initial_interrupt=%s","EXCEPTION_EXIT":"iter=%d elapsed=%.1fs — killing subprocess group before re-raise","EXIT (natural)":"iter=%d elapsed=%.1fs returncode=%s","HEARTBEAT":"iter=%d elapsed=%.0fs interrupt=%s activity_cb=%s%s","INTERRUPT DETECTED":"iter=%d elapsed=%.1fs — killing process group","TIMEOUT":"iter=%d timeout=%ss"}}}

@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["DISCORD_BOT_TOKEN"],"AUTHZ":{"allow_all_env":"DISCORD_ALLOW_ALL_USERS","allow_bots_env":"DISCORD_ALLOW_BOTS","allowed_users_env":"DISCORD_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

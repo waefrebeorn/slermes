@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"DASHBOARD_CARD":{"dashboard_description":"Use Hermes from Slack via Socket Mode. Add allowed Slack member IDs so connected bots can respond.","dashboard_env_vars":["SLACK_BOT_TOKEN","SLACK_APP_TOKEN","SLACK_ALLOWED_USERS"],"docs_url":"https://api.slack.com/apps"}}}

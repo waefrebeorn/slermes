@@ -1,10 +1,10 @@
-{"func":"shape"}
-{"func":"name"}
-{"func":"help"}
-{"func":"description"}
-{"func":"aliases"}
-{"func":"arguments"}
-{"func":"subparsers"}
-{"func":"defaults"}
-{"func":"keys"}
-{"func":"missing"}
+{"func":"shape","out":{"name":"completion","help":"Print shell completion script (bash, zsh, or fish)","description":null,"aliases":[],"arguments":[{"name":"shell","nargs":"?","default":"bash","choices":["bash","zsh","fish"],"help":"Shell type (default: bash)"}],"subparsers":null,"defaults":["func"]}}
+{"func":"name","out":"completion"}
+{"func":"help","out":"Print shell completion script (bash, zsh, or fish)"}
+{"func":"description","out":null}
+{"func":"aliases","out":[]}
+{"func":"arguments","out":[{"name":"shell","nargs":"?","default":"bash","choices":["bash","zsh","fish"],"help":"Shell type (default: bash)"}]}
+{"func":"subparsers","out":null}
+{"func":"defaults","out":["func"]}
+{"func":"keys","out":["aliases","arguments","defaults","description","help","name","subparsers"]}
+{"func":"missing","out":null}

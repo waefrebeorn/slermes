@@ -1,151 +1,151 @@
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {"refuse_redacted_config_sets": null}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {}, "seams": {"refuse_redacted_config_sets": null}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"a.b": 1, "c": "s"}, "seams": {"refuse_redacted_config_sets": null}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {"refuse_redacted_config_sets": {"__raise__": "ConfigValueError", "msg": "redacted"}}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {"refuse_redacted_config_sets": {"__raise__": "ConfigLockedError", "msg": "model is locked by the managed level"}}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {"refuse_redacted_config_sets": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {"refuse_redacted_config_sets": {"__raise__": "OSError", "msg": "io"}}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": {"model": "x"}, "seams": {}}}
-{"func": "refuse_redacted_sets", "in": {"config_path": "/h/u/config.yaml", "sets": null, "seams": {"refuse_redacted_config_sets": null}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {"model": "x"}}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": null}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {}}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {"__raise__": "FileNotFoundError", "msg": "absent"}}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {"__raise__": "PermissionError", "msg": "denied"}}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": ""}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": 0}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": [1, 2]}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": "doc"}}}
-{"func": "read_old", "in": {"config_path": "/h/u/config.yaml", "seams": {"keeping_read_base": {"__raise__": "OSError", "msg": "io"}}}}
-{"func": "config_write_error_init", "in": {"message": "boom", "seams": {}}}
-{"func": "config_write_error_init", "in": {"message": "boom", "code": "custom", "seams": {}}}
-{"func": "config_write_error_init", "in": {"message": "boom", "code": null, "seams": {}}}
-{"func": "config_write_error_init", "in": {"message": "", "seams": {}}}
-{"func": "config_write_error_init", "in": {"message": "x y z", "seams": {}}}
-{"func": "config_write_error_init", "in": {"message": "locked", "code": "config_key_locked", "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "model", "locked_by": "managed", "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "model", "locked_by": "managed", "message": null, "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "model", "locked_by": "managed", "message": "", "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "model", "locked_by": "managed", "message": "custom msg", "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "a.b", "locked_by": "remote", "message": null, "seams": {}}}
-{"func": "config_locked_error_init", "in": {"path": "p", "locked_by": "q", "message": "override", "seams": {}}}
-{"func": "config_value_error_init", "in": {"message": "bad", "seams": {}}}
-{"func": "config_value_error_init", "in": {"message": "bad", "code": "custom", "seams": {}}}
-{"func": "config_value_error_init", "in": {"message": "bad", "code": null, "seams": {}}}
-{"func": "config_value_error_init", "in": {"message": "", "seams": {}}}
-{"func": "config_value_error_init", "in": {"message": "yaml type", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "/h/u/other.yaml", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "/h/u\\other.yaml", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "/h/u/other.yaml/", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "rel.yaml", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "/a///", "seams": {}}}
-{"func": "explicit_file_init", "in": {"path": "/", "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": {"model": "x"}, "version": [1, 2, 3]}, "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": null, "version": [], "locks": {"a": "b"}, "provenance": "p"}, "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": {}, "version": [0], "locks": null, "provenance": null}, "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": "s", "version": [1], "locks": {}, "provenance": ""}, "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": {"nested": {"k": 1}}, "version": [5, 6], "provenance": "diag"}, "seams": {}}}
-{"func": "user_layer_init", "in": {"fields": {"doc": null, "version": null}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {"document": {"a": 1}, "set": {"k": "v"}, "unset": ["x"], "extra_content_on_create": "# hi"}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {"document": null, "set": null, "unset": null, "extra_content_on_create": null}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {"set": {"model": "y"}}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {"unset": ["a", "b"], "extra_content_on_create": "c"}, "seams": {}}}
-{"func": "changes_init", "in": {"fields": {"document": {}, "set": {}, "unset": [], "extra_content_on_create": ""}, "seams": {}}}
-{"func": "proto_read_user_doc", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_read_user_doc", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_read_user_doc", "in": {"home": "", "seams": {}}}
-{"func": "proto_read_user_doc", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_read_user_doc", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_read_user_doc_readonly", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_read_user_doc_readonly", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_read_user_doc_readonly", "in": {"home": "", "seams": {}}}
-{"func": "proto_read_user_doc_readonly", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_read_user_doc_readonly", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_version", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_version", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_version", "in": {"home": "", "seams": {}}}
-{"func": "proto_version", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_version", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_cache_version", "in": {"home": "/h/u", "version": [0, 1], "seams": {}}}
-{"func": "proto_cache_version", "in": {"home": "/h/v", "version": [1, 2], "seams": {}}}
-{"func": "proto_cache_version", "in": {"home": "", "version": [2, 3], "seams": {}}}
-{"func": "proto_cache_version", "in": {"home": "rel", "version": [3, 4], "seams": {}}}
-{"func": "proto_cache_version", "in": {"home": "/x/y", "version": [4, 5], "seams": {}}}
-{"func": "proto_exists", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_exists", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_exists", "in": {"home": "", "seams": {}}}
-{"func": "proto_exists", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_exists", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_probe_readable", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_probe_readable", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_probe_readable", "in": {"home": "", "seams": {}}}
-{"func": "proto_probe_readable", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_probe_readable", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_write_changes", "in": {"home": "/h/u", "changes": {"document": null, "set": {"k": 0}, "unset": [], "extra_content_on_create": null}, "seams": {}}}
-{"func": "proto_write_changes", "in": {"home": "/h/v", "changes": {"document": null, "set": {"k": 1}, "unset": [], "extra_content_on_create": null}, "seams": {}}}
-{"func": "proto_write_changes", "in": {"home": "", "changes": {"document": null, "set": {"k": 2}, "unset": [], "extra_content_on_create": null}, "seams": {}}}
-{"func": "proto_write_changes", "in": {"home": "rel", "changes": {"document": null, "set": {"k": 3}, "unset": [], "extra_content_on_create": null}, "seams": {}}}
-{"func": "proto_write_changes", "in": {"home": "/x/y", "changes": {"document": null, "set": {"k": 4}, "unset": [], "extra_content_on_create": null}, "seams": {}}}
-{"func": "proto_locked", "in": {"home": "/h/u", "dotted": "model.0", "seams": {}}}
-{"func": "proto_locked", "in": {"home": "/h/v", "dotted": "model.1", "seams": {}}}
-{"func": "proto_locked", "in": {"home": "", "dotted": "model.2", "seams": {}}}
-{"func": "proto_locked", "in": {"home": "rel", "dotted": "model.3", "seams": {}}}
-{"func": "proto_locked", "in": {"home": "/x/y", "dotted": "model.4", "seams": {}}}
-{"func": "proto_supports_file_tooling", "in": {"seams": {}}}
-{"func": "proto_supports_file_tooling", "in": {"seams": {}}}
-{"func": "proto_supports_file_tooling", "in": {"seams": {}}}
-{"func": "proto_supports_file_tooling", "in": {"seams": {}}}
-{"func": "proto_supports_file_tooling", "in": {"seams": {}}}
-{"func": "proto_honors_managed_config", "in": {"seams": {}}}
-{"func": "proto_honors_managed_config", "in": {"seams": {}}}
-{"func": "proto_honors_managed_config", "in": {"seams": {}}}
-{"func": "proto_honors_managed_config", "in": {"seams": {}}}
-{"func": "proto_honors_managed_config", "in": {"seams": {}}}
-{"func": "proto_boot", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_boot", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_boot", "in": {"home": "", "seams": {}}}
-{"func": "proto_boot", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_boot", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_protected_env_names", "in": {"seams": {}}}
-{"func": "proto_protected_env_names", "in": {"seams": {}}}
-{"func": "proto_protected_env_names", "in": {"seams": {}}}
-{"func": "proto_protected_env_names", "in": {"seams": {}}}
-{"func": "proto_protected_env_names", "in": {"seams": {}}}
-{"func": "proto_deployment_env_names", "in": {"seams": {}}}
-{"func": "proto_deployment_env_names", "in": {"seams": {}}}
-{"func": "proto_deployment_env_names", "in": {"seams": {}}}
-{"func": "proto_deployment_env_names", "in": {"seams": {}}}
-{"func": "proto_deployment_env_names", "in": {"seams": {}}}
-{"func": "proto_bootstrap_env_names", "in": {"seams": {}}}
-{"func": "proto_bootstrap_env_names", "in": {"seams": {}}}
-{"func": "proto_bootstrap_env_names", "in": {"seams": {}}}
-{"func": "proto_bootstrap_env_names", "in": {"seams": {}}}
-{"func": "proto_bootstrap_env_names", "in": {"seams": {}}}
-{"func": "proto_preserve_read_base", "in": {"seams": {}}}
-{"func": "proto_preserve_read_base", "in": {"seams": {}}}
-{"func": "proto_preserve_read_base", "in": {"seams": {}}}
-{"func": "proto_preserve_read_base", "in": {"seams": {}}}
-{"func": "proto_preserve_read_base", "in": {"seams": {}}}
-{"func": "proto_doctor_warnings", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_doctor_warnings", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_doctor_warnings", "in": {"home": "", "seams": {}}}
-{"func": "proto_doctor_warnings", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_doctor_warnings", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_apply_in_memory", "in": {"home": "/h/u", "doc": {"a": 0}, "seams": {}}}
-{"func": "proto_apply_in_memory", "in": {"home": "/h/v", "doc": {"a": 1}, "seams": {}}}
-{"func": "proto_apply_in_memory", "in": {"home": "", "doc": {"a": 2}, "seams": {}}}
-{"func": "proto_apply_in_memory", "in": {"home": "rel", "doc": {"a": 3}, "seams": {}}}
-{"func": "proto_apply_in_memory", "in": {"home": "/x/y", "doc": {"a": 4}, "seams": {}}}
-{"func": "proto_describe", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_describe", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_describe", "in": {"home": "", "seams": {}}}
-{"func": "proto_describe", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_describe", "in": {"home": "/x/y", "seams": {}}}
-{"func": "proto_destination", "in": {"home": "/h/u", "seams": {}}}
-{"func": "proto_destination", "in": {"home": "/h/v", "seams": {}}}
-{"func": "proto_destination", "in": {"home": "", "seams": {}}}
-{"func": "proto_destination", "in": {"home": "rel", "seams": {}}}
-{"func": "proto_destination", "in": {"home": "/x/y", "seams": {}}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{"refuse_redacted_config_sets":null}},"out":{"ret":null,"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":null}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{},"seams":{"refuse_redacted_config_sets":null}},"out":{"ret":null,"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{},"read_old":"<callback>"},"ret":null}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"a.b":1,"c":"s"},"seams":{"refuse_redacted_config_sets":null}},"out":{"ret":null,"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"a.b":1,"c":"s"},"read_old":"<callback>"},"ret":null}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{"refuse_redacted_config_sets":{"__raise__":"ConfigValueError","msg":"redacted"}}},"out":{"ret":{"__raise__":"ConfigValueError","msg":"redacted"},"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":{"__raise__":"ConfigValueError","msg":"redacted"}}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{"refuse_redacted_config_sets":{"__raise__":"ConfigLockedError","msg":"model is locked by the managed level"}}},"out":{"ret":{"__raise__":"ConfigLockedError","msg":"model is locked by the managed level"},"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":{"__raise__":"ConfigLockedError","msg":"model is locked by the managed level"}}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{"refuse_redacted_config_sets":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":{"__raise__":"SystemExit","msg":"bye"}}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{"refuse_redacted_config_sets":{"__raise__":"OSError","msg":"io"}}},"out":{"ret":{"__raise__":"OSError","msg":"io"},"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":{"__raise__":"OSError","msg":"io"}}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":{"model":"x"},"seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: refuse_redacted_config_sets"},"trace":[{"ev":"refuse_redacted_config_sets","args":{"sets":{"model":"x"},"read_old":"<callback>"},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: refuse_redacted_config_sets"}}]}}
+{"func":"refuse_redacted_sets","in":{"config_path":"/h/u/config.yaml","sets":null,"seams":{"refuse_redacted_config_sets":null}},"out":{"ret":null,"trace":[{"ev":"refuse_redacted_config_sets","args":{"read_old":"<callback>"},"ret":null}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{"model":"x"}}},"out":{"ret":{"model":"x"},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"model":"x"}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":null}},"out":{"ret":{},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":null}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{}}},"out":{"ret":{},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{"__raise__":"FileNotFoundError","msg":"absent"}}},"out":{"ret":{},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"__raise__":"FileNotFoundError","msg":"absent"}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{"__raise__":"PermissionError","msg":"denied"}}},"out":{"ret":{"__raise__":"PermissionError","msg":"denied"},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"__raise__":"PermissionError","msg":"denied"}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"__raise__":"SystemExit","msg":"bye"}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: keeping_read_base"},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: keeping_read_base"}}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":""}},"out":{"ret":{},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":""}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":0}},"out":{"ret":{},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":0}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":[1,2]}},"out":{"ret":1,"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":1}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":"doc"}},"out":{"ret":"doc","trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":"doc"}]}}
+{"func":"read_old","in":{"config_path":"/h/u/config.yaml","seams":{"keeping_read_base":{"__raise__":"OSError","msg":"io"}}},"out":{"ret":{"__raise__":"OSError","msg":"io"},"trace":[{"ev":"keeping_read_base","args":{"config_path":"/h/u/config.yaml"},"ret":{"__raise__":"OSError","msg":"io"}}]}}
+{"func":"config_write_error_init","in":{"message":"boom","seams":{}},"out":{"ret":{"message":"boom","code":"config_write_failed","args":["boom"]},"trace":[]}}
+{"func":"config_write_error_init","in":{"message":"boom","code":"custom","seams":{}},"out":{"ret":{"message":"boom","code":"custom","args":["boom"]},"trace":[]}}
+{"func":"config_write_error_init","in":{"message":"boom","code":null,"seams":{}},"out":{"ret":{"message":"boom","code":null,"args":["boom"]},"trace":[]}}
+{"func":"config_write_error_init","in":{"message":"","seams":{}},"out":{"ret":{"message":"","code":"config_write_failed","args":[""]},"trace":[]}}
+{"func":"config_write_error_init","in":{"message":"x y z","seams":{}},"out":{"ret":{"message":"x y z","code":"config_write_failed","args":["x y z"]},"trace":[]}}
+{"func":"config_write_error_init","in":{"message":"locked","code":"config_key_locked","seams":{}},"out":{"ret":{"message":"locked","code":"config_key_locked","args":["locked"]},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"model","locked_by":"managed","seams":{}},"out":{"ret":{"message":"model is locked by the managed level","code":"config_key_locked","args":["model is locked by the managed level"],"path":"model","locked_by":"managed"},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"model","locked_by":"managed","message":null,"seams":{}},"out":{"ret":{"message":"model is locked by the managed level","code":"config_key_locked","args":["model is locked by the managed level"],"path":"model","locked_by":"managed"},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"model","locked_by":"managed","message":"","seams":{}},"out":{"ret":{"message":"model is locked by the managed level","code":"config_key_locked","args":["model is locked by the managed level"],"path":"model","locked_by":"managed"},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"model","locked_by":"managed","message":"custom msg","seams":{}},"out":{"ret":{"message":"custom msg","code":"config_key_locked","args":["custom msg"],"path":"model","locked_by":"managed"},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"a.b","locked_by":"remote","message":null,"seams":{}},"out":{"ret":{"message":"a.b is locked by the remote level","code":"config_key_locked","args":["a.b is locked by the remote level"],"path":"a.b","locked_by":"remote"},"trace":[]}}
+{"func":"config_locked_error_init","in":{"path":"p","locked_by":"q","message":"override","seams":{}},"out":{"ret":{"message":"override","code":"config_key_locked","args":["override"],"path":"p","locked_by":"q"},"trace":[]}}
+{"func":"config_value_error_init","in":{"message":"bad","seams":{}},"out":{"ret":{"message":"bad","code":"config_value_invalid","args":["bad"]},"trace":[]}}
+{"func":"config_value_error_init","in":{"message":"bad","code":"custom","seams":{}},"out":{"ret":{"message":"bad","code":"custom","args":["bad"]},"trace":[]}}
+{"func":"config_value_error_init","in":{"message":"bad","code":null,"seams":{}},"out":{"ret":{"message":"bad","code":null,"args":["bad"]},"trace":[]}}
+{"func":"config_value_error_init","in":{"message":"","seams":{}},"out":{"ret":{"message":"","code":"config_value_invalid","args":[""]},"trace":[]}}
+{"func":"config_value_error_init","in":{"message":"yaml type","seams":{}},"out":{"ret":{"message":"yaml type","code":"config_value_invalid","args":["yaml type"]},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"/h/u/other.yaml","seams":{}},"out":{"ret":{"explicit":"/h/u/other.yaml","name":"file"},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"/h/u\\other.yaml","seams":{}},"out":{"ret":{"explicit":"/h/u/other.yaml","name":"file"},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"/h/u/other.yaml/","seams":{}},"out":{"ret":{"explicit":"/h/u/other.yaml","name":"file"},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"rel.yaml","seams":{}},"out":{"ret":{"explicit":"rel.yaml","name":"file"},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"/a///","seams":{}},"out":{"ret":{"explicit":"/a","name":"file"},"trace":[]}}
+{"func":"explicit_file_init","in":{"path":"/","seams":{}},"out":{"ret":{"explicit":"/","name":"file"},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":{"model":"x"},"version":[1,2,3]},"seams":{}},"out":{"ret":{"doc":{"model":"x"},"version":[1,2,3],"locks":{},"provenance":""},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":null,"version":[],"locks":{"a":"b"},"provenance":"p"},"seams":{}},"out":{"ret":{"doc":null,"version":[],"locks":{"a":"b"},"provenance":"p"},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":{},"version":[0],"locks":null,"provenance":null},"seams":{}},"out":{"ret":{"doc":{},"version":[0],"locks":null,"provenance":null},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":"s","version":[1],"locks":{},"provenance":""},"seams":{}},"out":{"ret":{"doc":"s","version":[1],"locks":{},"provenance":""},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":{"nested":{"k":1}},"version":[5,6],"provenance":"diag"},"seams":{}},"out":{"ret":{"doc":{"nested":{"k":1}},"version":[5,6],"locks":{},"provenance":"diag"},"trace":[]}}
+{"func":"user_layer_init","in":{"fields":{"doc":null,"version":null},"seams":{}},"out":{"ret":{"doc":null,"version":null,"locks":{},"provenance":""},"trace":[]}}
+{"func":"changes_init","in":{"fields":{},"seams":{}},"out":{"ret":{"document":null,"set":{},"unset":[],"extra_content_on_create":null},"trace":[]}}
+{"func":"changes_init","in":{"fields":{"document":{"a":1},"set":{"k":"v"},"unset":["x"],"extra_content_on_create":"# hi"},"seams":{}},"out":{"ret":{"document":{"a":1},"set":{"k":"v"},"unset":["x"],"extra_content_on_create":"# hi"},"trace":[]}}
+{"func":"changes_init","in":{"fields":{"document":null,"set":null,"unset":null,"extra_content_on_create":null},"seams":{}},"out":{"ret":{"document":null,"set":null,"unset":null,"extra_content_on_create":null},"trace":[]}}
+{"func":"changes_init","in":{"fields":{"set":{"model":"y"}},"seams":{}},"out":{"ret":{"document":null,"set":{"model":"y"},"unset":[],"extra_content_on_create":null},"trace":[]}}
+{"func":"changes_init","in":{"fields":{"unset":["a","b"],"extra_content_on_create":"c"},"seams":{}},"out":{"ret":{"document":null,"set":{},"unset":["a","b"],"extra_content_on_create":"c"},"trace":[]}}
+{"func":"changes_init","in":{"fields":{"document":{},"set":{},"unset":[],"extra_content_on_create":""},"seams":{}},"out":{"ret":{"document":{},"set":{},"unset":[],"extra_content_on_create":""},"trace":[]}}
+{"func":"proto_read_user_doc","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc_readonly","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc_readonly","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc_readonly","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc_readonly","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_read_user_doc_readonly","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_version","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_version","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_version","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_version","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_version","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_cache_version","in":{"home":"/h/u","version":[0,1],"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_cache_version","in":{"home":"/h/v","version":[1,2],"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_cache_version","in":{"home":"","version":[2,3],"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_cache_version","in":{"home":"rel","version":[3,4],"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_cache_version","in":{"home":"/x/y","version":[4,5],"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_exists","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_exists","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_exists","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_exists","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_exists","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_probe_readable","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_probe_readable","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_probe_readable","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_probe_readable","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_probe_readable","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_write_changes","in":{"home":"/h/u","changes":{"document":null,"set":{"k":0},"unset":[],"extra_content_on_create":null},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_write_changes","in":{"home":"/h/v","changes":{"document":null,"set":{"k":1},"unset":[],"extra_content_on_create":null},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_write_changes","in":{"home":"","changes":{"document":null,"set":{"k":2},"unset":[],"extra_content_on_create":null},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_write_changes","in":{"home":"rel","changes":{"document":null,"set":{"k":3},"unset":[],"extra_content_on_create":null},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_write_changes","in":{"home":"/x/y","changes":{"document":null,"set":{"k":4},"unset":[],"extra_content_on_create":null},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_locked","in":{"home":"/h/u","dotted":"model.0","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_locked","in":{"home":"/h/v","dotted":"model.1","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_locked","in":{"home":"","dotted":"model.2","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_locked","in":{"home":"rel","dotted":"model.3","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_locked","in":{"home":"/x/y","dotted":"model.4","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_supports_file_tooling","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_supports_file_tooling","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_supports_file_tooling","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_supports_file_tooling","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_supports_file_tooling","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_honors_managed_config","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_honors_managed_config","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_honors_managed_config","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_honors_managed_config","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_honors_managed_config","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_boot","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_boot","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_boot","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_boot","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_boot","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_protected_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_protected_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_protected_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_protected_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_protected_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_deployment_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_deployment_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_deployment_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_deployment_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_deployment_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_bootstrap_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_bootstrap_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_bootstrap_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_bootstrap_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_bootstrap_env_names","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_preserve_read_base","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_preserve_read_base","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_preserve_read_base","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_preserve_read_base","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_preserve_read_base","in":{"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_doctor_warnings","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_doctor_warnings","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_doctor_warnings","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_doctor_warnings","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_doctor_warnings","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_apply_in_memory","in":{"home":"/h/u","doc":{"a":0},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_apply_in_memory","in":{"home":"/h/v","doc":{"a":1},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_apply_in_memory","in":{"home":"","doc":{"a":2},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_apply_in_memory","in":{"home":"rel","doc":{"a":3},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_apply_in_memory","in":{"home":"/x/y","doc":{"a":4},"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_describe","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_describe","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_describe","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_describe","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_describe","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_destination","in":{"home":"/h/u","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_destination","in":{"home":"/h/v","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_destination","in":{"home":"","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_destination","in":{"home":"rel","seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"proto_destination","in":{"home":"/x/y","seams":{}},"out":{"ret":null,"trace":[]}}

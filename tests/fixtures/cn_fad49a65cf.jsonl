@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"DASHBOARD_CARD":{"dashboard_description":"Run Hermes from Telegram DMs, groups, and topics.","dashboard_env_vars":["TELEGRAM_BOT_TOKEN","TELEGRAM_ALLOWED_USERS","TELEGRAM_PROXY"],"docs_url":"https://core.telegram.org/bots/features#botfather"}}}

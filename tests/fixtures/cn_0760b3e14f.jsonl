@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["WEIXIN_TOKEN","WEIXIN_ACCOUNT_ID"],"AUTHZ":{"allow_all_env":"WEIXIN_ALLOW_ALL_USERS","allowed_users_env":"WEIXIN_ALLOWED_USERS","allowlist_suppresses_pairing":true,"own_policy_env":["WEIXIN_DM_POLICY","WEIXIN_GROUP_POLICY"]}}}

@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["WECOM_BOT_ID","WECOM_SECRET"],"CALLBACK_ENV_ENABLE_CREDENTIALS":["WECOM_CALLBACK_CORP_ID","WECOM_CALLBACK_CORP_SECRET"],"AUTHZ":{"allow_all_env":"WECOM_ALLOW_ALL_USERS","allowed_users_env":"WECOM_ALLOWED_USERS","allowlist_suppresses_pairing":true,"own_policy_env":["WECOM_DM_POLICY","WECOM_GROUP_POLICY"]},"CALLBACK_AUTHZ":{"allow_all_env":"WECOM_CALLBACK_ALLOW_ALL_USERS","allowed_users_env":"WECOM_CALLBACK_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

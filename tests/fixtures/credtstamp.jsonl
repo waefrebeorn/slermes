@@ -1,21 +1,21 @@
-{"func":"parse","value":null}
-{"func":"parse","value":""}
-{"func":"parse","value":"   "}
-{"func":"parse","value":0}
-{"func":"parse","value":-5}
-{"func":"parse","value":1700000000}
-{"func":"parse","value":1700000000000}
-{"func":"parse","value":1700000000001}
-{"func":"parse","value":"1700000000"}
-{"func":"parse","value":"1700000000000"}
-{"func":"parse","value":"0"}
-{"func":"parse","value":"-5"}
-{"func":"parse","value":"2024-01-01T00:00:00"}
-{"func":"parse","value":"2024-01-01T00:00:00+00:00"}
-{"func":"parse","value":"2024-01-01T00:00:00Z"}
-{"func":"parse","value":"2024-06-01 12:30:45+02:00"}
-{"func":"parse","value":"2024-01-01"}
-{"func":"parse","value":"not-a-date"}
-{"func":"parse","value":true}
-{"func":"parse","value":false}
-{"func":"parse","value":" 1700000000 "}
+{"func":"parse","out":null,"value":null}
+{"func":"parse","out":null,"value":""}
+{"func":"parse","out":null,"value":"   "}
+{"func":"parse","out":null,"value":0}
+{"func":"parse","out":null,"value":-5}
+{"func":"parse","out":1700000000,"value":1700000000}
+{"func":"parse","out":1700000000,"value":1700000000000}
+{"func":"parse","out":1700000000.0009999,"value":1700000000001}
+{"func":"parse","out":1700000000,"value":"1700000000"}
+{"func":"parse","out":1700000000,"value":"1700000000000"}
+{"func":"parse","out":0,"value":"0"}
+{"func":"parse","out":-5,"value":"-5"}
+{"func":"parse","out":1704085200,"value":"2024-01-01T00:00:00"}
+{"func":"parse","out":1704067200,"value":"2024-01-01T00:00:00+00:00"}
+{"func":"parse","out":1704067200,"value":"2024-01-01T00:00:00Z"}
+{"func":"parse","out":1717237845,"value":"2024-06-01 12:30:45+02:00"}
+{"func":"parse","out":1704085200,"value":"2024-01-01"}
+{"func":"parse","out":null,"value":"not-a-date"}
+{"func":"parse","out":1,"value":true}
+{"func":"parse","out":null,"value":false}
+{"func":"parse","out":1700000000,"value":" 1700000000 "}

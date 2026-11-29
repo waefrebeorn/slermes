@@ -1,8 +1,8 @@
-{"left": "/home/u/.hermes/auth.json", "right": "/home/u/.hermes/auth.json", "samefile": false}
-{"left": "/home/u/.hermes/auth.json", "right": "/home/u/.hermes/auth2.json", "samefile": false}
-{"left": "/home/u/.hermes/auth.json", "right": "/home/u/.hermes/auth2.json", "samefile": true}
-{"left": "/a/auth.json", "right": "/b/auth.json", "samefile": true}
-{"left": "", "right": "", "samefile": false}
-{"left": "", "right": "/x", "samefile": false}
-{"left": "/x", "right": "/x", "samefile": false}
-{"left": "/x", "right": "/y", "samefile": false}
+{"left":"/home/u/.hermes/auth.json","right":"/home/u/.hermes/auth.json","samefile":false,"out":1}
+{"left":"/home/u/.hermes/auth.json","right":"/home/u/.hermes/auth2.json","samefile":false,"out":0}
+{"left":"/home/u/.hermes/auth.json","right":"/home/u/.hermes/auth2.json","samefile":true,"out":1}
+{"left":"/a/auth.json","right":"/b/auth.json","samefile":true,"out":1}
+{"left":"","right":"","samefile":false,"out":1}
+{"left":"","right":"/x","samefile":false,"out":0}
+{"left":"/x","right":"/x","samefile":false,"out":1}
+{"left":"/x","right":"/y","samefile":false,"out":0}

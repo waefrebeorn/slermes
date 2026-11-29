@@ -1,9 +1,9 @@
-{"func":"to_set","raw":null}
-{"func":"to_set","raw":"a, b ,,c"}
-{"func":"to_set","raw":"a,a,,b"}
-{"func":"to_set","raw":["x"," y ","","x"]}
-{"func":"to_set","raw":["  ","z"]}
-{"func":"to_set","raw":123}
-{"func":"to_set","raw":true}
-{"func":"to_set","raw":["1",2,true,null]}
-{"func":"to_set","raw":"   "}
+{"func":"to_set","out":[],"raw":null}
+{"func":"to_set","out":["a","b","c"],"raw":"a, b ,,c"}
+{"func":"to_set","out":["a","b"],"raw":"a,a,,b"}
+{"func":"to_set","out":["x","y"],"raw":["x"," y ","","x"]}
+{"func":"to_set","out":["z"],"raw":["  ","z"]}
+{"func":"to_set","out":["123"],"raw":123}
+{"func":"to_set","out":["True"],"raw":true}
+{"func":"to_set","out":["1","2","None","True"],"raw":["1",2,true,null]}
+{"func":"to_set","out":[],"raw":"   "}

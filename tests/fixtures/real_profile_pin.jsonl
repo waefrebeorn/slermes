@@ -1,10 +1,10 @@
-{"value": null}
-{"value": ""}
-{"value": "   "}
-{"value": "Default"}
-{"value": "  Default  "}
-{"value": "\tProfile 1\n"}
-{"value": 123}
-{"value": true}
-{"value": "a b c"}
-{"value": "  x"}
+{"value":null,"out":null}
+{"value":"","out":null}
+{"value":"   ","out":null}
+{"value":"Default","out":"Default"}
+{"value":"  Default  ","out":"Default"}
+{"value":"\tProfile 1\n","out":"Profile 1"}
+{"value":123,"out":null}
+{"value":true,"out":null}
+{"value":"a b c","out":"a b c"}
+{"value":"  x","out":"x"}

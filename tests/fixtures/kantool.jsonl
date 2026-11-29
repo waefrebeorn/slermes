@@ -1,9 +1,9 @@
-{"func": "selection", "toolsets": ["kanban", "other"]}
-{"func": "selection", "toolsets": ["other"]}
-{"func": "selection", "toolsets": null}
-{"func": "selection", "toolsets": []}
-{"func": "selection", "toolsets": ["kanban"]}
-{"func": "selection", "toolsets": ["KANBAN"]}
-{"func": "scoped", "toolsets": ["kanban"]}
-{"func": "scoped", "toolsets": ["other"]}
-{"func": "scoped", "toolsets": null}
+{"func":"selection","out":true,"toolsets":["kanban","other"]}
+{"func":"selection","out":false,"toolsets":["other"]}
+{"func":"selection","out":false,"toolsets":null}
+{"func":"selection","out":false,"toolsets":[]}
+{"func":"selection","out":true,"toolsets":["kanban"]}
+{"func":"selection","out":false,"toolsets":["KANBAN"]}
+{"func":"scoped","out":{"outside":null,"inside":true,"after":null},"toolsets":["kanban"]}
+{"func":"scoped","out":{"outside":null,"inside":false,"after":null},"toolsets":["other"]}
+{"func":"scoped","out":{"outside":null,"inside":false,"after":null},"toolsets":null}

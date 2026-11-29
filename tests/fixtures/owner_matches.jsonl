@@ -1,13 +1,13 @@
-{"expected": "alice", "data": {"owner": "alice"}}
-{"expected": "ALICE", "data": {"owner": "alice"}}
-{"expected": "alice", "data": {"owner": "  alice  "}}
-{"expected": "alice", "data": {"owner": {"handle": "alice"}}}
-{"expected": "bob", "data": {"owner": "alice"}}
-{"expected": "alice", "data": {}}
-{"expected": "alice", "data": {"owner": null}}
-{"expected": "alice", "data": {"owner": "   "}}
-{"expected": "", "data": {"owner": "alice"}}
-{"expected": null, "data": {"owner": "alice"}}
-{"expected": "alice", "data": null}
-{"expected": "alice", "data": {"owner": 123}}
-{"expected": "ALICE", "data": {"owner": {"handle": " Alice "}}}
+{"expected":"alice","data":{"owner":"alice"},"owner":"alice","out":1}
+{"expected":"ALICE","data":{"owner":"alice"},"owner":"alice","out":1}
+{"expected":"alice","data":{"owner":"  alice  "},"owner":"alice","out":1}
+{"expected":"alice","data":{"owner":{"handle":"alice"}},"owner":"alice","out":1}
+{"expected":"bob","data":{"owner":"alice"},"owner":"alice","out":0}
+{"expected":"alice","data":{},"owner":null,"out":1}
+{"expected":"alice","data":{"owner":null},"owner":null,"out":1}
+{"expected":"alice","data":{"owner":"   "},"owner":null,"out":1}
+{"expected":"","data":{"owner":"alice"},"owner":"alice","out":1}
+{"expected":null,"data":{"owner":"alice"},"owner":"alice","out":1}
+{"expected":"alice","data":null,"owner":null,"out":1}
+{"expected":"alice","data":{"owner":123},"owner":null,"out":1}
+{"expected":"ALICE","data":{"owner":{"handle":" Alice "}},"owner":"Alice","out":1}

@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["FEISHU_APP_ID","FEISHU_APP_SECRET"],"AUTHZ":{"allow_all_env":"FEISHU_ALLOW_ALL_USERS","allow_bots_env":"FEISHU_ALLOW_BOTS","allowed_users_env":"FEISHU_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

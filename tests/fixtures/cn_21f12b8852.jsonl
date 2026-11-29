@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["MATTERMOST_TOKEN"],"AUTHZ":{"allow_all_env":"MATTERMOST_ALLOW_ALL_USERS","allow_bots_env":"MATTERMOST_ALLOW_BOTS","allowed_users_env":"MATTERMOST_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

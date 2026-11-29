@@ -1,16 +1,16 @@
-{"func":"state_value","name":"OK"}
-{"func":"state_value","name":"CORRUPT"}
-{"func":"state_value","name":"BAD"}
-{"func":"state_value","name":"ok"}
-{"func":"state_from_value","value":"ok"}
-{"func":"state_from_value","value":"corrupt"}
-{"func":"state_from_value","value":"OK"}
-{"func":"state_from_value","value":"bogus"}
-{"func":"state_str","name":"OK"}
-{"func":"state_str","name":"CORRUPT"}
-{"func":"state_str","name":"NOPE"}
-{"func":"state_count"}
-{"func":"make_probe","status":"ok","detail":null}
-{"func":"make_probe","status":"degraded","detail":"not initialized"}
-{"func":"make_probe","status":"degraded","detail":"corrupt"}
-{"func":"make_probe","status":"degraded","detail":""}
+{"func":"state_value","out":"ok","name":"OK"}
+{"func":"state_value","out":"corrupt","name":"CORRUPT"}
+{"func":"state_value","out":null,"name":"BAD"}
+{"func":"state_value","out":null,"name":"ok"}
+{"func":"state_from_value","out":"OK","value":"ok"}
+{"func":"state_from_value","out":"CORRUPT","value":"corrupt"}
+{"func":"state_from_value","out":null,"value":"OK"}
+{"func":"state_from_value","out":null,"value":"bogus"}
+{"func":"state_str","out":"StorageState.OK","name":"OK"}
+{"func":"state_str","out":"StorageState.CORRUPT","name":"CORRUPT"}
+{"func":"state_str","out":null,"name":"NOPE"}
+{"func":"state_count","out":2}
+{"func":"make_probe","out":{"status":"ok","detail":null},"status":"ok","detail":null}
+{"func":"make_probe","out":{"status":"degraded","detail":"not initialized"},"status":"degraded","detail":"not initialized"}
+{"func":"make_probe","out":{"status":"degraded","detail":"corrupt"},"status":"degraded","detail":"corrupt"}
+{"func":"make_probe","out":{"status":"degraded","detail":""},"status":"degraded","detail":""}

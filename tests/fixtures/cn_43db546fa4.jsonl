@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"TRANSCRIPT_SUFFIXES":[".json",".jsonl"],"REQUEST_DUMP_PATTERN":"request_dump_{session_id}_*.json"}}

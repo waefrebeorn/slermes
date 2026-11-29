@@ -37,8 +37,12 @@ TESTS = os.path.join(REPO, "tests")
 FX = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
 
+# The repo's real build include set. A harness that pulls a gateway/plugin/db header dies with
+# `fatal error: X.h: No such file or directory` under a narrower list -- that failure was 13 of 15 build failures.
 INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "lib/libjson",
-            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "C:/winlibs/extra-inc",
+            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb",
+            "-I", "lib/libplugin", "-I", "lib/libskill", "-I", "lib/libmcp", "-I", "lib/libuuid",
+            "-I", "lib/libhive", "-I", "lib/hive", "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre",
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
 # Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
@@ -106,17 +110,39 @@ def build(name: str) -> tuple[str | None, str]:
     idx = symbol_index()
     # Some harnesses `#include "<name>.c"` directly (inclusion compile). Find the source and add its directory,
     # otherwise the build dies with `fatal error: <name>.c: No such file or directory / compilation terminated`.
+    # Parse the harness's own `#include "..."` lines and resolve EACH by basename under src/ and lib/, so the
+    # source's directory is on the include path. Harnesses include names as varied as "<name>.c" and
+    # "port_<name>.c"; guessing one pattern left 13 areas failing to compile.
+    wanted: list[str] = []
+    try:
+        with open(harness, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                m = re.match(r'\s*#\s*include\s+"([^"]+)"', line)
+                if m and m.group(1).endswith((".c", ".h")):
+                    b = os.path.basename(m.group(1))
+                    if b not in wanted:
+                        wanted.append(b)
+    except OSError:
+        pass
     extra_inc: list[str] = []
-    for root in ("src", "lib"):
-        for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
-            if name + ".c" in files:
-                extra_inc = ["-I", dirpath]
-                break
-        if extra_inc:
-            break
+    if wanted:
+        # A basename can exist in several dirs (gateway_gaps.c is in src/gateway AND src/hermes_cli). Order the
+        # include dirs by where the harness's FIRST include is found, so the same name resolves the way the
+        # harness's own module does; later dirs still cover includes that only exist elsewhere.
+        first_pos: dict[str, int] = {}
+        for root in ("src", "lib", "include"):
+            for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
+                for pos, w in enumerate(wanted):
+                    if w in files:
+                        first_pos[dirpath] = min(first_pos.get(dirpath, 10**6), pos)
+        def _affinity(d: str) -> int:
+            parts = set(re.split(r"[_/\\]", name.lower()))
+            return 0 if os.path.basename(d).lower() in parts else 1
+        for d in sorted(first_pos, key=lambda k: (_affinity(k), first_pos[k], k)):
+            extra_inc += ["-I", d]
     objs: list[str] = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
     stubs: list[str] = []
-    for _ in range(40):
+    for _ in range(200):
         extra = ([stub] if stubs else []) + objs[2:]
         cmd = [CC] + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
                                                           "-LC:/winlibs/extra-libs", "-lcrypto", "-lssl"]
@@ -133,7 +159,7 @@ def build(name: str) -> tuple[str | None, str]:
             if obj and obj not in objs:
                 objs.append(obj)
                 added += 1
-                if added >= 8:
+                if added >= 24:
                     break
         if added:
             continue
@@ -141,7 +167,8 @@ def build(name: str) -> tuple[str | None, str]:
                     and m not in idx
                     and not any(m.startswith(p) for p in PROTECTED_PREFIXES)]
         if not stubable:
-            return None, "link: " + (res.stderr.strip().splitlines() or ["?"])[-1][:90]
+            first = (res.stderr.strip().splitlines() or ["?"])[-1]
+            return None, "link: " + first[:60] + (" | missing=" + ",".join(missing[:4]) if missing else "")
         stubs += stubable
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))

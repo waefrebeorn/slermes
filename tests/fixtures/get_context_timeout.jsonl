@@ -1,14 +1,14 @@
-{"val": null}
-{"val": 0}
-{"val": -1}
-{"val": 1}
-{"val": 5}
-{"val": 30}
-{"val": 0.5}
-{"val": 2.5}
-{"val": -0.5}
-{"val": 100.0}
-{"val": "10"}
-{"val": true}
-{"val": []}
-{"val": {}}
+{"val":null,"out":5}
+{"val":0,"out":5}
+{"val":-1,"out":5}
+{"val":1,"out":1}
+{"val":5,"out":5}
+{"val":30,"out":30}
+{"val":0.5,"out":0.5}
+{"val":2.5,"out":2.5}
+{"val":-0.5,"out":5}
+{"val":100,"out":100}
+{"val":"10","out":5}
+{"val":true,"out":1}
+{"val":[],"out":5}
+{"val":{},"out":5}

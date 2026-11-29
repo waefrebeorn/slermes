@@ -1,13 +1,13 @@
-{"tick": 0, "floor": 0}
-{"tick": 0, "floor": 300}
-{"tick": 60, "floor": 0}
-{"tick": 60, "floor": 60}
-{"tick": 60, "floor": 180}
-{"tick": 60, "floor": 200}
-{"tick": 60, "floor": 300}
-{"tick": 180, "floor": 0}
-{"tick": 180, "floor": 120}
-{"tick": 180, "floor": 1000}
-{"tick": -10, "floor": 0}
-{"tick": -10, "floor": 500}
-{"tick": 1000, "floor": 2000}
+{"tick":0,"floor":0,"out":120}
+{"tick":0,"floor":300,"out":300}
+{"tick":60,"floor":0,"out":180}
+{"tick":60,"floor":60,"out":180}
+{"tick":60,"floor":180,"out":180}
+{"tick":60,"floor":200,"out":200}
+{"tick":60,"floor":300,"out":300}
+{"tick":180,"floor":0,"out":300}
+{"tick":180,"floor":120,"out":300}
+{"tick":180,"floor":1000,"out":1000}
+{"tick":-10,"floor":0,"out":110}
+{"tick":-10,"floor":500,"out":500}
+{"tick":1000,"floor":2000,"out":2000}

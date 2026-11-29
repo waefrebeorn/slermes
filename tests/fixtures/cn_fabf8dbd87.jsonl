@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"DASHBOARD_CARD":{"dashboard_description":"Use Hermes in Matrix rooms and direct messages.","dashboard_env_vars":["MATRIX_HOMESERVER","MATRIX_ACCESS_TOKEN","MATRIX_USER_ID","MATRIX_ALLOWED_USERS"],"dashboard_required_env":["MATRIX_HOMESERVER","MATRIX_ACCESS_TOKEN","MATRIX_USER_ID"],"docs_url":"https://matrix.org/ecosystem/servers/"}}}

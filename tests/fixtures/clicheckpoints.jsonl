@@ -1,10 +1,10 @@
-{"func":"shape"}
-{"func":"name"}
-{"func":"help"}
-{"func":"description"}
-{"func":"aliases"}
-{"func":"arguments"}
-{"func":"subparsers"}
-{"func":"defaults"}
-{"func":"keys"}
-{"func":"missing"}
+{"func":"shape","out":{"name":"checkpoints","help":"Inspect / prune / clear ~/.hermes/checkpoints/","description":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base.","aliases":[],"arguments":[],"subparsers":null,"defaults":[]}}
+{"func":"name","out":"checkpoints"}
+{"func":"help","out":"Inspect / prune / clear ~/.hermes/checkpoints/"}
+{"func":"description","out":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base."}
+{"func":"aliases","out":[]}
+{"func":"arguments","out":[]}
+{"func":"subparsers","out":null}
+{"func":"defaults","out":[]}
+{"func":"keys","out":["aliases","arguments","defaults","description","help","name","subparsers"]}
+{"func":"missing","out":null}

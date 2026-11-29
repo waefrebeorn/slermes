@@ -1,5 +1,5 @@
-{"func": "get_hermes_home_override", "home": null}
-{"func": "set_hermes_home_override", "home": ""}
-{"func": "reset_hermes_home_override", "home": "/h/one"}
-{"func": "get_hermes_home_override", "home": "C:/Users/u/AppData/Local/hermes"}
-{"func": "set_hermes_home_override", "home": "~/x"}
+{"home":null,"out":"","after_reset":""}
+{"home":"","out":"","after_reset":""}
+{"home":"/h/one","out":"/h/one","after_reset":""}
+{"home":"C:/Users/u/AppData/Local/hermes","out":"C:/Users/u/AppData/Local/hermes","after_reset":""}
+{"home":"~/x","out":"~/x","after_reset":""}

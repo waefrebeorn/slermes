@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_POOL_PROVIDER":"xai-oauth","_ALLOWED_PATHS":["/chat/completions","/completions","/embeddings","/models","/responses"]}}

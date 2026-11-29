@@ -1,14 +1,14 @@
-{"func":"memo_key","normalized":"https://api.example.com/v1/models","api_key":"secret"}
-{"func":"memo_key","normalized":"https://api.example.com/v1/models","api_key":null}
-{"func":"memo_key","normalized":"https://x","api_key":""}
-{"func":"memo_key","normalized":"","api_key":"sk-abc123"}
-{"func":"memo_key","normalized":"https://x","api_key":"p\u00e4ssw\u00f6rd"}
-{"func":"disk_slot","normalized":"https://api.example.com/v1/models","slot":""}
-{"func":"disk_slot","normalized":"https://api.example.com/v1/models","slot":null}
-{"func":"disk_slot","normalized":"https://api.example.com/v1/models","slot":"sha256:2bb80d537b1da3e3"}
-{"func":"disk_slot","normalized":"https://x","slot":"minted:1a2b3c"}
-{"func":"fingerprint","value":"secret"}
-{"func":"fingerprint","value":""}
-{"func":"fingerprint","value":"hello world"}
-{"func":"minted","id":"9007199254740993"}
-{"func":"minted","id":"0"}
+{"func":"memo_key","out":{"normalized":"https://api.example.com/v1/models","slot":"sha256:2bb80d537b1da3e3"},"normalized":"https://api.example.com/v1/models","api_key":"secret"}
+{"func":"memo_key","out":{"normalized":"https://api.example.com/v1/models","slot":""},"normalized":"https://api.example.com/v1/models","api_key":null}
+{"func":"memo_key","out":{"normalized":"https://x","slot":""},"normalized":"https://x","api_key":""}
+{"func":"memo_key","out":{"normalized":"","slot":"sha256:0a2f6ba7b3d49736"},"normalized":"","api_key":"sk-abc123"}
+{"func":"memo_key","out":{"normalized":"https://x","slot":"sha256:46970bef70aced81"},"normalized":"https://x","api_key":"pässwörd"}
+{"func":"disk_slot","out":"https://api.example.com/v1/models","normalized":"https://api.example.com/v1/models","slot":""}
+{"func":"disk_slot","out":"https://api.example.com/v1/models","normalized":"https://api.example.com/v1/models","slot":null}
+{"func":"disk_slot","out":"https://api.example.com/v1/models [sha256:2bb80d537b1da3e3]","normalized":"https://api.example.com/v1/models","slot":"sha256:2bb80d537b1da3e3"}
+{"func":"disk_slot","out":"https://x [minted]","normalized":"https://x","slot":"minted:1a2b3c"}
+{"func":"fingerprint","out":"sha256:2bb80d537b1da3e3","value":"secret"}
+{"func":"fingerprint","out":null,"value":""}
+{"func":"fingerprint","out":"sha256:b94d27b9934d3e08","value":"hello world"}
+{"func":"minted","out":"minted:20000000000001","id":"9007199254740993"}
+{"func":"minted","out":"minted:0","id":"0"}

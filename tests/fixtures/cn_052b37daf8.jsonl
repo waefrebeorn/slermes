@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_HERMES_TOP_LEVEL_VALUE_FLAGS":"(?:--profile|-p|--config|--model|-m|--provider|--reasoning|--toolsets|-t|--resume|-r|--skills|-s|--oneshot|-z|--usage-file|--in|--cpu-profile)","_HERMES_PROFILE_OPTION":"(?:(?:-p|--profile)[ \\t]+[^\\s]++|--profile=[^\\s]++)","_SHELL_WORD":"(?:[^\\s'\"]++|'[^']*+'|\"[^\"]*+\")*+"}}

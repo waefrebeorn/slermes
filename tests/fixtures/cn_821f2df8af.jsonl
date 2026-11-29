@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_GRANT_ERRORS":["invalid_room_grant","room_reauthorization_required"]}}

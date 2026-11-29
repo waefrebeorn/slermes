@@ -1,164 +1,164 @@
-{"func": "is_secret_env_name", "in": {"name": "MY_TOKEN"}}
-{"func": "is_secret_env_name", "in": {"name": "PATH"}}
-{"func": "is_secret_env_name", "in": {"name": "OPENAI_API_KEY"}}
-{"func": "is_secret_env_name", "in": {"name": "HOME"}}
-{"func": "is_secret_env_name", "in": {"name": "my_password"}}
-{"func": "is_secret_env_name", "in": {"name": "BYPASS_CACHE"}}
-{"func": "is_secret_env_name", "in": {"name": "HERMES_WEBHOOK_URL"}}
-{"func": "is_secret_env_name", "in": {"name": ""}}
-{"func": "is_secret_env_name", "in": {"name": "AUTH_HEADER"}}
-{"func": "is_secret_env_name", "in": {"name": "COMPASS_DIR"}}
-{"func": "is_secret_env_name", "in": {"name": "AWS_SECRET_ACCESS_KEY"}}
-{"func": "is_secret_env_name", "in": {"name": "LANG"}}
-{"func": "is_secret_env_name", "in": {"name": "GITHUB_CREDS"}}
-{"func": "is_secret_env_name", "in": {"name": "DSN_URL"}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {}}, "key": "p1", "value": true}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {"k0": 0, "k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6, "k7": 7, "k8": 8, "k9": 9, "k10": 10, "k11": 11, "k12": 12, "k13": 13, "k14": 14, "k15": 15, "k16": 16, "k17": 17, "k18": 18, "k19": 19, "k20": 20, "k21": 21, "k22": 22, "k23": 23, "k24": 24, "k25": 25, "k26": 26, "k27": 27, "k28": 28, "k29": 29, "k30": 30}}, "key": "new", "value": false}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {"k0": 0, "k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6, "k7": 7, "k8": 8, "k9": 9, "k10": 10, "k11": 11, "k12": 12, "k13": 13, "k14": 14, "k15": 15, "k16": 16, "k17": 17, "k18": 18, "k19": 19, "k20": 20, "k21": 21, "k22": 22, "k23": 23, "k24": 24, "k25": 25, "k26": 26, "k27": 27, "k28": 28, "k29": 29, "k30": 30, "k31": 31}}, "key": "new", "value": "v"}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {"k0": 0, "k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6, "k7": 7, "k8": 8, "k9": 9, "k10": 10, "k11": 11, "k12": 12, "k13": 13, "k14": 14, "k15": 15, "k16": 16, "k17": 17, "k18": 18, "k19": 19, "k20": 20, "k21": 21, "k22": 22, "k23": 23, "k24": 24, "k25": 25, "k26": 26, "k27": 27, "k28": 28, "k29": 29, "k30": 30, "k31": 31}}, "key": "k0", "value": "updated"}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {"a": 1}}, "key": "b", "value": null}}
-{"func": "_cache_probe_result", "in": {"state": {"cache": {"k0": 0, "k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6, "k7": 7, "k8": 8, "k9": 9, "k10": 10, "k11": 11, "k12": 12, "k13": 13, "k14": 14, "k15": 15, "k16": 16, "k17": 17, "k18": 18, "k19": 19, "k20": 20, "k21": 21, "k22": 22, "k23": 23, "k24": 24, "k25": 25, "k26": 26, "k27": 27, "k28": 28, "k29": 29, "k30": 30, "k31": 31, "k32": 32}}, "key": "new", "value": 1}}
-{"func": "_cache_probe_result", "in": {"state": {}, "key": "solo", "value": {"x": 1}}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": null}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": []}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": ["read_file", "terminal"]}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": ["read_file", "bogus"]}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": ["web_search", "web_extract", "read_file", "write_file", "search_files", "patch", "terminal"]}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": ["bogus"]}}
-{"func": "_sandbox_tools_for", "in": {"enabled_tools": ["read_file", "read_file", "patch"]}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "json_parse"}, "enabled_tools": null}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "shell_quote"}, "enabled_tools": []}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "retry"}, "enabled_tools": ["read_file"]}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "bogus"}, "enabled_tools": null, "io": {"sandbox_tools_for": [["web_search", "web_extract", "read_file", "write_file", "search_files", "patch", "terminal"]]}}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "bogus"}, "enabled_tools": [], "io": {"sandbox_tools_for": [[]]}}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "read_file"}, "enabled_tools": ["read_file", "terminal"], "io": {"sandbox_tools_for": [["terminal", "read_file"]]}}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "bogus"}, "enabled_tools": null, "io": {"sandbox_tools_for": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_missing_hermes_tools_import_hint", "in": {"m": {"group1": "x"}, "enabled_tools": null, "io": {}}}
-{"func": "json_parse", "in": {"text": "{\"a\":1}", "io": {"json_loads": {"a": 1}}}}
-{"func": "json_parse", "in": {"text": "﻿{\"a\":1}", "io": {"json_loads": {"a": 1}}}}
-{"func": "json_parse", "in": {"text": null, "io": {"json_loads": null}}}
-{"func": "json_parse", "in": {"text": 123, "io": {"json_loads": {"x": 1}}}}
-{"func": "json_parse", "in": {"text": "bad", "io": {"json_loads": {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}}}}
-{"func": "json_parse", "in": {"text": "x", "io": {"json_loads": {"__script__": true, "ret": null, "raise": {"type": "KeyboardInterrupt", "message": "interrupted"}}}}}
-{"func": "json_parse", "in": {"text": "x", "io": {}}}
-{"func": "json_parse", "in": {"text": "﻿", "io": {"json_loads": ""}}}
-{"func": "shell_quote", "in": {"s": ""}}
-{"func": "shell_quote", "in": {"s": "abc"}}
-{"func": "shell_quote", "in": {"s": "a b"}}
-{"func": "shell_quote", "in": {"s": "a'b"}}
-{"func": "shell_quote", "in": {"s": "/path/to"}}
-{"func": "shell_quote", "in": {"s": "a$b"}}
-{"func": "shell_quote", "in": {"s": "say \"hi\""}}
-{"func": "shell_quote", "in": {"s": "a=b"}}
-{"func": "shell_quote", "in": {"s": "a\tb"}}
-{"func": "shell_quote", "in": {"s": "ABC_123"}}
-{"func": "shell_quote", "in": {"s": "a|b"}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [42]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, 42], "time.sleep": [null]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}], "time.sleep": [null, null]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "KeyboardInterrupt", "message": "interrupted"}}]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "SystemExit", "message": "exit"}}]}}}
-{"func": "retry", "in": {"max_attempts": 1, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}]}}}
-{"func": "retry", "in": {"max_attempts": 0, "delay": 2, "io": {}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 0.5, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, "ok"], "time.sleep": [null]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}], "time.sleep": [null]}}}
-{"func": "retry", "in": {"max_attempts": 3, "delay": 2, "io": {}}}
-{"func": "retry", "in": {"max_attempts": 2, "delay": 1, "io": {"fn": [{"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}, {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}], "time.sleep": [null]}}}
-{"func": "_sanitize_output_text", "in": {"text": "x", "io": {"strip_ansi": "s", "redact_code_output": "r"}}}
-{"func": "_sanitize_output_text", "in": {"text": "", "io": {"strip_ansi": "", "redact_code_output": ""}}}
-{"func": "_sanitize_output_text", "in": {"text": "x", "io": {"strip_ansi": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_sanitize_output_text", "in": {"text": "x", "io": {"strip_ansi": "s", "redact_code_output": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_sanitize_output_text", "in": {"text": "x", "io": {"strip_ansi": {"__script__": true, "ret": null, "raise": {"type": "KeyboardInterrupt", "message": "interrupted"}}}}}
-{"func": "_sanitize_output_text", "in": {"text": "x", "io": {}}}
-{"func": "_sanitize_output_text", "in": {"text": "abc", "io": {"strip_ansi": "ABC", "redact_code_output": "REDACTED"}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": null, "io": {"sanitize_output_text": "san", "truncate_stdout_text": [["clean", {"stdout_truncated": false}]]}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": {"k": 1}, "io": {"sanitize_output_text": "san", "truncate_stdout_text": [["clean", {"stdout_truncated": true, "warning": "w"}]]}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": null, "io": {"sanitize_output_text": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": null, "io": {"sanitize_output_text": "san", "truncate_stdout_text": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_clean_output", "in": {"stdout_text": "", "env": null, "io": {"sanitize_output_text": "", "truncate_stdout_text": [["", {"stdout_bytes_total": 0}]]}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": null, "io": {}}}
-{"func": "_clean_output", "in": {"stdout_text": "raw", "env": null, "io": {"sanitize_output_text": "san", "truncate_stdout_text": {"__script__": true, "ret": null, "raise": {"type": "KeyboardInterrupt", "message": "interrupted"}}}}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "out", "timeout_msg": "T"}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "", "timeout_msg": "T"}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "line1\nline2", "timeout_msg": "msg"}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "out", "timeout_msg": ""}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "", "timeout_msg": ""}}
-{"func": "_with_timeout_notice", "in": {"stdout_text": "x", "timeout_msg": "timed out after 300s"}}
-{"func": "_error_result", "in": {"error": "boom", "tool_calls_made": 0, "duration": 1.25}}
-{"func": "_error_result", "in": {"error": "x", "tool_calls_made": 5, "duration": 0.1, "user_summary": "s"}}
-{"func": "_error_result", "in": {"error": "x", "tool_calls_made": 2, "duration": 2.5, "user_summary": null}}
-{"func": "_error_result", "in": {"error": "x", "tool_calls_made": 0, "duration": 0.33, "user_summary": ""}}
-{"func": "_error_result", "in": {"error": "q\"uote", "tool_calls_made": 1, "duration": 1.5}}
-{"func": "_error_result", "in": {"error": "x", "tool_calls_made": 0, "duration": 0.1, "user_summary": "sum"}}
-{"func": "_error_result", "in": {"error": "back\\slash", "tool_calls_made": 3, "duration": 10.25}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "RuntimeError", "message": "boom"}, "exec_start": 0, "tool_calls_made": 0, "io": {"time.monotonic": 1.25, "logger.error": null, "error_result": "ERRSTR"}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "ValueError", "message": "bad"}, "exec_start": 1.0, "tool_calls_made": 3, "io": {"time.monotonic": 3.5, "logger.error": null, "error_result": "ERR2"}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "RuntimeError", "message": "boom"}, "exec_start": 0, "tool_calls_made": 0, "io": {"time.monotonic": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "RuntimeError", "message": "boom"}, "exec_start": 0, "tool_calls_made": 0, "io": {"time.monotonic": 1.25, "logger.error": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "RuntimeError", "message": "boom"}, "exec_start": 0, "tool_calls_made": 0, "io": {"time.monotonic": 1.25, "logger.error": null, "error_result": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "KeyboardInterrupt", "message": "ki"}, "exec_start": 0, "tool_calls_made": 2, "io": {"time.monotonic": 2.5, "logger.error": null, "error_result": "ERRKI"}}}
-{"func": "_remote_failure", "in": {"exc": {"__raise__": "RuntimeError", "message": "boom"}, "exec_start": 0, "tool_calls_made": 0, "io": {}}}
-{"func": "_remote_result", "in": {"status": "success", "raw_stdout": "out", "exec_start": 0, "fields": {"exit_code": 0}, "kernel": null, "env": null, "io": {"clean_output": [["clean", {"stdout_truncated": false}]], "time.monotonic": 1.25}}}
-{"func": "_remote_result", "in": {"status": "success", "raw_stdout": "out", "exec_start": 0, "fields": {"exit_code": 0}, "kernel": {"remote": true}, "env": null, "io": {"clean_output": [["clean", {"stdout_truncated": false}]], "time.monotonic": 2.5}}}
-{"func": "_remote_result", "in": {"status": "error", "raw_stdout": "out", "exec_start": 0, "fields": {"tool_calls_made": 2, "exit_code": 1}, "kernel": null, "env": null, "io": {"clean_output": [["clean", {"stdout_truncated": true, "warning": "w"}]], "time.monotonic": 0.5}}}
-{"func": "_remote_result", "in": {"status": "success", "raw_stdout": "out", "exec_start": 0, "fields": {}, "kernel": null, "env": {"k": 1}, "io": {"clean_output": [["clean", {}]], "time.monotonic": 1.25}}}
-{"func": "_remote_result", "in": {"status": "success", "raw_stdout": "out", "exec_start": 0, "fields": {}, "kernel": null, "env": null, "io": {"clean_output": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_result", "in": {"status": "success", "raw_stdout": "out", "exec_start": 0, "fields": {}, "kernel": null, "env": null, "io": {"clean_output": [["clean", {}]], "time.monotonic": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_result", "in": {"status": "timeout", "raw_stdout": "partial", "exec_start": 1.0, "fields": {"exit_code": 124}, "kernel": null, "env": null, "io": {"clean_output": [["partial", {"stdout_truncated": false}]], "time.monotonic": 301.25}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"output": "out", "status": "timeout"}}, "timeout_msg": "T", "io": {"with_timeout_notice": "out\n\n⏰ T"}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"output": ""}}, "timeout_msg": "T", "io": {"with_timeout_notice": "⏰ T"}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"output": "out", "status": "timeout"}}, "timeout_msg": "T", "io": {"with_timeout_notice": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"output": null}}, "timeout_msg": "T", "io": {"with_timeout_notice": "⏰ T"}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"status": "x"}}, "timeout_msg": "T", "io": {}}}
-{"func": "_apply_timeout", "in": {"state": {"result": {"output": "out"}}, "timeout_msg": "T", "io": {}}}
-{"func": "_private_dirs_cmd", "in": {"root": "/tmp/x", "subdirs": []}}
-{"func": "_private_dirs_cmd", "in": {"root": "/tmp/x", "subdirs": ["/tmp/x/rpc"]}}
-{"func": "_private_dirs_cmd", "in": {"root": "/tmp/a b", "subdirs": []}}
-{"func": "_private_dirs_cmd", "in": {"root": "/tmp/x", "subdirs": ["/tmp/x/a", "/tmp/x/b"]}}
-{"func": "_private_dirs_cmd", "in": {"root": "rel", "subdirs": ["rel/sub"]}}
-{"func": "_private_dirs_cmd", "in": {"root": "/tmp/x", "subdirs": ["/tmp/x/rpc", "/tmp/x/out"]}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"returncode": 0, "output": "ok"}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"returncode": 1, "output": "err"}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"output": "no rc"}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"returncode": 0, "output": null}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {"stdin_data": "x"}, "io": {"env.execute": {"returncode": 0, "output": "ok"}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {"env.execute": {"returncode": 2, "output": "bad"}}}}
-{"func": "_execute_checked", "in": {"cmd": "ls", "what": "setup", "timeout": 10, "kwargs": {}, "io": {}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": false, "timeout": 30, "check": false, "io": {"env.execute": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": true, "timeout": 30, "check": false, "io": {"env.execute": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": false, "timeout": 30, "check": true, "io": {"execute_checked": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": true, "timeout": 60, "check": true, "io": {"execute_checked": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": false, "timeout": 30, "check": false, "io": {"env.execute": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "", "atomic": false, "timeout": 30, "check": false, "io": {"env.execute": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/a b", "content": "x", "atomic": false, "timeout": 30, "check": false, "io": {"env.execute": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "café", "atomic": false, "timeout": 30, "check": false, "io": {"env.execute": {"returncode": 0}}}}
-{"func": "_remote_write", "in": {"remote_path": "/tmp/f", "content": "hi", "atomic": false, "timeout": 30, "check": true, "io": {}}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": "abc"}, "rpc_token": "abc"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": "abc"}, "rpc_token": "xyz"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": "abc"}, "rpc_token": ""}}
-{"func": "_rpc_token_ok", "in": {"request": {}, "rpc_token": "abc"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": null}, "rpc_token": "abc"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": ""}, "rpc_token": "abc"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": 123}, "rpc_token": "123"}}
-{"func": "_rpc_token_ok", "in": {"request": {"token": "abc"}, "rpc_token": "abc"}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"boom\"}", "io": {"json_loads": {"error": "boom"}}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"\"}", "io": {"json_loads": {"error": ""}}}}
-{"func": "_result_error", "in": {"result": "not json", "io": {}}}
-{"func": "_result_error", "in": {"result": "{\"x\":1}", "io": {}}}
-{"func": "_result_error", "in": {"result": 123, "io": {}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"boom\"}", "io": {"json_loads": {"__script__": true, "ret": null, "raise": {"type": "ValueError", "message": "bad value"}}}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"boom\"}", "io": {"json_loads": {"__script__": true, "ret": null, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"boom\"}", "io": {"json_loads": [1, 2]}}}
-{"func": "_result_error", "in": {"result": "{\"error\":{\"a\":1}}", "io": {"json_loads": {"error": {"a": 1}}}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}", "io": {"json_loads": {"error": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}}}}
-{"func": "_result_error", "in": {"result": "{\"error\":\"x\"}", "io": {}}}
-{"func": "_result_error", "in": {"result": null, "io": {}}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a", "error": "e1"}, {"tool": "b"}], "start": 0}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a", "error": "e1"}, {"tool": "b", "error": "e2"}], "start": 1}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [], "start": 0}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "t0", "error": "e0"}, {"tool": "t1", "error": "e1"}, {"tool": "t2", "error": "e2"}, {"tool": "t3", "error": "e3"}, {"tool": "t4", "error": "e4"}, {"tool": "t5", "error": "e5"}], "start": 0}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a", "error": ""}], "start": 0}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a"}], "start": 0}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a", "error": "e"}], "start": 2}}
-{"func": "tool_errors_since", "in": {"tool_call_log": [{"tool": "a", "error": "e"}, {"tool": "b", "error": ""}, {"tool": "c", "error": "e3"}], "start": 0}}
+{"func":"is_secret_env_name","in":{"name":"MY_TOKEN"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"PATH"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"OPENAI_API_KEY"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"HOME"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"my_password"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"BYPASS_CACHE"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"HERMES_WEBHOOK_URL"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":""},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"AUTH_HEADER"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"COMPASS_DIR"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"AWS_SECRET_ACCESS_KEY"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"LANG"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"GITHUB_CREDS"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"is_secret_env_name","in":{"name":"DSN_URL"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{}},"key":"p1","value":true},"out":{"ret":null,"trace":[],"state":{"cache":{"p1":true}}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{"k0":0,"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30}},"key":"new","value":false},"out":{"ret":null,"trace":[],"state":{"cache":{"k0":0,"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"new":false}}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{"k0":0,"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31}},"key":"new","value":"v"},"out":{"ret":null,"trace":[],"state":{"cache":{"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31,"new":"v"}}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{"k0":0,"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31}},"key":"k0","value":"updated"},"out":{"ret":null,"trace":[],"state":{"cache":{"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31,"k0":"updated"}}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{"a":1}},"key":"b","value":null},"out":{"ret":null,"trace":[],"state":{"cache":{"a":1,"b":null}}}}
+{"func":"_cache_probe_result","in":{"state":{"cache":{"k0":0,"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31,"k32":32}},"key":"new","value":1},"out":{"ret":null,"trace":[],"state":{"cache":{"k1":1,"k2":2,"k3":3,"k4":4,"k5":5,"k6":6,"k7":7,"k8":8,"k9":9,"k10":10,"k11":11,"k12":12,"k13":13,"k14":14,"k15":15,"k16":16,"k17":17,"k18":18,"k19":19,"k20":20,"k21":21,"k22":22,"k23":23,"k24":24,"k25":25,"k26":26,"k27":27,"k28":28,"k29":29,"k30":30,"k31":31,"k32":32,"new":1}}}}
+{"func":"_cache_probe_result","in":{"state":{},"key":"solo","value":{"x":1}},"out":{"ret":null,"trace":[],"state":{"cache":{"solo":{"x":1}}}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":null},"out":{"ret":["patch","read_file","search_files","terminal","web_extract","web_search","write_file"],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":[]},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":["read_file","terminal"]},"out":{"ret":["read_file","terminal"],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":["read_file","bogus"]},"out":{"ret":["read_file"],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":["web_search","web_extract","read_file","write_file","search_files","patch","terminal"]},"out":{"ret":["patch","read_file","search_files","terminal","web_extract","web_search","write_file"],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":["bogus"]},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"_sandbox_tools_for","in":{"enabled_tools":["read_file","read_file","patch"]},"out":{"ret":["patch","read_file"],"trace":[],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"json_parse"},"enabled_tools":null},"out":{"ret":"Import helpers with `from hermes_tools import json_parse`. If that import failed, the generated module may be stale or another hermes_tools may be first on sys.path. Check hermes_tools.__file__ and retry with reset=true.","trace":[],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"shell_quote"},"enabled_tools":[]},"out":{"ret":"Import helpers with `from hermes_tools import shell_quote`. If that import failed, the generated module may be stale or another hermes_tools may be first on sys.path. Check hermes_tools.__file__ and retry with reset=true.","trace":[],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"retry"},"enabled_tools":["read_file"]},"out":{"ret":"Import helpers with `from hermes_tools import retry`. If that import failed, the generated module may be stale or another hermes_tools may be first on sys.path. Check hermes_tools.__file__ and retry with reset=true.","trace":[],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"bogus"},"enabled_tools":null,"io":{"sandbox_tools_for":[["web_search","web_extract","read_file","write_file","search_files","patch","terminal"]]}},"out":{"ret":"'bogus' is not available inside the execute_code sandbox. Importable tools here: patch, read_file, search_files, terminal, web_extract, web_search, write_file. For anything else, use the normal tool call instead of execute_code.","trace":[{"name":"sandbox_tools_for","args":{"enabled_tools":null}}],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"bogus"},"enabled_tools":[],"io":{"sandbox_tools_for":[[]]}},"out":{"ret":"'bogus' is not available inside the execute_code sandbox. Importable tools here: none. For anything else, use the normal tool call instead of execute_code.","trace":[{"name":"sandbox_tools_for","args":{"enabled_tools":[]}}],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"read_file"},"enabled_tools":["read_file","terminal"],"io":{"sandbox_tools_for":[["terminal","read_file"]]}},"out":{"ret":"'read_file' is not available inside the execute_code sandbox. Importable tools here: read_file, terminal. For anything else, use the normal tool call instead of execute_code.","trace":[{"name":"sandbox_tools_for","args":{"enabled_tools":["read_file","terminal"]}}],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"bogus"},"enabled_tools":null,"io":{"sandbox_tools_for":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"sandbox_tools_for","args":{"enabled_tools":null}}],"state":{}}}
+{"func":"_missing_hermes_tools_import_hint","in":{"m":{"group1":"x"},"enabled_tools":null,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for sandbox_tools_for"},"trace":[{"name":"sandbox_tools_for","args":{"enabled_tools":null}}],"state":{}}}
+{"func":"json_parse","in":{"text":"{\"a\":1}","io":{"json_loads":{"a":1}}},"out":{"ret":{"a":1},"trace":[{"name":"json_loads","args":{"text":"{\"a\":1}","strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":"﻿{\"a\":1}","io":{"json_loads":{"a":1}}},"out":{"ret":{"a":1},"trace":[{"name":"json_loads","args":{"text":"{\"a\":1}","strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":null,"io":{"json_loads":null}},"out":{"ret":null,"trace":[{"name":"json_loads","args":{"text":null,"strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":123,"io":{"json_loads":{"x":1}}},"out":{"ret":{"x":1},"trace":[{"name":"json_loads","args":{"text":123,"strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":"bad","io":{"json_loads":{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}}}},"out":{"ret":{"__raise__":"ValueError","message":"bad value"},"trace":[{"name":"json_loads","args":{"text":"bad","strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":"x","io":{"json_loads":{"__script__":true,"ret":null,"raise":{"type":"KeyboardInterrupt","message":"interrupted"}}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"interrupted"},"trace":[{"name":"json_loads","args":{"text":"x","strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":"x","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for json_loads"},"trace":[{"name":"json_loads","args":{"text":"x","strict":false}}],"state":{}}}
+{"func":"json_parse","in":{"text":"﻿","io":{"json_loads":""}},"out":{"ret":"","trace":[{"name":"json_loads","args":{"text":"","strict":false}}],"state":{}}}
+{"func":"shell_quote","in":{"s":""},"out":{"ret":"''","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"abc"},"out":{"ret":"abc","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a b"},"out":{"ret":"'a b'","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a'b"},"out":{"ret":"'a'\"'\"'b'","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"/path/to"},"out":{"ret":"/path/to","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a$b"},"out":{"ret":"'a$b'","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"say \"hi\""},"out":{"ret":"'say \"hi\"'","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a=b"},"out":{"ret":"a=b","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a\tb"},"out":{"ret":"'a\tb'","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"ABC_123"},"out":{"ret":"ABC_123","trace":[],"state":{}}}
+{"func":"shell_quote","in":{"s":"a|b"},"out":{"ret":"'a|b'","trace":[],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[42]}},"out":{"ret":42,"trace":[{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},42],"time.sleep":[null]}},"out":{"ret":42,"trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":2}},{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}}],"time.sleep":[null,null]}},"out":{"ret":{"__raise__":"ValueError","message":"bad value"},"trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":2}},{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":4}},{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"KeyboardInterrupt","message":"interrupted"}}]}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"interrupted"},"trace":[{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"SystemExit","message":"exit"}}]}},"out":{"ret":{"__raise__":"SystemExit","message":"exit"},"trace":[{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":1,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}}]}},"out":{"ret":{"__raise__":"ValueError","message":"bad value"},"trace":[{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":0,"delay":2,"io":{}},"out":{"ret":{"__raise__":"TypeError","message":"exceptions must derive from BaseException"},"trace":[],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":0.5,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},"ok"],"time.sleep":[null]}},"out":{"ret":"ok","trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":0.5}},{"name":"fn","args":{}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}],"time.sleep":[null]}},"out":{"ret":{"__raise__":"RuntimeError","message":"script exhausted for time.sleep"},"trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":2}},{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":4}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":3,"delay":2,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for time.sleep"},"trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":2}}],"state":{}}}
+{"func":"retry","in":{"max_attempts":2,"delay":1,"io":{"fn":[{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}},{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}}],"time.sleep":[null]}},"out":{"ret":{"__raise__":"ValueError","message":"bad value"},"trace":[{"name":"fn","args":{}},{"name":"time.sleep","args":{"seconds":1}},{"name":"fn","args":{}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"x","io":{"strip_ansi":"s","redact_code_output":"r"}},"out":{"ret":"r","trace":[{"name":"strip_ansi","args":{"text":"x"}},{"name":"redact_code_output","args":{"text":"s"}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"","io":{"strip_ansi":"","redact_code_output":""}},"out":{"ret":"","trace":[{"name":"strip_ansi","args":{"text":""}},{"name":"redact_code_output","args":{"text":""}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"x","io":{"strip_ansi":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"strip_ansi","args":{"text":"x"}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"x","io":{"strip_ansi":"s","redact_code_output":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"strip_ansi","args":{"text":"x"}},{"name":"redact_code_output","args":{"text":"s"}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"x","io":{"strip_ansi":{"__script__":true,"ret":null,"raise":{"type":"KeyboardInterrupt","message":"interrupted"}}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"interrupted"},"trace":[{"name":"strip_ansi","args":{"text":"x"}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"x","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for strip_ansi"},"trace":[{"name":"strip_ansi","args":{"text":"x"}}],"state":{}}}
+{"func":"_sanitize_output_text","in":{"text":"abc","io":{"strip_ansi":"ABC","redact_code_output":"REDACTED"}},"out":{"ret":"REDACTED","trace":[{"name":"strip_ansi","args":{"text":"abc"}},{"name":"redact_code_output","args":{"text":"ABC"}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":null,"io":{"sanitize_output_text":"san","truncate_stdout_text":[["clean",{"stdout_truncated":false}]]}},"out":{"ret":["clean",{"stdout_truncated":false}],"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}},{"name":"truncate_stdout_text","args":{"stdout_text":"san","env":null}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":{"k":1},"io":{"sanitize_output_text":"san","truncate_stdout_text":[["clean",{"stdout_truncated":true,"warning":"w"}]]}},"out":{"ret":["clean",{"stdout_truncated":true,"warning":"w"}],"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}},{"name":"truncate_stdout_text","args":{"stdout_text":"san","env":{"k":1}}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":null,"io":{"sanitize_output_text":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":null,"io":{"sanitize_output_text":"san","truncate_stdout_text":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}},{"name":"truncate_stdout_text","args":{"stdout_text":"san","env":null}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"","env":null,"io":{"sanitize_output_text":"","truncate_stdout_text":[["",{"stdout_bytes_total":0}]]}},"out":{"ret":["",{"stdout_bytes_total":0}],"trace":[{"name":"sanitize_output_text","args":{"text":""}},{"name":"truncate_stdout_text","args":{"stdout_text":"","env":null}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":null,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for sanitize_output_text"},"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}}],"state":{}}}
+{"func":"_clean_output","in":{"stdout_text":"raw","env":null,"io":{"sanitize_output_text":"san","truncate_stdout_text":{"__script__":true,"ret":null,"raise":{"type":"KeyboardInterrupt","message":"interrupted"}}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"interrupted"},"trace":[{"name":"sanitize_output_text","args":{"text":"raw"}},{"name":"truncate_stdout_text","args":{"stdout_text":"san","env":null}}],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"out","timeout_msg":"T"},"out":{"ret":"out\n\n⏰ T","trace":[],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"","timeout_msg":"T"},"out":{"ret":"⏰ T","trace":[],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"line1\nline2","timeout_msg":"msg"},"out":{"ret":"line1\nline2\n\n⏰ msg","trace":[],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"out","timeout_msg":""},"out":{"ret":"out\n\n⏰ ","trace":[],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"","timeout_msg":""},"out":{"ret":"⏰ ","trace":[],"state":{}}}
+{"func":"_with_timeout_notice","in":{"stdout_text":"x","timeout_msg":"timed out after 300s"},"out":{"ret":"x\n\n⏰ timed out after 300s","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"boom","tool_calls_made":0,"duration":1.25},"out":{"ret":"{\"status\": \"error\", \"error\": \"boom\", \"tool_calls_made\": 0, \"duration_seconds\": 1.25}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"x","tool_calls_made":5,"duration":0.10000000000000001,"user_summary":"s"},"out":{"ret":"{\"status\": \"error\", \"error\": \"x\", \"tool_calls_made\": 5, \"duration_seconds\": 0.1, \"user_summary\": \"s\"}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"x","tool_calls_made":2,"duration":2.5,"user_summary":null},"out":{"ret":"{\"status\": \"error\", \"error\": \"x\", \"tool_calls_made\": 2, \"duration_seconds\": 2.5}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"x","tool_calls_made":0,"duration":0.33000000000000002,"user_summary":""},"out":{"ret":"{\"status\": \"error\", \"error\": \"x\", \"tool_calls_made\": 0, \"duration_seconds\": 0.33}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"q\"uote","tool_calls_made":1,"duration":1.5},"out":{"ret":"{\"status\": \"error\", \"error\": \"q\\\"uote\", \"tool_calls_made\": 1, \"duration_seconds\": 1.5}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"x","tool_calls_made":0,"duration":0.10000000000000001,"user_summary":"sum"},"out":{"ret":"{\"status\": \"error\", \"error\": \"x\", \"tool_calls_made\": 0, \"duration_seconds\": 0.1, \"user_summary\": \"sum\"}","trace":[],"state":{}}}
+{"func":"_error_result","in":{"error":"back\\slash","tool_calls_made":3,"duration":10.25},"out":{"ret":"{\"status\": \"error\", \"error\": \"back\\\\slash\", \"tool_calls_made\": 3, \"duration_seconds\": 10.25}","trace":[],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"RuntimeError","message":"boom"},"exec_start":0,"tool_calls_made":0,"io":{"time.monotonic":1.25,"logger.error":null,"error_result":"ERRSTR"}},"out":{"ret":"ERRSTR","trace":[{"name":"time.monotonic","args":{}},{"name":"logger.error","args":{"fmt":"execute_code remote failed after %ss with %d tool calls: %s: %s","args":[1.25,0,"RuntimeError","boom"],"exc_info":true}},{"name":"error_result","args":{"error":"boom","tool_calls_made":0,"duration":1.25,"user_summary":null}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"ValueError","message":"bad"},"exec_start":1,"tool_calls_made":3,"io":{"time.monotonic":3.5,"logger.error":null,"error_result":"ERR2"}},"out":{"ret":"ERR2","trace":[{"name":"time.monotonic","args":{}},{"name":"logger.error","args":{"fmt":"execute_code remote failed after %ss with %d tool calls: %s: %s","args":[2.5,3,"ValueError","bad"],"exc_info":true}},{"name":"error_result","args":{"error":"bad","tool_calls_made":3,"duration":2.5,"user_summary":null}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"RuntimeError","message":"boom"},"exec_start":0,"tool_calls_made":0,"io":{"time.monotonic":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"RuntimeError","message":"boom"},"exec_start":0,"tool_calls_made":0,"io":{"time.monotonic":1.25,"logger.error":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"time.monotonic","args":{}},{"name":"logger.error","args":{"fmt":"execute_code remote failed after %ss with %d tool calls: %s: %s","args":[1.25,0,"RuntimeError","boom"],"exc_info":true}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"RuntimeError","message":"boom"},"exec_start":0,"tool_calls_made":0,"io":{"time.monotonic":1.25,"logger.error":null,"error_result":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"time.monotonic","args":{}},{"name":"logger.error","args":{"fmt":"execute_code remote failed after %ss with %d tool calls: %s: %s","args":[1.25,0,"RuntimeError","boom"],"exc_info":true}},{"name":"error_result","args":{"error":"boom","tool_calls_made":0,"duration":1.25,"user_summary":null}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"KeyboardInterrupt","message":"ki"},"exec_start":0,"tool_calls_made":2,"io":{"time.monotonic":2.5,"logger.error":null,"error_result":"ERRKI"}},"out":{"ret":"ERRKI","trace":[{"name":"time.monotonic","args":{}},{"name":"logger.error","args":{"fmt":"execute_code remote failed after %ss with %d tool calls: %s: %s","args":[2.5,2,"KeyboardInterrupt","ki"],"exc_info":true}},{"name":"error_result","args":{"error":"ki","tool_calls_made":2,"duration":2.5,"user_summary":null}}],"state":{}}}
+{"func":"_remote_failure","in":{"exc":{"__raise__":"RuntimeError","message":"boom"},"exec_start":0,"tool_calls_made":0,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for time.monotonic"},"trace":[{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"success","raw_stdout":"out","exec_start":0,"fields":{"exit_code":0},"kernel":null,"env":null,"io":{"clean_output":[["clean",{"stdout_truncated":false}]],"time.monotonic":1.25}},"out":{"ret":{"status":"success","output":"clean","exit_code":0,"duration_seconds":1.25,"stdout_truncated":false},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":null}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"success","raw_stdout":"out","exec_start":0,"fields":{"exit_code":0},"kernel":{"remote":true},"env":null,"io":{"clean_output":[["clean",{"stdout_truncated":false}]],"time.monotonic":2.5}},"out":{"ret":{"status":"success","output":"clean","exit_code":0,"duration_seconds":2.5,"kernel":{"remote":true},"stdout_truncated":false},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":null}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"error","raw_stdout":"out","exec_start":0,"fields":{"tool_calls_made":2,"exit_code":1},"kernel":null,"env":null,"io":{"clean_output":[["clean",{"stdout_truncated":true,"warning":"w"}]],"time.monotonic":0.5}},"out":{"ret":{"status":"error","output":"clean","tool_calls_made":2,"exit_code":1,"duration_seconds":0.5,"stdout_truncated":true,"warning":"w"},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":null}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"success","raw_stdout":"out","exec_start":0,"fields":{},"kernel":null,"env":{"k":1},"io":{"clean_output":[["clean",{}]],"time.monotonic":1.25}},"out":{"ret":{"status":"success","output":"clean","duration_seconds":1.25},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":{"k":1}}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"success","raw_stdout":"out","exec_start":0,"fields":{},"kernel":null,"env":null,"io":{"clean_output":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":null}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"success","raw_stdout":"out","exec_start":0,"fields":{},"kernel":null,"env":null,"io":{"clean_output":[["clean",{}]],"time.monotonic":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"clean_output","args":{"stdout_text":"out","env":null}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_remote_result","in":{"status":"timeout","raw_stdout":"partial","exec_start":1,"fields":{"exit_code":124},"kernel":null,"env":null,"io":{"clean_output":[["partial",{"stdout_truncated":false}]],"time.monotonic":301.25}},"out":{"ret":{"status":"timeout","output":"partial","exit_code":124,"duration_seconds":300.25,"stdout_truncated":false},"trace":[{"name":"clean_output","args":{"stdout_text":"partial","env":null}},{"name":"time.monotonic","args":{}}],"state":{}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"output":"out","status":"timeout"}},"timeout_msg":"T","io":{"with_timeout_notice":"out\n\n⏰ T"}},"out":{"ret":null,"trace":[{"name":"with_timeout_notice","args":{"stdout_text":"out","timeout_msg":"T"}}],"state":{"result":{"output":"out\n\n⏰ T","status":"timeout","error":"T"}}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"output":""}},"timeout_msg":"T","io":{"with_timeout_notice":"⏰ T"}},"out":{"ret":null,"trace":[{"name":"with_timeout_notice","args":{"stdout_text":"","timeout_msg":"T"}}],"state":{"result":{"output":"⏰ T","error":"T"}}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"output":"out","status":"timeout"}},"timeout_msg":"T","io":{"with_timeout_notice":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"with_timeout_notice","args":{"stdout_text":"out","timeout_msg":"T"}}],"state":{"result":{"output":"out","status":"timeout","error":"T"}}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"output":null}},"timeout_msg":"T","io":{"with_timeout_notice":"⏰ T"}},"out":{"ret":null,"trace":[{"name":"with_timeout_notice","args":{"stdout_text":null,"timeout_msg":"T"}}],"state":{"result":{"output":"⏰ T","error":"T"}}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"status":"x"}},"timeout_msg":"T","io":{}},"out":{"ret":{"__raise__":"KeyError","message":"'output'"},"trace":[],"state":{"result":{"status":"x","error":"T"}}}}
+{"func":"_apply_timeout","in":{"state":{"result":{"output":"out"}},"timeout_msg":"T","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for with_timeout_notice"},"trace":[{"name":"with_timeout_notice","args":{"stdout_text":"out","timeout_msg":"T"}}],"state":{"result":{"output":"out","error":"T"}}}}
+{"func":"_private_dirs_cmd","in":{"root":"/tmp/x","subdirs":[]},"out":{"ret":"umask 077 && mkdir -p /tmp/x && chmod 700 /tmp/x","trace":[],"state":{}}}
+{"func":"_private_dirs_cmd","in":{"root":"/tmp/x","subdirs":["/tmp/x/rpc"]},"out":{"ret":"umask 077 && mkdir -p /tmp/x/rpc && chmod 700 /tmp/x /tmp/x/rpc","trace":[],"state":{}}}
+{"func":"_private_dirs_cmd","in":{"root":"/tmp/a b","subdirs":[]},"out":{"ret":"umask 077 && mkdir -p '/tmp/a b' && chmod 700 '/tmp/a b'","trace":[],"state":{}}}
+{"func":"_private_dirs_cmd","in":{"root":"/tmp/x","subdirs":["/tmp/x/a","/tmp/x/b"]},"out":{"ret":"umask 077 && mkdir -p /tmp/x/a /tmp/x/b && chmod 700 /tmp/x /tmp/x/a /tmp/x/b","trace":[],"state":{}}}
+{"func":"_private_dirs_cmd","in":{"root":"rel","subdirs":["rel/sub"]},"out":{"ret":"umask 077 && mkdir -p rel/sub && chmod 700 rel rel/sub","trace":[],"state":{}}}
+{"func":"_private_dirs_cmd","in":{"root":"/tmp/x","subdirs":["/tmp/x/rpc","/tmp/x/out"]},"out":{"ret":"umask 077 && mkdir -p /tmp/x/rpc /tmp/x/out && chmod 700 /tmp/x /tmp/x/rpc /tmp/x/out","trace":[],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"returncode":0,"output":"ok"}}},"out":{"ret":{"returncode":0,"output":"ok"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"returncode":1,"output":"err"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"setup failed: 'err'"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"output":"no rc"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"setup failed: 'no rc'"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"returncode":0,"output":null}}},"out":{"ret":{"returncode":0,"output":null},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{"stdin_data":"x"},"io":{"env.execute":{"returncode":0,"output":"ok"}}},"out":{"ret":{"returncode":0,"output":"ok"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10,"stdin_data":"x"}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{"env.execute":{"returncode":2,"output":"bad"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"setup failed: 'bad'"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_execute_checked","in":{"cmd":"ls","what":"setup","timeout":10,"kwargs":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for env.execute"},"trace":[{"name":"env.execute","args":{"cmd":"ls","cwd":"/","timeout":10}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":false,"timeout":30,"check":false,"io":{"env.execute":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > /tmp/f","cwd":"/","timeout":30,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":true,"timeout":30,"check":false,"io":{"env.execute":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > /tmp/f.tmp && mv -f /tmp/f.tmp /tmp/f","cwd":"/","timeout":30,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":false,"timeout":30,"check":true,"io":{"execute_checked":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"execute_checked","args":{"cmd":"umask 077 && base64 -d > /tmp/f","what":"remote file ship for '/tmp/f'","timeout":30,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":true,"timeout":60,"check":true,"io":{"execute_checked":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"execute_checked","args":{"cmd":"umask 077 && base64 -d > /tmp/f.tmp && mv -f /tmp/f.tmp /tmp/f","what":"remote file ship for '/tmp/f'","timeout":60,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":false,"timeout":30,"check":false,"io":{"env.execute":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > /tmp/f","cwd":"/","timeout":30,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"","atomic":false,"timeout":30,"check":false,"io":{"env.execute":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > /tmp/f","cwd":"/","timeout":30,"stdin_data":""}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/a b","content":"x","atomic":false,"timeout":30,"check":false,"io":{"env.execute":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > '/tmp/a b'","cwd":"/","timeout":30,"stdin_data":"eA=="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"café","atomic":false,"timeout":30,"check":false,"io":{"env.execute":{"returncode":0}}},"out":{"ret":{"returncode":0},"trace":[{"name":"env.execute","args":{"cmd":"umask 077 && base64 -d > /tmp/f","cwd":"/","timeout":30,"stdin_data":"Y2Fmw6k="}}],"state":{}}}
+{"func":"_remote_write","in":{"remote_path":"/tmp/f","content":"hi","atomic":false,"timeout":30,"check":true,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for execute_checked"},"trace":[{"name":"execute_checked","args":{"cmd":"umask 077 && base64 -d > /tmp/f","what":"remote file ship for '/tmp/f'","timeout":30,"stdin_data":"aGk="}}],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":"abc"},"rpc_token":"abc"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":"abc"},"rpc_token":"xyz"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":"abc"},"rpc_token":""},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{},"rpc_token":"abc"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":null},"rpc_token":"abc"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":""},"rpc_token":"abc"},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":123},"rpc_token":"123"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_rpc_token_ok","in":{"request":{"token":"abc"},"rpc_token":"abc"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"boom\"}","io":{"json_loads":{"error":"boom"}}},"out":{"ret":"boom","trace":[{"name":"json_loads","args":{"text":"{\"error\":\"boom\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"\"}","io":{"json_loads":{"error":""}}},"out":{"ret":"","trace":[{"name":"json_loads","args":{"text":"{\"error\":\"\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"not json","io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"x\":1}","io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_result_error","in":{"result":123,"io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"boom\"}","io":{"json_loads":{"__script__":true,"ret":null,"raise":{"type":"ValueError","message":"bad value"}}}},"out":{"ret":"","trace":[{"name":"json_loads","args":{"text":"{\"error\":\"boom\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"boom\"}","io":{"json_loads":{"__script__":true,"ret":null,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"json_loads","args":{"text":"{\"error\":\"boom\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"boom\"}","io":{"json_loads":[1,2]}},"out":{"ret":"","trace":[{"name":"json_loads","args":{"text":"{\"error\":\"boom\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":{\"a\":1}}","io":{"json_loads":{"error":{"a":1}}}},"out":{"ret":"{'a': 1}","trace":[{"name":"json_loads","args":{"text":"{\"error\":{\"a\":1}}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}","io":{"json_loads":{"error":"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}}},"out":{"ret":"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz","trace":[{"name":"json_loads","args":{"text":"{\"error\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":"{\"error\":\"x\"}","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for json_loads"},"trace":[{"name":"json_loads","args":{"text":"{\"error\":\"x\"}","strict":true}}],"state":{}}}
+{"func":"_result_error","in":{"result":null,"io":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b"}],"start":0},"out":{"ret":[{"tool":"a","error":"e1"}],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":"e2"}],"start":1},"out":{"ret":[{"tool":"b","error":"e2"}],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[],"start":0},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"t0","error":"e0"},{"tool":"t1","error":"e1"},{"tool":"t2","error":"e2"},{"tool":"t3","error":"e3"},{"tool":"t4","error":"e4"},{"tool":"t5","error":"e5"}],"start":0},"out":{"ret":[{"tool":"t0","error":"e0"},{"tool":"t1","error":"e1"},{"tool":"t2","error":"e2"},{"tool":"t3","error":"e3"},{"tool":"t4","error":"e4"}],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a","error":""}],"start":0},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a"}],"start":0},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a","error":"e"}],"start":2},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"tool_errors_since","in":{"tool_call_log":[{"tool":"a","error":"e"},{"tool":"b","error":""},{"tool":"c","error":"e3"}],"start":0},"out":{"ret":[{"tool":"a","error":"e"},{"tool":"c","error":"e3"}],"trace":[],"state":{}}}

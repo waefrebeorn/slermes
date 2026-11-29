@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"DASHBOARD_CARD":{"dashboard_description":"Connect Hermes to Discord DMs, channels, and threads.","dashboard_env_vars":["DISCORD_BOT_TOKEN","DISCORD_ALLOWED_USERS"],"docs_url":"https://discord.com/developers/applications"}}}

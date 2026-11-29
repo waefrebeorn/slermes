@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["BLUEBUBBLES_SERVER_URL","BLUEBUBBLES_PASSWORD"],"AUTHZ":{"allow_all_env":"BLUEBUBBLES_ALLOW_ALL_USERS","allowed_users_env":"BLUEBUBBLES_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"PHYSICAL_ADMIN":"physical_admin","WRITE_PROBE_SKIPPED":"state.db write-health probe skipped: store is held by a live writer and larger than 1 GB (run 'hermes doctor --fix' to probe it)","BROWSE_RECONCILE_BUDGET_S":3,"BROWSE_RECONCILE_PURPOSE":"browse_schema_reconcile"}}

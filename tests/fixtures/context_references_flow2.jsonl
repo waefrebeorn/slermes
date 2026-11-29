@@ -1,87 +1,87 @@
-{"func": "format_reference_value", "in": {"value": "plain", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "simple_path.py", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "with space", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "a(b)", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "x[y]", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "a{b}", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "a<b>", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "say \"hi\"", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "it's", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "`tick`", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "`both'\"`", "seams": {}}}
-{"func": "format_reference_value", "in": {"value": "", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "hello,", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "world.", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "abc?!;", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "(see x)", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "(see x))", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "[a]", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "text}", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "no punctuation", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "a)!", "seams": {}}}
-{"func": "strip_trailing_punctuation", "in": {"value": "((x))", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "`quoted`", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "\"dq\"", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "'sq'", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "bare", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "``", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "a`", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "`a", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "", "seams": {}}}
-{"func": "strip_reference_wrappers", "in": {"value": "x'y'", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "file.py", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "`file.py`", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "\"my file.py\"", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "file.py:10", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "file.py:10-20", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "`a b.py`:5-9", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "dir/file.py:3", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "plain", "seams": {}}}
-{"func": "parse_file_reference_value", "in": {"value": "'quoted.md':7", "seams": {}}}
-{"func": "get_providers", "in": {"providers": {}, "seams": {}}}
-{"func": "get_providers", "in": {"providers": {"issue": {"prefix": "issue"}}, "seams": {}}}
-{"func": "get_providers", "in": {"providers": {"a": {"x": 1}, "b": {"y": 2}}, "seams": {}}}
-{"func": "get_providers", "in": {"providers": {"nil": null}, "seams": {}}}
-{"func": "get_providers", "in": {"seams": {}}}
-{"func": "is_binary_file", "in": {"name": "a.png", "path": "/w/a.png", "seams": {"guess_type": "image/png", "sniff": [137, 80, 78, 71]}}}
-{"func": "is_binary_file", "in": {"name": "a.png", "path": "/w/a.png", "seams": {"guess_type": "image/png", "sniff": [1, 0, 3]}}}
-{"func": "is_binary_file", "in": {"name": "a.py", "path": "/w/a.py", "seams": {"guess_type": "text/x-python", "sniff": [0, 10]}}}
-{"func": "is_binary_file", "in": {"name": "weird.pyc", "path": "/w/weird.pyc", "seams": {"guess_type": "application/octet-stream", "sniff": [1, 2, 3]}}}
-{"func": "is_binary_file", "in": {"name": "a.bin", "path": "/w/a.bin", "seams": {"guess_type": {"__raise__": "SystemExit", "msg": "bye"}, "sniff": [1, 2]}}}
-{"func": "is_binary_file", "in": {"name": "a.bin", "path": "/w/a.bin", "seams": {}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": "/mnt/cache/x"}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": {"__raise__": "RuntimeError", "msg": "no backend"}}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": {"__raise__": "ValueError", "msg": "bad"}}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": {"__raise__": "KeyboardInterrupt", "msg": "stop"}}}}
-{"func": "agent_visible_path", "in": {"path": "/h/x", "seams": {"ensure_bridged": null, "to_cache": {"__raise__": "GeneratorExit", "msg": "g"}}}}
-{"func": "binary_reference_block", "in": {"raw": "@file:img.png", "name": "img.png", "seams": {"guess_type": "image/png", "on_disk": "BLOCK png"}}}
-{"func": "binary_reference_block", "in": {"raw": "@file:x.unknown", "name": "x.unknown", "seams": {"guess_type": null, "on_disk": "BLOCK octet"}}}
-{"func": "binary_reference_block", "in": {"raw": "@file:a.bin", "name": "a.bin", "seams": {"guess_type": "application/octet-stream", "on_disk": {"__raise__": "ValueError", "msg": "stat fail"}}}}
-{"func": "binary_reference_block", "in": {"raw": "@file:a.bin", "name": "a.bin", "seams": {"guess_type": {"__raise__": "SystemExit", "msg": "bye"}, "on_disk": "never"}}}
-{"func": "binary_reference_block", "in": {"raw": "@file:a.bin", "name": "a.bin", "seams": {}}}
-{"func": "file_metadata", "in": {"path": "/w/f.txt", "seams": {"stat": {"size": 42}, "cm_enter": null, "is_binary": false, "read": ["hello\n", "world\n"]}}}
-{"func": "file_metadata", "in": {"path": "/w/f.txt", "seams": {"stat": {"size": 42}, "cm_enter": null, "is_binary": false, "read": "one line"}}}
-{"func": "file_metadata", "in": {"path": "/w/f.txt", "seams": {"stat": {"size": 42}, "cm_enter": null, "is_binary": true, "read": ""}}}
-{"func": "file_metadata", "in": {"path": "/w/big.txt", "seams": {"stat": {"size": 5000000}, "cm_enter": null, "is_binary": false, "read": ""}}}
-{"func": "file_metadata", "in": {"path": "/w/no.txt", "seams": {"stat": {"__raise__": "FileNotFoundError", "msg": "gone"}}}}
-{"func": "file_metadata", "in": {"path": "/w/no.txt", "seams": {"stat": {"__raise__": "PermissionError", "msg": "denied"}}}}
-{"func": "file_metadata", "in": {"path": "/w/no.txt", "seams": {"stat": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "file_metadata", "in": {"path": "/w/live.db", "seams": {"stat": {"size": 7}, "cm_enter": {"__raise__": "LiveConnectionError", "msg": "live"}}}}
-{"func": "file_metadata", "in": {"path": "/w/x.txt", "seams": {"stat": {"size": 7}, "cm_enter": {"__raise__": "RuntimeError", "msg": "unexpected"}}}}
-{"func": "file_metadata", "in": {"path": "/w/x.txt", "seams": {"stat": {"size": 7}, "cm_enter": null, "is_binary": {"__raise__": "ConnectionResetError", "msg": "reset"}}}}
-{"func": "file_metadata", "in": {"path": "/w/x.txt", "seams": {"stat": {"size": 7}, "cm_enter": null, "is_binary": {"__raise__": "UnicodeDecodeError", "msg": "bad"}}}}
-{"func": "file_metadata", "in": {"path": "/w/x.txt", "seams": {"stat": {"size": 7}, "cm_enter": null, "is_binary": false, "read": {"__raise__": "NotADirectoryError", "msg": "nope"}}}}
-{"func": "file_metadata", "in": {"path": "/w/x.txt", "seams": {}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p1", "seams": {}, "state": {"providers": {}, "owners": {}}}}
-{"func": "register_provider", "in": {"prefix": "  ISSUE  ", "is_provider": true, "owner": "p1", "seams": {}, "state": {"providers": {}, "owners": {}}}}
-{"func": "register_provider", "in": {"prefix": "diff", "is_provider": true, "owner": "p1", "seams": {}, "state": {"providers": {}, "owners": {}}}}
-{"func": "register_provider", "in": {"prefix": "", "is_provider": true, "owner": "p1", "seams": {}, "state": {"providers": {}, "owners": {}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": false, "owner": "p1", "seams": {}, "state": {"providers": {}, "owners": {}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p1", "seams": {}, "state": {"providers": {"issue": {"id": 1}}, "owners": {"issue": "p1"}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p2", "reclaim": true, "seams": {}, "state": {"providers": {"issue": {"id": 1}}, "owners": {"issue": "p1"}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p1", "reclaim": true, "seams": {}, "state": {"providers": {"issue": {"id": 1}}, "owners": {"issue": "p1"}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p1", "reclaim": true, "publish": true, "seams": {}, "state": {"providers": {"issue": {"id": 1}}, "owners": {"issue": "p1"}}}}
-{"func": "register_provider", "in": {"prefix": "issue", "is_provider": true, "owner": "p1", "reclaim": true, "publish": true, "publish_changed": true, "seams": {}, "state": {"providers": {"issue": {"id": 1}}, "owners": {"issue": "p1"}}}}
+{"func":"format_reference_value","in":{"value":"plain","seams":{}},"out":{"ret":"plain","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"simple_path.py","seams":{}},"out":{"ret":"simple_path.py","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"with space","seams":{}},"out":{"ret":"`with space`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"a(b)","seams":{}},"out":{"ret":"`a(b)`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"x[y]","seams":{}},"out":{"ret":"`x[y]`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"a{b}","seams":{}},"out":{"ret":"`a{b}`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"a<b>","seams":{}},"out":{"ret":"`a<b>`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"say \"hi\"","seams":{}},"out":{"ret":"`say \"hi\"`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"it's","seams":{}},"out":{"ret":"`it's`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"`tick`","seams":{}},"out":{"ret":"\"`tick`\"","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"`both'\"`","seams":{}},"out":{"ret":"`both'\"`","trace":[],"state":{}}}
+{"func":"format_reference_value","in":{"value":"","seams":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"hello,","seams":{}},"out":{"ret":"hello","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"world.","seams":{}},"out":{"ret":"world","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"abc?!;","seams":{}},"out":{"ret":"abc","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"(see x)","seams":{}},"out":{"ret":"(see x)","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"(see x))","seams":{}},"out":{"ret":"(see x)","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"[a]","seams":{}},"out":{"ret":"[a]","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"text}","seams":{}},"out":{"ret":"text","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"no punctuation","seams":{}},"out":{"ret":"no punctuation","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"a)!","seams":{}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"strip_trailing_punctuation","in":{"value":"((x))","seams":{}},"out":{"ret":"((x))","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"`quoted`","seams":{}},"out":{"ret":"quoted","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"\"dq\"","seams":{}},"out":{"ret":"dq","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"'sq'","seams":{}},"out":{"ret":"sq","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"bare","seams":{}},"out":{"ret":"bare","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"``","seams":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"a`","seams":{}},"out":{"ret":"a`","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"`a","seams":{}},"out":{"ret":"`a","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"","seams":{}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"strip_reference_wrappers","in":{"value":"x'y'","seams":{}},"out":{"ret":"x'y'","trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"file.py","seams":{}},"out":{"ret":["file.py",null,null],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"`file.py`","seams":{}},"out":{"ret":["file.py",null,null],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"\"my file.py\"","seams":{}},"out":{"ret":["my file.py",null,null],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"file.py:10","seams":{}},"out":{"ret":["file.py",10,10],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"file.py:10-20","seams":{}},"out":{"ret":["file.py",10,20],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"`a b.py`:5-9","seams":{}},"out":{"ret":["a b.py",5,9],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"dir/file.py:3","seams":{}},"out":{"ret":["dir/file.py",3,3],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"","seams":{}},"out":{"ret":["",null,null],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"plain","seams":{}},"out":{"ret":["plain",null,null],"trace":[],"state":{}}}
+{"func":"parse_file_reference_value","in":{"value":"'quoted.md':7","seams":{}},"out":{"ret":["quoted.md",7,7],"trace":[],"state":{}}}
+{"func":"get_providers","in":{"providers":{},"seams":{}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"get_providers","in":{"providers":{"issue":{"prefix":"issue"}},"seams":{}},"out":{"ret":{"issue":{"prefix":"issue"}},"trace":[],"state":{}}}
+{"func":"get_providers","in":{"providers":{"a":{"x":1},"b":{"y":2}},"seams":{}},"out":{"ret":{"a":{"x":1},"b":{"y":2}},"trace":[],"state":{}}}
+{"func":"get_providers","in":{"providers":{"nil":null},"seams":{}},"out":{"ret":{"nil":null},"trace":[],"state":{}}}
+{"func":"get_providers","in":{"seams":{}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"is_binary_file","in":{"name":"a.png","path":"/w/a.png","seams":{"guess_type":"image/png","sniff":[137,80,78,71]}},"out":{"ret":true,"trace":[{"ev":"guess_type","args":{"name":"a.png"},"ret":"image/png"}],"state":{}}}
+{"func":"is_binary_file","in":{"name":"a.png","path":"/w/a.png","seams":{"guess_type":"image/png","sniff":[1,0,3]}},"out":{"ret":true,"trace":[{"ev":"guess_type","args":{"name":"a.png"},"ret":"image/png"}],"state":{}}}
+{"func":"is_binary_file","in":{"name":"a.py","path":"/w/a.py","seams":{"guess_type":"text/x-python","sniff":[0,10]}},"out":{"ret":false,"trace":[{"ev":"guess_type","args":{"name":"a.py"},"ret":"text/x-python"},{"ev":"sniff","args":{"path":"/w/a.py"},"ret":0}],"state":{}}}
+{"func":"is_binary_file","in":{"name":"weird.pyc","path":"/w/weird.pyc","seams":{"guess_type":"application/octet-stream","sniff":[1,2,3]}},"out":{"ret":true,"trace":[{"ev":"guess_type","args":{"name":"weird.pyc"},"ret":"application/octet-stream"}],"state":{}}}
+{"func":"is_binary_file","in":{"name":"a.bin","path":"/w/a.bin","seams":{"guess_type":{"__raise__":"SystemExit","msg":"bye"},"sniff":[1,2]}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"guess_type","args":{"name":"a.bin"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"is_binary_file","in":{"name":"a.bin","path":"/w/a.bin","seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: guess_type"},"trace":[{"ev":"guess_type","args":{"name":"a.bin"},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: guess_type"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{}},"out":{"ret":"/h/x","trace":[{"ev":"ensure_bridged","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: ensure_bridged"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":"/mnt/cache/x"}},"out":{"ret":"/mnt/cache/x","trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":"/mnt/cache/x"}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":{"__raise__":"RuntimeError","msg":"no backend"}}},"out":{"ret":"/h/x","trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":{"__raise__":"RuntimeError","msg":"no backend"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":{"__raise__":"ValueError","msg":"bad"}}},"out":{"ret":"/h/x","trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":{"__raise__":"ValueError","msg":"bad"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":{"__raise__":"KeyboardInterrupt","msg":"stop"}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":"stop"},"trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":{"__raise__":"KeyboardInterrupt","msg":"stop"}}],"state":{}}}
+{"func":"agent_visible_path","in":{"path":"/h/x","seams":{"ensure_bridged":null,"to_cache":{"__raise__":"GeneratorExit","msg":"g"}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"g"},"trace":[{"ev":"ensure_bridged","args":{},"ret":null},{"ev":"to_cache","args":{"path":"/h/x"},"ret":{"__raise__":"GeneratorExit","msg":"g"}}],"state":{}}}
+{"func":"binary_reference_block","in":{"raw":"@file:img.png","name":"img.png","seams":{"guess_type":"image/png","on_disk":"BLOCK png"}},"out":{"ret":"BLOCK png","trace":[{"ev":"guess_type","args":{"name":"img.png"},"ret":"image/png"},{"ev":"on_disk","args":{"raw":"@file:img.png","descriptor":"image/png","reason":"binary file, not inlined as text.","guidance":"Use your tools to work with it (read or convert it, extract its text, or view/render it as needed); do not tell the user the file type is unsupported."},"ret":"BLOCK png"}],"state":{}}}
+{"func":"binary_reference_block","in":{"raw":"@file:x.unknown","name":"x.unknown","seams":{"guess_type":null,"on_disk":"BLOCK octet"}},"out":{"ret":"BLOCK octet","trace":[{"ev":"guess_type","args":{"name":"x.unknown"},"ret":null},{"ev":"on_disk","args":{"raw":"@file:x.unknown","descriptor":"application/octet-stream","reason":"binary file, not inlined as text.","guidance":"Use your tools to work with it (read or convert it, extract its text, or view/render it as needed); do not tell the user the file type is unsupported."},"ret":"BLOCK octet"}],"state":{}}}
+{"func":"binary_reference_block","in":{"raw":"@file:a.bin","name":"a.bin","seams":{"guess_type":"application/octet-stream","on_disk":{"__raise__":"ValueError","msg":"stat fail"}}},"out":{"ret":{"__raise__":"ValueError","msg":"stat fail"},"trace":[{"ev":"guess_type","args":{"name":"a.bin"},"ret":"application/octet-stream"},{"ev":"on_disk","args":{"raw":"@file:a.bin","descriptor":"application/octet-stream","reason":"binary file, not inlined as text.","guidance":"Use your tools to work with it (read or convert it, extract its text, or view/render it as needed); do not tell the user the file type is unsupported."},"ret":{"__raise__":"ValueError","msg":"stat fail"}}],"state":{}}}
+{"func":"binary_reference_block","in":{"raw":"@file:a.bin","name":"a.bin","seams":{"guess_type":{"__raise__":"SystemExit","msg":"bye"},"on_disk":"never"}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"guess_type","args":{"name":"a.bin"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"binary_reference_block","in":{"raw":"@file:a.bin","name":"a.bin","seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: guess_type"},"trace":[{"ev":"guess_type","args":{"name":"a.bin"},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: guess_type"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/f.txt","seams":{"stat":{"size":42},"cm_enter":null,"is_binary":false,"read":["hello\n","world\n"]}},"out":{"ret":"2 lines","trace":[{"ev":"stat","args":{"path":"/w/f.txt"},"ret":{"size":42}},{"ev":"cm_enter","args":{"path":"/w/f.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/f.txt"},"ret":false},{"ev":"read","args":{"path":"/w/f.txt"},"ret":"hello\n"}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/f.txt","seams":{"stat":{"size":42},"cm_enter":null,"is_binary":false,"read":"one line"}},"out":{"ret":"1 lines","trace":[{"ev":"stat","args":{"path":"/w/f.txt"},"ret":{"size":42}},{"ev":"cm_enter","args":{"path":"/w/f.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/f.txt"},"ret":false},{"ev":"read","args":{"path":"/w/f.txt"},"ret":"one line"}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/f.txt","seams":{"stat":{"size":42},"cm_enter":null,"is_binary":true,"read":""}},"out":{"ret":"42 bytes","trace":[{"ev":"stat","args":{"path":"/w/f.txt"},"ret":{"size":42}},{"ev":"cm_enter","args":{"path":"/w/f.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/f.txt"},"ret":true}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/big.txt","seams":{"stat":{"size":5000000},"cm_enter":null,"is_binary":false,"read":""}},"out":{"ret":"5000000 bytes","trace":[{"ev":"stat","args":{"path":"/w/big.txt"},"ret":{"size":5000000}},{"ev":"cm_enter","args":{"path":"/w/big.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/big.txt"},"ret":false}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/no.txt","seams":{"stat":{"__raise__":"FileNotFoundError","msg":"gone"}}},"out":{"ret":"unknown size","trace":[{"ev":"stat","args":{"path":"/w/no.txt"},"ret":{"__raise__":"FileNotFoundError","msg":"gone"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/no.txt","seams":{"stat":{"__raise__":"PermissionError","msg":"denied"}}},"out":{"ret":"unknown size","trace":[{"ev":"stat","args":{"path":"/w/no.txt"},"ret":{"__raise__":"PermissionError","msg":"denied"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/no.txt","seams":{"stat":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"stat","args":{"path":"/w/no.txt"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/live.db","seams":{"stat":{"size":7},"cm_enter":{"__raise__":"LiveConnectionError","msg":"live"}}},"out":{"ret":"7 bytes","trace":[{"ev":"stat","args":{"path":"/w/live.db"},"ret":{"size":7}},{"ev":"cm_enter","args":{"path":"/w/live.db","what":"inspect folder entry"},"ret":{"__raise__":"LiveConnectionError","msg":"live"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/x.txt","seams":{"stat":{"size":7},"cm_enter":{"__raise__":"RuntimeError","msg":"unexpected"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"unexpected"},"trace":[{"ev":"stat","args":{"path":"/w/x.txt"},"ret":{"size":7}},{"ev":"cm_enter","args":{"path":"/w/x.txt","what":"inspect folder entry"},"ret":{"__raise__":"RuntimeError","msg":"unexpected"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/x.txt","seams":{"stat":{"size":7},"cm_enter":null,"is_binary":{"__raise__":"ConnectionResetError","msg":"reset"}}},"out":{"ret":"7 bytes","trace":[{"ev":"stat","args":{"path":"/w/x.txt"},"ret":{"size":7}},{"ev":"cm_enter","args":{"path":"/w/x.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/x.txt"},"ret":{"__raise__":"ConnectionResetError","msg":"reset"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/x.txt","seams":{"stat":{"size":7},"cm_enter":null,"is_binary":{"__raise__":"UnicodeDecodeError","msg":"bad"}}},"out":{"ret":{"__raise__":"UnicodeDecodeError","msg":"bad"},"trace":[{"ev":"stat","args":{"path":"/w/x.txt"},"ret":{"size":7}},{"ev":"cm_enter","args":{"path":"/w/x.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/x.txt"},"ret":{"__raise__":"UnicodeDecodeError","msg":"bad"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/x.txt","seams":{"stat":{"size":7},"cm_enter":null,"is_binary":false,"read":{"__raise__":"NotADirectoryError","msg":"nope"}}},"out":{"ret":"7 bytes","trace":[{"ev":"stat","args":{"path":"/w/x.txt"},"ret":{"size":7}},{"ev":"cm_enter","args":{"path":"/w/x.txt","what":"inspect folder entry"},"ret":null},{"ev":"is_binary","args":{"path":"/w/x.txt"},"ret":false},{"ev":"read","args":{"path":"/w/x.txt"},"ret":{"__raise__":"NotADirectoryError","msg":"nope"}}],"state":{}}}
+{"func":"file_metadata","in":{"path":"/w/x.txt","seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: stat"},"trace":[{"ev":"stat","args":{"path":"/w/x.txt"},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: stat"}}],"state":{}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p1","seams":{},"state":{"providers":{},"owners":{}}},"out":{"ret":null,"trace":[],"state":{"providers":{"issue":{}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"  ISSUE  ","is_provider":true,"owner":"p1","seams":{},"state":{"providers":{},"owners":{}}},"out":{"ret":null,"trace":[],"state":{"providers":{"issue":{}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"diff","is_provider":true,"owner":"p1","seams":{},"state":{"providers":{},"owners":{}}},"out":{"ret":{"__raise__":"ValueError","msg":"prefix 'diff' is reserved for built-in references"},"trace":[],"state":{"providers":{},"owners":{}}}}
+{"func":"register_provider","in":{"prefix":"","is_provider":true,"owner":"p1","seams":{},"state":{"providers":{},"owners":{}}},"out":{"ret":{"__raise__":"ValueError","msg":"prefix must be a non-empty string"},"trace":[],"state":{"providers":{},"owners":{}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":false,"owner":"p1","seams":{},"state":{"providers":{},"owners":{}}},"out":{"ret":{"__raise__":"TypeError","msg":"provider must be a ContextReferenceProvider instance"},"trace":[],"state":{"providers":{},"owners":{}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p1","seams":{},"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}},"out":{"ret":{"__raise__":"ValueError","msg":"prefix 'issue' is already registered"},"trace":[],"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p2","reclaim":true,"seams":{},"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}},"out":{"ret":{"__raise__":"ValueError","msg":"prefix 'issue' is already registered"},"trace":[],"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p1","reclaim":true,"seams":{},"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}},"out":{"ret":null,"trace":[],"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p1","reclaim":true,"publish":true,"seams":{},"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}},"out":{"ret":true,"trace":[],"state":{"providers":{"issue":{}},"owners":{"issue":"p1"}}}}
+{"func":"register_provider","in":{"prefix":"issue","is_provider":true,"owner":"p1","reclaim":true,"publish":true,"publish_changed":true,"seams":{},"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}},"out":{"ret":false,"trace":[],"state":{"providers":{"issue":{"id":1}},"owners":{"issue":"p1"}}}}

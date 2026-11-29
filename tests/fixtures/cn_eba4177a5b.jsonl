@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["SIGNAL_HTTP_URL"],"AUTHZ":{"allow_all_env":"SIGNAL_ALLOW_ALL_USERS","allowed_users_env":"SIGNAL_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

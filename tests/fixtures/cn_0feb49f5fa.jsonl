@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"ENV_ENABLE_CREDENTIALS":["WHATSAPP_CLOUD_PHONE_NUMBER_ID","WHATSAPP_CLOUD_ACCESS_TOKEN"],"AUTHZ":{"allow_all_env":"WHATSAPP_CLOUD_ALLOW_ALL_USERS","allowed_users_env":"WHATSAPP_CLOUD_ALLOWED_USERS","allowlist_suppresses_pairing":true}}}

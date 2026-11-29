@@ -1,1 +1,1 @@
-{"func":"constants"}
+{"func":"constants","out":{"_TIMEOUT":30,"_ENV_KEEP":["PATH","HOME","USERPROFILE","APPDATA","LOCALAPPDATA","SystemRoot","TMPDIR","TMP","TEMP","XDG_CONFIG_HOME","BITWARDENCLI_APPDATA_DIR"]}}

@@ -1,9 +1,9 @@
-{"func": "_platform_default_hermes_home", "win32": 1, "suffix": "", "local_appdata": "C:/Users/u/AppData/Local", "user_home": "C:/Users/u", "expand": "$MYVAR/sub", "myvar": "/data", "home": "C:/Users/u", "default_out": "C:/Users/u/AppData/Local/hermes"}
-{"func": "_get_platform_default_hermes_home", "win32": 1, "suffix": "-prod", "local_appdata": "  C:/Local  ", "user_home": "C:/Users/u", "expand": "$MYVAR/sub", "myvar": "/data", "home": "C:/Users/u", "default_out": "C:/Local/hermes-prod"}
-{"func": "_platform_default_hermes_home", "win32": 1, "suffix": "", "local_appdata": "   ", "user_home": "C:/Users/u", "expand": "$MYVAR/sub", "myvar": "/data", "home": "C:/Users/u", "default_out": "C:/Users/u/AppData/Local/hermes"}
-{"func": "_platform_default_hermes_home", "win32": 0, "suffix": "", "local_appdata": "C:/Local", "user_home": "/home/u"}
-{"func": "_platform_default_hermes_home", "win32": 0, "suffix": "-x", "local_appdata": "C:/Local", "user_home": "/home/u/"}
-{"func": "_expand_hermes_home", "win32": 0, "suffix": "", "local_appdata": "", "user_home": "/home/u", "expand": "$MYVAR/sub", "myvar": "/data", "home": "/home/u"}
-{"func": "_expand_hermes_home", "win32": 0, "suffix": "", "local_appdata": "", "user_home": "/home/u", "expand": "${MYVAR}/sub", "myvar": "/data", "home": "/home/u"}
-{"func": "_expand_hermes_home", "win32": 0, "suffix": "", "local_appdata": "", "user_home": "/home/u", "expand": "~/x", "home": "/home/u"}
-{"func": "_expand_hermes_home", "win32": 0, "suffix": "", "local_appdata": "", "user_home": "/home/u", "expand": "~", "home": "/home/u"}
+{"suffix":"","local_appdata":"C:/Users/u/AppData/Local","user_home":"C:/Users/u","win32":1,"out":"C:/Users/u/AppData/Local/hermes","default_out":"C:/Users/u/AppData/Local/hermes","home":"C:/Users/u","myvar":"/data","expand":"$MYVAR/sub","expanded":"/data/sub"}
+{"suffix":"-prod","local_appdata":"  C:/Local  ","user_home":"C:/Users/u","win32":1,"out":"C:/Local/hermes-prod","default_out":"C:/Local/hermes-prod","home":"C:/Users/u","myvar":"/data","expand":"$MYVAR/sub","expanded":"/data/sub"}
+{"suffix":"","local_appdata":"   ","user_home":"C:/Users/u","win32":1,"out":"C:/Users/u/AppData/Local/hermes","default_out":"C:/Users/u/AppData/Local/hermes","home":"C:/Users/u","myvar":"/data","expand":"$MYVAR/sub","expanded":"/data/sub"}
+{"suffix":"","local_appdata":"C:/Local","user_home":"/home/u","win32":0,"out":"/home/u/.hermes","default_out":"C:/Local/hermes","home":"","myvar":"","expand":"","expanded":""}
+{"suffix":"-x","local_appdata":"C:/Local","user_home":"/home/u/","win32":0,"out":"/home/u/.hermes-x","default_out":"C:/Local/hermes-x","home":"","myvar":"","expand":"","expanded":""}
+{"suffix":"","local_appdata":"","user_home":"/home/u","win32":0,"out":"/home/u/.hermes","default_out":"/home/u/AppData/Local/hermes","home":"/home/u","myvar":"/data","expand":"$MYVAR/sub","expanded":"/data/sub"}
+{"suffix":"","local_appdata":"","user_home":"/home/u","win32":0,"out":"/home/u/.hermes","default_out":"/home/u/AppData/Local/hermes","home":"/home/u","myvar":"/data","expand":"${MYVAR}/sub","expanded":"/data/sub"}
+{"suffix":"","local_appdata":"","user_home":"/home/u","win32":0,"out":"/home/u/.hermes","default_out":"/home/u/AppData/Local/hermes","home":"/home/u","myvar":"","expand":"~/x","expanded":"/home/u/x"}
+{"suffix":"","local_appdata":"","user_home":"/home/u","win32":0,"out":"/home/u/.hermes","default_out":"/home/u/AppData/Local/hermes","home":"/home/u","myvar":"","expand":"~","expanded":"/home/u"}
