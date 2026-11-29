@@ -813,8 +813,10 @@ static json_t *cr3_default_url_fetcher(cr3_seams_t *sp, const char *url) {
     json_t *docs = json_obj_get(payload, "results");
     if (!cr3_is_arr(docs) || docs->c.count == 0) {
         const json_t *e = json_obj_get(payload, "error");
+        /* `e` is a CHILD of payload: build the refusal before the payload goes away. Poisoned builds turned the
+         * "refused" text into 0xA5 runs. */
+        if (!cr3_is_null(e) && cr3_jtruth(e)) { json_t *rr = cr3_raise("ValueError", cr3_sval(e)); json_free(payload); return rr; }
         json_free(payload);
-        if (!cr3_is_null(e) && cr3_jtruth(e)) return cr3_raise("ValueError", cr3_sval(e));
         return json_string("");
     }
     const json_t *page = json_get(docs, 0);

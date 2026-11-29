@@ -82,12 +82,17 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--only", default="")
+    ap.add_argument("--areas-file", default="", help="newline-separated area names, e.g. from audit_json_alias_after_free"
+                                                    ".py: sweep only those (one line per area to run)")
     args = ap.parse_args()
 
     bake.POISON = True
     areas = sorted(f[:-6] for f in os.listdir(FIXTURES) if f.endswith(".jsonl"))
     if args.only:
         areas = [a for a in areas if a == args.only]
+    if args.areas_file:
+        wanted = {l.strip() for l in open(args.areas_file, encoding="utf-8") if l.strip()}
+        areas = [a for a in areas if a in wanted]
     areas = areas[args.offset:]
     if args.limit:
         areas = areas[:args.limit]
