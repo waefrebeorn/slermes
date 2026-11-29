@@ -630,7 +630,10 @@ json_t *scf_cmd_delete(scf_ctx *ctx, const json_t *args) {
             goto done;
         }
         if (scf_exc_is(ctx, "AuthorityRefusal")) {
-            const char *reason = json_get_str(ctx->exc, "reason", "");
+            /* Own the reason text: it points INTO ctx->exc, which scf_exc_clear frees on the next line, and it is
+             * still used to build the refusal message below. Poisoned builds printed 0xA5 runs in that message. */
+            char *reason_owned = strdup(json_get_str(ctx->exc, "reason", ""));
+            const char *reason = reason_owned ? reason_owned : "";
             scf_exc_clear(ctx);
             scf_sb eb; scf_sb_init(&eb);
             if (scf_str_eq(reason, "unknown_execution")) {
@@ -643,6 +646,7 @@ json_t *scf_cmd_delete(scf_ctx *ctx, const json_t *args) {
             } else {
                 scf_sb_appendf(&eb, "Cannot delete session '%s': %s", rid, reason);
             }
+            free(reason_owned);
             char *etext = scf_sb_take(&eb);
             scf_print(ctx, etext);
             free(etext);
@@ -725,10 +729,13 @@ json_t *scf_cmd_rename(scf_ctx *ctx, const json_t *args) {
     if (scf_exc_pending(ctx)) {
         json_free(ok);
         if (scf_exc_is(ctx, "ValueError")) {
-            const char *msg = json_get_str(ctx->exc, "msg", "");
+            /* Own it: `msg` points INTO ctx->exc, which the clear on the next line frees. */
+            char *msg_owned = strdup(json_get_str(ctx->exc, "msg", ""));
+            const char *msg = msg_owned ? msg_owned : "";
             scf_exc_clear(ctx);
             scf_sb eb; scf_sb_init(&eb);
             scf_sb_appendf(&eb, "Error: %s", msg);
+            free(msg_owned);
             char *etext = scf_sb_take(&eb);
             scf_print(ctx, etext);
             free(etext);
