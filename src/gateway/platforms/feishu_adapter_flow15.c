@@ -342,6 +342,9 @@ static json_t *fa15_edit_update(fa15_ctx_t *ctx, const char *msg_type,
 
 /* PoP: fa15_edit_message @ plugins/platforms/feishu/adapter.py:FeishuAdapter.edit_message */
 static json_t *fa15_edit_message(fa15_ctx_t *ctx, const json_t *args) {
+    /* Declared before the first `goto fail`: a jump over the strdup below would leave it indeterminate and the
+     * fail handler's free() corrupted the heap (0xC0000374). */
+    char *msgtype_owned = NULL;
     if (!fa15_truthy(json_obj_get(args, "has_client")))
         return fa15_send_result(false, NULL, "Not connected");
     const char *mid = fa15_str_or(json_obj_get(args, "message_id"), "");
@@ -353,13 +356,16 @@ static json_t *fa15_edit_message(fa15_ctx_t *ctx, const json_t *args) {
     a = fa15_args(); fa15_set_copy(a, "content", content);
     json_t *payload = fa15_call(ctx, "build_outbound_payload", a);
     if (fa15_is_raise(payload)) { r = payload; goto fail; }
-    const char *msgtype = fa15_str_or(json_get(payload, 0), "");
+    /* Own the msgtype: it points INTO payload, which is freed before the "post" fallback test below. Poisoned
+     * builds took the wrong branch and silently skipped the post_invalid_search recovery. */
+    msgtype_owned = strdup(fa15_str_or(json_get(payload, 0), ""));
+    const char *msgtype = msgtype_owned ? msgtype_owned : "";
     const json_t *pl = json_get(payload, 1);
     json_t *result = fa15_edit_update(ctx, msgtype, pl, mid);
     json_free(payload);
     if (fa15_is_raise(result)) { r = result; goto fail; }
     bool success = fa15_bool(json_obj_get(result, "success"), false);
-    if (!success && strcmp(msgtype, "post") == 0) {
+    if (!success && strcmp(msgtype_owned ? msgtype_owned : "", "post") == 0) {
         const json_t *err = json_obj_get(result, "error");
         a = fa15_args();
         fa15_set_copy(a, "error", (err && err->type == JSON_STRING) ? err : json_string(""));
@@ -382,10 +388,10 @@ static json_t *fa15_edit_message(fa15_ctx_t *ctx, const json_t *args) {
     }
     success = fa15_bool(json_obj_get(result, "success"), false);
     if (success) json_set_hdr(result, "message_id", mid);
-    json_free(content);
+    json_free(content); free(msgtype_owned);
     return result;
 fail:
-    if (fa15_raise_is_base(r)) { json_free(content); return r; }
+    if (fa15_raise_is_base(r)) { json_free(content); free(msgtype_owned); return r; }
     /* except Exception: error envelope (logger silent) */
     {
         const char *rmsg = json_get_str(r, "message", "");
@@ -393,11 +399,11 @@ fail:
         json_t *per = fa15_call(ctx, "proxy_error", pe);
         const char *errs = rmsg;
         if (fa15_truthy(per)) errs = fa15_str_or(per, rmsg);
-        if (fa15_is_raise(per)) { json_free(r); json_free(content); return per; }
+        if (fa15_is_raise(per)) { json_free(r); json_free(content); free(msgtype_owned); return per; }
         /* errs borrows from per: build the envelope BEFORE freeing per. */
         json_t *out = fa15_send_result(false, NULL, errs);
         json_free(per);
-        json_free(r); json_free(content);
+        json_free(r); json_free(content); free(msgtype_owned);
         return out;
     }
 }

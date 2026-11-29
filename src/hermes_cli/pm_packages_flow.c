@@ -1682,11 +1682,11 @@ static json_t *pp_gh_fetch_url(pp_ctx_t *ctx, const json_t *self, const json_t *
     if (strcmp(osname, "win32") == 0) plat = "windows";
     else if (strcmp(osname, "linux") == 0) plat = "linux";
     else if (strcmp(osname, "darwin") == 0) plat = "macOS";
-    if (!plat) { json_free(pair); return pp_ke(osname); }
+    if (!plat) { json_t *ke = pp_ke(osname); json_free(pair); return ke; }   /* osname points INTO pair */
     const char *arch2 = NULL;
     if (strcmp(arch, "x64") == 0) arch2 = "amd64";
     else if (strcmp(arch, "arm64") == 0) arch2 = "arm64";
-    if (!arch2) { json_free(pair); return pp_ke(arch); }
+    if (!arch2) { json_t *ke = pp_ke(arch); json_free(pair); return ke; }     /* arch points INTO pair */
     const char *ext = (strcmp(osname, "win32") == 0 || strcmp(osname, "darwin") == 0) ? "zip" : "tar.gz";
     char *vs = pp_str_of(version);
     char *url = pp_xasprintf("https://github.com/cli/cli/releases/download/v%s/gh_%s_%s_%s.%s",
