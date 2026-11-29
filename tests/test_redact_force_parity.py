@@ -204,7 +204,13 @@ def main() -> int:
         return 1
     shape_bad = 0
     shape_exact = 0
+    # Each shape is exercised BARE and EMBEDDED in prose. Bare tokens alone cannot catch a trailing-guard bug
+    # (a body that stops one character late still equalled the reference on a token at end-of-string).
+    probes = []
     for tok in shapes:
+        probes.append(tok)
+        probes.append("context before " + tok + " context after")
+    for tok in probes:
         want = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps([tok]),
                                         capture_output=True, text=True).stdout)[0]
         got = run(tok)
@@ -215,15 +221,15 @@ def main() -> int:
         pre = re.match(r"[A-Za-z0-9_\-]*?[_\-]", tok)
         print(f"SHAPE MISMATCH prefix={pre.group(0) if pre else '?'} in_len={len(tok)} "
               f"C_len={len(got)} PY_len={len(want)} C_leaks={tok in got}")
-    # BASELINE, measured 2026-11-28: the C's free-text prefix table lists 33 prefixes while the reference has
-    # 54 patterns, so 51 shapes pass through in CLEARTEXT (GitLab gl*- family, fw-, fpk_, hsk-, mem0_, brv_,
-    # ntn_, glsa_, glc_, pk- ...). That is a real defect at a boundary callers treat as never-leak, and it is
-    # tracked here rather than fixed silently: the assert fails if the gap GROWS, and the number is printed so
-    # closing prefixes visibly shrinks it. Fix = regenerate the C table from _PREFIX_PATTERNS with per-prefix
-    # minimum body length and body class, instead of the hand-maintained list.
-    BASELINE_GAP = 51
-    print(f"shapes: {shape_exact}/{len(shapes)} prefix shapes match live Python exactly; "
-          f"cleartext gap {shape_bad} (baseline {BASELINE_GAP})")
+    # BASELINE 0, closed 2026-11-28. The C's free-text scanner carried a hand-maintained list of 33 prefixes
+    # and one hardcoded body minimum (20) while the reference has 63 patterns with per-pattern minimums, so 51
+    # of 54 synthesised shapes came back in CLEARTEXT (GitLab gl* family, hsk-, mem0_, brv_, ntn_, fw-, fpk_,
+    # pk-, AKIA -- whose minimum is 16). The table is now GENERATED from _PREFIX_PATTERNS (prefix, body class,
+    # minimum) and the scanner walks by POSITION like the reference's combined alternation. Any non-zero gap is
+    # a regression: a prefix that stops being masked at a never-leak boundary.
+    BASELINE_GAP = 0
+    print(f"shapes: {shape_exact}/{len(probes)} probes ({len(shapes)} prefixes, bare + embedded) match live "
+          f"Python exactly; cleartext gap {shape_bad} (baseline {BASELINE_GAP})")
     if shape_bad > BASELINE_GAP:
         print(f"  the cleartext gap GREW from {BASELINE_GAP} to {shape_bad}: a prefix stopped being redacted")
         fails += 1

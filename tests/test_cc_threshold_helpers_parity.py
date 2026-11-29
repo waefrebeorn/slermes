@@ -97,6 +97,10 @@ def main() -> int:
     with open(src, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(DRIVER)
     b = subprocess.run([CC, src, glob, os.path.join(REPO, "lib", "libjson", "json.c"),
+                        # context_compressor_pure.o calls w8_imagetoken_c457d3_current(); this test
+                        # linked NEITHER the real object nor a stub, so it failed to link and had
+                        # never run. Link the real object rather than stubbing the symbol.
+                        os.path.join(REPO, "src", "agent", "image_token_cost.c"),
                         "-I", os.path.join(REPO, "include"), "-I", os.path.join(REPO, "lib"),
                         "-I", os.path.join(REPO, "lib", "libjson"), "-D_GNU_SOURCE", "-o", exe],
                        capture_output=True, text=True)

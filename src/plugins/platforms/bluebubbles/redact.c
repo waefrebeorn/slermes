@@ -362,6 +362,153 @@ static const char *find_free_text_key(const char *text, const char *prefix,
     return NULL;
 }
 
+
+/* ================================================================
+ *  Credential PREFIX table -- GENERATED from the reference, do not hand-edit
+ * ================================================================
+ *
+ * agent/redact.py:_PREFIX_PATTERNS lists 63 credential patterns. This file carried a HAND-MAINTAINED list of
+ * 33 prefixes and passed one hardcoded body minimum (20) for all of them, so 51 of 54 synthesised shapes came
+ * back in CLEARTEXT -- the whole GitLab gl* family, hsk-, mem0_, brv_, ntn_, fw-, fpk_, pk- -- at a boundary
+ * the callers treat as never-leak (chat_completion_helpers_ports.c:755, context_compressor_pure.c:295,
+ * monitoring/otlp_exporter.c:127). AKIA also never matched, because its body minimum is 16 and the hardcoded
+ * 20 rejected it.
+ *
+ * The table is emitted from the live module at edit time (prefix, body class, minimum body length). Regenerate
+ * it -- do not extend it by hand -- whenever _PREFIX_PATTERNS changes, and re-run
+ * tests/test_redact_force_parity.py, which sweeps one synthesised token per pattern.
+ *
+ * BEGIN GENERATED: agent.redact._PREFIX_PATTERNS
+ */
+typedef struct { const char *prefix; const char *cls; size_t min_body; } redact_pfx_t;
+static const redact_pfx_t REDACT_PREFIXES[] = {
+    {"sk-", "A-Za-z0-9_.-", 10},
+    {"ctx7sk-", "A-Za-z0-9_-", 10},
+    {"ghp_", "A-Za-z0-9", 10},
+    {"github_pat_", "A-Za-z0-9_", 10},
+    {"gho_", "A-Za-z0-9", 10},
+    {"ghu_", "A-Za-z0-9", 10},
+    {"ghs_", "A-Za-z0-9", 10},
+    {"ghr_", "A-Za-z0-9", 10},
+    {"AIza", "A-Za-z0-9_-", 30},
+    {"GOCSPX-", "A-Za-z0-9_-", 8},
+    {"ya29.", "A-Za-z0-9_.-", 20},
+    {"AQ.", "A-Za-z0-9_.-", 40},
+    {"1//0", "A-Za-z0-9_.-", 20},
+    {"pplx-", "A-Za-z0-9", 10},
+    {"fal_", "A-Za-z0-9_-", 10},
+    {"fc-", "A-Za-z0-9", 10},
+    {"bb_live_", "A-Za-z0-9_-", 10},
+    {"gAAAA", "A-Za-z0-9_=-", 20},
+    {"AKIA", "A-Z0-9", 16},
+    {"sk_live_", "A-Za-z0-9", 10},
+    {"sk_test_", "A-Za-z0-9", 10},
+    {"rk_live_", "A-Za-z0-9", 10},
+    {"SG.", "A-Za-z0-9_.-", 10},
+    {"hf_", "A-Za-z0-9", 10},
+    {"r8_", "A-Za-z0-9", 10},
+    {"npm_", "A-Za-z0-9", 10},
+    {"pypi-", "A-Za-z0-9_-", 10},
+    {"dop_v1_", "A-Za-z0-9", 10},
+    {"doo_v1_", "A-Za-z0-9", 10},
+    {"am_", "A-Za-z0-9", 20},
+    {"sk_", "A-Za-z0-9_", 10},
+    {"tvly-", "A-Za-z0-9", 10},
+    {"exa_", "A-Za-z0-9", 10},
+    {"gsk_", "A-Za-z0-9", 10},
+    {"syt_", "A-Za-z0-9", 10},
+    {"retaindb_", "A-Za-z0-9", 10},
+    {"hsk-", "A-Za-z0-9", 10},
+    {"mem0_", "A-Za-z0-9", 10},
+    {"brv_", "A-Za-z0-9", 10},
+    {"xai-", "A-Za-z0-9", 30},
+    {"ntn_", "A-Za-z0-9", 10},
+    {"fw-", "A-Za-z0-9", 30},
+    {"fw_", "A-Za-z0-9", 30},
+    {"fpk_", "A-Za-z0-9", 30},
+    {"glpat-", "A-Za-z0-9_-", 10},
+    {"gloas-", "A-Za-z0-9_-", 10},
+    {"gldt-", "A-Za-z0-9_-", 10},
+    {"glrt-", "A-Za-z0-9_.-", 10},
+    {"glrtr-", "A-Za-z0-9_.-", 10},
+    {"glcbt-", "A-Za-z0-9_-", 10},
+    {"glptt-", "A-Za-z0-9_-", 10},
+    {"glft-", "A-Za-z0-9_-", 10},
+    {"glimt-", "A-Za-z0-9_-", 10},
+    {"glagent-", "A-Za-z0-9_-", 10},
+    {"glsoat-", "A-Za-z0-9_-", 10},
+    {"glffct-", "A-Za-z0-9_-", 10},
+    {"glwt-", "A-Za-z0-9_-", 10},
+    {"GR1348941", "A-Za-z0-9_-", 10},
+    {"glsa_", "A-Za-z0-9", 10},
+    {"glc_eyJ", "A-Za-z0-9+/=", 29},
+    {"pk-lf-", "A-Za-z0-9-", 8},
+    {"xoxa-", "A-Za-z0-9-", 10},
+    {"xoxb-", "A-Za-z0-9-", 10},
+    {"xoxp-", "A-Za-z0-9-", 10},
+    {"xoxr-", "A-Za-z0-9-", 10},
+    {"xoxs-", "A-Za-z0-9-", 10},
+    {"am_org_", "A-Za-z0-9", 20},
+    {"tvly-dev-", "A-Za-z0-9", 10},
+    {"tvly-prod-", "A-Za-z0-9", 10},
+    {"xapp-", "A-Za-z0-9-", 10},
+};
+
+/* Body-class test. `spec` is a regex character class body: literal chars plus A-Z ranges ("A-Za-z0-9_-").
+ * Kept as a string rather than a bitmask so a regenerated class needs no code change. */
+static int pfx_in_class(unsigned char c, const char *spec) {
+    while (*spec) {
+        if (spec[1] == '-' && spec[2]) {
+            if (c >= (unsigned char)spec[0] && c <= (unsigned char)spec[2]) return 1;
+            spec += 3;
+        } else {
+            if (c == (unsigned char)*spec) return 1;
+            spec++;
+        }
+    }
+    return 0;
+}
+
+/* Mask every prefixed credential in `result`, in place.
+ *
+ * The mask spans the WHOLE token, prefix included: Python hands mask_secret() the full match, so
+ * "glpat-aaaaaaaaaaaa" masks to "glpat-...aaaa" (13 chars) and anything shorter than floor 18 collapses to
+ * "***". One call site previously passed val_start (AFTER the prefix) with a length that excluded it, so the
+ * same token masked differently depending on which pass caught it.
+ *
+ * Advance past the MASKS we wrote, not past the original token: a mask keeps the prefix visible, so searching
+ * forward from the prefix would re-match the mask forever. */
+static void redact_prefixed_tokens(char *result) {
+    if (!result || !result[0]) return;
+    const size_t npfx = sizeof(REDACT_PREFIXES) / sizeof(REDACT_PREFIXES[0]);
+    /* Scan by POSITION, trying every prefix at each one -- that is what Python's single combined alternation
+     * does. Scanning prefix-by-prefix lets a SHORTER prefix that occurs inside a longer one win when it is
+     * earlier in the table: "ctx7sk-..." was masked at its inner "sk-" (leaving "ctx7***", 7 chars) and
+     * "gsk_..." at its inner "sk_" (leaving "g***"), where the reference matches the whole token and returns
+     * "***". Keep the table order as the tie-break, exactly like the alternation's. */
+    size_t pos = 0;
+    while (result[pos]) {
+        size_t plen = 0, n = 0, idx = npfx;
+        for (size_t pi = 0; pi < npfx; pi++) {
+            const redact_pfx_t *pfx = &REDACT_PREFIXES[pi];
+            size_t l = strlen(pfx->prefix);
+            if (!l || strncmp(result + pos, pfx->prefix, l) != 0) continue;
+            const char *body = result + pos + l;
+            size_t cnt = 0;
+            while (body[cnt] && pfx_in_class((unsigned char)body[cnt], pfx->cls)) cnt++;
+            if (cnt < pfx->min_body) continue;
+            plen = l; n = cnt; idx = pi;
+            break;
+        }
+        if (idx == npfx) { pos++; continue; }
+        size_t total = plen + n;
+        size_t mask_len = (total < 18) ? 3 : 13;
+        redact_value(result, result + pos, total, 4);
+        if (pos + mask_len > strlen(result)) break;
+        pos += mask_len;
+    }
+}
+
 /* ================================================================
  *  URL query-string parameter redaction
  * ================================================================ */
@@ -662,36 +809,7 @@ static char *redact_core(const char *input, bool force) {
         }
     }
 
-    /* Free-text prefix matching for API key patterns (S14 U10) */
-    /* Only match known API key prefixes that look like tokens in free text */
-    static const char *free_text_prefixes[] = {
-        "sk-", "pk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_",
-        "xoxb-", "xoxp-", "xapp-",
-        "AIza", "AKIA", "pplx-", "fal_", "hf_",
-        "sk_live_", "sk_test_", "xai-", "gsk_",
-        "fc-", "bb_live_", "gAAAA", "r8_", "npm_",
-        "pypi-", "dop_v1_", "am_", "tvly-", "exa_",
-        "syt_", "hsk-", "mem0_", "brv_", NULL
-    };
-    for (int fi = 0; free_text_prefixes[fi]; fi++) {
-        const char *prefix = free_text_prefixes[fi];
-        size_t plen = strlen(prefix);
-        const char *p = result;
-        while (*p) {
-            size_t val_len = 0;
-            const char *val_start = find_free_text_key(p, prefix, plen, &val_len, 20);
-            if (val_start) {
-                size_t offset = (size_t)(val_start - result);
-                /* Mask from the PREFIX, not from the secret: Python keeps 6 characters of the WHOLE token
-                 * ('sk-abc...6789', 13 chars) at every length. Passing the post-prefix secret made the head
-                 * prefix_len+6 -- 16 for sk-, 18 for xoxb-, 17 for ghp_ where Python gives 13 for all three. */
-                redact_value(result, val_start - plen, val_len + plen, 4);
-                p = result + offset + sizeof("***REDACTED***") - 1;
-            } else {
-                break;
-            }
-        }
-    }
+    redact_prefixed_tokens(result);
 
     /* Redact custom patterns */
     for (int pi = 0; pi < g_custom_count; pi++) {
@@ -856,32 +974,7 @@ char *hermes_redact_code_file(const char *input) {
      * — equivalent to Python `if not code_file:` guard. Avoids false
      * positives on source code like MAX_TOKENS=*** or "apiKey": "test". */
 
-    /* Free-text prefix matching for API key patterns */
-    static const char *free_text_prefixes[] = {
-        "sk-", "pk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_",
-        "xoxb-", "xoxp-", "xapp-",
-        "AIza", "AKIA", "pplx-", "fal_", "hf_",
-        "sk_live_", "sk_test_", "xai-", "gsk_",
-        "fc-", "bb_live_", "gAAAA", "r8_", "npm_",
-        "pypi-", "dop_v1_", "am_", "tvly-", "exa_",
-        "syt_", "hsk-", "mem0_", "brv_", NULL
-    };
-    for (int fi = 0; free_text_prefixes[fi]; fi++) {
-        const char *prefix = free_text_prefixes[fi];
-        size_t plen = strlen(prefix);
-        const char *p = result;
-        while (*p) {
-            size_t val_len = 0;
-            const char *val_start = find_free_text_key(p, prefix, plen, &val_len, 20);
-            if (val_start) {
-                size_t offset = (size_t)(val_start - result);
-                redact_value(result, val_start, val_len, 4);
-                p = result + offset + sizeof("***REDACTED***") - 1;
-            } else {
-                break;
-            }
-        }
-    }
+    redact_prefixed_tokens(result);
 
     /* SKIP custom pattern matching for code files — same rationale as built-in */
     return result;
