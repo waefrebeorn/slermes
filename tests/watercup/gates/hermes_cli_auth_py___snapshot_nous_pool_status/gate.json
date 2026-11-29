@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_auth_py___snapshot_nous_pool_status both point at hermes_cli/auth.py:_snapshot_nous_pool_status. Only one claim per function may be counted, and real__hermes_cli_auth_py___snapshot_nous_pool_status is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE: the C side is a descriptive print stub -- a one-string signature (const char *arg) whose body contains ONLY printf and return, identified in src\\hermes_cli\\auth_wrappers.c. Such a body cannot implement the Python function it is annotated with: the annotation supplies the parity claim and the printf supplies the gate output. Criterion: descriptive printf (format string talks about the behaviour) + zero logic tokens (no switch/malloc/strcmp/loop/json_*) + one-string signature. 21 further hits in the same sweep DO contain logic and were deliberately left unrelabelled pending individual reading -- this note covers only the zero-logic ones. Census tool: tests/watercup/audit_descriptive_printf_stubs.py",
   "previous_relabel_note": "phantom py_fn: hermes_cli/auth.py does not expose _snapshot_nous_pool_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__hermes_cli_auth_py___snapshot_nous_pool_status"
 }

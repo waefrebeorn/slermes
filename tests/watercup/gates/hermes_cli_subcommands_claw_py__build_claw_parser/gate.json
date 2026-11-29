@@ -27,9 +27,9 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
   "dead_python_path": "hermes_cli/subcommands/claw.py",
-  "relabel_note": "python module hermes_cli/subcommands/claw.py does not import, so build_claw_parser can never be reached; the gate is a dead path, not a port gap",
+  "relabel_note": "STUB_GATE: the C side is a descriptive print stub -- a one-string signature (const char *arg) whose body contains ONLY printf and return, identified in src\\hermes_cli\\subcommands\\claw.c. Such a body cannot implement the Python function it is annotated with: the annotation supplies the parity claim and the printf supplies the gate output. Criterion: descriptive printf (format string talks about the behaviour) + zero logic tokens (no switch/malloc/strcmp/loop/json_*) + one-string signature. 21 further hits in the same sweep DO contain logic and were deliberately left unrelabelled pending individual reading -- this note covers only the zero-logic ones. Census tool: tests/watercup/audit_descriptive_printf_stubs.py",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__hermes_cli_subcommands_claw_py__build_claw_parser"
