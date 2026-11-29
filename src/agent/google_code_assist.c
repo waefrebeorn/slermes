@@ -299,10 +299,13 @@ json_t *onboard_user(const char *access_token, const char *tier_id,
     }
 
     /* Poll for LRO completion */
-    const char *op_name = json_get_str(resp, "name", NULL);
-    if (!op_name || !op_name[0]) {
+    const char *op_name_b = json_get_str(resp, "name", NULL);
+    if (!op_name_b || !op_name_b[0]) {
         return resp;  /* No name to poll — return as-is */
     }
+    /* op_name points INTO resp and is used for every poll URL below: own it before the free. */
+    char *op_name_owned = strdup(op_name_b);
+    const char *op_name = op_name_owned ? op_name_owned : "";
 
     json_free(resp);
 
@@ -318,6 +321,7 @@ json_t *onboard_user(const char *access_token, const char *tier_id,
 
         json_t *poll_done = json_obj_get(poll_resp, "done");
         if (poll_done && poll_done->type == JSON_BOOL && poll_done->bool_val) {
+            free(op_name_owned);
             return poll_resp;
         }
 
@@ -328,6 +332,7 @@ json_t *onboard_user(const char *access_token, const char *tier_id,
     json_t *timeout_resp = json_object();
     json_set(timeout_resp, "_timeout", json_bool(true));
     json_set(timeout_resp, "tierId", json_string(tier_id));
+    free(op_name_owned);
     return timeout_resp;
 }
 

@@ -177,14 +177,20 @@ char *cvl_run_conversation(const char *kwargs_json) {
 
     json_t *kw = json_parse(kwargs_json, NULL);
     if (!kw) return strdup("{\"error\":\"bad kwargs\"}");
-    const char *msg = json_get_str(kw, "message", NULL);
-    if (!msg) msg = json_get_str(kw, "user_message", NULL);
-    const char *sys = json_get_str(kw, "system_message", NULL);
-    if (!sys) sys = json_get_str(kw, "system", NULL);
-    const char *session_key = json_get_str(kw, "session_key", NULL);
+    /* Every one of these points INTO kw, which is freed two lines down and they are used for the rest of the call.
+     * Copy them, preserving NULL (an empty string is NOT the same as a missing system message here). */
+    const char *msg_b = json_get_str(kw, "message", NULL);
+    if (!msg_b) msg_b = json_get_str(kw, "user_message", NULL);
+    const char *sys_b = json_get_str(kw, "system_message", NULL);
+    if (!sys_b) sys_b = json_get_str(kw, "system", NULL);
+    const char *sk_b = json_get_str(kw, "session_key", NULL);
+    char *msg_owned = msg_b ? strdup(msg_b) : NULL;
+    char *sys_owned = sys_b ? strdup(sys_b) : NULL;
+    char *sk_owned = sk_b ? strdup(sk_b) : NULL;
+    const char *msg = msg_owned, *sys = sys_owned, *session_key = sk_owned;
 
     json_free(kw);
-    if (!msg || !*msg) return strdup("{\"error\":\"no message\"}");
+    if (!msg || !*msg) { free(msg_owned); free(sys_owned); free(sk_owned); return strdup("{\"error\":\"no message\"}"); }
 
     /* Resolve the agent state: session-keyed from the gateway cache when
      * available, else the gateway's global agent. */
@@ -198,9 +204,9 @@ char *cvl_run_conversation(const char *kwargs_json) {
         state = gw_agent_cache_get(session_key);
     }
     if (!state) state = &g_gw.agent;
-    if (!state) return strdup("{\"error\":\"no agent state\"}");
+    if (!state) { free(msg_owned); free(sys_owned); free(sk_owned); return strdup("{\"error\":\"no agent state\"}"); }
 
-    return run_conversation(state, msg, sys);
+    { char *r = run_conversation(state, msg, sys); free(msg_owned); free(sys_owned); free(sk_owned); return r; }
 }
 
 /* =========================================================================

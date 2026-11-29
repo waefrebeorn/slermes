@@ -910,7 +910,12 @@ json_t *cp_available_entries(cp_flow_io_t *io, bool clear_expired, bool refresh,
     size_t n = entries ? json_len(entries) : 0;
     for (size_t i = 0; i < n; i++) {
         json_t *entry = json_copy(json_get(entries, i));
-        const char *auth_type = cp_get_str(entry, "auth_type", "");
+        /* `auth_type` points INTO entry, and entry is freed AND REPLACED twice below (_find, _refresh_entry);
+         * the strcmp further down then read the old, freed entry. Copy it into this iteration's frame instead
+         * of holding a borrow across the swap. */
+        char auth_type_buf[64];
+        snprintf(auth_type_buf, sizeof auth_type_buf, "%s", cp_get_str(entry, "auth_type", ""));
+        const char *auth_type = auth_type_buf;
         if (strcmp(auth_type, CP_AUTH_TYPE_API_KEY) == 0) {
             char *rk = cp_runtime_api_key(entry);
             bool empty = !rk[0];

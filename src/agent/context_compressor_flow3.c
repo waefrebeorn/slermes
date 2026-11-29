@@ -816,21 +816,24 @@ static json_t *cc3_summarize_refused_tool_result(cc3_io_t *io, const json_t *in,
     /* target = _str_arg(args,"command") or _str_arg(args,"path")  (Python `or`) */
     json_t *tj = cc3_seam_str_arg(io, args, "command", "");
     if (cc3_is_raise(tj)) { free(error); free(outcome); return tj; }
-    const char *tgt = cc3_str(tj) ? cc3_str(tj) : "";
+    /* `tgt` points INTO tj and is used well below: own it across both frees. */
+    char *tgt_owned = strdup(cc3_str(tj) ? cc3_str(tj) : "");
     json_free(tj);
-    if (!tgt[0]) {
+    if (!tgt_owned || !tgt_owned[0]) {
+        free(tgt_owned);
         tj = cc3_seam_str_arg(io, args, "path", "");
         if (cc3_is_raise(tj)) { free(error); free(outcome); return tj; }
-        tgt = cc3_str(tj) ? cc3_str(tj) : "";
+        tgt_owned = strdup(cc3_str(tj) ? cc3_str(tj) : "");
         json_free(tj);
     }
+    const char *tgt = tgt_owned ? tgt_owned : "";
     char *target;
     if (!tgt[0]) target = cc3_xfmt("");
     else if (strlen(tgt) <= 60) target = cc3_xfmt(" `%s`", tgt);
     else { char *h = cc3_prefix(tgt, 57); target = cc3_xfmt(" `%s...`", h); free(h); }
     char *full = cc3_xfmt("[%s]%s %s", tool, target, outcome);
     char *cut = cc3_prefix(full, CC3_PRUNE_MIN_CHARS - 1);
-    free(full); free(target); free(error); free(outcome);
+    free(full); free(target); free(error); free(outcome); free(tgt_owned);
     return cc3_s(cut);
 }
 

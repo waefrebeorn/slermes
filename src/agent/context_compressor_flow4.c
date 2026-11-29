@@ -522,8 +522,9 @@ static json_t *cc4_sum_skill_view(cc4_io_t *io, const json_t *in, json_t *st)
     if (cc4_is_raise(fj)) { free(skill); return fj; }
     const char *fs = cc4_str(fj) ? cc4_str(fj) : "";
     char *failed = cc4_xfmt("%s", fs);
+    int fs_empty = !fs[0];      /* fs points INTO fj, which dies on the next line */
     json_free(fj);
-    if (!fs[0]) {
+    if (fs_empty) {
         json_t *vj = cc4_fire_j(io, "_skill_view_failed", "content", content);
         if (cc4_is_raise(vj)) { free(skill); free(failed); return vj; }
         if (cc4_truth(vj)) { free(failed); failed = cc4_xfmt(" FAILED"); }
