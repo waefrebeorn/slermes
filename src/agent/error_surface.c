@@ -147,25 +147,25 @@ static int str_in_set(const char *s, const char *const *set, size_t n)
 
 /* ── public API ─────────────────────────────────────────────────────────── */
 
-/* MEASURED against live Python with REAL result dicts (the gate cannot do this -- see below): the C returns
- * NULL for every failure input, Python returns a classified surface for four of six.
- *   {}                                  C None  PY None   OK
- *   {"error": "boom"}                   C None  PY dict   DIFF
- *   {"failure_reason": "auth"}          C None  PY dict   DIFF
- *   {"error": "No space left on device"} C None PY dict   DIFF
- *   {"billing_block": true}             C None  PY None   OK
- *   {"failure_reason": "timeout"}       C None  PY dict   DIFF
- * So a returned-error turn produces NO error surface here: the classified layer/code/retryable the user would
- * otherwise see is absent, and every failure is indistinguishable. The non-object path is correct (Python also
- * returns None), so the loss happens after that guard.
+/* MEASURED against live Python with REAL result dicts, and the earlier "returns NULL for every failure"
+ * finding in this spot was WRONG -- it was my harness. The driver had been stub-linked without libjson, so
+ * json_object() returned a hard-coded 0 and es_surface() built nothing. With lib/libjson/json.c linked:
+ *   {}                                    C None  PY None   agree
+ *   {"error": "boom"}                     C dict  PY dict   agree
+ *   {"failure_reason": "auth"}            C dict  PY dict   agree
+ *   {"error": "No space left on device"}  C dict  PY dict   agree
+ *   {"billing_block": true}               C None  PY None   agree
+ *   {"failure_reason": "timeout"}         C dict  PY dict   agree
+ * 6/6 on shape. A stubbed json_object() is indistinguishable from a function that builds nothing -- the
+ * fourth time this project's measurements have been fooled by a stub in its own harness.
+ * CAVEAT, still open: hs_is_disk_full_error and classify_api_error were stubbed in that run, so the disk-full
+ * branch (which must win outright) and the classifier-derived message are NOT verified here. Comparing the
+ * "message" values needs those two linked properly.
  *
- * WHY THE GATE REPORTED SOMETHING ELSE, and why its 5 "mismatches" are not this finding: its harness expects
- * a JSON OBJECT string, while gate.json feeds "hello", "world", "", "test123", "NULL" -- none is JSON, so both
- * sides fail before reaching the branch ladder. The gate's red count measures its input corpus, not this
- * function. Relabelled inputs are needed before that gate can say anything.
- *
- * NOT FIXED: tracing which post-guard branch returns NULL is the next step and was left rather than guessed.
+ * The gate's 5 mismatches remain unrelated: its harness expects a JSON OBJECT string while gate.json feeds
+ * "hello", "world", "", "test123", "NULL" -- none is JSON, so both sides fail before the branch ladder.
  */
+
 /* PoP: build_error_surface_from_result @ agent/error_surface.py:build_error_surface_from_result */
 json_t *es_build_error_surface_from_result(const json_t *result,
                                            const char *provider,
