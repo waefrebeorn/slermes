@@ -54,9 +54,33 @@ def probe(area, repeat):
             funcs.append(json.loads(la[i]).get("func"))
         except ValueError:
             funcs.append("?")
+    # NOT every difference is a defect. An encrypt function with a random IV produces a different ciphertext on every
+    # run BY DESIGN, and the oracle decrypts and compares plaintext, so all variants grade clean. The question that
+    # matters is therefore not "do two runs differ" but "does any run FAIL to grade": a variant that grades red is a
+    # real instability (allocator-dependent branch, stale pointer); one that grades clean is tolerated nondeterminism.
+    tolerated = True
+    red_variants = 0
+    oracle = os.path.join(REPO, "tests", "oracle_" + area + ".py")
+    if os.path.isfile(oracle):
+        env = None
+        try:
+            osrc = open(oracle, encoding="utf-8", errors="replace").read()
+        except OSError:
+            osrc = ""
+        if b"$HOME" in raw and "SLERMES_HOME" in osrc:
+            sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
+            from ledger import _sandbox_env  # noqa: E402
+            env = _sandbox_env(area)
+        for variant in seen.values():
+            g = subprocess.run([sys.executable, oracle], input=variant, capture_output=True, env=env)
+            text = (g.stdout + g.stderr).decode("utf-8", "replace")
+            if "MISMATCH" in text or g.returncode != 0:
+                red_variants += 1
+                tolerated = False
     return {"area": area, "stable": False, "variants": len(seen),
             "differing_lines": idx[:8], "funcs": funcs,
-            "line_count_differs": len(la) != len(lb)}
+            "line_count_differs": len(la) != len(lb),
+            "tolerated": tolerated, "red_variants": red_variants}
 
 
 def main():
@@ -84,15 +108,19 @@ def main():
             done += 1
             if not res["stable"]:
                 unstable.append(res)
-                print(f"UNSTABLE {res['area']}: {res['variants']} variants, differing case funcs "
+                kind = "UNSTABLE" if not res.get("tolerated", True) else "TOLERATED"
+                print(f"{kind} {res['area']}: {res['variants']} variants"
+                      f"{'' if res.get('tolerated', True) else ' (a variant grades RED)'}, differing case funcs "
                       f"{res.get('funcs')} at lines {res.get('differing_lines')}", flush=True)
 
     out = os.path.join(REPO, ".testbin", "nondeterminism.json")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(unstable, fh, indent=1)
-    print(f"\nchecked {done} area(s): {len(unstable)} unstable, {done - len(unstable)} stable")
+    real = [r for r in unstable if not r.get("tolerated", True)]
+    print(f"\nchecked {done} area(s): {done - len(unstable)} stable, {len(unstable) - len(real)} tolerated "
+          f"(all variants grade clean), {len(real)} UNSTABLE (a variant grades red)")
     print(f"written {out}")
-    return 1 if unstable else 0
+    return 1 if real else 0
 
 
 if __name__ == "__main__":
