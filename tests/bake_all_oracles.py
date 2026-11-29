@@ -42,7 +42,10 @@ INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
 # Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
-PROTECTED_PREFIXES = ("regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_")
+PROTECTED_PREFIXES = ("regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_",
+                      # NEVER stub crypto. Stubbing EVP_sha256 made every digest silently "" (a fingerprint and a
+                      # session id became empty strings) while the harness still exited 0 -- measured here.
+                      "EVP_", "HMAC", "OPENSSL_", "BN_", "RSA_", "EC_", "SHA256_", "MD5_", "BIO_", "X509_")
 
 
 def discover() -> list[str]:
@@ -105,7 +108,8 @@ def build(name: str) -> tuple[str | None, str]:
     stubs: list[str] = []
     for _ in range(40):
         extra = ([stub] if stubs else []) + objs[2:]
-        cmd = [CC] + objs[:2] + extra + INCLUDES + ["-o", exe, "-lws2_32"]
+        cmd = [CC] + objs[:2] + extra + INCLUDES + ["-o", exe, "-lws2_32",
+                                                          "-LC:/winlibs/extra-libs", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
             return exe, ""
