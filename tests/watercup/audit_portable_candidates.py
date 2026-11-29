@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Split the sentinel-with-existing-C population into genuinely portable targets and structural skip.
+"""Split the sentinel-with-existing-C population into portable targets and structural skip.
 
-audit_sentinel_with_existing_port.py answers "does a same-named C definition exist?" -- 1,371 hits. But most of
-those cannot be gated at all: a Python function that takes `self`, mutates a contextvar, spawns a subprocess or
-reads the filesystem cannot be driven from argv, so no harness can compare it to anything. Trying to port those
-produces code shaped for a harness instead of for a caller, which is the failure this repository already has
-(81 one-string printf stubs).
+Verified by --selftest: eight names with known answers (three impure: __del__, _budget_exhausted,
+cleanup_task_resources; five pure: _flat_model, _b64decode, is_table_row, has_incomplete_scratchpad,
+unquote_dotenv_value) must classify as expected, and the run reports any disagreement.
 
-This filter reads the actual Python definition and marks a target IMPURE when it shows any of:
-  - `self` or a class method (methods cannot be called from a harness)
-  - filesystem / process / network / clock access (open, os., subprocess, socket, requests, psutil, time., random)
-  - environment or context state (getenv, environ, ContextVar, get/set on a module global)
-  - mutation of an argument or of module state
-Everything else is a candidate for the normal unit: port, measure against live Python, wire the gate.
+Two bugs were found this way, and both had the same effect -- classifying everything as portable:
+  (1) line arithmetic over files with mixed CRLF and lone-CR endings landed a couple of lines short, yielding
+      EMPTY bodies, and an empty body matches no impurity marker;
+  (2) the indentation group was written \s*, which also matches NEWLINES, so the "signature" was a blank line and
+      the body was empty again.
+Both are fixed by slicing from the regex match offset and by using [ \t]* for indentation. The lesson is the
+reason --selftest exists: a filter that passes everything looks exactly like a filter that works, and only
+known-answer cases tell them apart.
 
-The classification is a heuristic and says so: a hit on IMPURE is a reason to look, not a verdict, and a
-candidate is still unverified until its gate is green.
+A CANDIDATE is still a place to look, not a measurement -- a green gate is the only evidence. IMPURE is a reason
+to look too, not a verdict.
 
-Usage: python tests/watercup/audit_portable_candidates.py [--json PATH] [--list]
+Usage: python tests/watercup/audit_portable_candidates.py [--selftest] [--json PATH] [--list]
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def find_def(path: str, name: str) -> tuple[int, str] | None:
         text = open(path, encoding="utf-8", errors="ignore").read()
     except OSError:
         return None
-    m = re.search(r"^(\s*)def " + re.escape(name) + r"\(([^)]*)\)", text, re.M)
+    m = re.search(r"^([ \t]*)def " + re.escape(name) + r"\(([^)]*)\)", text, re.M)
     if not m:
         return None
     lineno = text.count("\n", 0, m.start()) + 1     # reporting only; never used to slice
@@ -95,12 +95,37 @@ def classify(name: str, idx: dict[str, str]) -> tuple[str, str]:
     hit = next((m for m in IMPURE_MARKERS if m in src), None)
     if hit:
         return "IMPURE", f"body uses {hit!r}"
-    if re.search(r"^\s*def ", src, re.M):
+    if re.search(r"^[ \t]+def ", src, re.M):   # indented def only: a column-0 def is the next function
         return "IMPURE", "nested def (closure over state)"
     return "CANDIDATE", f"{path}:{lineno}"
 
 
+SELFTEST_CASES = [
+    ("__del__", r"C:\Users\eman5\hermes-agent\agent\relay_llm.py", "IMPURE"),
+    ("_budget_exhausted", r"C:\Users\eman5\hermes-agent\cron\lifecycle_guard.py", "IMPURE"),
+    ("cleanup_task_resources", r"C:\Users\eman5\hermes-agent\agent\chat_completion_helpers.py", "IMPURE"),
+    ("_flat_model", r"C:\Users\eman5\hermes-agent\agent\prompt_caching.py", "CANDIDATE"),
+    ("_b64decode", r"C:\Users\eman5\hermes-agent\gateway\hosted_room_peer.py", "CANDIDATE"),
+    ("is_table_row", r"C:\Users\eman5\hermes-agent\gateway\platforms\helpers.py", "CANDIDATE"),
+    ("has_incomplete_scratchpad", r"C:\Users\eman5\hermes-agent\agent\trajectory.py", "CANDIDATE"),
+    ("unquote_dotenv_value", r"C:\Users\eman5\hermes-agent\agent\secret_sources\command.py", "CANDIDATE"),
+]
+
+
+def selftest() -> int:
+    bad = 0
+    for name, path, want in SELFTEST_CASES:
+        got, why = classify(name, {name: path})
+        if got != want:
+            bad += 1
+            print(f"  BAD {name:28} want {want:10} got {got} ({why})")
+    print(f"selftest: {len(SELFTEST_CASES)-bad}/{len(SELFTEST_CASES)} known answers agree")
+    return 0 if bad == 0 else 1
+
+
 def main() -> int:
+    if "--selftest" in sys.argv:
+        return selftest()
     hits = json.load(open(INBOX, encoding="utf-8"))
     for h in hits:
         gj = os.path.join(REPO, "tests", "watercup", "gates", h["gate"], "gate.json")
