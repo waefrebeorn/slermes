@@ -143,15 +143,23 @@ def check(area, max_fields):
         _fix = [l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()]
         if idx < len(_fix):
             try:
-                _ins = json.loads(_fix[idx]).get("in") or {}
+                _cand_in = json.loads(_fix[idx]).get("in")
+                _ins = _cand_in if isinstance(_cand_in, dict) else {}
             except ValueError:
                 _ins = {}
     # NOTE: "does the oracle read this key" is NOT a usable input test -- an oracle reads `ret` precisely in order to
     # compare it, so excluding read keys excluded every answer. Echo-equality against the fixture's `in` is the test that
     # works; where the fixture's `in` block duplicates the outputs the area honestly reports NO_ANSWER instead of
     # inventing a weak oracle.
+    # If the fixture's `in` block carries the ANSWER keys, it is a copy of the record rather than a record of inputs
+    # (seed_orphan_areas.py builds `in` as "every key except out/ret/func/case/family", so ok/score/token land in it).
+    # Echo-excluding then deletes the whole answer and the area reports NO_ANSWER. Only trust the echo test when `in`
+    # does not duplicate an answer key.
+    if not isinstance(_ins, dict):
+        _ins = {}
+    _dup = any(k in _ins and rec.get(k) == _ins.get(k) for k in ("out", "ret", "ok", "err"))
     rec = {k: v for k, v in rec.items()
-           if k not in _env and not (k in _ins and rec.get(k) == _ins.get(k))}
+           if k not in _env and not (_dup is False and k in _ins and rec.get(k) == _ins.get(k))}
     if not rec:
         return {"area": area, "status": "NO_ANSWER"}
     if "out" in rec and not isinstance(rec["out"], (dict, list)):
