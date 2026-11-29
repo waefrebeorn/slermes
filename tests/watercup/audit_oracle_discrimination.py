@@ -104,6 +104,19 @@ def mutate_variants(line: str):
         return
     # Older/other schema: the answer sits at top-level "ret" with the seam trace beside it (46 areas emit
     # {"func":..,"in":..,"ret":..,"trace":[..],"st":{}}). Same question, different field name.
+    # Third schema seen in the tree: {"page":..,"ok":1,"err":""} (validate_page). `ok` is an int flag, so _invert's +1
+    # keeps it truthy; flip the flag instead.
+    if "ok" in rec and isinstance(rec["ok"], int) and not isinstance(rec["ok"], bool):
+        r2 = json.loads(line)
+        r2["ok"] = 1 - (1 if r2["ok"] else 0)
+        yield json.dumps(r2)
+        r3 = json.loads(line)
+        if isinstance(r3.get("err"), str):
+            r3["err"] = "MUT_ERR"
+        else:
+            r3["page"] = {"__mutant__": True}
+        yield json.dumps(r3)
+        return
     if "ret" in rec:
         r2 = json.loads(line)
         r2["ret"] = _invert(r2["ret"])
