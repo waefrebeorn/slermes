@@ -1992,7 +1992,13 @@ static json_t *fo_write_file(fo_io_t *io, const char *path, const char *content,
     }
     int has_bom = fo_truthy(json_get(pw, 0));
     pre2 = json_copy(json_get(pw, 1));
-    const char *ending = fo_jstr(json_get(pw, 2));
+    /* COPY, do not alias: fo_jstr(json_get(pw,2)) points INTO pw, and pw is freed on the next line while `ending`
+     * is still compared at the line-ending branch. Reading the freed block happens to still say "\r\n" about 9
+     * times in 10, so the same fixture bytes graded MATCH on most runs and produced a phantom post-write-hash
+     * failure on the rest -- the area read as flaky for three separate investigations. */
+    char ending_buf[8];
+    snprintf(ending_buf, sizeof(ending_buf), "%s", fo_jstr(json_get(pw, 2)));
+    const char *ending = ending_buf;
     json_free(pw); pw = NULL;
 
     if (strcmp(extl, ".json") == 0) {
