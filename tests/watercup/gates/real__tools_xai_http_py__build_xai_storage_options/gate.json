@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). It calls read_xai_imagine_storage_config() (config file), datetime.now(UTC) and uuid.uuid4() to build the filename and payload. My purity heuristic marked this one CANDIDATE because it looks for a short marker list; reading the body shows config, clock and randomness, so the heuristic was wrong and the reading is what counts."
 }

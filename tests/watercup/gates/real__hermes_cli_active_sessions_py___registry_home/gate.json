@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). _registry_home resolves Path() from the argument or from get_hermes_home(), i.e. the filesystem layout of the machine. The output depends on the environment, not on the input string."
 }

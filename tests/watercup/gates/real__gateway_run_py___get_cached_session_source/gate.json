@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). _get_cached_session_source is a METHOD that reads self._session_sources. It is a cache lookup on live object state; a harness would have to fake the owning object, which measures the fake."
 }

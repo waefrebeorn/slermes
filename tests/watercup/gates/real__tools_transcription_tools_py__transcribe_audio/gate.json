@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). transcribe_audio takes a file path, validates and preprocesses media, then dispatches to a backend. Everything it does is I/O; the returned dict is the backend's, not a function of the argument."
 }

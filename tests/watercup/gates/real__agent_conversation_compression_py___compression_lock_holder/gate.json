@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). _compression_lock_holder(agent) takes a LIVE agent object and builds a holder id from pid, the pid-namespace token, thread id, the agent instance id and a fresh uuid. Nothing about it can be driven from argv, and the uuid makes it non-deterministic even in-process."
 }

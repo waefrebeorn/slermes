@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (phantom). There is no def restore_registration in the gate's declared module -- nor anywhere else in the tree. The annotation names a function that does not exist, so the twin cannot resolve it."
 }

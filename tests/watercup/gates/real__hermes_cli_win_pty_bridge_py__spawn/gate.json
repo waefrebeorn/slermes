@@ -26,5 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "NON_DISCRIMINATING",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "NON_DISCRIMINATING (impure). spawn is a classmethod that allocates a real pseudo-terminal: it reads env, cols, rows, checks _PTY_AVAILABLE and raises a typed error when pywinpty is missing. It cannot be exercised from argv without spawning processes, and its success path is not observable as a value."
 }
