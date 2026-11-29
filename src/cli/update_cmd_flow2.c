@@ -1756,7 +1756,8 @@ static json_t *uc2_roll_back_broken_update(const uc2_seams_t *sp, const json_t *
             if (uc2_is_raise(tmp)) { body_raise = tmp; tmp = NULL; goto cm_exit; }
             bool whole = uc2_jtruth(tmp); json_free(tmp); tmp = NULL;
             if (!whole) {
-                char *pre10 = uc2_slice(pre, 10);
+                char * pre10 = NULL;
+                pre10 = uc2_slice(pre, 10);
                 char *em = uc2_xsf("the checkout is not whole at %s", pre10); free(pre10);
                 json_free(rr);
                 rr = uc2_completed(1, "", em); free(em);

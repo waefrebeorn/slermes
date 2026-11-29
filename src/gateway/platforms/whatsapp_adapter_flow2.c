@@ -2153,16 +2153,18 @@ static json_t *wa2__inject_document_text(wa2_ctx_t *ctx, const json_t *args) {
                 goto handled;
             }
             if (szv > 102400.0) {
+                char * pt = NULL;
+                json_t * pr = NULL;
                 char *szs = wa2_str_proj(sz);
                 size_t pl = strlen(names) + strlen(doc_path) + strlen(szs) + 96;
-                char *pt = malloc(pl);
+                pt = malloc(pl);
                 snprintf(pt, pl, "[%s] Skipping text injection for %s (%s bytes > 102400)", names, doc_path, szs);
                 free(szs);
                 json_t *pa = json_object();
                 wa2_set_s(pa, "text", pt);
                 wa2_set_b(pa, "flush", true);
                 free(pt);
-                json_t *pr = wa2_call(ctx, "print", pa);
+                pr = wa2_call(ctx, "print", pa);
                 json_free(st);
                 if (wa2_is_raise(pr)) { failure = pr; goto handled; }
                 json_free(pr);
@@ -2183,6 +2185,8 @@ static json_t *wa2__inject_document_text(wa2_ctx_t *ctx, const json_t *args) {
             json_free(rt);
         }
         {
+            char * pt = NULL;
+            json_t * pr = NULL;
             char *pname = wa2_path_name(doc_path);
             size_t np = 0;
             char **parts = wa2_split_char(pname, '_', 2, &np);
@@ -2207,13 +2211,13 @@ static json_t *wa2__inject_document_text(wa2_ctx_t *ctx, const json_t *args) {
             body = newbody;
             json_array_set(inlined, i, json_bool(true));
             size_t pl = strlen(names) + strlen(doc_path) + 64;
-            char *pt = malloc(pl);
+            pt = malloc(pl);
             snprintf(pt, pl, "[%s] Injected text content from: %s", names, doc_path);
             json_t *pa = json_object();
             wa2_set_s(pa, "text", pt);
             wa2_set_b(pa, "flush", true);
             free(pt);
-            json_t *pr = wa2_call(ctx, "print", pa);
+            pr = wa2_call(ctx, "print", pa);
             if (wa2_is_raise(pr)) { failure = pr; goto handled; }
             json_free(pr);
         }
@@ -2841,13 +2845,14 @@ static json_t *wa2__send_read_receipt(wa2_ctx_t *ctx, const json_t *args) {
         if (err) { pending = err; goto srr_cm; }
         double sv = (st && st->type == JSON_NUMBER) ? st->num_val : -1.0;
         if (sv != 200.0) {
+            json_t * lr = NULL;
             json_t *da = json_array();
                 json_append(da, json_string(nm));
             json_append(da, json_copy(st));
             json_t *lg = json_object();
             wa2_set_s(lg, "msg", "[%s] WhatsApp read receipt failed with HTTP %s");
             json_set(lg, "args", da);
-            json_t *lr = wa2_call(ctx, "logger.warning", lg);
+            lr = wa2_call(ctx, "logger.warning", lg);
             if (wa2_is_raise(lr)) { json_free(br); free(nm); return lr; }
             json_free(lr);
         }

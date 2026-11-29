@@ -691,6 +691,7 @@ static json_t *ta16_notify_clarify_expired(ta16_ctx_t *ctx, const json_t *args) 
 
 /* PoP: ta16_observe_unmentioned_group_message @ plugins/platforms/telegram/adapter.py:_observe_unmentioned_group_message */
 static json_t *ta16_observe_unmentioned_group_message(ta16_ctx_t *ctx, const json_t *args) {
+    json_t * lr = NULL;
     if (!ta16_state_truthy(ctx, "_session_store")) return json_null();
     const char *aname = ta16_str(ta16_state_get(ctx, "name"));
     if (!aname) aname = "telegram";
@@ -725,46 +726,54 @@ static json_t *ta16_observe_unmentioned_group_message(ta16_ctx_t *ctx, const jso
     json_t *ga = json_object(); json_set(ga, "source", ta16_copyv(sr));
     json_t *se = ta16_call(ctx, "get_or_create_session", ga);
     if (ta16_is_raise(se)) { json_free(sr); json_free(ev);
+        json_t * fp = NULL;
+        json_t * lr = NULL;
         json_t *la = json_array();
         json_append(la, json_string("[%s] Failed to observe Telegram group message: %s"));
         json_append(la, json_string(aname)); json_append(la, json_copy(se));
         json_t *lg = ta16_logger_args(la, false);
-        json_t *fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
-        json_t *lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
+        fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
+        lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
         json_free(se); return json_null();
     }
     json_free(sr);
     const json_t *sid = (se && se->type == JSON_OBJECT) ? json_obj_get(se, "session_id") : NULL;
     if (!sid) { json_free(se); json_free(ev);
+        json_t * fp = NULL;
+        json_t * lr = NULL;
         json_t *la = json_array();
         json_append(la, json_string("[%s] Failed to observe Telegram group message: %s"));
         json_append(la, json_string(aname));
         json_append(la, ta16_err("AttributeError", "'dict' object has no attribute 'session_id'"));
         json_t *lg = ta16_logger_args(la, false);
-        json_t *fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
-        json_t *lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
+        fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
+        lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
         return json_null();
     }
     const json_t *sid_copy = json_copy((json_t *)sid); json_free(se);
     json_t *oa = json_object(); json_set(oa, "event", ta16_copyv(ev));
     json_t *txt = ta16_call(ctx, "observe_attributed_text", oa);
     if (ta16_is_raise(txt)) { json_free((json_t *)sid_copy); json_free(ev);
+        json_t * fp = NULL;
+        json_t * lr = NULL;
         json_t *la = json_array();
         json_append(la, json_string("[%s] Failed to observe Telegram group message: %s"));
         json_append(la, json_string(aname)); json_append(la, json_copy(txt));
         json_t *lg = ta16_logger_args(la, false);
-        json_t *fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
-        json_t *lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
+        fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
+        lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
         json_free(txt); return json_null();
     }
     json_t *tm = ta16_call(ctx, "time_time", json_object());
     if (ta16_is_raise(tm)) { json_free((json_t *)sid_copy); json_free(ev); json_free(txt);
+        json_t * fp = NULL;
+        json_t * lr = NULL;
         json_t *la = json_array();
         json_append(la, json_string("[%s] Failed to observe Telegram group message: %s"));
         json_append(la, json_string(aname)); json_append(la, json_copy(tm));
         json_t *lg = ta16_logger_args(la, false);
-        json_t *fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
-        json_t *lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
+        fp = ta16_call(ctx, "fail_update_preparation", json_object()); json_free(fp);
+        lr = ta16_call(ctx, "logger_warning", lg); json_free(lr);
         json_free(tm); return json_null();
     }
     json_t *entry = json_object();
@@ -792,7 +801,7 @@ static json_t *ta16_observe_unmentioned_group_message(ta16_ctx_t *ctx, const jso
     json_append(la, cid ? ta16_copyv(cid) : json_string("unknown"));
     json_append(la, (uid && ta16_truthy(uid)) ? ta16_copyv(uid) : json_string("unknown"));
     json_t *lg = ta16_logger_args(la, false);
-    json_t *lr = ta16_call(ctx, "logger_info", lg); json_free(lr);
+    lr = ta16_call(ctx, "logger_info", lg); json_free(lr);
     json_free(ev);
     return json_null();
 

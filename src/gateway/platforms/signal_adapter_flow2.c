@@ -1194,6 +1194,7 @@ static json_t *sig2_rpc_c(sig2_ctx_t *ctx, const char *method, const json_t *par
         caught = data; data = NULL; goto except_handler;
     }
     if (data && data->type == JSON_OBJECT && json_has(data, "error")) {
+        json_t * lr = NULL;
         const json_t *err = json_obj_get(data, "error");
         if (raise_on_rate_limit) {
             json_t *ia = sig2_args();
@@ -1230,7 +1231,7 @@ static json_t *sig2_rpc_c(sig2_ctx_t *ctx, const char *method, const json_t *par
         json_t *la = json_array();
         json_append(la, json_string(method));
         json_append(la, err ? json_copy(err) : json_null());
-        json_t *lr = sig2_log_level(ctx, fail_level, "Signal RPC error (%s): %s", la);
+        lr = sig2_log_level(ctx, fail_level, "Signal RPC error (%s): %s", la);
         if (sig2_is_raise(lr)) {
             json_free(data);
             if (sig2_rpc_propagates(lr)) return lr;

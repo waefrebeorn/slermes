@@ -910,12 +910,14 @@ static json_t *ta13_flush_buffered(ta13_ctx_t *ctx, const json_t *args) {
         if (ta13_is_raise(dr)) { result = dr; goto cancel_check; }
         bool drop = ta13_truthy(dr); json_free(dr);
         if (drop) {
+            char * w2 = NULL;
+            json_t * h = NULL;
             json_t *ha = json_object();
             json_set(ha, "event", json_copy(event));
-            char *w2 = ta13_fmt("%s-flush", where ? where : "");
+            w2 = ta13_fmt("%s-flush", where ? where : "");
             json_set(ha, "where", json_string(w2));
             free(w2);
-            json_t *h = ta13_call(ctx, "hold_inbound_event", ha);
+            h = ta13_call(ctx, "hold_inbound_event", ha);
             if (ta13_is_raise(h)) { result = h; goto cancel_check; }
             json_free(h);
             json_free(event); event = NULL;
@@ -930,9 +932,10 @@ static json_t *ta13_flush_buffered(ta13_ctx_t *ctx, const json_t *args) {
         json_free(l);
     }
     {
+        json_t * h = NULL;
         json_t *ha = json_object();
         json_set(ha, "event", json_copy(event));
-        json_t *h = ta13_call(ctx, "handle_message", ha);
+        h = ta13_call(ctx, "handle_message", ha);
         if (ta13_is_raise(h)) { result = h; goto cancel_check; }
         json_free(h);
     }

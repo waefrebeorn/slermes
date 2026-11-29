@@ -2173,10 +2173,11 @@ json_t *ws_u_maybe_auto_archive_for_profile(json_t *req)
     json_t *last = check ? ws1_get0(check, key) : NULL;
     if (last) {
         if (last->type != JSON_NUMBER || now->type != JSON_NUMBER) {
+            char * m = NULL;
             ws1_sb b; ws1_sb_init(&b);
             ws1_sb_printf(&b, "unsupported operand type(s) for -: '%s' and '%s'",
                           ws1_type_name(now), ws1_type_name(last));
-            char *m = ws1_sb_take(&b);
+            m = ws1_sb_take(&b);
             err = ws1_raise("TypeError", m);
             free(m);
             goto except;
