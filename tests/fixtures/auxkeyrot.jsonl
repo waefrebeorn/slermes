@@ -1,11 +1,11 @@
-{"func":"rotate","old":"sk-old","new":"  sk-new  ","current":"sk-old","runtime_is_dict":true}
-{"func":"rotate","old":"sk-old","new":"sk-new","current":"sk-other","runtime_is_dict":true}
-{"func":"rotate","old":"sk-old","new":"sk-new","current":"sk-old","runtime_is_dict":false}
-{"func":"rotate","old":null,"new":"sk-fresh","current":null,"runtime_is_dict":true}
-{"func":"rotate","old":"","new":"","current":"","runtime_is_dict":true}
-{"func":"rotate","old":"K","new":null,"current":"K","runtime_is_dict":true}
-{"func":"rotate","old":"K","new":"   ","current":"K","runtime_is_dict":true}
-{"func":"rotate","old":null,"new":"X","current":"K","runtime_is_dict":true}
-{"func":"rotate","old":"dup","new":"NEW","current":"dup","runtime_is_dict":true}
-{"func":"rotate","old":"K","new":"Z","current":null,"runtime_is_dict":true}
-{"func":"rotate","old":"tab","new":"\tA\t","current":"tab","runtime_is_dict":true}
+{"func":"rotate","out":"sk-new","out":"sk-new","old":"sk-old","new":"  sk-new  ","current":"sk-old","runtime_is_dict":true}
+{"func":"rotate","out":"sk-other","out":"sk-other","old":"sk-old","new":"sk-new","current":"sk-other","runtime_is_dict":true}
+{"func":"rotate","out":null,"out":null,"old":"sk-old","new":"sk-new","current":"sk-old","runtime_is_dict":false}
+{"func":"rotate","out":"sk-fresh","out":"sk-fresh","old":null,"new":"sk-fresh","current":null,"runtime_is_dict":true}
+{"func":"rotate","out":"","out":"","old":"","new":"","current":"","runtime_is_dict":true}
+{"func":"rotate","out":"","out":"","old":"K","new":null,"current":"K","runtime_is_dict":true}
+{"func":"rotate","out":"","out":"","old":"K","new":"   ","current":"K","runtime_is_dict":true}
+{"func":"rotate","out":"K","out":"K","old":null,"new":"X","current":"K","runtime_is_dict":true}
+{"func":"rotate","out":"NEW","out":"NEW","old":"dup","new":"NEW","current":"dup","runtime_is_dict":true}
+{"func":"rotate","out":null,"out":null,"old":"K","new":"Z","current":null,"runtime_is_dict":true}
+{"func":"rotate","out":"A","out":"A","old":"tab","new":"\tA\t","current":"tab","runtime_is_dict":true}

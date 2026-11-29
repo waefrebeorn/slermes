@@ -1,14 +1,14 @@
-{"func":"dumps","case":1,"value":{"b":1,"a":2}}
-{"func":"dumps","case":2,"value":{"z":"x","a":[3,{"y":2,"x":1}],"m":null,"t":true}}
-{"func":"dumps","case":3,"value":{}}
-{"func":"dumps","case":4,"value":[1,2,3]}
-{"func":"dumps","case":5,"value":"hello"}
-{"func":"dumps","case":6,"value":42}
-{"func":"dumps","case":7,"value":{"unicode":"café ☃","esc":"a\nb\t\"c"}}
-{"func":"dumps","case":8,"value":{"nested":{"b":2,"a":1},"list":[{"d":4,"c":3}]}}
-{"func":"dumps","case":9,"value":{"f":1.5,"g":2.25,"n":-7}}
-{"func":"json","case":10,"value":{"b":1,"a":2}}
-{"func":"json","case":11,"value":[1,2,3]}
-{"func":"json","case":12,"value":"hello"}
-{"func":"json","case":13,"value":42}
-{"func":"json","case":14,"value":{}}
+{"func":"dumps","out":"{\"a\":2,\"b\":1}","out":"{\"a\":2,\"b\":1}","case":1,"value":{"b":1,"a":2}}
+{"func":"dumps","out":"{\"a\":[3,{\"x\":1,\"y\":2}],\"m\":null,\"t\":true,\"z\":\"x\"}","out":"{\"a\":[3,{\"x\":1,\"y\":2}],\"m\":null,\"t\":true,\"z\":\"x\"}","case":2,"value":{"z":"x","a":[3,{"y":2,"x":1}],"m":null,"t":true}}
+{"func":"dumps","out":"{}","out":"{}","case":3,"value":{}}
+{"func":"dumps","out":"[1,2,3]","out":"[1,2,3]","case":4,"value":[1,2,3]}
+{"func":"dumps","out":"\"hello\"","out":"\"hello\"","case":5,"value":"hello"}
+{"func":"dumps","out":"42","out":"42","case":6,"value":42}
+{"func":"dumps","out":"{\"esc\":\"a\\nb\\t\\\"c\",\"unicode\":\"café ☃\"}","out":"{\"esc\":\"a\\nb\\t\\\"c\",\"unicode\":\"café ☃\"}","case":7,"value":{"unicode":"café ☃","esc":"a\nb\t\"c"}}
+{"func":"dumps","out":"{\"list\":[{\"c\":3,\"d\":4}],\"nested\":{\"a\":1,\"b\":2}}","out":"{\"list\":[{\"c\":3,\"d\":4}],\"nested\":{\"a\":1,\"b\":2}}","case":8,"value":{"nested":{"b":2,"a":1},"list":[{"d":4,"c":3}]}}
+{"func":"dumps","out":"{\"f\":1.5,\"g\":2.25,\"n\":-7}","out":"{\"f\":1.5,\"g\":2.25,\"n\":-7}","case":9,"value":{"f":1.5,"g":2.25,"n":-7}}
+{"func":"json","out":"{\"a\":2,\"b\":1}","out":"{\"a\":2,\"b\":1}","case":10,"value":{"b":1,"a":2}}
+{"func":"json","out":"__EXC__:AuthorityRefusal:invalid_params","out":"__EXC__:AuthorityRefusal:invalid_params","case":11,"value":[1,2,3]}
+{"func":"json","out":"__EXC__:AuthorityRefusal:invalid_params","out":"__EXC__:AuthorityRefusal:invalid_params","case":12,"value":"hello"}
+{"func":"json","out":"__EXC__:AuthorityRefusal:invalid_params","out":"__EXC__:AuthorityRefusal:invalid_params","case":13,"value":42}
+{"func":"json","out":"{}","out":"{}","case":14,"value":{}}

@@ -1,21 +1,21 @@
-{"func": "mask", "command": "echo 'a\nb'"}
-{"func": "mask", "command": "echo \"a\nb\""}
-{"func": "mask", "command": "echo a\nb"}
-{"func": "mask", "command": "$(echo x\ny)"}
-{"func": "mask", "command": "\"$(grep x f\nreboot)\""}
-{"func": "mask", "command": "'a\rb'"}
-{"func": "mask", "command": "echo '# hi\nsudo reboot'"}
-{"func": "mask", "command": "echo \"$(echo 'a\nb')\""}
-{"func": "mask", "command": "echo `x\ny`"}
-{"func": "mask", "command": "echo \"`x\ny`\""}
-{"func": "mask", "command": "echo 'a\\"}
-{"func": "mask", "command": "echo \"a\\nb\""}
-{"func": "mask", "command": "printf 'x\ny\nz'"}
-{"func": "mask", "command": "#comment\nsudo reboot"}
-{"func": "mask", "command": "echo \"$(bad\n"}
-{"func": "mask", "command": "a\nb"}
-{"func": "mask", "command": "'unterminated\nmore"}
-{"func": "mask", "command": "echo \"${x\ny}\""}
-{"func": "mask", "command": "cmd1\ncmd2"}
-{"func": "mask_span", "command": "echo 'a\nb' tail", "start": "0", "end": "9"}
-{"func": "mask_span", "command": "echo 'a\nb' tail", "start": "5", "end": "10"}
+{"func":"mask","out":"echo 'a b'","out":"echo 'a b'","command":"echo 'a\nb'"}
+{"func":"mask","out":"echo \"a b\"","out":"echo \"a b\"","command":"echo \"a\nb\""}
+{"func":"mask","out":"echo a\nb","out":"echo a\nb","command":"echo a\nb"}
+{"func":"mask","out":"$(echo x\ny)","out":"$(echo x\ny)","command":"$(echo x\ny)"}
+{"func":"mask","out":"\"$(grep x f\nreboot)\"","out":"\"$(grep x f\nreboot)\"","command":"\"$(grep x f\nreboot)\""}
+{"func":"mask","out":"'a b'","out":"'a b'","command":"'a\rb'"}
+{"func":"mask","out":"echo '# hi sudo reboot'","out":"echo '# hi sudo reboot'","command":"echo '# hi\nsudo reboot'"}
+{"func":"mask","out":"echo \"$(echo 'a b')\"","out":"echo \"$(echo 'a b')\"","command":"echo \"$(echo 'a\nb')\""}
+{"func":"mask","out":"echo `x\ny`","out":"echo `x\ny`","command":"echo `x\ny`"}
+{"func":"mask","out":"echo \"`x\ny`\"","out":"echo \"`x\ny`\"","command":"echo \"`x\ny`\""}
+{"func":"mask","out":"echo 'a\\","out":"echo 'a\\","command":"echo 'a\\"}
+{"func":"mask","out":"echo \"a\\nb\"","out":"echo \"a\\nb\"","command":"echo \"a\\nb\""}
+{"func":"mask","out":"printf 'x y z'","out":"printf 'x y z'","command":"printf 'x\ny\nz'"}
+{"func":"mask","out":"#comment\nsudo reboot","out":"#comment\nsudo reboot","command":"#comment\nsudo reboot"}
+{"func":"mask","out":"echo \"$(bad ","out":"echo \"$(bad ","command":"echo \"$(bad\n"}
+{"func":"mask","out":"a\nb","out":"a\nb","command":"a\nb"}
+{"func":"mask","out":"'unterminated more","out":"'unterminated more","command":"'unterminated\nmore"}
+{"func":"mask","out":"echo \"${x y}\"","out":"echo \"${x y}\"","command":"echo \"${x\ny}\""}
+{"func":"mask","out":"cmd1\ncmd2","out":"cmd1\ncmd2","command":"cmd1\ncmd2"}
+{"func":"mask_span","out":"echo 'a b","out":"echo 'a b","command":"echo 'a\nb' tail","start":"0","end":"9"}
+{"func":"mask_span","out":"'a b'","out":"'a b'","command":"echo 'a\nb' tail","start":"5","end":"10"}

@@ -104,11 +104,21 @@ def build(name: str) -> tuple[str | None, str]:
     if not os.path.isfile(harness):
         return None, "no harness"
     idx = symbol_index()
+    # Some harnesses `#include "<name>.c"` directly (inclusion compile). Find the source and add its directory,
+    # otherwise the build dies with `fatal error: <name>.c: No such file or directory / compilation terminated`.
+    extra_inc: list[str] = []
+    for root in ("src", "lib"):
+        for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
+            if name + ".c" in files:
+                extra_inc = ["-I", dirpath]
+                break
+        if extra_inc:
+            break
     objs: list[str] = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
     stubs: list[str] = []
     for _ in range(40):
         extra = ([stub] if stubs else []) + objs[2:]
-        cmd = [CC] + objs[:2] + extra + INCLUDES + ["-o", exe, "-lws2_32",
+        cmd = [CC] + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
                                                           "-LC:/winlibs/extra-libs", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
@@ -143,16 +153,21 @@ def main() -> int:
     write = "--write" in args
     only = None
     limit = None
+    offset = 0
     for i, a in enumerate(args):
         if a == "--only" and i + 1 < len(args):
             only = args[i + 1]
         if a == "--limit" and i + 1 < len(args):
             limit = int(args[i + 1])
+        if a == "--offset" and i + 1 < len(args):
+            offset = int(args[i + 1])
 
     os.makedirs(BIN, exist_ok=True)
     names = discover()
     if only:
         names = [n for n in names if n == only or only in n]
+    if offset:
+        names = names[offset:]
     if limit:
         names = names[:limit]
     print(f"bake set: {len(names)} area(s)")
