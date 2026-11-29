@@ -675,7 +675,10 @@ static json_t *sa13_resolve_slack_user_dm(sa13_ctx_t *ctx, const json_t *args) {
         json_t *tw = sa13_o(); sa13_sc(tw, "cache", cache);
         json_t *tr = sa13_call(ctx, "trim_slack_dm_cache", tw);
         if (sa13_is_raise(tr) && sa13_raise_passes(tr)) { json_free(data); return tr; }
-        json_free(tr); json_free(data); return json_string(cid);
+        /* Build the result before the parent goes away: `cid` points INTO data's channel object. */
+        json_t *outv = json_string(cid);
+        json_free(tr); json_free(data);
+        return outv;
     }
     json_t *ww = sa13_o();
     sa13_ss(ww, "label", "[Slack] conversations.open failed for %s: %s"); sa13_ss(ww, "arg", uid);
