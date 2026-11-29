@@ -147,6 +147,25 @@ static int str_in_set(const char *s, const char *const *set, size_t n)
 
 /* ── public API ─────────────────────────────────────────────────────────── */
 
+/* MEASURED against live Python with REAL result dicts (the gate cannot do this -- see below): the C returns
+ * NULL for every failure input, Python returns a classified surface for four of six.
+ *   {}                                  C None  PY None   OK
+ *   {"error": "boom"}                   C None  PY dict   DIFF
+ *   {"failure_reason": "auth"}          C None  PY dict   DIFF
+ *   {"error": "No space left on device"} C None PY dict   DIFF
+ *   {"billing_block": true}             C None  PY None   OK
+ *   {"failure_reason": "timeout"}       C None  PY dict   DIFF
+ * So a returned-error turn produces NO error surface here: the classified layer/code/retryable the user would
+ * otherwise see is absent, and every failure is indistinguishable. The non-object path is correct (Python also
+ * returns None), so the loss happens after that guard.
+ *
+ * WHY THE GATE REPORTED SOMETHING ELSE, and why its 5 "mismatches" are not this finding: its harness expects
+ * a JSON OBJECT string, while gate.json feeds "hello", "world", "", "test123", "NULL" -- none is JSON, so both
+ * sides fail before reaching the branch ladder. The gate's red count measures its input corpus, not this
+ * function. Relabelled inputs are needed before that gate can say anything.
+ *
+ * NOT FIXED: tracing which post-guard branch returns NULL is the next step and was left rather than guessed.
+ */
 /* PoP: build_error_surface_from_result @ agent/error_surface.py:build_error_surface_from_result */
 json_t *es_build_error_surface_from_result(const json_t *result,
                                            const char *provider,
