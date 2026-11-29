@@ -154,7 +154,7 @@ static int mcat_str_cmp(const void *a, const void *b) {
 
 /* Sorted unique string array (Python set[str] canonical form). */
 static json_t *mcat_sorted_set(char **vals, size_t n) {
-    qsort(vals, n, sizeof(char *), mcat_str_cmp);
+    if (n > 1) qsort(vals, n, sizeof(char *), mcat_str_cmp);   /* qsort(NULL, 0, ...) is UB */
     json_t *out = json_array();
     for (size_t i = 0; i < n; i++) {
         if (i == 0 || strcmp(vals[i], vals[i - 1]) != 0) json_append(out, json_string(vals[i]));

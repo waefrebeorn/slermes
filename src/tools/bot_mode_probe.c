@@ -690,7 +690,7 @@ char *capability_fingerprint(const char *home) {
                 }
                 closedir(d);
             }
-            qsort(skills, skills_n, sizeof(char *), bmp_roster_cmp);
+            if (skills_n > 1) qsort(skills, skills_n, sizeof(char *), bmp_roster_cmp);  /* NULL+0 is UB */
         }
     }
 

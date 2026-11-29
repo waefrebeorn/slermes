@@ -432,7 +432,7 @@ json_t *ws_theme_discover_user_themes(const char *home) {
         names[n++] = strdup(de->d_name);
     }
     closedir(d);
-    qsort(names, n, sizeof *names, cmp_str);
+    if (n > 1) qsort(names, n, sizeof *names, cmp_str);        /* qsort(NULL, 0, ...) is UB */
 
     for (size_t i = 0; i < n; i++) {
         char fpath[1400];

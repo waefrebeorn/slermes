@@ -1521,7 +1521,7 @@ void ai_import_memories_dir(AgentImporter *imp, const char *memories_dir)
         }
         closedir(d);
     }
-    qsort(mds, nmds, sizeof(char *), cmp_str);
+    if (nmds > 1) qsort(mds, nmds, sizeof(char *), cmp_str);   /* qsort(NULL, 0, ...) is UB */
     /* collect all entries across *.md files first (Python extends a list) */
     char **incoming = NULL; int icount = 0, icap = 0;
     char err_reason[640] = "";
@@ -1986,7 +1986,7 @@ void ai_import_skills(AgentImporter *imp, const char *source_root,
         names[nn++] = strdup(e->d_name);
     }
     closedir(d);
-    qsort(names, nn, sizeof(char *), cmp_str);
+    if (nn > 1) qsort(names, nn, sizeof(char *), cmp_str);     /* qsort(NULL, 0, ...) is UB */
     if (nn == 0) {
         ai_imp_record(imp, "skills", source_root, dest_root, "skipped",
                       "No skills with SKILL.md found", NULL);

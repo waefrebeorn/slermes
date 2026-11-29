@@ -980,7 +980,8 @@ void sse_writer_free(sse_writer_t *writer) {
 void sse_write_event(sse_writer_t *writer, const char *event_type, const char *data) {
     if (!writer) return;
     char buf[4096];
-    int n = snprintf(buf, sizeof(buf), "event: %s\ndata: %s\n\n", event_type, data ? data : "");
+    /* event_type is dereferenced by %s; passing NULL is UB and crashes on some CRTs */
+    int n = snprintf(buf, sizeof(buf), "event: %s\ndata: %s\n\n", event_type ? event_type : "", data ? data : "");
     write(writer->fd, buf, n);
 }
 

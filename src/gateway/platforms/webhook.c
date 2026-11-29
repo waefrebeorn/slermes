@@ -1182,9 +1182,12 @@ static bool wh_validate_svix_signature(const unsigned char *body, size_t body_le
     if (labs((long)time(NULL) - ts) > WH_SVIX_TOLERANCE) return false;
     const char *s = secret;
     if (strncmp(s, "whsec_", 6) == 0) s += 6;
-    unsigned char key[64]; size_t key_len = 0;
-    base64_decode(s, &key_len);
-    if (key_len == 0) return false;
+    /* base64_decode RETURNS a malloc'd buffer; the result was discarded, so both the HMAC key and (below) the
+     * expected signature were read from uninitialised stack. cppcheck named it "Uninitialized variable: exp"; the key
+     * had the identical defect one line up. A Svix signature could therefore never validate. */
+    size_t key_len = 0;
+    unsigned char *key = base64_decode(s, &key_len);
+    if (!key || key_len == 0) { free(key); return false; }
     char signed_content[8192];
     int n = snprintf(signed_content, sizeof(signed_content), "%s.%s.", msg_id, timestamp);
     if (n + body_len >= (int)sizeof(signed_content)) return false;
@@ -1194,9 +1197,11 @@ static bool wh_validate_svix_signature(const unsigned char *body, size_t body_le
     crypto_hmac_sha256(key, key_len, signed_content, n + body_len, mac);
     const char *b64 = strchr(sig_header, ',');
     b64 = b64 ? b64 + 1 : sig_header;
-    unsigned char exp[64]; size_t exp_len = 0;
-    base64_decode(b64, &exp_len);
-    bool ok = (exp_len == 32) && memcmp(exp, mac, 32) == 0;
+    size_t exp_len = 0;
+    unsigned char *exp = base64_decode(b64, &exp_len);
+    bool ok = exp && exp_len == 32 && memcmp(exp, mac, 32) == 0;
+    free(exp);
+    free(key);
     return ok;
 }
 

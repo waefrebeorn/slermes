@@ -758,7 +758,7 @@ static json_t *md2_anthropic_models_url(md2_ctx *ctx, json_t *in) {
     bool has_q = strchr(endpoint, '?') != NULL;
     char *qafter = has_after ? md2_quote_plus(after_id) : NULL;
     size_t total = en + strlen(suffix) + 1 + strlen("limit=1000")
-                 + (has_after ? strlen("&after_id=") + strlen(qafter) : 0) + 1;
+                 + (has_after && qafter ? strlen("&after_id=") + strlen(qafter) : 0) + 1;  /* qafter is NULL on OOM */
     char *url = (char *)malloc(total);
     if (url) {
         snprintf(url, total, "%s%s%s%s%s%s%s", endpoint, suffix,
