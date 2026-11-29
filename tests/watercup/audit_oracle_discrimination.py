@@ -60,7 +60,11 @@ def _invert(v):
         return v + 1
     if v is None:
         return MUTANT
-    return None
+    if isinstance(v, str):
+        # NOT None: oracles routinely normalise with `got = r["out"] or None`, so "" -> None collides with a None
+        # answer and the wrong value "matches". Keep the type, change the value.
+        return (v + "_MUT") if v else "MUT_EMPTY"
+    return MUTANT          # dict/list: a different type is always a disagreement
 
 
 def mutate_variants(line: str):
@@ -97,6 +101,22 @@ def mutate_variants(line: str):
         r2 = json.loads(line)
         r2["out"] = _invert(out)
         yield json.dumps(r2)
+        return
+    # Older/other schema: the answer sits at top-level "ret" with the seam trace beside it (46 areas emit
+    # {"func":..,"in":..,"ret":..,"trace":[..],"st":{}}). Same question, different field name.
+    if "ret" in rec:
+        r2 = json.loads(line)
+        r2["ret"] = _invert(r2["ret"])
+        yield json.dumps(r2)
+        tr = rec.get("trace")
+        if isinstance(tr, list) and tr and isinstance(tr[0], dict):
+            r3 = json.loads(line)
+            e = r3["trace"][0]
+            if "ret" in e:
+                e["ret"] = _invert(e["ret"])
+            else:
+                e["ev"] = "_MUTANT_EV_"
+            yield json.dumps(r3)
 
 
 def mutate(line: str):
