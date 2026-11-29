@@ -149,7 +149,17 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"] = "BUILD_FAIL"
         rec["reason"] = f"case count changed: {cases.count(chr(10).encode())} -> {out.stdout.count(chr(10).encode())}"
         return rec
-    if write:
+    # NEVER overwrite a fixture with the output of a run that is about to grade red. Doing that once destroyed a
+    # good plugin_revive fixture (163 valid cases -> harness output in the wrong schema) and the loss was invisible
+    # because the next run "just" reported BUILD_FAIL. Write only what has been shown to be acceptable.
+    _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
+    _writable = write
+    if write and os.path.isfile(_grade_first):
+        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True)
+        _writable = _probe.returncode == 0
+        if not _writable:
+            rec["write_refused"] = "run grades red; fixture left untouched"
+    if _writable:
         with open(fixture, "wb") as fh:
             fh.write(out.stdout)
     oracle = os.path.join(TESTS, "oracle_" + area + ".py")
@@ -160,11 +170,15 @@ def run_area(area: str, write: bool) -> dict:
     grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
     tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
+    # Graders print the DIVERGENCE to stderr and only a count to stdout. Reading stdout alone reduced every red to
+    # "1 mismatches" and hid which case differed -- the stderr line is the whole diagnosis (it is how
+    # delegation_pins turned out to be a harness shim returning "" where Python's fake returns "1").
+    err = [l for l in grade.stderr.decode("utf-8", "replace").splitlines() if "MISMATCH" in l]
     if grade.returncode == 0:
         rec["verdict"], rec["reason"] = "MEASURED_MATCH", tail[:120]
     else:
-        rec["verdict"], rec["reason"] = "MEASURED_DIVERGENT", tail[:200]
-        rec["mismatches"] = 1
+        rec["verdict"], rec["reason"] = "MEASURED_DIVERGENT", (err[0] if err else tail)[:300]
+        rec["mismatches"] = max(1, len(err))
     return rec
 
 

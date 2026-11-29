@@ -142,10 +142,19 @@ int main(void) {
             free(err);
             return 1;
         }
-        const char *fn = json_get_str(casej, "fn", "");
-        json_t *in = json_obj_get(casej, "in");
-        json_t *state = json_obj_get(casej, "state");
-        g_io = json_obj_get(casej, "io");
+        /* Two fixture schemas exist: flat {"fn","in"} and nested {"case":{"fn","in"},"state"}. Reading only the
+         * flat one made every one of the 163 cases fail with `unknown fn ''` and produced NO output at all. */
+        json_t *root = casej;
+        if (!json_obj_get(casej, "fn")) {
+            json_t *c = json_obj_get(casej, "case");
+            if (c && c->type == JSON_OBJECT) root = c;
+        }
+        const char *fn = json_get_str(root, "fn", "");
+        json_t *in = json_obj_get(root, "in");
+        json_t *state = json_obj_get(root, "state");
+        g_io = json_obj_get(root, "io");
+        if (!g_io) g_io = json_obj_get(casej, "io");
+        if (!state) state = json_obj_get(casej, "state");
         g_trace = json_array();
         g_idx_count = 0;
         py_plugin_reset();
@@ -153,7 +162,7 @@ int main(void) {
         py_plugin_set_seam(harness_seam, NULL);
 
         json_t *out = json_object();
-        json_set(out, "case", json_copy(casej));
+        json_set(out, "case", json_copy(root));  /* echo the RESOLVED case object, not the outer wrapper */
         json_t *extra = json_object();
         json_t *ret = NULL;
         char *tok = NULL;

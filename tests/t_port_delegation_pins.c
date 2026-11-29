@@ -9,7 +9,10 @@
 
 static const char *g_home_value;
 static char *stub_kanban_home(void) {
-    return strdup(g_home_value ? g_home_value : "");
+    /* Python's fake is `r.get("home") or "1"`: None AND "" both become "1". Returning "" here made the
+     * harness disagree with the oracle on the home=None case (py root='1', c root='') while the PORT was
+     * faithful -- the measuring device was wrong, so the fix belongs in the harness. */
+    return strdup((g_home_value && *g_home_value) ? g_home_value : "1");
 }
 extern void delegation_context_enter_non_dispatcher_owned(void);
 extern void delegation_context_exit_non_dispatcher_owned(void);

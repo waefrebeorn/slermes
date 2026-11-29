@@ -208,13 +208,17 @@ static json_t *parse_number(parse_ctx *ctx) {
 static json_t *parse_array(parse_ctx *ctx) {
     if (++ctx->depth > JSON_MAX_DEPTH) { set_error(ctx, "Nesting too deep (max %d)", JSON_MAX_DEPTH); ctx->depth--; return NULL; }
     json_t *arr = (json_t *)xmalloc(sizeof(json_t));
-    if (!arr) return NULL;
+    if (!arr) { ctx->depth--; return NULL; }
     arr->type = JSON_ARRAY;
     arr->c.items = NULL;
     arr->c.keys = NULL;
     arr->c.count = 0;
 
-    if (match(ctx, ']')) return arr;
+    /* Empty container: MUST decrease depth before returning. Leaking it here turned the counter into a
+     * per-DOCUMENT tally of empty [] / {} instead of a nesting measure, so a document with ~250 of them failed to
+     * parse with "Nesting too deep" -- measured as relay_metrics_flow2 losing one case (513 lineages, each with
+     * "open": []). */
+    if (match(ctx, ']')) { ctx->depth--; return arr; }
 
     do {
         json_t *val = parse_value(ctx);
@@ -234,13 +238,13 @@ static json_t *parse_array(parse_ctx *ctx) {
 static json_t *parse_object(parse_ctx *ctx) {
     if (++ctx->depth > JSON_MAX_DEPTH) { set_error(ctx, "Nesting too deep (max %d)", JSON_MAX_DEPTH); ctx->depth--; return NULL; }
     json_t *obj = (json_t *)xmalloc(sizeof(json_t));
-    if (!obj) return NULL;
+    if (!obj) { ctx->depth--; return NULL; }
     obj->type = JSON_OBJECT;
     obj->c.items = NULL;
     obj->c.keys = NULL;
     obj->c.count = 0;
 
-    if (match(ctx, '}')) return obj;
+    if (match(ctx, '}')) { ctx->depth--; return obj; }  /* same leak as the empty-array path above */
 
     do {
         json_t *key = parse_string(ctx);

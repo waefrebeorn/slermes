@@ -61,6 +61,21 @@ this runner, the include-flag list, and every `extra_src` object the gate links.
 re-measured. A cache that omits one input silently re-certifies stale work — the same failure mode as an annotation
 that claims parity.
 
+## Three harness shapes, and why the third one hid 1,925 areas
+
+Resolving "which C file is under test" from a harness is not a single rule:
+
+1. `#include "agent/<area>.c"` — inclusion compile; the port file is named outright.
+2. `#include "<prefix>_<area>.h"` — the `.c` is linked as a separate object and **need not share the name**:
+   `appquote` → `src/tools/approval_quoted_newlines.c`, `appdetect` → `approval_detection.c`,
+   `apid` → `api_server_response_identity.c`. The `include/noc_*.h` family (1,925 headers) is prototypes only, so
+   filename matching finds nothing and every one of those areas reads as UNMEASURABLE.
+3. Neither include names a source — fall back to the area name.
+
+Shape 2 is resolved by asking the **symbol index**: read the header's declared prototypes and look up the first one
+in `.testbin/bake_all/symindex.json`, then map the defining `.o` back to its `.c`. Before this, 23 of 30 probed areas
+were UNMEASURABLE; the resolver now finds all six spot-checked areas including four from the `noc_` family.
+
 ## What is deliberately not automated
 
 - Deciding whether a divergence is a C defect or a Python-side impurity. The runner reports; a human (or the agent)
