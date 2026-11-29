@@ -858,10 +858,13 @@ static json_t *ma7_resolve_message_context(ma7_ctx_t *ctx, const json_t *args) {
             const char *reply = (sp && sp->type == JSON_ARRAY && json_len(sp) >= 2) ? ma7_str(json_get(sp, 1)) : "";
             json_t *sa2 = json_object(); ma7_set_str(sa2, "body", reply ? reply : "");
             json_t *st = ma7_call(ctx, "_strip_mention", sa2);
+            /* `quote` points INTO sp and is concatenated further down: copy it before the parent is freed.
+             * Poisoned builds joined 0xA5 bytes where the "> " prefix belongs. */
+            char *quote_owned = strdup(quote ? quote : "");
             json_free(sp);
-            if (ma7_is_raise(st)) { free(bodybuf); free(threadbuf); json_free(ident); return st; }
-            ma7_buf_t b = {0}; mb_add(&b, quote ? quote : ""); mb_add(&b, ma7_str(st));
-            char *nb = mb_take(&b); free(bodybuf); bodybuf = nb; json_free(st);
+            if (ma7_is_raise(st)) { free(quote_owned); free(bodybuf); free(threadbuf); json_free(ident); return st; }
+            ma7_buf_t b = {0}; mb_add(&b, quote_owned); mb_add(&b, ma7_str(st));
+            char *nb = mb_take(&b); free(bodybuf); bodybuf = nb; json_free(st); free(quote_owned);
         } else {
             json_t *sa = json_object(); ma7_set_str(sa, "body", bodybuf);
             json_t *st = ma7_call(ctx, "_strip_mention", sa);
