@@ -145,7 +145,8 @@ def build(name: str) -> tuple[str | None, str]:
     for _ in range(200):
         extra = ([stub] if stubs else []) + objs[2:]
         cmd = [CC] + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
-                                                          "-LC:/winlibs/extra-libs", "-lcrypto", "-lssl"]
+                                                          "-LC:/winlibs/extra-libs",
+                                                          "-lpcre2-8", "-ltre", "-lz", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
             return exe, ""
