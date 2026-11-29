@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Which answer FIELDS does each oracle actually check?
+
+`audit_oracle_discrimination.py` proves an oracle disagrees when ONE field is corrupted. That is a weak claim: an oracle
+can compare `ret` and ignore `trace`, or compare the first list element and ignore the rest, and still pass -- forever.
+
+This walks every leaf of the harness's real answer (up to a limit) and corrupts them ONE AT A TIME, requiring a
+disagreement for each. A field whose corruption is not noticed is a field the suite does not check, whatever the green
+verdict says.
+
+    python tests/watercup/audit_oracle_fields.py --jobs 6 --limit 2400 [--max-fields 6]
+
+Cost is ~1 oracle run per leaf, so this is the expensive audit; run it when the tree is quiet (never during a wave --
+the exes are being rewritten). It only reads exes and fixtures.
+"""
+
+import argparse
+import concurrent.futures
+import json
+import os
+import subprocess
+import sys
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+TESTS = os.path.join(REPO, "tests")
+BAKE = os.path.join(REPO, ".testbin", "bake_all")
+FIXTURES = os.path.join(TESTS, "fixtures")
+PYBIN = os.path.join(os.path.dirname(os.path.dirname(REPO)), "hermes-agent", ".venv", "Scripts", "python.exe")
+if not os.path.isfile(PYBIN):
+    PYBIN = sys.executable
+
+MUTANT = "__MUTANT_ANSWER__"
+
+
+def _invert(v):
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, (int, float)):
+        return v + 1
+    if v is None:
+        return MUTANT
+    if isinstance(v, str):
+        return (v + "_MUT") if v else "MUT_EMPTY"
+    return MUTANT
+
+
+def leaves(obj, path=()):
+    """Yield (path, value) for every scalar leaf, so each can be corrupted on its own."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from leaves(v, path + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from leaves(v, path + (i,))
+    else:
+        yield path, obj
+
+
+def set_path(rec, path, value):
+    cur = rec
+    for p in path[:-1]:
+        cur = cur[p]
+    cur[path[-1]] = value
+
+
+def sandbox_env(area, cases, osrc):
+    if b"$HOME" not in cases or "SLERMES_HOME" not in osrc:
+        return None
+    sys.path.insert(0, os.path.join(TESTS, "watercup"))
+    from ledger import _sandbox_env  # noqa: E402
+    return _sandbox_env(area)
+
+
+def grade(area, env, lines):
+    oracle = os.path.join(TESTS, "oracle_" + area + ".py")
+    payload = ("\n".join(lines) + "\n").encode("utf-8")
+    g = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
+    text = (g.stdout + g.stderr).decode("utf-8", "replace")
+    if "HARNESS-ENV not isolated" in text or "needs SLERMES_HOME" in text:
+        sys.path.insert(0, os.path.join(TESTS, "watercup"))
+        from ledger import _sandbox_env  # noqa: E402
+        env = _sandbox_env(area)
+        g = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
+        text = (g.stdout + g.stderr).decode("utf-8", "replace")
+    noticed = "MISMATCH" in text or "LIVE ERROR" in text or g.returncode != 0
+    return noticed
+
+
+def check(area, max_fields):
+    exe = os.path.join(BAKE, area + ".exe")
+    oracle = os.path.join(TESTS, "oracle_" + area + ".py")
+    fixture = os.path.join(FIXTURES, area + ".jsonl")
+    if not (os.path.isfile(exe) and os.path.isfile(oracle) and os.path.isfile(fixture)):
+        return {"area": area, "status": "SKIP"}
+    cases = open(fixture, "rb").read()
+    try:
+        osrc = open(oracle, encoding="utf-8", errors="replace").read()
+    except OSError:
+        osrc = ""
+    env = sandbox_env(area, cases, osrc)
+    run = subprocess.run([exe], input=cases, capture_output=True, env=env)
+    lines = [l for l in run.stdout.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
+    if not lines:
+        return {"area": area, "status": "NO_OUTPUT"}
+    try:
+        rec = json.loads(lines[0])
+    except ValueError:
+        return {"area": area, "status": "UNPARSABLE"}
+    # The answer container: `out` if present, else the record itself minus the envelope keys.
+    if "out" in rec and not isinstance(rec["out"], (dict, list)):
+        # A bare scalar answer (`"out": true`): one leaf, still worth corrupting.
+        container, prefix = {"out": rec["out"]}, ()
+    elif isinstance(rec.get("out"), (dict, list)):
+        container, prefix = rec["out"], ("out",)
+    elif "ret" in rec or "trace" in rec:
+        container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
+        prefix = ()
+    else:
+        return {"area": area, "status": "NO_ANSWER"}
+    paths = [p for p, _ in leaves(container)][:max_fields]
+    if not paths:
+        return {"area": area, "status": "NO_ANSWER"}
+    unchecked = []
+    for path in paths:
+        r2 = json.loads(lines[0])
+        target = r2 if not prefix else r2[prefix[0]]
+        cur = target
+        for p in path[:-1]:
+            cur = cur[p]
+        cur[path[-1]] = _invert(cur[path[-1]])
+        changed = list(lines)
+        changed[0] = json.dumps(r2)
+        if not grade(area, env, changed):
+            unchecked.append("/".join(str(x) for x in path))
+    if unchecked:
+        return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths)}
+    return {"area": area, "status": "ALL_FIELDS", "checked": len(paths)}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jobs", type=int, default=6)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--max-fields", type=int, default=6)
+    args = ap.parse_args()
+
+    areas = sorted(f[:-6] for f in os.listdir(FIXTURES) if f.endswith(".jsonl"))
+    if args.only:
+        areas = [a for a in areas if a == args.only]
+    if args.limit:
+        areas = areas[: args.limit]
+
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for res in pool.map(lambda a: check(a, args.max_fields), areas):
+            results.append(res)
+            if res["status"] == "PARTIAL":
+                print(f"PARTIAL {res['area']}: unchecked={res['unchecked']} of {res['checked']} leaves", flush=True)
+
+    counts = {}
+    for r in results:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print("\n" + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    out = os.path.join(REPO, ".testbin", "oracle_fields.json")
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(results, fh, indent=1)
+    print(f"written {out}")
+    return 1 if counts.get("PARTIAL") else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
