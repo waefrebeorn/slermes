@@ -1,30 +1,30 @@
-{"func":"parent_superseded_note","out":"its parent session no longer exists","tip_exists":false,"tip_end_reason":null}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":null}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":""}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"agent_close"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"ws_orphan_reap"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"superseded_by_resume"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"startup_orphan_reap"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"tui_shutdown"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"ws_disconnect"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"idle_timeout"}
-{"func":"parent_superseded_note","out":null,"tip_exists":true,"tip_end_reason":"lru_evict"}
-{"func":"parent_superseded_note","out":"its parent session ended (session_reset)","tip_exists":true,"tip_end_reason":"session_reset"}
-{"func":"parent_superseded_note","out":"its parent session ended (compression)","tip_exists":true,"tip_end_reason":"compression"}
-{"func":"parent_superseded_note","out":"its parent session ended (new_session)","tip_exists":true,"tip_end_reason":"new_session"}
-{"func":"parent_superseded_note","out":"its parent session ended (user_stop)","tip_exists":true,"tip_end_reason":"user_stop"}
-{"func":"parent_superseded_note","out":"its parent session no longer exists","tip_exists":false,"tip_end_reason":"session_reset"}
-{"func":"owed","out":true,"document":{"auto_promised":true}}
-{"func":"owed","out":false,"document":{"auto_promised":false,"auto_gave_up":null}}
-{"func":"owed","out":true,"document":{"auto_promised":true,"auto_gave_up":null}}
-{"func":"owed","out":false,"document":{"auto_promised":true,"auto_gave_up":123}}
-{"func":"owed","out":true,"document":{"auto_promised":"yes"}}
-{"func":"owed","out":false,"document":{}}
-{"func":"owed","out":false,"document":{"auto_promised":true,"auto_gave_up":false}}
-{"func":"owed","out":false,"document":{"auto_promised":0}}
-{"func":"is_automatic_end_reason","out":true,"reason":"lru_evict"}
-{"func":"is_automatic_end_reason","out":false,"reason":"session_reset"}
-{"func":"is_automatic_end_reason","out":true,"reason":"agent_close"}
-{"func":"is_automatic_end_reason","out":false,"reason":null}
-{"func":"is_automatic_end_reason","out":false,"reason":""}
-{"func":"is_automatic_end_reason","out":false,"reason":"Agent_Close"}
+{"func":"parent_superseded_note","out":"its parent session no longer exists","out":"its parent session no longer exists","tip_exists":false,"tip_end_reason":null}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":null}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":""}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"agent_close"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"ws_orphan_reap"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"superseded_by_resume"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"startup_orphan_reap"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"tui_shutdown"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"ws_disconnect"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"idle_timeout"}
+{"func":"parent_superseded_note","out":null,"out":null,"tip_exists":true,"tip_end_reason":"lru_evict"}
+{"func":"parent_superseded_note","out":"its parent session ended (session_reset)","out":"its parent session ended (session_reset)","tip_exists":true,"tip_end_reason":"session_reset"}
+{"func":"parent_superseded_note","out":"its parent session ended (compression)","out":"its parent session ended (compression)","tip_exists":true,"tip_end_reason":"compression"}
+{"func":"parent_superseded_note","out":"its parent session ended (new_session)","out":"its parent session ended (new_session)","tip_exists":true,"tip_end_reason":"new_session"}
+{"func":"parent_superseded_note","out":"its parent session ended (user_stop)","out":"its parent session ended (user_stop)","tip_exists":true,"tip_end_reason":"user_stop"}
+{"func":"parent_superseded_note","out":"its parent session no longer exists","out":"its parent session no longer exists","tip_exists":false,"tip_end_reason":"session_reset"}
+{"func":"owed","out":true,"out":true,"document":{"auto_promised":true}}
+{"func":"owed","out":false,"out":false,"document":{"auto_promised":false,"auto_gave_up":null}}
+{"func":"owed","out":true,"out":true,"document":{"auto_promised":true,"auto_gave_up":null}}
+{"func":"owed","out":false,"out":false,"document":{"auto_promised":true,"auto_gave_up":123}}
+{"func":"owed","out":true,"out":true,"document":{"auto_promised":"yes"}}
+{"func":"owed","out":false,"out":false,"document":{}}
+{"func":"owed","out":false,"out":false,"document":{"auto_promised":true,"auto_gave_up":false}}
+{"func":"owed","out":false,"out":false,"document":{"auto_promised":0}}
+{"func":"is_automatic_end_reason","out":true,"out":true,"reason":"lru_evict"}
+{"func":"is_automatic_end_reason","out":false,"out":false,"reason":"session_reset"}
+{"func":"is_automatic_end_reason","out":true,"out":true,"reason":"agent_close"}
+{"func":"is_automatic_end_reason","out":false,"out":false,"reason":null}
+{"func":"is_automatic_end_reason","out":false,"out":false,"reason":""}
+{"func":"is_automatic_end_reason","out":false,"out":false,"reason":"Agent_Close"}

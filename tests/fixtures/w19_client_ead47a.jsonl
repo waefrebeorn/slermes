@@ -1,36 +1,36 @@
-{"func":"bare_model_id","out":"gemini-3.8-flash","model":"google/gemini-3.8-flash"}
-{"func":"bare_model_id","out":"Gemini-2.5-pro","model":"Gemini/Gemini-2.5-pro"}
-{"func":"bare_model_id","out":"gemini-3-flash","model":"  gemini-3-flash  "}
-{"func":"bare_model_id","out":"google/","model":"google/   "}
-{"func":"bare_model_id","out":"","model":null}
-{"func":"bare_model_id","out":"gemma-3-27b","model":"gemma-3-27b"}
-{"func":"uses_thinking_level","out":true,"model":"gemini-3-flash"}
-{"func":"uses_thinking_level","out":false,"model":"gemini-2.5-pro"}
-{"func":"uses_thinking_level","out":true,"model":"gemini-flash-latest"}
-{"func":"uses_thinking_level","out":true,"model":"google/gemini-4-argon"}
-{"func":"uses_thinking_level","out":true,"model":"gemini-3x"}
-{"func":"uses_thinking_level","out":false,"model":"gemma-3-27b"}
-{"func":"configured_api","out":"generate_content","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"generate_content"}}}}
-{"func":"configured_api","out":"generate_content","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"GENERATE_CONTENT "}}}}}}
-{"func":"configured_api","out":"interactions","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"bogus"}}}}}}
-{"func":"configured_api","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"auto"}}}}}}
-{"func":"configured_api","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config_unreadable":true,"config":{"providers":{"gemini":{"gemini_api":"interactions"}}}}
-{"func":"configured_api","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":null}
-{"func":"configured_api","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":null}}
-{"func":"configured_api","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":1}}}}
-{"func":"configured_api","out":"interactions","model":"google/gemini-3.8-flash","bare":"gemini-3.8-flash","config":{"providers":{"gemini":{"models":{"gemini-3.8-flash":{"gemini_api":"interactions"}}}}}}
-{"func":"uses_interactions","out":true,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{}}
-{"func":"uses_interactions","out":false,"model":"gemini-2.5-pro","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{}}
-{"func":"uses_interactions","out":false,"model":"gemini-3-flash","base_url":"https://us-central1-aiplatform.googleapis.com","config":{}}
-{"func":"uses_interactions","out":false,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{"providers":{"gemini":{"gemini_api":"generate_content"}}}}
-{"func":"uses_interactions","out":true,"model":"gemini-2.5-pro","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{"providers":{"gemini":{"gemini_api":"interactions"}}}}
-{"func":"uses_interactions","out":true,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config_unreadable":true,"config":null}
-{"func":"uses_interactions","out":true,"model":"google/gemini-4-argon","base_url":"https://GENERATIVELANGUAGE.googleapis.com","config":{}}
-{"func":"uses_interactions","out":false,"model":"gemini-3-flash","base_url":null,"config":{}}
-{"func":"continues","out":true,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":"tok"}}
-{"func":"continues","out":false,"interaction":{"status":"requires_continuation","id":"","continuation_token":"tok"}}
-{"func":"continues","out":false,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":""}}
-{"func":"continues","out":false,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":5}}
-{"func":"continues","out":false,"interaction":{"status":"completed","id":"abc","continuation_token":"tok"}}
-{"func":"continues","out":false,"interaction":{"status":"requires_continuation","continuation_token":"tok"}}
-{"func":"continues","out":false,"interaction":{}}
+{"func":"bare_model_id","out":"gemini-3.8-flash","out":"gemini-3.8-flash","model":"google/gemini-3.8-flash"}
+{"func":"bare_model_id","out":"Gemini-2.5-pro","out":"Gemini-2.5-pro","model":"Gemini/Gemini-2.5-pro"}
+{"func":"bare_model_id","out":"gemini-3-flash","out":"gemini-3-flash","model":"  gemini-3-flash  "}
+{"func":"bare_model_id","out":"google/","out":"google/","model":"google/   "}
+{"func":"bare_model_id","out":"","out":"","model":null}
+{"func":"bare_model_id","out":"gemma-3-27b","out":"gemma-3-27b","model":"gemma-3-27b"}
+{"func":"uses_thinking_level","out":true,"out":true,"model":"gemini-3-flash"}
+{"func":"uses_thinking_level","out":false,"out":false,"model":"gemini-2.5-pro"}
+{"func":"uses_thinking_level","out":true,"out":true,"model":"gemini-flash-latest"}
+{"func":"uses_thinking_level","out":true,"out":true,"model":"google/gemini-4-argon"}
+{"func":"uses_thinking_level","out":true,"out":true,"model":"gemini-3x"}
+{"func":"uses_thinking_level","out":false,"out":false,"model":"gemma-3-27b"}
+{"func":"configured_api","out":"generate_content","out":"generate_content","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"generate_content"}}}}
+{"func":"configured_api","out":"generate_content","out":"generate_content","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"GENERATE_CONTENT "}}}}}}
+{"func":"configured_api","out":"interactions","out":"interactions","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"bogus"}}}}}}
+{"func":"configured_api","out":"auto","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":"interactions","models":{"gemini-3-flash":{"gemini_api":"auto"}}}}}}
+{"func":"configured_api","out":"auto","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config_unreadable":true,"config":{"providers":{"gemini":{"gemini_api":"interactions"}}}}
+{"func":"configured_api","out":"auto","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":null}
+{"func":"configured_api","out":"auto","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":null}}
+{"func":"configured_api","out":"auto","out":"auto","model":"gemini-3-flash","bare":"gemini-3-flash","config":{"providers":{"gemini":{"gemini_api":1}}}}
+{"func":"configured_api","out":"interactions","out":"interactions","model":"google/gemini-3.8-flash","bare":"gemini-3.8-flash","config":{"providers":{"gemini":{"models":{"gemini-3.8-flash":{"gemini_api":"interactions"}}}}}}
+{"func":"uses_interactions","out":true,"out":true,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{}}
+{"func":"uses_interactions","out":false,"out":false,"model":"gemini-2.5-pro","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{}}
+{"func":"uses_interactions","out":false,"out":false,"model":"gemini-3-flash","base_url":"https://us-central1-aiplatform.googleapis.com","config":{}}
+{"func":"uses_interactions","out":false,"out":false,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{"providers":{"gemini":{"gemini_api":"generate_content"}}}}
+{"func":"uses_interactions","out":true,"out":true,"model":"gemini-2.5-pro","base_url":"https://generativelanguage.googleapis.com/v1beta","config":{"providers":{"gemini":{"gemini_api":"interactions"}}}}
+{"func":"uses_interactions","out":true,"out":true,"model":"gemini-3-flash","base_url":"https://generativelanguage.googleapis.com/v1beta","config_unreadable":true,"config":null}
+{"func":"uses_interactions","out":true,"out":true,"model":"google/gemini-4-argon","base_url":"https://GENERATIVELANGUAGE.googleapis.com","config":{}}
+{"func":"uses_interactions","out":false,"out":false,"model":"gemini-3-flash","base_url":null,"config":{}}
+{"func":"continues","out":true,"out":true,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":"tok"}}
+{"func":"continues","out":false,"out":false,"interaction":{"status":"requires_continuation","id":"","continuation_token":"tok"}}
+{"func":"continues","out":false,"out":false,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":""}}
+{"func":"continues","out":false,"out":false,"interaction":{"status":"requires_continuation","id":"abc","continuation_token":5}}
+{"func":"continues","out":false,"out":false,"interaction":{"status":"completed","id":"abc","continuation_token":"tok"}}
+{"func":"continues","out":false,"out":false,"interaction":{"status":"requires_continuation","continuation_token":"tok"}}
+{"func":"continues","out":false,"out":false,"interaction":{}}

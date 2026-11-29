@@ -7,6 +7,9 @@
 /* PoP: cron jobs (port of cron/jobs) */
 
 #include "hermes_core_types.h"
+
+/* defined near the bottom of this file; declared here because the first use is far above it */
+static int jstr_eq(const json_t *node, const char *s);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -408,7 +411,7 @@ json_t *cronjobs_normalize_skill_list(const char *skill, const json_t *skills) {
             bool dup = false;
             size_t on = json_array_size(out);
             for (size_t j = 0; j < on; j++) {
-                if (strcmp(json_string_value(json_array_get(out, j)), t) == 0) { dup = true; break; }
+                if (jstr_eq(json_array_get(out, j), t)) { dup = true; break; }
             }
             if (!dup) json_append(out, json_string(t));
         }
@@ -2171,7 +2174,7 @@ static int prune_job_output(const char *dir, int keep) {
         names[cnt++] = xstrdup(e->d_name);
     }
     closedir(d);
-    qsort(names, cnt, sizeof(char *), cmp_str_desc); /* newest-first by name */
+    if (cnt > 1) qsort(names, cnt, sizeof(char *), cmp_str_desc); /* newest-first by name; NULL+0 is UB */
     int deleted = 0;
     for (size_t i = (size_t)keep; i < cnt; i++) {
         char full[PATH_MAX];
@@ -2241,7 +2244,7 @@ json_t *cronjobs_referenced_skill_names(void) {
                 bool dup = false;
                 size_t on = json_array_size(out);
                 for (size_t k = 0; k < on; k++)
-                    if (strcmp(json_string_value(json_array_get(out, k)), name) == 0) { dup = true; break; }
+                    if (jstr_eq(json_array_get(out, k), name)) { dup = true; break; }
                 if (!dup) json_append(out, json_string(name));
             }
             free(name);
@@ -2691,11 +2694,11 @@ json_t *cronjobs_merge_unexpected_disk_jobs(const json_t *jobs,
         if (!did || !*did) continue;
         bool keep = true;
         for (size_t k = 0; k < json_array_size(new_ids); k++)
-            if (strcmp(json_string_value(json_array_get(new_ids, k)), did) == 0)
+            if (jstr_eq(json_array_get(new_ids, k), did))
                 { keep = false; break; }
         if (keep)
             for (size_t k = 0; k < json_array_size(intnd); k++)
-                if (strcmp(json_string_value(json_array_get(intnd, k)), did) == 0)
+                if (jstr_eq(json_array_get(intnd, k), did))
                     { keep = false; break; }
         if (keep) json_append(recovered, json_copy(dj));
     }
@@ -3384,6 +3387,14 @@ bool cron_jobs_fire_claim_fence(const char *job_id, const char *expected_owner) 
 
 #include "port_slash_commands.h"          /* reasoning_parse_effort */
 #include "cron_scheduler_runtime.h"       /* scheduler_get_running_job_ids */
+
+/* json_string_value() returns NULL for any element that is not a JSON string, and strcmp(NULL, s) is an instant
+ * crash. Python's `x in seq` simply compares and yields False for a non-string element, so the port has to survive
+ * the same input. This helper is that comparison; `-Wnonnull` found four sites in this file doing it unguarded. */
+static int jstr_eq(const json_t *node, const char *s) {
+    const char *v = json_string_value((json_t *)node);
+    return v && s && strcmp(v, s) == 0;
+}
 
 /* _JOBS_LOCK_TIMEOUT_SECONDS / fence deadline live above; reuse the same
  * constant for the fire fence below when defined. */

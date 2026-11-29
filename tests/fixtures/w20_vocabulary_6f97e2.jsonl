@@ -1,31 +1,31 @@
-{"func":"fingerprint","out":"a3e4cdfbb9ee3552d5150590bd5ee5fdb13ba3bbcf858b55588ae1e2709b4f3a","case":"sorted-keys","target":"telegram:chat:42","payload_json":"{\"b\":2,\"a\":1}"}
-{"func":"fingerprint","out":"c112a127fb6a7ae1a07f73f97f8988bd0b954af3a9fef53d2c559a2ff3ad1204","case":"nested","target":"room/9","payload_json":"{\"z\":[1,{\"b\":true,\"a\":null}],\"a\":{\"y\":\"x\",\"b\":[[]]}}"}
-{"func":"fingerprint","out":"3a059ebe9f5ac1ed49da40e6eb614b9614b99976bee3c6497314a44117ad7e57","case":"unicode","target":"tärget-Ω","payload_json":"{\"emoji\":\"héllo ✓\",\"naïve\":\"ü\"}"}
-{"func":"fingerprint","out":"1692a35673e42be39c96e73e63653ac9e0272971b8e652863e8178bbd28ed97f","case":"control-chars","target":"t","payload_json":"{\"s\": \"a\\nb\\tc\\u0001\\u001f\\\"q\\\\\"}"}
-{"func":"fingerprint","out":"e4539533e97dc7bf0ed19bf7e32e5d1d520a2a1179f20ee93858f314462cc282","case":"no-payload","target":"solo"}
-{"func":"fingerprint","out":"c9c528124227c3341d1180a22287f7e2ee6689e25db0587cd5ec7d248f5284ce","case":"empty-array","target":"arr","payload_json":"[]"}
-{"func":"fingerprint","out":"b34102a542d9b3237f4ea33baa92fac6bb4b21b1187a83d278742427260b30a4","case":"empty-string-payload","target":"s","payload_json":"\"\""}
-{"func":"fingerprint","out":"17ae18bcac0a2290ced178d463092e369490601364a86a65ad5efdbe2e65cde3","case":"bool-payload","target":"b","payload_json":"true"}
-{"func":"fingerprint","out":"f65b872596479a2ac6d0416597db55600e779712c84ee7a38756170ece30b200","case":"big-int","target":"n","payload_json":"{\"n\":9007199254740991,\"m\":-0}"}
-{"func":"fingerprint","out":"9d351a76375534ff974d8b7c064f59939cd34f27fb2786dba9d368334ee078d2","case":"key-order-case","target":"k","payload_json":"{\"Z\":1,\"a\":2,\"A\":3,\"0\":4,\"é\":5}"}
-{"func":"fingerprint","out":"83c0dae679b03c08dfe31827cfdfc88d1c979be04e51901d5d9c937e483041e9","case":"empty-target","target":"","payload_json":"{\"k\":\"v\"}"}
-{"func":"fingerprint","out":"600066e18634ae9b733001ffa420f289c83b766cbf195560a1c34a4672076d72","case":"deep","target":"d","payload_json":"{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":[1,2,{\"f\":\"g\"}]}}}}}"}
-{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-cli","label":"cli"}
-{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":"gui","not_client":false},"case":"label-desktop","label":"desktop"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-cron","label":"cron"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-webui","label":"webui"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-telegram","label":"telegram"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-local","label":"local"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-unknown","label":"unknown"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-api_server","label":"api_server"}
-{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-gui","label":"gui"}
-{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-oneshot","label":"oneshot"}
-{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-acp","label":"acp"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-batch","label":"batch"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-empty","label":""}
-{"func":"queue_max","out":32,"case":"queue-max"}
-{"func":"retry_horizon","out":604800,"case":"retry-horizon"}
-{"func":"admitted_request_conflict","out":{"field":"request_id","detail":"this request id was already admitted with another payload"},"case":"conflict"}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-number","label":42}
-{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-missing"}
-{"func":"fingerprint","out":"5ee9034773c4877cce4339ce3a6bf3a908ff4d73d1cb6dfa43b438cd80ce5565","case":"target-missing","payload_json":"{\"a\":1}"}
+{"func":"fingerprint","out":"a3e4cdfbb9ee3552d5150590bd5ee5fdb13ba3bbcf858b55588ae1e2709b4f3a","out":"a3e4cdfbb9ee3552d5150590bd5ee5fdb13ba3bbcf858b55588ae1e2709b4f3a","case":"sorted-keys","target":"telegram:chat:42","payload_json":"{\"b\":2,\"a\":1}"}
+{"func":"fingerprint","out":"c112a127fb6a7ae1a07f73f97f8988bd0b954af3a9fef53d2c559a2ff3ad1204","out":"c112a127fb6a7ae1a07f73f97f8988bd0b954af3a9fef53d2c559a2ff3ad1204","case":"nested","target":"room/9","payload_json":"{\"z\":[1,{\"b\":true,\"a\":null}],\"a\":{\"y\":\"x\",\"b\":[[]]}}"}
+{"func":"fingerprint","out":"3a059ebe9f5ac1ed49da40e6eb614b9614b99976bee3c6497314a44117ad7e57","out":"3a059ebe9f5ac1ed49da40e6eb614b9614b99976bee3c6497314a44117ad7e57","case":"unicode","target":"tärget-Ω","payload_json":"{\"emoji\":\"héllo ✓\",\"naïve\":\"ü\"}"}
+{"func":"fingerprint","out":"1692a35673e42be39c96e73e63653ac9e0272971b8e652863e8178bbd28ed97f","out":"1692a35673e42be39c96e73e63653ac9e0272971b8e652863e8178bbd28ed97f","case":"control-chars","target":"t","payload_json":"{\"s\": \"a\\nb\\tc\\u0001\\u001f\\\"q\\\\\"}"}
+{"func":"fingerprint","out":"e4539533e97dc7bf0ed19bf7e32e5d1d520a2a1179f20ee93858f314462cc282","out":"e4539533e97dc7bf0ed19bf7e32e5d1d520a2a1179f20ee93858f314462cc282","case":"no-payload","target":"solo"}
+{"func":"fingerprint","out":"c9c528124227c3341d1180a22287f7e2ee6689e25db0587cd5ec7d248f5284ce","out":"c9c528124227c3341d1180a22287f7e2ee6689e25db0587cd5ec7d248f5284ce","case":"empty-array","target":"arr","payload_json":"[]"}
+{"func":"fingerprint","out":"b34102a542d9b3237f4ea33baa92fac6bb4b21b1187a83d278742427260b30a4","out":"b34102a542d9b3237f4ea33baa92fac6bb4b21b1187a83d278742427260b30a4","case":"empty-string-payload","target":"s","payload_json":"\"\""}
+{"func":"fingerprint","out":"17ae18bcac0a2290ced178d463092e369490601364a86a65ad5efdbe2e65cde3","out":"17ae18bcac0a2290ced178d463092e369490601364a86a65ad5efdbe2e65cde3","case":"bool-payload","target":"b","payload_json":"true"}
+{"func":"fingerprint","out":"f65b872596479a2ac6d0416597db55600e779712c84ee7a38756170ece30b200","out":"f65b872596479a2ac6d0416597db55600e779712c84ee7a38756170ece30b200","case":"big-int","target":"n","payload_json":"{\"n\":9007199254740991,\"m\":-0}"}
+{"func":"fingerprint","out":"9d351a76375534ff974d8b7c064f59939cd34f27fb2786dba9d368334ee078d2","out":"9d351a76375534ff974d8b7c064f59939cd34f27fb2786dba9d368334ee078d2","case":"key-order-case","target":"k","payload_json":"{\"Z\":1,\"a\":2,\"A\":3,\"0\":4,\"é\":5}"}
+{"func":"fingerprint","out":"83c0dae679b03c08dfe31827cfdfc88d1c979be04e51901d5d9c937e483041e9","out":"83c0dae679b03c08dfe31827cfdfc88d1c979be04e51901d5d9c937e483041e9","case":"empty-target","target":"","payload_json":"{\"k\":\"v\"}"}
+{"func":"fingerprint","out":"600066e18634ae9b733001ffa420f289c83b766cbf195560a1c34a4672076d72","out":"600066e18634ae9b733001ffa420f289c83b766cbf195560a1c34a4672076d72","case":"deep","target":"d","payload_json":"{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":[1,2,{\"f\":\"g\"}]}}}}}"}
+{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-cli","label":"cli"}
+{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":"gui","not_client":false},"out":{"legacy_local":true,"legacy_creation_source":"gui","not_client":false},"case":"label-desktop","label":"desktop"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-cron","label":"cron"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-webui","label":"webui"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-telegram","label":"telegram"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-local","label":"local"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-unknown","label":"unknown"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-api_server","label":"api_server"}
+{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-gui","label":"gui"}
+{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-oneshot","label":"oneshot"}
+{"func":"classify","out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":true,"legacy_creation_source":null,"not_client":false},"case":"label-acp","label":"acp"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":true},"case":"label-batch","label":"batch"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-empty","label":""}
+{"func":"queue_max","out":32,"out":32,"case":"queue-max"}
+{"func":"retry_horizon","out":604800,"out":604800,"case":"retry-horizon"}
+{"func":"admitted_request_conflict","out":{"field":"request_id","detail":"this request id was already admitted with another payload"},"out":{"field":"request_id","detail":"this request id was already admitted with another payload"},"case":"conflict"}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-number","label":42}
+{"func":"classify","out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"out":{"legacy_local":false,"legacy_creation_source":null,"not_client":false},"case":"label-missing"}
+{"func":"fingerprint","out":"5ee9034773c4877cce4339ce3a6bf3a908ff4d73d1cb6dfa43b438cd80ce5565","out":"5ee9034773c4877cce4339ce3a6bf3a908ff4d73d1cb6dfa43b438cd80ce5565","case":"target-missing","payload_json":"{\"a\":1}"}

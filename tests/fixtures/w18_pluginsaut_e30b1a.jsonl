@@ -1,24 +1,24 @@
-{"func":"held","out":false,"case":"empty","record":{}}
-{"func":"held","out":true,"case":"held","record":{"pinned":true,"catalog":{"name":"x"}}}
-{"func":"held","out":false,"case":"pinned-sha","record":{"pinned":true,"catalog":{"name":"x","pin":"sha"}}}
-{"func":"held","out":false,"case":"not-pinned","record":{"pinned":false,"catalog":{"name":"x"}}}
-{"func":"held","out":false,"case":"pinned-int","record":{"pinned":1,"catalog":{}}}
-{"func":"held","out":false,"case":"cat-null","record":{"pinned":true,"catalog":null}}
-{"func":"held","out":false,"case":"cat-list","record":{"pinned":true,"catalog":[]}}
-{"func":"held","out":false,"case":"not-dict","record":"x"}
-{"func":"held","out":true,"case":"empty-pin","record":{"pinned":true,"catalog":{"pin":""}}}
-{"func":"summary","out":["  No plugin updates to apply."],"case":"empty","outcome":{"results":[],"skipped":[]}}
-{"func":"summary","out":["  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"updated","outcome":{"results":[{"status":"updated","name":"foo","detail":""}],"skipped":[]}}
-{"func":"summary","out":["  = already current  bar"],"case":"current","outcome":{"results":[{"status":"current","name":"bar","detail":""}],"skipped":[]}}
-{"func":"summary","out":["  ✗ failed  baz  (boom)"],"case":"failed","outcome":{"results":[{"status":"failed","name":"baz","detail":"boom"}],"skipped":[]}}
-{"func":"summary","out":["  ! needs review  q  (widened)","  Review those with `hermes plugins update <name>` in a terminal."],"case":"review","outcome":{"results":[{"status":"needs_review","name":"q","detail":"widened"}],"skipped":[]}}
-{"func":"summary","out":["  - skipped foo: pinned","  No plugin updates to apply."],"case":"skip-only","outcome":{"results":[],"skipped":[{"name":"foo","reason":"pinned"}]}}
-{"func":"summary","out":["  ✓ updated  a","  ! needs review  b  (d)","  ✗ failed  c  (oops)","  - skipped d: held with --ref","  Review those with `hermes plugins update <name>` in a terminal.","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"mixed","outcome":{"results":[{"status":"updated","name":"a","detail":""},{"status":"needs_review","name":"b","detail":"d"},{"status":"failed","name":"c","detail":"oops"}],"skipped":[{"name":"d","reason":"held with --ref"}]}}
-{"func":"slash","out":["Usage: /plugins update (updates every plugin that has an update; update one with `hermes plugins update <name>` in a terminal)"],"case":"update-arg","parts":["update","foo"]}
-{"func":"slash","out":["Plugin updates:","  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"update-all","parts":["update"],"outcome":{"results":[{"status":"updated","name":"foo","detail":""}],"skipped":[]}}
-{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"auto-state","parts":["auto-update"],"state":{"auto_apply":true,"check_hours":6}}
-{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"auto-on","parts":["auto-update","on"],"state":{"auto_apply":true,"check_hours":6}}
-{"func":"slash","out":["Plugin auto-update: off (gateway check every 6.5h; updates load in new sessions)"],"case":"auto-off","parts":["auto-update","off"],"state":{"auto_apply":false,"check_hours":6.5}}
-{"func":"slash","out":["Usage: /plugins auto-update [on|off]"],"case":"auto-bad","parts":["auto-update","bad"]}
-{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"other-on","parts":["foo","on"],"state":{"auto_apply":true,"check_hours":6}}
-{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"upper-on","parts":["auto-update","ON"],"state":{"auto_apply":true,"check_hours":6}}
+{"func":"held","out":false,"out":false,"case":"empty","record":{}}
+{"func":"held","out":true,"out":true,"case":"held","record":{"pinned":true,"catalog":{"name":"x"}}}
+{"func":"held","out":false,"out":false,"case":"pinned-sha","record":{"pinned":true,"catalog":{"name":"x","pin":"sha"}}}
+{"func":"held","out":false,"out":false,"case":"not-pinned","record":{"pinned":false,"catalog":{"name":"x"}}}
+{"func":"held","out":false,"out":false,"case":"pinned-int","record":{"pinned":1,"catalog":{}}}
+{"func":"held","out":false,"out":false,"case":"cat-null","record":{"pinned":true,"catalog":null}}
+{"func":"held","out":false,"out":false,"case":"cat-list","record":{"pinned":true,"catalog":[]}}
+{"func":"held","out":false,"out":false,"case":"not-dict","record":"x"}
+{"func":"held","out":true,"out":true,"case":"empty-pin","record":{"pinned":true,"catalog":{"pin":""}}}
+{"func":"summary","out":["  No plugin updates to apply."],"out":["  No plugin updates to apply."],"case":"empty","outcome":{"results":[],"skipped":[]}}
+{"func":"summary","out":["  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"out":["  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"updated","outcome":{"results":[{"status":"updated","name":"foo","detail":""}],"skipped":[]}}
+{"func":"summary","out":["  = already current  bar"],"out":["  = already current  bar"],"case":"current","outcome":{"results":[{"status":"current","name":"bar","detail":""}],"skipped":[]}}
+{"func":"summary","out":["  ✗ failed  baz  (boom)"],"out":["  ✗ failed  baz  (boom)"],"case":"failed","outcome":{"results":[{"status":"failed","name":"baz","detail":"boom"}],"skipped":[]}}
+{"func":"summary","out":["  ! needs review  q  (widened)","  Review those with `hermes plugins update <name>` in a terminal."],"out":["  ! needs review  q  (widened)","  Review those with `hermes plugins update <name>` in a terminal."],"case":"review","outcome":{"results":[{"status":"needs_review","name":"q","detail":"widened"}],"skipped":[]}}
+{"func":"summary","out":["  - skipped foo: pinned","  No plugin updates to apply."],"out":["  - skipped foo: pinned","  No plugin updates to apply."],"case":"skip-only","outcome":{"results":[],"skipped":[{"name":"foo","reason":"pinned"}]}}
+{"func":"summary","out":["  ✓ updated  a","  ! needs review  b  (d)","  ✗ failed  c  (oops)","  - skipped d: held with --ref","  Review those with `hermes plugins update <name>` in a terminal.","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"out":["  ✓ updated  a","  ! needs review  b  (d)","  ✗ failed  c  (oops)","  - skipped d: held with --ref","  Review those with `hermes plugins update <name>` in a terminal.","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"mixed","outcome":{"results":[{"status":"updated","name":"a","detail":""},{"status":"needs_review","name":"b","detail":"d"},{"status":"failed","name":"c","detail":"oops"}],"skipped":[{"name":"d","reason":"held with --ref"}]}}
+{"func":"slash","out":["Usage: /plugins update (updates every plugin that has an update; update one with `hermes plugins update <name>` in a terminal)"],"out":["Usage: /plugins update (updates every plugin that has an update; update one with `hermes plugins update <name>` in a terminal)"],"case":"update-arg","parts":["update","foo"]}
+{"func":"slash","out":["Plugin updates:","  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"out":["Plugin updates:","  ✓ updated  foo","  Updated plugins were reloaded: MCP servers and skills are live now, Python tools load in new sessions."],"case":"update-all","parts":["update"],"outcome":{"results":[{"status":"updated","name":"foo","detail":""}],"skipped":[]}}
+{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"auto-state","parts":["auto-update"],"state":{"auto_apply":true,"check_hours":6}}
+{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"auto-on","parts":["auto-update","on"],"state":{"auto_apply":true,"check_hours":6}}
+{"func":"slash","out":["Plugin auto-update: off (gateway check every 6.5h; updates load in new sessions)"],"out":["Plugin auto-update: off (gateway check every 6.5h; updates load in new sessions)"],"case":"auto-off","parts":["auto-update","off"],"state":{"auto_apply":false,"check_hours":6.5}}
+{"func":"slash","out":["Usage: /plugins auto-update [on|off]"],"out":["Usage: /plugins auto-update [on|off]"],"case":"auto-bad","parts":["auto-update","bad"]}
+{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"other-on","parts":["foo","on"],"state":{"auto_apply":true,"check_hours":6}}
+{"func":"slash","out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"out":["Plugin auto-update: on (gateway check every 6h; updates load in new sessions)"],"case":"upper-on","parts":["auto-update","ON"],"state":{"auto_apply":true,"check_hours":6}}

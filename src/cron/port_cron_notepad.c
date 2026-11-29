@@ -145,8 +145,17 @@ static void now_iso(char *buf, size_t cap)
     clock_gettime(CLOCK_REALTIME, &ts);
     time_t secs = ts.tv_sec;
     micros = (long)(ts.tv_nsec / 1000);
-    localtime_r(&secs, &tm_local);
-    gmtime_r(&secs, &tm_utc);
+    /* localtime_r and gmtime_r both return NULL and leave the struct UNTOUCHED on failure; reading tm_local after
+     * a failed call formatted uninitialised memory (cppcheck: "Uninitialized variable: tm_local"). Fall back to the
+     * UTC breakdown, which is always well defined, rather than printing garbage. */
+    if (!localtime_r(&secs, &tm_local)) {
+        gmtime_r(&secs, &tm_local);
+    }
+    if (!gmtime_r(&secs, &tm_utc)) {
+        memset(&tm_utc, 0, sizeof tm_utc);
+        tm_utc.tm_year = 70;
+        tm_utc.tm_mday = 1;
+    }
     long off_seconds = (long)(mktime(&tm_local) - timegm(&tm_utc));
 #endif
 

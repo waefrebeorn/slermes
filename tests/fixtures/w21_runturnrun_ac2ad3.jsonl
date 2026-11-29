@@ -1,24 +1,24 @@
-{"func":"surfaces","out":["","api_server","cli","codex","desktop","gateway","kanban","local","msgraph_webhook","tool","tui","webhook"],"case":"table"}
-{"func":"platform_value","out":"telegram","source":{"platform":{"value":"telegram"}},"case":"adapter value"}
-{"func":"platform_value","out":"","source":{"platform":"telegram"},"case":"string platform has no .value"}
-{"func":"platform_value","out":"5","source":{"platform":{"value":5}},"case":"numeric value"}
-{"func":"platform_value","out":"","source":{"platform":{"value":0}},"case":"zero value is falsy"}
-{"func":"platform_value","out":"","source":{"platform":null},"case":"null platform"}
-{"func":"platform_value","out":"","source":{"platform":{}},"case":"object without value"}
-{"func":"platform_value","out":"","source":"telegram","case":"non-object source"}
-{"func":"platform_value","out":"","case":"missing source"}
-{"func":"transport","out":{"platform":"telegram","attached":true},"source":{"platform":{"value":"telegram"}},"case":"telegram attaches"}
-{"func":"transport","out":{"platform":"cli","attached":false},"source":{"platform":{"value":"cli"}},"case":"cli is non-messaging"}
-{"func":"transport","out":{"platform":"","attached":false},"source":{"platform":{"value":""}},"case":"empty platform default-deny"}
-{"func":"transport","out":{"platform":"","attached":false},"case":"missing platform default-deny"}
-{"func":"transport","out":{"platform":"Telegram","attached":true},"source":{"platform":{"value":"Telegram"}},"case":"case is not normalized"}
-{"func":"transport","out":{"platform":" telegram ","attached":true},"source":{"platform":{"value":" telegram "}},"case":"spaces are not stripped"}
-{"func":"transport","out":{"platform":"api_server","attached":false},"source":{"platform":{"value":"api_server"}},"case":"api server"}
-{"func":"transport","out":{"platform":"webhook","attached":false},"source":{"platform":{"value":"webhook"}},"case":"webhook"}
-{"func":"transport","out":{"platform":"tui","attached":false},"source":{"platform":{"value":"tui"}},"case":"tui"}
-{"func":"transport","out":{"platform":"desktop","attached":false},"source":{"platform":{"value":"desktop"}},"case":"desktop"}
-{"func":"transport","out":{"platform":"discord","attached":false},"source":{"platform":{"value":"discord"}},"local_viewer":true,"case":"local viewer blocks"}
-{"func":"transport","out":{"platform":"cli","attached":false},"source":{"platform":{"value":"cli"}},"local_viewer":true,"case":"non-messaging and viewer"}
-{"func":"transport","out":{"platform":"7","attached":true},"source":{"platform":{"value":7}},"case":"numeric platform is messaging"}
-{"func":"transport","out":{"platform":"","attached":false},"source":{"platform":"telegram"},"case":"string platform reads empty"}
-{"func":"transport","out":{"platform":"True","attached":true},"source":{"platform":{"value":true}},"case":"bool value reads True"}
+{"func":"surfaces","out":["","api_server","cli","codex","desktop","gateway","kanban","local","msgraph_webhook","tool","tui","webhook"],"out":["","api_server","cli","codex","desktop","gateway","kanban","local","msgraph_webhook","tool","tui","webhook"],"case":"table"}
+{"func":"platform_value","out":"telegram","out":"telegram","source":{"platform":{"value":"telegram"}},"case":"adapter value"}
+{"func":"platform_value","out":"","out":"","source":{"platform":"telegram"},"case":"string platform has no .value"}
+{"func":"platform_value","out":"5","out":"5","source":{"platform":{"value":5}},"case":"numeric value"}
+{"func":"platform_value","out":"","out":"","source":{"platform":{"value":0}},"case":"zero value is falsy"}
+{"func":"platform_value","out":"","out":"","source":{"platform":null},"case":"null platform"}
+{"func":"platform_value","out":"","out":"","source":{"platform":{}},"case":"object without value"}
+{"func":"platform_value","out":"","out":"","source":"telegram","case":"non-object source"}
+{"func":"platform_value","out":"","out":"","case":"missing source"}
+{"func":"transport","out":{"platform":"telegram","attached":true},"out":{"platform":"telegram","attached":true},"source":{"platform":{"value":"telegram"}},"case":"telegram attaches"}
+{"func":"transport","out":{"platform":"cli","attached":false},"out":{"platform":"cli","attached":false},"source":{"platform":{"value":"cli"}},"case":"cli is non-messaging"}
+{"func":"transport","out":{"platform":"","attached":false},"out":{"platform":"","attached":false},"source":{"platform":{"value":""}},"case":"empty platform default-deny"}
+{"func":"transport","out":{"platform":"","attached":false},"out":{"platform":"","attached":false},"case":"missing platform default-deny"}
+{"func":"transport","out":{"platform":"Telegram","attached":true},"out":{"platform":"Telegram","attached":true},"source":{"platform":{"value":"Telegram"}},"case":"case is not normalized"}
+{"func":"transport","out":{"platform":" telegram ","attached":true},"out":{"platform":" telegram ","attached":true},"source":{"platform":{"value":" telegram "}},"case":"spaces are not stripped"}
+{"func":"transport","out":{"platform":"api_server","attached":false},"out":{"platform":"api_server","attached":false},"source":{"platform":{"value":"api_server"}},"case":"api server"}
+{"func":"transport","out":{"platform":"webhook","attached":false},"out":{"platform":"webhook","attached":false},"source":{"platform":{"value":"webhook"}},"case":"webhook"}
+{"func":"transport","out":{"platform":"tui","attached":false},"out":{"platform":"tui","attached":false},"source":{"platform":{"value":"tui"}},"case":"tui"}
+{"func":"transport","out":{"platform":"desktop","attached":false},"out":{"platform":"desktop","attached":false},"source":{"platform":{"value":"desktop"}},"case":"desktop"}
+{"func":"transport","out":{"platform":"discord","attached":false},"out":{"platform":"discord","attached":false},"source":{"platform":{"value":"discord"}},"local_viewer":true,"case":"local viewer blocks"}
+{"func":"transport","out":{"platform":"cli","attached":false},"out":{"platform":"cli","attached":false},"source":{"platform":{"value":"cli"}},"local_viewer":true,"case":"non-messaging and viewer"}
+{"func":"transport","out":{"platform":"7","attached":true},"out":{"platform":"7","attached":true},"source":{"platform":{"value":7}},"case":"numeric platform is messaging"}
+{"func":"transport","out":{"platform":"","attached":false},"out":{"platform":"","attached":false},"source":{"platform":"telegram"},"case":"string platform reads empty"}
+{"func":"transport","out":{"platform":"True","attached":true},"out":{"platform":"True","attached":true},"source":{"platform":{"value":true}},"case":"bool value reads True"}

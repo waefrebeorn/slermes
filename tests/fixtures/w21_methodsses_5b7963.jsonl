@@ -1,51 +1,51 @@
-{"func":"str","out":"gpt-5.5","case":"plain","value":"gpt-5.5"}
-{"func":"str","out":"gpt-5.5","case":"padded","value":"  gpt-5.5  "}
-{"func":"str","out":"","case":"empty","value":""}
-{"func":"str","out":"","case":"null","value":null}
-{"func":"str","out":"42","case":"number","value":42}
-{"func":"str","out":"","case":"zero","value":0}
-{"func":"str","out":"True","case":"true","value":true}
-{"func":"str","out":"","case":"missing"}
-{"func":"truthy","out":true,"case":"yes","value":"yes"}
-{"func":"truthy","out":true,"case":"padded-uppercase","value":" TRUE "}
-{"func":"truthy","out":false,"case":"zero-string","value":"0"}
-{"func":"truthy","out":false,"case":"y-only","value":"y"}
-{"func":"truthy","out":true,"case":"number-one","value":1}
-{"func":"truthy","out":false,"case":"number-zero","value":0}
-{"func":"truthy","out":false,"case":"empty-string","value":""}
-{"func":"truthy","out":false,"case":"null","value":null}
-{"func":"reasoning","out":{"enabled":true,"effort":"high"},"case":"bare-high","effort":"high"}
-{"func":"reasoning","out":{"enabled":true,"effort":"xhigh"},"case":"bare-uppercase","effort":" XHIGH "}
-{"func":"reasoning","out":{"enabled":false},"case":"disabled-word","effort":"disabled"}
-{"func":"reasoning","out":null,"case":"typo","effort":"hgih"}
-{"func":"reasoning","out":{"enabled":true,"effort":"thinking-hard"},"case":"dict-effort","effort":{"enabled":true,"effort":"thinking-hard"}}
-{"func":"reasoning","out":{"enabled":false},"case":"dict-disabled","effort":{"enabled":false,"effort":"high"}}
-{"func":"reasoning","out":null,"case":"dict-no-effort","effort":{"enabled":true}}
-{"func":"reasoning","out":null,"case":"true-bool","effort":true}
-{"func":"reasoning","out":{"enabled":false},"case":"false-bool","effort":false}
-{"func":"reasoning","out":null,"case":"null","effort":null}
-{"func":"service_tier","out":{"value":"priority"},"case":"priority","raw":"priority"}
-{"func":"service_tier","out":{"value":"priority"},"case":"fast-word","raw":"fast"}
-{"func":"service_tier","out":{"value":"ultrafast"},"case":"ultra","raw":"ULTRA"}
-{"func":"service_tier","out":{"value":""},"case":"normal-word","raw":"standard"}
-{"func":"service_tier","out":{"value":""},"case":"empty","raw":""}
-{"func":"service_tier","out":{"raised":"ValueError","message":"unknown service tier: bogus"},"case":"unknown","raw":"bogus"}
-{"func":"service_tier","out":{"value":""},"case":"number-zero","raw":0}
-{"func":"model_override","out":{"model":"gpt-5.5","provider":"anthropic","used_scope":false,"checked":true,"result":{"model":"gpt-5.5","provider":"anthropic"}},"case":"explicit-provider","params":{"model":"gpt-5.5","provider":" anthropic "},"scope_provider":"openrouter","conflict":{"model":"gpt-5.5","provider":"anthropic"}}
-{"func":"model_override","out":{"model":"gpt-5.5","provider":"openai-codex","used_scope":true,"checked":true,"result":null},"case":"scope-provider","params":{"model":"gpt-5.5"},"scope_provider":"openai-codex","conflict":null}
-{"func":"model_override","out":{"model":"","checked":false},"case":"no-model","params":{"provider":"anthropic"},"scope_provider":"openai"}
-{"func":"model_override","out":{"model":"","checked":false},"case":"blank-model","params":{"model":"   ","provider":"anthropic"},"scope_provider":"openai"}
-{"func":"model_override","out":{"model":"","checked":false},"case":"no-params"}
-{"func":"create_overrides","out":[{"model":"claude-sonnet-4","provider":"anthropic"},{"enabled":true,"effort":"high"},"priority"],"case":"full","params":{"model":"claude-sonnet-4","provider":"anthropic","reasoning_effort":"high","service_tier":"priority"}}
-{"func":"create_overrides","out":[{"model":"gpt-5.5","provider":null},null,null],"case":"model-only","params":{"model":"gpt-5.5"}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"case":"service-tier-normal","params":{"model":"m","service_tier":"standard"}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,"priority"],"case":"legacy-fast-true","params":{"model":"m","fast":true}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"case":"legacy-fast-false","params":{"model":"m","fast":"no"}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"case":"legacy-fast-null","params":{"model":"m","fast":null}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,"auto"],"case":"service-tier-wins-over-fast","params":{"model":"m","service_tier":"auto","fast":true}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,"priority"],"case":"service-tier-null-falls-to-fast","params":{"model":"m","service_tier":null,"fast":true}}
-{"func":"create_overrides","out":{"status":"error","type":"ValueError","message":"unknown service tier: turbo"},"case":"unknown-tier-raises","params":{"model":"m","service_tier":"turbo"}}
-{"func":"create_overrides","out":[{"model":"m","provider":null},null,null],"case":"bad-reasoning-word","params":{"model":"m","reasoning_effort":"hgih"}}
-{"func":"create_overrides","out":[null,null,null],"case":"empty-params","params":{}}
-{"func":"create_overrides","out":[null,null,null],"case":"blank-values","params":{"model":"  ","provider":"  ","reasoning_effort":"  "}}
-{"func":"create_overrides","out":[{"model":"5","provider":"openai"},null,null],"case":"numeric-model","params":{"model":5,"provider":"openai"}}
+{"func":"str","out":"gpt-5.5","out":"gpt-5.5","case":"plain","value":"gpt-5.5"}
+{"func":"str","out":"gpt-5.5","out":"gpt-5.5","case":"padded","value":"  gpt-5.5  "}
+{"func":"str","out":"","out":"","case":"empty","value":""}
+{"func":"str","out":"","out":"","case":"null","value":null}
+{"func":"str","out":"42","out":"42","case":"number","value":42}
+{"func":"str","out":"","out":"","case":"zero","value":0}
+{"func":"str","out":"True","out":"True","case":"true","value":true}
+{"func":"str","out":"","out":"","case":"missing"}
+{"func":"truthy","out":true,"out":true,"case":"yes","value":"yes"}
+{"func":"truthy","out":true,"out":true,"case":"padded-uppercase","value":" TRUE "}
+{"func":"truthy","out":false,"out":false,"case":"zero-string","value":"0"}
+{"func":"truthy","out":false,"out":false,"case":"y-only","value":"y"}
+{"func":"truthy","out":true,"out":true,"case":"number-one","value":1}
+{"func":"truthy","out":false,"out":false,"case":"number-zero","value":0}
+{"func":"truthy","out":false,"out":false,"case":"empty-string","value":""}
+{"func":"truthy","out":false,"out":false,"case":"null","value":null}
+{"func":"reasoning","out":{"enabled":true,"effort":"high"},"out":{"enabled":true,"effort":"high"},"case":"bare-high","effort":"high"}
+{"func":"reasoning","out":{"enabled":true,"effort":"xhigh"},"out":{"enabled":true,"effort":"xhigh"},"case":"bare-uppercase","effort":" XHIGH "}
+{"func":"reasoning","out":{"enabled":false},"out":{"enabled":false},"case":"disabled-word","effort":"disabled"}
+{"func":"reasoning","out":null,"out":null,"case":"typo","effort":"hgih"}
+{"func":"reasoning","out":{"enabled":true,"effort":"thinking-hard"},"out":{"enabled":true,"effort":"thinking-hard"},"case":"dict-effort","effort":{"enabled":true,"effort":"thinking-hard"}}
+{"func":"reasoning","out":{"enabled":false},"out":{"enabled":false},"case":"dict-disabled","effort":{"enabled":false,"effort":"high"}}
+{"func":"reasoning","out":null,"out":null,"case":"dict-no-effort","effort":{"enabled":true}}
+{"func":"reasoning","out":null,"out":null,"case":"true-bool","effort":true}
+{"func":"reasoning","out":{"enabled":false},"out":{"enabled":false},"case":"false-bool","effort":false}
+{"func":"reasoning","out":null,"out":null,"case":"null","effort":null}
+{"func":"service_tier","out":{"value":"priority"},"out":{"value":"priority"},"case":"priority","raw":"priority"}
+{"func":"service_tier","out":{"value":"priority"},"out":{"value":"priority"},"case":"fast-word","raw":"fast"}
+{"func":"service_tier","out":{"value":"ultrafast"},"out":{"value":"ultrafast"},"case":"ultra","raw":"ULTRA"}
+{"func":"service_tier","out":{"value":""},"out":{"value":""},"case":"normal-word","raw":"standard"}
+{"func":"service_tier","out":{"value":""},"out":{"value":""},"case":"empty","raw":""}
+{"func":"service_tier","out":{"raised":"ValueError","message":"unknown service tier: bogus"},"out":{"raised":"ValueError","message":"unknown service tier: bogus"},"case":"unknown","raw":"bogus"}
+{"func":"service_tier","out":{"value":""},"out":{"value":""},"case":"number-zero","raw":0}
+{"func":"model_override","out":{"model":"gpt-5.5","provider":"anthropic","used_scope":false,"checked":true,"result":{"model":"gpt-5.5","provider":"anthropic"}},"out":{"model":"gpt-5.5","provider":"anthropic","used_scope":false,"checked":true,"result":{"model":"gpt-5.5","provider":"anthropic"}},"case":"explicit-provider","params":{"model":"gpt-5.5","provider":" anthropic "},"scope_provider":"openrouter","conflict":{"model":"gpt-5.5","provider":"anthropic"}}
+{"func":"model_override","out":{"model":"gpt-5.5","provider":"openai-codex","used_scope":true,"checked":true,"result":null},"out":{"model":"gpt-5.5","provider":"openai-codex","used_scope":true,"checked":true,"result":null},"case":"scope-provider","params":{"model":"gpt-5.5"},"scope_provider":"openai-codex","conflict":null}
+{"func":"model_override","out":{"model":"","checked":false},"out":{"model":"","checked":false},"case":"no-model","params":{"provider":"anthropic"},"scope_provider":"openai"}
+{"func":"model_override","out":{"model":"","checked":false},"out":{"model":"","checked":false},"case":"blank-model","params":{"model":"   ","provider":"anthropic"},"scope_provider":"openai"}
+{"func":"model_override","out":{"model":"","checked":false},"out":{"model":"","checked":false},"case":"no-params"}
+{"func":"create_overrides","out":[{"model":"claude-sonnet-4","provider":"anthropic"},{"enabled":true,"effort":"high"},"priority"],"out":[{"model":"claude-sonnet-4","provider":"anthropic"},{"enabled":true,"effort":"high"},"priority"],"case":"full","params":{"model":"claude-sonnet-4","provider":"anthropic","reasoning_effort":"high","service_tier":"priority"}}
+{"func":"create_overrides","out":[{"model":"gpt-5.5","provider":null},null,null],"out":[{"model":"gpt-5.5","provider":null},null,null],"case":"model-only","params":{"model":"gpt-5.5"}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"out":[{"model":"m","provider":null},null,""],"case":"service-tier-normal","params":{"model":"m","service_tier":"standard"}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,"priority"],"out":[{"model":"m","provider":null},null,"priority"],"case":"legacy-fast-true","params":{"model":"m","fast":true}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"out":[{"model":"m","provider":null},null,""],"case":"legacy-fast-false","params":{"model":"m","fast":"no"}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,""],"out":[{"model":"m","provider":null},null,""],"case":"legacy-fast-null","params":{"model":"m","fast":null}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,"auto"],"out":[{"model":"m","provider":null},null,"auto"],"case":"service-tier-wins-over-fast","params":{"model":"m","service_tier":"auto","fast":true}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,"priority"],"out":[{"model":"m","provider":null},null,"priority"],"case":"service-tier-null-falls-to-fast","params":{"model":"m","service_tier":null,"fast":true}}
+{"func":"create_overrides","out":{"status":"error","type":"ValueError","message":"unknown service tier: turbo"},"out":{"status":"error","type":"ValueError","message":"unknown service tier: turbo"},"case":"unknown-tier-raises","params":{"model":"m","service_tier":"turbo"}}
+{"func":"create_overrides","out":[{"model":"m","provider":null},null,null],"out":[{"model":"m","provider":null},null,null],"case":"bad-reasoning-word","params":{"model":"m","reasoning_effort":"hgih"}}
+{"func":"create_overrides","out":[null,null,null],"out":[null,null,null],"case":"empty-params","params":{}}
+{"func":"create_overrides","out":[null,null,null],"out":[null,null,null],"case":"blank-values","params":{"model":"  ","provider":"  ","reasoning_effort":"  "}}
+{"func":"create_overrides","out":[{"model":"5","provider":"openai"},null,null],"out":[{"model":"5","provider":"openai"},null,null],"case":"numeric-model","params":{"model":5,"provider":"openai"}}

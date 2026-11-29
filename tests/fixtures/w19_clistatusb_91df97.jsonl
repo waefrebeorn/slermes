@@ -1,65 +1,65 @@
-{"func":"threshold","out":"class:status-bar-warn","value":55,"ladder":[[50,"warn"]],"fallback":"good"}
-{"func":"threshold","out":"class:status-bar-good","value":10,"ladder":[[50,"warn"]],"fallback":"good"}
-{"func":"threshold","out":"class:status-bar-good","value":70,"ladder":[[70,"good"],[40,"warn"]],"fallback":"bad"}
-{"func":"threshold","out":"class:status-bar-dim","value":0,"ladder":[[10,"bad"],[5,"warn"]],"fallback":"dim"}
-{"func":"finite","out":null,"v":null}
-{"func":"finite","out":null,"v":-0.80000000000000004}
-{"func":"finite","out":2.5,"v":2.5}
-{"func":"finite","out":null,"v":2000000}
-{"func":"context_style","out":"class:status-bar-dim","percent":null}
-{"func":"context_style","out":"class:status-bar-critical","percent":96}
-{"func":"context_style","out":"class:status-bar-bad","percent":81}
-{"func":"context_style","out":"class:status-bar-warn","percent":80}
-{"func":"context_style","out":"class:status-bar-good","percent":49}
-{"func":"cache_style","out":"class:status-bar-good","pct":70}
-{"func":"cache_style","out":"class:status-bar-warn","pct":69.900000000000006}
-{"func":"cache_style","out":"class:status-bar-bad","pct":39}
-{"func":"battery_style","out":"class:status-bar-good","category":"good"}
-{"func":"battery_style","out":"class:status-bar-dim","category":"bogus"}
-{"func":"battery_style","out":"class:status-bar-dim","category":null}
-{"func":"compression_style","out":"class:status-bar-bad","count":10}
-{"func":"compression_style","out":"class:status-bar-warn","count":5}
-{"func":"compression_style","out":"class:status-bar-dim","count":4}
-{"func":"context_bar","out":"[░░░░░░░░░░]","percent":0,"width":10}
-{"func":"context_bar","out":"[█████░░░░░]","percent":50,"width":10}
-{"func":"context_bar","out":"[██████████]","percent":100,"width":10}
-{"func":"context_bar","out":"[███░░░░░░░]","percent":33,"width":10}
-{"func":"context_bar","out":"[██░░░]","percent":50,"width":5}
-{"func":"context_bar","out":"[░░░░░░░░░░]","percent":null,"width":10}
-{"func":"prompt_elapsed","out":"⏲ 0s","start":null,"duration":0,"live":false,"now":5000}
-{"func":"prompt_elapsed","out":"⏲ 1m 1s","start":1000,"duration":0,"live":false,"now":1061}
-{"func":"prompt_elapsed","out":"⏱ 1h 0m","start":1000,"duration":0,"live":true,"now":4600}
-{"func":"prompt_elapsed","out":"⏲ 1d 1h 1m","start":0,"duration":0,"live":false,"now":90061}
-{"func":"prompt_elapsed","out":"⏲ 45s","start":null,"duration":45,"live":false,"now":5000}
-{"func":"trim","out":"hello...","text":"hello world","max_width":8}
-{"func":"trim","out":"...","text":"hello world","max_width":3}
-{"func":"trim","out":"..","text":"hello world","max_width":2}
-{"func":"trim","out":"","text":"hello world","max_width":0}
-{"func":"trim","out":"short","text":"short","max_width":10}
-{"func":"trim","out":"abc...","text":"abcdefgh   ","max_width":6}
-{"func":"title_badge","out":[" My session ",66],"title":"My session","width":80}
-{"func":"title_badge","out":null,"title":"My session","width":23}
-{"func":"title_badge","out":null,"title":"  ","width":80}
-{"func":"title_badge","out":[" a v... ",14],"title":"a very long session title here","width":24}
-{"func":"right_align","out":"model ctx 12% dur 1m                                 ─ Sess ","text":"model ctx 12% dur 1m","title":"Sess","width":60}
-{"func":"right_align","out":"model ctx 12% dur 1m","text":"model ctx 12% dur 1m","title":"","width":60}
-{"func":"right_align","out":"model                      ─ A title... ","text":"model","title":"A title that is quite long indeed","width":40}
-{"func":"minimal_chrome","out":true,"width":63}
-{"func":"minimal_chrome","out":false,"width":64}
-{"func":"scrollback","out":80,"width":null}
-{"func":"scrollback","out":80,"width":0}
-{"func":"scrollback","out":32,"width":-5}
-{"func":"scrollback","out":200,"width":200}
-{"func":"cache_rate","out":[42.25,"◎ 42.2%"],"snapshot":{"cache_hit_pct":42.25},"precision":1}
-{"func":"cache_rate","out":[30,"◎ 30%"],"snapshot":{"session_cache_read_tokens":300,"session_prompt_tokens":1000},"precision":0}
-{"func":"cache_rate","out":null,"snapshot":{},"precision":1}
-{"func":"goal","out":"⊙ goal 3/20","snapshot":{"goal_active":true,"goal_turns_used":3,"goal_max_turns":20}}
-{"func":"goal","out":"⊙ goal","snapshot":{"goal_active":true,"goal_max_turns":0}}
-{"func":"goal","out":"","snapshot":{"goal_active":false,"goal_turns_used":1}}
-{"func":"stash_age","out":"just now","stashed_at":100,"now":105}
-{"func":"stash_age","out":"50s ago","stashed_at":100,"now":150}
-{"func":"stash_age","out":"2 min ago","stashed_at":100,"now":250}
-{"func":"stash_age","out":"1h ago","stashed_at":100,"now":3700}
-{"func":"field_set","out":["context_pct","model"],"cfg":{"display":{"status_bar":{"fields":["model","context_pct"]}}}}
-{"func":"field_set","out":null,"cfg":{}}
-{"func":"field_set","out":null,"cfg":{"display":{"status_bar":{"fields":[]}}}}
+{"func":"threshold","out":"class:status-bar-warn","out":"class:status-bar-warn","value":55,"ladder":[[50,"warn"]],"fallback":"good"}
+{"func":"threshold","out":"class:status-bar-good","out":"class:status-bar-good","value":10,"ladder":[[50,"warn"]],"fallback":"good"}
+{"func":"threshold","out":"class:status-bar-good","out":"class:status-bar-good","value":70,"ladder":[[70,"good"],[40,"warn"]],"fallback":"bad"}
+{"func":"threshold","out":"class:status-bar-dim","out":"class:status-bar-dim","value":0,"ladder":[[10,"bad"],[5,"warn"]],"fallback":"dim"}
+{"func":"finite","out":null,"out":null,"v":null}
+{"func":"finite","out":null,"out":null,"v":-0.80000000000000004}
+{"func":"finite","out":2.5,"out":2.5,"v":2.5}
+{"func":"finite","out":null,"out":null,"v":2000000}
+{"func":"context_style","out":"class:status-bar-dim","out":"class:status-bar-dim","percent":null}
+{"func":"context_style","out":"class:status-bar-critical","out":"class:status-bar-critical","percent":96}
+{"func":"context_style","out":"class:status-bar-bad","out":"class:status-bar-bad","percent":81}
+{"func":"context_style","out":"class:status-bar-warn","out":"class:status-bar-warn","percent":80}
+{"func":"context_style","out":"class:status-bar-good","out":"class:status-bar-good","percent":49}
+{"func":"cache_style","out":"class:status-bar-good","out":"class:status-bar-good","pct":70}
+{"func":"cache_style","out":"class:status-bar-warn","out":"class:status-bar-warn","pct":69.900000000000006}
+{"func":"cache_style","out":"class:status-bar-bad","out":"class:status-bar-bad","pct":39}
+{"func":"battery_style","out":"class:status-bar-good","out":"class:status-bar-good","category":"good"}
+{"func":"battery_style","out":"class:status-bar-dim","out":"class:status-bar-dim","category":"bogus"}
+{"func":"battery_style","out":"class:status-bar-dim","out":"class:status-bar-dim","category":null}
+{"func":"compression_style","out":"class:status-bar-bad","out":"class:status-bar-bad","count":10}
+{"func":"compression_style","out":"class:status-bar-warn","out":"class:status-bar-warn","count":5}
+{"func":"compression_style","out":"class:status-bar-dim","out":"class:status-bar-dim","count":4}
+{"func":"context_bar","out":"[░░░░░░░░░░]","out":"[░░░░░░░░░░]","percent":0,"width":10}
+{"func":"context_bar","out":"[█████░░░░░]","out":"[█████░░░░░]","percent":50,"width":10}
+{"func":"context_bar","out":"[██████████]","out":"[██████████]","percent":100,"width":10}
+{"func":"context_bar","out":"[███░░░░░░░]","out":"[███░░░░░░░]","percent":33,"width":10}
+{"func":"context_bar","out":"[██░░░]","out":"[██░░░]","percent":50,"width":5}
+{"func":"context_bar","out":"[░░░░░░░░░░]","out":"[░░░░░░░░░░]","percent":null,"width":10}
+{"func":"prompt_elapsed","out":"⏲ 0s","out":"⏲ 0s","start":null,"duration":0,"live":false,"now":5000}
+{"func":"prompt_elapsed","out":"⏲ 1m 1s","out":"⏲ 1m 1s","start":1000,"duration":0,"live":false,"now":1061}
+{"func":"prompt_elapsed","out":"⏱ 1h 0m","out":"⏱ 1h 0m","start":1000,"duration":0,"live":true,"now":4600}
+{"func":"prompt_elapsed","out":"⏲ 1d 1h 1m","out":"⏲ 1d 1h 1m","start":0,"duration":0,"live":false,"now":90061}
+{"func":"prompt_elapsed","out":"⏲ 45s","out":"⏲ 45s","start":null,"duration":45,"live":false,"now":5000}
+{"func":"trim","out":"hello...","out":"hello...","text":"hello world","max_width":8}
+{"func":"trim","out":"...","out":"...","text":"hello world","max_width":3}
+{"func":"trim","out":"..","out":"..","text":"hello world","max_width":2}
+{"func":"trim","out":"","out":"","text":"hello world","max_width":0}
+{"func":"trim","out":"short","out":"short","text":"short","max_width":10}
+{"func":"trim","out":"abc...","out":"abc...","text":"abcdefgh   ","max_width":6}
+{"func":"title_badge","out":[" My session ",66],"out":[" My session ",66],"title":"My session","width":80}
+{"func":"title_badge","out":null,"out":null,"title":"My session","width":23}
+{"func":"title_badge","out":null,"out":null,"title":"  ","width":80}
+{"func":"title_badge","out":[" a v... ",14],"out":[" a v... ",14],"title":"a very long session title here","width":24}
+{"func":"right_align","out":"model ctx 12% dur 1m                                 ─ Sess ","out":"model ctx 12% dur 1m                                 ─ Sess ","text":"model ctx 12% dur 1m","title":"Sess","width":60}
+{"func":"right_align","out":"model ctx 12% dur 1m","out":"model ctx 12% dur 1m","text":"model ctx 12% dur 1m","title":"","width":60}
+{"func":"right_align","out":"model                      ─ A title... ","out":"model                      ─ A title... ","text":"model","title":"A title that is quite long indeed","width":40}
+{"func":"minimal_chrome","out":true,"out":true,"width":63}
+{"func":"minimal_chrome","out":false,"out":false,"width":64}
+{"func":"scrollback","out":80,"out":80,"width":null}
+{"func":"scrollback","out":80,"out":80,"width":0}
+{"func":"scrollback","out":32,"out":32,"width":-5}
+{"func":"scrollback","out":200,"out":200,"width":200}
+{"func":"cache_rate","out":[42.25,"◎ 42.2%"],"out":[42.25,"◎ 42.2%"],"snapshot":{"cache_hit_pct":42.25},"precision":1}
+{"func":"cache_rate","out":[30,"◎ 30%"],"out":[30,"◎ 30%"],"snapshot":{"session_cache_read_tokens":300,"session_prompt_tokens":1000},"precision":0}
+{"func":"cache_rate","out":null,"out":null,"snapshot":{},"precision":1}
+{"func":"goal","out":"⊙ goal 3/20","out":"⊙ goal 3/20","snapshot":{"goal_active":true,"goal_turns_used":3,"goal_max_turns":20}}
+{"func":"goal","out":"⊙ goal","out":"⊙ goal","snapshot":{"goal_active":true,"goal_max_turns":0}}
+{"func":"goal","out":"","out":"","snapshot":{"goal_active":false,"goal_turns_used":1}}
+{"func":"stash_age","out":"just now","out":"just now","stashed_at":100,"now":105}
+{"func":"stash_age","out":"50s ago","out":"50s ago","stashed_at":100,"now":150}
+{"func":"stash_age","out":"2 min ago","out":"2 min ago","stashed_at":100,"now":250}
+{"func":"stash_age","out":"1h ago","out":"1h ago","stashed_at":100,"now":3700}
+{"func":"field_set","out":["context_pct","model"],"out":["context_pct","model"],"cfg":{"display":{"status_bar":{"fields":["model","context_pct"]}}}}
+{"func":"field_set","out":null,"out":null,"cfg":{}}
+{"func":"field_set","out":null,"out":null,"cfg":{"display":{"status_bar":{"fields":[]}}}}

@@ -1,17 +1,17 @@
-{"func":"has_credentials","out":true,"case":"provider token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok-1\"}}}}"}
-{"func":"has_credentials","out":false,"case":"token whitespace","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"   \\t \"}}}}"}
-{"func":"has_credentials","out":true,"case":"pool only","auth_text":"{\"credential_pool\":{\"openai-codex\":[{\"access_token\":\"pool-tok\"}]}}"}
-{"func":"has_credentials","out":false,"case":"pool non-dict entries","auth_text":"{\"credential_pool\":{\"openai-codex\":[\"nope\",{\"access_token\":\"\"}]}}"}
-{"func":"has_credentials","out":false,"case":"pool not a list","auth_text":"{\"credential_pool\":{\"openai-codex\":{\"access_token\":\"x\"}}}"}
-{"func":"has_credentials","out":false,"case":"providers not dict","auth_text":"{\"providers\":\"nope\"}"}
-{"func":"has_credentials","out":false,"case":"invalid json","auth_text":"{not json"}
-{"func":"has_credentials","out":false,"case":"empty object","auth_text":"{}"}
-{"func":"has_credentials","out":false,"case":"file missing","file_exists":false,"auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok\"}}}}"}
-{"func":"has_credentials","out":true,"case":"bom stripped","auth_text":"﻿{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok-bom\"}}}}"}
-{"func":"has_credentials","out":true,"case":"numeric token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":5}}}}"}
-{"func":"has_credentials","out":false,"case":"null token empty pool","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":null}}},\"credential_pool\":{\"openai-codex\":[]}}"}
-{"func":"has_credentials","out":true,"case":"empty token pool fallback","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"\"}}},\"credential_pool\":{\"openai-codex\":[{\"access_token\":\"fallback\"}]}}"}
-{"func":"has_credentials","out":false,"case":"false token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":false}}}}"}
-{"func":"search_unsupported","out":{"success":false,"error":"openai-native declares OpenAI's server-side web_search tool; it cannot run as a client-side search and requires the Codex Responses transport (provider openai-codex). For client-side search use firecrawl (default) or another backend."},"case":"refusal payload"}
-{"func":"setup_schema","out":{"name":"OpenAI Native Web Search (Codex Responses)","badge":"native","tag":"Search runs on the provider side (needs the Codex Responses transport + an openai-codex login); search only, extraction still uses another backend","env_vars":[]},"case":"picker entry"}
-{"func":"identity","out":{"name":"openai-native","display_name":"OpenAI Native Web Search (Codex Responses)","extract":false},"case":"names"}
+{"func":"has_credentials","out":true,"out":true,"case":"provider token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok-1\"}}}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"token whitespace","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"   \\t \"}}}}"}
+{"func":"has_credentials","out":true,"out":true,"case":"pool only","auth_text":"{\"credential_pool\":{\"openai-codex\":[{\"access_token\":\"pool-tok\"}]}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"pool non-dict entries","auth_text":"{\"credential_pool\":{\"openai-codex\":[\"nope\",{\"access_token\":\"\"}]}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"pool not a list","auth_text":"{\"credential_pool\":{\"openai-codex\":{\"access_token\":\"x\"}}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"providers not dict","auth_text":"{\"providers\":\"nope\"}"}
+{"func":"has_credentials","out":false,"out":false,"case":"invalid json","auth_text":"{not json"}
+{"func":"has_credentials","out":false,"out":false,"case":"empty object","auth_text":"{}"}
+{"func":"has_credentials","out":false,"out":false,"case":"file missing","file_exists":false,"auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok\"}}}}"}
+{"func":"has_credentials","out":true,"out":true,"case":"bom stripped","auth_text":"﻿{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"tok-bom\"}}}}"}
+{"func":"has_credentials","out":true,"out":true,"case":"numeric token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":5}}}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"null token empty pool","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":null}}},\"credential_pool\":{\"openai-codex\":[]}}"}
+{"func":"has_credentials","out":true,"out":true,"case":"empty token pool fallback","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":\"\"}}},\"credential_pool\":{\"openai-codex\":[{\"access_token\":\"fallback\"}]}}"}
+{"func":"has_credentials","out":false,"out":false,"case":"false token","auth_text":"{\"providers\":{\"openai-codex\":{\"tokens\":{\"access_token\":false}}}}"}
+{"func":"search_unsupported","out":{"success":false,"error":"openai-native declares OpenAI's server-side web_search tool; it cannot run as a client-side search and requires the Codex Responses transport (provider openai-codex). For client-side search use firecrawl (default) or another backend."},"out":{"success":false,"error":"openai-native declares OpenAI's server-side web_search tool; it cannot run as a client-side search and requires the Codex Responses transport (provider openai-codex). For client-side search use firecrawl (default) or another backend."},"case":"refusal payload"}
+{"func":"setup_schema","out":{"name":"OpenAI Native Web Search (Codex Responses)","badge":"native","tag":"Search runs on the provider side (needs the Codex Responses transport + an openai-codex login); search only, extraction still uses another backend","env_vars":[]},"out":{"name":"OpenAI Native Web Search (Codex Responses)","badge":"native","tag":"Search runs on the provider side (needs the Codex Responses transport + an openai-codex login); search only, extraction still uses another backend","env_vars":[]},"case":"picker entry"}
+{"func":"identity","out":{"name":"openai-native","display_name":"OpenAI Native Web Search (Codex Responses)","extract":false},"out":{"name":"openai-native","display_name":"OpenAI Native Web Search (Codex Responses)","extract":false},"case":"names"}

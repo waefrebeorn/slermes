@@ -1,27 +1,27 @@
-{"func":"resolve","out":{"ok":true,"value":"aaa111"},"case":"list-number-1","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"1"}
-{"func":"resolve","out":{"ok":true,"value":"ccc333"},"case":"list-number-3","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"3"}
-{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-3.","type":"ValueError"},"case":"list-number-out-of-range-short","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"4"}
-{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-2.","type":"ValueError"},"case":"leading-zero-short","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"}],"ref":"0"}
-{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-1.","type":"ValueError"},"case":"leading-zero-double","checkpoints":[{"hash":"aaa111"}],"ref":"00"}
-{"func":"resolve","out":{"ok":true,"value":"0123"},"case":"zero-padded-hash","checkpoints":[{"hash":"aaa111"}],"ref":"0123"}
-{"func":"resolve","out":{"ok":true,"value":"deadbeef"},"case":"hash-passthrough","checkpoints":[{"hash":"aaa111"}],"ref":"deadbeef"}
-{"func":"resolve","out":{"ok":true,"value":"123456"},"case":"hash-all-digits-long","checkpoints":[{"hash":"aaa111"}],"ref":"123456"}
-{"func":"resolve","out":{"ok":true,"value":"bbb222"},"case":"strip-spaces","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"}],"ref":"  2  "}
-{"func":"resolve","out":{"ok":true,"value":"aaa111"},"case":"strip-tabs-newline","checkpoints":[{"hash":"aaa111"}],"ref":"\t1\n"}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"empty-ref","checkpoints":[{"hash":"aaa111"}],"ref":""}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"missing-ref-key","checkpoints":[{"hash":"aaa111"}]}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"null-ref","checkpoints":[{"hash":"aaa111"}],"ref":null}
-{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"case":"empty-checkpoints","checkpoints":[],"ref":"1"}
-{"func":"resolve","out":{"ok":true,"value":"deadbeef"},"case":"empty-checkpoints-hash","checkpoints":[],"ref":"deadbeef"}
-{"func":"resolve","out":{"ok":true,"value":"h5"},"case":"five-entries-last","checkpoints":[{"hash":"h1"},{"hash":"h2"},{"hash":"h3"},{"hash":"h4"},{"hash":"h5"}],"ref":"5"}
-{"func":"resolve","out":{"ok":true,"value":"2"},"case":"entry-without-hash","checkpoints":[{"hash":"aaa111"},{"label":"second"}],"ref":"2"}
-{"func":"resolve","out":{"ok":true,"value":42},"case":"entry-hash-not-string","checkpoints":[{"hash":42}],"ref":"1"}
-{"func":"resolve","out":{"ok":false,"error":"'int' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-number","checkpoints":[{"hash":"aaa111"}],"ref":5}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"wrong-type-zero","checkpoints":[{"hash":"aaa111"}],"ref":0}
-{"func":"resolve","out":{"ok":false,"error":"'bool' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-true","checkpoints":[{"hash":"aaa111"}],"ref":true}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"wrong-type-false","checkpoints":[{"hash":"aaa111"}],"ref":false}
-{"func":"resolve","out":{"ok":false,"error":"'list' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-list","checkpoints":[{"hash":"aaa111"}],"ref":["1"]}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"wrong-type-empty-list","checkpoints":[{"hash":"aaa111"}],"ref":[]}
-{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"case":"checkpoints-not-a-list","checkpoints":{"0":{"hash":"x"}},"ref":"1"}
-{"func":"resolve","out":{"ok":true,"value":""},"case":"whitespace-only-ref","checkpoints":[{"hash":"aaa111"}],"ref":"   "}
-{"func":"resolve","out":{"ok":true,"value":"ab 12"},"case":"hash-with-space-inside","checkpoints":[{"hash":"aaa111"}],"ref":"ab 12"}
+{"func":"resolve","out":{"ok":true,"value":"aaa111"},"out":{"ok":true,"value":"aaa111"},"case":"list-number-1","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"1"}
+{"func":"resolve","out":{"ok":true,"value":"ccc333"},"out":{"ok":true,"value":"ccc333"},"case":"list-number-3","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"3"}
+{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-3.","type":"ValueError"},"out":{"ok":false,"error":"Invalid checkpoint number. Use 1-3.","type":"ValueError"},"case":"list-number-out-of-range-short","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"},{"hash":"ccc333"}],"ref":"4"}
+{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-2.","type":"ValueError"},"out":{"ok":false,"error":"Invalid checkpoint number. Use 1-2.","type":"ValueError"},"case":"leading-zero-short","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"}],"ref":"0"}
+{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-1.","type":"ValueError"},"out":{"ok":false,"error":"Invalid checkpoint number. Use 1-1.","type":"ValueError"},"case":"leading-zero-double","checkpoints":[{"hash":"aaa111"}],"ref":"00"}
+{"func":"resolve","out":{"ok":true,"value":"0123"},"out":{"ok":true,"value":"0123"},"case":"zero-padded-hash","checkpoints":[{"hash":"aaa111"}],"ref":"0123"}
+{"func":"resolve","out":{"ok":true,"value":"deadbeef"},"out":{"ok":true,"value":"deadbeef"},"case":"hash-passthrough","checkpoints":[{"hash":"aaa111"}],"ref":"deadbeef"}
+{"func":"resolve","out":{"ok":true,"value":"123456"},"out":{"ok":true,"value":"123456"},"case":"hash-all-digits-long","checkpoints":[{"hash":"aaa111"}],"ref":"123456"}
+{"func":"resolve","out":{"ok":true,"value":"bbb222"},"out":{"ok":true,"value":"bbb222"},"case":"strip-spaces","checkpoints":[{"hash":"aaa111"},{"hash":"bbb222"}],"ref":"  2  "}
+{"func":"resolve","out":{"ok":true,"value":"aaa111"},"out":{"ok":true,"value":"aaa111"},"case":"strip-tabs-newline","checkpoints":[{"hash":"aaa111"}],"ref":"\t1\n"}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"empty-ref","checkpoints":[{"hash":"aaa111"}],"ref":""}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"missing-ref-key","checkpoints":[{"hash":"aaa111"}]}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"null-ref","checkpoints":[{"hash":"aaa111"}],"ref":null}
+{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"case":"empty-checkpoints","checkpoints":[],"ref":"1"}
+{"func":"resolve","out":{"ok":true,"value":"deadbeef"},"out":{"ok":true,"value":"deadbeef"},"case":"empty-checkpoints-hash","checkpoints":[],"ref":"deadbeef"}
+{"func":"resolve","out":{"ok":true,"value":"h5"},"out":{"ok":true,"value":"h5"},"case":"five-entries-last","checkpoints":[{"hash":"h1"},{"hash":"h2"},{"hash":"h3"},{"hash":"h4"},{"hash":"h5"}],"ref":"5"}
+{"func":"resolve","out":{"ok":true,"value":"2"},"out":{"ok":true,"value":"2"},"case":"entry-without-hash","checkpoints":[{"hash":"aaa111"},{"label":"second"}],"ref":"2"}
+{"func":"resolve","out":{"ok":true,"value":42},"out":{"ok":true,"value":42},"case":"entry-hash-not-string","checkpoints":[{"hash":42}],"ref":"1"}
+{"func":"resolve","out":{"ok":false,"error":"'int' object has no attribute 'strip'","type":"AttributeError"},"out":{"ok":false,"error":"'int' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-number","checkpoints":[{"hash":"aaa111"}],"ref":5}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"wrong-type-zero","checkpoints":[{"hash":"aaa111"}],"ref":0}
+{"func":"resolve","out":{"ok":false,"error":"'bool' object has no attribute 'strip'","type":"AttributeError"},"out":{"ok":false,"error":"'bool' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-true","checkpoints":[{"hash":"aaa111"}],"ref":true}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"wrong-type-false","checkpoints":[{"hash":"aaa111"}],"ref":false}
+{"func":"resolve","out":{"ok":false,"error":"'list' object has no attribute 'strip'","type":"AttributeError"},"out":{"ok":false,"error":"'list' object has no attribute 'strip'","type":"AttributeError"},"case":"wrong-type-list","checkpoints":[{"hash":"aaa111"}],"ref":["1"]}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"wrong-type-empty-list","checkpoints":[{"hash":"aaa111"}],"ref":[]}
+{"func":"resolve","out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"out":{"ok":false,"error":"Invalid checkpoint number. Use 1-0.","type":"ValueError"},"case":"checkpoints-not-a-list","checkpoints":{"0":{"hash":"x"}},"ref":"1"}
+{"func":"resolve","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"whitespace-only-ref","checkpoints":[{"hash":"aaa111"}],"ref":"   "}
+{"func":"resolve","out":{"ok":true,"value":"ab 12"},"out":{"ok":true,"value":"ab 12"},"case":"hash-with-space-inside","checkpoints":[{"hash":"aaa111"}],"ref":"ab 12"}

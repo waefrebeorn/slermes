@@ -1,14 +1,14 @@
-{"func":"clear","out":{"chat_id":"c1","key":"sessions.auto_prune","event_type":"notification.clear"},"platform":"local","chat_id":"c1","has_authority":true,"has_live":true}
-{"func":"clear","out":null,"platform":"telegram","chat_id":"c1","has_authority":true,"has_live":true}
-{"func":"clear","out":null,"platform":"local","chat_id":"c1","has_authority":false,"has_live":true}
-{"func":"clear","out":null,"platform":"local","chat_id":"c1","has_authority":true,"has_live":false}
-{"func":"clear","out":{"chat_id":"a b","key":"sessions.auto_prune","event_type":"notification.clear"},"platform":"local","chat_id":"a b","has_authority":true,"has_live":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"runner_none":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"loop_none":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_result":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_result":false}
-{"func":"maybe","out":{"scheduled":["work"],"snoozed":["homeWork"]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}],["work","discord",null,"hc2",{}]],"served_profile_homes":{"work":"homeWork"},"should_ask":{"homeDefault":true,"homeWork":true},"advice":{"homeDefault":{"disk":1},"homeWork":{"disk":2}},"future_result":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"served_profile_homes":{"work":"homeWork"},"should_ask":{"homeDefault":true,"homeWork":true},"advice":{"homeDefault":{"disk":1},"homeWork":{"disk":2}},"future_result":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":null},"advice":{"homeDefault":{"disk":1}},"future_result":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{},"future_result":true}
-{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_none":true}
+{"func":"clear","out":{"chat_id":"c1","key":"sessions.auto_prune","event_type":"notification.clear"},"out":{"chat_id":"c1","key":"sessions.auto_prune","event_type":"notification.clear"},"platform":"local","chat_id":"c1","has_authority":true,"has_live":true}
+{"func":"clear","out":null,"out":null,"platform":"telegram","chat_id":"c1","has_authority":true,"has_live":true}
+{"func":"clear","out":null,"out":null,"platform":"local","chat_id":"c1","has_authority":false,"has_live":true}
+{"func":"clear","out":null,"out":null,"platform":"local","chat_id":"c1","has_authority":true,"has_live":false}
+{"func":"clear","out":{"chat_id":"a b","key":"sessions.auto_prune","event_type":"notification.clear"},"out":{"chat_id":"a b","key":"sessions.auto_prune","event_type":"notification.clear"},"platform":"local","chat_id":"a b","has_authority":true,"has_live":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"runner_none":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"loop_none":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_result":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_result":false}
+{"func":"maybe","out":{"scheduled":["work"],"snoozed":["homeWork"]},"out":{"scheduled":["work"],"snoozed":["homeWork"]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}],["work","discord",null,"hc2",{}]],"served_profile_homes":{"work":"homeWork"},"should_ask":{"homeDefault":true,"homeWork":true},"advice":{"homeDefault":{"disk":1},"homeWork":{"disk":2}},"future_result":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"served_profile_homes":{"work":"homeWork"},"should_ask":{"homeDefault":true,"homeWork":true},"advice":{"homeDefault":{"disk":1},"homeWork":{"disk":2}},"future_result":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":null},"advice":{"homeDefault":{"disk":1}},"future_result":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{},"future_result":true}
+{"func":"maybe","out":{"scheduled":[],"snoozed":[]},"out":{"scheduled":[],"snoozed":[]},"routing_home":"homeDefault","transports":[["default","telegram",null,"hc",{}]],"should_ask":{"homeDefault":true},"advice":{"homeDefault":{"disk":1}},"future_none":true}

@@ -1,64 +1,64 @@
-{"func":"consts","out":{"queue_rows":3},"case":"queue-rows"}
-{"func":"clip","out":"abcdef","case":"fits-exact","value":"abcdef","width":6}
-{"func":"clip","out":"abcd…","case":"truncates","value":"abcdef","width":5}
-{"func":"clip","out":"","case":"width-zero","value":"abcdef","width":0}
-{"func":"clip","out":"…","case":"width-negative","value":"abcdef","width":-3}
-{"func":"clip","out":"a b c d","case":"collapses-space","value":"  a  b\tc\nd ","width":40}
-{"func":"clip","out":"abc","case":"drops-control","value":"a\u0001bc","width":40}
-{"func":"clip","out":"5","case":"number","value":5,"width":40}
-{"func":"clip","out":"","case":"zero-is-empty","value":0,"width":40}
-{"func":"clip","out":"","case":"null-is-empty","value":null,"width":40}
-{"func":"clip","out":"漢…","case":"wide-cell","value":"漢字x","width":4}
-{"func":"clip","out":"漢…","case":"wide-cell-clip","value":"漢字x","width":3}
-{"func":"counts","out":"","case":"empty","entries":[],"processes":[],"goal":"","queued":[]}
-{"func":"counts","out":"1 live","case":"agents-only","entries":[{"subagent_id":"a1"}],"processes":[],"queued":[]}
-{"func":"counts","out":"1 proc","case":"one-proc","entries":[],"processes":[{"status":"running"}],"queued":[]}
-{"func":"counts","out":"2 procs","case":"two-procs","entries":[],"processes":[{"status":"running"},{"status":"running"}],"queued":[]}
-{"func":"counts","out":"2 done","case":"all-done","entries":[],"processes":[{"status":"done"},{"status":"failed"}],"queued":[]}
-{"func":"counts","out":"1 proc","case":"mixed-procs","entries":[],"processes":[{"status":"running"},{"status":"done"}],"queued":[]}
-{"func":"counts","out":"1 live · goal active","case":"goal-active","entries":[{"subagent_id":"a"}],"processes":[],"goal":"▶ ship it","queued":[]}
-{"func":"counts","out":"goal paused","case":"goal-paused","entries":[],"processes":[],"goal":"⏸ waiting","queued":[]}
-{"func":"counts","out":"goal parked","case":"goal-parked","entries":[],"processes":[],"goal":"⏳ later","queued":[]}
-{"func":"counts","out":"↻ loop 2/5 · 2 queued","case":"badge-and-queue","entries":[],"processes":[],"goal":"","loop_badge":"↻ loop 2/5","queued":["q1","q2"]}
-{"func":"counts","out":"1 live","case":"session-off","entries":[{"subagent_id":"a"}],"processes":[],"goal":"▶ x","loop_badge":"badge","queued":["q"],"session":false}
-{"func":"title","out":"Live work","case":"both","entries":[{"subagent_id":"a"}],"processes":[{"status":"running"}]}
-{"func":"title","out":"Subagents","case":"agents","entries":[{"subagent_id":"a"}],"processes":[]}
-{"func":"title","out":"Processes","case":"procs","entries":[],"processes":[{"status":"done"}]}
-{"func":"agent_activity","out":"last: bash","case":"tool","row":{"last_tool":"bash","status":"running"}}
-{"func":"agent_activity","out":"waiting","case":"status","row":{"last_tool":"","status":"waiting"}}
-{"func":"agent_activity","out":"starting","case":"starting","row":{"last_tool":null,"status":""}}
-{"func":"process_activity","out":"5s · last: ready","case":"running-detail","row":{"status":"running","elapsed":5,"detail":"ready","exit_code":null,"since_exit":0}}
-{"func":"process_activity","out":"0s · starting","case":"running-quiet","row":{"status":"running","elapsed":0,"detail":"","exit_code":null,"since_exit":0}}
-{"func":"process_activity","out":"exit 0 · 4s ago","case":"done-code","row":{"status":"done","elapsed":9,"detail":"","exit_code":0,"since_exit":4}}
-{"func":"process_activity","out":"exit 1 · 12s ago","case":"failed-code","row":{"status":"failed","elapsed":9,"detail":"","exit_code":1,"since_exit":12}}
-{"func":"process_activity","out":"killed · 2s ago","case":"killed","row":{"status":"killed","elapsed":3,"detail":"","exit_code":-9,"since_exit":2}}
-{"func":"process_activity","out":"lost · 7s ago","case":"lost","row":{"status":"lost","elapsed":3,"detail":"","exit_code":null,"since_exit":7}}
-{"func":"collapsed_activity","out":"last: grep","case":"agent-first","entries":[{"subagent_id":"a1","last_tool":"grep"}],"processes":[{"status":"running","elapsed":1,"detail":"x"}]}
-{"func":"collapsed_activity","out":"2s · last: y","case":"process-first","entries":[],"processes":[{"status":"running","elapsed":2,"detail":"y"}],"goal":"▶ g"}
-{"func":"collapsed_activity","out":"▶ goal text","case":"goal","entries":[],"processes":[],"goal":"▶ goal text","loop_prompt":"lp"}
-{"func":"collapsed_activity","out":"loop prompt","case":"loop-prompt","entries":[],"processes":[],"goal":"","loop_prompt":"loop prompt"}
-{"func":"collapsed_activity","out":"next: first question","case":"queued","entries":[],"processes":[],"goal":"","loop_prompt":"","queued":["first question"]}
-{"func":"dock_text","out":"","case":"no-rows","columns":80,"rows":40}
-{"func":"dock_text","out":"Live work · 1 live · 1 proc · goal active · 2 queued · Ctrl+T expand · Ctrl+R restore · last: bash","case":"collapsed-wide","columns":100,"rows":40,"collapsed":true,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"}],"processes":[{"kind":"process","key":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready"}],"goal":"▶ ship","queued":["first","second"]}
-{"func":"dock_text","out":"1 live · 1 proc · g…","case":"collapsed-narrow","columns":20,"rows":12,"collapsed":true,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"}],"processes":[{"kind":"process","key":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready"}],"goal":"▶ ship","queued":["first","second"]}
-{"func":"dock_text","out":"goal parked · 1 queued · Ctrl+R restore · ⏳ parked goal","case":"collapsed-session-only","columns":60,"rows":12,"collapsed":true,"entries":[],"processes":[],"goal":"⏳ parked goal","queued":["one queued prompt"]}
-{"func":"dock_text","out":" ▶ ship\n ↻ loop 2/5\n Subagents · 2 live · Ctrl+T expand · Ctrl+R collapse\n ● do it · 3s · last: bash\n ● wait · 0s · waiting\n Processes · 1 running\n ⚙ npm start · 5s · last: ready\n Queue · 4 queued · /queue list\n 1. first\n 2. second\n 3. third\n +1 more","case":"expanded-full","columns":100,"rows":40,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"},{"subagent_id":"a2","key":"a2","elapsed":0,"status":"waiting","last_tool":"","goal":"wait"}],"processes":[{"kind":"process","key":"p1","id":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready","exit_code":null,"since_exit":0}],"goal":"▶ ship","loop":"↻ loop 2/5","queued":["first","second","third","fourth"]}
-{"func":"dock_text","out":" Subagents · 1 live · …\n ● a … · 3s · last: ba…\n Processes · 1 done\n ✔ np… · exit 0 · 3s a…","case":"expanded-narrow","columns":24,"rows":40,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"a very long goal name here"}],"processes":[{"kind":"process","key":"p1","command":"npm run build --watch","status":"done","elapsed":15,"detail":"","exit_code":0,"since_exit":3}],"goal":"","queued":[]}
-{"func":"dock_text","out":" Processes · 1 running · 1 done · Ctrl+T expand · Ctrl+R collapse\n ⚙ tail -f app.log · 7s · last: line\n +1 more · Ctrl+T all processes\n Queue · 3 queued · /queue list\n 1. only one shown\n +2 more","case":"expanded-procs-only-short","columns":80,"rows":12,"entries":[],"processes":[{"kind":"process","key":"p1","command":"tail -f app.log","status":"running","elapsed":7,"detail":"line","exit_code":null,"since_exit":0},{"kind":"process","key":"p2","command":"sleep 9","status":"killed","elapsed":2,"detail":"","exit_code":-9,"since_exit":1}],"queued":["only one shown","hidden two","hidden three"]}
-{"func":"dock_text","out":" Queue · 4 queued · /queue list · Ctrl+R collapse\n 1. q1\n 2. q2\n 3. q3\n +1 more","case":"expanded-queue-only","columns":80,"rows":30,"entries":[],"processes":[],"queued":["q1","q2","q3","q4"]}
-{"func":"dock_text","out":" \n ","case":"expanded-zero-size","columns":0,"rows":0,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"","goal":"g"}]}
-{"func":"select","out":"a2","case":"next","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1","delta":1}
-{"func":"select","out":"a1","case":"wrap","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[],"selected_id":"a2","delta":1}
-{"func":"select","out":"a2","case":"previous","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[],"selected_id":"a1","delta":-1}
-{"func":"select","out":"a2","case":"unknown-selected","entries":[{"subagent_id":"a1"},{"subagent_id":"a2"}],"processes":[],"selected_id":"zzz","delta":1}
-{"func":"select","out":"a1","case":"empty-roster","entries":[],"processes":[],"selected_id":"a1","delta":1}
-{"func":"select","out":"p1","case":"into-process","entries":[{"subagent_id":"a1","key":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1","delta":1}
-{"func":"view","out":{"has_rows":true,"roster":["a1","p1"],"selected":"p1","selected_is_process":true},"case":"mixed","entries":[{"subagent_id":"a1","key":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"p1","goal":"▶ g"}
-{"func":"view","out":{"has_rows":true,"roster":["a1","p1"],"selected":"a1","selected_is_process":false},"case":"selected-agent","entries":[{"subagent_id":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1"}
-{"func":"view","out":{"has_rows":false,"roster":[],"selected":null,"selected_is_process":false},"case":"empty","entries":[],"processes":[],"queued":[]}
-{"func":"modal_prompt_active","out":false,"case":"none","attrs":{"_clarify_state":null,"_approval_state":false}}
-{"func":"modal_prompt_active","out":true,"case":"clarify","attrs":{"_clarify_state":{"q":1}}}
-{"func":"modal_prompt_active","out":true,"case":"sudo","attrs":{"_sudo_state":1,"_secret_state":null}}
-{"func":"read_tail","out":"Live transcript not available yet.","case":"empty-path","path":""}
-{"func":"read_tail","out":"Live transcript not available yet.","case":"missing","path":"tests/fixtures/does-not-exist-work23.txt"}
-{"func":"read_tail","out":"w23_cuabackend_bf7126\ttools/computer_use/cua_backend_capture\nw23_clisubagen_f7c046\thermes_cli/cli_subagent_monitor\nw23_client_785ca6\tagent/lsp/client\n","case":"assigned-doc","path":"docs/.w23-assign-5.txt"}
+{"func":"consts","out":{"queue_rows":3},"out":{"queue_rows":3},"case":"queue-rows"}
+{"func":"clip","out":"abcdef","out":"abcdef","case":"fits-exact","value":"abcdef","width":6}
+{"func":"clip","out":"abcd…","out":"abcd…","case":"truncates","value":"abcdef","width":5}
+{"func":"clip","out":"","out":"","case":"width-zero","value":"abcdef","width":0}
+{"func":"clip","out":"…","out":"…","case":"width-negative","value":"abcdef","width":-3}
+{"func":"clip","out":"a b c d","out":"a b c d","case":"collapses-space","value":"  a  b\tc\nd ","width":40}
+{"func":"clip","out":"abc","out":"abc","case":"drops-control","value":"a\u0001bc","width":40}
+{"func":"clip","out":"5","out":"5","case":"number","value":5,"width":40}
+{"func":"clip","out":"","out":"","case":"zero-is-empty","value":0,"width":40}
+{"func":"clip","out":"","out":"","case":"null-is-empty","value":null,"width":40}
+{"func":"clip","out":"漢…","out":"漢…","case":"wide-cell","value":"漢字x","width":4}
+{"func":"clip","out":"漢…","out":"漢…","case":"wide-cell-clip","value":"漢字x","width":3}
+{"func":"counts","out":"","out":"","case":"empty","entries":[],"processes":[],"goal":"","queued":[]}
+{"func":"counts","out":"1 live","out":"1 live","case":"agents-only","entries":[{"subagent_id":"a1"}],"processes":[],"queued":[]}
+{"func":"counts","out":"1 proc","out":"1 proc","case":"one-proc","entries":[],"processes":[{"status":"running"}],"queued":[]}
+{"func":"counts","out":"2 procs","out":"2 procs","case":"two-procs","entries":[],"processes":[{"status":"running"},{"status":"running"}],"queued":[]}
+{"func":"counts","out":"2 done","out":"2 done","case":"all-done","entries":[],"processes":[{"status":"done"},{"status":"failed"}],"queued":[]}
+{"func":"counts","out":"1 proc","out":"1 proc","case":"mixed-procs","entries":[],"processes":[{"status":"running"},{"status":"done"}],"queued":[]}
+{"func":"counts","out":"1 live · goal active","out":"1 live · goal active","case":"goal-active","entries":[{"subagent_id":"a"}],"processes":[],"goal":"▶ ship it","queued":[]}
+{"func":"counts","out":"goal paused","out":"goal paused","case":"goal-paused","entries":[],"processes":[],"goal":"⏸ waiting","queued":[]}
+{"func":"counts","out":"goal parked","out":"goal parked","case":"goal-parked","entries":[],"processes":[],"goal":"⏳ later","queued":[]}
+{"func":"counts","out":"↻ loop 2/5 · 2 queued","out":"↻ loop 2/5 · 2 queued","case":"badge-and-queue","entries":[],"processes":[],"goal":"","loop_badge":"↻ loop 2/5","queued":["q1","q2"]}
+{"func":"counts","out":"1 live","out":"1 live","case":"session-off","entries":[{"subagent_id":"a"}],"processes":[],"goal":"▶ x","loop_badge":"badge","queued":["q"],"session":false}
+{"func":"title","out":"Live work","out":"Live work","case":"both","entries":[{"subagent_id":"a"}],"processes":[{"status":"running"}]}
+{"func":"title","out":"Subagents","out":"Subagents","case":"agents","entries":[{"subagent_id":"a"}],"processes":[]}
+{"func":"title","out":"Processes","out":"Processes","case":"procs","entries":[],"processes":[{"status":"done"}]}
+{"func":"agent_activity","out":"last: bash","out":"last: bash","case":"tool","row":{"last_tool":"bash","status":"running"}}
+{"func":"agent_activity","out":"waiting","out":"waiting","case":"status","row":{"last_tool":"","status":"waiting"}}
+{"func":"agent_activity","out":"starting","out":"starting","case":"starting","row":{"last_tool":null,"status":""}}
+{"func":"process_activity","out":"5s · last: ready","out":"5s · last: ready","case":"running-detail","row":{"status":"running","elapsed":5,"detail":"ready","exit_code":null,"since_exit":0}}
+{"func":"process_activity","out":"0s · starting","out":"0s · starting","case":"running-quiet","row":{"status":"running","elapsed":0,"detail":"","exit_code":null,"since_exit":0}}
+{"func":"process_activity","out":"exit 0 · 4s ago","out":"exit 0 · 4s ago","case":"done-code","row":{"status":"done","elapsed":9,"detail":"","exit_code":0,"since_exit":4}}
+{"func":"process_activity","out":"exit 1 · 12s ago","out":"exit 1 · 12s ago","case":"failed-code","row":{"status":"failed","elapsed":9,"detail":"","exit_code":1,"since_exit":12}}
+{"func":"process_activity","out":"killed · 2s ago","out":"killed · 2s ago","case":"killed","row":{"status":"killed","elapsed":3,"detail":"","exit_code":-9,"since_exit":2}}
+{"func":"process_activity","out":"lost · 7s ago","out":"lost · 7s ago","case":"lost","row":{"status":"lost","elapsed":3,"detail":"","exit_code":null,"since_exit":7}}
+{"func":"collapsed_activity","out":"last: grep","out":"last: grep","case":"agent-first","entries":[{"subagent_id":"a1","last_tool":"grep"}],"processes":[{"status":"running","elapsed":1,"detail":"x"}]}
+{"func":"collapsed_activity","out":"2s · last: y","out":"2s · last: y","case":"process-first","entries":[],"processes":[{"status":"running","elapsed":2,"detail":"y"}],"goal":"▶ g"}
+{"func":"collapsed_activity","out":"▶ goal text","out":"▶ goal text","case":"goal","entries":[],"processes":[],"goal":"▶ goal text","loop_prompt":"lp"}
+{"func":"collapsed_activity","out":"loop prompt","out":"loop prompt","case":"loop-prompt","entries":[],"processes":[],"goal":"","loop_prompt":"loop prompt"}
+{"func":"collapsed_activity","out":"next: first question","out":"next: first question","case":"queued","entries":[],"processes":[],"goal":"","loop_prompt":"","queued":["first question"]}
+{"func":"dock_text","out":"","out":"","case":"no-rows","columns":80,"rows":40}
+{"func":"dock_text","out":"Live work · 1 live · 1 proc · goal active · 2 queued · Ctrl+T expand · Ctrl+R restore · last: bash","out":"Live work · 1 live · 1 proc · goal active · 2 queued · Ctrl+T expand · Ctrl+R restore · last: bash","case":"collapsed-wide","columns":100,"rows":40,"collapsed":true,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"}],"processes":[{"kind":"process","key":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready"}],"goal":"▶ ship","queued":["first","second"]}
+{"func":"dock_text","out":"1 live · 1 proc · g…","out":"1 live · 1 proc · g…","case":"collapsed-narrow","columns":20,"rows":12,"collapsed":true,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"}],"processes":[{"kind":"process","key":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready"}],"goal":"▶ ship","queued":["first","second"]}
+{"func":"dock_text","out":"goal parked · 1 queued · Ctrl+R restore · ⏳ parked goal","out":"goal parked · 1 queued · Ctrl+R restore · ⏳ parked goal","case":"collapsed-session-only","columns":60,"rows":12,"collapsed":true,"entries":[],"processes":[],"goal":"⏳ parked goal","queued":["one queued prompt"]}
+{"func":"dock_text","out":" ▶ ship\n ↻ loop 2/5\n Subagents · 2 live · Ctrl+T expand · Ctrl+R collapse\n ● do it · 3s · last: bash\n ● wait · 0s · waiting\n Processes · 1 running\n ⚙ npm start · 5s · last: ready\n Queue · 4 queued · /queue list\n 1. first\n 2. second\n 3. third\n +1 more","out":" ▶ ship\n ↻ loop 2/5\n Subagents · 2 live · Ctrl+T expand · Ctrl+R collapse\n ● do it · 3s · last: bash\n ● wait · 0s · waiting\n Processes · 1 running\n ⚙ npm start · 5s · last: ready\n Queue · 4 queued · /queue list\n 1. first\n 2. second\n 3. third\n +1 more","case":"expanded-full","columns":100,"rows":40,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"do it"},{"subagent_id":"a2","key":"a2","elapsed":0,"status":"waiting","last_tool":"","goal":"wait"}],"processes":[{"kind":"process","key":"p1","id":"p1","command":"npm start","status":"running","elapsed":5,"detail":"ready","exit_code":null,"since_exit":0}],"goal":"▶ ship","loop":"↻ loop 2/5","queued":["first","second","third","fourth"]}
+{"func":"dock_text","out":" Subagents · 1 live · …\n ● a … · 3s · last: ba…\n Processes · 1 done\n ✔ np… · exit 0 · 3s a…","out":" Subagents · 1 live · …\n ● a … · 3s · last: ba…\n Processes · 1 done\n ✔ np… · exit 0 · 3s a…","case":"expanded-narrow","columns":24,"rows":40,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"bash","goal":"a very long goal name here"}],"processes":[{"kind":"process","key":"p1","command":"npm run build --watch","status":"done","elapsed":15,"detail":"","exit_code":0,"since_exit":3}],"goal":"","queued":[]}
+{"func":"dock_text","out":" Processes · 1 running · 1 done · Ctrl+T expand · Ctrl+R collapse\n ⚙ tail -f app.log · 7s · last: line\n +1 more · Ctrl+T all processes\n Queue · 3 queued · /queue list\n 1. only one shown\n +2 more","out":" Processes · 1 running · 1 done · Ctrl+T expand · Ctrl+R collapse\n ⚙ tail -f app.log · 7s · last: line\n +1 more · Ctrl+T all processes\n Queue · 3 queued · /queue list\n 1. only one shown\n +2 more","case":"expanded-procs-only-short","columns":80,"rows":12,"entries":[],"processes":[{"kind":"process","key":"p1","command":"tail -f app.log","status":"running","elapsed":7,"detail":"line","exit_code":null,"since_exit":0},{"kind":"process","key":"p2","command":"sleep 9","status":"killed","elapsed":2,"detail":"","exit_code":-9,"since_exit":1}],"queued":["only one shown","hidden two","hidden three"]}
+{"func":"dock_text","out":" Queue · 4 queued · /queue list · Ctrl+R collapse\n 1. q1\n 2. q2\n 3. q3\n +1 more","out":" Queue · 4 queued · /queue list · Ctrl+R collapse\n 1. q1\n 2. q2\n 3. q3\n +1 more","case":"expanded-queue-only","columns":80,"rows":30,"entries":[],"processes":[],"queued":["q1","q2","q3","q4"]}
+{"func":"dock_text","out":" \n ","out":" \n ","case":"expanded-zero-size","columns":0,"rows":0,"entries":[{"subagent_id":"a1","key":"a1","elapsed":3,"status":"running","last_tool":"","goal":"g"}]}
+{"func":"select","out":"a2","out":"a2","case":"next","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1","delta":1}
+{"func":"select","out":"a1","out":"a1","case":"wrap","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[],"selected_id":"a2","delta":1}
+{"func":"select","out":"a2","out":"a2","case":"previous","entries":[{"subagent_id":"a1","key":"a1"},{"subagent_id":"a2","key":"a2"}],"processes":[],"selected_id":"a1","delta":-1}
+{"func":"select","out":"a2","out":"a2","case":"unknown-selected","entries":[{"subagent_id":"a1"},{"subagent_id":"a2"}],"processes":[],"selected_id":"zzz","delta":1}
+{"func":"select","out":"a1","out":"a1","case":"empty-roster","entries":[],"processes":[],"selected_id":"a1","delta":1}
+{"func":"select","out":"p1","out":"p1","case":"into-process","entries":[{"subagent_id":"a1","key":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1","delta":1}
+{"func":"view","out":{"has_rows":true,"roster":["a1","p1"],"selected":"p1","selected_is_process":true},"out":{"has_rows":true,"roster":["a1","p1"],"selected":"p1","selected_is_process":true},"case":"mixed","entries":[{"subagent_id":"a1","key":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"p1","goal":"▶ g"}
+{"func":"view","out":{"has_rows":true,"roster":["a1","p1"],"selected":"a1","selected_is_process":false},"out":{"has_rows":true,"roster":["a1","p1"],"selected":"a1","selected_is_process":false},"case":"selected-agent","entries":[{"subagent_id":"a1"}],"processes":[{"kind":"process","key":"p1"}],"selected_id":"a1"}
+{"func":"view","out":{"has_rows":false,"roster":[],"selected":null,"selected_is_process":false},"out":{"has_rows":false,"roster":[],"selected":null,"selected_is_process":false},"case":"empty","entries":[],"processes":[],"queued":[]}
+{"func":"modal_prompt_active","out":false,"out":false,"case":"none","attrs":{"_clarify_state":null,"_approval_state":false}}
+{"func":"modal_prompt_active","out":true,"out":true,"case":"clarify","attrs":{"_clarify_state":{"q":1}}}
+{"func":"modal_prompt_active","out":true,"out":true,"case":"sudo","attrs":{"_sudo_state":1,"_secret_state":null}}
+{"func":"read_tail","out":"Live transcript not available yet.","out":"Live transcript not available yet.","case":"empty-path","path":""}
+{"func":"read_tail","out":"Live transcript not available yet.","out":"Live transcript not available yet.","case":"missing","path":"tests/fixtures/does-not-exist-work23.txt"}
+{"func":"read_tail","out":"w23_cuabackend_bf7126\ttools/computer_use/cua_backend_capture\nw23_clisubagen_f7c046\thermes_cli/cli_subagent_monitor\nw23_client_785ca6\tagent/lsp/client\n","out":"w23_cuabackend_bf7126\ttools/computer_use/cua_backend_capture\nw23_clisubagen_f7c046\thermes_cli/cli_subagent_monitor\nw23_client_785ca6\tagent/lsp/client\n","case":"assigned-doc","path":"docs/.w23-assign-5.txt"}

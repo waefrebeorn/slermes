@@ -1,41 +1,41 @@
-{"func":"hermes_module","out":true,"module":"agent.estop"}
-{"func":"hermes_module","out":true,"module":"tools.registry"}
-{"func":"hermes_module","out":true,"module":"hermes_agent.compat.paths"}
-{"func":"hermes_module","out":true,"module":"gateway.platforms.base"}
-{"func":"hermes_module","out":false,"module":"myplugin"}
-{"func":"hermes_module","out":false,"module":"json"}
-{"func":"hermes_module","out":false,"module":""}
-{"func":"dedupe","out":["a","b","c"],"items":["a","b","a","c","b"]}
-{"func":"dedupe","out":[],"items":[]}
-{"func":"dedupe","out":["x"],"items":["x"]}
-{"func":"dedupe","out":[1,"1"],"items":[1,"1",1,true]}
-{"func":"python_files","out":["__init__.py","plugin.py","pkg/mod.py","dashboard/api.py"],"paths":["__init__.py","plugin.py","test_top.py","conftest.py","pkg/mod.py","pkg/test_inner.py","tests/test_plugin.py","docs/x.py","__pycache__/m.py","node_modules/n.py",".hidden/z.py","dashboard/api.py"]}
-{"func":"python_files","out":["single.py"],"paths":["single.py"]}
-{"func":"python_files","out":[],"paths":["a/b/c/notpy.txt"]}
-{"func":"ctx_method","out":{"reason":"plugin.py:12 ctx.register_platform(): platform adapters run on the gateway's event loop with native SDK clients","note":null,"registers":true},"name":"register_platform","rel":"plugin.py","line":12}
-{"func":"ctx_method","out":{"reason":null,"note":"ctx.register_cli_command() is skipped in the host (`hermes <command>` subcommands are wired into the local CLI parser)","registers":true},"name":"register_cli_command","rel":"plugin.py","line":3}
-{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"name":"subscribe","rel":"pkg/mod.py","line":7}
-{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"name":"emit","rel":"pkg/mod.py","line":8}
-{"func":"ctx_method","out":{"reason":"plugin.py:21 ctx.post_message(): the returned handle is bound to the gateway's event loop and live adapter","note":null,"registers":false},"name":"post_message","rel":"plugin.py","line":21}
-{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"name":"register_hook","rel":"plugin.py","line":30}
-{"func":"hook_note","out":"hook pre_gateway_dispatch receives the live gateway runner and session store; those fields are placeholders in the host","hook":"pre_gateway_dispatch"}
-{"func":"hook_note","out":null,"hook":"post_turn"}
-{"func":"registry_call","out":"plugin.py:5 calls tools.registry.register() directly instead of through ctx (registers in the host, not in Hermes)","target":"tools.registry.register","model_provider":false,"rel":"plugin.py","line":5}
-{"func":"registry_call","out":null,"target":"providers.register_provider","model_provider":true,"rel":"plugin.py","line":6}
-{"func":"registry_call","out":"plugin.py:7 calls providers.register_provider() directly instead of through ctx (registers in the host, not in Hermes)","target":"providers.register_provider","model_provider":false,"rel":"plugin.py","line":7}
-{"func":"registry_call","out":null,"target":"myregistry.register","model_provider":false,"rel":"plugin.py","line":8}
-{"func":"registry_call","out":null,"target":"gateway.platform_registry.deregister","model_provider":false,"rel":"plugin.py","line":9}
-{"func":"registry_call","out":null,"target":"hermes_cli.foo.bar","model_provider":false,"rel":"plugin.py","line":10}
-{"func":"patch_reason","out":"plugin.py:9 patches agent.state.MODEL (a Hermes module attribute; the host's copy is not the one Hermes runs)","owner":"agent.state","attr":"MODEL","rel":"plugin.py","line":9}
-{"func":"setattr_reason","out":"pkg/mod.py:14 setattr() on tools.registry (patches a Hermes module)","owner":"tools.registry","rel":"pkg/mod.py","line":14}
-{"func":"manifest_kind_reason","out":"kind 'platform': gateway platform adapters run in the Hermes process","kind":"platform"}
-{"func":"manifest_kind_reason","out":"kind 'platform': gateway platform adapters run in the Hermes process","kind":"  Platform  "}
-{"func":"manifest_kind_reason","out":null,"kind":"tool"}
-{"func":"manifest_kind_reason","out":null,"kind":null}
-{"func":"streaming_marker","out":"StreamingResponse","source":"return StreamingResponse(gen())"}
-{"func":"streaming_marker","out":".websocket(","source":"app.websocket('/x')"}
-{"func":"streaming_marker","out":"WebSocket","source":"class WebSocket: pass"}
-{"func":"streaming_marker","out":null,"source":"plain handler"}
-{"func":"report","out":{"dict":{"verdict":"host","host_ready":true,"reasons":[],"notes":["n"],"ctx_methods":["register_tool","subscribe"]},"summary":"runs in the plugin host (plugins.isolation: host)"},"verdict":"host","reasons":[],"notes":["n"],"ctx_methods":["subscribe","register_tool","subscribe"]}
-{"func":"report","out":{"dict":{"verdict":"in_process","host_ready":false,"reasons":["r1","r2"],"notes":[],"ctx_methods":[]},"summary":"in-process only: r1; r2"},"verdict":"in_process","reasons":["r1","r2"],"notes":[],"ctx_methods":[]}
-{"func":"report","out":{"dict":{"verdict":"portable","host_ready":true,"reasons":[],"notes":[],"ctx_methods":[]},"summary":"portable plugin (no Python): runs anywhere"},"verdict":"portable","reasons":[],"notes":[],"ctx_methods":[]}
+{"func":"hermes_module","out":true,"out":true,"module":"agent.estop"}
+{"func":"hermes_module","out":true,"out":true,"module":"tools.registry"}
+{"func":"hermes_module","out":true,"out":true,"module":"hermes_agent.compat.paths"}
+{"func":"hermes_module","out":true,"out":true,"module":"gateway.platforms.base"}
+{"func":"hermes_module","out":false,"out":false,"module":"myplugin"}
+{"func":"hermes_module","out":false,"out":false,"module":"json"}
+{"func":"hermes_module","out":false,"out":false,"module":""}
+{"func":"dedupe","out":["a","b","c"],"out":["a","b","c"],"items":["a","b","a","c","b"]}
+{"func":"dedupe","out":[],"out":[],"items":[]}
+{"func":"dedupe","out":["x"],"out":["x"],"items":["x"]}
+{"func":"dedupe","out":[1,"1"],"out":[1,"1"],"items":[1,"1",1,true]}
+{"func":"python_files","out":["__init__.py","plugin.py","pkg/mod.py","dashboard/api.py"],"out":["__init__.py","plugin.py","pkg/mod.py","dashboard/api.py"],"paths":["__init__.py","plugin.py","test_top.py","conftest.py","pkg/mod.py","pkg/test_inner.py","tests/test_plugin.py","docs/x.py","__pycache__/m.py","node_modules/n.py",".hidden/z.py","dashboard/api.py"]}
+{"func":"python_files","out":["single.py"],"out":["single.py"],"paths":["single.py"]}
+{"func":"python_files","out":[],"out":[],"paths":["a/b/c/notpy.txt"]}
+{"func":"ctx_method","out":{"reason":"plugin.py:12 ctx.register_platform(): platform adapters run on the gateway's event loop with native SDK clients","note":null,"registers":true},"out":{"reason":"plugin.py:12 ctx.register_platform(): platform adapters run on the gateway's event loop with native SDK clients","note":null,"registers":true},"name":"register_platform","rel":"plugin.py","line":12}
+{"func":"ctx_method","out":{"reason":null,"note":"ctx.register_cli_command() is skipped in the host (`hermes <command>` subcommands are wired into the local CLI parser)","registers":true},"out":{"reason":null,"note":"ctx.register_cli_command() is skipped in the host (`hermes <command>` subcommands are wired into the local CLI parser)","registers":true},"name":"register_cli_command","rel":"plugin.py","line":3}
+{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"out":{"reason":null,"note":null,"registers":true},"name":"subscribe","rel":"pkg/mod.py","line":7}
+{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"out":{"reason":null,"note":null,"registers":true},"name":"emit","rel":"pkg/mod.py","line":8}
+{"func":"ctx_method","out":{"reason":"plugin.py:21 ctx.post_message(): the returned handle is bound to the gateway's event loop and live adapter","note":null,"registers":false},"out":{"reason":"plugin.py:21 ctx.post_message(): the returned handle is bound to the gateway's event loop and live adapter","note":null,"registers":false},"name":"post_message","rel":"plugin.py","line":21}
+{"func":"ctx_method","out":{"reason":null,"note":null,"registers":true},"out":{"reason":null,"note":null,"registers":true},"name":"register_hook","rel":"plugin.py","line":30}
+{"func":"hook_note","out":"hook pre_gateway_dispatch receives the live gateway runner and session store; those fields are placeholders in the host","out":"hook pre_gateway_dispatch receives the live gateway runner and session store; those fields are placeholders in the host","hook":"pre_gateway_dispatch"}
+{"func":"hook_note","out":null,"out":null,"hook":"post_turn"}
+{"func":"registry_call","out":"plugin.py:5 calls tools.registry.register() directly instead of through ctx (registers in the host, not in Hermes)","out":"plugin.py:5 calls tools.registry.register() directly instead of through ctx (registers in the host, not in Hermes)","target":"tools.registry.register","model_provider":false,"rel":"plugin.py","line":5}
+{"func":"registry_call","out":null,"out":null,"target":"providers.register_provider","model_provider":true,"rel":"plugin.py","line":6}
+{"func":"registry_call","out":"plugin.py:7 calls providers.register_provider() directly instead of through ctx (registers in the host, not in Hermes)","out":"plugin.py:7 calls providers.register_provider() directly instead of through ctx (registers in the host, not in Hermes)","target":"providers.register_provider","model_provider":false,"rel":"plugin.py","line":7}
+{"func":"registry_call","out":null,"out":null,"target":"myregistry.register","model_provider":false,"rel":"plugin.py","line":8}
+{"func":"registry_call","out":null,"out":null,"target":"gateway.platform_registry.deregister","model_provider":false,"rel":"plugin.py","line":9}
+{"func":"registry_call","out":null,"out":null,"target":"hermes_cli.foo.bar","model_provider":false,"rel":"plugin.py","line":10}
+{"func":"patch_reason","out":"plugin.py:9 patches agent.state.MODEL (a Hermes module attribute; the host's copy is not the one Hermes runs)","out":"plugin.py:9 patches agent.state.MODEL (a Hermes module attribute; the host's copy is not the one Hermes runs)","owner":"agent.state","attr":"MODEL","rel":"plugin.py","line":9}
+{"func":"setattr_reason","out":"pkg/mod.py:14 setattr() on tools.registry (patches a Hermes module)","out":"pkg/mod.py:14 setattr() on tools.registry (patches a Hermes module)","owner":"tools.registry","rel":"pkg/mod.py","line":14}
+{"func":"manifest_kind_reason","out":"kind 'platform': gateway platform adapters run in the Hermes process","out":"kind 'platform': gateway platform adapters run in the Hermes process","kind":"platform"}
+{"func":"manifest_kind_reason","out":"kind 'platform': gateway platform adapters run in the Hermes process","out":"kind 'platform': gateway platform adapters run in the Hermes process","kind":"  Platform  "}
+{"func":"manifest_kind_reason","out":null,"out":null,"kind":"tool"}
+{"func":"manifest_kind_reason","out":null,"out":null,"kind":null}
+{"func":"streaming_marker","out":"StreamingResponse","out":"StreamingResponse","source":"return StreamingResponse(gen())"}
+{"func":"streaming_marker","out":".websocket(","out":".websocket(","source":"app.websocket('/x')"}
+{"func":"streaming_marker","out":"WebSocket","out":"WebSocket","source":"class WebSocket: pass"}
+{"func":"streaming_marker","out":null,"out":null,"source":"plain handler"}
+{"func":"report","out":{"dict":{"verdict":"host","host_ready":true,"reasons":[],"notes":["n"],"ctx_methods":["register_tool","subscribe"]},"summary":"runs in the plugin host (plugins.isolation: host)"},"out":{"dict":{"verdict":"host","host_ready":true,"reasons":[],"notes":["n"],"ctx_methods":["register_tool","subscribe"]},"summary":"runs in the plugin host (plugins.isolation: host)"},"verdict":"host","reasons":[],"notes":["n"],"ctx_methods":["subscribe","register_tool","subscribe"]}
+{"func":"report","out":{"dict":{"verdict":"in_process","host_ready":false,"reasons":["r1","r2"],"notes":[],"ctx_methods":[]},"summary":"in-process only: r1; r2"},"out":{"dict":{"verdict":"in_process","host_ready":false,"reasons":["r1","r2"],"notes":[],"ctx_methods":[]},"summary":"in-process only: r1; r2"},"verdict":"in_process","reasons":["r1","r2"],"notes":[],"ctx_methods":[]}
+{"func":"report","out":{"dict":{"verdict":"portable","host_ready":true,"reasons":[],"notes":[],"ctx_methods":[]},"summary":"portable plugin (no Python): runs anywhere"},"out":{"dict":{"verdict":"portable","host_ready":true,"reasons":[],"notes":[],"ctx_methods":[]},"summary":"portable plugin (no Python): runs anywhere"},"verdict":"portable","reasons":[],"notes":[],"ctx_methods":[]}

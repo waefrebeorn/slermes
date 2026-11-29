@@ -1,22 +1,22 @@
-{"func":"gateway_is_remote","out":false,"env_value":""}
-{"func":"gateway_is_remote","out":false,"env_value":"   "}
-{"func":"gateway_is_remote","out":false,"env_value":"ws://localhost:9222"}
-{"func":"gateway_is_remote","out":false,"env_value":"ws://127.0.0.1:1"}
-{"func":"gateway_is_remote","out":false,"env_value":"ws://[::1]:1"}
-{"func":"gateway_is_remote","out":true,"env_value":"ws://example.com"}
-{"func":"gateway_is_remote","out":true,"env_value":"wss://EXAMPLE.com:443"}
-{"func":"gateway_is_remote","out":true,"env_value":"not-a-url"}
-{"func":"gateway_is_remote","out":false,"env_value":"  ws://LOCALHOST  "}
-{"func":"normalize_cdp_url","out":["http://localhost:9222",9222],"cdp_url":"localhost:9222"}
-{"func":"normalize_cdp_url","out":["http://localhost:9222",9222],"cdp_url":"http://localhost:9222"}
-{"func":"normalize_cdp_url","out":["https://example.com",443],"cdp_url":"https://example.com"}
-{"func":"normalize_cdp_url","out":["ws://host:1234",1234],"cdp_url":"ws://host:1234/path"}
-{"func":"normalize_cdp_url","out":null,"cdp_url":"ftp://example.com"}
-{"func":"normalize_cdp_url","out":null,"cdp_url":"http://"}
-{"func":"normalize_cdp_url","out":null,"cdp_url":"http://host:notaport"}
-{"func":"normalize_cdp_url","out":["http://localhost:9222/devtools/browser/abc123",9222],"cdp_url":"http://localhost:9222/devtools/browser/abc123"}
-{"func":"normalize_cdp_url","out":["http://example.com:8080",8080],"cdp_url":"http://example.com:8080/path?x=1#f"}
-{"func":"normalize_cdp_url","out":["wss://secure.example.com",443],"cdp_url":"wss://secure.example.com"}
-{"func":"normalize_cdp_url","out":["http://user:pass@host:9000",9000],"cdp_url":"http://user:pass@host:9000/x"}
-{"func":"normalize_cdp_url","out":["http://[::1]:9222",9222],"cdp_url":"http://[::1]:9222"}
-{"func":"normalize_cdp_url","out":null,"cdp_url":"http://host:99999"}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":""}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":"   "}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":"ws://localhost:9222"}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":"ws://127.0.0.1:1"}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":"ws://[::1]:1"}
+{"func":"gateway_is_remote","out":true,"out":true,"env_value":"ws://example.com"}
+{"func":"gateway_is_remote","out":true,"out":true,"env_value":"wss://EXAMPLE.com:443"}
+{"func":"gateway_is_remote","out":true,"out":true,"env_value":"not-a-url"}
+{"func":"gateway_is_remote","out":false,"out":false,"env_value":"  ws://LOCALHOST  "}
+{"func":"normalize_cdp_url","out":["http://localhost:9222",9222],"out":["http://localhost:9222",9222],"cdp_url":"localhost:9222"}
+{"func":"normalize_cdp_url","out":["http://localhost:9222",9222],"out":["http://localhost:9222",9222],"cdp_url":"http://localhost:9222"}
+{"func":"normalize_cdp_url","out":["https://example.com",443],"out":["https://example.com",443],"cdp_url":"https://example.com"}
+{"func":"normalize_cdp_url","out":["ws://host:1234",1234],"out":["ws://host:1234",1234],"cdp_url":"ws://host:1234/path"}
+{"func":"normalize_cdp_url","out":null,"out":null,"cdp_url":"ftp://example.com"}
+{"func":"normalize_cdp_url","out":null,"out":null,"cdp_url":"http://"}
+{"func":"normalize_cdp_url","out":null,"out":null,"cdp_url":"http://host:notaport"}
+{"func":"normalize_cdp_url","out":["http://localhost:9222/devtools/browser/abc123",9222],"out":["http://localhost:9222/devtools/browser/abc123",9222],"cdp_url":"http://localhost:9222/devtools/browser/abc123"}
+{"func":"normalize_cdp_url","out":["http://example.com:8080",8080],"out":["http://example.com:8080",8080],"cdp_url":"http://example.com:8080/path?x=1#f"}
+{"func":"normalize_cdp_url","out":["wss://secure.example.com",443],"out":["wss://secure.example.com",443],"cdp_url":"wss://secure.example.com"}
+{"func":"normalize_cdp_url","out":["http://user:pass@host:9000",9000],"out":["http://user:pass@host:9000",9000],"cdp_url":"http://user:pass@host:9000/x"}
+{"func":"normalize_cdp_url","out":["http://[::1]:9222",9222],"out":["http://[::1]:9222",9222],"cdp_url":"http://[::1]:9222"}
+{"func":"normalize_cdp_url","out":null,"out":null,"cdp_url":"http://host:99999"}

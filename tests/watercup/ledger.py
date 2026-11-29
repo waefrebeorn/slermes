@@ -179,10 +179,12 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"], rec["reason"] = "BUILD_FAIL", why[:160]
         return rec
     t0 = time.time()
-    _env = _sandbox_env(area)
-    if _env:
-        rec["env"] = "sandbox"
-    out = subprocess.run([exe], input=cases, capture_output=True, env=_env)
+    # Start in the PRISTINE environment. Some areas deliberately measure it: w21_*`env_probe` and
+    # w22_toolscache's `home_env` assert exactly that SLERMES_HOME is unset and differs from HOME, so handing them a
+    # sandbox flips a correct answer into a false divergence. A source-grep heuristic did precisely that to 8 areas in
+    # wave 5b. Isolation is now granted only to an oracle that REFUSES to run without it, detected by running it.
+    _env = None
+    out = subprocess.run([exe], input=cases, capture_output=True)
     rec["secs"]["run"] = round(time.time() - t0, 2)
     if out.returncode != 0 or not out.stdout.strip():
         rec["verdict"], rec["reason"] = "BUILD_FAIL", f"harness produced nothing (rc={out.returncode})"
@@ -197,7 +199,7 @@ def run_area(area: str, write: bool) -> dict:
     _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
     _writable = write
     if write and os.path.isfile(_grade_first):
-        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True, env=_env)
+        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True)
         _writable = _probe.returncode == 0
         if not _writable:
             rec["write_refused"] = "run grades red; fixture left untouched"
@@ -209,7 +211,21 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"], rec["reason"] = "UNMEASURABLE", "no oracle"
         return rec
     t0 = time.time()
-    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
+    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True)
+    # The oracle refused because it needs an isolated HOME, not because the port diverged. Only THIS signal earns a
+    # sandbox -- and then the harness is re-run under it too, since grading a sandboxed Python against a harness that
+    # read the real home manufactures a divergence (measured earlier on w22_ffmpegutil: C returned a literal
+    # "$SLERMES_HOME\..." against Python's expanded path).
+    if grade.returncode != 0:
+        _blob = (grade.stderr or b"") + (grade.stdout or b"")
+        if b"not isolated" in _blob or b"needs SLERMES_HOME" in _blob or b"SLERMES_HOME/HOME" in _blob:
+            _env = _sandbox_env(area)
+            if _env:
+                _out2 = subprocess.run([exe], input=cases, capture_output=True, env=_env)
+                if _out2.returncode == 0 and _out2.stdout.strip():
+                    out = _out2
+                    rec["env"] = "sandbox"
+                    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
     tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
     # Graders print the DIVERGENCE to stderr and only a count to stdout. Reading stdout alone reduced every red to

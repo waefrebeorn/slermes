@@ -1,29 +1,29 @@
-{"func":"keys","out":["allow_from","group_allow_from","allowed_chats","group_allowed_chats","allowed_topics","allow_bots"],"case":"declaration-order"}
-{"func":"allowlist","out":null,"case":"env-unset","user_id":"42"}
-{"func":"allowlist","out":null,"case":"env-empty","user_id":"42","env":""}
-{"func":"allowlist","out":null,"case":"env-blank","user_id":"42","env":"   \t "}
-{"func":"allowlist","out":true,"case":"wildcard","user_id":"42","env":"*"}
-{"func":"allowlist","out":true,"case":"member-with-spaces","user_id":"2","env":" 1 , 2 , 3 "}
-{"func":"allowlist","out":false,"case":"not-member","user_id":"9","env":"1,2,3"}
-{"func":"allowlist","out":false,"case":"only-empty-pieces","user_id":"9","env":",,,"}
-{"func":"allowlist","out":false,"case":"missing-user-id","env":"1,2"}
-{"func":"allowlist","out":true,"case":"nbspan-wrapped","user_id":"7","env":" 7 "}
-{"func":"allowlist","out":true,"case":"wildcard-among-members","user_id":"99","env":"1,*,2"}
-{"func":"allowlist","out":null,"case":"non-string-env","user_id":"42","env":5}
-{"func":"allowlist","out":false,"case":"numeric-user-id-no-match","user_id":42,"env":"42"}
-{"func":"refresh","out":0,"case":"same-version","baseline_home":"/h","baseline_version":"v1","current_version":"v1"}
-{"func":"refresh","out":1,"case":"changed-version","baseline_home":"/h","baseline_version":"v1","current_version":"v2"}
-{"func":"refresh","out":0,"case":"no-baseline-home","baseline_home":null,"baseline_version":"v1","current_version":"v2"}
-{"func":"refresh","out":0,"case":"empty-baseline-home","baseline_home":"","baseline_version":"v1","current_version":"v2"}
-{"func":"refresh","out":0,"case":"both-tags-absent","baseline_home":"/h","baseline_version":null,"current_version":null}
-{"func":"refresh","out":1,"case":"tag-appeared","baseline_home":"/h","baseline_version":null,"current_version":"v9"}
-{"func":"refresh","out":0,"case":"missing-keys"}
-{"func":"merge","out":{"allow_from":["new"],"custom":"keep","allow_bots":true},"case":"replace-and-drop","extra":{"allow_from":["old"],"allowed_topics":["1"],"custom":"keep"},"platforms":{"telegram":{"extra":{"allow_from":["new"],"allow_bots":true}}},"platform":"telegram"}
-{"func":"merge","out":{"keep":"yes"},"case":"platform-absent","extra":{"allow_from":["old"],"keep":"yes"},"platforms":{"discord":{"extra":{"allow_from":["d"]}}},"platform":"telegram"}
-{"func":"merge","out":{},"case":"platform-null","extra":{"allow_from":["old"]},"platforms":{"telegram":null},"platform":"telegram"}
-{"func":"merge","out":{},"case":"platform-empty-record","extra":{"allow_from":["old"]},"platforms":{"telegram":{}},"platform":"telegram"}
-{"func":"merge","out":{},"case":"record-without-extra","extra":{"allow_from":["old"]},"platforms":{"telegram":{"other":1}},"platform":"telegram"}
-{"func":"merge","out":{"allow_from":["x"]},"case":"no-extra-key","platforms":{"telegram":{"extra":{"allow_from":["x"]}}},"platform":"telegram"}
-{"func":"merge","out":{"allow_from":null,"allowed_topics":["2"]},"case":"null-values-kept","extra":{"allow_from":["old"],"allowed_topics":["1"]},"platforms":{"telegram":{"extra":{"allow_from":null,"allowed_topics":["2"]}}},"platform":"telegram"}
-{"func":"merge","out":{},"case":"missing-platform-key","extra":{"allow_from":["old"]},"platforms":{"telegram":{"extra":{"allow_from":["x"]}}}}
-{"func":"merge","out":{"allow_bots":false},"case":"wrong-type-extra","extra":"nope","platforms":{"telegram":{"extra":{"allow_bots":false}}},"platform":"telegram"}
+{"func":"keys","out":["allow_from","group_allow_from","allowed_chats","group_allowed_chats","allowed_topics","allow_bots"],"out":["allow_from","group_allow_from","allowed_chats","group_allowed_chats","allowed_topics","allow_bots"],"case":"declaration-order"}
+{"func":"allowlist","out":null,"out":null,"case":"env-unset","user_id":"42"}
+{"func":"allowlist","out":null,"out":null,"case":"env-empty","user_id":"42","env":""}
+{"func":"allowlist","out":null,"out":null,"case":"env-blank","user_id":"42","env":"   \t "}
+{"func":"allowlist","out":true,"out":true,"case":"wildcard","user_id":"42","env":"*"}
+{"func":"allowlist","out":true,"out":true,"case":"member-with-spaces","user_id":"2","env":" 1 , 2 , 3 "}
+{"func":"allowlist","out":false,"out":false,"case":"not-member","user_id":"9","env":"1,2,3"}
+{"func":"allowlist","out":false,"out":false,"case":"only-empty-pieces","user_id":"9","env":",,,"}
+{"func":"allowlist","out":false,"out":false,"case":"missing-user-id","env":"1,2"}
+{"func":"allowlist","out":true,"out":true,"case":"nbspan-wrapped","user_id":"7","env":" 7 "}
+{"func":"allowlist","out":true,"out":true,"case":"wildcard-among-members","user_id":"99","env":"1,*,2"}
+{"func":"allowlist","out":null,"out":null,"case":"non-string-env","user_id":"42","env":5}
+{"func":"allowlist","out":false,"out":false,"case":"numeric-user-id-no-match","user_id":42,"env":"42"}
+{"func":"refresh","out":0,"out":0,"case":"same-version","baseline_home":"/h","baseline_version":"v1","current_version":"v1"}
+{"func":"refresh","out":1,"out":1,"case":"changed-version","baseline_home":"/h","baseline_version":"v1","current_version":"v2"}
+{"func":"refresh","out":0,"out":0,"case":"no-baseline-home","baseline_home":null,"baseline_version":"v1","current_version":"v2"}
+{"func":"refresh","out":0,"out":0,"case":"empty-baseline-home","baseline_home":"","baseline_version":"v1","current_version":"v2"}
+{"func":"refresh","out":0,"out":0,"case":"both-tags-absent","baseline_home":"/h","baseline_version":null,"current_version":null}
+{"func":"refresh","out":1,"out":1,"case":"tag-appeared","baseline_home":"/h","baseline_version":null,"current_version":"v9"}
+{"func":"refresh","out":0,"out":0,"case":"missing-keys"}
+{"func":"merge","out":{"allow_from":["new"],"custom":"keep","allow_bots":true},"out":{"allow_from":["new"],"custom":"keep","allow_bots":true},"case":"replace-and-drop","extra":{"allow_from":["old"],"allowed_topics":["1"],"custom":"keep"},"platforms":{"telegram":{"extra":{"allow_from":["new"],"allow_bots":true}}},"platform":"telegram"}
+{"func":"merge","out":{"keep":"yes"},"out":{"keep":"yes"},"case":"platform-absent","extra":{"allow_from":["old"],"keep":"yes"},"platforms":{"discord":{"extra":{"allow_from":["d"]}}},"platform":"telegram"}
+{"func":"merge","out":{},"out":{},"case":"platform-null","extra":{"allow_from":["old"]},"platforms":{"telegram":null},"platform":"telegram"}
+{"func":"merge","out":{},"out":{},"case":"platform-empty-record","extra":{"allow_from":["old"]},"platforms":{"telegram":{}},"platform":"telegram"}
+{"func":"merge","out":{},"out":{},"case":"record-without-extra","extra":{"allow_from":["old"]},"platforms":{"telegram":{"other":1}},"platform":"telegram"}
+{"func":"merge","out":{"allow_from":["x"]},"out":{"allow_from":["x"]},"case":"no-extra-key","platforms":{"telegram":{"extra":{"allow_from":["x"]}}},"platform":"telegram"}
+{"func":"merge","out":{"allow_from":null,"allowed_topics":["2"]},"out":{"allow_from":null,"allowed_topics":["2"]},"case":"null-values-kept","extra":{"allow_from":["old"],"allowed_topics":["1"]},"platforms":{"telegram":{"extra":{"allow_from":null,"allowed_topics":["2"]}}},"platform":"telegram"}
+{"func":"merge","out":{},"out":{},"case":"missing-platform-key","extra":{"allow_from":["old"]},"platforms":{"telegram":{"extra":{"allow_from":["x"]}}}}
+{"func":"merge","out":{"allow_bots":false},"out":{"allow_bots":false},"case":"wrong-type-extra","extra":"nope","platforms":{"telegram":{"extra":{"allow_bots":false}}},"platform":"telegram"}

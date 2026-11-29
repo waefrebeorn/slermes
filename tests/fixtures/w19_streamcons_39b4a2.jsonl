@@ -1,72 +1,72 @@
-{"func":"edit_skipped","out":true,"raw_response":{"skipped":true}}
-{"func":"edit_skipped","out":false,"raw_response":{"skipped":false}}
-{"func":"edit_skipped","out":true,"raw_response":{"skipped":"yes"}}
-{"func":"edit_skipped","out":false,"raw_response":null}
-{"func":"edit_skipped","out":false,"raw_response":"not-a-dict"}
-{"func":"visible_prefix","out":"hello ","last_sent_text":"hello |","cursor":"|"}
-{"func":"visible_prefix","out":"hello there","last_sent_text":"hello there","cursor":null}
-{"func":"visible_prefix","out":"a | b ","last_sent_text":"a | b |","cursor":"|"}
-{"func":"visible_prefix","out":"","last_sent_text":"","cursor":"|"}
-{"func":"continuation_text","out":{"text":"Hello world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"","fallback_prefix":"","cursor":null}
-{"func":"continuation_text","out":{"text":"this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"Hello world,","cursor":null}
-{"func":"continuation_text","out":{"text":"world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"Hello wor","cursor":null}
-{"func":"continuation_text","out":{"text":"Hello world, this is a long answer.","fragment_cut":1},"final_text":"Hello world, this is a long answer.","last_sent_text":"H","cursor":null,"fragment_can_be_replaced":true}
-{"func":"continuation_text","out":{"text":"ello world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"H","cursor":null,"fragment_can_be_replaced":false}
-{"func":"continuation_text","out":{"text":"```py\nline2\n```\nDone.","fragment_cut":null},"final_text":"Intro\n```py\nline1\nline2\n```\nDone.","last_sent_text":"Intro\n```py\nline1\n","cursor":null}
-{"func":"continuation_text","out":{"text":"","fragment_cut":null},"final_text":"Intro\n```\nx\n```","last_sent_text":"Intro\n```\nx\n","cursor":null}
-{"func":"continuation_text","out":{"text":"then text","fragment_cut":null},"final_text":"  leading spaces then text","last_sent_text":"leading spaces","cursor":null}
-{"func":"continuation_text","out":{"text":"abc","fragment_cut":null},"final_text":"abc","last_sent_text":"zzz","cursor":null}
-{"func":"continuation_text","out":{"text":"world","fragment_cut":null},"final_text":"Hello world","fallback_prefix":"Hello ","last_sent_text":"ignored","cursor":null}
-{"func":"prose_resume_point","out":6,"final_text":"hello world","cut":8}
-{"func":"prose_resume_point","out":6,"final_text":"hello world","cut":6}
-{"func":"prose_resume_point","out":4,"final_text":"helloworld","cut":4}
-{"func":"prose_resume_point","out":0,"final_text":"helloworld tail","cut":4}
-{"func":"prose_resume_point","out":0,"final_text":"x","cut":0}
-{"func":"prose_resume_point","out":0,"final_text":"","cut":0}
-{"func":"prose_resume_point","out":5,"final_text":"ab\ncd ef","cut":5}
-{"func":"fragment_can_be_replaced","out":true,"message_id":"m1","preserve_partial":false,"adapter_can_delete":true}
-{"func":"fragment_can_be_replaced","out":false,"message_id":"__no_edit__","preserve_partial":false,"adapter_can_delete":true}
-{"func":"fragment_can_be_replaced","out":false,"message_id":null,"preserve_partial":false,"adapter_can_delete":true}
-{"func":"fragment_can_be_replaced","out":false,"message_id":"m1","preserve_partial":true,"adapter_can_delete":true}
-{"func":"fragment_can_be_replaced","out":false,"message_id":"m1","preserve_partial":false,"adapter_can_delete":false}
-{"func":"send_failure_may_have_delivered","out":false,"retryable":true,"error":"timeout"}
-{"func":"send_failure_may_have_delivered","out":true,"delivery_uncertain":true,"error":"boom"}
-{"func":"send_failure_may_have_delivered","out":true,"error":"Request timed out"}
-{"func":"send_failure_may_have_delivered","out":false,"error":"connection reset by peer","exc_name":"ConnectError"}
-{"func":"send_failure_may_have_delivered","out":true,"error":null,"exc_name":"TimeoutError"}
-{"func":"send_failure_may_have_delivered","out":false,"error":"boom","exc_name":"SendResult"}
-{"func":"is_flood_error","out":true,"error":"Flood control exceeded"}
-{"func":"is_flood_error","out":true,"error":"retry after 5 seconds"}
-{"func":"is_flood_error","out":true,"error":"Rate limit hit"}
-{"func":"is_flood_error","out":false,"error":"boom"}
-{"func":"is_flood_error","out":false,"error":null}
-{"func":"flood_retry_delay","out":5,"error":"flood control","retry_after":5,"max_wait":30}
-{"func":"flood_retry_delay","out":null,"error":"flood control","retry_after":60,"max_wait":30}
-{"func":"flood_retry_delay","out":null,"error":"boom","retry_after":5,"max_wait":30}
-{"func":"flood_retry_delay","out":3,"error":"flood control","retry_after":null,"max_wait":30}
-{"func":"flood_retry_delay","out":3,"error":"flood control","retry_after":"abc","max_wait":30}
-{"func":"flood_retry_delay","out":0,"error":"flood control","retry_after":-2,"max_wait":30}
-{"func":"flood_retry_delay","out":3,"error":"flood control","retry_after":0,"max_wait":30}
-{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"m1","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello","last_message_id":"m1"}}
-{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Nope","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello"}}
-{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"   "}}
-{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":{"partial_overflow":false,"delivered_prefix":"Hello"}}
-{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":null}
-{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"m9","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello"},"result_message_id":"m9"}
-{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"__no_edit__","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello","last_message_id":""}}
-{"func":"raw_message_limit","out":1500,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"int","cap":1500}
-{"func":"raw_message_limit","out":1200,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"int","cap":1100}
-{"func":"raw_message_limit","out":1500,"is_base":true,"max_message_length":1000,"chat_limit_raises":true,"cap_kind":"int","cap":1500}
-{"func":"raw_message_limit","out":1000,"is_base":false,"max_message_length":1000,"cap_kind":"int","cap":1500}
-{"func":"raw_message_limit","out":1200,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"float","cap":5000}
-{"func":"raw_message_limit","out":800,"is_base":true,"max_message_length":1000,"chat_limit":800,"cap_kind":"none"}
-{"func":"open_code_fence_span","out":{"span":[6,11]},"text":"Intro\n```py\nline1\n","upto":18}
-{"func":"open_code_fence_span","out":null,"text":"Intro\n```py\nline1\n```\ndone","upto":24}
-{"func":"open_code_fence_span","out":{"span":[6,17]},"text":"Intro\n```py extra\n","upto":10}
-{"func":"open_code_fence_span","out":null,"text":"no fences here","upto":5}
-{"func":"ensure_closed_code_fences","out":"```python\ncode\n```","text":"```python\ncode"}
-{"func":"ensure_closed_code_fences","out":"plain `code` here","text":"plain `code` here"}
-{"func":"ensure_closed_code_fences","out":"one `tick`","text":"one `tick"}
-{"func":"ensure_closed_code_fences","out":"```a``` b `c`","text":"```a``` b `c"}
-{"func":"ensure_closed_code_fences","out":"","text":""}
-{"func":"ensure_closed_code_fences","out":"```\nblock\n```\n","text":"```\nblock\n```\n"}
+{"func":"edit_skipped","out":true,"out":true,"raw_response":{"skipped":true}}
+{"func":"edit_skipped","out":false,"out":false,"raw_response":{"skipped":false}}
+{"func":"edit_skipped","out":true,"out":true,"raw_response":{"skipped":"yes"}}
+{"func":"edit_skipped","out":false,"out":false,"raw_response":null}
+{"func":"edit_skipped","out":false,"out":false,"raw_response":"not-a-dict"}
+{"func":"visible_prefix","out":"hello ","out":"hello ","last_sent_text":"hello |","cursor":"|"}
+{"func":"visible_prefix","out":"hello there","out":"hello there","last_sent_text":"hello there","cursor":null}
+{"func":"visible_prefix","out":"a | b ","out":"a | b ","last_sent_text":"a | b |","cursor":"|"}
+{"func":"visible_prefix","out":"","out":"","last_sent_text":"","cursor":"|"}
+{"func":"continuation_text","out":{"text":"Hello world, this is a long answer.","fragment_cut":null},"out":{"text":"Hello world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"","fallback_prefix":"","cursor":null}
+{"func":"continuation_text","out":{"text":"this is a long answer.","fragment_cut":null},"out":{"text":"this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"Hello world,","cursor":null}
+{"func":"continuation_text","out":{"text":"world, this is a long answer.","fragment_cut":null},"out":{"text":"world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"Hello wor","cursor":null}
+{"func":"continuation_text","out":{"text":"Hello world, this is a long answer.","fragment_cut":1},"out":{"text":"Hello world, this is a long answer.","fragment_cut":1},"final_text":"Hello world, this is a long answer.","last_sent_text":"H","cursor":null,"fragment_can_be_replaced":true}
+{"func":"continuation_text","out":{"text":"ello world, this is a long answer.","fragment_cut":null},"out":{"text":"ello world, this is a long answer.","fragment_cut":null},"final_text":"Hello world, this is a long answer.","last_sent_text":"H","cursor":null,"fragment_can_be_replaced":false}
+{"func":"continuation_text","out":{"text":"```py\nline2\n```\nDone.","fragment_cut":null},"out":{"text":"```py\nline2\n```\nDone.","fragment_cut":null},"final_text":"Intro\n```py\nline1\nline2\n```\nDone.","last_sent_text":"Intro\n```py\nline1\n","cursor":null}
+{"func":"continuation_text","out":{"text":"","fragment_cut":null},"out":{"text":"","fragment_cut":null},"final_text":"Intro\n```\nx\n```","last_sent_text":"Intro\n```\nx\n","cursor":null}
+{"func":"continuation_text","out":{"text":"then text","fragment_cut":null},"out":{"text":"then text","fragment_cut":null},"final_text":"  leading spaces then text","last_sent_text":"leading spaces","cursor":null}
+{"func":"continuation_text","out":{"text":"abc","fragment_cut":null},"out":{"text":"abc","fragment_cut":null},"final_text":"abc","last_sent_text":"zzz","cursor":null}
+{"func":"continuation_text","out":{"text":"world","fragment_cut":null},"out":{"text":"world","fragment_cut":null},"final_text":"Hello world","fallback_prefix":"Hello ","last_sent_text":"ignored","cursor":null}
+{"func":"prose_resume_point","out":6,"out":6,"final_text":"hello world","cut":8}
+{"func":"prose_resume_point","out":6,"out":6,"final_text":"hello world","cut":6}
+{"func":"prose_resume_point","out":4,"out":4,"final_text":"helloworld","cut":4}
+{"func":"prose_resume_point","out":0,"out":0,"final_text":"helloworld tail","cut":4}
+{"func":"prose_resume_point","out":0,"out":0,"final_text":"x","cut":0}
+{"func":"prose_resume_point","out":0,"out":0,"final_text":"","cut":0}
+{"func":"prose_resume_point","out":5,"out":5,"final_text":"ab\ncd ef","cut":5}
+{"func":"fragment_can_be_replaced","out":true,"out":true,"message_id":"m1","preserve_partial":false,"adapter_can_delete":true}
+{"func":"fragment_can_be_replaced","out":false,"out":false,"message_id":"__no_edit__","preserve_partial":false,"adapter_can_delete":true}
+{"func":"fragment_can_be_replaced","out":false,"out":false,"message_id":null,"preserve_partial":false,"adapter_can_delete":true}
+{"func":"fragment_can_be_replaced","out":false,"out":false,"message_id":"m1","preserve_partial":true,"adapter_can_delete":true}
+{"func":"fragment_can_be_replaced","out":false,"out":false,"message_id":"m1","preserve_partial":false,"adapter_can_delete":false}
+{"func":"send_failure_may_have_delivered","out":false,"out":false,"retryable":true,"error":"timeout"}
+{"func":"send_failure_may_have_delivered","out":true,"out":true,"delivery_uncertain":true,"error":"boom"}
+{"func":"send_failure_may_have_delivered","out":true,"out":true,"error":"Request timed out"}
+{"func":"send_failure_may_have_delivered","out":false,"out":false,"error":"connection reset by peer","exc_name":"ConnectError"}
+{"func":"send_failure_may_have_delivered","out":true,"out":true,"error":null,"exc_name":"TimeoutError"}
+{"func":"send_failure_may_have_delivered","out":false,"out":false,"error":"boom","exc_name":"SendResult"}
+{"func":"is_flood_error","out":true,"out":true,"error":"Flood control exceeded"}
+{"func":"is_flood_error","out":true,"out":true,"error":"retry after 5 seconds"}
+{"func":"is_flood_error","out":true,"out":true,"error":"Rate limit hit"}
+{"func":"is_flood_error","out":false,"out":false,"error":"boom"}
+{"func":"is_flood_error","out":false,"out":false,"error":null}
+{"func":"flood_retry_delay","out":5,"out":5,"error":"flood control","retry_after":5,"max_wait":30}
+{"func":"flood_retry_delay","out":null,"out":null,"error":"flood control","retry_after":60,"max_wait":30}
+{"func":"flood_retry_delay","out":null,"out":null,"error":"boom","retry_after":5,"max_wait":30}
+{"func":"flood_retry_delay","out":3,"out":3,"error":"flood control","retry_after":null,"max_wait":30}
+{"func":"flood_retry_delay","out":3,"out":3,"error":"flood control","retry_after":"abc","max_wait":30}
+{"func":"flood_retry_delay","out":0,"out":0,"error":"flood control","retry_after":-2,"max_wait":30}
+{"func":"flood_retry_delay","out":3,"out":3,"error":"flood control","retry_after":0,"max_wait":30}
+{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"m1","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"out":{"adopted":true,"message_id":"m1","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello","last_message_id":"m1"}}
+{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Nope","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello"}}
+{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"   "}}
+{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":{"partial_overflow":false,"delivered_prefix":"Hello"}}
+{"func":"adopt_partial_head","out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"out":{"adopted":false,"message_id":null,"last_sent_text":"","preserve_partial":false,"prefix":""},"text":"Hello world","raw_response":null}
+{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"m9","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"out":{"adopted":true,"message_id":"m9","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello"},"result_message_id":"m9"}
+{"func":"adopt_partial_head","out":{"adopted":true,"message_id":"__no_edit__","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"out":{"adopted":true,"message_id":"__no_edit__","last_sent_text":"Hello","preserve_partial":true,"prefix":"Hello"},"text":"Hello world","raw_response":{"partial_overflow":true,"delivered_prefix":"Hello","last_message_id":""}}
+{"func":"raw_message_limit","out":1500,"out":1500,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"int","cap":1500}
+{"func":"raw_message_limit","out":1200,"out":1200,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"int","cap":1100}
+{"func":"raw_message_limit","out":1500,"out":1500,"is_base":true,"max_message_length":1000,"chat_limit_raises":true,"cap_kind":"int","cap":1500}
+{"func":"raw_message_limit","out":1000,"out":1000,"is_base":false,"max_message_length":1000,"cap_kind":"int","cap":1500}
+{"func":"raw_message_limit","out":1200,"out":1200,"is_base":true,"max_message_length":1000,"chat_limit":1200,"cap_kind":"float","cap":5000}
+{"func":"raw_message_limit","out":800,"out":800,"is_base":true,"max_message_length":1000,"chat_limit":800,"cap_kind":"none"}
+{"func":"open_code_fence_span","out":{"span":[6,11]},"out":{"span":[6,11]},"text":"Intro\n```py\nline1\n","upto":18}
+{"func":"open_code_fence_span","out":null,"out":null,"text":"Intro\n```py\nline1\n```\ndone","upto":24}
+{"func":"open_code_fence_span","out":{"span":[6,17]},"out":{"span":[6,17]},"text":"Intro\n```py extra\n","upto":10}
+{"func":"open_code_fence_span","out":null,"out":null,"text":"no fences here","upto":5}
+{"func":"ensure_closed_code_fences","out":"```python\ncode\n```","out":"```python\ncode\n```","text":"```python\ncode"}
+{"func":"ensure_closed_code_fences","out":"plain `code` here","out":"plain `code` here","text":"plain `code` here"}
+{"func":"ensure_closed_code_fences","out":"one `tick`","out":"one `tick`","text":"one `tick"}
+{"func":"ensure_closed_code_fences","out":"```a``` b `c`","out":"```a``` b `c`","text":"```a``` b `c"}
+{"func":"ensure_closed_code_fences","out":"","out":"","text":""}
+{"func":"ensure_closed_code_fences","out":"```\nblock\n```\n","out":"```\nblock\n```\n","text":"```\nblock\n```\n"}

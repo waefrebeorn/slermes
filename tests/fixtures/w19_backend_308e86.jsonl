@@ -1,33 +1,33 @@
-{"func":"store_error","out":{"kind":"StoreContention","message":"database is locked"},"message":"database is locked","is_lock":true}
-{"func":"store_error","out":{"kind":"DiskFull","message":"database is locked"},"message":"database is locked","is_lock":true,"is_disk_full":true}
-{"func":"store_error","out":{"kind":"TransientStoreError","message":"disk I/O error"},"message":"disk I/O error"}
-{"func":"store_error","out":{"kind":"StoreContention","message":"no more rows available"},"message":"no more rows available","no_more_rows":true}
-{"func":"store_error","out":{"kind":"SearchIndexCorrupt","message":"fts5: corruption found"},"message":"fts5: corruption found","fts_corrupt":true}
-{"func":"store_error","out":{"kind":"MalformedSchema","message":"malformed database schema (messages)"},"message":"malformed database schema (messages)","malformed":true}
-{"func":"store_error","out":{"kind":"CorruptStoreError","message":"something odd"},"message":"something odd","classify":"corrupt"}
-{"func":"store_error","out":{"kind":"StoreUnavailable","message":"unable to open database file"},"message":"unable to open database file"}
-{"func":"store_error","out":{"kind":"PermanentStoreError","message":"UNIQUE constraint failed: messages.id"},"message":"UNIQUE constraint failed: messages.id"}
-{"func":"store_error","out":{"kind":"TransientStoreError","message":"Disk I/O Error"},"message":"Disk I/O Error","fts_corrupt":true}
-{"func":"store_error","out":{"kind":"CorruptStoreError","message":"unable to open database file"},"message":"unable to open database file","classify":"corrupt"}
-{"func":"translate","out":null,"exc_kind":0}
-{"func":"translate","out":{"kind":"DeletedWalGeneration","message":"wal generation gone"},"exc_kind":1,"message":"wal generation gone"}
-{"func":"translate","out":{"kind":"StoreReplaced","message":"file replaced"},"exc_kind":2,"message":"file replaced"}
-{"func":"translate","out":{"kind":"StoreQuarantined","message":"state.db corrupt"},"exc_kind":3,"message":"state.db corrupt"}
-{"func":"translate","out":{"kind":"StoreContention","message":"database is locked"},"exc_kind":4,"message":"database is locked","is_lock":true}
-{"func":"translate","out":{"kind":"TransientStoreError","message":"disk I/O error"},"exc_kind":4,"message":"disk I/O error"}
-{"func":"translate","out":{"kind":"RuntimeError","message":"boom","propagated":true},"exc_kind":5,"exc_name":"RuntimeError","message":"boom"}
-{"func":"translate","out":{"kind":"StoreUnavailable","message":"unable to open database file"},"exc_kind":4,"message":"unable to open database file"}
-{"func":"register_repository","out":{"ok":true,"registered":["sessions"],"overrides":{"full_text_search":true}},"already_registered":[],"attribute":"sessions","capabilities":{"full_text_search":true}}
-{"func":"register_repository","out":{"ok":false,"error":"sqlite repository 'sessions' already registered","registered":["sessions"],"overrides":{}},"already_registered":["sessions"],"attribute":"sessions"}
-{"func":"register_repository","out":{"ok":false,"error":"unknown capability attribute 'bogus'","registered":[],"overrides":{}},"already_registered":[],"attribute":"bogus"}
-{"func":"register_repository","out":{"ok":false,"error":"unknown capability field 'nope'","registered":["sessions","messages"],"overrides":{}},"already_registered":["sessions"],"attribute":"messages","capabilities":{"nope":true}}
-{"func":"register_repository","out":{"ok":true,"registered":["health"],"overrides":{}},"already_registered":[],"attribute":"health","capabilities":null}
-{"func":"register_repository","out":{"ok":true,"registered":["messages"],"overrides":{"physical_admin":false,"remote":true}},"already_registered":[],"attribute":"messages","capabilities":{"physical_admin":false,"remote":true}}
-{"func":"open_plan","out":{"ok":true},"store_keys":["h1","h2"],"scope_key":"h1","profile_dir":"/p/one","closed":false}
-{"func":"open_plan","out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for /p/nine"},"store_keys":["h1"],"scope_key":"h9","profile_dir":"/p/nine","closed":true}
-{"func":"open_plan","out":{"ok":false,"error":"RuntimeError","message":"SQLite backend used after close"},"store_keys":["h1"],"scope_key":"h1","profile_dir":"/p/one","closed":true}
-{"func":"open_plan","out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for C:\\Tenant 1"},"store_keys":[],"scope_key":"h1","profile_dir":"C:\\Tenant 1","closed":false}
-{"func":"usable","out":true,"has_holder":true,"read_only":true,"registry_owned":false}
-{"func":"usable","out":false,"has_holder":true,"read_only":false,"registry_owned":false}
-{"func":"usable","out":false,"has_holder":false,"read_only":true,"registry_owned":true}
-{"func":"usable","out":true,"has_holder":true,"read_only":false,"registry_owned":true}
+{"func":"store_error","out":{"kind":"StoreContention","message":"database is locked"},"out":{"kind":"StoreContention","message":"database is locked"},"message":"database is locked","is_lock":true}
+{"func":"store_error","out":{"kind":"DiskFull","message":"database is locked"},"out":{"kind":"DiskFull","message":"database is locked"},"message":"database is locked","is_lock":true,"is_disk_full":true}
+{"func":"store_error","out":{"kind":"TransientStoreError","message":"disk I/O error"},"out":{"kind":"TransientStoreError","message":"disk I/O error"},"message":"disk I/O error"}
+{"func":"store_error","out":{"kind":"StoreContention","message":"no more rows available"},"out":{"kind":"StoreContention","message":"no more rows available"},"message":"no more rows available","no_more_rows":true}
+{"func":"store_error","out":{"kind":"SearchIndexCorrupt","message":"fts5: corruption found"},"out":{"kind":"SearchIndexCorrupt","message":"fts5: corruption found"},"message":"fts5: corruption found","fts_corrupt":true}
+{"func":"store_error","out":{"kind":"MalformedSchema","message":"malformed database schema (messages)"},"out":{"kind":"MalformedSchema","message":"malformed database schema (messages)"},"message":"malformed database schema (messages)","malformed":true}
+{"func":"store_error","out":{"kind":"CorruptStoreError","message":"something odd"},"out":{"kind":"CorruptStoreError","message":"something odd"},"message":"something odd","classify":"corrupt"}
+{"func":"store_error","out":{"kind":"StoreUnavailable","message":"unable to open database file"},"out":{"kind":"StoreUnavailable","message":"unable to open database file"},"message":"unable to open database file"}
+{"func":"store_error","out":{"kind":"PermanentStoreError","message":"UNIQUE constraint failed: messages.id"},"out":{"kind":"PermanentStoreError","message":"UNIQUE constraint failed: messages.id"},"message":"UNIQUE constraint failed: messages.id"}
+{"func":"store_error","out":{"kind":"TransientStoreError","message":"Disk I/O Error"},"out":{"kind":"TransientStoreError","message":"Disk I/O Error"},"message":"Disk I/O Error","fts_corrupt":true}
+{"func":"store_error","out":{"kind":"CorruptStoreError","message":"unable to open database file"},"out":{"kind":"CorruptStoreError","message":"unable to open database file"},"message":"unable to open database file","classify":"corrupt"}
+{"func":"translate","out":null,"out":null,"exc_kind":0}
+{"func":"translate","out":{"kind":"DeletedWalGeneration","message":"wal generation gone"},"out":{"kind":"DeletedWalGeneration","message":"wal generation gone"},"exc_kind":1,"message":"wal generation gone"}
+{"func":"translate","out":{"kind":"StoreReplaced","message":"file replaced"},"out":{"kind":"StoreReplaced","message":"file replaced"},"exc_kind":2,"message":"file replaced"}
+{"func":"translate","out":{"kind":"StoreQuarantined","message":"state.db corrupt"},"out":{"kind":"StoreQuarantined","message":"state.db corrupt"},"exc_kind":3,"message":"state.db corrupt"}
+{"func":"translate","out":{"kind":"StoreContention","message":"database is locked"},"out":{"kind":"StoreContention","message":"database is locked"},"exc_kind":4,"message":"database is locked","is_lock":true}
+{"func":"translate","out":{"kind":"TransientStoreError","message":"disk I/O error"},"out":{"kind":"TransientStoreError","message":"disk I/O error"},"exc_kind":4,"message":"disk I/O error"}
+{"func":"translate","out":{"kind":"RuntimeError","message":"boom","propagated":true},"out":{"kind":"RuntimeError","message":"boom","propagated":true},"exc_kind":5,"exc_name":"RuntimeError","message":"boom"}
+{"func":"translate","out":{"kind":"StoreUnavailable","message":"unable to open database file"},"out":{"kind":"StoreUnavailable","message":"unable to open database file"},"exc_kind":4,"message":"unable to open database file"}
+{"func":"register_repository","out":{"ok":true,"registered":["sessions"],"overrides":{"full_text_search":true}},"out":{"ok":true,"registered":["sessions"],"overrides":{"full_text_search":true}},"already_registered":[],"attribute":"sessions","capabilities":{"full_text_search":true}}
+{"func":"register_repository","out":{"ok":false,"error":"sqlite repository 'sessions' already registered","registered":["sessions"],"overrides":{}},"out":{"ok":false,"error":"sqlite repository 'sessions' already registered","registered":["sessions"],"overrides":{}},"already_registered":["sessions"],"attribute":"sessions"}
+{"func":"register_repository","out":{"ok":false,"error":"unknown capability attribute 'bogus'","registered":[],"overrides":{}},"out":{"ok":false,"error":"unknown capability attribute 'bogus'","registered":[],"overrides":{}},"already_registered":[],"attribute":"bogus"}
+{"func":"register_repository","out":{"ok":false,"error":"unknown capability field 'nope'","registered":["sessions","messages"],"overrides":{}},"out":{"ok":false,"error":"unknown capability field 'nope'","registered":["sessions","messages"],"overrides":{}},"already_registered":["sessions"],"attribute":"messages","capabilities":{"nope":true}}
+{"func":"register_repository","out":{"ok":true,"registered":["health"],"overrides":{}},"out":{"ok":true,"registered":["health"],"overrides":{}},"already_registered":[],"attribute":"health","capabilities":null}
+{"func":"register_repository","out":{"ok":true,"registered":["messages"],"overrides":{"physical_admin":false,"remote":true}},"out":{"ok":true,"registered":["messages"],"overrides":{"physical_admin":false,"remote":true}},"already_registered":[],"attribute":"messages","capabilities":{"physical_admin":false,"remote":true}}
+{"func":"open_plan","out":{"ok":true},"out":{"ok":true},"store_keys":["h1","h2"],"scope_key":"h1","profile_dir":"/p/one","closed":false}
+{"func":"open_plan","out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for /p/nine"},"out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for /p/nine"},"store_keys":["h1"],"scope_key":"h9","profile_dir":"/p/nine","closed":true}
+{"func":"open_plan","out":{"ok":false,"error":"RuntimeError","message":"SQLite backend used after close"},"out":{"ok":false,"error":"RuntimeError","message":"SQLite backend used after close"},"store_keys":["h1"],"scope_key":"h1","profile_dir":"/p/one","closed":true}
+{"func":"open_plan","out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for C:\\Tenant 1"},"out":{"ok":false,"error":"ValueError","message":"this SQLite backend holds no store for C:\\Tenant 1"},"store_keys":[],"scope_key":"h1","profile_dir":"C:\\Tenant 1","closed":false}
+{"func":"usable","out":true,"out":true,"has_holder":true,"read_only":true,"registry_owned":false}
+{"func":"usable","out":false,"out":false,"has_holder":true,"read_only":false,"registry_owned":false}
+{"func":"usable","out":false,"out":false,"has_holder":false,"read_only":true,"registry_owned":true}
+{"func":"usable","out":true,"out":true,"has_holder":true,"read_only":false,"registry_owned":true}

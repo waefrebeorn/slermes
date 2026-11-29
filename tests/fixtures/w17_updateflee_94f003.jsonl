@@ -1,13 +1,13 @@
-{"func":"describe","out":"  ↷ ai.hermes.gateway: launchd job of another Hermes home (C:/h/ome) — left alone (not restarted)","case":1,"kind":"launchd job","name":"ai.hermes.gateway","home":"C:/h/ome"}
-{"func":"describe","out":"  ↷ hermes-gateway@x: systemd unit of another Hermes checkout (/check/out) — left alone (not restarted)","case":2,"kind":"systemd unit","name":"hermes-gateway@x","checkout":"/check/out"}
-{"func":"describe","out":"  ↷ svc: gateway whose Hermes home could not be read — left alone (not restarted)","case":3,"kind":"gateway","name":"svc"}
-{"func":"describe","out":"  ↷ svc: gateway of another Hermes checkout (C:/other/checkout) — left alone (not restarted)","case":4,"kind":"gateway","name":"svc","home":null,"checkout":"C:/other/checkout"}
-{"func":"describe","out":"  ↷ ai.hermes.gateway (2): launchd job of another Hermes home (C:/Users/eman5/.hermes) — left alone (not restarted)","case":5,"kind":"launchd job","name":"ai.hermes.gateway (2)","home":"C:/Users/eman5/.hermes"}
-{"func":"scope","out":true,"case":6,"home":"C:/Users/eman5","scope":["C:/Users/eman5"]}
-{"func":"scope","out":false,"case":7,"home":"C:/Users/eman5/foo","scope":["C:/Users/eman5"]}
-{"func":"scope","out":false,"case":8,"home":"/no/pe","scope":["C:/Users/eman5"]}
-{"func":"scope","out":false,"case":9,"home":"","scope":["C:/Users/eman5"]}
-{"func":"scope","out":true,"case":10,"home":"C:/Users/eman5/foo/../bar","scope":["C:/Users/eman5/bar"]}
-{"func":"scope","out":true,"case":11,"home":"c:/users/EMAN5","scope":["C:/Users/eman5","C:/other"]}
-{"func":"scope","out":true,"case":12,"home":"C:/Users/eman5/","scope":["C:\\Users\\eman5"]}
-{"func":"scope","out":false,"case":13,"home":null,"scope":[]}
+{"func":"describe","out":"  ↷ ai.hermes.gateway: launchd job of another Hermes home (C:/h/ome) — left alone (not restarted)","out":"  ↷ ai.hermes.gateway: launchd job of another Hermes home (C:/h/ome) — left alone (not restarted)","case":1,"kind":"launchd job","name":"ai.hermes.gateway","home":"C:/h/ome"}
+{"func":"describe","out":"  ↷ hermes-gateway@x: systemd unit of another Hermes checkout (/check/out) — left alone (not restarted)","out":"  ↷ hermes-gateway@x: systemd unit of another Hermes checkout (/check/out) — left alone (not restarted)","case":2,"kind":"systemd unit","name":"hermes-gateway@x","checkout":"/check/out"}
+{"func":"describe","out":"  ↷ svc: gateway whose Hermes home could not be read — left alone (not restarted)","out":"  ↷ svc: gateway whose Hermes home could not be read — left alone (not restarted)","case":3,"kind":"gateway","name":"svc"}
+{"func":"describe","out":"  ↷ svc: gateway of another Hermes checkout (C:/other/checkout) — left alone (not restarted)","out":"  ↷ svc: gateway of another Hermes checkout (C:/other/checkout) — left alone (not restarted)","case":4,"kind":"gateway","name":"svc","home":null,"checkout":"C:/other/checkout"}
+{"func":"describe","out":"  ↷ ai.hermes.gateway (2): launchd job of another Hermes home (C:/Users/eman5/.hermes) — left alone (not restarted)","out":"  ↷ ai.hermes.gateway (2): launchd job of another Hermes home (C:/Users/eman5/.hermes) — left alone (not restarted)","case":5,"kind":"launchd job","name":"ai.hermes.gateway (2)","home":"C:/Users/eman5/.hermes"}
+{"func":"scope","out":true,"out":true,"case":6,"home":"C:/Users/eman5","scope":["C:/Users/eman5"]}
+{"func":"scope","out":false,"out":false,"case":7,"home":"C:/Users/eman5/foo","scope":["C:/Users/eman5"]}
+{"func":"scope","out":false,"out":false,"case":8,"home":"/no/pe","scope":["C:/Users/eman5"]}
+{"func":"scope","out":false,"out":false,"case":9,"home":"","scope":["C:/Users/eman5"]}
+{"func":"scope","out":true,"out":true,"case":10,"home":"C:/Users/eman5/foo/../bar","scope":["C:/Users/eman5/bar"]}
+{"func":"scope","out":true,"out":true,"case":11,"home":"c:/users/EMAN5","scope":["C:/Users/eman5","C:/other"]}
+{"func":"scope","out":true,"out":true,"case":12,"home":"C:/Users/eman5/","scope":["C:\\Users\\eman5"]}
+{"func":"scope","out":false,"out":false,"case":13,"home":null,"scope":[]}

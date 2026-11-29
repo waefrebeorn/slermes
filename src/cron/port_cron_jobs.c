@@ -1,4 +1,14 @@
 #include "hermes_core_types.h"
+
+/* json_string_value() returns NULL for a non-string element and strcmp(NULL, s) crashes. Python's `x in seq`
+ * compares and yields False instead, so a mixed array must not take the process down. Same class as the four sites
+ * -Wnonnull proved in src/cron/jobs.c; this is the same logic in the port copy. */
+static int jstr_eq(const json_t *node, const char *s) {
+    const char *v = json_string_value((json_t *)node);
+    return v && s && strcmp(v, s) == 0;
+}
+
+static int jstr_eq(const json_t *node, const char *s);
 /*
  * port_cron_jobs.c — C11 port of cron/jobs.py
  *
@@ -1038,7 +1048,7 @@ static int prune_job_output(const char *dir, int keep) {
         names[cnt++] = xstrdup(e->d_name);
     }
     closedir(d);
-    qsort(names, cnt, sizeof(char *), cmp_str_desc); /* newest-first by name */
+    if (cnt > 1) qsort(names, cnt, sizeof(char *), cmp_str_desc); /* newest-first by name; NULL+0 is UB */
     int deleted = 0;
     for (size_t i = (size_t)keep; i < cnt; i++) {
         char full[PATH_MAX];
@@ -1110,7 +1120,7 @@ json_t *cronjobs_referenced_skill_names(void) {
                 bool dup = false;
                 size_t on = json_array_size(out);
                 for (size_t k = 0; k < on; k++)
-                    if (strcmp(json_string_value(json_array_get(out, k)), p) == 0) { dup = true; break; }
+                    if (jstr_eq(json_array_get(out, k), p)) { dup = true; break; }
                 if (!dup) json_append(out, json_string(p));
             }
             free(name);
@@ -1160,7 +1170,7 @@ json_t *cronjobs_rewrite_skill_refs(const json_t *consolidated, const json_t *pr
             if (has_pruned && !target) {
                 size_t pn = json_array_size(pruned);
                 for (size_t k = 0; k < pn; k++)
-                    if (strcmp(json_string_value(json_array_get(pruned, k)), name) == 0) { is_pruned = true; break; }
+                    if (jstr_eq(json_array_get(pruned, k), name)) { is_pruned = true; break; }
             }
             if (target) {
                 json_set(mapped, name, json_string(target));
@@ -1168,7 +1178,7 @@ json_t *cronjobs_rewrite_skill_refs(const json_t *consolidated, const json_t *pr
                     bool dup = false;
                     size_t nn = json_array_size(newsk);
                     for (size_t k = 0; k < nn; k++)
-                        if (strcmp(json_string_value(json_array_get(newsk, k)), target) == 0) { dup = true; break; }
+                        if (jstr_eq(json_array_get(newsk, k), target)) { dup = true; break; }
                     if (!dup) json_append(newsk, json_string(target));
                 }
             } else if (is_pruned) {
@@ -1177,7 +1187,7 @@ json_t *cronjobs_rewrite_skill_refs(const json_t *consolidated, const json_t *pr
                 bool dup = false;
                 size_t nn = json_array_size(newsk);
                 for (size_t k = 0; k < nn; k++)
-                    if (strcmp(json_string_value(json_array_get(newsk, k)), name) == 0) { dup = true; break; }
+                    if (jstr_eq(json_array_get(newsk, k), name)) { dup = true; break; }
                 if (!dup) json_append(newsk, json_string(name));
             }
         }

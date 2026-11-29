@@ -1,17 +1,17 @@
-{"func":"aws_keys","out":[],"text":"credential_process = helper"}
-{"func":"aws_keys","out":[[10,31]],"text":"[default]\ncredential_process = /usr/bin/helper\n"}
-{"func":"aws_keys","out":[[33,54]],"text":"credential_process = x\n[default]\ncredential_process = y"}
-{"func":"aws_keys","out":[],"text":"[ -f x ]\ncredential_process = y"}
-{"func":"aws_keys","out":[[13,40]],"text":"[default]   \n  credential_process   =   cmd --flag"}
-{"func":"aws_keys","out":[[12,35]],"text":"5|[default]\n6|credential_process = helper"}
-{"func":"aws_keys","out":[],"text":"[default]\ncredential_process cmd"}
-{"func":"aws_keys","out":[[10,29],[36,57]],"text":"[default]\ncredential_process=helper\ncredential_process = other"}
-{"func":"aws_keys","out":[],"text":""}
-{"func":"outside","out":"HELLO WORLD","text":"hello world","spans":[]}
-{"func":"outside","out":"HELLO secret WORLD","text":"hello secret world","spans":[[6,12]]}
-{"func":"outside","out":"secret HELLO","text":"secret hello","spans":[[0,6]]}
-{"func":"outside","out":"HELLO secret","text":"hello secret","spans":[[6,12]]}
-{"func":"outside","out":"ABC secret DEF token GHI","text":"abc secret def token ghi","spans":[[4,10],[15,20]]}
-{"func":"outside","out":"","text":"","spans":[]}
-{"func":"outside","out":"MIXED ÉÉ CASE","text":"MiXeD éÉ case","spans":[]}
-{"func":"constants","out":{"_SECRET_CFG_NAMES":"(?:api[ _.\\-]?key|token|secret|passwd|password|credential|auth)","_LINE_NUMBER_GUTTER":"(?:[0-9]+(?:[|:\\-]|\\t)[ \\t]*)?"}}
+{"func":"aws_keys","out":[],"out":[],"text":"credential_process = helper"}
+{"func":"aws_keys","out":[[10,31]],"out":[[10,31]],"text":"[default]\ncredential_process = /usr/bin/helper\n"}
+{"func":"aws_keys","out":[[33,54]],"out":[[33,54]],"text":"credential_process = x\n[default]\ncredential_process = y"}
+{"func":"aws_keys","out":[],"out":[],"text":"[ -f x ]\ncredential_process = y"}
+{"func":"aws_keys","out":[[13,40]],"out":[[13,40]],"text":"[default]   \n  credential_process   =   cmd --flag"}
+{"func":"aws_keys","out":[[12,35]],"out":[[12,35]],"text":"5|[default]\n6|credential_process = helper"}
+{"func":"aws_keys","out":[],"out":[],"text":"[default]\ncredential_process cmd"}
+{"func":"aws_keys","out":[[10,29],[36,57]],"out":[[10,29],[36,57]],"text":"[default]\ncredential_process=helper\ncredential_process = other"}
+{"func":"aws_keys","out":[],"out":[],"text":""}
+{"func":"outside","out":"HELLO WORLD","out":"HELLO WORLD","text":"hello world","spans":[]}
+{"func":"outside","out":"HELLO secret WORLD","out":"HELLO secret WORLD","text":"hello secret world","spans":[[6,12]]}
+{"func":"outside","out":"secret HELLO","out":"secret HELLO","text":"secret hello","spans":[[0,6]]}
+{"func":"outside","out":"HELLO secret","out":"HELLO secret","text":"hello secret","spans":[[6,12]]}
+{"func":"outside","out":"ABC secret DEF token GHI","out":"ABC secret DEF token GHI","text":"abc secret def token ghi","spans":[[4,10],[15,20]]}
+{"func":"outside","out":"","out":"","text":"","spans":[]}
+{"func":"outside","out":"MIXED ÉÉ CASE","out":"MIXED ÉÉ CASE","text":"MiXeD éÉ case","spans":[]}
+{"func":"constants","out":{"_SECRET_CFG_NAMES":"(?:api[ _.\\-]?key|token|secret|passwd|password|credential|auth)","_LINE_NUMBER_GUTTER":"(?:[0-9]+(?:[|:\\-]|\\t)[ \\t]*)?"},"out":{"_SECRET_CFG_NAMES":"(?:api[ _.\\-]?key|token|secret|passwd|password|credential|auth)","_LINE_NUMBER_GUTTER":"(?:[0-9]+(?:[|:\\-]|\\t)[ \\t]*)?"}}

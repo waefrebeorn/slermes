@@ -1,14 +1,14 @@
-{"func":"follow","out":{"a":1,"b":9},"case":"key present in live","target":{"a":1,"b":2},"live":{"b":9,"c":3},"key":"b"}
-{"func":"follow","out":{"a":1},"case":"key absent removes from target","target":{"a":1,"b":2},"live":{"c":3},"key":"b"}
-{"func":"follow","out":{"a":1,"new":"v"},"case":"key added to target","target":{"a":1},"live":{"a":1,"new":"v"},"key":"new"}
-{"func":"follow","out":{"a":null},"case":"null value copied","target":{"a":1},"live":{"a":null},"key":"a"}
-{"func":"follow","out":{"agent":{"max_turns":5}},"case":"nested object value","target":{},"live":{"agent":{"max_turns":5}},"key":"agent"}
-{"func":"follow","out":{},"case":"empty target empty live","target":{},"live":{},"key":"x"}
-{"func":"follow","out":{"k":[1,"two",null]},"case":"array value","target":{},"live":{"k":[1,"two",null]},"key":"k"}
-{"func":"server_name","out":"github","case":"mcp prefix strips to bare","servers":["github","filesystem"],"name":"mcp-github"}
-{"func":"server_name","out":"mcp-github","case":"mcp name that is itself a server","servers":["mcp-github","github"],"name":"mcp-github"}
-{"func":"server_name","out":"github","case":"plain name unchanged","servers":["github"],"name":"github"}
-{"func":"server_name","out":"","case":"bare prefix edge","servers":[],"name":"mcp-"}
-{"func":"server_name","out":"","case":"empty name","servers":[],"name":""}
-{"func":"server_name","out":"mcp-x","case":"nested mcp prefix","servers":[],"name":"mcp-mcp-x"}
-{"func":"server_name","out":"x","case":"servers includes null entry","servers":[null,"mcp-y"],"name":"mcp-x"}
+{"func":"follow","out":{"a":1,"b":9},"out":{"a":1,"b":9},"case":"key present in live","target":{"a":1,"b":2},"live":{"b":9,"c":3},"key":"b"}
+{"func":"follow","out":{"a":1},"out":{"a":1},"case":"key absent removes from target","target":{"a":1,"b":2},"live":{"c":3},"key":"b"}
+{"func":"follow","out":{"a":1,"new":"v"},"out":{"a":1,"new":"v"},"case":"key added to target","target":{"a":1},"live":{"a":1,"new":"v"},"key":"new"}
+{"func":"follow","out":{"a":null},"out":{"a":null},"case":"null value copied","target":{"a":1},"live":{"a":null},"key":"a"}
+{"func":"follow","out":{"agent":{"max_turns":5}},"out":{"agent":{"max_turns":5}},"case":"nested object value","target":{},"live":{"agent":{"max_turns":5}},"key":"agent"}
+{"func":"follow","out":{},"out":{},"case":"empty target empty live","target":{},"live":{},"key":"x"}
+{"func":"follow","out":{"k":[1,"two",null]},"out":{"k":[1,"two",null]},"case":"array value","target":{},"live":{"k":[1,"two",null]},"key":"k"}
+{"func":"server_name","out":"github","out":"github","case":"mcp prefix strips to bare","servers":["github","filesystem"],"name":"mcp-github"}
+{"func":"server_name","out":"mcp-github","out":"mcp-github","case":"mcp name that is itself a server","servers":["mcp-github","github"],"name":"mcp-github"}
+{"func":"server_name","out":"github","out":"github","case":"plain name unchanged","servers":["github"],"name":"github"}
+{"func":"server_name","out":"","out":"","case":"bare prefix edge","servers":[],"name":"mcp-"}
+{"func":"server_name","out":"","out":"","case":"empty name","servers":[],"name":""}
+{"func":"server_name","out":"mcp-x","out":"mcp-x","case":"nested mcp prefix","servers":[],"name":"mcp-mcp-x"}
+{"func":"server_name","out":"x","out":"x","case":"servers includes null entry","servers":[null,"mcp-y"],"name":"mcp-x"}

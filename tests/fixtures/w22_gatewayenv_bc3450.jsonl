@@ -1,28 +1,28 @@
-{"func":"env_enable_credentials","out":["WHATSAPP_ENABLED"],"case":"creds_list"}
-{"func":"authz","out":{"allowed_users_env":"WHATSAPP_ALLOWED_USERS","allow_all_env":"WHATSAPP_ALLOW_ALL_USERS","own_policy_env":["WHATSAPP_DM_POLICY","WHATSAPP_GROUP_POLICY"],"allowlist_suppresses_pairing":true},"case":"authz_table"}
-{"func":"enabled_flag","out":{"action":"enable","enabled":true},"case":"flag_1_enables","raw":"1","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"enable","enabled":true},"case":"flag_true_beats_yaml_disable","raw":"true","has_platform":true,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"enable","enabled":true},"case":"flag_true_padded","raw":" TRUE ","has_platform":true,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"enable","enabled":true},"case":"flag_yes_no_entry","raw":"yes","has_platform":false,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"enable","enabled":true},"case":"flag_on_no_entry","raw":"on","has_platform":false,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"disable","enabled":false},"case":"flag_false_disables","raw":"false","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"disable","enabled":false},"case":"flag_zero_disables","raw":"0","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"disable","enabled":false},"case":"flag_no_upper_disables","raw":"NO","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":null},"case":"flag_false_no_entry","raw":"false","has_platform":false,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_off_is_neither","raw":"off","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_empty_is_neither","raw":"","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":false},"case":"flag_number_string","raw":"2","has_platform":true,"yaml_enabled":false}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_false_with_space","raw":"False ","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_missing_raw","has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_null_raw","raw":null,"has_platform":true,"yaml_enabled":true}
-{"func":"enabled_flag","out":{"action":"none","enabled":true},"case":"flag_wrong_type_raw","raw":1,"has_platform":true,"yaml_enabled":true}
-{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Ops","thread_id":"1720000000.0001"},"case":"home_full","chat_id":"41791234567@c.us","name":"Ops","thread_id":"1720000000.0001","configured":true}
-{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Home","thread_id":null},"case":"home_default_name","chat_id":"41791234567@c.us","configured":true}
-{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"","thread_id":null},"case":"home_empty_name","chat_id":"x","name":"","thread_id":"","configured":true}
-{"func":"home_channel","out":null,"case":"home_empty_chat","chat_id":"","name":"Ops","configured":true}
-{"func":"home_channel","out":null,"case":"home_platform_absent","chat_id":"x","configured":false}
-{"func":"home_channel","out":null,"case":"home_null_chat","chat_id":null,"configured":true}
-{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"Home","thread_id":null},"case":"home_null_name","chat_id":"x","name":null,"configured":true}
-{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"Ops","thread_id":null},"case":"home_null_thread","chat_id":"x","name":"Ops","thread_id":null,"configured":true}
-{"func":"home_channel","out":null,"case":"home_configured_missing","chat_id":"x"}
-{"func":"home_channel","out":null,"case":"home_wrong_type_chat","chat_id":42,"configured":true}
+{"func":"env_enable_credentials","out":["WHATSAPP_ENABLED"],"out":["WHATSAPP_ENABLED"],"case":"creds_list"}
+{"func":"authz","out":{"allowed_users_env":"WHATSAPP_ALLOWED_USERS","allow_all_env":"WHATSAPP_ALLOW_ALL_USERS","own_policy_env":["WHATSAPP_DM_POLICY","WHATSAPP_GROUP_POLICY"],"allowlist_suppresses_pairing":true},"out":{"allowed_users_env":"WHATSAPP_ALLOWED_USERS","allow_all_env":"WHATSAPP_ALLOW_ALL_USERS","own_policy_env":["WHATSAPP_DM_POLICY","WHATSAPP_GROUP_POLICY"],"allowlist_suppresses_pairing":true},"case":"authz_table"}
+{"func":"enabled_flag","out":{"action":"enable","enabled":true},"out":{"action":"enable","enabled":true},"case":"flag_1_enables","raw":"1","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"enable","enabled":true},"out":{"action":"enable","enabled":true},"case":"flag_true_beats_yaml_disable","raw":"true","has_platform":true,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"enable","enabled":true},"out":{"action":"enable","enabled":true},"case":"flag_true_padded","raw":" TRUE ","has_platform":true,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"enable","enabled":true},"out":{"action":"enable","enabled":true},"case":"flag_yes_no_entry","raw":"yes","has_platform":false,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"enable","enabled":true},"out":{"action":"enable","enabled":true},"case":"flag_on_no_entry","raw":"on","has_platform":false,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"disable","enabled":false},"out":{"action":"disable","enabled":false},"case":"flag_false_disables","raw":"false","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"disable","enabled":false},"out":{"action":"disable","enabled":false},"case":"flag_zero_disables","raw":"0","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"disable","enabled":false},"out":{"action":"disable","enabled":false},"case":"flag_no_upper_disables","raw":"NO","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":null},"out":{"action":"none","enabled":null},"case":"flag_false_no_entry","raw":"false","has_platform":false,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_off_is_neither","raw":"off","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_empty_is_neither","raw":"","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":false},"out":{"action":"none","enabled":false},"case":"flag_number_string","raw":"2","has_platform":true,"yaml_enabled":false}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_false_with_space","raw":"False ","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_missing_raw","has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_null_raw","raw":null,"has_platform":true,"yaml_enabled":true}
+{"func":"enabled_flag","out":{"action":"none","enabled":true},"out":{"action":"none","enabled":true},"case":"flag_wrong_type_raw","raw":1,"has_platform":true,"yaml_enabled":true}
+{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Ops","thread_id":"1720000000.0001"},"out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Ops","thread_id":"1720000000.0001"},"case":"home_full","chat_id":"41791234567@c.us","name":"Ops","thread_id":"1720000000.0001","configured":true}
+{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Home","thread_id":null},"out":{"platform":"whatsapp","chat_id":"41791234567@c.us","name":"Home","thread_id":null},"case":"home_default_name","chat_id":"41791234567@c.us","configured":true}
+{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"","thread_id":null},"out":{"platform":"whatsapp","chat_id":"x","name":"","thread_id":null},"case":"home_empty_name","chat_id":"x","name":"","thread_id":"","configured":true}
+{"func":"home_channel","out":null,"out":null,"case":"home_empty_chat","chat_id":"","name":"Ops","configured":true}
+{"func":"home_channel","out":null,"out":null,"case":"home_platform_absent","chat_id":"x","configured":false}
+{"func":"home_channel","out":null,"out":null,"case":"home_null_chat","chat_id":null,"configured":true}
+{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"Home","thread_id":null},"out":{"platform":"whatsapp","chat_id":"x","name":"Home","thread_id":null},"case":"home_null_name","chat_id":"x","name":null,"configured":true}
+{"func":"home_channel","out":{"platform":"whatsapp","chat_id":"x","name":"Ops","thread_id":null},"out":{"platform":"whatsapp","chat_id":"x","name":"Ops","thread_id":null},"case":"home_null_thread","chat_id":"x","name":"Ops","thread_id":null,"configured":true}
+{"func":"home_channel","out":null,"out":null,"case":"home_configured_missing","chat_id":"x"}
+{"func":"home_channel","out":null,"out":null,"case":"home_wrong_type_chat","chat_id":42,"configured":true}

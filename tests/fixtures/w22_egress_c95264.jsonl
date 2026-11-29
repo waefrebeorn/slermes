@@ -1,12 +1,12 @@
-{"func":"spec","out":{"name":"egress","help":"Manage the iron-proxy egress credential-injection firewall","description":"Manage iron-proxy, the optional TLS-intercepting egress firewall that swaps proxy tokens for real API credentials before outbound requests leave a sandbox.  Disabled by default.  See: https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy"},"case":"parser-spec"}
-{"func":"dispatch","out":{"action":"call","help":false},"case":"dispatch-all","has_sub":true,"has_func":true,"func_is_self":false}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-no-sub","has_sub":false,"has_func":true,"func_is_self":false}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-no-func","has_sub":true,"has_func":false,"func_is_self":false}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-self","has_sub":true,"has_func":true,"func_is_self":true}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-none","has_sub":false,"has_func":false,"func_is_self":false}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-no-sub-self","has_sub":false,"has_func":true,"func_is_self":true}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-no-func-self","has_sub":true,"has_func":false,"func_is_self":true}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-missing-keys"}
-{"func":"dispatch","out":{"action":"call","help":false},"case":"dispatch-missing-self","has_sub":true,"has_func":true}
-{"func":"dispatch","out":{"action":"call","help":false},"case":"dispatch-string-flags","has_sub":true,"has_func":true,"func_is_self":false}
-{"func":"dispatch","out":{"action":"help","help":true},"case":"dispatch-all-self","has_sub":true,"has_func":true,"func_is_self":true}
+{"func":"spec","out":{"name":"egress","help":"Manage the iron-proxy egress credential-injection firewall","description":"Manage iron-proxy, the optional TLS-intercepting egress firewall that swaps proxy tokens for real API credentials before outbound requests leave a sandbox.  Disabled by default.  See: https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy"},"out":{"name":"egress","help":"Manage the iron-proxy egress credential-injection firewall","description":"Manage iron-proxy, the optional TLS-intercepting egress firewall that swaps proxy tokens for real API credentials before outbound requests leave a sandbox.  Disabled by default.  See: https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy"},"case":"parser-spec"}
+{"func":"dispatch","out":{"action":"call","help":false},"out":{"action":"call","help":false},"case":"dispatch-all","has_sub":true,"has_func":true,"func_is_self":false}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-no-sub","has_sub":false,"has_func":true,"func_is_self":false}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-no-func","has_sub":true,"has_func":false,"func_is_self":false}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-self","has_sub":true,"has_func":true,"func_is_self":true}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-none","has_sub":false,"has_func":false,"func_is_self":false}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-no-sub-self","has_sub":false,"has_func":true,"func_is_self":true}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-no-func-self","has_sub":true,"has_func":false,"func_is_self":true}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-missing-keys"}
+{"func":"dispatch","out":{"action":"call","help":false},"out":{"action":"call","help":false},"case":"dispatch-missing-self","has_sub":true,"has_func":true}
+{"func":"dispatch","out":{"action":"call","help":false},"out":{"action":"call","help":false},"case":"dispatch-string-flags","has_sub":true,"has_func":true,"func_is_self":false}
+{"func":"dispatch","out":{"action":"help","help":true},"out":{"action":"help","help":true},"case":"dispatch-all-self","has_sub":true,"has_func":true,"func_is_self":true}

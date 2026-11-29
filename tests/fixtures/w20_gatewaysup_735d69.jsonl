@@ -1,30 +1,30 @@
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"systemd"},"case":"systemd identity"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"supervisor":"launchd"},"case":"launchd supervisor key"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"none"},"argv":["hermes","gateway","run","--external-supervisor"],"case":"folded none falls back to argv"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"manual"},"argv":["hermes","gateway","run","--external-supervisor"],"case":"manual identity argv marker"}
-{"func":"declares_external_supervisor","out":false,"pid":906,"identity":{"pid":906,"launch_supervisor":"manual"},"argv":["hermes","gateway","run"],"case":"manual plain argv"}
-{"func":"declares_external_supervisor","out":false,"pid":906,"identity":{"pid":907,"launch_supervisor":"systemd"},"argv":["hermes","gateway","run"],"case":"identity pid mismatch"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"argv":["hermes","run","--external-supervisor"],"case":"no identity argv marker"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":null,"argv":null,"record":{"pid":906,"argv":["hermes","run","--external-supervisor"]},"case":"record argv marker"}
-{"func":"declares_external_supervisor","out":false,"pid":906,"argv":null,"record":{"pid":905,"argv":["hermes","run","--external-supervisor"]},"case":"record pid mismatch"}
-{"func":"declares_external_supervisor","out":false,"pid":906,"argv":null,"record":null,"case":"no argv no record"}
-{"func":"declares_external_supervisor","out":false,"pid":1,"argv":["hermes","run","--external-supervisor"],"case":"pid one"}
-{"func":"declares_external_supervisor","out":false,"pid":0,"argv":["hermes","run","--external-supervisor"],"case":"pid zero"}
-{"func":"declares_external_supervisor","out":false,"pid":null,"argv":["hermes","run","--external-supervisor"],"case":"pid none"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"desktop"},"case":"float identity pid"}
-{"func":"declares_external_supervisor","out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":""},"argv":["hermes","run","--external-supervisor"],"case":"blank supervisor falls through"}
-{"func":"declares_external_supervisor","out":false,"pid":906,"argv":[],"case":"empty argv"}
-{"func":"replacement_pid","out":500,"old_pid":400,"observed":[null,500],"timeout":15,"case":"fresh on second poll"}
-{"func":"replacement_pid","out":600,"old_pid":400,"observed":[400,400,600],"timeout":15,"case":"old then fresh"}
-{"func":"replacement_pid","out":null,"old_pid":400,"observed":[400],"timeout":1,"case":"never fresh"}
-{"func":"replacement_pid","out":null,"old_pid":400,"observed":[null],"timeout":1,"case":"never registered"}
-{"func":"replacement_pid","out":500,"old_pid":400,"observed":[0,-5,500],"timeout":2,"case":"non positive pids skipped"}
-{"func":"replacement_pid","out":500,"old_pid":400,"observed":[500],"timeout":0,"case":"zero timeout still checks"}
-{"func":"replacement_pid","out":700,"old_pid":400,"observed":[null,700],"timeout":null,"case":"default timeout"}
-{"func":"replacement_pid","out":null,"old_pid":400,"observed":[],"timeout":1,"case":"no observation"}
-{"func":"replacement_pid","out":900,"old_pid":400,"observed":[400,900],"poll_interval":1,"timeout":5,"case":"custom interval"}
-{"func":"start_mode","out":{"mode":"detach","home":"C:/temp/hermes-home","force":false,"code":7},"args":{"detach":true},"force":false,"home":"C:/temp/hermes-home","detach_code":7,"case":"detached start"}
-{"func":"start_mode","out":{"mode":"foreground","force":false,"verbose":0},"args":{},"force":false,"case":"foreground start"}
-{"func":"start_mode","out":{"mode":"foreground","force":true,"verbose":0},"args":{"detach":0},"force":true,"case":"detach zero foreground"}
-{"func":"start_mode","out":{"mode":"detach","home":"C:/temp/hermes-home","force":true,"code":0},"args":{"detach":true},"force":true,"home":"C:/temp/hermes-home","detach_code":0,"case":"detached with force"}
-{"func":"verify_timeout","out":15,"case":"verify timeout constant"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"systemd"},"case":"systemd identity"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"supervisor":"launchd"},"case":"launchd supervisor key"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"none"},"argv":["hermes","gateway","run","--external-supervisor"],"case":"folded none falls back to argv"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"manual"},"argv":["hermes","gateway","run","--external-supervisor"],"case":"manual identity argv marker"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":906,"identity":{"pid":906,"launch_supervisor":"manual"},"argv":["hermes","gateway","run"],"case":"manual plain argv"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":906,"identity":{"pid":907,"launch_supervisor":"systemd"},"argv":["hermes","gateway","run"],"case":"identity pid mismatch"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"argv":["hermes","run","--external-supervisor"],"case":"no identity argv marker"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":null,"argv":null,"record":{"pid":906,"argv":["hermes","run","--external-supervisor"]},"case":"record argv marker"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":906,"argv":null,"record":{"pid":905,"argv":["hermes","run","--external-supervisor"]},"case":"record pid mismatch"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":906,"argv":null,"record":null,"case":"no argv no record"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":1,"argv":["hermes","run","--external-supervisor"],"case":"pid one"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":0,"argv":["hermes","run","--external-supervisor"],"case":"pid zero"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":null,"argv":["hermes","run","--external-supervisor"],"case":"pid none"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":"desktop"},"case":"float identity pid"}
+{"func":"declares_external_supervisor","out":true,"out":true,"pid":906,"identity":{"pid":906,"launch_supervisor":""},"argv":["hermes","run","--external-supervisor"],"case":"blank supervisor falls through"}
+{"func":"declares_external_supervisor","out":false,"out":false,"pid":906,"argv":[],"case":"empty argv"}
+{"func":"replacement_pid","out":500,"out":500,"old_pid":400,"observed":[null,500],"timeout":15,"case":"fresh on second poll"}
+{"func":"replacement_pid","out":600,"out":600,"old_pid":400,"observed":[400,400,600],"timeout":15,"case":"old then fresh"}
+{"func":"replacement_pid","out":null,"out":null,"old_pid":400,"observed":[400],"timeout":1,"case":"never fresh"}
+{"func":"replacement_pid","out":null,"out":null,"old_pid":400,"observed":[null],"timeout":1,"case":"never registered"}
+{"func":"replacement_pid","out":500,"out":500,"old_pid":400,"observed":[0,-5,500],"timeout":2,"case":"non positive pids skipped"}
+{"func":"replacement_pid","out":500,"out":500,"old_pid":400,"observed":[500],"timeout":0,"case":"zero timeout still checks"}
+{"func":"replacement_pid","out":700,"out":700,"old_pid":400,"observed":[null,700],"timeout":null,"case":"default timeout"}
+{"func":"replacement_pid","out":null,"out":null,"old_pid":400,"observed":[],"timeout":1,"case":"no observation"}
+{"func":"replacement_pid","out":900,"out":900,"old_pid":400,"observed":[400,900],"poll_interval":1,"timeout":5,"case":"custom interval"}
+{"func":"start_mode","out":{"mode":"detach","home":"C:/temp/hermes-home","force":false,"code":7},"out":{"mode":"detach","home":"C:/temp/hermes-home","force":false,"code":7},"args":{"detach":true},"force":false,"home":"C:/temp/hermes-home","detach_code":7,"case":"detached start"}
+{"func":"start_mode","out":{"mode":"foreground","force":false,"verbose":0},"out":{"mode":"foreground","force":false,"verbose":0},"args":{},"force":false,"case":"foreground start"}
+{"func":"start_mode","out":{"mode":"foreground","force":true,"verbose":0},"out":{"mode":"foreground","force":true,"verbose":0},"args":{"detach":0},"force":true,"case":"detach zero foreground"}
+{"func":"start_mode","out":{"mode":"detach","home":"C:/temp/hermes-home","force":true,"code":0},"out":{"mode":"detach","home":"C:/temp/hermes-home","force":true,"code":0},"args":{"detach":true},"force":true,"home":"C:/temp/hermes-home","detach_code":0,"case":"detached with force"}
+{"func":"verify_timeout","out":15,"out":15,"case":"verify timeout constant"}

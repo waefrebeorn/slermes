@@ -1,11 +1,11 @@
-{"func":"close_late_result","out":true,"result_raises":false,"has_handle":true}
-{"func":"close_late_result","out":false,"result_raises":false,"has_handle":false}
-{"func":"close_late_result","out":false,"result_raises":true,"has_handle":true}
-{"func":"close_late_result","out":false,"result_raises":true,"has_handle":false}
-{"func":"defer_teardown","out":{"ret":false,"callback_added":false,"trace":[]},"future_none":true,"future_done":false,"session_db_truthy":true,"invoke_callback":true}
-{"func":"defer_teardown","out":{"ret":false,"callback_added":false,"trace":[]},"future_none":false,"future_done":true,"session_db_truthy":true,"invoke_callback":true}
-{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":["finalize","teardown"]},"future_none":false,"future_done":false,"session_db_truthy":true,"invoke_callback":true}
-{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":["teardown"]},"future_none":false,"future_done":false,"session_db_truthy":false,"invoke_callback":true}
-{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":[]},"future_none":false,"future_done":false,"session_db_truthy":true,"invoke_callback":false}
-{"func":"reap_background","out":{"thread_name":"cron-worker-reap-12345","daemon":true,"wait_is_target":true,"started":true},"has_pid":true,"pid":"12345"}
-{"func":"reap_background","out":{"thread_name":"cron-worker-reap-?","daemon":true,"wait_is_target":true,"started":true},"has_pid":false,"pid":"?","note":"missing pid attr"}
+{"func":"close_late_result","out":true,"out":true,"result_raises":false,"has_handle":true}
+{"func":"close_late_result","out":false,"out":false,"result_raises":false,"has_handle":false}
+{"func":"close_late_result","out":false,"out":false,"result_raises":true,"has_handle":true}
+{"func":"close_late_result","out":false,"out":false,"result_raises":true,"has_handle":false}
+{"func":"defer_teardown","out":{"ret":false,"callback_added":false,"trace":[]},"out":{"ret":false,"callback_added":false,"trace":[]},"future_none":true,"future_done":false,"session_db_truthy":true,"invoke_callback":true}
+{"func":"defer_teardown","out":{"ret":false,"callback_added":false,"trace":[]},"out":{"ret":false,"callback_added":false,"trace":[]},"future_none":false,"future_done":true,"session_db_truthy":true,"invoke_callback":true}
+{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":["finalize","teardown"]},"out":{"ret":true,"callback_added":true,"trace":["finalize","teardown"]},"future_none":false,"future_done":false,"session_db_truthy":true,"invoke_callback":true}
+{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":["teardown"]},"out":{"ret":true,"callback_added":true,"trace":["teardown"]},"future_none":false,"future_done":false,"session_db_truthy":false,"invoke_callback":true}
+{"func":"defer_teardown","out":{"ret":true,"callback_added":true,"trace":[]},"out":{"ret":true,"callback_added":true,"trace":[]},"future_none":false,"future_done":false,"session_db_truthy":true,"invoke_callback":false}
+{"func":"reap_background","out":{"thread_name":"cron-worker-reap-12345","daemon":true,"wait_is_target":true,"started":true},"out":{"thread_name":"cron-worker-reap-12345","daemon":true,"wait_is_target":true,"started":true},"has_pid":true,"pid":"12345"}
+{"func":"reap_background","out":{"thread_name":"cron-worker-reap-?","daemon":true,"wait_is_target":true,"started":true},"out":{"thread_name":"cron-worker-reap-?","daemon":true,"wait_is_target":true,"started":true},"has_pid":false,"pid":"?","note":"missing pid attr"}

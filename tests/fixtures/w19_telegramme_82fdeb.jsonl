@@ -1,22 +1,22 @@
-{"func":"flood_wait_seconds","out":7,"retry_after":7}
-{"func":"flood_wait_seconds","out":12.5,"retry_after":"12.5"}
-{"func":"flood_wait_seconds","out":3.25,"retry_after":{"total_seconds":3.25}}
-{"func":"flood_wait_seconds","out":1,"retry_after":true}
-{"func":"flood_wait_seconds","out":null,"retry_after":"abc"}
-{"func":"flood_wait_seconds","out":42,"retry_after":null,"text":"Flood control exceeded. Retry in 42 seconds"}
-{"func":"flood_wait_seconds","out":1.5,"text":"Too Many Requests: retry after 1.5s"}
-{"func":"flood_wait_seconds","out":null,"text":"retry 30"}
-{"func":"flood_wait_seconds","out":9,"text":"Retry In 9 more"}
-{"func":"flood_wait_seconds","out":null,"text":"no flood here"}
-{"func":"known_window_message","out":"Telegram flood window open; retry in 3.5 seconds","wait":3.5}
-{"func":"known_window_message","out":"Telegram flood window open; retry in 0.0 seconds","wait":0}
-{"func":"known_window_message","out":"Telegram flood window open; retry in 12.3 seconds","wait":12.34}
-{"func":"recover_action","out":{"action":"none","cooldown":false,"sleep":0},"wait_present":false,"wait":0,"stage":0,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"inline_retry","cooldown":true,"sleep":3},"wait_present":true,"wait":3,"stage":0,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"inline_retry","cooldown":false,"sleep":0},"wait_present":true,"wait":0,"stage":0,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"defer","cooldown":true,"sleep":0},"wait_present":true,"wait":6,"stage":0,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"defer","cooldown":true,"sleep":0},"wait_present":true,"wait":3,"stage":1,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"sleep_none","cooldown":true,"sleep":4},"wait_present":true,"wait":4,"stage":2,"known_window":false,"inline_cap":5}
-{"func":"recover_action","out":{"action":"sleep_none","cooldown":false,"sleep":4},"wait_present":true,"wait":4,"stage":2,"known_window":true,"inline_cap":5}
-{"func":"recover_action","out":{"action":"defer","cooldown":false,"sleep":0},"wait_present":true,"wait":100,"stage":0,"known_window":true,"inline_cap":5}
-{"func":"recover_action","out":{"action":"sleep_none","cooldown":true,"sleep":2},"wait_present":true,"wait":2,"stage":3,"known_window":false,"inline_cap":5}
+{"func":"flood_wait_seconds","out":7,"out":7,"retry_after":7}
+{"func":"flood_wait_seconds","out":12.5,"out":12.5,"retry_after":"12.5"}
+{"func":"flood_wait_seconds","out":3.25,"out":3.25,"retry_after":{"total_seconds":3.25}}
+{"func":"flood_wait_seconds","out":1,"out":1,"retry_after":true}
+{"func":"flood_wait_seconds","out":null,"out":null,"retry_after":"abc"}
+{"func":"flood_wait_seconds","out":42,"out":42,"retry_after":null,"text":"Flood control exceeded. Retry in 42 seconds"}
+{"func":"flood_wait_seconds","out":1.5,"out":1.5,"text":"Too Many Requests: retry after 1.5s"}
+{"func":"flood_wait_seconds","out":null,"out":null,"text":"retry 30"}
+{"func":"flood_wait_seconds","out":9,"out":9,"text":"Retry In 9 more"}
+{"func":"flood_wait_seconds","out":null,"out":null,"text":"no flood here"}
+{"func":"known_window_message","out":"Telegram flood window open; retry in 3.5 seconds","out":"Telegram flood window open; retry in 3.5 seconds","wait":3.5}
+{"func":"known_window_message","out":"Telegram flood window open; retry in 0.0 seconds","out":"Telegram flood window open; retry in 0.0 seconds","wait":0}
+{"func":"known_window_message","out":"Telegram flood window open; retry in 12.3 seconds","out":"Telegram flood window open; retry in 12.3 seconds","wait":12.34}
+{"func":"recover_action","out":{"action":"none","cooldown":false,"sleep":0},"out":{"action":"none","cooldown":false,"sleep":0},"wait_present":false,"wait":0,"stage":0,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"inline_retry","cooldown":true,"sleep":3},"out":{"action":"inline_retry","cooldown":true,"sleep":3},"wait_present":true,"wait":3,"stage":0,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"inline_retry","cooldown":false,"sleep":0},"out":{"action":"inline_retry","cooldown":false,"sleep":0},"wait_present":true,"wait":0,"stage":0,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"defer","cooldown":true,"sleep":0},"out":{"action":"defer","cooldown":true,"sleep":0},"wait_present":true,"wait":6,"stage":0,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"defer","cooldown":true,"sleep":0},"out":{"action":"defer","cooldown":true,"sleep":0},"wait_present":true,"wait":3,"stage":1,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"sleep_none","cooldown":true,"sleep":4},"out":{"action":"sleep_none","cooldown":true,"sleep":4},"wait_present":true,"wait":4,"stage":2,"known_window":false,"inline_cap":5}
+{"func":"recover_action","out":{"action":"sleep_none","cooldown":false,"sleep":4},"out":{"action":"sleep_none","cooldown":false,"sleep":4},"wait_present":true,"wait":4,"stage":2,"known_window":true,"inline_cap":5}
+{"func":"recover_action","out":{"action":"defer","cooldown":false,"sleep":0},"out":{"action":"defer","cooldown":false,"sleep":0},"wait_present":true,"wait":100,"stage":0,"known_window":true,"inline_cap":5}
+{"func":"recover_action","out":{"action":"sleep_none","cooldown":true,"sleep":2},"out":{"action":"sleep_none","cooldown":true,"sleep":2},"wait_present":true,"wait":2,"stage":3,"known_window":false,"inline_cap":5}

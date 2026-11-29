@@ -1,56 +1,56 @@
-{"func":"loopback","out":true,"case":"localhost","host":"localhost"}
-{"func":"loopback","out":false,"case":"localhost-upper","host":"LOCALHOST"}
-{"func":"loopback","out":true,"case":"v4-127-0-0-1","host":"127.0.0.1"}
-{"func":"loopback","out":true,"case":"v4-127-range","host":"127.9.9.9"}
-{"func":"loopback","out":false,"case":"v4-short-form","host":"127.1"}
-{"func":"loopback","out":false,"case":"v4-private","host":"10.0.0.1"}
-{"func":"loopback","out":false,"case":"v4-zero","host":"0.0.0.0"}
-{"func":"loopback","out":false,"case":"v4-five-parts","host":"127.0.0.1.5"}
-{"func":"loopback","out":false,"case":"v4-leading-zero","host":"0127.0.0.1"}
-{"func":"loopback","out":true,"case":"v6-unspecified-loopback","host":"::1"}
-{"func":"loopback","out":false,"case":"v6-unspecified","host":"::"}
-{"func":"loopback","out":true,"case":"v6-mapped-loopback","host":"::ffff:127.0.0.1"}
-{"func":"loopback","out":false,"case":"v6-mapped-public","host":"::ffff:10.0.0.1"}
-{"func":"loopback","out":false,"case":"v6-doc","host":"2001:db8::1"}
-{"func":"loopback","out":false,"case":"v6-zone","host":"fe80::1%25eth0"}
-{"func":"loopback","out":false,"case":"empty-host","host":""}
-{"func":"loopback","out":false,"case":"host-missing"}
-{"func":"display","out":"https://example.com:8443/path?q=1#f","case":"display-userinfo","url":"https://user:pass@example.com:8443/path?q=1#f"}
-{"func":"display","out":"http://[::1]:8080/x","case":"display-ipv6-loopback","url":"http://[::1]:8080/x"}
-{"func":"display","out":"https://[2001:db8::1]:443/x","case":"display-ipv6-global","url":"https://[2001:db8::1]:443/x"}
-{"func":"display","out":"https://host:abc/x","case":"display-bad-port","url":"https://u:***@host:abc/x"}
-{"func":"display","out":"http://[::1","case":"display-broken-ipv6","url":"http://[::1"}
-{"func":"display","out":"user:pass@host/x","case":"display-scheme-not-netloc","url":"user:pass@host/x"}
-{"func":"display","out":"https://example.com/x","case":"display-user-only","url":"https://user@example.com/x"}
-{"func":"display","out":"https://example.com:443","case":"display-plain","url":"https://example.com:443"}
-{"func":"display","out":"https://example.com/A","case":"display-uppercase","url":"HTTPS://User:Pw@Example.COM/A"}
-{"func":"display","out":"https://config.nousresearch.com/api","case":"display-no-userinfo","url":"https://config.nousresearch.com/api"}
-{"func":"display","out":"","case":"display-empty","url":""}
-{"func":"display","out":"https://example.com/x","case":"display-password-only","url":"https://:pw@example.com/x"}
-{"func":"checked","out":{"ok":true,"url":"https://config.nousresearch.com"},"case":"checked-https","url":"https://config.nousresearch.com","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"http://localhost:8080/x"},"case":"checked-loopback-name","url":"http://localhost:8080/x","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"http://[::1]:9000"},"case":"checked-loopback-v6","url":"http://[::1]:9000","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"http://127.0.0.2"},"case":"checked-loopback-v4","url":"http://127.0.0.2","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://10.0.0.1."},"case":"checked-http-private","url":"http://10.0.0.1","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://example.com."},"case":"checked-http-public","url":"http://example.com","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"NOUS_IDP_TOKEN_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to ftp://example.com."},"case":"checked-ftp","url":"ftp://example.com","env_name":"NOUS_IDP_TOKEN_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='config.nousresearch.com' has no host."},"case":"checked-no-scheme","url":"config.nousresearch.com","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-userinfo","url":"https://user:pass@example.com","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-query","url":"https://example.com?x=1","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-fragment","url":"https://example.com#f","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://' has no host."},"case":"checked-no-host","url":"https://","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https:///path' has no host."},"case":"checked-empty-authority","url":"https:///path","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:abc' is not a valid URL: Port could not be cast to integer value as 'abc'"},"case":"checked-bad-port","url":"https://example.com:abc","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://[::1' is not a valid URL: Invalid IPv6 URL"},"case":"checked-broken-ipv6","url":"https://[::1","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:70000' is not a valid URL: Port out of range 0-65535"},"case":"checked-port-range","url":"https://example.com:70000","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"HTTPS://Example.COM"},"case":"checked-upper-scheme","url":"HTTPS://Example.COM","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"HTTP://LocalHost"},"case":"checked-upper-loopback","url":"HTTP://LocalHost","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"https://example.com/path"},"case":"checked-path","url":"https://example.com/path","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"https://example.com:0443"},"case":"checked-padded-port","url":"https://example.com:0443","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-user-only","url":"https://user@example.com","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='' has no host."},"case":"checked-empty-url","url":"","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"https://example.com"},"case":"checked-no-env-name","url":"https://example.com"}
-{"func":"checked","out":{"ok":true,"url":"https://example.com?"},"case":"checked-empty-query","url":"https://example.com?","env_name":"HERMES_PLANE_URL"}
-{"func":"checked","out":{"ok":true,"url":"https://example.com:0"},"case":"checked-port-zero","url":"https://example.com:0","env_name":"HERMES_PLANE_URL"}
-{"func":"display","out":"https://example.com?","case":"display-empty-query","url":"https://example.com?"}
-{"func":"checked","out":{"ok":true,"url":"https://EXAMPLE.com/Path"},"case":"checked-uppercase-host-plain","url":"https://EXAMPLE.com/Path","env_name":"HERMES_PLANE_URL"}
+{"func":"loopback","out":true,"out":true,"case":"localhost","host":"localhost"}
+{"func":"loopback","out":false,"out":false,"case":"localhost-upper","host":"LOCALHOST"}
+{"func":"loopback","out":true,"out":true,"case":"v4-127-0-0-1","host":"127.0.0.1"}
+{"func":"loopback","out":true,"out":true,"case":"v4-127-range","host":"127.9.9.9"}
+{"func":"loopback","out":false,"out":false,"case":"v4-short-form","host":"127.1"}
+{"func":"loopback","out":false,"out":false,"case":"v4-private","host":"10.0.0.1"}
+{"func":"loopback","out":false,"out":false,"case":"v4-zero","host":"0.0.0.0"}
+{"func":"loopback","out":false,"out":false,"case":"v4-five-parts","host":"127.0.0.1.5"}
+{"func":"loopback","out":false,"out":false,"case":"v4-leading-zero","host":"0127.0.0.1"}
+{"func":"loopback","out":true,"out":true,"case":"v6-unspecified-loopback","host":"::1"}
+{"func":"loopback","out":false,"out":false,"case":"v6-unspecified","host":"::"}
+{"func":"loopback","out":true,"out":true,"case":"v6-mapped-loopback","host":"::ffff:127.0.0.1"}
+{"func":"loopback","out":false,"out":false,"case":"v6-mapped-public","host":"::ffff:10.0.0.1"}
+{"func":"loopback","out":false,"out":false,"case":"v6-doc","host":"2001:db8::1"}
+{"func":"loopback","out":false,"out":false,"case":"v6-zone","host":"fe80::1%25eth0"}
+{"func":"loopback","out":false,"out":false,"case":"empty-host","host":""}
+{"func":"loopback","out":false,"out":false,"case":"host-missing"}
+{"func":"display","out":"https://example.com:8443/path?q=1#f","out":"https://example.com:8443/path?q=1#f","case":"display-userinfo","url":"https://user:pass@example.com:8443/path?q=1#f"}
+{"func":"display","out":"http://[::1]:8080/x","out":"http://[::1]:8080/x","case":"display-ipv6-loopback","url":"http://[::1]:8080/x"}
+{"func":"display","out":"https://[2001:db8::1]:443/x","out":"https://[2001:db8::1]:443/x","case":"display-ipv6-global","url":"https://[2001:db8::1]:443/x"}
+{"func":"display","out":"https://host:abc/x","out":"https://host:abc/x","case":"display-bad-port","url":"https://u:***@host:abc/x"}
+{"func":"display","out":"http://[::1","out":"http://[::1","case":"display-broken-ipv6","url":"http://[::1"}
+{"func":"display","out":"user:pass@host/x","out":"user:pass@host/x","case":"display-scheme-not-netloc","url":"user:pass@host/x"}
+{"func":"display","out":"https://example.com/x","out":"https://example.com/x","case":"display-user-only","url":"https://user@example.com/x"}
+{"func":"display","out":"https://example.com:443","out":"https://example.com:443","case":"display-plain","url":"https://example.com:443"}
+{"func":"display","out":"https://example.com/A","out":"https://example.com/A","case":"display-uppercase","url":"HTTPS://User:Pw@Example.COM/A"}
+{"func":"display","out":"https://config.nousresearch.com/api","out":"https://config.nousresearch.com/api","case":"display-no-userinfo","url":"https://config.nousresearch.com/api"}
+{"func":"display","out":"","out":"","case":"display-empty","url":""}
+{"func":"display","out":"https://example.com/x","out":"https://example.com/x","case":"display-password-only","url":"https://:pw@example.com/x"}
+{"func":"checked","out":{"ok":true,"url":"https://config.nousresearch.com"},"out":{"ok":true,"url":"https://config.nousresearch.com"},"case":"checked-https","url":"https://config.nousresearch.com","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"http://localhost:8080/x"},"out":{"ok":true,"url":"http://localhost:8080/x"},"case":"checked-loopback-name","url":"http://localhost:8080/x","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"http://[::1]:9000"},"out":{"ok":true,"url":"http://[::1]:9000"},"case":"checked-loopback-v6","url":"http://[::1]:9000","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"http://127.0.0.2"},"out":{"ok":true,"url":"http://127.0.0.2"},"case":"checked-loopback-v4","url":"http://127.0.0.2","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://10.0.0.1."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://10.0.0.1."},"case":"checked-http-private","url":"http://10.0.0.1","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://example.com."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to http://example.com."},"case":"checked-http-public","url":"http://example.com","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"NOUS_IDP_TOKEN_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to ftp://example.com."},"out":{"ok":false,"error":"NOUS_IDP_TOKEN_URL must be an https:// URL (plain http is accepted only for localhost, 127.0.0.1 or ::1); Remote Config does not send credentials to ftp://example.com."},"case":"checked-ftp","url":"ftp://example.com","env_name":"NOUS_IDP_TOKEN_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='config.nousresearch.com' has no host."},"out":{"ok":false,"error":"HERMES_PLANE_URL='config.nousresearch.com' has no host."},"case":"checked-no-scheme","url":"config.nousresearch.com","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-userinfo","url":"https://user:pass@example.com","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-query","url":"https://example.com?x=1","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-fragment","url":"https://example.com#f","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://' has no host."},"out":{"ok":false,"error":"HERMES_PLANE_URL='https://' has no host."},"case":"checked-no-host","url":"https://","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https:///path' has no host."},"out":{"ok":false,"error":"HERMES_PLANE_URL='https:///path' has no host."},"case":"checked-empty-authority","url":"https:///path","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:abc' is not a valid URL: Port could not be cast to integer value as 'abc'"},"out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:abc' is not a valid URL: Port could not be cast to integer value as 'abc'"},"case":"checked-bad-port","url":"https://example.com:abc","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://[::1' is not a valid URL: Invalid IPv6 URL"},"out":{"ok":false,"error":"HERMES_PLANE_URL='https://[::1' is not a valid URL: Invalid IPv6 URL"},"case":"checked-broken-ipv6","url":"https://[::1","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:70000' is not a valid URL: Port out of range 0-65535"},"out":{"ok":false,"error":"HERMES_PLANE_URL='https://example.com:70000' is not a valid URL: Port out of range 0-65535"},"case":"checked-port-range","url":"https://example.com:70000","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"HTTPS://Example.COM"},"out":{"ok":true,"url":"HTTPS://Example.COM"},"case":"checked-upper-scheme","url":"HTTPS://Example.COM","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"HTTP://LocalHost"},"out":{"ok":true,"url":"HTTP://LocalHost"},"case":"checked-upper-loopback","url":"HTTP://LocalHost","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"https://example.com/path"},"out":{"ok":true,"url":"https://example.com/path"},"case":"checked-path","url":"https://example.com/path","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"https://example.com:0443"},"out":{"ok":true,"url":"https://example.com:0443"},"case":"checked-padded-port","url":"https://example.com:0443","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"out":{"ok":false,"error":"HERMES_PLANE_URL must be a plain origin and path (no user info, query or fragment); Remote Config does not send credentials to an ambiguous destination."},"case":"checked-user-only","url":"https://user@example.com","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":false,"error":"HERMES_PLANE_URL='' has no host."},"out":{"ok":false,"error":"HERMES_PLANE_URL='' has no host."},"case":"checked-empty-url","url":"","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"https://example.com"},"out":{"ok":true,"url":"https://example.com"},"case":"checked-no-env-name","url":"https://example.com"}
+{"func":"checked","out":{"ok":true,"url":"https://example.com?"},"out":{"ok":true,"url":"https://example.com?"},"case":"checked-empty-query","url":"https://example.com?","env_name":"HERMES_PLANE_URL"}
+{"func":"checked","out":{"ok":true,"url":"https://example.com:0"},"out":{"ok":true,"url":"https://example.com:0"},"case":"checked-port-zero","url":"https://example.com:0","env_name":"HERMES_PLANE_URL"}
+{"func":"display","out":"https://example.com?","out":"https://example.com?","case":"display-empty-query","url":"https://example.com?"}
+{"func":"checked","out":{"ok":true,"url":"https://EXAMPLE.com/Path"},"out":{"ok":true,"url":"https://EXAMPLE.com/Path"},"case":"checked-uppercase-host-plain","url":"https://EXAMPLE.com/Path","env_name":"HERMES_PLANE_URL"}
