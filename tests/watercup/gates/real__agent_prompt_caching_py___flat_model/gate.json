@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_flat_model",
+  "c_fn": "pc_flat_model",
   "py_module": "agent/prompt_caching.py",
   "py_fn": "_flat_model",
   "inputs": [
-    "hello",
-    "world",
+    "openai/GPT-5",
+    "a/b/c",
     "",
-    "test123",
-    "NULL"
+    "   ",
+    "/lead",
+    "trail/",
+    "MiXeD",
+    "vendor/model-name",
+    "Zz/",
+    "GPT-5.6-SOL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/prompt_caching_model.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "New port: src/agent/prompt_caching_model.c (pc_flat_model), 12/12 against live Python: aggregator prefixes, nested slashes, empty, whitespace-only, leading and trailing slashes, mixed case. Order recorded in source: strip, then take the last segment, then lower."
 }

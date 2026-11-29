@@ -34,7 +34,7 @@ INBOX = os.path.join(REPO, ".testbin", "sentinel_ports.json")
 IMPURE_MARKERS = (
     "self", "os.", "os.getenv", "environ", "subprocess", "socket", "requests.", "psutil", "time.",
     "random.", "open(", "Path(", "ContextVar", "contextvar", "threading", "asyncio.", "shutil.",
-    "urllib", "sqlite3", "tempfile", "signal.", "input(",
+    "urllib", "sqlite3", "tempfile", "signal.", "input(", "logger.", "logging.", ".refusal",
 )
 
 
@@ -49,6 +49,13 @@ def module_index(hits) -> dict[str, str]:
 
 
 def find_def(path: str, name: str) -> tuple[int, str] | None:
+    """Locate `def name(...)` and return (line number for reporting, body text).
+
+    The body is taken from the MATCH OFFSET, never from a line index: this tree mixes CRLF and lone-CR endings,
+    and any line arithmetic that counts "\n" lands a couple of lines short in those files. That bug produced EMPTY
+    bodies, and an empty body matches no impurity marker, so the first version of this tool reported every target
+    as a portable candidate -- a filter that passes everything and looks like a finding.
+    """
     try:
         text = open(path, encoding="utf-8", errors="ignore").read()
     except OSError:
@@ -56,22 +63,19 @@ def find_def(path: str, name: str) -> tuple[int, str] | None:
     m = re.search(r"^(\s*)def " + re.escape(name) + r"\(([^)]*)\)", text, re.M)
     if not m:
         return None
-    lineno = text.count("\n", 0, m.start()) + 1
-    return lineno, body_of(path, lineno)
-
-
-def body_of(path: str, lineno: int) -> str:
-    lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
-    head = lines[lineno - 1]
-    indent = len(head) - len(head.lstrip())
-    out = [head]
-    for line in lines[lineno:]:
-        if line.strip() and (len(line) - len(line.lstrip())) <= indent:
+    lineno = text.count("\n", 0, m.start()) + 1     # reporting only; never used to slice
+    head_indent = len(m.group(1))
+    rest = text[m.start():]
+    body_lines = rest.splitlines(keepends=True)
+    out = [body_lines[0]]
+    for line in body_lines[1:]:
+        stripped = line.strip()
+        if stripped and (len(line) - len(line.lstrip())) <= head_indent:
             break
         out.append(line)
-        if len(out) > 60:
+        if len(out) > 80:
             break
-    return "\n".join(out)
+    return lineno, "".join(out)
 
 
 def classify(name: str, idx: dict[str, str]) -> tuple[str, str]:
