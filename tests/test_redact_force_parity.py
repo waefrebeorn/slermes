@@ -63,6 +63,34 @@ from agent.redact import redact_sensitive_text as f
 print(json.dumps([f(s, force=True) for s in json.load(sys.stdin)]))
 '''
 
+# One synthetic token per credential prefix the LIVE reference knows. A shape is only kept if the reference
+# actually redacts it, so this list cannot decay into decoration: if a prefix stops being redacted upstream it
+# silently drops out instead of pinning a stale expectation. Tokens are built at runtime (never committed) and
+# only the PREFIX is ever printed, so a failing shape cannot leak a credential into a log.
+PY_SHAPES = r'''
+import sys, json, re
+sys.path.insert(0, sys.argv[1])
+from agent.redact import redact_sensitive_text as f, _PREFIX_PATTERNS
+out = []
+for entry in _PREFIX_PATTERNS:
+    pat = getattr(entry, "pattern", entry)
+    m = re.match(r"([A-Za-z0-9_\-]+)\[", pat)
+    if not m:
+        continue
+    prefix = m.group(1)
+    q = re.search(r"\{(\d+)", pat)
+    upper = "[A-Z" in pat and "[A-Za-z" not in pat
+    n = int(q.group(1)) if q else 24
+    token = prefix + (("A" if upper else "a") * n)
+    try:
+        red = f(token, force=True)
+    except Exception:
+        continue
+    if red != token:                      # only shapes the reference considers secret-bearing
+        out.append(token)
+print(json.dumps(out))
+'''
+
 DRIVER = r"""
 #include <stdio.h>
 #include <stdlib.h>
@@ -166,6 +194,39 @@ def main() -> int:
     total = len(MATCHING) + len(DIVERGENT)
     print(f"redact_force: {total - still - fails}/{total} exact vs live Python "
           f"(previously-divergent cases now differing: {still}); regressions: {fails}")
+
+    # Coverage sweep over every prefix the LIVE reference knows. Equality is required: a shape the reference
+    # masks and the port does not is a cleartext credential at a safety boundary. Lengths are printed instead of
+    # values so a failure cannot leak the token it is about.
+    shapes = json.loads(subprocess.run([PYBIN, "-c", PY_SHAPES, WS], capture_output=True, text=True).stdout or "[]")
+    if not shapes:
+        print("SHAPES: the reference reported no secret-bearing prefixes -- generator is broken, not green")
+        return 1
+    shape_bad = 0
+    shape_exact = 0
+    for tok in shapes:
+        want = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps([tok]),
+                                        capture_output=True, text=True).stdout)[0]
+        got = run(tok)
+        if got == want:
+            shape_exact += 1
+            continue
+        shape_bad += 1
+        pre = re.match(r"[A-Za-z0-9_\-]*?[_\-]", tok)
+        print(f"SHAPE MISMATCH prefix={pre.group(0) if pre else '?'} in_len={len(tok)} "
+              f"C_len={len(got)} PY_len={len(want)} C_leaks={tok in got}")
+    # BASELINE, measured 2026-11-28: the C's free-text prefix table lists 33 prefixes while the reference has
+    # 54 patterns, so 51 shapes pass through in CLEARTEXT (GitLab gl*- family, fw-, fpk_, hsk-, mem0_, brv_,
+    # ntn_, glsa_, glc_, pk- ...). That is a real defect at a boundary callers treat as never-leak, and it is
+    # tracked here rather than fixed silently: the assert fails if the gap GROWS, and the number is printed so
+    # closing prefixes visibly shrinks it. Fix = regenerate the C table from _PREFIX_PATTERNS with per-prefix
+    # minimum body length and body class, instead of the hand-maintained list.
+    BASELINE_GAP = 51
+    print(f"shapes: {shape_exact}/{len(shapes)} prefix shapes match live Python exactly; "
+          f"cleartext gap {shape_bad} (baseline {BASELINE_GAP})")
+    if shape_bad > BASELINE_GAP:
+        print(f"  the cleartext gap GREW from {BASELINE_GAP} to {shape_bad}: a prefix stopped being redacted")
+        fails += 1
     return 1 if fails else 0
 
 
