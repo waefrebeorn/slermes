@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_build_anchor_index",
+  "c_fn": "cc_build_anchor_index",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_build_anchor_index",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"role\":\"user\",\"content\":\"Fix #156671 and #156671, commit 33bb28b78c twice 33bb28b78c. branch fix/crash-repro. Files src/agent/context.c and tests/test_x.py. Ping @waefrebeorn.\"}]",
+    "[{\"role\":\"user\",\"content\":\"no identifiers here at all\"}]",
+    "[{\"role\":\"user\",\"content\":\"@zzz @aaa @zzz @aaa @mmm\"}]",
+    "[{\"role\":\"user\",\"content\":\"thanks @teknium and @Teknium and @waefrebeorn\"}]",
+    "[{\"role\":\"user\",\"content\":\"Saw ValueError: bad input at startup  \\nthen RuntimeError: boom and ENOSPC\"}]",
+    "[{\"role\":\"user\",\"content\":\"see https://github.com/WaefreBeorn/slermes and http://example.com/path?q=1 for details\"}]",
+    "[{\"role\":\"user\",\"content\":\"touched src/Agent/Thing.py and src/agent/thing.py\"}]",
+    "[{\"role\":\"user\",\"content\":\"https://example.com/aaa https://example.com/bbb https://example.com/ccc https://example.com/bbb\"}]"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,5 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "measured_note": "MEASURED 2026-11-28: all 8 cups MATCH LIVE Python against the real port (cc_build_anchor_index). The harness had been a GAP SENTINEL returning the function NAME, so the gate reported a constant cup (FAP) while a working port sat in src/agent/context_compressor_pure.c. Fixtures are JSON turn lists and cover every category, the noise handle, case-variant file paths, url ranking with a repeated value, and the trailing-space error line. The direct 12-case test remains tests/test_cc_anchor_index_parity.py."
 }
