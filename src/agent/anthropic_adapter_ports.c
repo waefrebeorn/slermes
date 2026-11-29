@@ -639,36 +639,12 @@ char *antr_image_source_from_openai_url(const char *url) {
     return out;
 }
 
-/* PoP: antr_convert_content_part_to_anthropic @ agent/anthropic_message_convert.py:_convert_content_part_to_anthropic */
-char *antr_convert_content_part_to_anthropic(const char *part_json) {
-    /* Python: str → text block; dict → per-type block. */
-    if (!part_json) return NULL;
-    if (part_json[0] == '"') {
-        char *out = NULL;
-        asprintf(&out, "{\"type\": \"text\", \"text\": %s}", part_json);
-        return out;
-    }
-    if (part_json[0] == '{' && strstr(part_json, "image_url")) {
-        /* OpenAI image_url → anthropic image block via url */
-        const char *p = strstr(part_json, "\"url\"");
-        if (p) {
-            const char *colon = strchr(p, ':');
-            if (colon) {
-                const char *v = colon + 1;
-                while (*v == ' ' || *v == '"') v++;
-                const char *e = v;
-                while (*e && *e != '"') e++;
-                char *url = strndup(v, (size_t)(e - v));
-                char *src = antr_image_source_from_openai_url(url);
-                char *out = NULL;
-                asprintf(&out, "{\"type\": \"image\", \"source\": %s}", src);
-                free(url); free(src);
-                return out;
-            }
-        }
-    }
-    return strdup(part_json);
-}
+/* REMOVED: a STRING-SCANNER `antr_convert_content_part_to_anthropic(const char *)` lived here. It located
+ * the url by searching the raw JSON text for "\"url\"" and sliced to the next quote, so an escaped quote,
+ * a nested object or a non-image part produced a fabricated block -- the same class as the fake
+ * antr_extract_preserved_thinking_blocks below, and it collided at link time with the real json_t port for
+ * the same reason (same name, different signature, order decides). The real port is below and is measured by
+ * tests/test_anthropic_content_convert_parity.py. */
 
 /* REMOVED: a fake `antr_extract_preserved_thinking_blocks(const char *)` used to live here. It scanned the
  * raw JSON TEXT for "content" keys and fabricated {"type":"thinking","thinking":<value>} blocks: it never
@@ -680,25 +656,215 @@ char *antr_convert_content_part_to_anthropic(const char *part_json) {
  * only definition now (tests/test_anthropic_extract_thinking_parity.py 8/8,
  * tests/test_anthropic_replay_carrier_parity.py).
  *
- * NB the two functions BELOW are the same class and are NOT ports either:
- *   antr_convert_content_to_anthropic        -- printf("multimodal content converted...") then echo the input
- *   antr_content_parts_to_anthropic_blocks   -- printf("tool-message content parts...") then echo the input
+ * The two content converters that used to sit below as printf-and-echo stubs are now REAL ports
+ * (antr_convert_content_to_anthropic / antr_content_parts_to_anthropic_blocks, over the json_t
+ * antr_convert_content_part_to_anthropic), measured by tests/test_anthropic_content_convert_parity.py (21 cases).
  */
 
-/* PoP: antr_convert_content_to_anthropic @ agent/anthropic_message_convert.py:_convert_content_to_anthropic */
-char *antr_convert_content_to_anthropic(const char *content_json) {
-    /* Python: list content → converted blocks. */
-    if (!content_json) return strdup("[]");
-    if (content_json[0] != '[') return strdup(content_json);
-    printf("multimodal content converted to anthropic blocks\n");
-    return strdup(content_json);
+/* PoP: antr_image_block_from_openai_url @ agent/anthropic_message_convert.py:_image_block_from_openai_url
+ * Port of tools.vision_tools_image_prep.unsupported_inline_image_media_type + the URL/data-URL branch.
+ *
+ * DIVERGENCE, stated: Python rasterises an inline SVG to PNG when a rasteriser is installed and only falls back
+ * to the placeholder otherwise. This port has no rasteriser, so an SVG always becomes the text placeholder —
+ * i.e. it matches Python exactly on a box without one, and is more conservative than Python on a box with one.
+ */
+static const char *AMC_IMAGE_TEXT_PLACEHOLDER_FMT = "[image omitted: %s is not a supported image format]";
+
+static int amc_media_supported(const char *mt) {
+    return strcmp(mt, "image/jpeg") == 0 || strcmp(mt, "image/webp") == 0 ||
+           strcmp(mt, "image/png") == 0 || strcmp(mt, "image/gif") == 0;
 }
 
-/* PoP: antr_content_parts_to_anthropic_blocks @ agent/anthropic_message_convert.py:_content_parts_to_anthropic_blocks */
-char *antr_content_parts_to_anthropic_blocks(const char *parts_json) {
-    if (!parts_json) return strdup("[]");
-    printf("tool-message content parts → tool_result inner blocks (screenshots)\n");
-    return strdup(parts_json);
+/* image/<subtype> of a data:image/... URL the wire rejects; NULL for accepted rasters and non-data URLs. */
+static char *amc_unsupported_inline_media_type(const char *url) {
+    if (!url) return NULL;
+    const char *comma = strchr(url, ',');
+    size_t hlen = comma ? (size_t)(comma - url) : strlen(url);
+    char *header = malloc(hlen + 1);
+    if (!header) return NULL;
+    for (size_t i = 0; i < hlen; i++) header[i] = (char)tolower((unsigned char)url[i]);
+    header[hlen] = '\0';
+    if (strncmp(header, "data:image/", 11) != 0) { free(header); return NULL; }
+    const char *sub = header + 11;
+    size_t sl = strcspn(sub, ";");
+    while (sl && (sub[sl-1] == ' ' || sub[sl-1] == '\t')) sl--;
+    char mt[128];
+    if (sl == 0) snprintf(mt, sizeof mt, "image/unknown");
+    else {
+        char subtype[96];
+        snprintf(subtype, sizeof subtype, "%.*s", (int)(sl < 95 ? sl : 95), sub);
+        snprintf(mt, sizeof mt, "%s", strcmp(subtype, "jpg") == 0 ? "image/jpeg" : subtype);
+        if (strncmp(mt, "image/", 6) != 0) snprintf(mt, sizeof mt, "image/%.120s", subtype);
+    }
+    free(header);
+    if (amc_media_supported(mt)) return NULL;
+    return strdup(mt);
+}
+
+static json_t *amc_text_block_simple(const char *text) {
+    json_t *b = json_object();
+    if (!b) return NULL;
+    json_set(b, "type", json_string("text"));
+    json_set(b, "text", json_string(text ? text : ""));
+    return b;
+}
+
+static json_t *amc_image_block_from_openai_url(const char *url) {
+    /* Python: url = str(url or "").strip() */
+    char *clean = malloc((url ? strlen(url) : 0) + 1);
+    if (!clean) return amc_text_block_simple("");
+    {
+        const char *q = url ? url : "";
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' || *q == '\v' || *q == '\f') q++;
+        size_t n = strlen(q);
+        while (n && (q[n-1] == ' ' || q[n-1] == '\t' || q[n-1] == '\n' || q[n-1] == '\r' ||
+                     q[n-1] == '\v' || q[n-1] == '\f')) n--;
+        memcpy(clean, q, n); clean[n] = '\0';
+    }
+    if (strncmp(clean, "data:", 5) != 0) {
+        json_t *b = json_object();
+        json_t *src = json_object();
+        if (!b || !src) { free(clean); if (b) json_free(b); if (src) json_free(src); return NULL; }
+        json_set(src, "type", json_string("url"));
+        json_set(src, "url", json_string(clean));
+        json_set(b, "type", json_string("image"));
+        json_set(b, "source", src);
+        free(clean);
+        return b;
+    }
+    char *unsupported = amc_unsupported_inline_media_type(clean);
+    if (unsupported) {
+        char msg[256];
+        snprintf(msg, sizeof msg, AMC_IMAGE_TEXT_PLACEHOLDER_FMT, unsupported);
+        free(unsupported);
+        free(clean);
+        return amc_text_block_simple(msg);
+    }
+    const char *comma = strchr(clean, ',');
+    const char *data = comma ? comma + 1 : "";
+    char header[512];
+    size_t hl = comma ? (size_t)(comma - clean) : strlen(clean);
+    if (hl >= sizeof header) hl = sizeof header - 1;
+    memcpy(header, clean, hl); header[hl] = '\0';
+    char mt[128] = "image/jpeg";
+    if (strncmp(header, "data:", 5) == 0) {
+        const char *mime = header + 5;
+        size_t ml = strcspn(mime, ";");
+        while (ml && (mime[ml-1] == ' ' || mime[ml-1] == '\t')) ml--;
+        if (ml >= 6 && strncmp(mime, "image/", 6) == 0)
+            snprintf(mt, sizeof mt, "%.*s", (int)(ml < 120 ? ml : 120), mime);
+    }
+    /* Python: media_type.lower() == "image/jpg" -> "image/jpeg" */
+    for (char *q = mt; *q; q++) *q = (char)tolower((unsigned char)*q);
+    if (strcmp(mt, "image/jpg") == 0) snprintf(mt, sizeof mt, "image/jpeg");
+    json_t *b = json_object(), *src = json_object();
+    if (!b || !src) { free(clean); if (b) json_free(b); if (src) json_free(src); return NULL; }
+    json_set(src, "type", json_string("base64"));
+    json_set(src, "media_type", json_string(mt));
+    json_set(src, "data", json_string(data));
+    json_set(b, "type", json_string("image"));
+    json_set(b, "source", src);
+    free(clean);
+    return b;
+}
+
+/* PoP: antr_convert_content_part_to_anthropic @ agent/anthropic_message_convert.py:_convert_content_part_to_anthropic
+ * Text blocks are REBUILT from whitelisted fields (a stored SDK block carries output-only siblings the input
+ * schema rejects with 400); image parts go through the URL/data-URL branch; anything else is copied as-is; a
+ * cache_control marker is carried with setdefault. */
+json_t *antr_convert_content_part_to_anthropic(const json_t *part) {
+    /* Python: `if part is None: return None` -- and a JSON null IS None, so it is DROPPED, not stringified. */
+    if (!part || part->type == JSON_NULL) return NULL;
+    if (part->type != JSON_OBJECT) {
+        /* Python does str(part): a bool renders "True"/"False", NOT the JSON "true"/"false", and a number keeps
+         * its own repr. Serialising a bool would diverge on every boolean part. */
+        char *s;
+        if (part->type == JSON_STRING) s = strdup(part->str_val ? part->str_val : "");
+        else if (part->type == JSON_BOOL) s = strdup(part->bool_val ? "True" : "False");
+        else s = json_serialize(part);
+        json_t *b = amc_text_block_simple(s ? s : "");
+        free(s);
+        return b;
+    }
+    const json_t *type = json_obj_get(part, "type");
+    const char *ptype = (type && type->type == JSON_STRING) ? type->str_val : NULL;
+    json_t *block = NULL;
+    if (ptype && (strcmp(ptype, "input_text") == 0 || strcmp(ptype, "text") == 0)) {
+        const json_t *txt = json_obj_get(part, "text");
+        block = amc_text_block_simple((txt && txt->type == JSON_STRING) ? txt->str_val : "");
+        const json_t *cits = (strcmp(ptype, "text") == 0) ? json_obj_get(part, "citations") : NULL;
+        if (block && cits && cits->type == JSON_ARRAY && cits->c.count)
+            json_set(block, "citations", json_copy(cits));
+    } else if (ptype && (strcmp(ptype, "image_url") == 0 || strcmp(ptype, "input_image") == 0)) {
+        const json_t *iv = json_obj_get(part, "image_url");
+        const char *url = "";
+        char *ser = NULL;
+        if (iv && iv->type == JSON_OBJECT) {
+            const json_t *u = json_obj_get(iv, "url");
+            if (u && u->type == JSON_STRING && u->str_val) url = u->str_val;
+        } else if (iv) {
+            if (iv->type == JSON_STRING && iv->str_val) url = iv->str_val;
+            else { ser = json_serialize(iv); url = ser ? ser : ""; }
+        }
+        block = amc_image_block_from_openai_url(url);
+        if (ser) free(ser);
+    } else {
+        block = json_copy(part);
+    }
+    if (block && block->type == JSON_OBJECT) {
+        const json_t *cc = json_obj_get(part, "cache_control");
+        if (cc && cc->type == JSON_OBJECT && !json_obj_get(block, "cache_control"))
+            json_set(block, "cache_control", json_copy(cc));
+    }
+    return block;
+}
+
+/* PoP: antr_convert_content_to_anthropic @ agent/anthropic_message_convert.py:_convert_content_to_anthropic
+ * Non-lists pass through unchanged; a list maps every part and DROPS the None results. */
+json_t *antr_convert_content_to_anthropic(const json_t *content) {
+    if (!content) return NULL;
+    if (content->type != JSON_ARRAY) return json_copy(content);
+    json_t *out = json_array();
+    if (!out) return NULL;
+    for (size_t i = 0; i < content->c.count; i++) {
+        json_t *b = antr_convert_content_part_to_anthropic(content->c.items[i]);
+        if (b) json_append(out, b);
+    }
+    return out;
+}
+
+/* PoP: antr_content_parts_to_anthropic_blocks @ agent/anthropic_message_convert.py:_content_parts_to_anthropic_blocks
+ * Tool-message parts -> tool_result inner blocks: text with non-empty content, and image with a dict source.
+ * Nothing else survives (Python accepts only those two types there). */
+json_t *antr_content_parts_to_anthropic_blocks(const json_t *parts) {
+    json_t *out = json_array();
+    if (!out) return NULL;
+    if (!parts || parts->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < parts->c.count; i++) {
+        json_t *block = antr_convert_content_part_to_anthropic(parts->c.items[i]);
+        if (!block) continue;
+        const json_t *bt = json_obj_get(block, "type");
+        const char *btype = (bt && bt->type == JSON_STRING) ? bt->str_val : "";
+        if (strcmp(btype, "text") == 0) {
+            const json_t *tv = json_obj_get(block, "text");
+            if (tv && tv->type == JSON_STRING && tv->str_val && tv->str_val[0]) {
+                json_t *tb = amc_text_block_simple(tv->str_val);
+                if (tb) json_append(out, tb);
+            }
+        } else if (strcmp(btype, "image") == 0) {
+            const json_t *src = json_obj_get(block, "source");
+            if (src && src->type == JSON_OBJECT && src->c.count) {
+                json_t *ib = json_object();
+                if (ib) {
+                    json_set(ib, "type", json_string("image"));
+                    json_set(ib, "source", json_copy(src));
+                    json_append(out, ib);
+                }
+            }
+        }
+        json_free(block);
+    }
+    return out;
 }
 
 /* PoP: antr_convert_assistant_message @ agent/anthropic_message_convert.py:_convert_assistant_message */
