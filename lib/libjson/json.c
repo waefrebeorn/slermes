@@ -175,6 +175,7 @@ static json_t *parse_string(parse_ctx *ctx) {
     if (!n) { free(buf); return NULL; }
     n->type = JSON_STRING;
     n->str_val = buf;
+    n->str_len = len;   /* decoded byte count, NOT strlen: \u0000 is a legal member of the string */
     return n;
 }
 
@@ -376,11 +377,24 @@ json_t *json_number(double val) {
     return n;
 }
 
+json_t *json_string_n(const char *val, size_t len) {
+    json_t *n = calloc(1, sizeof(*n));
+    if (!n) return NULL;
+    n->type = JSON_STRING;
+    n->str_val = malloc(len + 1);
+    if (!n->str_val) { free(n); return NULL; }
+    if (len) memcpy(n->str_val, val, len);
+    n->str_val[len] = '\0';
+    n->str_len = len;
+    return n;
+}
+
 json_t *json_string(const char *val) {
     json_t *n = (json_t *)xmalloc(sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_STRING;
-    n->str_val = xstrdup(val);
+    n->str_val = xstrdup(val ? val : "");
+    n->str_len = strlen(n->str_val);
     return n;
 }
 
@@ -624,11 +638,12 @@ static void ser_puts(ser_ctx *s, const char *str) {
     while (*str) ser_putc(s, *str++);
 }
 
-static void ser_put_escaped(ser_ctx *s, const char *str) {
+static void ser_put_escaped_n(ser_ctx *s, const char *str, size_t len) {
     ser_putc(s, '"');
-    while (*str) {
-        unsigned char c = (unsigned char)*str;
-        switch (c) {
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = (unsigned char)str[i];
+        switch (ch) {
+            case 0:    ser_puts(s, "\\u0000"); break;   /* a NUL inside a string is a legal member, not a terminator */
             case '"':  ser_puts(s, "\\\""); break;
             case '\\': ser_puts(s, "\\\\"); break;
             case '\b': ser_puts(s, "\\b");  break;
@@ -637,11 +652,10 @@ static void ser_put_escaped(ser_ctx *s, const char *str) {
             case '\r': ser_puts(s, "\\r");  break;
             case '\t': ser_puts(s, "\\t");  break;
             default:
-                if (c < 32) { char esc[8]; snprintf(esc, sizeof(esc), "\\u%04x", c); ser_puts(s, esc); }
-                else ser_putc(s, (char)c);
+                if (ch < 32) { char esc[8]; snprintf(esc, sizeof(esc), "\\u%04x", ch); ser_puts(s, esc); }
+                else ser_putc(s, (char)ch);
                 break;
         }
-        str++;
     }
     ser_putc(s, '"');
 }
@@ -660,7 +674,7 @@ static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
             ser_puts(s, tmp);
             break;
         }
-        case JSON_STRING: ser_put_escaped(s, n->str_val); break;
+        case JSON_STRING: ser_put_escaped_n(s, n->str_val, n->str_len); break;
         case JSON_ARRAY: {
             ser_putc(s, '[');
             int new_indent = indent > 0 ? depth + 1 : 0;
@@ -679,7 +693,7 @@ static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
             for (size_t i = 0; i < n->c.count; i++) {
                 if (i > 0) ser_putc(s, ',');
                 if (indent > 0) { ser_putc(s, '\n'); for (int j = 0; j < new_indent * indent; j++) ser_putc(s, ' '); }
-                ser_put_escaped(s, n->c.keys[i]);
+                ser_put_escaped_n(s, n->c.keys[i], strlen(n->c.keys[i]));
                 ser_puts(s, indent > 0 ? ": " : ":");
                 ser_node(s, n->c.items[i], depth + 1, indent);
             }
@@ -752,7 +766,7 @@ json_t *json_copy(const json_t *node) {
         case JSON_NULL:  return json_null();
         case JSON_BOOL:  return json_bool(node->bool_val);
         case JSON_NUMBER: return json_number(node->num_val);
-        case JSON_STRING: return json_string(node->str_val);
+        case JSON_STRING: return json_string_n(node->str_val, node->str_len);
         case JSON_ARRAY: {
             json_t *c = json_array();
             if (!c) return NULL;

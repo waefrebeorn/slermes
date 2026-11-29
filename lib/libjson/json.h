@@ -47,6 +47,15 @@ struct json_t {
             size_t    count;
         } c;
     };
+    /* Decoded byte length of str_val when type == JSON_STRING. A C string cannot carry U+0000, and json_parse
+     * ACCEPTED \u0000 and stored it NUL-terminated, so any string holding a NUL was silently truncated the moment it
+     * was re-serialised (measured: a diagnostic key "2\u0000E1\u0000..." echoed back as "2").
+     *
+     * APPENDED, never inserted: an object compiled against the older header reads `type` and the union at the same
+     * offsets and stays correct. Inserting this field before the union shifted every member and turned a rebuilt
+     * json.o against stale objects into an access violation (0xC0000005) reported as BUILD_FAIL. Nothing outside
+     * lib/libjson/json.c allocates a json_t, so no old object can under-size an allocation either. */
+    size_t str_len;
 };
 
 /* === Parser === */
@@ -58,6 +67,7 @@ json_t *json_null(void);
 json_t *json_bool(bool val);
 json_t *json_number(double val);
 json_t *json_string(const char *val);
+json_t *json_string_n(const char *val, size_t len);
 json_t *json_array(void);
 json_t *json_object(void);
 
