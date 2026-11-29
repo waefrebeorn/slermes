@@ -1383,6 +1383,22 @@ static double mm_sum_nums(const json_t *arr) {
     return s;
 }
 
+/* WARNING -- the two functions below are NOT ports of their Python namesakes.
+ *
+ * Both delegate to mm_call(ctx, "native_anthropic_accounting_projection", ...), and mm_call resolves that name
+ * out of the caller-supplied io script (ctx->io). A grep for native_anthropic_accounting_projection across src/
+ * and lib/ finds NO provider anywhere: outside a harness that injects an io script, the seam has nothing to
+ * call, so neither function can produce an estimate.
+ *
+ * The reference chain they stand in for is real work: native_anthropic_accounting_projection ->
+ * native_anthropic_row_costs (62 lines) -> _anthropic_thinking_fate + assistant_replay_carrier +
+ * signed_thinking_replay_tokens, i.e. it decides per assistant row whether a signed thinking carrier survives
+ * the Anthropic conversion and prices THAT at the provider-reported count rather than at its readable summary.
+ * Reproducing the two lines of arithmetic here without that chain would produce a number that looks like an
+ * estimate and is not one -- the failure mode this file's sibling functions were just fixed for.
+ *
+ * Status: NOT IMPLEMENTED. No gate claims these symbols, and none should be written until the chain exists.
+ */
 /* PoP: mm_estimate_native_anthropic_messages_tokens_rough @ agent/model_metadata.py:estimate_native_anthropic_messages_tokens_rough */
 static json_t *mm_estimate_native_anthropic_messages_tokens_rough(mm_ctx *ctx, json_t *in) {
     json_t *pa = json_object();
