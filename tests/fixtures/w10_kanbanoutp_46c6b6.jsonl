@@ -1,20 +1,20 @@
-{"case":1,"func":"fmt_counts","counts":{"todo":3,"done":1},"empty":"none"}
-{"case":2,"func":"fmt_counts","counts":{"z":2,"a":5,"m":0},"empty":"none"}
-{"case":3,"func":"fmt_counts","counts":{},"empty":"EMPTY"}
-{"case":4,"func":"fmt_counts","counts":{},"empty":""}
-{"case":5,"func":"fmt_counts","counts":{"only":7},"empty":"none"}
-{"case":6,"func":"fmt_counts","counts":{"alpha":-3,"beta":0},"empty":"none"}
-{"case":7,"func":"fmt_counts","counts":{"b":"x","a":"y"},"empty":"none"}
-{"case":8,"func":"fmt_counts","counts":{"flag":true,"off":false,"nil":null},"empty":"none"}
-{"case":9,"func":"fmt_counts","counts":{"c":10,"b":2,"a":1},"empty":"z"}
-{"case":10,"func":"status_icon","status":"triage"}
-{"case":11,"func":"status_icon","status":"todo"}
-{"case":12,"func":"status_icon","status":"scheduled"}
-{"case":13,"func":"status_icon","status":"ready"}
-{"case":14,"func":"status_icon","status":"running"}
-{"case":15,"func":"status_icon","status":"blocked"}
-{"case":16,"func":"status_icon","status":"review"}
-{"case":17,"func":"status_icon","status":"done"}
-{"case":18,"func":"status_icon","status":"archived"}
-{"case":19,"func":"status_icon","status":"nonsense"}
-{"case":20,"func":"status_icon","status":null}
+{"func":"fmt_counts","out":"done=1, todo=3","case":1,"counts":{"todo":3,"done":1},"empty":"none"}
+{"func":"fmt_counts","out":"a=5, m=0, z=2","case":2,"counts":{"z":2,"a":5,"m":0},"empty":"none"}
+{"func":"fmt_counts","out":"EMPTY","case":3,"counts":{},"empty":"EMPTY"}
+{"func":"fmt_counts","out":"","case":4,"counts":{},"empty":""}
+{"func":"fmt_counts","out":"only=7","case":5,"counts":{"only":7},"empty":"none"}
+{"func":"fmt_counts","out":"alpha=-3, beta=0","case":6,"counts":{"alpha":-3,"beta":0},"empty":"none"}
+{"func":"fmt_counts","out":"a=y, b=x","case":7,"counts":{"b":"x","a":"y"},"empty":"none"}
+{"func":"fmt_counts","out":"flag=True, nil=None, off=False","case":8,"counts":{"flag":true,"off":false,"nil":null},"empty":"none"}
+{"func":"fmt_counts","out":"a=1, b=2, c=10","case":9,"counts":{"c":10,"b":2,"a":1},"empty":"z"}
+{"func":"status_icon","out":"◇","case":10,"status":"triage"}
+{"func":"status_icon","out":"◻","case":11,"status":"todo"}
+{"func":"status_icon","out":"⏱","case":12,"status":"scheduled"}
+{"func":"status_icon","out":"▶","case":13,"status":"ready"}
+{"func":"status_icon","out":"●","case":14,"status":"running"}
+{"func":"status_icon","out":"⊘","case":15,"status":"blocked"}
+{"func":"status_icon","out":"◎","case":16,"status":"review"}
+{"func":"status_icon","out":"✓","case":17,"status":"done"}
+{"func":"status_icon","out":"—","case":18,"status":"archived"}
+{"func":"status_icon","out":"?","case":19,"status":"nonsense"}
+{"func":"status_icon","out":"?","case":20,"status":null}

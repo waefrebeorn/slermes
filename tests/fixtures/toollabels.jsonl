@@ -1,19 +1,19 @@
-{"func":"app_title","slug":"github","case":"known title"}
-{"func":"app_title","slug":"google-calendar","case":"known with space"}
-{"func":"app_title","slug":"my_cool-app","case":"title-cased words"}
-{"func":"app_title","slug":"---","case":"separators only keeps key"}
-{"func":"app_title","slug":"","case":"empty slug"}
-{"func":"action_phrase","tool":"send_message","app_slug":"github","case":"strip vendor prefix"}
-{"func":"action_phrase","tool":"SEND-MESSAGE","app_slug":"","case":"lowercase words"}
-{"func":"action_phrase","tool":"GITHUB_X_M","app_slug":"github","case":"prefix strip then words"}
-{"func":"label","name":"connectors__github__send_message","arguments":{"connector_alias":"  Work  "},"preview":"","case":"connector with alias"}
-{"func":"label","name":"mcp__linear__create_issue","preview":"","case":"mcp label"}
-{"func":"label","name":"my_tool","arguments":{"x":1},"verb":"Read file","emoji":"📄","preview":"p","case":"local tool with injected verb"}
-{"func":"label","name":"","case":"blank name is null"}
-{"func":"label","name":"plain_tool","arguments":{"x":1},"verb":"","emoji":"","preview":"","case":"local falls back to title and default emoji"}
-{"func":"label","name":"mcp__nobody","case":"mcp missing tool falls to local"}
-{"func":"bridge","function_name":"tool_search","args":{"queries":["alpha","beta"]},"case":"search first query"}
-{"func":"bridge","function_name":"tool_search","args":{"queries":"solo"},"case":"search string query"}
-{"func":"bridge","function_name":"tool_describe","args":{"names":["a"]},"case":"describe one tool"}
-{"func":"bridge","function_name":"tool_describe","args":{"names":["a","b","c"]},"case":"describe many tools"}
-{"func":"bridge","function_name":"tool_describe","args":{},"case":"describe zero tools"}
+{"func":"app_title","out":"GitHub","slug":"github","case":"known title"}
+{"func":"app_title","out":"Google Calendar","slug":"google-calendar","case":"known with space"}
+{"func":"app_title","out":"My Cool App","slug":"my_cool-app","case":"title-cased words"}
+{"func":"app_title","out":"---","slug":"---","case":"separators only keeps key"}
+{"func":"app_title","out":"","slug":"","case":"empty slug"}
+{"func":"action_phrase","out":"send message","tool":"send_message","app_slug":"github","case":"strip vendor prefix"}
+{"func":"action_phrase","out":"send message","tool":"SEND-MESSAGE","app_slug":"","case":"lowercase words"}
+{"func":"action_phrase","out":"x m","tool":"GITHUB_X_M","app_slug":"github","case":"prefix strip then words"}
+{"func":"label","out":{"kind":"connector","app":"GitHub","action":"send message (Work)","emoji":"🔗","text":"GitHub · send message (Work)","name":"connectors__github__send_message","preview":""},"name":"connectors__github__send_message","arguments":{"connector_alias":"  Work  "},"preview":"","case":"connector with alias"}
+{"func":"label","out":{"kind":"mcp","app":"Linear","action":"create issue","emoji":"🔌","text":"Linear · create issue","name":"mcp__linear__create_issue","preview":""},"name":"mcp__linear__create_issue","preview":"","case":"mcp label"}
+{"func":"label","out":{"kind":"tool","app":"Read file","action":"","emoji":"📄","text":"Read file","name":"my_tool","preview":"p"},"name":"my_tool","arguments":{"x":1},"verb":"Read file","emoji":"📄","preview":"p","case":"local tool with injected verb"}
+{"func":"label","out":null,"name":"","case":"blank name is null"}
+{"func":"label","out":{"kind":"tool","app":"Plain Tool","action":"","emoji":"⚡","text":"Plain Tool","name":"plain_tool","preview":""},"name":"plain_tool","arguments":{"x":1},"verb":"","emoji":"","preview":"","case":"local falls back to title and default emoji"}
+{"func":"label","out":{"kind":"tool","app":"Mcp Nobody","action":"","emoji":"⚡","text":"Mcp Nobody","name":"mcp__nobody","preview":""},"name":"mcp__nobody","case":"mcp missing tool falls to local"}
+{"func":"bridge","out":[{"kind":"tool","app":"Searching tools","action":"alpha","emoji":"🔎","text":"Searching tools · alpha","name":"tool_search","preview":""}],"function_name":"tool_search","args":{"queries":["alpha","beta"]},"case":"search first query"}
+{"func":"bridge","out":[{"kind":"tool","app":"Searching tools","action":"solo","emoji":"🔎","text":"Searching tools · solo","name":"tool_search","preview":""}],"function_name":"tool_search","args":{"queries":"solo"},"case":"search string query"}
+{"func":"bridge","out":[{"kind":"tool","app":"Reading tool details","action":"1 tool","emoji":"📖","text":"Reading tool details · 1 tool","name":"tool_describe","preview":""}],"function_name":"tool_describe","args":{"names":["a"]},"case":"describe one tool"}
+{"func":"bridge","out":[{"kind":"tool","app":"Reading tool details","action":"3 tools","emoji":"📖","text":"Reading tool details · 3 tools","name":"tool_describe","preview":""}],"function_name":"tool_describe","args":{"names":["a","b","c"]},"case":"describe many tools"}
+{"func":"bridge","out":[{"kind":"tool","app":"Reading tool details","action":"0 tools","emoji":"📖","text":"Reading tool details · 0 tools","name":"tool_describe","preview":""}],"function_name":"tool_describe","args":{},"case":"describe zero tools"}

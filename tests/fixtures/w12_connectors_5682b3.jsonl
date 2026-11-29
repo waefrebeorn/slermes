@@ -1,22 +1,22 @@
-{"case":1,"func":"aname","row":{"alias":"work"}}
-{"case":2,"func":"aname","row":{"alias":"","label":"My Slack"}}
-{"case":3,"func":"aname","row":{"alias":null,"label":"","connectionId":"conn-9"}}
-{"case":4,"func":"aname","row":{}}
-{"case":5,"func":"aname","row":{"alias":5}}
-{"case":6,"func":"aname","row":{"alias":true}}
-{"case":7,"func":"aname","row":{"alias":0,"label":"L"}}
-{"case":8,"func":"dname","row":{"alias":"work"}}
-{"case":9,"func":"dname","row":{"alias":"","label":"My Slack"}}
-{"case":10,"func":"dname","row":{"label":"","connectionId":"c1"}}
-{"case":11,"func":"dname","row":{}}
-{"case":12,"func":"hint","app":"slack","rows":[]}
-{"case":13,"func":"hint","app":"slack","rows":[{"alias":"z"},{"alias":"a"},{"alias":"z"}]}
-{"case":14,"func":"hint","app":"telegram","rows":[{"label":"L"}]}
-{"case":15,"func":"valias","alias":"abc-12"}
-{"case":16,"func":"valias","alias":"1abc"}
-{"case":17,"func":"valias","alias":"Bad"}
-{"case":18,"func":"valias","alias":"-bad"}
-{"case":19,"func":"valias","alias":""}
-{"case":20,"func":"valias","alias":"a12345678901234567890123456789012"}
-{"case":21,"func":"valias","alias":"a123456789012345678901234567890123"}
-{"case":22,"func":"valias","alias":"a_b"}
+{"func":"aname","out":"work","case":1,"row":{"alias":"work"}}
+{"func":"aname","out":"My Slack","case":2,"row":{"alias":"","label":"My Slack"}}
+{"func":"aname","out":"conn-9","case":3,"row":{"alias":null,"label":"","connectionId":"conn-9"}}
+{"func":"aname","out":"","case":4,"row":{}}
+{"func":"aname","out":"5","case":5,"row":{"alias":5}}
+{"func":"aname","out":"True","case":6,"row":{"alias":true}}
+{"func":"aname","out":"L","case":7,"row":{"alias":0,"label":"L"}}
+{"func":"dname","out":"work","case":8,"row":{"alias":"work"}}
+{"func":"dname","out":"My Slack (unnamed)","case":9,"row":{"alias":"","label":"My Slack"}}
+{"func":"dname","out":"c1 (unnamed)","case":10,"row":{"label":"","connectionId":"c1"}}
+{"func":"dname","out":"None (unnamed)","case":11,"row":{}}
+{"func":"hint","out":"You have no slack account.","case":12,"app":"slack","rows":[]}
+{"func":"hint","out":"Its accounts are: a, z.","case":13,"app":"slack","rows":[{"alias":"z"},{"alias":"a"},{"alias":"z"}]}
+{"func":"hint","out":"Its accounts are: L.","case":14,"app":"telegram","rows":[{"label":"L"}]}
+{"func":"valias","out":{"ok":true,"alias":"abc-12"},"case":15,"alias":"abc-12"}
+{"func":"valias","out":{"ok":true,"alias":"1abc"},"case":16,"alias":"1abc"}
+{"func":"valias","out":{"ok":false,"error":"Invalid name 'Bad'. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":17,"alias":"Bad"}
+{"func":"valias","out":{"ok":false,"error":"Invalid name '-bad'. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":18,"alias":"-bad"}
+{"func":"valias","out":{"ok":false,"error":"Invalid name ''. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":19,"alias":""}
+{"func":"valias","out":{"ok":false,"error":"Invalid name 'a12345678901234567890123456789012'. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":20,"alias":"a12345678901234567890123456789012"}
+{"func":"valias","out":{"ok":false,"error":"Invalid name 'a123456789012345678901234567890123'. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":21,"alias":"a123456789012345678901234567890123"}
+{"func":"valias","out":{"ok":false,"error":"Invalid name 'a_b'. Use 1 to 32 lowercase letters, digits or hyphens, starting with a letter or digit."},"case":22,"alias":"a_b"}

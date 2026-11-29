@@ -1,16 +1,16 @@
-{"case":1,"func":"refused_tool_message","tool_name":"memory_search"}
-{"case":2,"func":"refused_tool_message","tool_name":""}
-{"case":3,"func":"bound_scope","home":"A","identity":{"u":1},"home_key":"KA"}
-{"case":4,"func":"bound_scope","home":null,"identity":null,"home_key":null}
-{"case":5,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA","agent_identity":{"u":1}},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":6,"func":"caller_scope","bound":{"hermes_home":"A"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":7,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"B","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":8,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"Z","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":9,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":10,"func":"caller_scope","bound":null,"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":11,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":12,"func":"caller_scope","bound":{"hermes_home":"P","home_key":"KP"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":13,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KB"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":14,"func":"caller_scope","bound":{},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":15,"func":"caller_scope","bound":{},"caller_home":"A","process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"case":16,"func":"caller_scope","bound":{"hermes_home":"A","home_key":"KA","agent_identity":0},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"refused_tool_message","out":"Memory tool 'memory_search' refused. Ask the operator to check `hermes logs errors`.","case":1,"tool_name":"memory_search"}
+{"func":"refused_tool_message","out":"Memory tool '' refused. Ask the operator to check `hermes logs errors`.","case":2,"tool_name":""}
+{"func":"bound_scope","out":{"hermes_home":"A","agent_identity":{"u":1},"home_key":"KA"},"case":3,"home":"A","identity":{"u":1},"home_key":"KA"}
+{"func":"bound_scope","out":{"hermes_home":null,"agent_identity":null,"home_key":null},"case":4,"home":null,"identity":null,"home_key":null}
+{"func":"caller_scope","out":{"hermes_home":"A","agent_identity":{"u":1}},"case":5,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":{"u":1}},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":6,"bound":{"hermes_home":"A"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":7,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"B","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":8,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"Z","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":9,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"P"},"case":10,"bound":null,"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":11,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"P"},"case":12,"bound":{"hermes_home":"P","home_key":"KP"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":13,"bound":{"hermes_home":"A","home_key":"KB"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":14,"bound":{},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":15,"bound":{},"caller_home":"A","process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":16,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":0},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}

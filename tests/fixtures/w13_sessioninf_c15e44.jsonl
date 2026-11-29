@@ -1,13 +1,13 @@
-{"case":"ol1","func":"owner_lines","lines":[]}
-{"case":"ol2","func":"owner_lines","lines":["alpha"]}
-{"case":"ol3","func":"owner_lines","lines":["alpha","beta","gamma"]}
-{"case":"ol4","func":"owner_lines","lines":["\n","alpha\n",""]}
-{"case":"ol5","func":"owner_lines","lines":["",""]}
-{"case":"ol6","func":"owner_lines","lines":["  spaced  ","beta"]}
-{"case":"ol7","func":"owner_lines","lines":["a\nb"]}
-{"case":"ri1","func":"run_info_read","name":"toolsets","policy":true,"toolsets":["web","files"]}
-{"case":"ri2","func":"run_info_read","name":"toolsets","policy":false,"toolsets":["web","files"]}
-{"case":"ri3","func":"run_info_read","name":"toolsets","policy":true,"toolsets":[]}
-{"case":"ri4","func":"run_info_read","name":"platforms","policy":true,"toolsets":["web"]}
-{"case":"ri5","func":"run_info_read","name":"platforms","policy":false,"toolsets":[]}
-{"case":"ri6","func":"run_info_read","name":"toolsets","policy":true,"toolsets":["a","b","c"]}
+{"func":"owner_lines","out":{"type":"exec","output":""},"case":"ol1","lines":[]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"case":"ol2","lines":["alpha"]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha\nbeta\ngamma"},"case":"ol3","lines":["alpha","beta","gamma"]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"case":"ol4","lines":["\n","alpha\n",""]}
+{"func":"owner_lines","out":{"type":"exec","output":""},"case":"ol5","lines":["",""]}
+{"func":"owner_lines","out":{"type":"exec","output":"  spaced  \nbeta"},"case":"ol6","lines":["  spaced  ","beta"]}
+{"func":"owner_lines","out":{"type":"exec","output":"a\nb"},"case":"ol7","lines":["a\nb"]}
+{"func":"run_info_read","out":{"type":"exec","output":"toolset:web\ntoolset:files"},"case":"ri1","name":"toolsets","policy":true,"toolsets":["web","files"]}
+{"func":"run_info_read","out":{"type":"exec","output":""},"case":"ri2","name":"toolsets","policy":false,"toolsets":["web","files"]}
+{"func":"run_info_read","out":{"type":"exec","output":""},"case":"ri3","name":"toolsets","policy":true,"toolsets":[]}
+{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"case":"ri4","name":"platforms","policy":true,"toolsets":["web"]}
+{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"case":"ri5","name":"platforms","policy":false,"toolsets":[]}
+{"func":"run_info_read","out":{"type":"exec","output":"toolset:a\ntoolset:b\ntoolset:c"},"case":"ri6","name":"toolsets","policy":true,"toolsets":["a","b","c"]}

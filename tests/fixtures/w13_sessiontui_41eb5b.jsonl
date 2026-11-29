@@ -1,22 +1,22 @@
-{"case":"w1","func":"word","value":null}
-{"case":"w2","func":"word","value":"  HeLLo  "}
-{"case":"w3","func":"word","value":"ON"}
-{"case":"w4","func":"word","value":true}
-{"case":"w5","func":"word","value":false}
-{"case":"w6","func":"word","value":42}
-{"case":"w7","func":"word","value":""}
-{"case":"w8","func":"word","value":"\tNo\r\n"}
-{"case":"sb1","func":"statusbar","raw":false}
-{"case":"sb2","func":"statusbar","raw":" TOP "}
-{"case":"sb3","func":"statusbar","raw":"bottom"}
-{"case":"sb4","func":"statusbar","raw":"weird"}
-{"case":"sb5","func":"statusbar","raw":true}
-{"case":"sb6","func":"statusbar","raw":null}
-{"case":"lf1","func":"leaf","cfg":{},"key":"display.message_reactions","value":"on"}
-{"case":"lf2","func":"leaf","cfg":{"display":{"x":1}},"key":"display.in_app_tips","value":"off"}
-{"case":"lf3","func":"leaf","cfg":{},"key":"voice.voice_chat_mode","value":"CHAINED"}
-{"case":"lf4","func":"leaf","cfg":{},"key":"voice.voice_chat_mode","value":"bogus"}
-{"case":"lf5","func":"leaf","cfg":{},"key":"no-dot","value":"on"}
-{"case":"lf6","func":"leaf","cfg":{},"key":"a.b.c","value":"yes"}
-{"case":"lf7","func":"leaf","cfg":{},"key":"agent.daybreak","value":"1"}
-{"case":"lf8","func":"leaf","cfg":{},"key":"agent.daybreak","value":"0"}
+{"func":"word","out":"","case":"w1","value":null}
+{"func":"word","out":"hello","case":"w2","value":"  HeLLo  "}
+{"func":"word","out":"on","case":"w3","value":"ON"}
+{"func":"word","out":"true","case":"w4","value":true}
+{"func":"word","out":"false","case":"w5","value":false}
+{"func":"word","out":"42","case":"w6","value":42}
+{"func":"word","out":"","case":"w7","value":""}
+{"func":"word","out":"no","case":"w8","value":"\tNo\r\n"}
+{"func":"statusbar","out":"off","case":"sb1","raw":false}
+{"func":"statusbar","out":"top","case":"sb2","raw":" TOP "}
+{"func":"statusbar","out":"bottom","case":"sb3","raw":"bottom"}
+{"func":"statusbar","out":"top","case":"sb4","raw":"weird"}
+{"func":"statusbar","out":"top","case":"sb5","raw":true}
+{"func":"statusbar","out":"top","case":"sb6","raw":null}
+{"func":"leaf","out":{"display":{"message_reactions":true}},"case":"lf1","cfg":{},"key":"display.message_reactions","value":"on"}
+{"func":"leaf","out":{"display":{"x":1,"in_app_tips":false}},"case":"lf2","cfg":{"display":{"x":1}},"key":"display.in_app_tips","value":"off"}
+{"func":"leaf","out":{"voice":{"voice_chat_mode":"chained"}},"case":"lf3","cfg":{},"key":"voice.voice_chat_mode","value":"CHAINED"}
+{"func":"leaf","out":{"__raise__":"AuthorityRefusal"},"case":"lf4","cfg":{},"key":"voice.voice_chat_mode","value":"bogus"}
+{"func":"leaf","out":{"__raise__":"ValueError"},"case":"lf5","cfg":{},"key":"no-dot","value":"on"}
+{"func":"leaf","out":{"a":{"b.c":true}},"case":"lf6","cfg":{},"key":"a.b.c","value":"yes"}
+{"func":"leaf","out":{"agent":{"daybreak":true}},"case":"lf7","cfg":{},"key":"agent.daybreak","value":"1"}
+{"func":"leaf","out":{"agent":{"daybreak":false}},"case":"lf8","cfg":{},"key":"agent.daybreak","value":"0"}

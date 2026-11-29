@@ -6,7 +6,7 @@
 {"func": "_safe_ints", "in": {"args": {"tokens": [3.9, -3.9, true, false]}, "io": {}}}
 {"func": "_safe_ints", "in": {"args": {"tokens": [" 12 ", "1\u001c"]}, "io": {}}}
 {"func": "_safe_ints", "in": {"args": {"tokens": []}, "io": {}}}
-{"func": "_safe_ints", "in": {"args": {"tokens": ["1", "1 ", " + 5", "0x10"]}, "io": {}}}
+{"func": "_safe_ints", "in": {"args": {"tokens": ["1\n", "1 ", " + 5", "0x10"]}, "io": {}}}
 {"func": "_safe_ints", "in": {"args": {"tokens": ["-51292", "815593", "173927", "796971", "938210", "638333", "-23462", "-52439", "65020", "793160", "231835", "-601747", "x", "", "9_9", "_", "1_2_3"]}, "io": {}}}
 {"func": "_fmt_uptime", "in": {"args": {"seconds": 0}, "io": {}}}
 {"func": "_fmt_uptime", "in": {"args": {"seconds": 59}, "io": {}}}

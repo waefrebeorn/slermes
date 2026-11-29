@@ -1,23 +1,23 @@
-{"case":"reasoning_effort_overrides_structured","func":"reasoning","model_options":{"reasoning":{"enabled":true,"effort":"high"},"reasoning_effort":"MEDIUM"}}
-{"case":"reasoning_enabled_true_only","func":"reasoning","model_options":{"reasoning":{"enabled":true}}}
-{"case":"reasoning_enabled_false_wins","func":"reasoning","model_options":{"reasoning":{"enabled":false,"effort":"high"}}}
-{"case":"reasoning_effort_none","func":"reasoning","model_options":{"reasoning_effort":"none"}}
-{"case":"reasoning_effort_none_padded","func":"reasoning","model_options":{"reasoning_effort":"  NONE  "}}
-{"case":"reasoning_structured_not_dict","func":"reasoning","model_options":{"reasoning":"high"}}
-{"case":"reasoning_absent_key","func":"reasoning","model_options":{}}
-{"case":"reasoning_unknown_effort","func":"reasoning","model_options":{"reasoning_effort":"turbo"}}
-{"case":"reasoning_structured_effort","func":"reasoning","model_options":{"reasoning":{"effort":"xhigh"}}}
-{"case":"reasoning_effort_null_overrides","func":"reasoning","model_options":{"reasoning":{"effort":"high"},"reasoning_effort":null}}
-{"case":"reasoning_model_options_is_list","func":"reasoning","model_options":["reasoning"]}
-{"case":"reasoning_enabled_int_not_bool","func":"reasoning","model_options":{"reasoning":{"enabled":1}}}
-{"case":"reasoning_missing_model_options","func":"reasoning"}
-{"case":"service_tier_stripped","func":"service_tier","model_options":{"service_tier":"  priority  "}}
-{"case":"service_tier_blank_is_none","func":"service_tier","model_options":{"service_tier":"   "}}
-{"case":"service_tier_wins_over_fast","func":"service_tier","model_options":{"service_tier":"default","fast":true}}
-{"case":"service_tier_fast_true","func":"service_tier","model_options":{"fast":true}}
-{"case":"service_tier_fast_string_false","func":"service_tier","model_options":{"fast":"FALSE"}}
-{"case":"service_tier_fast_unknown_string","func":"service_tier","model_options":{"fast":"maybe"}}
-{"case":"service_tier_absent","func":"service_tier","model_options":{}}
-{"case":"service_tier_non_string_scalar","func":"service_tier","model_options":{"service_tier":5}}
-{"case":"service_tier_wrong_options_type","func":"service_tier","model_options":"fast"}
-{"case":"efforts_ladder","func":"efforts"}
+{"func":"reasoning","out":{"enabled":true,"effort":"medium"},"case":"reasoning_effort_overrides_structured","model_options":{"reasoning":{"enabled":true,"effort":"high"},"reasoning_effort":"MEDIUM"}}
+{"func":"reasoning","out":{"enabled":true},"case":"reasoning_enabled_true_only","model_options":{"reasoning":{"enabled":true}}}
+{"func":"reasoning","out":{"enabled":false},"case":"reasoning_enabled_false_wins","model_options":{"reasoning":{"enabled":false,"effort":"high"}}}
+{"func":"reasoning","out":{"enabled":false},"case":"reasoning_effort_none","model_options":{"reasoning_effort":"none"}}
+{"func":"reasoning","out":{"enabled":false},"case":"reasoning_effort_none_padded","model_options":{"reasoning_effort":"  NONE  "}}
+{"func":"reasoning","out":null,"case":"reasoning_structured_not_dict","model_options":{"reasoning":"high"}}
+{"func":"reasoning","out":null,"case":"reasoning_absent_key","model_options":{}}
+{"func":"reasoning","out":null,"case":"reasoning_unknown_effort","model_options":{"reasoning_effort":"turbo"}}
+{"func":"reasoning","out":{"enabled":true,"effort":"xhigh"},"case":"reasoning_structured_effort","model_options":{"reasoning":{"effort":"xhigh"}}}
+{"func":"reasoning","out":null,"case":"reasoning_effort_null_overrides","model_options":{"reasoning":{"effort":"high"},"reasoning_effort":null}}
+{"func":"reasoning","out":null,"case":"reasoning_model_options_is_list","model_options":["reasoning"]}
+{"func":"reasoning","out":null,"case":"reasoning_enabled_int_not_bool","model_options":{"reasoning":{"enabled":1}}}
+{"func":"reasoning","out":null,"case":"reasoning_missing_model_options"}
+{"func":"service_tier","out":{"present":true,"value":"priority"},"case":"service_tier_stripped","model_options":{"service_tier":"  priority  "}}
+{"func":"service_tier","out":{"present":true,"value":null},"case":"service_tier_blank_is_none","model_options":{"service_tier":"   "}}
+{"func":"service_tier","out":{"present":true,"value":"default"},"case":"service_tier_wins_over_fast","model_options":{"service_tier":"default","fast":true}}
+{"func":"service_tier","out":{"present":true,"value":"priority"},"case":"service_tier_fast_true","model_options":{"fast":true}}
+{"func":"service_tier","out":{"present":true,"value":null},"case":"service_tier_fast_string_false","model_options":{"fast":"FALSE"}}
+{"func":"service_tier","out":{"present":true,"value":null},"case":"service_tier_fast_unknown_string","model_options":{"fast":"maybe"}}
+{"func":"service_tier","out":{"present":false,"value":null},"case":"service_tier_absent","model_options":{}}
+{"func":"service_tier","out":{"present":true,"value":5},"case":"service_tier_non_string_scalar","model_options":{"service_tier":5}}
+{"func":"service_tier","out":{"present":false,"value":null},"case":"service_tier_wrong_options_type","model_options":"fast"}
+{"func":"efforts","out":["high","low","max","medium","minimal","none","ultra","xhigh"],"case":"efforts_ladder"}

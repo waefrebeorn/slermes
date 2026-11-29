@@ -1,10 +1,10 @@
-{"func":"item","case":"basic","text":"hello","meta":"m"}
-{"func":"item","case":"display given","text":"hello","meta":"m","display":"SHOWN"}
-{"func":"item","case":"display empty string stays","text":"t","meta":"m","display":""}
-{"func":"item","case":"display null -> text","text":"t","meta":"m","display":null}
-{"func":"item","case":"numeric and bool values","text":7,"meta":true,"display":3}
-{"func":"item","case":"missing text and meta","display":"D"}
-{"func":"item","case":"unicode text","text":"café","meta":"ü","display":"café"}
-{"func":"at_hints","case":"static directive table"}
-{"func":"builtin_prefixes","case":"sorted builtin set"}
-{"func":"item","case":"false display is not None","text":"t","meta":"m","display":false}
+{"func":"item","out":{"text":"hello","display":"hello","meta":"m"},"case":"basic","text":"hello","meta":"m"}
+{"func":"item","out":{"text":"hello","display":"SHOWN","meta":"m"},"case":"display given","text":"hello","meta":"m","display":"SHOWN"}
+{"func":"item","out":{"text":"t","display":"","meta":"m"},"case":"display empty string stays","text":"t","meta":"m","display":""}
+{"func":"item","out":{"text":"t","display":"t","meta":"m"},"case":"display null -> text","text":"t","meta":"m","display":null}
+{"func":"item","out":{"text":7,"display":3,"meta":true},"case":"numeric and bool values","text":7,"meta":true,"display":3}
+{"func":"item","out":{"text":null,"display":"D","meta":null},"case":"missing text and meta","display":"D"}
+{"func":"item","out":{"text":"café","display":"café","meta":"ü"},"case":"unicode text","text":"café","meta":"ü","display":"café"}
+{"func":"at_hints","out":[["@diff","git diff"],["@staged","staged diff"],["@file:","attach file"],["@folder:","attach folder"],["@url:","fetch url"],["@git:","git log"]],"case":"static directive table"}
+{"func":"builtin_prefixes","out":["diff","file","folder","git","staged","url"],"case":"sorted builtin set"}
+{"func":"item","out":{"text":"t","display":false,"meta":"m"},"case":"false display is not None","text":"t","meta":"m","display":false}

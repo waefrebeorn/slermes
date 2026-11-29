@@ -1,9 +1,9 @@
-{"func":"notice","platform":"win32","source_mode":false,"message":"packet start","case":"packaged windows logs"}
-{"func":"notice","platform":"win32","source_mode":true,"message":"source launch","case":"source mode prints"}
-{"func":"notice","platform":"linux","source_mode":false,"message":"linux prints","case":"non-windows prints"}
-{"func":"notice","platform":"darwin","source_mode":false,"message":"mac prints","case":"mac prints"}
-{"func":"notice","platform":"win32","source_mode":false,"message":"","case":"empty message logs"}
-{"func":"stream_keys","platform":"win32","source_mode":false,"case":"packaged windows yields two streams"}
-{"func":"stream_keys","platform":"win32","source_mode":true,"case":"source mode yields empty mapping"}
-{"func":"stream_keys","platform":"linux","source_mode":false,"case":"linux yields empty mapping"}
-{"func":"stream_keys","platform":"darwin","source_mode":true,"case":"mac source yields empty mapping"}
+{"func":"notice","out":{"sink":"log","message":"packet start"},"platform":"win32","source_mode":false,"message":"packet start","case":"packaged windows logs"}
+{"func":"notice","out":{"sink":"print","message":"source launch"},"platform":"win32","source_mode":true,"message":"source launch","case":"source mode prints"}
+{"func":"notice","out":{"sink":"print","message":"linux prints"},"platform":"linux","source_mode":false,"message":"linux prints","case":"non-windows prints"}
+{"func":"notice","out":{"sink":"print","message":"mac prints"},"platform":"darwin","source_mode":false,"message":"mac prints","case":"mac prints"}
+{"func":"notice","out":{"sink":"log","message":""},"platform":"win32","source_mode":false,"message":"","case":"empty message logs"}
+{"func":"stream_keys","out":["stderr","stdout"],"platform":"win32","source_mode":false,"case":"packaged windows yields two streams"}
+{"func":"stream_keys","out":[],"platform":"win32","source_mode":true,"case":"source mode yields empty mapping"}
+{"func":"stream_keys","out":[],"platform":"linux","source_mode":false,"case":"linux yields empty mapping"}
+{"func":"stream_keys","out":[],"platform":"darwin","source_mode":true,"case":"mac source yields empty mapping"}

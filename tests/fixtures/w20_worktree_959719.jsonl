@@ -1,14 +1,14 @@
-{"case":"parser_spec","func":"spec"}
-{"case":"alias_ls","func":"canonical_action","action":"ls"}
-{"case":"alias_audit","func":"canonical_action","action":"audit"}
-{"case":"action_list","func":"canonical_action","action":"list"}
-{"case":"action_prune","func":"canonical_action","action":"prune"}
-{"case":"action_restore","func":"canonical_action","action":"restore","extra":["mytree"]}
-{"case":"action_uppercase_ls","func":"canonical_action","action":"LS"}
-{"case":"action_trailing_space","func":"canonical_action","action":"audit "}
-{"case":"action_empty","func":"canonical_action","action":""}
-{"case":"action_missing_key","func":"canonical_action"}
-{"case":"action_unknown","func":"canonical_action","action":"status"}
-{"case":"action_wrong_type_number","func":"canonical_action","action":7}
-{"case":"action_wrong_type_bool","func":"canonical_action","action":true}
-{"case":"action_prefix_l","func":"canonical_action","action":"l"}
+{"func":"spec","out":{"root_help":"Audit and reclaim accumulated git worktrees and merged branches","root_description":"Audit, reclaim and restore the .worktrees/ trees Hermes sessions accumulate. Idle trees with uncommitted changes or unpushed commits are archived to refs/hermes/archive/<tree> before removal (worktrees.archive_dirty); `restore` brings one back. In-use trees are never touched. See: https://hermes-agent.nousresearch.com/docs/user-guide/git-worktrees","dest":"worktree_action","subcommands":[{"name":"list","aliases":["ls","audit"],"help":"Classify every tree: age, size, verdict, reason (default action)","options":[{"flags":["--repo"],"dest":"repo","action":"store","nargs":null,"default":null,"type":null,"metavar":null,"help":"Repo root (default: current repo)"},{"flags":["--json"],"dest":"json","action":"store_true","nargs":0,"default":false,"type":null,"metavar":null,"help":"Machine-readable audit output (trees, external trees, branches)"},{"flags":["--older-than"],"dest":"older_than","action":"store","nargs":null,"default":null,"type":"float","metavar":"DAYS","help":"Treat reapable trees younger than DAYS as keep"}]},{"name":"prune","aliases":[],"help":"Remove safe trees and delete fully-merged local branches","options":[{"flags":["--repo"],"dest":"repo","action":"store","nargs":null,"default":null,"type":null,"metavar":null,"help":"Repo root (default: current repo)"},{"flags":["--json"],"dest":"json","action":"store_true","nargs":0,"default":false,"type":null,"metavar":null,"help":"Machine-readable result (actions taken/planned, preserved trees)"},{"flags":["--older-than"],"dest":"older_than","action":"store","nargs":null,"default":null,"type":"float","metavar":"DAYS","help":"Only reap trees idle for at least DAYS days (safety gates still apply)"},{"flags":["--dry-run"],"dest":"dry_run","action":"store_true","nargs":0,"default":false,"type":null,"metavar":null,"help":"Show the plan without changing anything"},{"flags":["--trees-only"],"dest":"trees_only","action":"store_true","nargs":0,"default":false,"type":null,"metavar":null,"help":"Only remove worktrees; leave local branches alone"},{"flags":["--branches-only"],"dest":"branches_only","action":"store_true","nargs":0,"default":false,"type":null,"metavar":null,"help":"Only delete merged local branches; leave worktrees alone"}]},{"name":"restore","aliases":[],"help":"Recreate an archived worktree (tracked, staged and untracked files)","options":[{"flags":[],"dest":"name","action":"store","nargs":null,"default":null,"type":null,"metavar":null,"help":"Archive name or tree name (see `hermes worktree list`)"},{"flags":["--path"],"dest":"path","action":"store","nargs":null,"default":null,"type":null,"metavar":null,"help":"Restore here instead of the original path"},{"flags":["--repo"],"dest":"repo","action":"store","nargs":null,"default":null,"type":null,"metavar":null,"help":"Repo root (default: current repo)"}]}]},"case":"parser_spec"}
+{"func":"canonical_action","out":"list","case":"alias_ls","action":"ls"}
+{"func":"canonical_action","out":"list","case":"alias_audit","action":"audit"}
+{"func":"canonical_action","out":"list","case":"action_list","action":"list"}
+{"func":"canonical_action","out":"prune","case":"action_prune","action":"prune"}
+{"func":"canonical_action","out":"restore","case":"action_restore","action":"restore","extra":["mytree"]}
+{"func":"canonical_action","out":"LS","case":"action_uppercase_ls","action":"LS"}
+{"func":"canonical_action","out":"audit ","case":"action_trailing_space","action":"audit "}
+{"func":"canonical_action","out":"","case":"action_empty","action":""}
+{"func":"canonical_action","out":"","case":"action_missing_key"}
+{"func":"canonical_action","out":"status","case":"action_unknown","action":"status"}
+{"func":"canonical_action","out":"","case":"action_wrong_type_number","action":7}
+{"func":"canonical_action","out":"","case":"action_wrong_type_bool","action":true}
+{"func":"canonical_action","out":"l","case":"action_prefix_l","action":"l"}

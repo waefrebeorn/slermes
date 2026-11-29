@@ -1,43 +1,43 @@
-{"case":1,"func":"query_terms","query":"Hello_World!"}
-{"case":2,"func":"query_terms","query":"  a1  b2 "}
-{"case":3,"func":"query_terms","query":""}
-{"case":4,"func":"query_terms","query":"ABC"}
-{"case":5,"func":"query_terms","query":"a.b/c"}
-{"case":6,"func":"search_score","query":"alpha","meta":{"identifier":"alpha","name":"Alpha Tool","description":"does alpha things"}}
-{"case":7,"func":"search_score","query":"","meta":{"identifier":"x","name":"y","description":"z"}}
-{"case":8,"func":"search_score","query":"cloud deploy","meta":{"identifier":"cloud-deploy","name":"Cloud Deploy","description":"deploy to cloud"}}
-{"case":9,"func":"search_score","query":"xyz","meta":{"identifier":"alpha","name":"Alpha","description":"desc"}}
-{"case":10,"func":"search_score","query":"  MY-SKILL  ","meta":{"identifier":"my-skill","name":"My-Skill","description":"a my-skill helper"}}
-{"case":11,"func":"search_score","query":"build","meta":{"identifier":"builder-kit","name":"Builder","description":"tools"}}
-{"case":12,"func":"normalize_tags","tags":["a",1,null,true]}
-{"case":13,"func":"normalize_tags","tags":{"a":"1","latest":"2","b":"3"}}
-{"case":14,"func":"normalize_tags","tags":"not a list"}
-{"case":15,"func":"normalize_tags","tags":null}
-{"case":16,"func":"normalize_tags","tags":[]}
-{"case":17,"func":"owner_from_payload","data":{"owner":{"handle":" @Bob "}}}
-{"case":18,"func":"owner_from_payload","data":{"owner":" @Ann "}}
-{"case":19,"func":"owner_from_payload","data":{"owner":"   "}}
-{"case":20,"func":"owner_from_payload","data":null}
-{"case":21,"func":"owner_matches","expected_owner":"bob","data":{"owner":{"handle":"Bob"}}}
-{"case":22,"func":"owner_matches","expected_owner":"bob","data":{}}
-{"case":23,"func":"owner_matches","expected_owner":"bob","data":{"owner":"ann"}}
-{"case":24,"func":"owner_matches","expected_owner":null,"data":{}}
-{"case":25,"func":"parse_identifier","identifier":"slug"}
-{"case":26,"func":"parse_identifier","identifier":"clawhub/slug"}
-{"case":27,"func":"parse_identifier","identifier":"@owner/slug"}
-{"case":28,"func":"parse_identifier","identifier":"clawhub/@owner/slug"}
-{"case":29,"func":"parse_identifier","identifier":"owner/skills/slug"}
-{"case":30,"func":"parse_identifier","identifier":"a/b"}
-{"case":31,"func":"parse_identifier","identifier":"bad_slug!"}
-{"case":32,"func":"parse_identifier","identifier":"  slug  "}
-{"case":33,"func":"parse_identifier","identifier":"owner/SKILLS/slug"}
-{"case":34,"func":"catalog_identifier","identifier":"@owner/slug"}
-{"case":35,"func":"catalog_identifier","identifier":123}
-{"case":36,"func":"first_str","values":[null,"","hi"]}
-{"case":37,"func":"first_str","values":[null,5,"x"]}
-{"case":38,"func":"first_str","values":[{},null]}
-{"case":39,"func":"coerce_skill_payload","data":{"skill":{"name":"a"},"latestVersion":"1","owner":"o"}}
-{"case":40,"func":"coerce_skill_payload","data":{"name":"a"}}
-{"case":41,"func":"coerce_skill_payload","data":null}
-{"case":42,"func":"coerce_skill_payload","data":{"skill":5,"name":"b"}}
-{"case":43,"func":"coerce_skill_payload","data":{"skill":{"name":"a","latestVersion":"inner","owner":"inner"},"latestVersion":"outer","owner":"outer"}}
+{"func":"query_terms","out":["hello","world"],"case":1,"query":"Hello_World!"}
+{"func":"query_terms","out":["a1","b2"],"case":2,"query":"  a1  b2 "}
+{"func":"query_terms","out":[],"case":3,"query":""}
+{"func":"query_terms","out":["abc"],"case":4,"query":"ABC"}
+{"func":"query_terms","out":["a","b","c"],"case":5,"query":"a.b/c"}
+{"func":"search_score","out":700,"case":6,"query":"alpha","meta":{"identifier":"alpha","name":"Alpha Tool","description":"does alpha things"}}
+{"func":"search_score","out":1,"case":7,"query":"","meta":{"identifier":"x","name":"y","description":"z"}}
+{"func":"search_score","out":790,"case":8,"query":"cloud deploy","meta":{"identifier":"cloud-deploy","name":"Cloud Deploy","description":"deploy to cloud"}}
+{"func":"search_score","out":0,"case":9,"query":"xyz","meta":{"identifier":"alpha","name":"Alpha","description":"desc"}}
+{"func":"search_score","out":550,"case":10,"query":"  MY-SKILL  ","meta":{"identifier":"my-skill","name":"My-Skill","description":"a my-skill helper"}}
+{"func":"search_score","out":260,"case":11,"query":"build","meta":{"identifier":"builder-kit","name":"Builder","description":"tools"}}
+{"func":"normalize_tags","out":["a","1","None","True"],"case":12,"tags":["a",1,null,true]}
+{"func":"normalize_tags","out":["a","b"],"case":13,"tags":{"a":"1","latest":"2","b":"3"}}
+{"func":"normalize_tags","out":[],"case":14,"tags":"not a list"}
+{"func":"normalize_tags","out":[],"case":15,"tags":null}
+{"func":"normalize_tags","out":[],"case":16,"tags":[]}
+{"func":"owner_from_payload","out":"@Bob","case":17,"data":{"owner":{"handle":" @Bob "}}}
+{"func":"owner_from_payload","out":"@Ann","case":18,"data":{"owner":" @Ann "}}
+{"func":"owner_from_payload","out":null,"case":19,"data":{"owner":"   "}}
+{"func":"owner_from_payload","out":null,"case":20,"data":null}
+{"func":"owner_matches","out":true,"case":21,"expected_owner":"bob","data":{"owner":{"handle":"Bob"}}}
+{"func":"owner_matches","out":true,"case":22,"expected_owner":"bob","data":{}}
+{"func":"owner_matches","out":false,"case":23,"expected_owner":"bob","data":{"owner":"ann"}}
+{"func":"owner_matches","out":true,"case":24,"expected_owner":null,"data":{}}
+{"func":"parse_identifier","out":{"slug":"slug","owner":null},"case":25,"identifier":"slug"}
+{"func":"parse_identifier","out":{"slug":"slug","owner":null},"case":26,"identifier":"clawhub/slug"}
+{"func":"parse_identifier","out":{"slug":"slug","owner":"owner"},"case":27,"identifier":"@owner/slug"}
+{"func":"parse_identifier","out":{"slug":"slug","owner":"owner"},"case":28,"identifier":"clawhub/@owner/slug"}
+{"func":"parse_identifier","out":{"slug":"slug","owner":"owner"},"case":29,"identifier":"owner/skills/slug"}
+{"func":"parse_identifier","out":null,"case":30,"identifier":"a/b"}
+{"func":"parse_identifier","out":null,"case":31,"identifier":"bad_slug!"}
+{"func":"parse_identifier","out":{"slug":"slug","owner":null},"case":32,"identifier":"  slug  "}
+{"func":"parse_identifier","out":{"slug":"slug","owner":"owner"},"case":33,"identifier":"owner/SKILLS/slug"}
+{"func":"catalog_identifier","out":"clawhub/slug","case":34,"identifier":"@owner/slug"}
+{"func":"catalog_identifier","out":null,"case":35,"identifier":123}
+{"func":"first_str","out":"hi","case":36,"values":[null,"","hi"]}
+{"func":"first_str","out":"x","case":37,"values":[null,5,"x"]}
+{"func":"first_str","out":null,"case":38,"values":[{},null]}
+{"func":"coerce_skill_payload","out":{"name":"a","latestVersion":"1","owner":"o"},"case":39,"data":{"skill":{"name":"a"},"latestVersion":"1","owner":"o"}}
+{"func":"coerce_skill_payload","out":{"name":"a"},"case":40,"data":{"name":"a"}}
+{"func":"coerce_skill_payload","out":null,"case":41,"data":null}
+{"func":"coerce_skill_payload","out":{"skill":5,"name":"b"},"case":42,"data":{"skill":5,"name":"b"}}
+{"func":"coerce_skill_payload","out":{"name":"a","latestVersion":"inner","owner":"inner"},"case":43,"data":{"skill":{"name":"a","latestVersion":"inner","owner":"inner"},"latestVersion":"outer","owner":"outer"}}

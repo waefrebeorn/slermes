@@ -1,30 +1,30 @@
-{"case": "af_defaults", "func": "audio_format", "overrides": {}}
-{"case": "af_rate", "func": "audio_format", "overrides": {"sample_rate": 16000}}
-{"case": "af_passthrough", "func": "audio_format", "overrides": {"sample_rate": "16000", "channels": 2, "sample_width": 4}}
-{"case": "af_missing_key", "func": "audio_format"}
-{"case": "af_unknown", "func": "audio_format", "overrides": {"bogus": 1}}
-{"case": "h_defaults", "func": "handle", "overrides": {}}
-{"case": "h_chat", "func": "handle", "overrides": {"chat_id": "c1", "audible": true}}
-{"case": "h_nested", "func": "handle", "overrides": {"audio_format": {"sample_rate": 8000}, "aborted": true}}
-{"case": "h_nested_unknown", "func": "handle", "overrides": {"audio_format": {"nope": 1}}}
-{"case": "h_unknown", "func": "handle", "overrides": {"wat": 1}}
-{"case": "h_no_overrides", "func": "handle"}
-{"case": "tk_marker", "func": "turn_key", "session_key": "s1", "turn_marker": 3}
-{"case": "tk_empty_session", "func": "turn_key", "session_key": "", "turn_marker": 3}
-{"case": "tk_null_session", "func": "turn_key", "session_key": null, "turn_marker": 3}
-{"case": "tk_no_session_key", "func": "turn_key", "turn_marker": 3}
-{"case": "tk_event_fallback", "func": "turn_key", "session_key": "s1", "event": {"message_id": 0, "platform_update_id": "u9"}}
-{"case": "tk_event_falsy", "func": "turn_key", "session_key": "s1", "event": {"message_id": 0}}
-{"case": "tk_event_message_id", "func": "turn_key", "session_key": "s1", "event": {"message_id": 42, "platform_update_id": "u9"}}
-{"case": "tk_no_marker", "func": "turn_key", "session_key": "s1"}
-{"case": "tk_zero_marker", "func": "turn_key", "session_key": "s1", "turn_marker": 0}
-{"case": "tk_false_marker", "func": "turn_key", "session_key": "s1", "turn_marker": false}
-{"case": "sk_hit", "func": "should_skip", "completed_turns": ["s1:3", "s2:9"], "session_key": "s1", "turn_marker": 3}
-{"case": "sk_miss", "func": "should_skip", "completed_turns": ["s1:4"], "session_key": "s1", "turn_marker": 3}
-{"case": "sk_empty_turns", "func": "should_skip", "completed_turns": [], "session_key": "s1", "turn_marker": 3}
-{"case": "sk_no_session", "func": "should_skip", "completed_turns": ["s1:3"], "session_key": null, "turn_marker": 3}
-{"case": "sk_string_turns", "func": "should_skip", "completed_turns": "xs1:3y", "session_key": "s1", "turn_marker": 3}
-{"case": "sk_dict_turns", "func": "should_skip", "completed_turns": {"s1:3": true}, "session_key": "s1", "turn_marker": 3}
-{"case": "sk_number_turns", "func": "should_skip", "completed_turns": 7, "session_key": "s1", "turn_marker": 3}
-{"case": "sk_null_turns", "func": "should_skip", "completed_turns": null, "session_key": "s1", "turn_marker": 3}
-{"case": "sk_event", "func": "should_skip", "completed_turns": ["s1:u9"], "session_key": "s1", "event": {"platform_update_id": "u9"}}
+{"func":"audio_format","out":{"status":"ok","value":{"sample_rate":24000,"channels":1,"sample_width":2}},"case":"af_defaults","overrides":{}}
+{"func":"audio_format","out":{"status":"ok","value":{"sample_rate":16000,"channels":1,"sample_width":2}},"case":"af_rate","overrides":{"sample_rate":16000}}
+{"func":"audio_format","out":{"status":"ok","value":{"sample_rate":"16000","channels":2,"sample_width":4}},"case":"af_passthrough","overrides":{"sample_rate":"16000","channels":2,"sample_width":4}}
+{"func":"audio_format","out":{"status":"ok","value":{"sample_rate":24000,"channels":1,"sample_width":2}},"case":"af_missing_key"}
+{"func":"audio_format","out":{"status":"error","type":"TypeError","message":"AudioFormat.__init__() got an unexpected keyword argument 'bogus'"},"case":"af_unknown","overrides":{"bogus":1}}
+{"func":"handle","out":{"chat_id":"","audio_format":{"sample_rate":24000,"channels":1,"sample_width":2},"audible":false,"aborted":false},"case":"h_defaults","overrides":{}}
+{"func":"handle","out":{"chat_id":"c1","audio_format":{"sample_rate":24000,"channels":1,"sample_width":2},"audible":true,"aborted":false},"case":"h_chat","overrides":{"chat_id":"c1","audible":true}}
+{"func":"handle","out":{"chat_id":"","audio_format":{"sample_rate":8000,"channels":1,"sample_width":2},"audible":false,"aborted":true},"case":"h_nested","overrides":{"audio_format":{"sample_rate":8000},"aborted":true}}
+{"func":"handle","out":{"status":"error","type":"TypeError","message":"AudioFormat.__init__() got an unexpected keyword argument 'nope'"},"case":"h_nested_unknown","overrides":{"audio_format":{"nope":1}}}
+{"func":"handle","out":{"status":"error","type":"TypeError","message":"StreamingTTSHandle.__init__() got an unexpected keyword argument 'wat'"},"case":"h_unknown","overrides":{"wat":1}}
+{"func":"handle","out":{"chat_id":"","audio_format":{"sample_rate":24000,"channels":1,"sample_width":2},"audible":false,"aborted":false},"case":"h_no_overrides"}
+{"func":"turn_key","out":"s1:3","case":"tk_marker","session_key":"s1","turn_marker":3}
+{"func":"turn_key","out":null,"case":"tk_empty_session","session_key":"","turn_marker":3}
+{"func":"turn_key","out":null,"case":"tk_null_session","session_key":null,"turn_marker":3}
+{"func":"turn_key","out":null,"case":"tk_no_session_key","turn_marker":3}
+{"func":"turn_key","out":"s1:u9","case":"tk_event_fallback","session_key":"s1","event":{"message_id":0,"platform_update_id":"u9"}}
+{"func":"turn_key","out":null,"case":"tk_event_falsy","session_key":"s1","event":{"message_id":0}}
+{"func":"turn_key","out":"s1:42","case":"tk_event_message_id","session_key":"s1","event":{"message_id":42,"platform_update_id":"u9"}}
+{"func":"turn_key","out":null,"case":"tk_no_marker","session_key":"s1"}
+{"func":"turn_key","out":"s1:0","case":"tk_zero_marker","session_key":"s1","turn_marker":0}
+{"func":"turn_key","out":"s1:False","case":"tk_false_marker","session_key":"s1","turn_marker":false}
+{"func":"should_skip","out":{"status":"ok","value":true},"case":"sk_hit","completed_turns":["s1:3","s2:9"],"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":false},"case":"sk_miss","completed_turns":["s1:4"],"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":false},"case":"sk_empty_turns","completed_turns":[],"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":false},"case":"sk_no_session","completed_turns":["s1:3"],"session_key":null,"turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":true},"case":"sk_string_turns","completed_turns":"xs1:3y","session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":true},"case":"sk_dict_turns","completed_turns":{"s1:3":true},"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"error","type":"TypeError","message":"argument of type 'int' is not a container or iterable"},"case":"sk_number_turns","completed_turns":7,"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"error","type":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"case":"sk_null_turns","completed_turns":null,"session_key":"s1","turn_marker":3}
+{"func":"should_skip","out":{"status":"ok","value":true},"case":"sk_event","completed_turns":["s1:u9"],"session_key":"s1","event":{"platform_update_id":"u9"}}

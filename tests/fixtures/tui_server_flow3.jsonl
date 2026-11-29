@@ -1,74 +1,74 @@
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.write", "in": {"obj": {"x": 1}}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_DropTransport.close", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_enable_gateway_prompts", "in": {}}
-{"func": "_clear_pending", "in": {"sid": null, "io": {"cancel": null}}}
-{"func": "_clear_pending", "in": {"sid": "s1", "io": {"cancel": null}}}
-{"func": "_clear_pending", "in": {"sid": null, "io": {"cancel": null}}}
-{"func": "_clear_pending", "in": {"sid": "s1", "io": {"cancel": null}}}
-{"func": "_clear_pending", "in": {"sid": null, "io": {"cancel": null}}}
-{"func": "_clear_pending", "in": {"sid": "s1", "io": {"cancel": {"__raise__": "SystemExit", "message": "bye"}}}}
-{"func": "register_method", "in": {"name": "m0", "fn": {"__fn__": "h0"}}}
-{"func": "register_method", "in": {"name": "m1", "fn": {"__fn__": "h1"}}}
-{"func": "register_method", "in": {"name": "m2", "fn": {"__fn__": "h2"}}}
-{"func": "register_method", "in": {"name": "m3", "fn": {"__fn__": "h3"}}}
-{"func": "register_method", "in": {"name": "m4", "fn": {"__fn__": "h4"}}}
-{"func": "register_method", "in": {"name": "m5", "fn": {"__fn__": "h5"}}}
-{"func": "register_live_transport", "in": {"transport": "a", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": "b", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": "c", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": "d", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": "e", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": "f", "io": {}}}
-{"func": "register_live_transport", "in": {"transport": null}}
-{"func": "unregister_live_transport", "in": {"transport": "a", "io": {"forget": null}}}
-{"func": "unregister_live_transport", "in": {"transport": "b", "io": {"forget": null}}}
-{"func": "unregister_live_transport", "in": {"transport": "c", "io": {"forget": null}}}
-{"func": "unregister_live_transport", "in": {"transport": "d", "io": {"forget": null}}}
-{"func": "unregister_live_transport", "in": {"transport": "e", "io": {"forget": null}}}
-{"func": "unregister_live_transport", "in": {"transport": "f", "io": {"forget": {"__raise__": "RuntimeError", "message": "x"}}}}
-{"func": "_tool_ctx", "in": {"name": "shell", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-shell"}}}
-{"func": "_tool_ctx", "in": {"name": "read", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-read"}}}
-{"func": "_tool_ctx", "in": {"name": "write", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-write"}}}
-{"func": "_tool_ctx", "in": {"name": "grep", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-grep"}}}
-{"func": "_tool_ctx", "in": {"name": "view", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-view"}}}
-{"func": "_tool_ctx", "in": {"name": "edit", "args": {"path": "/x"}, "io": {"build_tool_preview": "preview-edit"}}}
-{"func": "_tool_ctx", "in": {"name": "x", "args": {}, "io": {"build_tool_preview": {"__raise__": "ValueError", "message": "bad"}}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "", "provider": "openai"}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "k1", "provider": "openai"}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "k2", "provider": "openai"}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "k3", "provider": "openai"}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "k4", "provider": "openai"}}}
-{"func": "_probe_credentials", "in": {"agent": {"api_key": "k5", "provider": "openai"}}}
-{"func": "_probe_config_health", "in": {"cfg": {}, "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_probe_config_health", "in": {"cfg": {"a": null}, "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_probe_config_health", "in": {"cfg": {"b": null, "a": null}, "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_probe_config_health", "in": {"cfg": {"display": {"personality": "weird"}}, "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_probe_config_health", "in": {"cfg": {"display": {"personality": " DEFAULT "}}, "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_probe_config_health", "in": {"cfg": "not-a-dict", "io": {"available_personalities": ["default", "none"]}}}
-{"func": "_approval_request_payload", "in": {"data": {}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_approval_request_payload", "in": {"data": {"smart_denied": true}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_approval_request_payload", "in": {"data": {"allow_session": false}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_approval_request_payload", "in": {"data": {"allow_permanent": false}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_approval_request_payload", "in": {"data": {"choices": ["once"]}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_approval_request_payload", "in": {"data": {"command": "secret", "description": "vault"}, "io": {"redact_approval": "[redacted]"}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": []}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": [{"id": "r"}]}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": []}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": [{"id": "r"}]}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": []}}}
-{"func": "_open_requests", "in": {"sid": "s1", "state": {"sessions": {"s1": {"session_key": "s1", "token": "s1"}}}, "io": {"open_requests": {"__raise__": "RuntimeError", "message": "x"}}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.write","in":{"obj":{"x":1}},"out":{"ret":false,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_DropTransport.close","in":{},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_enable_gateway_prompts","in":{},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"},"trace":[{"ev":"environ_update","args":{"HERMES_GATEWAY_SESSION":"1","HERMES_EXEC_ASK":"1","HERMES_INTERACTIVE":"1"},"ret":{"__raise__":"RuntimeError","message":"no script for environ_update"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":null,"io":{"cancel":null}},"out":{"ret":null,"trace":[{"ev":"cancel","args":{"sid":null,"reason":"shutdown"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":"s1","io":{"cancel":null}},"out":{"ret":null,"trace":[{"ev":"cancel","args":{"sid":"s1","reason":"interrupted"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":null,"io":{"cancel":null}},"out":{"ret":null,"trace":[{"ev":"cancel","args":{"sid":null,"reason":"shutdown"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":"s1","io":{"cancel":null}},"out":{"ret":null,"trace":[{"ev":"cancel","args":{"sid":"s1","reason":"interrupted"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":null,"io":{"cancel":null}},"out":{"ret":null,"trace":[{"ev":"cancel","args":{"sid":null,"reason":"shutdown"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_clear_pending","in":{"sid":"s1","io":{"cancel":{"__raise__":"SystemExit","message":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","message":"bye"},"trace":[{"ev":"cancel","args":{"sid":"s1","reason":"interrupted"},"ret":{"__raise__":"SystemExit","message":"bye"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m0","fn":{"__fn__":"h0"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m0":{"__fn__":"h0"}},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m1","fn":{"__fn__":"h1"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m1":{"__fn__":"h1"}},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m2","fn":{"__fn__":"h2"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m2":{"__fn__":"h2"}},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m3","fn":{"__fn__":"h3"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m3":{"__fn__":"h3"}},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m4","fn":{"__fn__":"h4"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m4":{"__fn__":"h4"}},"served_profile_homes":[]}}}
+{"func":"register_method","in":{"name":"m5","fn":{"__fn__":"h5"}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{"m5":{"__fn__":"h5"}},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"a","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["a"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"b","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["b"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"c","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["c"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"d","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["d"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"e","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["e"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":"f","io":{}},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":["f"],"methods":{},"served_profile_homes":[]}}}
+{"func":"register_live_transport","in":{"transport":null},"out":{"ret":null,"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"a","io":{"forget":null}},"out":{"ret":null,"trace":[{"ev":"forget","args":{"transport":"a"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"b","io":{"forget":null}},"out":{"ret":null,"trace":[{"ev":"forget","args":{"transport":"b"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"c","io":{"forget":null}},"out":{"ret":null,"trace":[{"ev":"forget","args":{"transport":"c"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"d","io":{"forget":null}},"out":{"ret":null,"trace":[{"ev":"forget","args":{"transport":"d"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"e","io":{"forget":null}},"out":{"ret":null,"trace":[{"ev":"forget","args":{"transport":"e"},"ret":null}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"unregister_live_transport","in":{"transport":"f","io":{"forget":{"__raise__":"RuntimeError","message":"x"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"x"},"trace":[{"ev":"forget","args":{"transport":"f"},"ret":{"__raise__":"RuntimeError","message":"x"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"shell","args":{"path":"/x"},"io":{"build_tool_preview":"preview-shell"}},"out":{"ret":"preview-shell","trace":[{"ev":"build_tool_preview","args":{"name":"shell","args":{"path":"/x"},"max_len":80},"ret":"preview-shell"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"read","args":{"path":"/x"},"io":{"build_tool_preview":"preview-read"}},"out":{"ret":"preview-read","trace":[{"ev":"build_tool_preview","args":{"name":"read","args":{"path":"/x"},"max_len":80},"ret":"preview-read"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"write","args":{"path":"/x"},"io":{"build_tool_preview":"preview-write"}},"out":{"ret":"preview-write","trace":[{"ev":"build_tool_preview","args":{"name":"write","args":{"path":"/x"},"max_len":80},"ret":"preview-write"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"grep","args":{"path":"/x"},"io":{"build_tool_preview":"preview-grep"}},"out":{"ret":"preview-grep","trace":[{"ev":"build_tool_preview","args":{"name":"grep","args":{"path":"/x"},"max_len":80},"ret":"preview-grep"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"view","args":{"path":"/x"},"io":{"build_tool_preview":"preview-view"}},"out":{"ret":"preview-view","trace":[{"ev":"build_tool_preview","args":{"name":"view","args":{"path":"/x"},"max_len":80},"ret":"preview-view"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"edit","args":{"path":"/x"},"io":{"build_tool_preview":"preview-edit"}},"out":{"ret":"preview-edit","trace":[{"ev":"build_tool_preview","args":{"name":"edit","args":{"path":"/x"},"max_len":80},"ret":"preview-edit"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_tool_ctx","in":{"name":"x","args":{},"io":{"build_tool_preview":{"__raise__":"ValueError","message":"bad"}}},"out":{"ret":"","trace":[{"ev":"build_tool_preview","args":{"name":"x","args":{},"max_len":80},"ret":{"__raise__":"ValueError","message":"bad"}}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"","provider":"openai"}},"out":{"ret":"No API key configured for provider 'openai'. First message will fail.","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"k1","provider":"openai"}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"k2","provider":"openai"}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"k3","provider":"openai"}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"k4","provider":"openai"}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_credentials","in":{"agent":{"api_key":"k5","provider":"openai"}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":{},"io":{"available_personalities":["default","none"]}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":{"a":null},"io":{"available_personalities":["default","none"]}},"out":{"ret":"config.yaml has empty section(s): `a`. Remove the line(s) or set them to `{}` — empty sections silently drop nested settings.","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":{"b":null,"a":null},"io":{"available_personalities":["default","none"]}},"out":{"ret":"config.yaml has empty section(s): `a`, `b`. Remove the line(s) or set them to `{}` — empty sections silently drop nested settings.","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":{"display":{"personality":"weird"}},"io":{"available_personalities":["default","none"]}},"out":{"ret":"`display.personality: weird` does not match any built-in or `agent.personalities` entry; personality overlay will be skipped.","trace":[{"ev":"available_personalities","args":{"cfg":{"display":{"personality":"weird"}}},"ret":"default"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":{"display":{"personality":" DEFAULT "}},"io":{"available_personalities":["default","none"]}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_probe_config_health","in":{"cfg":"not-a-dict","io":{"available_personalities":["default","none"]}},"out":{"ret":"","trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"choices":["once","session","always","deny"]},"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{"smart_denied":true},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"smart_denied":true,"choices":["once","deny"]},"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{"allow_session":false},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"allow_session":false,"choices":["once","deny"]},"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{"allow_permanent":false},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"allow_permanent":false,"choices":["once","session","deny"]},"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{"choices":["once"]},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"choices":["once"]},"trace":[],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_approval_request_payload","in":{"data":{"command":"secret","description":"vault"},"io":{"redact_approval":"[redacted]"}},"out":{"ret":{"command":"[redacted]","description":"[redacted]","choices":["once","session","always","deny"]},"trace":[{"ev":"redact_approval","args":{"value":"secret"},"ret":"[redacted]"},{"ev":"redact_approval","args":{"value":"vault"},"ret":"[redacted]"}],"state":{"sessions":{},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":[]}},"out":{"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":[{"id":"r"}]}},"out":{"ret":{"id":"r"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"id":"r"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":[]}},"out":{"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":[{"id":"r"}]}},"out":{"ret":{"id":"r"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"id":"r"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":[]}},"out":{"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"__raise__":"RuntimeError","message":"script exhausted for open_requests"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}
+{"func":"_open_requests","in":{"sid":"s1","state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}}},"io":{"open_requests":{"__raise__":"RuntimeError","message":"x"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"x"},"trace":[{"ev":"open_requests","args":{"sid":"s1"},"ret":{"__raise__":"RuntimeError","message":"x"}}],"state":{"sessions":{"s1":{"session_key":"s1","token":"s1"}},"live_transports":[],"methods":{},"served_profile_homes":[]}}}

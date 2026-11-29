@@ -1,16 +1,16 @@
-{"func":"diagnose","case":"d1","fcntl_available":false}
-{"func":"diagnose","case":"d2","fcntl_available":true,"flags":0,"nonblock_flag":2048}
-{"func":"diagnose","case":"d3","fcntl_available":true,"flags":2048,"nonblock_flag":2048}
-{"func":"diagnose","case":"d4","fcntl_available":true,"flags":4096,"nonblock_flag":2048}
-{"func":"diagnose","case":"d5","fcntl_available":true,"fgetfl_error":"bad fd","nonblock_flag":2048}
-{"func":"diagnose","case":"d6","fcntl_available":false,"rcvtimeout_repr":"b'\\x00\\x00'"}
-{"func":"diagnose","case":"d7","fcntl_available":true,"flags":2048,"nonblock_flag":2048,"rcvtimeout_repr":"b'\\x01\\x00'"}
-{"func":"diagnose","case":"d8","fcntl_available":true,"fgetfl_error":"permission denied","rcvtimeout_repr":"b'\\x02\\x00'"}
-{"func":"handle","case":"h1","nonblock":false,"recovery_times":[],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=n/a (no fcntl)"}
-{"func":"handle","case":"h2","nonblock":true,"recovery_times":[],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}
-{"func":"handle","case":"h3","nonblock":true,"recovery_times":[990,995,999],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1, SO_RCVTIMEO=b'\\x00'"}
-{"func":"handle","case":"h4","nonblock":true,"recovery_times":[900,901],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}
-{"func":"handle","case":"h5","nonblock":true,"recovery_times":[999,999,999,999,999,999,999,999,999,999,999],"now":1000,"max_recoveries":10,"diag_state":"x"}
-{"func":"handle","case":"h6","nonblock":true,"recovery_times":[999,999,999,999,999,999,999,999,999,999],"now":1000,"max_recoveries":5,"diag_state":"y"}
-{"func":"handle","case":"h7","nonblock":false,"recovery_times":[1000],"now":1000,"max_recoveries":0,"diag_state":"z"}
-{"func":"handle","case":"h8","nonblock":true,"recovery_times":[941,940,939],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}
+{"func":"diagnose","out":"O_NONBLOCK=n/a (no fcntl)","case":"d1","fcntl_available":false}
+{"func":"diagnose","out":"O_NONBLOCK=0","case":"d2","fcntl_available":true,"flags":0,"nonblock_flag":2048}
+{"func":"diagnose","out":"O_NONBLOCK=1","case":"d3","fcntl_available":true,"flags":2048,"nonblock_flag":2048}
+{"func":"diagnose","out":"O_NONBLOCK=0","case":"d4","fcntl_available":true,"flags":4096,"nonblock_flag":2048}
+{"func":"diagnose","out":"F_GETFL error: bad fd","case":"d5","fcntl_available":true,"fgetfl_error":"bad fd","nonblock_flag":2048}
+{"func":"diagnose","out":"O_NONBLOCK=n/a (no fcntl), SO_RCVTIMEO=b'\\x00\\x00'","case":"d6","fcntl_available":false,"rcvtimeout_repr":"b'\\x00\\x00'"}
+{"func":"diagnose","out":"O_NONBLOCK=1, SO_RCVTIMEO=b'\\x01\\x00'","case":"d7","fcntl_available":true,"flags":2048,"nonblock_flag":2048,"rcvtimeout_repr":"b'\\x01\\x00'"}
+{"func":"diagnose","out":"F_GETFL error: permission denied, SO_RCVTIMEO=b'\\x02\\x00'","case":"d8","fcntl_available":true,"fgetfl_error":"permission denied","rcvtimeout_repr":"b'\\x02\\x00'"}
+{"func":"handle","out":{"recovered":false,"logs":["stdin EOF (peer closed)"],"recovery_times":[]},"case":"h1","nonblock":false,"recovery_times":[],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=n/a (no fcntl)"}
+{"func":"handle","out":{"recovered":true,"logs":["stdin spurious EOF (subprocess O_NONBLOCK flip), recovering: O_NONBLOCK=1"],"recovery_times":[1000]},"case":"h2","nonblock":true,"recovery_times":[],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}
+{"func":"handle","out":{"recovered":true,"logs":["stdin spurious EOF (subprocess O_NONBLOCK flip), recovering: O_NONBLOCK=1, SO_RCVTIMEO=b'\\x00'"],"recovery_times":[990,995,999,1000]},"case":"h3","nonblock":true,"recovery_times":[990,995,999],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1, SO_RCVTIMEO=b'\\x00'"}
+{"func":"handle","out":{"recovered":true,"logs":["stdin spurious EOF (subprocess O_NONBLOCK flip), recovering: O_NONBLOCK=1"],"recovery_times":[1000]},"case":"h4","nonblock":true,"recovery_times":[900,901],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}
+{"func":"handle","out":{"recovered":false,"logs":["stdin spurious-EOF recovery rate exceeded (12/min, cap 10)"],"recovery_times":[999,999,999,999,999,999,999,999,999,999,999,1000]},"case":"h5","nonblock":true,"recovery_times":[999,999,999,999,999,999,999,999,999,999,999],"now":1000,"max_recoveries":10,"diag_state":"x"}
+{"func":"handle","out":{"recovered":false,"logs":["stdin spurious-EOF recovery rate exceeded (11/min, cap 5)"],"recovery_times":[999,999,999,999,999,999,999,999,999,999,1000]},"case":"h6","nonblock":true,"recovery_times":[999,999,999,999,999,999,999,999,999,999],"now":1000,"max_recoveries":5,"diag_state":"y"}
+{"func":"handle","out":{"recovered":false,"logs":["stdin EOF (peer closed)"],"recovery_times":[1000]},"case":"h7","nonblock":false,"recovery_times":[1000],"now":1000,"max_recoveries":0,"diag_state":"z"}
+{"func":"handle","out":{"recovered":true,"logs":["stdin spurious EOF (subprocess O_NONBLOCK flip), recovering: O_NONBLOCK=1"],"recovery_times":[941,1000]},"case":"h8","nonblock":true,"recovery_times":[941,940,939],"now":1000,"max_recoveries":10,"diag_state":"O_NONBLOCK=1"}

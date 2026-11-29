@@ -1,12 +1,12 @@
-{"func": "display_language_error", "case": 1, "value": "pl", "resolved": null, "supported": ["en", "es", "fr"]}
-{"func": "display_language_error", "case": 2, "value": "en", "resolved": "en", "supported": ["en", "es"]}
-{"func": "display_language_error", "case": 3, "value": "", "resolved": "en", "supported": ["en"]}
-{"func": "display_language_error", "case": 4, "value": "  ", "resolved": null, "supported": ["en"]}
-{"func": "display_language_error", "case": 5, "value": "xx", "resolved": null, "supported": ["en", "es"]}
-{"func": "display_language_error", "case": 6, "value": "it's", "resolved": null, "supported": ["en"]}
-{"func": "display_language_error", "case": 7, "value": "back\\slash", "resolved": null, "supported": ["en"]}
-{"func": "display_language_error", "case": 8, "value": "en-US", "resolved": null, "supported": ["en", "de"]}
-{"func": "display_language_error", "case": 9, "value": null, "resolved": null, "supported": ["en"]}
-{"func": "display_language_error", "case": 10, "value": "zz", "resolved": null, "supported": []}
-{"func": "display_language_error", "case": 11, "value": "a\nb", "resolved": null, "supported": ["en"]}
-{"func": "display_language_error", "case": 12, "value": "say \"hi\"", "resolved": null, "supported": ["en", "zh"]}
+{"func":"display_language_error","out":"✗ Unknown language 'pl' for display.language. Available: en, es, fr.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":1,"value":"pl","resolved":null,"supported":["en","es","fr"]}
+{"func":"display_language_error","out":null,"case":2,"value":"en","resolved":"en","supported":["en","es"]}
+{"func":"display_language_error","out":null,"case":3,"value":"","resolved":"en","supported":["en"]}
+{"func":"display_language_error","out":null,"case":4,"value":"  ","resolved":null,"supported":["en"]}
+{"func":"display_language_error","out":"✗ Unknown language 'xx' for display.language. Available: en, es.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":5,"value":"xx","resolved":null,"supported":["en","es"]}
+{"func":"display_language_error","out":"✗ Unknown language \"it's\" for display.language. Available: en.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":6,"value":"it's","resolved":null,"supported":["en"]}
+{"func":"display_language_error","out":"✗ Unknown language 'back\\\\slash' for display.language. Available: en.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":7,"value":"back\\slash","resolved":null,"supported":["en"]}
+{"func":"display_language_error","out":"✗ Unknown language 'en-US' for display.language. Available: en, de.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":8,"value":"en-US","resolved":null,"supported":["en","de"]}
+{"func":"display_language_error","out":"✗ Unknown language None for display.language. Available: en.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":9,"value":null,"resolved":null,"supported":["en"]}
+{"func":"display_language_error","out":"✗ Unknown language 'zz' for display.language. Available: .\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":10,"value":"zz","resolved":null,"supported":[]}
+{"func":"display_language_error","out":"✗ Unknown language 'a\\nb' for display.language. Available: en.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":11,"value":"a\nb","resolved":null,"supported":["en"]}
+{"func":"display_language_error","out":"✗ Unknown language 'say \"hi\"' for display.language. Available: en, zh.\n  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.","case":12,"value":"say \"hi\"","resolved":null,"supported":["en","zh"]}

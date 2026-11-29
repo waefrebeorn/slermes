@@ -1,25 +1,25 @@
-{"case": "prepend_all", "func": "prepend_tool_paths", "managed_home": "H", "managed_bin": "H\\bin", "executable": "V\\python.exe", "home_dir": "HD", "env_path": "C:\\Windows", "store_first": false}
-{"case": "prepend_no_env", "func": "prepend_tool_paths", "managed_home": "H", "managed_bin": "H\\bin", "executable": "V\\python.exe", "home_dir": "HD", "env_path": "", "store_first": false}
-{"case": "prepend_managed_error", "func": "prepend_tool_paths", "managed_home": "H", "managed_bin": "", "managed_error": true, "executable": "V\\python.exe", "home_dir": "HD", "env_path": "C:\\Windows", "store_first": false}
-{"case": "prepend_store_first", "func": "prepend_tool_paths", "managed_home": "H", "managed_bin": "H\\bin", "executable": "V\\python.exe", "home_dir": "HD", "env_path": "C:\\Windows", "store_first": true}
-{"case": "prepend_relative_exe", "func": "prepend_tool_paths", "managed_home": "H", "managed_bin": "H\\bin", "executable": "python.exe", "home_dir": "HD", "env_path": "/usr/bin", "store_first": false}
-{"case": "run_ok_seed", "func": "run_reply", "seq": 4, "messages": [{"id": 5, "ok": true, "output": "hello world  \n", "seed": "next turn"}], "command": "/prompt hi"}
-{"case": "run_foreign_then_match", "func": "run_reply", "seq": 4, "messages": [{"id": 99, "ok": true, "output": "ignored"}, {"id": 5, "ok": true, "output": "mine"}], "command": "/x"}
-{"case": "run_seed_zero", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": true, "output": "out", "seed": 0}], "command": "/x"}
-{"case": "run_no_seed", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": true, "output": "out"}], "command": "/x"}
-{"case": "run_output_null", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": true, "output": null}], "command": "/x"}
-{"case": "run_error", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": false, "error": "boom"}], "command": "/x"}
-{"case": "run_error_missing", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": false}], "command": "/x"}
-{"case": "run_error_empty", "func": "run_reply", "seq": 1, "messages": [{"id": 2, "ok": false, "error": ""}], "command": "/x"}
-{"case": "run_exited", "func": "run_reply", "seq": 1, "exited": true, "messages": [{"id": 2, "ok": true, "output": "never"}]}
-{"case": "run_closed_pipe", "func": "run_reply", "seq": 1, "messages": [null], "stderr_tail": ["line a", "line b"]}
-{"case": "run_closed_pipe_empty_tail", "func": "run_reply", "seq": 1, "messages": [null], "stderr_tail": []}
-{"case": "run_timeout", "func": "run_reply", "seq": 1, "messages": []}
-{"case": "run_foreign_only", "func": "run_reply", "seq": 1, "messages": [{"id": 77, "ok": true, "output": "x"}]}
-{"case": "closed_no_tail", "func": "closed_pipe"}
-{"case": "closed_tail_8_of_10", "func": "closed_pipe", "stderr_tail": ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10"]}
-{"case": "closed_empty_tail", "func": "closed_pipe", "stderr_tail": []}
-{"case": "stop_posix_alive", "func": "stop_plan", "posix": true, "alive": true}
-{"case": "stop_posix_dead", "func": "stop_plan", "posix": true, "alive": false}
-{"case": "stop_nt_alive", "func": "stop_plan", "posix": false, "alive": true}
-{"case": "stop_nt_dead", "func": "stop_plan", "posix": false, "alive": false}
+{"func":"prepend_tool_paths","out":{"path":"H\\bin;V;HD\\.local\\bin;C:\\Windows","store_first":false},"case":"prepend_all","managed_home":"H","managed_bin":"H\\bin","executable":"V\\python.exe","home_dir":"HD","env_path":"C:\\Windows","store_first":false}
+{"func":"prepend_tool_paths","out":{"path":"H\\bin;V;HD\\.local\\bin","store_first":false},"case":"prepend_no_env","managed_home":"H","managed_bin":"H\\bin","executable":"V\\python.exe","home_dir":"HD","env_path":"","store_first":false}
+{"func":"prepend_tool_paths","out":{"path":"V;HD\\.local\\bin;C:\\Windows","store_first":false},"case":"prepend_managed_error","managed_home":"H","managed_bin":"","managed_error":true,"executable":"V\\python.exe","home_dir":"HD","env_path":"C:\\Windows","store_first":false}
+{"func":"prepend_tool_paths","out":{"path":"PM:H\\bin;V;HD\\.local\\bin;C:\\Windows","store_first":true},"case":"prepend_store_first","managed_home":"H","managed_bin":"H\\bin","executable":"V\\python.exe","home_dir":"HD","env_path":"C:\\Windows","store_first":true}
+{"func":"prepend_tool_paths","out":{"path":"H\\bin;.;HD\\.local\\bin;/usr/bin","store_first":false},"case":"prepend_relative_exe","managed_home":"H","managed_bin":"H\\bin","executable":"python.exe","home_dir":"HD","env_path":"/usr/bin","store_first":false}
+{"func":"run_reply","out":{"status":"ok","output":"hello world","seed":"next turn"},"case":"run_ok_seed","seq":4,"messages":[{"id":5,"ok":true,"output":"hello world  \n","seed":"next turn"}],"command":"/prompt hi"}
+{"func":"run_reply","out":{"status":"ok","output":"mine","seed":""},"case":"run_foreign_then_match","seq":4,"messages":[{"id":99,"ok":true,"output":"ignored"},{"id":5,"ok":true,"output":"mine"}],"command":"/x"}
+{"func":"run_reply","out":{"status":"ok","output":"out","seed":""},"case":"run_seed_zero","seq":1,"messages":[{"id":2,"ok":true,"output":"out","seed":0}],"command":"/x"}
+{"func":"run_reply","out":{"status":"ok","output":"out","seed":""},"case":"run_no_seed","seq":1,"messages":[{"id":2,"ok":true,"output":"out"}],"command":"/x"}
+{"func":"run_reply","out":{"status":"ok","output":"None","seed":""},"case":"run_output_null","seq":1,"messages":[{"id":2,"ok":true,"output":null}],"command":"/x"}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"boom"},"case":"run_error","seq":1,"messages":[{"id":2,"ok":false,"error":"boom"}],"command":"/x"}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker failed"},"case":"run_error_missing","seq":1,"messages":[{"id":2,"ok":false}],"command":"/x"}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":""},"case":"run_error_empty","seq":1,"messages":[{"id":2,"ok":false,"error":""}],"command":"/x"}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker exited"},"case":"run_exited","seq":1,"exited":true,"messages":[{"id":2,"ok":true,"output":"never"}]}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker closed pipe: line a\nline b"},"case":"run_closed_pipe","seq":1,"messages":[null],"stderr_tail":["line a","line b"]}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker closed pipe"},"case":"run_closed_pipe_empty_tail","seq":1,"messages":[null],"stderr_tail":[]}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker timed out"},"case":"run_timeout","seq":1,"messages":[]}
+{"func":"run_reply","out":{"status":"raised","type":"RuntimeError","message":"slash worker timed out"},"case":"run_foreign_only","seq":1,"messages":[{"id":77,"ok":true,"output":"x"}]}
+{"func":"closed_pipe","out":"slash worker closed pipe","case":"closed_no_tail"}
+{"func":"closed_pipe","out":"slash worker closed pipe: l3\nl4\nl5\nl6\nl7\nl8\nl9\nl10","case":"closed_tail_8_of_10","stderr_tail":["l1","l2","l3","l4","l5","l6","l7","l8","l9","l10"]}
+{"func":"closed_pipe","out":"slash worker closed pipe","case":"closed_empty_tail","stderr_tail":[]}
+{"func":"stop_plan","out":{"signals":["SIGTERM","SIGKILL"],"released":true},"case":"stop_posix_alive","posix":true,"alive":true}
+{"func":"stop_plan","out":{"signals":[],"released":true},"case":"stop_posix_dead","posix":true,"alive":false}
+{"func":"stop_plan","out":{"signals":["terminate","kill"],"released":false},"case":"stop_nt_alive","posix":false,"alive":true}
+{"func":"stop_plan","out":{"signals":[],"released":false},"case":"stop_nt_dead","posix":false,"alive":false}

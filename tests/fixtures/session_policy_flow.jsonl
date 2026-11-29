@@ -1,79 +1,79 @@
-{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":true}},"field":"reasoning","launched":false}}
-{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":false}},"field":"reasoning","launched":true}}
-{"func":"session_pinned","in":{"config":{},"field":"reasoning","launched":true}}
-{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":"yes"}},"field":"reasoning","launched":false}}
-{"func":"session_pinned","in":{"config":{"session_pins":[1,2]},"field":"reasoning","launched":true}}
-{"func":"created_surface","in":{"label":"gui"}}
-{"func":"created_surface","in":{"label":"cli"}}
-{"func":"created_surface","in":{"label":"tui"}}
-{"func":"created_surface","in":{"label":"acp"}}
-{"func":"created_surface","in":{"label":"tool"}}
-{"func":"created_surface","in":{"label":"oneshot"}}
-{"func":"created_surface","in":{"label":"local"}}
-{"func":"created_surface","in":{"label":"unknown"}}
-{"func":"created_surface","in":{"label":"desktop"}}
-{"func":"created_surface","in":{"label":null}}
-{"func":"profile_target","in":{"config":{"model":{"default":" gpt ","provider":"Auto"}}}}
-{"func":"profile_target","in":{"config":{"model":{"default":"claude","provider":" anthropic "}}}}
-{"func":"profile_target","in":{"config":{"model":" claude "}}}
-{"func":"profile_target","in":{"config":{"model":null}}}
-{"func":"profile_target","in":{"config":{"model":{"default":"x"}}}}
-{"func":"profile_target","in":{"config":{}}}
-{"func":"present_sections","in":{"config":{"model":"gpt","gateway":null,"agent":{"x":1}}}}
-{"func":"present_sections","in":{"config":{"model":"   ","agent":null}}}
-{"func":"present_sections","in":{"config":{"model":{"default":"z"},"providers":{"a":1}}}}
-{"func":"present_sections","in":{"config":{}}}
-{"func":"present_sections","in":{"config":{"model":"  padded  "}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"yes"}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"no"}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"ssh"}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":" Docker ","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"1"}}}
-{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"local"}}}
-{"func":"launch_skills","in":{"params":{"skills":[" a ","b"]}}}
-{"func":"launch_skills","in":{"params":{"skills":[]}}}
-{"func":"launch_skills","in":{"params":{"skills":"notalist"}}}
-{"func":"launch_skills","in":{"params":{"skills":["a"],"safe_mode":true}}}
-{"func":"launch_skills","in":{"params":{"skills":["a"],"ignore_user_config":true}}}
-{"func":"launch_skills","in":{"params":{}}}
-{"func":"launch_skills","in":{"params":{"skills":["  "]}}}
-{"func":"launch_skills","in":{"params":{"skills":["ok",5]}}}
-{"func":"valid_client_env","in":{"value":"{\"A\":\"b\"}","kind":"str"}}
-{"func":"valid_client_env","in":{"value":"{\"A\":[\"b\",\"c\"]}","kind":"list"}}
-{"func":"valid_client_env","in":{"value":"bad","kind":"str"}}
-{"func":"valid_client_env","in":{"value":"[1,2]","kind":"str"}}
-{"func":"valid_client_env","in":{"value":null,"kind":"str"}}
-{"func":"valid_client_env","in":{"value":"{\"A\":[1]}","kind":"list"}}
-{"func":"valid_client_env","in":{"value":"{\"A\":\"b\"}","kind":"list"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"C:\\Users\\x"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"/home/x"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"C:rel"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"\\Users\\x"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"\\\\server\\share"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"relative/path"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"C:/Users/x"}}
-{"func":"stored_cwd_is_absolute","in":{"cwd":"/"}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"local","platform":"desktop","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"local\",\"TERMINAL_CWD\":\"/home/x\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"acp","platform":"acp","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","edit_approval_policy":"session"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","bogus_key":1,"another":2}}}
-{"func":"restore_policy","in":{"data":{"source":"bot_room","platform":"custom","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"},"forward_policy":true}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"relative","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"   ","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","safe_mode":true,"ignore_user_config":false}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","edit_approval_policy":"session"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"[]","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"local\",\"TERMINAL_CWD\":\"/other\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":"web","config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","safe_mode":1}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","client_env_json":"{bad"}}}
-{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":null,"toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}}}
-{"func":"restore_policy","in":{"data":"notanobject"}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": " "}}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": "a  b\tc"}}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": "x\u0001yz"}}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": "   "}}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"}}}
-{"func": "restore_policy", "in": {"data": {"platform": "N=S", "cwd": "ffnpwV", "model": "Uw#", "toolsets": ["j:@rQ"], "config_json": "Ng7:PUc", "request_json": "0fI", "terminal_json": "M@q8rcmoHF1I#mAcqd3BNf/A1tjl", "source": "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a "}}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":true}},"field":"reasoning","launched":false},"out":{"ret":true,"trace":[]}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":false}},"field":"reasoning","launched":true},"out":{"ret":false,"trace":[]}}
+{"func":"session_pinned","in":{"config":{},"field":"reasoning","launched":true},"out":{"ret":true,"trace":[]}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":"yes"}},"field":"reasoning","launched":false},"out":{"ret":false,"trace":[]}}
+{"func":"session_pinned","in":{"config":{"session_pins":[1,2]},"field":"reasoning","launched":true},"out":{"ret":true,"trace":[]}}
+{"func":"created_surface","in":{"label":"gui"},"out":{"ret":"desktop","trace":[]}}
+{"func":"created_surface","in":{"label":"cli"},"out":{"ret":"cli","trace":[]}}
+{"func":"created_surface","in":{"label":"tui"},"out":{"ret":"tui","trace":[]}}
+{"func":"created_surface","in":{"label":"acp"},"out":{"ret":"acp","trace":[]}}
+{"func":"created_surface","in":{"label":"tool"},"out":{"ret":"tool","trace":[]}}
+{"func":"created_surface","in":{"label":"oneshot"},"out":{"ret":"oneshot","trace":[]}}
+{"func":"created_surface","in":{"label":"local"},"out":{"ret":null,"trace":[]}}
+{"func":"created_surface","in":{"label":"unknown"},"out":{"ret":null,"trace":[]}}
+{"func":"created_surface","in":{"label":"desktop"},"out":{"ret":"desktop","trace":[]}}
+{"func":"created_surface","in":{"label":null},"out":{"ret":null,"trace":[]}}
+{"func":"profile_target","in":{"config":{"model":{"default":" gpt ","provider":"Auto"}}},"out":{"ret":["gpt",""],"trace":[]}}
+{"func":"profile_target","in":{"config":{"model":{"default":"claude","provider":" anthropic "}}},"out":{"ret":["claude","anthropic"],"trace":[]}}
+{"func":"profile_target","in":{"config":{"model":" claude "}},"out":{"ret":["claude",""],"trace":[]}}
+{"func":"profile_target","in":{"config":{"model":null}},"out":{"ret":["",""],"trace":[]}}
+{"func":"profile_target","in":{"config":{"model":{"default":"x"}}},"out":{"ret":["x",""],"trace":[]}}
+{"func":"profile_target","in":{"config":{}},"out":{"ret":["",""],"trace":[]}}
+{"func":"present_sections","in":{"config":{"model":"gpt","gateway":null,"agent":{"x":1}}},"out":{"ret":{"model":{"default":"gpt"},"agent":{"x":1}},"trace":[]}}
+{"func":"present_sections","in":{"config":{"model":"   ","agent":null}},"out":{"ret":{"model":{}},"trace":[]}}
+{"func":"present_sections","in":{"config":{"model":{"default":"z"},"providers":{"a":1}}},"out":{"ret":{"model":{"default":"z"},"providers":{"a":1}},"trace":[]}}
+{"func":"present_sections","in":{"config":{}},"out":{"ret":{},"trace":[]}}
+{"func":"present_sections","in":{"config":{"model":"  padded  "}},"out":{"ret":{"model":{"default":"  padded  "}},"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{}},"out":{"ret":true,"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"yes"}},"out":{"ret":true,"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"no"}},"out":{"ret":false,"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"ssh"}},"out":{"ret":false,"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":" Docker ","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"1"}},"out":{"ret":true,"trace":[]}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"local"}},"out":{"ret":true,"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":[" a ","b"]}},"out":{"ret":["a","b"],"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":[]}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"must be a non-empty list of skill names"},"ret":null,"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":"notalist"}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"must be a non-empty list of skill names"},"ret":null,"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":["a"],"safe_mode":true}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"a bypass launch never reads the profile, so skills cannot be preloaded"},"ret":null,"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":["a"],"ignore_user_config":true}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"a bypass launch never reads the profile, so skills cannot be preloaded"},"ret":null,"trace":[]}}
+{"func":"launch_skills","in":{"params":{}},"out":{"ret":[],"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":["  "]}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"must be a non-empty list of skill names"},"ret":null,"trace":[]}}
+{"func":"launch_skills","in":{"params":{"skills":["ok",5]}},"out":{"refusal":{"reason":"invalid_params","field":"skills","detail":"must be a non-empty list of skill names"},"ret":null,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"{\"A\":\"b\"}","kind":"str"},"out":{"ret":true,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"{\"A\":[\"b\",\"c\"]}","kind":"list"},"out":{"ret":true,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"bad","kind":"str"},"out":{"ret":false,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"[1,2]","kind":"str"},"out":{"ret":false,"trace":[]}}
+{"func":"valid_client_env","in":{"value":null,"kind":"str"},"out":{"ret":true,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"{\"A\":[1]}","kind":"list"},"out":{"ret":false,"trace":[]}}
+{"func":"valid_client_env","in":{"value":"{\"A\":\"b\"}","kind":"list"},"out":{"ret":false,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"C:\\Users\\x"},"out":{"ret":true,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"/home/x"},"out":{"ret":true,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"C:rel"},"out":{"ret":false,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"\\Users\\x"},"out":{"ret":false,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"\\\\server\\share"},"out":{"ret":true,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"relative/path"},"out":{"ret":false,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"C:/Users/x"},"out":{"ret":true,"trace":[]}}
+{"func":"stored_cwd_is_absolute","in":{"cwd":"/"},"out":{"ret":true,"trace":[]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"ret":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"local","platform":"desktop","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"ret":{"source":"gui","platform":"desktop","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"local\",\"TERMINAL_CWD\":\"/home/x\"}"}},"out":{"ret":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"local\",\"TERMINAL_CWD\":\"/home/x\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"acp","platform":"acp","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","edit_approval_policy":"session"}},"out":{"ret":{"source":"acp","platform":"acp","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","edit_approval_policy":"session","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null},"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","bogus_key":1,"another":2}},"out":{"ret":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"log","level":30,"fmt":"restore_policy: adopting a stored receipt whose keys this build dropped: %s","args":["another, bogus_key"]},{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"bot_room","platform":"custom","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"},"forward_policy":true},"out":{"ret":{"source":"bot_room","platform":"custom","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"is_forward_policy","ret":true}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"model","detail":"the stored policy has no value for this required field"},"ret":null,"trace":[]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"relative","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"cwd","detail":"the stored working directory is missing or not absolute"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"   ","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"model","detail":"the stored model is not a model name"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","safe_mode":true,"ignore_user_config":false}},"out":{"refusal":{"reason":"storage_unavailable","field":"safe_mode","detail":"safe mode requires ignore_user_config"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","edit_approval_policy":"session"}},"out":{"refusal":{"reason":"storage_unavailable","field":"edit_approval_policy","detail":"only an acp receipt may store a non-ask edit approval policy"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"[]","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"config_json","detail":"the stored policy object is not a JSON object"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"local\",\"TERMINAL_CWD\":\"/other\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"terminal_json","detail":"TERMINAL_CWD does not match the stored cwd"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":"web","config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"refusal":{"reason":"storage_unavailable","field":"toolsets","detail":"the stored toolsets are not a list of names"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","safe_mode":1}},"out":{"refusal":{"reason":"storage_unavailable","field":"safe_mode","detail":"the stored flag is not a boolean"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":"gpt","toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","client_env_json":"{bad"}},"out":{"refusal":{"reason":"storage_unavailable","field":"client_env_json","detail":"the stored client environment map is malformed"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"source":"cli","platform":"cli","cwd":"/home/x","model":null,"toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}"}},"out":{"ret":{"source":"cli","platform":"cli","cwd":"/home/x","model":null,"toolsets":["web"],"config_json":"{}","request_json":"{}","terminal_json":"{\"TERMINAL_ENV\":\"ssh\"}","credential_ref":null,"config_secret_ref":null,"editor_mcp_json":null,"kanban_json":null,"safe_mode":false,"ignore_user_config":false,"skills_prompt":null,"coding_posture":false,"client_env_json":null,"client_env_remote":false,"client_env_rules_json":null,"edit_approval_policy":"ask"},"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":"notanobject"},"out":{"refusal":{"reason":"storage_unavailable","field":"policy","detail":"the stored policy is not an object"},"ret":null,"trace":[]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":" "}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform /N=S is not a known surface pair"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":"a  b\tc"}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform a b c/N=S is not a known surface pair"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":"x\u0001yz"}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform xyz/N=S is not a known surface pair"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":"   "}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform /N=S is not a known surface pair"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":"ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}
+{"func":"restore_policy","in":{"data":{"platform":"N=S","cwd":"ffnpwV","model":"Uw#","toolsets":["j:@rQ"],"config_json":"Ng7:PUc","request_json":"0fI","terminal_json":"M@q8rcmoHF1I#mAcqd3BNf/A1tjl","source":"a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a "}},"out":{"refusal":{"reason":"storage_unavailable","field":"source","detail":"stored source/platform a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a"},"ret":null,"trace":[{"ev":"is_forward_policy","ret":false}]}}

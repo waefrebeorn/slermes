@@ -1,25 +1,25 @@
-{"func":"broadcast_skip_reason","restart_requested":true,"restart_command_source":"cli","planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
-{"func":"broadcast_skip_reason","restart_requested":true,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
-{"func":"broadcast_skip_reason","restart_requested":true,"restart_command_source":null,"planned_takeover":true,"drain_suppressed":false,"loop_tripped":false}
-{"func":"broadcast_skip_reason","restart_requested":false,"restart_command_source":null,"planned_takeover":true,"drain_suppressed":true,"loop_tripped":true}
-{"func":"broadcast_skip_reason","restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":true,"loop_tripped":true}
-{"func":"broadcast_skip_reason","restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":true}
-{"func":"broadcast_skip_reason","restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
-{"func":"broadcast_skip_reason","restart_requested":true,"restart_command_source":"","planned_takeover":true,"drain_suppressed":false,"loop_tripped":false}
-{"func":"broadcast_skip_reason","restart_requested":false,"restart_command_source":"cli","planned_takeover":false,"drain_suppressed":false,"loop_tripped":true}
-{"func":"notice_muted_by_loop","loop_tripped":true}
-{"func":"notice_muted_by_loop","loop_tripped":false}
-{"func":"got_active_session_notice","configs":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":"7"}]}
-{"func":"got_active_session_notice","configs":[{"profile":null,"platform":"telegram","chat_id":"","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"555","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[{"profile":"default","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"555","thread_id":null}]}
-{"func":"got_active_session_notice","configs":[{"profile":"work","platform":"discord","chat_id":"guild-1","thread_id":"t9"}],"delivered":[{"profile":"other","platform":"discord","chat_id":"guild-1","thread_id":"t9"}]}
-{"func":"got_active_session_notice","configs":[{"profile":"work","platform":"telegram","chat_id":"-100200","thread_id":null}],"delivered":[{"profile":"other","platform":"telegram","chat_id":"-100200","thread_id":null}]}
-{"func":"settle_notice_debt","notice":"sent","restart_requested":false,"loop_checked":true}
-{"func":"settle_notice_debt","notice":"sent","restart_requested":true,"loop_checked":true}
-{"func":"settle_notice_debt","notice":"muted","restart_requested":false,"loop_checked":true}
-{"func":"settle_notice_debt","notice":null,"restart_requested":false,"loop_checked":true}
-{"func":"settle_notice_debt","notice":"sent","restart_requested":false,"loop_checked":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"in-chat restart","notice":null,"loop_checked":false},"restart_requested":true,"restart_command_source":"cli","planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":null,"notice":null,"loop_checked":true},"restart_requested":true,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"planned --replace takeover","notice":null,"loop_checked":false},"restart_requested":true,"restart_command_source":null,"planned_takeover":true,"drain_suppressed":false,"loop_tripped":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"planned --replace takeover","notice":null,"loop_checked":false},"restart_requested":false,"restart_command_source":null,"planned_takeover":true,"drain_suppressed":true,"loop_tripped":true}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"drain marker (suppress_notification=true)","notice":null,"loop_checked":false},"restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":true,"loop_tripped":true}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"restart loop (gateway.restart_loop_guard)","notice":"muted","loop_checked":true},"restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":true}
+{"func":"broadcast_skip_reason","out":{"skip_reason":null,"notice":null,"loop_checked":true},"restart_requested":false,"restart_command_source":null,"planned_takeover":false,"drain_suppressed":false,"loop_tripped":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"in-chat restart","notice":null,"loop_checked":false},"restart_requested":true,"restart_command_source":"","planned_takeover":true,"drain_suppressed":false,"loop_tripped":false}
+{"func":"broadcast_skip_reason","out":{"skip_reason":"restart loop (gateway.restart_loop_guard)","notice":"muted","loop_checked":true},"restart_requested":false,"restart_command_source":"cli","planned_takeover":false,"drain_suppressed":false,"loop_tripped":true}
+{"func":"notice_muted_by_loop","out":{"muted":true,"loop_checked":true},"loop_tripped":true}
+{"func":"notice_muted_by_loop","out":{"muted":false,"loop_checked":true},"loop_tripped":false}
+{"func":"got_active_session_notice","out":true,"configs":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}]}
+{"func":"got_active_session_notice","out":false,"configs":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":"7"}]}
+{"func":"got_active_session_notice","out":false,"configs":[{"profile":null,"platform":"telegram","chat_id":"","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"","thread_id":null}]}
+{"func":"got_active_session_notice","out":true,"configs":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}]}
+{"func":"got_active_session_notice","out":false,"configs":[{"profile":"work","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"555","thread_id":null}]}
+{"func":"got_active_session_notice","out":false,"configs":[],"delivered":[{"profile":null,"platform":"telegram","chat_id":"123","thread_id":null}]}
+{"func":"got_active_session_notice","out":true,"configs":[{"profile":"default","platform":"telegram","chat_id":"555","thread_id":null}],"delivered":[{"profile":null,"platform":"telegram","chat_id":"555","thread_id":null}]}
+{"func":"got_active_session_notice","out":true,"configs":[{"profile":"work","platform":"discord","chat_id":"guild-1","thread_id":"t9"}],"delivered":[{"profile":"other","platform":"discord","chat_id":"guild-1","thread_id":"t9"}]}
+{"func":"got_active_session_notice","out":true,"configs":[{"profile":"work","platform":"telegram","chat_id":"-100200","thread_id":null}],"delivered":[{"profile":"other","platform":"telegram","chat_id":"-100200","thread_id":null}]}
+{"func":"settle_notice_debt","out":{"drop_marker":false,"write_marker":true,"record_delivered":true,"loop_checked":false},"notice":"sent","restart_requested":false,"loop_checked":true}
+{"func":"settle_notice_debt","out":{"drop_marker":false,"write_marker":false,"record_delivered":true,"loop_checked":false},"notice":"sent","restart_requested":true,"loop_checked":true}
+{"func":"settle_notice_debt","out":{"drop_marker":true,"write_marker":false,"record_delivered":false,"loop_checked":false},"notice":"muted","restart_requested":false,"loop_checked":true}
+{"func":"settle_notice_debt","out":{"drop_marker":false,"write_marker":false,"record_delivered":false,"loop_checked":false},"notice":null,"restart_requested":false,"loop_checked":true}
+{"func":"settle_notice_debt","out":{"drop_marker":false,"write_marker":true,"record_delivered":false,"loop_checked":false},"notice":"sent","restart_requested":false,"loop_checked":false}

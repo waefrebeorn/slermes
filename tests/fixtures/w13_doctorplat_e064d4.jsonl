@@ -1,15 +1,15 @@
-{"func":"install_cmd","pkg":"zsh","platform":"linux","termux":false,"case":"apt on linux"}
-{"func":"install_cmd","pkg":"git","platform":"darwin","termux":false,"case":"brew on mac"}
-{"func":"install_cmd","pkg":"python","platform":"linux","termux":true,"case":"pkg on termux overrides platform"}
-{"func":"install_cmd","pkg":"","platform":"win32","termux":false,"case":"empty package apt"}
-{"func":"repair_hint","method":"nix","cmd":"nix-shell -p","nix":true,"case":"nix returns update command"}
-{"func":"repair_hint","method":"docker","cmd":"hermes update","nix":false,"case":"docker adds container note"}
-{"func":"repair_hint","method":"apt","cmd":"sudo apt upgrade","nix":false,"case":"apt plain run"}
-{"func":"repair_hint","method":"pip","cmd":"ignored","nix":false,"case":"fallback repair hint"}
-{"func":"sqlite_hint","method":"nix","cmd":"nix-update","nix":true,"case":"nix prose"}
-{"func":"sqlite_hint","method":"docker","cmd":"hermes update","nix":false,"case":"docker containers note"}
-{"func":"sqlite_hint","method":"pip","cmd":"ignored","nix":false,"case":"default update hint"}
-{"func":"tcc","dr":"","case":"empty requirement warns"}
-{"func":"tcc","dr":"designated requirement => cdhash H'abc'","case":"cdhash pinned warns"}
-{"func":"tcc","dr":"anchor apple generic and certificate 1[field.1.2.3]","case":"certificate anchored"}
-{"func":"tcc","dr":"identifier \"com.nousresearch.hermes\"","case":"identifier pinned"}
+{"func":"install_cmd","out":"sudo apt install zsh","pkg":"zsh","platform":"linux","termux":false,"case":"apt on linux"}
+{"func":"install_cmd","out":"brew install git","pkg":"git","platform":"darwin","termux":false,"case":"brew on mac"}
+{"func":"install_cmd","out":"pkg install python","pkg":"python","platform":"linux","termux":true,"case":"pkg on termux overrides platform"}
+{"func":"install_cmd","out":"sudo apt install ","pkg":"","platform":"win32","termux":false,"case":"empty package apt"}
+{"func":"repair_hint","out":"nix-shell -p","method":"nix","cmd":"nix-shell -p","nix":true,"case":"nix returns update command"}
+{"func":"repair_hint","out":"Run `hermes update`, then recreate the Hermes container","method":"docker","cmd":"hermes update","nix":false,"case":"docker adds container note"}
+{"func":"repair_hint","out":"Run `sudo apt upgrade`","method":"apt","cmd":"sudo apt upgrade","nix":false,"case":"apt plain run"}
+{"func":"repair_hint","out":"Run `hermes pm repair`, then restart Hermes","method":"pip","cmd":"ignored","nix":false,"case":"fallback repair hint"}
+{"func":"sqlite_hint","out":"(nix-update; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)","method":"nix","cmd":"nix-update","nix":true,"case":"nix prose"}
+{"func":"sqlite_hint","out":"(run `hermes update`, then recreate all Hermes containers; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)","method":"docker","cmd":"hermes update","nix":false,"case":"docker containers note"}
+{"func":"sqlite_hint","out":"(run `hermes update`; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)","method":"pip","cmd":"ignored","nix":false,"case":"default update hint"}
+{"func":"tcc","out":[["warn","macOS TCC grant check","(could not read code-signing requirement of the desktop bundle)"]],"dr":"","case":"empty requirement warns"}
+{"func":"tcc","out":[["warn","macOS TCC grants will reset after every update","the desktop bundle's designated requirement is cdhash-pinned (pre-#73681 build) — rebuilds invalidate all permission grants. Run `hermes update` to get the stable identifier-pinned signing identity, then re-grant permissions once."]],"dr":"designated requirement => cdhash H'abc'","case":"cdhash pinned warns"}
+{"func":"tcc","out":[["ok","macOS TCC signing identity is stable","(certificate-anchored DR; grants survive rebuilds)"],["info","If macOS still re-prompts for permissions (toggle shows ON): the stored grant is stale — run `tccutil reset ScreenCapture com.nousresearch.hermes` (repeat per affected service), toggle it ON in System Settings, then fully quit & relaunch Hermes once.",null]],"dr":"anchor apple generic and certificate 1[field.1.2.3]","case":"certificate anchored"}
+{"func":"tcc","out":[["ok","macOS TCC signing identity is stable","(identifier-pinned DR; grants survive rebuilds — for the strongest anchor, see `hermes desktop --setup-tcc-identity`)"],["info","If macOS still re-prompts for permissions (toggle shows ON): the stored grant is stale — run `tccutil reset ScreenCapture com.nousresearch.hermes` (repeat per affected service), toggle it ON in System Settings, then fully quit & relaunch Hermes once.",null]],"dr":"identifier \"com.nousresearch.hermes\"","case":"identifier pinned"}

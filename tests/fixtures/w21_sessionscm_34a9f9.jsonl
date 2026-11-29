@@ -1,14 +1,14 @@
-{"case":"no_file_backed_store","func":"run","mode":"delete","db":null,"store_location":null}
-{"case":"store_location_fallback","func":"run","mode":"wal","db":"","store_location":"fallback.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"wal"},"configured":"wal"}
-{"case":"database_missing","func":"run","mode":"delete","db":"missing.db","db_exists":false,"admin":"ok"}
-{"case":"admin_none","func":"run","mode":"delete","db":"sessions.db","db_exists":true,"admin":"none"}
-{"case":"admin_unsupported","func":"run","mode":"delete","db":"sessions.db","db_exists":true,"admin":"unsupported"}
-{"case":"persistence_error","func":"run","mode":"delete","db":"sessions.db","db_exists":true,"admin":"ok","error":"database is locked"}
-{"case":"flip_with_config_note","func":"run","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":"delete"}
-{"case":"flip_config_already_target","func":"run","mode":"delete","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"delete"},"configured":"delete"}
-{"case":"already_set_no_note","func":"run","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"wal"},"configured":"delete"}
-{"case":"flip_configured_null","func":"run","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":null}
-{"case":"mode_numeric_already","func":"run","mode":3,"db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":3,"after":3},"configured":3}
-{"case":"mode_null_already","func":"run","mode":null,"db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":null,"after":null},"configured":"wal"}
-{"case":"error_empty_is_no_raise","func":"run","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","error":""}
-{"case":"db_wins_over_store_location","func":"run","mode":"wal","db":"other.db","store_location":"fallback.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":"wal"}
+{"func":"run","out":{"code":1,"lines":["✗ Setting the journal mode needs a file-backed session store; this profile's store has no file."]},"case":"no_file_backed_store","mode":"delete","db":null,"store_location":null}
+{"func":"run","out":{"code":0,"lines":["✓ fallback.db is already journal_mode=wal."]},"case":"store_location_fallback","mode":"wal","db":"","store_location":"fallback.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"wal"},"configured":"wal"}
+{"func":"run","out":{"code":1,"lines":["No database at missing.db (nothing to convert)."]},"case":"database_missing","mode":"delete","db":"missing.db","db_exists":false,"admin":"ok"}
+{"func":"run","out":{"code":1,"lines":["No database at sessions.db (nothing to convert)."]},"case":"admin_none","mode":"delete","db":"sessions.db","db_exists":true,"admin":"none"}
+{"func":"run","out":{"code":1,"lines":["No database at sessions.db (nothing to convert)."]},"case":"admin_unsupported","mode":"delete","db":"sessions.db","db_exists":true,"admin":"unsupported"}
+{"func":"run","out":{"code":1,"lines":["✗ database is locked"]},"case":"persistence_error","mode":"delete","db":"sessions.db","db_exists":true,"admin":"ok","error":"database is locked"}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db: journal_mode delete → wal (header verified).","  Note: config.yaml has database.journal_mode: delete — the next open would switch the file back. Set `database.journal_mode: wal` in config.yaml to keep it."]},"case":"flip_with_config_note","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":"delete"}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db: journal_mode wal → delete (header verified)."]},"case":"flip_config_already_target","mode":"delete","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"delete"},"configured":"delete"}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db is already journal_mode=wal."]},"case":"already_set_no_note","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"wal","after":"wal"},"configured":"delete"}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db: journal_mode delete → wal (header verified).","  Note: config.yaml has database.journal_mode: None — the next open would switch the file back. Set `database.journal_mode: wal` in config.yaml to keep it."]},"case":"flip_configured_null","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":null}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db is already journal_mode=3."]},"case":"mode_numeric_already","mode":3,"db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":3,"after":3},"configured":3}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db is already journal_mode=None."]},"case":"mode_null_already","mode":null,"db":"sessions.db","db_exists":true,"admin":"ok","result":{"current":null,"after":null},"configured":"wal"}
+{"func":"run","out":{"code":0,"lines":["✓ sessions.db is already journal_mode=wal."]},"case":"error_empty_is_no_raise","mode":"wal","db":"sessions.db","db_exists":true,"admin":"ok","error":""}
+{"func":"run","out":{"code":0,"lines":["✓ other.db: journal_mode delete → wal (header verified)."]},"case":"db_wins_over_store_location","mode":"wal","db":"other.db","store_location":"fallback.db","db_exists":true,"admin":"ok","result":{"current":"delete","after":"wal"},"configured":"wal"}

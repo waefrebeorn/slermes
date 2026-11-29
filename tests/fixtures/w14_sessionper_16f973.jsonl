@@ -1,14 +1,14 @@
-{"func": "chat_labels_meta_key", "platform": "discord", "scope_id": "123", "chat_id": "456"}
-{"func": "chat_labels_meta_key", "platform": "telegram", "scope_id": null, "chat_id": "c1"}
-{"func": "chat_labels_meta_key", "platform": "slack", "scope_id": "", "chat_id": "c2"}
-{"func": "chat_labels_meta_key", "platform": "web", "scope_id": "w", "chat_id": ""}
-{"func": "chat_labels_meta_key", "platform": true, "scope_id": "s", "chat_id": "c"}
-{"func": "chat_labels_meta_key", "platform": null, "scope_id": null, "chat_id": null}
-{"func": "chat_labels_meta_key", "platform": "whatsapp", "scope_id": 0, "chat_id": "chat-é"}
-{"func": "chat_labels_meta_key", "platform": "signal", "scope_id": "s:1", "chat_id": "c:2"}
-{"func": "is_live_system_guard", "exc_type": "RuntimeError", "exc_message": "live-system guard: stop"}
-{"func": "is_live_system_guard", "exc_type": "RuntimeError", "exc_message": "ordinary failure"}
-{"func": "is_live_system_guard", "exc_type": "ValueError", "exc_message": "live-system guard"}
-{"func": "is_live_system_guard", "exc_type": "RuntimeError", "exc_message": ""}
-{"func": "is_live_system_guard", "exc_type": "Exception", "exc_message": "live-system guard"}
-{"func": "is_live_system_guard", "exc_type": "TypeError", "exc_message": "prefix live-system guard suffix"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:discord:123:456","platform":"discord","scope_id":"123","chat_id":"456"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:telegram::c1","platform":"telegram","scope_id":null,"chat_id":"c1"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:slack::c2","platform":"slack","scope_id":"","chat_id":"c2"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:web:w:","platform":"web","scope_id":"w","chat_id":""}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:True:s:c","platform":true,"scope_id":"s","chat_id":"c"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:None::None","platform":null,"scope_id":null,"chat_id":null}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:whatsapp::chat-é","platform":"whatsapp","scope_id":0,"chat_id":"chat-é"}
+{"func":"chat_labels_meta_key","out":"gateway_chat_labels:signal:s:1:c:2","platform":"signal","scope_id":"s:1","chat_id":"c:2"}
+{"func":"is_live_system_guard","out":true,"exc_type":"RuntimeError","exc_message":"live-system guard: stop"}
+{"func":"is_live_system_guard","out":false,"exc_type":"RuntimeError","exc_message":"ordinary failure"}
+{"func":"is_live_system_guard","out":false,"exc_type":"ValueError","exc_message":"live-system guard"}
+{"func":"is_live_system_guard","out":false,"exc_type":"RuntimeError","exc_message":""}
+{"func":"is_live_system_guard","out":false,"exc_type":"Exception","exc_message":"live-system guard"}
+{"func":"is_live_system_guard","out":false,"exc_type":"TypeError","exc_message":"prefix live-system guard suffix"}

@@ -1,19 +1,19 @@
-{"case": 1, "func": "latest_display", "messages": []}
-{"case": 2, "func": "latest_display", "messages": [{"role": "user", "display_kind": "internal_notification"}, {"role": "assistant"}]}
-{"case": 3, "func": "latest_display", "messages": [{"role": "user"}, {"role": "user", "display_kind": "process_complete"}]}
-{"case": 4, "func": "latest_display", "messages": [{"role": "tool"}, {"role": "assistant"}]}
-{"case": 5, "func": "latest_display", "messages": [{"role": "user", "display_kind": null}]}
-{"case": 6, "func": "machinery_quiet", "messages": [{"role": "user", "display_kind": "process_complete"}]}
-{"case": 7, "func": "machinery_quiet", "messages": [{"role": "tool"}, {"role": "user", "display_kind": "process_complete"}]}
-{"case": 8, "func": "machinery_quiet", "messages": [{"role": "assistant"}, {"role": "user", "display_kind": "internal_notification"}]}
-{"case": 9, "func": "machinery_quiet", "messages": [{"role": "user", "display_kind": "process_complete"}, {"role": "tool"}]}
-{"case": 10, "func": "machinery_quiet", "messages": [{"role": "user", "display_kind": "other"}]}
-{"case": 11, "func": "machinery_quiet", "messages": []}
-{"case": 12, "func": "machinery_quiet", "messages": [{"role": "user", "display_kind": "async_delegation_complete"}]}
-{"case": 13, "func": "retry_hint", "hint": "HINT", "api_messages": [{"role": "user", "content": "hello"}]}
-{"case": 14, "func": "retry_hint", "hint": "HINT", "api_messages": [{"role": "assistant", "content": "x"}]}
-{"case": 15, "func": "retry_hint", "hint": "", "api_messages": [{"role": "user", "content": "x"}]}
-{"case": 16, "func": "retry_hint", "hint": "HINT", "api_messages": []}
-{"case": 17, "func": "retry_hint", "hint": "HINT", "api_messages": [{"role": "tool", "content": null}]}
-{"case": 18, "func": "retry_hint", "hint": "HINT", "api_messages": [{"role": "user", "content": [{"type": "text", "text": "x"}]}]}
-{"case": 19, "func": "retry_hint", "hint": "HINT", "api_messages": [{"role": "user", "content": "hello", "extra": "keep"}]}
+{"func":"latest_display","out":null,"case":1,"messages":[]}
+{"func":"latest_display","out":"internal_notification","case":2,"messages":[{"role":"user","display_kind":"internal_notification"},{"role":"assistant"}]}
+{"func":"latest_display","out":"process_complete","case":3,"messages":[{"role":"user"},{"role":"user","display_kind":"process_complete"}]}
+{"func":"latest_display","out":null,"case":4,"messages":[{"role":"tool"},{"role":"assistant"}]}
+{"func":"latest_display","out":null,"case":5,"messages":[{"role":"user","display_kind":null}]}
+{"func":"machinery_quiet","out":true,"case":6,"messages":[{"role":"user","display_kind":"process_complete"}]}
+{"func":"machinery_quiet","out":true,"case":7,"messages":[{"role":"tool"},{"role":"user","display_kind":"process_complete"}]}
+{"func":"machinery_quiet","out":true,"case":8,"messages":[{"role":"assistant"},{"role":"user","display_kind":"internal_notification"}]}
+{"func":"machinery_quiet","out":false,"case":9,"messages":[{"role":"user","display_kind":"process_complete"},{"role":"tool"}]}
+{"func":"machinery_quiet","out":false,"case":10,"messages":[{"role":"user","display_kind":"other"}]}
+{"func":"machinery_quiet","out":false,"case":11,"messages":[]}
+{"func":"machinery_quiet","out":true,"case":12,"messages":[{"role":"user","display_kind":"async_delegation_complete"}]}
+{"func":"retry_hint","out":{"messages":[{"role":"user","content":"hello\n\nHINT"}],"suffix":"\n\nHINT"},"case":13,"hint":"HINT","api_messages":[{"role":"user","content":"hello"}]}
+{"func":"retry_hint","out":{"messages":[{"role":"assistant","content":"x"}],"suffix":""},"case":14,"hint":"HINT","api_messages":[{"role":"assistant","content":"x"}]}
+{"func":"retry_hint","out":{"messages":[{"role":"user","content":"x"}],"suffix":""},"case":15,"hint":"","api_messages":[{"role":"user","content":"x"}]}
+{"func":"retry_hint","out":{"messages":[],"suffix":""},"case":16,"hint":"HINT","api_messages":[]}
+{"func":"retry_hint","out":{"messages":[{"role":"tool","content":"\n\nHINT"}],"suffix":"\n\nHINT"},"case":17,"hint":"HINT","api_messages":[{"role":"tool","content":null}]}
+{"func":"retry_hint","out":{"messages":[{"role":"user","content":[{"type":"text","text":"x"},{"type":"text","text":"\n\nHINT"}]}],"suffix":"\n\nHINT"},"case":18,"hint":"HINT","api_messages":[{"role":"user","content":[{"type":"text","text":"x"}]}]}
+{"func":"retry_hint","out":{"messages":[{"role":"user","content":"hello\n\nHINT","extra":"keep"}],"suffix":"\n\nHINT"},"case":19,"hint":"HINT","api_messages":[{"role":"user","content":"hello","extra":"keep"}]}

@@ -1,23 +1,23 @@
-{"func":"parse_room_deliver_token","part":"room:abc"}
-{"func":"parse_room_deliver_token","part":"  ROOM:AbC@prof1  "}
-{"func":"parse_room_deliver_token","part":"room:a.b_c:12@d-3"}
-{"func":"parse_room_deliver_token","part":"room:"}
-{"func":"parse_room_deliver_token","part":"room:@prof"}
-{"func":"parse_room_deliver_token","part":"http:abc"}
-{"func":"parse_room_deliver_token","part":null}
-{"func":"parse_room_deliver_token","part":""}
-{"func":"parse_room_deliver_token","part":"   "}
-{"func":"parse_room_deliver_token","part":"room:abc@"}
-{"func":"parse_room_deliver_token","part":"room:-bad"}
-{"func":"parse_room_deliver_token","part":"room:a@b@c"}
-{"func":"parse_room_deliver_token","part":"room:9x"}
-{"func":"resolve_room_target","job":{"id":"j1"},"address":"abc@prof"}
-{"func":"resolve_room_target","job":{"id":"j2"},"address":""}
-{"func":"resolve_room_target","job":{},"address":null}
-{"func":"resolve_room_target","job":{},"address":0}
-{"func":"resolve_room_target","job":{},"address":false}
-{"func":"resolve_room_target","job":{},"address":42}
-{"func":"profile_hint","room_id":"abc","profile":"beta"}
-{"func":"profile_hint","room_id":"abc","profile":null}
-{"func":"profile_hint","room_id":"main~2","profile":""}
-{"func":"profile_hint","room_id":"r1","profile":7}
+{"func":"parse_room_deliver_token","out":"abc","part":"room:abc"}
+{"func":"parse_room_deliver_token","out":"AbC@prof1","part":"  ROOM:AbC@prof1  "}
+{"func":"parse_room_deliver_token","out":"a.b_c:12@d-3","part":"room:a.b_c:12@d-3"}
+{"func":"parse_room_deliver_token","out":"","part":"room:"}
+{"func":"parse_room_deliver_token","out":"","part":"room:@prof"}
+{"func":"parse_room_deliver_token","out":null,"part":"http:abc"}
+{"func":"parse_room_deliver_token","out":null,"part":null}
+{"func":"parse_room_deliver_token","out":null,"part":""}
+{"func":"parse_room_deliver_token","out":null,"part":"   "}
+{"func":"parse_room_deliver_token","out":"","part":"room:abc@"}
+{"func":"parse_room_deliver_token","out":"","part":"room:-bad"}
+{"func":"parse_room_deliver_token","out":"","part":"room:a@b@c"}
+{"func":"parse_room_deliver_token","out":"9x","part":"room:9x"}
+{"func":"resolve_room_target","out":{"platform":"room","chat_id":"abc@prof","thread_id":null},"job":{"id":"j1"},"address":"abc@prof"}
+{"func":"resolve_room_target","out":null,"job":{"id":"j2"},"address":""}
+{"func":"resolve_room_target","out":null,"job":{},"address":null}
+{"func":"resolve_room_target","out":null,"job":{},"address":0}
+{"func":"resolve_room_target","out":null,"job":{},"address":false}
+{"func":"resolve_room_target","out":{"platform":"room","chat_id":42,"thread_id":null},"job":{},"address":42}
+{"func":"profile_hint","out":"@beta does not host it. If a profile's gateway hosts this room, deliver to room:abc@<that profile> (Room settings shows the exact target).","room_id":"abc","profile":"beta"}
+{"func":"profile_hint","out":"If a profile's gateway hosts this room, deliver to room:abc@<that profile> (Room settings shows the exact target).","room_id":"abc","profile":null}
+{"func":"profile_hint","out":"If a profile's gateway hosts this room, deliver to room:main~2@<that profile> (Room settings shows the exact target).","room_id":"main~2","profile":""}
+{"func":"profile_hint","out":"@7 does not host it. If a profile's gateway hosts this room, deliver to room:r1@<that profile> (Room settings shows the exact target).","room_id":"r1","profile":7}

@@ -1,12 +1,12 @@
-{"func":"make_writable","error":"PermissionError","path":"/home/u/profiles/a","case":"perm nested path"}
-{"func":"make_writable","error":"PermissionError","path":"profile","case":"perm no parent"}
-{"func":"make_writable","error":"PermissionError","path":"","case":"perm empty path"}
-{"func":"make_writable","error":"PermissionError","path":"/","case":"perm root path"}
-{"func":"make_writable","error":"PermissionError","path":"a/b","as_tuple":true,"case":"perm tuple form"}
-{"func":"make_writable","error":"FileNotFoundError","path":"a/b","case":"non-perm reraise"}
-{"func":"make_writable","error":"RuntimeError","path":"a/b","as_tuple":true,"case":"non-perm tuple reraise"}
-{"func":"retry","rmtree_ok":[true],"exists":[],"case":"first try success"}
-{"func":"retry","rmtree_ok":[false,true],"exists":[true],"case":"second try success"}
-{"func":"retry","rmtree_ok":[false,false,false],"exists":[true,true,true],"case":"all attempts fail raised"}
-{"func":"retry","rmtree_ok":[false],"exists":[false],"case":"gone mid retry"}
-{"func":"retry","rmtree_ok":[false,false,true],"exists":[true,true],"case":"third try success"}
+{"func":"make_writable","out":{"reraise":false,"call_func":true,"chmod":["/home/u/profiles/a","/home/u/profiles"]},"error":"PermissionError","path":"/home/u/profiles/a","case":"perm nested path"}
+{"func":"make_writable","out":{"reraise":false,"call_func":true,"chmod":["profile"]},"error":"PermissionError","path":"profile","case":"perm no parent"}
+{"func":"make_writable","out":{"reraise":false,"call_func":true,"chmod":[]},"error":"PermissionError","path":"","case":"perm empty path"}
+{"func":"make_writable","out":{"reraise":false,"call_func":true,"chmod":["/","/"]},"error":"PermissionError","path":"/","case":"perm root path"}
+{"func":"make_writable","out":{"reraise":false,"call_func":true,"chmod":["a/b","a"]},"error":"PermissionError","path":"a/b","as_tuple":true,"case":"perm tuple form"}
+{"func":"make_writable","out":{"reraise":true,"call_func":false,"chmod":[]},"error":"FileNotFoundError","path":"a/b","case":"non-perm reraise"}
+{"func":"make_writable","out":{"reraise":true,"call_func":false,"chmod":[]},"error":"RuntimeError","path":"a/b","as_tuple":true,"case":"non-perm tuple reraise"}
+{"func":"retry","out":{"result":"success","rmtree_calls":1,"exists_calls":0,"sleeps":0},"rmtree_ok":[true],"exists":[],"case":"first try success"}
+{"func":"retry","out":{"result":"success","rmtree_calls":2,"exists_calls":1,"sleeps":1},"rmtree_ok":[false,true],"exists":[true],"case":"second try success"}
+{"func":"retry","out":{"result":"raised","rmtree_calls":3,"exists_calls":3,"sleeps":2},"rmtree_ok":[false,false,false],"exists":[true,true,true],"case":"all attempts fail raised"}
+{"func":"retry","out":{"result":"gone","rmtree_calls":1,"exists_calls":1,"sleeps":0},"rmtree_ok":[false],"exists":[false],"case":"gone mid retry"}
+{"func":"retry","out":{"result":"success","rmtree_calls":3,"exists_calls":2,"sleeps":2},"rmtree_ok":[false,false,true],"exists":[true,true],"case":"third try success"}

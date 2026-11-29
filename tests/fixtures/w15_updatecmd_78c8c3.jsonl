@@ -1,12 +1,12 @@
-{"case": "ref-origin-main", "func": "tracking_refspec", "remote": "origin", "branch": "main"}
-{"case": "ref-upstream-release", "func": "tracking_refspec", "remote": "upstream", "branch": "release/1.2"}
-{"case": "ref-empty", "func": "tracking_refspec", "remote": "", "branch": ""}
-{"case": "ref-feature-slash", "func": "tracking_refspec", "remote": "fork", "branch": "feat/x/y"}
-{"case": "shallow-true", "func": "is_shallow_repository", "git_stdout": "true\n"}
-{"case": "shallow-false", "func": "is_shallow_repository", "git_stdout": "false\n"}
-{"case": "shallow-space", "func": "is_shallow_repository", "git_stdout": "  true  "}
-{"case": "shallow-crlf", "func": "is_shallow_repository", "git_stdout": "true\r\n"}
-{"case": "shallow-empty", "func": "is_shallow_repository", "git_stdout": ""}
-{"case": "exists-0", "func": "compare_ref_exists", "returncode": "0"}
-{"case": "exists-128", "func": "compare_ref_exists", "returncode": "128"}
-{"case": "exists-neg", "func": "compare_ref_exists", "returncode": "-1"}
+{"func":"tracking_refspec","out":"+refs/heads/main:refs/remotes/origin/main","case":"ref-origin-main","remote":"origin","branch":"main"}
+{"func":"tracking_refspec","out":"+refs/heads/release/1.2:refs/remotes/upstream/release/1.2","case":"ref-upstream-release","remote":"upstream","branch":"release/1.2"}
+{"func":"tracking_refspec","out":"+refs/heads/:refs/remotes//","case":"ref-empty","remote":"","branch":""}
+{"func":"tracking_refspec","out":"+refs/heads/feat/x/y:refs/remotes/fork/feat/x/y","case":"ref-feature-slash","remote":"fork","branch":"feat/x/y"}
+{"func":"is_shallow_repository","out":true,"case":"shallow-true","git_stdout":"true\n"}
+{"func":"is_shallow_repository","out":false,"case":"shallow-false","git_stdout":"false\n"}
+{"func":"is_shallow_repository","out":true,"case":"shallow-space","git_stdout":"  true  "}
+{"func":"is_shallow_repository","out":true,"case":"shallow-crlf","git_stdout":"true\r\n"}
+{"func":"is_shallow_repository","out":false,"case":"shallow-empty","git_stdout":""}
+{"func":"compare_ref_exists","out":true,"case":"exists-0","returncode":"0"}
+{"func":"compare_ref_exists","out":false,"case":"exists-128","returncode":"128"}
+{"func":"compare_ref_exists","out":false,"case":"exists-neg","returncode":"-1"}

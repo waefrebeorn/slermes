@@ -1,17 +1,17 @@
-{"func": "validate_title", "title": "Hello World"}
-{"func": "validate_title", "title": "  Hello   World  "}
-{"func": "validate_title", "title": "a\tb\nc\rd"}
-{"func": "validate_title", "title": "   "}
-{"func": "validate_title", "title": ""}
-{"func": "validate_title", "title": null}
-{"func": "validate_title", "title": 5}
-{"func": "validate_title", "title": true}
-{"func": "validate_title", "title": ["x"]}
-{"func": "validate_title", "title": "a\u0001bc"}
-{"func": "validate_title", "title": "a​b‮c"}
-{"func": "validate_title", "title": "café   menu"}
-{"func": "validate_title", "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func": "validate_title", "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func": "validate_title", "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
-{"func": "validate_title", "title": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"}
-{"func": "validate_title", "title": "title with breaks"}
+{"func":"validate_title","out":{"ok":true,"title":"Hello World"},"title":"Hello World"}
+{"func":"validate_title","out":{"ok":true,"title":"Hello World"},"title":"  Hello   World  "}
+{"func":"validate_title","out":{"ok":true,"title":"a b c d"},"title":"a\tb\nc\rd"}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"   "}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":""}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":null}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":5}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":true}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":["x"]}
+{"func":"validate_title","out":{"ok":true,"title":"abc"},"title":"a\u0001bc"}
+{"func":"validate_title","out":{"ok":true,"title":"abc"},"title":"a​b‮c"}
+{"func":"validate_title","out":{"ok":true,"title":"café menu"},"title":"café   menu"}
+{"func":"validate_title","out":{"ok":true,"title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+{"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"}
+{"func":"validate_title","out":{"ok":true,"title":"titlewithbreaks"},"title":"title\nwith\nbreaks"}

@@ -1,14 +1,14 @@
-{"func":"env","description":"d","prompt":"p","keys":{"foo":"bar","n":null,"flag":true}}
-{"func":"env","description":"only","prompt":"defaults"}
-{"func":"env","description":"é","prompt":"ü","keys":{"k":"v"}}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"P key","prompt":"P key"}
-{"func":"category","category":"tool","password_default":true,"advanced_default":false,"description":"T key","prompt":"T key"}
-{"func":"category","category":"setting","password_default":null,"advanced_default":false,"description":"S","prompt":"S"}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"url":"http://x","help":"h","tools":"t"}}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"url":null}}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"password":false}}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"password":null}}
-{"func":"category","category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"advanced":false}}
-{"func":"base_url","name":"OPENAI"}
-{"func":"base_url","name":"ANTHROPIC","prompt_name":"Anthropic"}
-{"func":"base_url","name":""}
+{"func":"env","out":{"description":"d","prompt":"p","foo":"bar","n":null,"flag":true},"description":"d","prompt":"p","keys":{"foo":"bar","n":null,"flag":true}}
+{"func":"env","out":{"description":"only","prompt":"defaults"},"description":"only","prompt":"defaults"}
+{"func":"env","out":{"description":"é","prompt":"ü","k":"v"},"description":"é","prompt":"ü","keys":{"k":"v"}}
+{"func":"category","out":{"description":"P key","prompt":"P key","password":true,"category":"provider","advanced":true},"category":"provider","password_default":true,"advanced_default":true,"description":"P key","prompt":"P key"}
+{"func":"category","out":{"description":"T key","prompt":"T key","password":true,"category":"tool"},"category":"tool","password_default":true,"advanced_default":false,"description":"T key","prompt":"T key"}
+{"func":"category","out":{"description":"S","prompt":"S","category":"setting"},"category":"setting","password_default":null,"advanced_default":false,"description":"S","prompt":"S"}
+{"func":"category","out":{"description":"d","prompt":"p","help":"h","url":"http://x","tools":"t","password":true,"category":"provider","advanced":true},"category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"url":"http://x","help":"h","tools":"t"}}
+{"func":"category","out":{"description":"d","prompt":"p","url":null,"password":true,"category":"provider","advanced":true},"category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"url":null}}
+{"func":"category","out":{"description":"d","prompt":"p","password":false,"category":"provider","advanced":true},"category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"password":false}}
+{"func":"category","out":{"description":"d","prompt":"p","category":"provider","advanced":true},"category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"password":null}}
+{"func":"category","out":{"description":"d","prompt":"p","password":true,"category":"provider"},"category":"provider","password_default":true,"advanced_default":true,"description":"d","prompt":"p","opts":{"advanced":false}}
+{"func":"base_url","out":{"description":"OPENAI base URL override","prompt":"OPENAI base URL (leave empty for default)","url":null,"password":false,"category":"provider","advanced":true},"name":"OPENAI"}
+{"func":"base_url","out":{"description":"ANTHROPIC base URL override","prompt":"Anthropic base URL (leave empty for default)","url":null,"password":false,"category":"provider","advanced":true},"name":"ANTHROPIC","prompt_name":"Anthropic"}
+{"func":"base_url","out":{"description":" base URL override","prompt":" base URL (leave empty for default)","url":null,"password":false,"category":"provider","advanced":true},"name":""}

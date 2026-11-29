@@ -1,44 +1,44 @@
-{"func": "rejected_init", "in": {"result_json": ""}}
-{"func": "rejected_init", "in": {"result_json": "{\"output\": \"ok\", \"exit_code\": 0, \"status\": \"success\"}"}}
-{"func": "rejected_init", "in": {"result_json": "{\"error\": \"denied: command not allowed\"}"}}
-{"func": "rejected_init", "in": {"result_json": "quote \" and backslash \\ inside"}}
-{"func": "rejected_init", "in": {"result_json": "unicode: café ☃ 中文"}}
-{"func": "rejected_init", "in": {"result_json": "line1\nline2\ttab"}}
-{"func": "rejected_init", "in": {"result_json": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "Exception"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "BaseException"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "_Rejected"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "ValueError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "OSError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "FileNotFoundError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "TypeError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "KeyboardInterrupt"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "SystemExit"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "GeneratorExit"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "ExceptionGroup"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "BaseExceptionGroup"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "CancelledError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "Warning"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "UnicodeEncodeError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "NotImplementedError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "UnboundLocalError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "WindowsError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "EnvironmentError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "IOError"}}
-{"func": "isinstance", "in": {"result_json": "rj", "kind": "__NotAnExc__"}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["BaseException", "Exception", "SystemExit", "KeyboardInterrupt", "GeneratorExit", "CancelledError", "BaseExceptionGroup", "ExceptionGroup", "TypeError", "ValueError", "AttributeError", "NameError", "LookupError", "ArithmeticError", "OSError", "EnvironmentError", "IOError", "WindowsError", "StopIteration", "StopAsyncIteration", "AssertionError", "SyntaxError", "SystemError", "ImportError", "Warning", "RuntimeError", "MemoryError", "BufferError", "EOFError", "ReferenceError", "_IncompleteInputError", "PythonFinalizationError", "NotImplementedError", "RecursionError", "UnboundLocalError", "UnicodeError", "UnicodeEncodeError", "UnicodeDecodeError", "UnicodeTranslateError", "IndexError", "KeyError", "ZeroDivisionError", "OverflowError", "FloatingPointError", "FileNotFoundError", "PermissionError", "IsADirectoryError", "NotADirectoryError", "InterruptedError", "TimeoutError", "ConnectionError", "ProcessLookupError", "FileExistsError", "ChildProcessError", "BlockingIOError", "BrokenPipeError", "ConnectionAbortedError", "ConnectionRefusedError", "ConnectionResetError", "ModuleNotFoundError", "IndentationError", "TabError", "UserWarning", "DeprecationWarning", "PendingDeprecationWarning", "SyntaxWarning", "RuntimeWarning", "FutureWarning", "ImportWarning", "UnicodeWarning", "BytesWarning", "ResourceWarning", "EncodingWarning", "_Rejected"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["BaseException", "Exception", "_Rejected", "ValueError", "OSError"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["SystemExit", "KeyboardInterrupt", "GeneratorExit", "CancelledError", "BaseExceptionGroup"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["FileNotFoundError", "PermissionError", "ConnectionError", "BrokenPipeError", "TabError"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["Warning", "UserWarning", "DeprecationWarning", "EncodingWarning", "ResourceWarning"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": ["__NotAnExc__", "Exception", "BaseException", "ValueError", "_Rejected"]}}
-{"func": "hierarchy", "in": {"result_json": "rj", "names": []}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["Exception"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["ValueError", "Exception", "BaseException"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["ValueError", "TypeError", "OSError"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["_Rejected", "Exception"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["BaseException", "Exception"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["KeyboardInterrupt", "SystemExit", "GeneratorExit"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["__NotAnExc__", "FileNotFoundError", "Exception", "ValueError"]}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": []}}
-{"func": "catch_dispatch", "in": {"result_json": "{\"error\":\"denied\"}", "clauses": ["RuntimeError", "ValueError", "TypeError"]}}
+{"func":"rejected_init","in":{"result_json":""},"out":{"ret":{"args":[""],"str":"","result_json":""},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"{\"output\": \"ok\", \"exit_code\": 0, \"status\": \"success\"}"},"out":{"ret":{"args":["{\"output\": \"ok\", \"exit_code\": 0, \"status\": \"success\"}"],"str":"{\"output\": \"ok\", \"exit_code\": 0, \"status\": \"success\"}","result_json":"{\"output\": \"ok\", \"exit_code\": 0, \"status\": \"success\"}"},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"{\"error\": \"denied: command not allowed\"}"},"out":{"ret":{"args":["{\"error\": \"denied: command not allowed\"}"],"str":"{\"error\": \"denied: command not allowed\"}","result_json":"{\"error\": \"denied: command not allowed\"}"},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"quote \" and backslash \\ inside"},"out":{"ret":{"args":["quote \" and backslash \\ inside"],"str":"quote \" and backslash \\ inside","result_json":"quote \" and backslash \\ inside"},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"unicode: café ☃ 中文"},"out":{"ret":{"args":["unicode: café ☃ 中文"],"str":"unicode: café ☃ 中文","result_json":"unicode: café ☃ 中文"},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"line1\nline2\ttab"},"out":{"ret":{"args":["line1\nline2\ttab"],"str":"line1\nline2\ttab","result_json":"line1\nline2\ttab"},"trace":[]}}
+{"func":"rejected_init","in":{"result_json":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"out":{"ret":{"args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],"str":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","result_json":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"Exception"},"out":{"ret":true,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"BaseException"},"out":{"ret":true,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"_Rejected"},"out":{"ret":true,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"ValueError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"OSError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"FileNotFoundError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"TypeError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"KeyboardInterrupt"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"SystemExit"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"GeneratorExit"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"ExceptionGroup"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"BaseExceptionGroup"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"CancelledError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"Warning"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"UnicodeEncodeError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"NotImplementedError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"UnboundLocalError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"WindowsError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"EnvironmentError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"IOError"},"out":{"ret":false,"trace":[]}}
+{"func":"isinstance","in":{"result_json":"rj","kind":"__NotAnExc__"},"out":{"ret":false,"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["BaseException","Exception","SystemExit","KeyboardInterrupt","GeneratorExit","CancelledError","BaseExceptionGroup","ExceptionGroup","TypeError","ValueError","AttributeError","NameError","LookupError","ArithmeticError","OSError","EnvironmentError","IOError","WindowsError","StopIteration","StopAsyncIteration","AssertionError","SyntaxError","SystemError","ImportError","Warning","RuntimeError","MemoryError","BufferError","EOFError","ReferenceError","_IncompleteInputError","PythonFinalizationError","NotImplementedError","RecursionError","UnboundLocalError","UnicodeError","UnicodeEncodeError","UnicodeDecodeError","UnicodeTranslateError","IndexError","KeyError","ZeroDivisionError","OverflowError","FloatingPointError","FileNotFoundError","PermissionError","IsADirectoryError","NotADirectoryError","InterruptedError","TimeoutError","ConnectionError","ProcessLookupError","FileExistsError","ChildProcessError","BlockingIOError","BrokenPipeError","ConnectionAbortedError","ConnectionRefusedError","ConnectionResetError","ModuleNotFoundError","IndentationError","TabError","UserWarning","DeprecationWarning","PendingDeprecationWarning","SyntaxWarning","RuntimeWarning","FutureWarning","ImportWarning","UnicodeWarning","BytesWarning","ResourceWarning","EncodingWarning","_Rejected"]},"out":{"ret":{"BaseException":true,"Exception":true,"SystemExit":false,"KeyboardInterrupt":false,"GeneratorExit":false,"CancelledError":false,"BaseExceptionGroup":false,"ExceptionGroup":false,"TypeError":false,"ValueError":false,"AttributeError":false,"NameError":false,"LookupError":false,"ArithmeticError":false,"OSError":false,"EnvironmentError":false,"IOError":false,"WindowsError":false,"StopIteration":false,"StopAsyncIteration":false,"AssertionError":false,"SyntaxError":false,"SystemError":false,"ImportError":false,"Warning":false,"RuntimeError":false,"MemoryError":false,"BufferError":false,"EOFError":false,"ReferenceError":false,"_IncompleteInputError":false,"PythonFinalizationError":false,"NotImplementedError":false,"RecursionError":false,"UnboundLocalError":false,"UnicodeError":false,"UnicodeEncodeError":false,"UnicodeDecodeError":false,"UnicodeTranslateError":false,"IndexError":false,"KeyError":false,"ZeroDivisionError":false,"OverflowError":false,"FloatingPointError":false,"FileNotFoundError":false,"PermissionError":false,"IsADirectoryError":false,"NotADirectoryError":false,"InterruptedError":false,"TimeoutError":false,"ConnectionError":false,"ProcessLookupError":false,"FileExistsError":false,"ChildProcessError":false,"BlockingIOError":false,"BrokenPipeError":false,"ConnectionAbortedError":false,"ConnectionRefusedError":false,"ConnectionResetError":false,"ModuleNotFoundError":false,"IndentationError":false,"TabError":false,"UserWarning":false,"DeprecationWarning":false,"PendingDeprecationWarning":false,"SyntaxWarning":false,"RuntimeWarning":false,"FutureWarning":false,"ImportWarning":false,"UnicodeWarning":false,"BytesWarning":false,"ResourceWarning":false,"EncodingWarning":false,"_Rejected":true},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["BaseException","Exception","_Rejected","ValueError","OSError"]},"out":{"ret":{"BaseException":true,"Exception":true,"_Rejected":true,"ValueError":false,"OSError":false},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["SystemExit","KeyboardInterrupt","GeneratorExit","CancelledError","BaseExceptionGroup"]},"out":{"ret":{"SystemExit":false,"KeyboardInterrupt":false,"GeneratorExit":false,"CancelledError":false,"BaseExceptionGroup":false},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["FileNotFoundError","PermissionError","ConnectionError","BrokenPipeError","TabError"]},"out":{"ret":{"FileNotFoundError":false,"PermissionError":false,"ConnectionError":false,"BrokenPipeError":false,"TabError":false},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["Warning","UserWarning","DeprecationWarning","EncodingWarning","ResourceWarning"]},"out":{"ret":{"Warning":false,"UserWarning":false,"DeprecationWarning":false,"EncodingWarning":false,"ResourceWarning":false},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":["__NotAnExc__","Exception","BaseException","ValueError","_Rejected"]},"out":{"ret":{"__NotAnExc__":false,"Exception":true,"BaseException":true,"ValueError":false,"_Rejected":true},"trace":[]}}
+{"func":"hierarchy","in":{"result_json":"rj","names":[]},"out":{"ret":{},"trace":[]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["Exception"]},"out":{"ret":{"caught_by":"Exception"},"trace":[{"name":"Exception","matched":true}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["ValueError","Exception","BaseException"]},"out":{"ret":{"caught_by":"Exception"},"trace":[{"name":"ValueError","matched":false},{"name":"Exception","matched":true},{"name":"BaseException","matched":true}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["ValueError","TypeError","OSError"]},"out":{"ret":{"caught_by":null},"trace":[{"name":"ValueError","matched":false},{"name":"TypeError","matched":false},{"name":"OSError","matched":false}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["_Rejected","Exception"]},"out":{"ret":{"caught_by":"_Rejected"},"trace":[{"name":"_Rejected","matched":true},{"name":"Exception","matched":true}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["BaseException","Exception"]},"out":{"ret":{"caught_by":"BaseException"},"trace":[{"name":"BaseException","matched":true},{"name":"Exception","matched":true}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["KeyboardInterrupt","SystemExit","GeneratorExit"]},"out":{"ret":{"caught_by":null},"trace":[{"name":"KeyboardInterrupt","matched":false},{"name":"SystemExit","matched":false},{"name":"GeneratorExit","matched":false}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["__NotAnExc__","FileNotFoundError","Exception","ValueError"]},"out":{"ret":{"caught_by":"Exception"},"trace":[{"name":"__NotAnExc__","matched":false},{"name":"FileNotFoundError","matched":false},{"name":"Exception","matched":true},{"name":"ValueError","matched":false}]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":[]},"out":{"ret":{"caught_by":null},"trace":[]}}
+{"func":"catch_dispatch","in":{"result_json":"{\"error\":\"denied\"}","clauses":["RuntimeError","ValueError","TypeError"]},"out":{"ret":{"caught_by":null},"trace":[{"name":"RuntimeError","matched":false},{"name":"ValueError","matched":false},{"name":"TypeError","matched":false}]}}

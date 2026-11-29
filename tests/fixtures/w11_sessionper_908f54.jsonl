@@ -1,25 +1,25 @@
-{"case": 1, "func": "override", "msg": {}, "content": "x", "override": null}
-{"case": 2, "func": "override", "msg": {}, "content": "x", "override": "y"}
-{"case": 3, "func": "override", "msg": {"_compressed_summary": true}, "content": "x", "override": "y"}
-{"case": 4, "func": "override", "msg": {}, "content": ["img"], "override": "y"}
-{"case": 5, "func": "override", "msg": {}, "content": ["img"], "override": ["img2"]}
-{"case": 6, "func": "override", "msg": {}, "content": "x", "override": ["img2"]}
-{"case": 7, "func": "override", "msg": {"_compressed_summary": false}, "content": "x", "override": 0}
-{"case": 8, "func": "override", "msg": {}, "content": null, "override": "y"}
-{"case": 9, "func": "content_override", "msg": {"_merged_turn_prefix": "PRE"}, "content": "PRE", "override": "new"}
-{"case": 10, "func": "content_override", "msg": {"_merged_turn_prefix": "PRE"}, "content": "PRE\n\nold", "override": "new"}
-{"case": 11, "func": "content_override", "msg": {"_merged_turn_prefix": "PRE"}, "content": "OTHER", "override": "new"}
-{"case": 12, "func": "content_override", "msg": {"_merged_turn_prefix": "PRE"}, "content": "PRE\n\nold", "override": ""}
-{"case": 13, "func": "content_override", "msg": {}, "content": "PRE", "override": "new"}
-{"case": 14, "func": "content_override", "msg": {"_merged_turn_prefix": "PRE"}, "content": ["a"], "override": "new"}
-{"case": 15, "func": "safe_filename", "session_id": ""}
-{"case": 16, "func": "safe_filename", "session_id": null}
-{"case": 17, "func": "safe_filename", "session_id": "  abc  "}
-{"case": 18, "func": "safe_filename", "session_id": "a/b?c"}
-{"case": 19, "func": "safe_filename", "session_id": "hello_world"}
-{"case": 20, "func": "safe_filename", "session_id": "...x..."}
-{"case": 21, "func": "safe_filename", "session_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"case": 22, "func": "safe_filename", "session_id": "x.y"}
-{"case": 23, "func": "safe_filename", "session_id": "user-123"}
-{"case": 24, "func": "safe_filename", "session_id": 42}
-{"case": 25, "func": "safe_filename", "session_id": true}
+{"func":"override","out":false,"case":1,"msg":{},"content":"x","override":null}
+{"func":"override","out":true,"case":2,"msg":{},"content":"x","override":"y"}
+{"func":"override","out":false,"case":3,"msg":{"_compressed_summary":true},"content":"x","override":"y"}
+{"func":"override","out":false,"case":4,"msg":{},"content":["img"],"override":"y"}
+{"func":"override","out":true,"case":5,"msg":{},"content":["img"],"override":["img2"]}
+{"func":"override","out":true,"case":6,"msg":{},"content":"x","override":["img2"]}
+{"func":"override","out":true,"case":7,"msg":{"_compressed_summary":false},"content":"x","override":0}
+{"func":"override","out":true,"case":8,"msg":{},"content":null,"override":"y"}
+{"func":"content_override","out":"PRE\n\nnew","case":9,"msg":{"_merged_turn_prefix":"PRE"},"content":"PRE","override":"new"}
+{"func":"content_override","out":"PRE\n\nnew","case":10,"msg":{"_merged_turn_prefix":"PRE"},"content":"PRE\n\nold","override":"new"}
+{"func":"content_override","out":"new","case":11,"msg":{"_merged_turn_prefix":"PRE"},"content":"OTHER","override":"new"}
+{"func":"content_override","out":"PRE","case":12,"msg":{"_merged_turn_prefix":"PRE"},"content":"PRE\n\nold","override":""}
+{"func":"content_override","out":"new","case":13,"msg":{},"content":"PRE","override":"new"}
+{"func":"content_override","out":"new","case":14,"msg":{"_merged_turn_prefix":"PRE"},"content":["a"],"override":"new"}
+{"func":"safe_filename","out":"session_e3b0c44298fc","case":15,"session_id":""}
+{"func":"safe_filename","out":"session_e3b0c44298fc","case":16,"session_id":null}
+{"func":"safe_filename","out":"abc","case":17,"session_id":"  abc  "}
+{"func":"safe_filename","out":"a_b_c_9e3e4499b4a1","case":18,"session_id":"a/b?c"}
+{"func":"safe_filename","out":"hello_world","case":19,"session_id":"hello_world"}
+{"func":"safe_filename","out":"x_f4555247a96e","case":20,"session_id":"...x..."}
+{"func":"safe_filename","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_2816597888e4","case":21,"session_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"safe_filename","out":"x_y_b24ca9b75eb7","case":22,"session_id":"x.y"}
+{"func":"safe_filename","out":"user-123","case":23,"session_id":"user-123"}
+{"func":"safe_filename","out":"42","case":24,"session_id":42}
+{"func":"safe_filename","out":"True","case":25,"session_id":true}

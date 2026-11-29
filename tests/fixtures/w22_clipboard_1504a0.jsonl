@@ -1,14 +1,14 @@
-{"case": "tree", "func": "parser"}
-{"case": "tree_extra_key_ignored", "func": "parser", "args": {"file": "/tmp/x.png"}}
-{"case": "cmd_out_only", "func": "cmd", "args": {"file": "/tmp/clip.png"}}
-{"case": "cmd_out_and_json", "func": "cmd", "args": {"file": "/tmp/clip.png", "json": true}}
-{"case": "cmd_json_false", "func": "cmd", "args": {"file": "a.png", "json": false}}
-{"case": "cmd_empty_namespace", "func": "cmd", "args": {}}
-{"case": "cmd_missing_args", "func": "cmd"}
-{"case": "cmd_null_args", "func": "cmd", "args": null}
-{"case": "cmd_string_args", "func": "cmd", "args": "not-a-namespace"}
-{"case": "cmd_number_args", "func": "cmd", "args": 7}
-{"case": "cmd_list_args", "func": "cmd", "args": ["file"]}
-{"case": "cmd_unicode_path", "func": "cmd", "args": {"file": "/tmp/\u00e9\u00e8 \u2713.png", "json": true}}
-{"case": "cmd_nested_args", "func": "cmd", "args": {"file": "x.png", "extra": {"deep": [1, 2, 3]}}}
-{"case": "cmd_bool_args", "func": "cmd", "args": true}
+{"func":"parser","out":{"parsers":[{"name":"clipboard","help":"Read this machine's clipboard (device-local)","description":"Read this machine's clipboard with the extractor the CLI and TUI use. Device-local: no gateway, no session store.","subparsers":{"dest":"clipboard_action","required":true},"arguments":[],"children":[{"name":"image","help":"Write the clipboard image to a file as PNG","description":"Write the clipboard image to --out (overwritten). Exit 0: written; 1: no image; 3: no clipboard tool installed; 4: --out not writable (an existing --out is kept on any failure).","arguments":[{"names":["--out"],"required":true,"metavar":"PATH","help":"File to write"},{"names":["--json"],"action":"store_true","help":"Print one JSON object on stdout"}],"defaults":{"func":"_cmd_clipboard"},"children":[]}]}]},"case":"tree"}
+{"func":"parser","out":{"parsers":[{"name":"clipboard","help":"Read this machine's clipboard (device-local)","description":"Read this machine's clipboard with the extractor the CLI and TUI use. Device-local: no gateway, no session store.","subparsers":{"dest":"clipboard_action","required":true},"arguments":[],"children":[{"name":"image","help":"Write the clipboard image to a file as PNG","description":"Write the clipboard image to --out (overwritten). Exit 0: written; 1: no image; 3: no clipboard tool installed; 4: --out not writable (an existing --out is kept on any failure).","arguments":[{"names":["--out"],"required":true,"metavar":"PATH","help":"File to write"},{"names":["--json"],"action":"store_true","help":"Print one JSON object on stdout"}],"defaults":{"func":"_cmd_clipboard"},"children":[]}]}]},"case":"tree_extra_key_ignored","args":{"file":"/tmp/x.png"}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{"file":"/tmp/clip.png"},"same":true},"case":"cmd_out_only","args":{"file":"/tmp/clip.png"}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{"file":"/tmp/clip.png","json":true},"same":true},"case":"cmd_out_and_json","args":{"file":"/tmp/clip.png","json":true}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{"file":"a.png","json":false},"same":true},"case":"cmd_json_false","args":{"file":"a.png","json":false}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{},"same":true},"case":"cmd_empty_namespace","args":{}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":null,"same":true},"case":"cmd_missing_args"}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":null,"same":true},"case":"cmd_null_args","args":null}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":"not-a-namespace","same":true},"case":"cmd_string_args","args":"not-a-namespace"}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":7,"same":true},"case":"cmd_number_args","args":7}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":["file"],"same":true},"case":"cmd_list_args","args":["file"]}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{"file":"/tmp/éè ✓.png","json":true},"same":true},"case":"cmd_unicode_path","args":{"file":"/tmp/éè ✓.png","json":true}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":{"file":"x.png","extra":{"deep":[1,2,3]}},"same":true},"case":"cmd_nested_args","args":{"file":"x.png","extra":{"deep":[1,2,3]}}}
+{"func":"cmd","out":{"delegated_to":"hermes_cli.clipboard_cmd.cmd_clipboard","args":true,"same":true},"case":"cmd_bool_args","args":true}

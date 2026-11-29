@@ -1,12 +1,12 @@
-{"func":"branch_label","head":"ref: refs/heads/main"}
-{"func":"branch_label","head":"ref: refs/heads/feature/x"}
-{"func":"branch_label","head":"ref: refs/tags/v1"}
-{"func":"branch_label","head":"ref:refs/heads/detached-style"}
-{"func":"branch_label","head":"ref: refs/remotes/origin/dev"}
-{"func":"branch_label","head":"ref: refs/heads/"}
-{"func":"branch_label","head":"abc123def456789xyz"}
-{"func":"branch_label","head":"0123456789abcdef"}
-{"func":"branch_label","head":"   "}
-{"func":"branch_label","head":""}
-{"func":"branch_label","head":"  ref: refs/heads/main  "}
-{"func":"branch_label","head":"ref: refs/heads/a/b/c"}
+{"func":"branch_label","out":"main","head":"ref: refs/heads/main"}
+{"func":"branch_label","out":"feature/x","head":"ref: refs/heads/feature/x"}
+{"func":"branch_label","out":"v1","head":"ref: refs/tags/v1"}
+{"func":"branch_label","out":"detached-style","head":"ref:refs/heads/detached-style"}
+{"func":"branch_label","out":"dev","head":"ref: refs/remotes/origin/dev"}
+{"func":"branch_label","out":"","head":"ref: refs/heads/"}
+{"func":"branch_label","out":"abc123de…","head":"abc123def456789xyz"}
+{"func":"branch_label","out":"01234567…","head":"0123456789abcdef"}
+{"func":"branch_label","out":"","head":"   "}
+{"func":"branch_label","out":"","head":""}
+{"func":"branch_label","out":"main","head":"  ref: refs/heads/main  "}
+{"func":"branch_label","out":"a/b/c","head":"ref: refs/heads/a/b/c"}

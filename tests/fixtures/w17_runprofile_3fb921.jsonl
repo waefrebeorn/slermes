@@ -1,13 +1,13 @@
-{"func":"served","homes":[],"active":null}
-{"func":"served","homes":["work"],"active":null}
-{"func":"served","homes":["work","default","zeta"],"active":"default"}
-{"func":"served","homes":["zeta","alpha","mid"],"active":"work"}
-{"func":"served","homes":["b","a","c"],"active":"a"}
-{"func":"blocker","opted_out":true,"implicit":"other reason"}
-{"func":"blocker","opted_out":false,"implicit":"implicit blocker"}
-{"func":"blocker","opted_out":false,"implicit":null}
-{"func":"error","collision":true,"type_name":"ValueError","message":"name clash"}
-{"func":"error","collision":false,"type_name":"ValueError","message":"plain value error"}
-{"func":"error","collision":false,"type_name":"RuntimeError","message":"store down"}
-{"func":"error","collision":false,"type_name":"KeyError","message":"missing key"}
-{"func":"error","collision":false,"type_name":"OSError","message":""}
+{"func":"served","out":["default"],"homes":[],"active":null}
+{"func":"served","out":["work"],"homes":["work"],"active":null}
+{"func":"served","out":["default","work","zeta"],"homes":["work","default","zeta"],"active":"default"}
+{"func":"served","out":["alpha","mid","zeta"],"homes":["zeta","alpha","mid"],"active":"work"}
+{"func":"served","out":["a","b","c"],"homes":["b","a","c"],"active":"a"}
+{"func":"blocker","out":"gateway.auto_multiplex_migration is false, so this gateway serves only its own profile; run `hermes gateway migrate --multiplex` to serve every profile","opted_out":true,"implicit":"other reason"}
+{"func":"blocker","out":"implicit blocker","opted_out":false,"implicit":"implicit blocker"}
+{"func":"blocker","out":null,"opted_out":false,"implicit":null}
+{"func":"error","out":"ValueError: name clash","collision":true,"type_name":"ValueError","message":"name clash"}
+{"func":"error","out":"ValueError: plain value error","collision":false,"type_name":"ValueError","message":"plain value error"}
+{"func":"error","out":"RuntimeError: store down","collision":false,"type_name":"RuntimeError","message":"store down"}
+{"func":"error","out":"KeyError: missing key","collision":false,"type_name":"KeyError","message":"missing key"}
+{"func":"error","out":"OSError: ","collision":false,"type_name":"OSError","message":""}

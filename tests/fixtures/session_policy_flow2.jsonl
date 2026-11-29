@@ -1,282 +1,282 @@
-{"func": "model_route", "in": {"block": {"provider": " OpenAI ", "base_url": "https://x"}, "io": {"normalize_route_base_url": "https://x/"}}}
-{"func": "model_route", "in": {"block": {"provider": "auto", "base_url": null}, "io": {"normalize_route_base_url": ""}}}
-{"func": "model_route", "in": {"block": null, "io": {"normalize_route_base_url": "ep"}}}
-{"func": "model_route", "in": {"block": {"provider": 5}, "io": {"normalize_route_base_url": "ep"}}}
-{"func": "model_route", "in": {"block": {"provider": null}, "io": {"normalize_route_base_url": "ep"}}}
-{"func": "model_route", "in": {"block": {"provider": "p"}, "io": {}}}
-{"func": "model_route", "in": {"block": {"provider": "p"}, "io": {"normalize_route_base_url": {"__raise__": "ValueError", "msg": "bad url"}}}}
-{"func": "model_route", "in": {"block": {"provider": "p"}, "io": {"normalize_route_base_url": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "model_route", "in": {"block": {"provider": "p"}, "io": {"normalize_route_base_url": ["a", "b"]}}}
-{"func": "_held_pick", "in": {"frozen": {"provider": "p", "base_url": "u1", "default": "m1", "api_key": "k"}, "live": {"provider": "p", "base_url": "u1", "default": "m2", "api_key": "k2", "extra": "e"}, "io": {"normalize_route_base_url": ["u1/", "u1/"]}}}
-{"func": "_held_pick", "in": {"frozen": {"provider": "p", "base_url": "u1", "default": "m1"}, "live": {"provider": "p", "base_url": "u2", "default": "m2"}, "io": {"normalize_route_base_url": ["u1/", "u2/"]}}}
-{"func": "_held_pick", "in": {"frozen": {}, "live": {}, "io": {"normalize_route_base_url": ["", ""]}}}
-{"func": "_held_pick", "in": {"frozen": {}, "live": {}, "io": {}}}
-{"func": "_held_pick", "in": {"frozen": {}, "live": {}, "io": {"normalize_route_base_url": {"__raise__": "KeyboardInterrupt", "msg": ""}}}}
-{"func": "_held_pick", "in": {"frozen": {}, "live": null, "io": {"normalize_route_base_url": ["", ""]}}}
-{"func": "entry_serves", "in": {"block": {"base_url": null}, "config": {}, "io": {"normalize_route_base_url": ""}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p"}, "config": {}, "io": {"normalize_route_base_url": ["u/", "u/"], "_named_entry": {"base_url": "u"}}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": ""}, "config": {}, "io": {"normalize_route_base_url": ["u/"]}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p", "api_key_from": ["providers", "x", "key"]}, "config": {"providers": {"x": {"base_url": "u"}}}, "io": {"normalize_route_base_url": ["u/", "u/", "u/"], "_named_entry": {"base_url": "u"}}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p", "api_key_from": ["providers", "x", "key"]}, "config": {"providers": {"x": 5}}, "io": {"normalize_route_base_url": ["u/", "u/"], "_named_entry": {"base_url": "u"}}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u"}, "config": {}, "io": {}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p"}, "config": {}, "io": {"normalize_route_base_url": ["u/"], "_named_entry": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p"}, "config": {}, "io": {"normalize_route_base_url": ["u/"], "_named_entry": {"base_url": ""}}}}
-{"func": "entry_serves", "in": {"block": {"base_url": "u", "provider": "p"}, "config": {}, "io": {"normalize_route_base_url": ["u/", {"__raise__": "SystemExit", "msg": "bye"}], "_named_entry": {"base_url": "u"}}}}
-{"func": "bound_route_holds", "in": {"bound": {"provider": "p"}, "bound_config": {}, "block": {"provider": "q"}, "config": {}, "io": {"resolved_route": [["id1", "u1"], ["id2", "u2"]], "same_route": true}}}
-{"func": "bound_route_holds", "in": {"bound": {"base_url": "u"}, "bound_config": {}, "block": {"base_url": "u"}, "config": {}, "io": {"resolved_route": [["auto", ""], ["id2", ""]], "normalize_route_base_url": ["e", "e"]}}}
-{"func": "bound_route_holds", "in": {"bound": {"base_url": "u"}, "bound_config": {}, "block": {"base_url": "v"}, "config": {}, "io": {"resolved_route": [["auto", ""], ["id2", ""]], "normalize_route_base_url": ["e1", "e2"]}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [null]}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [["only"]]}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [["id", "u"], null]}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [["id", "u"], ["id2", "u2"]], "same_route": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "bound_route_holds", "in": {"bound": {}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [["id", "u"], ["id2", "u2"]], "same_route": "yes"}}}
-{"func": "bound_route_holds", "in": {"bound": {"provider": "p"}, "bound_config": {}, "block": {}, "config": {}, "io": {"resolved_route": [["id", ""], ["id2", ""]], "same_route": true}}}
-{"func": "_without_auto_pick", "in": {"params": {"provider": "auto", "model": "m"}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": {"provider": " AUTO ", "x": 1}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": {"provider": "openai"}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": {"provider": null}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": {}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": {"provider": "auto"}, "io": {}}}
-{"func": "_without_auto_pick", "in": {"params": null, "io": {}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {"profile_route_identity": "id", "resolved_route": [["id", "u"]]}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {"profile_route_identity": "auto"}}}
-{"func": "_keeps_profile_route", "in": {"picked": "", "config": {}, "io": {"profile_route_identity": "id"}}}
-{"func": "_keeps_profile_route", "in": {"picked": null, "config": {}, "io": {"profile_route_identity": "id"}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {"profile_route_identity": "id", "resolved_route": [["other", "u"]]}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {"profile_route_identity": "id", "resolved_route": [null]}}}
-{"func": "_keeps_profile_route", "in": {"picked": "p", "config": {}, "io": {"profile_route_identity": "id", "resolved_route": {"__raise__": "GeneratorExit", "msg": ""}}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": 5}, "config": {}, "io": {}}}
-{"func": "_with_entry_pick", "in": {"params": {}, "config": {}, "io": {}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "p"}, "config": {}, "io": {"profile_route_identity": "auto"}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "deepseek"}, "config": {}, "io": {"profile_route_identity": "custom:deepseek", "configured_entry_key": "deepseek"}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "deepseek"}, "config": {}, "io": {"profile_route_identity": "custom:deepseek", "configured_entry_key": "other"}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "deepseek"}, "config": {}, "io": {"profile_route_identity": "custom:deepseek", "configured_entry_key": null}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "base_url": "u", "model": "m"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom", "normalize_route_base_url": ["cu/"], "_route_key": ["cukey", "cukey"]}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "model": "M"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom", "normalize_route_base_url": ["cu/"], "_route_key": ["cukey"], "profile_target": [["M2", "p"]], "routed_custom_identity": [null]}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "model": "m"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom:x", "normalize_route_base_url": ["cu/"], "_route_key": [""], "routed_custom_identity": ["custom:y"]}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "model": "m", "api_key": "k"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom:x", "normalize_route_base_url": ["cu/"], "_route_key": [""], "routed_custom_identity": ["custom:y"]}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "model": "m"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom:x", "normalize_route_base_url": ["cu/"], "_route_key": [""], "routed_custom_identity": [null]}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom"}, "config": {}, "io": {}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "model": "m"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom:x", "normalize_route_base_url": ["cu/"], "_route_key": [""], "routed_custom_identity": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "_with_entry_pick", "in": {"params": {"provider": "custom", "base_url": "u", "model": "m"}, "config": {"model": {"base_url": "cu"}}, "io": {"profile_route_identity": "custom", "normalize_route_base_url": ["cu/"], "_route_key": ["cukey", "other"], "routed_custom_identity": [null]}}}
-{"func": "pin_reasoning_effort", "in": {"config": {}, "effort": "high", "session": false, "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"agent": {"reasoning_effort": "low", "reasoning_overrides": {"x": 1}}}, "effort": "high", "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"agent": {"reasoning_effort": "low"}}, "effort": "high", "session": true, "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"session_pins": {"reasoning": false, "other": 1}}, "effort": "x", "session": true, "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"agent": null}, "effort": "x", "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"session_pins": "x"}, "effort": "e", "session": true, "io": {}}}
-{"func": "pin_reasoning_effort", "in": {"config": {"session_pins": {"reasoning": true}}, "effort": "e", "session": true, "io": {}}}
-{"func": "unpin_reasoning", "in": {"config": {"agent": {"reasoning_effort": "high", "reasoning_overrides": {}}}, "profile": {"agent": {"reasoning_effort": "low"}}, "io": {"_follow": [null, null]}}}
-{"func": "unpin_reasoning", "in": {"config": {}, "profile": {}, "io": {"_follow": [null, null]}}}
-{"func": "unpin_reasoning", "in": {"config": {"agent": {"reasoning_effort": "high"}}, "profile": {"agent": {"reasoning_overrides": {"x": 1}}}, "io": {"_follow": [null, null]}}}
-{"func": "unpin_reasoning", "in": {"config": {"session_pins": {"reasoning": true}}, "profile": {"agent": {"reasoning_effort": "med"}}, "io": {"_follow": [null, null]}}}
-{"func": "unpin_reasoning", "in": {"config": {}, "profile": {}, "io": {}}}
-{"func": "unpin_reasoning", "in": {"config": {}, "profile": {}, "io": {"_follow": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "unpin_reasoning", "in": {"config": {}, "profile": {}, "io": {"_follow": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "unpin_reasoning", "in": {"config": {"agent": {"reasoning_effort": "h"}}, "profile": {"agent": null}, "io": {"_follow": [null, null]}}}
-{"func": "profile_config", "in": {"authority": {"id": "a"}, "io": {"authority_persistence": {"profile_dir": "/h/p1"}, "_load_gateway_config": {"model": {"default": "m"}}, "present_sections": {"model": {"default": "m"}}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": ""}, "_load_gateway_config": {}, "present_sections": {}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": "/"}, "_load_gateway_config": {}, "present_sections": {}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": "//"}, "_load_gateway_config": {}, "present_sections": {}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": null}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": "/h"}, "_load_gateway_config": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": "/h"}, "_load_gateway_config": {}, "present_sections": {"__raise__": "KeyboardInterrupt", "msg": ""}}}}
-{"func": "profile_config", "in": {"authority": {}, "io": {"authority_persistence": {"profile_dir": "/h/p1"}, "_load_gateway_config": {"gateway": null}, "present_sections": {"gateway": null}}}}
-{"func": "_key_slot", "in": {"credential_ref": "i:e:s#fp", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": "i:e:s", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": "#fp", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": "a#b#c", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": "", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": "x#", "io": {}}}
-{"func": "_key_slot", "in": {"credential_ref": null, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": null}, "authority": {}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": "i:e:s#fp"}, "authority": {"_local_launch_keys": {"i:e:s": "secret"}}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": "i:e:s#fp"}, "authority": {"_local_launch_keys": {}}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": "i:e:s"}, "authority": {}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": "i:e:s#fp"}, "authority": {"_local_launch_keys": {"i:e:s": null}}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": "i:e:s#fp"}, "authority": {"_local_launch_keys": {"i:e:s": ""}}, "io": {}}}
-{"func": "launch_key", "in": {"policy": {"credential_ref": 5}, "authority": {}, "io": {}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}", "credential_ref": "i:e:s#fp"}, "config": {"model": {"provider": "p", "base_url": "u"}}, "authority": {"_local_launch_keys": {"i:e:s": "k"}}, "io": {"present_sections": {"model": {"provider": "p", "base_url": "u"}}, "resolved_route": [["id", "u"], ["id", "u"]], "same_route": true}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}", "credential_ref": "i:e:s#fp"}, "config": {"model": {"provider": "p", "base_url": "u"}}, "authority": {"_local_launch_keys": {"i:e:s": "k"}}, "io": {"present_sections": {"model": {"provider": "p", "base_url": "u"}}, "resolved_route": [["id", "u"], ["id", "u"]], "same_route": false}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": null, "credential_ref": "i:e:s#fp"}, "config": {}, "authority": {}, "io": {}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{}", "credential_ref": null}, "config": {}, "authority": {}, "io": {"present_sections": [[1]]}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{}", "credential_ref": null}, "config": {}, "authority": {}, "io": {}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}", "credential_ref": "i:e:s#fp"}, "config": {"model": {"provider": "p", "base_url": "u"}}, "authority": {"_local_launch_keys": {"i:e:s": "k"}}, "io": {"present_sections": {"model": {"provider": "p", "base_url": "u"}}, "resolved_route": [["auto", ""], ["id", ""]], "normalize_route_base_url": ["u/", "u/"]}}}
-{"func": "route_launch_key", "in": {"policy": {"config_json": "{}", "credential_ref": null}, "config": {}, "authority": {}, "io": {"present_sections": {"model": {}}, "resolved_route": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": true, "Path.is_dir": true}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": false}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": true, "Path.is_dir": false}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": true, "Path.is_dir": "yes"}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": 0}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": "/x"}, "io": {"Path.is_absolute": true, "Path.is_dir": {"__raise__": "OSError", "msg": "x"}}}}
-{"func": "workspace_ready", "in": {"policy": {"cwd": null}, "io": {}}}
-{"func": "bind_turn_workspace", "in": {"policy": null, "task_id": "t", "overrides": {}, "io": {}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{}", "cwd": "/x"}, "task_id": "", "overrides": {}, "io": {}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"ssh\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"_qualify_task_key": "key"}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": false, "_qualify_task_key": "key"}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": true, "resolve_task_overrides": {"cwd": "/x", "cwd_source": "session"}}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": true, "resolve_task_overrides": {"cwd": "/other"}, "workspace_key_for": "wk", "register_task_env_overrides": null}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": true, "resolve_task_overrides": {}, "workspace_key_for": "wk", "register_task_env_overrides": null}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": true}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"ssh\"}", "cwd": "/x"}, "task_id": "t", "overrides": {"key": {"workspace_key": "wk", "cwd": "/x"}}, "io": {"_qualify_task_key": "key", "get_session_cwd": "/x", "clear_session_cwd": null}}}
-{"func": "bind_turn_workspace", "in": {"policy": {"terminal_json": "{\"TERMINAL_ENV\": \"docker\"}", "cwd": "/x"}, "task_id": "t", "overrides": {}, "io": {"terminal_uses_host_cwd": true, "resolve_task_overrides": {}, "workspace_key_for": "wk", "register_task_env_overrides": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "", "overrides": {}, "io": {}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {}, "io": {"_qualify_task_key": "key"}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": {"cwd": "/x"}}, "io": {"_qualify_task_key": "key"}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": {"workspace_key": "wk", "cwd": "/x"}}, "io": {"_qualify_task_key": "key", "get_session_cwd": "/x", "clear_session_cwd": null}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": {"workspace_key": "wk", "cwd": "/x"}}, "io": {"_qualify_task_key": "key", "get_session_cwd": "/other"}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": {"workspace_key": "wk", "cwd": null}}, "io": {"_qualify_task_key": "key", "get_session_cwd": null, "clear_session_cwd": null}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {}, "io": {}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": {"workspace_key": "wk", "cwd": "/x"}}, "io": {"_qualify_task_key": "key", "get_session_cwd": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "unbind_turn_workspace", "in": {"task_id": "t", "overrides": {"key": null}, "io": {"_qualify_task_key": "key"}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": false}, "io": {"_load_gateway_config": {"hooks": []}, "accept_for_launch": null}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": false}", "ignore_user_config": false}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": true}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": true}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "[1]", "ignore_user_config": false}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "null", "ignore_user_config": false}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": false}, "io": {}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": false}, "io": {"_load_gateway_config": {}, "accept_for_launch": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "accept_launch_hooks", "in": {"policy": {"request_json": "{\"accept_hooks\": true}", "ignore_user_config": false}, "io": {"_load_gateway_config": {}, "accept_for_launch": {"__raise__": "GeneratorExit", "msg": ""}}}}
-{"func": "refresh_profile_hooks", "in": {"policy": null, "io": {}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": true}, "io": {}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"sync_from_config": null}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"sync_from_config": {"__raise__": "RuntimeError", "msg": "boom"}, "logger.warning": null}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"sync_from_config": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"sync_from_config": {"__raise__": "ValueError", "msg": "x"}, "logger.warning": null}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"logger.warning": null}}}
-{"func": "refresh_profile_hooks", "in": {"policy": {"ignore_user_config": false}, "io": {"sync_from_config": {"__raise__": "RuntimeError", "msg": "boom"}, "logger.warning": {"__raise__": "ValueError", "msg": "log"}}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": true}, "io": {}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{\"accept_hooks\": true}"}, "io": {"policy.config": {"model": {}}, "shell_hooks.register_from_config": null, "outbound_webhooks.register_from_config": null}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": "{\"accept_hooks\": true}", "request_json": "{}"}, "io": {"policy.config": {}, "shell_hooks.register_from_config": null, "outbound_webhooks.register_from_config": null}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{\"accept_hooks\": 1}"}, "io": {"policy.config": {}, "shell_hooks.register_from_config": null, "outbound_webhooks.register_from_config": null}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{}"}, "io": {"policy.config": {}, "shell_hooks.register_from_config": null, "outbound_webhooks.register_from_config": null}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": "[1]", "request_json": "{}"}, "io": {}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{}"}, "io": {}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{}"}, "io": {"policy.config": {}, "shell_hooks.register_from_config": {"__raise__": "ValueError", "msg": "x"}}}}
-{"func": "register_worker_hooks", "in": {"policy": {"ignore_user_config": false, "kanban_json": null, "request_json": "{}"}, "io": {"policy.config": {}, "shell_hooks.register_from_config": null, "outbound_webhooks.register_from_config": {"__raise__": "KeyboardInterrupt", "msg": ""}}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": true}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "cli", "cwd": "/x", "io": {"in_focus_workspace": false}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "unknown", "cwd": "/x", "io": {"logger.debug": null}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": {"__raise__": "ValueError", "msg": "x"}, "logger.debug": null}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": {"__raise__": "AuthorityRefusal", "msg": "invalid_params"}, "logger.debug": null}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"logger.debug": null}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": {"__raise__": "RuntimeError", "msg": "x"}, "logger.debug": {"__raise__": "ValueError", "msg": "log"}}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "gui", "cwd": "/x", "io": {"in_focus_workspace": "maybe"}}}
-{"func": "_in_coding_workspace", "in": {"config": {}, "source": "tool", "cwd": "/x", "io": {"in_focus_workspace": true}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {"reasoning": true}}, "field": "reasoning", "launched": false, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {"reasoning": false}}, "field": "reasoning", "launched": true, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {}}, "field": "reasoning", "launched": true, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {"other": true}}, "field": "reasoning", "launched": false, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": "notadict"}, "field": "reasoning", "launched": true, "io": {}}}
-{"func": "session_pinned", "in": {"config": {}, "field": "reasoning", "launched": false, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {"reasoning": 1}}, "field": "reasoning", "launched": true, "io": {}}}
-{"func": "session_pinned", "in": {"config": {"session_pins": {"reasoning": true}}, "field": "toolsets", "launched": "x", "io": {}}}
-{"func": "created_surface", "in": {"label": null, "io": {}}}
-{"func": "created_surface", "in": {"label": "", "io": {}}}
-{"func": "created_surface", "in": {"label": "local", "io": {}}}
-{"func": "created_surface", "in": {"label": "unknown", "io": {}}}
-{"func": "created_surface", "in": {"label": "cli", "io": {}}}
-{"func": "created_surface", "in": {"label": "tui", "io": {}}}
-{"func": "created_surface", "in": {"label": "gui", "io": {}}}
-{"func": "created_surface", "in": {"label": "acp", "io": {}}}
-{"func": "created_surface", "in": {"label": "tool", "io": {}}}
-{"func": "created_surface", "in": {"label": "oneshot", "io": {}}}
-{"func": "created_surface", "in": {"label": "custom", "io": {}}}
-{"func": "created_surface", "in": {"label": 5, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": {"provider": " OpenAI ", "default": " m1 "}}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": {"provider": "AUTO", "default": "m"}}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": {"provider": "custom"}}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": "  "}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": " m1 "}, "io": {}}}
-{"func": "profile_target", "in": {"config": {}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": null}, "io": {}}}
-{"func": "profile_target", "in": {"config": {"model": 5}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"gateway": null, "model": {"default": "m"}, "a": 1}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"model": "  "}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"model": " m1 "}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"model": 5}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"x": null, "y": false}, "io": {}}}
-{"func": "present_sections", "in": {"config": {}, "io": {}}}
-{"func": "present_sections", "in": {"config": {"model": null}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": " local "}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": "LOCAL"}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": "docker", "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE": "YES"}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": "docker", "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE": "0"}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": "ssh"}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": "docker", "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE": "1"}, "io": {}}}
-{"func": "terminal_uses_host_cwd", "in": {"terminal": {"TERMINAL_ENV": null}, "io": {}}}
-{"func": "_valid_client_env", "in": {"value": null, "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "{\"A\":\"b\"}", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "{\"A\":1}", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "{\"A\":[\"x\",\"y\"]}", "kind": "list", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "{\"A\":\"x\"}", "kind": "list", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "{oops", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": "[]", "io": {}}}
-{"func": "_valid_client_env", "in": {"value": 123, "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "{\"A\":\"b\"}", "io": {}}}
-{"func": "client_env", "in": {"client_env_json": null, "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "[1,2]", "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "\"hi\"", "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "null", "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "{}", "io": {}}}
-{"func": "client_env", "in": {"client_env_json": "{\"x\":null,\"y\":true}", "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{\"ignore_rules\":true}", "safe_mode": false, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{}", "safe_mode": false, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{}", "safe_mode": true, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{\"ignore_rules\":false}", "safe_mode": true, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{\"ignore_rules\":\"yes\"}", "safe_mode": false, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{\"ignore_rules\":1}", "safe_mode": false, "io": {}}}
-{"func": "ignore_rules", "in": {"request_json": "{\"other\":true}", "safe_mode": false, "io": {}}}
-{"func": "yolo", "in": {"request_json": "{\"yolo\":true}", "io": {}}}
-{"func": "yolo", "in": {"request_json": "{}", "io": {}}}
-{"func": "yolo", "in": {"request_json": "{\"yolo\":false}", "io": {}}}
-{"func": "yolo", "in": {"request_json": "{\"yolo\":\"on\"}", "io": {}}}
-{"func": "yolo", "in": {"request_json": "{\"other\":1}", "io": {}}}
-{"func": "yolo", "in": {"request_json": "{\"yolo\":0}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{\"pass_session_id\":true}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{\"pass_session_id\":false}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{\"pass_session_id\":\"on\"}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{\"other\":1}", "io": {}}}
-{"func": "pass_session_id", "in": {"request_json": "{\"pass_session_id\":0}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{\"verbose\":true}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{\"verbose\":false}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{\"verbose\":\"on\"}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{\"other\":1}", "io": {}}}
-{"func": "verbose", "in": {"request_json": "{\"verbose\":0}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{\"follow_profile_config\":true}", "config_json": "{}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{\"follow_profile_config\":false}", "config_json": "{\"follow_adopted\":true}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{}", "config_json": "{\"follow_adopted\":true}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{}", "config_json": "{}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{\"follow_profile_config\":1}", "config_json": "{\"follow_adopted\":1}", "io": {}}}
-{"func": "follows_profile", "in": {"request_json": "{\"follow_profile_config\":true}", "config_json": "{\"follow_adopted\":false}", "io": {}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"checkpoints": {"enabled": true}}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"checkpoints": {"enabled": false}}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"checkpoints": null}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"checkpoints": true}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"checkpoints": {"enabled": 1}}}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {}}}
-{"func": "checkpoints_enabled", "in": {"policy": {}, "io": {"policy.config": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {"model": {"provider": "v"}}}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {}}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {"model": {}}}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {"model": {"provider": null}}}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {"model": {"other": "z"}}}}}
-{"func": "provider", "in": {"policy": {}, "io": {}}}
-{"func": "provider", "in": {"policy": {}, "io": {"policy.config": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {"model": {"base_url": "v"}}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {"model": {}}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {"model": {"base_url": null}}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {"model": {"other": "z"}}}}}
-{"func": "base_url", "in": {"policy": {}, "io": {}}}
-{"func": "base_url", "in": {"policy": {}, "io": {"policy.config": {"__raise__": "SystemExit", "msg": "bye"}}}}
+{"func":"model_route","in":{"block":{"provider":" OpenAI ","base_url":"https://x"},"io":{"normalize_route_base_url":"https://x/"}},"out":{"ret":["openai","https://x/"],"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"https://x"},"ret":"https://x/"}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":"auto","base_url":null},"io":{"normalize_route_base_url":""}},"out":{"ret":["auto",""],"trace":[{"ev":"normalize_route_base_url","args":{},"ret":""}],"state":null}}
+{"func":"model_route","in":{"block":null,"io":{"normalize_route_base_url":"ep"}},"out":{"ret":["","ep"],"trace":[{"ev":"normalize_route_base_url","args":{},"ret":"ep"}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":5},"io":{"normalize_route_base_url":"ep"}},"out":{"ret":["5","ep"],"trace":[{"ev":"normalize_route_base_url","args":{},"ret":"ep"}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":null},"io":{"normalize_route_base_url":"ep"}},"out":{"ret":["","ep"],"trace":[{"ev":"normalize_route_base_url","args":{},"ret":"ep"}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":"p"},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"}}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":"p"},"io":{"normalize_route_base_url":{"__raise__":"ValueError","msg":"bad url"}}},"out":{"ret":{"__raise__":"ValueError","msg":"bad url"},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":{"__raise__":"ValueError","msg":"bad url"}}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":"p"},"io":{"normalize_route_base_url":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"model_route","in":{"block":{"provider":"p"},"io":{"normalize_route_base_url":["a","b"]}},"out":{"ret":["p","a"],"trace":[{"ev":"normalize_route_base_url","args":{},"ret":"a"}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{"provider":"p","base_url":"u1","default":"m1","api_key":"k"},"live":{"provider":"p","base_url":"u1","default":"m2","api_key":"k2","extra":"e"},"io":{"normalize_route_base_url":["u1/","u1/"]}},"out":{"ret":{"api_key":"k2","extra":"e","default":"m1","provider":"p","base_url":"u1"},"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u1"},"ret":"u1/"},{"ev":"normalize_route_base_url","args":{"base_url":"u1"},"ret":"u1/"}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{"provider":"p","base_url":"u1","default":"m1"},"live":{"provider":"p","base_url":"u2","default":"m2"},"io":{"normalize_route_base_url":["u1/","u2/"]}},"out":{"ret":{"provider":"p","base_url":"u1","default":"m1"},"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u1"},"ret":"u1/"},{"ev":"normalize_route_base_url","args":{"base_url":"u2"},"ret":"u2/"}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{},"live":{},"io":{"normalize_route_base_url":["",""]}},"out":{"ret":{},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":""},{"ev":"normalize_route_base_url","args":{},"ret":""}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{},"live":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"}}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{},"live":{},"io":{"normalize_route_base_url":{"__raise__":"KeyboardInterrupt","msg":""}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":""},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":{"__raise__":"KeyboardInterrupt","msg":""}}],"state":null}}
+{"func":"_held_pick","in":{"frozen":{},"live":null,"io":{"normalize_route_base_url":["",""]}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'items'"},"trace":[{"ev":"normalize_route_base_url","args":{},"ret":""},{"ev":"normalize_route_base_url","args":{},"ret":""}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":null},"config":{},"io":{"normalize_route_base_url":""}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{},"ret":""}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p"},"config":{},"io":{"normalize_route_base_url":["u/","u/"],"_named_entry":{"base_url":"u"}}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{}},"ret":{"base_url":"u"}},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":""},"config":{},"io":{"normalize_route_base_url":["u/"]}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p","api_key_from":["providers","x","key"]},"config":{"providers":{"x":{"base_url":"u"}}},"io":{"normalize_route_base_url":["u/","u/","u/"],"_named_entry":{"base_url":"u"}}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{"providers":{"x":{"base_url":"u"}}}},"ret":{"base_url":"u"}},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p","api_key_from":["providers","x","key"]},"config":{"providers":{"x":5}},"io":{"normalize_route_base_url":["u/","u/"],"_named_entry":{"base_url":"u"}}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{"providers":{"x":5}}},"ret":{"base_url":"u"}},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u"},"config":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"},"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":{"__raise__":"RuntimeError","msg":"no script for normalize_route_base_url"}}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p"},"config":{},"io":{"normalize_route_base_url":["u/"],"_named_entry":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{}},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p"},"config":{},"io":{"normalize_route_base_url":["u/"],"_named_entry":{"base_url":""}}},"out":{"ret":true,"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{}},"ret":{"base_url":""}}],"state":null}}
+{"func":"entry_serves","in":{"block":{"base_url":"u","provider":"p"},"config":{},"io":{"normalize_route_base_url":["u/",{"__raise__":"SystemExit","msg":"bye"}],"_named_entry":{"base_url":"u"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"_named_entry","args":{"provider":"p","config":{}},"ret":{"base_url":"u"}},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{"provider":"p"},"bound_config":{},"block":{"provider":"q"},"config":{},"io":{"resolved_route":[["id1","u1"],["id2","u2"]],"same_route":true}},"out":{"ret":true,"trace":[{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":["id1","u1"]},{"ev":"resolved_route","args":{"block":{"provider":"q"},"config":{}},"ret":["id2","u2"]},{"ev":"same_route","args":{"bound":{"provider":"p","base_url":"u1"},"block":{"provider":"q"},"config":{}},"ret":true}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{"base_url":"u"},"bound_config":{},"block":{"base_url":"u"},"config":{},"io":{"resolved_route":[["auto",""],["id2",""]],"normalize_route_base_url":["e","e"]}},"out":{"ret":true,"trace":[{"ev":"resolved_route","args":{"block":{"base_url":"u"},"config":{}},"ret":["auto",""]},{"ev":"resolved_route","args":{"block":{"base_url":"u"},"config":{}},"ret":["id2",""]},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"e"},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"e"}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{"base_url":"u"},"bound_config":{},"block":{"base_url":"v"},"config":{},"io":{"resolved_route":[["auto",""],["id2",""]],"normalize_route_base_url":["e1","e2"]}},"out":{"ret":false,"trace":[{"ev":"resolved_route","args":{"block":{"base_url":"u"},"config":{}},"ret":["auto",""]},{"ev":"resolved_route","args":{"block":{"base_url":"v"},"config":{}},"ret":["id2",""]},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"e1"},{"ev":"normalize_route_base_url","args":{"base_url":"v"},"ret":"e2"}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[null]}},"out":{"ret":{"__raise__":"TypeError","msg":"cannot unpack non-iterable NoneType object"},"trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":null}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[["only"]]}},"out":{"ret":{"__raise__":"ValueError","msg":"not enough values to unpack (expected 2, got 1)"},"trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["only"]}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[["id","u"],null]}},"out":{"ret":{"__raise__":"TypeError","msg":"'NoneType' object is not subscriptable"},"trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id","u"]},{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":null}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for resolved_route"},"trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for resolved_route"}}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[["id","u"],["id2","u2"]],"same_route":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id","u"]},{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id2","u2"]},{"ev":"same_route","args":{"bound":{"base_url":"u"},"block":{},"config":{}},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[["id","u"],["id2","u2"]],"same_route":"yes"}},"out":{"ret":"yes","trace":[{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id","u"]},{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id2","u2"]},{"ev":"same_route","args":{"bound":{"base_url":"u"},"block":{},"config":{}},"ret":"yes"}],"state":null}}
+{"func":"bound_route_holds","in":{"bound":{"provider":"p"},"bound_config":{},"block":{},"config":{},"io":{"resolved_route":[["id",""],["id2",""]],"same_route":true}},"out":{"ret":true,"trace":[{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":["id",""]},{"ev":"resolved_route","args":{"block":{},"config":{}},"ret":["id2",""]},{"ev":"same_route","args":{"bound":{"provider":"p"},"block":{},"config":{}},"ret":true}],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{"provider":"auto","model":"m"},"io":{}},"out":{"ret":{"model":"m"},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{"provider":" AUTO ","x":1},"io":{}},"out":{"ret":{"x":1},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{"provider":"openai"},"io":{}},"out":{"ret":{"provider":"openai"},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{"provider":null},"io":{}},"out":{"ret":{"provider":null},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{},"io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":{"provider":"auto"},"io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"_without_auto_pick","in":{"params":null,"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{"profile_route_identity":"id","resolved_route":[["id","u"]]}},"out":{"ret":true,"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"},{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":["id","u"]}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{"profile_route_identity":"auto"}},"out":{"ret":false,"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"auto"}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"","config":{},"io":{"profile_route_identity":"id"}},"out":{"ret":false,"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":null,"config":{},"io":{"profile_route_identity":"id"}},"out":{"ret":false,"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{"profile_route_identity":"id","resolved_route":[["other","u"]]}},"out":{"ret":false,"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"},{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":["other","u"]}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for profile_route_identity"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for profile_route_identity"}}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{"profile_route_identity":"id","resolved_route":[null]}},"out":{"ret":{"__raise__":"TypeError","msg":"'NoneType' object is not subscriptable"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"},{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":null}],"state":null}}
+{"func":"_keeps_profile_route","in":{"picked":"p","config":{},"io":{"profile_route_identity":"id","resolved_route":{"__raise__":"GeneratorExit","msg":""}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":""},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"id"},{"ev":"resolved_route","args":{"block":{"provider":"p"},"config":{}},"ret":{"__raise__":"GeneratorExit","msg":""}}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":5},"config":{},"io":{}},"out":{"ret":{"provider":5},"trace":[],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{},"config":{},"io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"p"},"config":{},"io":{"profile_route_identity":"auto"}},"out":{"ret":{"provider":"p"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"auto"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"deepseek"},"config":{},"io":{"profile_route_identity":"custom:deepseek","configured_entry_key":"deepseek"}},"out":{"ret":{"provider":"custom:deepseek"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"custom:deepseek"},{"ev":"configured_entry_key","args":{"identity":"custom:deepseek","config":{}},"ret":"deepseek"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"deepseek"},"config":{},"io":{"profile_route_identity":"custom:deepseek","configured_entry_key":"other"}},"out":{"ret":{"provider":"deepseek"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"custom:deepseek"},{"ev":"configured_entry_key","args":{"identity":"custom:deepseek","config":{}},"ret":"other"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"deepseek"},"config":{},"io":{"profile_route_identity":"custom:deepseek","configured_entry_key":null}},"out":{"ret":{"provider":"deepseek"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":"custom:deepseek"},{"ev":"configured_entry_key","args":{"identity":"custom:deepseek","config":{}},"ret":null}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","base_url":"u","model":"m"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom","normalize_route_base_url":["cu/"],"_route_key":["cukey","cukey"]}},"out":{"ret":{"provider":"custom","base_url":"u","model":"m"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":"cukey"},{"ev":"_route_key","args":{"url":"u"},"ret":"cukey"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","model":"M"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom","normalize_route_base_url":["cu/"],"_route_key":["cukey"],"profile_target":[["M2","p"]],"routed_custom_identity":[null]}},"out":{"ret":{"provider":"custom","model":"M"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":"cukey"},{"ev":"profile_target","args":{"config":{"model":{"base_url":"cu"}}},"ret":["M2","p"]},{"ev":"routed_custom_identity","args":{"model":"M","config":{"model":{"base_url":"cu"}}},"ret":null}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","model":"m"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom:x","normalize_route_base_url":["cu/"],"_route_key":[""],"routed_custom_identity":["custom:y"]}},"out":{"ret":{"provider":"custom:y","model":"m"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom:x"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":""},{"ev":"routed_custom_identity","args":{"model":"m","config":{"model":{"base_url":"cu"}},"held":"custom:x"},"ret":"custom:y"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","model":"m","api_key":"k"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom:x","normalize_route_base_url":["cu/"],"_route_key":[""],"routed_custom_identity":["custom:y"]}},"out":{"ret":{"__raise__":"AuthorityRefusal","msg":"invalid_params","reason":"invalid_params","field":"api_key","detail":"custom:y was chosen by model; name it with --provider or --base-url to use a launch key"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom:x"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":""},{"ev":"routed_custom_identity","args":{"model":"m","config":{"model":{"base_url":"cu"}},"held":"custom:x"},"ret":"custom:y"}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","model":"m"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom:x","normalize_route_base_url":["cu/"],"_route_key":[""],"routed_custom_identity":[null]}},"out":{"ret":{"provider":"custom:x","model":"m"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom:x"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":""},{"ev":"routed_custom_identity","args":{"model":"m","config":{"model":{"base_url":"cu"}},"held":"custom:x"},"ret":null}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom"},"config":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for profile_route_identity"},"trace":[{"ev":"profile_route_identity","args":{"config":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for profile_route_identity"}}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","model":"m"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom:x","normalize_route_base_url":["cu/"],"_route_key":[""],"routed_custom_identity":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom:x"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":""},{"ev":"routed_custom_identity","args":{"model":"m","config":{"model":{"base_url":"cu"}},"held":"custom:x"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"_with_entry_pick","in":{"params":{"provider":"custom","base_url":"u","model":"m"},"config":{"model":{"base_url":"cu"}},"io":{"profile_route_identity":"custom","normalize_route_base_url":["cu/"],"_route_key":["cukey","other"],"routed_custom_identity":[null]}},"out":{"ret":{"provider":"custom","base_url":"u","model":"m"},"trace":[{"ev":"profile_route_identity","args":{"config":{"model":{"base_url":"cu"}}},"ret":"custom"},{"ev":"normalize_route_base_url","args":{"base_url":"cu"},"ret":"cu/"},{"ev":"_route_key","args":{"url":"cu/"},"ret":"cukey"},{"ev":"_route_key","args":{"url":"u"},"ret":"other"},{"ev":"routed_custom_identity","args":{"url":"u","model":"m","config":{"model":{"base_url":"cu"}}},"ret":null}],"state":null}}
+{"func":"pin_reasoning_effort","in":{"config":{},"effort":"high","session":false,"io":{}},"out":{"ret":null,"trace":[],"state":{"config":{"agent":{"reasoning_effort":"high"}}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"agent":{"reasoning_effort":"low","reasoning_overrides":{"x":1}}},"effort":"high","io":{}},"out":{"ret":null,"trace":[],"state":{"config":{"agent":{"reasoning_effort":"high"}}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"agent":{"reasoning_effort":"low"}},"effort":"high","session":true,"io":{}},"out":{"ret":null,"trace":[],"state":{"config":{"agent":{"reasoning_effort":"high"},"session_pins":{"reasoning":true}}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"session_pins":{"reasoning":false,"other":1}},"effort":"x","session":true,"io":{}},"out":{"ret":null,"trace":[],"state":{"config":{"session_pins":{"reasoning":true,"other":1},"agent":{"reasoning_effort":"x"}}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"agent":null},"effort":"x","io":{}},"out":{"ret":{"__raise__":"TypeError","msg":"'NoneType' object does not support item assignment"},"trace":[],"state":{"config":{"agent":null}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"session_pins":"x"},"effort":"e","session":true,"io":{}},"out":{"ret":{"__raise__":"TypeError","msg":"'str' object is not a mapping"},"trace":[],"state":{"config":{"session_pins":"x","agent":{"reasoning_effort":"e"}}}}}
+{"func":"pin_reasoning_effort","in":{"config":{"session_pins":{"reasoning":true}},"effort":"e","session":true,"io":{}},"out":{"ret":null,"trace":[],"state":{"config":{"session_pins":{"reasoning":true},"agent":{"reasoning_effort":"e"}}}}}
+{"func":"unpin_reasoning","in":{"config":{"agent":{"reasoning_effort":"high","reasoning_overrides":{}}},"profile":{"agent":{"reasoning_effort":"low"}},"io":{"_follow":[null,null]}},"out":{"ret":null,"trace":[{"ev":"_follow","args":{"agent":{"reasoning_effort":"high","reasoning_overrides":{}},"followed":{"reasoning_effort":"low"},"key":"reasoning_effort"},"ret":null},{"ev":"_follow","args":{"agent":{"reasoning_effort":"low","reasoning_overrides":{}},"followed":{"reasoning_effort":"low"},"key":"reasoning_overrides"},"ret":null}],"state":{"config":{"agent":{"reasoning_effort":"low"},"session_pins":{"reasoning":false}}}}}
+{"func":"unpin_reasoning","in":{"config":{},"profile":{},"io":{"_follow":[null,null]}},"out":{"ret":null,"trace":[{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_effort"},"ret":null},{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_overrides"},"ret":null}],"state":{"config":{"agent":{},"session_pins":{"reasoning":false}}}}}
+{"func":"unpin_reasoning","in":{"config":{"agent":{"reasoning_effort":"high"}},"profile":{"agent":{"reasoning_overrides":{"x":1}}},"io":{"_follow":[null,null]}},"out":{"ret":null,"trace":[{"ev":"_follow","args":{"agent":{"reasoning_effort":"high"},"followed":{"reasoning_overrides":{"x":1}},"key":"reasoning_effort"},"ret":null},{"ev":"_follow","args":{"agent":{},"followed":{"reasoning_overrides":{"x":1}},"key":"reasoning_overrides"},"ret":null}],"state":{"config":{"agent":{"reasoning_overrides":{"x":1}},"session_pins":{"reasoning":false}}}}}
+{"func":"unpin_reasoning","in":{"config":{"session_pins":{"reasoning":true}},"profile":{"agent":{"reasoning_effort":"med"}},"io":{"_follow":[null,null]}},"out":{"ret":null,"trace":[{"ev":"_follow","args":{"agent":{},"followed":{"reasoning_effort":"med"},"key":"reasoning_effort"},"ret":null},{"ev":"_follow","args":{"agent":{"reasoning_effort":"med"},"followed":{"reasoning_effort":"med"},"key":"reasoning_overrides"},"ret":null}],"state":{"config":{"session_pins":{"reasoning":false},"agent":{"reasoning_effort":"med"}}}}}
+{"func":"unpin_reasoning","in":{"config":{},"profile":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for _follow"},"trace":[{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_effort"},"ret":{"__raise__":"RuntimeError","msg":"no script for _follow"}}],"state":{"config":{"agent":{}}}}}
+{"func":"unpin_reasoning","in":{"config":{},"profile":{},"io":{"_follow":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_effort"},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":{"config":{"agent":{}}}}}
+{"func":"unpin_reasoning","in":{"config":{},"profile":{},"io":{"_follow":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_effort"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{"config":{"agent":{}}}}}
+{"func":"unpin_reasoning","in":{"config":{"agent":{"reasoning_effort":"h"}},"profile":{"agent":null},"io":{"_follow":[null,null]}},"out":{"ret":null,"trace":[{"ev":"_follow","args":{"agent":{"reasoning_effort":"h"},"followed":{},"key":"reasoning_effort"},"ret":null},{"ev":"_follow","args":{"agent":{},"followed":{},"key":"reasoning_overrides"},"ret":null}],"state":{"config":{"agent":{},"session_pins":{"reasoning":false}}}}}
+{"func":"profile_config","in":{"authority":{"id":"a"},"io":{"authority_persistence":{"profile_dir":"/h/p1"},"_load_gateway_config":{"model":{"default":"m"}},"present_sections":{"model":{"default":"m"}}}},"out":{"ret":{"model":{"default":"m"}},"trace":[{"ev":"authority_persistence","args":{"authority":{"id":"a"}},"ret":{"profile_dir":"/h/p1"}},{"ev":"_load_gateway_config","args":{"path":"/h/p1/config.yaml"},"ret":{"model":{"default":"m"}}},{"ev":"present_sections","args":{"config":{"model":{"default":"m"}}},"ret":{"model":{"default":"m"}}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":""},"_load_gateway_config":{},"present_sections":{}}},"out":{"ret":{},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":""}},{"ev":"_load_gateway_config","args":{"path":"config.yaml"},"ret":{}},{"ev":"present_sections","args":{"config":{}},"ret":{}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":"/"},"_load_gateway_config":{},"present_sections":{}}},"out":{"ret":{},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":"/"}},{"ev":"_load_gateway_config","args":{"path":"/config.yaml"},"ret":{}},{"ev":"present_sections","args":{"config":{}},"ret":{}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":"//"},"_load_gateway_config":{},"present_sections":{}}},"out":{"ret":{},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":"//"}},{"ev":"_load_gateway_config","args":{"path":"//config.yaml"},"ret":{}},{"ev":"present_sections","args":{"config":{}},"ret":{}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":null}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'scope'"},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":null}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for authority_persistence"},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for authority_persistence"}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":"/h"},"_load_gateway_config":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":"/h"}},{"ev":"_load_gateway_config","args":{"path":"/h/config.yaml"},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":"/h"},"_load_gateway_config":{},"present_sections":{"__raise__":"KeyboardInterrupt","msg":""}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":""},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":"/h"}},{"ev":"_load_gateway_config","args":{"path":"/h/config.yaml"},"ret":{}},{"ev":"present_sections","args":{"config":{}},"ret":{"__raise__":"KeyboardInterrupt","msg":""}}],"state":null}}
+{"func":"profile_config","in":{"authority":{},"io":{"authority_persistence":{"profile_dir":"/h/p1"},"_load_gateway_config":{"gateway":null},"present_sections":{"gateway":null}}},"out":{"ret":{"gateway":null},"trace":[{"ev":"authority_persistence","args":{"authority":{}},"ret":{"profile_dir":"/h/p1"}},{"ev":"_load_gateway_config","args":{"path":"/h/p1/config.yaml"},"ret":{"gateway":null}},{"ev":"present_sections","args":{"config":{"gateway":null}},"ret":{"gateway":null}}],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"i:e:s#fp","io":{}},"out":{"ret":"i:e:s","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"i:e:s","io":{}},"out":{"ret":"i:e:s","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"#fp","io":{}},"out":{"ret":"","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"a#b#c","io":{}},"out":{"ret":"a","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"","io":{}},"out":{"ret":"","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":"x#","io":{}},"out":{"ret":"x","trace":[],"state":null}}
+{"func":"_key_slot","in":{"credential_ref":null,"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'split'"},"trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":null},"authority":{},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":"i:e:s#fp"},"authority":{"_local_launch_keys":{"i:e:s":"secret"}},"io":{}},"out":{"ret":"secret","trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":"i:e:s#fp"},"authority":{"_local_launch_keys":{}},"io":{}},"out":{"ret":{"__raise__":"AuthorityRefusal","msg":"launch_credentials_unavailable","reason":"launch_credentials_unavailable","field":null,"detail":null},"trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":"i:e:s"},"authority":{},"io":{}},"out":{"ret":{"__raise__":"AuthorityRefusal","msg":"launch_credentials_unavailable","reason":"launch_credentials_unavailable","field":null,"detail":null},"trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":"i:e:s#fp"},"authority":{"_local_launch_keys":{"i:e:s":null}},"io":{}},"out":{"ret":{"__raise__":"AuthorityRefusal","msg":"launch_credentials_unavailable","reason":"launch_credentials_unavailable","field":null,"detail":null},"trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":"i:e:s#fp"},"authority":{"_local_launch_keys":{"i:e:s":""}},"io":{}},"out":{"ret":"","trace":[],"state":null}}
+{"func":"launch_key","in":{"policy":{"credential_ref":5},"authority":{},"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'int' object has no attribute 'split'"},"trace":[],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}","credential_ref":"i:e:s#fp"},"config":{"model":{"provider":"p","base_url":"u"}},"authority":{"_local_launch_keys":{"i:e:s":"k"}},"io":{"present_sections":{"model":{"provider":"p","base_url":"u"}},"resolved_route":[["id","u"],["id","u"]],"same_route":true}},"out":{"ret":"k","trace":[{"ev":"present_sections","args":{"config":{"model":{"provider":"p","base_url":"u"}}},"ret":{"model":{"provider":"p","base_url":"u"}}},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["id","u"]},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["id","u"]},{"ev":"same_route","args":{"bound":{"provider":"p","base_url":"u"},"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":true}],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}","credential_ref":"i:e:s#fp"},"config":{"model":{"provider":"p","base_url":"u"}},"authority":{"_local_launch_keys":{"i:e:s":"k"}},"io":{"present_sections":{"model":{"provider":"p","base_url":"u"}},"resolved_route":[["id","u"],["id","u"]],"same_route":false}},"out":{"ret":null,"trace":[{"ev":"present_sections","args":{"config":{"model":{"provider":"p","base_url":"u"}}},"ret":{"model":{"provider":"p","base_url":"u"}}},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["id","u"]},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["id","u"]},{"ev":"same_route","args":{"bound":{"provider":"p","base_url":"u"},"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":false}],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":null,"credential_ref":"i:e:s#fp"},"config":{},"authority":{},"io":{}},"out":{"ret":{"__raise__":"TypeError","msg":"the JSON object must be str, bytes or bytearray, not NoneType"},"trace":[],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{}","credential_ref":null},"config":{},"authority":{},"io":{"present_sections":[[1]]}},"out":{"ret":{"__raise__":"AttributeError","msg":"'list' object has no attribute 'get'"},"trace":[{"ev":"present_sections","args":{"config":{}},"ret":[1]}],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{}","credential_ref":null},"config":{},"authority":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for present_sections"},"trace":[{"ev":"present_sections","args":{"config":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for present_sections"}}],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{\"model\": {\"provider\": \"p\", \"base_url\": \"u\"}}","credential_ref":"i:e:s#fp"},"config":{"model":{"provider":"p","base_url":"u"}},"authority":{"_local_launch_keys":{"i:e:s":"k"}},"io":{"present_sections":{"model":{"provider":"p","base_url":"u"}},"resolved_route":[["auto",""],["id",""]],"normalize_route_base_url":["u/","u/"]}},"out":{"ret":"k","trace":[{"ev":"present_sections","args":{"config":{"model":{"provider":"p","base_url":"u"}}},"ret":{"model":{"provider":"p","base_url":"u"}}},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["auto",""]},{"ev":"resolved_route","args":{"block":{"provider":"p","base_url":"u"},"config":{"model":{"provider":"p","base_url":"u"}}},"ret":["id",""]},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"},{"ev":"normalize_route_base_url","args":{"base_url":"u"},"ret":"u/"}],"state":null}}
+{"func":"route_launch_key","in":{"policy":{"config_json":"{}","credential_ref":null},"config":{},"authority":{},"io":{"present_sections":{"model":{}},"resolved_route":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"present_sections","args":{"config":{}},"ret":{"model":{}}},{"ev":"resolved_route","args":{"block":{},"config":{"model":{}}},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":true,"Path.is_dir":true}},"out":{"ret":true,"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":true},{"ev":"Path.is_dir","args":{"path":"/x"},"ret":true}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":false}},"out":{"ret":false,"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":false}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":true,"Path.is_dir":false}},"out":{"ret":false,"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":true},{"ev":"Path.is_dir","args":{"path":"/x"},"ret":false}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":true,"Path.is_dir":"yes"}},"out":{"ret":"yes","trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":true},{"ev":"Path.is_dir","args":{"path":"/x"},"ret":"yes"}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":0}},"out":{"ret":0,"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":0}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for Path.is_absolute"},"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":{"__raise__":"RuntimeError","msg":"no script for Path.is_absolute"}}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":"/x"},"io":{"Path.is_absolute":true,"Path.is_dir":{"__raise__":"OSError","msg":"x"}}},"out":{"ret":{"__raise__":"OSError","msg":"x"},"trace":[{"ev":"Path.is_absolute","args":{"path":"/x"},"ret":true},{"ev":"Path.is_dir","args":{"path":"/x"},"ret":{"__raise__":"OSError","msg":"x"}}],"state":null}}
+{"func":"workspace_ready","in":{"policy":{"cwd":null},"io":{}},"out":{"ret":{"__raise__":"TypeError","msg":"argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'"},"trace":[],"state":null}}
+{"func":"bind_turn_workspace","in":{"policy":null,"task_id":"t","overrides":{},"io":{}},"out":{"ret":null,"trace":[],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{}","cwd":"/x"},"task_id":"","overrides":{},"io":{}},"out":{"ret":null,"trace":[],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"ssh\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"_qualify_task_key":"key"}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":false,"_qualify_task_key":"key"}},"out":{"ret":null,"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":false},{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":true,"resolve_task_overrides":{"cwd":"/x","cwd_source":"session"}}},"out":{"ret":null,"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":true},{"ev":"resolve_task_overrides","args":{"task_id":"t"},"ret":{"cwd":"/x","cwd_source":"session"}}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":true,"resolve_task_overrides":{"cwd":"/other"},"workspace_key_for":"wk","register_task_env_overrides":null}},"out":{"ret":null,"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":true},{"ev":"resolve_task_overrides","args":{"task_id":"t"},"ret":{"cwd":"/other"}},{"ev":"workspace_key_for","args":{"cwd":"/x"},"ret":"wk"},{"ev":"register_task_env_overrides","args":{"task_id":"t","overrides":{"cwd":"/x","cwd_source":"session","workspace_key":"wk"}},"ret":null}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":true,"resolve_task_overrides":{},"workspace_key_for":"wk","register_task_env_overrides":null}},"out":{"ret":null,"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":true},{"ev":"resolve_task_overrides","args":{"task_id":"t"},"ret":{}},{"ev":"workspace_key_for","args":{"cwd":"/x"},"ret":"wk"},{"ev":"register_task_env_overrides","args":{"task_id":"t","overrides":{"cwd":"/x","cwd_source":"session","workspace_key":"wk"}},"ret":null}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":true}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for resolve_task_overrides"},"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":true},{"ev":"resolve_task_overrides","args":{"task_id":"t"},"ret":{"__raise__":"RuntimeError","msg":"no script for resolve_task_overrides"}}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"ssh\"}","cwd":"/x"},"task_id":"t","overrides":{"key":{"workspace_key":"wk","cwd":"/x"}},"io":{"_qualify_task_key":"key","get_session_cwd":"/x","clear_session_cwd":null}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"},{"ev":"get_session_cwd","args":{"task_id":"t"},"ret":"/x"},{"ev":"clear_session_cwd","args":{"task_id":"t"},"ret":null}],"state":{"overrides":{}}}}
+{"func":"bind_turn_workspace","in":{"policy":{"terminal_json":"{\"TERMINAL_ENV\": \"docker\"}","cwd":"/x"},"task_id":"t","overrides":{},"io":{"terminal_uses_host_cwd":true,"resolve_task_overrides":{},"workspace_key_for":"wk","register_task_env_overrides":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"terminal_uses_host_cwd","args":{"terminal":{"TERMINAL_ENV":"docker"}},"ret":true},{"ev":"resolve_task_overrides","args":{"task_id":"t"},"ret":{}},{"ev":"workspace_key_for","args":{"cwd":"/x"},"ret":"wk"},{"ev":"register_task_env_overrides","args":{"task_id":"t","overrides":{"cwd":"/x","cwd_source":"session","workspace_key":"wk"}},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"","overrides":{},"io":{}},"out":{"ret":null,"trace":[],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{},"io":{"_qualify_task_key":"key"}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":{"cwd":"/x"}},"io":{"_qualify_task_key":"key"}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"}],"state":{"overrides":{"key":{"cwd":"/x"}}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":{"workspace_key":"wk","cwd":"/x"}},"io":{"_qualify_task_key":"key","get_session_cwd":"/x","clear_session_cwd":null}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"},{"ev":"get_session_cwd","args":{"task_id":"t"},"ret":"/x"},{"ev":"clear_session_cwd","args":{"task_id":"t"},"ret":null}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":{"workspace_key":"wk","cwd":"/x"}},"io":{"_qualify_task_key":"key","get_session_cwd":"/other"}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"},{"ev":"get_session_cwd","args":{"task_id":"t"},"ret":"/other"}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":{"workspace_key":"wk","cwd":null}},"io":{"_qualify_task_key":"key","get_session_cwd":null,"clear_session_cwd":null}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"},{"ev":"get_session_cwd","args":{"task_id":"t"},"ret":null},{"ev":"clear_session_cwd","args":{"task_id":"t"},"ret":null}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for _qualify_task_key"},"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":{"__raise__":"RuntimeError","msg":"no script for _qualify_task_key"}}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":{"workspace_key":"wk","cwd":"/x"}},"io":{"_qualify_task_key":"key","get_session_cwd":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"},{"ev":"get_session_cwd","args":{"task_id":"t"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":{"overrides":{}}}}
+{"func":"unbind_turn_workspace","in":{"task_id":"t","overrides":{"key":null},"io":{"_qualify_task_key":"key"}},"out":{"ret":null,"trace":[{"ev":"_qualify_task_key","args":{"task_id":"t"},"ret":"key"}],"state":{"overrides":{"key":null}}}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":false},"io":{"_load_gateway_config":{"hooks":[]},"accept_for_launch":null}},"out":{"ret":null,"trace":[{"ev":"_load_gateway_config","args":{},"ret":{"hooks":[]}},{"ev":"accept_for_launch","args":{"config":{"hooks":[]}},"ret":null}],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": false}","ignore_user_config":false},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":true},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":true},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"[1]","ignore_user_config":false},"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'list' object has no attribute 'get'"},"trace":[],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"null","ignore_user_config":false},"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'NoneType' object has no attribute 'get'"},"trace":[],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":false},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for _load_gateway_config"},"trace":[{"ev":"_load_gateway_config","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for _load_gateway_config"}}],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":false},"io":{"_load_gateway_config":{},"accept_for_launch":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"_load_gateway_config","args":{},"ret":{}},{"ev":"accept_for_launch","args":{"config":{}},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"accept_launch_hooks","in":{"policy":{"request_json":"{\"accept_hooks\": true}","ignore_user_config":false},"io":{"_load_gateway_config":{},"accept_for_launch":{"__raise__":"GeneratorExit","msg":""}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":""},"trace":[{"ev":"_load_gateway_config","args":{},"ret":{}},{"ev":"accept_for_launch","args":{"config":{}},"ret":{"__raise__":"GeneratorExit","msg":""}}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":null,"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":true},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"sync_from_config":null}},"out":{"ret":null,"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":null}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"sync_from_config":{"__raise__":"RuntimeError","msg":"boom"},"logger.warning":null}},"out":{"ret":null,"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":{"__raise__":"RuntimeError","msg":"boom"}},{"ev":"logger.warning","args":{"fmt":"shell-hook re-sync failed; keeping the registered hooks","exc_info":true},"ret":null}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"sync_from_config":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"sync_from_config":{"__raise__":"ValueError","msg":"x"},"logger.warning":null}},"out":{"ret":null,"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":{"__raise__":"ValueError","msg":"x"}},{"ev":"logger.warning","args":{"fmt":"shell-hook re-sync failed; keeping the registered hooks","exc_info":true},"ret":null}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"logger.warning":null}},"out":{"ret":null,"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":{"__raise__":"RuntimeError","msg":"no script for sync_from_config"}},{"ev":"logger.warning","args":{"fmt":"shell-hook re-sync failed; keeping the registered hooks","exc_info":true},"ret":null}],"state":null}}
+{"func":"refresh_profile_hooks","in":{"policy":{"ignore_user_config":false},"io":{"sync_from_config":{"__raise__":"RuntimeError","msg":"boom"},"logger.warning":{"__raise__":"ValueError","msg":"log"}}},"out":{"ret":{"__raise__":"ValueError","msg":"log"},"trace":[{"ev":"sync_from_config","args":{"loader":"_load_gateway_config"},"ret":{"__raise__":"RuntimeError","msg":"boom"}},{"ev":"logger.warning","args":{"fmt":"shell-hook re-sync failed; keeping the registered hooks","exc_info":true},"ret":{"__raise__":"ValueError","msg":"log"}}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":true},"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{\"accept_hooks\": true}"},"io":{"policy.config":{"model":{}},"shell_hooks.register_from_config":null,"outbound_webhooks.register_from_config":null}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{}}},{"ev":"shell_hooks.register_from_config","args":{"config":{"model":{}},"accept_hooks":true},"ret":null},{"ev":"outbound_webhooks.register_from_config","args":{"config":{"model":{}}},"ret":null}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":"{\"accept_hooks\": true}","request_json":"{}"},"io":{"policy.config":{},"shell_hooks.register_from_config":null,"outbound_webhooks.register_from_config":null}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{}},{"ev":"shell_hooks.register_from_config","args":{"config":{},"accept_hooks":true},"ret":null},{"ev":"outbound_webhooks.register_from_config","args":{"config":{}},"ret":null}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{\"accept_hooks\": 1}"},"io":{"policy.config":{},"shell_hooks.register_from_config":null,"outbound_webhooks.register_from_config":null}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{}},{"ev":"shell_hooks.register_from_config","args":{"config":{},"accept_hooks":false},"ret":null},{"ev":"outbound_webhooks.register_from_config","args":{"config":{}},"ret":null}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{}"},"io":{"policy.config":{},"shell_hooks.register_from_config":null,"outbound_webhooks.register_from_config":null}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{}},{"ev":"shell_hooks.register_from_config","args":{"config":{},"accept_hooks":false},"ret":null},{"ev":"outbound_webhooks.register_from_config","args":{"config":{}},"ret":null}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":"[1]","request_json":"{}"},"io":{}},"out":{"ret":{"__raise__":"AttributeError","msg":"'list' object has no attribute 'get'"},"trace":[],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{}"},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"}}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{}"},"io":{"policy.config":{},"shell_hooks.register_from_config":{"__raise__":"ValueError","msg":"x"}}},"out":{"ret":{"__raise__":"ValueError","msg":"x"},"trace":[{"ev":"policy.config","args":{},"ret":{}},{"ev":"shell_hooks.register_from_config","args":{"config":{},"accept_hooks":false},"ret":{"__raise__":"ValueError","msg":"x"}}],"state":null}}
+{"func":"register_worker_hooks","in":{"policy":{"ignore_user_config":false,"kanban_json":null,"request_json":"{}"},"io":{"policy.config":{},"shell_hooks.register_from_config":null,"outbound_webhooks.register_from_config":{"__raise__":"KeyboardInterrupt","msg":""}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":""},"trace":[{"ev":"policy.config","args":{},"ret":{}},{"ev":"shell_hooks.register_from_config","args":{"config":{},"accept_hooks":false},"ret":null},{"ev":"outbound_webhooks.register_from_config","args":{"config":{}},"ret":{"__raise__":"KeyboardInterrupt","msg":""}}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":true}},"out":{"ret":true,"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":true}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"cli","cwd":"/x","io":{"in_focus_workspace":false}},"out":{"ret":false,"trace":[{"ev":"in_focus_workspace","args":{"platform":"cli","cwd":"/x","config":{}},"ret":false}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"unknown","cwd":"/x","io":{"logger.debug":null}},"out":{"ret":false,"trace":[{"ev":"logger.debug","args":{"fmt":"coding posture detection failed for %s; keeping the profile default","args":["/x"],"exc_info":true},"ret":null}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":{"__raise__":"ValueError","msg":"x"},"logger.debug":null}},"out":{"ret":false,"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":{"__raise__":"ValueError","msg":"x"}},{"ev":"logger.debug","args":{"fmt":"coding posture detection failed for %s; keeping the profile default","args":["/x"],"exc_info":true},"ret":null}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"logger.debug":null}},"out":{"ret":false,"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":{"__raise__":"AuthorityRefusal","msg":"invalid_params"}},{"ev":"logger.debug","args":{"fmt":"coding posture detection failed for %s; keeping the profile default","args":["/x"],"exc_info":true},"ret":null}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"logger.debug":null}},"out":{"ret":false,"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":{"__raise__":"RuntimeError","msg":"no script for in_focus_workspace"}},{"ev":"logger.debug","args":{"fmt":"coding posture detection failed for %s; keeping the profile default","args":["/x"],"exc_info":true},"ret":null}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":{"__raise__":"RuntimeError","msg":"x"},"logger.debug":{"__raise__":"ValueError","msg":"log"}}},"out":{"ret":{"__raise__":"ValueError","msg":"log"},"trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":{"__raise__":"RuntimeError","msg":"x"}},{"ev":"logger.debug","args":{"fmt":"coding posture detection failed for %s; keeping the profile default","args":["/x"],"exc_info":true},"ret":{"__raise__":"ValueError","msg":"log"}}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"gui","cwd":"/x","io":{"in_focus_workspace":"maybe"}},"out":{"ret":"maybe","trace":[{"ev":"in_focus_workspace","args":{"platform":"desktop","cwd":"/x","config":{}},"ret":"maybe"}],"state":null}}
+{"func":"_in_coding_workspace","in":{"config":{},"source":"tool","cwd":"/x","io":{"in_focus_workspace":true}},"out":{"ret":true,"trace":[{"ev":"in_focus_workspace","args":{"platform":"cli","cwd":"/x","config":{}},"ret":true}],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":true}},"field":"reasoning","launched":false,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":false}},"field":"reasoning","launched":true,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{}},"field":"reasoning","launched":true,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"other":true}},"field":"reasoning","launched":false,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":"notadict"},"field":"reasoning","launched":true,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{},"field":"reasoning","launched":false,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":1}},"field":"reasoning","launched":true,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"session_pinned","in":{"config":{"session_pins":{"reasoning":true}},"field":"toolsets","launched":"x","io":{}},"out":{"ret":"x","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":null,"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"","io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"local","io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"unknown","io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"cli","io":{}},"out":{"ret":"cli","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"tui","io":{}},"out":{"ret":"tui","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"gui","io":{}},"out":{"ret":"desktop","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"acp","io":{}},"out":{"ret":"acp","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"tool","io":{}},"out":{"ret":"tool","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"oneshot","io":{}},"out":{"ret":"oneshot","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":"custom","io":{}},"out":{"ret":"custom","trace":[],"state":null}}
+{"func":"created_surface","in":{"label":5,"io":{}},"out":{"ret":5,"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":{"provider":" OpenAI ","default":" m1 "}},"io":{}},"out":{"ret":["m1","OpenAI"],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":{"provider":"AUTO","default":"m"}},"io":{}},"out":{"ret":["m",""],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":{"provider":"custom"}},"io":{}},"out":{"ret":["","custom"],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":"  "},"io":{}},"out":{"ret":["",""],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":" m1 "},"io":{}},"out":{"ret":["m1",""],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{},"io":{}},"out":{"ret":["",""],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":null},"io":{}},"out":{"ret":["",""],"trace":[],"state":null}}
+{"func":"profile_target","in":{"config":{"model":5},"io":{}},"out":{"ret":["",""],"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"gateway":null,"model":{"default":"m"},"a":1},"io":{}},"out":{"ret":{"model":{"default":"m"},"a":1},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"model":"  "},"io":{}},"out":{"ret":{"model":{}},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"model":" m1 "},"io":{}},"out":{"ret":{"model":{"default":" m1 "}},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"model":5},"io":{}},"out":{"ret":{"model":5},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"x":null,"y":false},"io":{}},"out":{"ret":{"y":false},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{},"io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"present_sections","in":{"config":{"model":null},"io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":" local "},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"LOCAL"},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"YES"},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"0"},"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"ssh"},"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":"docker","TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE":"1"},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"terminal_uses_host_cwd","in":{"terminal":{"TERMINAL_ENV":null},"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":null,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"{\"A\":\"b\"}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"{\"A\":1}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"{\"A\":[\"x\",\"y\"]}","kind":"list","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"{\"A\":\"x\"}","kind":"list","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"{oops","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":"[]","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"_valid_client_env","in":{"value":123,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"{\"A\":\"b\"}","io":{}},"out":{"ret":{"A":"b"},"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":null,"io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"[1,2]","io":{}},"out":{"ret":[1,2],"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"\"hi\"","io":{}},"out":{"ret":"hi","trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"null","io":{}},"out":{"ret":null,"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"{}","io":{}},"out":{"ret":{},"trace":[],"state":null}}
+{"func":"client_env","in":{"client_env_json":"{\"x\":null,\"y\":true}","io":{}},"out":{"ret":{"x":null,"y":true},"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{\"ignore_rules\":true}","safe_mode":false,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{}","safe_mode":false,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{}","safe_mode":true,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{\"ignore_rules\":false}","safe_mode":true,"io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{\"ignore_rules\":\"yes\"}","safe_mode":false,"io":{}},"out":{"ret":"yes","trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{\"ignore_rules\":1}","safe_mode":false,"io":{}},"out":{"ret":1,"trace":[],"state":null}}
+{"func":"ignore_rules","in":{"request_json":"{\"other\":true}","safe_mode":false,"io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{\"yolo\":true}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{\"yolo\":false}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{\"yolo\":\"on\"}","io":{}},"out":{"ret":"on","trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{\"other\":1}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"yolo","in":{"request_json":"{\"yolo\":0}","io":{}},"out":{"ret":0,"trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{\"pass_session_id\":true}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{\"pass_session_id\":false}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{\"pass_session_id\":\"on\"}","io":{}},"out":{"ret":"on","trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{\"other\":1}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"pass_session_id","in":{"request_json":"{\"pass_session_id\":0}","io":{}},"out":{"ret":0,"trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{\"verbose\":true}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{\"verbose\":false}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{\"verbose\":\"on\"}","io":{}},"out":{"ret":"on","trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{\"other\":1}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"verbose","in":{"request_json":"{\"verbose\":0}","io":{}},"out":{"ret":0,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{\"follow_profile_config\":true}","config_json":"{}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{\"follow_profile_config\":false}","config_json":"{\"follow_adopted\":true}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{}","config_json":"{\"follow_adopted\":true}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{}","config_json":"{}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{\"follow_profile_config\":1}","config_json":"{\"follow_adopted\":1}","io":{}},"out":{"ret":false,"trace":[],"state":null}}
+{"func":"follows_profile","in":{"request_json":"{\"follow_profile_config\":true}","config_json":"{\"follow_adopted\":false}","io":{}},"out":{"ret":true,"trace":[],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"checkpoints":{"enabled":true}}}},"out":{"ret":true,"trace":[{"ev":"policy.config","args":{},"ret":{"checkpoints":{"enabled":true}}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"checkpoints":{"enabled":false}}}},"out":{"ret":false,"trace":[{"ev":"policy.config","args":{},"ret":{"checkpoints":{"enabled":false}}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{}}},"out":{"ret":false,"trace":[{"ev":"policy.config","args":{},"ret":{}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"checkpoints":null}}},"out":{"ret":false,"trace":[{"ev":"policy.config","args":{},"ret":{"checkpoints":null}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"checkpoints":true}}},"out":{"ret":true,"trace":[{"ev":"policy.config","args":{},"ret":{"checkpoints":true}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"checkpoints":{"enabled":1}}}},"out":{"ret":true,"trace":[{"ev":"policy.config","args":{},"ret":{"checkpoints":{"enabled":1}}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"}}],"state":null}}
+{"func":"checkpoints_enabled","in":{"policy":{},"io":{"policy.config":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{"model":{"provider":"v"}}}},"out":{"ret":"v","trace":[{"ev":"policy.config","args":{},"ret":{"model":{"provider":"v"}}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{"model":{}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{}}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{"model":{"provider":null}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{"provider":null}}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{"model":{"other":"z"}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{"other":"z"}}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"}}],"state":null}}
+{"func":"provider","in":{"policy":{},"io":{"policy.config":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{"model":{"base_url":"v"}}}},"out":{"ret":"v","trace":[{"ev":"policy.config","args":{},"ret":{"model":{"base_url":"v"}}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{"model":{}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{}}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{"model":{"base_url":null}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{"base_url":null}}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{"model":{"other":"z"}}}},"out":{"ret":null,"trace":[{"ev":"policy.config","args":{},"ret":{"model":{"other":"z"}}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"RuntimeError","msg":"no script for policy.config"}}],"state":null}}
+{"func":"base_url","in":{"policy":{},"io":{"policy.config":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"policy.config","args":{},"ret":{"__raise__":"SystemExit","msg":"bye"}}],"state":null}}

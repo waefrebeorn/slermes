@@ -1,24 +1,24 @@
-{"func":"probe_host","host":"0.0.0.0"}
-{"func":"probe_host","host":"::"}
-{"func":"probe_host","host":"[::1]"}
-{"func":"probe_host","host":"  example.com  "}
-{"func":"probe_host","host":"[0.0.0.0]"}
-{"func":"probe_host","host":null}
-{"func":"probe_host","host":""}
-{"func":"scope","entry":"/user.slice/user-1000.slice/session.scope"}
-{"func":"scope","entry":"/system.slice/hermes.service"}
-{"func":"scope","entry":"/machine.slice/foo.scope"}
-{"func":"scope","entry":""}
-{"func":"restart_commands","unit":"hermes-dashboard.service","scope":"user"}
-{"func":"restart_commands","unit":"hermes.service","scope":"system"}
-{"func":"restart_commands","unit":"hermes.service","scope":null}
-{"func":"format_restart","commands":["systemctl --user restart hermes.service","sudo systemctl restart hermes.service"]}
-{"func":"format_restart","commands":["a"]}
-{"func":"format_restart","commands":[]}
-{"func":"endpoint_flags","argv":["--host=0.0.0.0","--port","8899","dashboard","--host"]}
-{"func":"endpoint_flags","argv":["--port=9119"]}
-{"func":"endpoint_flags","argv":[]}
-{"func":"electron_dist","path":"C:/app/app.asar.unpacked/dist"}
-{"func":"electron_dist","path":"C:/app\\app.asar\\dist"}
-{"func":"electron_dist","path":""}
-{"func":"electron_dist","path":"/plain/web_dist"}
+{"func":"probe_host","out":"127.0.0.1","host":"0.0.0.0"}
+{"func":"probe_host","out":"127.0.0.1","host":"::"}
+{"func":"probe_host","out":"::1","host":"[::1]"}
+{"func":"probe_host","out":"example.com","host":"  example.com  "}
+{"func":"probe_host","out":"127.0.0.1","host":"[0.0.0.0]"}
+{"func":"probe_host","out":"127.0.0.1","host":null}
+{"func":"probe_host","out":"127.0.0.1","host":""}
+{"func":"scope","out":"user","entry":"/user.slice/user-1000.slice/session.scope"}
+{"func":"scope","out":"system","entry":"/system.slice/hermes.service"}
+{"func":"scope","out":null,"entry":"/machine.slice/foo.scope"}
+{"func":"scope","out":null,"entry":""}
+{"func":"restart_commands","out":["systemctl --user restart hermes-dashboard.service"],"unit":"hermes-dashboard.service","scope":"user"}
+{"func":"restart_commands","out":["sudo systemctl restart hermes.service"],"unit":"hermes.service","scope":"system"}
+{"func":"restart_commands","out":["systemctl --user restart hermes.service","sudo systemctl restart hermes.service"],"unit":"hermes.service","scope":null}
+{"func":"format_restart","out":"`systemctl --user restart hermes.service` or `sudo systemctl restart hermes.service`","commands":["systemctl --user restart hermes.service","sudo systemctl restart hermes.service"]}
+{"func":"format_restart","out":"`a`","commands":["a"]}
+{"func":"format_restart","out":"","commands":[]}
+{"func":"endpoint_flags","out":["host","port"],"argv":["--host=0.0.0.0","--port","8899","dashboard","--host"]}
+{"func":"endpoint_flags","out":["port"],"argv":["--port=9119"]}
+{"func":"endpoint_flags","out":[],"argv":[]}
+{"func":"electron_dist","out":true,"path":"C:/app/app.asar.unpacked/dist"}
+{"func":"electron_dist","out":true,"path":"C:/app\\app.asar\\dist"}
+{"func":"electron_dist","out":false,"path":""}
+{"func":"electron_dist","out":false,"path":"/plain/web_dist"}

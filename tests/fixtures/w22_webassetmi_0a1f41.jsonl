@@ -1,33 +1,33 @@
-{"case": "pairs_order", "func": "pairs"}
-{"case": "pinned_map", "func": "pinned_map"}
-{"case": "mime_js", "func": "mime_for", "ext": ".js"}
-{"case": "mime_mjs", "func": "mime_for", "ext": ".mjs"}
-{"case": "mime_cjs", "func": "mime_for", "ext": ".cjs"}
-{"case": "mime_css", "func": "mime_for", "ext": ".css"}
-{"case": "mime_json", "func": "mime_for", "ext": ".json"}
-{"case": "mime_map", "func": "mime_for", "ext": ".map"}
-{"case": "mime_svg", "func": "mime_for", "ext": ".svg"}
-{"case": "mime_wasm", "func": "mime_for", "ext": ".wasm"}
-{"case": "mime_webp", "func": "mime_for", "ext": ".webp"}
-{"case": "mime_webmanifest", "func": "mime_for", "ext": ".webmanifest"}
-{"case": "mime_woff", "func": "mime_for", "ext": ".woff"}
-{"case": "mime_woff2", "func": "mime_for", "ext": ".woff2"}
-{"case": "mime_ico", "func": "mime_for", "ext": ".ico"}
-{"case": "mime_uppercase_miss", "func": "mime_for", "ext": ".JS"}
-{"case": "mime_empty", "func": "mime_for", "ext": ""}
-{"case": "mime_missing_key", "func": "mime_for"}
-{"case": "mime_null", "func": "mime_for", "ext": null}
-{"case": "mime_wrong_type", "func": "mime_for", "ext": 7}
-{"case": "guess_js", "func": "guess", "url": "/assets/app.js"}
-{"case": "guess_js_upper", "func": "guess", "url": "/assets/app.JS"}
-{"case": "guess_mjs", "func": "guess", "url": "/dashboard/assets/chunk-4f2a.mjs"}
-{"case": "guess_css", "func": "guess", "url": "dist/styles.css"}
-{"case": "guess_manifest", "func": "guess", "url": "/app.webmanifest"}
-{"case": "guess_ico", "func": "guess", "url": "/favicon.ico"}
-{"case": "guess_no_suffix", "func": "guess", "url": "/assets/app"}
-{"case": "guess_dotfile", "func": "guess", "url": "/assets/.js"}
-{"case": "guess_dot_in_dir", "func": "guess", "url": "dir.js/file"}
-{"case": "guess_empty", "func": "guess", "url": ""}
-{"case": "guess_missing_key", "func": "guess"}
-{"case": "guess_null", "func": "guess", "url": null}
-{"case": "guess_backslash_path", "func": "guess", "url": "C:\\dist\\bundle.cjs"}
+{"func":"pairs","out":[[".js","text/javascript"],[".mjs","text/javascript"],[".cjs","text/javascript"],[".css","text/css"],[".json","application/json"],[".map","application/json"],[".svg","image/svg+xml"],[".wasm","application/wasm"],[".webp","image/webp"],[".webmanifest","application/manifest+json"],[".woff","font/woff"],[".woff2","font/woff2"],[".ico","image/x-icon"]],"case":"pairs_order"}
+{"func":"pinned_map","out":{".js":"text/javascript",".mjs":"text/javascript",".cjs":"text/javascript",".css":"text/css",".json":"application/json",".map":"application/json",".svg":"image/svg+xml",".wasm":"application/wasm",".webp":"image/webp",".webmanifest":"application/manifest+json",".woff":"font/woff",".woff2":"font/woff2",".ico":"image/x-icon"},"case":"pinned_map"}
+{"func":"mime_for","out":"text/javascript","case":"mime_js","ext":".js"}
+{"func":"mime_for","out":"text/javascript","case":"mime_mjs","ext":".mjs"}
+{"func":"mime_for","out":"text/javascript","case":"mime_cjs","ext":".cjs"}
+{"func":"mime_for","out":"text/css","case":"mime_css","ext":".css"}
+{"func":"mime_for","out":"application/json","case":"mime_json","ext":".json"}
+{"func":"mime_for","out":"application/json","case":"mime_map","ext":".map"}
+{"func":"mime_for","out":"image/svg+xml","case":"mime_svg","ext":".svg"}
+{"func":"mime_for","out":"application/wasm","case":"mime_wasm","ext":".wasm"}
+{"func":"mime_for","out":"image/webp","case":"mime_webp","ext":".webp"}
+{"func":"mime_for","out":"application/manifest+json","case":"mime_webmanifest","ext":".webmanifest"}
+{"func":"mime_for","out":"font/woff","case":"mime_woff","ext":".woff"}
+{"func":"mime_for","out":"font/woff2","case":"mime_woff2","ext":".woff2"}
+{"func":"mime_for","out":"image/x-icon","case":"mime_ico","ext":".ico"}
+{"func":"mime_for","out":null,"case":"mime_uppercase_miss","ext":".JS"}
+{"func":"mime_for","out":null,"case":"mime_empty","ext":""}
+{"func":"mime_for","out":null,"case":"mime_missing_key"}
+{"func":"mime_for","out":null,"case":"mime_null","ext":null}
+{"func":"mime_for","out":null,"case":"mime_wrong_type","ext":7}
+{"func":"guess","out":"text/javascript","case":"guess_js","url":"/assets/app.js"}
+{"func":"guess","out":"text/javascript","case":"guess_js_upper","url":"/assets/app.JS"}
+{"func":"guess","out":"text/javascript","case":"guess_mjs","url":"/dashboard/assets/chunk-4f2a.mjs"}
+{"func":"guess","out":"text/css","case":"guess_css","url":"dist/styles.css"}
+{"func":"guess","out":"application/manifest+json","case":"guess_manifest","url":"/app.webmanifest"}
+{"func":"guess","out":"image/x-icon","case":"guess_ico","url":"/favicon.ico"}
+{"func":"guess","out":null,"case":"guess_no_suffix","url":"/assets/app"}
+{"func":"guess","out":null,"case":"guess_dotfile","url":"/assets/.js"}
+{"func":"guess","out":null,"case":"guess_dot_in_dir","url":"dir.js/file"}
+{"func":"guess","out":null,"case":"guess_empty","url":""}
+{"func":"guess","out":null,"case":"guess_missing_key"}
+{"func":"guess","out":null,"case":"guess_null","url":null}
+{"func":"guess","out":"text/javascript","case":"guess_backslash_path","url":"C:\\dist\\bundle.cjs"}

@@ -1,15 +1,15 @@
-{"case":1,"func":"bundle_content_hash","files":{"SKILL.md":"hello"}}
-{"case":2,"func":"bundle_content_hash","files":{"b.md":"B","a.md":"A"}}
-{"case":3,"func":"bundle_content_hash","files":{"SKILL.md":"a","sub\\x.md":"y"}}
-{"case":4,"func":"bundle_content_hash","files":{}}
-{"case":5,"func":"bundle_content_hash","files":{"SKILL.md":"# Title\n\nBody text.\n","references/a.md":"ref A","scripts/run.sh":"echo hi"}}
-{"case":6,"func":"bundle_content_hash","files":{"z.md":"1","a.md":"2","m.md":"3"}}
-{"case":7,"func":"bundle_content_hash","files":{"dir\\nested\\SKILL.md":"nested","SKILL.md":"root"}}
-{"case":8,"func":"bundle_content_hash","files":{"a.md":""}}
-{"case":9,"func":"bundle_content_hash","files":{"emoji.md":"caf\u00e9 \u2603"}}
-{"case":10,"func":"bundle_content_hash","files":{"long.md":"L0123456789012345678901234567890123456789012345678901234567890123456789"}}
-{"case":11,"func":"source_matches","source_id":"sh","source_name":"sh"}
-{"case":12,"func":"source_matches","source_id":"skills-sh","source_name":"skills.sh"}
-{"case":13,"func":"source_matches","source_id":"github","source_name":"github"}
-{"case":14,"func":"source_matches","source_id":"github","source_name":"git"}
-{"case":15,"func":"source_matches","source_id":"skills.sh","source_name":"skills.sh"}
+{"func":"bundle_content_hash","out":"sha256:9c508b4ed0e487a9","case":1,"files":{"SKILL.md":"hello"}}
+{"func":"bundle_content_hash","out":"sha256:e83280388d74fef7","case":2,"files":{"b.md":"B","a.md":"A"}}
+{"func":"bundle_content_hash","out":"sha256:d356a53c5141b851","case":3,"files":{"SKILL.md":"a","sub\\x.md":"y"}}
+{"func":"bundle_content_hash","out":"sha256:e3b0c44298fc1c14","case":4,"files":{}}
+{"func":"bundle_content_hash","out":"sha256:4a20b89d1eb9dc88","case":5,"files":{"SKILL.md":"# Title\n\nBody text.\n","references/a.md":"ref A","scripts/run.sh":"echo hi"}}
+{"func":"bundle_content_hash","out":"sha256:f2d6c8006a17e7a8","case":6,"files":{"z.md":"1","a.md":"2","m.md":"3"}}
+{"func":"bundle_content_hash","out":"sha256:35077526bbe85e5d","case":7,"files":{"dir\\nested\\SKILL.md":"nested","SKILL.md":"root"}}
+{"func":"bundle_content_hash","out":"sha256:5462f1d49f6b2ead","case":8,"files":{"a.md":""}}
+{"func":"bundle_content_hash","out":"sha256:75c23ed5f09a2172","case":9,"files":{"emoji.md":"café ☃"}}
+{"func":"bundle_content_hash","out":"sha256:6edb32581133fdbd","case":10,"files":{"long.md":"L0123456789012345678901234567890123456789012345678901234567890123456789"}}
+{"func":"source_matches","out":true,"case":11,"source_id":"sh","source_name":"sh"}
+{"func":"source_matches","out":true,"case":12,"source_id":"skills-sh","source_name":"skills.sh"}
+{"func":"source_matches","out":true,"case":13,"source_id":"github","source_name":"github"}
+{"func":"source_matches","out":false,"case":14,"source_id":"github","source_name":"git"}
+{"func":"source_matches","out":false,"case":15,"source_id":"skills.sh","source_name":"skills.sh"}

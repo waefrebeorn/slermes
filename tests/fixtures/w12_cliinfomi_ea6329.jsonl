@@ -1,19 +1,19 @@
-{"func": "tool_progress_label", "mode": "off", "case": "mode off"}
-{"func": "tool_progress_label", "mode": "new", "case": "mode new"}
-{"func": "tool_progress_label", "mode": "all", "case": "mode all"}
-{"func": "tool_progress_label", "mode": "verbose", "case": "mode verbose"}
-{"func": "tool_progress_label", "mode": "bogus", "case": "mode bogus"}
-{"func": "tool_progress_label", "mode": "", "case": "mode empty"}
-{"func": "reload_mcp_choices", "case": "three choices"}
-{"func": "help_section_title", "category": "Session", "case": "category Session"}
-{"func": "help_section_title", "category": "Tools & Skills", "case": "category Tools & Skills"}
-{"func": "help_section_title", "category": "Background & Automation", "case": "category Background & Automation"}
-{"func": "help_section_title", "category": "Custom", "case": "category Custom"}
-{"func": "skill_line", "item": {"name": "demo", "description": "A demo skill"}, "case": "with description"}
-{"func": "skill_line", "item": {"name": "demo"}, "case": "without description"}
-{"func": "skill_line", "item": {}, "case": "empty item"}
-{"func": "toolset_map", "tools": [], "availability": {}, "toolset_of": {}, "case": "empty map"}
-{"func": "toolset_map", "tools": [{"function": {"name": "a"}}, {"function": {"name": "b"}}], "toolset_of": {"a": "core", "b": null}, "availability": {"unavailable_toolsets": [{"id": "plug", "tools": ["b", "c"]}]}, "case": "setdefault does not overwrite null"}
-{"func": "toolset_map", "tools": [{"function": {"name": "x"}}], "toolset_of": {"x": "core"}, "availability": {"unavailable_toolsets": [{"name": "fallback", "tools": ["y"]}, {"tools": ["z"]}, {"id": null, "tools": ["w"]}]}, "case": "id fallback to name then empty, null id"}
-{"func": "ascii_box", "title": "cli.tools.header", "width": 78, "case": "wide box"}
-{"func": "ascii_box", "title": "ab", "width": 7, "case": "odd padding"}
+{"func":"tool_progress_label","out":"<DIM>cli.verbose.label_off<RESET> — cli.verbose.detail_off","mode":"off","case":"mode off"}
+{"func":"tool_progress_label","out":"<YELLOW>cli.verbose.label_new<RESET> — cli.verbose.detail_new","mode":"new","case":"mode new"}
+{"func":"tool_progress_label","out":"<GREEN>cli.verbose.label_all<RESET> — cli.verbose.detail_all","mode":"all","case":"mode all"}
+{"func":"tool_progress_label","out":"<BOLD><GREEN>cli.verbose.label_verbose<RESET> — cli.verbose.detail_verbose","mode":"verbose","case":"mode verbose"}
+{"func":"tool_progress_label","out":"","mode":"bogus","case":"mode bogus"}
+{"func":"tool_progress_label","out":"","mode":"","case":"mode empty"}
+{"func":"reload_mcp_choices","out":[["once","cli.reload_mcp.choice_once","cli.reload_mcp.choice_once_hint"],["always","cli.reload_mcp.choice_always","cli.reload_mcp.choice_always_hint"],["cancel","cli.reload_mcp.choice_cancel","cli.reload_mcp.choice_cancel_hint"]],"case":"three choices"}
+{"func":"help_section_title","out":"cli.help.section_session","category":"Session","case":"category Session"}
+{"func":"help_section_title","out":"cli.help.section_tools_skills","category":"Tools & Skills","case":"category Tools & Skills"}
+{"func":"help_section_title","out":"cli.help.section_background_automation","category":"Background & Automation","case":"category Background & Automation"}
+{"func":"help_section_title","out":"Custom","category":"Custom","case":"category Custom"}
+{"func":"skill_line","out":"    - demo: A demo skill","item":{"name":"demo","description":"A demo skill"},"case":"with description"}
+{"func":"skill_line","out":"    - demo","item":{"name":"demo"},"case":"without description"}
+{"func":"skill_line","out":"    - ","item":{},"case":"empty item"}
+{"func":"toolset_map","out":{},"tools":[],"availability":{},"toolset_of":{},"case":"empty map"}
+{"func":"toolset_map","out":{"a":"core","b":null,"c":"plug"},"tools":[{"function":{"name":"a"}},{"function":{"name":"b"}}],"toolset_of":{"a":"core","b":null},"availability":{"unavailable_toolsets":[{"id":"plug","tools":["b","c"]}]},"case":"setdefault does not overwrite null"}
+{"func":"toolset_map","out":{"x":"core","y":"fallback","z":"","w":null},"tools":[{"function":{"name":"x"}}],"toolset_of":{"x":"core"},"availability":{"unavailable_toolsets":[{"name":"fallback","tools":["y"]},{"tools":["z"]},{"id":null,"tools":["w"]}]},"case":"id fallback to name then empty, null id"}
+{"func":"ascii_box","out":["+------------------------------------------------------------------------------+","|                               cli.tools.header                               |","+------------------------------------------------------------------------------+"],"title":"cli.tools.header","width":78,"case":"wide box"}
+{"func":"ascii_box","out":["+-------+","|  ab   |","+-------+"],"title":"ab","width":7,"case":"odd padding"}

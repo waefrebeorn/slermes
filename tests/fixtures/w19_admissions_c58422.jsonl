@@ -1,27 +1,27 @@
-{"func": "raise_gate", "gate_kind": 0}
-{"func": "raise_gate", "gate_kind": 1, "reason": "FenceStale"}
-{"func": "raise_gate", "gate_kind": 1, "reason": "ProofRejected", "field": "epoch"}
-{"func": "raise_gate", "gate_kind": 1, "reason": "UnknownExecution", "field": "generation", "detail": "no live claim"}
-{"func": "raise_gate", "gate_kind": 1, "reason": "FenceStale", "detail": "epoch moved"}
-{"func": "raise_gate", "gate_kind": 2}
-{"func": "raise_gate", "gate_kind": 3, "reason": "FenceStale", "field": "owner_epoch", "detail": "drained"}
-{"func": "refusal", "reason": "FenceStale"}
-{"func": "refusal", "reason": "ProofRejected", "field": "digest"}
-{"func": "refusal", "reason": "UnknownExecution", "field": "generation", "detail": "terminal tombstone"}
-{"func": "refusal", "reason": "", "field": "", "detail": ""}
-{"func": "steer_replayed", "status": "terminal", "outcome": "steering"}
-{"func": "steer_replayed", "status": "terminal", "outcome": "steered"}
-{"func": "steer_replayed", "status": "terminal", "outcome": "completed"}
-{"func": "steer_replayed", "status": "queued", "outcome": "steering"}
-{"func": "steer_replayed", "status": "terminal", "outcome": null}
-{"func": "steer_replayed", "status": null, "outcome": "steered"}
-{"func": "steer_replayed", "status": "unknown", "outcome": "steered"}
-{"func": "coerce_record", "intent": "queue", "status": "queued"}
-{"func": "coerce_record", "intent": "steer", "status": "terminal"}
-{"func": "coerce_record", "intent": "redirect", "status": "unknown"}
-{"func": "coerce_record", "intent": "queue", "status": "started"}
-{"func": "coerce_record", "intent": "bogus", "status": "queued"}
-{"func": "coerce_record", "intent": "queue", "status": "bogus"}
-{"func": "coerce_record", "intent": null, "status": "queued"}
-{"func": "coerce_record", "intent": "QUEUE", "status": "queued"}
-{"func": "coerce_record", "intent": "queue", "status": null}
+{"func":"raise_gate","out":{"raised":false,"reason":null,"field":null,"detail":null},"gate_kind":0}
+{"func":"raise_gate","out":{"reason":"FenceStale","field":null,"detail":null,"raised":true},"gate_kind":1,"reason":"FenceStale"}
+{"func":"raise_gate","out":{"reason":"ProofRejected","field":"epoch","detail":null,"raised":true},"gate_kind":1,"reason":"ProofRejected","field":"epoch"}
+{"func":"raise_gate","out":{"reason":"UnknownExecution","field":"generation","detail":"no live claim","raised":true},"gate_kind":1,"reason":"UnknownExecution","field":"generation","detail":"no live claim"}
+{"func":"raise_gate","out":{"reason":"FenceStale","field":null,"detail":"epoch moved","raised":true},"gate_kind":1,"reason":"FenceStale","detail":"epoch moved"}
+{"func":"raise_gate","out":{"raised":false,"reason":null,"field":null,"detail":null},"gate_kind":2}
+{"func":"raise_gate","out":{"reason":"FenceStale","field":"owner_epoch","detail":"drained","raised":true},"gate_kind":3,"reason":"FenceStale","field":"owner_epoch","detail":"drained"}
+{"func":"refusal","out":{"reason":"FenceStale","field":null,"detail":null},"reason":"FenceStale"}
+{"func":"refusal","out":{"reason":"ProofRejected","field":"digest","detail":null},"reason":"ProofRejected","field":"digest"}
+{"func":"refusal","out":{"reason":"UnknownExecution","field":"generation","detail":"terminal tombstone"},"reason":"UnknownExecution","field":"generation","detail":"terminal tombstone"}
+{"func":"refusal","out":{"reason":"","field":"","detail":""},"reason":"","field":"","detail":""}
+{"func":"steer_replayed","out":true,"status":"terminal","outcome":"steering"}
+{"func":"steer_replayed","out":true,"status":"terminal","outcome":"steered"}
+{"func":"steer_replayed","out":false,"status":"terminal","outcome":"completed"}
+{"func":"steer_replayed","out":false,"status":"queued","outcome":"steering"}
+{"func":"steer_replayed","out":false,"status":"terminal","outcome":null}
+{"func":"steer_replayed","out":false,"status":null,"outcome":"steered"}
+{"func":"steer_replayed","out":false,"status":"unknown","outcome":"steered"}
+{"func":"coerce_record","out":{"ok":true,"intent":"queue","status":"queued"},"intent":"queue","status":"queued"}
+{"func":"coerce_record","out":{"ok":true,"intent":"steer","status":"terminal"},"intent":"steer","status":"terminal"}
+{"func":"coerce_record","out":{"ok":true,"intent":"redirect","status":"unknown"},"intent":"redirect","status":"unknown"}
+{"func":"coerce_record","out":{"ok":true,"intent":"queue","status":"started"},"intent":"queue","status":"started"}
+{"func":"coerce_record","out":{"ok":false,"error":"'bogus' is not a valid AdmissionIntent"},"intent":"bogus","status":"queued"}
+{"func":"coerce_record","out":{"ok":false,"error":"'bogus' is not a valid AdmissionStatus"},"intent":"queue","status":"bogus"}
+{"func":"coerce_record","out":{"ok":false,"error":"None is not a valid AdmissionIntent"},"intent":null,"status":"queued"}
+{"func":"coerce_record","out":{"ok":false,"error":"'QUEUE' is not a valid AdmissionIntent"},"intent":"QUEUE","status":"queued"}
+{"func":"coerce_record","out":{"ok":false,"error":"None is not a valid AdmissionStatus"},"intent":"queue","status":null}

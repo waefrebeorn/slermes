@@ -55,7 +55,7 @@
 {"func":"_first_line","in":{"text":"abcdef","limit":-2,"io":{}},"out":{"ret":"abcd","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"abcdef","limit":-100,"io":{}},"out":{"ret":"","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"a\rb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
-{"func":"_first_line","in":{"text":"ab","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"_first_line","in":{"text":"a\nb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"héllo","limit":3,"io":{}},"out":{"ret":"hél","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"a\r\nb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":null,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}

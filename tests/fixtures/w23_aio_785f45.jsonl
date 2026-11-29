@@ -24,4 +24,4 @@
 {"func": "complete", "case": "generator-empty", "world": {"kind": "generator", "items": []}}
 {"func": "complete", "case": "list-not-drained", "world": {"kind": "list", "value": [1, 2, 3]}}
 {"func": "complete", "case": "value-null", "world": {"kind": "value", "value": null}}
-{"func": "complete", "case": "value-object", "world": {"kind": "value", "value": {"ok": true, "rows": []}}}}
+{"func": "complete", "case": "value-object", "world": {"kind": "value", "value": {"ok": true, "rows": []}}}

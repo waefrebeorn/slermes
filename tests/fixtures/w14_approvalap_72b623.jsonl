@@ -1,35 +1,35 @@
-{"case":"mn1","func":"mentions","text":"osascript -e 'get name'"}
-{"case":"mn2","func":"mentions","text":"osacompile -e 'x'"}
-{"case":"mn3","func":"mentions","text":"/usr/bin/osascript"}
-{"case":"mn4","func":"mentions","text":"test_osascript_bridge.py"}
-{"case":"mn5","func":"mentions","text":"osascript-notes"}
-{"case":"mn6","func":"mentions","text":"osascript.exe"}
-{"case":"mn7","func":"mentions","text":"osascript.py"}
-{"case":"mn8","func":"mentions","text":"osa''script"}
-{"case":"mn9","func":"mentions","text":"myosascript"}
-{"case":"mn10","func":"mentions","text":"OSASCRIPT"}
-{"case":"mn11","func":"mentions","text":"osa\\script"}
-{"case":"mn12","func":"mentions","text":"x osascript"}
-{"case":"mn13","func":"mentions","text":"osascripting"}
-{"case":"mn14","func":"mentions","text":"osascript.exe foo"}
-{"case":"mn15","func":"mentions","text":"no mention here"}
-{"case":"sl1","func":"strip_layout","program":"get name of app"}
-{"case":"sl2","func":"strip_layout","program":"quit ¬\nwithout saving"}
-{"case":"sl3","func":"strip_layout","program":"-- comment\nquit"}
-{"case":"sl4","func":"strip_layout","program":"# comment\nquit"}
-{"case":"sl5","func":"strip_layout","program":"(* block *)quit"}
-{"case":"sl6","func":"strip_layout","program":"(* outer (* inner *) done *)quit"}
-{"case":"sl7","func":"strip_layout","program":"(* unterminated quit"}
-{"case":"sl8","func":"strip_layout","program":"\"-- not a comment\" quit"}
-{"case":"sl9","func":"strip_layout","program":"|ident -- | quit"}
-{"case":"sl10","func":"strip_layout","program":"do ¬\nshell script"}
-{"case":"sl11","func":"strip_layout","program":"do (* x *) shell script"}
-{"case":"sl12","func":"strip_layout","program":"set x to \"a (* b\"\nquit"}
-{"case":"sl13","func":"strip_layout","program":"plain |a| text"}
-{"case":"hb1","func":"heredoc_body","text":"cmd\nbody\nEOF\ntail","after":3,"delim":"EOF","strip_tabs":false}
-{"case":"hb2","func":"heredoc_body","text":"cmd\nbody\n\tEOF\ntail","after":3,"delim":"EOF","strip_tabs":true}
-{"case":"hb3","func":"heredoc_body","text":"cmd\nbody\n\tEOF\ntail","after":3,"delim":"EOF","strip_tabs":false}
-{"case":"hb4","func":"heredoc_body","text":"cmd\nbody no terminator","after":3,"delim":"EOF","strip_tabs":false}
-{"case":"hb5","func":"heredoc_body","text":"cmd","after":3,"delim":"EOF","strip_tabs":false}
-{"case":"hb6","func":"heredoc_body","text":"a\nb\nEOF\nEOF\nc","after":1,"delim":"EOF","strip_tabs":false}
-{"case":"hb7","func":"heredoc_body","text":"a\n\nEOF\nz","after":1,"delim":"EOF","strip_tabs":false}
+{"func":"mentions","out":true,"case":"mn1","text":"osascript -e 'get name'"}
+{"func":"mentions","out":true,"case":"mn2","text":"osacompile -e 'x'"}
+{"func":"mentions","out":true,"case":"mn3","text":"/usr/bin/osascript"}
+{"func":"mentions","out":false,"case":"mn4","text":"test_osascript_bridge.py"}
+{"func":"mentions","out":false,"case":"mn5","text":"osascript-notes"}
+{"func":"mentions","out":true,"case":"mn6","text":"osascript.exe"}
+{"func":"mentions","out":false,"case":"mn7","text":"osascript.py"}
+{"func":"mentions","out":true,"case":"mn8","text":"osa''script"}
+{"func":"mentions","out":false,"case":"mn9","text":"myosascript"}
+{"func":"mentions","out":true,"case":"mn10","text":"OSASCRIPT"}
+{"func":"mentions","out":true,"case":"mn11","text":"osa\\script"}
+{"func":"mentions","out":true,"case":"mn12","text":"x osascript"}
+{"func":"mentions","out":false,"case":"mn13","text":"osascripting"}
+{"func":"mentions","out":true,"case":"mn14","text":"osascript.exe foo"}
+{"func":"mentions","out":false,"case":"mn15","text":"no mention here"}
+{"func":"strip_layout","out":"get name of app","case":"sl1","program":"get name of app"}
+{"func":"strip_layout","out":"quit  \nwithout saving","case":"sl2","program":"quit ¬\nwithout saving"}
+{"func":"strip_layout","out":" \nquit","case":"sl3","program":"-- comment\nquit"}
+{"func":"strip_layout","out":" \nquit","case":"sl4","program":"# comment\nquit"}
+{"func":"strip_layout","out":" quit","case":"sl5","program":"(* block *)quit"}
+{"func":"strip_layout","out":" quit","case":"sl6","program":"(* outer (* inner *) done *)quit"}
+{"func":"strip_layout","out":" ","case":"sl7","program":"(* unterminated quit"}
+{"func":"strip_layout","out":"\"-- not a comment\" quit","case":"sl8","program":"\"-- not a comment\" quit"}
+{"func":"strip_layout","out":"|ident -- | quit","case":"sl9","program":"|ident -- | quit"}
+{"func":"strip_layout","out":"do  \nshell script","case":"sl10","program":"do ¬\nshell script"}
+{"func":"strip_layout","out":"do   shell script","case":"sl11","program":"do (* x *) shell script"}
+{"func":"strip_layout","out":"set x to \"a (* b\"\nquit","case":"sl12","program":"set x to \"a (* b\"\nquit"}
+{"func":"strip_layout","out":"plain |a| text","case":"sl13","program":"plain |a| text"}
+{"func":"heredoc_body","out":{"body":"body\n","start":4,"end":12},"case":"hb1","text":"cmd\nbody\nEOF\ntail","after":3,"delim":"EOF","strip_tabs":false}
+{"func":"heredoc_body","out":{"body":"body\n","start":4,"end":13},"case":"hb2","text":"cmd\nbody\n\tEOF\ntail","after":3,"delim":"EOF","strip_tabs":true}
+{"func":"heredoc_body","out":{"body":"body\n\tEOF\ntail","start":4,"end":18},"case":"hb3","text":"cmd\nbody\n\tEOF\ntail","after":3,"delim":"EOF","strip_tabs":false}
+{"func":"heredoc_body","out":{"body":"body no terminator","start":4,"end":22},"case":"hb4","text":"cmd\nbody no terminator","after":3,"delim":"EOF","strip_tabs":false}
+{"func":"heredoc_body","out":{"body":"","start":3,"end":3},"case":"hb5","text":"cmd","after":3,"delim":"EOF","strip_tabs":false}
+{"func":"heredoc_body","out":{"body":"b\n","start":2,"end":7},"case":"hb6","text":"a\nb\nEOF\nEOF\nc","after":1,"delim":"EOF","strip_tabs":false}
+{"func":"heredoc_body","out":{"body":"\n","start":2,"end":6},"case":"hb7","text":"a\n\nEOF\nz","after":1,"delim":"EOF","strip_tabs":false}

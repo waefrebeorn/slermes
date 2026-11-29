@@ -1,18 +1,18 @@
-{"case": 1, "func": "refusal", "refusal": {"confirm_message": "Guard says no"}, "confirmed": false}
-{"case": 2, "func": "refusal", "refusal": {"confirm_message": "Guard says no"}, "confirmed": true}
-{"case": 3, "func": "refusal", "refusal": {"confirm_message": ""}, "confirmed": false}
-{"case": 4, "func": "refusal", "refusal": {"confirm_message": "multi\nline"}, "confirmed": true}
-{"case": 5, "func": "title", "refusal": {"warnings": [{"title": "Cost warning"}]}}
-{"case": 6, "func": "title", "refusal": {"warnings": []}}
-{"case": 7, "func": "title", "refusal": {}}
-{"case": 8, "func": "title", "refusal": {"warnings": [{"title": "A"}, {"title": "B"}]}}
-{"case": 9, "func": "choice", "raw": "y", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 10, "func": "choice", "raw": "1", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 11, "func": "choice", "raw": "2", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 12, "func": "choice", "raw": "3", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 13, "func": "choice", "raw": "  YES \t", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 14, "func": "choice", "raw": "9", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 15, "func": "choice", "raw": "", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 16, "func": "choice", "raw": "once", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 17, "func": "choice", "raw": "blah", "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
-{"case": 18, "func": "choice", "raw": null, "choices": [["once", "Switch anyway", "Switch anyway desc"], ["cancel", "Cancel", "Keep current model"]]}
+{"func":"refusal","out":"Guard says no\n\nModel not switched: this target needs a confirmation; run /model in an interactive session to confirm it.","case":1,"refusal":{"confirm_message":"Guard says no"},"confirmed":false}
+{"func":"refusal","out":"Guard says no\n\nModel not switched: the session changed before the confirmation landed; run /model again.","case":2,"refusal":{"confirm_message":"Guard says no"},"confirmed":true}
+{"func":"refusal","out":"\n\nModel not switched: this target needs a confirmation; run /model in an interactive session to confirm it.","case":3,"refusal":{"confirm_message":""},"confirmed":false}
+{"func":"refusal","out":"multi\nline\n\nModel not switched: the session changed before the confirmation landed; run /model again.","case":4,"refusal":{"confirm_message":"multi\nline"},"confirmed":true}
+{"func":"title","out":"Cost warning","case":5,"refusal":{"warnings":[{"title":"Cost warning"}]}}
+{"func":"title","out":"Model Selection Warning","case":6,"refusal":{"warnings":[]}}
+{"func":"title","out":"Model Selection Warning","case":7,"refusal":{}}
+{"func":"title","out":"Model Selection Warning","case":8,"refusal":{"warnings":[{"title":"A"},{"title":"B"}]}}
+{"func":"choice","out":"once","case":9,"raw":"y","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":"once","case":10,"raw":"1","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":"cancel","case":11,"raw":"2","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":"cancel","case":12,"raw":"3","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":"once","case":13,"raw":"  YES \t","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":null,"case":14,"raw":"9","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":null,"case":15,"raw":"","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":"once","case":16,"raw":"once","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":null,"case":17,"raw":"blah","choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}
+{"func":"choice","out":null,"case":18,"raw":null,"choices":[["once","Switch anyway","Switch anyway desc"],["cancel","Cancel","Keep current model"]]}

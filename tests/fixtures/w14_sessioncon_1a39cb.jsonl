@@ -1,15 +1,15 @@
-{"case":"so1","func":"session_owned","params":{"owner":{"type":"session","session_id":"s1"}}}
-{"case":"so2","func":"session_owned","params":{"owner":{"type":"account"}}}
-{"case":"so3","func":"session_owned","params":{"owner":"session"}}
-{"case":"so4","func":"session_owned","params":{"owner":null}}
-{"case":"so5","func":"session_owned","params":{}}
-{"case":"so6","func":"session_owned","params":null}
-{"case":"so7","func":"session_owned","params":{"owner":{"type":"session"}}}
-{"case":"so8","func":"session_owned","params":{"owner":{"type":"session"}}}
-{"case":"so9","func":"session_owned","params":{"owner":{"type":123}}}
-{"case":"m1","func":"methods"}
-{"case":"cr1","func":"connector_refusal","code":"INVALID_PARAMS","reason":"invalid_params","message":"bad params"}
-{"case":"cr2","func":"connector_refusal","code":"INVALID_ANSWER","reason":"invalid_answer","message":"bad answer"}
-{"case":"cr3","func":"connector_refusal","code":404,"reason":404,"message":"not found"}
-{"case":"cr4","func":"connector_refusal","code":"UNKNOWN","reason":123,"message":"numeric reason"}
-{"case":"cr5","func":"connector_refusal","code":"X","reason":"x","message":""}
+{"func":"session_owned","out":true,"case":"so1","params":{"owner":{"type":"session","session_id":"s1"}}}
+{"func":"session_owned","out":false,"case":"so2","params":{"owner":{"type":"account"}}}
+{"func":"session_owned","out":false,"case":"so3","params":{"owner":"session"}}
+{"func":"session_owned","out":false,"case":"so4","params":{"owner":null}}
+{"func":"session_owned","out":false,"case":"so5","params":{}}
+{"func":"session_owned","out":false,"case":"so6","params":null}
+{"func":"session_owned","out":true,"case":"so7","params":{"owner":{"type":"session"}}}
+{"func":"session_owned","out":true,"case":"so8","params":{"owner":{"type":"session"}}}
+{"func":"session_owned","out":false,"case":"so9","params":{"owner":{"type":123}}}
+{"func":"methods","out":["connection.respond","connectors.operation.status","connectors.operation.wake","connectors.connect"],"case":"m1"}
+{"func":"connector_refusal","out":{"wire_code":"INVALID_PARAMS","wire_message":"bad params","reason":"invalid_params","detail":"bad params","field":null,"args":["invalid_params"]},"case":"cr1","code":"INVALID_PARAMS","reason":"invalid_params","message":"bad params"}
+{"func":"connector_refusal","out":{"wire_code":"INVALID_ANSWER","wire_message":"bad answer","reason":"invalid_answer","detail":"bad answer","field":null,"args":["invalid_answer"]},"case":"cr2","code":"INVALID_ANSWER","reason":"invalid_answer","message":"bad answer"}
+{"func":"connector_refusal","out":{"wire_code":404,"wire_message":"not found","reason":"404","detail":"not found","field":null,"args":["404"]},"case":"cr3","code":404,"reason":404,"message":"not found"}
+{"func":"connector_refusal","out":{"wire_code":"UNKNOWN","wire_message":"numeric reason","reason":"123","detail":"numeric reason","field":null,"args":["123"]},"case":"cr4","code":"UNKNOWN","reason":123,"message":"numeric reason"}
+{"func":"connector_refusal","out":{"wire_code":"X","wire_message":"","reason":"x","detail":"","field":null,"args":["x"]},"case":"cr5","code":"X","reason":"x","message":""}

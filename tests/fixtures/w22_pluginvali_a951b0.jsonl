@@ -1,42 +1,42 @@
-{"func":"label","case":"core-surface","lang_id":"pl","surface":"core"}
-{"func":"label","case":"tui-surface","lang_id":"pl","surface":"tui"}
-{"func":"label","case":"desktop-surface","lang_id":"pt-br","surface":"desktop"}
-{"func":"label","case":"missing-surface","lang_id":"pl"}
-{"func":"flatten","case":"nested","document":{"a":"1","b":{"c":"2","d":{"e":"3"}}}}
-{"func":"flatten","case":"empty-object","document":{}}
-{"func":"flatten","case":"null-document","document":null}
-{"func":"flatten","case":"scalar-root","document":"plain"}
-{"func":"flatten","case":"list-root","document":["a","b"]}
-{"func":"flatten","case":"drops-non-text","document":{"a":1,"b":"two"}}
-{"func":"bad_leaves","case":"all-text","document":{"a":"1","b":{"c":"2"}}}
-{"func":"bad_leaves","case":"number-leaf","document":{"a":1}}
-{"func":"bad_leaves","case":"bool-leaf","document":{"a":true}}
-{"func":"bad_leaves","case":"null-leaf","document":{"a":null}}
-{"func":"bad_leaves","case":"list-leaf","document":{"a":{"b":["x"]}}}
-{"func":"bad_leaves","case":"root-scalar","document":"plain"}
-{"func":"known_ids","case":"single-string","raw":"pl"}
-{"func":"known_ids","case":"canonicalise","raw":"PT_br"}
-{"func":"known_ids","case":"null","raw":null}
-{"func":"known_ids","case":"duplicates","raw":["pl","PL","pl"]}
-{"func":"known_ids","case":"invalid-entries","raw":["p","pl","toolong","x1"]}
-{"func":"known_ids","case":"mapping-entries","raw":[{"id":"de"},{"id":"FR","endonym":"Francais"}]}
-{"func":"known_ids","case":"not-a-list","raw":5}
-{"func":"known_ids","case":"empty-list","raw":[]}
-{"func":"known_ids","case":"mapping-single","raw":{"id":"es"}}
-{"func":"known_ids","case":"missing-raw"}
-{"func":"check","case":"clean-core","document":{"hello":"Hi","menu":{"file":"File"}},"lang_id":"pl","surface":"core","reference":["hello","menu.file"],"filename":"pl.yaml"}
-{"func":"check","case":"unknown-keys-warn","document":{"hello":"Czesc","extra":"X","menu":{"file":"Plik","zap":"Z"}},"lang_id":"pl","surface":"core","reference":["hello","menu.file"],"filename":"pl.yaml"}
-{"func":"check","case":"non-text-value","document":{"hello":1},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"list-value","document":{"hello":["a"]},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"null-document","document":null,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"list-document","document":["a"],"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"string-document","document":"text","lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"bool-document","document":true,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"int-document","document":5,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"float-document","document":2.5,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"parse-error","lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml","parse_error":"line 2: tab"}
-{"func":"check","case":"no-reference","document":{"hello":"Czesc"},"lang_id":"pl","surface":"core","reference":null,"filename":"pl.yaml"}
-{"func":"check","case":"tui-surface","document":{"chat.send":"Wyslij"},"lang_id":"pl","surface":"tui","reference":["chat.send"],"filename":"pl.tui.yaml"}
-{"func":"check","case":"tui-unknown","document":{"chat.send":"Wyslij","chat.gone":"X"},"lang_id":"pl","surface":"tui","reference":["chat.send"],"filename":"pl.tui.yaml"}
-{"func":"check","case":"empty-document","document":{},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
-{"func":"check","case":"missing-filename","document":{"hello":"Czesc"},"lang_id":"pl","surface":"core","reference":["hello"]}
+{"func":"label","out":"locale pl","case":"core-surface","lang_id":"pl","surface":"core"}
+{"func":"label","out":"locale pl.tui","case":"tui-surface","lang_id":"pl","surface":"tui"}
+{"func":"label","out":"locale pt-br.desktop","case":"desktop-surface","lang_id":"pt-br","surface":"desktop"}
+{"func":"label","out":"locale pl.","case":"missing-surface","lang_id":"pl"}
+{"func":"flatten","out":["a","b.c","b.d.e"],"case":"nested","document":{"a":"1","b":{"c":"2","d":{"e":"3"}}}}
+{"func":"flatten","out":[],"case":"empty-object","document":{}}
+{"func":"flatten","out":[],"case":"null-document","document":null}
+{"func":"flatten","out":[""],"case":"scalar-root","document":"plain"}
+{"func":"flatten","out":[],"case":"list-root","document":["a","b"]}
+{"func":"flatten","out":["b"],"case":"drops-non-text","document":{"a":1,"b":"two"}}
+{"func":"bad_leaves","out":[],"case":"all-text","document":{"a":"1","b":{"c":"2"}}}
+{"func":"bad_leaves","out":["a"],"case":"number-leaf","document":{"a":1}}
+{"func":"bad_leaves","out":["a"],"case":"bool-leaf","document":{"a":true}}
+{"func":"bad_leaves","out":["a"],"case":"null-leaf","document":{"a":null}}
+{"func":"bad_leaves","out":["a.b"],"case":"list-leaf","document":{"a":{"b":["x"]}}}
+{"func":"bad_leaves","out":[],"case":"root-scalar","document":"plain"}
+{"func":"known_ids","out":["pl"],"case":"single-string","raw":"pl"}
+{"func":"known_ids","out":["pt-br"],"case":"canonicalise","raw":"PT_br"}
+{"func":"known_ids","out":[],"case":"null","raw":null}
+{"func":"known_ids","out":["pl"],"case":"duplicates","raw":["pl","PL","pl"]}
+{"func":"known_ids","out":["pl"],"case":"invalid-entries","raw":["p","pl","toolong","x1"]}
+{"func":"known_ids","out":["de","fr"],"case":"mapping-entries","raw":[{"id":"de"},{"id":"FR","endonym":"Francais"}]}
+{"func":"known_ids","out":[],"case":"not-a-list","raw":5}
+{"func":"known_ids","out":[],"case":"empty-list","raw":[]}
+{"func":"known_ids","out":["es"],"case":"mapping-single","raw":{"id":"es"}}
+{"func":"known_ids","out":[],"case":"missing-raw"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"pl.yaml: 2 key(s), 2 match the English core catalog","warnings":[]},"case":"clean-core","document":{"hello":"Hi","menu":{"file":"File"}},"lang_id":"pl","surface":"core","reference":["hello","menu.file"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"pl.yaml: 4 key(s), 2 match the English core catalog","warnings":["pl.yaml: 2 key(s) not in the English core catalog (ignored at runtime): extra, menu.zap"]},"case":"unknown-keys-warn","document":{"hello":"Czesc","extra":"X","menu":{"file":"Plik","zap":"Z"}},"lang_id":"pl","surface":"core","reference":["hello","menu.file"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml has non-text value(s) at: hello","warnings":[]},"case":"non-text-value","document":{"hello":1},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml has non-text value(s) at: hello","warnings":[]},"case":"list-value","document":{"hello":["a"]},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"pl.yaml: 0 key(s), 0 match the English core catalog","warnings":[]},"case":"null-document","document":null,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml must be a mapping, got list","warnings":[]},"case":"list-document","document":["a"],"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml must be a mapping, got str","warnings":[]},"case":"string-document","document":"text","lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml must be a mapping, got bool","warnings":[]},"case":"bool-document","document":true,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml must be a mapping, got int","warnings":[]},"case":"int-document","document":5,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml must be a mapping, got float","warnings":[]},"case":"float-document","document":2.5,"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":false,"detail":"pl.yaml failed to parse: line 2: tab","warnings":[]},"case":"parse-error","lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml","parse_error":"line 2: tab"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"pl.yaml: 1 key(s); no core key reference available, key check skipped","warnings":[]},"case":"no-reference","document":{"hello":"Czesc"},"lang_id":"pl","surface":"core","reference":null,"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl.tui","ok":true,"detail":"pl.tui.yaml: 1 key(s), 1 match the English tui catalog","warnings":[]},"case":"tui-surface","document":{"chat.send":"Wyslij"},"lang_id":"pl","surface":"tui","reference":["chat.send"],"filename":"pl.tui.yaml"}
+{"func":"check","out":{"label":"locale pl.tui","ok":true,"detail":"pl.tui.yaml: 2 key(s), 1 match the English tui catalog","warnings":["pl.tui.yaml: 1 key(s) not in the English tui catalog (ignored at runtime): chat.gone"]},"case":"tui-unknown","document":{"chat.send":"Wyslij","chat.gone":"X"},"lang_id":"pl","surface":"tui","reference":["chat.send"],"filename":"pl.tui.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"pl.yaml: 0 key(s), 0 match the English core catalog","warnings":[]},"case":"empty-document","document":{},"lang_id":"pl","surface":"core","reference":["hello"],"filename":"pl.yaml"}
+{"func":"check","out":{"label":"locale pl","ok":true,"detail":"x.yaml: 1 key(s), 1 match the English core catalog","warnings":[]},"case":"missing-filename","document":{"hello":"Czesc"},"lang_id":"pl","surface":"core","reference":["hello"]}

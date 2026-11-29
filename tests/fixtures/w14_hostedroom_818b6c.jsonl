@@ -1,29 +1,29 @@
-{"func": "identifier", "value": "abc", "label": "id"}
-{"func": "identifier", "value": "  abc  ", "label": "id"}
-{"func": "identifier", "value": "", "label": "id"}
-{"func": "identifier", "value": 123, "label": "id"}
-{"func": "identifier", "value": "a b", "label": "id"}
-{"func": "identifier", "value": "a_b:c.d-9", "label": "id"}
-{"func": "identifier", "value": "_abc", "label": "id"}
-{"func": "identifier", "value": "abcdefghij", "label": "id", "max_chars": 5}
-{"func": "identifier", "value": "a b", "label": "id", "skip_pattern": true}
-{"func": "identifier", "value": "bad!", "label": "id", "invalid": "CUSTOM_BAD"}
-{"func": "bounded_int", "value": 5, "message": "bad n", "low": 0, "high": 10}
-{"func": "bounded_int", "value": -1, "message": "bad n", "low": 0}
-{"func": "bounded_int", "value": 11, "message": "bad n", "low": 0, "high": 10}
-{"func": "bounded_int", "value": true, "message": "bad n", "low": 0}
-{"func": "bounded_int", "value": 3.5, "message": "bad n", "low": 0}
-{"func": "bounded_int", "value": 999, "message": "bad n", "low": 0}
-{"func": "exact_fields", "value": {"a": 1, "b": 2}, "label": "obj", "required": ["a"]}
-{"func": "exact_fields", "value": {"a": 1}, "label": "obj", "required": ["a", "b"]}
-{"func": "exact_fields", "value": {"a": 1, "c": 3}, "label": "obj", "required": ["a"]}
-{"func": "exact_fields", "value": 5, "label": "obj", "required": ["a"]}
-{"func": "exact_fields", "value": {"a": 1, "o": 2}, "label": "obj", "required": ["a"], "optional": ["o"]}
-{"func": "exact_fields", "value": {"z": 1, "a": 2}, "label": "obj", "required": ["b", "c"]}
-{"func": "text", "value": " hello ", "label": "note", "max_bytes": 10}
-{"func": "text", "value": "   ", "label": "note", "max_bytes": 10}
-{"func": "text", "value": 5, "label": "note", "max_bytes": 10}
-{"func": "text", "value": "abcdef", "label": "note", "max_bytes": 3}
-{"func": "text", "value": " hi ", "label": "note", "max_bytes": 10, "strip": false}
-{"func": "utf8_len", "parts": ["abc", "de"]}
-{"func": "utf8_len", "parts": []}
+{"func":"identifier","out":{"ok":true,"value":"abc","error":null},"value":"abc","label":"id"}
+{"func":"identifier","out":{"ok":true,"value":"abc","error":null},"value":"  abc  ","label":"id"}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"invalid id"},"value":"","label":"id"}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"id must be a string"},"value":123,"label":"id"}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"invalid id"},"value":"a b","label":"id"}
+{"func":"identifier","out":{"ok":true,"value":"a_b:c.d-9","error":null},"value":"a_b:c.d-9","label":"id"}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"invalid id"},"value":"_abc","label":"id"}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"invalid id"},"value":"abcdefghij","label":"id","max_chars":5}
+{"func":"identifier","out":{"ok":true,"value":"a b","error":null},"value":"a b","label":"id","skip_pattern":true}
+{"func":"identifier","out":{"ok":false,"value":null,"error":"CUSTOM_BAD"},"value":"bad!","label":"id","invalid":"CUSTOM_BAD"}
+{"func":"bounded_int","out":{"ok":true,"value":5,"error":null},"value":5,"message":"bad n","low":0,"high":10}
+{"func":"bounded_int","out":{"ok":false,"value":null,"error":"bad n"},"value":-1,"message":"bad n","low":0}
+{"func":"bounded_int","out":{"ok":false,"value":null,"error":"bad n"},"value":11,"message":"bad n","low":0,"high":10}
+{"func":"bounded_int","out":{"ok":false,"value":null,"error":"bad n"},"value":true,"message":"bad n","low":0}
+{"func":"bounded_int","out":{"ok":false,"value":null,"error":"bad n"},"value":3.5,"message":"bad n","low":0}
+{"func":"bounded_int","out":{"ok":true,"value":999,"error":null},"value":999,"message":"bad n","low":0}
+{"func":"exact_fields","out":{"ok":false,"value":null,"error":"obj has unknown fields: b"},"value":{"a":1,"b":2},"label":"obj","required":["a"]}
+{"func":"exact_fields","out":{"ok":false,"value":null,"error":"obj is missing fields: b"},"value":{"a":1},"label":"obj","required":["a","b"]}
+{"func":"exact_fields","out":{"ok":false,"value":null,"error":"obj has unknown fields: c"},"value":{"a":1,"c":3},"label":"obj","required":["a"]}
+{"func":"exact_fields","out":{"ok":false,"value":null,"error":"obj must be an object"},"value":5,"label":"obj","required":["a"]}
+{"func":"exact_fields","out":{"ok":true,"value":{"a":1,"o":2},"error":null},"value":{"a":1,"o":2},"label":"obj","required":["a"],"optional":["o"]}
+{"func":"exact_fields","out":{"ok":false,"value":null,"error":"obj is missing fields: b, c"},"value":{"z":1,"a":2},"label":"obj","required":["b","c"]}
+{"func":"text","out":{"ok":true,"value":"hello","error":null},"value":" hello ","label":"note","max_bytes":10}
+{"func":"text","out":{"ok":false,"value":null,"error":"note must not be empty"},"value":"   ","label":"note","max_bytes":10}
+{"func":"text","out":{"ok":false,"value":null,"error":"note must be a string"},"value":5,"label":"note","max_bytes":10}
+{"func":"text","out":{"ok":false,"value":null,"error":"note is too large"},"value":"abcdef","label":"note","max_bytes":3}
+{"func":"text","out":{"ok":true,"value":" hi ","error":null},"value":" hi ","label":"note","max_bytes":10,"strip":false}
+{"func":"utf8_len","out":{"ok":true,"value":5,"error":null},"parts":["abc","de"]}
+{"func":"utf8_len","out":{"ok":true,"value":0,"error":null},"parts":[]}

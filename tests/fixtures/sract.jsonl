@@ -1,16 +1,16 @@
-{"func": "bound", "description": null}
-{"func": "bound", "description": ""}
-{"func": "bound", "description": "  hello  "}
-{"func": "bound", "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func": "bound", "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func": "bound", "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func": "bound", "description": "   x   y   "}
-{"func": "normalize", "provenance": null}
-{"func": "normalize", "provenance": ""}
-{"func": "normalize", "provenance": "unknown"}
-{"func": "normalize", "provenance": "agent.compression"}
-{"func": "normalize", "provenance": " agent.compression "}
-{"func": "normalize", "provenance": "bogus"}
-{"func": "normalize", "provenance": "AGENT.COMPRESSION"}
-{"func": "normalize", "provenance": "agent.compression_turnhold"}
-{"func": "max"}
+{"func":"bound","out":"","description":null}
+{"func":"bound","out":"","description":""}
+{"func":"bound","out":"hello","description":"  hello  "}
+{"func":"bound","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","description":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"bound","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","description":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"bound","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…","description":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"bound","out":"x   y","description":"   x   y   "}
+{"func":"normalize","out":"unknown","provenance":null}
+{"func":"normalize","out":"unknown","provenance":""}
+{"func":"normalize","out":"unknown","provenance":"unknown"}
+{"func":"normalize","out":"agent.compression","provenance":"agent.compression"}
+{"func":"normalize","out":"agent.compression","provenance":" agent.compression "}
+{"func":"normalize","out":"unknown","provenance":"bogus"}
+{"func":"normalize","out":"unknown","provenance":"AGENT.COMPRESSION"}
+{"func":"normalize","out":"agent.compression_turnhold","provenance":"agent.compression_turnhold"}
+{"func":"max","out":120}

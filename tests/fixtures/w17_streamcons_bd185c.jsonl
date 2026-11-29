@@ -1,22 +1,22 @@
-{"func":"at_block_boundary","accumulated":"","buf":"<think>hi","idx":0}
-{"func":"at_block_boundary","accumulated":"hello","buf":"<think>hi","idx":0}
-{"func":"at_block_boundary","accumulated":"hello\n","buf":"<think>hi","idx":0}
-{"func":"at_block_boundary","accumulated":"","buf":"   <think>hi","idx":3}
-{"func":"at_block_boundary","accumulated":"","buf":"prose <think>hi","idx":6}
-{"func":"at_block_boundary","accumulated":"","buf":"a\n   <think>hi","idx":5}
-{"func":"at_block_boundary","accumulated":"","buf":"你好 <think>hi","idx":3}
-{"func":"earliest_open_tag","accumulated":"","buf":"<think>hello"}
-{"func":"earliest_open_tag","accumulated":"","buf":"<THINKING>hello"}
-{"func":"earliest_open_tag","accumulated":"","buf":"prose <think> inline"}
-{"func":"earliest_open_tag","accumulated":"","buf":"<思考>reasoning"}
-{"func":"earliest_open_tag","accumulated":"","buf":"first <think> and <reasoning> here","idx":0}
-{"func":"earliest_open_tag","accumulated":"","buf":"no tags here"}
-{"func":"earliest_open_tag","accumulated":"prev\n","buf":"x <think> after newline"}
-{"func":"strip_orphan_close_tags","text":"</think>visible"}
-{"func":"strip_orphan_close_tags","text":"plain text"}
-{"func":"strip_orphan_close_tags","text":"a </thought> b"}
-{"func":"strip_orphan_close_tags","text":"</THINK>   tail"}
-{"func":"strip_orphan_close_tags","text":"</thinking>x"}
-{"func":"strip_orphan_close_tags","text":"</思考> after"}
-{"func":"strip_orphan_close_tags","text":"x</think>  </reasoning>y"}
-{"func":"strip_orphan_close_tags","text":"no close tag </ here"}
+{"func":"at_block_boundary","out":true,"accumulated":"","buf":"<think>hi","idx":0}
+{"func":"at_block_boundary","out":false,"accumulated":"hello","buf":"<think>hi","idx":0}
+{"func":"at_block_boundary","out":true,"accumulated":"hello\n","buf":"<think>hi","idx":0}
+{"func":"at_block_boundary","out":true,"accumulated":"","buf":"   <think>hi","idx":3}
+{"func":"at_block_boundary","out":false,"accumulated":"","buf":"prose <think>hi","idx":6}
+{"func":"at_block_boundary","out":true,"accumulated":"","buf":"a\n   <think>hi","idx":5}
+{"func":"at_block_boundary","out":false,"accumulated":"","buf":"你好 <think>hi","idx":3}
+{"func":"earliest_open_tag","out":[0,7],"accumulated":"","buf":"<think>hello"}
+{"func":"earliest_open_tag","out":[0,10],"accumulated":"","buf":"<THINKING>hello"}
+{"func":"earliest_open_tag","out":[-1,0],"accumulated":"","buf":"prose <think> inline"}
+{"func":"earliest_open_tag","out":[0,4],"accumulated":"","buf":"<思考>reasoning"}
+{"func":"earliest_open_tag","out":[-1,0],"accumulated":"","buf":"first <think> and <reasoning> here","idx":0}
+{"func":"earliest_open_tag","out":[-1,0],"accumulated":"","buf":"no tags here"}
+{"func":"earliest_open_tag","out":[-1,0],"accumulated":"prev\n","buf":"x <think> after newline"}
+{"func":"strip_orphan_close_tags","out":"visible","text":"</think>visible"}
+{"func":"strip_orphan_close_tags","out":"plain text","text":"plain text"}
+{"func":"strip_orphan_close_tags","out":"a b","text":"a </thought> b"}
+{"func":"strip_orphan_close_tags","out":"tail","text":"</THINK>   tail"}
+{"func":"strip_orphan_close_tags","out":"x","text":"</thinking>x"}
+{"func":"strip_orphan_close_tags","out":"after","text":"</思考> after"}
+{"func":"strip_orphan_close_tags","out":"xy","text":"x</think>  </reasoning>y"}
+{"func":"strip_orphan_close_tags","out":"no close tag </ here","text":"no close tag </ here"}

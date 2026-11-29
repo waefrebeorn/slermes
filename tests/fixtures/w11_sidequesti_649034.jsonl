@@ -1,17 +1,17 @@
-{"case": 1, "func": "unattended"}
-{"case": 2, "func": "unattended", "persist_disabled": true}
-{"case": 3, "func": "unattended", "platform": "cron"}
-{"case": 4, "func": "unattended", "delegate_depth": 1}
-{"case": 5, "func": "unattended", "delegate_depth": 0}
-{"case": 6, "func": "unattended", "delegate_depth": -1}
-{"case": 7, "func": "unattended", "platform": "web", "delegate_depth": 2}
-{"case": 8, "func": "redeemable", "lease": null, "prompt": "x"}
-{"case": 9, "func": "redeemable", "lease": {"expired": true}, "prompt": "x"}
-{"case": 10, "func": "redeemable", "lease": {"parent_gone": true}, "prompt": "x"}
-{"case": 11, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t2"}, "prompt": "x"}
-{"case": 12, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t1"}, "prompt": ""}
-{"case": 13, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t1"}, "prompt": "   "}
-{"case": 14, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t1"}, "prompt": 123}
-{"case": 15, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t1"}, "prompt": "abc", "max_prompt_chars": 2}
-{"case": 16, "func": "redeemable", "lease": {"parent_turn_id": "t1", "turn_id": "t1"}, "prompt": "abc"}
-{"case": 17, "func": "redeemable", "lease": {"turn_id": "t1"}, "prompt": "abc"}
+{"func":"unattended","out":false,"case":1}
+{"func":"unattended","out":true,"case":2,"persist_disabled":true}
+{"func":"unattended","out":true,"case":3,"platform":"cron"}
+{"func":"unattended","out":true,"case":4,"delegate_depth":1}
+{"func":"unattended","out":false,"case":5,"delegate_depth":0}
+{"func":"unattended","out":false,"case":6,"delegate_depth":-1}
+{"func":"unattended","out":true,"case":7,"platform":"web","delegate_depth":2}
+{"func":"redeemable","out":"unknown_token","case":8,"lease":null,"prompt":"x"}
+{"func":"redeemable","out":"expired","case":9,"lease":{"expired":true},"prompt":"x"}
+{"func":"redeemable","out":"parent_gone","case":10,"lease":{"parent_gone":true},"prompt":"x"}
+{"func":"redeemable","out":"turn_moved_on","case":11,"lease":{"parent_turn_id":"t1","turn_id":"t2"},"prompt":"x"}
+{"func":"redeemable","out":"bad_prompt","case":12,"lease":{"parent_turn_id":"t1","turn_id":"t1"},"prompt":""}
+{"func":"redeemable","out":"bad_prompt","case":13,"lease":{"parent_turn_id":"t1","turn_id":"t1"},"prompt":"   "}
+{"func":"redeemable","out":"bad_prompt","case":14,"lease":{"parent_turn_id":"t1","turn_id":"t1"},"prompt":123}
+{"func":"redeemable","out":"bad_prompt","case":15,"lease":{"parent_turn_id":"t1","turn_id":"t1"},"prompt":"abc","max_prompt_chars":2}
+{"func":"redeemable","out":null,"case":16,"lease":{"parent_turn_id":"t1","turn_id":"t1"},"prompt":"abc"}
+{"func":"redeemable","out":"turn_moved_on","case":17,"lease":{"turn_id":"t1"},"prompt":"abc"}

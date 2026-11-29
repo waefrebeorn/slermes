@@ -1,16 +1,16 @@
-{"case":1,"func":"redacted","text":"Approve sudo?"}
-{"case":2,"func":"redacted","text":"Enter password for user:"}
-{"case":3,"func":"redacted","text":"Run: ls -la /tmp"}
-{"case":4,"func":"redacted","text":"Do you want to continue?"}
-{"case":5,"func":"redacted","text":""}
-{"case":6,"func":"redacted","text":"   "}
-{"case":7,"func":"redacted","text":"key: value"}
-{"case":8,"func":"redacted","text":"token=abc"}
-{"case":9,"func":"redacted","text":"12345"}
-{"case":10,"func":"redacted","text":"a-b_c.d/e"}
-{"case":11,"func":"redacted","text":"quote \" and apostrophe"}
-{"case":12,"func":"resolve_outcome","outcome":null}
-{"case":13,"func":"resolve_outcome","outcome":""}
-{"case":14,"func":"resolve_outcome","outcome":"approved"}
-{"case":15,"func":"resolve_outcome","outcome":"error"}
-{"case":16,"func":"resolve_outcome","outcome":"cancelled"}
+{"func":"redacted","out":"Approve sudo?","case":1,"text":"Approve sudo?"}
+{"func":"redacted","out":"Enter password for user:","case":2,"text":"Enter password for user:"}
+{"func":"redacted","out":"Run: ls -la /tmp","case":3,"text":"Run: ls -la /tmp"}
+{"func":"redacted","out":"Do you want to continue?","case":4,"text":"Do you want to continue?"}
+{"func":"redacted","out":"","case":5,"text":""}
+{"func":"redacted","out":"   ","case":6,"text":"   "}
+{"func":"redacted","out":"key: value","case":7,"text":"key: value"}
+{"func":"redacted","out":"token=abc","case":8,"text":"token=abc"}
+{"func":"redacted","out":"12345","case":9,"text":"12345"}
+{"func":"redacted","out":"a-b_c.d/e","case":10,"text":"a-b_c.d/e"}
+{"func":"redacted","out":"quote \" and apostrophe","case":11,"text":"quote \" and apostrophe"}
+{"func":"resolve_outcome","out":"error","case":12,"outcome":null}
+{"func":"resolve_outcome","out":"error","case":13,"outcome":""}
+{"func":"resolve_outcome","out":"approved","case":14,"outcome":"approved"}
+{"func":"resolve_outcome","out":"error","case":15,"outcome":"error"}
+{"func":"resolve_outcome","out":"cancelled","case":16,"outcome":"cancelled"}

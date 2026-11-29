@@ -1,12 +1,12 @@
-{"case":1,"func":"constants"}
-{"case":2,"func":"argv","executable":"C:/venv/Scripts/python.exe","source":"openclaw","extra_args":[],"selector":[],"from_setup":true}
-{"case":3,"func":"argv","executable":"python","source":"claude-code","extra_args":[],"selector":["--profile","default"],"from_setup":false}
-{"case":4,"func":"argv","executable":"python","source":"grok-bot","extra_args":["--from-setup"],"selector":[],"from_setup":true}
-{"case":5,"func":"argv","executable":"py","source":"openbot","extra_args":["--debug"],"selector":[],"from_setup":false}
-{"case":6,"func":"hint","found":[],"show_found":false}
-{"case":7,"func":"hint","found":["OpenClaw","Codex CLI"],"show_found":true}
-{"case":8,"func":"hint","found":["Grok Bot"],"show_found":true}
-{"case":9,"func":"context","user_home":"C:/Users/eman5","found":[{"label":"OpenClaw","path":"C:/Users/eman5/.openclaw"}]}
-{"case":10,"func":"context","user_home":"C:/Users/eman5","found":[{"label":"OpenClaw","path":"C:/Users/eman5/.openclaw"},{"label":"Codex CLI","path":"C:/Users/eman5/.codex"}]}
-{"case":11,"func":"context","user_home":"C:/Users/eman5","found":[{"label":"Grok Bot","path":"D:/apps/grok"}]}
-{"case":12,"func":"context","user_home":"C:/Users/eman5","found":[]}
+{"func":"constants","out":{"PLUGIN":"agent-importers","SOURCES":[{"name":"openclaw","label":"OpenClaw","dirs":[".openclaw",".clawdbot",".moltbot"],"extra_args":["--migrate-secrets"],"exports":[]},{"name":"claude-code","label":"Claude Code","dirs":[".claude"],"extra_args":[],"exports":[]},{"name":"codex","label":"Codex CLI","dirs":[".codex"],"extra_args":[],"exports":[]},{"name":"cursor","label":"Cursor","dirs":[".cursor"],"extra_args":[],"exports":[]},{"name":"grok-bot","label":"Grok Bot","dirs":["Library/Application Support/Grok Bot","/Applications/Grok Bot.app","Applications/Grok Bot.app",".config/Grok Bot","AppData/Roaming/Grok Bot","AppData/Local/Programs/Grok Bot"],"extra_args":[],"exports":["Downloads/grok-bot-export*"]},{"name":"openbot","label":"OpenBot","dirs":["Library/Application Support/OpenBot",".config/OpenBot","AppData/Roaming/OpenBot","OpenBot/Agents"],"extra_args":[],"exports":[]}]},"case":1}
+{"func":"argv","out":["C:/venv/Scripts/python.exe","-P","-m","hermes_cli.main","import-agent","openclaw","--migrate-secrets","--from-setup"],"case":2,"executable":"C:/venv/Scripts/python.exe","source":"openclaw","extra_args":[],"selector":[],"from_setup":true}
+{"func":"argv","out":["python","-P","-m","hermes_cli.main","--profile","default","import-agent","claude-code"],"case":3,"executable":"python","source":"claude-code","extra_args":[],"selector":["--profile","default"],"from_setup":false}
+{"func":"argv","out":["python","-P","-m","hermes_cli.main","import-agent","grok-bot","--from-setup","--from-setup"],"case":4,"executable":"python","source":"grok-bot","extra_args":["--from-setup"],"selector":[],"from_setup":true}
+{"func":"argv","out":["py","-P","-m","hermes_cli.main","import-agent","openbot","--debug"],"case":5,"executable":"py","source":"openbot","extra_args":["--debug"],"selector":[],"from_setup":false}
+{"func":"hint","out":"No other agent setup found on this computer. Import one with: hermes migrate openclaw, hermes migrate claude-code, hermes migrate codex, hermes migrate cursor, hermes migrate grok-bot, hermes migrate openbot","case":6,"found":[],"show_found":false}
+{"func":"hint","out":"Found: OpenClaw, Codex CLI. Import one with: hermes migrate openclaw, hermes migrate claude-code, hermes migrate codex, hermes migrate cursor, hermes migrate grok-bot, hermes migrate openbot","case":7,"found":["OpenClaw","Codex CLI"],"show_found":true}
+{"func":"hint","out":"Found: Grok Bot. Import one with: hermes migrate openclaw, hermes migrate claude-code, hermes migrate codex, hermes migrate cursor, hermes migrate grok-bot, hermes migrate openbot","case":8,"found":["Grok Bot"],"show_found":true}
+{"func":"context","out":"Found on this computer: OpenClaw (~\\.openclaw).","case":9,"user_home":"C:/Users/eman5","found":[{"label":"OpenClaw","path":"C:/Users/eman5/.openclaw"}]}
+{"func":"context","out":"Found on this computer: OpenClaw (~\\.openclaw), Codex CLI (~\\.codex).","case":10,"user_home":"C:/Users/eman5","found":[{"label":"OpenClaw","path":"C:/Users/eman5/.openclaw"},{"label":"Codex CLI","path":"C:/Users/eman5/.codex"}]}
+{"func":"context","out":"Found on this computer: Grok Bot (D:\\apps\\grok).","case":11,"user_home":"C:/Users/eman5","found":[{"label":"Grok Bot","path":"D:/apps/grok"}]}
+{"func":"context","out":"Found on this computer: .","case":12,"user_home":"C:/Users/eman5","found":[]}

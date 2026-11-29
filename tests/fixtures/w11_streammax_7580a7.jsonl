@@ -1,22 +1,22 @@
-{"case": 1, "func": "resolve", "agent_cfg": {}, "stale_timeout": null}
-{"case": 2, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 30}, "stale_timeout": null}
-{"case": 3, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 30}, "stale_timeout": 10}
-{"case": 4, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 30}, "stale_timeout": 60}
-{"case": 5, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 5}, "stale_timeout": 60}
-{"case": 6, "func": "resolve", "agent_cfg": {"stream_max_lifetime": true}, "stale_timeout": 10}
-{"case": 7, "func": "resolve", "agent_cfg": {"stream_max_lifetime": "30"}, "stale_timeout": 10}
-{"case": 8, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 0}, "stale_timeout": 10}
-{"case": 9, "func": "resolve", "agent_cfg": {"stream_max_lifetime": -5}, "stale_timeout": 10}
-{"case": 10, "func": "resolve", "agent_cfg": {"stream_max_lifetime": "__inf__"}, "stale_timeout": 10}
-{"case": 11, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 30}, "stale_timeout": "__inf__"}
-{"case": 12, "func": "resolve", "agent_cfg": {"stream_max_lifetime": 30}, "stale_timeout": -1}
-{"case": 13, "func": "resolve", "agent_cfg": "notadict", "stale_timeout": 10}
-{"case": 14, "func": "resolve", "agent_cfg": null, "stale_timeout": 10}
-{"case": 15, "func": "message", "elapsed": 0, "cap": 30.0}
-{"case": 16, "func": "message", "elapsed": 61.4, "cap": 30.0}
-{"case": 17, "func": "message", "elapsed": 120.6, "cap": 0.5}
-{"case": 18, "func": "message", "elapsed": 7, "cap": 1000000.0}
-{"case": 19, "func": "message", "elapsed": 3, "cap": 1.5}
-{"case": 20, "func": "message", "elapsed": 1000000, "cap": 2.0}
-{"case": 21, "func": "message", "elapsed": 2.5, "cap": 4.0}
-{"case": 22, "func": "message", "elapsed": 0.5, "cap": 0.125}
+{"func":"resolve","out":0,"case":1,"agent_cfg":{},"stale_timeout":null}
+{"func":"resolve","out":30,"case":2,"agent_cfg":{"stream_max_lifetime":30},"stale_timeout":null}
+{"func":"resolve","out":30,"case":3,"agent_cfg":{"stream_max_lifetime":30},"stale_timeout":10}
+{"func":"resolve","out":60,"case":4,"agent_cfg":{"stream_max_lifetime":30},"stale_timeout":60}
+{"func":"resolve","out":60,"case":5,"agent_cfg":{"stream_max_lifetime":5},"stale_timeout":60}
+{"func":"resolve","out":0,"case":6,"agent_cfg":{"stream_max_lifetime":true},"stale_timeout":10}
+{"func":"resolve","out":0,"case":7,"agent_cfg":{"stream_max_lifetime":"30"},"stale_timeout":10}
+{"func":"resolve","out":0,"case":8,"agent_cfg":{"stream_max_lifetime":0},"stale_timeout":10}
+{"func":"resolve","out":0,"case":9,"agent_cfg":{"stream_max_lifetime":-5},"stale_timeout":10}
+{"func":"resolve","out":0,"case":10,"agent_cfg":{"stream_max_lifetime":"__inf__"},"stale_timeout":10}
+{"func":"resolve","out":30,"case":11,"agent_cfg":{"stream_max_lifetime":30},"stale_timeout":"__inf__"}
+{"func":"resolve","out":30,"case":12,"agent_cfg":{"stream_max_lifetime":30},"stale_timeout":-1}
+{"func":"resolve","out":0,"case":13,"agent_cfg":"notadict","stale_timeout":10}
+{"func":"resolve","out":0,"case":14,"agent_cfg":null,"stale_timeout":10}
+{"func":"message","out":"Response still streaming after 0s, cut by agent.stream_max_lifetime (30s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":15,"elapsed":0,"cap":30}
+{"func":"message","out":"Response still streaming after 61s, cut by agent.stream_max_lifetime (30s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":16,"elapsed":61.399999999999999,"cap":30}
+{"func":"message","out":"Response still streaming after 121s, cut by agent.stream_max_lifetime (0.5s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":17,"elapsed":120.59999999999999,"cap":0.5}
+{"func":"message","out":"Response still streaming after 7s, cut by agent.stream_max_lifetime (1e+06s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":18,"elapsed":7,"cap":1000000}
+{"func":"message","out":"Response still streaming after 3s, cut by agent.stream_max_lifetime (1.5s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":19,"elapsed":3,"cap":1.5}
+{"func":"message","out":"Response still streaming after 1000000s, cut by agent.stream_max_lifetime (2s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":20,"elapsed":1000000,"cap":2}
+{"func":"message","out":"Response still streaming after 2s, cut by agent.stream_max_lifetime (4s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":21,"elapsed":2.5,"cap":4}
+{"func":"message","out":"Response still streaming after 0s, cut by agent.stream_max_lifetime (0.125s). Raise agent.stream_max_lifetime, or set it to 0 to turn the cap off, if this model legitimately streams this long.","case":22,"elapsed":0.5,"cap":0.125}

@@ -1,19 +1,19 @@
-{"func":"normalize_mcp_server_create","name":"","url":"https://x"}
-{"func":"normalize_mcp_server_create","name":"   ","command":"npx server"}
-{"func":"normalize_mcp_server_create","name":"srv"}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","command":"npx srv"}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","auth":"basic"}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","args":["a"]}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","env":{"A":"b"}}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","auth":"header"}
-{"func":"normalize_mcp_server_create","name":"My Server","url":"https://x","auth":"header","bearer_token":"Bearer abc123456789"}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","auth":"none","bearer_token":"tok"}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","auth":"oauth"}
-{"func":"normalize_mcp_server_create","name":"srv","command":"npx srv"}
-{"func":"normalize_mcp_server_create","name":"srv","command":"npx srv","args":["--a","b"],"env":{"K":"V"}}
-{"func":"normalize_mcp_server_create","name":"srv","command":"npx srv","auth":"header"}
-{"func":"normalize_mcp_server_create","name":"  spaced  ","url":"  https://x  ","auth":"  OAUTH  "}
-{"func":"normalize_mcp_server_create","name":"srv","url":"https://x","auth":"header","bearer_token":"beArEr   123456789012"}
-{"func":"redact_mcp_env","env":{"SHORT":"abc","LONG":"abcd12345678wxyz","EMPTY":"","NULL":null,"FLAG":true,"ZERO":false}}
-{"func":"redact_mcp_env","env":{"A":"12345678901","B":"123456789012","C":"  spaced value longer  "}}
-{"func":"redact_mcp_env","env":{}}
+{"func":"normalize_mcp_server_create","out":{"error":"Server name is required"},"name":"","url":"https://x"}
+{"func":"normalize_mcp_server_create","out":{"error":"Server name is required"},"name":"   ","command":"npx server"}
+{"func":"normalize_mcp_server_create","out":{"error":"Provide exactly one of URL (HTTP/SSE) or command (stdio)"},"name":"srv"}
+{"func":"normalize_mcp_server_create","out":{"error":"Provide exactly one of URL (HTTP/SSE) or command (stdio)"},"name":"srv","url":"https://x","command":"npx srv"}
+{"func":"normalize_mcp_server_create","out":{"error":"Unsupported auth mode: basic"},"name":"srv","url":"https://x","auth":"basic"}
+{"func":"normalize_mcp_server_create","out":{"error":"Arguments are only supported for stdio MCP servers"},"name":"srv","url":"https://x","args":["a"]}
+{"func":"normalize_mcp_server_create","out":{"error":"Environment variables are only supported for stdio MCP servers"},"name":"srv","url":"https://x","env":{"A":"b"}}
+{"func":"normalize_mcp_server_create","out":{"error":"Bearer token is required"},"name":"srv","url":"https://x","auth":"header"}
+{"func":"normalize_mcp_server_create","out":{"name":"My Server","config":{"headers":{"Authorization":"Bearer ${MCP_MY_SERVER_API_KEY}"},"url":"https://x"},"token":"Bearer abc123456789"},"name":"My Server","url":"https://x","auth":"header","bearer_token":"Bearer abc123456789"}
+{"func":"normalize_mcp_server_create","out":{"error":"Bearer token requires header authentication"},"name":"srv","url":"https://x","auth":"none","bearer_token":"tok"}
+{"func":"normalize_mcp_server_create","out":{"name":"srv","config":{"url":"https://x","auth":"oauth"},"token":null},"name":"srv","url":"https://x","auth":"oauth"}
+{"func":"normalize_mcp_server_create","out":{"name":"srv","config":{"command":"npx srv"},"token":null},"name":"srv","command":"npx srv"}
+{"func":"normalize_mcp_server_create","out":{"name":"srv","config":{"command":"npx srv","args":["--a","b"],"env":{"K":"V"}},"token":null},"name":"srv","command":"npx srv","args":["--a","b"],"env":{"K":"V"}}
+{"func":"normalize_mcp_server_create","out":{"error":"HTTP authentication is not supported for stdio MCP servers"},"name":"srv","command":"npx srv","auth":"header"}
+{"func":"normalize_mcp_server_create","out":{"name":"spaced","config":{"url":"https://x","auth":"oauth"},"token":null},"name":"  spaced  ","url":"  https://x  ","auth":"  OAUTH  "}
+{"func":"normalize_mcp_server_create","out":{"name":"srv","config":{"headers":{"Authorization":"Bearer ${MCP_SRV_API_KEY}"},"url":"https://x"},"token":"beArEr   123456789012"},"name":"srv","url":"https://x","auth":"header","bearer_token":"beArEr   123456789012"}
+{"func":"redact_mcp_env","out":{"SHORT":"***","LONG":"abcd...wxyz","EMPTY":"","NULL":"","FLAG":"***","ZERO":""},"env":{"SHORT":"abc","LONG":"abcd12345678wxyz","EMPTY":"","NULL":null,"FLAG":true,"ZERO":false}}
+{"func":"redact_mcp_env","out":{"A":"***","B":"1234...9012","C":"  sp...er  "},"env":{"A":"12345678901","B":"123456789012","C":"  spaced value longer  "}}
+{"func":"redact_mcp_env","out":{},"env":{}}

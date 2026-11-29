@@ -1,12 +1,12 @@
-{"case":"noreason-fallback","func":"no_pty_reason","in":{"pty_fallback":"the pty library crashed","pty_available":true}}
-{"case":"noreason-outputlog","func":"no_pty_reason","in":{"output_log":"/tmp/log","pty_available":true}}
-{"case":"noreason-no-pty","func":"no_pty_reason","in":{"pty_available":false}}
-{"case":"noreason-empty","func":"no_pty_reason","in":{"pty_available":true}}
-{"case":"exited-no-process","func":"already_exited_error","in":{"process_exists":false,"pty_available":true}}
-{"case":"exited-stdin-open","func":"already_exited_error","in":{"process_exists":true,"stdin_open":true,"pty_available":true}}
-{"case":"exited-reason","func":"already_exited_error","in":{"process_exists":true,"stdin_open":false,"pty_fallback":"spawn failed","pty_available":true}}
-{"case":"exited-no-reason","func":"already_exited_error","in":{"process_exists":true,"stdin_open":false,"pty_available":true}}
-{"case":"stdin-nonlocal","func":"stdin_unavailable_error","in":{"process_exists":false,"pty_available":true}}
-{"case":"stdin-reason","func":"stdin_unavailable_error","in":{"process_exists":true,"output_log":"log","pty_available":true}}
-{"case":"stdin-no-reason","func":"stdin_unavailable_error","in":{"process_exists":true,"pty_available":true}}
-{"case":"stdin-no-pty","func":"stdin_unavailable_error","in":{"process_exists":true,"pty_available":false}}
+{"func":"no_pty_reason","out":"pty=true was requested but the pty library crashed, so it runs without stdin","case":"noreason-fallback","in":{"pty_fallback":"the pty library crashed","pty_available":true}}
+{"func":"no_pty_reason","out":"background processes here run in an isolated worker that cannot give them a pseudo-terminal","case":"noreason-outputlog","in":{"output_log":"/tmp/log","pty_available":true}}
+{"func":"no_pty_reason","out":"the PTY library (ptyprocess/pywinpty) is not installed","case":"noreason-no-pty","in":{"pty_available":false}}
+{"func":"no_pty_reason","out":"","case":"noreason-empty","in":{"pty_available":true}}
+{"func":"already_exited_error","out":"Process has already finished","case":"exited-no-process","in":{"process_exists":false,"pty_available":true}}
+{"func":"already_exited_error","out":"Process has already finished","case":"exited-stdin-open","in":{"process_exists":true,"stdin_open":true,"pty_available":true}}
+{"func":"already_exited_error","out":"Process has already finished. It ran without stdin (pty=true was requested but spawn failed, so it runs without stdin), so if it read stdin, it got end-of-file at once. Pass input non-interactively instead (arguments, a here-doc, or `printf ... | cmd`).","case":"exited-reason","in":{"process_exists":true,"stdin_open":false,"pty_fallback":"spawn failed","pty_available":true}}
+{"func":"already_exited_error","out":"Process has already finished. It was started without stdin (terminal background=true without pty=true), so if it read stdin, it got end-of-file at once. Relaunch it with terminal(background=true, pty=true) to send input.","case":"exited-no-reason","in":{"process_exists":true,"stdin_open":false,"pty_available":true}}
+{"func":"stdin_unavailable_error","out":"Process stdin not available: it runs on a non-local terminal backend (or was recovered after a restart), which has no live stdin. Pass input non-interactively instead (arguments, a here-doc, or `printf ... | cmd`).","case":"stdin-nonlocal","in":{"process_exists":false,"pty_available":true}}
+{"func":"stdin_unavailable_error","out":"This process has no stdin: background processes here run in an isolated worker that cannot give them a pseudo-terminal. Relaunching with pty=true would not help. Pass input non-interactively instead (arguments, a here-doc, or `printf ... | cmd`).","case":"stdin-reason","in":{"process_exists":true,"output_log":"log","pty_available":true}}
+{"func":"stdin_unavailable_error","out":"This process was started without stdin (terminal background=true without pty=true). Relaunch it with terminal(background=true, pty=true) to send input.","case":"stdin-no-reason","in":{"process_exists":true,"pty_available":true}}
+{"func":"stdin_unavailable_error","out":"This process has no stdin: the PTY library (ptyprocess/pywinpty) is not installed. Relaunching with pty=true would not help. Pass input non-interactively instead (arguments, a here-doc, or `printf ... | cmd`).","case":"stdin-no-pty","in":{"process_exists":true,"pty_available":false}}

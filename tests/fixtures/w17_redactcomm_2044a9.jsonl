@@ -1,15 +1,15 @@
-{"case": "pipeline", "func": "segments", "command": "ls | grep foo"}
-{"case": "awk_program", "func": "segments", "command": "awk '{print $1; print $2}'"}
-{"case": "grep_pattern", "func": "segments", "command": "grep \"foo|bar\" ; echo hi"}
-{"case": "all_separators", "func": "segments", "command": "a&&b||c;d"}
-{"case": "trim", "func": "segments", "command": "  lead ;  trail  "}
-{"case": "empty", "func": "segments", "command": ""}
-{"case": "unterminated_quote", "func": "segments", "command": "'unterminated|x"}
-{"case": "windows_paths", "func": "segments", "command": "C:\\\\Users\\\\x && echo ok"}
-{"case": "empty_middle", "func": "segments", "command": "a |  | b"}
-{"case": "quoted_pipeline", "func": "segments", "command": "echo 'a&&b|c'"}
-{"case": "double_semi", "func": "segments", "command": "x; ;y"}
-{"case": "no_separator", "func": "segments", "command": "no-separator"}
-{"case": "mixed_quotes", "func": "segments", "command": "a'b\"c|d"}
-{"case": "trailing_sep", "func": "segments", "command": "trailing ;"}
-{"case": "newline_sep", "func": "segments", "command": "first\nsecond;third"}
+{"func":"segments","out":["ls","grep foo"],"case":"pipeline","command":"ls | grep foo"}
+{"func":"segments","out":["awk '{print $1; print $2}'"],"case":"awk_program","command":"awk '{print $1; print $2}'"}
+{"func":"segments","out":["grep \"foo|bar\"","echo hi"],"case":"grep_pattern","command":"grep \"foo|bar\" ; echo hi"}
+{"func":"segments","out":["a","b","c","d"],"case":"all_separators","command":"a&&b||c;d"}
+{"func":"segments","out":["lead","trail"],"case":"trim","command":"  lead ;  trail  "}
+{"func":"segments","out":[],"case":"empty","command":""}
+{"func":"segments","out":["'unterminated|x"],"case":"unterminated_quote","command":"'unterminated|x"}
+{"func":"segments","out":["C:\\\\Users\\\\x","echo ok"],"case":"windows_paths","command":"C:\\\\Users\\\\x && echo ok"}
+{"func":"segments","out":["a","b"],"case":"empty_middle","command":"a |  | b"}
+{"func":"segments","out":["echo 'a&&b|c'"],"case":"quoted_pipeline","command":"echo 'a&&b|c'"}
+{"func":"segments","out":["x","y"],"case":"double_semi","command":"x; ;y"}
+{"func":"segments","out":["no-separator"],"case":"no_separator","command":"no-separator"}
+{"func":"segments","out":["a'b\"c|d"],"case":"mixed_quotes","command":"a'b\"c|d"}
+{"func":"segments","out":["trailing"],"case":"trailing_sep","command":"trailing ;"}
+{"func":"segments","out":["first\nsecond","third"],"case":"newline_sep","command":"first\nsecond;third"}

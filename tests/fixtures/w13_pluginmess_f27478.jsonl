@@ -1,16 +1,16 @@
-{"case":"e1","func":"err","code":"no_conversation","detail":""}
-{"case":"e2","func":"err","code":"timeout","detail":"the previous operation on this message has not finished"}
-{"case":"e3","func":"err","code":"gateway_unavailable","detail":null}
-{"case":"p1","func":"props","state":{"target_null":false,"result":{"ok":true,"message_id":"m1"},"message_id":"m1"}}
-{"case":"p2","func":"props","state":{"target_null":true,"result":{"ok":false,"error":"gateway_unavailable"},"message_id":null}}
-{"case":"p3","func":"props","state":{"target_null":false,"result":{"ok":1},"message_id":null}}
-{"case":"r1","func":"repr","state":{"target_null":false,"result":{"ok":true,"message_id":"m1"},"message_id":"m1"}}
-{"case":"r2","func":"repr","state":{"target_null":true,"result":{"ok":false,"error":"no_conversation"},"message_id":null}}
-{"case":"r3","func":"repr","state":{"target_null":false,"result":{"ok":true,"message_id":42},"message_id":42}}
-{"case":"f1","func":"refused","state":{"target_null":true,"result":{"ok":false,"error":"no_conversation","detail":"why"},"message_id":null}}
-{"case":"f2","func":"refused","state":{"target_null":true,"result":{"ok":false,"error":"","detail":""},"message_id":null}}
-{"case":"f3","func":"refused","state":{"target_null":false,"result":{"ok":false,"error":"no_conversation"},"message_id":null}}
-{"case":"f4","func":"refused","state":{"target_null":true,"result":{"ok":false,"error":"timeout","message_id":"m1"},"message_id":"m1"}}
-{"case":"s1","func":"settle","state":{"target_null":false,"result":{"ok":false,"error":"timeout"},"message_id":"old"},"result":{"ok":true,"message_id":"new"}}
-{"case":"s2","func":"settle","state":{"target_null":false,"result":{"ok":true,"message_id":"old"},"message_id":"old"},"result":{"ok":false,"error":"gateway_unavailable"}}
-{"case":"a1","func":"adopt","state":{"target_null":true,"result":{"ok":false,"error":"timeout"},"message_id":null},"other":{"target_null":false,"result":{"ok":true,"message_id":"final","edited":true},"message_id":"final"}}
+{"func":"err","out":{"ok":false,"error":"no_conversation"},"case":"e1","code":"no_conversation","detail":""}
+{"func":"err","out":{"ok":false,"error":"timeout","detail":"the previous operation on this message has not finished"},"case":"e2","code":"timeout","detail":"the previous operation on this message has not finished"}
+{"func":"err","out":{"ok":false,"error":"gateway_unavailable"},"case":"e3","code":"gateway_unavailable","detail":null}
+{"func":"props","out":{"ok":true,"error":null},"case":"p1","state":{"target_null":false,"result":{"ok":true,"message_id":"m1"},"message_id":"m1"}}
+{"func":"props","out":{"ok":false,"error":"gateway_unavailable"},"case":"p2","state":{"target_null":true,"result":{"ok":false,"error":"gateway_unavailable"},"message_id":null}}
+{"func":"props","out":{"ok":true,"error":null},"case":"p3","state":{"target_null":false,"result":{"ok":1},"message_id":null}}
+{"func":"repr","out":"<PluginMessage ok=True message_id='m1' error=None>","case":"r1","state":{"target_null":false,"result":{"ok":true,"message_id":"m1"},"message_id":"m1"}}
+{"func":"repr","out":"<PluginMessage ok=False message_id=None error='no_conversation'>","case":"r2","state":{"target_null":true,"result":{"ok":false,"error":"no_conversation"},"message_id":null}}
+{"func":"repr","out":"<PluginMessage ok=True message_id=42 error=None>","case":"r3","state":{"target_null":false,"result":{"ok":true,"message_id":42},"message_id":42}}
+{"func":"refused","out":{"ok":false,"error":"no_conversation","detail":"why"},"case":"f1","state":{"target_null":true,"result":{"ok":false,"error":"no_conversation","detail":"why"},"message_id":null}}
+{"func":"refused","out":{"ok":false,"error":"no_conversation"},"case":"f2","state":{"target_null":true,"result":{"ok":false,"error":"","detail":""},"message_id":null}}
+{"func":"refused","out":null,"case":"f3","state":{"target_null":false,"result":{"ok":false,"error":"no_conversation"},"message_id":null}}
+{"func":"refused","out":{"ok":false,"error":"timeout"},"case":"f4","state":{"target_null":true,"result":{"ok":false,"error":"timeout","message_id":"m1"},"message_id":"m1"}}
+{"func":"settle","out":{"target_null":false,"result":{"ok":true,"message_id":"new"},"message_id":"new"},"case":"s1","state":{"target_null":false,"result":{"ok":false,"error":"timeout"},"message_id":"old"},"result":{"ok":true,"message_id":"new"}}
+{"func":"settle","out":{"target_null":false,"result":{"ok":false,"error":"gateway_unavailable"},"message_id":"old"},"case":"s2","state":{"target_null":false,"result":{"ok":true,"message_id":"old"},"message_id":"old"},"result":{"ok":false,"error":"gateway_unavailable"}}
+{"func":"adopt","out":{"target_null":false,"result":{"ok":true,"message_id":"final","edited":true},"message_id":"final"},"case":"a1","state":{"target_null":true,"result":{"ok":false,"error":"timeout"},"message_id":null},"other":{"target_null":false,"result":{"ok":true,"message_id":"final","edited":true},"message_id":"final"}}

@@ -112,7 +112,7 @@
 {"func":"version_token","in":{"version":[{"null":true}]},"out":{"ret":2707970364,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"str":"a'b"},{"str":"c\"d"}]},"out":{"ret":3777789210,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"float":0.10000000000000001}]},"out":{"ret":3856349718,"trace":[],"state":{}}}
-{"func":"version_token","in":{"version":[{"str":"é"},{"str":" "}]},"out":{"ret":1157410258,"trace":[],"state":{}}}
+{"func":"version_token","in":{"version":[{"str":"é"},{"str":"\n"}]},"out":{"ret":1157410258,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"float":10000000000000000},{"float":0.0001}]},"out":{"ret":2848509112,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"bool":false}]},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"backend_for","in":{"kind":"file"},"out":{"ret":{"backend":{"name":"file"}},"trace":[],"state":{}}}

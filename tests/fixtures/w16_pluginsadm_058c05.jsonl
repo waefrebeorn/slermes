@@ -1,13 +1,13 @@
-{"func":"conflict_message","cause":"uv lock failed","plugin":"my-plugin","case":"named plugin"}
-{"func":"conflict_message","cause":"resolver cause","plugin":null,"case":"generic selection"}
-{"func":"conflict_message","cause":"resolver cause","case":"plugin key absent"}
-{"func":"conflict_message","cause":"conflict","plugin":"","case":"empty plugin -> generic"}
-{"func":"conflict_message","cause":"conflict","plugin":0,"case":"zero plugin -> generic"}
-{"func":"conflict_message","cause":"conflict","plugin":false,"case":"false plugin -> generic"}
-{"func":"conflict_message","cause":"conflict","plugin":true,"case":"true plugin str"}
-{"func":"conflict_message","cause":"conflict","plugin":42,"case":"numeric plugin str"}
-{"func":"conflict_message","cause":"boom","plugin":[],"case":"empty list plugin -> generic"}
-{"func":"conflict_message","cause":null,"plugin":"p","case":"null cause -> None"}
-{"func":"conflict_message","cause":"","plugin":"p","case":"empty cause"}
-{"func":"conflict_message","cause":"multiple  spaces & punctuation: [x]","plugin":"plugin-with-dash","case":"punctuation preserved"}
-{"func":"conflict_message","cause":"caf\u00e9 \u4e2d\u6587","plugin":"\u63d2\u4ef6","case":"unicode strings"}
+{"func":"conflict_message","out":"Plugin 'my-plugin' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: uv lock failed","cause":"uv lock failed","plugin":"my-plugin","case":"named plugin"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: resolver cause","cause":"resolver cause","plugin":null,"case":"generic selection"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: resolver cause","cause":"resolver cause","case":"plugin key absent"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: conflict","cause":"conflict","plugin":"","case":"empty plugin -> generic"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: conflict","cause":"conflict","plugin":0,"case":"zero plugin -> generic"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: conflict","cause":"conflict","plugin":false,"case":"false plugin -> generic"}
+{"func":"conflict_message","out":"Plugin 'True' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: conflict","cause":"conflict","plugin":true,"case":"true plugin str"}
+{"func":"conflict_message","out":"Plugin '42' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: conflict","cause":"conflict","plugin":42,"case":"numeric plugin str"}
+{"func":"conflict_message","out":"The plugin selection conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: boom","cause":"boom","plugin":[],"case":"empty list plugin -> generic"}
+{"func":"conflict_message","out":"Plugin 'p' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: None","cause":null,"plugin":"p","case":"null cause -> None"}
+{"func":"conflict_message","out":"Plugin 'p' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: ","cause":"","plugin":"p","case":"empty cause"}
+{"func":"conflict_message","out":"Plugin 'plugin-with-dash' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: multiple  spaces & punctuation: [x]","cause":"multiple  spaces & punctuation: [x]","plugin":"plugin-with-dash","case":"punctuation preserved"}
+{"func":"conflict_message","out":"Plugin '插件' conflicts with the dependencies pinned by Hermes core or an enabled plugin, so it was not admitted. Resolver: café 中文","cause":"café 中文","plugin":"插件","case":"unicode strings"}

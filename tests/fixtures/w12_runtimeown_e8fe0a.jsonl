@@ -1,12 +1,12 @@
-{"case":"flr1","func":"foreign_lock_recovery","path":"C:/profiles/a/gateway.lock"}
-{"case":"flr2","func":"foreign_lock_recovery","path":"/home/u/.hermes/gateway.lock"}
-{"case":"flr3","func":"foreign_lock_recovery","path":""}
-{"case":"ino1","func":"same_inode","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9001}}
-{"case":"ino2","func":"same_inode","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9002}}
-{"case":"ino3","func":"same_inode","left":{"dev":"42","ino":"9001"},"right":{"dev":42,"ino":9001}}
-{"case":"ino4","func":"same_inode","left":{"dev":42,"ino":7},"right":{"dev":43,"ino":7}}
-{"case":"home1","func":"canonical_home","home":"C:/Users/Foo"}
-{"case":"home2","func":"canonical_home","home":"C:/a/./b/../c"}
-{"case":"home3","func":"canonical_home","home":"C:\\Users\\Bar\\"}
-{"case":"home4","func":"canonical_home","home":"D:/x/../../y"}
-{"case":"home5","func":"canonical_home","home":"C:/"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock: C:/profiles/a/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof C:/profiles/a/gateway.lock` lists no process, run `sudo rm C:/profiles/a/gateway.lock`.","case":"flr1","path":"C:/profiles/a/gateway.lock"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock: /home/u/.hermes/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof /home/u/.hermes/gateway.lock` lists no process, run `sudo rm /home/u/.hermes/gateway.lock`.","case":"flr2","path":"/home/u/.hermes/gateway.lock"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock:  is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof ` lists no process, run `sudo rm `.","case":"flr3","path":""}
+{"func":"same_inode","out":true,"case":"ino1","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9001}}
+{"func":"same_inode","out":false,"case":"ino2","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9002}}
+{"func":"same_inode","out":false,"case":"ino3","left":{"dev":"42","ino":"9001"},"right":{"dev":42,"ino":9001}}
+{"func":"same_inode","out":false,"case":"ino4","left":{"dev":42,"ino":7},"right":{"dev":43,"ino":7}}
+{"func":"canonical_home","out":"c:\\users\\foo","case":"home1","home":"C:/Users/Foo"}
+{"func":"canonical_home","out":"c:\\a\\c","case":"home2","home":"C:/a/./b/../c"}
+{"func":"canonical_home","out":"c:\\users\\bar","case":"home3","home":"C:\\Users\\Bar\\"}
+{"func":"canonical_home","out":"d:\\y","case":"home4","home":"D:/x/../../y"}
+{"func":"canonical_home","out":"c:\\","case":"home5","home":"C:/"}

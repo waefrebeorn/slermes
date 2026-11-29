@@ -1,17 +1,17 @@
-{"func":"summary","case":"s1","name":"srv1","cfg":{"url":"http://x","args":["a","b"],"env":{"Z":"1","A":"2","M":"3"},"tools":["t1"],"enabled":true},"plugin":null,"oauth":false,"enabled":true}
-{"func":"summary","case":"s2","name":"srv2","cfg":{"command":"npx","args":[],"env":{},"headers":{"AUTHORIZATION":"Bearer x"},"auth":null},"plugin":null,"oauth":false,"enabled":false}
-{"func":"summary","case":"s3","name":"srv3","cfg":{"url":"http://y","auth":"oauth"},"plugin":"plugA","oauth":true,"enabled":true}
-{"func":"summary","case":"s4","name":"srv4","cfg":{"url":"http://y","auth":"oauth"},"plugin":"plugA","oauth":false,"enabled":true}
-{"func":"summary","case":"s5","name":"srv5","cfg":{},"plugin":null,"oauth":false,"enabled":false}
-{"func":"summary","case":"s6","name":"srv6","cfg":{"command":"cmd","auth":"header","headers":{"authorization":"x"},"env":{"b":"1","a":"2"}},"plugin":null,"oauth":false,"enabled":true}
-{"func":"summary","case":"s7","name":"srv7","cfg":{"url":"http://z","headers":[],"auth":"basic","args":["x"],"tools":null},"plugin":null,"oauth":false,"enabled":false}
-{"func":"summary","case":"s8","name":"srv8","cfg":null,"plugin":"p2","oauth":true,"enabled":true}
-{"func":"sources","case":"c1","config_servers":{"a":{"url":"http://a"},"bad":"notadict"},"portable":{"b":{"command":"cmd"},"a":{"url":"override"}},"owners":{"b":"plugB"}}
-{"func":"sources","case":"c2","config_servers":{},"portable":{},"owners":{}}
-{"func":"sources","case":"c3","config_servers":{"x":{"env":{}}},"portable":{"y":{}},"owners":{}}
-{"func":"sources","case":"c4","config_servers":{"z":{"command":"c"}},"portable":{"z":{"command":"new"},"w":{"url":"u"}},"owners":{"w":null,"z":"ownerZ"}}
-{"func":"record","case":"r1","entry_present":true,"entry_name":"cat1","server_config":{"url":"http://x"},"saved":true}
-{"func":"record","case":"r2","entry_present":false,"entry_name":"","server_config":{"url":"http://x"},"saved":false}
-{"func":"record","case":"r3","entry_present":false,"entry_name":"","server_config":{"command":"c"},"saved":true}
-{"func":"record","case":"r4","entry_present":false,"entry_name":"","server_config":{},"saved":false}
-{"func":"record","case":"r5","entry_present":true,"entry_name":"","server_config":{},"saved":false}
+{"func":"summary","out":{"name":"srv1","transport":"http","url":"http://x","command":null,"args":["a","b"],"env":["A","M","Z"],"auth":null,"oauth_tokens_present":null,"enabled":true,"tools":["t1"],"source":"config","plugin":null},"case":"s1","name":"srv1","cfg":{"url":"http://x","args":["a","b"],"env":{"Z":"1","A":"2","M":"3"},"tools":["t1"],"enabled":true},"plugin":null,"oauth":false,"enabled":true}
+{"func":"summary","out":{"name":"srv2","transport":"stdio","url":null,"command":"npx","args":[],"env":[],"auth":"header","oauth_tokens_present":null,"enabled":false,"tools":null,"source":"config","plugin":null},"case":"s2","name":"srv2","cfg":{"command":"npx","args":[],"env":{},"headers":{"AUTHORIZATION":"Bearer x"},"auth":null},"plugin":null,"oauth":false,"enabled":false}
+{"func":"summary","out":{"name":"srv3","transport":"http","url":"http://y","command":null,"args":[],"env":[],"auth":"oauth","oauth_tokens_present":true,"enabled":true,"tools":null,"source":"plugin","plugin":"plugA"},"case":"s3","name":"srv3","cfg":{"url":"http://y","auth":"oauth"},"plugin":"plugA","oauth":true,"enabled":true}
+{"func":"summary","out":{"name":"srv4","transport":"http","url":"http://y","command":null,"args":[],"env":[],"auth":"oauth","oauth_tokens_present":false,"enabled":true,"tools":null,"source":"plugin","plugin":"plugA"},"case":"s4","name":"srv4","cfg":{"url":"http://y","auth":"oauth"},"plugin":"plugA","oauth":false,"enabled":true}
+{"func":"summary","out":{"name":"srv5","transport":"unknown","url":null,"command":null,"args":[],"env":[],"auth":null,"oauth_tokens_present":null,"enabled":false,"tools":null,"source":"config","plugin":null},"case":"s5","name":"srv5","cfg":{},"plugin":null,"oauth":false,"enabled":false}
+{"func":"summary","out":{"name":"srv6","transport":"stdio","url":null,"command":"cmd","args":[],"env":["a","b"],"auth":"header","oauth_tokens_present":null,"enabled":true,"tools":null,"source":"config","plugin":null},"case":"s6","name":"srv6","cfg":{"command":"cmd","auth":"header","headers":{"authorization":"x"},"env":{"b":"1","a":"2"}},"plugin":null,"oauth":false,"enabled":true}
+{"func":"summary","out":{"name":"srv7","transport":"http","url":"http://z","command":null,"args":["x"],"env":[],"auth":"basic","oauth_tokens_present":null,"enabled":false,"tools":null,"source":"config","plugin":null},"case":"s7","name":"srv7","cfg":{"url":"http://z","headers":[],"auth":"basic","args":["x"],"tools":null},"plugin":null,"oauth":false,"enabled":false}
+{"func":"summary","out":{"name":"srv8","transport":"unknown","url":null,"command":null,"args":[],"env":[],"auth":null,"oauth_tokens_present":null,"enabled":true,"tools":null,"source":"plugin","plugin":"p2"},"case":"s8","name":"srv8","cfg":null,"plugin":"p2","oauth":true,"enabled":true}
+{"func":"sources","out":{"servers":{"a":{"url":"http://a"},"b":{"command":"cmd"}},"plugins":{"a":null,"b":"plugB"}},"case":"c1","config_servers":{"a":{"url":"http://a"},"bad":"notadict"},"portable":{"b":{"command":"cmd"},"a":{"url":"override"}},"owners":{"b":"plugB"}}
+{"func":"sources","out":{"servers":{},"plugins":{}},"case":"c2","config_servers":{},"portable":{},"owners":{}}
+{"func":"sources","out":{"servers":{"x":{"env":{}},"y":{}},"plugins":{"x":null,"y":null}},"case":"c3","config_servers":{"x":{"env":{}}},"portable":{"y":{}},"owners":{}}
+{"func":"sources","out":{"servers":{"z":{"command":"c"},"w":{"url":"u"}},"plugins":{"z":null,"w":null}},"case":"c4","config_servers":{"z":{"command":"c"}},"portable":{"z":{"command":"new"},"w":{"url":"u"}},"owners":{"w":null,"z":"ownerZ"}}
+{"func":"record","out":{"source":"catalog","name":"cat1","status":"success","failure_class":null},"case":"r1","entry_present":true,"entry_name":"cat1","server_config":{"url":"http://x"},"saved":true}
+{"func":"record","out":{"source":"url","name":null,"status":"failed","failure_class":"config_rejected"},"case":"r2","entry_present":false,"entry_name":"","server_config":{"url":"http://x"},"saved":false}
+{"func":"record","out":{"source":"local","name":null,"status":"success","failure_class":null},"case":"r3","entry_present":false,"entry_name":"","server_config":{"command":"c"},"saved":true}
+{"func":"record","out":{"source":"local","name":null,"status":"failed","failure_class":"config_rejected"},"case":"r4","entry_present":false,"entry_name":"","server_config":{},"saved":false}
+{"func":"record","out":{"source":"catalog","name":"","status":"failed","failure_class":"config_rejected"},"case":"r5","entry_present":true,"entry_name":"","server_config":{},"saved":false}

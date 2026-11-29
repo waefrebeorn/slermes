@@ -1,17 +1,17 @@
-{"case":"s1","func":"initial_state","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"blocked","triage":false,"tenant":null}
-{"case":"s2","func":"initial_state","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":true,"tenant":null}
-{"case":"s3","func":"initial_state","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":null}
-{"case":"s4","func":"initial_state","parents":["p1","p2"],"rows":{"p1":{"status":"done","tenant":"t1"},"p2":{"status":"done","tenant":"t2"}},"initial_status":"ready","triage":false,"tenant":null}
-{"case":"s5","func":"initial_state","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":"explicit"}
-{"case":"s6","func":"initial_state","parents":["p1","gone"],"rows":{"p1":{"status":"done","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":null}
-{"case":"s7","func":"initial_state","parents":[],"rows":{},"initial_status":"ready","triage":false,"tenant":null}
-{"case":"s8","func":"initial_state","parents":["p1","p2"],"rows":{"p1":{"status":"done","tenant":""},"p2":{"status":"done","tenant":"t2"}},"initial_status":"ready","triage":false,"tenant":null}
-{"case":"g1","func":"validate_graph","children":[{"title":"a"},{"title":"b","parents":[0]}]}
-{"case":"g2","func":"validate_graph","children":[]}
-{"case":"g3","func":"validate_graph","children":[1]}
-{"case":"g4","func":"validate_graph","children":[{"title":"   "}]}
-{"case":"g5","func":"validate_graph","children":[{"title":"a","parents":"x"}]}
-{"case":"g6","func":"validate_graph","children":[{"title":"a","parents":[5]}]}
-{"case":"g7","func":"validate_graph","children":[{"title":"a","parents":[0]}]}
-{"case":"g8","func":"validate_graph","children":[{"title":"a","parents":[1]},{"title":"b","parents":[0]}]}
-{"case":"g9","func":"validate_graph","children":[{"title":"a","parents":[-2]}]}
+{"func":"initial_state","out":["blocked","t1"],"case":"s1","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"blocked","triage":false,"tenant":null}
+{"func":"initial_state","out":["triage","t1"],"case":"s2","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":true,"tenant":null}
+{"func":"initial_state","out":["todo","t1"],"case":"s3","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":null}
+{"func":"initial_state","out":["ready","t1"],"case":"s4","parents":["p1","p2"],"rows":{"p1":{"status":"done","tenant":"t1"},"p2":{"status":"done","tenant":"t2"}},"initial_status":"ready","triage":false,"tenant":null}
+{"func":"initial_state","out":["todo","explicit"],"case":"s5","parents":["p1"],"rows":{"p1":{"status":"todo","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":"explicit"}
+{"func":"initial_state","out":{"error":"unknown parent task(s): gone"},"case":"s6","parents":["p1","gone"],"rows":{"p1":{"status":"done","tenant":"t1"}},"initial_status":"ready","triage":false,"tenant":null}
+{"func":"initial_state","out":["ready",null],"case":"s7","parents":[],"rows":{},"initial_status":"ready","triage":false,"tenant":null}
+{"func":"initial_state","out":["ready","t2"],"case":"s8","parents":["p1","p2"],"rows":{"p1":{"status":"done","tenant":""},"p2":{"status":"done","tenant":"t2"}},"initial_status":"ready","triage":false,"tenant":null}
+{"func":"validate_graph","out":{"ok":true},"case":"g1","children":[{"title":"a"},{"title":"b","parents":[0]}]}
+{"func":"validate_graph","out":{"ok":true},"case":"g2","children":[]}
+{"func":"validate_graph","out":{"error":"child[0] is not a dict"},"case":"g3","children":[1]}
+{"func":"validate_graph","out":{"error":"child[0].title is required"},"case":"g4","children":[{"title":"   "}]}
+{"func":"validate_graph","out":{"error":"child[0].parents must be a list"},"case":"g5","children":[{"title":"a","parents":"x"}]}
+{"func":"validate_graph","out":{"error":"child[0].parents[5] is not a valid index into children"},"case":"g6","children":[{"title":"a","parents":[5]}]}
+{"func":"validate_graph","out":{"error":"child[0] cannot list itself as a parent"},"case":"g7","children":[{"title":"a","parents":[0]}]}
+{"func":"validate_graph","out":{"error":"cyclic dependency detected in decomposed children list"},"case":"g8","children":[{"title":"a","parents":[1]},{"title":"b","parents":[0]}]}
+{"func":"validate_graph","out":{"error":"child[0].parents[-2] is not a valid index into children"},"case":"g9","children":[{"title":"a","parents":[-2]}]}

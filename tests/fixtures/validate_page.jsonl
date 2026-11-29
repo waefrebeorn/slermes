@@ -1,15 +1,15 @@
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}]}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw 1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": 5, "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 0}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1.5}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}, {"seq": 3, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}, {"seq": 2, "event_id": "e1", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": ["notobj"], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "", "kind": "msg", "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": 7, "actor": {}, "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": [], "payload": {"x": 1}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
-{"page": {"events": [{"seq": 1, "event_id": "e1", "kind": "msg", "actor": {}}], "authority": {"gateway_id": "gw-1", "epoch": 1}}}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":1,"err":""}
+{"page":{"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: page.events must be a list"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}]},"ok":0,"err":"ReplicaError: page.authority is required for replication"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw 1","epoch":1}},"ok":0,"err":"ReplicaError: invalid page.authority.gateway_id"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"","epoch":1}},"ok":0,"err":"ReplicaError: invalid page.authority.gateway_id"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":5,"epoch":1}},"ok":0,"err":"ReplicaError: page.authority.gateway_id must be a string"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":0}},"ok":0,"err":"ReplicaError: page.authority.epoch must be a positive integer"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1.5}},"ok":0,"err":"ReplicaError: page.authority.epoch must be a positive integer"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}},{"seq":3,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaGapError: page events must be contiguous"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}},{"seq":2,"event_id":"e1","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":1,"err":""}
+{"page":{"events":["notobj"],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: page events must be objects"}
+{"page":{"events":[{"seq":1,"event_id":"","kind":"msg","actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: event.event_id must be a non-empty string"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":7,"actor":{},"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: event.kind must be a non-empty string"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":[],"payload":{"x":1}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: event.actor must be an object"}
+{"page":{"events":[{"seq":1,"event_id":"e1","kind":"msg","actor":{}}],"authority":{"gateway_id":"gw-1","epoch":1}},"ok":0,"err":"ReplicaError: event.payload is required"}

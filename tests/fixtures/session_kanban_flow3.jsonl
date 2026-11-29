@@ -1,199 +1,199 @@
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "  My-Board_2  "}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": ""}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "   "}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": null}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "-bad"}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "_bad"}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "bad slug!"}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": 5}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": true}}}
-{"func": "_normalize_board_slug", "in": {"args": {"slug": "a\u001cb"}}}
-{"func": "_normalize_board_slug", "in": {"args": {}}}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}, "io": {"_normalize_board_slug": "x"}}}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}, "io": {"_normalize_board_slug": null}}}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}, "io": {"_normalize_board_slug": ""}}}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}, "io": {"_normalize_board_slug": {"__script__": true, "raise": {"type": "ValueError", "message": "bad"}}}}}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}}, "fail_closed": true}
-{"func": "_require_slug", "in": {"args": {"slug": "x"}, "io": {"_normalize_board_slug": "ok"}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": null, "path.expanduser": "/pinned.db"}, "state": {"environ": {"HERMES_KANBAN_DB": "/pinned.db"}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": "b", "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": "b", "_explicit_board_intent_pinned": true, "path.expanduser": "/pinned.db"}, "state": {"environ": {"HERMES_KANBAN_DB": "/pinned.db"}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": "b", "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": "b", "_explicit_board_intent_pinned": false, "board_dir": "/boards/b"}, "state": {"environ": {"HERMES_KANBAN_DB": "/pinned.db"}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": null, "get_current_board": "default", "kanban_home": "/root"}, "state": {"environ": {}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": null, "get_current_board": "myboard", "board_dir": "/boards/myboard"}, "state": {"environ": {}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": "default", "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": "default", "kanban_home": "/root"}, "state": {"environ": {}}}}
-{"func": "_board_path", "in": {"args": {"env_var": null, "board": null, "default_parts": ["kanban", "workspaces"], "leaf": "workspaces"}, "io": {"_explicit_board_slug": null, "get_current_board": "default", "kanban_home": "/root"}, "state": {"environ": {}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": null, "path.expanduser": "/p.db"}, "state": {"environ": {"HERMES_KANBAN_DB": "  /p.db  "}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}, "io": {"_explicit_board_slug": {"__script__": true, "raise": {"type": "ValueError", "message": "x"}}}, "state": {"environ": {}}}}
-{"func": "_board_path", "in": {"args": {"env_var": "HERMES_KANBAN_DB", "board": null, "default_parts": ["kanban.db"], "leaf": "kanban.db"}}, "fail_closed": true}
-{"func": "kanban_db_path", "in": {"args": {"board": null}, "io": {"_board_path": "/x/kanban.db"}}}
-{"func": "kanban_db_path", "in": {"args": {"board": "b"}, "io": {"_board_path": "/boards/b/kanban.db"}}}
-{"func": "kanban_db_path", "in": {"args": {}, "io": {"_board_path": "/x/kanban.db"}}}
-{"func": "kanban_db_path", "in": {"args": {"board": "b"}, "io": {"_board_path": {"__script__": true, "raise": {"type": "OSError", "message": "y"}}}}}
-{"func": "kanban_db_path", "in": {"args": {"board": null}}, "fail_closed": true}
-{"func": "kanban_db_path", "in": {"args": {"board": ""}, "io": {"_board_path": "/x/kanban.db"}}}
-{"func": "workspaces_root", "in": {"args": {"board": null}, "io": {"_board_path": "/root/kanban/workspaces"}}}
-{"func": "workspaces_root", "in": {"args": {"board": "b"}, "io": {"_board_path": "/boards/b/workspaces"}}}
-{"func": "workspaces_root", "in": {"args": {}, "io": {"_board_path": "/root/kanban/workspaces"}}}
-{"func": "workspaces_root", "in": {"args": {"board": "b"}, "io": {"_board_path": {"__script__": true, "raise": {"type": "OSError", "message": "y"}}}}}
-{"func": "workspaces_root", "in": {"args": {"board": null}}, "fail_closed": true}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"id": "t1", "status": "running"}, "task.from_row": {"id": "t1", "status": "running"}}}}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": null}}}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {}}}}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "db"}}}}}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"id": "t1"}, "task.from_row": {"__script__": true, "raise": {"type": "ValueError", "message": "row"}}}}}
-{"func": "get_task", "in": {"args": {"task_id": "t1"}}, "fail_closed": true}
-{"func": "get_task", "in": {"args": {}}}
-{"func": "_json_or", "in": {"args": {"value": "{\"a\": 1}"}}}
-{"func": "_json_or", "in": {"args": {"value": "null"}}}
-{"func": "_json_or", "in": {"args": {"value": ""}}}
-{"func": "_json_or", "in": {"args": {"value": null}}}
-{"func": "_json_or", "in": {"args": {"value": "01"}}}
-{"func": "_json_or", "in": {"args": {"value": "abc"}}}
-{"func": "_json_or", "in": {"args": {"value": "[1,2]"}}}
-{"func": "_json_or", "in": {"args": {"value": "  {}  "}}}
-{"func": "_json_or", "in": {"args": {"value": 5}}}
-{"func": "_json_or", "in": {"args": {"value": [1]}}}
-{"func": "_json_or", "in": {"args": {"value": "{\"a\":1}", "default": {"d": 1}}}}
-{"func": "_json_or", "in": {"args": {"value": "bad", "default": {"d": 1}}}}
-{"func": "_json_or", "in": {"args": {"value": "\"\\u0041\""}}}
-{"func": "_json_or", "in": {"args": {"value": "1.0"}}}
-{"func": "_json_or", "in": {"args": {"value": "[1,]"}}}
-{"func": "_json_or", "in": {"args": {}}}
-{"func": "_json_or_null", "in": {"args": {"obj": {"a": 1}}}}
-{"func": "_json_or_null", "in": {"args": {"obj": {}}}}
-{"func": "_json_or_null", "in": {"args": {"obj": []}}}
-{"func": "_json_or_null", "in": {"args": {"obj": null}}}
-{"func": "_json_or_null", "in": {"args": {"obj": 0}}}
-{"func": "_json_or_null", "in": {"args": {"obj": [1, true, null, "x"]}}}
-{"func": "_json_or_null", "in": {"args": {"obj": {"k": "a\nb"}}}}
-{"func": "_json_or_null", "in": {"args": {"obj": "hi"}}}
-{"func": "_json_or_null", "in": {"args": {"obj": 5}}}
-{"func": "_json_or_null", "in": {"args": {"obj": false}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "worker_bound", "payload": {"pid": 5}, "run_id": 3}, "io": {"_json_or_null": "{\"pid\": 5}", "time.time": 1000.9, "conn.execute": null}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "worker_bound", "payload": null, "run_id": 3}, "io": {"_json_or_null": null, "time.time": 1000, "conn.execute": null}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "claimed"}, "io": {"_json_or_null": null, "time.time": 5, "conn.execute": null}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "k", "payload": {"a": 1}}, "io": {"_json_or_null": "{\"a\": 1}", "time.time": {"__script__": true, "raise": {"type": "OSError", "message": "clock"}}}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "k", "payload": {"a": 1}}, "io": {"_json_or_null": {"__script__": true, "raise": {"type": "ValueError", "message": "p"}}}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "k"}, "io": {"_json_or_null": null, "time.time": 1, "conn.execute": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "w"}}}}}
-{"func": "_append_event", "in": {"args": {"task_id": "t1", "kind": "k"}}, "fail_closed": true}
-{"func": "_append_event", "in": {"args": {"kind": "k"}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"current_run_id": 5}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"current_run_id": "7"}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"current_run_id": null}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"current_run_id": 0}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": null}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"current_run_id": "abc"}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"other": 1}}}}
-{"func": "_current_run_id", "in": {"args": {"task_id": "t1"}, "io": {"conn.execute": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "r"}}}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed"}, "io": {"conn.execute": {"payload": "x"}}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed", "run_id": 3}, "io": {"conn.execute": {"payload": "x"}}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed", "run_id": "4"}, "io": {"conn.execute": {"payload": "x"}}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed", "run_id": "abc"}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed"}, "io": {"conn.execute": null}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1", "kind": "claimed"}, "io": {"conn.execute": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "e"}}}}}
-{"func": "_latest_event", "in": {"args": {"task_id": "t1"}}}
-{"func": "_json_dict", "in": {"args": {"value": "{\"a\":1}"}, "io": {"_json_or": {"a": 1}}}}
-{"func": "_json_dict", "in": {"args": {"value": "x"}, "io": {"_json_or": {}}}}
-{"func": "_json_dict", "in": {"args": {"value": "x"}, "io": {"_json_or": [1]}}}
-{"func": "_json_dict", "in": {"args": {"value": "x"}, "io": {"_json_or": null}}}
-{"func": "_json_dict", "in": {"args": {"value": "x"}, "io": {"_json_or": {"__script__": true, "raise": {"type": "ValueError", "message": "j"}}}}}
-{"func": "_json_dict", "in": {"args": {"value": "x"}}, "fail_closed": true}
-{"func": "_row_get", "in": {"args": {"row": {"a": 1}, "col": "a"}}}
-{"func": "_row_get", "in": {"args": {"row": {"a": 1}, "col": "b"}}}
-{"func": "_row_get", "in": {"args": {"row": {"a": 1}, "col": "b", "default": 5}}}
-{"func": "_row_get", "in": {"args": {"row": null, "col": "a"}}}
-{"func": "_row_get", "in": {"args": {"row": null, "col": "a", "default": 7}}}
-{"func": "_row_get", "in": {"args": {"row": 5, "col": "a"}}}
-{"func": "_row_get", "in": {"args": {"row": "x", "col": "a"}}}
-{"func": "_row_get", "in": {"args": {"row": {"a": null}, "col": "a"}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1"}, "io": {"_current_run_id": 3, "_latest_event": {"payload": "p"}, "_row_get": "{\"source_status\":\"review\"}", "_json_dict": {"source_status": "review"}}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1", "run_id": 3}, "io": {"_latest_event": {"payload": "p"}, "_row_get": "{\"source_status\":\"ready\"}", "_json_dict": {"source_status": "ready"}}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1"}, "io": {"_current_run_id": null}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1", "run_id": 3}, "io": {"_latest_event": {"payload": "p"}, "_row_get": "{}", "_json_dict": {}}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1", "run_id": 3}, "io": {"_latest_event": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "e"}}}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1"}, "io": {"_current_run_id": {"__script__": true, "raise": {"type": "OSError", "message": "c"}}}}}
-{"func": "_retry_status_for_run", "in": {"args": {"task_id": "t1"}}, "fail_closed": true}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"status": "running", "current_run_id": 3}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": null}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1", "expected_run_id": 3}, "io": {"get_task": {"status": "running", "current_run_id": 3}, "conn.execute": {"outcome": "completed"}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1", "expected_run_id": 3}, "io": {"get_task": {"status": "running", "current_run_id": 3}, "conn.execute": {"outcome": null}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1", "expected_run_id": 3}, "io": {"get_task": {"status": "running", "current_run_id": 4}, "conn.execute": {"outcome": null}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1", "expected_run_id": 3}, "io": {"get_task": {"status": "running", "current_run_id": 3}, "conn.execute": {"outcome": "weird"}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1", "expected_run_id": 3}, "io": {"get_task": {"status": "running", "current_run_id": 3}, "conn.execute": null}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"status": "ready", "current_run_id": 3}, "conn.execute": {"kind": "changes_requested"}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"status": "ready", "current_run_id": 3}, "conn.execute": {"kind": "other"}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"status": "ready", "current_run_id": 3}, "conn.execute": null}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"current_run_id": 3}}}}
-{"func": "goal_run_status", "in": {"args": {"task_id": "t1"}, "io": {"get_task": {"__script__": true, "raise": {"type": "sqlite3.Error", "message": "g"}}}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": null, "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 0, "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": -5, "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": "abc", "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": "100", "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": "80"}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": "50"}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": " 60 "}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": "bad"}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": ""}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 100, "current_timeout": true}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 31, "current_timeout": null}}}
-{"func": "_worker_terminal_timeout_env", "in": {"args": {"max_runtime_seconds": 10, "current_timeout": null}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}, "io": {"get_process_start_time": 100, "current_instantiation_epoch": "epoch1"}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}, "io": {"get_process_start_time": null}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": "5"}, "io": {"get_process_start_time": 100, "current_instantiation_epoch": "e"}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": "abc"}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}, "io": {"get_process_start_time": {"__script__": true, "raise": {"type": "OSError", "message": "s"}}}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}, "io": {"get_process_start_time": 100, "current_instantiation_epoch": {"__script__": true, "raise": {"type": "RuntimeError", "message": "e"}}}}}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}}, "fail_closed": true}
-{"func": "_process_fingerprint", "in": {"args": {"pid": 5}, "io": {"get_process_start_time": 100, "current_instantiation_epoch": 7}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": null}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 0, "started_at": "x"}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": "unverified"}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": "epoch|100"}, "io": {"_process_fingerprint": "epoch|100"}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": "epoch|100"}, "io": {"_process_fingerprint": "other|99"}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": "epoch|100"}, "io": {"_process_fingerprint": null}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": 100, "_start_times_agree": true}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": null}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": 100, "_start_times_agree": false}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": 100, "_start_times_agree": {"__script__": true, "raise": {"type": "TypeError", "message": "t"}}}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": 100, "_start_times_agree": {"__script__": true, "raise": {"type": "ValueError", "message": "v"}}}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": 5, "started_at": 100}, "io": {"get_process_start_time": 100, "_start_times_agree": {"__script__": true, "raise": {"type": "OSError", "message": "o"}}}}}
-{"func": "_pid_recycled", "in": {"args": {"pid": "abc", "started_at": "e|1"}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": null}, "io": {"_pid_alive": false}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": "unverified"}, "io": {"_pid_alive": true}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": "e|1"}, "io": {"_pid_alive": true, "_pid_recycled": false}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": "e|1"}, "io": {"_pid_alive": true, "_pid_recycled": true}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": null}, "io": {"_pid_alive": {"__script__": true, "raise": {"type": "OSError", "message": "a"}}}}}
-{"func": "_worker_alive", "in": {"args": {"pid": 5, "started_at": null}}, "fail_closed": true}
-{"func": "process_birth", "in": {"args": {"proc": {}}, "io": {"proc.create_time": 123.5}}}
-{"func": "process_birth", "in": {"args": {"proc": {}}, "io": {"proc.create_time": 100}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": 200}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {"_proc": null}}, "io": {"proc.create_time": 100}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": {"__script__": true, "raise": {"type": "TypeError", "message": "m"}}, "proc.create_time": 100}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": null, "proc.create_time": 100}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": {"__script__": true, "raise": {"type": "ValueError", "message": "m"}}}, "state": {"psutil": {"MACOS": true}}}}
-{"func": "process_birth", "in": {"args": {"proc": {}}, "io": {"proc.create_time": "123.5"}}}
-{"func": "process_birth", "in": {"args": {"proc": {}}, "io": {"proc.create_time": "abc"}}}
-{"func": "process_birth", "in": {"args": {"proc": {}}, "io": {"proc.create_time": {"__script__": true, "raise": {"type": "OSError", "message": "c"}}}}}
-{"func": "process_birth", "in": {"args": {}}}
-{"func": "worker_birth", "in": {"args": {"proc": {}}, "state": {"psutil": {"LINUX": true}}}}
-{"func": "worker_birth", "in": {"args": {"proc": {"_proc": null}}, "state": {"psutil": {"LINUX": true}}}}
-{"func": "worker_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": 300}, "state": {"psutil": {"LINUX": true}}}}
-{"func": "worker_birth", "in": {"args": {"proc": {}}, "io": {"process_birth": 100}}}
-{"func": "worker_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": {"__script__": true, "raise": {"type": "OSError", "message": "b"}}}, "state": {"psutil": {"LINUX": true}}}}
-{"func": "worker_birth", "in": {"args": {"proc": {}}}, "fail_closed": true}
-{"func": "worker_birth", "in": {"args": {"proc": {"_proc": {}}}, "io": {"proc._proc.create_time": "abc"}, "state": {"psutil": {"LINUX": true}}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent:beta:x"}, "io": {"profile_from_session_key_namespace": "beta"}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent::x"}, "io": {"profile_from_session_key_namespace": "default"}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent:main~:x"}, "io": {"profile_from_session_key_namespace": "main"}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": ""}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": null}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "other:beta:x"}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent"}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": 5}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent:b:x"}, "io": {"profile_from_session_key_namespace": {"__script__": true, "raise": {"type": "ValueError", "message": "n"}}}}}
-{"func": "profile_from_session_key", "in": {"args": {"session_key": "agent:b:x"}}, "fail_closed": true}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"  My-Board_2  "}},"out":{"ret":"my-board_2","trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"   "}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"-bad"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid board slug '-bad': must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'"},"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"_bad"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid board slug '_bad': must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'"},"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid board slug 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'"},"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},"out":{"ret":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"bad slug!"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid board slug 'bad slug!': must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'"},"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":5}},"out":{"ret":"5","trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":true}},"out":{"ret":"true","trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{"slug":"a\u001cb"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid board slug 'a\\x1cb': must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'"},"trace":[],"state":{}}}
+{"func":"_normalize_board_slug","in":{"args":{}},"out":{"ret":{"__raise__":"TypeError","message":"_normalize_board_slug() missing 1 required positional argument: 'slug'"},"trace":[],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"},"io":{"_normalize_board_slug":"x"}},"out":{"ret":"x","trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":"x"}],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"},"io":{"_normalize_board_slug":null}},"out":{"ret":{"__raise__":"ValueError","message":"board slug is required"},"trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":null}],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"},"io":{"_normalize_board_slug":""}},"out":{"ret":{"__raise__":"ValueError","message":"board slug is required"},"trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":""}],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"},"io":{"_normalize_board_slug":{"__script__":true,"raise":{"type":"ValueError","message":"bad"}}}},"out":{"ret":{"__raise__":"ValueError","message":"bad"},"trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":{"__raise__":"ValueError","message":"bad"}}],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _normalize_board_slug"},"trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":{"__raise__":"RuntimeError","message":"no script for _normalize_board_slug"}}],"state":{}}}
+{"func":"_require_slug","in":{"args":{"slug":"x"},"io":{"_normalize_board_slug":"ok"}},"out":{"ret":"ok","trace":[{"name":"_normalize_board_slug","args":{"slug":"x"},"ret":"ok"}],"state":{}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":null,"path.expanduser":"/pinned.db"},"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}},"out":{"ret":"/pinned.db","trace":[{"name":"_explicit_board_slug","args":{},"ret":null},{"name":"path.expanduser","args":{"path":"/pinned.db"},"ret":"/pinned.db"}],"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":"b","default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":"b","_explicit_board_intent_pinned":true,"path.expanduser":"/pinned.db"},"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}},"out":{"ret":"/pinned.db","trace":[{"name":"_explicit_board_slug","args":{"board":"b"},"ret":"b"},{"name":"_explicit_board_intent_pinned","args":{},"ret":true},{"name":"path.expanduser","args":{"path":"/pinned.db"},"ret":"/pinned.db"}],"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":"b","default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":"b","_explicit_board_intent_pinned":false,"board_dir":"/boards/b"},"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}},"out":{"ret":"/boards/b/kanban.db","trace":[{"name":"_explicit_board_slug","args":{"board":"b"},"ret":"b"},{"name":"_explicit_board_intent_pinned","args":{},"ret":false},{"name":"board_dir","args":{"board":"b"},"ret":"/boards/b"}],"state":{"environ":{"HERMES_KANBAN_DB":"/pinned.db"}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":null,"get_current_board":"default","kanban_home":"/root"},"state":{"environ":{}}},"out":{"ret":"/root/kanban.db","trace":[{"name":"_explicit_board_slug","args":{},"ret":null},{"name":"get_current_board","args":{},"ret":"default"},{"name":"kanban_home","args":{},"ret":"/root"}],"state":{"environ":{}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":null,"get_current_board":"myboard","board_dir":"/boards/myboard"},"state":{"environ":{}}},"out":{"ret":"/boards/myboard/kanban.db","trace":[{"name":"_explicit_board_slug","args":{},"ret":null},{"name":"get_current_board","args":{},"ret":"myboard"},{"name":"board_dir","args":{"board":"myboard"},"ret":"/boards/myboard"}],"state":{"environ":{}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":"default","default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":"default","kanban_home":"/root"},"state":{"environ":{}}},"out":{"ret":"/root/kanban.db","trace":[{"name":"_explicit_board_slug","args":{"board":"default"},"ret":"default"},{"name":"kanban_home","args":{},"ret":"/root"}],"state":{"environ":{}}}}
+{"func":"_board_path","in":{"args":{"env_var":null,"board":null,"default_parts":["kanban","workspaces"],"leaf":"workspaces"},"io":{"_explicit_board_slug":null,"get_current_board":"default","kanban_home":"/root"},"state":{"environ":{}}},"out":{"ret":"/root/kanban/workspaces","trace":[{"name":"_explicit_board_slug","args":{},"ret":null},{"name":"get_current_board","args":{},"ret":"default"},{"name":"kanban_home","args":{},"ret":"/root"}],"state":{"environ":{}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":null,"path.expanduser":"/p.db"},"state":{"environ":{"HERMES_KANBAN_DB":"  /p.db  "}}},"out":{"ret":"/p.db","trace":[{"name":"_explicit_board_slug","args":{},"ret":null},{"name":"path.expanduser","args":{"path":"/p.db"},"ret":"/p.db"}],"state":{"environ":{"HERMES_KANBAN_DB":"  /p.db  "}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"},"io":{"_explicit_board_slug":{"__script__":true,"raise":{"type":"ValueError","message":"x"}}},"state":{"environ":{}}},"out":{"ret":{"__raise__":"ValueError","message":"x"},"trace":[{"name":"_explicit_board_slug","args":{},"ret":{"__raise__":"ValueError","message":"x"}}],"state":{"environ":{}}}}
+{"func":"_board_path","in":{"args":{"env_var":"HERMES_KANBAN_DB","board":null,"default_parts":["kanban.db"],"leaf":"kanban.db"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _explicit_board_slug"},"trace":[{"name":"_explicit_board_slug","args":{},"ret":{"__raise__":"RuntimeError","message":"no script for _explicit_board_slug"}}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{"board":null},"io":{"_board_path":"/x/kanban.db"}},"out":{"ret":"/x/kanban.db","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":"/x/kanban.db"}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{"board":"b"},"io":{"_board_path":"/boards/b/kanban.db"}},"out":{"ret":"/boards/b/kanban.db","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","board":"b","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":"/boards/b/kanban.db"}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{},"io":{"_board_path":"/x/kanban.db"}},"out":{"ret":"/x/kanban.db","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":"/x/kanban.db"}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{"board":"b"},"io":{"_board_path":{"__script__":true,"raise":{"type":"OSError","message":"y"}}}},"out":{"ret":{"__raise__":"OSError","message":"y"},"trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","board":"b","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":{"__raise__":"OSError","message":"y"}}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{"board":null}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _board_path"},"trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":{"__raise__":"RuntimeError","message":"no script for _board_path"}}],"state":{}}}
+{"func":"kanban_db_path","in":{"args":{"board":""},"io":{"_board_path":"/x/kanban.db"}},"out":{"ret":"/x/kanban.db","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_DB","board":"","default_parts":["kanban.db"],"leaf":"kanban.db"},"ret":"/x/kanban.db"}],"state":{}}}
+{"func":"workspaces_root","in":{"args":{"board":null},"io":{"_board_path":"/root/kanban/workspaces"}},"out":{"ret":"/root/kanban/workspaces","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_WORKSPACES_ROOT","default_parts":["kanban","workspaces"],"leaf":"workspaces"},"ret":"/root/kanban/workspaces"}],"state":{}}}
+{"func":"workspaces_root","in":{"args":{"board":"b"},"io":{"_board_path":"/boards/b/workspaces"}},"out":{"ret":"/boards/b/workspaces","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_WORKSPACES_ROOT","board":"b","default_parts":["kanban","workspaces"],"leaf":"workspaces"},"ret":"/boards/b/workspaces"}],"state":{}}}
+{"func":"workspaces_root","in":{"args":{},"io":{"_board_path":"/root/kanban/workspaces"}},"out":{"ret":"/root/kanban/workspaces","trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_WORKSPACES_ROOT","default_parts":["kanban","workspaces"],"leaf":"workspaces"},"ret":"/root/kanban/workspaces"}],"state":{}}}
+{"func":"workspaces_root","in":{"args":{"board":"b"},"io":{"_board_path":{"__script__":true,"raise":{"type":"OSError","message":"y"}}}},"out":{"ret":{"__raise__":"OSError","message":"y"},"trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_WORKSPACES_ROOT","board":"b","default_parts":["kanban","workspaces"],"leaf":"workspaces"},"ret":{"__raise__":"OSError","message":"y"}}],"state":{}}}
+{"func":"workspaces_root","in":{"args":{"board":null}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _board_path"},"trace":[{"name":"_board_path","args":{"env_var":"HERMES_KANBAN_WORKSPACES_ROOT","default_parts":["kanban","workspaces"],"leaf":"workspaces"},"ret":{"__raise__":"RuntimeError","message":"no script for _board_path"}}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"id":"t1","status":"running"},"task.from_row":{"id":"t1","status":"running"}}},"out":{"ret":{"id":"t1","status":"running"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":{"id":"t1","status":"running"}},{"name":"task.from_row","args":{"row":{"id":"t1","status":"running"}},"ret":{"id":"t1","status":"running"}}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"},"io":{"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":null}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{}}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":{}}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"db"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"db"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":{"__raise__":"sqlite3.Error","message":"db"}}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"id":"t1"},"task.from_row":{"__script__":true,"raise":{"type":"ValueError","message":"row"}}}},"out":{"ret":{"__raise__":"ValueError","message":"row"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":{"id":"t1"}},{"name":"task.from_row","args":{"row":{"id":"t1"}},"ret":{"__raise__":"ValueError","message":"row"}}],"state":{}}}
+{"func":"get_task","in":{"args":{"task_id":"t1"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for conn.execute"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT * FROM tasks WHERE id = ?","params":["t1"]},"ret":{"__raise__":"RuntimeError","message":"no script for conn.execute"}}],"state":{}}}
+{"func":"get_task","in":{"args":{}},"out":{"ret":{"__raise__":"TypeError","message":"get_task() missing 1 required positional argument: 'task_id'"},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"{\"a\": 1}"}},"out":{"ret":{"a":1},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"null"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"01"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"abc"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"[1,2]"}},"out":{"ret":[1,2],"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"  {}  "}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":5}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":[1]}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"{\"a\":1}","default":{"d":1}}},"out":{"ret":{"a":1},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"bad","default":{"d":1}}},"out":{"ret":{"d":1},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"\"\\u0041\""}},"out":{"ret":"A","trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"1.0"}},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"value":"[1,]"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{}},"out":{"ret":{"__raise__":"TypeError","message":"_json_or() missing 1 required positional argument: 'value'"},"trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":{"a":1}}},"out":{"ret":"{\"a\": 1}","trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":{}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":[]}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":0}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":[1,true,null,"x"]}},"out":{"ret":"[1, true, null, \"x\"]","trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":{"k":"a\nb"}}},"out":{"ret":"{\"k\": \"a\\nb\"}","trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":"hi"}},"out":{"ret":"\"hi\"","trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":5}},"out":{"ret":"5","trace":[],"state":{}}}
+{"func":"_json_or_null","in":{"args":{"obj":false}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"worker_bound","payload":{"pid":5},"run_id":3},"io":{"_json_or_null":"{\"pid\": 5}","time.time":1000.9,"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"_json_or_null","args":{"obj":{"pid":5}},"ret":"{\"pid\": 5}"},{"name":"time.time","args":{},"ret":1000.9},{"name":"conn.execute","args":{"sql":"INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)","params":["t1",3,"worker_bound","{\"pid\": 5}",1000]},"ret":null}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"worker_bound","payload":null,"run_id":3},"io":{"_json_or_null":null,"time.time":1000,"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"_json_or_null","args":{},"ret":null},{"name":"time.time","args":{},"ret":1000},{"name":"conn.execute","args":{"sql":"INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)","params":["t1",3,"worker_bound",null,1000]},"ret":null}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"claimed"},"io":{"_json_or_null":null,"time.time":5,"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"_json_or_null","args":{},"ret":null},{"name":"time.time","args":{},"ret":5},{"name":"conn.execute","args":{"sql":"INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)","params":["t1",null,"claimed",null,5]},"ret":null}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"k","payload":{"a":1}},"io":{"_json_or_null":"{\"a\": 1}","time.time":{"__script__":true,"raise":{"type":"OSError","message":"clock"}}}},"out":{"ret":{"__raise__":"OSError","message":"clock"},"trace":[{"name":"_json_or_null","args":{"obj":{"a":1}},"ret":"{\"a\": 1}"},{"name":"time.time","args":{},"ret":{"__raise__":"OSError","message":"clock"}}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"k","payload":{"a":1}},"io":{"_json_or_null":{"__script__":true,"raise":{"type":"ValueError","message":"p"}}}},"out":{"ret":{"__raise__":"ValueError","message":"p"},"trace":[{"name":"_json_or_null","args":{"obj":{"a":1}},"ret":{"__raise__":"ValueError","message":"p"}}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"k"},"io":{"_json_or_null":null,"time.time":1,"conn.execute":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"w"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"w"},"trace":[{"name":"_json_or_null","args":{},"ret":null},{"name":"time.time","args":{},"ret":1},{"name":"conn.execute","args":{"sql":"INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)","params":["t1",null,"k",null,1]},"ret":{"__raise__":"sqlite3.Error","message":"w"}}],"state":{}}}
+{"func":"_append_event","in":{"args":{"task_id":"t1","kind":"k"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _json_or_null"},"trace":[{"name":"_json_or_null","args":{},"ret":{"__raise__":"RuntimeError","message":"no script for _json_or_null"}}],"state":{}}}
+{"func":"_append_event","in":{"args":{"kind":"k"}},"out":{"ret":{"__raise__":"TypeError","message":"_append_event() missing 1 required positional argument: 'task_id'"},"trace":[],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"current_run_id":5}}},"out":{"ret":5,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"current_run_id":5}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"current_run_id":"7"}}},"out":{"ret":7,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"current_run_id":"7"}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"current_run_id":null}}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"current_run_id":null}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"current_run_id":0}}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"current_run_id":0}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":null}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{}}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"current_run_id":"abc"}}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"current_run_id":"abc"}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"other":1}}},"out":{"ret":{"__raise__":"KeyError","message":"'current_run_id'"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"other":1}}],"state":{}}}
+{"func":"_current_run_id","in":{"args":{"task_id":"t1"},"io":{"conn.execute":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"r"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"r"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT current_run_id FROM tasks WHERE id = ?","params":["t1"]},"ret":{"__raise__":"sqlite3.Error","message":"r"}}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed"},"io":{"conn.execute":{"payload":"x"}}},"out":{"ret":{"payload":"x"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT payload FROM task_events WHERE task_id = ? AND kind = ? ORDER BY id DESC LIMIT 1","params":["t1","claimed"]},"ret":{"payload":"x"}}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed","run_id":3},"io":{"conn.execute":{"payload":"x"}}},"out":{"ret":{"payload":"x"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT payload FROM task_events WHERE task_id = ? AND kind = ? AND run_id = ? ORDER BY id DESC LIMIT 1","params":["t1","claimed",3]},"ret":{"payload":"x"}}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed","run_id":"4"},"io":{"conn.execute":{"payload":"x"}}},"out":{"ret":{"payload":"x"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT payload FROM task_events WHERE task_id = ? AND kind = ? AND run_id = ? ORDER BY id DESC LIMIT 1","params":["t1","claimed",4]},"ret":{"payload":"x"}}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed","run_id":"abc"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed"},"io":{"conn.execute":null}},"out":{"ret":null,"trace":[{"name":"conn.execute","args":{"sql":"SELECT payload FROM task_events WHERE task_id = ? AND kind = ? ORDER BY id DESC LIMIT 1","params":["t1","claimed"]},"ret":null}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1","kind":"claimed"},"io":{"conn.execute":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"e"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"e"},"trace":[{"name":"conn.execute","args":{"sql":"SELECT payload FROM task_events WHERE task_id = ? AND kind = ? ORDER BY id DESC LIMIT 1","params":["t1","claimed"]},"ret":{"__raise__":"sqlite3.Error","message":"e"}}],"state":{}}}
+{"func":"_latest_event","in":{"args":{"task_id":"t1"}},"out":{"ret":{"__raise__":"TypeError","message":"_latest_event() missing 1 required positional argument: 'kind'"},"trace":[],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"{\"a\":1}"},"io":{"_json_or":{"a":1}}},"out":{"ret":{"a":1},"trace":[{"name":"_json_or","args":{"value":"{\"a\":1}","default":{}},"ret":{"a":1}}],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"x"},"io":{"_json_or":{}}},"out":{"ret":{},"trace":[{"name":"_json_or","args":{"value":"x","default":{}},"ret":{}}],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"x"},"io":{"_json_or":[1]}},"out":{"ret":{},"trace":[{"name":"_json_or","args":{"value":"x","default":{}},"ret":1}],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"x"},"io":{"_json_or":null}},"out":{"ret":{},"trace":[{"name":"_json_or","args":{"value":"x","default":{}},"ret":null}],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"x"},"io":{"_json_or":{"__script__":true,"raise":{"type":"ValueError","message":"j"}}}},"out":{"ret":{"__raise__":"ValueError","message":"j"},"trace":[{"name":"_json_or","args":{"value":"x","default":{}},"ret":{"__raise__":"ValueError","message":"j"}}],"state":{}}}
+{"func":"_json_dict","in":{"args":{"value":"x"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _json_or"},"trace":[{"name":"_json_or","args":{"value":"x","default":{}},"ret":{"__raise__":"RuntimeError","message":"no script for _json_or"}}],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":{"a":1},"col":"a"}},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":{"a":1},"col":"b"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":{"a":1},"col":"b","default":5}},"out":{"ret":5,"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":null,"col":"a"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":null,"col":"a","default":7}},"out":{"ret":7,"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":5,"col":"a"}},"out":{"ret":{"__raise__":"AttributeError","message":"'int' object has no attribute 'keys'"},"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":"x","col":"a"}},"out":{"ret":{"__raise__":"AttributeError","message":"'str' object has no attribute 'keys'"},"trace":[],"state":{}}}
+{"func":"_row_get","in":{"args":{"row":{"a":null},"col":"a"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1"},"io":{"_current_run_id":3,"_latest_event":{"payload":"p"},"_row_get":"{\"source_status\":\"review\"}","_json_dict":{"source_status":"review"}}},"out":{"ret":"review","trace":[{"name":"_current_run_id","args":{"task_id":"t1"},"ret":3},{"name":"_latest_event","args":{"task_id":"t1","kind":"claimed","run_id":3},"ret":{"payload":"p"}},{"name":"_row_get","args":{"row":{"payload":"p"},"col":"payload"},"ret":"{\"source_status\":\"review\"}"},{"name":"_json_dict","args":{"value":"{\"source_status\":\"review\"}"},"ret":{"source_status":"review"}}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1","run_id":3},"io":{"_latest_event":{"payload":"p"},"_row_get":"{\"source_status\":\"ready\"}","_json_dict":{"source_status":"ready"}}},"out":{"ret":"ready","trace":[{"name":"_latest_event","args":{"task_id":"t1","kind":"claimed","run_id":3},"ret":{"payload":"p"}},{"name":"_row_get","args":{"row":{"payload":"p"},"col":"payload"},"ret":"{\"source_status\":\"ready\"}"},{"name":"_json_dict","args":{"value":"{\"source_status\":\"ready\"}"},"ret":{"source_status":"ready"}}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1"},"io":{"_current_run_id":null}},"out":{"ret":"ready","trace":[{"name":"_current_run_id","args":{"task_id":"t1"},"ret":null}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1","run_id":3},"io":{"_latest_event":{"payload":"p"},"_row_get":"{}","_json_dict":{}}},"out":{"ret":"ready","trace":[{"name":"_latest_event","args":{"task_id":"t1","kind":"claimed","run_id":3},"ret":{"payload":"p"}},{"name":"_row_get","args":{"row":{"payload":"p"},"col":"payload"},"ret":"{}"},{"name":"_json_dict","args":{"value":"{}"},"ret":{}}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1","run_id":3},"io":{"_latest_event":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"e"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"e"},"trace":[{"name":"_latest_event","args":{"task_id":"t1","kind":"claimed","run_id":3},"ret":{"__raise__":"sqlite3.Error","message":"e"}}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1"},"io":{"_current_run_id":{"__script__":true,"raise":{"type":"OSError","message":"c"}}}},"out":{"ret":{"__raise__":"OSError","message":"c"},"trace":[{"name":"_current_run_id","args":{"task_id":"t1"},"ret":{"__raise__":"OSError","message":"c"}}],"state":{}}}
+{"func":"_retry_status_for_run","in":{"args":{"task_id":"t1"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _current_run_id"},"trace":[{"name":"_current_run_id","args":{"task_id":"t1"},"ret":{"__raise__":"RuntimeError","message":"no script for _current_run_id"}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"status":"running","current_run_id":3}}},"out":{"ret":"running","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":3}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":null}},"out":{"ret":null,"trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":null}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1","expected_run_id":3},"io":{"get_task":{"status":"running","current_run_id":3},"conn.execute":{"outcome":"completed"}}},"out":{"ret":"done","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT outcome FROM task_runs WHERE id = ? AND task_id = ?","params":[3,"t1"]},"ret":{"outcome":"completed"}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1","expected_run_id":3},"io":{"get_task":{"status":"running","current_run_id":3},"conn.execute":{"outcome":null}}},"out":{"ret":"running","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT outcome FROM task_runs WHERE id = ? AND task_id = ?","params":[3,"t1"]},"ret":{"outcome":null}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1","expected_run_id":3},"io":{"get_task":{"status":"running","current_run_id":4},"conn.execute":{"outcome":null}}},"out":{"ret":"superseded","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":4}},{"name":"conn.execute","args":{"sql":"SELECT outcome FROM task_runs WHERE id = ? AND task_id = ?","params":[3,"t1"]},"ret":{"outcome":null}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1","expected_run_id":3},"io":{"get_task":{"status":"running","current_run_id":3},"conn.execute":{"outcome":"weird"}}},"out":{"ret":"superseded","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT outcome FROM task_runs WHERE id = ? AND task_id = ?","params":[3,"t1"]},"ret":{"outcome":"weird"}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1","expected_run_id":3},"io":{"get_task":{"status":"running","current_run_id":3},"conn.execute":null}},"out":{"ret":"running","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"running","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT outcome FROM task_runs WHERE id = ? AND task_id = ?","params":[3,"t1"]},"ret":null}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"status":"ready","current_run_id":3},"conn.execute":{"kind":"changes_requested"}}},"out":{"ret":"changes_requested","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"ready","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT kind FROM task_events WHERE task_id = ? ORDER BY id DESC LIMIT 1","params":["t1"]},"ret":{"kind":"changes_requested"}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"status":"ready","current_run_id":3},"conn.execute":{"kind":"other"}}},"out":{"ret":"ready","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"ready","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT kind FROM task_events WHERE task_id = ? ORDER BY id DESC LIMIT 1","params":["t1"]},"ret":{"kind":"other"}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"status":"ready","current_run_id":3},"conn.execute":null}},"out":{"ret":"ready","trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"status":"ready","current_run_id":3}},{"name":"conn.execute","args":{"sql":"SELECT kind FROM task_events WHERE task_id = ? ORDER BY id DESC LIMIT 1","params":["t1"]},"ret":null}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"current_run_id":3}}},"out":{"ret":{"__raise__":"AttributeError","message":"'types.SimpleNamespace' object has no attribute 'status'"},"trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"current_run_id":3}}],"state":{}}}
+{"func":"goal_run_status","in":{"args":{"task_id":"t1"},"io":{"get_task":{"__script__":true,"raise":{"type":"sqlite3.Error","message":"g"}}}},"out":{"ret":{"__raise__":"sqlite3.Error","message":"g"},"trace":[{"name":"get_task","args":{"task_id":"t1"},"ret":{"__raise__":"sqlite3.Error","message":"g"}}],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":null}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":null,"current_timeout":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":0,"current_timeout":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":-5,"current_timeout":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":"abc","current_timeout":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":"100","current_timeout":null}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":"80"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":"50"}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":" 60 "}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":"bad"}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":""}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":100,"current_timeout":true}},"out":{"ret":"70","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":31,"current_timeout":null}},"out":{"ret":"1","trace":[],"state":{}}}
+{"func":"_worker_terminal_timeout_env","in":{"args":{"max_runtime_seconds":10,"current_timeout":null}},"out":{"ret":"1","trace":[],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5},"io":{"get_process_start_time":100,"current_instantiation_epoch":"epoch1"}},"out":{"ret":"epoch1|100","trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"current_instantiation_epoch","args":{},"ret":"epoch1"}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5},"io":{"get_process_start_time":null}},"out":{"ret":null,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":null}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":"5"},"io":{"get_process_start_time":100,"current_instantiation_epoch":"e"}},"out":{"ret":"e|100","trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"current_instantiation_epoch","args":{},"ret":"e"}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":"abc"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5},"io":{"get_process_start_time":{"__script__":true,"raise":{"type":"OSError","message":"s"}}}},"out":{"ret":{"__raise__":"OSError","message":"s"},"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":{"__raise__":"OSError","message":"s"}}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5},"io":{"get_process_start_time":100,"current_instantiation_epoch":{"__script__":true,"raise":{"type":"RuntimeError","message":"e"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"e"},"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"current_instantiation_epoch","args":{},"ret":{"__raise__":"RuntimeError","message":"e"}}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for get_process_start_time"},"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":{"__raise__":"RuntimeError","message":"no script for get_process_start_time"}}],"state":{}}}
+{"func":"_process_fingerprint","in":{"args":{"pid":5},"io":{"get_process_start_time":100,"current_instantiation_epoch":7}},"out":{"ret":"7|100","trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"current_instantiation_epoch","args":{},"ret":7}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":null}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":0,"started_at":"x"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":"unverified"}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":"epoch|100"},"io":{"_process_fingerprint":"epoch|100"}},"out":{"ret":false,"trace":[{"name":"_process_fingerprint","args":{"pid":5},"ret":"epoch|100"}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":"epoch|100"},"io":{"_process_fingerprint":"other|99"}},"out":{"ret":true,"trace":[{"name":"_process_fingerprint","args":{"pid":5},"ret":"other|99"}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":"epoch|100"},"io":{"_process_fingerprint":null}},"out":{"ret":true,"trace":[{"name":"_process_fingerprint","args":{"pid":5},"ret":null}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":100,"_start_times_agree":true}},"out":{"ret":false,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"_start_times_agree","args":{"current":100,"started_at":100},"ret":true}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":null}},"out":{"ret":true,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":null}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":100,"_start_times_agree":false}},"out":{"ret":true,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"_start_times_agree","args":{"current":100,"started_at":100},"ret":false}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":100,"_start_times_agree":{"__script__":true,"raise":{"type":"TypeError","message":"t"}}}},"out":{"ret":true,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"_start_times_agree","args":{"current":100,"started_at":100},"ret":{"__raise__":"TypeError","message":"t"}}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":100,"_start_times_agree":{"__script__":true,"raise":{"type":"ValueError","message":"v"}}}},"out":{"ret":true,"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"_start_times_agree","args":{"current":100,"started_at":100},"ret":{"__raise__":"ValueError","message":"v"}}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":5,"started_at":100},"io":{"get_process_start_time":100,"_start_times_agree":{"__script__":true,"raise":{"type":"OSError","message":"o"}}}},"out":{"ret":{"__raise__":"OSError","message":"o"},"trace":[{"name":"get_process_start_time","args":{"pid":5},"ret":100},{"name":"_start_times_agree","args":{"current":100,"started_at":100},"ret":{"__raise__":"OSError","message":"o"}}],"state":{}}}
+{"func":"_pid_recycled","in":{"args":{"pid":"abc","started_at":"e|1"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":null},"io":{"_pid_alive":false}},"out":{"ret":false,"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":false}],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":"unverified"},"io":{"_pid_alive":true}},"out":{"ret":true,"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":true}],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":"e|1"},"io":{"_pid_alive":true,"_pid_recycled":false}},"out":{"ret":true,"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":true},{"name":"_pid_recycled","args":{"pid":5,"started_at":"e|1"},"ret":false}],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":"e|1"},"io":{"_pid_alive":true,"_pid_recycled":true}},"out":{"ret":false,"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":true},{"name":"_pid_recycled","args":{"pid":5,"started_at":"e|1"},"ret":true}],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":null},"io":{"_pid_alive":{"__script__":true,"raise":{"type":"OSError","message":"a"}}}},"out":{"ret":{"__raise__":"OSError","message":"a"},"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":{"__raise__":"OSError","message":"a"}}],"state":{}}}
+{"func":"_worker_alive","in":{"args":{"pid":5,"started_at":null}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for _pid_alive"},"trace":[{"name":"_pid_alive","args":{"pid":5},"ret":{"__raise__":"RuntimeError","message":"no script for _pid_alive"}}],"state":{}}}
+{"func":"process_birth","in":{"args":{"proc":{}},"io":{"proc.create_time":123.5}},"out":{"ret":123.5,"trace":[{"name":"proc.create_time","args":{},"ret":123.5}],"state":{}}}
+{"func":"process_birth","in":{"args":{"proc":{}},"io":{"proc.create_time":100},"state":{"psutil":{"MACOS":true}}},"out":{"ret":100,"trace":[{"name":"proc.create_time","args":{},"ret":100}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":200},"state":{"psutil":{"MACOS":true}}},"out":{"ret":200,"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":200}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{"_proc":null}},"io":{"proc.create_time":100},"state":{"psutil":{"MACOS":true}}},"out":{"ret":100,"trace":[{"name":"proc.create_time","args":{},"ret":100}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":{"__script__":true,"raise":{"type":"TypeError","message":"m"}},"proc.create_time":100},"state":{"psutil":{"MACOS":true}}},"out":{"ret":100,"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":{"__raise__":"TypeError","message":"m"}},{"name":"proc.create_time","args":{},"ret":100}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":null,"proc.create_time":100},"state":{"psutil":{"MACOS":true}}},"out":{"ret":100,"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":null},{"name":"proc.create_time","args":{},"ret":100}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":{"__script__":true,"raise":{"type":"ValueError","message":"m"}}},"state":{"psutil":{"MACOS":true}}},"out":{"ret":{"__raise__":"ValueError","message":"m"},"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":{"__raise__":"ValueError","message":"m"}}],"state":{"psutil":{"MACOS":true}}}}
+{"func":"process_birth","in":{"args":{"proc":{}},"io":{"proc.create_time":"123.5"}},"out":{"ret":123.5,"trace":[{"name":"proc.create_time","args":{},"ret":"123.5"}],"state":{}}}
+{"func":"process_birth","in":{"args":{"proc":{}},"io":{"proc.create_time":"abc"}},"out":{"ret":{"__raise__":"ValueError","message":"could not convert string to float: 'abc'"},"trace":[{"name":"proc.create_time","args":{},"ret":"abc"}],"state":{}}}
+{"func":"process_birth","in":{"args":{"proc":{}},"io":{"proc.create_time":{"__script__":true,"raise":{"type":"OSError","message":"c"}}}},"out":{"ret":{"__raise__":"OSError","message":"c"},"trace":[{"name":"proc.create_time","args":{},"ret":{"__raise__":"OSError","message":"c"}}],"state":{}}}
+{"func":"process_birth","in":{"args":{}},"out":{"ret":{"__raise__":"TypeError","message":"process_birth() missing 1 required positional argument: 'proc'"},"trace":[],"state":{}}}
+{"func":"worker_birth","in":{"args":{"proc":{}},"state":{"psutil":{"LINUX":true}}},"out":{"ret":{"__raise__":"AttributeError","message":"'types.SimpleNamespace' object has no attribute '_proc'"},"trace":[],"state":{"psutil":{"LINUX":true}}}}
+{"func":"worker_birth","in":{"args":{"proc":{"_proc":null}},"state":{"psutil":{"LINUX":true}}},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'create_time'"},"trace":[],"state":{"psutil":{"LINUX":true}}}}
+{"func":"worker_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":300},"state":{"psutil":{"LINUX":true}}},"out":{"ret":300,"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":300}],"state":{"psutil":{"LINUX":true}}}}
+{"func":"worker_birth","in":{"args":{"proc":{}},"io":{"process_birth":100}},"out":{"ret":100,"trace":[{"name":"process_birth","args":{"proc":"proc"},"ret":100}],"state":{}}}
+{"func":"worker_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":{"__script__":true,"raise":{"type":"OSError","message":"b"}}},"state":{"psutil":{"LINUX":true}}},"out":{"ret":{"__raise__":"OSError","message":"b"},"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":{"__raise__":"OSError","message":"b"}}],"state":{"psutil":{"LINUX":true}}}}
+{"func":"worker_birth","in":{"args":{"proc":{}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for process_birth"},"trace":[{"name":"process_birth","args":{"proc":"proc"},"ret":{"__raise__":"RuntimeError","message":"no script for process_birth"}}],"state":{}}}
+{"func":"worker_birth","in":{"args":{"proc":{"_proc":{}}},"io":{"proc._proc.create_time":"abc"},"state":{"psutil":{"LINUX":true}}},"out":{"ret":{"__raise__":"ValueError","message":"could not convert string to float: 'abc'"},"trace":[{"name":"proc._proc.create_time","args":{"monotonic":true},"ret":"abc"}],"state":{"psutil":{"LINUX":true}}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent:beta:x"},"io":{"profile_from_session_key_namespace":"beta"}},"out":{"ret":"beta","trace":[{"name":"profile_from_session_key_namespace","args":{"namespace":"beta"},"ret":"beta"}],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent::x"},"io":{"profile_from_session_key_namespace":"default"}},"out":{"ret":"default","trace":[{"name":"profile_from_session_key_namespace","args":{"namespace":"main"},"ret":"default"}],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent:main~:x"},"io":{"profile_from_session_key_namespace":"main"}},"out":{"ret":"main","trace":[{"name":"profile_from_session_key_namespace","args":{"namespace":"main~"},"ret":"main"}],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":""}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":null}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"other:beta:x"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":5}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent:b:x"},"io":{"profile_from_session_key_namespace":{"__script__":true,"raise":{"type":"ValueError","message":"n"}}}},"out":{"ret":{"__raise__":"ValueError","message":"n"},"trace":[{"name":"profile_from_session_key_namespace","args":{"namespace":"b"},"ret":{"__raise__":"ValueError","message":"n"}}],"state":{}}}
+{"func":"profile_from_session_key","in":{"args":{"session_key":"agent:b:x"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for profile_from_session_key_namespace"},"trace":[{"name":"profile_from_session_key_namespace","args":{"namespace":"b"},"ret":{"__raise__":"RuntimeError","message":"no script for profile_from_session_key_namespace"}}],"state":{}}}

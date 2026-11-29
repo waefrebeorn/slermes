@@ -1,16 +1,16 @@
-{"func": "tokenize", "value": ""}
-{"func": "tokenize", "value": "Hello, World!"}
-{"func": "tokenize", "value": "ABC123-DEF_456"}
-{"func": "tokenize", "value": "---"}
-{"func": "tokenize", "value": "  MiXeD  case 9 "}
-{"func": "normalize", "query": "/Model  "}
-{"func": "normalize", "query": "  /Foo/Bar"}
-{"func": "normalize", "query": "///X"}
-{"func": "normalize", "query": "  HELLO "}
-{"func": "score", "item": {"text": "/model"}, "query": "model"}
-{"func": "score", "item": {"text": "model"}, "query": "mod"}
-{"func": "score", "item": {"text": "deploy"}, "query": "ploy"}
-{"func": "score", "item": {"text": "xyz", "meta": "Shows a summary of state"}, "query": "summary"}
-{"func": "score", "item": {"text": "xyz", "meta": "nothing relevant"}, "query": "summary"}
-{"func": "rank", "items": [{"text": "/model"}], "catalog": [{"text": "/modeling"}, {"text": "compress", "meta": "model context"}], "query": "model"}
-{"func": "rank", "items": [{"text": "/help"}], "catalog": [{"text": "help"}, {"text": "helper"}, {"text": "unrelated"}], "query": "help"}
+{"func":"tokenize","out":[""],"value":""}
+{"func":"tokenize","out":["hello, world!","hello","world"],"value":"Hello, World!"}
+{"func":"tokenize","out":["abc123-def_456","abc123","def","456"],"value":"ABC123-DEF_456"}
+{"func":"tokenize","out":["---"],"value":"---"}
+{"func":"tokenize","out":["  mixed  case 9 ","mixed","case","9"],"value":"  MiXeD  case 9 "}
+{"func":"normalize","out":"model","query":"/Model  "}
+{"func":"normalize","out":"foo/bar","query":"  /Foo/Bar"}
+{"func":"normalize","out":"x","query":"///X"}
+{"func":"normalize","out":"hello","query":"  HELLO "}
+{"func":"score","out":0,"item":{"text":"/model"},"query":"model"}
+{"func":"score","out":1,"item":{"text":"model"},"query":"mod"}
+{"func":"score","out":2,"item":{"text":"deploy"},"query":"ploy"}
+{"func":"score","out":3,"item":{"text":"xyz","meta":"Shows a summary of state"},"query":"summary"}
+{"func":"score","out":"inf","item":{"text":"xyz","meta":"nothing relevant"},"query":"summary"}
+{"func":"rank","out":[{"text":"/model"},{"text":"/modeling"},{"text":"compress","meta":"model context"}],"items":[{"text":"/model"}],"catalog":[{"text":"/modeling"},{"text":"compress","meta":"model context"}],"query":"model"}
+{"func":"rank","out":[{"text":"/help"},{"text":"help"},{"text":"helper"}],"items":[{"text":"/help"}],"catalog":[{"text":"help"},{"text":"helper"},{"text":"unrelated"}],"query":"help"}

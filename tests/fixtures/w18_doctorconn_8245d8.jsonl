@@ -1,17 +1,17 @@
-{"func":"row","name":"CPU","status":"ok"}
-{"func":"row","name":"Memory","status":"warn","detail":"low"}
-{"func":"row","name":"Net","status":"fail","detail":"down","label":"Network"}
-{"func":"row","name":"X","status":"ok","detail":""}
-{"func":"row","name":"Disk","status":"warn","label":""}
-{"func":"openrouter_status","status_code":401}
-{"func":"openrouter_status","status_code":402}
-{"func":"openrouter_status","status_code":429}
-{"func":"openrouter_status","status_code":500}
-{"func":"openrouter_status","status_code":200}
-{"func":"probe_openrouter","key":"","status_code":200}
-{"func":"probe_openrouter","key":"sk-abc","status_code":200}
-{"func":"probe_openrouter","key":"sk-abc","error":"boom"}
-{"func":"probe_openrouter","key":"sk-abc","status_code":401}
-{"func":"probe_openrouter","key":"sk-abc","status_code":402}
-{"func":"probe_openrouter","key":"sk-abc","status_code":429}
-{"func":"probe_openrouter","key":"sk-abc","status_code":403}
+{"func":"row","out":{"label":"CPU","lines":[["✓","CPU",""]],"issues":[]},"name":"CPU","status":"ok"}
+{"func":"row","out":{"label":"Memory","lines":[["⚠","Memory","low"]],"issues":[]},"name":"Memory","status":"warn","detail":"low"}
+{"func":"row","out":{"label":"Net","lines":[["✗","Network","down"]],"issues":[]},"name":"Net","status":"fail","detail":"down","label":"Network"}
+{"func":"row","out":{"label":"X","lines":[["✓","X",""]],"issues":[]},"name":"X","status":"ok","detail":""}
+{"func":"row","out":{"label":"Disk","lines":[["⚠","",""]],"issues":[]},"name":"Disk","status":"warn","label":""}
+{"func":"openrouter_status","out":["(invalid API key)","Check OPENROUTER_API_KEY in .env"],"status_code":401}
+{"func":"openrouter_status","out":["(out of credits — payment required)","OpenRouter account has insufficient credits. Fix: run 'hermes config set model.provider <provider>' to switch providers, or fund your OpenRouter account at https://openrouter.ai/settings/credits"],"status_code":402}
+{"func":"openrouter_status","out":["(rate limited)","OpenRouter rate limit hit — consider switching to a different provider or waiting"],"status_code":429}
+{"func":"openrouter_status","out":["(HTTP 500)",null],"status_code":500}
+{"func":"openrouter_status","out":["(HTTP 200)",null],"status_code":200}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["⚠","OpenRouter API","(not configured)"]],"issues":[]},"key":"","status_code":200}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✓","OpenRouter API",""]],"issues":[]},"key":"sk-abc","status_code":200}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✗","OpenRouter API","(boom)"]],"issues":["Check network connectivity"]},"key":"sk-abc","error":"boom"}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✗","OpenRouter API","(invalid API key)"]],"issues":["Check OPENROUTER_API_KEY in .env"]},"key":"sk-abc","status_code":401}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✗","OpenRouter API","(out of credits — payment required)"]],"issues":["OpenRouter account has insufficient credits. Fix: run 'hermes config set model.provider <provider>' to switch providers, or fund your OpenRouter account at https://openrouter.ai/settings/credits"]},"key":"sk-abc","status_code":402}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✗","OpenRouter API","(rate limited)"]],"issues":["OpenRouter rate limit hit — consider switching to a different provider or waiting"]},"key":"sk-abc","status_code":429}
+{"func":"probe_openrouter","out":{"label":"OpenRouter API","lines":[["✗","OpenRouter API","(HTTP 403)"]],"issues":[]},"key":"sk-abc","status_code":403}

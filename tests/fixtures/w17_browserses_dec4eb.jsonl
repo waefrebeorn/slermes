@@ -1,19 +1,19 @@
-{"func":"shared_key","env_id":"0","udd":"/tmp/prof"}
-{"func":"shared_key","env_id":"deadbeef","udd":"/home/u/.browser"}
-{"func":"shared_key","env_id":"1a2b3c","udd":"C:\\Users\\u\\AppData\\Local\\Chromium"}
-{"func":"read_devtools","rc":0,"text":"9222\n/devtools/browser/abc\n"}
-{"func":"read_devtools","rc":0,"text":" 9222 \n/devtools/browser/abc def \n"}
-{"func":"read_devtools","rc":0,"text":"9222"}
-{"func":"read_devtools","rc":0,"text":"xx\n/devtools/browser/abc\n"}
-{"func":"read_devtools","rc":0,"text":"9222\nhttp://x\n"}
-{"func":"read_devtools","rc":4,"text":"9222\n/devtools/browser/abc\n"}
-{"func":"read_devtools","rc":0,"text":""}
-{"func":"read_devtools","rc":0,"text":"\n/devtools/browser/x\n"}
-{"func":"live_devtools","rc":0,"text":"9333\n/devtools/browser/xyz\n","raise_exec":false}
-{"func":"live_devtools","rc":3,"text":"","raise_exec":false}
-{"func":"live_devtools","rc":3,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
-{"func":"live_devtools","rc":4,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
-{"func":"live_devtools","rc":0,"text":"9222\nhttp://x\n","raise_exec":false}
-{"func":"live_devtools","rc":1,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
-{"func":"live_devtools","rc":0,"text":"9222\n/devtools/browser/abc\n","raise_exec":true}
-{"func":"constants"}
+{"func":"shared_key","out":"sandbox:0:/tmp/prof","env_id":"0","udd":"/tmp/prof"}
+{"func":"shared_key","out":"sandbox:deadbeef:/home/u/.browser","env_id":"deadbeef","udd":"/home/u/.browser"}
+{"func":"shared_key","out":"sandbox:1a2b3c:C:\\Users\\u\\AppData\\Local\\Chromium","env_id":"1a2b3c","udd":"C:\\Users\\u\\AppData\\Local\\Chromium"}
+{"func":"read_devtools","out":[9222,"/devtools/browser/abc"],"rc":0,"text":"9222\n/devtools/browser/abc\n"}
+{"func":"read_devtools","out":[9222,"/devtools/browser/abc def"],"rc":0,"text":" 9222 \n/devtools/browser/abc def \n"}
+{"func":"read_devtools","out":null,"rc":0,"text":"9222"}
+{"func":"read_devtools","out":null,"rc":0,"text":"xx\n/devtools/browser/abc\n"}
+{"func":"read_devtools","out":null,"rc":0,"text":"9222\nhttp://x\n"}
+{"func":"read_devtools","out":null,"rc":4,"text":"9222\n/devtools/browser/abc\n"}
+{"func":"read_devtools","out":null,"rc":0,"text":""}
+{"func":"read_devtools","out":null,"rc":0,"text":"\n/devtools/browser/x\n"}
+{"func":"live_devtools","out":[9333,"/devtools/browser/xyz"],"rc":0,"text":"9333\n/devtools/browser/xyz\n","raise_exec":false}
+{"func":"live_devtools","out":"gone","rc":3,"text":"","raise_exec":false}
+{"func":"live_devtools","out":"gone","rc":3,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
+{"func":"live_devtools","out":null,"rc":4,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
+{"func":"live_devtools","out":null,"rc":0,"text":"9222\nhttp://x\n","raise_exec":false}
+{"func":"live_devtools","out":null,"rc":1,"text":"9222\n/devtools/browser/abc\n","raise_exec":false}
+{"func":"live_devtools","out":null,"rc":0,"text":"9222\n/devtools/browser/abc\n","raise_exec":true}
+{"func":"constants","out":{"GONE":"gone","_GONE_RC":3,"_NOT_OURS_RC":4,"_CONFIRMED_TTL_S":30,"_LAUNCH_TIMEOUT_S":60,"_START_TIME_OF_P":"s=$(cat /proc/\"$p\"/stat 2>/dev/null) && s=${s##*\")\"} && set -- $s && printf %s \"${20}\"","_STOP_SCRIPT":"p=$1; t=$(s=$(cat /proc/\"$p\"/stat 2>/dev/null) && s=${s##*\")\"} && set -- $s && printf %s \"${20}\"); [ -n \"$t\" ] && [ \"$t\" = \"$2\" ] || exit 4; ok=; while IFS= read -r -d \"\" a; do [ \"$a\" = \"$3\" ] && ok=1; done < /proc/\"$p\"/cmdline; [ -n \"$ok\" ] || exit 4; kill -TERM \"$p\""}}

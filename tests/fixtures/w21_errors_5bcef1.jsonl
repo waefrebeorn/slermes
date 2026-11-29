@@ -1,33 +1,33 @@
-{"func":"parse","status":401,"body":{"error":{"code":"UNAUTHORIZED","message":"no token"}},"case":"401 envelope object"}
-{"func":"parse","status":403,"body":{"error":"FORBIDDEN_ACCOUNT"},"case":"403 envelope string"}
-{"func":"parse","status":404,"body":{"error":{"code":null,"message":null}},"case":"404 falsy envelope fields"}
-{"func":"parse","status":409,"body":{},"case":"409 empty body -> default message"}
-{"func":"parse","status":429,"body":{"code":"RATE_LIMITED","message":"slow down","requestId":"rq-1","retryAfterMs":2500},"case":"429 flat envelope"}
-{"func":"parse","status":429,"body":{"error":{"message":"slow down"}},"headers":{"Retry-After":"3"},"case":"429 header wins"}
-{"func":"parse","status":429,"body":{},"headers":{"Retry-After":"1.5"},"case":"429 fractional header"}
-{"func":"parse","status":429,"body":{},"headers":{"Retry-After":""},"case":"429 empty header -> one second"}
-{"func":"parse","status":429,"body":{},"headers":{"Retry-After":"later"},"case":"429 bad header -> ValueError"}
-{"func":"parse","status":429,"body":{"retryAfterMs":0},"case":"429 zero retryAfterMs"}
-{"func":"parse","status":500,"body":{"error":{"code":"BOOM","message":"kaboom"}},"case":"500 retryable"}
-{"func":"parse","status":502,"body":"upstream said no","case":"non-mapping body"}
-{"func":"parse","status":503,"body":["a", 1, true, null],"case":"list body str"}
-{"func":"parse","status":418,"body":{"requestId":0},"case":"requestId zero coerced"}
-{"func":"parse","status":"500","body":{},"case":"string status -> TypeError"}
-{"func":"parse","status":null,"body":{},"case":"null status -> TypeError"}
-{"func":"parse","status":429,"case":"missing body"}
-{"func":"render","case":"defaults"}
-{"func":"render","connector":"slack","case":"connector default message"}
-{"func":"render","connector":"slack","surface":"side","case":"side hint"}
-{"func":"render","connector":"slack","surface":"card","case":"card hint"}
-{"func":"render","connector":"","message":"","code":"CONNECTION_EXPIRED","surface":"card","case":"expired card"}
-{"func":"render","code":"CONNECTION_EXPIRED","surface":"side","case":"expired side"}
-{"func":"render","code":"CONNECTION_EXPIRED","connect_url":"https://example.test/connect","case":"expired link url"}
-{"func":"render","code":"CONNECTION_EXPIRED","case":"expired without url has no link hint"}
-{"func":"render","connect_url":"https://example.test/connect","case":"required link url"}
-{"func":"render","hint":"custom hint","connect_url":"https://example.test/connect","case":"explicit hint kept"}
-{"func":"render","surface":"bogus","connect_url":"https://example.test/c","hint":"h","case":"unknown surface uses link path"}
-{"func":"render","message":"already explained","connector":"jira","surface":"side","case":"explicit message kept"}
-{"func":"render","code":"CONNECTION_EXPIRED","message":"gone","case":"expired with message"}
-{"func":"default_message","code":"CONNECTION_REQUIRED","connector":"notion","case":"named connector"}
-{"func":"default_message","code":"CONNECTION_EXPIRED","case":"expired unnamed"}
-{"func":"default_message","case":"missing code"}
+{"func":"parse","out":{"type":"GatewayAuthError","message":"no token","code":"UNAUTHORIZED","status":401,"request_id":null,"retryable":false},"status":401,"body":{"error":{"code":"UNAUTHORIZED","message":"no token"}},"case":"401 envelope object"}
+{"func":"parse","out":{"type":"GatewayAuthError","message":"tool gateway request failed with status 403","code":"FORBIDDEN_ACCOUNT","status":403,"request_id":null,"retryable":false},"status":403,"body":{"error":"FORBIDDEN_ACCOUNT"},"case":"403 envelope string"}
+{"func":"parse","out":{"type":"GatewayUnavailable","message":"tool gateway request failed with status 404","code":"HTTP_404","status":404,"request_id":null,"retryable":false},"status":404,"body":{"error":{"code":null,"message":null}},"case":"404 falsy envelope fields"}
+{"func":"parse","out":{"type":"IdempotencyConflict","message":"tool gateway request failed with status 409","code":"HTTP_409","status":409,"request_id":null,"retryable":false},"status":409,"body":{},"case":"409 empty body -> default message"}
+{"func":"parse","out":{"type":"RateLimited","message":"slow down","code":"RATE_LIMITED","status":429,"request_id":"rq-1","retryable":false,"retry_after":2.5},"status":429,"body":{"code":"RATE_LIMITED","message":"slow down","requestId":"rq-1","retryAfterMs":2500},"case":"429 flat envelope"}
+{"func":"parse","out":{"type":"RateLimited","message":"slow down","code":"HTTP_429","status":429,"request_id":null,"retryable":false,"retry_after":3},"status":429,"body":{"error":{"message":"slow down"}},"headers":{"Retry-After":"3"},"case":"429 header wins"}
+{"func":"parse","out":{"type":"RateLimited","message":"tool gateway request failed with status 429","code":"HTTP_429","status":429,"request_id":null,"retryable":false,"retry_after":1.5},"status":429,"body":{},"headers":{"Retry-After":"1.5"},"case":"429 fractional header"}
+{"func":"parse","out":{"type":"RateLimited","message":"tool gateway request failed with status 429","code":"HTTP_429","status":429,"request_id":null,"retryable":false,"retry_after":1},"status":429,"body":{},"headers":{"Retry-After":""},"case":"429 empty header -> one second"}
+{"func":"parse","out":{"error_type":"ValueError"},"status":429,"body":{},"headers":{"Retry-After":"later"},"case":"429 bad header -> ValueError"}
+{"func":"parse","out":{"type":"RateLimited","message":"tool gateway request failed with status 429","code":"HTTP_429","status":429,"request_id":null,"retryable":false,"retry_after":1},"status":429,"body":{"retryAfterMs":0},"case":"429 zero retryAfterMs"}
+{"func":"parse","out":{"type":"ToolGatewayError","message":"kaboom","code":"BOOM","status":500,"request_id":null,"retryable":true},"status":500,"body":{"error":{"code":"BOOM","message":"kaboom"}},"case":"500 retryable"}
+{"func":"parse","out":{"type":"ToolGatewayError","message":"upstream said no","code":"HTTP_502","status":502,"request_id":null,"retryable":true},"status":502,"body":"upstream said no","case":"non-mapping body"}
+{"func":"parse","out":{"type":"ToolGatewayError","message":"['a', 1, True, None]","code":"HTTP_503","status":503,"request_id":null,"retryable":true},"status":503,"body":["a",1,true,null],"case":"list body str"}
+{"func":"parse","out":{"type":"ToolGatewayError","message":"tool gateway request failed with status 418","code":"HTTP_418","status":418,"request_id":"0","retryable":false},"status":418,"body":{"requestId":0},"case":"requestId zero coerced"}
+{"func":"parse","out":{"error_type":"TypeError"},"status":"500","body":{},"case":"string status -> TypeError"}
+{"func":"parse","out":{"error_type":"TypeError"},"status":null,"body":{},"case":"null status -> TypeError"}
+{"func":"parse","out":{"type":"RateLimited","message":"tool gateway request failed with status 429","code":"HTTP_429","status":429,"request_id":null,"retryable":false,"retry_after":1},"status":429,"case":"missing body"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"This connector is not connected for this account."},"case":"defaults"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"The slack connector is not connected for this account.","connector":"slack"},"connector":"slack","case":"connector default message"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"The slack connector is not connected for this account.","connector":"slack","hint":"This app is not connected. Only the main agent can connect it, so report that back instead of trying to connect it here."},"connector":"slack","surface":"side","case":"side hint"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"The slack connector is not connected for this account.","connector":"slack","connect_card_available":true,"hint":"This app is not connected. Call manage_connections to open a connection card for it; there is no link to show the user."},"connector":"slack","surface":"card","case":"card hint"}
+{"func":"render","out":{"code":"CONNECTION_EXPIRED","message":"This connector connection for this account has expired and must be reconnected.","connect_card_available":true,"hint":"This app's connection expired. Call manage_connections with action 'reconnect' to open a connection card for it; there is no link to show the user."},"connector":"","message":"","code":"CONNECTION_EXPIRED","surface":"card","case":"expired card"}
+{"func":"render","out":{"code":"CONNECTION_EXPIRED","message":"This connector connection for this account has expired and must be reconnected.","hint":"This app's connection expired. Only the main agent can reconnect it, so report that back instead of trying to reconnect it here."},"code":"CONNECTION_EXPIRED","surface":"side","case":"expired side"}
+{"func":"render","out":{"code":"CONNECTION_EXPIRED","message":"This connector connection for this account has expired and must be reconnected.","connect_url":"https://example.test/connect","hint":"The connection expired. Show the user the connect_url to reconnect, then retry the call."},"code":"CONNECTION_EXPIRED","connect_url":"https://example.test/connect","case":"expired link url"}
+{"func":"render","out":{"code":"CONNECTION_EXPIRED","message":"This connector connection for this account has expired and must be reconnected."},"code":"CONNECTION_EXPIRED","case":"expired without url has no link hint"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"This connector is not connected for this account.","connect_url":"https://example.test/connect"},"connect_url":"https://example.test/connect","case":"required link url"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"This connector is not connected for this account.","connect_url":"https://example.test/connect","hint":"custom hint"},"hint":"custom hint","connect_url":"https://example.test/connect","case":"explicit hint kept"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"This connector is not connected for this account.","connect_url":"https://example.test/c","hint":"h"},"surface":"bogus","connect_url":"https://example.test/c","hint":"h","case":"unknown surface uses link path"}
+{"func":"render","out":{"code":"CONNECTION_REQUIRED","message":"already explained","connector":"jira","hint":"This app is not connected. Only the main agent can connect it, so report that back instead of trying to connect it here."},"message":"already explained","connector":"jira","surface":"side","case":"explicit message kept"}
+{"func":"render","out":{"code":"CONNECTION_EXPIRED","message":"gone"},"code":"CONNECTION_EXPIRED","message":"gone","case":"expired with message"}
+{"func":"default_message","out":"The notion connector is not connected for this account.","code":"CONNECTION_REQUIRED","connector":"notion","case":"named connector"}
+{"func":"default_message","out":"This connector connection for this account has expired and must be reconnected.","code":"CONNECTION_EXPIRED","case":"expired unnamed"}
+{"func":"default_message","out":"This connector is not connected for this account.","case":"missing code"}

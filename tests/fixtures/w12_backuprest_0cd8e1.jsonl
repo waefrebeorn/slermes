@@ -1,22 +1,22 @@
-{"func":"names","case":"store file names constant"}
-{"func":"validate","names":[],"case":"empty zip"}
-{"func":"validate","names":["config.yaml","other.txt"],"case":"root config marker"}
-{"func":"validate","names":["a/b/.env","x"],"case":"nested env marker"}
-{"func":"validate","names":["hermes/state.db","readme"],"case":"state db marker"}
-{"func":"validate","names":["random.txt","a/b.log"],"case":"no markers"}
-{"func":"prefix","names":["config.yaml"],"case":"no prefix single file"}
-{"func":"prefix","names":[".hermes/config.yaml",".hermes/.env"],"case":"dot hermes prefix"}
-{"func":"prefix","names":["hermes/a/config.yaml","hermes/b/.env"],"case":"hermes prefix"}
-{"func":"prefix","names":["a/config.yaml","b/.env"],"case":"mixed dirs no prefix"}
-{"func":"prefix","names":[".hermes/","config.yaml"],"case":"directory entry skipped"}
-{"func":"get","data":{"a":{"b":7},"c":1},"dotted":["a","b"],"case":"existing nested value"}
-{"func":"get","data":{"a":{"b":7}},"dotted":["a","missing"],"case":"missing key null"}
-{"func":"get","data":{"a":1},"dotted":["a","b"],"case":"through non-dict null"}
-{"func":"get","data":{"a":{"b":null}},"dotted":["a","b"],"case":"explicit null"}
-{"func":"set","data":{},"dotted":["a","b"],"value":{"x":1},"case":"create nested path"}
-{"func":"set","data":{"a":{"b":1}},"dotted":["a","b"],"value":9,"case":"overwrite existing"}
-{"func":"set","data":{"a":1},"dotted":["a","b"],"value":2,"case":"replace non-dict child"}
-{"func":"set","data":{"keep":true},"dotted":["z"],"value":"v","case":"single key"}
-{"func":"is_store","name":"state.db","resolved":"x","case":"name match"}
-{"func":"is_store","name":"other.db","resolved":"shared-state.db","case":"resolved match"}
-{"func":"is_store","name":"a/state.db.bak","resolved":"x","case":"no match"}
+{"func":"names","out":["shared-state.db","state.db"],"case":"store file names constant"}
+{"func":"validate","out":{"ok":false,"reason":"zip archive is empty"},"names":[],"case":"empty zip"}
+{"func":"validate","out":{"ok":true,"reason":""},"names":["config.yaml","other.txt"],"case":"root config marker"}
+{"func":"validate","out":{"ok":true,"reason":""},"names":["a/b/.env","x"],"case":"nested env marker"}
+{"func":"validate","out":{"ok":true,"reason":""},"names":["hermes/state.db","readme"],"case":"state db marker"}
+{"func":"validate","out":{"ok":false,"reason":"zip does not appear to be a Hermes backup (no config.yaml, .env, or state databases found)"},"names":["random.txt","a/b.log"],"case":"no markers"}
+{"func":"prefix","out":"","names":["config.yaml"],"case":"no prefix single file"}
+{"func":"prefix","out":".hermes/","names":[".hermes/config.yaml",".hermes/.env"],"case":"dot hermes prefix"}
+{"func":"prefix","out":"hermes/","names":["hermes/a/config.yaml","hermes/b/.env"],"case":"hermes prefix"}
+{"func":"prefix","out":"","names":["a/config.yaml","b/.env"],"case":"mixed dirs no prefix"}
+{"func":"prefix","out":"","names":[".hermes/","config.yaml"],"case":"directory entry skipped"}
+{"func":"get","out":7,"data":{"a":{"b":7},"c":1},"dotted":["a","b"],"case":"existing nested value"}
+{"func":"get","out":null,"data":{"a":{"b":7}},"dotted":["a","missing"],"case":"missing key null"}
+{"func":"get","out":null,"data":{"a":1},"dotted":["a","b"],"case":"through non-dict null"}
+{"func":"get","out":null,"data":{"a":{"b":null}},"dotted":["a","b"],"case":"explicit null"}
+{"func":"set","out":{"a":{"b":{"x":1}}},"data":{},"dotted":["a","b"],"value":{"x":1},"case":"create nested path"}
+{"func":"set","out":{"a":{"b":9}},"data":{"a":{"b":1}},"dotted":["a","b"],"value":9,"case":"overwrite existing"}
+{"func":"set","out":{"a":{"b":2}},"data":{"a":1},"dotted":["a","b"],"value":2,"case":"replace non-dict child"}
+{"func":"set","out":{"keep":true,"z":"v"},"data":{"keep":true},"dotted":["z"],"value":"v","case":"single key"}
+{"func":"is_store","out":true,"name":"state.db","resolved":"x","case":"name match"}
+{"func":"is_store","out":true,"name":"other.db","resolved":"shared-state.db","case":"resolved match"}
+{"func":"is_store","out":false,"name":"a/state.db.bak","resolved":"x","case":"no match"}

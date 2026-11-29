@@ -1,16 +1,16 @@
-{"func":"parse","ref":"C01234567"}
-{"func":"parse","ref":"  GABCDEFGH  "}
-{"func":"parse","ref":"D12345678:123.456"}
-{"func":"parse","ref":"U12345678"}
-{"func":"parse","ref":"<@U12345678>"}
-{"func":"parse","ref":"<@U12345678|foo>"}
-{"func":"parse","ref":"@bob.smith-1"}
-{"func":"parse","ref":"c12345678"}
-{"func":"parse","ref":"C1234"}
-{"func":"parse","ref":"C123456789"}
-{"func":"parse","ref":"C12345678:ts:with:colon"}
-{"func":"parse","ref":"@a"}
-{"func":"parse","ref":"<@U12345678|>"}
-{"func":"parse","ref":"   "}
-{"func":"parse","ref":"user:U12345678"}
-{"func":"parse","ref":"@over哈哈哈"}
+{"func":"parse","out":["C01234567",null],"ref":"C01234567"}
+{"func":"parse","out":["GABCDEFGH",null],"ref":"  GABCDEFGH  "}
+{"func":"parse","out":["D12345678","123.456"],"ref":"D12345678:123.456"}
+{"func":"parse","out":["user:U12345678",null],"ref":"U12345678"}
+{"func":"parse","out":["user:U12345678",null],"ref":"<@U12345678>"}
+{"func":"parse","out":["user:U12345678",null],"ref":"<@U12345678|foo>"}
+{"func":"parse","out":["user_name:bob.smith-1",null],"ref":"@bob.smith-1"}
+{"func":"parse","out":null,"ref":"c12345678"}
+{"func":"parse","out":null,"ref":"C1234"}
+{"func":"parse","out":["C123456789",null],"ref":"C123456789"}
+{"func":"parse","out":null,"ref":"C12345678:ts:with:colon"}
+{"func":"parse","out":["user_name:a",null],"ref":"@a"}
+{"func":"parse","out":null,"ref":"<@U12345678|>"}
+{"func":"parse","out":null,"ref":"   "}
+{"func":"parse","out":null,"ref":"user:U12345678"}
+{"func":"parse","out":null,"ref":"@over哈哈哈"}

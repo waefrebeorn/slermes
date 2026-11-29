@@ -1,24 +1,24 @@
-{"case": "exact_name", "func": "current_name", "name": "hermes_agent.compat.finder", "moves": {"hermes_agent.compat.finder": "hermes_agent.compat.locate"}}
-{"case": "prefix_plus_suffix", "func": "current_name", "name": "hermes_agent.compat.finder.Finder", "moves": {"hermes_agent.compat.finder": "hermes_agent.compat.locate"}}
-{"case": "package_prefix", "func": "current_name", "name": "hermes_agent.compat.finder", "moves": {"hermes_agent.compat": "hermes.compat"}}
-{"case": "longest_prefix_wins", "func": "current_name", "name": "hermes.cli.main", "moves": {"hermes": "newtop", "hermes.cli": "other.pkg"}}
-{"case": "no_match", "func": "current_name", "name": "x.y.z", "moves": {"a.b": "c.d"}}
-{"case": "empty_name_empty_moves", "func": "current_name", "name": "", "moves": {}}
-{"case": "empty_name_root_key", "func": "current_name", "name": "", "moves": {"": "root"}}
-{"case": "empty_value", "func": "current_name", "name": "old.mod", "moves": {"old": ""}}
-{"case": "moves_missing", "func": "current_name", "name": "old.mod"}
-{"case": "moves_null", "func": "current_name", "name": "old.mod", "moves": null}
-{"case": "value_wrong_type", "func": "current_name", "name": "old.mod", "moves": {"old": 5}}
-{"case": "leading_dot_name", "func": "current_name", "name": ".mod", "moves": {"": "pkg"}}
-{"case": "child_parent_not_moved", "func": "child_names", "moves": {"pkg.old": "pkg.new"}}
-{"case": "child_derived", "func": "child_names", "moves": {"oldpkg.mod": "newpkg.mod2", "oldpkg": "newpkg"}}
-{"case": "child_skipped_when_equal", "func": "child_names", "moves": {"oldpkg.mod": "newpkg.mod", "oldpkg": "newpkg"}}
-{"case": "child_root_level_move", "func": "child_names", "moves": {"mod": "pkg.mod"}}
-{"case": "child_derived_already_key", "func": "child_names", "moves": {"oldpkg.mod": "x.y", "oldpkg": "newpkg", "newpkg.mod": "z"}}
-{"case": "child_empty_moves", "func": "child_names", "moves": {}}
-{"case": "child_moves_missing", "func": "child_names"}
-{"case": "child_wrong_type_value", "func": "child_names", "moves": {"oldpkg.mod": 5, "oldpkg": "newpkg"}}
-{"case": "strict_hit", "func": "strict_error", "name": "old.a", "moves": {"old.a": "new.a"}}
-{"case": "strict_parent_only", "func": "strict_error", "name": "old.a.b", "moves": {"old.a": "new.a"}}
-{"case": "strict_no_claim", "func": "strict_error", "name": "x.y", "moves": {}}
-{"case": "strict_derived_name", "func": "strict_error", "name": "newpkg.mod", "moves": {"oldpkg.mod": "newpkg.mod2", "oldpkg": "newpkg"}}
+{"func":"current_name","out":"hermes_agent.compat.locate","case":"exact_name","name":"hermes_agent.compat.finder","moves":{"hermes_agent.compat.finder":"hermes_agent.compat.locate"}}
+{"func":"current_name","out":"hermes_agent.compat.locate.Finder","case":"prefix_plus_suffix","name":"hermes_agent.compat.finder.Finder","moves":{"hermes_agent.compat.finder":"hermes_agent.compat.locate"}}
+{"func":"current_name","out":"hermes.compat.finder","case":"package_prefix","name":"hermes_agent.compat.finder","moves":{"hermes_agent.compat":"hermes.compat"}}
+{"func":"current_name","out":"other.pkg.main","case":"longest_prefix_wins","name":"hermes.cli.main","moves":{"hermes":"newtop","hermes.cli":"other.pkg"}}
+{"func":"current_name","out":null,"case":"no_match","name":"x.y.z","moves":{"a.b":"c.d"}}
+{"func":"current_name","out":null,"case":"empty_name_empty_moves","name":"","moves":{}}
+{"func":"current_name","out":"root","case":"empty_name_root_key","name":"","moves":{"":"root"}}
+{"func":"current_name","out":".mod","case":"empty_value","name":"old.mod","moves":{"old":""}}
+{"func":"current_name","out":null,"case":"moves_missing","name":"old.mod"}
+{"func":"current_name","out":null,"case":"moves_null","name":"old.mod","moves":null}
+{"func":"current_name","out":null,"case":"value_wrong_type","name":"old.mod","moves":{"old":5}}
+{"func":"current_name","out":"pkg.mod","case":"leading_dot_name","name":".mod","moves":{"":"pkg"}}
+{"func":"child_names","out":{},"case":"child_parent_not_moved","moves":{"pkg.old":"pkg.new"}}
+{"func":"child_names","out":{"newpkg.mod":"newpkg.mod2"},"case":"child_derived","moves":{"oldpkg.mod":"newpkg.mod2","oldpkg":"newpkg"}}
+{"func":"child_names","out":{},"case":"child_skipped_when_equal","moves":{"oldpkg.mod":"newpkg.mod","oldpkg":"newpkg"}}
+{"func":"child_names","out":{},"case":"child_root_level_move","moves":{"mod":"pkg.mod"}}
+{"func":"child_names","out":{},"case":"child_derived_already_key","moves":{"oldpkg.mod":"x.y","oldpkg":"newpkg","newpkg.mod":"z"}}
+{"func":"child_names","out":{},"case":"child_empty_moves","moves":{}}
+{"func":"child_names","out":{},"case":"child_moves_missing"}
+{"func":"child_names","out":{"newpkg.mod":5},"case":"child_wrong_type_value","moves":{"oldpkg.mod":5,"oldpkg":"newpkg"}}
+{"func":"strict_error","out":"old.a has moved: import new.a","case":"strict_hit","name":"old.a","moves":{"old.a":"new.a"}}
+{"func":"strict_error","out":"old.a.b has moved: import new.a.b","case":"strict_parent_only","name":"old.a.b","moves":{"old.a":"new.a"}}
+{"func":"strict_error","out":null,"case":"strict_no_claim","name":"x.y","moves":{}}
+{"func":"strict_error","out":"newpkg.mod has moved: import newpkg.mod2","case":"strict_derived_name","name":"newpkg.mod","moves":{"oldpkg.mod":"newpkg.mod2","oldpkg":"newpkg"}}

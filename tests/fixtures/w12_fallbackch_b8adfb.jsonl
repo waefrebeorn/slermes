@@ -1,22 +1,22 @@
-{"case":1,"func":"canonical","model":"GPT-4o"}
-{"case":2,"func":"canonical","model":"  publishers/foo/models/Bar  "}
-{"case":3,"func":"canonical","model":"projects/p/locations/l/publishers/foo/models/Bar"}
-{"case":4,"func":"canonical","model":"publishers//models/x"}
-{"case":5,"func":"canonical","model":"publishers/foo/models/"}
-{"case":6,"func":"answered","requested":"gpt-4o","returned":""}
-{"case":7,"func":"answered","requested":"gpt-4o","returned":"gpt-4o"}
-{"case":8,"func":"answered","requested":"gpt-4o","returned":"gpt-4o-2024-08-06"}
-{"case":9,"func":"answered","requested":"gpt-4o","returned":"gpt-4o-20240806"}
-{"case":10,"func":"answered","requested":"gpt-4o","returned":"gpt-4o-latest"}
-{"case":11,"func":"answered","requested":"gpt-4o","returned":"gpt-4o-2024"}
-{"case":12,"func":"answered","requested":"gpt-4o","returned":"gpt-4o-mini"}
-{"case":13,"func":"answered","requested":"org-a/m","returned":"org-b/m"}
-{"case":14,"func":"answered","requested":"anthropic/claude-x","returned":"claude-x"}
-{"case":15,"func":"answered","requested":"qwen3:8b","returned":"qwen3:32b"}
-{"case":16,"func":"answered","requested":"x/llama-3:free","returned":"llama-3"}
-{"case":17,"func":"answered","requested":"openrouter/auto","returned":"openrouter/auto"}
-{"case":18,"func":"status","configured":true,"auth_ready":true,"inference":null,"error_class":""}
-{"case":19,"func":"status","configured":true,"auth_ready":true,"inference":true,"error_class":""}
-{"case":20,"func":"status","configured":true,"auth_ready":true,"inference":false,"error_class":"live_response"}
-{"case":21,"func":"status","configured":false,"auth_ready":true,"inference":true,"error_class":"config"}
-{"case":22,"func":"secrets","candidates":["short","longenough123",null,7,"12345678"]}
+{"func":"canonical","out":"gpt-4o","case":1,"model":"GPT-4o"}
+{"func":"canonical","out":"foo/bar","case":2,"model":"  publishers/foo/models/Bar  "}
+{"func":"canonical","out":"foo/bar","case":3,"model":"projects/p/locations/l/publishers/foo/models/Bar"}
+{"func":"canonical","out":"publishers//models/x","case":4,"model":"publishers//models/x"}
+{"func":"canonical","out":"foo/","case":5,"model":"publishers/foo/models/"}
+{"func":"answered","out":true,"case":6,"requested":"gpt-4o","returned":""}
+{"func":"answered","out":true,"case":7,"requested":"gpt-4o","returned":"gpt-4o"}
+{"func":"answered","out":true,"case":8,"requested":"gpt-4o","returned":"gpt-4o-2024-08-06"}
+{"func":"answered","out":true,"case":9,"requested":"gpt-4o","returned":"gpt-4o-20240806"}
+{"func":"answered","out":true,"case":10,"requested":"gpt-4o","returned":"gpt-4o-latest"}
+{"func":"answered","out":true,"case":11,"requested":"gpt-4o","returned":"gpt-4o-2024"}
+{"func":"answered","out":false,"case":12,"requested":"gpt-4o","returned":"gpt-4o-mini"}
+{"func":"answered","out":false,"case":13,"requested":"org-a/m","returned":"org-b/m"}
+{"func":"answered","out":true,"case":14,"requested":"anthropic/claude-x","returned":"claude-x"}
+{"func":"answered","out":false,"case":15,"requested":"qwen3:8b","returned":"qwen3:32b"}
+{"func":"answered","out":true,"case":16,"requested":"x/llama-3:free","returned":"llama-3"}
+{"func":"answered","out":true,"case":17,"requested":"openrouter/auto","returned":"openrouter/auto"}
+{"func":"status","out":{"ready":true,"status":"ready (static)"},"case":18,"configured":true,"auth_ready":true,"inference":null,"error_class":""}
+{"func":"status","out":{"ready":true,"status":"ready"},"case":19,"configured":true,"auth_ready":true,"inference":true,"error_class":""}
+{"func":"status","out":{"ready":false,"status":"live_response"},"case":20,"configured":true,"auth_ready":true,"inference":false,"error_class":"live_response"}
+{"func":"status","out":{"ready":false,"status":"config"},"case":21,"configured":false,"auth_ready":true,"inference":true,"error_class":"config"}
+{"func":"secrets","out":["longenough123","12345678"],"case":22,"candidates":["short","longenough123",null,7,"12345678"]}

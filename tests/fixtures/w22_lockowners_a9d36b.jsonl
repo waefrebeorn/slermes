@@ -1,19 +1,19 @@
-{"case":"shm-write","func":"describe_range","sidecar":"-shm","start":120,"end":120}
-{"case":"shm-checkpoint","func":"describe_range","sidecar":"-shm","start":121,"end":121}
-{"case":"shm-recover","func":"describe_range","sidecar":"-shm","start":122,"end":122}
-{"case":"shm-deadman","func":"describe_range","sidecar":"-shm","start":128,"end":128}
-{"case":"shm-read-slot","func":"describe_range","sidecar":"-shm","start":125,"end":125}
-{"case":"shm-read-wide","func":"describe_range","sidecar":"-shm","start":124,"end":130}
-{"case":"shm-unknown-single","func":"describe_range","sidecar":"-shm","start":7,"end":7}
-{"case":"db-pending","func":"describe_range","sidecar":"","start":1073741824,"end":1073741824}
-{"case":"db-reserved","func":"describe_range","sidecar":"","start":1073741825,"end":1073741825}
-{"case":"db-shared","func":"describe_range","sidecar":"","start":1073741826,"end":1073741826}
-{"case":"db-bytes","func":"describe_range","sidecar":"","start":5,"end":9}
-{"case":"db-bytes-pending-start-wide","func":"describe_range","sidecar":"","start":1073741824,"end":1073741830}
-{"case":"parse-mixed","func":"parse_locks","text":"1: POSIX  ADVISORY  WRITE 4242 08:01:12345 0 EOF\n2: POSIX  ADVISORY  READ  4243 08:01:12345 0 EOF\n3: -> POSIX  ADVISORY  WRITE 4244 08:01:12346 0 EOF\n4: OFDLCK ADVISORY WRITE -1 08:01:12347 120 120\n5: POSIX  ADVISORY  WRITE 4245 08:01:12345 1073741824 1073741824\n6: POSIX  ADVISORY  WRITE 4246 08:02:12345 0 EOF\n7: POSIX  ADVISORY  WRITE xx 08:01:99999 0 EOF\n8: POSIX  ADVISORY  WRITE 4248 08:01:12345 0 zz\n9: POSIX  ADVISORY  WRITE 4249 08:01:12345:99 0 EOF\n10: POSIX ADVISORY WRITE 4250 08:01:12345 123 130\n11: short line","inodes":[{"major":8,"minor":1,"ino":"12345","sidecar":""},{"major":8,"minor":1,"ino":12346,"sidecar":"-wal"},{"major":8,"minor":1,"ino":"12347","sidecar":"-shm"}]}
-{"case":"parse-empty","func":"parse_locks","text":"","inodes":[]}
-{"case":"parse-no-inodes","func":"parse_locks","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[]}
-{"case":"parse-missing-inode","func":"parse_locks","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[{"major":8,"minor":1,"sidecar":""}]}
-{"case":"warn-none","func":"warning","path_name":"state.db","patience":45.4,"holders":[]}
-{"case":"warn-one","func":"warning","path_name":"state.db","patience":8.6,"holders":["pid 4242 (python) holds WAL write lock on state.db-wal"]}
-{"case":"warn-many","func":"warning","path_name":"state.db","patience":120,"holders":["pid 1 (a) holds PENDING lock on state.db","pid 2 (b) holds WAL write lock on state.db-wal"]}
+{"func":"describe_range","out":"WAL write","case":"shm-write","sidecar":"-shm","start":120,"end":120}
+{"func":"describe_range","out":"WAL checkpoint","case":"shm-checkpoint","sidecar":"-shm","start":121,"end":121}
+{"func":"describe_range","out":"WAL recover","case":"shm-recover","sidecar":"-shm","start":122,"end":122}
+{"func":"describe_range","out":"shm dead-man switch","case":"shm-deadman","sidecar":"-shm","start":128,"end":128}
+{"func":"describe_range","out":"WAL read slot 2","case":"shm-read-slot","sidecar":"-shm","start":125,"end":125}
+{"func":"describe_range","out":"shm bytes 124-130","case":"shm-read-wide","sidecar":"-shm","start":124,"end":130}
+{"func":"describe_range","out":"shm bytes 7-7","case":"shm-unknown-single","sidecar":"-shm","start":7,"end":7}
+{"func":"describe_range","out":"PENDING","case":"db-pending","sidecar":"","start":1073741824,"end":1073741824}
+{"func":"describe_range","out":"RESERVED","case":"db-reserved","sidecar":"","start":1073741825,"end":1073741825}
+{"func":"describe_range","out":"SHARED range","case":"db-shared","sidecar":"","start":1073741826,"end":1073741826}
+{"func":"describe_range","out":"db bytes 5-9","case":"db-bytes","sidecar":"","start":5,"end":9}
+{"func":"describe_range","out":"db bytes 1073741824-1073741830","case":"db-bytes-pending-start-wide","sidecar":"","start":1073741824,"end":1073741830}
+{"func":"parse_locks","out":[[4242,"db bytes 0-0",""],[-1,"WAL write","-shm"],[4245,"PENDING",""],[4250,"db bytes 123-130",""]],"case":"parse-mixed","text":"1: POSIX  ADVISORY  WRITE 4242 08:01:12345 0 EOF\n2: POSIX  ADVISORY  READ  4243 08:01:12345 0 EOF\n3: -> POSIX  ADVISORY  WRITE 4244 08:01:12346 0 EOF\n4: OFDLCK ADVISORY WRITE -1 08:01:12347 120 120\n5: POSIX  ADVISORY  WRITE 4245 08:01:12345 1073741824 1073741824\n6: POSIX  ADVISORY  WRITE 4246 08:02:12345 0 EOF\n7: POSIX  ADVISORY  WRITE xx 08:01:99999 0 EOF\n8: POSIX  ADVISORY  WRITE 4248 08:01:12345 0 zz\n9: POSIX  ADVISORY  WRITE 4249 08:01:12345:99 0 EOF\n10: POSIX ADVISORY WRITE 4250 08:01:12345 123 130\n11: short line","inodes":[{"major":8,"minor":1,"ino":"12345","sidecar":""},{"major":8,"minor":1,"ino":12346,"sidecar":"-wal"},{"major":8,"minor":1,"ino":"12347","sidecar":"-shm"}]}
+{"func":"parse_locks","out":[],"case":"parse-empty","text":"","inodes":[]}
+{"func":"parse_locks","out":[],"case":"parse-no-inodes","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[]}
+{"func":"parse_locks","out":[],"case":"parse-missing-inode","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[{"major":8,"minor":1,"sidecar":""}]}
+{"func":"warning","out":"state.db write lock unavailable for 45s (state.db): no write-class lock held at the deadline (the holder released just before it)","case":"warn-none","path_name":"state.db","patience":45.399999999999999,"holders":[]}
+{"func":"warning","out":"state.db write lock unavailable for 9s (state.db): pid 4242 (python) holds WAL write lock on state.db-wal","case":"warn-one","path_name":"state.db","patience":8.5999999999999996,"holders":["pid 4242 (python) holds WAL write lock on state.db-wal"]}
+{"func":"warning","out":"state.db write lock unavailable for 120s (state.db): pid 1 (a) holds PENDING lock on state.db | pid 2 (b) holds WAL write lock on state.db-wal","case":"warn-many","path_name":"state.db","patience":120,"holders":["pid 1 (a) holds PENDING lock on state.db","pid 2 (b) holds WAL write lock on state.db-wal"]}

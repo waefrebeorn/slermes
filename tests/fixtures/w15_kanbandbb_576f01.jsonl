@@ -1,10 +1,10 @@
-{"func":"display_name","slug":"atm10-server","case":"hyphen slug"}
-{"func":"display_name","slug":"default","case":"single word"}
-{"func":"display_name","slug":"my_board-name","case":"underscore and hyphen"}
-{"func":"display_name","slug":"","case":"empty slug"}
-{"func":"display_name","slug":"-","case":"only separator"}
-{"func":"display_name","slug":"foo__bar","case":"double underscore"}
-{"func":"display_name","slug":"ABC_def","case":"uppercase word lowercased"}
-{"func":"display_name","slug":"a","case":"one letter"}
-{"func":"display_name","slug":"123-test","case":"leading digits"}
-{"func":"display_name","slug":"--x--y--","case":"leading trailing separators"}
+{"func":"display_name","out":"Atm10 Server","slug":"atm10-server","case":"hyphen slug"}
+{"func":"display_name","out":"Default","slug":"default","case":"single word"}
+{"func":"display_name","out":"My Board Name","slug":"my_board-name","case":"underscore and hyphen"}
+{"func":"display_name","out":"","slug":"","case":"empty slug"}
+{"func":"display_name","out":"-","slug":"-","case":"only separator"}
+{"func":"display_name","out":"Foo Bar","slug":"foo__bar","case":"double underscore"}
+{"func":"display_name","out":"Abc Def","slug":"ABC_def","case":"uppercase word lowercased"}
+{"func":"display_name","out":"A","slug":"a","case":"one letter"}
+{"func":"display_name","out":"123 Test","slug":"123-test","case":"leading digits"}
+{"func":"display_name","out":"X Y","slug":"--x--y--","case":"leading trailing separators"}

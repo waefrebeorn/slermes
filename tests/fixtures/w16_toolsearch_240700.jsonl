@@ -1,27 +1,27 @@
-{"case":"schema-basic","func":"schema_for_local","in":{"node":{"type":"object","properties":{"x":{"type":"string"}}}}}
-{"case":"schema-nullable-str","func":"schema_for_local","in":{"node":{"type":"string","nullable":true}}}
-{"case":"schema-nullable-list","func":"schema_for_local","in":{"node":{"type":["integer","string"],"nullable":true}}}
-{"case":"schema-nullable-ref","func":"schema_for_local","in":{"node":{"$ref":"#/defs/X","nullable":true}}}
-{"case":"schema-literals","func":"schema_for_local","in":{"node":{"enum":[1,2],"const":3,"nullable":true}}}
-{"case":"schema-array","func":"schema_for_local","in":{"node":[{"type":"null"},{"nullable":true,"type":"number"}]}}
-{"case":"ref-local","func":"schema_has_external","in":{"node":{"a":{"$ref":"#/x"}}}}
-{"case":"ref-external","func":"schema_has_external","in":{"node":{"a":{"$ref":"https://x/y"}}}}
-{"case":"ref-literal","func":"schema_has_external","in":{"node":{"enum":[{"$ref":"http://x"}]}}}
-{"case":"norm-empty","func":"normalize_entries","in":{"args":{},"bridge_names":[]}}
-{"case":"norm-legacy","func":"normalize_entries","in":{"args":{"name":" search ","arguments":{"x":1}},"bridge_names":[]}}
-{"case":"norm-batch","func":"normalize_entries","in":{"args":{"calls":[{"name":"a","arguments":"{\"k\":1}"},{"name":"b","arguments":{}}]},"bridge_names":[]}}
-{"case":"norm-bridge","func":"normalize_entries","in":{"args":{"calls":[{"name":"bridge","arguments":{}}]},"bridge_names":["bridge"]}}
-{"case":"norm-string-envelope","func":"normalize_entries","in":{"args":{"calls":"[{\"name\":\"a\",\"arguments\":{}}]"},"bridge_names":[]}}
-{"case":"norm-bad-name","func":"normalize_entries","in":{"args":{"calls":[{"name":"  ","arguments":{}}]},"bridge_names":[]}}
-{"case":"norm-empty-str-args","func":"normalize_entries","in":{"args":{"calls":[{"name":"a","arguments":"  "}]},"bridge_names":[]}}
-{"case":"batch-one","func":"local_batch_error","in":{"entries":[{"name":"search","arguments":{"q":"x"}}]}}
-{"case":"batch-two","func":"local_batch_error","in":{"entries":[{"name":"go","arguments":{}},{"name":"stop","arguments":{}}]}}
-{"case":"unavail-reason","func":"unavailable_in_session","in":{"name":"clarify"}}
-{"case":"session-missing","func":"session_unavailable","in":{"name":"clarify","session_names":["terminal"],"in_core":true,"registered":true}}
-{"case":"session-present","func":"session_unavailable","in":{"name":"terminal","session_names":["terminal"],"in_core":true,"registered":true}}
-{"case":"session-noctx","func":"session_unavailable","in":{"name":"clarify","session_names":null,"in_core":true,"registered":true}}
-{"case":"session-scope","func":"session_unavailable","in":{"name":"x","session_names":[],"in_core":true,"registered":true,"out_of_scope":"guarded"}}
-{"case":"not-core","func":"not_deferrable","in":{"name":"terminal","core_or_registered":true,"session_names":["terminal"]}}
-{"case":"not-core-missing","func":"not_deferrable","in":{"name":"terminal","core_or_registered":true,"session_names":[]}}
-{"case":"not-unknown","func":"not_deferrable","in":{"name":"foo","core_or_registered":false,"all_tool_names":["mcp__srv__foo","other"]}}
-{"case":"not-unknown-none","func":"not_deferrable","in":{"name":"foo","core_or_registered":false,"all_tool_names":[]}}
+{"func":"schema_for_local","out":{"type":"object","properties":{"x":{"type":"string"}}},"case":"schema-basic","in":{"node":{"type":"object","properties":{"x":{"type":"string"}}}}}
+{"func":"schema_for_local","out":{"type":["string","null"]},"case":"schema-nullable-str","in":{"node":{"type":"string","nullable":true}}}
+{"func":"schema_for_local","out":{"type":["integer","string","null"]},"case":"schema-nullable-list","in":{"node":{"type":["integer","string"],"nullable":true}}}
+{"func":"schema_for_local","out":{"anyOf":[{"$ref":"#/defs/X"},{"type":"null"}]},"case":"schema-nullable-ref","in":{"node":{"$ref":"#/defs/X","nullable":true}}}
+{"func":"schema_for_local","out":{"anyOf":[{"enum":[1,2],"const":3},{"type":"null"}]},"case":"schema-literals","in":{"node":{"enum":[1,2],"const":3,"nullable":true}}}
+{"func":"schema_for_local","out":[{"type":"null"},{"type":["number","null"]}],"case":"schema-array","in":{"node":[{"type":"null"},{"nullable":true,"type":"number"}]}}
+{"func":"schema_has_external","out":false,"case":"ref-local","in":{"node":{"a":{"$ref":"#/x"}}}}
+{"func":"schema_has_external","out":true,"case":"ref-external","in":{"node":{"a":{"$ref":"https://x/y"}}}}
+{"func":"schema_has_external","out":false,"case":"ref-literal","in":{"node":{"enum":[{"$ref":"http://x"}]}}}
+{"func":"normalize_entries","out":{"entries":[],"error":"tool_call requires 'calls' (an array of {name, arguments})"},"case":"norm-empty","in":{"args":{},"bridge_names":[]}}
+{"func":"normalize_entries","out":{"entries":[{"name":"search","arguments":{"x":1}}],"error":null},"case":"norm-legacy","in":{"args":{"name":" search ","arguments":{"x":1}},"bridge_names":[]}}
+{"func":"normalize_entries","out":{"entries":[{"name":"a","arguments":{"k":1}},{"name":"b","arguments":{}}],"error":null},"case":"norm-batch","in":{"args":{"calls":[{"name":"a","arguments":"{\"k\":1}"},{"name":"b","arguments":{}}]},"bridge_names":[]}}
+{"func":"normalize_entries","out":{"entries":[],"error":"tool_call cannot invoke 'bridge' (it is itself a bridge tool)"},"case":"norm-bridge","in":{"args":{"calls":[{"name":"bridge","arguments":{}}]},"bridge_names":["bridge"]}}
+{"func":"normalize_entries","out":{"entries":[{"name":"a","arguments":{}}],"error":null},"case":"norm-string-envelope","in":{"args":{"calls":"[{\"name\":\"a\",\"arguments\":{}}]"},"bridge_names":[]}}
+{"func":"normalize_entries","out":{"entries":[],"error":"tool_call calls[0] requires a 'name'"},"case":"norm-bad-name","in":{"args":{"calls":[{"name":"  ","arguments":{}}]},"bridge_names":[]}}
+{"func":"normalize_entries","out":{"entries":[{"name":"a","arguments":{}}],"error":null},"case":"norm-empty-str-args","in":{"args":{"calls":[{"name":"a","arguments":"  "}]},"bridge_names":[]}}
+{"func":"local_batch_error","out":"tool_call takes exactly one entry for local tools; you sent 1. Retry with only: {\"calls\":[{\"name\":\"search\",\"arguments\":{\"q\":\"x\"}}]}. Only connectors__ names may be batched together.","case":"batch-one","in":{"entries":[{"name":"search","arguments":{"q":"x"}}]}}
+{"func":"local_batch_error","out":"tool_call takes exactly one entry for local tools; you sent 2. Retry with only: {\"calls\":[{\"name\":\"go\",\"arguments\":{}}]} then issue the remaining 1 call(s) as separate tool_call invocations. Only connectors__ names may be batched together.","case":"batch-two","in":{"entries":[{"name":"go","arguments":{}},{"name":"stop","arguments":{}}]}}
+{"func":"unavailable_in_session","out":"'clarify' is not available in this execution context. Don't retry it — state the assumption and proceed with the work.","case":"unavail-reason","in":{"name":"clarify"}}
+{"func":"session_unavailable","out":"'clarify' is not available in this execution context. Don't retry it — state the assumption and proceed with the work.","case":"session-missing","in":{"name":"clarify","session_names":["terminal"],"in_core":true,"registered":true}}
+{"func":"session_unavailable","out":null,"case":"session-present","in":{"name":"terminal","session_names":["terminal"],"in_core":true,"registered":true}}
+{"func":"session_unavailable","out":null,"case":"session-noctx","in":{"name":"clarify","session_names":null,"in_core":true,"registered":true}}
+{"func":"session_unavailable","out":"guarded","case":"session-scope","in":{"name":"x","session_names":[],"in_core":true,"registered":true,"out_of_scope":"guarded"}}
+{"func":"not_deferrable","out":"'terminal' is a directly-listed tool, not a deferred one. Call it directly instead of via tool_call.","case":"not-core","in":{"name":"terminal","core_or_registered":true,"session_names":["terminal"]}}
+{"func":"not_deferrable","out":"'terminal' is not available in this execution context. Don't retry it — state the assumption and proceed with the work.","case":"not-core-missing","in":{"name":"terminal","core_or_registered":true,"session_names":[]}}
+{"func":"not_deferrable","out":"'foo' is not a known tool name. Deferred tools must be invoked through tool_call by the exact name tool_search returns (e.g. mcp__<server>__{tool}). Did you mean 'mcp__srv__foo'?","case":"not-unknown","in":{"name":"foo","core_or_registered":false,"all_tool_names":["mcp__srv__foo","other"]}}
+{"func":"not_deferrable","out":"'foo' is not a known tool name. Deferred tools must be invoked through tool_call by the exact name tool_search returns (e.g. mcp__<server>__{tool}). Use tool_search to find the exact name.","case":"not-unknown-none","in":{"name":"foo","core_or_registered":false,"all_tool_names":[]}}

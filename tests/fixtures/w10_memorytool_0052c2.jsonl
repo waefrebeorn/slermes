@@ -1,31 +1,31 @@
-{"case": 1, "func": "normalize_for_match", "text": "  hello   world  "}
-{"case": 2, "func": "normalize_for_match", "text": "a\\nb  c"}
-{"case": 3, "func": "normalize_for_match", "text": "It’s a “test”"}
-{"case": 4, "func": "normalize_for_match", "text": "one—two - three"}
-{"case": 5, "func": "normalize_for_match", "text": "The…end"}
-{"case": 6, "func": "normalize_for_match", "text": "  a  b "}
-{"case": 7, "func": "normalize_for_match", "text": "  "}
-{"case": 8, "func": "normalize_for_match", "text": ""}
-{"case": 9, "func": "span_occurrences", "text": "1000", "span": "00"}
-{"case": 10, "func": "span_occurrences", "text": "abcabc", "span": "abc"}
-{"case": 11, "func": "span_occurrences", "text": "hello", "span": ""}
-{"case": 12, "func": "span_occurrences", "text": "aaa", "span": "a"}
-{"case": 13, "func": "span_occurrences", "text": "abc", "span": "z"}
-{"case": 14, "func": "repeated_span_message", "old_text": "x", "count": 2}
-{"case": 15, "func": "repeated_span_message", "old_text": "foo", "count": 3}
-{"case": 16, "func": "repeated_span_message", "old_text": "", "count": 1}
-{"case": 17, "func": "over_limit", "new_total": "2300", "limit": "2200"}
-{"case": 18, "func": "over_limit", "new_total": "1375", "limit": "1375"}
-{"case": 19, "func": "over_limit", "new_total": "1000000", "limit": "999"}
-{"case": 20, "func": "over_limit", "new_total": "-500", "limit": "2200"}
-{"case": 21, "func": "stale_entry_message", "entry": "alpha"}
-{"case": 22, "func": "stale_entry_message", "entry": "it’s gone"}
-{"case": 23, "func": "stale_entry_message", "entry": ""}
-{"case": 24, "func": "find_unique_match", "entries": ["alpha", "beta"], "old_text": "alpha"}
-{"case": 25, "func": "find_unique_match", "entries": ["alpha", "beta"], "old_text": "missing"}
-{"case": 26, "func": "find_unique_match", "entries": ["short", "a long entry containing short text"], "old_text": "short"}
-{"case": 27, "func": "find_unique_match", "entries": ["The sky is blue", "The sky is green"], "old_text": "The sky is blue"}
-{"case": 28, "func": "find_unique_match", "entries": ["x", "y"], "old_text": "!!!"}
-{"case": 29, "func": "find_unique_match", "entries": ["It’s fine", "It's fine"], "old_text": "It's fine"}
-{"case": 30, "func": "find_unique_match", "entries": [], "old_text": "anything"}
-{"case": 31, "func": "find_unique_match", "entries": ["a"], "old_text": "a"}
+{"func":"normalize_for_match","out":"hello world","case":1,"text":"  hello   world  "}
+{"func":"normalize_for_match","out":"a b c","case":2,"text":"a\\nb  c"}
+{"func":"normalize_for_match","out":"It's a 'test'","case":3,"text":"It’s a “test”"}
+{"func":"normalize_for_match","out":"one-two - three","case":4,"text":"one—two - three"}
+{"func":"normalize_for_match","out":"The…end","case":5,"text":"The…end"}
+{"func":"normalize_for_match","out":"a b","case":6,"text":"  a  b "}
+{"func":"normalize_for_match","out":"","case":7,"text":"  "}
+{"func":"normalize_for_match","out":"","case":8,"text":""}
+{"func":"span_occurrences","out":2,"case":9,"text":"1000","span":"00"}
+{"func":"span_occurrences","out":2,"case":10,"text":"abcabc","span":"abc"}
+{"func":"span_occurrences","out":6,"case":11,"text":"hello","span":""}
+{"func":"span_occurrences","out":3,"case":12,"text":"aaa","span":"a"}
+{"func":"span_occurrences","out":0,"case":13,"text":"abc","span":"z"}
+{"func":"repeated_span_message","out":"'x' appears 2 times in the matched entry, and patch edits one span. Include more surrounding text so old_text occurs once.","case":14,"old_text":"x","count":2}
+{"func":"repeated_span_message","out":"'foo' appears 3 times in the matched entry, and patch edits one span. Include more surrounding text so old_text occurs once.","case":15,"old_text":"foo","count":3}
+{"func":"repeated_span_message","out":"'' appears 1 times in the matched entry, and patch edits one span. Include more surrounding text so old_text occurs once.","case":16,"old_text":"","count":1}
+{"func":"over_limit","out":"would put memory at 2,300/2,200 chars: free at least 100 chars","case":17,"new_total":"2300","limit":"2200"}
+{"func":"over_limit","out":"would put memory at 1,375/1,375 chars: free at least 0 chars","case":18,"new_total":"1375","limit":"1375"}
+{"func":"over_limit","out":"would put memory at 1,000,000/999 chars: free at least 999,001 chars","case":19,"new_total":"1000000","limit":"999"}
+{"func":"over_limit","out":"would put memory at -500/2,200 chars: free at least -2,700 chars","case":20,"new_total":"-500","limit":"2200"}
+{"func":"stale_entry_message","out":"Entry changed since it was staged, so this write was not applied: 'alpha' is no longer in memory as reviewed. Recreate the change against the current entry or reject it; the pending record has been preserved.","case":21,"entry":"alpha"}
+{"func":"stale_entry_message","out":"Entry changed since it was staged, so this write was not applied: 'it’s gone' is no longer in memory as reviewed. Recreate the change against the current entry or reject it; the pending record has been preserved.","case":22,"entry":"it’s gone"}
+{"func":"stale_entry_message","out":"Entry changed since it was staged, so this write was not applied: '' is no longer in memory as reviewed. Recreate the change against the current entry or reject it; the pending record has been preserved.","case":23,"entry":""}
+{"func":"find_unique_match","out":[0,false],"case":24,"entries":["alpha","beta"],"old_text":"alpha"}
+{"func":"find_unique_match","out":[null,false],"case":25,"entries":["alpha","beta"],"old_text":"missing"}
+{"func":"find_unique_match","out":[0,false],"case":26,"entries":["short","a long entry containing short text"],"old_text":"short"}
+{"func":"find_unique_match","out":[0,false],"case":27,"entries":["The sky is blue","The sky is green"],"old_text":"The sky is blue"}
+{"func":"find_unique_match","out":[null,false],"case":28,"entries":["x","y"],"old_text":"!!!"}
+{"func":"find_unique_match","out":[1,false],"case":29,"entries":["It’s fine","It's fine"],"old_text":"It's fine"}
+{"func":"find_unique_match","out":[null,false],"case":30,"entries":[],"old_text":"anything"}
+{"func":"find_unique_match","out":[0,false],"case":31,"entries":["a"],"old_text":"a"}

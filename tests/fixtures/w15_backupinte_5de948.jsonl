@@ -1,12 +1,12 @@
-{"func":"verify","path":"no/such/thing.db","case":"missing simple"}
-{"func":"verify","path":"no/such/deep/folder/missing.sqlite3","case":"missing deep path"}
-{"func":"verify","path":"a b/quit\\missing.db","case":"missing mixed separators"}
-{"func":"verify","path":"missing-é导致.db","case":"missing unicode"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/empty.bin","case":"zero bytes too small"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/small.bin","case":"99 bytes too small"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/bad.bin","case":"header magic mismatch hex"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/case.bin","case":"wrong case magic"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","case":"valid pragma"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","check_header":false,"run_pragma":false,"case":"no checks header passed"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","max_bytes":"50","case":"size ceiling skip"}
-{"func":"verify","path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","run_pragma":false,"case":"pragma disabled"}
+{"func":"verify","out":{"valid":false,"message":"not found: no\\such\\thing.db","size":null},"path":"no/such/thing.db","case":"missing simple"}
+{"func":"verify","out":{"valid":false,"message":"not found: no\\such\\deep\\folder\\missing.sqlite3","size":null},"path":"no/such/deep/folder/missing.sqlite3","case":"missing deep path"}
+{"func":"verify","out":{"valid":false,"message":"not found: a b\\quit\\missing.db","size":null},"path":"a b/quit\\missing.db","case":"missing mixed separators"}
+{"func":"verify","out":{"valid":false,"message":"not found: missing-é导致.db","size":null},"path":"missing-é导致.db","case":"missing unicode"}
+{"func":"verify","out":{"valid":false,"message":"too small (0 bytes) to be a valid SQLite database","size":0},"path":"tests/fixtures/w15_backupinte_5de948_data/empty.bin","case":"zero bytes too small"}
+{"func":"verify","out":{"valid":false,"message":"too small (99 bytes) to be a valid SQLite database","size":99},"path":"tests/fixtures/w15_backupinte_5de948_data/small.bin","case":"99 bytes too small"}
+{"func":"verify","out":{"valid":false,"message":"missing SQLite header magic (got '42424242424242424242424242424242')","size":128},"path":"tests/fixtures/w15_backupinte_5de948_data/bad.bin","case":"header magic mismatch hex"}
+{"func":"verify","out":{"valid":false,"message":"missing SQLite header magic (got '53514c69746520464f524d4154203300')","size":128},"path":"tests/fixtures/w15_backupinte_5de948_data/case.bin","case":"wrong case magic"}
+{"func":"verify","out":{"valid":true,"message":"integrity check passed","size":8192},"path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","case":"valid pragma"}
+{"func":"verify","out":{"valid":true,"message":"header check passed","size":8192},"path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","check_header":false,"run_pragma":false,"case":"no checks header passed"}
+{"func":"verify","out":{"valid":true,"message":"size 8,192 bytes exceeds max_bytes 50; skipped PRAGMA integrity_check (header + schema probe passed)","size":8192},"path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","max_bytes":"50","case":"size ceiling skip"}
+{"func":"verify","out":{"valid":true,"message":"header check passed","size":8192},"path":"tests/fixtures/w15_backupinte_5de948_data/valid.db","run_pragma":false,"case":"pragma disabled"}

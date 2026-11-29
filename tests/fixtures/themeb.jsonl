@@ -1,12 +1,12 @@
-{"func": "theme_request", "sid": "s1", "payload": {"theme": "dark"}, "answer": "{\"success\":true,\"theme\":\"dark\"}", "result": null, "elapsed": 0.0}
-{"func": "theme_request", "sid": "s2", "payload": {"theme": "light"}, "answer": "{\"success\":false,\"error\":\"nope\"}", "result": null, "elapsed": 0.0}
-{"func": "theme_request", "sid": "s3", "payload": {"theme": "x"}, "answer": "", "result": null, "elapsed": 0.0}
-{"func": "theme_request", "sid": "s4", "payload": {"theme": "x"}, "answer": null, "result": null, "elapsed": 0.0}
-{"func": "theme_request", "sid": "s5", "payload": {"picker": true}, "answer": null, "result": {"picked": {"name": "solarized", "mode": "dark"}}, "elapsed": 1.0}
-{"func": "theme_request", "sid": "s6", "payload": {"picker": true}, "answer": null, "result": {"said": "  I choose this one  "}, "elapsed": 2.0}
-{"func": "theme_request", "sid": "s7", "payload": {"picker": true}, "answer": null, "result": {"said": "   "}, "elapsed": 2.0}
-{"func": "theme_request", "sid": "s8", "payload": {"picker": true}, "answer": null, "result": null, "elapsed": 299.0}
-{"func": "theme_request", "sid": "s9", "payload": {"picker": true}, "answer": null, "result": null, "elapsed": 300.0}
-{"func": "theme_request", "sid": "s10", "payload": {"picker": true}, "answer": null, "result": {}, "elapsed": 1.0}
-{"func": "theme_request", "sid": "s11", "payload": {"picker": false, "x": 1}, "answer": "{\"ok\":1}", "result": null, "elapsed": 0.0}
-{"func": "theme_request", "sid": "s12", "payload": {"picker": true}, "answer": null, "result": {"picked": "not-a-dict", "said": "fallback"}, "elapsed": 0.0}
+{"func":"theme_request","out":{"success":true,"theme":"dark"},"sid":"s1","payload":{"theme":"dark"},"answer":"{\"success\":true,\"theme\":\"dark\"}","result":null,"elapsed":0}
+{"func":"theme_request","out":{"success":false,"error":"nope"},"sid":"s2","payload":{"theme":"light"},"answer":"{\"success\":false,\"error\":\"nope\"}","result":null,"elapsed":0}
+{"func":"theme_request","out":{"success":false,"error":"No Hermes Desktop window answered the theme request."},"sid":"s3","payload":{"theme":"x"},"answer":"","result":null,"elapsed":0}
+{"func":"theme_request","out":{"success":false,"error":"No Hermes Desktop window answered the theme request."},"sid":"s4","payload":{"theme":"x"},"answer":null,"result":null,"elapsed":0}
+{"func":"theme_request","out":{"success":true,"picked":{"name":"solarized","mode":"dark"}},"sid":"s5","payload":{"picker":true},"answer":null,"result":{"picked":{"name":"solarized","mode":"dark"}},"elapsed":1}
+{"func":"theme_request","out":{"said":"I choose this one"},"sid":"s6","payload":{"picker":true},"answer":null,"result":{"said":"  I choose this one  "},"elapsed":2}
+{"func":"theme_request","out":{"cancelled":true},"sid":"s7","payload":{"picker":true},"answer":null,"result":{"said":"   "},"elapsed":2}
+{"func":"theme_request","out":{"cancelled":true},"sid":"s8","payload":{"picker":true},"answer":null,"result":null,"elapsed":299}
+{"func":"theme_request","out":{"timed_out":true},"sid":"s9","payload":{"picker":true},"answer":null,"result":null,"elapsed":300}
+{"func":"theme_request","out":{"cancelled":true},"sid":"s10","payload":{"picker":true},"answer":null,"result":{},"elapsed":1}
+{"func":"theme_request","out":{"cancelled":true},"sid":"s11","payload":{"picker":false,"x":1},"answer":"{\"ok\":1}","result":null,"elapsed":0}
+{"func":"theme_request","out":{"said":"fallback"},"sid":"s12","payload":{"picker":true},"answer":null,"result":{"picked":"not-a-dict","said":"fallback"},"elapsed":0}

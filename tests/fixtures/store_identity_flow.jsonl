@@ -1,253 +1,253 @@
-{"func": "_live_or_column", "in": {"args": {"msg": {"_tool_call_uids": {"a": "u"}, "tool_call_uids": {"b": "v"}}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"tool_call_uids": {"b": "v"}}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"_tool_call_uids": null, "tool_call_uids": "col"}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"tool_call_uids": null}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": null, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": 5, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": "abc", "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": [1], "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"__tuple__": true, "v": [1]}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"__float__": true, "v": 1.5}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": true, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"_tool_call_uids": ""}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_live_or_column", "in": {"args": {"msg": {"_tool_call_uids": [], "tool_call_uids": ["x"]}, "live_key": "_tool_call_uids", "column": "tool_call_uids"}}}
-{"func": "_uid_list", "in": {"args": {"value": ["a", "b", "a", "", "c", 5, null]}, "io": {"uid_list": [["a", "b", "c"]]}}}
-{"func": "_uid_list", "in": {"args": {"value": []}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": null}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": 5}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": {"__tuple__": true, "v": ["a", "b"]}}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": {"a": 1}}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "[\"a\",\"b\",\"a\"]"}, "io": {"uid_list": [["a", "b"]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "[1,2]"}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "bad json"}, "io": {"logger.warning": [null], "uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "{\"a\":1}"}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": ""}, "io": {"logger.warning": [null], "uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "null"}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "5"}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "5.0"}, "io": {"uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": ["a"]}}, "fail_closed": true}
-{"func": "_uid_list", "in": {"args": {"value": ["a"]}, "io": {"uid_list": [{"__script__": true, "raise": {"type": "RuntimeError", "message": "uid boom"}}]}}}
-{"func": "_uid_list", "in": {"args": {"value": ["a"]}, "io": {"uid_list": [{"__script__": true, "raise": {"type": "SystemExit", "message": "bye"}}]}}}
-{"func": "_uid_list", "in": {"args": {"value": "[\"a\\u0001b\"]"}, "io": {"uid_list": [["a\u0001b"]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "  [\"a\"]  "}, "io": {"uid_list": [["a"]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "\u000b5"}, "io": {"logger.warning": [null], "uid_list": [[]]}}}
-{"func": "_uid_list", "in": {"args": {"value": "[\"x\", \"x\", \"x\"]"}, "io": {"uid_list": [["x"]]}}}
-{"func": "_uid_list", "in": {"args": {"value": [true, "t"]}, "io": {"uid_list": [["t"]]}}}
-{"func": "_uid_map", "in": {"args": {"value": {"a": "u1", "b": ["u2", "u3"], "c": "", "d": [], "e": [1], "f": ["x", ""], "g": 5, "h": true, "i": {}, "j": null, "": "u"}}}}
-{"func": "_uid_map", "in": {"args": {"value": {}}}}
-{"func": "_uid_map", "in": {"args": {"value": null}}}
-{"func": "_uid_map", "in": {"args": {"value": [1]}}}
-{"func": "_uid_map", "in": {"args": {"value": 5}}}
-{"func": "_uid_map", "in": {"args": {"value": {"__tuple__": true, "v": ["a"]}}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\":\"u1\",\"b\":[\"u2\"]}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "bad"}, "io": {"logger.warning": [null]}}}
-{"func": "_uid_map", "in": {"args": {"value": "[1]"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\":5,\"b\":\"u\"}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\":[\"u\",\"u\"]}"}}}
-{"func": "_uid_map", "in": {"args": {"value": {"a": {"__tuple__": true, "v": ["u"]}}}}}
-{"func": "_uid_map", "in": {"args": {"value": "bad"}}, "fail_closed": true}
-{"func": "_uid_map", "in": {"args": {"value": "bad"}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "ValueError", "message": "log boom"}}]}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\":\"u\",\"a\":\"v\"}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"\": \"u\", \"a\": \"v\"}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\": []}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\": [\"x\", 5]}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\": \"u\", \"b\": {\"c\": \"v\"}}"}}}
-{"func": "_uid_map", "in": {"args": {"value": "{\"a\": false}"}}}
-{"func": "_uid_map", "in": {"args": {"value": {"a": "u", "b": ["v"], "c": [null]}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"_tool_call_uids": {"a": "u"}}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"tool_call_uids": {"b": "v"}}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"_tool_call_uids": "bad", "tool_call_uids": {"x": "y"}}}, "io": {"logger.warning": [null]}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": null}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"_tool_call_uids": null}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"_tool_call_uids": "{\"a\":\"u\"}"}}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": "s"}}}
-{"func": "_tool_call_uid_map", "in": {"args": {"msg": {"_tool_call_uids": {"a": ""}, "tool_call_uids": {"b": "v"}}}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["u1", "u2"]}}, "io": {"uid_list": [["u1", "u2"]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"absorbed_message_uids": ["u3"]}}, "io": {"uid_list": [["u3"]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {}}, "io": {"uid_list": [[]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": []}}, "io": {"uid_list": [[]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": "[\"u1\",\"u1\",\"u2\"]"}}, "io": {"uid_list": [["u1", "u2"]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": "bad"}}, "io": {"logger.warning": [null], "uid_list": [[]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["a\u0001b", "c\"d", "e\\f"]}}, "io": {"uid_list": [["a\u0001b", "c\"d", "e\\f"]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": null}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["u"]}}, "io": {"uid_list": [{"__script__": true, "raise": {"type": "RuntimeError", "message": "uid boom"}}]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["x"], "absorbed_message_uids": ["y"]}}, "io": {"uid_list": [["x"]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": "[\"\\u007f\"]"}}, "io": {"uid_list": [[""]]}}}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["u"]}}}, "fail_closed": true}
-{"func": "_absorbed_uids_json", "in": {"args": {"msg": {"_absorbed_message_uids": ["\t\n\r\b\f"]}}, "io": {"uid_list": [["\t\n\r\b\f"]]}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"b": "u2", "a": "u1"}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"a": ["u1", "u2"]}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"a": "", "b": "u"}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"tool_call_uids": "{\"z\":\"u9\",\"A\":\"u0\"}"}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": "bad"}}, "io": {"logger.warning": [null]}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"a": "x\u0001y"}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": null}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"B": "u", "a": "v", "A": "w"}}}}}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": "bad"}}}, "fail_closed": true}
-{"func": "_tool_call_uids_json", "in": {"args": {"msg": {"_tool_call_uids": {"a": ["x\"y", "z\\w"]}}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": "u"}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"tool_call_uid": "v"}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": ""}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": 5}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": null}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": null}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": "u", "tool_call_uid": "v"}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": ["u"]}}}}
-{"func": "_tool_call_uid_or_none", "in": {"args": {"msg": {"_tool_call_uid": true}}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1", "u2"], "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1", "u2"], "stored_uid": ["u1", "u2"]}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1"], "stored_uid": ["u1", "u2"]}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u2"], "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": "u1", "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": null, "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": {"__tuple__": true, "v": ["u1"]}, "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1", "u2"], "stored_uid": []}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [], "stored_uid": "u1"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [1, 2], "stored_uid": {"__float__": true, "v": 1.0}}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [true], "stored_uid": 1}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1", "u2"], "stored_uid": null}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [null], "stored_uid": null}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [{"a": 1}], "stored_uid": {"a": 1}}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [[1]], "stored_uid": {"__tuple__": true, "v": [1]}}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1", "u2", "u3"], "stored_uid": ["u1", "u2"]}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [{"__float__": true, "v": 1.5}], "stored_uid": {"__float__": true, "v": 1.5}}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": {"a": 1}, "stored_uid": "a"}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": [], "stored_uid": []}}}
-{"func": "_live_extends", "in": {"args": {"live_uid": ["u1"], "stored_uid": {"__tuple__": true, "v": ["u1"]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u1", "b": "u2"}}, "msg": {"tool_calls": [{"id": "a"}, {"id": "b"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {}}, "msg": {"tool_calls": [{"id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": null}, "msg": {}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": {"tool_calls": "not-list"}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": null}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u", "b": "u2"}}, "msg": {"tool_calls": [{"id": "a"}], "_tool_call_uids": {"a": "live"}}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u1"}}, "msg": {"tool_calls": [{"id": "a"}], "_tool_call_uids": {"z": "keep"}}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": "{\"a\":\"u1\"}"}, "msg": {"tool_calls": [{"id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": "bad"}, "msg": {"tool_calls": [{"id": "a"}]}}, "io": {"logger.warning": [null]}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {}, "msg": {"tool_calls": [{"id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": null, "msg": {}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": [1], "msg": {}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": "s", "msg": {}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": {"tool_calls": [{"call_id": "x|y", "id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"x": "u"}}, "msg": {"tool_calls": [{"call_id": "x|y"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": {"tool_calls": ["a", null, 5]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"": "u", "a": "v"}}, "msg": {"tool_calls": [{"id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": ["u1", "u2"]}}, "msg": {"tool_calls": [{"id": "a"}, {"id": "a"}]}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": "bad"}, "msg": {"tool_calls": [{"id": "a"}]}}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "RuntimeError", "message": "log boom"}}]}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": {"tool_calls": {"__tuple__": true, "v": [{"id": "a"}]}}}}}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": "bad"}, "msg": {"tool_calls": [{"id": "a"}]}}}, "fail_closed": true}
-{"func": "_fill_missing_tool_call_uids", "in": {"args": {"row": {"tool_call_uids": {"a": "u"}}, "msg": {"tool_calls": [{"id": "a"}], "_tool_call_uids": "not-dict"}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": {}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "", "tool_call_uids": {}, "tool_call_uid": ""}, "msg": {"x": 1}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": {"_tool_call_uids": {"a": ["u1", "u2"]}}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": {"_tool_call_uids": {"a": ["other"]}}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": null, "tool_call_uids": {"a": "u"}, "tool_call_uid": null}, "msg": {"_tool_call_uids": "not-dict"}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t"}, "msg": {}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": "bad", "tool_call_uid": "t"}, "msg": {}}, "io": {"logger.warning": [null]}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m"}, "msg": {}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": null}, "msg": {}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": null}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "", "tool_call_uids": {"a": "u"}, "tool_call_uid": ""}, "msg": null}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": {"message_uid": "old", "_tool_call_uids": {"z": "keep"}, "_tool_call_uid": "oldt"}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": "{\"a\":\"u\"}", "tool_call_uid": "t"}, "msg": {}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": 5}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u1"}, "tool_call_uid": "t"}, "msg": {"_tool_call_uids": {"a": ["u1", "u2"], "b": "keep"}}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": "bad", "tool_call_uid": "t"}, "msg": {}}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "SystemExit", "message": "log exit"}}]}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": 0, "tool_call_uids": 0, "tool_call_uid": 0}, "msg": {"k": "v"}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u", "b": "v"}, "tool_call_uid": "t"}, "msg": {"_tool_call_uids": {"a": ["u"]}}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t"}, "msg": {"_tool_call_uids": {}}}}}
-{"func": "_restore_row_identity", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": "bad", "tool_call_uid": "t"}, "msg": {}}}, "fail_closed": true}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": {}}, "io": {"uid_list": [["x", "y"]]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": []}, "msg": {}}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t", "absorbed_message_uids": "[\"x\",\"x\",\"y\"]"}, "msg": {}}, "io": {"uid_list": [["x", "y"]]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t", "absorbed_message_uids": "bad"}, "msg": {}}, "io": {"logger.warning": [null], "uid_list": [[]]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t"}, "msg": {}}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": null}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": {}}, "io": {"uid_list": [{"__script__": true, "raise": {"type": "RuntimeError", "message": "uid boom"}}]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t", "absorbed_message_uids": null}, "msg": {}}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "", "tool_call_uids": {}, "tool_call_uid": "", "absorbed_message_uids": ["x"]}, "msg": {"_absorbed_message_uids": ["old"]}}, "io": {"uid_list": [["x"]]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": {"message_uid": "old"}}, "io": {"uid_list": [["x", "y"]]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": {}}}, "fail_closed": true}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {"a": "u"}, "tool_call_uid": "t", "absorbed_message_uids": ["x", "y"]}, "msg": {}}, "io": {"uid_list": [{"__script__": true, "raise": {"type": "KeyboardInterrupt", "message": "kb"}}]}}}
-{"func": "_restore_identity_columns", "in": {"args": {"row": {"message_uid": "m", "tool_call_uids": {}, "tool_call_uid": "t", "absorbed_message_uids": "[\"\\u0001\"]"}, "msg": {}}, "io": {"uid_list": [["\u0001"]]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "user", "tool_calls": null, "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}, {"id": "b"}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": null, "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "[{\"id\":\"a\"}]", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "bad", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": ""}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}, {"id": ""}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"call_id": "x|y"}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": 5, "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [1], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "5", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "5.0", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "true", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "\"ab\"", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "{\"a\":1}", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "0", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "null", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": null}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}]}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}], "timestamp": 1}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}], "timestamp": 1, "tool_call_id": "t"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}], "timestamp": {"__float__": true, "v": 1.5}, "tool_call_id": null, "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "bad", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}, "fail_closed": true}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "bad", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "SystemExit", "message": "log exit"}}]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "  a  "}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "|lead"}], "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}, "io": {"logger.warning": [null]}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": 0, "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "[{\"id\":\"a\"},{\"call_id\":\"b|c\",\"id\":\"d\"}]", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "[null,5,\"x\"]", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "[\"a\"]", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": "1e2", "timestamp": 100, "tool_call_id": "t", "tool_name": "f"}}}}
-{"func": "_stable_tool_key", "in": {"args": {"row": {"role": "assistant", "tool_calls": [{"id": "a"}], "timestamp": 0, "tool_call_id": "", "tool_name": ""}}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "[1,2]", "fallback": [], "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "bad", "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": 5, "fallback": {}, "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": null, "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "{\"a\":1}", "fallback": {}, "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "5.0", "fallback": [], "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "", "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "bad", "fallback": [], "warning": "w"}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "RuntimeError", "message": "log boom"}}]}}}
-{"func": "_json_or", "in": {"args": {"raw": "bad", "fallback": [], "warning": "w"}}, "fail_closed": true}
-{"func": "_json_or", "in": {"args": {"raw": "null", "fallback": [1], "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": [1], "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "  {\"a\": [1, 2.5, \"x\"]}  ", "fallback": {}, "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "01", "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "\"\\u0041\"", "fallback": [], "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "[1,]", "fallback": [], "warning": "w"}, "io": {"logger.warning": [null]}}}
-{"func": "_json_or", "in": {"args": {"raw": "bad", "fallback": [], "warning": "w"}, "io": {"logger.warning": [{"__script__": true, "raise": {"type": "KeyboardInterrupt", "message": "kb"}}]}}}
-{"func": "_json_or", "in": {"args": {"raw": "{\"a\":1,\"a\":2}", "fallback": {}, "warning": "w"}}}
-{"func": "_json_or", "in": {"args": {"raw": "\"\\ud83d\\ude00\"", "fallback": [], "warning": "w"}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": "a"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "b"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "x|y", "id": "z"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": "  c  "}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": ""}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "|lead"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "  ", "id": "d"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": null}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": "str"}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": 5}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": [1]}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": 5}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": "a|b|c"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": " |x"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "\u001ca\u001c"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": "a| "}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"id": " | "}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"__tuple__": true, "v": [1]}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": null, "id": "e"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"call_id": "a|", "id": "z"}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": {"__float__": true, "v": 1.5}}}}
-{"func": "coalesce_tool_call_id", "in": {"args": {"tc": true}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"_tool_call_uids":{"a":"u"},"tool_call_uids":{"b":"v"}},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"a":"u"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"tool_call_uids":{"b":"v"}},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"b":"v"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"_tool_call_uids":null,"tool_call_uids":"col"},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"tool_call_uids":null},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":null,"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":5,"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'int' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":"abc","live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"AttributeError","message":"'str' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":[1],"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"AttributeError","message":"'list' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"__tuple__":true,"v":[1]},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"AttributeError","message":"'tuple' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"__float__":true,"v":1.5},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'float' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":true,"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'bool' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"_tool_call_uids":""},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"_live_or_column","in":{"args":{"msg":{"_tool_call_uids":[],"tool_call_uids":["x"]},"live_key":"_tool_call_uids","column":"tool_call_uids"}},"out":{"ret":[],"trace":[],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":["a","b","a","","c",5,null]},"io":{"uid_list":[["a","b","c"]]}},"out":{"ret":["a","b","c"],"trace":[{"name":"uid_list","args":{"value":["a","b","a","","c",5,null]},"ret":["a","b","c"]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":[]},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":null},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":null},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":5},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":5},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":{"__tuple__":true,"v":["a","b"]}},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":{"__tuple__":true,"v":["a","b"]}},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":{"a":1}},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":{"a":1}},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"[\"a\",\"b\",\"a\"]"},"io":{"uid_list":[["a","b"]]}},"out":{"ret":["a","b"],"trace":[{"name":"uid_list","args":{"value":["a","b","a"]},"ret":["a","b"]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"[1,2]"},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":[1,2]},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"bad json"},"io":{"logger.warning":[null],"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a message uid list, falling back to []"},"ret":null},{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"{\"a\":1}"},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":{"a":1}},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":""},"io":{"logger.warning":[null],"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a message uid list, falling back to []"},"ret":null},{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"null"},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":null},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"5"},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":5},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"5.0"},"io":{"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"uid_list","args":{"value":{"__float__":true,"v":5}},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":["a"]}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"},"trace":[{"name":"uid_list","args":{"value":["a"]},"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"}}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":["a"]},"io":{"uid_list":[{"__script__":true,"raise":{"type":"RuntimeError","message":"uid boom"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"uid boom"},"trace":[{"name":"uid_list","args":{"value":["a"]},"ret":{"__raise__":"RuntimeError","message":"uid boom"}}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":["a"]},"io":{"uid_list":[{"__script__":true,"raise":{"type":"SystemExit","message":"bye"}}]}},"out":{"ret":{"__raise__":"SystemExit","message":"bye"},"trace":[{"name":"uid_list","args":{"value":["a"]},"ret":{"__raise__":"SystemExit","message":"bye"}}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"[\"a\\u0001b\"]"},"io":{"uid_list":[["a\u0001b"]]}},"out":{"ret":["a\u0001b"],"trace":[{"name":"uid_list","args":{"value":["a\u0001b"]},"ret":["a\u0001b"]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"  [\"a\"]  "},"io":{"uid_list":[["a"]]}},"out":{"ret":["a"],"trace":[{"name":"uid_list","args":{"value":["a"]},"ret":["a"]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"\u000b5"},"io":{"logger.warning":[null],"uid_list":[[]]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a message uid list, falling back to []"},"ret":null},{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":"[\"x\", \"x\", \"x\"]"},"io":{"uid_list":[["x"]]}},"out":{"ret":["x"],"trace":[{"name":"uid_list","args":{"value":["x","x","x"]},"ret":["x"]}],"state":{}}}
+{"func":"_uid_list","in":{"args":{"value":[true,"t"]},"io":{"uid_list":[["t"]]}},"out":{"ret":["t"],"trace":[{"name":"uid_list","args":{"value":[true,"t"]},"ret":["t"]}],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":{"a":"u1","b":["u2","u3"],"c":"","d":[],"e":[1],"f":["x",""],"g":5,"h":true,"i":{},"j":null,"":"u"}}},"out":{"ret":{"a":"u1","b":["u2","u3"]},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":{}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":null}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":[1]}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":5}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":{"__tuple__":true,"v":["a"]}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\":\"u1\",\"b\":[\"u2\"]}"}},"out":{"ret":{"a":"u1","b":["u2"]},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"bad"},"io":{"logger.warning":[null]}},"out":{"ret":{},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":null}],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"[1]"}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\":5,\"b\":\"u\"}"}},"out":{"ret":{"b":"u"},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\":[\"u\",\"u\"]}"}},"out":{"ret":{"a":["u","u"]},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":{"a":{"__tuple__":true,"v":["u"]}}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"bad"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"bad"},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"ValueError","message":"log boom"}}]}},"out":{"ret":{"__raise__":"ValueError","message":"log boom"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"ValueError","message":"log boom"}}],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\":\"u\",\"a\":\"v\"}"}},"out":{"ret":{"a":"v"},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"\": \"u\", \"a\": \"v\"}"}},"out":{"ret":{"a":"v"},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\": []}"}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\": [\"x\", 5]}"}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\": \"u\", \"b\": {\"c\": \"v\"}}"}},"out":{"ret":{"a":"u"},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":"{\"a\": false}"}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_uid_map","in":{"args":{"value":{"a":"u","b":["v"],"c":[null]}}},"out":{"ret":{"a":"u","b":["v"]},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"_tool_call_uids":{"a":"u"}}}},"out":{"ret":{"a":"u"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"tool_call_uids":{"b":"v"}}}},"out":{"ret":{"b":"v"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"_tool_call_uids":"bad","tool_call_uids":{"x":"y"}}},"io":{"logger.warning":[null]}},"out":{"ret":{},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":null}],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"_tool_call_uids":null}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"_tool_call_uids":"{\"a\":\"u\"}"}}},"out":{"ret":{"a":"u"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":"s"}},"out":{"ret":{"__raise__":"AttributeError","message":"'str' object has no attribute 'get'"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_map","in":{"args":{"msg":{"_tool_call_uids":{"a":""},"tool_call_uids":{"b":"v"}}}},"out":{"ret":{},"trace":[],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["u1","u2"]}},"io":{"uid_list":[["u1","u2"]]}},"out":{"ret":"[\"u1\", \"u2\"]","trace":[{"name":"uid_list","args":{"value":["u1","u2"]},"ret":["u1","u2"]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"absorbed_message_uids":["u3"]}},"io":{"uid_list":[["u3"]]}},"out":{"ret":"[\"u3\"]","trace":[{"name":"uid_list","args":{"value":["u3"]},"ret":["u3"]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{}},"io":{"uid_list":[[]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":null},"ret":[]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":[]}},"io":{"uid_list":[[]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":"[\"u1\",\"u1\",\"u2\"]"}},"io":{"uid_list":[["u1","u2"]]}},"out":{"ret":"[\"u1\", \"u2\"]","trace":[{"name":"uid_list","args":{"value":["u1","u1","u2"]},"ret":["u1","u2"]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":"bad"}},"io":{"logger.warning":[null],"uid_list":[[]]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a message uid list, falling back to []"},"ret":null},{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["a\u0001b","c\"d","e\\f"]}},"io":{"uid_list":[["a\u0001b","c\"d","e\\f"]]}},"out":{"ret":"[\"a\\u0001b\", \"c\\\"d\", \"e\\\\f\"]","trace":[{"name":"uid_list","args":{"value":["a\u0001b","c\"d","e\\f"]},"ret":["a\u0001b","c\"d","e\\f"]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["u"]}},"io":{"uid_list":[{"__script__":true,"raise":{"type":"RuntimeError","message":"uid boom"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"uid boom"},"trace":[{"name":"uid_list","args":{"value":["u"]},"ret":{"__raise__":"RuntimeError","message":"uid boom"}}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["x"],"absorbed_message_uids":["y"]}},"io":{"uid_list":[["x"]]}},"out":{"ret":"[\"x\"]","trace":[{"name":"uid_list","args":{"value":["x"]},"ret":["x"]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":"[\"\\u007f\"]"}},"io":{"uid_list":[[""]]}},"out":{"ret":"[\"\\u007f\"]","trace":[{"name":"uid_list","args":{"value":[""]},"ret":[""]}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["u"]}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"},"trace":[{"name":"uid_list","args":{"value":["u"]},"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"}}],"state":{}}}
+{"func":"_absorbed_uids_json","in":{"args":{"msg":{"_absorbed_message_uids":["\t\n\r\b\f"]}},"io":{"uid_list":[["\t\n\r\b\f"]]}},"out":{"ret":"[\"\\t\\n\\r\\b\\f\"]","trace":[{"name":"uid_list","args":{"value":["\t\n\r\b\f"]},"ret":["\t\n\r\b\f"]}],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"b":"u2","a":"u1"}}}},"out":{"ret":"{\"a\": \"u1\", \"b\": \"u2\"}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"a":["u1","u2"]}}}},"out":{"ret":"{\"a\": [\"u1\", \"u2\"]}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{}}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"a":"","b":"u"}}}},"out":{"ret":"{\"b\": \"u\"}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"tool_call_uids":"{\"z\":\"u9\",\"A\":\"u0\"}"}}},"out":{"ret":"{\"A\": \"u0\", \"z\": \"u9\"}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":"bad"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":null}],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"a":"x\u0001y"}}}},"out":{"ret":"{\"a\": \"x\\u0001y\"}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"B":"u","a":"v","A":"w"}}}},"out":{"ret":"{\"A\": \"w\", \"B\": \"u\", \"a\": \"v\"}","trace":[],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":"bad"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{}}}
+{"func":"_tool_call_uids_json","in":{"args":{"msg":{"_tool_call_uids":{"a":["x\"y","z\\w"]}}}},"out":{"ret":"{\"a\": [\"x\\\"y\", \"z\\\\w\"]}","trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":"u"}}},"out":{"ret":"u","trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"tool_call_uid":"v"}}},"out":{"ret":"v","trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":""}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":5}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":null}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"argument of type 'NoneType' is not a container or iterable"},"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":"u","tool_call_uid":"v"}}},"out":{"ret":"u","trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":["u"]}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_tool_call_uid_or_none","in":{"args":{"msg":{"_tool_call_uid":true}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1","u2"],"stored_uid":"u1"}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1","u2"],"stored_uid":["u1","u2"]}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1"],"stored_uid":["u1","u2"]}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u2"],"stored_uid":"u1"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":"u1","stored_uid":"u1"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":null,"stored_uid":"u1"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":{"__tuple__":true,"v":["u1"]},"stored_uid":"u1"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1","u2"],"stored_uid":[]}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[],"stored_uid":"u1"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[1,2],"stored_uid":{"__float__":true,"v":1}}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[true],"stored_uid":1}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1","u2"],"stored_uid":null}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[null],"stored_uid":null}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[{"a":1}],"stored_uid":{"a":1}}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[[1]],"stored_uid":{"__tuple__":true,"v":[1]}}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1","u2","u3"],"stored_uid":["u1","u2"]}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[{"__float__":true,"v":1.5}],"stored_uid":{"__float__":true,"v":1.5}}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":{"a":1},"stored_uid":"a"}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":[],"stored_uid":[]}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_live_extends","in":{"args":{"live_uid":["u1"],"stored_uid":{"__tuple__":true,"v":["u1"]}}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u1","b":"u2"}},"msg":{"tool_calls":[{"id":"a"},{"id":"b"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"},{"id":"b"}],"_tool_call_uids":{"a":"u1","b":"u2"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{}},"msg":{"tool_calls":[{"id":"a"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":null},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":{"tool_calls":"not-list"}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":"not-list"}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":null}},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{"msg":null}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u","b":"u2"}},"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"a":"live"}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"a":"live"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u1"}},"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"z":"keep"}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"z":"keep","a":"u1"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":"{\"a\":\"u1\"}"},"msg":{"tool_calls":[{"id":"a"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"a":"u1"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":"bad"},"msg":{"tool_calls":[{"id":"a"}]}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":null}],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{},"msg":{"tool_calls":[{"id":"a"}]}}},"out":{"ret":{"__raise__":"KeyError","message":"'tool_call_uids'"},"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":null,"msg":{}}},"out":{"ret":{"__raise__":"TypeError","message":"'NoneType' object is not subscriptable"},"trace":[],"state":{"msg":{}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":[1],"msg":{}}},"out":{"ret":{"__raise__":"TypeError","message":"list indices must be integers or slices, not str"},"trace":[],"state":{"msg":{}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":"s","msg":{}}},"out":{"ret":{"__raise__":"TypeError","message":"string indices must be integers, not 'str'"},"trace":[],"state":{"msg":{}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":{"tool_calls":[{"call_id":"x|y","id":"a"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"call_id":"x|y","id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"x":"u"}},"msg":{"tool_calls":[{"call_id":"x|y"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"call_id":"x|y"}],"_tool_call_uids":{"x":"u"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":{"tool_calls":["a",null,5]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":["a",null,5]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"":"u","a":"v"}},"msg":{"tool_calls":[{"id":"a"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"a":"v"}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":["u1","u2"]}},"msg":{"tool_calls":[{"id":"a"},{"id":"a"}]}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"},{"id":"a"}],"_tool_call_uids":{"a":["u1","u2"]}}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":"bad"},"msg":{"tool_calls":[{"id":"a"}]}},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"RuntimeError","message":"log boom"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"log boom"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"RuntimeError","message":"log boom"}}],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":{"tool_calls":{"__tuple__":true,"v":[{"id":"a"}]}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":"bad"},"msg":{"tool_calls":[{"id":"a"}]}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{"msg":{"tool_calls":[{"id":"a"}]}}}}
+{"func":"_fill_missing_tool_call_uids","in":{"args":{"row":{"tool_call_uids":{"a":"u"}},"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":"not-dict"}}},"out":{"ret":null,"trace":[],"state":{"msg":{"tool_calls":[{"id":"a"}],"_tool_call_uids":{"a":"u"}}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u1"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"","tool_call_uids":{},"tool_call_uid":""},"msg":{"x":1}}},"out":{"ret":null,"trace":[],"state":{"msg":{"x":1}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":{"_tool_call_uids":{"a":["u1","u2"]}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":["u1","u2"]},"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":{"_tool_call_uids":{"a":["other"]}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":"u1"},"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":null,"tool_call_uids":{"a":"u"},"tool_call_uid":null},"msg":{"_tool_call_uids":"not-dict"}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":"u"}}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t"},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":"bad","tool_call_uid":"t"},"msg":{}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":null}],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m"},"msg":{}}},"out":{"ret":{"__raise__":"KeyError","message":"'tool_call_uids'"},"trace":[],"state":{"msg":{"message_uid":"m"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":null},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"}}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"'NoneType' object does not support item assignment"},"trace":[],"state":{"msg":null}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"","tool_call_uids":{"a":"u"},"tool_call_uid":""},"msg":null}},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"trace":[],"state":{"msg":null}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":{"message_uid":"old","_tool_call_uids":{"z":"keep"},"_tool_call_uid":"oldt"}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"z":"keep","a":"u1"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":"{\"a\":\"u\"}","tool_call_uid":"t"},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":5}},"out":{"ret":{"__raise__":"TypeError","message":"'int' object does not support item assignment"},"trace":[],"state":{"msg":5}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u1"},"tool_call_uid":"t"},"msg":{"_tool_call_uids":{"a":["u1","u2"],"b":"keep"}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":["u1","u2"],"b":"keep"},"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":"bad","tool_call_uid":"t"},"msg":{}},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"SystemExit","message":"log exit"}}]}},"out":{"ret":{"__raise__":"SystemExit","message":"log exit"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"SystemExit","message":"log exit"}}],"state":{"msg":{"message_uid":"m"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":0,"tool_call_uids":0,"tool_call_uid":0},"msg":{"k":"v"}}},"out":{"ret":null,"trace":[],"state":{"msg":{"k":"v"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u","b":"v"},"tool_call_uid":"t"},"msg":{"_tool_call_uids":{"a":["u"]}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":["u"],"b":"v"},"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t"},"msg":{"_tool_call_uids":{}}}},"out":{"ret":null,"trace":[],"state":{"msg":{"_tool_call_uids":{"a":"u"},"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_row_identity","in":{"args":{"row":{"message_uid":"m","tool_call_uids":"bad","tool_call_uid":"t"},"msg":{}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a tool-call uid map, falling back to {}"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{"msg":{"message_uid":"m"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":{}},"io":{"uid_list":[["x","y"]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":["x","y"]},"ret":["x","y"]}],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t","_absorbed_message_uids":["x","y"]}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":[]},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t","absorbed_message_uids":"[\"x\",\"x\",\"y\"]"},"msg":{}},"io":{"uid_list":[["x","y"]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":["x","x","y"]},"ret":["x","y"]}],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t","_absorbed_message_uids":["x","y"]}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t","absorbed_message_uids":"bad"},"msg":{}},"io":{"logger.warning":[null],"uid_list":[[]]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize a message uid list, falling back to []"},"ret":null},{"name":"uid_list","args":{"value":[]},"ret":[]}],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t"},"msg":{}}},"out":{"ret":{"__raise__":"KeyError","message":"'absorbed_message_uids'"},"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":null}},"out":{"ret":{"__raise__":"TypeError","message":"'NoneType' object does not support item assignment"},"trace":[],"state":{"msg":null}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":{}},"io":{"uid_list":[{"__script__":true,"raise":{"type":"RuntimeError","message":"uid boom"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"uid boom"},"trace":[{"name":"uid_list","args":{"value":["x","y"]},"ret":{"__raise__":"RuntimeError","message":"uid boom"}}],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t","absorbed_message_uids":null},"msg":{}}},"out":{"ret":null,"trace":[],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"","tool_call_uids":{},"tool_call_uid":"","absorbed_message_uids":["x"]},"msg":{"_absorbed_message_uids":["old"]}},"io":{"uid_list":[["x"]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":["x"]},"ret":["x"]}],"state":{"msg":{"_absorbed_message_uids":["x"]}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":{"message_uid":"old"}},"io":{"uid_list":[["x","y"]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":["x","y"]},"ret":["x","y"]}],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t","_absorbed_message_uids":["x","y"]}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":{}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"},"trace":[{"name":"uid_list","args":{"value":["x","y"]},"ret":{"__raise__":"RuntimeError","message":"no script for uid_list"}}],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{"a":"u"},"tool_call_uid":"t","absorbed_message_uids":["x","y"]},"msg":{}},"io":{"uid_list":[{"__script__":true,"raise":{"type":"KeyboardInterrupt","message":"kb"}}]}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"kb"},"trace":[{"name":"uid_list","args":{"value":["x","y"]},"ret":{"__raise__":"KeyboardInterrupt","message":"kb"}}],"state":{"msg":{"message_uid":"m","_tool_call_uids":{"a":"u"},"_tool_call_uid":"t"}}}}
+{"func":"_restore_identity_columns","in":{"args":{"row":{"message_uid":"m","tool_call_uids":{},"tool_call_uid":"t","absorbed_message_uids":"[\"\\u0001\"]"},"msg":{}},"io":{"uid_list":[["\u0001"]]}},"out":{"ret":null,"trace":[{"name":"uid_list","args":{"value":["\u0001"]},"ret":["\u0001"]}],"state":{"msg":{"message_uid":"m","_tool_call_uid":"t","_absorbed_message_uids":["\u0001"]}}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"user","tool_calls":null,"timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"},{"id":"b"}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[],"timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":null,"timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"[{\"id\":\"a\"}]","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":["assistant",null,100,"t",["a"],"f"],"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"bad","timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":""}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"},{"id":""}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"call_id":"x|y"}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":5,"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[1],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"5","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":{"__raise__":"TypeError","message":"'int' object is not iterable"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"5.0","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":{"__raise__":"TypeError","message":"'float' object is not iterable"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"true","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":{"__raise__":"TypeError","message":"'bool' object is not iterable"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"\"ab\"","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"{\"a\":1}","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"0","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"null","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant"}}},"out":{"ret":{"__raise__":"KeyError","message":"'tool_calls'"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{}}},"out":{"ret":{"__raise__":"KeyError","message":"'role'"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":null}},"out":{"ret":{"__raise__":"TypeError","message":"'NoneType' object is not subscriptable"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"}]}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"}],"timestamp":1}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"}],"timestamp":1,"tool_call_id":"t"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"}],"timestamp":{"__float__":true,"v":1.5},"tool_call_id":null,"tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"bad","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"bad","timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"SystemExit","message":"log exit"}}]}},"out":{"ret":{"__raise__":"SystemExit","message":"log exit"},"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":{"__raise__":"SystemExit","message":"log exit"}}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"  a  "}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"|lead"}],"timestamp":100,"tool_call_id":"t","tool_name":"f"}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":0,"timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"[{\"id\":\"a\"},{\"call_id\":\"b|c\",\"id\":\"d\"}]","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":["assistant",null,100,"t",["a","b"],"f"],"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"[null,5,\"x\"]","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"[\"a\"]","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":"1e2","timestamp":100,"tool_call_id":"t","tool_name":"f"}}},"out":{"ret":{"__raise__":"TypeError","message":"'float' object is not iterable"},"trace":[],"state":{}}}
+{"func":"_stable_tool_key","in":{"args":{"row":{"role":"assistant","tool_calls":[{"id":"a"}],"timestamp":0,"tool_call_id":"","tool_name":""}},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"message":"Failed to deserialize tool_calls, falling back to []"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"[1,2]","fallback":[],"warning":"w"}},"out":{"ret":[1,2],"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"bad","fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":5,"fallback":{},"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":{},"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":null,"fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"{\"a\":1}","fallback":{},"warning":"w"}},"out":{"ret":{"a":1},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"5.0","fallback":[],"warning":"w"}},"out":{"ret":5,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"","fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"bad","fallback":[],"warning":"w"},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"RuntimeError","message":"log boom"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"log boom"},"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":{"__raise__":"RuntimeError","message":"log boom"}}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"bad","fallback":[],"warning":"w"}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"},"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":{"__raise__":"RuntimeError","message":"no script for logger.warning"}}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"null","fallback":[1],"warning":"w"}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":[1],"fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"  {\"a\": [1, 2.5, \"x\"]}  ","fallback":{},"warning":"w"}},"out":{"ret":{"a":[1,2.5,"x"]},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"01","fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"\"\\u0041\"","fallback":[],"warning":"w"}},"out":{"ret":"A","trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"[1,]","fallback":[],"warning":"w"},"io":{"logger.warning":[null]}},"out":{"ret":[],"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":null}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"bad","fallback":[],"warning":"w"},"io":{"logger.warning":[{"__script__":true,"raise":{"type":"KeyboardInterrupt","message":"kb"}}]}},"out":{"ret":{"__raise__":"KeyboardInterrupt","message":"kb"},"trace":[{"name":"logger.warning","args":{"message":"w"},"ret":{"__raise__":"KeyboardInterrupt","message":"kb"}}],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"{\"a\":1,\"a\":2}","fallback":{},"warning":"w"}},"out":{"ret":{"a":2},"trace":[],"state":{}}}
+{"func":"_json_or","in":{"args":{"raw":"\"\\ud83d\\ude00\"","fallback":[],"warning":"w"}},"out":{"ret":"😀","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":"a"}}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"b"}}},"out":{"ret":"b","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"x|y","id":"z"}}},"out":{"ret":"x","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":"  c  "}}},"out":{"ret":"c","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":""}}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"|lead"}}},"out":{"ret":"|lead","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"  ","id":"d"}}},"out":{"ret":"d","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":null}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":"str"}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":5}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":[1]}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":5}}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":"a|b|c"}}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":" |x"}}},"out":{"ret":"|x","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{}}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"\u001ca\u001c"}}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":"a| "}}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"id":" | "}}},"out":{"ret":"|","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"__tuple__":true,"v":[1]}}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":null,"id":"e"}}},"out":{"ret":"e","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"call_id":"a|","id":"z"}}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":{"__float__":true,"v":1.5}}},"out":{"ret":"","trace":[],"state":{}}}
+{"func":"coalesce_tool_call_id","in":{"args":{"tc":true}},"out":{"ret":"","trace":[],"state":{}}}

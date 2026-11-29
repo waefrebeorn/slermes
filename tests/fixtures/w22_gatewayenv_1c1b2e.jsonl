@@ -1,19 +1,19 @@
-{"case":"enable","func":"enable"}
-{"case":"authz","func":"authz"}
-{"case":"overrides","func":"overrides"}
-{"case":"fallback-env-missing","func":"fallback"}
-{"case":"fallback-env-empty-object","func":"fallback","env":{}}
-{"case":"fallback-empty-string","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":""}}
-{"case":"fallback-blank","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":" "}}
-{"case":"fallback-single","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":"10.0.0.1"}}
-{"case":"fallback-pair","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":"10.0.0.1,10.0.0.2"}}
-{"case":"fallback-padded","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":" 10.0.0.1 , 10.0.0.2 , "}}
-{"case":"fallback-holes","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":"a,,b"}}
-{"case":"fallback-leading-trailing-comma","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":",10.0.0.1,"}}
-{"case":"fallback-only-separators","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":" , , "}}
-{"case":"fallback-value-number","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":7}}
-{"case":"fallback-value-null","func":"fallback","env":{"TELEGRAM_FALLBACK_IPS":null}}
-{"case":"fallback-env-string","func":"fallback","env":"TELEGRAM_FALLBACK_IPS"}
-{"case":"fallback-other-key","func":"fallback","env":{"TELEGRAM_HOME_CHANNEL":"-100123"}}
-{"case":"fallback-env-array","func":"fallback","env":["10.0.0.1"]}
-{"case":"extra-key-echo","func":"overrides","note":"echoed"}
+{"func":"enable","out":["TELEGRAM_BOT_TOKEN"],"case":"enable"}
+{"func":"authz","out":{"allowed_users_env":"TELEGRAM_ALLOWED_USERS","allow_all_env":"TELEGRAM_ALLOW_ALL_USERS","allow_bots_env":"TELEGRAM_ALLOW_BOTS","group_allowed_chats_env":"TELEGRAM_GROUP_ALLOWED_CHATS","allowlist_suppresses_pairing":true},"case":"authz"}
+{"func":"overrides","out":[{"kind":"cred","platform":"telegram","creds":[["TELEGRAM_BOT_TOKEN"]],"token":"TELEGRAM_BOT_TOKEN"},{"kind":"reply_mode","platform":"telegram","env":"TELEGRAM_REPLY_TO_MODE"},{"kind":"callable","name":"_fallback_ips"},{"kind":"home","platform":"telegram","env_base":"TELEGRAM_HOME_CHANNEL","strip":false}],"case":"overrides"}
+{"func":"fallback","out":null,"case":"fallback-env-missing"}
+{"func":"fallback","out":null,"case":"fallback-env-empty-object","env":{}}
+{"func":"fallback","out":null,"case":"fallback-empty-string","env":{"TELEGRAM_FALLBACK_IPS":""}}
+{"func":"fallback","out":{"fallback_ips":[]},"case":"fallback-blank","env":{"TELEGRAM_FALLBACK_IPS":" "}}
+{"func":"fallback","out":{"fallback_ips":["10.0.0.1"]},"case":"fallback-single","env":{"TELEGRAM_FALLBACK_IPS":"10.0.0.1"}}
+{"func":"fallback","out":{"fallback_ips":["10.0.0.1","10.0.0.2"]},"case":"fallback-pair","env":{"TELEGRAM_FALLBACK_IPS":"10.0.0.1,10.0.0.2"}}
+{"func":"fallback","out":{"fallback_ips":["10.0.0.1","10.0.0.2"]},"case":"fallback-padded","env":{"TELEGRAM_FALLBACK_IPS":" 10.0.0.1 , 10.0.0.2 , "}}
+{"func":"fallback","out":{"fallback_ips":["a","b"]},"case":"fallback-holes","env":{"TELEGRAM_FALLBACK_IPS":"a,,b"}}
+{"func":"fallback","out":{"fallback_ips":["10.0.0.1"]},"case":"fallback-leading-trailing-comma","env":{"TELEGRAM_FALLBACK_IPS":",10.0.0.1,"}}
+{"func":"fallback","out":{"fallback_ips":[]},"case":"fallback-only-separators","env":{"TELEGRAM_FALLBACK_IPS":" , , "}}
+{"func":"fallback","out":null,"case":"fallback-value-number","env":{"TELEGRAM_FALLBACK_IPS":7}}
+{"func":"fallback","out":null,"case":"fallback-value-null","env":{"TELEGRAM_FALLBACK_IPS":null}}
+{"func":"fallback","out":null,"case":"fallback-env-string","env":"TELEGRAM_FALLBACK_IPS"}
+{"func":"fallback","out":null,"case":"fallback-other-key","env":{"TELEGRAM_HOME_CHANNEL":"-100123"}}
+{"func":"fallback","out":null,"case":"fallback-env-array","env":["10.0.0.1"]}
+{"func":"overrides","out":[{"kind":"cred","platform":"telegram","creds":[["TELEGRAM_BOT_TOKEN"]],"token":"TELEGRAM_BOT_TOKEN"},{"kind":"reply_mode","platform":"telegram","env":"TELEGRAM_REPLY_TO_MODE"},{"kind":"callable","name":"_fallback_ips"},{"kind":"home","platform":"telegram","env_base":"TELEGRAM_HOME_CHANNEL","strip":false}],"case":"extra-key-echo","note":"echoed"}

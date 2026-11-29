@@ -69,6 +69,45 @@ def _sha(path: str) -> str:
     return h.hexdigest()[:16]
 
 
+
+_SANDBOX_CACHE = {}
+
+
+def _sandbox_env(area):
+    """Return an isolated env for areas whose oracle refuses to grade against the developer's real home.
+
+    Some oracles guard themselves: `HOME == SLERMES_HOME` and that directory exists, else exit 2 with
+    "HARNESS-ENV not isolated". That guard is right -- an area that reads the home directory must not be graded
+    against mine. But the HARNESS has to run in the same sandbox, otherwise C reads the real home and Python reads
+    the fake one and the difference shows up as a port divergence. Measured: 6 of wave 5's 8 "divergences" were
+    nothing but this guard firing, reported as `<no output>`.
+    """
+    key = area
+    if key in _SANDBOX_CACHE:
+        return _SANDBOX_CACHE[key]
+    orc = os.path.join(TESTS, "oracle_" + area + ".py")
+    need = False
+    try:
+        src = open(orc, encoding="utf-8", errors="replace").read()
+        # Two wordings seen so far: "HARNESS-ENV not isolated" (exit 2) and "needs SLERMES_HOME/HOME from the
+        # runner" (SystemExit). Keying on the first wording alone silently skipped the second, which then surfaced
+        # as `<no output>` -- a measuring-device fault dressed as a divergence. Any oracle that names SLERMES_HOME
+        # gets the sandbox; both sides then read the same home, which is harmless even if it did not need one.
+        need = "SLERMES_HOME" in src
+    except OSError:
+        need = False
+    env = None
+    if need:
+        home = os.path.join(getattr(bake, "BIN", os.path.join(TESTS, ".testbin")), "home", area)
+        os.makedirs(home, exist_ok=True)
+        env = dict(os.environ)
+        env["HOME"] = home
+        env["SLERMES_HOME"] = home
+        env["USERPROFILE"] = home
+    _SANDBOX_CACHE[key] = env
+    return env
+
+
 def fingerprint(area: str) -> str:
     """Everything the verdict depends on. A change to ANY of these must invalidate the cached verdict."""
     parts = [area, _sha(os.path.join(FX, area + ".jsonl")),
@@ -140,7 +179,10 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"], rec["reason"] = "BUILD_FAIL", why[:160]
         return rec
     t0 = time.time()
-    out = subprocess.run([exe], input=cases, capture_output=True)
+    _env = _sandbox_env(area)
+    if _env:
+        rec["env"] = "sandbox"
+    out = subprocess.run([exe], input=cases, capture_output=True, env=_env)
     rec["secs"]["run"] = round(time.time() - t0, 2)
     if out.returncode != 0 or not out.stdout.strip():
         rec["verdict"], rec["reason"] = "BUILD_FAIL", f"harness produced nothing (rc={out.returncode})"
@@ -155,7 +197,7 @@ def run_area(area: str, write: bool) -> dict:
     _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
     _writable = write
     if write and os.path.isfile(_grade_first):
-        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True)
+        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True, env=_env)
         _writable = _probe.returncode == 0
         if not _writable:
             rec["write_refused"] = "run grades red; fixture left untouched"
@@ -167,7 +209,7 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"], rec["reason"] = "UNMEASURABLE", "no oracle"
         return rec
     t0 = time.time()
-    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True)
+    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
     tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
     # Graders print the DIVERGENCE to stderr and only a count to stdout. Reading stdout alone reduced every red to

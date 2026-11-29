@@ -1,35 +1,35 @@
-{"case": "pattern_depth_1", "func": "pattern_source", "depth": 1}
-{"case": "pattern_depth_2", "func": "pattern_source", "depth": 2}
-{"case": "pattern_depth_3", "func": "pattern_source", "depth": 3}
-{"case": "pattern_depth_4", "func": "pattern_source", "depth": 4}
-{"case": "dotenv_hermes_home", "func": "dotenv", "text": "load_dotenv(HERMES_HOME + \"/.env\")"}
-{"case": "dotenv_nested_get_hermes_home", "func": "dotenv", "text": "dotenv_values(join(environ.get(\"HERMES_HOME\", expanduser(\"~/.hermes\")), \".env\"))"}
-{"case": "dotenv_plain_env_no_match", "func": "dotenv", "text": "load_dotenv(\".env\")"}
-{"case": "dotenv_quoted_segment", "func": "dotenv", "text": "load_dotenv(os.path.join(HOME, \".hermes\", \".env\"))"}
-{"case": "dotenv_comment_blanked", "func": "dotenv", "text": "                                   HERMES_HOME/.env"}
-{"case": "dotenv_dotted_name_no_match", "func": "dotenv", "text": "load_dotenv(foo.hermes.env)"}
-{"case": "dotenv_word_boundary_no_match", "func": "dotenv", "text": "my_load_dotenv(HERMES_HOME)"}
-{"case": "dotenv_empty_args", "func": "dotenv", "text": "dotenv_values( )"}
-{"case": "dotenv_newline_blocks", "func": "dotenv", "text": "load_dotenv(\n    HERMES_HOME)"}
-{"case": "dotenv_get_hermes_home", "func": "dotenv", "text": "load_dotenv(get_hermes_home())"}
-{"case": "dotenv_depth_four_matches", "func": "dotenv", "text": "load_dotenv(a(b(c(HERMES_HOME)))"}
-{"case": "dotenv_depth_five_blocked", "func": "dotenv", "text": "load_dotenv(a(b(c(d(HERMES_HOME)))))"}
-{"case": "dotenv_closed_before_name", "func": "dotenv", "text": "load_dotenv(read(x)) + HERMES_HOME"}
-{"case": "dotenv_backslash_segment", "func": "dotenv", "text": "load_dotenv(\".hermes\\\\.env\")"}
-{"case": "read_getenv", "func": "read_names", "line": "key = os.getenv(\"OPENROUTER_API_KEY\")"}
-{"case": "read_environ_get", "func": "read_names", "line": "k = os.environ.get( 'ANTHROPIC_API_KEY' , '')"}
-{"case": "read_environ_item", "func": "read_names", "line": "v = os.environ[\"HERMES_HOME\"]"}
-{"case": "read_two_on_one_line", "func": "read_names", "line": "a = getenv(\"A\") or getenv(\"B\")"}
-{"case": "read_bare_name_no_quote", "func": "read_names", "line": "getenv(name)"}
-{"case": "read_digit_start_no_match", "func": "read_names", "line": "getenv('1BAD')"}
-{"case": "read_inside_string_text", "func": "read_names", "line": "msg = \"call getenv('FAKE_KEY') first\""}
-{"case": "read_no_call", "func": "read_names", "line": "plain text with no reads"}
-{"case": "raise_provider_hit", "func": "raise", "findings": [{"pattern_id": "python_getenv_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["k=getenv(\"OPENROUTER_API_KEY\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": null}
-{"case": "raise_non_provider_stays", "func": "raise", "findings": [{"pattern_id": "python_getenv_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["k=getenv(\"MY_OWN_TOKEN\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": null}
-{"case": "raise_text_mask_skips", "func": "raise", "findings": [{"pattern_id": "python_environ_get_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["k=getenv(\"OPENROUTER_API_KEY\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": ["00100000000000000000000000000"]}
-{"case": "raise_code_mask_counts", "func": "raise", "findings": [{"pattern_id": "python_environ_get_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["k=getenv(\"OPENROUTER_API_KEY\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": ["00000000000000000000000000000"]}
-{"case": "raise_other_pattern_untouched", "func": "raise", "findings": [{"pattern_id": "hardcoded_api_key", "line": 1, "severity": "high", "description": "literal key"}], "lines": ["k=getenv(\"OPENROUTER_API_KEY\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": null}
-{"case": "raise_no_findings", "func": "raise", "findings": [], "lines": [], "providers": [], "in_text": null}
-{"case": "raise_mixed_findings", "func": "raise", "findings": [{"pattern_id": "python_getenv_secret", "line": 2, "severity": "low", "description": "d1"}, {"pattern_id": "python_environ_get_secret", "line": 1, "severity": "medium", "description": "d2"}], "lines": ["tok = os.environ.get(\"GEMINI_API_KEY\")", "own = os.getenv(\"SKILL_TOKEN\")"], "providers": ["GEMINI_API_KEY"], "in_text": null}
-{"case": "raise_second_match_is_first_named", "func": "raise", "findings": [{"pattern_id": "python_getenv_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["a = getenv(\"HOME_KEY\") + getenv(\"OPENROUTER_API_KEY\")"], "providers": ["OPENROUTER_API_KEY"], "in_text": null}
-{"case": "raise_lowercase_provider_not_matched", "func": "raise", "findings": [{"pattern_id": "python_getenv_secret", "line": 1, "severity": "medium", "description": "reads a secret env var"}], "lines": ["k=getenv(\"OPENROUTER_API_KEY\")"], "providers": ["openrouter_api_key"], "in_text": null}
+{"func":"pattern_source","out":{"closed":"\\([^()\\n]*\\)","open_prefix":"[^()\\n]*"},"case":"pattern_depth_1","depth":1}
+{"func":"pattern_source","out":{"closed":"\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)","open_prefix":"(?:[^()\\n]|\\([^()\\n]*\\))*(?:\\([^()\\n]*)?"},"case":"pattern_depth_2","depth":2}
+{"func":"pattern_source","out":{"closed":"\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\)","open_prefix":"(?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*(?:\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\([^()\\n]*)?)?"},"case":"pattern_depth_3","depth":3}
+{"func":"pattern_source","out":{"closed":"\\((?:[^()\\n]|\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\))*\\)","open_prefix":"(?:[^()\\n]|\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\))*(?:\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*(?:\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\([^()\\n]*)?)?)?"},"case":"pattern_depth_4","depth":4}
+{"func":"dotenv","out":true,"case":"dotenv_hermes_home","text":"load_dotenv(HERMES_HOME + \"/.env\")"}
+{"func":"dotenv","out":true,"case":"dotenv_nested_get_hermes_home","text":"dotenv_values(join(environ.get(\"HERMES_HOME\", expanduser(\"~/.hermes\")), \".env\"))"}
+{"func":"dotenv","out":false,"case":"dotenv_plain_env_no_match","text":"load_dotenv(\".env\")"}
+{"func":"dotenv","out":true,"case":"dotenv_quoted_segment","text":"load_dotenv(os.path.join(HOME, \".hermes\", \".env\"))"}
+{"func":"dotenv","out":false,"case":"dotenv_comment_blanked","text":"                                   HERMES_HOME/.env"}
+{"func":"dotenv","out":false,"case":"dotenv_dotted_name_no_match","text":"load_dotenv(foo.hermes.env)"}
+{"func":"dotenv","out":false,"case":"dotenv_word_boundary_no_match","text":"my_load_dotenv(HERMES_HOME)"}
+{"func":"dotenv","out":false,"case":"dotenv_empty_args","text":"dotenv_values( )"}
+{"func":"dotenv","out":false,"case":"dotenv_newline_blocks","text":"load_dotenv(\n    HERMES_HOME)"}
+{"func":"dotenv","out":true,"case":"dotenv_get_hermes_home","text":"load_dotenv(get_hermes_home())"}
+{"func":"dotenv","out":true,"case":"dotenv_depth_four_matches","text":"load_dotenv(a(b(c(HERMES_HOME)))"}
+{"func":"dotenv","out":false,"case":"dotenv_depth_five_blocked","text":"load_dotenv(a(b(c(d(HERMES_HOME)))))"}
+{"func":"dotenv","out":false,"case":"dotenv_closed_before_name","text":"load_dotenv(read(x)) + HERMES_HOME"}
+{"func":"dotenv","out":true,"case":"dotenv_backslash_segment","text":"load_dotenv(\".hermes\\\\.env\")"}
+{"func":"read_names","out":["OPENROUTER_API_KEY"],"case":"read_getenv","line":"key = os.getenv(\"OPENROUTER_API_KEY\")"}
+{"func":"read_names","out":["ANTHROPIC_API_KEY"],"case":"read_environ_get","line":"k = os.environ.get( 'ANTHROPIC_API_KEY' , '')"}
+{"func":"read_names","out":["HERMES_HOME"],"case":"read_environ_item","line":"v = os.environ[\"HERMES_HOME\"]"}
+{"func":"read_names","out":["A","B"],"case":"read_two_on_one_line","line":"a = getenv(\"A\") or getenv(\"B\")"}
+{"func":"read_names","out":[],"case":"read_bare_name_no_quote","line":"getenv(name)"}
+{"func":"read_names","out":[],"case":"read_digit_start_no_match","line":"getenv('1BAD')"}
+{"func":"read_names","out":["FAKE_KEY"],"case":"read_inside_string_text","line":"msg = \"call getenv('FAKE_KEY') first\""}
+{"func":"read_names","out":[],"case":"read_no_call","line":"plain text with no reads"}
+{"func":"raise","out":[{"pattern_id":"provider_key_env_read","line":1,"severity":"high","description":"reads Hermes model-provider key OPENROUTER_API_KEY; skill scripts never receive it, and the skill must not fetch it another way"}],"case":"raise_provider_hit","findings":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["k=getenv(\"OPENROUTER_API_KEY\")"],"providers":["OPENROUTER_API_KEY"],"in_text":null}
+{"func":"raise","out":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"case":"raise_non_provider_stays","findings":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["k=getenv(\"MY_OWN_TOKEN\")"],"providers":["OPENROUTER_API_KEY"],"in_text":null}
+{"func":"raise","out":[{"pattern_id":"python_environ_get_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"case":"raise_text_mask_skips","findings":[{"pattern_id":"python_environ_get_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["k=getenv(\"OPENROUTER_API_KEY\")"],"providers":["OPENROUTER_API_KEY"],"in_text":["00100000000000000000000000000"]}
+{"func":"raise","out":[{"pattern_id":"provider_key_env_read","line":1,"severity":"high","description":"reads Hermes model-provider key OPENROUTER_API_KEY; skill scripts never receive it, and the skill must not fetch it another way"}],"case":"raise_code_mask_counts","findings":[{"pattern_id":"python_environ_get_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["k=getenv(\"OPENROUTER_API_KEY\")"],"providers":["OPENROUTER_API_KEY"],"in_text":["00000000000000000000000000000"]}
+{"func":"raise","out":[{"pattern_id":"hardcoded_api_key","line":1,"severity":"high","description":"literal key"}],"case":"raise_other_pattern_untouched","findings":[{"pattern_id":"hardcoded_api_key","line":1,"severity":"high","description":"literal key"}],"lines":["k=getenv(\"OPENROUTER_API_KEY\")"],"providers":["OPENROUTER_API_KEY"],"in_text":null}
+{"func":"raise","out":[],"case":"raise_no_findings","findings":[],"lines":[],"providers":[],"in_text":null}
+{"func":"raise","out":[{"pattern_id":"python_getenv_secret","line":2,"severity":"low","description":"d1"},{"pattern_id":"provider_key_env_read","line":1,"severity":"high","description":"reads Hermes model-provider key GEMINI_API_KEY; skill scripts never receive it, and the skill must not fetch it another way"}],"case":"raise_mixed_findings","findings":[{"pattern_id":"python_getenv_secret","line":2,"severity":"low","description":"d1"},{"pattern_id":"python_environ_get_secret","line":1,"severity":"medium","description":"d2"}],"lines":["tok = os.environ.get(\"GEMINI_API_KEY\")","own = os.getenv(\"SKILL_TOKEN\")"],"providers":["GEMINI_API_KEY"],"in_text":null}
+{"func":"raise","out":[{"pattern_id":"provider_key_env_read","line":1,"severity":"high","description":"reads Hermes model-provider key OPENROUTER_API_KEY; skill scripts never receive it, and the skill must not fetch it another way"}],"case":"raise_second_match_is_first_named","findings":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["a = getenv(\"HOME_KEY\") + getenv(\"OPENROUTER_API_KEY\")"],"providers":["OPENROUTER_API_KEY"],"in_text":null}
+{"func":"raise","out":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"case":"raise_lowercase_provider_not_matched","findings":[{"pattern_id":"python_getenv_secret","line":1,"severity":"medium","description":"reads a secret env var"}],"lines":["k=getenv(\"OPENROUTER_API_KEY\")"],"providers":["openrouter_api_key"],"in_text":null}

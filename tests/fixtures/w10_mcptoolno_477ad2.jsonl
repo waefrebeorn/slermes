@@ -1,11 +1,11 @@
-{"case": 1, "func": "package_of", "path": "proj/node_modules/pkg/lib/x.node"}
-{"case": 2, "func": "package_of", "path": "proj/node_modules/@scope/pkg/lib/x.node"}
-{"case": 3, "func": "package_of", "path": "a/node_modules/x/node_modules/y.node"}
-{"case": 4, "func": "package_of", "path": "node_modules/pkg/x.node"}
-{"case": 5, "func": "package_of", "path": "no_modules/pkg/x.node"}
-{"case": 6, "func": "package_of", "path": "proj/node_modules/"}
-{"case": 7, "func": "package_of", "path": "proj/node_modules"}
-{"case": 8, "func": "package_of", "path": "a/b/c/node_modules/@s/p/node_modules/q.node"}
-{"case": 9, "func": "package_of", "path": "win\\path\\node_modules\\pkg\\x.node"}
-{"case": 10, "func": "package_of", "path": "x.node"}
-{"case": 11, "func": "package_of", "path": "p/node_modules/@scope"}
+{"func":"package_of","out":{"root":"proj","package":"pkg"},"case":1,"path":"proj/node_modules/pkg/lib/x.node"}
+{"func":"package_of","out":{"root":"proj","package":"@scope/pkg"},"case":2,"path":"proj/node_modules/@scope/pkg/lib/x.node"}
+{"func":"package_of","out":{"root":"a\\node_modules\\x","package":"y.node"},"case":3,"path":"a/node_modules/x/node_modules/y.node"}
+{"func":"package_of","out":{"root":".","package":"pkg"},"case":4,"path":"node_modules/pkg/x.node"}
+{"func":"package_of","out":{"root":null,"package":""},"case":5,"path":"no_modules/pkg/x.node"}
+{"func":"package_of","out":{"root":null,"package":""},"case":6,"path":"proj/node_modules/"}
+{"func":"package_of","out":{"root":null,"package":""},"case":7,"path":"proj/node_modules"}
+{"func":"package_of","out":{"root":"a\\b\\c\\node_modules\\@s\\p","package":"q.node"},"case":8,"path":"a/b/c/node_modules/@s/p/node_modules/q.node"}
+{"func":"package_of","out":{"root":"win\\path","package":"pkg"},"case":9,"path":"win\\path\\node_modules\\pkg\\x.node"}
+{"func":"package_of","out":{"root":null,"package":""},"case":10,"path":"x.node"}
+{"func":"package_of","out":{"root":"p","package":"@scope"},"case":11,"path":"p/node_modules/@scope"}

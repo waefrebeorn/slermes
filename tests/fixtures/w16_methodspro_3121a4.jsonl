@@ -1,8 +1,8 @@
-{"func":"pick","case":"some and missing","params":{"a":1,"b":2,"c":3},"keys":["a","c","z"]}
-{"func":"pick","case":"empty params","params":{},"keys":["x","y"]}
-{"func":"pick","case":"no keys","params":{"a":1},"keys":[]}
-{"func":"pick","case":"null and bool values","params":{"a":null,"b":false,"c":0},"keys":["a","b","c"]}
-{"func":"pick","case":"nested value","params":{"obj":{"k":1}},"keys":["obj","none"]}
-{"func":"messaging_sources","case":"constant tuple"}
-{"func":"tree_excluded_sources","case":"constant list"}
-{"func":"error_codes","case":"constant codes"}
+{"func":"pick","out":{"a":1,"c":3,"z":null},"case":"some and missing","params":{"a":1,"b":2,"c":3},"keys":["a","c","z"]}
+{"func":"pick","out":{"x":null,"y":null},"case":"empty params","params":{},"keys":["x","y"]}
+{"func":"pick","out":{},"case":"no keys","params":{"a":1},"keys":[]}
+{"func":"pick","out":{"a":null,"b":false,"c":0},"case":"null and bool values","params":{"a":null,"b":false,"c":0},"keys":["a","b","c"]}
+{"func":"pick","out":{"obj":{"k":1},"none":null},"case":"nested value","params":{"obj":{"k":1}},"keys":["obj","none"]}
+{"func":"messaging_sources","out":["telegram","discord","slack","mattermost","matrix","signal","whatsapp","bluebubbles","photon","homeassistant","email","sms","webhook","api_server","weixin","wecom","qqbot","yuanbao","dingtalk","feishu"],"case":"constant tuple"}
+{"func":"tree_excluded_sources","out":["cron","kanban","oneshot","telegram","discord","slack","mattermost","matrix","signal","whatsapp","bluebubbles","photon","homeassistant","email","sms","webhook","api_server","weixin","wecom","qqbot","yuanbao","dingtalk","feishu"],"case":"constant list"}
+{"func":"error_codes","out":[5061,5062,5063],"case":"constant codes"}

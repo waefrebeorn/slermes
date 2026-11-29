@@ -1,21 +1,21 @@
-{"case":1,"func":"build","version":"10.0.22631","platform_label":"Windows-10-10.0.22631-SP0"}
-{"case":2,"func":"build","version":"","platform_label":"x10.0.19041y"}
-{"case":3,"func":"build","version":"10.0.1234","platform_label":"Windows-10-10.0.1234-SP0"}
-{"case":4,"func":"build","version":"110.0.22000","platform_label":"z"}
-{"case":5,"func":"display","system":"Windows","release":"10","version":"10.0.22631","platform_label":"Windows-10-10.0.22631-SP0"}
-{"case":6,"func":"display","system":"Windows","release":"10","version":"10.0.19041","platform_label":"Windows-10-10.0.19041-SP0"}
-{"case":7,"func":"display","system":"Linux","release":"6.1","version":"#1","platform_label":"Linux-6.1"}
-{"case":8,"func":"named","subcommand":["-p"," coder ","gateway","restart"]}
-{"case":9,"func":"named","subcommand":["--profile=dev","gateway"]}
-{"case":10,"func":"named","subcommand":["gateway","-p","x"]}
-{"case":11,"func":"named","subcommand":["-p","   ","gateway"]}
-{"case":12,"func":"hostspawn","subcommand":["gateway","restart"]}
-{"case":13,"func":"hostspawn","subcommand":["-p","default","gateway","stop"]}
-{"case":14,"func":"hostspawn","subcommand":["-p","coder","gateway","stop"]}
-{"case":15,"func":"split","text":"Hello there. How are you? Fine!\nA second line here.","cap":20}
-{"case":16,"func":"split","text":"abcdefghij","cap":3}
-{"case":17,"func":"split","text":"aé中文! done","cap":4}
-{"case":18,"func":"split","text":"","cap":10}
-{"case":19,"func":"split","text":"One two three four five. Six seven.","cap":0}
-{"case":20,"func":"strip","sessions":[{"id":1,"system_prompt":"LONG","model_config":{},"title":"t"},{"id":2,"title":"u"}]}
-{"case":21,"func":"strip","sessions":[]}
+{"func":"build","out":22631,"case":1,"version":"10.0.22631","platform_label":"Windows-10-10.0.22631-SP0"}
+{"func":"build","out":19041,"case":2,"version":"","platform_label":"x10.0.19041y"}
+{"func":"build","out":null,"case":3,"version":"10.0.1234","platform_label":"Windows-10-10.0.1234-SP0"}
+{"func":"build","out":null,"case":4,"version":"110.0.22000","platform_label":"z"}
+{"func":"display","out":{"os":"Windows","os_release":"11","os_version":"10.0.22631","platform":"Windows-11-10.0.22631-SP0"},"case":5,"system":"Windows","release":"10","version":"10.0.22631","platform_label":"Windows-10-10.0.22631-SP0"}
+{"func":"display","out":{"os":"Windows","os_release":"10","os_version":"10.0.19041","platform":"Windows-10-10.0.19041-SP0"},"case":6,"system":"Windows","release":"10","version":"10.0.19041","platform_label":"Windows-10-10.0.19041-SP0"}
+{"func":"display","out":{"os":"Linux","os_release":"6.1","os_version":"#1","platform":"Linux-6.1"},"case":7,"system":"Linux","release":"6.1","version":"#1","platform_label":"Linux-6.1"}
+{"func":"named","out":"coder","case":8,"subcommand":["-p"," coder ","gateway","restart"]}
+{"func":"named","out":"dev","case":9,"subcommand":["--profile=dev","gateway"]}
+{"func":"named","out":null,"case":10,"subcommand":["gateway","-p","x"]}
+{"func":"named","out":null,"case":11,"subcommand":["-p","   ","gateway"]}
+{"func":"hostspawn","out":true,"case":12,"subcommand":["gateway","restart"]}
+{"func":"hostspawn","out":true,"case":13,"subcommand":["-p","default","gateway","stop"]}
+{"func":"hostspawn","out":false,"case":14,"subcommand":["-p","coder","gateway","stop"]}
+{"func":"split","out":["Hello there.","How are you? Fine!","A second line here."],"case":15,"text":"Hello there. How are you? Fine!\nA second line here.","cap":20}
+{"func":"split","out":["abc","def","ghi","j"],"case":16,"text":"abcdefghij","cap":3}
+{"func":"split","out":["aé中文","!","done"],"case":17,"text":"aé中文! done","cap":4}
+{"func":"split","out":[],"case":18,"text":"","cap":10}
+{"func":"split","out":["One two three four five. Six seven."],"case":19,"text":"One two three four five. Six seven.","cap":0}
+{"func":"strip","out":[{"id":1,"title":"t"},{"id":2,"title":"u"}],"case":20,"sessions":[{"id":1,"system_prompt":"LONG","model_config":{},"title":"t"},{"id":2,"title":"u"}]}
+{"func":"strip","out":[],"case":21,"sessions":[]}

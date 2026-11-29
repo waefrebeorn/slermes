@@ -1,26 +1,26 @@
-{"func":"signal_exit","exit_code":-9,"case":"negative SIGKILL definite"}
-{"func":"signal_exit","exit_code":-11,"case":"negative SIGSEGV"}
-{"func":"signal_exit","exit_code":-2,"case":"SIGINT excluded"}
-{"func":"signal_exit","exit_code":137,"case":"shell 128+9 OOM"}
-{"func":"signal_exit","exit_code":139,"case":"shell 128+11"}
-{"func":"signal_exit","exit_code":"143","case":"int64 decimal string 128+15"}
-{"func":"signal_exit","exit_code":99,"case":"plain code no note"}
-{"func":"signal_exit","exit_code":-99,"case":"unknown negative signal"}
-{"func":"exit_code","command":"grep -rn x .","exit_code":0,"case":"zero no note"}
-{"func":"exit_code","command":"grep -rn x .","exit_code":1,"case":"grep no matches"}
-{"func":"exit_code","command":"diff a b","exit_code":1,"case":"diff files differ"}
-{"func":"exit_code","command":"test -f x","exit_code":1,"case":"test false"}
-{"func":"exit_code","command":"find /tmp -name x","exit_code":1,"case":"find partial"}
-{"func":"exit_code","command":"curl -s http://x","exit_code":6,"case":"curl resolve"}
-{"func":"exit_code","command":"curl -s http://x","exit_code":28,"case":"curl timeout"}
-{"func":"exit_code","command":"git diff","exit_code":1,"case":"git diff normal"}
-{"func":"exit_code","command":"FOO=bar /usr/bin/rg x .","exit_code":1,"case":"assignment skipped + basename"}
-{"func":"exit_code","command":"true && rg x .","exit_code":1,"case":"chain last segment"}
-{"func":"exit_code","command":"true | echo x","exit_code":1,"case":"pipeline last segment"}
-{"func":"exit_code","command":"kill -9 self","exit_code":137,"case":"signal takes precedence"}
-{"func":"cwd_fallback","fallback":{"used":"/tmp/actual","requested":"/old/path"},"case":"full fallback note"}
-{"func":"cwd_fallback","fallback":{"used":"/tmp/actual"},"case":"missing requested -> None"}
-{"func":"cwd_fallback","fallback":{"used":false,"requested":"/old"},"case":"used false -> null"}
-{"func":"cwd_fallback","fallback":{"used":"","requested":"/old"},"case":"used empty -> null"}
-{"func":"cwd_fallback","fallback":null,"case":"non-dict -> null"}
-{"func":"env_recreated","case":"constant note"}
+{"func":"signal_exit","out":"Command terminated by signal 9: SIGKILL — often the kernel OOM killer on memory exhaustion, or an explicit kill -9","exit_code":-9,"case":"negative SIGKILL definite"}
+{"func":"signal_exit","out":"Command terminated by signal 11: SIGSEGV (segmentation fault — the program crashed)","exit_code":-11,"case":"negative SIGSEGV"}
+{"func":"signal_exit","out":null,"exit_code":-2,"case":"SIGINT excluded"}
+{"func":"signal_exit","out":"Exit code 137 usually means the command was terminated by signal 9: SIGKILL — often the kernel OOM killer on memory exhaustion, or an explicit kill -9","exit_code":137,"case":"shell 128+9 OOM"}
+{"func":"signal_exit","out":"Exit code 139 usually means the command was terminated by signal 11: SIGSEGV (segmentation fault — the program crashed)","exit_code":139,"case":"shell 128+11"}
+{"func":"signal_exit","out":"Exit code 143 usually means the command was terminated by signal 15: SIGTERM (terminated — kill/timeout or shutdown requested it to stop)","exit_code":"143","case":"int64 decimal string 128+15"}
+{"func":"signal_exit","out":null,"exit_code":99,"case":"plain code no note"}
+{"func":"signal_exit","out":"Command terminated by signal 99 (signal 99)","exit_code":-99,"case":"unknown negative signal"}
+{"func":"exit_code","out":null,"command":"grep -rn x .","exit_code":0,"case":"zero no note"}
+{"func":"exit_code","out":"No matches found (not an error)","command":"grep -rn x .","exit_code":1,"case":"grep no matches"}
+{"func":"exit_code","out":"Files differ (expected, not an error)","command":"diff a b","exit_code":1,"case":"diff files differ"}
+{"func":"exit_code","out":"Condition evaluated to false (expected, not an error)","command":"test -f x","exit_code":1,"case":"test false"}
+{"func":"exit_code","out":"Some directories were inaccessible (partial results may still be valid)","command":"find /tmp -name x","exit_code":1,"case":"find partial"}
+{"func":"exit_code","out":"Could not resolve host","command":"curl -s http://x","exit_code":6,"case":"curl resolve"}
+{"func":"exit_code","out":"Operation timed out","command":"curl -s http://x","exit_code":28,"case":"curl timeout"}
+{"func":"exit_code","out":"Non-zero exit (often normal — e.g. 'git diff' returns 1 when files differ)","command":"git diff","exit_code":1,"case":"git diff normal"}
+{"func":"exit_code","out":"No matches found (not an error)","command":"FOO=bar /usr/bin/rg x .","exit_code":1,"case":"assignment skipped + basename"}
+{"func":"exit_code","out":"No matches found (not an error)","command":"true && rg x .","exit_code":1,"case":"chain last segment"}
+{"func":"exit_code","out":null,"command":"true | echo x","exit_code":1,"case":"pipeline last segment"}
+{"func":"exit_code","out":"Exit code 137 usually means the command was terminated by signal 9: SIGKILL — often the kernel OOM killer on memory exhaustion, or an explicit kill -9","command":"kill -9 self","exit_code":137,"case":"signal takes precedence"}
+{"func":"cwd_fallback","out":"Working directory /old/path no longer exists or is not accessible; this command ran in /tmp/actual instead, so relative paths resolved there. Check where you are before anything destructive and `cd` to the intended directory explicitly.","fallback":{"used":"/tmp/actual","requested":"/old/path"},"case":"full fallback note"}
+{"func":"cwd_fallback","out":"Working directory None no longer exists or is not accessible; this command ran in /tmp/actual instead, so relative paths resolved there. Check where you are before anything destructive and `cd` to the intended directory explicitly.","fallback":{"used":"/tmp/actual"},"case":"missing requested -> None"}
+{"func":"cwd_fallback","out":null,"fallback":{"used":false,"requested":"/old"},"case":"used false -> null"}
+{"func":"cwd_fallback","out":null,"fallback":{"used":"","requested":"/old"},"case":"used empty -> null"}
+{"func":"cwd_fallback","out":null,"fallback":null,"case":"non-dict -> null"}
+{"func":"env_recreated","out":"The execution environment was recreated while running this command (the previous container/sandbox was gone). Persistent files were restored where the backend supports it, but background processes and any files outside persisted paths from earlier commands may be lost — verify state before relying on prior work.","case":"constant note"}

@@ -1,17 +1,17 @@
-{"func": "command_text", "command": {"command": "/deploy", "text": "prod  now "}}
-{"func": "command_text", "command": {"command": "/deploy"}}
-{"func": "command_text", "command": {"command": "/hermes", "text": "compact   all things"}}
-{"func": "command_text", "command": {"command": "/hermes", "text": "  model  gpt-5  "}}
-{"func": "command_text", "command": {"command": "/hermes", "text": "write a poem"}}
-{"func": "command_text", "command": {"command": "/hermes", "text": ""}}
-{"func": "command_text", "command": {"command": "", "text": "  hello   world  "}}
-{"func": "command_text", "command": {"text": "free question"}}
-{"func": "command_text", "command": {"command": "/hermes", "text": "compact"}}
-{"func": "command_text", "command": {"command": "/hermes", "text": "model\t\tgpt"}}
-{"func": "thread_id", "command": {"thread_ts": "111", "message_ts": "222"}}
-{"func": "thread_id", "command": {"message_ts": "333"}}
-{"func": "thread_id", "command": {"message": {"thread_ts": "444"}, "container": {}}}
-{"func": "thread_id", "command": {"message": {}, "container": {"message_ts": "555"}}}
-{"func": "thread_id", "command": {"thread_ts": "", "message_ts": "666"}}
-{"func": "thread_id", "command": {"message": {"thread_ts": "1"}, "container": {"thread_ts": "2"}}}
-{"func": "thread_id", "command": {}}
+{"func":"command_text","out":"/deploy prod  now ","command":{"command":"/deploy","text":"prod  now "}}
+{"func":"command_text","out":"/deploy","command":{"command":"/deploy"}}
+{"func":"command_text","out":"/compress all things","command":{"command":"/hermes","text":"compact   all things"}}
+{"func":"command_text","out":"/model gpt-5","command":{"command":"/hermes","text":"  model  gpt-5  "}}
+{"func":"command_text","out":"write a poem","command":{"command":"/hermes","text":"write a poem"}}
+{"func":"command_text","out":"/help","command":{"command":"/hermes","text":""}}
+{"func":"command_text","out":"hello   world","command":{"command":"","text":"  hello   world  "}}
+{"func":"command_text","out":"free question","command":{"text":"free question"}}
+{"func":"command_text","out":"/compress","command":{"command":"/hermes","text":"compact"}}
+{"func":"command_text","out":"/model gpt","command":{"command":"/hermes","text":"model\t\tgpt"}}
+{"func":"thread_id","out":"111","command":{"thread_ts":"111","message_ts":"222"}}
+{"func":"thread_id","out":"333","command":{"message_ts":"333"}}
+{"func":"thread_id","out":"444","command":{"message":{"thread_ts":"444"},"container":{}}}
+{"func":"thread_id","out":"555","command":{"message":{},"container":{"message_ts":"555"}}}
+{"func":"thread_id","out":"666","command":{"thread_ts":"","message_ts":"666"}}
+{"func":"thread_id","out":"1","command":{"message":{"thread_ts":"1"},"container":{"thread_ts":"2"}}}
+{"func":"thread_id","out":null,"command":{}}
