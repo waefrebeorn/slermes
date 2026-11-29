@@ -10,3 +10,11 @@ LIB_A    = lib/libbinary.a lib/libbrowser.a lib/libdebug.a lib/libosv.a lib/libw
 
 # Include standalone library headers in build
 CFLAGS += $(LIB_INCS)
+
+# Vendored third-party headers (openssl, tre, pcre2, SDL2, zlib) live under C:/winlibs/extra-inc. Without
+# them on the GLOBAL path a clean build fails in every file that includes one: lib/libhash/hash.c wants
+# <openssl/evp.h>, src/plugins/platforms/qqbot/shell_hooks.c wants <tre/regex.h>. Both errors stayed hidden
+# because prebuilt .o files were sitting in the tree -- touch either source and the build dies. tre also
+# needs its own subdirectory on the path, because its regex.h includes <tre/tre.h>.
+CFLAGS += -I C:/winlibs/extra-inc -I C:/winlibs/extra-inc/tre
+

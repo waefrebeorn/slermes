@@ -41,6 +41,12 @@ lib/%.o: lib/%.c
 lib/libtextwrap/textwrap.o: lib/libtextwrap/textwrap.c lib/libtextwrap/textwrap.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# libhash uses OpenSSL EVP (hash.c includes <openssl/evp.h>). The generic lib rule carries no extra
+# include path, so a CLEAN build could never compile it -- it only ever worked because a prebuilt hash.o
+# was lying around. A stale object hides a build break exactly as convincingly as a passing test.
+lib/libhash/hash.o: lib/libhash/hash.c
+	$(CC) $(CFLAGS) -I C:/winlibs/extra-inc -I lib/libhash -c $< -o $@
+
 lib/libglob/glob.o: lib/libglob/glob.c lib/libglob/hermes_glob.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
