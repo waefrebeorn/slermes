@@ -805,14 +805,18 @@ static json_t *sd2_deliver_to_bot_chat(sd2_io_t *io, json_t *job, json_t *conten
         return json_null();
     }
     const char *detail;
-    const char *derr = NULL;
     json_t *e = json_obj_get(receipt, "error"), *rsn = json_obj_get(receipt, "reason");
+    /* Python: detail = "completion unverified..." if status in (queued, claimed)
+     *                  else receipt.get("error") or receipt.get("reason") or "not completed"
+     * The port had `derr = NULL` and then `else if (derr)`, with the receipt's error pulled into `e` and thrown away
+     * as `(void)e`. That made the error branch DEAD (cppcheck: "Condition 'derr' is always false"), so a failed
+     * delivery reported "not completed" instead of the actual error text. */
+    const char *derr = e ? sd2_sval(e) : NULL;
     if (status && (strcmp(status, "queued") == 0 || strcmp(status, "claimed") == 0))
         detail = "completion unverified; do not resend";
     else if (derr) detail = derr;
     else if (rsn) detail = sd2_sval(rsn);
     else detail = "not completed";
-    (void)e;
     json_t *out = sd2_fmt("%s %s (receipt %s): %s", target_s, status ? status : "", keybuf, detail);
     json_free(receipt); json_free(target); json_free(keyr);
     json_free(home); if (h) json_free(h); json_free(message);
