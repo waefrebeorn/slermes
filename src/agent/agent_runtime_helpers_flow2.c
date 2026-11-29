@@ -1684,13 +1684,20 @@ static json_t *arh2_moa_aggregator_cache_policy(arh2_ctx *ctx, json_t *agent, co
         arh2_arg_str(b, "requested", prov);
         arh2_arg_str(b, "target_model", model);
         json_t *rt = arh2_call(ctx, "resolve_runtime_provider", b);
+        char *base_copy = NULL, *mode_copy = NULL;
         if (arh2_exc_pending(ctx)) arh2_exc_clear(ctx);
         else {
-            base = arh2_sdef(rt, "base_url", "");
-            mode = arh2_sdef(rt, "api_mode", "");
+            /* USE-AFTER-FREE, measured here: arh2_sdef returns a pointer INTO rt, and rt was freed before the
+             * policy call read it. The trace showed base_url="provider" and api_mode="anthropic" -- allocator
+             * leftovers from the objects freed just before. Python holds references, so the port must COPY. */
+            base_copy = strdup(arh2_sdef(rt, "base_url", ""));
+            mode_copy = strdup(arh2_sdef(rt, "api_mode", ""));
+            base = base_copy ? base_copy : "";
+            mode = mode_copy ? mode_copy : "";
         }
         json_free(rt);
         json_t *pol = arh2_anthropic_cache_policy(ctx, agent, prov, base, mode, model);
+        free(base_copy); free(mode_copy);
         json_free(result); result = pol;
     }
     json_free(preset);
