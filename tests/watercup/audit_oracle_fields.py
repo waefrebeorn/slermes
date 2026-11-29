@@ -30,6 +30,12 @@ PYBIN = os.path.join(os.path.dirname(os.path.dirname(REPO)), "hermes-agent", ".v
 if not os.path.isfile(PYBIN):
     PYBIN = sys.executable
 
+# Records whose input cannot be separated from the answer structurally: the area emits no `in` block, or emits `in` as
+# a scalar. Declared by reading that oracle's comparison, never guessed.
+_ANSWER_KEYS = {
+    "service_manager": ["rc", "err"],
+}
+
 MUTANT = "__MUTANT_ANSWER__"
 
 
@@ -118,15 +124,23 @@ def check(area, max_fields):
         return {"area": area, "status": "NO_OUTPUT"}
     # Use the first case whose answer actually HAS a leaf: many areas start with an empty container (out: [] or {}),
     # and judging the whole area by that first line declared 53 areas untestable for no good reason.
+    # Prefer a case whose record HAS an answer field. turn_summary's first line is {"case","a","b","neg","in"} with no
+    # `out` at all, and picking it made the whole area NO_ANSWER while later lines carry the real answer.
     rec, idx = None, 0
-    for i, l in enumerate(lines):
-        try:
-            cand = json.loads(l)
-        except ValueError:
-            continue
-        probe = cand.get("out")
-        if not isinstance(probe, (dict, list)) or any(True for _ in leaves(probe)):
-            rec, idx = cand, i
+    for want_key in (True, False):
+        for i, l in enumerate(lines):
+            try:
+                cand = json.loads(l)
+            except ValueError:
+                continue
+            has_key = any(k in cand for k in ("out", "ret", "ok", "trace", "rc"))
+            if want_key and not has_key:
+                continue
+            probe = cand.get("out")
+            if not isinstance(probe, (dict, list)) or any(True for _ in leaves(probe)) or has_key:
+                rec, idx = cand, i
+                break
+        if rec is not None:
             break
     if rec is None:
         return {"area": area, "status": "UNPARSABLE"}
@@ -138,7 +152,16 @@ def check(area, max_fields):
     # The harness output often does NOT echo `in` at all -- error_surface emits {"family","case","arg","ret"} -- so the
     # record's own `in` is usually absent and every echoed input looked like a genuine answer field. Take the inputs
     # from the FIXTURE line at the same index, which always carries them.
-    _has_in = isinstance(rec.get("in"), dict)
+    # Per-area answer keys, for records whose input cannot be told from the answer structurally (service_manager emits
+    # {"fn","in":"main","rc":0,"err":""} -- `in` is a STRING there, so nothing distinguishes input from answer).
+    _ans = _ANSWER_KEYS.get(area)
+    if _ans:
+        # Restrict the record to the declared answer keys and pretend an empty `in`, so the normal container selection
+        # below lands on exactly those keys.
+        rec = {k: rec[k] for k in _ans if k in rec}
+        if not rec:
+            return {"area": area, "status": "NO_ANSWER"}
+    _has_in = isinstance(rec.get("in"), dict) or bool(_ans)
     _ins = rec.get("in") if _has_in else {}
     if not _ins:
         _fix = [l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()]

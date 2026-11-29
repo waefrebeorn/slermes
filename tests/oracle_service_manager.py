@@ -63,7 +63,10 @@ def main():
                 want_rc, want_err = -1, str(e)
             got_rc = c.get("rc")
             got_err = c.get("err") or ""
-            if got_rc != want_rc or (want_rc == -1 and got_err != want_err):
+            # Compare the message on EVERY path, not only when Python refused. CPython returns "" on success and a port
+            # that writes garbage there is a real divergence -- the one that made this area answer '\xa5\xa5_7\xa5' for
+            # every refusal was found by hand because this comparison was gated on want_rc == -1.
+            if got_rc != want_rc or got_err != want_err:
                 mism += 1
                 print(f"MISMATCH validate_profile_name in={c['in']!r} "
                       f"C=({got_rc},{got_err!r}) PY=({want_rc},{want_err!r})")

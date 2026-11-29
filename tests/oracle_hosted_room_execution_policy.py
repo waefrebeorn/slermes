@@ -99,7 +99,9 @@ def main() -> int:
                     got_m = None
             ok_ok = want_ok == got_ok
             mp_ok = _canon(want_mapping) == _canon(got_m)
-            err_ok = (want_ok == 1) or (want_err == (got_err or ""))
+            # Compare the message on every path: CPython has no error text on success, so a port that leaves garbage
+            # there is a divergence. Gating this on want_ok == 1 hid exactly that class (see service_manager).
+            err_ok = (want_err or "") == (got_err or "")
             if not (ok_ok and mp_ok and err_ok):
                 mism += 1
                 print(f"MISMATCH validate case={c.get('case')}\n"
