@@ -7,11 +7,16 @@
   "py_module": "hermes_cli/agent_plugins.py",
   "py_fn": "_expand",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "${PLUGIN_ROOT}/skills/a.md|plug|data",
+    "${PLUGIN_DATA}/cache/x|plug|data",
+    "pre ${PLUGIN_ROOT} mid ${PLUGIN_DATA} post|plug|data",
+    "${PLUGIN_ROOT}|plug|data",
+    "${PLUGIN_DATA}|plug|data",
+    "no placeholders at all|plug|data",
+    "${PLUGIN_ROOTS}/x|plug|data",
+    "${plugin_root}/x|plug|data",
+    "${PLUGIN_ROOT}${PLUGIN_DATA}|plug|data",
+    "|plug|data"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +35,6 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
+  "classification": "PORTED",
+  "measured_note": "MEASURED 2026-11-28: all 10 cups MATCH LIVE Python. Real fixtures (value|plugin_root|data_root), real harness (the previous one called ap_expand() with zero arguments and cupped the literal \"void\" -- a permanent BUILD FAIL). STILL UNWIRED: ap_expand has no production caller; whatever loads a manifest must pass BOTH the plugin root and the per-plugin data root."
 }

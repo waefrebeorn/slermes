@@ -1,77 +1,23 @@
-"""twin for hermes_cli/agent_plugins.py:_resolve_scoped_path (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/agent_plugins.py:_resolve_scoped_path.
+
+Both sides render the resolved path in forward-slash form (the tree's C joins with "/"), and fixtures use
+non-existent absolute paths under C:/g so Path.resolve(strict=False) is a purely lexical pass.
+A ValueError becomes the cup "ERR:<message>", which is what the C returns in its err out-param.
+"""
+from pathlib import Path
 from watercup_twin_runtime import TwinBase
-_SPECS = [('buf', None, 'char')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
+class _Err:
+    def __init__(self, msg):
+        self.msg = msg
 
 
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _split(inp):
+    parts = inp.split("|")
+    if len(parts) != 3:
+        raise ValueError("fixture needs value|root|data: %r" % (inp,))
+    return parts
 
 
 class _Twin(TwinBase):
@@ -79,13 +25,18 @@ class _Twin(TwinBase):
     PY_FN = "_resolve_scoped_path"
     C_FN = "ap_resolve_scoped_path"
 
+    def call(self, inp, args, idx):
+        value, root, data = _split(inp)
+        try:
+            return self._fn(value, Path(root), Path(data))
+        except ValueError as exc:
+            return _Err(str(exc))
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        if isinstance(result, _Err):
+            c.valstr("ERR:" + result.msg)
+        else:
+            c.valstr("OK:" + result.as_posix())
 
 
 _t = _Twin()

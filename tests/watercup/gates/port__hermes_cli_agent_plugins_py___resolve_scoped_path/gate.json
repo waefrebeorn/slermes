@@ -7,11 +7,19 @@
   "py_module": "hermes_cli/agent_plugins.py",
   "py_fn": "_resolve_scoped_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "${PLUGIN_ROOT}/skills/a.md|C:/g/plug|C:/g/data",
+    "${PLUGIN_DATA}/cache/x|C:/g/plug|C:/g/data",
+    "${PLUGIN_ROOT}|C:/g/plug|C:/g/data",
+    "${PLUGIN_DATA}|C:/g/plug|C:/g/data",
+    "./skills/a.md|C:/g/plug|C:/g/data",
+    "./|C:/g/plug|C:/g/data",
+    "./../escape|C:/g/plug|C:/g/data",
+    "./a/./b|C:/g/plug|C:/g/data",
+    "./sub/../../x|C:/g/plug|C:/g/data",
+    "./${PLUGIN_DATA}/x|C:/g/plug|C:/g/data",
+    "http://x/y|C:/g/plug|C:/g/data",
+    "|C:/g/plug|C:/g/data",
+    "${PLUGIN_ROOTS}/x|C:/g/plug|C:/g/data"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +38,6 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "measured_note": "MEASURED 2026-11-28: all 13 cups MATCH LIVE Python. The C previously handled only './', ignored ${PLUGIN_ROOT}/${PLUGIN_DATA}, took no data root and did NO containment check, so \"${PLUGIN_DATA}/../secrets\" was returned verbatim instead of raising; the port now normalises lexically and enforces relative_to. Scope: fixtures are non-existent absolute paths under C:/g, where Path.resolve(strict=False) is purely lexical; the kw-only expand_placeholders=False branch is unmodelled (no caller passes it)."
 }

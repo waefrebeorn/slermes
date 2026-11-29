@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 /* PoP: ap_inside @ hermes_cli/agent_plugins.py:_inside */
 /* Python: path.resolve(strict=False).is_relative_to(root.resolve(strict=True)).
@@ -263,15 +264,129 @@ void ap_expand(const char *value, const char *plugin_root, const char *data_root
     out[j] = '\0';
 }
 
-/* PoP: ap_resolve_scoped_path @ hermes_cli/agent_plugins.py:_resolve_scoped_path */
-void ap_resolve_scoped_path(const char *value, const char *plugin_root,
-                             char *out, size_t out_sz) {
-    if (!value) { out[0] = '\0'; return; }
-    if (strncmp(value, "./", 2) == 0) {
-        snprintf(out, out_sz, "%s/%s", plugin_root, value + 2);
-    } else {
-        snprintf(out, out_sz, "%s", value);
+/* Lexical path normalisation: collapse '\' -> '/', duplicate separators, '.' and '..'.
+ *
+ * Python's Path.resolve(strict=False) also walks the filesystem for symlinks; for the non-existent paths a
+ * manifest declares that reduces to exactly this lexical pass. The gate's fixtures are non-existent absolute
+ * paths under C:/g, where the two agree -- that scope is stated in relabel_note rather than assumed away.
+ * Returns 0 on success (out always NUL-terminated). */
+static int ap_norm_path(const char *in, char *out, size_t out_sz) {
+    if (!out || out_sz == 0) return -1;
+    out[0] = '\0';
+    char tmp[4096];
+    if (!in) { return -1; }
+    snprintf(tmp, sizeof tmp, "%s", in);
+    for (char *q = tmp; *q; q++) if (*q == '\\') *q = '/';
+
+    char root[8];
+    size_t rl = 0;
+    char *rest = tmp;
+    if (tmp[0] == '/') { root[rl++] = '/'; rest = tmp + 1; }
+    else if (isalpha((unsigned char)tmp[0]) && tmp[1] == ':') {
+        root[rl++] = tmp[0];
+        root[rl++] = ':';
+        root[rl++] = '/';
+        rest = tmp + ((tmp[2] == '/') ? 3 : 2);
     }
+
+    char segs[64][256];
+    int ns = 0;
+    char *save = NULL;
+    char *tok = strtok_r(rest, "/", &save);
+    while (tok) {
+        if (strcmp(tok, ".") == 0) { /* drop */ }
+        else if (strcmp(tok, "..") == 0) { if (ns > 0) ns--; }
+        else if (ns < (int)(sizeof segs / sizeof segs[0])) {
+            snprintf(segs[ns], sizeof segs[ns], "%s", tok);
+            ns++;
+        }
+        tok = strtok_r(NULL, "/", &save);
+    }
+
+    size_t j = 0;
+    if (rl && j + rl < out_sz) { memcpy(out + j, root, rl); j += rl; }
+    for (int i = 0; i < ns; i++) {
+        size_t need = strlen(segs[i]) + ((j && out[j - 1] == '/') ? 0 : 1);
+        if (j + need + 1 > out_sz) return -1;
+        if (!(j && out[j - 1] == '/')) out[j++] = '/';
+        size_t sl = strlen(segs[i]);
+        memcpy(out + j, segs[i], sl);
+        j += sl;
+    }
+    out[j] = '\0';
+    if (j == 0) { if (out_sz < 2) return -1; out[0] = '.'; out[1] = '\0'; }
+    return 0;
+}
+
+/* PoP: ap_resolve_scoped_path @ hermes_cli/agent_plugins.py:_resolve_scoped_path */
+int ap_resolve_scoped_path(const char *value, const char *plugin_root, const char *data_root,
+                           char *out, size_t out_sz, char *err, size_t err_sz) {
+    /* Python:
+     *   expanded = _expand(value, plugin_root, data_root)
+     *   "./"      -> base = plugin_root, candidate = plugin_root / expanded[2:]
+     *   "${PLUGIN_ROOT}"[/...] -> base = plugin_root, candidate = Path(expanded)
+     *   "${PLUGIN_DATA}"[/...] -> base = data_root,   candidate = Path(expanded)
+     *   else raise ValueError("path must start with ./, ${PLUGIN_ROOT}, or ${PLUGIN_DATA}")
+     *   resolved = candidate.resolve(strict=False)
+     *   resolved.relative_to(base.resolve(strict=False))  # ValueError -> "path escapes its resolved root"
+     *
+     * The previous body handled ONLY "./", ignored ${PLUGIN_ROOT}/${PLUGIN_DATA} entirely, had no data root
+     * parameter, never normalised, and performed NO containment check -- so "${PLUGIN_DATA}/../secrets" was
+     * returned verbatim instead of raising. It had no callers, which is why nothing caught it.
+     *
+     * NOTE: Path("/abs") is drive-relative on Windows, so this port takes drive-qualified paths ("C:/g/plug").
+     * The kw-only expand_placeholders=False branch of the reference is not modelled (no caller passes it).
+     *
+     * Returns 1 with the resolved path in out, or 0 with the reference's message in err. */
+    if (out && out_sz) out[0] = '\0';
+    if (err && err_sz) err[0] = '\0';
+    const char *v = value ? value : "";
+    const char *base = NULL;
+    char expanded[4096];
+    char candidate_raw[4096];
+
+    ap_expand(v, plugin_root, data_root, expanded, sizeof expanded);
+
+    if (v[0] == '.' && v[1] == '/') {
+        base = plugin_root;
+        const char *tail = expanded + 2;
+        /* Path.__truediv__: an absolute right-hand side replaces the left one. */
+        if (tail[0] == '/' || (isalpha((unsigned char)tail[0]) && tail[1] == ':')) {
+            snprintf(candidate_raw, sizeof candidate_raw, "%s", tail);
+        } else if (!tail[0]) {
+            snprintf(candidate_raw, sizeof candidate_raw, "%s", plugin_root ? plugin_root : "");
+        } else {
+            snprintf(candidate_raw, sizeof candidate_raw, "%s/%s", plugin_root ? plugin_root : "", tail);
+        }
+    } else if (strcmp(v, "${PLUGIN_ROOT}") == 0 || strncmp(v, "${PLUGIN_ROOT}/", 15) == 0) {
+        base = plugin_root;
+        snprintf(candidate_raw, sizeof candidate_raw, "%s", expanded);
+    } else if (strcmp(v, "${PLUGIN_DATA}") == 0 || strncmp(v, "${PLUGIN_DATA}/", 15) == 0) {
+        base = data_root;
+        snprintf(candidate_raw, sizeof candidate_raw, "%s", expanded);
+    } else {
+        if (err && err_sz)
+            snprintf(err, err_sz, "path must start with ./, ${PLUGIN_ROOT}, or ${PLUGIN_DATA}");
+        return 0;
+    }
+
+    char resolved[4096];
+    char base_norm[4096];
+    if (ap_norm_path(candidate_raw, resolved, sizeof resolved) != 0 ||
+        ap_norm_path(base, base_norm, sizeof base_norm) != 0) {
+        if (err && err_sz) snprintf(err, err_sz, "path could not be resolved");
+        return 0;
+    }
+
+    size_t bl = strlen(base_norm);
+    bool inside = bl > 0 && strncmp(resolved, base_norm, bl) == 0 &&
+                  (resolved[bl] == '\0' || resolved[bl] == '/');
+    if (!inside) {
+        if (err && err_sz) snprintf(err, err_sz, "path escapes its resolved root");
+        return 0;
+    }
+    if (out && out_sz) snprintf(out, out_sz, "%s", resolved);
+    return 1;
 }
 
 /* PoP: ap_validate_headers @ hermes_cli/agent_plugins.py:_validate_headers */
