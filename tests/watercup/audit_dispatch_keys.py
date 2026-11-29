@@ -86,7 +86,16 @@ def check(area: str):
             continue
         if isinstance(rec, dict):
             nlines += 1
-            emitted |= set(rec.keys())
+            # Collect keys at EVERY depth: oracles routinely read from a nested payload
+            # (`p.get("hook")` where p is in.payload), and a top-level-only set reported those as dead dispatches.
+            stack = [rec]
+            while stack:
+                cur = stack.pop()
+                if isinstance(cur, dict):
+                    emitted |= set(cur.keys())
+                    stack.extend(cur.values())
+                elif isinstance(cur, list):
+                    stack.extend(cur)
     if nlines == 0:
         return {"area": area, "status": "SKIP", "why": "harness emitted no objects"}
     reads, dispatch = oracle_reads(open(oracle, encoding="utf-8", errors="replace").read())
@@ -111,7 +120,7 @@ def main() -> int:
     if args.only:
         areas = [args.only]
     else:
-        areas = sorted(os.path.basename(p)[6:-3] for p in glob.glob(os.path.join(TESTS, "t_port_*.c")))
+        areas = sorted(os.path.basename(p)[7:-2] for p in glob.glob(os.path.join(TESTS, "t_port_*.c")))
         if args.limit:
             areas = areas[: args.limit]
 
