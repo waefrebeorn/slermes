@@ -71,6 +71,7 @@ def norm(out, func):
 
 
 cases = mism = 0
+errs = 0  # cases where the LIVE reference raised: they are NOT graded, so they must not count as green
 for line in sys.stdin:
     line = line.strip()
     if not line:
@@ -105,7 +106,7 @@ for line in sys.stdin:
         else:
             continue
     except Exception as exc:
-        print("LIVE ERROR %s case=%s: %r" % (func, r.get("case"), exc), file=sys.stderr)
+        print("LIVE ERROR %s case=%s: %r" % (func, r.get("case"), exc), file=sys.stderr); errs += 1
         continue
     cases += 1
     if py != got:
@@ -116,5 +117,5 @@ for line in sys.stdin:
 if cases == 0:
     print("ORACLE w6_turnusage_47b7c5: 0 cases (link failure in disguise)")
     sys.exit(1)
-print("ORACLE w6_turnusage_47b7c5: %d cases, %d mismatches" % (cases, mism))
-sys.exit(1 if mism else 0)
+print("ORACLE w6_turnusage_47b7c5: %d cases, %d mismatches, %d ungraded (live reference raised)" % (cases, mism, errs))
+sys.exit(1 if (mism or errs) else 0)

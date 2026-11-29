@@ -49,6 +49,7 @@ def _canon(x):
 
 
 cases = mism = 0
+errs = 0  # cases where the LIVE reference raised: they are NOT graded, so they must not count as green
 for line in sys.stdin:
     line = line.strip()
     if not line:
@@ -60,9 +61,14 @@ for line in sys.stdin:
     func = r.get("func")
     try:
         if func == "free_tier_route":
+            # SetupRecord gained provider_configured / has_identity / other_providers after this oracle was written.
+            # `free_tier_route` reads ONLY the two fields below, so neutral values keep the reference faithful; the
+            # missing-argument TypeError used to abort the case silently and the area still graded green.
             rec = live.SetupRecord(
                 free_tier_account=bool(r.get("free_tier_account", False)),
-                inference_provider=r.get("inference_provider") or "")
+                inference_provider=r.get("inference_provider") or "",
+                provider_configured=False, has_identity=False, other_providers=False,
+                failure={})
             py = rec.free_tier_route
         elif func == "as_payload":
             f = r.get("record") or {}
@@ -88,7 +94,7 @@ for line in sys.stdin:
         else:
             continue
     except Exception as exc:
-        print(f"LIVE ERROR {func} args={r}: {exc!r}", file=sys.stderr)
+        print(f"LIVE ERROR {func} args={r}: {exc!r}", file=sys.stderr); errs += 1
         continue
     cases += 1
     got = r.get("out")
@@ -96,5 +102,5 @@ for line in sys.stdin:
         mism += 1
         print(f"MISMATCH {func} args={r} py={py!r} c={got!r}", file=sys.stderr)
 
-print(f"ORACLE w18_freetierb_22d217: {cases} cases, {mism} mismatches")
-sys.exit(1 if mism or cases == 0 else 0)
+print(f"ORACLE w18_freetierb_22d217: {cases} cases, {mism} mismatches, {errs} ungraded (live reference raised)")
+sys.exit(1 if mism or errs or cases == 0 else 0)
