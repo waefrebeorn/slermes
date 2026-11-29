@@ -74,18 +74,12 @@ def try_area(area):
         t0 = (g0.stdout + g0.stderr).decode("utf-8", "replace")
         m0 = re.search(r"(\d+)\s+cases,\s*(\d+)\s+mismatch", t0)
         if m0 and int(m0.group(1)) > 0 and int(m0.group(2)) == 0:
-            rows = []
-            for l in empty.stdout.decode("utf-8", "replace").split("\n"):
-                if not l.strip().startswith("{"):
-                    continue
-                try:
-                    rec = json.loads(l)
-                except ValueError:
-                    continue
-                row = dict(rec)
-                row.setdefault("in", {k: v for k, v in rec.items()
-                                      if k not in ("out", "ret", "func", "case", "family")})
-                rows.append(row)
+            # Record EVERY line the harness emits, verbatim. Its output is the case matrix, and only part of it is
+            # strict JSON: aux_outcome_event emits 40 lines of which 19 parse, and keeping only the parsable ones wrote
+            # a 19-line fixture against a 40-line run -- "case count changed: 19 -> 40" forever. The harness ignores
+            # stdin, so the fixture's job here is only to carry the right NUMBER of cases and let the oracle recompute.
+            raw_lines = [l.rstrip("\r") for l in empty.stdout.decode("utf-8", "replace").split("\n") if l.strip()]
+            rows = raw_lines
             return {"area": area, "status": "SEEDED_STATIC", "graded": int(m0.group(1)), "rows": rows}
         if m0 and int(m0.group(2)) > 0:
             return {"area": area, "status": "DIVERGENT_STATIC", "graded": int(m0.group(1)),
@@ -150,7 +144,8 @@ def main() -> int:
                 path = os.path.join(FIXTURES, a + ".jsonl")
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     for row in res["rows"]:
-                        fh.write(json.dumps(row, separators=(",", ":")) + "\n")
+                        fh.write((row if isinstance(row, str)
+                                  else json.dumps(row, separators=(",", ":"))) + "\n")
                 # A seeded fixture must actually GRADE. Some harnesses are part stdin-driven, so recording their
                 # empty-stdin output writes a fixture whose line count the real run can never match ("case count
                 # changed: 19 -> 40") and the area reports BUILD_FAIL. Twelve areas did exactly that in wave 21.
