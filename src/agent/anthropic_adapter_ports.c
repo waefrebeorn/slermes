@@ -867,6 +867,18 @@ json_t *antr_content_parts_to_anthropic_blocks(const json_t *parts) {
     return out;
 }
 
+/* NOT A PORT, AND NOT WIRED -- deliberately left in place rather than replaced.
+ *
+ * antr_convert_assistant_message(const char *) is a printf/echo stub with NO callers anywhere in src/ or
+ * tests/. The assistant-turn conversion that actually runs is acv2_convert_assistant_message in
+ * src/agent/anthropic_convert_flow2.c (called at :1779), which is seam-driven and verified by
+ * tests/oracle_model_metadata_flow2.py / the flow2 oracle at 42/42.
+ *
+ * Writing a THIRD implementation here would repeat exactly the defect this file has produced three times
+ * already (a fake sharing a symbol name with the real port, resolved by link order). The honest states for
+ * this symbol are: deleted, or kept as an unwired stub with this note. It is kept only because deleting it
+ * is a separate change with its own risk; nothing should call it, and nothing does.
+ */
 /* PoP: antr_convert_assistant_message @ agent/anthropic_message_convert.py:_convert_assistant_message */
 char *antr_convert_assistant_message(const char *message_json) {
     /* Python: thinking blocks + content + tool calls + reasoning injection. */
