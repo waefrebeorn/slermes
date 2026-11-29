@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
+  "previous_classification": "DUPLICATE",
+  "classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/qqbot/adapter.py",
-  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_qqbot_adapter_py___send_c2c_text both point at gateway/platforms/qqbot/adapter.py:_send_c2c_text. Only one claim per function may be counted, and real__gateway_platforms_qqbot_adapter_py___send_c2c_text is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "STUB_GATE: argv-shaped print stub. Body in src\\plugins\\platforms\\qqbot\\qqbot_wrappers.c prints a canned description or result and returns a constant; where it splits at all it only does strchr(arg,'\\t') on a synthetic \"a\\tb\\tc\" protocol string, which is not the Python function's behaviour. The one-string signature cannot express the Python parameters (tab-splitting was the only 'logic' present). Annotation claims parity; body supplies a printf. Census: tests/watercup/audit_descriptive_printf_stubs.py",
   "previous_relabel_note": "python module gateway/platforms/qqbot/adapter.py does not import, so _send_c2c_text can never be reached; the gate is a dead path, not a port gap",
   "superseded_by": "real__gateway_platforms_qqbot_adapter_py___send_c2c_text"
 }

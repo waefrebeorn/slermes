@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/projects_db.py does not expose _attach_folders (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE: argv-shaped print stub. Body in src\\hermes_cli\\projects_db.c prints a canned description or result and returns a constant; where it splits at all it only does strchr(arg,'\\t') on a synthetic \"a\\tb\\tc\" protocol string, which is not the Python function's behaviour. The one-string signature cannot express the Python parameters (tab-splitting was the only 'logic' present). Annotation claims parity; body supplies a printf. Census: tests/watercup/audit_descriptive_printf_stubs.py",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_projects_db_py___attach_folders"
