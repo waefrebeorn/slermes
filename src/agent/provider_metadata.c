@@ -1922,6 +1922,75 @@ int estimate_message_tokens_without_images(const json_t *msg) {
     return n;
 }
 
+/* _strip_stale_thinking_for_estimate: drop reasoning/reasoning_content from every assistant row EXCEPT the
+ * newest one (and only where the row actually carries a truthy value).
+ *
+ * On non-echo routes stale reasoning rides the wire only for the newest assistant turn, so charging it on older
+ * rows keeps the compaction TRIGGER in a different size class from the tail-budget walk that excludes it --
+ * reasoning-heavy sessions then fire preflight forever. Python: _STALE_THINKING_ESTIMATE_KEYS =
+ * ("reasoning", "reasoning_content").
+ *
+ * Returns a NEW array (shallow copies) or NULL when nothing needed stripping, so the caller can sum the
+ * original in the common case. */
+#define PM_STALE_THINKING_KEYS 2
+static const char *PM_STALE_THINKING_KEY_NAMES[PM_STALE_THINKING_KEYS] = { "reasoning", "reasoning_content" };
+
+static json_t *pm_strip_stale_thinking(const json_t *messages) {
+    if (!messages || messages->type != JSON_ARRAY) return NULL;
+    size_t n = messages->c.count;
+    size_t newest = (size_t)-1;
+    for (size_t i = n; i-- > 0;) {
+        json_t *m = messages->c.items[i];
+        if (m && m->type == JSON_OBJECT && strcmp(json_get_str(m, "role", ""), "assistant") == 0) { newest = i; break; }
+    }
+    if (newest == (size_t)-1) return NULL;
+    int any = 0;
+    json_t *out = json_array();
+    if (!out) return NULL;
+    for (size_t i = 0; i < n; i++) {
+        json_t *m = messages->c.items[i];
+        int strip = 0;
+        if (i != newest && m && m->type == JSON_OBJECT &&
+            strcmp(json_get_str(m, "role", ""), "assistant") == 0) {
+            for (int k = 0; k < PM_STALE_THINKING_KEYS; k++) {
+                json_t *v = json_obj_get(m, PM_STALE_THINKING_KEY_NAMES[k]);
+                if (v && ((v->type == JSON_STRING && v->str_val && v->str_val[0]) ||
+                          (v->type != JSON_STRING && v->type != JSON_NULL))) { strip = 1; break; }
+            }
+        }
+        if (!strip) { json_append(out, json_copy(m)); continue; }
+        any = 1;
+        json_t *copy = json_object();
+        if (!copy) continue;
+        for (size_t j = 0; j < m->c.count; j++) {
+            const char *key = m->c.keys ? m->c.keys[j] : NULL;
+            if (!key) continue;
+            int drop = 0;
+            for (int k = 0; k < PM_STALE_THINKING_KEYS; k++)
+                if (strcmp(key, PM_STALE_THINKING_KEY_NAMES[k]) == 0) { drop = 1; break; }
+            if (drop) continue;
+            json_set(copy, key, json_copy(m->c.items[j]));
+        }
+        json_append(out, copy);
+    }
+    if (!any) { json_free(out); return NULL; }
+    return out;
+}
+
+int estimate_messages_tokens_rough(const json_t *messages);   /* defined below */
+
+int estimate_messages_tokens_rough_ex(const json_t *messages, int charge_stale_thinking) {
+    const json_t *use = messages;
+    json_t *stripped = NULL;
+    if (!charge_stale_thinking) {
+        stripped = pm_strip_stale_thinking(messages);
+        if (stripped) use = stripped;
+    }
+    int total = estimate_messages_tokens_rough(use);
+    if (stripped) json_free(stripped);
+    return total;
+}
+
 int estimate_messages_tokens_rough(const json_t *messages) {
     if (!messages || messages->type != JSON_ARRAY) return 0;
     /* Python (agent/model_metadata.py): estimate_tokens_rough(str(_wire_message_shadow(msg))) per message,
