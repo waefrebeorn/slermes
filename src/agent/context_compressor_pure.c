@@ -2836,16 +2836,29 @@ char *cc_build_anchor_index(json_t *turns)
         for (int h = 0; h < nh; h++) {
             char *val = hits[h];
             size_t vl = strlen(val);
+            /* Python: val = m.group(0).strip().rstrip(".,;:") -- strip() removes ALL six whitespace
+             * classes from BOTH ends first. The C ran only the rstrip, so an error line whose captured
+             * 90-char tail ended in spaces kept them. */
+            while (vl && (val[vl-1]==' '||val[vl-1]=='\t'||val[vl-1]=='\n'||val[vl-1]=='\r'||
+                          val[vl-1]=='\v'||val[vl-1]=='\f'))
+                val[--vl] = '\0';
+            {
+                size_t lead = 0;
+                while (val[lead]==' '||val[lead]=='\t'||val[lead]=='\n'||val[lead]=='\r'||
+                       val[lead]=='\v'||val[lead]=='\f') lead++;
+                if (lead) { memmove(val, val + lead, vl - lead + 1); vl -= lead; }
+            }
             while (vl && (val[vl-1]=='.'||val[vl-1]==','||val[vl-1]==';'||val[vl-1]==':'))
-                val[--vl] = ' ';
+                val[--vl] = '\0';
             if (vl == 0) continue;
-            /* noise filter */
-            if (strcmp(val, "@teknium") == 0 || strcmp(val, "@teknium1") == 0)
+            /* noise filter, CASE-INSENSITIVE: Python tests val.lower() against _ANCHOR_NOISE, so
+             * "@Teknium" was dropped there but emitted here. */
+            if (strcasecmp(val, "@teknium") == 0 || strcasecmp(val, "@teknium1") == 0)
                 continue;
-            /* dedupe case-insensitively on first occurrence */
+            /* dedupe on the EXACT string: Python keys counts[val], so two case variants are two entries. */
             bool found = false;
             for (size_t e = 0; e < n_ents; e++) {
-                if (strcasecmp(ents[e].val, val) == 0) {
+                if (strcmp(ents[e].val, val) == 0) {
                     ents[e].count++; ents[e].last = h; found = true; break;
                 }
             }
@@ -2885,7 +2898,7 @@ char *cc_build_anchor_index(json_t *turns)
                 off += (size_t)snprintf(line + off, scap - off, "(x%ld)",
                                         ents[r].count);
         }
-        line[off] = ' ';
+        line[off] = '\0';
         free(ents);
 
         if (used + strlen(line) > CC_LEAN_ANCHOR_BUDGET_CHARS) {
@@ -2904,6 +2917,7 @@ char *cc_build_anchor_index(json_t *turns)
         typedef struct { char *val; long count; long last; } ent_t;
         ent_t *h_ents = NULL; size_t n_h = 0;
         const char *p = text;
+        long h_seen = 0;   /* match ordinal: Python's enumerate(pattern.finditer(text)) */
         while ((p = strchr(p, '@')) != NULL) {
             const char *s = p + 1;
             const char *e = s;
@@ -2912,16 +2926,30 @@ char *cc_build_anchor_index(json_t *turns)
             if (len >= 3 && len <= 30) {
                 char handle[32];
                 snprintf(handle, sizeof(handle), "@%.*s", (int)len, s);
+                /* Python applies the noise filter to EVERY category, handles included; this scanner had
+                 * none, so the session owner's handle was emitted in every anchor index. */
+                if (strcasecmp(handle, "@teknium") == 0 || strcasecmp(handle, "@teknium1") == 0) {
+                    h_seen++; p = e; continue;
+                }
                 bool found=false;
                 for (size_t q=0;q<n_h;q++)
-                    if (strcmp(h_ents[q].val, handle)==0){h_ents[q].count++;h_ents[q].last=n_h;found=true;break;}
+                    if (strcmp(h_ents[q].val, handle)==0){h_ents[q].count++;h_ents[q].last=h_seen;found=true;break;}
                 if(!found){
                     ent_t *ne=realloc(h_ents,(n_h+1)*sizeof(ent_t));
-                    if(ne){h_ents=ne;h_ents[n_h].val=strdup(handle);h_ents[n_h].count=1;h_ents[n_h].last=n_h;n_h++;}
+                    if(ne){h_ents=ne;h_ents[n_h].val=strdup(handle);h_ents[n_h].count=1;h_ents[n_h].last=h_seen;n_h++;}
                 }
+                h_seen++;
             }
             p = e;
         }
+        /* Rank (-count, -last_seen), as the reference does for every category. This scanner emitted
+         * insertion order and stored the ENTITY INDEX as `last`, so ties broke on first appearance. */
+        for (size_t a = 0; a + 1 < n_h; a++)
+            for (size_t b = 0; b + 1 < n_h - a; b++) {
+                bool swap = h_ents[b].count < h_ents[b+1].count ||
+                            (h_ents[b].count == h_ents[b+1].count && h_ents[b].last < h_ents[b+1].last);
+                if (swap) { ent_t tmp = h_ents[b]; h_ents[b] = h_ents[b+1]; h_ents[b+1] = tmp; }
+            }
         if (n_h > 0) {
             size_t scap = strlen("handles: ") + n_h * 40 + 16;
             char *line = malloc(scap);
@@ -2935,7 +2963,7 @@ char *cc_build_anchor_index(json_t *turns)
                     if (h_ents[q].count > 1)
                         o2 += (size_t)snprintf(line + o2, scap - o2, "(x%ld)", h_ents[q].count);
                 }
-                line[o2]=' ';
+                line[o2]='\0';
                 if (used + strlen(line) <= CC_LEAN_ANCHOR_BUDGET_CHARS) {
                     char **ns = realloc(sections, (n_sections+1)*sizeof(char*));
                     if (ns) { sections = ns; sections[n_sections++] = line; used += strlen(line); }
@@ -2954,6 +2982,7 @@ char *cc_build_anchor_index(json_t *turns)
         typedef struct { char *val; long count; long last; } ent_t;
         ent_t *u_ents = NULL; size_t n_u = 0;
         const char *p2 = text;
+        long u_seen = 0;   /* match ordinal for the (-count, -last_seen) ranking */
         while (p2 && *p2) {
             const char *u = strstr(p2, "http");
             if (!u) break;
@@ -2964,23 +2993,35 @@ char *cc_build_anchor_index(json_t *turns)
             const char *e2 = scheme_end;
             while (*e2 && !(*e2==' '||*e2=='\t'||*e2=='\n'||*e2=='\r'||*e2==')'||*e2=='"'||*e2=='\'')) e2++;
             size_t body = (size_t)(e2 - scheme_end);
-            if (body >= 10 && body <= 110) {
-                size_t full = (size_t)(e2 - u);
+            /* Python's {10,110} is GREEDY-but-bounded: a 200-char url still matches, truncated at 110.
+             * The C required body <= 110 and therefore dropped every long url instead of shortening it. */
+            if (body >= 10) {
+                size_t take = body > 110 ? 110 : body;
+                size_t full = (size_t)(scheme_end - u) + take;
                 char *val = malloc(full + 1);
                 if (val) {
                     memcpy(val, u, full); val[full] = 0;
                     bool found=false;
                     for (size_t q=0;q<n_u;q++)
-                        if (strcmp(u_ents[q].val, val)==0){u_ents[q].count++;u_ents[q].last=n_u;found=true;free(val);break;}
+                        if (strcmp(u_ents[q].val, val)==0){u_ents[q].count++;u_ents[q].last=u_seen;found=true;free(val);break;}
                     if(!found){
                         ent_t *ne=realloc(u_ents,(n_u+1)*sizeof(ent_t));
-                        if(ne){u_ents=ne;u_ents[n_u].val=val;u_ents[n_u].count=1;u_ents[n_u].last=n_u;n_u++;}
+                        if(ne){u_ents=ne;u_ents[n_u].val=val;u_ents[n_u].count=1;u_ents[n_u].last=u_seen;n_u++;}
                         else free(val);
                     }
                 }
+                u_seen++;
             }
             p2 = e2 > u ? e2 : u + 1;
         }
+        /* (-count, -last_seen) as Python ranks every category: emitting discovery order put the FIRST
+         * url ahead of the one that appeared later -- the opposite of the reference's tie-break. */
+        for (size_t a = 0; a + 1 < n_u; a++)
+            for (size_t b = 0; b + 1 < n_u - a; b++) {
+                bool swap = u_ents[b].count < u_ents[b+1].count ||
+                            (u_ents[b].count == u_ents[b+1].count && u_ents[b].last < u_ents[b+1].last);
+                if (swap) { ent_t tmp = u_ents[b]; u_ents[b] = u_ents[b+1]; u_ents[b+1] = tmp; }
+            }
         if (n_u > 0) {
             size_t scap = strlen("urls: ") + 16;
             for (size_t q=0;q<n_u;q++) scap += strlen(u_ents[q].val) + 16;

@@ -53,14 +53,46 @@ CASES = [
     [{"role": "user", "content": CORPUS}, {"role": "assistant", "content": "ok"}],
 ]
 
-# A corpus that DOES contain error text and a URL, used only for the known-wrong check. Without it that
-# check is vacuous: both sides emit no section, they compare equal, and the test claims to have verified
-# something it never exercised.
-GAP_CORPUS = "Saw ValueError: bad input at startup and https://github.com/WaefreBeorn/slermes for details."
-GAP_CASES = [[{"role": "user", "content": GAP_CORPUS}]]
+# Handles: two seen twice (tie), one once. Python ranks (-count, -last_seen), so the handle whose LAST
+# occurrence is later wins the tie -- @aaa appeared at index 3 vs @zzz at index 2.
+HANDLES = "@zzz @aaa @zzz @aaa @mmm"
 
-VERIFIED_SECTIONS = ("PRs/issues", "commits", "branches", "files", "handles", "errors", "urls")
-KNOWN_WRONG_SECTIONS = ()  # errors and urls are fixed; kept as a hook
+# Noise: the session owner appears in every transcript and Python drops it case-insensitively.
+NOISE = "thanks @teknium and @Teknium and @waefrebeorn"
+
+# A case-variant pair of the SAME path. Python keys counts[val] on the exact string, so these are two
+# entries; the C deduped with strcasecmp and merged them into one "(x2)".
+CASE_DUP = "touched src/Agent/Thing.py and src/agent/thing.py"
+
+# Repeated urls exercise the count>1 ranking, and a >110-char url exercises Python's bounded greedy match
+# (it truncates at 110; the C used to drop the match entirely).
+# Ordered so that count and last-seen DISAGREE with insertion order: bbb occurs twice (rank 1),
+# then ccc appeared later than aaa, so Python puts ccc before aaa while insertion order says aaa first.
+DUP_URLS = "https://example.com/aaa https://example.com/bbb https://example.com/ccc https://example.com/bbb"
+LONG_URL = "see https://example.com/" + ("a" * 130) + " tail"
+
+# Error text carries two trailing spaces before the newline: Python .strip() removes them.
+ERRORS = "Saw ValueError: bad input at startup  \nthen RuntimeError: boom and ENOSPC"
+
+URLS = "see https://github.com/WaefreBeorn/slermes and http://example.com/path?q=1 for details"
+
+CASES = [
+    [{"role": "user", "content": CORPUS}],
+    [{"role": "user", "content": "no identifiers here at all"}],
+    [{"role": "user", "content": CORPUS}, {"role": "assistant", "content": "ok"}],
+    [{"role": "user", "content": HANDLES}],
+    [{"role": "user", "content": NOISE}],
+    [{"role": "user", "content": CASE_DUP}],
+    [{"role": "user", "content": ERRORS}],
+    [{"role": "user", "content": URLS}],
+    [{"role": "user", "content": CORPUS}, {"role": "user", "content": ""},
+     {"role": "user", "content": HANDLES}],
+    [{"role": "assistant", "content": URLS}, {"role": "assistant", "content": ERRORS}],
+    [{"role": "user", "content": DUP_URLS}],
+    [{"role": "user", "content": LONG_URL}],
+]
+
+SECTIONS = ("PRs/issues", "commits", "branches", "files", "errors", "handles", "urls")
 
 PY_SCRIPT = r'''
 import sys, json
@@ -100,7 +132,7 @@ int main(int argc, char **argv) {
 def sections(text: str) -> dict:
     out = {}
     for line in (text or "").splitlines():
-        for lbl in VERIFIED_SECTIONS + KNOWN_WRONG_SECTIONS:
+        for lbl in SECTIONS:
             if line.startswith(lbl + ":"):
                 out[lbl] = line[len(lbl) + 1:].strip()
     return out
@@ -148,36 +180,29 @@ def main() -> int:
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
 
-    py = subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps(CASES + GAP_CASES),
+    py = subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps(CASES),
                         capture_output=True, text=True)
     if not py.stdout.strip():
         print("python side produced nothing:", py.stderr[-800:], file=sys.stderr)
         return 2
     expected = json.loads(py.stdout)
+    assert len(expected) == len(CASES), (len(expected), len(CASES))
 
     casefile = os.path.join(bindir, "ai_in.json")
     mismatches = 0
-    known_wrong_seen = 0
-    for case, want in zip(CASES + GAP_CASES, expected):
+    for idx, (case, want) in enumerate(zip(CASES, expected)):
         with open(casefile, "w", encoding="utf-8", newline="") as fh:
             fh.write(json.dumps(case))
         got = subprocess.run([exe, casefile], capture_output=True).stdout.decode("utf-8", "replace")
         cs, ps = sections(got), sections(want)
-        if case in GAP_CASES:
-            for lbl in KNOWN_WRONG_SECTIONS:
-                if cs.get(lbl) != ps.get(lbl):
-                    known_wrong_seen += 1
-            continue
-        for lbl in VERIFIED_SECTIONS:
+        for lbl in SECTIONS:
             if cs.get(lbl) != ps.get(lbl):
                 mismatches += 1
-                print(f"SECTION MISMATCH {lbl}\n  C ={cs.get(lbl)!r}\n  PY={ps.get(lbl)!r}")
+                print(f"SECTION MISMATCH [{lbl}] case {idx}: {case[0]['content'][:48]!r}")
+                print(f"  C ={cs.get(lbl)!r}")
+                print(f"  PY={ps.get(lbl)!r}")
 
-
-    print(f"anchor index: {len(CASES)} cases, {mismatches} mismatches in verified sections")
-    print(f"  known-wrong sections still differing (errors, urls): {known_wrong_seen}")
-    if KNOWN_WRONG_SECTIONS and known_wrong_seen == 0:
-        print("  NOTE: the known-wrong sections now match Python -- update the source note and this test")
+    print(f"anchor index: {len(CASES)} cases, {mismatches} section mismatches")
     return 1 if mismatches else 0
 
 
