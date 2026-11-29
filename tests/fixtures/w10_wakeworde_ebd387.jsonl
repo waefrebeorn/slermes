@@ -1,21 +1,21 @@
-{"func":"sub","out":{"model":"hey_hermes"},"out":{"model":"hey_hermes"},"case":"present","cfg":{"openwakeword":{"model":"hey_hermes"}},"key":"openwakeword"}
-{"func":"sub","out":{},"out":{},"case":"absent","cfg":{"openwakeword":5},"key":"openwakeword"}
-{"func":"sub","out":{"__raise__":"AttributeError"},"out":{"__raise__":"AttributeError"},"case":"nonecfg","cfg":null,"key":"x"}
-{"func":"path","out":false,"out":false,"case":"plain","value":"jarvis","exists":false,"sep":"\\"}
-{"func":"path","out":true,"out":true,"case":"onnx","value":"models/kw.onnx","exists":false,"sep":"\\"}
-{"func":"path","out":true,"out":true,"case":"ppn","value":"hey.ppn","exists":false,"sep":"\\"}
-{"func":"path","out":true,"out":true,"case":"sep_backslash","value":"a\\b","exists":false,"sep":"\\"}
-{"func":"path","out":false,"out":false,"case":"sep_forward","value":"a/b","exists":false,"sep":"\\"}
-{"func":"path","out":true,"out":true,"case":"exists","value":"thing","exists":true,"sep":"\\"}
-{"func":"root","out":"\\home\\user\\cache\\wakewords","out":"\\home\\user\\cache\\wakewords","case":"posix","home":"/home/user"}
-{"func":"root","out":"C:\\Users\\u\\cache\\wakewords","out":"C:\\Users\\u\\cache\\wakewords","case":"windows","home":"C:/Users/u"}
-{"func":"openwake","out":{"results":[false,true],"streak":0},"out":{"results":[false,true],"streak":0},"case":"two_frames","scores":[[0.90000000000000002],[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":0}
-{"func":"openwake","out":{"results":[false,false,false,true],"streak":0},"out":{"results":[false,false,false,true],"streak":0},"case":"intermittent","scores":[[0.90000000000000002],[0.10000000000000001],[0.90000000000000002],[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":0}
-{"func":"openwake","out":{"results":[false,false],"streak":0},"out":{"results":[false,false],"streak":0},"case":"below","scores":[[0.20000000000000001],[0.29999999999999999]],"threshold":0.59999999999999998,"needed":1,"streak":0}
-{"func":"openwake","out":{"results":[true,true],"streak":0},"out":{"results":[true,true],"streak":0},"case":"multi_scores","scores":[[0.10000000000000001,0.90000000000000002],[0.90000000000000002,0.10000000000000001]],"threshold":0.59999999999999998,"needed":1,"streak":0}
-{"func":"openwake","out":{"results":[true],"streak":0},"out":{"results":[true],"streak":0},"case":"initial_streak","scores":[[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":1}
-{"func":"sherpa","out":{"results":[true,false],"last_match":["hello there","default"]},"out":{"results":[true,false],"last_match":["hello there","default"]},"case":"one_fire","results":[["HELLO_THERE"],[]],"map":{"HELLO_THERE":"default"}}
-{"func":"sherpa","out":{"results":[true],"last_match":["unknown word",""]},"out":{"results":[true],"last_match":["unknown word",""]},"case":"unknown","results":[["UNKNOWN_WORD"]],"map":{}}
-{"func":"sherpa","out":{"results":[true],"last_match":["c d","p2"]},"out":{"results":[true],"last_match":["c d","p2"]},"case":"multi_results","results":[["A_B","C_D"]],"map":{"A_B":"p1","C_D":"p2"}}
-{"func":"sherpa","out":{"results":[false,false],"last_match":null},"out":{"results":[false,false],"last_match":null},"case":"none","results":[[],[]],"map":{}}
-{"func":"porcupine","out":[true,true,false,false],"out":[true,true,false,false],"case":"mixed","values":[0,1,-1,-0.5]}
+{"func":"sub","out":{"model":"hey_hermes"},"case":"present","cfg":{"openwakeword":{"model":"hey_hermes"}},"key":"openwakeword"}
+{"func":"sub","out":{},"case":"absent","cfg":{"openwakeword":5},"key":"openwakeword"}
+{"func":"sub","out":{"__raise__":"AttributeError"},"case":"nonecfg","cfg":null,"key":"x"}
+{"func":"path","out":false,"case":"plain","value":"jarvis","exists":false,"sep":"\\"}
+{"func":"path","out":true,"case":"onnx","value":"models/kw.onnx","exists":false,"sep":"\\"}
+{"func":"path","out":true,"case":"ppn","value":"hey.ppn","exists":false,"sep":"\\"}
+{"func":"path","out":true,"case":"sep_backslash","value":"a\\b","exists":false,"sep":"\\"}
+{"func":"path","out":false,"case":"sep_forward","value":"a/b","exists":false,"sep":"\\"}
+{"func":"path","out":true,"case":"exists","value":"thing","exists":true,"sep":"\\"}
+{"func":"root","out":"\\home\\user\\cache\\wakewords","case":"posix","home":"/home/user"}
+{"func":"root","out":"C:\\Users\\u\\cache\\wakewords","case":"windows","home":"C:/Users/u"}
+{"func":"openwake","out":{"results":[false,true],"streak":0},"case":"two_frames","scores":[[0.9],[0.9]],"threshold":0.6,"needed":2,"streak":0}
+{"func":"openwake","out":{"results":[false,false,false,true],"streak":0},"case":"intermittent","scores":[[0.9],[0.1],[0.9],[0.9]],"threshold":0.6,"needed":2,"streak":0}
+{"func":"openwake","out":{"results":[false,false],"streak":0},"case":"below","scores":[[0.2],[0.3]],"threshold":0.6,"needed":1,"streak":0}
+{"func":"openwake","out":{"results":[true,true],"streak":0},"case":"multi_scores","scores":[[0.1,0.9],[0.9,0.1]],"threshold":0.6,"needed":1,"streak":0}
+{"func":"openwake","out":{"results":[true],"streak":0},"case":"initial_streak","scores":[[0.9]],"threshold":0.6,"needed":2,"streak":1}
+{"func":"sherpa","out":{"results":[true,false],"last_match":["hello there","default"]},"case":"one_fire","results":[["HELLO_THERE"],[]],"map":{"HELLO_THERE":"default"}}
+{"func":"sherpa","out":{"results":[true],"last_match":["unknown word",""]},"case":"unknown","results":[["UNKNOWN_WORD"]],"map":{}}
+{"func":"sherpa","out":{"results":[true],"last_match":["c d","p2"]},"case":"multi_results","results":[["A_B","C_D"]],"map":{"A_B":"p1","C_D":"p2"}}
+{"func":"sherpa","out":{"results":[false,false],"last_match":null},"case":"none","results":[[],[]],"map":{}}
+{"func":"porcupine","out":[true,true,false,false],"case":"mixed","values":[0,1,-1,-0.5]}

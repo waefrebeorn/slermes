@@ -1,56 +1,56 @@
-{"func":"one_line","out":null,"out":null,"value":null,"limit":80}
-{"func":"one_line","out":null,"out":null,"value":"","limit":80}
-{"func":"one_line","out":"a b c","out":"a b c","value":"  a  b\tc\n","limit":80}
-{"func":"one_line","out":null,"out":null,"value":"   ","limit":80}
-{"func":"one_line","out":"abcdefghij","out":"abcdefghij","value":"abcdefghij","limit":80}
-{"func":"one_line","out":"123","out":"123","value":123,"limit":80}
-{"func":"one_line","out":"3.5","out":"3.5","value":3.5,"limit":80}
-{"func":"one_line","out":"True","out":"True","value":true,"limit":80}
-{"func":"one_line","out":"['a', 'b']","out":"['a', 'b']","value":["a","b"],"limit":80}
-{"func":"one_line","out":"{'k': 'v'}","out":"{'k': 'v'}","value":{"k":"v"},"limit":80}
-{"func":"one_line","out":"zz","out":"zz","value":"zzzz","limit":2}
-{"func":"one_line","out":null,"out":null,"value":"zzzz","limit":0}
-{"func":"one_line","out":"zero","out":"zero","value":"​zero​","limit":80}
-{"func":"one_line","out":"a b c","out":"a b c","value":"a b　c","limit":80}
-{"func":"one_line","out":"compression x","out":"compression x","value":"  compression  x ","limit":80}
-{"func":"cause","out":"session_row_missing","out":"session_row_missing","cls":"SessionRowMissing"}
-{"func":"cause","out":"corrupt","out":"corrupt","cls":"StoreQuarantined"}
-{"func":"cause","out":"deleted_wal","out":"deleted_wal","cls":"DeletedWalGeneration"}
-{"func":"cause","out":"compression","out":"compression","cls":"CompressionInProgress"}
-{"func":"cause","out":"disk","out":"disk","cls":"DiskFull"}
-{"func":"cause","out":"unknown","out":"unknown","cls":"UnknownExecution"}
-{"func":"cause","out":"unknown","out":"unknown","cls":"SessionWriteGuarded"}
-{"func":"message","out":"session 'abc' not found in scope","out":"session 'abc' not found in scope","cls":"NotFound","args":{"entity":"session","entity_id":"abc"}}
-{"func":"message","out":"session \"a'b\" not found in scope","out":"session \"a'b\" not found in scope","cls":"NotFound","args":{"entity":"session","entity_id":"a'b"}}
-{"func":"message","out":"FOREIGN KEY constraint failed: session 's1' has no row","out":"FOREIGN KEY constraint failed: session 's1' has no row","cls":"SessionRowMissing","args":{"session_id":"s1"}}
-{"func":"message","out":"conflicting concurrent state on session 'abc'","out":"conflicting concurrent state on session 'abc'","cls":"Conflict","args":{"entity":"session","entity_id":"abc"}}
-{"func":"message","out":"Session 's1' is closed by compression; adopt its live continuation before appending messages","out":"Session 's1' is closed by compression; adopt its live continuation before appending messages","cls":"CompressionClosed","args":{"session_id":"s1","tip":"s2"}}
-{"func":"message","out":"Compression lease lost before publication: s1","out":"Compression lease lost before publication: s1","cls":"CompressionBusy","args":{"session_id":"s1"}}
-{"func":"message","out":"custom text","out":"custom text","cls":"CompressionBusy","args":{"session_id":"s1","message":"custom text"}}
-{"func":"message","out":"Session 's1' is being compressed by another writer","out":"Session 's1' is being compressed by another writer","cls":"CompressionInProgress","args":{"session_id":"s1"}}
-{"func":"message","out":"Session turn lease lost; refusing transcript write for 's1'","out":"Session turn lease lost; refusing transcript write for 's1'","cls":"TurnLeaseLost","args":{"session_id":"s1"}}
-{"func":"message","out":"session 's1' (or a delegate child) has an active turn lease or compression lock","out":"session 's1' (or a delegate child) has an active turn lease or compression lock","cls":"SessionWriteGuarded","args":{"session_id":"s1"}}
-{"func":"message","out":"session history changed before the rewind could be persisted","out":"session history changed before the rewind could be persisted","cls":"RewindRefused","args":{"session_id":"s1","reason":"history_changed"}}
-{"func":"message","out":"custom","out":"custom","cls":"RewindRefused","args":{"session_id":"s1","reason":"handoff_lost","message":"custom"}}
-{"func":"message","out":"Session 's1' has more than 1,000 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","out":"Session 's1' has more than 1,000 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","cls":"ExportTooLarge","args":{"session_id":"s1","message_count":1234,"limit":1000}}
-{"func":"message","out":"Session 's1' has more than 1,234,567 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","out":"Session 's1' has more than 1,234,567 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","cls":"ExportTooLarge","args":{"session_id":"s1","message_count":5,"limit":1234567}}
-{"func":"message","out":"backend does not support capability 'rooms'","out":"backend does not support capability 'rooms'","cls":"CapabilityUnsupported","args":{"capability":"rooms"}}
-{"func":"message","out":"session_busy","out":"session_busy","cls":"AuthorityRefusal","args":{"reason":"session_busy"}}
-{"func":"message","out":"stale_epoch","out":"stale_epoch","cls":"FenceStale","args":{"kind":"stale_epoch","entity":"epoch","entity_id":"1"}}
-{"func":"message","out":"unknown_execution","out":"unknown_execution","cls":"UnknownExecution","args":{"entity":"session","entity_id":"s1"}}
-{"func":"message","out":"permission_denied","out":"permission_denied","cls":"ProofRejected","args":{"entity":"session","entity_id":"s1"}}
-{"func":"message","out":"session_busy","out":"session_busy","cls":"HandoffUnsettled","args":{"reason":"session_busy"}}
-{"func":"message","out":"session_deleted","out":"session_deleted","cls":"RetiredSessionError","args":{"session_id":"s1"}}
-{"func":"message","out":"detail here","out":"detail here","cls":"DeclarativeDrift","args":{"detail":"detail here"}}
-{"func":"message","out":"boom","out":"boom","cls":"TransientStoreError","args":{"message":"boom"}}
-{"func":"busy_refusal","out":{"reason":"session_busy","field":"compression"},"out":{"reason":"session_busy","field":"compression"},"exc":"CompressionInProgress","args":{"session_id":"s1"}}
-{"func":"busy_refusal","out":{"reason":"session_busy","field":null},"out":{"reason":"session_busy","field":null},"exc":"TurnLeaseLost","args":{"session_id":"s1"}}
-{"func":"in_group","out":true,"out":true,"cls":"DiskFull","group":"store_failures"}
-{"func":"in_group","out":true,"out":true,"cls":"CompressionInProgress","group":"mutation_guards"}
-{"func":"in_group","out":false,"out":false,"cls":"TurnLeaseLost","group":"store_failures"}
-{"func":"in_group","out":true,"out":true,"cls":"SearchIndexCorrupt","group":"corrupt"}
-{"func":"in_group","out":true,"out":true,"cls":"SessionRowMissing","group":"cause"}
-{"func":"is_kind","out":true,"out":true,"cls":"CompressionInProgress","base":"CompressionBusy"}
-{"func":"is_kind","out":false,"out":false,"cls":"StoreReplaced","base":"PermanentStoreError"}
-{"func":"rewind_text","out":"rewind target changed before it could be persisted","out":"rewind target changed before it could be persisted","reason":"target_changed"}
-{"func":"rewind_text","out":null,"out":null,"reason":"nope"}
+{"func":"one_line","out":null,"value":null,"limit":80}
+{"func":"one_line","out":null,"value":"","limit":80}
+{"func":"one_line","out":"a b c","value":"  a  b\tc\n","limit":80}
+{"func":"one_line","out":null,"value":"   ","limit":80}
+{"func":"one_line","out":"abcdefghij","value":"abcdefghij","limit":80}
+{"func":"one_line","out":"123","value":123,"limit":80}
+{"func":"one_line","out":"3.5","value":3.5,"limit":80}
+{"func":"one_line","out":"True","value":true,"limit":80}
+{"func":"one_line","out":"['a', 'b']","value":["a","b"],"limit":80}
+{"func":"one_line","out":"{'k': 'v'}","value":{"k":"v"},"limit":80}
+{"func":"one_line","out":"zz","value":"zzzz","limit":2}
+{"func":"one_line","out":null,"value":"zzzz","limit":0}
+{"func":"one_line","out":"zero","value":"​zero​","limit":80}
+{"func":"one_line","out":"a b c","value":"a b　c","limit":80}
+{"func":"one_line","out":"compression x","value":"  compression  x ","limit":80}
+{"func":"cause","out":"session_row_missing","cls":"SessionRowMissing"}
+{"func":"cause","out":"corrupt","cls":"StoreQuarantined"}
+{"func":"cause","out":"deleted_wal","cls":"DeletedWalGeneration"}
+{"func":"cause","out":"compression","cls":"CompressionInProgress"}
+{"func":"cause","out":"disk","cls":"DiskFull"}
+{"func":"cause","out":"unknown","cls":"UnknownExecution"}
+{"func":"cause","out":"unknown","cls":"SessionWriteGuarded"}
+{"func":"message","out":"session 'abc' not found in scope","cls":"NotFound","args":{"entity":"session","entity_id":"abc"}}
+{"func":"message","out":"session \"a'b\" not found in scope","cls":"NotFound","args":{"entity":"session","entity_id":"a'b"}}
+{"func":"message","out":"FOREIGN KEY constraint failed: session 's1' has no row","cls":"SessionRowMissing","args":{"session_id":"s1"}}
+{"func":"message","out":"conflicting concurrent state on session 'abc'","cls":"Conflict","args":{"entity":"session","entity_id":"abc"}}
+{"func":"message","out":"Session 's1' is closed by compression; adopt its live continuation before appending messages","cls":"CompressionClosed","args":{"session_id":"s1","tip":"s2"}}
+{"func":"message","out":"Compression lease lost before publication: s1","cls":"CompressionBusy","args":{"session_id":"s1"}}
+{"func":"message","out":"custom text","cls":"CompressionBusy","args":{"session_id":"s1","message":"custom text"}}
+{"func":"message","out":"Session 's1' is being compressed by another writer","cls":"CompressionInProgress","args":{"session_id":"s1"}}
+{"func":"message","out":"Session turn lease lost; refusing transcript write for 's1'","cls":"TurnLeaseLost","args":{"session_id":"s1"}}
+{"func":"message","out":"session 's1' (or a delegate child) has an active turn lease or compression lock","cls":"SessionWriteGuarded","args":{"session_id":"s1"}}
+{"func":"message","out":"session history changed before the rewind could be persisted","cls":"RewindRefused","args":{"session_id":"s1","reason":"history_changed"}}
+{"func":"message","out":"custom","cls":"RewindRefused","args":{"session_id":"s1","reason":"handoff_lost","message":"custom"}}
+{"func":"message","out":"Session 's1' has more than 1,000 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","cls":"ExportTooLarge","args":{"session_id":"s1","message_count":1234,"limit":1000}}
+{"func":"message","out":"Session 's1' has more than 1,234,567 exportable messages; the JSON/JSONL backup is built in memory and capped per session. Use the dashboard Sessions page's streaming Export action, or set sessions.max_export_messages: 0 in config.yaml to disable the guard.","cls":"ExportTooLarge","args":{"session_id":"s1","message_count":5,"limit":1234567}}
+{"func":"message","out":"backend does not support capability 'rooms'","cls":"CapabilityUnsupported","args":{"capability":"rooms"}}
+{"func":"message","out":"session_busy","cls":"AuthorityRefusal","args":{"reason":"session_busy"}}
+{"func":"message","out":"stale_epoch","cls":"FenceStale","args":{"kind":"stale_epoch","entity":"epoch","entity_id":"1"}}
+{"func":"message","out":"unknown_execution","cls":"UnknownExecution","args":{"entity":"session","entity_id":"s1"}}
+{"func":"message","out":"permission_denied","cls":"ProofRejected","args":{"entity":"session","entity_id":"s1"}}
+{"func":"message","out":"session_busy","cls":"HandoffUnsettled","args":{"reason":"session_busy"}}
+{"func":"message","out":"session_deleted","cls":"RetiredSessionError","args":{"session_id":"s1"}}
+{"func":"message","out":"detail here","cls":"DeclarativeDrift","args":{"detail":"detail here"}}
+{"func":"message","out":"boom","cls":"TransientStoreError","args":{"message":"boom"}}
+{"func":"busy_refusal","out":{"reason":"session_busy","field":"compression"},"exc":"CompressionInProgress","args":{"session_id":"s1"}}
+{"func":"busy_refusal","out":{"reason":"session_busy","field":null},"exc":"TurnLeaseLost","args":{"session_id":"s1"}}
+{"func":"in_group","out":true,"cls":"DiskFull","group":"store_failures"}
+{"func":"in_group","out":true,"cls":"CompressionInProgress","group":"mutation_guards"}
+{"func":"in_group","out":false,"cls":"TurnLeaseLost","group":"store_failures"}
+{"func":"in_group","out":true,"cls":"SearchIndexCorrupt","group":"corrupt"}
+{"func":"in_group","out":true,"cls":"SessionRowMissing","group":"cause"}
+{"func":"is_kind","out":true,"cls":"CompressionInProgress","base":"CompressionBusy"}
+{"func":"is_kind","out":false,"cls":"StoreReplaced","base":"PermanentStoreError"}
+{"func":"rewind_text","out":"rewind target changed before it could be persisted","reason":"target_changed"}
+{"func":"rewind_text","out":null,"reason":"nope"}

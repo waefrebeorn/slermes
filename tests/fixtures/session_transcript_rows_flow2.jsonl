@@ -6,7 +6,7 @@
 {"func":"handoff_row","in":{"message":{"id":4,"timestamp":true},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"row_kind":"compaction","role":"system","text":"sum text","compacted_messages":3,"row_id":4,"timestamp":1},"trace":[]}}
 {"func":"handoff_row","in":{"message":{"id":6,"timestamp":null},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"row_kind":"compaction","role":"system","text":"sum text","compacted_messages":3,"row_id":6},"trace":[]}}
 {"func":"handoff_row","in":{"message":{"id":7,"timestamp":false},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"row_kind":"compaction","role":"system","text":"sum text","compacted_messages":3,"row_id":7},"trace":[]}}
-{"func":"handoff_row","in":{"message":{"id":8,"timestamp":9.2233720368547758e+18},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"row_kind":"compaction","role":"system","text":"sum text","compacted_messages":3,"row_id":8,"timestamp":9.2233720368547758e+18},"trace":[]}}
+{"func":"handoff_row","in":{"message":{"id":8,"timestamp":9.223372036854776e+18},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"row_kind":"compaction","role":"system","text":"sum text","compacted_messages":3,"row_id":8,"timestamp":9.223372036854776e+18},"trace":[]}}
 {"func":"handoff_row","in":{"message":{},"summary":{"summary":"sum text","compacted_messages":3}},"out":{"ret":{"__raise__":"KeyError","message":"'id'"},"trace":[]}}
 {"func":"handoff_row","in":{"message":{"id":1},"summary":{"summary":"s"}},"out":{"ret":{"__raise__":"KeyError","message":"'compacted_messages'"},"trace":[]}}
 {"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff","display_metadata":{"__session_transcript_handoff__":1}}},"out":{"ret":null,"trace":[]}}
@@ -17,7 +17,7 @@
 {"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff","display_metadata":{"__session_transcript_handoff__":true}}},"out":{"ret":null,"trace":[]}}
 {"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff"}},"out":{"ret":null,"trace":[]}}
 {"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff","display_metadata":{"__session_transcript_handoff__":-1}}},"out":{"ret":null,"trace":[]}}
-{"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff","display_metadata":{"__session_transcript_handoff__":9.2233720368547758e+18}}},"out":{"ret":null,"trace":[]}}
+{"func":"_mark_index","in":{"row":{"role":"system","content":"compaction handoff","display_metadata":{"__session_transcript_handoff__":9.223372036854776e+18}}},"out":{"ret":null,"trace":[]}}
 {"func":"handoff_occurrence","in":{"message":{"message_uid":"u1","content":{"a":1}}},"out":{"ret":["u1","{\"a\": 1}"],"trace":[]}}
 {"func":"handoff_occurrence","in":{"message":{"content":[1,2.5,"x"]}},"out":{"ret":[null,"[1, 2.5, \"x\"]"],"trace":[]}}
 {"func":"handoff_occurrence","in":{"message":{"message_uid":0,"content":{"b":true,"a":null}}},"out":{"ret":[null,"{\"b\": true, \"a\": null}"],"trace":[]}}

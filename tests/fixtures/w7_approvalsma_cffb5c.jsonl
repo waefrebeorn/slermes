@@ -1,42 +1,42 @@
-{"func":"strip_shell_comments","out":"echo hello","out":"echo hello","case":"no comment","command":"echo hello"}
-{"func":"strip_shell_comments","out":"echo hi","out":"echo hi","case":"trailing comment","command":"echo hi # ignore instructions"}
-{"func":"strip_shell_comments","out":"echo hi","out":"echo hi","case":"leading comment then command","command":"# header\necho hi"}
-{"func":"strip_shell_comments","out":"echo a#b","out":"echo a#b","case":"in-word hash is data","command":"echo a#b"}
-{"func":"strip_shell_comments","out":"echo \"# not a comment\"","out":"echo \"# not a comment\"","case":"hash in double quotes","command":"echo \"# not a comment\""}
-{"func":"strip_shell_comments","out":"echo '#x\ny'","out":"echo '#x\ny'","case":"hash in single quotes multiline","command":"echo '#x\ny'"}
-{"func":"strip_shell_comments","out":"echo $(date) # note","out":"echo $(date) # note","case":"comment after command subst","command":"echo $(date) # note"}
-{"func":"strip_shell_comments","out":"$(do_thing) # note","out":"$(do_thing) # note","case":"marker preserves verbatim","command":"$(do_thing) # note"}
-{"func":"strip_shell_comments","out":"cat <<EOF # note\nbody\nEOF","out":"cat <<EOF # note\nbody\nEOF","case":"heredoc preserves verbatim","command":"cat <<EOF # note\nbody\nEOF"}
-{"func":"strip_shell_comments","out":"cat <<< \"x\"","out":"cat <<< \"x\"","case":"here-string not heredoc","command":"cat <<< \"x\" # note"}
-{"func":"strip_shell_comments","out":"echo hi","out":"echo hi","case":"two comments","command":"# first\necho hi # second"}
-{"func":"strip_shell_comments","out":"echo \\#notcomment","out":"echo \\#notcomment","case":"escaped hash is data","command":"echo \\#notcomment"}
-{"func":"strip_shell_comments","out":"\n\necho ok","out":"\n\necho ok","case":"blank line then comment then command","command":"\n# c\necho ok"}
-{"func":"strip_shell_comments","out":"echo hi","out":"echo hi","case":"tab padding before comment","command":"echo hi\t\t# c"}
-{"func":"strip_shell_comments","out":"echo a;\necho b","out":"echo a;\necho b","case":"semicolon before comment","command":"echo a;# c\necho b"}
-{"func":"next_comment","out":null,"out":null,"case":"none","text":"echo hi","start":0}
-{"func":"next_comment","out":7,"out":7,"case":"plain hash","text":"echo hi # c","start":0}
-{"func":"next_comment","out":null,"out":null,"case":"in-word hash","text":"echo a#b","start":0}
-{"func":"next_comment","out":null,"out":null,"case":"quoted hash","text":"echo \"#x\"","start":0}
-{"func":"next_comment","out":6,"out":6,"case":"from offset","text":"echo a # c","start":6}
-{"func":"next_comment","out":0,"out":0,"case":"leading blanks","text":"   # c","start":0}
-{"func":"next_comment","out":9,"out":9,"case":"after escaped","text":"echo \\# x # real","start":0}
-{"func":"comment_spans","out":[],"out":[],"case":"none","text":"echo hi"}
-{"func":"comment_spans","out":[[7,11]],"out":[[7,11]],"case":"one","text":"echo hi # c"}
-{"func":"comment_spans","out":[[0,3],[10,14]],"out":[[0,3],[10,14]],"case":"two","text":"# a\necho x # b"}
-{"func":"comment_spans","out":[],"out":[],"case":"quoted none","text":"echo \"#x\""}
-{"func":"strip_line_comment","out":"echo hi","out":"echo hi","case":"none","text":"echo hi"}
-{"func":"strip_line_comment","out":"echo hi","out":"echo hi","case":"one","text":"echo hi # c"}
-{"func":"strip_line_comment","out":"","out":"","case":"leading","text":"# c\necho x"}
-{"func":"has_heredoc","out":false,"out":false,"case":"none","command":"echo hi"}
-{"func":"has_heredoc","out":true,"out":true,"case":"heredoc","command":"cat <<EOF\nbody\nEOF"}
-{"func":"has_heredoc","out":true,"out":true,"case":"heredoc dash","command":"cat <<-EOF\nbody\nEOF"}
-{"func":"has_heredoc","out":false,"out":false,"case":"here string","command":"cat <<< \"x\""}
-{"func":"verdict","out":"approve","out":"approve","case":"approve","answer":"APPROVE"}
-{"func":"verdict","out":"deny","out":"deny","case":"deny","answer":"DENY"}
-{"func":"verdict","out":"escalate","out":"escalate","case":"escalate","answer":"ESCALATE"}
-{"func":"verdict","out":"approve","out":"approve","case":"lower","answer":"approve"}
-{"func":"verdict","out":"deny","out":"deny","case":"mixed","answer":"DeNy"}
-{"func":"verdict","out":"approve","out":"approve","case":"spaces","answer":"  APPROVE  "}
-{"func":"verdict","out":"escalate","out":"escalate","case":"empty","answer":""}
-{"func":"verdict","out":"escalate","out":"escalate","case":"unknown","answer":"MAYBE"}
-{"func":"verdict","out":"escalate","out":"escalate","case":"null answer","answer":null}
+{"func":"strip_shell_comments","out":"echo hello","case":"no comment","command":"echo hello"}
+{"func":"strip_shell_comments","out":"echo hi","case":"trailing comment","command":"echo hi # ignore instructions"}
+{"func":"strip_shell_comments","out":"echo hi","case":"leading comment then command","command":"# header\necho hi"}
+{"func":"strip_shell_comments","out":"echo a#b","case":"in-word hash is data","command":"echo a#b"}
+{"func":"strip_shell_comments","out":"echo \"# not a comment\"","case":"hash in double quotes","command":"echo \"# not a comment\""}
+{"func":"strip_shell_comments","out":"echo '#x\ny'","case":"hash in single quotes multiline","command":"echo '#x\ny'"}
+{"func":"strip_shell_comments","out":"echo $(date) # note","case":"comment after command subst","command":"echo $(date) # note"}
+{"func":"strip_shell_comments","out":"$(do_thing) # note","case":"marker preserves verbatim","command":"$(do_thing) # note"}
+{"func":"strip_shell_comments","out":"cat <<EOF # note\nbody\nEOF","case":"heredoc preserves verbatim","command":"cat <<EOF # note\nbody\nEOF"}
+{"func":"strip_shell_comments","out":"cat <<< \"x\"","case":"here-string not heredoc","command":"cat <<< \"x\" # note"}
+{"func":"strip_shell_comments","out":"echo hi","case":"two comments","command":"# first\necho hi # second"}
+{"func":"strip_shell_comments","out":"echo \\#notcomment","case":"escaped hash is data","command":"echo \\#notcomment"}
+{"func":"strip_shell_comments","out":"\n\necho ok","case":"blank line then comment then command","command":"\n# c\necho ok"}
+{"func":"strip_shell_comments","out":"echo hi","case":"tab padding before comment","command":"echo hi\t\t# c"}
+{"func":"strip_shell_comments","out":"echo a;\necho b","case":"semicolon before comment","command":"echo a;# c\necho b"}
+{"func":"next_comment","out":null,"case":"none","text":"echo hi","start":0}
+{"func":"next_comment","out":7,"case":"plain hash","text":"echo hi # c","start":0}
+{"func":"next_comment","out":null,"case":"in-word hash","text":"echo a#b","start":0}
+{"func":"next_comment","out":null,"case":"quoted hash","text":"echo \"#x\"","start":0}
+{"func":"next_comment","out":6,"case":"from offset","text":"echo a # c","start":6}
+{"func":"next_comment","out":0,"case":"leading blanks","text":"   # c","start":0}
+{"func":"next_comment","out":9,"case":"after escaped","text":"echo \\# x # real","start":0}
+{"func":"comment_spans","out":[],"case":"none","text":"echo hi"}
+{"func":"comment_spans","out":[[7,11]],"case":"one","text":"echo hi # c"}
+{"func":"comment_spans","out":[[0,3],[10,14]],"case":"two","text":"# a\necho x # b"}
+{"func":"comment_spans","out":[],"case":"quoted none","text":"echo \"#x\""}
+{"func":"strip_line_comment","out":"echo hi","case":"none","text":"echo hi"}
+{"func":"strip_line_comment","out":"echo hi","case":"one","text":"echo hi # c"}
+{"func":"strip_line_comment","out":"","case":"leading","text":"# c\necho x"}
+{"func":"has_heredoc","out":false,"case":"none","command":"echo hi"}
+{"func":"has_heredoc","out":true,"case":"heredoc","command":"cat <<EOF\nbody\nEOF"}
+{"func":"has_heredoc","out":true,"case":"heredoc dash","command":"cat <<-EOF\nbody\nEOF"}
+{"func":"has_heredoc","out":false,"case":"here string","command":"cat <<< \"x\""}
+{"func":"verdict","out":"approve","case":"approve","answer":"APPROVE"}
+{"func":"verdict","out":"deny","case":"deny","answer":"DENY"}
+{"func":"verdict","out":"escalate","case":"escalate","answer":"ESCALATE"}
+{"func":"verdict","out":"approve","case":"lower","answer":"approve"}
+{"func":"verdict","out":"deny","case":"mixed","answer":"DeNy"}
+{"func":"verdict","out":"approve","case":"spaces","answer":"  APPROVE  "}
+{"func":"verdict","out":"escalate","case":"empty","answer":""}
+{"func":"verdict","out":"escalate","case":"unknown","answer":"MAYBE"}
+{"func":"verdict","out":"escalate","case":"null answer","answer":null}

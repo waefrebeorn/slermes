@@ -1,43 +1,43 @@
-{"func":"is_visually_empty","out":false,"out":false,"case":"plain-text","text":"hello"}
-{"func":"is_visually_empty","out":true,"out":true,"case":"empty","text":""}
-{"func":"is_visually_empty","out":false,"out":false,"case":"ascii-whitespace","text":"  \t\n\r\fv "}
-{"func":"is_visually_empty","out":true,"out":true,"case":"invisible-only","text":"​‌‍⁠﻿­᠎‎‏‪‫‬‭‮⁦⁧⁨⁩"}
-{"func":"is_visually_empty","out":false,"out":false,"case":"invisible-wrapped","text":"​ hi ​"}
-{"func":"is_visually_empty","out":true,"out":true,"case":"none","text":null}
-{"func":"is_visually_empty","out":true,"out":true,"case":"zero","text":0}
-{"func":"is_visually_empty","out":true,"out":true,"case":"false","text":false}
-{"func":"is_visually_empty","out":true,"out":true,"case":"no-text-key"}
-{"func":"is_visually_empty","out":true,"out":true,"case":"unicode-space","text":" 　 "}
-{"func":"is_visually_empty","out":true,"out":true,"case":"soft-hyphen-only","text":"­"}
-{"func":"is_visually_empty","out":false,"out":false,"case":"soft-hyphen-inside","text":"h­i"}
-{"func":"is_visually_empty","out":false,"out":false,"case":"cjk","text":"你好"}
-{"func":"is_visually_empty","out":null,"out":null,"case":"number-type-mismatch","text":5}
-{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"important-no-notify","mode":"important","notify":null}
-{"func":"notification_kwargs","out":{},"out":{},"case":"important-notify","mode":"important","notify":true}
-{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"important-explicit-false","mode":"important","notify":false}
-{"func":"notification_kwargs","out":{},"out":{},"case":"all-no-notify","mode":"all","notify":null}
-{"func":"notification_kwargs","out":{},"out":{},"case":"all-notify","mode":"all","notify":true}
-{"func":"notification_kwargs","out":{},"out":{},"case":"case-mismatch","mode":"IMPORTANT","notify":null}
-{"func":"notification_kwargs","out":{},"out":{},"case":"mode-none","mode":null,"notify":null}
-{"func":"notification_kwargs","out":{},"out":{},"case":"notify-one","mode":"important","notify":1}
-{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"notify-empty-string","mode":"important","notify":""}
-{"func":"metadata","out":{"thread_id":"42"},"out":{"thread_id":"42"},"case":"thread-string","thread_id":"42","notify":null}
-{"func":"metadata","out":{"thread_id":"42","notify":true},"out":{"thread_id":"42","notify":true},"case":"thread-int-notify","thread_id":42,"notify":true}
-{"func":"metadata","out":{"notify":true},"out":{"notify":true},"case":"no-thread-notify","thread_id":null,"notify":true}
-{"func":"metadata","out":{},"out":{},"case":"nothing","thread_id":null,"notify":null}
-{"func":"metadata","out":{},"out":{},"case":"no-thread-false","thread_id":null,"notify":false}
-{"func":"metadata","out":{"thread_id":"1.5"},"out":{"thread_id":"1.5"},"case":"thread-float","thread_id":1.5,"notify":null}
-{"func":"metadata","out":{"thread_id":"True"},"out":{"thread_id":"True"},"case":"thread-bool","thread_id":true,"notify":null}
-{"func":"metadata","out":{"thread_id":""},"out":{"thread_id":""},"case":"thread-empty-string","thread_id":"","notify":null}
-{"func":"metadata","out":{"thread_id":"0","notify":true},"out":{"thread_id":"0","notify":true},"case":"thread-zero","thread_id":0,"notify":1}
-{"func":"resolve_mode","out":"all","out":"all","case":"env-all","env":"all","cfg":null}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-padded-important","env":" IMPORTANT ","cfg":null}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-unknown","env":"bogus","cfg":"all"}
-{"func":"resolve_mode","out":"all","out":"all","case":"env-empty-cfg-all","env":"","cfg":"all"}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-unset-cfg-unset"}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-unset-cfg-padded","cfg":"  Important "}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-unset-cfg-unknown","cfg":"nope"}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-unset-cfg-bool","cfg":true}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-whitespace-cfg-important","env":"\t\n","cfg":"important"}
-{"func":"resolve_mode","out":"important","out":"important","case":"env-important","env":"important","cfg":"all"}
-{"func":"constants","out":{"notification_modes":["all","important"],"invisible_codepoints":[8203,8204,8205,8288,8289,8290,8291,8292,65279,173,6158,8206,8207,8234,8235,8236,8237,8238,8294,8295,8296,8297]},"out":{"notification_modes":["all","important"],"invisible_codepoints":[8203,8204,8205,8288,8289,8290,8291,8292,65279,173,6158,8206,8207,8234,8235,8236,8237,8238,8294,8295,8296,8297]},"case":"tables"}
+{"func":"is_visually_empty","out":false,"case":"plain-text","text":"hello"}
+{"func":"is_visually_empty","out":true,"case":"empty","text":""}
+{"func":"is_visually_empty","out":false,"case":"ascii-whitespace","text":"  \t\n\r\fv "}
+{"func":"is_visually_empty","out":true,"case":"invisible-only","text":"​‌‍⁠﻿­᠎‎‏‪‫‬‭‮⁦⁧⁨⁩"}
+{"func":"is_visually_empty","out":false,"case":"invisible-wrapped","text":"​ hi ​"}
+{"func":"is_visually_empty","out":true,"case":"none","text":null}
+{"func":"is_visually_empty","out":true,"case":"zero","text":0}
+{"func":"is_visually_empty","out":true,"case":"false","text":false}
+{"func":"is_visually_empty","out":true,"case":"no-text-key"}
+{"func":"is_visually_empty","out":true,"case":"unicode-space","text":" 　 "}
+{"func":"is_visually_empty","out":true,"case":"soft-hyphen-only","text":"­"}
+{"func":"is_visually_empty","out":false,"case":"soft-hyphen-inside","text":"h­i"}
+{"func":"is_visually_empty","out":false,"case":"cjk","text":"你好"}
+{"func":"is_visually_empty","out":null,"case":"number-type-mismatch","text":5}
+{"func":"notification_kwargs","out":{"disable_notification":true},"case":"important-no-notify","mode":"important","notify":null}
+{"func":"notification_kwargs","out":{},"case":"important-notify","mode":"important","notify":true}
+{"func":"notification_kwargs","out":{"disable_notification":true},"case":"important-explicit-false","mode":"important","notify":false}
+{"func":"notification_kwargs","out":{},"case":"all-no-notify","mode":"all","notify":null}
+{"func":"notification_kwargs","out":{},"case":"all-notify","mode":"all","notify":true}
+{"func":"notification_kwargs","out":{},"case":"case-mismatch","mode":"IMPORTANT","notify":null}
+{"func":"notification_kwargs","out":{},"case":"mode-none","mode":null,"notify":null}
+{"func":"notification_kwargs","out":{},"case":"notify-one","mode":"important","notify":1}
+{"func":"notification_kwargs","out":{"disable_notification":true},"case":"notify-empty-string","mode":"important","notify":""}
+{"func":"metadata","out":{"thread_id":"42"},"case":"thread-string","thread_id":"42","notify":null}
+{"func":"metadata","out":{"thread_id":"42","notify":true},"case":"thread-int-notify","thread_id":42,"notify":true}
+{"func":"metadata","out":{"notify":true},"case":"no-thread-notify","thread_id":null,"notify":true}
+{"func":"metadata","out":{},"case":"nothing","thread_id":null,"notify":null}
+{"func":"metadata","out":{},"case":"no-thread-false","thread_id":null,"notify":false}
+{"func":"metadata","out":{"thread_id":"1.5"},"case":"thread-float","thread_id":1.5,"notify":null}
+{"func":"metadata","out":{"thread_id":"True"},"case":"thread-bool","thread_id":true,"notify":null}
+{"func":"metadata","out":{"thread_id":""},"case":"thread-empty-string","thread_id":"","notify":null}
+{"func":"metadata","out":{"thread_id":"0","notify":true},"case":"thread-zero","thread_id":0,"notify":1}
+{"func":"resolve_mode","out":"all","case":"env-all","env":"all","cfg":null}
+{"func":"resolve_mode","out":"important","case":"env-padded-important","env":" IMPORTANT ","cfg":null}
+{"func":"resolve_mode","out":"important","case":"env-unknown","env":"bogus","cfg":"all"}
+{"func":"resolve_mode","out":"all","case":"env-empty-cfg-all","env":"","cfg":"all"}
+{"func":"resolve_mode","out":"important","case":"env-unset-cfg-unset"}
+{"func":"resolve_mode","out":"important","case":"env-unset-cfg-padded","cfg":"  Important "}
+{"func":"resolve_mode","out":"important","case":"env-unset-cfg-unknown","cfg":"nope"}
+{"func":"resolve_mode","out":"important","case":"env-unset-cfg-bool","cfg":true}
+{"func":"resolve_mode","out":"important","case":"env-whitespace-cfg-important","env":"\t\n","cfg":"important"}
+{"func":"resolve_mode","out":"important","case":"env-important","env":"important","cfg":"all"}
+{"func":"constants","out":{"notification_modes":["all","important"],"invisible_codepoints":[8203,8204,8205,8288,8289,8290,8291,8292,65279,173,6158,8206,8207,8234,8235,8236,8237,8238,8294,8295,8296,8297]},"case":"tables"}

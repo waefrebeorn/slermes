@@ -1,24 +1,24 @@
-{"func":"coerce_list","out":["a","b","c"],"out":["a","b","c"],"case":"list-csv","value":"a,b, c "}
-{"func":"coerce_list","out":[],"out":[],"case":"list-empty-string","value":""}
-{"func":"coerce_list","out":[],"out":[],"case":"list-none","value":null}
-{"func":"coerce_list","out":["a","b"],"out":["a","b"],"case":"list-double-comma","value":"a,,b"}
-{"func":"coerce_list","out":["0"],"out":["0"],"case":"list-zero","value":0}
-{"func":"coerce_list","out":["42"],"out":["42"],"case":"list-int","value":42}
-{"func":"coerce_list","out":["1.5"],"out":["1.5"],"case":"list-float","value":1.5}
-{"func":"coerce_list","out":["True"],"out":["True"],"case":"list-true","value":true}
-{"func":"coerce_list","out":["False"],"out":["False"],"case":"list-false","value":false}
-{"func":"coerce_list","out":["1","x","None"],"out":["1","x","None"],"case":"list-mixed","value":[1," x ",null]}
-{"func":"coerce_list","out":[],"out":[],"case":"list-empty-array","value":[]}
-{"func":"coerce_list","out":["{}"],"out":["{}"],"case":"list-empty-object","value":{}}
-{"func":"coerce_list","out":["a,b"],"out":["a,b"],"case":"list-nested-comma","value":["a,b"]}
-{"func":"coerce_list","out":["a"],"out":["a"],"case":"list-padded-csv","value":" a , "}
-{"func":"coerce_list","out":["{'k': 1}"],"out":["{'k': 1}"],"case":"list-object-item","value":[{"k":1}]}
-{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.14.9; windows; Hermes/0.0.0)","out":"QQBotAdapter/1.1.0 (Python/3.14.9; windows; Hermes/0.0.0)","case":"ua-normal","qqbot_version":"1.1.0","py_major":3,"py_minor":14,"py_micro":9,"os_name":"Windows","hermes_version":"0.0.0"}
-{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.11.9; linux; Hermes/1.2.3)","out":"QQBotAdapter/1.1.0 (Python/3.11.9; linux; Hermes/1.2.3)","case":"ua-linux","qqbot_version":"1.1.0","py_major":3,"py_minor":11,"py_micro":9,"os_name":"Linux","hermes_version":"1.2.3"}
-{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.13.1; darwin; Hermes/dev)","out":"QQBotAdapter/1.1.0 (Python/3.13.1; darwin; Hermes/dev)","case":"ua-default-version","py_major":3,"py_minor":13,"py_micro":1,"os_name":"Darwin","hermes_version":"dev"}
-{"func":"build_user_agent","out":"QQBotAdapter/2.0.0 (Python/3.12.0; windows; Hermes/9.9.9)","out":"QQBotAdapter/2.0.0 (Python/3.12.0; windows; Hermes/9.9.9)","case":"ua-custom-version","qqbot_version":"2.0.0","py_major":3,"py_minor":12,"py_micro":0,"os_name":"Windows","hermes_version":"9.9.9"}
-{"func":"build_user_agent","out":"QQBotAdapter/ (Python/0.0.0; ; Hermes/)","out":"QQBotAdapter/ (Python/0.0.0; ; Hermes/)","case":"ua-empty","qqbot_version":"","py_major":0,"py_minor":0,"py_micro":0,"os_name":"","hermes_version":""}
-{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":"QQBotAdapter/1.1.0"},"out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":"QQBotAdapter/1.1.0"},"case":"headers-ua","user_agent":"QQBotAdapter/1.1.0"}
-{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"case":"headers-empty-ua","user_agent":""}
-{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"case":"headers-absent"}
-{"func":"constants","out":{"qqbot_version":"1.1.0","api_base":"https://api.sgroup.qq.com","token_url":"https://bots.qq.com/app/getAppAccessToken","content_type":"application/json","accept":"application/json"},"out":{"qqbot_version":"1.1.0","api_base":"https://api.sgroup.qq.com","token_url":"https://bots.qq.com/app/getAppAccessToken","content_type":"application/json","accept":"application/json"},"case":"constants"}
+{"func":"coerce_list","out":["a","b","c"],"case":"list-csv","value":"a,b, c "}
+{"func":"coerce_list","out":[],"case":"list-empty-string","value":""}
+{"func":"coerce_list","out":[],"case":"list-none","value":null}
+{"func":"coerce_list","out":["a","b"],"case":"list-double-comma","value":"a,,b"}
+{"func":"coerce_list","out":["0"],"case":"list-zero","value":0}
+{"func":"coerce_list","out":["42"],"case":"list-int","value":42}
+{"func":"coerce_list","out":["1.5"],"case":"list-float","value":1.5}
+{"func":"coerce_list","out":["True"],"case":"list-true","value":true}
+{"func":"coerce_list","out":["False"],"case":"list-false","value":false}
+{"func":"coerce_list","out":["1","x","None"],"case":"list-mixed","value":[1," x ",null]}
+{"func":"coerce_list","out":[],"case":"list-empty-array","value":[]}
+{"func":"coerce_list","out":["{}"],"case":"list-empty-object","value":{}}
+{"func":"coerce_list","out":["a,b"],"case":"list-nested-comma","value":["a,b"]}
+{"func":"coerce_list","out":["a"],"case":"list-padded-csv","value":" a , "}
+{"func":"coerce_list","out":["{'k': 1}"],"case":"list-object-item","value":[{"k":1}]}
+{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.14.9; windows; Hermes/0.0.0)","case":"ua-normal","qqbot_version":"1.1.0","py_major":3,"py_minor":14,"py_micro":9,"os_name":"Windows","hermes_version":"0.0.0"}
+{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.11.9; linux; Hermes/1.2.3)","case":"ua-linux","qqbot_version":"1.1.0","py_major":3,"py_minor":11,"py_micro":9,"os_name":"Linux","hermes_version":"1.2.3"}
+{"func":"build_user_agent","out":"QQBotAdapter/1.1.0 (Python/3.13.1; darwin; Hermes/dev)","case":"ua-default-version","py_major":3,"py_minor":13,"py_micro":1,"os_name":"Darwin","hermes_version":"dev"}
+{"func":"build_user_agent","out":"QQBotAdapter/2.0.0 (Python/3.12.0; windows; Hermes/9.9.9)","case":"ua-custom-version","qqbot_version":"2.0.0","py_major":3,"py_minor":12,"py_micro":0,"os_name":"Windows","hermes_version":"9.9.9"}
+{"func":"build_user_agent","out":"QQBotAdapter/ (Python/0.0.0; ; Hermes/)","case":"ua-empty","qqbot_version":"","py_major":0,"py_minor":0,"py_micro":0,"os_name":"","hermes_version":""}
+{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":"QQBotAdapter/1.1.0"},"case":"headers-ua","user_agent":"QQBotAdapter/1.1.0"}
+{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"case":"headers-empty-ua","user_agent":""}
+{"func":"api_headers","out":{"Content-Type":"application/json","Accept":"application/json","User-Agent":""},"case":"headers-absent"}
+{"func":"constants","out":{"qqbot_version":"1.1.0","api_base":"https://api.sgroup.qq.com","token_url":"https://bots.qq.com/app/getAppAccessToken","content_type":"application/json","accept":"application/json"},"case":"constants"}

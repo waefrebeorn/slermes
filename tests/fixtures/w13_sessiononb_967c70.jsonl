@@ -1,13 +1,13 @@
-{"func":"handlers","out":["onboarding.skip","onboarding.start"],"out":["onboarding.skip","onboarding.start"],"case":"h1"}
-{"func":"handlers","out":["onboarding.skip","onboarding.start"],"out":["onboarding.skip","onboarding.start"],"case":"h2","note":"extra keys are echoed"}
-{"func":"connection","out":"chat-default","out":"chat-default","case":"c1","sibling":"chat-default"}
-{"func":"connection","out":"self","out":"self","case":"c2","sibling":null}
-{"func":"connection","out":"self","out":"self","case":"c3","sibling":""}
-{"func":"connection","out":"  spaced  ","out":"  spaced  ","case":"c4","sibling":"  spaced  "}
-{"func":"run_id","out":"run-abc","out":"run-abc","case":"r1","record":{"run_id":"run-abc","facts":{"x":1}}}
-{"func":"run_id","out":"","out":"","case":"r2","record":null}
-{"func":"run_id","out":"","out":"","case":"r3","record":{}}
-{"func":"run_id","out":"","out":"","case":"r4","record":{"run_id":""}}
-{"func":"run_id","out":12345,"out":12345,"case":"r5","record":{"run_id":12345}}
-{"func":"run_id","out":"","out":"","case":"r6","record":{"run_id":0}}
-{"func":"run_id","out":"","out":"","case":"r7","record":{"run_id":null,"other":true}}
+{"func":"handlers","out":["onboarding.skip","onboarding.start"],"case":"h1"}
+{"func":"handlers","out":["onboarding.skip","onboarding.start"],"case":"h2","note":"extra keys are echoed"}
+{"func":"connection","out":"chat-default","case":"c1","sibling":"chat-default"}
+{"func":"connection","out":"self","case":"c2","sibling":null}
+{"func":"connection","out":"self","case":"c3","sibling":""}
+{"func":"connection","out":"  spaced  ","case":"c4","sibling":"  spaced  "}
+{"func":"run_id","out":"run-abc","case":"r1","record":{"run_id":"run-abc","facts":{"x":1}}}
+{"func":"run_id","out":"","case":"r2","record":null}
+{"func":"run_id","out":"","case":"r3","record":{}}
+{"func":"run_id","out":"","case":"r4","record":{"run_id":""}}
+{"func":"run_id","out":12345,"case":"r5","record":{"run_id":12345}}
+{"func":"run_id","out":"","case":"r6","record":{"run_id":0}}
+{"func":"run_id","out":"","case":"r7","record":{"run_id":null,"other":true}}

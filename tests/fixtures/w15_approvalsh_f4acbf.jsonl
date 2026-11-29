@@ -1,17 +1,17 @@
-{"func":"backtick_end","out":9,"out":9,"case":1,"segment":"echo `cmd` tail","i":5}
-{"func":"backtick_end","out":null,"out":null,"case":2,"segment":"echo \\`x","i":5}
-{"func":"backtick_end","out":2,"out":2,"case":3,"segment":"`a`","i":0}
-{"func":"backtick_end","out":null,"out":null,"case":4,"segment":"no backticks","i":0}
-{"func":"shell_tokens","out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"case":5,"segment":"grep -n X f","start":0}
-{"func":"shell_tokens","out":[["grep",0,4,false],["foo bar",5,14,true],["f",15,16,false]],"out":[["grep",0,4,false],["foo bar",5,14,true],["f",15,16,false]],"case":6,"segment":"grep 'foo bar' f","start":0}
-{"func":"shell_tokens","out":[["grep",0,4,false],["foo bar",5,14,false],["f",15,16,false]],"out":[["grep",0,4,false],["foo bar",5,14,false],["f",15,16,false]],"case":7,"segment":"grep \"foo bar\" f","start":0}
-{"func":"shell_tokens","out":[["echo",0,4,false],["a b",5,9,false]],"out":[["echo",0,4,false],["a b",5,9,false]],"case":8,"segment":"echo a\\ b","start":0}
-{"func":"shell_tokens","out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"case":9,"segment":"grep -n X f | cut -d: -f1","start":0}
-{"func":"shell_tokens","out":[["echo",0,4,false],["$(x)",5,9,false],["y",10,11,false]],"out":[["echo",0,4,false],["$(x)",5,9,false],["y",10,11,false]],"case":10,"segment":"echo $(x) y","start":0}
-{"func":"shell_tokens","out":[["echo",0,4,false],["`x`",5,8,false],["y",9,10,false]],"out":[["echo",0,4,false],["`x`",5,8,false],["y",9,10,false]],"case":11,"segment":"echo `x` y","start":0}
-{"func":"shell_tokens","out":null,"out":null,"case":12,"segment":"echo 'unterminated","start":0}
-{"func":"shell_tokens","out":null,"out":null,"case":13,"segment":"echo \\","start":0}
-{"func":"shell_tokens","out":[["grep",0,4,false],["-e",5,7,false],["`cmd`",8,13,false],["f",14,15,false]],"out":[["grep",0,4,false],["-e",5,7,false],["`cmd`",8,13,false],["f",14,15,false]],"case":14,"segment":"grep -e `cmd` f","start":0}
-{"func":"shell_tokens","out":[["echo",0,4,false],["a",5,6,false]],"out":[["echo",0,4,false],["a",5,6,false]],"case":15,"segment":"echo a;b","start":0}
-{"func":"shell_tokens","out":[["echo",0,4,false],["=abc",5,11,true]],"out":[["echo",0,4,false],["=abc",5,11,true]],"case":16,"segment":"echo ='abc'","start":0}
-{"func":"shell_tokens","out":[["cut",0,3,false],["-d:",4,7,false],["-f1",8,11,false]],"out":[["cut",0,3,false],["-d:",4,7,false],["-f1",8,11,false]],"case":17,"segment":"cut -d: -f1","start":0}
+{"func":"backtick_end","out":9,"case":1,"segment":"echo `cmd` tail","i":5}
+{"func":"backtick_end","out":null,"case":2,"segment":"echo \\`x","i":5}
+{"func":"backtick_end","out":2,"case":3,"segment":"`a`","i":0}
+{"func":"backtick_end","out":null,"case":4,"segment":"no backticks","i":0}
+{"func":"shell_tokens","out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"case":5,"segment":"grep -n X f","start":0}
+{"func":"shell_tokens","out":[["grep",0,4,false],["foo bar",5,14,true],["f",15,16,false]],"case":6,"segment":"grep 'foo bar' f","start":0}
+{"func":"shell_tokens","out":[["grep",0,4,false],["foo bar",5,14,false],["f",15,16,false]],"case":7,"segment":"grep \"foo bar\" f","start":0}
+{"func":"shell_tokens","out":[["echo",0,4,false],["a b",5,9,false]],"case":8,"segment":"echo a\\ b","start":0}
+{"func":"shell_tokens","out":[["grep",0,4,false],["-n",5,7,false],["X",8,9,false],["f",10,11,false]],"case":9,"segment":"grep -n X f | cut -d: -f1","start":0}
+{"func":"shell_tokens","out":[["echo",0,4,false],["$(x)",5,9,false],["y",10,11,false]],"case":10,"segment":"echo $(x) y","start":0}
+{"func":"shell_tokens","out":[["echo",0,4,false],["`x`",5,8,false],["y",9,10,false]],"case":11,"segment":"echo `x` y","start":0}
+{"func":"shell_tokens","out":null,"case":12,"segment":"echo 'unterminated","start":0}
+{"func":"shell_tokens","out":null,"case":13,"segment":"echo \\","start":0}
+{"func":"shell_tokens","out":[["grep",0,4,false],["-e",5,7,false],["`cmd`",8,13,false],["f",14,15,false]],"case":14,"segment":"grep -e `cmd` f","start":0}
+{"func":"shell_tokens","out":[["echo",0,4,false],["a",5,6,false]],"case":15,"segment":"echo a;b","start":0}
+{"func":"shell_tokens","out":[["echo",0,4,false],["=abc",5,11,true]],"case":16,"segment":"echo ='abc'","start":0}
+{"func":"shell_tokens","out":[["cut",0,3,false],["-d:",4,7,false],["-f1",8,11,false]],"case":17,"segment":"cut -d: -f1","start":0}

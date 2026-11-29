@@ -1,23 +1,23 @@
-{"func":"sanitize","out":"clean ascii","out":"clean ascii","case":"clean","text":"clean ascii"}
-{"func":"sanitize","out":"a\\x01b","out":"a\\x01b","case":"control_0x01","text":"a\u0001b"}
-{"func":"sanitize","out":"⟨\\u200b ×4⟩","out":"⟨\\u200b ×4⟩","case":"zwsp_x4","text":"​​​​"}
-{"func":"sanitize","out":"\\u200b\\u200b","out":"\\u200b\\u200b","case":"zwsp_x2","text":"​​"}
-{"func":"sanitize","out":"\\u2800","out":"\\u2800","case":"braille_blank","text":"⠀"}
-{"func":"sanitize","out":"café","out":"café","case":"accent_unchanged","text":"café"}
-{"func":"sanitize","out":"a\\u202eb","out":"a\\u202eb","case":"bidi_normal","text":"a‮b"}
-{"func":"sanitize","out":"a\\u202eb","out":"a\\u202eb","case":"bidi_prose","text":"a‮b","prose":true}
-{"func":"sanitize","out":"a\\u200db","out":"a\\u200db","case":"zwj_normal","text":"a‍b"}
-{"func":"sanitize","out":"a‍b","out":"a‍b","case":"zwj_prose","text":"a‍b","prose":true}
-{"func":"sanitize","out":"\na\n⟨+3 blank lines⟩\nb","out":"\na\n⟨+3 blank lines⟩\nb","case":"blank_lines","text":"\na\n\n\n\nb"}
-{"func":"sanitize","out":"x ⟨+21 whitespace chars⟩ y","out":"x ⟨+21 whitespace chars⟩ y","case":"mid_pad_21","text":"x                     y"}
-{"func":"sanitize","out":" ⟨+65 whitespace chars⟩ y","out":" ⟨+65 whitespace chars⟩ y","case":"line_pad_65","text":"                                                                 y"}
-{"func":"sanitize","out":"a\\r\nb","out":"a\\r\nb","case":"crlf","text":"a\r\nb"}
-{"func":"sanitize","out":"x ⟨+21 whitespace chars⟩ y","out":"x ⟨+21 whitespace chars⟩ y","case":"nbsp_pad_21","text":"x                     y"}
-{"func":"sanitize","out":"   x","out":"   x","case":"u2000_x3","text":"   x"}
-{"func":"sanitize","out":"⟨\\u034f ×4⟩","out":"⟨\\u034f ×4⟩","case":"cgj_x4","text":"͏͏͏͏"}
-{"func":"sanitize","out":"\\U000e0100","out":"\\U000e0100","case":"variation_selector_supp","text":"󠄀"}
-{"func":"sanitize","out":"a\\u200b\\u200cb","out":"a\\u200b\\u200cb","case":"mixed_specials","text":"a​‌b"}
-{"func":"sanitize","out":"⟨\\ufe0f ×4⟩","out":"⟨\\ufe0f ×4⟩","case":"fe0f_x4","text":"️️️️"}
-{"func":"sanitize","out":"\n⟨+3 blank lines⟩\n","out":"\n⟨+3 blank lines⟩\n","case":"blank_lines_with_spaces","text":"\n   \n   \n   \n"}
-{"func":"sanitize","out":"x                    y","out":"x                    y","case":"mid_pad_20_no_collapse","text":"x                    y"}
-{"func":"sanitize","out":"                                                                y","out":"                                                                y","case":"line_pad_64_no_collapse","text":"                                                                y"}
+{"func":"sanitize","out":"clean ascii","case":"clean","text":"clean ascii"}
+{"func":"sanitize","out":"a\\x01b","case":"control_0x01","text":"a\u0001b"}
+{"func":"sanitize","out":"⟨\\u200b ×4⟩","case":"zwsp_x4","text":"​​​​"}
+{"func":"sanitize","out":"\\u200b\\u200b","case":"zwsp_x2","text":"​​"}
+{"func":"sanitize","out":"\\u2800","case":"braille_blank","text":"⠀"}
+{"func":"sanitize","out":"café","case":"accent_unchanged","text":"café"}
+{"func":"sanitize","out":"a\\u202eb","case":"bidi_normal","text":"a‮b"}
+{"func":"sanitize","out":"a\\u202eb","case":"bidi_prose","text":"a‮b","prose":true}
+{"func":"sanitize","out":"a\\u200db","case":"zwj_normal","text":"a‍b"}
+{"func":"sanitize","out":"a‍b","case":"zwj_prose","text":"a‍b","prose":true}
+{"func":"sanitize","out":"\na\n⟨+3 blank lines⟩\nb","case":"blank_lines","text":"\na\n\n\n\nb"}
+{"func":"sanitize","out":"x ⟨+21 whitespace chars⟩ y","case":"mid_pad_21","text":"x                     y"}
+{"func":"sanitize","out":" ⟨+65 whitespace chars⟩ y","case":"line_pad_65","text":"                                                                 y"}
+{"func":"sanitize","out":"a\\r\nb","case":"crlf","text":"a\r\nb"}
+{"func":"sanitize","out":"x ⟨+21 whitespace chars⟩ y","case":"nbsp_pad_21","text":"x                     y"}
+{"func":"sanitize","out":"   x","case":"u2000_x3","text":"   x"}
+{"func":"sanitize","out":"⟨\\u034f ×4⟩","case":"cgj_x4","text":"͏͏͏͏"}
+{"func":"sanitize","out":"\\U000e0100","case":"variation_selector_supp","text":"󠄀"}
+{"func":"sanitize","out":"a\\u200b\\u200cb","case":"mixed_specials","text":"a​‌b"}
+{"func":"sanitize","out":"⟨\\ufe0f ×4⟩","case":"fe0f_x4","text":"️️️️"}
+{"func":"sanitize","out":"\n⟨+3 blank lines⟩\n","case":"blank_lines_with_spaces","text":"\n   \n   \n   \n"}
+{"func":"sanitize","out":"x                    y","case":"mid_pad_20_no_collapse","text":"x                    y"}
+{"func":"sanitize","out":"                                                                y","case":"line_pad_64_no_collapse","text":"                                                                y"}

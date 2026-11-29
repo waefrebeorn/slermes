@@ -1,27 +1,27 @@
-{"func":"name","out":"Bob","out":"Bob","value":"  Bob  "}
-{"func":"name","out":null,"out":null,"value":"   "}
-{"func":"name","out":null,"out":null,"value":""}
-{"func":"name","out":null,"out":null,"value":null}
-{"func":"name","out":null,"out":null,"value":5}
-{"func":"name","out":"A","out":"A","value":"\tA\n"}
-{"func":"parse_subject","out":["p","i","u"],"out":["p","i","u"],"subject":"auth:v1:[\"p\",\"i\",\"u\"]"}
-{"func":"parse_subject","out":null,"out":null,"subject":"x"}
-{"func":"parse_subject","out":null,"out":null,"subject":"auth:v1:[bad"}
-{"func":"parse_subject","out":null,"out":null,"subject":"auth:v1:[\"p\",\"i\"]"}
-{"func":"parse_subject","out":null,"out":null,"subject":"auth:v1:[\"p\",1,\"u\"]"}
-{"func":"parse_subject","out":["p","i","u"],"out":["p","i","u"],"subject":"auth:v1:[\"p\", \"i\", \"u\"]"}
-{"func":"parse_subject","out":null,"out":null,"subject":null}
-{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"i\",\"u1\"]","out":"auth:v1:[\"p\",\"i\",\"u1\"]","identity":{"user_id":"u1","provider":"p","issuer":"i"}}
-{"func":"authenticated_subject","out":"u","out":"u","identity":{"user_id":"u","provider":"local","profile_id":"prof","instance_id":"inst","capabilities":{}}}
-{"func":"authenticated_subject","out":"auth:v1:[\"local\",\"\",\"u\"]","out":"auth:v1:[\"local\",\"\",\"u\"]","identity":{"user_id":"u","provider":"local","profile_id":"prof","instance_id":""}}
-{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"unbound\"]","out":"auth:v1:[\"p\",\"\",\"unbound\"]","identity":{"user_id":null,"provider":"p"}}
-{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"unbound\"]","out":"auth:v1:[\"p\",\"\",\"unbound\"]","identity":{"user_id":0,"provider":"p"}}
-{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"True\"]","out":"auth:v1:[\"p\",\"\",\"True\"]","identity":{"user_id":true,"provider":"p"}}
-{"func":"authenticated_subject","out":"auth:v1:[\"\",\"\",\"u\"]","out":"auth:v1:[\"\",\"\",\"u\"]","identity":{"user_id":"u","provider":null,"issuer":null}}
-{"func":"authenticated_subject","out":"auth:v1:[5,\"iss\",\"u\"]","out":"auth:v1:[5,\"iss\",\"u\"]","identity":{"user_id":"u","provider":5,"issuer":"iss"}}
-{"func":"authenticated_subject","out":"auth:v1:[\"\",\"\",\"unbound\"]","out":"auth:v1:[\"\",\"\",\"unbound\"]"}
-{"func":"is_authenticated_identity","out":true,"out":true,"identity":{"user_id":"u","provider":"p"}}
-{"func":"is_authenticated_identity","out":false,"out":false,"identity":{"user_id":"server-internal","provider":"server-internal"}}
-{"func":"is_authenticated_identity","out":false,"out":false,"identity":{"user_id":"","provider":"p"}}
-{"func":"is_authenticated_identity","out":false,"out":false,"identity":{"user_id":"u","provider":"   "}}
-{"func":"is_authenticated_identity","out":false,"out":false,"identity":"notadict"}
+{"func":"name","out":"Bob","value":"  Bob  "}
+{"func":"name","out":null,"value":"   "}
+{"func":"name","out":null,"value":""}
+{"func":"name","out":null,"value":null}
+{"func":"name","out":null,"value":5}
+{"func":"name","out":"A","value":"\tA\n"}
+{"func":"parse_subject","out":["p","i","u"],"subject":"auth:v1:[\"p\",\"i\",\"u\"]"}
+{"func":"parse_subject","out":null,"subject":"x"}
+{"func":"parse_subject","out":null,"subject":"auth:v1:[bad"}
+{"func":"parse_subject","out":null,"subject":"auth:v1:[\"p\",\"i\"]"}
+{"func":"parse_subject","out":null,"subject":"auth:v1:[\"p\",1,\"u\"]"}
+{"func":"parse_subject","out":["p","i","u"],"subject":"auth:v1:[\"p\", \"i\", \"u\"]"}
+{"func":"parse_subject","out":null,"subject":null}
+{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"i\",\"u1\"]","identity":{"user_id":"u1","provider":"p","issuer":"i"}}
+{"func":"authenticated_subject","out":"u","identity":{"user_id":"u","provider":"local","profile_id":"prof","instance_id":"inst","capabilities":{}}}
+{"func":"authenticated_subject","out":"auth:v1:[\"local\",\"\",\"u\"]","identity":{"user_id":"u","provider":"local","profile_id":"prof","instance_id":""}}
+{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"unbound\"]","identity":{"user_id":null,"provider":"p"}}
+{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"unbound\"]","identity":{"user_id":0,"provider":"p"}}
+{"func":"authenticated_subject","out":"auth:v1:[\"p\",\"\",\"True\"]","identity":{"user_id":true,"provider":"p"}}
+{"func":"authenticated_subject","out":"auth:v1:[\"\",\"\",\"u\"]","identity":{"user_id":"u","provider":null,"issuer":null}}
+{"func":"authenticated_subject","out":"auth:v1:[5,\"iss\",\"u\"]","identity":{"user_id":"u","provider":5,"issuer":"iss"}}
+{"func":"authenticated_subject","out":"auth:v1:[\"\",\"\",\"unbound\"]"}
+{"func":"is_authenticated_identity","out":true,"identity":{"user_id":"u","provider":"p"}}
+{"func":"is_authenticated_identity","out":false,"identity":{"user_id":"server-internal","provider":"server-internal"}}
+{"func":"is_authenticated_identity","out":false,"identity":{"user_id":"","provider":"p"}}
+{"func":"is_authenticated_identity","out":false,"identity":{"user_id":"u","provider":"   "}}
+{"func":"is_authenticated_identity","out":false,"identity":"notadict"}

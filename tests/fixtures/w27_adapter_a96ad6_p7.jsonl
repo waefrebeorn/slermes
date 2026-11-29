@@ -1,25 +1,25 @@
-{"func":"is_timed_out","out":true,"out":true,"case":"class","error":{"name":"TimedOut","text":""}}
-{"func":"is_timed_out","out":true,"out":true,"case":"text","error":{"name":"Error","text":"Request timed out"}}
-{"func":"is_timed_out","out":false,"out":false,"case":"miss","error":{"name":"NetworkError","text":"connection reset"}}
-{"func":"is_timed_out","out":false,"out":false,"case":"null","error":null}
-{"func":"should_thread_reply","out":true,"out":true,"case":"first-chunk","reply_to":"5","chunk_index":0,"reply_to_mode":"first"}
-{"func":"should_thread_reply","out":false,"out":false,"case":"second-chunk","reply_to":"5","chunk_index":1,"reply_to_mode":"first"}
-{"func":"should_thread_reply","out":true,"out":true,"case":"all-mode-second","reply_to":"5","chunk_index":1,"reply_to_mode":"all"}
-{"func":"should_thread_reply","out":false,"out":false,"case":"off-mode","reply_to":"5","chunk_index":0,"reply_to_mode":"off"}
-{"func":"should_thread_reply","out":false,"out":false,"case":"no-anchor","reply_to":null,"chunk_index":0,"reply_to_mode":"first"}
-{"func":"should_thread_reply","out":false,"out":false,"case":"empty-anchor","reply_to":"","chunk_index":0,"reply_to_mode":"all"}
-{"func":"chunk_reply_routing","out":[false,false,5],"out":[false,false,5],"case":"plain-first","chat_id":"1","reply_to":"5","metadata":{},"thread_id":null,"chunk_index":0,"reply_to_mode":"first"}
-{"func":"chunk_reply_routing","out":[false,false,null],"out":[false,false,null],"case":"plain-second","chat_id":"1","reply_to":"5","metadata":{},"thread_id":null,"chunk_index":1,"reply_to_mode":"first"}
-{"func":"chunk_reply_routing","out":[true,false,7],"out":[true,false,7],"case":"private-fallback","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
-{"func":"chunk_reply_routing","out":[true,true,null],"out":[true,true,null],"case":"private-off","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","chunk_index":0,"reply_to_mode":"off"}
-{"func":"chunk_reply_routing","out":[true,false,null],"out":[true,false,null],"case":"private-no-anchor","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
-{"func":"chunk_reply_routing","out":[true,false,3],"out":[true,false,3],"case":"direct-topic","chat_id":"1","reply_to":null,"metadata":{"direct_messages_topic_id":9,"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":3},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
-{"func":"compute_single_send_routing","out":[5,{"message_thread_id":7}],"out":[5,{"message_thread_id":7}],"case":"forum","chat_id":"1","reply_to":"5","metadata":{},"thread_id":"7","reply_to_mode":"first"}
-{"func":"compute_single_send_routing","out":[7,{"message_thread_id":5}],"out":[7,{"message_thread_id":5}],"case":"private-anchored","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","reply_to_mode":"first"}
-{"func":"compute_single_send_routing","out":[null,{}],"out":[null,{}],"case":"private-anchorless","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":null,"reply_to_mode":"first"}
-{"func":"compute_single_send_routing","out":null,"out":null,"case":"private-anchorless-thread","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":"5","reply_to_mode":"first"}
-{"func":"compute_single_send_routing","out":[null,{"message_thread_id":5}],"out":[null,{"message_thread_id":5}],"case":"off-suppressed","chat_id":"1","reply_to":"5","metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":9},"thread_id":"5","reply_to_mode":"off"}
-{"func":"send_retry_is_final","out":true,"out":true,"case":"uncertain","raw_response":{"delivery_uncertain":true}}
-{"func":"send_retry_is_final","out":false,"out":false,"case":"certain","raw_response":{"delivery_uncertain":false}}
-{"func":"send_retry_is_final","out":false,"out":false,"case":"not-dict","raw_response":"oops"}
-{"func":"send_retry_is_final","out":false,"out":false,"case":"null","raw_response":null}
+{"func":"is_timed_out","out":true,"case":"class","error":{"name":"TimedOut","text":""}}
+{"func":"is_timed_out","out":true,"case":"text","error":{"name":"Error","text":"Request timed out"}}
+{"func":"is_timed_out","out":false,"case":"miss","error":{"name":"NetworkError","text":"connection reset"}}
+{"func":"is_timed_out","out":false,"case":"null","error":null}
+{"func":"should_thread_reply","out":true,"case":"first-chunk","reply_to":"5","chunk_index":0,"reply_to_mode":"first"}
+{"func":"should_thread_reply","out":false,"case":"second-chunk","reply_to":"5","chunk_index":1,"reply_to_mode":"first"}
+{"func":"should_thread_reply","out":true,"case":"all-mode-second","reply_to":"5","chunk_index":1,"reply_to_mode":"all"}
+{"func":"should_thread_reply","out":false,"case":"off-mode","reply_to":"5","chunk_index":0,"reply_to_mode":"off"}
+{"func":"should_thread_reply","out":false,"case":"no-anchor","reply_to":null,"chunk_index":0,"reply_to_mode":"first"}
+{"func":"should_thread_reply","out":false,"case":"empty-anchor","reply_to":"","chunk_index":0,"reply_to_mode":"all"}
+{"func":"chunk_reply_routing","out":[false,false,5],"case":"plain-first","chat_id":"1","reply_to":"5","metadata":{},"thread_id":null,"chunk_index":0,"reply_to_mode":"first"}
+{"func":"chunk_reply_routing","out":[false,false,null],"case":"plain-second","chat_id":"1","reply_to":"5","metadata":{},"thread_id":null,"chunk_index":1,"reply_to_mode":"first"}
+{"func":"chunk_reply_routing","out":[true,false,7],"case":"private-fallback","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
+{"func":"chunk_reply_routing","out":[true,true,null],"case":"private-off","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","chunk_index":0,"reply_to_mode":"off"}
+{"func":"chunk_reply_routing","out":[true,false,null],"case":"private-no-anchor","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
+{"func":"chunk_reply_routing","out":[true,false,3],"case":"direct-topic","chat_id":"1","reply_to":null,"metadata":{"direct_messages_topic_id":9,"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":3},"thread_id":"5","chunk_index":0,"reply_to_mode":"first"}
+{"func":"compute_single_send_routing","out":[5,{"message_thread_id":7}],"case":"forum","chat_id":"1","reply_to":"5","metadata":{},"thread_id":"7","reply_to_mode":"first"}
+{"func":"compute_single_send_routing","out":[7,{"message_thread_id":5}],"case":"private-anchored","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":7},"thread_id":"5","reply_to_mode":"first"}
+{"func":"compute_single_send_routing","out":[null,{}],"case":"private-anchorless","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":null,"reply_to_mode":"first"}
+{"func":"compute_single_send_routing","out":null,"case":"private-anchorless-thread","chat_id":"1","reply_to":null,"metadata":{"telegram_dm_topic_reply_fallback":true},"thread_id":"5","reply_to_mode":"first"}
+{"func":"compute_single_send_routing","out":[null,{"message_thread_id":5}],"case":"off-suppressed","chat_id":"1","reply_to":"5","metadata":{"telegram_dm_topic_reply_fallback":true,"telegram_reply_to_message_id":9},"thread_id":"5","reply_to_mode":"off"}
+{"func":"send_retry_is_final","out":true,"case":"uncertain","raw_response":{"delivery_uncertain":true}}
+{"func":"send_retry_is_final","out":false,"case":"certain","raw_response":{"delivery_uncertain":false}}
+{"func":"send_retry_is_final","out":false,"case":"not-dict","raw_response":"oops"}
+{"func":"send_retry_is_final","out":false,"case":"null","raw_response":null}

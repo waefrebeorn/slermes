@@ -1,18 +1,18 @@
-{"func":"with_prompt_progress","out":{"model":"llama","stream":true,"extra_body":{"return_progress":true}},"out":{"model":"llama","stream":true,"extra_body":{"return_progress":true}},"kwargs":{"model":"llama","stream":true},"case":"no extra_body"}
-{"func":"with_prompt_progress","out":{"model":"llama","extra_body":{"temperature":0.20000000000000001,"top_k":5,"return_progress":true}},"out":{"model":"llama","extra_body":{"temperature":0.20000000000000001,"top_k":5,"return_progress":true}},"kwargs":{"model":"llama","extra_body":{"temperature":0.20000000000000001,"top_k":5}},"case":"merge extra body"}
-{"func":"with_prompt_progress","out":{"extra_body":{"return_progress":false,"x":1}},"out":{"extra_body":{"return_progress":false,"x":1}},"kwargs":{"extra_body":{"return_progress":false,"x":1}},"case":"explicit false kept by setdefault"}
-{"func":"with_prompt_progress","out":{"extra_body":{"return_progress":true},"n":1},"out":{"extra_body":{"return_progress":true},"n":1},"kwargs":{"extra_body":"not-a-dict","n":1},"case":"non-dict extra body replaced"}
-{"func":"prompt_progress","out":{"total":10,"processed":5},"out":{"total":10,"processed":5},"chunk":{"prompt_progress":{"total":10,"processed":5},"choices":[{"delta":{}}]},"case":"progress-only chunk"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"finish_reason":"stop","delta":{}}]},"case":"finish reason rejects"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"delta":{"content":"hi"}}]},"case":"content rejects"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"delta":{"tool_calls":[{"id":"1"}]}}]},"case":"tool_calls rejects"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":"not-a-dict","choices":[]},"case":"non-dict progress rejects"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":{"total":1},"choices":[{"delta":{"reasoning":"thinking"}}]},"case":"reasoning rejects"}
-{"func":"prompt_progress","out":null,"out":null,"chunk":{"prompt_progress":{"total":1},"choices":[{"delta":{"refusal":"no"}}]},"case":"refusal rejects"}
-{"func":"prompt_progress_percent","out":50,"out":50,"progress":{"total":100,"processed":50},"case":"half"}
-{"func":"prompt_progress_percent","out":null,"out":null,"progress":{"total":0,"processed":5},"case":"zero total"}
-{"func":"prompt_progress_percent","out":12,"out":12,"progress":{"total":8,"processed":1},"case":"12.5 rounds to even 12"}
-{"func":"prompt_progress_percent","out":38,"out":38,"progress":{"total":8,"processed":3},"case":"37.5 rounds to even 38"}
-{"func":"prompt_progress_percent","out":null,"out":7,"progress":{"total":"100","processed":" 7 "},"case":"string ints with whitespace"}
-{"func":"prompt_progress_percent","out":100,"out":100,"progress":{"total":10,"processed":99},"case":"clamp to 100"}
-{"func":"prompt_progress_percent","out":null,"out":null,"progress":{"total":10,"processed":"3.5"},"case":"invalid processed returns null"}
+{"func":"with_prompt_progress","out":{"model":"llama","stream":true,"extra_body":{"return_progress":true}},"kwargs":{"model":"llama","stream":true},"case":"no extra_body"}
+{"func":"with_prompt_progress","out":{"model":"llama","extra_body":{"temperature":0.2,"top_k":5,"return_progress":true}},"kwargs":{"model":"llama","extra_body":{"temperature":0.2,"top_k":5}},"case":"merge extra body"}
+{"func":"with_prompt_progress","out":{"extra_body":{"return_progress":false,"x":1}},"kwargs":{"extra_body":{"return_progress":false,"x":1}},"case":"explicit false kept by setdefault"}
+{"func":"with_prompt_progress","out":{"extra_body":{"return_progress":true},"n":1},"kwargs":{"extra_body":"not-a-dict","n":1},"case":"non-dict extra body replaced"}
+{"func":"prompt_progress","out":{"total":10,"processed":5},"chunk":{"prompt_progress":{"total":10,"processed":5},"choices":[{"delta":{}}]},"case":"progress-only chunk"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"finish_reason":"stop","delta":{}}]},"case":"finish reason rejects"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"delta":{"content":"hi"}}]},"case":"content rejects"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":{"total":10},"choices":[{"delta":{"tool_calls":[{"id":"1"}]}}]},"case":"tool_calls rejects"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":"not-a-dict","choices":[]},"case":"non-dict progress rejects"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":{"total":1},"choices":[{"delta":{"reasoning":"thinking"}}]},"case":"reasoning rejects"}
+{"func":"prompt_progress","out":null,"chunk":{"prompt_progress":{"total":1},"choices":[{"delta":{"refusal":"no"}}]},"case":"refusal rejects"}
+{"func":"prompt_progress_percent","out":50,"progress":{"total":100,"processed":50},"case":"half"}
+{"func":"prompt_progress_percent","out":null,"progress":{"total":0,"processed":5},"case":"zero total"}
+{"func":"prompt_progress_percent","out":12,"progress":{"total":8,"processed":1},"case":"12.5 rounds to even 12"}
+{"func":"prompt_progress_percent","out":38,"progress":{"total":8,"processed":3},"case":"37.5 rounds to even 38"}
+{"func":"prompt_progress_percent","out":null,"progress":{"total":"100","processed":" 7 "},"case":"string ints with whitespace"}
+{"func":"prompt_progress_percent","out":100,"progress":{"total":10,"processed":99},"case":"clamp to 100"}
+{"func":"prompt_progress_percent","out":null,"progress":{"total":10,"processed":"3.5"},"case":"invalid processed returns null"}

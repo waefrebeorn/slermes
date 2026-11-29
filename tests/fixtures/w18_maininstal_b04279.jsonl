@@ -1,31 +1,31 @@
-{"func":"npm_path","out":true,"out":true,"case":"win-cmd","npm_path":"C:/Program Files/nodejs/npm.cmd"}
-{"func":"npm_path","out":false,"out":false,"case":"posix","npm_path":"/usr/bin/npm"}
-{"func":"npm_path","out":true,"out":true,"case":"mnt-c","npm_path":"/mnt/c/Program Files/nodejs/npm"}
-{"func":"npm_path","out":true,"out":true,"case":"mnt-d","npm_path":"/mnt/d/bin/npm"}
-{"func":"npm_path","out":false,"out":false,"case":"mnt-long","npm_path":"/mnt/usr/bin/npm"}
-{"func":"npm_path","out":true,"out":true,"case":"backslash","npm_path":"C:\\npm.exe"}
-{"func":"npm_path","out":true,"out":true,"case":"exe-posix","npm_path":"/usr/local/bin/npm.exe"}
-{"func":"npm_path","out":false,"out":false,"case":"bare","npm_path":"npm"}
-{"func":"npm_path","out":false,"out":false,"case":"mnt-empty","npm_path":"/mnt//npm"}
-{"func":"stamp","out":1700000000000,"out":1700000000000,"case":"stamp-basic","name":"hermes.exe.old.1700000000000"}
-{"func":"stamp","out":0,"out":0,"case":"stamp-zero","name":"hermes.exe.old.0"}
-{"func":"stamp","out":null,"out":null,"case":"stamp-none","name":"hermes.exe"}
-{"func":"stamp","out":null,"out":null,"case":"stamp-bad","name":"hermes.exe.old.abc"}
-{"func":"stamp","out":-5,"out":-5,"case":"stamp-neg","name":"hermes.exe.old.-5"}
-{"func":"stamp","out":2,"out":2,"case":"stamp-last","name":"a.old.1.old.2"}
-{"func":"stamp","out":42,"out":42,"case":"stamp-space","name":"hermes.exe.old. 42 "}
-{"func":"branch","out":"main","out":"main","case":"main","branch":"main"}
-{"func":"branch","out":"main","out":"main","case":"empty","branch":""}
-{"func":"branch","out":"dev","out":"dev","case":"strip","branch":"  dev  "}
-{"func":"branch","out":"main","out":"main","case":"spaces","branch":"   "}
-{"func":"branch","out":"main","out":"main","case":"null","branch":null}
-{"func":"branch","out":"feature/x","out":"feature/x","case":"slash","branch":"feature/x"}
-{"func":"filter","out":{"kept":[],"removed":1},"out":{"kept":[],"removed":1},"case":"drop-prefix","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["\\??\\C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.1700"]}
-{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new"],"removed":0},"out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new"],"removed":0},"case":"keep-new","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new"]}
-{"func":"filter","out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.1"],"removed":0},"out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.1"],"removed":0},"case":"keep-other","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\other\\app.exe","C:\\other\\app.exe.old.1"]}
-{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new","orphan"],"removed":0},"out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new","orphan"],"removed":0},"case":"odd","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new","orphan"]}
-{"func":"filter","out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.2"],"removed":2},"out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.2"],"removed":2},"case":"multi","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.1","C:\\other\\app.exe","C:\\other\\app.exe.old.2","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.9"]}
-{"func":"filter","out":{"kept":[],"removed":1},"out":{"kept":[],"removed":1},"case":"fwdslash","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:/Users/wubu/.hermes/venv/Scripts/hermes-agent.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.3"]}
-{"func":"filter","out":{"kept":[],"removed":1},"out":{"kept":[],"removed":1},"case":"mixedcase","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["c:\\USERS\\WUBU\\.HERMES\\VENV\\SCRIPTS\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.4"]}
-{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.5"],"removed":0},"out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.5"],"removed":0},"case":"other-target","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.5"]}
-{"func":"filter","out":{"kept":[],"removed":0},"out":{"kept":[],"removed":0},"case":"empty","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":[]}
+{"func":"npm_path","out":true,"case":"win-cmd","npm_path":"C:/Program Files/nodejs/npm.cmd"}
+{"func":"npm_path","out":false,"case":"posix","npm_path":"/usr/bin/npm"}
+{"func":"npm_path","out":true,"case":"mnt-c","npm_path":"/mnt/c/Program Files/nodejs/npm"}
+{"func":"npm_path","out":true,"case":"mnt-d","npm_path":"/mnt/d/bin/npm"}
+{"func":"npm_path","out":false,"case":"mnt-long","npm_path":"/mnt/usr/bin/npm"}
+{"func":"npm_path","out":true,"case":"backslash","npm_path":"C:\\npm.exe"}
+{"func":"npm_path","out":true,"case":"exe-posix","npm_path":"/usr/local/bin/npm.exe"}
+{"func":"npm_path","out":false,"case":"bare","npm_path":"npm"}
+{"func":"npm_path","out":false,"case":"mnt-empty","npm_path":"/mnt//npm"}
+{"func":"stamp","out":1700000000000,"case":"stamp-basic","name":"hermes.exe.old.1700000000000"}
+{"func":"stamp","out":0,"case":"stamp-zero","name":"hermes.exe.old.0"}
+{"func":"stamp","out":null,"case":"stamp-none","name":"hermes.exe"}
+{"func":"stamp","out":null,"case":"stamp-bad","name":"hermes.exe.old.abc"}
+{"func":"stamp","out":-5,"case":"stamp-neg","name":"hermes.exe.old.-5"}
+{"func":"stamp","out":2,"case":"stamp-last","name":"a.old.1.old.2"}
+{"func":"stamp","out":42,"case":"stamp-space","name":"hermes.exe.old. 42 "}
+{"func":"branch","out":"main","case":"main","branch":"main"}
+{"func":"branch","out":"main","case":"empty","branch":""}
+{"func":"branch","out":"dev","case":"strip","branch":"  dev  "}
+{"func":"branch","out":"main","case":"spaces","branch":"   "}
+{"func":"branch","out":"main","case":"null","branch":null}
+{"func":"branch","out":"feature/x","case":"slash","branch":"feature/x"}
+{"func":"filter","out":{"kept":[],"removed":1},"case":"drop-prefix","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["\\??\\C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.1700"]}
+{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new"],"removed":0},"case":"keep-new","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new"]}
+{"func":"filter","out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.1"],"removed":0},"case":"keep-other","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\other\\app.exe","C:\\other\\app.exe.old.1"]}
+{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new","orphan"],"removed":0},"case":"odd","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.new","orphan"]}
+{"func":"filter","out":{"kept":["C:\\other\\app.exe","C:\\other\\app.exe.old.2"],"removed":2},"case":"multi","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.1","C:\\other\\app.exe","C:\\other\\app.exe.old.2","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.9"]}
+{"func":"filter","out":{"kept":[],"removed":1},"case":"fwdslash","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:/Users/wubu/.hermes/venv/Scripts/hermes-agent.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.3"]}
+{"func":"filter","out":{"kept":[],"removed":1},"case":"mixedcase","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["c:\\USERS\\WUBU\\.HERMES\\VENV\\SCRIPTS\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe.old.4"]}
+{"func":"filter","out":{"kept":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.5"],"removed":0},"case":"other-target","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe.old.5"]}
+{"func":"filter","out":{"kept":[],"removed":0},"case":"empty","shims":["C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes.exe","C:\\Users\\wubu\\.hermes\\venv\\Scripts\\hermes-agent.exe"],"entries":[]}

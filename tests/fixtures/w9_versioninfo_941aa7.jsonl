@@ -1,18 +1,18 @@
-{"func":"derived_version","out":"1.2.3","out":"1.2.3","case":"dv-nodist","base":"1.2.3","distance":"","dirty":false,"short_commit":""}
-{"func":"derived_version","out":"1.2.3+7","out":"1.2.3+7","case":"dv-clean-dist","base":"1.2.3","distance":"7","dirty":false,"short_commit":""}
-{"func":"derived_version","out":"1.2.3+7.gabc1234","out":"1.2.3+7.gabc1234","case":"dv-short","base":"1.2.3","distance":"7","dirty":false,"short_commit":"abc1234"}
-{"func":"derived_version","out":"1.2.3+7.gabc1234.dirty","out":"1.2.3+7.gabc1234.dirty","case":"dv-short-dirty","base":"1.2.3","distance":"7","dirty":true,"short_commit":"abc1234"}
-{"func":"derived_version","out":"1.2.3+?","out":"1.2.3+?","case":"dv-dirty-nodist","base":"1.2.3","distance":"","dirty":true,"short_commit":""}
-{"func":"derived_version","out":"1.2.3","out":"1.2.3","case":"dv-zero","base":"1.2.3","distance":"0","dirty":true,"short_commit":"abc1234"}
-{"func":"derived_version","out":"1.2.3","out":"1.2.3","case":"dv-negative","base":"1.2.3","distance":"-3","dirty":true,"short_commit":"abc1234"}
-{"func":"derived_version","out":"unknown+5.gdeadbeef","out":"unknown+5.gdeadbeef","case":"dv-unknown-base","base":"unknown","distance":"5","dirty":false,"short_commit":"deadbeef"}
-{"func":"parse_nonnegative","out":42,"out":42,"case":"pn-positive","value":"42"}
-{"func":"parse_nonnegative","out":0,"out":0,"case":"pn-zero","value":"0"}
-{"func":"parse_nonnegative","out":null,"out":null,"case":"pn-negative","value":"-1"}
-{"func":"parse_nonnegative","out":null,"out":null,"case":"pn-garbage","value":"abc"}
-{"func":"parse_nonnegative","out":null,"out":null,"case":"pn-empty","value":""}
-{"func":"parse_nonnegative","out":99,"out":99,"case":"pn-whitespace","value":"  99  "}
-{"func":"parse_nonnegative","out":9007199254740991,"out":9007199254740991,"case":"pn-huge","value":"9007199254740991"}
-{"func":"display_version","out":"git.abcdef0.dirty","out":"git.abcdef0.dirty","case":"disp-unknown","base":"unknown","derived":"git.abcdef0.dirty","distance":""}
-{"func":"display_version","out":"2.0.0+9","out":"2.0.0+9","case":"disp-known","base":"2.0.0","derived":"2.0.0+9","distance":"9"}
-{"func":"display_version","out":"2.0.0","out":"2.0.0","case":"disp-known-nodist","base":"2.0.0","derived":"2.0.0","distance":""}
+{"func":"derived_version","out":"1.2.3","case":"dv-nodist","base":"1.2.3","distance":"","dirty":false,"short_commit":""}
+{"func":"derived_version","out":"1.2.3+7","case":"dv-clean-dist","base":"1.2.3","distance":"7","dirty":false,"short_commit":""}
+{"func":"derived_version","out":"1.2.3+7.gabc1234","case":"dv-short","base":"1.2.3","distance":"7","dirty":false,"short_commit":"abc1234"}
+{"func":"derived_version","out":"1.2.3+7.gabc1234.dirty","case":"dv-short-dirty","base":"1.2.3","distance":"7","dirty":true,"short_commit":"abc1234"}
+{"func":"derived_version","out":"1.2.3+?","case":"dv-dirty-nodist","base":"1.2.3","distance":"","dirty":true,"short_commit":""}
+{"func":"derived_version","out":"1.2.3","case":"dv-zero","base":"1.2.3","distance":"0","dirty":true,"short_commit":"abc1234"}
+{"func":"derived_version","out":"1.2.3","case":"dv-negative","base":"1.2.3","distance":"-3","dirty":true,"short_commit":"abc1234"}
+{"func":"derived_version","out":"unknown+5.gdeadbeef","case":"dv-unknown-base","base":"unknown","distance":"5","dirty":false,"short_commit":"deadbeef"}
+{"func":"parse_nonnegative","out":42,"case":"pn-positive","value":"42"}
+{"func":"parse_nonnegative","out":0,"case":"pn-zero","value":"0"}
+{"func":"parse_nonnegative","out":null,"case":"pn-negative","value":"-1"}
+{"func":"parse_nonnegative","out":null,"case":"pn-garbage","value":"abc"}
+{"func":"parse_nonnegative","out":null,"case":"pn-empty","value":""}
+{"func":"parse_nonnegative","out":99,"case":"pn-whitespace","value":"  99  "}
+{"func":"parse_nonnegative","out":9007199254740991,"case":"pn-huge","value":"9007199254740991"}
+{"func":"display_version","out":"git.abcdef0.dirty","case":"disp-unknown","base":"unknown","derived":"git.abcdef0.dirty","distance":""}
+{"func":"display_version","out":"2.0.0+9","case":"disp-known","base":"2.0.0","derived":"2.0.0+9","distance":"9"}
+{"func":"display_version","out":"2.0.0","case":"disp-known-nodist","base":"2.0.0","derived":"2.0.0","distance":""}

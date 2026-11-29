@@ -1,18 +1,18 @@
-{"func":"skill_refusal","out":"Skill 'my-skill' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock my-skill` or the lock switch in Desktop.","out":"Skill 'my-skill' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock my-skill` or the lock switch in Desktop.","name":"my-skill"}
-{"func":"skill_refusal","out":"Skill '' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock ` or the lock switch in Desktop.","out":"Skill '' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock ` or the lock switch in Desktop.","name":""}
-{"func":"unquoted_newlines_to_semicolons","out":"echo hi;rm -rf x","out":"echo hi;rm -rf x","command":"echo hi\nrm -rf x"}
-{"func":"unquoted_newlines_to_semicolons","out":"echo 'a\nb';c","out":"echo 'a\nb';c","command":"echo 'a\nb'\nc"}
-{"func":"segments","out":[[["echo","hi"],["out.txt"],"&&"],[["ls"],[],""]],"out":[[["echo","hi"],["out.txt"],"&&"],[["ls"],[],""]],"tokens":["echo","hi",">","out.txt","&&","ls"]}
-{"func":"segments","out":[[["cmd"],["err.txt"],";"],[["next"],[],""]],"out":[[["cmd"],["err.txt"],";"],[["next"],[],""]],"tokens":["cmd","2>","err.txt",";","next"]}
-{"func":"segments","out":[[["cmd"],[],"|"],[["grep","x"],[],""]],"out":[[["cmd"],[],"|"],[["grep","x"],[],""]],"tokens":["cmd",">","/dev/null","|","grep","x"]}
-{"func":"segments","out":[[["cmd","2"],[],""]],"out":[[["cmd","2"],[],""]],"tokens":["cmd",">&","2"]}
-{"func":"segments","out":[[["a"],[],"&&"],[["b"],[],""]],"out":[[["a"],[],"&&"],[["b"],[],""]],"tokens":["a","<","in.txt","&&","b"]}
-{"func":"operands","out":["file","x"],"out":["file","x"],"args":["-la","file","--verbose","x"]}
-{"func":"operands","out":[],"out":[],"args":["-a","-b"]}
-{"func":"target_directory","out":["/tmp",["a","b"]],"out":["/tmp",["a","b"]],"args":["-t","/tmp","a","b"]}
-{"func":"target_directory","out":["/dest",["-r","src"]],"out":["/dest",["-r","src"]],"args":["--target-directory=/dest","-r","src"]}
-{"func":"target_directory","out":["foo",["x"]],"out":["foo",["x"]],"args":["-tfoo","x"]}
-{"func":"target_directory","out":[null,["cp","a","b"]],"out":[null,["cp","a","b"]],"args":["cp","a","b"]}
-{"func":"find_exec_commands","out":[["rm","{}"]],"out":[["rm","{}"]],"args":["find",".","-exec","rm","{}",";","-delete"]}
-{"func":"find_exec_commands","out":[[],["echo","{}"]],"out":[[],["echo","{}"]],"args":["find",".","-exec",";","-ok","echo","{}","+"]}
-{"func":"find_exec_commands","out":[],"out":[],"args":["find",".","-print"]}
+{"func":"skill_refusal","out":"Skill 'my-skill' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock my-skill` or the lock switch in Desktop.","name":"my-skill"}
+{"func":"skill_refusal","out":"Skill '' is locked by the user, so the agent cannot change it: skill_manage, write_file, patch and terminal all refuse. Don't retry or work around it (no copying it under another name); tell the user what you would change. They can unlock it with `hermes curator unlock ` or the lock switch in Desktop.","name":""}
+{"func":"unquoted_newlines_to_semicolons","out":"echo hi;rm -rf x","command":"echo hi\nrm -rf x"}
+{"func":"unquoted_newlines_to_semicolons","out":"echo 'a\nb';c","command":"echo 'a\nb'\nc"}
+{"func":"segments","out":[[["echo","hi"],["out.txt"],"&&"],[["ls"],[],""]],"tokens":["echo","hi",">","out.txt","&&","ls"]}
+{"func":"segments","out":[[["cmd"],["err.txt"],";"],[["next"],[],""]],"tokens":["cmd","2>","err.txt",";","next"]}
+{"func":"segments","out":[[["cmd"],[],"|"],[["grep","x"],[],""]],"tokens":["cmd",">","/dev/null","|","grep","x"]}
+{"func":"segments","out":[[["cmd","2"],[],""]],"tokens":["cmd",">&","2"]}
+{"func":"segments","out":[[["a"],[],"&&"],[["b"],[],""]],"tokens":["a","<","in.txt","&&","b"]}
+{"func":"operands","out":["file","x"],"args":["-la","file","--verbose","x"]}
+{"func":"operands","out":[],"args":["-a","-b"]}
+{"func":"target_directory","out":["/tmp",["a","b"]],"args":["-t","/tmp","a","b"]}
+{"func":"target_directory","out":["/dest",["-r","src"]],"args":["--target-directory=/dest","-r","src"]}
+{"func":"target_directory","out":["foo",["x"]],"args":["-tfoo","x"]}
+{"func":"target_directory","out":[null,["cp","a","b"]],"args":["cp","a","b"]}
+{"func":"find_exec_commands","out":[["rm","{}"]],"args":["find",".","-exec","rm","{}",";","-delete"]}
+{"func":"find_exec_commands","out":[[],["echo","{}"]],"args":["find",".","-exec",";","-ok","echo","{}","+"]}
+{"func":"find_exec_commands","out":[],"args":["find",".","-print"]}

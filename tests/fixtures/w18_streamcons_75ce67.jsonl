@@ -1,21 +1,21 @@
-{"func":"escape","out":"\\`\\`\\`code\\`\\`\\`","out":"\\`\\`\\`code\\`\\`\\`","text":"```code```","case":"two fences"}
-{"func":"escape","out":"no fences","out":"no fences","text":"no fences","case":"none"}
-{"func":"escape","out":"","out":"","text":"","case":"empty"}
-{"func":"escape","out":"\\`\\`\\``","out":"\\`\\`\\``","text":"````","case":"four backticks"}
-{"func":"escape","out":"a\\`\\`\\`b\\`\\`\\`c","out":"a\\`\\`\\`b\\`\\`\\`c","text":"a```b```c","case":"middle fences"}
-{"func":"escape","out":null,"out":null,"text":null,"case":"null passes through"}
-{"func":"open_span","out":[0,5],"out":[0,5],"text":"```py\nx=1","upto":6,"case":"open fence"}
-{"func":"open_span","out":null,"out":null,"text":"abc","upto":3,"case":"no fence"}
-{"func":"open_span","out":[0,5],"out":[0,5],"text":"```py\nx","upto":5,"case":"no newline"}
-{"func":"open_span","out":[1,5],"out":[1,5],"text":"a```b","upto":4,"case":"mid text"}
-{"func":"open_span","out":null,"out":null,"text":"","upto":0,"case":"empty"}
-{"func":"open_span","out":[3,9],"out":[3,9],"text":"a\nb```tag\nrest","upto":11,"case":"cut in tag"}
-{"func":"ensure_closed","out":"","out":"","text":"","case":"empty"}
-{"func":"ensure_closed","out":"plain","out":"plain","text":"plain","case":"plain"}
-{"func":"ensure_closed","out":"```py\nx=1\n```","out":"```py\nx=1\n```","text":"```py\nx=1","case":"odd fence"}
-{"func":"ensure_closed","out":"```py\nx=1\n```","out":"```py\nx=1\n```","text":"```py\nx=1\n```","case":"balanced"}
-{"func":"ensure_closed","out":"a ` b`","out":"a ` b`","text":"a ` b","case":"orphan inline"}
-{"func":"ensure_closed","out":"```a``` `x`","out":"```a``` `x`","text":"```a``` `x","case":"fenced plus orphan"}
-{"func":"ensure_closed","out":"text\n```\n```","out":"text\n```\n```","text":"text\n```\n","case":"trailing newline"}
-{"func":"ensure_closed","out":"`single`","out":"`single`","text":"`single","case":"single backtick"}
-{"func":"ensure_closed","out":"``double``","out":"``double``","text":"``double``","case":"double backtick pair"}
+{"func":"escape","out":"\\`\\`\\`code\\`\\`\\`","text":"```code```","case":"two fences"}
+{"func":"escape","out":"no fences","text":"no fences","case":"none"}
+{"func":"escape","out":"","text":"","case":"empty"}
+{"func":"escape","out":"\\`\\`\\``","text":"````","case":"four backticks"}
+{"func":"escape","out":"a\\`\\`\\`b\\`\\`\\`c","text":"a```b```c","case":"middle fences"}
+{"func":"escape","out":null,"text":null,"case":"null passes through"}
+{"func":"open_span","out":[0,5],"text":"```py\nx=1","upto":6,"case":"open fence"}
+{"func":"open_span","out":null,"text":"abc","upto":3,"case":"no fence"}
+{"func":"open_span","out":[0,5],"text":"```py\nx","upto":5,"case":"no newline"}
+{"func":"open_span","out":[1,5],"text":"a```b","upto":4,"case":"mid text"}
+{"func":"open_span","out":null,"text":"","upto":0,"case":"empty"}
+{"func":"open_span","out":[3,9],"text":"a\nb```tag\nrest","upto":11,"case":"cut in tag"}
+{"func":"ensure_closed","out":"","text":"","case":"empty"}
+{"func":"ensure_closed","out":"plain","text":"plain","case":"plain"}
+{"func":"ensure_closed","out":"```py\nx=1\n```","text":"```py\nx=1","case":"odd fence"}
+{"func":"ensure_closed","out":"```py\nx=1\n```","text":"```py\nx=1\n```","case":"balanced"}
+{"func":"ensure_closed","out":"a ` b`","text":"a ` b","case":"orphan inline"}
+{"func":"ensure_closed","out":"```a``` `x`","text":"```a``` `x","case":"fenced plus orphan"}
+{"func":"ensure_closed","out":"text\n```\n```","text":"text\n```\n","case":"trailing newline"}
+{"func":"ensure_closed","out":"`single`","text":"`single","case":"single backtick"}
+{"func":"ensure_closed","out":"``double``","text":"``double``","case":"double backtick pair"}

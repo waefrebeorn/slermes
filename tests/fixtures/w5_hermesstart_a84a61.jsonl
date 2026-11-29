@@ -1,30 +1,30 @@
-{"func":"disabled","out":true,"out":true,"env_value":"0"}
-{"func":"disabled","out":true,"out":true,"env_value":" OFF "}
-{"func":"disabled","out":true,"out":true,"env_value":" False "}
-{"func":"disabled","out":true,"out":true,"env_value":"no"}
-{"func":"disabled","out":false,"out":false,"env_value":""}
-{"func":"disabled","out":false,"out":false,"env_value":"1"}
-{"func":"disabled","out":false,"out":false,"env_value":"maybe"}
-{"func":"resolve_timeout","out":300,"out":300,"raw":""}
-{"func":"resolve_timeout","out":300,"out":300,"raw":"garbage"}
-{"func":"resolve_timeout","out":300,"out":300,"raw":"0"}
-{"func":"resolve_timeout","out":300,"out":300,"raw":"-5"}
-{"func":"resolve_timeout","out":30,"out":30,"raw":"10"}
-{"func":"resolve_timeout","out":600,"out":600,"raw":"600"}
-{"func":"resolve_timeout","out":45.5,"out":45.5,"raw":" 45.5 "}
-{"func":"dump_path","out":"/home/u/.hermes/logs/gateway-startup-watchdog.log","out":"/home/u/.hermes/logs/gateway-startup-watchdog.log","home":"/home/u/.hermes"}
-{"func":"dump_path","out":"/logs/gateway-startup-watchdog.log","out":"/logs/gateway-startup-watchdog.log","home":""}
-{"func":"kick_extra","out":12.5,"out":12.5,"extra_s":"12.5"}
-{"func":"kick_extra","out":0,"out":0,"extra_s":"-3"}
-{"func":"kick_extra","out":0,"out":0,"extra_s":"abc"}
-{"func":"kick_extra","out":0,"out":0,"extra_s":""}
-{"func":"lease_clamp","out":10,"out":10,"expected_s":"10"}
-{"func":"lease_clamp","out":900,"out":900,"expected_s":"5000"}
-{"func":"lease_clamp","out":null,"out":null,"expected_s":"0"}
-{"func":"lease_clamp","out":null,"out":null,"expected_s":"bad"}
-{"func":"arm_timeout","out":null,"out":null,"timeout_s":"500","disabled":true,"env_raw":"10"}
-{"func":"arm_timeout","out":500,"out":500,"timeout_s":"500","disabled":false,"env_raw":"10"}
-{"func":"arm_timeout","out":30,"out":30,"timeout_s":null,"disabled":false,"env_raw":"10"}
-{"func":"arm_timeout","out":600,"out":600,"timeout_s":"0","disabled":false,"env_raw":"600"}
-{"func":"arm_timeout","out":null,"out":null,"timeout_s":"bad","disabled":false,"env_raw":"600"}
-{"func":"arm_timeout","out":300,"out":300,"timeout_s":null,"disabled":false,"env_raw":"bad"}
+{"func":"disabled","out":true,"env_value":"0"}
+{"func":"disabled","out":true,"env_value":" OFF "}
+{"func":"disabled","out":true,"env_value":" False "}
+{"func":"disabled","out":true,"env_value":"no"}
+{"func":"disabled","out":false,"env_value":""}
+{"func":"disabled","out":false,"env_value":"1"}
+{"func":"disabled","out":false,"env_value":"maybe"}
+{"func":"resolve_timeout","out":300,"raw":""}
+{"func":"resolve_timeout","out":300,"raw":"garbage"}
+{"func":"resolve_timeout","out":300,"raw":"0"}
+{"func":"resolve_timeout","out":300,"raw":"-5"}
+{"func":"resolve_timeout","out":30,"raw":"10"}
+{"func":"resolve_timeout","out":600,"raw":"600"}
+{"func":"resolve_timeout","out":45.5,"raw":" 45.5 "}
+{"func":"dump_path","out":"/home/u/.hermes/logs/gateway-startup-watchdog.log","home":"/home/u/.hermes"}
+{"func":"dump_path","out":"/logs/gateway-startup-watchdog.log","home":""}
+{"func":"kick_extra","out":12.5,"extra_s":"12.5"}
+{"func":"kick_extra","out":0,"extra_s":"-3"}
+{"func":"kick_extra","out":0,"extra_s":"abc"}
+{"func":"kick_extra","out":0,"extra_s":""}
+{"func":"lease_clamp","out":10,"expected_s":"10"}
+{"func":"lease_clamp","out":900,"expected_s":"5000"}
+{"func":"lease_clamp","out":null,"expected_s":"0"}
+{"func":"lease_clamp","out":null,"expected_s":"bad"}
+{"func":"arm_timeout","out":null,"timeout_s":"500","disabled":true,"env_raw":"10"}
+{"func":"arm_timeout","out":500,"timeout_s":"500","disabled":false,"env_raw":"10"}
+{"func":"arm_timeout","out":30,"timeout_s":null,"disabled":false,"env_raw":"10"}
+{"func":"arm_timeout","out":600,"timeout_s":"0","disabled":false,"env_raw":"600"}
+{"func":"arm_timeout","out":null,"timeout_s":"bad","disabled":false,"env_raw":"600"}
+{"func":"arm_timeout","out":300,"timeout_s":null,"disabled":false,"env_raw":"bad"}

@@ -1,11 +1,11 @@
-{"func":"run_steps_ex","out":{"a":{"ok":true}},"out":{"a":{"ok":true}},"steps":[{"name":"a","out":{"ok":true}}]}
-{"func":"run_steps_ex","out":{"a":{"ok":true},"b":{"ok":false,"error":"boom"},"c":{"ok":false,"error":"nope"}},"out":{"a":{"ok":true},"b":{"ok":false,"error":"boom"},"c":{"ok":false,"error":"nope"}},"steps":[{"name":"a","out":{"ok":true}},{"name":"b","raise":"boom"},{"name":"c","out":{"ok":false,"error":"nope"}}]}
-{"func":"run_steps_ex","out":{"x":"plain-string"},"out":{"x":"plain-string"},"steps":[{"name":"x","out":"plain-string"}]}
-{"func":"run_steps_ex","out":{"e":{"ok":false,"error":""}},"out":{"e":{"ok":false,"error":""}},"steps":[{"name":"e","raise":""}]}
-{"func":"run_steps_ex","out":{"f":[1,2,3]},"out":{"f":[1,2,3]},"steps":[{"name":"f","out":[1,2,3]}]}
-{"func":"run_steps_ex","out":{"g":null},"out":{"g":null},"steps":[{"name":"g","out":null}]}
-{"func":"run_steps_ex","out":{"h":42},"out":{"h":42},"steps":[{"name":"h","out":42}]}
-{"func":"run_steps_ex","out":{"i":true,"j":{"ok":false,"error":"second error"}},"out":{"i":true,"j":{"ok":false,"error":"second error"}},"steps":[{"name":"i","out":true},{"name":"j","raise":"second error"}]}
-{"func":"run_steps_ex","out":{"k":{"nested":{"a":1}},"l":{},"m":{"ok":false,"error":"last"}},"out":{"k":{"nested":{"a":1}},"l":{},"m":{"ok":false,"error":"last"}},"steps":[{"name":"k","out":{"nested":{"a":1}}},{"name":"l","out":{}},{"name":"m","raise":"last"}]}
-{"func":"run_steps_ex","out":{},"out":{},"steps":[]}
-{"func":"run_steps_ex","out":{"n":{"ok":true}},"out":{"n":{"ok":true}},"steps":[{"name":"n","raise":"first"},{"name":"n","out":{"ok":true}}]}
+{"func":"run_steps_ex","out":{"a":{"ok":true}},"steps":[{"name":"a","out":{"ok":true}}]}
+{"func":"run_steps_ex","out":{"a":{"ok":true},"b":{"ok":false,"error":"boom"},"c":{"ok":false,"error":"nope"}},"steps":[{"name":"a","out":{"ok":true}},{"name":"b","raise":"boom"},{"name":"c","out":{"ok":false,"error":"nope"}}]}
+{"func":"run_steps_ex","out":{"x":"plain-string"},"steps":[{"name":"x","out":"plain-string"}]}
+{"func":"run_steps_ex","out":{"e":{"ok":false,"error":""}},"steps":[{"name":"e","raise":""}]}
+{"func":"run_steps_ex","out":{"f":[1,2,3]},"steps":[{"name":"f","out":[1,2,3]}]}
+{"func":"run_steps_ex","out":{"g":null},"steps":[{"name":"g","out":null}]}
+{"func":"run_steps_ex","out":{"h":42},"steps":[{"name":"h","out":42}]}
+{"func":"run_steps_ex","out":{"i":true,"j":{"ok":false,"error":"second error"}},"steps":[{"name":"i","out":true},{"name":"j","raise":"second error"}]}
+{"func":"run_steps_ex","out":{"k":{"nested":{"a":1}},"l":{},"m":{"ok":false,"error":"last"}},"steps":[{"name":"k","out":{"nested":{"a":1}}},{"name":"l","out":{}},{"name":"m","raise":"last"}]}
+{"func":"run_steps_ex","out":{},"steps":[]}
+{"func":"run_steps_ex","out":{"n":{"ok":true}},"steps":[{"name":"n","raise":"first"},{"name":"n","out":{"ok":true}}]}

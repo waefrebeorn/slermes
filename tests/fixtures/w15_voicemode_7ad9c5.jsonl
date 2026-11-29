@@ -1,28 +1,28 @@
-{"func":"hallucination","out":true,"out":true,"case":"h1","text":""}
-{"func":"hallucination","out":true,"out":true,"case":"h2","text":"   "}
-{"func":"hallucination","out":true,"out":true,"case":"h3","text":"  Thank You.  "}
-{"func":"hallucination","out":true,"out":true,"case":"h4","text":"Thanks for watching!"}
-{"func":"hallucination","out":true,"out":true,"case":"h5","text":"Thank you. Thank you. Okay."}
-{"func":"hallucination","out":false,"out":false,"case":"h6","text":"stop"}
-{"func":"hallucination","out":false,"out":false,"case":"h7","text":"yes"}
-{"func":"hallucination","out":true,"out":true,"case":"h8","text":"sous-titres"}
-{"func":"hallucination","out":true,"out":true,"case":"h9","text":"Like and subscribe!"}
-{"func":"normalize","out":"hello world","out":"hello world","case":"n1","text":"  Hello\t  World\n"}
-{"func":"normalize","out":"a b c","out":"a b c","case":"n2","text":"a   b\t\tc"}
-{"func":"normalize","out":"","out":"","case":"n3","text":""}
-{"func":"normalize","out":"mixed case spaces","out":"mixed case spaces","case":"n4","text":"  MIXED Case  SPACES  "}
-{"func":"echo","out":true,"out":true,"case":"e1","text":"hello world","spoken":"hello world","threshold":0.59999999999999998}
-{"func":"echo","out":false,"out":false,"case":"e2","text":"yes","spoken":"hello world","threshold":0.59999999999999998}
-{"func":"echo","out":true,"out":true,"case":"e3","text":"hello there friend","spoken":"well hello there friend indeed","threshold":0.59999999999999998}
-{"func":"echo","out":false,"out":false,"case":"e4","text":"stop","spoken":"stop please","threshold":0.59999999999999998}
-{"func":"echo","out":false,"out":false,"case":"e5","text":"","spoken":"hello world","threshold":0.59999999999999998}
-{"func":"echo","out":true,"out":true,"case":"e6","text":"hello world","spoken":"hello world","threshold":1}
-{"func":"echo","out":true,"out":true,"case":"e7","text":"THE   QUICK brown FOX","spoken":"the quick brown fox jumps","threshold":0.69999999999999996}
-{"func":"stop_phrase","out":true,"out":true,"case":"s1","text":" STOP!! ","phrases":["stop","halt"]}
-{"func":"stop_phrase","out":false,"out":false,"case":"s2","text":"stop doing that","phrases":["stop","halt"]}
-{"func":"stop_phrase","out":false,"out":false,"case":"s3","text":"stop","phrases":[]}
-{"func":"stop_phrase","out":false,"out":false,"case":"s4","text":"","phrases":["stop"]}
-{"func":"stop_phrase","out":true,"out":true,"case":"s5","text":"\"HALT\"?","phrases":["stop","halt"]}
-{"func":"stop_hint","out":"Say \"stop\" to end the voice chat.","out":"Say \"stop\" to end the voice chat.","case":"k1","phrases":["stop"]}
-{"func":"stop_hint","out":"Say \"halt\" to end the voice chat.","out":"Say \"halt\" to end the voice chat.","case":"k2","phrases":["halt","stop"]}
-{"func":"stop_hint","out":"","out":"","case":"k3","phrases":[]}
+{"func":"hallucination","out":true,"case":"h1","text":""}
+{"func":"hallucination","out":true,"case":"h2","text":"   "}
+{"func":"hallucination","out":true,"case":"h3","text":"  Thank You.  "}
+{"func":"hallucination","out":true,"case":"h4","text":"Thanks for watching!"}
+{"func":"hallucination","out":true,"case":"h5","text":"Thank you. Thank you. Okay."}
+{"func":"hallucination","out":false,"case":"h6","text":"stop"}
+{"func":"hallucination","out":false,"case":"h7","text":"yes"}
+{"func":"hallucination","out":true,"case":"h8","text":"sous-titres"}
+{"func":"hallucination","out":true,"case":"h9","text":"Like and subscribe!"}
+{"func":"normalize","out":"hello world","case":"n1","text":"  Hello\t  World\n"}
+{"func":"normalize","out":"a b c","case":"n2","text":"a   b\t\tc"}
+{"func":"normalize","out":"","case":"n3","text":""}
+{"func":"normalize","out":"mixed case spaces","case":"n4","text":"  MIXED Case  SPACES  "}
+{"func":"echo","out":true,"case":"e1","text":"hello world","spoken":"hello world","threshold":0.6}
+{"func":"echo","out":false,"case":"e2","text":"yes","spoken":"hello world","threshold":0.6}
+{"func":"echo","out":true,"case":"e3","text":"hello there friend","spoken":"well hello there friend indeed","threshold":0.6}
+{"func":"echo","out":false,"case":"e4","text":"stop","spoken":"stop please","threshold":0.6}
+{"func":"echo","out":false,"case":"e5","text":"","spoken":"hello world","threshold":0.6}
+{"func":"echo","out":true,"case":"e6","text":"hello world","spoken":"hello world","threshold":1}
+{"func":"echo","out":true,"case":"e7","text":"THE   QUICK brown FOX","spoken":"the quick brown fox jumps","threshold":0.7}
+{"func":"stop_phrase","out":true,"case":"s1","text":" STOP!! ","phrases":["stop","halt"]}
+{"func":"stop_phrase","out":false,"case":"s2","text":"stop doing that","phrases":["stop","halt"]}
+{"func":"stop_phrase","out":false,"case":"s3","text":"stop","phrases":[]}
+{"func":"stop_phrase","out":false,"case":"s4","text":"","phrases":["stop"]}
+{"func":"stop_phrase","out":true,"case":"s5","text":"\"HALT\"?","phrases":["stop","halt"]}
+{"func":"stop_hint","out":"Say \"stop\" to end the voice chat.","case":"k1","phrases":["stop"]}
+{"func":"stop_hint","out":"Say \"halt\" to end the voice chat.","case":"k2","phrases":["halt","stop"]}
+{"func":"stop_hint","out":"","case":"k3","phrases":[]}

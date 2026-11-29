@@ -1,21 +1,21 @@
-{"func":"skip_class","out":4,"out":4,"pattern":"[abc]xyz","i":0,"case":"simple class"}
-{"func":"skip_class","out":5,"out":5,"pattern":"[]abc]tail","i":0,"case":"leading close bracket literal"}
-{"func":"skip_class","out":5,"out":5,"pattern":"[a\\]b]rest","i":0,"case":"escaped bracket"}
-{"func":"skip_class","out":7,"out":7,"pattern":"abc[def","i":3,"case":"unterminated class"}
-{"func":"skip_class","out":3,"out":3,"pattern":"[\\\\]x","i":0,"case":"class ending at escaped slash"}
-{"func":"unbounded","out":true,"out":true,"pattern":"a+b","j":1,"case":"plus"}
-{"func":"unbounded","out":true,"out":true,"pattern":"ab*c","j":2,"case":"star"}
-{"func":"unbounded","out":true,"out":true,"pattern":"a{2,}b","j":1,"case":"open bounded quantifier"}
-{"func":"unbounded","out":false,"out":false,"pattern":"a{2}b","j":1,"case":"exact quantifier"}
-{"func":"unbounded","out":false,"out":false,"pattern":"a{2,3}b","j":1,"case":"closed range"}
-{"func":"unbounded","out":false,"out":false,"pattern":"abc","j":3,"case":"past end"}
-{"func":"unbounded","out":false,"out":false,"pattern":"a{,}b","j":1,"case":"empty body"}
-{"func":"structure","out":[true,false],"out":[true,false],"pattern":"ab|.*","case":"top level alternation"}
-{"func":"structure","out":[false,false],"out":[false,false],"pattern":"ab(?:x|y)","case":"grouped alternation no top level"}
-{"func":"structure","out":[false,true],"out":[false,true],"pattern":"(a+)+","case":"nested unbounded"}
-{"func":"structure","out":[false,true],"out":[false,true],"pattern":"(a{2,})+","case":"nested open quantifier"}
-{"func":"structure","out":[false,false],"out":[false,false],"pattern":"(a{2})+$","case":"bounded group repeat not nested"}
-{"func":"structure","out":[false,false],"out":[false,false],"pattern":"sk-[A-Z0-9]{20,}","case":"quantifier in class only"}
-{"func":"structure","out":[true,false],"out":[true,false],"pattern":"a\\|b|c","case":"escaped pipe then top level alt"}
-{"func":"structure","out":[false,true],"out":[false,true],"pattern":"(?:(a|b)+|c)+","case":"complex nested"}
-{"func":"structure","out":[false,false],"out":[false,false],"pattern":"","case":"empty pattern"}
+{"func":"skip_class","out":4,"pattern":"[abc]xyz","i":0,"case":"simple class"}
+{"func":"skip_class","out":5,"pattern":"[]abc]tail","i":0,"case":"leading close bracket literal"}
+{"func":"skip_class","out":5,"pattern":"[a\\]b]rest","i":0,"case":"escaped bracket"}
+{"func":"skip_class","out":7,"pattern":"abc[def","i":3,"case":"unterminated class"}
+{"func":"skip_class","out":3,"pattern":"[\\\\]x","i":0,"case":"class ending at escaped slash"}
+{"func":"unbounded","out":true,"pattern":"a+b","j":1,"case":"plus"}
+{"func":"unbounded","out":true,"pattern":"ab*c","j":2,"case":"star"}
+{"func":"unbounded","out":true,"pattern":"a{2,}b","j":1,"case":"open bounded quantifier"}
+{"func":"unbounded","out":false,"pattern":"a{2}b","j":1,"case":"exact quantifier"}
+{"func":"unbounded","out":false,"pattern":"a{2,3}b","j":1,"case":"closed range"}
+{"func":"unbounded","out":false,"pattern":"abc","j":3,"case":"past end"}
+{"func":"unbounded","out":false,"pattern":"a{,}b","j":1,"case":"empty body"}
+{"func":"structure","out":[true,false],"pattern":"ab|.*","case":"top level alternation"}
+{"func":"structure","out":[false,false],"pattern":"ab(?:x|y)","case":"grouped alternation no top level"}
+{"func":"structure","out":[false,true],"pattern":"(a+)+","case":"nested unbounded"}
+{"func":"structure","out":[false,true],"pattern":"(a{2,})+","case":"nested open quantifier"}
+{"func":"structure","out":[false,false],"pattern":"(a{2})+$","case":"bounded group repeat not nested"}
+{"func":"structure","out":[false,false],"pattern":"sk-[A-Z0-9]{20,}","case":"quantifier in class only"}
+{"func":"structure","out":[true,false],"pattern":"a\\|b|c","case":"escaped pipe then top level alt"}
+{"func":"structure","out":[false,true],"pattern":"(?:(a|b)+|c)+","case":"complex nested"}
+{"func":"structure","out":[false,false],"pattern":"","case":"empty pattern"}

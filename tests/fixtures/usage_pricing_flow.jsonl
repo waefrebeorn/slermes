@@ -15,7 +15,7 @@
 {"func":"_usage_field","in":{"obj":{},"path":["a"],"io":{}},"ret":0,"trace":[],"st":{}}
 {"func":"_usage_field","in":{"obj":{"a":null},"path":["a","b"],"io":{}},"ret":0,"trace":[],"st":{}}
 {"func":"_usage_field","in":{"obj":5,"path":["a"],"io":{}},"ret":0,"trace":[],"st":{}}
-{"func":"_usage_field","in":{"obj":{"a":5.7000000000000002},"path":["a"],"io":{}},"ret":5,"trace":[],"st":{}}
+{"func":"_usage_field","in":{"obj":{"a":5.7},"path":["a"],"io":{}},"ret":5,"trace":[],"st":{}}
 {"func":"_usage_field","in":{"obj":{"a":true},"path":["a"],"io":{}},"ret":1,"trace":[],"st":{}}
 {"func":"_usage_field","in":{"obj":{"a":"1_000"},"path":["a"],"io":{}},"ret":1000,"trace":[],"st":{}}
 {"func":"_usage_field","in":{"obj":[1,2],"path":["a"],"io":{}},"ret":0,"trace":[],"st":{}}

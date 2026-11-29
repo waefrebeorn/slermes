@@ -1,17 +1,17 @@
-{"func":"options","out":[["a","a","a"],["b","b","b"]],"out":[["a","a","a"],["b","b","b"]],"choices":["a","b"]}
-{"func":"options","out":[["1","One","One — desc"],["x","x","x"]],"out":[["1","One","One — desc"],["x","x","x"]],"choices":[{"value":1,"label":"One","description":"  desc "},{"value":"x"}]}
-{"func":"options","out":[["k","k","k — d"]],"out":[["k","k","k — d"]],"choices":[{"value":"k","description":"d"}]}
-{"func":"options","out":[],"out":[],"choices":[]}
-{"func":"options","out":[["s","s","s"]],"out":[["s","s","s"]],"choices":[{"value":"s","label":""}]}
-{"func":"ask_choice","out":"b","out":"b","choices":["a","b"],"picked":" B "}
-{"func":"ask_choice","out":"yes","out":"yes","choices":[{"value":"yes","label":"Yes"}],"picked":"YES"}
-{"func":"ask_choice","out":"v","out":"v","choices":[{"value":"v","label":"L","description":"D"}],"picked":"l — d"}
-{"func":"ask_choice","out":null,"out":null,"choices":["a"],"picked":"zzz"}
-{"func":"ask_choice","out":null,"out":null,"choices":[],"picked":"a"}
-{"func":"ask_choice","out":null,"out":null,"choices":["a","b"],"picked":""}
-{"func":"ask_choice","out":"x","out":"x","choices":[{"value":"x","label":"Lbl"}],"picked":"lbl"}
-{"func":"clarify_ask","out":"ok","out":"ok","reply":{"answers":{"q0":"ok"}}}
-{"func":"clarify_ask","out":null,"out":null,"reply":{"answers":{"q0":5}}}
-{"func":"clarify_ask","out":null,"out":null,"reply":null}
-{"func":"clarify_ask","out":null,"out":null,"reply":{}}
-{"func":"clarify_ask","out":null,"out":null,"reply":{"answers":null}}
+{"func":"options","out":[["a","a","a"],["b","b","b"]],"choices":["a","b"]}
+{"func":"options","out":[["1","One","One — desc"],["x","x","x"]],"choices":[{"value":1,"label":"One","description":"  desc "},{"value":"x"}]}
+{"func":"options","out":[["k","k","k — d"]],"choices":[{"value":"k","description":"d"}]}
+{"func":"options","out":[],"choices":[]}
+{"func":"options","out":[["s","s","s"]],"choices":[{"value":"s","label":""}]}
+{"func":"ask_choice","out":"b","choices":["a","b"],"picked":" B "}
+{"func":"ask_choice","out":"yes","choices":[{"value":"yes","label":"Yes"}],"picked":"YES"}
+{"func":"ask_choice","out":"v","choices":[{"value":"v","label":"L","description":"D"}],"picked":"l — d"}
+{"func":"ask_choice","out":null,"choices":["a"],"picked":"zzz"}
+{"func":"ask_choice","out":null,"choices":[],"picked":"a"}
+{"func":"ask_choice","out":null,"choices":["a","b"],"picked":""}
+{"func":"ask_choice","out":"x","choices":[{"value":"x","label":"Lbl"}],"picked":"lbl"}
+{"func":"clarify_ask","out":"ok","reply":{"answers":{"q0":"ok"}}}
+{"func":"clarify_ask","out":null,"reply":{"answers":{"q0":5}}}
+{"func":"clarify_ask","out":null,"reply":null}
+{"func":"clarify_ask","out":null,"reply":{}}
+{"func":"clarify_ask","out":null,"reply":{"answers":null}}

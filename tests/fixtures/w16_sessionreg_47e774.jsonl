@@ -1,18 +1,18 @@
-{"func":"minted_key","out":true,"out":true,"case":"valid","value":"20260101_120000_ab12cd"}
-{"func":"minted_key","out":false,"out":false,"case":"uppercase hex","value":"20260101_120000_AB12CD"}
-{"func":"minted_key","out":false,"out":false,"case":"short date","value":"20260101_12000_ab12cd"}
-{"func":"minted_key","out":false,"out":false,"case":"non-digit date","value":"abcdefgh_120000_ab12cd"}
-{"func":"minted_key","out":false,"out":false,"case":"g in hex","value":"20260101_120000_ab12cg"}
-{"func":"minted_key","out":false,"out":false,"case":"too long","value":"20260101_120000_ab12cde"}
-{"func":"minted_key","out":false,"out":false,"case":"empty","value":""}
-{"func":"minted_key","out":false,"out":false,"case":"null","value":null}
-{"func":"minted_key","out":false,"out":false,"case":"trailing newline","value":"20260101_120000_ab12cd\n"}
-{"func":"minted_key","out":false,"out":false,"case":"dashes","value":"20260101-120000-ab12cd"}
-{"func":"lookup_key","out":"abc","out":"abc","case":"session key","session":{"session_key":"abc"},"fallback":"fb"}
-{"func":"lookup_key","out":"fb","out":"fb","case":"empty session","session":{},"fallback":"fb"}
-{"func":"lookup_key","out":"fb","out":"fb","case":"empty key","session":{"session_key":""},"fallback":"fb"}
-{"func":"lookup_key","out":"123","out":"123","case":"numeric key","session":{"session_key":123},"fallback":"fb"}
-{"func":"lookup_key","out":"fb","out":"fb","case":"null key","session":{"session_key":null},"fallback":"fb"}
-{"func":"lookup_key","out":"abc","out":"abc","case":"agent none","session":{"session_key":"abc","agent":null},"fallback":"fb"}
-{"func":"lookup_key","out":"fb","out":"fb","case":"bool key","session":{"session_key":false},"fallback":"fb"}
-{"func":"build_constants","out":{"wait_slice":5,"slow_notice_after":30,"slow_notice_key":"agent-build-slow"},"out":{"wait_slice":5,"slow_notice_after":30,"slow_notice_key":"agent-build-slow"},"case":"static build wait constants"}
+{"func":"minted_key","out":true,"case":"valid","value":"20260101_120000_ab12cd"}
+{"func":"minted_key","out":false,"case":"uppercase hex","value":"20260101_120000_AB12CD"}
+{"func":"minted_key","out":false,"case":"short date","value":"20260101_12000_ab12cd"}
+{"func":"minted_key","out":false,"case":"non-digit date","value":"abcdefgh_120000_ab12cd"}
+{"func":"minted_key","out":false,"case":"g in hex","value":"20260101_120000_ab12cg"}
+{"func":"minted_key","out":false,"case":"too long","value":"20260101_120000_ab12cde"}
+{"func":"minted_key","out":false,"case":"empty","value":""}
+{"func":"minted_key","out":false,"case":"null","value":null}
+{"func":"minted_key","out":false,"case":"trailing newline","value":"20260101_120000_ab12cd\n"}
+{"func":"minted_key","out":false,"case":"dashes","value":"20260101-120000-ab12cd"}
+{"func":"lookup_key","out":"abc","case":"session key","session":{"session_key":"abc"},"fallback":"fb"}
+{"func":"lookup_key","out":"fb","case":"empty session","session":{},"fallback":"fb"}
+{"func":"lookup_key","out":"fb","case":"empty key","session":{"session_key":""},"fallback":"fb"}
+{"func":"lookup_key","out":"123","case":"numeric key","session":{"session_key":123},"fallback":"fb"}
+{"func":"lookup_key","out":"fb","case":"null key","session":{"session_key":null},"fallback":"fb"}
+{"func":"lookup_key","out":"abc","case":"agent none","session":{"session_key":"abc","agent":null},"fallback":"fb"}
+{"func":"lookup_key","out":"fb","case":"bool key","session":{"session_key":false},"fallback":"fb"}
+{"func":"build_constants","out":{"wait_slice":5,"slow_notice_after":30,"slow_notice_key":"agent-build-slow"},"case":"static build wait constants"}

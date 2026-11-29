@@ -1,36 +1,36 @@
-{"func":"substitution_depth","out":0,"out":0,"case":"empty command","command":""}
-{"func":"substitution_depth","out":0,"out":0,"case":"plain command","command":"echo hello world"}
-{"func":"substitution_depth","out":1,"out":1,"case":"one substitution","command":"echo $(foo)"}
-{"func":"substitution_depth","out":2,"out":2,"case":"nested substitution","command":"echo $(a $(b))"}
-{"func":"substitution_depth","out":1,"out":1,"case":"single-quoted substitution is data","command":"echo '$(foo)'"}
-{"func":"substitution_depth","out":1,"out":1,"case":"double-quoted substitution counts","command":"echo \"$(foo)\""}
-{"func":"substitution_depth","out":0,"out":0,"case":"escaped dollar is literal","command":"echo \\$(foo)"}
-{"func":"substitution_depth","out":0,"out":0,"case":"comment hides substitution","command":"echo hi # $(foo)\n"}
-{"func":"substitution_depth","out":1,"out":1,"case":"hash glued to close paren still runs","command":"echo $(echo a)# hi\n"}
-{"func":"substitution_depth","out":1,"out":1,"case":"arithmetic shift not heredoc","command":"echo $((1<<2))"}
-{"func":"substitution_depth","out":1,"out":1,"case":"single quoted payload measured separately","command":"echo 'x $(a) y'"}
-{"func":"substitution_depth","out":2,"out":2,"case":"paren balance inside frame","command":"echo $(case x in (a) echo $(b);; esac)"}
-{"func":"substitution_depth","out":1,"out":1,"case":"quoted heredoc body skipped","command":"cat <<'E'\n$(a)\nE\n$(b)\n"}
-{"func":"substitution_depth","out":1,"out":1,"case":"unquoted heredoc body counted","command":"cat <<E\n$(a)\nE\n"}
-{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null]],"out":[["char",0,1,null],["char",1,2,null],["char",2,3,null]],"case":"scan plain","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"abc","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["quote",1,2,null],["char",2,3,"'"],["char",3,4,"'"],["char",4,5,"'"],["char",5,6,"'"],["char",6,7,"'"]],"out":[["char",0,1,null],["quote",1,2,null],["char",2,3,"'"],["char",3,4,"'"],["char",4,5,"'"],["char",5,6,"'"],["char",6,7,"'"]],"case":"scan quotes","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a'b\"c\\d","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"case":"scan subst","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x$(a b)y","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null]],"out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null]],"case":"scan no subst","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x$(a)y","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["quote",1,2,null],["subst",2,6,"\""],["quote",6,7,"\""],["char",7,8,null]],"out":[["char",0,1,null],["quote",1,2,null],["subst",2,6,"\""],["quote",6,7,"\""],["char",7,8,null]],"case":"scan q subst","opts":{"subst":"q","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a\"$(b)\"c","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["subst",1,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null]],"out":[["char",0,1,null],["subst",1,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null]],"case":"scan naive tick","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":true,"comments":false,"text":"a`b\\`c`d","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"case":"scan balanced tick","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a`b\\`c`d","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["subst",1,null,null]],"out":[["char",0,1,null],["subst",1,null,null]],"case":"scan unterminated","opts":{"subst":"u","brace":false,"stop_unterminated":true,"naive_backtick":false,"comments":false,"text":"x$(a","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null],["comment",8,14,null],["char",14,15,null],["char",15,16,null],["char",16,17,null],["char",17,18,null],["char",18,19,null],["char",19,20,null],["subst",20,24,null]],"out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null],["comment",8,14,null],["char",14,15,null],["char",15,16,null],["char",16,17,null],["char",17,18,null],["char",18,19,null],["char",19,20,null],["subst",20,24,null]],"case":"scan comments","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":true,"text":"echo hi # $(x)\necho $(y)","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",0,1,null],["subst",1,8,null],["char",8,9,null]],"out":[["char",0,1,null],["subst",1,8,null],["char",8,9,null]],"case":"scan brace","opts":{"subst":"u","brace":true,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x${a:-b}y","start":0,"end":null}}
-{"func":"scan_shell","out":[["char",1,2,null],["char",2,3,null]],"out":[["char",1,2,null],["char",2,3,null]],"case":"scan end bound","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"abcdef","start":1,"end":3}}
-{"func":"dollar_paren_end","out":10,"out":10,"case":"balanced","command":"x$(a $(b))y","start":1}
-{"func":"dollar_paren_end","out":null,"out":null,"case":"unterminated","command":"x$(a b","start":1}
-{"func":"dollar_paren_end","out":12,"out":12,"case":"quoted close is data","command":"x$(echo \")\")z","start":1}
-{"func":"backtick_end","out":6,"out":6,"case":"simple","command":"x`abc`y","start":1}
-{"func":"backtick_end","out":7,"out":7,"case":"escaped backtick","command":"x`a\\`b`y","start":1}
-{"func":"backtick_end","out":null,"out":null,"case":"unterminated","command":"x`abc","start":1}
-{"func":"heredoc_bodies","out":[[10,16]],"out":[[10,16]],"case":"quoted body span","command":"cat <<'E'\nbody\nE\nrest","newline":9,"pending":[["E",false,true]]}
-{"func":"heredoc_bodies","out":[],"out":[],"case":"unquoted body no span","command":"cat <<E\nbody\nE\nrest","newline":7,"pending":[["E",false,false]]}
-{"func":"heredoc_bodies","out":[[1,4]],"out":[[1,4]],"case":"strip tabs","command":"x\n\tE\ny","newline":0,"pending":[["E",true,true]]}
-{"func":"heredoc_bodies","out":[],"out":[],"case":"continuation joins lines","command":"cat <<E\na\\\nE\nE\nz","newline":7,"pending":[["E",false,false]]}
-{"func":"heredoc_bodies","out":[[1,3],[4,7]],"out":[[1,3],[4,7]],"case":"second pending delimiter","command":"x\nA\ny\nB\nz","newline":0,"pending":[["A",false,true],["B",false,true]]}
+{"func":"substitution_depth","out":0,"case":"empty command","command":""}
+{"func":"substitution_depth","out":0,"case":"plain command","command":"echo hello world"}
+{"func":"substitution_depth","out":1,"case":"one substitution","command":"echo $(foo)"}
+{"func":"substitution_depth","out":2,"case":"nested substitution","command":"echo $(a $(b))"}
+{"func":"substitution_depth","out":1,"case":"single-quoted substitution is data","command":"echo '$(foo)'"}
+{"func":"substitution_depth","out":1,"case":"double-quoted substitution counts","command":"echo \"$(foo)\""}
+{"func":"substitution_depth","out":0,"case":"escaped dollar is literal","command":"echo \\$(foo)"}
+{"func":"substitution_depth","out":0,"case":"comment hides substitution","command":"echo hi # $(foo)\n"}
+{"func":"substitution_depth","out":1,"case":"hash glued to close paren still runs","command":"echo $(echo a)# hi\n"}
+{"func":"substitution_depth","out":1,"case":"arithmetic shift not heredoc","command":"echo $((1<<2))"}
+{"func":"substitution_depth","out":1,"case":"single quoted payload measured separately","command":"echo 'x $(a) y'"}
+{"func":"substitution_depth","out":2,"case":"paren balance inside frame","command":"echo $(case x in (a) echo $(b);; esac)"}
+{"func":"substitution_depth","out":1,"case":"quoted heredoc body skipped","command":"cat <<'E'\n$(a)\nE\n$(b)\n"}
+{"func":"substitution_depth","out":1,"case":"unquoted heredoc body counted","command":"cat <<E\n$(a)\nE\n"}
+{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null]],"case":"scan plain","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"abc","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["quote",1,2,null],["char",2,3,"'"],["char",3,4,"'"],["char",4,5,"'"],["char",5,6,"'"],["char",6,7,"'"]],"case":"scan quotes","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a'b\"c\\d","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"case":"scan subst","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x$(a b)y","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null]],"case":"scan no subst","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x$(a)y","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["quote",1,2,null],["subst",2,6,"\""],["quote",6,7,"\""],["char",7,8,null]],"case":"scan q subst","opts":{"subst":"q","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a\"$(b)\"c","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["subst",1,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null]],"case":"scan naive tick","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":true,"comments":false,"text":"a`b\\`c`d","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["subst",1,7,null],["char",7,8,null]],"case":"scan balanced tick","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"a`b\\`c`d","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["subst",1,null,null]],"case":"scan unterminated","opts":{"subst":"u","brace":false,"stop_unterminated":true,"naive_backtick":false,"comments":false,"text":"x$(a","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["char",1,2,null],["char",2,3,null],["char",3,4,null],["char",4,5,null],["char",5,6,null],["char",6,7,null],["char",7,8,null],["comment",8,14,null],["char",14,15,null],["char",15,16,null],["char",16,17,null],["char",17,18,null],["char",18,19,null],["char",19,20,null],["subst",20,24,null]],"case":"scan comments","opts":{"subst":"u","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":true,"text":"echo hi # $(x)\necho $(y)","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",0,1,null],["subst",1,8,null],["char",8,9,null]],"case":"scan brace","opts":{"subst":"u","brace":true,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"x${a:-b}y","start":0,"end":null}}
+{"func":"scan_shell","out":[["char",1,2,null],["char",2,3,null]],"case":"scan end bound","opts":{"subst":"","brace":false,"stop_unterminated":false,"naive_backtick":false,"comments":false,"text":"abcdef","start":1,"end":3}}
+{"func":"dollar_paren_end","out":10,"case":"balanced","command":"x$(a $(b))y","start":1}
+{"func":"dollar_paren_end","out":null,"case":"unterminated","command":"x$(a b","start":1}
+{"func":"dollar_paren_end","out":12,"case":"quoted close is data","command":"x$(echo \")\")z","start":1}
+{"func":"backtick_end","out":6,"case":"simple","command":"x`abc`y","start":1}
+{"func":"backtick_end","out":7,"case":"escaped backtick","command":"x`a\\`b`y","start":1}
+{"func":"backtick_end","out":null,"case":"unterminated","command":"x`abc","start":1}
+{"func":"heredoc_bodies","out":[[10,16]],"case":"quoted body span","command":"cat <<'E'\nbody\nE\nrest","newline":9,"pending":[["E",false,true]]}
+{"func":"heredoc_bodies","out":[],"case":"unquoted body no span","command":"cat <<E\nbody\nE\nrest","newline":7,"pending":[["E",false,false]]}
+{"func":"heredoc_bodies","out":[[1,4]],"case":"strip tabs","command":"x\n\tE\ny","newline":0,"pending":[["E",true,true]]}
+{"func":"heredoc_bodies","out":[],"case":"continuation joins lines","command":"cat <<E\na\\\nE\nE\nz","newline":7,"pending":[["E",false,false]]}
+{"func":"heredoc_bodies","out":[[1,3],[4,7]],"case":"second pending delimiter","command":"x\nA\ny\nB\nz","newline":0,"pending":[["A",false,true],["B",false,true]]}

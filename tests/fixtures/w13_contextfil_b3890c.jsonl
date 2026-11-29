@@ -1,25 +1,25 @@
-{"func":"estimate","out":0,"out":0,"case":1,"text":""}
-{"func":"estimate","out":1,"out":1,"case":2,"text":"abcd"}
-{"func":"estimate","out":2,"out":2,"case":3,"text":"aaaaaaa"}
-{"func":"estimate","out":3,"out":3,"case":4,"text":"hello world"}
-{"func":"estimate","out":4,"out":4,"case":5,"text":"你好世界"}
-{"func":"estimate","out":3,"out":3,"case":6,"text":"hi你好"}
-{"func":"estimate","out":25,"out":25,"case":7,"text":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
-{"func":"entry","out":{"label":"AGENTS.md","path":"/proj/AGENTS.md","chars":5,"est_tokens":2,"loaded":true,"status":"loaded"},"out":{"label":"AGENTS.md","path":"/proj/AGENTS.md","chars":5,"est_tokens":2,"loaded":true,"status":"loaded"},"case":20,"label":"AGENTS.md","path":"/proj/AGENTS.md","content":"hello","status":"loaded"}
-{"func":"entry","out":{"label":"SOUL.md","path":"/home/SOUL.md","chars":3,"est_tokens":1,"loaded":true,"status":"flagged"},"out":{"label":"SOUL.md","path":"/home/SOUL.md","chars":3,"est_tokens":1,"loaded":true,"status":"flagged"},"case":21,"label":"SOUL.md","path":"/home/SOUL.md","content":"abc","status":"flagged"}
-{"func":"entry","out":{"label":"x","path":"/p/x","chars":0,"est_tokens":0,"loaded":false,"status":"empty"},"out":{"label":"x","path":"/p/x","chars":0,"est_tokens":0,"loaded":false,"status":"empty"},"case":22,"label":"x","path":"/p/x","content":"","status":"empty"}
-{"func":"entry","out":{"label":"BLOCKED","path":"/p/b","chars":6,"est_tokens":2,"loaded":false,"status":"blocked"},"out":{"label":"BLOCKED","path":"/p/b","chars":6,"est_tokens":2,"loaded":false,"status":"blocked"},"case":23,"label":"BLOCKED","path":"/p/b","content":"secret","status":"blocked"}
-{"func":"entry","out":{"label":"shadow","path":"/p/s","chars":3,"est_tokens":1,"loaded":false,"status":"shadowed"},"out":{"label":"shadow","path":"/p/s","chars":3,"est_tokens":1,"loaded":false,"status":"shadowed"},"case":24,"label":"shadow","path":"/p/s","content":"abc","status":"shadowed"}
-{"func":"entry","out":{"label":"你好","path":"/p/u","chars":2,"est_tokens":2,"loaded":true,"status":"truncated"},"out":{"label":"你好","path":"/p/u","chars":2,"est_tokens":2,"loaded":true,"status":"truncated"},"case":25,"label":"你好","path":"/p/u","content":"你好","status":"truncated"}
-{"func":"loaded_status","out":"blocked","out":"blocked","case":40,"scan_hit":true,"rendered_len":"100","max_chars":"500","user_authored":false}
-{"func":"loaded_status","out":"flagged","out":"flagged","case":41,"scan_hit":true,"rendered_len":"100","max_chars":"500","user_authored":true}
-{"func":"loaded_status","out":"truncated","out":"truncated","case":42,"scan_hit":false,"rendered_len":"501","max_chars":"500","user_authored":false}
-{"func":"loaded_status","out":"loaded","out":"loaded","case":43,"scan_hit":false,"rendered_len":"500","max_chars":"500","user_authored":false}
-{"func":"loaded_status","out":"loaded","out":"loaded","case":44,"scan_hit":false,"rendered_len":"0","max_chars":"0","user_authored":false}
-{"func":"loaded_status","out":"truncated","out":"truncated","case":45,"scan_hit":false,"rendered_len":"9999","max_chars":"100","user_authored":true}
-{"func":"render_lines","out":[],"out":[],"case":60,"sources":[]}
-{"func":"render_lines","out":["Context files","✓ AGENTS.md ~       12 tokens"],"out":["Context files","✓ AGENTS.md ~       12 tokens"],"case":61,"sources":[{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":12,"loaded":true,"status":"loaded"}]}
-{"func":"render_lines","out":["Context files","✓ AGENTS.md ~       12 tokens","⚠ SOUL.md   ~   34,567 tokens  (loaded — matched prompt-injection pattern(s); review the file)","✗ x         ~        0 tokens  (not loaded — blocked by the prompt-injection scan)"],"out":["Context files","✓ AGENTS.md ~       12 tokens","⚠ SOUL.md   ~   34,567 tokens  (loaded — matched prompt-injection pattern(s); review the file)","✗ x         ~        0 tokens  (not loaded — blocked by the prompt-injection scan)"],"case":62,"sources":[{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":12,"loaded":true,"status":"loaded"},{"label":"SOUL.md","path":"p","chars":7,"est_tokens":34567,"loaded":true,"status":"flagged"},{"label":"x","path":"p","chars":1,"est_tokens":0,"loaded":false,"status":"blocked"}]}
-{"func":"render_lines","out":["Context files","◐ short               ~        9 tokens  (truncated — over context_file_max_chars)","○ a-much-longer-label ~1,234,567 tokens  (not loaded — higher-priority context type wins)"],"out":["Context files","◐ short               ~        9 tokens  (truncated — over context_file_max_chars)","○ a-much-longer-label ~1,234,567 tokens  (not loaded — higher-priority context type wins)"],"case":63,"sources":[{"label":"short","path":"p","chars":5,"est_tokens":9,"loaded":true,"status":"truncated"},{"label":"a-much-longer-label","path":"p","chars":19,"est_tokens":1234567,"loaded":false,"status":"shadowed"}]}
-{"func":"render_lines","out":["Context files","• weird ~        5 tokens"],"out":["Context files","• weird ~        5 tokens"],"case":64,"sources":[{"label":"weird","path":"p","chars":5,"est_tokens":5,"loaded":false,"status":"mystery"}]}
-{"func":"render_lines","out":["Context files","✓ 你好        ~        8 tokens","○ AGENTS.md ~        0 tokens  (not loaded — cwd fell back to the Hermes install tree)"],"out":["Context files","✓ 你好        ~        8 tokens","○ AGENTS.md ~        0 tokens  (not loaded — cwd fell back to the Hermes install tree)"],"case":65,"sources":[{"label":"你好","path":"p","chars":2,"est_tokens":8,"loaded":true,"status":"loaded"},{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":0,"loaded":false,"status":"suppressed"}]}
+{"func":"estimate","out":0,"case":1,"text":""}
+{"func":"estimate","out":1,"case":2,"text":"abcd"}
+{"func":"estimate","out":2,"case":3,"text":"aaaaaaa"}
+{"func":"estimate","out":3,"case":4,"text":"hello world"}
+{"func":"estimate","out":4,"case":5,"text":"你好世界"}
+{"func":"estimate","out":3,"case":6,"text":"hi你好"}
+{"func":"estimate","out":25,"case":7,"text":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"func":"entry","out":{"label":"AGENTS.md","path":"/proj/AGENTS.md","chars":5,"est_tokens":2,"loaded":true,"status":"loaded"},"case":20,"label":"AGENTS.md","path":"/proj/AGENTS.md","content":"hello","status":"loaded"}
+{"func":"entry","out":{"label":"SOUL.md","path":"/home/SOUL.md","chars":3,"est_tokens":1,"loaded":true,"status":"flagged"},"case":21,"label":"SOUL.md","path":"/home/SOUL.md","content":"abc","status":"flagged"}
+{"func":"entry","out":{"label":"x","path":"/p/x","chars":0,"est_tokens":0,"loaded":false,"status":"empty"},"case":22,"label":"x","path":"/p/x","content":"","status":"empty"}
+{"func":"entry","out":{"label":"BLOCKED","path":"/p/b","chars":6,"est_tokens":2,"loaded":false,"status":"blocked"},"case":23,"label":"BLOCKED","path":"/p/b","content":"secret","status":"blocked"}
+{"func":"entry","out":{"label":"shadow","path":"/p/s","chars":3,"est_tokens":1,"loaded":false,"status":"shadowed"},"case":24,"label":"shadow","path":"/p/s","content":"abc","status":"shadowed"}
+{"func":"entry","out":{"label":"你好","path":"/p/u","chars":2,"est_tokens":2,"loaded":true,"status":"truncated"},"case":25,"label":"你好","path":"/p/u","content":"你好","status":"truncated"}
+{"func":"loaded_status","out":"blocked","case":40,"scan_hit":true,"rendered_len":"100","max_chars":"500","user_authored":false}
+{"func":"loaded_status","out":"flagged","case":41,"scan_hit":true,"rendered_len":"100","max_chars":"500","user_authored":true}
+{"func":"loaded_status","out":"truncated","case":42,"scan_hit":false,"rendered_len":"501","max_chars":"500","user_authored":false}
+{"func":"loaded_status","out":"loaded","case":43,"scan_hit":false,"rendered_len":"500","max_chars":"500","user_authored":false}
+{"func":"loaded_status","out":"loaded","case":44,"scan_hit":false,"rendered_len":"0","max_chars":"0","user_authored":false}
+{"func":"loaded_status","out":"truncated","case":45,"scan_hit":false,"rendered_len":"9999","max_chars":"100","user_authored":true}
+{"func":"render_lines","out":[],"case":60,"sources":[]}
+{"func":"render_lines","out":["Context files","✓ AGENTS.md ~       12 tokens"],"case":61,"sources":[{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":12,"loaded":true,"status":"loaded"}]}
+{"func":"render_lines","out":["Context files","✓ AGENTS.md ~       12 tokens","⚠ SOUL.md   ~   34,567 tokens  (loaded — matched prompt-injection pattern(s); review the file)","✗ x         ~        0 tokens  (not loaded — blocked by the prompt-injection scan)"],"case":62,"sources":[{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":12,"loaded":true,"status":"loaded"},{"label":"SOUL.md","path":"p","chars":7,"est_tokens":34567,"loaded":true,"status":"flagged"},{"label":"x","path":"p","chars":1,"est_tokens":0,"loaded":false,"status":"blocked"}]}
+{"func":"render_lines","out":["Context files","◐ short               ~        9 tokens  (truncated — over context_file_max_chars)","○ a-much-longer-label ~1,234,567 tokens  (not loaded — higher-priority context type wins)"],"case":63,"sources":[{"label":"short","path":"p","chars":5,"est_tokens":9,"loaded":true,"status":"truncated"},{"label":"a-much-longer-label","path":"p","chars":19,"est_tokens":1234567,"loaded":false,"status":"shadowed"}]}
+{"func":"render_lines","out":["Context files","• weird ~        5 tokens"],"case":64,"sources":[{"label":"weird","path":"p","chars":5,"est_tokens":5,"loaded":false,"status":"mystery"}]}
+{"func":"render_lines","out":["Context files","✓ 你好        ~        8 tokens","○ AGENTS.md ~        0 tokens  (not loaded — cwd fell back to the Hermes install tree)"],"case":65,"sources":[{"label":"你好","path":"p","chars":2,"est_tokens":8,"loaded":true,"status":"loaded"},{"label":"AGENTS.md","path":"p","chars":9,"est_tokens":0,"loaded":false,"status":"suppressed"}]}

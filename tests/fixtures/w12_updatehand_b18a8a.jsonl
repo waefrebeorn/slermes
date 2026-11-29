@@ -1,10 +1,10 @@
-{"func":"is_post_swap_child","out":true,"out":true,"case":"env-one","env_value":"1"}
-{"func":"is_post_swap_child","out":false,"out":false,"case":"env-zero","env_value":"0"}
-{"func":"is_post_swap_child","out":false,"out":false,"case":"env-empty","env_value":""}
-{"func":"is_post_swap_child","out":false,"out":false,"case":"env-two","env_value":" true "}
-{"func":"takeover_request","out":{"desktop":false,"windows_resume":null,"assume_yes":false,"restart_update":false},"out":{"desktop":false,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-empty","payload":{},"argv_tail":[]}
-{"func":"takeover_request","out":{"had_desktop_app_before_update":true,"desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"out":{"had_desktop_app_before_update":true,"desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-had-desktop","payload":{"had_desktop_app_before_update":true},"argv_tail":[]}
-{"func":"takeover_request","out":{"desktop":"custom","windows_resume":null,"assume_yes":false,"restart_update":false},"out":{"desktop":"custom","windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-explicit-desktop","payload":{"desktop":"custom"},"argv_tail":[]}
-{"func":"takeover_request","out":{"windows_gateway_resume":"tk","desktop":false,"windows_resume":"tk","assume_yes":true,"restart_update":false},"out":{"windows_gateway_resume":"tk","desktop":false,"windows_resume":"tk","assume_yes":true,"restart_update":false},"case":"takeover-resume-yes","payload":{"windows_gateway_resume":"tk"},"argv_tail":["--yes"]}
-{"func":"takeover_request","out":{"had_desktop_app_before_update":"false","desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"out":{"had_desktop_app_before_update":"false","desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-string-false","payload":{"had_desktop_app_before_update":"false"},"argv_tail":["-y"]}
-{"func":"takeover_request","out":{"had_desktop_app_before_update":[],"restart_update":true,"desktop":false,"windows_resume":null,"assume_yes":false},"out":{"had_desktop_app_before_update":[],"restart_update":true,"desktop":false,"windows_resume":null,"assume_yes":false},"case":"takeover-empty-truthy","payload":{"had_desktop_app_before_update":[],"restart_update":true},"argv_tail":["other"]}
+{"func":"is_post_swap_child","out":true,"case":"env-one","env_value":"1"}
+{"func":"is_post_swap_child","out":false,"case":"env-zero","env_value":"0"}
+{"func":"is_post_swap_child","out":false,"case":"env-empty","env_value":""}
+{"func":"is_post_swap_child","out":false,"case":"env-two","env_value":" true "}
+{"func":"takeover_request","out":{"desktop":false,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-empty","payload":{},"argv_tail":[]}
+{"func":"takeover_request","out":{"had_desktop_app_before_update":true,"desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-had-desktop","payload":{"had_desktop_app_before_update":true},"argv_tail":[]}
+{"func":"takeover_request","out":{"desktop":"custom","windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-explicit-desktop","payload":{"desktop":"custom"},"argv_tail":[]}
+{"func":"takeover_request","out":{"windows_gateway_resume":"tk","desktop":false,"windows_resume":"tk","assume_yes":true,"restart_update":false},"case":"takeover-resume-yes","payload":{"windows_gateway_resume":"tk"},"argv_tail":["--yes"]}
+{"func":"takeover_request","out":{"had_desktop_app_before_update":"false","desktop":true,"windows_resume":null,"assume_yes":false,"restart_update":false},"case":"takeover-string-false","payload":{"had_desktop_app_before_update":"false"},"argv_tail":["-y"]}
+{"func":"takeover_request","out":{"had_desktop_app_before_update":[],"restart_update":true,"desktop":false,"windows_resume":null,"assume_yes":false},"case":"takeover-empty-truthy","payload":{"had_desktop_app_before_update":[],"restart_update":true},"argv_tail":["other"]}

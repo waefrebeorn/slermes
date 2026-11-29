@@ -1,26 +1,26 @@
-{"func":"sub_key","out":["t1","discord","c1",""],"out":["t1","discord","c1",""],"task_id":"t1","platform":"discord","chat_id":"c1","thread_id":null,"case":"null thread becomes empty"}
-{"func":"sub_key","out":["t2","telegram","c2","thr"],"out":["t2","telegram","c2","thr"],"task_id":"t2","platform":"telegram","chat_id":"c2","thread_id":"thr","case":"explicit thread"}
-{"func":"sub_key","out":["","","",""],"out":["","","",""],"task_id":"","platform":"","chat_id":"","thread_id":"","case":"all empty"}
-{"func":"sub_key","out":["a","P","C",""],"out":["a","P","C",""],"task_id":"a","platform":"P","chat_id":"C","thread_id":"","case":"empty string thread stays empty"}
-{"func":"encode_meta","out":null,"out":null,"metadata":{},"case":"empty mapping is None"}
-{"func":"encode_meta","out":"{\"a\":1,\"b\":2}","out":"{\"a\":1,\"b\":2}","metadata":{"b":2,"a":1},"case":"sorted compact keys"}
-{"func":"encode_meta","out":null,"out":null,"metadata":{"a":null},"case":"null value filtered -> None"}
-{"func":"encode_meta","out":"{\"a\":\"x\",\"m\":3,\"z\":true}","out":"{\"a\":\"x\",\"m\":3,\"z\":true}","metadata":{"z":true,"a":"x","m":3},"case":"mixed scalars"}
-{"func":"encode_meta","out":null,"out":null,"metadata":{"k":[1,2]},"case":"list value filtered -> None"}
-{"func":"encode_meta","out":"{\"s\":\"a\\\"b\"}","out":"{\"s\":\"a\\\"b\"}","metadata":{"s":"a\"b"},"case":"escaped quote in string"}
-{"func":"encode_meta","out":null,"out":null,"metadata":[1,2],"case":"non-mapping returns None"}
-{"func":"decode_meta","out":{},"out":{},"raw":{},"case":"empty mapping"}
-{"func":"decode_meta","out":{"a":1,"b":null,"c":[1]},"out":{"a":1,"b":null,"c":[1]},"raw":{"a":1,"b":null,"c":[1]},"case":"mapping copied verbatim"}
-{"func":"decode_meta","out":{"a":1,"c":"x"},"out":{"a":1,"c":"x"},"raw":"{\"a\":1,\"b\":null,\"c\":\"x\",\"d\":[1]}","case":"json string filters scalars"}
-{"func":"decode_meta","out":{},"out":{},"raw":"not json","case":"invalid json string"}
-{"func":"decode_meta","out":{},"out":{},"raw":"[1,2]","case":"json list is not dict"}
-{"func":"decode_meta","out":{},"out":{},"raw":0,"case":"falsy number"}
-{"func":"decode_meta","out":{"z":true,"x":false,"f":1.5},"out":{"z":true,"x":false,"f":1.5},"raw":"{\"z\":true,\"x\":false,\"f\":1.5}","case":"bool and float scalars"}
-{"func":"profile_filter","out":["",[]],"out":["",[]],"notifier_profiles":null,"include_unowned":false,"case":"None profiles"}
-{"func":"profile_filter","out":["",[]],"out":["",[]],"notifier_profiles":null,"include_unowned":true,"case":"None profiles still empty"}
-{"func":"profile_filter","out":["0",[]],"out":["0",[]],"notifier_profiles":[],"include_unowned":false,"case":"empty profiles -> 0"}
-{"func":"profile_filter","out":["(notifier_profile IS NULL OR notifier_profile = '')",[]],"out":["(notifier_profile IS NULL OR notifier_profile = '')",[]],"notifier_profiles":[],"include_unowned":true,"case":"empty profiles unowned only"}
-{"func":"profile_filter","out":["(notifier_profile IN (?,?))",["a","b"]],"out":["(notifier_profile IN (?,?))",["a","b"]],"notifier_profiles":["b","a"],"include_unowned":false,"case":"sorted unique"}
-{"func":"profile_filter","out":["(notifier_profile IN (?,?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["a","b"]],"out":["(notifier_profile IN (?,?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["a","b"]],"notifier_profiles":["b","a"],"include_unowned":true,"case":"sorted with unowned"}
-{"func":"profile_filter","out":["(notifier_profile IN (?,?))",["a","b"]],"out":["(notifier_profile IN (?,?))",["a","b"]],"notifier_profiles":["  a  ","a",""," b "],"include_unowned":false,"case":"strip and dedupe"}
-{"func":"profile_filter","out":["(notifier_profile IN (?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["x"]],"out":["(notifier_profile IN (?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["x"]],"notifier_profiles":["x"],"include_unowned":true,"case":"single profile with unowned"}
+{"func":"sub_key","out":["t1","discord","c1",""],"task_id":"t1","platform":"discord","chat_id":"c1","thread_id":null,"case":"null thread becomes empty"}
+{"func":"sub_key","out":["t2","telegram","c2","thr"],"task_id":"t2","platform":"telegram","chat_id":"c2","thread_id":"thr","case":"explicit thread"}
+{"func":"sub_key","out":["","","",""],"task_id":"","platform":"","chat_id":"","thread_id":"","case":"all empty"}
+{"func":"sub_key","out":["a","P","C",""],"task_id":"a","platform":"P","chat_id":"C","thread_id":"","case":"empty string thread stays empty"}
+{"func":"encode_meta","out":null,"metadata":{},"case":"empty mapping is None"}
+{"func":"encode_meta","out":"{\"a\":1,\"b\":2}","metadata":{"b":2,"a":1},"case":"sorted compact keys"}
+{"func":"encode_meta","out":null,"metadata":{"a":null},"case":"null value filtered -> None"}
+{"func":"encode_meta","out":"{\"a\":\"x\",\"m\":3,\"z\":true}","metadata":{"z":true,"a":"x","m":3},"case":"mixed scalars"}
+{"func":"encode_meta","out":null,"metadata":{"k":[1,2]},"case":"list value filtered -> None"}
+{"func":"encode_meta","out":"{\"s\":\"a\\\"b\"}","metadata":{"s":"a\"b"},"case":"escaped quote in string"}
+{"func":"encode_meta","out":null,"metadata":[1,2],"case":"non-mapping returns None"}
+{"func":"decode_meta","out":{},"raw":{},"case":"empty mapping"}
+{"func":"decode_meta","out":{"a":1,"b":null,"c":[1]},"raw":{"a":1,"b":null,"c":[1]},"case":"mapping copied verbatim"}
+{"func":"decode_meta","out":{"a":1,"c":"x"},"raw":"{\"a\":1,\"b\":null,\"c\":\"x\",\"d\":[1]}","case":"json string filters scalars"}
+{"func":"decode_meta","out":{},"raw":"not json","case":"invalid json string"}
+{"func":"decode_meta","out":{},"raw":"[1,2]","case":"json list is not dict"}
+{"func":"decode_meta","out":{},"raw":0,"case":"falsy number"}
+{"func":"decode_meta","out":{"z":true,"x":false,"f":1.5},"raw":"{\"z\":true,\"x\":false,\"f\":1.5}","case":"bool and float scalars"}
+{"func":"profile_filter","out":["",[]],"notifier_profiles":null,"include_unowned":false,"case":"None profiles"}
+{"func":"profile_filter","out":["",[]],"notifier_profiles":null,"include_unowned":true,"case":"None profiles still empty"}
+{"func":"profile_filter","out":["0",[]],"notifier_profiles":[],"include_unowned":false,"case":"empty profiles -> 0"}
+{"func":"profile_filter","out":["(notifier_profile IS NULL OR notifier_profile = '')",[]],"notifier_profiles":[],"include_unowned":true,"case":"empty profiles unowned only"}
+{"func":"profile_filter","out":["(notifier_profile IN (?,?))",["a","b"]],"notifier_profiles":["b","a"],"include_unowned":false,"case":"sorted unique"}
+{"func":"profile_filter","out":["(notifier_profile IN (?,?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["a","b"]],"notifier_profiles":["b","a"],"include_unowned":true,"case":"sorted with unowned"}
+{"func":"profile_filter","out":["(notifier_profile IN (?,?))",["a","b"]],"notifier_profiles":["  a  ","a",""," b "],"include_unowned":false,"case":"strip and dedupe"}
+{"func":"profile_filter","out":["(notifier_profile IN (?)) OR (notifier_profile IS NULL OR notifier_profile = '')",["x"]],"notifier_profiles":["x"],"include_unowned":true,"case":"single profile with unowned"}

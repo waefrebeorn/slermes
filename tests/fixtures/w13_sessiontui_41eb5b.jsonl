@@ -1,22 +1,22 @@
-{"func":"word","out":"","out":"","case":"w1","value":null}
-{"func":"word","out":"hello","out":"hello","case":"w2","value":"  HeLLo  "}
-{"func":"word","out":"on","out":"on","case":"w3","value":"ON"}
-{"func":"word","out":"true","out":"true","case":"w4","value":true}
-{"func":"word","out":"false","out":"false","case":"w5","value":false}
-{"func":"word","out":"42","out":"42","case":"w6","value":42}
-{"func":"word","out":"","out":"","case":"w7","value":""}
-{"func":"word","out":"no","out":"no","case":"w8","value":"\tNo\r\n"}
-{"func":"statusbar","out":"off","out":"off","case":"sb1","raw":false}
-{"func":"statusbar","out":"top","out":"top","case":"sb2","raw":" TOP "}
-{"func":"statusbar","out":"bottom","out":"bottom","case":"sb3","raw":"bottom"}
-{"func":"statusbar","out":"top","out":"top","case":"sb4","raw":"weird"}
-{"func":"statusbar","out":"top","out":"top","case":"sb5","raw":true}
-{"func":"statusbar","out":"top","out":"top","case":"sb6","raw":null}
-{"func":"leaf","out":{"display":{"message_reactions":true}},"out":{"display":{"message_reactions":true}},"case":"lf1","cfg":{},"key":"display.message_reactions","value":"on"}
-{"func":"leaf","out":{"display":{"x":1,"in_app_tips":false}},"out":{"display":{"x":1,"in_app_tips":false}},"case":"lf2","cfg":{"display":{"x":1}},"key":"display.in_app_tips","value":"off"}
-{"func":"leaf","out":{"voice":{"voice_chat_mode":"chained"}},"out":{"voice":{"voice_chat_mode":"chained"}},"case":"lf3","cfg":{},"key":"voice.voice_chat_mode","value":"CHAINED"}
-{"func":"leaf","out":{"__raise__":"AuthorityRefusal"},"out":{"__raise__":"AuthorityRefusal"},"case":"lf4","cfg":{},"key":"voice.voice_chat_mode","value":"bogus"}
-{"func":"leaf","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"lf5","cfg":{},"key":"no-dot","value":"on"}
-{"func":"leaf","out":{"a":{"b.c":true}},"out":{"a":{"b.c":true}},"case":"lf6","cfg":{},"key":"a.b.c","value":"yes"}
-{"func":"leaf","out":{"agent":{"daybreak":true}},"out":{"agent":{"daybreak":true}},"case":"lf7","cfg":{},"key":"agent.daybreak","value":"1"}
-{"func":"leaf","out":{"agent":{"daybreak":false}},"out":{"agent":{"daybreak":false}},"case":"lf8","cfg":{},"key":"agent.daybreak","value":"0"}
+{"func":"word","out":"","case":"w1","value":null}
+{"func":"word","out":"hello","case":"w2","value":"  HeLLo  "}
+{"func":"word","out":"on","case":"w3","value":"ON"}
+{"func":"word","out":"true","case":"w4","value":true}
+{"func":"word","out":"false","case":"w5","value":false}
+{"func":"word","out":"42","case":"w6","value":42}
+{"func":"word","out":"","case":"w7","value":""}
+{"func":"word","out":"no","case":"w8","value":"\tNo\r\n"}
+{"func":"statusbar","out":"off","case":"sb1","raw":false}
+{"func":"statusbar","out":"top","case":"sb2","raw":" TOP "}
+{"func":"statusbar","out":"bottom","case":"sb3","raw":"bottom"}
+{"func":"statusbar","out":"top","case":"sb4","raw":"weird"}
+{"func":"statusbar","out":"top","case":"sb5","raw":true}
+{"func":"statusbar","out":"top","case":"sb6","raw":null}
+{"func":"leaf","out":{"display":{"message_reactions":true}},"case":"lf1","cfg":{},"key":"display.message_reactions","value":"on"}
+{"func":"leaf","out":{"display":{"x":1,"in_app_tips":false}},"case":"lf2","cfg":{"display":{"x":1}},"key":"display.in_app_tips","value":"off"}
+{"func":"leaf","out":{"voice":{"voice_chat_mode":"chained"}},"case":"lf3","cfg":{},"key":"voice.voice_chat_mode","value":"CHAINED"}
+{"func":"leaf","out":{"__raise__":"AuthorityRefusal"},"case":"lf4","cfg":{},"key":"voice.voice_chat_mode","value":"bogus"}
+{"func":"leaf","out":{"__raise__":"ValueError"},"case":"lf5","cfg":{},"key":"no-dot","value":"on"}
+{"func":"leaf","out":{"a":{"b.c":true}},"case":"lf6","cfg":{},"key":"a.b.c","value":"yes"}
+{"func":"leaf","out":{"agent":{"daybreak":true}},"case":"lf7","cfg":{},"key":"agent.daybreak","value":"1"}
+{"func":"leaf","out":{"agent":{"daybreak":false}},"case":"lf8","cfg":{},"key":"agent.daybreak","value":"0"}

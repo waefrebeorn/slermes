@@ -1,10 +1,10 @@
-{"func":"shape","out":{"name":"checkpoints","help":"Inspect / prune / clear ~/.hermes/checkpoints/","description":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base.","aliases":[],"arguments":[],"subparsers":null,"defaults":[]},"out":{"name":"checkpoints","help":"Inspect / prune / clear ~/.hermes/checkpoints/","description":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base.","aliases":[],"arguments":[],"subparsers":null,"defaults":[]}}
-{"func":"name","out":"checkpoints","out":"checkpoints"}
-{"func":"help","out":"Inspect / prune / clear ~/.hermes/checkpoints/","out":"Inspect / prune / clear ~/.hermes/checkpoints/"}
-{"func":"description","out":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base.","out":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base."}
-{"func":"aliases","out":[],"out":[]}
-{"func":"arguments","out":[],"out":[]}
-{"func":"subparsers","out":null,"out":null}
-{"func":"defaults","out":[],"out":[]}
-{"func":"keys","out":["aliases","arguments","defaults","description","help","name","subparsers"],"out":["aliases","arguments","defaults","description","help","name","subparsers"]}
-{"func":"missing","out":null,"out":null}
+{"func":"shape","out":{"name":"checkpoints","help":"Inspect / prune / clear ~/.hermes/checkpoints/","description":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base.","aliases":[],"arguments":[],"subparsers":null,"defaults":[]}}
+{"func":"name","out":"checkpoints"}
+{"func":"help","out":"Inspect / prune / clear ~/.hermes/checkpoints/"}
+{"func":"description","out":"Manage the filesystem checkpoint store — the shadow git repo hermes uses to snapshot working directories before write_file/patch/terminal calls. Lets you see how much space checkpoints occupy, force a prune, or wipe the base."}
+{"func":"aliases","out":[]}
+{"func":"arguments","out":[]}
+{"func":"subparsers","out":null}
+{"func":"defaults","out":[]}
+{"func":"keys","out":["aliases","arguments","defaults","description","help","name","subparsers"]}
+{"func":"missing","out":null}

@@ -1,14 +1,14 @@
-{"func":"short","out":"hello world","out":"hello world","text":"  hello world  ","limit":120}
-{"func":"short","out":"first line","out":"first line","text":"first line\nsecond line","limit":120}
-{"func":"short","out":"abcd…","out":"abcd…","text":"abcdefghij","limit":5}
-{"func":"short","out":"ééé…","out":"ééé…","text":"éééééééé","limit":4}
-{"func":"short","out":"abc","out":"abc","text":"abc  \t ","limit":null}
-{"func":"short","out":"","out":"","text":"","limit":120}
-{"func":"short","out":"line A","out":"line A","text":"line A\r\nline B","limit":120}
-{"func":"short","out":"The quick brown fox jumps ove…","out":"The quick brown fox jumps ove…","text":"The quick brown fox jumps over the lazy dog and then runs away fast","limit":30}
-{"func":"refusal_text","out":"plain error","out":"plain error","error":"plain error"}
-{"func":"refusal_text","out":"launch failed (api_key)","out":"launch failed (api_key)","error":"launch failed","data":{"field":"api_key"}}
-{"func":"refusal_text","out":"launch failed (unnamed field: bad token)","out":"launch failed (unnamed field: bad token)","error":"launch failed","data":{"detail":"bad token"}}
-{"func":"refusal_text","out":"HTTP 401 (key: invalid)","out":"HTTP 401 (key: invalid)","error":"HTTP 401","data":{"field":"key","detail":"invalid"}}
-{"func":"refusal_text","out":"oops","out":"oops","error":"oops","data":{"field":"","detail":""}}
-{"func":"refusal_text","out":"oops (spaced: detail)","out":"oops (spaced: detail)","error":"oops","data":{"field":"  spaced  ","detail":"  detail  "}}
+{"func":"short","out":"hello world","text":"  hello world  ","limit":120}
+{"func":"short","out":"first line","text":"first line\nsecond line","limit":120}
+{"func":"short","out":"abcd…","text":"abcdefghij","limit":5}
+{"func":"short","out":"ééé…","text":"éééééééé","limit":4}
+{"func":"short","out":"abc","text":"abc  \t ","limit":null}
+{"func":"short","out":"","text":"","limit":120}
+{"func":"short","out":"line A","text":"line A\r\nline B","limit":120}
+{"func":"short","out":"The quick brown fox jumps ove…","text":"The quick brown fox jumps over the lazy dog and then runs away fast","limit":30}
+{"func":"refusal_text","out":"plain error","error":"plain error"}
+{"func":"refusal_text","out":"launch failed (api_key)","error":"launch failed","data":{"field":"api_key"}}
+{"func":"refusal_text","out":"launch failed (unnamed field: bad token)","error":"launch failed","data":{"detail":"bad token"}}
+{"func":"refusal_text","out":"HTTP 401 (key: invalid)","error":"HTTP 401","data":{"field":"key","detail":"invalid"}}
+{"func":"refusal_text","out":"oops","error":"oops","data":{"field":"","detail":""}}
+{"func":"refusal_text","out":"oops (spaced: detail)","error":"oops","data":{"field":"  spaced  ","detail":"  detail  "}}

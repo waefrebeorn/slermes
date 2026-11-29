@@ -1,17 +1,17 @@
-{"func":"bots_inline_mention","out":true,"out":true,"case":"default","extra":{}}
-{"func":"bots_inline_mention","out":false,"out":false,"case":"extra-string-off","extra":{"bots_require_inline_mention":"false"}}
-{"func":"bots_inline_mention","out":false,"out":false,"case":"env-off","extra":{},"env_name":"DISCORD_BOTS_REQUIRE_INLINE_MENTION","env":"no"}
-{"func":"channel_keys_from","out":["#cat","#gen","5","7","cat","gen"],"out":["#cat","#gen","5","7","cat","gen"],"case":"all","channel":{"id":5,"name":"gen","parent_id":7,"parent":{"name":"cat"}}}
-{"func":"channel_keys_from","out":["#cat","#gen","5","99","cat","gen"],"out":["#cat","#gen","5","99","cat","gen"],"case":"parent-override","channel":{"id":5,"name":"gen","parent_id":7,"parent":{"name":"cat"}},"parent_channel_id":"99"}
-{"func":"channel_keys_from","out":["#None","None"],"out":["#None","None"],"case":"falsy-null","channel":{"id":null,"name":null,"parent_id":null,"parent":null}}
-{"func":"channel_keys_from","out":["5"],"out":["5"],"case":"blank-name","channel":{"id":5,"name":"  ","parent_id":null,"parent":null}}
-{"func":"channel_keys","out":["#gen","5","gen"],"out":["#gen","5","gen"],"case":"same-as-from","channel":{"id":5,"name":"gen","parent_id":null,"parent":null}}
-{"func":"thread_require_mention","out":false,"out":false,"case":"default","extra":{}}
-{"func":"thread_require_mention","out":true,"out":true,"case":"env","extra":{},"env_name":"DISCORD_THREAD_REQUIRE_MENTION","env":"true"}
-{"func":"history_backfill","out":true,"out":true,"case":"default","extra":{}}
-{"func":"history_backfill","out":false,"out":false,"case":"extra-off","extra":{"history_backfill":false}}
-{"func":"history_backfill_limit","out":50,"out":50,"case":"default","extra":{}}
-{"func":"history_backfill_limit","out":25,"out":25,"case":"extra","extra":{"history_backfill_limit":25}}
-{"func":"history_backfill_limit","out":70,"out":70,"case":"junk-extra","extra":{"history_backfill_limit":"x"},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"70"}
-{"func":"history_backfill_limit","out":80,"out":80,"case":"env","extra":{},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"80"}
-{"func":"history_backfill_limit","out":50,"out":50,"case":"env-junk","extra":{},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"nan?"}
+{"func":"bots_inline_mention","out":true,"case":"default","extra":{}}
+{"func":"bots_inline_mention","out":false,"case":"extra-string-off","extra":{"bots_require_inline_mention":"false"}}
+{"func":"bots_inline_mention","out":false,"case":"env-off","extra":{},"env_name":"DISCORD_BOTS_REQUIRE_INLINE_MENTION","env":"no"}
+{"func":"channel_keys_from","out":["#cat","#gen","5","7","cat","gen"],"case":"all","channel":{"id":5,"name":"gen","parent_id":7,"parent":{"name":"cat"}}}
+{"func":"channel_keys_from","out":["#cat","#gen","5","99","cat","gen"],"case":"parent-override","channel":{"id":5,"name":"gen","parent_id":7,"parent":{"name":"cat"}},"parent_channel_id":"99"}
+{"func":"channel_keys_from","out":["#None","None"],"case":"falsy-null","channel":{"id":null,"name":null,"parent_id":null,"parent":null}}
+{"func":"channel_keys_from","out":["5"],"case":"blank-name","channel":{"id":5,"name":"  ","parent_id":null,"parent":null}}
+{"func":"channel_keys","out":["#gen","5","gen"],"case":"same-as-from","channel":{"id":5,"name":"gen","parent_id":null,"parent":null}}
+{"func":"thread_require_mention","out":false,"case":"default","extra":{}}
+{"func":"thread_require_mention","out":true,"case":"env","extra":{},"env_name":"DISCORD_THREAD_REQUIRE_MENTION","env":"true"}
+{"func":"history_backfill","out":true,"case":"default","extra":{}}
+{"func":"history_backfill","out":false,"case":"extra-off","extra":{"history_backfill":false}}
+{"func":"history_backfill_limit","out":50,"case":"default","extra":{}}
+{"func":"history_backfill_limit","out":25,"case":"extra","extra":{"history_backfill_limit":25}}
+{"func":"history_backfill_limit","out":70,"case":"junk-extra","extra":{"history_backfill_limit":"x"},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"70"}
+{"func":"history_backfill_limit","out":80,"case":"env","extra":{},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"80"}
+{"func":"history_backfill_limit","out":50,"case":"env-junk","extra":{},"env_name":"DISCORD_HISTORY_BACKFILL_LIMIT","env":"nan?"}

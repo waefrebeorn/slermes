@@ -1,43 +1,43 @@
-{"func":"clamp_fraction","out":0,"out":0,"value":-0.5}
-{"func":"clamp_fraction","out":0.25,"out":0.25,"value":0.25}
-{"func":"clamp_fraction","out":1,"out":1,"value":1}
-{"func":"clamp_fraction","out":1,"out":1,"value":1.75}
-{"func":"gauge_style","out":"red","out":"red","value":0.10000000000000001}
-{"func":"gauge_style","out":"yellow","out":"yellow","value":0.20000000000000001}
-{"func":"gauge_style","out":"yellow","out":"yellow","value":0.48999999999999999}
-{"func":"gauge_style","out":"green","out":"green","value":0.5}
-{"func":"gauge_style","out":"green","out":"green","value":0.90000000000000002}
-{"func":"filled_cells","out":2,"out":2,"value":0.25,"width":10}
-{"func":"filled_cells","out":5,"out":5,"value":0.5,"width":10}
-{"func":"filled_cells","out":0,"out":0,"value":0,"width":10}
-{"func":"filled_cells","out":10,"out":10,"value":1,"width":10}
-{"func":"render_bar","out":"[          ]","out":"[          ]","value":0,"width":10}
-{"func":"render_bar","out":"[||        ]","out":"[||        ]","value":0.25,"width":10}
-{"func":"render_bar","out":"[||||||||||]","out":"[||||||||||]","value":1,"width":10}
-{"func":"render_bar","out":"[|||   ]","out":"[|||   ]","value":0.5,"width":6}
-{"func":"format_percent_used","out":"0%","out":"0%","value":0}
-{"func":"format_percent_used","out":"<1%","out":"<1%","value":0.0050000000000000001}
-{"func":"format_percent_used","out":"<1%","out":"<1%","value":0.0089999999999999993}
-{"func":"format_percent_used","out":"50%","out":"50%","value":0.5}
-{"func":"format_percent_used","out":"100%","out":"100%","value":1}
-{"func":"compact_duration","out":"83d 8h","out":"83d 8h","resets_at_ms":7200180000,"now_ms":0}
-{"func":"compact_duration","out":"2d 2h","out":"2d 2h","resets_at_ms":180000000,"now_ms":0}
-{"func":"compact_duration","out":"5m","out":"5m","resets_at_ms":300000,"now_ms":0}
-{"func":"compact_duration","out":"","out":"","resets_at_ms":-5000,"now_ms":0}
-{"func":"format_resets_in","out":"resets in 83d 8h","out":"resets in 83d 8h","resets_at_ms":7200000000,"now_ms":0}
-{"func":"format_resets_in","out":"resets soon","out":"resets soon","resets_at_ms":10000,"now_ms":0}
-{"func":"split_recommended","out":{"recommended":["c","a"],"other":["b"]},"out":{"recommended":["c","a"],"other":["b"]},"model_ids":["a","b","c"],"featured":["c","a","z"]}
-{"func":"split_recommended","out":{"recommended":[],"other":["a","b"]},"out":{"recommended":[],"other":["a","b"]},"model_ids":["a","b"],"featured":[]}
-{"func":"split_recommended","out":{"recommended":[],"other":[]},"out":{"recommended":[],"other":[]},"model_ids":[],"featured":["a"]}
-{"func":"featured_first","out":["c","a","b"],"out":["c","a","b"],"model_ids":["a","b","c"],"featured":["c","a","z"]}
-{"func":"featured_first","out":["a","b"],"out":["a","b"],"model_ids":["a","b"],"featured":[]}
-{"func":"credits_pay","out":false,"out":false,"info":{},"window":{"keep_going_on_credits":false}}
-{"func":"credits_pay","out":true,"out":true,"info":{"paid_service_access_info":{"purchased_credits_remaining":5}},"window":{}}
-{"func":"credits_pay","out":false,"out":false,"info":{"paid_service_access_info":{"purchased_credits_remaining":0}},"window":{}}
-{"func":"credits_pay","out":null,"out":null,"info":{},"window":{}}
-{"func":"is_free_model","out":true,"out":true,"pricing_row":{"prompt":"0","completion":"0"}}
-{"func":"is_free_model","out":false,"out":false,"pricing_row":{"prompt":"0.01","completion":"0"}}
-{"func":"is_free_model","out":false,"out":false,"pricing_row":{}}
-{"func":"is_free_model","out":false,"out":false,"pricing_row":{"prompt":"$0","completion":"0"}}
-{"func":"capitalize","out":"HELLO world","out":"HELLO world","text":"hELLO world"}
-{"func":"capitalize","out":"","out":"","text":""}
+{"func":"clamp_fraction","out":0,"value":-0.5}
+{"func":"clamp_fraction","out":0.25,"value":0.25}
+{"func":"clamp_fraction","out":1,"value":1}
+{"func":"clamp_fraction","out":1,"value":1.75}
+{"func":"gauge_style","out":"red","value":0.1}
+{"func":"gauge_style","out":"yellow","value":0.2}
+{"func":"gauge_style","out":"yellow","value":0.49}
+{"func":"gauge_style","out":"green","value":0.5}
+{"func":"gauge_style","out":"green","value":0.9}
+{"func":"filled_cells","out":2,"value":0.25,"width":10}
+{"func":"filled_cells","out":5,"value":0.5,"width":10}
+{"func":"filled_cells","out":0,"value":0,"width":10}
+{"func":"filled_cells","out":10,"value":1,"width":10}
+{"func":"render_bar","out":"[          ]","value":0,"width":10}
+{"func":"render_bar","out":"[||        ]","value":0.25,"width":10}
+{"func":"render_bar","out":"[||||||||||]","value":1,"width":10}
+{"func":"render_bar","out":"[|||   ]","value":0.5,"width":6}
+{"func":"format_percent_used","out":"0%","value":0}
+{"func":"format_percent_used","out":"<1%","value":0.005}
+{"func":"format_percent_used","out":"<1%","value":0.009}
+{"func":"format_percent_used","out":"50%","value":0.5}
+{"func":"format_percent_used","out":"100%","value":1}
+{"func":"compact_duration","out":"83d 8h","resets_at_ms":7200180000,"now_ms":0}
+{"func":"compact_duration","out":"2d 2h","resets_at_ms":180000000,"now_ms":0}
+{"func":"compact_duration","out":"5m","resets_at_ms":300000,"now_ms":0}
+{"func":"compact_duration","out":"","resets_at_ms":-5000,"now_ms":0}
+{"func":"format_resets_in","out":"resets in 83d 8h","resets_at_ms":7200000000,"now_ms":0}
+{"func":"format_resets_in","out":"resets soon","resets_at_ms":10000,"now_ms":0}
+{"func":"split_recommended","out":{"recommended":["c","a"],"other":["b"]},"model_ids":["a","b","c"],"featured":["c","a","z"]}
+{"func":"split_recommended","out":{"recommended":[],"other":["a","b"]},"model_ids":["a","b"],"featured":[]}
+{"func":"split_recommended","out":{"recommended":[],"other":[]},"model_ids":[],"featured":["a"]}
+{"func":"featured_first","out":["c","a","b"],"model_ids":["a","b","c"],"featured":["c","a","z"]}
+{"func":"featured_first","out":["a","b"],"model_ids":["a","b"],"featured":[]}
+{"func":"credits_pay","out":false,"info":{},"window":{"keep_going_on_credits":false}}
+{"func":"credits_pay","out":true,"info":{"paid_service_access_info":{"purchased_credits_remaining":5}},"window":{}}
+{"func":"credits_pay","out":false,"info":{"paid_service_access_info":{"purchased_credits_remaining":0}},"window":{}}
+{"func":"credits_pay","out":null,"info":{},"window":{}}
+{"func":"is_free_model","out":true,"pricing_row":{"prompt":"0","completion":"0"}}
+{"func":"is_free_model","out":false,"pricing_row":{"prompt":"0.01","completion":"0"}}
+{"func":"is_free_model","out":false,"pricing_row":{}}
+{"func":"is_free_model","out":false,"pricing_row":{"prompt":"$0","completion":"0"}}
+{"func":"capitalize","out":"HELLO world","text":"hELLO world"}
+{"func":"capitalize","out":"","text":""}

@@ -1,18 +1,18 @@
-{"func":"acquire","out":{"ok":true,"active":1},"out":{"ok":true,"active":1},"preparing":false,"has_token":false,"active":0,"committed":false,"now":0,"expires":30,"case":"idle admits"}
-{"func":"acquire","out":{"ok":false,"active":0},"out":{"ok":false,"active":0},"preparing":true,"has_token":false,"active":0,"committed":false,"now":0,"expires":30,"case":"preparing blocks"}
-{"func":"acquire","out":{"ok":false,"active":0},"out":{"ok":false,"active":0},"has_token":true,"active":0,"committed":false,"now":0,"expires":30,"cur":"tok","case":"unexpired token blocks"}
-{"func":"acquire","out":{"ok":true,"active":1},"out":{"ok":true,"active":1},"has_token":true,"active":0,"committed":false,"now":40,"expires":30,"cur":"tok","case":"expired token admits"}
-{"func":"acquire","out":{"ok":false,"active":0},"out":{"ok":false,"active":0},"has_token":true,"active":0,"committed":true,"now":40,"expires":30,"cur":"tok","case":"committed token never expires"}
-{"func":"acquire","out":{"ok":true,"active":4},"out":{"ok":true,"active":4},"preparing":false,"has_token":false,"active":3,"committed":false,"now":0,"expires":30,"case":"increments active count"}
-{"func":"release","out":{"active":2},"out":{"active":2},"active":3,"case":"decrements active count"}
-{"func":"release","out":{"active":-1},"out":{"active":-1},"active":0,"case":"release below zero"}
-{"func":"commit","out":{"ok":true},"out":{"ok":true},"token":"tok","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"matching commit"}
-{"func":"commit","out":{"ok":false},"out":{"ok":false},"token":"wrong","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"wrong token commit"}
-{"func":"commit","out":{"ok":false},"out":{"ok":false},"token":null,"has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"null token commit"}
-{"func":"commit","out":{"ok":false},"out":{"ok":false},"token":"","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"empty token commit"}
-{"func":"commit","out":{"ok":false},"out":{"ok":false},"token":"tok","has_token":true,"committed":false,"now":99,"expires":30,"cur":"tok","case":"expired token commit fails"}
-{"func":"commit","out":{"ok":true},"out":{"ok":true},"token":"tok","has_token":true,"committed":true,"now":99,"expires":30,"cur":"tok","case":"committed token commit succeeds"}
-{"func":"cancel","out":{"ok":true},"out":{"ok":true},"token":"tok","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"matching cancel"}
-{"func":"cancel","out":{"ok":false},"out":{"ok":false},"token":"tok","has_token":true,"committed":true,"now":0,"expires":30,"cur":"tok","case":"committed cancel fails"}
-{"func":"cancel","out":{"ok":false},"out":{"ok":false},"token":"wrong","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"wrong token cancel"}
-{"func":"cancel","out":{"ok":false},"out":{"ok":false},"token":null,"has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"null token cancel"}
+{"func":"acquire","out":{"ok":true,"active":1},"preparing":false,"has_token":false,"active":0,"committed":false,"now":0,"expires":30,"case":"idle admits"}
+{"func":"acquire","out":{"ok":false,"active":0},"preparing":true,"has_token":false,"active":0,"committed":false,"now":0,"expires":30,"case":"preparing blocks"}
+{"func":"acquire","out":{"ok":false,"active":0},"has_token":true,"active":0,"committed":false,"now":0,"expires":30,"cur":"tok","case":"unexpired token blocks"}
+{"func":"acquire","out":{"ok":true,"active":1},"has_token":true,"active":0,"committed":false,"now":40,"expires":30,"cur":"tok","case":"expired token admits"}
+{"func":"acquire","out":{"ok":false,"active":0},"has_token":true,"active":0,"committed":true,"now":40,"expires":30,"cur":"tok","case":"committed token never expires"}
+{"func":"acquire","out":{"ok":true,"active":4},"preparing":false,"has_token":false,"active":3,"committed":false,"now":0,"expires":30,"case":"increments active count"}
+{"func":"release","out":{"active":2},"active":3,"case":"decrements active count"}
+{"func":"release","out":{"active":-1},"active":0,"case":"release below zero"}
+{"func":"commit","out":{"ok":true},"token":"tok","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"matching commit"}
+{"func":"commit","out":{"ok":false},"token":"wrong","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"wrong token commit"}
+{"func":"commit","out":{"ok":false},"token":null,"has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"null token commit"}
+{"func":"commit","out":{"ok":false},"token":"","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"empty token commit"}
+{"func":"commit","out":{"ok":false},"token":"tok","has_token":true,"committed":false,"now":99,"expires":30,"cur":"tok","case":"expired token commit fails"}
+{"func":"commit","out":{"ok":true},"token":"tok","has_token":true,"committed":true,"now":99,"expires":30,"cur":"tok","case":"committed token commit succeeds"}
+{"func":"cancel","out":{"ok":true},"token":"tok","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"matching cancel"}
+{"func":"cancel","out":{"ok":false},"token":"tok","has_token":true,"committed":true,"now":0,"expires":30,"cur":"tok","case":"committed cancel fails"}
+{"func":"cancel","out":{"ok":false},"token":"wrong","has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"wrong token cancel"}
+{"func":"cancel","out":{"ok":false},"token":null,"has_token":true,"committed":false,"now":0,"expires":30,"cur":"tok","case":"null token cancel"}

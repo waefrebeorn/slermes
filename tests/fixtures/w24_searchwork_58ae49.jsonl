@@ -1,33 +1,33 @@
-{"func":"constants","out":{"test_hooks":["empty","gil","sleep"],"hooks_env":"HERMES_DDGS_ALLOW_TEST_HOOKS","texts":{"refused":"test_hook refused (hooks not enabled)","unknown_prefix":"unknown test_hook: ","hang_suffix":" hook returned unexpectedly","invalid_prefix":"invalid request: "}},"out":{"test_hooks":["empty","gil","sleep"],"hooks_env":"HERMES_DDGS_ALLOW_TEST_HOOKS","texts":{"refused":"test_hook refused (hooks not enabled)","unknown_prefix":"unknown test_hook: ","hang_suffix":" hook returned unexpectedly","invalid_prefix":"invalid request: "}},"case":"hook-table"}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":5}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":5}]}},"case":"plain-query","query":"cats","safe_limit":5}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-missing","query":"dogs"}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-zero","query":"dogs","safe_limit":0}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":7}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":7}]}},"case":"limit-numeric-string","query":"dogs","safe_limit":"7"}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":2}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":2}]}},"case":"limit-float-truncates","query":"dogs","safe_limit":2.8999999999999999}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-negative-clamps","query":"dogs","safe_limit":-3}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":4}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":4}]}},"case":"limit-padded-string","query":"dogs","safe_limit":" 4 "}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":10}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":10}]}},"case":"limit-underscore-string","query":"dogs","safe_limit":"1_0"}
-{"func":"handle","out":null,"out":null,"case":"limit-garbage-errors","query":"dogs","safe_limit":"abc"}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-empty-string","query":"dogs","safe_limit":""}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-null","query":"dogs","safe_limit":null}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-list","query":"dogs","safe_limit":[]}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-true","query":"dogs","safe_limit":true}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"case":"query-null","query":null,"safe_limit":2}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"case":"query-empty","query":"","safe_limit":2}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"5","limit":2}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"5","limit":2}]}},"case":"query-int","query":5,"safe_limit":2}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"True","limit":2}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"True","limit":2}]}},"case":"query-true","query":true,"safe_limit":2}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[]}},"out":{"code":0,"envelope":{"ok":true,"results":[]}},"case":"hook-empty-enabled","query":"cats","test_hook":"empty","hooks_enabled":true}
-{"func":"handle","out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"case":"hook-empty-refused","query":"cats","test_hook":"empty","hooks_enabled":false}
-{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 'nope'"}},"out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 'nope'"}},"case":"hook-unknown-string","query":"cats","test_hook":"nope","hooks_enabled":true}
-{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: \"it's\""}},"out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: \"it's\""}},"case":"hook-unknown-quoted","query":"cats","test_hook":"it's","hooks_enabled":true}
-{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 7"}},"out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 7"}},"case":"hook-unknown-int","query":"cats","test_hook":7,"hooks_enabled":true}
-{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: True"}},"out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: True"}},"case":"hook-unknown-bool","query":"cats","test_hook":true,"hooks_enabled":true}
-{"func":"handle","out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"case":"hook-unknown-refused-first","query":"cats","test_hook":"nope","hooks_enabled":false}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-null-searches","query":"cats","test_hook":null,"safe_limit":3}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-empty-string-searches","query":"cats","test_hook":"","safe_limit":3}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-false-searches","query":"cats","test_hook":false,"safe_limit":3}
-{"func":"normalize","out":{"query":"x","safe_limit":3},"out":{"query":"x","safe_limit":3},"case":"plain","query":"x","safe_limit":"3"}
-{"func":"normalize","out":null,"out":null,"case":"garbage-limit","query":"x","safe_limit":"abc"}
-{"func":"normalize","out":{"query":"","safe_limit":1},"out":{"query":"","safe_limit":1},"case":"falsy-pair","query":null,"safe_limit":null}
-{"func":"normalize","out":{"query":"x","safe_limit":1},"out":{"query":"x","safe_limit":1},"case":"zero-limit","query":"x","safe_limit":0}
-{"func":"normalize","out":{"query":"5","safe_limit":9},"out":{"query":"5","safe_limit":9},"case":"int-query","query":5,"safe_limit":9}
+{"func":"constants","out":{"test_hooks":["empty","gil","sleep"],"hooks_env":"HERMES_DDGS_ALLOW_TEST_HOOKS","texts":{"refused":"test_hook refused (hooks not enabled)","unknown_prefix":"unknown test_hook: ","hang_suffix":" hook returned unexpectedly","invalid_prefix":"invalid request: "}},"case":"hook-table"}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":5}]}},"case":"plain-query","query":"cats","safe_limit":5}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-missing","query":"dogs"}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-zero","query":"dogs","safe_limit":0}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":7}]}},"case":"limit-numeric-string","query":"dogs","safe_limit":"7"}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":2}]}},"case":"limit-float-truncates","query":"dogs","safe_limit":2.9}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-negative-clamps","query":"dogs","safe_limit":-3}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":4}]}},"case":"limit-padded-string","query":"dogs","safe_limit":" 4 "}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":10}]}},"case":"limit-underscore-string","query":"dogs","safe_limit":"1_0"}
+{"func":"handle","out":null,"case":"limit-garbage-errors","query":"dogs","safe_limit":"abc"}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-empty-string","query":"dogs","safe_limit":""}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-null","query":"dogs","safe_limit":null}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-list","query":"dogs","safe_limit":[]}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-true","query":"dogs","safe_limit":true}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"case":"query-null","query":null,"safe_limit":2}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"","limit":2}]}},"case":"query-empty","query":"","safe_limit":2}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"5","limit":2}]}},"case":"query-int","query":5,"safe_limit":2}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"True","limit":2}]}},"case":"query-true","query":true,"safe_limit":2}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[]}},"case":"hook-empty-enabled","query":"cats","test_hook":"empty","hooks_enabled":true}
+{"func":"handle","out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"case":"hook-empty-refused","query":"cats","test_hook":"empty","hooks_enabled":false}
+{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 'nope'"}},"case":"hook-unknown-string","query":"cats","test_hook":"nope","hooks_enabled":true}
+{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: \"it's\""}},"case":"hook-unknown-quoted","query":"cats","test_hook":"it's","hooks_enabled":true}
+{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: 7"}},"case":"hook-unknown-int","query":"cats","test_hook":7,"hooks_enabled":true}
+{"func":"handle","out":{"code":1,"envelope":{"ok":false,"error":"unknown test_hook: True"}},"case":"hook-unknown-bool","query":"cats","test_hook":true,"hooks_enabled":true}
+{"func":"handle","out":{"code":3,"envelope":{"ok":false,"error":"test_hook refused (hooks not enabled)"}},"case":"hook-unknown-refused-first","query":"cats","test_hook":"nope","hooks_enabled":false}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-null-searches","query":"cats","test_hook":null,"safe_limit":3}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-empty-string-searches","query":"cats","test_hook":"","safe_limit":3}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"cats","limit":3}]}},"case":"hook-false-searches","query":"cats","test_hook":false,"safe_limit":3}
+{"func":"normalize","out":{"query":"x","safe_limit":3},"case":"plain","query":"x","safe_limit":"3"}
+{"func":"normalize","out":null,"case":"garbage-limit","query":"x","safe_limit":"abc"}
+{"func":"normalize","out":{"query":"","safe_limit":1},"case":"falsy-pair","query":null,"safe_limit":null}
+{"func":"normalize","out":{"query":"x","safe_limit":1},"case":"zero-limit","query":"x","safe_limit":0}
+{"func":"normalize","out":{"query":"5","safe_limit":9},"case":"int-query","query":5,"safe_limit":9}

@@ -144,7 +144,7 @@
 {"func":"_int_or_zero","in":{"args":{"value":"123"}},"out":{"ret":123,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":null}},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":"abc"}},"out":{"ret":0,"trace":[],"state":{}}}
-{"func":"_int_or_zero","in":{"args":{"value":1.8999999999999999}},"out":{"ret":1,"trace":[],"state":{}}}
+{"func":"_int_or_zero","in":{"args":{"value":1.9}},"out":{"ret":1,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":true}},"out":{"ret":1,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":[1]}},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":""}},"out":{"ret":0,"trace":[],"state":{}}}

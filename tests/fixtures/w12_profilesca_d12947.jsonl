@@ -1,18 +1,18 @@
-{"func":"cached_profile_read","out":{"value":{"a":1},"computed":true,"cleared":false},"out":{"value":{"a":1},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s1","value":{"a":1},"max":512,"reset":true}
-{"func":"cached_profile_read","out":{"value":{"a":1},"computed":false,"cleared":false},"out":{"value":{"a":1},"computed":false,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s1","value":{"a":999},"max":512,"reset":false}
-{"func":"cached_profile_read","out":{"value":{"a":2},"computed":true,"cleared":false},"out":{"value":{"a":2},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s2","value":{"a":2},"max":512,"reset":false}
-{"func":"cached_profile_read","out":{"value":{"a":3},"computed":true,"cleared":false},"out":{"value":{"a":3},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":null,"value":{"a":3},"max":512,"reset":false}
-{"func":"cached_profile_read","out":{"value":[1,2],"computed":true,"cleared":false},"out":{"value":[1,2],"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"other","signature":"s2","value":[1,2],"max":512,"reset":false}
-{"func":"cached_profile_read","out":{"value":"hello","computed":true,"cleared":false},"out":{"value":"hello","computed":true,"cleared":false},"path":"/b","kind":"k","signature":"x","reset":true,"value":"hello","max":1}
-{"func":"cached_profile_read","out":{"value":"world","computed":true,"cleared":true},"out":{"value":"world","computed":true,"cleared":true},"path":"/c","kind":"k","signature":"y","value":"world","max":1}
-{"func":"cached_profile_read","out":{"value":null,"computed":true,"cleared":false},"out":{"value":null,"computed":true,"cleared":false},"path":"/d","kind":"k","signature":"z","value":null,"max":2,"reset":true}
-{"func":"yaml_scalar_to_json","out":"hello world","out":"hello world","value":"hello world"}
-{"func":"yaml_scalar_to_json","out":"42","out":"42","value":42}
-{"func":"yaml_scalar_to_json","out":"True","out":"True","value":true}
-{"func":"yaml_scalar_to_json","out":"False","out":"False","value":false}
-{"func":"yaml_scalar_to_json","out":"None","out":"None","value":null}
-{"func":"yaml_scalar_to_json","out":"","out":"","value":""}
-{"func":"json_safe_dumps","out":"{\"b\": 2, \"a\": [1, true, null, \"x\"]}","out":"{\"b\": 2, \"a\": [1, true, null, \"x\"]}","value":{"b":2,"a":[1,true,null,"x"]}}
-{"func":"json_safe_dumps","out":"{}","out":"{}","value":{"x":"__W12_NAN__"}}
-{"func":"json_safe_dumps","out":"[]","out":"[]","value":[]}
-{"func":"json_safe_dumps","out":"\"plain\"","out":"\"plain\"","value":"plain"}
+{"func":"cached_profile_read","out":{"value":{"a":1},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s1","value":{"a":1},"max":512,"reset":true}
+{"func":"cached_profile_read","out":{"value":{"a":1},"computed":false,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s1","value":{"a":999},"max":512,"reset":false}
+{"func":"cached_profile_read","out":{"value":{"a":2},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":"s2","value":{"a":2},"max":512,"reset":false}
+{"func":"cached_profile_read","out":{"value":{"a":3},"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"config","signature":null,"value":{"a":3},"max":512,"reset":false}
+{"func":"cached_profile_read","out":{"value":[1,2],"computed":true,"cleared":false},"path":"/home/u/.hermes/config.yaml","kind":"other","signature":"s2","value":[1,2],"max":512,"reset":false}
+{"func":"cached_profile_read","out":{"value":"hello","computed":true,"cleared":false},"path":"/b","kind":"k","signature":"x","reset":true,"value":"hello","max":1}
+{"func":"cached_profile_read","out":{"value":"world","computed":true,"cleared":true},"path":"/c","kind":"k","signature":"y","value":"world","max":1}
+{"func":"cached_profile_read","out":{"value":null,"computed":true,"cleared":false},"path":"/d","kind":"k","signature":"z","value":null,"max":2,"reset":true}
+{"func":"yaml_scalar_to_json","out":"hello world","value":"hello world"}
+{"func":"yaml_scalar_to_json","out":"42","value":42}
+{"func":"yaml_scalar_to_json","out":"True","value":true}
+{"func":"yaml_scalar_to_json","out":"False","value":false}
+{"func":"yaml_scalar_to_json","out":"None","value":null}
+{"func":"yaml_scalar_to_json","out":"","value":""}
+{"func":"json_safe_dumps","out":"{\"b\": 2, \"a\": [1, true, null, \"x\"]}","value":{"b":2,"a":[1,true,null,"x"]}}
+{"func":"json_safe_dumps","out":"{}","value":{"x":"__W12_NAN__"}}
+{"func":"json_safe_dumps","out":"[]","value":[]}
+{"func":"json_safe_dumps","out":"\"plain\"","value":"plain"}

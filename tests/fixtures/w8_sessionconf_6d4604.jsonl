@@ -1,23 +1,23 @@
-{"func":"mcp_revision","out":"4d475132c70c","out":"4d475132c70c","source":{},"case":"all empty"}
-{"func":"mcp_revision","out":"4d475132c70c","out":"4d475132c70c","source":{"mcp":null,"mcp_servers":null,"tools":null},"case":"explicit nulls"}
-{"func":"mcp_revision","out":"a62941044f23","out":"a62941044f23","source":{"mcp":{"a":"1"},"mcp_servers":["s"],"tools":["t"]},"case":"populated sections"}
-{"func":"mcp_revision","out":"4233ee23d8c2","out":"4233ee23d8c2","source":{"tools":["z"],"mcp":"x"},"case":"key order normalized"}
-{"func":"mcp_revision","out":"b9299a53580a","out":"b9299a53580a","source":{"mcp":{"b":true,"a":"v"}},"case":"nested object sorted keys"}
-{"func":"mcp_revision","out":"e502e5216311","out":"e502e5216311","source":{"mcp":"café"},"case":"non-ascii escaped"}
-{"func":"mcp_revision","out":"616cef0aceb8","out":"616cef0aceb8","source":{"mcp":"quote\"slash\\"},"case":"escapes"}
-{"func":"mcp_revision","out":"f42132668079","out":"f42132668079","source":{"mcp":{"servers":{}}},"has_policy":true,"case":"policy config branch"}
-{"func":"config_get_problem","out":"ok","out":"ok","params":{"key":"full"},"case":"valid full"}
-{"func":"config_get_problem","out":"ok","out":"ok","params":{"key":"project","cwd":"/repo"},"case":"project with cwd"}
-{"func":"config_get_problem","out":"invalid_params","out":"invalid_params","params":{"key":"project","cwd":12},"case":"non-string cwd"}
-{"func":"config_get_problem","out":"invalid_params","out":"invalid_params","params":{"key":"skin","extra":1},"case":"unknown param key"}
-{"func":"config_get_problem","out":"invalid_params","out":"invalid_params","params":{},"case":"missing key"}
-{"func":"config_get_problem","out":"busy","out":"busy","params":{"key":"busy"},"case":"busy delegated"}
-{"func":"config_get_problem","out":"invalid_params","out":"invalid_params","params":{"key":"theme","cwd":"/x"},"case":"cwd on non-project"}
-{"func":"model_options_problem","out":"ok","out":"ok","params":{"explicit_only":true},"case":"valid flag"}
-{"func":"model_options_problem","out":"invalid_params","out":"invalid_params","params":{"refresh":1},"case":"flag must be bool"}
-{"func":"model_options_problem","out":"invalid_params","out":"invalid_params","params":{"bogus":true},"case":"unknown flag"}
-{"func":"model_options_problem","out":"ok","out":"ok","params":{"profile":"p","session_id":"s","include_unconfigured":false},"case":"valid mix"}
-{"func":"fast_value","out":"fast","out":"fast","tier":"priority","case":"priority fast"}
-{"func":"fast_value","out":"ultrafast","out":"ultrafast","tier":"ultrafast","case":"ultrafast"}
-{"func":"fast_value","out":"normal","out":"normal","tier":null,"case":"none normal"}
-{"func":"fast_value","out":"normal","out":"normal","tier":"standard","case":"other normal"}
+{"func":"mcp_revision","out":"4d475132c70c","source":{},"case":"all empty"}
+{"func":"mcp_revision","out":"4d475132c70c","source":{"mcp":null,"mcp_servers":null,"tools":null},"case":"explicit nulls"}
+{"func":"mcp_revision","out":"a62941044f23","source":{"mcp":{"a":"1"},"mcp_servers":["s"],"tools":["t"]},"case":"populated sections"}
+{"func":"mcp_revision","out":"4233ee23d8c2","source":{"tools":["z"],"mcp":"x"},"case":"key order normalized"}
+{"func":"mcp_revision","out":"b9299a53580a","source":{"mcp":{"b":true,"a":"v"}},"case":"nested object sorted keys"}
+{"func":"mcp_revision","out":"e502e5216311","source":{"mcp":"café"},"case":"non-ascii escaped"}
+{"func":"mcp_revision","out":"616cef0aceb8","source":{"mcp":"quote\"slash\\"},"case":"escapes"}
+{"func":"mcp_revision","out":"f42132668079","source":{"mcp":{"servers":{}}},"has_policy":true,"case":"policy config branch"}
+{"func":"config_get_problem","out":"ok","params":{"key":"full"},"case":"valid full"}
+{"func":"config_get_problem","out":"ok","params":{"key":"project","cwd":"/repo"},"case":"project with cwd"}
+{"func":"config_get_problem","out":"invalid_params","params":{"key":"project","cwd":12},"case":"non-string cwd"}
+{"func":"config_get_problem","out":"invalid_params","params":{"key":"skin","extra":1},"case":"unknown param key"}
+{"func":"config_get_problem","out":"invalid_params","params":{},"case":"missing key"}
+{"func":"config_get_problem","out":"busy","params":{"key":"busy"},"case":"busy delegated"}
+{"func":"config_get_problem","out":"invalid_params","params":{"key":"theme","cwd":"/x"},"case":"cwd on non-project"}
+{"func":"model_options_problem","out":"ok","params":{"explicit_only":true},"case":"valid flag"}
+{"func":"model_options_problem","out":"invalid_params","params":{"refresh":1},"case":"flag must be bool"}
+{"func":"model_options_problem","out":"invalid_params","params":{"bogus":true},"case":"unknown flag"}
+{"func":"model_options_problem","out":"ok","params":{"profile":"p","session_id":"s","include_unconfigured":false},"case":"valid mix"}
+{"func":"fast_value","out":"fast","tier":"priority","case":"priority fast"}
+{"func":"fast_value","out":"ultrafast","tier":"ultrafast","case":"ultrafast"}
+{"func":"fast_value","out":"normal","tier":null,"case":"none normal"}
+{"func":"fast_value","out":"normal","tier":"standard","case":"other normal"}

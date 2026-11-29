@@ -1,22 +1,22 @@
-{"func":"keep_warm","out":60,"out":60,"raw":60,"case":"numeric default"}
-{"func":"keep_warm","out":30,"out":30,"raw":"30","case":"decimal string"}
-{"func":"keep_warm","out":0,"out":0,"raw":-5,"case":"negative clamped to zero"}
-{"func":"keep_warm","out":60,"out":60,"raw":"bad","case":"unparseable -> 60 default"}
-{"func":"keep_warm","out":60,"out":60,"raw":null,"case":"null -> default"}
-{"func":"keep_warm","out":0,"out":0,"raw":0,"case":"zero means unload now"}
-{"func":"release","out":{"released":3},"out":{"released":3},"provider":null,"cache_sizes":{"piper":2,"kittentts":1},"case":"release all caches"}
-{"func":"release","out":{"released":2},"out":{"released":2},"provider":"PIPER","cache_sizes":{"piper":2,"kittentts":1},"case":"case-insensitive provider"}
-{"func":"release","out":{"released":0},"out":{"released":0},"provider":"bogus","cache_sizes":{"piper":2,"kittentts":1},"case":"unknown provider"}
-{"func":"release","out":{"released":0},"out":{"released":0},"provider":"","cache_sizes":{},"case":"empty caches"}
-{"func":"warm","out":{"provider":"elevenlabs","warmed":false,"action":"noop"},"out":{"provider":"elevenlabs","warmed":false,"action":"noop"},"provider":"  ELEVENLABS  ","case":"normalized noop name"}
-{"func":"warm","out":{"provider":"openai","warmed":false,"action":"noop"},"out":{"provider":"openai","warmed":false,"action":"noop"},"provider":"OpenAI","case":"mixed case noop"}
-{"func":"warm","out":{"provider":"","warmed":false,"action":"noop"},"out":{"provider":"","warmed":false,"action":"noop"},"provider":null,"case":"null provider noop"}
-{"func":"warm","out":{"provider":"bogus","warmed":false,"action":"noop"},"out":{"provider":"bogus","warmed":false,"action":"noop"},"provider":"bogus","case":"unknown provider noop"}
-{"func":"lease","out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"op":"acquire","lease":"desktop:read-aloud","leases":[],"cache_sizes":{"piper":2},"keep_warm":60,"case":"first lease acquired"}
-{"func":"lease","out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"op":"acquire","lease":"desktop:read-aloud","leases":["desktop:read-aloud"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"idempotent re-acquire"}
-{"func":"lease","out":{"result":{"leases":1,"released":0},"holders":["b"]},"out":{"result":{"leases":1,"released":0},"holders":["b"]},"op":"release","lease":"a","leases":["a","b"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"one of two released"}
-{"func":"lease","out":{"result":{"leases":0,"released":0},"holders":[]},"out":{"result":{"leases":0,"released":0},"holders":[]},"op":"release","lease":"a","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"last lease keeps model warm"}
-{"func":"lease","out":{"result":{"leases":0,"released":2},"holders":[]},"out":{"result":{"leases":0,"released":2},"holders":[]},"op":"release","lease":"a","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":0,"case":"last lease unloads inline"}
-{"func":"lease","out":{"result":{"leases":1,"released":0},"holders":["a"]},"out":{"result":{"leases":1,"released":0},"holders":["a"]},"op":"release","lease":"zz","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"never-acquired lease noop"}
-{"func":"lease","out":{"result":["a","b"],"holders":["a","b"]},"out":{"result":["a","b"],"holders":["a","b"]},"op":"holders","lease":"","leases":["b","a"],"cache_sizes":{},"keep_warm":60,"case":"sorted holders snapshot"}
-{"func":"warmers","out":["kittentts","piper"],"out":["kittentts","piper"],"case":"local warmer names"}
+{"func":"keep_warm","out":60,"raw":60,"case":"numeric default"}
+{"func":"keep_warm","out":30,"raw":"30","case":"decimal string"}
+{"func":"keep_warm","out":0,"raw":-5,"case":"negative clamped to zero"}
+{"func":"keep_warm","out":60,"raw":"bad","case":"unparseable -> 60 default"}
+{"func":"keep_warm","out":60,"raw":null,"case":"null -> default"}
+{"func":"keep_warm","out":0,"raw":0,"case":"zero means unload now"}
+{"func":"release","out":{"released":3},"provider":null,"cache_sizes":{"piper":2,"kittentts":1},"case":"release all caches"}
+{"func":"release","out":{"released":2},"provider":"PIPER","cache_sizes":{"piper":2,"kittentts":1},"case":"case-insensitive provider"}
+{"func":"release","out":{"released":0},"provider":"bogus","cache_sizes":{"piper":2,"kittentts":1},"case":"unknown provider"}
+{"func":"release","out":{"released":0},"provider":"","cache_sizes":{},"case":"empty caches"}
+{"func":"warm","out":{"provider":"elevenlabs","warmed":false,"action":"noop"},"provider":"  ELEVENLABS  ","case":"normalized noop name"}
+{"func":"warm","out":{"provider":"openai","warmed":false,"action":"noop"},"provider":"OpenAI","case":"mixed case noop"}
+{"func":"warm","out":{"provider":"","warmed":false,"action":"noop"},"provider":null,"case":"null provider noop"}
+{"func":"warm","out":{"provider":"bogus","warmed":false,"action":"noop"},"provider":"bogus","case":"unknown provider noop"}
+{"func":"lease","out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"op":"acquire","lease":"desktop:read-aloud","leases":[],"cache_sizes":{"piper":2},"keep_warm":60,"case":"first lease acquired"}
+{"func":"lease","out":{"result":{"provider":"","warmed":false,"action":"noop","leases":1},"holders":["desktop:read-aloud"]},"op":"acquire","lease":"desktop:read-aloud","leases":["desktop:read-aloud"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"idempotent re-acquire"}
+{"func":"lease","out":{"result":{"leases":1,"released":0},"holders":["b"]},"op":"release","lease":"a","leases":["a","b"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"one of two released"}
+{"func":"lease","out":{"result":{"leases":0,"released":0},"holders":[]},"op":"release","lease":"a","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"last lease keeps model warm"}
+{"func":"lease","out":{"result":{"leases":0,"released":2},"holders":[]},"op":"release","lease":"a","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":0,"case":"last lease unloads inline"}
+{"func":"lease","out":{"result":{"leases":1,"released":0},"holders":["a"]},"op":"release","lease":"zz","leases":["a"],"cache_sizes":{"piper":2},"keep_warm":60,"case":"never-acquired lease noop"}
+{"func":"lease","out":{"result":["a","b"],"holders":["a","b"]},"op":"holders","lease":"","leases":["b","a"],"cache_sizes":{},"keep_warm":60,"case":"sorted holders snapshot"}
+{"func":"warmers","out":["kittentts","piper"],"case":"local warmer names"}

@@ -1,32 +1,32 @@
-{"func":"dispatch","out":{"handler":"_cmd_run","rc":null,"error":null},"out":{"handler":"_cmd_run","rc":null,"error":null},"case":"cmd-run","cmd":"run"}
-{"func":"dispatch","out":{"handler":"_cmd_list","rc":null,"error":null},"out":{"handler":"_cmd_list","rc":null,"error":null},"case":"cmd-list","cmd":"list"}
-{"func":"dispatch","out":{"handler":"_cmd_approve","rc":null,"error":null},"out":{"handler":"_cmd_approve","rc":null,"error":null},"case":"cmd-approve","cmd":"approve"}
-{"func":"dispatch","out":{"handler":"_cmd_remove","rc":null,"error":null},"out":{"handler":"_cmd_remove","rc":null,"error":null},"case":"cmd-remove","cmd":"remove"}
-{"func":"dispatch","out":{"handler":"_cmd_ping","rc":null,"error":null},"out":{"handler":"_cmd_ping","rc":null,"error":null},"case":"cmd-status","cmd":"status"}
-{"func":"dispatch","out":{"handler":"_cmd_ping","rc":null,"error":null},"out":{"handler":"_cmd_ping","rc":null,"error":null},"case":"cmd-ping","cmd":"ping"}
-{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: 'bogus'"},"out":{"handler":null,"rc":2,"error":"unknown node command: 'bogus'"},"case":"unknown","cmd":"bogus"}
-{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: ''"},"out":{"handler":null,"rc":2,"error":"unknown node command: ''"},"case":"empty-string","cmd":""}
-{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: None"},"out":{"handler":null,"rc":2,"error":"unknown node command: None"},"case":"null-cmd","cmd":null}
-{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: 5"},"out":{"handler":null,"rc":2,"error":"unknown node command: 5"},"case":"number-cmd","cmd":5}
-{"func":"format_list","out":"no nodes registered\n","out":"no nodes registered\n","case":"empty","nodes":[]}
-{"func":"format_list","out":"no nodes registered\n","out":"no nodes registered\n","case":"null-nodes","nodes":null}
-{"func":"format_list","out":"lab\tws://10.0.0.5:18789\ttoken=abcdef…\n","out":"lab\tws://10.0.0.5:18789\ttoken=abcdef…\n","case":"one-node","nodes":[{"name":"lab","url":"ws://10.0.0.5:18789","token":"abcdef123456"}]}
-{"func":"format_list","out":"a\tws://a:1\ttoken=AAAAAA…\nb\tws://b:2\ttoken=BBBBBB…\n","out":"a\tws://a:1\ttoken=AAAAAA…\nb\tws://b:2\ttoken=BBBBBB…\n","case":"two-nodes","nodes":[{"name":"a","url":"ws://a:1","token":"AAAAAA1"},{"name":"b","url":"ws://b:2","token":"BBBBBB2"}]}
-{"func":"format_list","out":"c\tws://c:3\ttoken=xyz…\n","out":"c\tws://c:3\ttoken=xyz…\n","case":"short-token","nodes":[{"name":"c","url":"ws://c:3","token":"xyz"}]}
-{"func":"format_list","out":"d\tws://d:4\ttoken=123456…\n","out":"d\tws://d:4\ttoken=123456…\n","case":"exact-six-token","nodes":[{"name":"d","url":"ws://d:4","token":"123456"}]}
-{"func":"approve_message","out":"approved node 'lab' at ws://10.0.0.5:18789\n","out":"approved node 'lab' at ws://10.0.0.5:18789\n","case":"plain","name":"lab","url":"ws://10.0.0.5:18789"}
-{"func":"approve_message","out":"approved node \"la'b\" at ws://x:1\n","out":"approved node \"la'b\" at ws://x:1\n","case":"quote-in-name","name":"la'b","url":"ws://x:1"}
-{"func":"approve_message","out":"approved node '' at ws://x:1\n","out":"approved node '' at ws://x:1\n","case":"empty-name","name":"","url":"ws://x:1"}
-{"func":"remove_result","out":{"message":"removed 'lab'\n","rc":0},"out":{"message":"removed 'lab'\n","rc":0},"case":"removed","name":"lab","ok":true}
-{"func":"remove_result","out":{"message":"no such node: 'lab'\n","rc":1},"out":{"message":"no such node: 'lab'\n","rc":1},"case":"absent","name":"lab","ok":false}
-{"func":"remove_result","out":{"message":"no such node: 'lab'\n","rc":1},"out":{"message":"no such node: 'lab'\n","rc":1},"case":"zero-ok","name":"lab","ok":0}
-{"func":"remove_result","out":{"message":"removed \"o'brien\"\n","rc":0},"out":{"message":"removed \"o'brien\"\n","rc":0},"case":"quote-name","name":"o'brien","ok":true}
-{"func":"run_banner","out":"[meet-node] display_name=hermes-meet-node\n[meet-node] listening on ws://0.0.0.0:18789\n[meet-node] token (copy to gateway): tok-123456\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:18789 tok-123456\n","out":"[meet-node] display_name=hermes-meet-node\n[meet-node] listening on ws://0.0.0.0:18789\n[meet-node] token (copy to gateway): tok-123456\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:18789 tok-123456\n","case":"defaults","host":"0.0.0.0","port":18789,"display_name":"hermes-meet-node","token":"tok-123456"}
-{"func":"run_banner","out":"[meet-node] display_name=meet box\n[meet-node] listening on ws://127.0.0.1:9000\n[meet-node] token (copy to gateway): abc\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:9000 abc\n","out":"[meet-node] display_name=meet box\n[meet-node] listening on ws://127.0.0.1:9000\n[meet-node] token (copy to gateway): abc\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:9000 abc\n","case":"custom-port","host":"127.0.0.1","port":9000,"display_name":"meet box","token":"abc"}
-{"func":"run_banner","out":"[meet-node] display_name=\n[meet-node] listening on ws://:::1\n[meet-node] token (copy to gateway): t\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:1 t\n","out":"[meet-node] display_name=\n[meet-node] listening on ws://:::1\n[meet-node] token (copy to gateway): t\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:1 t\n","case":"empty-name","host":"::","port":1,"display_name":"","token":"t"}
-{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"connection refused\"}\n","rc":1},"out":{"stdout":"{\"ok\": false, \"error\": \"connection refused\"}\n","rc":1},"case":"runtime","name":"lab","error":"connection refused"}
-{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"bad \\\"handshake\\\"\"}\n","rc":1},"out":{"stdout":"{\"ok\": false, \"error\": \"bad \\\"handshake\\\"\"}\n","rc":1},"case":"quotes","name":"lab","error":"bad \"handshake\""}
-{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"path\\\\x\\nnext\"}\n","rc":1},"out":{"stdout":"{\"ok\": false, \"error\": \"path\\\\x\\nnext\"}\n","rc":1},"case":"backslash-and-newline","name":"lab","error":"path\\x\nnext"}
-{"func":"ping_missing","out":{"stderr":"no such node: 'ghost'\n","rc":1},"out":{"stderr":"no such node: 'ghost'\n","rc":1},"case":"unregistered","name":"ghost"}
-{"func":"ping_missing","out":{"stderr":"no such node: \"gh'ost\"\n","rc":1},"out":{"stderr":"no such node: \"gh'ost\"\n","rc":1},"case":"quote-name","name":"gh'ost"}
-{"func":"constants","out":{"default_host":"0.0.0.0","default_port":18789,"default_display_name":"hermes-meet-node","commands":["run","list","approve","remove","status","ping"]},"out":{"default_host":"0.0.0.0","default_port":18789,"default_display_name":"hermes-meet-node","commands":["run","list","approve","remove","status","ping"]},"case":"parser-defaults"}
+{"func":"dispatch","out":{"handler":"_cmd_run","rc":null,"error":null},"case":"cmd-run","cmd":"run"}
+{"func":"dispatch","out":{"handler":"_cmd_list","rc":null,"error":null},"case":"cmd-list","cmd":"list"}
+{"func":"dispatch","out":{"handler":"_cmd_approve","rc":null,"error":null},"case":"cmd-approve","cmd":"approve"}
+{"func":"dispatch","out":{"handler":"_cmd_remove","rc":null,"error":null},"case":"cmd-remove","cmd":"remove"}
+{"func":"dispatch","out":{"handler":"_cmd_ping","rc":null,"error":null},"case":"cmd-status","cmd":"status"}
+{"func":"dispatch","out":{"handler":"_cmd_ping","rc":null,"error":null},"case":"cmd-ping","cmd":"ping"}
+{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: 'bogus'"},"case":"unknown","cmd":"bogus"}
+{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: ''"},"case":"empty-string","cmd":""}
+{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: None"},"case":"null-cmd","cmd":null}
+{"func":"dispatch","out":{"handler":null,"rc":2,"error":"unknown node command: 5"},"case":"number-cmd","cmd":5}
+{"func":"format_list","out":"no nodes registered\n","case":"empty","nodes":[]}
+{"func":"format_list","out":"no nodes registered\n","case":"null-nodes","nodes":null}
+{"func":"format_list","out":"lab\tws://10.0.0.5:18789\ttoken=abcdef…\n","case":"one-node","nodes":[{"name":"lab","url":"ws://10.0.0.5:18789","token":"abcdef123456"}]}
+{"func":"format_list","out":"a\tws://a:1\ttoken=AAAAAA…\nb\tws://b:2\ttoken=BBBBBB…\n","case":"two-nodes","nodes":[{"name":"a","url":"ws://a:1","token":"AAAAAA1"},{"name":"b","url":"ws://b:2","token":"BBBBBB2"}]}
+{"func":"format_list","out":"c\tws://c:3\ttoken=xyz…\n","case":"short-token","nodes":[{"name":"c","url":"ws://c:3","token":"xyz"}]}
+{"func":"format_list","out":"d\tws://d:4\ttoken=123456…\n","case":"exact-six-token","nodes":[{"name":"d","url":"ws://d:4","token":"123456"}]}
+{"func":"approve_message","out":"approved node 'lab' at ws://10.0.0.5:18789\n","case":"plain","name":"lab","url":"ws://10.0.0.5:18789"}
+{"func":"approve_message","out":"approved node \"la'b\" at ws://x:1\n","case":"quote-in-name","name":"la'b","url":"ws://x:1"}
+{"func":"approve_message","out":"approved node '' at ws://x:1\n","case":"empty-name","name":"","url":"ws://x:1"}
+{"func":"remove_result","out":{"message":"removed 'lab'\n","rc":0},"case":"removed","name":"lab","ok":true}
+{"func":"remove_result","out":{"message":"no such node: 'lab'\n","rc":1},"case":"absent","name":"lab","ok":false}
+{"func":"remove_result","out":{"message":"no such node: 'lab'\n","rc":1},"case":"zero-ok","name":"lab","ok":0}
+{"func":"remove_result","out":{"message":"removed \"o'brien\"\n","rc":0},"case":"quote-name","name":"o'brien","ok":true}
+{"func":"run_banner","out":"[meet-node] display_name=hermes-meet-node\n[meet-node] listening on ws://0.0.0.0:18789\n[meet-node] token (copy to gateway): tok-123456\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:18789 tok-123456\n","case":"defaults","host":"0.0.0.0","port":18789,"display_name":"hermes-meet-node","token":"tok-123456"}
+{"func":"run_banner","out":"[meet-node] display_name=meet box\n[meet-node] listening on ws://127.0.0.1:9000\n[meet-node] token (copy to gateway): abc\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:9000 abc\n","case":"custom-port","host":"127.0.0.1","port":9000,"display_name":"meet box","token":"abc"}
+{"func":"run_banner","out":"[meet-node] display_name=\n[meet-node] listening on ws://:::1\n[meet-node] token (copy to gateway): t\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:1 t\n","case":"empty-name","host":"::","port":1,"display_name":"","token":"t"}
+{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"connection refused\"}\n","rc":1},"case":"runtime","name":"lab","error":"connection refused"}
+{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"bad \\\"handshake\\\"\"}\n","rc":1},"case":"quotes","name":"lab","error":"bad \"handshake\""}
+{"func":"ping_fail","out":{"stdout":"{\"ok\": false, \"error\": \"path\\\\x\\nnext\"}\n","rc":1},"case":"backslash-and-newline","name":"lab","error":"path\\x\nnext"}
+{"func":"ping_missing","out":{"stderr":"no such node: 'ghost'\n","rc":1},"case":"unregistered","name":"ghost"}
+{"func":"ping_missing","out":{"stderr":"no such node: \"gh'ost\"\n","rc":1},"case":"quote-name","name":"gh'ost"}
+{"func":"constants","out":{"default_host":"0.0.0.0","default_port":18789,"default_display_name":"hermes-meet-node","commands":["run","list","approve","remove","status","ping"]},"case":"parser-defaults"}

@@ -1,37 +1,37 @@
-{"func":"matches","out":true,"out":true,"case":"basic","query":"hello","fields":["Hello World"]}
-{"func":"matches","out":false,"out":false,"case":"nomatch","query":"zzz","fields":["Hello World"]}
-{"func":"matches","out":true,"out":true,"case":"listfields","query":"beta","fields":["Alpha",["beta","gamma"]]}
-{"func":"matches","out":true,"out":true,"case":"emptyquery","query":"","fields":["anything"]}
-{"func":"matches","out":false,"out":false,"case":"upperquery","query":"HELLO","fields":["hello world"]}
-{"func":"matches","out":true,"out":true,"case":"numfields","query":"42","fields":[41,42,43]}
-{"func":"dedupe","out":[{"identifier":"x","trust_level":"trusted","name":"t"}],"out":[{"identifier":"x","trust_level":"trusted","name":"t"}],"case":"trustwins","results":[{"identifier":"x","trust_level":"community","name":"c"},{"identifier":"x","trust_level":"trusted","name":"t"}]}
-{"func":"dedupe","out":[{"identifier":"x","trust_level":"trusted","name":"first"}],"out":[{"identifier":"x","trust_level":"trusted","name":"first"}],"case":"firstwins","results":[{"identifier":"x","trust_level":"trusted","name":"first"},{"identifier":"x","trust_level":"trusted","name":"second"}]}
-{"func":"dedupe","out":[{"identifier":"a","trust_level":"community"},{"identifier":"b","trust_level":"builtin"}],"out":[{"identifier":"a","trust_level":"community"},{"identifier":"b","trust_level":"builtin"}],"case":"unique","results":[{"identifier":"a","trust_level":"community"},{"identifier":"b","trust_level":"builtin"}]}
-{"func":"normpath","out":"skill","out":"skill","case":"simple","path":"skill","nested":false}
-{"func":"normpath","out":"a/b/c","out":"a/b/c","case":"nested","path":"a/b/c","nested":true}
-{"func":"normpath","out":"a/b/c","out":"a/b/c","case":"dotparts","path":"a/./b//c","nested":true}
-{"func":"normpath","out":"a/b/c","out":"a/b/c","case":"backslash","path":"a\\b\\c","nested":true}
-{"func":"normpath","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"traversal","path":"a/../b","nested":true}
-{"func":"normpath","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"colon","path":"C:foo","nested":true}
-{"func":"normpath","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"absolute","path":"/etc/passwd","nested":true}
-{"func":"normpath","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"empty","path":"   ","nested":true}
-{"func":"normpath","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"nestednotallowed","path":"a/b","nested":false}
-{"func":"valname","out":"my-skill","out":"my-skill","case":"ok","name":"my-skill"}
-{"func":"valname","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"nestedbad","name":"a/b"}
-{"func":"valparent","out":"mlops/training","out":"mlops/training","case":"ok","category":"mlops/training"}
-{"func":"valparent","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"traversal","category":"../etc"}
-{"func":"valrel","out":"references/guide.md","out":"references/guide.md","case":"ok","rel_path":"references/guide.md"}
-{"func":"valrel","out":{"__raise__":"ValueError"},"out":{"__raise__":"ValueError"},"case":"dotdot","rel_path":"a/../b"}
-{"func":"hermestags","out":["a","b"],"out":["a","b"],"case":"present","fm":{"metadata":{"hermes":{"tags":["a","b"]}}}}
-{"func":"hermestags","out":[],"out":[],"case":"absent","fm":{"metadata":{}}}
-{"func":"concrete","out":true,"out":true,"case":"kv","query":"a=b"}
-{"func":"concrete","out":true,"out":true,"case":"flag","query":"verbose"}
-{"func":"concrete","out":true,"out":true,"case":"pct","query":"%20"}
-{"func":"concrete","out":false,"out":false,"case":"bad","query":"?.md"}
-{"func":"concrete","out":true,"out":true,"case":"mixed","query":"a=b&flag"}
-{"func":"concrete","out":false,"out":false,"case":"empty","query":""}
-{"func":"srcurl","out":"https://x/y","out":"https://x/y","case":"explicit","bundle":{"metadata":{"source_url":"https://x/y"},"source":"github","identifier":"o/r/s"}}
-{"func":"srcurl","out":"https://z","out":"https://z","case":"urlkey","bundle":{"metadata":{"url":"https://z"},"source":"github","identifier":"o/r/s"}}
-{"func":"srcurl","out":"https://github.com/o/r/tree/main/skill","out":"https://github.com/o/r/tree/main/skill","case":"github3","bundle":{"metadata":{},"source":"github","identifier":"o/r/skill"}}
-{"func":"srcurl","out":"https://github.com/o/r","out":"https://github.com/o/r","case":"github2","bundle":{"metadata":{},"source":"github","identifier":"o/r"}}
-{"func":"srcurl","out":"abc","out":"abc","case":"other","bundle":{"metadata":{},"source":"clawhub","identifier":"abc"}}
+{"func":"matches","out":true,"case":"basic","query":"hello","fields":["Hello World"]}
+{"func":"matches","out":false,"case":"nomatch","query":"zzz","fields":["Hello World"]}
+{"func":"matches","out":true,"case":"listfields","query":"beta","fields":["Alpha",["beta","gamma"]]}
+{"func":"matches","out":true,"case":"emptyquery","query":"","fields":["anything"]}
+{"func":"matches","out":false,"case":"upperquery","query":"HELLO","fields":["hello world"]}
+{"func":"matches","out":true,"case":"numfields","query":"42","fields":[41,42,43]}
+{"func":"dedupe","out":[{"identifier":"x","trust_level":"trusted","name":"t"}],"case":"trustwins","results":[{"identifier":"x","trust_level":"community","name":"c"},{"identifier":"x","trust_level":"trusted","name":"t"}]}
+{"func":"dedupe","out":[{"identifier":"x","trust_level":"trusted","name":"first"}],"case":"firstwins","results":[{"identifier":"x","trust_level":"trusted","name":"first"},{"identifier":"x","trust_level":"trusted","name":"second"}]}
+{"func":"dedupe","out":[{"identifier":"a","trust_level":"community"},{"identifier":"b","trust_level":"builtin"}],"case":"unique","results":[{"identifier":"a","trust_level":"community"},{"identifier":"b","trust_level":"builtin"}]}
+{"func":"normpath","out":"skill","case":"simple","path":"skill","nested":false}
+{"func":"normpath","out":"a/b/c","case":"nested","path":"a/b/c","nested":true}
+{"func":"normpath","out":"a/b/c","case":"dotparts","path":"a/./b//c","nested":true}
+{"func":"normpath","out":"a/b/c","case":"backslash","path":"a\\b\\c","nested":true}
+{"func":"normpath","out":{"__raise__":"ValueError"},"case":"traversal","path":"a/../b","nested":true}
+{"func":"normpath","out":{"__raise__":"ValueError"},"case":"colon","path":"C:foo","nested":true}
+{"func":"normpath","out":{"__raise__":"ValueError"},"case":"absolute","path":"/etc/passwd","nested":true}
+{"func":"normpath","out":{"__raise__":"ValueError"},"case":"empty","path":"   ","nested":true}
+{"func":"normpath","out":{"__raise__":"ValueError"},"case":"nestednotallowed","path":"a/b","nested":false}
+{"func":"valname","out":"my-skill","case":"ok","name":"my-skill"}
+{"func":"valname","out":{"__raise__":"ValueError"},"case":"nestedbad","name":"a/b"}
+{"func":"valparent","out":"mlops/training","case":"ok","category":"mlops/training"}
+{"func":"valparent","out":{"__raise__":"ValueError"},"case":"traversal","category":"../etc"}
+{"func":"valrel","out":"references/guide.md","case":"ok","rel_path":"references/guide.md"}
+{"func":"valrel","out":{"__raise__":"ValueError"},"case":"dotdot","rel_path":"a/../b"}
+{"func":"hermestags","out":["a","b"],"case":"present","fm":{"metadata":{"hermes":{"tags":["a","b"]}}}}
+{"func":"hermestags","out":[],"case":"absent","fm":{"metadata":{}}}
+{"func":"concrete","out":true,"case":"kv","query":"a=b"}
+{"func":"concrete","out":true,"case":"flag","query":"verbose"}
+{"func":"concrete","out":true,"case":"pct","query":"%20"}
+{"func":"concrete","out":false,"case":"bad","query":"?.md"}
+{"func":"concrete","out":true,"case":"mixed","query":"a=b&flag"}
+{"func":"concrete","out":false,"case":"empty","query":""}
+{"func":"srcurl","out":"https://x/y","case":"explicit","bundle":{"metadata":{"source_url":"https://x/y"},"source":"github","identifier":"o/r/s"}}
+{"func":"srcurl","out":"https://z","case":"urlkey","bundle":{"metadata":{"url":"https://z"},"source":"github","identifier":"o/r/s"}}
+{"func":"srcurl","out":"https://github.com/o/r/tree/main/skill","case":"github3","bundle":{"metadata":{},"source":"github","identifier":"o/r/skill"}}
+{"func":"srcurl","out":"https://github.com/o/r","case":"github2","bundle":{"metadata":{},"source":"github","identifier":"o/r"}}
+{"func":"srcurl","out":"abc","case":"other","bundle":{"metadata":{},"source":"clawhub","identifier":"abc"}}

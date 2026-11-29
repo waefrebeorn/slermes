@@ -1,19 +1,19 @@
-{"func":"numeric_or","out":2.5,"out":2.5,"case":1,"value":2.5,"default":9}
-{"func":"numeric_or","out":9,"out":9,"case":2,"value":true,"default":9}
-{"func":"numeric_or","out":9,"out":9,"case":3,"value":"7","default":9}
-{"func":"numeric_or","out":3,"out":3,"case":4,"value":null,"default":3}
-{"func":"numeric_or","out":0,"out":0,"case":5,"value":0,"default":9}
-{"func":"numeric_or","out":9,"out":9,"case":6,"value":false,"default":9}
-{"func":"numeric_or","out":-1.25,"out":-1.25,"case":7,"value":-1.25,"default":9}
-{"func":"stt_provider","out":"local","out":"local","case":8,"stt":{"provider":"LOCAL "}}
-{"func":"stt_provider","out":"openai","out":"openai","case":9,"stt":{"provider":" openai "}}
-{"func":"stt_provider","out":"","out":"","case":10,"stt":{}}
-{"func":"stt_provider","out":"","out":"","case":11,"stt":{"provider":null}}
-{"func":"stt_model","out":"small","out":"small","case":12,"stt":{"provider":"LOCAL ","local":{"model":"small"},"model":"big"}}
-{"func":"stt_model","out":"whisper","out":"whisper","case":13,"stt":{"provider":"openai","model":"whisper"}}
-{"func":"stt_model","out":"base","out":"base","case":14,"stt":{"provider":"local","local":"bad"}}
-{"func":"stt_model","out":"base","out":"base","case":15,"stt":{"provider":" local "}}
-{"func":"stt_model","out":null,"out":null,"case":16,"stt":{}}
-{"func":"stt_model","out":"base","out":"base","case":17,"stt":{"provider":"local","local":{}}}
-{"func":"stt_model","out":"base","out":"base","case":18,"stt":{"provider":"local","local":{"model":""}}}
-{"func":"stt_model","out":"gpt","out":"gpt","case":19,"stt":{"model":"gpt"}}
+{"func":"numeric_or","out":2.5,"case":1,"value":2.5,"default":9}
+{"func":"numeric_or","out":9,"case":2,"value":true,"default":9}
+{"func":"numeric_or","out":9,"case":3,"value":"7","default":9}
+{"func":"numeric_or","out":3,"case":4,"value":null,"default":3}
+{"func":"numeric_or","out":0,"case":5,"value":0,"default":9}
+{"func":"numeric_or","out":9,"case":6,"value":false,"default":9}
+{"func":"numeric_or","out":-1.25,"case":7,"value":-1.25,"default":9}
+{"func":"stt_provider","out":"local","case":8,"stt":{"provider":"LOCAL "}}
+{"func":"stt_provider","out":"openai","case":9,"stt":{"provider":" openai "}}
+{"func":"stt_provider","out":"","case":10,"stt":{}}
+{"func":"stt_provider","out":"","case":11,"stt":{"provider":null}}
+{"func":"stt_model","out":"small","case":12,"stt":{"provider":"LOCAL ","local":{"model":"small"},"model":"big"}}
+{"func":"stt_model","out":"whisper","case":13,"stt":{"provider":"openai","model":"whisper"}}
+{"func":"stt_model","out":"base","case":14,"stt":{"provider":"local","local":"bad"}}
+{"func":"stt_model","out":"base","case":15,"stt":{"provider":" local "}}
+{"func":"stt_model","out":null,"case":16,"stt":{}}
+{"func":"stt_model","out":"base","case":17,"stt":{"provider":"local","local":{}}}
+{"func":"stt_model","out":"base","case":18,"stt":{"provider":"local","local":{"model":""}}}
+{"func":"stt_model","out":"gpt","case":19,"stt":{"model":"gpt"}}

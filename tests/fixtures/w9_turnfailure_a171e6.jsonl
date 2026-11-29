@@ -1,39 +1,39 @@
-{"func":"stamp","out":{"a":1,"final_response":"x","failure_reason":"rate_limit","failure_retryable":true},"out":{"a":1,"final_response":"x","failure_reason":"rate_limit","failure_retryable":true},"in":{"result":{"a":1,"final_response":"x"},"reason":"rate_limit","retryable":true}}
-{"func":"stamp","out":{"failure_reason":"session_busy","failure_retryable":false},"out":{"failure_reason":"session_busy","failure_retryable":false},"in":{"result":{},"reason":"session_busy","retryable":false}}
-{"func":"stamp","out":{"failure_reason":"new","failure_retryable":false},"out":{"failure_reason":"new","failure_retryable":false},"in":{"result":{"failure_reason":"old","failure_retryable":true},"reason":"new","retryable":false}}
-{"func":"display_kind","out":"failed_turn","out":"failed_turn","in":{"role":"assistant","content":"  Your request was not processed. Send it again if you still want me to carry it out.  "}}
-{"func":"display_kind","out":"failed_turn","out":"failed_turn","in":{"role":"assistant","content":"This turn did not complete. Some actions may already have run; verify their effects before resending."}}
-{"func":"display_kind","out":"failed_turn","out":"failed_turn","in":{"role":"assistant","content":"An automated delivery was interrupted and was not run again. Some actions may already have run; verify their effects."}}
-{"func":"display_kind","out":null,"out":null,"in":{"role":"assistant","content":"A real assistant reply"}}
-{"func":"display_kind","out":null,"out":null,"in":{"role":"user","content":"Your request was not processed. Send it again if you still want me to carry it out."}}
-{"func":"display_kind","out":null,"out":null,"in":{"role":"assistant","content":null}}
-{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[]}}
-{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[{"role":"user","content":"hi"}]}}
-{"func":"notice","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","in":{"turn_messages":[{"role":"tool","content":"x"}]}}
-{"func":"notice","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","in":{"turn_messages":[{"role":"assistant","tool_calls":[{"id":"1"}]}]}}
-{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[{"role":"assistant","tool_calls":[]}]}}
-{"func":"exit_failure","out":{"reason":"server_error","retryable":true,"fails_turn":true},"out":{"reason":"server_error","retryable":true,"fails_turn":true},"in":{"reason":"all_retries_exhausted_no_response"}}
-{"func":"exit_failure","out":{"reason":"loop_error","retryable":true,"fails_turn":true},"out":{"reason":"loop_error","retryable":true,"fails_turn":true},"in":{"reason":"pending_tool_result(waiting)"}}
-{"func":"exit_failure","out":{"reason":"loop_error","retryable":false,"fails_turn":false},"out":{"reason":"loop_error","retryable":false,"fails_turn":false},"in":{"reason":"local_processing_error(boom)"}}
-{"func":"exit_failure","out":{"reason":"empty_response","retryable":true,"fails_turn":false},"out":{"reason":"empty_response","retryable":true,"fails_turn":false},"in":{"reason":"empty_response_exhausted"}}
-{"func":"exit_failure","out":null,"out":null,"in":{"reason":"some_unknown_exit"}}
-{"func":"handoff","out":true,"out":true,"in":{"result":{"failed":false,"interrupted":false,"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"Here is a summary."}}}
-{"func":"handoff","out":false,"out":false,"in":{"result":{"failed":true,"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"summary"}}}
-{"func":"handoff","out":false,"out":false,"in":{"result":{"completed":true,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"summary"}}}
-{"func":"handoff","out":false,"out":false,"in":{"result":{"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"   "}}}
-{"func":"handoff","out":false,"out":false,"in":{"result":null}}
-{"func":"gloss","out":"the AI model service did not respond in time","out":"the AI model service did not respond in time","in":{"reason":"timeout","subject":"it","possessive":"its"}}
-{"func":"gloss","out":"the model the job uses was not found at the AI model service","out":"the model the job uses was not found at the AI model service","in":{"reason":"model_not_found","subject":"the job","possessive":"the job's"}}
-{"func":"gloss","out":"the job's request grew too large for the model","out":"the job's request grew too large for the model","in":{"reason":"context_overflow","subject":"it","possessive":"the job's"}}
-{"func":"gloss","out":null,"out":null,"in":{"reason":"no_such_reason","subject":"it","possessive":"its"}}
-{"func":"short_detail","out":"hello world","out":"hello world","in":{"text":"hello world","limit":200}}
-{"func":"short_detail","out":"first line","out":"first line","in":{"text":"first line\nsecond line","limit":200}}
-{"func":"short_detail","out":"abcd…","out":"abcd…","in":{"text":"abcdefghij","limit":5}}
-{"func":"short_detail","out":"str","out":"str","in":{"text":"","limit":5}}
-{"func":"invalid_reason","out":"rate_limit","out":"rate_limit","in":{"error":{"code":429}}}
-{"func":"invalid_reason","out":"overloaded","out":"overloaded","in":{"error":{"code":"503"}}}
-{"func":"invalid_reason","out":"server_error","out":"server_error","in":{"error":{"code":500}}}
-{"func":"invalid_reason","out":"invalid_response","out":"invalid_response","in":{"error":{"code":"abc"}}}
-{"func":"invalid_reason","out":"invalid_response","out":"invalid_response","in":{"error":{"code":418}}}
-{"func":"invalid_reason","out":"invalid_response","out":"invalid_response","in":{"error":null}}
-{"func":"invalid_reason","out":"invalid_response","out":"invalid_response","in":{"error":429}}
+{"func":"stamp","out":{"a":1,"final_response":"x","failure_reason":"rate_limit","failure_retryable":true},"in":{"result":{"a":1,"final_response":"x"},"reason":"rate_limit","retryable":true}}
+{"func":"stamp","out":{"failure_reason":"session_busy","failure_retryable":false},"in":{"result":{},"reason":"session_busy","retryable":false}}
+{"func":"stamp","out":{"failure_reason":"new","failure_retryable":false},"in":{"result":{"failure_reason":"old","failure_retryable":true},"reason":"new","retryable":false}}
+{"func":"display_kind","out":"failed_turn","in":{"role":"assistant","content":"  Your request was not processed. Send it again if you still want me to carry it out.  "}}
+{"func":"display_kind","out":"failed_turn","in":{"role":"assistant","content":"This turn did not complete. Some actions may already have run; verify their effects before resending."}}
+{"func":"display_kind","out":"failed_turn","in":{"role":"assistant","content":"An automated delivery was interrupted and was not run again. Some actions may already have run; verify their effects."}}
+{"func":"display_kind","out":null,"in":{"role":"assistant","content":"A real assistant reply"}}
+{"func":"display_kind","out":null,"in":{"role":"user","content":"Your request was not processed. Send it again if you still want me to carry it out."}}
+{"func":"display_kind","out":null,"in":{"role":"assistant","content":null}}
+{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[]}}
+{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[{"role":"user","content":"hi"}]}}
+{"func":"notice","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","in":{"turn_messages":[{"role":"tool","content":"x"}]}}
+{"func":"notice","out":"This turn did not complete. Some actions may already have run; verify their effects before resending.","in":{"turn_messages":[{"role":"assistant","tool_calls":[{"id":"1"}]}]}}
+{"func":"notice","out":"Your request was not processed. Send it again if you still want me to carry it out.","in":{"turn_messages":[{"role":"assistant","tool_calls":[]}]}}
+{"func":"exit_failure","out":{"reason":"server_error","retryable":true,"fails_turn":true},"in":{"reason":"all_retries_exhausted_no_response"}}
+{"func":"exit_failure","out":{"reason":"loop_error","retryable":true,"fails_turn":true},"in":{"reason":"pending_tool_result(waiting)"}}
+{"func":"exit_failure","out":{"reason":"loop_error","retryable":false,"fails_turn":false},"in":{"reason":"local_processing_error(boom)"}}
+{"func":"exit_failure","out":{"reason":"empty_response","retryable":true,"fails_turn":false},"in":{"reason":"empty_response_exhausted"}}
+{"func":"exit_failure","out":null,"in":{"reason":"some_unknown_exit"}}
+{"func":"handoff","out":true,"in":{"result":{"failed":false,"interrupted":false,"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"Here is a summary."}}}
+{"func":"handoff","out":false,"in":{"result":{"failed":true,"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"summary"}}}
+{"func":"handoff","out":false,"in":{"result":{"completed":true,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"summary"}}}
+{"func":"handoff","out":false,"in":{"result":{"completed":false,"turn_exit_reason":"max_iterations_reached(8/8)","final_response":"   "}}}
+{"func":"handoff","out":false,"in":{"result":null}}
+{"func":"gloss","out":"the AI model service did not respond in time","in":{"reason":"timeout","subject":"it","possessive":"its"}}
+{"func":"gloss","out":"the model the job uses was not found at the AI model service","in":{"reason":"model_not_found","subject":"the job","possessive":"the job's"}}
+{"func":"gloss","out":"the job's request grew too large for the model","in":{"reason":"context_overflow","subject":"it","possessive":"the job's"}}
+{"func":"gloss","out":null,"in":{"reason":"no_such_reason","subject":"it","possessive":"its"}}
+{"func":"short_detail","out":"hello world","in":{"text":"hello world","limit":200}}
+{"func":"short_detail","out":"first line","in":{"text":"first line\nsecond line","limit":200}}
+{"func":"short_detail","out":"abcd…","in":{"text":"abcdefghij","limit":5}}
+{"func":"short_detail","out":"str","in":{"text":"","limit":5}}
+{"func":"invalid_reason","out":"rate_limit","in":{"error":{"code":429}}}
+{"func":"invalid_reason","out":"overloaded","in":{"error":{"code":"503"}}}
+{"func":"invalid_reason","out":"server_error","in":{"error":{"code":500}}}
+{"func":"invalid_reason","out":"invalid_response","in":{"error":{"code":"abc"}}}
+{"func":"invalid_reason","out":"invalid_response","in":{"error":{"code":418}}}
+{"func":"invalid_reason","out":"invalid_response","in":{"error":null}}
+{"func":"invalid_reason","out":"invalid_response","in":{"error":429}}

@@ -1,42 +1,42 @@
-{"func":"is_image_part","out":false,"out":false,"part":{},"case":0}
-{"func":"is_image_part","out":true,"out":true,"part":{"type":"image_url"},"case":1}
-{"func":"is_image_part","out":true,"out":true,"part":{"type":"input_image"},"case":2}
-{"func":"is_image_part","out":false,"out":false,"part":{"type":"text"},"case":3}
-{"func":"is_image_part","out":false,"out":false,"part":"image_url","case":4}
-{"func":"is_image_part","out":true,"out":true,"part":{"type":"image_url","url":"x"},"case":5}
-{"func":"is_image_part","out":false,"out":false,"part":{"type":null},"case":6}
-{"func":"content_has_image","out":false,"out":false,"content":[],"case":7}
-{"func":"content_has_image","out":false,"out":false,"content":[{"type":"text"}],"case":8}
-{"func":"content_has_image","out":true,"out":true,"content":[{"type":"text"},{"type":"input_image"}],"case":9}
-{"func":"content_has_image","out":false,"out":false,"content":null,"case":10}
-{"func":"content_has_image","out":false,"out":false,"content":{},"case":11}
-{"func":"salvage","out":["hello","world"],"out":["hello","world"],"content":["  hello  ",""," world "],"any_dict_text":0,"case":12}
-{"func":"salvage","out":["hi"],"out":["hi"],"content":[{"type":"text","text":" hi "},{"type":"image_url"}],"any_dict_text":0,"case":13}
-{"func":"salvage","out":["a"],"out":["a"],"content":[{"type":"input_text","text":" a "},{"type":"text","text":null}],"any_dict_text":0,"case":14}
-{"func":"salvage","out":["t"],"out":["t"],"content":[{"foo":1,"text":" t "}],"any_dict_text":1,"case":15}
-{"func":"salvage","out":[],"out":[],"content":[{"foo":1,"text":" t "}],"any_dict_text":0,"case":16}
-{"func":"salvage","out":["123"],"out":["123"],"content":[{"type":"text","text":123}],"any_dict_text":0,"case":17}
-{"func":"salvage","out":[],"out":[],"content":[{"type":"text","text":0}],"any_dict_text":0,"case":18}
-{"func":"salvage","out":["True"],"out":["True"],"content":[{"type":"text","text":true}],"any_dict_text":0,"case":19}
-{"func":"provider_model_key","out":["openai","GPT-4"],"out":["openai","GPT-4"],"provider":" OPENAI ","model":" GPT-4 ","case":20}
-{"func":"provider_model_key","out":["",""],"out":["",""],"provider":null,"model":null,"case":21}
-{"func":"provider_model_key","out":["mixed-case","x"],"out":["mixed-case","x"],"provider":"MiXeD-Case","model":" x ","case":22}
-{"func":"preserve_dots","out":true,"out":true,"provider":"alibaba","base_url":"","case":23}
-{"func":"preserve_dots","out":true,"out":true,"provider":"minimax-cn","base_url":"","case":24}
-{"func":"preserve_dots","out":true,"out":true,"provider":"bedrock","base_url":"","case":25}
-{"func":"preserve_dots","out":false,"out":false,"provider":"openai","base_url":"","case":26}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://dashscope.aliyuncs.com/v1","case":27}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://api.aliyuncs.com/v1","case":28}
-{"func":"preserve_dots","out":false,"out":false,"provider":"openai","base_url":"https://evil.com/path?x=aliyuncs.com","case":29}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://opencode.ai/zen/v1","case":30}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://bigmodel.cn/v1","case":31}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://xiaomimimo.com/v1","case":32}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://aiplatform.googleapis.com/v1","case":33}
-{"func":"preserve_dots","out":true,"out":true,"provider":"openai","base_url":"https://bedrock-runtime.us-east-1.amazonaws.com","case":34}
-{"func":"preserve_dots","out":false,"out":false,"provider":"openai","base_url":"https://proxy.test/api.openai.com/v1","case":35}
-{"func":"preserve_dots","out":false,"out":false,"provider":"openai","base_url":"portal.qwen.ai","case":36}
-{"func":"qwen_portal","out":true,"out":true,"base_url_lower":"https://portal.qwen.ai/v1","case":37}
-{"func":"qwen_portal","out":false,"out":false,"base_url_lower":"https://evil.com/portal.qwen.ai","case":38}
-{"func":"qwen_portal","out":true,"out":true,"base_url_lower":"portal.qwen.ai","case":39}
-{"func":"qwen_portal","out":false,"out":false,"base_url_lower":"https://portal.qwen.ai.evil.com","case":40}
-{"func":"qwen_portal","out":false,"out":false,"base_url_lower":"","case":41}
+{"func":"is_image_part","out":false,"part":{},"case":0}
+{"func":"is_image_part","out":true,"part":{"type":"image_url"},"case":1}
+{"func":"is_image_part","out":true,"part":{"type":"input_image"},"case":2}
+{"func":"is_image_part","out":false,"part":{"type":"text"},"case":3}
+{"func":"is_image_part","out":false,"part":"image_url","case":4}
+{"func":"is_image_part","out":true,"part":{"type":"image_url","url":"x"},"case":5}
+{"func":"is_image_part","out":false,"part":{"type":null},"case":6}
+{"func":"content_has_image","out":false,"content":[],"case":7}
+{"func":"content_has_image","out":false,"content":[{"type":"text"}],"case":8}
+{"func":"content_has_image","out":true,"content":[{"type":"text"},{"type":"input_image"}],"case":9}
+{"func":"content_has_image","out":false,"content":null,"case":10}
+{"func":"content_has_image","out":false,"content":{},"case":11}
+{"func":"salvage","out":["hello","world"],"content":["  hello  ",""," world "],"any_dict_text":0,"case":12}
+{"func":"salvage","out":["hi"],"content":[{"type":"text","text":" hi "},{"type":"image_url"}],"any_dict_text":0,"case":13}
+{"func":"salvage","out":["a"],"content":[{"type":"input_text","text":" a "},{"type":"text","text":null}],"any_dict_text":0,"case":14}
+{"func":"salvage","out":["t"],"content":[{"foo":1,"text":" t "}],"any_dict_text":1,"case":15}
+{"func":"salvage","out":[],"content":[{"foo":1,"text":" t "}],"any_dict_text":0,"case":16}
+{"func":"salvage","out":["123"],"content":[{"type":"text","text":123}],"any_dict_text":0,"case":17}
+{"func":"salvage","out":[],"content":[{"type":"text","text":0}],"any_dict_text":0,"case":18}
+{"func":"salvage","out":["True"],"content":[{"type":"text","text":true}],"any_dict_text":0,"case":19}
+{"func":"provider_model_key","out":["openai","GPT-4"],"provider":" OPENAI ","model":" GPT-4 ","case":20}
+{"func":"provider_model_key","out":["",""],"provider":null,"model":null,"case":21}
+{"func":"provider_model_key","out":["mixed-case","x"],"provider":"MiXeD-Case","model":" x ","case":22}
+{"func":"preserve_dots","out":true,"provider":"alibaba","base_url":"","case":23}
+{"func":"preserve_dots","out":true,"provider":"minimax-cn","base_url":"","case":24}
+{"func":"preserve_dots","out":true,"provider":"bedrock","base_url":"","case":25}
+{"func":"preserve_dots","out":false,"provider":"openai","base_url":"","case":26}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://dashscope.aliyuncs.com/v1","case":27}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://api.aliyuncs.com/v1","case":28}
+{"func":"preserve_dots","out":false,"provider":"openai","base_url":"https://evil.com/path?x=aliyuncs.com","case":29}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://opencode.ai/zen/v1","case":30}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://bigmodel.cn/v1","case":31}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://xiaomimimo.com/v1","case":32}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://aiplatform.googleapis.com/v1","case":33}
+{"func":"preserve_dots","out":true,"provider":"openai","base_url":"https://bedrock-runtime.us-east-1.amazonaws.com","case":34}
+{"func":"preserve_dots","out":false,"provider":"openai","base_url":"https://proxy.test/api.openai.com/v1","case":35}
+{"func":"preserve_dots","out":false,"provider":"openai","base_url":"portal.qwen.ai","case":36}
+{"func":"qwen_portal","out":true,"base_url_lower":"https://portal.qwen.ai/v1","case":37}
+{"func":"qwen_portal","out":false,"base_url_lower":"https://evil.com/portal.qwen.ai","case":38}
+{"func":"qwen_portal","out":true,"base_url_lower":"portal.qwen.ai","case":39}
+{"func":"qwen_portal","out":false,"base_url_lower":"https://portal.qwen.ai.evil.com","case":40}
+{"func":"qwen_portal","out":false,"base_url_lower":"","case":41}

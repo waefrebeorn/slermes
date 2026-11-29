@@ -1,18 +1,18 @@
-{"func":"constants","out":{"FALLBACK_STATUS_KIND":"fallback","FALLBACK_DETAIL_MAX_CHARS":200},"out":{"FALLBACK_STATUS_KIND":"fallback","FALLBACK_DETAIL_MAX_CHARS":200},"case":"consts"}
-{"func":"reason_text","out":"authentication failed","out":"authentication failed","case":"rt_auth","reason":"auth"}
-{"func":"reason_text","out":"provider failure","out":"provider failure","case":"rt_unknown","reason":"unknown"}
-{"func":"reason_text","out":"provider failure","out":"provider failure","case":"rt_none","reason":null}
-{"func":"reason_text","out":"custom weird reason","out":"custom weird reason","case":"rt_unlisted","reason":"custom_weird_reason"}
-{"func":"trigger_text","out":"request timeout","out":"request timeout","case":"tt_no_stash","reason":"timeout"}
-{"func":"trigger_text","out":"request timeout: upstream timed out after 30s","out":"request timeout: upstream timed out after 30s","case":"tt_match","reason":"timeout","stashed":{"reason":"timeout","detail":"upstream timed out after 30s"}}
-{"func":"trigger_text","out":"request timeout","out":"request timeout","case":"tt_mismatch","reason":"timeout","stashed":{"reason":"auth","detail":"bad key"}}
-{"func":"trigger_text","out":"billing or quota exhausted","out":"billing or quota exhausted","case":"tt_stash_null","reason":"billing","stashed":{"reason":null,"detail":"quota"}}
-{"func":"trigger_text","out":"rate limit: too many requests now","out":"rate limit: too many requests now","case":"tt_ws","reason":"rate_limit","stashed":{"reason":"rate_limit","detail":"  too   many\trequests \n now  "}}
-{"func":"trigger_text","out":"provider overloaded","out":"provider overloaded","case":"tt_empty_detail","reason":"overloaded","stashed":{"reason":"overloaded","detail":"   "}}
-{"func":"trigger_text","out":"provider server error: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…","out":"provider server error: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…","case":"tt_truncate","reason":"server_error","stashed":{"reason":"server_error","detail":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
-{"func":"trigger_text","out":"request timeout: café naïve 日本語","out":"request timeout: café naïve 日本語","case":"tt_unicode","reason":"timeout","stashed":{"reason":"timeout","detail":"café naïve 日本語"}}
-{"func":"notice_hidden","out":true,"out":true,"case":"nh_internal","display_kind":"internal_notification"}
-{"func":"notice_hidden","out":true,"out":true,"case":"nh_process","display_kind":"process_complete"}
-{"func":"notice_hidden","out":true,"out":true,"case":"nh_async","display_kind":"async_delegation_complete"}
-{"func":"notice_hidden","out":false,"out":false,"case":"nh_user","display_kind":"user_message"}
-{"func":"notice_hidden","out":false,"out":false,"case":"nh_null","display_kind":null}
+{"func":"constants","out":{"FALLBACK_STATUS_KIND":"fallback","FALLBACK_DETAIL_MAX_CHARS":200},"case":"consts"}
+{"func":"reason_text","out":"authentication failed","case":"rt_auth","reason":"auth"}
+{"func":"reason_text","out":"provider failure","case":"rt_unknown","reason":"unknown"}
+{"func":"reason_text","out":"provider failure","case":"rt_none","reason":null}
+{"func":"reason_text","out":"custom weird reason","case":"rt_unlisted","reason":"custom_weird_reason"}
+{"func":"trigger_text","out":"request timeout","case":"tt_no_stash","reason":"timeout"}
+{"func":"trigger_text","out":"request timeout: upstream timed out after 30s","case":"tt_match","reason":"timeout","stashed":{"reason":"timeout","detail":"upstream timed out after 30s"}}
+{"func":"trigger_text","out":"request timeout","case":"tt_mismatch","reason":"timeout","stashed":{"reason":"auth","detail":"bad key"}}
+{"func":"trigger_text","out":"billing or quota exhausted","case":"tt_stash_null","reason":"billing","stashed":{"reason":null,"detail":"quota"}}
+{"func":"trigger_text","out":"rate limit: too many requests now","case":"tt_ws","reason":"rate_limit","stashed":{"reason":"rate_limit","detail":"  too   many\trequests \n now  "}}
+{"func":"trigger_text","out":"provider overloaded","case":"tt_empty_detail","reason":"overloaded","stashed":{"reason":"overloaded","detail":"   "}}
+{"func":"trigger_text","out":"provider server error: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…","case":"tt_truncate","reason":"server_error","stashed":{"reason":"server_error","detail":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
+{"func":"trigger_text","out":"request timeout: café naïve 日本語","case":"tt_unicode","reason":"timeout","stashed":{"reason":"timeout","detail":"café naïve 日本語"}}
+{"func":"notice_hidden","out":true,"case":"nh_internal","display_kind":"internal_notification"}
+{"func":"notice_hidden","out":true,"case":"nh_process","display_kind":"process_complete"}
+{"func":"notice_hidden","out":true,"case":"nh_async","display_kind":"async_delegation_complete"}
+{"func":"notice_hidden","out":false,"case":"nh_user","display_kind":"user_message"}
+{"func":"notice_hidden","out":false,"case":"nh_null","display_kind":null}

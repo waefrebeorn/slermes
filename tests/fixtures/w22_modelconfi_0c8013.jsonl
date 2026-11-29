@@ -1,20 +1,20 @@
-{"func":"update_config","out":{"model":"gpt-5"},"out":{"model":"gpt-5"},"case":"null-row","row_config":null,"key":"model","value":"gpt-5"}
-{"func":"update_config","out":{"temperature":0.20000000000000001},"out":{"temperature":0.20000000000000001},"case":"empty-text","row_config":"","key":"temperature","value":0.20000000000000001}
-{"func":"update_config","out":{"x":true},"out":{"x":true},"case":"whitespace-text","row_config":"   ","key":"x","value":true}
-{"func":"update_config","out":{"x":1},"out":{"x":1},"case":"invalid-json","row_config":"{","key":"x","value":1}
-{"func":"update_config","out":{"x":1},"out":{"x":1},"case":"json-list","row_config":"[]","key":"x","value":1}
-{"func":"update_config","out":{"x":1},"out":{"x":1},"case":"json-string","row_config":"\"str\"","key":"x","value":1}
-{"func":"update_config","out":{"model":"a","temperature":0.20000000000000001},"out":{"model":"a","temperature":0.20000000000000001},"case":"set-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"temperature","value":0.20000000000000001}
-{"func":"update_config","out":{"model":"b","temperature":0.69999999999999996},"out":{"model":"b","temperature":0.69999999999999996},"case":"overwrite-model","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":"b"}
-{"func":"update_config","out":{"temperature":0.69999999999999996},"out":{"temperature":0.69999999999999996},"case":"remove-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":null}
-{"func":"update_config","out":{"model":"a"},"out":{"model":"a"},"case":"remove-absent","row_config":"{\"model\": \"a\"}","key":"missing","value":null}
-{"func":"update_config","out":{},"out":{},"case":"missing-value-key","row_config":"{\"model\": \"a\"}","key":"model"}
-{"func":"update_config","out":{"a":1,"tags":[1,2,"x"]},"out":{"a":1,"tags":[1,2,"x"]},"case":"set-array","row_config":"{\"a\": 1}","key":"tags","value":[1,2,"x"]}
-{"func":"update_config","out":{"a":1,"meta":{"b":{"c":2}}},"out":{"a":1,"meta":{"b":{"c":2}}},"case":"set-object","row_config":"{\"a\": 1}","key":"meta","value":{"b":{"c":2}}}
-{"func":"update_config","out":{"model":""},"out":{"model":""},"case":"set-empty-string","row_config":"{\"model\": \"a\"}","key":"model","value":""}
-{"func":"update_config","out":{"_branched_from":{"id":"s0"},"model":"b"},"out":{"_branched_from":{"id":"s0"},"model":"b"},"case":"nested-marker","row_config":"{\"_branched_from\": {\"id\": \"s0\"}, \"model\": \"a\"}","key":"model","value":"b"}
-{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model')","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model')","case":"extract-plain","expression":"model_config","path":"$.model"}
-{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(sessions.model_config) THEN sessions.model_config ELSE json_object() END), '$.it''s')","out":"json_extract((CASE WHEN json_valid(sessions.model_config) THEN sessions.model_config ELSE json_object() END), '$.it''s')","case":"extract-quote-path","expression":"sessions.model_config","path":"$.it's"}
-{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '')","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '')","case":"extract-empty-path","expression":"model_config","path":""}
-{"func":"select_ids_sql","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model') IS NOT NULL ORDER BY started_at DESC","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model') IS NOT NULL ORDER BY started_at DESC","case":"ids-sql","key":"model"}
-{"func":"select_ids_sql","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.it''s') IS NOT NULL ORDER BY started_at DESC","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.it''s') IS NOT NULL ORDER BY started_at DESC","case":"ids-sql-quote","key":"it's"}
+{"func":"update_config","out":{"model":"gpt-5"},"case":"null-row","row_config":null,"key":"model","value":"gpt-5"}
+{"func":"update_config","out":{"temperature":0.2},"case":"empty-text","row_config":"","key":"temperature","value":0.2}
+{"func":"update_config","out":{"x":true},"case":"whitespace-text","row_config":"   ","key":"x","value":true}
+{"func":"update_config","out":{"x":1},"case":"invalid-json","row_config":"{","key":"x","value":1}
+{"func":"update_config","out":{"x":1},"case":"json-list","row_config":"[]","key":"x","value":1}
+{"func":"update_config","out":{"x":1},"case":"json-string","row_config":"\"str\"","key":"x","value":1}
+{"func":"update_config","out":{"model":"a","temperature":0.2},"case":"set-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"temperature","value":0.2}
+{"func":"update_config","out":{"model":"b","temperature":0.7},"case":"overwrite-model","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":"b"}
+{"func":"update_config","out":{"temperature":0.7},"case":"remove-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":null}
+{"func":"update_config","out":{"model":"a"},"case":"remove-absent","row_config":"{\"model\": \"a\"}","key":"missing","value":null}
+{"func":"update_config","out":{},"case":"missing-value-key","row_config":"{\"model\": \"a\"}","key":"model"}
+{"func":"update_config","out":{"a":1,"tags":[1,2,"x"]},"case":"set-array","row_config":"{\"a\": 1}","key":"tags","value":[1,2,"x"]}
+{"func":"update_config","out":{"a":1,"meta":{"b":{"c":2}}},"case":"set-object","row_config":"{\"a\": 1}","key":"meta","value":{"b":{"c":2}}}
+{"func":"update_config","out":{"model":""},"case":"set-empty-string","row_config":"{\"model\": \"a\"}","key":"model","value":""}
+{"func":"update_config","out":{"_branched_from":{"id":"s0"},"model":"b"},"case":"nested-marker","row_config":"{\"_branched_from\": {\"id\": \"s0\"}, \"model\": \"a\"}","key":"model","value":"b"}
+{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model')","case":"extract-plain","expression":"model_config","path":"$.model"}
+{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(sessions.model_config) THEN sessions.model_config ELSE json_object() END), '$.it''s')","case":"extract-quote-path","expression":"sessions.model_config","path":"$.it's"}
+{"func":"json_extract","out":"json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '')","case":"extract-empty-path","expression":"model_config","path":""}
+{"func":"select_ids_sql","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.model') IS NOT NULL ORDER BY started_at DESC","case":"ids-sql","key":"model"}
+{"func":"select_ids_sql","out":"SELECT id FROM sessions WHERE json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$.it''s') IS NOT NULL ORDER BY started_at DESC","case":"ids-sql-quote","key":"it's"}

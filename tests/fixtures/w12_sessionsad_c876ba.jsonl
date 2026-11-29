@@ -1,11 +1,11 @@
-{"func":"refusal","out":"not_found (not adoptable here (another identity or profile owns it))","out":"not_found (not adoptable here (another identity or profile owns it))","reason":"not_found","field":null,"detail":null}
-{"func":"refusal","out":"launch_credentials_unavailable (its saved model route is gone; open it once and pick a model)","out":"launch_credentials_unavailable (its saved model route is gone; open it once and pick a model)","reason":"launch_credentials_unavailable","field":"x","detail":"y"}
-{"func":"refusal","out":"boom (launch_dir: missing dir)","out":"boom (launch_dir: missing dir)","reason":"boom","field":"launch_dir","detail":"missing dir"}
-{"func":"refusal","out":"boom (refused by the gateway)","out":"boom (refused by the gateway)","reason":"boom","field":"launch_dir","detail":null}
-{"func":"refusal","out":"boom (refused by the gateway)","out":"boom (refused by the gateway)","reason":"boom","field":null,"detail":"something"}
-{"func":"refusal","out":" (refused by the gateway)","out":" (refused by the gateway)","reason":"","field":"","detail":""}
-{"func":"refusal","out":"not_found (not adoptable here (another identity or profile owns it))","out":"not_found (not adoptable here (another identity or profile owns it))","reason":"not_found","field":"launch_dir","detail":"gone"}
-{"func":"unreadable_store","out":"Error: /h/state.db is locked by another program. Close that program, then run this command again.","out":"Error: /h/state.db is locked by another program. Close that program, then run this command again.","kind":"lock","store":"/h/state.db","exc_text":"database is locked"}
-{"func":"unreadable_store","out":"Error: /h/state.db is from an older Hermes and has not been upgraded (no such table: sessions). Run `hermes sessions repair` to upgrade it (it makes a backup first), then run this command again.","out":"Error: /h/state.db is from an older Hermes and has not been upgraded (no such table: sessions). Run `hermes sessions repair` to upgrade it (it makes a backup first), then run this command again.","kind":"schema","store":"/h/state.db","exc_text":"no such table: sessions"}
-{"func":"unreadable_store","out":"Error: could not read /h/state.db (permission denied). Run `hermes sessions repair` to check it.","out":"Error: could not read /h/state.db (permission denied). Run `hermes sessions repair` to check it.","kind":"other","store":"/h/state.db","exc_text":"permission denied"}
-{"func":"unreadable_store","out":"Error: could not read C:/p/state.db (). Run `hermes sessions repair` to check it.","out":"Error: could not read C:/p/state.db (). Run `hermes sessions repair` to check it.","kind":"other","store":"C:/p/state.db","exc_text":""}
+{"func":"refusal","out":"not_found (not adoptable here (another identity or profile owns it))","reason":"not_found","field":null,"detail":null}
+{"func":"refusal","out":"launch_credentials_unavailable (its saved model route is gone; open it once and pick a model)","reason":"launch_credentials_unavailable","field":"x","detail":"y"}
+{"func":"refusal","out":"boom (launch_dir: missing dir)","reason":"boom","field":"launch_dir","detail":"missing dir"}
+{"func":"refusal","out":"boom (refused by the gateway)","reason":"boom","field":"launch_dir","detail":null}
+{"func":"refusal","out":"boom (refused by the gateway)","reason":"boom","field":null,"detail":"something"}
+{"func":"refusal","out":" (refused by the gateway)","reason":"","field":"","detail":""}
+{"func":"refusal","out":"not_found (not adoptable here (another identity or profile owns it))","reason":"not_found","field":"launch_dir","detail":"gone"}
+{"func":"unreadable_store","out":"Error: /h/state.db is locked by another program. Close that program, then run this command again.","kind":"lock","store":"/h/state.db","exc_text":"database is locked"}
+{"func":"unreadable_store","out":"Error: /h/state.db is from an older Hermes and has not been upgraded (no such table: sessions). Run `hermes sessions repair` to upgrade it (it makes a backup first), then run this command again.","kind":"schema","store":"/h/state.db","exc_text":"no such table: sessions"}
+{"func":"unreadable_store","out":"Error: could not read /h/state.db (permission denied). Run `hermes sessions repair` to check it.","kind":"other","store":"/h/state.db","exc_text":"permission denied"}
+{"func":"unreadable_store","out":"Error: could not read C:/p/state.db (). Run `hermes sessions repair` to check it.","kind":"other","store":"C:/p/state.db","exc_text":""}

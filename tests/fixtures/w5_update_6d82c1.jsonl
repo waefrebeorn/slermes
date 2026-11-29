@@ -1,21 +1,21 @@
-{"func":"version_key","out":[[0,3],[0,14],[0,7],[0,20260901]],"out":[[0,3],[0,14],[0,7],[0,20260901]],"version":"3.14.7+20260901"}
-{"func":"version_key","out":[[0,2],[0,53],[0,0],[0,3]],"out":[[0,2],[0,53],[0,0],[0,3]],"version":"2.53.0-3"}
-{"func":"version_key","out":[[0,10362]],"out":[[0,10362]],"version":"10362"}
-{"func":"version_key","out":[[1,"b"],[0,10679]],"out":[[1,"b"],[0,10679]],"version":"b10679"}
-{"func":"version_key","out":[[1,"v"],[0,1],[0,2],[0,0],[1,"rc"],[0,1]],"out":[[1,"v"],[0,1],[0,2],[0,0],[1,"rc"],[0,1]],"version":"v1.2.0-rc1"}
-{"func":"version_key","out":[],"out":[],"version":""}
-{"func":"minor_of","out":[2,53],"out":[2,53],"version":"2.53.0+3"}
-{"func":"minor_of","out":null,"out":null,"version":"10362"}
-{"func":"minor_of","out":[7,1],"out":[7,1],"version":"ffmpeg-7.1.2"}
-{"func":"minor_of","out":null,"out":null,"version":""}
-{"func":"best_in_minor","out":"1.2.10","out":"1.2.10","versions":["1.2.9","1.2.10","1.3.0"],"major":1,"minor":2}
-{"func":"best_in_minor","out":null,"out":null,"versions":["1.3.0","1.4.1"],"major":1,"minor":2}
-{"func":"resolve_best","out":{"name":"node","locked":"1.9.0","style":"semver","version":"2.0.0","per_target":{"win32-x64":"2.0.0","linux-x64":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"out":{"name":"node","locked":"1.9.0","style":"semver","version":"2.0.0","per_target":{"win32-x64":"2.0.0","linux-x64":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"node","latest":{"win32-x64":["2.0.0","1.9.0"],"linux-x64":["2.0.0","1.9.0"]},"locked":"1.9.0","style":"semver"}
-{"func":"resolve_best","out":{"name":"uv","locked":"1.0.0","style":"semver","version":null,"per_target":{},"reason":"no shared version","artifact_updates":{},"changed":false},"out":{"name":"uv","locked":"1.0.0","style":"semver","version":null,"per_target":{},"reason":"no shared version","artifact_updates":{},"changed":false},"name":"uv","latest":{"win32-x64":["1.0.0"],"linux-x64":["2.0.0"]},"locked":"1.0.0","style":"semver"}
-{"func":"resolve_best","out":{"name":"git","locked":"2.0.0","style":"semver","version":"3.0.0","per_target":{"linux-x64":"3.0.0"},"reason":"","artifact_updates":{},"changed":true},"out":{"name":"git","locked":"2.0.0","style":"semver","version":"3.0.0","per_target":{"linux-x64":"3.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"git","latest":{"win32-x64":[],"linux-x64":["3.0.0","2.0.0"]},"locked":"2.0.0","style":"semver"}
-{"func":"resolve_best","out":{"name":"x","locked":null,"style":"semver","version":null,"per_target":{},"reason":"no source","artifact_updates":{},"changed":false},"out":{"name":"x","locked":null,"style":"semver","version":null,"per_target":{},"reason":"no source","artifact_updates":{},"changed":false},"name":"x","latest":{"a":[]},"locked":null,"style":"semver"}
-{"func":"resolve_best","out":{"name":"node","locked":null,"style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"out":{"name":"node","locked":null,"style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"node","latest":{"a":["2.0.0"],"b":["2.0.0"]},"locked":null,"style":"semver"}
-{"func":"resolve_best","out":{"name":"node","locked":"2.0.0","style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":false},"out":{"name":"node","locked":"2.0.0","style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":false},"name":"node","latest":{"a":["2.0.0"],"b":["2.0.0"]},"locked":"2.0.0","style":"semver"}
-{"func":"resolve_best","out":{"name":"ffmpeg","locked":"7.0.9","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":true},"out":{"name":"ffmpeg","locked":"7.0.9","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":true},"name":"ffmpeg","latest":{"win32-x64":["7.1.2","7.1.1","7.0.9"],"linux-x64":["7.1.3","7.0.8"]},"locked":"7.0.9","style":"minor"}
-{"func":"resolve_best","out":{"name":"ffmpeg","locked":"1.2.3","style":"minor","version":null,"per_target":{},"reason":"no shared minor","artifact_updates":{},"changed":false},"out":{"name":"ffmpeg","locked":"1.2.3","style":"minor","version":null,"per_target":{},"reason":"no shared minor","artifact_updates":{},"changed":false},"name":"ffmpeg","latest":{"a":["1.2.3"],"b":["1.3.4"]},"locked":"1.2.3","style":"minor"}
-{"func":"resolve_best","out":{"name":"ffmpeg","locked":"7.1.0","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":false},"out":{"name":"ffmpeg","locked":"7.1.0","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":false},"name":"ffmpeg","latest":{"win32-x64":["7.1.2"],"linux-x64":["7.1.3"]},"locked":"7.1.0","style":"minor"}
+{"func":"version_key","out":[[0,3],[0,14],[0,7],[0,20260901]],"version":"3.14.7+20260901"}
+{"func":"version_key","out":[[0,2],[0,53],[0,0],[0,3]],"version":"2.53.0-3"}
+{"func":"version_key","out":[[0,10362]],"version":"10362"}
+{"func":"version_key","out":[[1,"b"],[0,10679]],"version":"b10679"}
+{"func":"version_key","out":[[1,"v"],[0,1],[0,2],[0,0],[1,"rc"],[0,1]],"version":"v1.2.0-rc1"}
+{"func":"version_key","out":[],"version":""}
+{"func":"minor_of","out":[2,53],"version":"2.53.0+3"}
+{"func":"minor_of","out":null,"version":"10362"}
+{"func":"minor_of","out":[7,1],"version":"ffmpeg-7.1.2"}
+{"func":"minor_of","out":null,"version":""}
+{"func":"best_in_minor","out":"1.2.10","versions":["1.2.9","1.2.10","1.3.0"],"major":1,"minor":2}
+{"func":"best_in_minor","out":null,"versions":["1.3.0","1.4.1"],"major":1,"minor":2}
+{"func":"resolve_best","out":{"name":"node","locked":"1.9.0","style":"semver","version":"2.0.0","per_target":{"win32-x64":"2.0.0","linux-x64":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"node","latest":{"win32-x64":["2.0.0","1.9.0"],"linux-x64":["2.0.0","1.9.0"]},"locked":"1.9.0","style":"semver"}
+{"func":"resolve_best","out":{"name":"uv","locked":"1.0.0","style":"semver","version":null,"per_target":{},"reason":"no shared version","artifact_updates":{},"changed":false},"name":"uv","latest":{"win32-x64":["1.0.0"],"linux-x64":["2.0.0"]},"locked":"1.0.0","style":"semver"}
+{"func":"resolve_best","out":{"name":"git","locked":"2.0.0","style":"semver","version":"3.0.0","per_target":{"linux-x64":"3.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"git","latest":{"win32-x64":[],"linux-x64":["3.0.0","2.0.0"]},"locked":"2.0.0","style":"semver"}
+{"func":"resolve_best","out":{"name":"x","locked":null,"style":"semver","version":null,"per_target":{},"reason":"no source","artifact_updates":{},"changed":false},"name":"x","latest":{"a":[]},"locked":null,"style":"semver"}
+{"func":"resolve_best","out":{"name":"node","locked":null,"style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":true},"name":"node","latest":{"a":["2.0.0"],"b":["2.0.0"]},"locked":null,"style":"semver"}
+{"func":"resolve_best","out":{"name":"node","locked":"2.0.0","style":"semver","version":"2.0.0","per_target":{"a":"2.0.0","b":"2.0.0"},"reason":"","artifact_updates":{},"changed":false},"name":"node","latest":{"a":["2.0.0"],"b":["2.0.0"]},"locked":"2.0.0","style":"semver"}
+{"func":"resolve_best","out":{"name":"ffmpeg","locked":"7.0.9","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":true},"name":"ffmpeg","latest":{"win32-x64":["7.1.2","7.1.1","7.0.9"],"linux-x64":["7.1.3","7.0.8"]},"locked":"7.0.9","style":"minor"}
+{"func":"resolve_best","out":{"name":"ffmpeg","locked":"1.2.3","style":"minor","version":null,"per_target":{},"reason":"no shared minor","artifact_updates":{},"changed":false},"name":"ffmpeg","latest":{"a":["1.2.3"],"b":["1.3.4"]},"locked":"1.2.3","style":"minor"}
+{"func":"resolve_best","out":{"name":"ffmpeg","locked":"7.1.0","style":"minor","version":"7.1","per_target":{"win32-x64":"7.1.2","linux-x64":"7.1.3"},"reason":"","artifact_updates":{},"changed":false},"name":"ffmpeg","latest":{"win32-x64":["7.1.2"],"linux-x64":["7.1.3"]},"locked":"7.1.0","style":"minor"}

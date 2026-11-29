@@ -1,43 +1,43 @@
-{"func":"short_url","out":"example.com/path","out":"example.com/path","case":"https","url":"https://example.com/path/"}
-{"func":"short_url","out":"host:8000","out":"host:8000","case":"http","url":"http://host:8000/"}
-{"func":"short_url","out":"a/b","out":"a/b","case":"both","url":"https://a/https://b"}
-{"func":"short_url","out":"example.com","out":"example.com","case":"plain","url":"example.com/"}
-{"func":"short_url","out":"x/y","out":"x/y","case":"multi","url":"https://x/http://y//"}
-{"func":"effort","out":"","out":"","case":"missing","cfg":{}}
-{"func":"effort","out":"","out":"","case":"none","cfg":{"reasoning_effort":null}}
-{"func":"effort","out":"none","out":"none","case":"false","cfg":{"reasoning_effort":false}}
-{"func":"effort","out":"high","out":"high","case":"upper","cfg":{"reasoning_effort":" HIGH "}}
-{"func":"effort","out":"minimal","out":"minimal","case":"text","cfg":{"reasoning_effort":"minimal"}}
-{"func":"effort","out":"","out":"","case":"num","cfg":{"reasoning_effort":0}}
-{"func":"format_aux","out":"auto","out":"auto","case":"not-dict","cfg":null}
-{"func":"format_aux","out":"auto","out":"auto","case":"empty","cfg":{}}
-{"func":"format_aux","out":"auto · m","out":"auto · m","case":"auto","cfg":{"provider":"auto","model":"m"}}
-{"func":"format_aux","out":"custom (x.io/v1) · m · high","out":"custom (x.io/v1) · m · high","case":"custom","cfg":{"base_url":"https://x.io/v1/","provider":"x","model":"m","reasoning_effort":"high"}}
-{"func":"format_aux","out":"openai · gpt","out":"openai · gpt","case":"prov-model","cfg":{"provider":"openai","model":"gpt"}}
-{"func":"format_aux","out":"openai","out":"openai","case":"prov-only","cfg":{"provider":"openai"}}
-{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"missing","cfg":{}}
-{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"null","cfg":null}
-{"func":"delegation_cfg","out":{"provider":"p","model":"m","base_url":"u","api_key":"k","reasoning_effort":""},"out":{"provider":"p","model":"m","base_url":"u","api_key":"k","reasoning_effort":""},"case":"basic","cfg":{"delegation":{"provider":"p","model":"m","base_url":"u","api_key":"k"}}}
-{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"defaults","cfg":{"delegation":{}}}
-{"func":"delegation_cfg","out":{"provider":"p","model":"","base_url":"","api_key":"","reasoning_effort":false},"out":{"provider":"p","model":"","base_url":"","api_key":"","reasoning_effort":false},"case":"effort","cfg":{"delegation":{"reasoning_effort":false,"provider":"  p  "}}}
-{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"non-dict","cfg":{"delegation":"x"}}
-{"func":"auto_name","out":"Local (localhost:11434)","out":"Local (localhost:11434)","case":"local","url":"http://localhost:11434"}
-{"func":"auto_name","out":"Local (127.0.0.1:8080)","out":"Local (127.0.0.1:8080)","case":"ip","url":"https://127.0.0.1:8080/v1"}
-{"func":"auto_name","out":"RunPod (abc.runpod.io)","out":"RunPod (abc.runpod.io)","case":"runpod","url":"https://abc.runpod.io/v1"}
-{"func":"auto_name","out":"Example.com","out":"Example.com","case":"capital","url":"https://example.com/v1/"}
-{"func":"auto_name","out":"Host","out":"Host","case":"path","url":"https://host/api/v1/"}
-{"func":"auto_name","out":"RunPod (RunPod.io)","out":"RunPod (RunPod.io)","case":"upper","url":"https://RunPod.io"}
-{"func":"api_key_value","out":"${MY_KEY}","out":"${MY_KEY}","case":"ref","info":{"api_key_ref":"${MY_KEY}"},"resolved":"literal"}
-{"func":"api_key_value","out":"${TOKEN}","out":"${TOKEN}","case":"keyenv","info":{"key_env":"TOKEN"},"resolved":""}
-{"func":"api_key_value","out":"","out":"","case":"keyenv-with-key","info":{"key_env":"TOKEN","api_key":"real"},"resolved":""}
-{"func":"api_key_value","out":"sk-abc","out":"sk-abc","case":"resolved","info":{},"resolved":"  sk-abc  "}
-{"func":"api_key_value","out":"","out":"","case":"none","info":{},"resolved":null}
-{"func":"api_key_value","out":"${R}","out":"${R}","case":"ref-wins","info":{"api_key_ref":" ${R} ","key_env":"E"},"resolved":"z"}
-{"func":"base_url_value","out":"${URL}","out":"${URL}","case":"ref","info":{"base_url_ref":"${URL}"},"resolved":"http://x"}
-{"func":"base_url_value","out":"http://x","out":"http://x","case":"resolved","info":{},"resolved":"  http://x  "}
-{"func":"base_url_value","out":"","out":"","case":"empty","info":{},"resolved":null}
-{"func":"base_url_value","out":"${U}","out":"${U}","case":"ref-wins","info":{"base_url_ref":"${U}"},"resolved":"http://y"}
-{"func":"stepfun","out":"china","out":"china","case":"china","url":"https://api.stepfun.com/v1"}
-{"func":"stepfun","out":"china","out":"china","case":"upper","url":" HTTPS://API.STEPFUN.COM "}
-{"func":"stepfun","out":"china","out":"china","case":"intl","url":"https://api.stepfun.com.cn"}
-{"func":"stepfun","out":"international","out":"international","case":"other","url":"https://x.com"}
+{"func":"short_url","out":"example.com/path","case":"https","url":"https://example.com/path/"}
+{"func":"short_url","out":"host:8000","case":"http","url":"http://host:8000/"}
+{"func":"short_url","out":"a/b","case":"both","url":"https://a/https://b"}
+{"func":"short_url","out":"example.com","case":"plain","url":"example.com/"}
+{"func":"short_url","out":"x/y","case":"multi","url":"https://x/http://y//"}
+{"func":"effort","out":"","case":"missing","cfg":{}}
+{"func":"effort","out":"","case":"none","cfg":{"reasoning_effort":null}}
+{"func":"effort","out":"none","case":"false","cfg":{"reasoning_effort":false}}
+{"func":"effort","out":"high","case":"upper","cfg":{"reasoning_effort":" HIGH "}}
+{"func":"effort","out":"minimal","case":"text","cfg":{"reasoning_effort":"minimal"}}
+{"func":"effort","out":"","case":"num","cfg":{"reasoning_effort":0}}
+{"func":"format_aux","out":"auto","case":"not-dict","cfg":null}
+{"func":"format_aux","out":"auto","case":"empty","cfg":{}}
+{"func":"format_aux","out":"auto · m","case":"auto","cfg":{"provider":"auto","model":"m"}}
+{"func":"format_aux","out":"custom (x.io/v1) · m · high","case":"custom","cfg":{"base_url":"https://x.io/v1/","provider":"x","model":"m","reasoning_effort":"high"}}
+{"func":"format_aux","out":"openai · gpt","case":"prov-model","cfg":{"provider":"openai","model":"gpt"}}
+{"func":"format_aux","out":"openai","case":"prov-only","cfg":{"provider":"openai"}}
+{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"missing","cfg":{}}
+{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"null","cfg":null}
+{"func":"delegation_cfg","out":{"provider":"p","model":"m","base_url":"u","api_key":"k","reasoning_effort":""},"case":"basic","cfg":{"delegation":{"provider":"p","model":"m","base_url":"u","api_key":"k"}}}
+{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"defaults","cfg":{"delegation":{}}}
+{"func":"delegation_cfg","out":{"provider":"p","model":"","base_url":"","api_key":"","reasoning_effort":false},"case":"effort","cfg":{"delegation":{"reasoning_effort":false,"provider":"  p  "}}}
+{"func":"delegation_cfg","out":{"provider":"","model":"","base_url":"","api_key":"","reasoning_effort":""},"case":"non-dict","cfg":{"delegation":"x"}}
+{"func":"auto_name","out":"Local (localhost:11434)","case":"local","url":"http://localhost:11434"}
+{"func":"auto_name","out":"Local (127.0.0.1:8080)","case":"ip","url":"https://127.0.0.1:8080/v1"}
+{"func":"auto_name","out":"RunPod (abc.runpod.io)","case":"runpod","url":"https://abc.runpod.io/v1"}
+{"func":"auto_name","out":"Example.com","case":"capital","url":"https://example.com/v1/"}
+{"func":"auto_name","out":"Host","case":"path","url":"https://host/api/v1/"}
+{"func":"auto_name","out":"RunPod (RunPod.io)","case":"upper","url":"https://RunPod.io"}
+{"func":"api_key_value","out":"${MY_KEY}","case":"ref","info":{"api_key_ref":"${MY_KEY}"},"resolved":"literal"}
+{"func":"api_key_value","out":"${TOKEN}","case":"keyenv","info":{"key_env":"TOKEN"},"resolved":""}
+{"func":"api_key_value","out":"","case":"keyenv-with-key","info":{"key_env":"TOKEN","api_key":"real"},"resolved":""}
+{"func":"api_key_value","out":"sk-abc","case":"resolved","info":{},"resolved":"  sk-abc  "}
+{"func":"api_key_value","out":"","case":"none","info":{},"resolved":null}
+{"func":"api_key_value","out":"${R}","case":"ref-wins","info":{"api_key_ref":" ${R} ","key_env":"E"},"resolved":"z"}
+{"func":"base_url_value","out":"${URL}","case":"ref","info":{"base_url_ref":"${URL}"},"resolved":"http://x"}
+{"func":"base_url_value","out":"http://x","case":"resolved","info":{},"resolved":"  http://x  "}
+{"func":"base_url_value","out":"","case":"empty","info":{},"resolved":null}
+{"func":"base_url_value","out":"${U}","case":"ref-wins","info":{"base_url_ref":"${U}"},"resolved":"http://y"}
+{"func":"stepfun","out":"china","case":"china","url":"https://api.stepfun.com/v1"}
+{"func":"stepfun","out":"china","case":"upper","url":" HTTPS://API.STEPFUN.COM "}
+{"func":"stepfun","out":"china","case":"intl","url":"https://api.stepfun.com.cn"}
+{"func":"stepfun","out":"international","case":"other","url":"https://x.com"}

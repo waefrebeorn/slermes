@@ -1,16 +1,16 @@
-{"func":"squash","out":"hello world","out":"hello world","case":1,"text":"hello world"}
-{"func":"squash","out":"a b c d","out":"a b c d","case":2,"text":"  a\t b\n\n c \r d  "}
-{"func":"squash","out":"abcdefghi…","out":"abcdefghi…","case":3,"text":"abcdefghijklmnopqrstuvwxyz","limit":10}
-{"func":"squash","out":"","out":"","case":4,"text":"","limit":5}
-{"func":"squash","out":"one two","out":"one two","case":5,"text":"one   two","limit":200}
-{"func":"squash","out":"123456789","out":"123456789","case":6,"text":"123456789","limit":9}
-{"func":"undo","out":"plain string","out":"plain string","case":7,"content":"plain string"}
-{"func":"undo","out":"first\nsecond","out":"first\nsecond","case":8,"content":[{"type":"text","text":"first"},{"type":"image","text":"ignored"},{"type":"text","text":"second"}]}
-{"func":"undo","out":"kept","out":"kept","case":9,"content":[{"type":"text","text":""},{"type":"text","text":"kept"}]}
-{"func":"undo","out":"","out":"","case":10,"content":42}
-{"func":"undo","out":"","out":"","case":11,"content":[]}
-{"func":"title","out":"tip-9","out":"tip-9","case":12,"session_id":"sid-1","tip":"tip-9"}
-{"func":"title","out":"sid-2","out":"sid-2","case":13,"session_id":"sid-2","tip":null}
-{"func":"title","out":"sid-3","out":"sid-3","case":14,"session_id":"sid-3","tip":"","db":true}
-{"func":"title","out":"sid-4","out":"sid-4","case":15,"session_id":"sid-4","tip":"tip-x","db":false}
-{"func":"title","out":"","out":"","case":16,"session_id":"","tip":"tip-y"}
+{"func":"squash","out":"hello world","case":1,"text":"hello world"}
+{"func":"squash","out":"a b c d","case":2,"text":"  a\t b\n\n c \r d  "}
+{"func":"squash","out":"abcdefghi…","case":3,"text":"abcdefghijklmnopqrstuvwxyz","limit":10}
+{"func":"squash","out":"","case":4,"text":"","limit":5}
+{"func":"squash","out":"one two","case":5,"text":"one   two","limit":200}
+{"func":"squash","out":"123456789","case":6,"text":"123456789","limit":9}
+{"func":"undo","out":"plain string","case":7,"content":"plain string"}
+{"func":"undo","out":"first\nsecond","case":8,"content":[{"type":"text","text":"first"},{"type":"image","text":"ignored"},{"type":"text","text":"second"}]}
+{"func":"undo","out":"kept","case":9,"content":[{"type":"text","text":""},{"type":"text","text":"kept"}]}
+{"func":"undo","out":"","case":10,"content":42}
+{"func":"undo","out":"","case":11,"content":[]}
+{"func":"title","out":"tip-9","case":12,"session_id":"sid-1","tip":"tip-9"}
+{"func":"title","out":"sid-2","case":13,"session_id":"sid-2","tip":null}
+{"func":"title","out":"sid-3","case":14,"session_id":"sid-3","tip":"","db":true}
+{"func":"title","out":"sid-4","case":15,"session_id":"sid-4","tip":"tip-x","db":false}
+{"func":"title","out":"","case":16,"session_id":"","tip":"tip-y"}

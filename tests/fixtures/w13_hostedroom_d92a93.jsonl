@@ -1,25 +1,25 @@
-{"func":"routed_event_id","out":"droute:evt-123","out":"droute:evt-123","case":"re1","id":"evt-123"}
-{"func":"routed_event_id","out":"droute:","out":"droute:","case":"re2","id":""}
-{"func":"routed_event_id","out":"droute:a:b:c","out":"droute:a:b:c","case":"re3","id":"a:b:c"}
-{"func":"continue_count","out":1,"out":1,"case":"cc1","id":"d1","events":[{"kind":"room.continued","payload":{"discussion_event_id":"d1"}},{"kind":"message.user","payload":{}},{"kind":"room.continued","payload":{"discussion_event_id":"d2"}}]}
-{"func":"continue_count","out":0,"out":0,"case":"cc2","id":"d1","events":[]}
-{"func":"continue_count","out":2,"out":2,"case":"cc3","id":"d1","events":[{"kind":"room.continued","payload":{"discussion_event_id":"d1"}},{"kind":"room.continued","payload":{"discussion_event_id":"d1"}}]}
-{"func":"continue_count","out":0,"out":0,"case":"cc4","id":"d1","events":[{"kind":"room.activity","payload":{"discussion_event_id":"d1"}}]}
-{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a","b"],"everyone":false,"fallback":false},"out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a","b"],"everyone":false,"fallback":false},"case":"rp1","discussion_event_id":"d1","thread_id":"t1","member_ids":["a","b"]}
-{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":true},"out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":true},"case":"rp2","discussion_event_id":"d1","thread_id":"t1","member_ids":null}
-{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":false},"out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":false},"case":"rp3","discussion_event_id":"d1","thread_id":"t1","member_ids":[]}
-{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a"],"everyone":false,"fallback":false},"out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a"],"everyone":false,"fallback":false},"case":"rp4","discussion_event_id":"d1","thread_id":"t1","member_ids":["a"]}
-{"func":"one_line","out":"hello world from C","out":"hello world from C","case":"ol1","text":"  hello   world\tfrom\nC  "}
-{"func":"one_line","out":"","out":"","case":"ol2","text":""}
-{"func":"one_line","out":"","out":"","case":"ol3","text":null}
-{"func":"one_line","out":"leading and trailing","out":"leading and trailing","case":"ol4","text":"   leading and trailing   "}
-{"func":"parse_router_answer","out":["m1","m2"],"out":["m1","m2"],"case":"pa1","text":"{\"members\":[\"@Alice\",\"bob\"]}","handles":{"alice":"m1","bob":"m2"}}
-{"func":"parse_router_answer","out":[],"out":[],"case":"pa2","text":"{\"members\":\"everyone\"}","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":["m1"],"out":["m1"],"case":"pa3","text":"```json\n{\"members\":[\"@Alice\"]}\n```","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa4","text":"{\"members\":[\"@Alice\",\"@alice\"]}","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa5","text":"{\"members\":[\"nobody\"]}","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa6","text":"not json","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa7","text":"{\"members\":[]}","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa8","text":"{\"members\":123}","handles":{"alice":"m1"}}
-{"func":"parse_router_answer","out":["m9"],"out":["m9"],"case":"pa9","text":"{\"members\":[\"@BOB\"]}","handles":{"bob":"m9"}}
-{"func":"parse_router_answer","out":null,"out":null,"case":"pa10","text":"{\"members\":[\"alice\"],\"extra\":1}","handles":{"alice":"m1"}}
+{"func":"routed_event_id","out":"droute:evt-123","case":"re1","id":"evt-123"}
+{"func":"routed_event_id","out":"droute:","case":"re2","id":""}
+{"func":"routed_event_id","out":"droute:a:b:c","case":"re3","id":"a:b:c"}
+{"func":"continue_count","out":1,"case":"cc1","id":"d1","events":[{"kind":"room.continued","payload":{"discussion_event_id":"d1"}},{"kind":"message.user","payload":{}},{"kind":"room.continued","payload":{"discussion_event_id":"d2"}}]}
+{"func":"continue_count","out":0,"case":"cc2","id":"d1","events":[]}
+{"func":"continue_count","out":2,"case":"cc3","id":"d1","events":[{"kind":"room.continued","payload":{"discussion_event_id":"d1"}},{"kind":"room.continued","payload":{"discussion_event_id":"d1"}}]}
+{"func":"continue_count","out":0,"case":"cc4","id":"d1","events":[{"kind":"room.activity","payload":{"discussion_event_id":"d1"}}]}
+{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a","b"],"everyone":false,"fallback":false},"case":"rp1","discussion_event_id":"d1","thread_id":"t1","member_ids":["a","b"]}
+{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":true},"case":"rp2","discussion_event_id":"d1","thread_id":"t1","member_ids":null}
+{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":[],"everyone":true,"fallback":false},"case":"rp3","discussion_event_id":"d1","thread_id":"t1","member_ids":[]}
+{"func":"routed_payload","out":{"discussion_event_id":"d1","thread_id":"t1","member_ids":["a"],"everyone":false,"fallback":false},"case":"rp4","discussion_event_id":"d1","thread_id":"t1","member_ids":["a"]}
+{"func":"one_line","out":"hello world from C","case":"ol1","text":"  hello   world\tfrom\nC  "}
+{"func":"one_line","out":"","case":"ol2","text":""}
+{"func":"one_line","out":"","case":"ol3","text":null}
+{"func":"one_line","out":"leading and trailing","case":"ol4","text":"   leading and trailing   "}
+{"func":"parse_router_answer","out":["m1","m2"],"case":"pa1","text":"{\"members\":[\"@Alice\",\"bob\"]}","handles":{"alice":"m1","bob":"m2"}}
+{"func":"parse_router_answer","out":[],"case":"pa2","text":"{\"members\":\"everyone\"}","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":["m1"],"case":"pa3","text":"```json\n{\"members\":[\"@Alice\"]}\n```","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":null,"case":"pa4","text":"{\"members\":[\"@Alice\",\"@alice\"]}","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":null,"case":"pa5","text":"{\"members\":[\"nobody\"]}","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":null,"case":"pa6","text":"not json","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":null,"case":"pa7","text":"{\"members\":[]}","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":null,"case":"pa8","text":"{\"members\":123}","handles":{"alice":"m1"}}
+{"func":"parse_router_answer","out":["m9"],"case":"pa9","text":"{\"members\":[\"@BOB\"]}","handles":{"bob":"m9"}}
+{"func":"parse_router_answer","out":null,"case":"pa10","text":"{\"members\":[\"alice\"],\"extra\":1}","handles":{"alice":"m1"}}

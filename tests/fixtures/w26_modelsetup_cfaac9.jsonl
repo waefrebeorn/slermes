@@ -1,27 +1,27 @@
-{"func":"mode_label","out":"OpenAI-style","out":"OpenAI-style","case":"chat-completions","mode":"chat_completions"}
-{"func":"mode_label","out":"Anthropic-style","out":"Anthropic-style","case":"anthropic-messages","mode":"anthropic_messages"}
-{"func":"mode_label","out":"Anthropic-style","out":"Anthropic-style","case":"empty","mode":""}
-{"func":"mode_label","out":"Anthropic-style","out":"Anthropic-style","case":"unknown","mode":"responses"}
-{"func":"mode_label","out":"Anthropic-style","out":"Anthropic-style","case":"null","mode":null}
-{"func":"current","out":{"base_url":"https://x.openai.azure.com/openai/v1","api_mode":"chat_completions","auth_mode":"entra_id","entra":{"scope":"https://ai.azure.com/.default"},"api_key":"KEY1234567890"},"out":{"base_url":"https://x.openai.azure.com/openai/v1","api_mode":"chat_completions","auth_mode":"entra_id","entra":{"scope":"https://ai.azure.com/.default"},"api_key":"KEY1234567890"},"case":"entra-settings","env_key":"KEY1234567890","config":{"model":{"provider":"azure-foundry","base_url":"https://x.openai.azure.com/openai/v1","api_mode":"chat_completions","auth_mode":" Entra_ID ","entra":{"scope":"https://ai.azure.com/.default"}}}}
-{"func":"current","out":{"base_url":"https://x/","api_mode":"anthro","auth_mode":"api_key","entra":{},"api_key":""},"out":{"base_url":"https://x/","api_mode":"anthro","auth_mode":"api_key","entra":{},"api_key":""},"case":"no-api-key","env_key":null,"config":{"model":{"provider":"azure-foundry","base_url":"https://x/","api_mode":"anthro"}}}
-{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"case":"other-provider","env_key":null,"config":{"model":{"provider":"openai","base_url":"https://api.openai.com/v1"}}}
-{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"model-not-a-mapping","env_key":"k","config":{"model":"azure-foundry"}}
-{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"entra-not-a-mapping","env_key":"k","config":{"model":{"provider":"azure-foundry","auth_mode":null,"entra":"notadict"}}}
-{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"blank-auth-mode","env_key":"k","config":{"model":{"provider":"azure-foundry","auth_mode":"   ","entra":{}}}}
-{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"case":"empty-config","env_key":null,"config":{}}
-{"func":"pick_model","out":"gpt-5.4","out":"gpt-5.4","case":"manual-entry","models":[],"current":"cur","answer":"gpt-5.4"}
-{"func":"pick_model","out":null,"out":null,"case":"cancelled","models":[],"current":"cur","answer":null}
-{"func":"pick_model","out":"cur","out":"cur","case":"empty-keeps-current","models":[],"current":"cur","answer":""}
-{"func":"pick_model","out":"b","out":"b","case":"pick-by-number","models":["a","b","c"],"current":"","answer":"2"}
-{"func":"pick_model","out":"cur","out":"cur","case":"default-current","models":["a"],"current":"cur","answer":""}
-{"func":"pick_model","out":"5","out":"5","case":"out-of-range-number","models":["a","b"],"current":"cur","answer":"5"}
-{"func":"pick_model","out":"b","out":"b","case":"typed-name-with-models","models":["a","b"],"current":"cur","answer":"b"}
-{"func":"pick_model","out":null,"out":null,"case":"cancelled-with-models","models":["a"],"current":"cur","answer":null}
-{"func":"transport","out":["chat_completions",["m1","m2"]],"out":["chat_completions",["m1","m2"]],"case":"detected","detected":{"api_mode":"chat_completions","models":["m1","m2"],"reason":"GET /models"},"current_api_mode":"","answer":null}
-{"func":"transport","out":["anthropic_messages",[]],"out":["anthropic_messages",[]],"case":"manual-anthropic","detected":{"api_mode":"","models":[],"reason":"no /models"},"current_api_mode":"","answer":"2"}
-{"func":"transport","out":["anthropic_messages",[]],"out":["anthropic_messages",[]],"case":"default-anthropic","detected":{"api_mode":"","models":[],"reason":"no /models"},"current_api_mode":"anthropic_messages","answer":""}
-{"func":"transport","out":["chat_completions",["m1"]],"out":["chat_completions",["m1"]],"case":"default-chat","detected":{"api_mode":"","models":["m1"],"reason":"probe failed"},"current_api_mode":"chat_completions","answer":""}
-{"func":"transport","out":null,"out":null,"case":"cancelled","detected":{"api_mode":"","models":[],"reason":"probe failed"},"current_api_mode":"","answer":null}
-{"func":"transport","out":["chat_completions",[]],"out":["chat_completions",[]],"case":"manual-chat","detected":{"api_mode":"","models":[],"reason":""},"current_api_mode":"anthropic_messages","answer":"1"}
-{"func":"constants","out":{"provider":"azure-foundry","api_key_env":"AZURE_FOUNDRY_API_KEY","api_modes":["chat_completions","anthropic_messages"],"auth_modes":["api_key","entra_id"],"http_prefix":["http://","https://"],"pick_limit":30},"out":{"provider":"azure-foundry","api_key_env":"AZURE_FOUNDRY_API_KEY","api_modes":["chat_completions","anthropic_messages"],"auth_modes":["api_key","entra_id"],"http_prefix":["http://","https://"],"pick_limit":30},"case":"values"}
+{"func":"mode_label","out":"OpenAI-style","case":"chat-completions","mode":"chat_completions"}
+{"func":"mode_label","out":"Anthropic-style","case":"anthropic-messages","mode":"anthropic_messages"}
+{"func":"mode_label","out":"Anthropic-style","case":"empty","mode":""}
+{"func":"mode_label","out":"Anthropic-style","case":"unknown","mode":"responses"}
+{"func":"mode_label","out":"Anthropic-style","case":"null","mode":null}
+{"func":"current","out":{"base_url":"https://x.openai.azure.com/openai/v1","api_mode":"chat_completions","auth_mode":"entra_id","entra":{"scope":"https://ai.azure.com/.default"},"api_key":"KEY1234567890"},"case":"entra-settings","env_key":"KEY1234567890","config":{"model":{"provider":"azure-foundry","base_url":"https://x.openai.azure.com/openai/v1","api_mode":"chat_completions","auth_mode":" Entra_ID ","entra":{"scope":"https://ai.azure.com/.default"}}}}
+{"func":"current","out":{"base_url":"https://x/","api_mode":"anthro","auth_mode":"api_key","entra":{},"api_key":""},"case":"no-api-key","env_key":null,"config":{"model":{"provider":"azure-foundry","base_url":"https://x/","api_mode":"anthro"}}}
+{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"case":"other-provider","env_key":null,"config":{"model":{"provider":"openai","base_url":"https://api.openai.com/v1"}}}
+{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"model-not-a-mapping","env_key":"k","config":{"model":"azure-foundry"}}
+{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"entra-not-a-mapping","env_key":"k","config":{"model":{"provider":"azure-foundry","auth_mode":null,"entra":"notadict"}}}
+{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":"k"},"case":"blank-auth-mode","env_key":"k","config":{"model":{"provider":"azure-foundry","auth_mode":"   ","entra":{}}}}
+{"func":"current","out":{"base_url":"","api_mode":"","auth_mode":"api_key","entra":{},"api_key":""},"case":"empty-config","env_key":null,"config":{}}
+{"func":"pick_model","out":"gpt-5.4","case":"manual-entry","models":[],"current":"cur","answer":"gpt-5.4"}
+{"func":"pick_model","out":null,"case":"cancelled","models":[],"current":"cur","answer":null}
+{"func":"pick_model","out":"cur","case":"empty-keeps-current","models":[],"current":"cur","answer":""}
+{"func":"pick_model","out":"b","case":"pick-by-number","models":["a","b","c"],"current":"","answer":"2"}
+{"func":"pick_model","out":"cur","case":"default-current","models":["a"],"current":"cur","answer":""}
+{"func":"pick_model","out":"5","case":"out-of-range-number","models":["a","b"],"current":"cur","answer":"5"}
+{"func":"pick_model","out":"b","case":"typed-name-with-models","models":["a","b"],"current":"cur","answer":"b"}
+{"func":"pick_model","out":null,"case":"cancelled-with-models","models":["a"],"current":"cur","answer":null}
+{"func":"transport","out":["chat_completions",["m1","m2"]],"case":"detected","detected":{"api_mode":"chat_completions","models":["m1","m2"],"reason":"GET /models"},"current_api_mode":"","answer":null}
+{"func":"transport","out":["anthropic_messages",[]],"case":"manual-anthropic","detected":{"api_mode":"","models":[],"reason":"no /models"},"current_api_mode":"","answer":"2"}
+{"func":"transport","out":["anthropic_messages",[]],"case":"default-anthropic","detected":{"api_mode":"","models":[],"reason":"no /models"},"current_api_mode":"anthropic_messages","answer":""}
+{"func":"transport","out":["chat_completions",["m1"]],"case":"default-chat","detected":{"api_mode":"","models":["m1"],"reason":"probe failed"},"current_api_mode":"chat_completions","answer":""}
+{"func":"transport","out":null,"case":"cancelled","detected":{"api_mode":"","models":[],"reason":"probe failed"},"current_api_mode":"","answer":null}
+{"func":"transport","out":["chat_completions",[]],"case":"manual-chat","detected":{"api_mode":"","models":[],"reason":""},"current_api_mode":"anthropic_messages","answer":"1"}
+{"func":"constants","out":{"provider":"azure-foundry","api_key_env":"AZURE_FOUNDRY_API_KEY","api_modes":["chat_completions","anthropic_messages"],"auth_modes":["api_key","entra_id"],"http_prefix":["http://","https://"],"pick_limit":30},"case":"values"}

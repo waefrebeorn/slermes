@@ -1,16 +1,16 @@
-{"func":"take_report_path","out":{"value":"/tmp/report.json","remaining":{"OTHER":"x"}},"out":{"value":"/tmp/report.json","remaining":{"OTHER":"x"}},"environ":{"HERMES_QUIET_TURN_REPORT_FILE":"/tmp/report.json","OTHER":"x"},"case":"pop present key"}
-{"func":"take_report_path","out":{"value":null,"remaining":{"OTHER":"x"}},"out":{"value":null,"remaining":{"OTHER":"x"}},"environ":{"OTHER":"x"},"case":"key absent"}
-{"func":"take_report_path","out":{"value":null,"remaining":{}},"out":{"value":null,"remaining":{}},"environ":{"HERMES_QUIET_TURN_REPORT_FILE":""},"case":"empty value becomes null"}
-{"func":"take_report_path","out":{"value":null,"remaining":{}},"out":{"value":null,"remaining":{}},"environ":{},"case":"empty environ"}
-{"func":"take_report_path","out":{"value":"r","remaining":{"A":"1","B":"2"}},"out":{"value":"r","remaining":{"A":"1","B":"2"}},"environ":{"A":"1","HERMES_QUIET_TURN_REPORT_FILE":"r","B":"2"},"case":"extra keys preserved"}
-{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=0","out":"\n[kanban-worker-exit] rc=0","code":"0","case":"zero exit"}
-{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=1","out":"\n[kanban-worker-exit] rc=1","code":"1","case":"one exit"}
-{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=75","out":"\n[kanban-worker-exit] rc=75","code":"75","case":"rate limit exit"}
-{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=-1","out":"\n[kanban-worker-exit] rc=-1","code":"-1","case":"negative exit"}
-{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=123456789","out":"\n[kanban-worker-exit] rc=123456789","code":"123456789","case":"large exit"}
-{"func":"diagnostic_muted","out":false,"out":false,"events":[],"warnings_enabled":false,"case":"no events"}
-{"func":"diagnostic_muted","out":true,"out":true,"events":[{"diagnostic":true}],"warnings_enabled":false,"case":"diagnostic and warnings on"}
-{"func":"diagnostic_muted","out":false,"out":false,"events":[{"diagnostic":true}],"warnings_enabled":true,"case":"diagnostic but warnings off"}
-{"func":"diagnostic_muted","out":false,"out":false,"events":[{"diagnostic":false}],"warnings_enabled":false,"case":"non diagnostic event"}
-{"func":"diagnostic_muted","out":true,"out":true,"events":["x",5],"warnings_enabled":false,"case":"only non dict events"}
-{"func":"diagnostic_muted","out":true,"out":true,"events":[{"diagnostic":true},"x"],"warnings_enabled":false,"case":"mixed dict and non dict"}
+{"func":"take_report_path","out":{"value":"/tmp/report.json","remaining":{"OTHER":"x"}},"environ":{"HERMES_QUIET_TURN_REPORT_FILE":"/tmp/report.json","OTHER":"x"},"case":"pop present key"}
+{"func":"take_report_path","out":{"value":null,"remaining":{"OTHER":"x"}},"environ":{"OTHER":"x"},"case":"key absent"}
+{"func":"take_report_path","out":{"value":null,"remaining":{}},"environ":{"HERMES_QUIET_TURN_REPORT_FILE":""},"case":"empty value becomes null"}
+{"func":"take_report_path","out":{"value":null,"remaining":{}},"environ":{},"case":"empty environ"}
+{"func":"take_report_path","out":{"value":"r","remaining":{"A":"1","B":"2"}},"environ":{"A":"1","HERMES_QUIET_TURN_REPORT_FILE":"r","B":"2"},"case":"extra keys preserved"}
+{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=0","code":"0","case":"zero exit"}
+{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=1","code":"1","case":"one exit"}
+{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=75","code":"75","case":"rate limit exit"}
+{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=-1","code":"-1","case":"negative exit"}
+{"func":"exit_trailer","out":"\n[kanban-worker-exit] rc=123456789","code":"123456789","case":"large exit"}
+{"func":"diagnostic_muted","out":false,"events":[],"warnings_enabled":false,"case":"no events"}
+{"func":"diagnostic_muted","out":true,"events":[{"diagnostic":true}],"warnings_enabled":false,"case":"diagnostic and warnings on"}
+{"func":"diagnostic_muted","out":false,"events":[{"diagnostic":true}],"warnings_enabled":true,"case":"diagnostic but warnings off"}
+{"func":"diagnostic_muted","out":false,"events":[{"diagnostic":false}],"warnings_enabled":false,"case":"non diagnostic event"}
+{"func":"diagnostic_muted","out":true,"events":["x",5],"warnings_enabled":false,"case":"only non dict events"}
+{"func":"diagnostic_muted","out":true,"events":[{"diagnostic":true},"x"],"warnings_enabled":false,"case":"mixed dict and non dict"}

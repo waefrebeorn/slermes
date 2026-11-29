@@ -1,25 +1,25 @@
-{"func":"coerce_int","out":42,"out":42,"value":"42"}
-{"func":"coerce_int","out":-17,"out":-17,"value":"  -17  "}
-{"func":"coerce_int","out":1000,"out":1000,"value":"+1_000"}
-{"func":"coerce_int","out":null,"out":null,"value":"0x10"}
-{"func":"coerce_int","out":null,"out":null,"value":"12abc"}
-{"func":"coerce_int","out":null,"out":null,"value":null}
-{"func":"coerce_int","out":null,"out":null,"value":""}
-{"func":"coerce_int","out":9007199254740992,"out":9007199254740992,"value":"9007199254740992"}
-{"func":"coerce_float","out":1.5,"out":1.5,"value":"1.5"}
-{"func":"coerce_float","out":0.10000000000000001,"out":0.10000000000000001,"value":"0.1"}
-{"func":"coerce_float","out":2000,"out":2000,"value":"  2e3  "}
-{"func":"coerce_float","out":null,"out":null,"value":"nan"}
-{"func":"coerce_float","out":null,"out":null,"value":"inf"}
-{"func":"coerce_float","out":null,"out":null,"value":"0.100000000000000005"}
-{"func":"coerce_float","out":1000.5,"out":1000.5,"value":"1_000.5"}
-{"func":"coerce_float","out":null,"out":null,"value":"not-a-number"}
-{"func":"coerce_float","out":null,"out":null,"value":null}
-{"func":"quoted_bool","out":true,"out":true,"value":"\"true\""}
-{"func":"quoted_bool","out":false,"out":false,"value":"'FALSE'"}
-{"func":"quoted_bool","out":true,"out":true,"value":"\"  yes \""}
-{"func":"quoted_bool","out":null,"out":null,"value":"\"null\""}
-{"func":"quoted_bool","out":null,"out":null,"value":"true"}
-{"func":"quoted_bool","out":false,"out":false,"value":"'no'"}
-{"func":"quoted_bool","out":null,"out":null,"value":"\"maybe\""}
-{"func":"quoted_bool","out":null,"out":null,"value":null}
+{"func":"coerce_int","out":42,"value":"42"}
+{"func":"coerce_int","out":-17,"value":"  -17  "}
+{"func":"coerce_int","out":1000,"value":"+1_000"}
+{"func":"coerce_int","out":null,"value":"0x10"}
+{"func":"coerce_int","out":null,"value":"12abc"}
+{"func":"coerce_int","out":null,"value":null}
+{"func":"coerce_int","out":null,"value":""}
+{"func":"coerce_int","out":9007199254740992,"value":"9007199254740992"}
+{"func":"coerce_float","out":1.5,"value":"1.5"}
+{"func":"coerce_float","out":0.1,"value":"0.1"}
+{"func":"coerce_float","out":2000,"value":"  2e3  "}
+{"func":"coerce_float","out":null,"value":"nan"}
+{"func":"coerce_float","out":null,"value":"inf"}
+{"func":"coerce_float","out":null,"value":"0.100000000000000005"}
+{"func":"coerce_float","out":1000.5,"value":"1_000.5"}
+{"func":"coerce_float","out":null,"value":"not-a-number"}
+{"func":"coerce_float","out":null,"value":null}
+{"func":"quoted_bool","out":true,"value":"\"true\""}
+{"func":"quoted_bool","out":false,"value":"'FALSE'"}
+{"func":"quoted_bool","out":true,"value":"\"  yes \""}
+{"func":"quoted_bool","out":null,"value":"\"null\""}
+{"func":"quoted_bool","out":null,"value":"true"}
+{"func":"quoted_bool","out":false,"value":"'no'"}
+{"func":"quoted_bool","out":null,"value":"\"maybe\""}
+{"func":"quoted_bool","out":null,"value":null}

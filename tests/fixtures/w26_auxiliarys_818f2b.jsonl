@@ -1,44 +1,44 @@
-{"func":"route_key","out":"deepseek","out":"deepseek","case":"provider-only","provider":"deepseek","base_url":null}
-{"func":"route_key","out":"api.deepseek.com","out":"api.deepseek.com","case":"base-url-host-wins","provider":"DeepSeek","base_url":"https://api.deepseek.com/v1"}
-{"func":"route_key","out":"","out":"","case":"both-absent","provider":null,"base_url":null}
-{"func":"route_key","out":"custom","out":"custom","case":"provider-padded","provider":" custom ","base_url":null}
-{"func":"route_key","out":"openai","out":"openai","case":"schemeless-dial-address","provider":"openai","base_url":"localhost:11434"}
-{"func":"route_key","out":"localhost:11434","out":"localhost:11434","case":"local-port","provider":null,"base_url":"http://localhost:11434/v1"}
-{"func":"route_key","out":"api.example.com:8443","out":"api.example.com:8443","case":"host-lowercased-with-port","provider":"x","base_url":"https://API.Example.COM:8443/v1?x=1"}
-{"func":"format_type","out":"json_schema","out":"json_schema","case":"extra-body-first","kwargs":{"extra_body":{"response_format":{"type":"json_schema"}},"response_format":{"type":"json_object"}}}
-{"func":"format_type","out":"json_object","out":"json_object","case":"top-level-only","kwargs":{"response_format":{"type":"json_object"}}}
-{"func":"format_type","out":"json_schema","out":"json_schema","case":"null-in-extra-body-falls-back","kwargs":{"extra_body":{"response_format":null},"response_format":{"type":"json_schema"}}}
-{"func":"format_type","out":"json_schema","out":"json_schema","case":"extra-body-wrong-type","kwargs":{"extra_body":"not a dict","response_format":{"type":"json_schema"}}}
-{"func":"format_type","out":null,"out":null,"case":"response-format-not-dict","kwargs":{"response_format":"json_object"}}
-{"func":"format_type","out":null,"out":null,"case":"no-format","kwargs":{"model":"m1"}}
-{"func":"format_type","out":null,"out":null,"case":"format-without-type","kwargs":{"response_format":{"name":"x"}}}
-{"func":"capability","out":true,"out":true,"case":"unavailable","error":"This response_format type is unavailable now"}
-{"func":"capability","out":false,"out":false,"case":"invalid-schema-wins","error":"Invalid schema for response_format 'json_schema': additionalProperties must be false"}
-{"func":"capability","out":true,"out":true,"case":"unsupported-parameter","error":"unsupported_parameter: response_format"}
-{"func":"capability","out":false,"out":false,"case":"empty-string","error":""}
-{"func":"capability","out":false,"out":false,"case":"none","error":null}
-{"func":"capability","out":true,"out":true,"case":"case-insensitive","error":"Extra inputs are not permitted"}
-{"func":"without_format","out":{"x":1},"out":{"x":1},"case":"profile-declares-type","extra_body":{"response_format":{"type":"json_schema"},"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
-{"func":"without_format","out":{"response_format":{"type":"json_object"},"x":1},"out":{"response_format":{"type":"json_object"},"x":1},"case":"type-accepted","extra_body":{"response_format":{"type":"json_object"},"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
-{"func":"without_format","out":{},"out":{},"case":"memo-hit","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":"https://api.deepseek.com/v1","model":"m1","unsupported":[],"rejected":[["api.deepseek.com","m1","json_schema"]]}
-{"func":"without_format","out":{"response_format":{"type":"json_schema"}},"out":{"response_format":{"type":"json_schema"}},"case":"memo-route-mismatch","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":"https://api.deepseek.com/v1","model":"m1","unsupported":[],"rejected":[["api.openai.com","m1","json_schema"]]}
-{"func":"without_format","out":{"response_format":{"type":"json_schema"}},"out":{"response_format":{"type":"json_schema"}},"case":"memo-model-mismatch","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":null,"model":"m2","unsupported":[],"rejected":[["deepseek","m1","json_schema"]]}
-{"func":"without_format","out":{"response_format":{"name":"x"},"x":1},"out":{"response_format":{"name":"x"},"x":1},"case":"no-format-type","extra_body":{"response_format":{"name":"x"},"x":1},"provider":"openai","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
-{"func":"without_format","out":{"x":1},"out":{"x":1},"case":"no-response-format","extra_body":{"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
-{"func":"without_format","out":{},"out":{},"case":"extra-body-wrong-type","extra_body":null,"provider":"deepseek","base_url":null,"model":null,"unsupported":["json_schema"],"rejected":[]}
-{"func":"without_format","out":{},"out":{},"case":"numeric-model-in-memo","extra_body":{"response_format":{"type":"json_object"}},"provider":"local","base_url":null,"model":7,"unsupported":[],"rejected":[["local","7","json_object"]]}
-{"func":"strip_format","out":{"model":"m1"},"out":{"model":"m1"},"case":"top-level-only","kwargs":{"response_format":{"type":"json_schema"},"model":"m1"}}
-{"func":"strip_format","out":{"extra_body":{"x":1},"model":"m1"},"out":{"extra_body":{"x":1},"model":"m1"},"case":"extra-body-keeps-siblings","kwargs":{"extra_body":{"response_format":{"type":"json_schema"},"x":1},"model":"m1"}}
-{"func":"strip_format","out":{"model":"m1"},"out":{"model":"m1"},"case":"extra-body-emptied","kwargs":{"model":"m1","extra_body":{"response_format":{}}}}
-{"func":"strip_format","out":null,"out":null,"case":"nothing-to-remove","kwargs":{"model":"m1","temperature":0.20000000000000001}}
-{"func":"strip_format","out":null,"out":null,"case":"null-format-not-removed","kwargs":{"response_format":null,"model":"m1"}}
-{"func":"strip_format","out":{"extra_body":{"y":2}},"out":{"extra_body":{"y":2}},"case":"both-levels","kwargs":{"response_format":{"type":"json_object"},"extra_body":{"response_format":{"type":"json_schema"},"y":2}}}
-{"func":"strip_format","out":null,"out":null,"case":"empty-kwargs","kwargs":{}}
-{"func":"remember","out":["api.deepseek.com","m1","json_schema"],"out":["api.deepseek.com","m1","json_schema"],"case":"capability-records","provider":"deepseek","base_url":"https://api.deepseek.com/v1","kwargs":{"model":"m1","extra_body":{"response_format":{"type":"json_schema"}}},"error":"This response_format type is unavailable now"}
-{"func":"remember","out":null,"out":null,"case":"no-format-records-nothing","provider":"deepseek","base_url":null,"kwargs":{"model":"m1"},"error":"type is unavailable now"}
-{"func":"remember","out":null,"out":null,"case":"schema-rejection-records-nothing","provider":"deepseek","base_url":null,"kwargs":{"model":"m1","response_format":{"type":"json_schema"}},"error":"Invalid schema for response_format 'json_schema': additionalProperties must be false"}
-{"func":"remember","out":["deepseek","","json_object"],"out":["deepseek","","json_object"],"case":"model-absent","provider":"deepseek","base_url":null,"kwargs":{"response_format":{"type":"json_object"}},"error":"does not support response_format"}
-{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers"}
-{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-again"}
-{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-third"}
-{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-fourth"}
+{"func":"route_key","out":"deepseek","case":"provider-only","provider":"deepseek","base_url":null}
+{"func":"route_key","out":"api.deepseek.com","case":"base-url-host-wins","provider":"DeepSeek","base_url":"https://api.deepseek.com/v1"}
+{"func":"route_key","out":"","case":"both-absent","provider":null,"base_url":null}
+{"func":"route_key","out":"custom","case":"provider-padded","provider":" custom ","base_url":null}
+{"func":"route_key","out":"openai","case":"schemeless-dial-address","provider":"openai","base_url":"localhost:11434"}
+{"func":"route_key","out":"localhost:11434","case":"local-port","provider":null,"base_url":"http://localhost:11434/v1"}
+{"func":"route_key","out":"api.example.com:8443","case":"host-lowercased-with-port","provider":"x","base_url":"https://API.Example.COM:8443/v1?x=1"}
+{"func":"format_type","out":"json_schema","case":"extra-body-first","kwargs":{"extra_body":{"response_format":{"type":"json_schema"}},"response_format":{"type":"json_object"}}}
+{"func":"format_type","out":"json_object","case":"top-level-only","kwargs":{"response_format":{"type":"json_object"}}}
+{"func":"format_type","out":"json_schema","case":"null-in-extra-body-falls-back","kwargs":{"extra_body":{"response_format":null},"response_format":{"type":"json_schema"}}}
+{"func":"format_type","out":"json_schema","case":"extra-body-wrong-type","kwargs":{"extra_body":"not a dict","response_format":{"type":"json_schema"}}}
+{"func":"format_type","out":null,"case":"response-format-not-dict","kwargs":{"response_format":"json_object"}}
+{"func":"format_type","out":null,"case":"no-format","kwargs":{"model":"m1"}}
+{"func":"format_type","out":null,"case":"format-without-type","kwargs":{"response_format":{"name":"x"}}}
+{"func":"capability","out":true,"case":"unavailable","error":"This response_format type is unavailable now"}
+{"func":"capability","out":false,"case":"invalid-schema-wins","error":"Invalid schema for response_format 'json_schema': additionalProperties must be false"}
+{"func":"capability","out":true,"case":"unsupported-parameter","error":"unsupported_parameter: response_format"}
+{"func":"capability","out":false,"case":"empty-string","error":""}
+{"func":"capability","out":false,"case":"none","error":null}
+{"func":"capability","out":true,"case":"case-insensitive","error":"Extra inputs are not permitted"}
+{"func":"without_format","out":{"x":1},"case":"profile-declares-type","extra_body":{"response_format":{"type":"json_schema"},"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
+{"func":"without_format","out":{"response_format":{"type":"json_object"},"x":1},"case":"type-accepted","extra_body":{"response_format":{"type":"json_object"},"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
+{"func":"without_format","out":{},"case":"memo-hit","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":"https://api.deepseek.com/v1","model":"m1","unsupported":[],"rejected":[["api.deepseek.com","m1","json_schema"]]}
+{"func":"without_format","out":{"response_format":{"type":"json_schema"}},"case":"memo-route-mismatch","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":"https://api.deepseek.com/v1","model":"m1","unsupported":[],"rejected":[["api.openai.com","m1","json_schema"]]}
+{"func":"without_format","out":{"response_format":{"type":"json_schema"}},"case":"memo-model-mismatch","extra_body":{"response_format":{"type":"json_schema"}},"provider":"deepseek","base_url":null,"model":"m2","unsupported":[],"rejected":[["deepseek","m1","json_schema"]]}
+{"func":"without_format","out":{"response_format":{"name":"x"},"x":1},"case":"no-format-type","extra_body":{"response_format":{"name":"x"},"x":1},"provider":"openai","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
+{"func":"without_format","out":{"x":1},"case":"no-response-format","extra_body":{"x":1},"provider":"deepseek","base_url":null,"model":"m1","unsupported":["json_schema"],"rejected":[]}
+{"func":"without_format","out":{},"case":"extra-body-wrong-type","extra_body":null,"provider":"deepseek","base_url":null,"model":null,"unsupported":["json_schema"],"rejected":[]}
+{"func":"without_format","out":{},"case":"numeric-model-in-memo","extra_body":{"response_format":{"type":"json_object"}},"provider":"local","base_url":null,"model":7,"unsupported":[],"rejected":[["local","7","json_object"]]}
+{"func":"strip_format","out":{"model":"m1"},"case":"top-level-only","kwargs":{"response_format":{"type":"json_schema"},"model":"m1"}}
+{"func":"strip_format","out":{"extra_body":{"x":1},"model":"m1"},"case":"extra-body-keeps-siblings","kwargs":{"extra_body":{"response_format":{"type":"json_schema"},"x":1},"model":"m1"}}
+{"func":"strip_format","out":{"model":"m1"},"case":"extra-body-emptied","kwargs":{"model":"m1","extra_body":{"response_format":{}}}}
+{"func":"strip_format","out":null,"case":"nothing-to-remove","kwargs":{"model":"m1","temperature":0.2}}
+{"func":"strip_format","out":null,"case":"null-format-not-removed","kwargs":{"response_format":null,"model":"m1"}}
+{"func":"strip_format","out":{"extra_body":{"y":2}},"case":"both-levels","kwargs":{"response_format":{"type":"json_object"},"extra_body":{"response_format":{"type":"json_schema"},"y":2}}}
+{"func":"strip_format","out":null,"case":"empty-kwargs","kwargs":{}}
+{"func":"remember","out":["api.deepseek.com","m1","json_schema"],"case":"capability-records","provider":"deepseek","base_url":"https://api.deepseek.com/v1","kwargs":{"model":"m1","extra_body":{"response_format":{"type":"json_schema"}}},"error":"This response_format type is unavailable now"}
+{"func":"remember","out":null,"case":"no-format-records-nothing","provider":"deepseek","base_url":null,"kwargs":{"model":"m1"},"error":"type is unavailable now"}
+{"func":"remember","out":null,"case":"schema-rejection-records-nothing","provider":"deepseek","base_url":null,"kwargs":{"model":"m1","response_format":{"type":"json_schema"}},"error":"Invalid schema for response_format 'json_schema': additionalProperties must be false"}
+{"func":"remember","out":["deepseek","","json_object"],"case":"model-absent","provider":"deepseek","base_url":null,"kwargs":{"response_format":{"type":"json_object"}},"error":"does not support response_format"}
+{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers"}
+{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-again"}
+{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-third"}
+{"func":"constants","out":{"capability_rejection_markers":["unavailable","does not support","doesn't support","not supported","unsupported parameter","unsupported_parameter","unknown parameter","unrecognized request argument","unrecognized parameter","extra inputs are not permitted"]},"case":"markers-fourth"}

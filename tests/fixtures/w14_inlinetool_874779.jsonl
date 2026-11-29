@@ -1,18 +1,18 @@
-{"func":"tool_hook_ids","out":{"task_id":"task-1","session_id":"sess-9","tool_call_id":"tc-3","turn_id":"turn-7","api_request_id":"api-5","conversation_id":"conv-2"},"out":{"task_id":"task-1","session_id":"sess-9","tool_call_id":"tc-3","turn_id":"","api_request_id":"","conversation_id":null},"task_id":"task-1","session_id":"sess-9","tool_call_id":"tc-3","turn_id":"turn-7","api_request_id":"api-5","conversation_id":"conv-2","case":"all identity fields"}
-{"func":"tool_hook_ids","out":{"task_id":"","session_id":"","tool_call_id":"","turn_id":"","api_request_id":"","conversation_id":null},"out":{"task_id":"","session_id":"","tool_call_id":"","turn_id":"","api_request_id":"","conversation_id":null},"task_id":"","session_id":"","tool_call_id":null,"turn_id":"","api_request_id":"","conversation_id":null,"case":"empty and null coercion"}
-{"func":"tool_hook_ids","out":{"task_id":"tarea","session_id":"seßion","tool_call_id":"llamada","turn_id":"turno","api_request_id":"solicitud","conversation_id":"conversación"},"out":{"task_id":"tarea","session_id":"seßion","tool_call_id":"llamada","turn_id":"","api_request_id":"","conversation_id":null},"task_id":"tarea","session_id":"seßion","tool_call_id":"llamada","turn_id":"turno","api_request_id":"solicitud","conversation_id":"conversación","case":"unicode values"}
-{"func":"is_context_engine_tool","out":true,"out":true,"names":["engine_a","engine_b"],"function_name":"engine_b","case":"in names"}
-{"func":"is_context_engine_tool","out":false,"out":false,"names":["engine_a"],"function_name":"engine_b","case":"not in names"}
-{"func":"is_context_engine_tool","out":false,"out":false,"names":[],"function_name":"engine_a","case":"empty names falsy"}
-{"func":"is_memory_provider_tool","out":true,"out":true,"has_manager":true,"tool_names":["mem_read","mem_write"],"function_name":"mem_write","case":"manager has tool"}
-{"func":"is_memory_provider_tool","out":false,"out":false,"has_manager":true,"tool_names":["mem_read"],"function_name":"other","case":"manager lacks tool"}
-{"func":"is_memory_provider_tool","out":false,"out":false,"has_manager":false,"tool_names":["mem_read"],"function_name":"mem_read","case":"no manager"}
-{"func":"pre_registry_route","out":"alias","out":"alias","function_name":"old_alias","legacy_aliases":["old_alias"],"bridge_names":["old_alias"],"case":"alias wins"}
-{"func":"pre_registry_route","out":"bridge","out":"bridge","function_name":"bridge_tool","bridge_names":["bridge_tool"],"legacy_aliases":[],"case":"bridge"}
-{"func":"pre_registry_route","out":"inline","out":"inline","function_name":"todo_list","case":"hardcoded inline name"}
-{"func":"pre_registry_route","out":"inline","out":"inline","function_name":"custom_loop","agent_loop_tools":["custom_loop"],"case":"agent loop tool is inline"}
-{"func":"pre_registry_route","out":"connector","out":"connector","function_name":"conn_x","connector_names":["conn_x"],"case":"connector"}
-{"func":"pre_registry_route","out":"context_engine","out":"context_engine","function_name":"ctx_tool","has_agent":true,"context_engine_names":["ctx_tool"],"case":"context engine with agent"}
-{"func":"pre_registry_route","out":null,"out":null,"function_name":"ctx_tool","has_agent":false,"context_engine_names":["ctx_tool"],"case":"context engine skipped without agent"}
-{"func":"pre_registry_route","out":"memory_provider","out":"memory_provider","function_name":"mem_tool","has_agent":true,"memory_provider_names":["mem_tool"],"case":"memory provider"}
-{"func":"pre_registry_route","out":null,"out":null,"function_name":"mystery","case":"no match returns null"}
+{"func":"tool_hook_ids","out":{"task_id":"task-1","session_id":"sess-9","tool_call_id":"tc-3","turn_id":"turn-7","api_request_id":"api-5","conversation_id":"conv-2"},"task_id":"task-1","session_id":"sess-9","tool_call_id":"tc-3","turn_id":"turn-7","api_request_id":"api-5","conversation_id":"conv-2","case":"all identity fields"}
+{"func":"tool_hook_ids","out":{"task_id":"","session_id":"","tool_call_id":"","turn_id":"","api_request_id":"","conversation_id":null},"task_id":"","session_id":"","tool_call_id":null,"turn_id":"","api_request_id":"","conversation_id":null,"case":"empty and null coercion"}
+{"func":"tool_hook_ids","out":{"task_id":"tarea","session_id":"seßion","tool_call_id":"llamada","turn_id":"turno","api_request_id":"solicitud","conversation_id":"conversación"},"task_id":"tarea","session_id":"seßion","tool_call_id":"llamada","turn_id":"turno","api_request_id":"solicitud","conversation_id":"conversación","case":"unicode values"}
+{"func":"is_context_engine_tool","out":true,"names":["engine_a","engine_b"],"function_name":"engine_b","case":"in names"}
+{"func":"is_context_engine_tool","out":false,"names":["engine_a"],"function_name":"engine_b","case":"not in names"}
+{"func":"is_context_engine_tool","out":false,"names":[],"function_name":"engine_a","case":"empty names falsy"}
+{"func":"is_memory_provider_tool","out":true,"has_manager":true,"tool_names":["mem_read","mem_write"],"function_name":"mem_write","case":"manager has tool"}
+{"func":"is_memory_provider_tool","out":false,"has_manager":true,"tool_names":["mem_read"],"function_name":"other","case":"manager lacks tool"}
+{"func":"is_memory_provider_tool","out":false,"has_manager":false,"tool_names":["mem_read"],"function_name":"mem_read","case":"no manager"}
+{"func":"pre_registry_route","out":"alias","function_name":"old_alias","legacy_aliases":["old_alias"],"bridge_names":["old_alias"],"case":"alias wins"}
+{"func":"pre_registry_route","out":"bridge","function_name":"bridge_tool","bridge_names":["bridge_tool"],"legacy_aliases":[],"case":"bridge"}
+{"func":"pre_registry_route","out":"inline","function_name":"todo_list","case":"hardcoded inline name"}
+{"func":"pre_registry_route","out":"inline","function_name":"custom_loop","agent_loop_tools":["custom_loop"],"case":"agent loop tool is inline"}
+{"func":"pre_registry_route","out":"connector","function_name":"conn_x","connector_names":["conn_x"],"case":"connector"}
+{"func":"pre_registry_route","out":"context_engine","function_name":"ctx_tool","has_agent":true,"context_engine_names":["ctx_tool"],"case":"context engine with agent"}
+{"func":"pre_registry_route","out":null,"function_name":"ctx_tool","has_agent":false,"context_engine_names":["ctx_tool"],"case":"context engine skipped without agent"}
+{"func":"pre_registry_route","out":"memory_provider","function_name":"mem_tool","has_agent":true,"memory_provider_names":["mem_tool"],"case":"memory provider"}
+{"func":"pre_registry_route","out":null,"function_name":"mystery","case":"no match returns null"}

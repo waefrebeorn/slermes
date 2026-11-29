@@ -1,32 +1,32 @@
-{"func":"is_global_fast_version_argv","out":true,"out":true,"argv":["--version"]}
-{"func":"is_global_fast_version_argv","out":true,"out":true,"argv":["-V"]}
-{"func":"is_global_fast_version_argv","out":false,"out":false,"argv":["--version","x"]}
-{"func":"is_global_fast_version_argv","out":false,"out":false,"argv":[]}
-{"func":"is_global_fast_version_argv","out":false,"out":false,"argv":["version"]}
-{"func":"is_global_fast_version_argv","out":false,"out":false,"argv":null}
-{"func":"is_desktop_ssh_backend_argv","out":true,"out":true,"argv":["serve","--ssh-session-token-file"]}
-{"func":"is_desktop_ssh_backend_argv","out":false,"out":false,"argv":[]}
-{"func":"is_desktop_ssh_backend_argv","out":false,"out":false,"argv":["--version"]}
-{"func":"is_desktop_ssh_backend_argv","out":false,"out":false,"argv":"notalist"}
-{"func":"active_profile_may_override_home","out":true,"out":true,"active_text":"work"}
-{"func":"active_profile_may_override_home","out":false,"out":false,"active_text":"default"}
-{"func":"active_profile_may_override_home","out":false,"out":false,"active_text":"  default  "}
-{"func":"active_profile_may_override_home","out":false,"out":false,"active_text":""}
-{"func":"active_profile_may_override_home","out":false,"out":false,"active_text":null}
-{"func":"active_profile_may_override_home","out":false,"out":false,"active_text":"  "}
-{"func":"normalize_hermes_home_env","out":null,"out":null,"raw":"","env":{}}
-{"func":"normalize_hermes_home_env","out":null,"out":null,"raw":"  ","env":{}}
-{"func":"normalize_hermes_home_env","out":null,"out":null,"raw":null,"env":{}}
-{"func":"normalize_hermes_home_env","out":null,"out":null,"raw":"C:/home/u/.hermes","env":{}}
-{"func":"normalize_hermes_home_env","out":"C:/home/u/.hermes","out":"C:/home/u/.hermes","raw":"  C:/home/u/.hermes  ","env":{}}
-{"func":"normalize_hermes_home_env","out":"C:/H/.hermes","out":"C:/H/.hermes","raw":"$HOME/.hermes","env":{"HOME":"C:/H"}}
-{"func":"normalize_hermes_home_env","out":"C:/U/.hermes","out":"C:/U/.hermes","raw":"%USERPROFILE%/.hermes","env":{"USERPROFILE":"C:/U"}}
-{"func":"normalize_hermes_home_env","out":null,"out":null,"raw":"${MISSING}/.hermes","env":{}}
-{"func":"normalize_hermes_home_env","out":"C:/U/x","out":"C:/U/x","raw":"~/x","env":{"USERPROFILE":"C:/U"}}
-{"func":"normalize_hermes_home_env","out":"C:/H/C:/H/%MISSING%/%","out":"C:/H/C:/H/%MISSING%/%","raw":"$HOME/%HOME%/%MISSING%/%%","env":{"HOME":"C:/H"}}
-{"func":"normalize_hermes_home_env","out":"$","out":"$","raw":"$$","env":{}}
-{"func":"read_install_method","out":"pip","out":"pip","text":" PIP "}
-{"func":"read_install_method","out":"managed","out":"managed","text":"MANAGED"}
-{"func":"read_install_method","out":null,"out":null,"text":""}
-{"func":"read_install_method","out":null,"out":null,"text":null}
-{"func":"read_install_method","out":null,"out":null,"text":"  "}
+{"func":"is_global_fast_version_argv","out":true,"argv":["--version"]}
+{"func":"is_global_fast_version_argv","out":true,"argv":["-V"]}
+{"func":"is_global_fast_version_argv","out":false,"argv":["--version","x"]}
+{"func":"is_global_fast_version_argv","out":false,"argv":[]}
+{"func":"is_global_fast_version_argv","out":false,"argv":["version"]}
+{"func":"is_global_fast_version_argv","out":false,"argv":null}
+{"func":"is_desktop_ssh_backend_argv","out":true,"argv":["serve","--ssh-session-token-file"]}
+{"func":"is_desktop_ssh_backend_argv","out":false,"argv":[]}
+{"func":"is_desktop_ssh_backend_argv","out":false,"argv":["--version"]}
+{"func":"is_desktop_ssh_backend_argv","out":false,"argv":"notalist"}
+{"func":"active_profile_may_override_home","out":true,"active_text":"work"}
+{"func":"active_profile_may_override_home","out":false,"active_text":"default"}
+{"func":"active_profile_may_override_home","out":false,"active_text":"  default  "}
+{"func":"active_profile_may_override_home","out":false,"active_text":""}
+{"func":"active_profile_may_override_home","out":false,"active_text":null}
+{"func":"active_profile_may_override_home","out":false,"active_text":"  "}
+{"func":"normalize_hermes_home_env","out":null,"raw":"","env":{}}
+{"func":"normalize_hermes_home_env","out":null,"raw":"  ","env":{}}
+{"func":"normalize_hermes_home_env","out":null,"raw":null,"env":{}}
+{"func":"normalize_hermes_home_env","out":null,"raw":"C:/home/u/.hermes","env":{}}
+{"func":"normalize_hermes_home_env","out":"C:/home/u/.hermes","raw":"  C:/home/u/.hermes  ","env":{}}
+{"func":"normalize_hermes_home_env","out":"C:/H/.hermes","raw":"$HOME/.hermes","env":{"HOME":"C:/H"}}
+{"func":"normalize_hermes_home_env","out":"C:/U/.hermes","raw":"%USERPROFILE%/.hermes","env":{"USERPROFILE":"C:/U"}}
+{"func":"normalize_hermes_home_env","out":null,"raw":"${MISSING}/.hermes","env":{}}
+{"func":"normalize_hermes_home_env","out":"C:/U/x","raw":"~/x","env":{"USERPROFILE":"C:/U"}}
+{"func":"normalize_hermes_home_env","out":"C:/H/C:/H/%MISSING%/%","raw":"$HOME/%HOME%/%MISSING%/%%","env":{"HOME":"C:/H"}}
+{"func":"normalize_hermes_home_env","out":"$","raw":"$$","env":{}}
+{"func":"read_install_method","out":"pip","text":" PIP "}
+{"func":"read_install_method","out":"managed","text":"MANAGED"}
+{"func":"read_install_method","out":null,"text":""}
+{"func":"read_install_method","out":null,"text":null}
+{"func":"read_install_method","out":null,"text":"  "}

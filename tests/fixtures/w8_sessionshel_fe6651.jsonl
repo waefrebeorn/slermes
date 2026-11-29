@@ -1,19 +1,19 @@
-{"func":"timeout_seconds","out":30,"out":30}
-{"func":"local_backends","out":["","local"],"out":["","local"]}
-{"func":"handler_names","out":["shell.exec"],"out":["shell.exec"]}
-{"func":"params_valid","out":true,"out":true,"params":{},"session_id":"s1","command":"echo hi"}
-{"func":"params_valid","out":true,"out":true,"params":{"session_id":"s1","profile":"p","command":"ls"},"session_id":"s1","command":"ls"}
-{"func":"params_valid","out":false,"out":false,"params":{"bogus":1},"session_id":"s1","command":"ls"}
-{"func":"params_valid","out":false,"out":false,"params":{},"session_id":"","command":"ls"}
-{"func":"params_valid","out":false,"out":false,"params":{},"session_id":null,"command":"ls"}
-{"func":"params_valid","out":false,"out":false,"params":{},"session_id":123,"command":"ls"}
-{"func":"params_valid","out":false,"out":false,"params":{},"session_id":"s1","command":"   "}
-{"func":"params_valid","out":false,"out":false,"params":{},"session_id":"s1","command":null}
-{"func":"params_valid","out":true,"out":true,"params":{},"session_id":"s1","command":"  echo hi  "}
-{"func":"backend_is_local","out":true,"out":true,"terminal_env":null}
-{"func":"backend_is_local","out":true,"out":true,"terminal_env":""}
-{"func":"backend_is_local","out":true,"out":true,"terminal_env":"local"}
-{"func":"backend_is_local","out":true,"out":true,"terminal_env":"LOCAL"}
-{"func":"backend_is_local","out":true,"out":true,"terminal_env":"  local  "}
-{"func":"backend_is_local","out":false,"out":false,"terminal_env":"docker"}
-{"func":"backend_is_local","out":false,"out":false,"terminal_env":"ssh "}
+{"func":"timeout_seconds","out":30}
+{"func":"local_backends","out":["","local"]}
+{"func":"handler_names","out":["shell.exec"]}
+{"func":"params_valid","out":true,"params":{},"session_id":"s1","command":"echo hi"}
+{"func":"params_valid","out":true,"params":{"session_id":"s1","profile":"p","command":"ls"},"session_id":"s1","command":"ls"}
+{"func":"params_valid","out":false,"params":{"bogus":1},"session_id":"s1","command":"ls"}
+{"func":"params_valid","out":false,"params":{},"session_id":"","command":"ls"}
+{"func":"params_valid","out":false,"params":{},"session_id":null,"command":"ls"}
+{"func":"params_valid","out":false,"params":{},"session_id":123,"command":"ls"}
+{"func":"params_valid","out":false,"params":{},"session_id":"s1","command":"   "}
+{"func":"params_valid","out":false,"params":{},"session_id":"s1","command":null}
+{"func":"params_valid","out":true,"params":{},"session_id":"s1","command":"  echo hi  "}
+{"func":"backend_is_local","out":true,"terminal_env":null}
+{"func":"backend_is_local","out":true,"terminal_env":""}
+{"func":"backend_is_local","out":true,"terminal_env":"local"}
+{"func":"backend_is_local","out":true,"terminal_env":"LOCAL"}
+{"func":"backend_is_local","out":true,"terminal_env":"  local  "}
+{"func":"backend_is_local","out":false,"terminal_env":"docker"}
+{"func":"backend_is_local","out":false,"terminal_env":"ssh "}

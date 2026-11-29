@@ -1,62 +1,62 @@
-{"func":"consts","out":{"max_identifier_chars":128,"max_attachment_bytes":15000000,"max_attachments_per_message":8,"uncommitted_ttl_seconds":3600,"disbanded_grace_seconds":900,"classic_attachment_ttl_seconds":604800},"out":{"max_identifier_chars":128,"max_attachment_bytes":15000000,"max_attachments_per_message":8,"uncommitted_ttl_seconds":3600,"disbanded_grace_seconds":900,"classic_attachment_ttl_seconds":604800},"case":"constants"}
-{"func":"identifier","out":{"ok":true,"value":"adm-1"},"out":{"ok":true,"value":"adm-1"},"case":"plain","value":"adm-1"}
-{"func":"identifier","out":{"ok":true,"value":"room.7:abc_def"},"out":{"ok":true,"value":"room.7:abc_def"},"case":"trimmed","value":"  room.7:abc_def  "}
-{"func":"identifier","out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"max-len-128","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"too-long-129","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"empty","value":""}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"spaces-only","value":"   "}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"leading-dash","value":"-a"}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"inner-space","value":"a b"}
-{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"out":{"ok":false,"error":"invalid room_id"},"case":"non-ascii","value":"café"}
-{"func":"identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"wrong-type","value":5}
-{"func":"identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"null-value","value":null}
-{"func":"identifier","out":{"ok":false,"error":"invalid event_id"},"out":{"ok":false,"error":"invalid event_id"},"case":"custom-label","value":"","label":"event_id"}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/png"},"out":{"ok":true,"value":"image/png"},"case":"png","data_b64":"iVBORw0KGgoAAAAAAAAAAA=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/jpeg"},"out":{"ok":true,"value":"image/jpeg"},"case":"jpeg","data_b64":"/9j/4HJlc3Q="}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/gif"},"out":{"ok":true,"value":"image/gif"},"case":"gif87","data_b64":"R0lGODdhAQA="}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/gif"},"out":{"ok":true,"value":"image/gif"},"case":"gif89","data_b64":"R0lGODlhAQA="}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/bmp"},"out":{"ok":true,"value":"image/bmp"},"case":"bmp","data_b64":"Qk0AAA=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"image/webp"},"out":{"ok":true,"value":"image/webp"},"case":"webp","data_b64":"UklGRgwAAABXRUJQZGF0YQ=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"out":{"ok":true,"value":"application/octet-stream"},"case":"riff-not-webp","data_b64":"UklGRgAAAABXQVZF"}
-{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"out":{"ok":true,"value":"text/plain"},"case":"riff-too-short","data_b64":"UklGRg=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/pdf"},"out":{"ok":true,"value":"application/pdf"},"case":"pdf","data_b64":"JVBERi0xLjcK"}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/zip"},"out":{"ok":true,"value":"application/zip"},"case":"zip","data_b64":"UEsDBBQA"}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/gzip"},"out":{"ok":true,"value":"application/gzip"},"case":"gzip","data_b64":"H4sIAA=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"out":{"ok":true,"value":"text/plain"},"case":"utf8-text","data_b64":"aGVsbG8gY2Fmw6k="}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"out":{"ok":true,"value":"application/octet-stream"},"case":"text-with-nul","data_b64":"YQBi"}
-{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"out":{"ok":true,"value":"application/octet-stream"},"case":"invalid-utf8","data_b64":"Y2Fm6Q=="}
-{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"out":{"ok":true,"value":"text/plain"},"case":"empty","data_b64":""}
-{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"out":{"ok":true,"value":"text/plain"},"case":"empty-key"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"image-ok","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"image/png"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"case":"image-mismatch","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"image/jpeg"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"case":"image-nonimage-mime","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"application/zip"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"image-bmp-ok","data_b64":"Qk14eA==","kind":"image","mime":"image/bmp"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"pdf-ok","data_b64":"JVBERi0xLjQK","kind":"pdf","mime":"application/pdf"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"case":"pdf-wrong-mime","data_b64":"JVBERi0xLjQK","kind":"pdf","mime":"text/plain"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"case":"pdf-bytes-wrong","data_b64":"aGVsbG8=","kind":"pdf","mime":"application/pdf"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"case":"file-image-mime","data_b64":"aGVsbG8=","kind":"file","mime":"image/png"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"case":"file-pdf-mime","data_b64":"aGVsbG8=","kind":"file","mime":"application/pdf"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"file-text-ok","data_b64":"aGVsbG8=","kind":"file","mime":"text/plain"}
-{"func":"validate_mime_kind","out":{"ok":false,"error":"text bytes do not match the declared MIME type"},"out":{"ok":false,"error":"text bytes do not match the declared MIME type"},"case":"file-text-binary","data_b64":"iVBORw0KGgo=","kind":"file","mime":"text/plain"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"file-zip-container","data_b64":"UEsDBHp6","kind":"file","mime":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
-{"func":"validate_mime_kind","out":{"ok":true,"value":null},"out":{"ok":true,"value":null},"case":"file-opaque","data_b64":"//4A","kind":"file","mime":"application/octet-stream"}
-{"func":"decode_b64","out":{"ok":true,"value":"aGVsbG8="},"out":{"ok":true,"value":"aGVsbG8="},"case":"ok","value":"aGVsbG8="}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"ok-unpadded-input-rejected","value":"aGVsbG8"}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"out":{"ok":false,"error":"content_base64 is required"},"case":"empty","value":""}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"out":{"ok":false,"error":"content_base64 is required"},"case":"missing"}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"spaces-only","value":"   "}
-{"func":"decode_b64","out":{"ok":false,"error":"data URLs are not accepted"},"out":{"ok":false,"error":"data URLs are not accepted"},"case":"data-url","value":"data:text/plain;base64,aGVsbG8="}
-{"func":"decode_b64","out":{"ok":false,"error":"data URLs are not accepted"},"out":{"ok":false,"error":"data URLs are not accepted"},"case":"data-url-upper-padded","value":"  DATA:application/pdf;base64,YQ=="}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"wrong-length","value":"YWJjZA="}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"data-after-pad","value":"YQ=a"}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"three-pads","value":"A==="}
-{"func":"decode_b64","out":{"ok":true,"value":"AA=="},"out":{"ok":true,"value":"AA=="},"case":"nonzero-pad-bits","value":"AB=="}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"bad-char","value":"not base64!!"}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"trailing-space","value":"aGVsbG8= "}
-{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"out":{"ok":false,"error":"content_base64 is required"},"case":"wrong-type","value":12}
-{"func":"decode_b64","out":{"ok":true,"value":"AP8gaGk="},"out":{"ok":true,"value":"AP8gaGk="},"case":"binary","value":"AP8gaGk="}
-{"func":"encode_b64","out":{"ok":true,"value":"aGVsbG8="},"out":{"ok":true,"value":"aGVsbG8="},"case":"hello","data_b64":"aGVsbG8="}
-{"func":"encode_b64","out":{"ok":true,"value":"YQ=="},"out":{"ok":true,"value":"YQ=="},"case":"one-byte","data_b64":"YQ=="}
-{"func":"encode_b64","out":{"ok":true,"value":"YWI="},"out":{"ok":true,"value":"YWI="},"case":"two-byte","data_b64":"YWI="}
-{"func":"encode_b64","out":{"ok":true,"value":"AP8gaGk="},"out":{"ok":true,"value":"AP8gaGk="},"case":"binary","data_b64":"AP8gaGk="}
-{"func":"encode_b64","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"case":"empty","data_b64":""}
+{"func":"consts","out":{"max_identifier_chars":128,"max_attachment_bytes":15000000,"max_attachments_per_message":8,"uncommitted_ttl_seconds":3600,"disbanded_grace_seconds":900,"classic_attachment_ttl_seconds":604800},"case":"constants"}
+{"func":"identifier","out":{"ok":true,"value":"adm-1"},"case":"plain","value":"adm-1"}
+{"func":"identifier","out":{"ok":true,"value":"room.7:abc_def"},"case":"trimmed","value":"  room.7:abc_def  "}
+{"func":"identifier","out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"max-len-128","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"too-long-129","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"empty","value":""}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"spaces-only","value":"   "}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"leading-dash","value":"-a"}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"inner-space","value":"a b"}
+{"func":"identifier","out":{"ok":false,"error":"invalid room_id"},"case":"non-ascii","value":"café"}
+{"func":"identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"wrong-type","value":5}
+{"func":"identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"null-value","value":null}
+{"func":"identifier","out":{"ok":false,"error":"invalid event_id"},"case":"custom-label","value":"","label":"event_id"}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/png"},"case":"png","data_b64":"iVBORw0KGgoAAAAAAAAAAA=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/jpeg"},"case":"jpeg","data_b64":"/9j/4HJlc3Q="}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/gif"},"case":"gif87","data_b64":"R0lGODdhAQA="}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/gif"},"case":"gif89","data_b64":"R0lGODlhAQA="}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/bmp"},"case":"bmp","data_b64":"Qk0AAA=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"image/webp"},"case":"webp","data_b64":"UklGRgwAAABXRUJQZGF0YQ=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"case":"riff-not-webp","data_b64":"UklGRgAAAABXQVZF"}
+{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"case":"riff-too-short","data_b64":"UklGRg=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/pdf"},"case":"pdf","data_b64":"JVBERi0xLjcK"}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/zip"},"case":"zip","data_b64":"UEsDBBQA"}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/gzip"},"case":"gzip","data_b64":"H4sIAA=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"case":"utf8-text","data_b64":"aGVsbG8gY2Fmw6k="}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"case":"text-with-nul","data_b64":"YQBi"}
+{"func":"sniff_mime","out":{"ok":true,"value":"application/octet-stream"},"case":"invalid-utf8","data_b64":"Y2Fm6Q=="}
+{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"case":"empty","data_b64":""}
+{"func":"sniff_mime","out":{"ok":true,"value":"text/plain"},"case":"empty-key"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"image-ok","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"image/png"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"case":"image-mismatch","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"image/jpeg"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"image bytes do not match the declared MIME type"},"case":"image-nonimage-mime","data_b64":"iVBORw0KGgp4eA==","kind":"image","mime":"application/zip"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"image-bmp-ok","data_b64":"Qk14eA==","kind":"image","mime":"image/bmp"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"pdf-ok","data_b64":"JVBERi0xLjQK","kind":"pdf","mime":"application/pdf"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"case":"pdf-wrong-mime","data_b64":"JVBERi0xLjQK","kind":"pdf","mime":"text/plain"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"PDF bytes do not match application/pdf"},"case":"pdf-bytes-wrong","data_b64":"aGVsbG8=","kind":"pdf","mime":"application/pdf"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"case":"file-image-mime","data_b64":"aGVsbG8=","kind":"file","mime":"image/png"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"image and PDF MIME types require their matching kind"},"case":"file-pdf-mime","data_b64":"aGVsbG8=","kind":"file","mime":"application/pdf"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"file-text-ok","data_b64":"aGVsbG8=","kind":"file","mime":"text/plain"}
+{"func":"validate_mime_kind","out":{"ok":false,"error":"text bytes do not match the declared MIME type"},"case":"file-text-binary","data_b64":"iVBORw0KGgo=","kind":"file","mime":"text/plain"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"file-zip-container","data_b64":"UEsDBHp6","kind":"file","mime":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+{"func":"validate_mime_kind","out":{"ok":true,"value":null},"case":"file-opaque","data_b64":"//4A","kind":"file","mime":"application/octet-stream"}
+{"func":"decode_b64","out":{"ok":true,"value":"aGVsbG8="},"case":"ok","value":"aGVsbG8="}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"ok-unpadded-input-rejected","value":"aGVsbG8"}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"case":"empty","value":""}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"case":"missing"}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"spaces-only","value":"   "}
+{"func":"decode_b64","out":{"ok":false,"error":"data URLs are not accepted"},"case":"data-url","value":"data:text/plain;base64,aGVsbG8="}
+{"func":"decode_b64","out":{"ok":false,"error":"data URLs are not accepted"},"case":"data-url-upper-padded","value":"  DATA:application/pdf;base64,YQ=="}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"wrong-length","value":"YWJjZA="}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"data-after-pad","value":"YQ=a"}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"three-pads","value":"A==="}
+{"func":"decode_b64","out":{"ok":true,"value":"AA=="},"case":"nonzero-pad-bits","value":"AB=="}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"bad-char","value":"not base64!!"}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is not valid base64"},"case":"trailing-space","value":"aGVsbG8= "}
+{"func":"decode_b64","out":{"ok":false,"error":"content_base64 is required"},"case":"wrong-type","value":12}
+{"func":"decode_b64","out":{"ok":true,"value":"AP8gaGk="},"case":"binary","value":"AP8gaGk="}
+{"func":"encode_b64","out":{"ok":true,"value":"aGVsbG8="},"case":"hello","data_b64":"aGVsbG8="}
+{"func":"encode_b64","out":{"ok":true,"value":"YQ=="},"case":"one-byte","data_b64":"YQ=="}
+{"func":"encode_b64","out":{"ok":true,"value":"YWI="},"case":"two-byte","data_b64":"YWI="}
+{"func":"encode_b64","out":{"ok":true,"value":"AP8gaGk="},"case":"binary","data_b64":"AP8gaGk="}
+{"func":"encode_b64","out":{"ok":true,"value":""},"case":"empty","data_b64":""}

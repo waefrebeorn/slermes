@@ -1,16 +1,16 @@
-{"func":"effective","out":{},"out":{},"raw":{},"env":{},"managed":{},"case":"empty user layer"}
-{"func":"effective","out":{"api_key":"sk-abc"},"out":{"api_key":"sk-abc"},"raw":{"api_key":"${TOKEN}"},"env":{"TOKEN":"sk-abc"},"managed":{},"case":"bare env ref expands"}
-{"func":"effective","out":{"api_key":"sk-xyz"},"out":{"api_key":"sk-xyz"},"raw":{"api_key":"${env:TOKEN}"},"env":{"TOKEN":"sk-xyz"},"managed":{},"case":"env: SecretRef expands"}
-{"func":"effective","out":{"api_key":"${MISSING}"},"out":{"api_key":"${MISSING}"},"raw":{"api_key":"${MISSING}"},"env":{},"managed":{},"case":"unresolved ref stays literal"}
-{"func":"effective","out":{"api_key":"${vault:secret}"},"out":{"api_key":"${vault:secret}"},"raw":{"api_key":"${vault:secret}"},"env":{"vault:secret":"leak"},"managed":{},"case":"non-env source never resolves"}
-{"func":"effective","out":{"model":{"default":"gpt-x"},"tags":["t1","plain"]},"out":{"model":{"default":"gpt-x"},"tags":["t1","plain"]},"raw":{"model":{"default":"${MODEL}"},"tags":["${TAG}","plain"]},"env":{"MODEL":"gpt-x","TAG":"t1"},"managed":{},"case":"nested dict and list expansion"}
-{"func":"effective","out":{"model":{"provider":"acme","base_url":"https://a"}},"out":{"model":{"provider":"acme","base_url":"https://a"}},"raw":{"provider":"acme","base_url":"https://a"},"env":{},"managed":{},"case":"root provider and base_url migrate under model"}
-{"func":"effective","out":{"model":{"base_url":"https://explicit"}},"out":{"model":{"base_url":"https://explicit"}},"raw":{"model":{"base_url":"https://explicit"},"api_base":"https://alias"},"env":{},"managed":{},"case":"explicit base_url wins over api_base alias"}
-{"func":"effective","out":{"model":{"default":"my-model"}},"out":{"model":{"default":"my-model"}},"raw":{"model":{"name":"my-model"}},"env":{},"managed":{},"case":"model name alias becomes default"}
-{"func":"effective","out":{"model":{"default":"inside","provider":"inner"}},"out":{"model":{"default":"inside","provider":"inner"}},"raw":{"model":{"default":{"model":"  inside  ","provider":"inner"}}},"env":{},"managed":{},"case":"dict-valued default flattened and nested provider promoted"}
-{"func":"effective","out":{"model":{"default":"managed","x":1}},"out":{"model":{"default":"managed","x":1}},"raw":{"model":{"default":"user","x":1}},"env":{},"managed":{"model":{"default":"managed"}},"case":"managed scalar overrides user model default"}
-{"func":"effective","out":{"terminal":{"backend":"tmux","theme":"dark"}},"out":{"terminal":{"backend":"tmux","theme":"dark"}},"raw":{"terminal":{"backend":"local","theme":"dark"}},"env":{},"managed":{"terminal":{"backend":"tmux"}},"case":"managed deep merge keeps sibling"}
-{"func":"effective","out":{"terminal":{"backend":"local"}},"out":{"terminal":{"backend":"local"}},"raw":{"terminal":{"backend":"local"}},"env":{},"managed":{"terminal":null},"case":"managed null over dict ignored"}
-{"func":"effective","out":{"model":{"default":"pinned/model"}},"out":{"model":{"default":"pinned/model"}},"raw":{"model":{"default":"user"}},"env":{},"managed":{"model":"pinned/model"},"case":"managed bare model string promoted to default"}
-{"func":"effective","out":{"model":{"provider":"2"}},"out":{"model":{"provider":"2"}},"raw":{"model":{"provider":2}},"env":{},"managed":{},"case":"numeric provider coerced to string"}
-{"func":"effective","out":{"model":{"default":"a"},"extra":"v"},"out":{"model":{"default":"a"},"extra":"v"},"raw":{"model":{"default":"a"}},"env":{"X":"v"},"managed":{"extra":"${X}"},"case":"managed env ref expands against injected env"}
+{"func":"effective","out":{},"raw":{},"env":{},"managed":{},"case":"empty user layer"}
+{"func":"effective","out":{"api_key":"sk-abc"},"raw":{"api_key":"${TOKEN}"},"env":{"TOKEN":"sk-abc"},"managed":{},"case":"bare env ref expands"}
+{"func":"effective","out":{"api_key":"sk-xyz"},"raw":{"api_key":"${env:TOKEN}"},"env":{"TOKEN":"sk-xyz"},"managed":{},"case":"env: SecretRef expands"}
+{"func":"effective","out":{"api_key":"${MISSING}"},"raw":{"api_key":"${MISSING}"},"env":{},"managed":{},"case":"unresolved ref stays literal"}
+{"func":"effective","out":{"api_key":"${vault:secret}"},"raw":{"api_key":"${vault:secret}"},"env":{"vault:secret":"leak"},"managed":{},"case":"non-env source never resolves"}
+{"func":"effective","out":{"model":{"default":"gpt-x"},"tags":["t1","plain"]},"raw":{"model":{"default":"${MODEL}"},"tags":["${TAG}","plain"]},"env":{"MODEL":"gpt-x","TAG":"t1"},"managed":{},"case":"nested dict and list expansion"}
+{"func":"effective","out":{"model":{"provider":"acme","base_url":"https://a"}},"raw":{"provider":"acme","base_url":"https://a"},"env":{},"managed":{},"case":"root provider and base_url migrate under model"}
+{"func":"effective","out":{"model":{"base_url":"https://explicit"}},"raw":{"model":{"base_url":"https://explicit"},"api_base":"https://alias"},"env":{},"managed":{},"case":"explicit base_url wins over api_base alias"}
+{"func":"effective","out":{"model":{"default":"my-model"}},"raw":{"model":{"name":"my-model"}},"env":{},"managed":{},"case":"model name alias becomes default"}
+{"func":"effective","out":{"model":{"default":"inside","provider":"inner"}},"raw":{"model":{"default":{"model":"  inside  ","provider":"inner"}}},"env":{},"managed":{},"case":"dict-valued default flattened and nested provider promoted"}
+{"func":"effective","out":{"model":{"default":"managed","x":1}},"raw":{"model":{"default":"user","x":1}},"env":{},"managed":{"model":{"default":"managed"}},"case":"managed scalar overrides user model default"}
+{"func":"effective","out":{"terminal":{"backend":"tmux","theme":"dark"}},"raw":{"terminal":{"backend":"local","theme":"dark"}},"env":{},"managed":{"terminal":{"backend":"tmux"}},"case":"managed deep merge keeps sibling"}
+{"func":"effective","out":{"terminal":{"backend":"local"}},"raw":{"terminal":{"backend":"local"}},"env":{},"managed":{"terminal":null},"case":"managed null over dict ignored"}
+{"func":"effective","out":{"model":{"default":"pinned/model"}},"raw":{"model":{"default":"user"}},"env":{},"managed":{"model":"pinned/model"},"case":"managed bare model string promoted to default"}
+{"func":"effective","out":{"model":{"provider":"2"}},"raw":{"model":{"provider":2}},"env":{},"managed":{},"case":"numeric provider coerced to string"}
+{"func":"effective","out":{"model":{"default":"a"},"extra":"v"},"raw":{"model":{"default":"a"}},"env":{"X":"v"},"managed":{"extra":"${X}"},"case":"managed env ref expands against injected env"}

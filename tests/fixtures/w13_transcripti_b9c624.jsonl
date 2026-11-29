@@ -1,12 +1,12 @@
-{"func":"cloud_trim_settings","out":[true,-40,300],"out":[true,-40,300],"cfg":{},"case":"all defaults"}
-{"func":"cloud_trim_settings","out":[false,-40,300],"out":[false,-40,300],"cfg":{"cloud_trim_silence":false},"case":"bool false disables"}
-{"func":"cloud_trim_settings","out":[false,-40,300],"out":[false,-40,300],"cfg":{"cloud_trim_silence":"false"},"case":"yaml string false disables"}
-{"func":"cloud_trim_settings","out":[true,-40,300],"out":[true,-40,300],"cfg":{"cloud_trim_silence":"YES"},"case":"truthy string yes"}
-{"func":"cloud_trim_settings","out":[false,-40,300],"out":[false,-40,300],"cfg":{"cloud_trim_silence":0},"case":"numeric zero disables"}
-{"func":"cloud_trim_settings","out":[true,-40,300],"out":[true,-40,300],"cfg":{"cloud_trim_silence":null},"case":"null uses default true"}
-{"func":"cloud_trim_settings","out":[true,-40,300],"out":[true,-40,300],"cfg":{"cloud_trim_silence":[1]},"case":"nonempty list truthy"}
-{"func":"cloud_trim_settings","out":[true,-30,500],"out":[true,-30,500],"cfg":{"cloud_trim_threshold_db":-30,"cloud_trim_keep_ms":500},"case":"explicit numbers"}
-{"func":"cloud_trim_settings","out":[true,-35,250],"out":[true,-35,250],"cfg":{"cloud_trim_threshold_db":"-35","cloud_trim_keep_ms":"250"},"case":"numeric strings"}
-{"func":"cloud_trim_settings","out":[true,-40,0],"out":[true,-40,0],"cfg":{"cloud_trim_threshold_db":"bad","cloud_trim_keep_ms":-42},"case":"bad threshold default, negative keep clamped"}
-{"func":"cloud_trim_settings","out":[true,-40,300],"out":[true,-40,300],"cfg":"not a dict","case":"non-dict config falls back to empty"}
-{"func":"cloud_trim_settings","out":[true,-25,1],"out":[true,-25,1],"cfg":{"cloud_trim_threshold_db":-25.899999999999999,"cloud_trim_keep_ms":1.8999999999999999},"case":"float values cast to int"}
+{"func":"cloud_trim_settings","out":[true,-40,300],"cfg":{},"case":"all defaults"}
+{"func":"cloud_trim_settings","out":[false,-40,300],"cfg":{"cloud_trim_silence":false},"case":"bool false disables"}
+{"func":"cloud_trim_settings","out":[false,-40,300],"cfg":{"cloud_trim_silence":"false"},"case":"yaml string false disables"}
+{"func":"cloud_trim_settings","out":[true,-40,300],"cfg":{"cloud_trim_silence":"YES"},"case":"truthy string yes"}
+{"func":"cloud_trim_settings","out":[false,-40,300],"cfg":{"cloud_trim_silence":0},"case":"numeric zero disables"}
+{"func":"cloud_trim_settings","out":[true,-40,300],"cfg":{"cloud_trim_silence":null},"case":"null uses default true"}
+{"func":"cloud_trim_settings","out":[true,-40,300],"cfg":{"cloud_trim_silence":[1]},"case":"nonempty list truthy"}
+{"func":"cloud_trim_settings","out":[true,-30,500],"cfg":{"cloud_trim_threshold_db":-30,"cloud_trim_keep_ms":500},"case":"explicit numbers"}
+{"func":"cloud_trim_settings","out":[true,-35,250],"cfg":{"cloud_trim_threshold_db":"-35","cloud_trim_keep_ms":"250"},"case":"numeric strings"}
+{"func":"cloud_trim_settings","out":[true,-40,0],"cfg":{"cloud_trim_threshold_db":"bad","cloud_trim_keep_ms":-42},"case":"bad threshold default, negative keep clamped"}
+{"func":"cloud_trim_settings","out":[true,-40,300],"cfg":"not a dict","case":"non-dict config falls back to empty"}
+{"func":"cloud_trim_settings","out":[true,-25,1],"cfg":{"cloud_trim_threshold_db":-25.9,"cloud_trim_keep_ms":1.9},"case":"float values cast to int"}

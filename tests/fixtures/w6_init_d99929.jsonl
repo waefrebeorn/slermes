@@ -1,10 +1,10 @@
-{"func":"doc","out":null,"out":null}
-{"func":"doc","out":null,"out":null,"pad":"x"}
-{"func":"doc","out":null,"out":null,"pad":null}
-{"func":"names","out":[],"out":[]}
-{"func":"names","out":[],"out":[],"pad":1}
-{"func":"has_symbol","out":false,"out":false,"name":""}
-{"func":"has_symbol","out":false,"out":false,"name":"__doc__"}
-{"func":"has_symbol","out":false,"out":false,"name":"plugins"}
-{"func":"has_symbol","out":false,"out":false,"name":"Hermes plugins package"}
-{"func":"has_symbol","out":false,"out":false,"name":"_jiter_preload"}
+{"func":"doc","out":null}
+{"func":"doc","out":null,"pad":"x"}
+{"func":"doc","out":null,"pad":null}
+{"func":"names","out":[]}
+{"func":"names","out":[],"pad":1}
+{"func":"has_symbol","out":false,"name":""}
+{"func":"has_symbol","out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"name":"plugins"}
+{"func":"has_symbol","out":false,"name":"Hermes plugins package"}
+{"func":"has_symbol","out":false,"name":"_jiter_preload"}

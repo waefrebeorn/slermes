@@ -1,11 +1,11 @@
-{"func":"increment","out":{"s1":1},"out":{"s1":1},"counts":{},"keys":["s1"],"case":"empty -> s1=1"}
-{"func":"increment","out":{"s1":3,"s2":1},"out":{"s1":3,"s2":1},"counts":{"s1":2},"keys":["s1","s2"],"case":"existing plus new"}
-{"func":"increment","out":{"s2":6},"out":{"s2":6},"counts":{"s1":2,"s2":5},"keys":["s2"],"case":"only active keys kept"}
-{"func":"increment","out":{},"out":{},"counts":{"s1":2},"keys":[],"case":"no active keys -> empty"}
-{"func":"increment","out":{"s1":3},"out":{"s1":3},"counts":{"s1":2},"keys":["s1","s1"],"case":"duplicate key set semantics"}
-{"func":"increment","out":{"a":-1,"b":101,"c":1},"out":{"a":-1,"b":101,"c":1},"counts":{"a":-2,"b":100},"keys":["a","b","c"],"case":"negative and large"}
-{"func":"clear","out":{"counts":{},"changed":true,"unlink":true},"out":{"counts":{},"changed":true,"unlink":true},"counts":{"s1":3},"session_key":"s1","case":"last key -> unlink"}
-{"func":"clear","out":{"counts":{"s2":1},"changed":true,"unlink":false},"out":{"counts":{"s2":1},"changed":true,"unlink":false},"counts":{"s1":3,"s2":1},"session_key":"s1","case":"remaining -> rewrite"}
-{"func":"clear","out":{"counts":{"s1":3},"changed":false,"unlink":false},"out":{"counts":{"s1":3},"changed":false,"unlink":false},"counts":{"s1":3},"session_key":"missing","case":"absent key no-op"}
-{"func":"clear","out":{"counts":{},"changed":false,"unlink":false},"out":{"counts":{},"changed":false,"unlink":false},"counts":{},"session_key":"s1","case":"empty counts absent"}
-{"func":"clear","out":{"counts":{"x":1,"z":3},"changed":true,"unlink":false},"out":{"counts":{"x":1,"z":3},"changed":true,"unlink":false},"counts":{"x":1,"y":2,"z":3},"session_key":"y","case":"middle key"}
+{"func":"increment","out":{"s1":1},"counts":{},"keys":["s1"],"case":"empty -> s1=1"}
+{"func":"increment","out":{"s1":3,"s2":1},"counts":{"s1":2},"keys":["s1","s2"],"case":"existing plus new"}
+{"func":"increment","out":{"s2":6},"counts":{"s1":2,"s2":5},"keys":["s2"],"case":"only active keys kept"}
+{"func":"increment","out":{},"counts":{"s1":2},"keys":[],"case":"no active keys -> empty"}
+{"func":"increment","out":{"s1":3},"counts":{"s1":2},"keys":["s1","s1"],"case":"duplicate key set semantics"}
+{"func":"increment","out":{"a":-1,"b":101,"c":1},"counts":{"a":-2,"b":100},"keys":["a","b","c"],"case":"negative and large"}
+{"func":"clear","out":{"counts":{},"changed":true,"unlink":true},"counts":{"s1":3},"session_key":"s1","case":"last key -> unlink"}
+{"func":"clear","out":{"counts":{"s2":1},"changed":true,"unlink":false},"counts":{"s1":3,"s2":1},"session_key":"s1","case":"remaining -> rewrite"}
+{"func":"clear","out":{"counts":{"s1":3},"changed":false,"unlink":false},"counts":{"s1":3},"session_key":"missing","case":"absent key no-op"}
+{"func":"clear","out":{"counts":{},"changed":false,"unlink":false},"counts":{},"session_key":"s1","case":"empty counts absent"}
+{"func":"clear","out":{"counts":{"x":1,"z":3},"changed":true,"unlink":false},"counts":{"x":1,"y":2,"z":3},"session_key":"y","case":"middle key"}

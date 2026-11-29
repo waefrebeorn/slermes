@@ -1,7 +1,7 @@
-{"func":"label","out":"unlimited","out":"unlimited","limit":"9223372036854775807"}
-{"func":"label","out":"0","out":"0","limit":"0"}
-{"func":"label","out":"10","out":"10","limit":"10"}
-{"func":"label","out":"-1","out":"-1","limit":"-1"}
-{"func":"label","out":"42","out":"42","limit":"42"}
-{"func":"label","out":"1000000","out":"1000000","limit":"1000000"}
-{"func":"label","out":"9223372036854775806","out":"9223372036854775806","limit":"9223372036854775806"}
+{"func":"label","out":"unlimited","limit":"9223372036854775807"}
+{"func":"label","out":"0","limit":"0"}
+{"func":"label","out":"10","limit":"10"}
+{"func":"label","out":"-1","limit":"-1"}
+{"func":"label","out":"42","limit":"42"}
+{"func":"label","out":"1000000","limit":"1000000"}
+{"func":"label","out":"9223372036854775806","limit":"9223372036854775806"}

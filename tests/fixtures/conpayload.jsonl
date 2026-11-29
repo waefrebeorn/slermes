@@ -1,13 +1,13 @@
-{"func":"payload","out":{"api_key":"[REDACTED]","username":"alice","authorization":"[REDACTED]","connect_url":"https://example.com/a","nested":{"password":"[REDACTED]","count":5},"items":[{"token":"[REDACTED]"},true,"plain text"]},"out":{"api_key":"[REDACTED]","username":"alice","authorization":"[REDACTED]","connect_url":"https://example.com/a","nested":{"password":"[REDACTED]","count":5},"items":[{"token":"[REDACTED]"},true,"plain text"]},"case":1,"value":{"api_key":"secretvalue","username":"alice","authorization":"Bearer abc","connect_url":"https://example.com/a","nested":{"password":"hunter2","count":5},"items":[{"token":"t123"},true,"plain text"]}}
-{"func":"payload","out":{"api_key":true,"password":"[REDACTED]","PW":"[REDACTED]","MYSQL_PWD":"[REDACTED]"},"out":{"api_key":true,"password":"[REDACTED]","PW":"[REDACTED]","MYSQL_PWD":"[REDACTED]"},"case":2,"value":{"api_key":true,"password":123,"PW":"x","MYSQL_PWD":"z"}}
-{"func":"payload","out":["abc",{"password":"[REDACTED]"},7,null,true],"out":["abc",{"password":"[REDACTED]"},7,null,true],"case":3,"value":["abc",{"password":"p"},7,null,true]}
-{"func":"payload","out":"hello world","out":"hello world","case":4,"value":"hello world"}
-{"func":"payload","out":"api_key=*** token=abc","out":"api_key=*** token=abc","case":5,"value":"api_key=supersecret123 token=abc"}
-{"func":"payload","out":"https://***:***@example.com/path","out":"https://***:***@example.com/path","case":6,"value":"https://user:pass@example.com/path"}
-{"func":"payload","out":"Authorization: Basic ***","out":"Authorization: Basic ***","case":7,"value":"Authorization: Basic dXNlcjpwYXNz"}
-{"func":"payload","out":{"connect_url":123,"set-cookie":"[REDACTED]","credentials":false,"cookie":"[REDACTED]"},"out":{"connect_url":123,"set-cookie":"[REDACTED]","credentials":false,"cookie":"[REDACTED]"},"case":8,"value":{"connect_url":123,"set-cookie":"a=b","credentials":false,"cookie":"x=1"}}
-{"func":"payload","out":{"keyboard":"letters","secretary":"notes","monkey":"banana"},"out":{"keyboard":"letters","secretary":"notes","monkey":"banana"},"case":9,"value":{"keyboard":"letters","secretary":"notes","monkey":"banana"}}
-{"func":"payload","out":null,"out":null,"case":10,"value":null}
-{"func":"payload","out":42,"out":42,"case":11,"value":42}
-{"func":"payload","out":true,"out":true,"case":12,"value":true}
-{"func":"payload","out":{"links":[{"connect_url":"https://a/b","api_key":"[REDACTED]"}]},"out":{"links":[{"connect_url":"https://a/b","api_key":"[REDACTED]"}]},"case":13,"value":{"links":[{"connect_url":"https://a/b","api_key":"k"}]}}
+{"func":"payload","out":{"api_key":"[REDACTED]","username":"alice","authorization":"[REDACTED]","connect_url":"https://example.com/a","nested":{"password":"[REDACTED]","count":5},"items":[{"token":"[REDACTED]"},true,"plain text"]},"case":1,"value":{"api_key":"secretvalue","username":"alice","authorization":"Bearer abc","connect_url":"https://example.com/a","nested":{"password":"hunter2","count":5},"items":[{"token":"t123"},true,"plain text"]}}
+{"func":"payload","out":{"api_key":true,"password":"[REDACTED]","PW":"[REDACTED]","MYSQL_PWD":"[REDACTED]"},"case":2,"value":{"api_key":true,"password":123,"PW":"x","MYSQL_PWD":"z"}}
+{"func":"payload","out":["abc",{"password":"[REDACTED]"},7,null,true],"case":3,"value":["abc",{"password":"p"},7,null,true]}
+{"func":"payload","out":"hello world","case":4,"value":"hello world"}
+{"func":"payload","out":"api_key=*** token=abc","case":5,"value":"api_key=supersecret123 token=abc"}
+{"func":"payload","out":"https://***:***@example.com/path","case":6,"value":"https://user:pass@example.com/path"}
+{"func":"payload","out":"Authorization: Basic ***","case":7,"value":"Authorization: Basic dXNlcjpwYXNz"}
+{"func":"payload","out":{"connect_url":123,"set-cookie":"[REDACTED]","credentials":false,"cookie":"[REDACTED]"},"case":8,"value":{"connect_url":123,"set-cookie":"a=b","credentials":false,"cookie":"x=1"}}
+{"func":"payload","out":{"keyboard":"letters","secretary":"notes","monkey":"banana"},"case":9,"value":{"keyboard":"letters","secretary":"notes","monkey":"banana"}}
+{"func":"payload","out":null,"case":10,"value":null}
+{"func":"payload","out":42,"case":11,"value":42}
+{"func":"payload","out":true,"case":12,"value":true}
+{"func":"payload","out":{"links":[{"connect_url":"https://a/b","api_key":"[REDACTED]"}]},"case":13,"value":{"links":[{"connect_url":"https://a/b","api_key":"k"}]}}

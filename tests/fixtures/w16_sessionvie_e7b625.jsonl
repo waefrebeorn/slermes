@@ -1,23 +1,23 @@
-{"func":"seconds","out":300,"out":300,"raw":300,"default_value":60}
-{"func":"seconds","out":0,"out":0,"raw":-5,"default_value":60}
-{"func":"seconds","out":0,"out":0,"raw":0,"default_value":60}
-{"func":"seconds","out":120.5,"out":120.5,"raw":"120.5","default_value":60}
-{"func":"seconds","out":45,"out":45,"raw":" 45 ","default_value":60}
-{"func":"seconds","out":60,"out":60,"raw":"abc","default_value":60}
-{"func":"seconds","out":7,"out":7,"raw":"","default_value":7}
-{"func":"seconds","out":60,"out":60,"raw":null,"default_value":60}
-{"func":"seconds","out":1,"out":1,"raw":true,"default_value":60}
-{"func":"seconds","out":60,"out":60,"raw":[1],"default_value":60}
-{"func":"section","out":{"x":1},"out":{"x":1},"config":{"sessions":{"x":1},"dashboard":{"y":2}},"key":"sessions"}
-{"func":"section","out":{},"out":{},"config":{"sessions":"bad"},"key":"sessions"}
-{"func":"section","out":{},"out":{},"config":{},"key":"sessions"}
-{"func":"pending_reason","out":"new_session","out":"new_session","record":"{\"op\": \"abc\", \"reason\": \"new_session\"}"}
-{"func":"pending_reason","out":"ws_orphan_reap","out":"ws_orphan_reap","record":"{\"reason\": \"ws_orphan_reap\"}"}
-{"func":"pending_reason","out":"bare-reason","out":"bare-reason","record":"bare-reason"}
-{"func":"pending_reason","out":"{}","out":"{}","record":"{}"}
-{"func":"pending_reason","out":"[1, 2]","out":"[1, 2]","record":"[1, 2]"}
-{"func":"is_reset_reason","out":true,"out":true,"reason":"tui_close"}
-{"func":"is_reset_reason","out":true,"out":true,"reason":"new_session"}
-{"func":"is_reset_reason","out":false,"out":false,"reason":"ws_orphan_reap"}
-{"func":"is_orphan_reason","out":true,"out":true,"reason":"startup_orphan_reap"}
-{"func":"is_orphan_reason","out":false,"out":false,"reason":"new_session"}
+{"func":"seconds","out":300,"raw":300,"default_value":60}
+{"func":"seconds","out":0,"raw":-5,"default_value":60}
+{"func":"seconds","out":0,"raw":0,"default_value":60}
+{"func":"seconds","out":120.5,"raw":"120.5","default_value":60}
+{"func":"seconds","out":45,"raw":" 45 ","default_value":60}
+{"func":"seconds","out":60,"raw":"abc","default_value":60}
+{"func":"seconds","out":7,"raw":"","default_value":7}
+{"func":"seconds","out":60,"raw":null,"default_value":60}
+{"func":"seconds","out":1,"raw":true,"default_value":60}
+{"func":"seconds","out":60,"raw":[1],"default_value":60}
+{"func":"section","out":{"x":1},"config":{"sessions":{"x":1},"dashboard":{"y":2}},"key":"sessions"}
+{"func":"section","out":{},"config":{"sessions":"bad"},"key":"sessions"}
+{"func":"section","out":{},"config":{},"key":"sessions"}
+{"func":"pending_reason","out":"new_session","record":"{\"op\": \"abc\", \"reason\": \"new_session\"}"}
+{"func":"pending_reason","out":"ws_orphan_reap","record":"{\"reason\": \"ws_orphan_reap\"}"}
+{"func":"pending_reason","out":"bare-reason","record":"bare-reason"}
+{"func":"pending_reason","out":"{}","record":"{}"}
+{"func":"pending_reason","out":"[1, 2]","record":"[1, 2]"}
+{"func":"is_reset_reason","out":true,"reason":"tui_close"}
+{"func":"is_reset_reason","out":true,"reason":"new_session"}
+{"func":"is_reset_reason","out":false,"reason":"ws_orphan_reap"}
+{"func":"is_orphan_reason","out":true,"reason":"startup_orphan_reap"}
+{"func":"is_orphan_reason","out":false,"reason":"new_session"}

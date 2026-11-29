@@ -1,56 +1,56 @@
-{"func":"allowed_host","out":true,"out":true,"case":"teams-root","url":"https://smba.trafficmanager.net/teams/","check_port":false}
-{"func":"allowed_host","out":true,"out":true,"case":"teams-root-portcheck","url":"https://smba.trafficmanager.net/teams/","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"custom-port-nocheck","url":"https://smba.trafficmanager.net:8443/x","check_port":false}
-{"func":"allowed_host","out":false,"out":false,"case":"custom-port-check","url":"https://smba.trafficmanager.net:8443/x","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"nonnumeric-port-nocheck","url":"https://smba.trafficmanager.net:abc/x","check_port":false}
-{"func":"allowed_host","out":false,"out":false,"case":"nonnumeric-port-check","url":"https://smba.trafficmanager.net:abc/x","check_port":true}
-{"func":"allowed_host","out":false,"out":false,"case":"http-scheme","url":"http://smba.trafficmanager.net/","check_port":false}
-{"func":"allowed_host","out":true,"out":true,"case":"uppercase","url":"HTTPS://SMBA.TrafficManager.NET/x","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"userinfo","url":"https://user:pw@smba.trafficmanager.net/x","check_port":true}
-{"func":"allowed_host","out":false,"out":false,"case":"suffix-lookalike","url":"https://smba.trafficmanager.net.evil.com/","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"explicit-443","url":"https://smba.trafficmanager.net:443/","check_port":true}
-{"func":"allowed_host","out":false,"out":false,"case":"ipv6","url":"https://[::1]/","check_port":true}
-{"func":"allowed_host","out":false,"out":false,"case":"empty-host","url":"https:///path","check_port":false}
-{"func":"allowed_host","out":true,"out":true,"case":"gov-tenant","url":"https://smba.infra.gov.teams.microsoft.us/teams","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"query-only","url":"https://smba.trafficmanager.net?x=1","check_port":true}
-{"func":"allowed_host","out":true,"out":true,"case":"fragment-only","url":"https://smba.trafficmanager.net#frag","check_port":true}
-{"func":"allowed_host","out":false,"out":false,"case":"not-a-url","url":"not a url","check_port":false}
-{"func":"allowed_host","out":false,"out":false,"case":"empty","url":"","check_port":false}
-{"func":"attachment_url","out":false,"out":false,"case":"connector-8443","url":"https://smba.trafficmanager.net:8443/x"}
-{"func":"attachment_url","out":true,"out":true,"case":"connector-443","url":"https://smba.trafficmanager.net:443/x"}
-{"func":"attachment_url","out":true,"out":true,"case":"connector-plain","url":"https://smba.trafficmanager.net/x"}
-{"func":"service_url","out":"https://smba.trafficmanager.net/teams/","out":"https://smba.trafficmanager.net/teams/","case":"adds-slash","raw":"https://smba.trafficmanager.net/teams"}
-{"func":"service_url","out":"https://smba.trafficmanager.net/teams/","out":"https://smba.trafficmanager.net/teams/","case":"keeps-slash","raw":"https://smba.trafficmanager.net/teams/"}
-{"func":"service_url","out":null,"out":null,"case":"empty","raw":""}
-{"func":"service_url","out":null,"out":null,"case":"null","raw":null}
-{"func":"service_url","out":null,"out":null,"case":"wrong-scheme","raw":"http://smba.trafficmanager.net/"}
-{"func":"service_url","out":"https://smba.trafficmanager.net:8443/x/","out":"https://smba.trafficmanager.net:8443/x/","case":"port-allowed-without-check","raw":"https://smba.trafficmanager.net:8443/x"}
-{"func":"conv_id_valid","out":true,"out":true,"case":"thread-skype","chat_id":"28:abc-def_ghi.jkl@thread.skype"}
-{"func":"conv_id_valid","out":true,"out":true,"case":"bare","chat_id":"abc123"}
-{"func":"conv_id_valid","out":false,"out":false,"case":"space","chat_id":"a b"}
-{"func":"conv_id_valid","out":false,"out":false,"case":"empty","chat_id":""}
-{"func":"conv_id_valid","out":true,"out":true,"case":"trailing-newline","chat_id":"abc\n"}
-{"func":"conv_id_valid","out":false,"out":false,"case":"slash","chat_id":"a/b"}
-{"func":"conv_id_valid","out":false,"out":false,"case":"non-ascii","chat_id":"é"}
-{"func":"conv_id_valid","out":true,"out":true,"case":"tacv2","chat_id":"19:meeting_abc@thread.tacv2"}
-{"func":"token_request","out":{"url":"https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"app-id","client_secret":"s3cr3t","scope":"https://api.botframework.com/.default"}},"out":{"url":"https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"app-id","client_secret":"s3cr3t","scope":"https://api.botframework.com/.default"}},"case":"tenant-guid","tenant_id":"72f988bf-86f1-41af-91ab-2d7cd011db47","client_id":"app-id","client_secret":"s3cr3t"}
-{"func":"token_request","out":{"url":"https://login.microsoftonline.com//oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"c","client_secret":"s","scope":"https://api.botframework.com/.default"}},"out":{"url":"https://login.microsoftonline.com//oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"c","client_secret":"s","scope":"https://api.botframework.com/.default"}},"case":"empty-tenant","tenant_id":"","client_id":"c","client_secret":"s"}
-{"func":"require_mention","out":false,"out":false,"case":"default-off","extra":{},"env":{}}
-{"func":"require_mention","out":true,"out":true,"case":"extra-true","extra":{"require_mention":true},"env":{}}
-{"func":"require_mention","out":true,"out":true,"case":"env-beats-extra-false","extra":{"require_mention":false},"env":{"TEAMS_REQUIRE_MENTION":"true"}}
-{"func":"require_mention","out":false,"out":false,"case":"env-false-beats-extra-true","extra":{"require_mention":true},"env":{"TEAMS_REQUIRE_MENTION":"false"}}
-{"func":"require_mention","out":false,"out":false,"case":"extra-no","extra":{"require_mention":"no"},"env":{}}
-{"func":"require_mention","out":true,"out":true,"case":"extra-YES","extra":{"require_mention":"YES"},"env":{}}
-{"func":"require_mention","out":false,"out":false,"case":"extra-zero","extra":{"require_mention":0},"env":{}}
-{"func":"require_mention","out":false,"out":false,"case":"extra-null","extra":{"require_mention":null},"env":{}}
-{"func":"require_mention","out":false,"out":false,"case":"blank-env-falls-through","extra":{"require_mention":"off"},"env":{"TEAMS_REQUIRE_MENTION":"  "}}
-{"func":"card_action_denied","out":"DENY_ALLOWLIST","out":"DENY_ALLOWLIST","case":"no-allowlist","env":{},"aad_object_id":"u1","user_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"allow-all-true","env":{"TEAMS_ALLOW_ALL_USERS":"true"},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"allow-all-one","env":{"TEAMS_ALLOW_ALL_USERS":"1"},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"allowlist-aad-hit","env":{"TEAMS_ALLOW_ALL_USERS":"0","TEAMS_ALLOWED_USERS":" u1 , u2 "},"aad_object_id":"u2","user_id":"u9","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":"DENY_NOT_AUTHORIZED","out":"DENY_NOT_AUTHORIZED","case":"allowlist-miss","env":{"TEAMS_ALLOW_ALL_USERS":"0","TEAMS_ALLOWED_USERS":" u1 , u2 "},"aad_object_id":"u9","user_id":"u9","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"wildcard","env":{"TEAMS_ALLOWED_USERS":"*"},"aad_object_id":"zzz","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":"DENY_ALLOWLIST","out":"DENY_ALLOWLIST","case":"empty-csv","env":{"TEAMS_ALLOW_ALL_USERS":"false","TEAMS_ALLOWED_USERS":""},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"id-fallback","env":{"TEAMS_ALLOWED_USERS":"u1"},"aad_object_id":null,"user_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"card_action_denied","out":null,"out":null,"case":"aad-wins-over-id","env":{"TEAMS_ALLOWED_USERS":"u1"},"aad_object_id":"u1","user_id":"u2","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
-{"func":"constants","out":{"default_port":3978,"max_body_bytes":1048576,"webhook_path":"/api/messages","default_service_url":"https://smba.trafficmanager.net/teams/","allowed_hosts":["smba.infra.gov.teams.microsoft.us","smba.trafficmanager.net"],"bf_token_scope":"https://api.botframework.com/.default","chat_types":{"personal":"dm","groupChat":"group","channel":"channel"},"media_precedence":[["document","document"],["image","photo"],["video","video"],["audio","audio"]],"approval_choices":{"approve_once":"once","approve_session":"session","approve_always":"always","deny":"deny"},"approval_label_keys":{"once":"platform.teams.approval.resolved_once","session":"platform.teams.approval.resolved_session","always":"platform.teams.approval.resolved_always","deny":"platform.teams.approval.resolved_deny"},"max_message_length":28000,"splits_long_messages":true,"ea_cmd_budget":2000,"ea_previews_kept":256,"ea_card_actions":{"once":"approve_once","session":"approve_session","always":"approve_always","deny":"deny"},"ea_card_styles":{"primary":"positive","danger":"destructive"}},"out":{"default_port":3978,"max_body_bytes":1048576,"webhook_path":"/api/messages","default_service_url":"https://smba.trafficmanager.net/teams/","allowed_hosts":["smba.infra.gov.teams.microsoft.us","smba.trafficmanager.net"],"bf_token_scope":"https://api.botframework.com/.default","chat_types":{"personal":"dm","groupChat":"group","channel":"channel"},"media_precedence":[["document","document"],["image","photo"],["video","video"],["audio","audio"]],"approval_choices":{"approve_once":"once","approve_session":"session","approve_always":"always","deny":"deny"},"approval_label_keys":{"once":"platform.teams.approval.resolved_once","session":"platform.teams.approval.resolved_session","always":"platform.teams.approval.resolved_always","deny":"platform.teams.approval.resolved_deny"},"max_message_length":28000,"splits_long_messages":true,"ea_cmd_budget":2000,"ea_previews_kept":256,"ea_card_actions":{"once":"approve_once","session":"approve_session","always":"approve_always","deny":"deny"},"ea_card_styles":{"primary":"positive","danger":"destructive"}},"case":"all"}
+{"func":"allowed_host","out":true,"case":"teams-root","url":"https://smba.trafficmanager.net/teams/","check_port":false}
+{"func":"allowed_host","out":true,"case":"teams-root-portcheck","url":"https://smba.trafficmanager.net/teams/","check_port":true}
+{"func":"allowed_host","out":true,"case":"custom-port-nocheck","url":"https://smba.trafficmanager.net:8443/x","check_port":false}
+{"func":"allowed_host","out":false,"case":"custom-port-check","url":"https://smba.trafficmanager.net:8443/x","check_port":true}
+{"func":"allowed_host","out":true,"case":"nonnumeric-port-nocheck","url":"https://smba.trafficmanager.net:abc/x","check_port":false}
+{"func":"allowed_host","out":false,"case":"nonnumeric-port-check","url":"https://smba.trafficmanager.net:abc/x","check_port":true}
+{"func":"allowed_host","out":false,"case":"http-scheme","url":"http://smba.trafficmanager.net/","check_port":false}
+{"func":"allowed_host","out":true,"case":"uppercase","url":"HTTPS://SMBA.TrafficManager.NET/x","check_port":true}
+{"func":"allowed_host","out":true,"case":"userinfo","url":"https://user:pw@smba.trafficmanager.net/x","check_port":true}
+{"func":"allowed_host","out":false,"case":"suffix-lookalike","url":"https://smba.trafficmanager.net.evil.com/","check_port":true}
+{"func":"allowed_host","out":true,"case":"explicit-443","url":"https://smba.trafficmanager.net:443/","check_port":true}
+{"func":"allowed_host","out":false,"case":"ipv6","url":"https://[::1]/","check_port":true}
+{"func":"allowed_host","out":false,"case":"empty-host","url":"https:///path","check_port":false}
+{"func":"allowed_host","out":true,"case":"gov-tenant","url":"https://smba.infra.gov.teams.microsoft.us/teams","check_port":true}
+{"func":"allowed_host","out":true,"case":"query-only","url":"https://smba.trafficmanager.net?x=1","check_port":true}
+{"func":"allowed_host","out":true,"case":"fragment-only","url":"https://smba.trafficmanager.net#frag","check_port":true}
+{"func":"allowed_host","out":false,"case":"not-a-url","url":"not a url","check_port":false}
+{"func":"allowed_host","out":false,"case":"empty","url":"","check_port":false}
+{"func":"attachment_url","out":false,"case":"connector-8443","url":"https://smba.trafficmanager.net:8443/x"}
+{"func":"attachment_url","out":true,"case":"connector-443","url":"https://smba.trafficmanager.net:443/x"}
+{"func":"attachment_url","out":true,"case":"connector-plain","url":"https://smba.trafficmanager.net/x"}
+{"func":"service_url","out":"https://smba.trafficmanager.net/teams/","case":"adds-slash","raw":"https://smba.trafficmanager.net/teams"}
+{"func":"service_url","out":"https://smba.trafficmanager.net/teams/","case":"keeps-slash","raw":"https://smba.trafficmanager.net/teams/"}
+{"func":"service_url","out":null,"case":"empty","raw":""}
+{"func":"service_url","out":null,"case":"null","raw":null}
+{"func":"service_url","out":null,"case":"wrong-scheme","raw":"http://smba.trafficmanager.net/"}
+{"func":"service_url","out":"https://smba.trafficmanager.net:8443/x/","case":"port-allowed-without-check","raw":"https://smba.trafficmanager.net:8443/x"}
+{"func":"conv_id_valid","out":true,"case":"thread-skype","chat_id":"28:abc-def_ghi.jkl@thread.skype"}
+{"func":"conv_id_valid","out":true,"case":"bare","chat_id":"abc123"}
+{"func":"conv_id_valid","out":false,"case":"space","chat_id":"a b"}
+{"func":"conv_id_valid","out":false,"case":"empty","chat_id":""}
+{"func":"conv_id_valid","out":true,"case":"trailing-newline","chat_id":"abc\n"}
+{"func":"conv_id_valid","out":false,"case":"slash","chat_id":"a/b"}
+{"func":"conv_id_valid","out":false,"case":"non-ascii","chat_id":"é"}
+{"func":"conv_id_valid","out":true,"case":"tacv2","chat_id":"19:meeting_abc@thread.tacv2"}
+{"func":"token_request","out":{"url":"https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"app-id","client_secret":"s3cr3t","scope":"https://api.botframework.com/.default"}},"case":"tenant-guid","tenant_id":"72f988bf-86f1-41af-91ab-2d7cd011db47","client_id":"app-id","client_secret":"s3cr3t"}
+{"func":"token_request","out":{"url":"https://login.microsoftonline.com//oauth2/v2.0/token","form":{"grant_type":"client_credentials","client_id":"c","client_secret":"s","scope":"https://api.botframework.com/.default"}},"case":"empty-tenant","tenant_id":"","client_id":"c","client_secret":"s"}
+{"func":"require_mention","out":false,"case":"default-off","extra":{},"env":{}}
+{"func":"require_mention","out":true,"case":"extra-true","extra":{"require_mention":true},"env":{}}
+{"func":"require_mention","out":true,"case":"env-beats-extra-false","extra":{"require_mention":false},"env":{"TEAMS_REQUIRE_MENTION":"true"}}
+{"func":"require_mention","out":false,"case":"env-false-beats-extra-true","extra":{"require_mention":true},"env":{"TEAMS_REQUIRE_MENTION":"false"}}
+{"func":"require_mention","out":false,"case":"extra-no","extra":{"require_mention":"no"},"env":{}}
+{"func":"require_mention","out":true,"case":"extra-YES","extra":{"require_mention":"YES"},"env":{}}
+{"func":"require_mention","out":false,"case":"extra-zero","extra":{"require_mention":0},"env":{}}
+{"func":"require_mention","out":false,"case":"extra-null","extra":{"require_mention":null},"env":{}}
+{"func":"require_mention","out":false,"case":"blank-env-falls-through","extra":{"require_mention":"off"},"env":{"TEAMS_REQUIRE_MENTION":"  "}}
+{"func":"card_action_denied","out":"DENY_ALLOWLIST","case":"no-allowlist","env":{},"aad_object_id":"u1","user_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"allow-all-true","env":{"TEAMS_ALLOW_ALL_USERS":"true"},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"allow-all-one","env":{"TEAMS_ALLOW_ALL_USERS":"1"},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"allowlist-aad-hit","env":{"TEAMS_ALLOW_ALL_USERS":"0","TEAMS_ALLOWED_USERS":" u1 , u2 "},"aad_object_id":"u2","user_id":"u9","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":"DENY_NOT_AUTHORIZED","case":"allowlist-miss","env":{"TEAMS_ALLOW_ALL_USERS":"0","TEAMS_ALLOWED_USERS":" u1 , u2 "},"aad_object_id":"u9","user_id":"u9","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"wildcard","env":{"TEAMS_ALLOWED_USERS":"*"},"aad_object_id":"zzz","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":"DENY_ALLOWLIST","case":"empty-csv","env":{"TEAMS_ALLOW_ALL_USERS":"false","TEAMS_ALLOWED_USERS":""},"aad_object_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"id-fallback","env":{"TEAMS_ALLOWED_USERS":"u1"},"aad_object_id":null,"user_id":"u1","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"card_action_denied","out":null,"case":"aad-wins-over-id","env":{"TEAMS_ALLOWED_USERS":"u1"},"aad_object_id":"u1","user_id":"u2","deny_text":"DENY_ALLOWLIST","unauth_text":"DENY_NOT_AUTHORIZED"}
+{"func":"constants","out":{"default_port":3978,"max_body_bytes":1048576,"webhook_path":"/api/messages","default_service_url":"https://smba.trafficmanager.net/teams/","allowed_hosts":["smba.infra.gov.teams.microsoft.us","smba.trafficmanager.net"],"bf_token_scope":"https://api.botframework.com/.default","chat_types":{"personal":"dm","groupChat":"group","channel":"channel"},"media_precedence":[["document","document"],["image","photo"],["video","video"],["audio","audio"]],"approval_choices":{"approve_once":"once","approve_session":"session","approve_always":"always","deny":"deny"},"approval_label_keys":{"once":"platform.teams.approval.resolved_once","session":"platform.teams.approval.resolved_session","always":"platform.teams.approval.resolved_always","deny":"platform.teams.approval.resolved_deny"},"max_message_length":28000,"splits_long_messages":true,"ea_cmd_budget":2000,"ea_previews_kept":256,"ea_card_actions":{"once":"approve_once","session":"approve_session","always":"approve_always","deny":"deny"},"ea_card_styles":{"primary":"positive","danger":"destructive"}},"case":"all"}

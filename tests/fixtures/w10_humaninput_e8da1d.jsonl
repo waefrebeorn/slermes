@@ -1,16 +1,16 @@
-{"func":"redacted","out":"Approve sudo?","out":"Approve sudo?","case":1,"text":"Approve sudo?"}
-{"func":"redacted","out":"Enter password for user:","out":"Enter password for user:","case":2,"text":"Enter password for user:"}
-{"func":"redacted","out":"Run: ls -la /tmp","out":"Run: ls -la /tmp","case":3,"text":"Run: ls -la /tmp"}
-{"func":"redacted","out":"Do you want to continue?","out":"Do you want to continue?","case":4,"text":"Do you want to continue?"}
-{"func":"redacted","out":"","out":"","case":5,"text":""}
-{"func":"redacted","out":"   ","out":"   ","case":6,"text":"   "}
-{"func":"redacted","out":"key: value","out":"key: value","case":7,"text":"key: value"}
-{"func":"redacted","out":"token=abc","out":"token=abc","case":8,"text":"token=abc"}
-{"func":"redacted","out":"12345","out":"12345","case":9,"text":"12345"}
-{"func":"redacted","out":"a-b_c.d/e","out":"a-b_c.d/e","case":10,"text":"a-b_c.d/e"}
-{"func":"redacted","out":"quote \" and apostrophe","out":"quote \" and apostrophe","case":11,"text":"quote \" and apostrophe"}
-{"func":"resolve_outcome","out":"error","out":"error","case":12,"outcome":null}
-{"func":"resolve_outcome","out":"error","out":"error","case":13,"outcome":""}
-{"func":"resolve_outcome","out":"approved","out":"approved","case":14,"outcome":"approved"}
-{"func":"resolve_outcome","out":"error","out":"error","case":15,"outcome":"error"}
-{"func":"resolve_outcome","out":"cancelled","out":"cancelled","case":16,"outcome":"cancelled"}
+{"func":"redacted","out":"Approve sudo?","case":1,"text":"Approve sudo?"}
+{"func":"redacted","out":"Enter password for user:","case":2,"text":"Enter password for user:"}
+{"func":"redacted","out":"Run: ls -la /tmp","case":3,"text":"Run: ls -la /tmp"}
+{"func":"redacted","out":"Do you want to continue?","case":4,"text":"Do you want to continue?"}
+{"func":"redacted","out":"","case":5,"text":""}
+{"func":"redacted","out":"   ","case":6,"text":"   "}
+{"func":"redacted","out":"key: value","case":7,"text":"key: value"}
+{"func":"redacted","out":"token=abc","case":8,"text":"token=abc"}
+{"func":"redacted","out":"12345","case":9,"text":"12345"}
+{"func":"redacted","out":"a-b_c.d/e","case":10,"text":"a-b_c.d/e"}
+{"func":"redacted","out":"quote \" and apostrophe","case":11,"text":"quote \" and apostrophe"}
+{"func":"resolve_outcome","out":"error","case":12,"outcome":null}
+{"func":"resolve_outcome","out":"error","case":13,"outcome":""}
+{"func":"resolve_outcome","out":"approved","case":14,"outcome":"approved"}
+{"func":"resolve_outcome","out":"error","case":15,"outcome":"error"}
+{"func":"resolve_outcome","out":"cancelled","case":16,"outcome":"cancelled"}

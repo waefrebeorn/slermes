@@ -1,10 +1,10 @@
-{"func":"check","out":true,"out":true,"delegated":true,"case":"terminal backend available"}
-{"func":"check","out":false,"out":false,"delegated":false,"case":"terminal backend unavailable"}
-{"func":"check","out":true,"out":true,"delegated":true,"case":"delegation returns true"}
-{"func":"check","out":false,"out":false,"delegated":false,"case":"delegation returns false"}
-{"func":"check","out":true,"out":true,"delegated":true,"case":"repeated check after true"}
-{"func":"check","out":false,"out":false,"delegated":false,"case":"repeated check after false"}
-{"func":"check","out":true,"out":true,"delegated":true,"case":"no stack loaded by namespace"}
-{"func":"check","out":false,"out":false,"delegated":false,"case":"fallback refusal path"}
-{"func":"all","out":["check_file_requirements"],"out":["check_file_requirements"],"case":"public namespace exports"}
-{"func":"all","out":["check_file_requirements"],"out":["check_file_requirements"],"case":"exports are side-effect free"}
+{"func":"check","out":true,"delegated":true,"case":"terminal backend available"}
+{"func":"check","out":false,"delegated":false,"case":"terminal backend unavailable"}
+{"func":"check","out":true,"delegated":true,"case":"delegation returns true"}
+{"func":"check","out":false,"delegated":false,"case":"delegation returns false"}
+{"func":"check","out":true,"delegated":true,"case":"repeated check after true"}
+{"func":"check","out":false,"delegated":false,"case":"repeated check after false"}
+{"func":"check","out":true,"delegated":true,"case":"no stack loaded by namespace"}
+{"func":"check","out":false,"delegated":false,"case":"fallback refusal path"}
+{"func":"all","out":["check_file_requirements"],"case":"public namespace exports"}
+{"func":"all","out":["check_file_requirements"],"case":"exports are side-effect free"}

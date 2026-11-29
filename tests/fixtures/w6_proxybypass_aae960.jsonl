@@ -1,40 +1,40 @@
-{"func":"split","out":{"host":"","port":null},"out":{"host":"","port":null},"case":"empty","value":""}
-{"func":"split","out":{"host":"example.com","port":8080},"out":{"host":"example.com","port":8080},"case":"host port lower","value":"EXAMPLE.COM:8080"}
-{"func":"split","out":{"host":"host","port":8080},"out":{"host":"host","port":8080},"case":"url userinfo","value":"http://user:pass@Host:8080/path"}
-{"func":"split","out":{"host":"::1","port":443},"out":{"host":"::1","port":443},"case":"url v6","value":"https://[::1]:443/x"}
-{"func":"split","out":{"host":"2001:db8::1","port":9999},"out":{"host":"2001:db8::1","port":9999},"case":"bracket v6 port","value":"[2001:DB8::1]:9999"}
-{"func":"split","out":{"host":"host:abc","port":null},"out":{"host":"host:abc","port":null},"case":"bad port bare","value":"host:abc"}
-{"func":"split","out":{"host":"host","port":null},"out":{"host":"host","port":null},"case":"bad port url","value":"http://host:abc/x"}
-{"func":"split","out":{"host":"host","port":null},"out":{"host":"host","port":null},"case":"protocol relative trailing dot","value":"//HOST./path"}
-{"func":"split","out":{"host":"host","port":99999},"out":{"host":"host","port":99999},"case":"bare out of range port","value":"host:99999"}
-{"func":"split","out":{"host":"host","port":null},"out":{"host":"host","port":null},"case":"url out of range port","value":"http://host:99999"}
-{"func":"split","out":{"host":"192.168.1.1","port":null},"out":{"host":"192.168.1.1","port":null},"case":"ipv4 bare","value":"192.168.1.1"}
-{"func":"loopback","out":true,"out":true,"case":"localhost","host":"localhost"}
-{"func":"loopback","out":true,"out":true,"case":"v4 loopback","host":"127.0.0.1"}
-{"func":"loopback","out":true,"out":true,"case":"v4 loopback any","host":"127.1.2.3"}
-{"func":"loopback","out":true,"out":true,"case":"bracket v6 loopback","host":"[::1]"}
-{"func":"loopback","out":true,"out":true,"case":"mapped loopback","host":"::ffff:127.0.0.1"}
-{"func":"loopback","out":true,"out":true,"case":"v6 loopback","host":"::1"}
-{"func":"loopback","out":false,"out":false,"case":"remote v4","host":"8.8.8.8"}
-{"func":"loopback","out":false,"out":false,"case":"remote v6","host":"2001:db8::1"}
-{"func":"entries","out":["a","b","c","d"],"out":["a","b","c","d"],"case":"mixed separators","value":"a, b ,,c\td"}
-{"func":"entries","out":[],"out":[],"case":"blank","value":"  "}
-{"func":"match","out":true,"out":true,"case":"wildcard","entry":"*","host":"example.com","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"exact apex","entry":"example.com","host":"example.com","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"subdomain","entry":"example.com","host":"sub.example.com","has_port":false,"port":0}
-{"func":"match","out":false,"out":false,"case":"dot prefix non match","entry":".example.com","host":"notexample.com","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"star prefix","entry":"*.example.com","host":"a.example.com","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"cidr v4 hit","entry":"10.0.0.0/8","host":"10.1.2.3","has_port":false,"port":0}
-{"func":"match","out":false,"out":false,"case":"cidr v4 miss","entry":"10.0.0.0/8","host":"11.1.2.3","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"literal ip","entry":"192.168.1.1","host":"192.168.1.1","has_port":false,"port":0}
-{"func":"match","out":true,"out":true,"case":"with port hit","entry":"host:8080","host":"host","has_port":true,"port":8080}
-{"func":"match","out":false,"out":false,"case":"with port miss","entry":"host:8080","host":"host","has_port":true,"port":9090}
-{"func":"match","out":true,"out":true,"case":"cidr v6 hit","entry":"2001:db8::/32","host":"2001:db8::5","has_port":false,"port":0}
-{"func":"bypass","out":false,"out":false,"case":"loopback target","targets":["http://localhost:8000/x"],"no_proxy_value":"example.com"}
-{"func":"bypass","out":true,"out":true,"case":"explicit entry","targets":["http://example.com"],"no_proxy_value":"localhost,example.com"}
-{"func":"bypass","out":false,"out":false,"case":"empty no proxy","targets":["http://example.com"],"no_proxy_value":""}
-{"func":"bypass","out":false,"out":false,"case":"no targets","targets":[],"no_proxy_value":"example.com"}
-{"func":"connect","out":{"proxy":null},"out":{"proxy":null},"case":"loopback url","url":"ws://127.0.0.1:9222/devtools"}
-{"func":"connect","out":{},"out":{},"case":"remote url","url":"http://example.com"}
-{"func":"request","out":{"proxies":{"http":null,"https":null}},"out":{"proxies":{"http":null,"https":null}},"case":"loopback v6 url","url":"http://[::1]:1234"}
-{"func":"request","out":{},"out":{},"case":"remote url","url":"http://example.com"}
+{"func":"split","out":{"host":"","port":null},"case":"empty","value":""}
+{"func":"split","out":{"host":"example.com","port":8080},"case":"host port lower","value":"EXAMPLE.COM:8080"}
+{"func":"split","out":{"host":"host","port":8080},"case":"url userinfo","value":"http://user:pass@Host:8080/path"}
+{"func":"split","out":{"host":"::1","port":443},"case":"url v6","value":"https://[::1]:443/x"}
+{"func":"split","out":{"host":"2001:db8::1","port":9999},"case":"bracket v6 port","value":"[2001:DB8::1]:9999"}
+{"func":"split","out":{"host":"host:abc","port":null},"case":"bad port bare","value":"host:abc"}
+{"func":"split","out":{"host":"host","port":null},"case":"bad port url","value":"http://host:abc/x"}
+{"func":"split","out":{"host":"host","port":null},"case":"protocol relative trailing dot","value":"//HOST./path"}
+{"func":"split","out":{"host":"host","port":99999},"case":"bare out of range port","value":"host:99999"}
+{"func":"split","out":{"host":"host","port":null},"case":"url out of range port","value":"http://host:99999"}
+{"func":"split","out":{"host":"192.168.1.1","port":null},"case":"ipv4 bare","value":"192.168.1.1"}
+{"func":"loopback","out":true,"case":"localhost","host":"localhost"}
+{"func":"loopback","out":true,"case":"v4 loopback","host":"127.0.0.1"}
+{"func":"loopback","out":true,"case":"v4 loopback any","host":"127.1.2.3"}
+{"func":"loopback","out":true,"case":"bracket v6 loopback","host":"[::1]"}
+{"func":"loopback","out":true,"case":"mapped loopback","host":"::ffff:127.0.0.1"}
+{"func":"loopback","out":true,"case":"v6 loopback","host":"::1"}
+{"func":"loopback","out":false,"case":"remote v4","host":"8.8.8.8"}
+{"func":"loopback","out":false,"case":"remote v6","host":"2001:db8::1"}
+{"func":"entries","out":["a","b","c","d"],"case":"mixed separators","value":"a, b ,,c\td"}
+{"func":"entries","out":[],"case":"blank","value":"  "}
+{"func":"match","out":true,"case":"wildcard","entry":"*","host":"example.com","has_port":false,"port":0}
+{"func":"match","out":true,"case":"exact apex","entry":"example.com","host":"example.com","has_port":false,"port":0}
+{"func":"match","out":true,"case":"subdomain","entry":"example.com","host":"sub.example.com","has_port":false,"port":0}
+{"func":"match","out":false,"case":"dot prefix non match","entry":".example.com","host":"notexample.com","has_port":false,"port":0}
+{"func":"match","out":true,"case":"star prefix","entry":"*.example.com","host":"a.example.com","has_port":false,"port":0}
+{"func":"match","out":true,"case":"cidr v4 hit","entry":"10.0.0.0/8","host":"10.1.2.3","has_port":false,"port":0}
+{"func":"match","out":false,"case":"cidr v4 miss","entry":"10.0.0.0/8","host":"11.1.2.3","has_port":false,"port":0}
+{"func":"match","out":true,"case":"literal ip","entry":"192.168.1.1","host":"192.168.1.1","has_port":false,"port":0}
+{"func":"match","out":true,"case":"with port hit","entry":"host:8080","host":"host","has_port":true,"port":8080}
+{"func":"match","out":false,"case":"with port miss","entry":"host:8080","host":"host","has_port":true,"port":9090}
+{"func":"match","out":true,"case":"cidr v6 hit","entry":"2001:db8::/32","host":"2001:db8::5","has_port":false,"port":0}
+{"func":"bypass","out":false,"case":"loopback target","targets":["http://localhost:8000/x"],"no_proxy_value":"example.com"}
+{"func":"bypass","out":true,"case":"explicit entry","targets":["http://example.com"],"no_proxy_value":"localhost,example.com"}
+{"func":"bypass","out":false,"case":"empty no proxy","targets":["http://example.com"],"no_proxy_value":""}
+{"func":"bypass","out":false,"case":"no targets","targets":[],"no_proxy_value":"example.com"}
+{"func":"connect","out":{"proxy":null},"case":"loopback url","url":"ws://127.0.0.1:9222/devtools"}
+{"func":"connect","out":{},"case":"remote url","url":"http://example.com"}
+{"func":"request","out":{"proxies":{"http":null,"https":null}},"case":"loopback v6 url","url":"http://[::1]:1234"}
+{"func":"request","out":{},"case":"remote url","url":"http://example.com"}

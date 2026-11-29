@@ -1,17 +1,17 @@
-{"func":"intent_to_add_paths","out":["new.txt"],"out":["new.txt"],"case":"intent-basic","fields":[" A new.txt","M  mod.py","?? untracked","A  staged.py"]}
-{"func":"intent_to_add_paths","out":["added.py"],"out":["added.py"],"case":"intent-rename","fields":["R  old.py","new.py"," A added.py"]}
-{"func":"intent_to_add_paths","out":[],"out":[],"case":"intent-empty","fields":[]}
-{"func":"intent_to_add_paths","out":["x"],"out":["x"],"case":"intent-short","fields":[" A"," A x","   "]}
-{"func":"porcelain_records","out":["M  a.py","?? u.txt"],"out":["M  a.py","?? u.txt"],"case":"porcelain-basic","fields":["M  a.py","?? u.txt"," X"]}
-{"func":"porcelain_records","out":["R  old.py","?? u.txt"],"out":["R  old.py","?? u.txt"],"case":"porcelain-rename","fields":["R  old.py","new.py","?? u.txt"]}
-{"func":"porcelain_records","out":["C  src.py","M  m.py"],"out":["C  src.py","M  m.py"],"case":"porcelain-copy","fields":["C  src.py","dst.py","M  m.py"]}
-{"func":"porcelain_records","out":[],"out":[],"case":"porcelain-empty","fields":[]}
-{"func":"untracked_collides","out":true,"out":true,"case":"collide-file","entry":"Config.py","files":["config.py"],"dirs":[]}
-{"func":"untracked_collides","out":true,"out":true,"case":"collide-dir","entry":"build/","files":[],"dirs":["build"]}
-{"func":"untracked_collides","out":true,"out":true,"case":"collide-prefix","entry":"src/util.py","files":["src"],"dirs":[]}
-{"func":"untracked_collides","out":false,"out":false,"case":"collide-none","entry":"z.txt","files":[],"dirs":[]}
-{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"out":false,"case":"apply-untracked","stderr":"error: already exists, no checkout\nnote: x\n"}
-{"func":"stash_apply_failed_only_on_existing_untracked","out":true,"out":true,"case":"apply-restore-fail","stderr":"fatal: could not restore untracked files from stash\n"}
-{"func":"stash_apply_failed_only_on_existing_untracked","out":true,"out":true,"case":"apply-warn-hint","stderr":"warning: w\nhint: h\nerror: already exists, no checkout\n"}
-{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"out":false,"case":"apply-other-error","stderr":"error: would be overwritten by merge\n"}
-{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"out":false,"case":"apply-empty","stderr":""}
+{"func":"intent_to_add_paths","out":["new.txt"],"case":"intent-basic","fields":[" A new.txt","M  mod.py","?? untracked","A  staged.py"]}
+{"func":"intent_to_add_paths","out":["added.py"],"case":"intent-rename","fields":["R  old.py","new.py"," A added.py"]}
+{"func":"intent_to_add_paths","out":[],"case":"intent-empty","fields":[]}
+{"func":"intent_to_add_paths","out":["x"],"case":"intent-short","fields":[" A"," A x","   "]}
+{"func":"porcelain_records","out":["M  a.py","?? u.txt"],"case":"porcelain-basic","fields":["M  a.py","?? u.txt"," X"]}
+{"func":"porcelain_records","out":["R  old.py","?? u.txt"],"case":"porcelain-rename","fields":["R  old.py","new.py","?? u.txt"]}
+{"func":"porcelain_records","out":["C  src.py","M  m.py"],"case":"porcelain-copy","fields":["C  src.py","dst.py","M  m.py"]}
+{"func":"porcelain_records","out":[],"case":"porcelain-empty","fields":[]}
+{"func":"untracked_collides","out":true,"case":"collide-file","entry":"Config.py","files":["config.py"],"dirs":[]}
+{"func":"untracked_collides","out":true,"case":"collide-dir","entry":"build/","files":[],"dirs":["build"]}
+{"func":"untracked_collides","out":true,"case":"collide-prefix","entry":"src/util.py","files":["src"],"dirs":[]}
+{"func":"untracked_collides","out":false,"case":"collide-none","entry":"z.txt","files":[],"dirs":[]}
+{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"case":"apply-untracked","stderr":"error: already exists, no checkout\nnote: x\n"}
+{"func":"stash_apply_failed_only_on_existing_untracked","out":true,"case":"apply-restore-fail","stderr":"fatal: could not restore untracked files from stash\n"}
+{"func":"stash_apply_failed_only_on_existing_untracked","out":true,"case":"apply-warn-hint","stderr":"warning: w\nhint: h\nerror: already exists, no checkout\n"}
+{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"case":"apply-other-error","stderr":"error: would be overwritten by merge\n"}
+{"func":"stash_apply_failed_only_on_existing_untracked","out":false,"case":"apply-empty","stderr":""}

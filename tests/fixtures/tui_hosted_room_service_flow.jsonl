@@ -34,7 +34,7 @@
 {"func":"authority","in":{"room":{"authority_epoch":1},"seams":{}},"out":{"ret":{"__raise__":"KeyError","msg":"'authority_gateway_id'"},"trace":[]}}
 {"func":"authority","in":{"room":{"authority_gateway_id":"gw1"},"seams":{}},"out":{"ret":{"__raise__":"KeyError","msg":"'authority_epoch'"},"trace":[]}}
 {"func":"authority","in":{"room":{"authority_gateway_id":"gw1","authority_epoch":"abc"},"seams":{}},"out":{"ret":{"__raise__":"ValueError","msg":"invalid literal for int() with base 10: 'abc'"},"trace":[]}}
-{"func":"authority","in":{"room":{"authority_gateway_id":"gw1","authority_epoch":2.8999999999999999},"seams":{}},"out":{"ret":["gw1",2],"trace":[]}}
+{"func":"authority","in":{"room":{"authority_gateway_id":"gw1","authority_epoch":2.9},"seams":{}},"out":{"ret":["gw1",2],"trace":[]}}
 {"func":"authority","in":{"room":{"authority_gateway_id":"gw1","authority_epoch":true},"seams":{}},"out":{"ret":["gw1",1],"trace":[]}}
 {"func":"grant_revoke_is_terminal","in":{"exc":{"status_code":401,"error_code":"invalid_room_grant"},"seams":{}},"out":{"ret":true,"trace":[]}}
 {"func":"grant_revoke_is_terminal","in":{"exc":{"status_code":403,"error_code":"room_reauthorization_required"},"seams":{}},"out":{"ret":true,"trace":[]}}

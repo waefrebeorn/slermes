@@ -1,39 +1,39 @@
-{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x","guest_name":"Hermes","duration":900,"headed":true,"auth_state":"auth.json","session_id":"s1","out_dir":"/tmp/o"},"payload":{"ok":true,"pid":12}},"out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x","guest_name":"Hermes","duration":900,"headed":true,"auth_state":"auth.json","session_id":"s1","out_dir":"/tmp/o"},"payload":{"ok":true,"pid":12}},"case":"start-full","payload":{"url":"https://m/x","guest_name":"Hermes","duration":900,"headed":true,"auth_state":"auth.json","session_id":"s1","out_dir":"/tmp/o"},"start_result":{"ok":true,"pid":12}}
-{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x"},"payload":{"ok":true}},"out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x"},"payload":{"ok":true}},"case":"start-url-only","payload":{"url":"https://m/x"},"start_result":{"ok":true}}
-{"func":"start_bot","out":{"ok":false,"error":"missing 'url' in payload","kwargs":{"guest_name":"H","duration":60},"payload":null},"out":{"ok":false,"error":"missing 'url' in payload","kwargs":{"guest_name":"H","duration":60},"payload":null},"case":"start-missing-url","payload":{"guest_name":"H","duration":60},"start_result":{"ok":true}}
-{"func":"start_bot","out":{"ok":false,"error":"missing 'url' in payload","kwargs":{},"payload":null},"out":{"ok":false,"error":"missing 'url' in payload","kwargs":{},"payload":null},"case":"start-empty-payload","payload":{},"start_result":{"ok":true}}
-{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"u"},"payload":{"ok":true}},"out":{"ok":true,"error":null,"kwargs":{"url":"u"},"payload":{"ok":true}},"case":"start-extra-keys","payload":{"url":"u","token":"ignored","payload":{"a":1}},"start_result":{"ok":true}}
-{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":null},"payload":{"ok":false,"error":"no"}},"out":{"ok":true,"error":null,"kwargs":{"url":null},"payload":{"ok":false,"error":"no"}},"case":"start-null-url","payload":{"url":null},"start_result":{"ok":false,"error":"no"}}
-{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":7,"duration":"900","headed":"yes"},"payload":null},"out":{"ok":true,"error":null,"kwargs":{"url":7,"duration":"900","headed":"yes"},"payload":null},"case":"start-wrong-type","payload":{"url":7,"duration":"900","headed":"yes"},"start_result":null}
-{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-no-active","payload":{"text":"hello"}}
-{"func":"say","out":{"ok":true,"enqueued":false,"text":""},"out":{"ok":true,"enqueued":false,"text":""},"case":"say-no-text","payload":{},"active":{"session_id":"s1"}}
-{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-null-active","payload":{"text":"hello"},"active":null}
-{"func":"say","out":{"ok":true,"enqueued":true,"text":"hello"},"out":{"ok":true,"enqueued":true,"text":"hello"},"case":"say-enqueue","payload":{"text":"hello"},"active":{"out_dir":"__DIR__"},"write_ok":true}
-{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-write-fails","payload":{"text":"hello"},"active":{"out_dir":"__FILE__"},"write_ok":false}
-{"func":"say","out":{"ok":true,"enqueued":false,"text":5},"out":{"ok":true,"enqueued":false,"text":5},"case":"say-numeric-text","payload":{"text":5},"active":{"out_dir":""}}
-{"func":"dispatch","out":{"kind":"ping"},"out":{"kind":"ping"},"case":"dispatch-ping","type":"ping"}
-{"func":"dispatch","out":{"kind":"rpc","handler":"start_bot"},"out":{"kind":"rpc","handler":"start_bot"},"case":"dispatch-start","type":"start_bot"}
-{"func":"dispatch","out":{"kind":"rpc","handler":"stop"},"out":{"kind":"rpc","handler":"stop"},"case":"dispatch-stop","type":"stop"}
-{"func":"dispatch","out":{"kind":"rpc","handler":"status"},"out":{"kind":"rpc","handler":"status"},"case":"dispatch-status","type":"status"}
-{"func":"dispatch","out":{"kind":"rpc","handler":"transcript"},"out":{"kind":"rpc","handler":"transcript"},"case":"dispatch-transcript","type":"transcript"}
-{"func":"dispatch","out":{"kind":"rpc","handler":"say"},"out":{"kind":"rpc","handler":"say"},"case":"dispatch-say","type":"say"}
-{"func":"dispatch","out":{"kind":"error","message":"unhandled type: 'nope'"},"out":{"kind":"error","message":"unhandled type: 'nope'"},"case":"dispatch-unknown","type":"nope"}
-{"func":"dispatch","out":{"kind":"error","message":"unhandled type: ''"},"out":{"kind":"error","message":"unhandled type: ''"},"case":"dispatch-empty","type":""}
-{"func":"dispatch","out":{"kind":"error","message":"unhandled type: 'Ping'"},"out":{"kind":"error","message":"unhandled type: 'Ping'"},"case":"dispatch-case","type":"Ping"}
-{"func":"dispatch","out":{"kind":"error","message":"unhandled type: \"it's\""},"out":{"kind":"error","message":"unhandled type: \"it's\""},"case":"dispatch-quoted","type":"it's"}
-{"func":"pong","out":{"type":"pong","id":"r1","payload":{"display_name":"node-x","ts":1700000000.5}},"out":{"type":"pong","id":"r1","payload":{"display_name":"node-x","ts":1700000000.5}},"case":"pong-basic","id":"r1","display_name":"node-x","ts":1700000000.5}
-{"func":"pong","out":{"type":"pong","id":null,"payload":{"display_name":"node-x","ts":0}},"out":{"type":"pong","id":null,"payload":{"display_name":"node-x","ts":0}},"case":"pong-null-id","id":null,"display_name":"node-x","ts":0}
-{"func":"pong","out":{"type":"pong","id":"r2","payload":{"display_name":"","ts":1.25}},"out":{"type":"pong","id":"r2","payload":{"display_name":"","ts":1.25}},"case":"pong-empty-name","id":"r2","display_name":"","ts":1.25}
-{"func":"error_envelope","out":{"type":"error","id":"r1","error":"decode: bad json"},"out":{"type":"error","id":"r1","error":"decode: bad json"},"case":"err-plain","id":"r1","reason":"decode: bad json"}
-{"func":"error_envelope","out":{"type":"error","id":"","error":"missing 'url' in payload"},"out":{"type":"error","id":"","error":"missing 'url' in payload"},"case":"err-empty-id","id":"","reason":"missing 'url' in payload"}
-{"func":"error_envelope","out":{"type":"error","id":"r9","error":""},"out":{"type":"error","id":"r9","error":""},"case":"err-empty-reason","id":"r9","reason":""}
-{"func":"ensure_token","out":{"token":"abc123","generate":false},"out":{"token":"abc123","generate":false},"case":"tok-cached","cached":"abc123"}
-{"func":"ensure_token","out":{"token":"persisted","generate":false},"out":{"token":"persisted","generate":false},"case":"tok-persisted","cached":"","token_data":{"token":"persisted","generated_at":1}}
-{"func":"ensure_token","out":{"token":null,"generate":true},"out":{"token":null,"generate":true},"case":"tok-empty-data","token_data":{}}
-{"func":"ensure_token","out":{"token":null,"generate":true},"out":{"token":null,"generate":true},"case":"tok-null-data","token_data":null}
-{"func":"ensure_token","out":{"token":null,"generate":true},"out":{"token":null,"generate":true},"case":"tok-empty-token","token_data":{"token":""}}
-{"func":"ensure_token","out":{"token":null,"generate":true},"out":{"token":null,"generate":true},"case":"tok-numeric-token","token_data":{"token":5}}
-{"func":"ensure_token","out":{"token":true,"generate":false},"out":{"token":true,"generate":false},"case":"tok-cached-true","cached":true}
-{"func":"ensure_token","out":{"token":"y","generate":false},"out":{"token":"y","generate":false},"case":"tok-cached-wins","cached":"y","token_data":{"token":"x"}}
-{"func":"ensure_token","out":{"token":null,"generate":true},"out":{"token":null,"generate":true},"case":"tok-missing-all"}
-{"func":"start_bot_keys","out":["url","guest_name","duration","headed","auth_state","session_id","out_dir"],"out":["url","guest_name","duration","headed","auth_state","session_id","out_dir"],"case":"keys"}
+{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x","guest_name":"Hermes","duration":900,"headed":true,"auth_state":"auth.json","session_id":"s1","out_dir":"/tmp/o"},"payload":{"ok":true,"pid":12}},"case":"start-full","payload":{"url":"https://m/x","guest_name":"Hermes","duration":900,"headed":true,"auth_state":"auth.json","session_id":"s1","out_dir":"/tmp/o"},"start_result":{"ok":true,"pid":12}}
+{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"https://m/x"},"payload":{"ok":true}},"case":"start-url-only","payload":{"url":"https://m/x"},"start_result":{"ok":true}}
+{"func":"start_bot","out":{"ok":false,"error":"missing 'url' in payload","kwargs":{"guest_name":"H","duration":60},"payload":null},"case":"start-missing-url","payload":{"guest_name":"H","duration":60},"start_result":{"ok":true}}
+{"func":"start_bot","out":{"ok":false,"error":"missing 'url' in payload","kwargs":{},"payload":null},"case":"start-empty-payload","payload":{},"start_result":{"ok":true}}
+{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":"u"},"payload":{"ok":true}},"case":"start-extra-keys","payload":{"url":"u","token":"ignored","payload":{"a":1}},"start_result":{"ok":true}}
+{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":null},"payload":{"ok":false,"error":"no"}},"case":"start-null-url","payload":{"url":null},"start_result":{"ok":false,"error":"no"}}
+{"func":"start_bot","out":{"ok":true,"error":null,"kwargs":{"url":7,"duration":"900","headed":"yes"},"payload":null},"case":"start-wrong-type","payload":{"url":7,"duration":"900","headed":"yes"},"start_result":null}
+{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-no-active","payload":{"text":"hello"}}
+{"func":"say","out":{"ok":true,"enqueued":false,"text":""},"case":"say-no-text","payload":{},"active":{"session_id":"s1"}}
+{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-null-active","payload":{"text":"hello"},"active":null}
+{"func":"say","out":{"ok":true,"enqueued":true,"text":"hello"},"case":"say-enqueue","payload":{"text":"hello"},"active":{"out_dir":"__DIR__"},"write_ok":true}
+{"func":"say","out":{"ok":true,"enqueued":false,"text":"hello"},"case":"say-write-fails","payload":{"text":"hello"},"active":{"out_dir":"__FILE__"},"write_ok":false}
+{"func":"say","out":{"ok":true,"enqueued":false,"text":5},"case":"say-numeric-text","payload":{"text":5},"active":{"out_dir":""}}
+{"func":"dispatch","out":{"kind":"ping"},"case":"dispatch-ping","type":"ping"}
+{"func":"dispatch","out":{"kind":"rpc","handler":"start_bot"},"case":"dispatch-start","type":"start_bot"}
+{"func":"dispatch","out":{"kind":"rpc","handler":"stop"},"case":"dispatch-stop","type":"stop"}
+{"func":"dispatch","out":{"kind":"rpc","handler":"status"},"case":"dispatch-status","type":"status"}
+{"func":"dispatch","out":{"kind":"rpc","handler":"transcript"},"case":"dispatch-transcript","type":"transcript"}
+{"func":"dispatch","out":{"kind":"rpc","handler":"say"},"case":"dispatch-say","type":"say"}
+{"func":"dispatch","out":{"kind":"error","message":"unhandled type: 'nope'"},"case":"dispatch-unknown","type":"nope"}
+{"func":"dispatch","out":{"kind":"error","message":"unhandled type: ''"},"case":"dispatch-empty","type":""}
+{"func":"dispatch","out":{"kind":"error","message":"unhandled type: 'Ping'"},"case":"dispatch-case","type":"Ping"}
+{"func":"dispatch","out":{"kind":"error","message":"unhandled type: \"it's\""},"case":"dispatch-quoted","type":"it's"}
+{"func":"pong","out":{"type":"pong","id":"r1","payload":{"display_name":"node-x","ts":1700000000.5}},"case":"pong-basic","id":"r1","display_name":"node-x","ts":1700000000.5}
+{"func":"pong","out":{"type":"pong","id":null,"payload":{"display_name":"node-x","ts":0}},"case":"pong-null-id","id":null,"display_name":"node-x","ts":0}
+{"func":"pong","out":{"type":"pong","id":"r2","payload":{"display_name":"","ts":1.25}},"case":"pong-empty-name","id":"r2","display_name":"","ts":1.25}
+{"func":"error_envelope","out":{"type":"error","id":"r1","error":"decode: bad json"},"case":"err-plain","id":"r1","reason":"decode: bad json"}
+{"func":"error_envelope","out":{"type":"error","id":"","error":"missing 'url' in payload"},"case":"err-empty-id","id":"","reason":"missing 'url' in payload"}
+{"func":"error_envelope","out":{"type":"error","id":"r9","error":""},"case":"err-empty-reason","id":"r9","reason":""}
+{"func":"ensure_token","out":{"token":"abc123","generate":false},"case":"tok-cached","cached":"abc123"}
+{"func":"ensure_token","out":{"token":"persisted","generate":false},"case":"tok-persisted","cached":"","token_data":{"token":"persisted","generated_at":1}}
+{"func":"ensure_token","out":{"token":null,"generate":true},"case":"tok-empty-data","token_data":{}}
+{"func":"ensure_token","out":{"token":null,"generate":true},"case":"tok-null-data","token_data":null}
+{"func":"ensure_token","out":{"token":null,"generate":true},"case":"tok-empty-token","token_data":{"token":""}}
+{"func":"ensure_token","out":{"token":null,"generate":true},"case":"tok-numeric-token","token_data":{"token":5}}
+{"func":"ensure_token","out":{"token":true,"generate":false},"case":"tok-cached-true","cached":true}
+{"func":"ensure_token","out":{"token":"y","generate":false},"case":"tok-cached-wins","cached":"y","token_data":{"token":"x"}}
+{"func":"ensure_token","out":{"token":null,"generate":true},"case":"tok-missing-all"}
+{"func":"start_bot_keys","out":["url","guest_name","duration","headed","auth_state","session_id","out_dir"],"case":"keys"}

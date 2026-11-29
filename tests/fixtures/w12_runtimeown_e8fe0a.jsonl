@@ -1,12 +1,12 @@
-{"func":"foreign_lock_recovery","out":"foreign_stale_lock: C:/profiles/a/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof C:/profiles/a/gateway.lock` lists no process, run `sudo rm C:/profiles/a/gateway.lock`.","out":"foreign_stale_lock: C:/profiles/a/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof C:/profiles/a/gateway.lock` lists no process, run `sudo rm C:/profiles/a/gateway.lock`.","case":"flr1","path":"C:/profiles/a/gateway.lock"}
-{"func":"foreign_lock_recovery","out":"foreign_stale_lock: /home/u/.hermes/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof /home/u/.hermes/gateway.lock` lists no process, run `sudo rm /home/u/.hermes/gateway.lock`.","out":"foreign_stale_lock: /home/u/.hermes/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof /home/u/.hermes/gateway.lock` lists no process, run `sudo rm /home/u/.hermes/gateway.lock`.","case":"flr2","path":"/home/u/.hermes/gateway.lock"}
-{"func":"foreign_lock_recovery","out":"foreign_stale_lock:  is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof ` lists no process, run `sudo rm `.","out":"foreign_stale_lock:  is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof ` lists no process, run `sudo rm `.","case":"flr3","path":""}
-{"func":"same_inode","out":true,"out":true,"case":"ino1","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9001}}
-{"func":"same_inode","out":false,"out":false,"case":"ino2","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9002}}
-{"func":"same_inode","out":false,"out":false,"case":"ino3","left":{"dev":"42","ino":"9001"},"right":{"dev":42,"ino":9001}}
-{"func":"same_inode","out":false,"out":false,"case":"ino4","left":{"dev":42,"ino":7},"right":{"dev":43,"ino":7}}
-{"func":"canonical_home","out":"c:\\users\\foo","out":"c:\\users\\foo","case":"home1","home":"C:/Users/Foo"}
-{"func":"canonical_home","out":"c:\\a\\c","out":"c:\\a\\c","case":"home2","home":"C:/a/./b/../c"}
-{"func":"canonical_home","out":"c:\\users\\bar","out":"c:\\users\\bar","case":"home3","home":"C:\\Users\\Bar\\"}
-{"func":"canonical_home","out":"d:\\y","out":"d:\\y","case":"home4","home":"D:/x/../../y"}
-{"func":"canonical_home","out":"c:\\","out":"c:\\","case":"home5","home":"C:/"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock: C:/profiles/a/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof C:/profiles/a/gateway.lock` lists no process, run `sudo rm C:/profiles/a/gateway.lock`.","case":"flr1","path":"C:/profiles/a/gateway.lock"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock: /home/u/.hermes/gateway.lock is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof /home/u/.hermes/gateway.lock` lists no process, run `sudo rm /home/u/.hermes/gateway.lock`.","case":"flr2","path":"/home/u/.hermes/gateway.lock"}
+{"func":"foreign_lock_recovery","out":"foreign_stale_lock:  is not readable by this user (left by a gateway run as root?) and cannot be proven unheld. If `sudo lsof ` lists no process, run `sudo rm `.","case":"flr3","path":""}
+{"func":"same_inode","out":true,"case":"ino1","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9001}}
+{"func":"same_inode","out":false,"case":"ino2","left":{"dev":42,"ino":9001},"right":{"dev":42,"ino":9002}}
+{"func":"same_inode","out":false,"case":"ino3","left":{"dev":"42","ino":"9001"},"right":{"dev":42,"ino":9001}}
+{"func":"same_inode","out":false,"case":"ino4","left":{"dev":42,"ino":7},"right":{"dev":43,"ino":7}}
+{"func":"canonical_home","out":"c:\\users\\foo","case":"home1","home":"C:/Users/Foo"}
+{"func":"canonical_home","out":"c:\\a\\c","case":"home2","home":"C:/a/./b/../c"}
+{"func":"canonical_home","out":"c:\\users\\bar","case":"home3","home":"C:\\Users\\Bar\\"}
+{"func":"canonical_home","out":"d:\\y","case":"home4","home":"D:/x/../../y"}
+{"func":"canonical_home","out":"c:\\","case":"home5","home":"C:/"}

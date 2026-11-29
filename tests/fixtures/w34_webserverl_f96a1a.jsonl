@@ -1,115 +1,115 @@
-{"func":"constants","out":{"port_in_use_exit_code":75,"orphan_exit_ceiling_s":10,"sentinel":"BACKEND_PORT_IN_USE port={port}","default_forwarded_allow_ips":["127.0.0.1","::1"]},"out":{"port_in_use_exit_code":75,"orphan_exit_ceiling_s":10,"sentinel":"BACKEND_PORT_IN_USE port={port}","default_forwarded_allow_ips":["127.0.0.1","::1"]},"case":"module-literals"}
-{"func":"valid_marker","out":true,"out":true,"case":"linux-jiffies","marker":"linux:12345"}
-{"func":"valid_marker","out":true,"out":true,"case":"win-filetime","marker":"win:638288640000000000"}
-{"func":"valid_marker","out":true,"out":true,"case":"winms-unix-ms","marker":"winms:1693267200000"}
-{"func":"valid_marker","out":true,"out":true,"case":"ps-full-render","marker":"ps:Sat Aug 29 15:04:31 2026"}
-{"func":"valid_marker","out":false,"out":false,"case":"ps-truncated-token","marker":"ps:Sat"}
-{"func":"valid_marker","out":true,"out":true,"case":"ps-four-tokens","marker":"ps:Sat Aug 2026 15:04"}
-{"func":"valid_marker","out":false,"out":false,"case":"linux-nondigit","marker":"linux:12a"}
-{"func":"valid_marker","out":false,"out":false,"case":"linux-leading-space","marker":"linux: 1"}
-{"func":"valid_marker","out":false,"out":false,"case":"unknown-prefix","marker":"solaris:1"}
-{"func":"valid_marker","out":false,"out":false,"case":"empty-value","marker":"linux:"}
-{"func":"valid_marker","out":false,"out":false,"case":"no-separator","marker":"noprefix"}
-{"func":"valid_marker","out":false,"out":false,"case":"colon-in-value","marker":"linux:1:2"}
-{"func":"valid_marker","out":true,"out":true,"case":"ps-five-tokens","marker":"ps:Sat Aug 29 2026 15:04:31"}
-{"func":"valid_marker","out":false,"out":false,"case":"ps-no-time","marker":"ps:Sat Aug 29 2026 Sep"}
-{"func":"markers_match","out":true,"out":true,"case":"identical-linux","actual":"linux:111","expected":"linux:111"}
-{"func":"markers_match","out":false,"out":false,"case":"linux-mismatch","actual":"linux:111","expected":"linux:222"}
-{"func":"markers_match","out":true,"out":true,"case":"win-to-winms-bridge","actual":"win:638288640000000000","expected":"winms:1693267200000"}
-{"func":"markers_match","out":false,"out":false,"case":"win-to-winms-off-by-one","actual":"win:638288640000000000","expected":"winms:1693267200001"}
-{"func":"markers_match","out":false,"out":false,"case":"winms-first-is-not-bridge","actual":"winms:1693267200000","expected":"win:638288640000000000"}
-{"func":"markers_match","out":false,"out":false,"case":"different-family","actual":"linux:1","expected":"winms:5"}
-{"func":"markers_match","out":false,"out":false,"case":"win-not-integer","actual":"win:abc","expected":"winms:5"}
-{"func":"markers_match","out":true,"out":true,"case":"win-leading-space","actual":"win: 638288640000000000","expected":"winms:1693267200000"}
-{"func":"markers_match","out":true,"out":true,"case":"identical-ps","actual":"ps:Sat Aug 29 15:04:31 2026","expected":"ps:Sat Aug 29 15:04:31 2026"}
-{"func":"mismatch_conclusive","out":true,"out":true,"case":"linux-vs-linux","actual":"linux:1","expected":"linux:2"}
-{"func":"mismatch_conclusive","out":false,"out":false,"case":"ps-inconclusive","actual":"ps:Sat Aug 29 15:04:31 2026","expected":"ps:Sat Aug 29 16:04:31 2026"}
-{"func":"mismatch_conclusive","out":false,"out":false,"case":"expected-ps-inconclusive","actual":"linux:1","expected":"ps:Sat Aug 29 15:04:31 2026"}
-{"func":"mismatch_conclusive","out":true,"out":true,"case":"win-vs-winms","actual":"win:638288640000000000","expected":"winms:1693267200000"}
-{"func":"orphaned","out":false,"out":false,"case":"marker-match","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":true,"out":true,"case":"marker-reuse","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"marker","value":"linux:202"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":false,"out":false,"case":"ps-inconclusive-degrades-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"ps:Sat Aug 29 15:04:31 2026"},"probe":{"kind":"marker","value":"ps:Sat Aug 29 16:04:31 2026"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":true,"out":true,"case":"ps-inconclusive-degrades-gone","desktop_pid":4242,"expected":{"kind":"marker","value":"ps:Sat Aug 29 15:04:31 2026"},"probe":{"kind":"marker","value":"ps:Sat Aug 29 16:04:31 2026"},"pid":{"kind":"bool","value":false}}
-{"func":"orphaned","out":true,"out":true,"case":"probe-lookup","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"lookup"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":false,"out":false,"case":"probe-error-falls-back-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"error"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":true,"out":true,"case":"probe-error-falls-back-gone","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"error"},"pid":{"kind":"bool","value":false}}
-{"func":"orphaned","out":false,"out":false,"case":"no-marker-alive","desktop_pid":4242,"expected":null,"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":true}}
-{"func":"orphaned","out":true,"out":true,"case":"no-marker-gone","desktop_pid":4242,"expected":null,"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":false}}
-{"func":"orphaned","out":false,"out":false,"case":"pid-probe-raises","desktop_pid":4242,"expected":null,"probe":{"kind":"error"},"pid":{"kind":"error"}}
-{"func":"orphaned","out":true,"out":true,"case":"generation-bridge-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"win:638288640000000000"},"probe":{"kind":"marker","value":"winms:1693267200000"},"pid":{"kind":"bool","value":true}}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"pid-only","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"marker-and-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":"n1","poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"marker-without-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"nonce-without-marker","parent_pid":"1234","start_marker":null,"nonce":"n1","poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"unusable-marker","parent_pid":"1234","start_marker":"ps:Sat","nonce":"n1","poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"padded-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":"n1 ","poll_env":null}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"empty-marker-and-nonce","parent_pid":"1234","start_marker":"","nonce":"","poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"empty-pid","parent_pid":"","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"zero-pid","parent_pid":"0","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"negative-pid","parent_pid":"-5","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"junk-pid","parent_pid":"abc","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"out":{"armed":false,"desktop_pid":null,"poll":null},"case":"not-a-number-pid","parent_pid":"12.5","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":42,"poll":2},"out":{"armed":true,"desktop_pid":42,"poll":2},"case":"padded-pid","parent_pid":" 42 ","start_marker":null,"nonce":null,"poll_env":null}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":5},"out":{"armed":true,"desktop_pid":1234,"poll":5},"case":"poll-seconds","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"5"}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":0.5},"out":{"armed":true,"desktop_pid":1234,"poll":0.5},"case":"poll-clamped","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"0.2"}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"poll-junk","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"nope"}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"poll-empty","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":""}
-{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":10},"out":{"armed":true,"desktop_pid":1234,"poll":10},"case":"poll-scientific","parent_pid":"1234","start_marker":"linux:99","nonce":"n1","poll_env":"1e1"}
-{"func":"addr_in_use","out":true,"out":true,"case":"posix-eaddrinuse","errno":98}
-{"func":"addr_in_use","out":true,"out":true,"case":"macos-eaddrinuse","errno":48}
-{"func":"addr_in_use","out":true,"out":true,"case":"winsock-errno","errno":10048}
-{"func":"addr_in_use","out":false,"out":false,"case":"windows-native-errno","errno":100}
-{"func":"addr_in_use","out":false,"out":false,"case":"connection-refused","errno":111}
-{"func":"addr_in_use","out":true,"out":true,"case":"winerror-only","errno":null,"winerror":10048}
-{"func":"addr_in_use","out":false,"out":false,"case":"access-denied","errno":13}
-{"func":"addr_in_use","out":false,"out":false,"case":"zero-errno","errno":0}
-{"func":"port_preflight","out":{"conflict":true,"family":"AF_INET"},"out":{"conflict":true,"family":"AF_INET"},"case":"ipv4-conflict","host":"127.0.0.1","port":8080,"errno":98,"bind":"raise"}
-{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET6"},"out":{"conflict":false,"family":"AF_INET6"},"case":"ipv6-conflict","host":"::1","port":8080,"errno":100,"bind":"raise"}
-{"func":"port_preflight","out":{"conflict":false,"family":null},"out":{"conflict":false,"family":null},"case":"ephemeral-never-probed","host":"127.0.0.1","port":0,"errno":98,"bind":"raise"}
-{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"out":{"conflict":false,"family":"AF_INET"},"case":"other-bind-error","host":"127.0.0.1","port":8080,"errno":111,"bind":"raise"}
-{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"out":{"conflict":false,"family":"AF_INET"},"case":"generic-probe-error","host":"127.0.0.1","port":8080,"errno":null,"bind":"error"}
-{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"out":{"conflict":false,"family":"AF_INET"},"case":"probe-succeeds","host":"localhost","port":9000,"errno":null,"bind":"ok"}
-{"func":"port_preflight","out":{"conflict":true,"family":"AF_INET"},"out":{"conflict":true,"family":"AF_INET"},"case":"winerror-conflict","host":"localhost","port":9000,"errno":13,"winerror":10048,"bind":"raise"}
-{"func":"sentinel","out":"BACKEND_PORT_IN_USE port=8080","out":"BACKEND_PORT_IN_USE port=8080","case":"dashboard-port","port":8080}
-{"func":"sentinel","out":"BACKEND_PORT_IN_USE port=0","out":"BACKEND_PORT_IN_USE port=0","case":"ephemeral-port","port":0}
-{"func":"hint","out":"  Port 8080 on 127.0.0.1 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","out":"  Port 8080 on 127.0.0.1 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","case":"loopback","host":"127.0.0.1","port":8080}
-{"func":"hint","out":"  Port 0 on 0.0.0.0 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","out":"  Port 0 on 0.0.0.0 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","case":"wildcard","host":"0.0.0.0","port":0}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"empty-config","config":{}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"no-config","config":null}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"null-key","config":{"trusted_proxies":null}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"empty-string","config":{"trusted_proxies":""}}
-{"func":"allow_ips","out":["127.0.0.1","::1","10.1.2.3"],"out":["127.0.0.1","::1","10.1.2.3"],"case":"bare-string","config":{"trusted_proxies":"10.1.2.3"}}
-{"func":"allow_ips","out":["127.0.0.1","::1","10.0.0.0/24"],"out":["127.0.0.1","::1","10.0.0.0/24"],"case":"cidr-normalized","config":{"trusted_proxies":["10.0.0.5/24"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"loopback-duplicate","config":{"trusted_proxies":["::1","127.0.0.1"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"unbounded-and-junk","config":{"trusted_proxies":["0.0.0.0/0","::/0","*","",42,null,true]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","2001:db8::1"],"out":["127.0.0.1","::1","2001:db8::1"],"case":"ipv6-compressed","config":{"trusted_proxies":["2001:DB8:0:0:0:0:0:1"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","fe80::/64"],"out":["127.0.0.1","::1","fe80::/64"],"case":"ipv6-network-host-bits","config":{"trusted_proxies":["fe80::1/64"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","10.0.0.0/16"],"out":["127.0.0.1","::1","10.0.0.0/16"],"case":"ipv4-netmask","config":{"trusted_proxies":["10.0.0.0/255.255.0.0"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"prefix-out-of-range","config":{"trusted_proxies":["10.0.0.5/33"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"octet-out-of-range","config":{"trusted_proxies":["300.1.1.1"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"short-quad","config":{"trusted_proxies":["127.1"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"not-a-list","config":{"trusted_proxies":5}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"object-entry","config":{"trusted_proxies":{"a":1}}}
-{"func":"allow_ips","out":["127.0.0.1","::1","10.2.3.4"],"out":["127.0.0.1","::1","10.2.3.4"],"case":"padded-entry","config":{"trusted_proxies":[" 10.2.3.4 "]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","::ffff:192.168.0.1"],"out":["127.0.0.1","::1","::ffff:192.168.0.1"],"case":"ipv4-mapped","config":{"trusted_proxies":["::ffff:192.168.0.1"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","::"],"out":["127.0.0.1","::1","::"],"case":"unspecified-v6","config":{"trusted_proxies":["::"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","2001:db8::/128","10.0.0.0/32"],"out":["127.0.0.1","::1","2001:db8::/128","10.0.0.0/32"],"case":"host-prefix-128","config":{"trusted_proxies":["2001:db8::/128","10.0.0.0/32"]}}
-{"func":"browser","out":null,"out":null,"case":"not-requested","host":"127.0.0.1","port":8080,"profile":"","open_browser":false,"platform":"linux","display":":0","wayland":null}
-{"func":"browser","out":null,"out":null,"case":"headless-linux","host":"127.0.0.1","port":8080,"profile":"","open_browser":true,"platform":"linux","display":null,"wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080","out":"http://127.0.0.1:8080","case":"linux-display","host":"127.0.0.1","port":8080,"profile":"","open_browser":true,"platform":"linux","display":":0","wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080","out":"http://127.0.0.1:8080","case":"linux-wayland-wildcard","host":"0.0.0.0","port":8080,"profile":"","open_browser":true,"platform":"linux","display":null,"wayland":"wayland-0"}
-{"func":"browser","out":"http://127.0.0.1:9001","out":"http://127.0.0.1:9001","case":"v6-any-maps-to-loopback","host":"::","port":9001,"profile":"","open_browser":true,"platform":"darwin","display":null,"wayland":null}
-{"func":"browser","out":"http://[::1]:8080","out":"http://[::1]:8080","case":"v6-loopback-bracketed","host":"::1","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://[fe80::1%25eth0]:8080","out":"http://[fe80::1%25eth0]:8080","case":"v6-scope-id","host":"fe80::1%eth0","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://[::1]:8080","out":"http://[::1]:8080","case":"already-bracketed","host":"[::1]","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://[localhost]:8080","out":"http://[localhost]:8080","case":"bracketed-non-host","host":"[localhost]","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080/?profile=my%20profile","out":"http://127.0.0.1:8080/?profile=my%20profile","case":"profile-quoted","host":"127.0.0.1","port":8080,"profile":"my profile","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080/?profile=a/b%3Fc","out":"http://127.0.0.1:8080/?profile=a/b%3Fc","case":"profile-safe-slash","host":"127.0.0.1","port":8080,"profile":"a/b?c","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080/?profile=caf%C3%A9","out":"http://127.0.0.1:8080/?profile=caf%C3%A9","case":"profile-utf8","host":"127.0.0.1","port":8080,"profile":"café","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"browser","out":"http://127.0.0.1:8080","out":"http://127.0.0.1:8080","case":"padded-host","host":" 127.0.0.1 ","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"ipv6-netmask-rejected","config":{"trusted_proxies":["2001:db8::/ffff:ffff::"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1","1:0:2:3:4:5:6:7","1:2:3:4:5:6:7:0","0:2:3:4:5:6:7:8","2001:db8:0:1:1:1:1:1","0:0:1::"],"out":["127.0.0.1","::1","1:0:2:3:4:5:6:7","1:2:3:4:5:6:7:0","0:2:3:4:5:6:7:8","2001:db8:0:1:1:1:1:1","0:0:1::"],"case":"ipv6-compress-tie","config":{"trusted_proxies":["1:0:2:3:4:5:6:7","1:2:3:4:5:6:7::","::2:3:4:5:6:7:8","2001:db8:0:1:1:1:1:1","0:0:1::","1::2::3",":::"]}}
-{"func":"allow_ips","out":["127.0.0.1","::1"],"out":["127.0.0.1","::1"],"case":"ipv4-noncontiguous-mask","config":{"trusted_proxies":["10.0.0.0/255.0.255.0"]}}
-{"func":"browser","out":"http://:8080","out":"http://:8080","case":"empty-host","host":"","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
-{"func":"valid_marker","out":true,"out":true,"case":"ps-tab-separated","marker":"ps:Sat\tAug 29 15:04:31 2026"}
-{"func":"markers_match","out":true,"out":true,"case":"negative-delta","actual":"win:0","expected":"winms:-62135596800000"}
+{"func":"constants","out":{"port_in_use_exit_code":75,"orphan_exit_ceiling_s":10,"sentinel":"BACKEND_PORT_IN_USE port={port}","default_forwarded_allow_ips":["127.0.0.1","::1"]},"case":"module-literals"}
+{"func":"valid_marker","out":true,"case":"linux-jiffies","marker":"linux:12345"}
+{"func":"valid_marker","out":true,"case":"win-filetime","marker":"win:638288640000000000"}
+{"func":"valid_marker","out":true,"case":"winms-unix-ms","marker":"winms:1693267200000"}
+{"func":"valid_marker","out":true,"case":"ps-full-render","marker":"ps:Sat Aug 29 15:04:31 2026"}
+{"func":"valid_marker","out":false,"case":"ps-truncated-token","marker":"ps:Sat"}
+{"func":"valid_marker","out":true,"case":"ps-four-tokens","marker":"ps:Sat Aug 2026 15:04"}
+{"func":"valid_marker","out":false,"case":"linux-nondigit","marker":"linux:12a"}
+{"func":"valid_marker","out":false,"case":"linux-leading-space","marker":"linux: 1"}
+{"func":"valid_marker","out":false,"case":"unknown-prefix","marker":"solaris:1"}
+{"func":"valid_marker","out":false,"case":"empty-value","marker":"linux:"}
+{"func":"valid_marker","out":false,"case":"no-separator","marker":"noprefix"}
+{"func":"valid_marker","out":false,"case":"colon-in-value","marker":"linux:1:2"}
+{"func":"valid_marker","out":true,"case":"ps-five-tokens","marker":"ps:Sat Aug 29 2026 15:04:31"}
+{"func":"valid_marker","out":false,"case":"ps-no-time","marker":"ps:Sat Aug 29 2026 Sep"}
+{"func":"markers_match","out":true,"case":"identical-linux","actual":"linux:111","expected":"linux:111"}
+{"func":"markers_match","out":false,"case":"linux-mismatch","actual":"linux:111","expected":"linux:222"}
+{"func":"markers_match","out":true,"case":"win-to-winms-bridge","actual":"win:638288640000000000","expected":"winms:1693267200000"}
+{"func":"markers_match","out":false,"case":"win-to-winms-off-by-one","actual":"win:638288640000000000","expected":"winms:1693267200001"}
+{"func":"markers_match","out":false,"case":"winms-first-is-not-bridge","actual":"winms:1693267200000","expected":"win:638288640000000000"}
+{"func":"markers_match","out":false,"case":"different-family","actual":"linux:1","expected":"winms:5"}
+{"func":"markers_match","out":false,"case":"win-not-integer","actual":"win:abc","expected":"winms:5"}
+{"func":"markers_match","out":true,"case":"win-leading-space","actual":"win: 638288640000000000","expected":"winms:1693267200000"}
+{"func":"markers_match","out":true,"case":"identical-ps","actual":"ps:Sat Aug 29 15:04:31 2026","expected":"ps:Sat Aug 29 15:04:31 2026"}
+{"func":"mismatch_conclusive","out":true,"case":"linux-vs-linux","actual":"linux:1","expected":"linux:2"}
+{"func":"mismatch_conclusive","out":false,"case":"ps-inconclusive","actual":"ps:Sat Aug 29 15:04:31 2026","expected":"ps:Sat Aug 29 16:04:31 2026"}
+{"func":"mismatch_conclusive","out":false,"case":"expected-ps-inconclusive","actual":"linux:1","expected":"ps:Sat Aug 29 15:04:31 2026"}
+{"func":"mismatch_conclusive","out":true,"case":"win-vs-winms","actual":"win:638288640000000000","expected":"winms:1693267200000"}
+{"func":"orphaned","out":false,"case":"marker-match","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":true,"case":"marker-reuse","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"marker","value":"linux:202"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":false,"case":"ps-inconclusive-degrades-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"ps:Sat Aug 29 15:04:31 2026"},"probe":{"kind":"marker","value":"ps:Sat Aug 29 16:04:31 2026"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":true,"case":"ps-inconclusive-degrades-gone","desktop_pid":4242,"expected":{"kind":"marker","value":"ps:Sat Aug 29 15:04:31 2026"},"probe":{"kind":"marker","value":"ps:Sat Aug 29 16:04:31 2026"},"pid":{"kind":"bool","value":false}}
+{"func":"orphaned","out":true,"case":"probe-lookup","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"lookup"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":false,"case":"probe-error-falls-back-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"error"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":true,"case":"probe-error-falls-back-gone","desktop_pid":4242,"expected":{"kind":"marker","value":"linux:101"},"probe":{"kind":"error"},"pid":{"kind":"bool","value":false}}
+{"func":"orphaned","out":false,"case":"no-marker-alive","desktop_pid":4242,"expected":null,"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":true}}
+{"func":"orphaned","out":true,"case":"no-marker-gone","desktop_pid":4242,"expected":null,"probe":{"kind":"marker","value":"linux:101"},"pid":{"kind":"bool","value":false}}
+{"func":"orphaned","out":false,"case":"pid-probe-raises","desktop_pid":4242,"expected":null,"probe":{"kind":"error"},"pid":{"kind":"error"}}
+{"func":"orphaned","out":true,"case":"generation-bridge-alive","desktop_pid":4242,"expected":{"kind":"marker","value":"win:638288640000000000"},"probe":{"kind":"marker","value":"winms:1693267200000"},"pid":{"kind":"bool","value":true}}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"pid-only","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"marker-and-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":"n1","poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"marker-without-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"nonce-without-marker","parent_pid":"1234","start_marker":null,"nonce":"n1","poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"unusable-marker","parent_pid":"1234","start_marker":"ps:Sat","nonce":"n1","poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"padded-nonce","parent_pid":"1234","start_marker":"linux:99","nonce":"n1 ","poll_env":null}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"empty-marker-and-nonce","parent_pid":"1234","start_marker":"","nonce":"","poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"empty-pid","parent_pid":"","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"zero-pid","parent_pid":"0","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"negative-pid","parent_pid":"-5","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"junk-pid","parent_pid":"abc","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":false,"desktop_pid":null,"poll":null},"case":"not-a-number-pid","parent_pid":"12.5","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":42,"poll":2},"case":"padded-pid","parent_pid":" 42 ","start_marker":null,"nonce":null,"poll_env":null}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":5},"case":"poll-seconds","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"5"}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":0.5},"case":"poll-clamped","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"0.2"}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"poll-junk","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":"nope"}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":2},"case":"poll-empty","parent_pid":"1234","start_marker":null,"nonce":null,"poll_env":""}
+{"func":"watchdog_plan","out":{"armed":true,"desktop_pid":1234,"poll":10},"case":"poll-scientific","parent_pid":"1234","start_marker":"linux:99","nonce":"n1","poll_env":"1e1"}
+{"func":"addr_in_use","out":true,"case":"posix-eaddrinuse","errno":98}
+{"func":"addr_in_use","out":true,"case":"macos-eaddrinuse","errno":48}
+{"func":"addr_in_use","out":true,"case":"winsock-errno","errno":10048}
+{"func":"addr_in_use","out":false,"case":"windows-native-errno","errno":100}
+{"func":"addr_in_use","out":false,"case":"connection-refused","errno":111}
+{"func":"addr_in_use","out":true,"case":"winerror-only","errno":null,"winerror":10048}
+{"func":"addr_in_use","out":false,"case":"access-denied","errno":13}
+{"func":"addr_in_use","out":false,"case":"zero-errno","errno":0}
+{"func":"port_preflight","out":{"conflict":true,"family":"AF_INET"},"case":"ipv4-conflict","host":"127.0.0.1","port":8080,"errno":98,"bind":"raise"}
+{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET6"},"case":"ipv6-conflict","host":"::1","port":8080,"errno":100,"bind":"raise"}
+{"func":"port_preflight","out":{"conflict":false,"family":null},"case":"ephemeral-never-probed","host":"127.0.0.1","port":0,"errno":98,"bind":"raise"}
+{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"case":"other-bind-error","host":"127.0.0.1","port":8080,"errno":111,"bind":"raise"}
+{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"case":"generic-probe-error","host":"127.0.0.1","port":8080,"errno":null,"bind":"error"}
+{"func":"port_preflight","out":{"conflict":false,"family":"AF_INET"},"case":"probe-succeeds","host":"localhost","port":9000,"errno":null,"bind":"ok"}
+{"func":"port_preflight","out":{"conflict":true,"family":"AF_INET"},"case":"winerror-conflict","host":"localhost","port":9000,"errno":13,"winerror":10048,"bind":"raise"}
+{"func":"sentinel","out":"BACKEND_PORT_IN_USE port=8080","case":"dashboard-port","port":8080}
+{"func":"sentinel","out":"BACKEND_PORT_IN_USE port=0","case":"ephemeral-port","port":0}
+{"func":"hint","out":"  Port 8080 on 127.0.0.1 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","case":"loopback","host":"127.0.0.1","port":8080}
+{"func":"hint","out":"  Port 0 on 0.0.0.0 is already in use — likely another 'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. Stop the other process, or pass --port <other> (--port 0 picks a free ephemeral port).","case":"wildcard","host":"0.0.0.0","port":0}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"empty-config","config":{}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"no-config","config":null}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"null-key","config":{"trusted_proxies":null}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"empty-string","config":{"trusted_proxies":""}}
+{"func":"allow_ips","out":["127.0.0.1","::1","10.1.2.3"],"case":"bare-string","config":{"trusted_proxies":"10.1.2.3"}}
+{"func":"allow_ips","out":["127.0.0.1","::1","10.0.0.0/24"],"case":"cidr-normalized","config":{"trusted_proxies":["10.0.0.5/24"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"loopback-duplicate","config":{"trusted_proxies":["::1","127.0.0.1"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"unbounded-and-junk","config":{"trusted_proxies":["0.0.0.0/0","::/0","*","",42,null,true]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","2001:db8::1"],"case":"ipv6-compressed","config":{"trusted_proxies":["2001:DB8:0:0:0:0:0:1"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","fe80::/64"],"case":"ipv6-network-host-bits","config":{"trusted_proxies":["fe80::1/64"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","10.0.0.0/16"],"case":"ipv4-netmask","config":{"trusted_proxies":["10.0.0.0/255.255.0.0"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"prefix-out-of-range","config":{"trusted_proxies":["10.0.0.5/33"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"octet-out-of-range","config":{"trusted_proxies":["300.1.1.1"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"short-quad","config":{"trusted_proxies":["127.1"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"not-a-list","config":{"trusted_proxies":5}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"object-entry","config":{"trusted_proxies":{"a":1}}}
+{"func":"allow_ips","out":["127.0.0.1","::1","10.2.3.4"],"case":"padded-entry","config":{"trusted_proxies":[" 10.2.3.4 "]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","::ffff:192.168.0.1"],"case":"ipv4-mapped","config":{"trusted_proxies":["::ffff:192.168.0.1"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","::"],"case":"unspecified-v6","config":{"trusted_proxies":["::"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","2001:db8::/128","10.0.0.0/32"],"case":"host-prefix-128","config":{"trusted_proxies":["2001:db8::/128","10.0.0.0/32"]}}
+{"func":"browser","out":null,"case":"not-requested","host":"127.0.0.1","port":8080,"profile":"","open_browser":false,"platform":"linux","display":":0","wayland":null}
+{"func":"browser","out":null,"case":"headless-linux","host":"127.0.0.1","port":8080,"profile":"","open_browser":true,"platform":"linux","display":null,"wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080","case":"linux-display","host":"127.0.0.1","port":8080,"profile":"","open_browser":true,"platform":"linux","display":":0","wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080","case":"linux-wayland-wildcard","host":"0.0.0.0","port":8080,"profile":"","open_browser":true,"platform":"linux","display":null,"wayland":"wayland-0"}
+{"func":"browser","out":"http://127.0.0.1:9001","case":"v6-any-maps-to-loopback","host":"::","port":9001,"profile":"","open_browser":true,"platform":"darwin","display":null,"wayland":null}
+{"func":"browser","out":"http://[::1]:8080","case":"v6-loopback-bracketed","host":"::1","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://[fe80::1%25eth0]:8080","case":"v6-scope-id","host":"fe80::1%eth0","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://[::1]:8080","case":"already-bracketed","host":"[::1]","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://[localhost]:8080","case":"bracketed-non-host","host":"[localhost]","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080/?profile=my%20profile","case":"profile-quoted","host":"127.0.0.1","port":8080,"profile":"my profile","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080/?profile=a/b%3Fc","case":"profile-safe-slash","host":"127.0.0.1","port":8080,"profile":"a/b?c","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080/?profile=caf%C3%A9","case":"profile-utf8","host":"127.0.0.1","port":8080,"profile":"café","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"browser","out":"http://127.0.0.1:8080","case":"padded-host","host":" 127.0.0.1 ","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"ipv6-netmask-rejected","config":{"trusted_proxies":["2001:db8::/ffff:ffff::"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1","1:0:2:3:4:5:6:7","1:2:3:4:5:6:7:0","0:2:3:4:5:6:7:8","2001:db8:0:1:1:1:1:1","0:0:1::"],"case":"ipv6-compress-tie","config":{"trusted_proxies":["1:0:2:3:4:5:6:7","1:2:3:4:5:6:7::","::2:3:4:5:6:7:8","2001:db8:0:1:1:1:1:1","0:0:1::","1::2::3",":::"]}}
+{"func":"allow_ips","out":["127.0.0.1","::1"],"case":"ipv4-noncontiguous-mask","config":{"trusted_proxies":["10.0.0.0/255.0.255.0"]}}
+{"func":"browser","out":"http://:8080","case":"empty-host","host":"","port":8080,"profile":"","open_browser":true,"platform":"win32","display":null,"wayland":null}
+{"func":"valid_marker","out":true,"case":"ps-tab-separated","marker":"ps:Sat\tAug 29 15:04:31 2026"}
+{"func":"markers_match","out":true,"case":"negative-delta","actual":"win:0","expected":"winms:-62135596800000"}

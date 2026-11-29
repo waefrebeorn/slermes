@@ -1,39 +1,39 @@
-{"func":"parse_bool","out":true,"out":true,"value":" YES ","default":false}
-{"func":"parse_bool","out":false,"out":false,"value":"Off","default":true}
-{"func":"parse_bool","out":true,"out":true,"value":true,"default":false}
-{"func":"parse_bool","out":false,"out":false,"value":false,"default":true}
-{"func":"parse_bool","out":false,"out":false,"value":1,"default":false}
-{"func":"parse_bool","out":true,"out":true,"value":null,"default":true}
-{"func":"parse_bool","out":true,"out":true,"value":"maybe","default":true}
-{"func":"parse_bool","out":false,"out":false,"value":"0","default":true}
-{"func":"parse_bool","out":true,"out":true,"value":"\ttrue\n","default":false}
-{"func":"text","out":"hi there","out":"hi there","value":"  hi there  ","fallback":"(no summary)"}
-{"func":"text","out":"fb","out":"fb","value":"","fallback":"fb"}
-{"func":"text","out":"fb","out":"fb","value":null,"fallback":"fb"}
-{"func":"text","out":"fb","out":"fb","value":0,"fallback":"fb"}
-{"func":"text","out":"fb","out":"fb","value":"   ","fallback":"fb"}
-{"func":"text","out":"42","out":"42","value":42,"fallback":"fb"}
-{"func":"bullet_lines","out":["- a","- b"],"out":["- a","- b"],"values":["a"," b ",""]}
-{"func":"bullet_lines","out":["- None"],"out":["- None"],"values":[]}
-{"func":"bullet_lines","out":["- None"],"out":["- None"],"values":null}
-{"func":"bullet_lines","out":["- None"],"out":["- None"],"values":["  "]}
-{"func":"bullet_lines","out":["- already - dashes","- x"],"out":["- already - dashes","- x"],"values":["already - dashes","x"]}
-{"func":"title","out":"Weekly sync","out":"Weekly sync","payload":{"title":"Weekly sync"}}
-{"func":"title","out":"Meeting m-1","out":"Meeting m-1","payload":{"title":"","meeting_ref":{"meeting_id":"m-1"}}}
-{"func":"title","out":"Meeting (untitled)","out":"Meeting (untitled)","payload":{"meeting_ref":{}}}
-{"func":"title","out":"Meeting (untitled)","out":"Meeting (untitled)","payload":{}}
-{"func":"title","out":"Meeting (untitled)","out":"Meeting (untitled)","payload":{"title":"","meeting_ref":{"meeting_id":""}}}
-{"func":"title","out":"T","out":"T","payload":{"title":"T","meeting_ref":{"meeting_id":"m-9"}}}
-{"func":"render_markdown","out":"**Sync**\n\nSummary: all good\n\nKey decisions:\n- ship it\n\nAction items:\n- bob\n\nRisks:\n- None","out":"**Sync**\n\nSummary: all good\n\nKey decisions:\n- ship it\n\nAction items:\n- bob\n\nRisks:\n- None","payload":{"title":"Sync","summary":"all good","key_decisions":["ship it"],"action_items":["bob"],"risks":[]}}
-{"func":"render_markdown","out":"**Meeting (untitled)**\n\nSummary: (no summary)\n\nKey decisions:\n- None\n\nAction items:\n- None\n\nRisks:\n- None","out":"**Meeting (untitled)**\n\nSummary: (no summary)\n\nKey decisions:\n- None\n\nAction items:\n- None\n\nRisks:\n- None","payload":{"summary":null,"key_decisions":null}}
-{"func":"render_markdown","out":"**Meeting (untitled)**\n\nSummary: spaced\n\nKey decisions:\n- None\n\nAction items:\n- real\n\nRisks:\n- r1\n- r2","out":"**Meeting (untitled)**\n\nSummary: spaced\n\nKey decisions:\n- None\n\nAction items:\n- real\n\nRisks:\n- r1\n- r2","payload":{"title":"","summary":"  spaced  ","action_items":["  ","real "],"risks":["r1","r2"]}}
-{"func":"render_html","out":"<h2>Sync &lt;1&gt;</h2><h3>Summary</h3><p>a &amp; b</p><h3>Key decisions</h3><ul><li>&lt;x&gt;</li></ul><h3>Action items</h3><ul><li>q&quot;t</li></ul><h3>Risks</h3><p>(none)</p>","out":"<h2>Sync &lt;1&gt;</h2><h3>Summary</h3><p>a &amp; b</p><h3>Key decisions</h3><ul><li>&lt;x&gt;</li></ul><h3>Action items</h3><ul><li>q&quot;t</li></ul><h3>Risks</h3><p>(none)</p>","payload":{"title":"Sync <1>","summary":"a & b","key_decisions":["<x>"],"action_items":["q\"t"],"risks":[]}}
-{"func":"render_html","out":"<h2>Meeting (untitled)</h2><h3>Summary</h3><p>ok</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","out":"<h2>Meeting (untitled)</h2><h3>Summary</h3><p>ok</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","payload":{"summary":"ok"}}
-{"func":"render_html","out":"<h2>O&#x27;Brien &amp; Co</h2><h3>Summary</h3><p>(no summary)</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><ul><li> risk &amp; reward </li></ul>","out":"<h2>O&#x27;Brien &amp; Co</h2><h3>Summary</h3><p>(no summary)</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><ul><li> risk &amp; reward </li></ul>","payload":{"title":"O'Brien & Co","summary":"  ","risks":[" risk & reward "]}}
-{"func":"render_html","out":"<h2>Meeting m&lt;2&gt;</h2><h3>Summary</h3><p>s</p><h3>Key decisions</h3><ul><li>k</li></ul><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","out":"<h2>Meeting m&lt;2&gt;</h2><h3>Summary</h3><p>s</p><h3>Key decisions</h3><ul><li>k</li></ul><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","payload":{"meeting_ref":{"meeting_id":"m<2>"},"summary":"s","key_decisions":["","k"]}}
-{"func":"resolve_config","out":{"delivery_mode":"graph","access_token":"tok","channel_id":"19:abc","chat_id":"c1","team_id":"t1"},"out":{"delivery_mode":"graph","access_token":"tok","channel_id":"19:abc","chat_id":"c1","team_id":"t1"},"platform_cfg":{"extra":{"delivery_mode":"graph"},"token":"tok","home_channel_chat_id":"19:abc"},"config":{"chat_id":"c1"},"env":{"TEAMS_DELIVERY_MODE":"incoming_webhook","TEAMS_CHAT_ID":"","TEAMS_TEAM_ID":"t1"}}
-{"func":"resolve_config","out":{"incoming_webhook_url":"https://x"},"out":{"incoming_webhook_url":"https://x"},"platform_cfg":null,"config":null,"env":{"TEAMS_INCOMING_WEBHOOK_URL":"https://x"}}
-{"func":"resolve_config","out":{"delivery_mode":"graph","incoming_webhook_url":"https://cfg"},"out":{"delivery_mode":"graph","incoming_webhook_url":"https://cfg"},"platform_cfg":null,"config":{"delivery_mode":"","incoming_webhook_url":"https://cfg"},"env":{"TEAMS_INCOMING_WEBHOOK_URL":"https://env","TEAMS_DELIVERY_MODE":"graph"}}
-{"func":"resolve_config","out":{"access_token":"***"},"out":{"access_token":"***"},"platform_cfg":{"extra":{"access_token":"***"},"token":"fromtoken"},"config":{},"env":{"TEAMS_GRAPH_ACCESS_TOKEN":"***"}}
-{"func":"resolve_config","out":{"channel_id":"ch"},"out":{"channel_id":"ch"},"platform_cfg":{"extra":null,"token":"","home_channel_chat_id":""},"config":{"channel_id":"ch"},"env":{}}
-{"func":"resolve_config","out":{"delivery_mode":"graph","team_id":"t","channel_id":"c2","chat_id":"chat9"},"out":{"delivery_mode":"graph","team_id":"t","channel_id":"c2","chat_id":"chat9"},"platform_cfg":null,"config":{"delivery_mode":"graph","team_id":"t"},"env":{"TEAMS_CHANNEL_ID":"c2","TEAMS_TEAM_ID":"envteam","TEAMS_CHAT_ID":"chat9"}}
+{"func":"parse_bool","out":true,"value":" YES ","default":false}
+{"func":"parse_bool","out":false,"value":"Off","default":true}
+{"func":"parse_bool","out":true,"value":true,"default":false}
+{"func":"parse_bool","out":false,"value":false,"default":true}
+{"func":"parse_bool","out":false,"value":1,"default":false}
+{"func":"parse_bool","out":true,"value":null,"default":true}
+{"func":"parse_bool","out":true,"value":"maybe","default":true}
+{"func":"parse_bool","out":false,"value":"0","default":true}
+{"func":"parse_bool","out":true,"value":"\ttrue\n","default":false}
+{"func":"text","out":"hi there","value":"  hi there  ","fallback":"(no summary)"}
+{"func":"text","out":"fb","value":"","fallback":"fb"}
+{"func":"text","out":"fb","value":null,"fallback":"fb"}
+{"func":"text","out":"fb","value":0,"fallback":"fb"}
+{"func":"text","out":"fb","value":"   ","fallback":"fb"}
+{"func":"text","out":"42","value":42,"fallback":"fb"}
+{"func":"bullet_lines","out":["- a","- b"],"values":["a"," b ",""]}
+{"func":"bullet_lines","out":["- None"],"values":[]}
+{"func":"bullet_lines","out":["- None"],"values":null}
+{"func":"bullet_lines","out":["- None"],"values":["  "]}
+{"func":"bullet_lines","out":["- already - dashes","- x"],"values":["already - dashes","x"]}
+{"func":"title","out":"Weekly sync","payload":{"title":"Weekly sync"}}
+{"func":"title","out":"Meeting m-1","payload":{"title":"","meeting_ref":{"meeting_id":"m-1"}}}
+{"func":"title","out":"Meeting (untitled)","payload":{"meeting_ref":{}}}
+{"func":"title","out":"Meeting (untitled)","payload":{}}
+{"func":"title","out":"Meeting (untitled)","payload":{"title":"","meeting_ref":{"meeting_id":""}}}
+{"func":"title","out":"T","payload":{"title":"T","meeting_ref":{"meeting_id":"m-9"}}}
+{"func":"render_markdown","out":"**Sync**\n\nSummary: all good\n\nKey decisions:\n- ship it\n\nAction items:\n- bob\n\nRisks:\n- None","payload":{"title":"Sync","summary":"all good","key_decisions":["ship it"],"action_items":["bob"],"risks":[]}}
+{"func":"render_markdown","out":"**Meeting (untitled)**\n\nSummary: (no summary)\n\nKey decisions:\n- None\n\nAction items:\n- None\n\nRisks:\n- None","payload":{"summary":null,"key_decisions":null}}
+{"func":"render_markdown","out":"**Meeting (untitled)**\n\nSummary: spaced\n\nKey decisions:\n- None\n\nAction items:\n- real\n\nRisks:\n- r1\n- r2","payload":{"title":"","summary":"  spaced  ","action_items":["  ","real "],"risks":["r1","r2"]}}
+{"func":"render_html","out":"<h2>Sync &lt;1&gt;</h2><h3>Summary</h3><p>a &amp; b</p><h3>Key decisions</h3><ul><li>&lt;x&gt;</li></ul><h3>Action items</h3><ul><li>q&quot;t</li></ul><h3>Risks</h3><p>(none)</p>","payload":{"title":"Sync <1>","summary":"a & b","key_decisions":["<x>"],"action_items":["q\"t"],"risks":[]}}
+{"func":"render_html","out":"<h2>Meeting (untitled)</h2><h3>Summary</h3><p>ok</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","payload":{"summary":"ok"}}
+{"func":"render_html","out":"<h2>O&#x27;Brien &amp; Co</h2><h3>Summary</h3><p>(no summary)</p><h3>Key decisions</h3><p>(none)</p><h3>Action items</h3><p>(none)</p><h3>Risks</h3><ul><li> risk &amp; reward </li></ul>","payload":{"title":"O'Brien & Co","summary":"  ","risks":[" risk & reward "]}}
+{"func":"render_html","out":"<h2>Meeting m&lt;2&gt;</h2><h3>Summary</h3><p>s</p><h3>Key decisions</h3><ul><li>k</li></ul><h3>Action items</h3><p>(none)</p><h3>Risks</h3><p>(none)</p>","payload":{"meeting_ref":{"meeting_id":"m<2>"},"summary":"s","key_decisions":["","k"]}}
+{"func":"resolve_config","out":{"delivery_mode":"graph","access_token":"tok","channel_id":"19:abc","chat_id":"c1","team_id":"t1"},"platform_cfg":{"extra":{"delivery_mode":"graph"},"token":"tok","home_channel_chat_id":"19:abc"},"config":{"chat_id":"c1"},"env":{"TEAMS_DELIVERY_MODE":"incoming_webhook","TEAMS_CHAT_ID":"","TEAMS_TEAM_ID":"t1"}}
+{"func":"resolve_config","out":{"incoming_webhook_url":"https://x"},"platform_cfg":null,"config":null,"env":{"TEAMS_INCOMING_WEBHOOK_URL":"https://x"}}
+{"func":"resolve_config","out":{"delivery_mode":"graph","incoming_webhook_url":"https://cfg"},"platform_cfg":null,"config":{"delivery_mode":"","incoming_webhook_url":"https://cfg"},"env":{"TEAMS_INCOMING_WEBHOOK_URL":"https://env","TEAMS_DELIVERY_MODE":"graph"}}
+{"func":"resolve_config","out":{"access_token":"***"},"platform_cfg":{"extra":{"access_token":"***"},"token":"fromtoken"},"config":{},"env":{"TEAMS_GRAPH_ACCESS_TOKEN":"***"}}
+{"func":"resolve_config","out":{"channel_id":"ch"},"platform_cfg":{"extra":null,"token":"","home_channel_chat_id":""},"config":{"channel_id":"ch"},"env":{}}
+{"func":"resolve_config","out":{"delivery_mode":"graph","team_id":"t","channel_id":"c2","chat_id":"chat9"},"platform_cfg":null,"config":{"delivery_mode":"graph","team_id":"t"},"env":{"TEAMS_CHANNEL_ID":"c2","TEAMS_TEAM_ID":"envteam","TEAMS_CHAT_ID":"chat9"}}

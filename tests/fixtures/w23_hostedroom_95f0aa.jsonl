@@ -1,48 +1,48 @@
-{"func":"constants","out":{"MAX_OWED_REVOKE_SECONDS":2592000,"MAX_OWED_REVOKES_PER_MEMBER":4,"MAX_OWED_REVOKES":512,"TASK_STATUSES":["cancelled","deferred","failed","indeterminate","queued","running","settled","stopping"],"TERMINAL_STATUSES":["cancelled","failed","settled"],"SHOWN_TASK_STATUSES":["queued","running","stopping","indeterminate","deferred"]},"out":{"MAX_OWED_REVOKE_SECONDS":2592000,"MAX_OWED_REVOKES_PER_MEMBER":4,"MAX_OWED_REVOKES":512,"TASK_STATUSES":["cancelled","deferred","failed","indeterminate","queued","running","settled","stopping"],"TERMINAL_STATUSES":["cancelled","failed","settled"],"SHOWN_TASK_STATUSES":["queued","running","stopping","indeterminate","deferred"]},"case":"bounded"}
-{"func":"grant_digest","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","case":"ascii","req":{"grant":"abc"}}
-{"func":"grant_digest","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","case":"empty","req":{"grant":""}}
-{"func":"grant_digest","out":"3c48591d8d098a4538f5e013dfcf406e948eac4d3277b10bf614e295d6068179","out":"3c48591d8d098a4538f5e013dfcf406e948eac4d3277b10bf614e295d6068179","case":"utf8","req":{"grant":"héllo"}}
-{"func":"grant_digest","out":"0d4e2ca9e9cbced7a7a5380eb29e1a3783b9b6d0db72de36a1051038e1c1fbc7","out":"0d4e2ca9e9cbced7a7a5380eb29e1a3783b9b6d0db72de36a1051038e1c1fbc7","case":"long","req":{"grant":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
-{"func":"grant_digest","out":"2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934","out":"2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934","case":"dotted","req":{"grant":"a.b"}}
-{"func":"hard_expiry","out":200,"out":200,"case":"status-horizon","req":{"grant":"eyJleHBpcmVzX2F0IjogMTAwLCAic3RhdHVzX2V4cGlyZXNfYXQiOiAyMDB9.AQID","now":1000}}
-{"func":"hard_expiry","out":1700000000,"out":1700000000,"case":"expires-only","req":{"grant":"eyJleHBpcmVzX2F0IjogMTcwMDAwMDAwMH0.AQID","now":1000}}
-{"func":"hard_expiry","out":0,"out":0,"case":"expires-zero","req":{"grant":"eyJleHBpcmVzX2F0IjogMH0.AQID","now":5}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"no-separator","req":{"grant":"eyJleHBpcmVzX2F0IjogMTAwfQ","now":1000}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"payload-not-json","req":{"grant":"bm90IGpzb24.AQID","now":1000}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"payload-not-object","req":{"grant":"WzEsIDJd.AQID","now":1000}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"missing-expires","req":{"grant":"eyJvdGhlciI6IDF9.AQID","now":1000}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"status-without-expires","req":{"grant":"eyJzdGF0dXNfZXhwaXJlc19hdCI6IDIwMH0.AQID","now":1000}}
-{"func":"hard_expiry","out":2593000,"out":2593000,"case":"status-null","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogbnVsbH0.AQID","now":1000}}
-{"func":"hard_expiry","out":12.5,"out":12.5,"case":"status-string","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogIjEyLjUifQ.AQID","now":10}}
-{"func":"hard_expiry","out":2592010,"out":2592010,"case":"status-string-bad","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogInNvb24ifQ.AQID","now":10}}
-{"func":"hard_expiry","out":1,"out":1,"case":"expires-bool","req":{"grant":"eyJleHBpcmVzX2F0IjogdHJ1ZX0.AQID","now":10}}
-{"func":"hard_expiry","out":2592010,"out":2592010,"case":"expires-list","req":{"grant":"eyJleHBpcmVzX2F0IjogWzFdfQ.AQID","now":10}}
-{"func":"hard_expiry","out":2592010,"out":2592010,"case":"empty-grant","req":{"grant":"","now":10}}
-{"func":"hard_expiry","out":2592010,"out":2592010,"case":"only-dot","req":{"grant":".","now":10}}
-{"func":"hard_expiry","out":2592010,"out":2592010,"case":"grant-not-string","req":{"grant":5,"now":10}}
-{"func":"hard_expiry","out":77,"out":77,"case":"valid-without-now","req":{"grant":"eyJleHBpcmVzX2F0IjogNzd9.AQID"}}
-{"func":"hard_expiry","out":42,"out":42,"case":"sig-empty","req":{"grant":"eyJleHBpcmVzX2F0IjogNDJ9.","now":10}}
-{"func":"hard_expiry","out":42,"out":42,"case":"trailing-junk","req":{"grant":"eyJleHBpcmVzX2F0IjogNDJ9.AQID!","now":10}}
-{"func":"task_identifier","out":{"ok":true,"value":"ok"},"out":{"ok":true,"value":"ok"},"case":"value-7-7019","req":{"value":" ok ","label":"room_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"a.b:c_d-e"},"out":{"ok":true,"value":"a.b:c_d-e"},"case":"value-7-7172","req":{"value":"a.b:c_d-e","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"A0"},"out":{"ok":true,"value":"A0"},"case":"value-9-7710","req":{"value":"A0","label":"thread_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"invalid turn_id"},"out":{"ok":false,"error":"invalid turn_id"},"case":"value-7-0","req":{"value":"","label":"turn_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"value-7-3040","req":{"value":"   ","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"value-7-6161","req":{"value":"a b","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"value-7-5573","req":{"value":"-a","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"value-7-5662","req":{"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"value-7-8037","req":{"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"a"},"out":{"ok":true,"value":"a"},"case":"value-7-8584","req":{"value":"a\n","label":"task_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"q9"},"out":{"ok":true,"value":"q9"},"case":"value-7-8968","req":{"value":"\tq9\t","label":"turn_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"int-value","req":{"value":5,"label":"room_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"bool-value","req":{"value":true,"label":"room_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"null-value","req":{"value":null,"label":"room_id"}}
-{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"missing-value","req":{"label":"room_id"}}
-{"func":"task_identifier","out":{"ok":true,"value":"ok"},"out":{"ok":true,"value":"ok"},"case":"no-label","req":{"value":"ok"}}
-{"func":"task_identity","out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"case":"all-good","req":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}}
-{"func":"task_identity","out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"case":"stripped","req":{"room_id":" r1 ","task_id":"t1","thread_id":"th","turn_id":"tu"}}
-{"func":"task_identity","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"bad-task-id","req":{"room_id":"r1","task_id":"t 1","thread_id":"th","turn_id":"tu"}}
-{"func":"task_identity","out":{"ok":false,"error":"invalid task_id"},"out":{"ok":false,"error":"invalid task_id"},"case":"bad-first-and-later","req":{"room_id":"1r","task_id":"t 1","thread_id":"","turn_id":"tu"}}
-{"func":"task_identity","out":{"ok":false,"error":"task_id must be a string"},"out":{"ok":false,"error":"task_id must be a string"},"case":"non-string","req":{"room_id":"r1","task_id":7,"thread_id":"th","turn_id":"tu"}}
-{"func":"task_identity","out":{"ok":false,"error":"turn_id must be a string"},"out":{"ok":false,"error":"turn_id must be a string"},"case":"missing-turn","req":{"room_id":"r1","task_id":"t1","thread_id":"th"}}
-{"func":"task_identity","out":{"ok":false,"error":"room_id must be a string"},"out":{"ok":false,"error":"room_id must be a string"},"case":"all-missing","req":{}}
+{"func":"constants","out":{"MAX_OWED_REVOKE_SECONDS":2592000,"MAX_OWED_REVOKES_PER_MEMBER":4,"MAX_OWED_REVOKES":512,"TASK_STATUSES":["cancelled","deferred","failed","indeterminate","queued","running","settled","stopping"],"TERMINAL_STATUSES":["cancelled","failed","settled"],"SHOWN_TASK_STATUSES":["queued","running","stopping","indeterminate","deferred"]},"case":"bounded"}
+{"func":"grant_digest","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","case":"ascii","req":{"grant":"abc"}}
+{"func":"grant_digest","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","case":"empty","req":{"grant":""}}
+{"func":"grant_digest","out":"3c48591d8d098a4538f5e013dfcf406e948eac4d3277b10bf614e295d6068179","case":"utf8","req":{"grant":"héllo"}}
+{"func":"grant_digest","out":"0d4e2ca9e9cbced7a7a5380eb29e1a3783b9b6d0db72de36a1051038e1c1fbc7","case":"long","req":{"grant":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
+{"func":"grant_digest","out":"2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934","case":"dotted","req":{"grant":"a.b"}}
+{"func":"hard_expiry","out":200,"case":"status-horizon","req":{"grant":"eyJleHBpcmVzX2F0IjogMTAwLCAic3RhdHVzX2V4cGlyZXNfYXQiOiAyMDB9.AQID","now":1000}}
+{"func":"hard_expiry","out":1700000000,"case":"expires-only","req":{"grant":"eyJleHBpcmVzX2F0IjogMTcwMDAwMDAwMH0.AQID","now":1000}}
+{"func":"hard_expiry","out":0,"case":"expires-zero","req":{"grant":"eyJleHBpcmVzX2F0IjogMH0.AQID","now":5}}
+{"func":"hard_expiry","out":2593000,"case":"no-separator","req":{"grant":"eyJleHBpcmVzX2F0IjogMTAwfQ","now":1000}}
+{"func":"hard_expiry","out":2593000,"case":"payload-not-json","req":{"grant":"bm90IGpzb24.AQID","now":1000}}
+{"func":"hard_expiry","out":2593000,"case":"payload-not-object","req":{"grant":"WzEsIDJd.AQID","now":1000}}
+{"func":"hard_expiry","out":2593000,"case":"missing-expires","req":{"grant":"eyJvdGhlciI6IDF9.AQID","now":1000}}
+{"func":"hard_expiry","out":2593000,"case":"status-without-expires","req":{"grant":"eyJzdGF0dXNfZXhwaXJlc19hdCI6IDIwMH0.AQID","now":1000}}
+{"func":"hard_expiry","out":2593000,"case":"status-null","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogbnVsbH0.AQID","now":1000}}
+{"func":"hard_expiry","out":12.5,"case":"status-string","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogIjEyLjUifQ.AQID","now":10}}
+{"func":"hard_expiry","out":2592010,"case":"status-string-bad","req":{"grant":"eyJleHBpcmVzX2F0IjogMSwgInN0YXR1c19leHBpcmVzX2F0IjogInNvb24ifQ.AQID","now":10}}
+{"func":"hard_expiry","out":1,"case":"expires-bool","req":{"grant":"eyJleHBpcmVzX2F0IjogdHJ1ZX0.AQID","now":10}}
+{"func":"hard_expiry","out":2592010,"case":"expires-list","req":{"grant":"eyJleHBpcmVzX2F0IjogWzFdfQ.AQID","now":10}}
+{"func":"hard_expiry","out":2592010,"case":"empty-grant","req":{"grant":"","now":10}}
+{"func":"hard_expiry","out":2592010,"case":"only-dot","req":{"grant":".","now":10}}
+{"func":"hard_expiry","out":2592010,"case":"grant-not-string","req":{"grant":5,"now":10}}
+{"func":"hard_expiry","out":77,"case":"valid-without-now","req":{"grant":"eyJleHBpcmVzX2F0IjogNzd9.AQID"}}
+{"func":"hard_expiry","out":42,"case":"sig-empty","req":{"grant":"eyJleHBpcmVzX2F0IjogNDJ9.","now":10}}
+{"func":"hard_expiry","out":42,"case":"trailing-junk","req":{"grant":"eyJleHBpcmVzX2F0IjogNDJ9.AQID!","now":10}}
+{"func":"task_identifier","out":{"ok":true,"value":"ok"},"case":"value-7-7019","req":{"value":" ok ","label":"room_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"a.b:c_d-e"},"case":"value-7-7172","req":{"value":"a.b:c_d-e","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"A0"},"case":"value-9-7710","req":{"value":"A0","label":"thread_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"invalid turn_id"},"case":"value-7-0","req":{"value":"","label":"turn_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"case":"value-7-3040","req":{"value":"   ","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"case":"value-7-6161","req":{"value":"a b","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"case":"value-7-5573","req":{"value":"-a","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"value-7-5662","req":{"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"invalid task_id"},"case":"value-7-8037","req":{"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"a"},"case":"value-7-8584","req":{"value":"a\n","label":"task_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"q9"},"case":"value-7-8968","req":{"value":"\tq9\t","label":"turn_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"int-value","req":{"value":5,"label":"room_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"bool-value","req":{"value":true,"label":"room_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"null-value","req":{"value":null,"label":"room_id"}}
+{"func":"task_identifier","out":{"ok":false,"error":"room_id must be a string"},"case":"missing-value","req":{"label":"room_id"}}
+{"func":"task_identifier","out":{"ok":true,"value":"ok"},"case":"no-label","req":{"value":"ok"}}
+{"func":"task_identity","out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"case":"all-good","req":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}}
+{"func":"task_identity","out":{"ok":true,"value":{"room_id":"r1","task_id":"t1","thread_id":"th","turn_id":"tu"}},"case":"stripped","req":{"room_id":" r1 ","task_id":"t1","thread_id":"th","turn_id":"tu"}}
+{"func":"task_identity","out":{"ok":false,"error":"invalid task_id"},"case":"bad-task-id","req":{"room_id":"r1","task_id":"t 1","thread_id":"th","turn_id":"tu"}}
+{"func":"task_identity","out":{"ok":false,"error":"invalid task_id"},"case":"bad-first-and-later","req":{"room_id":"1r","task_id":"t 1","thread_id":"","turn_id":"tu"}}
+{"func":"task_identity","out":{"ok":false,"error":"task_id must be a string"},"case":"non-string","req":{"room_id":"r1","task_id":7,"thread_id":"th","turn_id":"tu"}}
+{"func":"task_identity","out":{"ok":false,"error":"turn_id must be a string"},"case":"missing-turn","req":{"room_id":"r1","task_id":"t1","thread_id":"th"}}
+{"func":"task_identity","out":{"ok":false,"error":"room_id must be a string"},"case":"all-missing","req":{}}

@@ -1,14 +1,14 @@
-{"func":"proc_from_row","out":{"id":"s1","command":"ls -la","exit_code":0,"started_at":100.5,"exited_at":160.5,"output_buffer":"tail","completion_reason":"done","exited":true},"out":{"id":"s1","command":"ls -la","exit_code":0,"started_at":100.5,"exited_at":160.5,"output_buffer":"tail","completion_reason":"done","exited":true},"row":{"session_id":"s1","command":"ls -la","exit_code":0,"started_epoch":100.5,"exited_at":160.5,"output_tail":"tail","completion_reason":"done","status":"exited"}}
-{"func":"proc_from_row","out":{"id":"s2","command":"server","exit_code":null,"started_at":100,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"out":{"id":"s2","command":"server","exit_code":null,"started_at":100,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"row":{"session_id":"s2","command":"server","exit_code":null,"started_epoch":100,"exited_at":0,"output_tail":"","completion_reason":"","status":"running"}}
-{"func":"proc_from_row","out":{"id":"","command":"","exit_code":null,"started_at":0,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"out":{"id":"","command":"","exit_code":null,"started_at":0,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"row":{}}
-{"func":"proc_from_row","out":{"id":"","command":"","exit_code":2,"started_at":12.5,"exited_at":13.5,"output_buffer":"o","completion_reason":"c","exited":true},"out":{"id":"","command":"","exit_code":2,"started_at":12.5,"exited_at":13.5,"output_buffer":"o","completion_reason":"c","exited":true},"row":{"session_id":"","command":"","exit_code":2,"started_epoch":"12.5","exited_at":"13.5","output_tail":"o","completion_reason":"c","status":"exited"}}
-{"func":"filter_printable","out":"hello world","out":"hello world","text":"hello world"}
-{"func":"filter_printable","out":"ab\nc\tde","out":"ab\nc\tde","text":"a\u0001b\nc\td\re"}
-{"func":"filter_printable","out":"  spaced   gone","out":"  spaced   gone","text":"  spaced   gone"}
-{"func":"filter_printable","out":"","out":"","text":""}
-{"func":"interesting","out":true,"out":true,"rows":[{"status":"running","started_epoch":100,"exited_at":0}],"now":200}
-{"func":"interesting","out":true,"out":true,"rows":[{"status":"exited","exited_at":190}],"now":200}
-{"func":"interesting","out":false,"out":false,"rows":[{"status":"exited","exited_at":100}],"now":200}
-{"func":"interesting","out":true,"out":true,"rows":[{"status":"exited","exited_at":"195"}],"now":200}
-{"func":"interesting","out":false,"out":false,"rows":[],"now":200}
-{"func":"interesting","out":true,"out":true,"rows":[{"status":"exited","exited_at":0},{"status":"exited","exited_at":150}],"now":200}
+{"func":"proc_from_row","out":{"id":"s1","command":"ls -la","exit_code":0,"started_at":100.5,"exited_at":160.5,"output_buffer":"tail","completion_reason":"done","exited":true},"row":{"session_id":"s1","command":"ls -la","exit_code":0,"started_epoch":100.5,"exited_at":160.5,"output_tail":"tail","completion_reason":"done","status":"exited"}}
+{"func":"proc_from_row","out":{"id":"s2","command":"server","exit_code":null,"started_at":100,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"row":{"session_id":"s2","command":"server","exit_code":null,"started_epoch":100,"exited_at":0,"output_tail":"","completion_reason":"","status":"running"}}
+{"func":"proc_from_row","out":{"id":"","command":"","exit_code":null,"started_at":0,"exited_at":0,"output_buffer":"","completion_reason":"exited","exited":false},"row":{}}
+{"func":"proc_from_row","out":{"id":"","command":"","exit_code":2,"started_at":12.5,"exited_at":13.5,"output_buffer":"o","completion_reason":"c","exited":true},"row":{"session_id":"","command":"","exit_code":2,"started_epoch":"12.5","exited_at":"13.5","output_tail":"o","completion_reason":"c","status":"exited"}}
+{"func":"filter_printable","out":"hello world","text":"hello world"}
+{"func":"filter_printable","out":"ab\nc\tde","text":"a\u0001b\nc\td\re"}
+{"func":"filter_printable","out":"  spaced   gone","text":"  spaced   gone"}
+{"func":"filter_printable","out":"","text":""}
+{"func":"interesting","out":true,"rows":[{"status":"running","started_epoch":100,"exited_at":0}],"now":200}
+{"func":"interesting","out":true,"rows":[{"status":"exited","exited_at":190}],"now":200}
+{"func":"interesting","out":false,"rows":[{"status":"exited","exited_at":100}],"now":200}
+{"func":"interesting","out":true,"rows":[{"status":"exited","exited_at":"195"}],"now":200}
+{"func":"interesting","out":false,"rows":[],"now":200}
+{"func":"interesting","out":true,"rows":[{"status":"exited","exited_at":0},{"status":"exited","exited_at":150}],"now":200}

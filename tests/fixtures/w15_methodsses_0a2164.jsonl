@@ -1,23 +1,23 @@
-{"func":"str_param","out":"ssh","out":"ssh","params":{"source":"  ssh  "},"key":"source","default":"local","case":"strip value"}
-{"func":"str_param","out":"local","out":"local","params":{"source":""},"key":"source","default":"local","case":"empty -> default"}
-{"func":"str_param","out":"local","out":"local","params":{},"key":"source","default":"local","case":"missing -> default"}
-{"func":"str_param","out":"D","out":"D","params":{"source":null},"key":"source","default":"D","case":"null -> default"}
-{"func":"str_param","out":"42","out":"42","params":{"source":42},"key":"source","default":"D","case":"int str coercion"}
-{"func":"str_param","out":"2.5","out":"2.5","params":{"source":2.5},"key":"source","default":"D","case":"float str coercion"}
-{"func":"str_param","out":"True","out":"True","params":{"source":true},"key":"source","default":"D","case":"bool True str coercion"}
-{"func":"str_param","out":"D","out":"D","params":{"source":false},"key":"source","default":"D","case":"bool False falsy -> default"}
-{"func":"int_param","out":42,"out":42,"params":{"n":"42"},"key":"n","default":9,"case":"numeric string"}
-{"func":"int_param","out":-7,"out":-7,"params":{"n":"  -7 "},"key":"n","default":9,"case":"spaced negative string"}
-{"func":"int_param","out":3,"out":3,"params":{"n":3.8999999999999999},"key":"n","default":9,"case":"float truncates"}
-{"func":"int_param","out":9,"out":9,"params":{"n":"oops"},"key":"n","default":9,"case":"unparsable -> default"}
-{"func":"int_param","out":9,"out":9,"params":{},"key":"n","default":9,"case":"missing -> default"}
-{"func":"int_param","out":9,"out":9,"params":{"n":null},"key":"n","default":9,"case":"null -> default"}
-{"func":"int_param","out":1,"out":1,"params":{"n":true},"key":"n","default":9,"case":"bool True -> 1"}
-{"func":"denied","out":true,"out":true,"row":{"source":" KANBAN "},"case":"case-insensitive deny"}
-{"func":"denied","out":true,"out":true,"row":{"source":"tool"},"case":"tool deny"}
-{"func":"denied","out":true,"out":true,"row":{"source":"oneshot"},"case":"oneshot deny"}
-{"func":"denied","out":false,"out":false,"row":{"source":"local"},"case":"local allowed"}
-{"func":"denied","out":false,"out":false,"row":{},"case":"missing source allowed"}
-{"func":"auto_denied","out":true,"out":true,"row":{"source":"unknown"},"case":"auto-resume unknown denied"}
-{"func":"auto_denied","out":true,"out":true,"row":{"source":"Kanban"},"case":"auto deny case-insensitive"}
-{"func":"auto_denied","out":false,"out":false,"row":{"source":"local"},"case":"auto local allowed"}
+{"func":"str_param","out":"ssh","params":{"source":"  ssh  "},"key":"source","default":"local","case":"strip value"}
+{"func":"str_param","out":"local","params":{"source":""},"key":"source","default":"local","case":"empty -> default"}
+{"func":"str_param","out":"local","params":{},"key":"source","default":"local","case":"missing -> default"}
+{"func":"str_param","out":"D","params":{"source":null},"key":"source","default":"D","case":"null -> default"}
+{"func":"str_param","out":"42","params":{"source":42},"key":"source","default":"D","case":"int str coercion"}
+{"func":"str_param","out":"2.5","params":{"source":2.5},"key":"source","default":"D","case":"float str coercion"}
+{"func":"str_param","out":"True","params":{"source":true},"key":"source","default":"D","case":"bool True str coercion"}
+{"func":"str_param","out":"D","params":{"source":false},"key":"source","default":"D","case":"bool False falsy -> default"}
+{"func":"int_param","out":42,"params":{"n":"42"},"key":"n","default":9,"case":"numeric string"}
+{"func":"int_param","out":-7,"params":{"n":"  -7 "},"key":"n","default":9,"case":"spaced negative string"}
+{"func":"int_param","out":3,"params":{"n":3.9},"key":"n","default":9,"case":"float truncates"}
+{"func":"int_param","out":9,"params":{"n":"oops"},"key":"n","default":9,"case":"unparsable -> default"}
+{"func":"int_param","out":9,"params":{},"key":"n","default":9,"case":"missing -> default"}
+{"func":"int_param","out":9,"params":{"n":null},"key":"n","default":9,"case":"null -> default"}
+{"func":"int_param","out":1,"params":{"n":true},"key":"n","default":9,"case":"bool True -> 1"}
+{"func":"denied","out":true,"row":{"source":" KANBAN "},"case":"case-insensitive deny"}
+{"func":"denied","out":true,"row":{"source":"tool"},"case":"tool deny"}
+{"func":"denied","out":true,"row":{"source":"oneshot"},"case":"oneshot deny"}
+{"func":"denied","out":false,"row":{"source":"local"},"case":"local allowed"}
+{"func":"denied","out":false,"row":{},"case":"missing source allowed"}
+{"func":"auto_denied","out":true,"row":{"source":"unknown"},"case":"auto-resume unknown denied"}
+{"func":"auto_denied","out":true,"row":{"source":"Kanban"},"case":"auto deny case-insensitive"}
+{"func":"auto_denied","out":false,"row":{"source":"local"},"case":"auto local allowed"}

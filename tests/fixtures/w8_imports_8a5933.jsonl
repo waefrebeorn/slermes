@@ -5,7 +5,7 @@
 {"func":"text_or_none","out":{"ok":false,"error":"nm must be a string"},"field":"nm","value":true}
 {"func":"text_or_none","out":{"ok":false,"error":"nm must be a string"},"field":"nm","value":[1]}
 {"func":"int_or_none","out":{"ok":true,"value":null},"field":"f","value":null}
-{"func":"int_or_none","out":{"ok":true,"value":"5"},"field":"f","value":5.9000000000000004}
+{"func":"int_or_none","out":{"ok":true,"value":"5"},"field":"f","value":5.9}
 {"func":"int_or_none","out":{"ok":true,"value":"-2"},"field":"f","value":-2}
 {"func":"int_or_none","out":{"ok":true,"value":"1"},"field":"f","value":true}
 {"func":"int_or_none","out":{"ok":true,"value":"0"},"field":"f","value":false}

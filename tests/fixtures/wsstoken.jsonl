@@ -1,12 +1,12 @@
-{"func":"resolve","out":{"token":"MINTED_RANDOM_abc123"},"out":{"token":"MINTED_RANDOM_abc123"},"case":"unset env -> minted token","minted":"MINTED_RANDOM_abc123","env_value":null}
-{"func":"resolve","out":{"token":"freshXYZ"},"out":{"token":"freshXYZ"},"case":"empty env -> minted token","minted":"freshXYZ","env_value":""}
-{"func":"resolve","out":{"token":"super-secret-token"},"out":{"token":"super-secret-token"},"case":"plain env token returned verbatim","env_value":"super-secret-token"}
-{"func":"resolve","out":{"token":"  spaced token  "},"out":{"token":"  spaced token  "},"case":"plain token with spaces kept verbatim","env_value":"  spaced token  "}
-{"func":"resolve","out":{"token":"FILE:/etc/token"},"out":{"token":"FILE:/etc/token"},"case":"uppercase FILE prefix is not a file path","env_value":"FILE:/etc/token"}
-{"func":"resolve","out":{"token":"xfile:/etc/token"},"out":{"token":"xfile:/etc/token"},"case":"contains file: but does not start with it","env_value":"xfile:/etc/token"}
-{"func":"resolve","out":{"token":"abc123"},"out":{"token":"abc123"},"case":"file token trimmed","env_value":"file:/run/secrets/token.txt","file_content":"  abc123\n\t"}
-{"func":"resolve","out":{"token":"BOMTOK"},"out":{"token":"BOMTOK"},"case":"file token with UTF-8 BOM","env_value":"file:/run/token","file_content":"﻿BOMTOK\r\n"}
-{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/run/empty)"},"out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/run/empty)"},"case":"empty file -> SystemExit","env_value":"file:/run/empty","file_content":"   \n\t"}
-{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/empty2)"},"out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/empty2)"},"case":"truly empty file -> SystemExit","env_value":"file:/empty2","file_content":""}
-{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an unreadable token file (/run/denied): boom"},"out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an unreadable token file (/run/denied): boom"},"case":"unreadable file -> SystemExit with errno text","env_value":"file:/run/denied","file_error":"boom"}
-{"func":"resolve","out":{"token":"tok-value"},"out":{"token":"tok-value"},"case":"relative file path","env_value":"file:relative/token","file_content":"tok-value"}
+{"func":"resolve","out":{"token":"MINTED_RANDOM_abc123"},"case":"unset env -> minted token","minted":"MINTED_RANDOM_abc123","env_value":null}
+{"func":"resolve","out":{"token":"freshXYZ"},"case":"empty env -> minted token","minted":"freshXYZ","env_value":""}
+{"func":"resolve","out":{"token":"super-secret-token"},"case":"plain env token returned verbatim","env_value":"super-secret-token"}
+{"func":"resolve","out":{"token":"  spaced token  "},"case":"plain token with spaces kept verbatim","env_value":"  spaced token  "}
+{"func":"resolve","out":{"token":"FILE:/etc/token"},"case":"uppercase FILE prefix is not a file path","env_value":"FILE:/etc/token"}
+{"func":"resolve","out":{"token":"xfile:/etc/token"},"case":"contains file: but does not start with it","env_value":"xfile:/etc/token"}
+{"func":"resolve","out":{"token":"abc123"},"case":"file token trimmed","env_value":"file:/run/secrets/token.txt","file_content":"  abc123\n\t"}
+{"func":"resolve","out":{"token":"BOMTOK"},"case":"file token with UTF-8 BOM","env_value":"file:/run/token","file_content":"﻿BOMTOK\r\n"}
+{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/run/empty)"},"case":"empty file -> SystemExit","env_value":"file:/run/empty","file_content":"   \n\t"}
+{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an empty token file (/empty2)"},"case":"truly empty file -> SystemExit","env_value":"file:/empty2","file_content":""}
+{"func":"resolve","out":{"exit":"HERMES_DASHBOARD_SESSION_TOKEN names an unreadable token file (/run/denied): boom"},"case":"unreadable file -> SystemExit with errno text","env_value":"file:/run/denied","file_error":"boom"}
+{"func":"resolve","out":{"token":"tok-value"},"case":"relative file path","env_value":"file:relative/token","file_content":"tok-value"}

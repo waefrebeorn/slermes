@@ -1,11 +1,11 @@
-{"func":"messaging_platform","out":"telegram","out":"telegram","label":"telegram","case":"messaging platform"}
-{"func":"messaging_platform","out":"discord","out":"discord","label":"discord","case":"messaging platform discord"}
-{"func":"messaging_platform","out":null,"out":null,"label":"local","case":"local is None"}
-{"func":"messaging_platform","out":null,"out":null,"label":"api_server","case":"api_server is None"}
-{"func":"messaging_platform","out":"slack","out":"slack","label":"slack","case":"slack platform"}
-{"func":"messaging_platform","out":"weixin","out":"weixin","label":"weixin","case":"weixin platform"}
-{"func":"messaging_platform","out":null,"out":null,"label":"","case":"empty label"}
-{"func":"messaging_platform","out":null,"out":null,"label":"unknown","case":"unknown label"}
-{"func":"messaging_platform","out":null,"out":null,"label":"TELEGRAM","case":"case sensitive"}
-{"func":"messaging_platform","out":"feishu","out":"feishu","label":"feishu","case":"feishu platform"}
-{"func":"messaging_platform","out":null,"out":null,"label":null,"case":"null label"}
+{"func":"messaging_platform","out":"telegram","label":"telegram","case":"messaging platform"}
+{"func":"messaging_platform","out":"discord","label":"discord","case":"messaging platform discord"}
+{"func":"messaging_platform","out":null,"label":"local","case":"local is None"}
+{"func":"messaging_platform","out":null,"label":"api_server","case":"api_server is None"}
+{"func":"messaging_platform","out":"slack","label":"slack","case":"slack platform"}
+{"func":"messaging_platform","out":"weixin","label":"weixin","case":"weixin platform"}
+{"func":"messaging_platform","out":null,"label":"","case":"empty label"}
+{"func":"messaging_platform","out":null,"label":"unknown","case":"unknown label"}
+{"func":"messaging_platform","out":null,"label":"TELEGRAM","case":"case sensitive"}
+{"func":"messaging_platform","out":"feishu","label":"feishu","case":"feishu platform"}
+{"func":"messaging_platform","out":null,"label":null,"case":"null label"}

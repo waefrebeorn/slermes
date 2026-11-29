@@ -1,17 +1,17 @@
-{"func":"configured_backend","out":"cli","out":"cli","case":1,"config":{"backend":" CLI "}}
-{"func":"configured_backend","out":"default","out":"default","case":2,"config":{"backend":"  "}}
-{"func":"configured_backend","out":"default","out":"default","case":3,"config":{}}
-{"func":"configured_backend","out":"default","out":"default","case":4,"config":{"backend":null}}
-{"func":"configured_backend","out":"default","out":"default","case":5,"config":{"backend":5}}
-{"func":"configured_backend","out":"default","out":"default","case":6,"config":[]}
-{"func":"lower_key","out":"mixed-case_42","out":"mixed-case_42","case":7,"name":"  MiXeD-Case_42  "}
-{"func":"lower_key","out":"","out":"","case":8,"name":""}
-{"func":"lower_key","out":"default","out":"default","case":9,"name":"default"}
-{"func":"bundled_name_matches","out":true,"out":true,"case":10,"name":"default"}
-{"func":"bundled_name_matches","out":true,"out":true,"case":11,"name":"a"}
-{"func":"bundled_name_matches","out":true,"out":true,"case":12,"name":"my-plugin_v2"}
-{"func":"bundled_name_matches","out":false,"out":false,"case":13,"name":"BadName"}
-{"func":"bundled_name_matches","out":false,"out":false,"case":14,"name":"-leading"}
-{"func":"bundled_name_matches","out":false,"out":false,"case":15,"name":"a.b"}
-{"func":"bundled_name_matches","out":true,"out":true,"case":16,"name":"trailing\n"}
-{"func":"bundled_name_matches","out":false,"out":false,"case":17,"name":""}
+{"func":"configured_backend","out":"cli","case":1,"config":{"backend":" CLI "}}
+{"func":"configured_backend","out":"default","case":2,"config":{"backend":"  "}}
+{"func":"configured_backend","out":"default","case":3,"config":{}}
+{"func":"configured_backend","out":"default","case":4,"config":{"backend":null}}
+{"func":"configured_backend","out":"default","case":5,"config":{"backend":5}}
+{"func":"configured_backend","out":"default","case":6,"config":[]}
+{"func":"lower_key","out":"mixed-case_42","case":7,"name":"  MiXeD-Case_42  "}
+{"func":"lower_key","out":"","case":8,"name":""}
+{"func":"lower_key","out":"default","case":9,"name":"default"}
+{"func":"bundled_name_matches","out":true,"case":10,"name":"default"}
+{"func":"bundled_name_matches","out":true,"case":11,"name":"a"}
+{"func":"bundled_name_matches","out":true,"case":12,"name":"my-plugin_v2"}
+{"func":"bundled_name_matches","out":false,"case":13,"name":"BadName"}
+{"func":"bundled_name_matches","out":false,"case":14,"name":"-leading"}
+{"func":"bundled_name_matches","out":false,"case":15,"name":"a.b"}
+{"func":"bundled_name_matches","out":true,"case":16,"name":"trailing\n"}
+{"func":"bundled_name_matches","out":false,"case":17,"name":""}

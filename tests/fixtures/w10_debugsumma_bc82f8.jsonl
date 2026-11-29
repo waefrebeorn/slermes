@@ -1,17 +1,17 @@
-{"func":"config_shape","out":[],"out":[],"case":1,"raw":{},"schema":{}}
-{"func":"config_shape","out":["  model:","    provider","  (+1 other keys)"],"out":["  model:","    provider","  (+1 other keys)"],"case":2,"raw":{"model":{"provider":"x"},"unknown":1},"schema":{"model":{"provider":""},"voice":{}}}
-{"func":"config_shape","out":["  a: [2 items]","  b: {1 entries}"],"out":["  a: [2 items]","  b: {1 entries}"],"case":3,"raw":{"a":[1,2],"b":{"x":1}},"schema":{"a":[],"b":{}}}
-{"func":"config_shape","out":["  b:","    x:","      y"],"out":["  b:","    x:","      y"],"case":4,"raw":{"b":{"x":{"y":1}}},"schema":{"b":{"x":{"y":1}}}}
-{"func":"config_shape","out":["  known","  (+2 other keys)"],"out":["  known","  (+2 other keys)"],"case":5,"raw":{"u":1,"v":2,"known":3},"schema":{"known":0}}
-{"func":"config_shape","out":["  a","  z"],"out":["  a","  z"],"case":6,"raw":{"z":1,"a":2},"schema":{"a":0,"z":0}}
-{"func":"config_shape","out":["  m:","    a","    (+1 other keys)"],"out":["  m:","    a","    (+1 other keys)"],"case":7,"raw":{"m":{"a":1,"b":2}},"schema":{"m":{"a":0}}}
-{"func":"config_shape","out":["  deep:","    l1:","      l2: {1 entries}"],"out":["  deep:","    l1:","      l2: {1 entries}"],"case":8,"raw":{"deep":{"l1":{"l2":{"l3":1}}}},"schema":{"deep":{"l1":{"l2":{"l3":1}}}}}
-{"func":"config_shape","out":[],"out":[],"case":9,"raw":null,"schema":{}}
-{"func":"toolset_names","out":"(default)","out":"(default)","case":10,"raw_config":{},"toolsets":["codex","claude","gemini"]}
-{"func":"toolset_names","out":"(default)","out":"(default)","case":11,"raw_config":{"toolsets":"x"},"toolsets":["codex"]}
-{"func":"toolset_names","out":"codex, gemini, +2 custom","out":"codex, gemini, +2 custom","case":12,"raw_config":{"toolsets":["codex","custom","gemini","custom"]},"toolsets":["codex","claude","gemini"]}
-{"func":"toolset_names","out":"+2 custom","out":"+2 custom","case":13,"raw_config":{"toolsets":["custom1","custom2"]},"toolsets":["codex"]}
-{"func":"toolset_names","out":"none","out":"none","case":14,"raw_config":{"toolsets":[]},"toolsets":["codex"]}
-{"func":"toolset_names","out":"codex","out":"codex","case":15,"raw_config":{"toolsets":["codex"]},"toolsets":["codex"]}
-{"func":"toolset_names","out":"claude, codex","out":"claude, codex","case":16,"raw_config":{"toolsets":["codex","codex","claude"]},"toolsets":["codex","claude"]}
-{"func":"toolset_names","out":"codex, +1 custom","out":"codex, +1 custom","case":17,"raw_config":{"toolsets":[1,"codex"]},"toolsets":["codex"]}
+{"func":"config_shape","out":[],"case":1,"raw":{},"schema":{}}
+{"func":"config_shape","out":["  model:","    provider","  (+1 other keys)"],"case":2,"raw":{"model":{"provider":"x"},"unknown":1},"schema":{"model":{"provider":""},"voice":{}}}
+{"func":"config_shape","out":["  a: [2 items]","  b: {1 entries}"],"case":3,"raw":{"a":[1,2],"b":{"x":1}},"schema":{"a":[],"b":{}}}
+{"func":"config_shape","out":["  b:","    x:","      y"],"case":4,"raw":{"b":{"x":{"y":1}}},"schema":{"b":{"x":{"y":1}}}}
+{"func":"config_shape","out":["  known","  (+2 other keys)"],"case":5,"raw":{"u":1,"v":2,"known":3},"schema":{"known":0}}
+{"func":"config_shape","out":["  a","  z"],"case":6,"raw":{"z":1,"a":2},"schema":{"a":0,"z":0}}
+{"func":"config_shape","out":["  m:","    a","    (+1 other keys)"],"case":7,"raw":{"m":{"a":1,"b":2}},"schema":{"m":{"a":0}}}
+{"func":"config_shape","out":["  deep:","    l1:","      l2: {1 entries}"],"case":8,"raw":{"deep":{"l1":{"l2":{"l3":1}}}},"schema":{"deep":{"l1":{"l2":{"l3":1}}}}}
+{"func":"config_shape","out":[],"case":9,"raw":null,"schema":{}}
+{"func":"toolset_names","out":"(default)","case":10,"raw_config":{},"toolsets":["codex","claude","gemini"]}
+{"func":"toolset_names","out":"(default)","case":11,"raw_config":{"toolsets":"x"},"toolsets":["codex"]}
+{"func":"toolset_names","out":"codex, gemini, +2 custom","case":12,"raw_config":{"toolsets":["codex","custom","gemini","custom"]},"toolsets":["codex","claude","gemini"]}
+{"func":"toolset_names","out":"+2 custom","case":13,"raw_config":{"toolsets":["custom1","custom2"]},"toolsets":["codex"]}
+{"func":"toolset_names","out":"none","case":14,"raw_config":{"toolsets":[]},"toolsets":["codex"]}
+{"func":"toolset_names","out":"codex","case":15,"raw_config":{"toolsets":["codex"]},"toolsets":["codex"]}
+{"func":"toolset_names","out":"claude, codex","case":16,"raw_config":{"toolsets":["codex","codex","claude"]},"toolsets":["codex","claude"]}
+{"func":"toolset_names","out":"codex, +1 custom","case":17,"raw_config":{"toolsets":[1,"codex"]},"toolsets":["codex"]}

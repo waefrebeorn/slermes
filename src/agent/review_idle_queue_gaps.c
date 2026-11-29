@@ -199,6 +199,9 @@ json_t *_quiet_for(rq_io_t *io, json_t *in) {
         first->str_val = malloc(adv + 1);
         memcpy(first->str_val, s, adv);
         first->str_val[adv] = '\0';
+        /* str_len must move with str_val: json_string("") left it at 0, so the node serialised as "" and the caller
+         * answered "" where Python answers "a" (fixture case quiet_period="ab"). */
+        first->str_len = adv;
         json_free(r);
         return first;
     }

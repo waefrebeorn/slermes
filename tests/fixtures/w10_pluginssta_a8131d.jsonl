@@ -1,23 +1,23 @@
-{"func":"segments","out":{"ok":true,"segments":["endpoint"]},"out":{"ok":true,"segments":["endpoint"]},"case":"single","key":"endpoint"}
-{"func":"segments","out":{"ok":true,"segments":["retry","policy"]},"out":{"ok":true,"segments":["retry","policy"]},"case":"dotted","key":"retry.policy"}
-{"func":"segments","out":{"ok":true,"segments":["a","b","c","d"]},"out":{"ok":true,"segments":["a","b","c","d"]},"case":"deep","key":"a.b.c.d"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"slash","key":"/etc"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"backslash","key":"a\\b"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"reserved model","key":"model.x"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"reserved case","key":"Plugins.x"}
-{"func":"segments","out":{"ok":true,"segments":["1bad"]},"out":{"ok":true,"segments":["1bad"]},"case":"leading digit","key":"1bad"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"double dot","key":"a..b"}
-{"func":"segments","out":{"ok":false,"error":"ValueError"},"out":{"ok":false,"error":"ValueError"},"case":"empty","key":""}
-{"func":"nested_value","out":42,"out":42,"case":"present","root":{"a":{"b":42}},"segments":["a","b"],"default":null}
-{"func":"nested_value","out":"DEF","out":"DEF","case":"miss","root":{"a":{"b":42}},"segments":["a","z"],"default":"DEF"}
-{"func":"nested_value","out":null,"out":null,"case":"non mapping","root":{"a":7},"segments":["a","b"],"default":null}
-{"func":"nested_value","out":{"x":1},"out":{"x":1},"case":"empty segments","root":{"x":1},"segments":[],"default":null}
-{"func":"nested_mapping","out":{"a":{"b":{"count":3}}},"out":{"a":{"b":{"count":3}}},"case":"two","segments":["a","b"],"value":{"count":3}}
-{"func":"nested_mapping","out":{"endpoint":"v"},"out":{"endpoint":"v"},"case":"one","segments":["endpoint"],"value":"v"}
-{"func":"state_key_valid","out":true,"out":true,"case":"valid","key":"k_1:x.y"}
-{"func":"state_key_valid","out":false,"out":false,"case":"dotdot","key":"a..b"}
-{"func":"state_key_valid","out":false,"out":false,"case":"space","key":"a b"}
-{"func":"state_key_valid","out":true,"out":true,"case":"leading digit","key":"1k"}
-{"func":"data_ns","out":"agent-plugin-foo","out":"agent-plugin-foo","case":"portable valid","plugin_id":"p","data_namespace":"agent-plugin-foo","portable_ns":"FALLBACK"}
-{"func":"data_ns","out":"FALLBACK","out":"FALLBACK","case":"fallback","plugin_id":"my_plugin","data_namespace":"","portable_ns":"FALLBACK"}
-{"func":"data_ns","out":"FALLBACK","out":"FALLBACK","case":"bad portable","plugin_id":"p","data_namespace":"agent-plugin-BAD!","portable_ns":"FALLBACK"}
+{"func":"segments","out":{"ok":true,"segments":["endpoint"]},"case":"single","key":"endpoint"}
+{"func":"segments","out":{"ok":true,"segments":["retry","policy"]},"case":"dotted","key":"retry.policy"}
+{"func":"segments","out":{"ok":true,"segments":["a","b","c","d"]},"case":"deep","key":"a.b.c.d"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"slash","key":"/etc"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"backslash","key":"a\\b"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"reserved model","key":"model.x"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"reserved case","key":"Plugins.x"}
+{"func":"segments","out":{"ok":true,"segments":["1bad"]},"case":"leading digit","key":"1bad"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"double dot","key":"a..b"}
+{"func":"segments","out":{"ok":false,"error":"ValueError"},"case":"empty","key":""}
+{"func":"nested_value","out":42,"case":"present","root":{"a":{"b":42}},"segments":["a","b"],"default":null}
+{"func":"nested_value","out":"DEF","case":"miss","root":{"a":{"b":42}},"segments":["a","z"],"default":"DEF"}
+{"func":"nested_value","out":null,"case":"non mapping","root":{"a":7},"segments":["a","b"],"default":null}
+{"func":"nested_value","out":{"x":1},"case":"empty segments","root":{"x":1},"segments":[],"default":null}
+{"func":"nested_mapping","out":{"a":{"b":{"count":3}}},"case":"two","segments":["a","b"],"value":{"count":3}}
+{"func":"nested_mapping","out":{"endpoint":"v"},"case":"one","segments":["endpoint"],"value":"v"}
+{"func":"state_key_valid","out":true,"case":"valid","key":"k_1:x.y"}
+{"func":"state_key_valid","out":false,"case":"dotdot","key":"a..b"}
+{"func":"state_key_valid","out":false,"case":"space","key":"a b"}
+{"func":"state_key_valid","out":true,"case":"leading digit","key":"1k"}
+{"func":"data_ns","out":"agent-plugin-foo","case":"portable valid","plugin_id":"p","data_namespace":"agent-plugin-foo","portable_ns":"FALLBACK"}
+{"func":"data_ns","out":"FALLBACK","case":"fallback","plugin_id":"my_plugin","data_namespace":"","portable_ns":"FALLBACK"}
+{"func":"data_ns","out":"FALLBACK","case":"bad portable","plugin_id":"p","data_namespace":"agent-plugin-BAD!","portable_ns":"FALLBACK"}

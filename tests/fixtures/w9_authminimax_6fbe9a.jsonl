@@ -1,21 +1,21 @@
-{"func":"looks_like_ms","out":true,"out":true,"expired_in":1700000000000,"now_ms":1700000000000,"case":"unix ms way above half"}
-{"func":"looks_like_ms","out":false,"out":false,"expired_in":850000000000,"now_ms":1700000000000,"case":"exactly half -> False"}
-{"func":"looks_like_ms","out":true,"out":true,"expired_in":850000000001,"now_ms":1700000000000,"case":"just above half"}
-{"func":"looks_like_ms","out":false,"out":false,"expired_in":300,"now_ms":1700000000000,"case":"ttl seconds"}
-{"func":"looks_like_ms","out":false,"out":false,"expired_in":0,"now_ms":1700000000000,"case":"zero"}
-{"func":"looks_like_ms","out":true,"out":true,"expired_in":"1700000000000","now_ms":1700000000000,"case":"string ms"}
-{"func":"looks_like_ms","out":false,"out":false,"expired_in":true,"now_ms":1700000000000,"case":"bool True"}
-{"func":"looks_like_ms","out":false,"out":false,"expired_in":-5,"now_ms":1700000000000,"case":"negative"}
-{"func":"resolve","out":1700000000,"out":1700000000,"expired_in":1700000000000,"now_seconds":1700000000,"case":"unix ms -> 1700000000.0"}
-{"func":"resolve","out":1700000123,"out":1700000123,"expired_in":1700000123000,"now_seconds":1700000000,"case":"unix ms with seconds"}
-{"func":"resolve","out":1700000300,"out":1700000300,"expired_in":300,"now_seconds":1700000000,"case":"ttl 300"}
-{"func":"resolve","out":1700000001,"out":1700000001,"expired_in":0,"now_seconds":1700000000,"case":"ttl 0 -> max1"}
-{"func":"resolve","out":1700000001,"out":1700000001,"expired_in":1,"now_seconds":1700000000,"case":"ttl 1"}
-{"func":"resolve","out":1700000900,"out":1700000900,"expired_in":"900","now_seconds":1700000000,"case":"string ttl"}
-{"func":"resolve","out":851700000000,"out":851700000000,"expired_in":850000000000,"now_seconds":1700000000,"case":"below half -> now+raw"}
-{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":0},"out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":0},"expired_in":1700000000000,"now_seconds":1700000000,"case":"now ms"}
-{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"expired_in":1700000300000,"now_seconds":1700000000,"case":"now+300s ms"}
-{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"expired_in":300,"now_seconds":1700000000,"case":"ttl 300"}
-{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"expired_in":0,"now_seconds":1700000000,"case":"ttl 0"}
-{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"expired_in":1,"now_seconds":1700000000,"case":"ttl 1"}
-{"func":"expiry_fields","out":{"obtained_at":"1970-01-01T00:00:00+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":1700000000},"out":{"obtained_at":"1970-01-01T00:00:00+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":1700000000},"expired_in":1700000000000,"now_seconds":0,"case":"now epoch"}
+{"func":"looks_like_ms","out":true,"expired_in":1700000000000,"now_ms":1700000000000,"case":"unix ms way above half"}
+{"func":"looks_like_ms","out":false,"expired_in":850000000000,"now_ms":1700000000000,"case":"exactly half -> False"}
+{"func":"looks_like_ms","out":true,"expired_in":850000000001,"now_ms":1700000000000,"case":"just above half"}
+{"func":"looks_like_ms","out":false,"expired_in":300,"now_ms":1700000000000,"case":"ttl seconds"}
+{"func":"looks_like_ms","out":false,"expired_in":0,"now_ms":1700000000000,"case":"zero"}
+{"func":"looks_like_ms","out":true,"expired_in":"1700000000000","now_ms":1700000000000,"case":"string ms"}
+{"func":"looks_like_ms","out":false,"expired_in":true,"now_ms":1700000000000,"case":"bool True"}
+{"func":"looks_like_ms","out":false,"expired_in":-5,"now_ms":1700000000000,"case":"negative"}
+{"func":"resolve","out":1700000000,"expired_in":1700000000000,"now_seconds":1700000000,"case":"unix ms -> 1700000000.0"}
+{"func":"resolve","out":1700000123,"expired_in":1700000123000,"now_seconds":1700000000,"case":"unix ms with seconds"}
+{"func":"resolve","out":1700000300,"expired_in":300,"now_seconds":1700000000,"case":"ttl 300"}
+{"func":"resolve","out":1700000001,"expired_in":0,"now_seconds":1700000000,"case":"ttl 0 -> max1"}
+{"func":"resolve","out":1700000001,"expired_in":1,"now_seconds":1700000000,"case":"ttl 1"}
+{"func":"resolve","out":1700000900,"expired_in":"900","now_seconds":1700000000,"case":"string ttl"}
+{"func":"resolve","out":851700000000,"expired_in":850000000000,"now_seconds":1700000000,"case":"below half -> now+raw"}
+{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":0},"expired_in":1700000000000,"now_seconds":1700000000,"case":"now ms"}
+{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"expired_in":1700000300000,"now_seconds":1700000000,"case":"now+300s ms"}
+{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:18:20+00:00","expires_in":300},"expired_in":300,"now_seconds":1700000000,"case":"ttl 300"}
+{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"expired_in":0,"now_seconds":1700000000,"case":"ttl 0"}
+{"func":"expiry_fields","out":{"obtained_at":"2023-11-14T22:13:20+00:00","expires_at":"2023-11-14T22:13:21+00:00","expires_in":1},"expired_in":1,"now_seconds":1700000000,"case":"ttl 1"}
+{"func":"expiry_fields","out":{"obtained_at":"1970-01-01T00:00:00+00:00","expires_at":"2023-11-14T22:13:20+00:00","expires_in":1700000000},"expired_in":1700000000000,"now_seconds":0,"case":"now epoch"}

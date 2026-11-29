@@ -1,25 +1,25 @@
-{"func":"scope_values","out":["a","b","c","d"],"out":["a","b","c","d"],"raw":"a,b c  d","case":"string comma and space"}
-{"func":"scope_values","out":["x","y","z"],"out":["x","y","z"],"raw":["x y",3,"z"],"case":"list filters non strings"}
-{"func":"scope_values","out":[],"out":[],"raw":"","case":"empty string"}
-{"func":"scope_values","out":[],"out":[],"raw":null,"case":"null scope"}
-{"func":"scope_values","out":["a","b"],"out":["a","b"],"raw":"a,a b","case":"dedupe"}
-{"func":"scope_values","out":["one"],"out":["one"],"raw":["one",["two three"]],"case":"nested list"}
-{"func":"model_priority","out":[0,"claude-opus-4"],"out":[0,"claude-opus-4"],"mid":"claude-opus-4","case":"opus ranks 0"}
-{"func":"model_priority","out":[1,"gemini-pro"],"out":[1,"gemini-pro"],"mid":"gemini-pro","case":"pro ranks 1"}
-{"func":"model_priority","out":[3,"claude-sonnet-4"],"out":[3,"claude-sonnet-4"],"mid":"claude-sonnet-4","case":"sonnet ranks 3"}
-{"func":"model_priority","out":[2,"gpt-4"],"out":[2,"gpt-4"],"mid":"gpt-4","case":"other ranks 2"}
-{"func":"model_priority","out":[0,"CLAUDE-OPUS"],"out":[0,"CLAUDE-OPUS"],"mid":"CLAUDE-OPUS","case":"case insensitive"}
-{"func":"model_priority","out":[3,"pro-sonnet"],"out":[3,"pro-sonnet"],"mid":"pro-sonnet","case":"sonnet beats pro"}
-{"func":"validate_url","out":"https://welcome-api.nousresearch.com/v1","out":"https://welcome-api.nousresearch.com/v1","url":" https://welcome-api.nousresearch.com/v1/ ","override":"","case":"welcome host trimmed and rstripped"}
-{"func":"validate_url","out":"https://inference-api.nousresearch.com","out":"https://inference-api.nousresearch.com","url":"https://inference-api.nousresearch.com","override":"","case":"inference host"}
-{"func":"validate_url","out":null,"out":null,"url":"http://welcome-api.nousresearch.com","override":"","case":"non https rejected"}
-{"func":"validate_url","out":null,"out":null,"url":"https://evil.com","override":"","case":"unlisted host rejected"}
-{"func":"validate_url","out":null,"out":null,"url":"","override":"","case":"empty rejected"}
-{"func":"validate_url","out":null,"out":null,"url":null,"override":"","case":"null rejected"}
-{"func":"validate_url","out":"https://staging.internal.infer","out":"https://staging.internal.infer","url":"https://staging.internal.infer","override":"https://staging.internal.infer","case":"operator override accepts"}
-{"func":"validate_url","out":null,"out":null,"url":"https://staging.internal.infer","override":"","case":"override absent rejects"}
-{"func":"validate_url","out":"HTTPS://WELCOME-API.nousresearch.com","out":"HTTPS://WELCOME-API.nousresearch.com","url":"HTTPS://WELCOME-API.nousresearch.com/","override":"","case":"scheme and host case folded"}
-{"func":"portal_host","out":"portal.nousresearch.com","out":"portal.nousresearch.com","url":"https://portal.nousresearch.com/x","case":"explicit portal"}
-{"func":"portal_host","out":"portal.nousresearch.com","out":"portal.nousresearch.com","url":null,"case":"default portal"}
-{"func":"portal_host","out":"portal.nousresearch.com","out":"portal.nousresearch.com","url":"","case":"empty default portal"}
-{"func":"portal_host","out":"portal.nousresearch.com","out":"portal.nousresearch.com","url":"not a url","case":"no hostname falls back"}
+{"func":"scope_values","out":["a","b","c","d"],"raw":"a,b c  d","case":"string comma and space"}
+{"func":"scope_values","out":["x","y","z"],"raw":["x y",3,"z"],"case":"list filters non strings"}
+{"func":"scope_values","out":[],"raw":"","case":"empty string"}
+{"func":"scope_values","out":[],"raw":null,"case":"null scope"}
+{"func":"scope_values","out":["a","b"],"raw":"a,a b","case":"dedupe"}
+{"func":"scope_values","out":["one"],"raw":["one",["two three"]],"case":"nested list"}
+{"func":"model_priority","out":[0,"claude-opus-4"],"mid":"claude-opus-4","case":"opus ranks 0"}
+{"func":"model_priority","out":[1,"gemini-pro"],"mid":"gemini-pro","case":"pro ranks 1"}
+{"func":"model_priority","out":[3,"claude-sonnet-4"],"mid":"claude-sonnet-4","case":"sonnet ranks 3"}
+{"func":"model_priority","out":[2,"gpt-4"],"mid":"gpt-4","case":"other ranks 2"}
+{"func":"model_priority","out":[0,"CLAUDE-OPUS"],"mid":"CLAUDE-OPUS","case":"case insensitive"}
+{"func":"model_priority","out":[3,"pro-sonnet"],"mid":"pro-sonnet","case":"sonnet beats pro"}
+{"func":"validate_url","out":"https://welcome-api.nousresearch.com/v1","url":" https://welcome-api.nousresearch.com/v1/ ","override":"","case":"welcome host trimmed and rstripped"}
+{"func":"validate_url","out":"https://inference-api.nousresearch.com","url":"https://inference-api.nousresearch.com","override":"","case":"inference host"}
+{"func":"validate_url","out":null,"url":"http://welcome-api.nousresearch.com","override":"","case":"non https rejected"}
+{"func":"validate_url","out":null,"url":"https://evil.com","override":"","case":"unlisted host rejected"}
+{"func":"validate_url","out":null,"url":"","override":"","case":"empty rejected"}
+{"func":"validate_url","out":null,"url":null,"override":"","case":"null rejected"}
+{"func":"validate_url","out":"https://staging.internal.infer","url":"https://staging.internal.infer","override":"https://staging.internal.infer","case":"operator override accepts"}
+{"func":"validate_url","out":null,"url":"https://staging.internal.infer","override":"","case":"override absent rejects"}
+{"func":"validate_url","out":"HTTPS://WELCOME-API.nousresearch.com","url":"HTTPS://WELCOME-API.nousresearch.com/","override":"","case":"scheme and host case folded"}
+{"func":"portal_host","out":"portal.nousresearch.com","url":"https://portal.nousresearch.com/x","case":"explicit portal"}
+{"func":"portal_host","out":"portal.nousresearch.com","url":null,"case":"default portal"}
+{"func":"portal_host","out":"portal.nousresearch.com","url":"","case":"empty default portal"}
+{"func":"portal_host","out":"portal.nousresearch.com","url":"not a url","case":"no hostname falls back"}

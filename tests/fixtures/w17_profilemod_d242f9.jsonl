@@ -1,14 +1,14 @@
-{"func":"requested","out":"custom:lab","out":"custom:lab","model":{"provider":"custom:lab"},"case":"custom provider string"}
-{"func":"requested","out":null,"out":null,"model":{},"case":"no model provider"}
-{"func":"requested","out":null,"out":null,"model":{"provider":123},"case":"non string provider"}
-{"func":"requested","out":"","out":"","model":{"provider":""},"case":"empty provider stays empty string"}
-{"func":"aliases","out":["Lab","lab"],"out":["Lab","lab"],"entry":{"name":"Lab","provider_key":"lab"},"key":"","case":"name and provider key"}
-{"func":"aliases","out":["lab"],"out":["lab"],"entry":{"name":"lab"},"key":"","case":"name only"}
-{"func":"aliases","out":["explicit"],"out":["explicit"],"entry":{},"key":"explicit","case":"explicit key only"}
-{"func":"aliases","out":[],"out":[],"entry":null,"key":"","case":"non dict entry"}
-{"func":"merge","out":{"providers":{"custom":{"name":"Lab","url":"https://x"}}},"out":{"providers":{"custom":{"name":"Lab","url":"https://x"}}},"dst":{},"seed":{"providers":{"custom":{"name":"Lab","url":"https://x"}}},"claimed":[],"case":"seed written first"}
-{"func":"merge","out":{"providers":{"custom":{"name":"Lab"},"keep":{"name":"Keep"}}},"out":{"providers":{"custom":{"name":"Lab"},"keep":{"name":"Keep"}}},"dst":{"providers":{"Lab":{"name":"Lab"},"keep":{"name":"Keep"}}},"seed":{"providers":{"custom":{"name":"Lab"}}},"claimed":["Lab"],"case":"claimed identity dropped"}
-{"func":"merge","out":{"providers":{"custom":{"name":"Lab"},"other":{"name":"Other"}}},"out":{"providers":{"custom":{"name":"Lab"},"other":{"name":"Other"}}},"dst":{"providers":{"other":{"name":"Other"}}},"seed":{"providers":{"custom":{"name":"Lab"}}},"claimed":[],"case":"no claims keeps dst"}
-{"func":"merge","out":{"custom_providers":[{"name":"New"},{"name":"Old"}]},"out":{"custom_providers":[{"name":"New"},{"name":"Old"}]},"dst":{"custom_providers":[{"name":"Old"}]},"seed":{"custom_providers":[{"name":"New"}]},"claimed":[],"case":"custom providers concatenated"}
-{"func":"merge","out":{"custom_providers":[{"name":"New"}]},"out":{"custom_providers":[{"name":"New"}]},"dst":{"custom_providers":[{"name":"Old"}]},"seed":{"custom_providers":[{"name":"New"}]},"claimed":["Old"],"case":"claimed custom dropped"}
-{"func":"merge","out":{},"out":{},"dst":{},"seed":{},"claimed":[],"case":"both empty"}
+{"func":"requested","out":"custom:lab","model":{"provider":"custom:lab"},"case":"custom provider string"}
+{"func":"requested","out":null,"model":{},"case":"no model provider"}
+{"func":"requested","out":null,"model":{"provider":123},"case":"non string provider"}
+{"func":"requested","out":"","model":{"provider":""},"case":"empty provider stays empty string"}
+{"func":"aliases","out":["Lab","lab"],"entry":{"name":"Lab","provider_key":"lab"},"key":"","case":"name and provider key"}
+{"func":"aliases","out":["lab"],"entry":{"name":"lab"},"key":"","case":"name only"}
+{"func":"aliases","out":["explicit"],"entry":{},"key":"explicit","case":"explicit key only"}
+{"func":"aliases","out":[],"entry":null,"key":"","case":"non dict entry"}
+{"func":"merge","out":{"providers":{"custom":{"name":"Lab","url":"https://x"}}},"dst":{},"seed":{"providers":{"custom":{"name":"Lab","url":"https://x"}}},"claimed":[],"case":"seed written first"}
+{"func":"merge","out":{"providers":{"custom":{"name":"Lab"},"keep":{"name":"Keep"}}},"dst":{"providers":{"Lab":{"name":"Lab"},"keep":{"name":"Keep"}}},"seed":{"providers":{"custom":{"name":"Lab"}}},"claimed":["Lab"],"case":"claimed identity dropped"}
+{"func":"merge","out":{"providers":{"custom":{"name":"Lab"},"other":{"name":"Other"}}},"dst":{"providers":{"other":{"name":"Other"}}},"seed":{"providers":{"custom":{"name":"Lab"}}},"claimed":[],"case":"no claims keeps dst"}
+{"func":"merge","out":{"custom_providers":[{"name":"New"},{"name":"Old"}]},"dst":{"custom_providers":[{"name":"Old"}]},"seed":{"custom_providers":[{"name":"New"}]},"claimed":[],"case":"custom providers concatenated"}
+{"func":"merge","out":{"custom_providers":[{"name":"New"}]},"dst":{"custom_providers":[{"name":"Old"}]},"seed":{"custom_providers":[{"name":"New"}]},"claimed":["Old"],"case":"claimed custom dropped"}
+{"func":"merge","out":{},"dst":{},"seed":{},"claimed":[],"case":"both empty"}

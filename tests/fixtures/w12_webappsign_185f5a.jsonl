@@ -1,15 +1,15 @@
-{"func":"binding","out":"29ec5be3522d3f73e613bc771d5eb9583cdb83355037d69b6f5d27a455ef48ae","out":"29ec5be3522d3f73e613bc771d5eb9583cdb83355037d69b6f5d27a455ef48ae","token":""}
-{"func":"binding","out":"5e338ce7fb9b4da39709a5f1b6ecc9a1c5522378f9bb5e5ecbf74cee1cde02ac","out":"5e338ce7fb9b4da39709a5f1b6ecc9a1c5522378f9bb5e5ecbf74cee1cde02ac","token":"abc"}
-{"func":"binding","out":"58cf22f11cff3b814882f7dcbac982f4a9c608a54ced296b59b861defee2ec96","out":"58cf22f11cff3b814882f7dcbac982f4a9c608a54ced296b59b861defee2ec96","token":"the browser session token"}
-{"func":"binding","out":"7d7b34876fcb8eb011edbe78f106b0d4e8ccd9072dc851f33c2bd14a02229189","out":"7d7b34876fcb8eb011edbe78f106b0d4e8ccd9072dc851f33c2bd14a02229189","token":"s3cr3t-token-1234567890"}
-{"func":"binding","out":"fd1d9a024e932e683a69494cf67f965e3426a5e8ca0e7d2e56fae8411f6dfc4f","out":"fd1d9a024e932e683a69494cf67f965e3426a5e8ca0e7d2e56fae8411f6dfc4f","token":"unicode-é-密钥"}
-{"func":"binding","out":"1e048ff8fece4858c11b0903ae391c187b7ecd38771c103485950156ea950499","out":"1e048ff8fece4858c11b0903ae391c187b7ecd38771c103485950156ea950499","token":"a token longer than sixty four bytes to exercise the HMAC key-hash branch aaaaaaaaaaaaaaaa"}
-{"func":"digest","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","token":""}
-{"func":"digest","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","token":"abc"}
-{"func":"digest","out":"0e9f64031fcb2bc708b531c2a20441580425d151a38503f38592a7dd36019d3b","out":"0e9f64031fcb2bc708b531c2a20441580425d151a38503f38592a7dd36019d3b","token":"a b c"}
-{"func":"digest","out":"752a06e04dd267be6b2bb34348f0c5889f55810c2d9443eb997a8bfcee4bbb7c","out":"752a06e04dd267be6b2bb34348f0c5889f55810c2d9443eb997a8bfcee4bbb7c","token":"unicode-é-密钥"}
-{"func":"applies","out":true,"out":true,"ui_surface":"webapp","auth_required":true}
-{"func":"applies","out":false,"out":false,"ui_surface":"webapp","auth_required":false}
-{"func":"applies","out":false,"out":false,"ui_surface":"dashboard","auth_required":true}
-{"func":"applies","out":false,"out":false,"ui_surface":null,"auth_required":true}
-{"func":"applies","out":false,"out":false,"ui_surface":"WEBAPP","auth_required":true}
+{"func":"binding","out":"29ec5be3522d3f73e613bc771d5eb9583cdb83355037d69b6f5d27a455ef48ae","token":""}
+{"func":"binding","out":"5e338ce7fb9b4da39709a5f1b6ecc9a1c5522378f9bb5e5ecbf74cee1cde02ac","token":"abc"}
+{"func":"binding","out":"58cf22f11cff3b814882f7dcbac982f4a9c608a54ced296b59b861defee2ec96","token":"the browser session token"}
+{"func":"binding","out":"7d7b34876fcb8eb011edbe78f106b0d4e8ccd9072dc851f33c2bd14a02229189","token":"s3cr3t-token-1234567890"}
+{"func":"binding","out":"fd1d9a024e932e683a69494cf67f965e3426a5e8ca0e7d2e56fae8411f6dfc4f","token":"unicode-é-密钥"}
+{"func":"binding","out":"1e048ff8fece4858c11b0903ae391c187b7ecd38771c103485950156ea950499","token":"a token longer than sixty four bytes to exercise the HMAC key-hash branch aaaaaaaaaaaaaaaa"}
+{"func":"digest","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","token":""}
+{"func":"digest","out":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","token":"abc"}
+{"func":"digest","out":"0e9f64031fcb2bc708b531c2a20441580425d151a38503f38592a7dd36019d3b","token":"a b c"}
+{"func":"digest","out":"752a06e04dd267be6b2bb34348f0c5889f55810c2d9443eb997a8bfcee4bbb7c","token":"unicode-é-密钥"}
+{"func":"applies","out":true,"ui_surface":"webapp","auth_required":true}
+{"func":"applies","out":false,"ui_surface":"webapp","auth_required":false}
+{"func":"applies","out":false,"ui_surface":"dashboard","auth_required":true}
+{"func":"applies","out":false,"ui_surface":null,"auth_required":true}
+{"func":"applies","out":false,"ui_surface":"WEBAPP","auth_required":true}

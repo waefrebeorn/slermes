@@ -1,41 +1,41 @@
-{"func":"ok","out":{"jsonrpc":"2.0","id":"r1","result":{"a":1}},"out":{"jsonrpc":"2.0","id":"r1","result":{"a":1}},"case":"simple","rid":"r1","result":{"a":1}}
-{"func":"ok","out":{"jsonrpc":"2.0","id":7,"result":{}},"out":{"jsonrpc":"2.0","id":7,"result":{}},"case":"id number","rid":7,"result":{}}
-{"func":"ok","out":{"jsonrpc":"2.0","id":null,"result":null},"out":{"jsonrpc":"2.0","id":null,"result":null},"case":"null result","rid":null,"result":null}
-{"func":"err","out":{"jsonrpc":"2.0","id":"r2","error":{"code":-32600,"message":"bad"}},"out":{"jsonrpc":"2.0","id":"r2","error":{"code":-32600,"message":"bad"}},"case":"simple","rid":"r2","code":-32600,"msg":"bad"}
-{"func":"err","out":{"jsonrpc":"2.0","id":"r3","error":{"code":42,"message":"oops","data":{"x":[1,2]}}},"out":{"jsonrpc":"2.0","id":"r3","error":{"code":42,"message":"oops","data":{"x":[1,2]}}},"case":"with data","rid":"r3","code":42,"msg":"oops","data":{"x":[1,2]}}
-{"func":"err","out":{"jsonrpc":"2.0","id":"r4","error":{"code":1,"message":"m"}},"out":{"jsonrpc":"2.0","id":"r4","error":{"code":1,"message":"m"}},"case":"null data","rid":"r4","code":1,"msg":"m","data":null}
-{"func":"normalize_request","out":{"ok":true,"rid":1,"method":"ping","params":{"x":2}},"out":{"ok":true,"rid":1,"method":"ping","params":{"x":2}},"case":"valid","req":{"id":1,"method":"ping","params":{"x":2}}}
-{"func":"normalize_request","out":{"ok":true,"rid":"a","method":"m","params":{}},"out":{"ok":true,"rid":"a","method":"m","params":{}},"case":"no params","req":{"id":"a","method":"m"}}
-{"func":"normalize_request","out":{"ok":true,"rid":2,"method":"m","params":{}},"out":{"ok":true,"rid":2,"method":"m","params":{}},"case":"null params","req":{"id":2,"method":"m","params":null}}
-{"func":"normalize_request","out":{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"invalid request: expected an object"}},"out":{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"invalid request: expected an object"}},"case":"not object","req":[1,2,3]}
-{"func":"normalize_request","out":{"jsonrpc":"2.0","id":3,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"out":{"jsonrpc":"2.0","id":3,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"case":"no method","req":{"id":3}}
-{"func":"normalize_request","out":{"jsonrpc":"2.0","id":4,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"out":{"jsonrpc":"2.0","id":4,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"case":"empty method","req":{"id":4,"method":""}}
-{"func":"normalize_request","out":{"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"invalid params: expected an object"}},"out":{"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"invalid params: expected an object"}},"case":"bad params","req":{"id":5,"method":"m","params":[1]}}
-{"func":"is_model_switch_marker","out":true,"out":true,"case":"yes","entry":{"content":"[System: The active model for this chat has changed to gpt-x"}}
-{"func":"is_model_switch_marker","out":false,"out":false,"case":"no","entry":{"content":"hello"}}
-{"func":"is_model_switch_marker","out":false,"out":false,"case":"not dict","entry":["x"]}
-{"func":"is_pivot_marker","out":true,"out":true,"case":"personality","entry":{"display_kind":"personality_switch"}}
-{"func":"is_pivot_marker","out":true,"out":true,"case":"model switch","entry":{"content":"[System: The active model for this chat has changed to m"}}
-{"func":"is_pivot_marker","out":false,"out":false,"case":"none","entry":{"display_kind":"other"}}
-{"func":"coerce_int","out":5,"out":5,"case":"string","value":"5","default":3,"min_value":1}
-{"func":"coerce_int","out":7,"out":7,"case":"below min","value":"0","default":7,"min_value":1}
-{"func":"coerce_int","out":9,"out":9,"case":"bad","value":"abc","default":9,"min_value":0}
-{"func":"coerce_int","out":3,"out":3,"case":"float","value":3.8999999999999999,"default":2,"min_value":0}
-{"func":"coerce_int","out":1,"out":1,"case":"negative","value":"-4","default":1,"min_value":0}
-{"func":"coerce_int","out":8,"out":8,"case":"spaces","value":" 8 ","default":1,"min_value":0}
-{"func":"coerce_int","out":1,"out":1,"case":"bool","value":true,"default":1,"min_value":0}
-{"func":"cli_exec_blocked","out":"bare `hermes` is interactive — use `/hermes chat -q …` or run `hermes` in another terminal","out":"bare `hermes` is interactive — use `/hermes chat -q …` or run `hermes` in another terminal","case":"bare","argv":[]}
-{"func":"cli_exec_blocked","out":"`hermes setup` needs a full terminal — run it outside the TUI","out":"`hermes setup` needs a full terminal — run it outside the TUI","case":"setup","argv":["setup"]}
-{"func":"cli_exec_blocked","out":"`hermes setup` needs a full terminal — run it outside the TUI","out":"`hermes setup` needs a full terminal — run it outside the TUI","case":"setup more","argv":["SETUP","x"]}
-{"func":"cli_exec_blocked","out":"`hermes gateway` is long-running — run it in another terminal","out":"`hermes gateway` is long-running — run it in another terminal","case":"gateway","argv":["gateway"]}
-{"func":"cli_exec_blocked","out":"`hermes sessions browse` is interactive — use /resume here, or run browse in another terminal","out":"`hermes sessions browse` is interactive — use /resume here, or run browse in another terminal","case":"browse","argv":["sessions","browse"]}
-{"func":"cli_exec_blocked","out":"`hermes config edit` needs $EDITOR in a real terminal","out":"`hermes config edit` needs $EDITOR in a real terminal","case":"edit","argv":["config","edit"]}
-{"func":"cli_exec_blocked","out":null,"out":null,"case":"allowed","argv":["chat","-q"]}
-{"func":"turn_started_at","out":12.5,"out":12.5,"case":"number","session":{"inflight_turn":{"started_at":12.5}}}
-{"func":"turn_started_at","out":99.5,"out":99.5,"case":"string","session":{"inflight_turn":{"started_at":"99.5"}}}
-{"func":"turn_started_at","out":null,"out":null,"case":"idle","session":{"inflight_turn":null}}
-{"func":"turn_started_at","out":null,"out":null,"case":"zero","session":{"inflight_turn":{"started_at":0}}}
-{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"ping","session_id":"s1","payload":{"a":1}}},"out":{"jsonrpc":"2.0","method":"event","params":{"type":"ping","session_id":"s1","payload":{"a":1}}},"case":"payload","event":"ping","sid":"s1","payload":{"a":1}}
-{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"pong","session_id":"s2"}},"out":{"jsonrpc":"2.0","method":"event","params":{"type":"pong","session_id":"s2"}},"case":"no payload","event":"pong","sid":"s2"}
-{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s3"}},"out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s3"}},"case":"null payload","event":"x","sid":"s3","payload":null}
-{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s4","payload":false}},"out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s4","payload":false}},"case":"false payload","event":"x","sid":"s4","payload":false}
+{"func":"ok","out":{"jsonrpc":"2.0","id":"r1","result":{"a":1}},"case":"simple","rid":"r1","result":{"a":1}}
+{"func":"ok","out":{"jsonrpc":"2.0","id":7,"result":{}},"case":"id number","rid":7,"result":{}}
+{"func":"ok","out":{"jsonrpc":"2.0","id":null,"result":null},"case":"null result","rid":null,"result":null}
+{"func":"err","out":{"jsonrpc":"2.0","id":"r2","error":{"code":-32600,"message":"bad"}},"case":"simple","rid":"r2","code":-32600,"msg":"bad"}
+{"func":"err","out":{"jsonrpc":"2.0","id":"r3","error":{"code":42,"message":"oops","data":{"x":[1,2]}}},"case":"with data","rid":"r3","code":42,"msg":"oops","data":{"x":[1,2]}}
+{"func":"err","out":{"jsonrpc":"2.0","id":"r4","error":{"code":1,"message":"m"}},"case":"null data","rid":"r4","code":1,"msg":"m","data":null}
+{"func":"normalize_request","out":{"ok":true,"rid":1,"method":"ping","params":{"x":2}},"case":"valid","req":{"id":1,"method":"ping","params":{"x":2}}}
+{"func":"normalize_request","out":{"ok":true,"rid":"a","method":"m","params":{}},"case":"no params","req":{"id":"a","method":"m"}}
+{"func":"normalize_request","out":{"ok":true,"rid":2,"method":"m","params":{}},"case":"null params","req":{"id":2,"method":"m","params":null}}
+{"func":"normalize_request","out":{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"invalid request: expected an object"}},"case":"not object","req":[1,2,3]}
+{"func":"normalize_request","out":{"jsonrpc":"2.0","id":3,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"case":"no method","req":{"id":3}}
+{"func":"normalize_request","out":{"jsonrpc":"2.0","id":4,"error":{"code":-32600,"message":"invalid request: method must be a non-empty string"}},"case":"empty method","req":{"id":4,"method":""}}
+{"func":"normalize_request","out":{"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"invalid params: expected an object"}},"case":"bad params","req":{"id":5,"method":"m","params":[1]}}
+{"func":"is_model_switch_marker","out":true,"case":"yes","entry":{"content":"[System: The active model for this chat has changed to gpt-x"}}
+{"func":"is_model_switch_marker","out":false,"case":"no","entry":{"content":"hello"}}
+{"func":"is_model_switch_marker","out":false,"case":"not dict","entry":["x"]}
+{"func":"is_pivot_marker","out":true,"case":"personality","entry":{"display_kind":"personality_switch"}}
+{"func":"is_pivot_marker","out":true,"case":"model switch","entry":{"content":"[System: The active model for this chat has changed to m"}}
+{"func":"is_pivot_marker","out":false,"case":"none","entry":{"display_kind":"other"}}
+{"func":"coerce_int","out":5,"case":"string","value":"5","default":3,"min_value":1}
+{"func":"coerce_int","out":7,"case":"below min","value":"0","default":7,"min_value":1}
+{"func":"coerce_int","out":9,"case":"bad","value":"abc","default":9,"min_value":0}
+{"func":"coerce_int","out":3,"case":"float","value":3.9,"default":2,"min_value":0}
+{"func":"coerce_int","out":1,"case":"negative","value":"-4","default":1,"min_value":0}
+{"func":"coerce_int","out":8,"case":"spaces","value":" 8 ","default":1,"min_value":0}
+{"func":"coerce_int","out":1,"case":"bool","value":true,"default":1,"min_value":0}
+{"func":"cli_exec_blocked","out":"bare `hermes` is interactive — use `/hermes chat -q …` or run `hermes` in another terminal","case":"bare","argv":[]}
+{"func":"cli_exec_blocked","out":"`hermes setup` needs a full terminal — run it outside the TUI","case":"setup","argv":["setup"]}
+{"func":"cli_exec_blocked","out":"`hermes setup` needs a full terminal — run it outside the TUI","case":"setup more","argv":["SETUP","x"]}
+{"func":"cli_exec_blocked","out":"`hermes gateway` is long-running — run it in another terminal","case":"gateway","argv":["gateway"]}
+{"func":"cli_exec_blocked","out":"`hermes sessions browse` is interactive — use /resume here, or run browse in another terminal","case":"browse","argv":["sessions","browse"]}
+{"func":"cli_exec_blocked","out":"`hermes config edit` needs $EDITOR in a real terminal","case":"edit","argv":["config","edit"]}
+{"func":"cli_exec_blocked","out":null,"case":"allowed","argv":["chat","-q"]}
+{"func":"turn_started_at","out":12.5,"case":"number","session":{"inflight_turn":{"started_at":12.5}}}
+{"func":"turn_started_at","out":99.5,"case":"string","session":{"inflight_turn":{"started_at":"99.5"}}}
+{"func":"turn_started_at","out":null,"case":"idle","session":{"inflight_turn":null}}
+{"func":"turn_started_at","out":null,"case":"zero","session":{"inflight_turn":{"started_at":0}}}
+{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"ping","session_id":"s1","payload":{"a":1}}},"case":"payload","event":"ping","sid":"s1","payload":{"a":1}}
+{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"pong","session_id":"s2"}},"case":"no payload","event":"pong","sid":"s2"}
+{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s3"}},"case":"null payload","event":"x","sid":"s3","payload":null}
+{"func":"event_frame","out":{"jsonrpc":"2.0","method":"event","params":{"type":"x","session_id":"s4","payload":false}},"case":"false payload","event":"x","sid":"s4","payload":false}

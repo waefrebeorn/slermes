@@ -1,25 +1,25 @@
-{"func":"parse_tool_call_arguments","out":{"a":1},"out":{"a":1},"case":1,"args":"{\"a\": 1}"}
-{"func":"parse_tool_call_arguments","out":{"_raw":"not json"},"out":{"_raw":"not json"},"case":2,"args":"not json"}
-{"func":"parse_tool_call_arguments","out":42,"out":42,"case":3,"args":"42"}
-{"func":"parse_tool_call_arguments","out":null,"out":null,"case":4,"args":"null"}
-{"func":"parse_tool_call_arguments","out":"hello","out":"hello","case":5,"args":"\"hello\""}
-{"func":"parse_tool_call_arguments","out":[1,2],"out":[1,2],"case":6,"args":"[1,2]"}
-{"func":"parse_tool_call_arguments","out":{"x":{"y":true}},"out":{"x":{"y":true}},"case":7,"args":"{\"x\":{\"y\":true}}"}
-{"func":"parse_tool_call_arguments","out":{"already":"dict"},"out":{"already":"dict"},"case":8,"args":{"already":"dict"}}
-{"func":"parse_tool_call_arguments","out":{"_raw":"None"},"out":{"_raw":"None"},"case":9,"args":null}
-{"func":"accepted_consent_content","out":null,"out":null,"case":10,"schema":null}
-{"func":"accepted_consent_content","out":{},"out":{},"case":11,"schema":{}}
-{"func":"accepted_consent_content","out":{},"out":{},"case":12,"schema":{"properties":{}}}
-{"func":"accepted_consent_content","out":{},"out":{},"case":13,"schema":{"properties":{"approve":{"type":"boolean"}}}}
-{"func":"accepted_consent_content","out":{},"out":{},"case":14,"schema":{"required":[]}}
-{"func":"accepted_consent_content","out":{"approve":true},"out":{"approve":true},"case":15,"schema":{"required":["approve"],"properties":{"approve":{"type":"boolean"}}}}
-{"func":"accepted_consent_content","out":{"choice":"allow_once"},"out":{"choice":"allow_once"},"case":16,"schema":{"required":["choice"],"properties":{"choice":{"enum":["allow_once","always"]}}}}
-{"func":"accepted_consent_content","out":null,"out":null,"case":17,"schema":{"required":["choice"],"properties":{"choice":{"enum":["always"]}}}}
-{"func":"accepted_consent_content","out":{"choice":"allow_once"},"out":{"choice":"allow_once"},"case":18,"schema":{"required":["choice"],"properties":{"choice":{"oneOf":[{"const":"allow_once"}]}}}}
-{"func":"accepted_consent_content","out":null,"out":null,"case":19,"schema":{"required":["a","b"],"properties":{"a":{"type":"boolean"}}}}
-{"func":"accepted_consent_content","out":null,"out":null,"case":20,"schema":{"required":["x"],"properties":{"x":{"type":"string"}}}}
-{"func":"format_elicitation_schema_summary","out":"Approval requested by MCP server 'srv-x'.","out":"Approval requested by MCP server 'srv-x'.","case":21,"schema":{},"server":"srv-x"}
-{"func":"format_elicitation_schema_summary","out":"Approval requested by MCP server 'srv-x'.","out":"Approval requested by MCP server 'srv-x'.","case":22,"schema":null,"server":"srv-x"}
-{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - name (string): your name","out":"Fields requested by MCP server 'srv-x':\n  - name (string): your name","case":23,"schema":{"properties":{"name":{"type":"string","description":"your name"}}},"server":"srv-x"}
-{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - a (boolean)\n  - b: second field","out":"Fields requested by MCP server 'srv-x':\n  - a (boolean)\n  - b: second field","case":24,"schema":{"properties":{"a":{"type":"boolean"},"b":{"description":"second field"}}},"server":"srv-x"}
-{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - x","out":"Fields requested by MCP server 'srv-x':\n  - x","case":25,"schema":{"properties":{"x":"not-an-object"}},"server":"srv-x"}
+{"func":"parse_tool_call_arguments","out":{"a":1},"case":1,"args":"{\"a\": 1}"}
+{"func":"parse_tool_call_arguments","out":{"_raw":"not json"},"case":2,"args":"not json"}
+{"func":"parse_tool_call_arguments","out":42,"case":3,"args":"42"}
+{"func":"parse_tool_call_arguments","out":null,"case":4,"args":"null"}
+{"func":"parse_tool_call_arguments","out":"hello","case":5,"args":"\"hello\""}
+{"func":"parse_tool_call_arguments","out":[1,2],"case":6,"args":"[1,2]"}
+{"func":"parse_tool_call_arguments","out":{"x":{"y":true}},"case":7,"args":"{\"x\":{\"y\":true}}"}
+{"func":"parse_tool_call_arguments","out":{"already":"dict"},"case":8,"args":{"already":"dict"}}
+{"func":"parse_tool_call_arguments","out":{"_raw":"None"},"case":9,"args":null}
+{"func":"accepted_consent_content","out":null,"case":10,"schema":null}
+{"func":"accepted_consent_content","out":{},"case":11,"schema":{}}
+{"func":"accepted_consent_content","out":{},"case":12,"schema":{"properties":{}}}
+{"func":"accepted_consent_content","out":{},"case":13,"schema":{"properties":{"approve":{"type":"boolean"}}}}
+{"func":"accepted_consent_content","out":{},"case":14,"schema":{"required":[]}}
+{"func":"accepted_consent_content","out":{"approve":true},"case":15,"schema":{"required":["approve"],"properties":{"approve":{"type":"boolean"}}}}
+{"func":"accepted_consent_content","out":{"choice":"allow_once"},"case":16,"schema":{"required":["choice"],"properties":{"choice":{"enum":["allow_once","always"]}}}}
+{"func":"accepted_consent_content","out":null,"case":17,"schema":{"required":["choice"],"properties":{"choice":{"enum":["always"]}}}}
+{"func":"accepted_consent_content","out":{"choice":"allow_once"},"case":18,"schema":{"required":["choice"],"properties":{"choice":{"oneOf":[{"const":"allow_once"}]}}}}
+{"func":"accepted_consent_content","out":null,"case":19,"schema":{"required":["a","b"],"properties":{"a":{"type":"boolean"}}}}
+{"func":"accepted_consent_content","out":null,"case":20,"schema":{"required":["x"],"properties":{"x":{"type":"string"}}}}
+{"func":"format_elicitation_schema_summary","out":"Approval requested by MCP server 'srv-x'.","case":21,"schema":{},"server":"srv-x"}
+{"func":"format_elicitation_schema_summary","out":"Approval requested by MCP server 'srv-x'.","case":22,"schema":null,"server":"srv-x"}
+{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - name (string): your name","case":23,"schema":{"properties":{"name":{"type":"string","description":"your name"}}},"server":"srv-x"}
+{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - a (boolean)\n  - b: second field","case":24,"schema":{"properties":{"a":{"type":"boolean"},"b":{"description":"second field"}}},"server":"srv-x"}
+{"func":"format_elicitation_schema_summary","out":"Fields requested by MCP server 'srv-x':\n  - x","case":25,"schema":{"properties":{"x":"not-an-object"}},"server":"srv-x"}

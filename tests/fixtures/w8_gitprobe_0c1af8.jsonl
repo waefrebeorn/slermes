@@ -1,10 +1,10 @@
-{"func":"branch","out":"main","out":"main","case":"branch_present","first":"main","second":"abc1234"}
-{"func":"branch","out":"deadbeef","out":"deadbeef","case":"detached_fallback","first":"","second":"deadbeef"}
-{"func":"branch","out":"","out":"","case":"both_empty","first":"","second":""}
-{"func":"branch","out":"feature/x","out":"feature/x","case":"branch_with_slash","first":"feature/x","second":"sha"}
-{"func":"branch","out":"  ","out":"  ","case":"whitespace_truthy","first":"  ","second":"sha"}
-{"func":"resolve","out":{"repo_root":"/repo","worktree_root":"/repo/.git/worktrees/wt"},"out":{"repo_root":"/repo","worktree_root":"/repo/.git/worktrees/wt"},"case":"worktree","worktree_root":"/repo/.git/worktrees/wt","common_root":"/repo"}
-{"func":"resolve","out":{"repo_root":"/repo","worktree_root":"/repo"},"out":{"repo_root":"/repo","worktree_root":"/repo"},"case":"no_common","worktree_root":"/repo","common_root":""}
-{"func":"resolve","out":null,"out":null,"case":"empty_cwd","worktree_root":"","common_root":"/main"}
-{"func":"resolve","out":{"repo_root":"/wt","worktree_root":"/wt"},"out":{"repo_root":"/wt","worktree_root":"/wt"},"case":"equal_roots","worktree_root":"/wt","common_root":"/wt"}
-{"func":"resolve","out":{"repo_root":"/abs/main","worktree_root":"rel/path"},"out":{"repo_root":"/abs/main","worktree_root":"rel/path"},"case":"relative_wt","worktree_root":"rel/path","common_root":"/abs/main"}
+{"func":"branch","out":"main","case":"branch_present","first":"main","second":"abc1234"}
+{"func":"branch","out":"deadbeef","case":"detached_fallback","first":"","second":"deadbeef"}
+{"func":"branch","out":"","case":"both_empty","first":"","second":""}
+{"func":"branch","out":"feature/x","case":"branch_with_slash","first":"feature/x","second":"sha"}
+{"func":"branch","out":"  ","case":"whitespace_truthy","first":"  ","second":"sha"}
+{"func":"resolve","out":{"repo_root":"/repo","worktree_root":"/repo/.git/worktrees/wt"},"case":"worktree","worktree_root":"/repo/.git/worktrees/wt","common_root":"/repo"}
+{"func":"resolve","out":{"repo_root":"/repo","worktree_root":"/repo"},"case":"no_common","worktree_root":"/repo","common_root":""}
+{"func":"resolve","out":null,"case":"empty_cwd","worktree_root":"","common_root":"/main"}
+{"func":"resolve","out":{"repo_root":"/wt","worktree_root":"/wt"},"case":"equal_roots","worktree_root":"/wt","common_root":"/wt"}
+{"func":"resolve","out":{"repo_root":"/abs/main","worktree_root":"rel/path"},"case":"relative_wt","worktree_root":"rel/path","common_root":"/abs/main"}

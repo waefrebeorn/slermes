@@ -1,13 +1,13 @@
-{"func":"is_expiring","out":true,"out":true,"expiry":1060000,"skew":120,"now":1000,"case":"expiring within skew"}
-{"func":"is_expiring","out":false,"out":false,"expiry":1500000,"skew":120,"now":1000,"case":"not expiring"}
-{"func":"is_expiring","out":true,"out":true,"expiry":1120000,"skew":120,"now":1000,"case":"inclusive boundary"}
-{"func":"is_expiring","out":true,"out":true,"expiry":"abc","skew":120,"now":1000,"case":"invalid string -> True"}
-{"func":"is_expiring","out":true,"out":true,"expiry":null,"skew":120,"now":1000,"case":"None -> True"}
-{"func":"is_expiring","out":false,"out":false,"expiry":"1_700_000_000_000","skew":0,"now":1600000000,"case":"underscored decimal string"}
-{"func":"is_expiring","out":true,"out":true,"expiry":true,"skew":0,"now":1000,"case":"bool True int=1"}
-{"func":"is_expiring","out":true,"out":true,"expiry":-5000,"skew":-10,"now":1000,"case":"negative skew clamped"}
-{"func":"is_expiring","out":true,"out":true,"expiry":0,"skew":0,"now":1000,"case":"epoch expiry always expired"}
-{"func":"base_url","out":"https://portal.qwen.ai/v1","out":"https://portal.qwen.ai/v1","env_value":"","case":"empty env uses default"}
-{"func":"base_url","out":"https://x.ai","out":"https://x.ai","env_value":" https://x.ai///  ","case":"strip then rstrip slashes"}
-{"func":"base_url","out":"https://portal.qwen.ai/v1","out":"https://portal.qwen.ai/v1","env_value":"///","case":"all slashes -> default"}
-{"func":"base_url","out":"https://qwen.ai/v1","out":"https://qwen.ai/v1","env_value":"https://qwen.ai/v1/","case":"single trailing slash removed"}
+{"func":"is_expiring","out":true,"expiry":1060000,"skew":120,"now":1000,"case":"expiring within skew"}
+{"func":"is_expiring","out":false,"expiry":1500000,"skew":120,"now":1000,"case":"not expiring"}
+{"func":"is_expiring","out":true,"expiry":1120000,"skew":120,"now":1000,"case":"inclusive boundary"}
+{"func":"is_expiring","out":true,"expiry":"abc","skew":120,"now":1000,"case":"invalid string -> True"}
+{"func":"is_expiring","out":true,"expiry":null,"skew":120,"now":1000,"case":"None -> True"}
+{"func":"is_expiring","out":false,"expiry":"1_700_000_000_000","skew":0,"now":1600000000,"case":"underscored decimal string"}
+{"func":"is_expiring","out":true,"expiry":true,"skew":0,"now":1000,"case":"bool True int=1"}
+{"func":"is_expiring","out":true,"expiry":-5000,"skew":-10,"now":1000,"case":"negative skew clamped"}
+{"func":"is_expiring","out":true,"expiry":0,"skew":0,"now":1000,"case":"epoch expiry always expired"}
+{"func":"base_url","out":"https://portal.qwen.ai/v1","env_value":"","case":"empty env uses default"}
+{"func":"base_url","out":"https://x.ai","env_value":" https://x.ai///  ","case":"strip then rstrip slashes"}
+{"func":"base_url","out":"https://portal.qwen.ai/v1","env_value":"///","case":"all slashes -> default"}
+{"func":"base_url","out":"https://qwen.ai/v1","env_value":"https://qwen.ai/v1/","case":"single trailing slash removed"}

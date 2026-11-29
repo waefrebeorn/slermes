@@ -1,18 +1,18 @@
-{"func":"forum_thread_name","out":"Title here","out":"Title here","case":"title","message":"## Title here\nbody","default_title":"New Post"}
-{"func":"forum_thread_name","out":"plain first","out":"plain first","case":"first-line","message":"\n  plain first  \nsecond","default_title":"New Post"}
-{"func":"forum_thread_name","out":"New Post","out":"New Post","case":"falsy-empty","message":"   ","default_title":"New Post"}
-{"func":"forum_thread_name","out":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","out":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","case":"boundary-long","message":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","default_title":"New Post"}
-{"func":"response_encoding","out":"gzip","out":"gzip","case":"gzip","get_encoding":"gzip","encoding":"gzip"}
-{"func":"response_encoding","out":"utf-8","out":"utf-8","case":"empty-falls","get_encoding":"empty","encoding":""}
-{"func":"response_encoding","out":"utf-8","out":"utf-8","case":"raise-falls","get_encoding":"raise","encoding":""}
-{"func":"response_encoding","out":"utf-8","out":"utf-8","case":"absent","get_encoding":null,"encoding":null}
-{"func":"warn_missing_media","out":"Media file not found, skipping: /tmp/x.png","out":"Media file not found, skipping: /tmp/x.png","case":"path","path":"/tmp/x.png"}
-{"func":"warn_missing_media","out":"Media file not found, skipping: ","out":"Media file not found, skipping: ","case":"falsy-empty","path":""}
-{"func":"apply_yaml","out":null,"out":null,"case":"empty","yaml_cfg":{},"discord_cfg":{}}
-{"func":"apply_yaml","out":{"allow_from":"a,b","allow_all_users":"true"},"out":{"allow_from":"a,b","allow_all_users":"true"},"case":"gates","yaml_cfg":{"platforms":{"discord":{"extra":{"allowed_channels":["1","2"]}}}},"discord_cfg":{"allow_from":["a","b"],"allow_all_users":true}}
-{"func":"apply_yaml","out":{"require_mention":false,"thread_require_mention":"true"},"out":{"require_mention":false,"thread_require_mention":"true"},"case":"bool-keys","yaml_cfg":{},"discord_cfg":{"require_mention":false,"thread_require_mention":"true"}}
-{"func":"apply_yaml","out":{"missed_message_backfill":{"enabled":true,"limit":5},"history_backfill_limit":30},"out":{"missed_message_backfill":{"enabled":true,"limit":5},"history_backfill_limit":30},"case":"backfill","yaml_cfg":{},"discord_cfg":{"missed_message_backfill":{"enabled":true,"limit":5},"history_backfill_limit":30}}
-{"func":"apply_yaml","out":{"approval_mentions":true,"allow_mentions":{"everyone":true}},"out":{"approval_mentions":true,"allow_mentions":{"everyone":true}},"case":"allow-mentions","yaml_cfg":{},"discord_cfg":{"allow_mentions":{"everyone":true},"approval_mentions":true}}
-{"func":"apply_yaml","out":{"websocket_liveness_interval_seconds":5,"websocket_max_latency_seconds":12},"out":{"websocket_liveness_interval_seconds":5,"websocket_max_latency_seconds":12},"case":"liveness-alias","yaml_cfg":{},"discord_cfg":{"liveness_interval_seconds":5,"websocket_max_latency_seconds":12}}
-{"func":"apply_yaml","out":{"reactions":true},"out":{"reactions":true},"case":"reply-to-mode","yaml_cfg":{},"discord_cfg":{"reply_to_mode":false,"reactions":true}}
-{"func":"apply_yaml","out":{"allowed_roles":"9","allow_bots":"mentions"},"out":{"allowed_roles":"9","allow_bots":"mentions"},"case":"platform-extra-only","yaml_cfg":{"platforms":{"discord":{"extra":{"allow_bots":"mentions","allowed_roles":["9"]}}}},"discord_cfg":{}}
+{"func":"forum_thread_name","out":"Title here","case":"title","message":"## Title here\nbody","default_title":"New Post"}
+{"func":"forum_thread_name","out":"plain first","case":"first-line","message":"\n  plain first  \nsecond","default_title":"New Post"}
+{"func":"forum_thread_name","out":"New Post","case":"falsy-empty","message":"   ","default_title":"New Post"}
+{"func":"forum_thread_name","out":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","case":"boundary-long","message":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","default_title":"New Post"}
+{"func":"response_encoding","out":"gzip","case":"gzip","get_encoding":"gzip","encoding":"gzip"}
+{"func":"response_encoding","out":"utf-8","case":"empty-falls","get_encoding":"empty","encoding":""}
+{"func":"response_encoding","out":"utf-8","case":"raise-falls","get_encoding":"raise","encoding":""}
+{"func":"response_encoding","out":"utf-8","case":"absent","get_encoding":null,"encoding":null}
+{"func":"warn_missing_media","out":"Media file not found, skipping: /tmp/x.png","case":"path","path":"/tmp/x.png"}
+{"func":"warn_missing_media","out":"Media file not found, skipping: ","case":"falsy-empty","path":""}
+{"func":"apply_yaml","out":null,"case":"empty","yaml_cfg":{},"discord_cfg":{}}
+{"func":"apply_yaml","out":{"allow_from":"a,b","allow_all_users":"true"},"case":"gates","yaml_cfg":{"platforms":{"discord":{"extra":{"allowed_channels":["1","2"]}}}},"discord_cfg":{"allow_from":["a","b"],"allow_all_users":true}}
+{"func":"apply_yaml","out":{"require_mention":false,"thread_require_mention":"true"},"case":"bool-keys","yaml_cfg":{},"discord_cfg":{"require_mention":false,"thread_require_mention":"true"}}
+{"func":"apply_yaml","out":{"missed_message_backfill":{"enabled":true,"limit":5},"history_backfill_limit":30},"case":"backfill","yaml_cfg":{},"discord_cfg":{"missed_message_backfill":{"enabled":true,"limit":5},"history_backfill_limit":30}}
+{"func":"apply_yaml","out":{"approval_mentions":true,"allow_mentions":{"everyone":true}},"case":"allow-mentions","yaml_cfg":{},"discord_cfg":{"allow_mentions":{"everyone":true},"approval_mentions":true}}
+{"func":"apply_yaml","out":{"websocket_liveness_interval_seconds":5,"websocket_max_latency_seconds":12},"case":"liveness-alias","yaml_cfg":{},"discord_cfg":{"liveness_interval_seconds":5,"websocket_max_latency_seconds":12}}
+{"func":"apply_yaml","out":{"reactions":true},"case":"reply-to-mode","yaml_cfg":{},"discord_cfg":{"reply_to_mode":false,"reactions":true}}
+{"func":"apply_yaml","out":{"allowed_roles":"9","allow_bots":"mentions"},"case":"platform-extra-only","yaml_cfg":{"platforms":{"discord":{"extra":{"allow_bots":"mentions","allowed_roles":["9"]}}}},"discord_cfg":{}}

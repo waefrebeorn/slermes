@@ -1,16 +1,16 @@
-{"func":"mgr_call","out":[{"ok":true},null],"out":[{"ok":true},null],"prefix":"/subgoal remove","result":{"ok":true}}
-{"func":"mgr_call","out":[null,"/subgoal clear: bad index"],"out":[null,"/subgoal clear: bad index"],"prefix":"/subgoal clear","result":null,"exc_class":"ValueError","exc_msg":"bad index"}
-{"func":"mgr_call","out":[null,"x: oops"],"out":[null,"x: oops"],"prefix":"x","result":null,"exc_class":"RuntimeError","exc_msg":"oops"}
-{"func":"mgr_call","out":[5,null],"out":[5,null],"prefix":"x","result":5}
-{"func":"mgr_call","out":[[1,2],null],"out":[[1,2],null],"prefix":"x","result":[1,2]}
-{"func":"quiet_bool","out":true,"out":true,"value":true,"raises":false}
-{"func":"quiet_bool","out":false,"out":false,"value":0,"raises":false}
-{"func":"quiet_bool","out":true,"out":true,"value":"hi","raises":false}
-{"func":"quiet_bool","out":false,"out":false,"value":null,"raises":false}
-{"func":"quiet_bool","out":false,"out":false,"value":true,"raises":true}
-{"func":"loop_route","out":{"platform":"telegram","chat_id":"1","chat_type":"private","user_id":"u","profile":"p"},"out":{"platform":"telegram","chat_id":"1","chat_type":"private","user_id":"u","profile":"p"},"src":{"platform":"telegram","chat_id":"1","chat_type":"private","user_id":"u","profile":"p"}}
-{"func":"loop_route","out":{"platform":"local"},"out":{"platform":"local"},"src":{"platform":{"value":"local"},"chat_id":"","user_id":null}}
-{"func":"loop_route","out":{},"out":{},"src":{}}
-{"func":"loop_route","out":{"chat_id":"1"},"out":{"chat_id":"1"},"src":{"platform":"","chat_id":"1"}}
-{"func":"loop_route","out":{"chat_type":"dm"},"out":{"chat_type":"dm"},"src":{"platform":{"value":""},"chat_type":"dm"}}
-{"func":"loop_route","out":{"platform":"123","user_id":"42"},"out":{"platform":"123","user_id":"42"},"src":{"platform":123,"chat_id":0,"user_id":42}}
+{"func":"mgr_call","out":[{"ok":true},null],"prefix":"/subgoal remove","result":{"ok":true}}
+{"func":"mgr_call","out":[null,"/subgoal clear: bad index"],"prefix":"/subgoal clear","result":null,"exc_class":"ValueError","exc_msg":"bad index"}
+{"func":"mgr_call","out":[null,"x: oops"],"prefix":"x","result":null,"exc_class":"RuntimeError","exc_msg":"oops"}
+{"func":"mgr_call","out":[5,null],"prefix":"x","result":5}
+{"func":"mgr_call","out":[[1,2],null],"prefix":"x","result":[1,2]}
+{"func":"quiet_bool","out":true,"value":true,"raises":false}
+{"func":"quiet_bool","out":false,"value":0,"raises":false}
+{"func":"quiet_bool","out":true,"value":"hi","raises":false}
+{"func":"quiet_bool","out":false,"value":null,"raises":false}
+{"func":"quiet_bool","out":false,"value":true,"raises":true}
+{"func":"loop_route","out":{"platform":"telegram","chat_id":"1","chat_type":"private","user_id":"u","profile":"p"},"src":{"platform":"telegram","chat_id":"1","chat_type":"private","user_id":"u","profile":"p"}}
+{"func":"loop_route","out":{"platform":"local"},"src":{"platform":{"value":"local"},"chat_id":"","user_id":null}}
+{"func":"loop_route","out":{},"src":{}}
+{"func":"loop_route","out":{"chat_id":"1"},"src":{"platform":"","chat_id":"1"}}
+{"func":"loop_route","out":{"chat_type":"dm"},"src":{"platform":{"value":""},"chat_type":"dm"}}
+{"func":"loop_route","out":{"platform":"123","user_id":"42"},"src":{"platform":123,"chat_id":0,"user_id":42}}

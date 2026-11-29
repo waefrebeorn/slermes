@@ -1,23 +1,23 @@
-{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":false},"out":{"handled":true,"branch":"session_diff","stat_only":false},"case":"session-mode","cmd":"diff session","result":{"enabled":true}}
-{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":true},"out":{"handled":true,"branch":"session_diff","stat_only":true},"case":"session-stat-upper","cmd":"/diff SESSION --STAT","result":{"enabled":true}}
-{"func":"diff","out":{"handled":false,"branch":"none","stat_only":null},"out":{"handled":false,"branch":"none","stat_only":null},"case":"no-session","cmd":"diff","result":{"enabled":true}}
-{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":true},"out":{"handled":true,"branch":"session_diff","stat_only":true},"case":"runs-of-spaces-trailing","cmd":"/diff  session   stat  ","result":{"enabled":true}}
-{"func":"diff","out":{"handled":true,"branch":"not_enabled","stat_only":null},"out":{"handled":true,"branch":"not_enabled","stat_only":null},"case":"null-result","cmd":"diff session","result":null}
-{"func":"diff","out":{"handled":true,"branch":"not_enabled","stat_only":null},"out":{"handled":true,"branch":"not_enabled","stat_only":null},"case":"not-enabled","cmd":"diff session","result":{"enabled":false}}
-{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":false},"out":{"handled":true,"branch":"session_diff","stat_only":false},"case":"leading-space","cmd":" diff session","result":{"enabled":true}}
-{"func":"diff","out":{"handled":false,"branch":"none","stat_only":null},"out":{"handled":false,"branch":"none","stat_only":null},"case":"null-cmd","cmd":null,"result":{"enabled":true}}
-{"func":"handoff","out":{"platform":"telegram","result":"KEPT","lines":2},"out":{"platform":"telegram","result":"KEPT","lines":2},"case":"queued-kept","cmd":"/handoff telegram","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":"box"}
-{"func":"handoff","out":{"platform":"","result":"USAGE","lines":3},"out":{"platform":"","result":"USAGE","lines":3},"case":"no-platform","cmd":"/handoff","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":null}
-{"func":"handoff","out":{"platform":"telegram","result":"BUSY","lines":1},"out":{"platform":"telegram","result":"BUSY","lines":1},"case":"agent-busy","cmd":"/handoff Telegram","session_id":"abcdef123456","agent_running":true,"kept":true,"home_name":null}
-{"func":"handoff","out":{"platform":"discord","result":"EXIT","lines":2},"out":{"platform":"discord","result":"EXIT","lines":2},"case":"not-kept","cmd":"/handoff discord","session_id":"abcdef123456","agent_running":false,"kept":false,"home_name":null}
-{"func":"handoff","out":{"platform":"slack  pro","result":"KEPT","lines":2},"out":{"platform":"slack  pro","result":"KEPT","lines":2},"case":"multiword-arg","cmd":"/handoff   Slack  Pro","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":"h"}
-{"func":"handoff","out":{"platform":"","result":"USAGE","lines":3},"out":{"platform":"","result":"USAGE","lines":3},"case":"empty-cmd","cmd":"","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":null}
-{"func":"run","out":{"result":"TRUE","printed":null},"out":{"result":"TRUE","printed":null},"case":"diff-true","canonical":"diff","cmd":"diff session","conn":true,"route":"true"}
-{"func":"run","out":{"result":"FALSE","printed":null},"out":{"result":"FALSE","printed":null},"case":"unknown-canonical","canonical":"model","cmd":"model x","conn":true,"route":"true"}
-{"func":"run","out":{"result":"FALSE","printed":null},"out":{"result":"FALSE","printed":null},"case":"no-connection","canonical":"diff","cmd":"diff session","conn":false,"route":"true"}
-{"func":"run","out":{"result":"FALSE","printed":null},"out":{"result":"FALSE","printed":null},"case":"reload-false","canonical":"reload","cmd":"reload","conn":true,"route":"false"}
-{"func":"run","out":{"result":"EXIT_SESSION","printed":null},"out":{"result":"EXIT_SESSION","printed":null},"case":"handoff-exit","canonical":"handoff","cmd":"handoff x","conn":true,"route":"exit"}
-{"func":"run","out":{"result":"TRUE","printed":"  /diff: no checkpoint"},"out":{"result":"TRUE","printed":"  /diff: no checkpoint"},"case":"error-with-detail","canonical":"diff","cmd":"diff session","conn":true,"route":"raise","error":"invalid_params","detail":"no checkpoint"}
-{"func":"run","out":{"result":"TRUE","printed":"  /handoff: boom"},"out":{"result":"TRUE","printed":"  /handoff: boom"},"case":"error-plain","canonical":"handoff","cmd":"handoff x","conn":true,"route":"raise","error":"boom","detail":null}
-{"func":"run","out":{"result":"TRUE","printed":"  /diff: invalid_params"},"out":{"result":"TRUE","printed":"  /diff: invalid_params"},"case":"empty-detail-falls-back","canonical":"diff","cmd":"diff session","conn":true,"route":"raise","error":"invalid_params","detail":""}
-{"func":"constants","out":{"routes":["diff","reload","handoff"],"refused":[]},"out":{"routes":["diff","reload","handoff"],"refused":[]},"case":"routes"}
+{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":false},"case":"session-mode","cmd":"diff session","result":{"enabled":true}}
+{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":true},"case":"session-stat-upper","cmd":"/diff SESSION --STAT","result":{"enabled":true}}
+{"func":"diff","out":{"handled":false,"branch":"none","stat_only":null},"case":"no-session","cmd":"diff","result":{"enabled":true}}
+{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":true},"case":"runs-of-spaces-trailing","cmd":"/diff  session   stat  ","result":{"enabled":true}}
+{"func":"diff","out":{"handled":true,"branch":"not_enabled","stat_only":null},"case":"null-result","cmd":"diff session","result":null}
+{"func":"diff","out":{"handled":true,"branch":"not_enabled","stat_only":null},"case":"not-enabled","cmd":"diff session","result":{"enabled":false}}
+{"func":"diff","out":{"handled":true,"branch":"session_diff","stat_only":false},"case":"leading-space","cmd":" diff session","result":{"enabled":true}}
+{"func":"diff","out":{"handled":false,"branch":"none","stat_only":null},"case":"null-cmd","cmd":null,"result":{"enabled":true}}
+{"func":"handoff","out":{"platform":"telegram","result":"KEPT","lines":2},"case":"queued-kept","cmd":"/handoff telegram","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":"box"}
+{"func":"handoff","out":{"platform":"","result":"USAGE","lines":3},"case":"no-platform","cmd":"/handoff","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":null}
+{"func":"handoff","out":{"platform":"telegram","result":"BUSY","lines":1},"case":"agent-busy","cmd":"/handoff Telegram","session_id":"abcdef123456","agent_running":true,"kept":true,"home_name":null}
+{"func":"handoff","out":{"platform":"discord","result":"EXIT","lines":2},"case":"not-kept","cmd":"/handoff discord","session_id":"abcdef123456","agent_running":false,"kept":false,"home_name":null}
+{"func":"handoff","out":{"platform":"slack  pro","result":"KEPT","lines":2},"case":"multiword-arg","cmd":"/handoff   Slack  Pro","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":"h"}
+{"func":"handoff","out":{"platform":"","result":"USAGE","lines":3},"case":"empty-cmd","cmd":"","session_id":"abcdef123456","agent_running":false,"kept":true,"home_name":null}
+{"func":"run","out":{"result":"TRUE","printed":null},"case":"diff-true","canonical":"diff","cmd":"diff session","conn":true,"route":"true"}
+{"func":"run","out":{"result":"FALSE","printed":null},"case":"unknown-canonical","canonical":"model","cmd":"model x","conn":true,"route":"true"}
+{"func":"run","out":{"result":"FALSE","printed":null},"case":"no-connection","canonical":"diff","cmd":"diff session","conn":false,"route":"true"}
+{"func":"run","out":{"result":"FALSE","printed":null},"case":"reload-false","canonical":"reload","cmd":"reload","conn":true,"route":"false"}
+{"func":"run","out":{"result":"EXIT_SESSION","printed":null},"case":"handoff-exit","canonical":"handoff","cmd":"handoff x","conn":true,"route":"exit"}
+{"func":"run","out":{"result":"TRUE","printed":"  /diff: no checkpoint"},"case":"error-with-detail","canonical":"diff","cmd":"diff session","conn":true,"route":"raise","error":"invalid_params","detail":"no checkpoint"}
+{"func":"run","out":{"result":"TRUE","printed":"  /handoff: boom"},"case":"error-plain","canonical":"handoff","cmd":"handoff x","conn":true,"route":"raise","error":"boom","detail":null}
+{"func":"run","out":{"result":"TRUE","printed":"  /diff: invalid_params"},"case":"empty-detail-falls-back","canonical":"diff","cmd":"diff session","conn":true,"route":"raise","error":"invalid_params","detail":""}
+{"func":"constants","out":{"routes":["diff","reload","handoff"],"refused":[]},"case":"routes"}

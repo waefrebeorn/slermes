@@ -1,18 +1,18 @@
-{"func":"origin","out":"https://github.com","out":"https://github.com","case":"o1","url":"https://github.com/org/repo.git"}
-{"func":"origin","out":"https://gitlab.example.com:8443","out":"https://gitlab.example.com:8443","case":"o2","url":"https://gitlab.example.com:8443/a/b"}
-{"func":"origin","out":"https://[::1]:8080","out":"https://[::1]:8080","case":"o3","url":"https://[::1]:8080/x"}
-{"func":"origin","out":null,"out":null,"case":"o4","url":"http://github.com/x"}
-{"func":"origin","out":null,"out":null,"case":"o5","url":"https:///path"}
-{"func":"origin","out":"https://github.com","out":"https://github.com","case":"o6","url":"https://USER:pass@GITHUB.com/path"}
-{"func":"token_pair","out":["x-access-token","ghp_abc123"],"out":["x-access-token","ghp_abc123"],"case":"t1","token":"ghp_abc123"}
-{"func":"token_pair","out":null,"out":null,"case":"t2","token":""}
-{"func":"token_pair","out":null,"out":null,"case":"t3","token":null}
-{"func":"auth_headers","out":["Authorization: basic AAA","Authorization: basic ZZZ"],"out":["Authorization: basic AAA","Authorization: basic ZZZ"],"case":"h1","env":{"GIT_CONFIG_VALUE_1":"Authorization: basic ZZZ","GIT_CONFIG_VALUE_0":"Authorization: basic AAA","GIT_CONFIG_KEY_0":"http.a/.extraheader","PATH":"/usr/bin"}}
-{"func":"credential_required","out":true,"out":true,"case":"c1","err":"fatal: could not read Username for 'https://github.com': terminal prompts disabled","stdout":""}
-{"func":"credential_required","out":false,"out":false,"case":"c2","err":"fatal: repository 'x' not found","stdout":""}
-{"func":"credential_required","out":true,"out":true,"case":"c3","err":"error: 403","stdout":""}
-{"func":"credential_required","out":false,"out":false,"case":"c4","err":"error: 4034","stdout":""}
-{"func":"credential_required","out":true,"out":true,"case":"c5","err":"","stdout":"ERROR: 401 Unauthorized"}
-{"func":"with_git_auth","out":{"GIT_CONFIG_COUNT":"2","GIT_CONFIG_KEY_0":"http.other/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic ZZZ","GIT_CONFIG_KEY_1":"http.https://github.com/.extraheader","GIT_CONFIG_VALUE_1":"Authorization: basic dXNlcjpwYXNz"},"out":{"GIT_CONFIG_COUNT":"2","GIT_CONFIG_KEY_0":"http.other/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic ZZZ","GIT_CONFIG_KEY_1":"http.https://github.com/.extraheader","GIT_CONFIG_VALUE_1":"Authorization: basic dXNlcjpwYXNz"},"case":"w1","env":{"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"http.other/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic ZZZ"},"url":"https://github.com/org/repo.git","auth":["user","pass"]}
-{"func":"with_git_auth","out":{"PATH":"/usr/bin","GIT_CONFIG_KEY_0":"http.https://example.com/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic eC1hY2Nlc3MtdG9rZW46dG9r","GIT_CONFIG_COUNT":"1"},"out":{"PATH":"/usr/bin","GIT_CONFIG_KEY_0":"http.https://example.com/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic eC1hY2Nlc3MtdG9rZW46dG9r","GIT_CONFIG_COUNT":"1"},"case":"w2","env":{"PATH":"/usr/bin"},"url":"https://example.com/x","auth":["x-access-token","tok"]}
-{"func":"with_git_auth","out":{"PATH":"/usr/bin"},"out":{"PATH":"/usr/bin"},"case":"w3","env":{"PATH":"/usr/bin"},"url":"git@github.com:org/repo.git","auth":["user","pass"]}
+{"func":"origin","out":"https://github.com","case":"o1","url":"https://github.com/org/repo.git"}
+{"func":"origin","out":"https://gitlab.example.com:8443","case":"o2","url":"https://gitlab.example.com:8443/a/b"}
+{"func":"origin","out":"https://[::1]:8080","case":"o3","url":"https://[::1]:8080/x"}
+{"func":"origin","out":null,"case":"o4","url":"http://github.com/x"}
+{"func":"origin","out":null,"case":"o5","url":"https:///path"}
+{"func":"origin","out":"https://github.com","case":"o6","url":"https://USER:pass@GITHUB.com/path"}
+{"func":"token_pair","out":["x-access-token","ghp_abc123"],"case":"t1","token":"ghp_abc123"}
+{"func":"token_pair","out":null,"case":"t2","token":""}
+{"func":"token_pair","out":null,"case":"t3","token":null}
+{"func":"auth_headers","out":["Authorization: basic AAA","Authorization: basic ZZZ"],"case":"h1","env":{"GIT_CONFIG_VALUE_1":"Authorization: basic ZZZ","GIT_CONFIG_VALUE_0":"Authorization: basic AAA","GIT_CONFIG_KEY_0":"http.a/.extraheader","PATH":"/usr/bin"}}
+{"func":"credential_required","out":true,"case":"c1","err":"fatal: could not read Username for 'https://github.com': terminal prompts disabled","stdout":""}
+{"func":"credential_required","out":false,"case":"c2","err":"fatal: repository 'x' not found","stdout":""}
+{"func":"credential_required","out":true,"case":"c3","err":"error: 403","stdout":""}
+{"func":"credential_required","out":false,"case":"c4","err":"error: 4034","stdout":""}
+{"func":"credential_required","out":true,"case":"c5","err":"","stdout":"ERROR: 401 Unauthorized"}
+{"func":"with_git_auth","out":{"GIT_CONFIG_COUNT":"2","GIT_CONFIG_KEY_0":"http.other/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic ZZZ","GIT_CONFIG_KEY_1":"http.https://github.com/.extraheader","GIT_CONFIG_VALUE_1":"Authorization: basic dXNlcjpwYXNz"},"case":"w1","env":{"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"http.other/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic ZZZ"},"url":"https://github.com/org/repo.git","auth":["user","pass"]}
+{"func":"with_git_auth","out":{"PATH":"/usr/bin","GIT_CONFIG_KEY_0":"http.https://example.com/.extraheader","GIT_CONFIG_VALUE_0":"Authorization: basic eC1hY2Nlc3MtdG9rZW46dG9r","GIT_CONFIG_COUNT":"1"},"case":"w2","env":{"PATH":"/usr/bin"},"url":"https://example.com/x","auth":["x-access-token","tok"]}
+{"func":"with_git_auth","out":{"PATH":"/usr/bin"},"case":"w3","env":{"PATH":"/usr/bin"},"url":"git@github.com:org/repo.git","auth":["user","pass"]}

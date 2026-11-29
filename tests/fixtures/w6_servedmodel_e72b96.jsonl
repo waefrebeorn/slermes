@@ -1,16 +1,16 @@
-{"func":"headers","out":null,"out":null,"case":"headers null","headers":null}
-{"func":"headers","out":null,"out":null,"case":"empty object","headers":{}}
-{"func":"headers","out":"deployment-a","out":"deployment-a","case":"first header value","headers":{"x-litellm-model-id":"deployment-a"}}
-{"func":"headers","out":"https://upstream","out":"https://upstream","case":"second header value","headers":{"x-litellm-model-api-base":"https://upstream"}}
-{"func":"headers","out":"deploy-1","out":"deploy-1","case":"both first wins","headers":{"x-litellm-model-id":"deploy-1","x-litellm-model-api-base":"https://upstream"}}
-{"func":"headers","out":"fallback-model","out":"fallback-model","case":"first empty second used","headers":{"x-litellm-model-id":"","x-litellm-model-api-base":"fallback-model"}}
-{"func":"headers","out":"spaced-model","out":"spaced-model","case":"value stripped","headers":{"x-litellm-model-id":"  spaced-model  "}}
-{"func":"headers","out":"0","out":"0","case":"numeric value","headers":{"x-litellm-model-id":0}}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"out":{"requested_model":"gpt-4o","served_model":null},"case":"no served no fallback","model":"gpt-4o","last_served":null,"fallback_activated":false,"primary_runtime":null}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":"real-model"},"out":{"requested_model":"gpt-4o","served_model":"real-model"},"case":"served present","model":"gpt-4o","last_served":"real-model","fallback_activated":false,"primary_runtime":null}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"out":{"requested_model":"gpt-4o","served_model":null},"case":"served empty string","model":"gpt-4o","last_served":"","fallback_activated":false,"primary_runtime":null}
-{"func":"result","out":{"requested_model":"claude-3","served_model":"gpt-4o"},"out":{"requested_model":"claude-3","served_model":"gpt-4o"},"case":"fallback primary different","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"claude-3"}}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"out":{"requested_model":"gpt-4o","served_model":null},"case":"fallback primary same as model","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"gpt-4o"}}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"out":{"requested_model":"gpt-4o","served_model":null},"case":"fallback primary empty","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":""}}
-{"func":"result","out":{"requested_model":"claude-3","served_model":"gpt-4o"},"out":{"requested_model":"claude-3","served_model":"gpt-4o"},"case":"fallback primary whitespace","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"  claude-3  "}}
-{"func":"result","out":{"requested_model":"gpt-4o","served_model":"real-model"},"out":{"requested_model":"gpt-4o","served_model":"real-model"},"case":"fallback but served still set","model":"gpt-4o","last_served":"real-model","fallback_activated":true,"primary_runtime":{"model":"claude-3"}}
+{"func":"headers","out":null,"case":"headers null","headers":null}
+{"func":"headers","out":null,"case":"empty object","headers":{}}
+{"func":"headers","out":"deployment-a","case":"first header value","headers":{"x-litellm-model-id":"deployment-a"}}
+{"func":"headers","out":"https://upstream","case":"second header value","headers":{"x-litellm-model-api-base":"https://upstream"}}
+{"func":"headers","out":"deploy-1","case":"both first wins","headers":{"x-litellm-model-id":"deploy-1","x-litellm-model-api-base":"https://upstream"}}
+{"func":"headers","out":"fallback-model","case":"first empty second used","headers":{"x-litellm-model-id":"","x-litellm-model-api-base":"fallback-model"}}
+{"func":"headers","out":"spaced-model","case":"value stripped","headers":{"x-litellm-model-id":"  spaced-model  "}}
+{"func":"headers","out":"0","case":"numeric value","headers":{"x-litellm-model-id":0}}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"case":"no served no fallback","model":"gpt-4o","last_served":null,"fallback_activated":false,"primary_runtime":null}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":"real-model"},"case":"served present","model":"gpt-4o","last_served":"real-model","fallback_activated":false,"primary_runtime":null}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"case":"served empty string","model":"gpt-4o","last_served":"","fallback_activated":false,"primary_runtime":null}
+{"func":"result","out":{"requested_model":"claude-3","served_model":"gpt-4o"},"case":"fallback primary different","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"claude-3"}}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"case":"fallback primary same as model","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"gpt-4o"}}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":null},"case":"fallback primary empty","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":""}}
+{"func":"result","out":{"requested_model":"claude-3","served_model":"gpt-4o"},"case":"fallback primary whitespace","model":"gpt-4o","last_served":null,"fallback_activated":true,"primary_runtime":{"model":"  claude-3  "}}
+{"func":"result","out":{"requested_model":"gpt-4o","served_model":"real-model"},"case":"fallback but served still set","model":"gpt-4o","last_served":"real-model","fallback_activated":true,"primary_runtime":{"model":"claude-3"}}

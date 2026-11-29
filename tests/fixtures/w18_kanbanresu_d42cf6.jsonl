@@ -1,19 +1,19 @@
-{"func":"dispatcher_owned_run","out":false,"out":false,"case":"own_empty","task_value":""}
-{"func":"dispatcher_owned_run","out":false,"out":false,"case":"own_null","task_value":null}
-{"func":"dispatcher_owned_run","out":false,"out":false,"case":"own_spaces","task_value":"   "}
-{"func":"dispatcher_owned_run","out":true,"out":true,"case":"own_value","task_value":"task-1"}
-{"func":"dispatcher_owned_run","out":true,"out":true,"case":"own_padded","task_value":"  task-1  "}
-{"func":"dispatcher_owned_run","out":false,"out":false,"case":"own_tab","task_value":"\t\n"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_empty_id","session_id":"","task_value":"","mode":"probe_true"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_dispatcher","session_id":"s1","task_value":"task-9","mode":"probe_true"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_no_probe","session_id":"s1","task_value":"","mode":"no_probe"}
-{"func":"kanban_resume_refusal","out":"BLOCKED:s1","out":"BLOCKED:s1","case":"ref_probe_true","session_id":"s1","task_value":"","mode":"probe_true"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_probe_false","session_id":"s2","task_value":"","mode":"probe_false"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_probe_other","session_id":"s3","task_value":"","mode":"probe_other"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_probe_none","session_id":"s4","task_value":"","mode":"probe_none"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_probe_raises","session_id":"s5","task_value":"","mode":"probe_raises"}
-{"func":"kanban_resume_refusal","out":"BLOCKED:s6","out":"BLOCKED:s6","case":"ref_persist_true","session_id":"s6","task_value":"","mode":"persistence_true"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_persist_false","session_id":"s7","task_value":"","mode":"persistence_false"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_persist_raises","session_id":"s8","task_value":"","mode":"persistence_raises"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_unknown_mode","session_id":"s9","task_value":"","mode":"whatever"}
-{"func":"kanban_resume_refusal","out":null,"out":null,"case":"ref_missing_mode","session_id":"s10","task_value":""}
+{"func":"dispatcher_owned_run","out":false,"case":"own_empty","task_value":""}
+{"func":"dispatcher_owned_run","out":false,"case":"own_null","task_value":null}
+{"func":"dispatcher_owned_run","out":false,"case":"own_spaces","task_value":"   "}
+{"func":"dispatcher_owned_run","out":true,"case":"own_value","task_value":"task-1"}
+{"func":"dispatcher_owned_run","out":true,"case":"own_padded","task_value":"  task-1  "}
+{"func":"dispatcher_owned_run","out":false,"case":"own_tab","task_value":"\t\n"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_empty_id","session_id":"","task_value":"","mode":"probe_true"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_dispatcher","session_id":"s1","task_value":"task-9","mode":"probe_true"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_no_probe","session_id":"s1","task_value":"","mode":"no_probe"}
+{"func":"kanban_resume_refusal","out":"BLOCKED:s1","case":"ref_probe_true","session_id":"s1","task_value":"","mode":"probe_true"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_probe_false","session_id":"s2","task_value":"","mode":"probe_false"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_probe_other","session_id":"s3","task_value":"","mode":"probe_other"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_probe_none","session_id":"s4","task_value":"","mode":"probe_none"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_probe_raises","session_id":"s5","task_value":"","mode":"probe_raises"}
+{"func":"kanban_resume_refusal","out":"BLOCKED:s6","case":"ref_persist_true","session_id":"s6","task_value":"","mode":"persistence_true"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_persist_false","session_id":"s7","task_value":"","mode":"persistence_false"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_persist_raises","session_id":"s8","task_value":"","mode":"persistence_raises"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_unknown_mode","session_id":"s9","task_value":"","mode":"whatever"}
+{"func":"kanban_resume_refusal","out":null,"case":"ref_missing_mode","session_id":"s10","task_value":""}

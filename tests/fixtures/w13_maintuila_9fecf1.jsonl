@@ -1,20 +1,20 @@
-{"func":"bypass","out":true,"out":true,"case":"b1","args":{"safe_mode":true}}
-{"func":"bypass","out":true,"out":true,"case":"b2","args":{"ignore_user_config":true,"tui":false}}
-{"func":"bypass","out":false,"out":false,"case":"b3","args":{"safe_mode":true,"tui":true}}
-{"func":"bypass","out":false,"out":false,"case":"b4","args":{}}
-{"func":"split_comma","out":["a","b","c"],"out":["a","b","c"],"case":"s1","items":"a, b ,,c","split_non_str":true}
-{"func":"split_comma","out":["x","y","2","None"],"out":["x","y","2","None"],"case":"s2","items":["x, y",2,null],"split_non_str":true}
-{"func":"split_comma","out":["x","y","2"],"out":["x","y","2"],"case":"s3","items":["x, y",2],"split_non_str":false}
-{"func":"split_comma","out":["None"],"out":["None"],"case":"s4","items":null,"split_non_str":true}
-{"func":"split_comma","out":["a"],"out":["a"],"case":"s5","items":[",","  ","a"],"split_non_str":true}
-{"func":"unforwarded_flags","out":["--api-key","--base-url","--reasoning"],"out":["--api-key","--base-url","--reasoning"],"case":"u1","args":{"api_key":"k","base_url":"u","reasoning":"r"}}
-{"func":"unforwarded_flags","out":["--api-key"],"out":["--api-key"],"case":"u2","args":{"api_key":"k"}}
-{"func":"unforwarded_flags","out":[],"out":[],"case":"u3","args":{}}
-{"func":"heap_mb","out":8192,"out":8192,"case":"h1","limit":0,"default_mb":8192}
-{"func":"heap_mb","out":3072,"out":3072,"case":"h2","limit":4294967296,"default_mb":8192}
-{"func":"heap_mb","out":768,"out":768,"case":"h3","limit":1073741824,"default_mb":8192}
-{"func":"heap_mb","out":8192,"out":8192,"case":"h4","limit":1099511627776,"default_mb":8192}
-{"func":"heap_mb","out":2304,"out":2304,"case":"h5","limit":3221225472,"default_mb":4096}
-{"func":"normalize_toolsets","out":["a","b","c"],"out":["a","b","c"],"case":"n1","toolsets":["a,b"," c "]}
-{"func":"normalize_toolsets","out":[],"out":[],"case":"n2","toolsets":""}
-{"func":"normalize_toolsets","out":[],"out":[],"case":"n3","toolsets":null}
+{"func":"bypass","out":true,"case":"b1","args":{"safe_mode":true}}
+{"func":"bypass","out":true,"case":"b2","args":{"ignore_user_config":true,"tui":false}}
+{"func":"bypass","out":false,"case":"b3","args":{"safe_mode":true,"tui":true}}
+{"func":"bypass","out":false,"case":"b4","args":{}}
+{"func":"split_comma","out":["a","b","c"],"case":"s1","items":"a, b ,,c","split_non_str":true}
+{"func":"split_comma","out":["x","y","2","None"],"case":"s2","items":["x, y",2,null],"split_non_str":true}
+{"func":"split_comma","out":["x","y","2"],"case":"s3","items":["x, y",2],"split_non_str":false}
+{"func":"split_comma","out":["None"],"case":"s4","items":null,"split_non_str":true}
+{"func":"split_comma","out":["a"],"case":"s5","items":[",","  ","a"],"split_non_str":true}
+{"func":"unforwarded_flags","out":["--api-key","--base-url","--reasoning"],"case":"u1","args":{"api_key":"k","base_url":"u","reasoning":"r"}}
+{"func":"unforwarded_flags","out":["--api-key"],"case":"u2","args":{"api_key":"k"}}
+{"func":"unforwarded_flags","out":[],"case":"u3","args":{}}
+{"func":"heap_mb","out":8192,"case":"h1","limit":0,"default_mb":8192}
+{"func":"heap_mb","out":3072,"case":"h2","limit":4294967296,"default_mb":8192}
+{"func":"heap_mb","out":768,"case":"h3","limit":1073741824,"default_mb":8192}
+{"func":"heap_mb","out":8192,"case":"h4","limit":1099511627776,"default_mb":8192}
+{"func":"heap_mb","out":2304,"case":"h5","limit":3221225472,"default_mb":4096}
+{"func":"normalize_toolsets","out":["a","b","c"],"case":"n1","toolsets":["a,b"," c "]}
+{"func":"normalize_toolsets","out":[],"case":"n2","toolsets":""}
+{"func":"normalize_toolsets","out":[],"case":"n3","toolsets":null}

@@ -1,11 +1,11 @@
-{"func":"bare","out":["http://127.0.0.1:8080/v1","sk-local"],"out":["http://127.0.0.1:8080/v1","sk-local"],"provider":"llamacpp","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://127.0.0.1:8080/v1","ep_api_key":"sk-local"}
-{"func":"bare","out":["http://x:9000/v1","no-key-required"],"out":["http://x:9000/v1","no-key-required"],"provider":" LLAMA.CPP ","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"  http://x:9000/v1  ","ep_api_key":""}
-{"func":"bare","out":null,"out":null,"provider":"llama-cpp","base_url_in":"http://explicit","api_key":"K","named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
-{"func":"bare","out":null,"out":null,"provider":"openai","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
-{"func":"bare","out":["http://x","MYKEY"],"out":["http://x","MYKEY"],"provider":"llamacpp","base_url_in":null,"api_key":"MYKEY","named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
-{"func":"bare","out":null,"out":null,"provider":"llamacpp","base_url_in":null,"api_key":null,"named":true,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
-{"func":"bare","out":["","no-key-required"],"out":["","no-key-required"],"provider":"llamacpp","base_url_in":null,"api_key":null,"named":false,"ep_present":false,"ep_base_url":"","ep_api_key":""}
-{"func":"bare","out":["http://y","E2"],"out":["http://y","E2"],"provider":"LLAMACPP","base_url_in":"","api_key":"","named":false,"ep_present":true,"ep_base_url":"http://y","ep_api_key":"E2"}
-{"func":"bare","out":null,"out":null,"provider":null,"base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://z","ep_api_key":"K3"}
-{"func":"bare","out":["","PROVIDED"],"out":["","PROVIDED"],"provider":"llamacpp","base_url_in":null,"api_key":"PROVIDED","named":false,"ep_present":false,"ep_base_url":"","ep_api_key":""}
-{"func":"bare","out":["","K4"],"out":["","K4"],"provider":"  llamacpp  ","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":null,"ep_api_key":"K4"}
+{"func":"bare","out":["http://127.0.0.1:8080/v1","sk-local"],"provider":"llamacpp","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://127.0.0.1:8080/v1","ep_api_key":"sk-local"}
+{"func":"bare","out":["http://x:9000/v1","no-key-required"],"provider":" LLAMA.CPP ","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"  http://x:9000/v1  ","ep_api_key":""}
+{"func":"bare","out":null,"provider":"llama-cpp","base_url_in":"http://explicit","api_key":"K","named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
+{"func":"bare","out":null,"provider":"openai","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
+{"func":"bare","out":["http://x","MYKEY"],"provider":"llamacpp","base_url_in":null,"api_key":"MYKEY","named":false,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
+{"func":"bare","out":null,"provider":"llamacpp","base_url_in":null,"api_key":null,"named":true,"ep_present":true,"ep_base_url":"http://x","ep_api_key":"E"}
+{"func":"bare","out":["","no-key-required"],"provider":"llamacpp","base_url_in":null,"api_key":null,"named":false,"ep_present":false,"ep_base_url":"","ep_api_key":""}
+{"func":"bare","out":["http://y","E2"],"provider":"LLAMACPP","base_url_in":"","api_key":"","named":false,"ep_present":true,"ep_base_url":"http://y","ep_api_key":"E2"}
+{"func":"bare","out":null,"provider":null,"base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":"http://z","ep_api_key":"K3"}
+{"func":"bare","out":["","PROVIDED"],"provider":"llamacpp","base_url_in":null,"api_key":"PROVIDED","named":false,"ep_present":false,"ep_base_url":"","ep_api_key":""}
+{"func":"bare","out":["","K4"],"provider":"  llamacpp  ","base_url_in":null,"api_key":null,"named":false,"ep_present":true,"ep_base_url":null,"ep_api_key":"K4"}

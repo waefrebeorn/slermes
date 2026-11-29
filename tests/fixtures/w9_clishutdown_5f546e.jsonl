@@ -1,22 +1,22 @@
-{"func":"float_env","out":1.5,"out":1.5,"env_value":"1.5","default":30,"case":"fraction"}
-{"func":"float_env","out":30,"out":30,"env_value":"30","default":30,"case":"integer"}
-{"func":"float_env","out":2.5,"out":2.5,"env_value":"  2.5  ","default":30,"case":"whitespace"}
-{"func":"float_env","out":30,"out":30,"env_value":"abc","default":30,"case":"unparseable"}
-{"func":"float_env","out":30,"out":30,"env_value":"","default":30,"case":"empty"}
-{"func":"float_env","out":30,"out":30,"env_value":null,"default":30,"case":"unset"}
-{"func":"float_env","out":0,"out":0,"env_value":"0","default":30,"case":"zero disables"}
-{"func":"float_env","out":-4.25,"out":-4.25,"env_value":"-4.25","default":30,"case":"negative"}
-{"func":"float_env","out":100,"out":100,"env_value":"1e2","default":30,"case":"exponent"}
-{"func":"float_env","out":0.5,"out":0.5,"env_value":".5","default":30,"case":"leading dot"}
-{"func":"should_emit","out":false,"out":false,"session_id":"s1","gateway_owns":true,"handed_off":[],"attempted":[],"case":"gateway owns"}
-{"func":"should_emit","out":true,"out":true,"session_id":null,"gateway_owns":false,"handed_off":[],"attempted":[],"case":"none no attempts"}
-{"func":"should_emit","out":false,"out":false,"session_id":"s1","gateway_owns":false,"handed_off":["s1"],"attempted":[],"case":"handed off"}
-{"func":"should_emit","out":true,"out":true,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":[],"case":"no attempts"}
-{"func":"should_emit","out":true,"out":true,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":["s2"],"case":"different attempt"}
-{"func":"should_emit","out":false,"out":false,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":["s1"],"case":"already attempted"}
-{"func":"should_emit","out":false,"out":false,"session_id":null,"gateway_owns":false,"handed_off":[],"attempted":["s2"],"case":"none with attempts"}
-{"func":"oneshot_session","out":"a","out":"a","agent_session":"a","cli_session":"c","case":"agent wins"}
-{"func":"oneshot_session","out":"c","out":"c","agent_session":null,"cli_session":"c","case":"cli fallback"}
-{"func":"oneshot_session","out":"c","out":"c","agent_session":"","cli_session":"c","case":"empty agent fallback"}
-{"func":"oneshot_session","out":"a","out":"a","agent_session":"a","cli_session":null,"case":"agent with null cli"}
-{"func":"oneshot_session","out":null,"out":null,"agent_session":null,"cli_session":null,"case":"both null"}
+{"func":"float_env","out":1.5,"env_value":"1.5","default":30,"case":"fraction"}
+{"func":"float_env","out":30,"env_value":"30","default":30,"case":"integer"}
+{"func":"float_env","out":2.5,"env_value":"  2.5  ","default":30,"case":"whitespace"}
+{"func":"float_env","out":30,"env_value":"abc","default":30,"case":"unparseable"}
+{"func":"float_env","out":30,"env_value":"","default":30,"case":"empty"}
+{"func":"float_env","out":30,"env_value":null,"default":30,"case":"unset"}
+{"func":"float_env","out":0,"env_value":"0","default":30,"case":"zero disables"}
+{"func":"float_env","out":-4.25,"env_value":"-4.25","default":30,"case":"negative"}
+{"func":"float_env","out":100,"env_value":"1e2","default":30,"case":"exponent"}
+{"func":"float_env","out":0.5,"env_value":".5","default":30,"case":"leading dot"}
+{"func":"should_emit","out":false,"session_id":"s1","gateway_owns":true,"handed_off":[],"attempted":[],"case":"gateway owns"}
+{"func":"should_emit","out":true,"session_id":null,"gateway_owns":false,"handed_off":[],"attempted":[],"case":"none no attempts"}
+{"func":"should_emit","out":false,"session_id":"s1","gateway_owns":false,"handed_off":["s1"],"attempted":[],"case":"handed off"}
+{"func":"should_emit","out":true,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":[],"case":"no attempts"}
+{"func":"should_emit","out":true,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":["s2"],"case":"different attempt"}
+{"func":"should_emit","out":false,"session_id":"s1","gateway_owns":false,"handed_off":[],"attempted":["s1"],"case":"already attempted"}
+{"func":"should_emit","out":false,"session_id":null,"gateway_owns":false,"handed_off":[],"attempted":["s2"],"case":"none with attempts"}
+{"func":"oneshot_session","out":"a","agent_session":"a","cli_session":"c","case":"agent wins"}
+{"func":"oneshot_session","out":"c","agent_session":null,"cli_session":"c","case":"cli fallback"}
+{"func":"oneshot_session","out":"c","agent_session":"","cli_session":"c","case":"empty agent fallback"}
+{"func":"oneshot_session","out":"a","agent_session":"a","cli_session":null,"case":"agent with null cli"}
+{"func":"oneshot_session","out":null,"agent_session":null,"cli_session":null,"case":"both null"}

@@ -1,44 +1,44 @@
-{"func":"is_secret","out":true,"out":true,"case":"is1","name":"API_KEY"}
-{"func":"is_secret","out":false,"out":false,"case":"is2","name":"PATH"}
-{"func":"is_secret","out":true,"out":true,"case":"is3","name":"MY_PASSWORD"}
-{"func":"is_secret","out":false,"out":false,"case":"is4","name":"PASS"}
-{"func":"is_secret","out":false,"out":false,"case":"is5","name":"COMPASS_DIR"}
-{"func":"is_secret","out":false,"out":false,"case":"is6","name":"BYPASS_CACHE"}
-{"func":"is_secret","out":true,"out":true,"case":"is7","name":"PASSWORD"}
-{"func":"is_secret","out":true,"out":true,"case":"is8","name":"MY_TOKEN"}
-{"func":"is_secret","out":true,"out":true,"case":"is9","name":"AUTH_HEADER"}
-{"func":"is_secret","out":false,"out":false,"case":"is10","name":"HOME"}
-{"func":"travels","out":false,"out":false,"case":"tv1","name":"NODE_AUTH_TOKEN","secret":null}
-{"func":"travels","out":true,"out":true,"case":"tv2","name":"NODE_OPTIONS","secret":null}
-{"func":"travels","out":false,"out":false,"case":"tv3","name":"HERMES_TRACE","secret":null}
-{"func":"travels","out":false,"out":false,"case":"tv4","name":"CUSTOM_X","secret":["CUSTOM_"]}
-{"func":"travels","out":true,"out":true,"case":"tv5","name":"LANG","secret":null}
-{"func":"kept","out":true,"out":true,"case":"kp1","name":"HERMES_TRACE","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"kept","out":true,"out":true,"case":"kp2","name":"LANG","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"kept","out":true,"out":true,"case":"kp3","name":"NODE_OPTIONS","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"kept","out":false,"out":false,"case":"kp4","name":"NODE_AUTH_TOKEN","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"kept","out":false,"out":false,"case":"kp5","name":"OTHER","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"kept","out":true,"out":true,"case":"kp6","name":"X","rules":{"behaviour":[],"secret":["CUSTOM_"],"names":["X"],"prefixes":[]}}
-{"func":"kept","out":false,"out":false,"case":"kp7","name":"CUSTOM_Y","rules":{"behaviour":[],"secret":["CUSTOM_"],"names":["X"],"prefixes":[]}}
-{"func":"normalise","out":{"A":"a","M":"m","Z":"z"},"out":{"A":"a","M":"m","Z":"z"},"case":"nm1","value":{"Z":"z","A":"a","M":"m"},"rules":null}
-{"func":"normalise","out":{"LANG":"en"},"out":{"LANG":"en"},"case":"nm2","value":{"Z":"z","A":"a","NODE_AUTH_TOKEN":"s","LANG":"en"},"rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"normalise","out":{},"out":{},"case":"nm3","value":{},"rules":null}
-{"func":"normalise","out":{"error":"client_env must be a map of variable names to string values"},"out":{"error":"client_env must be a map of variable names to string values"},"case":"nm4","value":{"K":1},"rules":null}
-{"func":"normalise","out":{"a":"259"},"out":{"a":"259"},"case":"nm5","value":{"a":"259"},"rules":null}
-{"func":"normalise","out":{"HERMES_TRACE":"1","MYAPP_X":"y"},"out":{"HERMES_TRACE":"1","MYAPP_X":"y"},"case":"nm6","value":{"HERMES_TRACE":"1","PATH":"/bin","MYAPP_X":"y"},"rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
-{"func":"client_request","out":{"model_requested":"gpt","x":1},"out":{"model_requested":"gpt","x":1},"case":"cr1","request_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true, \"x\": 1}","derived":null}
-{"func":"client_request","out":{"model_requested":"gpt","route_derived":"e"},"out":{"model_requested":"gpt","route_derived":"e"},"case":"cr2","request_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"endpoint\": \"e\", \"route_derived\": \"e\", \"desktop_local\": true}","derived":["endpoint"]}
-{"func":"client_request","out":{"model":"gpt"},"out":{"model":"gpt"},"case":"cr3","request_json":"{\"model\": \"gpt\", \"route_derived\": \"e\"}","derived":null}
-{"func":"client_request","out":{"model_requested":"gpt"},"out":{"model_requested":"gpt"},"case":"cr4","request_json":"{\"model_requested\": \"gpt\", \"model\": \"gpt\", \"base_url\": \"u\"}","derived":null}
-{"func":"same_create_request","out":true,"out":true,"case":"sc1","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true}","retry_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true}"}
-{"func":"same_create_request","out":false,"out":false,"case":"sc2","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\"}","retry_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"different\", \"route_derived\": \"e\"}"}
-{"func":"same_create_request","out":false,"out":false,"case":"sc3","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\"}","retry_json":"{\"model\": \"gpt\"}"}
-{"func":"same_create_request","out":false,"out":false,"case":"sc4","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"other\"}","retry_json":"{\"model\": \"gpt\"}"}
-{"func":"same_create_request","out":true,"out":true,"case":"sc5","saved_json":"{\"model\": \"gpt\"}","retry_json":"{\"model\": \"gpt\"}"}
-{"func":"retry_matches","out":true,"out":true,"case":"rm1","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{"client_env":{"B":"2","A":"1"}}}
-{"func":"retry_matches","out":false,"out":false,"case":"rm2","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{"client_env":{"A":"1"}}}
-{"func":"retry_matches","out":false,"out":false,"case":"rm3","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{}}
-{"func":"retry_matches","out":true,"out":true,"case":"rm4","committed":{},"request":{}}
-{"func":"retry_matches","out":true,"out":true,"case":"rm5","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en","NODE_AUTH_TOKEN":"s"}}}
-{"func":"retry_matches","out":true,"out":true,"case":"rm6","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en"}}}
-{"func":"retry_matches","out":true,"out":true,"case":"rm7","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en","OTHER":"x"}}}
+{"func":"is_secret","out":true,"case":"is1","name":"API_KEY"}
+{"func":"is_secret","out":false,"case":"is2","name":"PATH"}
+{"func":"is_secret","out":true,"case":"is3","name":"MY_PASSWORD"}
+{"func":"is_secret","out":false,"case":"is4","name":"PASS"}
+{"func":"is_secret","out":false,"case":"is5","name":"COMPASS_DIR"}
+{"func":"is_secret","out":false,"case":"is6","name":"BYPASS_CACHE"}
+{"func":"is_secret","out":true,"case":"is7","name":"PASSWORD"}
+{"func":"is_secret","out":true,"case":"is8","name":"MY_TOKEN"}
+{"func":"is_secret","out":true,"case":"is9","name":"AUTH_HEADER"}
+{"func":"is_secret","out":false,"case":"is10","name":"HOME"}
+{"func":"travels","out":false,"case":"tv1","name":"NODE_AUTH_TOKEN","secret":null}
+{"func":"travels","out":true,"case":"tv2","name":"NODE_OPTIONS","secret":null}
+{"func":"travels","out":false,"case":"tv3","name":"HERMES_TRACE","secret":null}
+{"func":"travels","out":false,"case":"tv4","name":"CUSTOM_X","secret":["CUSTOM_"]}
+{"func":"travels","out":true,"case":"tv5","name":"LANG","secret":null}
+{"func":"kept","out":true,"case":"kp1","name":"HERMES_TRACE","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"kept","out":true,"case":"kp2","name":"LANG","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"kept","out":true,"case":"kp3","name":"NODE_OPTIONS","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"kept","out":false,"case":"kp4","name":"NODE_AUTH_TOKEN","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"kept","out":false,"case":"kp5","name":"OTHER","rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"kept","out":true,"case":"kp6","name":"X","rules":{"behaviour":[],"secret":["CUSTOM_"],"names":["X"],"prefixes":[]}}
+{"func":"kept","out":false,"case":"kp7","name":"CUSTOM_Y","rules":{"behaviour":[],"secret":["CUSTOM_"],"names":["X"],"prefixes":[]}}
+{"func":"normalise","out":{"A":"a","M":"m","Z":"z"},"case":"nm1","value":{"Z":"z","A":"a","M":"m"},"rules":null}
+{"func":"normalise","out":{"LANG":"en"},"case":"nm2","value":{"Z":"z","A":"a","NODE_AUTH_TOKEN":"s","LANG":"en"},"rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"normalise","out":{},"case":"nm3","value":{},"rules":null}
+{"func":"normalise","out":{"error":"client_env must be a map of variable names to string values"},"case":"nm4","value":{"K":1},"rules":null}
+{"func":"normalise","out":{"a":"259"},"case":"nm5","value":{"a":"259"},"rules":null}
+{"func":"normalise","out":{"HERMES_TRACE":"1","MYAPP_X":"y"},"case":"nm6","value":{"HERMES_TRACE":"1","PATH":"/bin","MYAPP_X":"y"},"rules":{"behaviour":["HERMES_TRACE"],"secret":null,"names":["LANG","TERM"],"prefixes":["NODE_","MYAPP_"]}}
+{"func":"client_request","out":{"model_requested":"gpt","x":1},"case":"cr1","request_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true, \"x\": 1}","derived":null}
+{"func":"client_request","out":{"model_requested":"gpt","route_derived":"e"},"case":"cr2","request_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"endpoint\": \"e\", \"route_derived\": \"e\", \"desktop_local\": true}","derived":["endpoint"]}
+{"func":"client_request","out":{"model":"gpt"},"case":"cr3","request_json":"{\"model\": \"gpt\", \"route_derived\": \"e\"}","derived":null}
+{"func":"client_request","out":{"model_requested":"gpt"},"case":"cr4","request_json":"{\"model_requested\": \"gpt\", \"model\": \"gpt\", \"base_url\": \"u\"}","derived":null}
+{"func":"same_create_request","out":true,"case":"sc1","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true}","retry_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\", \"desktop_local\": true}"}
+{"func":"same_create_request","out":false,"case":"sc2","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"u\", \"route_derived\": \"e\"}","retry_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\", \"base_url\": \"different\", \"route_derived\": \"e\"}"}
+{"func":"same_create_request","out":false,"case":"sc3","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"gpt\"}","retry_json":"{\"model\": \"gpt\"}"}
+{"func":"same_create_request","out":false,"case":"sc4","saved_json":"{\"model\": \"gpt\", \"model_requested\": \"other\"}","retry_json":"{\"model\": \"gpt\"}"}
+{"func":"same_create_request","out":true,"case":"sc5","saved_json":"{\"model\": \"gpt\"}","retry_json":"{\"model\": \"gpt\"}"}
+{"func":"retry_matches","out":true,"case":"rm1","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{"client_env":{"B":"2","A":"1"}}}
+{"func":"retry_matches","out":false,"case":"rm2","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{"client_env":{"A":"1"}}}
+{"func":"retry_matches","out":false,"case":"rm3","committed":{"client_env_json":"{\"A\": \"1\", \"B\": \"2\"}","client_env_rules_json":null},"request":{}}
+{"func":"retry_matches","out":true,"case":"rm4","committed":{},"request":{}}
+{"func":"retry_matches","out":true,"case":"rm5","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en","NODE_AUTH_TOKEN":"s"}}}
+{"func":"retry_matches","out":true,"case":"rm6","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en"}}}
+{"func":"retry_matches","out":true,"case":"rm7","committed":{"client_env_json":"{\"LANG\": \"en\"}","client_env_rules_json":"{\"behaviour\": [\"HERMES_TRACE\"], \"secret\": null, \"names\": [\"LANG\", \"TERM\"], \"prefixes\": [\"NODE_\", \"MYAPP_\"]}"},"request":{"client_env":{"LANG":"en","OTHER":"x"}}}

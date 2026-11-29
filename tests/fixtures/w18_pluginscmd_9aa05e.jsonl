@@ -1,44 +1,44 @@
-{"func":"looks","out":true,"out":true,"case":"basic","identifier":"foo"}
-{"func":"looks","out":true,"out":true,"case":"hyphen","identifier":"hermes-plugin-x"}
-{"func":"looks","out":true,"out":true,"case":"underscore","identifier":"abc_123"}
-{"func":"looks","out":true,"out":true,"case":"len64","identifier":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"looks","out":false,"out":false,"case":"empty","identifier":""}
-{"func":"looks","out":false,"out":false,"case":"len65","identifier":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"looks","out":false,"out":false,"case":"slash","identifier":"owner/repo"}
-{"func":"looks","out":false,"out":false,"case":"url","identifier":"https://x"}
-{"func":"looks","out":false,"out":false,"case":"winpath","identifier":"C:\\x"}
-{"func":"looks","out":false,"out":false,"case":"upper","identifier":"Foo"}
-{"func":"looks","out":false,"out":false,"case":"git","identifier":"git@host"}
-{"func":"looks","out":false,"out":false,"case":"ssh","identifier":"ssh://x"}
-{"func":"looks","out":false,"out":false,"case":"file","identifier":"file://x"}
-{"func":"looks","out":false,"out":false,"case":"dot","identifier":"x.y"}
-{"func":"pin","out":true,"out":true,"case":"sha","sidecar":{"sha":"abcd"},"entry_sha":"abcd"}
-{"func":"pin","out":true,"out":true,"case":"pin","sidecar":{"pin":"abcd"},"entry_sha":"abcd"}
-{"func":"pin","out":false,"out":false,"case":"mismatch","sidecar":{"sha":"aaaa","pin":"bbbb"},"entry_sha":"cccc"}
-{"func":"pin","out":false,"out":false,"case":"empty-sha","sidecar":{"sha":"abcd"},"entry_sha":""}
-{"func":"pin","out":true,"out":true,"case":"case","sidecar":{"sha":"ABCD"},"entry_sha":"abcd"}
-{"func":"pin","out":false,"out":false,"case":"null","sidecar":{"sha":null,"pin":null},"entry_sha":"x"}
-{"func":"platforms","out":["darwin","linux","win32"],"out":["darwin","linux","win32"],"case":"basic","platforms":["windows","macos","linux","WINDOWS"]}
-{"func":"platforms","out":[],"out":[],"case":"empty","platforms":[]}
-{"func":"platforms","out":["darwin","win32"],"out":["darwin","win32"],"case":"dups","platforms":["win32","win32","darwin"]}
-{"func":"platforms","out":["android","ios"],"out":["android","ios"],"case":"other","platforms":["android","ios"]}
-{"func":"added","out":["plugin.js"],"out":["plugin.js"],"case":"desktop-new","surface":"desktop","old_set":[],"new_set":["plugin.js"]}
-{"func":"added","out":[],"out":[],"case":"desktop-old","surface":"desktop","old_set":["x"],"new_set":["y"]}
-{"func":"added","out":["c"],"out":["c"],"case":"tools","surface":"tools","old_set":["a","b"],"new_set":["b","c"]}
-{"func":"added","out":["h1","h2"],"out":["h1","h2"],"case":"hooks","surface":"hooks","old_set":[],"new_set":["h1","h2"]}
-{"func":"added","out":["b"],"out":["b"],"case":"dups","surface":"tools","old_set":["a"],"new_set":["a","a","b"]}
-{"func":"added","out":[],"out":[],"case":"empty","surface":"tools","old_set":[],"new_set":[]}
-{"func":"delta","out":{},"out":{},"case":"empty","old_map":{},"new_map":{}}
-{"func":"delta","out":{"capabilities":["b"]},"out":{"capabilities":["b"]},"case":"caps","old_map":{"capabilities":["a"]},"new_map":{"capabilities":["a","b"]}}
-{"func":"delta","out":{"desktop":["plugin.js"]},"out":{"desktop":["plugin.js"]},"case":"desktop","old_map":{"desktop":[]},"new_map":{"desktop":["plugin.js"]}}
-{"func":"delta","out":{"tools":["y"],"hooks":["h"],"oauth":["o"]},"out":{"tools":["y"],"hooks":["h"],"oauth":["o"]},"case":"multi","old_map":{"tools":["x"]},"new_map":{"tools":["x","y"],"hooks":["h"],"oauth":["o"]}}
-{"func":"delta","out":{},"out":{},"case":"none","old_map":{"tools":["x","y"]},"new_map":{"tools":["x","y"]}}
-{"func":"delta_lines","out":["tools: a, b"],"out":["tools: a, b"],"case":"one","delta":{"tools":["a","b"]}}
-{"func":"delta_lines","out":["tools: a","hooks: h1, h2"],"out":["tools: a","hooks: h1, h2"],"case":"two","delta":{"tools":["a"],"hooks":["h1","h2"]}}
-{"func":"delta_lines","out":[],"out":[],"case":"empty","delta":{}}
-{"func":"delta_lines","out":["Desktop UI half: plugin.js"],"out":["Desktop UI half: plugin.js"],"case":"desktop","delta":{"desktop":["plugin.js"]}}
-{"func":"pin_label","out":"1.4.0 @ abcdef12","out":"1.4.0 @ abcdef12","case":"version","version":"1.4.0","sha":"abcdef123456"}
-{"func":"pin_label","out":"abcd1234","out":"abcd1234","case":"nover","version":"","sha":"abcd1234"}
-{"func":"pin_label","out":"v1 @ abc","out":"v1 @ abc","case":"short","version":"v1","sha":"abc"}
-{"func":"pin_label","out":"","out":"","case":"empty","version":"","sha":""}
-{"func":"pin_label","out":"2.0 @ 01234567","out":"2.0 @ 01234567","case":"long","version":"2.0","sha":"0123456789abcdef"}
+{"func":"looks","out":true,"case":"basic","identifier":"foo"}
+{"func":"looks","out":true,"case":"hyphen","identifier":"hermes-plugin-x"}
+{"func":"looks","out":true,"case":"underscore","identifier":"abc_123"}
+{"func":"looks","out":true,"case":"len64","identifier":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"looks","out":false,"case":"empty","identifier":""}
+{"func":"looks","out":false,"case":"len65","identifier":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"looks","out":false,"case":"slash","identifier":"owner/repo"}
+{"func":"looks","out":false,"case":"url","identifier":"https://x"}
+{"func":"looks","out":false,"case":"winpath","identifier":"C:\\x"}
+{"func":"looks","out":false,"case":"upper","identifier":"Foo"}
+{"func":"looks","out":false,"case":"git","identifier":"git@host"}
+{"func":"looks","out":false,"case":"ssh","identifier":"ssh://x"}
+{"func":"looks","out":false,"case":"file","identifier":"file://x"}
+{"func":"looks","out":false,"case":"dot","identifier":"x.y"}
+{"func":"pin","out":true,"case":"sha","sidecar":{"sha":"abcd"},"entry_sha":"abcd"}
+{"func":"pin","out":true,"case":"pin","sidecar":{"pin":"abcd"},"entry_sha":"abcd"}
+{"func":"pin","out":false,"case":"mismatch","sidecar":{"sha":"aaaa","pin":"bbbb"},"entry_sha":"cccc"}
+{"func":"pin","out":false,"case":"empty-sha","sidecar":{"sha":"abcd"},"entry_sha":""}
+{"func":"pin","out":true,"case":"case","sidecar":{"sha":"ABCD"},"entry_sha":"abcd"}
+{"func":"pin","out":false,"case":"null","sidecar":{"sha":null,"pin":null},"entry_sha":"x"}
+{"func":"platforms","out":["darwin","linux","win32"],"case":"basic","platforms":["windows","macos","linux","WINDOWS"]}
+{"func":"platforms","out":[],"case":"empty","platforms":[]}
+{"func":"platforms","out":["darwin","win32"],"case":"dups","platforms":["win32","win32","darwin"]}
+{"func":"platforms","out":["android","ios"],"case":"other","platforms":["android","ios"]}
+{"func":"added","out":["plugin.js"],"case":"desktop-new","surface":"desktop","old_set":[],"new_set":["plugin.js"]}
+{"func":"added","out":[],"case":"desktop-old","surface":"desktop","old_set":["x"],"new_set":["y"]}
+{"func":"added","out":["c"],"case":"tools","surface":"tools","old_set":["a","b"],"new_set":["b","c"]}
+{"func":"added","out":["h1","h2"],"case":"hooks","surface":"hooks","old_set":[],"new_set":["h1","h2"]}
+{"func":"added","out":["b"],"case":"dups","surface":"tools","old_set":["a"],"new_set":["a","a","b"]}
+{"func":"added","out":[],"case":"empty","surface":"tools","old_set":[],"new_set":[]}
+{"func":"delta","out":{},"case":"empty","old_map":{},"new_map":{}}
+{"func":"delta","out":{"capabilities":["b"]},"case":"caps","old_map":{"capabilities":["a"]},"new_map":{"capabilities":["a","b"]}}
+{"func":"delta","out":{"desktop":["plugin.js"]},"case":"desktop","old_map":{"desktop":[]},"new_map":{"desktop":["plugin.js"]}}
+{"func":"delta","out":{"tools":["y"],"hooks":["h"],"oauth":["o"]},"case":"multi","old_map":{"tools":["x"]},"new_map":{"tools":["x","y"],"hooks":["h"],"oauth":["o"]}}
+{"func":"delta","out":{},"case":"none","old_map":{"tools":["x","y"]},"new_map":{"tools":["x","y"]}}
+{"func":"delta_lines","out":["tools: a, b"],"case":"one","delta":{"tools":["a","b"]}}
+{"func":"delta_lines","out":["tools: a","hooks: h1, h2"],"case":"two","delta":{"tools":["a"],"hooks":["h1","h2"]}}
+{"func":"delta_lines","out":[],"case":"empty","delta":{}}
+{"func":"delta_lines","out":["Desktop UI half: plugin.js"],"case":"desktop","delta":{"desktop":["plugin.js"]}}
+{"func":"pin_label","out":"1.4.0 @ abcdef12","case":"version","version":"1.4.0","sha":"abcdef123456"}
+{"func":"pin_label","out":"abcd1234","case":"nover","version":"","sha":"abcd1234"}
+{"func":"pin_label","out":"v1 @ abc","case":"short","version":"v1","sha":"abc"}
+{"func":"pin_label","out":"","case":"empty","version":"","sha":""}
+{"func":"pin_label","out":"2.0 @ 01234567","case":"long","version":"2.0","sha":"0123456789abcdef"}

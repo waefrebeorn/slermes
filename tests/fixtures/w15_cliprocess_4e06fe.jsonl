@@ -1,22 +1,22 @@
-{"func":"last_output_line","out":"","out":"","buffer":"","case":"empty"}
-{"func":"last_output_line","out":"","out":"","buffer":null,"case":"null buffer"}
-{"func":"last_output_line","out":"second","out":"second","buffer":"  first  \n\n second \n","case":"last nonblank"}
-{"func":"last_output_line","out":"","out":"","buffer":"\n\n","case":"only newlines"}
-{"func":"last_output_line","out":"foo","out":"foo","buffer":"   \nfoo\n","case":"leading blanks"}
-{"func":"last_output_line","out":"a b c","out":"a b c","buffer":"a  b\t c","case":"collapse whitespace"}
-{"func":"last_output_line","out":"café","out":"café","buffer":"  café  \n","case":"unicode"}
-{"func":"last_output_line","out":"tail","out":"tail","buffer":"tail\r\n  ","case":"crlf trailing blanks"}
-{"func":"status","out":"running","out":"running","entry":{},"case":"no status"}
-{"func":"status","out":"running","out":"running","entry":{"status":"running"},"case":"running"}
-{"func":"status","out":"done","out":"done","entry":{"status":"exited"},"case":"exited no code"}
-{"func":"status","out":"done","out":"done","entry":{"status":"exited","exit_code":0},"case":"zero code"}
-{"func":"status","out":"failed","out":"failed","entry":{"status":"exited","exit_code":7},"case":"failed code"}
-{"func":"status","out":"killed","out":"killed","entry":{"status":"exited","completion_reason":"killed"},"case":"killed"}
-{"func":"status","out":"lost","out":"lost","entry":{"status":"exited","completion_reason":"lost","exit_code":1},"case":"lost"}
-{"func":"status","out":"done","out":"done","entry":{"status":"exited","completion_reason":""},"case":"empty reason"}
-{"func":"glyph","out":"⚙","out":"⚙","row":{"status":"running"},"case":"running glyph"}
-{"func":"glyph","out":"✔","out":"✔","row":{"status":"done"},"case":"done glyph"}
-{"func":"glyph","out":"✘","out":"✘","row":{"status":"failed"},"case":"failed glyph"}
-{"func":"glyph","out":"✘","out":"✘","row":{"status":"killed"},"case":"killed glyph"}
-{"func":"glyph","out":"?","out":"?","row":{"status":"lost"},"case":"lost glyph"}
-{"func":"glyph","out":"?","out":"?","row":{"status":"weird"},"case":"unknown glyph"}
+{"func":"last_output_line","out":"","buffer":"","case":"empty"}
+{"func":"last_output_line","out":"","buffer":null,"case":"null buffer"}
+{"func":"last_output_line","out":"second","buffer":"  first  \n\n second \n","case":"last nonblank"}
+{"func":"last_output_line","out":"","buffer":"\n\n","case":"only newlines"}
+{"func":"last_output_line","out":"foo","buffer":"   \nfoo\n","case":"leading blanks"}
+{"func":"last_output_line","out":"a b c","buffer":"a  b\t c","case":"collapse whitespace"}
+{"func":"last_output_line","out":"café","buffer":"  café  \n","case":"unicode"}
+{"func":"last_output_line","out":"tail","buffer":"tail\r\n  ","case":"crlf trailing blanks"}
+{"func":"status","out":"running","entry":{},"case":"no status"}
+{"func":"status","out":"running","entry":{"status":"running"},"case":"running"}
+{"func":"status","out":"done","entry":{"status":"exited"},"case":"exited no code"}
+{"func":"status","out":"done","entry":{"status":"exited","exit_code":0},"case":"zero code"}
+{"func":"status","out":"failed","entry":{"status":"exited","exit_code":7},"case":"failed code"}
+{"func":"status","out":"killed","entry":{"status":"exited","completion_reason":"killed"},"case":"killed"}
+{"func":"status","out":"lost","entry":{"status":"exited","completion_reason":"lost","exit_code":1},"case":"lost"}
+{"func":"status","out":"done","entry":{"status":"exited","completion_reason":""},"case":"empty reason"}
+{"func":"glyph","out":"⚙","row":{"status":"running"},"case":"running glyph"}
+{"func":"glyph","out":"✔","row":{"status":"done"},"case":"done glyph"}
+{"func":"glyph","out":"✘","row":{"status":"failed"},"case":"failed glyph"}
+{"func":"glyph","out":"✘","row":{"status":"killed"},"case":"killed glyph"}
+{"func":"glyph","out":"?","row":{"status":"lost"},"case":"lost glyph"}
+{"func":"glyph","out":"?","row":{"status":"weird"},"case":"unknown glyph"}

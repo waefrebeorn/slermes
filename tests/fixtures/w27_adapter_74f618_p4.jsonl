@@ -1,35 +1,35 @@
-{"func":"resolve_audio_ext","out":".mp3","out":".mp3","case":"stt-name-ext","file_obj":{"name":"clip.MP3"},"mimetype":"video/mp4"}
-{"func":"resolve_audio_ext","out":".ogg","out":".ogg","case":"mime-lookup","file_obj":{"name":"clip.bin"},"mimetype":"audio/ogg; codecs=opus"}
-{"func":"resolve_audio_ext","out":".m4a","out":".m4a","case":"unknown-falls-back","file_obj":{"name":"clip"},"mimetype":"application/octet-stream"}
-{"func":"resolve_audio_ext","out":".m4a","out":".m4a","case":"dotfile","file_obj":{"name":".hidden"},"mimetype":""}
-{"func":"resolve_audio_ext","out":".m4a","out":".m4a","case":"falsy-file","file_obj":null,"mimetype":null}
-{"func":"is_voice_clip","out":true,"out":true,"case":"subtype","file_obj":{"subtype":"slack_audio","mimetype":"video/mp4"}}
-{"func":"is_voice_clip","out":true,"out":true,"case":"name-prefix","file_obj":{"name":"Audio_Message_1.mp4"}}
-{"func":"is_voice_clip","out":false,"out":false,"case":"slack-video-not-voice","file_obj":{"subtype":"slack_video","name":"clip.mp4"}}
-{"func":"is_voice_clip","out":false,"out":false,"case":"falsy-file","file_obj":null}
-{"func":"attachment_label","out":"chart.png","out":"chart.png","case":"name-wins","file_obj":{"name":"chart.png","id":"F1"}}
-{"func":"attachment_label","out":"F2","out":"F2","case":"id-fallback","file_obj":{"id":"F2"}}
-{"func":"attachment_label","out":"this attachment","out":"this attachment","case":"none","file_obj":null}
-{"func":"file_kind","out":"image","out":"image","case":"image","file_obj":{"mimetype":"image/png"},"mimetype":"image/png"}
-{"func":"file_kind","out":"audio","out":"audio","case":"audio","file_obj":{"mimetype":"audio/mpeg"},"mimetype":"audio/mpeg"}
-{"func":"file_kind","out":"voice clip","out":"voice clip","case":"voice-clip","file_obj":{"subtype":"slack_audio"},"mimetype":"video/mp4"}
-{"func":"file_kind","out":"video","out":"video","case":"video","file_obj":{"name":"demo.mp4"},"mimetype":"video/mp4"}
-{"func":"file_kind","out":"document","out":"document","case":"document","file_obj":{"name":"a.pdf"},"mimetype":"application/pdf"}
-{"func":"describe_api_error","out":"Slack attachment access failed for chart.png. Missing scope: files:read. Current bot scopes: chat:write,channels:read. Update the Slack app scopes/settings and reinstall the app to the workspace.","out":"Slack attachment access failed for chart.png. Missing scope: files:read. Current bot scopes: chat:write,channels:read. Update the Slack app scopes/settings and reinstall the app to the workspace.","case":"missing-scope-full","response":{"error":"missing_scope","needed":"files:read","provided":"chat:write,channels:read"},"file_obj":{"name":"chart.png"}}
-{"func":"describe_api_error","out":"Slack attachment access failed for this attachment. Missing required Slack scope. Update the Slack app scopes/settings and reinstall the app to the workspace.","out":"Slack attachment access failed for this attachment. Missing required Slack scope. Update the Slack app scopes/settings and reinstall the app to the workspace.","case":"missing-scope-bare","response":{"error":"missing_scope"},"file_obj":null}
-{"func":"describe_api_error","out":"Slack attachment access failed for F9 because the bot token is not authorized (token_revoked). Refresh the token/reinstall the app.","out":"Slack attachment access failed for F9 because the bot token is not authorized (token_revoked). Refresh the token/reinstall the app.","case":"token-revoked","response":{"error":"token_revoked"},"file_obj":{"id":"F9"}}
-{"func":"describe_api_error","out":"Slack attachment old.csv is no longer available (file_not_found).","out":"Slack attachment old.csv is no longer available (file_not_found).","case":"file-gone","response":{"error":"file_not_found"},"file_obj":{"name":"old.csv"}}
-{"func":"describe_api_error","out":"Slack attachment access failed for secret.pdf because the bot does not have permission (restricted_action). Check workspace permissions/scopes and reinstall if needed.","out":"Slack attachment access failed for secret.pdf because the bot does not have permission (restricted_action). Check workspace permissions/scopes and reinstall if needed.","case":"permission","response":{"error":"restricted_action"},"file_obj":{"name":"secret.pdf"}}
-{"func":"describe_api_error","out":null,"out":null,"case":"unknown-code","response":{"error":"weird_thing"},"file_obj":{"name":"x"}}
-{"func":"describe_api_error","out":null,"out":null,"case":"no-response","response":null,"file_obj":{"name":"x"}}
-{"func":"describe_api_error","out":null,"out":null,"case":"empty-error","response":{"error":""},"file_obj":{"name":"x"}}
-{"func":"describe_download_failure","out":"Slack attachment gone.png is no longer available (file_deleted).","out":"Slack attachment gone.png is no longer available (file_deleted).","case":"api-priority","response":{"error":"file_deleted"},"message":"Slack returned HTML instead of media","file_obj":{"name":"gone.png"}}
-{"func":"describe_download_failure","out":"Slack attachment access failed for chart.png: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","out":"Slack attachment access failed for chart.png: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","case":"html-body","response":null,"message":"Slack returned HTML instead of media (text/html)","file_obj":{"name":"chart.png"}}
-{"func":"describe_download_failure","out":"Slack attachment access failed for this attachment: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","out":"Slack attachment access failed for this attachment: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","case":"non-image","response":null,"message":"got non-image data back","file_obj":null}
-{"func":"describe_download_failure","out":null,"out":null,"case":"unrelated","response":null,"message":"timeout","file_obj":{"name":"x"}}
-{"func":"retryable_upload_error","out":true,"out":true,"case":"status-429","status_code":429,"message":"boom"}
-{"func":"retryable_upload_error","out":true,"out":true,"case":"status-503","status_code":503,"message":"boom"}
-{"func":"retryable_upload_error","out":false,"out":false,"case":"status-404","status_code":404,"message":"boom"}
-{"func":"retryable_upload_error","out":true,"out":true,"case":"body-marker","status_code":null,"message":"connection reset by peer"}
-{"func":"retryable_upload_error","out":false,"out":false,"case":"body-plain","status_code":null,"message":"validation failed"}
-{"func":"retryable_upload_error","out":true,"out":true,"case":"base-network","status_code":null,"message":"Network is unreachable"}
+{"func":"resolve_audio_ext","out":".mp3","case":"stt-name-ext","file_obj":{"name":"clip.MP3"},"mimetype":"video/mp4"}
+{"func":"resolve_audio_ext","out":".ogg","case":"mime-lookup","file_obj":{"name":"clip.bin"},"mimetype":"audio/ogg; codecs=opus"}
+{"func":"resolve_audio_ext","out":".m4a","case":"unknown-falls-back","file_obj":{"name":"clip"},"mimetype":"application/octet-stream"}
+{"func":"resolve_audio_ext","out":".m4a","case":"dotfile","file_obj":{"name":".hidden"},"mimetype":""}
+{"func":"resolve_audio_ext","out":".m4a","case":"falsy-file","file_obj":null,"mimetype":null}
+{"func":"is_voice_clip","out":true,"case":"subtype","file_obj":{"subtype":"slack_audio","mimetype":"video/mp4"}}
+{"func":"is_voice_clip","out":true,"case":"name-prefix","file_obj":{"name":"Audio_Message_1.mp4"}}
+{"func":"is_voice_clip","out":false,"case":"slack-video-not-voice","file_obj":{"subtype":"slack_video","name":"clip.mp4"}}
+{"func":"is_voice_clip","out":false,"case":"falsy-file","file_obj":null}
+{"func":"attachment_label","out":"chart.png","case":"name-wins","file_obj":{"name":"chart.png","id":"F1"}}
+{"func":"attachment_label","out":"F2","case":"id-fallback","file_obj":{"id":"F2"}}
+{"func":"attachment_label","out":"this attachment","case":"none","file_obj":null}
+{"func":"file_kind","out":"image","case":"image","file_obj":{"mimetype":"image/png"},"mimetype":"image/png"}
+{"func":"file_kind","out":"audio","case":"audio","file_obj":{"mimetype":"audio/mpeg"},"mimetype":"audio/mpeg"}
+{"func":"file_kind","out":"voice clip","case":"voice-clip","file_obj":{"subtype":"slack_audio"},"mimetype":"video/mp4"}
+{"func":"file_kind","out":"video","case":"video","file_obj":{"name":"demo.mp4"},"mimetype":"video/mp4"}
+{"func":"file_kind","out":"document","case":"document","file_obj":{"name":"a.pdf"},"mimetype":"application/pdf"}
+{"func":"describe_api_error","out":"Slack attachment access failed for chart.png. Missing scope: files:read. Current bot scopes: chat:write,channels:read. Update the Slack app scopes/settings and reinstall the app to the workspace.","case":"missing-scope-full","response":{"error":"missing_scope","needed":"files:read","provided":"chat:write,channels:read"},"file_obj":{"name":"chart.png"}}
+{"func":"describe_api_error","out":"Slack attachment access failed for this attachment. Missing required Slack scope. Update the Slack app scopes/settings and reinstall the app to the workspace.","case":"missing-scope-bare","response":{"error":"missing_scope"},"file_obj":null}
+{"func":"describe_api_error","out":"Slack attachment access failed for F9 because the bot token is not authorized (token_revoked). Refresh the token/reinstall the app.","case":"token-revoked","response":{"error":"token_revoked"},"file_obj":{"id":"F9"}}
+{"func":"describe_api_error","out":"Slack attachment old.csv is no longer available (file_not_found).","case":"file-gone","response":{"error":"file_not_found"},"file_obj":{"name":"old.csv"}}
+{"func":"describe_api_error","out":"Slack attachment access failed for secret.pdf because the bot does not have permission (restricted_action). Check workspace permissions/scopes and reinstall if needed.","case":"permission","response":{"error":"restricted_action"},"file_obj":{"name":"secret.pdf"}}
+{"func":"describe_api_error","out":null,"case":"unknown-code","response":{"error":"weird_thing"},"file_obj":{"name":"x"}}
+{"func":"describe_api_error","out":null,"case":"no-response","response":null,"file_obj":{"name":"x"}}
+{"func":"describe_api_error","out":null,"case":"empty-error","response":{"error":""},"file_obj":{"name":"x"}}
+{"func":"describe_download_failure","out":"Slack attachment gone.png is no longer available (file_deleted).","case":"api-priority","response":{"error":"file_deleted"},"message":"Slack returned HTML instead of media","file_obj":{"name":"gone.png"}}
+{"func":"describe_download_failure","out":"Slack attachment access failed for chart.png: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","case":"html-body","response":null,"message":"Slack returned HTML instead of media (text/html)","file_obj":{"name":"chart.png"}}
+{"func":"describe_download_failure","out":"Slack attachment access failed for this attachment: Slack returned an HTML/login or non-media response. This usually means a scope, auth, or file-permission problem.","case":"non-image","response":null,"message":"got non-image data back","file_obj":null}
+{"func":"describe_download_failure","out":null,"case":"unrelated","response":null,"message":"timeout","file_obj":{"name":"x"}}
+{"func":"retryable_upload_error","out":true,"case":"status-429","status_code":429,"message":"boom"}
+{"func":"retryable_upload_error","out":true,"case":"status-503","status_code":503,"message":"boom"}
+{"func":"retryable_upload_error","out":false,"case":"status-404","status_code":404,"message":"boom"}
+{"func":"retryable_upload_error","out":true,"case":"body-marker","status_code":null,"message":"connection reset by peer"}
+{"func":"retryable_upload_error","out":false,"case":"body-plain","status_code":null,"message":"validation failed"}
+{"func":"retryable_upload_error","out":true,"case":"base-network","status_code":null,"message":"Network is unreachable"}

@@ -1,8 +1,8 @@
-{"func":"npmrc","out":[],"out":[],"settings":{}}
-{"func":"npmrc","out":[["registry","https://registry.npmjs.org"],["fetch-retries","1"]],"out":[["registry","https://registry.npmjs.org"],["fetch-retries","1"]],"settings":{"registry":"https://registry.npmjs.org","fetch-retries":"1"}}
-{"func":"npmrc","out":[["a","1"]],"out":[["a","1"]],"settings":{"otp":"123456","key":"abc","cert":"xyz","a":"1"}}
-{"func":"npmrc","out":[["KEEP","4"]],"out":[["KEEP","4"]],"settings":{"OTP":"1","KEY":"2","CERT":"3","KEEP":"4"}}
-{"func":"npmrc","out":[],"out":[],"settings":{"_authToken":"secret","//registry/:_authToken":"x","@scope:registry":"https://x"}}
-{"func":"npmrc","out":[["9good","3"],["good_key-2","4"]],"out":[["9good","3"],["good_key-2","4"]],"settings":{"bad key":"1","bad.key":"2","9good":"3","good_key-2":"4","-bad":"5","_bad":"6"}}
-{"func":"npmrc","out":[["a","1"],["A-b_C9","z"]],"out":[["a","1"],["A-b_C9","z"]],"settings":{"":"x","a":"1","A-b_C9":"z"}}
-{"func":"npmrc","out":[["otp-two","2"],["mykey","3"],["certainty","4"]],"out":[["otp-two","2"],["mykey","3"],["certainty","4"]],"settings":{"otp":"1","otp-two":"2","mykey":"3","certainty":"4"}}
+{"func":"npmrc","out":[],"settings":{}}
+{"func":"npmrc","out":[["registry","https://registry.npmjs.org"],["fetch-retries","1"]],"settings":{"registry":"https://registry.npmjs.org","fetch-retries":"1"}}
+{"func":"npmrc","out":[["a","1"]],"settings":{"otp":"123456","key":"abc","cert":"xyz","a":"1"}}
+{"func":"npmrc","out":[["KEEP","4"]],"settings":{"OTP":"1","KEY":"2","CERT":"3","KEEP":"4"}}
+{"func":"npmrc","out":[],"settings":{"_authToken":"secret","//registry/:_authToken":"x","@scope:registry":"https://x"}}
+{"func":"npmrc","out":[["9good","3"],["good_key-2","4"]],"settings":{"bad key":"1","bad.key":"2","9good":"3","good_key-2":"4","-bad":"5","_bad":"6"}}
+{"func":"npmrc","out":[["a","1"],["A-b_C9","z"]],"settings":{"":"x","a":"1","A-b_C9":"z"}}
+{"func":"npmrc","out":[["otp-two","2"],["mykey","3"],["certainty","4"]],"settings":{"otp":"1","otp-two":"2","mykey":"3","certainty":"4"}}

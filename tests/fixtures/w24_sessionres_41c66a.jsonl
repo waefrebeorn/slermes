@@ -1,19 +1,19 @@
-{"func":"retired_reset_policy","out":["session_reset","idle"],"out":["session_reset","idle"],"case":"sessionres-idle","config":{"session_reset":{"mode":"idle"}}}
-{"func":"retired_reset_policy","out":["session_reset","daily"],"out":["session_reset","daily"],"case":"sessionres-padded-upper","config":{"session_reset":{"mode":"  DAILY "}}}
-{"func":"retired_reset_policy","out":["session_reset","both"],"out":["session_reset","both"],"case":"sessionres-both","config":{"session_reset":{"mode":"both"}}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-untimed","config":{"session_reset":{"mode":"off"}}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-null-mode","config":{"session_reset":{"mode":null}}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-empty-mode","config":{"session_reset":{"mode":""}}}
-{"func":"retired_reset_policy","out":["gateway.session_reset","idle"],"out":["gateway.session_reset","idle"],"case":"sessionres-gateway-form","config":{"gateway":{"session_reset":{"mode":"idle"}}}}
-{"func":"retired_reset_policy","out":["session_reset","idle"],"out":["session_reset","idle"],"case":"sessionres-top-level-wins","config":{"session_reset":{"mode":"idle"},"gateway":{"session_reset":{"mode":"daily"}}}}
-{"func":"retired_reset_policy","out":["gateway.session_reset","both"],"out":["gateway.session_reset","both"],"case":"sessionres-top-level-untimed-falls-through","config":{"session_reset":{"mode":"never"},"gateway":{"session_reset":{"mode":"both"}}}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-block-is-string","config":{"session_reset":"idle"}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-empty-config","config":{}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-null-config","config":null}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-gateway-scalar","config":{"gateway":"x"}}
-{"func":"retired_reset_policy","out":null,"out":null,"case":"sessionres-mode-number","config":{"session_reset":{"mode":1}}}
-{"func":"format_notice","out":"session_reset.mode: idle is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy`.","out":"session_reset.mode: idle is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy`.","case":"sessionres-notice-top","path":"session_reset","mode":"idle"}
-{"func":"format_notice","out":"gateway.session_reset.mode: daily is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","out":"gateway.session_reset.mode: daily is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-gateway","path":"gateway.session_reset","mode":"daily"}
-{"func":"format_notice","out":".mode:  is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","out":".mode:  is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-empty","path":"","mode":""}
-{"func":"format_notice","out":"None.mode: None is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","out":"None.mode: None is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-null","path":null,"mode":null}
-{"func":"constants","out":{"plugin_name":"hermes-session-reset-policy","timed_modes":["idle","daily","both"]},"out":{"plugin_name":"hermes-session-reset-policy","timed_modes":["idle","daily","both"]},"case":"sessionres-constants"}
+{"func":"retired_reset_policy","out":["session_reset","idle"],"case":"sessionres-idle","config":{"session_reset":{"mode":"idle"}}}
+{"func":"retired_reset_policy","out":["session_reset","daily"],"case":"sessionres-padded-upper","config":{"session_reset":{"mode":"  DAILY "}}}
+{"func":"retired_reset_policy","out":["session_reset","both"],"case":"sessionres-both","config":{"session_reset":{"mode":"both"}}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-untimed","config":{"session_reset":{"mode":"off"}}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-null-mode","config":{"session_reset":{"mode":null}}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-empty-mode","config":{"session_reset":{"mode":""}}}
+{"func":"retired_reset_policy","out":["gateway.session_reset","idle"],"case":"sessionres-gateway-form","config":{"gateway":{"session_reset":{"mode":"idle"}}}}
+{"func":"retired_reset_policy","out":["session_reset","idle"],"case":"sessionres-top-level-wins","config":{"session_reset":{"mode":"idle"},"gateway":{"session_reset":{"mode":"daily"}}}}
+{"func":"retired_reset_policy","out":["gateway.session_reset","both"],"case":"sessionres-top-level-untimed-falls-through","config":{"session_reset":{"mode":"never"},"gateway":{"session_reset":{"mode":"both"}}}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-block-is-string","config":{"session_reset":"idle"}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-empty-config","config":{}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-null-config","config":null}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-gateway-scalar","config":{"gateway":"x"}}
+{"func":"retired_reset_policy","out":null,"case":"sessionres-mode-number","config":{"session_reset":{"mode":1}}}
+{"func":"format_notice","out":"session_reset.mode: idle is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy`.","case":"sessionres-notice-top","path":"session_reset","mode":"idle"}
+{"func":"format_notice","out":"gateway.session_reset.mode: daily is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-gateway","path":"gateway.session_reset","mode":"daily"}
+{"func":"format_notice","out":".mode:  is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-empty","path":"","mode":""}
+{"func":"format_notice","out":"None.mode: None is no longer applied: gateway conversations reset only on /new or /reset. To keep idle/daily resets, run `hermes plugins install hermes-session-reset-policy` (move the block to top-level session_reset first).","case":"sessionres-notice-null","path":null,"mode":null}
+{"func":"constants","out":{"plugin_name":"hermes-session-reset-policy","timed_modes":["idle","daily","both"]},"case":"sessionres-constants"}

@@ -1,31 +1,31 @@
-{"func":"approval_choices","out":["once","session","always","deny"],"out":["once","session","always","deny"],"case":1,"command":"short","allow_permanent":true,"allow_session":true,"smart_denied":false}
-{"func":"approval_choices","out":["once","session","always","deny","view"],"out":["once","session","always","deny","view"],"case":2,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":true,"allow_session":true,"smart_denied":false}
-{"func":"approval_choices","out":["once","deny","view"],"out":["once","deny","view"],"case":3,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":true,"allow_session":true,"smart_denied":true}
-{"func":"approval_choices","out":["once","session","deny"],"out":["once","session","deny"],"case":4,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":false,"allow_session":true,"smart_denied":false}
-{"func":"approval_choices","out":["once","deny"],"out":["once","deny"],"case":5,"command":"x","allow_permanent":false,"allow_session":false,"smart_denied":false}
-{"func":"approval_choices","out":["once","deny"],"out":["once","deny"],"case":6,"command":"x","allow_permanent":true,"allow_session":false,"smart_denied":false}
-{"func":"normalize","out":"once","out":"once","case":7,"raw":"YES","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"once","out":"once","case":8,"raw":" once ","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"cancel","out":"cancel","case":9,"raw":"n","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"cancel","out":"cancel","case":10,"raw":"nevermind","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":null,"out":null,"case":11,"raw":"maybe","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"always","out":"always","case":12,"raw":"2","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"cancel","out":"cancel","case":13,"raw":"3","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":null,"out":null,"case":14,"raw":"","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":null,"out":null,"case":15,"raw":null,"choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
-{"func":"normalize","out":"cancel","out":"cancel","case":16,"raw":"  cancel  ","choices":[["cancel","Cancel",""]]}
-{"func":"opening_phase","out":"url","out":"url","case":17,"target":{"state":"initiated","connect_url":"http://x"}}
-{"func":"opening_phase","out":"failed","out":"failed","case":18,"target":{"state":"failed"}}
-{"func":"opening_phase","out":"waiting","out":"waiting","case":19,"target":{"state":"pending","action":"authorize"}}
-{"func":"opening_phase","out":"form","out":"form","case":20,"target":{"state":"pending"}}
-{"func":"opening_phase","out":"waiting","out":"waiting","case":21,"target":{"state":"initiated","connect_url":""}}
-{"func":"opening_phase","out":"waiting","out":"waiting","case":22,"target":{}}
-{"func":"split_skip","out":["",true],"out":["",true],"case":23,"cmd_text":"/reset now"}
-{"func":"split_skip","out":["My title",true],"out":["My title",true],"case":24,"cmd_text":"/reset --yes My title"}
-{"func":"split_skip","out":["",true],"out":["",true],"case":25,"cmd_text":"/new -y"}
-{"func":"split_skip","out":["My title",false],"out":["My title",false],"case":26,"cmd_text":"/new My title"}
-{"func":"split_skip","out":["hi",true],"out":["hi",true],"case":27,"cmd_text":"  /new   now   hi  "}
-{"func":"split_skip","out":["",false],"out":["",false],"case":28,"cmd_text":""}
-{"func":"split_skip","out":["x",true],"out":["x",true],"case":29,"cmd_text":"/new NOW x"}
-{"func":"connection_fields","out":[{"name":"A","secret":true},{"name":"B"}],"out":[{"name":"A","secret":true},{"name":"B"}],"case":30,"target":{"required_env":[{"name":"A","secret":true},{"name":"B"},"x",null]}}
-{"func":"connection_fields","out":[],"out":[],"case":31,"target":{}}
+{"func":"approval_choices","out":["once","session","always","deny"],"case":1,"command":"short","allow_permanent":true,"allow_session":true,"smart_denied":false}
+{"func":"approval_choices","out":["once","session","always","deny","view"],"case":2,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":true,"allow_session":true,"smart_denied":false}
+{"func":"approval_choices","out":["once","deny","view"],"case":3,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":true,"allow_session":true,"smart_denied":true}
+{"func":"approval_choices","out":["once","session","deny"],"case":4,"command":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","allow_permanent":false,"allow_session":true,"smart_denied":false}
+{"func":"approval_choices","out":["once","deny"],"case":5,"command":"x","allow_permanent":false,"allow_session":false,"smart_denied":false}
+{"func":"approval_choices","out":["once","deny"],"case":6,"command":"x","allow_permanent":true,"allow_session":false,"smart_denied":false}
+{"func":"normalize","out":"once","case":7,"raw":"YES","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"once","case":8,"raw":" once ","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"cancel","case":9,"raw":"n","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"cancel","case":10,"raw":"nevermind","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":null,"case":11,"raw":"maybe","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"always","case":12,"raw":"2","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"cancel","case":13,"raw":"3","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":null,"case":14,"raw":"","choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":null,"case":15,"raw":null,"choices":[["once","Once",""],["session","Session",""],["always","Always",""],["deny","Deny",""],["cancel","Cancel",""]]}
+{"func":"normalize","out":"cancel","case":16,"raw":"  cancel  ","choices":[["cancel","Cancel",""]]}
+{"func":"opening_phase","out":"url","case":17,"target":{"state":"initiated","connect_url":"http://x"}}
+{"func":"opening_phase","out":"failed","case":18,"target":{"state":"failed"}}
+{"func":"opening_phase","out":"waiting","case":19,"target":{"state":"pending","action":"authorize"}}
+{"func":"opening_phase","out":"form","case":20,"target":{"state":"pending"}}
+{"func":"opening_phase","out":"waiting","case":21,"target":{"state":"initiated","connect_url":""}}
+{"func":"opening_phase","out":"waiting","case":22,"target":{}}
+{"func":"split_skip","out":["",true],"case":23,"cmd_text":"/reset now"}
+{"func":"split_skip","out":["My title",true],"case":24,"cmd_text":"/reset --yes My title"}
+{"func":"split_skip","out":["",true],"case":25,"cmd_text":"/new -y"}
+{"func":"split_skip","out":["My title",false],"case":26,"cmd_text":"/new My title"}
+{"func":"split_skip","out":["hi",true],"case":27,"cmd_text":"  /new   now   hi  "}
+{"func":"split_skip","out":["",false],"case":28,"cmd_text":""}
+{"func":"split_skip","out":["x",true],"case":29,"cmd_text":"/new NOW x"}
+{"func":"connection_fields","out":[{"name":"A","secret":true},{"name":"B"}],"case":30,"target":{"required_env":[{"name":"A","secret":true},{"name":"B"},"x",null]}}
+{"func":"connection_fields","out":[],"case":31,"target":{}}

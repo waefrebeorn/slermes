@@ -1,12 +1,12 @@
-{"func":"hook_choice","out":{"handled":true,"reply":"hi"},"out":{"handled":true,"reply":"hi"},"results":[{"action":"handled","reply":"hi"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":null},"out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":"   "}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":"  ok  "},"out":{"handled":true,"reply":"  ok  "},"results":[{"action":"handled","reply":"  ok  "}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":null},"out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":123}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":null},"out":{"handled":true,"reply":null},"results":[{"action":"handled"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":false,"reply":null},"out":{"handled":false,"reply":null},"results":[{"action":"other","reply":"x"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":"a"},"out":{"handled":true,"reply":"a"},"results":[{"action":"handled","reply":"a"},{"action":"handled","reply":"b"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":false,"reply":null},"out":{"handled":false,"reply":null},"results":[],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":false,"reply":null},"out":{"handled":false,"reply":null},"mode":"has_hook_false","results":[{"action":"handled","reply":"x"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":false,"reply":null},"out":{"handled":false,"reply":null},"mode":"hook_error","results":[],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":null},"out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":""},{"action":"handled","reply":"second"}],"session_key":"s1"}
-{"func":"hook_choice","out":{"handled":true,"reply":"done"},"out":{"handled":true,"reply":"done"},"results":["not-a-dict",null,{"action":"handled","reply":"done"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":"hi"},"results":[{"action":"handled","reply":"hi"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":"   "}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":"  ok  "},"results":[{"action":"handled","reply":"  ok  "}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":123}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":null},"results":[{"action":"handled"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":false,"reply":null},"results":[{"action":"other","reply":"x"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":"a"},"results":[{"action":"handled","reply":"a"},{"action":"handled","reply":"b"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":false,"reply":null},"results":[],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":false,"reply":null},"mode":"has_hook_false","results":[{"action":"handled","reply":"x"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":false,"reply":null},"mode":"hook_error","results":[],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":null},"results":[{"action":"handled","reply":""},{"action":"handled","reply":"second"}],"session_key":"s1"}
+{"func":"hook_choice","out":{"handled":true,"reply":"done"},"results":["not-a-dict",null,{"action":"handled","reply":"done"}],"session_key":"s1"}

@@ -1,17 +1,17 @@
-{"func":"probe","out":{"status":"ok","detail":"not initialized"},"out":{"status":"ok","detail":"not initialized"},"exists":false,"case":"no store file"}
-{"func":"probe","out":{"status":"ok","detail":"not initialized"},"out":{"status":"ok","detail":"not initialized"},"case":"missing exists key"}
-{"func":"probe","out":{"status":"ok","detail":"not initialized"},"out":{"status":"ok","detail":"not initialized"},"exists":false,"state":"corrupt","connect":"raise","note":"latched","case":"missing file wins over latch"}
-{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"corrupt","connect":"ok","case":"latched store skips the connection"}
-{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"corrupt","connect":"raise","exc_type":"OperationalError","case":"latch beats the failure"}
-{"func":"probe","out":{"status":"ok","detail":null},"out":{"status":"ok","detail":null},"exists":true,"state":"ok","connect":"ok","case":"healthy read-only probe"}
-{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"ok","connect":"raise","note":"latched","exc_type":"DatabaseError","case":"failure latches as corrupt"}
-{"func":"probe","out":{"status":"degraded","detail":"OperationalError"},"out":{"status":"degraded","detail":"OperationalError"},"exists":true,"state":"ok","connect":"raise","note":"none","exc_type":"OperationalError","case":"failure reports its class"}
-{"func":"probe","out":{"status":"degraded","detail":"DatabaseError"},"out":{"status":"degraded","detail":"DatabaseError"},"exists":true,"state":"ok","connect":"raise","note":"none","case":"failure defaults to DatabaseError class"}
-{"func":"probe","out":{"status":"ok","detail":null},"out":{"status":"ok","detail":null},"exists":true,"connect":"ok","case":"missing state reads ok"}
-{"func":"probe","out":{"status":"ok","detail":null},"out":{"status":"ok","detail":null},"exists":true,"state":5,"connect":"ok","case":"wrong-typed state reads ok"}
-{"func":"probe","out":{"status":"degraded","detail":"OSError"},"out":{"status":"degraded","detail":"OSError"},"exists":true,"state":"ok","connect":"raise","note":true,"exc_type":"OSError","case":"wrong-typed note is not latched"}
-{"func":"health_state","out":"CORRUPT","out":"CORRUPT","state":"corrupt","case":"latched"}
-{"func":"health_state","out":"OK","out":"OK","state":"ok","case":"healthy"}
-{"func":"health_state","out":"OK","out":"OK","case":"missing state"}
-{"func":"health_state","out":"OK","out":"OK","state":"","case":"empty state"}
-{"func":"health_state","out":"OK","out":"OK","state":"CORRUPT","case":"case sensitive"}
+{"func":"probe","out":{"status":"ok","detail":"not initialized"},"exists":false,"case":"no store file"}
+{"func":"probe","out":{"status":"ok","detail":"not initialized"},"case":"missing exists key"}
+{"func":"probe","out":{"status":"ok","detail":"not initialized"},"exists":false,"state":"corrupt","connect":"raise","note":"latched","case":"missing file wins over latch"}
+{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"corrupt","connect":"ok","case":"latched store skips the connection"}
+{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"corrupt","connect":"raise","exc_type":"OperationalError","case":"latch beats the failure"}
+{"func":"probe","out":{"status":"ok","detail":null},"exists":true,"state":"ok","connect":"ok","case":"healthy read-only probe"}
+{"func":"probe","out":{"status":"degraded","detail":"corrupt"},"exists":true,"state":"ok","connect":"raise","note":"latched","exc_type":"DatabaseError","case":"failure latches as corrupt"}
+{"func":"probe","out":{"status":"degraded","detail":"OperationalError"},"exists":true,"state":"ok","connect":"raise","note":"none","exc_type":"OperationalError","case":"failure reports its class"}
+{"func":"probe","out":{"status":"degraded","detail":"DatabaseError"},"exists":true,"state":"ok","connect":"raise","note":"none","case":"failure defaults to DatabaseError class"}
+{"func":"probe","out":{"status":"ok","detail":null},"exists":true,"connect":"ok","case":"missing state reads ok"}
+{"func":"probe","out":{"status":"ok","detail":null},"exists":true,"state":5,"connect":"ok","case":"wrong-typed state reads ok"}
+{"func":"probe","out":{"status":"degraded","detail":"OSError"},"exists":true,"state":"ok","connect":"raise","note":true,"exc_type":"OSError","case":"wrong-typed note is not latched"}
+{"func":"health_state","out":"CORRUPT","state":"corrupt","case":"latched"}
+{"func":"health_state","out":"OK","state":"ok","case":"healthy"}
+{"func":"health_state","out":"OK","case":"missing state"}
+{"func":"health_state","out":"OK","state":"","case":"empty state"}
+{"func":"health_state","out":"OK","state":"CORRUPT","case":"case sensitive"}

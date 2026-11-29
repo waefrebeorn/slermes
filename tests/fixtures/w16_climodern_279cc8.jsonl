@@ -1,24 +1,24 @@
-{"func":"layout_from_config","out":true,"out":true,"display":{}}
-{"func":"layout_from_config","out":false,"out":false,"display":{"cli_layout":"classic"}}
-{"func":"layout_from_config","out":true,"out":true,"display":{"cli_layout":"MODERN"}}
-{"func":"layout_from_config","out":false,"out":false,"display":{"cli_layout":"  classic  "}}
-{"func":"layout_from_config","out":true,"out":true,"display":{"cli_layout":null}}
-{"func":"layout_from_config","out":true,"out":true,"display":{"cli_layout":""}}
-{"func":"layout_from_config","out":true,"out":true,"display":{"cli_layout":"x"}}
-{"func":"layout_from_config","out":true,"out":true,"display":null}
-{"func":"busy_input_mode_from_config","out":"interrupt","out":"interrupt","display":{}}
-{"func":"busy_input_mode_from_config","out":"queue","out":"queue","display":{"busy_input_mode":"queue"}}
-{"func":"busy_input_mode_from_config","out":"queue","out":"queue","display":{"busy_input_mode":" QUEUE "}}
-{"func":"busy_input_mode_from_config","out":"interrupt","out":"interrupt","display":{"busy_input_mode":null}}
-{"func":"busy_input_mode_from_config","out":"interrupt","out":"interrupt","display":{"busy_input_mode":""}}
-{"func":"fg","out":"\u001b[38;2;255;191;0m","out":"\u001b[38;2;255;191;0m","hex_color":"#FFBF00","bold":false}
-{"func":"fg","out":"\u001b[1;38;2;255;191;0m","out":"\u001b[1;38;2;255;191;0m","hex_color":"#FFBF00","bold":true}
-{"func":"fg","out":"\u001b[38;2;255;0;0m","out":"\u001b[38;2;255;0;0m","hex_color":"FF0000","bold":false}
-{"func":"fg","out":"","out":"","hex_color":"zzz","bold":false}
-{"func":"fg","out":"\u001b[1m","out":"\u001b[1m","hex_color":"#GGHHII","bold":true}
-{"func":"fg","out":"","out":"","hex_color":"","bold":false}
-{"func":"fg","out":"\u001b[38;2;1;2;255m","out":"\u001b[38;2;1;2;255m","hex_color":"#0102FF","bold":false}
-{"func":"reasoning_text_line","out":"\u001b[2mhello\u001b[0m","out":"\u001b[2mhello\u001b[0m","line":"hello"}
-{"func":"reasoning_text_line","out":"\u001b[2m\u001b[0m","out":"\u001b[2m\u001b[0m","line":""}
-{"func":"reasoning_text_line","out":"\u001b[2ma\tb\u001b[0m","out":"\u001b[2ma\tb\u001b[0m","line":"a\tb"}
-{"func":"constants","out":{"spin":"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏","rst":"\u001b[0m","bold":"\u001b[1m","dim":"\u001b[2m","red":"\u001b[38;2;239;83;80m","separator_width":40,"reasoning_preview_lines":10},"out":{"spin":"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏","rst":"\u001b[0m","bold":"\u001b[1m","dim":"\u001b[2m","red":"\u001b[38;2;239;83;80m","separator_width":40,"reasoning_preview_lines":10}}
+{"func":"layout_from_config","out":true,"display":{}}
+{"func":"layout_from_config","out":false,"display":{"cli_layout":"classic"}}
+{"func":"layout_from_config","out":true,"display":{"cli_layout":"MODERN"}}
+{"func":"layout_from_config","out":false,"display":{"cli_layout":"  classic  "}}
+{"func":"layout_from_config","out":true,"display":{"cli_layout":null}}
+{"func":"layout_from_config","out":true,"display":{"cli_layout":""}}
+{"func":"layout_from_config","out":true,"display":{"cli_layout":"x"}}
+{"func":"layout_from_config","out":true,"display":null}
+{"func":"busy_input_mode_from_config","out":"interrupt","display":{}}
+{"func":"busy_input_mode_from_config","out":"queue","display":{"busy_input_mode":"queue"}}
+{"func":"busy_input_mode_from_config","out":"queue","display":{"busy_input_mode":" QUEUE "}}
+{"func":"busy_input_mode_from_config","out":"interrupt","display":{"busy_input_mode":null}}
+{"func":"busy_input_mode_from_config","out":"interrupt","display":{"busy_input_mode":""}}
+{"func":"fg","out":"\u001b[38;2;255;191;0m","hex_color":"#FFBF00","bold":false}
+{"func":"fg","out":"\u001b[1;38;2;255;191;0m","hex_color":"#FFBF00","bold":true}
+{"func":"fg","out":"\u001b[38;2;255;0;0m","hex_color":"FF0000","bold":false}
+{"func":"fg","out":"","hex_color":"zzz","bold":false}
+{"func":"fg","out":"\u001b[1m","hex_color":"#GGHHII","bold":true}
+{"func":"fg","out":"","hex_color":"","bold":false}
+{"func":"fg","out":"\u001b[38;2;1;2;255m","hex_color":"#0102FF","bold":false}
+{"func":"reasoning_text_line","out":"\u001b[2mhello\u001b[0m","line":"hello"}
+{"func":"reasoning_text_line","out":"\u001b[2m\u001b[0m","line":""}
+{"func":"reasoning_text_line","out":"\u001b[2ma\tb\u001b[0m","line":"a\tb"}
+{"func":"constants","out":{"spin":"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏","rst":"\u001b[0m","bold":"\u001b[1m","dim":"\u001b[2m","red":"\u001b[38;2;239;83;80m","separator_width":40,"reasoning_preview_lines":10}}

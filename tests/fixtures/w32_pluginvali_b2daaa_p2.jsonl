@@ -1,57 +1,57 @@
-{"func":"render","out":"mgr","out":"mgr","case":"bare-name","chain":{"kind":"name","id":"mgr"}}
-{"func":"render","out":"mgr.hooks","out":"mgr.hooks","case":"public-attr","chain":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"hooks"}}
-{"func":"render","out":"mgr._hooks","out":"mgr._hooks","case":"private-attr","chain":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"_hooks"}}
-{"func":"render","out":"mgr._hooks[...]","out":"mgr._hooks[...]","case":"subscript","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"_hooks"}}}
-{"func":"render","out":"get_plugin_manager()","out":"get_plugin_manager()","case":"call","chain":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}}}
-{"func":"render","out":"get_plugin_manager()._hooks","out":"get_plugin_manager()._hooks","case":"attr-of-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}},"attr":"_hooks"}}
-{"func":"render","out":"m._hooks.append()","out":"m._hooks.append()","case":"call-of-attr","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}}
-{"func":"render","out":"m[...].append","out":"m[...].append","case":"attr-of-subscript","chain":{"kind":"attr","value":{"kind":"sub","value":{"kind":"name","id":"m"}},"attr":"append"}}
-{"func":"render","out":"<core>","out":"<core>","case":"constant","chain":{"kind":"const","value":"hermes_cli"}}
-{"func":"render","out":"<core>","out":"<core>","case":"binop","chain":{"kind":"binop"}}
-{"func":"render","out":"sys.modules[...]","out":"sys.modules[...]","case":"sys-modules-item","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"}}}
-{"func":"dotted","out":"x","out":"x","case":"name","chain":{"kind":"name","id":"x"}}
-{"func":"dotted","out":"m.x","out":"m.x","case":"two-segments","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"x"}}
-{"func":"dotted","out":"sys.modules.get","out":"sys.modules.get","case":"three-segments","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"},"attr":"get"}}
-{"func":"dotted","out":"","out":"","case":"subscript-stops","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"x"}}}
-{"func":"dotted","out":"","out":"","case":"call-stops","chain":{"kind":"call","func":{"kind":"name","id":"f"}}}
-{"func":"dotted","out":"x","out":"x","case":"attr-of-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"f"}},"attr":"x"}}
-{"func":"dotted","out":"x","out":"x","case":"attr-of-subscript","chain":{"kind":"attr","value":{"kind":"sub","value":{"kind":"name","id":"m"}},"attr":"x"}}
-{"func":"dotted","out":"x","out":"x","case":"attr-of-constant","chain":{"kind":"attr","value":{"kind":"const","value":0},"attr":"x"}}
-{"func":"dotted","out":"","out":"","case":"constant","chain":{"kind":"const","value":0}}
-{"func":"has_private_segment","out":true,"out":true,"case":"private-attr","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"}}
-{"func":"has_private_segment","out":false,"out":false,"case":"public-attr","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"hooks"}}
-{"func":"has_private_segment","out":true,"out":true,"case":"private-after-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}},"attr":"_hooks"}}
-{"func":"has_private_segment","out":true,"out":true,"case":"dunder-dict","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"__dict__"}}
-{"func":"has_private_segment","out":true,"out":true,"case":"private-under-subscript","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_middleware"}}}
-{"func":"has_private_segment","out":false,"out":false,"case":"public-call","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"public"}}}
-{"func":"has_private_segment","out":true,"out":true,"case":"private-then-mutator","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}
-{"func":"has_private_segment","out":false,"out":false,"case":"sys-modules","chain":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"}}
-{"func":"has_private_segment","out":true,"out":true,"case":"private-call-func","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_reset"}}}
-{"func":"has_mutator_call","out":false,"out":false,"case":"append-attr","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}
-{"func":"has_mutator_call","out":true,"out":true,"case":"clear-call","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"clear"}}}
-{"func":"has_mutator_call","out":true,"out":true,"case":"setdefault-then-append","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"setdefault"}},"attr":"append"}}}
-{"func":"has_mutator_call","out":false,"out":false,"case":"plain-get","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"get"}}}
-{"func":"has_mutator_call","out":false,"out":false,"case":"slice-target","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"}}}
-{"func":"has_mutator_call","out":false,"out":false,"case":"pop-not-called","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"pop"}}
-{"func":"has_mutator_call","out":false,"out":false,"case":"registry-add","chain":{"kind":"attr","value":{"kind":"name","id":"registry"},"attr":"add"}}
-{"func":"func_key","out":"patch_attr","out":"patch_attr","case":"alias-hit","dotted":"obj.bind","aliases":{"bind":"patch_attr"}}
-{"func":"func_key","out":"set","out":"set","case":"no-alias","dotted":"set","aliases":{}}
-{"func":"func_key","out":"zz","out":"zz","case":"last-segment","dotted":"a.b.c","aliases":{"c":"zz"}}
-{"func":"func_key","out":"empty","out":"empty","case":"empty-dotted","dotted":"","aliases":{"":"empty"}}
-{"func":"func_key","out":"server","out":"server","case":"alias-other-name","dotted":"pkg.serve","aliases":{"serve":"server","bind":"x"}}
-{"func":"func_key","out":"patch","out":"patch","case":"head-alias-ignored","dotted":"helper.patch","aliases":{"helper":"other"}}
-{"func":"helper_indices","out":[0],"out":[0],"case":"table-hit","table":{"patch":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"p"},"attr":"patch"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[],"out":[],"case":"list-display-receiver","table":{"append":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"list"},"attr":"append"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[],"out":[],"case":"ctor-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"set"}},"attr":"add"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[],"out":[],"case":"container-name-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"seen"},"attr":"add"}},"aliases":{},"containers":["seen"]}
-{"func":"helper_indices","out":[0],"out":[0],"case":"other-name-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"other"},"attr":"add"}},"aliases":{},"containers":["seen"]}
-{"func":"helper_indices","out":[1],"out":[1],"case":"alias-resolves-helper","table":{"patch_attr":[1]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"p"},"attr":"patch"}},"aliases":{"patch":"patch_attr"},"containers":[]}
-{"func":"helper_indices","out":[],"out":[],"case":"unknown-name","table":{"patch":[0]},"call":{"kind":"call","func":{"kind":"name","id":"unknown"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[0,1,2],"out":[0,1,2],"case":"unsorted-table","table":{"patch":[2,0,1,1]},"call":{"kind":"call","func":{"kind":"name","id":"patch"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[],"out":[],"case":"empty-table","table":{},"call":{"kind":"call","func":{"kind":"name","id":"patch"}},"aliases":{},"containers":[]}
-{"func":"helper_indices","out":[1],"out":[1],"case":"rebound-ctor-not-exempt","table":{"add":[1]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"set"}},"attr":"add"}},"aliases":{},"containers":[],"rebound":["set"]}
-{"func":"report","out":{"label":"no core override","ok":true,"detail":"no runtime rebinds of Hermes core"},"out":{"label":"no core override","ok":true,"detail":"no runtime rebinds of Hermes core"},"case":"clean","hits":[]}
-{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): AIAgent._replace_primary_openai_client (__init__.py:12)"},"out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): AIAgent._replace_primary_openai_client (__init__.py:12)"},"case":"one-hit","hits":["AIAgent._replace_primary_openai_client (__init__.py:12)"]}
-{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8)"},"out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8)"},"case":"eight-hits","hits":["h1 (__init__.py:1)","h2 (__init__.py:2)","h3 (__init__.py:3)","h4 (__init__.py:4)","h5 (__init__.py:5)","h6 (__init__.py:6)","h7 (__init__.py:7)","h8 (__init__.py:8)"]}
-{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8) (+1 more)"},"out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8) (+1 more)"},"case":"nine-hits","hits":["h1 (__init__.py:1)","h2 (__init__.py:2)","h3 (__init__.py:3)","h4 (__init__.py:4)","h5 (__init__.py:5)","h6 (__init__.py:6)","h7 (__init__.py:7)","h8 (__init__.py:8)","h9 (__init__.py:9)"]}
-{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (a.py:1); h2 (a.py:2); h3 (a.py:3); h4 (a.py:4); h5 (a.py:5); h6 (a.py:6); h7 (a.py:7); h8 (a.py:8) (+4 more)"},"out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (a.py:1); h2 (a.py:2); h3 (a.py:3); h4 (a.py:4); h5 (a.py:5); h6 (a.py:6); h7 (a.py:7); h8 (a.py:8) (+4 more)"},"case":"twelve-hits","hits":["h1 (a.py:1)","h2 (a.py:2)","h3 (a.py:3)","h4 (a.py:4)","h5 (a.py:5)","h6 (a.py:6)","h7 (a.py:7)","h8 (a.py:8)","h9 (a.py:9)","h10 (a.py:10)","h11 (a.py:11)","h12 (a.py:12)"]}
+{"func":"render","out":"mgr","case":"bare-name","chain":{"kind":"name","id":"mgr"}}
+{"func":"render","out":"mgr.hooks","case":"public-attr","chain":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"hooks"}}
+{"func":"render","out":"mgr._hooks","case":"private-attr","chain":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"_hooks"}}
+{"func":"render","out":"mgr._hooks[...]","case":"subscript","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"mgr"},"attr":"_hooks"}}}
+{"func":"render","out":"get_plugin_manager()","case":"call","chain":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}}}
+{"func":"render","out":"get_plugin_manager()._hooks","case":"attr-of-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}},"attr":"_hooks"}}
+{"func":"render","out":"m._hooks.append()","case":"call-of-attr","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}}
+{"func":"render","out":"m[...].append","case":"attr-of-subscript","chain":{"kind":"attr","value":{"kind":"sub","value":{"kind":"name","id":"m"}},"attr":"append"}}
+{"func":"render","out":"<core>","case":"constant","chain":{"kind":"const","value":"hermes_cli"}}
+{"func":"render","out":"<core>","case":"binop","chain":{"kind":"binop"}}
+{"func":"render","out":"sys.modules[...]","case":"sys-modules-item","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"}}}
+{"func":"dotted","out":"x","case":"name","chain":{"kind":"name","id":"x"}}
+{"func":"dotted","out":"m.x","case":"two-segments","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"x"}}
+{"func":"dotted","out":"sys.modules.get","case":"three-segments","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"},"attr":"get"}}
+{"func":"dotted","out":"","case":"subscript-stops","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"x"}}}
+{"func":"dotted","out":"","case":"call-stops","chain":{"kind":"call","func":{"kind":"name","id":"f"}}}
+{"func":"dotted","out":"x","case":"attr-of-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"f"}},"attr":"x"}}
+{"func":"dotted","out":"x","case":"attr-of-subscript","chain":{"kind":"attr","value":{"kind":"sub","value":{"kind":"name","id":"m"}},"attr":"x"}}
+{"func":"dotted","out":"x","case":"attr-of-constant","chain":{"kind":"attr","value":{"kind":"const","value":0},"attr":"x"}}
+{"func":"dotted","out":"","case":"constant","chain":{"kind":"const","value":0}}
+{"func":"has_private_segment","out":true,"case":"private-attr","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"}}
+{"func":"has_private_segment","out":false,"case":"public-attr","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"hooks"}}
+{"func":"has_private_segment","out":true,"case":"private-after-call","chain":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"get_plugin_manager"}},"attr":"_hooks"}}
+{"func":"has_private_segment","out":true,"case":"dunder-dict","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"__dict__"}}
+{"func":"has_private_segment","out":true,"case":"private-under-subscript","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_middleware"}}}
+{"func":"has_private_segment","out":false,"case":"public-call","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"public"}}}
+{"func":"has_private_segment","out":true,"case":"private-then-mutator","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}
+{"func":"has_private_segment","out":false,"case":"sys-modules","chain":{"kind":"attr","value":{"kind":"name","id":"sys"},"attr":"modules"}}
+{"func":"has_private_segment","out":true,"case":"private-call-func","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_reset"}}}
+{"func":"has_mutator_call","out":false,"case":"append-attr","chain":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"append"}}
+{"func":"has_mutator_call","out":true,"case":"clear-call","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"clear"}}}
+{"func":"has_mutator_call","out":true,"case":"setdefault-then-append","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"attr","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"},"attr":"setdefault"}},"attr":"append"}}}
+{"func":"has_mutator_call","out":false,"case":"plain-get","chain":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"get"}}}
+{"func":"has_mutator_call","out":false,"case":"slice-target","chain":{"kind":"sub","value":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"_hooks"}}}
+{"func":"has_mutator_call","out":false,"case":"pop-not-called","chain":{"kind":"attr","value":{"kind":"name","id":"m"},"attr":"pop"}}
+{"func":"has_mutator_call","out":false,"case":"registry-add","chain":{"kind":"attr","value":{"kind":"name","id":"registry"},"attr":"add"}}
+{"func":"func_key","out":"patch_attr","case":"alias-hit","dotted":"obj.bind","aliases":{"bind":"patch_attr"}}
+{"func":"func_key","out":"set","case":"no-alias","dotted":"set","aliases":{}}
+{"func":"func_key","out":"zz","case":"last-segment","dotted":"a.b.c","aliases":{"c":"zz"}}
+{"func":"func_key","out":"empty","case":"empty-dotted","dotted":"","aliases":{"":"empty"}}
+{"func":"func_key","out":"server","case":"alias-other-name","dotted":"pkg.serve","aliases":{"serve":"server","bind":"x"}}
+{"func":"func_key","out":"patch","case":"head-alias-ignored","dotted":"helper.patch","aliases":{"helper":"other"}}
+{"func":"helper_indices","out":[0],"case":"table-hit","table":{"patch":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"p"},"attr":"patch"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[],"case":"list-display-receiver","table":{"append":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"list"},"attr":"append"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[],"case":"ctor-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"set"}},"attr":"add"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[],"case":"container-name-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"seen"},"attr":"add"}},"aliases":{},"containers":["seen"]}
+{"func":"helper_indices","out":[0],"case":"other-name-receiver","table":{"add":[0]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"other"},"attr":"add"}},"aliases":{},"containers":["seen"]}
+{"func":"helper_indices","out":[1],"case":"alias-resolves-helper","table":{"patch_attr":[1]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"name","id":"p"},"attr":"patch"}},"aliases":{"patch":"patch_attr"},"containers":[]}
+{"func":"helper_indices","out":[],"case":"unknown-name","table":{"patch":[0]},"call":{"kind":"call","func":{"kind":"name","id":"unknown"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[0,1,2],"case":"unsorted-table","table":{"patch":[2,0,1,1]},"call":{"kind":"call","func":{"kind":"name","id":"patch"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[],"case":"empty-table","table":{},"call":{"kind":"call","func":{"kind":"name","id":"patch"}},"aliases":{},"containers":[]}
+{"func":"helper_indices","out":[1],"case":"rebound-ctor-not-exempt","table":{"add":[1]},"call":{"kind":"call","func":{"kind":"attr","value":{"kind":"call","func":{"kind":"name","id":"set"}},"attr":"add"}},"aliases":{},"containers":[],"rebound":["set"]}
+{"func":"report","out":{"label":"no core override","ok":true,"detail":"no runtime rebinds of Hermes core"},"case":"clean","hits":[]}
+{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): AIAgent._replace_primary_openai_client (__init__.py:12)"},"case":"one-hit","hits":["AIAgent._replace_primary_openai_client (__init__.py:12)"]}
+{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8)"},"case":"eight-hits","hits":["h1 (__init__.py:1)","h2 (__init__.py:2)","h3 (__init__.py:3)","h4 (__init__.py:4)","h5 (__init__.py:5)","h6 (__init__.py:6)","h7 (__init__.py:7)","h8 (__init__.py:8)"]}
+{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (__init__.py:1); h2 (__init__.py:2); h3 (__init__.py:3); h4 (__init__.py:4); h5 (__init__.py:5); h6 (__init__.py:6); h7 (__init__.py:7); h8 (__init__.py:8) (+1 more)"},"case":"nine-hits","hits":["h1 (__init__.py:1)","h2 (__init__.py:2)","h3 (__init__.py:3)","h4 (__init__.py:4)","h5 (__init__.py:5)","h6 (__init__.py:6)","h7 (__init__.py:7)","h8 (__init__.py:8)","h9 (__init__.py:9)"]}
+{"func":"report","out":{"label":"no core override","ok":false,"detail":"rebinds Hermes core at runtime (use a public hook, middleware or provider profile): h1 (a.py:1); h2 (a.py:2); h3 (a.py:3); h4 (a.py:4); h5 (a.py:5); h6 (a.py:6); h7 (a.py:7); h8 (a.py:8) (+4 more)"},"case":"twelve-hits","hits":["h1 (a.py:1)","h2 (a.py:2)","h3 (a.py:3)","h4 (a.py:4)","h5 (a.py:5)","h6 (a.py:6)","h7 (a.py:7)","h8 (a.py:8)","h9 (a.py:9)","h10 (a.py:10)","h11 (a.py:11)","h12 (a.py:12)"]}

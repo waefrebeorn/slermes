@@ -41,6 +41,17 @@ static int parse_number(const json_t *v, int is_float, double *out) {
         const char *p = v->str_val ? v->str_val : "";
         while (*p && isspace((unsigned char)*p)) p++;
         if (!*p) return 0;
+        if (!is_float) {
+            /* int("...") only accepts an INTEGER literal: int("3.5") and int("1e3") both raise ValueError, so the
+             * caller's except-path returns `zero`. strtod happily parsed "3.5" as 3.5 and truncated it to 3, which
+             * answered 3 where Python answers 0 (case "invalid int falls back to zero"). */
+            const char *q = p;
+            if (*q == '+' || *q == '-') q++;
+            if (!isdigit((unsigned char)*q)) return 0;
+            while (isdigit((unsigned char)*q)) q++;
+            while (*q && isspace((unsigned char)*q)) q++;
+            if (*q != '\0') return 0;
+        }
         errno = 0;
         char *end = NULL;
         double d = strtod(p, &end);

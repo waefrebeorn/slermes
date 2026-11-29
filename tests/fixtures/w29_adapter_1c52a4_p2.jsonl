@@ -1,44 +1,44 @@
-{"func":"mentions_bot","out":true,"out":true,"case":"fallback-at-tag","entities":[],"text":"hi <at>Hermes</at> what's up","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":false,"out":false,"case":"fallback-no-tag","entities":[],"text":"hi there","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":true,"out":true,"case":"entity-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}}],"text":"","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":false,"out":false,"case":"entity-other-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}}],"text":"","bot_ids":["28:other"]}
-{"func":"mentions_bot","out":false,"out":false,"case":"entity-user-tag-ignored","entities":[{"type":"mention","mentioned":{"id":"29:user"}}],"text":"<at>x</at>","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":true,"out":true,"case":"non-mention-entity","entities":[{"type":"messageReaction"}],"text":"<at>","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":false,"out":false,"case":"mention-without-id","entities":[{"type":"mention"}],"text":"","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":true,"out":true,"case":"empty-id-in-bot-ids","entities":[{"type":"mention"}],"text":"","bot_ids":["28:bot",""]}
-{"func":"mentions_bot","out":true,"out":true,"case":"two-mentions-first-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}},{"type":"mention","mentioned":{"id":"29:x"}}],"text":"","bot_ids":["28:bot"]}
-{"func":"mentions_bot","out":true,"out":true,"case":"null-entities","entities":null,"text":"<at>H</at>","bot_ids":[]}
-{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nrm -rf /tmp/x\n```","wrap":true},{"text":"Reason: user asked","wrap":true,"isSubtle":true}],"out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nrm -rf /tmp/x\n```","wrap":true},{"text":"Reason: user asked","wrap":true,"isSubtle":true}],"case":"cmd-and-desc","cmd":"rm -rf /tmp/x","desc":"user asked","always":false,"header":"Approval required","reason_label":"Reason"}
-{"func":"approval_body","out":[],"out":[],"case":"both-empty","cmd":"","desc":"","always":false,"header":"Approval required","reason_label":"Reason"}
-{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\n\n```","wrap":true},{"text":"Reason: ","wrap":true,"isSubtle":true}],"out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\n\n```","wrap":true},{"text":"Reason: ","wrap":true,"isSubtle":true}],"case":"always-empty","cmd":"","desc":"","always":true,"header":"Approval required","reason_label":"Reason"}
-{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nls -la\n```","wrap":true}],"out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nls -la\n```","wrap":true}],"case":"cmd-only","cmd":"ls -la","desc":"","always":false,"header":"Approval required","reason_label":"Reason"}
-{"func":"approval_body","out":[{"text":"Reason: why","wrap":true,"isSubtle":true}],"out":[{"text":"Reason: why","wrap":true,"isSubtle":true}],"case":"desc-only","cmd":"","desc":"why","always":false,"header":"Approval required","reason_label":"Reason"}
-{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\necho \"hi\"\nline2\n```","wrap":true},{"text":"Reason: multi\nline","wrap":true,"isSubtle":true}],"out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\necho \"hi\"\nline2\n```","wrap":true},{"text":"Reason: multi\nline","wrap":true,"isSubtle":true}],"case":"multiline","cmd":"echo \"hi\"\nline2","desc":"multi\nline","always":false,"header":"Approval required","reason_label":"Reason"}
-{"func":"media_type","out":"photo","out":"photo","case":"image","kinds":["image"]}
-{"func":"media_type","out":"video","out":"video","case":"video-beats-audio","kinds":["audio","video"]}
-{"func":"media_type","out":"audio","out":"audio","case":"audio","kinds":["audio"]}
-{"func":"media_type","out":"text","out":"text","case":"none","kinds":[]}
-{"func":"media_type","out":"document","out":"document","case":"document-beats-image","kinds":["document","image"]}
-{"func":"media_type","out":"document","out":"document","case":"document-last","kinds":["video","document"]}
-{"func":"media_type","out":"text","out":"text","case":"unknown-kind","kinds":["sticker"]}
-{"func":"attachment_skip","out":true,"out":true,"case":"html-no-url","content_type":"text/html","content_url":null}
-{"func":"attachment_skip","out":false,"out":false,"case":"html-with-url","content_type":"text/html","content_url":"https://example.com/body.html"}
-{"func":"attachment_skip","out":true,"out":true,"case":"plain-no-url","content_type":"text/plain","content_url":null}
-{"func":"attachment_skip","out":true,"out":true,"case":"card-adaptive","content_type":"application/vnd.microsoft.card.adaptive","content_url":null}
-{"func":"attachment_skip","out":true,"out":true,"case":"card-hero-with-url","content_type":"application/vnd.microsoft.card.hero","content_url":"https://smba.trafficmanager.net/x"}
-{"func":"attachment_skip","out":false,"out":false,"case":"image-url","content_type":"image/png","content_url":"https://example.com/a.png"}
-{"func":"attachment_skip","out":false,"out":false,"case":"pdf-bf-url","content_type":"application/pdf","content_url":"https://smba.trafficmanager.net/f"}
-{"func":"attachment_skip","out":true,"out":true,"case":"uppercase-text-html","content_type":"TEXT/HTML","content_url":null}
-{"func":"document_filename","out":"report.pdf","out":"report.pdf","content_type":"application/vnd.microsoft.teams.file.download.info","case":"named","name":"report.pdf","content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":".pdf"}}
-{"func":"document_filename","out":"document.docx","out":"document.docx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"fileType-dot","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":".docx"}}
-{"func":"document_filename","out":"document.pptx","out":"document.pptx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"file_type-underscore","name":"","content":{"downloadUrl":"https://smba.trafficmanager.net/f","file_type":"pptx"}}
-{"func":"document_filename","out":"document","out":"document","content_type":"application/vnd.microsoft.teams.file.download.info","case":"no-type","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f"}}
-{"func":"document_filename","out":"document.pdf","out":"document.pdf","content_type":"application/vnd.microsoft.teams.file.download.info","case":"double-dot","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":"..pdf"}}
-{"func":"document_filename","out":"document.xlsx","out":"document.xlsx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"blank-fileType-fallback","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":"","file_type":".xlsx"}}
-{"func":"threaded_reply","out":true,"out":true,"case":"digits","reply_to":"123"}
-{"func":"threaded_reply","out":false,"out":false,"case":"zero","reply_to":"0"}
-{"func":"threaded_reply","out":false,"out":false,"case":"empty","reply_to":""}
-{"func":"threaded_reply","out":false,"out":false,"case":"null","reply_to":null}
-{"func":"threaded_reply","out":false,"out":false,"case":"trailing-letter","reply_to":"12a"}
-{"func":"threaded_reply","out":false,"out":false,"case":"leading-space","reply_to":" 12"}
-{"func":"threaded_reply","out":true,"out":true,"case":"leading-zeros","reply_to":"0042"}
+{"func":"mentions_bot","out":true,"case":"fallback-at-tag","entities":[],"text":"hi <at>Hermes</at> what's up","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":false,"case":"fallback-no-tag","entities":[],"text":"hi there","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":true,"case":"entity-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}}],"text":"","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":false,"case":"entity-other-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}}],"text":"","bot_ids":["28:other"]}
+{"func":"mentions_bot","out":false,"case":"entity-user-tag-ignored","entities":[{"type":"mention","mentioned":{"id":"29:user"}}],"text":"<at>x</at>","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":true,"case":"non-mention-entity","entities":[{"type":"messageReaction"}],"text":"<at>","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":false,"case":"mention-without-id","entities":[{"type":"mention"}],"text":"","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":true,"case":"empty-id-in-bot-ids","entities":[{"type":"mention"}],"text":"","bot_ids":["28:bot",""]}
+{"func":"mentions_bot","out":true,"case":"two-mentions-first-bot","entities":[{"type":"mention","mentioned":{"id":"28:bot"}},{"type":"mention","mentioned":{"id":"29:x"}}],"text":"","bot_ids":["28:bot"]}
+{"func":"mentions_bot","out":true,"case":"null-entities","entities":null,"text":"<at>H</at>","bot_ids":[]}
+{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nrm -rf /tmp/x\n```","wrap":true},{"text":"Reason: user asked","wrap":true,"isSubtle":true}],"case":"cmd-and-desc","cmd":"rm -rf /tmp/x","desc":"user asked","always":false,"header":"Approval required","reason_label":"Reason"}
+{"func":"approval_body","out":[],"case":"both-empty","cmd":"","desc":"","always":false,"header":"Approval required","reason_label":"Reason"}
+{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\n\n```","wrap":true},{"text":"Reason: ","wrap":true,"isSubtle":true}],"case":"always-empty","cmd":"","desc":"","always":true,"header":"Approval required","reason_label":"Reason"}
+{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\nls -la\n```","wrap":true}],"case":"cmd-only","cmd":"ls -la","desc":"","always":false,"header":"Approval required","reason_label":"Reason"}
+{"func":"approval_body","out":[{"text":"Reason: why","wrap":true,"isSubtle":true}],"case":"desc-only","cmd":"","desc":"why","always":false,"header":"Approval required","reason_label":"Reason"}
+{"func":"approval_body","out":[{"text":"⚠️ Approval required","wrap":true,"weight":"Bolder"},{"text":"```\necho \"hi\"\nline2\n```","wrap":true},{"text":"Reason: multi\nline","wrap":true,"isSubtle":true}],"case":"multiline","cmd":"echo \"hi\"\nline2","desc":"multi\nline","always":false,"header":"Approval required","reason_label":"Reason"}
+{"func":"media_type","out":"photo","case":"image","kinds":["image"]}
+{"func":"media_type","out":"video","case":"video-beats-audio","kinds":["audio","video"]}
+{"func":"media_type","out":"audio","case":"audio","kinds":["audio"]}
+{"func":"media_type","out":"text","case":"none","kinds":[]}
+{"func":"media_type","out":"document","case":"document-beats-image","kinds":["document","image"]}
+{"func":"media_type","out":"document","case":"document-last","kinds":["video","document"]}
+{"func":"media_type","out":"text","case":"unknown-kind","kinds":["sticker"]}
+{"func":"attachment_skip","out":true,"case":"html-no-url","content_type":"text/html","content_url":null}
+{"func":"attachment_skip","out":false,"case":"html-with-url","content_type":"text/html","content_url":"https://example.com/body.html"}
+{"func":"attachment_skip","out":true,"case":"plain-no-url","content_type":"text/plain","content_url":null}
+{"func":"attachment_skip","out":true,"case":"card-adaptive","content_type":"application/vnd.microsoft.card.adaptive","content_url":null}
+{"func":"attachment_skip","out":true,"case":"card-hero-with-url","content_type":"application/vnd.microsoft.card.hero","content_url":"https://smba.trafficmanager.net/x"}
+{"func":"attachment_skip","out":false,"case":"image-url","content_type":"image/png","content_url":"https://example.com/a.png"}
+{"func":"attachment_skip","out":false,"case":"pdf-bf-url","content_type":"application/pdf","content_url":"https://smba.trafficmanager.net/f"}
+{"func":"attachment_skip","out":true,"case":"uppercase-text-html","content_type":"TEXT/HTML","content_url":null}
+{"func":"document_filename","out":"report.pdf","content_type":"application/vnd.microsoft.teams.file.download.info","case":"named","name":"report.pdf","content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":".pdf"}}
+{"func":"document_filename","out":"document.docx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"fileType-dot","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":".docx"}}
+{"func":"document_filename","out":"document.pptx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"file_type-underscore","name":"","content":{"downloadUrl":"https://smba.trafficmanager.net/f","file_type":"pptx"}}
+{"func":"document_filename","out":"document","content_type":"application/vnd.microsoft.teams.file.download.info","case":"no-type","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f"}}
+{"func":"document_filename","out":"document.pdf","content_type":"application/vnd.microsoft.teams.file.download.info","case":"double-dot","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":"..pdf"}}
+{"func":"document_filename","out":"document.xlsx","content_type":"application/vnd.microsoft.teams.file.download.info","case":"blank-fileType-fallback","name":null,"content":{"downloadUrl":"https://smba.trafficmanager.net/f","fileType":"","file_type":".xlsx"}}
+{"func":"threaded_reply","out":true,"case":"digits","reply_to":"123"}
+{"func":"threaded_reply","out":false,"case":"zero","reply_to":"0"}
+{"func":"threaded_reply","out":false,"case":"empty","reply_to":""}
+{"func":"threaded_reply","out":false,"case":"null","reply_to":null}
+{"func":"threaded_reply","out":false,"case":"trailing-letter","reply_to":"12a"}
+{"func":"threaded_reply","out":false,"case":"leading-space","reply_to":" 12"}
+{"func":"threaded_reply","out":true,"case":"leading-zeros","reply_to":"0042"}

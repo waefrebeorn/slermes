@@ -1,10 +1,10 @@
-{"func":"is_benign","out":true,"out":true,"case":"reset_cb","exc_kind":"ConnectionResetError","callback":"<bound method _call_connection_lost of <Transport>>"}
-{"func":"is_benign","out":true,"out":true,"case":"aborted_handle","exc_kind":"ConnectionAbortedError","handle":"<Handle _call_connection_lost()>"}
-{"func":"is_benign","out":true,"out":true,"case":"brokenpipe_cb","exc_kind":"BrokenPipeError","callback":"<function _call_connection_lost at 0x1>"}
-{"func":"is_benign","out":false,"out":false,"case":"wrong_exc","exc_kind":"ValueError","callback":"<function _call_connection_lost>"}
-{"func":"is_benign","out":false,"out":false,"case":"no_marker","exc_kind":"ConnectionResetError","callback":"<function other_cb>"}
-{"func":"is_benign","out":false,"out":false,"case":"no_cb_handle","exc_kind":"ConnectionResetError"}
-{"func":"is_benign","out":false,"out":false,"case":"none_exc","exc_kind":"none","callback":"<function _call_connection_lost>"}
-{"func":"is_benign","out":true,"out":true,"case":"handle_only","exc_kind":"BrokenPipeError","handle":"<Task _call_connection_lost done>"}
-{"func":"is_benign","out":false,"out":false,"case":"connection_error_not_benign","exc_kind":"ConnectionError","callback":"<function _call_connection_lost>"}
-{"func":"is_benign","out":false,"out":false,"case":"oserror_not_benign","exc_kind":"OSError","handle":"<Handle _call_connection_lost>"}
+{"func":"is_benign","out":true,"case":"reset_cb","exc_kind":"ConnectionResetError","callback":"<bound method _call_connection_lost of <Transport>>"}
+{"func":"is_benign","out":true,"case":"aborted_handle","exc_kind":"ConnectionAbortedError","handle":"<Handle _call_connection_lost()>"}
+{"func":"is_benign","out":true,"case":"brokenpipe_cb","exc_kind":"BrokenPipeError","callback":"<function _call_connection_lost at 0x1>"}
+{"func":"is_benign","out":false,"case":"wrong_exc","exc_kind":"ValueError","callback":"<function _call_connection_lost>"}
+{"func":"is_benign","out":false,"case":"no_marker","exc_kind":"ConnectionResetError","callback":"<function other_cb>"}
+{"func":"is_benign","out":false,"case":"no_cb_handle","exc_kind":"ConnectionResetError"}
+{"func":"is_benign","out":false,"case":"none_exc","exc_kind":"none","callback":"<function _call_connection_lost>"}
+{"func":"is_benign","out":true,"case":"handle_only","exc_kind":"BrokenPipeError","handle":"<Task _call_connection_lost done>"}
+{"func":"is_benign","out":false,"case":"connection_error_not_benign","exc_kind":"ConnectionError","callback":"<function _call_connection_lost>"}
+{"func":"is_benign","out":false,"case":"oserror_not_benign","exc_kind":"OSError","handle":"<Handle _call_connection_lost>"}

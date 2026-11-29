@@ -1,21 +1,21 @@
-{"func":"identities","out":[["heartbeat","p1","e1"],["completion","p1"]],"out":[["heartbeat","p1","e1"],["completion","p1"]],"case":"id1","raws":["[\"heartbeat\",\"p1\",\"e1\"]","[\"completion\",\"p1\"]"]}
-{"func":"identities","out":[],"out":[],"case":"id2","raws":["not json","[]","{\"a\":1}"]}
-{"func":"identities","out":[],"out":[],"case":"id3","raws":[]}
-{"func":"identities","out":[[1,2,3]],"out":[[1,2,3]],"case":"id4","raws":[null,42,"[1,2,3]"]}
-{"func":"queued_tick","out":true,"out":true,"case":"qt1","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
-{"func":"queued_tick","out":false,"out":false,"case":"qt2","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p2\",\"e1\"]"},"process":"p1","route":"key1"}
-{"func":"queued_tick","out":false,"out":false,"case":"qt3","row":{"status":"settled","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
-{"func":"queued_tick","out":false,"out":false,"case":"qt4","row":{"status":"queued","principal_id":"automation:other","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
-{"func":"queued_tick","out":false,"out":false,"case":"qt5","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\"]"},"process":"p1","route":"key1"}
-{"func":"queued_tick","out":false,"out":false,"case":"qt6","row":{"status":"queued","principal_id":"automation:key1","request_id":"bad"},"process":"p1","route":"key1"}
-{"func":"notification","out":{},"out":{},"case":"nm1","metadata":{}}
-{"func":"notification","out":{"notification_category":"diagnostic"},"out":{"notification_category":"diagnostic"},"case":"nm2","metadata":{"notification_category":"diagnostic"}}
-{"func":"notification","out":{},"out":{},"case":"nm3","metadata":{"notification_category":"result"}}
-{"func":"notification","out":{"error":"invalid_params"},"out":{"error":"invalid_params"},"case":"nm4","metadata":{"notification_category":"weird"}}
-{"func":"notification","out":{"error":"invalid_params"},"out":{"error":"invalid_params"},"case":"nm5","metadata":{"notification_category":null}}
-{"func":"admission_display","out":{"display_kind":"result","display_text":"  done  ","text":"hello"},"out":{"display_kind":"result","display_text":"  done  ","text":"hello"},"case":"ad1","payload":{"local_automation_v1":{"display_kind":"result","display_text":"  done  ","identity":"i1"},"text":"hello"}}
-{"func":"admission_display","out":{},"out":{},"case":"ad2","payload":{"local_automation_v1":{"display_kind":"result","display_text":"   ","identity":"i1"},"text":"hello"}}
-{"func":"admission_display","out":{"display_kind":"error","display_text":"failed","text":"oops","notification_category":"diagnostic"},"out":{"display_kind":"error","display_text":"failed","text":"oops","notification_category":"diagnostic"},"case":"ad3","payload":{"native_text_v1":{"automation":{"display_kind":"error","display_text":"failed","notification_category":"diagnostic"}},"text":"oops"}}
-{"func":"admission_display","out":{},"out":{},"case":"ad4","payload":{}}
-{"func":"admission_display","out":{},"out":{},"case":"ad5","payload":{"local_automation_v1":{},"text":"x"}}
-{"func":"admission_display","out":{"display_kind":"result","display_text":"ok","text":""},"out":{"display_kind":"result","display_text":"ok","text":""},"case":"ad6","payload":{"local_automation_v1":{"display_kind":"result","display_text":"ok"},"text":null}}
+{"func":"identities","out":[["heartbeat","p1","e1"],["completion","p1"]],"case":"id1","raws":["[\"heartbeat\",\"p1\",\"e1\"]","[\"completion\",\"p1\"]"]}
+{"func":"identities","out":[],"case":"id2","raws":["not json","[]","{\"a\":1}"]}
+{"func":"identities","out":[],"case":"id3","raws":[]}
+{"func":"identities","out":[[1,2,3]],"case":"id4","raws":[null,42,"[1,2,3]"]}
+{"func":"queued_tick","out":true,"case":"qt1","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
+{"func":"queued_tick","out":false,"case":"qt2","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p2\",\"e1\"]"},"process":"p1","route":"key1"}
+{"func":"queued_tick","out":false,"case":"qt3","row":{"status":"settled","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
+{"func":"queued_tick","out":false,"case":"qt4","row":{"status":"queued","principal_id":"automation:other","request_id":"[\"heartbeat\",\"p1\",\"e1\"]"},"process":"p1","route":"key1"}
+{"func":"queued_tick","out":false,"case":"qt5","row":{"status":"queued","principal_id":"automation:key1","request_id":"[\"heartbeat\",\"p1\"]"},"process":"p1","route":"key1"}
+{"func":"queued_tick","out":false,"case":"qt6","row":{"status":"queued","principal_id":"automation:key1","request_id":"bad"},"process":"p1","route":"key1"}
+{"func":"notification","out":{},"case":"nm1","metadata":{}}
+{"func":"notification","out":{"notification_category":"diagnostic"},"case":"nm2","metadata":{"notification_category":"diagnostic"}}
+{"func":"notification","out":{},"case":"nm3","metadata":{"notification_category":"result"}}
+{"func":"notification","out":{"error":"invalid_params"},"case":"nm4","metadata":{"notification_category":"weird"}}
+{"func":"notification","out":{"error":"invalid_params"},"case":"nm5","metadata":{"notification_category":null}}
+{"func":"admission_display","out":{"display_kind":"result","display_text":"  done  ","text":"hello"},"case":"ad1","payload":{"local_automation_v1":{"display_kind":"result","display_text":"  done  ","identity":"i1"},"text":"hello"}}
+{"func":"admission_display","out":{},"case":"ad2","payload":{"local_automation_v1":{"display_kind":"result","display_text":"   ","identity":"i1"},"text":"hello"}}
+{"func":"admission_display","out":{"display_kind":"error","display_text":"failed","text":"oops","notification_category":"diagnostic"},"case":"ad3","payload":{"native_text_v1":{"automation":{"display_kind":"error","display_text":"failed","notification_category":"diagnostic"}},"text":"oops"}}
+{"func":"admission_display","out":{},"case":"ad4","payload":{}}
+{"func":"admission_display","out":{},"case":"ad5","payload":{"local_automation_v1":{},"text":"x"}}
+{"func":"admission_display","out":{"display_kind":"result","display_text":"ok","text":""},"case":"ad6","payload":{"local_automation_v1":{"display_kind":"result","display_text":"ok"},"text":null}}

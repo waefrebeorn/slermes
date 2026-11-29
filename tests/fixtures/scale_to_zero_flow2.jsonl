@@ -52,7 +52,7 @@
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":0,"default_minutes":true,"io":{}},"out":{"ret":60,"trace":[]}}
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":"1__0","io":{}},"out":{"ret":120,"trace":[]}}
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":"1e","io":{}},"out":{"ret":120,"trace":[]}}
-{"func":"parse_idle_timeout_seconds","in":{"cfg_value":"1.5e-2","io":{}},"out":{"ret":0.89999999999999991,"trace":[]}}
+{"func":"parse_idle_timeout_seconds","in":{"cfg_value":"1.5e-2","io":{}},"out":{"ret":0.8999999999999999,"trace":[]}}
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":"0x10","io":{}},"out":{"ret":120,"trace":[]}}
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":2,"default_minutes":"bad","io":{}},"out":{"ret":120,"trace":[]}}
 {"func":"parse_idle_timeout_seconds","in":{"cfg_value":"1_000.5_0e1_0","io":{}},"out":{"ret":600300000000000,"trace":[]}}

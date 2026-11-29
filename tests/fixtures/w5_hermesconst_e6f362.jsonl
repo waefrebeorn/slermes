@@ -1,14 +1,14 @@
-{"func":"encode","out":"-","out":"-","chain":null}
-{"func":"encode","out":"","out":"","chain":[]}
-{"func":"encode","out":"123:1000.0","out":"123:1000.0","chain":[[123,1000]]}
-{"func":"encode","out":"1:1.5,2:2.25","out":"1:1.5,2:2.25","chain":[[1,1.5],[2,2.25]]}
-{"func":"encode","out":"7:0.0,8:-2.5,9:100000.0","out":"7:0.0,8:-2.5,9:100000.0","chain":[[7,0],[8,-2.5],[9,100000]]}
-{"func":"encode","out":"10:1e+20,11:1e-05","out":"10:1e+20,11:1e-05","chain":[[10,1e+20],[11,1.0000000000000001e-05]]}
-{"func":"decode","out":null,"out":null,"lineage":"-"}
-{"func":"decode","out":[[123,1000]],"out":[[123,1000]],"lineage":"123:1000.0"}
-{"func":"decode","out":[[1,1.5],[2,2.25]],"out":[[1,1.5],[2,2.25]],"lineage":"1:1.5,2:2.25"}
-{"func":"decode","out":[[5,1e+20],[6,0.0001]],"out":[[5,1e+20],[6,0.0001]],"lineage":"5:1e+20,6:0.0001"}
-{"func":"decode","out":null,"out":null,"lineage":""}
-{"func":"decode","out":null,"out":null,"lineage":"1:2:3"}
-{"func":"child_script","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])"}
-{"func":"child_script","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])"}
+{"func":"encode","out":"-","chain":null}
+{"func":"encode","out":"","chain":[]}
+{"func":"encode","out":"123:1000.0","chain":[[123,1000]]}
+{"func":"encode","out":"1:1.5,2:2.25","chain":[[1,1.5],[2,2.25]]}
+{"func":"encode","out":"7:0.0,8:-2.5,9:100000.0","chain":[[7,0],[8,-2.5],[9,100000]]}
+{"func":"encode","out":"10:1e+20,11:1e-05","chain":[[10,1e+20],[11,1e-05]]}
+{"func":"decode","out":null,"lineage":"-"}
+{"func":"decode","out":[[123,1000]],"lineage":"123:1000.0"}
+{"func":"decode","out":[[1,1.5],[2,2.25]],"lineage":"1:1.5,2:2.25"}
+{"func":"decode","out":[[5,1e+20],[6,0.0001]],"lineage":"5:1e+20,6:0.0001"}
+{"func":"decode","out":null,"lineage":""}
+{"func":"decode","out":null,"lineage":"1:2:3"}
+{"func":"child_script","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])"}
+{"func":"child_script","out":"import sys; sys.path[:] = sys.argv[3:]; import hermes_constants_scratch_detach as d; d.run(*sys.argv[1:3])"}

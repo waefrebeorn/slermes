@@ -8,7 +8,7 @@
 {"func":"configure_num_ctx","out":{"num_ctx":null,"info":0,"debug":1},"case":8,"model_cfg":{},"config_context_length":null,"is_local":true,"detected":null,"detect_error":true,"api_key":"sk-x","quiet_mode":false}
 {"func":"configure_num_ctx","out":{"num_ctx":0,"info":0,"debug":0},"case":9,"model_cfg":{"ollama_num_ctx":0},"config_context_length":null,"is_local":false,"detected":null,"api_key":"sk-x","quiet_mode":true}
 {"func":"configure_num_ctx","out":{"num_ctx":1000,"info":1,"debug":0},"case":10,"model_cfg":{"ollama_num_ctx":"1_000"},"config_context_length":null,"is_local":false,"detected":null,"api_key":"sk-x","quiet_mode":false}
-{"func":"configure_num_ctx","out":{"num_ctx":4096,"info":1,"debug":0},"case":11,"model_cfg":{"ollama_num_ctx":4096.6999999999998},"config_context_length":null,"is_local":false,"detected":null,"api_key":"sk-x","quiet_mode":false}
+{"func":"configure_num_ctx","out":{"num_ctx":4096,"info":1,"debug":0},"case":11,"model_cfg":{"ollama_num_ctx":4096.7},"config_context_length":null,"is_local":false,"detected":null,"api_key":"sk-x","quiet_mode":false}
 {"func":"configure_num_ctx","out":{"num_ctx":2048,"info":1,"debug":0},"case":12,"model_cfg":{},"config_context_length":null,"is_local":true,"detected":2048,"api_key":"sk-x","quiet_mode":false}
 {"func":"clamp_compressor","out":{"updated":true,"context_length":4096},"case":13,"num_ctx":4096,"cc_window":8192,"api_key":"sk-x"}
 {"func":"clamp_compressor","out":{"updated":false,"context_length":null},"case":14,"num_ctx":8192,"cc_window":4096,"api_key":"sk-x"}

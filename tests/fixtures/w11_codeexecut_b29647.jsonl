@@ -1,27 +1,27 @@
-{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p /tmp/root && chmod 700 /tmp/root","out":"umask 077 && mkdir -p /tmp/root && chmod 700 /tmp/root","root":"/tmp/root","subdirs":[],"case":"root only"}
-{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p a b && chmod 700 /tmp/root a b","out":"umask 077 && mkdir -p a b && chmod 700 /tmp/root a b","root":"/tmp/root","subdirs":["a","b"],"case":"two subdirs"}
-{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p 'it'\"'\"'s' 'a b' && chmod 700 '/tmp/my root' 'it'\"'\"'s' 'a b'","out":"umask 077 && mkdir -p 'it'\"'\"'s' 'a b' && chmod 700 '/tmp/my root' 'it'\"'\"'s' 'a b'","root":"/tmp/my root","subdirs":["it's","a b"],"case":"spaces and quote quoting"}
-{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p '' && chmod 700 ''","out":"umask 077 && mkdir -p '' && chmod 700 ''","root":"","subdirs":[],"case":"empty root"}
-{"func":"rpc_token_ok","out":true,"out":true,"request":{"token":"abc"},"rpc_token":"abc","case":"match"}
-{"func":"rpc_token_ok","out":false,"out":false,"request":{"token":"abc"},"rpc_token":"xyz","case":"mismatch"}
-{"func":"rpc_token_ok","out":false,"out":false,"request":{"token":"abc"},"rpc_token":"","case":"empty server token fails closed"}
-{"func":"rpc_token_ok","out":false,"out":false,"request":{},"rpc_token":"abc","case":"missing token"}
-{"func":"rpc_token_ok","out":false,"out":false,"request":{"token":null},"rpc_token":"abc","case":"null token"}
-{"func":"rpc_token_ok","out":true,"out":true,"request":{"token":true},"rpc_token":"True","case":"bool token coercion"}
-{"func":"rpc_token_ok","out":true,"out":true,"request":{"token":1},"rpc_token":"1","case":"int token coercion"}
-{"func":"result_error","out":"boom","out":"boom","result":"{\"error\":\"boom\"}","case":"string error"}
-{"func":"result_error","out":"","out":"","result":"{\"error\":\"\"}","case":"empty error"}
-{"func":"result_error","out":"","out":"","result":"{\"ok\":1}","case":"no error key"}
-{"func":"result_error","out":"","out":"","result":"notjson","case":"not json"}
-{"func":"result_error","out":"42","out":"42","result":"{\"error\":42}","case":"number error"}
-{"func":"result_error","out":"True","out":"True","result":"{\"error\":true}","case":"bool error"}
-{"func":"tool_errors_since","out":[{"tool":"a","error":"e1"},{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"out":[{"tool":"a","error":"e1"},{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"0","case":"all from zero cap 5"}
-{"func":"tool_errors_since","out":[{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"out":[{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"2","case":"from index 2"}
-{"func":"tool_errors_since","out":[{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"out":[{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"-2","case":"negative start"}
-{"func":"execute_checked","out":{"returncode":0,"output":"ok"},"out":{"returncode":0,"output":"ok"},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":0,"output":"ok"},"case":"success"}
-{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: 'oops'"},"out":{"__raise__":"RuntimeError","message":"ship failed: 'oops'"},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":1,"output":"oops"},"case":"failure"}
-{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: \"it's broken\""},"out":{"__raise__":"RuntimeError","message":"ship failed: \"it's broken\""},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":1,"output":"it's broken"},"case":"failure repr quote"}
-{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: None"},"out":{"__raise__":"RuntimeError","message":"ship failed: None"},"cmd":"x","what":"ship","timeout":"5","execute_result":{},"case":"missing returncode defaults 1"}
-{"func":"remote_write","out":{"returncode":0,"output":""},"out":{"returncode":0,"output":""},"remote_path":"/tmp/f","content":"hello","atomic":false,"timeout":"30","check":false,"execute_result":{"returncode":0,"output":""},"case":"plain write"}
-{"func":"remote_write","out":{"returncode":0,"output":""},"out":{"returncode":0,"output":""},"remote_path":"/tmp/f","content":"a b","atomic":true,"timeout":"60","check":false,"execute_result":{"returncode":0,"output":""},"case":"atomic quoted path"}
-{"func":"remote_write","out":{"__raise__":"RuntimeError","message":"remote file ship for '/tmp/f' failed: 'denied'"},"out":{"__raise__":"RuntimeError","message":"remote file ship for '/tmp/f' failed: 'denied'"},"remote_path":"/tmp/f","content":"x","atomic":false,"timeout":"30","check":true,"execute_result":{"returncode":1,"output":"denied"},"case":"check failure raises"}
+{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p /tmp/root && chmod 700 /tmp/root","root":"/tmp/root","subdirs":[],"case":"root only"}
+{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p a b && chmod 700 /tmp/root a b","root":"/tmp/root","subdirs":["a","b"],"case":"two subdirs"}
+{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p 'it'\"'\"'s' 'a b' && chmod 700 '/tmp/my root' 'it'\"'\"'s' 'a b'","root":"/tmp/my root","subdirs":["it's","a b"],"case":"spaces and quote quoting"}
+{"func":"private_dirs_cmd","out":"umask 077 && mkdir -p '' && chmod 700 ''","root":"","subdirs":[],"case":"empty root"}
+{"func":"rpc_token_ok","out":true,"request":{"token":"abc"},"rpc_token":"abc","case":"match"}
+{"func":"rpc_token_ok","out":false,"request":{"token":"abc"},"rpc_token":"xyz","case":"mismatch"}
+{"func":"rpc_token_ok","out":false,"request":{"token":"abc"},"rpc_token":"","case":"empty server token fails closed"}
+{"func":"rpc_token_ok","out":false,"request":{},"rpc_token":"abc","case":"missing token"}
+{"func":"rpc_token_ok","out":false,"request":{"token":null},"rpc_token":"abc","case":"null token"}
+{"func":"rpc_token_ok","out":true,"request":{"token":true},"rpc_token":"True","case":"bool token coercion"}
+{"func":"rpc_token_ok","out":true,"request":{"token":1},"rpc_token":"1","case":"int token coercion"}
+{"func":"result_error","out":"boom","result":"{\"error\":\"boom\"}","case":"string error"}
+{"func":"result_error","out":"","result":"{\"error\":\"\"}","case":"empty error"}
+{"func":"result_error","out":"","result":"{\"ok\":1}","case":"no error key"}
+{"func":"result_error","out":"","result":"notjson","case":"not json"}
+{"func":"result_error","out":"42","result":"{\"error\":42}","case":"number error"}
+{"func":"result_error","out":"True","result":"{\"error\":true}","case":"bool error"}
+{"func":"tool_errors_since","out":[{"tool":"a","error":"e1"},{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"0","case":"all from zero cap 5"}
+{"func":"tool_errors_since","out":[{"tool":"c","error":"e3"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"2","case":"from index 2"}
+{"func":"tool_errors_since","out":[{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"tool_call_log":[{"tool":"a","error":"e1"},{"tool":"b","error":""},{"tool":"c","error":"e3"},{"tool":"d"},{"tool":"e","error":"e5"},{"tool":"f","error":"e6"}],"start":"-2","case":"negative start"}
+{"func":"execute_checked","out":{"returncode":0,"output":"ok"},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":0,"output":"ok"},"case":"success"}
+{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: 'oops'"},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":1,"output":"oops"},"case":"failure"}
+{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: \"it's broken\""},"cmd":"x","what":"ship","timeout":"5","execute_result":{"returncode":1,"output":"it's broken"},"case":"failure repr quote"}
+{"func":"execute_checked","out":{"__raise__":"RuntimeError","message":"ship failed: None"},"cmd":"x","what":"ship","timeout":"5","execute_result":{},"case":"missing returncode defaults 1"}
+{"func":"remote_write","out":{"returncode":0,"output":""},"remote_path":"/tmp/f","content":"hello","atomic":false,"timeout":"30","check":false,"execute_result":{"returncode":0,"output":""},"case":"plain write"}
+{"func":"remote_write","out":{"returncode":0,"output":""},"remote_path":"/tmp/f","content":"a b","atomic":true,"timeout":"60","check":false,"execute_result":{"returncode":0,"output":""},"case":"atomic quoted path"}
+{"func":"remote_write","out":{"__raise__":"RuntimeError","message":"remote file ship for '/tmp/f' failed: 'denied'"},"remote_path":"/tmp/f","content":"x","atomic":false,"timeout":"30","check":true,"execute_result":{"returncode":1,"output":"denied"},"case":"check failure raises"}

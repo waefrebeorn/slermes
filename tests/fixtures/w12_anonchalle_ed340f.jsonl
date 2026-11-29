@@ -1,20 +1,20 @@
-{"func":"constants","out":{"BROWSER_CAPABILITY":"browser-v1","CHALLENGE_EVENT":"free_tier.challenge","CHALLENGE_COPY":"Nous needs to run a quick check before starting your free session.","CHALLENGE_WAIT_SECONDS":120,"_POLL_MIN_SECONDS":1,"_POLL_MAX_SECONDS":5,"_EXPIRES_MIN_SECONDS":30,"_EXPIRES_MAX_SECONDS":900,"_EXPIRES_DEFAULT_SECONDS":600,"_MESSAGE_MAX_CHARS":300,"_GAVE_UP_COOLDOWN_SECONDS":30},"out":{"BROWSER_CAPABILITY":"browser-v1","CHALLENGE_EVENT":"free_tier.challenge","CHALLENGE_COPY":"Nous needs to run a quick check before starting your free session.","CHALLENGE_WAIT_SECONDS":120,"_POLL_MIN_SECONDS":1,"_POLL_MAX_SECONDS":5,"_EXPIRES_MIN_SECONDS":30,"_EXPIRES_MAX_SECONDS":900,"_EXPIRES_DEFAULT_SECONDS":600,"_MESSAGE_MAX_CHARS":300,"_GAVE_UP_COOLDOWN_SECONDS":30},"case":"module constants"}
-{"func":"server_message","out":"Hello world","out":"Hello world","value":"  Hello   world  ","case":"collapse and trim"}
-{"func":"server_message","out":"a b c","out":"a b c","value":"a\tb\nc","case":"control chars become spaces"}
-{"func":"server_message","out":"","out":"","value":123,"case":"non-string -> empty"}
-{"func":"server_message","out":"","out":"","value":"","case":"empty -> empty"}
-{"func":"server_message","out":"x y","out":"x y","value":"x\u0007y","case":"control escape"}
-{"func":"same_origin","out":true,"out":true,"url":"https://portal.nousresearch.com/a","portal":"https://portal.nousresearch.com","case":"same origin"}
-{"func":"same_origin","out":false,"out":false,"url":"https://evil.com/a","portal":"https://portal.nousresearch.com","case":"different host"}
-{"func":"same_origin","out":false,"out":false,"url":"http://portal.nousresearch.com","portal":"https://portal.nousresearch.com","case":"scheme mismatch"}
-{"func":"same_origin","out":true,"out":true,"url":"HTTPS://PORTAL.nousresearch.com/x","portal":"https://portal.nousresearch.com","case":"case insensitive"}
-{"func":"same_origin","out":false,"out":false,"url":"not a url","portal":"https://portal.nousresearch.com","case":"malformed"}
-{"func":"number","out":0.5,"out":0.5,"value":0.5,"default":2,"case":"finite number"}
-{"func":"number","out":2,"out":2,"value":true,"default":2,"case":"bool -> default"}
-{"func":"number","out":2,"out":2,"value":"x","default":2,"case":"string -> default"}
-{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/challenge","required":true,"expires_in":30,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"out":{"type":"browser","url":"https://portal.nousresearch.com/challenge","required":true,"expires_in":30,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://portal.nousresearch.com/challenge","expires_in":15,"interval":0.20000000000000001}]},"case":"clamped bounds"}
-{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":false,"expires_in":900,"message":"Do this","attempt":0},"out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":false,"expires_in":900,"message":"Do this","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"message":"  Do   this  ","challenges":[{"type":"browser","url":"https://portal.nousresearch.com/c","required":false,"expires_in":5000}]},"case":"message and required false"}
-{"func":"parse","out":null,"out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://evil.com/c"}]},"case":"off-origin skipped"}
-{"func":"parse","out":null,"out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":[]},"case":"no challenges -> null"}
-{"func":"parse","out":null,"out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":"x"},"case":"challenges not list -> null"}
-{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":true,"expires_in":600,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":true,"expires_in":600,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://portal.nousresearch.com/c","required":null,"expires_in":"bad","interval":true}]},"case":"null required and bad numbers"}
+{"func":"constants","out":{"BROWSER_CAPABILITY":"browser-v1","CHALLENGE_EVENT":"free_tier.challenge","CHALLENGE_COPY":"Nous needs to run a quick check before starting your free session.","CHALLENGE_WAIT_SECONDS":120,"_POLL_MIN_SECONDS":1,"_POLL_MAX_SECONDS":5,"_EXPIRES_MIN_SECONDS":30,"_EXPIRES_MAX_SECONDS":900,"_EXPIRES_DEFAULT_SECONDS":600,"_MESSAGE_MAX_CHARS":300,"_GAVE_UP_COOLDOWN_SECONDS":30},"case":"module constants"}
+{"func":"server_message","out":"Hello world","value":"  Hello   world  ","case":"collapse and trim"}
+{"func":"server_message","out":"a b c","value":"a\tb\nc","case":"control chars become spaces"}
+{"func":"server_message","out":"","value":123,"case":"non-string -> empty"}
+{"func":"server_message","out":"","value":"","case":"empty -> empty"}
+{"func":"server_message","out":"x y","value":"x\u0007y","case":"control escape"}
+{"func":"same_origin","out":true,"url":"https://portal.nousresearch.com/a","portal":"https://portal.nousresearch.com","case":"same origin"}
+{"func":"same_origin","out":false,"url":"https://evil.com/a","portal":"https://portal.nousresearch.com","case":"different host"}
+{"func":"same_origin","out":false,"url":"http://portal.nousresearch.com","portal":"https://portal.nousresearch.com","case":"scheme mismatch"}
+{"func":"same_origin","out":true,"url":"HTTPS://PORTAL.nousresearch.com/x","portal":"https://portal.nousresearch.com","case":"case insensitive"}
+{"func":"same_origin","out":false,"url":"not a url","portal":"https://portal.nousresearch.com","case":"malformed"}
+{"func":"number","out":0.5,"value":0.5,"default":2,"case":"finite number"}
+{"func":"number","out":2,"value":true,"default":2,"case":"bool -> default"}
+{"func":"number","out":2,"value":"x","default":2,"case":"string -> default"}
+{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/challenge","required":true,"expires_in":30,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://portal.nousresearch.com/challenge","expires_in":15,"interval":0.2}]},"case":"clamped bounds"}
+{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":false,"expires_in":900,"message":"Do this","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"message":"  Do   this  ","challenges":[{"type":"browser","url":"https://portal.nousresearch.com/c","required":false,"expires_in":5000}]},"case":"message and required false"}
+{"func":"parse","out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://evil.com/c"}]},"case":"off-origin skipped"}
+{"func":"parse","out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":[]},"case":"no challenges -> null"}
+{"func":"parse","out":null,"portal":"https://portal.nousresearch.com","payload":{"challenges":"x"},"case":"challenges not list -> null"}
+{"func":"parse","out":{"type":"browser","url":"https://portal.nousresearch.com/c","required":true,"expires_in":600,"message":"Nous needs to run a quick check before starting your free session.","attempt":0},"portal":"https://portal.nousresearch.com","payload":{"challenges":[{"type":"browser","url":"https://portal.nousresearch.com/c","required":null,"expires_in":"bad","interval":true}]},"case":"null required and bad numbers"}

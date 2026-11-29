@@ -1,59 +1,59 @@
-{"func":"format_message","out":"hello world","out":"hello world","case":"plain","content":"hello world"}
-{"func":"format_message","out":"*bold* and *wow!​*","out":"*bold* and *wow!​*","case":"bold","content":"**bold** and **wow!**"}
-{"func":"format_message","out":"an _italic_ word","out":"an _italic_ word","case":"italic","content":"an *italic* word"}
-{"func":"format_message","out":"*_both_*","out":"*_both_*","case":"triple-bold","content":"***both***"}
-{"func":"format_message","out":"~gone~","out":"~gone~","case":"strike","content":"~~gone~~"}
-{"func":"format_message","out":"*Title*\nbody","out":"*Title*\nbody","case":"header","content":"# Title\nbody"}
-{"func":"format_message","out":"see <https://x.test/a|docs> now","out":"see <https://x.test/a|docs> now","case":"link","content":"see [docs](https://x.test/a) now"}
-{"func":"format_message","out":"run `ls -la` please","out":"run `ls -la` please","case":"inline-code","content":"run `ls -la` please"}
-{"func":"format_message","out":"```\nprint(1)\n```","out":"```\nprint(1)\n```","case":"fenced-lang","content":"```python\nprint(1)\n```"}
-{"func":"format_message","out":"text ```x``` tail","out":"text ```x``` tail","case":"midline-fence","content":"text ```x``` tail"}
-{"func":"format_message","out":"hey &lt;!channel&gt; and &lt;!here|@here&gt;","out":"hey &lt;!channel&gt; and &lt;!here|@here&gt;","case":"broadcast","content":"hey <!channel> and <!here|@here>"}
-{"func":"format_message","out":"ping <@U123>","out":"ping <@U123>","case":"user-mention","content":"ping <@U123>"}
-{"func":"format_message","out":"a &amp; b &lt;c&gt; &amp; done","out":"a &amp; b &lt;c&gt; &amp; done","case":"entities","content":"a & b <c> &amp; done"}
-{"func":"format_message","out":"> quoted line\nnormal","out":"> quoted line\nnormal","case":"quote","content":"> quoted line\nnormal"}
-{"func":"format_message","out":"intro\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```","out":"intro\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```","case":"table","content":"intro\n| a | b |\n| --- | --- |\n| 1 | 2 |"}
-{"func":"format_message","out":"","out":"","case":"empty","content":""}
-{"func":"format_message","out":"a * b * c","out":"a * b * c","case":"unbalanced","content":"a * b * c"}
-{"func":"append_block_text","out":"hi\n\n[Slack Block Kit payload for this message]\n```json\n[\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"plain_text\",\n      \"text\": \"extra\"\n    }\n  }\n]\n```","out":"hi\n\n[Slack Block Kit payload for this message]\n```json\n[\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"plain_text\",\n      \"text\": \"extra\"\n    }\n  }\n]\n```","case":"section-only","text":"hi","blocks":[{"type":"section","text":{"type":"plain_text","text":"extra"}}]}
-{"func":"append_block_text","out":"hi","out":"hi","case":"no-blocks","text":"hi","blocks":null}
-{"func":"append_block_text","out":"lead\nmore text","out":"lead\nmore text","case":"bot-mention-strip","text":"lead","blocks":[{"type":"rich_text","elements":[{"type":"rich_text_section","elements":[{"type":"text","text":"more text"}]}]}]}
-{"func":"normalize_changed_message","out":{"ts":"100.1","text":"edited","edited":{"ts":"111.1"},"channel":"C1","channel_type":"channel","_slack_changed_event_ts":"111.1"},"out":{"ts":"100.1","text":"edited","edited":{"ts":"111.1"},"channel":"C1","channel_type":"channel","_slack_changed_event_ts":"111.1"},"case":"basic","event":{"type":"message","channel":"C1","channel_type":"channel","ts":"111.1","message":{"ts":"100.1","text":"edited","edited":{"ts":"111.1"}}}}
-{"func":"normalize_changed_message","out":null,"out":null,"case":"already-processed","event":{"message":{"ts":"100.2","text":"x"}},"processed":["100.2"]}
-{"func":"normalize_changed_message","out":null,"out":null,"case":"malformed","event":{"message":"nope"}}
-{"func":"normalize_changed_message","out":{"ts":"100.3","text":"x","_slack_changed_event_ts":"200.0"},"out":{"ts":"100.3","text":"x","_slack_changed_event_ts":"200.0"},"case":"no-event-ts","event":{"ts":"200.0","message":{"ts":"100.3","text":"x"}}}
-{"func":"append_link_unfurls","out":"look\n\n📎 [Example](https://x.test)\n   Body text\n   _x.test_","out":"look\n\n📎 [Example](https://x.test)\n   Body text\n   _x.test_","case":"titled","text":"look","attachments":[{"title":"Example","title_link":"https://x.test","text":"Body text","footer":"x.test"}]}
-{"func":"append_link_unfurls","out":"look\n\n📎 https://y.test","out":"look\n\n📎 https://y.test","case":"url-only","text":"look","attachments":[{"from_url":"https://y.test"}]}
-{"func":"append_link_unfurls","out":"look","out":"look","case":"msg-unfurl-skipped","text":"look","attachments":[{"is_msg_unfurl":true,"title":"Echo","text":"ours"}]}
-{"func":"append_link_unfurls","out":"look\n\n📎 Example\n   Body text\n\n📎 [Example](https://x.test)\n   Body text","out":"look\n\n📎 Example\n   Body text\n\n📎 [Example](https://x.test)\n   Body text","case":"already-present","text":"look\n\n📎 Example\n   Body text","attachments":[{"title":"Example","title_link":"https://x.test","text":"Body text"}]}
-{"func":"append_link_unfurls","out":"look","out":"look","case":"falsy-attachments","text":"look","attachments":null}
-{"func":"media_message_type","out":"PHOTO","out":"PHOTO","case":"photo","media_types":["image/png"]}
-{"func":"media_message_type","out":"VIDEO","out":"VIDEO","case":"video","media_types":["text/plain","video/mp4"]}
-{"func":"media_message_type","out":"VOICE","out":"VOICE","case":"voice","media_types":["audio/ogg"]}
-{"func":"media_message_type","out":"DOCUMENT","out":"DOCUMENT","case":"document","media_types":["application/pdf"]}
-{"func":"media_message_type","out":"TEXT","out":"TEXT","case":"empty","media_types":[]}
-{"func":"session_thread_ts","out":"1.1","out":"1.1","case":"dm-top-level","event":{"ts":"1.1"},"ts":"1.1","is_dm":true}
-{"func":"session_thread_ts","out":"0.9","out":"0.9","case":"dm-thread","event":{"thread_ts":"0.9"},"ts":"1.1","is_dm":true}
-{"func":"session_thread_ts","out":null,"out":null,"case":"dm-no-top-level","event":{},"ts":"1.1","is_dm":true,"dm_top_level":false}
-{"func":"session_thread_ts","out":"0.5","out":"0.5","case":"channel-reply","event":{"thread_ts":"0.5"},"ts":"1.1","is_dm":false}
-{"func":"session_thread_ts","out":"1.1","out":"1.1","case":"channel-top-level","event":{},"ts":"1.1","is_dm":false}
-{"func":"session_thread_ts","out":null,"out":null,"case":"channel-flat","event":{},"ts":"1.1","is_dm":false,"reply_in_thread":false}
-{"func":"session_thread_ts","out":"0.7","out":"0.7","case":"reaction-handoff","event":{"thread_ts":"0.7","_hermes_no_thread_response":true},"ts":"1.1","is_dm":false}
-{"func":"button","out":{"type":"button","text":{"type":"plain_text","text":"Go"},"action_id":"a1","value":"v1"},"out":{"type":"button","text":{"type":"plain_text","text":"Go"},"action_id":"a1","value":"v1"},"case":"plain","text":"Go","action_id":"a1","value":"v1"}
-{"func":"button","out":{"type":"button","text":{"type":"plain_text","text":"Stop","emoji":true},"style":"danger","action_id":"a2","value":"v2"},"out":{"type":"button","text":{"type":"plain_text","text":"Stop","emoji":true},"style":"danger","action_id":"a2","value":"v2"},"case":"styled-emoji","text":"Stop","action_id":"a2","value":"v2","style":"danger","emoji":true}
-{"func":"interaction_fields","out":["act","val",{"ts":"9.9","blocks":[]},"9.9","C1","alice","U1"],"out":["act","val",{"ts":"9.9","blocks":[]},"9.9","C1","alice","U1"],"case":"full","body":{"message":{"ts":"9.9","blocks":[]},"channel":{"id":"C1"},"user":{"id":"U1","name":"alice"}},"action":{"action_id":"act","value":"val"}}
-{"func":"interaction_fields","out":["","",{},"","","unknown",""],"out":["","",{},"","","unknown",""],"case":"sparse","body":{},"action":{}}
-{"func":"section_text","out":"hello there","out":"hello there","case":"first-section","message":{"blocks":[{"type":"divider"},{"type":"section","text":{"type":"mrkdwn","text":"hello there"}},{"type":"section","text":{"type":"mrkdwn","text":"second"}}]}}
-{"func":"section_text","out":"abcd","out":"abcd","case":"truncated","message":{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"abcdefghij"}}]},"limit":4}
-{"func":"section_text","out":"abcdefghij","out":"abcdefghij","case":"no-limit","message":{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"abcdefghij"}}]},"limit":null}
-{"func":"section_text","out":"","out":"","case":"no-sections","message":{"blocks":[]}}
-{"func":"thread_cache_key","out":"C1:1.2:T1","out":"C1:1.2:T1","case":"normal","channel_id":"C1","thread_ts":"1.2","team_id":"T1"}
-{"func":"thread_root_message","out":{"ts":"0.9","text":"root"},"out":{"ts":"0.9","text":"root"},"case":"found","messages":[{"ts":"0.1","text":"child"},{"ts":"0.9","text":"root"}],"thread_ts":"0.9"}
-{"func":"thread_root_message","out":null,"out":null,"case":"missing","messages":[{"ts":"0.1"}],"thread_ts":"0.9"}
-{"func":"thread_root_message","out":null,"out":null,"case":"empty","messages":null,"thread_ts":"0.9"}
-{"func":"render_message_text","out":"hello there","out":"hello there","case":"bot-mention-stripped","msg":{"text":"<@U9> hello there"},"bot_uid":"U9"}
-{"func":"render_message_text","out":"hi\nextra detail","out":"hi\nextra detail","case":"block-section-added","msg":{"text":"hi","blocks":[{"type":"section","text":{"type":"mrkdwn","text":"extra detail"}}]}}
-{"func":"render_message_text","out":"Alert\nCPU\nhost\nweb1","out":"Alert\nCPU\nhost\nweb1","case":"attachment-fields","msg":{"text":"","attachments":[{"pretext":"Alert","title":"CPU","fields":[{"title":"host","value":"web1"}]}]}}
-{"func":"render_message_text","out":"see link\nURLs: https://x.test/go","out":"see link\nURLs: https://x.test/go","case":"urls-from-blocks","msg":{"text":"see link","blocks":[{"type":"actions","elements":[{"type":"button","text":{"type":"plain_text","text":"Go"},"url":"https://x.test/go"}]}]}}
-{"func":"render_message_text","out":"chart\n[image: chart.png] [file: F2 (application/pdf)]","out":"chart\n[image: chart.png] [file: F2 (application/pdf)]","case":"files","msg":{"text":"chart","files":[{"name":"chart.png","mimetype":"image/png"},{"id":"F2","mimetype":"application/pdf"}]}}
-{"func":"render_message_text","out":"","out":"","case":"empty-msg","msg":{}}
+{"func":"format_message","out":"hello world","case":"plain","content":"hello world"}
+{"func":"format_message","out":"*bold* and *wow!​*","case":"bold","content":"**bold** and **wow!**"}
+{"func":"format_message","out":"an _italic_ word","case":"italic","content":"an *italic* word"}
+{"func":"format_message","out":"*_both_*","case":"triple-bold","content":"***both***"}
+{"func":"format_message","out":"~gone~","case":"strike","content":"~~gone~~"}
+{"func":"format_message","out":"*Title*\nbody","case":"header","content":"# Title\nbody"}
+{"func":"format_message","out":"see <https://x.test/a|docs> now","case":"link","content":"see [docs](https://x.test/a) now"}
+{"func":"format_message","out":"run `ls -la` please","case":"inline-code","content":"run `ls -la` please"}
+{"func":"format_message","out":"```\nprint(1)\n```","case":"fenced-lang","content":"```python\nprint(1)\n```"}
+{"func":"format_message","out":"text ```x``` tail","case":"midline-fence","content":"text ```x``` tail"}
+{"func":"format_message","out":"hey &lt;!channel&gt; and &lt;!here|@here&gt;","case":"broadcast","content":"hey <!channel> and <!here|@here>"}
+{"func":"format_message","out":"ping <@U123>","case":"user-mention","content":"ping <@U123>"}
+{"func":"format_message","out":"a &amp; b &lt;c&gt; &amp; done","case":"entities","content":"a & b <c> &amp; done"}
+{"func":"format_message","out":"> quoted line\nnormal","case":"quote","content":"> quoted line\nnormal"}
+{"func":"format_message","out":"intro\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```","case":"table","content":"intro\n| a | b |\n| --- | --- |\n| 1 | 2 |"}
+{"func":"format_message","out":"","case":"empty","content":""}
+{"func":"format_message","out":"a * b * c","case":"unbalanced","content":"a * b * c"}
+{"func":"append_block_text","out":"hi\n\n[Slack Block Kit payload for this message]\n```json\n[\n  {\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"plain_text\",\n      \"text\": \"extra\"\n    }\n  }\n]\n```","case":"section-only","text":"hi","blocks":[{"type":"section","text":{"type":"plain_text","text":"extra"}}]}
+{"func":"append_block_text","out":"hi","case":"no-blocks","text":"hi","blocks":null}
+{"func":"append_block_text","out":"lead\nmore text","case":"bot-mention-strip","text":"lead","blocks":[{"type":"rich_text","elements":[{"type":"rich_text_section","elements":[{"type":"text","text":"more text"}]}]}]}
+{"func":"normalize_changed_message","out":{"ts":"100.1","text":"edited","edited":{"ts":"111.1"},"channel":"C1","channel_type":"channel","_slack_changed_event_ts":"111.1"},"case":"basic","event":{"type":"message","channel":"C1","channel_type":"channel","ts":"111.1","message":{"ts":"100.1","text":"edited","edited":{"ts":"111.1"}}}}
+{"func":"normalize_changed_message","out":null,"case":"already-processed","event":{"message":{"ts":"100.2","text":"x"}},"processed":["100.2"]}
+{"func":"normalize_changed_message","out":null,"case":"malformed","event":{"message":"nope"}}
+{"func":"normalize_changed_message","out":{"ts":"100.3","text":"x","_slack_changed_event_ts":"200.0"},"case":"no-event-ts","event":{"ts":"200.0","message":{"ts":"100.3","text":"x"}}}
+{"func":"append_link_unfurls","out":"look\n\n📎 [Example](https://x.test)\n   Body text\n   _x.test_","case":"titled","text":"look","attachments":[{"title":"Example","title_link":"https://x.test","text":"Body text","footer":"x.test"}]}
+{"func":"append_link_unfurls","out":"look\n\n📎 https://y.test","case":"url-only","text":"look","attachments":[{"from_url":"https://y.test"}]}
+{"func":"append_link_unfurls","out":"look","case":"msg-unfurl-skipped","text":"look","attachments":[{"is_msg_unfurl":true,"title":"Echo","text":"ours"}]}
+{"func":"append_link_unfurls","out":"look\n\n📎 Example\n   Body text\n\n📎 [Example](https://x.test)\n   Body text","case":"already-present","text":"look\n\n📎 Example\n   Body text","attachments":[{"title":"Example","title_link":"https://x.test","text":"Body text"}]}
+{"func":"append_link_unfurls","out":"look","case":"falsy-attachments","text":"look","attachments":null}
+{"func":"media_message_type","out":"PHOTO","case":"photo","media_types":["image/png"]}
+{"func":"media_message_type","out":"VIDEO","case":"video","media_types":["text/plain","video/mp4"]}
+{"func":"media_message_type","out":"VOICE","case":"voice","media_types":["audio/ogg"]}
+{"func":"media_message_type","out":"DOCUMENT","case":"document","media_types":["application/pdf"]}
+{"func":"media_message_type","out":"TEXT","case":"empty","media_types":[]}
+{"func":"session_thread_ts","out":"1.1","case":"dm-top-level","event":{"ts":"1.1"},"ts":"1.1","is_dm":true}
+{"func":"session_thread_ts","out":"0.9","case":"dm-thread","event":{"thread_ts":"0.9"},"ts":"1.1","is_dm":true}
+{"func":"session_thread_ts","out":null,"case":"dm-no-top-level","event":{},"ts":"1.1","is_dm":true,"dm_top_level":false}
+{"func":"session_thread_ts","out":"0.5","case":"channel-reply","event":{"thread_ts":"0.5"},"ts":"1.1","is_dm":false}
+{"func":"session_thread_ts","out":"1.1","case":"channel-top-level","event":{},"ts":"1.1","is_dm":false}
+{"func":"session_thread_ts","out":null,"case":"channel-flat","event":{},"ts":"1.1","is_dm":false,"reply_in_thread":false}
+{"func":"session_thread_ts","out":"0.7","case":"reaction-handoff","event":{"thread_ts":"0.7","_hermes_no_thread_response":true},"ts":"1.1","is_dm":false}
+{"func":"button","out":{"type":"button","text":{"type":"plain_text","text":"Go"},"action_id":"a1","value":"v1"},"case":"plain","text":"Go","action_id":"a1","value":"v1"}
+{"func":"button","out":{"type":"button","text":{"type":"plain_text","text":"Stop","emoji":true},"style":"danger","action_id":"a2","value":"v2"},"case":"styled-emoji","text":"Stop","action_id":"a2","value":"v2","style":"danger","emoji":true}
+{"func":"interaction_fields","out":["act","val",{"ts":"9.9","blocks":[]},"9.9","C1","alice","U1"],"case":"full","body":{"message":{"ts":"9.9","blocks":[]},"channel":{"id":"C1"},"user":{"id":"U1","name":"alice"}},"action":{"action_id":"act","value":"val"}}
+{"func":"interaction_fields","out":["","",{},"","","unknown",""],"case":"sparse","body":{},"action":{}}
+{"func":"section_text","out":"hello there","case":"first-section","message":{"blocks":[{"type":"divider"},{"type":"section","text":{"type":"mrkdwn","text":"hello there"}},{"type":"section","text":{"type":"mrkdwn","text":"second"}}]}}
+{"func":"section_text","out":"abcd","case":"truncated","message":{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"abcdefghij"}}]},"limit":4}
+{"func":"section_text","out":"abcdefghij","case":"no-limit","message":{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"abcdefghij"}}]},"limit":null}
+{"func":"section_text","out":"","case":"no-sections","message":{"blocks":[]}}
+{"func":"thread_cache_key","out":"C1:1.2:T1","case":"normal","channel_id":"C1","thread_ts":"1.2","team_id":"T1"}
+{"func":"thread_root_message","out":{"ts":"0.9","text":"root"},"case":"found","messages":[{"ts":"0.1","text":"child"},{"ts":"0.9","text":"root"}],"thread_ts":"0.9"}
+{"func":"thread_root_message","out":null,"case":"missing","messages":[{"ts":"0.1"}],"thread_ts":"0.9"}
+{"func":"thread_root_message","out":null,"case":"empty","messages":null,"thread_ts":"0.9"}
+{"func":"render_message_text","out":"hello there","case":"bot-mention-stripped","msg":{"text":"<@U9> hello there"},"bot_uid":"U9"}
+{"func":"render_message_text","out":"hi\nextra detail","case":"block-section-added","msg":{"text":"hi","blocks":[{"type":"section","text":{"type":"mrkdwn","text":"extra detail"}}]}}
+{"func":"render_message_text","out":"Alert\nCPU\nhost\nweb1","case":"attachment-fields","msg":{"text":"","attachments":[{"pretext":"Alert","title":"CPU","fields":[{"title":"host","value":"web1"}]}]}}
+{"func":"render_message_text","out":"see link\nURLs: https://x.test/go","case":"urls-from-blocks","msg":{"text":"see link","blocks":[{"type":"actions","elements":[{"type":"button","text":{"type":"plain_text","text":"Go"},"url":"https://x.test/go"}]}]}}
+{"func":"render_message_text","out":"chart\n[image: chart.png] [file: F2 (application/pdf)]","case":"files","msg":{"text":"chart","files":[{"name":"chart.png","mimetype":"image/png"},{"id":"F2","mimetype":"application/pdf"}]}}
+{"func":"render_message_text","out":"","case":"empty-msg","msg":{}}

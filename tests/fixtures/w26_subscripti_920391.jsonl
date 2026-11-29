@@ -1,21 +1,21 @@
-{"func":"expected_client_state","out":"abc","out":"abc","case":"stripped","raw":"  abc  "}
-{"func":"expected_client_state","out":null,"out":null,"case":"empty-string","raw":""}
-{"func":"expected_client_state","out":null,"out":null,"case":"spaces-only","raw":"   "}
-{"func":"expected_client_state","out":null,"out":null,"case":"null-reads-env","raw":null}
-{"func":"expected_client_state","out":"5","out":"5","case":"number-coerced","raw":5}
-{"func":"expected_client_state","out":"True","out":"True","case":"bool-coerced","raw":true}
-{"func":"utc_timestamp","out":"2026-01-01T00:00:00Z","out":"2026-01-01T00:00:00Z","case":"zero-hours","hours_from_now":0,"base":"2026-01-01T00:00:00Z"}
-{"func":"utc_timestamp","out":"2026-01-02T00:00:00Z","out":"2026-01-02T00:00:00Z","case":"plus-24","hours_from_now":24,"base":"2026-01-01T00:00:00Z"}
-{"func":"utc_timestamp","out":"2025-12-31T23:00:00Z","out":"2025-12-31T23:00:00Z","case":"minus-1-boundary","hours_from_now":-1,"base":"2026-01-01T00:00:00Z"}
-{"func":"utc_timestamp","out":"2026-02-28T23:59:59Z","out":"2026-02-28T23:59:59Z","case":"drop-microseconds","hours_from_now":0,"base":"2026-02-28T23:59:59.987654Z"}
-{"func":"utc_timestamp","out":"2026-03-01T09:30:00Z","out":"2026-03-01T09:30:00Z","case":"offset-to-utc","hours_from_now":1,"base":"2026-03-01T10:30:00+02:00"}
-{"func":"utc_timestamp","out":"2024-02-29T12:00:00Z","out":"2024-02-29T12:00:00Z","case":"leap-day","hours_from_now":24,"base":"2024-02-28T12:00:00Z"}
-{"func":"utc_timestamp","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch-hours","hours_from_now":"3","base":"2026-01-01T00:00:00Z"}
-{"func":"is_managed_subscription","out":true,"out":true,"case":"known-in-store","known_ids":["sub-1"],"payload":{"subscription_id":"sub-1"},"expected_client_state_value":null}
-{"func":"is_managed_subscription","out":true,"out":true,"case":"client-state-match","known_ids":[],"payload":{"subscription_id":"sub-9","clientState":"  s3cret "},"expected_client_state_value":"s3cret"}
-{"func":"is_managed_subscription","out":true,"out":true,"case":"camel-state-match","known_ids":[],"payload":{"id":"sub-8","client_state":"abc"},"expected_client_state_value":"abc"}
-{"func":"is_managed_subscription","out":false,"out":false,"case":"not-managed","known_ids":["other"],"payload":{"subscription_id":"sub-2","client_state":"zzz"},"expected_client_state_value":"abc"}
-{"func":"is_managed_subscription","out":false,"out":false,"case":"no-expected-state","known_ids":[],"payload":{"subscription_id":"sub-3","client_state":"abc"},"expected_client_state_value":null}
-{"func":"is_managed_subscription","out":false,"out":false,"case":"empty-id-and-state","known_ids":[""],"payload":{"subscription_id":"","id":null},"expected_client_state_value":""}
-{"func":"is_managed_subscription","out":false,"out":false,"case":"known-id-not-in-list","known_ids":["sub-1","sub-2"],"payload":{"id":"sub-3"},"expected_client_state_value":""}
-{"func":"is_managed_subscription","out":{"error":"AttributeError"},"out":{"error":"AttributeError"},"case":"type-mismatch-payload","known_ids":[],"payload":7,"expected_client_state_value":"abc"}
+{"func":"expected_client_state","out":"abc","case":"stripped","raw":"  abc  "}
+{"func":"expected_client_state","out":null,"case":"empty-string","raw":""}
+{"func":"expected_client_state","out":null,"case":"spaces-only","raw":"   "}
+{"func":"expected_client_state","out":null,"case":"null-reads-env","raw":null}
+{"func":"expected_client_state","out":"5","case":"number-coerced","raw":5}
+{"func":"expected_client_state","out":"True","case":"bool-coerced","raw":true}
+{"func":"utc_timestamp","out":"2026-01-01T00:00:00Z","case":"zero-hours","hours_from_now":0,"base":"2026-01-01T00:00:00Z"}
+{"func":"utc_timestamp","out":"2026-01-02T00:00:00Z","case":"plus-24","hours_from_now":24,"base":"2026-01-01T00:00:00Z"}
+{"func":"utc_timestamp","out":"2025-12-31T23:00:00Z","case":"minus-1-boundary","hours_from_now":-1,"base":"2026-01-01T00:00:00Z"}
+{"func":"utc_timestamp","out":"2026-02-28T23:59:59Z","case":"drop-microseconds","hours_from_now":0,"base":"2026-02-28T23:59:59.987654Z"}
+{"func":"utc_timestamp","out":"2026-03-01T09:30:00Z","case":"offset-to-utc","hours_from_now":1,"base":"2026-03-01T10:30:00+02:00"}
+{"func":"utc_timestamp","out":"2024-02-29T12:00:00Z","case":"leap-day","hours_from_now":24,"base":"2024-02-28T12:00:00Z"}
+{"func":"utc_timestamp","out":{"error":"TypeError"},"case":"type-mismatch-hours","hours_from_now":"3","base":"2026-01-01T00:00:00Z"}
+{"func":"is_managed_subscription","out":true,"case":"known-in-store","known_ids":["sub-1"],"payload":{"subscription_id":"sub-1"},"expected_client_state_value":null}
+{"func":"is_managed_subscription","out":true,"case":"client-state-match","known_ids":[],"payload":{"subscription_id":"sub-9","clientState":"  s3cret "},"expected_client_state_value":"s3cret"}
+{"func":"is_managed_subscription","out":true,"case":"camel-state-match","known_ids":[],"payload":{"id":"sub-8","client_state":"abc"},"expected_client_state_value":"abc"}
+{"func":"is_managed_subscription","out":false,"case":"not-managed","known_ids":["other"],"payload":{"subscription_id":"sub-2","client_state":"zzz"},"expected_client_state_value":"abc"}
+{"func":"is_managed_subscription","out":false,"case":"no-expected-state","known_ids":[],"payload":{"subscription_id":"sub-3","client_state":"abc"},"expected_client_state_value":null}
+{"func":"is_managed_subscription","out":false,"case":"empty-id-and-state","known_ids":[""],"payload":{"subscription_id":"","id":null},"expected_client_state_value":""}
+{"func":"is_managed_subscription","out":false,"case":"known-id-not-in-list","known_ids":["sub-1","sub-2"],"payload":{"id":"sub-3"},"expected_client_state_value":""}
+{"func":"is_managed_subscription","out":{"error":"AttributeError"},"case":"type-mismatch-payload","known_ids":[],"payload":7,"expected_client_state_value":"abc"}

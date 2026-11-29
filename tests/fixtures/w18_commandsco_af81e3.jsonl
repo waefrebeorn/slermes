@@ -1,24 +1,24 @@
-{"func":"split_args","out":[[],""],"out":[[],""],"sub_text":""}
-{"func":"split_args","out":[[],"foo"],"out":[[],"foo"],"sub_text":"foo"}
-{"func":"split_args","out":[["foo","bar"],""],"out":[["foo","bar"],""],"sub_text":"foo bar "}
-{"func":"split_args","out":[["foo"],"bar"],"out":[["foo"],"bar"],"sub_text":"foo bar"}
-{"func":"split_args","out":[["a","b","c"],""],"out":[["a","b","c"],""],"sub_text":"  a   b  c  "}
-{"func":"extract_path_word","out":"/path/to/file","out":"/path/to/file","text":"hello /path/to/file"}
-{"func":"extract_path_word","out":null,"out":null,"text":"hello http://example.com/x"}
-{"func":"extract_path_word","out":null,"out":null,"text":"no-slash"}
-{"func":"extract_path_word","out":"a/b","out":"a/b","text":"a/b"}
-{"func":"score_path","out":100,"out":100,"filepath":"src/main.c","query":"main.c"}
-{"func":"score_path","out":80,"out":80,"filepath":"src/main.c","query":"main"}
-{"func":"score_path","out":35,"out":35,"filepath":"src/file_operations.c","query":"fo"}
-{"func":"score_path","out":1,"out":1,"filepath":"x","query":""}
-{"func":"score_path","out":0,"out":0,"filepath":"a/b/c.c","query":"zzz"}
-{"func":"score_path","out":100,"out":100,"filepath":"docs\\\\README.md","query":"readme.md"}
-{"func":"normalize_skill_token","out":"/my-skill","out":"/my-skill","token":"//My_Skill"}
-{"func":"normalize_skill_token","out":"/foo","out":"/foo","token":"/FOO"}
-{"func":"normalize_skill_token","out":"/plain-name","out":"/plain-name","token":"plain_name"}
-{"func":"completion_text","out":"model","out":"model","cmd_name":"model","word":"model"}
-{"func":"completion_text","out":"list ","out":"list ","cmd_name":"list","word":"list"}
-{"func":"completion_text","out":"list","out":"list","cmd_name":"list","word":"li"}
-{"func":"extract_context_word","out":"@file:","out":"@file:","text":"hey @file:"}
-{"func":"extract_context_word","out":null,"out":null,"text":"plain"}
-{"func":"extract_context_word","out":"@diff","out":"@diff","text":"@diff"}
+{"func":"split_args","out":[[],""],"sub_text":""}
+{"func":"split_args","out":[[],"foo"],"sub_text":"foo"}
+{"func":"split_args","out":[["foo","bar"],""],"sub_text":"foo bar "}
+{"func":"split_args","out":[["foo"],"bar"],"sub_text":"foo bar"}
+{"func":"split_args","out":[["a","b","c"],""],"sub_text":"  a   b  c  "}
+{"func":"extract_path_word","out":"/path/to/file","text":"hello /path/to/file"}
+{"func":"extract_path_word","out":null,"text":"hello http://example.com/x"}
+{"func":"extract_path_word","out":null,"text":"no-slash"}
+{"func":"extract_path_word","out":"a/b","text":"a/b"}
+{"func":"score_path","out":100,"filepath":"src/main.c","query":"main.c"}
+{"func":"score_path","out":80,"filepath":"src/main.c","query":"main"}
+{"func":"score_path","out":35,"filepath":"src/file_operations.c","query":"fo"}
+{"func":"score_path","out":1,"filepath":"x","query":""}
+{"func":"score_path","out":0,"filepath":"a/b/c.c","query":"zzz"}
+{"func":"score_path","out":100,"filepath":"docs\\\\README.md","query":"readme.md"}
+{"func":"normalize_skill_token","out":"/my-skill","token":"//My_Skill"}
+{"func":"normalize_skill_token","out":"/foo","token":"/FOO"}
+{"func":"normalize_skill_token","out":"/plain-name","token":"plain_name"}
+{"func":"completion_text","out":"model","cmd_name":"model","word":"model"}
+{"func":"completion_text","out":"list ","cmd_name":"list","word":"list"}
+{"func":"completion_text","out":"list","cmd_name":"list","word":"li"}
+{"func":"extract_context_word","out":"@file:","text":"hey @file:"}
+{"func":"extract_context_word","out":null,"text":"plain"}
+{"func":"extract_context_word","out":"@diff","text":"@diff"}

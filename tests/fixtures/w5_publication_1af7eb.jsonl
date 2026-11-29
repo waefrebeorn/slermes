@@ -1,10 +1,10 @@
-{"func":"metadata_records","out":{"result":{}},"out":{"result":{}}}
-{"func":"metadata_records","out":{"result":{}},"out":{"result":{}},"data":"{}"}
-{"func":"metadata_records","out":{"result":{"a":1}},"out":{"result":{"a":1}},"data":"{\"a\": 1}"}
-{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"[]"}
-{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"\"text\""}
-{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"not json"}
-{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"null"}
-{"func":"metadata_records","out":{"result":{"x":{"y":2}}},"out":{"result":{"x":{"y":2}}},"data":"{\"x\":{\"y\":2}}"}
-{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":""}
-{"func":"metadata_records","out":{"result":{"a":1,"b":[1,2]}},"out":{"result":{"a":1,"b":[1,2]}},"data":"{\"a\":1,\"b\":[1,2]}"}
+{"func":"metadata_records","out":{"result":{}}}
+{"func":"metadata_records","out":{"result":{}},"data":"{}"}
+{"func":"metadata_records","out":{"result":{"a":1}},"data":"{\"a\": 1}"}
+{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"[]"}
+{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"\"text\""}
+{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"not json"}
+{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":"null"}
+{"func":"metadata_records","out":{"result":{"x":{"y":2}}},"data":"{\"x\":{\"y\":2}}"}
+{"func":"metadata_records","out":{"error":"Plugin install metadata changed while preparing the update; retry."},"data":""}
+{"func":"metadata_records","out":{"result":{"a":1,"b":[1,2]}},"data":"{\"a\":1,\"b\":[1,2]}"}

@@ -1,28 +1,28 @@
-{"func":"requires_argument","out":true,"out":true,"case":"req-angle","in":{"args_hint":"<query>"}}
-{"func":"requires_argument","out":false,"out":false,"case":"req-bracket","in":{"args_hint":"[subcommand] [args]"}}
-{"func":"requires_argument","out":true,"out":true,"case":"req-space","in":{"args_hint":"  <name>"}}
-{"func":"requires_argument","out":false,"out":false,"case":"req-empty","in":{"args_hint":""}}
-{"func":"sanitize_telegram_name","out":"hello_world","out":"hello_world","case":"tg-hyphen","in":{"raw":"Hello-World"}}
-{"func":"sanitize_telegram_name","out":"foo_bar","out":"foo_bar","case":"tg-multi-us","in":{"raw":"foo__bar__"}}
-{"func":"sanitize_telegram_name","out":"","out":"","case":"tg-only-dashes","in":{"raw":"---"}}
-{"func":"sanitize_telegram_name","out":"","out":"","case":"tg-cjk","in":{"raw":"中文helper"}}
-{"func":"sanitize_telegram_name","out":"ab","out":"ab","case":"tg-dot","in":{"raw":"a.b"}}
-{"func":"sanitize_telegram_name","out":"upper","out":"upper","case":"tg-upper","in":{"raw":"UPPER"}}
-{"func":"sanitize_telegram_name","out":"lead","out":"lead","case":"tg-lead","in":{"raw":"_lead_"}}
-{"func":"normalize_telegram_desc","out":"a-b","out":"a-b","case":"desc-dash-em","in":{"desc":"a—b"}}
-{"func":"normalize_telegram_desc","out":"x-y-z-","out":"x-y-z-","case":"desc-dash-mix","in":{"desc":"x–y−z―"}}
-{"func":"normalize_telegram_desc","out":"no dashes here","out":"no dashes here","case":"desc-plain","in":{"desc":"no dashes here"}}
-{"func":"truncate_desc","out":"hello world","out":"hello world","case":"trunc-short","in":{"desc":"hello world","limit":20}}
-{"func":"truncate_desc","out":"hello...","out":"hello...","case":"trunc-8","in":{"desc":"hello world","limit":8}}
-{"func":"truncate_desc","out":"...","out":"...","case":"trunc-3","in":{"desc":"hello world","limit":3}}
-{"func":"truncate_desc","out":"hello worl...","out":"hello worl...","case":"trunc-2","in":{"desc":"hello world","limit":2}}
-{"func":"clamp_command_names","out":[["short","d"],["abcdefghij0123456789abcdefghij01","dd"]],"out":[["short","d"],["abcdefghij0123456789abcdefghij01","dd"]],"case":"clamp-basic","in":{"entries":[["short","d"],["abcdefghij0123456789abcdefghij0123456789","dd"]],"reserved":[]}}
-{"func":"clamp_command_names","out":[["abcdefghij0123456789abcdefghij01","d"]],"out":[["abcdefghij0123456789abcdefghij01","d"]],"case":"clamp-collision","in":{"entries":[["abcdefghij0123456789abcdefghij0123456789","d"]],"reserved":["abcdefghij0123456789abcdefghij"]}}
-{"func":"clamp_command_names","out":[["one","a"],["two","c",9]],"out":[["one","a"],["two","c",9]],"case":"clamp-dup","in":{"entries":[["one","a"],["one","b"],["two","c",9]],"reserved":[]}}
-{"func":"clamp_command_names","out":[["ok","b"]],"out":[["ok","b"]],"case":"clamp-reserved","in":{"entries":[["status","a"],["ok","b"]],"reserved":["status"]}}
-{"func":"sanitized_rank","out":{"help":0,"new":1,"model":2},"out":{"help":0,"new":1,"model":2},"case":"rank-basic","in":{"raw_names":["help","new","help","中文","model"]}}
-{"func":"sanitized_rank","out":{},"out":{},"case":"rank-empty","in":{"raw_names":[]}}
-{"func":"sanitize_slack_name","out":"helloworld","out":"helloworld","case":"slack-space","in":{"raw":"Hello World!"}}
-{"func":"sanitize_slack_name","out":"foo_bar","out":"foo_bar","case":"slack-edge","in":{"raw":"-Foo_Bar-"}}
-{"func":"sanitize_slack_name","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":"slack-long","in":{"raw":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
-{"func":"sanitize_slack_name","out":"","out":"","case":"slack-cjk","in":{"raw":"中文"}}
+{"func":"requires_argument","out":true,"case":"req-angle","in":{"args_hint":"<query>"}}
+{"func":"requires_argument","out":false,"case":"req-bracket","in":{"args_hint":"[subcommand] [args]"}}
+{"func":"requires_argument","out":true,"case":"req-space","in":{"args_hint":"  <name>"}}
+{"func":"requires_argument","out":false,"case":"req-empty","in":{"args_hint":""}}
+{"func":"sanitize_telegram_name","out":"hello_world","case":"tg-hyphen","in":{"raw":"Hello-World"}}
+{"func":"sanitize_telegram_name","out":"foo_bar","case":"tg-multi-us","in":{"raw":"foo__bar__"}}
+{"func":"sanitize_telegram_name","out":"","case":"tg-only-dashes","in":{"raw":"---"}}
+{"func":"sanitize_telegram_name","out":"","case":"tg-cjk","in":{"raw":"中文helper"}}
+{"func":"sanitize_telegram_name","out":"ab","case":"tg-dot","in":{"raw":"a.b"}}
+{"func":"sanitize_telegram_name","out":"upper","case":"tg-upper","in":{"raw":"UPPER"}}
+{"func":"sanitize_telegram_name","out":"lead","case":"tg-lead","in":{"raw":"_lead_"}}
+{"func":"normalize_telegram_desc","out":"a-b","case":"desc-dash-em","in":{"desc":"a—b"}}
+{"func":"normalize_telegram_desc","out":"x-y-z-","case":"desc-dash-mix","in":{"desc":"x–y−z―"}}
+{"func":"normalize_telegram_desc","out":"no dashes here","case":"desc-plain","in":{"desc":"no dashes here"}}
+{"func":"truncate_desc","out":"hello world","case":"trunc-short","in":{"desc":"hello world","limit":20}}
+{"func":"truncate_desc","out":"hello...","case":"trunc-8","in":{"desc":"hello world","limit":8}}
+{"func":"truncate_desc","out":"...","case":"trunc-3","in":{"desc":"hello world","limit":3}}
+{"func":"truncate_desc","out":"hello worl...","case":"trunc-2","in":{"desc":"hello world","limit":2}}
+{"func":"clamp_command_names","out":[["short","d"],["abcdefghij0123456789abcdefghij01","dd"]],"case":"clamp-basic","in":{"entries":[["short","d"],["abcdefghij0123456789abcdefghij0123456789","dd"]],"reserved":[]}}
+{"func":"clamp_command_names","out":[["abcdefghij0123456789abcdefghij01","d"]],"case":"clamp-collision","in":{"entries":[["abcdefghij0123456789abcdefghij0123456789","d"]],"reserved":["abcdefghij0123456789abcdefghij"]}}
+{"func":"clamp_command_names","out":[["one","a"],["two","c",9]],"case":"clamp-dup","in":{"entries":[["one","a"],["one","b"],["two","c",9]],"reserved":[]}}
+{"func":"clamp_command_names","out":[["ok","b"]],"case":"clamp-reserved","in":{"entries":[["status","a"],["ok","b"]],"reserved":["status"]}}
+{"func":"sanitized_rank","out":{"help":0,"new":1,"model":2},"case":"rank-basic","in":{"raw_names":["help","new","help","中文","model"]}}
+{"func":"sanitized_rank","out":{},"case":"rank-empty","in":{"raw_names":[]}}
+{"func":"sanitize_slack_name","out":"helloworld","case":"slack-space","in":{"raw":"Hello World!"}}
+{"func":"sanitize_slack_name","out":"foo_bar","case":"slack-edge","in":{"raw":"-Foo_Bar-"}}
+{"func":"sanitize_slack_name","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":"slack-long","in":{"raw":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
+{"func":"sanitize_slack_name","out":"","case":"slack-cjk","in":{"raw":"中文"}}

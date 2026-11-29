@@ -7,7 +7,7 @@
 {"func":"persist_if_due","out":{"touched":false,"new_last_mono":70},"case":7,"session_id":"s1","has_session_db":true,"has_touch":false,"now_mono":100,"last_mono":70,"interval":60}
 {"func":"persist_if_due","out":{"touched":true,"new_last_mono":100},"case":8,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":0,"interval":60}
 {"func":"persist_if_due","out":{"touched":false,"new_last_mono":70},"case":9,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":70,"interval":60}
-{"func":"persist_if_due","out":{"touched":true,"new_last_mono":130.09999999999999},"case":10,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":130.09999999999999,"last_mono":70,"interval":60}
+{"func":"persist_if_due","out":{"touched":true,"new_last_mono":130.1},"case":10,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":130.1,"last_mono":70,"interval":60}
 {"func":"persist_if_due","out":{"touched":false,"new_last_mono":0},"case":11,"session_id":"","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":0,"interval":60}
 {"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":false},"case":12,"session_id":null,"has_session_db":true,"has_clear":true}
 {"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":true},"case":13,"session_id":"s1","has_session_db":true,"has_clear":true}

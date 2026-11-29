@@ -1,8 +1,8 @@
 {"func":"int_or_zero","in":{"value":5,"seams":{"logger.debug":null}},"out":{"ret":5,"trace":[]}}
 {"func":"int_or_zero","in":{"value":"12","seams":{"logger.debug":null}},"out":{"ret":12,"trace":[]}}
 {"func":"int_or_zero","in":{"value":" 12 ","seams":{"logger.debug":null}},"out":{"ret":12,"trace":[]}}
-{"func":"int_or_zero","in":{"value":3.7000000000000002,"seams":{"logger.debug":null}},"out":{"ret":3,"trace":[]}}
-{"func":"int_or_zero","in":{"value":-3.7000000000000002,"seams":{"logger.debug":null}},"out":{"ret":-3,"trace":[]}}
+{"func":"int_or_zero","in":{"value":3.7,"seams":{"logger.debug":null}},"out":{"ret":3,"trace":[]}}
+{"func":"int_or_zero","in":{"value":-3.7,"seams":{"logger.debug":null}},"out":{"ret":-3,"trace":[]}}
 {"func":"int_or_zero","in":{"value":true,"seams":{"logger.debug":null}},"out":{"ret":1,"trace":[]}}
 {"func":"int_or_zero","in":{"value":false,"seams":{"logger.debug":null}},"out":{"ret":0,"trace":[]}}
 {"func":"int_or_zero","in":{"value":null,"seams":{"logger.debug":null}},"out":{"ret":0,"trace":[]}}

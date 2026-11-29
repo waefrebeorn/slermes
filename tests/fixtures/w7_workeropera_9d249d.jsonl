@@ -1,18 +1,18 @@
-{"func":"names","out":["build_environment","build_requirements_environment","check_project_lock","ensure","ensure_environment","ensure_project_environment","ensure_python_tool","export_requirements","lock_project","prepare_tools","prune_cache","stage_only","stage_tools","sync_venv","venv_is_current"],"out":["build_environment","build_requirements_environment","check_project_lock","ensure","ensure_environment","ensure_project_environment","ensure_python_tool","export_requirements","lock_project","prepare_tools","prune_cache","stage_only","stage_tools","sync_venv","venv_is_current"],"case":"all names sorted"}
-{"func":"lookup","out":{"module":"pm.install","packages":null,"bootstrap":"state"},"out":{"module":"pm.install","packages":null,"bootstrap":"state"},"case":"ensure state","name":"ensure"}
-{"func":"lookup","out":{"module":"pm.install","packages":null,"bootstrap":"always"},"out":{"module":"pm.install","packages":null,"bootstrap":"always"},"case":"stage_only always","name":"stage_only"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":null,"bootstrap":"never"},"out":{"module":"pm.build_operations","packages":null,"bootstrap":"never"},"case":"stage_tools never","name":"stage_tools"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":null,"bootstrap":"always"},"out":{"module":"pm.build_operations","packages":null,"bootstrap":"always"},"case":"prepare_tools always","name":"prepare_tools"}
-{"func":"lookup","out":{"module":"pm.install","packages":["venv"],"bootstrap":"policy"},"out":{"module":"pm.install","packages":["venv"],"bootstrap":"policy"},"case":"sync_venv venv policy","name":"sync_venv"}
-{"func":"lookup","out":{"module":"pm.install","packages":["venv"],"bootstrap":"never"},"out":{"module":"pm.install","packages":["venv"],"bootstrap":"never"},"case":"venv_is_current venv never","name":"venv_is_current"}
-{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"build_environment uv policy","name":"build_environment"}
-{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"lock_project","name":"lock_project"}
-{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_environment","name":"ensure_environment"}
-{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_project_environment","name":"ensure_project_environment"}
-{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_python_tool","name":"ensure_python_tool"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"check_project_lock","name":"check_project_lock"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"export_requirements","name":"export_requirements"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"build_requirements_environment","name":"build_requirements_environment"}
-{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"always"},"out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"always"},"case":"prune_cache always","name":"prune_cache"}
-{"func":"lookup","out":null,"out":null,"case":"unknown name","name":"definitely_not_an_operation"}
-{"func":"lookup","out":null,"out":null,"case":"empty name","name":""}
+{"func":"names","out":["build_environment","build_requirements_environment","check_project_lock","ensure","ensure_environment","ensure_project_environment","ensure_python_tool","export_requirements","lock_project","prepare_tools","prune_cache","stage_only","stage_tools","sync_venv","venv_is_current"],"case":"all names sorted"}
+{"func":"lookup","out":{"module":"pm.install","packages":null,"bootstrap":"state"},"case":"ensure state","name":"ensure"}
+{"func":"lookup","out":{"module":"pm.install","packages":null,"bootstrap":"always"},"case":"stage_only always","name":"stage_only"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":null,"bootstrap":"never"},"case":"stage_tools never","name":"stage_tools"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":null,"bootstrap":"always"},"case":"prepare_tools always","name":"prepare_tools"}
+{"func":"lookup","out":{"module":"pm.install","packages":["venv"],"bootstrap":"policy"},"case":"sync_venv venv policy","name":"sync_venv"}
+{"func":"lookup","out":{"module":"pm.install","packages":["venv"],"bootstrap":"never"},"case":"venv_is_current venv never","name":"venv_is_current"}
+{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"build_environment uv policy","name":"build_environment"}
+{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"lock_project","name":"lock_project"}
+{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_environment","name":"ensure_environment"}
+{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_project_environment","name":"ensure_project_environment"}
+{"func":"lookup","out":{"module":"pm.operations","packages":["uv"],"bootstrap":"policy"},"case":"ensure_python_tool","name":"ensure_python_tool"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"check_project_lock","name":"check_project_lock"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"export_requirements","name":"export_requirements"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"policy"},"case":"build_requirements_environment","name":"build_requirements_environment"}
+{"func":"lookup","out":{"module":"pm.build_operations","packages":["uv"],"bootstrap":"always"},"case":"prune_cache always","name":"prune_cache"}
+{"func":"lookup","out":null,"case":"unknown name","name":"definitely_not_an_operation"}
+{"func":"lookup","out":null,"case":"empty name","name":""}

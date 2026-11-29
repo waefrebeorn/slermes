@@ -1,23 +1,23 @@
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"<password>","case":"angle lower"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"${PG_PASSWORD}","case":"braced env"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"%PG_PASSWORD%","case":"percent env"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"$PG","case":"bare env"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"PASSWORD","case":"word casefold"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"{pw}","case":"template braces"}
-{"func":"is_userinfo_placeholder","out":0,"out":0,"value":"$ecretPassw0rd","case":"real secret"}
-{"func":"is_userinfo_placeholder","out":0,"out":0,"value":"<Zq8x>","case":"mixed case angle"}
-{"func":"is_userinfo_placeholder","out":1,"out":1,"value":"{}","case":"empty braces"}
-{"func":"is_template_value","out":1,"out":1,"value":"{{ .Values.pw }}","case":"helm template"}
-{"func":"is_template_value","out":1,"out":1,"value":"${PG}","case":"env template"}
-{"func":"is_template_value","out":0,"out":0,"value":"plain","case":"plain"}
-{"func":"mask_query_params","out":"?user=app&password=secret&x=1","out":"?user=app&password=secret&x=1","value":"?user=app&password=secret&x=1","case":"basic"}
-{"func":"mask_query_params","out":"?password=${PG};password=***","out":"?password=${PG};password=***","value":"?password=${PG};password=real","case":"template sibling"}
-{"func":"mask_query_params","out":"?password=","out":"?password=","value":"?password=","case":"empty value"}
-{"func":"mask_query_params","out":"?pwd=***&sslpassword=***","out":"?pwd=***&sslpassword=***","value":"?pwd=abc&sslpassword=xyz","case":"pwd and sslpassword"}
-{"func":"redact","out":"postgresql://db/app?user=app&password=***","out":"postgresql://db/app?user=app&password=***","value":"postgresql://db/app?user=app&password=hunter2","case":"pg"}
-{"func":"redact","out":"mysql+pymysql://u:p@h/db?password=***","out":"mysql+pymysql://u:p@h/db?password=***","value":"mysql+pymysql://u:p@h/db?password=abc","case":"driver suffix"}
-{"func":"redact","out":"https://example.com/?password=keep","out":"https://example.com/?password=keep","value":"https://example.com/?password=keep","case":"non db scheme"}
-{"func":"redact","out":"text rediss://host:6379/0?password=secret end","out":"text rediss://host:6379/0?password=secret end","value":"text rediss://host:6379/0?password=secret end","case":"embedded redis"}
-{"func":"redact","out":"mongodb://h/db?password=pw;ssl=true","out":"mongodb://h/db?password=pw;ssl=true","value":"mongodb://h/db?password=pw;ssl=true","case":"semicolon data"}
-{"func":"redact","out":"postgresql://db/app?password=${PG};password=***","out":"postgresql://db/app?password=${PG};password=***","value":"postgresql://db/app?password=${PG};password=real","case":"template then real"}
-{"func":"redact","out":"postgresql://db/app?user=app&password=***","out":"postgresql://db/app?user=app&password=***","value":"postgresql://db/app?user=app&password=Zq7x;a=b","case":"password with semicolon"}
+{"func":"is_userinfo_placeholder","out":1,"value":"<password>","case":"angle lower"}
+{"func":"is_userinfo_placeholder","out":1,"value":"${PG_PASSWORD}","case":"braced env"}
+{"func":"is_userinfo_placeholder","out":1,"value":"%PG_PASSWORD%","case":"percent env"}
+{"func":"is_userinfo_placeholder","out":1,"value":"$PG","case":"bare env"}
+{"func":"is_userinfo_placeholder","out":1,"value":"PASSWORD","case":"word casefold"}
+{"func":"is_userinfo_placeholder","out":1,"value":"{pw}","case":"template braces"}
+{"func":"is_userinfo_placeholder","out":0,"value":"$ecretPassw0rd","case":"real secret"}
+{"func":"is_userinfo_placeholder","out":0,"value":"<Zq8x>","case":"mixed case angle"}
+{"func":"is_userinfo_placeholder","out":1,"value":"{}","case":"empty braces"}
+{"func":"is_template_value","out":1,"value":"{{ .Values.pw }}","case":"helm template"}
+{"func":"is_template_value","out":1,"value":"${PG}","case":"env template"}
+{"func":"is_template_value","out":0,"value":"plain","case":"plain"}
+{"func":"mask_query_params","out":"?user=app&password=secret&x=1","value":"?user=app&password=secret&x=1","case":"basic"}
+{"func":"mask_query_params","out":"?password=${PG};password=***","value":"?password=${PG};password=real","case":"template sibling"}
+{"func":"mask_query_params","out":"?password=","value":"?password=","case":"empty value"}
+{"func":"mask_query_params","out":"?pwd=***&sslpassword=***","value":"?pwd=abc&sslpassword=xyz","case":"pwd and sslpassword"}
+{"func":"redact","out":"postgresql://db/app?user=app&password=***","value":"postgresql://db/app?user=app&password=hunter2","case":"pg"}
+{"func":"redact","out":"mysql+pymysql://u:p@h/db?password=***","value":"mysql+pymysql://u:p@h/db?password=abc","case":"driver suffix"}
+{"func":"redact","out":"https://example.com/?password=keep","value":"https://example.com/?password=keep","case":"non db scheme"}
+{"func":"redact","out":"text rediss://host:6379/0?password=secret end","value":"text rediss://host:6379/0?password=secret end","case":"embedded redis"}
+{"func":"redact","out":"mongodb://h/db?password=pw;ssl=true","value":"mongodb://h/db?password=pw;ssl=true","case":"semicolon data"}
+{"func":"redact","out":"postgresql://db/app?password=${PG};password=***","value":"postgresql://db/app?password=${PG};password=real","case":"template then real"}
+{"func":"redact","out":"postgresql://db/app?user=app&password=***","value":"postgresql://db/app?user=app&password=Zq7x;a=b","case":"password with semicolon"}

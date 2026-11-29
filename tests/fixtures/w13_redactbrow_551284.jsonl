@@ -1,27 +1,27 @@
-{"func":"literal_end","out":{"prefix":"","quote":"\"","end":5},"out":{"prefix":"","quote":"\"","end":5},"code":"\"abc\"","start":0,"case":"plain double quote"}
-{"func":"literal_end","out":{"prefix":"f","quote":"\"","end":6},"out":{"prefix":"f","quote":"\"","end":6},"code":"f\"abc\"","start":0,"case":"f prefix"}
-{"func":"literal_end","out":{"prefix":"fr","quote":"'","end":7},"out":{"prefix":"fr","quote":"'","end":7},"code":"fr'abc'","start":0,"case":"two letter prefix"}
-{"func":"literal_end","out":{"prefix":"","quote":"'''","end":9},"out":{"prefix":"","quote":"'''","end":9},"code":"'''abc'''","start":0,"case":"triple quote"}
-{"func":"literal_end","out":{"prefix":"","quote":"","end":4},"out":{"prefix":"","quote":"","end":4},"code":"'abc","start":0,"case":"unterminated"}
-{"func":"literal_end","out":null,"out":null,"code":"abc","start":0,"case":"no literal"}
-{"func":"literal_end","out":{"prefix":"","quote":"'","end":10},"out":{"prefix":"","quote":"'","end":10},"code":"x = 'a\\nb'","start":4,"case":"backslash escape"}
-{"func":"skip_comment","out":7,"out":7,"code":"# don't","i":0,"case":"comment with apostrophe"}
-{"func":"skip_comment","out":4,"out":4,"code":"# hi\nx = 1","i":0,"case":"comment before newline"}
-{"func":"skip_comment","out":13,"out":13,"code":"x = 1  # tail","i":7,"case":"trailing comment"}
-{"func":"literal_mask","out":[0,5,"\"***\""],"out":[0,5,"\"***\""],"code":"\"abc\"","start":0,"case":"plain mask"}
-{"func":"literal_mask","out":[0,6,"f\"***\""],"out":[0,6,"f\"***\""],"code":"f\"abc\"","start":0,"case":"prefix mask"}
-{"func":"call_end","out":21,"out":21,"code":"fill_input('#p', 'pw')","i":11,"case":"call close"}
-{"func":"call_end","out":20,"out":20,"code":"fill_input('a)', 'b')","i":11,"case":"paren inside string"}
-{"func":"literal_regions","out":[[11,14,"'***'"],[16,19,"\"***\""]],"out":[[11,14,"'***'"],[16,19,"\"***\""]],"code":"fill_input('a', \"b\")","start":0,"end":20,"case":"two literals"}
-{"func":"literal_regions","out":[[11,14,"'***'"],[21,23,"***"]],"out":[[11,14,"'***'"],[21,23,"***"]],"code":"fill_input('a') # don't","start":0,"end":23,"case":"comment quote masked"}
-{"func":"unparsed_masks","out":[[11,16,"'***'"],[18,27,"'***'"]],"out":[[11,16,"'***'"],[18,27,"'***'"]],"code":"fill_input('#pw', 'hunter2')","case":"fill typed"}
-{"func":"unparsed_masks","out":[[10,18,"\"***\""]],"out":[[10,18,"\"***\""]],"code":"type_text(\"secret\")","case":"type typed"}
-{"func":"unparsed_masks","out":[[14,18,"'***'"]],"out":[[14,18,"'***'"]],"code":"el.insertText('pw')","case":"insertText"}
-{"func":"unparsed_masks","out":[[11,14,"'***'"],[17,24,"\"***\""]],"out":[[11,14,"'***'"],[17,24,"\"***\""]],"code":"fill_input('a', f\"pw{x}\")","case":"fstring typed"}
-{"func":"mask_unparsed","out":"fill_input('***', '***')","out":"fill_input('***', '***')","code":"fill_input('#p', 'hunter2')","case":"mask fill"}
-{"func":"mask_unparsed","out":"type_text(\"***\")","out":"type_text(\"***\")","code":"type_text(\"abc\")","case":"mask type"}
-{"func":"mask_unparsed","out":"el.value = \"***\"","out":"el.value = \"***\"","code":"el.value = \"leak\"","case":"value assign"}
-{"func":"mask_unparsed","out":"fill_input('***', '***'); el.value = \"***\"","out":"fill_input('***', '***'); el.value = \"***\"","code":"fill_input('a', 'b'); el.value = \"c\"","case":"typing plus value assign"}
-{"func":"mask_unparsed","out":"x = 1","out":"x = 1","code":"x = 1","case":"no typed values"}
-{"func":"mask_unparsed","out":"","out":"","code":"","case":"empty code"}
-{"func":"mask_unparsed","out":"fill_input(r'***')","out":"fill_input(r'***')","code":"fill_input(r'raw')","case":"raw prefix"}
+{"func":"literal_end","out":{"prefix":"","quote":"\"","end":5},"code":"\"abc\"","start":0,"case":"plain double quote"}
+{"func":"literal_end","out":{"prefix":"f","quote":"\"","end":6},"code":"f\"abc\"","start":0,"case":"f prefix"}
+{"func":"literal_end","out":{"prefix":"fr","quote":"'","end":7},"code":"fr'abc'","start":0,"case":"two letter prefix"}
+{"func":"literal_end","out":{"prefix":"","quote":"'''","end":9},"code":"'''abc'''","start":0,"case":"triple quote"}
+{"func":"literal_end","out":{"prefix":"","quote":"","end":4},"code":"'abc","start":0,"case":"unterminated"}
+{"func":"literal_end","out":null,"code":"abc","start":0,"case":"no literal"}
+{"func":"literal_end","out":{"prefix":"","quote":"'","end":10},"code":"x = 'a\\nb'","start":4,"case":"backslash escape"}
+{"func":"skip_comment","out":7,"code":"# don't","i":0,"case":"comment with apostrophe"}
+{"func":"skip_comment","out":4,"code":"# hi\nx = 1","i":0,"case":"comment before newline"}
+{"func":"skip_comment","out":13,"code":"x = 1  # tail","i":7,"case":"trailing comment"}
+{"func":"literal_mask","out":[0,5,"\"***\""],"code":"\"abc\"","start":0,"case":"plain mask"}
+{"func":"literal_mask","out":[0,6,"f\"***\""],"code":"f\"abc\"","start":0,"case":"prefix mask"}
+{"func":"call_end","out":21,"code":"fill_input('#p', 'pw')","i":11,"case":"call close"}
+{"func":"call_end","out":20,"code":"fill_input('a)', 'b')","i":11,"case":"paren inside string"}
+{"func":"literal_regions","out":[[11,14,"'***'"],[16,19,"\"***\""]],"code":"fill_input('a', \"b\")","start":0,"end":20,"case":"two literals"}
+{"func":"literal_regions","out":[[11,14,"'***'"],[21,23,"***"]],"code":"fill_input('a') # don't","start":0,"end":23,"case":"comment quote masked"}
+{"func":"unparsed_masks","out":[[11,16,"'***'"],[18,27,"'***'"]],"code":"fill_input('#pw', 'hunter2')","case":"fill typed"}
+{"func":"unparsed_masks","out":[[10,18,"\"***\""]],"code":"type_text(\"secret\")","case":"type typed"}
+{"func":"unparsed_masks","out":[[14,18,"'***'"]],"code":"el.insertText('pw')","case":"insertText"}
+{"func":"unparsed_masks","out":[[11,14,"'***'"],[17,24,"\"***\""]],"code":"fill_input('a', f\"pw{x}\")","case":"fstring typed"}
+{"func":"mask_unparsed","out":"fill_input('***', '***')","code":"fill_input('#p', 'hunter2')","case":"mask fill"}
+{"func":"mask_unparsed","out":"type_text(\"***\")","code":"type_text(\"abc\")","case":"mask type"}
+{"func":"mask_unparsed","out":"el.value = \"***\"","code":"el.value = \"leak\"","case":"value assign"}
+{"func":"mask_unparsed","out":"fill_input('***', '***'); el.value = \"***\"","code":"fill_input('a', 'b'); el.value = \"c\"","case":"typing plus value assign"}
+{"func":"mask_unparsed","out":"x = 1","code":"x = 1","case":"no typed values"}
+{"func":"mask_unparsed","out":"","code":"","case":"empty code"}
+{"func":"mask_unparsed","out":"fill_input(r'***')","code":"fill_input(r'raw')","case":"raw prefix"}

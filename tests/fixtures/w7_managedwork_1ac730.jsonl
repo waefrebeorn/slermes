@@ -1,32 +1,32 @@
-{"func":"scalar","out":true,"out":true,"value":null,"case":"null"}
-{"func":"scalar","out":true,"out":true,"value":123,"case":"int"}
-{"func":"scalar","out":true,"out":true,"value":-4,"case":"negative int"}
-{"func":"scalar","out":true,"out":true,"value":3.5,"case":"float"}
-{"func":"scalar","out":true,"out":true,"value":true,"case":"bool"}
-{"func":"scalar","out":true,"out":true,"value":"ok","case":"short string"}
-{"func":"scalar","out":false,"out":false,"value":[1,2],"case":"list rejected"}
-{"func":"scalar","out":false,"out":false,"value":{"a":1},"case":"dict rejected"}
-{"func":"structured","out":true,"out":true,"key":"billing_block","value":{"provider":"x","unverified":true},"case":"valid billing"}
-{"func":"structured","out":false,"out":false,"key":"billing_block","value":{"provider":"x","bogus":1},"case":"bad key"}
-{"func":"structured","out":true,"out":true,"key":"free_tier","value":{"kind":"free"},"case":"valid free tier"}
-{"func":"structured","out":false,"out":false,"key":"free_tier","value":"notadict","case":"not dict"}
-{"func":"result_frame","out":{"final_response":"hello","failed":false,"billing_block":{"provider":"p","billing_url":"u"}},"out":{"final_response":"hello","failed":false,"billing_block":{"provider":"p","billing_url":"u"}},"result":{"final_response":"hello","failed":false,"unknown":"drop","billing_block":{"provider":"p","billing_url":"u","junk":9}},"case":"frame projection"}
-{"func":"result_frame","out":{"model":"gpt","prompt_tokens":12,"free_tier":{"kind":"free","message":"m"}},"out":{"model":"gpt","prompt_tokens":12,"free_tier":{"kind":"free","message":"m"}},"result":{"model":"gpt","prompt_tokens":12,"free_tier":{"kind":"free","message":"m","bad":1}},"case":"frame structured filter"}
-{"func":"accept_result","out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":8,"output_tokens":4,"total_tokens":12}},"out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":8,"output_tokens":4,"total_tokens":12}},"result":{"final_response":"ok","prompt_tokens":10,"completion_tokens":5,"_turn_input_tokens":8,"_turn_output_tokens":4},"case":"valid with turn tokens"}
-{"func":"accept_result","out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}},"out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}},"result":{"final_response":"ok","prompt_tokens":10,"completion_tokens":5},"case":"valid no turn tokens"}
-{"func":"accept_result","out":{"ok":true,"result":{"final_response":""},"usage":{}},"out":{"ok":true,"result":{"final_response":""},"usage":{}},"result":{"final_response":"","prompt_tokens":null,"completion_tokens":null},"case":"no usage"}
-{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"out":{"ok":false,"error":"invalid_worker_result"},"result":{"failed":true},"case":"missing final_response"}
-{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"out":{"ok":false,"error":"invalid_worker_result"},"result":{"final_response":"x","bogus":1},"case":"unknown key rejected"}
-{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"out":{"ok":false,"error":"invalid_worker_result"},"result":{"final_response":"x","billing_block":{"provider":"p","bogus":1}},"case":"bad structured rejected"}
-{"func":"activity_interval","out":30,"out":30,"wedge_timeout":0,"case":"zero means off"}
-{"func":"activity_interval","out":30,"out":30,"wedge_timeout":200,"case":"clamp to 30"}
-{"func":"activity_interval","out":2.5,"out":2.5,"wedge_timeout":10,"case":"quarter timeout"}
-{"func":"activity_interval","out":0.050000000000000003,"out":0.050000000000000003,"wedge_timeout":0.02,"case":"floor 0.05"}
-{"func":"outbox_dir","out":"homebase\\worker-outboxes\\admission-worker-abc123","out":"homebase\\worker-outboxes\\admission-worker-abc123","home":"homebase","execution_id":"admission-worker:abc123","case":"relative home"}
-{"func":"outbox_dir","out":"C:\\Users\\eman5\\home\\worker-outboxes\\admission-worker-abc123","out":"C:\\Users\\eman5\\home\\worker-outboxes\\admission-worker-abc123","home":"C:/Users/eman5/home","execution_id":"admission-worker:abc123","case":"windows home"}
-{"func":"outbox_dir","out":{"ok":false,"error":"invalid_worker_result"},"out":{"ok":false,"error":"invalid_worker_result"},"home":"homebase","execution_id":"bad/id","case":"invalid id"}
-{"func":"outbox_dir","out":{"ok":false,"error":"invalid_worker_result"},"out":{"ok":false,"error":"invalid_worker_result"},"home":"homebase","execution_id":"","case":"empty id"}
-{"func":"activity_frame_interval","out":2.5,"out":2.5,"request_json":"{\"activity_frames_v1\":{\"interval\":2.5}}","case":"valid interval"}
-{"func":"activity_frame_interval","out":null,"out":null,"request_json":"{}","case":"no request"}
-{"func":"activity_frame_interval","out":null,"out":null,"request_json":null,"case":"null request"}
-{"func":"activity_frame_interval","out":null,"out":null,"request_json":"{\"activity_frames_v1\":{\"interval\":-1}}","case":"negative ignored"}
+{"func":"scalar","out":true,"value":null,"case":"null"}
+{"func":"scalar","out":true,"value":123,"case":"int"}
+{"func":"scalar","out":true,"value":-4,"case":"negative int"}
+{"func":"scalar","out":true,"value":3.5,"case":"float"}
+{"func":"scalar","out":true,"value":true,"case":"bool"}
+{"func":"scalar","out":true,"value":"ok","case":"short string"}
+{"func":"scalar","out":false,"value":[1,2],"case":"list rejected"}
+{"func":"scalar","out":false,"value":{"a":1},"case":"dict rejected"}
+{"func":"structured","out":true,"key":"billing_block","value":{"provider":"x","unverified":true},"case":"valid billing"}
+{"func":"structured","out":false,"key":"billing_block","value":{"provider":"x","bogus":1},"case":"bad key"}
+{"func":"structured","out":true,"key":"free_tier","value":{"kind":"free"},"case":"valid free tier"}
+{"func":"structured","out":false,"key":"free_tier","value":"notadict","case":"not dict"}
+{"func":"result_frame","out":{"final_response":"hello","failed":false,"billing_block":{"provider":"p","billing_url":"u"}},"result":{"final_response":"hello","failed":false,"unknown":"drop","billing_block":{"provider":"p","billing_url":"u","junk":9}},"case":"frame projection"}
+{"func":"result_frame","out":{"model":"gpt","prompt_tokens":12,"free_tier":{"kind":"free","message":"m"}},"result":{"model":"gpt","prompt_tokens":12,"free_tier":{"kind":"free","message":"m","bad":1}},"case":"frame structured filter"}
+{"func":"accept_result","out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":8,"output_tokens":4,"total_tokens":12}},"result":{"final_response":"ok","prompt_tokens":10,"completion_tokens":5,"_turn_input_tokens":8,"_turn_output_tokens":4},"case":"valid with turn tokens"}
+{"func":"accept_result","out":{"ok":true,"result":{"final_response":"ok","input_tokens":10,"output_tokens":5},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}},"result":{"final_response":"ok","prompt_tokens":10,"completion_tokens":5},"case":"valid no turn tokens"}
+{"func":"accept_result","out":{"ok":true,"result":{"final_response":""},"usage":{}},"result":{"final_response":"","prompt_tokens":null,"completion_tokens":null},"case":"no usage"}
+{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"result":{"failed":true},"case":"missing final_response"}
+{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"result":{"final_response":"x","bogus":1},"case":"unknown key rejected"}
+{"func":"accept_result","out":{"ok":false,"error":"invalid_worker_result"},"result":{"final_response":"x","billing_block":{"provider":"p","bogus":1}},"case":"bad structured rejected"}
+{"func":"activity_interval","out":30,"wedge_timeout":0,"case":"zero means off"}
+{"func":"activity_interval","out":30,"wedge_timeout":200,"case":"clamp to 30"}
+{"func":"activity_interval","out":2.5,"wedge_timeout":10,"case":"quarter timeout"}
+{"func":"activity_interval","out":0.05,"wedge_timeout":0.02,"case":"floor 0.05"}
+{"func":"outbox_dir","out":"homebase\\worker-outboxes\\admission-worker-abc123","home":"homebase","execution_id":"admission-worker:abc123","case":"relative home"}
+{"func":"outbox_dir","out":"C:\\Users\\eman5\\home\\worker-outboxes\\admission-worker-abc123","home":"C:/Users/eman5/home","execution_id":"admission-worker:abc123","case":"windows home"}
+{"func":"outbox_dir","out":{"ok":false,"error":"invalid_worker_result"},"home":"homebase","execution_id":"bad/id","case":"invalid id"}
+{"func":"outbox_dir","out":{"ok":false,"error":"invalid_worker_result"},"home":"homebase","execution_id":"","case":"empty id"}
+{"func":"activity_frame_interval","out":2.5,"request_json":"{\"activity_frames_v1\":{\"interval\":2.5}}","case":"valid interval"}
+{"func":"activity_frame_interval","out":null,"request_json":"{}","case":"no request"}
+{"func":"activity_frame_interval","out":null,"request_json":null,"case":"null request"}
+{"func":"activity_frame_interval","out":null,"request_json":"{\"activity_frames_v1\":{\"interval\":-1}}","case":"negative ignored"}

@@ -1,43 +1,43 @@
-{"func":"is_setting","out":true,"out":true,"case":"setting-busy","canonical":"busy"}
-{"func":"is_setting","out":true,"out":true,"case":"setting-toolsets","canonical":"toolsets"}
-{"func":"is_setting","out":true,"out":true,"case":"setting-cron","canonical":"cron"}
-{"func":"is_setting","out":true,"out":true,"case":"setting-personality","canonical":"personality"}
-{"func":"is_setting","out":false,"out":false,"case":"boundary-empty","canonical":""}
-{"func":"is_setting","out":false,"out":false,"case":"falsy-null","canonical":null}
-{"func":"is_setting","out":false,"out":false,"case":"case-sensitive","canonical":"Busy"}
-{"func":"is_setting","out":false,"out":false,"case":"type-mismatch-number","canonical":0}
-{"func":"split_arg","out":"queue","out":"queue","case":"normal","cmd":"busy queue"}
-{"func":"split_arg","out":"","out":"","case":"no-arg","cmd":"personality"}
-{"func":"split_arg","out":"","out":"","case":"empty","cmd":""}
-{"func":"split_arg","out":"","out":"","case":"falsy-null","cmd":null}
-{"func":"split_arg","out":"ascii","out":"ascii","case":"extra-spaces","cmd":"  footer   ascii  "}
-{"func":"split_arg","out":"","out":"","case":"trailing-space-only","cmd":"review   "}
-{"func":"split_arg","out":"run --every 5m","out":"run --every 5m","case":"multiword-arg","cmd":"cron run --every 5m"}
-{"func":"split_arg","out":"on","out":"on","case":"tab-separated","cmd":"fast\ton"}
-{"func":"mirror_busy","out":"queue","out":"queue","case":"queue","arg":"queue"}
-{"func":"mirror_busy","out":"steer","out":"steer","case":"upper-steer","arg":"STEER"}
-{"func":"mirror_busy","out":"interrupt","out":"interrupt","case":"mixed-interrupt","arg":"Interrupt"}
-{"func":"mirror_busy","out":null,"out":null,"case":"unknown-mode","arg":"stop"}
-{"func":"mirror_busy","out":null,"out":null,"case":"falsy-empty","arg":""}
-{"func":"mirror_busy","out":null,"out":null,"case":"unstripped","arg":" queue "}
-{"func":"mirror_busy","out":null,"out":null,"case":"type-mismatch-number","arg":1}
-{"func":"unbounded","out":true,"out":true,"case":"cron-write","canonical":"cron","arg":"run 3","cron_read":null}
-{"func":"unbounded","out":false,"out":false,"case":"cron-read","canonical":"cron","arg":"list","cron_read":{"output":"jobs"}}
-{"func":"unbounded","out":false,"out":false,"case":"other-command","canonical":"busy","arg":"queue","cron_read":null}
-{"func":"unbounded","out":false,"out":false,"case":"unclosed-quote","canonical":"cron","arg":"run 'unclosed","cron_read":null}
-{"func":"unbounded","out":true,"out":true,"case":"boundary-empty-arg","canonical":"cron","arg":"","cron_read":null}
-{"func":"unbounded","out":true,"out":true,"case":"quoted-arg","canonical":"cron","arg":"run --target \"a b\"","cron_read":null}
-{"func":"unbounded","out":true,"out":true,"case":"escaped-quote","canonical":"cron","arg":"run --target \\'x","cron_read":null}
-{"func":"call_command","out":"busy queue","out":"busy queue","case":"with-arg","canonical":"busy","arg":"queue"}
-{"func":"call_command","out":"footer","out":"footer","case":"no-arg","canonical":"footer","arg":""}
-{"func":"call_command","out":"personality","out":"personality","case":"falsy-null-arg","canonical":"personality","arg":null}
-{"func":"call_command","out":"cron run 5m","out":"cron run 5m","case":"multiword","canonical":"cron","arg":"run 5m"}
-{"func":"render","out":["  ok","  second"],"out":["  ok","  second"],"case":"two-lines","canonical":"footer","reply":{"output":"ok\nsecond"}}
-{"func":"render","out":[],"out":[],"case":"empty-output","canonical":"footer","reply":{"output":""}}
-{"func":"render","out":[],"out":[],"case":"falsy-null-reply","canonical":"footer","reply":null}
-{"func":"render","out":["  a"],"out":["  a"],"case":"trailing-newline","canonical":"approvals","reply":{"output":"a\n"}}
-{"func":"render","out":["t1","","t2"],"out":["t1","","t2"],"case":"verbatim-toolsets","canonical":"toolsets","reply":{"output":"t1\n\nt2"}}
-{"func":"render","out":["  x","","  y"],"out":["  x","","  y"],"case":"prefixed-blank-line","canonical":"fast","reply":{"output":"x\n\ny"}}
-{"func":"render","out":["  a","  b"],"out":["  a","  b"],"case":"crlf","canonical":"busy","reply":{"output":"a\r\nb"}}
-{"func":"render","out":null,"out":null,"case":"stopped","canonical":"fast","reply":{"output":"ignored"},"stopped":true}
-{"func":"constants","out":{"gateway_settings":["personality","busy","approvals","footer","fast","refine","review","cron","toolsets"],"busy_modes":["interrupt","queue","steer"],"verbatim":["toolsets"],"cron_command":"cron"},"out":{"gateway_settings":["personality","busy","approvals","footer","fast","refine","review","cron","toolsets"],"busy_modes":["interrupt","queue","steer"],"verbatim":["toolsets"],"cron_command":"cron"},"case":"tables"}
+{"func":"is_setting","out":true,"case":"setting-busy","canonical":"busy"}
+{"func":"is_setting","out":true,"case":"setting-toolsets","canonical":"toolsets"}
+{"func":"is_setting","out":true,"case":"setting-cron","canonical":"cron"}
+{"func":"is_setting","out":true,"case":"setting-personality","canonical":"personality"}
+{"func":"is_setting","out":false,"case":"boundary-empty","canonical":""}
+{"func":"is_setting","out":false,"case":"falsy-null","canonical":null}
+{"func":"is_setting","out":false,"case":"case-sensitive","canonical":"Busy"}
+{"func":"is_setting","out":false,"case":"type-mismatch-number","canonical":0}
+{"func":"split_arg","out":"queue","case":"normal","cmd":"busy queue"}
+{"func":"split_arg","out":"","case":"no-arg","cmd":"personality"}
+{"func":"split_arg","out":"","case":"empty","cmd":""}
+{"func":"split_arg","out":"","case":"falsy-null","cmd":null}
+{"func":"split_arg","out":"ascii","case":"extra-spaces","cmd":"  footer   ascii  "}
+{"func":"split_arg","out":"","case":"trailing-space-only","cmd":"review   "}
+{"func":"split_arg","out":"run --every 5m","case":"multiword-arg","cmd":"cron run --every 5m"}
+{"func":"split_arg","out":"on","case":"tab-separated","cmd":"fast\ton"}
+{"func":"mirror_busy","out":"queue","case":"queue","arg":"queue"}
+{"func":"mirror_busy","out":"steer","case":"upper-steer","arg":"STEER"}
+{"func":"mirror_busy","out":"interrupt","case":"mixed-interrupt","arg":"Interrupt"}
+{"func":"mirror_busy","out":null,"case":"unknown-mode","arg":"stop"}
+{"func":"mirror_busy","out":null,"case":"falsy-empty","arg":""}
+{"func":"mirror_busy","out":null,"case":"unstripped","arg":" queue "}
+{"func":"mirror_busy","out":null,"case":"type-mismatch-number","arg":1}
+{"func":"unbounded","out":true,"case":"cron-write","canonical":"cron","arg":"run 3","cron_read":null}
+{"func":"unbounded","out":false,"case":"cron-read","canonical":"cron","arg":"list","cron_read":{"output":"jobs"}}
+{"func":"unbounded","out":false,"case":"other-command","canonical":"busy","arg":"queue","cron_read":null}
+{"func":"unbounded","out":false,"case":"unclosed-quote","canonical":"cron","arg":"run 'unclosed","cron_read":null}
+{"func":"unbounded","out":true,"case":"boundary-empty-arg","canonical":"cron","arg":"","cron_read":null}
+{"func":"unbounded","out":true,"case":"quoted-arg","canonical":"cron","arg":"run --target \"a b\"","cron_read":null}
+{"func":"unbounded","out":true,"case":"escaped-quote","canonical":"cron","arg":"run --target \\'x","cron_read":null}
+{"func":"call_command","out":"busy queue","case":"with-arg","canonical":"busy","arg":"queue"}
+{"func":"call_command","out":"footer","case":"no-arg","canonical":"footer","arg":""}
+{"func":"call_command","out":"personality","case":"falsy-null-arg","canonical":"personality","arg":null}
+{"func":"call_command","out":"cron run 5m","case":"multiword","canonical":"cron","arg":"run 5m"}
+{"func":"render","out":["  ok","  second"],"case":"two-lines","canonical":"footer","reply":{"output":"ok\nsecond"}}
+{"func":"render","out":[],"case":"empty-output","canonical":"footer","reply":{"output":""}}
+{"func":"render","out":[],"case":"falsy-null-reply","canonical":"footer","reply":null}
+{"func":"render","out":["  a"],"case":"trailing-newline","canonical":"approvals","reply":{"output":"a\n"}}
+{"func":"render","out":["t1","","t2"],"case":"verbatim-toolsets","canonical":"toolsets","reply":{"output":"t1\n\nt2"}}
+{"func":"render","out":["  x","","  y"],"case":"prefixed-blank-line","canonical":"fast","reply":{"output":"x\n\ny"}}
+{"func":"render","out":["  a","  b"],"case":"crlf","canonical":"busy","reply":{"output":"a\r\nb"}}
+{"func":"render","out":null,"case":"stopped","canonical":"fast","reply":{"output":"ignored"},"stopped":true}
+{"func":"constants","out":{"gateway_settings":["personality","busy","approvals","footer","fast","refine","review","cron","toolsets"],"busy_modes":["interrupt","queue","steer"],"verbatim":["toolsets"],"cron_command":"cron"},"case":"tables"}

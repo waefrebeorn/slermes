@@ -1,32 +1,32 @@
-{"func":"connector_reason","out":"bad request","out":"bad request","case":"httpdiag-reason-padded","body":"{\"error\": \"   bad request  \"}"}
-{"func":"connector_reason","out":"rate limited","out":"rate limited","case":"httpdiag-reason-plain","body":"{\"error\":\"rate limited\"}"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-other-key","body":"{\"message\":\"no error key\"}"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-number","body":"{\"error\": 503}"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-html","body":"<html><body>403 Forbidden</body></html>"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-empty","body":""}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-array","body":"[]"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-empty-string","body":"{\"error\":\"\"}"}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-null-body","body":null}
-{"func":"connector_reason","out":"","out":"","case":"httpdiag-reason-null-error","body":"{\"error\":null}"}
-{"func":"answered_by_proxy","out":false,"out":false,"case":"httpdiag-proxy-no-headers","headers":null}
-{"func":"answered_by_proxy","out":false,"out":false,"case":"httpdiag-proxy-empty","headers":{}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-via","headers":{"Via":"1.1 squid"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-lower-via","headers":{"via":"1.1 squid"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-proxy-status","headers":{"Proxy-Status":"envoy; error=http_protocol_error"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-x-squid-error","headers":{"X-Squid-Error":"ERR_DNS_FAIL"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-server-cloudflare","headers":{"Server":"cloudflare"}}
-{"func":"answered_by_proxy","out":false,"out":false,"case":"httpdiag-proxy-server-edge","headers":{"Server":"railway-edge"}}
-{"func":"answered_by_proxy","out":false,"out":false,"case":"httpdiag-proxy-server-nginx","headers":{"Server":"nginx/1.25.3"}}
-{"func":"answered_by_proxy","out":false,"out":false,"case":"httpdiag-proxy-empty-via","headers":{"Via":""}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-upper-server","headers":{"Server":"Envoy/1.29"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-lower-server-key","headers":{"server":"SQUID/6.10"}}
-{"func":"answered_by_proxy","out":true,"out":true,"case":"httpdiag-proxy-server-and-via","headers":{"Server":"nginx","Via":"1.1 inets"}}
-{"func":"scrub","out":"token *** rejected","out":"token *** rejected","case":"httpdiag-scrub-one","text":"token abc rejected","secrets":["abc"]}
-{"func":"scrub","out":"nothing to hide","out":"nothing to hide","case":"httpdiag-scrub-none","text":"nothing to hide","secrets":[]}
-{"func":"scrub","out":"token abc","out":"token abc","case":"httpdiag-scrub-falsy-secrets","text":"token abc","secrets":[null,""]}
-{"func":"scrub","out":"***-b-***","out":"***-b-***","case":"httpdiag-scrub-twice","text":"a-b-a","secrets":["a"]}
-{"func":"scrub","out":"*** and ***","out":"*** and ***","case":"httpdiag-scrub-two-secrets","text":"sk-1 and sk-2","secrets":["sk-1","sk-2"]}
-{"func":"scrub","out":"","out":"","case":"httpdiag-scrub-empty-text","text":"","secrets":["x"]}
-{"func":"scrub","out":"***","out":"***","case":"httpdiag-scrub-overlap","text":"abc","secrets":["abc","***"]}
-{"func":"scrub","out":"","out":"","case":"httpdiag-scrub-null-text","text":null,"secrets":["x"]}
-{"func":"constants","out":{"origin_headers":["Server","Via","Proxy-Status","X-Squid-Error"],"proxy_only_headers":["Via","Proxy-Status","X-Squid-Error"],"proxy_server_names":["squid","envoy","cloudflare","zscaler","bluecoat","proxysg","netskope","forcepoint"],"body_excerpt_chars":200,"body_read_limit":4096},"out":{"origin_headers":["Server","Via","Proxy-Status","X-Squid-Error"],"proxy_only_headers":["Via","Proxy-Status","X-Squid-Error"],"proxy_server_names":["squid","envoy","cloudflare","zscaler","bluecoat","proxysg","netskope","forcepoint"],"body_excerpt_chars":200,"body_read_limit":4096},"case":"httpdiag-constants"}
+{"func":"connector_reason","out":"bad request","case":"httpdiag-reason-padded","body":"{\"error\": \"   bad request  \"}"}
+{"func":"connector_reason","out":"rate limited","case":"httpdiag-reason-plain","body":"{\"error\":\"rate limited\"}"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-other-key","body":"{\"message\":\"no error key\"}"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-number","body":"{\"error\": 503}"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-html","body":"<html><body>403 Forbidden</body></html>"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-empty","body":""}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-array","body":"[]"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-empty-string","body":"{\"error\":\"\"}"}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-null-body","body":null}
+{"func":"connector_reason","out":"","case":"httpdiag-reason-null-error","body":"{\"error\":null}"}
+{"func":"answered_by_proxy","out":false,"case":"httpdiag-proxy-no-headers","headers":null}
+{"func":"answered_by_proxy","out":false,"case":"httpdiag-proxy-empty","headers":{}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-via","headers":{"Via":"1.1 squid"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-lower-via","headers":{"via":"1.1 squid"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-proxy-status","headers":{"Proxy-Status":"envoy; error=http_protocol_error"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-x-squid-error","headers":{"X-Squid-Error":"ERR_DNS_FAIL"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-server-cloudflare","headers":{"Server":"cloudflare"}}
+{"func":"answered_by_proxy","out":false,"case":"httpdiag-proxy-server-edge","headers":{"Server":"railway-edge"}}
+{"func":"answered_by_proxy","out":false,"case":"httpdiag-proxy-server-nginx","headers":{"Server":"nginx/1.25.3"}}
+{"func":"answered_by_proxy","out":false,"case":"httpdiag-proxy-empty-via","headers":{"Via":""}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-upper-server","headers":{"Server":"Envoy/1.29"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-lower-server-key","headers":{"server":"SQUID/6.10"}}
+{"func":"answered_by_proxy","out":true,"case":"httpdiag-proxy-server-and-via","headers":{"Server":"nginx","Via":"1.1 inets"}}
+{"func":"scrub","out":"token *** rejected","case":"httpdiag-scrub-one","text":"token abc rejected","secrets":["abc"]}
+{"func":"scrub","out":"nothing to hide","case":"httpdiag-scrub-none","text":"nothing to hide","secrets":[]}
+{"func":"scrub","out":"token abc","case":"httpdiag-scrub-falsy-secrets","text":"token abc","secrets":[null,""]}
+{"func":"scrub","out":"***-b-***","case":"httpdiag-scrub-twice","text":"a-b-a","secrets":["a"]}
+{"func":"scrub","out":"*** and ***","case":"httpdiag-scrub-two-secrets","text":"sk-1 and sk-2","secrets":["sk-1","sk-2"]}
+{"func":"scrub","out":"","case":"httpdiag-scrub-empty-text","text":"","secrets":["x"]}
+{"func":"scrub","out":"***","case":"httpdiag-scrub-overlap","text":"abc","secrets":["abc","***"]}
+{"func":"scrub","out":"","case":"httpdiag-scrub-null-text","text":null,"secrets":["x"]}
+{"func":"constants","out":{"origin_headers":["Server","Via","Proxy-Status","X-Squid-Error"],"proxy_only_headers":["Via","Proxy-Status","X-Squid-Error"],"proxy_server_names":["squid","envoy","cloudflare","zscaler","bluecoat","proxysg","netskope","forcepoint"],"body_excerpt_chars":200,"body_read_limit":4096},"case":"httpdiag-constants"}

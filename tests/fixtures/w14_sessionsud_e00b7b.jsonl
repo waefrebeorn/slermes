@@ -1,10 +1,10 @@
-{"func":"ask_sudo_request","out":{"session_id":"sess-1","method":"sudo","params":{"command":"sudo apt update"},"timeout":120},"out":{"session_id":"sess-1","method":"sudo","params":{"command":"sudo apt update"},"timeout":120},"session_id":"sess-1","command":"sudo apt update"}
-{"func":"ask_sudo_request","out":{"session_id":"sess-2","method":"sudo","params":{"command":""},"timeout":5},"out":{"session_id":"sess-2","method":"sudo","params":{"command":""},"timeout":5},"session_id":"sess-2","command":"","timeout":5}
-{"func":"ask_sudo_request","out":{"session_id":"sess-3","method":"sudo","params":{"command":"echo hi"},"timeout":0},"out":{"session_id":"sess-3","method":"sudo","params":{"command":"echo hi"},"timeout":0},"session_id":"sess-3","command":"echo hi","timeout":0}
-{"func":"ask_sudo_request","out":{"session_id":"sess-4","method":"sudo","params":{"command":"ls"},"timeout":-1},"out":{"session_id":"sess-4","method":"sudo","params":{"command":"ls"},"timeout":-1},"session_id":"sess-4","command":"ls","timeout":-1}
-{"func":"ask_sudo_request","out":{"session_id":"","method":"sudo","params":{"command":"pwd"},"timeout":120},"out":{"session_id":"","method":"sudo","params":{"command":"pwd"},"timeout":120},"session_id":"","command":"pwd"}
-{"func":"ask_sudo_request","out":{"session_id":null,"method":"sudo","params":{"command":"whoami"},"timeout":120},"out":{"session_id":null,"method":"sudo","params":{"command":"whoami"},"timeout":120},"session_id":null,"command":"whoami"}
-{"func":"ask_sudo_request","out":{"session_id":"s-é","method":"sudo","params":{"command":"commande é"},"timeout":120},"out":{"session_id":"s-é","method":"sudo","params":{"command":"commande é"},"timeout":120},"session_id":"s-é","command":"commande é"}
-{"func":"ask_sudo_request","out":{"session_id":"s5","method":"sudo","params":{"command":"x"},"timeout":120},"out":{"session_id":"s5","method":"sudo","params":{"command":"x"},"timeout":120},"session_id":"s5","command":"x","timeout":120}
-{"func":"sudo_timeout_s","out":120,"out":120}
-{"func":"ask_sudo_request","out":{"session_id":"s6","method":"sudo","params":{"command":"unicode ☃"},"timeout":900},"out":{"session_id":"s6","method":"sudo","params":{"command":"unicode ☃"},"timeout":900},"session_id":"s6","command":"unicode ☃","timeout":900}
+{"func":"ask_sudo_request","out":{"session_id":"sess-1","method":"sudo","params":{"command":"sudo apt update"},"timeout":120},"session_id":"sess-1","command":"sudo apt update"}
+{"func":"ask_sudo_request","out":{"session_id":"sess-2","method":"sudo","params":{"command":""},"timeout":5},"session_id":"sess-2","command":"","timeout":5}
+{"func":"ask_sudo_request","out":{"session_id":"sess-3","method":"sudo","params":{"command":"echo hi"},"timeout":0},"session_id":"sess-3","command":"echo hi","timeout":0}
+{"func":"ask_sudo_request","out":{"session_id":"sess-4","method":"sudo","params":{"command":"ls"},"timeout":-1},"session_id":"sess-4","command":"ls","timeout":-1}
+{"func":"ask_sudo_request","out":{"session_id":"","method":"sudo","params":{"command":"pwd"},"timeout":120},"session_id":"","command":"pwd"}
+{"func":"ask_sudo_request","out":{"session_id":null,"method":"sudo","params":{"command":"whoami"},"timeout":120},"session_id":null,"command":"whoami"}
+{"func":"ask_sudo_request","out":{"session_id":"s-é","method":"sudo","params":{"command":"commande é"},"timeout":120},"session_id":"s-é","command":"commande é"}
+{"func":"ask_sudo_request","out":{"session_id":"s5","method":"sudo","params":{"command":"x"},"timeout":120},"session_id":"s5","command":"x","timeout":120}
+{"func":"sudo_timeout_s","out":120}
+{"func":"ask_sudo_request","out":{"session_id":"s6","method":"sudo","params":{"command":"unicode ☃"},"timeout":900},"session_id":"s6","command":"unicode ☃","timeout":900}

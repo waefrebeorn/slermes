@@ -1,28 +1,28 @@
-{"func":"valid_pair","out":true,"out":true,"api_key":"sk-1","base_url":"https://x","case":"valid"}
-{"func":"valid_pair","out":false,"out":false,"api_key":"   ","base_url":"https://x","case":"blank key"}
-{"func":"valid_pair","out":false,"out":false,"api_key":"k","base_url":"  ","case":"blank url"}
-{"func":"valid_pair","out":false,"out":false,"api_key":null,"base_url":"u","case":"null key"}
-{"func":"valid_pair","out":false,"out":false,"api_key":123,"base_url":"u","case":"numeric key"}
-{"func":"reset_slot","out":{"client":null,"key":null,"poisoned":false,"in_use":false},"out":{"client":null,"key":null,"poisoned":false,"in_use":false},"cache":{"client":"c","key":"k","poisoned":true,"in_use":true},"in_use":false,"case":"reset all"}
-{"func":"reset_slot","out":{"client":null,"extra":7,"key":null,"poisoned":false,"in_use":true},"out":{"client":null,"extra":7,"key":null,"poisoned":false,"in_use":true},"cache":{"client":"c","extra":7},"in_use":true,"case":"preserve extra"}
-{"func":"reset_slot","out":{"client":null,"key":null,"poisoned":false,"in_use":false},"out":{"client":null,"key":null,"poisoned":false,"in_use":false},"cache":{},"case":"empty cache"}
-{"func":"image_parts","out":true,"out":true,"api_kwargs":{"messages":[{"role":"user","content":[{"type":"image_url"}]}]},"case":"chat image"}
-{"func":"image_parts","out":true,"out":true,"api_kwargs":{"input":[{"type":"input_image"}]},"case":"responses image"}
-{"func":"image_parts","out":false,"out":false,"api_kwargs":{"messages":[{"role":"user","content":"text"}]},"case":"text only"}
-{"func":"image_parts","out":false,"out":false,"api_kwargs":{"messages":"bad"},"case":"messages not list"}
-{"func":"image_parts","out":false,"out":false,"api_kwargs":{"extra":{"deep":[{"type":"image_url"}]}},"case":"neither field"}
-{"func":"client_closed","out":false,"out":false,"client":{"mock":true,"is_closed":true},"case":"mock false"}
-{"func":"client_closed","out":true,"out":true,"client":{"is_closed":true},"case":"property true"}
-{"func":"client_closed","out":true,"out":true,"client":{"is_closed":{"$call":true}},"case":"method true"}
-{"func":"client_closed","out":true,"out":true,"client":{"is_closed":false,"_client":{"is_closed":true}},"case":"http client true"}
-{"func":"client_closed","out":false,"out":false,"client":{"is_closed":{"$call":false},"_client":{"is_closed":false}},"case":"all false"}
-{"func":"client_closed","out":false,"out":false,"client":{},"case":"empty client"}
-{"func":"should_adopt","out":true,"out":true,"args":{"api_key":"new","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null,"_credential_pool":null,"_credential_pool_entry_id":null}},"case":"first look adopt"}
-{"func":"should_adopt","out":false,"out":false,"args":{"api_key":"old","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null}},"case":"first look unchanged"}
-{"func":"should_adopt","out":false,"out":false,"args":{"api_key":"new","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null,"_credential_pool":{},"_credential_pool_entry_id":"e1"}},"case":"pool rotated"}
-{"func":"should_adopt","out":false,"out":false,"args":{"api_key":"new","base_url":"http://other","default_base":"http://d","state":{"base_url":"http://other","api_key":"old","_env_creds_seen":null}},"case":"base not default"}
-{"func":"should_adopt","out":true,"out":true,"args":{"api_key":"new2","base_url":"http://seen","default_base":"http://default","state":{"base_url":"http://seen","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen adopt"}
-{"func":"should_adopt","out":false,"out":false,"args":{"api_key":"new","base_url":"http://other","default_base":"http://default","state":{"base_url":"http://other","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen outside set"}
-{"func":"should_adopt","out":false,"out":false,"args":{"api_key":"old","base_url":"http://seen","default_base":"http://default","state":{"base_url":"http://seen","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen unchanged"}
-{"func":"log_context","out":"provider=anthropic model=claude","out":"provider=anthropic model=claude","agent":{"provider":"anthropic","model":"claude"},"case":"both strings"}
-{"func":"log_context","out":"provider=None model=None","out":"provider=None model=None","agent":{},"case":"both missing"}
+{"func":"valid_pair","out":true,"api_key":"sk-1","base_url":"https://x","case":"valid"}
+{"func":"valid_pair","out":false,"api_key":"   ","base_url":"https://x","case":"blank key"}
+{"func":"valid_pair","out":false,"api_key":"k","base_url":"  ","case":"blank url"}
+{"func":"valid_pair","out":false,"api_key":null,"base_url":"u","case":"null key"}
+{"func":"valid_pair","out":false,"api_key":123,"base_url":"u","case":"numeric key"}
+{"func":"reset_slot","out":{"client":null,"key":null,"poisoned":false,"in_use":false},"cache":{"client":"c","key":"k","poisoned":true,"in_use":true},"in_use":false,"case":"reset all"}
+{"func":"reset_slot","out":{"client":null,"extra":7,"key":null,"poisoned":false,"in_use":true},"cache":{"client":"c","extra":7},"in_use":true,"case":"preserve extra"}
+{"func":"reset_slot","out":{"client":null,"key":null,"poisoned":false,"in_use":false},"cache":{},"case":"empty cache"}
+{"func":"image_parts","out":true,"api_kwargs":{"messages":[{"role":"user","content":[{"type":"image_url"}]}]},"case":"chat image"}
+{"func":"image_parts","out":true,"api_kwargs":{"input":[{"type":"input_image"}]},"case":"responses image"}
+{"func":"image_parts","out":false,"api_kwargs":{"messages":[{"role":"user","content":"text"}]},"case":"text only"}
+{"func":"image_parts","out":false,"api_kwargs":{"messages":"bad"},"case":"messages not list"}
+{"func":"image_parts","out":false,"api_kwargs":{"extra":{"deep":[{"type":"image_url"}]}},"case":"neither field"}
+{"func":"client_closed","out":false,"client":{"mock":true,"is_closed":true},"case":"mock false"}
+{"func":"client_closed","out":true,"client":{"is_closed":true},"case":"property true"}
+{"func":"client_closed","out":true,"client":{"is_closed":{"$call":true}},"case":"method true"}
+{"func":"client_closed","out":true,"client":{"is_closed":false,"_client":{"is_closed":true}},"case":"http client true"}
+{"func":"client_closed","out":false,"client":{"is_closed":{"$call":false},"_client":{"is_closed":false}},"case":"all false"}
+{"func":"client_closed","out":false,"client":{},"case":"empty client"}
+{"func":"should_adopt","out":true,"args":{"api_key":"new","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null,"_credential_pool":null,"_credential_pool_entry_id":null}},"case":"first look adopt"}
+{"func":"should_adopt","out":false,"args":{"api_key":"old","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null}},"case":"first look unchanged"}
+{"func":"should_adopt","out":false,"args":{"api_key":"new","base_url":"http://d","default_base":"http://d","state":{"base_url":"http://d","api_key":"old","_env_creds_seen":null,"_credential_pool":{},"_credential_pool_entry_id":"e1"}},"case":"pool rotated"}
+{"func":"should_adopt","out":false,"args":{"api_key":"new","base_url":"http://other","default_base":"http://d","state":{"base_url":"http://other","api_key":"old","_env_creds_seen":null}},"case":"base not default"}
+{"func":"should_adopt","out":true,"args":{"api_key":"new2","base_url":"http://seen","default_base":"http://default","state":{"base_url":"http://seen","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen adopt"}
+{"func":"should_adopt","out":false,"args":{"api_key":"new","base_url":"http://other","default_base":"http://default","state":{"base_url":"http://other","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen outside set"}
+{"func":"should_adopt","out":false,"args":{"api_key":"old","base_url":"http://seen","default_base":"http://default","state":{"base_url":"http://seen","api_key":"old","_env_creds_seen":["http://seen","old"]}},"case":"prev seen unchanged"}
+{"func":"log_context","out":"provider=anthropic model=claude","agent":{"provider":"anthropic","model":"claude"},"case":"both strings"}
+{"func":"log_context","out":"provider=None model=None","agent":{},"case":"both missing"}

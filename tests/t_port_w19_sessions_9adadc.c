@@ -12,9 +12,10 @@ static void emit_key(const char *key, json_t *v) {
 }
 
 int main(void) {
-    char line[32768];
+    char *line = NULL;
+    size_t line_cap = 0;
     setvbuf(stdout, NULL, _IOFBF, 1u << 20);
-    while (fgets(line, sizeof(line), stdin)) {
+    while (getline(&line, &line_cap, stdin) > 0) {
         json_t *in, *out = NULL;
         const char *func;
         if (!strchr(line, '{')) continue;
@@ -56,5 +57,6 @@ int main(void) {
         json_free(out);
         json_free(in);
     }
+    free(line);
     return 0;
 }

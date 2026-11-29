@@ -1,27 +1,27 @@
-{"func":"yes_no","out":true,"out":true,"case":"y","response":"y"}
-{"func":"yes_no","out":true,"out":true,"case":"Y","response":"Y"}
-{"func":"yes_no","out":true,"out":true,"case":"yes","response":"yes"}
-{"func":"yes_no","out":true,"out":true,"case":"YES","response":"YES"}
-{"func":"yes_no","out":false,"out":false,"case":"no","response":"n"}
-{"func":"yes_no","out":false,"out":false,"case":"empty","response":""}
-{"func":"yes_no","out":true,"out":true,"case":"spaces","response":"  yes  "}
-{"func":"yes_no","out":false,"out":false,"case":"maybe","response":"maybe"}
-{"func":"yes_no","out":false,"out":false,"case":"eof","response":null}
-{"func":"whatsapp_mode","out":"bot","out":"bot","case":"current-bot","current_mode":"bot","choice":"1"}
-{"func":"whatsapp_mode","out":"self-chat","out":"self-chat","case":"current-self","current_mode":"self-chat","choice":"2"}
-{"func":"whatsapp_mode","out":"bot","out":"bot","case":"choose-1","current_mode":null,"choice":"1"}
-{"func":"whatsapp_mode","out":"bot","out":"bot","case":"choose-spaced","current_mode":null,"choice":"  1  "}
-{"func":"whatsapp_mode","out":"self-chat","out":"self-chat","case":"choose-2","current_mode":null,"choice":"2"}
-{"func":"whatsapp_mode","out":"self-chat","out":"self-chat","case":"choose-other","current_mode":null,"choice":"x"}
-{"func":"whatsapp_mode","out":"self-chat","out":"self-chat","case":"choose-empty","current_mode":null,"choice":""}
-{"func":"whatsapp_mode","out":null,"out":null,"case":"cancel","current_mode":null,"choice":null}
-{"func":"paired","out":false,"out":false,"case":"empty","creds":{}}
-{"func":"paired","out":false,"out":false,"case":"no-me","creds":{"x":1}}
-{"func":"paired","out":false,"out":false,"case":"me-empty","creds":{"me":{}}}
-{"func":"paired","out":false,"out":false,"case":"id-empty","creds":{"me":{"id":""}}}
-{"func":"paired","out":true,"out":true,"case":"id-ok","creds":{"me":{"id":"12345"}}}
-{"func":"paired","out":false,"out":false,"case":"id-num","creds":{"me":{"id":5}}}
-{"func":"paired","out":false,"out":false,"case":"me-str","creds":{"me":"x"}}
-{"func":"paired","out":false,"out":false,"case":"null","creds":null}
-{"func":"paired","out":false,"out":false,"case":"id-null","creds":{"me":{"id":null}}}
-{"func":"paired","out":true,"out":true,"case":"extra","creds":{"me":{"id":"abc"},"other":1}}
+{"func":"yes_no","out":true,"case":"y","response":"y"}
+{"func":"yes_no","out":true,"case":"Y","response":"Y"}
+{"func":"yes_no","out":true,"case":"yes","response":"yes"}
+{"func":"yes_no","out":true,"case":"YES","response":"YES"}
+{"func":"yes_no","out":false,"case":"no","response":"n"}
+{"func":"yes_no","out":false,"case":"empty","response":""}
+{"func":"yes_no","out":true,"case":"spaces","response":"  yes  "}
+{"func":"yes_no","out":false,"case":"maybe","response":"maybe"}
+{"func":"yes_no","out":false,"case":"eof","response":null}
+{"func":"whatsapp_mode","out":"bot","case":"current-bot","current_mode":"bot","choice":"1"}
+{"func":"whatsapp_mode","out":"self-chat","case":"current-self","current_mode":"self-chat","choice":"2"}
+{"func":"whatsapp_mode","out":"bot","case":"choose-1","current_mode":null,"choice":"1"}
+{"func":"whatsapp_mode","out":"bot","case":"choose-spaced","current_mode":null,"choice":"  1  "}
+{"func":"whatsapp_mode","out":"self-chat","case":"choose-2","current_mode":null,"choice":"2"}
+{"func":"whatsapp_mode","out":"self-chat","case":"choose-other","current_mode":null,"choice":"x"}
+{"func":"whatsapp_mode","out":"self-chat","case":"choose-empty","current_mode":null,"choice":""}
+{"func":"whatsapp_mode","out":null,"case":"cancel","current_mode":null,"choice":null}
+{"func":"paired","out":false,"case":"empty","creds":{}}
+{"func":"paired","out":false,"case":"no-me","creds":{"x":1}}
+{"func":"paired","out":false,"case":"me-empty","creds":{"me":{}}}
+{"func":"paired","out":false,"case":"id-empty","creds":{"me":{"id":""}}}
+{"func":"paired","out":true,"case":"id-ok","creds":{"me":{"id":"12345"}}}
+{"func":"paired","out":false,"case":"id-num","creds":{"me":{"id":5}}}
+{"func":"paired","out":false,"case":"me-str","creds":{"me":"x"}}
+{"func":"paired","out":false,"case":"null","creds":null}
+{"func":"paired","out":false,"case":"id-null","creds":{"me":{"id":null}}}
+{"func":"paired","out":true,"case":"extra","creds":{"me":{"id":"abc"},"other":1}}

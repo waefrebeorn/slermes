@@ -1,12 +1,12 @@
-{"func":"public_names","out":[],"out":[],"case":"pn_seed_1","seed":1}
-{"func":"public_names","out":[],"out":[],"case":"pn_seed_null","seed":null}
-{"func":"public_names","out":[],"out":[],"case":"pn_seed_text","seed":"abc"}
-{"func":"public_names","out":[],"out":[],"case":"pn_seed_obj","seed":{"x":1}}
-{"func":"public_names","out":[],"out":[],"case":"pn_seed_arr","seed":[1,2,3]}
-{"func":"has_attr","out":false,"out":false,"case":"ha_run","name":"run"}
-{"func":"has_attr","out":false,"out":false,"case":"ha_main","name":"main"}
-{"func":"has_attr","out":false,"out":false,"case":"ha_empty","name":""}
-{"func":"has_attr","out":false,"out":false,"case":"ha_unicode","name":"démarrer"}
-{"func":"has_attr","out":false,"out":false,"case":"ha_space","name":" "}
-{"func":"module_doc","out":null,"out":null,"case":"md"}
-{"func":"module_doc","out":null,"out":null,"case":"md_seed","seed":7}
+{"func":"public_names","out":[],"case":"pn_seed_1","seed":1}
+{"func":"public_names","out":[],"case":"pn_seed_null","seed":null}
+{"func":"public_names","out":[],"case":"pn_seed_text","seed":"abc"}
+{"func":"public_names","out":[],"case":"pn_seed_obj","seed":{"x":1}}
+{"func":"public_names","out":[],"case":"pn_seed_arr","seed":[1,2,3]}
+{"func":"has_attr","out":false,"case":"ha_run","name":"run"}
+{"func":"has_attr","out":false,"case":"ha_main","name":"main"}
+{"func":"has_attr","out":false,"case":"ha_empty","name":""}
+{"func":"has_attr","out":false,"case":"ha_unicode","name":"démarrer"}
+{"func":"has_attr","out":false,"case":"ha_space","name":" "}
+{"func":"module_doc","out":null,"case":"md"}
+{"func":"module_doc","out":null,"case":"md_seed","seed":7}

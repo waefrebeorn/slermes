@@ -1,23 +1,23 @@
-{"func":"result_status","out":"interrupted","out":"interrupted","result":{"interrupted":true}}
-{"func":"result_status","out":"error","out":"error","result":{"error":"x"}}
-{"func":"result_status","out":"complete","out":"complete","result":{}}
-{"func":"result_status","out":"complete","out":"complete","result":{"error":"","interrupted":false}}
-{"func":"result_status","out":"error","out":"error","result":{"interrupted":false,"error":true}}
-{"func":"is_successful_goal_turn","out":true,"out":true,"result":{},"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{"failed":true},"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{"interrupted":true},"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{"completed":false},"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":true,"out":true,"result":{"completed":false},"status":"complete","raw":"ok","handoff":true}
-{"func":"is_successful_goal_turn","out":true,"out":true,"result":{"completed":null},"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":true,"out":true,"result":null,"status":"complete","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{},"status":"error","raw":"ok","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{},"status":"complete","raw":"   ","handoff":false}
-{"func":"is_successful_goal_turn","out":false,"out":false,"result":{},"status":"complete","raw":null,"handoff":false}
-{"func":"turn_outcome","out":["None","complete",null],"out":["None","complete",null],"result":null,"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["","complete",null],"out":["","complete",null],"result":{},"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["hi","complete","think"],"out":["hi","complete","think"],"result":{"final_response":"hi","last_reasoning":"  think  "},"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["ERR","error",null],"out":["ERR","error",null],"result":{"final_response":"","error":"boom","failed":true},"error_text":"ERR","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["x","interrupted",null],"out":["x","interrupted",null],"result":{"final_response":"x","interrupted":true},"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["","interrupted",null],"out":["","interrupted",null],"result":{"final_response":"INTERRUPT: waiting for model","interrupted":true},"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":[123,"complete",null],"out":[123,"complete",null],"result":{"final_response":123},"error_text":"","interrupt_prefix":"INTERRUPT"}
-{"func":"turn_outcome","out":["","complete",null],"out":["","complete",null],"result":{"last_reasoning":""},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"result_status","out":"interrupted","result":{"interrupted":true}}
+{"func":"result_status","out":"error","result":{"error":"x"}}
+{"func":"result_status","out":"complete","result":{}}
+{"func":"result_status","out":"complete","result":{"error":"","interrupted":false}}
+{"func":"result_status","out":"error","result":{"interrupted":false,"error":true}}
+{"func":"is_successful_goal_turn","out":true,"result":{},"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{"failed":true},"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{"interrupted":true},"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{"completed":false},"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":true,"result":{"completed":false},"status":"complete","raw":"ok","handoff":true}
+{"func":"is_successful_goal_turn","out":true,"result":{"completed":null},"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":true,"result":null,"status":"complete","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{},"status":"error","raw":"ok","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{},"status":"complete","raw":"   ","handoff":false}
+{"func":"is_successful_goal_turn","out":false,"result":{},"status":"complete","raw":null,"handoff":false}
+{"func":"turn_outcome","out":["None","complete",null],"result":null,"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["","complete",null],"result":{},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["hi","complete","think"],"result":{"final_response":"hi","last_reasoning":"  think  "},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["ERR","error",null],"result":{"final_response":"","error":"boom","failed":true},"error_text":"ERR","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["x","interrupted",null],"result":{"final_response":"x","interrupted":true},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["","interrupted",null],"result":{"final_response":"INTERRUPT: waiting for model","interrupted":true},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":[123,"complete",null],"result":{"final_response":123},"error_text":"","interrupt_prefix":"INTERRUPT"}
+{"func":"turn_outcome","out":["","complete",null],"result":{"last_reasoning":""},"error_text":"","interrupt_prefix":"INTERRUPT"}

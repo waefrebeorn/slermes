@@ -1,22 +1,22 @@
-{"func":"secret_env_name","out":"IMAGE_GEN_FAL_API_KEY","out":"IMAGE_GEN_FAL_API_KEY","plugin_id":"image_gen/fal","key":"api_key","spec":{},"case":"derived upper snake"}
-{"func":"secret_env_name","out":"MY_PLUGIN_V2_TOKEN_1","out":"MY_PLUGIN_V2_TOKEN_1","plugin_id":"my.plugin/v2","key":"token-1","spec":{},"case":"dots slashes dashes"}
-{"func":"secret_env_name","out":"MY_SECRET","out":"MY_SECRET","plugin_id":"p","key":"k","spec":{"env":"MY_SECRET"},"case":"declared env"}
-{"func":"secret_env_name","out":"SPACED_env","out":"SPACED_env","plugin_id":"p","key":"k","spec":{"env":"  SPACED_env  "},"case":"declared env stripped"}
-{"func":"secret_env_name","out":"P_K","out":"P_K","plugin_id":"P","key":"K","spec":{"env":""},"case":"empty env falls back"}
-{"func":"secret_env_name","out":"P_K","out":"P_K","plugin_id":"p","key":"k","spec":{"env":null},"case":"null env falls back"}
-{"func":"secret_env_name","out":"True","out":"True","plugin_id":"p","key":"k","spec":{"env":true},"case":"bool env coerced"}
-{"func":"field_type","out":"string","out":"string","spec":{"type":"str"},"case":"str string"}
-{"func":"field_type","out":"number","out":"number","spec":{"type":"INTEGER"},"case":"integer number upper"}
-{"func":"field_type","out":"boolean","out":"boolean","spec":{"type":"boolean"},"case":"boolean"}
-{"func":"field_type","out":"json","out":"json","spec":{"type":"object"},"case":"object json"}
-{"func":"field_type","out":"secret","out":"secret","spec":{"secret":true,"type":"str"},"case":"secret true"}
-{"func":"field_type","out":"enum","out":"enum","spec":{"secret":false,"type":"str","choices":["a","b"]},"case":"choices enum"}
-{"func":"field_type","out":"string","out":"string","spec":{"type":"string","choices":[]},"case":"empty choices not enum"}
-{"func":"field_type","out":"enum","out":"enum","spec":{"type":"string","enum":["x"]},"case":"enum alias"}
-{"func":"field_type","out":"string","out":"string","spec":{},"case":"missing type defaults string"}
-{"func":"save_plugin_settings","out":["a","b","c","d","e"],"out":["a","b","c","d","e"],"plugin_id":"p","schema":{"a":{"type":"int"},"b":{"type":"str"},"c":{"type":"bool"},"d":{"type":"list"},"e":{"type":"str","choices":["x","y"]}},"values":{"a":1,"b":"hi","c":true,"d":[1,2],"e":"x"},"case":"all valid"}
-{"func":"save_plugin_settings","out":"ValueError: 'a' should be number (got str)","out":"ValueError: 'a' should be number (got str)","plugin_id":"p","schema":{"a":{"type":"int"}},"values":{"a":"no"},"case":"type mismatch"}
-{"func":"save_plugin_settings","out":"ValueError: 'a' should be number (got bool)","out":"ValueError: 'a' should be number (got bool)","plugin_id":"p","schema":{"a":{"type":"int"}},"values":{"a":true},"case":"bool rejected for number"}
-{"func":"save_plugin_settings","out":"ValueError: 'e' must be one of the declared choices","out":"ValueError: 'e' must be one of the declared choices","plugin_id":"p","schema":{"e":{"type":"str","choices":["x"]}},"values":{"e":"z"},"case":"enum out of choices"}
-{"func":"save_plugin_settings","out":"ValueError: 'zzz' is not declared in the plugin's config_schema","out":"ValueError: 'zzz' is not declared in the plugin's config_schema","plugin_id":"p","schema":{},"values":{"zzz":1},"case":"unknown key"}
-{"func":"save_plugin_settings","out":"ValueError: 's' is a secret; it is stored in .env, not config.yaml","out":"ValueError: 's' is a secret; it is stored in .env, not config.yaml","plugin_id":"p","schema":{"s":{"secret":true}},"values":{"s":"v"},"case":"secret rejected"}
+{"func":"secret_env_name","out":"IMAGE_GEN_FAL_API_KEY","plugin_id":"image_gen/fal","key":"api_key","spec":{},"case":"derived upper snake"}
+{"func":"secret_env_name","out":"MY_PLUGIN_V2_TOKEN_1","plugin_id":"my.plugin/v2","key":"token-1","spec":{},"case":"dots slashes dashes"}
+{"func":"secret_env_name","out":"MY_SECRET","plugin_id":"p","key":"k","spec":{"env":"MY_SECRET"},"case":"declared env"}
+{"func":"secret_env_name","out":"SPACED_env","plugin_id":"p","key":"k","spec":{"env":"  SPACED_env  "},"case":"declared env stripped"}
+{"func":"secret_env_name","out":"P_K","plugin_id":"P","key":"K","spec":{"env":""},"case":"empty env falls back"}
+{"func":"secret_env_name","out":"P_K","plugin_id":"p","key":"k","spec":{"env":null},"case":"null env falls back"}
+{"func":"secret_env_name","out":"True","plugin_id":"p","key":"k","spec":{"env":true},"case":"bool env coerced"}
+{"func":"field_type","out":"string","spec":{"type":"str"},"case":"str string"}
+{"func":"field_type","out":"number","spec":{"type":"INTEGER"},"case":"integer number upper"}
+{"func":"field_type","out":"boolean","spec":{"type":"boolean"},"case":"boolean"}
+{"func":"field_type","out":"json","spec":{"type":"object"},"case":"object json"}
+{"func":"field_type","out":"secret","spec":{"secret":true,"type":"str"},"case":"secret true"}
+{"func":"field_type","out":"enum","spec":{"secret":false,"type":"str","choices":["a","b"]},"case":"choices enum"}
+{"func":"field_type","out":"string","spec":{"type":"string","choices":[]},"case":"empty choices not enum"}
+{"func":"field_type","out":"enum","spec":{"type":"string","enum":["x"]},"case":"enum alias"}
+{"func":"field_type","out":"string","spec":{},"case":"missing type defaults string"}
+{"func":"save_plugin_settings","out":["a","b","c","d","e"],"plugin_id":"p","schema":{"a":{"type":"int"},"b":{"type":"str"},"c":{"type":"bool"},"d":{"type":"list"},"e":{"type":"str","choices":["x","y"]}},"values":{"a":1,"b":"hi","c":true,"d":[1,2],"e":"x"},"case":"all valid"}
+{"func":"save_plugin_settings","out":"ValueError: 'a' should be number (got str)","plugin_id":"p","schema":{"a":{"type":"int"}},"values":{"a":"no"},"case":"type mismatch"}
+{"func":"save_plugin_settings","out":"ValueError: 'a' should be number (got bool)","plugin_id":"p","schema":{"a":{"type":"int"}},"values":{"a":true},"case":"bool rejected for number"}
+{"func":"save_plugin_settings","out":"ValueError: 'e' must be one of the declared choices","plugin_id":"p","schema":{"e":{"type":"str","choices":["x"]}},"values":{"e":"z"},"case":"enum out of choices"}
+{"func":"save_plugin_settings","out":"ValueError: 'zzz' is not declared in the plugin's config_schema","plugin_id":"p","schema":{},"values":{"zzz":1},"case":"unknown key"}
+{"func":"save_plugin_settings","out":"ValueError: 's' is a secret; it is stored in .env, not config.yaml","plugin_id":"p","schema":{"s":{"secret":true}},"values":{"s":"v"},"case":"secret rejected"}

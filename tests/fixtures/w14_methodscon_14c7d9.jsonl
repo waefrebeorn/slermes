@@ -1,18 +1,18 @@
-{"func":"safe_client_label","out":"hello world","out":"hello world","label":"hello world","case":"plain spaces"}
-{"func":"safe_client_label","out":"hidden.file","out":"hidden.file","label":"  ..hidden..file  ","case":"dots and spaces"}
-{"func":"safe_client_label","out":"etcpasswd","out":"etcpasswd","label":"../../etc/passwd","case":"traversal slashes stripped"}
-{"func":"safe_client_label","out":"abcd","out":"abcd","label":"a!!!b@@@c###d","case":"punctuation stripped"}
-{"func":"safe_client_label","out":"","out":"","label":".........","case":"dot runs collapse"}
-{"func":"safe_client_label","out":"(round) square curly","out":"(round) square curly","label":"(round) [square] {curly}","case":"allowed parens only"}
-{"func":"safe_client_label","out":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab","out":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab","label":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnop","case":"over 64 codepoints"}
-{"func":"safe_client_label","out":"","out":"","label":"","case":"empty"}
-{"func":"safe_client_label","out":"modèle café","out":"modèle café","label":"modèle café","case":"unicode letters"}
-{"func":"safe_client_label","out":"leading","out":"leading","label":"...leading","case":"leading dots"}
-{"func":"display_word","out":"dark","out":"dark","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{"theme":" DARK "},"case":"normalised dark"}
-{"func":"display_word","out":"auto","out":"auto","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{"theme":"neon"},"case":"unknown falls back"}
-{"func":"display_word","out":"auto","out":"auto","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{},"case":"absent uses default"}
-{"func":"display_word","out":"default","out":"default","key":"skin","default":"default","allowed":["default","dark"],"display_raw":{"skin":""},"case":"empty string"}
-{"func":"display_word","out":"default","out":"default","key":"skin","default":"default","allowed":["default","dark"],"display_raw":{"skin":null},"case":"null value"}
-{"func":"display_word","out":"auto","out":"auto","key":"num","default":"auto","allowed":["auto","0","1"],"display_raw":{"num":0},"case":"numeric zero falsy"}
-{"func":"display_word","out":"true","out":"true","key":"flag","default":"auto","allowed":["auto","true"],"display_raw":{"flag":true},"case":"bool true"}
-{"func":"display_word","out":"auto","out":"auto","key":"theme","default":"auto","allowed":["auto","LIGHT"],"display_raw":{"theme":"LiGhT"},"case":"lower allowed set"}
+{"func":"safe_client_label","out":"hello world","label":"hello world","case":"plain spaces"}
+{"func":"safe_client_label","out":"hidden.file","label":"  ..hidden..file  ","case":"dots and spaces"}
+{"func":"safe_client_label","out":"etcpasswd","label":"../../etc/passwd","case":"traversal slashes stripped"}
+{"func":"safe_client_label","out":"abcd","label":"a!!!b@@@c###d","case":"punctuation stripped"}
+{"func":"safe_client_label","out":"","label":".........","case":"dot runs collapse"}
+{"func":"safe_client_label","out":"(round) square curly","label":"(round) [square] {curly}","case":"allowed parens only"}
+{"func":"safe_client_label","out":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ab","label":"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnop","case":"over 64 codepoints"}
+{"func":"safe_client_label","out":"","label":"","case":"empty"}
+{"func":"safe_client_label","out":"modèle café","label":"modèle café","case":"unicode letters"}
+{"func":"safe_client_label","out":"leading","label":"...leading","case":"leading dots"}
+{"func":"display_word","out":"dark","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{"theme":" DARK "},"case":"normalised dark"}
+{"func":"display_word","out":"auto","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{"theme":"neon"},"case":"unknown falls back"}
+{"func":"display_word","out":"auto","key":"theme","default":"auto","allowed":["auto","light","dark"],"display_raw":{},"case":"absent uses default"}
+{"func":"display_word","out":"default","key":"skin","default":"default","allowed":["default","dark"],"display_raw":{"skin":""},"case":"empty string"}
+{"func":"display_word","out":"default","key":"skin","default":"default","allowed":["default","dark"],"display_raw":{"skin":null},"case":"null value"}
+{"func":"display_word","out":"auto","key":"num","default":"auto","allowed":["auto","0","1"],"display_raw":{"num":0},"case":"numeric zero falsy"}
+{"func":"display_word","out":"true","key":"flag","default":"auto","allowed":["auto","true"],"display_raw":{"flag":true},"case":"bool true"}
+{"func":"display_word","out":"auto","key":"theme","default":"auto","allowed":["auto","LIGHT"],"display_raw":{"theme":"LiGhT"},"case":"lower allowed set"}

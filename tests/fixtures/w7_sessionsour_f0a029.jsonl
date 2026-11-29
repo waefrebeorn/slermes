@@ -1,22 +1,22 @@
-{"func":"create_surface","out":"gui","out":"gui","case":"desktop maps to gui","source":"desktop"}
-{"func":"create_surface","out":"tui","out":"tui","case":"tui unchanged","source":"tui"}
-{"func":"create_surface","out":"cli","out":"cli","case":"cli unchanged","source":"cli"}
-{"func":"create_surface","out":"telegram","out":"telegram","case":"telegram unchanged","source":"telegram"}
-{"func":"session_source_for","out":"cli","out":"cli","case":"plain cli","platform":"cli","source":"","single_query":false,"explicit":false}
-{"func":"session_source_for","out":"oneshot","out":"oneshot","case":"whitespace ui goes oneshot","platform":"cli","source":"  tui  ","single_query":true,"explicit":false}
-{"func":"session_source_for","out":"tui","out":"tui","case":"explicit ui kept","platform":"cli","source":"tui","single_query":true,"explicit":true}
-{"func":"session_source_for","out":"desktop","out":"desktop","case":"desktop platform with ui source","platform":"desktop","source":"tui","single_query":true,"explicit":false}
-{"func":"session_source_for","out":"tui","out":"tui","case":"tui platform empty source","platform":"tui","source":"","single_query":true,"explicit":false}
-{"func":"session_source_for","out":"oneshot","out":"oneshot","case":"empty platform oneshot","platform":"","source":"","single_query":true,"explicit":false}
-{"func":"session_source_for","out":"telegram","out":"telegram","case":"telegram passthrough","platform":"telegram","source":"telegram","single_query":false,"explicit":false}
-{"func":"session_source_for","out":"acp","out":"acp","case":"acp source single query","platform":"cli","source":"acp","single_query":true,"explicit":false}
-{"func":"session_source_for","out":"cron","out":"cron","case":"cron source","platform":"cron","source":"","single_query":false,"explicit":false}
-{"func":"session_source_for","out":"tui","out":"tui","case":"stale desktop note","platform":"tui","source":"desktop","single_query":true,"explicit":false}
-{"func":"is_ui_transport","out":true,"out":true,"case":"tui","source":"tui"}
-{"func":"is_ui_transport","out":false,"out":false,"case":"cli no","source":"cli"}
-{"func":"is_cli_family","out":true,"out":true,"case":"oneshot","source":"oneshot"}
-{"func":"is_cli_family","out":false,"out":false,"case":"acp no","source":"acp"}
-{"func":"is_daybreak","out":true,"out":true,"case":"cli yes","source":"cli"}
-{"func":"is_daybreak","out":false,"out":false,"case":"acp no","source":"acp"}
-{"func":"is_attended","out":true,"out":true,"case":"acp yes","source":"acp"}
-{"func":"is_attended","out":false,"out":false,"case":"cron no","source":"cron"}
+{"func":"create_surface","out":"gui","case":"desktop maps to gui","source":"desktop"}
+{"func":"create_surface","out":"tui","case":"tui unchanged","source":"tui"}
+{"func":"create_surface","out":"cli","case":"cli unchanged","source":"cli"}
+{"func":"create_surface","out":"telegram","case":"telegram unchanged","source":"telegram"}
+{"func":"session_source_for","out":"cli","case":"plain cli","platform":"cli","source":"","single_query":false,"explicit":false}
+{"func":"session_source_for","out":"oneshot","case":"whitespace ui goes oneshot","platform":"cli","source":"  tui  ","single_query":true,"explicit":false}
+{"func":"session_source_for","out":"tui","case":"explicit ui kept","platform":"cli","source":"tui","single_query":true,"explicit":true}
+{"func":"session_source_for","out":"desktop","case":"desktop platform with ui source","platform":"desktop","source":"tui","single_query":true,"explicit":false}
+{"func":"session_source_for","out":"tui","case":"tui platform empty source","platform":"tui","source":"","single_query":true,"explicit":false}
+{"func":"session_source_for","out":"oneshot","case":"empty platform oneshot","platform":"","source":"","single_query":true,"explicit":false}
+{"func":"session_source_for","out":"telegram","case":"telegram passthrough","platform":"telegram","source":"telegram","single_query":false,"explicit":false}
+{"func":"session_source_for","out":"acp","case":"acp source single query","platform":"cli","source":"acp","single_query":true,"explicit":false}
+{"func":"session_source_for","out":"cron","case":"cron source","platform":"cron","source":"","single_query":false,"explicit":false}
+{"func":"session_source_for","out":"tui","case":"stale desktop note","platform":"tui","source":"desktop","single_query":true,"explicit":false}
+{"func":"is_ui_transport","out":true,"case":"tui","source":"tui"}
+{"func":"is_ui_transport","out":false,"case":"cli no","source":"cli"}
+{"func":"is_cli_family","out":true,"case":"oneshot","source":"oneshot"}
+{"func":"is_cli_family","out":false,"case":"acp no","source":"acp"}
+{"func":"is_daybreak","out":true,"case":"cli yes","source":"cli"}
+{"func":"is_daybreak","out":false,"case":"acp no","source":"acp"}
+{"func":"is_attended","out":true,"case":"acp yes","source":"acp"}
+{"func":"is_attended","out":false,"case":"cron no","source":"cron"}

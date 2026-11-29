@@ -1,25 +1,25 @@
-{"func":"safe_ints","out":[3,7,-2,10],"out":[3,7,-2,10],"case":"mixed","tokens":[" 3 ","x","4.5","+7","-2","1_0"]}
-{"func":"safe_ints","out":[],"out":[],"case":"empty","tokens":[]}
-{"func":"safe_ints","out":[123,9,-4],"out":[123,9,-4],"case":"numbers","tokens":[123,"9",-4.5]}
-{"func":"safe_ints","out":[],"out":[],"case":"bad_underscores","tokens":["_1","1_","1__0"]}
-{"func":"auth_headers","out":{"Authorization":"Bearer tok_abc"},"out":{"Authorization":"Bearer tok_abc"},"case":"normal","token":"tok_abc"}
-{"func":"auth_headers","out":{"Authorization":"Bearer "},"out":{"Authorization":"Bearer "},"case":"empty","token":""}
-{"func":"auth_proof","out":"dd82fc3c1c752f61202dffdda3e8c533c89261855ebca6ec26236550ef68e381","out":"dd82fc3c1c752f61202dffdda3e8c533c89261855ebca6ec26236550ef68e381","case":"short","token":"tok_abc","challenge":"nonce-123"}
-{"func":"auth_proof","out":"4cbc96099a6467ce002461f10549b4898265ebe6188b45efacc44293516e62c4","out":"4cbc96099a6467ce002461f10549b4898265ebe6188b45efacc44293516e62c4","case":"empty_token","token":"","challenge":"x"}
-{"func":"auth_proof","out":"dca97032c170ae136c3e09382871a871fac393c95d05a8a68f9c982d52af54ac","out":"dca97032c170ae136c3e09382871a871fac393c95d05a8a68f9c982d52af54ac","case":"long_key","token":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","challenge":"nonce-with-a-longer-body-than-one-block-000000000000000000000000"}
-{"func":"config_fingerprint","out":"97c9766fdad8cd4a","out":"97c9766fdad8cd4a","case":"empty","env":{}}
-{"func":"config_fingerprint","out":"47fbccca96c31f4a","out":"47fbccca96c31f4a","case":"policy","env":{"WHATSAPP_DM_POLICY":"pairing","WHATSAPP_ALLOWED_USERS":"6012,6013","WHATSAPP_MODE":"self-chat"},"package_hash":"9f8e7d6c"}
-{"func":"config_fingerprint","out":"373e95bffb714d5b","out":"373e95bffb714d5b","case":"receipts","env":{"WHATSAPP_SEND_READ_RECEIPTS":"true","HERMES_IMAGE_CACHE_DIR":"/tmp/img","WHATSAPP_REPLY_PREFIX":""}}
-{"func":"config_fingerprint","out":"98228028987bfe63","out":"98228028987bfe63","case":"scalar_types","env":{"WHATSAPP_MAX_MESSAGE_LENGTH":4096,"WHATSAPP_DEBUG":true}}
-{"func":"fmt_uptime","out":"1d 1h","out":"1d 1h","case":"days","seconds":90061}
-{"func":"fmt_uptime","out":"1d 0h","out":"1d 0h","case":"exact_day","seconds":86400}
-{"func":"fmt_uptime","out":"3h 25m","out":"3h 25m","case":"hours","seconds":12345}
-{"func":"fmt_uptime","out":"2m","out":"2m","case":"minutes","seconds":125}
-{"func":"fmt_uptime","out":"59s","out":"59s","case":"seconds","seconds":59.899999999999999}
-{"func":"fmt_uptime","out":"0s","out":"0s","case":"negative","seconds":-5}
-{"func":"fmt_uptime","out":"3h 25m","out":"3h 25m","case":"string","seconds":" 12345 "}
-{"func":"fmt_uptime","out":"","out":"","case":"bad_string","seconds":"abc"}
-{"func":"fmt_uptime","out":"","out":"","case":"null","seconds":null}
-{"func":"fmt_uptime","out":"1s","out":"1s","case":"bool","seconds":true}
-{"func":"fmt_uptime","out":"16m","out":"16m","case":"underscore_literal","seconds":"1_000"}
-{"func":"config_fingerprint","out":"8ffebfd9be627da0","out":"8ffebfd9be627da0","case":"float_value","env":{"WHATSAPP_CHUNK_DELAY_MS":0.5}}
+{"func":"safe_ints","out":[3,7,-2,10],"case":"mixed","tokens":[" 3 ","x","4.5","+7","-2","1_0"]}
+{"func":"safe_ints","out":[],"case":"empty","tokens":[]}
+{"func":"safe_ints","out":[123,9,-4],"case":"numbers","tokens":[123,"9",-4.5]}
+{"func":"safe_ints","out":[],"case":"bad_underscores","tokens":["_1","1_","1__0"]}
+{"func":"auth_headers","out":{"Authorization":"Bearer tok_abc"},"case":"normal","token":"tok_abc"}
+{"func":"auth_headers","out":{"Authorization":"Bearer "},"case":"empty","token":""}
+{"func":"auth_proof","out":"dd82fc3c1c752f61202dffdda3e8c533c89261855ebca6ec26236550ef68e381","case":"short","token":"tok_abc","challenge":"nonce-123"}
+{"func":"auth_proof","out":"4cbc96099a6467ce002461f10549b4898265ebe6188b45efacc44293516e62c4","case":"empty_token","token":"","challenge":"x"}
+{"func":"auth_proof","out":"dca97032c170ae136c3e09382871a871fac393c95d05a8a68f9c982d52af54ac","case":"long_key","token":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","challenge":"nonce-with-a-longer-body-than-one-block-000000000000000000000000"}
+{"func":"config_fingerprint","out":"97c9766fdad8cd4a","case":"empty","env":{}}
+{"func":"config_fingerprint","out":"47fbccca96c31f4a","case":"policy","env":{"WHATSAPP_DM_POLICY":"pairing","WHATSAPP_ALLOWED_USERS":"6012,6013","WHATSAPP_MODE":"self-chat"},"package_hash":"9f8e7d6c"}
+{"func":"config_fingerprint","out":"373e95bffb714d5b","case":"receipts","env":{"WHATSAPP_SEND_READ_RECEIPTS":"true","HERMES_IMAGE_CACHE_DIR":"/tmp/img","WHATSAPP_REPLY_PREFIX":""}}
+{"func":"config_fingerprint","out":"98228028987bfe63","case":"scalar_types","env":{"WHATSAPP_MAX_MESSAGE_LENGTH":4096,"WHATSAPP_DEBUG":true}}
+{"func":"fmt_uptime","out":"1d 1h","case":"days","seconds":90061}
+{"func":"fmt_uptime","out":"1d 0h","case":"exact_day","seconds":86400}
+{"func":"fmt_uptime","out":"3h 25m","case":"hours","seconds":12345}
+{"func":"fmt_uptime","out":"2m","case":"minutes","seconds":125}
+{"func":"fmt_uptime","out":"59s","case":"seconds","seconds":59.9}
+{"func":"fmt_uptime","out":"0s","case":"negative","seconds":-5}
+{"func":"fmt_uptime","out":"3h 25m","case":"string","seconds":" 12345 "}
+{"func":"fmt_uptime","out":"","case":"bad_string","seconds":"abc"}
+{"func":"fmt_uptime","out":"","case":"null","seconds":null}
+{"func":"fmt_uptime","out":"1s","case":"bool","seconds":true}
+{"func":"fmt_uptime","out":"16m","case":"underscore_literal","seconds":"1_000"}
+{"func":"config_fingerprint","out":"8ffebfd9be627da0","case":"float_value","env":{"WHATSAPP_CHUNK_DELAY_MS":0.5}}

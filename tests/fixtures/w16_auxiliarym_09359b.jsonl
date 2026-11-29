@@ -1,18 +1,18 @@
-{"func":"netloc","out":"127.0.0.1:8080","out":"127.0.0.1:8080","case":"ip port","base_url":"http://127.0.0.1:8080/x"}
-{"func":"netloc","out":"host.example:9000","out":"host.example:9000","case":"uppercase host","base_url":"HTTP://Host.Example:9000/path"}
-{"func":"netloc","out":"user:pw@host:1234","out":"user:pw@host:1234","case":"userinfo","base_url":"https://user:pw@HOST:1234/"}
-{"func":"netloc","out":"","out":"","case":"no scheme no netloc","base_url":"host:8080"}
-{"func":"netloc","out":"","out":"","case":"empty","base_url":""}
-{"func":"netloc","out":"","out":"","case":"bad ipv6","base_url":"http://[::1"}
-{"func":"netloc","out":"","out":"","case":"relative","base_url":"/relative/path"}
-{"func":"netloc","out":"localhost:9222","out":"localhost:9222","case":"ws path","base_url":"ws://localhost:9222/json"}
-{"func":"netloc","out":"key:***@[::1]:80","out":"key:***@[::1]:80","case":"balanced ipv6 with userinfo","base_url":"http://key:***@[::1]:80/x"}
-{"func":"netloc","out":"host:80","out":"host:80","case":"query","base_url":"http://host:80?q=1"}
-{"func":"netloc","out":"host:80","out":"host:80","case":"fragment","base_url":"http://host:80#frag"}
-{"func":"netloc","out":"","out":"","case":"null","base_url":null}
-{"func":"managed","out":true,"out":true,"case":"match","base_url":"http://127.0.0.1:8080/x","managed":"127.0.0.1:8080"}
-{"func":"managed","out":true,"out":true,"case":"case-insensitive host","base_url":"http://LOCALHOST:9222","managed":"localhost:9222"}
-{"func":"managed","out":false,"out":false,"case":"mismatch","base_url":"http://localhost:9222","managed":"127.0.0.1:8080"}
-{"func":"managed","out":false,"out":false,"case":"empty url","base_url":"","managed":"localhost:9222"}
-{"func":"managed","out":false,"out":false,"case":"empty managed","base_url":"http://x:1","managed":""}
-{"func":"managed","out":false,"out":false,"case":"bad ipv6","base_url":"http://[::1","managed":"[::1"}
+{"func":"netloc","out":"127.0.0.1:8080","case":"ip port","base_url":"http://127.0.0.1:8080/x"}
+{"func":"netloc","out":"host.example:9000","case":"uppercase host","base_url":"HTTP://Host.Example:9000/path"}
+{"func":"netloc","out":"user:pw@host:1234","case":"userinfo","base_url":"https://user:pw@HOST:1234/"}
+{"func":"netloc","out":"","case":"no scheme no netloc","base_url":"host:8080"}
+{"func":"netloc","out":"","case":"empty","base_url":""}
+{"func":"netloc","out":"","case":"bad ipv6","base_url":"http://[::1"}
+{"func":"netloc","out":"","case":"relative","base_url":"/relative/path"}
+{"func":"netloc","out":"localhost:9222","case":"ws path","base_url":"ws://localhost:9222/json"}
+{"func":"netloc","out":"key:***@[::1]:80","case":"balanced ipv6 with userinfo","base_url":"http://key:***@[::1]:80/x"}
+{"func":"netloc","out":"host:80","case":"query","base_url":"http://host:80?q=1"}
+{"func":"netloc","out":"host:80","case":"fragment","base_url":"http://host:80#frag"}
+{"func":"netloc","out":"","case":"null","base_url":null}
+{"func":"managed","out":true,"case":"match","base_url":"http://127.0.0.1:8080/x","managed":"127.0.0.1:8080"}
+{"func":"managed","out":true,"case":"case-insensitive host","base_url":"http://LOCALHOST:9222","managed":"localhost:9222"}
+{"func":"managed","out":false,"case":"mismatch","base_url":"http://localhost:9222","managed":"127.0.0.1:8080"}
+{"func":"managed","out":false,"case":"empty url","base_url":"","managed":"localhost:9222"}
+{"func":"managed","out":false,"case":"empty managed","base_url":"http://x:1","managed":""}
+{"func":"managed","out":false,"case":"bad ipv6","base_url":"http://[::1","managed":"[::1"}

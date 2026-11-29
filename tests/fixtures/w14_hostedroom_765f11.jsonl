@@ -1,36 +1,36 @@
-{"func":"identifier","out":"room-1","out":"room-1","case":"id1","value":"  room-1  ","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
-{"func":"identifier","out":{"error":"invalid room_id"},"out":{"error":"invalid room_id"},"case":"id2","value":"bad name!","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
-{"func":"identifier","out":{"error":"room_id must be a string"},"out":{"error":"room_id must be a string"},"case":"id3","value":42,"label":"room_id","max_chars":128,"pattern_mode":"identifier"}
-{"func":"identifier","out":{"error":"invalid name"},"out":{"error":"invalid name"},"case":"id4","value":"","label":"name","max_chars":200,"pattern_mode":"none"}
-{"func":"identifier","out":"room.context_set","out":"room.context_set","case":"id5","value":"room.context_set","label":"kind","max_chars":64,"pattern_mode":"event_kind"}
-{"func":"identifier","out":{"error":"invalid event kind"},"out":{"error":"invalid event kind"},"case":"id6","value":"Room.Context","label":"kind","max_chars":64,"pattern_mode":"event_kind","invalid":"invalid event kind"}
-{"func":"identifier","out":{"error":"invalid x"},"out":{"error":"invalid x"},"case":"id7","value":"abc","label":"x","max_chars":2,"pattern_mode":"identifier"}
-{"func":"identifier","out":"x","out":"x","case":"id8","value":"  x  ","label":"x","max_chars":1,"pattern_mode":"identifier","invalid":"custom invalid"}
-{"func":"identifier","out":{"error":"invalid room_id"},"out":{"error":"invalid room_id"},"case":"id9","value":".leading","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
-{"func":"bounded_int","out":5,"out":5,"case":"bi1","value":5,"message":"must be positive","low":1}
-{"func":"bounded_int","out":{"error":"must be positive"},"out":{"error":"must be positive"},"case":"bi2","value":0,"message":"must be positive","low":1}
-{"func":"bounded_int","out":{"error":"bad bool"},"out":{"error":"bad bool"},"case":"bi3","value":true,"message":"bad bool","low":0}
-{"func":"bounded_int","out":500,"out":500,"case":"bi4","value":500,"message":"limit must be between 1 and 500","low":1,"high":500}
-{"func":"bounded_int","out":{"error":"not int"},"out":{"error":"not int"},"case":"bi5","value":5.5,"message":"not int","low":0}
-{"func":"bounded_int","out":{"error":"non-negative"},"out":{"error":"non-negative"},"case":"bi6","value":-3,"message":"non-negative","low":0}
-{"func":"text","out":"hello","out":"hello","case":"tx1","value":"  hello  ","label":"prompt","max_bytes":128,"strip":true}
-{"func":"text","out":"  hello  ","out":"  hello  ","case":"tx2","value":"  hello  ","label":"prompt","max_bytes":128,"strip":false}
-{"func":"text","out":{"error":"prompt must not be empty"},"out":{"error":"prompt must not be empty"},"case":"tx3","value":"   ","label":"prompt","max_bytes":128,"strip":true}
-{"func":"text","out":{"error":"prompt is too large"},"out":{"error":"prompt is too large"},"case":"tx4","value":"abcdef","label":"prompt","max_bytes":3,"strip":true}
-{"func":"text","out":{"error":"prompt must be a string"},"out":{"error":"prompt must be a string"},"case":"tx5","value":123,"label":"prompt","max_bytes":128,"strip":true}
-{"func":"text","out":"héllo","out":"héllo","case":"tx6","value":"héllo","label":"prompt","max_bytes":6,"strip":true}
-{"func":"validate_context","out":{"purpose":"a b","notes":"hi","routing":"everyone","lead_member_id":""},"out":{"purpose":"a b","notes":"hi","routing":"everyone","lead_member_id":""},"case":"vc1","purpose":"  a   b  ","notes":"  hi  ","routing":"everyone","lead_member_id":"ignored"}
-{"func":"validate_context","out":{"purpose":"x","notes":"hi","routing":"lead","lead_member_id":"mem1"},"out":{"purpose":"x","notes":"hi","routing":"lead","lead_member_id":"mem1"},"case":"vc2","purpose":"x","notes":"hi","routing":"lead","lead_member_id":"  mem1  "}
-{"func":"validate_context","out":{"error":"lead routing needs a lead_member_id"},"out":{"error":"lead routing needs a lead_member_id"},"case":"vc3","purpose":"x","notes":"hi","routing":"lead","lead_member_id":"  "}
-{"func":"validate_context","out":{"purpose":"x","notes":"hi","routing":"auto","lead_member_id":""},"out":{"purpose":"x","notes":"hi","routing":"auto","lead_member_id":""},"case":"vc4","purpose":"x","notes":"hi","routing":"auto","lead_member_id":"m"}
-{"func":"validate_context","out":{"error":"routing must be 'everyone', 'lead' or 'auto'"},"out":{"error":"routing must be 'everyone', 'lead' or 'auto'"},"case":"vc5","purpose":"x","notes":"hi","routing":"weird","lead_member_id":"m"}
-{"func":"validate_context","out":{"error":"purpose, notes, routing and lead_member_id must be strings"},"out":{"error":"purpose, notes, routing and lead_member_id must be strings"},"case":"vc6","purpose":null,"notes":"hi","routing":"everyone","lead_member_id":"m"}
-{"func":"context_from_payload","out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"case":"cf1","payload":null}
-{"func":"context_from_payload","out":{"purpose":"p","notes":"n","routing":"lead","lead_member_id":"m"},"out":{"purpose":"p","notes":"n","routing":"lead","lead_member_id":"m"},"case":"cf2","payload":{"purpose":"p","notes":"n","routing":"lead","lead_member_id":"m"}}
-{"func":"context_from_payload","out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"case":"cf3","payload":{"purpose":null,"routing":null}}
-{"func":"retry_fields","out":{"purpose":"p","notes":""},"out":{"purpose":"p","notes":""},"case":"rf1","context":{"purpose":"p","notes":"","routing":"everyone","lead_member_id":""},"original":{"purpose":"old","notes":""}}
-{"func":"retry_fields","out":{"purpose":""},"out":{"purpose":""},"case":"rf2","context":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"original":{"purpose":"old"}}
-{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"case":"rt1","table":"hosted_room_work_records_source"}
-{"func":"retained_fields","out":["room_id","revision","digest","record_json","source_table","target_install_id","route_generation","status"],"out":["room_id","revision","digest","record_json","source_table","target_install_id","route_generation","status"],"case":"rt2","table":"hosted_room_work_records_invalid"}
-{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch","target_install_id","route_generation","status"],"out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch","target_install_id","route_generation","status"],"case":"rt3","table":"hosted_room_work_records_pending"}
-{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"case":"rt4","table":"other"}
+{"func":"identifier","out":"room-1","case":"id1","value":"  room-1  ","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
+{"func":"identifier","out":{"error":"invalid room_id"},"case":"id2","value":"bad name!","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
+{"func":"identifier","out":{"error":"room_id must be a string"},"case":"id3","value":42,"label":"room_id","max_chars":128,"pattern_mode":"identifier"}
+{"func":"identifier","out":{"error":"invalid name"},"case":"id4","value":"","label":"name","max_chars":200,"pattern_mode":"none"}
+{"func":"identifier","out":"room.context_set","case":"id5","value":"room.context_set","label":"kind","max_chars":64,"pattern_mode":"event_kind"}
+{"func":"identifier","out":{"error":"invalid event kind"},"case":"id6","value":"Room.Context","label":"kind","max_chars":64,"pattern_mode":"event_kind","invalid":"invalid event kind"}
+{"func":"identifier","out":{"error":"invalid x"},"case":"id7","value":"abc","label":"x","max_chars":2,"pattern_mode":"identifier"}
+{"func":"identifier","out":"x","case":"id8","value":"  x  ","label":"x","max_chars":1,"pattern_mode":"identifier","invalid":"custom invalid"}
+{"func":"identifier","out":{"error":"invalid room_id"},"case":"id9","value":".leading","label":"room_id","max_chars":128,"pattern_mode":"identifier"}
+{"func":"bounded_int","out":5,"case":"bi1","value":5,"message":"must be positive","low":1}
+{"func":"bounded_int","out":{"error":"must be positive"},"case":"bi2","value":0,"message":"must be positive","low":1}
+{"func":"bounded_int","out":{"error":"bad bool"},"case":"bi3","value":true,"message":"bad bool","low":0}
+{"func":"bounded_int","out":500,"case":"bi4","value":500,"message":"limit must be between 1 and 500","low":1,"high":500}
+{"func":"bounded_int","out":{"error":"not int"},"case":"bi5","value":5.5,"message":"not int","low":0}
+{"func":"bounded_int","out":{"error":"non-negative"},"case":"bi6","value":-3,"message":"non-negative","low":0}
+{"func":"text","out":"hello","case":"tx1","value":"  hello  ","label":"prompt","max_bytes":128,"strip":true}
+{"func":"text","out":"  hello  ","case":"tx2","value":"  hello  ","label":"prompt","max_bytes":128,"strip":false}
+{"func":"text","out":{"error":"prompt must not be empty"},"case":"tx3","value":"   ","label":"prompt","max_bytes":128,"strip":true}
+{"func":"text","out":{"error":"prompt is too large"},"case":"tx4","value":"abcdef","label":"prompt","max_bytes":3,"strip":true}
+{"func":"text","out":{"error":"prompt must be a string"},"case":"tx5","value":123,"label":"prompt","max_bytes":128,"strip":true}
+{"func":"text","out":"héllo","case":"tx6","value":"héllo","label":"prompt","max_bytes":6,"strip":true}
+{"func":"validate_context","out":{"purpose":"a b","notes":"hi","routing":"everyone","lead_member_id":""},"case":"vc1","purpose":"  a   b  ","notes":"  hi  ","routing":"everyone","lead_member_id":"ignored"}
+{"func":"validate_context","out":{"purpose":"x","notes":"hi","routing":"lead","lead_member_id":"mem1"},"case":"vc2","purpose":"x","notes":"hi","routing":"lead","lead_member_id":"  mem1  "}
+{"func":"validate_context","out":{"error":"lead routing needs a lead_member_id"},"case":"vc3","purpose":"x","notes":"hi","routing":"lead","lead_member_id":"  "}
+{"func":"validate_context","out":{"purpose":"x","notes":"hi","routing":"auto","lead_member_id":""},"case":"vc4","purpose":"x","notes":"hi","routing":"auto","lead_member_id":"m"}
+{"func":"validate_context","out":{"error":"routing must be 'everyone', 'lead' or 'auto'"},"case":"vc5","purpose":"x","notes":"hi","routing":"weird","lead_member_id":"m"}
+{"func":"validate_context","out":{"error":"purpose, notes, routing and lead_member_id must be strings"},"case":"vc6","purpose":null,"notes":"hi","routing":"everyone","lead_member_id":"m"}
+{"func":"context_from_payload","out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"case":"cf1","payload":null}
+{"func":"context_from_payload","out":{"purpose":"p","notes":"n","routing":"lead","lead_member_id":"m"},"case":"cf2","payload":{"purpose":"p","notes":"n","routing":"lead","lead_member_id":"m"}}
+{"func":"context_from_payload","out":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"case":"cf3","payload":{"purpose":null,"routing":null}}
+{"func":"retry_fields","out":{"purpose":"p","notes":""},"case":"rf1","context":{"purpose":"p","notes":"","routing":"everyone","lead_member_id":""},"original":{"purpose":"old","notes":""}}
+{"func":"retry_fields","out":{"purpose":""},"case":"rf2","context":{"purpose":"","notes":"","routing":"everyone","lead_member_id":""},"original":{"purpose":"old"}}
+{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"case":"rt1","table":"hosted_room_work_records_source"}
+{"func":"retained_fields","out":["room_id","revision","digest","record_json","source_table","target_install_id","route_generation","status"],"case":"rt2","table":"hosted_room_work_records_invalid"}
+{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch","target_install_id","route_generation","status"],"case":"rt3","table":"hosted_room_work_records_pending"}
+{"func":"retained_fields","out":["room_id","revision","digest","record_json","producer_gateway_id","producer_epoch"],"case":"rt4","table":"other"}

@@ -1,27 +1,27 @@
-{"func":"parse_nonempty","out":["chat",null],"out":["chat",null],"case":"padded","ref":"  chat  "}
-{"func":"parse_nonempty","out":["chat",null],"out":["chat",null],"case":"plain","ref":"chat"}
-{"func":"parse_nonempty","out":null,"out":null,"case":"empty","ref":""}
-{"func":"parse_nonempty","out":null,"out":null,"case":"spaces-only","ref":"   "}
-{"func":"parse_nonempty","out":["x",null],"out":["x",null],"case":"tabs-and-newline","ref":"\t x \n"}
-{"func":"parse_nonempty","out":["a b",null],"out":["a b",null],"case":"inner-space","ref":"a b"}
-{"func":"regex_stripped","out":null,"out":null,"case":"unpadded-match","pattern":"[a-z]+","ref":"  abc  ","matched":false}
-{"func":"regex_stripped","out":["abc",null],"out":["abc",null],"case":"padded-pattern","pattern":" *[a-z]+ *","ref":"  abc  ","matched":true}
-{"func":"regex_stripped","out":["",null],"out":["",null],"case":"strip-to-empty","pattern":" *","ref":"   ","matched":true}
-{"func":"regex_stripped","out":["abc",null],"out":["abc",null],"case":"plain","pattern":"[a-z]+","ref":"abc","matched":true}
-{"func":"regex_stripped","out":null,"out":null,"case":"no-match","pattern":"x+","ref":"abc","matched":false}
-{"func":"regex_groups","out":["12","34"],"out":["12","34"],"case":"two-groups","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12:34","matched":true,"group1":"12","group2":"34","thread_group":true}
-{"func":"regex_groups","out":null,"out":null,"case":"missing-thread","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12","matched":false,"group1":null,"group2":null}
-{"func":"regex_groups","out":["77",null],"out":["77",null],"case":"thread-suppressed","pattern":"tg:([0-9]+)","ref":"tg:77","matched":true,"group1":"77","group2":null,"thread_group":false}
-{"func":"regex_groups","out":["77",null],"out":["77",null],"case":"thread-default","pattern":"tg:([0-9]+)","ref":"tg:77","matched":true,"group1":"77","group2":null}
-{"func":"regex_groups","out":["bob",null],"out":["bob",null],"case":"optional-at","pattern":"@?([a-z]+)","ref":"@bob","matched":true,"group1":"bob","group2":null}
-{"func":"regex_groups","out":["x",null],"out":["x",null],"case":"alt-words","pattern":"(x+)-(y+)","ref":"x-y","matched":true,"group1":"x","group2":"y"}
-{"func":"regex_groups","out":null,"out":null,"case":"trailing-newline","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12:34\n","matched":false,"group1":null,"group2":null}
-{"func":"regex_groups","out":["5","6"],"out":["5","6"],"case":"discord-ids","pattern":"discord-([0-9]+)-([0-9]+)","ref":"discord-5-6","matched":true,"group1":"5","group2":"6","thread_group":1}
-{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"defaults"}
-{"func":"policy","out":{"label":"","media":true,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"out":{"label":"","media":true,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"media","media":true}
-{"func":"policy","out":{"label":"discord","media":false,"all_sends":true,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"out":{"label":"discord","media":false,"all_sends":true,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"discord-label","label":"discord","all_sends":true}
-{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":40},"out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":40},"case":"reply-file","reply_file_over":40}
-{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":"7"},"out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":"7"},"case":"reply-file-string","reply_file_over":"7"}
-{"func":"policy","out":{"label":null,"media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"out":{"label":null,"media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"null-label","label":null}
-{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":true,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":true,"text_direct":true,"reply_file_over":0},"out":{"label":"","media":false,"all_sends":false,"captionable":true,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":true,"text_direct":true,"reply_file_over":0},"case":"text-direct","mentions":true,"text_direct":true,"captionable":true}
-{"func":"constants","out":{"not_explicit_type":"object","fields":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0}},"out":{"not_explicit_type":"object","fields":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0}},"case":"module-constants"}
+{"func":"parse_nonempty","out":["chat",null],"case":"padded","ref":"  chat  "}
+{"func":"parse_nonempty","out":["chat",null],"case":"plain","ref":"chat"}
+{"func":"parse_nonempty","out":null,"case":"empty","ref":""}
+{"func":"parse_nonempty","out":null,"case":"spaces-only","ref":"   "}
+{"func":"parse_nonempty","out":["x",null],"case":"tabs-and-newline","ref":"\t x \n"}
+{"func":"parse_nonempty","out":["a b",null],"case":"inner-space","ref":"a b"}
+{"func":"regex_stripped","out":null,"case":"unpadded-match","pattern":"[a-z]+","ref":"  abc  ","matched":false}
+{"func":"regex_stripped","out":["abc",null],"case":"padded-pattern","pattern":" *[a-z]+ *","ref":"  abc  ","matched":true}
+{"func":"regex_stripped","out":["",null],"case":"strip-to-empty","pattern":" *","ref":"   ","matched":true}
+{"func":"regex_stripped","out":["abc",null],"case":"plain","pattern":"[a-z]+","ref":"abc","matched":true}
+{"func":"regex_stripped","out":null,"case":"no-match","pattern":"x+","ref":"abc","matched":false}
+{"func":"regex_groups","out":["12","34"],"case":"two-groups","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12:34","matched":true,"group1":"12","group2":"34","thread_group":true}
+{"func":"regex_groups","out":null,"case":"missing-thread","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12","matched":false,"group1":null,"group2":null}
+{"func":"regex_groups","out":["77",null],"case":"thread-suppressed","pattern":"tg:([0-9]+)","ref":"tg:77","matched":true,"group1":"77","group2":null,"thread_group":false}
+{"func":"regex_groups","out":["77",null],"case":"thread-default","pattern":"tg:([0-9]+)","ref":"tg:77","matched":true,"group1":"77","group2":null}
+{"func":"regex_groups","out":["bob",null],"case":"optional-at","pattern":"@?([a-z]+)","ref":"@bob","matched":true,"group1":"bob","group2":null}
+{"func":"regex_groups","out":["x",null],"case":"alt-words","pattern":"(x+)-(y+)","ref":"x-y","matched":true,"group1":"x","group2":"y"}
+{"func":"regex_groups","out":null,"case":"trailing-newline","pattern":"tg:([0-9]+):([0-9]+)","ref":"tg:12:34\n","matched":false,"group1":null,"group2":null}
+{"func":"regex_groups","out":["5","6"],"case":"discord-ids","pattern":"discord-([0-9]+)-([0-9]+)","ref":"discord-5-6","matched":true,"group1":"5","group2":"6","thread_group":1}
+{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"defaults"}
+{"func":"policy","out":{"label":"","media":true,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"media","media":true}
+{"func":"policy","out":{"label":"discord","media":false,"all_sends":true,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"discord-label","label":"discord","all_sends":true}
+{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":40},"case":"reply-file","reply_file_over":40}
+{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":"7"},"case":"reply-file-string","reply_file_over":"7"}
+{"func":"policy","out":{"label":null,"media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0},"case":"null-label","label":null}
+{"func":"policy","out":{"label":"","media":false,"all_sends":false,"captionable":true,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":true,"text_direct":true,"reply_file_over":0},"case":"text-direct","mentions":true,"text_direct":true,"captionable":true}
+{"func":"constants","out":{"not_explicit_type":"object","fields":{"label":"","media":false,"all_sends":false,"captionable":false,"empty_list_between_chunks":false,"forward_force_document":false,"mentions":false,"text_direct":false,"reply_file_over":0}},"case":"module-constants"}

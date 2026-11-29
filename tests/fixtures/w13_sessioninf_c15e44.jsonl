@@ -1,13 +1,13 @@
-{"func":"owner_lines","out":{"type":"exec","output":""},"out":{"type":"exec","output":""},"case":"ol1","lines":[]}
-{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"out":{"type":"exec","output":"alpha"},"case":"ol2","lines":["alpha"]}
-{"func":"owner_lines","out":{"type":"exec","output":"alpha\nbeta\ngamma"},"out":{"type":"exec","output":"alpha\nbeta\ngamma"},"case":"ol3","lines":["alpha","beta","gamma"]}
-{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"out":{"type":"exec","output":"alpha"},"case":"ol4","lines":["\n","alpha\n",""]}
-{"func":"owner_lines","out":{"type":"exec","output":""},"out":{"type":"exec","output":""},"case":"ol5","lines":["",""]}
-{"func":"owner_lines","out":{"type":"exec","output":"  spaced  \nbeta"},"out":{"type":"exec","output":"  spaced  \nbeta"},"case":"ol6","lines":["  spaced  ","beta"]}
-{"func":"owner_lines","out":{"type":"exec","output":"a\nb"},"out":{"type":"exec","output":"a\nb"},"case":"ol7","lines":["a\nb"]}
-{"func":"run_info_read","out":{"type":"exec","output":"toolset:web\ntoolset:files"},"out":{"type":"exec","output":"toolset:web\ntoolset:files"},"case":"ri1","name":"toolsets","policy":true,"toolsets":["web","files"]}
-{"func":"run_info_read","out":{"type":"exec","output":""},"out":{"type":"exec","output":""},"case":"ri2","name":"toolsets","policy":false,"toolsets":["web","files"]}
-{"func":"run_info_read","out":{"type":"exec","output":""},"out":{"type":"exec","output":""},"case":"ri3","name":"toolsets","policy":true,"toolsets":[]}
-{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"out":{"type":"exec","output":"platform:telegram"},"case":"ri4","name":"platforms","policy":true,"toolsets":["web"]}
-{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"out":{"type":"exec","output":"platform:telegram"},"case":"ri5","name":"platforms","policy":false,"toolsets":[]}
-{"func":"run_info_read","out":{"type":"exec","output":"toolset:a\ntoolset:b\ntoolset:c"},"out":{"type":"exec","output":"toolset:a\ntoolset:b\ntoolset:c"},"case":"ri6","name":"toolsets","policy":true,"toolsets":["a","b","c"]}
+{"func":"owner_lines","out":{"type":"exec","output":""},"case":"ol1","lines":[]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"case":"ol2","lines":["alpha"]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha\nbeta\ngamma"},"case":"ol3","lines":["alpha","beta","gamma"]}
+{"func":"owner_lines","out":{"type":"exec","output":"alpha"},"case":"ol4","lines":["\n","alpha\n",""]}
+{"func":"owner_lines","out":{"type":"exec","output":""},"case":"ol5","lines":["",""]}
+{"func":"owner_lines","out":{"type":"exec","output":"  spaced  \nbeta"},"case":"ol6","lines":["  spaced  ","beta"]}
+{"func":"owner_lines","out":{"type":"exec","output":"a\nb"},"case":"ol7","lines":["a\nb"]}
+{"func":"run_info_read","out":{"type":"exec","output":"toolset:web\ntoolset:files"},"case":"ri1","name":"toolsets","policy":true,"toolsets":["web","files"]}
+{"func":"run_info_read","out":{"type":"exec","output":""},"case":"ri2","name":"toolsets","policy":false,"toolsets":["web","files"]}
+{"func":"run_info_read","out":{"type":"exec","output":""},"case":"ri3","name":"toolsets","policy":true,"toolsets":[]}
+{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"case":"ri4","name":"platforms","policy":true,"toolsets":["web"]}
+{"func":"run_info_read","out":{"type":"exec","output":"platform:telegram"},"case":"ri5","name":"platforms","policy":false,"toolsets":[]}
+{"func":"run_info_read","out":{"type":"exec","output":"toolset:a\ntoolset:b\ntoolset:c"},"case":"ri6","name":"toolsets","policy":true,"toolsets":["a","b","c"]}

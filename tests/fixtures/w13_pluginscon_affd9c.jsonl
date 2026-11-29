@@ -1,14 +1,14 @@
-{"func":"mcp_envelope","out":{"ok":false,"error":"boom"},"out":{"ok":false,"error":"boom"},"case":"error_dict","raw":"{\"error\":\"boom\"}"}
-{"func":"mcp_envelope","out":{"ok":true,"result":{"a":1}},"out":{"ok":true,"result":{"a":1}},"case":"result_dict","raw":"{\"result\":{\"a\":1}}"}
-{"func":"mcp_envelope","out":{"ok":true,"result":"ok","structuredContent":[1,2]},"out":{"ok":true,"result":"ok","structuredContent":[1,2]},"case":"structured","raw":"{\"result\":\"ok\",\"structuredContent\":[1,2]}"}
-{"func":"mcp_envelope","out":{"ok":false,"error":"e"},"out":{"ok":false,"error":"e"},"case":"error_and_result","raw":"{\"error\":\"e\",\"result\":1}"}
-{"func":"mcp_envelope","out":{"ok":true,"result":{"hello":"world"}},"out":{"ok":true,"result":{"hello":"world"}},"case":"plain_json","raw":"{\"hello\":\"world\"}"}
-{"func":"mcp_envelope","out":{"ok":true,"result":"not json"},"out":{"ok":true,"result":"not json"},"case":"plain_string","raw":"not json"}
-{"func":"mcp_envelope","out":{"ok":true,"result":""},"out":{"ok":true,"result":""},"case":"null_raw","raw":null}
-{"func":"mcp_envelope","out":{"ok":true,"result":"null"},"out":{"ok":true,"result":"null"},"case":"json_null","raw":"null"}
-{"func":"mcp_envelope","out":{"ok":true,"result":42},"out":{"ok":true,"result":42},"case":"json_number","raw":"42"}
-{"func":"mcp_envelope","out":{"ok":true,"result":"True"},"out":{"ok":true,"result":"True"},"case":"bool_raw","raw":true}
-{"func":"mcp_envelope","out":{"ok":true,"result":7},"out":{"ok":true,"result":7},"case":"number_raw","raw":7}
-{"func":"mcp_envelope","out":{"ok":true,"result":""},"out":{"ok":true,"result":""},"case":"empty","raw":""}
-{"func":"mcp_envelope","out":{"ok":true,"result":null},"out":{"ok":true,"result":null},"case":"result_null","raw":"{\"result\":null}"}
-{"func":"mcp_envelope","out":{"ok":false,"error":null},"out":{"ok":false,"error":null},"case":"error_null","raw":"{\"error\":null}"}
+{"func":"mcp_envelope","out":{"ok":false,"error":"boom"},"case":"error_dict","raw":"{\"error\":\"boom\"}"}
+{"func":"mcp_envelope","out":{"ok":true,"result":{"a":1}},"case":"result_dict","raw":"{\"result\":{\"a\":1}}"}
+{"func":"mcp_envelope","out":{"ok":true,"result":"ok","structuredContent":[1,2]},"case":"structured","raw":"{\"result\":\"ok\",\"structuredContent\":[1,2]}"}
+{"func":"mcp_envelope","out":{"ok":false,"error":"e"},"case":"error_and_result","raw":"{\"error\":\"e\",\"result\":1}"}
+{"func":"mcp_envelope","out":{"ok":true,"result":{"hello":"world"}},"case":"plain_json","raw":"{\"hello\":\"world\"}"}
+{"func":"mcp_envelope","out":{"ok":true,"result":"not json"},"case":"plain_string","raw":"not json"}
+{"func":"mcp_envelope","out":{"ok":true,"result":""},"case":"null_raw","raw":null}
+{"func":"mcp_envelope","out":{"ok":true,"result":"null"},"case":"json_null","raw":"null"}
+{"func":"mcp_envelope","out":{"ok":true,"result":42},"case":"json_number","raw":"42"}
+{"func":"mcp_envelope","out":{"ok":true,"result":"True"},"case":"bool_raw","raw":true}
+{"func":"mcp_envelope","out":{"ok":true,"result":7},"case":"number_raw","raw":7}
+{"func":"mcp_envelope","out":{"ok":true,"result":""},"case":"empty","raw":""}
+{"func":"mcp_envelope","out":{"ok":true,"result":null},"case":"result_null","raw":"{\"result\":null}"}
+{"func":"mcp_envelope","out":{"ok":false,"error":null},"case":"error_null","raw":"{\"error\":null}"}

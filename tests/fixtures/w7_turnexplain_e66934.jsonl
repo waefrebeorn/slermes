@@ -1,22 +1,22 @@
-{"func":"persistence_key","out":"explainer.persistence.corrupt","out":"explainer.persistence.corrupt","cause":"corrupt","case":"known cause"}
-{"func":"persistence_key","out":"explainer.persistence.disk","out":"explainer.persistence.disk","cause":"disk","case":"known cause disk"}
-{"func":"persistence_key","out":"explainer.persistence.default","out":"explainer.persistence.default","cause":"mystery","case":"unknown cause"}
-{"func":"persistence_key","out":"explainer.persistence.default","out":"explainer.persistence.default","cause":null,"case":"null cause -> default"}
-{"func":"format_explanation","out":"","out":"","reason":"","case":"empty reason"}
-{"func":"format_explanation","out":"","out":"","reason":"text_response","case":"healthy terminal"}
-{"func":"format_explanation","out":"","out":"","reason":"text_response_partial","case":"text_response prefix also suppressed"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.budget_exhausted","out":"explainer.no_reply_prefixexplainer.exit.budget_exhausted","reason":"budget_exhausted","model":"gpt-x","case":"exact reason key"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.pending_tool_result","out":"explainer.no_reply_prefixexplainer.exit.pending_tool_result","reason":"pending_tool_result","case":"another exact key"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.max_iterations_reached","out":"explainer.no_reply_prefixexplainer.exit.max_iterations_reached","reason":"max_iterations_reached(3/3)","case":"prefix reason key"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.interrupted_during_api_call","out":"explainer.no_reply_prefixexplainer.exit.interrupted_during_api_call","reason":"interrupted_during_api_call(host)","case":"prefix reason with issuer"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.persistence.corrupt","out":"explainer.no_reply_prefixexplainer.persistence.corrupt","reason":"session_persistence_failed","persistence_cause":"corrupt","case":"persistence branch known cause"}
-{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.persistence.default","out":"explainer.no_reply_prefixexplainer.persistence.default","reason":"session_persistence_failed","persistence_cause":"odd","case":"persistence branch unknown cause"}
-{"func":"format_explanation","out":"","out":"","reason":"totally_unknown_reason","case":"unknown reason -> empty"}
-{"func":"neutralize","out":"`/repo/notes.md`","out":"`/repo/notes.md`","text":"/repo/notes.md","case":"bare absolute path backticked"}
-{"func":"neutralize","out":"`/repo/notes.md`","out":"`/repo/notes.md`","text":"`/repo/notes.md`","case":"already backticked path left alone"}
-{"func":"neutralize","out":"no path here","out":"no path here","text":"no path here","case":"plain text unchanged"}
-{"func":"neutralize","out":"`C:\\Users\\me\\report.pdf`","out":"`C:\\Users\\me\\report.pdf`","text":"C:\\Users\\me\\report.pdf","case":"windows drive path"}
-{"func":"neutralize","out":"`~/config.yaml`","out":"`~/config.yaml`","text":"~/config.yaml","case":"home-relative path"}
-{"func":"neutralize","out":"see ./rel.py here","out":"see ./rel.py here","text":"see ./rel.py here","case":"dot-path not matched after dot lookbehind"}
-{"func":"neutralize","out":"a `/one.py` and `/two.txt`","out":"a `/one.py` and `/two.txt`","text":"a /one.py and /two.txt","case":"two paths in one line"}
-{"func":"neutralize","out":"https://example.com/x.py","out":"https://example.com/x.py","text":"https://example.com/x.py","case":"url-ish path after colon not matched"}
+{"func":"persistence_key","out":"explainer.persistence.corrupt","cause":"corrupt","case":"known cause"}
+{"func":"persistence_key","out":"explainer.persistence.disk","cause":"disk","case":"known cause disk"}
+{"func":"persistence_key","out":"explainer.persistence.default","cause":"mystery","case":"unknown cause"}
+{"func":"persistence_key","out":"explainer.persistence.default","cause":null,"case":"null cause -> default"}
+{"func":"format_explanation","out":"","reason":"","case":"empty reason"}
+{"func":"format_explanation","out":"","reason":"text_response","case":"healthy terminal"}
+{"func":"format_explanation","out":"","reason":"text_response_partial","case":"text_response prefix also suppressed"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.budget_exhausted","reason":"budget_exhausted","model":"gpt-x","case":"exact reason key"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.pending_tool_result","reason":"pending_tool_result","case":"another exact key"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.max_iterations_reached","reason":"max_iterations_reached(3/3)","case":"prefix reason key"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.exit.interrupted_during_api_call","reason":"interrupted_during_api_call(host)","case":"prefix reason with issuer"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.persistence.corrupt","reason":"session_persistence_failed","persistence_cause":"corrupt","case":"persistence branch known cause"}
+{"func":"format_explanation","out":"explainer.no_reply_prefixexplainer.persistence.default","reason":"session_persistence_failed","persistence_cause":"odd","case":"persistence branch unknown cause"}
+{"func":"format_explanation","out":"","reason":"totally_unknown_reason","case":"unknown reason -> empty"}
+{"func":"neutralize","out":"`/repo/notes.md`","text":"/repo/notes.md","case":"bare absolute path backticked"}
+{"func":"neutralize","out":"`/repo/notes.md`","text":"`/repo/notes.md`","case":"already backticked path left alone"}
+{"func":"neutralize","out":"no path here","text":"no path here","case":"plain text unchanged"}
+{"func":"neutralize","out":"`C:\\Users\\me\\report.pdf`","text":"C:\\Users\\me\\report.pdf","case":"windows drive path"}
+{"func":"neutralize","out":"`~/config.yaml`","text":"~/config.yaml","case":"home-relative path"}
+{"func":"neutralize","out":"see ./rel.py here","text":"see ./rel.py here","case":"dot-path not matched after dot lookbehind"}
+{"func":"neutralize","out":"a `/one.py` and `/two.txt`","text":"a /one.py and /two.txt","case":"two paths in one line"}
+{"func":"neutralize","out":"https://example.com/x.py","text":"https://example.com/x.py","case":"url-ish path after colon not matched"}

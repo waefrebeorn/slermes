@@ -1,19 +1,19 @@
-{"func":"control_failure","out":"no response from gateway control socket","out":"no response from gateway control socket","answer":null,"case":"none answer"}
-{"func":"control_failure","out":"{'ok': False}","out":"{'ok': False}","answer":{"ok":false},"case":"dict no failure key"}
-{"func":"control_failure","out":"boom","out":"boom","answer":{"error":"boom"},"case":"error field"}
-{"func":"control_failure","out":"msg2","out":"msg2","answer":{"error":"","message":"msg2"},"case":"empty error falls to message"}
-{"func":"control_failure","out":"detail text","out":"detail text","answer":{"detail":"detail text"},"case":"detail field"}
-{"func":"control_failure","out":"fallback","out":"fallback","answer":{"error":0,"message":"fallback"},"case":"falsy zero error"}
-{"func":"control_failure","out":"'just a string'","out":"'just a string'","answer":"just a string","case":"string repr"}
-{"func":"control_failure","out":"42","out":"42","answer":42,"case":"int repr"}
-{"func":"control_failure","out":"True","out":"True","answer":true,"case":"bool repr"}
-{"func":"control_failure","out":"[1, 'x']","out":"[1, 'x']","answer":[1,"x"],"case":"list repr"}
-{"func":"control_failure","out":"{'a': 1, 'b': 'x'}","out":"{'a': 1, 'b': 'x'}","answer":{"a":1,"b":"x"},"case":"dict repr fallback"}
-{"func":"store_error","out":"ValueError: bad value","out":"ValueError: bad value","class_name":"ValueError","message":"bad value","collision":false,"case":"plain value error"}
-{"func":"store_error","out":"OSError: disk full","out":"OSError: disk full","class_name":"OSError","message":"disk full","collision":false,"case":"os error"}
-{"func":"store_error","out":"TypeError: wrong type","out":"TypeError: wrong type","class_name":"TypeError","message":"wrong type","collision":false,"case":"type error"}
-{"func":"store_error","out":"ValueError: collided","out":"ValueError: collided","class_name":"ProfileIdentityCollision","message":"collided","collision":true,"case":"collision becomes ValueError"}
-{"func":"store_error","out":"Exception: ","out":"Exception: ","class_name":"Exception","message":"","collision":false,"case":"empty message"}
-{"func":"gateway_verb","out":true,"out":true,"identified":true,"raises":false,"case":"gateway identified"}
-{"func":"gateway_verb","out":false,"out":false,"identified":false,"raises":false,"case":"no gateway"}
-{"func":"gateway_verb","out":false,"out":false,"identified":true,"raises":true,"case":"identify raised"}
+{"func":"control_failure","out":"no response from gateway control socket","answer":null,"case":"none answer"}
+{"func":"control_failure","out":"{'ok': False}","answer":{"ok":false},"case":"dict no failure key"}
+{"func":"control_failure","out":"boom","answer":{"error":"boom"},"case":"error field"}
+{"func":"control_failure","out":"msg2","answer":{"error":"","message":"msg2"},"case":"empty error falls to message"}
+{"func":"control_failure","out":"detail text","answer":{"detail":"detail text"},"case":"detail field"}
+{"func":"control_failure","out":"fallback","answer":{"error":0,"message":"fallback"},"case":"falsy zero error"}
+{"func":"control_failure","out":"'just a string'","answer":"just a string","case":"string repr"}
+{"func":"control_failure","out":"42","answer":42,"case":"int repr"}
+{"func":"control_failure","out":"True","answer":true,"case":"bool repr"}
+{"func":"control_failure","out":"[1, 'x']","answer":[1,"x"],"case":"list repr"}
+{"func":"control_failure","out":"{'a': 1, 'b': 'x'}","answer":{"a":1,"b":"x"},"case":"dict repr fallback"}
+{"func":"store_error","out":"ValueError: bad value","class_name":"ValueError","message":"bad value","collision":false,"case":"plain value error"}
+{"func":"store_error","out":"OSError: disk full","class_name":"OSError","message":"disk full","collision":false,"case":"os error"}
+{"func":"store_error","out":"TypeError: wrong type","class_name":"TypeError","message":"wrong type","collision":false,"case":"type error"}
+{"func":"store_error","out":"ValueError: collided","class_name":"ProfileIdentityCollision","message":"collided","collision":true,"case":"collision becomes ValueError"}
+{"func":"store_error","out":"Exception: ","class_name":"Exception","message":"","collision":false,"case":"empty message"}
+{"func":"gateway_verb","out":true,"identified":true,"raises":false,"case":"gateway identified"}
+{"func":"gateway_verb","out":false,"identified":false,"raises":false,"case":"no gateway"}
+{"func":"gateway_verb","out":false,"identified":true,"raises":true,"case":"identify raised"}

@@ -1,33 +1,33 @@
-{"func":"provider","out":"OpenAI","out":"OpenAI","case":"known_lower","repo":"openai/skills"}
-{"func":"provider","out":"NVIDIA","out":"NVIDIA","case":"known_mixed","repo":"NVIDIA/Skills"}
-{"func":"provider","out":"Weights & Biases","out":"Weights & Biases","case":"known_spaces","repo":"  wandb/skills  "}
-{"func":"provider","out":null,"out":null,"case":"unknown","repo":"foo/bar"}
-{"func":"provider","out":null,"out":null,"case":"empty","repo":""}
-{"func":"provfilter","out":"nvidia","out":"nvidia","case":"known","source":"NVIDIA"}
-{"func":"provfilter","out":"weights & biases","out":"weights & biases","case":"known_spaces","source":" Weights & Biases "}
-{"func":"provfilter","out":"","out":"","case":"unknown","source":"github"}
-{"func":"provfilter","out":"","out":"","case":"empty","source":""}
-{"func":"cachekey","out":"openai_skills_skills_.curated__","out":"openai_skills_skills_.curated__","case":"basic","repo":"openai/skills","path":"skills/.curated/","bucket":""}
-{"func":"cachekey","out":"K-Dense-AI_scientific-agent-skills_skills__science","out":"K-Dense-AI_scientific-agent-skills_skills__science","case":"bucket","repo":"K-Dense-AI/scientific-agent-skills","path":"skills/","bucket":"science"}
-{"func":"cachekey","out":"a_b_c_d_x_y_z_z","out":"a_b_c_d_x_y_z_z","case":"spaces","repo":"a b/c d","path":"x/y","bucket":"z z"}
-{"func":"splitid","out":["openai/skills","skill-creator"],"out":["openai/skills","skill-creator"],"case":"three","identifier":"openai/skills/skill-creator"}
-{"func":"splitid","out":["openai/skills","a/b/c"],"out":["openai/skills","a/b/c"],"case":"nested","identifier":"openai/skills/a/b/c"}
-{"func":"splitid","out":null,"out":null,"case":"short","identifier":"openai/skills"}
-{"func":"splitid","out":null,"out":null,"case":"one","identifier":"openai"}
-{"func":"skillpath","out":"a/b/SKILL.md","out":"a/b/SKILL.md","case":"normal","skill_path":"a/b","filename":"SKILL.md"}
-{"func":"skillpath","out":"SKILL.md","out":"SKILL.md","case":"root","skill_path":"","filename":"SKILL.md"}
-{"func":"skillpath","out":"a/b/references/x.md","out":"a/b/references/x.md","case":"customfn","skill_path":"a/b","filename":"references/x.md"}
-{"func":"skipbundle","out":true,"out":true,"case":"dot","rel_path":"a/b/.hidden"}
-{"func":"skipbundle","out":true,"out":true,"case":"pyc","rel_path":"a/b/mod.pyc"}
-{"func":"skipbundle","out":true,"out":true,"case":"pycache","rel_path":"a/__pycache__/mod.py"}
-{"func":"skipbundle","out":false,"out":false,"case":"normal","rel_path":"references/guide.md"}
-{"func":"skipbundle","out":true,"out":true,"case":"root_dot","rel_path":".env"}
-{"func":"ratelimit","out":true,"out":true,"case":"429","status_code":429,"headers":{}}
-{"func":"ratelimit","out":true,"out":true,"case":"403_zero","status_code":403,"headers":{"X-RateLimit-Remaining":"0"}}
-{"func":"ratelimit","out":false,"out":false,"case":"403_nonzero","status_code":403,"headers":{"X-RateLimit-Remaining":"5"}}
-{"func":"ratelimit","out":false,"out":false,"case":"200","status_code":200,"headers":{}}
-{"func":"treemembers","out":[["a/SKILL.md","skills/a/SKILL.md",true],["a/link","skills/a/link",false],["a/sub","skills/a/sub",false]],"out":[["a/SKILL.md","skills/a/SKILL.md",true],["a/link","skills/a/link",false],["a/sub","skills/a/sub",false]],"case":"mixed","prefix":"skills/","entries":[{"path":"skills/a/SKILL.md","type":"blob","mode":"100644"},{"path":"skills/a/link","type":"blob","mode":"120000"},{"path":"skills/a/sub","type":"tree","mode":"040000"},{"path":"README.md","type":"blob","mode":"100644"}]}
-{"func":"treemembers","out":[],"out":[],"case":"empty","prefix":"","entries":[]}
-{"func":"groupings","out":{"a":"Writing","b":"Writing","c":"Dev"},"out":{"a":"Writing","b":"Writing","c":"Dev"},"case":"valid","content":"{\"groupings\":[{\"title\":\"Writing\",\"skills\":[\"a\",\"b\"]},{\"title\":\"Dev\",\"skills\":[\"b\",\"c\"]}]}"}
-{"func":"groupings","out":{},"out":{},"case":"empty","content":"{\"groupings\":[]}"}
-{"func":"groupings","out":null,"out":null,"case":"notjson","content":"not json"}
+{"func":"provider","out":"OpenAI","case":"known_lower","repo":"openai/skills"}
+{"func":"provider","out":"NVIDIA","case":"known_mixed","repo":"NVIDIA/Skills"}
+{"func":"provider","out":"Weights & Biases","case":"known_spaces","repo":"  wandb/skills  "}
+{"func":"provider","out":null,"case":"unknown","repo":"foo/bar"}
+{"func":"provider","out":null,"case":"empty","repo":""}
+{"func":"provfilter","out":"nvidia","case":"known","source":"NVIDIA"}
+{"func":"provfilter","out":"weights & biases","case":"known_spaces","source":" Weights & Biases "}
+{"func":"provfilter","out":"","case":"unknown","source":"github"}
+{"func":"provfilter","out":"","case":"empty","source":""}
+{"func":"cachekey","out":"openai_skills_skills_.curated__","case":"basic","repo":"openai/skills","path":"skills/.curated/","bucket":""}
+{"func":"cachekey","out":"K-Dense-AI_scientific-agent-skills_skills__science","case":"bucket","repo":"K-Dense-AI/scientific-agent-skills","path":"skills/","bucket":"science"}
+{"func":"cachekey","out":"a_b_c_d_x_y_z_z","case":"spaces","repo":"a b/c d","path":"x/y","bucket":"z z"}
+{"func":"splitid","out":["openai/skills","skill-creator"],"case":"three","identifier":"openai/skills/skill-creator"}
+{"func":"splitid","out":["openai/skills","a/b/c"],"case":"nested","identifier":"openai/skills/a/b/c"}
+{"func":"splitid","out":null,"case":"short","identifier":"openai/skills"}
+{"func":"splitid","out":null,"case":"one","identifier":"openai"}
+{"func":"skillpath","out":"a/b/SKILL.md","case":"normal","skill_path":"a/b","filename":"SKILL.md"}
+{"func":"skillpath","out":"SKILL.md","case":"root","skill_path":"","filename":"SKILL.md"}
+{"func":"skillpath","out":"a/b/references/x.md","case":"customfn","skill_path":"a/b","filename":"references/x.md"}
+{"func":"skipbundle","out":true,"case":"dot","rel_path":"a/b/.hidden"}
+{"func":"skipbundle","out":true,"case":"pyc","rel_path":"a/b/mod.pyc"}
+{"func":"skipbundle","out":true,"case":"pycache","rel_path":"a/__pycache__/mod.py"}
+{"func":"skipbundle","out":false,"case":"normal","rel_path":"references/guide.md"}
+{"func":"skipbundle","out":true,"case":"root_dot","rel_path":".env"}
+{"func":"ratelimit","out":true,"case":"429","status_code":429,"headers":{}}
+{"func":"ratelimit","out":true,"case":"403_zero","status_code":403,"headers":{"X-RateLimit-Remaining":"0"}}
+{"func":"ratelimit","out":false,"case":"403_nonzero","status_code":403,"headers":{"X-RateLimit-Remaining":"5"}}
+{"func":"ratelimit","out":false,"case":"200","status_code":200,"headers":{}}
+{"func":"treemembers","out":[["a/SKILL.md","skills/a/SKILL.md",true],["a/link","skills/a/link",false],["a/sub","skills/a/sub",false]],"case":"mixed","prefix":"skills/","entries":[{"path":"skills/a/SKILL.md","type":"blob","mode":"100644"},{"path":"skills/a/link","type":"blob","mode":"120000"},{"path":"skills/a/sub","type":"tree","mode":"040000"},{"path":"README.md","type":"blob","mode":"100644"}]}
+{"func":"treemembers","out":[],"case":"empty","prefix":"","entries":[]}
+{"func":"groupings","out":{"a":"Writing","b":"Writing","c":"Dev"},"case":"valid","content":"{\"groupings\":[{\"title\":\"Writing\",\"skills\":[\"a\",\"b\"]},{\"title\":\"Dev\",\"skills\":[\"b\",\"c\"]}]}"}
+{"func":"groupings","out":{},"case":"empty","content":"{\"groupings\":[]}"}
+{"func":"groupings","out":null,"case":"notjson","content":"not json"}

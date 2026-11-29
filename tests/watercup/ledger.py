@@ -35,6 +35,7 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -182,6 +183,22 @@ def run_area(area: str, write: bool) -> dict:
     if not exe:
         rec["verdict"], rec["reason"] = "BUILD_FAIL", why[:160]
         return rec
+    # A harness that reads stdin with fgets(line, sizeof(line)) SILENTLY DROPS any case longer than that buffer: the
+    # tail of the line is read as a new "line", fails the '{' check and vanishes. The result used to surface as
+    # "case count changed: 15 -> 14", which reads like fixture corruption. Check the arithmetic instead of guessing.
+    try:
+        _hsrc = open(os.path.join(TESTS, "t_port_" + area + ".c"), encoding="utf-8", errors="replace").read()
+        _m = re.search(r"char\s+line\s*\[\s*(\d+)\s*\]", _hsrc)
+        if _m:
+            _cap = int(_m.group(1))
+            _maxcase = max((len(l) for l in cases.split(b"\n")), default=0)
+            if _maxcase >= _cap - 1:
+                rec["verdict"] = "BUILD_FAIL"
+                rec["reason"] = (f"fixture case is {_maxcase} B but the harness reads with fgets into a {_cap} B buffer: "
+                                 f"that case is dropped before it is measured")
+                return rec
+    except OSError:
+        pass
     t0 = time.time()
     # Start in the PRISTINE environment. Some areas deliberately measure it: w21_*`env_probe` and
     # w22_toolscache's `home_env` assert exactly that SLERMES_HOME is unset and differs from HOME, so handing them a

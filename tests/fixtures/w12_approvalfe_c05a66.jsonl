@@ -1,19 +1,19 @@
-{"func":"base","out":"b.sh","out":"b.sh","path":"/tmp/a/b.sh"}
-{"func":"base","out":"b.sh","out":"b.sh","path":"/tmp/a/b.sh/"}
-{"func":"base","out":"file.sh","out":"file.sh","path":"file.sh"}
-{"func":"base","out":"","out":"","path":""}
-{"func":"base","out":"","out":"","path":"///"}
-{"func":"base","out":"C:\\tmp\\a.sh","out":"C:\\tmp\\a.sh","path":"C:\\tmp\\a.sh"}
-{"func":"base","out":"b","out":"b","path":"/a//b///"}
-{"func":"fetch_targets","out":{"payload.sh":18},"out":{"payload.sh":18},"command":"curl -o payload.sh http://x"}
-{"func":"fetch_targets","out":{"job.sh":14},"out":{"job.sh":14},"command":"wget -O job.sh http://x"}
-{"func":"fetch_targets","out":{"job.sh":29},"out":{"job.sh":29},"command":"wget --output-document=job.sh http://x"}
-{"func":"fetch_targets","out":{"run.sh":22},"out":{"run.sh":22},"command":"curl http://x > run.sh"}
-{"func":"fetch_targets","out":{"run.sh":23},"out":{"run.sh":23},"command":"curl http://x >> run.sh"}
-{"func":"fetch_targets","out":{},"out":{},"command":"curl -fsSL http://x"}
-{"func":"fetch_targets","out":{},"out":{},"command":"echo hi"}
-{"func":"fetch_targets","out":{"x.sh":17},"out":{"x.sh":17},"command":"curl -o /tmp/x.sh; sh /tmp/x.sh"}
-{"func":"fetch_targets","out":{"a.sh":15},"out":{"a.sh":15},"command":"wget -q -O a.sh && bash a.sh"}
-{"func":"fetch_targets","out":{"spaced":15},"out":{"spaced":15},"command":"curl -o \"spaced name.sh\" http://x"}
-{"func":"fetch_targets","out":{"job2.sh":21},"out":{"job2.sh":21},"command":"curl --output job2.sh http://x"}
-{"func":"fetch_targets","out":{"file.txt":16},"out":{"file.txt":16},"command":"wget -o file.txt URL"}
+{"func":"base","out":"b.sh","path":"/tmp/a/b.sh"}
+{"func":"base","out":"b.sh","path":"/tmp/a/b.sh/"}
+{"func":"base","out":"file.sh","path":"file.sh"}
+{"func":"base","out":"","path":""}
+{"func":"base","out":"","path":"///"}
+{"func":"base","out":"C:\\tmp\\a.sh","path":"C:\\tmp\\a.sh"}
+{"func":"base","out":"b","path":"/a//b///"}
+{"func":"fetch_targets","out":{"payload.sh":18},"command":"curl -o payload.sh http://x"}
+{"func":"fetch_targets","out":{"job.sh":14},"command":"wget -O job.sh http://x"}
+{"func":"fetch_targets","out":{"job.sh":29},"command":"wget --output-document=job.sh http://x"}
+{"func":"fetch_targets","out":{"run.sh":22},"command":"curl http://x > run.sh"}
+{"func":"fetch_targets","out":{"run.sh":23},"command":"curl http://x >> run.sh"}
+{"func":"fetch_targets","out":{},"command":"curl -fsSL http://x"}
+{"func":"fetch_targets","out":{},"command":"echo hi"}
+{"func":"fetch_targets","out":{"x.sh":17},"command":"curl -o /tmp/x.sh; sh /tmp/x.sh"}
+{"func":"fetch_targets","out":{"a.sh":15},"command":"wget -q -O a.sh && bash a.sh"}
+{"func":"fetch_targets","out":{"spaced":15},"command":"curl -o \"spaced name.sh\" http://x"}
+{"func":"fetch_targets","out":{"job2.sh":21},"command":"curl --output job2.sh http://x"}
+{"func":"fetch_targets","out":{"file.txt":16},"command":"wget -o file.txt URL"}

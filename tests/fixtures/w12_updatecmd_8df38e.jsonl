@@ -1,17 +1,17 @@
-{"func":"status_top_level","out":"venv","out":"venv","case":"top-venv-quoted","path":"  \"venv\\bin\"  "}
-{"func":"status_top_level","out":"node_modules","out":"node_modules","case":"top-node-modules-slash","path":"node_modules/"}
-{"func":"status_top_level","out":".","out":".","case":"top-dot-prefix","path":"./src/x.py"}
-{"func":"status_top_level","out":"C:","out":"C:","case":"top-windows-quoted","path":"\"C:\\Users\""}
-{"func":"is_zip_preserved_entry_status_line","out":true,"out":true,"case":"preserved-venv","line":"?? venv/","shipped":[]}
-{"func":"is_zip_preserved_entry_status_line","out":false,"out":false,"case":"preserved-modified-src","line":"M src/x.py","shipped":["src"]}
-{"func":"is_zip_preserved_entry_status_line","out":true,"out":true,"case":"preserved-ignored-unshipped","line":"!! .bytecode-fingerprint","shipped":[]}
-{"func":"is_zip_preserved_entry_status_line","out":true,"out":true,"case":"preserved-ignored-nested-keep","line":"!! apps/desktop/release/x","shipped":["apps"]}
-{"func":"is_zip_preserved_entry_status_line","out":true,"out":true,"case":"preserved-ignored-nested-unshipped","line":"!! apps/desktop/release/x","shipped":["src"]}
-{"func":"is_zip_preserved_entry_status_line","out":false,"out":false,"case":"preserved-rename-out","line":"R  venv/x -> src/x","shipped":[]}
-{"func":"is_zip_preserved_entry_status_line","out":true,"out":true,"case":"preserved-pycache","line":"!! __pycache__/","shipped":["src"]}
-{"func":"is_zip_preserved_entry_status_line","out":false,"out":false,"case":"preserved-no-shipped-arg","line":"!! .env.local","shipped":null}
-{"func":"is_zip_staging_artifact_status_line","out":true,"out":true,"case":"staging-root","line":"?? .hermes-update-zip-swap","staged":[]}
-{"func":"is_zip_staging_artifact_status_line","out":true,"out":true,"case":"staging-journal-temp","line":"?? .hermes-update-zip-swap.abc123def456.tmp","staged":[]}
-{"func":"is_zip_staging_artifact_status_line","out":false,"out":false,"case":"staging-journal-temp-upper","line":"?? .hermes-update-zip-swap.ABC123def456.tmp","staged":[]}
-{"func":"is_zip_staging_artifact_status_line","out":true,"out":true,"case":"staging-owned","line":"?? tools.hermes-update-staging","staged":["tools"]}
-{"func":"is_zip_staging_artifact_status_line","out":false,"out":false,"case":"staging-old-user-file","line":"?? tools.hermes-update-old","staged":[]}
+{"func":"status_top_level","out":"venv","case":"top-venv-quoted","path":"  \"venv\\bin\"  "}
+{"func":"status_top_level","out":"node_modules","case":"top-node-modules-slash","path":"node_modules/"}
+{"func":"status_top_level","out":".","case":"top-dot-prefix","path":"./src/x.py"}
+{"func":"status_top_level","out":"C:","case":"top-windows-quoted","path":"\"C:\\Users\""}
+{"func":"is_zip_preserved_entry_status_line","out":true,"case":"preserved-venv","line":"?? venv/","shipped":[]}
+{"func":"is_zip_preserved_entry_status_line","out":false,"case":"preserved-modified-src","line":"M src/x.py","shipped":["src"]}
+{"func":"is_zip_preserved_entry_status_line","out":true,"case":"preserved-ignored-unshipped","line":"!! .bytecode-fingerprint","shipped":[]}
+{"func":"is_zip_preserved_entry_status_line","out":true,"case":"preserved-ignored-nested-keep","line":"!! apps/desktop/release/x","shipped":["apps"]}
+{"func":"is_zip_preserved_entry_status_line","out":true,"case":"preserved-ignored-nested-unshipped","line":"!! apps/desktop/release/x","shipped":["src"]}
+{"func":"is_zip_preserved_entry_status_line","out":false,"case":"preserved-rename-out","line":"R  venv/x -> src/x","shipped":[]}
+{"func":"is_zip_preserved_entry_status_line","out":true,"case":"preserved-pycache","line":"!! __pycache__/","shipped":["src"]}
+{"func":"is_zip_preserved_entry_status_line","out":false,"case":"preserved-no-shipped-arg","line":"!! .env.local","shipped":null}
+{"func":"is_zip_staging_artifact_status_line","out":true,"case":"staging-root","line":"?? .hermes-update-zip-swap","staged":[]}
+{"func":"is_zip_staging_artifact_status_line","out":true,"case":"staging-journal-temp","line":"?? .hermes-update-zip-swap.abc123def456.tmp","staged":[]}
+{"func":"is_zip_staging_artifact_status_line","out":false,"case":"staging-journal-temp-upper","line":"?? .hermes-update-zip-swap.ABC123def456.tmp","staged":[]}
+{"func":"is_zip_staging_artifact_status_line","out":true,"case":"staging-owned","line":"?? tools.hermes-update-staging","staged":["tools"]}
+{"func":"is_zip_staging_artifact_status_line","out":false,"case":"staging-old-user-file","line":"?? tools.hermes-update-old","staged":[]}

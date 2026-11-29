@@ -1,18 +1,18 @@
-{"func":"escape","out":"Approved once by Ana","out":"Approved once by Ana","case":"plain","text":"Approved once by Ana"}
-{"func":"escape","out":"&lt;b&gt;A &amp; B&lt;/b&gt; &quot;quoted&quot; &#x27;single&#x27;","out":"&lt;b&gt;A &amp; B&lt;/b&gt; &quot;quoted&quot; &#x27;single&#x27;","case":"entities","text":"<b>A & B</b> \"quoted\" 'single'"}
-{"func":"escape","out":"","out":"","case":"empty","text":""}
-{"func":"escape","out":"ok — done","out":"ok — done","case":"utf8","text":"ok — done"}
-{"func":"strip","out":"Approve this?\n\n$ ls","out":"Approve this?\n\n$ ls","case":"one_line","body":"Approve this?\nIf you don't answer within 10 minutes it expires.\n\n$ ls","deadline":"If you don't answer within 10 minutes it expires.\n"}
-{"func":"strip","out":"a\nb\nc","out":"a\nb\nc","case":"twice","body":"a\nT\nb\nT\nc","deadline":"T\n"}
-{"func":"strip","out":"no deadline here","out":"no deadline here","case":"absent","body":"no deadline here","deadline":"missing line\n"}
-{"func":"strip","out":"unchanged body","out":"unchanged body","case":"empty_needle","body":"unchanged body","deadline":""}
-{"func":"strip","out":"","out":"","case":"missing_body","deadline":"x"}
-{"func":"plan","out":{"text":"<b>Approve?</b>\n\n\n\n— Approved once by Ana","parse_mode":"HTML","path":"edit","quiet_decision":null},"out":{"text":"<b>Approve?</b>\n\n\n\n— Approved once by Ana","parse_mode":"HTML","path":"edit","quiet_decision":null},"case":"append","body":"<b>Approve?</b>\n\nexpires\n","deadline":"expires\n","decision":"Approved once by Ana","error":""}
-{"func":"plan","out":{"text":"Q & A\n\n— ok &lt;yes&gt; &amp; &#x27;no&#x27;","parse_mode":"HTML","path":"edit","quiet_decision":null},"out":{"text":"Q & A\n\n— ok &lt;yes&gt; &amp; &#x27;no&#x27;","parse_mode":"HTML","path":"edit","quiet_decision":null},"case":"append_escapes","body":"Q & A","deadline":"","decision":"ok <yes> & 'no'","error":""}
-{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"empty_body","body":"","deadline":"d","decision":"Denied","error":""}
-{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"null_body","body":null,"deadline":"d","decision":"Denied","error":""}
-{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"number_body","body":5,"deadline":"d","decision":"Denied","error":""}
-{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"no_message","message":false,"body":"ignored","deadline":"d","decision":"Denied","error":""}
-{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"quiet_after_badrequest","quiet_decision":"Denied"},"out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"quiet_after_badrequest","quiet_decision":"Denied"},"case":"too_long","body":"the prompt","deadline":"","decision":"Denied","error":"BadRequest"}
-{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"return_after_network","quiet_decision":null},"out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"return_after_network","quiet_decision":null},"case":"network","body":"the prompt","deadline":"","decision":"Denied","error":"NetworkError"}
-{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"raise","quiet_decision":null},"out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"raise","quiet_decision":null},"case":"unexpected","body":"the prompt","deadline":"","decision":"Denied","error":"Forbidden"}
+{"func":"escape","out":"Approved once by Ana","case":"plain","text":"Approved once by Ana"}
+{"func":"escape","out":"&lt;b&gt;A &amp; B&lt;/b&gt; &quot;quoted&quot; &#x27;single&#x27;","case":"entities","text":"<b>A & B</b> \"quoted\" 'single'"}
+{"func":"escape","out":"","case":"empty","text":""}
+{"func":"escape","out":"ok — done","case":"utf8","text":"ok — done"}
+{"func":"strip","out":"Approve this?\n\n$ ls","case":"one_line","body":"Approve this?\nIf you don't answer within 10 minutes it expires.\n\n$ ls","deadline":"If you don't answer within 10 minutes it expires.\n"}
+{"func":"strip","out":"a\nb\nc","case":"twice","body":"a\nT\nb\nT\nc","deadline":"T\n"}
+{"func":"strip","out":"no deadline here","case":"absent","body":"no deadline here","deadline":"missing line\n"}
+{"func":"strip","out":"unchanged body","case":"empty_needle","body":"unchanged body","deadline":""}
+{"func":"strip","out":"","case":"missing_body","deadline":"x"}
+{"func":"plan","out":{"text":"<b>Approve?</b>\n\n\n\n— Approved once by Ana","parse_mode":"HTML","path":"edit","quiet_decision":null},"case":"append","body":"<b>Approve?</b>\n\nexpires\n","deadline":"expires\n","decision":"Approved once by Ana","error":""}
+{"func":"plan","out":{"text":"Q & A\n\n— ok &lt;yes&gt; &amp; &#x27;no&#x27;","parse_mode":"HTML","path":"edit","quiet_decision":null},"case":"append_escapes","body":"Q & A","deadline":"","decision":"ok <yes> & 'no'","error":""}
+{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"empty_body","body":"","deadline":"d","decision":"Denied","error":""}
+{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"null_body","body":null,"deadline":"d","decision":"Denied","error":""}
+{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"number_body","body":5,"deadline":"d","decision":"Denied","error":""}
+{"func":"plan","out":{"path":"quiet_no_body","text":null,"parse_mode":null,"quiet_decision":"Denied"},"case":"no_message","message":false,"body":"ignored","deadline":"d","decision":"Denied","error":""}
+{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"quiet_after_badrequest","quiet_decision":"Denied"},"case":"too_long","body":"the prompt","deadline":"","decision":"Denied","error":"BadRequest"}
+{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"return_after_network","quiet_decision":null},"case":"network","body":"the prompt","deadline":"","decision":"Denied","error":"NetworkError"}
+{"func":"plan","out":{"text":"the prompt\n\n— Denied","parse_mode":"HTML","path":"raise","quiet_decision":null},"case":"unexpected","body":"the prompt","deadline":"","decision":"Denied","error":"Forbidden"}

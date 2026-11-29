@@ -1,11 +1,11 @@
-{"func":"notice","out":"\n\n... [OUTPUT TRUNCATED - 0 chars omitted out of 10 total] ...\n\n","out":"\n\n... [OUTPUT TRUNCATED - 0 chars omitted out of 10 total] ...\n\n","omitted":0,"total":10}
-{"func":"notice","out":"\n\n... [OUTPUT TRUNCATED - 1,234 chars omitted out of 1,234,567 total] ...\n\n","out":"\n\n... [OUTPUT TRUNCATED - 1,234 chars omitted out of 1,234,567 total] ...\n\n","omitted":1234,"total":1234567}
-{"func":"notice","out":"\n\n... [X TRUNCATED - -1,234 lines omitted out of -1,234,567 total] ...\n\n","out":"\n\n... [X TRUNCATED - -1,234 lines omitted out of -1,234,567 total] ...\n\n","omitted":-1234,"total":-1234567,"label":"X","unit":"lines"}
-{"func":"split","out":[0,0],"out":[0,0],"budget":0}
-{"func":"split","out":[4,6],"out":[4,6],"budget":10}
-{"func":"split","out":[2,5],"out":[2,5],"budget":7}
-{"func":"split","out":[40,60],"out":[40,60],"budget":100}
-{"func":"truncate","out":"abcdefghij","out":"abcdefghij","text":"abcdefghij","max_chars":10}
-{"func":"truncate","out":"abcd\n\n... [OUTPUT TRUNCATED - 10 chars omitted out of 20 total] ...\n\nopqrst","out":"abcd\n\n... [OUTPUT TRUNCATED - 10 chars omitted out of 20 total] ...\n\nopqrst","text":"abcdefghijklmnopqrst","max_chars":10}
-{"func":"truncate","out":"012345\n\n... [TOOL TRUNCATED - 20 chars omitted out of 36 total] ...\n\nqrstuvwxyz","out":"012345\n\n... [TOOL TRUNCATED - 20 chars omitted out of 36 total] ...\n\nqrstuvwxyz","text":"0123456789abcdefghijklmnopqrstuvwxyz","max_chars":16,"label":"TOOL"}
-{"func":"truncate","out":"short","out":"short","text":"short","max_chars":100}
+{"func":"notice","out":"\n\n... [OUTPUT TRUNCATED - 0 chars omitted out of 10 total] ...\n\n","omitted":0,"total":10}
+{"func":"notice","out":"\n\n... [OUTPUT TRUNCATED - 1,234 chars omitted out of 1,234,567 total] ...\n\n","omitted":1234,"total":1234567}
+{"func":"notice","out":"\n\n... [X TRUNCATED - -1,234 lines omitted out of -1,234,567 total] ...\n\n","omitted":-1234,"total":-1234567,"label":"X","unit":"lines"}
+{"func":"split","out":[0,0],"budget":0}
+{"func":"split","out":[4,6],"budget":10}
+{"func":"split","out":[2,5],"budget":7}
+{"func":"split","out":[40,60],"budget":100}
+{"func":"truncate","out":"abcdefghij","text":"abcdefghij","max_chars":10}
+{"func":"truncate","out":"abcd\n\n... [OUTPUT TRUNCATED - 10 chars omitted out of 20 total] ...\n\nopqrst","text":"abcdefghijklmnopqrst","max_chars":10}
+{"func":"truncate","out":"012345\n\n... [TOOL TRUNCATED - 20 chars omitted out of 36 total] ...\n\nqrstuvwxyz","text":"0123456789abcdefghijklmnopqrstuvwxyz","max_chars":16,"label":"TOOL"}
+{"func":"truncate","out":"short","text":"short","max_chars":100}

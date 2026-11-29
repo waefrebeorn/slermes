@@ -1,39 +1,39 @@
-{"func":"unit_account","out":"alice","out":"alice","case":1,"unit":"User=alice"}
-{"func":"unit_account","out":"bob","out":"bob","case":2,"unit":"[Unit]\nDescription=x\n  User=bob  \nExecStart=/x"}
-{"func":"unit_account","out":null,"out":null,"case":3,"unit":"nothing here"}
-{"func":"unit_account","out":"carol","out":"carol","case":4,"unit":"  User=carol\t "}
-{"func":"unit_account","out":null,"out":null,"case":5,"unit":"User="}
-{"func":"unit_account","out":null,"out":null,"case":6,"unit":"prefix User=x"}
-{"func":"unit_account","out":null,"out":null,"case":7,"unit":"User=123  #"}
-{"func":"unit_account","out":null,"out":null,"case":8,"unit":"USER=alice"}
-{"func":"unit_account","out":"dave","out":"dave","case":9,"unit":"\tUser=dave\r\n"}
-{"func":"unit_account","out":"a-b_c","out":"a-b_c","case":10,"unit":"User=a-b_c"}
-{"func":"unit_account","out":"second","out":"second","case":11,"unit":"User=first\nUser=second"}
-{"func":"unit_account","out":"zed","out":"zed","case":12,"unit":"\n\nUser=zed\n"}
-{"func":"unit_account","out":null,"out":null,"case":13,"unit":"User = eve"}
-{"func":"onboarding_done","out":true,"out":true,"case":14,"config":{"onboarding":{"run":false}}}
-{"func":"onboarding_done","out":false,"out":false,"case":15,"config":{"onboarding":{"run":true}}}
-{"func":"onboarding_done","out":false,"out":false,"case":16,"config":{"onboarding":{"run":0}}}
-{"func":"onboarding_done","out":false,"out":false,"case":17,"config":{"onboarding":null}}
-{"func":"onboarding_done","out":false,"out":false,"case":18,"config":{}}
-{"func":"onboarding_done","out":true,"out":true,"case":19,"config":{"onboarding":{"run":false,"extra":1}}}
-{"func":"onboarding_done","out":false,"out":false,"case":20,"config":{"onboarding":[]}}
-{"func":"provider_config","out":true,"out":true,"case":21,"config":{"model":{"provider":"openai"}}}
-{"func":"provider_config","out":false,"out":false,"case":22,"config":{"model":{"provider":"auto"}}}
-{"func":"provider_config","out":false,"out":false,"case":23,"config":{"model":{"provider":"  "}}}
-{"func":"provider_config","out":false,"out":false,"case":24,"config":{"model":{"provider":null}}}
-{"func":"provider_config","out":false,"out":false,"case":25,"config":{"model":"x"}}
-{"func":"provider_config","out":false,"out":false,"case":26,"config":{}}
-{"func":"provider_config","out":true,"out":true,"case":27,"config":{"model":{"provider":"ANTHROPIC"}}}
-{"func":"provider_config","out":true,"out":true,"case":28,"config":{"model":{"provider":" openai "}}}
-{"func":"provider_login","out":true,"out":true,"case":29,"auth_stores":[{"active_provider":"nous"}]}
-{"func":"provider_login","out":true,"out":true,"case":30,"auth_stores":[{"providers":{"nous":{"token":"x"}}}]}
-{"func":"provider_login","out":false,"out":false,"case":31,"auth_stores":[{"providers":{"nous":null}}]}
-{"func":"provider_login","out":true,"out":true,"case":32,"auth_stores":[{"auth_method":"password"}]}
-{"func":"provider_login","out":true,"out":true,"case":33,"auth_stores":[{"anon_token":"anon_123"}]}
-{"func":"provider_login","out":true,"out":true,"case":34,"auth_stores":[{"credential_pool":{"nous":[{"source":"manual:user"}]}}]}
-{"func":"provider_login","out":false,"out":false,"case":35,"auth_stores":[{"credential_pool":{"nous":[{"source":"shell:env"}]}}]}
-{"func":"provider_login","out":false,"out":false,"case":36,"auth_stores":[{},{}]}
-{"func":"provider_login","out":false,"out":false,"case":37,"auth_stores":[{"active_provider":"","providers":{},"credential_pool":{}}]}
-{"func":"provider_login","out":false,"out":false,"case":38,"auth_stores":[{"credential_pool":{"nous":"notlist"}}]}
-{"func":"provider_login","out":false,"out":false,"case":39,"auth_stores":[{"auth_method":null,"anon_token":"","refresh_token":0}]}
+{"func":"unit_account","out":"alice","case":1,"unit":"User=alice"}
+{"func":"unit_account","out":"bob","case":2,"unit":"[Unit]\nDescription=x\n  User=bob  \nExecStart=/x"}
+{"func":"unit_account","out":null,"case":3,"unit":"nothing here"}
+{"func":"unit_account","out":"carol","case":4,"unit":"  User=carol\t "}
+{"func":"unit_account","out":null,"case":5,"unit":"User="}
+{"func":"unit_account","out":null,"case":6,"unit":"prefix User=x"}
+{"func":"unit_account","out":null,"case":7,"unit":"User=123  #"}
+{"func":"unit_account","out":null,"case":8,"unit":"USER=alice"}
+{"func":"unit_account","out":"dave","case":9,"unit":"\tUser=dave\r\n"}
+{"func":"unit_account","out":"a-b_c","case":10,"unit":"User=a-b_c"}
+{"func":"unit_account","out":"second","case":11,"unit":"User=first\nUser=second"}
+{"func":"unit_account","out":"zed","case":12,"unit":"\n\nUser=zed\n"}
+{"func":"unit_account","out":null,"case":13,"unit":"User = eve"}
+{"func":"onboarding_done","out":true,"case":14,"config":{"onboarding":{"run":false}}}
+{"func":"onboarding_done","out":false,"case":15,"config":{"onboarding":{"run":true}}}
+{"func":"onboarding_done","out":false,"case":16,"config":{"onboarding":{"run":0}}}
+{"func":"onboarding_done","out":false,"case":17,"config":{"onboarding":null}}
+{"func":"onboarding_done","out":false,"case":18,"config":{}}
+{"func":"onboarding_done","out":true,"case":19,"config":{"onboarding":{"run":false,"extra":1}}}
+{"func":"onboarding_done","out":false,"case":20,"config":{"onboarding":[]}}
+{"func":"provider_config","out":true,"case":21,"config":{"model":{"provider":"openai"}}}
+{"func":"provider_config","out":false,"case":22,"config":{"model":{"provider":"auto"}}}
+{"func":"provider_config","out":false,"case":23,"config":{"model":{"provider":"  "}}}
+{"func":"provider_config","out":false,"case":24,"config":{"model":{"provider":null}}}
+{"func":"provider_config","out":false,"case":25,"config":{"model":"x"}}
+{"func":"provider_config","out":false,"case":26,"config":{}}
+{"func":"provider_config","out":true,"case":27,"config":{"model":{"provider":"ANTHROPIC"}}}
+{"func":"provider_config","out":true,"case":28,"config":{"model":{"provider":" openai "}}}
+{"func":"provider_login","out":true,"case":29,"auth_stores":[{"active_provider":"nous"}]}
+{"func":"provider_login","out":true,"case":30,"auth_stores":[{"providers":{"nous":{"token":"x"}}}]}
+{"func":"provider_login","out":false,"case":31,"auth_stores":[{"providers":{"nous":null}}]}
+{"func":"provider_login","out":true,"case":32,"auth_stores":[{"auth_method":"password"}]}
+{"func":"provider_login","out":true,"case":33,"auth_stores":[{"anon_token":"anon_123"}]}
+{"func":"provider_login","out":true,"case":34,"auth_stores":[{"credential_pool":{"nous":[{"source":"manual:user"}]}}]}
+{"func":"provider_login","out":false,"case":35,"auth_stores":[{"credential_pool":{"nous":[{"source":"shell:env"}]}}]}
+{"func":"provider_login","out":false,"case":36,"auth_stores":[{},{}]}
+{"func":"provider_login","out":false,"case":37,"auth_stores":[{"active_provider":"","providers":{},"credential_pool":{}}]}
+{"func":"provider_login","out":false,"case":38,"auth_stores":[{"credential_pool":{"nous":"notlist"}}]}
+{"func":"provider_login","out":false,"case":39,"auth_stores":[{"auth_method":null,"anon_token":"","refresh_token":0}]}

@@ -1,20 +1,20 @@
-{"func":"normalized","out":"default","out":"default","name":"default"}
-{"func":"normalized","out":"default","out":"default","name":"Default"}
-{"func":"normalized","out":"default","out":"default","name":"  DEFAULT  "}
-{"func":"normalized","out":"coder","out":"coder","name":"Coder"}
-{"func":"normalized","out":"my profile","out":"my profile","name":"  My Profile  "}
-{"func":"normalized","out":"","out":"","name":""}
-{"func":"normalized","out":"","out":"","name":null}
-{"func":"serves","out":true,"out":true,"profiles":["default","coder"],"wanted":"default"}
-{"func":"serves","out":true,"out":true,"profiles":["default","coder"],"wanted":"Default"}
-{"func":"serves","out":true,"out":true,"profiles":["default","coder"],"wanted":"CODER"}
-{"func":"serves","out":false,"out":false,"profiles":["default","coder"],"wanted":"nobody"}
-{"func":"serves","out":false,"out":false,"profiles":[],"wanted":"default"}
-{"func":"serves","out":true,"out":true,"profiles":[" default ","Coder"],"wanted":"coder"}
-{"func":"serves","out":false,"out":false,"profiles":["default"],"wanted":null}
-{"func":"serves","out":false,"out":false,"profiles":["default"],"wanted":""}
-{"func":"describe","out":"the host gateway (PID 42) serving profiles default, coder","out":"the host gateway (PID 42) serving profiles default, coder","pid":"42","profiles":["default","coder"]}
-{"func":"describe","out":"the host gateway (PID 7) serving profiles default","out":"the host gateway (PID 7) serving profiles default","pid":"7","profiles":["default"]}
-{"func":"describe","out":"the host gateway (PID 0) serving profiles an unknown profile set","out":"the host gateway (PID 0) serving profiles an unknown profile set","pid":"0","profiles":[]}
-{"func":"describe","out":"the host gateway (PID 123456789) serving profiles alpha, beta, gamma","out":"the host gateway (PID 123456789) serving profiles alpha, beta, gamma","pid":"123456789","profiles":["alpha","beta","gamma"]}
-{"func":"describe","out":"the host gateway (PID 42) serving profiles   spaced  ","out":"the host gateway (PID 42) serving profiles   spaced  ","pid":"42","profiles":["  spaced  "]}
+{"func":"normalized","out":"default","name":"default"}
+{"func":"normalized","out":"default","name":"Default"}
+{"func":"normalized","out":"default","name":"  DEFAULT  "}
+{"func":"normalized","out":"coder","name":"Coder"}
+{"func":"normalized","out":"my profile","name":"  My Profile  "}
+{"func":"normalized","out":"","name":""}
+{"func":"normalized","out":"","name":null}
+{"func":"serves","out":true,"profiles":["default","coder"],"wanted":"default"}
+{"func":"serves","out":true,"profiles":["default","coder"],"wanted":"Default"}
+{"func":"serves","out":true,"profiles":["default","coder"],"wanted":"CODER"}
+{"func":"serves","out":false,"profiles":["default","coder"],"wanted":"nobody"}
+{"func":"serves","out":false,"profiles":[],"wanted":"default"}
+{"func":"serves","out":true,"profiles":[" default ","Coder"],"wanted":"coder"}
+{"func":"serves","out":false,"profiles":["default"],"wanted":null}
+{"func":"serves","out":false,"profiles":["default"],"wanted":""}
+{"func":"describe","out":"the host gateway (PID 42) serving profiles default, coder","pid":"42","profiles":["default","coder"]}
+{"func":"describe","out":"the host gateway (PID 7) serving profiles default","pid":"7","profiles":["default"]}
+{"func":"describe","out":"the host gateway (PID 0) serving profiles an unknown profile set","pid":"0","profiles":[]}
+{"func":"describe","out":"the host gateway (PID 123456789) serving profiles alpha, beta, gamma","pid":"123456789","profiles":["alpha","beta","gamma"]}
+{"func":"describe","out":"the host gateway (PID 42) serving profiles   spaced  ","pid":"42","profiles":["  spaced  "]}

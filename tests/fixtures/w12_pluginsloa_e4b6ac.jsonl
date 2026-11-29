@@ -1,21 +1,21 @@
-{"func":"dist_name","out":"requests","out":"requests","req":"requests>=2.0"}
-{"func":"dist_name","out":"foo","out":"foo","req":"foo"}
-{"func":"dist_name","out":"","out":"","req":" foo ; python_version<'3'"}
-{"func":"dist_name","out":"x","out":"x","req":"x[extra]==1"}
-{"func":"dist_name","out":"a","out":"a","req":"a~=1,b>=2"}
-{"func":"dist_name","out":"","out":"","req":"  numpy  "}
-{"func":"dist_name","out":"pkg","out":"pkg","req":"pkg[foo,bar]"}
-{"func":"dist_name","out":"a","out":"a","req":"a!=1"}
-{"func":"load_error_text","out":"SystemExit('bye') raised during import/register()","out":"SystemExit('bye') raised during import/register()","systemexit":true,"code":"bye"}
-{"func":"load_error_text","out":"SystemExit(5) raised during import/register()","out":"SystemExit(5) raised during import/register()","systemexit":true,"code":5}
-{"func":"load_error_text","out":"SystemExit(None) raised during import/register()","out":"SystemExit(None) raised during import/register()","systemexit":true,"code":null}
-{"func":"load_error_text","out":"SystemExit(True) raised during import/register()","out":"SystemExit(True) raised during import/register()","systemexit":true,"code":true}
-{"func":"load_error_text","out":"oops","out":"oops","systemexit":false,"text":"oops"}
-{"func":"load_error_text","out":"","out":"","systemexit":false,"text":""}
-{"func":"platform_name","out":"telegram","out":"telegram","name":"telegram-platform","path":null}
-{"func":"platform_name","out":"telegram","out":"telegram","name":"telegram","path":null}
-{"func":"platform_name","out":"x","out":"x","name":"x-platform","path":"a/b/myplat"}
-{"func":"platform_name","out":"cplat","out":"cplat","name":"","path":"a/b/cplat"}
-{"func":"platform_name","out":"cplat","out":"cplat","name":null,"path":"a/b/cplat"}
-{"func":"platform_name","out":"b","out":"b","name":"foo","path":"a/b"}
-{"func":"platform_name","out":"foo","out":"foo","name":"foo","path":null}
+{"func":"dist_name","out":"requests","req":"requests>=2.0"}
+{"func":"dist_name","out":"foo","req":"foo"}
+{"func":"dist_name","out":"","req":" foo ; python_version<'3'"}
+{"func":"dist_name","out":"x","req":"x[extra]==1"}
+{"func":"dist_name","out":"a","req":"a~=1,b>=2"}
+{"func":"dist_name","out":"","req":"  numpy  "}
+{"func":"dist_name","out":"pkg","req":"pkg[foo,bar]"}
+{"func":"dist_name","out":"a","req":"a!=1"}
+{"func":"load_error_text","out":"SystemExit('bye') raised during import/register()","systemexit":true,"code":"bye"}
+{"func":"load_error_text","out":"SystemExit(5) raised during import/register()","systemexit":true,"code":5}
+{"func":"load_error_text","out":"SystemExit(None) raised during import/register()","systemexit":true,"code":null}
+{"func":"load_error_text","out":"SystemExit(True) raised during import/register()","systemexit":true,"code":true}
+{"func":"load_error_text","out":"oops","systemexit":false,"text":"oops"}
+{"func":"load_error_text","out":"","systemexit":false,"text":""}
+{"func":"platform_name","out":"telegram","name":"telegram-platform","path":null}
+{"func":"platform_name","out":"telegram","name":"telegram","path":null}
+{"func":"platform_name","out":"x","name":"x-platform","path":"a/b/myplat"}
+{"func":"platform_name","out":"cplat","name":"","path":"a/b/cplat"}
+{"func":"platform_name","out":"cplat","name":null,"path":"a/b/cplat"}
+{"func":"platform_name","out":"b","name":"foo","path":"a/b"}
+{"func":"platform_name","out":"foo","name":"foo","path":null}

@@ -1,21 +1,21 @@
-{"func":"idle_seconds","out":600,"out":600,"value":null}
-{"func":"idle_seconds","out":600,"out":600,"value":600}
-{"func":"idle_seconds","out":0,"out":0,"value":0}
-{"func":"idle_seconds","out":0,"out":0,"value":-5}
-{"func":"idle_seconds","out":12.5,"out":12.5,"value":12.5}
-{"func":"idle_seconds","out":45,"out":45,"value":"45"}
-{"func":"idle_seconds","out":3.5,"out":3.5,"value":" 3.5 "}
-{"func":"idle_seconds","out":600,"out":600,"value":"junk"}
-{"func":"idle_seconds","out":1,"out":1,"value":true}
-{"func":"idle_seconds","out":0,"out":0,"value":false}
-{"func":"idle_seconds","out":600,"out":600,"value":[1,2]}
-{"func":"client_busy","out":"2 client(s) attached","out":"2 client(s) attached","clients":2,"attaching":false,"last_activity":0,"now":100,"window":30}
-{"func":"client_busy","out":"client attaching","out":"client attaching","clients":0,"attaching":true,"last_activity":0,"now":100,"window":30}
-{"func":"client_busy","out":"client activity 2s ago","out":"client activity 2s ago","clients":0,"attaching":false,"last_activity":98,"now":100,"window":30}
-{"func":"client_busy","out":null,"out":null,"clients":0,"attaching":false,"last_activity":70,"now":100,"window":30}
-{"func":"client_busy","out":"client activity 2s ago","out":"client activity 2s ago","clients":0,"attaching":false,"last_activity":97.5,"now":100,"window":30}
-{"func":"client_busy","out":"1 client(s) attached","out":"1 client(s) attached","clients":1,"attaching":true,"last_activity":99,"now":100,"window":30}
-{"func":"exit_reason","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","window":600,"restart":null}
-{"func":"exit_reason","out":"auto-started gateway idle for 45s (gateway.unmanaged_idle_exit_seconds)","out":"auto-started gateway idle for 45s (gateway.unmanaged_idle_exit_seconds)","window":45,"restart":null}
-{"func":"exit_reason","out":"auto-started gateway idle; restarting to load cli/plugin-install","out":"auto-started gateway idle; restarting to load cli/plugin-install","window":12.6,"restart":"cli/plugin-install"}
-{"func":"exit_reason","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","window":600,"restart":""}
+{"func":"idle_seconds","out":600,"value":null}
+{"func":"idle_seconds","out":600,"value":600}
+{"func":"idle_seconds","out":0,"value":0}
+{"func":"idle_seconds","out":0,"value":-5}
+{"func":"idle_seconds","out":12.5,"value":12.5}
+{"func":"idle_seconds","out":45,"value":"45"}
+{"func":"idle_seconds","out":3.5,"value":" 3.5 "}
+{"func":"idle_seconds","out":600,"value":"junk"}
+{"func":"idle_seconds","out":1,"value":true}
+{"func":"idle_seconds","out":0,"value":false}
+{"func":"idle_seconds","out":600,"value":[1,2]}
+{"func":"client_busy","out":"2 client(s) attached","clients":2,"attaching":false,"last_activity":0,"now":100,"window":30}
+{"func":"client_busy","out":"client attaching","clients":0,"attaching":true,"last_activity":0,"now":100,"window":30}
+{"func":"client_busy","out":"client activity 2s ago","clients":0,"attaching":false,"last_activity":98,"now":100,"window":30}
+{"func":"client_busy","out":null,"clients":0,"attaching":false,"last_activity":70,"now":100,"window":30}
+{"func":"client_busy","out":"client activity 2s ago","clients":0,"attaching":false,"last_activity":97.5,"now":100,"window":30}
+{"func":"client_busy","out":"1 client(s) attached","clients":1,"attaching":true,"last_activity":99,"now":100,"window":30}
+{"func":"exit_reason","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","window":600,"restart":null}
+{"func":"exit_reason","out":"auto-started gateway idle for 45s (gateway.unmanaged_idle_exit_seconds)","window":45,"restart":null}
+{"func":"exit_reason","out":"auto-started gateway idle; restarting to load cli/plugin-install","window":12.6,"restart":"cli/plugin-install"}
+{"func":"exit_reason","out":"auto-started gateway idle for 600s (gateway.unmanaged_idle_exit_seconds)","window":600,"restart":""}

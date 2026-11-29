@@ -1,22 +1,22 @@
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{},"requires_error":null}
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{"manifest_version":"1"},"requires_error":null}
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{"manifest_version":"2"},"requires_error":null}
-{"func":"manifest_version_error","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","name":"X","manifest":{"manifest_version":"3"},"requires_error":null}
-{"func":"manifest_version_error","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","name":"X","manifest":{"manifest_version":3},"requires_error":null}
-{"func":"manifest_version_error","out":"Plugin 'X' has invalid manifest_version 'abc' (expected an integer).","out":"Plugin 'X' has invalid manifest_version 'abc' (expected an integer).","name":"X","manifest":{"manifest_version":"abc"},"requires_error":null}
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{"manifest_version":null},"requires_error":null}
-{"func":"manifest_version_error","out":"Plugin 'X' has invalid manifest_version '' (expected an integer).","out":"Plugin 'X' has invalid manifest_version '' (expected an integer).","name":"X","manifest":{"manifest_version":""},"requires_error":null}
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{"manifest_version":" 2 "},"requires_error":null}
-{"func":"manifest_version_error","out":null,"out":null,"name":"X","manifest":{"manifest_version":"-1"},"requires_error":null}
-{"func":"manifest_version_error","out":"Plugin 'X' requires hermes 99, running 1.0","out":"Plugin 'X' requires hermes 99, running 1.0","name":"X","manifest":{},"requires_error":"requires hermes 99, running 1.0"}
-{"func":"manifest_version_error","out":"Plugin 'plug' requires hermes 9, running 1","out":"Plugin 'plug' requires hermes 9, running 1","name":"plug","manifest":{"manifest_version":"9"},"requires_error":"requires hermes 9, running 1","tag":"x"}
-{"func":"external","out":false,"out":false,"manifest":{}}
-{"func":"external","out":true,"out":true,"manifest":{"python_runtime":"external"}}
-{"func":"external","out":true,"out":true,"manifest":{"python_runtime":" EXTERNAL "}}
-{"func":"external","out":true,"out":true,"manifest":{"python_runtime":"External\n"}}
-{"func":"external","out":false,"out":false,"manifest":{"python_runtime":null}}
-{"func":"external","out":false,"out":false,"manifest":{"python_runtime":false}}
-{"func":"external","out":false,"out":false,"manifest":{"python_runtime":true}}
-{"func":"external","out":false,"out":false,"manifest":{"python_runtime":0}}
-{"func":"external","out":false,"out":false,"manifest":{"python_runtime":"internal"}}
-{"func":"external","out":true,"out":true,"manifest":{"python_runtime":"external "}}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{},"requires_error":null}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{"manifest_version":"1"},"requires_error":null}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{"manifest_version":"2"},"requires_error":null}
+{"func":"manifest_version_error","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","name":"X","manifest":{"manifest_version":"3"},"requires_error":null}
+{"func":"manifest_version_error","out":"Plugin 'X' requires manifest_version 3, but this installer only supports up to 2.","name":"X","manifest":{"manifest_version":3},"requires_error":null}
+{"func":"manifest_version_error","out":"Plugin 'X' has invalid manifest_version 'abc' (expected an integer).","name":"X","manifest":{"manifest_version":"abc"},"requires_error":null}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{"manifest_version":null},"requires_error":null}
+{"func":"manifest_version_error","out":"Plugin 'X' has invalid manifest_version '' (expected an integer).","name":"X","manifest":{"manifest_version":""},"requires_error":null}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{"manifest_version":" 2 "},"requires_error":null}
+{"func":"manifest_version_error","out":null,"name":"X","manifest":{"manifest_version":"-1"},"requires_error":null}
+{"func":"manifest_version_error","out":"Plugin 'X' requires hermes 99, running 1.0","name":"X","manifest":{},"requires_error":"requires hermes 99, running 1.0"}
+{"func":"manifest_version_error","out":"Plugin 'plug' requires hermes 9, running 1","name":"plug","manifest":{"manifest_version":"9"},"requires_error":"requires hermes 9, running 1","tag":"x"}
+{"func":"external","out":false,"manifest":{}}
+{"func":"external","out":true,"manifest":{"python_runtime":"external"}}
+{"func":"external","out":true,"manifest":{"python_runtime":" EXTERNAL "}}
+{"func":"external","out":true,"manifest":{"python_runtime":"External\n"}}
+{"func":"external","out":false,"manifest":{"python_runtime":null}}
+{"func":"external","out":false,"manifest":{"python_runtime":false}}
+{"func":"external","out":false,"manifest":{"python_runtime":true}}
+{"func":"external","out":false,"manifest":{"python_runtime":0}}
+{"func":"external","out":false,"manifest":{"python_runtime":"internal"}}
+{"func":"external","out":true,"manifest":{"python_runtime":"external "}}

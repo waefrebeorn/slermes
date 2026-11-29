@@ -1,22 +1,22 @@
-{"func":"key_names_secret","out":true,"out":true,"name":"password","dotted":false}
-{"func":"key_names_secret","out":true,"out":true,"name":"db_password","dotted":false}
-{"func":"key_names_secret","out":true,"out":true,"name":"api.key","dotted":false}
-{"func":"key_names_secret","out":true,"out":true,"name":"api key","dotted":false}
-{"func":"key_names_secret","out":false,"out":false,"name":"x api key y","dotted":false}
-{"func":"key_names_secret","out":false,"out":false,"name":"keyboard","dotted":false}
-{"func":"key_names_secret","out":true,"out":true,"name":"auth_token","dotted":false}
-{"func":"key_names_secret","out":true,"out":true,"name":"db.password","dotted":true}
-{"func":"key_names_secret","out":false,"out":false,"name":"api.key","dotted":true}
-{"func":"key_names_secret","out":true,"out":true,"name":"foo.auth","dotted":true}
-{"func":"key_names_secret","out":false,"out":false,"name":"password","dotted":true}
-{"func":"key_names_secret","out":true,"out":true,"name":"a.password.x","dotted":true}
-{"func":"is_code_expression","out":true,"out":true,"key":"password","value":"None"}
-{"func":"is_code_expression","out":true,"out":true,"key":"x","value":"getpass.getpass()"}
-{"func":"is_code_expression","out":true,"out":true,"key":"x","value":"secret;"}
-{"func":"is_code_expression","out":true,"out":true,"key":"db_password","value":"db_password"}
-{"func":"is_code_expression","out":true,"out":true,"key":"api.token","value":"token"}
-{"func":"is_code_expression","out":true,"out":true,"key":"x","value":"short"}
-{"func":"is_code_expression","out":false,"out":false,"key":"x","value":"a1b2c3d4e5f6a7b8c9d0"}
-{"func":"is_code_expression","out":true,"out":true,"key":"x","value":"AUTH_TOKEN_ENV"}
-{"func":"is_code_expression","out":false,"out":false,"key":"x","value":"aB3defghijkl"}
-{"func":"is_code_expression","out":true,"out":true,"key":"x","value":"aBcdefghijkl"}
+{"func":"key_names_secret","out":true,"name":"password","dotted":false}
+{"func":"key_names_secret","out":true,"name":"db_password","dotted":false}
+{"func":"key_names_secret","out":true,"name":"api.key","dotted":false}
+{"func":"key_names_secret","out":true,"name":"api key","dotted":false}
+{"func":"key_names_secret","out":false,"name":"x api key y","dotted":false}
+{"func":"key_names_secret","out":false,"name":"keyboard","dotted":false}
+{"func":"key_names_secret","out":true,"name":"auth_token","dotted":false}
+{"func":"key_names_secret","out":true,"name":"db.password","dotted":true}
+{"func":"key_names_secret","out":false,"name":"api.key","dotted":true}
+{"func":"key_names_secret","out":true,"name":"foo.auth","dotted":true}
+{"func":"key_names_secret","out":false,"name":"password","dotted":true}
+{"func":"key_names_secret","out":true,"name":"a.password.x","dotted":true}
+{"func":"is_code_expression","out":true,"key":"password","value":"None"}
+{"func":"is_code_expression","out":true,"key":"x","value":"getpass.getpass()"}
+{"func":"is_code_expression","out":true,"key":"x","value":"secret;"}
+{"func":"is_code_expression","out":true,"key":"db_password","value":"db_password"}
+{"func":"is_code_expression","out":true,"key":"api.token","value":"token"}
+{"func":"is_code_expression","out":true,"key":"x","value":"short"}
+{"func":"is_code_expression","out":false,"key":"x","value":"a1b2c3d4e5f6a7b8c9d0"}
+{"func":"is_code_expression","out":true,"key":"x","value":"AUTH_TOKEN_ENV"}
+{"func":"is_code_expression","out":false,"key":"x","value":"aB3defghijkl"}
+{"func":"is_code_expression","out":true,"key":"x","value":"aBcdefghijkl"}

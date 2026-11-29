@@ -1,79 +1,79 @@
-{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10]},"case":"png_ok","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10]},"data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload must be base64 encoded"},"case":"no_base64_marker","out":{"ok":false,"status":400,"detail":"Upload payload must be base64 encoded"},"data_url":"data:image/png,iVBORw0KGgo=","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload must be a data URL"},"case":"not_a_data_url","out":{"ok":false,"status":400,"detail":"Upload payload must be a data URL"},"data_url":"notadata","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"application/octet-stream","data":[104,101,108,108,111]},"case":"empty_mime","out":{"ok":true,"status":200,"detail":null,"mime_type":"application/octet-stream","data":[104,101,108,108,111]},"data_url":"data:;base64,aGVsbG8=","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"case":"missing_padding","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"data_url":"data:image/png;base64,aGVsbG8","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"case":"bad_alphabet","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"data_url":"data:image/png;base64,!!!!","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/jpeg","data":[104,101,108,108,111]},"case":"charset_param","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/jpeg","data":[104,101,108,108,111]},"data_url":"data:image/jpeg;charset=x;base64,aGVsbG8=","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"text/plain","data":[]},"case":"empty_payload","out":{"ok":true,"status":200,"detail":null,"mime_type":"text/plain","data":[]},"data_url":"data:text/plain;base64,","max_bytes":10485760}
-{"func":"decode_data_url","out":{"ok":false,"status":413,"detail":"File is too large"},"case":"over_cap","out":{"ok":false,"status":413,"detail":"File is too large"},"data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":4}
-{"func":"chat_image_extension","out":".png","case":"png","out":".png","data":[137,80,78,71,13,10,26,10]}
-{"func":"chat_image_extension","out":".jpg","case":"jpeg","out":".jpg","data":[255,216,255,224,0,16]}
-{"func":"chat_image_extension","out":".gif","case":"gif87","out":".gif","data":[71,73,70,56,55,97]}
-{"func":"chat_image_extension","out":".gif","case":"gif89","out":".gif","data":[71,73,70,56,57,97]}
-{"func":"chat_image_extension","out":".bmp","case":"bmp","out":".bmp","data":[66,77,120,120]}
-{"func":"chat_image_extension","out":".webp","case":"webp","out":".webp","data":[82,73,70,70,0,0,0,0,87,69,66,80]}
-{"func":"chat_image_extension","out":null,"case":"riff_wave","out":null,"data":[82,73,70,70,0,0,0,0,87,65,86,69]}
-{"func":"chat_image_extension","out":null,"case":"text","out":null,"data":[97,98,99]}
-{"func":"chat_image_extension","out":null,"case":"empty","out":null,"data":[]}
-{"func":"decode_chat_image_upload","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10],"ext":".png"},"case":"png","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10],"ext":".png"},"data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760,"cap":10485760}
-{"func":"decode_chat_image_upload","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/gif","data":[71,73,70,56,57,97],"ext":".gif"},"case":"gif","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/gif","data":[71,73,70,56,57,97],"ext":".gif"},"data_url":"data:image/gif;base64,R0lGODlh","max_bytes":10485760,"cap":10485760}
-{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Upload payload must be an image"},"case":"not_an_image","out":{"ok":false,"status":400,"detail":"Upload payload must be an image"},"data_url":"data:text/plain;base64,aGVsbG8=","max_bytes":10485760,"cap":10485760}
-{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"case":"unknown_magic","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"data_url":"data:image/png;base64,AAAA","max_bytes":10485760,"cap":10485760}
-{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"case":"svg_magic","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"data_url":"data:image/svg+xml;base64,PHN2Zz4=","max_bytes":10485760,"cap":10485760}
-{"func":"decode_chat_image_upload","out":{"ok":false,"status":413,"detail":"Image is too large; cap is 0 MB"},"case":"over_cap","out":{"ok":false,"status":413,"detail":"Image is too large; cap is 0 MB"},"data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760,"cap":4}
-{"func":"media_proxy_host_allowed","out":true,"case":"bare","out":true,"host":"fal.media"}
-{"func":"media_proxy_host_allowed","out":true,"case":"upper_trailing_dot","out":true,"host":"FAL.MEDIA."}
-{"func":"media_proxy_host_allowed","out":true,"case":"subdomain","out":true,"host":"x.fal.media"}
-{"func":"media_proxy_host_allowed","out":false,"case":"lookalike","out":false,"host":"evilfal.media"}
-{"func":"media_proxy_host_allowed","out":true,"case":"v3","out":true,"host":"v3.fal.media"}
-{"func":"media_proxy_host_allowed","out":true,"case":"gcs","out":true,"host":"storage.googleapis.com"}
-{"func":"media_proxy_host_allowed","out":false,"case":"localhost","out":false,"host":"localhost"}
-{"func":"media_proxy_host_allowed","out":true,"case":"deep_fal_run","out":true,"host":"a.b.fal.run"}
-{"func":"media_proxy_host_allowed","out":true,"case":"leading_dot","out":true,"host":".fal.media"}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"case":"png","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"url":"https://fal.media/x.png"}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"case":"no_ext","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"url":"https://fal.media/abc123"}
-{"func":"media_proxy_target","out":{"ok":false,"status":403,"detail":"Image host not allowed"},"case":"host_denied","out":{"ok":false,"status":403,"detail":"Image host not allowed"},"url":"https://evil.com/x.png"}
-{"func":"media_proxy_target","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"case":"bad_scheme","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"url":"ftp://fal.media/x.png"}
-{"func":"media_proxy_target","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"case":"empty","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"url":""}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"v3.fal.media","suffix":".jpg"},"case":"padded","out":{"ok":true,"status":200,"detail":null,"host":"v3.fal.media","suffix":".jpg"},"url":"  https://v3.fal.media/a/b.jpg "}
-{"func":"media_proxy_target","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"non_image_ext","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"url":"https://fal.media/x.txt"}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"case":"bare_root","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"url":"https://fal.media/"}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media.","suffix":".png"},"case":"upper","out":{"ok":true,"status":200,"detail":null,"host":"fal.media.","suffix":".png"},"url":"https://FAL.MEDIA./X.PNG"}
-{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"case":"query","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"url":"https://fal.media/x.png?q=1"}
-{"func":"media_proxy_content_type_ok","out":true,"case":"png","out":true,"content_type":"image/png"}
-{"func":"media_proxy_content_type_ok","out":true,"case":"upper","out":true,"content_type":"IMAGE/PNG"}
-{"func":"media_proxy_content_type_ok","out":true,"case":"params","out":true,"content_type":"image/png; charset=x"}
-{"func":"media_proxy_content_type_ok","out":false,"case":"html","out":false,"content_type":"text/html"}
-{"func":"media_proxy_content_type_ok","out":true,"case":"svg","out":true,"content_type":"image/svg+xml"}
-{"func":"media_proxy_content_type_ok","out":false,"case":"empty","out":false,"content_type":""}
-{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":1},"case":"absolute_hop","out":{"ok":true,"status":200,"detail":null,"hops":1},"url":"https://fal.media/a.png","chain":[{"status":302,"location":"https://fal.media/b.png"}]}
-{"func":"media_proxy_redirect","out":{"ok":false,"status":403,"detail":"Image redirect host not allowed","hops":1},"case":"offsite_hop","out":{"ok":false,"status":403,"detail":"Image redirect host not allowed","hops":1},"url":"https://fal.media/a.png","chain":[{"status":302,"location":"https://evil.com/b.png"}]}
-{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":1},"case":"relative_hop","out":{"ok":true,"status":200,"detail":null,"hops":1},"url":"https://fal.media/a.png","chain":[{"status":307,"location":"/b.png"}]}
-{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":0},"case":"no_redirect","out":{"ok":true,"status":200,"detail":null,"hops":0},"url":"https://fal.media/a.png","chain":[{"status":200,"location":""}]}
-{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":3},"case":"cap_three","out":{"ok":true,"status":200,"detail":null,"hops":3},"url":"https://fal.media/a.png","chain":[{"status":301,"location":"https://fal.media/1.png"},{"status":301,"location":"https://fal.media/2.png"},{"status":301,"location":"https://fal.media/3.png"},{"status":301,"location":"https://fal.media/4.png"}]}
-{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":0},"case":"redirect_without_location","out":{"ok":true,"status":200,"detail":null,"hops":0},"url":"https://fal.media/a.png","chain":[{"status":302,"location":""}]}
-{"func":"proxy_response_verdict","out":{"ok":true,"status":200,"detail":null},"case":"ok","out":{"ok":true,"status":200,"detail":null},"status":200,"content_type":"image/png","size":1024,"max_bytes":26214400}
-{"func":"proxy_response_verdict","out":{"ok":false,"status":502,"detail":"Image fetch returned HTTP 500"},"case":"http_error","out":{"ok":false,"status":502,"detail":"Image fetch returned HTTP 500"},"status":500,"content_type":"image/png","size":1,"max_bytes":26214400}
-{"func":"proxy_response_verdict","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"bad_type","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"status":200,"content_type":"text/html","size":1,"max_bytes":26214400}
-{"func":"proxy_response_verdict","out":{"ok":false,"status":413,"detail":"File too large"},"case":"too_big","out":{"ok":false,"status":413,"detail":"File too large"},"status":200,"content_type":"image/png","size":26214401,"max_bytes":26214400}
-{"func":"profile_key","out":"default","case":"padded","out":"default","profile":" Default "}
-{"func":"profile_key","out":"current","case":"empty","out":"current","profile":""}
-{"func":"profile_key","out":"current","case":"upper","out":"current","profile":"CURRENT"}
-{"func":"profile_key","out":"work","case":"plain","out":"work","profile":"work"}
-{"func":"default_cwd_placeholder","out":true,"case":"auto","out":true,"raw":"auto"}
-{"func":"default_cwd_placeholder","out":true,"case":"empty","out":true,"raw":""}
-{"func":"default_cwd_placeholder","out":false,"case":"upper","out":false,"raw":"AUTO"}
-{"func":"default_cwd_placeholder","out":true,"case":"cwd","out":true,"raw":"cwd"}
-{"func":"default_cwd_placeholder","out":false,"case":"path","out":false,"raw":"/tmp"}
-{"func":"default_cwd_placeholder","out":true,"case":"dot","out":true,"raw":"  .  "}
-{"func":"read_text_meta","out":{"binary":false,"byteSize":100,"truncated":false,"language":"text","mimeType":"video/mp4"},"case":"text_small","out":{"binary":false,"byteSize":100,"truncated":false,"language":"text","mimeType":"video/mp4"},"name":"clip.mp4","size":100,"preview_max":524288,"data":[104,101,108,108,111,32,119,111,114,108,100]}
-{"func":"read_text_meta","out":{"binary":false,"byteSize":600000,"truncated":true,"language":"text","mimeType":"video/mp4"},"case":"text_truncated","out":{"binary":false,"byteSize":600000,"truncated":true,"language":"text","mimeType":"video/mp4"},"name":"clip.mp4","size":600000,"preview_max":524288,"data":[104,101,108,108,111]}
-{"func":"read_text_meta","out":{"binary":true,"byteSize":3,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"case":"binary_nul","out":{"binary":true,"byteSize":3,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"name":"data.zzz","size":3,"preview_max":524288,"data":[0,1,2]}
-{"func":"read_text_meta","out":{"binary":false,"byteSize":20,"truncated":false,"language":"xml","mimeType":"image/svg+xml"},"case":"svg_language","out":{"binary":false,"byteSize":20,"truncated":false,"language":"xml","mimeType":"image/svg+xml"},"name":"icon.svg","size":20,"preview_max":524288,"data":[60,115,118,103,62,60,47,115,118,103,62]}
-{"func":"read_text_meta","out":{"binary":false,"byteSize":0,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"case":"empty","out":{"binary":false,"byteSize":0,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"name":"notes.zzz","size":0,"preview_max":524288,"data":[]}
-{"func":"media_suffix_verdict","out":{"ok":true,"status":200,"detail":null,"content_type":"image/png"},"case":"png_ok","out":{"ok":true,"status":200,"detail":null,"content_type":"image/png"},"suffix":".PNG","under_roots":true,"is_file":true,"size":10,"max_bytes":26214400}
-{"func":"media_suffix_verdict","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"unsupported","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"suffix":".txt","under_roots":true,"is_file":true,"size":10,"max_bytes":26214400}
-{"func":"media_suffix_verdict","out":{"ok":false,"status":403,"detail":"Path outside media roots"},"case":"outside_roots","out":{"ok":false,"status":403,"detail":"Path outside media roots"},"suffix":".png","under_roots":false,"is_file":true,"size":10,"max_bytes":26214400}
-{"func":"media_suffix_verdict","out":{"ok":false,"status":404,"detail":"File not found"},"case":"missing","out":{"ok":false,"status":404,"detail":"File not found"},"suffix":".png","under_roots":true,"is_file":false,"size":10,"max_bytes":26214400}
-{"func":"media_suffix_verdict","out":{"ok":false,"status":413,"detail":"File too large"},"case":"too_large","out":{"ok":false,"status":413,"detail":"File too large"},"suffix":".png","under_roots":true,"is_file":true,"size":26214401,"max_bytes":26214400}
+{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10]},"case":"png_ok","data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload must be base64 encoded"},"case":"no_base64_marker","data_url":"data:image/png,iVBORw0KGgo=","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload must be a data URL"},"case":"not_a_data_url","data_url":"notadata","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"application/octet-stream","data":[104,101,108,108,111]},"case":"empty_mime","data_url":"data:;base64,aGVsbG8=","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"case":"missing_padding","data_url":"data:image/png;base64,aGVsbG8","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":false,"status":400,"detail":"Upload payload is not valid base64"},"case":"bad_alphabet","data_url":"data:image/png;base64,!!!!","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/jpeg","data":[104,101,108,108,111]},"case":"charset_param","data_url":"data:image/jpeg;charset=x;base64,aGVsbG8=","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":true,"status":200,"detail":null,"mime_type":"text/plain","data":[]},"case":"empty_payload","data_url":"data:text/plain;base64,","max_bytes":10485760}
+{"func":"decode_data_url","out":{"ok":false,"status":413,"detail":"File is too large"},"case":"over_cap","data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":4}
+{"func":"chat_image_extension","out":".png","case":"png","data":[137,80,78,71,13,10,26,10]}
+{"func":"chat_image_extension","out":".jpg","case":"jpeg","data":[255,216,255,224,0,16]}
+{"func":"chat_image_extension","out":".gif","case":"gif87","data":[71,73,70,56,55,97]}
+{"func":"chat_image_extension","out":".gif","case":"gif89","data":[71,73,70,56,57,97]}
+{"func":"chat_image_extension","out":".bmp","case":"bmp","data":[66,77,120,120]}
+{"func":"chat_image_extension","out":".webp","case":"webp","data":[82,73,70,70,0,0,0,0,87,69,66,80]}
+{"func":"chat_image_extension","out":null,"case":"riff_wave","data":[82,73,70,70,0,0,0,0,87,65,86,69]}
+{"func":"chat_image_extension","out":null,"case":"text","data":[97,98,99]}
+{"func":"chat_image_extension","out":null,"case":"empty","data":[]}
+{"func":"decode_chat_image_upload","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/png","data":[137,80,78,71,13,10,26,10],"ext":".png"},"case":"png","data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760,"cap":10485760}
+{"func":"decode_chat_image_upload","out":{"ok":true,"status":200,"detail":null,"mime_type":"image/gif","data":[71,73,70,56,57,97],"ext":".gif"},"case":"gif","data_url":"data:image/gif;base64,R0lGODlh","max_bytes":10485760,"cap":10485760}
+{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Upload payload must be an image"},"case":"not_an_image","data_url":"data:text/plain;base64,aGVsbG8=","max_bytes":10485760,"cap":10485760}
+{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"case":"unknown_magic","data_url":"data:image/png;base64,AAAA","max_bytes":10485760,"cap":10485760}
+{"func":"decode_chat_image_upload","out":{"ok":false,"status":400,"detail":"Unsupported image type"},"case":"svg_magic","data_url":"data:image/svg+xml;base64,PHN2Zz4=","max_bytes":10485760,"cap":10485760}
+{"func":"decode_chat_image_upload","out":{"ok":false,"status":413,"detail":"Image is too large; cap is 0 MB"},"case":"over_cap","data_url":"data:image/png;base64,iVBORw0KGgo=","max_bytes":10485760,"cap":4}
+{"func":"media_proxy_host_allowed","out":true,"case":"bare","host":"fal.media"}
+{"func":"media_proxy_host_allowed","out":true,"case":"upper_trailing_dot","host":"FAL.MEDIA."}
+{"func":"media_proxy_host_allowed","out":true,"case":"subdomain","host":"x.fal.media"}
+{"func":"media_proxy_host_allowed","out":false,"case":"lookalike","host":"evilfal.media"}
+{"func":"media_proxy_host_allowed","out":true,"case":"v3","host":"v3.fal.media"}
+{"func":"media_proxy_host_allowed","out":true,"case":"gcs","host":"storage.googleapis.com"}
+{"func":"media_proxy_host_allowed","out":false,"case":"localhost","host":"localhost"}
+{"func":"media_proxy_host_allowed","out":true,"case":"deep_fal_run","host":"a.b.fal.run"}
+{"func":"media_proxy_host_allowed","out":true,"case":"leading_dot","host":".fal.media"}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"case":"png","url":"https://fal.media/x.png"}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"case":"no_ext","url":"https://fal.media/abc123"}
+{"func":"media_proxy_target","out":{"ok":false,"status":403,"detail":"Image host not allowed"},"case":"host_denied","url":"https://evil.com/x.png"}
+{"func":"media_proxy_target","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"case":"bad_scheme","url":"ftp://fal.media/x.png"}
+{"func":"media_proxy_target","out":{"ok":false,"status":400,"detail":"A remote image URL is required"},"case":"empty","url":""}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"v3.fal.media","suffix":".jpg"},"case":"padded","url":"  https://v3.fal.media/a/b.jpg "}
+{"func":"media_proxy_target","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"non_image_ext","url":"https://fal.media/x.txt"}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":""},"case":"bare_root","url":"https://fal.media/"}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media.","suffix":".png"},"case":"upper","url":"https://FAL.MEDIA./X.PNG"}
+{"func":"media_proxy_target","out":{"ok":true,"status":200,"detail":null,"host":"fal.media","suffix":".png"},"case":"query","url":"https://fal.media/x.png?q=1"}
+{"func":"media_proxy_content_type_ok","out":true,"case":"png","content_type":"image/png"}
+{"func":"media_proxy_content_type_ok","out":true,"case":"upper","content_type":"IMAGE/PNG"}
+{"func":"media_proxy_content_type_ok","out":true,"case":"params","content_type":"image/png; charset=x"}
+{"func":"media_proxy_content_type_ok","out":false,"case":"html","content_type":"text/html"}
+{"func":"media_proxy_content_type_ok","out":true,"case":"svg","content_type":"image/svg+xml"}
+{"func":"media_proxy_content_type_ok","out":false,"case":"empty","content_type":""}
+{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":1},"case":"absolute_hop","url":"https://fal.media/a.png","chain":[{"status":302,"location":"https://fal.media/b.png"}]}
+{"func":"media_proxy_redirect","out":{"ok":false,"status":403,"detail":"Image redirect host not allowed","hops":1},"case":"offsite_hop","url":"https://fal.media/a.png","chain":[{"status":302,"location":"https://evil.com/b.png"}]}
+{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":1},"case":"relative_hop","url":"https://fal.media/a.png","chain":[{"status":307,"location":"/b.png"}]}
+{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":0},"case":"no_redirect","url":"https://fal.media/a.png","chain":[{"status":200,"location":""}]}
+{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":3},"case":"cap_three","url":"https://fal.media/a.png","chain":[{"status":301,"location":"https://fal.media/1.png"},{"status":301,"location":"https://fal.media/2.png"},{"status":301,"location":"https://fal.media/3.png"},{"status":301,"location":"https://fal.media/4.png"}]}
+{"func":"media_proxy_redirect","out":{"ok":true,"status":200,"detail":null,"hops":0},"case":"redirect_without_location","url":"https://fal.media/a.png","chain":[{"status":302,"location":""}]}
+{"func":"proxy_response_verdict","out":{"ok":true,"status":200,"detail":null},"case":"ok","status":200,"content_type":"image/png","size":1024,"max_bytes":26214400}
+{"func":"proxy_response_verdict","out":{"ok":false,"status":502,"detail":"Image fetch returned HTTP 500"},"case":"http_error","status":500,"content_type":"image/png","size":1,"max_bytes":26214400}
+{"func":"proxy_response_verdict","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"bad_type","status":200,"content_type":"text/html","size":1,"max_bytes":26214400}
+{"func":"proxy_response_verdict","out":{"ok":false,"status":413,"detail":"File too large"},"case":"too_big","status":200,"content_type":"image/png","size":26214401,"max_bytes":26214400}
+{"func":"profile_key","out":"default","case":"padded","profile":" Default "}
+{"func":"profile_key","out":"current","case":"empty","profile":""}
+{"func":"profile_key","out":"current","case":"upper","profile":"CURRENT"}
+{"func":"profile_key","out":"work","case":"plain","profile":"work"}
+{"func":"default_cwd_placeholder","out":true,"case":"auto","raw":"auto"}
+{"func":"default_cwd_placeholder","out":true,"case":"empty","raw":""}
+{"func":"default_cwd_placeholder","out":false,"case":"upper","raw":"AUTO"}
+{"func":"default_cwd_placeholder","out":true,"case":"cwd","raw":"cwd"}
+{"func":"default_cwd_placeholder","out":false,"case":"path","raw":"/tmp"}
+{"func":"default_cwd_placeholder","out":true,"case":"dot","raw":"  .  "}
+{"func":"read_text_meta","out":{"binary":false,"byteSize":100,"truncated":false,"language":"text","mimeType":"video/mp4"},"case":"text_small","name":"clip.mp4","size":100,"preview_max":524288,"data":[104,101,108,108,111,32,119,111,114,108,100]}
+{"func":"read_text_meta","out":{"binary":false,"byteSize":600000,"truncated":true,"language":"text","mimeType":"video/mp4"},"case":"text_truncated","name":"clip.mp4","size":600000,"preview_max":524288,"data":[104,101,108,108,111]}
+{"func":"read_text_meta","out":{"binary":true,"byteSize":3,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"case":"binary_nul","name":"data.zzz","size":3,"preview_max":524288,"data":[0,1,2]}
+{"func":"read_text_meta","out":{"binary":false,"byteSize":20,"truncated":false,"language":"xml","mimeType":"image/svg+xml"},"case":"svg_language","name":"icon.svg","size":20,"preview_max":524288,"data":[60,115,118,103,62,60,47,115,118,103,62]}
+{"func":"read_text_meta","out":{"binary":false,"byteSize":0,"truncated":false,"language":"text","mimeType":"application/octet-stream"},"case":"empty","name":"notes.zzz","size":0,"preview_max":524288,"data":[]}
+{"func":"media_suffix_verdict","out":{"ok":true,"status":200,"detail":null,"content_type":"image/png"},"case":"png_ok","suffix":".PNG","under_roots":true,"is_file":true,"size":10,"max_bytes":26214400}
+{"func":"media_suffix_verdict","out":{"ok":false,"status":415,"detail":"Unsupported media type"},"case":"unsupported","suffix":".txt","under_roots":true,"is_file":true,"size":10,"max_bytes":26214400}
+{"func":"media_suffix_verdict","out":{"ok":false,"status":403,"detail":"Path outside media roots"},"case":"outside_roots","suffix":".png","under_roots":false,"is_file":true,"size":10,"max_bytes":26214400}
+{"func":"media_suffix_verdict","out":{"ok":false,"status":404,"detail":"File not found"},"case":"missing","suffix":".png","under_roots":true,"is_file":false,"size":10,"max_bytes":26214400}
+{"func":"media_suffix_verdict","out":{"ok":false,"status":413,"detail":"File too large"},"case":"too_large","suffix":".png","under_roots":true,"is_file":true,"size":26214401,"max_bytes":26214400}

@@ -1,213 +1,213 @@
-{"func":"header_to_bold","out":"*Title*","out":"*Title*","inner":"Title"}
-{"func":"header_to_bold","out":"*Title*","out":"*Title*","inner":"  Title  "}
-{"func":"header_to_bold","out":"*Title*","out":"*Title*","inner":"**Title**"}
-{"func":"header_to_bold","out":"*Title*","out":"*Title*","inner":"*Title*"}
-{"func":"header_to_bold","out":"**","out":"**","inner":"**  **"}
-{"func":"header_to_bold","out":"**","out":"**","inner":""}
-{"func":"header_to_bold","out":"***","out":"***","inner":"*"}
-{"func":"header_to_bold","out":"*a * b*","out":"*a * b*","inner":"a * b"}
-{"func":"sanitize_outbound_text","out":"helloworld","out":"helloworld","content":"hello​world"}
-{"func":"sanitize_outbound_text","out":"a b c","out":"a b c","content":"a b c"}
-{"func":"sanitize_outbound_text","out":"start","out":"start","content":"﻿start"}
-{"func":"sanitize_outbound_text","out":"normal","out":"normal","content":"normal"}
-{"func":"sanitize_outbound_text","out":"","out":"","content":""}
-{"func":"sanitize_outbound_text","out":"👨‍👩","out":"👨‍👩","content":"👨‍👩"}
-{"func":"sanitize_outbound_text","out":"xy","out":"xy","content":"x⁠y"}
-{"func":"sanitize_outbound_text","out":"a b","out":"a b","content":"a　b"}
-{"func":"sanitize_outbound_text","out":"t ab ","out":"t ab ","content":"t ab᠎"}
-{"func":"effective_reply_prefix","out":"☤ *Hermes Agent*\n────────────\n","out":"☤ *Hermes Agent*\n────────────\n","mode":null,"reply_prefix":null,"env_prefix":null}
-{"func":"effective_reply_prefix","out":"hi\nthere","out":"hi\nthere","mode":"self-chat","reply_prefix":"hi\\nthere","env_prefix":null}
-{"func":"effective_reply_prefix","out":"","out":"","mode":"cloud","reply_prefix":"x","env_prefix":null}
-{"func":"effective_reply_prefix","out":"☤ *Hermes Agent*\n────────────\n","out":"☤ *Hermes Agent*\n────────────\n","mode":"","reply_prefix":null,"env_prefix":null}
-{"func":"effective_reply_prefix","out":"ENV\n","out":"ENV\n","mode":"self-chat","reply_prefix":null,"env_prefix":"ENV\\n"}
-{"func":"effective_reply_prefix","out":"","out":"","mode":"SELF-CHAT","reply_prefix":null,"env_prefix":null}
-{"func":"outgoing_chunk_limit","out":4066,"out":4066,"prefix_len":30}
-{"func":"outgoing_chunk_limit","out":4096,"out":4096,"prefix_len":0}
-{"func":"outgoing_chunk_limit","out":1024,"out":1024,"prefix_len":4096}
-{"func":"outgoing_chunk_limit","out":1024,"out":1024,"prefix_len":5000}
-{"func":"outgoing_chunk_limit","out":3096,"out":3096,"prefix_len":1000}
-{"func":"normalize_whatsapp_id","out":"","out":"","value":null}
-{"func":"normalize_whatsapp_id","out":"","out":"","value":""}
-{"func":"normalize_whatsapp_id","out":"123@lid","out":"123@lid","value":"  123:4@lid  "}
-{"func":"normalize_whatsapp_id","out":"123@lid","out":"123@lid","value":"123@lid"}
-{"func":"normalize_whatsapp_id","out":"123:4","out":"123:4","value":"123:4"}
-{"func":"normalize_whatsapp_id","out":"123:abc@lid","out":"123:abc@lid","value":"123:abc@lid"}
-{"func":"normalize_whatsapp_id","out":"+1555@s.whatsapp.net","out":"+1555@s.whatsapp.net","value":" +1555:9@s.whatsapp.net "}
-{"func":"is_broadcast_chat","out":true,"out":true,"chat_id":"status@broadcast"}
-{"func":"is_broadcast_chat","out":true,"out":true,"chat_id":"123@broadcast"}
-{"func":"is_broadcast_chat","out":true,"out":true,"chat_id":"  ABC@Newsletter  "}
-{"func":"is_broadcast_chat","out":false,"out":false,"chat_id":null}
-{"func":"is_broadcast_chat","out":false,"out":false,"chat_id":""}
-{"func":"is_broadcast_chat","out":false,"out":false,"chat_id":"123@s.whatsapp.net"}
-{"func":"is_broadcast_chat","out":true,"out":true,"chat_id":"STATUS@BROADCAST"}
-{"func":"coerce_allow_list","out":[],"out":[],"raw":null}
-{"func":"coerce_allow_list","out":["a","b","c"],"out":["a","b","c"],"raw":"a, b ,, c"}
-{"func":"coerce_allow_list","out":["+123","+456"],"out":["+123","+456"],"raw":["+123"," +456 "]}
-{"func":"coerce_allow_list","out":["-100","-200"],"out":["-100","-200"],"raw":"[\"-100\",\"-200\"]"}
-{"func":"coerce_allow_list","out":["1","2"],"out":["1","2"],"raw":"[1, 2]"}
-{"func":"coerce_allow_list","out":["single"],"out":["single"],"raw":"single"}
-{"func":"coerce_allow_list","out":["[\"bad\""],"out":["[\"bad\""],"raw":"[\"bad\""}
-{"func":"coerce_allow_list","out":[],"out":[],"raw":""}
-{"func":"coerce_allow_list","out":["5"],"out":["5"],"raw":5}
-{"func":"coerce_allow_list","out":["a","b","dupe"],"out":["a","b","dupe"],"raw":"b,a,dupe,a"}
-{"func":"select_allowlist","out":{"source":"config","raw":[]},"out":{"source":"config","raw":[]},"extra":{"allow_from":[]},"config_keys":["allow_from","allowFrom"],"env_keys":["WHATSAPP_ALLOWED"],"env":{}}
-{"func":"select_allowlist","out":{"source":"WHATSAPP_ALLOWED","raw":"1,2"},"out":{"source":"WHATSAPP_ALLOWED","raw":"1,2"},"extra":{},"config_keys":["allow_from","allowFrom"],"env_keys":["WHATSAPP_ALLOWED"],"env":{"WHATSAPP_ALLOWED":"1,2"}}
-{"func":"select_allowlist","out":{"source":"config","raw":"9"},"out":{"source":"config","raw":"9"},"extra":{"allowFrom":"9"},"config_keys":["allow_from","allowFrom"],"env_keys":[],"env":{}}
-{"func":"select_allowlist","out":{"source":null,"raw":null},"out":{"source":null,"raw":null},"extra":{},"config_keys":["allow_from"],"env_keys":["A","B"],"env":{}}
-{"func":"select_allowlist","out":{"source":"config","raw":null},"out":{"source":"config","raw":null},"extra":{"allow_from":null},"config_keys":["allow_from"],"env_keys":["A"],"env":{"A":"z"}}
-{"func":"select_allowlist","out":{"source":"B","raw":"x,y"},"out":{"source":"B","raw":"x,y"},"extra":{},"config_keys":["allow_from"],"env_keys":["A","B"],"env":{"A":"","B":"x,y"}}
-{"func":"select_allowlist","out":{"source":"config","raw":["-1"]},"out":{"source":"config","raw":["-1"]},"extra":{"allow_from":["-1"]},"config_keys":["allow_from"],"env_keys":["A"],"env":{"A":"z"}}
-{"func":"bot_ids_from_message","out":["123@lid","456@lid"],"out":["123@lid","456@lid"],"data":{"botIds":["123:1@lid","456@lid","123@lid"]}}
-{"func":"bot_ids_from_message","out":[],"out":[],"data":{"botIds":[]}}
-{"func":"bot_ids_from_message","out":[],"out":[],"data":{}}
-{"func":"bot_ids_from_message","out":["77@s.whatsapp.net"],"out":["77@s.whatsapp.net"],"data":{"botIds":[" 77:9@s.whatsapp.net "]}}
-{"func":"bot_ids_from_message","out":[],"out":[],"data":{"botIds":null}}
-{"func":"message_is_reply_to_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"quotedParticipant":"123:4@lid"}}
-{"func":"message_is_reply_to_bot","out":false,"out":false,"data":{"botIds":["123@lid"],"quotedParticipant":"999@lid"}}
-{"func":"message_is_reply_to_bot","out":false,"out":false,"data":{"botIds":[],"quotedParticipant":"123@lid"}}
-{"func":"message_is_reply_to_bot","out":false,"out":false,"data":{"botIds":["123@lid"],"quotedParticipant":null}}
-{"func":"message_mentions_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"mentionedIds":["123:5@lid"]}}
-{"func":"message_mentions_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"body":"hey @123 what"}}
-{"func":"message_mentions_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"body":"hey 123"}}
-{"func":"message_mentions_bot","out":false,"out":false,"data":{"botIds":["123@lid"],"body":"nothing"}}
-{"func":"message_mentions_bot","out":false,"out":false,"data":{"botIds":[],"body":"@123"}}
-{"func":"message_mentions_bot","out":false,"out":false,"data":{"botIds":["123@lid"],"body":"@999"}}
-{"func":"message_mentions_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"body":"@123"}}
-{"func":"message_mentions_bot","out":true,"out":true,"data":{"botIds":["123@lid"],"body":"ping @123:4 please"}}
-{"func":"clean_bot_mention_text","out":"hi","out":"hi","text":"@1234 hi","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"@12345 hi","out":"@12345 hi","text":"@12345 hi","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"hello","out":"hello","text":"@1234, hello","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"hello","out":"hello","text":"@1234: hello","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"no mention","out":"no mention","text":"no mention","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"@1234","out":"@1234","text":"@1234","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"","out":"","text":"","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"x","out":"x","text":"x @1234-@1234","data":{"botIds":["1234@lid"]}}
-{"func":"clean_bot_mention_text","out":"test","out":"test","text":"@1234 test @5678","data":{"botIds":["1234@lid","5678@lid"]}}
-{"func":"clean_bot_mention_text","out":"hi","out":"hi","text":" hi @1234 ","data":{"botIds":["1234@lid"]}}
-{"func":"format_message","out":"*bold* and _italic_","out":"*bold* and _italic_","content":"**bold** and *italic*"}
-{"func":"format_message","out":"*Header*","out":"*Header*","content":"# Header"}
-{"func":"format_message","out":"*Title*","out":"*Title*","content":"## **Title**"}
-{"func":"format_message","out":"click (https://x.y)","out":"click (https://x.y)","content":"[click](https://x.y)"}
-{"func":"format_message","out":"`code *x*` and *b*","out":"`code *x*` and *b*","content":"`code *x*` and **b**"}
-{"func":"format_message","out":"```js\nlet a = 1 * 2;\n```\n*ok*","out":"```js\nlet a = 1 * 2;\n```\n*ok*","content":"```js\nlet a = 1 * 2;\n```\n**ok**"}
-{"func":"format_message","out":"~gone~","out":"~gone~","content":"~~gone~~"}
-{"func":"format_message","out":"*under*","out":"*under*","content":"__under__"}
-{"func":"format_message","out":"a *b* c","out":"a *b* c","content":"a __b__ c"}
-{"func":"format_message","out":"*bullet item","out":"*bullet item","content":"*bullet item"}
-{"func":"format_message","out":"*a* *b*","out":"*a* *b*","content":"**a** **b**"}
-{"func":"format_message","out":"line1\n*h2*\nline3","out":"line1\n*h2*\nline3","content":"line1\n# h2\nline3"}
-{"func":"format_message","out":"","out":"","content":""}
-{"func":"format_message","out":"plain text","out":"plain text","content":"plain text"}
-{"func":"format_message","out":"snake_case_name","out":"snake_case_name","content":"snake_case_name"}
-{"func":"format_message","out":"*bold _italic_*","out":"*bold _italic_*","content":"**bold _italic_**"}
-{"func":"format_message","out":"~a~ and ~b~","out":"~a~ and ~b~","content":"~~a~~ and ~~b~~"}
-{"func":"format_message","out":"* a _b_","out":"* a _b_","content":"* a *b*"}
-{"func":"format_message","out":"_a_b*","out":"_a_b*","content":"*a*b*"}
-{"func":"format_message","out":"a * b * c","out":"a * b * c","content":"a ** b ** c"}
-{"func":"format_message","out":"**a\nb**","out":"**a\nb**","content":"**a\nb**"}
-{"func":"format_message","out":"*Traffic ##*","out":"*Traffic ##*","content":"## Traffic ##"}
-{"func":"format_message","out":"text with `inline` code","out":"text with `inline` code","content":"text with `inline` code"}
-{"func":"format_message","out":"*x*\n* y","out":"*x*\n* y","content":"**x**\n* y"}
-{"func":"format_message","out":"a (b) and c (d)","out":"a (b) and c (d)","content":"[a](b) and [c](d)"}
-{"func":"format_message","out":"#","out":"#","content":"#"}
-{"func":"format_message","out":"# ","out":"# ","content":"# "}
-{"func":"format_message","out":"*a*b*","out":"*a*b*","content":"**a**b*"}
-{"func":"format_message","out":"_a*_b*","out":"_a*_b*","content":"*a**b*"}
-{"func":"format_message","out":"**a**","out":"**a**","content":"***a***"}
-{"func":"format_message","out":"text ```\ncode\n``` more","out":"text ```\ncode\n``` more","content":"text ```\ncode\n``` more"}
-{"func":"format_message","out":"a b (c) d e (f)","out":"a b (c) d e (f)","content":"a [b](c) d [e](f)"}
-{"func":"format_message","out":"*a #*","out":"*a #*","content":"## a #"}
-{"func":"format_message","out":"*a*\n*b*","out":"*a*\n*b*","content":"# a\n## b"}
-{"func":"format_message","out":"_x_\n_y_","out":"_x_\n_y_","content":"*x*\n*y*"}
-{"func":"format_message","out":"* a *","out":"* a *","content":"** a **"}
-{"func":"format_message","out":"a **b\nc** d","out":"a **b\nc** d","content":"a **b\nc** d"}
-{"func":"format_message","out":"*bold*","out":"*bold*","content":"​**bold**​"}
-{"func":"format_message","out":"`unclosed","out":"`unclosed","content":"`unclosed"}
-{"func":"format_message","out":"```unclosed\ncode","out":"```unclosed\ncode","content":"```unclosed\ncode"}
-{"func":"format_message","out":"~~a\nb~~","out":"~~a\nb~~","content":"~~a\nb~~"}
-{"func":"format_message","out":"__a\nb__","out":"__a\nb__","content":"__a\nb__"}
-{"func":"format_message","out":"*a\nb*","out":"*a\nb*","content":"*a\nb*"}
-{"func":"format_message","out":"line\n\n*head*","out":"line\n\n*head*","content":"line\n\n# head"}
-{"func":"format_message","out":"* _x_","out":"* _x_","content":"* *x*"}
-{"func":"format_message","out":"*bold* _it_ `code` l (u)","out":"*bold* _it_ `code` l (u)","content":"**bold** *it* `code` [l](u)"}
-{"func":"format_message","out":"**********","out":"**********","content":"****************"}
-{"func":"format_message","out":"_a_ *b* *c* ~d~","out":"_a_ *b* *c* ~d~","content":"*a* **b** __c__ ~~d~~"}
-{"func":"format_message","out":"  # spaced header","out":"  # spaced header","content":"  # spaced header"}
-{"func":"format_message","out":"x\n  \n*h*\n","out":"x\n  \n*h*\n","content":"x\n  \n# h\n"}
-{"func":"format_message","out":"*# double*","out":"*# double*","content":"# # double"}
-{"func":"format_message","out":"a_b_c","out":"a_b_c","content":"a*b*c"}
-{"func":"format_message","out":"a *b* c **d","out":"a *b* c **d","content":"a **b** c **d"}
-{"func":"format_message","out":"**unclosed","out":"**unclosed","content":"**unclosed"}
-{"func":"format_message","out":"__unclosed","out":"__unclosed","content":"__unclosed"}
-{"func":"format_message","out":"''","out":"''","content":"''"}
-{"func":"format_message","out":"~x~~","out":"~x~~","content":"~~x~~~"}
-{"func":"format_message","out":"~]b*_-","out":"~]b*_-","content":"~]b*_-"}
-{"func":"format_message","out":"_[a_)`__]","out":"_[a_)`__]","content":"_[a*)`*_]"}
-{"func":"format_message","out":"_`_)]*-","out":"_`_)]*-","content":"_`_)]*-"}
-{"func":"format_message","out":"_`bba_aa]_","out":"_`bba_aa]_","content":"_`bba*aa]*"}
-{"func":"format_message","out":"*)-~","out":"*)-~","content":"*)-~"}
-{"func":"format_message","out":"]~)_a","out":"]~)_a","content":"]~)_a"}
-{"func":"format_message","out":")-b~_","out":")-b~_","content":")-b~_"}
-{"func":"format_message","out":"ab`[_) _a*","out":"ab`[_) _a*","content":"ab`[_) _a*"}
-{"func":"format_message","out":"`(b)]\n[(a(","out":"`(b)]\n[(a(","content":"`(b)]\n[(a("}
-{"func":"format_message","out":"#`\n~ \n","out":"#`\n~ \n","content":"#`\n~ \n"}
-{"func":"format_message","out":"_a#)","out":"_a#)","content":"_a#)"}
-{"func":"format_message","out":"[ (#a__)","out":"[ (#a__)","content":"[ (#a__)"}
-{"func":"format_message","out":"~\n[~(]*","out":"~\n[~(]*","content":"~\n[~(]*"}
-{"func":"format_message","out":"_\n)a\n-[[ [a","out":"_\n)a\n-[[ [a","content":"_\n)a\n-[[ [a"}
-{"func":"format_message","out":"a\n(_-_#(","out":"a\n(_-_#(","content":"a\n(_-_#("}
-{"func":"format_message","out":"b_*  #bab-(#","out":"b_*  #bab-(#","content":"b_*  #bab-(#"}
-{"func":"format_message","out":"]b[_([~a_(_`","out":"]b[_([~a_(_`","content":"]b[*([~a_(*`"}
-{"func":"format_message","out":"#~ `]]-(_~(])","out":"#~ `]]-(_~(])","content":"#~ `]]-(_~(])"}
-{"func":"format_message","out":"~-]-)","out":"~-]-)","content":"~-]-)"}
-{"func":"format_message","out":" ][b]","out":" ][b]","content":" ][b]"}
-{"func":"format_message","out":"~_~~","out":"~_~~","content":"~_~~"}
-{"func":"format_message","out":"b`*(","out":"b`*(","content":"b`*("}
-{"func":"format_message","out":"a~##*~])[aa[~ ","out":"a~##*~])[aa[~ ","content":"a~##*~])[aa[~ "}
-{"func":"format_message","out":")abb *(-\n-b\n)]","out":")abb *(-\n-b\n)]","content":")abb *(-\n-b\n)]"}
-{"func":"format_message","out":"]]_(b]*","out":"]]_(b]*","content":"]]_(b]*"}
-{"func":"format_message","out":"_`(~","out":"_`(~","content":"_`(~"}
-{"func":"format_message","out":"[a","out":"[a","content":"[a"}
-{"func":"format_message","out":"_","out":"_","content":"_"}
-{"func":"format_message","out":"a","out":"a","content":"a"}
-{"func":"format_message","out":")_[","out":")_[","content":")_["}
-{"func":"format_message","out":"*_-`a]~b#[","out":"*_-`a]~b#[","content":"*_-`a]~b#["}
-{"func":"format_message","out":"[(__-((((#","out":"[(__-((((#","content":"[(__-((((#"}
-{"func":"format_message","out":"~_","out":"~_","content":"~_"}
-{"func":"format_message","out":"[ #(- ~)*`)[","out":"[ #(- ~)*`)[","content":"[ #(- ~)*`)["}
-{"func":"format_message","out":" )*","out":" )*","content":" )*"}
-{"func":"format_message","out":")#b-_ -#)[~[\n","out":")#b-_ -#)[~[\n","content":")#b-_ -#)[~[\n"}
-{"func":"format_message","out":"))\n)","out":"))\n)","content":"))\n)"}
-{"func":"format_message","out":"b`a\n\n\n","out":"b`a\n\n\n","content":"b`a\n\n\n"}
-{"func":"format_message","out":"`\n`-] \n``)([ *","out":"`\n`-] \n``)([ *","content":"`\n`-] \n``)([ *"}
-{"func":"format_message","out":"\n","out":"\n","content":"\n"}
-{"func":"format_message","out":"(#` a","out":"(#` a","content":"(#` a"}
-{"func":"format_message","out":"(\n [[_","out":"(\n [[_","content":"(\n [[_"}
-{"func":"format_message","out":"_`(`","out":"_`(`","content":"_`(`"}
-{"func":"format_message","out":"`(aa-*","out":"`(aa-*","content":"`(aa-*"}
-{"func":"format_message","out":"b[\nb_-b_","out":"b[\nb_-b_","content":"b[\nb_-b_"}
-{"func":"format_message","out":"\n \n`(~]","out":"\n \n`(~]","content":"\n \n`(~]"}
-{"func":"format_message","out":"b[_\n ](] _ ~~","out":"b[_\n ](] _ ~~","content":"b[_\n ](] _ ~~"}
-{"func":"format_message","out":"*~a","out":"*~a","content":"*~a"}
-{"func":"format_message","out":"\nb~a-a(b","out":"\nb~a-a(b","content":"\nb~a-a(b"}
-{"func":"format_message","out":"~))~**","out":"~))~**","content":"~))~**"}
-{"func":"format_message","out":" b_) ~]-`--`*","out":" b_) ~]-`--`*","content":" b_) ~]-`--`*"}
-{"func":"format_message","out":"`#)`\n","out":"`#)`\n","content":"`#)`\n"}
-{"func":"format_message","out":"[#)]-~* [(","out":"[#)]-~* [(","content":"[#)]-~* [("}
-{"func":"format_message","out":"a-)]-)~)~))","out":"a-)]-)~)~))","content":"a-)]-)~)~))"}
-{"func":"format_message","out":"-","out":"-","content":"-"}
-{"func":"format_message","out":"\n~a*\n\n~~","out":"\n~a*\n\n~~","content":"\n~a*\n\n~~"}
-{"func":"format_message","out":"(a ","out":"(a ","content":"(a "}
-{"func":"format_message","out":")*","out":")*","content":")*"}
-{"func":"format_message","out":"b)))(\n","out":"b)))(\n","content":"b)))(\n"}
-{"func":"format_message","out":"_)_``#_\n_)()*","out":"_)_``#_\n_)()*","content":"_)*``#*\n_)()*"}
-{"func":"format_message","out":"_([a)a)` #())","out":"_([a)a)` #())","content":"_([a)a)` #())"}
-{"func":"format_message","out":"()` )#)`-(~]_","out":"()` )#)`-(~]_","content":"()` )#)`-(~]_"}
-{"func":"format_message","out":"([_b`]_","out":"([_b`]_","content":"([_b`]_"}
-{"func":"format_message","out":"b#\n_","out":"b#\n_","content":"b#\n_"}
-{"func":"format_message","out":"~ bb[~#~(` _]","out":"~ bb[~#~(` _]","content":"~ bb[~#~(` _]"}
-{"func":"format_message","out":"~b-`~ ])","out":"~b-`~ ])","content":"~b-`~ ])"}
-{"func":"format_message","out":"[]`[[_ ","out":"[]`[[_ ","content":"[]`[[_ "}
-{"func":"format_message","out":"*[)(( ","out":"*[)(( ","content":"*[)(( "}
-{"func":"format_message","out":"]","out":"]","content":"]"}
-{"func":"format_message","out":")a#)__","out":")a#)__","content":")a#)__"}
+{"func":"header_to_bold","out":"*Title*","inner":"Title"}
+{"func":"header_to_bold","out":"*Title*","inner":"  Title  "}
+{"func":"header_to_bold","out":"*Title*","inner":"**Title**"}
+{"func":"header_to_bold","out":"*Title*","inner":"*Title*"}
+{"func":"header_to_bold","out":"**","inner":"**  **"}
+{"func":"header_to_bold","out":"**","inner":""}
+{"func":"header_to_bold","out":"***","inner":"*"}
+{"func":"header_to_bold","out":"*a * b*","inner":"a * b"}
+{"func":"sanitize_outbound_text","out":"helloworld","content":"hello​world"}
+{"func":"sanitize_outbound_text","out":"a b c","content":"a b c"}
+{"func":"sanitize_outbound_text","out":"start","content":"﻿start"}
+{"func":"sanitize_outbound_text","out":"normal","content":"normal"}
+{"func":"sanitize_outbound_text","out":"","content":""}
+{"func":"sanitize_outbound_text","out":"👨‍👩","content":"👨‍👩"}
+{"func":"sanitize_outbound_text","out":"xy","content":"x⁠y"}
+{"func":"sanitize_outbound_text","out":"a b","content":"a　b"}
+{"func":"sanitize_outbound_text","out":"t ab ","content":"t ab᠎"}
+{"func":"effective_reply_prefix","out":"☤ *Hermes Agent*\n────────────\n","mode":null,"reply_prefix":null,"env_prefix":null}
+{"func":"effective_reply_prefix","out":"hi\nthere","mode":"self-chat","reply_prefix":"hi\\nthere","env_prefix":null}
+{"func":"effective_reply_prefix","out":"","mode":"cloud","reply_prefix":"x","env_prefix":null}
+{"func":"effective_reply_prefix","out":"☤ *Hermes Agent*\n────────────\n","mode":"","reply_prefix":null,"env_prefix":null}
+{"func":"effective_reply_prefix","out":"ENV\n","mode":"self-chat","reply_prefix":null,"env_prefix":"ENV\\n"}
+{"func":"effective_reply_prefix","out":"","mode":"SELF-CHAT","reply_prefix":null,"env_prefix":null}
+{"func":"outgoing_chunk_limit","out":4066,"prefix_len":30}
+{"func":"outgoing_chunk_limit","out":4096,"prefix_len":0}
+{"func":"outgoing_chunk_limit","out":1024,"prefix_len":4096}
+{"func":"outgoing_chunk_limit","out":1024,"prefix_len":5000}
+{"func":"outgoing_chunk_limit","out":3096,"prefix_len":1000}
+{"func":"normalize_whatsapp_id","out":"","value":null}
+{"func":"normalize_whatsapp_id","out":"","value":""}
+{"func":"normalize_whatsapp_id","out":"123@lid","value":"  123:4@lid  "}
+{"func":"normalize_whatsapp_id","out":"123@lid","value":"123@lid"}
+{"func":"normalize_whatsapp_id","out":"123:4","value":"123:4"}
+{"func":"normalize_whatsapp_id","out":"123:abc@lid","value":"123:abc@lid"}
+{"func":"normalize_whatsapp_id","out":"+1555@s.whatsapp.net","value":" +1555:9@s.whatsapp.net "}
+{"func":"is_broadcast_chat","out":true,"chat_id":"status@broadcast"}
+{"func":"is_broadcast_chat","out":true,"chat_id":"123@broadcast"}
+{"func":"is_broadcast_chat","out":true,"chat_id":"  ABC@Newsletter  "}
+{"func":"is_broadcast_chat","out":false,"chat_id":null}
+{"func":"is_broadcast_chat","out":false,"chat_id":""}
+{"func":"is_broadcast_chat","out":false,"chat_id":"123@s.whatsapp.net"}
+{"func":"is_broadcast_chat","out":true,"chat_id":"STATUS@BROADCAST"}
+{"func":"coerce_allow_list","out":[],"raw":null}
+{"func":"coerce_allow_list","out":["a","b","c"],"raw":"a, b ,, c"}
+{"func":"coerce_allow_list","out":["+123","+456"],"raw":["+123"," +456 "]}
+{"func":"coerce_allow_list","out":["-100","-200"],"raw":"[\"-100\",\"-200\"]"}
+{"func":"coerce_allow_list","out":["1","2"],"raw":"[1, 2]"}
+{"func":"coerce_allow_list","out":["single"],"raw":"single"}
+{"func":"coerce_allow_list","out":["[\"bad\""],"raw":"[\"bad\""}
+{"func":"coerce_allow_list","out":[],"raw":""}
+{"func":"coerce_allow_list","out":["5"],"raw":5}
+{"func":"coerce_allow_list","out":["a","b","dupe"],"raw":"b,a,dupe,a"}
+{"func":"select_allowlist","out":{"source":"config","raw":[]},"extra":{"allow_from":[]},"config_keys":["allow_from","allowFrom"],"env_keys":["WHATSAPP_ALLOWED"],"env":{}}
+{"func":"select_allowlist","out":{"source":"WHATSAPP_ALLOWED","raw":"1,2"},"extra":{},"config_keys":["allow_from","allowFrom"],"env_keys":["WHATSAPP_ALLOWED"],"env":{"WHATSAPP_ALLOWED":"1,2"}}
+{"func":"select_allowlist","out":{"source":"config","raw":"9"},"extra":{"allowFrom":"9"},"config_keys":["allow_from","allowFrom"],"env_keys":[],"env":{}}
+{"func":"select_allowlist","out":{"source":null,"raw":null},"extra":{},"config_keys":["allow_from"],"env_keys":["A","B"],"env":{}}
+{"func":"select_allowlist","out":{"source":"config","raw":null},"extra":{"allow_from":null},"config_keys":["allow_from"],"env_keys":["A"],"env":{"A":"z"}}
+{"func":"select_allowlist","out":{"source":"B","raw":"x,y"},"extra":{},"config_keys":["allow_from"],"env_keys":["A","B"],"env":{"A":"","B":"x,y"}}
+{"func":"select_allowlist","out":{"source":"config","raw":["-1"]},"extra":{"allow_from":["-1"]},"config_keys":["allow_from"],"env_keys":["A"],"env":{"A":"z"}}
+{"func":"bot_ids_from_message","out":["123@lid","456@lid"],"data":{"botIds":["123:1@lid","456@lid","123@lid"]}}
+{"func":"bot_ids_from_message","out":[],"data":{"botIds":[]}}
+{"func":"bot_ids_from_message","out":[],"data":{}}
+{"func":"bot_ids_from_message","out":["77@s.whatsapp.net"],"data":{"botIds":[" 77:9@s.whatsapp.net "]}}
+{"func":"bot_ids_from_message","out":[],"data":{"botIds":null}}
+{"func":"message_is_reply_to_bot","out":true,"data":{"botIds":["123@lid"],"quotedParticipant":"123:4@lid"}}
+{"func":"message_is_reply_to_bot","out":false,"data":{"botIds":["123@lid"],"quotedParticipant":"999@lid"}}
+{"func":"message_is_reply_to_bot","out":false,"data":{"botIds":[],"quotedParticipant":"123@lid"}}
+{"func":"message_is_reply_to_bot","out":false,"data":{"botIds":["123@lid"],"quotedParticipant":null}}
+{"func":"message_mentions_bot","out":true,"data":{"botIds":["123@lid"],"mentionedIds":["123:5@lid"]}}
+{"func":"message_mentions_bot","out":true,"data":{"botIds":["123@lid"],"body":"hey @123 what"}}
+{"func":"message_mentions_bot","out":true,"data":{"botIds":["123@lid"],"body":"hey 123"}}
+{"func":"message_mentions_bot","out":false,"data":{"botIds":["123@lid"],"body":"nothing"}}
+{"func":"message_mentions_bot","out":false,"data":{"botIds":[],"body":"@123"}}
+{"func":"message_mentions_bot","out":false,"data":{"botIds":["123@lid"],"body":"@999"}}
+{"func":"message_mentions_bot","out":true,"data":{"botIds":["123@lid"],"body":"@123"}}
+{"func":"message_mentions_bot","out":true,"data":{"botIds":["123@lid"],"body":"ping @123:4 please"}}
+{"func":"clean_bot_mention_text","out":"hi","text":"@1234 hi","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"@12345 hi","text":"@12345 hi","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"hello","text":"@1234, hello","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"hello","text":"@1234: hello","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"no mention","text":"no mention","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"@1234","text":"@1234","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"","text":"","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"x","text":"x @1234-@1234","data":{"botIds":["1234@lid"]}}
+{"func":"clean_bot_mention_text","out":"test","text":"@1234 test @5678","data":{"botIds":["1234@lid","5678@lid"]}}
+{"func":"clean_bot_mention_text","out":"hi","text":" hi @1234 ","data":{"botIds":["1234@lid"]}}
+{"func":"format_message","out":"*bold* and _italic_","content":"**bold** and *italic*"}
+{"func":"format_message","out":"*Header*","content":"# Header"}
+{"func":"format_message","out":"*Title*","content":"## **Title**"}
+{"func":"format_message","out":"click (https://x.y)","content":"[click](https://x.y)"}
+{"func":"format_message","out":"`code *x*` and *b*","content":"`code *x*` and **b**"}
+{"func":"format_message","out":"```js\nlet a = 1 * 2;\n```\n*ok*","content":"```js\nlet a = 1 * 2;\n```\n**ok**"}
+{"func":"format_message","out":"~gone~","content":"~~gone~~"}
+{"func":"format_message","out":"*under*","content":"__under__"}
+{"func":"format_message","out":"a *b* c","content":"a __b__ c"}
+{"func":"format_message","out":"*bullet item","content":"*bullet item"}
+{"func":"format_message","out":"*a* *b*","content":"**a** **b**"}
+{"func":"format_message","out":"line1\n*h2*\nline3","content":"line1\n# h2\nline3"}
+{"func":"format_message","out":"","content":""}
+{"func":"format_message","out":"plain text","content":"plain text"}
+{"func":"format_message","out":"snake_case_name","content":"snake_case_name"}
+{"func":"format_message","out":"*bold _italic_*","content":"**bold _italic_**"}
+{"func":"format_message","out":"~a~ and ~b~","content":"~~a~~ and ~~b~~"}
+{"func":"format_message","out":"* a _b_","content":"* a *b*"}
+{"func":"format_message","out":"_a_b*","content":"*a*b*"}
+{"func":"format_message","out":"a * b * c","content":"a ** b ** c"}
+{"func":"format_message","out":"**a\nb**","content":"**a\nb**"}
+{"func":"format_message","out":"*Traffic ##*","content":"## Traffic ##"}
+{"func":"format_message","out":"text with `inline` code","content":"text with `inline` code"}
+{"func":"format_message","out":"*x*\n* y","content":"**x**\n* y"}
+{"func":"format_message","out":"a (b) and c (d)","content":"[a](b) and [c](d)"}
+{"func":"format_message","out":"#","content":"#"}
+{"func":"format_message","out":"# ","content":"# "}
+{"func":"format_message","out":"*a*b*","content":"**a**b*"}
+{"func":"format_message","out":"_a*_b*","content":"*a**b*"}
+{"func":"format_message","out":"**a**","content":"***a***"}
+{"func":"format_message","out":"text ```\ncode\n``` more","content":"text ```\ncode\n``` more"}
+{"func":"format_message","out":"a b (c) d e (f)","content":"a [b](c) d [e](f)"}
+{"func":"format_message","out":"*a #*","content":"## a #"}
+{"func":"format_message","out":"*a*\n*b*","content":"# a\n## b"}
+{"func":"format_message","out":"_x_\n_y_","content":"*x*\n*y*"}
+{"func":"format_message","out":"* a *","content":"** a **"}
+{"func":"format_message","out":"a **b\nc** d","content":"a **b\nc** d"}
+{"func":"format_message","out":"*bold*","content":"​**bold**​"}
+{"func":"format_message","out":"`unclosed","content":"`unclosed"}
+{"func":"format_message","out":"```unclosed\ncode","content":"```unclosed\ncode"}
+{"func":"format_message","out":"~~a\nb~~","content":"~~a\nb~~"}
+{"func":"format_message","out":"__a\nb__","content":"__a\nb__"}
+{"func":"format_message","out":"*a\nb*","content":"*a\nb*"}
+{"func":"format_message","out":"line\n\n*head*","content":"line\n\n# head"}
+{"func":"format_message","out":"* _x_","content":"* *x*"}
+{"func":"format_message","out":"*bold* _it_ `code` l (u)","content":"**bold** *it* `code` [l](u)"}
+{"func":"format_message","out":"**********","content":"****************"}
+{"func":"format_message","out":"_a_ *b* *c* ~d~","content":"*a* **b** __c__ ~~d~~"}
+{"func":"format_message","out":"  # spaced header","content":"  # spaced header"}
+{"func":"format_message","out":"x\n  \n*h*\n","content":"x\n  \n# h\n"}
+{"func":"format_message","out":"*# double*","content":"# # double"}
+{"func":"format_message","out":"a_b_c","content":"a*b*c"}
+{"func":"format_message","out":"a *b* c **d","content":"a **b** c **d"}
+{"func":"format_message","out":"**unclosed","content":"**unclosed"}
+{"func":"format_message","out":"__unclosed","content":"__unclosed"}
+{"func":"format_message","out":"''","content":"''"}
+{"func":"format_message","out":"~x~~","content":"~~x~~~"}
+{"func":"format_message","out":"~]b*_-","content":"~]b*_-"}
+{"func":"format_message","out":"_[a_)`__]","content":"_[a*)`*_]"}
+{"func":"format_message","out":"_`_)]*-","content":"_`_)]*-"}
+{"func":"format_message","out":"_`bba_aa]_","content":"_`bba*aa]*"}
+{"func":"format_message","out":"*)-~","content":"*)-~"}
+{"func":"format_message","out":"]~)_a","content":"]~)_a"}
+{"func":"format_message","out":")-b~_","content":")-b~_"}
+{"func":"format_message","out":"ab`[_) _a*","content":"ab`[_) _a*"}
+{"func":"format_message","out":"`(b)]\n[(a(","content":"`(b)]\n[(a("}
+{"func":"format_message","out":"#`\n~ \n","content":"#`\n~ \n"}
+{"func":"format_message","out":"_a#)","content":"_a#)"}
+{"func":"format_message","out":"[ (#a__)","content":"[ (#a__)"}
+{"func":"format_message","out":"~\n[~(]*","content":"~\n[~(]*"}
+{"func":"format_message","out":"_\n)a\n-[[ [a","content":"_\n)a\n-[[ [a"}
+{"func":"format_message","out":"a\n(_-_#(","content":"a\n(_-_#("}
+{"func":"format_message","out":"b_*  #bab-(#","content":"b_*  #bab-(#"}
+{"func":"format_message","out":"]b[_([~a_(_`","content":"]b[*([~a_(*`"}
+{"func":"format_message","out":"#~ `]]-(_~(])","content":"#~ `]]-(_~(])"}
+{"func":"format_message","out":"~-]-)","content":"~-]-)"}
+{"func":"format_message","out":" ][b]","content":" ][b]"}
+{"func":"format_message","out":"~_~~","content":"~_~~"}
+{"func":"format_message","out":"b`*(","content":"b`*("}
+{"func":"format_message","out":"a~##*~])[aa[~ ","content":"a~##*~])[aa[~ "}
+{"func":"format_message","out":")abb *(-\n-b\n)]","content":")abb *(-\n-b\n)]"}
+{"func":"format_message","out":"]]_(b]*","content":"]]_(b]*"}
+{"func":"format_message","out":"_`(~","content":"_`(~"}
+{"func":"format_message","out":"[a","content":"[a"}
+{"func":"format_message","out":"_","content":"_"}
+{"func":"format_message","out":"a","content":"a"}
+{"func":"format_message","out":")_[","content":")_["}
+{"func":"format_message","out":"*_-`a]~b#[","content":"*_-`a]~b#["}
+{"func":"format_message","out":"[(__-((((#","content":"[(__-((((#"}
+{"func":"format_message","out":"~_","content":"~_"}
+{"func":"format_message","out":"[ #(- ~)*`)[","content":"[ #(- ~)*`)["}
+{"func":"format_message","out":" )*","content":" )*"}
+{"func":"format_message","out":")#b-_ -#)[~[\n","content":")#b-_ -#)[~[\n"}
+{"func":"format_message","out":"))\n)","content":"))\n)"}
+{"func":"format_message","out":"b`a\n\n\n","content":"b`a\n\n\n"}
+{"func":"format_message","out":"`\n`-] \n``)([ *","content":"`\n`-] \n``)([ *"}
+{"func":"format_message","out":"\n","content":"\n"}
+{"func":"format_message","out":"(#` a","content":"(#` a"}
+{"func":"format_message","out":"(\n [[_","content":"(\n [[_"}
+{"func":"format_message","out":"_`(`","content":"_`(`"}
+{"func":"format_message","out":"`(aa-*","content":"`(aa-*"}
+{"func":"format_message","out":"b[\nb_-b_","content":"b[\nb_-b_"}
+{"func":"format_message","out":"\n \n`(~]","content":"\n \n`(~]"}
+{"func":"format_message","out":"b[_\n ](] _ ~~","content":"b[_\n ](] _ ~~"}
+{"func":"format_message","out":"*~a","content":"*~a"}
+{"func":"format_message","out":"\nb~a-a(b","content":"\nb~a-a(b"}
+{"func":"format_message","out":"~))~**","content":"~))~**"}
+{"func":"format_message","out":" b_) ~]-`--`*","content":" b_) ~]-`--`*"}
+{"func":"format_message","out":"`#)`\n","content":"`#)`\n"}
+{"func":"format_message","out":"[#)]-~* [(","content":"[#)]-~* [("}
+{"func":"format_message","out":"a-)]-)~)~))","content":"a-)]-)~)~))"}
+{"func":"format_message","out":"-","content":"-"}
+{"func":"format_message","out":"\n~a*\n\n~~","content":"\n~a*\n\n~~"}
+{"func":"format_message","out":"(a ","content":"(a "}
+{"func":"format_message","out":")*","content":")*"}
+{"func":"format_message","out":"b)))(\n","content":"b)))(\n"}
+{"func":"format_message","out":"_)_``#_\n_)()*","content":"_)*``#*\n_)()*"}
+{"func":"format_message","out":"_([a)a)` #())","content":"_([a)a)` #())"}
+{"func":"format_message","out":"()` )#)`-(~]_","content":"()` )#)`-(~]_"}
+{"func":"format_message","out":"([_b`]_","content":"([_b`]_"}
+{"func":"format_message","out":"b#\n_","content":"b#\n_"}
+{"func":"format_message","out":"~ bb[~#~(` _]","content":"~ bb[~#~(` _]"}
+{"func":"format_message","out":"~b-`~ ])","content":"~b-`~ ])"}
+{"func":"format_message","out":"[]`[[_ ","content":"[]`[[_ "}
+{"func":"format_message","out":"*[)(( ","content":"*[)(( "}
+{"func":"format_message","out":"]","content":"]"}
+{"func":"format_message","out":")a#)__","content":")a#)__"}

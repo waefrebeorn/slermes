@@ -1,18 +1,18 @@
-{"func":"countdown","out":"0s","out":"0s","seconds":0,"case":"zero"}
-{"func":"countdown","out":"0s","out":"0s","seconds":-5,"case":"negative clamped"}
-{"func":"countdown","out":"1s","out":"1s","seconds":0.40000000000000002,"case":"fraction ceil"}
-{"func":"countdown","out":"1s","out":"1s","seconds":1,"case":"one second"}
-{"func":"countdown","out":"59s","out":"59s","seconds":59,"case":"59 seconds"}
-{"func":"countdown","out":"1m","out":"1m","seconds":59.100000000000001,"case":"ceil to minute"}
-{"func":"countdown","out":"1m","out":"1m","seconds":60,"case":"one minute"}
-{"func":"countdown","out":"2m","out":"2m","seconds":61,"case":"two minutes"}
-{"func":"countdown","out":"5m","out":"5m","seconds":300,"case":"five minutes"}
-{"func":"countdown","out":"1h00m","out":"1h00m","seconds":3600,"case":"one hour"}
-{"func":"countdown","out":"1h02m","out":"1h02m","seconds":3661,"case":"one hour two minutes"}
-{"func":"countdown","out":"2h01m","out":"2h01m","seconds":7260,"case":"two hours one minute"}
-{"func":"prompt_text","out":"hello world","out":"hello world","item":"  hello   world  ","case":"string collapse"}
-{"func":"prompt_text","out":"","out":"","item":"","case":"empty string"}
-{"func":"prompt_text","out":"A B","out":"A B","item":{"display_text":"  A B "},"case":"display text"}
-{"func":"prompt_text","out":"fallback","out":"fallback","item":{"display_text":"","text":" fallback "},"case":"text fallback"}
-{"func":"prompt_text","out":"x y","out":"x y","item":{"text":"x\ty"},"case":"tab collapse"}
-{"func":"prompt_text","out":"a b","out":"a b","item":"a\n b","case":"newline collapse"}
+{"func":"countdown","out":"0s","seconds":0,"case":"zero"}
+{"func":"countdown","out":"0s","seconds":-5,"case":"negative clamped"}
+{"func":"countdown","out":"1s","seconds":0.4,"case":"fraction ceil"}
+{"func":"countdown","out":"1s","seconds":1,"case":"one second"}
+{"func":"countdown","out":"59s","seconds":59,"case":"59 seconds"}
+{"func":"countdown","out":"1m","seconds":59.1,"case":"ceil to minute"}
+{"func":"countdown","out":"1m","seconds":60,"case":"one minute"}
+{"func":"countdown","out":"2m","seconds":61,"case":"two minutes"}
+{"func":"countdown","out":"5m","seconds":300,"case":"five minutes"}
+{"func":"countdown","out":"1h00m","seconds":3600,"case":"one hour"}
+{"func":"countdown","out":"1h02m","seconds":3661,"case":"one hour two minutes"}
+{"func":"countdown","out":"2h01m","seconds":7260,"case":"two hours one minute"}
+{"func":"prompt_text","out":"hello world","item":"  hello   world  ","case":"string collapse"}
+{"func":"prompt_text","out":"","item":"","case":"empty string"}
+{"func":"prompt_text","out":"A B","item":{"display_text":"  A B "},"case":"display text"}
+{"func":"prompt_text","out":"fallback","item":{"display_text":"","text":" fallback "},"case":"text fallback"}
+{"func":"prompt_text","out":"x y","item":{"text":"x\ty"},"case":"tab collapse"}
+{"func":"prompt_text","out":"a b","item":"a\n b","case":"newline collapse"}

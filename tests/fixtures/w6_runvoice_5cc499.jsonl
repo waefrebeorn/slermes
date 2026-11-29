@@ -1,20 +1,20 @@
-{"func":"voice_key","out":"telegram:12345","out":"telegram:12345","case":1,"platform":"telegram","chat_id":"12345","profile":null}
-{"func":"voice_key","out":"telegram:12345","out":"telegram:12345","case":2,"platform":"telegram","chat_id":"12345","profile":"default"}
-{"func":"voice_key","out":"work:telegram:12345","out":"work:telegram:12345","case":3,"platform":"telegram","chat_id":"12345","profile":"work"}
-{"func":"voice_key","out":"discord:!room:srv","out":"discord:!room:srv","case":4,"platform":"discord","chat_id":"!room:srv","profile":""}
-{"func":"voice_key","out":"work:matrix:!room:srv","out":"work:matrix:!room:srv","case":5,"platform":"matrix","chat_id":"!room:srv","profile":"  work  "}
-{"func":"voice_key","out":"local:abc","out":"local:abc","case":6,"platform":"local","chat_id":"abc","profile":"default "}
-{"func":"voice_key","out":"telegram:chat","out":"telegram:chat","case":7,"platform":"telegram","chat_id":"chat","profile":"   "}
-{"func":"voice_key","out":"Alt:slack:C1","out":"Alt:slack:C1","case":8,"platform":"slack","chat_id":"C1","profile":"Alt"}
-{"func":"is_legacy","out":true,"out":true,"case":9,"key":"12345"}
-{"func":"is_legacy","out":false,"out":false,"case":10,"key":"telegram:12345"}
-{"func":"is_legacy","out":false,"out":false,"case":11,"key":"work:telegram:12345"}
-{"func":"is_legacy","out":true,"out":true,"case":12,"key":"!room:server"}
-{"func":"is_legacy","out":false,"out":false,"case":13,"key":"matrix:!room:server"}
-{"func":"is_legacy","out":false,"out":false,"case":14,"key":"prof:matrix:!room:server"}
-{"func":"is_legacy","out":true,"out":true,"case":15,"key":"a:b:c"}
-{"func":"is_legacy","out":false,"out":false,"case":16,"key":"wecom_callback:xyz"}
-{"func":"is_legacy","out":false,"out":false,"case":17,"key":"signal:group:abc"}
-{"func":"is_legacy","out":false,"out":false,"case":18,"key":"default:discord:1"}
-{"func":"is_legacy","out":true,"out":true,"case":19,"key":"http://x"}
-{"func":"is_legacy","out":true,"out":true,"case":20,"key":""}
+{"func":"voice_key","out":"telegram:12345","case":1,"platform":"telegram","chat_id":"12345","profile":null}
+{"func":"voice_key","out":"telegram:12345","case":2,"platform":"telegram","chat_id":"12345","profile":"default"}
+{"func":"voice_key","out":"work:telegram:12345","case":3,"platform":"telegram","chat_id":"12345","profile":"work"}
+{"func":"voice_key","out":"discord:!room:srv","case":4,"platform":"discord","chat_id":"!room:srv","profile":""}
+{"func":"voice_key","out":"work:matrix:!room:srv","case":5,"platform":"matrix","chat_id":"!room:srv","profile":"  work  "}
+{"func":"voice_key","out":"local:abc","case":6,"platform":"local","chat_id":"abc","profile":"default "}
+{"func":"voice_key","out":"telegram:chat","case":7,"platform":"telegram","chat_id":"chat","profile":"   "}
+{"func":"voice_key","out":"Alt:slack:C1","case":8,"platform":"slack","chat_id":"C1","profile":"Alt"}
+{"func":"is_legacy","out":true,"case":9,"key":"12345"}
+{"func":"is_legacy","out":false,"case":10,"key":"telegram:12345"}
+{"func":"is_legacy","out":false,"case":11,"key":"work:telegram:12345"}
+{"func":"is_legacy","out":true,"case":12,"key":"!room:server"}
+{"func":"is_legacy","out":false,"case":13,"key":"matrix:!room:server"}
+{"func":"is_legacy","out":false,"case":14,"key":"prof:matrix:!room:server"}
+{"func":"is_legacy","out":true,"case":15,"key":"a:b:c"}
+{"func":"is_legacy","out":false,"case":16,"key":"wecom_callback:xyz"}
+{"func":"is_legacy","out":false,"case":17,"key":"signal:group:abc"}
+{"func":"is_legacy","out":false,"case":18,"key":"default:discord:1"}
+{"func":"is_legacy","out":true,"case":19,"key":"http://x"}
+{"func":"is_legacy","out":true,"case":20,"key":""}

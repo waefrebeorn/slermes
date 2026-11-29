@@ -1,24 +1,24 @@
-{"func":"bearer","out":"abc.def","out":"abc.def","headers":{"Authorization":"Bearer abc.def"},"case":"bearer-token"}
-{"func":"bearer","out":"Basic xyz","out":"Basic xyz","headers":{"Authorization":"Basic xyz"},"case":"bearer-basic"}
-{"func":"bearer","out":"","out":"","headers":{},"case":"bearer-absent"}
-{"func":"bearer","out":"","out":"","headers":{"Authorization":""},"case":"bearer-empty"}
-{"func":"bearer","out":"","out":"","headers":{"Authorization":"Bearer "},"case":"bearer-prefix-only"}
-{"func":"bearer","out":"","out":"","headers":{"X-Hermes-Session-Token":"tok"},"case":"bearer-token-header"}
-{"func":"entry_url","out":"https://gw.example","out":"https://gw.example","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"case":"entry-url-wins"}
-{"func":"entry_url","out":"ssh://h","out":"ssh://h","entry":{"id":"c2","kind":"remote","label":"L","url":null,"host":"ssh://h"},"case":"entry-host-fallback"}
-{"func":"entry_url","out":"c3","out":"c3","entry":{"id":"c3","kind":"remote","label":"L","url":"","host":""},"case":"entry-id-fallback"}
-{"func":"entry_url","out":null,"out":null,"entry":null,"case":"entry-none"}
-{"func":"entry_url","out":"https://x","out":"https://x","entry":{"id":"c5","kind":"remote","url":"https://x"},"case":"entry-url-only"}
-{"func":"resolve","out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"Authorization":"Bearer t"}}},"out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"Authorization":"Bearer t"}}},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"Authorization":"Bearer t"}},"case":"resolve-ok-bearer"}
-{"func":"resolve","out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"X-Hermes-Session-Token":"st"}}},"out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"X-Hermes-Session-Token":"st"}}},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"X-Hermes-Session-Token":"st"}},"case":"resolve-ok-session-token"}
-{"func":"resolve","out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{}},"case":"resolve-no-credential"}
-{"func":"resolve","out":{"kind":"none"},"out":{"kind":"none"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"local","label":"This Mac"},"reach":{"kind":"ok"},"case":"resolve-local"}
-{"func":"resolve","out":{"kind":"none"},"out":{"kind":"none"},"connection_id":"ghost","entry":null,"reach":{"kind":"ok"},"case":"resolve-no-entry"}
-{"func":"resolve","out":{"kind":"none"},"out":{"kind":"none"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"nosuch","message":"gone"},"case":"resolve-nosuch"}
-{"func":"resolve","out":{"kind":"error","message":"token expired"},"out":{"kind":"error","message":"token expired"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"error","message":"token expired"},"case":"resolve-reach-error"}
-{"func":"resolve","out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"X-Other":"1"}},"case":"resolve-other-header-only"}
-{"func":"own_ticket","out":"host-terminal","out":"host-terminal","path":"/api/host-terminal","case":"ticket-host-terminal"}
-{"func":"own_ticket","out":null,"out":null,"path":"/api/webapp/socket","case":"ticket-other"}
-{"func":"own_ticket","out":null,"out":null,"path":"","case":"ticket-empty"}
-{"func":"own_ticket","out":null,"out":null,"path":null,"case":"ticket-null"}
-{"func":"constants","out":{"own_ticket_paths":{"/api/host-terminal":"host-terminal"},"session_token_header":"X-Hermes-Session-Token"},"out":{"own_ticket_paths":{"/api/host-terminal":"host-terminal"},"session_token_header":"X-Hermes-Session-Token"},"case":"const"}
+{"func":"bearer","out":"abc.def","headers":{"Authorization":"Bearer abc.def"},"case":"bearer-token"}
+{"func":"bearer","out":"Basic xyz","headers":{"Authorization":"Basic xyz"},"case":"bearer-basic"}
+{"func":"bearer","out":"","headers":{},"case":"bearer-absent"}
+{"func":"bearer","out":"","headers":{"Authorization":""},"case":"bearer-empty"}
+{"func":"bearer","out":"","headers":{"Authorization":"Bearer "},"case":"bearer-prefix-only"}
+{"func":"bearer","out":"","headers":{"X-Hermes-Session-Token":"tok"},"case":"bearer-token-header"}
+{"func":"entry_url","out":"https://gw.example","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"case":"entry-url-wins"}
+{"func":"entry_url","out":"ssh://h","entry":{"id":"c2","kind":"remote","label":"L","url":null,"host":"ssh://h"},"case":"entry-host-fallback"}
+{"func":"entry_url","out":"c3","entry":{"id":"c3","kind":"remote","label":"L","url":"","host":""},"case":"entry-id-fallback"}
+{"func":"entry_url","out":null,"entry":null,"case":"entry-none"}
+{"func":"entry_url","out":"https://x","entry":{"id":"c5","kind":"remote","url":"https://x"},"case":"entry-url-only"}
+{"func":"resolve","out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"Authorization":"Bearer t"}}},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"Authorization":"Bearer t"}},"case":"resolve-ok-bearer"}
+{"func":"resolve","out":{"kind":"target","target":{"connection_id":"conn-1","label":"Prod Gateway","base_url":"https://gw.example","headers":{"X-Hermes-Session-Token":"st"}}},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"X-Hermes-Session-Token":"st"}},"case":"resolve-ok-session-token"}
+{"func":"resolve","out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{}},"case":"resolve-no-credential"}
+{"func":"resolve","out":{"kind":"none"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"local","label":"This Mac"},"reach":{"kind":"ok"},"case":"resolve-local"}
+{"func":"resolve","out":{"kind":"none"},"connection_id":"ghost","entry":null,"reach":{"kind":"ok"},"case":"resolve-no-entry"}
+{"func":"resolve","out":{"kind":"none"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"nosuch","message":"gone"},"case":"resolve-nosuch"}
+{"func":"resolve","out":{"kind":"error","message":"token expired"},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"error","message":"token expired"},"case":"resolve-reach-error"}
+{"func":"resolve","out":{"kind":"error","message":"Prod Gateway has no saved credential. Edit it in Settings → Gateways."},"connection_id":"conn-1","entry":{"id":"conn-1","kind":"remote","label":"Prod Gateway","url":"https://gw.example","host":"ssh://gw.example"},"reach":{"kind":"ok","base_url":"https://gw.example","headers":{"X-Other":"1"}},"case":"resolve-other-header-only"}
+{"func":"own_ticket","out":"host-terminal","path":"/api/host-terminal","case":"ticket-host-terminal"}
+{"func":"own_ticket","out":null,"path":"/api/webapp/socket","case":"ticket-other"}
+{"func":"own_ticket","out":null,"path":"","case":"ticket-empty"}
+{"func":"own_ticket","out":null,"path":null,"case":"ticket-null"}
+{"func":"constants","out":{"own_ticket_paths":{"/api/host-terminal":"host-terminal"},"session_token_header":"X-Hermes-Session-Token"},"case":"const"}

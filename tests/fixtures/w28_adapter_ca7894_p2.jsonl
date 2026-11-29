@@ -1,66 +1,66 @@
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr0","raw":"j@x.com"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr1","raw":"John Doe <j@x.com>"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr2","raw":"\"Doe, John\" <j@x.com>"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr3","raw":"Doe, John <j@x.com>"}
-{"func":"extract_email_address","out":"a@x.com","out":"a@x.com","case":"addr4","raw":"A@X.COM <a@x.com>"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr5","raw":"<j@x.com>"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr6","raw":"  j@x.com  "}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr7","raw":"j@x.com (comment)"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr8","raw":"(comment) j@x.com"}
-{"func":"extract_email_address","out":"","out":"","case":"addr9","raw":"grp: a@x, b@y;"}
-{"func":"extract_email_address","out":"","out":"","case":"addr10","raw":"a@x, b@y"}
-{"func":"extract_email_address","out":"","out":"","case":"addr11","raw":"John"}
-{"func":"extract_email_address","out":"","out":"","case":"addr12","raw":""}
-{"func":"extract_email_address","out":"","out":"","case":"addr13","raw":"\"unterminated <j@x>"}
-{"func":"extract_email_address","out":"","out":"","case":"addr14","raw":"victim\"@evil.com"}
-{"func":"extract_email_address","out":"","out":"","case":"addr15","raw":"a@x b@y"}
-{"func":"extract_email_address","out":"a b@x","out":"a b@x","case":"addr16","raw":"\"a b\" <a b@x>"}
-{"func":"extract_email_address","out":"j@x.com","out":"j@x.com","case":"addr17","raw":"folded\r\n\tvalue <j@x.com>"}
-{"func":"extract_email_address","out":"j@x","out":"j@x","case":"addr18","raw":"  Name   <  j@x  >  "}
-{"func":"extract_email_address","out":"","out":"","case":"addr19","raw":"a@x (c) <a@y>"}
-{"func":"extract_email_address","out":"","out":"","case":"addr20","raw":"<a@x> extra"}
-{"func":"extract_email_address","out":"no_reply@x.com","out":"no_reply@x.com","case":"addr21","raw":"no_reply@x.com <no_reply@x.com>"}
-{"func":"extract_email_address","out":"","out":"","case":"addr22","raw":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"extract_email_address","out":"","out":"","case":"addr23","raw":"((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("}
-{"func":"extract_email_address","out":"","out":"","case":"addr24","raw":"a@[1.2.3.4]"}
-{"func":"extract_email_address","out":"j@xy","out":"j@xy","case":"addr25","raw":"j@x y"}
-{"func":"extract_email_address","out":"a@x","out":"a@x","case":"addr26","raw":"a@x <a@x>"}
-{"func":"extract_email_address","out":"mixed.case@example.com","out":"mixed.case@example.com","case":"addr27","raw":"Mixed.Case@Example.COM"}
-{"func":"domain_of","out":"b.com","out":"b.com","case":"dom0","address":"a@b.com"}
-{"func":"domain_of","out":"b.com","out":"b.com","case":"dom1","address":"A@B.COM"}
-{"func":"domain_of","out":"no-at-sign","out":"no-at-sign","case":"dom2","address":"no-at-sign"}
-{"func":"domain_of","out":"c.com","out":"c.com","case":"dom3","address":"a@b@c.com"}
-{"func":"domain_of","out":"x.com","out":"x.com","case":"dom4","address":" padded@ X.com "}
-{"func":"domain_of","out":"","out":"","case":"dom5","address":""}
-{"func":"domain_of","out":"x.com","out":"x.com","case":"dom6","address":"@x.com"}
-{"func":"domain_of","out":"","out":"","case":"dom7","address":"a@"}
-{"func":"domains_aligned","out":true,"out":true,"case":"align0","a":"example.com","b":"example.com"}
-{"func":"domains_aligned","out":true,"out":true,"case":"align1","a":"mail.example.com","b":"example.com"}
-{"func":"domains_aligned","out":true,"out":true,"case":"align2","a":"example.com","b":"mail.example.com"}
-{"func":"domains_aligned","out":true,"out":true,"case":"align3","a":"EXAMPLE.COM.","b":"example.com"}
-{"func":"domains_aligned","out":false,"out":false,"case":"align4","a":"example.com","b":"example.org"}
-{"func":"domains_aligned","out":false,"out":false,"case":"align5","a":"","b":"example.com"}
-{"func":"domains_aligned","out":false,"out":false,"case":"align6","a":"a.example.com","b":"b.example.com"}
-{"func":"domains_aligned","out":false,"out":false,"case":"align7","a":"example.com","b":"ample.com"}
-{"func":"domains_aligned","out":true,"out":true,"case":"align8","a":"example.com","b":"mail.example.com."}
-{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass header.from=example.com"],"out":["mx.example.com"," dmarc=pass header.from=example.com"],"case":"clause0","text":"mx.example.com; dmarc=pass header.from=example.com"}
-{"func":"ar_clauses","out":["mx.example.com"," spf=pass smtp.mailfrom=example.com"],"out":["mx.example.com"," spf=pass smtp.mailfrom=example.com"],"case":"clause1","text":"mx.example.com; spf=pass smtp.mailfrom=example.com"}
-{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass   header.from=example.com"],"out":["mx.example.com"," dmarc=pass   header.from=example.com"],"case":"clause2","text":"mx.example.com; dmarc=pass (p=reject) header.from=example.com"}
-{"func":"ar_clauses","out":["mx.example.com"," dkim=pass header.d=\"ex;ample.com\""," dmarc=fail"],"out":["mx.example.com"," dkim=pass header.d=\"ex;ample.com\""," dmarc=fail"],"case":"clause3","text":"mx.example.com; dkim=pass header.d=\"ex;ample.com\"; dmarc=fail"}
-{"func":"ar_clauses","out":null,"out":null,"case":"clause4","text":"mx.example.com; dmarc=pass \"unbalanced"}
-{"func":"ar_clauses","out":null,"out":null,"case":"clause5","text":"mx.example.com; dmarc=pass header.from=example.com)"}
-{"func":"ar_clauses","out":["mx.example.com"],"out":["mx.example.com"],"case":"clause6","text":"mx.example.com"}
-{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass","a=b"],"out":["mx.example.com"," dmarc=pass","a=b"],"case":"clause7","text":"mx.example.com; dmarc=pass;a=b"}
-{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass   header.from=a.com"],"out":["mx.example.com"," dmarc=pass   header.from=a.com"],"case":"clause8","text":"mx.example.com; dmarc=pass (nested (x) y) header.from=a.com"}
-{"func":"ar_clauses","out":["  mx.example.com ",""," dmarc=fail"],"out":["  mx.example.com ",""," dmarc=fail"],"case":"clause9","text":"  mx.example.com ;; dmarc=fail"}
-{"func":"auth_props","out":[["header.from","example.com"]],"out":[["header.from","example.com"]],"case":"prop0","text":"dmarc=pass header.from=example.com"}
-{"func":"auth_props","out":[["header.d","example.com"]],"out":[["header.d","example.com"]],"case":"prop1","text":"dkim=pass header.d=example.com header.i=@x"}
-{"func":"auth_props","out":[["smtp.mailfrom","a b"]],"out":[["smtp.mailfrom","a b"]],"case":"prop2","text":"spf=pass smtp.mailfrom=\"a b\""}
-{"func":"auth_props","out":[["header.from","xheader.d=y"]],"out":[["header.from","xheader.d=y"]],"case":"prop3","text":"header.from=xheader.d=y"}
-{"func":"auth_props","out":[],"out":[],"case":"prop4","text":"xheader.d=evil.com"}
-{"func":"auth_props","out":[["envelope-from","a@x.com"]],"out":[["envelope-from","a@x.com"]],"case":"prop5","text":"envelope-from=a@x.com"}
-{"func":"auth_props","out":[["header.from","A@B.com"]],"out":[["header.from","A@B.com"]],"case":"prop6","text":"Header.From=A@B.com"}
-{"func":"auth_props","out":[["header.from","spaced.com"]],"out":[["header.from","spaced.com"]],"case":"prop7","text":"header.from = spaced.com"}
-{"func":"auth_props","out":[["header.d","quoted;d.com"]],"out":[["header.d","quoted;d.com"]],"case":"prop8","text":"header.d=\"quoted;d.com\""}
-{"func":"auth_props","out":[["smtp.from","a@b"],["smtp.mailfrom","c@d"]],"out":[["smtp.from","a@b"],["smtp.mailfrom","c@d"]],"case":"prop9","text":"smtp.from=a@b smtp.mailfrom=c@d"}
-{"func":"auth_props","out":[],"out":[],"case":"prop10","text":"dmarc=pass"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr0","raw":"j@x.com"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr1","raw":"John Doe <j@x.com>"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr2","raw":"\"Doe, John\" <j@x.com>"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr3","raw":"Doe, John <j@x.com>"}
+{"func":"extract_email_address","out":"a@x.com","case":"addr4","raw":"A@X.COM <a@x.com>"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr5","raw":"<j@x.com>"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr6","raw":"  j@x.com  "}
+{"func":"extract_email_address","out":"j@x.com","case":"addr7","raw":"j@x.com (comment)"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr8","raw":"(comment) j@x.com"}
+{"func":"extract_email_address","out":"","case":"addr9","raw":"grp: a@x, b@y;"}
+{"func":"extract_email_address","out":"","case":"addr10","raw":"a@x, b@y"}
+{"func":"extract_email_address","out":"","case":"addr11","raw":"John"}
+{"func":"extract_email_address","out":"","case":"addr12","raw":""}
+{"func":"extract_email_address","out":"","case":"addr13","raw":"\"unterminated <j@x>"}
+{"func":"extract_email_address","out":"","case":"addr14","raw":"victim\"@evil.com"}
+{"func":"extract_email_address","out":"","case":"addr15","raw":"a@x b@y"}
+{"func":"extract_email_address","out":"a b@x","case":"addr16","raw":"\"a b\" <a b@x>"}
+{"func":"extract_email_address","out":"j@x.com","case":"addr17","raw":"folded\r\n\tvalue <j@x.com>"}
+{"func":"extract_email_address","out":"j@x","case":"addr18","raw":"  Name   <  j@x  >  "}
+{"func":"extract_email_address","out":"","case":"addr19","raw":"a@x (c) <a@y>"}
+{"func":"extract_email_address","out":"","case":"addr20","raw":"<a@x> extra"}
+{"func":"extract_email_address","out":"no_reply@x.com","case":"addr21","raw":"no_reply@x.com <no_reply@x.com>"}
+{"func":"extract_email_address","out":"","case":"addr22","raw":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"extract_email_address","out":"","case":"addr23","raw":"((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("}
+{"func":"extract_email_address","out":"","case":"addr24","raw":"a@[1.2.3.4]"}
+{"func":"extract_email_address","out":"j@xy","case":"addr25","raw":"j@x y"}
+{"func":"extract_email_address","out":"a@x","case":"addr26","raw":"a@x <a@x>"}
+{"func":"extract_email_address","out":"mixed.case@example.com","case":"addr27","raw":"Mixed.Case@Example.COM"}
+{"func":"domain_of","out":"b.com","case":"dom0","address":"a@b.com"}
+{"func":"domain_of","out":"b.com","case":"dom1","address":"A@B.COM"}
+{"func":"domain_of","out":"no-at-sign","case":"dom2","address":"no-at-sign"}
+{"func":"domain_of","out":"c.com","case":"dom3","address":"a@b@c.com"}
+{"func":"domain_of","out":"x.com","case":"dom4","address":" padded@ X.com "}
+{"func":"domain_of","out":"","case":"dom5","address":""}
+{"func":"domain_of","out":"x.com","case":"dom6","address":"@x.com"}
+{"func":"domain_of","out":"","case":"dom7","address":"a@"}
+{"func":"domains_aligned","out":true,"case":"align0","a":"example.com","b":"example.com"}
+{"func":"domains_aligned","out":true,"case":"align1","a":"mail.example.com","b":"example.com"}
+{"func":"domains_aligned","out":true,"case":"align2","a":"example.com","b":"mail.example.com"}
+{"func":"domains_aligned","out":true,"case":"align3","a":"EXAMPLE.COM.","b":"example.com"}
+{"func":"domains_aligned","out":false,"case":"align4","a":"example.com","b":"example.org"}
+{"func":"domains_aligned","out":false,"case":"align5","a":"","b":"example.com"}
+{"func":"domains_aligned","out":false,"case":"align6","a":"a.example.com","b":"b.example.com"}
+{"func":"domains_aligned","out":false,"case":"align7","a":"example.com","b":"ample.com"}
+{"func":"domains_aligned","out":true,"case":"align8","a":"example.com","b":"mail.example.com."}
+{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass header.from=example.com"],"case":"clause0","text":"mx.example.com; dmarc=pass header.from=example.com"}
+{"func":"ar_clauses","out":["mx.example.com"," spf=pass smtp.mailfrom=example.com"],"case":"clause1","text":"mx.example.com; spf=pass smtp.mailfrom=example.com"}
+{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass   header.from=example.com"],"case":"clause2","text":"mx.example.com; dmarc=pass (p=reject) header.from=example.com"}
+{"func":"ar_clauses","out":["mx.example.com"," dkim=pass header.d=\"ex;ample.com\""," dmarc=fail"],"case":"clause3","text":"mx.example.com; dkim=pass header.d=\"ex;ample.com\"; dmarc=fail"}
+{"func":"ar_clauses","out":null,"case":"clause4","text":"mx.example.com; dmarc=pass \"unbalanced"}
+{"func":"ar_clauses","out":null,"case":"clause5","text":"mx.example.com; dmarc=pass header.from=example.com)"}
+{"func":"ar_clauses","out":["mx.example.com"],"case":"clause6","text":"mx.example.com"}
+{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass","a=b"],"case":"clause7","text":"mx.example.com; dmarc=pass;a=b"}
+{"func":"ar_clauses","out":["mx.example.com"," dmarc=pass   header.from=a.com"],"case":"clause8","text":"mx.example.com; dmarc=pass (nested (x) y) header.from=a.com"}
+{"func":"ar_clauses","out":["  mx.example.com ",""," dmarc=fail"],"case":"clause9","text":"  mx.example.com ;; dmarc=fail"}
+{"func":"auth_props","out":[["header.from","example.com"]],"case":"prop0","text":"dmarc=pass header.from=example.com"}
+{"func":"auth_props","out":[["header.d","example.com"]],"case":"prop1","text":"dkim=pass header.d=example.com header.i=@x"}
+{"func":"auth_props","out":[["smtp.mailfrom","a b"]],"case":"prop2","text":"spf=pass smtp.mailfrom=\"a b\""}
+{"func":"auth_props","out":[["header.from","xheader.d=y"]],"case":"prop3","text":"header.from=xheader.d=y"}
+{"func":"auth_props","out":[],"case":"prop4","text":"xheader.d=evil.com"}
+{"func":"auth_props","out":[["envelope-from","a@x.com"]],"case":"prop5","text":"envelope-from=a@x.com"}
+{"func":"auth_props","out":[["header.from","A@B.com"]],"case":"prop6","text":"Header.From=A@B.com"}
+{"func":"auth_props","out":[["header.from","spaced.com"]],"case":"prop7","text":"header.from = spaced.com"}
+{"func":"auth_props","out":[["header.d","quoted;d.com"]],"case":"prop8","text":"header.d=\"quoted;d.com\""}
+{"func":"auth_props","out":[["smtp.from","a@b"],["smtp.mailfrom","c@d"]],"case":"prop9","text":"smtp.from=a@b smtp.mailfrom=c@d"}
+{"func":"auth_props","out":[],"case":"prop10","text":"dmarc=pass"}

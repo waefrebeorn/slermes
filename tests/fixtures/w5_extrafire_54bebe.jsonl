@@ -1,25 +1,25 @@
-{"func":"queued","out":true,"out":true,"case":"full queued marker","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future"}}
-{"func":"queued","out":false,"out":false,"case":"missing restore","job":{"manual_run_at":"now","next_run_at":"now"}}
-{"func":"queued","out":false,"out":false,"case":"marker differs","job":{"manual_run_at":"now","next_run_at":"other","manual_run_restore_at":"future"}}
-{"func":"queued","out":false,"out":false,"case":"null marker","job":{"manual_run_at":null,"next_run_at":null,"manual_run_restore_at":"future"}}
-{"func":"queued","out":false,"out":false,"case":"empty job","job":{}}
-{"func":"restore","out":"future","out":"future","case":"queued uses restore","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future"}}
-{"func":"restore","out":"scheduled","out":"scheduled","case":"unqueued uses next","job":{"next_run_at":"scheduled"}}
-{"func":"restore","out":null,"out":null,"case":"empty job null","job":{}}
-{"func":"is_extra","out":true,"out":true,"case":"extra slot set","job":{"fire_claim":{"extra_slot":"slot"}}}
-{"func":"is_extra","out":false,"out":false,"case":"extra slot empty","job":{"fire_claim":{"extra_slot":""}}}
-{"func":"is_extra","out":false,"out":false,"case":"no claim","job":{}}
-{"func":"is_extra","out":false,"out":false,"case":"claim not dict","job":{"fire_claim":5}}
-{"func":"is_extra","out":true,"out":true,"case":"extra slot number","job":{"fire_claim":{"extra_slot":3}}}
-{"func":"held","out":{"manual_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go"},"out":{"manual_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go"},"case":"queued markers","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go","other":"x"}}
-{"func":"held","out":{},"out":{},"case":"unqueued empty","job":{"manual_run_at":"now","next_run_at":"later","manual_run_restore_at":"future"}}
-{"func":"pending","out":"2026-10-28T10:00:00+00:00","out":"2026-10-28T10:00:00+00:00","case":"trigger restores future slot","now":"2026-10-28T09:00:00+00:00","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"2026-10-28T10:00:00+00:00"}}
-{"func":"pending","out":null,"out":null,"case":"restore already past","now":"2026-10-28T11:00:00+00:00","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"2026-10-28T10:00:00+00:00"}}
-{"func":"pending","out":"2026-10-28T09:30:00+00:00","out":"2026-10-28T09:30:00+00:00","case":"manual fire future slot","now":"2026-10-28T09:00:00+00:00","manual_fire":true,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
-{"func":"pending","out":null,"out":null,"case":"tick no preserve","now":"2026-10-28T09:00:00+00:00","manual_fire":false,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
-{"func":"pending","out":null,"out":null,"case":"due slot not future","now":"2026-10-28T09:30:00+00:00","manual_fire":true,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
-{"func":"pending","out":null,"out":null,"case":"no slot","now":"2026-10-28T09:00:00+00:00","manual_fire":true,"job":{}}
-{"func":"stamp","out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"case":"stamp claim restores slot","slot":"future","job":{"fire_claim":{},"next_run_at":"old","manual_run_restore_at":"future"}}
-{"func":"stamp","out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"case":"stamp missing restore","slot":"future","job":{"fire_claim":{},"next_run_at":"old"}}
-{"func":"reschedule","out":{"manual_run_at":"delayed","next_run_at":"delayed","manual_run_restore_at":"future","manual_run_prompt":"go"},"out":{"manual_run_at":"delayed","next_run_at":"delayed","manual_run_restore_at":"future","manual_run_prompt":"go"},"case":"queued moves marker","at":"delayed","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go"}}
-{"func":"reschedule","out":{"next_run_at":"delayed"},"out":{"next_run_at":"delayed"},"case":"unqueued only next","at":"delayed","job":{"next_run_at":"old"}}
+{"func":"queued","out":true,"case":"full queued marker","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future"}}
+{"func":"queued","out":false,"case":"missing restore","job":{"manual_run_at":"now","next_run_at":"now"}}
+{"func":"queued","out":false,"case":"marker differs","job":{"manual_run_at":"now","next_run_at":"other","manual_run_restore_at":"future"}}
+{"func":"queued","out":false,"case":"null marker","job":{"manual_run_at":null,"next_run_at":null,"manual_run_restore_at":"future"}}
+{"func":"queued","out":false,"case":"empty job","job":{}}
+{"func":"restore","out":"future","case":"queued uses restore","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future"}}
+{"func":"restore","out":"scheduled","case":"unqueued uses next","job":{"next_run_at":"scheduled"}}
+{"func":"restore","out":null,"case":"empty job null","job":{}}
+{"func":"is_extra","out":true,"case":"extra slot set","job":{"fire_claim":{"extra_slot":"slot"}}}
+{"func":"is_extra","out":false,"case":"extra slot empty","job":{"fire_claim":{"extra_slot":""}}}
+{"func":"is_extra","out":false,"case":"no claim","job":{}}
+{"func":"is_extra","out":false,"case":"claim not dict","job":{"fire_claim":5}}
+{"func":"is_extra","out":true,"case":"extra slot number","job":{"fire_claim":{"extra_slot":3}}}
+{"func":"held","out":{"manual_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go"},"case":"queued markers","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go","other":"x"}}
+{"func":"held","out":{},"case":"unqueued empty","job":{"manual_run_at":"now","next_run_at":"later","manual_run_restore_at":"future"}}
+{"func":"pending","out":"2026-10-28T10:00:00+00:00","case":"trigger restores future slot","now":"2026-10-28T09:00:00+00:00","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"2026-10-28T10:00:00+00:00"}}
+{"func":"pending","out":null,"case":"restore already past","now":"2026-10-28T11:00:00+00:00","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"2026-10-28T10:00:00+00:00"}}
+{"func":"pending","out":"2026-10-28T09:30:00+00:00","case":"manual fire future slot","now":"2026-10-28T09:00:00+00:00","manual_fire":true,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
+{"func":"pending","out":null,"case":"tick no preserve","now":"2026-10-28T09:00:00+00:00","manual_fire":false,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
+{"func":"pending","out":null,"case":"due slot not future","now":"2026-10-28T09:30:00+00:00","manual_fire":true,"job":{"next_run_at":"2026-10-28T09:30:00+00:00"}}
+{"func":"pending","out":null,"case":"no slot","now":"2026-10-28T09:00:00+00:00","manual_fire":true,"job":{}}
+{"func":"stamp","out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"case":"stamp claim restores slot","slot":"future","job":{"fire_claim":{},"next_run_at":"old","manual_run_restore_at":"future"}}
+{"func":"stamp","out":{"fire_claim":{"extra_slot":"future"},"next_run_at":"future"},"case":"stamp missing restore","slot":"future","job":{"fire_claim":{},"next_run_at":"old"}}
+{"func":"reschedule","out":{"manual_run_at":"delayed","next_run_at":"delayed","manual_run_restore_at":"future","manual_run_prompt":"go"},"case":"queued moves marker","at":"delayed","job":{"manual_run_at":"now","next_run_at":"now","manual_run_restore_at":"future","manual_run_prompt":"go"}}
+{"func":"reschedule","out":{"next_run_at":"delayed"},"case":"unqueued only next","at":"delayed","job":{"next_run_at":"old"}}

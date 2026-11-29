@@ -1,11 +1,11 @@
-{"func":"acquire","out":{"cancelled":false,"returned":"P0","closed":[]},"out":{"cancelled":false,"returned":"P0","closed":[]},"process":"P0","cancel":false}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["P1"]},"out":{"cancelled":true,"returned":null,"closed":["P1"]},"process":"P1","cancel":true}
-{"func":"acquire","out":{"cancelled":false,"returned":"worker-42","closed":[]},"out":{"cancelled":false,"returned":"worker-42","closed":[]},"process":"worker-42","cancel":false}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["worker-43"]},"out":{"cancelled":true,"returned":null,"closed":["worker-43"]},"process":"worker-43","cancel":true}
-{"func":"acquire","out":{"cancelled":false,"returned":"","closed":[]},"out":{"cancelled":false,"returned":"","closed":[]},"process":"","cancel":false}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":[""]},"out":{"cancelled":true,"returned":null,"closed":[""]},"process":"","cancel":true}
-{"func":"acquire","out":{"cancelled":false,"returned":null,"closed":[]},"out":{"cancelled":false,"returned":null,"closed":[]},"process":null,"cancel":false}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":[null]},"out":{"cancelled":true,"returned":null,"closed":[null]},"process":null,"cancel":true}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["proc/with/slashes"]},"out":{"cancelled":true,"returned":null,"closed":["proc/with/slashes"]},"process":"proc/with/slashes","cancel":true}
-{"func":"acquire","out":{"cancelled":false,"returned":"unicode-é","closed":[]},"out":{"cancelled":false,"returned":"unicode-é","closed":[]},"process":"unicode-é","cancel":false}
-{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["edge case value"]},"out":{"cancelled":true,"returned":null,"closed":["edge case value"]},"process":"edge case value","cancel":true}
+{"func":"acquire","out":{"cancelled":false,"returned":"P0","closed":[]},"process":"P0","cancel":false}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["P1"]},"process":"P1","cancel":true}
+{"func":"acquire","out":{"cancelled":false,"returned":"worker-42","closed":[]},"process":"worker-42","cancel":false}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["worker-43"]},"process":"worker-43","cancel":true}
+{"func":"acquire","out":{"cancelled":false,"returned":"","closed":[]},"process":"","cancel":false}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":[""]},"process":"","cancel":true}
+{"func":"acquire","out":{"cancelled":false,"returned":null,"closed":[]},"process":null,"cancel":false}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":[null]},"process":null,"cancel":true}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["proc/with/slashes"]},"process":"proc/with/slashes","cancel":true}
+{"func":"acquire","out":{"cancelled":false,"returned":"unicode-é","closed":[]},"process":"unicode-é","cancel":false}
+{"func":"acquire","out":{"cancelled":true,"returned":null,"closed":["edge case value"]},"process":"edge case value","cancel":true}

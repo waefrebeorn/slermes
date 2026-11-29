@@ -1,15 +1,15 @@
-{"func":"lower_key","out":"openai","out":"openai","name":"  OpenAI  "}
-{"func":"lower_key","out":"mixed","out":"mixed","name":"MiXeD"}
-{"func":"lower_key","out":"","out":"","name":""}
-{"func":"lower_key","out":"nous","out":"nous","name":"\tNoUS\n"}
-{"func":"exact_key","out":"  KeepCase  ","out":"  KeepCase  ","name":"  KeepCase  "}
-{"func":"exact_key","out":"","out":"","name":""}
-{"func":"configured","out":"openai","out":"openai","section":"tts","raw":"  openai  "}
-{"func":"configured","out":"fal","out":"fal","section":"tts","raw":" nous "}
-{"func":"configured","out":"fal","out":"fal","section":"tts","raw":"NOUS"}
-{"func":"configured","out":null,"out":null,"section":"tts","raw":"   "}
-{"func":"configured","out":null,"out":null,"section":"tts","raw":null}
-{"func":"configured","out":"custom-provider","out":"custom-provider","section":"stt","raw":"custom-provider"}
-{"func":"is_available_safe","out":true,"out":true,"available":true,"raises":false}
-{"func":"is_available_safe","out":false,"out":false,"available":false,"raises":false}
-{"func":"is_available_safe","out":false,"out":false,"available":true,"raises":true}
+{"func":"lower_key","out":"openai","name":"  OpenAI  "}
+{"func":"lower_key","out":"mixed","name":"MiXeD"}
+{"func":"lower_key","out":"","name":""}
+{"func":"lower_key","out":"nous","name":"\tNoUS\n"}
+{"func":"exact_key","out":"  KeepCase  ","name":"  KeepCase  "}
+{"func":"exact_key","out":"","name":""}
+{"func":"configured","out":"openai","section":"tts","raw":"  openai  "}
+{"func":"configured","out":"fal","section":"tts","raw":" nous "}
+{"func":"configured","out":"fal","section":"tts","raw":"NOUS"}
+{"func":"configured","out":null,"section":"tts","raw":"   "}
+{"func":"configured","out":null,"section":"tts","raw":null}
+{"func":"configured","out":"custom-provider","section":"stt","raw":"custom-provider"}
+{"func":"is_available_safe","out":true,"available":true,"raises":false}
+{"func":"is_available_safe","out":false,"available":false,"raises":false}
+{"func":"is_available_safe","out":false,"available":true,"raises":true}

@@ -6,5 +6,5 @@
 {"func":"payload","out":{"tool_id":"","name":"t","progress":-2,"total":10,"percent":-20,"message":"m"},"case":6,"name":"t","message":"m","kwargs":{"progress":-2,"total":10,"percent":-20}}
 {"func":"payload","out":{"tool_id":"","name":"","progress":2.5,"total":null,"percent":null,"message":"True"},"case":7,"name":false,"message":true,"kwargs":{"tool_call_id":false,"progress":2.5}}
 {"func":"payload","out":{"tool_id":"","name":"t","progress":0,"total":0,"percent":0,"message":null},"case":8,"name":"t","message":null,"kwargs":{"total":0,"percent":0}}
-{"func":"payload","out":{"tool_id":"","name":"t","progress":0.10000000000000001,"total":3,"percent":null,"message":"x"},"case":9,"name":"t","message":"x","kwargs":{"progress":0.10000000000000001,"total":3}}
+{"func":"payload","out":{"tool_id":"","name":"t","progress":0.1,"total":3,"percent":null,"message":"x"},"case":9,"name":"t","message":"x","kwargs":{"progress":0.1,"total":3}}
 {"func":"current","out":null,"case":10}

@@ -1,41 +1,41 @@
-{"func":"clean","out":"hello world","out":"hello world","case":"c1","value":"  hello world  "}
-{"func":"clean","out":"","out":"","case":"c2","value":""}
-{"func":"clean","out":"","out":"","case":"c3","value":null}
-{"func":"clean","out":"","out":"","case":"c4","value":0}
-{"func":"clean","out":"42","out":"42","case":"c5","value":42}
-{"func":"clean","out":"True","out":"True","case":"c6","value":true}
-{"func":"clean","out":"","out":"","case":"c7","value":false}
-{"func":"clean","out":"line","out":"line","case":"c8","value":" \t line\n "}
-{"func":"clean","out":"{'a': 1, 'b': [True, None]}","out":"{'a': 1, 'b': [True, None]}","case":"c9","value":{"a":1,"b":[true,null]}}
-{"func":"token_pair","out":["a","b"],"out":["a","b"],"case":"t1","tokens":{"access_token":" a ","refresh_token":" b "}}
-{"func":"token_pair","out":["","r"],"out":["","r"],"case":"t2","tokens":{"access_token":null,"refresh_token":"r"}}
-{"func":"token_pair","out":["",""],"out":["",""],"case":"t3","tokens":null}
-{"func":"token_pair","out":["",""],"out":["",""],"case":"t4","tokens":{"access_token":"","refresh_token":""}}
-{"func":"state_ok","out":true,"out":true,"case":"s1","state":{"tokens":{"access_token":"a","refresh_token":"r"}}}
-{"func":"state_ok","out":false,"out":false,"case":"s2","state":{"tokens":{"access_token":"a","refresh_token":""}}}
-{"func":"state_ok","out":false,"out":false,"case":"s3","state":null}
-{"func":"origin","out":true,"out":true,"case":"o1","host":"x.ai"}
-{"func":"origin","out":true,"out":true,"case":"o2","host":"foo.x.ai"}
-{"func":"origin","out":false,"out":false,"case":"o3","host":"evil.com"}
-{"func":"origin","out":false,"out":false,"case":"o4","host":"X.AI"}
-{"func":"origin","out":false,"out":false,"case":"o5","host":"x.ai.evil.com"}
-{"func":"url_problem","out":[null,"x.ai"],"out":[null,"x.ai"],"case":"u1","url":"https://x.ai/v1"}
-{"func":"url_problem","out":[null,"foo.x.ai"],"out":[null,"foo.x.ai"],"case":"u2","url":"HTTPS://foo.x.ai:8443/a"}
-{"func":"url_problem","out":["scheme","x.ai"],"out":["scheme","x.ai"],"case":"u3","url":"http://x.ai"}
-{"func":"url_problem","out":["host",""],"out":["host",""],"case":"u4","url":"https://"}
-{"func":"url_problem","out":["scheme",""],"out":["scheme",""],"case":"u5","url":"not a url"}
-{"func":"url_problem","out":["origin","evil.com"],"out":["origin","evil.com"],"case":"u6","url":"https://evil.com/x.ai"}
-{"func":"url_problem","out":[null,"x.ai"],"out":[null,"x.ai"],"case":"u7","url":"https://user:pass@x.ai/p"}
-{"func":"url_problem","out":["origin","x.ai."],"out":["origin","x.ai."],"case":"u8","url":"https://x.ai."}
-{"func":"jwt_exp","out":1999999999,"out":1999999999,"case":"j1","token":"hdr.eyJleHAiOjE5OTk5OTk5OTksInN1YiI6IngifQ.sig"}
-{"func":"jwt_exp","out":null,"out":null,"case":"j2","token":"not-a-jwt"}
-{"func":"jwt_exp","out":null,"out":null,"case":"j3","token":"a.b.c"}
-{"func":"jwt_exp","out":1234567890,"out":1234567890,"case":"j4","token":"hdr.eyJleHAiOjEyMzQ1Njc4OTAsInN1YiI6IngifQ.sig"}
-{"func":"tokens_from","out":{"access_token":"acc","refresh_token":"rot","id_token":"id","expires_in":3600,"token_type":"Bearer"},"out":{"access_token":"acc","refresh_token":"rot","id_token":"id","expires_in":3600,"token_type":"Bearer"},"case":"p1","payload":{"refresh_token":"  rot  ","id_token":" id ","expires_in":3600,"token_type":"  "},"access_token":"acc","fallback_refresh":"fallback"}
-{"func":"tokens_from","out":{"access_token":"acc2","refresh_token":"orig","id_token":"","expires_in":null,"token_type":"Mac"},"out":{"access_token":"acc2","refresh_token":"orig","id_token":"","expires_in":null,"token_type":"Mac"},"case":"p2","payload":{"refresh_token":"","id_token":null,"expires_in":null,"token_type":"Mac"},"access_token":"acc2","fallback_refresh":"orig"}
-{"func":"tokens_from","out":{"access_token":null,"refresh_token":"fb","id_token":"","expires_in":null,"token_type":"Bearer"},"out":{"access_token":null,"refresh_token":"fb","id_token":"","expires_in":null,"token_type":"Bearer"},"case":"p3","payload":{},"access_token":null,"fallback_refresh":"fb"}
-{"func":"validate_base","out":"https://x.ai/v1","out":"https://x.ai/v1","case":"v1","value":"https://x.ai/v1/","fallback":"https://api.x.ai/v1"}
-{"func":"validate_base","out":"https://api.x.ai/v1","out":"https://api.x.ai/v1","case":"v2","value":"http://x.ai","fallback":"https://api.x.ai/v1"}
-{"func":"validate_base","out":"https://api.x.ai/v1","out":"https://api.x.ai/v1","case":"v3","value":"   ","fallback":"https://api.x.ai/v1"}
-{"func":"validate_base","out":"https://api.x.ai/v1","out":"https://api.x.ai/v1","case":"v4","value":"https://evil.com","fallback":"https://api.x.ai/v1"}
-{"func":"validate_base","out":"https://api.x.ai/v1","out":"https://api.x.ai/v1","case":"v5","value":"https://api.x.ai/v1/","fallback":"https://fallback"}
+{"func":"clean","out":"hello world","case":"c1","value":"  hello world  "}
+{"func":"clean","out":"","case":"c2","value":""}
+{"func":"clean","out":"","case":"c3","value":null}
+{"func":"clean","out":"","case":"c4","value":0}
+{"func":"clean","out":"42","case":"c5","value":42}
+{"func":"clean","out":"True","case":"c6","value":true}
+{"func":"clean","out":"","case":"c7","value":false}
+{"func":"clean","out":"line","case":"c8","value":" \t line\n "}
+{"func":"clean","out":"{'a': 1, 'b': [True, None]}","case":"c9","value":{"a":1,"b":[true,null]}}
+{"func":"token_pair","out":["a","b"],"case":"t1","tokens":{"access_token":" a ","refresh_token":" b "}}
+{"func":"token_pair","out":["","r"],"case":"t2","tokens":{"access_token":null,"refresh_token":"r"}}
+{"func":"token_pair","out":["",""],"case":"t3","tokens":null}
+{"func":"token_pair","out":["",""],"case":"t4","tokens":{"access_token":"","refresh_token":""}}
+{"func":"state_ok","out":true,"case":"s1","state":{"tokens":{"access_token":"a","refresh_token":"r"}}}
+{"func":"state_ok","out":false,"case":"s2","state":{"tokens":{"access_token":"a","refresh_token":""}}}
+{"func":"state_ok","out":false,"case":"s3","state":null}
+{"func":"origin","out":true,"case":"o1","host":"x.ai"}
+{"func":"origin","out":true,"case":"o2","host":"foo.x.ai"}
+{"func":"origin","out":false,"case":"o3","host":"evil.com"}
+{"func":"origin","out":false,"case":"o4","host":"X.AI"}
+{"func":"origin","out":false,"case":"o5","host":"x.ai.evil.com"}
+{"func":"url_problem","out":[null,"x.ai"],"case":"u1","url":"https://x.ai/v1"}
+{"func":"url_problem","out":[null,"foo.x.ai"],"case":"u2","url":"HTTPS://foo.x.ai:8443/a"}
+{"func":"url_problem","out":["scheme","x.ai"],"case":"u3","url":"http://x.ai"}
+{"func":"url_problem","out":["host",""],"case":"u4","url":"https://"}
+{"func":"url_problem","out":["scheme",""],"case":"u5","url":"not a url"}
+{"func":"url_problem","out":["origin","evil.com"],"case":"u6","url":"https://evil.com/x.ai"}
+{"func":"url_problem","out":[null,"x.ai"],"case":"u7","url":"https://user:pass@x.ai/p"}
+{"func":"url_problem","out":["origin","x.ai."],"case":"u8","url":"https://x.ai."}
+{"func":"jwt_exp","out":1999999999,"case":"j1","token":"hdr.eyJleHAiOjE5OTk5OTk5OTksInN1YiI6IngifQ.sig"}
+{"func":"jwt_exp","out":null,"case":"j2","token":"not-a-jwt"}
+{"func":"jwt_exp","out":null,"case":"j3","token":"a.b.c"}
+{"func":"jwt_exp","out":1234567890,"case":"j4","token":"hdr.eyJleHAiOjEyMzQ1Njc4OTAsInN1YiI6IngifQ.sig"}
+{"func":"tokens_from","out":{"access_token":"acc","refresh_token":"rot","id_token":"id","expires_in":3600,"token_type":"Bearer"},"case":"p1","payload":{"refresh_token":"  rot  ","id_token":" id ","expires_in":3600,"token_type":"  "},"access_token":"acc","fallback_refresh":"fallback"}
+{"func":"tokens_from","out":{"access_token":"acc2","refresh_token":"orig","id_token":"","expires_in":null,"token_type":"Mac"},"case":"p2","payload":{"refresh_token":"","id_token":null,"expires_in":null,"token_type":"Mac"},"access_token":"acc2","fallback_refresh":"orig"}
+{"func":"tokens_from","out":{"access_token":null,"refresh_token":"fb","id_token":"","expires_in":null,"token_type":"Bearer"},"case":"p3","payload":{},"access_token":null,"fallback_refresh":"fb"}
+{"func":"validate_base","out":"https://x.ai/v1","case":"v1","value":"https://x.ai/v1/","fallback":"https://api.x.ai/v1"}
+{"func":"validate_base","out":"https://api.x.ai/v1","case":"v2","value":"http://x.ai","fallback":"https://api.x.ai/v1"}
+{"func":"validate_base","out":"https://api.x.ai/v1","case":"v3","value":"   ","fallback":"https://api.x.ai/v1"}
+{"func":"validate_base","out":"https://api.x.ai/v1","case":"v4","value":"https://evil.com","fallback":"https://api.x.ai/v1"}
+{"func":"validate_base","out":"https://api.x.ai/v1","case":"v5","value":"https://api.x.ai/v1/","fallback":"https://fallback"}

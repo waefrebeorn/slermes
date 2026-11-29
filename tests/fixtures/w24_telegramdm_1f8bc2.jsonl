@@ -1,34 +1,34 @@
-{"func":"private_chat","out":true,"out":true,"case":"telegramdm-private-int","chat_id":42}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-padded-negative","chat_id":"  -7 "}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-word","chat_id":"abc"}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-null","chat_id":null}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-empty","chat_id":""}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-zero","chat_id":0}
-{"func":"private_chat","out":true,"out":true,"case":"telegramdm-private-underscore","chat_id":"1_000"}
-{"func":"private_chat","out":false,"out":false,"case":"telegramdm-private-bool","chat_id":true}
-{"func":"private_chat","out":true,"out":true,"case":"telegramdm-private-big","chat_id":"99999999999999999999"}
-{"func":"private_chat","out":true,"out":true,"case":"telegramdm-private-plus","chat_id":"+9"}
-{"func":"topic_gone","out":true,"out":true,"case":"telegramdm-gone-thread-not-found","chat_id":42,"error":"Bad Request: message thread not found"}
-{"func":"topic_gone","out":true,"out":true,"case":"telegramdm-gone-topic-deleted-upper","chat_id":42,"error":"TOPIC_DELETED"}
-{"func":"topic_gone","out":false,"out":false,"case":"telegramdm-gone-rights","chat_id":42,"error":"Bad Request: not enough rights to send"}
-{"func":"topic_gone","out":false,"out":false,"case":"telegramdm-gone-group-topic-deleted","chat_id":-100123,"error":"topic_deleted"}
-{"func":"topic_gone","out":true,"out":true,"case":"telegramdm-gone-group-thread-not-found","chat_id":-100123,"error":"message thread not found"}
-{"func":"topic_gone","out":false,"out":false,"case":"telegramdm-gone-null-error","chat_id":42,"error":null}
-{"func":"topic_gone","out":false,"out":false,"case":"telegramdm-gone-empty-error","chat_id":42,"error":""}
-{"func":"topic_gone","out":true,"out":true,"case":"telegramdm-gone-dm-topic-id","chat_id":42,"error":"Bad Request: direct_messages_topic_id invalid"}
-{"func":"topic_gone","out":false,"out":false,"case":"telegramdm-gone-bool-error","chat_id":42,"error":true}
-{"func":"dead_topic_may_reroute","out":true,"out":true,"case":"telegramdm-reroute-null-metadata","chat_id":42,"metadata":null}
-{"func":"dead_topic_may_reroute","out":true,"out":true,"case":"telegramdm-reroute-empty-metadata","chat_id":42,"metadata":{}}
-{"func":"dead_topic_may_reroute","out":false,"out":false,"case":"telegramdm-reroute-created-true","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":true}}
-{"func":"dead_topic_may_reroute","out":true,"out":true,"case":"telegramdm-reroute-created-false","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":false}}
-{"func":"dead_topic_may_reroute","out":false,"out":false,"case":"telegramdm-reroute-group","chat_id":-100,"metadata":{}}
-{"func":"dead_topic_may_reroute","out":false,"out":false,"case":"telegramdm-reroute-not-private-flag","chat_id":"0","metadata":{"telegram_dm_topic_created_for_send":1}}
-{"func":"dead_topic_may_reroute","out":true,"out":true,"case":"telegramdm-reroute-empty-flag","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":""}}
-{"func":"dead_topic_may_reroute","out":true,"out":true,"case":"telegramdm-reroute-other-key","chat_id":42,"metadata":{"other":1}}
-{"func":"dead_topic_retry_kwargs","out":{"chat_id":42,"text":"hi"},"out":{"chat_id":42,"text":"hi"},"case":"telegramdm-retry-private","kwargs":{"chat_id":42,"message_thread_id":7,"reply_to_message_id":9,"text":"hi"}}
-{"func":"dead_topic_retry_kwargs","out":{"chat_id":-100,"reply_to_message_id":9,"text":"hi"},"out":{"chat_id":-100,"reply_to_message_id":9,"text":"hi"},"case":"telegramdm-retry-group","kwargs":{"chat_id":-100,"message_thread_id":7,"reply_to_message_id":9,"text":"hi"}}
-{"func":"dead_topic_retry_kwargs","out":{},"out":{},"case":"telegramdm-retry-empty","kwargs":{}}
-{"func":"dead_topic_retry_kwargs","out":{"chat_id":42},"out":{"chat_id":42},"case":"telegramdm-retry-null-anchor","kwargs":{"chat_id":42,"direct_messages_topic_id":3,"reply_to_message_id":null}}
-{"func":"dead_topic_retry_kwargs","out":{"chat_id":"42","again":true},"out":{"chat_id":"42","again":true},"case":"telegramdm-retry-str-chat","kwargs":{"chat_id":"42","message_thread_id":1,"again":true,"reply_to_message_id":2}}
-{"func":"dead_topic_retry_kwargs","out":{},"out":{},"case":"telegramdm-retry-no-chat","kwargs":{"message_thread_id":5}}
-{"func":"dead_topic_retry_kwargs","out":{"chat_id":"abc","reply_to_message_id":7,"n":0},"out":{"chat_id":"abc","reply_to_message_id":7,"n":0},"case":"telegramdm-retry-word-chat","kwargs":{"chat_id":"abc","message_thread_id":5,"reply_to_message_id":7,"n":0}}
+{"func":"private_chat","out":true,"case":"telegramdm-private-int","chat_id":42}
+{"func":"private_chat","out":false,"case":"telegramdm-private-padded-negative","chat_id":"  -7 "}
+{"func":"private_chat","out":false,"case":"telegramdm-private-word","chat_id":"abc"}
+{"func":"private_chat","out":false,"case":"telegramdm-private-null","chat_id":null}
+{"func":"private_chat","out":false,"case":"telegramdm-private-empty","chat_id":""}
+{"func":"private_chat","out":false,"case":"telegramdm-private-zero","chat_id":0}
+{"func":"private_chat","out":true,"case":"telegramdm-private-underscore","chat_id":"1_000"}
+{"func":"private_chat","out":false,"case":"telegramdm-private-bool","chat_id":true}
+{"func":"private_chat","out":true,"case":"telegramdm-private-big","chat_id":"99999999999999999999"}
+{"func":"private_chat","out":true,"case":"telegramdm-private-plus","chat_id":"+9"}
+{"func":"topic_gone","out":true,"case":"telegramdm-gone-thread-not-found","chat_id":42,"error":"Bad Request: message thread not found"}
+{"func":"topic_gone","out":true,"case":"telegramdm-gone-topic-deleted-upper","chat_id":42,"error":"TOPIC_DELETED"}
+{"func":"topic_gone","out":false,"case":"telegramdm-gone-rights","chat_id":42,"error":"Bad Request: not enough rights to send"}
+{"func":"topic_gone","out":false,"case":"telegramdm-gone-group-topic-deleted","chat_id":-100123,"error":"topic_deleted"}
+{"func":"topic_gone","out":true,"case":"telegramdm-gone-group-thread-not-found","chat_id":-100123,"error":"message thread not found"}
+{"func":"topic_gone","out":false,"case":"telegramdm-gone-null-error","chat_id":42,"error":null}
+{"func":"topic_gone","out":false,"case":"telegramdm-gone-empty-error","chat_id":42,"error":""}
+{"func":"topic_gone","out":true,"case":"telegramdm-gone-dm-topic-id","chat_id":42,"error":"Bad Request: direct_messages_topic_id invalid"}
+{"func":"topic_gone","out":false,"case":"telegramdm-gone-bool-error","chat_id":42,"error":true}
+{"func":"dead_topic_may_reroute","out":true,"case":"telegramdm-reroute-null-metadata","chat_id":42,"metadata":null}
+{"func":"dead_topic_may_reroute","out":true,"case":"telegramdm-reroute-empty-metadata","chat_id":42,"metadata":{}}
+{"func":"dead_topic_may_reroute","out":false,"case":"telegramdm-reroute-created-true","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":true}}
+{"func":"dead_topic_may_reroute","out":true,"case":"telegramdm-reroute-created-false","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":false}}
+{"func":"dead_topic_may_reroute","out":false,"case":"telegramdm-reroute-group","chat_id":-100,"metadata":{}}
+{"func":"dead_topic_may_reroute","out":false,"case":"telegramdm-reroute-not-private-flag","chat_id":"0","metadata":{"telegram_dm_topic_created_for_send":1}}
+{"func":"dead_topic_may_reroute","out":true,"case":"telegramdm-reroute-empty-flag","chat_id":42,"metadata":{"telegram_dm_topic_created_for_send":""}}
+{"func":"dead_topic_may_reroute","out":true,"case":"telegramdm-reroute-other-key","chat_id":42,"metadata":{"other":1}}
+{"func":"dead_topic_retry_kwargs","out":{"chat_id":42,"text":"hi"},"case":"telegramdm-retry-private","kwargs":{"chat_id":42,"message_thread_id":7,"reply_to_message_id":9,"text":"hi"}}
+{"func":"dead_topic_retry_kwargs","out":{"chat_id":-100,"reply_to_message_id":9,"text":"hi"},"case":"telegramdm-retry-group","kwargs":{"chat_id":-100,"message_thread_id":7,"reply_to_message_id":9,"text":"hi"}}
+{"func":"dead_topic_retry_kwargs","out":{},"case":"telegramdm-retry-empty","kwargs":{}}
+{"func":"dead_topic_retry_kwargs","out":{"chat_id":42},"case":"telegramdm-retry-null-anchor","kwargs":{"chat_id":42,"direct_messages_topic_id":3,"reply_to_message_id":null}}
+{"func":"dead_topic_retry_kwargs","out":{"chat_id":"42","again":true},"case":"telegramdm-retry-str-chat","kwargs":{"chat_id":"42","message_thread_id":1,"again":true,"reply_to_message_id":2}}
+{"func":"dead_topic_retry_kwargs","out":{},"case":"telegramdm-retry-no-chat","kwargs":{"message_thread_id":5}}
+{"func":"dead_topic_retry_kwargs","out":{"chat_id":"abc","reply_to_message_id":7,"n":0},"case":"telegramdm-retry-word-chat","kwargs":{"chat_id":"abc","message_thread_id":5,"reply_to_message_id":7,"n":0}}

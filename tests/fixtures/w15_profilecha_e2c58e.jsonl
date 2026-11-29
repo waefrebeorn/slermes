@@ -1,29 +1,29 @@
-{"func":"prefixes","out":["TELEGRAM_"],"out":["TELEGRAM_"],"pid":"telegram","case":"canonical only"}
-{"func":"prefixes","out":["MY_BOT_"],"out":["MY_BOT_"],"pid":"my-bot","case":"dash to underscore uppercase"}
-{"func":"prefixes","out":["EMAIL_","EMAIL_"],"out":["EMAIL_","EMAIL_"],"pid":"email","case":"email alias"}
-{"func":"prefixes","out":["QQBOT_","QQ_"],"out":["QQBOT_","QQ_"],"pid":"qqbot","case":"qqbot alias"}
-{"func":"prefixes","out":["RELAY_","GATEWAY_RELAY_"],"out":["RELAY_","GATEWAY_RELAY_"],"pid":"relay","case":"relay alias"}
-{"func":"prefixes","out":["SMS_","TWILIO_"],"out":["SMS_","TWILIO_"],"pid":"sms","case":"sms alias"}
-{"func":"prefixes","out":["WEDCOM_"],"out":["WEDCOM_"],"pid":"wedcom","case":"unknown no alias"}
-{"func":"env_key","out":"TELEGRAM_BOT_TOKEN","out":"TELEGRAM_BOT_TOKEN","line":"TELEGRAM_BOT_TOKEN=abc","case":"plain assignment"}
-{"func":"env_key","out":"FOO_BAR","out":"FOO_BAR","line":"  export   FOO_BAR = value","case":"export with spaces"}
-{"func":"env_key","out":null,"out":null,"line":"# comment","case":"comment"}
-{"func":"env_key","out":null,"out":null,"line":"","case":"empty"}
-{"func":"env_key","out":null,"out":null,"line":"9BAD=x","case":"invalid first char"}
-{"func":"env_key","out":"export","out":"export","line":"export=X","case":"export without whitespace"}
-{"func":"env_key","out":null,"out":null,"line":"GOOD-KEY=1","case":"dash stops key then no equals"}
-{"func":"env_key","out":"_leading","out":"_leading","line":"  _leading=1","case":"leading underscore"}
-{"func":"explicit_enabled","out":true,"out":true,"raw":{"platforms":{"telegram":{"enabled":true}}},"pid":"telegram","case":"top-level enabled"}
-{"func":"explicit_enabled","out":false,"out":false,"raw":{"gateway":{"platforms":{"sms":{"enabled":false}}}},"pid":"sms","case":"gateway nesting disabled"}
-{"func":"explicit_enabled","out":true,"out":true,"raw":{"platforms":{"telegram":{"enabled":true}},"gateway":{"platforms":{"telegram":{"enabled":false}}}},"pid":"telegram","case":"top-level wins"}
-{"func":"explicit_enabled","out":null,"out":null,"raw":{"platforms":{"telegram":{}}},"pid":"telegram","case":"block without enabled"}
-{"func":"explicit_enabled","out":null,"out":null,"raw":{},"pid":"telegram","case":"empty raw"}
-{"func":"config_paths","out":[["platforms"],["gateway","platforms"],["multiplex_profiles"],["gateway","profile_routes"],["telegram"]],"out":[["platforms"],["gateway","platforms"],["multiplex_profiles"],["gateway","profile_routes"],["telegram"]],"raw":{"platforms":{},"gateway":{"platforms":{},"profile_routes":{}},"telegram":{},"multiplex_profiles":1},"platforms":["telegram","sms"],"case":"many paths"}
-{"func":"config_paths","out":[],"out":[],"raw":{},"platforms":[],"case":"empty raw and platforms"}
-{"func":"config_paths","out":[["gateway","telegram"],["sms"]],"out":[["gateway","telegram"],["sms"]],"raw":{"gateway":{"telegram":{}},"sms":{}},"platforms":["telegram","sms","email"],"case":"gateway and top-level platform"}
-{"func":"warning","out":"⚠ Profile 'clone1' shares its telegram, sms credential with default: the bot can only belong to one profile. Give 'clone1' its own bot (hermes -p clone1 setup, or the dashboard Messaging page) or remove the token from 'clone1'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","out":"⚠ Profile 'clone1' shares its telegram, sms credential with default: the bot can only belong to one profile. Give 'clone1' its own bot (hermes -p clone1 setup, or the dashboard Messaging page) or remove the token from 'clone1'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"clone1","platforms":["telegram","sms"],"case":"two platforms default source"}
-{"func":"warning","out":"⚠ Profile 'beta' shares its email credential with default: the bot can only belong to one profile. Give 'beta' its own bot (hermes -p beta setup, or the dashboard Messaging page) or remove the token from 'beta'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","out":"⚠ Profile 'beta' shares its email credential with default: the bot can only belong to one profile. Give 'beta' its own bot (hermes -p beta setup, or the dashboard Messaging page) or remove the token from 'beta'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"beta","platforms":["email"],"source":"default","case":"one platform explicit source"}
-{"func":"warning","out":"⚠ Profile 'p' shares its  credential with default: the bot can only belong to one profile. Give 'p' its own bot (hermes -p p setup, or the dashboard Messaging page) or remove the token from 'p'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","out":"⚠ Profile 'p' shares its  credential with default: the bot can only belong to one profile. Give 'p' its own bot (hermes -p p setup, or the dashboard Messaging page) or remove the token from 'p'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"p","platforms":[],"case":"no platforms"}
-{"func":"notice","out":["Messaging channels were NOT cloned (telegram, sms): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p clone1 setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create clone1 --clone --clone-channels"],"out":["Messaging channels were NOT cloned (telegram, sms): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p clone1 setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create clone1 --clone --clone-channels"],"profile":"clone1","platforms":["telegram","sms"],"case":"two platforms notice"}
-{"func":"notice","out":["Messaging channels were NOT cloned (email): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p beta setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create beta --clone-channels --clone-channels"],"out":["Messaging channels were NOT cloned (email): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p beta setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create beta --clone-channels --clone-channels"],"profile":"beta","platforms":["email"],"clone_flag":"--clone-channels","case":"custom clone flag"}
-{"func":"notice","out":[],"out":[],"profile":"p","platforms":[],"case":"empty platforms no notice"}
+{"func":"prefixes","out":["TELEGRAM_"],"pid":"telegram","case":"canonical only"}
+{"func":"prefixes","out":["MY_BOT_"],"pid":"my-bot","case":"dash to underscore uppercase"}
+{"func":"prefixes","out":["EMAIL_","EMAIL_"],"pid":"email","case":"email alias"}
+{"func":"prefixes","out":["QQBOT_","QQ_"],"pid":"qqbot","case":"qqbot alias"}
+{"func":"prefixes","out":["RELAY_","GATEWAY_RELAY_"],"pid":"relay","case":"relay alias"}
+{"func":"prefixes","out":["SMS_","TWILIO_"],"pid":"sms","case":"sms alias"}
+{"func":"prefixes","out":["WEDCOM_"],"pid":"wedcom","case":"unknown no alias"}
+{"func":"env_key","out":"TELEGRAM_BOT_TOKEN","line":"TELEGRAM_BOT_TOKEN=abc","case":"plain assignment"}
+{"func":"env_key","out":"FOO_BAR","line":"  export   FOO_BAR = value","case":"export with spaces"}
+{"func":"env_key","out":null,"line":"# comment","case":"comment"}
+{"func":"env_key","out":null,"line":"","case":"empty"}
+{"func":"env_key","out":null,"line":"9BAD=x","case":"invalid first char"}
+{"func":"env_key","out":"export","line":"export=X","case":"export without whitespace"}
+{"func":"env_key","out":null,"line":"GOOD-KEY=1","case":"dash stops key then no equals"}
+{"func":"env_key","out":"_leading","line":"  _leading=1","case":"leading underscore"}
+{"func":"explicit_enabled","out":true,"raw":{"platforms":{"telegram":{"enabled":true}}},"pid":"telegram","case":"top-level enabled"}
+{"func":"explicit_enabled","out":false,"raw":{"gateway":{"platforms":{"sms":{"enabled":false}}}},"pid":"sms","case":"gateway nesting disabled"}
+{"func":"explicit_enabled","out":true,"raw":{"platforms":{"telegram":{"enabled":true}},"gateway":{"platforms":{"telegram":{"enabled":false}}}},"pid":"telegram","case":"top-level wins"}
+{"func":"explicit_enabled","out":null,"raw":{"platforms":{"telegram":{}}},"pid":"telegram","case":"block without enabled"}
+{"func":"explicit_enabled","out":null,"raw":{},"pid":"telegram","case":"empty raw"}
+{"func":"config_paths","out":[["platforms"],["gateway","platforms"],["multiplex_profiles"],["gateway","profile_routes"],["telegram"]],"raw":{"platforms":{},"gateway":{"platforms":{},"profile_routes":{}},"telegram":{},"multiplex_profiles":1},"platforms":["telegram","sms"],"case":"many paths"}
+{"func":"config_paths","out":[],"raw":{},"platforms":[],"case":"empty raw and platforms"}
+{"func":"config_paths","out":[["gateway","telegram"],["sms"]],"raw":{"gateway":{"telegram":{}},"sms":{}},"platforms":["telegram","sms","email"],"case":"gateway and top-level platform"}
+{"func":"warning","out":"⚠ Profile 'clone1' shares its telegram, sms credential with default: the bot can only belong to one profile. Give 'clone1' its own bot (hermes -p clone1 setup, or the dashboard Messaging page) or remove the token from 'clone1'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"clone1","platforms":["telegram","sms"],"case":"two platforms default source"}
+{"func":"warning","out":"⚠ Profile 'beta' shares its email credential with default: the bot can only belong to one profile. Give 'beta' its own bot (hermes -p beta setup, or the dashboard Messaging page) or remove the token from 'beta'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"beta","platforms":["email"],"source":"default","case":"one platform explicit source"}
+{"func":"warning","out":"⚠ Profile 'p' shares its  credential with default: the bot can only belong to one profile. Give 'p' its own bot (hermes -p p setup, or the dashboard Messaging page) or remove the token from 'p'; a multiplexed gateway parks the duplicate and `hermes gateway migrate --multiplex` refuses until it is gone.","profile":"p","platforms":[],"case":"no platforms"}
+{"func":"notice","out":["Messaging channels were NOT cloned (telegram, sms): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p clone1 setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create clone1 --clone --clone-channels"],"profile":"clone1","platforms":["telegram","sms"],"case":"two platforms notice"}
+{"func":"notice","out":["Messaging channels were NOT cloned (email): a copied bot token or allowlist would make two gateways fight over one bot.","  Configure this profile's own bots:  hermes -p beta setup   (or the dashboard Messaging page)","  To copy the source's channels anyway:  hermes profile create beta --clone-channels --clone-channels"],"profile":"beta","platforms":["email"],"clone_flag":"--clone-channels","case":"custom clone flag"}
+{"func":"notice","out":[],"profile":"p","platforms":[],"case":"empty platforms no notice"}

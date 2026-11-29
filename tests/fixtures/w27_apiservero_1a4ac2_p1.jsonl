@@ -1,43 +1,43 @@
-{"func":"result_flags","out":[true,false,false,null],"out":[true,false,false,null],"case":"clean-completion","result":{"completed":true,"partial":false,"failed":false}}
-{"func":"result_flags","out":[false,false,false,null],"out":[false,false,false,null],"case":"interrupted-beats-completed","result":{"completed":true,"interrupted":true}}
-{"func":"result_flags","out":[true,false,false,null],"out":[true,false,false,null],"case":"not-a-dict","result":"oops"}
-{"func":"result_flags","out":[false,false,false,"connection reset"],"out":[false,false,false,"connection reset"],"case":"error-text","result":{"completed":false,"error":"connection reset"}}
-{"func":"result_flags","out":[true,false,false,null],"out":[true,false,false,null],"case":"completed-defaults-true","result":{"final_response":"hi"}}
-{"func":"result_flags","out":[false,true,true,{"code":"agent_error","message":"boom"}],"out":[false,true,true,{"code":"agent_error","message":"boom"}],"case":"error-object-passthrough","result":{"completed":false,"partial":true,"failed":true,"error":{"code":"agent_error","message":"boom"}}}
-{"func":"result_flags","out":[true,true,false,null],"out":[true,true,false,null],"case":"partial-only","result":{"completed":true,"partial":true}}
-{"func":"budget_exhausted","out":true,"out":true,"case":"budget-exhausted","result":{"turn_exit_reason":"budget_exhausted(12)"}}
-{"func":"budget_exhausted","out":true,"out":true,"case":"max-iterations","result":{"turn_exit_reason":"max_iterations_reached(40)"}}
-{"func":"budget_exhausted","out":false,"out":false,"case":"user-cancelled","result":{"turn_exit_reason":"user_cancelled"}}
-{"func":"budget_exhausted","out":false,"out":false,"case":"absent","result":{}}
-{"func":"budget_exhausted","out":false,"out":false,"case":"non-string-reason","result":{"turn_exit_reason":7}}
-{"func":"budget_exhausted","out":false,"out":false,"case":"not-a-dict","result":3}
-{"func":"budget_exhausted","out":false,"out":false,"case":"prefix-inside-word","result":{"turn_exit_reason":"not_budget_exhausted"}}
-{"func":"finish_reason","out":"stop","out":"stop","case":"stop","completed":true,"is_partial":false,"is_failed":false,"err_msg":null}
-{"func":"finish_reason","out":"length","out":"length","case":"partial-truncated","completed":true,"is_partial":true,"is_failed":false,"err_msg":"output truncated at 4096 tokens"}
-{"func":"finish_reason","out":"length","out":"length","case":"partial-TRUNCATED-case-insensitive","completed":false,"is_partial":true,"is_failed":false,"err_msg":"TRUNCATED by provider"}
-{"func":"finish_reason","out":"error","out":"error","case":"agent-error-present","completed":true,"is_partial":false,"is_failed":false,"err_msg":null,"agent_error":"RuntimeError: x"}
-{"func":"finish_reason","out":"error","out":"error","case":"failed-no-error-text","completed":true,"is_partial":false,"is_failed":true,"err_msg":null}
-{"func":"finish_reason","out":"error","out":"error","case":"incomplete-with-error","completed":false,"is_partial":false,"is_failed":false,"err_msg":"guardrail halt"}
-{"func":"finish_reason","out":"length","out":"length","case":"budget-length","completed":true,"is_partial":false,"is_failed":false,"err_msg":null,"budget_exhausted":true}
-{"func":"finish_reason","out":"cancelled","out":"cancelled","case":"cancelled","completed":false,"is_partial":false,"is_failed":false,"err_msg":null}
-{"func":"finish_reason","out":"error","out":"error","case":"partial-non-truncation-error","completed":false,"is_partial":true,"is_failed":false,"err_msg":"tool crashed"}
-{"func":"finish_reason","out":"cancelled","out":"cancelled","case":"empty-error-text-is-falsy","completed":false,"is_partial":true,"is_failed":false,"err_msg":""}
-{"func":"response_status","out":"cancelled","out":"cancelled","case":"interrupted","result":{"interrupted":true,"failed":true}}
-{"func":"response_status","out":"failed","out":"failed","case":"failed-flag","result":{"failed":true}}
-{"func":"response_status","out":"failed","out":"failed","case":"error-only","result":{"error":"boom"}}
-{"func":"response_status","out":"incomplete","out":"incomplete","case":"incomplete","result":{"completed":false}}
-{"func":"response_status","out":"completed","out":"completed","case":"completed","result":{"completed":true}}
-{"func":"response_status","out":"completed","out":"completed","case":"completed-truthy-string","result":{"completed":"yes"}}
-{"func":"response_status","out":"completed","out":"completed","case":"empty-result","result":{}}
-{"func":"hermes_extras","out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"iteration_budget_exhausted"},"out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"iteration_budget_exhausted"},"case":"budget-length","completed":true,"is_partial":true,"is_failed":false,"err_msg":"truncated","finish_reason":"length","budget_exhausted":true}
-{"func":"hermes_extras","out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"output_truncated"},"out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"output_truncated"},"case":"length-not-budget","completed":true,"is_partial":true,"is_failed":false,"err_msg":"truncated","finish_reason":"length"}
-{"func":"hermes_extras","out":{"completed":true,"partial":false,"failed":false,"error":"","error_code":"agent_error"},"out":{"completed":true,"partial":false,"failed":false,"error":"","error_code":"agent_error"},"case":"stop-clean","completed":true,"is_partial":false,"is_failed":false,"err_msg":"","finish_reason":"stop"}
-{"func":"hermes_extras","out":{"completed":false,"partial":false,"failed":true,"error":null,"error_code":"agent_error"},"out":{"completed":false,"partial":false,"failed":true,"error":null,"error_code":"agent_error"},"case":"error-null","completed":false,"is_partial":false,"is_failed":true,"err_msg":null,"finish_reason":"error"}
-{"func":"settled","out":true,"out":true,"case":"carries-response","record":{"response":{"id":"resp_1"}}}
-{"func":"settled","out":false,"out":false,"case":"claim-without-response","record":{"fingerprint":"abc"}}
-{"func":"settled","out":false,"out":false,"case":"null-response","record":{"response":null}}
-{"func":"settled","out":false,"out":false,"case":"no-record","record":null}
-{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"without-truncation","body":{"input":"hi","model":"m"}}
-{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools","truncation"],"out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools","truncation"],"case":"with-truncation","body":{"input":"hi","truncation":"auto"}}
-{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"null-truncation","body":{"input":"hi","truncation":null}}
-{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"no-body"}
+{"func":"result_flags","out":[true,false,false,null],"case":"clean-completion","result":{"completed":true,"partial":false,"failed":false}}
+{"func":"result_flags","out":[false,false,false,null],"case":"interrupted-beats-completed","result":{"completed":true,"interrupted":true}}
+{"func":"result_flags","out":[true,false,false,null],"case":"not-a-dict","result":"oops"}
+{"func":"result_flags","out":[false,false,false,"connection reset"],"case":"error-text","result":{"completed":false,"error":"connection reset"}}
+{"func":"result_flags","out":[true,false,false,null],"case":"completed-defaults-true","result":{"final_response":"hi"}}
+{"func":"result_flags","out":[false,true,true,{"code":"agent_error","message":"boom"}],"case":"error-object-passthrough","result":{"completed":false,"partial":true,"failed":true,"error":{"code":"agent_error","message":"boom"}}}
+{"func":"result_flags","out":[true,true,false,null],"case":"partial-only","result":{"completed":true,"partial":true}}
+{"func":"budget_exhausted","out":true,"case":"budget-exhausted","result":{"turn_exit_reason":"budget_exhausted(12)"}}
+{"func":"budget_exhausted","out":true,"case":"max-iterations","result":{"turn_exit_reason":"max_iterations_reached(40)"}}
+{"func":"budget_exhausted","out":false,"case":"user-cancelled","result":{"turn_exit_reason":"user_cancelled"}}
+{"func":"budget_exhausted","out":false,"case":"absent","result":{}}
+{"func":"budget_exhausted","out":false,"case":"non-string-reason","result":{"turn_exit_reason":7}}
+{"func":"budget_exhausted","out":false,"case":"not-a-dict","result":3}
+{"func":"budget_exhausted","out":false,"case":"prefix-inside-word","result":{"turn_exit_reason":"not_budget_exhausted"}}
+{"func":"finish_reason","out":"stop","case":"stop","completed":true,"is_partial":false,"is_failed":false,"err_msg":null}
+{"func":"finish_reason","out":"length","case":"partial-truncated","completed":true,"is_partial":true,"is_failed":false,"err_msg":"output truncated at 4096 tokens"}
+{"func":"finish_reason","out":"length","case":"partial-TRUNCATED-case-insensitive","completed":false,"is_partial":true,"is_failed":false,"err_msg":"TRUNCATED by provider"}
+{"func":"finish_reason","out":"error","case":"agent-error-present","completed":true,"is_partial":false,"is_failed":false,"err_msg":null,"agent_error":"RuntimeError: x"}
+{"func":"finish_reason","out":"error","case":"failed-no-error-text","completed":true,"is_partial":false,"is_failed":true,"err_msg":null}
+{"func":"finish_reason","out":"error","case":"incomplete-with-error","completed":false,"is_partial":false,"is_failed":false,"err_msg":"guardrail halt"}
+{"func":"finish_reason","out":"length","case":"budget-length","completed":true,"is_partial":false,"is_failed":false,"err_msg":null,"budget_exhausted":true}
+{"func":"finish_reason","out":"cancelled","case":"cancelled","completed":false,"is_partial":false,"is_failed":false,"err_msg":null}
+{"func":"finish_reason","out":"error","case":"partial-non-truncation-error","completed":false,"is_partial":true,"is_failed":false,"err_msg":"tool crashed"}
+{"func":"finish_reason","out":"cancelled","case":"empty-error-text-is-falsy","completed":false,"is_partial":true,"is_failed":false,"err_msg":""}
+{"func":"response_status","out":"cancelled","case":"interrupted","result":{"interrupted":true,"failed":true}}
+{"func":"response_status","out":"failed","case":"failed-flag","result":{"failed":true}}
+{"func":"response_status","out":"failed","case":"error-only","result":{"error":"boom"}}
+{"func":"response_status","out":"incomplete","case":"incomplete","result":{"completed":false}}
+{"func":"response_status","out":"completed","case":"completed","result":{"completed":true}}
+{"func":"response_status","out":"completed","case":"completed-truthy-string","result":{"completed":"yes"}}
+{"func":"response_status","out":"completed","case":"empty-result","result":{}}
+{"func":"hermes_extras","out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"iteration_budget_exhausted"},"case":"budget-length","completed":true,"is_partial":true,"is_failed":false,"err_msg":"truncated","finish_reason":"length","budget_exhausted":true}
+{"func":"hermes_extras","out":{"completed":true,"partial":true,"failed":false,"error":"truncated","error_code":"output_truncated"},"case":"length-not-budget","completed":true,"is_partial":true,"is_failed":false,"err_msg":"truncated","finish_reason":"length"}
+{"func":"hermes_extras","out":{"completed":true,"partial":false,"failed":false,"error":"","error_code":"agent_error"},"case":"stop-clean","completed":true,"is_partial":false,"is_failed":false,"err_msg":"","finish_reason":"stop"}
+{"func":"hermes_extras","out":{"completed":false,"partial":false,"failed":true,"error":null,"error_code":"agent_error"},"case":"error-null","completed":false,"is_partial":false,"is_failed":true,"err_msg":null,"finish_reason":"error"}
+{"func":"settled","out":true,"case":"carries-response","record":{"response":{"id":"resp_1"}}}
+{"func":"settled","out":false,"case":"claim-without-response","record":{"fingerprint":"abc"}}
+{"func":"settled","out":false,"case":"null-response","record":{"response":null}}
+{"func":"settled","out":false,"case":"no-record","record":null}
+{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"without-truncation","body":{"input":"hi","model":"m"}}
+{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools","truncation"],"case":"with-truncation","body":{"input":"hi","truncation":"auto"}}
+{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"null-truncation","body":{"input":"hi","truncation":null}}
+{"func":"fingerprint_keys","out":["input","instructions","previous_response_id","conversation","conversation_history","model","provider","model_options","tools"],"case":"no-body"}

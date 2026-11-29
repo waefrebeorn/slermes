@@ -1,19 +1,19 @@
-{"func":"encode","out":"openai:gpt-4","out":"openai:gpt-4","provider":"OpenAI","model":" gpt-4 "}
-{"func":"encode","out":"model","out":"model","provider":"","model":"model"}
-{"func":"encode","out":"m","out":"m","provider":"  ","model":"  m  "}
-{"func":"encode","out":"provider:x:m:v1","out":"provider:x:m:v1","provider":"Provider:X","model":"m:v1"}
-{"func":"encode","out":"","out":"","provider":"p","model":""}
-{"func":"semantic","out":"ollama","out":"ollama","provider_id":"OLLAMA","normalized":"x"}
-{"func":"semantic","out":"ollama","out":"ollama","provider_id":" custom:ollama ","normalized":"x"}
-{"func":"semantic","out":"custom:foo","out":"custom:foo","provider_id":"CUSTOM:Foo","normalized":"x"}
-{"func":"semantic","out":"openai","out":"openai","provider_id":"openrouter","normalized":"openai"}
-{"func":"semantic","out":"norm","out":"norm","provider_id":"","normalized":"norm"}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"openrouter","candidates":["openrouter"],"norm_map":{}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"custom:foo","candidates":["custom:foo"],"norm_map":{}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"ollama","candidates":["custom:ollama"],"norm_map":{}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"custom","candidates":["custom"],"norm_map":{}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"custom:foo","candidates":["foo"],"norm_map":{"custom:foo":"custom"}}
-{"func":"empty_applies","out":false,"out":false,"provider_id":"x","candidates":[],"norm_map":{}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"x","candidates":["y"],"norm_map":{"x":"z","y":"z"}}
-{"func":"empty_applies","out":true,"out":true,"provider_id":"CUSTOM:Bar  ","candidates":["custom:bar"],"norm_map":{"custom:bar":"custom"}}
-{"func":"empty_applies","out":false,"out":false,"provider_id":"anthropic","candidates":["openai"],"norm_map":{}}
+{"func":"encode","out":"openai:gpt-4","provider":"OpenAI","model":" gpt-4 "}
+{"func":"encode","out":"model","provider":"","model":"model"}
+{"func":"encode","out":"m","provider":"  ","model":"  m  "}
+{"func":"encode","out":"provider:x:m:v1","provider":"Provider:X","model":"m:v1"}
+{"func":"encode","out":"","provider":"p","model":""}
+{"func":"semantic","out":"ollama","provider_id":"OLLAMA","normalized":"x"}
+{"func":"semantic","out":"ollama","provider_id":" custom:ollama ","normalized":"x"}
+{"func":"semantic","out":"custom:foo","provider_id":"CUSTOM:Foo","normalized":"x"}
+{"func":"semantic","out":"openai","provider_id":"openrouter","normalized":"openai"}
+{"func":"semantic","out":"norm","provider_id":"","normalized":"norm"}
+{"func":"empty_applies","out":true,"provider_id":"openrouter","candidates":["openrouter"],"norm_map":{}}
+{"func":"empty_applies","out":true,"provider_id":"custom:foo","candidates":["custom:foo"],"norm_map":{}}
+{"func":"empty_applies","out":true,"provider_id":"ollama","candidates":["custom:ollama"],"norm_map":{}}
+{"func":"empty_applies","out":true,"provider_id":"custom","candidates":["custom"],"norm_map":{}}
+{"func":"empty_applies","out":true,"provider_id":"custom:foo","candidates":["foo"],"norm_map":{"custom:foo":"custom"}}
+{"func":"empty_applies","out":false,"provider_id":"x","candidates":[],"norm_map":{}}
+{"func":"empty_applies","out":true,"provider_id":"x","candidates":["y"],"norm_map":{"x":"z","y":"z"}}
+{"func":"empty_applies","out":true,"provider_id":"CUSTOM:Bar  ","candidates":["custom:bar"],"norm_map":{"custom:bar":"custom"}}
+{"func":"empty_applies","out":false,"provider_id":"anthropic","candidates":["openai"],"norm_map":{}}

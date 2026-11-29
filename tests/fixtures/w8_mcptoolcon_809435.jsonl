@@ -1,14 +1,14 @@
-{"func":"pathext_suffixes","out":[".PY",".EXE"],"out":[".PY",".EXE"],"env":{"PATHEXT":".PY;.EXE"},"windows":true}
-{"func":"pathext_suffixes","out":[".X"],"out":[".X"],"env":{"pathext":".X"},"windows":true}
-{"func":"pathext_suffixes","out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"env":{},"windows":true}
-{"func":"pathext_suffixes","out":[""],"out":[""],"env":{},"windows":false}
-{"func":"pathext_suffixes","out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"env":{"PATH":"/a"},"windows":true}
-{"func":"warn_hidden_whitespace","out":["a"],"out":["a"],"name":"s","config":{"a":" x ","b":"y","nested":{"q":"z\\n"}}}
-{"func":"warn_hidden_whitespace","out":["list[0]"],"out":["list[0]"],"name":"s","config":{"list":[" ok ","bad"]}}
-{"func":"warn_hidden_whitespace","out":[],"out":[],"name":"s","config":{"a":"ok"}}
-{"func":"warn_hidden_whitespace","out":[],"out":[],"name":"s","config":{}}
-{"func":"require_rendered_remote","out":{"ok":{"url":"http://x"}},"out":{"ok":{"url":"http://x"}},"name":"s","cfg":{"url":"http://x"}}
-{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${TOKEN} in url/headers is not set in this profile's .env or secret source"},"out":{"error":"MCP server 's': ${TOKEN} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x/${TOKEN}"}}
-{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${K} in url/headers is not set in this profile's .env or secret source"},"out":{"error":"MCP server 's': ${K} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x","headers":{"A":"${K}"}}}
-{"func":"require_rendered_remote","out":{"ok":{"command":"x"}},"out":{"ok":{"command":"x"}},"name":"s","cfg":{"command":"x"}}
-{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${A}, ${B} in url/headers is not set in this profile's .env or secret source"},"out":{"error":"MCP server 's': ${A}, ${B} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x/${A}/${B}"}}
+{"func":"pathext_suffixes","out":[".PY",".EXE"],"env":{"PATHEXT":".PY;.EXE"},"windows":true}
+{"func":"pathext_suffixes","out":[".X"],"env":{"pathext":".X"},"windows":true}
+{"func":"pathext_suffixes","out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"env":{},"windows":true}
+{"func":"pathext_suffixes","out":[""],"env":{},"windows":false}
+{"func":"pathext_suffixes","out":[".COM",".EXE",".BAT",".CMD",".VBS",".VBE",".JS",".JSE",".WSF",".WSH",".MSC"],"env":{"PATH":"/a"},"windows":true}
+{"func":"warn_hidden_whitespace","out":["a"],"name":"s","config":{"a":" x ","b":"y","nested":{"q":"z\\n"}}}
+{"func":"warn_hidden_whitespace","out":["list[0]"],"name":"s","config":{"list":[" ok ","bad"]}}
+{"func":"warn_hidden_whitespace","out":[],"name":"s","config":{"a":"ok"}}
+{"func":"warn_hidden_whitespace","out":[],"name":"s","config":{}}
+{"func":"require_rendered_remote","out":{"ok":{"url":"http://x"}},"name":"s","cfg":{"url":"http://x"}}
+{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${TOKEN} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x/${TOKEN}"}}
+{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${K} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x","headers":{"A":"${K}"}}}
+{"func":"require_rendered_remote","out":{"ok":{"command":"x"}},"name":"s","cfg":{"command":"x"}}
+{"func":"require_rendered_remote","out":{"error":"MCP server 's': ${A}, ${B} in url/headers is not set in this profile's .env or secret source"},"name":"s","cfg":{"url":"http://x/${A}/${B}"}}

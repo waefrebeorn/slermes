@@ -24,10 +24,12 @@ static void seed_file(const char *path, const char *hex) {
     fclose(f);
 }
 int main(void) {
-    char line[32768];
+    char *line = NULL;
+    size_t line_cap = 0;
     setvbuf(stdout, NULL, _IOFBF, 1u << 20);
-    while (fgets(line, sizeof(line), stdin)) {
+    while (getline(&line, &line_cap, stdin) > 0) {
         if (!strchr(line, '{')) continue;
+        { size_t _l = strlen(line); if (_l && line[_l-1] == '\n') line[_l-1] = 0; }
         json_t *in = json_parse(line, NULL);
         if (!in) continue;
         const char *func = json_get_str(in, "func", "");
@@ -55,5 +57,6 @@ int main(void) {
         json_free(out);
         json_free(in);
     }
+    free(line);
     return 0;
 }

@@ -1,15 +1,15 @@
-{"func":"bundled_skill_for_install","out":"find-skills","out":"find-skills","identifier":"find-skills","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"find-skills","out":"find-skills","identifier":"  /find-skills/  ","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"find-skills","out":"find-skills","identifier":"NousResearch/hermes-agent/skills/cat/find-skills","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"find-skills","out":"find-skills","identifier":"skills-sh/nousresearch/hermes-agent/find-skills","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"NousResearch/hermes-agent/skills/cat/nope","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"other/repo/skills/x/find-skills","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"FIND-SKILLS","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"pdf","out":"pdf","identifier":"pdf","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"./brainstorming","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"/","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"a/b/find-skills","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"pdf","out":"pdf","identifier":"NOUSRESEARCH/HERMES-AGENT/SKILLS/x/pdf","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":"brainstorming","out":"brainstorming","identifier":"skills-sh/NousResearch/hermes-agent/brainstorming","bundled":["find-skills","pdf","brainstorming"]}
-{"func":"bundled_skill_for_install","out":null,"out":null,"identifier":"find-skills","bundled":[]}
+{"func":"bundled_skill_for_install","out":"find-skills","identifier":"find-skills","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"find-skills","identifier":"  /find-skills/  ","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"find-skills","identifier":"NousResearch/hermes-agent/skills/cat/find-skills","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"find-skills","identifier":"skills-sh/nousresearch/hermes-agent/find-skills","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"NousResearch/hermes-agent/skills/cat/nope","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"other/repo/skills/x/find-skills","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"FIND-SKILLS","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"pdf","identifier":"pdf","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"./brainstorming","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"/","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"a/b/find-skills","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"pdf","identifier":"NOUSRESEARCH/HERMES-AGENT/SKILLS/x/pdf","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":"brainstorming","identifier":"skills-sh/NousResearch/hermes-agent/brainstorming","bundled":["find-skills","pdf","brainstorming"]}
+{"func":"bundled_skill_for_install","out":null,"identifier":"find-skills","bundled":[]}

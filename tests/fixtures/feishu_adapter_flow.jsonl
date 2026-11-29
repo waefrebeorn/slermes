@@ -53,8 +53,8 @@
 {"func":"_coerce_int","in":{"args":{"value":"bad","default":9,"min_value":0},"io":{}},"out":{"ret":9,"trace":[],"state":{}}}
 {"func":"_coerce_int","in":{"args":{"value":null,"default":9,"min_value":0},"io":{}},"out":{"ret":9,"trace":[],"state":{}}}
 {"func":"_coerce_int","in":{"args":{"value":true,"default":null,"min_value":0},"io":{}},"out":{"ret":1,"trace":[],"state":{}}}
-{"func":"_coerce_int","in":{"args":{"value":5.7000000000000002,"default":null,"min_value":0},"io":{}},"out":{"ret":5,"trace":[],"state":{}}}
-{"func":"_coerce_int","in":{"args":{"value":-5.7000000000000002,"default":null,"min_value":0},"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
+{"func":"_coerce_int","in":{"args":{"value":5.7,"default":null,"min_value":0},"io":{}},"out":{"ret":5,"trace":[],"state":{}}}
+{"func":"_coerce_int","in":{"args":{"value":-5.7,"default":null,"min_value":0},"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
 {"func":"_coerce_int","in":{"args":{"value":[],"default":3,"min_value":0},"io":{}},"out":{"ret":3,"trace":[],"state":{}}}
 {"func":"_coerce_int","in":{"args":{"value":"2","default":9,"min_value":5},"io":{}},"out":{"ret":9,"trace":[],"state":{}}}
 {"func":"_coerce_int","in":{"args":{"value":"1__0","default":4,"min_value":0},"io":{}},"out":{"ret":4,"trace":[],"state":{}}}

@@ -1,20 +1,20 @@
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{},"case":"has_server_side_tools"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":[]},"case":"empty tools"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":[{"type":"function"}]},"case":"function tool"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":[{"type":"custom"},{"type":"function"}]},"case":"custom+function"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"tools":[{"type":"web_search"}]},"case":"web_search tool"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":[{"name":"no_type"}]},"case":"tool without type"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":[{"type":""}]},"case":"empty type is falsy"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"extra_body":{"tools":[{"type":"custom"}]}},"case":"extra_body client tool"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"extra_body":{"tools":[{"type":"web_search_20250305"}]}},"case":"extra_body server tool"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"web_search_options":{"x":1}},"case":"web_search_options top level"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"extra_body":{"web_search_options":{}}},"case":"web_search_options extra_body"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"plugins":[{"id":"pareto-router"}]},"case":"routing only plugin"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"plugins":[{"id":"pareto-router"},{"id":"web"}]},"case":"mixed plugins"}
-{"func":"has_server_side_tools","out":true,"out":true,"api_kwargs":{"plugins":["web"]},"case":"non-dict plugin"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"extra_body":{"plugins":[{"id":"pareto-router"}]}},"case":"extra_body routing plugin"}
-{"func":"has_server_side_tools","out":false,"out":false,"api_kwargs":{"tools":null,"plugins":null},"case":"null lists"}
-{"func":"runtime_key","out":["gpt-4","openai","https://x","chat",{"effort":"high"}],"out":["gpt-4","openai","https://x","chat",{"effort":"high"}],"agent":{"model":"gpt-4","provider":"openai","base_url":"https://x","api_mode":"chat","reasoning_config":{"effort":"high"}},"case":"all fields"}
-{"func":"runtime_key","out":["m",null,null,null,null],"out":["m",null,null,null,null],"agent":{"model":"m"},"case":"partial fields default null"}
-{"func":"runtime_key","out":[null,null,null,"responses",null],"out":[null,null,null,"responses",null],"agent":{"model":null,"provider":null,"api_mode":"responses","reasoning_config":null},"case":"explicit nulls"}
-{"func":"runtime_key","out":[null,null,null,null,[1,2,3]],"out":[null,null,null,null,[1,2,3]],"agent":{"reasoning_config":[1,2,3]},"case":"non-string config"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{},"case":"has_server_side_tools"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":[]},"case":"empty tools"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":[{"type":"function"}]},"case":"function tool"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":[{"type":"custom"},{"type":"function"}]},"case":"custom+function"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"tools":[{"type":"web_search"}]},"case":"web_search tool"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":[{"name":"no_type"}]},"case":"tool without type"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":[{"type":""}]},"case":"empty type is falsy"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"extra_body":{"tools":[{"type":"custom"}]}},"case":"extra_body client tool"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"extra_body":{"tools":[{"type":"web_search_20250305"}]}},"case":"extra_body server tool"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"web_search_options":{"x":1}},"case":"web_search_options top level"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"extra_body":{"web_search_options":{}}},"case":"web_search_options extra_body"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"plugins":[{"id":"pareto-router"}]},"case":"routing only plugin"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"plugins":[{"id":"pareto-router"},{"id":"web"}]},"case":"mixed plugins"}
+{"func":"has_server_side_tools","out":true,"api_kwargs":{"plugins":["web"]},"case":"non-dict plugin"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"extra_body":{"plugins":[{"id":"pareto-router"}]}},"case":"extra_body routing plugin"}
+{"func":"has_server_side_tools","out":false,"api_kwargs":{"tools":null,"plugins":null},"case":"null lists"}
+{"func":"runtime_key","out":["gpt-4","openai","https://x","chat",{"effort":"high"}],"agent":{"model":"gpt-4","provider":"openai","base_url":"https://x","api_mode":"chat","reasoning_config":{"effort":"high"}},"case":"all fields"}
+{"func":"runtime_key","out":["m",null,null,null,null],"agent":{"model":"m"},"case":"partial fields default null"}
+{"func":"runtime_key","out":[null,null,null,"responses",null],"agent":{"model":null,"provider":null,"api_mode":"responses","reasoning_config":null},"case":"explicit nulls"}
+{"func":"runtime_key","out":[null,null,null,null,[1,2,3]],"agent":{"reasoning_config":[1,2,3]},"case":"non-string config"}

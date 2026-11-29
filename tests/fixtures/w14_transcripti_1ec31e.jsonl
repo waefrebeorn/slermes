@@ -1,24 +1,24 @@
-{"func":"error_result","out":{"success":false,"transcript":"","error":"bad audio"},"out":{"success":false,"transcript":"","error":"bad audio"},"error":"bad audio","case":"plain failure envelope"}
-{"func":"error_result","out":{"success":false,"transcript":"","error":"oops","hint":"retry","code":7},"out":{"success":false,"transcript":"","error":"oops","hint":"retry","code":7},"error":"oops","extra":{"hint":"retry","code":7},"case":"extra keys merged"}
-{"func":"error_result","out":{"success":true,"transcript":"x","error":"oops"},"out":{"success":true,"transcript":"x","error":"oops"},"error":"oops","extra":{"success":true,"transcript":"x"},"case":"extra overrides envelope"}
-{"func":"ok_result","out":{"success":true,"transcript":"hello world","provider":"local"},"out":{"success":true,"transcript":"hello world","provider":"local"},"transcript":"hello world","provider":"local","case":"ok envelope"}
-{"func":"ok_result","out":{"success":true,"transcript":"","provider":"groq"},"out":{"success":true,"transcript":"","provider":"groq"},"transcript":"","provider":"groq","case":"empty transcript"}
-{"func":"normalize_xai","out":"grok-voice-transcribe-1.0","out":"grok-voice-transcribe-1.0","model":"","env_value":"grok-voice-transcribe-1.0","case":"blank -> env"}
-{"func":"normalize_xai","out":"pinned-model","out":"pinned-model","model":null,"env_value":"  pinned-model  ","case":"null -> stripped env"}
-{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","out":"grok-voice-transcribe-2.0","model":"  grok-stt  ","env_value":"","case":"legacy alias -> catalog default"}
-{"func":"normalize_xai","out":"grok-voice-transcribe-1.0","out":"grok-voice-transcribe-1.0","model":"grok-voice-transcribe-1.0","env_value":"other","case":"explicit model wins"}
-{"func":"normalize_xai","out":"whisper-x","out":"whisper-x","model":"  whisper-x  ","env_value":"other","case":"explicit model stripped"}
-{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","out":"grok-voice-transcribe-2.0","model":0,"env_value":"","case":"falsy number -> default"}
-{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","out":"grok-voice-transcribe-2.0","model":false,"env_value":"","case":"falsy bool -> default"}
-{"func":"config_number","out":2.5,"out":2.5,"cfg":{"timeout":2.5},"key":"timeout","default":60,"cast":"float","case":"float number"}
-{"func":"config_number","out":3.5,"out":3.5,"cfg":{"timeout":"3.5"},"key":"timeout","default":60,"cast":"float","case":"float string"}
-{"func":"config_number","out":60,"out":60,"cfg":{"timeout":"bad"},"key":"timeout","default":60,"cast":"float","case":"float invalid -> default"}
-{"func":"config_number","out":30,"out":30,"cfg":{},"key":"timeout","default":30,"cast":"float","case":"missing key -> default cast"}
-{"func":"config_number","out":3,"out":3,"cfg":{"n":3.8999999999999999},"key":"n","default":5,"cast":"int","case":"int truncates number"}
-{"func":"config_number","out":7,"out":7,"cfg":{"n":"7"},"key":"n","default":5,"cast":"int","case":"int string"}
-{"func":"config_number","out":5,"out":5,"cfg":{"n":"3.5"},"key":"n","default":5,"cast":"int","case":"int invalid string -> default"}
-{"func":"config_number","out":5,"out":5,"cfg":{"n":null},"key":"n","default":5,"cast":"int","case":"null -> default"}
-{"func":"process_error_detail","out":"boom","out":"boom","stderr":"  boom  ","stdout":"ignored","exc_str":"exc","case":"stderr wins stripped"}
-{"func":"process_error_detail","out":"out text","out":"out text","stderr":"","stdout":"out text\n","exc_str":"exc","case":"stdout fallback stripped"}
-{"func":"process_error_detail","out":"Command failed","out":"Command failed","stderr":null,"stdout":null,"exc_str":"Command failed","case":"fallback to str(exc)"}
-{"func":"process_error_detail","out":"fallback","out":"fallback","stderr":"   ","stdout":"   ","exc_str":"fallback","case":"whitespace streams -> exc"}
+{"func":"error_result","out":{"success":false,"transcript":"","error":"bad audio"},"error":"bad audio","case":"plain failure envelope"}
+{"func":"error_result","out":{"success":false,"transcript":"","error":"oops","hint":"retry","code":7},"error":"oops","extra":{"hint":"retry","code":7},"case":"extra keys merged"}
+{"func":"error_result","out":{"success":true,"transcript":"x","error":"oops"},"error":"oops","extra":{"success":true,"transcript":"x"},"case":"extra overrides envelope"}
+{"func":"ok_result","out":{"success":true,"transcript":"hello world","provider":"local"},"transcript":"hello world","provider":"local","case":"ok envelope"}
+{"func":"ok_result","out":{"success":true,"transcript":"","provider":"groq"},"transcript":"","provider":"groq","case":"empty transcript"}
+{"func":"normalize_xai","out":"grok-voice-transcribe-1.0","model":"","env_value":"grok-voice-transcribe-1.0","case":"blank -> env"}
+{"func":"normalize_xai","out":"pinned-model","model":null,"env_value":"  pinned-model  ","case":"null -> stripped env"}
+{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","model":"  grok-stt  ","env_value":"","case":"legacy alias -> catalog default"}
+{"func":"normalize_xai","out":"grok-voice-transcribe-1.0","model":"grok-voice-transcribe-1.0","env_value":"other","case":"explicit model wins"}
+{"func":"normalize_xai","out":"whisper-x","model":"  whisper-x  ","env_value":"other","case":"explicit model stripped"}
+{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","model":0,"env_value":"","case":"falsy number -> default"}
+{"func":"normalize_xai","out":"grok-voice-transcribe-2.0","model":false,"env_value":"","case":"falsy bool -> default"}
+{"func":"config_number","out":2.5,"cfg":{"timeout":2.5},"key":"timeout","default":60,"cast":"float","case":"float number"}
+{"func":"config_number","out":3.5,"cfg":{"timeout":"3.5"},"key":"timeout","default":60,"cast":"float","case":"float string"}
+{"func":"config_number","out":60,"cfg":{"timeout":"bad"},"key":"timeout","default":60,"cast":"float","case":"float invalid -> default"}
+{"func":"config_number","out":30,"cfg":{},"key":"timeout","default":30,"cast":"float","case":"missing key -> default cast"}
+{"func":"config_number","out":3,"cfg":{"n":3.9},"key":"n","default":5,"cast":"int","case":"int truncates number"}
+{"func":"config_number","out":7,"cfg":{"n":"7"},"key":"n","default":5,"cast":"int","case":"int string"}
+{"func":"config_number","out":5,"cfg":{"n":"3.5"},"key":"n","default":5,"cast":"int","case":"int invalid string -> default"}
+{"func":"config_number","out":5,"cfg":{"n":null},"key":"n","default":5,"cast":"int","case":"null -> default"}
+{"func":"process_error_detail","out":"boom","stderr":"  boom  ","stdout":"ignored","exc_str":"exc","case":"stderr wins stripped"}
+{"func":"process_error_detail","out":"out text","stderr":"","stdout":"out text\n","exc_str":"exc","case":"stdout fallback stripped"}
+{"func":"process_error_detail","out":"Command failed","stderr":null,"stdout":null,"exc_str":"Command failed","case":"fallback to str(exc)"}
+{"func":"process_error_detail","out":"fallback","stderr":"   ","stdout":"   ","exc_str":"fallback","case":"whitespace streams -> exc"}

@@ -1,17 +1,17 @@
-{"func":"contains","out":false,"out":false,"value":{}}
-{"func":"contains","out":true,"out":true,"value":{"reasoning":1}}
-{"func":"contains","out":true,"out":true,"value":{" REASONING ":1}}
-{"func":"contains","out":true,"out":true,"value":{"nested":{"thinking_budget":2}}}
-{"func":"contains","out":true,"out":true,"value":{"a":{"b":{"verbosity":"x"}}}}
-{"func":"contains","out":false,"out":false,"value":{"x":[{"think":1}]}}
-{"func":"contains","out":false,"out":false,"value":{"X":1}}
-{"func":"contains","out":false,"out":false,"value":5}
-{"func":"contains","out":false,"out":false,"value":"reasoning"}
-{"func":"contains","out":false,"out":false,"value":null}
-{"func":"contains","out":true,"out":true,"value":{"enable_thinking":false}}
-{"func":"contains","out":true,"out":true,"value":{"thinkingConfig":1}}
-{"func":"contains","out":false,"out":false,"value":{"foo":"reasoning"}}
-{"func":"forwards","out":false,"out":false,"provider":"openai","profile_known":false,"forwards":false}
-{"func":"forwards","out":true,"out":true,"provider":"openai","profile_known":true,"forwards":true}
-{"func":"forwards","out":false,"out":false,"provider":"anthropic","profile_known":true,"forwards":false}
-{"func":"forwards","out":false,"out":false,"provider":"","profile_known":false,"forwards":true}
+{"func":"contains","out":false,"value":{}}
+{"func":"contains","out":true,"value":{"reasoning":1}}
+{"func":"contains","out":true,"value":{" REASONING ":1}}
+{"func":"contains","out":true,"value":{"nested":{"thinking_budget":2}}}
+{"func":"contains","out":true,"value":{"a":{"b":{"verbosity":"x"}}}}
+{"func":"contains","out":false,"value":{"x":[{"think":1}]}}
+{"func":"contains","out":false,"value":{"X":1}}
+{"func":"contains","out":false,"value":5}
+{"func":"contains","out":false,"value":"reasoning"}
+{"func":"contains","out":false,"value":null}
+{"func":"contains","out":true,"value":{"enable_thinking":false}}
+{"func":"contains","out":true,"value":{"thinkingConfig":1}}
+{"func":"contains","out":false,"value":{"foo":"reasoning"}}
+{"func":"forwards","out":false,"provider":"openai","profile_known":false,"forwards":false}
+{"func":"forwards","out":true,"provider":"openai","profile_known":true,"forwards":true}
+{"func":"forwards","out":false,"provider":"anthropic","profile_known":true,"forwards":false}
+{"func":"forwards","out":false,"provider":"","profile_known":false,"forwards":true}

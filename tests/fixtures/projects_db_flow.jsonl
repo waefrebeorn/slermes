@@ -25,7 +25,7 @@
 {"func":"_slugify","in":{"name":" x ","io":{}},"out":{"ret":"x","trace":[],"state":{"initialized_paths":[]}}}
 {"func":"_now","in":{"io":{"time.time":{"ret":123.7}}},"out":{"ret":123,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
 {"func":"_now","in":{"io":{"time.time":{"ret":0}}},"out":{"ret":0,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
-{"func":"_now","in":{"io":{"time.time":{"ret":-0.5}}},"out":{"ret":-0,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
+{"func":"_now","in":{"io":{"time.time":{"ret":-0.5}}},"out":{"ret":0,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
 {"func":"_now","in":{"io":{"time.time":{"ret":1000000000.9}}},"out":{"ret":1000000000,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
 {"func":"_now","in":{"io":{"time.time":{"ret":true}}},"out":{"ret":1,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}
 {"func":"_now","in":{"io":{"time.time":{"ret":false}}},"out":{"ret":0,"trace":[{"call":"time.time"}],"state":{"initialized_paths":[]}}}

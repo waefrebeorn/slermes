@@ -1,23 +1,23 @@
-{"func":"strip_shadow","out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,0,0,0],"orig_idx":[0,1,2,3,4,5,6,7,8]},"out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,0,0,0],"orig_idx":[0,1,2,3,4,5,6,7,8]},"text":"sk-abcdef","case":"no control"}
-{"func":"strip_shadow","out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,7,8,9]},"out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,7,8,9]},"text":"sk-abc\u001bdef","case":"esc split"}
-{"func":"strip_shadow","out":{"shadow":"ghp_abc123","noise":[0,0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,6,8,9,10]},"out":{"shadow":"ghp_abc123","noise":[0,0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,6,8,9,10]},"text":"ghp_abc\n123","case":"newline split"}
-{"func":"strip_shadow","out":{"shadow":"sk-abc","noise":[1,1,1,1,1,0,0,0,0,0,0,1,1,1,1],"orig_idx":[5,6,7,8,9,10]},"out":{"shadow":"sk-abc","noise":[1,1,1,1,1,0,0,0,0,0,0,1,1,1,1],"orig_idx":[5,6,7,8,9,10]},"text":"\u001b[32msk-abc\u001b[0m","case":"csi colour"}
-{"func":"strip_shadow","out":{"shadow":"ABCDEF","noise":[0,0,0,1,1,0,0,0],"orig_idx":[0,1,2,5,6,7]},"out":{"shadow":"ABCDEF","noise":[0,0,0,1,1,0,0,0],"orig_idx":[0,1,2,5,6,7]},"text":"ABC\u001b7DEF","case":"cursor escape"}
-{"func":"strip_shadow","out":{"shadow":"a","noise":[0],"orig_idx":[0]},"out":{"shadow":"a","noise":[0],"orig_idx":[0]},"text":"a","case":"multiple controls"}
-{"func":"strip_shadow","out":{"shadow":"","noise":[],"orig_idx":[]},"out":{"shadow":"","noise":[],"orig_idx":[]},"text":"","case":"empty"}
-{"func":"union","out":[[0,5,false],[10,12,true]],"out":[[0,5,false],[10,12,true]],"spans":[[0,3,false],[2,5,false],[10,12,true]],"case":"overlap merge"}
-{"func":"union","out":[[0,3,false],[3,6,false]],"out":[[0,3,false],[3,6,false]],"spans":[[0,3,false],[3,6,false]],"case":"adjacent not merged"}
-{"func":"union","out":[[0,6,false]],"out":[[0,6,false]],"spans":[[0,4,true],[2,6,false]],"case":"flag and"}
-{"func":"union","out":[],"out":[],"spans":[],"case":"empty spans"}
-{"func":"mask_split","out":"***","out":"***","text":"sk-abc\u001bdef","prefix":"sk-","mask":"***","case":"split token masked"}
-{"func":"mask_split","out":"plain sk-abcdef","out":"plain sk-abcdef","text":"plain sk-abcdef","prefix":"sk-","mask":"***","case":"no control unchanged"}
-{"func":"mask_split","out":"\u001b[32m***\u001b[0m","out":"\u001b[32m***\u001b[0m","text":"\u001b[32msk-abc\u001b[0m","prefix":"sk-","mask":"***","case":"csi wrapped"}
-{"func":"mask_split","out":"ghp_abc\n123","out":"ghp_abc\n123","text":"ghp_abc\n123","prefix":"ghp_","mask":"***","case":"clean newline kept"}
-{"func":"mask_split","out":"<RED> tail","out":"<RED> tail","text":"sk-abc\u001bdef tail","prefix":"sk-","mask":"<RED>","case":"split with tail"}
-{"func":"mask_split","out":"abc\u001bdef","out":"abc\u001bdef","text":"abc\u001bdef","prefix":"sk-","mask":"***","case":"no prefix"}
-{"func":"mask_split","out":"X","out":"X","text":"sk-\u001b123\u001b456","prefix":"sk-","mask":"X","case":"two splits"}
-{"func":"mask_prefix","out":"***","out":"***","text":"sk-abcdef","prefix":"sk-","mask":"***","case":"plain mask"}
-{"func":"mask_prefix","out":"x *** ***","out":"x *** ***","text":"x sk-abc sk-def","prefix":"sk-","mask":"***","case":"two tokens"}
-{"func":"mask_prefix","out":"no tokens here","out":"no tokens here","text":"no tokens here","prefix":"sk-","mask":"***","case":"none"}
-{"func":"mask_prefix","out":"Z ghp_","out":"Z ghp_","text":"ghp_abc123 ghp_","prefix":"ghp_","mask":"Z","case":"trailing bare prefix"}
-{"func":"mask_prefix","out":"M","out":"M","text":"sk-a/b+c.d_e-f","prefix":"sk-","mask":"M","case":"body char class"}
+{"func":"strip_shadow","out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,0,0,0],"orig_idx":[0,1,2,3,4,5,6,7,8]},"text":"sk-abcdef","case":"no control"}
+{"func":"strip_shadow","out":{"shadow":"sk-abcdef","noise":[0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,7,8,9]},"text":"sk-abc\u001bdef","case":"esc split"}
+{"func":"strip_shadow","out":{"shadow":"ghp_abc123","noise":[0,0,0,0,0,0,0,1,0,0,0],"orig_idx":[0,1,2,3,4,5,6,8,9,10]},"text":"ghp_abc\n123","case":"newline split"}
+{"func":"strip_shadow","out":{"shadow":"sk-abc","noise":[1,1,1,1,1,0,0,0,0,0,0,1,1,1,1],"orig_idx":[5,6,7,8,9,10]},"text":"\u001b[32msk-abc\u001b[0m","case":"csi colour"}
+{"func":"strip_shadow","out":{"shadow":"ABCDEF","noise":[0,0,0,1,1,0,0,0],"orig_idx":[0,1,2,5,6,7]},"text":"ABC\u001b7DEF","case":"cursor escape"}
+{"func":"strip_shadow","out":{"shadow":"a","noise":[0],"orig_idx":[0]},"text":"a","case":"multiple controls"}
+{"func":"strip_shadow","out":{"shadow":"","noise":[],"orig_idx":[]},"text":"","case":"empty"}
+{"func":"union","out":[[0,5,false],[10,12,true]],"spans":[[0,3,false],[2,5,false],[10,12,true]],"case":"overlap merge"}
+{"func":"union","out":[[0,3,false],[3,6,false]],"spans":[[0,3,false],[3,6,false]],"case":"adjacent not merged"}
+{"func":"union","out":[[0,6,false]],"spans":[[0,4,true],[2,6,false]],"case":"flag and"}
+{"func":"union","out":[],"spans":[],"case":"empty spans"}
+{"func":"mask_split","out":"***","text":"sk-abc\u001bdef","prefix":"sk-","mask":"***","case":"split token masked"}
+{"func":"mask_split","out":"plain sk-abcdef","text":"plain sk-abcdef","prefix":"sk-","mask":"***","case":"no control unchanged"}
+{"func":"mask_split","out":"\u001b[32m***\u001b[0m","text":"\u001b[32msk-abc\u001b[0m","prefix":"sk-","mask":"***","case":"csi wrapped"}
+{"func":"mask_split","out":"ghp_abc\n123","text":"ghp_abc\n123","prefix":"ghp_","mask":"***","case":"clean newline kept"}
+{"func":"mask_split","out":"<RED> tail","text":"sk-abc\u001bdef tail","prefix":"sk-","mask":"<RED>","case":"split with tail"}
+{"func":"mask_split","out":"abc\u001bdef","text":"abc\u001bdef","prefix":"sk-","mask":"***","case":"no prefix"}
+{"func":"mask_split","out":"X","text":"sk-\u001b123\u001b456","prefix":"sk-","mask":"X","case":"two splits"}
+{"func":"mask_prefix","out":"***","text":"sk-abcdef","prefix":"sk-","mask":"***","case":"plain mask"}
+{"func":"mask_prefix","out":"x *** ***","text":"x sk-abc sk-def","prefix":"sk-","mask":"***","case":"two tokens"}
+{"func":"mask_prefix","out":"no tokens here","text":"no tokens here","prefix":"sk-","mask":"***","case":"none"}
+{"func":"mask_prefix","out":"Z ghp_","text":"ghp_abc123 ghp_","prefix":"ghp_","mask":"Z","case":"trailing bare prefix"}
+{"func":"mask_prefix","out":"M","text":"sk-a/b+c.d_e-f","prefix":"sk-","mask":"M","case":"body char class"}

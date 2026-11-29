@@ -1,17 +1,17 @@
-{"func":"is_fork","out":false,"out":false,"case":"fork-official-https","origin_url":"https://github.com/NousResearch/hermes-agent.git"}
-{"func":"is_fork","out":false,"out":false,"case":"fork-official-trailing-slash","origin_url":"https://github.com/NousResearch/hermes-agent.git/"}
-{"func":"is_fork","out":false,"out":false,"case":"fork-official-ssh","origin_url":"git@github.com:NousResearch/hermes-agent"}
-{"func":"is_fork","out":true,"out":true,"case":"fork-real-fork","origin_url":"https://github.com/SomeFork/hermes-agent.git"}
-{"func":"is_fork","out":false,"out":false,"case":"fork-empty","origin_url":""}
-{"func":"has_http_code","out":true,"out":true,"case":"http-http429","stderr_text":"fatal: HTTP 429 too many","codes":["429","500"]}
-{"func":"has_http_code","out":true,"out":true,"case":"http-returned-error","stderr_text":"x returned error: 503 y","codes":["503"]}
-{"func":"has_http_code","out":false,"out":false,"case":"http-error-no-prefix","stderr_text":"fatal: error: 429 boom","codes":["429"]}
-{"func":"has_http_code","out":false,"out":false,"case":"http-empty-codes","stderr_text":"anything","codes":[]}
-{"func":"classify_fetch_failure","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","case":"class-rate-limit","stderr_text":"fatal: unable to access 'x': returned error: 429"}
-{"func":"classify_fetch_failure","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","case":"class-rate-limit-text","stderr_text":"GitHub rate limit exceeded"}
-{"func":"classify_fetch_failure","out":"✗ GitHub appears to be having an outage — try again in a few minutes (https://www.githubstatus.com).","out":"✗ GitHub appears to be having an outage — try again in a few minutes (https://www.githubstatus.com).","case":"class-outage-500","stderr_text":"HTTP 502 while fetching"}
-{"func":"classify_fetch_failure","out":"✗ Network error — cannot reach the remote repository.","out":"✗ Network error — cannot reach the remote repository.","case":"class-network","stderr_text":"Could not resolve host: github.com"}
-{"func":"classify_fetch_failure","out":"✗ GitHub rejected the anonymous fetch (asked for a login) — this usually means a GitHub outage; try again in a few minutes (https://www.githubstatus.com). If it persists, check `git remote -v` points at a public repo.","out":"✗ GitHub rejected the anonymous fetch (asked for a login) — this usually means a GitHub outage; try again in a few minutes (https://www.githubstatus.com). If it persists, check `git remote -v` points at a public repo.","case":"class-username","stderr_text":"could not read Username for 'https://github.com'"}
-{"func":"classify_fetch_failure","out":"✗ Authentication failed — check your git credentials or SSH key.","out":"✗ Authentication failed — check your git credentials or SSH key.","case":"class-auth","stderr_text":"Authentication failed for 'https://github.com'"}
-{"func":"classify_fetch_failure","out":"✗ SSH authentication failed — check your SSH key is added to GitHub, or switch `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/hermes-agent.git`.","out":"✗ SSH authentication failed — check your SSH key is added to GitHub, or switch `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/hermes-agent.git`.","case":"class-ssh","stderr_text":"Permission denied (publickey)."}
-{"func":"classify_fetch_failure","out":"✗ Failed to fetch updates from origin.","out":"✗ Failed to fetch updates from origin.","case":"class-default","stderr_text":"some unrelated git error"}
+{"func":"is_fork","out":false,"case":"fork-official-https","origin_url":"https://github.com/NousResearch/hermes-agent.git"}
+{"func":"is_fork","out":false,"case":"fork-official-trailing-slash","origin_url":"https://github.com/NousResearch/hermes-agent.git/"}
+{"func":"is_fork","out":false,"case":"fork-official-ssh","origin_url":"git@github.com:NousResearch/hermes-agent"}
+{"func":"is_fork","out":true,"case":"fork-real-fork","origin_url":"https://github.com/SomeFork/hermes-agent.git"}
+{"func":"is_fork","out":false,"case":"fork-empty","origin_url":""}
+{"func":"has_http_code","out":true,"case":"http-http429","stderr_text":"fatal: HTTP 429 too many","codes":["429","500"]}
+{"func":"has_http_code","out":true,"case":"http-returned-error","stderr_text":"x returned error: 503 y","codes":["503"]}
+{"func":"has_http_code","out":false,"case":"http-error-no-prefix","stderr_text":"fatal: error: 429 boom","codes":["429"]}
+{"func":"has_http_code","out":false,"case":"http-empty-codes","stderr_text":"anything","codes":[]}
+{"func":"classify_fetch_failure","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","case":"class-rate-limit","stderr_text":"fatal: unable to access 'x': returned error: 429"}
+{"func":"classify_fetch_failure","out":"✗ GitHub is rate limiting requests or having an outage (HTTP 429) — try again in 5 minutes.","case":"class-rate-limit-text","stderr_text":"GitHub rate limit exceeded"}
+{"func":"classify_fetch_failure","out":"✗ GitHub appears to be having an outage — try again in a few minutes (https://www.githubstatus.com).","case":"class-outage-500","stderr_text":"HTTP 502 while fetching"}
+{"func":"classify_fetch_failure","out":"✗ Network error — cannot reach the remote repository.","case":"class-network","stderr_text":"Could not resolve host: github.com"}
+{"func":"classify_fetch_failure","out":"✗ GitHub rejected the anonymous fetch (asked for a login) — this usually means a GitHub outage; try again in a few minutes (https://www.githubstatus.com). If it persists, check `git remote -v` points at a public repo.","case":"class-username","stderr_text":"could not read Username for 'https://github.com'"}
+{"func":"classify_fetch_failure","out":"✗ Authentication failed — check your git credentials or SSH key.","case":"class-auth","stderr_text":"Authentication failed for 'https://github.com'"}
+{"func":"classify_fetch_failure","out":"✗ SSH authentication failed — check your SSH key is added to GitHub, or switch `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/hermes-agent.git`.","case":"class-ssh","stderr_text":"Permission denied (publickey)."}
+{"func":"classify_fetch_failure","out":"✗ Failed to fetch updates from origin.","case":"class-default","stderr_text":"some unrelated git error"}

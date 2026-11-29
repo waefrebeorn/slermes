@@ -1,55 +1,55 @@
-{"func":"constants","out":{"max_message_length":20000,"reconnect_backoff":[2,5,10,30,60],"reconnect_circuit_breaker_trips":5,"reconnect_circuit_breaker_delay":300,"sdk_log_repeat_window":300,"session_webhooks_max":500,"emotion_id":"2659900","emotion_bg":"im_bg_1","truthy":["1","on","true","yes"],"numbered_re":"^\\d+\\.\\s","webhook_re":"^https://(?:api|oapi)\\.dingtalk\\.com/","no_local_upload":"DingTalk session webhook replies do not support local %s. Only markdown/text replies are supported without OpenAPI %s."},"out":{"max_message_length":20000,"reconnect_backoff":[2,5,10,30,60],"reconnect_circuit_breaker_trips":5,"reconnect_circuit_breaker_delay":300,"sdk_log_repeat_window":300,"session_webhooks_max":500,"emotion_id":"2659900","emotion_bg":"im_bg_1","truthy":["1","on","true","yes"],"numbered_re":"^\\d+\\.\\s","webhook_re":"^https://(?:api|oapi)\\.dingtalk\\.com/","no_local_upload":"DingTalk session webhook replies do not support local %s. Only markdown/text replies are supported without OpenAPI %s."},"case":"module-budgets"}
-{"func":"csv_set","out":["-100","-200"],"out":["-100","-200"],"case":"json-list-string","raw":"[\"-100\",\"-200\",\" -100 \"]"}
-{"func":"csv_set","out":["5","None","True","a","b"],"out":["5","None","True","a","b"],"case":"native-list","raw":[" a ","b",5,null,true,""]}
-{"func":"csv_set","out":["None"],"out":["None"],"case":"none","raw":null}
-{"func":"csv_set","out":["a","b"],"out":["a","b"],"case":"csv-with-blanks","raw":" a , ,b "}
-{"func":"csv_set","out":["True"],"out":["True"],"case":"bool","raw":true}
-{"func":"csv_set","out":["[bad"],"out":["[bad"],"case":"malformed-json-list","raw":"[bad"}
-{"func":"csv_set","out":["12"],"out":["12"],"case":"int","raw":12}
-{"func":"csv_set","out":[],"out":[],"case":"empty-string","raw":""}
-{"func":"csv_set","out":["*"],"out":["*"],"case":"star","raw":"*"}
-{"func":"csv_set","out":["B","a","b"],"out":["B","a","b"],"case":"dupes-case","raw":"b,a,a,B"}
-{"func":"normalize_markdown","out":"a\n\n1. b\n2. c","out":"a\n\n1. b\n2. c","case":"numbered-after-text","text":"a\n1. b\n2. c"}
-{"func":"normalize_markdown","out":"1. first","out":"1. first","case":"numbered-first","text":"1. first"}
-{"func":"normalize_markdown","out":"x\n```py\ncode\n```","out":"x\n```py\ncode\n```","case":"fence-dedent","text":"x\n  ```py\ncode\n```"}
-{"func":"normalize_markdown","out":"","out":"","case":"empty","text":""}
-{"func":"normalize_markdown","out":"foo\n\n1. bar","out":"foo\n\n1. bar","case":"numbered-after-blank","text":"foo\n\n1. bar"}
-{"func":"normalize_markdown","out":"para\n\n10. ten\n## end","out":"para\n\n10. ten\n## end","case":"two-digit-numbered","text":"para\n10. ten\n## end"}
-{"func":"normalize_markdown","out":"a\n","out":"a\n","case":"trailing-newline","text":"a\n"}
-{"func":"normalize_markdown","out":"1. a\n2. b","out":"1. a\n2. b","case":"numbered-run","text":"1. a\n2. b"}
-{"func":"normalize_markdown","out":"a\n1.b\n\n2. c","out":"a\n1.b\n\n2. c","case":"not-a-list","text":"a\n1.b\n2. c"}
-{"func":"require_mention","out":true,"out":true,"case":"true","configured":"true"}
-{"func":"require_mention","out":true,"out":true,"case":"upper","configured":"TRUE"}
-{"func":"require_mention","out":false,"out":false,"case":"false","configured":"false"}
-{"func":"require_mention","out":true,"out":true,"case":"on","configured":"on"}
-{"func":"require_mention","out":false,"out":false,"case":"zero","configured":0}
-{"func":"require_mention","out":false,"out":false,"case":"empty-list","configured":[]}
-{"func":"require_mention","out":true,"out":true,"case":"nonempty-list","configured":["x"]}
-{"func":"require_mention","out":false,"out":false,"case":"none","configured":null}
-{"func":"is_user_allowed","out":true,"out":true,"case":"lower-match","allowed_users":"Alice,Bob","sender_id":"alice","sender_staff_id":""}
-{"func":"is_user_allowed","out":true,"out":true,"case":"staff-match","allowed_users":"alice","sender_id":"carol","sender_staff_id":"ALICE"}
-{"func":"is_user_allowed","out":false,"out":false,"case":"no-ids","allowed_users":"alice","sender_id":null,"sender_staff_id":""}
-{"func":"is_user_allowed","out":true,"out":true,"case":"empty-allowlist","allowed_users":"","sender_id":"alice","sender_staff_id":""}
-{"func":"is_user_allowed","out":true,"out":true,"case":"wildcard","allowed_users":"*","sender_id":"z","sender_staff_id":null}
-{"func":"is_user_allowed","out":true,"out":true,"case":"json-list","allowed_users":"[\"alice\"]","sender_id":"Alice","sender_staff_id":null}
-{"func":"should_process_message","out":true,"out":true,"case":"dm-passes","message":{"is_group":false,"chat_id":"","text":"hi","is_in_at_list":false,"allowed_chats":"g1","require_mention":"true"}}
-{"func":"should_process_message","out":false,"out":false,"case":"group-not-listed","message":{"is_group":true,"chat_id":"g3","text":"hey","is_in_at_list":true,"allowed_chats":"g1,g2","require_mention":"false"}}
-{"func":"should_process_message","out":true,"out":true,"case":"group-listed-mention-off","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":"g1,g2","require_mention":"false"}}
-{"func":"should_process_message","out":true,"out":true,"case":"group-at-list","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":true,"allowed_chats":null,"require_mention":"true"}}
-{"func":"should_process_message","out":true,"out":true,"case":"group-wake-word","message":{"is_group":true,"chat_id":"g1","text":"hey bot","is_in_at_list":false,"require_mention":"true","pattern_hits":[false,true]}}
-{"func":"should_process_message","out":false,"out":false,"case":"group-empty-text-hits","message":{"is_group":true,"chat_id":"g1","text":"","is_in_at_list":false,"require_mention":"true","pattern_hits":[true]}}
-{"func":"should_process_message","out":true,"out":true,"case":"group-free-response","message":{"is_group":true,"chat_id":"g9","text":"hey","is_in_at_list":false,"require_mention":"true","free_response_chats":"g8, g9"}}
-{"func":"should_process_message","out":false,"out":false,"case":"group-no-chat-id","message":{"is_group":true,"chat_id":"","text":"hey","is_in_at_list":false,"require_mention":"true"}}
-{"func":"should_process_message","out":true,"out":true,"case":"group-unset-settings","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":null,"require_mention":null}}
-{"func":"should_process_message","out":false,"out":false,"case":"group-wildcard-chats","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":"*","require_mention":"1"}}
-{"func":"is_sdk_incompat","out":true,"out":true,"case":"direct-typeerror","chain":[{"type":"TypeError","msg":"'coroutine' object does not support the asynchronous context manager protocol"}]}
-{"func":"is_sdk_incompat","out":false,"out":false,"case":"attribute-only","chain":[{"type":"AttributeError","msg":"module 'websockets' has no attribute 'exceptions'"}]}
-{"func":"is_sdk_incompat","out":true,"out":true,"case":"chained-context","chain":[{"type":"AttributeError","msg":"module 'websockets' has no attribute 'exceptions'","context":1},{"type":"TypeError","msg":"'coroutine' object does not support the asynchronous context manager protocol"}]}
-{"func":"is_sdk_incompat","out":true,"out":true,"case":"chained-cause","chain":[{"type":"RuntimeError","msg":"stream died","cause":1},{"type":"TypeError","msg":"connect() got an unexpected keyword: not an asynchronous context manager"}]}
-{"func":"is_sdk_incompat","out":false,"out":false,"case":"typeerror-other-message","chain":[{"type":"TypeError","msg":"unsupported operand type(s)"}]}
-{"func":"is_sdk_incompat","out":false,"out":false,"case":"beyond-four-hops","chain":[{"type":"RuntimeError","msg":"a","context":1},{"type":"RuntimeError","msg":"b","context":2},{"type":"RuntimeError","msg":"c","context":3},{"type":"RuntimeError","msg":"d","context":4},{"type":"TypeError","msg":"asynchronous context manager"}]}
-{"func":"is_sdk_incompat","out":true,"out":true,"case":"typeerror-subclass","chain":[{"type":"ConnectTypeError","msg":"needs an asynchronous context manager","te":true}]}
-{"func":"is_sdk_incompat","out":false,"out":false,"case":"empty-chain","chain":[]}
-{"func":"chat_info","out":{"name":"abc","type":"dm"},"out":{"name":"abc","type":"dm"},"case":"dm","chat_id":"abc"}
-{"func":"chat_info","out":{"name":"MyGROUP-1","type":"group"},"out":{"name":"MyGROUP-1","type":"group"},"case":"group-upper","chat_id":"MyGROUP-1"}
-{"func":"chat_info","out":{"name":"GROUP","type":"group"},"out":{"name":"GROUP","type":"group"},"case":"group-exact","chat_id":"GROUP"}
+{"func":"constants","out":{"max_message_length":20000,"reconnect_backoff":[2,5,10,30,60],"reconnect_circuit_breaker_trips":5,"reconnect_circuit_breaker_delay":300,"sdk_log_repeat_window":300,"session_webhooks_max":500,"emotion_id":"2659900","emotion_bg":"im_bg_1","truthy":["1","on","true","yes"],"numbered_re":"^\\d+\\.\\s","webhook_re":"^https://(?:api|oapi)\\.dingtalk\\.com/","no_local_upload":"DingTalk session webhook replies do not support local %s. Only markdown/text replies are supported without OpenAPI %s."},"case":"module-budgets"}
+{"func":"csv_set","out":["-100","-200"],"case":"json-list-string","raw":"[\"-100\",\"-200\",\" -100 \"]"}
+{"func":"csv_set","out":["5","None","True","a","b"],"case":"native-list","raw":[" a ","b",5,null,true,""]}
+{"func":"csv_set","out":["None"],"case":"none","raw":null}
+{"func":"csv_set","out":["a","b"],"case":"csv-with-blanks","raw":" a , ,b "}
+{"func":"csv_set","out":["True"],"case":"bool","raw":true}
+{"func":"csv_set","out":["[bad"],"case":"malformed-json-list","raw":"[bad"}
+{"func":"csv_set","out":["12"],"case":"int","raw":12}
+{"func":"csv_set","out":[],"case":"empty-string","raw":""}
+{"func":"csv_set","out":["*"],"case":"star","raw":"*"}
+{"func":"csv_set","out":["B","a","b"],"case":"dupes-case","raw":"b,a,a,B"}
+{"func":"normalize_markdown","out":"a\n\n1. b\n2. c","case":"numbered-after-text","text":"a\n1. b\n2. c"}
+{"func":"normalize_markdown","out":"1. first","case":"numbered-first","text":"1. first"}
+{"func":"normalize_markdown","out":"x\n```py\ncode\n```","case":"fence-dedent","text":"x\n  ```py\ncode\n```"}
+{"func":"normalize_markdown","out":"","case":"empty","text":""}
+{"func":"normalize_markdown","out":"foo\n\n1. bar","case":"numbered-after-blank","text":"foo\n\n1. bar"}
+{"func":"normalize_markdown","out":"para\n\n10. ten\n## end","case":"two-digit-numbered","text":"para\n10. ten\n## end"}
+{"func":"normalize_markdown","out":"a\n","case":"trailing-newline","text":"a\n"}
+{"func":"normalize_markdown","out":"1. a\n2. b","case":"numbered-run","text":"1. a\n2. b"}
+{"func":"normalize_markdown","out":"a\n1.b\n\n2. c","case":"not-a-list","text":"a\n1.b\n2. c"}
+{"func":"require_mention","out":true,"case":"true","configured":"true"}
+{"func":"require_mention","out":true,"case":"upper","configured":"TRUE"}
+{"func":"require_mention","out":false,"case":"false","configured":"false"}
+{"func":"require_mention","out":true,"case":"on","configured":"on"}
+{"func":"require_mention","out":false,"case":"zero","configured":0}
+{"func":"require_mention","out":false,"case":"empty-list","configured":[]}
+{"func":"require_mention","out":true,"case":"nonempty-list","configured":["x"]}
+{"func":"require_mention","out":false,"case":"none","configured":null}
+{"func":"is_user_allowed","out":true,"case":"lower-match","allowed_users":"Alice,Bob","sender_id":"alice","sender_staff_id":""}
+{"func":"is_user_allowed","out":true,"case":"staff-match","allowed_users":"alice","sender_id":"carol","sender_staff_id":"ALICE"}
+{"func":"is_user_allowed","out":false,"case":"no-ids","allowed_users":"alice","sender_id":null,"sender_staff_id":""}
+{"func":"is_user_allowed","out":true,"case":"empty-allowlist","allowed_users":"","sender_id":"alice","sender_staff_id":""}
+{"func":"is_user_allowed","out":true,"case":"wildcard","allowed_users":"*","sender_id":"z","sender_staff_id":null}
+{"func":"is_user_allowed","out":true,"case":"json-list","allowed_users":"[\"alice\"]","sender_id":"Alice","sender_staff_id":null}
+{"func":"should_process_message","out":true,"case":"dm-passes","message":{"is_group":false,"chat_id":"","text":"hi","is_in_at_list":false,"allowed_chats":"g1","require_mention":"true"}}
+{"func":"should_process_message","out":false,"case":"group-not-listed","message":{"is_group":true,"chat_id":"g3","text":"hey","is_in_at_list":true,"allowed_chats":"g1,g2","require_mention":"false"}}
+{"func":"should_process_message","out":true,"case":"group-listed-mention-off","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":"g1,g2","require_mention":"false"}}
+{"func":"should_process_message","out":true,"case":"group-at-list","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":true,"allowed_chats":null,"require_mention":"true"}}
+{"func":"should_process_message","out":true,"case":"group-wake-word","message":{"is_group":true,"chat_id":"g1","text":"hey bot","is_in_at_list":false,"require_mention":"true","pattern_hits":[false,true]}}
+{"func":"should_process_message","out":false,"case":"group-empty-text-hits","message":{"is_group":true,"chat_id":"g1","text":"","is_in_at_list":false,"require_mention":"true","pattern_hits":[true]}}
+{"func":"should_process_message","out":true,"case":"group-free-response","message":{"is_group":true,"chat_id":"g9","text":"hey","is_in_at_list":false,"require_mention":"true","free_response_chats":"g8, g9"}}
+{"func":"should_process_message","out":false,"case":"group-no-chat-id","message":{"is_group":true,"chat_id":"","text":"hey","is_in_at_list":false,"require_mention":"true"}}
+{"func":"should_process_message","out":true,"case":"group-unset-settings","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":null,"require_mention":null}}
+{"func":"should_process_message","out":false,"case":"group-wildcard-chats","message":{"is_group":true,"chat_id":"g1","text":"hey","is_in_at_list":false,"allowed_chats":"*","require_mention":"1"}}
+{"func":"is_sdk_incompat","out":true,"case":"direct-typeerror","chain":[{"type":"TypeError","msg":"'coroutine' object does not support the asynchronous context manager protocol"}]}
+{"func":"is_sdk_incompat","out":false,"case":"attribute-only","chain":[{"type":"AttributeError","msg":"module 'websockets' has no attribute 'exceptions'"}]}
+{"func":"is_sdk_incompat","out":true,"case":"chained-context","chain":[{"type":"AttributeError","msg":"module 'websockets' has no attribute 'exceptions'","context":1},{"type":"TypeError","msg":"'coroutine' object does not support the asynchronous context manager protocol"}]}
+{"func":"is_sdk_incompat","out":true,"case":"chained-cause","chain":[{"type":"RuntimeError","msg":"stream died","cause":1},{"type":"TypeError","msg":"connect() got an unexpected keyword: not an asynchronous context manager"}]}
+{"func":"is_sdk_incompat","out":false,"case":"typeerror-other-message","chain":[{"type":"TypeError","msg":"unsupported operand type(s)"}]}
+{"func":"is_sdk_incompat","out":false,"case":"beyond-four-hops","chain":[{"type":"RuntimeError","msg":"a","context":1},{"type":"RuntimeError","msg":"b","context":2},{"type":"RuntimeError","msg":"c","context":3},{"type":"RuntimeError","msg":"d","context":4},{"type":"TypeError","msg":"asynchronous context manager"}]}
+{"func":"is_sdk_incompat","out":true,"case":"typeerror-subclass","chain":[{"type":"ConnectTypeError","msg":"needs an asynchronous context manager","te":true}]}
+{"func":"is_sdk_incompat","out":false,"case":"empty-chain","chain":[]}
+{"func":"chat_info","out":{"name":"abc","type":"dm"},"case":"dm","chat_id":"abc"}
+{"func":"chat_info","out":{"name":"MyGROUP-1","type":"group"},"case":"group-upper","chat_id":"MyGROUP-1"}
+{"func":"chat_info","out":{"name":"GROUP","type":"group"},"case":"group-exact","chat_id":"GROUP"}

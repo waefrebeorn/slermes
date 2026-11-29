@@ -1,24 +1,24 @@
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":0,"case":"zero"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":1,"case":"one second singular"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":59,"case":"59s one minute"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":60,"case":"60s one minute"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 2 minutes.","out":"Waiting for sign-in, up to 2 minutes.","expires_in":61,"case":"61s two minutes"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":-10,"case":"negative clamped"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 2 minutes.","out":"Waiting for sign-in, up to 2 minutes.","expires_in":"90","case":"string int"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 60 minutes.","out":"Waiting for sign-in, up to 60 minutes.","expires_in":3600,"case":"one hour"}
-{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","out":"Waiting for sign-in, up to 1 minute.","expires_in":true,"case":"bool True -> 1"}
-{"func":"completed_copy","out":"Signed in.","out":"Signed in.","email":"","model":"","model_changed":false,"handoff":[],"terminal":false,"case":"bare chat"}
-{"func":"completed_copy","out":"Signed in.","out":"Signed in.","email":"","model":"","model_changed":false,"handoff":[],"terminal":true,"case":"bare terminal"}
-{"func":"completed_copy","out":"Signed in as a@b.com.\nDefault model is now m1.","out":"Signed in as a@b.com.\nDefault model is now m1.","email":"a@b.com","model":"m1","model_changed":true,"handoff":[],"terminal":false,"case":"chat model"}
-{"func":"completed_copy","out":"Signed in as a@b.com.\nDefault model is now m1.","out":"Signed in as a@b.com.\nDefault model is now m1.","email":"a@b.com","model":"m1","model_changed":true,"handoff":[],"terminal":true,"case":"terminal model"}
-{"func":"completed_copy","out":"Signed in as a@b.com.\nNo default model is set yet; run /model to pick one.","out":"Signed in as a@b.com.\nNo default model is set yet; run /model to pick one.","email":"a@b.com","model":"","model_changed":true,"handoff":[],"terminal":false,"case":"no default chat"}
-{"func":"completed_copy","out":"Signed in as a@b.com.\nNo default model is set yet; run `hermes model` to pick one.","out":"Signed in as a@b.com.\nNo default model is set yet; run `hermes model` to pick one.","email":"a@b.com","model":"","model_changed":true,"handoff":[],"terminal":true,"case":"no default terminal"}
-{"func":"completed_copy","out":"Signed in as a@b.com.\nMoved app A\nReconnect B","out":"Signed in as a@b.com.\nMoved app A\nReconnect B","email":"a@b.com","model":"","model_changed":false,"handoff":["Moved app A","Reconnect B"],"terminal":false,"case":"handoff lines"}
-{"func":"code_copy_with_wait","out":"Do not share this code. Waiting for sign-in, up to 2 minutes.","out":"Do not share this code. Waiting for sign-in, up to 2 minutes.","expires_in":120,"case":"code wait 2 min"}
-{"func":"code_copy_with_wait","out":"Do not share this code. Waiting for sign-in, up to 1 minute.","out":"Do not share this code. Waiting for sign-in, up to 1 minute.","expires_in":30,"case":"code wait 1 min"}
-{"func":"state_copy","out":"Do not share this code.","out":"Do not share this code.","kind":"code","case":"code copy"}
-{"func":"state_copy","out":"Waiting for sign-in...","out":"Waiting for sign-in...","kind":"waiting","case":"waiting copy"}
-{"func":"state_copy","out":"Sign-in cancelled.","out":"Sign-in cancelled.","kind":"cancelled","case":"cancelled copy"}
-{"func":"state_copy","out":"That sign-in link has expired. Start again whenever you're ready.","out":"That sign-in link has expired. Start again whenever you're ready.","kind":"timed_out","case":"timed out copy"}
-{"func":"state_copy","out":"Already signed in.","out":"Already signed in.","kind":"already_signed_in","case":"already copy"}
-{"func":"state_copy","out":"","out":"","kind":"base","case":"base empty"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":0,"case":"zero"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":1,"case":"one second singular"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":59,"case":"59s one minute"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":60,"case":"60s one minute"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 2 minutes.","expires_in":61,"case":"61s two minutes"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":-10,"case":"negative clamped"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 2 minutes.","expires_in":"90","case":"string int"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 60 minutes.","expires_in":3600,"case":"one hour"}
+{"func":"format_wait_line","out":"Waiting for sign-in, up to 1 minute.","expires_in":true,"case":"bool True -> 1"}
+{"func":"completed_copy","out":"Signed in.","email":"","model":"","model_changed":false,"handoff":[],"terminal":false,"case":"bare chat"}
+{"func":"completed_copy","out":"Signed in.","email":"","model":"","model_changed":false,"handoff":[],"terminal":true,"case":"bare terminal"}
+{"func":"completed_copy","out":"Signed in as a@b.com.\nDefault model is now m1.","email":"a@b.com","model":"m1","model_changed":true,"handoff":[],"terminal":false,"case":"chat model"}
+{"func":"completed_copy","out":"Signed in as a@b.com.\nDefault model is now m1.","email":"a@b.com","model":"m1","model_changed":true,"handoff":[],"terminal":true,"case":"terminal model"}
+{"func":"completed_copy","out":"Signed in as a@b.com.\nNo default model is set yet; run /model to pick one.","email":"a@b.com","model":"","model_changed":true,"handoff":[],"terminal":false,"case":"no default chat"}
+{"func":"completed_copy","out":"Signed in as a@b.com.\nNo default model is set yet; run `hermes model` to pick one.","email":"a@b.com","model":"","model_changed":true,"handoff":[],"terminal":true,"case":"no default terminal"}
+{"func":"completed_copy","out":"Signed in as a@b.com.\nMoved app A\nReconnect B","email":"a@b.com","model":"","model_changed":false,"handoff":["Moved app A","Reconnect B"],"terminal":false,"case":"handoff lines"}
+{"func":"code_copy_with_wait","out":"Do not share this code. Waiting for sign-in, up to 2 minutes.","expires_in":120,"case":"code wait 2 min"}
+{"func":"code_copy_with_wait","out":"Do not share this code. Waiting for sign-in, up to 1 minute.","expires_in":30,"case":"code wait 1 min"}
+{"func":"state_copy","out":"Do not share this code.","kind":"code","case":"code copy"}
+{"func":"state_copy","out":"Waiting for sign-in...","kind":"waiting","case":"waiting copy"}
+{"func":"state_copy","out":"Sign-in cancelled.","kind":"cancelled","case":"cancelled copy"}
+{"func":"state_copy","out":"That sign-in link has expired. Start again whenever you're ready.","kind":"timed_out","case":"timed out copy"}
+{"func":"state_copy","out":"Already signed in.","kind":"already_signed_in","case":"already copy"}
+{"func":"state_copy","out":"","kind":"base","case":"base empty"}

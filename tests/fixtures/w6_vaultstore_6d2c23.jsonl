@@ -1,18 +1,18 @@
-{"func":"vault_kinds","out":["login","payment","address"],"out":["login","payment","address"],"case":1}
-{"func":"login_identifier_types","out":["email","phone","username"],"out":["email","phone","username"],"case":2}
-{"func":"fields","out":{"card_number":"cc-number","cardholder_name":"cc-name","exp_month":"cc-exp-month","exp_year":"cc-exp-year","cvc":"cc-csc","billing_postal_code":"postal-code"},"out":{"card_number":"cc-number","cardholder_name":"cc-name","exp_month":"cc-exp-month","exp_year":"cc-exp-year","cvc":"cc-csc","billing_postal_code":"postal-code"},"case":3,"kind":"payment"}
-{"func":"fields","out":{"address_line1":"address-line1","address_line2":"address-line2","city":"address-level2","state":"address-level1","postal_code":"postal-code","country":"country-name"},"out":{"address_line1":"address-line1","address_line2":"address-line2","city":"address-level2","state":"address-level1","postal_code":"postal-code","country":"country-name"},"case":4,"kind":"address"}
-{"func":"fields","out":{},"out":{},"case":5,"kind":"unknown"}
-{"func":"required_fields","out":["card_number","exp_month","exp_year","cvc"],"out":["card_number","exp_month","exp_year","cvc"],"case":6,"kind":"payment"}
-{"func":"normalize_origin","out":"https://example.com","out":"https://example.com","case":7,"value":"HTTPS://Example.COM:443/path"}
-{"func":"normalize_origin","out":"http://example.com:8080","out":"http://example.com:8080","case":8,"value":"http://example.com:8080/x"}
-{"func":"normalize_origin","out":null,"out":null,"case":9,"value":"example.com"}
-{"func":"normalize_origin","out":null,"out":null,"case":10,"value":"http://example.com:abc"}
-{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP","out":"JBSWY3DPEHPK3PXP","case":11,"value":"jbsw-y3dp ehpk3pxp"}
-{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP","out":"JBSWY3DPEHPK3PXP","case":12,"value":"otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&issuer=X"}
-{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP|8|60|SHA256","out":"JBSWY3DPEHPK3PXP|8|60|SHA256","case":13,"value":"otpauth://totp/Label?secret=jbsw-y3dp%20ehpk3pxp&digits=8&period=60&algorithm=SHA-256"}
-{"func":"normalize_otp","out":null,"out":null,"case":14,"value":"not!base32"}
-{"func":"scrub","out":"login password=[REDACTED] for payments","out":"login password=[REDACTED] for payments","case":15,"text":"login password=secret123 for payments","secret":{"password":"secret123","card":"12345"}}
-{"func":"scrub","out":"err: password:[REDACTED] end","out":"err: password:[REDACTED] end","case":16,"text":"err: password:abc123 end","secret":{}}
-{"func":"meta","out":{"id":"vault_abc","kind":"login","label":"Mail","origin":"https://example.com","created_at":"2024-01-02T03:04:05+00:00","identifier":"user@example.com","identifier_type":"email","has_otp":true},"out":{"id":"vault_abc","kind":"login","label":"Mail","origin":"https://example.com","created_at":"2024-01-02T03:04:05+00:00","identifier":"user@example.com","identifier_type":"email","has_otp":true},"case":17,"rec":{"id":"vault_abc","kind":"login","label":"Mail","origin":"https://example.com","created_at":"2024-01-02T03:04:05+00:00","identifier":"user@example.com","identifier_type":"email","secret":{"password":"x","otp_secret":"JBSWY3DPEHPK3PXP"}}}
-{"func":"meta","out":{"id":"123","kind":"payment","label":"Card","origin":null,"created_at":"t"},"out":{"id":"123","kind":"payment","label":"Card","origin":null,"created_at":"t"},"case":18,"rec":{"id":123,"kind":"payment","label":"Card","origin":null,"created_at":"t","secret":{"card_number":"4111"}}}
+{"func":"vault_kinds","out":["login","payment","address"],"case":1}
+{"func":"login_identifier_types","out":["email","phone","username"],"case":2}
+{"func":"fields","out":{"card_number":"cc-number","cardholder_name":"cc-name","exp_month":"cc-exp-month","exp_year":"cc-exp-year","cvc":"cc-csc","billing_postal_code":"postal-code"},"case":3,"kind":"payment"}
+{"func":"fields","out":{"address_line1":"address-line1","address_line2":"address-line2","city":"address-level2","state":"address-level1","postal_code":"postal-code","country":"country-name"},"case":4,"kind":"address"}
+{"func":"fields","out":{},"case":5,"kind":"unknown"}
+{"func":"required_fields","out":["card_number","exp_month","exp_year","cvc"],"case":6,"kind":"payment"}
+{"func":"normalize_origin","out":"https://example.com","case":7,"value":"HTTPS://Example.COM:443/path"}
+{"func":"normalize_origin","out":"http://example.com:8080","case":8,"value":"http://example.com:8080/x"}
+{"func":"normalize_origin","out":null,"case":9,"value":"example.com"}
+{"func":"normalize_origin","out":null,"case":10,"value":"http://example.com:abc"}
+{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP","case":11,"value":"jbsw-y3dp ehpk3pxp"}
+{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP","case":12,"value":"otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&issuer=X"}
+{"func":"normalize_otp","out":"JBSWY3DPEHPK3PXP|8|60|SHA256","case":13,"value":"otpauth://totp/Label?secret=jbsw-y3dp%20ehpk3pxp&digits=8&period=60&algorithm=SHA-256"}
+{"func":"normalize_otp","out":null,"case":14,"value":"not!base32"}
+{"func":"scrub","out":"login password=[REDACTED] for payments","case":15,"text":"login password=secret123 for payments","secret":{"password":"secret123","card":"12345"}}
+{"func":"scrub","out":"err: password:[REDACTED] end","case":16,"text":"err: password:abc123 end","secret":{}}
+{"func":"meta","out":{"id":"vault_abc","kind":"login","label":"Mail","origin":"https://example.com","created_at":"2024-01-02T03:04:05+00:00","identifier":"user@example.com","identifier_type":"email","has_otp":true},"case":17,"rec":{"id":"vault_abc","kind":"login","label":"Mail","origin":"https://example.com","created_at":"2024-01-02T03:04:05+00:00","identifier":"user@example.com","identifier_type":"email","secret":{"password":"x","otp_secret":"JBSWY3DPEHPK3PXP"}}}
+{"func":"meta","out":{"id":"123","kind":"payment","label":"Card","origin":null,"created_at":"t"},"case":18,"rec":{"id":123,"kind":"payment","label":"Card","origin":null,"created_at":"t","secret":{"card_number":"4111"}}}

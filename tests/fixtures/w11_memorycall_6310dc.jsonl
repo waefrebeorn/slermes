@@ -1,16 +1,16 @@
-{"func":"refused_tool_message","out":"Memory tool 'memory_search' refused. Ask the operator to check `hermes logs errors`.","out":"Memory tool 'memory_search' refused. Ask the operator to check `hermes logs errors`.","case":1,"tool_name":"memory_search"}
-{"func":"refused_tool_message","out":"Memory tool '' refused. Ask the operator to check `hermes logs errors`.","out":"Memory tool '' refused. Ask the operator to check `hermes logs errors`.","case":2,"tool_name":""}
-{"func":"bound_scope","out":{"hermes_home":"A","agent_identity":{"u":1},"home_key":"KA"},"out":{"hermes_home":"A","agent_identity":{"u":1},"home_key":"KA"},"case":3,"home":"A","identity":{"u":1},"home_key":"KA"}
-{"func":"bound_scope","out":{"hermes_home":null,"agent_identity":null,"home_key":null},"out":{"hermes_home":null,"agent_identity":null,"home_key":null},"case":4,"home":null,"identity":null,"home_key":null}
-{"func":"caller_scope","out":{"hermes_home":"A","agent_identity":{"u":1}},"out":{"hermes_home":"A","agent_identity":{"u":1}},"case":5,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":{"u":1}},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":{"hermes_home":"A"},"out":{"hermes_home":"A"},"case":6,"bound":{"hermes_home":"A"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":7,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"B","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":8,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"Z","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":9,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":{"hermes_home":"P"},"out":{"hermes_home":"P"},"case":10,"bound":null,"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":11,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":{"hermes_home":"P"},"out":{"hermes_home":"P"},"case":12,"bound":{"hermes_home":"P","home_key":"KP"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":13,"bound":{"hermes_home":"A","home_key":"KB"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":{"hermes_home":"A"},"out":{"hermes_home":"A"},"case":14,"bound":{},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":null,"out":null,"case":15,"bound":{},"caller_home":"A","process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
-{"func":"caller_scope","out":{"hermes_home":"A"},"out":{"hermes_home":"A"},"case":16,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":0},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"refused_tool_message","out":"Memory tool 'memory_search' refused. Ask the operator to check `hermes logs errors`.","case":1,"tool_name":"memory_search"}
+{"func":"refused_tool_message","out":"Memory tool '' refused. Ask the operator to check `hermes logs errors`.","case":2,"tool_name":""}
+{"func":"bound_scope","out":{"hermes_home":"A","agent_identity":{"u":1},"home_key":"KA"},"case":3,"home":"A","identity":{"u":1},"home_key":"KA"}
+{"func":"bound_scope","out":{"hermes_home":null,"agent_identity":null,"home_key":null},"case":4,"home":null,"identity":null,"home_key":null}
+{"func":"caller_scope","out":{"hermes_home":"A","agent_identity":{"u":1}},"case":5,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":{"u":1}},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":6,"bound":{"hermes_home":"A"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":7,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"B","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":8,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":"Z","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":9,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"P"},"case":10,"bound":null,"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":11,"bound":{"hermes_home":"A","home_key":"KA"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"P"},"case":12,"bound":{"hermes_home":"P","home_key":"KP"},"caller_home":null,"process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":13,"bound":{"hermes_home":"A","home_key":"KB"},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":14,"bound":{},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":null,"case":15,"bound":{},"caller_home":"A","process_home":"P","multiplexed":true,"keys":{"A":"KA","B":"KB","P":"KP"}}
+{"func":"caller_scope","out":{"hermes_home":"A"},"case":16,"bound":{"hermes_home":"A","home_key":"KA","agent_identity":0},"caller_home":"A","process_home":"P","multiplexed":false,"keys":{"A":"KA","B":"KB","P":"KP"}}

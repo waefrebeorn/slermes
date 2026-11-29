@@ -1,22 +1,22 @@
-{"func":"valid_section_id","out":true,"out":true,"case":1,"value":"my-section","label":"basic"}
-{"func":"valid_section_id","out":true,"out":true,"case":2,"value":"a","label":"single"}
-{"func":"valid_section_id","out":false,"out":false,"case":3,"value":"A","label":"upper"}
-{"func":"valid_section_id","out":false,"out":false,"case":4,"value":"-lead","label":"lead-hyphen"}
-{"func":"valid_section_id","out":true,"out":true,"case":5,"value":"trail-","label":"trail-hyphen"}
-{"func":"valid_section_id","out":false,"out":false,"case":6,"value":"","label":"empty"}
-{"func":"valid_section_id","out":true,"out":true,"case":7,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"len128"}
-{"func":"valid_section_id","out":false,"out":false,"case":8,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"len129"}
-{"func":"valid_section_id","out":true,"out":true,"case":9,"value":"a.b_c-1","label":"punct"}
-{"func":"valid_section_id","out":false,"out":false,"case":10,"value":"with space","label":"space"}
-{"func":"valid_section_id","out":false,"out":false,"case":11,"value":123,"label":"number"}
-{"func":"format_section","out":"## Plugin Context: a\n<!-- hermes-plugin-section-chars:5 -->\n\nhello","out":"## Plugin Context: a\n<!-- hermes-plugin-section-chars:5 -->\n\nhello","case":12,"section_id":"a","content":"hello"}
-{"func":"format_section","out":"## Plugin Context: x\n<!-- hermes-plugin-section-chars:5 -->\n\nhéllo","out":"## Plugin Context: x\n<!-- hermes-plugin-section-chars:5 -->\n\nhéllo","case":13,"section_id":"x","content":"héllo"}
-{"func":"format_section","out":"## Plugin Context: y\n<!-- hermes-plugin-section-chars:0 -->\n\n","out":"## Plugin Context: y\n<!-- hermes-plugin-section-chars:0 -->\n\n","case":14,"section_id":"y","content":""}
-{"func":"format_sections","out":"","out":"","case":15,"sections":[]}
-{"func":"format_sections","out":"<!-- hermes-plugin-sections:start -->\n## Plugin Context: a\n<!-- hermes-plugin-section-chars:1 -->\n\nx\n\n## Plugin Context: b\n<!-- hermes-plugin-section-chars:2 -->\n\nyz\n<!-- hermes-plugin-sections:end -->","out":"<!-- hermes-plugin-sections:start -->\n## Plugin Context: a\n<!-- hermes-plugin-section-chars:1 -->\n\nx\n\n## Plugin Context: b\n<!-- hermes-plugin-section-chars:2 -->\n\nyz\n<!-- hermes-plugin-sections:end -->","case":16,"sections":[{"id":"a","content":"x"},{"id":"b","content":"yz"}]}
-{"func":"hook_call_identity","out":"s1","out":"s1","case":17,"hook_name":"pre_command","kwargs":{"session_key":"s1","tool_call_id":"t"}}
-{"func":"hook_call_identity","out":null,"out":null,"case":18,"hook_name":"pre_command","kwargs":{"tool_call_id":"t"}}
-{"func":"hook_call_identity","out":"t1","out":"t1","case":19,"hook_name":"pre_tool_call","kwargs":{"tool_call_id":"t1","turn_id":"u"}}
-{"func":"hook_call_identity","out":null,"out":null,"case":20,"hook_name":"pre_tool_call","kwargs":{"tool_call_id":""}}
-{"func":"hook_call_identity","out":null,"out":null,"case":21,"hook_name":"pre_tool_call","kwargs":{}}
-{"func":"hook_call_identity","out":"sid","out":"sid","case":22,"hook_name":"post_compaction","kwargs":{"session_id":"sid"}}
+{"func":"valid_section_id","out":true,"case":1,"value":"my-section","label":"basic"}
+{"func":"valid_section_id","out":true,"case":2,"value":"a","label":"single"}
+{"func":"valid_section_id","out":false,"case":3,"value":"A","label":"upper"}
+{"func":"valid_section_id","out":false,"case":4,"value":"-lead","label":"lead-hyphen"}
+{"func":"valid_section_id","out":true,"case":5,"value":"trail-","label":"trail-hyphen"}
+{"func":"valid_section_id","out":false,"case":6,"value":"","label":"empty"}
+{"func":"valid_section_id","out":true,"case":7,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"len128"}
+{"func":"valid_section_id","out":false,"case":8,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","label":"len129"}
+{"func":"valid_section_id","out":true,"case":9,"value":"a.b_c-1","label":"punct"}
+{"func":"valid_section_id","out":false,"case":10,"value":"with space","label":"space"}
+{"func":"valid_section_id","out":false,"case":11,"value":123,"label":"number"}
+{"func":"format_section","out":"## Plugin Context: a\n<!-- hermes-plugin-section-chars:5 -->\n\nhello","case":12,"section_id":"a","content":"hello"}
+{"func":"format_section","out":"## Plugin Context: x\n<!-- hermes-plugin-section-chars:5 -->\n\nhéllo","case":13,"section_id":"x","content":"héllo"}
+{"func":"format_section","out":"## Plugin Context: y\n<!-- hermes-plugin-section-chars:0 -->\n\n","case":14,"section_id":"y","content":""}
+{"func":"format_sections","out":"","case":15,"sections":[]}
+{"func":"format_sections","out":"<!-- hermes-plugin-sections:start -->\n## Plugin Context: a\n<!-- hermes-plugin-section-chars:1 -->\n\nx\n\n## Plugin Context: b\n<!-- hermes-plugin-section-chars:2 -->\n\nyz\n<!-- hermes-plugin-sections:end -->","case":16,"sections":[{"id":"a","content":"x"},{"id":"b","content":"yz"}]}
+{"func":"hook_call_identity","out":"s1","case":17,"hook_name":"pre_command","kwargs":{"session_key":"s1","tool_call_id":"t"}}
+{"func":"hook_call_identity","out":null,"case":18,"hook_name":"pre_command","kwargs":{"tool_call_id":"t"}}
+{"func":"hook_call_identity","out":"t1","case":19,"hook_name":"pre_tool_call","kwargs":{"tool_call_id":"t1","turn_id":"u"}}
+{"func":"hook_call_identity","out":null,"case":20,"hook_name":"pre_tool_call","kwargs":{"tool_call_id":""}}
+{"func":"hook_call_identity","out":null,"case":21,"hook_name":"pre_tool_call","kwargs":{}}
+{"func":"hook_call_identity","out":"sid","case":22,"hook_name":"post_compaction","kwargs":{"session_id":"sid"}}

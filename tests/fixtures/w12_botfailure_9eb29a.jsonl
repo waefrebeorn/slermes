@@ -1,40 +1,40 @@
-{"func":"retry_action","out":"resume","out":"resume","case":1,"reason":"runtime_offline"}
-{"func":"retry_action","out":"compress_then_resume","out":"compress_then_resume","case":2,"reason":"context_overflow"}
-{"func":"retry_action","out":"none","out":"none","case":3,"reason":"provider_auth_or_access"}
-{"func":"retry_action","out":"none","out":"none","case":4,"reason":"cancelled"}
-{"func":"retry_action","out":"resume","out":"resume","case":5,"reason":"delivery_timeout"}
-{"func":"turn_failure_text","out":"provider prose\nsession_id: abc","out":"provider prose\nsession_id: abc","case":6,"stdout":" provider prose \n","stderr":" session_id: abc "}
-{"func":"turn_failure_text","out":"","out":"","case":7,"stdout":"   ","stderr":""}
-{"func":"turn_failure_text","out":"err text","out":"err text","case":8,"stdout":null,"stderr":"  err text  "}
-{"func":"turn_failure_text","out":"only out","out":"only out","case":9,"stdout":"only out","stderr":null}
-{"func":"classify","out":"unknown","out":"unknown","case":10,"text":""}
-{"func":"classify","out":"unknown","out":"unknown","case":11,"text":"   "}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":12,"text":"authentication_error: bad key"}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":13,"text":"Invalid API key supplied"}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":14,"text":"Error code: 403 forbidden"}
-{"func":"classify","out":"provider_quota_limit","out":"provider_quota_limit","case":15,"text":"HTTP 402 payment required"}
-{"func":"classify","out":"provider_quota_limit","out":"provider_quota_limit","case":16,"text":"out of funds"}
-{"func":"classify","out":"provider_quota_limit","out":"provider_quota_limit","case":17,"text":"quota exceeded"}
-{"func":"classify","out":"provider_rate_limit","out":"provider_rate_limit","case":18,"text":"status code 429 too many"}
-{"func":"classify","out":"provider_rate_limit","out":"provider_rate_limit","case":19,"text":"rate-limit reached"}
-{"func":"classify","out":"provider_server_error","out":"provider_server_error","case":20,"text":"server_error occurred"}
-{"func":"classify","out":"provider_server_error","out":"provider_server_error","case":21,"text":"http 503 unavailable"}
-{"func":"classify","out":"provider_server_error","out":"provider_server_error","case":22,"text":"overloaded_error"}
-{"func":"classify","out":"context_overflow","out":"context_overflow","case":23,"text":"context length exceeded"}
-{"func":"classify","out":"context_overflow","out":"context_overflow","case":24,"text":"maximum context reached"}
-{"func":"classify","out":"missing_config","out":"missing_config","case":25,"text":"no llm provider configured"}
-{"func":"classify","out":"missing_config","out":"missing_config","case":26,"text":"no access token"}
-{"func":"classify","out":"model_unavailable","out":"model_unavailable","case":27,"text":"model gpt-x does not exist"}
-{"func":"classify","out":"model_unavailable","out":"model_unavailable","case":28,"text":"model_not_found"}
-{"func":"classify","out":"target_scope_unresolved","out":"target_scope_unresolved","case":29,"text":"could not read this profile's OPENROUTER_API_KEY (an internal profile-scoping bug)"}
-{"func":"classify","out":"target_scope_unresolved","out":"target_scope_unresolved","case":30,"text":"served_profile_child_env(inherit_credentials=true) detail"}
-{"func":"classify","out":"unknown","out":"unknown","case":31,"text":"some random error"}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":32,"text":"invalid api key, out of funds"}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":33,"text":"error code 401 invalid, blocked or out of funds"}
-{"func":"classify","out":"provider_auth_or_access","out":"provider_auth_or_access","case":34,"text":"AUTHENTICATION_ERROR"}
-{"func":"classify","out":"unknown","out":"unknown","case":35,"text":"error code 4015 something"}
-{"func":"result_retry","out":"resume","out":"resume","case":36,"result":{"failed":true,"error":"error code 429 rate limit"}}
-{"func":"result_retry","out":"compress_then_resume","out":"compress_then_resume","case":37,"result":{"failed":true,"failure_reason":"context_overflow"}}
-{"func":"result_retry","out":"none","out":"none","case":38,"result":{"failed":false,"error":"error code 429"}}
-{"func":"result_retry","out":"none","out":"none","case":39,"result":null}
-{"func":"result_retry","out":"none","out":"none","case":40,"result":{"error":"auth error"}}
+{"func":"retry_action","out":"resume","case":1,"reason":"runtime_offline"}
+{"func":"retry_action","out":"compress_then_resume","case":2,"reason":"context_overflow"}
+{"func":"retry_action","out":"none","case":3,"reason":"provider_auth_or_access"}
+{"func":"retry_action","out":"none","case":4,"reason":"cancelled"}
+{"func":"retry_action","out":"resume","case":5,"reason":"delivery_timeout"}
+{"func":"turn_failure_text","out":"provider prose\nsession_id: abc","case":6,"stdout":" provider prose \n","stderr":" session_id: abc "}
+{"func":"turn_failure_text","out":"","case":7,"stdout":"   ","stderr":""}
+{"func":"turn_failure_text","out":"err text","case":8,"stdout":null,"stderr":"  err text  "}
+{"func":"turn_failure_text","out":"only out","case":9,"stdout":"only out","stderr":null}
+{"func":"classify","out":"unknown","case":10,"text":""}
+{"func":"classify","out":"unknown","case":11,"text":"   "}
+{"func":"classify","out":"provider_auth_or_access","case":12,"text":"authentication_error: bad key"}
+{"func":"classify","out":"provider_auth_or_access","case":13,"text":"Invalid API key supplied"}
+{"func":"classify","out":"provider_auth_or_access","case":14,"text":"Error code: 403 forbidden"}
+{"func":"classify","out":"provider_quota_limit","case":15,"text":"HTTP 402 payment required"}
+{"func":"classify","out":"provider_quota_limit","case":16,"text":"out of funds"}
+{"func":"classify","out":"provider_quota_limit","case":17,"text":"quota exceeded"}
+{"func":"classify","out":"provider_rate_limit","case":18,"text":"status code 429 too many"}
+{"func":"classify","out":"provider_rate_limit","case":19,"text":"rate-limit reached"}
+{"func":"classify","out":"provider_server_error","case":20,"text":"server_error occurred"}
+{"func":"classify","out":"provider_server_error","case":21,"text":"http 503 unavailable"}
+{"func":"classify","out":"provider_server_error","case":22,"text":"overloaded_error"}
+{"func":"classify","out":"context_overflow","case":23,"text":"context length exceeded"}
+{"func":"classify","out":"context_overflow","case":24,"text":"maximum context reached"}
+{"func":"classify","out":"missing_config","case":25,"text":"no llm provider configured"}
+{"func":"classify","out":"missing_config","case":26,"text":"no access token"}
+{"func":"classify","out":"model_unavailable","case":27,"text":"model gpt-x does not exist"}
+{"func":"classify","out":"model_unavailable","case":28,"text":"model_not_found"}
+{"func":"classify","out":"target_scope_unresolved","case":29,"text":"could not read this profile's OPENROUTER_API_KEY (an internal profile-scoping bug)"}
+{"func":"classify","out":"target_scope_unresolved","case":30,"text":"served_profile_child_env(inherit_credentials=true) detail"}
+{"func":"classify","out":"unknown","case":31,"text":"some random error"}
+{"func":"classify","out":"provider_auth_or_access","case":32,"text":"invalid api key, out of funds"}
+{"func":"classify","out":"provider_auth_or_access","case":33,"text":"error code 401 invalid, blocked or out of funds"}
+{"func":"classify","out":"provider_auth_or_access","case":34,"text":"AUTHENTICATION_ERROR"}
+{"func":"classify","out":"unknown","case":35,"text":"error code 4015 something"}
+{"func":"result_retry","out":"resume","case":36,"result":{"failed":true,"error":"error code 429 rate limit"}}
+{"func":"result_retry","out":"compress_then_resume","case":37,"result":{"failed":true,"failure_reason":"context_overflow"}}
+{"func":"result_retry","out":"none","case":38,"result":{"failed":false,"error":"error code 429"}}
+{"func":"result_retry","out":"none","case":39,"result":null}
+{"func":"result_retry","out":"none","case":40,"result":{"error":"auth error"}}

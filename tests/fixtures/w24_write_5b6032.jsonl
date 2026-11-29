@@ -1,30 +1,30 @@
-{"func":"constants","out":{"owner_log_interval_s":30,"wrapper_names":["_write_rowcount","_write_sql"],"mutex_message":"database is locked (in-process state.db writer mutex exceeded write patience)","sqlite_busy":5,"sqlite_busy_name":"SQLITE_BUSY"},"out":{"owner_log_interval_s":30,"wrapper_names":["_write_rowcount","_write_sql"],"mutex_message":"database is locked (in-process state.db writer mutex exceeded write patience)","sqlite_busy":5,"sqlite_busy_name":"SQLITE_BUSY"},"case":"write-budgets"}
-{"func":"describe_code","out":"store:Store.write","out":"store:Store.write","case":"module-qualname","code":{"co_filename":"/a/b/store.py","co_name":"write","co_qualname":"Store.write"}}
-{"func":"describe_code","out":"C:\\a\\b\\x:f","out":"C:\\a\\b\\x:f","case":"backslash-path-is-opaque","code":{"co_filename":"C:\\a\\b\\x.py","co_name":"f"}}
-{"func":"describe_code","out":"?:f","out":"?:f","case":"empty-filename","code":{"co_filename":"","co_name":"f"}}
-{"func":"describe_code","out":"?:?","out":"?:?","case":"no-attributes","code":{}}
-{"func":"describe_code","out":"m:write","out":"m:write","case":"qualname-null-falls-back","code":{"co_filename":"m.py","co_name":"write","co_qualname":null}}
-{"func":"describe_code","out":"m:write","out":"m:write","case":"qualname-empty-falls-back","code":{"co_filename":"m.py","co_name":"write","co_qualname":""}}
-{"func":"describe_code","out":"m:","out":"m:","case":"both-names-empty","code":{"co_filename":"m.py","co_name":"","co_qualname":""}}
-{"func":"describe_code","out":"noext:f","out":"noext:f","case":"no-extension","code":{"co_filename":"/a/b/noext","co_name":"f"}}
-{"func":"describe_code","out":"x.py:f","out":"x.py:f","case":"double-suffix","code":{"co_filename":"/a/x.py.py","co_name":"f"}}
-{"func":"describe_code","out":":f","out":":f","case":"suffix-only","code":{"co_filename":"/a/.py","co_name":"f"}}
-{"func":"describe_code","out":"m:Q","out":"m:Q","case":"qualname-only","code":{"co_filename":"m.py","co_qualname":"Q"}}
-{"func":"describe_site","out":"?","out":"?","case":"not-a-tuple","site":null}
-{"func":"describe_site","out":"a:A.go -> b:cb","out":"a:A.go -> b:cb","case":"caller-and-callback","site":[{"co_filename":"/s/a.py","co_qualname":"A.go"},{"co_filename":"/s/b.py","co_name":"cb"}]}
-{"func":"describe_site","out":"b:cb","out":"b:cb","case":"callback-only","site":[null,{"co_filename":"/s/b.py","co_name":"cb"}]}
-{"func":"describe_site","out":"a:go","out":"a:go","case":"caller-only","site":[{"co_filename":"/s/a.py","co_name":"go"},null]}
-{"func":"describe_site","out":"?","out":"?","case":"neither","site":[null,null]}
-{"func":"describe_site","out":{"error":"not enough values to unpack (expected 2, got 0)"},"out":{"error":"not enough values to unpack (expected 2, got 0)"},"case":"empty-tuple","site":[]}
-{"func":"describe_site","out":{"error":"not enough values to unpack (expected 2, got 1)"},"out":{"error":"not enough values to unpack (expected 2, got 1)"},"case":"short-tuple","site":[{"co_filename":"/s/a.py","co_name":"go"}]}
-{"func":"describe_site","out":{"error":"too many values to unpack (expected 2, got 3)"},"out":{"error":"too many values to unpack (expected 2, got 3)"},"case":"long-tuple","site":[null,null,null]}
-{"func":"describe_site","out":"?","out":"?","case":"site-is-a-string","site":"abc"}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":false},"out":{"checkpoint":true,"fts_merge":false},"case":"checkpoint-only","write_count":50,"checkpoint_every":50,"fts_every":1000}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"out":{"checkpoint":true,"fts_merge":true},"case":"both-due","write_count":1000,"checkpoint_every":50,"fts_every":1000}
-{"func":"maintenance","out":{"checkpoint":false,"fts_merge":false},"out":{"checkpoint":false,"fts_merge":false},"case":"nothing-due","write_count":1,"checkpoint_every":50,"fts_every":1000}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"out":{"checkpoint":true,"fts_merge":true},"case":"both-due-from-1000","write_count":1000,"checkpoint_every":1000,"fts_every":1000}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"out":{"checkpoint":true,"fts_merge":true},"case":"every-write","write_count":50,"checkpoint_every":1,"fts_every":1}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"out":{"checkpoint":true,"fts_merge":true},"case":"zero-count","write_count":0,"checkpoint_every":50,"fts_every":1000}
-{"func":"maintenance","out":{"checkpoint":true,"fts_merge":false},"out":{"checkpoint":true,"fts_merge":false},"case":"negative-count","write_count":-50,"checkpoint_every":50,"fts_every":1000}
-{"func":"maintenance","out":{"error":"division by zero"},"out":{"error":"division by zero"},"case":"zero-checkpoint-period","write_count":50,"checkpoint_every":0,"fts_every":1000}
-{"func":"maintenance","out":{"error":"division by zero"},"out":{"error":"division by zero"},"case":"zero-fts-period","write_count":50,"checkpoint_every":50,"fts_every":0}
+{"func":"constants","out":{"owner_log_interval_s":30,"wrapper_names":["_write_rowcount","_write_sql"],"mutex_message":"database is locked (in-process state.db writer mutex exceeded write patience)","sqlite_busy":5,"sqlite_busy_name":"SQLITE_BUSY"},"case":"write-budgets"}
+{"func":"describe_code","out":"store:Store.write","case":"module-qualname","code":{"co_filename":"/a/b/store.py","co_name":"write","co_qualname":"Store.write"}}
+{"func":"describe_code","out":"C:\\a\\b\\x:f","case":"backslash-path-is-opaque","code":{"co_filename":"C:\\a\\b\\x.py","co_name":"f"}}
+{"func":"describe_code","out":"?:f","case":"empty-filename","code":{"co_filename":"","co_name":"f"}}
+{"func":"describe_code","out":"?:?","case":"no-attributes","code":{}}
+{"func":"describe_code","out":"m:write","case":"qualname-null-falls-back","code":{"co_filename":"m.py","co_name":"write","co_qualname":null}}
+{"func":"describe_code","out":"m:write","case":"qualname-empty-falls-back","code":{"co_filename":"m.py","co_name":"write","co_qualname":""}}
+{"func":"describe_code","out":"m:","case":"both-names-empty","code":{"co_filename":"m.py","co_name":"","co_qualname":""}}
+{"func":"describe_code","out":"noext:f","case":"no-extension","code":{"co_filename":"/a/b/noext","co_name":"f"}}
+{"func":"describe_code","out":"x.py:f","case":"double-suffix","code":{"co_filename":"/a/x.py.py","co_name":"f"}}
+{"func":"describe_code","out":":f","case":"suffix-only","code":{"co_filename":"/a/.py","co_name":"f"}}
+{"func":"describe_code","out":"m:Q","case":"qualname-only","code":{"co_filename":"m.py","co_qualname":"Q"}}
+{"func":"describe_site","out":"?","case":"not-a-tuple","site":null}
+{"func":"describe_site","out":"a:A.go -> b:cb","case":"caller-and-callback","site":[{"co_filename":"/s/a.py","co_qualname":"A.go"},{"co_filename":"/s/b.py","co_name":"cb"}]}
+{"func":"describe_site","out":"b:cb","case":"callback-only","site":[null,{"co_filename":"/s/b.py","co_name":"cb"}]}
+{"func":"describe_site","out":"a:go","case":"caller-only","site":[{"co_filename":"/s/a.py","co_name":"go"},null]}
+{"func":"describe_site","out":"?","case":"neither","site":[null,null]}
+{"func":"describe_site","out":{"error":"not enough values to unpack (expected 2, got 0)"},"case":"empty-tuple","site":[]}
+{"func":"describe_site","out":{"error":"not enough values to unpack (expected 2, got 1)"},"case":"short-tuple","site":[{"co_filename":"/s/a.py","co_name":"go"}]}
+{"func":"describe_site","out":{"error":"too many values to unpack (expected 2, got 3)"},"case":"long-tuple","site":[null,null,null]}
+{"func":"describe_site","out":"?","case":"site-is-a-string","site":"abc"}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":false},"case":"checkpoint-only","write_count":50,"checkpoint_every":50,"fts_every":1000}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"case":"both-due","write_count":1000,"checkpoint_every":50,"fts_every":1000}
+{"func":"maintenance","out":{"checkpoint":false,"fts_merge":false},"case":"nothing-due","write_count":1,"checkpoint_every":50,"fts_every":1000}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"case":"both-due-from-1000","write_count":1000,"checkpoint_every":1000,"fts_every":1000}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"case":"every-write","write_count":50,"checkpoint_every":1,"fts_every":1}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":true},"case":"zero-count","write_count":0,"checkpoint_every":50,"fts_every":1000}
+{"func":"maintenance","out":{"checkpoint":true,"fts_merge":false},"case":"negative-count","write_count":-50,"checkpoint_every":50,"fts_every":1000}
+{"func":"maintenance","out":{"error":"division by zero"},"case":"zero-checkpoint-period","write_count":50,"checkpoint_every":0,"fts_every":1000}
+{"func":"maintenance","out":{"error":"division by zero"},"case":"zero-fts-period","write_count":50,"checkpoint_every":50,"fts_every":0}

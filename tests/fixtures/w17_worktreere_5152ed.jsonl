@@ -1,10 +1,10 @@
-{"func":"named","out":"a","out":"a","paths":["a"],"more":false}
-{"func":"named","out":"a, b, c, d, e","out":"a, b, c, d, e","paths":["a","b","c","d","e"],"more":false}
-{"func":"named","out":"a, b, c, d, e (+1 more)","out":"a, b, c, d, e (+1 more)","paths":["a","b","c","d","e","f"],"more":false}
-{"func":"named","out":"a, b, c, d, e (+2 more)","out":"a, b, c, d, e (+2 more)","paths":["a","b","c","d","e","f","g"],"more":true}
-{"func":"named","out":" (+more)","out":" (+more)","paths":[],"more":true}
-{"func":"named","out":"","out":"","paths":[],"more":false}
-{"func":"named","out":"a, b, c, d, e (+more)","out":"a, b, c, d, e (+more)","paths":["a","b","c","d","e"],"more":true}
-{"func":"named","out":"build/tool/.git, src/x, a/b/c, d, e (+3 more)","out":"build/tool/.git, src/x, a/b/c, d, e (+3 more)","paths":["build/tool/.git","src/x","a/b/c","d","e","f","g","h"],"more":false}
-{"func":"named","out":"a, b, c, d, e (+1 more)","out":"a, b, c, d, e (+1 more)","paths":["a","b","c","d","e","f"],"more":true}
-{"func":"constants","out":{"KEEP_UNARCHIVABLE":"keep-unarchivable","KEEP_WORKTREE_REFS":"keep-worktree-refs","KEEP_LARGE_UNTRACKED":"keep-large-untracked","KEEP_SUBMODULE_WORK":"keep-submodule-work","_NAMED":5,"_MAX_ENTRIES":200000},"out":{"KEEP_UNARCHIVABLE":"keep-unarchivable","KEEP_WORKTREE_REFS":"keep-worktree-refs","KEEP_LARGE_UNTRACKED":"keep-large-untracked","KEEP_SUBMODULE_WORK":"keep-submodule-work","_NAMED":5,"_MAX_ENTRIES":200000}}
+{"func":"named","out":"a","paths":["a"],"more":false}
+{"func":"named","out":"a, b, c, d, e","paths":["a","b","c","d","e"],"more":false}
+{"func":"named","out":"a, b, c, d, e (+1 more)","paths":["a","b","c","d","e","f"],"more":false}
+{"func":"named","out":"a, b, c, d, e (+2 more)","paths":["a","b","c","d","e","f","g"],"more":true}
+{"func":"named","out":" (+more)","paths":[],"more":true}
+{"func":"named","out":"","paths":[],"more":false}
+{"func":"named","out":"a, b, c, d, e (+more)","paths":["a","b","c","d","e"],"more":true}
+{"func":"named","out":"build/tool/.git, src/x, a/b/c, d, e (+3 more)","paths":["build/tool/.git","src/x","a/b/c","d","e","f","g","h"],"more":false}
+{"func":"named","out":"a, b, c, d, e (+1 more)","paths":["a","b","c","d","e","f"],"more":true}
+{"func":"constants","out":{"KEEP_UNARCHIVABLE":"keep-unarchivable","KEEP_WORKTREE_REFS":"keep-worktree-refs","KEEP_LARGE_UNTRACKED":"keep-large-untracked","KEEP_SUBMODULE_WORK":"keep-submodule-work","_NAMED":5,"_MAX_ENTRIES":200000}}

@@ -1,17 +1,17 @@
-{"func":"provider_label","out":"Edge TTS","out":"Edge TTS","key":"edge","case":"edge short label"}
-{"func":"provider_label","out":"ElevenLabs","out":"ElevenLabs","key":"elevenlabs","case":"elevenlabs short label"}
-{"func":"provider_label","out":"OpenAI TTS","out":"OpenAI TTS","key":"openai","case":"openai short label"}
-{"func":"provider_label","out":"xAI TTS","out":"xAI TTS","key":"xai","case":"xai short label"}
-{"func":"provider_label","out":"Mistral Voxtral TTS","out":"Mistral Voxtral TTS","key":"mistral","case":"parenthetical stripped"}
-{"func":"provider_label","out":"NeuTTS","out":"NeuTTS","key":"neutts","case":"neutts"}
-{"func":"provider_label","out":"KittenTTS","out":"KittenTTS","key":"kittentts","case":"kittentts"}
-{"func":"provider_label","out":null,"out":null,"key":"bogus","case":"missing key -> null"}
-{"func":"all_labels","out":{"edge":"Edge TTS","elevenlabs":"ElevenLabs","openai":"OpenAI TTS","xai":"xAI TTS","minimax":"MiniMax TTS","mistral":"Mistral Voxtral TTS","gemini":"Google Gemini TTS","neutts":"NeuTTS","kittentts":"KittenTTS"},"out":{"edge":"Edge TTS","elevenlabs":"ElevenLabs","openai":"OpenAI TTS","xai":"xAI TTS","minimax":"MiniMax TTS","mistral":"Mistral Voxtral TTS","gemini":"Google Gemini TTS","neutts":"NeuTTS","kittentts":"KittenTTS"},"case":"full label map"}
-{"func":"tts_api_key_step","out":"edge","out":"edge","selected":"elevenlabs","env":{},"prompt_value":"","case":"no env no prompt -> edge"}
-{"func":"tts_api_key_step","out":"elevenlabs","out":"elevenlabs","selected":"elevenlabs","env":{"ELEVENLABS_API_KEY":"k"},"prompt_value":"","case":"env present"}
-{"func":"tts_api_key_step","out":"elevenlabs","out":"elevenlabs","selected":"elevenlabs","env":{},"prompt_value":"typed-key","case":"typed key"}
-{"func":"tts_api_key_step","out":"openai","out":"openai","selected":"openai","env":{"OPENAI_API_KEY":"x"},"prompt_value":"","case":"openai alt env"}
-{"func":"tts_api_key_step","out":"openai","out":"openai","selected":"openai","env":{"VOICE_TOOLS_OPENAI_KEY":"x"},"prompt_value":"","case":"openai primary env"}
-{"func":"tts_api_key_step","out":"edge","out":"edge","selected":"gemini","env":{},"prompt_value":"","case":"gemini no key -> edge"}
-{"func":"tts_api_key_step","out":"mistral","out":"mistral","selected":"mistral","env":{"MISTRAL_API_KEY":"z"},"prompt_value":"","case":"mistral env"}
-{"func":"tts_api_key_step","out":"minimax","out":"minimax","selected":"minimax","env":{},"prompt_value":"abc","case":"minimax typed"}
+{"func":"provider_label","out":"Edge TTS","key":"edge","case":"edge short label"}
+{"func":"provider_label","out":"ElevenLabs","key":"elevenlabs","case":"elevenlabs short label"}
+{"func":"provider_label","out":"OpenAI TTS","key":"openai","case":"openai short label"}
+{"func":"provider_label","out":"xAI TTS","key":"xai","case":"xai short label"}
+{"func":"provider_label","out":"Mistral Voxtral TTS","key":"mistral","case":"parenthetical stripped"}
+{"func":"provider_label","out":"NeuTTS","key":"neutts","case":"neutts"}
+{"func":"provider_label","out":"KittenTTS","key":"kittentts","case":"kittentts"}
+{"func":"provider_label","out":null,"key":"bogus","case":"missing key -> null"}
+{"func":"all_labels","out":{"edge":"Edge TTS","elevenlabs":"ElevenLabs","openai":"OpenAI TTS","xai":"xAI TTS","minimax":"MiniMax TTS","mistral":"Mistral Voxtral TTS","gemini":"Google Gemini TTS","neutts":"NeuTTS","kittentts":"KittenTTS"},"case":"full label map"}
+{"func":"tts_api_key_step","out":"edge","selected":"elevenlabs","env":{},"prompt_value":"","case":"no env no prompt -> edge"}
+{"func":"tts_api_key_step","out":"elevenlabs","selected":"elevenlabs","env":{"ELEVENLABS_API_KEY":"k"},"prompt_value":"","case":"env present"}
+{"func":"tts_api_key_step","out":"elevenlabs","selected":"elevenlabs","env":{},"prompt_value":"typed-key","case":"typed key"}
+{"func":"tts_api_key_step","out":"openai","selected":"openai","env":{"OPENAI_API_KEY":"x"},"prompt_value":"","case":"openai alt env"}
+{"func":"tts_api_key_step","out":"openai","selected":"openai","env":{"VOICE_TOOLS_OPENAI_KEY":"x"},"prompt_value":"","case":"openai primary env"}
+{"func":"tts_api_key_step","out":"edge","selected":"gemini","env":{},"prompt_value":"","case":"gemini no key -> edge"}
+{"func":"tts_api_key_step","out":"mistral","selected":"mistral","env":{"MISTRAL_API_KEY":"z"},"prompt_value":"","case":"mistral env"}
+{"func":"tts_api_key_step","out":"minimax","selected":"minimax","env":{},"prompt_value":"abc","case":"minimax typed"}

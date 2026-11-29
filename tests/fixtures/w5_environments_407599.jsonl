@@ -1,18 +1,18 @@
-{"func":"venv_bin_dir","out":"venv/Scripts","out":"venv/Scripts","case":1,"venv":"venv","windows":1}
-{"func":"venv_bin_dir","out":"venv/bin","out":"venv/bin","case":2,"venv":"venv","windows":0}
-{"func":"venv_bin_dir","out":"C:/proj/venv/Scripts","out":"C:/proj/venv/Scripts","case":3,"venv":"C:/proj/venv","windows":1}
-{"func":"venv_bin_dir","out":".venv/bin","out":".venv/bin","case":4,"venv":".venv","windows":0}
-{"func":"venv_bin_dir","out":"env/Scripts","out":"env/Scripts","case":5,"venv":"env","windows":-1}
-{"func":"venv_bin_dir","out":"v/bin","out":"v/bin","case":6,"venv":"v/","windows":0}
-{"func":"venv_python","out":"venv/Scripts/python.exe","out":"venv/Scripts/python.exe","case":7,"venv":"venv","windows":1}
-{"func":"venv_python","out":"venv/bin/python","out":"venv/bin/python","case":8,"venv":"venv","windows":0}
-{"func":"fish_quote","out":"'hello'","out":"'hello'","case":9,"value":"hello"}
-{"func":"fish_quote","out":"'a\\'b\\\\c'","out":"'a\\'b\\\\c'","case":10,"value":"a'b\\c"}
-{"func":"shell_exports","out":"export FOO=bar\nexport BAZ='a b'","out":"export FOO=bar\nexport BAZ='a b'","case":11,"env":{"FOO":"bar","BAZ":"a b"},"dialect":"sh"}
-{"func":"shell_exports","out":"export PATH=/a:/b","out":"export PATH=/a:/b","case":12,"env":{"PATH":"/a:/b"},"dialect":"sh"}
-{"func":"shell_exports","out":"set -gx FOO 'x'","out":"set -gx FOO 'x'","case":13,"env":{"PWD":"/tmp","FOO":"x"},"dialect":"fish"}
-{"func":"shell_exports","out":"set -gx FOO 'a\\'b'","out":"set -gx FOO 'a\\'b'","case":14,"env":{"FOO":"a'b"},"dialect":"fish"}
-{"func":"shell_exports","out":"export good=y","out":"export good=y","case":15,"env":{"9BAD":"x","good":"y"},"dialect":"sh"}
-{"func":"shell_exports","out":"","out":"","case":16,"env":{},"dialect":"sh"}
-{"func":"install_key","out":"d6cd7a12de204456","out":"d6cd7a12de204456","case":17,"canonical":"C:/proj"}
-{"func":"install_key","out":"c26848463faf0f27","out":"c26848463faf0f27","case":18,"canonical":"/home/user/repo"}
+{"func":"venv_bin_dir","out":"venv/Scripts","case":1,"venv":"venv","windows":1}
+{"func":"venv_bin_dir","out":"venv/bin","case":2,"venv":"venv","windows":0}
+{"func":"venv_bin_dir","out":"C:/proj/venv/Scripts","case":3,"venv":"C:/proj/venv","windows":1}
+{"func":"venv_bin_dir","out":".venv/bin","case":4,"venv":".venv","windows":0}
+{"func":"venv_bin_dir","out":"env/Scripts","case":5,"venv":"env","windows":-1}
+{"func":"venv_bin_dir","out":"v/bin","case":6,"venv":"v/","windows":0}
+{"func":"venv_python","out":"venv/Scripts/python.exe","case":7,"venv":"venv","windows":1}
+{"func":"venv_python","out":"venv/bin/python","case":8,"venv":"venv","windows":0}
+{"func":"fish_quote","out":"'hello'","case":9,"value":"hello"}
+{"func":"fish_quote","out":"'a\\'b\\\\c'","case":10,"value":"a'b\\c"}
+{"func":"shell_exports","out":"export FOO=bar\nexport BAZ='a b'","case":11,"env":{"FOO":"bar","BAZ":"a b"},"dialect":"sh"}
+{"func":"shell_exports","out":"export PATH=/a:/b","case":12,"env":{"PATH":"/a:/b"},"dialect":"sh"}
+{"func":"shell_exports","out":"set -gx FOO 'x'","case":13,"env":{"PWD":"/tmp","FOO":"x"},"dialect":"fish"}
+{"func":"shell_exports","out":"set -gx FOO 'a\\'b'","case":14,"env":{"FOO":"a'b"},"dialect":"fish"}
+{"func":"shell_exports","out":"export good=y","case":15,"env":{"9BAD":"x","good":"y"},"dialect":"sh"}
+{"func":"shell_exports","out":"","case":16,"env":{},"dialect":"sh"}
+{"func":"install_key","out":"d6cd7a12de204456","case":17,"canonical":"C:/proj"}
+{"func":"install_key","out":"c26848463faf0f27","case":18,"canonical":"/home/user/repo"}

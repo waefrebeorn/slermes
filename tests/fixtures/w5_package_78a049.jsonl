@@ -1,19 +1,19 @@
-{"func":"compose","out":{"PATH":"/usr/bin","FOO":"bar"},"out":{"PATH":"/usr/bin","FOO":"bar"},"diffs":[],"base":{"PATH":"/usr/bin","FOO":"bar"}}
-{"func":"compose","out":{"PATH":"/store/node;/store/npm"},"out":{"PATH":"/store/node;/store/npm"},"diffs":[{"PATH":["/store/node","/store/npm"]}],"base":{}}
-{"func":"compose","out":{"PATH":"/a;/orig","K":"v"},"out":{"PATH":"/a;/orig","K":"v"},"diffs":[{"PATH":"/a","K":"v"}],"base":{"PATH":"/orig"}}
-{"func":"compose","out":{"PATH":"/a;/b"},"out":{"PATH":"/a;/b"},"diffs":[{"PATH":["/a","/b","/a"]}],"base":{}}
-{"func":"compose","out":{"K0":"z","K1":"v2","PATH":"/d"},"out":{"K0":"z","K1":"v2","PATH":"/d"},"diffs":[{"K1":"v1"},{"K1":"v2","PATH":["/d"]}],"base":{"K0":"z"}}
-{"func":"compose","out":{"path":"/new;/orig"},"out":{"path":"/new;/orig"},"diffs":[{"PATH":["/new"]}],"base":{"path":"/orig"}}
-{"func":"compose","out":{"PATH":"C:\\tools"},"out":{"PATH":"C:\\tools"},"diffs":[{"PATH":["\\\\?\\C:\\tools"]}],"base":{}}
-{"func":"compose","out":{"PATH":"/x"},"out":{"PATH":"/x"},"diffs":[{"PATH":[]}],"base":{"PATH":"/x"}}
-{"func":"error","out":"uv: not in the lockfile — retry, or run `hermes pm doctor`","out":"uv: not in the lockfile — retry, or run `hermes pm doctor`","package":"uv","cause":"not in the lockfile"}
-{"func":"error","out":"x: bad — add it","out":"x: bad — add it","package":"x","cause":"bad","remedy":"add it"}
-{"func":"entry","out":"node-26.7.0-win32-x64","out":"node-26.7.0-win32-x64","name":"node","version":"26.7.0","target":"win32-x64"}
-{"func":"entry","out":"uv-0.12.3-linux-x64","out":"uv-0.12.3-linux-x64","name":"uv","version":"0.12.3","target":"linux-x64"}
-{"func":"url","out":"https://x/1.2.3/linux-x64.zip","out":"https://x/1.2.3/linux-x64.zip","url":"https://x/{version}/{target}.zip","version":"1.2.3","target":"linux-x64"}
-{"func":"url","out":"https://x/a-v2-b/target=win32-arm64","out":"https://x/a-v2-b/target=win32-arm64","url":"https://x/a-{version}-b/target={target}","version":"v2","target":"win32-arm64"}
-{"func":"optional","out":true,"out":true,"optional":true,"on_demand":[],"target":"x"}
-{"func":"optional","out":true,"out":true,"optional":false,"on_demand":["darwin-arm64"],"target":"darwin-arm64"}
-{"func":"optional","out":false,"out":false,"optional":false,"on_demand":[],"target":"x"}
-{"func":"reason","out":"upstream ships no artifact","out":"upstream ships no artifact","gaps":[{"target":"linux-x64","reason":"upstream ships no artifact"}],"target":"linux-x64"}
-{"func":"reason","out":null,"out":null,"gaps":[{"target":"linux-x64","reason":"x"}],"target":"win32-x64"}
+{"func":"compose","out":{"PATH":"/usr/bin","FOO":"bar"},"diffs":[],"base":{"PATH":"/usr/bin","FOO":"bar"}}
+{"func":"compose","out":{"PATH":"/store/node;/store/npm"},"diffs":[{"PATH":["/store/node","/store/npm"]}],"base":{}}
+{"func":"compose","out":{"PATH":"/a;/orig","K":"v"},"diffs":[{"PATH":"/a","K":"v"}],"base":{"PATH":"/orig"}}
+{"func":"compose","out":{"PATH":"/a;/b"},"diffs":[{"PATH":["/a","/b","/a"]}],"base":{}}
+{"func":"compose","out":{"K0":"z","K1":"v2","PATH":"/d"},"diffs":[{"K1":"v1"},{"K1":"v2","PATH":["/d"]}],"base":{"K0":"z"}}
+{"func":"compose","out":{"path":"/new;/orig"},"diffs":[{"PATH":["/new"]}],"base":{"path":"/orig"}}
+{"func":"compose","out":{"PATH":"C:\\tools"},"diffs":[{"PATH":["\\\\?\\C:\\tools"]}],"base":{}}
+{"func":"compose","out":{"PATH":"/x"},"diffs":[{"PATH":[]}],"base":{"PATH":"/x"}}
+{"func":"error","out":"uv: not in the lockfile — retry, or run `hermes pm doctor`","package":"uv","cause":"not in the lockfile"}
+{"func":"error","out":"x: bad — add it","package":"x","cause":"bad","remedy":"add it"}
+{"func":"entry","out":"node-26.7.0-win32-x64","name":"node","version":"26.7.0","target":"win32-x64"}
+{"func":"entry","out":"uv-0.12.3-linux-x64","name":"uv","version":"0.12.3","target":"linux-x64"}
+{"func":"url","out":"https://x/1.2.3/linux-x64.zip","url":"https://x/{version}/{target}.zip","version":"1.2.3","target":"linux-x64"}
+{"func":"url","out":"https://x/a-v2-b/target=win32-arm64","url":"https://x/a-{version}-b/target={target}","version":"v2","target":"win32-arm64"}
+{"func":"optional","out":true,"optional":true,"on_demand":[],"target":"x"}
+{"func":"optional","out":true,"optional":false,"on_demand":["darwin-arm64"],"target":"darwin-arm64"}
+{"func":"optional","out":false,"optional":false,"on_demand":[],"target":"x"}
+{"func":"reason","out":"upstream ships no artifact","gaps":[{"target":"linux-x64","reason":"upstream ships no artifact"}],"target":"linux-x64"}
+{"func":"reason","out":null,"gaps":[{"target":"linux-x64","reason":"x"}],"target":"win32-x64"}

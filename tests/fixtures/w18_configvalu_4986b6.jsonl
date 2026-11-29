@@ -1,22 +1,22 @@
-{"func":"voice","out":[],"out":[],"config":{}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"auto_tts_mode":"all"}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"auto_tts_mode":" ALL "}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"auto_tts_mode":"voice_only"}}}
-{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 'bad'","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 'bad'","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":"bad"}}}
-{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got None","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got None","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":null}}}
-{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 5","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 5","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":5}}}
-{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got True","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got True","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":true}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"submit_mode":"draft"}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"submit_mode":"DIRECT"}}}
-{"func":"voice","out":[{"severity":"error","message":"voice.submit_mode must be 'direct' or 'draft', got 'nope'","hint":"Set voice.submit_mode to direct (submit immediately) or draft (edit before sending)"}],"out":[{"severity":"error","message":"voice.submit_mode must be 'direct' or 'draft', got 'nope'","hint":"Set voice.submit_mode to direct (submit immediately) or draft (edit before sending)"}],"config":{"voice":{"submit_mode":"nope"}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":{"auto_tts_mode":"all","submit_mode":"direct"}}}
-{"func":"voice","out":[],"out":[],"config":{"voice":"not a dict"}}
-{"func":"timezone","out":[],"out":[],"config":{},"tz_available":true,"valid_zones":[]}
-{"func":"timezone","out":[],"out":[],"config":{"timezone":null},"tz_available":true,"valid_zones":[]}
-{"func":"timezone","out":[{"severity":"error","message":"timezone must be an IANA zone name string, got 5","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"out":[{"severity":"error","message":"timezone must be an IANA zone name string, got 5","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"config":{"timezone":5},"tz_available":true,"valid_zones":[]}
-{"func":"timezone","out":[],"out":[],"config":{"timezone":"UTC"},"tz_available":true,"valid_zones":["UTC","America/New_York"]}
-{"func":"timezone","out":[{"severity":"error","message":"timezone 'Mars/Olympus' is not a valid IANA zone name","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"out":[{"severity":"error","message":"timezone 'Mars/Olympus' is not a valid IANA zone name","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"config":{"timezone":" Mars/Olympus "},"tz_available":true,"valid_zones":["UTC"]}
-{"func":"timezone","out":[],"out":[],"config":{"timezone":"UTC"},"tz_available":false,"valid_zones":[]}
-{"func":"timezone","out":[],"out":[],"config":{"timezone":"   "},"tz_available":true,"valid_zones":[]}
-{"func":"timezone","out":[],"out":[],"config":{"timezone":"Asia/Tokyo"},"tz_available":true,"valid_zones":["Asia/Tokyo"]}
+{"func":"voice","out":[],"config":{}}
+{"func":"voice","out":[],"config":{"voice":{}}}
+{"func":"voice","out":[],"config":{"voice":{"auto_tts_mode":"all"}}}
+{"func":"voice","out":[],"config":{"voice":{"auto_tts_mode":" ALL "}}}
+{"func":"voice","out":[],"config":{"voice":{"auto_tts_mode":"voice_only"}}}
+{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 'bad'","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":"bad"}}}
+{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got None","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":null}}}
+{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got 5","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":5}}}
+{"func":"voice","out":[{"severity":"error","message":"voice.auto_tts_mode must be 'all' or 'voice_only', got True","hint":"Set voice.auto_tts_mode to all (audio with every reply) or voice_only (audio only after voice input)"}],"config":{"voice":{"auto_tts_mode":true}}}
+{"func":"voice","out":[],"config":{"voice":{"submit_mode":"draft"}}}
+{"func":"voice","out":[],"config":{"voice":{"submit_mode":"DIRECT"}}}
+{"func":"voice","out":[{"severity":"error","message":"voice.submit_mode must be 'direct' or 'draft', got 'nope'","hint":"Set voice.submit_mode to direct (submit immediately) or draft (edit before sending)"}],"config":{"voice":{"submit_mode":"nope"}}}
+{"func":"voice","out":[],"config":{"voice":{"auto_tts_mode":"all","submit_mode":"direct"}}}
+{"func":"voice","out":[],"config":{"voice":"not a dict"}}
+{"func":"timezone","out":[],"config":{},"tz_available":true,"valid_zones":[]}
+{"func":"timezone","out":[],"config":{"timezone":null},"tz_available":true,"valid_zones":[]}
+{"func":"timezone","out":[{"severity":"error","message":"timezone must be an IANA zone name string, got 5","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"config":{"timezone":5},"tz_available":true,"valid_zones":[]}
+{"func":"timezone","out":[],"config":{"timezone":"UTC"},"tz_available":true,"valid_zones":["UTC","America/New_York"]}
+{"func":"timezone","out":[{"severity":"error","message":"timezone 'Mars/Olympus' is not a valid IANA zone name","hint":"Use an IANA zone name such as America/New_York or Asia/Tokyo (see `timedatectl list-timezones`). With an invalid value the agent clock and cron schedules silently fall back to server-local time. HERMES_TIMEZONE overrides this key when set."}],"config":{"timezone":" Mars/Olympus "},"tz_available":true,"valid_zones":["UTC"]}
+{"func":"timezone","out":[],"config":{"timezone":"UTC"},"tz_available":false,"valid_zones":[]}
+{"func":"timezone","out":[],"config":{"timezone":"   "},"tz_available":true,"valid_zones":[]}
+{"func":"timezone","out":[],"config":{"timezone":"Asia/Tokyo"},"tz_available":true,"valid_zones":["Asia/Tokyo"]}

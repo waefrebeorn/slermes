@@ -52,7 +52,10 @@ static int py_int(const json_t *v, int64_t *out) {
         errno = 0;
         char *end = NULL;
         long long n = strtoll(p, &end, 10);
-        if (end != e || errno == ERANGE) return 0;
+        /* `end` stops at the last digit, which is `s`; `e` is where the TRAILING WHITESPACE ends. Comparing against `e`
+         * rejected every value written like int(" 7 ") -- the fixture case "string ints with whitespace" answered None
+         * where Python answers 7. Trailing junk is already refused by the *e != '\0' test above. */
+        if (end != s || errno == ERANGE) return 0;
         *out = (int64_t)n;
         return 1;
     }

@@ -1,27 +1,27 @@
-{"func":"pad_inline_flags","out":[true,null,null],"out":[true,null,null],"case":"pad_two","media_text_inlined":[true],"media_urls":["a","b","c"]}
-{"func":"pad_inline_flags","out":[null],"out":[null],"case":"pad_one","media_text_inlined":[],"media_urls":["a"]}
-{"func":"pad_inline_flags","out":[false,true],"out":[false,true],"case":"no_urls","media_text_inlined":[false,true],"media_urls":[]}
-{"func":"pad_inline_flags","out":[null,null],"out":[null,null],"case":"null_inlined","media_text_inlined":null,"media_urls":["a","b"]}
-{"func":"pad_inline_flags","out":[true,false,true],"out":[true,false,true],"case":"already_long","media_text_inlined":[true,false,true],"media_urls":["a"]}
-{"func":"command_first","out":"/goal summarize\n\nsee file","out":"/goal summarize\n\nsee file","case":"lift","captions":"see file","incoming":"/goal summarize"}
-{"func":"command_first","out":null,"out":null,"case":"already_command","captions":"/goal x","incoming":"/goal y"}
-{"func":"command_first","out":null,"out":null,"case":"no_command","captions":"hello","incoming":"world"}
-{"func":"command_first","out":null,"out":null,"case":"empty_captions","captions":"","incoming":"/goal x"}
-{"func":"command_first","out":"/reset@hermesbot now\n\npic","out":"/reset@hermesbot now\n\npic","case":"bot_suffix","captions":"pic","incoming":"/reset@hermesbot now"}
-{"func":"command_first","out":null,"out":null,"case":"null_captions","captions":null,"incoming":"/goal"}
-{"func":"merged_text","out":"A\n\nB","out":"A\n\nB","case":"join","text":"A","incoming":"B","notes":[]}
-{"func":"merged_text","out":"B","out":"B","case":"from_null","text":null,"incoming":"B","notes":[]}
-{"func":"merged_text","out":"A","out":"A","case":"empty_incoming","text":"A","incoming":"","notes":[]}
-{"func":"merged_text","out":null,"out":null,"case":"all_empty","text":null,"incoming":"","notes":[]}
-{"func":"merged_text","out":"A\n\ncap \n\n[too large]","out":"A\n\ncap \n\n[too large]","case":"note_stripped","text":"A","incoming":"cap [too large]","notes":["[too large]"]}
-{"func":"merged_text","out":"A\n\n[too large]\n\nx","out":"A\n\n[too large]\n\nx","case":"note_kept_in_text","text":"A\n\n[too large]","incoming":"x","notes":["[too large]"]}
-{"func":"merged_text","out":"A\n\n[n1]\n\n[n2]","out":"A\n\n[n1]\n\n[n2]","case":"two_notes","text":"A","incoming":"[n1][n2]","notes":["[n1]","[n2]"]}
-{"func":"merged_text","out":"A\n\n","out":"A\n\n","case":"empty_note","text":"A","incoming":"tail","notes":[""]}
-{"func":"caption_is_command","out":true,"out":true,"case":"plain","caption":"/goal x"}
-{"func":"caption_is_command","out":false,"out":false,"case":"prose","caption":"hello"}
-{"func":"caption_is_command","out":true,"out":true,"case":"attachment_ref","caption":"@image:C:/Users/John Doe/a.png\n/goal"}
-{"func":"caption_is_command","out":false,"out":false,"case":"ref_not_command","caption":"@file:/tmp/x.txt\nnot a command"}
-{"func":"caption_is_command","out":true,"out":true,"case":"bare_slash","caption":"/"}
-{"func":"caption_is_command","out":true,"out":true,"case":"leading_space","caption":"  /model"}
-{"func":"caption_is_command","out":false,"out":false,"case":"path_like","caption":"/usr/bin/ls"}
-{"func":"constants","out":{"caption_text_attr":"_telegram_caption_text","item_notes_attr":"_telegram_item_notes"},"out":{"caption_text_attr":"_telegram_caption_text","item_notes_attr":"_telegram_item_notes"},"case":"all"}
+{"func":"pad_inline_flags","out":[true,null,null],"case":"pad_two","media_text_inlined":[true],"media_urls":["a","b","c"]}
+{"func":"pad_inline_flags","out":[null],"case":"pad_one","media_text_inlined":[],"media_urls":["a"]}
+{"func":"pad_inline_flags","out":[false,true],"case":"no_urls","media_text_inlined":[false,true],"media_urls":[]}
+{"func":"pad_inline_flags","out":[null,null],"case":"null_inlined","media_text_inlined":null,"media_urls":["a","b"]}
+{"func":"pad_inline_flags","out":[true,false,true],"case":"already_long","media_text_inlined":[true,false,true],"media_urls":["a"]}
+{"func":"command_first","out":"/goal summarize\n\nsee file","case":"lift","captions":"see file","incoming":"/goal summarize"}
+{"func":"command_first","out":null,"case":"already_command","captions":"/goal x","incoming":"/goal y"}
+{"func":"command_first","out":null,"case":"no_command","captions":"hello","incoming":"world"}
+{"func":"command_first","out":null,"case":"empty_captions","captions":"","incoming":"/goal x"}
+{"func":"command_first","out":"/reset@hermesbot now\n\npic","case":"bot_suffix","captions":"pic","incoming":"/reset@hermesbot now"}
+{"func":"command_first","out":null,"case":"null_captions","captions":null,"incoming":"/goal"}
+{"func":"merged_text","out":"A\n\nB","case":"join","text":"A","incoming":"B","notes":[]}
+{"func":"merged_text","out":"B","case":"from_null","text":null,"incoming":"B","notes":[]}
+{"func":"merged_text","out":"A","case":"empty_incoming","text":"A","incoming":"","notes":[]}
+{"func":"merged_text","out":null,"case":"all_empty","text":null,"incoming":"","notes":[]}
+{"func":"merged_text","out":"A\n\ncap \n\n[too large]","case":"note_stripped","text":"A","incoming":"cap [too large]","notes":["[too large]"]}
+{"func":"merged_text","out":"A\n\n[too large]\n\nx","case":"note_kept_in_text","text":"A\n\n[too large]","incoming":"x","notes":["[too large]"]}
+{"func":"merged_text","out":"A\n\n[n1]\n\n[n2]","case":"two_notes","text":"A","incoming":"[n1][n2]","notes":["[n1]","[n2]"]}
+{"func":"merged_text","out":"A\n\n","case":"empty_note","text":"A","incoming":"tail","notes":[""]}
+{"func":"caption_is_command","out":true,"case":"plain","caption":"/goal x"}
+{"func":"caption_is_command","out":false,"case":"prose","caption":"hello"}
+{"func":"caption_is_command","out":true,"case":"attachment_ref","caption":"@image:C:/Users/John Doe/a.png\n/goal"}
+{"func":"caption_is_command","out":false,"case":"ref_not_command","caption":"@file:/tmp/x.txt\nnot a command"}
+{"func":"caption_is_command","out":true,"case":"bare_slash","caption":"/"}
+{"func":"caption_is_command","out":true,"case":"leading_space","caption":"  /model"}
+{"func":"caption_is_command","out":false,"case":"path_like","caption":"/usr/bin/ls"}
+{"func":"constants","out":{"caption_text_attr":"_telegram_caption_text","item_notes_attr":"_telegram_item_notes"},"case":"all"}

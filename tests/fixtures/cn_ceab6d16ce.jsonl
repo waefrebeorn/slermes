@@ -1,1 +1,1 @@
-{"func":"constants","out":{"_FEASIBILITY_SKIP_MIDDLE_FRACTION":0.10000000000000001,"_FALLBACK_PROBE_AT_MODEL_CONFIG_KEY":"_fallback_probe_at"}}
+{"func":"constants","out":{"_FEASIBILITY_SKIP_MIDDLE_FRACTION":0.1,"_FALLBACK_PROBE_AT_MODEL_CONFIG_KEY":"_fallback_probe_at"}}

@@ -1,28 +1,28 @@
-{"func":"trust_approval_key","out":"mcp:srv/write_file","out":"mcp:srv/write_file","case":1,"server":"srv","tool":"write_file"}
-{"func":"trust_approval_key","out":"mcp:/t","out":"mcp:/t","case":2,"server":"","tool":"t"}
-{"func":"trust_approval_key","out":"mcp:s/a/t/b","out":"mcp:s/a/t/b","case":3,"server":"s/a","tool":"t/b"}
-{"func":"trust_approval_key","out":"mcp:s/","out":"mcp:s/","case":4,"server":"s","tool":""}
-{"func":"result_is_error","out":true,"out":true,"case":5,"result":"{\"error\": \"bad\"}"}
-{"func":"result_is_error","out":false,"out":false,"case":6,"result":"{\"ok\": true}"}
-{"func":"result_is_error","out":true,"out":true,"case":7,"result":"{\"error\": null}"}
-{"func":"result_is_error","out":true,"out":true,"case":8,"result":"[\"error\", 1]"}
-{"func":"result_is_error","out":false,"out":false,"case":9,"result":"[\"warning\"]"}
-{"func":"result_is_error","out":true,"out":true,"case":10,"result":"\"my error here\""}
-{"func":"result_is_error","out":false,"out":false,"case":11,"result":"\"ok\""}
-{"func":"result_is_error","out":false,"out":false,"case":12,"result":"42"}
-{"func":"result_is_error","out":false,"out":false,"case":13,"result":"null"}
-{"func":"result_is_error","out":false,"out":false,"case":14,"result":"true"}
-{"func":"result_is_error","out":false,"out":false,"case":15,"result":"not json"}
-{"func":"result_is_error","out":false,"out":false,"case":16,"result":"{}"}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":17,"left":1,"right":1}
-{"func":"json_type_stable_equal","out":false,"out":false,"case":18,"left":1,"right":true}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":19,"left":true,"right":true}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":20,"left":{"a":1},"right":{"a":1}}
-{"func":"json_type_stable_equal","out":false,"out":false,"case":21,"left":{"a":1},"right":{"a":1,"b":2}}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":22,"left":{"a":1,"b":2},"right":{"b":2,"a":1}}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":23,"left":[1,2],"right":[1,2]}
-{"func":"json_type_stable_equal","out":false,"out":false,"case":24,"left":[1,2],"right":[2,1]}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":25,"left":null,"right":null}
-{"func":"json_type_stable_equal","out":true,"out":true,"case":26,"left":"x","right":"x"}
-{"func":"json_type_stable_equal","out":false,"out":false,"case":27,"left":"1","right":1}
-{"func":"json_type_stable_equal","out":false,"out":false,"case":28,"left":[true],"right":[1]}
+{"func":"trust_approval_key","out":"mcp:srv/write_file","case":1,"server":"srv","tool":"write_file"}
+{"func":"trust_approval_key","out":"mcp:/t","case":2,"server":"","tool":"t"}
+{"func":"trust_approval_key","out":"mcp:s/a/t/b","case":3,"server":"s/a","tool":"t/b"}
+{"func":"trust_approval_key","out":"mcp:s/","case":4,"server":"s","tool":""}
+{"func":"result_is_error","out":true,"case":5,"result":"{\"error\": \"bad\"}"}
+{"func":"result_is_error","out":false,"case":6,"result":"{\"ok\": true}"}
+{"func":"result_is_error","out":true,"case":7,"result":"{\"error\": null}"}
+{"func":"result_is_error","out":true,"case":8,"result":"[\"error\", 1]"}
+{"func":"result_is_error","out":false,"case":9,"result":"[\"warning\"]"}
+{"func":"result_is_error","out":true,"case":10,"result":"\"my error here\""}
+{"func":"result_is_error","out":false,"case":11,"result":"\"ok\""}
+{"func":"result_is_error","out":false,"case":12,"result":"42"}
+{"func":"result_is_error","out":false,"case":13,"result":"null"}
+{"func":"result_is_error","out":false,"case":14,"result":"true"}
+{"func":"result_is_error","out":false,"case":15,"result":"not json"}
+{"func":"result_is_error","out":false,"case":16,"result":"{}"}
+{"func":"json_type_stable_equal","out":true,"case":17,"left":1,"right":1}
+{"func":"json_type_stable_equal","out":false,"case":18,"left":1,"right":true}
+{"func":"json_type_stable_equal","out":true,"case":19,"left":true,"right":true}
+{"func":"json_type_stable_equal","out":true,"case":20,"left":{"a":1},"right":{"a":1}}
+{"func":"json_type_stable_equal","out":false,"case":21,"left":{"a":1},"right":{"a":1,"b":2}}
+{"func":"json_type_stable_equal","out":true,"case":22,"left":{"a":1,"b":2},"right":{"b":2,"a":1}}
+{"func":"json_type_stable_equal","out":true,"case":23,"left":[1,2],"right":[1,2]}
+{"func":"json_type_stable_equal","out":false,"case":24,"left":[1,2],"right":[2,1]}
+{"func":"json_type_stable_equal","out":true,"case":25,"left":null,"right":null}
+{"func":"json_type_stable_equal","out":true,"case":26,"left":"x","right":"x"}
+{"func":"json_type_stable_equal","out":false,"case":27,"left":"1","right":1}
+{"func":"json_type_stable_equal","out":false,"case":28,"left":[true],"right":[1]}

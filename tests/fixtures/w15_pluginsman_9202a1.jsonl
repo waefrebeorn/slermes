@@ -1,44 +1,44 @@
-{"func":"portable_slug","out":"my-plugin","out":"my-plugin","case":1,"key":"My Plugin!"}
-{"func":"portable_slug","out":"caf","out":"caf","case":2,"key":"café"}
-{"func":"portable_slug","out":"plugin","out":"plugin","case":3,"key":"---"}
-{"func":"portable_slug","out":"a_b-c","out":"a_b-c","case":4,"key":"a_b-c"}
-{"func":"portable_slug","out":"ai-ml-tool","out":"ai-ml-tool","case":5,"key":"AI/ML Tool"}
-{"func":"portable_slug","out":"plugin","out":"plugin","case":6,"key":""}
-{"func":"portable_slug","out":"v1-2-name","out":"v1-2-name","case":7,"key":"v1.2 Name"}
-{"func":"portable_mcp_server_name","out":"my-server","out":"my-server","case":8,"key":"plug","server":"My Server"}
-{"func":"portable_mcp_server_name","out":"a-b-c","out":"a-b-c","case":9,"key":"other","server":"a.b.c"}
-{"func":"display_author","out":"A, u","out":"A, u","case":10,"value":{"name":"A","email":"","url":"u"}}
-{"func":"display_author","out":"","out":"","case":11,"value":null}
-{"func":"display_author","out":"Jane","out":"Jane","case":12,"value":"Jane"}
-{"func":"display_author","out":"True","out":"True","case":13,"value":true}
-{"func":"display_author","out":"42","out":"42","case":14,"value":42}
-{"func":"display_author","out":"","out":"","case":15,"value":{"name":"","email":null,"url":false}}
-{"func":"display_author","out":"","out":"","case":16,"value":{}}
-{"func":"config_key_path","out":"memory.retaindb","out":"memory.retaindb","case":17,"item":" memory.retaindb "}
-{"func":"config_key_path","out":null,"out":null,"case":18,"item":"agent"}
-{"func":"config_key_path","out":null,"out":null,"case":19,"item":"a..b"}
-{"func":"config_key_path","out":null,"out":null,"case":20,"item":"a."}
-{"func":"config_key_path","out":null,"out":null,"case":21,"item":".x"}
-{"func":"config_key_path","out":"x.y.z","out":"x.y.z","case":22,"item":"x.y.z"}
-{"func":"config_key_path","out":null,"out":null,"case":23,"item":123}
-{"func":"config_key_path","out":null,"out":null,"case":24,"item":""}
-{"func":"config_key_path","out":null,"out":null,"case":25,"item":null}
-{"func":"manifest_config_keys","out":["memory.retaindb","x.y"],"out":["memory.retaindb","x.y"],"case":26,"data":{"config_keys":["memory.retaindb","agent","a..b","x.y"]}}
-{"func":"manifest_config_keys","out":[],"out":[],"case":27,"data":{}}
-{"func":"manifest_config_keys","out":[],"out":[],"case":28,"data":{"config_keys":"bad"}}
-{"func":"detect_kind","out":"exclusive","out":"exclusive","case":29,"source":"from hermes_cli import register_memory_provider"}
-{"func":"detect_kind","out":"exclusive","out":"exclusive","case":30,"source":"class X(CronScheduler): pass"}
-{"func":"detect_kind","out":"model-provider","out":"model-provider","case":31,"source":"def register_provider(): class P(ProviderProfile): pass"}
-{"func":"detect_kind","out":null,"out":null,"case":32,"source":"plain source"}
-{"func":"detect_kind","out":null,"out":null,"case":33,"source":"register_provider only"}
-{"func":"version_satisfies","out":true,"out":true,"case":34,"spec":">=0.19","current":"0.20"}
-{"func":"version_satisfies","out":false,"out":false,"case":35,"spec":">=0.19","current":"0.18"}
-{"func":"version_satisfies","out":true,"out":true,"case":36,"spec":">=0.19,<1.0","current":"0.21"}
-{"func":"version_satisfies","out":false,"out":false,"case":37,"spec":">1.0","current":"1.0"}
-{"func":"version_satisfies","out":true,"out":true,"case":38,"spec":"==1.2.3","current":"v1.2.3"}
-{"func":"version_satisfies","out":true,"out":true,"case":39,"spec":"!=1.2.3","current":"1.2.4"}
-{"func":"version_satisfies","out":false,"out":false,"case":40,"spec":"1.2","current":"1.1"}
-{"func":"version_satisfies","out":true,"out":true,"case":41,"spec":">=1.0-rc1","current":"1.0"}
-{"func":"version_satisfies","out":true,"out":true,"case":42,"spec":"","current":"0.1"}
-{"func":"version_satisfies","out":true,"out":true,"case":43,"spec":">=bad","current":"0.1"}
-{"func":"version_satisfies","out":true,"out":true,"case":44,"spec":">=1","current":"notaversion"}
+{"func":"portable_slug","out":"my-plugin","case":1,"key":"My Plugin!"}
+{"func":"portable_slug","out":"caf","case":2,"key":"café"}
+{"func":"portable_slug","out":"plugin","case":3,"key":"---"}
+{"func":"portable_slug","out":"a_b-c","case":4,"key":"a_b-c"}
+{"func":"portable_slug","out":"ai-ml-tool","case":5,"key":"AI/ML Tool"}
+{"func":"portable_slug","out":"plugin","case":6,"key":""}
+{"func":"portable_slug","out":"v1-2-name","case":7,"key":"v1.2 Name"}
+{"func":"portable_mcp_server_name","out":"my-server","case":8,"key":"plug","server":"My Server"}
+{"func":"portable_mcp_server_name","out":"a-b-c","case":9,"key":"other","server":"a.b.c"}
+{"func":"display_author","out":"A, u","case":10,"value":{"name":"A","email":"","url":"u"}}
+{"func":"display_author","out":"","case":11,"value":null}
+{"func":"display_author","out":"Jane","case":12,"value":"Jane"}
+{"func":"display_author","out":"True","case":13,"value":true}
+{"func":"display_author","out":"42","case":14,"value":42}
+{"func":"display_author","out":"","case":15,"value":{"name":"","email":null,"url":false}}
+{"func":"display_author","out":"","case":16,"value":{}}
+{"func":"config_key_path","out":"memory.retaindb","case":17,"item":" memory.retaindb "}
+{"func":"config_key_path","out":null,"case":18,"item":"agent"}
+{"func":"config_key_path","out":null,"case":19,"item":"a..b"}
+{"func":"config_key_path","out":null,"case":20,"item":"a."}
+{"func":"config_key_path","out":null,"case":21,"item":".x"}
+{"func":"config_key_path","out":"x.y.z","case":22,"item":"x.y.z"}
+{"func":"config_key_path","out":null,"case":23,"item":123}
+{"func":"config_key_path","out":null,"case":24,"item":""}
+{"func":"config_key_path","out":null,"case":25,"item":null}
+{"func":"manifest_config_keys","out":["memory.retaindb","x.y"],"case":26,"data":{"config_keys":["memory.retaindb","agent","a..b","x.y"]}}
+{"func":"manifest_config_keys","out":[],"case":27,"data":{}}
+{"func":"manifest_config_keys","out":[],"case":28,"data":{"config_keys":"bad"}}
+{"func":"detect_kind","out":"exclusive","case":29,"source":"from hermes_cli import register_memory_provider"}
+{"func":"detect_kind","out":"exclusive","case":30,"source":"class X(CronScheduler): pass"}
+{"func":"detect_kind","out":"model-provider","case":31,"source":"def register_provider(): class P(ProviderProfile): pass"}
+{"func":"detect_kind","out":null,"case":32,"source":"plain source"}
+{"func":"detect_kind","out":null,"case":33,"source":"register_provider only"}
+{"func":"version_satisfies","out":true,"case":34,"spec":">=0.19","current":"0.20"}
+{"func":"version_satisfies","out":false,"case":35,"spec":">=0.19","current":"0.18"}
+{"func":"version_satisfies","out":true,"case":36,"spec":">=0.19,<1.0","current":"0.21"}
+{"func":"version_satisfies","out":false,"case":37,"spec":">1.0","current":"1.0"}
+{"func":"version_satisfies","out":true,"case":38,"spec":"==1.2.3","current":"v1.2.3"}
+{"func":"version_satisfies","out":true,"case":39,"spec":"!=1.2.3","current":"1.2.4"}
+{"func":"version_satisfies","out":false,"case":40,"spec":"1.2","current":"1.1"}
+{"func":"version_satisfies","out":true,"case":41,"spec":">=1.0-rc1","current":"1.0"}
+{"func":"version_satisfies","out":true,"case":42,"spec":"","current":"0.1"}
+{"func":"version_satisfies","out":true,"case":43,"spec":">=bad","current":"0.1"}
+{"func":"version_satisfies","out":true,"case":44,"spec":">=1","current":"notaversion"}

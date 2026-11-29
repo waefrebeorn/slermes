@@ -1,27 +1,27 @@
-{"func":"bare_host","out":"::1","out":"::1","case":1,"host":"  [::1]  "}
-{"func":"bare_host","out":"[example.com]","out":"[example.com]","case":2,"host":"[example.com]"}
-{"func":"bare_host","out":"0.0.0.0","out":"0.0.0.0","case":3,"host":" 0.0.0.0 "}
-{"func":"is_wildcard","out":true,"out":true,"case":4,"host":"0.0.0.0"}
-{"func":"is_wildcard","out":true,"out":true,"case":5,"host":"::"}
-{"func":"is_wildcard","out":false,"out":false,"case":6,"host":"127.0.0.1"}
-{"func":"is_loopback","out":true,"out":true,"case":7,"host":"localhost"}
-{"func":"is_loopback","out":true,"out":true,"case":8,"host":"127.0.0.1"}
-{"func":"is_loopback","out":true,"out":true,"case":9,"host":"::1"}
-{"func":"is_loopback","out":false,"out":false,"case":10,"host":"1.2.3.4"}
-{"func":"is_loopback","out":false,"out":false,"case":11,"host":"not-an-ip"}
-{"func":"dial_host","out":"localhost","out":"localhost","case":12,"host":"localhost"}
-{"func":"dial_host","out":"127.0.0.1","out":"127.0.0.1","case":13,"host":"0.0.0.0"}
-{"func":"dial_host","out":"::1","out":"::1","case":14,"host":"::"}
-{"func":"dial_origin","out":"http://[::1]:9120","out":"http://[::1]:9120","case":15,"host":"::","port":"9120"}
-{"func":"dial_origin","out":"http://127.0.0.1:9120","out":"http://127.0.0.1:9120","case":16,"host":"127.0.0.1","port":"9120"}
-{"func":"public_url","out":"http://example.com","out":"http://example.com","case":17,"value":"http://example.com/"}
-{"func":"public_url","out":"","out":"","case":18,"value":null}
-{"func":"public_url","out":"","out":"","case":19,"value":""}
-{"func":"public_url","out":null,"out":null,"case":20,"value":"http://user@host"}
-{"func":"public_url","out":null,"out":null,"case":21,"value":"ftp://x"}
-{"func":"public_url","out":null,"out":null,"case":22,"value":"http://x:0"}
-{"func":"public_url","out":"http://x:9120","out":"http://x:9120","case":23,"value":"http://x:9120"}
-{"func":"public_url","out":null,"out":null,"case":24,"value":123}
-{"func":"public_url","out":"http://[::1]:80","out":"http://[::1]:80","case":25,"value":"http://[::1]:80/"}
-{"func":"is_loopback","out":true,"out":true,"case":26,"host":"0:0:0:0:0:0:0:1"}
-{"func":"public_url","out":null,"out":null,"case":27,"value":"http://x:99999"}
+{"func":"bare_host","out":"::1","case":1,"host":"  [::1]  "}
+{"func":"bare_host","out":"[example.com]","case":2,"host":"[example.com]"}
+{"func":"bare_host","out":"0.0.0.0","case":3,"host":" 0.0.0.0 "}
+{"func":"is_wildcard","out":true,"case":4,"host":"0.0.0.0"}
+{"func":"is_wildcard","out":true,"case":5,"host":"::"}
+{"func":"is_wildcard","out":false,"case":6,"host":"127.0.0.1"}
+{"func":"is_loopback","out":true,"case":7,"host":"localhost"}
+{"func":"is_loopback","out":true,"case":8,"host":"127.0.0.1"}
+{"func":"is_loopback","out":true,"case":9,"host":"::1"}
+{"func":"is_loopback","out":false,"case":10,"host":"1.2.3.4"}
+{"func":"is_loopback","out":false,"case":11,"host":"not-an-ip"}
+{"func":"dial_host","out":"localhost","case":12,"host":"localhost"}
+{"func":"dial_host","out":"127.0.0.1","case":13,"host":"0.0.0.0"}
+{"func":"dial_host","out":"::1","case":14,"host":"::"}
+{"func":"dial_origin","out":"http://[::1]:9120","case":15,"host":"::","port":"9120"}
+{"func":"dial_origin","out":"http://127.0.0.1:9120","case":16,"host":"127.0.0.1","port":"9120"}
+{"func":"public_url","out":"http://example.com","case":17,"value":"http://example.com/"}
+{"func":"public_url","out":"","case":18,"value":null}
+{"func":"public_url","out":"","case":19,"value":""}
+{"func":"public_url","out":null,"case":20,"value":"http://user@host"}
+{"func":"public_url","out":null,"case":21,"value":"ftp://x"}
+{"func":"public_url","out":null,"case":22,"value":"http://x:0"}
+{"func":"public_url","out":"http://x:9120","case":23,"value":"http://x:9120"}
+{"func":"public_url","out":null,"case":24,"value":123}
+{"func":"public_url","out":"http://[::1]:80","case":25,"value":"http://[::1]:80/"}
+{"func":"is_loopback","out":true,"case":26,"host":"0:0:0:0:0:0:0:1"}
+{"func":"public_url","out":null,"case":27,"value":"http://x:99999"}

@@ -1,12 +1,12 @@
-{"func":"parse","out":["!room","$abc"],"out":["!room","$abc"],"ref":"!room:$abc"}
-{"func":"parse","out":null,"out":null,"ref":"!room"}
-{"func":"parse","out":null,"out":null,"ref":"@user"}
-{"func":"parse","out":["!r","$e"],"out":["!r","$e"],"ref":"  !r:$e  "}
-{"func":"parse","out":["a:$b","$c"],"out":["a:$b","$c"],"ref":"a:$b:$c"}
-{"func":"parse","out":[":","$x"],"out":[":","$x"],"ref":"::$x"}
-{"func":"parse","out":["!r","$"],"out":["!r","$"],"ref":"!r:$"}
-{"func":"parse","out":null,"out":null,"ref":"no-thread"}
-{"func":"parse","out":null,"out":null,"ref":"!a:b"}
-{"func":"parse","out":null,"out":null,"ref":":$x"}
-{"func":"parse","out":["!r","$e"],"out":["!r","$e"],"ref":"\t!r:$e\n"}
-{"func":"parse","out":["room","$"],"out":["room","$"],"ref":"room:$"}
+{"func":"parse","out":["!room","$abc"],"ref":"!room:$abc"}
+{"func":"parse","out":null,"ref":"!room"}
+{"func":"parse","out":null,"ref":"@user"}
+{"func":"parse","out":["!r","$e"],"ref":"  !r:$e  "}
+{"func":"parse","out":["a:$b","$c"],"ref":"a:$b:$c"}
+{"func":"parse","out":[":","$x"],"ref":"::$x"}
+{"func":"parse","out":["!r","$"],"ref":"!r:$"}
+{"func":"parse","out":null,"ref":"no-thread"}
+{"func":"parse","out":null,"ref":"!a:b"}
+{"func":"parse","out":null,"ref":":$x"}
+{"func":"parse","out":["!r","$e"],"ref":"\t!r:$e\n"}
+{"func":"parse","out":["room","$"],"ref":"room:$"}

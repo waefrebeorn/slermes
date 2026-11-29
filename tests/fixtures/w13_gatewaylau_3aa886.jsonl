@@ -1,12 +1,12 @@
-{"func":"constants","out":{"JOB_UNLOADED":[3,113,125],"DOMAIN_UNSUPPORTED":[5,125],"BOOTSTRAP_EIO":5},"out":{"JOB_UNLOADED":[3,113,125],"DOMAIN_UNSUPPORTED":[5,125],"BOOTSTRAP_EIO":5},"case":"module constants"}
-{"func":"label","out":"ai.hermes.gateway-default","out":"ai.hermes.gateway-default","suffix":"default","case":"labelled profile"}
-{"func":"label","out":"ai.hermes.gateway","out":"ai.hermes.gateway","suffix":"","case":"unlabelled default"}
-{"func":"unloaded","out":true,"out":true,"returncode":3,"case":"3 means unloaded"}
-{"func":"unloaded","out":true,"out":true,"returncode":113,"case":"113 means unloaded"}
-{"func":"unloaded","out":true,"out":true,"returncode":125,"case":"125 means unloaded"}
-{"func":"unloaded","out":false,"out":false,"returncode":5,"case":"5 is not unloaded"}
-{"func":"unsupported","out":true,"out":true,"returncode":5,"case":"5 unsupported"}
-{"func":"unsupported","out":true,"out":true,"returncode":125,"case":"125 unsupported"}
-{"func":"unsupported","out":false,"out":false,"returncode":3,"case":"3 supported"}
-{"func":"prog_args","out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 -m hermes gateway run >> /Users/me/.hermes/logs/gateway.log 2>> /Users/me/.hermes/logs/gateway.error.log\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 -m hermes gateway run >> /Users/me/.hermes/logs/gateway.log 2>> /Users/me/.hermes/logs/gateway.error.log\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"command":["/usr/bin/python3","-m","hermes","gateway","run"],"stdout_log":"/Users/me/.hermes/logs/gateway.log","stderr_log":"/Users/me/.hermes/logs/gateway.error.log","case":"simple command"}
-{"func":"prog_args","out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 --profile 'my profile' gateway >> '/logs/out log.txt' 2>> '/logs/err log.txt'\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 --profile 'my profile' gateway >> '/logs/out log.txt' 2>> '/logs/err log.txt'\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"command":["/usr/bin/python3","--profile","my profile","gateway"],"stdout_log":"/logs/out log.txt","stderr_log":"/logs/err log.txt","case":"quoted args with spaces"}
+{"func":"constants","out":{"JOB_UNLOADED":[3,113,125],"DOMAIN_UNSUPPORTED":[5,125],"BOOTSTRAP_EIO":5},"case":"module constants"}
+{"func":"label","out":"ai.hermes.gateway-default","suffix":"default","case":"labelled profile"}
+{"func":"label","out":"ai.hermes.gateway","suffix":"","case":"unlabelled default"}
+{"func":"unloaded","out":true,"returncode":3,"case":"3 means unloaded"}
+{"func":"unloaded","out":true,"returncode":113,"case":"113 means unloaded"}
+{"func":"unloaded","out":true,"returncode":125,"case":"125 means unloaded"}
+{"func":"unloaded","out":false,"returncode":5,"case":"5 is not unloaded"}
+{"func":"unsupported","out":true,"returncode":5,"case":"5 unsupported"}
+{"func":"unsupported","out":true,"returncode":125,"case":"125 unsupported"}
+{"func":"unsupported","out":false,"returncode":3,"case":"3 supported"}
+{"func":"prog_args","out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 -m hermes gateway run >> /Users/me/.hermes/logs/gateway.log 2>> /Users/me/.hermes/logs/gateway.error.log\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"command":["/usr/bin/python3","-m","hermes","gateway","run"],"stdout_log":"/Users/me/.hermes/logs/gateway.log","stderr_log":"/Users/me/.hermes/logs/gateway.error.log","case":"simple command"}
+{"func":"prog_args","out":["/usr/bin/osascript","-l","JavaScript","-e","ObjC.import(\"stdlib\"); const status=$.system(\"exec /usr/bin/python3 --profile 'my profile' gateway >> '/logs/out log.txt' 2>> '/logs/err log.txt'\"); const signal=status & 127; $.exit(status === -1 ? 1 : signal === 0 ? (status >> 8) & 255 : 128 + signal);"],"command":["/usr/bin/python3","--profile","my profile","gateway"],"stdout_log":"/logs/out log.txt","stderr_log":"/logs/err log.txt","case":"quoted args with spaces"}

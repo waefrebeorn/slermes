@@ -1,17 +1,17 @@
-{"func":"env_pairs","out":[],"out":[],"env":{},"prior":{}}
-{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/share/plugins"]],"out":[["HERMES_BUNDLED_PLUGINS","/share/plugins"]],"env":{"HERMES_BUNDLED_PLUGINS":"/share/plugins"},"prior":{}}
-{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/p"]],"out":[["HERMES_BUNDLED_PLUGINS","/p"]],"env":{"HERMES_BUNDLED_PLUGINS":"  /p  "},"prior":{"HERMES_BUNDLED_PLUGINS":"/fallback"}}
-{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/fallback"]],"out":[["HERMES_BUNDLED_PLUGINS","/fallback"]],"env":{"HERMES_BUNDLED_PLUGINS":""},"prior":{"HERMES_BUNDLED_PLUGINS":"/fallback"}}
-{"func":"env_pairs","out":[["HERMES_OPTIONAL_SKILLS","/opt"],["HERMES_TUI_DIR","/tui"]],"out":[["HERMES_OPTIONAL_SKILLS","/opt"],["HERMES_TUI_DIR","/tui"]],"env":{"HERMES_TUI_DIR":"/tui","HERMES_OPTIONAL_SKILLS":"/opt"},"prior":{}}
-{"func":"env_pairs","out":[["HERMES_BUNDLED_LOCALES","/loc"]],"out":[["HERMES_BUNDLED_LOCALES","/loc"]],"env":{"UNRELATED":"x"},"prior":{"HERMES_BUNDLED_LOCALES":"/loc"}}
-{"func":"env_pairs","out":[["HERMES_BUNDLED_SKILLS","s"]],"out":[["HERMES_BUNDLED_SKILLS","s"]],"env":{"HERMES_BUNDLED_PLUGINS":"\t\n","HERMES_BUNDLED_SKILLS":" s "},"prior":{}}
-{"func":"systemd_env_line","out":"Environment=\"X=plain\"\n","out":"Environment=\"X=plain\"\n","name":"X","value":"plain"}
-{"func":"systemd_env_line","out":"Environment=\"X=a\\\\b\\\"c%%d\"\n","out":"Environment=\"X=a\\\\b\\\"c%%d\"\n","name":"X","value":"a\\b\"c%d"}
-{"func":"systemd_env_line","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p/with%%20space\"\n","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p/with%%20space\"\n","name":"HERMES_BUNDLED_PLUGINS","value":"/p/with%20space"}
-{"func":"systemd_env_line","out":"Environment=\"X=\"\n","out":"Environment=\"X=\"\n","name":"X","value":""}
-{"func":"systemd_bundled_env_block","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p\"\n","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p\"\n","env":{"HERMES_BUNDLED_PLUGINS":"/p"},"prior":{}}
-{"func":"systemd_bundled_env_block","out":"Environment=\"HERMES_BUNDLED_SKILLS=/s\\\"q\"\nEnvironment=\"HERMES_TUI_DIR=/t/100%%\"\n","out":"Environment=\"HERMES_BUNDLED_SKILLS=/s\\\"q\"\nEnvironment=\"HERMES_TUI_DIR=/t/100%%\"\n","env":{},"prior":{"HERMES_TUI_DIR":"/t/100%","HERMES_BUNDLED_SKILLS":"/s\"q"}}
-{"func":"systemd_bundled_env_block","out":"","out":"","env":{},"prior":{}}
-{"func":"launchd_bundled_env_xml","out":"\n        <key>HERMES_BUNDLED_PLUGINS</key>\n        <string>/p&amp;&lt;&gt;</string>","out":"\n        <key>HERMES_BUNDLED_PLUGINS</key>\n        <string>/p&amp;&lt;&gt;</string>","env":{"HERMES_BUNDLED_PLUGINS":"/p&<>"},"prior":{}}
-{"func":"launchd_bundled_env_xml","out":"\n        <key>HERMES_TUI_DIR</key>\n        <string>/t&amp;x</string>","out":"\n        <key>HERMES_TUI_DIR</key>\n        <string>/t&amp;x</string>","env":{},"prior":{"HERMES_TUI_DIR":"/t&x"}}
-{"func":"launchd_bundled_env_xml","out":"","out":"","env":{},"prior":{}}
+{"func":"env_pairs","out":[],"env":{},"prior":{}}
+{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/share/plugins"]],"env":{"HERMES_BUNDLED_PLUGINS":"/share/plugins"},"prior":{}}
+{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/p"]],"env":{"HERMES_BUNDLED_PLUGINS":"  /p  "},"prior":{"HERMES_BUNDLED_PLUGINS":"/fallback"}}
+{"func":"env_pairs","out":[["HERMES_BUNDLED_PLUGINS","/fallback"]],"env":{"HERMES_BUNDLED_PLUGINS":""},"prior":{"HERMES_BUNDLED_PLUGINS":"/fallback"}}
+{"func":"env_pairs","out":[["HERMES_OPTIONAL_SKILLS","/opt"],["HERMES_TUI_DIR","/tui"]],"env":{"HERMES_TUI_DIR":"/tui","HERMES_OPTIONAL_SKILLS":"/opt"},"prior":{}}
+{"func":"env_pairs","out":[["HERMES_BUNDLED_LOCALES","/loc"]],"env":{"UNRELATED":"x"},"prior":{"HERMES_BUNDLED_LOCALES":"/loc"}}
+{"func":"env_pairs","out":[["HERMES_BUNDLED_SKILLS","s"]],"env":{"HERMES_BUNDLED_PLUGINS":"\t\n","HERMES_BUNDLED_SKILLS":" s "},"prior":{}}
+{"func":"systemd_env_line","out":"Environment=\"X=plain\"\n","name":"X","value":"plain"}
+{"func":"systemd_env_line","out":"Environment=\"X=a\\\\b\\\"c%%d\"\n","name":"X","value":"a\\b\"c%d"}
+{"func":"systemd_env_line","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p/with%%20space\"\n","name":"HERMES_BUNDLED_PLUGINS","value":"/p/with%20space"}
+{"func":"systemd_env_line","out":"Environment=\"X=\"\n","name":"X","value":""}
+{"func":"systemd_bundled_env_block","out":"Environment=\"HERMES_BUNDLED_PLUGINS=/p\"\n","env":{"HERMES_BUNDLED_PLUGINS":"/p"},"prior":{}}
+{"func":"systemd_bundled_env_block","out":"Environment=\"HERMES_BUNDLED_SKILLS=/s\\\"q\"\nEnvironment=\"HERMES_TUI_DIR=/t/100%%\"\n","env":{},"prior":{"HERMES_TUI_DIR":"/t/100%","HERMES_BUNDLED_SKILLS":"/s\"q"}}
+{"func":"systemd_bundled_env_block","out":"","env":{},"prior":{}}
+{"func":"launchd_bundled_env_xml","out":"\n        <key>HERMES_BUNDLED_PLUGINS</key>\n        <string>/p&amp;&lt;&gt;</string>","env":{"HERMES_BUNDLED_PLUGINS":"/p&<>"},"prior":{}}
+{"func":"launchd_bundled_env_xml","out":"\n        <key>HERMES_TUI_DIR</key>\n        <string>/t&amp;x</string>","env":{},"prior":{"HERMES_TUI_DIR":"/t&x"}}
+{"func":"launchd_bundled_env_xml","out":"","env":{},"prior":{}}

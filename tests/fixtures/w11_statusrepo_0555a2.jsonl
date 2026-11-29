@@ -1,13 +1,13 @@
-{"func":"status_lines","out":["Session ID: abc","Path: /home/u","Title: My Session","Model: gpt (openai)","Created: 2026-01-01 10:00","Last Activity: 2026-01-02 11:30","Tokens: 1,234","Agent Running: Yes"],"out":["Session ID: abc","Path: /home/u","Title: My Session","Model: gpt (openai)","Created: 2026-01-01 10:00","Last Activity: 2026-01-02 11:30","Tokens: 1,234","Agent Running: Yes"],"fields":{"session_id":"abc","path":"/home/u","title":"My Session","model":"gpt","provider":"openai","created":"2026-01-01 10:00","last_activity":"2026-01-02 11:30","tokens":"1,234","agent_running":true},"keys":["session_id","path","title","model","created","last_activity","tokens","agent_running"]}
-{"func":"status_lines","out":["Session ID: abc"],"out":["Session ID: abc"],"fields":{"session_id":"abc","title":""},"keys":["title","session_id"]}
-{"func":"status_lines","out":["Model: (unknown) (unknown)"],"out":["Model: (unknown) (unknown)"],"fields":{"title":null,"model":"","provider":""},"keys":["title","model"]}
-{"func":"status_lines","out":["Model: M (unknown)"],"out":["Model: M (unknown)"],"fields":{"model":"M","provider":""},"keys":["model"]}
-{"func":"status_lines","out":["Model: (unknown) (p)"],"out":["Model: (unknown) (p)"],"fields":{"model":"","provider":"p"},"keys":["model"]}
-{"func":"status_lines","out":["Agent Running: No"],"out":["Agent Running: No"],"fields":{"agent_running":false},"keys":["agent_running"]}
-{"func":"status_lines","out":["Tokens: 0"],"out":["Tokens: 0"],"fields":{"tokens":"0"},"keys":["tokens"]}
-{"func":"status_lines","out":["Tokens: 9","Session ID: s","Agent Running: Yes"],"out":["Tokens: 9","Session ID: s","Agent Running: Yes"],"fields":{"session_id":"s","tokens":"9","agent_running":true},"keys":["tokens","session_id","agent_running"]}
-{"func":"status_lines","out":["Title:    "],"out":["Title:    "],"fields":{"title":"   "},"keys":["title"]}
-{"func":"status_lines","out":["Tokens: 42"],"out":["Tokens: 42"],"fields":{"tokens":42},"keys":["tokens"]}
-{"func":"status_lines","out":["Agent Running: No"],"out":["Agent Running: No"],"fields":{"agent_running":0},"keys":["agent_running"]}
-{"func":"status_lines","out":["Session ID: None"],"out":["Session ID: None"],"fields":{"session_id":null},"keys":["session_id"]}
-{"func":"status_lines","out":[],"out":[],"fields":{},"keys":[]}
+{"func":"status_lines","out":["Session ID: abc","Path: /home/u","Title: My Session","Model: gpt (openai)","Created: 2026-01-01 10:00","Last Activity: 2026-01-02 11:30","Tokens: 1,234","Agent Running: Yes"],"fields":{"session_id":"abc","path":"/home/u","title":"My Session","model":"gpt","provider":"openai","created":"2026-01-01 10:00","last_activity":"2026-01-02 11:30","tokens":"1,234","agent_running":true},"keys":["session_id","path","title","model","created","last_activity","tokens","agent_running"]}
+{"func":"status_lines","out":["Session ID: abc"],"fields":{"session_id":"abc","title":""},"keys":["title","session_id"]}
+{"func":"status_lines","out":["Model: (unknown) (unknown)"],"fields":{"title":null,"model":"","provider":""},"keys":["title","model"]}
+{"func":"status_lines","out":["Model: M (unknown)"],"fields":{"model":"M","provider":""},"keys":["model"]}
+{"func":"status_lines","out":["Model: (unknown) (p)"],"fields":{"model":"","provider":"p"},"keys":["model"]}
+{"func":"status_lines","out":["Agent Running: No"],"fields":{"agent_running":false},"keys":["agent_running"]}
+{"func":"status_lines","out":["Tokens: 0"],"fields":{"tokens":"0"},"keys":["tokens"]}
+{"func":"status_lines","out":["Tokens: 9","Session ID: s","Agent Running: Yes"],"fields":{"session_id":"s","tokens":"9","agent_running":true},"keys":["tokens","session_id","agent_running"]}
+{"func":"status_lines","out":["Title:    "],"fields":{"title":"   "},"keys":["title"]}
+{"func":"status_lines","out":["Tokens: 42"],"fields":{"tokens":42},"keys":["tokens"]}
+{"func":"status_lines","out":["Agent Running: No"],"fields":{"agent_running":0},"keys":["agent_running"]}
+{"func":"status_lines","out":["Session ID: None"],"fields":{"session_id":null},"keys":["session_id"]}
+{"func":"status_lines","out":[],"fields":{},"keys":[]}

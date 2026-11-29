@@ -1,47 +1,47 @@
-{"func":"marker","out":"","out":"","case":"no_reactions_key","msg":{}}
-{"func":"marker","out":"","out":"","case":"reactions_null","msg":{"reactions":null}}
-{"func":"marker","out":"","out":"","case":"reactions_string","msg":{"reactions":"nope"}}
-{"func":"marker","out":"","out":"","case":"reactions_dict","msg":{"reactions":{"name":"x"}}}
-{"func":"marker","out":"","out":"","case":"reactions_empty","msg":{"reactions":[]}}
-{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'str' object has no attribute 'get'"},"out":{"status":"error","type":"AttributeError","message":"'str' object has no attribute 'get'"},"case":"msg_string","msg":"nope"}
-{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"out":{"status":"error","type":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"case":"msg_null","msg":null}
-{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'list' object has no attribute 'get'"},"out":{"status":"error","type":"AttributeError","message":"'list' object has no attribute 'get'"},"case":"msg_list","msg":[1,2]}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_one","msg":{"reactions":[{"name":"tada","count":1}]}}
-{"func":"marker","out":"[reactions: :white_check_mark:×3]","out":"[reactions: :white_check_mark:×3]","case":"count_three","msg":{"reactions":[{"name":"white_check_mark","count":3}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_zero","msg":{"reactions":[{"name":"tada","count":0}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_missing","msg":{"reactions":[{"name":"tada"}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_string","msg":{"reactions":[{"name":"tada","count":"3"}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_bool_true","msg":{"reactions":[{"name":"tada","count":true}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_bool_false","msg":{"reactions":[{"name":"tada","count":false}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_float","msg":{"reactions":[{"name":"tada","count":2.5}]}}
-{"func":"marker","out":"[reactions: :tada:]","out":"[reactions: :tada:]","case":"count_negative","msg":{"reactions":[{"name":"tada","count":-4}]}}
-{"func":"marker","out":"[reactions: :foobarbaz:×2]","out":"[reactions: :foobarbaz:×2]","case":"name_unsafe_chars","msg":{"reactions":[{"name":"foo bar!@#baz","count":2}]}}
-{"func":"marker","out":"[reactions: :thumbsup:]","out":"[reactions: :thumbsup:]","case":"name_colons","msg":{"reactions":[{"name":":thumbsup:"}]}}
-{"func":"marker","out":"[reactions: :thumb::skin-tone-2:×5]","out":"[reactions: :thumb::skin-tone-2:×5]","case":"name_skin_tone","msg":{"reactions":[{"name":"thumb::skin-tone-2","count":5}]}}
-{"func":"marker","out":"","out":"","case":"name_null","msg":{"reactions":[{"name":null,"count":2}]}}
-{"func":"marker","out":"","out":"","case":"name_empty","msg":{"reactions":[{"name":"","count":2}]}}
-{"func":"marker","out":"","out":"","case":"name_only_unsafe","msg":{"reactions":[{"name":"!!!","count":2}]}}
-{"func":"marker","out":"[reactions: :42:×2]","out":"[reactions: :42:×2]","case":"name_number","msg":{"reactions":[{"name":42,"count":2}]}}
-{"func":"marker","out":"[reactions: :héllo:]","out":"[reactions: :héllo:]","case":"name_unicode","msg":{"reactions":[{"name":"héllo","count":0}]}}
-{"func":"marker","out":"[reactions: :'a':1:×2]","out":"[reactions: :'a':1:×2]","case":"name_dict","msg":{"reactions":[{"name":{"a":1},"count":2}]}}
-{"func":"marker","out":"[reactions: :'x''y':]","out":"[reactions: :'x''y':]","case":"name_list","msg":{"reactions":[{"name":["x","y"]}]}}
-{"func":"marker","out":"[reactions: :True:]","out":"[reactions: :True:]","case":"name_bool","msg":{"reactions":[{"name":true}]}}
-{"func":"marker","out":"[reactions: :ok:]","out":"[reactions: :ok:]","case":"element_not_dict","msg":{"reactions":[1,"x",null,{"name":"ok"}]}}
-{"func":"marker","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7]","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7]","case":"eight_parts","msg":{"reactions":[{"name":"r0","count":0},{"name":"r1","count":1},{"name":"r2","count":2},{"name":"r3","count":3},{"name":"r4","count":4},{"name":"r5","count":5},{"name":"r6","count":6},{"name":"r7","count":7}]}}
-{"func":"marker","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7 +1 more]","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7 +1 more]","case":"nine_parts","msg":{"reactions":[{"name":"r0","count":0},{"name":"r1","count":1},{"name":"r2","count":2},{"name":"r3","count":3},{"name":"r4","count":4},{"name":"r5","count":5},{"name":"r6","count":6},{"name":"r7","count":7},{"name":"r8","count":8}]}}
-{"func":"marker","out":"[reactions: :0: :1: :2: :3: :4: :5: :6: :7: +4 more]","out":"[reactions: :0: :1: :2: :3: :4: :5: :6: :7: +4 more]","case":"twelve_parts","msg":{"reactions":[{"name":"0"},{"name":"1"},{"name":"2"},{"name":"3"},{"name":"4"},{"name":"5"},{"name":"6"},{"name":"7"},{"name":"8"},{"name":"9"},{"name":"10"},{"name":"11"}]}}
-{"func":"marker","out":"","out":"","case":"all_skipped","msg":{"reactions":[{"name":""},{"name":"::"},{"name":null}]}}
-{"func":"name","out":"7","out":"7","case":"name_int","value":7}
-{"func":"name","out":"15","out":"15","case":"name_float","value":1.5}
-{"func":"name","out":"True","out":"True","case":"name_true","value":true}
-{"func":"name","out":"","out":"","case":"name_false","value":false}
-{"func":"name","out":"","out":"","case":"name_null","value":null}
-{"func":"name","out":"a","out":"a","case":"name_colons","value":"::a::"}
-{"func":"name","out":"ab","out":"ab","case":"name_space","value":"a b"}
-{"func":"name","out":"","out":"","case":"name_zero","value":0}
-{"func":"name","out":"","out":"","case":"name_missing"}
-{"func":"name","out":"'a'1","out":"'a'1","case":"name_list","value":["a",1]}
-{"func":"limit","out":8,"out":8,"case":"marker_limit"}
-{"func":"more","out":"+4 more","out":"+4 more","case":"more_12","parts":12}
-{"func":"more","out":"","out":"","case":"more_8","parts":8}
-{"func":"more","out":"","out":"","case":"more_3","parts":3}
+{"func":"marker","out":"","case":"no_reactions_key","msg":{}}
+{"func":"marker","out":"","case":"reactions_null","msg":{"reactions":null}}
+{"func":"marker","out":"","case":"reactions_string","msg":{"reactions":"nope"}}
+{"func":"marker","out":"","case":"reactions_dict","msg":{"reactions":{"name":"x"}}}
+{"func":"marker","out":"","case":"reactions_empty","msg":{"reactions":[]}}
+{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'str' object has no attribute 'get'"},"case":"msg_string","msg":"nope"}
+{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"case":"msg_null","msg":null}
+{"func":"marker","out":{"status":"error","type":"AttributeError","message":"'list' object has no attribute 'get'"},"case":"msg_list","msg":[1,2]}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_one","msg":{"reactions":[{"name":"tada","count":1}]}}
+{"func":"marker","out":"[reactions: :white_check_mark:×3]","case":"count_three","msg":{"reactions":[{"name":"white_check_mark","count":3}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_zero","msg":{"reactions":[{"name":"tada","count":0}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_missing","msg":{"reactions":[{"name":"tada"}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_string","msg":{"reactions":[{"name":"tada","count":"3"}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_bool_true","msg":{"reactions":[{"name":"tada","count":true}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_bool_false","msg":{"reactions":[{"name":"tada","count":false}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_float","msg":{"reactions":[{"name":"tada","count":2.5}]}}
+{"func":"marker","out":"[reactions: :tada:]","case":"count_negative","msg":{"reactions":[{"name":"tada","count":-4}]}}
+{"func":"marker","out":"[reactions: :foobarbaz:×2]","case":"name_unsafe_chars","msg":{"reactions":[{"name":"foo bar!@#baz","count":2}]}}
+{"func":"marker","out":"[reactions: :thumbsup:]","case":"name_colons","msg":{"reactions":[{"name":":thumbsup:"}]}}
+{"func":"marker","out":"[reactions: :thumb::skin-tone-2:×5]","case":"name_skin_tone","msg":{"reactions":[{"name":"thumb::skin-tone-2","count":5}]}}
+{"func":"marker","out":"","case":"name_null","msg":{"reactions":[{"name":null,"count":2}]}}
+{"func":"marker","out":"","case":"name_empty","msg":{"reactions":[{"name":"","count":2}]}}
+{"func":"marker","out":"","case":"name_only_unsafe","msg":{"reactions":[{"name":"!!!","count":2}]}}
+{"func":"marker","out":"[reactions: :42:×2]","case":"name_number","msg":{"reactions":[{"name":42,"count":2}]}}
+{"func":"marker","out":"[reactions: :héllo:]","case":"name_unicode","msg":{"reactions":[{"name":"héllo","count":0}]}}
+{"func":"marker","out":"[reactions: :'a':1:×2]","case":"name_dict","msg":{"reactions":[{"name":{"a":1},"count":2}]}}
+{"func":"marker","out":"[reactions: :'x''y':]","case":"name_list","msg":{"reactions":[{"name":["x","y"]}]}}
+{"func":"marker","out":"[reactions: :True:]","case":"name_bool","msg":{"reactions":[{"name":true}]}}
+{"func":"marker","out":"[reactions: :ok:]","case":"element_not_dict","msg":{"reactions":[1,"x",null,{"name":"ok"}]}}
+{"func":"marker","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7]","case":"eight_parts","msg":{"reactions":[{"name":"r0","count":0},{"name":"r1","count":1},{"name":"r2","count":2},{"name":"r3","count":3},{"name":"r4","count":4},{"name":"r5","count":5},{"name":"r6","count":6},{"name":"r7","count":7}]}}
+{"func":"marker","out":"[reactions: :r0: :r1: :r2:×2 :r3:×3 :r4:×4 :r5:×5 :r6:×6 :r7:×7 +1 more]","case":"nine_parts","msg":{"reactions":[{"name":"r0","count":0},{"name":"r1","count":1},{"name":"r2","count":2},{"name":"r3","count":3},{"name":"r4","count":4},{"name":"r5","count":5},{"name":"r6","count":6},{"name":"r7","count":7},{"name":"r8","count":8}]}}
+{"func":"marker","out":"[reactions: :0: :1: :2: :3: :4: :5: :6: :7: +4 more]","case":"twelve_parts","msg":{"reactions":[{"name":"0"},{"name":"1"},{"name":"2"},{"name":"3"},{"name":"4"},{"name":"5"},{"name":"6"},{"name":"7"},{"name":"8"},{"name":"9"},{"name":"10"},{"name":"11"}]}}
+{"func":"marker","out":"","case":"all_skipped","msg":{"reactions":[{"name":""},{"name":"::"},{"name":null}]}}
+{"func":"name","out":"7","case":"name_int","value":7}
+{"func":"name","out":"15","case":"name_float","value":1.5}
+{"func":"name","out":"True","case":"name_true","value":true}
+{"func":"name","out":"","case":"name_false","value":false}
+{"func":"name","out":"","case":"name_null","value":null}
+{"func":"name","out":"a","case":"name_colons","value":"::a::"}
+{"func":"name","out":"ab","case":"name_space","value":"a b"}
+{"func":"name","out":"","case":"name_zero","value":0}
+{"func":"name","out":"","case":"name_missing"}
+{"func":"name","out":"'a'1","case":"name_list","value":["a",1]}
+{"func":"limit","out":8,"case":"marker_limit"}
+{"func":"more","out":"+4 more","case":"more_12","parts":12}
+{"func":"more","out":"","case":"more_8","parts":8}
+{"func":"more","out":"","case":"more_3","parts":3}

@@ -1,24 +1,24 @@
-{"func":"constants","out":{"PRE_AUXILIARY_CALL":"pre_auxiliary_call","POST_AUXILIARY_CALL":"post_auxiliary_call"},"out":{"PRE_AUXILIARY_CALL":"pre_auxiliary_call","POST_AUXILIARY_CALL":"post_auxiliary_call"},"case":"consts"}
-{"func":"identity","out":{"session_id":"","platform":"","task_id":"","turn_id":""},"out":{"session_id":"","platform":"","task_id":"","turn_id":""},"case":"id_null","turn":null}
-{"func":"identity","out":{"session_id":"s-1","platform":"telegram","task_id":"t-9","turn_id":"u-7"},"out":{"session_id":"s-1","platform":"telegram","task_id":"t-9","turn_id":"u-7"},"case":"id_full","turn":{"lease":{"session_id":"s-1","platform":"telegram"},"task_id":"t-9","turn_id":"u-7"}}
-{"func":"identity","out":{"session_id":"","platform":"","task_id":"t-2","turn_id":"u-3"},"out":{"session_id":"","platform":"","task_id":"t-2","turn_id":"u-3"},"case":"id_no_lease","turn":{"task_id":"t-2","turn_id":"u-3"}}
-{"func":"identity","out":{"session_id":"","platform":"","task_id":"","turn_id":""},"out":{"session_id":"","platform":"","task_id":"","turn_id":""},"case":"id_empty","turn":{"lease":{"session_id":"","platform":""},"task_id":"","turn_id":""}}
-{"func":"system_prompt","out":"be concise","out":"be concise","case":"sp_system_kwarg","messages":[],"kwargs":{"system":"be concise"}}
-{"func":"system_prompt","out":"respond briefly","out":"respond briefly","case":"sp_instructions","messages":[],"kwargs":{"instructions":"respond briefly"}}
-{"func":"system_prompt","out":"sys-msg","out":"sys-msg","case":"sp_first_msg","messages":[{"role":"system","content":"sys-msg"},{"role":"user","content":"hi"}],"kwargs":{}}
-{"func":"system_prompt","out":"","out":"","case":"sp_first_not_system","messages":[{"role":"user","content":"hi"}],"kwargs":{}}
-{"func":"system_prompt","out":"","out":"","case":"sp_missing","messages":[],"kwargs":{}}
-{"func":"system_prompt","out":"kw","out":"kw","case":"sp_sys_wins","messages":[{"role":"system","content":"msg"}],"kwargs":{"system":"kw"}}
-{"func":"first_choice","out":{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"},"out":{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"},"case":"fc_dict","response":{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}}
-{"func":"first_choice","out":{"message":null,"finish_reason":null},"out":{"message":null,"finish_reason":null},"case":"fc_empty","response":{"choices":[]}}
-{"func":"first_choice","out":{"message":null,"finish_reason":null},"out":{"message":null,"finish_reason":null},"case":"fc_null","response":null}
-{"func":"first_choice","out":{"message":null,"finish_reason":"length"},"out":{"message":null,"finish_reason":"length"},"case":"fc_no_message","response":{"choices":[{"finish_reason":"length"}]}}
-{"func":"field","out":"yes","out":"yes","case":"field_obj","obj":{"content":"yes"},"name":"content"}
-{"func":"field","out":null,"out":null,"case":"field_missing","obj":{"content":"yes"},"name":"other"}
-{"func":"message_count","out":2,"out":2,"case":"mc_messages","messages":[{"role":"user"},{"role":"user"}],"input":[]}
-{"func":"message_count","out":1,"out":1,"case":"mc_input_fallback","messages":[],"input":[{"role":"user"}]}
-{"func":"message_count","out":0,"out":0,"case":"mc_none","messages":null,"input":null}
-{"func":"retry_counts","out":{"retry":3,"call":4},"out":{"retry":3,"call":4},"case":"rc_str","raw":"3"}
-{"func":"retry_counts","out":{"retry":0,"call":1},"out":{"retry":0,"call":1},"case":"rc_null","raw":null}
-{"func":"retry_counts","out":{"retry":2,"call":3},"out":{"retry":2,"call":3},"case":"rc_num","raw":2.7000000000000002}
-{"func":"retry_counts","out":{"retry":1,"call":2},"out":{"retry":1,"call":2},"case":"rc_bool","raw":true}
+{"func":"constants","out":{"PRE_AUXILIARY_CALL":"pre_auxiliary_call","POST_AUXILIARY_CALL":"post_auxiliary_call"},"case":"consts"}
+{"func":"identity","out":{"session_id":"","platform":"","task_id":"","turn_id":""},"case":"id_null","turn":null}
+{"func":"identity","out":{"session_id":"s-1","platform":"telegram","task_id":"t-9","turn_id":"u-7"},"case":"id_full","turn":{"lease":{"session_id":"s-1","platform":"telegram"},"task_id":"t-9","turn_id":"u-7"}}
+{"func":"identity","out":{"session_id":"","platform":"","task_id":"t-2","turn_id":"u-3"},"case":"id_no_lease","turn":{"task_id":"t-2","turn_id":"u-3"}}
+{"func":"identity","out":{"session_id":"","platform":"","task_id":"","turn_id":""},"case":"id_empty","turn":{"lease":{"session_id":"","platform":""},"task_id":"","turn_id":""}}
+{"func":"system_prompt","out":"be concise","case":"sp_system_kwarg","messages":[],"kwargs":{"system":"be concise"}}
+{"func":"system_prompt","out":"respond briefly","case":"sp_instructions","messages":[],"kwargs":{"instructions":"respond briefly"}}
+{"func":"system_prompt","out":"sys-msg","case":"sp_first_msg","messages":[{"role":"system","content":"sys-msg"},{"role":"user","content":"hi"}],"kwargs":{}}
+{"func":"system_prompt","out":"","case":"sp_first_not_system","messages":[{"role":"user","content":"hi"}],"kwargs":{}}
+{"func":"system_prompt","out":"","case":"sp_missing","messages":[],"kwargs":{}}
+{"func":"system_prompt","out":"kw","case":"sp_sys_wins","messages":[{"role":"system","content":"msg"}],"kwargs":{"system":"kw"}}
+{"func":"first_choice","out":{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"},"case":"fc_dict","response":{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}}
+{"func":"first_choice","out":{"message":null,"finish_reason":null},"case":"fc_empty","response":{"choices":[]}}
+{"func":"first_choice","out":{"message":null,"finish_reason":null},"case":"fc_null","response":null}
+{"func":"first_choice","out":{"message":null,"finish_reason":"length"},"case":"fc_no_message","response":{"choices":[{"finish_reason":"length"}]}}
+{"func":"field","out":"yes","case":"field_obj","obj":{"content":"yes"},"name":"content"}
+{"func":"field","out":null,"case":"field_missing","obj":{"content":"yes"},"name":"other"}
+{"func":"message_count","out":2,"case":"mc_messages","messages":[{"role":"user"},{"role":"user"}],"input":[]}
+{"func":"message_count","out":1,"case":"mc_input_fallback","messages":[],"input":[{"role":"user"}]}
+{"func":"message_count","out":0,"case":"mc_none","messages":null,"input":null}
+{"func":"retry_counts","out":{"retry":3,"call":4},"case":"rc_str","raw":"3"}
+{"func":"retry_counts","out":{"retry":0,"call":1},"case":"rc_null","raw":null}
+{"func":"retry_counts","out":{"retry":2,"call":3},"case":"rc_num","raw":2.7}
+{"func":"retry_counts","out":{"retry":1,"call":2},"case":"rc_bool","raw":true}

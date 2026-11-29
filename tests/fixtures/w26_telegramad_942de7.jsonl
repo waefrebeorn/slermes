@@ -1,82 +1,82 @@
-{"func":"utf16_offsets","out":[0,1,2,3],"out":[0,1,2,3],"case":"ascii","text":"abc"}
-{"func":"utf16_offsets","out":[0],"out":[0],"case":"empty","text":""}
-{"func":"utf16_offsets","out":[0,1,1,2,3],"out":[0,1,1,2,3],"case":"astral","text":"a😀b"}
-{"func":"utf16_offsets","out":[0,1,2],"out":[0,1,2],"case":"bmp-wide","text":"日本"}
-{"func":"entity_handle","out":"bot_name","out":"bot_name","case":"mention","etype":"mention","span":"@Bot_Name"}
-{"func":"entity_handle","out":"bot","out":"bot","case":"mention-padded","etype":"mention","span":"  @Bot  "}
-{"func":"entity_handle","out":"x","out":"x","case":"mention-multi-at","etype":"mention","span":"@@x"}
-{"func":"entity_handle","out":"otherbot","out":"otherbot","case":"command-suffix","etype":"bot_command","span":"/status@OtherBot"}
-{"func":"entity_handle","out":null,"out":null,"case":"command-bare","etype":"bot_command","span":"/status"}
-{"func":"entity_handle","out":"b","out":"b","case":"command-padded","etype":"bot_command","span":"  /a@B  "}
-{"func":"entity_handle","out":"","out":"","case":"empty-span","etype":"mention","span":""}
-{"func":"leading_handles","out":["bota","botb"],"out":["bota","botb"],"case":"two-leading","text":"@BotA @BotB: do this"}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"later-handle-ignored","text":"@bot later text @other"}
-{"func":"leading_handles","out":["otherbot"],"out":["otherbot"],"case":"command-suffix","text":"/status@OtherBot"}
-{"func":"leading_handles","out":[],"out":[],"case":"no-leading","text":"hello @bot"}
-{"func":"leading_handles","out":[],"out":[],"case":"single-char-handle","text":"@a"}
-{"func":"leading_handles","out":[],"out":[],"case":"bare-at","text":"@"}
-{"func":"leading_handles","out":["bot","bot2"],"out":["bot","bot2"],"case":"semicolon-separator","text":"@bot;;;@bot2"}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"leading-space-punct","text":"  @Bot,"}
-{"func":"leading_handles","out":[],"out":[],"case":"empty","text":""}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"ent-one","text":"@Bot hi","entities":[{"type":"mention","offset":0,"length":4}]}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"ent-second-not-head","text":"@Bot hi","entities":[{"type":"mention","offset":0,"length":4},{"type":"mention","offset":5,"length":3}]}
-{"func":"leading_handles","out":[],"out":[],"case":"ent-offset-not-head","text":"x @Bot","entities":[{"type":"mention","offset":2,"length":4}]}
-{"func":"leading_handles","out":[],"out":[],"case":"ent-code-masked","text":"`@Bot` hi","entities":[{"type":"code","offset":0,"length":6}]}
-{"func":"leading_handles","out":[],"out":[],"case":"ent-astral-offset","text":"😀 @Bot","entities":[{"type":"mention","offset":3,"length":4}]}
-{"func":"leading_handles","out":[],"out":[],"case":"ent-beyond-text","text":"@Bot","entities":[{"type":"mention","offset":0,"length":40}]}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"ent-duplicate-start","text":"@Bot","entities":[{"type":"mention","offset":0,"length":4},{"type":"bot_command","offset":0,"length":4}]}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"ent-dotted-type","text":"@Bot hi","entities":[{"type":"MessageEntityType.MENTION","offset":0,"length":4}]}
-{"func":"leading_bot_handles","out":["bota"],"out":["bota"],"case":"one-known","text":"@BotA @BotB: hi","bots":["bota"]}
-{"func":"leading_bot_handles","out":["bota","botb"],"out":["bota","botb"],"case":"both-known","text":"@BotA @BotB: hi","bots":["bota","botb"]}
-{"func":"leading_bot_handles","out":[],"out":[],"case":"none-known","text":"@BotA","bots":[]}
-{"func":"leading_bot_handles","out":["bota"],"out":["bota"],"case":"with-entity","text":"@BotA hi","entities":[{"type":"mention","offset":0,"length":5}],"bots":["bota"]}
-{"func":"leading_bot_handles","out":["bot"],"out":["bot"],"case":"duplicate-known","text":"@bot @Bot hi","bots":["bot"]}
-{"func":"command","out":{"start1":0,"len1":7,"end":13,"group2":"mybot"},"out":{"start1":0,"len1":7,"end":13,"group2":"mybot"},"case":"suffix-args","text":"/status@MyBot args","bot":"mybot"}
-{"func":"command","out":{"start1":7,"len1":7,"end":14,"group2":null},"out":{"start1":7,"len1":7,"end":14,"group2":null},"case":"address-then-cmd","text":"@MyBot /status","bot":"MyBot"}
-{"func":"command","out":{"start1":8,"len1":7,"end":21,"group2":"other"},"out":{"start1":8,"len1":7,"end":21,"group2":"other"},"case":"address-punct-cmd","text":"@MyBot, /status@other","bot":"MyBot"}
-{"func":"command","out":{"start1":0,"len1":7,"end":7,"group2":null},"out":{"start1":0,"len1":7,"end":7,"group2":null},"case":"bare-cmd","text":"/status","bot":"mybot"}
-{"func":"command","out":null,"out":null,"case":"slash-after-cmd","text":"/status/x","bot":"mybot"}
-{"func":"command","out":null,"out":null,"case":"slash-after-cmd-entities","text":"/status/x","bot":"mybot","has_entities":true}
-{"func":"command","out":{"start1":0,"len1":8,"end":8,"group2":null},"out":{"start1":0,"len1":8,"end":8,"group2":null},"case":"run-on","text":"/statusX","bot":"mybot"}
-{"func":"command","out":null,"out":null,"case":"not-at-start","text":"hello /status","bot":"mybot"}
-{"func":"command","out":{"start1":0,"len1":4,"end":8,"group2":"bot"},"out":{"start1":0,"len1":4,"end":8,"group2":"bot"},"case":"dash-suffix","text":"/cmd@bot-extra","bot":"mybot"}
-{"func":"command","out":null,"out":null,"case":"astral-prefix","text":"😀 /status@x","bot":"mybot"}
-{"func":"foreign","out":"otherbot","out":"otherbot","case":"foreign-bare","text":"/status@OtherBot","bot":"mybot"}
-{"func":"foreign","out":null,"out":null,"case":"own-bot","text":"/status@MyBot","bot":"mybot"}
-{"func":"foreign","out":null,"out":null,"case":"no-suffix","text":"/status","bot":"mybot"}
-{"func":"foreign","out":"otherbot","out":"otherbot","case":"entity-accepts","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":16}]}
-{"func":"foreign","out":null,"out":null,"case":"entity-short-length","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":7}]}
-{"func":"foreign","out":null,"out":null,"case":"entity-wrong-offset","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":1,"length":15}]}
-{"func":"foreign","out":"other","out":"other","case":"entity-after-address","text":"@MyBot /status@other","bot":"MyBot","entities":[{"type":"bot_command","offset":7,"length":13}]}
-{"func":"clean","out":"/reasoning medium","out":"/reasoning medium","case":"command-suffix-space","text":"/reasoning@Bot medium","bot":"Bot"}
-{"func":"clean","out":"/status medium","out":"/status medium","case":"command-suffix-comma","text":"/status@Bot, medium","bot":"Bot"}
-{"func":"clean","out":"/status","out":"/status","case":"address-then-cmd","text":"@Bot /status","bot":"Bot"}
-{"func":"clean","out":"hello","out":"hello","case":"leading-address","text":"@Bot hello","bot":"Bot"}
-{"func":"clean","out":"hello world","out":"hello world","case":"inline-address","text":"hello @Bot world","bot":"Bot"}
-{"func":"clean","out":"hello","out":"hello","case":"trailing-address","text":"hello @Bot","bot":"Bot"}
-{"func":"clean","out":"@Bot","out":"@Bot","case":"only-address","text":"@Bot","bot":"Bot"}
-{"func":"clean","out":"hi","out":"hi","case":"double-address","text":"@Bot@Bot hi","bot":"Bot"}
-{"func":"clean","out":"/status hi —tail","out":"/status hi —tail","case":"dash-tail","text":"/status hi @Bot —tail","bot":"Bot"}
-{"func":"clean","out":"/status@Bot2 x","out":"/status@Bot2 x","case":"other-bot-suffix","text":"/status@Bot2 x","bot":"Bot"}
-{"func":"clean","out":"hi","out":"hi","case":"plain","text":"hi","bot":"Bot"}
-{"func":"clean","out":"","out":"","case":"empty","text":"","bot":"Bot"}
-{"func":"clean","out":null,"out":null,"case":"null-text","text":null,"bot":"Bot"}
-{"func":"clean","out":"@Bot hi","out":"@Bot hi","case":"empty-bot","text":"@Bot hi","bot":""}
-{"func":"command","out":{"start1":0,"len1":4,"end":7,"group2":"ab"},"out":{"start1":0,"len1":4,"end":7,"group2":"ab"},"case":"entity-suffix-slash-backtrack","text":"/cmd@abc/def","bot":"mybot","has_entities":true}
-{"func":"command","out":null,"out":null,"case":"plain-suffix-slash","text":"/cmd@abc/def","bot":"mybot"}
-{"func":"command","out":{"start1":0,"len1":4,"end":37,"group2":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"start1":0,"len1":4,"end":37,"group2":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"suffix-32","text":"/cmd@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x","bot":"mybot"}
-{"func":"command","out":null,"out":null,"case":"suffix-33","text":"/cmd@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x","bot":"mybot"}
-{"func":"command","out":{"start1":0,"len1":8,"end":8,"group2":null},"out":{"start1":0,"len1":8,"end":8,"group2":null},"case":"hyphen-cmd","text":"/cmd-run x","bot":"mybot"}
-{"func":"command","out":{"start1":0,"len1":4,"end":4,"group2":null},"out":{"start1":0,"len1":4,"end":4,"group2":null},"case":"semicolon-after","text":"/cmd;x","bot":"mybot"}
-{"func":"clean","out":"/status x","out":"/status x","case":"two-suffix-addresses","text":"/status@Bot,@Bot x","bot":"Bot"}
-{"func":"clean","out":"/status — x","out":"/status — x","case":"em-dash-spaced","text":"/status@Bot — x","bot":"Bot"}
-{"func":"clean","out":"hi","out":"hi","case":"double-leading","text":"@Bot @Bot hi","bot":"Bot"}
-{"func":"clean","out":"/cmd hi","out":"/cmd hi","case":"upper-suffix","text":"/cmd@BOT hi","bot":"Bot"}
-{"func":"clean","out":"/cmd@bot2 hi","out":"/cmd@bot2 hi","case":"other-suffix","text":"/cmd@bot2 hi","bot":"Bot"}
-{"func":"clean","out":"hi","out":"hi","case":"punct-only","text":"@Bot,,: hi","bot":"Bot"}
-{"func":"leading_handles","out":["bot","bot2"],"out":["bot","bot2"],"case":"comma-run","text":"@bot, @bot2"}
-{"func":"leading_handles","out":[],"out":[],"case":"one-char-cmd-suffix","text":"/cmd@a"}
-{"func":"leading_handles","out":["bot"],"out":["bot"],"case":"space-after-handle-end","text":"@bot   "}
-{"func":"leading_bot_handles","out":["a1","b2"],"out":["a1","b2"],"case":"entity-two","text":"@a1 @b2 hi","entities":[{"type":"mention","offset":0,"length":3},{"type":"mention","offset":4,"length":3}],"bots":["a1","b2"]}
-{"func":"foreign","out":null,"out":null,"case":"entity-dash-continuation","text":"/cmd-x@other y","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":6}]}
-{"func":"utf16_offsets","out":[0,1,1,2,3],"out":[0,1,1,2,3],"case":"mixed","text":"é😀日"}
+{"func":"utf16_offsets","out":[0,1,2,3],"case":"ascii","text":"abc"}
+{"func":"utf16_offsets","out":[0],"case":"empty","text":""}
+{"func":"utf16_offsets","out":[0,1,1,2,3],"case":"astral","text":"a😀b"}
+{"func":"utf16_offsets","out":[0,1,2],"case":"bmp-wide","text":"日本"}
+{"func":"entity_handle","out":"bot_name","case":"mention","etype":"mention","span":"@Bot_Name"}
+{"func":"entity_handle","out":"bot","case":"mention-padded","etype":"mention","span":"  @Bot  "}
+{"func":"entity_handle","out":"x","case":"mention-multi-at","etype":"mention","span":"@@x"}
+{"func":"entity_handle","out":"otherbot","case":"command-suffix","etype":"bot_command","span":"/status@OtherBot"}
+{"func":"entity_handle","out":null,"case":"command-bare","etype":"bot_command","span":"/status"}
+{"func":"entity_handle","out":"b","case":"command-padded","etype":"bot_command","span":"  /a@B  "}
+{"func":"entity_handle","out":"","case":"empty-span","etype":"mention","span":""}
+{"func":"leading_handles","out":["bota","botb"],"case":"two-leading","text":"@BotA @BotB: do this"}
+{"func":"leading_handles","out":["bot"],"case":"later-handle-ignored","text":"@bot later text @other"}
+{"func":"leading_handles","out":["otherbot"],"case":"command-suffix","text":"/status@OtherBot"}
+{"func":"leading_handles","out":[],"case":"no-leading","text":"hello @bot"}
+{"func":"leading_handles","out":[],"case":"single-char-handle","text":"@a"}
+{"func":"leading_handles","out":[],"case":"bare-at","text":"@"}
+{"func":"leading_handles","out":["bot","bot2"],"case":"semicolon-separator","text":"@bot;;;@bot2"}
+{"func":"leading_handles","out":["bot"],"case":"leading-space-punct","text":"  @Bot,"}
+{"func":"leading_handles","out":[],"case":"empty","text":""}
+{"func":"leading_handles","out":["bot"],"case":"ent-one","text":"@Bot hi","entities":[{"type":"mention","offset":0,"length":4}]}
+{"func":"leading_handles","out":["bot"],"case":"ent-second-not-head","text":"@Bot hi","entities":[{"type":"mention","offset":0,"length":4},{"type":"mention","offset":5,"length":3}]}
+{"func":"leading_handles","out":[],"case":"ent-offset-not-head","text":"x @Bot","entities":[{"type":"mention","offset":2,"length":4}]}
+{"func":"leading_handles","out":[],"case":"ent-code-masked","text":"`@Bot` hi","entities":[{"type":"code","offset":0,"length":6}]}
+{"func":"leading_handles","out":[],"case":"ent-astral-offset","text":"😀 @Bot","entities":[{"type":"mention","offset":3,"length":4}]}
+{"func":"leading_handles","out":[],"case":"ent-beyond-text","text":"@Bot","entities":[{"type":"mention","offset":0,"length":40}]}
+{"func":"leading_handles","out":["bot"],"case":"ent-duplicate-start","text":"@Bot","entities":[{"type":"mention","offset":0,"length":4},{"type":"bot_command","offset":0,"length":4}]}
+{"func":"leading_handles","out":["bot"],"case":"ent-dotted-type","text":"@Bot hi","entities":[{"type":"MessageEntityType.MENTION","offset":0,"length":4}]}
+{"func":"leading_bot_handles","out":["bota"],"case":"one-known","text":"@BotA @BotB: hi","bots":["bota"]}
+{"func":"leading_bot_handles","out":["bota","botb"],"case":"both-known","text":"@BotA @BotB: hi","bots":["bota","botb"]}
+{"func":"leading_bot_handles","out":[],"case":"none-known","text":"@BotA","bots":[]}
+{"func":"leading_bot_handles","out":["bota"],"case":"with-entity","text":"@BotA hi","entities":[{"type":"mention","offset":0,"length":5}],"bots":["bota"]}
+{"func":"leading_bot_handles","out":["bot"],"case":"duplicate-known","text":"@bot @Bot hi","bots":["bot"]}
+{"func":"command","out":{"start1":0,"len1":7,"end":13,"group2":"mybot"},"case":"suffix-args","text":"/status@MyBot args","bot":"mybot"}
+{"func":"command","out":{"start1":7,"len1":7,"end":14,"group2":null},"case":"address-then-cmd","text":"@MyBot /status","bot":"MyBot"}
+{"func":"command","out":{"start1":8,"len1":7,"end":21,"group2":"other"},"case":"address-punct-cmd","text":"@MyBot, /status@other","bot":"MyBot"}
+{"func":"command","out":{"start1":0,"len1":7,"end":7,"group2":null},"case":"bare-cmd","text":"/status","bot":"mybot"}
+{"func":"command","out":null,"case":"slash-after-cmd","text":"/status/x","bot":"mybot"}
+{"func":"command","out":null,"case":"slash-after-cmd-entities","text":"/status/x","bot":"mybot","has_entities":true}
+{"func":"command","out":{"start1":0,"len1":8,"end":8,"group2":null},"case":"run-on","text":"/statusX","bot":"mybot"}
+{"func":"command","out":null,"case":"not-at-start","text":"hello /status","bot":"mybot"}
+{"func":"command","out":{"start1":0,"len1":4,"end":8,"group2":"bot"},"case":"dash-suffix","text":"/cmd@bot-extra","bot":"mybot"}
+{"func":"command","out":null,"case":"astral-prefix","text":"😀 /status@x","bot":"mybot"}
+{"func":"foreign","out":"otherbot","case":"foreign-bare","text":"/status@OtherBot","bot":"mybot"}
+{"func":"foreign","out":null,"case":"own-bot","text":"/status@MyBot","bot":"mybot"}
+{"func":"foreign","out":null,"case":"no-suffix","text":"/status","bot":"mybot"}
+{"func":"foreign","out":"otherbot","case":"entity-accepts","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":16}]}
+{"func":"foreign","out":null,"case":"entity-short-length","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":7}]}
+{"func":"foreign","out":null,"case":"entity-wrong-offset","text":"/status@OtherBot","bot":"mybot","entities":[{"type":"bot_command","offset":1,"length":15}]}
+{"func":"foreign","out":"other","case":"entity-after-address","text":"@MyBot /status@other","bot":"MyBot","entities":[{"type":"bot_command","offset":7,"length":13}]}
+{"func":"clean","out":"/reasoning medium","case":"command-suffix-space","text":"/reasoning@Bot medium","bot":"Bot"}
+{"func":"clean","out":"/status medium","case":"command-suffix-comma","text":"/status@Bot, medium","bot":"Bot"}
+{"func":"clean","out":"/status","case":"address-then-cmd","text":"@Bot /status","bot":"Bot"}
+{"func":"clean","out":"hello","case":"leading-address","text":"@Bot hello","bot":"Bot"}
+{"func":"clean","out":"hello world","case":"inline-address","text":"hello @Bot world","bot":"Bot"}
+{"func":"clean","out":"hello","case":"trailing-address","text":"hello @Bot","bot":"Bot"}
+{"func":"clean","out":"@Bot","case":"only-address","text":"@Bot","bot":"Bot"}
+{"func":"clean","out":"hi","case":"double-address","text":"@Bot@Bot hi","bot":"Bot"}
+{"func":"clean","out":"/status hi —tail","case":"dash-tail","text":"/status hi @Bot —tail","bot":"Bot"}
+{"func":"clean","out":"/status@Bot2 x","case":"other-bot-suffix","text":"/status@Bot2 x","bot":"Bot"}
+{"func":"clean","out":"hi","case":"plain","text":"hi","bot":"Bot"}
+{"func":"clean","out":"","case":"empty","text":"","bot":"Bot"}
+{"func":"clean","out":null,"case":"null-text","text":null,"bot":"Bot"}
+{"func":"clean","out":"@Bot hi","case":"empty-bot","text":"@Bot hi","bot":""}
+{"func":"command","out":{"start1":0,"len1":4,"end":7,"group2":"ab"},"case":"entity-suffix-slash-backtrack","text":"/cmd@abc/def","bot":"mybot","has_entities":true}
+{"func":"command","out":null,"case":"plain-suffix-slash","text":"/cmd@abc/def","bot":"mybot"}
+{"func":"command","out":{"start1":0,"len1":4,"end":37,"group2":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"case":"suffix-32","text":"/cmd@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x","bot":"mybot"}
+{"func":"command","out":null,"case":"suffix-33","text":"/cmd@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x","bot":"mybot"}
+{"func":"command","out":{"start1":0,"len1":8,"end":8,"group2":null},"case":"hyphen-cmd","text":"/cmd-run x","bot":"mybot"}
+{"func":"command","out":{"start1":0,"len1":4,"end":4,"group2":null},"case":"semicolon-after","text":"/cmd;x","bot":"mybot"}
+{"func":"clean","out":"/status x","case":"two-suffix-addresses","text":"/status@Bot,@Bot x","bot":"Bot"}
+{"func":"clean","out":"/status — x","case":"em-dash-spaced","text":"/status@Bot — x","bot":"Bot"}
+{"func":"clean","out":"hi","case":"double-leading","text":"@Bot @Bot hi","bot":"Bot"}
+{"func":"clean","out":"/cmd hi","case":"upper-suffix","text":"/cmd@BOT hi","bot":"Bot"}
+{"func":"clean","out":"/cmd@bot2 hi","case":"other-suffix","text":"/cmd@bot2 hi","bot":"Bot"}
+{"func":"clean","out":"hi","case":"punct-only","text":"@Bot,,: hi","bot":"Bot"}
+{"func":"leading_handles","out":["bot","bot2"],"case":"comma-run","text":"@bot, @bot2"}
+{"func":"leading_handles","out":[],"case":"one-char-cmd-suffix","text":"/cmd@a"}
+{"func":"leading_handles","out":["bot"],"case":"space-after-handle-end","text":"@bot   "}
+{"func":"leading_bot_handles","out":["a1","b2"],"case":"entity-two","text":"@a1 @b2 hi","entities":[{"type":"mention","offset":0,"length":3},{"type":"mention","offset":4,"length":3}],"bots":["a1","b2"]}
+{"func":"foreign","out":null,"case":"entity-dash-continuation","text":"/cmd-x@other y","bot":"mybot","entities":[{"type":"bot_command","offset":0,"length":6}]}
+{"func":"utf16_offsets","out":[0,1,1,2,3],"case":"mixed","text":"é😀日"}

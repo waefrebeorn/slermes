@@ -1,11 +1,11 @@
-{"func":"heading","out":"## Unverified / Working Hypotheses","out":"## Unverified / Working Hypotheses"}
-{"func":"rule","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". ","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". "}
-{"func":"section","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]"}
-{"func":"today","out":"2026-11-23","out":"2026-11-23","clock_ok":true,"date":"2026-11-23"}
-{"func":"today","out":"2000-01-01","out":"2000-01-01","clock_ok":true,"date":"2000-01-01"}
-{"func":"today","out":"","out":"","clock_ok":false,"date":"2026-11-23"}
-{"func":"today","out":"","out":"","clock_ok":true,"date":""}
-{"func":"heading","out":"## Unverified / Working Hypotheses","out":"## Unverified / Working Hypotheses"}
-{"func":"rule","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". ","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". "}
-{"func":"section","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]"}
-{"func":"today","out":"","out":"","clock_ok":false,"date":""}
+{"func":"heading","out":"## Unverified / Working Hypotheses"}
+{"func":"rule","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". "}
+{"func":"section","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]"}
+{"func":"today","out":"2026-11-23","clock_ok":true,"date":"2026-11-23"}
+{"func":"today","out":"2000-01-01","clock_ok":true,"date":"2000-01-01"}
+{"func":"today","out":"","clock_ok":false,"date":"2026-11-23"}
+{"func":"today","out":"","clock_ok":true,"date":""}
+{"func":"heading","out":"## Unverified / Working Hypotheses"}
+{"func":"rule","out":"Never restate an uncertain claim (suspicion, hypothesis, unverified inference) as fact: list each under ## Unverified / Working Hypotheses as \"UNVERIFIED: <claim> — <basis>\". "}
+{"func":"section","out":"\n\n## Unverified / Working Hypotheses\n[UNVERIFIED: <claim> — <basis so far>, one per line. If none, write \"None.\"]"}
+{"func":"today","out":"","clock_ok":false,"date":""}
