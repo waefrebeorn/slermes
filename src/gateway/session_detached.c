@@ -93,7 +93,8 @@ struct json_t *w10_sessiondet_9727db_running_key(const struct json_t *running, c
             if (it && it->type == JSON_STRING && strcmp(it->str_val, kval) == 0) { found = 1; break; }
         }
     }
+    /* Build the answer FIRST: kval points into key. */
+    json_t *out = found ? json_string(kval) : json_string(route ? route : "");
     json_free(key);
-    if (found) return json_string(kval);
-    return json_string(route ? route : "");
+    return out;
 }

@@ -247,11 +247,15 @@ struct json_t *w5_pipcheck_88ae1a_overridden_versions(const struct json_t *entri
             struct json_t *norm = w5_pipcheck_88ae1a_normalize(nv->str_val);
             const char *key = json_string_value(norm);
             if (!key || !w5p_has(&overridden, key)) { json_free(norm); continue; }
+            /* `key` points INTO norm: own it, it becomes the output dict's key below (poisoned builds produced
+             * 0xA5 keys in the overrides map while the values stayed readable). */
+            char *key_owned = strdup(key);
             json_free(norm);
-            json_t *bucket = json_obj_get(out, key);
-            if (!bucket) { bucket = json_array(); json_set(out, key, bucket); }
+            json_t *bucket = json_obj_get(out, key_owned);
+            if (!bucket) { bucket = json_array(); json_set(out, key_owned, bucket); }
             if (!w5p_json_array_has_string(bucket, vv->str_val))
                 json_append(bucket, json_string(vv->str_val));
+            free(key_owned);
         }
     }
     w5p_free(&overridden);

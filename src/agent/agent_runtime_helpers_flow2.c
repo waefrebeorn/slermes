@@ -1370,7 +1370,10 @@ static json_t *arh2_recover_rate_limit(arh2_ctx *ctx, json_t *pool,
     json_t *current = NULL;
     if (!arh2_is_none(credential_id)) {
         json_t *e = arh2_pool_entries(ctx);
-        current = arh2_entry_for(e, "id", credential_id);
+        /* entry_for returns a pointer INTO e (the api_key_hint branch below copies for exactly this reason); without
+         * the copy `current` was read after the pool was freed, so the lookup depended on allocator residue. */
+        json_t *f0 = arh2_entry_for(e, "id", credential_id);
+        current = f0 ? json_copy(f0) : NULL;
         json_free(e);
     }
     if (!arh2_is_none(api_key_hint) && !arh2_truthy(current)) {

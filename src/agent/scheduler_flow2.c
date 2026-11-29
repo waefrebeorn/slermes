@@ -1511,7 +1511,9 @@ static json_t *sc2_raise_inactivity_timeout(sc2_io_t *io, json_t *in) {
         return e;
     }
     json_t *last_desc_v = json_obj_get(activity, "last_activity_desc");
+    /* `last_desc` points INTO activity, which is freed before the TimeoutError text is assembled below. */
     const char *last_desc = last_desc_v ? jstr(last_desc_v) : "unknown";
+    char *last_desc_owned = strdup(last_desc);
     json_t *secs_v = json_obj_get(activity, "seconds_since_activity");
     double secs_ago = secs_v ? jnum(secs_v) : 0.0;
     json_t *api_v = json_obj_get(activity, "api_call_count");
@@ -1551,8 +1553,9 @@ static json_t *sc2_raise_inactivity_timeout(sc2_io_t *io, json_t *in) {
     sb_add(&b, "s (limit ");
     snprintf(t, sizeof t, "%lld", ilimit); sb_add(&b, t);
     sb_add(&b, "s) " SC2_MD " last activity: ");
-    sb_add(&b, last_desc);
+    sb_add(&b, last_desc_owned ? last_desc_owned : "unknown");
     char *msg = sb_take(&b);
+    free(last_desc_owned);      /* the message above is built from it; sb_take returned an owned copy */
     json_t *e = sc2_raise("TimeoutError", msg);
     free(msg);
     return e;

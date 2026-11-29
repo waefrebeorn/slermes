@@ -225,10 +225,13 @@ struct json_t *w13_gatewaymig_a82d78_manifest_not_yet_served(const struct json_t
         const char *name = (p && p->type == JSON_STRING && p->str_val[0]) ? p->str_val : "default";
         int seen = 0;
         for (size_t j = 0; j < nm; j++) if (!strcmp(migrated[j], name)) { seen = 1; break; }
-        if (!seen) migrated[nm++] = name;
+        /* OWN the name: it points into recs, which is freed below, and migrated[] is used afterwards. Index 0 is
+         * the "default" literal and is skipped when freeing. */
+        if (!seen) migrated[nm++] = strdup(name);
     }
     json_free(recs);
     int missing = 0;
     for (size_t i = 0; i < nm; i++) if (!in_list(live_served, migrated[i])) { missing = 1; break; }
+    for (size_t i = 1; i < nm; i++) free((void *)migrated[i]);
     return json_bool(missing ? true : false);
 }
