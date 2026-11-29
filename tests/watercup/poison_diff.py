@@ -39,19 +39,22 @@ def run(area):
     fixture = os.path.join(REPO, "tests", "fixtures", area + ".jsonl")
     lines = [l for l in open(fixture, "rb").read().split(b"\n") if l.strip()]
     out = bake.subprocess.run([exe], input=b"\n".join(lines) + b"\n", capture_output=True).stdout
-    prod = {}
+    # POSITIONAL pairing: several fixtures repeat the same `in` with different seams, so keying products by `in`
+    # made a later case overwrite an earlier one and the diff blamed the wrong function (it reported shell_write_re
+    # for what was really user_enabled).
+    prod = []
     for l in out.decode("utf-8", "replace").split("\n"):
         if l.strip().startswith("{"):
             try:
-                d = json.loads(l)
+                prod.append(json.loads(l))
             except ValueError:
-                continue
-            prod[json.dumps(d.get("in"), sort_keys=True)] = d
+                prod.append(None)
     shown = 0
-    for raw in lines:
+    for idx, raw in enumerate(lines):
         exp = json.loads(raw)
-        key = json.dumps(exp.get("in"), sort_keys=True)
-        got = prod.get(key)
+        if idx >= len(prod):
+            break
+        got = prod[idx]
         if got is None:
             continue
         a, b = dict(flat(got.get("out"))), dict(flat(exp.get("out")))

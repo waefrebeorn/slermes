@@ -1707,7 +1707,8 @@ static json_t *sk3_profile_from_session_key(sk3_ctx_t *ctx, const json_t *args) 
     /* return profile_from_session_key_namespace(parts[1] or "main") */
     const char *p1 = sk3_str(json_get(parts, 1));
     const char *ns = (p1 && p1[0]) ? p1 : "main";
-    json_free(parts);
+    /* Build the call args BEFORE freeing `parts`: `ns` points INTO parts[1]. */
     json_t *a = sk3_args0(); sk3_astr(a, "namespace", ns);
+    json_free(parts);
     return sk3_call(ctx, "profile_from_session_key_namespace", a);
 }

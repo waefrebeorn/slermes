@@ -94,11 +94,17 @@ json_t *user_enabled(du_io_t *io, json_t *in) {
         json_free(cfg);
         return dflt ? json_copy(dflt) : json_null();
     }
-    json_t *display = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "display") : NULL;
+    /* COPY the display table out of cfg before freeing it: the lookup below read a child of a freed object, so the
+     * answer depended on allocator reuse (poisoned builds returned the OPPOSITE of the fixture for three cases). */
+    json_t *dn = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "display") : NULL;
+    json_t *display = dn ? json_copy(dn) : NULL;
     if (cfg) json_free(cfg);
-    if (!display || display->type != JSON_OBJECT)
+    if (!display || display->type != JSON_OBJECT) {
+        json_free(display);
         return dflt ? json_copy(dflt) : json_null();
+    }
     json_t *v = json_obj_get(display, setting);
-    if (!v) return dflt ? json_copy(dflt) : json_null();
-    return json_bool(du_truthy(v) ? true : false);
+    json_t *ret = v ? json_bool(du_truthy(v) ? true : false) : (dflt ? json_copy(dflt) : json_null());
+    json_free(display);
+    return ret;
 }

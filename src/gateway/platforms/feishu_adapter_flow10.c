@@ -496,10 +496,13 @@ static json_t *fa10_get_chat_lock(fa10_ctx_t *ctx, const json_t *args) {
             }
             if (!victim) victim = fallback;
         }
+        /* `victim` points INTO items: own it before the free, or locks_pop evicts a reclaimed key. */
+        char *victim_owned = victim ? strdup(victim) : NULL;
         json_free(items);
-        if (victim) {
-            json_t *pa = fa10_args(); fa10_set_s(pa, "chat_id", victim);
+        if (victim_owned) {
+            json_t *pa = fa10_args(); fa10_set_s(pa, "chat_id", victim_owned);
             json_t *r = fa10_call(ctx, "locks_pop", pa);
+            free(victim_owned);
             if (fa10_is_raise(r)) return r;
             json_free(r);
         }
