@@ -1,0 +1,49 @@
+{"case":1,"fn":"friendly_wait","in":{"seconds":0},"out":{"str":"a few seconds"}}
+{"case":2,"fn":"friendly_wait","in":{"seconds":5},"out":{"str":"a few seconds"}}
+{"case":3,"fn":"friendly_wait","in":{"seconds":15},"out":{"str":"a few seconds"}}
+{"case":4,"fn":"friendly_wait","in":{"seconds":16},"out":{"str":"about a minute"}}
+{"case":5,"fn":"friendly_wait","in":{"seconds":60},"out":{"str":"about a minute"}}
+{"case":6,"fn":"friendly_wait","in":{"seconds":89},"out":{"str":"about a minute"}}
+{"case":7,"fn":"friendly_wait","in":{"seconds":90},"out":{"str":"about 2 minutes"}}
+{"case":8,"fn":"friendly_wait","in":{"seconds":300},"out":{"str":"about 5 minutes"}}
+{"case":9,"fn":"friendly_wait","in":{"seconds":3599},"out":{"str":"about 60 minutes"}}
+{"case":10,"fn":"friendly_wait","in":{"seconds":3600},"out":{"str":"about an hour"}}
+{"case":11,"fn":"friendly_wait","in":{"seconds":5400},"out":{"str":"about 2 hours"}}
+{"case":12,"fn":"friendly_wait","in":{"seconds":7200},"out":{"str":"about 2 hours"}}
+{"case":13,"fn":"friendly_wait","in":{"seconds":10800},"out":{"str":"about 3 hours"}}
+{"case":14,"fn":"friendly_wait","in":{"seconds":-5},"out":{"str":"a few seconds"}}
+{"case":15,"fn":"is_guest_state","in":{"state":{"auth_method":"anonymous"}},"out":1}
+{"case":16,"fn":"is_guest_state","in":{"state":{"auth_method":"account"}},"out":0}
+{"case":17,"fn":"is_guest_state","in":{"state":null},"out":0}
+{"case":18,"fn":"welcome_hosts","in":{},"out":["welcome-api.nousresearch.com"]}
+{"case":19,"fn":"route_is_welcome_host","in":{"base_url":"https://welcome-api.nousresearch.com/v1"},"out":1}
+{"case":20,"fn":"route_is_welcome_host","in":{"base_url":"https://portal.nousresearch.com/v1"},"out":0}
+{"case":21,"fn":"route_is_welcome_host","in":{"base_url":"welcome-api.nousresearch.com"},"out":0}
+{"case":22,"fn":"route_is_welcome_host","in":{"base_url":"https://WELCOME-API.NousResearch.com:443/v1"},"out":1}
+{"case":23,"fn":"route_is_welcome_host","in":{"base_url":null},"out":0}
+{"case":24,"fn":"route_is_welcome_host","in":{"base_url":"https://user:pw@welcome-api.nousresearch.com/v1"},"out":1}
+{"case":25,"fn":"route_can_serve_model","in":{"provider":"nous","base_url":"https://welcome-api.nousresearch.com/v1","model":"nous/welcome"},"out":1}
+{"case":26,"fn":"route_can_serve_model","in":{"provider":"nous","base_url":"https://welcome-api.nousresearch.com/v1","model":"gpt-5"},"out":0}
+{"case":27,"fn":"route_can_serve_model","in":{"provider":"openai","base_url":"https://welcome-api.nousresearch.com/v1","model":"gpt-5"},"out":1}
+{"case":28,"fn":"route_can_serve_model","in":{"provider":"nous","base_url":"https://welcome-api.nousresearch.com/v1","model":""},"out":1}
+{"case":29,"fn":"pin_model_for_route","in":{"provider":"nous","base_url":"https://welcome-api.nousresearch.com/v1","model":"gpt-5"},"out":{"str":"nous/welcome"}}
+{"case":30,"fn":"pin_model_for_route","in":{"provider":"openai","base_url":"https://api.openai.com/v1","model":"gpt-5"},"out":{"str":"gpt-5"}}
+{"case":31,"fn":"free_inference_active","in":{"state":{"auth_method":"anonymous","welcome_claim":true},"guest_allowed":true},"out":1}
+{"case":32,"fn":"free_inference_active","in":{"state":{"auth_method":"anonymous","welcome_claim":true},"guest_allowed":false},"out":0}
+{"case":33,"fn":"free_inference_active","in":{"state":{"auth_method":"anonymous"},"guest_allowed":true},"out":0}
+{"case":34,"fn":"guest_without_free_tier","in":{"state":{"auth_method":"anonymous","welcome_claim":true},"guest_allowed":true},"out":0}
+{"case":35,"fn":"has_free_tier_account","in":{"state":{"auth_method":"anonymous","welcome_claim":true},"guest_allowed":true},"out":1}
+{"case":36,"fn":"trial_model","in":{"state":{"auth_method":"anonymous","welcome_claim":true},"guest_allowed":true},"out":{"str":"nous/welcome"}}
+{"case":37,"fn":"trial_model","in":{"state":{"auth_method":"anonymous"},"guest_allowed":true},"out":{"str":""}}
+{"case":38,"fn":"failure_copy","in":{"code":"anon_gate_closed","retry_after":0},"out":{"str":"This version can't be used without a Nous account. Signing in is free."}}
+{"case":39,"fn":"failure_copy","in":{"code":"anon_gate_paused","retry_after":7},"out":{"str":"Using Hermes without signing in is paused for a moment. Signing in is free."}}
+{"case":40,"fn":"failure_copy","in":{"code":"anon_rate_limited","retry_after":14},"out":{"str":"Lots of people are getting started right now. Try again in a few seconds. Signing in is free and skips the wait."}}
+{"case":41,"fn":"failure_copy","in":{"code":"anon_pow_required","retry_after":21},"out":{"str":"The Nous server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in with a Nous account to continue."}}
+{"case":42,"fn":"failure_copy","in":{"code":"anon_challenge_required","retry_after":28},"out":{"str":"Finish the quick check in your browser, then try again."}}
+{"case":43,"fn":"failure_copy","in":{"code":"anon_signin_required","retry_after":35},"out":{"str":"Free guest access isn't available here. Sign in with a Nous account to continue."}}
+{"case":44,"fn":"failure_copy","in":{"code":"anon_account_locked","retry_after":42},"out":{"str":"This session can't continue without signing in. Signing in is free."}}
+{"case":45,"fn":"failure_copy","in":{"code":"anon_credential_dead","retry_after":49},"out":{"str":"Your session ended. A new one starts on its own."}}
+{"case":46,"fn":"failure_copy","in":{"code":"anon_unreachable","retry_after":56},"out":{"str":"The Nous service couldn't be reached. Check your internet connection and try again."}}
+{"case":47,"fn":"failure_copy","in":{"code":"anon_server_error","retry_after":63},"out":{"str":"The Nous service had a hiccup. Try again in a moment."}}
+{"case":48,"fn":"failure_copy","in":{"code":"unknown_code","retry_after":70},"out":{"str":"The Nous service had a hiccup. Try again in a moment."}}
+{"case":50,"fn":"failure_copy","in":{"code":"anon_rate_limited","retry_after":null},"out":{"str":"Lots of people are getting started right now. Try again in about a minute. Signing in is free and skips the wait."}}
