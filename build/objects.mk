@@ -1888,3 +1888,9 @@ CUPBOARD_UNBUILT_MODS = \
  src/tools/interrupt.o \
  src/tools/flux3_video.o \
  src/compat/net6_classify.o
+
+# src/agent/error_surface_ports.c carries PoP credit for agent/error_surface.py:_looks_like_stream_drop but
+# was never linked, so the port-object gate reported "1 unlinked with PoP credit". It defines exactly one
+# symbol and has no callers yet: a real port awaiting wiring, NOT a dead duplicate, so it goes into the
+# build rather than into superseded_port_files.txt (which would be a false excuse).
+CUPBOARD_PORT_AGENT += src/agent/error_surface_ports.o
