@@ -275,13 +275,18 @@ json_t *w19_deliveryle_311300_sweep_recoverable(json_t *rows, double now, json_t
         row_set(row, "owner_started_at", jcn(owner_started));
         row_set(row, "attempts", json_number((double)(attempts + 1)));
         row_set(row, "updated_at", json_number(now));
+        /* `state` points INTO row: row_set below REPLACES row["state"] (freeing the buffer state lives in), and the
+         * needs_marker test then compared against that freed buffer -- poisoned builds flipped needs_marker. */
+        int was_pending = (state && strcmp(state, "pending") == 0);
+        char *profile_owned = strdup(adapter_profile ? adapter_profile : "default");
         if (!adapter_profile) row_set(row, "adapter_profile", json_string("default"));
         row_set(row, "state", json_string("attempting"));
         if (flood) row_set(row, "last_error", json_null());
         /* the recoverable claim passes no last_error: the row's pre-claim error is not carried */
-        json_append(claimed, claimed_row(row, attempts, adapter_profile ? adapter_profile : "default",
-                                         (strcmp(state, "pending") != 0) || attempts > 0, 0, flood,
+        json_append(claimed, claimed_row(row, attempts, profile_owned ? profile_owned : "default",
+                                         !was_pending || attempts > 0, 0, flood,
                                          NULL));
+        free(profile_owned);
     }
     json_set(out, "claimed", claimed);
     json_set(out, "rows", after);
@@ -345,7 +350,8 @@ json_t *w19_deliveryle_311300_sweep_runtime(json_t *rows, const char *platform, 
             row_set(row, "updated_at", json_number(now));
             row_set(row, "last_error", json_null());
             json_append(claimed, claimed_row(row, attempts, adapter_profile, 1, 1,
-                                             is_flood_error(last_error),
+                                             /* le_buf, not last_error: the row_set above freed that buffer. */
+                                             is_flood_error(le_buf),
                                              last_error ? le_buf : NULL));
         }
     } else {

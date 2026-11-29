@@ -25,9 +25,23 @@ def run(area):
         return
     fixture = os.path.join(REPO, "tests", "fixtures", area + ".jsonl")
     raw = open(fixture, "rb").read()
-    out = subprocess.run([exe], input=raw, capture_output=True)
+    # Run in the SAME environment the ledger uses. Without this, an area whose fixture names $HOME is measured against
+    # the developer's real home and reports a divergence that is the instrument's fault: w21_context_1bf504 came back
+    # as a "poison regression" purely because HOME was not redirected here. Reuse the ledger's rule rather than
+    # reimplementing it: $HOME in the fixture AND an oracle that names SLERMES_HOME.
+    env = None
+    if b"$HOME" in raw:
+        try:
+            src = open(os.path.join(REPO, "tests", "oracle_" + area + ".py"), encoding="utf-8", errors="replace").read()
+        except OSError:
+            src = ""
+        if "SLERMES_HOME" in src:
+            sys.path.insert(0, os.path.dirname(__file__))
+            from ledger import _sandbox_env  # noqa: E402
+            env = _sandbox_env(area)
+    out = subprocess.run([exe], input=raw, capture_output=True, env=env)
     grade = subprocess.run([bake.PYBIN, os.path.join(REPO, "tests", "oracle_" + area + ".py")],
-                           input=out.stdout, capture_output=True)
+                           input=out.stdout, capture_output=True, env=env)
     text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
     bad = [l for l in text.splitlines() if "MISMATCH" in l]
     print(f"{area}: {len(bad)} mismatch(es) under poison, rc={out.returncode}")

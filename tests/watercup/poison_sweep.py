@@ -66,9 +66,21 @@ def sweep_one(area):
     if not os.path.isfile(fixture):
         return {"area": area, "status": "NO_FIXTURE"}
     raw = open(fixture, "rb").read()
-    out = subprocess.run([keep], input=raw, capture_output=True).stdout
+    # Same environment as the ledger, or an area whose fixture names $HOME is graded against the developer's real
+    # home and the difference reads as a poison regression (w21_context_1bf504 was exactly that: a measuring-device
+    # fault, not a defect). Rule reused from ledger: $HOME in the fixture AND an oracle naming SLERMES_HOME.
+    env = None
+    if b"$HOME" in raw:
+        try:
+            src = open(os.path.join(REPO, "tests", "oracle_" + area + ".py"), encoding="utf-8", errors="replace").read()
+        except OSError:
+            src = ""
+        if "SLERMES_HOME" in src:
+            from ledger import _sandbox_env  # noqa: E402
+            env = _sandbox_env(area)
+    out = subprocess.run([keep], input=raw, capture_output=True, env=env).stdout
     grade = subprocess.run([PYBIN, os.path.join(REPO, "tests", "oracle_" + area + ".py")],
-                           input=out, capture_output=True)
+                           input=out, capture_output=True, env=env)
     text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
     bad = text.count("MISMATCH")
     funcs = [l.split("MISMATCH", 1)[1].strip()[:40] for l in text.splitlines() if "MISMATCH" in l]
