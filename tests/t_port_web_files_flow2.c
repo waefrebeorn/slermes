@@ -90,7 +90,15 @@ static void run_case(const char *func, const json_t *in, json_t *out) {
     } else if (!strcmp(func, "fs_looks_binary")) {
         r = wf2_fs_looks_binary(json_obj_get(in, "data"));
     } else if (!strcmp(func, "sanitize_chat_image_filename")) {
-        tmp = wf2_sanitize_chat_image_filename(S("filename"));
+        {
+            /* Pass the node's own length and type: the input can contain U+0000, which strlen() truncates at, and a
+             * JSON null filename must behave as the empty string rather than be read as a string node. */
+            json_t *_fn = json_obj_get(in, "filename");
+            if (_fn && _fn->type == JSON_STRING)
+                tmp = wf2_sanitize_chat_image_filename_n(_fn->str_val ? _fn->str_val : "", _fn->str_len);
+            else
+                tmp = wf2_sanitize_chat_image_filename("");
+        }
         r = json_string(tmp ? tmp : "");
     } else if (!strcmp(func, "decode_data_url")) {
         r = wf2_decode_data_url(S("data_url"), D("manage_max_bytes", 100L * 1024L * 1024L));

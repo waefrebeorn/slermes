@@ -369,6 +369,21 @@ static json_t *wf2_fs_looks_binary(const json_t *arr) {
 
 /* ═════════════ _sanitize_chat_image_filename ═════════════ */
 /* PoP: wf2_sanitize_chat_image_filename @ hermes_cli/web_routers/files.py:_sanitize_chat_image_filename */
+/* Length-aware entry: the fixture case is 'a\u0000b\u001fc.png', where Python collapses the control run to "a_b_c.png"
+ * but strlen() stops at the NUL and the port answered "a". NUL is a control character like any other here, so it is
+ * substituted with \x01 (same run-collapse, same output) and the ordinary body runs on a NUL-free copy. */
+static char *wf2_sanitize_chat_image_filename(const char *filename);
+
+static char *wf2_sanitize_chat_image_filename_n(const char *filename, size_t flen) {
+    char *copy = (char *)malloc(flen + 1);
+    if (!copy) return NULL;
+    for (size_t i = 0; i < flen; i++) copy[i] = filename[i] ? filename[i] : '\x01';
+    copy[flen] = '\0';
+    char *out = wf2_sanitize_chat_image_filename(copy);
+    free(copy);
+    return out;
+}
+
 static char *wf2_sanitize_chat_image_filename(const char *filename) {
     char *raw = wf2_strip(filename ? filename : "");      /* str(filename or "").strip() */
     char *name = wf2_path_name(raw);                      /* Path(...).name */
