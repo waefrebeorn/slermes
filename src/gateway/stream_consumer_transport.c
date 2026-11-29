@@ -426,8 +426,13 @@ json_t *w31_streamcons_1c03c4_p2_hold_ambiguous_first_send(const json_t *in) {
         if (st_truthy(cursor) && raw->type == JSON_STRING && raw->str_val) {
             const char *cs = cursor->str_val;
             size_t cl = strlen(cs), rl = strlen(raw->str_val);
-            if (rl >= cl && strcmp(raw->str_val + rl - cl, cs) == 0)
+            if (rl >= cl && strcmp(raw->str_val + rl - cl, cs) == 0) {
                 raw->str_val[rl - cl] = '\0';
+                /* The node carries its own length now, so truncating the buffer without it left the value as
+                 * "partial\0<leftover cursor bytes>" (measured: py 'partial' vs c 'partial\x00\xef\xbf\xbd').
+                 * Keeping str_len in step with an in-place rewrite is mandatory, not cosmetic. */
+                raw->str_len = rl - cl;
+            }
         }
         json_set(out, "fallback_prefix", raw);
         json_set(out, "fallback_final_send", json_bool(1));

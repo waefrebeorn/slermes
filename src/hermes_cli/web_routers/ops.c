@@ -157,12 +157,15 @@ static int ops_is_display_control(unsigned cp) {
 
 /* mask_secret(value, head=4, tail=4, floor=12): strip display controls, then
  * "<12 chars -> ***" else "head...tail".  Only ever called on a truthy token. */
-static void ops_mask_secret(const char *value, char *out, size_t cap) {
+/* Length-aware because a secret may contain U+0000: json_t carries str_len, and strlen would stop at the NUL, so
+ * mask_secret saw "sk-" (3 code points) instead of the 19-character secret and returned "***" where Python returns
+ * "sk-a...jklm" (measured, case token_controls_stripped). */
+static void ops_mask_secret(const char *value, size_t vlen, char *out, size_t cap) {
     unsigned char clean[OPS_BIG];
     size_t off[OPS_CP], clen[OPS_CP];
     size_t ncp = 0, n = 0, pos = 0, i, head_end, bn = 0;
     const unsigned char *s = (const unsigned char *)(value ? value : "");
-    size_t len = strlen((const char *)s);
+    size_t len = value ? vlen : 0;
     char buf[OPS_BIG];
 
     while (pos < len && ncp < OPS_CP && n + 4 < OPS_BIG) {
@@ -345,7 +348,7 @@ json_t *w31_ops_0ed859_p2_pool_entry_summary(const json_t *req) {
     token_node = entry ? json_obj_get(entry, "access_token") : NULL;
     preview[0] = '\0';
     if (token_node && token_node->type == JSON_STRING && ops_truthy(token_node))
-        ops_mask_secret(token_node->str_val, preview, sizeof(preview));
+        ops_mask_secret(token_node->str_val, token_node->str_len, preview, sizeof(preview));
     json_set(out, "token_preview", json_string(preview));
     json_set(out, "has_refresh",
              json_bool(ops_truthy(entry ? json_obj_get(entry, "refresh_token") : NULL) ? true : false));

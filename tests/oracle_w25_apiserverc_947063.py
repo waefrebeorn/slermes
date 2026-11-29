@@ -45,11 +45,10 @@ class _Resp:
 
 
 def _install_fake_aiohttp():
-    try:
-        import aiohttp  # noqa: F401
-        return
-    except ImportError:
-        pass
+    # ALWAYS install the fake. This used to return early when a real aiohttp was importable, and it is importable in
+    # the venv -- so the module under test called web.json_response and got a real aiohttp Response, which has no
+    # `.data`, and the oracle died with "live-error=AttributeError('Response' object has no attribute 'data')" on every
+    # invalid_update case. The shim IS the contract here: the port's response object carries (data, status).
     fake = types.ModuleType("aiohttp")
     fake.web = types.SimpleNamespace(
         json_response=lambda data, status=200: _Resp(data, status),

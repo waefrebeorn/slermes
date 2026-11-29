@@ -100,7 +100,13 @@ WANTED = {"parse_chat_messages", "parse_responses_input", "parse_conversation_hi
 def _err(resp):
     if resp is None:
         return None
-    return {"status": getattr(resp, "status", None), "body": getattr(resp, "body", None)}
+    body = getattr(resp, "body", None)
+    # aiohttp's json_response hands the live code a bytes body; the C port can only produce text and the harness carries
+    # it as a JSON string, so comparing raw bytes against str reported every error case as a divergence regardless of
+    # the port (measured: py body b'{"error": ...}' vs a matching c string). Decode to the same textual form.
+    if isinstance(body, (bytes, bytearray)):
+        body = bytes(body).decode("utf-8", "replace")
+    return {"status": getattr(resp, "status", None), "body": body}
 
 
 def _stream(r):

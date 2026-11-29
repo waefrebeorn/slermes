@@ -704,6 +704,105 @@ static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
     }
 }
 
+
+/* === json.dumps() default flavour ==========================================================
+ * Python's json.dumps(obj) is what web.json_response serialises, so any port whose observable output is the RESPONSE
+ * BODY must produce this exact text: separators ", " and ": ", and ensure_ascii=True (every non-ASCII code point
+ * escaped as \\uXXXX, surrogate pairs above the BMP). json_serialize() is compact and leaves UTF-8 raw, which is a
+ * different string -- measured on the OpenAI error envelope: py '{"error": {"message": "...", ...}}' vs c the object
+ * itself, so the gate could not compare them at all.
+ */
+typedef struct { char *p; size_t n, cap; int oom; } dmp_t;
+
+static void dmp_put(dmp_t *d, const char *s, size_t n) {
+    if (d->oom) return;
+    if (d->n + n + 1 > d->cap) {
+        size_t cap = d->cap ? d->cap : 128;
+        while (cap < d->n + n + 1) cap *= 2;
+        char *q = realloc(d->p, cap);
+        if (!q) { d->oom = 1; return; }
+        d->p = q; d->cap = cap;
+    }
+    if (n) memcpy(d->p + d->n, s, n);
+    d->n += n;
+    d->p[d->n] = '\0';
+}
+static void dmp_puts(dmp_t *d, const char *s) { dmp_put(d, s, strlen(s)); }
+
+static void dmp_escape(dmp_t *d, const char *s, size_t len) {
+    dmp_put(d, "\"", 1);
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = (unsigned char)s[i];
+        if (ch == '"')  { dmp_puts(d, "\\\""); continue; }
+        if (ch == '\\') { dmp_puts(d, "\\\\"); continue; }
+        if (ch == '\n') { dmp_puts(d, "\\n"); continue; }
+        if (ch == '\r') { dmp_puts(d, "\\r"); continue; }
+        if (ch == '\t') { dmp_puts(d, "\\t"); continue; }
+        if (ch == '\b') { dmp_puts(d, "\\b"); continue; }
+        if (ch == '\f') { dmp_puts(d, "\\f"); continue; }
+        if (ch < 0x20 || ch == 0x7f) { char e[8]; snprintf(e, sizeof(e), "\\u%04x", ch); dmp_puts(d, e); continue; }
+        if (ch < 0x80) { dmp_put(d, (const char *)&ch, 1); continue; }
+        /* ensure_ascii: decode UTF-8, re-encode as \\uXXXX (surrogate pair when above U+FFFF) */
+        unsigned cp = 0; size_t used = 1;
+        if ((ch & 0xE0) == 0xC0 && i + 1 < len) { cp = ((unsigned)(ch & 0x1F) << 6) | (s[i+1] & 0x3F); used = 2; }
+        else if ((ch & 0xF0) == 0xE0 && i + 2 < len) { cp = ((unsigned)(ch & 0x0F) << 12) | ((unsigned)(s[i+1] & 0x3F) << 6) | (s[i+2] & 0x3F); used = 3; }
+        else if ((ch & 0xF8) == 0xF0 && i + 3 < len) { cp = ((unsigned)(ch & 0x07) << 18) | ((unsigned)(s[i+1] & 0x3F) << 12) | ((unsigned)(s[i+2] & 0x3F) << 6) | (s[i+3] & 0x3F); used = 4; }
+        else { char e[8]; snprintf(e, sizeof(e), "\\u%04x", ch); dmp_puts(d, e); continue; }
+        i += used - 1;
+        if (cp <= 0xFFFF) { char e[8]; snprintf(e, sizeof(e), "\\u%04x", cp); dmp_puts(d, e); }
+        else {
+            unsigned v = cp - 0x10000; char e[16];
+            snprintf(e, sizeof(e), "\\u%04x\\u%04x", 0xD800 + (v >> 10), 0xDC00 + (v & 0x3FF));
+            dmp_puts(d, e);
+        }
+    }
+    dmp_put(d, "\"", 1);
+}
+
+static void dmp_number(dmp_t *d, double v) {
+    char tmp[64];
+    if (v == (double)(long long)v) snprintf(tmp, sizeof(tmp), "%.0f", v);
+    else snprintf(tmp, sizeof(tmp), "%.17g", v);
+    dmp_puts(d, tmp);
+}
+
+static void dmp_node(dmp_t *d, const json_t *v) {
+    if (!v) { dmp_puts(d, "null"); return; }
+    switch (v->type) {
+        case JSON_NULL: dmp_puts(d, "null"); break;
+        case JSON_BOOL: dmp_puts(d, v->bool_val ? "true" : "false"); break;
+        case JSON_NUMBER: dmp_number(d, v->num_val); break;
+        case JSON_STRING: dmp_escape(d, v->str_val, v->str_len); break;
+        case JSON_ARRAY:
+            dmp_put(d, "[", 1);
+            for (size_t i = 0; i < v->c.count; i++) {
+                if (i) dmp_puts(d, ", ");
+                dmp_node(d, v->c.items[i]);
+            }
+            dmp_put(d, "]", 1);
+            break;
+        case JSON_OBJECT:
+            dmp_put(d, "{", 1);
+            for (size_t i = 0; i < v->c.count; i++) {
+                if (i) dmp_puts(d, ", ");
+                dmp_escape(d, v->c.keys[i], strlen(v->c.keys[i]));
+                dmp_puts(d, ": ");
+                dmp_node(d, v->c.items[i]);
+            }
+            dmp_put(d, "}", 1);
+            break;
+        default: dmp_puts(d, "null"); break;
+    }
+}
+
+char *json_dumps_default(const json_t *node) {
+    dmp_t d; memset(&d, 0, sizeof d);
+    dmp_node(&d, node);
+    if (d.oom) { free(d.p); return NULL; }
+    if (!d.p) { d.p = malloc(1); if (d.p) d.p[0] = '\0'; }
+    return d.p;
+}
+
 char *json_serialize(const json_t *node) {
     ser_ctx s = {NULL, 0, 0, false};
     ser_node(&s, node, 0, 0);

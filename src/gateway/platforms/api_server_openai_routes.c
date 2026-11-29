@@ -959,7 +959,15 @@ static json_t *oar_validation_error_json(const oar_verr *err, const char *param)
     json_set(body, "error", e);
     json_t *out = json_object();
     json_set(out, "status", json_number(400));
-    json_set(out, "body", body);
+    /* The observable artefact is the RESPONSE BODY, which aiohttp's web.json_response serialises with json.dumps:
+     * text with ", " / ": " separators and ensure_ascii. Emitting the object itself made every validation-error case
+     * incomparable with Python (measured: py a JSON string, c a JSON object). */
+    {
+        char *text = json_dumps_default(body);
+        json_set(out, "body", text ? json_string(text) : json_null());
+        free(text);
+        json_free(body);
+    }
     return out;
 }
 
@@ -974,7 +982,12 @@ static json_t *oar_error_json(const char *message) {
     json_set(body, "error", e);
     json_t *out = json_object();
     json_set(out, "status", json_number(400));
-    json_set(out, "body", body);
+    {
+        char *text = json_dumps_default(body);
+        json_set(out, "body", text ? json_string(text) : json_null());
+        free(text);
+        json_free(body);
+    }
     return out;
 }
 

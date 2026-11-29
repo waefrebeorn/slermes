@@ -100,6 +100,7 @@ static inline bool json_has(const json_t *obj, const char *key) {
 /* === Serialization === */
 char   *json_serialize(const json_t *node);
 char   *json_serialize_pretty(const json_t *node, int indent);
+char   *json_dumps_default(const json_t *node);   /* json.dumps() default: ", " / ": " separators, ensure_ascii */
 
 /* === String escaping === */
 /** Allocate a malloc'd JSON string literal (with surrounding double quotes)
