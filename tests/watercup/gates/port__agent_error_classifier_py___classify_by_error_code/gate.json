@@ -31,9 +31,9 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and agent_error_classifier_py___classify_by_error_code both point at agent/error_classifier.py:_classify_by_error_code. Only one claim per function may be counted, and agent_error_classifier_py___classify_by_error_code is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE: the C side is a print stub. src/agent/error_classifier.c implements 11 functions as printf descriptions of Python's algorithm that return 0 -- agent_error_classifier_u_classify_by_error_code among them -- carrying PoP annotations that read as parity. Their only callers are watercup harnesses, so this gate exercises the stub's printf, never an implementation. The real port lives in lib/liberrorclassifier/error_classifier.c (classify_api_error etc.), which is a different symbol set and a different call signature. Do not read this gate as evidence of parity.",
+  "previous_classification": "DUPLICATE",
   "previous_relabel_note": "phantom py_fn: agent/error_classifier.py does not expose _classify_by_error_code (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "agent_error_classifier_py___classify_by_error_code"
 }

@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
+  "previous_classification": "STUB_GATE",
   "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "relabel_note": "STUB_GATE: the C side is a print stub. src/agent/error_classifier.c implements 11 functions as printf descriptions of Python's algorithm that return 0 -- agent_error_classifier_classify_api_error among them -- carrying PoP annotations that read as parity. Their only callers are watercup harnesses, so this gate exercises the stub's printf, never an implementation. The real port lives in lib/liberrorclassifier/error_classifier.c (classify_api_error etc.), which is a different symbol set and a different call signature. Do not read this gate as evidence of parity.",
   "supersedes": [
     "port__agent_error_classifier_py__classify_api_error"
   ]

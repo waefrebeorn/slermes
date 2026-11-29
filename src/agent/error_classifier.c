@@ -354,6 +354,22 @@ int cli_agent_error_classifier_model_id_missing_known_prefix(const char *model, 
 
 
 /* === dissolved from ports_wrappers.c === */
+/* WARNING -- these are NOT ports. Everything below this line is a print stub: each function bodies out to a
+ * printf that DESCRIBES what Python does and then returns 0. Nothing here classifies, extracts or branches.
+ *   agent_error_classifier_classify_api_error      688 bytes, 3 printf, 3 "return 0"
+ *   agent_error_classifier_u_classify_by_status    650 bytes, 3 printf, 3 "return 0"
+ *   agent_error_classifier_u_classify_402/400      ~540-614 bytes, printf + return 0 only
+ *   agent_error_classifier_u_classify_by_error_code 486 bytes, same shape
+ *   agent_error_classifier_u_classify_by_message   893 bytes, 7 printf, same shape
+ *   agent_error_classifier_u_extract_error_code    349 bytes, same shape
+ * Each carries a PoP annotation naming its Python counterpart, which is what makes them read as parity in a
+ * grep. Their ONLY callers are watercup harnesses, so those gates were exercising a printf and comparing it
+ * to real Python behaviour. The 14 gate files for these functions have been relabelled STUB_GATE with that
+ * explanation rather than being left to accrue as parity.
+ * The real implementation is a different symbol set in lib/liberrorclassifier/error_classifier.c
+ * (classify_api_error(status, body, provider, model, ...) etc.), which is what src/agent/error_surface.c and
+ * src/agent/llm_client.c actually link and call. */
+
 /* PoP: agent_error_classifier_classify_api_error @ agent/error_classifier.py:classify_api_error */
 int agent_error_classifier_classify_api_error(const char *arg) {
     /* Python: priority pipeline. Arg =
