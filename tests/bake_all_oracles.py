@@ -104,6 +104,13 @@ def symbol_index() -> dict[str, str]:
                 continue
             parts = line.split()
             if len(parts) >= 3 and parts[1] in ("T", "D", "B", "R", "G", "S", "W", "V"):
+                # Only GLOBAL definitions can satisfy a link. nm's type column is lowercase for local/static
+                # symbols: tui_slash_cmds.o has `t cmd_help` (a static twin), and indexing it made the baker link
+                # that object instead of hermes_cli/cli_cmd_help.o, whose SDL closure then ran the 200-round loop
+                # dry -- w31_anthropicm_b31360_p1/p2 reported BUILD_FAIL "missing=cmd_help,..." with the symbol
+                # defined all along.
+                if not parts[1].isupper():
+                    continue
                 sym = parts[2]
                 if sym in idx:
                     if idx[sym] != cur:
