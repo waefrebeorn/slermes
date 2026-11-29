@@ -47,6 +47,58 @@ def sandbox_env(area, cases):
     return _sandbox_env(area)
 
 
+def _invert(v):
+    """A mutation that survives coercion.
+
+    A sentinel STRING is not enough: several oracles compare with `bool(py) != bool(got)`, so a truthy mutant "matches"
+    a truthy answer. fastregion looked blind purely because of that -- bool("__MUTANT__") is True. Invert the VALUE
+    class instead: booleans flip, numbers move, strings/objects become None (the opposite of a present answer).
+    """
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, (int, float)):
+        return v + 1
+    if v is None:
+        return MUTANT
+    return None
+
+
+def mutate_variants(line: str):
+    """Yield several single-field corruptions. An oracle may legitimately watch a different field than `out.ret`
+    (run_gaps_fix diffs the ordered SEAM TRACE, so corrupting `ret` proves nothing), therefore the area is only blind
+    if NO corruption is noticed."""
+    try:
+        rec = json.loads(line)
+    except ValueError:
+        return
+    out = rec.get("out")
+    if isinstance(out, dict) and out:
+        k = "ret" if "ret" in out else sorted(out)[0]
+        r2 = json.loads(line)
+        r2["out"][k] = _invert(r2["out"][k])
+        yield json.dumps(r2)
+        tr = out.get("trace")
+        if isinstance(tr, list) and tr and isinstance(tr[0], dict):
+            r3 = json.loads(line)
+            e = r3["out"]["trace"][0]
+            if "ret" in e:
+                e["ret"] = _invert(e["ret"])
+            elif "ev" in e:
+                e["ev"] = "_MUTANT_EV_"
+            else:
+                e["args"] = {"__mutant__": True}
+            yield json.dumps(r3)
+            if len(tr) > 1:
+                r4 = json.loads(line)
+                r4["out"]["trace"][1]["ev"] = "_MUTANT_EV_"
+                yield json.dumps(r4)
+        return
+    if out is not None or "out" in rec:
+        r2 = json.loads(line)
+        r2["out"] = _invert(out)
+        yield json.dumps(r2)
+
+
 def mutate(line: str):
     """Corrupt ONE answer in an output line. Returns None when there is nothing to corrupt."""
     try:
@@ -56,12 +108,36 @@ def mutate(line: str):
     out = rec.get("out")
     if isinstance(out, dict) and out:
         k = "ret" if "ret" in out else sorted(out)[0]
-        out[k] = MUTANT
-    elif out is not None:
-        rec["out"] = MUTANT
+        out[k] = _invert(out[k])
+    elif out is not None or "out" in rec:
+        rec["out"] = _invert(out)
     else:
         return None
     return json.dumps(rec)
+
+
+def grade_area(area, env, lines):
+    """Feed a (possibly corrupted) harness stream to the oracle and classify its reaction."""
+    oracle = os.path.join(TESTS, "oracle_" + area + ".py")
+    payload = ("\n".join(lines) + "\n").encode("utf-8")
+    grade = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
+    text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
+    if "HARNESS-ENV not isolated" in text or "needs SLERMES_HOME" in text:
+        sys.path.insert(0, os.path.join(TESTS, "watercup"))
+        from ledger import _sandbox_env  # noqa: E402
+        env = _sandbox_env(area)
+        grade = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
+        text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
+    hits = text.count("MISMATCH")
+    if hits:
+        return {"area": area, "status": "DISCRIMINATING", "mismatches": hits}
+    # An oracle that CRASHES on the corrupted answer has also disagreed -- loudly. Only a CLEAN grade of a wrong answer
+    # is blind.
+    if any(t in text for t in ("LIVE ERROR", "Traceback (most recent call last)")):
+        return {"area": area, "status": "DISCRIMINATING_LOUD"}
+    alive = "cases" in text and "mismatch" in text
+    return {"area": area, "status": "NON_DISCRIMINATING" if alive else "ORACLE_BROKEN",
+            "tail": text.strip().splitlines()[-1][:120] if text.strip() else ""}
 
 
 def check(area: str):
@@ -78,41 +154,23 @@ def check(area: str):
     lines = [l for l in run.stdout.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
     if not lines:
         return {"area": area, "status": "NO_OUTPUT"}
-    mutated = False
-    changed = []
-    for l in lines:
-        m = mutate(l)
-        if m is None:
-            changed.append(l)
-        else:
-            changed.append(m)
-            mutated = True
+    # Try each corruption in turn; an oracle may legitimately watch a different field (a trace-diffing oracle ignores
+    # `ret`). The area is blind only when NOT ONE corruption is noticed.
+    tried = 0
+    res = {"area": area, "status": "UNMUTABLE"}
+    for idx, l in enumerate(lines):
+        for mutated in mutate_variants(l) or []:
+            changed = list(lines)
+            changed[idx] = mutated
+            res = grade_area(area, env, changed)
+            tried += 1
+            if res["status"] != "NON_DISCRIMINATING":
+                res["mutations_tried"] = tried
+                return res
+        if tried:
             break
-    changed.extend(lines[len(changed):])
-    if not mutated:
-        return {"area": area, "status": "UNMUTABLE"}
-    payload = ("\n".join(changed) + "\n").encode("utf-8")
-    grade = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
-    text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
-    # An oracle that REFUSES to run without an isolated home is not a blind oracle: give it the sandbox and retry,
-    # exactly as the ledger does (it detects refusal by running, not by grepping).
-    if "HARNESS-ENV not isolated" in text or "needs SLERMES_HOME" in text:
-        sys.path.insert(0, os.path.join(TESTS, "watercup"))
-        from ledger import _sandbox_env  # noqa: E402
-        env2 = _sandbox_env(area)
-        grade = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env2)
-        text = (grade.stdout + grade.stderr).decode("utf-8", "replace")
-    hits = text.count("MISMATCH")
-    if hits:
-        return {"area": area, "status": "DISCRIMINATING", "mismatches": hits}
-    # An oracle that CRASHES on the corrupted answer has also disagreed -- loudly. That is not a blind gate; it is a gate
-    # with a brittle oracle, which is a different (and rarer) problem. Only a CLEAN grade of a wrong answer is blind.
-    loud = any(t in text for t in ("LIVE ERROR", "Traceback (most recent call last)"))
-    if loud:
-        return {"area": area, "status": "DISCRIMINATING_LOUD"}
-    alive = "cases" in text and "mismatch" in text
-    return {"area": area, "status": "NON_DISCRIMINATING" if alive else "ORACLE_BROKEN",
-            "tail": text.strip().splitlines()[-1][:120] if text.strip() else ""}
+    res["mutations_tried"] = tried
+    return res
 
 
 def main() -> int:
