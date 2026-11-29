@@ -1101,6 +1101,135 @@ static int amc_replays_prior(const char *route, const char *model) {
     return strcmp(route, "native") == 0 && amc_preserves_prior_model(model);
 }
 
+extern char *antr_sanitize_tool_id(const char *tool_id);   /* anthropic_adapter_ports.c */
+json_t *antr_extract_preserved_thinking_blocks(const json_t *m);   /* defined below */
+
+/* The per-type sanitizers (amc_replay_text / _thinking / _redacted / _tool_use / _image) and
+ * amc_parse_tool_args already exist above; these are the two remaining pieces of the replay path plus the
+ * dispatcher the reference calls _sanitize_replay_block. */
+
+static int amc_is_cacheable_type(const json_t *b) {
+    const json_t *t = amc_get(b, "type");
+    if (!amc_is_str(t)) return 0;
+    return strcmp(t->str_val, "text") == 0 || strcmp(t->str_val, "tool_use") == 0;
+}
+
+/* _apply_assistant_cache_control_to_last_cacheable_block: setdefault on the LAST cacheable block, then stop. */
+static void amc_apply_cc_last_cacheable(json_t *blocks, const json_t *cc) {
+    if (!blocks || !cc || cc->type != JSON_OBJECT) return;
+    for (size_t i = blocks->c.count; i-- > 0;) {
+        json_t *blk = blocks->c.items[i];
+        if (!blk || blk->type != JSON_OBJECT) continue;
+        if (!amc_is_cacheable_type(blk)) continue;
+        if (!json_obj_get(blk, "cache_control")) json_set(blk, "cache_control", json_copy(cc));
+        return;
+    }
+}
+
+/* _sanitize_replay_block: WHITELIST per type; unknown types are dropped. A block whose required payload is
+ * missing or blank comes back NULL and the caller relocates its cache_control instead of shipping it. */
+static json_t *amc_sanitize_replay_block(const json_t *b) {
+    if (!b || b->type != JSON_OBJECT) return NULL;
+    const json_t *t = amc_get(b, "type");
+    const char *type = amc_is_str(t) ? t->str_val : "";
+    if (strcmp(type, "text") == 0) return amc_replay_text(b);
+    if (strcmp(type, "thinking") == 0) return amc_replay_thinking(b);
+    if (strcmp(type, "redacted_thinking") == 0) return amc_replay_redacted(b);
+    if (strcmp(type, "tool_use") == 0) return amc_replay_tool_use(b);
+    if (strcmp(type, "image") == 0) return amc_replay_image(b);
+    return NULL;
+}
+
+/* PoP: antr_replay_ordered_blocks @ agent/anthropic_message_convert.py:_replay_ordered_blocks
+ *
+ * Interleaved-thinking replay: rebuild the assistant turn from the verbatim block list, preserving ORDER.
+ * tool_use `input` is re-sourced from `tool_calls` (redacted at storage time) rather than the captured block
+ * (the raw API response, NOT redacted), so a secret the model inlined into a tool call never goes back on the
+ * wire. Nothing cacheable survives -> a "(empty)" placeholder keeps the turn schema-valid and gives a relocated
+ * breakpoint a carrier. Returns NULL when nothing survives at all. */
+json_t *antr_replay_ordered_blocks(const json_t *m, const json_t *ordered_blocks) {
+    if (!m || m->type != JSON_OBJECT || !ordered_blocks || ordered_blocks->type != JSON_ARRAY) return NULL;
+    const json_t *tool_calls = amc_get(m, "tool_calls");
+    json_t *replayed = json_array();
+    if (!replayed) return NULL;
+    const json_t *relocated_cc = NULL;
+    int dropped_blank_text = 0;
+
+    for (size_t i = 0; i < ordered_blocks->c.count; i++) {
+        const json_t *b = json_get(ordered_blocks, i);
+        json_t *clean = amc_sanitize_replay_block(b);
+        if (!clean) {
+            const json_t *bt = amc_get(b, "type");
+            if (amc_is_str(bt) && strcmp(bt->str_val, "text") == 0) dropped_blank_text = 1;
+            const json_t *cc = amc_get(b, "cache_control");
+            if (cc && cc->type == JSON_OBJECT) relocated_cc = cc;
+            continue;
+        }
+        if (amc_is_cacheable_type(clean) && strcmp(amc_get(clean, "type")->str_val, "tool_use") == 0 &&
+            tool_calls && tool_calls->type == JSON_ARRAY) {
+            const json_t *cid = amc_get(clean, "id");
+            for (size_t k = 0; k < tool_calls->c.count; k++) {
+                const json_t *tc = json_get(tool_calls, k);
+                if (!tc || tc->type != JSON_OBJECT) continue;
+                const json_t *tid = amc_get(tc, "id");
+                char *sid = antr_sanitize_tool_id(amc_is_str(tid) ? tid->str_val : "");
+                int match = sid && amc_is_str(cid) && strcmp(sid, cid->str_val) == 0;
+                free(sid);
+                if (!match) continue;
+                const json_t *fn = amc_get(tc, "function");
+                const json_t *args = (fn && fn->type == JSON_OBJECT) ? amc_get(fn, "arguments") : NULL;
+                json_t *parsed = amc_parse_tool_args(args);
+                json_set(clean, "input", parsed ? parsed : json_object());
+                break;
+            }
+        }
+        json_append(replayed, clean);
+    }
+
+    int cacheable = 0;
+    for (size_t i = 0; i < replayed->c.count; i++)
+        if (amc_is_cacheable_type(replayed->c.items[i])) { cacheable = 1; break; }
+    if (!cacheable && (dropped_blank_text || relocated_cc)) {
+        json_t *ph = json_object();
+        if (ph) {
+            json_set(ph, "type", json_string("text"));
+            json_set(ph, "text", json_string("(empty)"));
+            json_append(replayed, ph);
+        }
+    }
+    if (replayed->c.count == 0) { json_free(replayed); return NULL; }
+
+    amc_apply_cc_last_cacheable(replayed, relocated_cc);
+    amc_apply_cc_last_cacheable(replayed, amc_get(m, "cache_control"));
+    const json_t *content = amc_get(m, "content");
+    if (content && content->type == JSON_ARRAY) {
+        for (size_t i = 0; i < content->c.count; i++) {
+            const json_t *cc = amc_get(json_get(content, i), "cache_control");
+            if (cc && cc->type == JSON_OBJECT) { amc_apply_cc_last_cacheable(replayed, cc); break; }
+        }
+    }
+    return replayed;
+}
+
+/* PoP: antr_assistant_replay_carrier @ agent/anthropic_message_convert.py:assistant_replay_carrier
+ *
+ * Carrier precedence: the sanitized ORDERED sidecar when any block survives it (the whole turn then replays from
+ * it), else the thinking blocks preserved in reasoning_details. Single owner of the decision for conversion,
+ * accounting and rejected-signature mirrors. Returns 1 when the ordered sidecar won. */
+int antr_assistant_replay_carrier(const json_t *m, json_t **out_blocks) {
+    if (!out_blocks) return 0;
+    *out_blocks = NULL;
+    if (!m || m->type != JSON_OBJECT) { *out_blocks = json_array(); return 0; }
+    const json_t *ordered = amc_get(m, "anthropic_content_blocks");
+    if (ordered && ordered->type == JSON_ARRAY && ordered->c.count) {
+        json_t *replayed = antr_replay_ordered_blocks(m, ordered);
+        if (replayed && replayed->c.count > 0) { *out_blocks = replayed; return 1; }
+        if (replayed) json_free(replayed);
+    }
+    *out_blocks = antr_extract_preserved_thinking_blocks(m);
+    return 0;
+}
+
 static int amc_issuer_foreign(const json_t *m);   /* defined below; used by the extractor */
 
 /* _THINKING_TYPES membership, with the reference's normalisation: str(x or "").strip().lower().

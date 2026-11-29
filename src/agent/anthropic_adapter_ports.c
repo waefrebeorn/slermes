@@ -670,43 +670,20 @@ char *antr_convert_content_part_to_anthropic(const char *part_json) {
     return strdup(part_json);
 }
 
-/* PoP: antr_extract_preserved_thinking_blocks @ agent/anthropic_message_convert.py:_extract_preserved_thinking_blocks */
-char *antr_extract_preserved_thinking_blocks(const char *message_json) {
-    /* Python: reasoning_details list → preserved thinking blocks. */
-    if (!message_json || !strstr(message_json, "reasoning_details")) return strdup("[]");
-    /* wrap each reasoning entry as {"type":"thinking","thinking":...} */
-    size_t cap = strlen(message_json) + 64;
-    char *out = malloc(cap);
-    if (!out) return strdup("[]");
-    strcpy(out, "[");
-    bool first = true;
-    const char *p = message_json;
-    while ((p = strstr(p, "\"content\"")) != NULL) {
-        const char *colon = strchr(p, ':');
-        if (!colon) break;
-        const char *v = colon + 1;
-        while (*v == ' ' || *v == '"') v++;
-        const char *e = v;
-        while (*e && *e != '"') e++;
-        if (e > v) {
-            size_t need = strlen(out) + (size_t)(e - v) + 40;
-            if (need > cap) {
-                cap = need * 2;
-                char *nb = realloc(out, cap);
-                if (!nb) break;
-                out = nb;
-            }
-            if (!first) strcat(out, ",");
-            strcat(out, "{\"type\": \"thinking\", \"thinking\": \"");
-            strncat(out, v, (size_t)(e - v));
-            strcat(out, "\"}");
-            first = false;
-        }
-        p = e;
-    }
-    strcat(out, "]");
-    return out;
-}
+/* REMOVED: a fake `antr_extract_preserved_thinking_blocks(const char *)` used to live here. It scanned the
+ * raw JSON TEXT for "content" keys and fabricated {"type":"thinking","thinking":<value>} blocks: it never
+ * looked at reasoning_details, dropped signatures, and invented blocks for any message carrying content. It
+ * also COLLIDED at link time with the real port in anthropic_message_convert.c (same symbol name, different
+ * signature -- C has no overloading), so which one shipped depended on object order. Link order resolved it
+ * to the fake in the gate/test builds, which is how a redaction property test caught it: tool_use input is
+ * re-sourced through antr_sanitize_tool_id, and the fake never did that. The real json_t-based port is the
+ * only definition now (tests/test_anthropic_extract_thinking_parity.py 8/8,
+ * tests/test_anthropic_replay_carrier_parity.py).
+ *
+ * NB the two functions BELOW are the same class and are NOT ports either:
+ *   antr_convert_content_to_anthropic        -- printf("multimodal content converted...") then echo the input
+ *   antr_content_parts_to_anthropic_blocks   -- printf("tool-message content parts...") then echo the input
+ */
 
 /* PoP: antr_convert_content_to_anthropic @ agent/anthropic_message_convert.py:_convert_content_to_anthropic */
 char *antr_convert_content_to_anthropic(const char *content_json) {
