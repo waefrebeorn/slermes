@@ -420,7 +420,7 @@ static json_t *fa7__init_registration(fa7_ctx_t *ctx, const json_t *args) {
             if (m && strcmp(m, "client_secret") == 0) { supported = true; break; }
         }
     }
-    json_free(res);
+    /* `methods` is a child of `res`: render it before the parent goes away (this used to free first). */
     if (!supported) {
         char *repr = fa7_pyrepr_list(methods);
         char msg[1024];
@@ -428,8 +428,10 @@ static json_t *fa7__init_registration(fa7_ctx_t *ctx, const json_t *args) {
                  "Feishu / Lark registration environment does not support client_secret auth. Supported: %s",
                  repr ? repr : "[]");
         free(repr);
+        json_free(res);
         return fa7_err("RuntimeError", msg);
     }
+    json_free(res);
     return json_null();
 }
 

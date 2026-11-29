@@ -1195,7 +1195,8 @@ static json_t *sa4_session_thread_ts(sa4_ctx_t *ctx, const json_t *args) {
     json_free(nothread);
     json_t *raw = sa4_get(event, "thread_ts", NULL);
     const char *rs = sa4_str(raw), *tss = sa4_str(ts);
-    if (sa4_truthy(raw) && !(rs && tss && strcmp(rs, tss) == 0)) { json_free(raw); return json_copy(raw); }
+    /* Copy BEFORE freeing: this used to free `raw` and then json_copy the node it had just freed. */
+    if (sa4_truthy(raw) && !(rs && tss && strcmp(rs, tss) == 0)) { json_t *cp = json_copy(raw); json_free(raw); return cp; }
     json_free(raw);
     json_t *extra = json_obj_get(ctx->state, "extra");
     json_t *rit = sa4_get(extra, "reply_in_thread", json_bool(true));
