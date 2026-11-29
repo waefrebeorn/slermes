@@ -1909,22 +1909,52 @@ int estimate_messages_tokens_rough(const json_t *messages) {
 /* Port of Python model_metadata.estimate_request_tokens_rough().
  * Estimates tokens for system_prompt + messages + tools. */
 /* PoP: estimate_request_tokens_rough @ agent/model_metadata.py:estimate_request_tokens_rough */
+/* _estimate_tools_tokens_rough: per tool, len(name) + len(description) + len(compact JSON of parameters),
+ * summed then ceil/4. The previous body serialised the WHOLE tools array and divided its length by 4, which
+ * counts every "type"/"function" key, brace and quote of the envelope: measured 47 vs 28 on one wrapped tool
+ * and 194 vs 146 on three. Python also treats a missing/empty parameters object as {} (2 chars), never 0. */
+static int pm_estimate_tools_tokens(const json_t *tools) {
+    if (!tools || tools->type != JSON_ARRAY) return 0;
+    long chars = 0;
+    for (size_t i = 0; i < tools->c.count; i++) {
+        json_t *tool = tools->c.items[i];
+        if (!tool || tool->type != JSON_OBJECT) continue;
+        json_t *fn = json_obj_get(tool, "function");
+        const json_t *src = (fn && fn->type == JSON_OBJECT) ? fn : tool;
+        const char *name = json_get_str(src, "name", NULL);
+        const char *desc = json_get_str(src, "description", NULL);
+        if (name) chars += (long)strlen(name);
+        if (desc) chars += (long)strlen(desc);
+        json_t *params = json_obj_get(src, "parameters");
+        if (params) {
+            char *s = json_serialize(params);
+            if (s) { chars += (long)strlen(s); free(s); }
+            else chars += 2;
+        } else {
+            chars += 2;                      /* Python: `or {}` -> json.dumps({}) == "{}" */
+        }
+    }
+    return (int)((chars + 3) / 4);
+}
+
 int estimate_request_tokens_rough(const json_t *messages,
                                    const char *system_prompt,
                                    const json_t *tools) {
     int total = 0;
     if (system_prompt && *system_prompt) {
-        total += (int)((strlen(system_prompt) + 3) / 4);
+        /* estimate_tokens_rough(), NOT (strlen+3)/4: the reference charges one token per CJK-dense codepoint
+         * and ceil(UTF-8 bytes/4) for the rest. strlen is bytes, so the old term agreed for ASCII and for
+         * Cyrillic/Greek and silently UNDER-counted CJK. estimate_tokens_rough_text is the port of exactly
+         * that rule (already used by the message estimate), so reuse it instead of open-coding it again. */
+        total += estimate_tokens_rough_text(system_prompt);
     }
-    if (messages) {
+    /* Python guards with `if messages:` / `if tools:` -- an EMPTY list is falsy. Testing the pointer instead
+     * made an empty tools array serialise to "[]" and add 1 token to every request. */
+    if (messages && messages->type == JSON_ARRAY && messages->c.count > 0) {
         total += estimate_messages_tokens_rough(messages);
     }
-    if (tools) {
-        char *tools_str = json_serialize(tools);
-        if (tools_str) {
-            total += (int)((strlen(tools_str) + 3) / 4);
-            free(tools_str);
-        }
+    if (tools && tools->type == JSON_ARRAY && tools->c.count > 0) {
+        total += pm_estimate_tools_tokens(tools);
     }
     return total;
 }
