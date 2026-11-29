@@ -1222,6 +1222,127 @@ json_t *antr_replay_ordered_blocks(const json_t *m, const json_t *ordered_blocks
     return replayed;
 }
 
+extern int estimate_tokens_rough_text(const char *text);       /* provider_metadata.c */
+json_t *antr_anthropic_thinking_fate(const json_t *messages);    /* anthropic_adapter_ports.c */
+int antr_assistant_replay_carrier(const json_t *m, json_t **out_blocks);   /* defined below */
+
+/* PoP: antr_native_anthropic_row_costs @ agent/message_sanitization.py:native_anthropic_row_costs
+ *
+ * Per row: (wire shadow, replayed-thinking token cost), aligned with `messages`.
+ *
+ * Canonical history may keep storage-only reasoning next to signed replay carriers, so the assistant shadow
+ * carries ONLY {role, content, tool_calls, reasoning_content, cache_control} -- never timestamp/finish_reason/
+ * api_content and other local metadata Anthropic never sees -- with the api_content sidecar substituting content
+ * when it is a non-empty string. reasoning_content is DROPPED when a carrier exists: the converter injects it only
+ * when the details carrier holds no thinking, so charging both would double-count.
+ *
+ * The thinking price: 0 for a "drop" row (it loses its thinking entirely); the STAMP or readable size for a
+ * "keep" row whose carrier is signed (server re-expands the full thinking from the signature); otherwise the
+ * readable estimate. Non-assistant rows pass through unchanged and cost 0.
+ *
+ * Returns 0 on success. `*out_shadows` is a new array (caller frees); `*out_thinking` a new array of ints. */
+int antr_native_anthropic_row_costs(const json_t *messages, json_t **out_shadows, json_t **out_thinking) {
+    if (!out_shadows || !out_thinking) return -1;
+    *out_shadows = NULL;
+    *out_thinking = NULL;
+    json_t *shadows = json_array();
+    json_t *thinking = json_array();
+    if (!shadows || !thinking) { if (shadows) json_free(shadows); if (thinking) json_free(thinking); return -1; }
+    if (!messages || messages->type != JSON_ARRAY) { *out_shadows = shadows; *out_thinking = thinking; return 0; }
+
+    json_t *fate = antr_anthropic_thinking_fate(messages);
+    for (size_t i = 0; i < messages->c.count; i++) {
+        const json_t *message = json_get(messages, i);
+        const char *row_fate = (fate && i < fate->c.count) ? json_get_str(json_get(fate, i), "", "keep") : "keep";
+        int role_assistant = message && message->type == JSON_OBJECT &&
+                             strcmp(json_get_str(message, "role", ""), "assistant") == 0;
+        if (!message || message->type != JSON_OBJECT || !role_assistant) {
+            json_append(shadows, json_copy(message));          /* Python appends the message itself */
+            json_append(thinking, json_number(0));
+            continue;
+        }
+
+        json_t *shadow = json_object();
+        if (!shadow) continue;
+        json_set(shadow, "role", json_string("assistant"));
+        static const char *KEYS[] = { "content", "tool_calls", "reasoning_content", "cache_control" };
+        for (size_t k = 0; k < sizeof(KEYS) / sizeof(KEYS[0]); k++) {
+            const json_t *v = amc_get(message, KEYS[k]);
+            if (v) json_set(shadow, KEYS[k], json_copy(v));
+        }
+        const json_t *sidecar = amc_get(message, "api_content");
+        if (sidecar && amc_is_str(sidecar) && sidecar->str_val && sidecar->str_val[0])
+            json_set(shadow, "content", json_copy(sidecar));
+
+        json_t *carrier = NULL;
+        antr_assistant_replay_carrier(message, &carrier);
+        int has_carrier = carrier && carrier->c.count > 0;
+        if (has_carrier) json_obj_del(shadow, "reasoning_content");
+
+        long readable = 0;
+        int signed_carrier = 0;
+        if (has_carrier) {
+            for (size_t b = 0; b < carrier->c.count; b++) {
+                const json_t *blk = json_get(carrier, b);
+                const char *bt = amc_is_str(amc_get(blk, "type")) ? amc_get(blk, "type")->str_val : "";
+                if (strcmp(bt, "thinking") == 0) {
+                    const json_t *th = amc_get(blk, "thinking");
+                    if (amc_is_str(th) && th->str_val && th->str_val[0])
+                        readable += estimate_tokens_rough_text(th->str_val);
+                    const json_t *sig = amc_get(blk, "signature");
+                    if (sig && !(amc_is_str(sig) && !sig->str_val[0])) signed_carrier = 1;
+                } else if (strcmp(bt, "redacted_thinking") == 0) {
+                    signed_carrier = 1;
+                }
+            }
+        }
+
+        long cost;
+        if (strcmp(row_fate, "drop") == 0) cost = 0;
+        else if (signed_carrier && strcmp(row_fate, "keep") == 0)
+            cost = antr_signed_thinking_replay_tokens(message, (int)readable);
+        else cost = readable;
+
+        json_append(shadows, shadow);
+        json_append(thinking, json_number((double)cost));
+        if (carrier) json_free(carrier);
+    }
+    if (fate) json_free(fate);
+    *out_shadows = shadows;
+    *out_thinking = thinking;
+    return 0;
+}
+
+/* PoP: antr_native_anthropic_accounting_projection @ agent/message_sanitization.py:native_anthropic_accounting_projection
+ *
+ * The wire shadow list plus each ASSISTANT turn's replayed-thinking cost -- exactly what the two
+ * estimate_native_anthropic_* functions add to the ordinary estimate. Returns 0 on success.
+ * `*out_projected` is a new array (or a copy of the input when it is not a list, mirroring the reference);
+ * `*out_replayed` a new array of ints, ordered by assistant row. */
+int antr_native_anthropic_accounting_projection(const json_t *messages, json_t **out_projected, json_t **out_replayed) {
+    if (!out_projected || !out_replayed) return -1;
+    *out_projected = NULL;
+    *out_replayed = NULL;
+    json_t *replayed = json_array();
+    if (!replayed) return -1;
+    if (!messages || messages->type != JSON_ARRAY) {
+        *out_projected = json_copy(messages);
+        *out_replayed = replayed;
+        return 0;
+    }
+    json_t *shadows = NULL, *costs = NULL;
+    if (antr_native_anthropic_row_costs(messages, &shadows, &costs) != 0) { json_free(replayed); return -1; }
+    for (size_t i = 0; i < messages->c.count; i++) {
+        const json_t *m = json_get(messages, i);
+        int assistant = m && m->type == JSON_OBJECT && strcmp(json_get_str(m, "role", ""), "assistant") == 0;
+        if (assistant && costs && i < costs->c.count) json_append(replayed, json_copy(json_get(costs, i)));
+    }
+    if (costs) json_free(costs);
+    *out_projected = shadows;
+    *out_replayed = replayed;
+    return 0;
+}
+
 /* PoP: antr_assistant_replay_carrier @ agent/anthropic_message_convert.py:assistant_replay_carrier
  *
  * Carrier precedence: the sanitized ORDERED sidecar when any block survives it (the whole turn then replays from

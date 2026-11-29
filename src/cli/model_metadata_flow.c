@@ -1398,7 +1398,7 @@ static double mm_sum_nums(const json_t *arr) {
  * estimate and is not one -- the failure mode this file's sibling functions were just fixed for.
  *
  * Status: NOT IMPLEMENTED. No gate claims these symbols, and none should be written until the chain exists.
- * Chain progress: _sanitize_tool_id, _anthropic_thinking_fate (antr_anthropic_thinking_fate, 9/9) and _extract_preserved_thinking_blocks (antr_extract_preserved_thinking_blocks, 8/8) are ported. Still needed: _replay_ordered_blocks and the assistant_replay_carrier precedence over it (that one fans out to ~9 block helpers), signed_thinking_replay_tokens (5 lines over the existing stamped-token helper), then native_anthropic_row_costs itself.
+ * Chain progress: the WHOLE chain is now ported and measured piece by piece -- _sanitize_tool_id, _anthropic_thinking_fate 9/9, _extract_preserved_thinking_blocks 8/8, _replay_ordered_blocks + assistant_replay_carrier 7/7 (0 leaks), signed_thinking_replay_tokens 10/10, and the assembled native_anthropic_accounting_projection 8/8. The remaining work is WIRING, not logic: the two functions below still call the seam instead of antr_native_anthropic_accounting_projection, and mm_call resolves seam names only out of a caller-supplied io script, so outside a harness they still cannot compute. Replacing each seam call with the real projection + estimate_messages_tokens_rough / estimate_request_tokens_rough (plus the replayed sum) is mechanical, and should be done with a gate over the flow's own output.
  */
 /* PoP: mm_estimate_native_anthropic_messages_tokens_rough @ agent/model_metadata.py:estimate_native_anthropic_messages_tokens_rough */
 static json_t *mm_estimate_native_anthropic_messages_tokens_rough(mm_ctx *ctx, json_t *in) {
