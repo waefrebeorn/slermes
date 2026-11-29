@@ -89,3 +89,23 @@ if __name__ == "__main__":
 #   gates marked NON_DISCRIMINATING. Do not start by writing bodies into these functions.
 #   Recording this because the tempting next move -- "port the 60 stubs" -- would burn effort manufacturing
 #   behaviour for argv shapes no caller uses.
+
+# SECOND STRUCTURAL FINDING -- gates that trace the return value of a printf-shaped function.
+# hermes_cli_journey_py___fade is red on all five inputs with the SAME cup hash, while Python's _fade returns
+# different colours per alpha. Reading the C shows why: hermes_cli_journey_u_fade() actually parses the hex,
+# applies the alpha and mixes toward the palette background -- the arithmetic is there -- but it REPORTS the
+# answer by printf and returns 0. The harness traces WCUP_VALINT(result), i.e. the int, so every input produces
+# the identical cup. The gate is structurally unpassable: no implementation of that body can change the traced
+# value, because the traced value is the return code, not the result.
+# Same shape for the rest of the 81: one-string signature, output via printf, int return. Their 136 gates cannot
+# distinguish a correct implementation from a blank one, which is exactly why relabelling rather than rewriting
+# was the right call -- and why "reshape the function to RETURN the value" has to come before any porting.
+# MEASURED split, after restricting the signature to descriptive-algorithm printers (priority / -step /
+# attached) so legitimate usage-printing CLI code is excluded: 61 such functions, and the gates bound to them
+# divide 61 VALINT / 43 VALSTR. So the blanket claim "all unpassable" is WRONG: the 43 VALSTR gates trace the
+# printed text and could discriminate a correct implementation. Only the 61 VALINT ones are structurally
+# unpassable -- they trace the exit status of a function that reports by printf.
+# First attempt counted 2,916 "printf-shaped stubs" because the keyword list included "usage:", which matches
+# every legitimate CLI help printer. The number was an artifact of the pattern, not a finding.
+# Checkable claim: grep a harness for WCUP_VALINT vs WCUP_VALSTR -- a VALINT gate on a printf-shaped
+# function measures the exit code, nothing else.
