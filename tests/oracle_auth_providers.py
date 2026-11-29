@@ -103,7 +103,7 @@ def main() -> int:
                     "_configured_provider_entry": lambda p: {} if configured else None}
             ikn.__globals__.update(spec)
             want = bool(ikn(provider, {} if configured else None))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH iknow case{c.get('case')} prov={provider!r} C={c.get('out')} PY={want}")
         elif fam == "resolve":

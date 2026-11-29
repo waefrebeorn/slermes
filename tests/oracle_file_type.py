@@ -59,12 +59,12 @@ def main() -> int:
         val = c.get("in") or ""
         if op == "image":
             want = bool(is_image(None, val))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH image {val!r} C={c.get('out')} PY={want}")
         elif op == "binary":
             want = bool(has_be(val))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH binary {val!r} C={c.get('out')} PY={want}")
     if total == 0:

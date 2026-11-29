@@ -88,7 +88,7 @@ def main() -> int:
             is_exc, is_intr = bool(c.get("exc")), bool(c.get("intr"))
             # live rule: not isinstance(error, Exception) or isinstance(error, Interrupted)
             want = not is_exc or is_intr
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH ic case{c.get('case')} C={c.get('out')} PY={want}")
     if total == 0:

@@ -80,20 +80,20 @@ def main() -> int:
         g["get_scoped_secret"] = scoped
         if fam == "optin":
             want = bool(_open(_Self(env, g)))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
-                print(f"MISMATCH optin case{c.get('case')} C={c.get('out')} PY={want}")
+                print(f"MISMATCH optin case{c.get('case')} C={c.get('out')!r} PY={int(want)}")
         elif fam == "match":
             entries = _arr(c["entries"])
             want = c["target"] in entries
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH match case{c.get('case')} C={c.get('out')} PY={want}")
         elif fam == "dma":
             inst = _Self(env, g, dm_policy=c["policy"], entries=_arr(c["allow"]))
             inst._open_dm_opted_in = lambda: bool(_open(inst))
             want = bool(_dm(inst, c["sender"]))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH dma case{c.get('case')} C={c.get('out')} PY={want}")
         elif fam == "dmi":
@@ -101,13 +101,13 @@ def main() -> int:
             inst._open_dm_opted_in = lambda: bool(_open(inst))
             inst._is_dm_allowed = lambda sender: bool(_dm(inst, sender))
             want = bool(_dmi(inst, c["sender"]))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH dmi case{c.get('case')} C={c.get('out')} PY={want}")
         elif fam == "grp":
             inst = _Self([], g, group_policy=c["policy"], entries=_arr(c["allow"]))
             want = bool(_grp(inst, c["chat"]))
-            if want != bool(c.get("out")):
+            if int(want) != c.get("out"):
                 mism += 1
                 print(f"MISMATCH grp case{c.get('case')} C={c.get('out')} PY={want}")
     if total == 0:

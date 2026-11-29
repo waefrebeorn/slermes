@@ -185,6 +185,28 @@ def main() -> int:
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print("\n" + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+
+    # A mutation SCORE per area, not just a flag. A binary "DISCRIMINATING" hides an oracle that catches 1 of 20
+    # corrupted leaves: coverage without discrimination is what the pseudo-testedness literature calls a pseudo-tested
+    # method, and it reads as clean. Report the rate and put the weakest oracles first.
+    scored = []
+    for r in results:
+        k = r.get("checked")
+        if k:
+            caught = k - len(r.get("unchecked") or [])
+            scored.append((caught / k, r["area"], caught, k, r.get("unchecked") or []))
+    if scored:
+        scored.sort()
+        weak = [x for x in scored if x[0] < 1.0]
+        print(f"\nmutation score: {len(scored)-len(weak)}/{len(scored)} areas catch every corrupted field")
+        if weak:
+            print(f"weakest oracles ({len(weak)}):")
+            for sc, area, caught, k, unch in weak[:10]:
+                print(f"  {sc:.2f}  {area}: caught {caught}/{k}, surviving {unch[:4]}")
+    for r in results:
+        k = r.get("checked")
+        if k:
+            r["score"] = (k - len(r.get("unchecked") or [])) / k
     out = os.path.join(REPO, ".testbin", "oracle_fields.json")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(results, fh, indent=1)
