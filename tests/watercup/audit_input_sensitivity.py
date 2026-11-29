@@ -105,6 +105,10 @@ def main() -> int:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print("\n" + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     out = os.path.join(REPO, ".testbin", "input_sensitivity.json")
+    # A --only run must never overwrite the full-tree artifact: I ran sensitivity on one area to verify a fix and
+    # destroyed the 2,489-area record, losing the TOO_FEW list I had just been reading.
+    if getattr(args, "only", None):
+        out = out[:-5] + ".only.json"
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(results, fh, indent=1)
     print(f"written {out}")

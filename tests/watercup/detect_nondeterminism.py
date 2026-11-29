@@ -113,7 +113,11 @@ def main():
                       f"{'' if res.get('tolerated', True) else ' (a variant grades RED)'}, differing case funcs "
                       f"{res.get('funcs')} at lines {res.get('differing_lines')}", flush=True)
 
-    out = os.path.join(REPO, ".testbin", "nondeterminism.json")
+        out = os.path.join(REPO, ".testbin", "nondeterminism.json")
+    # A --only run must never overwrite the full-tree artifact: I ran sensitivity on one area to verify a fix and
+    # destroyed the 2,489-area record, losing the TOO_FEW list I had just been reading.
+    if getattr(args, "only", None):
+        out = out[:-5] + ".only.json"
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(unstable, fh, indent=1)
     real = [r for r in unstable if not r.get("tolerated", True)]
