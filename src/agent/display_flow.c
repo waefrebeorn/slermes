@@ -1340,10 +1340,13 @@ static json_t *dp_bridge_row_suffixes(dp_io_t *io, long rows, json_t *result, co
             json_t *suffix_r = dp_call(io, "_entry_failure_suffix", ea);
             json_free(ea);
             if (dp_raised(suffix_r)) { json_free(suffixes); if (data_owned) json_free(data); return suffix_r; }
-            const char *suffix = sval(suffix_r);
-            bool has = suffix[0] != '\0';
+            /* Copy first: sval() points INTO suffix_r, and `suffix` is stored into `suffixes` further down, after
+             * the node is freed. Poisoned builds read 0xA5 and the suffix never lands. */
+            char *suffix = NULL;
+            { const char *sv = sval(suffix_r); suffix = strdup(sv ? sv : ""); }
+            bool has = suffix && suffix[0] != '\0';
             json_free(suffix_r);
-            if (!has) continue;
+            if (!has) { free(suffix); continue; }
             json_t *index = j_is_obj(entry) ? dp_get(entry, "index") : NULL;
             long target = position;
             if (index && index->type == JSON_NUMBER) {
@@ -1355,6 +1358,7 @@ static json_t *dp_bridge_row_suffixes(dp_io_t *io, long rows, json_t *result, co
                 if (d >= 0 && d < rows) target = d;
             }
             json_array_set(suffixes, (size_t)target, json_string(suffix));
+            free(suffix);
         }
     }
     /* if call_suffix and not any(suffixes): regex calls[N] */

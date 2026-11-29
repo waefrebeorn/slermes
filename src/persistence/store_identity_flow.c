@@ -1308,10 +1308,14 @@ static json_t *si_stable_tool_key_impl(si_ctx_t *ctx, const json_t *row) {
                 json_free(kn);
             }
         } else {
+            /* Name the type BEFORE freeing: si_type_name reads the node it is handed, and this path used to pass a
+             * node it had just freed (the message then carried whatever the allocator left there). */
+            char *tn_owned = strdup(si_type_name(calls) ? si_type_name(calls) : "NoneType");
             json_free(call_ids);
             json_free(calls);
-            return si_err_fmt("TypeError", "'%s' object is not iterable",
-                              si_type_name(calls));
+            json_t *e = si_err_fmt("TypeError", "'%s' object is not iterable", tn_owned ? tn_owned : "NoneType");
+            free(tn_owned);
+            return e;
         }
     }
     json_free(calls);

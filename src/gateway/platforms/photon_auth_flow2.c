@@ -1183,15 +1183,18 @@ static json_t *pa2__device_response_token_candidates(pa2_ctx_t *ctx, const json_
     if (data) { VALS[3] = json_obj_get(data, "access_token"); VALS[4] = json_obj_get(data, "accessToken"); }
     VALS[5] = pa2__header_value(ctx, headers, "set-auth-token");
     json_t *out = json_array();
-    const char *seen[6]; size_t nseen = 0;
+    /* `seen` must OWN its strings: each entry used to point INTO the `tok` node freed at the end of the same
+     * iteration, so duplicate detection compared against reclaimed memory. A repeated token then produced a second
+     * entry under poison where Python keeps one -- invisible in a normal build because the old bytes usually survive. */
+    char *seen[6]; size_t nseen = 0;
     for (int i = 0; i < 6; i++) {
         json_t *tok = pa2__clean_bearer_token(ctx, VALS[i]);
         const char *s = json_string_value(tok);
         if (s && *s) {
             int dup = 0;
             for (size_t k = 0; k < nseen; k++) if (!strcmp(seen[k], s)) { dup = 1; break; }
-            if (!dup) {
-                seen[nseen++] = s;
+            if (!dup && nseen < 6) {
+                seen[nseen++] = strdup(s);
                 json_t *c = json_object();
                 pa2_set_s(c, "source", SRC[i]);
                 pa2_set_copy(c, "token", tok);
@@ -1200,6 +1203,7 @@ static json_t *pa2__device_response_token_candidates(pa2_ctx_t *ctx, const json_
         }
         json_free(tok);
     }
+    for (size_t k = 0; k < nseen; k++) free(seen[k]);
     return out;
 }
 
