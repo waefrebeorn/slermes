@@ -1709,6 +1709,97 @@ static int pm_is_persistence_only(const char *k) {
 static int pm_is_image_type(const char *t) {
     return t && (strcmp(t, "image") == 0 || strcmp(t, "image_url") == 0 || strcmp(t, "input_image") == 0);
 }
+/* Copy an array of reasoning items, BLANKING each item's encrypted_content.
+ *
+ * Python's shadow keeps `codex_reasoning_items` (it is NOT in unpriced_replay_fields) but the ciphertext never
+ * gets priced by length: the shadow carries `"encrypted_content": ""` and the provider-reported size arrives
+ * separately through codex_reasoning_replay_tokens(). The C priced the blob as text, so one 400-char reasoning
+ * item added ~100 tokens that the reference charges as 29 (measured: C=129 vs PY=58). */
+static json_t *pm_blank_item_ciphertext(const json_t *arr) {
+    json_t *out = json_array();
+    if (!out) return NULL;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *item = arr->c.items[i];
+        if (!item || item->type != JSON_OBJECT) { json_append(out, json_copy(item)); continue; }
+        json_t *copy = json_object();
+        if (!copy) continue;
+        for (size_t j = 0; j < item->c.count; j++) {
+            const char *k = item->c.keys ? item->c.keys[j] : NULL;
+            if (!k) continue;
+            if (strcmp(k, "encrypted_content") == 0) { json_set(copy, k, json_string("")); continue; }
+            json_set(copy, k, json_copy(item->c.items[j]));
+        }
+        json_append(out, copy);
+    }
+    return out;
+}
+
+/* PoP: codex_reasoning_replay_tokens @ agent/replayed_reasoning.py:codex_reasoning_replay_tokens
+ *
+ * Billed input cost of the encrypted reasoning a row replays. Compaction checkpoints are excluded outright.
+ * Charged at the provider-reported stamp when one exists, else at the legacy char-based rate
+ * (_DEFAULT_LEGACY_CHARS_PER_TOKEN 13.5, per-issuer overrides such as xai_responses 1.6), truncated like
+ * Python's int(). */
+#define PM_REPLAY_DEFAULT_CPT 13.5
+#define PM_REPLAY_XAI_CPT      1.6
+
+static int pm_legacy_replay_tokens(const json_t *items) {
+    int sum = 0;
+    for (size_t i = 0; i < items->c.count; i++) {
+        json_t *it = items->c.items[i];
+        if (!it || it->type != JSON_OBJECT) continue;
+        const char *ec = json_get_str(it, "encrypted_content", NULL);
+        if (!ec || !*ec) continue;
+        const char *issuer = json_get_str(it, "_issuer_kind", NULL);
+        double cpt = (issuer && strcmp(issuer, "xai_responses") == 0) ? PM_REPLAY_XAI_CPT : PM_REPLAY_DEFAULT_CPT;
+        sum += (int)((double)strlen(ec) / cpt);
+    }
+    return sum;
+}
+
+/* stamped_reasoning_tokens(): top-level REQUEST key first, then display_metadata's stored stamp. */
+static int pm_stamped_replay_tokens(const json_t *msg) {
+    json_t *v = json_obj_get(msg, "_replayed_reasoning_tokens");
+    if (v && v->type == JSON_NUMBER && v->num_val > 0) return (int)v->num_val;
+    json_t *meta = json_obj_get(msg, "display_metadata");
+    if (meta && meta->type == JSON_OBJECT) {
+        json_t *m = json_obj_get(meta, "reasoning_tokens");
+        if (m && m->type == JSON_NUMBER && m->num_val > 0) return (int)m->num_val;
+    }
+    return 0;
+}
+
+static int pm_replay_tokens(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 0;
+    const char *type = json_get_str(msg, "type", NULL);
+    if (type && strcmp(type, "reasoning") == 0) {
+        json_t *one = json_array();
+        if (!one) return 0;
+        json_append(one, json_copy(msg));
+        int n = pm_legacy_replay_tokens(one);
+        json_free(one);
+        return n;
+    }
+    const char *role = json_get_str(msg, "role", NULL);
+    if (!role || strcmp(role, "assistant") != 0) return 0;
+    json_t *items = json_obj_get(msg, "codex_reasoning_items");
+    if (!items || items->type != JSON_ARRAY) return 0;
+    json_t *reasoning = json_array();          /* items minus compaction checkpoints */
+    if (!reasoning) return 0;
+    for (size_t i = 0; i < items->c.count; i++) {
+        json_t *it = items->c.items[i];
+        if (!it || it->type != JSON_OBJECT) continue;
+        const char *it_type = json_get_str(it, "type", NULL);
+        if (it_type && strcmp(it_type, "compaction") == 0) continue;
+        json_append(reasoning, json_copy(it));
+    }
+    int legacy = pm_legacy_replay_tokens(reasoning);
+    json_free(reasoning);
+    if (legacy <= 0) return 0;
+    int stamped = pm_stamped_replay_tokens(msg);
+    return stamped > 0 ? stamped : legacy;
+}
+
 static json_t *pm_strip_images_in_parts(const json_t *arr) {
     json_t *out = json_array();
     if (!out) return NULL;
@@ -1764,6 +1855,10 @@ static json_t *pm_wire_shadow(const json_t *msg) {
             continue;
         }
         if (strcmp(k, "encrypted_content") == 0) { json_set(shadow, k, json_string("")); continue; }
+        if (strcmp(k, "codex_reasoning_items") == 0 && v && v->type == JSON_ARRAY) {
+            json_set(shadow, k, pm_blank_item_ciphertext(v));
+            continue;
+        }
         json_set(shadow, k, json_copy(v));
     }
     return shadow;
@@ -1784,9 +1879,11 @@ int estimate_messages_tokens_rough(const json_t *messages) {
     /* Python (agent/model_metadata.py): estimate_tokens_rough(str(_wire_message_shadow(msg))) per message,
      * plus images * current_image_token_cost(). This now does exactly that, over the three layers that were
      * built and verified separately: wire-shadow field rules, cpy_repr_json, estimate_tokens_rough_text.
-     * STILL MISSING, documented rather than assumed: codex_reasoning_replay_tokens(msg) per message, the
-     * charge_stale_thinking=False variant, unpriced replay-field filtering, codex_reasoning_items stripping
-     * and strip_opaque_replay_items(). A message carrying those fields will over-count here. */
+     * IMPLEMENTED: wire-shadow field rules (including the ciphertext-blanking of codex_reasoning_items, which
+     * is NOT an unpriced field -- the reference keeps the items and prices only their blanked form) and
+     * codex_reasoning_replay_tokens(), incl. compaction exclusion and the provider stamp.
+     * STILL MISSING, documented rather than assumed: the charge_stale_thinking=False variant (the C signature
+     * takes no flag) and any provider-registered carrier keys beyond the core unpriced set. */
     int img_price = 1500;
     {
         json_t *_ic = w8_imagetoken_c457d3_current(NULL);
@@ -1802,6 +1899,7 @@ int estimate_messages_tokens_rough(const json_t *messages) {
         if (repr) { total += estimate_tokens_rough_text(repr); free(repr); }
         if (shadow) json_free(shadow);
         total += pm_count_images(msg) * img_price;
+        total += pm_replay_tokens(msg);   /* Python: + codex_reasoning_replay_tokens(msg) per message */
     }
     return total;
 }

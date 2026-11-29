@@ -16,9 +16,23 @@ Now implemented over three layers that were each verified separately:
   * cpy_repr_json       -- CPython-compatible repr, including the quote-selection rule
   * estimate_tokens_rough_text -- CJK-dense 1 token/char, else ceil(UTF-8 bytes/4)
 
-STILL NOT IMPLEMENTED, stated so a green run is not read as full parity: codex_reasoning_replay_tokens(),
-charge_stale_thinking=False, unpriced replay-field filtering, codex_reasoning_items stripping via
-strip_opaque_replay_items(). A message carrying those will over-count here.
+codex replay accounting was implemented against measurements taken from this same corpus and closes the gap
+that used to be listed here. Three things were wrong at once, and only fixtures that differ in ONE field made
+them separable:
+
+  * the ciphertext was PRICED AS TEXT. `codex_reasoning_items` is not in unpriced_replay_fields -- the reference
+    keeps the items and prices their blanked form (`"encrypted_content": ""`), charging the real size through
+    codex_reasoning_replay_tokens(). The C serialised a 400-char blob into the shadow: C=129 vs PY=58 on a
+    single reasoning item.
+  * replay was never added at all, so a stamped row (display_metadata.reasoning_tokens = 250) read 129 vs 279.
+  * compaction checkpoints must be EXCLUDED from replay pricing (C=129 vs PY=29 for a compaction-only row).
+
+The per-issuer rate is part of the rule, not a detail: the default is 13.5 chars/token and xai_responses is
+1.6, so the same 400-char item is 29 tokens for one issuer and 250 for the other (both are cases here).
+
+STILL NOT IMPLEMENTED: charge_stale_thinking=False (the C signature takes no flag; the compressor's budget walk
+is the caller that would need it), and carrier keys registered by a provider profile beyond the core unpriced
+set.
 
 Usage: python tests/test_estimate_messages_tokens_parity.py
 """
@@ -51,6 +65,23 @@ CASES = [
     [{"role": "user", "content": "old", "api_content": "api text"}],    # sidecar substitutes content
     [{"role": "tool", "content": "t", "encrypted_content": "CIPHER" * 200}],   # opaque blob not priced
     [{"role": "assistant", "content": "z", "encrypted_content": "CIPHER" * 100}],
+    # ── codex replay accounting (documented as NOT implemented) ───────────────────────────────────────────
+    # One reasoning item of 400 chars at the 13.5 chars/token default -> int(400/13.5) = 29 billed tokens.
+    [{"role": "assistant", "content": "ok",
+      "codex_reasoning_items": [{"type": "reasoning", "encrypted_content": "X" * 400}]}],
+    # A provider-reported stamp wins over the char-based legacy estimate.
+    [{"role": "assistant", "content": "ok",
+      "codex_reasoning_items": [{"type": "reasoning", "encrypted_content": "X" * 400}],
+      "display_metadata": {"reasoning_tokens": 250}}],
+    # xai_responses issuer charges at 1.6 chars/token -> int(400/1.6) = 250.
+    [{"role": "assistant", "content": "ok",
+      "codex_reasoning_items": [{"type": "reasoning", "encrypted_content": "X" * 400,
+                                 "_issuer_kind": "xai_responses"}]}],
+    # A converted Responses ``reasoning`` INPUT item (no role) is priced too.
+    [{"type": "reasoning", "encrypted_content": "X" * 400}],
+    # Compaction checkpoints are excluded from replay pricing entirely.
+    [{"role": "assistant", "content": "ok",
+      "codex_reasoning_items": [{"type": "compaction", "encrypted_content": "X" * 400}]}],
 ]
 
 PY_SCRIPT = r'''
