@@ -37,6 +37,66 @@ POISON_DIR = os.path.join(REPO, ".testbin", "poison")
 LEDGER = os.path.join(REPO, ".testbin", "ledger.jsonl")
 
 
+def _flat(o, p=""):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from _flat(v, p + "/" + str(k))
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from _flat(v, p + "[%d]" % i)
+    else:
+        yield p, o
+
+
+def field_diff(area, limit=4):
+    """Print WHICH FIELD a poisoned build changes, using the exe the sweep kept.
+
+    Doing this here removes a whole manual step: previously every hit meant running poison_diff.py by hand, which
+    rebuilds the area. The kept copy is already the poisoned binary, so this is two subprocesses and no build.
+    """
+    exe = os.path.join(POISON_DIR, area + ".exe")
+    fixture = os.path.join(FIXTURES, area + ".jsonl")
+    if not (os.path.isfile(exe) and os.path.isfile(fixture)):
+        return []
+    raw = open(fixture, "rb").read()
+    env = None
+    if b"$HOME" in raw:
+        try:
+            src = open(os.path.join(REPO, "tests", "oracle_" + area + ".py"), encoding="utf-8", errors="replace").read()
+        except OSError:
+            src = ""
+        if "SLERMES_HOME" in src:
+            from ledger import _sandbox_env  # noqa: E402
+            env = _sandbox_env(area)
+    out = subprocess.run([exe], input=raw, capture_output=True, env=env).stdout
+    lines = [l for l in raw.split(b"\n") if l.strip()]
+    prod = []
+    for l in out.decode("utf-8", "replace").split("\n"):
+        if l.strip().startswith("{"):
+            try:
+                prod.append(json.loads(l))
+            except ValueError:
+                prod.append(None)
+    rows = []
+    for idx, exp_raw in enumerate(lines):
+        if idx >= len(prod) or prod[idx] is None:
+            break
+        try:
+            exp = json.loads(exp_raw)
+        except ValueError:
+            continue
+        got = prod[idx]
+        if json.dumps(got.get("out"), sort_keys=True) == json.dumps(exp.get("out"), sort_keys=True):
+            continue
+        a, b = dict(_flat(got.get("out"))), dict(_flat(exp.get("out")))
+        for k in sorted(set(a) | set(b)):
+            if a.get(k) != b.get(k):
+                rows.append((exp.get("func"), k, str(a.get(k))[:60], str(b.get(k))[:60]))
+        if len(rows) >= limit:
+            break
+    return rows
+
+
 def normal_verdicts():
     last = {}
     if os.path.isfile(LEDGER):
@@ -127,6 +187,15 @@ def main():
     regress = [r for r in diverged if normal.get(r["area"]) == "MEASURED_MATCH"]
     print(f"\npoisoned {len(results)} area(s): {len(diverged)} diverged, of which {len(regress)} were "
           f"MEASURED_MATCH normally -- those are borrow-after-free suspects")
+    # Print the FIELD each divergence changes, so a hit is actionable without a second tool run.
+    for r in regress:
+        try:
+            rows = field_diff(r["area"])
+        except Exception as exc:  # noqa: BLE001 - a reporting aid must never fail the sweep
+            rows = []
+            print(f"  {r['area']}: field diff unavailable ({exc.__class__.__name__})")
+        for func, field, got, exp in rows:
+            print(f"  {r['area']} {func}: {field}: poison={got} | fixture={exp}")
     print(f"written {out}")
     return 1 if regress else 0
 
