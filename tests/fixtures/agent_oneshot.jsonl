@@ -1,0 +1,9 @@
+{"fn":"strip_code_fence","in":"```\nhello\n```","out":"hello"}
+{"fn":"strip_code_fence","in":"```python\nprint(1)\n```","out":"print(1)"}
+{"fn":"strip_code_fence","in":"no fence here","out":"no fence here"}
+{"fn":"strip_code_fence","in":"```","out":"```"}
+{"fn":"strip_code_fence","in":"```\nonly one line\nstill one line","out":"```\nonly one line\nstill one line"}
+{"fn":"strip_code_fence","in":"```\n  indented body  \n```","out":"indented body"}
+{"fn":"strip_code_fence","in":"```\ntrim\n```\n","out":"trim"}
+{"fn":"strip_code_fence","in":"text with ``` inside but not fenced","out":"text with ``` inside but not fenced"}
+{"fn":"strip_code_fence","in":"","out":""}

@@ -1,0 +1,25 @@
+{"fn":"_norm","case":"string","in":"\"  OpenRouter \"","fallback":"","out":"openrouter"}
+{"fn":"_norm","case":"empty-uses-default","in":"\"\"","fallback":"nous","out":"nous"}
+{"fn":"_norm","case":"number","in":"2070","fallback":"x","out":"2070"}
+{"fn":"_norm","case":"zero-falsy","in":"0","fallback":"nous","out":"nous"}
+{"fn":"_norm","case":"bool-true","in":"true","fallback":"x","out":"true"}
+{"fn":"_norm","case":"bool-false","in":"false","fallback":"nous","out":"nous"}
+{"fn":"_norm","case":"null","in":"null","fallback":"nous","out":"nous"}
+{"fn":"_norm","case":"absent","in":null,"fallback":"nous","out":"nous"}
+{"fn":"_provider_is_nous","case":"nous","out":true,"in":{"fn":"_provider_is_nous"}}
+{"fn":"_provider_is_nous","case":"cased","out":true,"in":{"fn":"_provider_is_nous"}}
+{"fn":"_provider_is_nous","case":"other","out":false,"in":{"fn":"_provider_is_nous"}}
+{"fn":"_provider_is_nous","case":"no-model","out":false,"in":{"fn":"_provider_is_nous"}}
+{"fn":"_provider_is_nous","case":"model-not-object","out":false,"in":{"fn":"_provider_is_nous"}}
+{"fn":"_audio_provider","case":"nous-managed","fallback":"edge","gw":0,"out":"openai","in":{"fn":"_audio_provider","fallback":"edge","gw":0}}
+{"fn":"_audio_provider","case":"gw-override","fallback":"edge","gw":1,"out":"openai","in":{"fn":"_audio_provider","fallback":"edge","gw":1}}
+{"fn":"_audio_provider","case":"byok","fallback":"edge","gw":0,"out":"elevenlabs","in":{"fn":"_audio_provider","fallback":"edge","gw":0}}
+{"fn":"_audio_provider","case":"default","fallback":"edge","gw":0,"out":"edge","in":{"fn":"_audio_provider","fallback":"edge","gw":0}}
+{"fn":"_uses_gateway","case":"true","out":true,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"yes","out":true,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"on","out":true,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"one","out":true,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"false","out":false,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"zero","out":false,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"missing","out":false,"in":{"fn":"_uses_gateway"}}
+{"fn":"_uses_gateway","case":"not-object","out":false,"in":{"fn":"_uses_gateway"}}

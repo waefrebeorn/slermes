@@ -1,0 +1,23 @@
+{"family":"burl","case":0,"provider":"openrouter","reg":"","cfg":"","cust":"","out":"https://openrouter.ai/api/v1","in":{"provider":"openrouter","reg":"","cfg":"","cust":""}}
+{"family":"burl","case":1,"provider":"custom:my","reg":"","cfg":"","cust":" https://custom.io/v1 ","out":"https://custom.io/v1","in":{"provider":"custom:my","reg":"","cfg":"","cust":" https://custom.io/v1 "}}
+{"family":"burl","case":2,"provider":"custom:my","reg":"","cfg":"","cust":"","out":"","in":{"provider":"custom:my","reg":"","cfg":"","cust":""}}
+{"family":"burl","case":3,"provider":"anthropic","reg":"","cfg":"https://cfg.example","cust":"","out":"https://cfg.example","in":{"provider":"anthropic","reg":"","cfg":"https://cfg.example","cust":""}}
+{"family":"burl","case":4,"provider":"anthropic","reg":"","cfg":"","cust":"","out":"","in":{"provider":"anthropic","reg":"","cfg":"","cust":""}}
+{"family":"burl","case":5,"provider":"deepseek","reg":"https://reg.example","cfg":"","cust":"","out":"https://reg.example","in":{"provider":"deepseek","reg":"https://reg.example","cfg":"","cust":""}}
+{"family":"burl","case":6,"provider":"deepseek","reg":"https://reg.example","cfg":"  ","cust":"","out":"","in":{"provider":"deepseek","reg":"https://reg.example","cfg":"  ","cust":""}}
+{"family":"iknow","case":0,"provider":"openai","inreg":1,"cfg":0,"out":1,"in":{"provider":"openai","inreg":1,"cfg":0}}
+{"family":"iknow","case":1,"provider":"openrouter","inreg":0,"cfg":0,"out":1,"in":{"provider":"openrouter","inreg":0,"cfg":0}}
+{"family":"iknow","case":2,"provider":"custom:foo","inreg":0,"cfg":0,"out":1,"in":{"provider":"custom:foo","inreg":0,"cfg":0}}
+{"family":"iknow","case":3,"provider":"unknown","inreg":0,"cfg":0,"out":0,"in":{"provider":"unknown","inreg":0,"cfg":0}}
+{"family":"iknow","case":4,"provider":"customx","inreg":0,"cfg":1,"out":1,"in":{"provider":"customx","inreg":0,"cfg":1}}
+{"family":"iknow","case":5,"provider":"xyz","inreg":1,"cfg":0,"out":1,"in":{"provider":"xyz","inreg":1,"cfg":0}}
+{"family":"iknow","case":6,"provider":"unk2","inreg":0,"cfg":1,"out":1,"in":{"provider":"unk2","inreg":0,"cfg":1}}
+{"family":"resolve","case":0,"raw":"my-provider","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}],"out":"myprov","in":{"raw":"my-provider","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}]}}
+{"family":"resolve","case":1,"raw":"myprov","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}],"out":"myprov","in":{"raw":"myprov","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}]}}
+{"family":"resolve","case":2,"raw":"custom:foo","entries":[],"out":"custom:foo","in":{"raw":"custom:foo","entries":[]}}
+{"family":"resolve","case":3,"raw":"","entries":[],"out":null,"in":{"raw":"","entries":[]}}
+{"family":"resolve","case":4,"raw":"zz-z","entries":[{"name":"ZZ Z","provider_key":"","pool_key":"custom:zz-z"}],"out":"custom:zz-z","in":{"raw":"zz-z","entries":[{"name":"ZZ Z","provider_key":"","pool_key":"custom:zz-z"}]}}
+{"family":"resolve","case":5,"raw":"none","entries":[],"out":null,"in":{"raw":"none","entries":[]}}
+{"family":"resolve","case":6,"raw":"a b","entries":[{"name":"A B","provider_key":"pk","pool_key":"custom:a-b"}],"out":"pk","in":{"raw":"a b","entries":[{"name":"A B","provider_key":"pk","pool_key":"custom:a-b"}]}}
+{"family":"resolve","case":7,"raw":"some-name","entries":[{"name":"Other","provider_key":"other","pool_key":"custom:other"},{"name":"Some Name","provider_key":"","pool_key":"custom:some-name"}],"out":"custom:some-name","in":{"raw":"some-name","entries":[{"name":"Other","provider_key":"other","pool_key":"custom:other"},{"name":"Some Name","provider_key":"","pool_key":"custom:some-name"}]}}
+{"family":"resolve","case":8,"raw":" my-provider ","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}],"out":"myprov","in":{"raw":" my-provider ","entries":[{"name":"My Provider","provider_key":"myprov","pool_key":"custom:my-provider"}]}}

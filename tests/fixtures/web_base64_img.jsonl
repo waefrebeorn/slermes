@@ -1,0 +1,12 @@
+{"fn":"web_base64_img_convert","in":"![alt text](data:image/png;base64,iVBORw0KGgoAAAA)","out":"[IMAGE: alt text]"}
+{"fn":"web_base64_img_convert","in":"![](data:image/jpeg;base64,/9j/4AAQSkZJRg==)","out":"[IMAGE]"}
+{"fn":"web_base64_img_convert","in":"see (data:image/png;base64,AAAAbbbcccc)","out":"see [IMAGE]"}
+{"fn":"web_base64_img_convert","in":"prefix data:image/gif;base64,abcd+/= suffix","out":"prefix [IMAGE] suffix"}
+{"fn":"web_base64_img_convert","in":"![has space](data:image/png;base64,abc==   ) end","out":"[IMAGE: has space] end"}
+{"fn":"web_base64_img_convert","in":"no images here at all, plain text","out":"no images here at all, plain text"}
+{"fn":"web_base64_img_convert","in":"![real](https://example.com/x.png) kept","out":"![real](https://example.com/x.png) kept"}
+{"fn":"web_base64_img_convert","in":"![a](data:image/png;base64,AAAA) and ![b](data:image/png;base64,BBBB) and (data:image/png;base64,CCCC)","out":"[IMAGE: a] and [IMAGE: b] and [IMAGE]"}
+{"fn":"web_base64_img_convert","in":"![x](data:image/png;base64,AAAA)[IMAGE]already","out":"[IMAGE: x][IMAGE]already"}
+{"fn":"web_base64_img_convert","in":"","out":""}
+{"fn":"web_base64_img_convert","in":"data:image/png;base64,","out":"data:image/png;base64,"}
+{"fn":"web_base64_img_convert","in":"![a](data:image/png;base64,AAAA)data:image/png;base64,BBBB","out":"[IMAGE: a][IMAGE]"}

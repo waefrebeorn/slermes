@@ -1,0 +1,16 @@
+{"fn":"laf","in":"","out":false}
+{"fn":"laf","in":"http://x.com","out":false}
+{"fn":"laf","in":"https://x.com","out":false}
+{"fn":"laf","in":"HTTP://X","out":false}
+{"fn":"laf","in":"data:image/png;base64,xx","out":false}
+{"fn":"laf","in":"/abs/path/img.png","out":false}
+{"fn":"laf","in":"C:/Windows/thing","out":true}
+{"fn":"laf","in":"c:\\win","out":true}
+{"fn":"laf","in":"D:\\win","out":true}
+{"fn":"laf","in":"Z:/x","out":true}
+{"fn":"laf","in":"rel/path","out":false}
+{"fn":"laf","in":"../up","out":false}
+{"fn":"laf","in":"a/b/c","out":false}
+{"fn":"laf","in":"file://x","out":false}
+{"fn":"laf","in":"/","out":false}
+{"fn":"laf","in":"\\","out":false}

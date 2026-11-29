@@ -151,6 +151,22 @@ def main() -> int:
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     for row in res["rows"]:
                         fh.write(json.dumps(row, separators=(",", ":")) + "\n")
+                # A seeded fixture must actually GRADE. Some harnesses are part stdin-driven, so recording their
+                # empty-stdin output writes a fixture whose line count the real run can never match ("case count
+                # changed: 19 -> 40") and the area reports BUILD_FAIL. Twelve areas did exactly that in wave 21.
+                # Verify through the ledger and roll the fixture back rather than leaving a broken area behind.
+                led = subprocess.run([PYBIN, os.path.join(TESTS, "watercup", "ledger.py"),
+                                      "--only", a, "--force"], capture_output=True, text=True, cwd=REPO)
+                out = led.stdout + led.stderr
+                if "MEASURED_MATCH" not in out:
+                    verdict = next((l.strip() for l in out.splitlines()
+                                    if "BUILD_FAIL" in l or "DIVERGENT" in l), "no verdict")
+                    try:
+                        os.remove(path)
+                    except OSError:
+                        pass
+                    print(f"ROLLED_BACK {a}: seeded fixture does not grade ({verdict[:80]}) -- needs hand-written cases",
+                          flush=True)
     print("\n" + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     if args.write:
         print(f"fixtures written for {len(seeded)} area(s)")

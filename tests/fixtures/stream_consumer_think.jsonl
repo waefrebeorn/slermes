@@ -1,0 +1,14 @@
+{"tag":"bd","acc":"","buf":"x <thinking> y","idx":2,"out":false,"in":{"tag":"bd","acc":"","buf":"x <thinking> y","idx":2}}
+{"tag":"bd","acc":"","buf":"  <thinking>","idx":2,"out":true,"in":{"tag":"bd","acc":"","buf":"  <thinking>","idx":2}}
+{"tag":"bd","acc":"","buf":"foo<thinking>","idx":5,"out":false,"in":{"tag":"bd","acc":"","buf":"foo<thinking>","idx":5}}
+{"tag":"bd","acc":"start\n","buf":"  <reasoning>","idx":3,"out":false,"in":{"tag":"bd","acc":"start\n","buf":"  <reasoning>","idx":3}}
+{"tag":"bd","acc":"prose\n","buf":"x <\u601d\u8003>","idx":4,"out":false,"in":{"tag":"bd","acc":"prose\n","buf":"x <\u601d\u8003>","idx":4}}
+{"tag":"bd","acc":"a","buf":"x\n  <thinking>","idx":8,"out":false,"in":{"tag":"bd","acc":"a","buf":"x\n  <thinking>","idx":8}}
+{"tag":"bd","acc":"\n","buf":" <thought>","idx":1,"out":true,"in":{"tag":"bd","acc":"\n","buf":" <thought>","idx":1}}
+{"tag":"ot","acc":"","buf":"aa <thinking>","lower":"aa <thinking>","found":false,"idx":-1,"len":0,"in":{"tag":"ot","acc":"","buf":"aa <thinking>","lower":"aa <thinking>","found":false,"idx":-1,"len":0}}
+{"tag":"ot","acc":"start\n","buf":"x\n  <reasoning> x <thought>","lower":"x\n  <reasoning> x <thought>","found":true,"idx":4,"len":11,"in":{"tag":"ot","acc":"start\n","buf":"x\n  <reasoning> x <thought>","lower":"x\n  <reasoning> x <thought>","found":true,"idx":4,"len":11}}
+{"tag":"ot","acc":"","buf":"just text","lower":"just text","found":false,"idx":-1,"len":0,"in":{"tag":"ot","acc":"","buf":"just text","lower":"just text","found":false,"idx":-1,"len":0}}
+{"tag":"ot","acc":"","buf":" has <thinking>","lower":" has <thinking>","found":false,"idx":-1,"len":0,"in":{"tag":"ot","acc":"","buf":" has <thinking>","lower":" has <thinking>","found":false,"idx":-1,"len":0}}
+{"tag":"ot","acc":"","buf":"<\u601d\u8003> in \u63a8\u7406}","lower":"<\u601d\u8003> in \u63a8\u7406}","found":true,"idx":0,"len":4,"in":{"tag":"ot","acc":"","buf":"<\u601d\u8003> in \u63a8\u7406}","lower":"<\u601d\u8003> in \u63a8\u7406}","found":true,"idx":0,"len":4}}
+{"tag":"ot","acc":"line\n","buf":"cont <thinking> then <reasoning>","lower":"cont <thinking> then <reasoning>","found":false,"idx":-1,"len":0,"in":{"tag":"ot","acc":"line\n","buf":"cont <thinking> then <reasoning>","lower":"cont <thinking> then <reasoning>","found":false,"idx":-1,"len":0}}
+{"tag":"ot","acc":"","buf":"\u601d\u8003 before <thinking>","lower":"\u601d\u8003 before <thinking>","found":false,"idx":-1,"len":0,"in":{"tag":"ot","acc":"","buf":"\u601d\u8003 before <thinking>","lower":"\u601d\u8003 before <thinking>","found":false,"idx":-1,"len":0}}

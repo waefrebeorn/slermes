@@ -1,0 +1,135 @@
+{"func":"config_py_split_key_path","in":{"key":"a.b.c"},"out":["a","b","c"]}
+{"func":"config_py_split_key_path","in":{"key":""},"out":[""]}
+{"func":"config_py_split_key_path","in":{"key":"a."},"out":["a",""]}
+{"func":"config_py_split_key_path","in":{"key":"qwen3\\.5-397b-wafer.x"},"out":["qwen3.5-397b-wafer","x"]}
+{"func":"config_py_split_key_path","in":{"key":"a\\b.c"},"out":["a\\b","c"]}
+{"func":"config_py_split_key_path","in":{"key":".a"},"out":["","a"]}
+{"func":"config_py_greedy_literal_match","in":{"container":{"models":{"grok-4.6":{"ctx":1}}},"parts":["models","grok-4.6","ctx"]},"out":["models",1]}
+{"func":"config_py_greedy_literal_match","in":{"container":{"grok-4.6":{"ctx":1}},"parts":["grok-4.6","ctx"]},"out":["grok-4.6",1]}
+{"func":"config_py_greedy_literal_match","in":{"container":{"a.b.c":1},"parts":["a","b","c"]},"out":["a.b.c",3]}
+{"func":"config_py_greedy_literal_match","in":{"container":{"a":1},"parts":["x","y"]},"out":null}
+{"func":"config_py_greedy_literal_match","in":{"container":{"a":1},"parts":[]},"out":null}
+{"func":"config_py_greedy_literal_match","in":{"container":[1,2],"parts":["0"]},"out":null}
+{"func":"config_py_phantom_sibling","in":{"container":{"grok-4.5":1},"part":"grok-4"},"out":"grok-4.5"}
+{"func":"config_py_phantom_sibling","in":{"container":{"grok-4":1},"part":"grok-4"},"out":null}
+{"func":"config_py_phantom_sibling","in":{"container":{"a.b":1,"a.c":2},"part":"a"},"out":"a.b"}
+{"func":"config_py_phantom_sibling","in":{"container":{},"part":"a"},"out":null}
+{"func":"config_py_phantom_sibling","in":{"container":[1],"part":"0"},"out":null}
+{"func":"config_py_locate_nested","in":{"config":{"a":{"b":1}},"parts":["a","b"]},"out":{"parents":[[{"a":{"b":1}},"a"]],"container":{"b":1},"key":"b"}}
+{"func":"config_py_locate_nested","in":{"config":{"models":{"grok-4.6":{"ctx":7}}},"parts":["models","grok-4.6","ctx"]},"out":{"parents":[[{"models":{"grok-4.6":{"ctx":7}}},"models"],[{"grok-4.6":{"ctx":7}},"grok-4.6"]],"container":{"ctx":7},"key":"ctx"}}
+{"func":"config_py_locate_nested","in":{"config":{"a":[10,20]},"parts":["a","1"]},"out":{"parents":[[{"a":[10,20]},"a"]],"container":[10,20],"key":1}}
+{"func":"config_py_locate_nested","in":{"config":{"a":[10,20]},"parts":["a","-1"]},"out":{"parents":[[{"a":[10,20]},"a"]],"container":[10,20],"key":-1}}
+{"func":"config_py_locate_nested","in":{"config":{"a":[10,20]},"parts":["a","x"]},"out":null}
+{"func":"config_py_locate_nested","in":{"config":{"a":1},"parts":["a","b"]},"out":null}
+{"func":"config_py_locate_nested","in":{"config":{},"parts":[]},"out":null}
+{"func":"config_py_validate_entry_list","in":{"entries":[{"name":"p","base_url":"u"}],"label":"custom_providers","fields":[["name","hint-n"],["base_url","hint-b"]],"severity":"warning","message":"custom_providers[{i}] is not a dict (got {type})","hint":"Each entry should have at minimum: name, base_url"},"out":[]}
+{"func":"config_py_validate_entry_list","in":{"entries":[{"name":"p"}],"label":"custom_providers","fields":[["name","hint-n"],["base_url","hint-b"]],"severity":"warning","message":"m[{i}] {type}","hint":"h"},"out":[{"severity":"warning","message":"custom_providers[0] is missing 'base_url' field","hint":"hint-b"}]}
+{"func":"config_py_validate_entry_list","in":{"entries":["x",5,null,true],"label":"L","fields":[],"severity":"error","message":"L[{i}] is not a dict (got {type})","hint":"hint"},"out":[{"severity":"error","message":"L[0] is not a dict (got str)","hint":"hint"},{"severity":"error","message":"L[1] is not a dict (got int)","hint":"hint"},{"severity":"error","message":"L[2] is not a dict (got NoneType)","hint":"hint"},{"severity":"error","message":"L[3] is not a dict (got bool)","hint":"hint"}]}
+{"func":"config_py_validate_entry_list","in":{"entries":[{"name":"","base_url":0}],"label":"L","fields":[["name","hn"],["base_url","hb"]],"severity":"warning","message":"m","hint":"h"},"out":[{"severity":"warning","message":"L[0] is missing 'name' field","hint":"hn"},{"severity":"warning","message":"L[0] is missing 'base_url' field","hint":"hb"}]}
+{"func":"config_py_validate_entry_list","in":{"entries":[],"label":"L","fields":[],"severity":"warning","message":"m","hint":"h"},"out":[]}
+{"func":"config_py_validate_custom_providers","in":{"cp":null},"out":[{"severity":"error","message":"custom_providers is a NoneType \u2014 it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is","hint":"Change to:\n  custom_providers:\n    - name: my-provider\n      base_url: https://...\n      api_key: ..."}]}
+{"func":"config_py_validate_custom_providers","in":{"cp":{"base_url":"u","api_key":"k","other":1}},"out":[{"severity":"error","message":"custom_providers is a dict \u2014 it must be a YAML list (items prefixed with '-')","hint":"Change to:\n  custom_providers:\n    - name: my-provider\n      base_url: https://...\n      api_key: ..."},{"severity":"warning","message":"Root-level keys ['api_key', 'base_url'] look like custom_providers entry fields","hint":"These should be indented under a '- name: ...' list entry, not at root level"}]}
+{"func":"config_py_validate_custom_providers","in":{"cp":[{"name":"p","base_url":"u"},{"name":"q"}]},"out":[{"severity":"warning","message":"custom_providers[1] is missing 'base_url' field","hint":"Add the API endpoint URL, e.g.: base_url: https://api.example.com/v1"}]}
+{"func":"config_py_validate_custom_providers","in":{"cp":"text"},"out":[{"severity":"error","message":"custom_providers is a str \u2014 it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is","hint":"Change to:\n  custom_providers:\n    - name: my-provider\n      base_url: https://...\n      api_key: ..."}]}
+{"func":"config_py_validate_custom_providers","in":{"cp":[]},"out":[]}
+{"func":"config_py_validate_custom_providers","in":{"cp":[5]},"out":[{"severity":"warning","message":"custom_providers[0] is not a dict (got int)","hint":"Each entry should have at minimum: name, base_url"}]}
+{"func":"config_py_validate_fallback_model","in":{"fb":null},"out":[{"severity":"error","message":"fallback_model should be a dict with 'provider' and 'model', got NoneType","hint":"Change to:\n  fallback_model:\n    provider: openrouter\n    model: anthropic/claude-sonnet-4"}]}
+{"func":"config_py_validate_fallback_model","in":{"fb":{"provider":"openrouter","model":"m"}},"out":[]}
+{"func":"config_py_validate_fallback_model","in":{"fb":{"provider":"openrouter"}},"out":[{"severity":"warning","message":"fallback_model is missing 'model' field \u2014 fallback will be disabled","hint":"Add: model: anthropic/claude-sonnet-4 (or another model)"}]}
+{"func":"config_py_validate_fallback_model","in":{"fb":{}},"out":[]}
+{"func":"config_py_validate_fallback_model","in":{"fb":[{"provider":"p","model":"m"},"x"]},"out":[{"severity":"error","message":"fallback_model[1] should be a dict, got str","hint":"Each entry needs provider + model"}]}
+{"func":"config_py_validate_fallback_model","in":{"fb":"s"},"out":[{"severity":"error","message":"fallback_model should be a dict with 'provider' and 'model', got str","hint":"Change to:\n  fallback_model:\n    provider: openrouter\n    model: anthropic/claude-sonnet-4"}]}
+{"func":"config_py_strip_dotted_keys","in":{"cfg":{"a":{"b":1,"c":2},"d":3},"dotted_keys":["a.b","d","x.y"]},"out":{"cfg":{"a":{"c":2}},"stripped":["a.b","d"]}}
+{"func":"config_py_strip_dotted_keys","in":{"cfg":{"a.b":1},"dotted_keys":["a.b"]},"out":{"cfg":{"a.b":1},"stripped":[]}}
+{"func":"config_py_strip_dotted_keys","in":{"cfg":{"a":{"b":1}},"dotted_keys":["a.b","a.b"]},"out":{"cfg":{"a":{}},"stripped":["a.b"]}}
+{"func":"config_py_strip_dotted_keys","in":{"cfg":{},"dotted_keys":["a"]},"out":{"cfg":{},"stripped":[]}}
+{"func":"config_py_strip_dotted_keys","in":{"cfg":{"a":null},"dotted_keys":["a"]},"out":{"cfg":{},"stripped":["a"]}}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":"bitwarden:FOO"},"out":true}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":"env:FOO"},"out":true}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":"Env:FOO"},"out":false}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":"FOO"},"out":false}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":":FOO"},"out":false}
+{"func":"config_py_is_non_env_secret_ref","in":{"ref":"vault-a_b0:x"},"out":true}
+{"func":"config_py_canonicalize_config","in":{"config":{"max_turns":5}},"out":{"agent":{"max_turns":5}}}
+{"func":"config_py_canonicalize_config","in":{"config":{}},"out":{}}
+{"func":"config_py_canonicalize_config","in":{"config":{"agent":null}},"out":{"agent":{}}}
+{"func":"config_py_canonicalize_config","in":{"config":{"model":"m","provider":"p"}},"out":{"model":{"default":"m","provider":"p"}}}
+{"func":"config_py_canonicalize_config","in":{"config":{"model":{"name":"n","provider":2}}},"out":{"model":{"provider":"2","default":"n"}}}
+{"func":"config_py_canonicalize_config","in":{"config":{"model":{"default":{"model":"m","provider":"p"}}}},"out":{"model":{"default":"m","provider":"p"}}}
+{"func":"config_py_canonicalize_config","in":{"config":{"agent":"x"}},"out":null,"errtype":"Exception","err":"ValueError: dictionary update sequence element #0 has length 1; 2 is required"}
+{"func":"config_py_ensure_dict","in":{"parent":{},"key":"platforms"},"out":{"parent":{"platforms":{}},"child":{}}}
+{"func":"config_py_ensure_dict","in":{"parent":{"a":{"b":1}},"key":"a"},"out":{"parent":{"a":{"b":1}},"child":{"b":1}}}
+{"func":"config_py_ensure_dict","in":{"parent":{"a":5},"key":"a"},"out":{"parent":{"a":{}},"child":{}}}
+{"func":"config_py_ensure_dict","in":{"parent":{"a":null},"key":"a"},"out":{"parent":{"a":{}},"child":{}}}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{}},"out":"\n# \u2500\u2500 Security \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Secret redaction is ON by default \u2014 strings that look like API keys,\n# tokens, and passwords are masked in tool output, logs, and chat\n# responses before the model or user ever sees them. Set redact_secrets\n# to false to disable (e.g. when developing the redactor itself).\n#\n# security:\n#   redact_secrets: true\n\n# \u2500\u2500 Fallback Model \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Automatic provider failover when primary is unavailable.\n# Uncomment and configure to enable. Triggers on rate limits (429),\n# overload (529), service errors (503), or connection failures.\n#\n# Supported providers:\n#   openrouter   (OPENROUTER_API_KEY)  \u2014 routes to any model\n#   openai-codex (OAuth \u2014 hermes auth) \u2014 OpenAI Codex\n#   nous         (OAuth \u2014 hermes auth) \u2014 Nous Portal\n#   zai          (ZAI_API_KEY)         \u2014 Z.AI / GLM\n#   kimi-coding  (KIMI_API_KEY)        \u2014 Kimi / Moonshot\n#   kimi-coding-cn (KIMI_CN_API_KEY)   \u2014 Kimi / Moonshot (China)\n#   minimax      (MINIMAX_API_KEY)     \u2014 MiniMax\n#   minimax-cn   (MINIMAX_CN_API_KEY)  \u2014 MiniMax (China)\n#   bedrock      (AWS IAM / boto3)     \u2014 AWS Bedrock (Converse API)\n#\n# For custom OpenAI-compatible endpoints, add base_url and key_env.\n#\n# fallback_model:\n#   provider: openrouter\n#   model: anthropic/claude-sonnet-4\n"}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{"security":{"redact_secrets":false},"fallback_model":{"provider":"p","model":"m"}}},"out":null}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{"security":{"redact_secrets":null}}},"out":"\n# \u2500\u2500 Security \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Secret redaction is ON by default \u2014 strings that look like API keys,\n# tokens, and passwords are masked in tool output, logs, and chat\n# responses before the model or user ever sees them. Set redact_secrets\n# to false to disable (e.g. when developing the redactor itself).\n#\n# security:\n#   redact_secrets: true\n\n# \u2500\u2500 Fallback Model \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Automatic provider failover when primary is unavailable.\n# Uncomment and configure to enable. Triggers on rate limits (429),\n# overload (529), service errors (503), or connection failures.\n#\n# Supported providers:\n#   openrouter   (OPENROUTER_API_KEY)  \u2014 routes to any model\n#   openai-codex (OAuth \u2014 hermes auth) \u2014 OpenAI Codex\n#   nous         (OAuth \u2014 hermes auth) \u2014 Nous Portal\n#   zai          (ZAI_API_KEY)         \u2014 Z.AI / GLM\n#   kimi-coding  (KIMI_API_KEY)        \u2014 Kimi / Moonshot\n#   kimi-coding-cn (KIMI_CN_API_KEY)   \u2014 Kimi / Moonshot (China)\n#   minimax      (MINIMAX_API_KEY)     \u2014 MiniMax\n#   minimax-cn   (MINIMAX_CN_API_KEY)  \u2014 MiniMax (China)\n#   bedrock      (AWS IAM / boto3)     \u2014 AWS Bedrock (Converse API)\n#\n# For custom OpenAI-compatible endpoints, add base_url and key_env.\n#\n# fallback_model:\n#   provider: openrouter\n#   model: anthropic/claude-sonnet-4\n"}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{"fallback_model":[{"provider":"p","model":"m"}]}},"out":"\n# \u2500\u2500 Security \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Secret redaction is ON by default \u2014 strings that look like API keys,\n# tokens, and passwords are masked in tool output, logs, and chat\n# responses before the model or user ever sees them. Set redact_secrets\n# to false to disable (e.g. when developing the redactor itself).\n#\n# security:\n#   redact_secrets: true\n"}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{"security":"x"}},"out":null,"errtype":"AttributeError","err":"AttributeError: 'str' object has no attribute 'get'"}
+{"func":"config_py_commented_sections_for_save","in":{"normalized":{"security":{},"fallback_model":null}},"out":"\n# \u2500\u2500 Security \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Secret redaction is ON by default \u2014 strings that look like API keys,\n# tokens, and passwords are masked in tool output, logs, and chat\n# responses before the model or user ever sees them. Set redact_secrets\n# to false to disable (e.g. when developing the redactor itself).\n#\n# security:\n#   redact_secrets: true\n\n# \u2500\u2500 Fallback Model \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Automatic provider failover when primary is unavailable.\n# Uncomment and configure to enable. Triggers on rate limits (429),\n# overload (529), service errors (503), or connection failures.\n#\n# Supported providers:\n#   openrouter   (OPENROUTER_API_KEY)  \u2014 routes to any model\n#   openai-codex (OAuth \u2014 hermes auth) \u2014 OpenAI Codex\n#   nous         (OAuth \u2014 hermes auth) \u2014 Nous Portal\n#   zai          (ZAI_API_KEY)         \u2014 Z.AI / GLM\n#   kimi-coding  (KIMI_API_KEY)        \u2014 Kimi / Moonshot\n#   kimi-coding-cn (KIMI_CN_API_KEY)   \u2014 Kimi / Moonshot (China)\n#   minimax      (MINIMAX_API_KEY)     \u2014 MiniMax\n#   minimax-cn   (MINIMAX_CN_API_KEY)  \u2014 MiniMax (China)\n#   bedrock      (AWS IAM / boto3)     \u2014 AWS Bedrock (Converse API)\n#\n# For custom OpenAI-compatible endpoints, add base_url and key_env.\n#\n# fallback_model:\n#   provider: openrouter\n#   model: anthropic/claude-sonnet-4\n"}
+{"func":"config_py_is_secret_config_key","in":{"key":"api_key"},"out":true}
+{"func":"config_py_is_secret_config_key","in":{"key":"mcp_servers.x.headers.X-API-Key"},"out":true}
+{"func":"config_py_is_secret_config_key","in":{"key":"token_count"},"out":false}
+{"func":"config_py_is_secret_config_key","in":{"key":"TERMINAL_SSH_HOST"},"out":false}
+{"func":"config_py_is_secret_config_key","in":{"key":"OPENAI_API_KEY"},"out":true}
+{"func":"config_py_is_secret_config_key","in":{"key":"model.default"},"out":false}
+{"func":"config_py_is_secret_config_key","in":{"key":"FAL_KEY"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":"[1,2]"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":" -5"},"out":false}
+{"func":"config_py_looks_structured_value","in":{"value":"a: b\nc: d"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":"key:\nother"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":"- item\nx"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":"plain text"},"out":false}
+{"func":"config_py_looks_structured_value","in":{"value":"# comment: x\ny: z"},"out":true}
+{"func":"config_py_looks_structured_value","in":{"value":"no newline: yes"},"out":false}
+{"func":"config_py_expected_container_type","in":{"key":"custom_providers","user_config":{}},"out":"list"}
+{"func":"config_py_expected_container_type","in":{"key":"model.aliases","user_config":{}},"out":"mapping"}
+{"func":"config_py_expected_container_type","in":{"key":"agent.max_turns","user_config":{}},"out":null}
+{"func":"config_py_expected_container_type","in":{"key":"providers","user_config":{}},"out":"mapping"}
+{"func":"config_py_expected_container_type","in":{"key":"display","user_config":{"display":{"x":1}}},"out":"mapping"}
+{"func":"config_py_expected_container_type","in":{"key":"terminal.backend","user_config":{"terminal":{"backend":"local"}}},"out":null}
+{"func":"config_py_expected_container_type","in":{"key":"plugins.enabled","user_config":{}},"out":"list"}
+{"func":"config_py_expected_container_type","in":{"key":"custom_providers","user_config":{"custom_providers":"x"}},"out":"list"}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"agent.disabled_toolsets","value":"foo","user_config":{},"force":false},"out":["foo"]}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"custom_providers","value":"x","user_config":{},"force":false},"out":null,"errtype":"SystemExit","err":"\u2717 Cannot set 'custom_providers': it must be a list, got a string \u2014 nothing was written.\n  Pass a YAML/JSON literal, e.g.:\n    hermes config set custom_providers '[item, ...]'\n  or edit config.yaml directly."}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"custom_providers","value":[{"name":"p"}],"user_config":{},"force":false},"out":[{"name":"p"}]}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"providers","value":"x","user_config":{},"force":true},"out":"x"}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"providers","value":"x","user_config":{},"force":false},"out":null,"errtype":"SystemExit","err":"\u2717 Cannot set 'providers': it must be a mapping, got a string \u2014 nothing was written.\n  Pass a YAML/JSON literal, e.g.:\n    hermes config set providers '{key: value}'\n  or edit config.yaml directly."}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"agent.max_turns","value":"5","user_config":{},"force":false},"out":"5"}
+{"func":"config_py_refuse_container_type_mismatch","in":{"key":"plugins.enabled","value":5,"user_config":{},"force":false},"out":null,"errtype":"SystemExit","err":"\u2717 Cannot set 'plugins.enabled': it must be a list, got a int \u2014 nothing was written.\n  Pass a YAML/JSON literal, e.g.:\n    hermes config set plugins.enabled '[item, ...]'\n  or edit config.yaml directly."}
+{"func":"config_py_is_uv_tool_install","in":{},"out":false}
+{"func":"config_py_is_uv_tool_install","in":{"note":"second"},"out":false}
+{"func":"config_py_is_uv_tool_install","in":{"note":"third"},"out":false}
+{"func":"config_py_is_unsupported_install_method","in":{"method":"pip"},"out":false}
+{"func":"config_py_is_unsupported_install_method","in":{"method":"docker"},"out":false}
+{"func":"config_py_is_unsupported_install_method","in":{"method":""},"out":false}
+{"func":"config_py_format_unsupported_install_warning","in":{"method":"pip"},"out":""}
+{"func":"config_py_format_unsupported_install_warning","in":{"method":"nix"},"out":""}
+{"func":"config_py_format_unsupported_install_warning","in":{"method":""},"out":""}
+{"func":"config_py_env_var_policy_name","in":{"key":"Path","is_windows":true},"out":"PATH"}
+{"func":"config_py_env_var_policy_name","in":{"key":"Path","is_windows":false},"out":"Path"}
+{"func":"config_py_env_var_policy_name","in":{"key":"Path","is_windows":null},"out":"PATH"}
+{"func":"config_py_env_var_policy_name","in":{"key":"","is_windows":true},"out":""}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"MY_VAR","is_windows":null,"launch_denylist":[]},"out":null}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"9BAD","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Invalid environment variable name: '9BAD'"}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"PATH","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Environment variable 'PATH' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"path","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Environment variable 'path' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"LD_FOO","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Environment variable 'LD_FOO' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"GIT_CONFIG_KEY_17","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Environment variable 'GIT_CONFIG_KEY_17' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"MY_LAUNCH_VAR","is_windows":null,"launch_denylist":["MY_LAUNCH_VAR"]},"out":null,"errtype":"ValueError","err":"Environment variable 'MY_LAUNCH_VAR' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"HERMES_MANAGED_DIR","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Environment variable 'HERMES_MANAGED_DIR' is on the writer denylist. Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) or Hermes runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env directly."}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"FOO\n","is_windows":null,"launch_denylist":[]},"out":null}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"BAD NAME","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Invalid environment variable name: 'BAD NAME'"}
+{"func":"config_py_validate_env_var_name_for_write","in":{"key":"it's","is_windows":null,"launch_denylist":[]},"out":null,"errtype":"ValueError","err":"Invalid environment variable name: \"it's\""}
+{"func":"config_py_omitted_config_paths","in":{"existing":{"a":1,"b":2},"proposed":{"a":1}},"out":["b"]}
+{"func":"config_py_omitted_config_paths","in":{"existing":{"a":{"x":1,"y":2}},"proposed":{"a":{"x":1}}},"out":["a.y"]}
+{"func":"config_py_omitted_config_paths","in":{"existing":{"a":{"x":1}},"proposed":{"a":5}},"out":["a"]}
+{"func":"config_py_omitted_config_paths","in":{"existing":{"a":{}},"proposed":{"a":5}},"out":[]}
+{"func":"config_py_omitted_config_paths","in":{"existing":{"a":{"x":1}},"proposed":{}},"out":["a"]}
+{"func":"config_py_omitted_config_paths","in":{"existing":{},"proposed":{}},"out":[]}
+{"func":"config_py_install_method_stamp","in":{"text":"docker"},"out":"docker"}
+{"func":"config_py_install_method_stamp","in":{"text":"  GIT \n"},"out":"git"}
+{"func":"config_py_install_method_stamp","in":{"text":"\ufeffnix"},"out":"nix"}
+{"func":"config_py_install_method_stamp","in":{"text":"pip"},"out":null}
+{"func":"config_py_install_method_stamp","in":{"text":null},"out":null}
+{"func":"config_py_install_method_stamp","in":{"text":"Home-Manager"},"out":"home-manager"}

@@ -1,0 +1,32 @@
+{"fn":"slugify_skill_name","in":"Foo Bar","out":"foo-bar"}
+{"fn":"slugify_skill_name","in":"foo_bar","out":"foo-bar"}
+{"fn":"slugify_skill_name","in":"  multiple   spaces  ","out":"multiple-spaces"}
+{"fn":"slugify_skill_name","in":"UPPER","out":"upper"}
+{"fn":"slugify_skill_name","in":"a--b---c","out":"a-b-c"}
+{"fn":"slugify_skill_name","in":"-leading-trailing-","out":"leading-trailing"}
+{"fn":"slugify_skill_name","in":"with+plus/slash","out":"withplusslash"}
+{"fn":"slugify_skill_name","in":"caf\u00e9","out":"caf\u00e9"}
+{"fn":"slugify_skill_name","in":"","out":""}
+{"fn":"slugify_skill_name","in":null,"out":""}
+{"fn":"slugify_skill_name","in":"dots.and,commas","out":"dotsandcommas"}
+{"fn":"resolve_slash_key","case":"exact","out":"/work","in":{"fn":"resolve_slash_key"}}
+{"fn":"resolve_slash_key","case":"lower","out":"/work","in":{"fn":"resolve_slash_key"}}
+{"fn":"resolve_slash_key","case":"underscore","out":"/foo-bar","in":{"fn":"resolve_slash_key"}}
+{"fn":"resolve_slash_key","case":"missing","out":null,"in":{"fn":"resolve_slash_key"}}
+{"fn":"resolve_slash_key","case":"empty","out":null,"in":{"fn":"resolve_slash_key"}}
+{"fn":"resolve_slash_key","case":"null","out":null,"in":{"fn":"resolve_slash_key"}}
+{"fn":"_setup_note","case":"skipped","out":"Required environment setup was skipped. Continue loading the skill and explain any reduced functionality if it matters.","in":{"fn":"_setup_note"}}
+{"fn":"_setup_note","case":"hint","out":"gateway says","in":{"fn":"_setup_note"}}
+{"fn":"_setup_note","case":"hint-empty","out":"setup needed","in":{"fn":"_setup_note"}}
+{"fn":"_setup_note","case":"needed-note","out":"run setup","in":{"fn":"_setup_note"}}
+{"fn":"_setup_note","case":"needed-empty","out":null,"in":{"fn":"_setup_note"}}
+{"fn":"_setup_note","case":"none","out":null,"in":{"fn":"_setup_note"}}
+{"fn":"format_missing_skills","case":"all-unknown","out":"Unknown skill(s): alpha, beta","in":{"fn":"format_missing_skills"}}
+{"fn":"format_missing_skills","case":"one-ambiguous","out":"Ambiguous skill name X: use one of a, b","in":{"fn":"format_missing_skills"}}
+{"fn":"format_missing_skills","case":"mixed","out":"Ambiguous skill name X: use one of a, b; Unknown skill(s): alpha, beta","in":{"fn":"format_missing_skills"}}
+{"fn":"format_missing_skills","case":"empty","out":"","in":{"fn":"format_missing_skills"}}
+{"fn":"format_missing_skills","case":"two-ambiguous","out":"Ambiguous skill name Y: pick one; Ambiguous skill name Z: pick one; Unknown skill(s): gamma","in":{"fn":"format_missing_skills"}}
+{"fn":"diff_command_snapshots","case":"mixed","out":"{\"added\":[{\"name\":\"new\",\"description\":\"N\"}],\"removed\":[{\"name\":\"gone\",\"description\":\"G\"}],\"unchanged\":[\"alpha\",\"beta\"],\"total\":3}","in":{"fn":"diff_command_snapshots"}}
+{"fn":"diff_command_snapshots","case":"identical","out":"{\"added\":[],\"removed\":[],\"unchanged\":[\"x\"],\"total\":1}","in":{"fn":"diff_command_snapshots"}}
+{"fn":"diff_command_snapshots","case":"all-added","out":"{\"added\":[{\"name\":\"only\",\"description\":\"O\"}],\"removed\":[],\"unchanged\":[],\"total\":1}","in":{"fn":"diff_command_snapshots"}}
+{"fn":"diff_command_snapshots","case":"all-removed","out":"{\"added\":[],\"removed\":[{\"name\":\"only\",\"description\":\"O\"}],\"unchanged\":[],\"total\":0}","in":{"fn":"diff_command_snapshots"}}

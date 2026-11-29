@@ -1,0 +1,19 @@
+{"family":"strip","out":[],"in":{}}
+{"family":"desc","case":0,"name":"Daytona","out":"a Daytona environment (likely Linux)","in":{"name":"Daytona"}}
+{"family":"desc","case":1,"name":"local","out":"a local environment (likely Linux)","in":{"name":"local"}}
+{"family":"desc","case":2,"name":"","out":"a  environment (likely Linux)","in":{"name":""}}
+{"family":"desc","case":3,"name":"A&B","out":"a A&B environment (likely Linux)","in":{"name":"A&B"}}
+{"family":"aaen","case":0,"prefix":"WHATSAPP","out":["GATEWAY_ALLOW_ALL_USERS","WHATSAPP_ALLOW_ALL_USERS"],"in":{"prefix":"WHATSAPP"}}
+{"family":"aaen","case":1,"prefix":"TELEGRAM","out":["GATEWAY_ALLOW_ALL_USERS","TELEGRAM_ALLOW_ALL_USERS"],"in":{"prefix":"TELEGRAM"}}
+{"family":"aaen","case":2,"prefix":"","out":["GATEWAY_ALLOW_ALL_USERS","_ALLOW_ALL_USERS"],"in":{"prefix":""}}
+{"family":"aaen","case":3,"prefix":"X","out":["GATEWAY_ALLOW_ALL_USERS","X_ALLOW_ALL_USERS"],"in":{"prefix":"X"}}
+{"family":"norm","case":0,"name":"ProFile Name","out":"profile name","in":{"name":"ProFile Name"}}
+{"family":"norm","case":1,"name":"  mysite  ","out":"mysite","in":{"name":"  mysite  "}}
+{"family":"norm","case":2,"name":"","out":"","in":{"name":""}}
+{"family":"norm","case":3,"name":"ALLCAPS","out":"allcaps","in":{"name":"ALLCAPS"}}
+{"family":"norm","case":4,"name":"under_score","out":"under_score","in":{"name":"under_score"}}
+{"family":"serves","case":0,"profiles":["default","coder"],"profile":"default","out":1,"in":{"profiles":["default","coder"],"profile":"default"}}
+{"family":"serves","case":1,"profiles":["default","coder"],"profile":"CODER","out":1,"in":{"profiles":["default","coder"],"profile":"CODER"}}
+{"family":"serves","case":2,"profiles":["default","coder"],"profile":"gone","out":0,"in":{"profiles":["default","coder"],"profile":"gone"}}
+{"family":"serves","case":3,"profiles":["default","coder"],"profile":"","out":0,"in":{"profiles":["default","coder"],"profile":""}}
+{"family":"serves","case":4,"profiles":["A B"],"profile":"a b","out":1,"in":{"profiles":["A B"],"profile":"a b"}}

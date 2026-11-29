@@ -1,0 +1,8 @@
+{"tag":"owned","case":0,"in":{"owner":{"type":"session","id":"s1"}},"out":true}
+{"tag":"owned","case":1,"in":{"owner":{"type":"chat"}},"out":false}
+{"tag":"owned","case":2,"in":{"owner":null},"out":false}
+{"tag":"owned","case":3,"in":{"owner":"nope"},"out":false}
+{"tag":"owned","case":4,"in":{},"out":false}
+{"tag":"owned","case":5,"in":null,"out":false}
+{"tag":"owned","case":6,"in":[1,2],"out":false}
+{"tag":"owned","case":7,"in":{"owner":{"type":"session"},"x":1},"out":true}

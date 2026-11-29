@@ -1,0 +1,16 @@
+{"fn":"_public_url_from_redirect","in":"https://example.com/auth/callback","out":"https://example.com"}
+{"fn":"_public_url_from_redirect","in":"http://localhost:8080/auth/callback","out":"http://localhost:8080"}
+{"fn":"_public_url_from_redirect","in":"https://example.com","out":"https://example.com"}
+{"fn":"_public_url_from_redirect","in":"https://example.com/","out":"https://example.com"}
+{"fn":"_public_url_from_redirect","in":"https://example.com:8443/cb?x=1","out":"https://example.com:8443"}
+{"fn":"_public_url_from_redirect","in":"ftp://example.com/cb","out":""}
+{"fn":"_public_url_from_redirect","in":"not-a-url","out":""}
+{"fn":"_public_url_from_redirect","in":"","out":""}
+{"fn":"_public_url_from_redirect","in":null,"out":""}
+{"fn":"_public_url_from_redirect","in":"https://[::1]:9000/cb","out":"https://[::1]:9000"}
+{"fn":"_resolve_portal_base_url","case":"override","out":"https://custom.example","in":{"fn":"_resolve_portal_base_url"}}
+{"fn":"_resolve_portal_base_url","case":"override-trailing","out":"https://custom.example","in":{"fn":"_resolve_portal_base_url"}}
+{"fn":"_resolve_portal_base_url","case":"stored","out":"https://stored.example","in":{"fn":"_resolve_portal_base_url"}}
+{"fn":"_resolve_portal_base_url","case":"default","out":"https://portal.nousresearch.com","in":{"fn":"_resolve_portal_base_url"}}
+{"fn":"_resolve_portal_base_url","case":"override-blank","out":"https://stored.example","in":{"fn":"_resolve_portal_base_url"}}
+{"fn":"_resolve_portal_base_url","case":"stored-blank","out":"https://portal.nousresearch.com","in":{"fn":"_resolve_portal_base_url"}}

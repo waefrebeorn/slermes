@@ -1,0 +1,19 @@
+{"fn":"_str_arg","case":"plain","out":"hello","in":{"fn":"_str_arg"}}
+{"fn":"_str_arg","case":"empty","out":"","in":{"fn":"_str_arg"}}
+{"fn":"_str_arg","case":"null","out":"","in":{"fn":"_str_arg"}}
+{"fn":"_str_arg","case":"missing","out":"","in":{"fn":"_str_arg"}}
+{"fn":"_str_arg","case":"no-map","out":"","in":{"fn":"_str_arg"}}
+{"fn":"busy_message","case":"replying","out":"session busy \u2014 Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /model.","in":{"fn":"busy_message"}}
+{"fn":"busy_message","case":"compressing","out":"session busy \u2014 a /compress is running; run /compress when it finishes.","in":{"fn":"busy_message"}}
+{"fn":"busy_message","case":"no-slash","out":"session busy \u2014 Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /model.","in":{"fn":"busy_message"}}
+{"fn":"busy_message","case":"many-slashes","out":"session busy \u2014 Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /loop.","in":{"fn":"busy_message"}}
+{"fn":"_err","case":"no-data","out":"{\"jsonrpc\":\"2.0\",\"id\":\"7\",\"error\":{\"code\":4001,\"message\":\"no active session\"}}","in":{"fn":"_err"}}
+{"fn":"_err","case":"with-data","out":"{\"jsonrpc\":\"2.0\",\"id\":\"7\",\"error\":{\"code\":4064,\"message\":\"profile 'x' not found\",\"data\":\"extra\"}}","in":{"fn":"_err"}}
+{"fn":"_err","case":"escapes","out":"{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":4001,\"message\":\"quote\\\" and \\\\ slash\"}}","in":{"fn":"_err"}}
+{"fn":"_mcp_plugin_write_error","case":"provided","out":"{\"jsonrpc\":\"2.0\",\"id\":\"3\",\"error\":{\"code\":4090,\"message\":\"server 'github' is provided by plugin 'github-mcp' and cannot be modified\"}}","in":{"fn":"_mcp_plugin_write_error"}}
+{"fn":"_mcp_plugin_write_error","case":"not-provided","out":"","in":{"fn":"_mcp_plugin_write_error"}}
+{"fn":"_mcp_plugin_write_error","case":"no-plugins","out":"","in":{"fn":"_mcp_plugin_write_error"}}
+{"fn":"_busy_error","case":"running","out":"{\"jsonrpc\":\"2.0\",\"id\":\"5\",\"error\":{\"code\":4009,\"message\":\"session busy \u2014 Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /model.\"}}","in":{"fn":"_busy_error"}}
+{"fn":"_busy_error","case":"compressing","out":"{\"jsonrpc\":\"2.0\",\"id\":\"5\",\"error\":{\"code\":4009,\"message\":\"session busy \u2014 a /compress is running; run /compress when it finishes.\"}}","in":{"fn":"_busy_error"}}
+{"fn":"_busy_error","case":"idle","out":"","in":{"fn":"_busy_error"}}
+{"fn":"_busy_error","case":"no-session","out":"","in":{"fn":"_busy_error"}}

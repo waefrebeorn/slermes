@@ -1,0 +1,33 @@
+{"family":"normalize","case":"n_0","in":"6012:47@s.whatsapp.net","out":"6012"}
+{"family":"normalize","case":"n_1","in":"6012@lid","out":"6012"}
+{"family":"normalize","case":"n_2","in":"+6012","out":"6012"}
+{"family":"normalize","case":"n_3","in":"","out":""}
+{"family":"normalize","case":"n_4","in":"+6012345678","out":"6012345678"}
+{"family":"normalize","case":"n_5","in":"AB+12@x","out":"AB12"}
+{"family":"normalize","case":"n_6","in":"  +6012  ","out":"6012"}
+{"family":"normalize","case":"n_7","in":"6012.us","out":"6012.us"}
+{"family":"normalize","case":"n_8","in":"+","out":""}
+{"family":"normalize","case":"n_9","in":"::","out":""}
+{"family":"normalize","case":"n_10","in":"@","out":""}
+{"family":"tojid","case":"j_0","in":"6012","out":"6012@s.whatsapp.net"}
+{"family":"tojid","case":"j_1","in":"+6012","out":"6012@s.whatsapp.net"}
+{"family":"tojid","case":"j_2","in":"+6012 34","out":"601234@s.whatsapp.net"}
+{"family":"tojid","case":"j_3","in":"6012-01","out":"601201@s.whatsapp.net"}
+{"family":"tojid","case":"j_4","in":"6012:47@s.whatsapp.net","out":"6012@s.whatsapp.net"}
+{"family":"tojid","case":"j_5","in":"6012:47@lid","out":"6012@lid"}
+{"family":"tojid","case":"j_6","in":"user@domain","out":"user@domain"}
+{"family":"tojid","case":"j_7","in":"user:dev@x.com","out":"user@x.com"}
+{"family":"tojid","case":"j_8","in":"","out":""}
+{"family":"tojid","case":"j_9","in":"abc","out":"abc"}
+{"family":"tojid","case":"j_10","in":"s.whatsapp.net","out":"s.whatsapp.net"}
+{"family":"tojid","case":"j_11","in":"6012@s.whatsapp.net","out":"6012@s.whatsapp.net"}
+{"family":"tojid","case":"j_12","in":" (6012) 555 ","out":"6012555@s.whatsapp.net"}
+{"family":"mention","case":"m_0","in":"6012@s.whatsapp.net","out":"6012@s.whatsapp.net"}
+{"family":"mention","case":"m_1","in":"6012@lid","out":"6012@lid"}
+{"family":"mention","case":"m_2","in":"6012@x.com","out":""}
+{"family":"mention","case":"m_3","in":"user@s.whatsapp.net","out":""}
+{"family":"mention","case":"m_4","in":"6012","out":"6012@s.whatsapp.net"}
+{"family":"mention","case":"m_5","in":"+6012","out":"6012@s.whatsapp.net"}
+{"family":"mention","case":"m_6","in":"user:dev@lid","out":""}
+{"family":"mention","case":"m_7","in":"","out":""}
+{"family":"mention","case":"m_8","in":"12345@s.whatsapp.net","out":"12345@s.whatsapp.net"}

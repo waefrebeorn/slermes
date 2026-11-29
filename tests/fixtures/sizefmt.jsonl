@@ -1,0 +1,24 @@
+{"case":"fb_0","in":null,"out":"?"}
+{"case":"fb_1","in":"","out":"?"}
+{"case":"fb_2","in":"   ","out":"?"}
+{"case":"fb_3","in":"0","out":"0 B"}
+{"case":"fb_4","in":"1","out":"1 B"}
+{"case":"fb_5","in":"512","out":"512 B"}
+{"case":"fb_6","in":"1023","out":"1023 B"}
+{"case":"fb_7","in":"1023.9","out":"1023 B"}
+{"case":"fb_8","in":"1024","out":"1.0 KB"}
+{"case":"fb_9","in":"1536","out":"1.5 KB"}
+{"case":"fb_10","in":"1048576","out":"1.0 MB"}
+{"case":"fb_11","in":"1073741824","out":"1.0 GB"}
+{"case":"fb_12","in":"1099511627776","out":"1.0 TB"}
+{"case":"fb_13","in":"1.5","out":"1 B"}
+{"case":"fb_14","in":"-5","out":"-5 B"}
+{"case":"fb_15","in":"abc","out":"?"}
+{"case":"fb_16","in":"12abc","out":"?"}
+{"case":"fb_17","in":" 1234 ","out":"1.2 KB"}
+{"case":"fb_18","in":"1234567","out":"1.2 MB"}
+{"case":"fb_19","in":"1e6","out":"976.6 KB"}
+{"case":"fb_20","in":"inf","out":"inf TB"}
+{"case":"fb_21","in":"nan","out":"nan TB"}
+{"case":"fb_22","in":"0.0","out":"0 B"}
+{"case":"fb_23","in":"-1024","out":"-1024 B"}

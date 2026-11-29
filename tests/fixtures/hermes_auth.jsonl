@@ -1,0 +1,46 @@
+{"family":"local","case":"l_0","in":"http://localhost:5006","ret":1}
+{"family":"local","case":"l_1","in":"https://127.0.0.1/v1","ret":1}
+{"family":"local","case":"l_2","in":"http://[::1]","ret":1}
+{"family":"local","case":"l_3","in":"http://0.0.0.0/x","ret":1}
+{"family":"local","case":"l_4","in":"https://api.actual.inc","ret":0}
+{"family":"local","case":"l_5","in":"https://example.com","ret":0}
+{"family":"local","case":"l_6","in":"","ret":0}
+{"family":"local","case":"l_7","in":"http://LOCALHOST.","ret":1}
+{"family":"local","case":"l_8","in":null,"ret":0}
+{"family":"normalize","case":"n_0","in":"https://api.actual.inc","out":"https://api.actual.inc/v1"}
+{"family":"normalize","case":"n_1","in":"https://api.actual.inc/","out":"https://api.actual.inc/v1"}
+{"family":"normalize","case":"n_2","in":"http://localhost:5006","out":"http://localhost:5006/v1"}
+{"family":"normalize","case":"n_3","in":"https://127.0.0.1","out":"https://127.0.0.1/v1"}
+{"family":"normalize","case":"n_4","in":"https://api.actual.inc/v1","out":"https://api.actual.inc/v1"}
+{"family":"normalize","case":"n_5","in":"  https://api.actual.inc/v1/  ","out":"https://api.actual.inc/v1"}
+{"family":"normalize","case":"n_6","in":"https://eu.actual.inc","out":"https://eu.actual.inc"}
+{"family":"normalize","case":"n_7","in":"","out":"https://api.actual.inc/v1"}
+{"family":"normalize","case":"n_8","in":"https://example.com/api","out":"https://example.com/api"}
+{"family":"normalize","case":"n_9","in":"https://0.0.0.0/base","out":"https://0.0.0.0/base"}
+{"family":"normalize","case":"n_10","in":null,"out":"https://api.actual.inc/v1"}
+{"family":"placeholder","case":"ph_0","in":"your-api-key-here","ret":0}
+{"family":"placeholder","case":"ph_1","in":"YOUR_KEY_HERE","ret":1}
+{"family":"placeholder","case":"ph_2","in":"sk-xxxxx","ret":1}
+{"family":"placeholder","case":"ph_3","in":"sk-ant-123","ret":0}
+{"family":"placeholder","case":"ph_4","in":"sk-abc","ret":0}
+{"family":"placeholder","case":"ph_5","in":"ghp_xxxxxxxx","ret":1}
+{"family":"placeholder","case":"ph_6","in":"hf_yyyy","ret":0}
+{"family":"placeholder","case":"ph_7","in":"982039384","ret":0}
+{"family":"placeholder","case":"ph_8","in":"xxxx","ret":1}
+{"family":"placeholder","case":"ph_9","in":"xx xx","ret":1}
+{"family":"placeholder","case":"ph_10","in":"sk-","ret":0}
+{"family":"placeholder","case":"ph_11","in":"","ret":0}
+{"family":"placeholder","case":"ph_12","in":"your_placeholder_here","ret":1}
+{"family":"placeholder","case":"ph_13","in":null,"ret":0}
+{"family":"placeholder","case":"ph_14","in":"sk-xxxX","ret":1}
+{"family":"keyprefix","case":"k_0","prov":"openrouter","val":"sk-or-v1-abc","ret":1,"in":{"prov":"openrouter","val":"sk-or-v1-abc"}}
+{"family":"keyprefix","case":"k_1","prov":"openrouter","val":"sk-abc","ret":0,"in":{"prov":"openrouter","val":"sk-abc"}}
+{"family":"keyprefix","case":"k_2","prov":"openrouter","val":"","ret":0,"in":{"prov":"openrouter","val":""}}
+{"family":"keyprefix","case":"k_3","prov":"anthropic","val":"sk-ant-123","ret":0,"in":{"prov":"anthropic","val":"sk-ant-123"}}
+{"family":"keyprefix","case":"k_4","prov":"openrouter","val":"SK-OR-V1-XYZ","ret":0,"in":{"prov":"openrouter","val":"SK-OR-V1-XYZ"}}
+{"family":"keyprefix","case":"k_5","prov":"openai","val":"sk-123","ret":0,"in":{"prov":"openai","val":"sk-123"}}
+{"family":"openrouter","case":"o_0","in":"sk-or-v1-abc","ret":1}
+{"family":"openrouter","case":"o_1","in":" sk-or-v1-xyz ","ret":1}
+{"family":"openrouter","case":"o_2","in":null,"ret":0}
+{"family":"openrouter","case":"o_3","in":"","ret":0}
+{"family":"openrouter","case":"o_4","in":"sk-abc","ret":0}

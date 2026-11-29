@@ -1,0 +1,22 @@
+{"fn":"_human_gb","case":"one","out":"1.0 GB","in":{"fn":"_human_gb"}}
+{"fn":"_human_gb","case":"half","out":"0.5 GB","in":{"fn":"_human_gb"}}
+{"fn":"_human_gb","case":"zero","out":"0.0 GB","in":{"fn":"_human_gb"}}
+{"fn":"_human_gb","case":"fraction","out":"1.5 GB","in":{"fn":"_human_gb"}}
+{"fn":"_human_gb","case":"small","out":"0.0 GB","in":{"fn":"_human_gb"}}
+{"fn":"_k_label","case":"exact","out":"2K","in":{"fn":"_k_label"}}
+{"fn":"_k_label","case":"under","out":"1K","in":{"fn":"_k_label"}}
+{"fn":"_k_label","case":"over","out":"2K","in":{"fn":"_k_label"}}
+{"fn":"_k_label","case":"zero","out":"0K","in":{"fn":"_k_label"}}
+{"fn":"_k_label","case":"negative","out":"-1K","in":{"fn":"_k_label"}}
+{"fn":"_k_label","case":"large","out":"1205K","in":{"fn":"_k_label"}}
+{"fn":"_rate_and_eta","case":"normal","have_rate":true,"rate":100.0,"have_eta":true,"eta":1,"in":{"fn":"_rate_and_eta","have_rate":true,"rate":100.0,"have_eta":true,"eta":1}}
+{"fn":"_rate_and_eta","case":"one-sample","have_rate":false,"rate":null,"have_eta":false,"eta":null,"in":{"fn":"_rate_and_eta","have_rate":false,"rate":null,"have_eta":false,"eta":null}}
+{"fn":"_rate_and_eta","case":"too-short","have_rate":false,"rate":null,"have_eta":false,"eta":null,"in":{"fn":"_rate_and_eta","have_rate":false,"rate":null,"have_eta":false,"eta":null}}
+{"fn":"_rate_and_eta","case":"not-moved","have_rate":false,"rate":null,"have_eta":false,"eta":null,"in":{"fn":"_rate_and_eta","have_rate":false,"rate":null,"have_eta":false,"eta":null}}
+{"fn":"_rate_and_eta","case":"window","have_rate":true,"rate":225.0,"have_eta":true,"eta":0,"in":{"fn":"_rate_and_eta","have_rate":true,"rate":225.0,"have_eta":true,"eta":0}}
+{"fn":"_rate_and_eta","case":"no-total","have_rate":true,"rate":100.0,"have_eta":false,"eta":null,"in":{"fn":"_rate_and_eta","have_rate":true,"rate":100.0,"have_eta":false,"eta":null}}
+{"fn":"_rate_and_eta","case":"finished","have_rate":true,"rate":200.0,"have_eta":true,"eta":0,"in":{"fn":"_rate_and_eta","have_rate":true,"rate":200.0,"have_eta":true,"eta":0}}
+{"fn":"_record_rate_window","case":"keep-all","out":[0.0,0,1.0,50,2.0,100],"in":{"fn":"_record_rate_window"}}
+{"fn":"_record_rate_window","case":"trim-old","out":[10.0,100],"in":{"fn":"_record_rate_window"}}
+{"fn":"_record_rate_window","case":"keep-one","out":[0.0,0],"in":{"fn":"_record_rate_window"}}
+{"fn":"_record_rate_window","case":"trim-to-one","out":[8.0,50,16.0,100],"in":{"fn":"_record_rate_window"}}

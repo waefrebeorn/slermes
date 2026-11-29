@@ -1,0 +1,6 @@
+{"fn":"_lock_variants","in":1,"out":[1,65,129,193]}
+{"fn":"_lock_variants","in":2,"out":[2,66,130,194]}
+{"fn":"_lock_variants","in":0,"out":[0,64,128,192]}
+{"fn":"_lock_twins","in":1,"out":[65,129,193]}
+{"fn":"_lock_twins","in":2,"out":[66,130,194]}
+{"fn":"_lock_twins","in":0,"out":[64,128,192]}

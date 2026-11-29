@@ -1,0 +1,23 @@
+{"family":"msg","case":"m_0","in":{},"count":0,"cost100":0}
+{"family":"msg","case":"m_1","in":{"content":null},"count":0,"cost100":0}
+{"family":"msg","case":"m_2","in":{"content":"plain text"},"count":0,"cost100":0}
+{"family":"msg","case":"m_3","in":{"content":[{"type":"text","text":"hi"}]},"count":0,"cost100":0}
+{"family":"msg","case":"m_4","in":{"content":[{"type":"image"}]},"count":1,"cost100":100}
+{"family":"msg","case":"m_5","in":{"content":[{"type":"image_url","url":"x"},{"type":"image"}]},"count":2,"cost100":200}
+{"family":"msg","case":"m_6","in":{"content":[{"type":"input_image","data":"a"},{"type":"tool_use"},{"type":"text"}]},"count":1,"cost100":100}
+{"family":"msg","case":"m_7","in":{"content":[{"type":"image"},{"type":"image"},{"type":"image"}]},"count":3,"cost100":300}
+{"family":"msg","case":"m_8","in":{"content":[7,"str",null,{"type":"image"}]},"count":1,"cost100":100}
+{"family":"msg","case":"m_9","in":{"content":[{"type":"video"}]},"count":0,"cost100":0}
+{"family":"msg","case":"m_10","in":{"_anthropic_content_blocks":[{"type":"image"}]},"count":1,"cost100":100}
+{"family":"msg","case":"m_11","in":{"_anthropic_content_blocks":[{"type":"text"}]},"count":0,"cost100":0}
+{"family":"msg","case":"m_12","in":{"_anthropic_content_blocks":"nope"},"count":0,"cost100":0}
+{"family":"msg","case":"m_13","in":{"content":{"_multimodal":true,"content":[{"type":"image"},{"type":"image_url"}]}},"count":2,"cost100":200}
+{"family":"msg","case":"m_14","in":{"content":{"_multimodal":false,"content":[{"type":"image"}]}},"count":0,"cost100":0}
+{"family":"msg","case":"m_15","in":{"content":{"_multimodal":1,"content":[{"type":"image"}]}},"count":1,"cost100":100}
+{"family":"msg","case":"m_16","in":{"output":[{"type":"image"},{"type":"function_call_output"}]},"count":1,"cost100":100}
+{"family":"msg","case":"m_17","in":{"content":[{"type":"image"}],"output":[{"type":"image"}],"_anthropic_content_blocks":[{"type":"image"}]},"count":3,"cost100":300}
+{"family":"msgs","case":"a_0","in":[],"total":0}
+{"family":"msgs","case":"a_1","in":[{"content":[{"type":"image"}]}],"total":1}
+{"family":"msgs","case":"a_2","in":[{"content":[{"type":"image"}]},{"content":[{"type":"image"},{"type":"image"}]}],"total":3}
+{"family":"msgs","case":"a_3","in":["not a dict",7,{"content":[{"type":"image_url"}]}],"total":1}
+{"family":"msgs","case":"a_4","in":null,"total":0}

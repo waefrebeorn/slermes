@@ -1,0 +1,44 @@
+{"case":1,"fn":"search_ok","in":{"results":[{"url":"u","title":"t"}]},"out":"{\"success\":true,\"data\":{\"web\":[{\"url\":\"u\",\"title\":\"t\"}]}}"}
+{"case":2,"fn":"search_ok","in":{"results":[]},"out":"{\"success\":true,\"data\":{\"web\":[]}}"}
+{"case":3,"fn":"search_fail","in":{"error":"boom"},"out":"{\"success\":false,\"error\":\"boom\"}"}
+{"case":4,"fn":"web_hit","in":{"url":"u","title":"t","description":"d","position":1},"out":"{\"url\":\"u\",\"title\":\"t\",\"description\":\"d\",\"position\":1}"}
+{"case":5,"fn":"title_hit","in":{"title":"t","url":"u","description":"d","position":2},"out":"{\"title\":\"t\",\"url\":\"u\",\"description\":\"d\",\"position\":2}"}
+{"case":6,"fn":"document","in":{"url":"u","title":"t","content":"c","source_url":null},"out":"{\"url\":\"u\",\"title\":\"t\",\"content\":\"c\",\"raw_content\":\"c\",\"metadata\":{\"sourceURL\":\"u\",\"title\":\"t\"}}"}
+{"case":7,"fn":"document","in":{"url":"u","title":"t","content":"c","source_url":"s"},"out":"{\"url\":\"u\",\"title\":\"t\",\"content\":\"c\",\"raw_content\":\"c\",\"metadata\":{\"sourceURL\":\"s\",\"title\":\"t\"}}"}
+{"case":8,"fn":"page_error","in":{"url":"u","error":"e"},"out":"{\"url\":\"u\",\"title\":\"\",\"content\":\"\",\"error\":\"e\"}"}
+{"case":9,"fn":"extract_fail","in":{"urls":["a","b"],"error":"e"},"out":"[{\"url\":\"a\",\"title\":\"\",\"content\":\"\",\"error\":\"e\"},{\"url\":\"b\",\"title\":\"\",\"content\":\"\",\"error\":\"e\"}]"}
+{"case":10,"fn":"extract_fail","in":{"urls":[],"error":"e"},"out":"[]"}
+{"case":11,"fn":"extract_interrupted","in":{"urls":["a","b"]},"out":"[{\"url\":\"a\",\"error\":\"Interrupted\",\"title\":\"\"},{\"url\":\"b\",\"error\":\"Interrupted\",\"title\":\"\"}]"}
+{"case":12,"fn":"is_origin_http_error","in":{"error":"HTTP 403 from origin"},"out":"true"}
+{"case":13,"fn":"is_origin_http_error","in":{"error":"HTTP 403 from origin: blocked"},"out":"true"}
+{"case":14,"fn":"is_origin_http_error","in":{"error":"HTTP 404 from originx"},"out":"false"}
+{"case":15,"fn":"is_origin_http_error","in":{"error":"http 403 from origin"},"out":"false"}
+{"case":16,"fn":"is_origin_http_error","in":{"error":null},"out":"false"}
+{"case":17,"fn":"origin_http_error","in":{"status":403,"reason":null},"out":"\"HTTP 403 from origin\""}
+{"case":18,"fn":"origin_http_error","in":{"status":403,"reason":"  blocked  "},"out":"\"HTTP 403 from origin: blocked\""}
+{"case":19,"fn":"origin_http_error","in":{"status":200,"reason":null},"out":"null"}
+{"case":20,"fn":"origin_http_error","in":{"status":"404","reason":"nope"},"out":"\"HTTP 404 from origin: nope\""}
+{"case":21,"fn":"origin_http_error","in":{"status":true,"reason":null},"out":"null"}
+{"case":22,"fn":"origin_http_error","in":{"status":"abc","reason":null},"out":"null"}
+{"case":23,"fn":"origin_http_error","in":{"status":500,"reason":""},"out":"\"HTTP 500 from origin\""}
+{"case":24,"fn":"origin_http_error","in":{"status":null,"reason":null},"out":"null"}
+{"case":25,"fn":"exa_crawl_status","in":{"text":"x CRAWL_HTTP_429"},"out":"429"}
+{"case":26,"fn":"exa_crawl_status","in":{"text":"CRAWL_NOT_FOUND"},"out":"404"}
+{"case":27,"fn":"exa_crawl_status","in":{"text":"CRAWL_HTTP_404  "},"out":"404"}
+{"case":28,"fn":"exa_crawl_status","in":{"text":"xCRAWL_NOT_FOUND"},"out":"null"}
+{"case":29,"fn":"exa_crawl_status","in":{"text":"nothing"},"out":"null"}
+{"case":30,"fn":"keenable_origin_error","in":{"status":403,"body":"{\"message\":\"the target server returned 403\"}"},"out":"\"HTTP 403 from origin: the target server returned 403\""}
+{"case":31,"fn":"keenable_origin_error","in":{"status":404,"body":"{\"message\":\"The page does not exist.\"}"},"out":"\"HTTP 404 from origin: The page does not exist.\""}
+{"case":32,"fn":"keenable_origin_error","in":{"status":429,"body":"{\"message\":\"rate limited\"}"},"out":"null"}
+{"case":33,"fn":"keenable_origin_error","in":{"status":403,"body":"not json"},"out":"null"}
+{"case":34,"fn":"with_origin_status","in":{"entry":{"url":"u","title":""},"status":403,"reason":null},"out":"{\"url\":\"u\",\"title\":\"\",\"error\":\"HTTP 403 from origin\"}"}
+{"case":35,"fn":"with_origin_status","in":{"entry":{"url":"u","error":"keep"},"status":200,"reason":null},"out":"{\"url\":\"u\",\"error\":\"keep\"}"}
+{"case":36,"fn":"vendor_error_entry","in":{"url":"u","status":403,"reason":null,"body":"body"},"out":"{\"url\":\"u\",\"title\":\"\",\"content\":\"body\",\"error\":\"HTTP 403 from origin\",\"metadata\":{\"sourceURL\":\"u\"}}"}
+{"case":37,"fn":"vendor_error_entry","in":{"url":"u","status":null,"reason":"http_error","body":"b"},"out":"{\"url\":\"u\",\"title\":\"\",\"content\":\"\",\"error\":\"b\",\"metadata\":{\"sourceURL\":\"u\"}}"}
+{"case":38,"fn":"vendor_error_entry","in":{"url":"u","status":null,"reason":null,"body":null},"out":"{\"url\":\"u\",\"title\":\"\",\"content\":\"\",\"error\":\"extraction failed\",\"metadata\":{\"sourceURL\":\"u\"}}"}
+{"case":39,"fn":"titled_rows","in":{"rows":[{"title":"a","url":"u1","snippet":"s1"},{"title":"b","url":"u2","snippet":"s2"}],"description_key":"snippet"},"out":"[{\"title\":\"a\",\"url\":\"u1\",\"description\":\"s1\",\"position\":1},{\"title\":\"b\",\"url\":\"u2\",\"description\":\"s2\",\"position\":2}]"}
+{"case":40,"fn":"titled_rows","in":{"rows":[{"url":"u1"}],"description_key":"snippet"},"out":"[{\"title\":\"\",\"url\":\"u1\",\"description\":\"\",\"position\":1}]"}
+{"case":41,"fn":"titled_rows","in":{"rows":[{"title":null,"url":"u1","snippet":5}],"description_key":"snippet"},"out":"[{\"title\":\"None\",\"url\":\"u1\",\"description\":\"5\",\"position\":1}]"}
+{"case":42,"fn":"setup_schema","in":{"name":"n","badge":"b","tag":"t","key_env":"K","prompt":"p","url":"u","extra":{"web_tier":"free"}},"out":"{\"name\":\"n\",\"badge\":\"b\",\"tag\":\"t\",\"env_vars\":[{\"key\":\"K\",\"prompt\":\"p\",\"url\":\"u\"}],\"web_tier\":\"free\"}"}
+{"case":43,"fn":"setup_schema","in":{"name":"n","badge":"b","tag":"t","key_env":"","prompt":"","url":"","extra":{}},"out":"{\"name\":\"n\",\"badge\":\"b\",\"tag\":\"t\",\"env_vars\":[]}"}
+{"case":44,"fn":"keyless_variant_schema","in":{"display":"Exa","key_env":"EXA_KEY","key_url":"https://x","free_tag":"free","paid_tag":"paid"},"out":"{\"name\":\"Exa \u00b7 Free (keyless)\",\"badge\":\"free \u00b7 no key\",\"tag\":\"free\",\"env_vars\":[],\"web_tier\":\"free\",\"variants\":[{\"name\":\"Exa \u00b7 Paid (API key)\",\"badge\":\"paid\",\"tag\":\"paid\",\"env_vars\":[{\"key\":\"EXA_KEY\",\"prompt\":\"Exa API key\",\"url\":\"https://x\"}],\"web_tier\":\"paid\"}]}"}

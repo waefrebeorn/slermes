@@ -1,0 +1,15 @@
+{"in":"{}","ret":0}
+{"in":"{\"tools\":[{\"type\":\"function\",\"name\":\"read_file\"}]}","ret":0}
+{"in":"{\"tools\":[{\"type\":\"web_search\"}]}","ret":1}
+{"in":"{\"tools\":[{\"name\":\"no_type\"},{\"type\":\"custom\"}]}","ret":0}
+{"in":"{\"tools\":\"nope\"}","ret":0}
+{"in":"{\"web_search_options\":{}}","ret":1}
+{"in":"{\"extra_body\":{\"web_search_options\":null}}","ret":1}
+{"in":"{\"extra_body\":{\"tools\":[{\"type\":\"code_interpreter\"}]}}","ret":1}
+{"in":"{\"plugins\":[{\"id\":\"pareto-router\"}]}","ret":0}
+{"in":"{\"plugins\":[{\"id\":\"web\"}]}","ret":1}
+{"in":"{\"plugins\":[\"bare-string\"]}","ret":1}
+{"in":"{\"plugins\":[]}","ret":0}
+{"in":"{\"extra_body\":{\"plugins\":[{\"id\":\"pareto-router\"},{\"id\":\"web\"}]}}","ret":1}
+{"in":"{\"extra_body\":\"not-an-object\"}","ret":0}
+{"in":"{\"tools\":[7,null,{\"type\":\"function\"}]}","ret":0}

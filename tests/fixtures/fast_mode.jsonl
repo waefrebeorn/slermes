@@ -1,0 +1,40 @@
+{"family":"pst","case":"pst_0","in":null,"out":null}
+{"family":"pst","case":"pst_1","in":"","out":null}
+{"family":"pst","case":"pst_2","in":"fast","out":"priority"}
+{"family":"pst","case":"pst_3","in":"FAS T","out":null}
+{"family":"pst","case":"pst_4","in":"on","out":"priority"}
+{"family":"pst","case":"pst_5","in":"priority","out":"priority"}
+{"family":"pst","case":"pst_6","in":"ultrafast","out":"ultrafast"}
+{"family":"pst","case":"pst_7","in":"ultra","out":"ultrafast"}
+{"family":"pst","case":"pst_8","in":"auto","out":"auto"}
+{"family":"pst","case":"pst_9","in":"cold","out":"cold"}
+{"family":"pst","case":"pst_10","in":"normal","out":null}
+{"family":"pst","case":"pst_11","in":"default","out":null}
+{"family":"pst","case":"pst_12","in":"standard","out":null}
+{"family":"pst","case":"pst_13","in":"off","out":null}
+{"family":"pst","case":"pst_14","in":"none","out":null}
+{"family":"pst","case":"pst_15","in":"bogus","out":null}
+{"family":"pst","case":"pst_16","in":"  fast  ","out":"priority"}
+{"family":"pst","case":"pst_17","in":" auto","out":"auto"}
+{"family":"pst","case":"pst_18","in":"priority ","out":"priority"}
+{"family":"pest","case":"pest_0","in":null,"out":""}
+{"family":"pest","case":"pest_1","in":"","out":""}
+{"family":"pest","case":"pest_2","in":"fast","out":"priority"}
+{"family":"pest","case":"pest_3","in":"FAS T","err":1}
+{"family":"pest","case":"pest_4","in":"on","out":"priority"}
+{"family":"pest","case":"pest_5","in":"ultra","out":"ultrafast"}
+{"family":"pest","case":"pest_6","in":"auto","out":"auto"}
+{"family":"pest","case":"pest_7","in":"normal","out":""}
+{"family":"pest","case":"pest_8","in":"none","out":""}
+{"family":"pest","case":"pest_9","in":"  standard  ","out":""}
+{"family":"pest","case":"pest_10","in":"bogus","err":1}
+{"family":"pest","case":"pest_11","in":"cold","out":"cold"}
+{"family":"stw","case":"stw_0","in":null,"out":"normal"}
+{"family":"stw","case":"stw_1","in":"","out":"normal"}
+{"family":"stw","case":"stw_2","in":"priority","out":"fast"}
+{"family":"stw","case":"stw_3","in":"ultrafast","out":"ultrafast"}
+{"family":"stw","case":"stw_4","in":"auto","out":"auto"}
+{"family":"stw","case":"stw_5","in":"cold","out":"cold"}
+{"family":"stw","case":"stw_6","in":"normal","out":"normal"}
+{"family":"stw","case":"stw_7","in":"fast","out":"fast"}
+{"family":"stw","case":"stw_8","in":"custom-x","out":"custom-x"}

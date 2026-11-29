@@ -1,0 +1,12 @@
+{"family":"outcome","case":0,"cap":{"terminal_result":{"interrupted":true,"failed":false}},"out":"cancelled","in":{"cap":{"terminal_result":{"interrupted":true,"failed":false}}}}
+{"family":"outcome","case":1,"cap":{"result":{"failed":true}},"out":"failure","in":{"cap":{"result":{"failed":true}}}}
+{"family":"outcome","case":2,"cap":{"result":{"error":"boom"}},"out":"failure","in":{"cap":{"result":{"error":"boom"}}}}
+{"family":"outcome","case":3,"cap":{"result":{}},"out":"success","in":{"cap":{"result":{}}}}
+{"family":"outcome","case":4,"cap":{"result":{"interrupted":false,"failed":false}},"out":"success","in":{"cap":{"result":{"interrupted":false,"failed":false}}}}
+{"family":"outcome","case":5,"cap":{},"out":"success","in":{"cap":{}}}
+{"family":"outcome","case":6,"cap":{"terminal_result":null,"result":{"failed":true}},"out":"success","in":{"cap":{"terminal_result":null,"result":{"failed":true}}}}
+{"family":"outcome","case":7,"cap":{"result":{"interrupted":0}},"out":"success","in":{"cap":{"result":{"interrupted":0}}}}
+{"family":"outcome","case":8,"cap":{"result":{"failed":"err"}},"out":"failure","in":{"cap":{"result":{"failed":"err"}}}}
+{"family":"outcome","case":9,"cap":{"result":{"interrupted":true,"failed":true}},"out":"cancelled","in":{"cap":{"result":{"interrupted":true,"failed":true}}}}
+{"family":"outcome","case":10,"cap":{"terminal_result":{"error":""}},"out":"success","in":{"cap":{"terminal_result":{"error":""}}}}
+{"family":"outcome","case":11,"cap":{"result":{"error":false,"interrupted":false,"failed":false}},"out":"success","in":{"cap":{"result":{"error":false,"interrupted":false,"failed":false}}}}

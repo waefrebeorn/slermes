@@ -1,0 +1,32 @@
+{"tag":"ds","source":"manual:keyboard","out":"keyboard","in":{"tag":"ds","source":"manual:keyboard"}}
+{"tag":"ds","source":"manual:api","out":"api","in":{"tag":"ds","source":"manual:api"}}
+{"tag":"ds","source":"openai","out":"openai","in":{"tag":"ds","source":"openai"}}
+{"tag":"ds","source":"manual:","out":"","in":{"tag":"ds","source":"manual:"}}
+{"tag":"ds","source":"manual:cli","out":"cli","in":{"tag":"ds","source":"manual:cli"}}
+{"tag":"ds","source":"manual:AB C","out":"AB C","in":{"tag":"ds","source":"manual:AB C"}}
+{"tag":"ds","source":"manual","out":"manual","in":{"tag":"ds","source":"manual"}}
+{"tag":"ds","source":"","out":"","in":{"tag":"ds","source":""}}
+{"tag":"ds","source":null,"out":"","in":{"tag":"ds","source":null}}
+{"tag":"classify","code":"429","reason":"","message":"","out":"rate-limited,1","in":{"tag":"classify","code":"429","reason":"","message":""}}
+{"tag":"classify","code":"401","reason":"","message":"","out":"auth failed,0","in":{"tag":"classify","code":"401","reason":"","message":""}}
+{"tag":"classify","code":"200","reason":"rate_limit","message":"","out":"rate-limited,1","in":{"tag":"classify","code":"200","reason":"rate_limit","message":""}}
+{"tag":"classify","code":"200","reason":"","message":"quota exceeded","out":"rate-limited,1","in":{"tag":"classify","code":"200","reason":"","message":"quota exceeded"}}
+{"tag":"classify","code":"200","reason":"","message":"","out":"exhausted,1","in":{"tag":"classify","code":"200","reason":"","message":""}}
+{"tag":"classify","code":"503","reason":"unauthorized_request","message":"","out":"auth failed,0","in":{"tag":"classify","code":"503","reason":"unauthorized_request","message":""}}
+{"tag":"classify","code":"403","reason":"","message":"expired token","out":"auth failed,0","in":{"tag":"classify","code":"403","reason":"","message":"expired token"}}
+{"tag":"classify","code":"400","reason":"AUTH FAILED","message":"","out":"auth failed,0","in":{"tag":"classify","code":"400","reason":"AUTH FAILED","message":""}}
+{"tag":"classify","code":"401","reason":"","message":"UNAUTHORIZED","out":"auth failed,0","in":{"tag":"classify","code":"401","reason":"","message":"UNAUTHORIZED"}}
+{"tag":"classify","code":null,"reason":"invalid_token","message":"","out":"auth failed,0","in":{"tag":"classify","code":null,"reason":"invalid_token","message":""}}
+{"tag":"classify","code":"200","reason":"","message":"too many requests","out":"rate-limited,1","in":{"tag":"classify","code":"200","reason":"","message":"too many requests"}}
+{"tag":"classify","code":null,"reason":"","message":"","out":"exhausted,1","in":{"tag":"classify","code":null,"reason":"","message":""}}
+{"tag":"classify","code":"429","reason":"auth","message":"","out":"rate-limited,1","in":{"tag":"classify","code":"429","reason":"auth","message":""}}
+{"tag":"classify","code":"307","reason":"forbidden","message":"nope","out":"auth failed,0","in":{"tag":"classify","code":"307","reason":"forbidden","message":"nope"}}
+{"tag":"wait","remaining":3661,"out":"1h 1m","in":{"tag":"wait","remaining":3661}}
+{"tag":"wait","remaining":90,"out":"1m 30s","in":{"tag":"wait","remaining":90}}
+{"tag":"wait","remaining":5,"out":"5s","in":{"tag":"wait","remaining":5}}
+{"tag":"wait","remaining":7200,"out":"2h 0m","in":{"tag":"wait","remaining":7200}}
+{"tag":"wait","remaining":0,"out":"0s","in":{"tag":"wait","remaining":0}}
+{"tag":"wait","remaining":90061,"out":"1d 1h","in":{"tag":"wait","remaining":90061}}
+{"tag":"wait","remaining":59,"out":"59s","in":{"tag":"wait","remaining":59}}
+{"tag":"wait","remaining":1,"out":"1s","in":{"tag":"wait","remaining":1}}
+{"tag":"wait","remaining":259205,"out":"3d 0h","in":{"tag":"wait","remaining":259205}}

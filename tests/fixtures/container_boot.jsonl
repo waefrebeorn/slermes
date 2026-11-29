@@ -1,0 +1,17 @@
+{"fn":"_strip_container_argv_prefix","case":"wrapper-mid","out":["gateway","run"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"wrapper-first","out":["gateway","run"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"init-defensive","out":["gateway","run"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"entrypoint","out":["dashboard"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"plain","out":["gateway","run"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"wrapper-with-flag","out":["--no-supervise","gateway","run"],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_strip_container_argv_prefix","case":"empty","out":[],"in":{"fn":"_strip_container_argv_prefix"}}
+{"fn":"_is_legacy_gateway_run_request","case":"legacy-run","out":true,"in":{"fn":"_is_legacy_gateway_run_request"}}
+{"fn":"_is_legacy_gateway_run_request","case":"legacy-via-wrapper","out":true,"in":{"fn":"_is_legacy_gateway_run_request"}}
+{"fn":"_is_legacy_gateway_run_request","case":"legacy-no-supervise","out":false,"in":{"fn":"_is_legacy_gateway_run_request"}}
+{"fn":"_is_legacy_gateway_run_request","case":"not-legacy","out":false,"in":{"fn":"_is_legacy_gateway_run_request"}}
+{"fn":"_is_dashboard_container","case":"dashboard","out":true,"in":{"fn":"_is_dashboard_container"}}
+{"fn":"_is_dashboard_container","case":"not-dashboard","out":false,"in":{"fn":"_is_dashboard_container"}}
+{"fn":"_is_dashboard_container","case":"dashboard-substr-not-first","out":false,"in":{"fn":"_is_dashboard_container"}}
+{"fn":"boot_notice","case":"three","out":"reconcile: profile gateway(s) alpha, beta, gamma asked to autostart; one gateway per container serves every non-standalone profile, so the ROOT slot (gateway-default) was started instead and multiplexes them.","in":{"fn":"boot_notice"}}
+{"fn":"boot_notice","case":"empty","out":"reconcile: profile gateway(s)  asked to autostart; one gateway per container serves every non-standalone profile, so the ROOT slot (gateway-default) was started instead and multiplexes them.","in":{"fn":"boot_notice"}}
+{"fn":"boot_notice","case":"one","out":"reconcile: profile gateway(s) solo asked to autostart; one gateway per container serves every non-standalone profile, so the ROOT slot (gateway-default) was started instead and multiplexes them.","in":{"fn":"boot_notice"}}

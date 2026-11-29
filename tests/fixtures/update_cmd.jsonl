@@ -1,0 +1,26 @@
+{"fn":"_called_process_error_cmd_parts","case":"argv","out":["git","pull"],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_cmd_parts","case":"cmdline","out":["git","pull","--rebase"],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_cmd_parts","case":"padded","out":["git","pull"],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_cmd_parts","case":"quoted","out":["\"C:\\Program Files\\git.exe\"","pull"],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_cmd_parts","case":"empty","out":[],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_cmd_parts","case":"null","out":[],"in":{"fn":"_called_process_error_cmd_parts"}}
+{"fn":"_called_process_error_is_git","case":"git","out":true,"in":{"fn":"_called_process_error_is_git"}}
+{"fn":"_called_process_error_is_git","case":"git-exe","out":true,"in":{"fn":"_called_process_error_is_git"}}
+{"fn":"_called_process_error_is_git","case":"upper","out":true,"in":{"fn":"_called_process_error_is_git"}}
+{"fn":"_called_process_error_is_git","case":"python","out":false,"in":{"fn":"_called_process_error_is_git"}}
+{"fn":"_called_process_error_is_git","case":"empty","out":false,"in":{"fn":"_called_process_error_is_git"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"pip","out":true,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"ensurepip","out":true,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"uv","out":true,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"uv-exe","out":true,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"git","out":false,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_called_process_error_is_python_dep_install","case":"uninstall","out":false,"in":{"fn":"_called_process_error_is_python_dep_install"}}
+{"fn":"_format_update_failure_stage","case":"dep","out":"Python dependency install failed","in":{"fn":"_format_update_failure_stage"}}
+{"fn":"_format_update_failure_stage","case":"git","out":"Git update failed","in":{"fn":"_format_update_failure_stage"}}
+{"fn":"_format_update_failure_stage","case":"other","out":"Update step failed","in":{"fn":"_format_update_failure_stage"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"all","out":true,"in":{"fn":"_should_zip_fallback_on_update_error"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"posix","out":false,"in":{"fn":"_should_zip_fallback_on_update_error"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"dirty","out":false,"in":{"fn":"_should_zip_fallback_on_update_error"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"dep","out":false,"in":{"fn":"_should_zip_fallback_on_update_error"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"other","out":false,"in":{"fn":"_should_zip_fallback_on_update_error"}}
+{"fn":"_should_zip_fallback_on_update_error","case":"not-cpe","out":false,"in":{"fn":"_should_zip_fallback_on_update_error"}}

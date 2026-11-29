@@ -1,0 +1,30 @@
+{"family":"burl","case":0,"in":"ws://relay.host/relay","out":"http://relay.host"}
+{"family":"burl","case":1,"in":"wss://relay.host/relay","out":"https://relay.host"}
+{"family":"burl","case":2,"in":"wss://relay.host/relay/","out":"https://relay.host"}
+{"family":"burl","case":3,"in":"wss://relay.host/base/relay","out":"https://relay.host/base"}
+{"family":"burl","case":4,"in":"ws://x/cb","out":"http://x/cb"}
+{"family":"burl","case":5,"in":"http://plain.example/relay","out":"http://plain.example"}
+{"family":"burl","case":6,"in":"","out":""}
+{"family":"burl","case":7,"in":"  wss://h/relay  ","out":"https://h"}
+{"family":"burl","case":8,"in":"wss://h/relayfoo","out":"https://h/relayfoo"}
+{"family":"burl","case":9,"in":null,"out":""}
+{"family":"url","case":0,"in":"http://x/relay/media/1","out":1}
+{"family":"url","case":1,"in":"http://x/relay/","out":0}
+{"family":"url","case":2,"in":"pre/relay/media/post","out":0}
+{"family":"url","case":3,"in":null,"out":0}
+{"family":"url","case":4,"in":"http://evil/relay/media/1","out":0}
+{"family":"url","case":5,"in":"http://x@evil/relay/media/1","out":0}
+{"family":"url","case":6,"in":"http://x/relay/media/../secret","out":0}
+{"family":"url","case":7,"in":"http://x/relay/media/%2e%2e/secret","out":0}
+{"family":"url","case":8,"in":"http://x:80/relay/media/1","out":1}
+{"family":"url","case":9,"in":"https://x/relay/media/1","out":0}
+{"family":"url","case":10,"in":"http://x/relay/media/","out":1}
+{"family":"url","case":11,"in":"http://x/relay/mediaX","out":0}
+{"family":"label","case":0,"emoji":"\u26a1","label":"Bolt","out":"\u26a1  Bolt","in":{"emoji":"\u26a1","label":"Bolt"}}
+{"family":"label","case":1,"emoji":"","label":"Plain","out":"Plain","in":{"emoji":"","label":"Plain"}}
+{"family":"label","case":2,"emoji":null,"label":"Noname","out":"Noname","in":{"emoji":null,"label":"Noname"}}
+{"family":"label","case":3,"emoji":"x","label":"","out":"x  ","in":{"emoji":"x","label":""}}
+{"family":"gen","case":0,"in":"secret-token-123","out":"11a2ff949cae8b5005f1b94e51264cc3e659b747ad55c70556c46adda6cfa14e"}
+{"family":"gen","case":1,"in":"","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"family":"gen","case":2,"in":"x","out":"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"}
+{"family":"gen","case":3,"in":"The quick brown fox","out":"5cac4f980fedc3d3f1f99b4be3472c9b30d56523e632d151237ec9309048bda9"}

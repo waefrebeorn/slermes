@@ -1,0 +1,14 @@
+{"fn":"_classify_default","in":"Chrome","out":null}
+{"fn":"_classify_default","in":"chrome-beta","out":"__unsupported_channel__"}
+{"fn":"_classify_default","in":"Microsoft Edge","out":null}
+{"fn":"_classify_default","in":"Firefox","out":null}
+{"fn":"_classify_default","in":"Brave Browser","out":null}
+{"fn":"_classify_default","in":"Arc","out":null}
+{"fn":"_classify_default","in":"some-unknown-browser","out":null}
+{"fn":"_classify_default","in":" Canary ","out":null}
+{"fn":"_classify_default","in":"dev","out":"__unsupported_channel__"}
+{"fn":"_classify_default","in":"chromium","out":null}
+{"fn":"_first_present","case":"all-missing","out":null,"in":{"fn":"_first_present"}}
+{"fn":"_first_present","case":"empty","out":null,"in":{"fn":"_first_present"}}
+{"fn":"_first_present","case":"second-exists","out":"tests/t_port_browser_connect.c","in":{"fn":"_first_present"}}
+{"fn":"_first_present","case":"directory-not-file","out":null,"in":{"fn":"_first_present"}}

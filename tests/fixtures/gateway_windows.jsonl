@@ -1,0 +1,33 @@
+{"case":387464928,"fn":"quote_cmd","in":{"value":""},"out":"\"\""}
+{"case":387464928,"fn":"quote_cmd","in":{"value":"abc"},"out":"abc"}
+{"case":4,"fn":"quote_cmd","in":{"value":"a b"},"out":"\"a b\""}
+{"case":4,"fn":"quote_cmd","in":{"value":"a\tb"},"out":"\"a\tb\""}
+{"case":5,"fn":"quote_cmd","in":{"value":"a\"b"},"out":"\"a\"\"b\""}
+{"case":5,"fn":"quote_cmd","in":{"value":"\"\""},"out":"\"\"\"\"\"\""}
+{"case":4,"fn":"quote_cmd","in":{"value":" a "},"out":"\" a \""}
+{"case":387464928,"fn":"quote_cmd","in":{"value":"a\\b"},"out":"a\\b"}
+{"case":35,"fn":"quote_cmd","in":{"value":"C:/Program Files/hermes/python.exe"},"out":"\"C:/Program Files/hermes/python.exe\""}
+{"case":387489712,"fn":"quote_cmd","in":{"value":"--profile"},"out":"--profile"}
+{"case":387464928,"fn":"quote_cmd","in":{"value":"-x"},"out":"-x"}
+{"case":47,"fn":"quote_cmd","in":{"value":"a\rb"},"out":null}
+{"case":47,"fn":"quote_cmd","in":{"value":"a\nb"},"out":null}
+{"case":7,"fn":"quote_cmd","in":{"value":"a b\"c"},"out":"\"a b\"\"c\""}
+{"case":2,"fn":"quote_cmd","in":{"value":" "},"out":"\" \""}
+{"case":3,"fn":"quote_cmd","in":{"value":"\""},"out":"\"\"\"\""}
+{"case":1,"fn":"stdin_interactive","in":{"isatty":false,"console_mode_ok":null},"out":false}
+{"case":2,"fn":"stdin_interactive","in":{"isatty":false,"console_mode_ok":false},"out":false}
+{"case":3,"fn":"stdin_interactive","in":{"isatty":false,"console_mode_ok":true},"out":false}
+{"case":4,"fn":"stdin_interactive","in":{"isatty":true,"console_mode_ok":null},"out":true}
+{"case":5,"fn":"stdin_interactive","in":{"isatty":true,"console_mode_ok":false},"out":false}
+{"case":6,"fn":"stdin_interactive","in":{"isatty":true,"console_mode_ok":true},"out":true}
+{"case":7,"fn":"prepend_pythonpath","in":{"entries":[],"existing":""},"out":null}
+{"case":8,"fn":"prepend_pythonpath","in":{"entries":[""],"existing":""},"out":null}
+{"case":9,"fn":"prepend_pythonpath","in":{"entries":["",""],"existing":""},"out":null}
+{"case":10,"fn":"prepend_pythonpath","in":{"entries":["a"],"existing":""},"out":"a"}
+{"case":11,"fn":"prepend_pythonpath","in":{"entries":["a"],"existing":"b"},"out":"a;b"}
+{"case":12,"fn":"prepend_pythonpath","in":{"entries":["a","b"],"existing":""},"out":"a;b"}
+{"case":13,"fn":"prepend_pythonpath","in":{"entries":["a","b"],"existing":"c"},"out":"a;b;c"}
+{"case":14,"fn":"prepend_pythonpath","in":{"entries":["a","",""],"existing":"c"},"out":"a;c"}
+{"case":15,"fn":"prepend_pythonpath","in":{"entries":["","a"],"existing":""},"out":"a"}
+{"case":16,"fn":"prepend_pythonpath","in":{"entries":["a;b"],"existing":""},"out":"a;b"}
+{"case":17,"fn":"prepend_pythonpath","in":{"entries":["a","b","c"],"existing":"x;y"},"out":"a;b;c;x;y"}

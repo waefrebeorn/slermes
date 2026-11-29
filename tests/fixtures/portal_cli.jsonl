@@ -1,0 +1,7 @@
+{"fn":"_feature_state","case":"managed","selector":0,"out":"nous","in":{"fn":"_feature_state","selector":0}}
+{"fn":"_feature_state","case":"managed-notact","selector":0,"out":"nous","in":{"fn":"_feature_state","selector":0}}
+{"fn":"_feature_state","case":"active-provider","selector":1,"out":"anthropic","in":{"fn":"_feature_state","selector":1}}
+{"fn":"_feature_state","case":"active-empty","selector":1,"out":"active","in":{"fn":"_feature_state","selector":1}}
+{"fn":"_feature_state","case":"active-null","selector":1,"out":"active","in":{"fn":"_feature_state","selector":1}}
+{"fn":"_feature_state","case":"inactive","selector":2,"out":"not configured","in":{"fn":"_feature_state","selector":2}}
+{"fn":"_feature_state","case":"inactive-with","selector":2,"out":"not configured","in":{"fn":"_feature_state","selector":2}}

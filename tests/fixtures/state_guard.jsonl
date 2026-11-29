@@ -1,0 +1,24 @@
+{"case":1,"fn":"_running_under_pytest","in":{"pytest_current_test":null,"pytest_version":null,"marker":null},"out":false}
+{"case":2,"fn":"_running_under_pytest","in":{"pytest_current_test":"test_x.py::test_a (call)","pytest_version":null,"marker":null},"out":true}
+{"case":3,"fn":"_running_under_pytest","in":{"pytest_current_test":null,"pytest_version":"8.3.0","marker":null},"out":true}
+{"case":4,"fn":"_running_under_pytest","in":{"pytest_current_test":null,"pytest_version":null,"marker":"1"},"out":true}
+{"case":5,"fn":"_running_under_pytest","in":{"pytest_current_test":"","pytest_version":null,"marker":null},"out":false}
+{"case":6,"fn":"_running_under_pytest","in":{"pytest_current_test":null,"pytest_version":"","marker":""},"out":false}
+{"case":7,"fn":"_process_looks_like_pytest","in":{"cmdline":["python3","-m","pytest","-q"]},"out":true}
+{"case":8,"fn":"_process_looks_like_pytest","in":{"cmdline":["C:\\tools\\pytest.exe","tests"]},"out":true}
+{"case":9,"fn":"_process_looks_like_pytest","in":{"cmdline":["python","scripts/run_tests_parallel.py","--x"]},"out":true}
+{"case":10,"fn":"_process_looks_like_pytest","in":{"cmdline":["python","-u","run_tests_parallel.py"]},"out":true}
+{"case":11,"fn":"_process_looks_like_pytest","in":{"cmdline":["hermes","chat","-q","fix scripts/run_tests_parallel.py"]},"out":false}
+{"case":12,"fn":"_process_looks_like_pytest","in":{"cmdline":[]},"out":false}
+{"case":13,"fn":"_process_looks_like_pytest","in":{"cmdline":["'\"pytest\"'"]},"out":false}
+{"case":14,"fn":"_process_looks_like_pytest","in":{"cmdline":["python","/tmp/pytest-of-dev/x.py"]},"out":false}
+{"case":15,"fn":"_process_looks_like_pytest","in":{"cmdline_error":true},"out":false}
+{"case":16,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/state.db","root":"C:/hermes"},"out":true}
+{"case":17,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/profiles/work/state.db","root":"C:/hermes"},"out":true}
+{"case":18,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/profiles/work/sub/state.db","root":"C:/hermes"},"out":false}
+{"case":19,"fn":"_is_production_state_db","in":{"resolved":"C:/other/state.db","root":"C:/hermes"},"out":false}
+{"case":20,"fn":"_is_production_state_db","in":{"resolved":"C:/HERMES/state.db","root":"C:/hermes"},"out":true}
+{"case":21,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/Profiles/work/state.db","root":"C:/hermes"},"out":false}
+{"case":22,"fn":"_is_production_state_db","in":{"resolved":"state.db","root":"."},"out":true}
+{"case":23,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/profiles/state.db","root":"C:/hermes"},"out":false}
+{"case":24,"fn":"_is_production_state_db","in":{"resolved":"C:/hermes/state.db","root":"C:/hermes/"},"out":true}

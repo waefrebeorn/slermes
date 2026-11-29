@@ -1,0 +1,8 @@
+{"tag":"ft","case":0,"plat":"tg","user":"a","out":true,"in":{"tag":"ft","plat":"tg","user":"a"}}
+{"tag":"ft","case":1,"plat":"tg","user":"b","out":true,"in":{"tag":"ft","plat":"tg","user":"b"}}
+{"tag":"ft","case":2,"plat":"tg","user":"c","out":true,"in":{"tag":"ft","plat":"tg","user":"c"}}
+{"tag":"ft","case":3,"plat":"tg","user":"a","out":false,"in":{"tag":"ft","plat":"tg","user":"a"}}
+{"tag":"ft","case":4,"plat":"tg","user":"d","out":true,"in":{"tag":"ft","plat":"tg","user":"d"}}
+{"tag":"ft","case":5,"plat":"tg","user":"b","out":true,"in":{"tag":"ft","plat":"tg","user":"b"}}
+{"tag":"ft","case":6,"plat":"tg","user":"e","out":true,"in":{"tag":"ft","plat":"tg","user":"e"}}
+{"tag":"set","keys":["tg/d","tg/b","tg/e"],"in":{"tag":"set","keys":["tg/d","tg/b","tg/e"]}}

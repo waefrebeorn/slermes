@@ -1,0 +1,36 @@
+{"fn":"identifier","case":"simple","rc":0,"out":"abc","err":null,"in":{"fn":"identifier","rc":0,"err":null}}
+{"fn":"identifier","case":"padded","rc":0,"out":"abc","err":null,"in":{"fn":"identifier","rc":0,"err":null}}
+{"fn":"identifier","case":"empty","rc":-1,"out":null,"err":"invalid name","in":{"fn":"identifier","rc":-1,"err":"invalid name"}}
+{"fn":"identifier","case":"too-long","rc":-1,"out":null,"err":"invalid name","in":{"fn":"identifier","rc":-1,"err":"invalid name"}}
+{"fn":"identifier","case":"bad-shape","rc":0,"out":"1abc","err":null,"in":{"fn":"identifier","rc":0,"err":null}}
+{"fn":"identifier","case":"bad-start","rc":-1,"out":null,"err":"invalid name","in":{"fn":"identifier","rc":-1,"err":"invalid name"}}
+{"fn":"identifier","case":"space-mid","rc":-1,"out":null,"err":"invalid name","in":{"fn":"identifier","rc":-1,"err":"invalid name"}}
+{"fn":"identifier","case":"colon","rc":0,"out":"a:b","err":null,"in":{"fn":"identifier","rc":0,"err":null}}
+{"fn":"identifier","case":"no-pattern","rc":0,"out":"a b!","err":null,"in":{"fn":"identifier","rc":0,"err":null}}
+{"fn":"identifier","case":"not-str","rc":-1,"out":null,"err":"name must be a string","in":{"fn":"identifier","rc":-1,"err":"name must be a string"}}
+{"fn":"identifier","case":"unicode","rc":-1,"out":null,"err":"invalid name","in":{"fn":"identifier","rc":-1,"err":"invalid name"}}
+{"fn":"exact_fields","case":"exact","rc":0,"err":null,"in":{"fn":"exact_fields","rc":0,"err":null}}
+{"fn":"exact_fields","case":"missing","rc":-1,"err":"room is missing fields: b, c","in":{"fn":"exact_fields","rc":-1,"err":"room is missing fields: b, c"}}
+{"fn":"exact_fields","case":"unknown","rc":-1,"err":"room has unknown fields: y, z","in":{"fn":"exact_fields","rc":-1,"err":"room has unknown fields: y, z"}}
+{"fn":"exact_fields","case":"optional","rc":0,"err":null,"in":{"fn":"exact_fields","rc":0,"err":null}}
+{"fn":"exact_fields","case":"empty-obj","rc":-1,"err":"room is missing fields: a, b","in":{"fn":"exact_fields","rc":-1,"err":"room is missing fields: a, b"}}
+{"fn":"text","case":"simple","rc":0,"out":"hello","err":null,"in":{"fn":"text","rc":0,"err":null}}
+{"fn":"text","case":"padded","rc":0,"out":"hi","err":null,"in":{"fn":"text","rc":0,"err":null}}
+{"fn":"text","case":"blank","rc":-1,"out":null,"err":"title must not be empty","in":{"fn":"text","rc":-1,"err":"title must not be empty"}}
+{"fn":"text","case":"too-large","rc":-1,"out":null,"err":"title is too large","in":{"fn":"text","rc":-1,"err":"title is too large"}}
+{"fn":"text","case":"unicode","rc":0,"out":"caf\u00e9","err":null,"in":{"fn":"text","rc":0,"err":null}}
+{"fn":"text","case":"unicode-4","rc":-1,"out":null,"err":"title is too large","in":{"fn":"text","rc":-1,"err":"title is too large"}}
+{"fn":"text","case":"no-strip","rc":0,"out":"  hi  ","err":null,"in":{"fn":"text","rc":0,"err":null}}
+{"fn":"text","case":"not-str","rc":-1,"out":null,"err":"title must be a string","in":{"fn":"text","rc":-1,"err":"title must be a string"}}
+{"fn":"text","case":"exact-fit","rc":0,"out":"abc","err":null,"in":{"fn":"text","rc":0,"err":null}}
+{"fn":"compact_json","case":"object","out":"{\"a\":2,\"b\":1}","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"nested","out":"{\"a\":[1,2],\"z\":{\"c\":3,\"d\":4}}","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"string","out":"\"hi\"","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"array","out":"[3,1,2]","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"escapes","out":"{\"s\":\"a\\nb\\t\\\"c\\\"\"}","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"numbers","out":"{\"f\":1.5,\"i\":42}","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"empty","out":"{}","in":{"fn":"compact_json"}}
+{"fn":"compact_json","case":"null","out":null,"in":{"fn":"compact_json"}}
+{"fn":"utf8_len","case":"ascii","out":5,"in":{"fn":"utf8_len"}}
+{"fn":"utf8_len","case":"unicode","out":6,"in":{"fn":"utf8_len"}}
+{"fn":"utf8_len","case":"none","out":0,"in":{"fn":"utf8_len"}}

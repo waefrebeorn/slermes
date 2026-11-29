@@ -1,0 +1,14 @@
+{"in":"{\"jsonrpc\":\"2.0\",\"id\":\"srq-abc123\",\"result\":{\"value\":\"x\"}}","ret":1}
+{"in":"{\"id\":\"srq-abc123\",\"error\":{\"code\":1,\"message\":\"no\"}}","ret":1}
+{"in":"{\"id\":\"srq-abc123\"}","ret":0}
+{"in":"{\"id\":\"srq-abc123\",\"result\":null}","ret":1}
+{"in":"{\"id\":\"other-1\",\"result\":{}}","ret":0}
+{"in":"{\"id\":\"srq-\",\"result\":{}}","ret":1}
+{"in":"{\"id\":\"SRQ-upper\",\"result\":{}}","ret":0}
+{"in":"{\"id\":42,\"result\":{}}","ret":0}
+{"in":"{\"id\":\"srq-abc\",\"result\":{},\"method\":\"x\"}","ret":0}
+{"in":"{\"method\":\"x\",\"id\":\"srq-abc\"}","ret":0}
+{"in":"[]","ret":0}
+{"in":"\"just a string\"","ret":0}
+{"in":"null","ret":0}
+{"in":"{}","ret":0}

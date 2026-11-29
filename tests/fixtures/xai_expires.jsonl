@@ -1,0 +1,14 @@
+{"fn":"coerce_expires","in":"","out":"null"}
+{"fn":"coerce_expires","in":"","out":"null"}
+{"fn":"coerce_expires","in":"default","out":"null"}
+{"fn":"coerce_expires","in":"none","out":"null"}
+{"fn":"coerce_expires","in":"null","out":"null"}
+{"fn":"coerce_expires","in":"never","out":"null"}
+{"fn":"coerce_expires","in":"permanent","out":"null"}
+{"fn":"coerce_expires","in":"forever","out":"null"}
+{"fn":"coerce_expires","in":"0","out":"null"}
+{"fn":"coerce_expires","in":"3600","out":"3600"}
+{"fn":"coerce_expires","in":"99999999","out":"2592000"}
+{"fn":"coerce_expires","in":"-5","out":"null"}
+{"fn":"coerce_expires","in":"garbage","out":"172800"}
+{"fn":"coerce_expires","in":"  172800  ","out":"172800"}

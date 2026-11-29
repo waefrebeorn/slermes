@@ -1,0 +1,12 @@
+{"case":0,"max_len":26,"marker":"...[truncated]","in":null,"out":null}
+{"case":1,"max_len":26,"marker":"...[truncated]","in":true,"out":true}
+{"case":2,"max_len":26,"marker":"...[truncated]","in":42,"out":42}
+{"case":3,"max_len":26,"marker":"...[truncated]","in":"short","out":"short"}
+{"case":4,"max_len":26,"marker":"...[truncated]","in":"this string is definitely longer than the twenty-six character cap","out":"this string ...[truncated]"}
+{"case":5,"max_len":26,"marker":"...[truncated]","in":[],"out":[]}
+{"case":6,"max_len":26,"marker":"...[truncated]","in":{},"out":{}}
+{"case":7,"max_len":26,"marker":"...[truncated]","in":[1,2,3],"out":[1,2,3]}
+{"case":8,"max_len":26,"marker":"...[truncated]","in":{"a":"short","b":"this value is quite long and should be truncated by the cap"},"out":{"a":"short","b":"this value i...[truncated]"}}
+{"case":9,"max_len":26,"marker":"...[truncated]","in":{"nested":{"deep":"another fairly long value that will be truncated here"}},"out":{"nested":{"deep":"another fair...[truncated]"}}}
+{"case":10,"max_len":26,"marker":"...[truncated]","in":["one","two","three"],"out":["one","two","three"]}
+{"case":11,"max_len":26,"marker":"...[truncated]","in":{"long":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"long":"aaaaaaaaaaaa...[truncated]"}}

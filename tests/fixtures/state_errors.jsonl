@@ -1,0 +1,42 @@
+{"case":1,"fn":"_is_no_more_rows","in":{"kind":"operational","message":"No more rows available.","code":null},"out":true}
+{"case":2,"fn":"_is_no_more_rows","in":{"kind":"operational","message":"database is locked","code":null},"out":false}
+{"case":3,"fn":"_is_no_more_rows","in":{"kind":"database","message":"NO MORE ROWS AVAILABLE","code":null},"out":true}
+{"case":4,"fn":"_is_no_more_rows","in":{"kind":"other","message":"no more rows available","code":null},"out":true}
+{"case":5,"fn":"is_transient_sqlite_error","in":{"kind":"operational","message":"database is locked","code":null},"out":true}
+{"case":6,"fn":"is_transient_sqlite_error","in":{"kind":"operational","message":"disk i/o error","code":10},"out":true}
+{"case":7,"fn":"is_transient_sqlite_error","in":{"kind":"operational","message":"vtable constructor failed: messages_fts","code":5},"out":true}
+{"case":8,"fn":"is_transient_sqlite_error","in":{"kind":"operational","message":"database disk image is malformed","code":null},"out":false}
+{"case":9,"fn":"is_transient_sqlite_error","in":{"kind":"database","message":"database is locked","code":null},"out":false}
+{"case":10,"fn":"is_transient_sqlite_error","in":{"kind":"operational","message":"something odd","code":517},"out":true}
+{"case":11,"fn":"is_malformed_schema_error","in":{"kind":"database","message":"malformed database schema (messages_fts)","code":null},"out":true}
+{"case":12,"fn":"is_malformed_schema_error","in":{"kind":"operational","message":"Malformed Database Schema","code":null},"out":true}
+{"case":13,"fn":"is_malformed_schema_error","in":{"kind":"database","message":"database disk image is malformed","code":null},"out":false}
+{"case":14,"fn":"is_malformed_schema_error","in":{"kind":"other","message":"malformed database schema","code":null},"out":false}
+{"case":15,"fn":"is_malformed_schema_error","in":{"kind":"corrupt","message":"malformed database schema","code":null},"out":true}
+{"case":16,"fn":"classify_persistence_error","in":{"kind":"none","message":"","code":null},"out":{"str":"unknown"}}
+{"case":17,"fn":"classify_persistence_error","in":{"kind":"compression_closed","message":"s1","code":null},"out":{"str":"compression_closed"}}
+{"case":18,"fn":"classify_persistence_error","in":{"kind":"compression_in_progress","message":"x","code":null},"out":{"str":"compression"}}
+{"case":19,"fn":"classify_persistence_error","in":{"kind":"compression_busy","message":"x","code":null},"out":{"str":"compression"}}
+{"case":20,"fn":"classify_persistence_error","in":{"kind":"deleted_wal","message":"x","code":null},"out":{"str":"deleted_wal"}}
+{"case":21,"fn":"classify_persistence_error","in":{"kind":"replaced","message":"x","code":null},"out":{"str":"replaced"}}
+{"case":22,"fn":"classify_persistence_error","in":{"kind":"corrupt","message":"x","code":null},"out":{"str":"corrupt"}}
+{"case":23,"fn":"classify_persistence_error","in":{"kind":"turn_lease","message":"x","code":null},"out":{"str":"turn_lease"}}
+{"case":24,"fn":"classify_persistence_error","in":{"kind":"string","message":"database is locked","code":null},"out":{"str":"locked"}}
+{"case":25,"fn":"classify_persistence_error","in":{"kind":"string","message":"fts5: corrupt database disk image (messages_fts_data)","code":null},"out":{"str":"fts_index"}}
+{"case":26,"fn":"classify_persistence_error","in":{"kind":"string","message":"xmessages_fts malformed","code":null},"out":{"str":"corrupt"}}
+{"case":27,"fn":"classify_persistence_error","in":{"kind":"string","message":"state.db was replaced underneath the gateway","code":null},"out":{"str":"replaced"}}
+{"case":28,"fn":"classify_persistence_error","in":{"kind":"string","message":"database or disk is full","code":null},"out":{"str":"disk"}}
+{"case":29,"fn":"classify_persistence_error","in":{"kind":"string","message":"something else","code":null},"out":{"str":"unknown"}}
+{"case":30,"fn":"classify_persistence_error","in":{"kind":"database","message":"FOREIGN KEY constraint failed","code":787},"out":{"str":"session_row_missing"}}
+{"case":31,"fn":"classify_persistence_error","in":{"kind":"database","message":"database disk image is malformed","code":267},"out":{"str":"fts_index"}}
+{"case":32,"fn":"classify_persistence_error","in":{"kind":"database","message":"fts5: corrupt messages_fts_data","code":11},"out":{"str":"unknown"}}
+{"case":33,"fn":"classify_persistence_error","in":{"kind":"string","message":"Session 's1' is closed by compression; adopt its live continuation before appending messages","code":null},"out":{"str":"compression_closed"}}
+{"case":34,"fn":"compression_session_closed_message","in":{"session_id":"s1"},"out":{"str":"Session 's1' is closed by compression; adopt its live continuation before appending messages"}}
+{"case":35,"fn":"compression_session_closed_message","in":{"session_id":"it's"},"out":{"str":"Session \"it's\" is closed by compression; adopt its live continuation before appending messages"}}
+{"case":36,"fn":"compression_session_closed_message","in":{"session_id":"both'and\""},"out":{"str":"Session 'both\\'and\"' is closed by compression; adopt its live continuation before appending messages"}}
+{"case":37,"fn":"compression_session_closed_message","in":{"session_id":"a\u0001b\u007fc"},"out":{"str":"Session 'a\\x01b\\x7fc' is closed by compression; adopt its live continuation before appending messages"}}
+{"case":38,"fn":"compression_session_closed_message","in":{"session_id":"caf\u00e9"},"out":{"str":"Session 'caf\u00e9' is closed by compression; adopt its live continuation before appending messages"}}
+{"case":39,"fn":"compression_session_closed_message","in":{"session_id":null},"out":{"str":"Session None is closed by compression; adopt its live continuation before appending messages"}}
+{"case":40,"fn":"state_db_replaced_message","in":{},"out":{"str":"FATAL: state.db was replaced underneath the gateway; refusing further writes to this file. Divert transcripts to sessions/<id>.jsonl (and the gateway pending_messages spool) and restore or reopen after operator intervention."}}
+{"case":41,"fn":"deleted_wal_generation_message","in":{},"out":{"str":"FATAL: session storage stopped writing because another Hermes process still holds a deleted state.db-wal or state.db-shm inode (an old copy of the write-ahead log). Nothing is lost: quit every Hermes process on this profile (Desktop app, gateway, dashboard, cron), run `hermes doctor` (it names the processes still holding the log), then start Hermes again. Do not delete the WAL yourself and do not run `hermes doctor --fix` while they are running. Guide: https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery Detail: the path names a different (or missing) generation than the one this process holds open; opening or writing through it would mint a second WAL (split-brain). database.journal_mode: delete is operator containment, not a new default."}}
+{"case":42,"fn":"state_db_corrupt_message","in":{},"out":{"str":"FATAL: state.db reported structural corruption (database disk image is malformed outside the FTS shadow tables) on a live handle; refusing further writes, automatic reopen, and the close-time WAL checkpoint on this file. Stop the gateway, then run `hermes sessions recover --source <state.db> --inspect-only` or restore a snapshot. Unwritten transcripts are diverted to sessions/<id>.jsonl (and the gateway pending_messages spool)."}}

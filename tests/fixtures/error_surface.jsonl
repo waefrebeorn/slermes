@@ -1,0 +1,87 @@
+{"family":"custom_endpoint","case":"null","arg":null,"ret":0,"in":{"arg":null}}
+{"family":"custom_endpoint","case":"","arg":"","ret":0,"in":{"arg":""}}
+{"family":"custom_endpoint","case":"custom","arg":"custom","ret":1,"in":{"arg":"custom"}}
+{"family":"custom_endpoint","case":" Custom ","arg":" Custom ","ret":1,"in":{"arg":" Custom "}}
+{"family":"custom_endpoint","case":"custom:my-endpoint","arg":"custom:my-endpoint","ret":1,"in":{"arg":"custom:my-endpoint"}}
+{"family":"custom_endpoint","case":"ollama","arg":"ollama","ret":1,"in":{"arg":"ollama"}}
+{"family":"custom_endpoint","case":"lmstudio","arg":"lmstudio","ret":1,"in":{"arg":"lmstudio"}}
+{"family":"custom_endpoint","case":"vllm","arg":"vllm","ret":1,"in":{"arg":"vllm"}}
+{"family":"custom_endpoint","case":"llama.cpp","arg":"llama.cpp","ret":1,"in":{"arg":"llama.cpp"}}
+{"family":"custom_endpoint","case":"llamacpp","arg":"llamacpp","ret":1,"in":{"arg":"llamacpp"}}
+{"family":"custom_endpoint","case":"local","arg":"local","ret":1,"in":{"arg":"local"}}
+{"family":"custom_endpoint","case":"openai","arg":"openai","ret":0,"in":{"arg":"openai"}}
+{"family":"custom_endpoint","case":"anthropic","arg":"anthropic","ret":0,"in":{"arg":"anthropic"}}
+{"family":"custom_endpoint","case":"customary","arg":"customary","ret":0,"in":{"arg":"customary"}}
+{"family":"stream_drop","case":"null","arg":null,"ret":0,"in":{"arg":null}}
+{"family":"stream_drop","case":"","arg":"","ret":0,"in":{"arg":""}}
+{"family":"stream_drop","case":"peer closed connection","arg":"peer closed connection","ret":1,"in":{"arg":"peer closed connection"}}
+{"family":"stream_drop","case":"The SSE stream died","arg":"The SSE stream died","ret":1,"in":{"arg":"The SSE stream died"}}
+{"family":"stream_drop","case":"MID-STREAM cut","arg":"MID-STREAM cut","ret":1,"in":{"arg":"MID-STREAM cut"}}
+{"family":"stream_drop","case":"incomplete chunked read","arg":"incomplete chunked read","ret":1,"in":{"arg":"incomplete chunked read"}}
+{"family":"stream_drop","case":"connection broken","arg":"connection broken","ret":1,"in":{"arg":"connection broken"}}
+{"family":"stream_drop","case":"stream ended prematurely","arg":"stream ended prematurely","ret":1,"in":{"arg":"stream ended prematurely"}}
+{"family":"stream_drop","case":"stream connection reset","arg":"stream connection reset","ret":1,"in":{"arg":"stream connection reset"}}
+{"family":"stream_drop","case":"all good","arg":"all good","ret":0,"in":{"arg":"all good"}}
+{"family":"stream_drop","case":"No space left on device","arg":"No space left on device","ret":0,"in":{"arg":"No space left on device"}}
+{"family":"stream_drop","case":"database or disk is full","arg":"database or disk is full","ret":0,"in":{"arg":"database or disk is full"}}
+{"family":"stream_drop","case":"ENOSPC","arg":"ENOSPC","ret":0,"in":{"arg":"ENOSPC"}}
+{"family":"stream_drop","case":"disk full","arg":"disk full","ret":0,"in":{"arg":"disk full"}}
+{"family":"stream_drop","case":"full disk","arg":"full disk","ret":0,"in":{"arg":"full disk"}}
+{"family":"stream_drop","case":"not enough space","arg":"not enough space","ret":0,"in":{"arg":"not enough space"}}
+{"family":"stream_drop","case":"diskfull","arg":"diskfull","ret":0,"in":{"arg":"diskfull"}}
+{"family":"stream_drop","case":"SQLITE_FULL","arg":"SQLITE_FULL","ret":0,"in":{"arg":"SQLITE_FULL"}}
+{"family":"disk_full","case":"null","arg":null,"ret":0,"in":{"arg":null}}
+{"family":"disk_full","case":"","arg":"","ret":0,"in":{"arg":""}}
+{"family":"disk_full","case":"peer closed connection","arg":"peer closed connection","ret":0,"in":{"arg":"peer closed connection"}}
+{"family":"disk_full","case":"The SSE stream died","arg":"The SSE stream died","ret":0,"in":{"arg":"The SSE stream died"}}
+{"family":"disk_full","case":"MID-STREAM cut","arg":"MID-STREAM cut","ret":0,"in":{"arg":"MID-STREAM cut"}}
+{"family":"disk_full","case":"incomplete chunked read","arg":"incomplete chunked read","ret":0,"in":{"arg":"incomplete chunked read"}}
+{"family":"disk_full","case":"connection broken","arg":"connection broken","ret":0,"in":{"arg":"connection broken"}}
+{"family":"disk_full","case":"stream ended prematurely","arg":"stream ended prematurely","ret":0,"in":{"arg":"stream ended prematurely"}}
+{"family":"disk_full","case":"stream connection reset","arg":"stream connection reset","ret":0,"in":{"arg":"stream connection reset"}}
+{"family":"disk_full","case":"all good","arg":"all good","ret":0,"in":{"arg":"all good"}}
+{"family":"disk_full","case":"No space left on device","arg":"No space left on device","ret":1,"in":{"arg":"No space left on device"}}
+{"family":"disk_full","case":"database or disk is full","arg":"database or disk is full","ret":1,"in":{"arg":"database or disk is full"}}
+{"family":"disk_full","case":"ENOSPC","arg":"ENOSPC","ret":1,"in":{"arg":"ENOSPC"}}
+{"family":"disk_full","case":"disk full","arg":"disk full","ret":1,"in":{"arg":"disk full"}}
+{"family":"disk_full","case":"full disk","arg":"full disk","ret":1,"in":{"arg":"full disk"}}
+{"family":"disk_full","case":"not enough space","arg":"not enough space","ret":1,"in":{"arg":"not enough space"}}
+{"family":"disk_full","case":"diskfull","arg":"diskfull","ret":0,"in":{"arg":"diskfull"}}
+{"family":"disk_full","case":"SQLITE_FULL","arg":"SQLITE_FULL","ret":0,"in":{"arg":"SQLITE_FULL"}}
+{"family":"layer","case":"auth","reason":"auth","error":"","provider":null,"layer":"auth","in":{"reason":"auth","error":"","provider":null,"layer":"auth"}}
+{"family":"layer","case":"billing","reason":"billing","error":"","provider":null,"layer":"billing","in":{"reason":"billing","error":"","provider":null,"layer":"billing"}}
+{"family":"layer","case":"loop_error","reason":"loop_error","error":"","provider":null,"layer":"gateway","in":{"reason":"loop_error","error":"","provider":null,"layer":"gateway"}}
+{"family":"layer","case":"local_runtime","reason":"local_runtime_unavailable","error":"","provider":null,"layer":"endpoint","in":{"reason":"local_runtime_unavailable","error":"","provider":null,"layer":"endpoint"}}
+{"family":"layer","case":"truncated","reason":"truncated","error":"","provider":null,"layer":"provider","in":{"reason":"truncated","error":"","provider":null,"layer":"provider"}}
+{"family":"layer","case":"timeout_plain","reason":"timeout","error":"","provider":null,"layer":"provider","in":{"reason":"timeout","error":"","provider":null,"layer":"provider"}}
+{"family":"layer","case":"timeout_custom","reason":"timeout","error":"","provider":"custom:box","layer":"endpoint","in":{"reason":"timeout","error":"","provider":"custom:box","layer":"endpoint"}}
+{"family":"layer","case":"timeout_ollama","reason":"timeout","error":"","provider":"ollama","layer":"endpoint","in":{"reason":"timeout","error":"","provider":"ollama","layer":"endpoint"}}
+{"family":"layer","case":"ssl_plain","reason":"ssl_cert_verification","error":"","provider":"openai","layer":"provider","in":{"reason":"ssl_cert_verification","error":"","provider":"openai","layer":"provider"}}
+{"family":"layer","case":"ssl_custom","reason":"ssl_cert_verification","error":"","provider":"vllm","layer":"endpoint","in":{"reason":"ssl_cert_verification","error":"","provider":"vllm","layer":"endpoint"}}
+{"family":"layer","case":"unknown_stream","reason":"weird_reason","error":"peer closed connection","provider":null,"layer":"streaming","in":{"reason":"weird_reason","error":"peer closed connection","provider":null,"layer":"streaming"}}
+{"family":"layer","case":"unknown_plain","reason":"weird_reason","error":"boom","provider":null,"layer":"provider","in":{"reason":"weird_reason","error":"boom","provider":null,"layer":"provider"}}
+{"family":"layer","case":"empty_reason_stream","reason":"","error":"sse died","provider":null,"layer":"streaming","in":{"reason":"","error":"sse died","provider":null,"layer":"streaming"}}
+{"family":"layer","case":"empty_reason_plain","reason":"","error":"boom","provider":null,"layer":"provider","in":{"reason":"","error":"boom","provider":null,"layer":"provider"}}
+{"family":"result","case":"empty_object","doc":"{}","surface":null,"in":{"doc":"{}","surface":null}}
+{"family":"result","case":"no_signal","doc":"{\"failure_reason\":\"\",\"error\":\"\"}","surface":null,"in":{"doc":"{\"failure_reason\":\"\",\"error\":\"\"}","surface":null}}
+{"family":"result","case":"unknown_error","doc":"{\"error\":\"boom\"}","surface":{"layer":"provider","code":"unknown","retryable":true},"in":{"doc":"{\"error\":\"boom\"}","surface":{"layer":"provider","code":"unknown","retryable":true}}}
+{"family":"result","case":"stream_error","doc":"{\"error\":\"peer closed connection\"}","surface":{"layer":"streaming","code":"stream_drop","retryable":true},"in":{"doc":"{\"error\":\"peer closed connection\"}","surface":{"layer":"streaming","code":"stream_drop","retryable":true}}}
+{"family":"result","case":"disk_error","doc":"{\"error\":\"No space left on device\"}","surface":{"layer":"disk","code":"disk_full","retryable":false},"in":{"doc":"{\"error\":\"No space left on device\"}","surface":{"layer":"disk","code":"disk_full","retryable":false}}}
+{"family":"result","case":"disk_beats_reason","doc":"{\"error\":\"ENOSPC\",\"failure_reason\":\"auth\"}","surface":{"layer":"disk","code":"disk_full","retryable":false},"in":{"doc":"{\"error\":\"ENOSPC\",\"failure_reason\":\"auth\"}","surface":{"layer":"disk","code":"disk_full","retryable":false}}}
+{"family":"result","case":"auth_reason","doc":"{\"failure_reason\":\"auth\"}","surface":{"layer":"auth","code":"auth","retryable":false},"in":{"doc":"{\"failure_reason\":\"auth\"}","surface":{"layer":"auth","code":"auth","retryable":false}}}
+{"family":"result","case":"auth_explicit_retryable","doc":"{\"failure_reason\":\"auth\",\"failure_retryable\":true}","surface":{"layer":"auth","code":"auth","retryable":true},"in":{"doc":"{\"failure_reason\":\"auth\",\"failure_retryable\":true}","surface":{"layer":"auth","code":"auth","retryable":true}}}
+{"family":"result","case":"timeout_reason","doc":"{\"failure_reason\":\"timeout\"}","surface":{"layer":"provider","code":"timeout","retryable":true},"in":{"doc":"{\"failure_reason\":\"timeout\"}","surface":{"layer":"provider","code":"timeout","retryable":true}}}
+{"family":"result","case":"padded_reason","doc":"{\"failure_reason\":\"  context_overflow  \"}","surface":{"layer":"provider","code":"context_overflow","retryable":false},"in":{"doc":"{\"failure_reason\":\"  context_overflow  \"}","surface":{"layer":"provider","code":"context_overflow","retryable":false}}}
+{"family":"result","case":"billing_flag","doc":"{\"billing_block\":true}","surface":null,"in":{"doc":"{\"billing_block\":true}","surface":null}}
+{"family":"result","case":"billing_reason","doc":"{\"failure_reason\":\"billing\"}","surface":{"layer":"billing","code":"billing","retryable":false},"in":{"doc":"{\"failure_reason\":\"billing\"}","surface":{"layer":"billing","code":"billing","retryable":false}}}
+{"family":"result","case":"billing_window","doc":"{\"billing_block\":true,\"usage_window_message\":\"window hit\",\"failure_resets_at\":1700000000}","surface":null,"in":{"doc":"{\"billing_block\":true,\"usage_window_message\":\"window hit\",\"failure_resets_at\":1700000000}","surface":null}}
+{"family":"result","case":"billing_window_limit","doc":"{\"failure_reason\":\"billing\",\"usage_window_message\":\"w\",\"usage_limit\":{\"kind\":\"tokens\",\"max\":1000}}","surface":{"layer":"billing","code":"usage_window","retryable":true,"message":"w","usage_limit":{"kind":"tokens","max":1000}},"in":{"doc":"{\"failure_reason\":\"billing\",\"usage_window_message\":\"w\",\"usage_limit\":{\"kind\":\"tokens\",\"max\":1000}}","surface":{"layer":"billing","code":"usage_window","retryable":true,"message":"w","usage_limit":{"kind":"tokens","max":1000}}}}
+{"family":"result","case":"billing_window_empty","doc":"{\"failure_reason\":\"billing_unverified\",\"usage_window_message\":\"\"}","surface":{"layer":"billing","code":"billing_unverified","retryable":false},"in":{"doc":"{\"failure_reason\":\"billing_unverified\",\"usage_window_message\":\"\"}","surface":{"layer":"billing","code":"billing_unverified","retryable":false}}}
+{"family":"result","case":"free_tier_retryable","doc":"{\"free_tier\":{\"kind\":\"rate_limited\"}}","surface":null,"in":{"doc":"{\"free_tier\":{\"kind\":\"rate_limited\"}}","surface":null}}
+{"family":"result","case":"free_tier_hard","doc":"{\"free_tier\":{\"kind\":\"auth_required\",\"message\":\"sign in\"}}","surface":null,"in":{"doc":"{\"free_tier\":{\"kind\":\"auth_required\",\"message\":\"sign in\"}}","surface":null}}
+{"family":"result","case":"free_tier_empty_kind","doc":"{\"free_tier\":{\"kind\":\"\"}}","surface":null,"in":{"doc":"{\"free_tier\":{\"kind\":\"\"}}","surface":null}}
+{"family":"result","case":"free_tier_not_object","doc":"{\"free_tier\":\"nope\"}","surface":null,"in":{"doc":"{\"free_tier\":\"nope\"}","surface":null}}
+{"family":"result","case":"resets_at_with_reason","doc":"{\"failure_reason\":\"rate_limited\",\"failure_resets_at\":1699999999}","surface":{"layer":"provider","code":"rate_limited","retryable":true,"resets_at":1699999999},"in":{"doc":"{\"failure_reason\":\"rate_limited\",\"failure_resets_at\":1699999999}","surface":{"layer":"provider","code":"rate_limited","retryable":true,"resets_at":1699999999}}}
+{"family":"result","case":"resets_at_bool","doc":"{\"failure_reason\":\"rate_limited\",\"failure_resets_at\":true}","surface":{"layer":"provider","code":"rate_limited","retryable":true},"in":{"doc":"{\"failure_reason\":\"rate_limited\",\"failure_resets_at\":true}","surface":{"layer":"provider","code":"rate_limited","retryable":true}}}
+{"family":"result","case":"not_an_object","doc":"[]","surface":null,"in":{"doc":"[]","surface":null}}
+{"family":"result","case":"null_doc","doc":null,"surface":null,"in":{"doc":null,"surface":null}}

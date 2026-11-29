@@ -1,0 +1,15 @@
+{"fn":"_extract_inherited_flags","case":"basic","out":["--profile","work"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"equals","out":["--profile=work"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"short","out":["-p","work"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"trailing-no-value","out":["--profile"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"next-starts-dash","out":["--profile"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"none","out":[],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"repeated","out":["-p","work","-p","home"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"mixed","out":["--profile","x","--profile=y"],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"_extract_inherited_flags","case":"empty","out":[],"in":{"fn":"_extract_inherited_flags"}}
+{"fn":"build_relaunch_argv","case":"bin+inherited","out":["C:/hermes/hermes.exe","--profile","work","--yes"],"in":{"fn":"build_relaunch_argv"}}
+{"fn":"build_relaunch_argv","case":"bin+no-inherit","out":["C:/hermes/hermes.exe","--yes"],"in":{"fn":"build_relaunch_argv"}}
+{"fn":"build_relaunch_argv","case":"bin-no-extra","out":["C:/hermes/hermes.exe","--profile","work"],"in":{"fn":"build_relaunch_argv"}}
+{"fn":"build_relaunch_argv","case":"python-fallback","out":["C:/py/python.exe","-m","hermes_cli.main","--profile","work","--yes"],"in":{"fn":"build_relaunch_argv"}}
+{"fn":"build_relaunch_argv","case":"python-no-inherit","out":["C:/py/python.exe","-m","hermes_cli.main","--yes"],"in":{"fn":"build_relaunch_argv"}}
+{"fn":"build_relaunch_argv","case":"bin-no-orig","out":["C:/hermes/hermes.exe","--yes"],"in":{"fn":"build_relaunch_argv"}}

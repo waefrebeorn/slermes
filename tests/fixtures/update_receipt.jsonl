@@ -1,0 +1,11 @@
+{"fn":"_str_records","case":"plain","out":[{"name":"build","outcome":"success"},{"name":"test","outcome":"failed"},{"name":"docs","outcome":""},{"name":"no-pid","outcome":""}],"in":{"fn":"_str_records"}}
+{"fn":"_str_records","case":"with-pid","out":[{"pid":"42","name":"build","outcome":"success"},{"pid":"0","name":"test","outcome":"failed"},{"pid":"7","name":"docs","outcome":""},{"pid":"0","name":"no-pid","outcome":""}],"in":{"fn":"_str_records"}}
+{"fn":"_str_records","case":"empty","out":[],"in":{"fn":"_str_records"}}
+{"fn":"_run_file","case":"plain","out":"C:\\hermes\\receipts\\update_20261109_123456_4242_upd-1.json","in":{"fn":"_run_file"}}
+{"fn":"_run_file","case":"fallback","out":"C:\\hermes\\receipts\\update_20261109_120000_0_upd-2.json","in":{"fn":"_run_file"}}
+{"fn":"_run_file","case":"no-stamp","out":"C:\\hermes\\receipts\\update_20261109_120000_4232_upd-3.json","in":{"fn":"_run_file"}}
+{"fn":"_run_file","case":"repeatable","out":"C:\\hermes\\receipts\\update_20261109_123456_4242_upd-1.json","in":{"fn":"_run_file"}}
+{"fn":"_launcher_correlation_id","case":"set","out":"abc-123","in":{"fn":"_launcher_correlation_id"}}
+{"fn":"_launcher_correlation_id","case":"blank","out":null,"in":{"fn":"_launcher_correlation_id"}}
+{"fn":"_launcher_correlation_id","case":"absent","out":null,"in":{"fn":"_launcher_correlation_id"}}
+{"fn":"_launcher_correlation_id","case":"no-env","out":null,"in":{"fn":"_launcher_correlation_id"}}

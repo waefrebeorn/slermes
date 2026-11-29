@@ -1,0 +1,15 @@
+{"fn":"poll_status","in":"success","out":"SUCCESS"}
+{"fn":"poll_status","in":"  SUCCESS  ","out":"SUCCESS"}
+{"fn":"poll_status","in":"WAITING","out":"WAITING"}
+{"fn":"poll_status","in":"fail","out":"FAIL"}
+{"fn":"poll_status","in":"EXPIRED","out":"EXPIRED"}
+{"fn":"poll_status","in":"something-else","out":"UNKNOWN"}
+{"fn":"poll_status","in":"","out":"UNKNOWN"}
+{"fn":"poll_status","in":null,"out":"UNKNOWN"}
+{"fn":"str_field","case":"present","key":"client_id","out":"abc","in":{"fn":"str_field","key":"client_id"}}
+{"fn":"str_field","case":"padded","key":"client_id","out":"abc","in":{"fn":"str_field","key":"client_id"}}
+{"fn":"str_field","case":"blank","key":"client_id","out":null,"in":{"fn":"str_field","key":"client_id"}}
+{"fn":"str_field","case":"missing","key":"client_id","out":null,"in":{"fn":"str_field","key":"client_id"}}
+{"fn":"str_field","case":"null","key":"client_id","out":null,"in":{"fn":"str_field","key":"client_id"}}
+{"fn":"str_field","case":"secret","key":"client_secret","out":"s3cr3t","in":{"fn":"str_field","key":"client_secret"}}
+{"fn":"str_field","case":"reason","key":"fail_reason","out":"nope","in":{"fn":"str_field","key":"fail_reason"}}

@@ -1,0 +1,18 @@
+{"fn":"_task_update","case":"plain","out":"UPDATE hosted_room_driver_tasks SET status='queued' WHERE room_id=? AND task_id=? AND status='running'","in":{"fn":"_task_update"}}
+{"fn":"_task_update","case":"empty","out":"UPDATE hosted_room_driver_tasks SET  WHERE room_id=? AND task_id=? AND ","in":{"fn":"_task_update"}}
+{"fn":"_generation_update","case":"running","out":"UPDATE hosted_room_driver_tasks SET status=?, updated_at=? WHERE room_id=? AND task_id=? AND status='running' AND execution_generation=? AND cancel_generation=?","in":{"fn":"_generation_update"}}
+{"fn":"_generation_update","case":"stopping","out":"UPDATE hosted_room_driver_tasks SET status=? WHERE room_id=? AND task_id=? AND status='stopping' AND execution_generation=? AND cancel_generation=?","in":{"fn":"_generation_update"}}
+{"fn":"_finite","case":"plain","out":{"ok":1.5},"in":{"fn":"_finite"}}
+{"fn":"_finite","case":"negative","out":{"ok":-2},"in":{"fn":"_finite"}}
+{"fn":"_finite","case":"positive","out":{"err":"ttl_seconds must be a finite positive number"},"in":{"fn":"_finite"}}
+{"fn":"_finite","case":"nan","out":{"err":"msg"},"in":{"fn":"_finite"}}
+{"fn":"_finite","case":"inf","out":{"err":"msg"},"in":{"fn":"_finite"}}
+{"fn":"_finite","case":"junk","out":{"err":"msg"},"in":{"fn":"_finite"}}
+{"fn":"_timestamp","case":"ok","out":{"ok":1234.5},"in":{"fn":"_timestamp"}}
+{"fn":"_timestamp","case":"not-callable","out":{"err":"clock must be callable"},"in":{"fn":"_timestamp"}}
+{"fn":"_timestamp","case":"not-finite","out":{"err":"clock must return a finite number"},"in":{"fn":"_timestamp"}}
+{"fn":"_lease_window","case":"ok","out":{"ok":[1000,30]},"in":{"fn":"_lease_window"}}
+{"fn":"_lease_window","case":"zero-ttl","out":{"err":"ttl_seconds must be a finite positive number"},"in":{"fn":"_lease_window"}}
+{"fn":"_lease_window","case":"neg-ttl","out":{"err":"ttl_seconds must be a finite positive number"},"in":{"fn":"_lease_window"}}
+{"fn":"_lease_window","case":"no-clock","out":{"err":"clock must be callable"},"in":{"fn":"_lease_window"}}
+{"fn":"_lease_window","case":"nan-clock","out":{"err":"clock must return a finite number"},"in":{"fn":"_lease_window"}}

@@ -1,0 +1,43 @@
+{"family":"spec","case":"s_0000","g":0,"c":0,"t":0,"u":0,"ret":0,"in":{"g":0,"c":0,"t":0,"u":0}}
+{"family":"spec","case":"s_0001","g":0,"c":0,"t":0,"u":1,"ret":16,"in":{"g":0,"c":0,"t":0,"u":1}}
+{"family":"spec","case":"s_0010","g":0,"c":0,"t":1,"u":0,"ret":8,"in":{"g":0,"c":0,"t":1,"u":0}}
+{"family":"spec","case":"s_0011","g":0,"c":0,"t":1,"u":1,"ret":24,"in":{"g":0,"c":0,"t":1,"u":1}}
+{"family":"spec","case":"s_0100","g":0,"c":1,"t":0,"u":0,"ret":4,"in":{"g":0,"c":1,"t":0,"u":0}}
+{"family":"spec","case":"s_0101","g":0,"c":1,"t":0,"u":1,"ret":20,"in":{"g":0,"c":1,"t":0,"u":1}}
+{"family":"spec","case":"s_0110","g":0,"c":1,"t":1,"u":0,"ret":12,"in":{"g":0,"c":1,"t":1,"u":0}}
+{"family":"spec","case":"s_0111","g":0,"c":1,"t":1,"u":1,"ret":28,"in":{"g":0,"c":1,"t":1,"u":1}}
+{"family":"spec","case":"s_1000","g":1,"c":0,"t":0,"u":0,"ret":2,"in":{"g":1,"c":0,"t":0,"u":0}}
+{"family":"spec","case":"s_1001","g":1,"c":0,"t":0,"u":1,"ret":18,"in":{"g":1,"c":0,"t":0,"u":1}}
+{"family":"spec","case":"s_1010","g":1,"c":0,"t":1,"u":0,"ret":10,"in":{"g":1,"c":0,"t":1,"u":0}}
+{"family":"spec","case":"s_1011","g":1,"c":0,"t":1,"u":1,"ret":26,"in":{"g":1,"c":0,"t":1,"u":1}}
+{"family":"spec","case":"s_1100","g":1,"c":1,"t":0,"u":0,"ret":6,"in":{"g":1,"c":1,"t":0,"u":0}}
+{"family":"spec","case":"s_1101","g":1,"c":1,"t":0,"u":1,"ret":22,"in":{"g":1,"c":1,"t":0,"u":1}}
+{"family":"spec","case":"s_1110","g":1,"c":1,"t":1,"u":0,"ret":14,"in":{"g":1,"c":1,"t":1,"u":0}}
+{"family":"spec","case":"s_1111","g":1,"c":1,"t":1,"u":1,"ret":30,"in":{"g":1,"c":1,"t":1,"u":1}}
+{"family":"botkey","case":"b_0","in":null,"out":null}
+{"family":"botkey","case":"b_1","in":"","out":null}
+{"family":"botkey","case":"b_2","in":"   ","out":null}
+{"family":"botkey","case":"b_3","in":"bot-alpha","out":"bot-alpha"}
+{"family":"botkey","case":"b_4","in":"default","out":null}
+{"family":"botkey","case":"b_5","in":" Default ","out":"Default"}
+{"family":"botkey","case":"b_6","in":"profile_x","out":"profile_x"}
+{"family":"coerce","case":"c_0","in":null,"out":null}
+{"family":"coerce","case":"c_1","in":"abc","out":"abc"}
+{"family":"coerce","case":"c_2","in":123,"out":"123"}
+{"family":"coerce","case":"c_3","in":4567890,"out":"4567890"}
+{"family":"coerce","case":"c_4","in":true,"out":"True"}
+{"family":"coerce","case":"c_5","in":false,"out":"False"}
+{"family":"coerce","case":"c_6","in":1.5,"out":"1.5"}
+{"family":"coerce","case":"c_7","in":-7,"out":"-7"}
+{"family":"coerce","case":"c_8","in":"","out":""}
+{"family":"coerce","case":"c_9","in":null,"out":null}
+{"family":"whatsapp","case":"w_0","in":null,"ret":0}
+{"family":"whatsapp","case":"w_1","in":"","ret":0}
+{"family":"whatsapp","case":"w_2","in":"123@g.us","ret":1}
+{"family":"whatsapp","case":"w_3","in":"group123@g.us","ret":1}
+{"family":"whatsapp","case":"w_4","in":"abc@broadcast","ret":1}
+{"family":"whatsapp","case":"w_5","in":"x@newsletter","ret":1}
+{"family":"whatsapp","case":"w_6","in":" 987@G.US ","ret":1}
+{"family":"whatsapp","case":"w_7","in":"user@c.us","ret":0}
+{"family":"whatsapp","case":"w_8","in":"plain","ret":0}
+{"family":"whatsapp","case":"w_9","in":null,"ret":0}

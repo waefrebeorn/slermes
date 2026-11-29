@@ -1,0 +1,11 @@
+{"fn":"is_remote_shell_session","case":"none","out":false,"in":{"fn":"is_remote_shell_session"}}
+{"fn":"is_remote_shell_session","case":"connection","out":true,"in":{"fn":"is_remote_shell_session"}}
+{"fn":"is_remote_shell_session","case":"tty","out":true,"in":{"fn":"is_remote_shell_session"}}
+{"fn":"is_remote_shell_session","case":"client","out":true,"in":{"fn":"is_remote_shell_session"}}
+{"fn":"is_remote_shell_session","case":"empty-values","out":false,"in":{"fn":"is_remote_shell_session"}}
+{"fn":"_macos_has_bitmap","case":"null","in":null,"out":false}
+{"fn":"_macos_has_bitmap","case":"","in":"","out":false}
+{"fn":"_macos_has_bitmap","case":"\u00abclass PNGf\u00bb","in":"\u00abclass PNGf\u00bb","out":true}
+{"fn":"_macos_has_bitmap","case":"\u00abclass TIFF\u00bb","in":"\u00abclass TIFF\u00bb","out":true}
+{"fn":"_macos_has_bitmap","case":"\u00abclass furl\u00bb","in":"\u00abclass furl\u00bb","out":false}
+{"fn":"_macos_has_bitmap","case":"both","in":"\u00abclass PNGf\u00bb \u00abclass ICNS\u00bb","out":true}
