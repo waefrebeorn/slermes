@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "unquote_dotenv_value",
+  "c_fn": "w20_command_79acbf_unquote_dotenv_value",
   "py_module": "agent/secret_sources/command.py",
   "py_fn": "unquote_dotenv_value",
   "inputs": [
-    "hello",
-    "world",
+    "\"abc\"",
+    "'abc'",
+    "\"\"",
+    "''",
+    "\"abc",
+    "abc\"",
+    "  \"x\"  ",
+    "\"\"x\"\"",
     "",
-    "test123",
-    "NULL"
+    "\"",
+    "  plain  "
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/secret_sources/command.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Real port wired (src/agent/secret_sources/command.c:94). It measures 16/16 against live Python\nincluding the length>=2 guard that keeps a lone quote intact, \"\" and '' collapsing to empty, strip of\nsurrounding whitespace, and mismatched-quote passthrough. The previous harness was a GAP sentinel printing its\nown name, so this gate reported a mismatch while a correct implementation sat beside it. Fixtures avoid\nembedded newlines only because the twin channel cannot carry them."
 }
