@@ -66,7 +66,14 @@ def check(area):
         except ValueError:
             continue
         ins.add(json.dumps(rec.get("in"), sort_keys=True))
-        outs.add(json.dumps(rec.get("out", rec.get("ret")), sort_keys=True))
+        # The answer is not always called "out": image_token_cost emits {"count":..,"cost100":..}. Taking only
+        # out/ret made every line look identical and reported a constant answer that was not one.
+        if "out" in rec or "ret" in rec:
+            ans = rec.get("out", rec.get("ret"))
+        else:
+            ans = {k: v for k, v in rec.items()
+                   if k not in ("func", "in", "case", "spec", "family", "tag")}
+        outs.add(json.dumps(ans, sort_keys=True))
     if not ins:
         return {"area": area, "status": "UNPARSABLE"}
     if len(ins) > 1 and len(outs) == 1:

@@ -39,7 +39,20 @@ def main() -> int:
         return 1
     mism = 0
     total = 0
+    PROP = ns["_prop"]
     for c in cases:
+        if c.get("tag") == "prop":
+            # The oracle already extracted _prop but only ever graded `tag == "schema"` cases, so seven of the eight
+            # cases in this area were silently ungraded -- the coverage audit caught it at 1/8.
+            total += 1
+            want = PROP(c["type"], c["desc"])
+            ws = json.dumps(want, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            cs = json.dumps(json.loads(c["out"]), ensure_ascii=False, sort_keys=True,
+                            separators=(",", ":"))
+            if ws != cs:
+                mism += 1
+                print(f"MISMATCH prop {c.get('case')} type={c['type']!r}\n  PY={ws}\n  C ={cs}")
+            continue
         if c.get("tag") != "schema":
             continue
         total += 1
