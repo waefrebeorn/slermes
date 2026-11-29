@@ -1,20 +1,20 @@
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"content_base64":"data:image/png;base64,iVBORw0KGgo="},"storage_ok":true}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"/9j/4AAQSkZJRg=="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"UklGRiQAAABXRUJQVlA4IA=="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"R0lGODdhAAE="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"R0lGODlh"}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"content_base64":"iVBORw0KGgo=","filename":"photo.JPEG"}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"content_base64":"iVBORw0KGgo=","ext":".GIF"}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"Qk0AAA=="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":""}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"not!base64"}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"iVBORw0KGgo=","extra":"x"}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"iVBORw0KGgo=","ext":5}}
-{"func":"attach","session_id":123,"subscribed":true,"params":{"data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"","subscribed":true,"params":{"data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":false,"params":{"data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":true,"authorize_error":"permission_denied","params":{"data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":true,"storage_ok":false,"params":{"data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"content_base64":"","data":"iVBORw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"data":"iVBO\n Rw0KGgo="}}
-{"func":"attach","session_id":"s1","subscribed":true,"params":{"content_base64":"data:image/png.foo+bar;base64,iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.png","mime":"image/png","name":"upload_stub.png","count":1,"remainder":"","text":"[User attached image: upload_stub.png]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"content_base64":"data:image/png;base64,iVBORw0KGgo="},"storage_ok":true}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.jpg","mime":"image/jpeg","name":"upload_stub.jpg","count":1,"remainder":"","text":"[User attached image: upload_stub.jpg]","bytes":10}},"session_id":"s1","subscribed":true,"params":{"data":"/9j/4AAQSkZJRg=="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.webp","mime":"image/webp","name":"upload_stub.webp","count":1,"remainder":"","text":"[User attached image: upload_stub.webp]","bytes":16}},"session_id":"s1","subscribed":true,"params":{"data":"UklGRiQAAABXRUJQVlA4IA=="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.gif","mime":"image/gif","name":"upload_stub.gif","count":1,"remainder":"","text":"[User attached image: upload_stub.gif]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"data":"R0lGODdhAAE="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.gif","mime":"image/gif","name":"upload_stub.gif","count":1,"remainder":"","text":"[User attached image: upload_stub.gif]","bytes":6}},"session_id":"s1","subscribed":true,"params":{"data":"R0lGODlh"}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.jpeg","mime":"image/jpeg","name":"upload_stub.jpeg","count":1,"remainder":"","text":"[User attached image: upload_stub.jpeg]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"content_base64":"iVBORw0KGgo=","filename":"photo.JPEG"}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.gif","mime":"image/gif","name":"upload_stub.gif","count":1,"remainder":"","text":"[User attached image: upload_stub.gif]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"content_base64":"iVBORw0KGgo=","ext":".GIF"}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"s1","subscribed":true,"params":{"data":"Qk0AAA=="}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"s1","subscribed":true,"params":{"data":""}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"s1","subscribed":true,"params":{"data":"not!base64"}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"s1","subscribed":true,"params":{"data":"iVBORw0KGgo=","extra":"x"}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"s1","subscribed":true,"params":{"data":"iVBORw0KGgo=","ext":5}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":123,"subscribed":true,"params":{"data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":false,"error":"invalid_params"},"session_id":"","subscribed":true,"params":{"data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":false,"error":"permission_denied"},"session_id":"s1","subscribed":false,"params":{"data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":false,"error":"permission_denied"},"session_id":"s1","subscribed":true,"authorize_error":"permission_denied","params":{"data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":false,"error":"storage_unavailable"},"session_id":"s1","subscribed":true,"storage_ok":false,"params":{"data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.png","mime":"image/png","name":"upload_stub.png","count":1,"remainder":"","text":"[User attached image: upload_stub.png]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"content_base64":"","data":"iVBORw0KGgo="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.png","mime":"image/png","name":"upload_stub.png","count":1,"remainder":"","text":"[User attached image: upload_stub.png]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"data":"iVBO\n Rw0KGgo="}}
+{"func":"attach","out":{"ok":true,"result":{"attached":true,"path":"/stage/upload_stub.png","mime":"image/png","name":"upload_stub.png","count":1,"remainder":"","text":"[User attached image: upload_stub.png]","bytes":8}},"session_id":"s1","subscribed":true,"params":{"content_base64":"data:image/png.foo+bar;base64,iVBORw0KGgo="}}

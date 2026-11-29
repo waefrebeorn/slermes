@@ -1,18 +1,18 @@
-{"case":1,"func":"hook_payload_max_chars","env_value":null}
-{"case":2,"func":"hook_payload_max_chars","env_value":"2500"}
-{"case":3,"func":"hook_payload_max_chars","env_value":"50"}
-{"case":4,"func":"hook_payload_max_chars","env_value":"abc"}
-{"case":5,"func":"is_sensitive_hook_key","key":"api_key"}
-{"case":6,"func":"is_sensitive_hook_key","key":"X-Api-Key"}
-{"case":7,"func":"is_sensitive_hook_key","key":"my_service_api_key"}
-{"case":8,"func":"is_sensitive_hook_key","key":"model"}
-{"case":9,"func":"is_sensitive_hook_key","key":123}
-{"case":10,"func":"hook_jsonable","value":{"model":"gpt-4","api_key":"secret","authorization":"bearer","nested":{"cookie":"c","safe":1}}}
-{"case":11,"func":"hook_jsonable","value":"abcdefghij","max_string":4}
-{"case":12,"func":"hook_jsonable","value":[1,2,3,4,5],"max_sequence":3}
-{"case":13,"func":"hook_jsonable","value":{"a":1,"b":2,"c":3,"d":4},"max_sequence":2}
-{"case":14,"func":"hook_jsonable","value":[1,[2,[3]]],"max_depth":1}
-{"case":15,"func":"sanitize_hook_payload","value":{"data":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"limit":50000}
-{"case":16,"func":"sanitize_hook_payload","value":{"data":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"limit":100}
-{"case":17,"func":"request_payload","api_kwargs":{"model":"m","timeout":30,"http_client":{},"messages":[{"role":"user"}]},"limit":50000}
-{"case":18,"func":"request_payload","api_kwargs":{"api_key":"sk-secret","authorization":"Bearer x","temperature":0.5,"top_p":1},"limit":50000}
+{"func":"hook_payload_max_chars","out":50000,"case":1,"env_value":null}
+{"func":"hook_payload_max_chars","out":2500,"case":2,"env_value":"2500"}
+{"func":"hook_payload_max_chars","out":1000,"case":3,"env_value":"50"}
+{"func":"hook_payload_max_chars","out":50000,"case":4,"env_value":"abc"}
+{"func":"is_sensitive_hook_key","out":true,"case":5,"key":"api_key"}
+{"func":"is_sensitive_hook_key","out":true,"case":6,"key":"X-Api-Key"}
+{"func":"is_sensitive_hook_key","out":true,"case":7,"key":"my_service_api_key"}
+{"func":"is_sensitive_hook_key","out":false,"case":8,"key":"model"}
+{"func":"is_sensitive_hook_key","out":false,"case":9,"key":123}
+{"func":"hook_jsonable","out":{"model":"gpt-4","api_key":"<redacted>","authorization":"<redacted>","nested":{"cookie":"<redacted>","safe":1}},"case":10,"value":{"model":"gpt-4","api_key":"secret","authorization":"bearer","nested":{"cookie":"c","safe":1}}}
+{"func":"hook_jsonable","out":"abcd...[truncated 6 chars]","case":11,"value":"abcdefghij","max_string":4}
+{"func":"hook_jsonable","out":[1,2,3,{"_truncated_items":2}],"case":12,"value":[1,2,3,4,5],"max_sequence":3}
+{"func":"hook_jsonable","out":{"a":1,"b":2,"_truncated_items":2},"case":13,"value":{"a":1,"b":2,"c":3,"d":4},"max_sequence":2}
+{"func":"hook_jsonable","out":[1,["<int depth limit>","<list depth limit>"]],"case":14,"value":[1,[2,[3]]],"max_depth":1}
+{"func":"sanitize_hook_payload","out":{"data":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"case":15,"value":{"data":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"limit":50000}
+{"func":"sanitize_hook_payload","out":{"_truncated":true,"original_type":"dict","preview":"{\"data\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"case":16,"value":{"data":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"limit":100}
+{"func":"request_payload","out":{"method":"POST","body":{"model":"m","messages":[{"role":"user"}]}},"case":17,"api_kwargs":{"model":"m","timeout":30,"http_client":{},"messages":[{"role":"user"}]},"limit":50000}
+{"func":"request_payload","out":{"method":"POST","body":{"api_key":"<redacted>","authorization":"<redacted>","temperature":0.5,"top_p":1}},"case":18,"api_kwargs":{"api_key":"sk-secret","authorization":"Bearer x","temperature":0.5,"top_p":1},"limit":50000}

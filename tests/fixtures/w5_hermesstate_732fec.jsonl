@@ -1,10 +1,10 @@
-{"func":"release","is_none":true}
-{"func":"release","is_none":false}
-{"func":"acquire_variant","first_warning_present":false,"first_warning_result":false,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
-{"func":"acquire_variant","first_warning_present":false,"first_warning_result":true,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
-{"func":"acquire_variant","first_warning_present":true,"first_warning_result":false,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
-{"func":"acquire_variant","first_warning_present":true,"first_warning_result":true,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
-{"func":"acquire_variant","first_warning_present":true,"first_warning_result":true,"removal_release":"v1.0","migration_guide":"see docs"}
-{"func":"acquire_variant","first_warning_present":true,"first_warning_result":true,"removal_release":"","migration_guide":""}
-{"func":"acquire_variant","first_warning_present":true,"first_warning_result":true,"removal_release":"v0.30.0","migration_guide":"a, b & c"}
-{"func":"release","is_none":false}
+{"func":"release","out":{"result":false,"closed":false},"is_none":true}
+{"func":"release","out":{"result":true,"closed":true},"is_none":false}
+{"func":"acquire_variant","out":{"db_class":"SessionDB","warn":false,"msg":null},"first_warning_present":false,"first_warning_result":false,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
+{"func":"acquire_variant","out":{"db_class":"SessionDB","warn":false,"msg":null},"first_warning_present":false,"first_warning_result":true,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
+{"func":"acquire_variant","out":{"db_class":"_SessionDB","warn":false,"msg":null},"first_warning_present":true,"first_warning_result":false,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
+{"func":"acquire_variant","out":{"db_class":"_SessionDB","warn":true,"msg":"hermes_state_registry.acquire is deprecated and is removed in v0.27.0; use persistence_assembly.open_persistence(profile_scope()) instead (GUIDE)."},"first_warning_present":true,"first_warning_result":true,"removal_release":"v0.27.0","migration_guide":"GUIDE"}
+{"func":"acquire_variant","out":{"db_class":"_SessionDB","warn":true,"msg":"hermes_state_registry.acquire is deprecated and is removed in v1.0; use persistence_assembly.open_persistence(profile_scope()) instead (see docs)."},"first_warning_present":true,"first_warning_result":true,"removal_release":"v1.0","migration_guide":"see docs"}
+{"func":"acquire_variant","out":{"db_class":"_SessionDB","warn":true,"msg":"hermes_state_registry.acquire is deprecated and is removed in ; use persistence_assembly.open_persistence(profile_scope()) instead ()."},"first_warning_present":true,"first_warning_result":true,"removal_release":"","migration_guide":""}
+{"func":"acquire_variant","out":{"db_class":"_SessionDB","warn":true,"msg":"hermes_state_registry.acquire is deprecated and is removed in v0.30.0; use persistence_assembly.open_persistence(profile_scope()) instead (a, b & c)."},"first_warning_present":true,"first_warning_result":true,"removal_release":"v0.30.0","migration_guide":"a, b & c"}
+{"func":"release","out":{"result":true,"closed":true},"is_none":false}

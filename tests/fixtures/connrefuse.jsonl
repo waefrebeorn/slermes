@@ -1,22 +1,22 @@
-{"func":"constant","out":[4000,"INVALID_PARAMS","Connector parameters are invalid."],"name":"INVALID_PARAMS"}
-{"func":"constant","out":[4002,"INVALID_ANSWER","Connection answer is invalid."],"name":"INVALID_ANSWER"}
-{"func":"constant","out":[4004,"UNKNOWN_OPERATION","No open operation with that op_id."],"name":"UNKNOWN_OPERATION"}
-{"func":"constant","out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"name":"UNKNOWN_TARGET_REFUSAL"}
-{"func":"constant","out":[4031,"CONNECTORS_UNAVAILABLE","Connectors are not available in this session."],"name":"CONNECTORS_UNAVAILABLE"}
-{"func":"constant","out":[5034,"CONNECTOR_REQUEST_FAILED","Connector request failed. Try again explicitly."],"name":"REQUEST_FAILED"}
-{"func":"constant","out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"name":"REISSUE_REFUSED"}
-{"func":"constant","out":null,"name":"NO_SUCH_CONSTANT"}
-{"func":"reissue_refusal","out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"key":"unknown_target"}
-{"func":"reissue_refusal","out":[4000,"INVALID_PARAMS","One target kind per request."],"key":"mixed_kinds"}
-{"func":"reissue_refusal","out":[4002,"LINK_STILL_VALID","Reopen the stored link."],"key":"link_still_valid"}
-{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","The operation has settled."],"key":"settled"}
-{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","This target cannot be run again."],"key":"not_allowed"}
-{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"key":"refused"}
-{"func":"reissue_refusal","out":null,"key":"bogus"}
-{"func":"auth_refusal","out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"code":"no_access","status":200}
-{"func":"auth_refusal","out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"code":"ORG_ACCESS_DENIED","status":200}
-{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"other","status":401}
-{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"invalid_token","status":200}
-{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"INVALID_TOKEN","status":200}
-{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"NO_TOKEN","status":200}
-{"func":"auth_refusal","out":[4030,"FORBIDDEN_SCOPE","Connector access is not permitted for this account."],"code":"something","status":403}
+{"func":"constant","out":[4000,"INVALID_PARAMS","Connector parameters are invalid."],"out":[4000,"INVALID_PARAMS","Connector parameters are invalid."],"name":"INVALID_PARAMS"}
+{"func":"constant","out":[4002,"INVALID_ANSWER","Connection answer is invalid."],"out":[4002,"INVALID_ANSWER","Connection answer is invalid."],"name":"INVALID_ANSWER"}
+{"func":"constant","out":[4004,"UNKNOWN_OPERATION","No open operation with that op_id."],"out":[4004,"UNKNOWN_OPERATION","No open operation with that op_id."],"name":"UNKNOWN_OPERATION"}
+{"func":"constant","out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"name":"UNKNOWN_TARGET_REFUSAL"}
+{"func":"constant","out":[4031,"CONNECTORS_UNAVAILABLE","Connectors are not available in this session."],"out":[4031,"CONNECTORS_UNAVAILABLE","Connectors are not available in this session."],"name":"CONNECTORS_UNAVAILABLE"}
+{"func":"constant","out":[5034,"CONNECTOR_REQUEST_FAILED","Connector request failed. Try again explicitly."],"out":[5034,"CONNECTOR_REQUEST_FAILED","Connector request failed. Try again explicitly."],"name":"REQUEST_FAILED"}
+{"func":"constant","out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"name":"REISSUE_REFUSED"}
+{"func":"constant","out":null,"out":null,"name":"NO_SUCH_CONSTANT"}
+{"func":"reissue_refusal","out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"out":[4004,"UNKNOWN_TARGET","No such target on the open operation."],"key":"unknown_target"}
+{"func":"reissue_refusal","out":[4000,"INVALID_PARAMS","One target kind per request."],"out":[4000,"INVALID_PARAMS","One target kind per request."],"key":"mixed_kinds"}
+{"func":"reissue_refusal","out":[4002,"LINK_STILL_VALID","Reopen the stored link."],"out":[4002,"LINK_STILL_VALID","Reopen the stored link."],"key":"link_still_valid"}
+{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","The operation has settled."],"out":[4002,"REISSUE_REFUSED","The operation has settled."],"key":"settled"}
+{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","This target cannot be run again."],"out":[4002,"REISSUE_REFUSED","This target cannot be run again."],"key":"not_allowed"}
+{"func":"reissue_refusal","out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"out":[4002,"REISSUE_REFUSED","The target cannot be run again."],"key":"refused"}
+{"func":"reissue_refusal","out":null,"out":null,"key":"bogus"}
+{"func":"auth_refusal","out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"code":"no_access","status":200}
+{"func":"auth_refusal","out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"out":[4030,"ORG_ACCESS_DENIED","This account cannot manage connectors for this organization."],"code":"ORG_ACCESS_DENIED","status":200}
+{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"other","status":401}
+{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"invalid_token","status":200}
+{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"INVALID_TOKEN","status":200}
+{"func":"auth_refusal","out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"out":[4032,"NEEDS_NOUS_AUTH","Sign in to use connectors."],"code":"NO_TOKEN","status":200}
+{"func":"auth_refusal","out":[4030,"FORBIDDEN_SCOPE","Connector access is not permitted for this account."],"out":[4030,"FORBIDDEN_SCOPE","Connector access is not permitted for this account."],"code":"something","status":403}

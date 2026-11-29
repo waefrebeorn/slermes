@@ -201,16 +201,26 @@ json_t *uvcachehea_failed(const char *output) {
     }
     /* Python returns a set; make the order deterministic for the oracle. */
     if (json_len(names) > 1) {
-        const char **tmp = (const char **)malloc(json_len(names) * sizeof(char *));
-        size_t i;
-        if (tmp) {
-            for (i = 0; i < json_len(names); i++) tmp[i] = json_get(names, i)->str_val;
-            qsort(tmp, json_len(names), sizeof(char *), cmp_str);
-            for (i = 0; i < json_len(names); i++) {
+        size_t n = json_len(names), i;
+        char **sorted = (char **)malloc(n * sizeof(char *));
+        if (sorted) {
+            /* The old version sorted an array of POINTERS INTO the nodes and then freed each node's str_val while
+             * strdup'ing from that same array: it read and re-allocated freed memory. Measured on w6_uvcachehea_d7f380
+             * case "two wheels" -- py ['attrs','zope-interface'], c ['attrs\x00\x00\x00...','zope-']. Copy first. */
+            for (i = 0; i < n; i++) {
                 json_t *v = json_get(names, i);
-                if (v) { free(v->str_val); v->str_val = strdup(tmp[i]); }
+                sorted[i] = strdup((v && v->str_val) ? v->str_val : "");
             }
-            free(tmp);
+            qsort(sorted, n, sizeof(char *), cmp_str);
+            for (i = 0; i < n; i++) {
+                json_t *v = json_get(names, i);
+                if (!v) continue;
+                free(v->str_val);
+                v->str_val = sorted[i] ? sorted[i] : strdup("");
+                /* any in-place rewrite of str_val must move str_len with it, or serialisation truncates/garbles */
+                v->str_len = strlen(v->str_val);
+            }
+            free(sorted);
         }
     }
     return names;

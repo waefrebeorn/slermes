@@ -1,10 +1,10 @@
-{"func":"doc"}
-{"func":"doc","pad":"x"}
-{"func":"doc","pad":null}
-{"func":"names"}
-{"func":"names","pad":1}
-{"func":"has_symbol","name":""}
-{"func":"has_symbol","name":"__doc__"}
-{"func":"has_symbol","name":"acp_adapter"}
-{"func":"has_symbol","name":"SlashCommandsMixin"}
-{"func":"has_symbol","name":"main"}
+{"func":"doc","out":"ACP (Agent Communication Protocol) adapter for hermes-agent."}
+{"func":"doc","out":"ACP (Agent Communication Protocol) adapter for hermes-agent.","pad":"x"}
+{"func":"doc","out":"ACP (Agent Communication Protocol) adapter for hermes-agent.","pad":null}
+{"func":"names","out":[]}
+{"func":"names","out":[],"pad":1}
+{"func":"has_symbol","out":false,"name":""}
+{"func":"has_symbol","out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"name":"acp_adapter"}
+{"func":"has_symbol","out":false,"name":"SlashCommandsMixin"}
+{"func":"has_symbol","out":false,"name":"main"}

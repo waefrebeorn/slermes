@@ -1,41 +1,41 @@
-{"func":"voice_label","out":"Ann (premade)","case":"name-category","voice":{"name":"Ann","category":"premade"}}
-{"func":"voice_label","out":"Ann","case":"no-category","voice":{"name":"Ann","category":""}}
-{"func":"voice_label","out":"v1","case":"voice-id-fallback","voice":{"voice_id":"v1"}}
-{"func":"voice_label","out":"Voice","case":"empty-voice","voice":{}}
-{"func":"voice_label","out":"","case":"blank-name-and-category","voice":{"name":"   ","category":"  "}}
-{"func":"voice_label","out":"Ann","case":"blank-category","voice":{"name":"Ann","category":" "}}
-{"func":"voice_label","out":"5","case":"number-name","voice":{"name":5}}
-{"func":"voice_label","out":{"status":0,"error":"AttributeError"},"case":"type-mismatch","voice":[]}
-{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"amy","label":"amy"},{"voice_id":"c","name":"c","label":"c"},{"voice_id":"b","name":"Zed","label":"Zed (premade)"}]},"case":"shape-and-sort","payload":{"voices":[{"voice_id":"b","name":"Zed","category":"premade"},{"voice_id":"a","name":"amy","category":""},{"nope":1},{"voice_id":"  "},7,{"voice_id":"c"}]}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"empty-list","payload":{"voices":[]}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"null-voices","payload":{"voices":null}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"missing-voices-key","payload":{}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"non-dict-items","payload":{"voices":[7,"x",null]}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"string-voices","payload":{"voices":"abc"}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[]},"case":"object-voices","payload":{"voices":{"a":{"voice_id":"z"}}}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"7","name":"7","label":"7"}]},"case":"blank-id-and-number-id","payload":{"voices":[{"voice_id":"  "},{"voice_id":7},{"voice_id":0}]}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"  Amy  ","label":"Amy"}]},"case":"name-keeps-spaces","payload":{"voices":[{"voice_id":"a","name":"  Amy  "}]}}
-{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"1","name":"Same","label":"Same"},{"voice_id":"2","name":"same","label":"same"}]},"case":"sort-ties-stable","payload":{"voices":[{"voice_id":"1","name":"Same"},{"voice_id":"2","name":"same"}]}}
-{"func":"voices","out":{"status":0,"error":"TypeError"},"case":"type-mismatch","payload":{"voices":5}}
-{"func":"voices","out":{"status":0,"error":"AttributeError"},"case":"payload-null","payload":null}
-{"func":"voices","out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"case":"http-401","payload":{"voices":[]},"http_status":401}
-{"func":"voices","out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"case":"http-403","payload":{"voices":[]},"http_status":403}
-{"func":"voices","out":{"status":502,"detail":"Could not load ElevenLabs voices"},"case":"http-500","payload":{"voices":[]},"http_status":500}
-{"func":"sdp_session","out":{"status":200,"ok":true,"session_id":"s1","sdp_answer":"v=0"},"case":"ok","sdp":"v=0\r\n","result":{"session_id":"s1","sdp_answer":"v=0"}}
-{"func":"sdp_session","out":{"status":400,"detail":"An SDP offer is required"},"case":"blank-sdp","sdp":"   "}
-{"func":"sdp_session","out":{"status":400,"detail":"An SDP offer is required"},"case":"null-sdp","sdp":null}
-{"func":"sdp_session","out":{"status":503,"detail":"failed to unmarshal SDP"},"case":"value-error","sdp":"v=0","error_kind":"value","error_text":"failed to unmarshal SDP"}
-{"func":"sdp_session","out":{"status":502,"detail":"vendor down"},"case":"runtime-error","sdp":"v=0","error_kind":"runtime","error_text":"vendor down"}
-{"func":"sdp_session","out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-sdp","sdp":5}
-{"func":"sdp_session","out":{"status":0,"error":"TypeError"},"case":"result-not-a-mapping","sdp":"v=0","result":["x"]}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:read-aloud","active":true,"leases":2,"action":"acquired"},"case":"acquire","lease":"desktop:read-aloud","active":true,"result":{"leases":2,"action":"acquired"}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:conversation","active":false,"leases":0,"action":"released"},"case":"release-trimmed","lease":"  desktop:conversation  ","active":false,"result":{"leases":0,"action":"released"}}
-{"func":"lease","out":{"status":400,"detail":"lease is required"},"case":"empty-lease","lease":"","active":true,"result":{}}
-{"func":"lease","out":{"status":400,"detail":"lease is required"},"case":"null-lease","lease":null}
-{"func":"lease","out":{"status":400,"detail":"lease is required"},"case":"falsy-array-lease","lease":[],"result":{}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"5"},"case":"numeric-error","lease":"desktop:x","active":true,"result":{"action":"acquired","error":5}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"True"},"case":"bool-error","lease":"desktop:x","active":true,"result":{"action":"acquired","error":true}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":""},"case":"blank-error-kept","lease":"desktop:x","active":true,"result":{"action":"acquired","error":""}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"leases":null,"action":"error","error":"warm failed"},"case":"warm-failure","lease":"desktop:x","active":true,"result":null,"error_text":"warm failed"}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:y","active":true,"leases":1,"action":"acquired"},"case":"active-absent","lease":"desktop:y","result":{"leases":1,"action":"acquired"}}
-{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:y","active":null,"leases":1,"action":"acquired"},"case":"active-null","lease":"desktop:y","active":null,"result":{"leases":1,"action":"acquired"}}
+{"func":"voice_label","out":"Ann (premade)","out":"Ann (premade)","case":"name-category","voice":{"name":"Ann","category":"premade"}}
+{"func":"voice_label","out":"Ann","out":"Ann","case":"no-category","voice":{"name":"Ann","category":""}}
+{"func":"voice_label","out":"v1","out":"v1","case":"voice-id-fallback","voice":{"voice_id":"v1"}}
+{"func":"voice_label","out":"Voice","out":"Voice","case":"empty-voice","voice":{}}
+{"func":"voice_label","out":"","out":"","case":"blank-name-and-category","voice":{"name":"   ","category":"  "}}
+{"func":"voice_label","out":"Ann","out":"Ann","case":"blank-category","voice":{"name":"Ann","category":" "}}
+{"func":"voice_label","out":"5","out":"5","case":"number-name","voice":{"name":5}}
+{"func":"voice_label","out":{"status":0,"error":"AttributeError"},"out":{"status":0,"error":"AttributeError"},"case":"type-mismatch","voice":[]}
+{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"amy","label":"amy"},{"voice_id":"c","name":"c","label":"c"},{"voice_id":"b","name":"Zed","label":"Zed (premade)"}]},"out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"amy","label":"amy"},{"voice_id":"c","name":"c","label":"c"},{"voice_id":"b","name":"Zed","label":"Zed (premade)"}]},"case":"shape-and-sort","payload":{"voices":[{"voice_id":"b","name":"Zed","category":"premade"},{"voice_id":"a","name":"amy","category":""},{"nope":1},{"voice_id":"  "},7,{"voice_id":"c"}]}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"empty-list","payload":{"voices":[]}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"null-voices","payload":{"voices":null}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"missing-voices-key","payload":{}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"non-dict-items","payload":{"voices":[7,"x",null]}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"string-voices","payload":{"voices":"abc"}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[]},"out":{"status":200,"available":true,"voices":[]},"case":"object-voices","payload":{"voices":{"a":{"voice_id":"z"}}}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"7","name":"7","label":"7"}]},"out":{"status":200,"available":true,"voices":[{"voice_id":"7","name":"7","label":"7"}]},"case":"blank-id-and-number-id","payload":{"voices":[{"voice_id":"  "},{"voice_id":7},{"voice_id":0}]}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"  Amy  ","label":"Amy"}]},"out":{"status":200,"available":true,"voices":[{"voice_id":"a","name":"  Amy  ","label":"Amy"}]},"case":"name-keeps-spaces","payload":{"voices":[{"voice_id":"a","name":"  Amy  "}]}}
+{"func":"voices","out":{"status":200,"available":true,"voices":[{"voice_id":"1","name":"Same","label":"Same"},{"voice_id":"2","name":"same","label":"same"}]},"out":{"status":200,"available":true,"voices":[{"voice_id":"1","name":"Same","label":"Same"},{"voice_id":"2","name":"same","label":"same"}]},"case":"sort-ties-stable","payload":{"voices":[{"voice_id":"1","name":"Same"},{"voice_id":"2","name":"same"}]}}
+{"func":"voices","out":{"status":0,"error":"TypeError"},"out":{"status":0,"error":"TypeError"},"case":"type-mismatch","payload":{"voices":5}}
+{"func":"voices","out":{"status":0,"error":"AttributeError"},"out":{"status":0,"error":"AttributeError"},"case":"payload-null","payload":null}
+{"func":"voices","out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"case":"http-401","payload":{"voices":[]},"http_status":401}
+{"func":"voices","out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"out":{"status":200,"available":false,"voices":[],"error":"unauthorized"},"case":"http-403","payload":{"voices":[]},"http_status":403}
+{"func":"voices","out":{"status":502,"detail":"Could not load ElevenLabs voices"},"out":{"status":502,"detail":"Could not load ElevenLabs voices"},"case":"http-500","payload":{"voices":[]},"http_status":500}
+{"func":"sdp_session","out":{"status":200,"ok":true,"session_id":"s1","sdp_answer":"v=0"},"out":{"status":200,"ok":true,"session_id":"s1","sdp_answer":"v=0"},"case":"ok","sdp":"v=0\r\n","result":{"session_id":"s1","sdp_answer":"v=0"}}
+{"func":"sdp_session","out":{"status":400,"detail":"An SDP offer is required"},"out":{"status":400,"detail":"An SDP offer is required"},"case":"blank-sdp","sdp":"   "}
+{"func":"sdp_session","out":{"status":400,"detail":"An SDP offer is required"},"out":{"status":400,"detail":"An SDP offer is required"},"case":"null-sdp","sdp":null}
+{"func":"sdp_session","out":{"status":503,"detail":"failed to unmarshal SDP"},"out":{"status":503,"detail":"failed to unmarshal SDP"},"case":"value-error","sdp":"v=0","error_kind":"value","error_text":"failed to unmarshal SDP"}
+{"func":"sdp_session","out":{"status":502,"detail":"vendor down"},"out":{"status":502,"detail":"vendor down"},"case":"runtime-error","sdp":"v=0","error_kind":"runtime","error_text":"vendor down"}
+{"func":"sdp_session","out":{"status":0,"error":"AttributeError"},"out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-sdp","sdp":5}
+{"func":"sdp_session","out":{"status":0,"error":"TypeError"},"out":{"status":0,"error":"TypeError"},"case":"result-not-a-mapping","sdp":"v=0","result":["x"]}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:read-aloud","active":true,"leases":2,"action":"acquired"},"out":{"status":200,"ok":true,"lease":"desktop:read-aloud","active":true,"leases":2,"action":"acquired"},"case":"acquire","lease":"desktop:read-aloud","active":true,"result":{"leases":2,"action":"acquired"}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:conversation","active":false,"leases":0,"action":"released"},"out":{"status":200,"ok":true,"lease":"desktop:conversation","active":false,"leases":0,"action":"released"},"case":"release-trimmed","lease":"  desktop:conversation  ","active":false,"result":{"leases":0,"action":"released"}}
+{"func":"lease","out":{"status":400,"detail":"lease is required"},"out":{"status":400,"detail":"lease is required"},"case":"empty-lease","lease":"","active":true,"result":{}}
+{"func":"lease","out":{"status":400,"detail":"lease is required"},"out":{"status":400,"detail":"lease is required"},"case":"null-lease","lease":null}
+{"func":"lease","out":{"status":400,"detail":"lease is required"},"out":{"status":400,"detail":"lease is required"},"case":"falsy-array-lease","lease":[],"result":{}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"5"},"out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"5"},"case":"numeric-error","lease":"desktop:x","active":true,"result":{"action":"acquired","error":5}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"True"},"out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":"True"},"case":"bool-error","lease":"desktop:x","active":true,"result":{"action":"acquired","error":true}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":""},"out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"action":"acquired","error":""},"case":"blank-error-kept","lease":"desktop:x","active":true,"result":{"action":"acquired","error":""}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"leases":null,"action":"error","error":"warm failed"},"out":{"status":200,"ok":true,"lease":"desktop:x","active":true,"leases":null,"action":"error","error":"warm failed"},"case":"warm-failure","lease":"desktop:x","active":true,"result":null,"error_text":"warm failed"}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:y","active":true,"leases":1,"action":"acquired"},"out":{"status":200,"ok":true,"lease":"desktop:y","active":true,"leases":1,"action":"acquired"},"case":"active-absent","lease":"desktop:y","result":{"leases":1,"action":"acquired"}}
+{"func":"lease","out":{"status":200,"ok":true,"lease":"desktop:y","active":null,"leases":1,"action":"acquired"},"out":{"status":200,"ok":true,"lease":"desktop:y","active":null,"leases":1,"action":"acquired"},"case":"active-null","lease":"desktop:y","active":null,"result":{"leases":1,"action":"acquired"}}

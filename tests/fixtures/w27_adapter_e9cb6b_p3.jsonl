@@ -1,116 +1,116 @@
-{"func":"exec_approval_tier","out":"always","case":"all_choices","choices":["once","session","always","deny"],"smart_denied":false}
-{"func":"exec_approval_tier","out":"once","case":"no_always","choices":["once","deny"],"smart_denied":false}
-{"func":"exec_approval_tier","out":"session","case":"session_only","choices":["session","deny"],"smart_denied":false}
-{"func":"exec_approval_tier","out":"once","case":"deny_only","choices":["deny"],"smart_denied":false}
-{"func":"exec_approval_tier","out":"once","case":"smart_denied_once","choices":["once"],"smart_denied":true}
-{"func":"exec_approval_tier","out":"once","case":"smart_denied_always","choices":["once","always"],"smart_denied":true}
-{"func":"exec_approval_tier","out":"once","case":"empty","choices":[],"smart_denied":false}
-{"func":"exec_approval_tier","out":"once","case":"null_choices","choices":null,"smart_denied":false}
-{"func":"approval_reaction","out":"✅","case":"tier=once","tier":"once"}
-{"func":"approval_reaction","out":"🌀","case":"tier=session","tier":"session"}
-{"func":"approval_reaction","out":"♾️","case":"tier=always","tier":"always"}
-{"func":"approval_reaction","out":"❌","case":"tier=deny","tier":"deny"}
-{"func":"approval_reaction","out":null,"case":"tier=bogus","tier":"bogus"}
-{"func":"approval_action","out":"once","case":"emoji='✅'","emoji":"✅"}
-{"func":"approval_action","out":"session","case":"emoji='🌀'","emoji":"🌀"}
-{"func":"approval_action","out":"always","case":"emoji='♾️'","emoji":"♾️"}
-{"func":"approval_action","out":"always","case":"emoji='♾'","emoji":"♾"}
-{"func":"approval_action","out":"deny","case":"emoji='❌'","emoji":"❌"}
-{"func":"approval_action","out":"deny","case":"emoji='❎'","emoji":"❎"}
-{"func":"approval_action","out":null,"case":"emoji='x'","emoji":"x"}
-{"func":"approval_action","out":null,"case":"emoji=''","emoji":""}
-{"func":"flat_picker_choices","out":[["gpt-4","openai","OpenAI"],["o1","openai","OpenAI"],["claude","anthropic","anthropic"]],"case":"two_providers","providers":[{"slug":"openai","name":"OpenAI","models":["gpt-4","o1"]},{"slug":"anthropic","name":"","models":["claude"]},{"slug":"","models":[]}]}
-{"func":"flat_picker_choices","out":[],"case":"empty","providers":[]}
-{"func":"flat_picker_choices","out":[],"case":"null","providers":null}
-{"func":"flat_picker_choices","out":[["0","s","S"],["1","s","S"],["2","s","S"],["3","s","S"],["4","s","S"],["5","s","S"],["6","s","S"],["7","s","S"],["8","s","S"],["9","s","S"]],"case":"truncate","providers":[{"slug":"s","name":"S","models":["0","1","2","3","4","5","6","7","8","9","10","11"]}]}
-{"func":"flat_picker_choices","out":[["m1","",""]],"case":"no_name_no_slug","providers":[{"models":["m1"]}]}
-{"func":"choice_picker_emoji","out":{"1️⃣":"high","2️⃣":"low","3️⃣":"3"},"case":"three","choices":[{"value":"high","label":"High","is_current":true},{"value":"low"},{"value":3}]}
-{"func":"choice_picker_emoji","out":{},"case":"empty","choices":[]}
-{"func":"choice_picker_emoji","out":{},"case":"null","choices":null}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"reply_only","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":null}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"},"rel_type":"m.thread","event_id":"$root","is_falling_back":true}},"case":"reply_and_thread","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":"$root"}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"case":"thread_only","content":{"msgtype":"m.text","body":"x"},"reply_to":null,"thread_id":"$root"}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"empty_thread","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":""}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x"},"case":"neither","content":{"msgtype":"m.text","body":"x"},"reply_to":null,"thread_id":null}
-{"func":"apply_relation_metadata","out":{"msgtype":"m.text","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"case":"existing_relates","content":{"msgtype":"m.text","m.relates_to":{"rel_type":"m.replace"}},"reply_to":null,"thread_id":"$root"}
-{"func":"apply_relation_metadata","out":{"m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"null_content","content":null,"reply_to":"$rep","thread_id":null}
-{"func":"protect_mention_regions","out":{"protected":"x \u0001MENTION_PROTECTED1\u0001 \u0001MENTION_PROTECTED2\u0001 \u0001MENTION_PROTECTED0\u0001 @z:q","placeholders":["```c```","`@a:b`","[l](u)"]},"case":"mixed","text":"x `@a:b` [l](u) ```c``` @z:q"}
-{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["```\n@a:b\n```"]},"case":"fenced","text":"```\n@a:b\n```"}
-{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001 plain","placeholders":["`code`"]},"case":"inline","text":"`code` plain"}
-{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["[t](https://x/@a:b)"]},"case":"link","text":"[t](https://x/@a:b)"}
-{"func":"protect_mention_regions","out":{"protected":"","placeholders":[]},"case":"empty","text":""}
-{"func":"protect_mention_regions","out":{"protected":"","placeholders":[]},"case":"null","text":null}
-{"func":"protect_mention_regions","out":{"protected":"`open and [x](y","placeholders":[]},"case":"unclosed","text":"`open and [x](y"}
-{"func":"extract_outbound_mentions","out":["@alice:example.org","@bob:ex.org"],"case":"t='hi @alice:example.org and @bob:ex.org'","text":"hi @alice:example.org and @bob:ex.org"}
-{"func":"extract_outbound_mentions","out":["@alice:example.org"],"case":"t='@alice:example.org, @alice:example.org'","text":"@alice:example.org, @alice:example.org"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='x `@a:b` y'","text":"x `@a:b` y"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='[link](https://x/@a:b)'","text":"[link](https://x/@a:b)"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='```\\n@a:b\\n```'","text":"```\n@a:b\n```"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='@room hi'","text":"@room hi"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='hi @roomx'","text":"hi @roomx"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='@room'","text":"@room"}
-{"func":"extract_outbound_mentions","out":["@a:b"],"case":"t='a/@a:b or \\\\@a:b'","text":"a/@a:b or \\@a:b"}
-{"func":"extract_outbound_mentions","out":["@a:b:8080"],"case":"t='@a:b:8080'","text":"@a:b:8080"}
-{"func":"extract_outbound_mentions","out":[],"case":"t='no mentions here'","text":"no mentions here"}
-{"func":"extract_outbound_mentions","out":[],"case":"t=''","text":""}
-{"func":"extract_outbound_mentions","out":[],"case":"null","text":null}
-{"func":"has_outbound_room_mention","out":true,"case":"t='@room hi'","text":"@room hi"}
-{"func":"has_outbound_room_mention","out":false,"case":"t='hi @roomx'","text":"hi @roomx"}
-{"func":"has_outbound_room_mention","out":true,"case":"t='@room'","text":"@room"}
-{"func":"has_outbound_room_mention","out":false,"case":"t='`@room`'","text":"`@room`"}
-{"func":"has_outbound_room_mention","out":false,"case":"t='[@room](u)'","text":"[@room](u)"}
-{"func":"has_outbound_room_mention","out":false,"case":"t='x@room'","text":"x@room"}
-{"func":"has_outbound_room_mention","out":false,"case":"t='@room.'","text":"@room."}
-{"func":"has_outbound_room_mention","out":false,"case":"t='@room:hs'","text":"@room:hs"}
-{"func":"has_outbound_room_mention","out":false,"case":"null","text":null}
-{"func":"inject_outbound_mention_links","out":"hi [@alice:example.org](https://matrix.to/#/@alice:example.org)","case":"basic","text":"hi @alice:example.org"}
-{"func":"inject_outbound_mention_links","out":"x `@a:b` y","case":"code_untouched","text":"x `@a:b` y"}
-{"func":"inject_outbound_mention_links","out":"[l](https://x/@a:b)","case":"link_untouched","text":"[l](https://x/@a:b)"}
-{"func":"inject_outbound_mention_links","out":"","case":"empty","text":""}
-{"func":"inject_outbound_mention_links","out":null,"case":"null","text":null}
-{"func":"inject_outbound_mention_links","out":"plain","case":"no_mentions","text":"plain"}
-{"func":"is_bot_mentioned","out":true,"case":"exact_id","user_id":"@bot:example.org","body":"hey @bot:example.org","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"localpart_word","user_id":"@bot:example.org","body":"hey@bot","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"localpart_in_sentence","user_id":"@bot:example.org","body":"bot says","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"upper","user_id":"@bot:example.org","body":"@BOT:x","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":false,"case":"empty","user_id":"@bot:example.org","body":"","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"formatted_link","user_id":"@bot:example.org","body":"x","formatted_body":"<a href='https://matrix.to/#/@bot:example.org'>","mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"msc3952_list","user_id":"@bot:example.org","body":"nothing","formatted_body":null,"mention_user_ids":["@bot:example.org"]}
-{"func":"is_bot_mentioned","out":false,"case":"empty_list","user_id":"@bot:example.org","body":"nothing","formatted_body":null,"mention_user_ids":[]}
-{"func":"is_bot_mentioned","out":false,"case":"no_user_id","user_id":"","body":"@bot hi","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":false,"case":"word_boundary","user_id":"@bot:example.org","body":"robot","formatted_body":null,"mention_user_ids":null}
-{"func":"is_bot_mentioned","out":true,"case":"string_mentions","user_id":"@bot:example.org","body":"x","formatted_body":null,"mention_user_ids":"@bot:example.org"}
-{"func":"user_localpart","out":"bot","case":"normal","user_id":"@bot:example.org"}
-{"func":"user_localpart","out":"","case":"no_server","user_id":"@bot"}
-{"func":"user_localpart","out":"","case":"empty","user_id":""}
-{"func":"user_localpart","out":"a","case":"multi_colon","user_id":"@a:b:c"}
-{"func":"strip_mention","out":"hello","case":"b='@bot:example.org hello'","user_id":"@bot:example.org","body":"@bot:example.org hello"}
-{"func":"strip_mention","out":"hi","case":"b='@bot hi'","user_id":"@bot:example.org","body":"@bot hi"}
-{"func":"strip_mention","out":"hi, there","case":"b='hi @bot, there'","user_id":"@bot:example.org","body":"hi @bot, there"}
-{"func":"strip_mention","out":"Hermes Agent","case":"b='Hermes Agent'","user_id":"@bot:example.org","body":"Hermes Agent"}
-{"func":"strip_mention","out":":","case":"b='@bot:'","user_id":"@bot:example.org","body":"@bot:"}
-{"func":"strip_mention","out":":example.org x","case":"b='@BOT:example.org  x'","user_id":"@bot:example.org","body":"@BOT:example.org  x"}
-{"func":"strip_mention","out":"","case":"b='@bot'","user_id":"@bot:example.org","body":"@bot"}
-{"func":"strip_mention","out":"","case":"b=''","user_id":"@bot:example.org","body":""}
-{"func":"strip_mention","out":"bot","case":"b='bot'","user_id":"@bot:example.org","body":"bot"}
-{"func":"strip_mention","out":"","case":"null_body","user_id":"@bot:example.org","body":null}
-{"func":"strip_mention","out":"@bot hi","case":"no_user","user_id":"","body":"@bot  hi"}
-{"func":"mxc_to_http","out":"https://hs.example/_matrix/client/v1/media/download/hs.example/abc123","case":"mxc","homeserver":"https://hs.example","mxc_url":"mxc://hs.example/abc123"}
-{"func":"mxc_to_http","out":"https://x/y","case":"already_http","homeserver":"https://hs.example","mxc_url":"https://x/y"}
-{"func":"mxc_to_http","out":"","case":"empty","homeserver":"https://hs.example","mxc_url":""}
-{"func":"mxc_to_http","out":"/_matrix/client/v1/media/download/h/a","case":"no_slash_hs","homeserver":"","mxc_url":"mxc://h/a"}
-{"func":"sanitize_link_url","out":"","case":"u='  javascript:alert(1)'","url":"  javascript:alert(1)"}
-{"func":"sanitize_link_url","out":"","case":"u='data:text/html,x'","url":"data:text/html,x"}
-{"func":"sanitize_link_url","out":"","case":"u='JaVaScRiPt:x'","url":"JaVaScRiPt:x"}
-{"func":"sanitize_link_url","out":"a&quot;b","case":"u='a\"b'","url":"a\"b"}
-{"func":"sanitize_link_url","out":"https://x/y?a=1","case":"u='https://x/y?a=1'","url":"https://x/y?a=1"}
-{"func":"sanitize_link_url","out":"","case":"u='vbscript:x'","url":"vbscript:x"}
-{"func":"sanitize_link_url","out":"javascriptx:y","case":"u='javascriptx:y'","url":"javascriptx:y"}
-{"func":"sanitize_link_url","out":"x:y","case":"u='x:y'","url":"x:y"}
-{"func":"sanitize_link_url","out":"","case":"u=''","url":""}
-{"func":"format_message","out":"http://x/y.png hi","case":"t='![alt](http://x/y.png) hi'","content":"![alt](http://x/y.png) hi"}
-{"func":"format_message","out":"a u b","case":"t='a ![](u) b'","content":"a ![](u) b"}
-{"func":"format_message","out":"yw","case":"t='![x](y)![z](w)'","content":"![x](y)![z](w)"}
-{"func":"format_message","out":"no md","case":"t='no md'","content":"no md"}
-{"func":"format_message","out":"![a](b","case":"t='![a](b'","content":"![a](b"}
-{"func":"flat_picker_choices","out":[["m","s","s"]],"case":"empty_object_provider","providers":[{},{"slug":"s","models":["m"]}]}
+{"func":"exec_approval_tier","out":"always","out":"always","case":"all_choices","choices":["once","session","always","deny"],"smart_denied":false}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"no_always","choices":["once","deny"],"smart_denied":false}
+{"func":"exec_approval_tier","out":"session","out":"session","case":"session_only","choices":["session","deny"],"smart_denied":false}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"deny_only","choices":["deny"],"smart_denied":false}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"smart_denied_once","choices":["once"],"smart_denied":true}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"smart_denied_always","choices":["once","always"],"smart_denied":true}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"empty","choices":[],"smart_denied":false}
+{"func":"exec_approval_tier","out":"once","out":"once","case":"null_choices","choices":null,"smart_denied":false}
+{"func":"approval_reaction","out":"✅","out":"✅","case":"tier=once","tier":"once"}
+{"func":"approval_reaction","out":"🌀","out":"🌀","case":"tier=session","tier":"session"}
+{"func":"approval_reaction","out":"♾️","out":"♾️","case":"tier=always","tier":"always"}
+{"func":"approval_reaction","out":"❌","out":"❌","case":"tier=deny","tier":"deny"}
+{"func":"approval_reaction","out":null,"out":null,"case":"tier=bogus","tier":"bogus"}
+{"func":"approval_action","out":"once","out":"once","case":"emoji='✅'","emoji":"✅"}
+{"func":"approval_action","out":"session","out":"session","case":"emoji='🌀'","emoji":"🌀"}
+{"func":"approval_action","out":"always","out":"always","case":"emoji='♾️'","emoji":"♾️"}
+{"func":"approval_action","out":"always","out":"always","case":"emoji='♾'","emoji":"♾"}
+{"func":"approval_action","out":"deny","out":"deny","case":"emoji='❌'","emoji":"❌"}
+{"func":"approval_action","out":"deny","out":"deny","case":"emoji='❎'","emoji":"❎"}
+{"func":"approval_action","out":null,"out":null,"case":"emoji='x'","emoji":"x"}
+{"func":"approval_action","out":null,"out":null,"case":"emoji=''","emoji":""}
+{"func":"flat_picker_choices","out":[["gpt-4","openai","OpenAI"],["o1","openai","OpenAI"],["claude","anthropic","anthropic"]],"out":[["gpt-4","openai","OpenAI"],["o1","openai","OpenAI"],["claude","anthropic","anthropic"]],"case":"two_providers","providers":[{"slug":"openai","name":"OpenAI","models":["gpt-4","o1"]},{"slug":"anthropic","name":"","models":["claude"]},{"slug":"","models":[]}]}
+{"func":"flat_picker_choices","out":[],"out":[],"case":"empty","providers":[]}
+{"func":"flat_picker_choices","out":[],"out":[],"case":"null","providers":null}
+{"func":"flat_picker_choices","out":[["0","s","S"],["1","s","S"],["2","s","S"],["3","s","S"],["4","s","S"],["5","s","S"],["6","s","S"],["7","s","S"],["8","s","S"],["9","s","S"]],"out":[["0","s","S"],["1","s","S"],["2","s","S"],["3","s","S"],["4","s","S"],["5","s","S"],["6","s","S"],["7","s","S"],["8","s","S"],["9","s","S"]],"case":"truncate","providers":[{"slug":"s","name":"S","models":["0","1","2","3","4","5","6","7","8","9","10","11"]}]}
+{"func":"flat_picker_choices","out":[["m1","",""]],"out":[["m1","",""]],"case":"no_name_no_slug","providers":[{"models":["m1"]}]}
+{"func":"choice_picker_emoji","out":{"1️⃣":"high","2️⃣":"low","3️⃣":"3"},"out":{"1️⃣":"high","2️⃣":"low","3️⃣":"3"},"case":"three","choices":[{"value":"high","label":"High","is_current":true},{"value":"low"},{"value":3}]}
+{"func":"choice_picker_emoji","out":{},"out":{},"case":"empty","choices":[]}
+{"func":"choice_picker_emoji","out":{},"out":{},"case":"null","choices":null}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"reply_only","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":null}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"},"rel_type":"m.thread","event_id":"$root","is_falling_back":true}},"out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"},"rel_type":"m.thread","event_id":"$root","is_falling_back":true}},"case":"reply_and_thread","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":"$root"}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"out":{"msgtype":"m.text","body":"x","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"case":"thread_only","content":{"msgtype":"m.text","body":"x"},"reply_to":null,"thread_id":"$root"}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"out":{"msgtype":"m.text","body":"x","m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"empty_thread","content":{"msgtype":"m.text","body":"x"},"reply_to":"$rep","thread_id":""}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","body":"x"},"out":{"msgtype":"m.text","body":"x"},"case":"neither","content":{"msgtype":"m.text","body":"x"},"reply_to":null,"thread_id":null}
+{"func":"apply_relation_metadata","out":{"msgtype":"m.text","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"out":{"msgtype":"m.text","m.relates_to":{"rel_type":"m.thread","event_id":"$root","is_falling_back":true,"m.in_reply_to":{"event_id":"$root"}}},"case":"existing_relates","content":{"msgtype":"m.text","m.relates_to":{"rel_type":"m.replace"}},"reply_to":null,"thread_id":"$root"}
+{"func":"apply_relation_metadata","out":{"m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"out":{"m.relates_to":{"m.in_reply_to":{"event_id":"$rep"}}},"case":"null_content","content":null,"reply_to":"$rep","thread_id":null}
+{"func":"protect_mention_regions","out":{"protected":"x \u0001MENTION_PROTECTED1\u0001 \u0001MENTION_PROTECTED2\u0001 \u0001MENTION_PROTECTED0\u0001 @z:q","placeholders":["```c```","`@a:b`","[l](u)"]},"out":{"protected":"x \u0001MENTION_PROTECTED1\u0001 \u0001MENTION_PROTECTED2\u0001 \u0001MENTION_PROTECTED0\u0001 @z:q","placeholders":["```c```","`@a:b`","[l](u)"]},"case":"mixed","text":"x `@a:b` [l](u) ```c``` @z:q"}
+{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["```\n@a:b\n```"]},"out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["```\n@a:b\n```"]},"case":"fenced","text":"```\n@a:b\n```"}
+{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001 plain","placeholders":["`code`"]},"out":{"protected":"\u0001MENTION_PROTECTED0\u0001 plain","placeholders":["`code`"]},"case":"inline","text":"`code` plain"}
+{"func":"protect_mention_regions","out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["[t](https://x/@a:b)"]},"out":{"protected":"\u0001MENTION_PROTECTED0\u0001","placeholders":["[t](https://x/@a:b)"]},"case":"link","text":"[t](https://x/@a:b)"}
+{"func":"protect_mention_regions","out":{"protected":"","placeholders":[]},"out":{"protected":"","placeholders":[]},"case":"empty","text":""}
+{"func":"protect_mention_regions","out":{"protected":"","placeholders":[]},"out":{"protected":"","placeholders":[]},"case":"null","text":null}
+{"func":"protect_mention_regions","out":{"protected":"`open and [x](y","placeholders":[]},"out":{"protected":"`open and [x](y","placeholders":[]},"case":"unclosed","text":"`open and [x](y"}
+{"func":"extract_outbound_mentions","out":["@alice:example.org","@bob:ex.org"],"out":["@alice:example.org","@bob:ex.org"],"case":"t='hi @alice:example.org and @bob:ex.org'","text":"hi @alice:example.org and @bob:ex.org"}
+{"func":"extract_outbound_mentions","out":["@alice:example.org"],"out":["@alice:example.org"],"case":"t='@alice:example.org, @alice:example.org'","text":"@alice:example.org, @alice:example.org"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='x `@a:b` y'","text":"x `@a:b` y"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='[link](https://x/@a:b)'","text":"[link](https://x/@a:b)"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='```\\n@a:b\\n```'","text":"```\n@a:b\n```"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='@room hi'","text":"@room hi"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='hi @roomx'","text":"hi @roomx"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='@room'","text":"@room"}
+{"func":"extract_outbound_mentions","out":["@a:b"],"out":["@a:b"],"case":"t='a/@a:b or \\\\@a:b'","text":"a/@a:b or \\@a:b"}
+{"func":"extract_outbound_mentions","out":["@a:b:8080"],"out":["@a:b:8080"],"case":"t='@a:b:8080'","text":"@a:b:8080"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t='no mentions here'","text":"no mentions here"}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"t=''","text":""}
+{"func":"extract_outbound_mentions","out":[],"out":[],"case":"null","text":null}
+{"func":"has_outbound_room_mention","out":true,"out":true,"case":"t='@room hi'","text":"@room hi"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='hi @roomx'","text":"hi @roomx"}
+{"func":"has_outbound_room_mention","out":true,"out":true,"case":"t='@room'","text":"@room"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='`@room`'","text":"`@room`"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='[@room](u)'","text":"[@room](u)"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='x@room'","text":"x@room"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='@room.'","text":"@room."}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"t='@room:hs'","text":"@room:hs"}
+{"func":"has_outbound_room_mention","out":false,"out":false,"case":"null","text":null}
+{"func":"inject_outbound_mention_links","out":"hi [@alice:example.org](https://matrix.to/#/@alice:example.org)","out":"hi [@alice:example.org](https://matrix.to/#/@alice:example.org)","case":"basic","text":"hi @alice:example.org"}
+{"func":"inject_outbound_mention_links","out":"x `@a:b` y","out":"x `@a:b` y","case":"code_untouched","text":"x `@a:b` y"}
+{"func":"inject_outbound_mention_links","out":"[l](https://x/@a:b)","out":"[l](https://x/@a:b)","case":"link_untouched","text":"[l](https://x/@a:b)"}
+{"func":"inject_outbound_mention_links","out":"","out":"","case":"empty","text":""}
+{"func":"inject_outbound_mention_links","out":null,"out":null,"case":"null","text":null}
+{"func":"inject_outbound_mention_links","out":"plain","out":"plain","case":"no_mentions","text":"plain"}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"exact_id","user_id":"@bot:example.org","body":"hey @bot:example.org","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"localpart_word","user_id":"@bot:example.org","body":"hey@bot","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"localpart_in_sentence","user_id":"@bot:example.org","body":"bot says","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"upper","user_id":"@bot:example.org","body":"@BOT:x","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":false,"out":false,"case":"empty","user_id":"@bot:example.org","body":"","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"formatted_link","user_id":"@bot:example.org","body":"x","formatted_body":"<a href='https://matrix.to/#/@bot:example.org'>","mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"msc3952_list","user_id":"@bot:example.org","body":"nothing","formatted_body":null,"mention_user_ids":["@bot:example.org"]}
+{"func":"is_bot_mentioned","out":false,"out":false,"case":"empty_list","user_id":"@bot:example.org","body":"nothing","formatted_body":null,"mention_user_ids":[]}
+{"func":"is_bot_mentioned","out":false,"out":false,"case":"no_user_id","user_id":"","body":"@bot hi","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":false,"out":false,"case":"word_boundary","user_id":"@bot:example.org","body":"robot","formatted_body":null,"mention_user_ids":null}
+{"func":"is_bot_mentioned","out":true,"out":true,"case":"string_mentions","user_id":"@bot:example.org","body":"x","formatted_body":null,"mention_user_ids":"@bot:example.org"}
+{"func":"user_localpart","out":"bot","out":"bot","case":"normal","user_id":"@bot:example.org"}
+{"func":"user_localpart","out":"","out":"","case":"no_server","user_id":"@bot"}
+{"func":"user_localpart","out":"","out":"","case":"empty","user_id":""}
+{"func":"user_localpart","out":"a","out":"a","case":"multi_colon","user_id":"@a:b:c"}
+{"func":"strip_mention","out":"hello","out":"hello","case":"b='@bot:example.org hello'","user_id":"@bot:example.org","body":"@bot:example.org hello"}
+{"func":"strip_mention","out":"hi","out":"hi","case":"b='@bot hi'","user_id":"@bot:example.org","body":"@bot hi"}
+{"func":"strip_mention","out":"hi, there","out":"hi, there","case":"b='hi @bot, there'","user_id":"@bot:example.org","body":"hi @bot, there"}
+{"func":"strip_mention","out":"Hermes Agent","out":"Hermes Agent","case":"b='Hermes Agent'","user_id":"@bot:example.org","body":"Hermes Agent"}
+{"func":"strip_mention","out":":","out":":","case":"b='@bot:'","user_id":"@bot:example.org","body":"@bot:"}
+{"func":"strip_mention","out":":example.org x","out":":example.org x","case":"b='@BOT:example.org  x'","user_id":"@bot:example.org","body":"@BOT:example.org  x"}
+{"func":"strip_mention","out":"","out":"","case":"b='@bot'","user_id":"@bot:example.org","body":"@bot"}
+{"func":"strip_mention","out":"","out":"","case":"b=''","user_id":"@bot:example.org","body":""}
+{"func":"strip_mention","out":"bot","out":"bot","case":"b='bot'","user_id":"@bot:example.org","body":"bot"}
+{"func":"strip_mention","out":"","out":"","case":"null_body","user_id":"@bot:example.org","body":null}
+{"func":"strip_mention","out":"@bot hi","out":"@bot hi","case":"no_user","user_id":"","body":"@bot  hi"}
+{"func":"mxc_to_http","out":"https://hs.example/_matrix/client/v1/media/download/hs.example/abc123","out":"https://hs.example/_matrix/client/v1/media/download/hs.example/abc123","case":"mxc","homeserver":"https://hs.example","mxc_url":"mxc://hs.example/abc123"}
+{"func":"mxc_to_http","out":"https://x/y","out":"https://x/y","case":"already_http","homeserver":"https://hs.example","mxc_url":"https://x/y"}
+{"func":"mxc_to_http","out":"","out":"","case":"empty","homeserver":"https://hs.example","mxc_url":""}
+{"func":"mxc_to_http","out":"/_matrix/client/v1/media/download/h/a","out":"/_matrix/client/v1/media/download/h/a","case":"no_slash_hs","homeserver":"","mxc_url":"mxc://h/a"}
+{"func":"sanitize_link_url","out":"","out":"","case":"u='  javascript:alert(1)'","url":"  javascript:alert(1)"}
+{"func":"sanitize_link_url","out":"","out":"","case":"u='data:text/html,x'","url":"data:text/html,x"}
+{"func":"sanitize_link_url","out":"","out":"","case":"u='JaVaScRiPt:x'","url":"JaVaScRiPt:x"}
+{"func":"sanitize_link_url","out":"a&quot;b","out":"a&quot;b","case":"u='a\"b'","url":"a\"b"}
+{"func":"sanitize_link_url","out":"https://x/y?a=1","out":"https://x/y?a=1","case":"u='https://x/y?a=1'","url":"https://x/y?a=1"}
+{"func":"sanitize_link_url","out":"","out":"","case":"u='vbscript:x'","url":"vbscript:x"}
+{"func":"sanitize_link_url","out":"javascriptx:y","out":"javascriptx:y","case":"u='javascriptx:y'","url":"javascriptx:y"}
+{"func":"sanitize_link_url","out":"x:y","out":"x:y","case":"u='x:y'","url":"x:y"}
+{"func":"sanitize_link_url","out":"","out":"","case":"u=''","url":""}
+{"func":"format_message","out":"http://x/y.png hi","out":"http://x/y.png hi","case":"t='![alt](http://x/y.png) hi'","content":"![alt](http://x/y.png) hi"}
+{"func":"format_message","out":"a u b","out":"a u b","case":"t='a ![](u) b'","content":"a ![](u) b"}
+{"func":"format_message","out":"yw","out":"yw","case":"t='![x](y)![z](w)'","content":"![x](y)![z](w)"}
+{"func":"format_message","out":"no md","out":"no md","case":"t='no md'","content":"no md"}
+{"func":"format_message","out":"![a](b","out":"![a](b","case":"t='![a](b'","content":"![a](b"}
+{"func":"flat_picker_choices","out":[["m","s","s"]],"out":[["m","s","s"]],"case":"empty_object_provider","providers":[{},{"slug":"s","models":["m"]}]}

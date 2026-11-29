@@ -1,33 +1,33 @@
-{"func":"classic_only_policy","out":{},"case":"classic_empty","launch":{}}
-{"func":"classic_only_policy","out":{"run_budget":5},"case":"classic_run_budget_int","launch":{"run_budget":5}}
-{"func":"classic_only_policy","out":{"run_budget":2.5},"case":"classic_run_budget_string","launch":{"run_budget":"2.5"}}
-{"func":"classic_only_policy","out":{"run_budget":0},"case":"classic_run_budget_zero","launch":{"run_budget":0}}
-{"func":"classic_only_policy","out":{"run_budget":0},"case":"classic_run_budget_false","launch":{"run_budget":false}}
-{"func":"classic_only_policy","out":{"run_budget":1},"case":"classic_run_budget_true","launch":{"run_budget":true}}
-{"func":"classic_only_policy","out":{},"case":"classic_run_budget_null","launch":{"run_budget":null}}
-{"func":"classic_only_policy","out":{"verbose":true},"case":"classic_verbose_true","launch":{"verbose":true}}
-{"func":"classic_only_policy","out":{},"case":"classic_verbose_zero","launch":{"verbose":0}}
-{"func":"classic_only_policy","out":{"verbose":true},"case":"classic_verbose_string","launch":{"verbose":"yes"}}
-{"func":"classic_only_policy","out":{"run_budget":12,"verbose":true},"case":"classic_both","launch":{"run_budget":12,"verbose":true}}
-{"func":"creation_policy","out":{},"case":"policy_empty","launch":{},"env":{}}
-{"func":"creation_policy","out":{"model":"m1","provider":"p1","base_url":"http://x","api_key":"k"},"case":"policy_route","launch":{"model":"m1","provider":"p1","api_key":"k","base_url":"http://x"},"env":{}}
-{"func":"creation_policy","out":{"toolsets":["a","b"]},"case":"policy_toolsets_list","launch":{"toolsets":["a","b"]},"env":{}}
-{"func":"creation_policy","out":{"toolsets":["a","b","c"]},"case":"policy_toolsets_string","launch":{"toolsets":" a, b ,, c "},"env":{}}
-{"func":"creation_policy","out":{"toolsets":[]},"case":"policy_toolsets_empty_list","launch":{"toolsets":[]},"env":{}}
-{"func":"creation_policy","out":{"skills":["a","b"]},"case":"policy_skills_string","launch":{"skills":"a,b"},"env":{}}
-{"func":"creation_policy","out":{"skills":["a","b","c"]},"case":"policy_skills_list_dedup","launch":{"skills":["a,b","c"," a "]},"env":{}}
-{"func":"creation_policy","out":{},"case":"policy_skills_empty_dropped","launch":{"skills":""},"env":{}}
-{"func":"creation_policy","out":{"max_turns":0,"pass_session_id":true},"case":"policy_identity_zero_kept","launch":{"max_turns":0,"checkpoints":false,"pass_session_id":true},"env":{}}
-{"func":"creation_policy","out":{"max_turns":0},"case":"policy_zero_number_kept","launch":{"max_turns":0},"env":{}}
-{"func":"creation_policy","out":{"model":"m1","run_budget":7,"verbose":true},"case":"policy_classic_appended","launch":{"model":"m1","run_budget":7,"verbose":true},"env":{}}
-{"func":"creation_policy","out":{"model":"m1","yolo":true,"accept_hooks":true},"case":"policy_env_yolo_and_hooks","launch":{"model":"m1"},"env":{"HERMES_YOLO_MODE":"1","HERMES_SAFE_MODE":"off","HERMES_ACCEPT_HOOKS":" TRUE "}}
-{"func":"creation_policy","out":{"ignore_rules":true},"case":"policy_env_overrides_ignore_rules","launch":{"ignore_rules":["x"]},"env":{"HERMES_IGNORE_RULES":"yes"}}
-{"func":"creation_policy","out":{"ignore_user_config":true},"case":"policy_env_truthy_number","launch":{},"env":{"HERMES_YOLO_MODE":"0","HERMES_IGNORE_USER_CONFIG":"on"}}
-{"func":"resume_classic_differs","out":{"error":null},"case":"resume_no_flags","launch":{},"snapshot":{"info":{}}}
-{"func":"resume_classic_differs","out":{"error":null},"case":"resume_verbose_matches","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{"verbose":true}}}}
-{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_verbose_differs","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{}}}}
-{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_verbose_false_vs_true","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{"verbose":false}}}}
-{"func":"resume_classic_differs","out":{"error":null},"case":"resume_budget_matches_numeric","launch":{"run_budget":"3"},"snapshot":{"info":{"launch_request":{"run_budget":3}}}}
-{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. --run-budget, -v/--verbose differ from this session's launch: resume without them, or start a new session to use them."},"case":"resume_both_differ","launch":{"run_budget":2,"verbose":true},"snapshot":{"info":{}}}
-{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_no_info","launch":{"verbose":true},"snapshot":{}}
-{"func":"resume_classic_differs","out":{"error":null},"case":"resume_verbose_zero_is_no_flag","launch":{"verbose":0},"snapshot":{"info":{"launch_request":{"verbose":true}}}}
+{"func":"classic_only_policy","out":{},"out":{},"case":"classic_empty","launch":{}}
+{"func":"classic_only_policy","out":{"run_budget":5},"out":{"run_budget":5},"case":"classic_run_budget_int","launch":{"run_budget":5}}
+{"func":"classic_only_policy","out":{"run_budget":2.5},"out":{"run_budget":2.5},"case":"classic_run_budget_string","launch":{"run_budget":"2.5"}}
+{"func":"classic_only_policy","out":{"run_budget":0},"out":{"run_budget":0},"case":"classic_run_budget_zero","launch":{"run_budget":0}}
+{"func":"classic_only_policy","out":{"run_budget":0},"out":{"run_budget":0},"case":"classic_run_budget_false","launch":{"run_budget":false}}
+{"func":"classic_only_policy","out":{"run_budget":1},"out":{"run_budget":1},"case":"classic_run_budget_true","launch":{"run_budget":true}}
+{"func":"classic_only_policy","out":{},"out":{},"case":"classic_run_budget_null","launch":{"run_budget":null}}
+{"func":"classic_only_policy","out":{"verbose":true},"out":{"verbose":true},"case":"classic_verbose_true","launch":{"verbose":true}}
+{"func":"classic_only_policy","out":{},"out":{},"case":"classic_verbose_zero","launch":{"verbose":0}}
+{"func":"classic_only_policy","out":{"verbose":true},"out":{"verbose":true},"case":"classic_verbose_string","launch":{"verbose":"yes"}}
+{"func":"classic_only_policy","out":{"run_budget":12,"verbose":true},"out":{"run_budget":12,"verbose":true},"case":"classic_both","launch":{"run_budget":12,"verbose":true}}
+{"func":"creation_policy","out":{},"out":{},"case":"policy_empty","launch":{},"env":{}}
+{"func":"creation_policy","out":{"model":"m1","provider":"p1","base_url":"http://x","api_key":"k"},"out":{"model":"m1","provider":"p1","base_url":"http://x","api_key":"k"},"case":"policy_route","launch":{"model":"m1","provider":"p1","api_key":"k","base_url":"http://x"},"env":{}}
+{"func":"creation_policy","out":{"toolsets":["a","b"]},"out":{"toolsets":["a","b"]},"case":"policy_toolsets_list","launch":{"toolsets":["a","b"]},"env":{}}
+{"func":"creation_policy","out":{"toolsets":["a","b","c"]},"out":{"toolsets":["a","b","c"]},"case":"policy_toolsets_string","launch":{"toolsets":" a, b ,, c "},"env":{}}
+{"func":"creation_policy","out":{"toolsets":[]},"out":{"toolsets":[]},"case":"policy_toolsets_empty_list","launch":{"toolsets":[]},"env":{}}
+{"func":"creation_policy","out":{"skills":["a","b"]},"out":{"skills":["a","b"]},"case":"policy_skills_string","launch":{"skills":"a,b"},"env":{}}
+{"func":"creation_policy","out":{"skills":["a","b","c"]},"out":{"skills":["a","b","c"]},"case":"policy_skills_list_dedup","launch":{"skills":["a,b","c"," a "]},"env":{}}
+{"func":"creation_policy","out":{},"out":{},"case":"policy_skills_empty_dropped","launch":{"skills":""},"env":{}}
+{"func":"creation_policy","out":{"max_turns":0,"pass_session_id":true},"out":{"max_turns":0,"pass_session_id":true},"case":"policy_identity_zero_kept","launch":{"max_turns":0,"checkpoints":false,"pass_session_id":true},"env":{}}
+{"func":"creation_policy","out":{"max_turns":0},"out":{"max_turns":0},"case":"policy_zero_number_kept","launch":{"max_turns":0},"env":{}}
+{"func":"creation_policy","out":{"model":"m1","run_budget":7,"verbose":true},"out":{"model":"m1","run_budget":7,"verbose":true},"case":"policy_classic_appended","launch":{"model":"m1","run_budget":7,"verbose":true},"env":{}}
+{"func":"creation_policy","out":{"model":"m1","yolo":true,"accept_hooks":true},"out":{"model":"m1","yolo":true,"accept_hooks":true},"case":"policy_env_yolo_and_hooks","launch":{"model":"m1"},"env":{"HERMES_YOLO_MODE":"1","HERMES_SAFE_MODE":"off","HERMES_ACCEPT_HOOKS":" TRUE "}}
+{"func":"creation_policy","out":{"ignore_rules":true},"out":{"ignore_rules":true},"case":"policy_env_overrides_ignore_rules","launch":{"ignore_rules":["x"]},"env":{"HERMES_IGNORE_RULES":"yes"}}
+{"func":"creation_policy","out":{"ignore_user_config":true},"out":{"ignore_user_config":true},"case":"policy_env_truthy_number","launch":{},"env":{"HERMES_YOLO_MODE":"0","HERMES_IGNORE_USER_CONFIG":"on"}}
+{"func":"resume_classic_differs","out":{"error":null},"out":{"error":null},"case":"resume_no_flags","launch":{},"snapshot":{"info":{}}}
+{"func":"resume_classic_differs","out":{"error":null},"out":{"error":null},"case":"resume_verbose_matches","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{"verbose":true}}}}
+{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_verbose_differs","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{}}}}
+{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_verbose_false_vs_true","launch":{"verbose":true},"snapshot":{"info":{"launch_request":{"verbose":false}}}}
+{"func":"resume_classic_differs","out":{"error":null},"out":{"error":null},"case":"resume_budget_matches_numeric","launch":{"run_budget":"3"},"snapshot":{"info":{"launch_request":{"run_budget":3}}}}
+{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. --run-budget, -v/--verbose differ from this session's launch: resume without them, or start a new session to use them."},"out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. --run-budget, -v/--verbose differ from this session's launch: resume without them, or start a new session to use them."},"case":"resume_both_differ","launch":{"run_budget":2,"verbose":true},"snapshot":{"info":{}}}
+{"func":"resume_classic_differs","out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"out":{"error":"Resume retains gateway session policy; creation overrides are unsupported on resume. -v/--verbose differs from this session's launch: resume without it, or start a new session to use it."},"case":"resume_no_info","launch":{"verbose":true},"snapshot":{}}
+{"func":"resume_classic_differs","out":{"error":null},"out":{"error":null},"case":"resume_verbose_zero_is_no_flag","launch":{"verbose":0},"snapshot":{"info":{"launch_request":{"verbose":true}}}}

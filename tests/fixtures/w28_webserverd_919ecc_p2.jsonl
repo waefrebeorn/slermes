@@ -1,120 +1,120 @@
-{"func":"strip_manifest","out":{"name":"p","tab":{"path":"/p"}},"case":"drops_private","p":{"_dir":"d","_api_file":"api.py","name":"p","tab":{"path":"/p"}}}
-{"func":"strip_manifest","out":{"name":"p","has_api":true},"case":"no_private","p":{"name":"p","has_api":true}}
-{"func":"strip_manifest","out":{},"case":"all_private","p":{"_a":1,"_b":null}}
-{"func":"strip_manifest","out":{},"case":"empty","p":{}}
-{"func":"runtime_status","out":"disabled","case":"disabled_wins","aliases":["p","p-key"],"enabled":["p"],"disabled":["p-key"]}
-{"func":"runtime_status","out":"enabled","case":"enabled","aliases":["p"],"enabled":["p"],"disabled":[]}
-{"func":"runtime_status","out":"inactive","case":"inactive","aliases":["p"],"enabled":["other"],"disabled":[]}
-{"func":"runtime_status","out":"inactive","case":"empty_aliases","aliases":[],"enabled":["p"],"disabled":["p"]}
-{"func":"runtime_status","out":"enabled","case":"key_alias","aliases":["p","spotify"],"enabled":["spotify"],"disabled":[]}
-{"func":"mount_skip_reason","out":"not in plugins.enabled","case":"user_not_enabled","plugin":{"name":"p","source":"user"},"enabled":[],"disabled":[]}
-{"func":"mount_skip_reason","out":null,"case":"user_enabled","plugin":{"name":"p","source":"user"},"enabled":["p"],"disabled":[]}
-{"func":"mount_skip_reason","out":"explicitly disabled","case":"bundled_disabled","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":["p"]}
-{"func":"mount_skip_reason","out":null,"case":"bundled_default","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":[]}
-{"func":"mount_skip_reason","out":null,"case":"project_ignored","plugin":{"name":"p","source":"project"},"enabled":[],"disabled":["p"]}
-{"func":"mount_skip_reason","out":null,"case":"missing_name","plugin":{"source":"user"},"enabled":[""],"disabled":[]}
-{"func":"plugin_entry","out":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":true},"slots":["a"],"entry":"dist/app.js","css":"s.css","has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"api.py"},"case":"full","data":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":1},"slots":["a","",3,null],"entry":"dist/app.js","css":"s.css","api":"api.py"},"name":"p","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
-{"func":"plugin_entry","out":{"name":"nm","label":"nm","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/nm","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"defaults","data":{},"name":"nm","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
-{"func":"plugin_entry","out":{"name":"q","label":"q","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/q","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"tab_not_dict","data":{"tab":"notadict","override":"noslash"},"name":"q","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
-{"func":"plugin_entry","out":{"name":"r","label":null,"description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/r","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"explicit_null_label","data":{"label":null,"css":null,"api":null},"name":"r","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
-{"func":"plugin_entry","out":{"name":"s","label":"s","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/s","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"escape_api","data":{"api":"../evil.py"},"name":"s","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
-{"func":"plugin_entry","out":{"name":"t","label":"t","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/t","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"project","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"hidden_zero","data":{"tab":{"hidden":0,"override":"rel"}},"name":"t","dashboard_dir":"C:/tmp/plug/dashboard","source":"project"}
-{"func":"plugin_entry","out":{"name":"u","label":"u","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/u","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"slots_not_list","data":{"slots":"a"},"name":"u","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
-{"func":"plugin_entry","out":{"name":"v","label":"v","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/v","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"sub/api.py"},"case":"subdir_api","data":{"api":"sub/api.py"},"name":"v","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
-{"func":"plugin_entry","out":{"name":"w","label":"w","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/w","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"empty_tab_dict","data":{"tab":{}},"name":"w","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
-{"func":"safe_api_relpath","out":"api.py","case":"plain","api_field":"api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"dot_parent","api_field":"../evil.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":"sub/../api.py","case":"inner_dotdot","api_field":"sub/../api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":"sub/api.py","case":"subdir","api_field":"sub/api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"absolute","api_field":"/abs.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"drive_absolute","api_field":"C:/x.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"empty","api_field":"","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"blank","api_field":"  ","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":"api.py ","case":"trailing_space","api_field":"api.py ","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":".","case":"dot","api_field":".","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":"./api.py","case":"dot_slash","api_field":"./api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"climb_out","api_field":"a/../../x.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":"sub\\\\api.py","case":"backslash","api_field":"sub\\\\api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"not_a_str","api_field":7,"dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"relative_dir","api_field":"sub/../../x.py","dashboard_dir":"plug/dashboard"}
-{"func":"safe_api_relpath","out":"api.py","case":"relative_dir_ok","api_field":"api.py","dashboard_dir":"plug/dashboard"}
-{"func":"safe_api_relpath","out":null,"case":"sibling_dir","api_field":"../other/api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
-{"func":"api_name","out":"x","case":"name","path":"/api/plugins/x/y","root_path":""}
-{"func":"api_name","out":"x","case":"bare","path":"/api/plugins/x","root_path":""}
-{"func":"api_name","out":"","case":"trailing_slash","path":"/api/plugins/","root_path":""}
-{"func":"api_name","out":"","case":"no_plugins","path":"/api/plugins","root_path":""}
-{"func":"api_name","out":"x","case":"root_path","path":"/hermes/api/plugins/x/y","root_path":"/hermes"}
-{"func":"api_name","out":"","case":"root_mismatch","path":"/other/api/plugins/x","root_path":"/hermes"}
-{"func":"api_name","out":"","case":"empty","path":"","root_path":""}
-{"func":"api_mounted","out":true,"case":"exact","name":"p","routes":[{"path":"/api/plugins/p","hot":false}]}
-{"func":"api_mounted","out":true,"case":"subpath","name":"p","routes":[{"path":"/api/plugins/p/x","hot":false}]}
-{"func":"api_mounted","out":false,"case":"other","name":"p","routes":[{"path":"/api/plugins/q/x","hot":false}]}
-{"func":"api_mounted","out":false,"case":"hot_only","name":"p","routes":[{"path":"/api/plugins/p/x","hot":true}]}
-{"func":"api_mounted","out":true,"case":"hot_plus_real","name":"p","routes":[{"path":"/api/plugins/p/x","hot":true},{"path":"/api/plugins/p/y","hot":false}]}
-{"func":"api_mounted","out":false,"case":"prefix_lookalike","name":"p","routes":[{"path":"/api/plugins/px","hot":false}]}
-{"func":"api_mounted","out":false,"case":"empty","name":"p","routes":[]}
-{"func":"api_mounted","out":false,"case":"name_trailing_slash","name":"p/","routes":[{"path":"/api/plugins/p/x","hot":false}]}
-{"func":"hot_name_ok","out":true,"case":"plain","name":"plug"}
-{"func":"hot_name_ok","out":false,"case":"empty","name":""}
-{"func":"hot_name_ok","out":false,"case":"dotdot","name":".."}
-{"func":"hot_name_ok","out":false,"case":"slash","name":"a/b"}
-{"func":"hot_name_ok","out":false,"case":"backslash","name":"a\\\\b"}
-{"func":"hot_name_ok","out":false,"case":"brace","name":"a{b}"}
-{"func":"hot_name_ok","out":true,"case":"dotted","name":"a.b"}
-{"func":"hot_name_ok","out":true,"case":"with_space","name":"a b"}
-{"func":"hot_name_ok","out":true,"case":"single_dot","name":"."}
-{"func":"login_command","out":"hermes spotify login","case":"left_core","name":"spotify","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
-{"func":"login_command","out":"hermes auth nocl","case":"left_core_blank_cli","name":"nocl","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
-{"func":"login_command","out":"hermes mail login","case":"left_core_alt_cli","name":"gmail","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
-{"func":"login_command","out":"hermes auth other","case":"unknown","name":"other","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
-{"func":"login_command","out":"hermes auth spotify","case":"empty_table","name":"spotify","left_core":[]}
-{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes auth plug","probes":[]},"case":"cached_false","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":false}}
-{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"case":"cached_true","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":true}}
-{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":["fn1","fn2"]},"case":"unknown_probes","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{}}
-{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"case":"missing_entry","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["nope"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{}}
-{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"case":"no_check_fn","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t3"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn3":false}}
-{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes spotify login","probes":[]},"case":"second_tool_false","name":"spotify","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":true,"fn2":false}}
-{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes auth plug","probes":["fn1"]},"case":"unknown_then_false","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn2":false}}
-{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"user_enabled_ok","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"user_not_enabled","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"bundled_disabled","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":["p"],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"bundled_ok","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"no_api_file","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"already_mounted","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[{"path":"/api/plugins/p/x","hot":false}],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"project_refused","plugin":{"name":"p","source":"project","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"case":"hosted_user","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"hosted_bundled_inline","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"outside_dir","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":false,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"missing_file","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":false,"api_inside":true,"import_mode":"ok"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"import_none","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"none"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"no_router","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"norouter"}
-{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"import_raises","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"raise"}
-{"func":"mount_decision","out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"case":"other_source_host","plugin":{"name":"p","source":"git","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
-{"func":"env_truthy","out":true,"case":"one","value":"1"}
-{"func":"env_truthy","out":true,"case":"true","value":"true"}
-{"func":"env_truthy","out":true,"case":"upper","value":"TRUE"}
-{"func":"env_truthy","out":true,"case":"padded_yes","value":" yes "}
-{"func":"env_truthy","out":true,"case":"on","value":"on"}
-{"func":"env_truthy","out":false,"case":"zero","value":"0"}
-{"func":"env_truthy","out":false,"case":"false","value":"false"}
-{"func":"env_truthy","out":false,"case":"no","value":"no"}
-{"func":"env_truthy","out":false,"case":"lookalike","value":"onx"}
-{"func":"env_truthy","out":false,"case":"empty","value":""}
-{"func":"enable_sets","out":{"enabled":["a","b"],"disabled":["z"]},"case":"both","config":{"plugins":{"enabled":["b","a","a"],"disabled":["z"]}}}
-{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"case":"non_list","config":{"plugins":{"enabled":"a","disabled":null}}}
-{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"case":"no_plugins_key","config":{}}
-{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"case":"plugins_not_dict","config":{"plugins":["a"]}}
-{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"case":"empty_lists","config":{"plugins":{"enabled":[],"disabled":[]}}}
-{"func":"orphan_dashboard","out":[{"name":"c","tab":{"path":"/c"}}],"case":"one_orphan","rows":[{"name":"a"},{"name":"b"}],"dashboard_list":[{"name":"a","tab":{"path":"/a"},"_dir":"x"},{"name":"c","tab":{"path":"/c"},"_dir":"y"}]}
-{"func":"orphan_dashboard","out":[],"case":"none_orphan","rows":[{"name":"a"}],"dashboard_list":[{"name":"a"}]}
-{"func":"orphan_dashboard","out":[{"name":"a"},{"name":"b"}],"case":"all_orphan","rows":[],"dashboard_list":[{"name":"a"},{"name":"b","_x":1}]}
-{"func":"cache_hit","out":true,"case":"warm","force":false,"has_entry":true,"now":1,"expiry":2}
-{"func":"cache_hit","out":false,"case":"expired","force":false,"has_entry":true,"now":3,"expiry":2}
-{"func":"cache_hit","out":false,"case":"forced","force":true,"has_entry":true,"now":1,"expiry":2}
-{"func":"cache_hit","out":false,"case":"cold","force":false,"has_entry":false,"now":1,"expiry":2}
-{"func":"cache_hit","out":false,"case":"exact_expiry","force":false,"has_entry":true,"now":2,"expiry":2}
-{"func":"splice_index","out":1,"case":"before_fallback","routes":[{"hot":false},{"hot":true},{"hot":false}]}
-{"func":"splice_index","out":2,"case":"no_fallback","routes":[{"hot":false},{"hot":false}]}
-{"func":"splice_index","out":0,"case":"empty","routes":[]}
-{"func":"splice_index","out":0,"case":"fallback_first","routes":[{"hot":true}]}
-{"func":"constants","out":{"hub_cache_ttl_seconds":5,"skip_reason_disabled":"explicitly disabled","skip_reason_not_enabled":"not in plugins.enabled","isolation_host":"host","default_entry":"dist/index.js","default_icon":"Puzzle","default_version":"0.0.0","default_tab_position":"end","auth_command_prefix":"hermes auth "},"case":"all"}
+{"func":"strip_manifest","out":{"name":"p","tab":{"path":"/p"}},"out":{"name":"p","tab":{"path":"/p"}},"case":"drops_private","p":{"_dir":"d","_api_file":"api.py","name":"p","tab":{"path":"/p"}}}
+{"func":"strip_manifest","out":{"name":"p","has_api":true},"out":{"name":"p","has_api":true},"case":"no_private","p":{"name":"p","has_api":true}}
+{"func":"strip_manifest","out":{},"out":{},"case":"all_private","p":{"_a":1,"_b":null}}
+{"func":"strip_manifest","out":{},"out":{},"case":"empty","p":{}}
+{"func":"runtime_status","out":"disabled","out":"disabled","case":"disabled_wins","aliases":["p","p-key"],"enabled":["p"],"disabled":["p-key"]}
+{"func":"runtime_status","out":"enabled","out":"enabled","case":"enabled","aliases":["p"],"enabled":["p"],"disabled":[]}
+{"func":"runtime_status","out":"inactive","out":"inactive","case":"inactive","aliases":["p"],"enabled":["other"],"disabled":[]}
+{"func":"runtime_status","out":"inactive","out":"inactive","case":"empty_aliases","aliases":[],"enabled":["p"],"disabled":["p"]}
+{"func":"runtime_status","out":"enabled","out":"enabled","case":"key_alias","aliases":["p","spotify"],"enabled":["spotify"],"disabled":[]}
+{"func":"mount_skip_reason","out":"not in plugins.enabled","out":"not in plugins.enabled","case":"user_not_enabled","plugin":{"name":"p","source":"user"},"enabled":[],"disabled":[]}
+{"func":"mount_skip_reason","out":null,"out":null,"case":"user_enabled","plugin":{"name":"p","source":"user"},"enabled":["p"],"disabled":[]}
+{"func":"mount_skip_reason","out":"explicitly disabled","out":"explicitly disabled","case":"bundled_disabled","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":["p"]}
+{"func":"mount_skip_reason","out":null,"out":null,"case":"bundled_default","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":[]}
+{"func":"mount_skip_reason","out":null,"out":null,"case":"project_ignored","plugin":{"name":"p","source":"project"},"enabled":[],"disabled":["p"]}
+{"func":"mount_skip_reason","out":null,"out":null,"case":"missing_name","plugin":{"source":"user"},"enabled":[""],"disabled":[]}
+{"func":"plugin_entry","out":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":true},"slots":["a"],"entry":"dist/app.js","css":"s.css","has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"api.py"},"out":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":true},"slots":["a"],"entry":"dist/app.js","css":"s.css","has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"api.py"},"case":"full","data":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":1},"slots":["a","",3,null],"entry":"dist/app.js","css":"s.css","api":"api.py"},"name":"p","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
+{"func":"plugin_entry","out":{"name":"nm","label":"nm","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/nm","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"nm","label":"nm","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/nm","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"defaults","data":{},"name":"nm","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
+{"func":"plugin_entry","out":{"name":"q","label":"q","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/q","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"q","label":"q","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/q","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"tab_not_dict","data":{"tab":"notadict","override":"noslash"},"name":"q","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
+{"func":"plugin_entry","out":{"name":"r","label":null,"description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/r","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"r","label":null,"description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/r","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"explicit_null_label","data":{"label":null,"css":null,"api":null},"name":"r","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
+{"func":"plugin_entry","out":{"name":"s","label":"s","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/s","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"s","label":"s","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/s","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"escape_api","data":{"api":"../evil.py"},"name":"s","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
+{"func":"plugin_entry","out":{"name":"t","label":"t","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/t","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"project","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"t","label":"t","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/t","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"project","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"hidden_zero","data":{"tab":{"hidden":0,"override":"rel"}},"name":"t","dashboard_dir":"C:/tmp/plug/dashboard","source":"project"}
+{"func":"plugin_entry","out":{"name":"u","label":"u","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/u","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"u","label":"u","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/u","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"slots_not_list","data":{"slots":"a"},"name":"u","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
+{"func":"plugin_entry","out":{"name":"v","label":"v","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/v","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"sub/api.py"},"out":{"name":"v","label":"v","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/v","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"sub/api.py"},"case":"subdir_api","data":{"api":"sub/api.py"},"name":"v","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
+{"func":"plugin_entry","out":{"name":"w","label":"w","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/w","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"out":{"name":"w","label":"w","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/w","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"empty_tab_dict","data":{"tab":{}},"name":"w","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
+{"func":"safe_api_relpath","out":"api.py","out":"api.py","case":"plain","api_field":"api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"dot_parent","api_field":"../evil.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":"sub/../api.py","out":"sub/../api.py","case":"inner_dotdot","api_field":"sub/../api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":"sub/api.py","out":"sub/api.py","case":"subdir","api_field":"sub/api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"absolute","api_field":"/abs.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"drive_absolute","api_field":"C:/x.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"empty","api_field":"","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"blank","api_field":"  ","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":"api.py ","out":"api.py ","case":"trailing_space","api_field":"api.py ","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":".","out":".","case":"dot","api_field":".","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":"./api.py","out":"./api.py","case":"dot_slash","api_field":"./api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"climb_out","api_field":"a/../../x.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":"sub\\\\api.py","out":"sub\\\\api.py","case":"backslash","api_field":"sub\\\\api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"not_a_str","api_field":7,"dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"relative_dir","api_field":"sub/../../x.py","dashboard_dir":"plug/dashboard"}
+{"func":"safe_api_relpath","out":"api.py","out":"api.py","case":"relative_dir_ok","api_field":"api.py","dashboard_dir":"plug/dashboard"}
+{"func":"safe_api_relpath","out":null,"out":null,"case":"sibling_dir","api_field":"../other/api.py","dashboard_dir":"C:/tmp/plug/dashboard"}
+{"func":"api_name","out":"x","out":"x","case":"name","path":"/api/plugins/x/y","root_path":""}
+{"func":"api_name","out":"x","out":"x","case":"bare","path":"/api/plugins/x","root_path":""}
+{"func":"api_name","out":"","out":"","case":"trailing_slash","path":"/api/plugins/","root_path":""}
+{"func":"api_name","out":"","out":"","case":"no_plugins","path":"/api/plugins","root_path":""}
+{"func":"api_name","out":"x","out":"x","case":"root_path","path":"/hermes/api/plugins/x/y","root_path":"/hermes"}
+{"func":"api_name","out":"","out":"","case":"root_mismatch","path":"/other/api/plugins/x","root_path":"/hermes"}
+{"func":"api_name","out":"","out":"","case":"empty","path":"","root_path":""}
+{"func":"api_mounted","out":true,"out":true,"case":"exact","name":"p","routes":[{"path":"/api/plugins/p","hot":false}]}
+{"func":"api_mounted","out":true,"out":true,"case":"subpath","name":"p","routes":[{"path":"/api/plugins/p/x","hot":false}]}
+{"func":"api_mounted","out":false,"out":false,"case":"other","name":"p","routes":[{"path":"/api/plugins/q/x","hot":false}]}
+{"func":"api_mounted","out":false,"out":false,"case":"hot_only","name":"p","routes":[{"path":"/api/plugins/p/x","hot":true}]}
+{"func":"api_mounted","out":true,"out":true,"case":"hot_plus_real","name":"p","routes":[{"path":"/api/plugins/p/x","hot":true},{"path":"/api/plugins/p/y","hot":false}]}
+{"func":"api_mounted","out":false,"out":false,"case":"prefix_lookalike","name":"p","routes":[{"path":"/api/plugins/px","hot":false}]}
+{"func":"api_mounted","out":false,"out":false,"case":"empty","name":"p","routes":[]}
+{"func":"api_mounted","out":false,"out":false,"case":"name_trailing_slash","name":"p/","routes":[{"path":"/api/plugins/p/x","hot":false}]}
+{"func":"hot_name_ok","out":true,"out":true,"case":"plain","name":"plug"}
+{"func":"hot_name_ok","out":false,"out":false,"case":"empty","name":""}
+{"func":"hot_name_ok","out":false,"out":false,"case":"dotdot","name":".."}
+{"func":"hot_name_ok","out":false,"out":false,"case":"slash","name":"a/b"}
+{"func":"hot_name_ok","out":false,"out":false,"case":"backslash","name":"a\\\\b"}
+{"func":"hot_name_ok","out":false,"out":false,"case":"brace","name":"a{b}"}
+{"func":"hot_name_ok","out":true,"out":true,"case":"dotted","name":"a.b"}
+{"func":"hot_name_ok","out":true,"out":true,"case":"with_space","name":"a b"}
+{"func":"hot_name_ok","out":true,"out":true,"case":"single_dot","name":"."}
+{"func":"login_command","out":"hermes spotify login","out":"hermes spotify login","case":"left_core","name":"spotify","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
+{"func":"login_command","out":"hermes auth nocl","out":"hermes auth nocl","case":"left_core_blank_cli","name":"nocl","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
+{"func":"login_command","out":"hermes mail login","out":"hermes mail login","case":"left_core_alt_cli","name":"gmail","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
+{"func":"login_command","out":"hermes auth other","out":"hermes auth other","case":"unknown","name":"other","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}]}
+{"func":"login_command","out":"hermes auth spotify","out":"hermes auth spotify","case":"empty_table","name":"spotify","left_core":[]}
+{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes auth plug","probes":[]},"out":{"auth_required":true,"auth_command":"hermes auth plug","probes":[]},"case":"cached_false","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":false}}
+{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"out":{"auth_required":false,"auth_command":"","probes":[]},"case":"cached_true","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":true}}
+{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":["fn1","fn2"]},"out":{"auth_required":false,"auth_command":"","probes":["fn1","fn2"]},"case":"unknown_probes","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{}}
+{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"out":{"auth_required":false,"auth_command":"","probes":[]},"case":"missing_entry","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["nope"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{}}
+{"func":"auth_hint","out":{"auth_required":false,"auth_command":"","probes":[]},"out":{"auth_required":false,"auth_command":"","probes":[]},"case":"no_check_fn","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t3"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn3":false}}
+{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes spotify login","probes":[]},"out":{"auth_required":true,"auth_command":"hermes spotify login","probes":[]},"case":"second_tool_false","name":"spotify","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn1":true,"fn2":false}}
+{"func":"auth_hint","out":{"auth_required":true,"auth_command":"hermes auth plug","probes":["fn1"]},"out":{"auth_required":true,"auth_command":"hermes auth plug","probes":["fn1"]},"case":"unknown_then_false","name":"plug","left_core":[{"plugin":"spotify","cli":"spotify"},{"plugin":"nocl","cli":""},{"plugin":"gmail","cli":"mail"}],"provides_tools":["t1","t2"],"registry":{"t1":{"check_fn":"fn1"},"t2":{"check_fn":"fn2"},"t3":{"check_fn":null}},"cached":{"fn2":false}}
+{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"user_enabled_ok","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"user_not_enabled","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"bundled_disabled","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":["p"],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"bundled_ok","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"no_api_file","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"already_mounted","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[{"path":"/api/plugins/p/x","hot":false}],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"project_refused","plugin":{"name":"p","source":"project","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"case":"hosted_user","plugin":{"name":"p","source":"user","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"out":{"ok":true,"mode":"in-process","imported":true,"forwarded":false},"case":"hosted_bundled_inline","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"outside_dir","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":false,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"out":{"ok":false,"mode":"none","imported":false,"forwarded":false},"case":"missing_file","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":false,"api_inside":true,"import_mode":"ok"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"import_none","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"none"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"no_router","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"norouter"}
+{"func":"mount_decision","out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"out":{"ok":false,"mode":"none","imported":true,"forwarded":false},"case":"import_raises","plugin":{"name":"p","source":"bundled","_api_file":"api.py"},"enabled":[],"disabled":[],"routes":[],"isolation":"in-process","api_exists":true,"api_inside":true,"import_mode":"raise"}
+{"func":"mount_decision","out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"out":{"ok":true,"mode":"hosted","imported":false,"forwarded":true},"case":"other_source_host","plugin":{"name":"p","source":"git","_api_file":"api.py"},"enabled":["p"],"disabled":[],"routes":[],"isolation":"host","api_exists":true,"api_inside":true,"import_mode":"ok"}
+{"func":"env_truthy","out":true,"out":true,"case":"one","value":"1"}
+{"func":"env_truthy","out":true,"out":true,"case":"true","value":"true"}
+{"func":"env_truthy","out":true,"out":true,"case":"upper","value":"TRUE"}
+{"func":"env_truthy","out":true,"out":true,"case":"padded_yes","value":" yes "}
+{"func":"env_truthy","out":true,"out":true,"case":"on","value":"on"}
+{"func":"env_truthy","out":false,"out":false,"case":"zero","value":"0"}
+{"func":"env_truthy","out":false,"out":false,"case":"false","value":"false"}
+{"func":"env_truthy","out":false,"out":false,"case":"no","value":"no"}
+{"func":"env_truthy","out":false,"out":false,"case":"lookalike","value":"onx"}
+{"func":"env_truthy","out":false,"out":false,"case":"empty","value":""}
+{"func":"enable_sets","out":{"enabled":["a","b"],"disabled":["z"]},"out":{"enabled":["a","b"],"disabled":["z"]},"case":"both","config":{"plugins":{"enabled":["b","a","a"],"disabled":["z"]}}}
+{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"out":{"enabled":[],"disabled":[]},"case":"non_list","config":{"plugins":{"enabled":"a","disabled":null}}}
+{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"out":{"enabled":[],"disabled":[]},"case":"no_plugins_key","config":{}}
+{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"out":{"enabled":[],"disabled":[]},"case":"plugins_not_dict","config":{"plugins":["a"]}}
+{"func":"enable_sets","out":{"enabled":[],"disabled":[]},"out":{"enabled":[],"disabled":[]},"case":"empty_lists","config":{"plugins":{"enabled":[],"disabled":[]}}}
+{"func":"orphan_dashboard","out":[{"name":"c","tab":{"path":"/c"}}],"out":[{"name":"c","tab":{"path":"/c"}}],"case":"one_orphan","rows":[{"name":"a"},{"name":"b"}],"dashboard_list":[{"name":"a","tab":{"path":"/a"},"_dir":"x"},{"name":"c","tab":{"path":"/c"},"_dir":"y"}]}
+{"func":"orphan_dashboard","out":[],"out":[],"case":"none_orphan","rows":[{"name":"a"}],"dashboard_list":[{"name":"a"}]}
+{"func":"orphan_dashboard","out":[{"name":"a"},{"name":"b"}],"out":[{"name":"a"},{"name":"b"}],"case":"all_orphan","rows":[],"dashboard_list":[{"name":"a"},{"name":"b","_x":1}]}
+{"func":"cache_hit","out":true,"out":true,"case":"warm","force":false,"has_entry":true,"now":1,"expiry":2}
+{"func":"cache_hit","out":false,"out":false,"case":"expired","force":false,"has_entry":true,"now":3,"expiry":2}
+{"func":"cache_hit","out":false,"out":false,"case":"forced","force":true,"has_entry":true,"now":1,"expiry":2}
+{"func":"cache_hit","out":false,"out":false,"case":"cold","force":false,"has_entry":false,"now":1,"expiry":2}
+{"func":"cache_hit","out":false,"out":false,"case":"exact_expiry","force":false,"has_entry":true,"now":2,"expiry":2}
+{"func":"splice_index","out":1,"out":1,"case":"before_fallback","routes":[{"hot":false},{"hot":true},{"hot":false}]}
+{"func":"splice_index","out":2,"out":2,"case":"no_fallback","routes":[{"hot":false},{"hot":false}]}
+{"func":"splice_index","out":0,"out":0,"case":"empty","routes":[]}
+{"func":"splice_index","out":0,"out":0,"case":"fallback_first","routes":[{"hot":true}]}
+{"func":"constants","out":{"hub_cache_ttl_seconds":5,"skip_reason_disabled":"explicitly disabled","skip_reason_not_enabled":"not in plugins.enabled","isolation_host":"host","default_entry":"dist/index.js","default_icon":"Puzzle","default_version":"0.0.0","default_tab_position":"end","auth_command_prefix":"hermes auth "},"out":{"hub_cache_ttl_seconds":5,"skip_reason_disabled":"explicitly disabled","skip_reason_not_enabled":"not in plugins.enabled","isolation_host":"host","default_entry":"dist/index.js","default_icon":"Puzzle","default_version":"0.0.0","default_tab_position":"end","auth_command_prefix":"hermes auth "},"case":"all"}

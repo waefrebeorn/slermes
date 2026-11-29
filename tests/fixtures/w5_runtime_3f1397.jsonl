@@ -1,11 +1,11 @@
-{"func":"validate","rc":0,"stderr":""}
-{"func":"validate","rc":0,"stderr":"x"}
-{"func":"validate","rc":1,"stderr":""}
-{"func":"validate","rc":2,"stderr":"  err  "}
-{"func":"validate","rc":3,"stderr":"\t\n"}
-{"func":"validate","rc":5,"stderr":"multi word err"}
-{"func":"command","resident":false,"python":"C:/py","script":"/x/launch.py","args":[]}
-{"func":"command","resident":false,"python":"C:/py","script":"/x/launch.py","args":["a","b"]}
-{"func":"command","resident":true,"python":"C:/py","site":"C:/site","script":"/x/launch.py","args":[]}
-{"func":"command","resident":true,"python":"C:/py","site":"C:/site","script":"/x/launch.py","args":["--flag","v"]}
-{"func":"launcher","python":"C:/py","site":"C:/site"}
+{"func":"validate","out":"","rc":0,"stderr":""}
+{"func":"validate","out":"","rc":0,"stderr":"x"}
+{"func":"validate","out":"exit 1","rc":1,"stderr":""}
+{"func":"validate","out":"err","rc":2,"stderr":"  err  "}
+{"func":"validate","out":"exit 3","rc":3,"stderr":"\t\n"}
+{"func":"validate","out":"multi word err","rc":5,"stderr":"multi word err"}
+{"func":"command","out":["C:/py","-I","-B","/x/launch.py"],"resident":false,"python":"C:/py","script":"/x/launch.py","args":[]}
+{"func":"command","out":["C:/py","-I","-B","/x/launch.py","a","b"],"resident":false,"python":"C:/py","script":"/x/launch.py","args":["a","b"]}
+{"func":"command","out":["C:/py","-I","-S","-B","-c","import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); script=sys.argv.pop(1); sys.argv[0]=script; runpy.run_path(script,run_name='__main__')","C:/site","/x/launch.py"],"resident":true,"python":"C:/py","site":"C:/site","script":"/x/launch.py","args":[]}
+{"func":"command","out":["C:/py","-I","-S","-B","-c","import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); script=sys.argv.pop(1); sys.argv[0]=script; runpy.run_path(script,run_name='__main__')","C:/site","/x/launch.py","--flag","v"],"resident":true,"python":"C:/py","site":"C:/site","script":"/x/launch.py","args":["--flag","v"]}
+{"func":"launcher","out":"import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); script=sys.argv.pop(1); sys.argv[0]=script; runpy.run_path(script,run_name='__main__')","python":"C:/py","site":"C:/site"}

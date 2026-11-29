@@ -1,39 +1,39 @@
-{"func":"unfurl_kwargs","out":{"unfurl_links":true,"unfurl_media":false},"case":"both-bools","extra":{"unfurl_links":true,"unfurl_media":false}}
-{"func":"unfurl_kwargs","out":{"unfurl_links":true,"unfurl_media":false},"case":"string-forms","extra":{"unfurl_links":" TRUE ","unfurl_media":"no"}}
-{"func":"unfurl_kwargs","out":{},"case":"junk-and-number","extra":{"unfurl_links":"maybe","unfurl_media":1}}
-{"func":"unfurl_kwargs","out":{},"case":"falsy-extra","extra":null}
-{"func":"unfurl_kwargs","out":{},"case":"empty-extra","extra":{}}
-{"func":"is_table_row","out":true,"case":"pipes","line":"  | a | b |  "}
-{"func":"is_table_row","out":false,"case":"no-pipe","line":"hello world"}
-{"func":"is_table_row","out":false,"case":"blank","line":"   "}
-{"func":"disp_width","out":5,"case":"ascii","s":"hello"}
-{"func":"disp_width","out":6,"case":"cjk","s":"日本語"}
-{"func":"disp_width","out":4,"case":"emoji","s":"🚀ok"}
-{"func":"disp_width","out":0,"case":"empty","s":""}
-{"func":"pad","out":"表   ","case":"wide-cell","cell":"表","width":5}
-{"func":"pad","out":"表","case":"already-wide","cell":"表","width":1}
-{"func":"pad","out":"ab  ","case":"ascii","cell":"ab","width":4}
-{"func":"split_table_row","out":["a","b"],"case":"outer-pipes","line":"| a | b |"}
-{"func":"split_table_row","out":["x","y","z"],"case":"bare","line":"x|y|z"}
-{"func":"split_table_row","out":[""],"case":"single-pipe","line":"|"}
-{"func":"align_table","out":["| name   | qty |","| ------ | --- |","| a      | 12  |","| longer | 3   |"],"case":"two-cols","rows":["| name | qty |","| --- | --- |","| a | 12 |","| longer | 3 |"]}
-{"func":"align_table","out":["| h1  | h2  | h3  |","| --- | --- | --- |","| 1   | 2   |     |"],"case":"short-rows","rows":["h1 | h2 | h3","--- | --- | ---","1 | 2"]}
-{"func":"align_table","out":["only"],"case":"single-row","rows":["only"]}
-{"func":"wrap_markdown_tables","out":"before\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```\nafter","case":"inline-table","text":"before\n| a | b |\n| --- | --- |\n| 1 | 2 |\nafter"}
-{"func":"wrap_markdown_tables","out":"```\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```","case":"already-fenced","text":"```\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```"}
-{"func":"wrap_markdown_tables","out":"just | text","case":"no-table","text":"just | text"}
-{"func":"wrap_markdown_tables","out":"","case":"empty","text":""}
-{"func":"permalink_path","out":"archives/C01ABC/p1712345678000100","case":"normal","channel_id":"C01ABC","message_ts":"1712345678.000100"}
-{"func":"permalink_path","out":"","case":"null-channel","channel_id":null,"message_ts":"1712345678.000100"}
-{"func":"permalink_path","out":"","case":"empty-ts","channel_id":"C01ABC","message_ts":""}
-{"func":"str_or_empty","out":"","case":"zero","value":0}
-{"func":"str_or_empty","out":"x","case":"string","value":"x"}
-{"func":"str_or_empty","out":"5","case":"int","value":5}
-{"func":"str_or_empty","out":"","case":"null","value":null}
-{"func":"int_or_zero","out":42,"case":"plain","value":"42"}
-{"func":"int_or_zero","out":7,"case":"padded","value":" 7 "}
-{"func":"int_or_zero","out":0,"case":"junk","value":"x"}
-{"func":"int_or_zero","out":0,"case":"float-text","value":"1.5"}
-{"func":"first_truthy","out":"bee","case":"first-wins","mapping":{"a":0,"b":"bee","c":"cee"},"keys":["a","b","c"]}
-{"func":"first_truthy","out":null,"case":"all-falsy","mapping":{"a":0,"b":"","c":[]},"keys":["a","b","c"]}
-{"func":"first_truthy","out":1,"case":"missing-keys","mapping":{"z":1},"keys":["a","z"]}
+{"func":"unfurl_kwargs","out":{"unfurl_links":true,"unfurl_media":false},"out":{"unfurl_links":true,"unfurl_media":false},"case":"both-bools","extra":{"unfurl_links":true,"unfurl_media":false}}
+{"func":"unfurl_kwargs","out":{"unfurl_links":true,"unfurl_media":false},"out":{"unfurl_links":true,"unfurl_media":false},"case":"string-forms","extra":{"unfurl_links":" TRUE ","unfurl_media":"no"}}
+{"func":"unfurl_kwargs","out":{},"out":{},"case":"junk-and-number","extra":{"unfurl_links":"maybe","unfurl_media":1}}
+{"func":"unfurl_kwargs","out":{},"out":{},"case":"falsy-extra","extra":null}
+{"func":"unfurl_kwargs","out":{},"out":{},"case":"empty-extra","extra":{}}
+{"func":"is_table_row","out":true,"out":true,"case":"pipes","line":"  | a | b |  "}
+{"func":"is_table_row","out":false,"out":false,"case":"no-pipe","line":"hello world"}
+{"func":"is_table_row","out":false,"out":false,"case":"blank","line":"   "}
+{"func":"disp_width","out":5,"out":5,"case":"ascii","s":"hello"}
+{"func":"disp_width","out":6,"out":6,"case":"cjk","s":"日本語"}
+{"func":"disp_width","out":4,"out":4,"case":"emoji","s":"🚀ok"}
+{"func":"disp_width","out":0,"out":0,"case":"empty","s":""}
+{"func":"pad","out":"表   ","out":"表   ","case":"wide-cell","cell":"表","width":5}
+{"func":"pad","out":"表","out":"表","case":"already-wide","cell":"表","width":1}
+{"func":"pad","out":"ab  ","out":"ab  ","case":"ascii","cell":"ab","width":4}
+{"func":"split_table_row","out":["a","b"],"out":["a","b"],"case":"outer-pipes","line":"| a | b |"}
+{"func":"split_table_row","out":["x","y","z"],"out":["x","y","z"],"case":"bare","line":"x|y|z"}
+{"func":"split_table_row","out":[""],"out":[""],"case":"single-pipe","line":"|"}
+{"func":"align_table","out":["| name   | qty |","| ------ | --- |","| a      | 12  |","| longer | 3   |"],"out":["| name   | qty |","| ------ | --- |","| a      | 12  |","| longer | 3   |"],"case":"two-cols","rows":["| name | qty |","| --- | --- |","| a | 12 |","| longer | 3 |"]}
+{"func":"align_table","out":["| h1  | h2  | h3  |","| --- | --- | --- |","| 1   | 2   |     |"],"out":["| h1  | h2  | h3  |","| --- | --- | --- |","| 1   | 2   |     |"],"case":"short-rows","rows":["h1 | h2 | h3","--- | --- | ---","1 | 2"]}
+{"func":"align_table","out":["only"],"out":["only"],"case":"single-row","rows":["only"]}
+{"func":"wrap_markdown_tables","out":"before\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```\nafter","out":"before\n```\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n```\nafter","case":"inline-table","text":"before\n| a | b |\n| --- | --- |\n| 1 | 2 |\nafter"}
+{"func":"wrap_markdown_tables","out":"```\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```","out":"```\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```","case":"already-fenced","text":"```\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```"}
+{"func":"wrap_markdown_tables","out":"just | text","out":"just | text","case":"no-table","text":"just | text"}
+{"func":"wrap_markdown_tables","out":"","out":"","case":"empty","text":""}
+{"func":"permalink_path","out":"archives/C01ABC/p1712345678000100","out":"archives/C01ABC/p1712345678000100","case":"normal","channel_id":"C01ABC","message_ts":"1712345678.000100"}
+{"func":"permalink_path","out":"","out":"","case":"null-channel","channel_id":null,"message_ts":"1712345678.000100"}
+{"func":"permalink_path","out":"","out":"","case":"empty-ts","channel_id":"C01ABC","message_ts":""}
+{"func":"str_or_empty","out":"","out":"","case":"zero","value":0}
+{"func":"str_or_empty","out":"x","out":"x","case":"string","value":"x"}
+{"func":"str_or_empty","out":"5","out":"5","case":"int","value":5}
+{"func":"str_or_empty","out":"","out":"","case":"null","value":null}
+{"func":"int_or_zero","out":42,"out":42,"case":"plain","value":"42"}
+{"func":"int_or_zero","out":7,"out":7,"case":"padded","value":" 7 "}
+{"func":"int_or_zero","out":0,"out":0,"case":"junk","value":"x"}
+{"func":"int_or_zero","out":0,"out":0,"case":"float-text","value":"1.5"}
+{"func":"first_truthy","out":"bee","out":"bee","case":"first-wins","mapping":{"a":0,"b":"bee","c":"cee"},"keys":["a","b","c"]}
+{"func":"first_truthy","out":null,"out":null,"case":"all-falsy","mapping":{"a":0,"b":"","c":[]},"keys":["a","b","c"]}
+{"func":"first_truthy","out":1,"out":1,"case":"missing-keys","mapping":{"z":1},"keys":["a","z"]}

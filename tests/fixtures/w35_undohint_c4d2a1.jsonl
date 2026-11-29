@@ -1,30 +1,30 @@
-{"func":"epoch","case":"bool-true","value":true}
-{"func":"epoch","case":"bool-false","value":false}
-{"func":"epoch","case":"zero","value":0}
-{"func":"epoch","case":"negative","value":-5}
-{"func":"epoch","case":"float","value":1730000000.5}
-{"func":"epoch","case":"null-value","value":null}
-{"func":"epoch","case":"array","value":[1,2]}
-{"func":"epoch","case":"empty-string","value":""}
-{"func":"epoch","case":"blank-string","value":"   "}
-{"func":"epoch","case":"date-only","value":"2024-05-06"}
-{"func":"epoch","case":"naive-datetime","value":"2024-05-06T07:08:09"}
-{"func":"epoch","case":"aware-zulu","value":"2024-05-06T07:08:09Z"}
-{"func":"epoch","case":"aware-offset","value":"2024-05-06T07:08:09+02:00"}
-{"func":"epoch","case":"aware-negative","value":"2024-05-06T07:08:09-05:30"}
-{"func":"epoch","case":"fractional","value":"2024-05-06T07:08:09.25+00:00"}
-{"func":"epoch","case":"padded","value":"  2024-05-06T07:08:09Z  "}
-{"func":"epoch","case":"leap-day","value":"2024-02-29T00:00:00Z"}
-{"func":"epoch","case":"not-leap","value":"2023-02-29T00:00:00Z"}
-{"func":"epoch","case":"month-13","value":"2024-13-01T00:00:00Z"}
-{"func":"epoch","case":"hour-24","value":"2024-05-06T24:00:00Z"}
-{"func":"epoch","case":"junk","value":"yesterday"}
-{"func":"epoch","case":"trailing-junk","value":"2024-05-06T07:08:09Zjunk"}
-{"func":"epoch","case":"space-separator","value":"2024-05-06 07:08:09Z"}
-{"func":"named_files","case":"empty","files":[]}
-{"func":"named_files","case":"one","files":["a.py"]}
-{"func":"named_files","case":"exactly-eight","files":["a","b","c","d","e","f","g","h"]}
-{"func":"named_files","case":"nine","files":["a","b","c","d","e","f","g","h","i"]}
-{"func":"named_files","case":"eleven","files":["1","2","3","4","5","6","7","8","9","10","11"]}
-{"func":"named_files","case":"non-string","files":["a",7]}
-{"func":"named_files","case":"not-a-list","files":"a.py"}
+{"func":"epoch","case":"bool-true","out":null,"value":true,"files":null}
+{"func":"epoch","case":"bool-false","out":null,"value":false,"files":null}
+{"func":"epoch","case":"zero","out":null,"value":0,"files":null}
+{"func":"epoch","case":"negative","out":null,"value":-5,"files":null}
+{"func":"epoch","case":"float","out":1730000000.5,"value":1730000000.5,"files":null}
+{"func":"epoch","case":"null-value","out":null,"value":null,"files":null}
+{"func":"epoch","case":"array","out":null,"value":[1,2],"files":null}
+{"func":"epoch","case":"empty-string","out":null,"value":"","files":null}
+{"func":"epoch","case":"blank-string","out":null,"value":"   ","files":null}
+{"func":"epoch","case":"date-only","out":1714968000,"value":"2024-05-06","files":null}
+{"func":"epoch","case":"naive-datetime","out":1714993689,"value":"2024-05-06T07:08:09","files":null}
+{"func":"epoch","case":"aware-zulu","out":1714979289,"value":"2024-05-06T07:08:09Z","files":null}
+{"func":"epoch","case":"aware-offset","out":1714972089,"value":"2024-05-06T07:08:09+02:00","files":null}
+{"func":"epoch","case":"aware-negative","out":1714999089,"value":"2024-05-06T07:08:09-05:30","files":null}
+{"func":"epoch","case":"fractional","out":1714979289.25,"value":"2024-05-06T07:08:09.25+00:00","files":null}
+{"func":"epoch","case":"padded","out":1714979289,"value":"  2024-05-06T07:08:09Z  ","files":null}
+{"func":"epoch","case":"leap-day","out":1709164800,"value":"2024-02-29T00:00:00Z","files":null}
+{"func":"epoch","case":"not-leap","out":null,"value":"2023-02-29T00:00:00Z","files":null}
+{"func":"epoch","case":"month-13","out":null,"value":"2024-13-01T00:00:00Z","files":null}
+{"func":"epoch","case":"hour-24","out":1715040000,"value":"2024-05-06T24:00:00Z","files":null}
+{"func":"epoch","case":"junk","out":null,"value":"yesterday","files":null}
+{"func":"epoch","case":"trailing-junk","out":null,"value":"2024-05-06T07:08:09Zjunk","files":null}
+{"func":"epoch","case":"space-separator","out":1714979289,"value":"2024-05-06 07:08:09Z","files":null}
+{"func":"named_files","case":"empty","out":{"named":"","more":0},"value":null,"files":[]}
+{"func":"named_files","case":"one","out":{"named":"a.py","more":0},"value":null,"files":["a.py"]}
+{"func":"named_files","case":"exactly-eight","out":{"named":"a, b, c, d, e, f, g, h","more":0},"value":null,"files":["a","b","c","d","e","f","g","h"]}
+{"func":"named_files","case":"nine","out":{"named":"a, b, c, d, e, f, g, h","more":1},"value":null,"files":["a","b","c","d","e","f","g","h","i"]}
+{"func":"named_files","case":"eleven","out":{"named":"1, 2, 3, 4, 5, 6, 7, 8","more":3},"value":null,"files":["1","2","3","4","5","6","7","8","9","10","11"]}
+{"func":"named_files","case":"non-string","out":null,"value":null,"files":["a",7]}
+{"func":"named_files","case":"not-a-list","out":null,"value":null,"files":"a.py"}

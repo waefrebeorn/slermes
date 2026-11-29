@@ -1,16 +1,16 @@
-{"func":"valid","case":1,"id":"exec-123"}
-{"func":"valid","case":2,"id":"  exec-456  "}
-{"func":"valid","case":3,"id":"a/b"}
-{"func":"valid","case":4,"id":".."}
-{"func":"valid","case":5,"id":""}
-{"func":"marker","case":6,"id":"exec-789"}
-{"func":"marker","case":7,"id":"bad\\id"}
-{"func":"cancel_reason","case":8,"reason":"operator asked"}
-{"func":"cancel_reason","case":9,"reason":""}
-{"func":"cancel_reason","case":10}
-{"func":"cancel_run_none","case":11}
-{"func":"cancel_run","case":12,"record":{"id":"exec-1","status":"running","pid":4242},"reason":"operator"}
-{"func":"combined_is_set","case":13,"events":[]}
-{"func":"combined_is_set","case":14,"events":[{"set":false,"reason":"a"},{"set":true,"reason":"operator"}]}
-{"func":"combined_reason","case":15,"events":[{"set":false,"reason":"a"},{"set":true,"reason":"operator"}]}
-{"func":"combined_reason","case":16,"events":[]}
+{"func":"valid","out":true,"case":1,"id":"exec-123"}
+{"func":"valid","out":true,"case":2,"id":"  exec-456  "}
+{"func":"valid","out":false,"case":3,"id":"a/b"}
+{"func":"valid","out":false,"case":4,"id":".."}
+{"func":"valid","out":false,"case":5,"id":""}
+{"func":"marker","out":"exec-789.cancel","case":6,"id":"exec-789"}
+{"func":"marker","out":null,"case":7,"id":"bad\\id"}
+{"func":"cancel_reason","out":"operator asked","case":8,"reason":"operator asked"}
+{"func":"cancel_reason","out":"cron fire ownership was lost","case":9,"reason":""}
+{"func":"cancel_reason","out":"cron fire ownership was lost","case":10}
+{"func":"cancel_run_none","out":{"success":true,"cancelled":false,"execution_id":null,"detail":"No run of this job is in flight — nothing to cancel."},"case":11}
+{"func":"cancel_run","out":{"success":true,"cancelled":true,"execution_id":"exec-1","status":"running","pid":4242,"detail":"Cancel requested; the run stops at its next cancel check."},"case":12,"record":{"id":"exec-1","status":"running","pid":4242},"reason":"operator"}
+{"func":"combined_is_set","out":false,"case":13,"events":[]}
+{"func":"combined_is_set","out":true,"case":14,"events":[{"set":false,"reason":"a"},{"set":true,"reason":"operator"}]}
+{"func":"combined_reason","out":"operator","case":15,"events":[{"set":false,"reason":"a"},{"set":true,"reason":"operator"}]}
+{"func":"combined_reason","out":null,"case":16,"events":[]}

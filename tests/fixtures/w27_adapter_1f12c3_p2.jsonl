@@ -1,26 +1,26 @@
-{"func":"tracker_contains","out":true,"case":"hit","ids":["1","2","3"],"message_id":"2"}
-{"func":"tracker_contains","out":false,"case":"miss","ids":["1"],"message_id":"2"}
-{"func":"tracker_contains","out":true,"case":"falsy-null","ids":["","x"],"message_id":null}
-{"func":"tracker_contains","out":true,"case":"type-mismatch","ids":["5"],"message_id":5}
-{"func":"dave_downgraded","out":true,"case":"downgraded","creds":[null,null,null,true]}
-{"func":"dave_downgraded","out":false,"case":"full","creds":["k",0,"s",false]}
-{"func":"dave_downgraded","out":false,"case":"falsy-zero","creds":["k",0,"s",0]}
-{"func":"config_value","out":"v","case":"extra-wins","extra":{"key":"v"},"key":"key","default":"d"}
-{"func":"config_value","out":"E","case":"env-fallback","extra":{},"key":"key","default":"d","env_key":"SLERMES_GATE","env":"E"}
-{"func":"config_value","out":"d","case":"falsy-empty-extra","extra":{"key":""},"key":"key","default":"d"}
-{"func":"config_value","out":0,"case":"zero-is-a-value","extra":{"key":0},"key":"key","default":"d"}
-{"func":"config_value","out":"d","case":"absent","extra":{},"key":"key","default":"d"}
-{"func":"finite_positive_config_float","out":15,"case":"normal","extra":{"k":"15"},"key":"k","default":1}
-{"func":"finite_positive_config_float","out":0,"case":"boundary-zero","extra":{"k":0},"key":"k","default":1}
-{"func":"finite_positive_config_float","out":0,"case":"nan","extra":{"k":"nan"},"key":"k","default":1}
-{"func":"finite_positive_config_float","out":0,"case":"negative","extra":{"k":-2.5},"key":"k","default":1}
-{"func":"finite_positive_config_float","out":0,"case":"bool-rejected","extra":{"k":true},"key":"k","default":1}
-{"func":"finite_positive_config_float","out":15,"case":"default-path","extra":{},"key":"k","default":15}
-{"func":"config_int","out":7,"case":"normal","extra":{"k":"7"},"key":"k","default":2}
-{"func":"config_int","out":0,"case":"fractional-disabled","extra":{"k":2.5},"key":"k","default":2}
-{"func":"config_int","out":0,"case":"boundary-zero","extra":{"k":"0"},"key":"k","default":2}
-{"func":"config_int","out":0,"case":"junk","extra":{"k":"15s"},"key":"k","default":2}
-{"func":"config_int","out":9,"case":"env-int","extra":{},"key":"k","default":2,"env_key":"SLERMES_GATE","env":"9"}
-{"func":"format_tool_preview","out":"[docs](<https://x.y/a%20b>)","case":"link","preview":{"text":"docs","url":"https://x.y/a b"}}
-{"func":"format_tool_preview","out":"plain text","case":"no-url","preview":{"text":"plain text","url":null}}
-{"func":"format_tool_preview","out":"","case":"falsy-empty","preview":{"text":"","url":""}}
+{"func":"tracker_contains","out":true,"out":true,"case":"hit","ids":["1","2","3"],"message_id":"2"}
+{"func":"tracker_contains","out":false,"out":false,"case":"miss","ids":["1"],"message_id":"2"}
+{"func":"tracker_contains","out":true,"out":true,"case":"falsy-null","ids":["","x"],"message_id":null}
+{"func":"tracker_contains","out":true,"out":true,"case":"type-mismatch","ids":["5"],"message_id":5}
+{"func":"dave_downgraded","out":true,"out":true,"case":"downgraded","creds":[null,null,null,true]}
+{"func":"dave_downgraded","out":false,"out":false,"case":"full","creds":["k",0,"s",false]}
+{"func":"dave_downgraded","out":false,"out":false,"case":"falsy-zero","creds":["k",0,"s",0]}
+{"func":"config_value","out":"v","out":"v","case":"extra-wins","extra":{"key":"v"},"key":"key","default":"d"}
+{"func":"config_value","out":"E","out":"E","case":"env-fallback","extra":{},"key":"key","default":"d","env_key":"SLERMES_GATE","env":"E"}
+{"func":"config_value","out":"d","out":"d","case":"falsy-empty-extra","extra":{"key":""},"key":"key","default":"d"}
+{"func":"config_value","out":0,"out":0,"case":"zero-is-a-value","extra":{"key":0},"key":"key","default":"d"}
+{"func":"config_value","out":"d","out":"d","case":"absent","extra":{},"key":"key","default":"d"}
+{"func":"finite_positive_config_float","out":15,"out":15,"case":"normal","extra":{"k":"15"},"key":"k","default":1}
+{"func":"finite_positive_config_float","out":0,"out":0,"case":"boundary-zero","extra":{"k":0},"key":"k","default":1}
+{"func":"finite_positive_config_float","out":0,"out":0,"case":"nan","extra":{"k":"nan"},"key":"k","default":1}
+{"func":"finite_positive_config_float","out":0,"out":0,"case":"negative","extra":{"k":-2.5},"key":"k","default":1}
+{"func":"finite_positive_config_float","out":0,"out":0,"case":"bool-rejected","extra":{"k":true},"key":"k","default":1}
+{"func":"finite_positive_config_float","out":15,"out":15,"case":"default-path","extra":{},"key":"k","default":15}
+{"func":"config_int","out":7,"out":7,"case":"normal","extra":{"k":"7"},"key":"k","default":2}
+{"func":"config_int","out":0,"out":0,"case":"fractional-disabled","extra":{"k":2.5},"key":"k","default":2}
+{"func":"config_int","out":0,"out":0,"case":"boundary-zero","extra":{"k":"0"},"key":"k","default":2}
+{"func":"config_int","out":0,"out":0,"case":"junk","extra":{"k":"15s"},"key":"k","default":2}
+{"func":"config_int","out":9,"out":9,"case":"env-int","extra":{},"key":"k","default":2,"env_key":"SLERMES_GATE","env":"9"}
+{"func":"format_tool_preview","out":"[docs](<https://x.y/a%20b>)","out":"[docs](<https://x.y/a%20b>)","case":"link","preview":{"text":"docs","url":"https://x.y/a b"}}
+{"func":"format_tool_preview","out":"plain text","out":"plain text","case":"no-url","preview":{"text":"plain text","url":null}}
+{"func":"format_tool_preview","out":"","out":"","case":"falsy-empty","preview":{"text":"","url":""}}

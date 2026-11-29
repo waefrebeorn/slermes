@@ -1,12 +1,12 @@
-{"func":"strip","case":"UNC extended prefix","path":"\\\\?\\UNC\\server\\share\\x"}
-{"func":"strip","case":"drive extended prefix","path":"\\\\?\\C:\\foo\\bar"}
-{"func":"strip","case":"normal drive path unchanged","path":"C:\\normal\\path"}
-{"func":"strip","case":"plain unc unchanged","path":"\\\\server\\share"}
-{"func":"strip","case":"plain relative unchanged","path":"plain"}
-{"func":"strip","case":"empty after prefix","path":"\\\\?\\"}
-{"func":"remedy","case":"windows icacls remedy","path":"/home/u/.hermes","windows":true}
-{"func":"remedy","case":"posix chown remedy","path":"/home/u/.hermes","windows":false}
-{"func":"remedy","case":"windows drive path","path":"C:\\Users\\u\\.hermes","windows":true}
-{"func":"remedy","case":"posix drive path","path":"C:\\Users\\u\\.hermes","windows":false}
-{"func":"remedy","case":"empty path windows","path":"","windows":true}
-{"func":"constants","case":"module win32 constants"}
+{"func":"strip","out":"\\\\server\\share\\x","case":"UNC extended prefix","path":"\\\\?\\UNC\\server\\share\\x"}
+{"func":"strip","out":"C:\\foo\\bar","case":"drive extended prefix","path":"\\\\?\\C:\\foo\\bar"}
+{"func":"strip","out":"C:\\normal\\path","case":"normal drive path unchanged","path":"C:\\normal\\path"}
+{"func":"strip","out":"\\\\server\\share","case":"plain unc unchanged","path":"\\\\server\\share"}
+{"func":"strip","out":"plain","case":"plain relative unchanged","path":"plain"}
+{"func":"strip","out":"","case":"empty after prefix","path":"\\\\?\\"}
+{"func":"remedy","out":"from an elevated prompt run: icacls \"/home/u/.hermes\" /reset /t","case":"windows icacls remedy","path":"/home/u/.hermes","windows":true}
+{"func":"remedy","out":"run: sudo chown -R \"$(id -un)\" \"/home/u/.hermes\"","case":"posix chown remedy","path":"/home/u/.hermes","windows":false}
+{"func":"remedy","out":"from an elevated prompt run: icacls \"C:\\Users\\u\\.hermes\" /reset /t","case":"windows drive path","path":"C:\\Users\\u\\.hermes","windows":true}
+{"func":"remedy","out":"run: sudo chown -R \"$(id -un)\" \"C:\\Users\\u\\.hermes\"","case":"posix drive path","path":"C:\\Users\\u\\.hermes","windows":false}
+{"func":"remedy","out":"from an elevated prompt run: icacls \"\" /reset /t","case":"empty path windows","path":"","windows":true}
+{"func":"constants","out":{"TOKEN_ELEVATION_TYPE_DEFAULT":1,"FILE_ATTRIBUTE_DIRECTORY":16,"FILE_ATTRIBUTE_REPARSE_POINT":1024},"case":"module win32 constants"}

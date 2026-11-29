@@ -1,10 +1,10 @@
-{"func":"doc"}
-{"func":"doc","pad":null}
-{"func":"names"}
-{"func":"names","pad":"z"}
-{"func":"has_symbol","name":"main"}
-{"func":"has_symbol","name":"__doc__"}
-{"func":"has_symbol","name":"entry"}
-{"func":"has_symbol","name":""}
-{"func":"main_calls"}
-{"func":"main_calls","pad":true}
+{"func":"doc","out":"Allow running the ACP adapter as ``python -m acp_adapter``."}
+{"func":"doc","out":"Allow running the ACP adapter as ``python -m acp_adapter``.","pad":null}
+{"func":"names","out":["main"]}
+{"func":"names","out":["main"],"pad":"z"}
+{"func":"has_symbol","out":true,"name":"main"}
+{"func":"has_symbol","out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"name":"entry"}
+{"func":"has_symbol","out":false,"name":""}
+{"func":"main_calls","out":1}
+{"func":"main_calls","out":1,"pad":true}

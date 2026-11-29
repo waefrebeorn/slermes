@@ -1,15 +1,15 @@
-{"func":"kanban_config","case":1,"cfg":{"kanban":{"default_assignee":"bot","max_spawn":2},"other":1}}
-{"func":"kanban_config","case":2,"cfg":{"other":1}}
-{"func":"kanban_config","case":3,"cfg":{}}
-{"func":"kanban_config","case":4,"cfg":null}
-{"func":"kanban_config","case":5,"cfg":{"kanban":null}}
-{"func":"kanban_config","case":6,"cfg":{"kanban":[]}}
-{"func":"kanban_config","case":7,"cfg":{"kanban":{"x":1}}}
-{"func":"daemon_deprecated","case":8,"force":false}
-{"func":"daemon_deprecated","case":9,"force":0}
-{"func":"daemon_deprecated","case":10,"force":null}
-{"func":"daemon_deprecated","case":11}
-{"func":"gc_retention_error","case":12,"event_days":-1,"log_days":30}
-{"func":"gc_retention_error","case":13,"event_days":30,"log_days":-5}
-{"func":"gc_retention_error","case":14,"event_days":-2,"log_days":-3}
-{"func":"gc_retention_error","case":15,"event_days":0,"log_days":-1}
+{"func":"kanban_config","out":{"default_assignee":"bot","max_spawn":2},"case":1,"cfg":{"kanban":{"default_assignee":"bot","max_spawn":2},"other":1}}
+{"func":"kanban_config","out":{},"case":2,"cfg":{"other":1}}
+{"func":"kanban_config","out":{},"case":3,"cfg":{}}
+{"func":"kanban_config","out":{},"case":4,"cfg":null}
+{"func":"kanban_config","out":{},"case":5,"cfg":{"kanban":null}}
+{"func":"kanban_config","out":{},"case":6,"cfg":{"kanban":[]}}
+{"func":"kanban_config","out":{"x":1},"case":7,"cfg":{"kanban":{"x":1}}}
+{"func":"daemon_deprecated","out":{"code":2,"message":"hermes kanban daemon: DEPRECATED — the dispatcher now runs\ninside the gateway. To use kanban:\n\n    hermes gateway start       # starts the gateway + embedded dispatcher\n\nReady tasks will be picked up on the next dispatcher tick\n(default: every 60 seconds). Configure via config.yaml:\n\n    kanban:\n      dispatch_in_gateway: true      # default\n      dispatch_interval_seconds: 60\n      failure_limit: 2              # consecutive non-success attempts before auto-block\n\nRunning both the gateway AND this standalone daemon will\nrace for claims. If you truly need the old standalone\ndaemon (no gateway available), rerun with --force."},"case":8,"force":false}
+{"func":"daemon_deprecated","out":{"code":2,"message":"hermes kanban daemon: DEPRECATED — the dispatcher now runs\ninside the gateway. To use kanban:\n\n    hermes gateway start       # starts the gateway + embedded dispatcher\n\nReady tasks will be picked up on the next dispatcher tick\n(default: every 60 seconds). Configure via config.yaml:\n\n    kanban:\n      dispatch_in_gateway: true      # default\n      dispatch_interval_seconds: 60\n      failure_limit: 2              # consecutive non-success attempts before auto-block\n\nRunning both the gateway AND this standalone daemon will\nrace for claims. If you truly need the old standalone\ndaemon (no gateway available), rerun with --force."},"case":9,"force":0}
+{"func":"daemon_deprecated","out":{"code":2,"message":"hermes kanban daemon: DEPRECATED — the dispatcher now runs\ninside the gateway. To use kanban:\n\n    hermes gateway start       # starts the gateway + embedded dispatcher\n\nReady tasks will be picked up on the next dispatcher tick\n(default: every 60 seconds). Configure via config.yaml:\n\n    kanban:\n      dispatch_in_gateway: true      # default\n      dispatch_interval_seconds: 60\n      failure_limit: 2              # consecutive non-success attempts before auto-block\n\nRunning both the gateway AND this standalone daemon will\nrace for claims. If you truly need the old standalone\ndaemon (no gateway available), rerun with --force."},"case":10,"force":null}
+{"func":"daemon_deprecated","out":{"code":2,"message":"hermes kanban daemon: DEPRECATED — the dispatcher now runs\ninside the gateway. To use kanban:\n\n    hermes gateway start       # starts the gateway + embedded dispatcher\n\nReady tasks will be picked up on the next dispatcher tick\n(default: every 60 seconds). Configure via config.yaml:\n\n    kanban:\n      dispatch_in_gateway: true      # default\n      dispatch_interval_seconds: 60\n      failure_limit: 2              # consecutive non-success attempts before auto-block\n\nRunning both the gateway AND this standalone daemon will\nrace for claims. If you truly need the old standalone\ndaemon (no gateway available), rerun with --force."},"case":11}
+{"func":"gc_retention_error","out":{"code":2,"message":"kanban gc: retention days must be >= 0 (0 disables that sweep)"},"case":12,"event_days":-1,"log_days":30}
+{"func":"gc_retention_error","out":{"code":2,"message":"kanban gc: retention days must be >= 0 (0 disables that sweep)"},"case":13,"event_days":30,"log_days":-5}
+{"func":"gc_retention_error","out":{"code":2,"message":"kanban gc: retention days must be >= 0 (0 disables that sweep)"},"case":14,"event_days":-2,"log_days":-3}
+{"func":"gc_retention_error","out":{"code":2,"message":"kanban gc: retention days must be >= 0 (0 disables that sweep)"},"case":15,"event_days":0,"log_days":-1}

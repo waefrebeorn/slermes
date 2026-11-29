@@ -1,94 +1,94 @@
-{"func": "recency", "in": {"s": {"last_active": 100}, "seams": {}}}
-{"func": "recency", "in": {"s": {"started_at": 200}, "seams": {}}}
-{"func": "recency", "in": {"s": {"last_active": 0, "started_at": 300}, "seams": {}}}
-{"func": "recency", "in": {"s": {}, "seams": {}}}
-{"func": "recency", "in": {"s": {"last_active": null, "started_at": "recent"}, "seams": {}}}
-{"func": "recency", "in": {"s": {"last_active": "la", "started_at": 5}, "seams": {}}}
-{"func": "recency", "in": {"s": {"last_active": [], "started_at": 9}, "seams": {}}}
-{"func": "recency", "in": {"s": {"last_active": false, "started_at": 7}, "seams": {}}}
-{"func": "csv_list", "in": {"value": "a,b,c", "seams": {}}}
-{"func": "csv_list", "in": {"value": " a , b ,, c ", "seams": {}}}
-{"func": "csv_list", "in": {"value": "", "seams": {}}}
-{"func": "csv_list", "in": {"value": null, "seams": {}}}
-{"func": "csv_list", "in": {"value": "  ", "seams": {}}}
-{"func": "csv_list", "in": {"value": "one", "seams": {}}}
-{"func": "csv_list", "in": {"value": "x,,y,", "seams": {}}}
-{"func": "csv_list", "in": {"value": 0, "seams": {}}}
-{"func": "csv_list", "in": {"value": " a\tb , c\n", "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {"recents": [{"id": 1}]}, "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {"cron": {}, "messaging": []}, "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {}, "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {"messaging": [1]}, "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {"recents": null, "cron": 0, "messaging": false}, "seams": {}}}
-{"func": "slice_has_rows", "in": {"slices": {"recents": 0, "cron": "x"}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": [], "extra": {}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": [{"profile": "p", "error": "e"}], "extra": {}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": [{"profile": "p"}], "extra": {"hint": "h"}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": [], "extra": {"failed": false, "extra_key": 1}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": null, "extra": {}, "seams": {}}}
-{"func": "failed_load_slice", "in": {"errors": [{"profile": "p", "error": "e"}], "extra": {"hint": "h2", "sessions": null}, "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [], "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [{"profile": "p", "error": "e"}], "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [{"profile": "", "error": "e"}, {"profile": "q"}], "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [{"error": "x"}], "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [{"profile": "p", "error": null}], "seams": {}}}
-{"func": "profiles_failed", "in": {"errors": [{"profile": "p", "error": "a"}, {"profile": "p", "error": "b"}], "seams": {}}}
-{"func": "no_store_file", "in": {"name": "p", "errors": [], "seams": {}}}
-{"func": "no_store_file", "in": {"name": "p", "errors": [{"profile": "x", "error": "y"}], "seams": {}}}
-{"func": "no_store_file", "in": {"name": "p", "errors": null, "seams": {}}}
-{"func": "no_store_file", "in": {"name": "", "errors": [], "seams": {}}}
-{"func": "no_store_file", "in": {"name": "default", "errors": [{"profile": "a", "error": "b"}, {"profile": "c", "error": "d"}], "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [], "name": "default", "now": 100, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 1}], "name": "default", "now": 100, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 1, "last_active": 90, "ended_at": null, "archived": 1, "pinned": 0}], "name": "p", "now": 100, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 2, "started_at": 10, "ended_at": "2020"}], "name": "p", "now": 1000, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 3, "last_active": 50, "ended_at": null}], "name": "p", "now": 400, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 4, "archived": 0, "pinned": true}], "name": "default", "now": 10, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 5, "ended_at": null}], "name": "x", "now": 5, "seams": {}}}
-{"func": "tag_rows", "in": {"rows": [{"id": 6, "last_active": 290, "pinned": 1}, {"id": 7, "started_at": 1, "archived": "yes"}], "name": "default", "now": 300, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0, "pinned": false}, {"id": 1, "pinned": false}, {"id": 2, "pinned": false}, {"id": 3, "pinned": true}, {"id": 4, "pinned": true}], "offset": 0, "cap": 2, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0, "pinned": false}, {"id": 1, "pinned": false}, {"id": 2, "pinned": false}, {"id": 3, "pinned": true}, {"id": 4, "pinned": true}], "offset": 1, "cap": 2, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0, "pinned": false}, {"id": 1, "pinned": false}, {"id": 2, "pinned": false}, {"id": 3, "pinned": true}, {"id": 4, "pinned": true}], "offset": 2, "cap": 10, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0, "pinned": false}, {"id": 1, "pinned": false}, {"id": 2, "pinned": false}, {"id": 3, "pinned": true}, {"id": 4, "pinned": true}], "offset": 5, "cap": 2, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0, "pinned": true}, {"id": 1, "pinned": false}], "offset": 0, "cap": 0, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [], "offset": 0, "cap": 3, "seams": {}}}
-{"func": "pinned_window", "in": {"rows": [{"id": 0}, {"id": 1, "pinned": 1}], "offset": 0, "cap": 1, "seams": {}}}
-{"func": "linux_terminal_commands", "in": {"command": "hermes setup", "seams": {}}}
-{"func": "linux_terminal_commands", "in": {"command": "", "seams": {}}}
-{"func": "linux_terminal_commands", "in": {"command": "a'b", "seams": {}}}
-{"func": "linux_terminal_commands", "in": {"command": "x; echo hi", "seams": {}}}
-{"func": "linux_terminal_commands", "in": {"command": "default setup", "seams": {}}}
-{"func": "profile_state_db", "in": {"home": "/h/p", "seams": {"store_location": "/db/path"}}}
-{"func": "profile_state_db", "in": {"home": "/h/p", "seams": {"store_location": null}}}
-{"func": "profile_state_db", "in": {"home": "/h/p", "seams": {"store_location": {"__raise__": "ValueError", "msg": "boom"}}}}
-{"func": "profile_state_db", "in": {"home": "/h/p", "seams": {"store_location": {"__raise__": "FileNotFoundError", "msg": "boom"}}}}
-{"func": "profile_state_db", "in": {"home": "", "seams": {"store_location": "db"}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [["p", "/h"]], "seams": {"storage_health": {"state": "corrupt"}}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [["p", "/h"]], "seams": {"storage_health": {"state": "ok"}}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [["a", "/a"], ["b", "/b"]], "seams": {"storage_health": [{"state": "corrupt"}, {"state": "ok"}]}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [["p", "/h"]], "seams": {"storage_health": {"__raise__": "OSError", "msg": "boom"}}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [], "seams": {}}}
-{"func": "corrupt_profile_stores", "in": {"targets": [["p", "/h"], ["q", "/q"]], "seams": {"storage_health": [{"state": "ok"}, {"state": "corrupt"}]}}}
-{"func": "retryable_profile_errors", "in": {"errors": [{"profile": "p", "error": "e"}, {"profile": "q", "error": "f"}], "scanned": [["p", "/h"]], "seams": {"storage_health": {"state": "corrupt"}}}}
-{"func": "retryable_profile_errors", "in": {"errors": [{"profile": "p"}, {"profile": "q"}], "scanned": [["p", "/h"]], "seams": {"storage_health": {"state": "ok"}}}}
-{"func": "retryable_profile_errors", "in": {"errors": [{"profile": "p"}, {"error": "no profile"}], "scanned": [], "seams": {}}}
-{"func": "retryable_profile_errors", "in": {"errors": [{"profile": "p"}], "scanned": [["p", "/h"]], "seams": {"storage_health": {"__raise__": "RuntimeError", "msg": "boom"}}}}
-{"func": "retryable_profile_errors", "in": {"errors": [{"profile": "p"}, {"profile": "q"}, {"profile": "r"}], "scanned": [["p", "/h"], ["r", "/r"]], "seams": {"storage_health": [{"state": "corrupt"}, {"state": "corrupt"}]}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": null, "seams": {"profile_targets": {"__arr__": [["default", "/d"], ["p", "/p"], ["q", "/q"]]}}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": "p", "seams": {"profile_targets": {"__arr__": [["default", "/d"], ["p", "/p"], ["q", "/q"]]}}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": "  p  ", "seams": {"profile_targets": {"__arr__": [["default", "/d"], ["p", "/p"], ["q", "/q"]]}}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": "", "seams": {"profile_targets": {"__arr__": [["default", "/d"], ["p", "/p"], ["q", "/q"]]}}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": "p", "seams": {"profile_targets": {"__raise__": "OSError", "msg": "boom"}}}}
-{"func": "scoped_profile_targets", "in": {"log_label": "scan", "profile": null, "seams": {"profile_targets": {"__arr__": []}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": ["x"], "default": {"d": 1}, "seams": {"fn": {"ok": 1}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": "unused", "seams": {"fn": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": ["a", "b"], "default": {"d": 1}, "seams": {"fn": {"__raise__": "ValueError", "msg": "boom"}, "log_exception": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": null, "seams": {"fn": {"__raise__": "TypeError", "msg": "boom"}, "log_exception": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": "fallback", "seams": {"fn": {"__raise__": "FileNotFoundError", "msg": "boom"}, "log_exception": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "StopIteration", "msg": "boom"}, "log_exception": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "ExceptionGroup", "msg": "boom"}, "log_exception": null}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "KeyboardInterrupt", "msg": "boom"}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "SystemExit", "msg": "boom"}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "GeneratorExit", "msg": "boom"}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": 0, "seams": {"fn": {"__raise__": "BaseExceptionGroup", "msg": "boom"}}}}
-{"func": "best_effort", "in": {"log_msg": "m", "args": [], "default": "dflt", "seams": {"fn": [{"__raise__": "ValueError", "msg": "boom"}, {"ok": 2}], "log_exception": null}}}
+{"func":"recency","in":{"s":{"last_active":100},"seams":{}},"out":{"ret":100,"trace":[]}}
+{"func":"recency","in":{"s":{"started_at":200},"seams":{}},"out":{"ret":200,"trace":[]}}
+{"func":"recency","in":{"s":{"last_active":0,"started_at":300},"seams":{}},"out":{"ret":300,"trace":[]}}
+{"func":"recency","in":{"s":{},"seams":{}},"out":{"ret":0,"trace":[]}}
+{"func":"recency","in":{"s":{"last_active":null,"started_at":"recent"},"seams":{}},"out":{"ret":"recent","trace":[]}}
+{"func":"recency","in":{"s":{"last_active":"la","started_at":5},"seams":{}},"out":{"ret":"la","trace":[]}}
+{"func":"recency","in":{"s":{"last_active":[],"started_at":9},"seams":{}},"out":{"ret":9,"trace":[]}}
+{"func":"recency","in":{"s":{"last_active":false,"started_at":7},"seams":{}},"out":{"ret":7,"trace":[]}}
+{"func":"csv_list","in":{"value":"a,b,c","seams":{}},"out":{"ret":["a","b","c"],"trace":[]}}
+{"func":"csv_list","in":{"value":" a , b ,, c ","seams":{}},"out":{"ret":["a","b","c"],"trace":[]}}
+{"func":"csv_list","in":{"value":"","seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"csv_list","in":{"value":null,"seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"csv_list","in":{"value":"  ","seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"csv_list","in":{"value":"one","seams":{}},"out":{"ret":["one"],"trace":[]}}
+{"func":"csv_list","in":{"value":"x,,y,","seams":{}},"out":{"ret":["x","y"],"trace":[]}}
+{"func":"csv_list","in":{"value":0,"seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"csv_list","in":{"value":" a\tb , c\n","seams":{}},"out":{"ret":["a\tb","c"],"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{"recents":[{"id":1}]},"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{"cron":{},"messaging":[]},"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{},"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{"messaging":[1]},"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{"recents":null,"cron":0,"messaging":false},"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"slice_has_rows","in":{"slices":{"recents":0,"cron":"x"},"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":[],"extra":{},"seams":{}},"out":{"ret":{"failed":true,"retry":true,"errors":[]},"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":[{"profile":"p","error":"e"}],"extra":{},"seams":{}},"out":{"ret":{"failed":true,"retry":true,"errors":[{"profile":"p","error":"e"}]},"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":[{"profile":"p"}],"extra":{"hint":"h"},"seams":{}},"out":{"ret":{"failed":true,"retry":true,"errors":[{"profile":"p"}],"hint":"h"},"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":[],"extra":{"failed":false,"extra_key":1},"seams":{}},"out":{"ret":{"failed":false,"retry":true,"errors":[],"extra_key":1},"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":null,"extra":{},"seams":{}},"out":{"ret":{"failed":true,"retry":true,"errors":[]},"trace":[]}}
+{"func":"failed_load_slice","in":{"errors":[{"profile":"p","error":"e"}],"extra":{"hint":"h2","sessions":null},"seams":{}},"out":{"ret":{"failed":true,"retry":true,"errors":[{"profile":"p","error":"e"}],"hint":"h2","sessions":null},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[],"seams":{}},"out":{"ret":{},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[{"profile":"p","error":"e"}],"seams":{}},"out":{"ret":{"p":{"failed":true,"retry":true,"error":"e"}},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[{"profile":"","error":"e"},{"profile":"q"}],"seams":{}},"out":{"ret":{"q":{"failed":true,"retry":true,"error":""}},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[{"error":"x"}],"seams":{}},"out":{"ret":{},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[{"profile":"p","error":null}],"seams":{}},"out":{"ret":{"p":{"failed":true,"retry":true,"error":null}},"trace":[]}}
+{"func":"profiles_failed","in":{"errors":[{"profile":"p","error":"a"},{"profile":"p","error":"b"}],"seams":{}},"out":{"ret":{"p":{"failed":true,"retry":true,"error":"b"}},"trace":[]}}
+{"func":"no_store_file","in":{"name":"p","errors":[],"seams":{}},"out":{"ret":[{"profile":"p","error":"the sidebar reads a profile's session store file, and this profile's store has no file"}],"trace":[]}}
+{"func":"no_store_file","in":{"name":"p","errors":[{"profile":"x","error":"y"}],"seams":{}},"out":{"ret":[{"profile":"x","error":"y"},{"profile":"p","error":"the sidebar reads a profile's session store file, and this profile's store has no file"}],"trace":[]}}
+{"func":"no_store_file","in":{"name":"p","errors":null,"seams":{}},"out":{"ret":null,"trace":[]}}
+{"func":"no_store_file","in":{"name":"","errors":[],"seams":{}},"out":{"ret":[{"profile":"","error":"the sidebar reads a profile's session store file, and this profile's store has no file"}],"trace":[]}}
+{"func":"no_store_file","in":{"name":"default","errors":[{"profile":"a","error":"b"},{"profile":"c","error":"d"}],"seams":{}},"out":{"ret":[{"profile":"a","error":"b"},{"profile":"c","error":"d"},{"profile":"default","error":"the sidebar reads a profile's session store file, and this profile's store has no file"}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[],"name":"default","now":100,"seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":1}],"name":"default","now":100,"seams":{}},"out":{"ret":[{"id":1,"profile":"default","is_default_profile":true,"is_active":true,"archived":false,"pinned":false}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":1,"last_active":90,"ended_at":null,"archived":1,"pinned":0}],"name":"p","now":100,"seams":{}},"out":{"ret":[{"id":1,"last_active":90,"ended_at":null,"archived":true,"pinned":false,"profile":"p","is_default_profile":false,"is_active":true}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":2,"started_at":10,"ended_at":"2020"}],"name":"p","now":1000,"seams":{}},"out":{"ret":[{"id":2,"started_at":10,"ended_at":"2020","profile":"p","is_default_profile":false,"is_active":false,"archived":false,"pinned":false}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":3,"last_active":50,"ended_at":null}],"name":"p","now":400,"seams":{}},"out":{"ret":[{"id":3,"last_active":50,"ended_at":null,"profile":"p","is_default_profile":false,"is_active":false,"archived":false,"pinned":false}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":4,"archived":0,"pinned":true}],"name":"default","now":10,"seams":{}},"out":{"ret":[{"id":4,"archived":false,"pinned":true,"profile":"default","is_default_profile":true,"is_active":true}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":5,"ended_at":null}],"name":"x","now":5,"seams":{}},"out":{"ret":[{"id":5,"ended_at":null,"profile":"x","is_default_profile":false,"is_active":true,"archived":false,"pinned":false}],"trace":[]}}
+{"func":"tag_rows","in":{"rows":[{"id":6,"last_active":290,"pinned":1},{"id":7,"started_at":1,"archived":"yes"}],"name":"default","now":300,"seams":{}},"out":{"ret":[{"id":6,"last_active":290,"pinned":true,"profile":"default","is_default_profile":true,"is_active":true,"archived":false},{"id":7,"started_at":1,"archived":true,"profile":"default","is_default_profile":true,"is_active":true,"pinned":false}],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0,"pinned":false},{"id":1,"pinned":false},{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"offset":0,"cap":2,"seams":{}},"out":{"ret":[{"id":0,"pinned":false},{"id":1,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0,"pinned":false},{"id":1,"pinned":false},{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"offset":1,"cap":2,"seams":{}},"out":{"ret":[{"id":1,"pinned":false},{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0,"pinned":false},{"id":1,"pinned":false},{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"offset":2,"cap":10,"seams":{}},"out":{"ret":[{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0,"pinned":false},{"id":1,"pinned":false},{"id":2,"pinned":false},{"id":3,"pinned":true},{"id":4,"pinned":true}],"offset":5,"cap":2,"seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0,"pinned":true},{"id":1,"pinned":false}],"offset":0,"cap":0,"seams":{}},"out":{"ret":[{"id":0,"pinned":true}],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[],"offset":0,"cap":3,"seams":{}},"out":{"ret":[],"trace":[]}}
+{"func":"pinned_window","in":{"rows":[{"id":0},{"id":1,"pinned":1}],"offset":0,"cap":1,"seams":{}},"out":{"ret":[{"id":0},{"id":1,"pinned":1}],"trace":[]}}
+{"func":"linux_terminal_commands","in":{"command":"hermes setup","seams":{}},"out":{"ret":[["x-terminal-emulator",["x-terminal-emulator","-e","sh","-lc","hermes setup"]],["gnome-terminal",["gnome-terminal","--","sh","-lc","hermes setup"]],["konsole",["konsole","-e","sh","-lc","hermes setup"]],["xfce4-terminal",["xfce4-terminal","-e","sh -lc 'hermes setup'"]],["mate-terminal",["mate-terminal","-e","sh -lc 'hermes setup'"]],["lxterminal",["lxterminal","-e","sh -lc 'hermes setup'"]],["tilix",["tilix","-e","sh","-lc","hermes setup"]],["alacritty",["alacritty","-e","sh","-lc","hermes setup"]],["kitty",["kitty","sh","-lc","hermes setup"]],["xterm",["xterm","-e","sh","-lc","hermes setup"]]],"trace":[]}}
+{"func":"linux_terminal_commands","in":{"command":"","seams":{}},"out":{"ret":[["x-terminal-emulator",["x-terminal-emulator","-e","sh","-lc",""]],["gnome-terminal",["gnome-terminal","--","sh","-lc",""]],["konsole",["konsole","-e","sh","-lc",""]],["xfce4-terminal",["xfce4-terminal","-e","sh -lc ''"]],["mate-terminal",["mate-terminal","-e","sh -lc ''"]],["lxterminal",["lxterminal","-e","sh -lc ''"]],["tilix",["tilix","-e","sh","-lc",""]],["alacritty",["alacritty","-e","sh","-lc",""]],["kitty",["kitty","sh","-lc",""]],["xterm",["xterm","-e","sh","-lc",""]]],"trace":[]}}
+{"func":"linux_terminal_commands","in":{"command":"a'b","seams":{}},"out":{"ret":[["x-terminal-emulator",["x-terminal-emulator","-e","sh","-lc","a'b"]],["gnome-terminal",["gnome-terminal","--","sh","-lc","a'b"]],["konsole",["konsole","-e","sh","-lc","a'b"]],["xfce4-terminal",["xfce4-terminal","-e","sh -lc 'a'b'"]],["mate-terminal",["mate-terminal","-e","sh -lc 'a'b'"]],["lxterminal",["lxterminal","-e","sh -lc 'a'b'"]],["tilix",["tilix","-e","sh","-lc","a'b"]],["alacritty",["alacritty","-e","sh","-lc","a'b"]],["kitty",["kitty","sh","-lc","a'b"]],["xterm",["xterm","-e","sh","-lc","a'b"]]],"trace":[]}}
+{"func":"linux_terminal_commands","in":{"command":"x; echo hi","seams":{}},"out":{"ret":[["x-terminal-emulator",["x-terminal-emulator","-e","sh","-lc","x; echo hi"]],["gnome-terminal",["gnome-terminal","--","sh","-lc","x; echo hi"]],["konsole",["konsole","-e","sh","-lc","x; echo hi"]],["xfce4-terminal",["xfce4-terminal","-e","sh -lc 'x; echo hi'"]],["mate-terminal",["mate-terminal","-e","sh -lc 'x; echo hi'"]],["lxterminal",["lxterminal","-e","sh -lc 'x; echo hi'"]],["tilix",["tilix","-e","sh","-lc","x; echo hi"]],["alacritty",["alacritty","-e","sh","-lc","x; echo hi"]],["kitty",["kitty","sh","-lc","x; echo hi"]],["xterm",["xterm","-e","sh","-lc","x; echo hi"]]],"trace":[]}}
+{"func":"linux_terminal_commands","in":{"command":"default setup","seams":{}},"out":{"ret":[["x-terminal-emulator",["x-terminal-emulator","-e","sh","-lc","default setup"]],["gnome-terminal",["gnome-terminal","--","sh","-lc","default setup"]],["konsole",["konsole","-e","sh","-lc","default setup"]],["xfce4-terminal",["xfce4-terminal","-e","sh -lc 'default setup'"]],["mate-terminal",["mate-terminal","-e","sh -lc 'default setup'"]],["lxterminal",["lxterminal","-e","sh -lc 'default setup'"]],["tilix",["tilix","-e","sh","-lc","default setup"]],["alacritty",["alacritty","-e","sh","-lc","default setup"]],["kitty",["kitty","sh","-lc","default setup"]],["xterm",["xterm","-e","sh","-lc","default setup"]]],"trace":[]}}
+{"func":"profile_state_db","in":{"home":"/h/p","seams":{"store_location":"/db/path"}},"out":{"ret":"/db/path","trace":[{"ev":"store_location","args":{"home":"/h/p"},"ret":"/db/path"}]}}
+{"func":"profile_state_db","in":{"home":"/h/p","seams":{"store_location":null}},"out":{"ret":null,"trace":[{"ev":"store_location","args":{"home":"/h/p"},"ret":null}]}}
+{"func":"profile_state_db","in":{"home":"/h/p","seams":{"store_location":{"__raise__":"ValueError","msg":"boom"}}},"out":{"ret":{"__raise__":"ValueError","msg":"boom"},"trace":[{"ev":"store_location","args":{"home":"/h/p"},"ret":{"__raise__":"ValueError","msg":"boom"}}]}}
+{"func":"profile_state_db","in":{"home":"/h/p","seams":{"store_location":{"__raise__":"FileNotFoundError","msg":"boom"}}},"out":{"ret":{"__raise__":"FileNotFoundError","msg":"boom"},"trace":[{"ev":"store_location","args":{"home":"/h/p"},"ret":{"__raise__":"FileNotFoundError","msg":"boom"}}]}}
+{"func":"profile_state_db","in":{"home":"","seams":{"store_location":"db"}},"out":{"ret":"db","trace":[{"ev":"store_location","args":{"home":""},"ret":"db"}]}}
+{"func":"corrupt_profile_stores","in":{"targets":[["p","/h"]],"seams":{"storage_health":{"state":"corrupt"}}},"out":{"ret":{"p":"corrupt"},"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"corrupt"}}]}}
+{"func":"corrupt_profile_stores","in":{"targets":[["p","/h"]],"seams":{"storage_health":{"state":"ok"}}},"out":{"ret":{},"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"ok"}}]}}
+{"func":"corrupt_profile_stores","in":{"targets":[["a","/a"],["b","/b"]],"seams":{"storage_health":[{"state":"corrupt"},{"state":"ok"}]}},"out":{"ret":{"a":"corrupt"},"trace":[{"ev":"storage_health","args":{"home":"/a"},"ret":{"state":"corrupt"}},{"ev":"storage_health","args":{"home":"/b"},"ret":{"state":"ok"}}]}}
+{"func":"corrupt_profile_stores","in":{"targets":[["p","/h"]],"seams":{"storage_health":{"__raise__":"OSError","msg":"boom"}}},"out":{"ret":{"__raise__":"OSError","msg":"boom"},"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"__raise__":"OSError","msg":"boom"}}]}}
+{"func":"corrupt_profile_stores","in":{"targets":[],"seams":{}},"out":{"ret":{},"trace":[]}}
+{"func":"corrupt_profile_stores","in":{"targets":[["p","/h"],["q","/q"]],"seams":{"storage_health":[{"state":"ok"},{"state":"corrupt"}]}},"out":{"ret":{"q":"corrupt"},"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"ok"}},{"ev":"storage_health","args":{"home":"/q"},"ret":{"state":"corrupt"}}]}}
+{"func":"retryable_profile_errors","in":{"errors":[{"profile":"p","error":"e"},{"profile":"q","error":"f"}],"scanned":[["p","/h"]],"seams":{"storage_health":{"state":"corrupt"}}},"out":{"ret":[{"profile":"q","error":"f"}],"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"corrupt"}}]}}
+{"func":"retryable_profile_errors","in":{"errors":[{"profile":"p"},{"profile":"q"}],"scanned":[["p","/h"]],"seams":{"storage_health":{"state":"ok"}}},"out":{"ret":[{"profile":"p"},{"profile":"q"}],"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"ok"}}]}}
+{"func":"retryable_profile_errors","in":{"errors":[{"profile":"p"},{"error":"no profile"}],"scanned":[],"seams":{}},"out":{"ret":[{"profile":"p"},{"error":"no profile"}],"trace":[]}}
+{"func":"retryable_profile_errors","in":{"errors":[{"profile":"p"}],"scanned":[["p","/h"]],"seams":{"storage_health":{"__raise__":"RuntimeError","msg":"boom"}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"boom"},"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"__raise__":"RuntimeError","msg":"boom"}}]}}
+{"func":"retryable_profile_errors","in":{"errors":[{"profile":"p"},{"profile":"q"},{"profile":"r"}],"scanned":[["p","/h"],["r","/r"]],"seams":{"storage_health":[{"state":"corrupt"},{"state":"corrupt"}]}},"out":{"ret":[{"profile":"q"}],"trace":[{"ev":"storage_health","args":{"home":"/h"},"ret":{"state":"corrupt"}},{"ev":"storage_health","args":{"home":"/r"},"ret":{"state":"corrupt"}}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":null,"seams":{"profile_targets":{"__arr__":[["default","/d"],["p","/p"],["q","/q"]]}}},"out":{"ret":[["default","/d"],["p","/p"],["q","/q"]],"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":[["default","/d"],["p","/p"],["q","/q"]]}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":"p","seams":{"profile_targets":{"__arr__":[["default","/d"],["p","/p"],["q","/q"]]}}},"out":{"ret":[["p","/p"]],"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":[["default","/d"],["p","/p"],["q","/q"]]}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":"  p  ","seams":{"profile_targets":{"__arr__":[["default","/d"],["p","/p"],["q","/q"]]}}},"out":{"ret":[["p","/p"]],"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":[["default","/d"],["p","/p"],["q","/q"]]}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":"","seams":{"profile_targets":{"__arr__":[["default","/d"],["p","/p"],["q","/q"]]}}},"out":{"ret":[["default","/d"],["p","/p"],["q","/q"]],"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":[["default","/d"],["p","/p"],["q","/q"]]}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":"p","seams":{"profile_targets":{"__raise__":"OSError","msg":"boom"}}},"out":{"ret":{"__raise__":"OSError","msg":"boom"},"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":{"__raise__":"OSError","msg":"boom"}}]}}
+{"func":"scoped_profile_targets","in":{"log_label":"scan","profile":null,"seams":{"profile_targets":{"__arr__":[]}}},"out":{"ret":[],"trace":[{"ev":"profile_targets","args":{"log_label":"scan"},"ret":[]}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":["x"],"default":{"d":1},"seams":{"fn":{"ok":1}}},"out":{"ret":{"ok":1},"trace":[{"ev":"fn","args":{},"ret":{"ok":1}}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":"unused","seams":{"fn":null}},"out":{"ret":null,"trace":[{"ev":"fn","args":{},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":["a","b"],"default":{"d":1},"seams":{"fn":{"__raise__":"ValueError","msg":"boom"},"log_exception":null}},"out":{"ret":{"d":1},"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"ValueError","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":["a","b"]},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":null,"seams":{"fn":{"__raise__":"TypeError","msg":"boom"},"log_exception":null}},"out":{"ret":null,"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"TypeError","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":[]},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":"fallback","seams":{"fn":{"__raise__":"FileNotFoundError","msg":"boom"},"log_exception":null}},"out":{"ret":"fallback","trace":[{"ev":"fn","args":{},"ret":{"__raise__":"FileNotFoundError","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":[]},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"StopIteration","msg":"boom"},"log_exception":null}},"out":{"ret":0,"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"StopIteration","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":[]},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"ExceptionGroup","msg":"boom"},"log_exception":null}},"out":{"ret":0,"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"ExceptionGroup","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":[]},"ret":null}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"KeyboardInterrupt","msg":"boom"}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":"boom"},"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"KeyboardInterrupt","msg":"boom"}}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"SystemExit","msg":"boom"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"boom"},"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"SystemExit","msg":"boom"}}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"GeneratorExit","msg":"boom"}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"boom"},"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"GeneratorExit","msg":"boom"}}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":0,"seams":{"fn":{"__raise__":"BaseExceptionGroup","msg":"boom"}}},"out":{"ret":{"__raise__":"BaseExceptionGroup","msg":"boom"},"trace":[{"ev":"fn","args":{},"ret":{"__raise__":"BaseExceptionGroup","msg":"boom"}}]}}
+{"func":"best_effort","in":{"log_msg":"m","args":[],"default":"dflt","seams":{"fn":[{"__raise__":"ValueError","msg":"boom"},{"ok":2}],"log_exception":null}},"out":{"ret":"dflt","trace":[{"ev":"fn","args":{},"ret":{"__raise__":"ValueError","msg":"boom"}},{"ev":"log_exception","args":{"log_msg":"m","args":[]},"ret":null}]}}

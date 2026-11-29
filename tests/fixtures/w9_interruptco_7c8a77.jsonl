@@ -1,15 +1,15 @@
-{"case":1,"func":"interrupt_issuer","reason":null}
-{"case":2,"func":"interrupt_issuer","reason":"explicit stop requested"}
-{"case":3,"func":"interrupt_issuer","reason":"user sent a new message"}
-{"case":4,"func":"interrupt_issuer","reason":"gateway shutdown"}
-{"case":5,"func":"interrupt_issuer","reason":"  context_overflow  "}
-{"case":6,"func":"interrupt_issuer","reason":"lots   of   spaces"}
-{"case":7,"func":"interrupt_skip_wording","reason":null}
-{"case":8,"func":"interrupt_skip_wording","reason":"user interrupt"}
-{"case":9,"func":"interrupt_skip_wording","reason":"gateway_shutdown"}
-{"case":10,"func":"interrupted_during_api_call_reason","reason":"gateway shutdown"}
-{"case":11,"func":"interrupted_during_api_call_reason","reason":"user interrupt"}
-{"case":12,"func":"steer","text":""}
-{"case":13,"func":"steer","text":"   "}
-{"case":14,"func":"steer","text":"  hello world  "}
-{"case":15,"func":"steer","text":"next step"}
+{"func":"interrupt_issuer","out":null,"case":1,"reason":null}
+{"func":"interrupt_issuer","out":null,"case":2,"reason":"explicit stop requested"}
+{"func":"interrupt_issuer","out":null,"case":3,"reason":"user sent a new message"}
+{"func":"interrupt_issuer","out":"gateway_shutdown","case":4,"reason":"gateway shutdown"}
+{"func":"interrupt_issuer","out":"context_overflow","case":5,"reason":"  context_overflow  "}
+{"func":"interrupt_issuer","out":"lots___of___spaces","case":6,"reason":"lots   of   spaces"}
+{"func":"interrupt_skip_wording","out":"Turn interrupted","case":7,"reason":null}
+{"func":"interrupt_skip_wording","out":"User interrupt","case":8,"reason":"user interrupt"}
+{"func":"interrupt_skip_wording","out":"Turn aborted — gateway shutdown","case":9,"reason":"gateway_shutdown"}
+{"func":"interrupted_during_api_call_reason","out":"interrupted_during_api_call(gateway_shutdown)","case":10,"reason":"gateway shutdown"}
+{"func":"interrupted_during_api_call_reason","out":"interrupted_during_api_call","case":11,"reason":"user interrupt"}
+{"func":"steer","out":{"accepted":false,"cleaned":null},"case":12,"text":""}
+{"func":"steer","out":{"accepted":false,"cleaned":null},"case":13,"text":"   "}
+{"func":"steer","out":{"accepted":true,"cleaned":"hello world"},"case":14,"text":"  hello world  "}
+{"func":"steer","out":{"accepted":true,"cleaned":"next step"},"case":15,"text":"next step"}

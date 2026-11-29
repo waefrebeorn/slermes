@@ -1,16 +1,16 @@
-{"func": "native", "text": "C:\\foo\\bar"}
-{"func": "native", "text": "\\\\?\\C:\\foo\\bar"}
-{"func": "native", "text": "\\\\?\\UNC\\server\\share\\x"}
-{"func": "native", "text": "\\\\server\\share"}
-{"func": "native", "text": ""}
-{"func": "native", "text": "\\\\?\\"}
-{"func": "native", "text": "plain"}
-{"func": "native", "text": "C:/mixed/slash"}
-{"func": "native", "text": "x\\\\?\\C:\\not-a-prefix"}
-{"func": "native", "text": "\\\\?\\UNCx"}
-{"func": "long_form", "text": "\\\\?\\C:\\foo"}
-{"func": "long_form", "text": "\\\\?\\UNC\\server\\share\\x"}
-{"func": "long_form", "text": "\\\\?\\"}
-{"func": "long_form", "text": "\\\\?\\C:"}
-{"func": "long_form", "text": "\\\\?\\UNC\\"}
-{"func": "long_form", "text": "\\\\?\\D:\\a\\b\\c"}
+{"func":"native","out":"C:\\foo\\bar","text":"C:\\foo\\bar"}
+{"func":"native","out":"C:\\foo\\bar","text":"\\\\?\\C:\\foo\\bar"}
+{"func":"native","out":"\\\\server\\share\\x","text":"\\\\?\\UNC\\server\\share\\x"}
+{"func":"native","out":"\\\\server\\share","text":"\\\\server\\share"}
+{"func":"native","out":"","text":""}
+{"func":"native","out":"","text":"\\\\?\\"}
+{"func":"native","out":"plain","text":"plain"}
+{"func":"native","out":"C:/mixed/slash","text":"C:/mixed/slash"}
+{"func":"native","out":"x\\\\?\\C:\\not-a-prefix","text":"x\\\\?\\C:\\not-a-prefix"}
+{"func":"native","out":"UNCx","text":"\\\\?\\UNCx"}
+{"func":"long_form","out":"\\\\?\\C:\\foo","text":"\\\\?\\C:\\foo"}
+{"func":"long_form","out":"\\\\?\\UNC\\server\\share\\x","text":"\\\\?\\UNC\\server\\share\\x"}
+{"func":"long_form","out":"\\\\?\\","text":"\\\\?\\"}
+{"func":"long_form","out":"\\\\?\\C:","text":"\\\\?\\C:"}
+{"func":"long_form","out":"\\\\?\\UNC\\","text":"\\\\?\\UNC\\"}
+{"func":"long_form","out":"\\\\?\\D:\\a\\b\\c","text":"\\\\?\\D:\\a\\b\\c"}

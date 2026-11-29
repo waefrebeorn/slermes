@@ -1,13 +1,13 @@
-{"func": "suggest_from", "slugs": null}
-{"func": "suggest_from", "slugs": []}
-{"func": "suggest_from", "slugs": ["github", "slack"]}
-{"func": "suggest_from", "slugs": ["zeta", "alpha"]}
-{"func": "suggest_from", "slugs": ["b", "a", "c"]}
-{"func": "unlisted_suggestions", "args": {}, "slugs": null}
-{"func": "unlisted_suggestions", "args": {"suggest": []}, "slugs": null}
-{"func": "unlisted_suggestions", "args": {"suggest": ["github"]}, "slugs": ["github", "slack"]}
-{"func": "unlisted_suggestions", "args": {"suggest": [" GITHUB ", "ghost"]}, "slugs": ["github", "slack"]}
-{"func": "unlisted_suggestions", "args": {"suggest": ["ghost", "phantom"]}, "slugs": ["github"]}
-{"func": "unlisted_suggestions", "args": {"suggest": "github"}, "slugs": ["github"]}
-{"func": "unlisted_suggestions", "args": {"suggest": [1, null, " x "]}, "slugs": ["x"]}
-{"func": "unlisted_suggestions", "args": {"suggest": ["ghost"]}, "slugs": []}
+{"func":"suggest_from","out":"","slugs":null}
+{"func":"suggest_from","out":"","slugs":[]}
+{"func":"suggest_from","out":" Suggest only connectors from this list, by these slugs: github, slack.","slugs":["github","slack"]}
+{"func":"suggest_from","out":" Suggest only connectors from this list, by these slugs: alpha, zeta.","slugs":["zeta","alpha"]}
+{"func":"suggest_from","out":" Suggest only connectors from this list, by these slugs: a, b, c.","slugs":["b","a","c"]}
+{"func":"unlisted_suggestions","out":null,"args":{},"slugs":null}
+{"func":"unlisted_suggestions","out":null,"args":{"suggest":[]},"slugs":null}
+{"func":"unlisted_suggestions","out":null,"args":{"suggest":["github"]},"slugs":["github","slack"]}
+{"func":"unlisted_suggestions","out":"{\"error\": \"not connectors here\", \"reminder\": \"No card shown: ghost cannot be connected here. Do not mention them as connections. Suggest only connectors from this list, by these slugs: github, slack. Then call setup_beat(beat=\\\"connectors\\\", suggest=[...]) again, or without suggest when none fits.\"}","args":{"suggest":[" GITHUB ","ghost"]},"slugs":["github","slack"]}
+{"func":"unlisted_suggestions","out":"{\"error\": \"not connectors here\", \"reminder\": \"No card shown: ghost, phantom cannot be connected here. Do not mention them as connections. Suggest only connectors from this list, by these slugs: github. Then call setup_beat(beat=\\\"connectors\\\", suggest=[...]) again, or without suggest when none fits.\"}","args":{"suggest":["ghost","phantom"]},"slugs":["github"]}
+{"func":"unlisted_suggestions","out":"{\"error\": \"not connectors here\", \"reminder\": \"No card shown: g, i, t, h, u, b cannot be connected here. Do not mention them as connections. Suggest only connectors from this list, by these slugs: github. Then call setup_beat(beat=\\\"connectors\\\", suggest=[...]) again, or without suggest when none fits.\"}","args":{"suggest":"github"},"slugs":["github"]}
+{"func":"unlisted_suggestions","out":"{\"error\": \"not connectors here\", \"reminder\": \"No card shown: 1, none cannot be connected here. Do not mention them as connections. Suggest only connectors from this list, by these slugs: x. Then call setup_beat(beat=\\\"connectors\\\", suggest=[...]) again, or without suggest when none fits.\"}","args":{"suggest":[1,null," x "]},"slugs":["x"]}
+{"func":"unlisted_suggestions","out":"{\"error\": \"not connectors here\", \"reminder\": \"No card shown: ghost cannot be connected here. Do not mention them as connections. Then call setup_beat(beat=\\\"connectors\\\", suggest=[...]) again, or without suggest when none fits.\"}","args":{"suggest":["ghost"]},"slugs":[]}

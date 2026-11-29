@@ -1,27 +1,27 @@
-{"func": "steward_update_message", "steward": "desktop-app"}
-{"func": "steward_update_message", "steward": "nix"}
-{"func": "steward_update_message", "steward": "apt-termux"}
-{"func": "steward_update_message", "steward": "docker"}
-{"func": "steward_update_message", "steward": "some-new-pm"}
-{"func": "steward_uninstall_message", "steward": "docker"}
-{"func": "steward_uninstall_message", "steward": "apt-termux"}
-{"func": "steward_uninstall_message", "steward": "nix"}
-{"func": "steward_uninstall_message", "steward": "desktop-app", "platform": "win32"}
-{"func": "steward_uninstall_message", "steward": "desktop-app", "platform": "darwin"}
-{"func": "steward_uninstall_message", "steward": "desktop-app", "platform": "linux"}
-{"func": "steward_uninstall_message", "steward": "desktop-app", "platform": null}
-{"func": "steward_uninstall_message", "steward": "some-new-pm"}
-{"func": "read_install_stamp", "content": "{\"distribution\":\"docker\",\"payload\":\"bundled\"}"}
-{"func": "read_install_stamp", "content": "﻿{\"distribution\":\"nix\"}"}
-{"func": "read_install_stamp", "content": "{bad"}
-{"func": "read_install_stamp", "content": "[1,2]"}
-{"func": "read_install_stamp", "content": null}
-{"func": "sealed_steward", "has_git": true, "content": "{\"distribution\":\"docker\"}"}
-{"func": "sealed_steward", "has_git": false, "content": "{\"distribution\":\"docker\"}"}
-{"func": "sealed_steward", "has_git": false, "content": "{\"distribution\":\"\"}"}
-{"func": "sealed_steward", "has_git": false, "content": null}
-{"func": "is_bundled_payload", "content": "{\"payload\":\"bundled\"}"}
-{"func": "is_bundled_payload", "content": "{\"payload\":\"other\"}"}
-{"func": "is_bundled_payload", "content": null}
-{"func": "classify_install", "has_git": true, "content": null}
-{"func": "classify_install", "has_git": false, "content": "{\"distribution\":\"nix\"}"}
+{"func":"steward_update_message","out":"✗ This Hermes runs from inside the desktop app bundle.\n\nManage updates from within the desktop app.\nPrefer a self-managed source install? See:\n  https://hermes-agent.nousresearch.com/docs/user-guide/switching-to-source","steward":"desktop-app"}
+{"func":"steward_update_message","out":"✗ This Hermes runs from the Nix store.\n\nThe store path is immutable. Update through your flake:\n  nix flake update && rebuild your profile or system","steward":"nix"}
+{"func":"steward_update_message","out":"✗ This Hermes runs from a Termux APT package.\n\nThe package manager owns the code tree. Update with:\n  pkg upgrade hermes-agent","steward":"apt-termux"}
+{"func":"steward_update_message","out":"✗ This Hermes install is managed by docker.\n\nThe tree has no git checkout, so `hermes update` cannot update it.\nUpdate it with the tool that installed it.","steward":"docker"}
+{"func":"steward_update_message","out":"✗ This Hermes install is managed by some-new-pm.\n\nThe tree has no git checkout, so `hermes update` cannot update it.\nUpdate it with the tool that installed it.","steward":"some-new-pm"}
+{"func":"steward_uninstall_message","out":"✗ This Hermes runs from a Docker image.\n\nThere is no code to uninstall — remove the container and image:\n  docker rm <container> && docker rmi nousresearch/hermes-agent\n\nTo delete your Hermes data (chats, configuration, etc),\nrun:\n$ hermes uninstall --data\n","steward":"docker"}
+{"func":"steward_uninstall_message","out":"✗ This Hermes was installed by a Termux APT package.\n\nThe package manager owns the code tree — uninstall it with:\n  pkg uninstall hermes-agent\n\nTo delete your Hermes data (chats, configuration, etc),\nrun:\n$ hermes uninstall --data\n","steward":"apt-termux"}
+{"func":"steward_uninstall_message","out":"✗ This Hermes was installed by Nix.\n\nThe store path is immutable — uninstall it the same way you\ninstalled it: remove hermes-agent from your flake / profile\n(e.g. `nix profile remove`), then rebuild.\n\nTo delete your Hermes data (chats, configuration, etc),\nrun:\n$ hermes uninstall --data\n","steward":"nix"}
+{"func":"steward_uninstall_message","out":"✗ Hermes is managed by the desktop app.\n\nRemove the app from Windows Settings → Apps → Installed apps.\nTo delete your Hermes data (chats, configuration, etc),\nOpen Hermes Desktop, go to Settings -> About, and delete your data from there.\n","steward":"desktop-app","platform":"win32"}
+{"func":"steward_uninstall_message","out":"✗ Hermes is managed by the desktop app.\n\nQuit the app and drag Hermes.app from Applications to the Trash.\nTo delete your Hermes data (chats, configuration, etc),\nOpen Hermes Desktop, go to Settings -> About, and delete your data from there.\n","steward":"desktop-app","platform":"darwin"}
+{"func":"steward_uninstall_message","out":"✗ Hermes is managed by the desktop app.\n\nDelete the Hermes AppImage (or app directory) from wherever you\nsaved it.\nTo delete your Hermes data (chats, configuration, etc),\nOpen Hermes Desktop, go to Settings -> About, and delete your data from there.\n","steward":"desktop-app","platform":"linux"}
+{"func":"steward_uninstall_message","out":"✗ Hermes is managed by the desktop app.\n\nRemove the app from Windows Settings → Apps → Installed apps.\nTo delete your Hermes data (chats, configuration, etc),\nOpen Hermes Desktop, go to Settings -> About, and delete your data from there.\n","steward":"desktop-app","platform":null}
+{"func":"steward_uninstall_message","out":"✗ Hermes is managed by some-new-pm.\n\nThe tree has no git checkout, so the uninstaller will not remove it.\nRemove it with the tool that installed it.\n\nTo delete your Hermes data (chats, configuration, etc),\nrun:\n$ hermes uninstall --data\n","steward":"some-new-pm"}
+{"func":"read_install_stamp","out":{"distribution":"docker","payload":"bundled"},"content":"{\"distribution\":\"docker\",\"payload\":\"bundled\"}"}
+{"func":"read_install_stamp","out":{"distribution":"nix"},"content":"﻿{\"distribution\":\"nix\"}"}
+{"func":"read_install_stamp","out":{},"content":"{bad"}
+{"func":"read_install_stamp","out":{},"content":"[1,2]"}
+{"func":"read_install_stamp","out":{},"content":null}
+{"func":"sealed_steward","out":null,"has_git":true,"content":"{\"distribution\":\"docker\"}"}
+{"func":"sealed_steward","out":"docker","has_git":false,"content":"{\"distribution\":\"docker\"}"}
+{"func":"sealed_steward","out":"unknown","has_git":false,"content":"{\"distribution\":\"\"}"}
+{"func":"sealed_steward","out":"unknown","has_git":false,"content":null}
+{"func":"is_bundled_payload","out":true,"content":"{\"payload\":\"bundled\"}"}
+{"func":"is_bundled_payload","out":false,"content":"{\"payload\":\"other\"}"}
+{"func":"is_bundled_payload","out":false,"content":null}
+{"func":"classify_install","out":["git",true],"has_git":true,"content":null}
+{"func":"classify_install","out":["nix",false],"has_git":false,"content":"{\"distribution\":\"nix\"}"}

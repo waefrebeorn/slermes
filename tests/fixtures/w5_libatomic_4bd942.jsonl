@@ -1,23 +1,23 @@
-{"func":"manager_order","tokens":["ubuntu","debian"]}
-{"func":"manager_order","tokens":["rhel","fedora"]}
-{"func":"manager_order","tokens":["opensuse-leap","sles_sap"]}
-{"func":"manager_order","tokens":["arch","manjaro"]}
-{"func":"manager_order","tokens":["alpine"]}
-{"func":"manager_order","tokens":[]}
-{"func":"manager_order","tokens":["unknown","gentoo"]}
-{"func":"manager_order","tokens":["linuxmint","fedora","suse"]}
-{"func":"host_install_command","tokens":["debian"],"available":["apt-get","dnf"]}
-{"func":"host_install_command","tokens":["fedora"],"available":["yum","dnf"]}
-{"func":"host_install_command","tokens":["fedora"],"available":["apt-get"]}
-{"func":"host_install_command","tokens":["opensuse"],"available":["zypper","apk"]}
-{"func":"host_install_command","tokens":[],"available":[]}
-{"func":"command_plan","command":["apt-get","install","-y","libatomic1"],"is_root":true,"sudo_path":"/usr/bin/sudo"}
-{"func":"command_plan","command":["dnf","install","-y","libatomic"],"is_root":false,"sudo_path":"/usr/bin/sudo"}
-{"func":"command_plan","command":["apk","add","libatomic"],"is_root":false,"sudo_path":""}
-{"func":"command_plan","command":["a b","x'y",""],"is_root":false,"sudo_path":"/bin/sudo"}
-{"func":"command_plan","command":[],"is_root":true,"sudo_path":""}
-{"func":"shlex_join","tokens":["apt-get","install","-y","libatomic1"]}
-{"func":"shlex_join","tokens":[]}
-{"func":"shlex_join","tokens":[""]}
-{"func":"shlex_join","tokens":["a b","x'y","semi;colon"]}
-{"func":"shlex_join","tokens":["sudo","-n","lib@atomic=v1","path/to/x"]}
+{"func":"manager_order","out":["apt-get"],"tokens":["ubuntu","debian"]}
+{"func":"manager_order","out":["dnf","yum"],"tokens":["rhel","fedora"]}
+{"func":"manager_order","out":["zypper"],"tokens":["opensuse-leap","sles_sap"]}
+{"func":"manager_order","out":["pacman"],"tokens":["arch","manjaro"]}
+{"func":"manager_order","out":["apk"],"tokens":["alpine"]}
+{"func":"manager_order","out":["dnf","yum","apt-get","zypper","pacman","apk"],"tokens":[]}
+{"func":"manager_order","out":["dnf","yum","apt-get","zypper","pacman","apk"],"tokens":["unknown","gentoo"]}
+{"func":"manager_order","out":["apt-get"],"tokens":["linuxmint","fedora","suse"]}
+{"func":"host_install_command","out":["apt-get","install","-y","libatomic1"],"tokens":["debian"],"available":["apt-get","dnf"]}
+{"func":"host_install_command","out":["dnf","install","-y","libatomic"],"tokens":["fedora"],"available":["yum","dnf"]}
+{"func":"host_install_command","out":null,"tokens":["fedora"],"available":["apt-get"]}
+{"func":"host_install_command","out":["zypper","--non-interactive","install","libatomic1"],"tokens":["opensuse"],"available":["zypper","apk"]}
+{"func":"host_install_command","out":null,"tokens":[],"available":[]}
+{"func":"command_plan","out":{"argv":["apt-get","install","-y","libatomic1"],"shown":"apt-get install -y libatomic1","remedy":"apt-get install -y libatomic1"},"command":["apt-get","install","-y","libatomic1"],"is_root":true,"sudo_path":"/usr/bin/sudo"}
+{"func":"command_plan","out":{"argv":["/usr/bin/sudo","-n","dnf","install","-y","libatomic"],"shown":"sudo -n dnf install -y libatomic","remedy":"sudo dnf install -y libatomic"},"command":["dnf","install","-y","libatomic"],"is_root":false,"sudo_path":"/usr/bin/sudo"}
+{"func":"command_plan","out":{"argv":null,"shown":"","remedy":"as root: apk add libatomic"},"command":["apk","add","libatomic"],"is_root":false,"sudo_path":""}
+{"func":"command_plan","out":{"argv":["/bin/sudo","-n","a b","x'y",""],"shown":"sudo -n 'a b' 'x'\"'\"'y' ''","remedy":"sudo 'a b' 'x'\"'\"'y' ''"},"command":["a b","x'y",""],"is_root":false,"sudo_path":"/bin/sudo"}
+{"func":"command_plan","out":{"argv":[],"shown":"","remedy":""},"command":[],"is_root":true,"sudo_path":""}
+{"func":"shlex_join","out":"apt-get install -y libatomic1","tokens":["apt-get","install","-y","libatomic1"]}
+{"func":"shlex_join","out":"","tokens":[]}
+{"func":"shlex_join","out":"''","tokens":[""]}
+{"func":"shlex_join","out":"'a b' 'x'\"'\"'y' 'semi;colon'","tokens":["a b","x'y","semi;colon"]}
+{"func":"shlex_join","out":"sudo -n lib@atomic=v1 path/to/x","tokens":["sudo","-n","lib@atomic=v1","path/to/x"]}

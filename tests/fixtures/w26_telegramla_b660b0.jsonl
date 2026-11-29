@@ -1,34 +1,34 @@
-{"func":"normalize","out":"A → B","case":"plain-arrow","prose":"A \\to B"}
-{"func":"normalize","out":"x ≤ y","case":"math-span-drops-dollars","prose":"$x \\leq y$"}
-{"func":"normalize","out":"$\\frac{α}{2}$","case":"math-span-keeps-dollars","prose":"$\\frac{\\alpha}{2}$"}
-{"func":"normalize","out":"$5 → $ 10","case":"currency-not-math","prose":"$5 \\to $ 10"}
-{"func":"normalize","out":"copy C:\\in there","case":"drive-path","prose":"copy C:\\in there"}
-{"func":"normalize","out":"see https://x.test/a\\to?q=\\alpha now","case":"url-target","prose":"see https://x.test/a\\to?q=\\alpha now"}
-{"func":"normalize","out":"dir a/\\to b","case":"path-segment","prose":"dir a/\\to b"}
-{"func":"normalize","out":"nothing to do here","case":"no-backslash","prose":"nothing to do here"}
-{"func":"normalize","out":"\\foo and \\bar","case":"unknown-macro","prose":"\\foo and \\bar"}
-{"func":"normalize","out":"\\alpha\\beta\\data","case":"possessive-run-blocks","prose":"\\alpha\\beta\\data"}
-{"func":"normalize","out":"x αβ y","case":"adjacent-run","prose":"x \\alpha\\beta y"}
-{"func":"normalize","out":{"error":"TypeError"},"case":"type-mismatch","prose":5}
-{"func":"replace_outside","out":"$x \\leq y$ and → z","case":"span-kept","prose":"$x \\leq y$ and \\to z","kept_spans":[[0,10]]}
-{"func":"replace_outside","out":"keep \\to inside, map → outside","case":"middle-span","prose":"keep \\to inside, map \\to outside","kept_spans":[[5,12]]}
-{"func":"replace_outside","out":"keep → inside, map → outside","case":"no-spans","prose":"keep \\to inside, map \\to outside","kept_spans":[]}
-{"func":"replace_outside","out":"keep \\to inside, map → outside","case":"overlapping-span-skipped","prose":"keep \\to inside, map \\to outside","kept_spans":[[5,12],[6,10]]}
-{"func":"replace_outside","out":"keep → inside, map → outside","case":"span-at-end","prose":"keep \\to inside, map \\to outside","kept_spans":[[29,32]]}
-{"func":"replace_outside","out":"plain words","case":"no-backslash","prose":"plain words","kept_spans":[[0,5]]}
-{"func":"replace_outside","out":{"error":"TypeError"},"case":"type-mismatch-spans","prose":"x \\to y","kept_spans":"oops"}
-{"func":"constants","out":{"macro_count":129,"inline_math_body_max":120,"sample":{"to":"→","leq":"≤","alpha":"α","leftrightarrow":"↔","infty":"∞"},"ellipsis":"…"},"case":"macro-table"}
-{"func":"normalize","out":"x\t→ y","case":"tab-then-macro","prose":"x\t\\to y"}
-{"func":"normalize","out":"(→)","case":"paren-context","prose":"(\\to)"}
-{"func":"normalize","out":"↔∞","case":"longest-name-first","prose":"\\leftrightarrow\\infty"}
-{"func":"normalize","out":"~\\top","case":"tilde-blocks","prose":"~\\top"}
-{"func":"normalize","out":"10%\\to","case":"percent-blocks","prose":"10%\\to"}
-{"func":"normalize","out":"$a\n→ b$ c","case":"newline-in-math","prose":"$a\n\\to b$ c"}
-{"func":"normalize","out":"x≤ y ok z≠ 1","case":"two-math-spans","prose":"$x\\leq y$ ok $z\\ne 1$"}
-{"func":"normalize","out":"www.x.test/\\alpha end","case":"www-url","prose":"www.x.test/\\alpha end"}
-{"func":"normalize","out":"[t](http://a/b?q=\\alpha) and →","case":"markdown-link-parens","prose":"[t](http://a/b?q=\\alpha) and \\to"}
-{"func":"normalize","out":"∈2","case":"digit-macro-letter","prose":"\\in2"}
-{"func":"replace_outside","out":"one → two ≤q three","case":"spans-out-of-order","prose":"one \\to two \\leq three","kept_spans":[[15,21],[4,10]]}
-{"func":"replace_outside","out":"one \\to two ≤ three","case":"span-start-before-pos","prose":"one \\to two \\leq three","kept_spans":[[4,10],[6,8]]}
-{"func":"normalize","out":"\\Leftrightarrow\\tohttps://","case":"url-scheme-boundary","prose":"\\Leftrightarrow\\tohttps://"}
-{"func":"normalize","out":"\t$$∫$","case":"dollar-pair-math","prose":"\t$$\\int$"}
+{"func":"normalize","out":"A → B","out":"A → B","case":"plain-arrow","prose":"A \\to B"}
+{"func":"normalize","out":"x ≤ y","out":"x ≤ y","case":"math-span-drops-dollars","prose":"$x \\leq y$"}
+{"func":"normalize","out":"$\\frac{α}{2}$","out":"$\\frac{α}{2}$","case":"math-span-keeps-dollars","prose":"$\\frac{\\alpha}{2}$"}
+{"func":"normalize","out":"$5 → $ 10","out":"$5 → $ 10","case":"currency-not-math","prose":"$5 \\to $ 10"}
+{"func":"normalize","out":"copy C:\\in there","out":"copy C:\\in there","case":"drive-path","prose":"copy C:\\in there"}
+{"func":"normalize","out":"see https://x.test/a\\to?q=\\alpha now","out":"see https://x.test/a\\to?q=\\alpha now","case":"url-target","prose":"see https://x.test/a\\to?q=\\alpha now"}
+{"func":"normalize","out":"dir a/\\to b","out":"dir a/\\to b","case":"path-segment","prose":"dir a/\\to b"}
+{"func":"normalize","out":"nothing to do here","out":"nothing to do here","case":"no-backslash","prose":"nothing to do here"}
+{"func":"normalize","out":"\\foo and \\bar","out":"\\foo and \\bar","case":"unknown-macro","prose":"\\foo and \\bar"}
+{"func":"normalize","out":"\\alpha\\beta\\data","out":"\\alpha\\beta\\data","case":"possessive-run-blocks","prose":"\\alpha\\beta\\data"}
+{"func":"normalize","out":"x αβ y","out":"x αβ y","case":"adjacent-run","prose":"x \\alpha\\beta y"}
+{"func":"normalize","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","prose":5}
+{"func":"replace_outside","out":"$x \\leq y$ and → z","out":"$x \\leq y$ and → z","case":"span-kept","prose":"$x \\leq y$ and \\to z","kept_spans":[[0,10]]}
+{"func":"replace_outside","out":"keep \\to inside, map → outside","out":"keep \\to inside, map → outside","case":"middle-span","prose":"keep \\to inside, map \\to outside","kept_spans":[[5,12]]}
+{"func":"replace_outside","out":"keep → inside, map → outside","out":"keep → inside, map → outside","case":"no-spans","prose":"keep \\to inside, map \\to outside","kept_spans":[]}
+{"func":"replace_outside","out":"keep \\to inside, map → outside","out":"keep \\to inside, map → outside","case":"overlapping-span-skipped","prose":"keep \\to inside, map \\to outside","kept_spans":[[5,12],[6,10]]}
+{"func":"replace_outside","out":"keep → inside, map → outside","out":"keep → inside, map → outside","case":"span-at-end","prose":"keep \\to inside, map \\to outside","kept_spans":[[29,32]]}
+{"func":"replace_outside","out":"plain words","out":"plain words","case":"no-backslash","prose":"plain words","kept_spans":[[0,5]]}
+{"func":"replace_outside","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch-spans","prose":"x \\to y","kept_spans":"oops"}
+{"func":"constants","out":{"macro_count":129,"inline_math_body_max":120,"sample":{"to":"→","leq":"≤","alpha":"α","leftrightarrow":"↔","infty":"∞"},"ellipsis":"…"},"out":{"macro_count":129,"inline_math_body_max":120,"sample":{"to":"→","leq":"≤","alpha":"α","leftrightarrow":"↔","infty":"∞"},"ellipsis":"…"},"case":"macro-table"}
+{"func":"normalize","out":"x\t→ y","out":"x\t→ y","case":"tab-then-macro","prose":"x\t\\to y"}
+{"func":"normalize","out":"(→)","out":"(→)","case":"paren-context","prose":"(\\to)"}
+{"func":"normalize","out":"↔∞","out":"↔∞","case":"longest-name-first","prose":"\\leftrightarrow\\infty"}
+{"func":"normalize","out":"~\\top","out":"~\\top","case":"tilde-blocks","prose":"~\\top"}
+{"func":"normalize","out":"10%\\to","out":"10%\\to","case":"percent-blocks","prose":"10%\\to"}
+{"func":"normalize","out":"$a\n→ b$ c","out":"$a\n→ b$ c","case":"newline-in-math","prose":"$a\n\\to b$ c"}
+{"func":"normalize","out":"x≤ y ok z≠ 1","out":"x≤ y ok z≠ 1","case":"two-math-spans","prose":"$x\\leq y$ ok $z\\ne 1$"}
+{"func":"normalize","out":"www.x.test/\\alpha end","out":"www.x.test/\\alpha end","case":"www-url","prose":"www.x.test/\\alpha end"}
+{"func":"normalize","out":"[t](http://a/b?q=\\alpha) and →","out":"[t](http://a/b?q=\\alpha) and →","case":"markdown-link-parens","prose":"[t](http://a/b?q=\\alpha) and \\to"}
+{"func":"normalize","out":"∈2","out":"∈2","case":"digit-macro-letter","prose":"\\in2"}
+{"func":"replace_outside","out":"one → two ≤q three","out":"one → two ≤q three","case":"spans-out-of-order","prose":"one \\to two \\leq three","kept_spans":[[15,21],[4,10]]}
+{"func":"replace_outside","out":"one \\to two ≤ three","out":"one \\to two ≤ three","case":"span-start-before-pos","prose":"one \\to two \\leq three","kept_spans":[[4,10],[6,8]]}
+{"func":"normalize","out":"\\Leftrightarrow\\tohttps://","out":"\\Leftrightarrow\\tohttps://","case":"url-scheme-boundary","prose":"\\Leftrightarrow\\tohttps://"}
+{"func":"normalize","out":"\t$$∫$","out":"\t$$∫$","case":"dollar-pair-math","prose":"\t$$\\int$"}

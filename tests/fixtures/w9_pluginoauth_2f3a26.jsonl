@@ -1,39 +1,39 @@
-{"func": "valid_id", "value": "abc"}
-{"func": "valid_id", "value": "a"}
-{"func": "valid_id", "value": "a-b"}
-{"func": "valid_id", "value": "A"}
-{"func": "valid_id", "value": "a_b"}
-{"func": "valid_id", "value": "-abc"}
-{"func": "valid_id", "value": "abc-"}
-{"func": "valid_id", "value": "1a"}
-{"func": "valid_id", "value": "a b"}
-{"func": "valid_id", "value": ""}
-{"func": "valid_env", "value": "FOO"}
-{"func": "valid_env", "value": "A"}
-{"func": "valid_env", "value": "A_B"}
-{"func": "valid_env", "value": "A1"}
-{"func": "valid_env", "value": "_FOO"}
-{"func": "valid_env", "value": "1FOO"}
-{"func": "valid_env", "value": "foo"}
-{"func": "valid_env", "value": "FOO-BAR"}
-{"func": "valid_host", "value": "example.com"}
-{"func": "valid_host", "value": "a.b"}
-{"func": "valid_host", "value": "vendor.co.uk"}
-{"func": "valid_host", "value": "localhost"}
-{"func": "valid_host", "value": "1.2.3.4"}
-{"func": "valid_host", "value": "foo.com:80"}
-{"func": "valid_host", "value": "http://x.com"}
-{"func": "valid_host", "value": "-bad.com"}
-{"func": "valid_host", "value": "bad-.com"}
-{"func": "valid_host", "value": "a..b"}
-{"func": "valid_host", "value": "x.y.z"}
-{"func": "parent", "host": "example.com"}
-{"func": "parent", "host": "vendor.co.uk"}
-{"func": "parent", "host": "a.b.c.d"}
-{"func": "parent", "host": "localhost"}
-{"func": "parent", "host": "x.io"}
-{"func": "parent", "host": "sub.example.co.uk"}
-{"func": "parent", "host": "a.b.c"}
-{"func": "parent", "host": "foo.barbaz.com"}
-{"func": "parent", "host": "a.b.c.d.e"}
-{"func": "parent", "host": "foo.co.uk"}
+{"func":"valid_id","out":true,"value":"abc"}
+{"func":"valid_id","out":true,"value":"a"}
+{"func":"valid_id","out":true,"value":"a-b"}
+{"func":"valid_id","out":false,"value":"A"}
+{"func":"valid_id","out":false,"value":"a_b"}
+{"func":"valid_id","out":false,"value":"-abc"}
+{"func":"valid_id","out":true,"value":"abc-"}
+{"func":"valid_id","out":true,"value":"1a"}
+{"func":"valid_id","out":false,"value":"a b"}
+{"func":"valid_id","out":false,"value":""}
+{"func":"valid_env","out":true,"value":"FOO"}
+{"func":"valid_env","out":true,"value":"A"}
+{"func":"valid_env","out":true,"value":"A_B"}
+{"func":"valid_env","out":true,"value":"A1"}
+{"func":"valid_env","out":false,"value":"_FOO"}
+{"func":"valid_env","out":false,"value":"1FOO"}
+{"func":"valid_env","out":false,"value":"foo"}
+{"func":"valid_env","out":false,"value":"FOO-BAR"}
+{"func":"valid_host","out":true,"value":"example.com"}
+{"func":"valid_host","out":true,"value":"a.b"}
+{"func":"valid_host","out":true,"value":"vendor.co.uk"}
+{"func":"valid_host","out":false,"value":"localhost"}
+{"func":"valid_host","out":false,"value":"1.2.3.4"}
+{"func":"valid_host","out":false,"value":"foo.com:80"}
+{"func":"valid_host","out":false,"value":"http://x.com"}
+{"func":"valid_host","out":false,"value":"-bad.com"}
+{"func":"valid_host","out":false,"value":"bad-.com"}
+{"func":"valid_host","out":false,"value":"a..b"}
+{"func":"valid_host","out":true,"value":"x.y.z"}
+{"func":"parent","out":"example.com","host":"example.com"}
+{"func":"parent","out":"vendor.co.uk","host":"vendor.co.uk"}
+{"func":"parent","out":"c.d","host":"a.b.c.d"}
+{"func":"parent","out":"localhost","host":"localhost"}
+{"func":"parent","out":"x.io","host":"x.io"}
+{"func":"parent","out":"example.co.uk","host":"sub.example.co.uk"}
+{"func":"parent","out":"b.c","host":"a.b.c"}
+{"func":"parent","out":"barbaz.com","host":"foo.barbaz.com"}
+{"func":"parent","out":"d.e","host":"a.b.c.d.e"}
+{"func":"parent","out":"foo.co.uk","host":"foo.co.uk"}

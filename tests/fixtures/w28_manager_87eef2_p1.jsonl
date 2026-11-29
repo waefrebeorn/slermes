@@ -1,66 +1,66 @@
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abc'","commit_hash":"abc"}
-{"func":"validate_commit_hash","out":"Empty commit hash","commit_hash":""}
-{"func":"validate_commit_hash","out":"Empty commit hash","commit_hash":"   "}
-{"func":"validate_commit_hash","out":"Invalid commit hash (must not start with '-'): '-p'","commit_hash":"-p"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (must not start with '-'): '--patch'","commit_hash":"--patch"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"abc123"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"ABCDEF12"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"abcd"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'","commit_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abcg'","commit_hash":"abcg"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '123'","commit_hash":"123"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"deadbeefcafe"}
-{"func":"validate_commit_hash","out":null,"commit_hash":"abcd\n"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '  abcd  '","commit_hash":"  abcd  "}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '0x1234'","commit_hash":"0x1234"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'ABC'","commit_hash":"ABC"}
-{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abcd-12'","commit_hash":"abcd-12"}
-{"func":"ref_name","out":"refs/hermes/deadbeef","dir_hash":"deadbeef"}
-{"func":"ref_name","out":"refs/hermes/","dir_hash":""}
-{"func":"gitlink_paths","out":[],"records":[]}
-{"func":"gitlink_paths","out":[],"records":["100644 blob abc\tfile.txt","040000 tree def\tsub"]}
-{"func":"gitlink_paths","out":["vendor/x"],"records":["160000 commit abc\tvendor/x","100644 blob def\tfile.txt"]}
-{"func":"gitlink_paths","out":["nodash"],"records":["160000 commit abc\tnodash"]}
-{"func":"gitlink_paths","out":["sub/repo","b"],"records":["160000 commit abc\tsub/repo","160000 commit def\tb"]}
-{"func":"gitlink_paths","out":[],"records":["160000 commit\tabc"]}
-{"func":"uncaptured_note","out":" [nested git repos not captured: ]","nested_repos":[]}
-{"func":"uncaptured_note","out":" [nested git repos not captured: a]","nested_repos":["a"]}
-{"func":"uncaptured_note","out":" [nested git repos not captured: a, b, c]","nested_repos":["a","b","c"]}
-{"func":"uncaptured_note","out":" [nested git repos not captured: a, b, c (+1)]","nested_repos":["a","b","c","d"]}
-{"func":"uncaptured_note","out":" [nested git repos not captured: x/y, z, w (+2)]","nested_repos":["x/y","z","w","v","u"]}
-{"func":"project_hash","out":"277ae841cc3b5609","abs_path":"/work/proj"}
-{"func":"project_hash","out":"277ae841cc3b5609","abs_path":"/work/proj/"}
-{"func":"project_hash","out":"8a5edab282632443","abs_path":"/"}
-{"func":"project_hash","out":"662b7b62a798bb2d","abs_path":"/a/./b/"}
-{"func":"project_hash","out":"662b7b62a798bb2d","abs_path":"/a//b"}
-{"func":"project_hash","out":"3934cb024fa7c334","abs_path":"/a/b/../c"}
-{"func":"store_path","out":"/hermes/checkpoints/store","base":"/hermes/checkpoints"}
-{"func":"store_path","out":"/hermes/checkpoints/store","base":"/hermes/checkpoints/"}
-{"func":"index_path","out":"/hermes/checkpoints/store/indexes/0123456789abcdef","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
-{"func":"ledger_path","out":"/hermes/checkpoints/store/ledgers/0123456789abcdef.json","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
-{"func":"meta_path","out":"/hermes/checkpoints/store/projects/0123456789abcdef.json","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
-{"func":"store_pathspecs","out":[],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":[],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A"],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
-{"func":"store_pathspecs","out":[],"base":"/work/proj","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":[],"base":"/work/proj","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A"],"base":"/work/proj","working_dir":"/work/proj"}
-{"func":"store_pathspecs","out":["x",".x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":["--",":(exclude)x",":(exclude).x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A","--",":(exclude)x",":(exclude).x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
-{"func":"store_pathspecs","out":["checkpoints",".checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
-{"func":"exclude_store_args","out":["--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
-{"func":"stage_all_args","out":["add","-A","--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
-{"func":"store_pathspecs","out":[],"base":"/work","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":[],"base":"/work","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A"],"base":"/work","working_dir":"/work/proj"}
-{"func":"store_pathspecs","out":["b/c","b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
-{"func":"exclude_store_args","out":["--",":(exclude)b/c",":(exclude)b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
-{"func":"stage_all_args","out":["add","-A","--",":(exclude)b/c",":(exclude)b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
-{"func":"store_pathspecs","out":[".store","..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":["--",":(exclude).store",":(exclude)..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A","--",":(exclude).store",":(exclude)..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
-{"func":"store_pathspecs","out":[],"base":"rel/base","working_dir":"/work/proj"}
-{"func":"exclude_store_args","out":[],"base":"rel/base","working_dir":"/work/proj"}
-{"func":"stage_all_args","out":["add","-A"],"base":"rel/base","working_dir":"/work/proj"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abc'","out":"Invalid commit hash (expected 4-64 hex characters): 'abc'","commit_hash":"abc"}
+{"func":"validate_commit_hash","out":"Empty commit hash","out":"Empty commit hash","commit_hash":""}
+{"func":"validate_commit_hash","out":"Empty commit hash","out":"Empty commit hash","commit_hash":"   "}
+{"func":"validate_commit_hash","out":"Invalid commit hash (must not start with '-'): '-p'","out":"Invalid commit hash (must not start with '-'): '-p'","commit_hash":"-p"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (must not start with '-'): '--patch'","out":"Invalid commit hash (must not start with '-'): '--patch'","commit_hash":"--patch"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"abc123"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"ABCDEF12"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"abcd"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'","out":"Invalid commit hash (expected 4-64 hex characters): 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'","commit_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abcg'","out":"Invalid commit hash (expected 4-64 hex characters): 'abcg'","commit_hash":"abcg"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '123'","out":"Invalid commit hash (expected 4-64 hex characters): '123'","commit_hash":"123"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"deadbeefcafe"}
+{"func":"validate_commit_hash","out":null,"out":null,"commit_hash":"abcd\n"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '  abcd  '","out":"Invalid commit hash (expected 4-64 hex characters): '  abcd  '","commit_hash":"  abcd  "}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): '0x1234'","out":"Invalid commit hash (expected 4-64 hex characters): '0x1234'","commit_hash":"0x1234"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'ABC'","out":"Invalid commit hash (expected 4-64 hex characters): 'ABC'","commit_hash":"ABC"}
+{"func":"validate_commit_hash","out":"Invalid commit hash (expected 4-64 hex characters): 'abcd-12'","out":"Invalid commit hash (expected 4-64 hex characters): 'abcd-12'","commit_hash":"abcd-12"}
+{"func":"ref_name","out":"refs/hermes/deadbeef","out":"refs/hermes/deadbeef","dir_hash":"deadbeef"}
+{"func":"ref_name","out":"refs/hermes/","out":"refs/hermes/","dir_hash":""}
+{"func":"gitlink_paths","out":[],"out":[],"records":[]}
+{"func":"gitlink_paths","out":[],"out":[],"records":["100644 blob abc\tfile.txt","040000 tree def\tsub"]}
+{"func":"gitlink_paths","out":["vendor/x"],"out":["vendor/x"],"records":["160000 commit abc\tvendor/x","100644 blob def\tfile.txt"]}
+{"func":"gitlink_paths","out":["nodash"],"out":["nodash"],"records":["160000 commit abc\tnodash"]}
+{"func":"gitlink_paths","out":["sub/repo","b"],"out":["sub/repo","b"],"records":["160000 commit abc\tsub/repo","160000 commit def\tb"]}
+{"func":"gitlink_paths","out":[],"out":[],"records":["160000 commit\tabc"]}
+{"func":"uncaptured_note","out":" [nested git repos not captured: ]","out":" [nested git repos not captured: ]","nested_repos":[]}
+{"func":"uncaptured_note","out":" [nested git repos not captured: a]","out":" [nested git repos not captured: a]","nested_repos":["a"]}
+{"func":"uncaptured_note","out":" [nested git repos not captured: a, b, c]","out":" [nested git repos not captured: a, b, c]","nested_repos":["a","b","c"]}
+{"func":"uncaptured_note","out":" [nested git repos not captured: a, b, c (+1)]","out":" [nested git repos not captured: a, b, c (+1)]","nested_repos":["a","b","c","d"]}
+{"func":"uncaptured_note","out":" [nested git repos not captured: x/y, z, w (+2)]","out":" [nested git repos not captured: x/y, z, w (+2)]","nested_repos":["x/y","z","w","v","u"]}
+{"func":"project_hash","out":"277ae841cc3b5609","out":"277ae841cc3b5609","abs_path":"/work/proj"}
+{"func":"project_hash","out":"277ae841cc3b5609","out":"277ae841cc3b5609","abs_path":"/work/proj/"}
+{"func":"project_hash","out":"8a5edab282632443","out":"8a5edab282632443","abs_path":"/"}
+{"func":"project_hash","out":"662b7b62a798bb2d","out":"662b7b62a798bb2d","abs_path":"/a/./b/"}
+{"func":"project_hash","out":"662b7b62a798bb2d","out":"662b7b62a798bb2d","abs_path":"/a//b"}
+{"func":"project_hash","out":"3934cb024fa7c334","out":"3934cb024fa7c334","abs_path":"/a/b/../c"}
+{"func":"store_path","out":"/hermes/checkpoints/store","out":"/hermes/checkpoints/store","base":"/hermes/checkpoints"}
+{"func":"store_path","out":"/hermes/checkpoints/store","out":"/hermes/checkpoints/store","base":"/hermes/checkpoints/"}
+{"func":"index_path","out":"/hermes/checkpoints/store/indexes/0123456789abcdef","out":"/hermes/checkpoints/store/indexes/0123456789abcdef","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
+{"func":"ledger_path","out":"/hermes/checkpoints/store/ledgers/0123456789abcdef.json","out":"/hermes/checkpoints/store/ledgers/0123456789abcdef.json","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
+{"func":"meta_path","out":"/hermes/checkpoints/store/projects/0123456789abcdef.json","out":"/hermes/checkpoints/store/projects/0123456789abcdef.json","store":"/hermes/checkpoints/store","dir_hash":"0123456789abcdef"}
+{"func":"store_pathspecs","out":[],"out":[],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":[],"out":[],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A"],"out":["add","-A"],"base":"/hermes/checkpoints","working_dir":"/work/proj"}
+{"func":"store_pathspecs","out":[],"out":[],"base":"/work/proj","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":[],"out":[],"base":"/work/proj","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A"],"out":["add","-A"],"base":"/work/proj","working_dir":"/work/proj"}
+{"func":"store_pathspecs","out":["x",".x.lock"],"out":["x",".x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":["--",":(exclude)x",":(exclude).x.lock"],"out":["--",":(exclude)x",":(exclude).x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A","--",":(exclude)x",":(exclude).x.lock"],"out":["add","-A","--",":(exclude)x",":(exclude).x.lock"],"base":"/work/proj/x","working_dir":"/work/proj"}
+{"func":"store_pathspecs","out":["checkpoints",".checkpoints.lock"],"out":["checkpoints",".checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
+{"func":"exclude_store_args","out":["--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"out":["--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
+{"func":"stage_all_args","out":["add","-A","--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"out":["add","-A","--",":(exclude)checkpoints",":(exclude).checkpoints.lock"],"base":"/hermes/checkpoints","working_dir":"/hermes"}
+{"func":"store_pathspecs","out":[],"out":[],"base":"/work","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":[],"out":[],"base":"/work","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A"],"out":["add","-A"],"base":"/work","working_dir":"/work/proj"}
+{"func":"store_pathspecs","out":["b/c","b/.c.lock"],"out":["b/c","b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
+{"func":"exclude_store_args","out":["--",":(exclude)b/c",":(exclude)b/.c.lock"],"out":["--",":(exclude)b/c",":(exclude)b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
+{"func":"stage_all_args","out":["add","-A","--",":(exclude)b/c",":(exclude)b/.c.lock"],"out":["add","-A","--",":(exclude)b/c",":(exclude)b/.c.lock"],"base":"/a/b/c","working_dir":"/a"}
+{"func":"store_pathspecs","out":[".store","..store.lock"],"out":[".store","..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":["--",":(exclude).store",":(exclude)..store.lock"],"out":["--",":(exclude).store",":(exclude)..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A","--",":(exclude).store",":(exclude)..store.lock"],"out":["add","-A","--",":(exclude).store",":(exclude)..store.lock"],"base":"/work/proj/.store","working_dir":"/work/proj"}
+{"func":"store_pathspecs","out":[],"out":[],"base":"rel/base","working_dir":"/work/proj"}
+{"func":"exclude_store_args","out":[],"out":[],"base":"rel/base","working_dir":"/work/proj"}
+{"func":"stage_all_args","out":["add","-A"],"out":["add","-A"],"base":"rel/base","working_dir":"/work/proj"}

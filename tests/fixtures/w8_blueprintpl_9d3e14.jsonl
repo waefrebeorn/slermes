@@ -1,21 +1,21 @@
-{"func": "text", "case": "plain strip", "name": "title", "value": "  Hello World  "}
-{"func": "text", "case": "empty string", "name": "title", "value": "   "}
-{"func": "text", "case": "null value", "name": "title", "value": null}
-{"func": "text", "case": "number value", "name": "title", "value": 5}
-{"func": "text", "case": "unicode strip", "name": "description", "value": "\t caffè \n"}
-{"func": "strings", "case": "list of strings", "name": "tags", "value": ["a", "b", "c"]}
-{"func": "strings", "case": "string not iterable", "name": "tags", "value": "abc"}
-{"func": "strings", "case": "list with blank item", "name": "tags", "value": ["a", "  ", "c"]}
-{"func": "strings", "case": "list with non string", "name": "tags", "value": ["a", 3]}
-{"func": "strings", "case": "null value", "name": "tags", "value": null}
-{"func": "strings", "case": "empty list", "name": "tags", "value": []}
-{"func": "strings", "case": "dict keys iterable", "name": "skills", "value": {"read": 1, "write": 2}}
-{"func": "placeholders", "case": "simple field", "template": "hello {name}", "what": "prompt_template"}
-{"func": "placeholders", "case": "escaped braces", "template": "{{literal}} {a!r} {b:>10}", "what": "prompt_template"}
-{"func": "placeholders", "case": "no fields", "template": "no fields here", "what": "prompt_template"}
-{"func": "placeholders", "case": "repeated field", "template": "{a}{b}{a}", "what": "prompt_template"}
-{"func": "placeholders", "case": "numeric field", "template": "{0} {1}", "what": "prompt_template"}
-{"func": "placeholders", "case": "invalid hyphen name", "template": "prefix {bad-name}", "what": "prompt_template"}
-{"func": "placeholders", "case": "attribute name", "template": "{a.b} {a[0]}", "what": "prompt_template"}
-{"func": "placeholders", "case": "unmatched open brace", "template": "trailing {", "what": "schedule_template"}
-{"func": "placeholders", "case": "unmatched close brace", "template": "a } b {ok}", "what": "prompt_template"}
+{"func":"text","out":{"ok":true,"value":"Hello World"},"case":"plain strip","name":"title","value":"  Hello World  "}
+{"func":"text","out":{"ok":false,"error":"ValueError","message":"title must be a non-empty string"},"case":"empty string","name":"title","value":"   "}
+{"func":"text","out":{"ok":false,"error":"ValueError","message":"title must be a non-empty string"},"case":"null value","name":"title","value":null}
+{"func":"text","out":{"ok":false,"error":"ValueError","message":"title must be a non-empty string"},"case":"number value","name":"title","value":5}
+{"func":"text","out":{"ok":true,"value":"caffè"},"case":"unicode strip","name":"description","value":"\t caffè \n"}
+{"func":"strings","out":{"ok":true,"value":["a","b","c"]},"case":"list of strings","name":"tags","value":["a","b","c"]}
+{"func":"strings","out":{"ok":false,"error":"ValueError","message":"tags must be a list of strings"},"case":"string not iterable","name":"tags","value":"abc"}
+{"func":"strings","out":{"ok":false,"error":"ValueError","message":"tags must be a list of non-empty strings"},"case":"list with blank item","name":"tags","value":["a","  ","c"]}
+{"func":"strings","out":{"ok":false,"error":"ValueError","message":"tags must be a list of non-empty strings"},"case":"list with non string","name":"tags","value":["a",3]}
+{"func":"strings","out":{"ok":false,"error":"ValueError","message":"tags must be a list of strings"},"case":"null value","name":"tags","value":null}
+{"func":"strings","out":{"ok":true,"value":[]},"case":"empty list","name":"tags","value":[]}
+{"func":"strings","out":{"ok":true,"value":["read","write"]},"case":"dict keys iterable","name":"skills","value":{"read":1,"write":2}}
+{"func":"placeholders","out":{"ok":true,"value":["name"]},"case":"simple field","template":"hello {name}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":true,"value":["a","b"]},"case":"escaped braces","template":"{{literal}} {a!r} {b:>10}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":true,"value":[]},"case":"no fields","template":"no fields here","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":true,"value":["a","b","a"]},"case":"repeated field","template":"{a}{b}{a}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":false,"error":"ValueError","message":"prompt_template placeholder {0} must be a plain slot name"},"case":"numeric field","template":"{0} {1}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":false,"error":"ValueError","message":"prompt_template placeholder {bad-name} must be a plain slot name"},"case":"invalid hyphen name","template":"prefix {bad-name}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":false,"error":"ValueError","message":"prompt_template placeholder {a.b} must be a plain slot name"},"case":"attribute name","template":"{a.b} {a[0]}","what":"prompt_template"}
+{"func":"placeholders","out":{"ok":false,"error":"ValueError","message":"Single '{' encountered in format string"},"case":"unmatched open brace","template":"trailing {","what":"schedule_template"}
+{"func":"placeholders","out":{"ok":false,"error":"ValueError","message":"Single '}' encountered in format string"},"case":"unmatched close brace","template":"a } b {ok}","what":"prompt_template"}

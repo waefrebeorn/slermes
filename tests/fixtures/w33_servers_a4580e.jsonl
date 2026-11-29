@@ -1,76 +1,76 @@
-{"case": "ext_py", "func": "ext_or_basename", "path": "src/main.py"}
-{"case": "ext_upper", "func": "ext_or_basename", "path": "SRC/Main.PY"}
-{"case": "ext_blade_compound", "func": "ext_or_basename", "path": "views/home.blade.php"}
-{"case": "ext_blade_compound_upper", "func": "ext_or_basename", "path": "views/home.BLADE.PHP"}
-{"case": "ext_dockerfile_bare", "func": "ext_or_basename", "path": "Dockerfile"}
-{"case": "ext_dockerfile_nested", "func": "ext_or_basename", "path": "ops/docker/Dockerfile"}
-{"case": "ext_extensionless_notes", "func": "ext_or_basename", "path": "notes"}
-{"case": "ext_dotfile", "func": "ext_or_basename", "path": ".bashrc"}
-{"case": "ext_last_segment", "func": "ext_or_basename", "path": "dist/pkg.tar.gz"}
-{"case": "ext_trailing_dot", "func": "ext_or_basename", "path": "foo."}
-{"case": "ext_trailing_slash", "func": "ext_or_basename", "path": "pkg/dir/"}
-{"case": "ext_empty", "func": "ext_or_basename", "path": ""}
-{"case": "lid_ts", "func": "language_id", "path": "web/src/app.ts"}
-{"case": "lid_mjs", "func": "language_id", "path": "web/src/app.mjs"}
-{"case": "lid_blade", "func": "language_id", "path": "res/views/index.blade.php"}
-{"case": "lid_unknown", "func": "language_id", "path": "a/b.zzz"}
-{"case": "lid_dockerfile_basename", "func": "language_id", "path": "Dockerfile"}
-{"case": "lid_server_override", "func": "language_id", "path": "y.svelte", "srv_language_id": "custom-svelte"}
-{"case": "lid_empty_override", "func": "language_id", "path": "z.py", "srv_language_id": ""}
-{"case": "table", "func": "language_table"}
-{"case": "match_header", "func": "matches", "path": "inc/a.h", "extensions": [".c", ".h"]}
-{"case": "match_cpp_not_c", "func": "matches", "path": "inc/a.hpp", "extensions": [".c", ".h"]}
-{"case": "match_dockerfile_exact", "func": "matches", "path": "ops/Dockerfile", "extensions": [".dockerfile", "Dockerfile"]}
-{"case": "match_dockerfile_lower", "func": "matches", "path": "ops/dockerfile", "extensions": [".dockerfile", "Dockerfile"]}
-{"case": "match_case_insensitive_ext", "func": "matches", "path": "a.PHP", "extensions": [".php"]}
-{"case": "find_py", "func": "find_server", "path": "a/b/main.py"}
-{"case": "find_tsx", "func": "find_server", "path": "a/b/App.tsx"}
-{"case": "find_blade_before_php", "func": "find_server", "path": "a/b/home.blade.php"}
-{"case": "find_php", "func": "find_server", "path": "a/b/home.php"}
-{"case": "find_dockerfile", "func": "find_server", "path": "deploy/Dockerfile"}
-{"case": "find_none", "func": "find_server", "path": "a/b/file.unknownext"}
-{"case": "find_ps1", "func": "find_server", "path": "win/deploy.ps1"}
-{"case": "find_custom_wins", "func": "find_server", "path": "a/b/main.py", "custom": {"mypy": {"command": ["mypy-ls"], "extensions": [".py"]}}}
-{"case": "find_custom_builtin_id_ignored", "func": "find_server", "path": "a/b/main.py", "custom": {"pyright": {"command": ["x"], "extensions": [".py"]}}}
-{"case": "find_custom_new_ext", "func": "find_server", "path": "a/b/tmpl.foo", "custom": {"foolang": {"command": ["foo-ls", "--stdio"], "extensions": [".FOO"]}}}
-{"case": "registry", "func": "registry"}
-{"case": "custom_min", "func": "custom_servers", "cfg": {"x": {"command": ["bin", "a"], "extensions": [".X", "y"]}}}
-{"case": "custom_empty_description", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "description": "", "language_id": null}}}
-{"case": "custom_zero_description", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "description": 0}}}
-{"case": "custom_true_description", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "description": true}}}
-{"case": "custom_int_description", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "description": 5}}}
-{"case": "custom_int_language_id", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "language_id": 7}}}
-{"case": "custom_builtin_shadow", "func": "custom_servers", "cfg": {"pyright": {"command": ["bin"], "extensions": [".X"]}}}
-{"case": "custom_command_not_list", "func": "custom_servers", "cfg": {"x": {"command": "bin", "extensions": [".X"]}}}
-{"case": "custom_command_empty_arg", "func": "custom_servers", "cfg": {"x": {"command": ["bin", ""], "extensions": [".X"]}}}
-{"case": "custom_no_extensions", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": []}}}
-{"case": "custom_non_string_ext", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X", 3]}}}
-{"case": "custom_empty_command", "func": "custom_servers", "cfg": {"x": {"command": [], "extensions": [".X"]}}}
-{"case": "custom_cfg_not_dict", "func": "custom_servers", "cfg": {"x": "notadict"}}
-{"case": "custom_missing_ext_key", "func": "custom_servers", "cfg": {"x": {"command": ["bin"]}}}
-{"case": "custom_full", "func": "custom_servers", "cfg": {"x": {"command": ["bin"], "extensions": [".X"], "root_markers": [], "description": "d", "language_id": "customlang"}}}
-{"case": "custom_bare_ext_case", "func": "custom_servers", "cfg": {"mk": {"command": ["mk-ls"], "extensions": [".X", "Y", "Makefile"]}}}
-{"case": "find_custom_bare_ext", "func": "find_server", "path": "src/Makefile", "custom": {"mk": {"command": ["mk-ls"], "extensions": ["Makefile"]}}}
-{"case": "find_custom_bare_ext_lower_miss", "func": "find_server", "path": "src/Makefile", "custom": {"mk": {"command": ["mk-ls"], "extensions": ["makefile"]}}}
-{"case": "root_no_markers", "func": "root_decision", "markers": null, "found": "/elsewhere", "found_plain": "/elsewhere", "workspace": "/ws", "excludes": null}
-{"case": "root_no_markers_empty_ws", "func": "root_decision", "markers": null, "found": null, "found_plain": null, "workspace": "", "excludes": null}
-{"case": "root_hit", "func": "root_decision", "markers": ["Cargo.toml"], "found": "/proj", "found_plain": null, "workspace": "/ws", "excludes": []}
-{"case": "root_miss_falls_back", "func": "root_decision", "markers": ["Cargo.toml"], "found": null, "found_plain": null, "workspace": "/ws", "excludes": []}
-{"case": "root_exclude_fired", "func": "root_decision", "markers": ["package.json"], "found": null, "found_plain": "/deno-proj", "workspace": "/ws", "excludes": ["deno.json"]}
-{"case": "root_exclude_inactive", "func": "root_decision", "markers": ["package.json"], "found": null, "found_plain": null, "workspace": "/ws", "excludes": ["deno.json"]}
-{"case": "root_empty_found_falls_back", "func": "root_decision", "markers": ["go.mod"], "found": "", "found_plain": null, "workspace": "/ws", "excludes": []}
-{"case": "root_empty_marker_list", "func": "root_decision", "markers": [], "found": "/hit", "found_plain": null, "workspace": "/ws", "excludes": []}
-{"case": "safe_pyright", "func": "untrusted_safe", "server_id": "pyright"}
-{"case": "safe_gopls", "func": "untrusted_safe", "server_id": "gopls"}
-{"case": "safe_svelte", "func": "untrusted_safe", "server_id": "svelte-language-server"}
-{"case": "safe_powershell", "func": "untrusted_safe", "server_id": "powershell"}
-{"case": "safe_empty", "func": "untrusted_safe", "server_id": ""}
-{"case": "spawn_trusted_base_init", "func": "simple_spawn", "bin": "/opt/pyright-langserver", "args": ["--stdio"], "trusted": true, "base_init": {"python": {"pythonPath": "/p/bin/python"}}, "untrusted_init": {"isTrusted": false}, "seed": false}
-{"case": "spawn_untrusted_switch", "func": "simple_spawn", "bin": "/opt/svelteserver", "args": ["--stdio"], "trusted": false, "base_init": {"x": 1}, "untrusted_init": {"isTrusted": false}, "seed": false}
-{"case": "spawn_untrusted_no_switch", "func": "simple_spawn", "bin": "/opt/clangd", "args": ["--background-index", "--clang-tidy"], "trusted": false, "base_init": {"telemetry": {"enabled": false}}, "untrusted_init": null, "seed": false}
-{"case": "spawn_binary_missing", "func": "simple_spawn", "bin": null, "args": ["--stdio"], "trusted": false, "base_init": null, "untrusted_init": null, "seed": false}
-{"case": "spawn_no_init", "func": "simple_spawn", "bin": "/opt/gopls", "args": [], "trusted": false, "base_init": null, "untrusted_init": null, "seed": true}
-{"case": "spawn_seed_and_args", "func": "simple_spawn", "bin": "/opt/typescript-language-server", "args": ["--stdio"], "trusted": false, "base_init": {"tsserver": {"path": "/opt/typescript/lib"}}, "untrusted_init": null, "seed": true}
-{"case": "argv_tail", "func": "custom_argv", "bin": "/usr/local/bin/foo-ls", "command": ["foo-ls", "--stdio", "--trace"]}
-{"case": "argv_unresolved", "func": "custom_argv", "bin": null, "command": ["~/.local/bin/bar-ls"]}
-{"case": "argv_single", "func": "custom_argv", "bin": "/b", "command": ["only"]}
+{"func":"ext_or_basename","out":".py","case":"ext_py","path":"src/main.py"}
+{"func":"ext_or_basename","out":".py","case":"ext_upper","path":"SRC/Main.PY"}
+{"func":"ext_or_basename","out":".blade.php","case":"ext_blade_compound","path":"views/home.blade.php"}
+{"func":"ext_or_basename","out":".blade.php","case":"ext_blade_compound_upper","path":"views/home.BLADE.PHP"}
+{"func":"ext_or_basename","out":"Dockerfile","case":"ext_dockerfile_bare","path":"Dockerfile"}
+{"func":"ext_or_basename","out":"Dockerfile","case":"ext_dockerfile_nested","path":"ops/docker/Dockerfile"}
+{"func":"ext_or_basename","out":"notes","case":"ext_extensionless_notes","path":"notes"}
+{"func":"ext_or_basename","out":".bashrc","case":"ext_dotfile","path":".bashrc"}
+{"func":"ext_or_basename","out":".gz","case":"ext_last_segment","path":"dist/pkg.tar.gz"}
+{"func":"ext_or_basename","out":".","case":"ext_trailing_dot","path":"foo."}
+{"func":"ext_or_basename","out":"","case":"ext_trailing_slash","path":"pkg/dir/"}
+{"func":"ext_or_basename","out":"","case":"ext_empty","path":""}
+{"func":"language_id","out":"typescript","case":"lid_ts","path":"web/src/app.ts"}
+{"func":"language_id","out":"javascript","case":"lid_mjs","path":"web/src/app.mjs"}
+{"func":"language_id","out":"blade","case":"lid_blade","path":"res/views/index.blade.php"}
+{"func":"language_id","out":"plaintext","case":"lid_unknown","path":"a/b.zzz"}
+{"func":"language_id","out":"plaintext","case":"lid_dockerfile_basename","path":"Dockerfile"}
+{"func":"language_id","out":"custom-svelte","case":"lid_server_override","path":"y.svelte","srv_language_id":"custom-svelte"}
+{"func":"language_id","out":"python","case":"lid_empty_override","path":"z.py","srv_language_id":""}
+{"func":"language_table","out":{".py":"python",".pyi":"python",".ts":"typescript",".mts":"typescript",".cts":"typescript",".tsx":"typescriptreact",".js":"javascript",".mjs":"javascript",".cjs":"javascript",".jsx":"javascriptreact",".vue":"vue",".svelte":"svelte",".astro":"astro",".go":"go",".rs":"rust",".rb":"ruby",".rake":"ruby",".gemspec":"ruby",".ru":"ruby",".c":"c",".h":"c",".cc":"cpp",".cpp":"cpp",".cxx":"cpp",".hh":"cpp",".hpp":"cpp",".hxx":"cpp",".cs":"csharp",".csx":"csharp",".fs":"fsharp",".fsi":"fsharp",".fsx":"fsharp",".swift":"swift",".java":"java",".kt":"kotlin",".kts":"kotlin",".yaml":"yaml",".yml":"yaml",".json":"json",".jsonc":"jsonc",".lua":"lua",".php":"php",".blade.php":"blade",".prisma":"prisma",".dart":"dart",".ml":"ocaml",".mli":"ocaml",".sh":"shellscript",".bash":"shellscript",".zsh":"shellscript",".tf":"terraform",".tfvars":"terraform",".tex":"latex",".bib":"bibtex",".gleam":"gleam",".clj":"clojure",".cljc":"clojure",".edn":"clojure",".cljs":"clojurescript",".nix":"nix",".typ":"typst",".typc":"typst",".hs":"haskell",".lhs":"haskell",".jl":"julia",".ex":"elixir",".exs":"elixir",".zig":"zig",".zon":"zig",".dockerfile":"dockerfile",".ps1":"powershell",".psm1":"powershell",".psd1":"powershell"},"case":"table"}
+{"func":"matches","out":true,"case":"match_header","path":"inc/a.h","extensions":[".c",".h"]}
+{"func":"matches","out":false,"case":"match_cpp_not_c","path":"inc/a.hpp","extensions":[".c",".h"]}
+{"func":"matches","out":true,"case":"match_dockerfile_exact","path":"ops/Dockerfile","extensions":[".dockerfile","Dockerfile"]}
+{"func":"matches","out":false,"case":"match_dockerfile_lower","path":"ops/dockerfile","extensions":[".dockerfile","Dockerfile"]}
+{"func":"matches","out":true,"case":"match_case_insensitive_ext","path":"a.PHP","extensions":[".php"]}
+{"func":"find_server","out":{"server_id":"pyright","extensions":[".py",".pyi"],"seed_first_push":false,"multi_root":true,"description":"Python — Microsoft pyright","language_id":""},"case":"find_py","path":"a/b/main.py"}
+{"func":"find_server","out":{"server_id":"typescript","extensions":[".ts",".tsx",".js",".jsx",".mjs",".cjs",".mts",".cts"],"seed_first_push":true,"multi_root":false,"description":"JavaScript/TypeScript — typescript-language-server","language_id":""},"case":"find_tsx","path":"a/b/App.tsx"}
+{"func":"find_server","out":{"server_id":"laravel-lsp","extensions":[".blade.php"],"seed_first_push":false,"multi_root":false,"description":"Laravel Blade — laravel-lsp (manual: composer global require laravel/lsp)","language_id":""},"case":"find_blade_before_php","path":"a/b/home.blade.php"}
+{"func":"find_server","out":{"server_id":"intelephense","extensions":[".php"],"seed_first_push":false,"multi_root":false,"description":"PHP — intelephense","language_id":""},"case":"find_php","path":"a/b/home.php"}
+{"func":"find_server","out":{"server_id":"dockerfile-ls","extensions":[".dockerfile","Dockerfile"],"seed_first_push":false,"multi_root":false,"description":"Dockerfile — dockerfile-language-server-nodejs","language_id":""},"case":"find_dockerfile","path":"deploy/Dockerfile"}
+{"func":"find_server","out":null,"case":"find_none","path":"a/b/file.unknownext"}
+{"func":"find_server","out":{"server_id":"powershell","extensions":[".ps1",".psm1",".psd1"],"seed_first_push":false,"multi_root":false,"description":"PowerShell — PowerShellEditorServices (manual bundle)","language_id":""},"case":"find_ps1","path":"win/deploy.ps1"}
+{"func":"find_server","out":{"server_id":"mypy","extensions":[".py"],"description":"mypy — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false},"case":"find_custom_wins","path":"a/b/main.py","custom":{"mypy":{"command":["mypy-ls"],"extensions":[".py"]}}}
+{"func":"find_server","out":{"server_id":"pyright","extensions":[".py",".pyi"],"seed_first_push":false,"multi_root":true,"description":"Python — Microsoft pyright","language_id":""},"case":"find_custom_builtin_id_ignored","path":"a/b/main.py","custom":{"pyright":{"command":["x"],"extensions":[".py"]}}}
+{"func":"find_server","out":{"server_id":"foolang","extensions":[".foo"],"description":"foolang — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false},"case":"find_custom_new_ext","path":"a/b/tmpl.foo","custom":{"foolang":{"command":["foo-ls","--stdio"],"extensions":[".FOO"]}}}
+{"func":"registry","out":[{"server_id":"pyright","extensions":[".py",".pyi"],"seed_first_push":false,"multi_root":true,"description":"Python — Microsoft pyright","language_id":""},{"server_id":"typescript","extensions":[".ts",".tsx",".js",".jsx",".mjs",".cjs",".mts",".cts"],"seed_first_push":true,"multi_root":false,"description":"JavaScript/TypeScript — typescript-language-server","language_id":""},{"server_id":"vue-language-server","extensions":[".vue"],"seed_first_push":false,"multi_root":false,"description":"Vue.js — @vue/language-server","language_id":""},{"server_id":"svelte-language-server","extensions":[".svelte"],"seed_first_push":false,"multi_root":false,"description":"Svelte — svelte-language-server","language_id":""},{"server_id":"astro-language-server","extensions":[".astro"],"seed_first_push":false,"multi_root":false,"description":"Astro — @astrojs/language-server","language_id":""},{"server_id":"gopls","extensions":[".go"],"seed_first_push":false,"multi_root":false,"description":"Go — gopls","language_id":""},{"server_id":"rust-analyzer","extensions":[".rs"],"seed_first_push":false,"multi_root":false,"description":"Rust — rust-analyzer","language_id":""},{"server_id":"clangd","extensions":[".c",".cpp",".cc",".cxx",".h",".hh",".hpp",".hxx"],"seed_first_push":false,"multi_root":false,"description":"C/C++ — clangd","language_id":""},{"server_id":"bash-language-server","extensions":[".sh",".bash",".zsh",".ksh"],"seed_first_push":false,"multi_root":false,"description":"Bash — bash-language-server","language_id":""},{"server_id":"yaml-language-server","extensions":[".yaml",".yml"],"seed_first_push":false,"multi_root":false,"description":"YAML — yaml-language-server","language_id":""},{"server_id":"lua-language-server","extensions":[".lua"],"seed_first_push":false,"multi_root":false,"description":"Lua — lua-language-server","language_id":""},{"server_id":"laravel-lsp","extensions":[".blade.php"],"seed_first_push":false,"multi_root":false,"description":"Laravel Blade — laravel-lsp (manual: composer global require laravel/lsp)","language_id":""},{"server_id":"intelephense","extensions":[".php"],"seed_first_push":false,"multi_root":false,"description":"PHP — intelephense","language_id":""},{"server_id":"ocaml-lsp","extensions":[".ml",".mli"],"seed_first_push":false,"multi_root":false,"description":"OCaml — ocaml-lsp","language_id":""},{"server_id":"dockerfile-ls","extensions":[".dockerfile","Dockerfile"],"seed_first_push":false,"multi_root":false,"description":"Dockerfile — dockerfile-language-server-nodejs","language_id":""},{"server_id":"terraform-ls","extensions":[".tf",".tfvars"],"seed_first_push":false,"multi_root":false,"description":"Terraform — terraform-ls","language_id":""},{"server_id":"dart","extensions":[".dart"],"seed_first_push":false,"multi_root":false,"description":"Dart — built-in language server","language_id":""},{"server_id":"haskell-language-server","extensions":[".hs",".lhs"],"seed_first_push":false,"multi_root":false,"description":"Haskell — haskell-language-server","language_id":""},{"server_id":"julia","extensions":[".jl"],"seed_first_push":false,"multi_root":false,"description":"Julia — LanguageServer.jl","language_id":""},{"server_id":"clojure-lsp","extensions":[".clj",".cljs",".cljc",".edn"],"seed_first_push":false,"multi_root":false,"description":"Clojure — clojure-lsp","language_id":""},{"server_id":"nixd","extensions":[".nix"],"seed_first_push":false,"multi_root":false,"description":"Nix — nixd","language_id":""},{"server_id":"zls","extensions":[".zig",".zon"],"seed_first_push":false,"multi_root":false,"description":"Zig — zls","language_id":""},{"server_id":"gleam","extensions":[".gleam"],"seed_first_push":false,"multi_root":false,"description":"Gleam — built-in language server","language_id":""},{"server_id":"elixir-ls","extensions":[".ex",".exs"],"seed_first_push":false,"multi_root":false,"description":"Elixir — elixir-ls","language_id":""},{"server_id":"prisma","extensions":[".prisma"],"seed_first_push":false,"multi_root":false,"description":"Prisma — built-in language server","language_id":""},{"server_id":"kotlin-language-server","extensions":[".kt",".kts"],"seed_first_push":false,"multi_root":false,"description":"Kotlin — kotlin-language-server","language_id":""},{"server_id":"jdtls","extensions":[".java"],"seed_first_push":false,"multi_root":false,"description":"Java — Eclipse JDT Language Server","language_id":""},{"server_id":"powershell","extensions":[".ps1",".psm1",".psd1"],"seed_first_push":false,"multi_root":false,"description":"PowerShell — PowerShellEditorServices (manual bundle)","language_id":""}],"case":"registry"}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x","y"],"description":"x — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_min","cfg":{"x":{"command":["bin","a"],"extensions":[".X","y"]}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"x — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_empty_description","cfg":{"x":{"command":["bin"],"extensions":[".X"],"description":"","language_id":null}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"x — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_zero_description","cfg":{"x":{"command":["bin"],"extensions":[".X"],"description":0}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"True","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_true_description","cfg":{"x":{"command":["bin"],"extensions":[".X"],"description":true}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"5","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_int_description","cfg":{"x":{"command":["bin"],"extensions":[".X"],"description":5}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"x — custom (lsp.servers)","language_id":"7","seed_first_push":false,"multi_root":false}],"case":"custom_int_language_id","cfg":{"x":{"command":["bin"],"extensions":[".X"],"language_id":7}}}
+{"func":"custom_servers","out":[],"case":"custom_builtin_shadow","cfg":{"pyright":{"command":["bin"],"extensions":[".X"]}}}
+{"func":"custom_servers","out":[],"case":"custom_command_not_list","cfg":{"x":{"command":"bin","extensions":[".X"]}}}
+{"func":"custom_servers","out":[],"case":"custom_command_empty_arg","cfg":{"x":{"command":["bin",""],"extensions":[".X"]}}}
+{"func":"custom_servers","out":[],"case":"custom_no_extensions","cfg":{"x":{"command":["bin"],"extensions":[]}}}
+{"func":"custom_servers","out":[],"case":"custom_non_string_ext","cfg":{"x":{"command":["bin"],"extensions":[".X",3]}}}
+{"func":"custom_servers","out":[],"case":"custom_empty_command","cfg":{"x":{"command":[],"extensions":[".X"]}}}
+{"func":"custom_servers","out":[],"case":"custom_cfg_not_dict","cfg":{"x":"notadict"}}
+{"func":"custom_servers","out":[],"case":"custom_missing_ext_key","cfg":{"x":{"command":["bin"]}}}
+{"func":"custom_servers","out":[{"server_id":"x","extensions":[".x"],"description":"d","language_id":"customlang","seed_first_push":false,"multi_root":false}],"case":"custom_full","cfg":{"x":{"command":["bin"],"extensions":[".X"],"root_markers":[],"description":"d","language_id":"customlang"}}}
+{"func":"custom_servers","out":[{"server_id":"mk","extensions":[".x","Y","Makefile"],"description":"mk — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false}],"case":"custom_bare_ext_case","cfg":{"mk":{"command":["mk-ls"],"extensions":[".X","Y","Makefile"]}}}
+{"func":"find_server","out":{"server_id":"mk","extensions":["Makefile"],"description":"mk — custom (lsp.servers)","language_id":"","seed_first_push":false,"multi_root":false},"case":"find_custom_bare_ext","path":"src/Makefile","custom":{"mk":{"command":["mk-ls"],"extensions":["Makefile"]}}}
+{"func":"find_server","out":null,"case":"find_custom_bare_ext_lower_miss","path":"src/Makefile","custom":{"mk":{"command":["mk-ls"],"extensions":["makefile"]}}}
+{"func":"root_decision","out":"/ws","case":"root_no_markers","markers":null,"found":"/elsewhere","found_plain":"/elsewhere","workspace":"/ws","excludes":null}
+{"func":"root_decision","out":"","case":"root_no_markers_empty_ws","markers":null,"found":null,"found_plain":null,"workspace":"","excludes":null}
+{"func":"root_decision","out":"/proj","case":"root_hit","markers":["Cargo.toml"],"found":"/proj","found_plain":null,"workspace":"/ws","excludes":[]}
+{"func":"root_decision","out":"/ws","case":"root_miss_falls_back","markers":["Cargo.toml"],"found":null,"found_plain":null,"workspace":"/ws","excludes":[]}
+{"func":"root_decision","out":null,"case":"root_exclude_fired","markers":["package.json"],"found":null,"found_plain":"/deno-proj","workspace":"/ws","excludes":["deno.json"]}
+{"func":"root_decision","out":"/ws","case":"root_exclude_inactive","markers":["package.json"],"found":null,"found_plain":null,"workspace":"/ws","excludes":["deno.json"]}
+{"func":"root_decision","out":"/ws","case":"root_empty_found_falls_back","markers":["go.mod"],"found":"","found_plain":null,"workspace":"/ws","excludes":[]}
+{"func":"root_decision","out":"/hit","case":"root_empty_marker_list","markers":[],"found":"/hit","found_plain":null,"workspace":"/ws","excludes":[]}
+{"func":"untrusted_safe","out":true,"case":"safe_pyright","server_id":"pyright"}
+{"func":"untrusted_safe","out":false,"case":"safe_gopls","server_id":"gopls"}
+{"func":"untrusted_safe","out":true,"case":"safe_svelte","server_id":"svelte-language-server"}
+{"func":"untrusted_safe","out":false,"case":"safe_powershell","server_id":"powershell"}
+{"func":"untrusted_safe","out":false,"case":"safe_empty","server_id":""}
+{"func":"simple_spawn","out":{"command":["/opt/pyright-langserver","--stdio"],"init":{"python":{"pythonPath":"/p/bin/python"}},"seed":false},"case":"spawn_trusted_base_init","bin":"/opt/pyright-langserver","args":["--stdio"],"trusted":true,"base_init":{"python":{"pythonPath":"/p/bin/python"}},"untrusted_init":{"isTrusted":false},"seed":false}
+{"func":"simple_spawn","out":{"command":["/opt/svelteserver","--stdio"],"init":{"isTrusted":false},"seed":false},"case":"spawn_untrusted_switch","bin":"/opt/svelteserver","args":["--stdio"],"trusted":false,"base_init":{"x":1},"untrusted_init":{"isTrusted":false},"seed":false}
+{"func":"simple_spawn","out":{"command":["/opt/clangd","--background-index","--clang-tidy"],"init":{"telemetry":{"enabled":false}},"seed":false},"case":"spawn_untrusted_no_switch","bin":"/opt/clangd","args":["--background-index","--clang-tidy"],"trusted":false,"base_init":{"telemetry":{"enabled":false}},"untrusted_init":null,"seed":false}
+{"func":"simple_spawn","out":null,"case":"spawn_binary_missing","bin":null,"args":["--stdio"],"trusted":false,"base_init":null,"untrusted_init":null,"seed":false}
+{"func":"simple_spawn","out":{"command":["/opt/gopls"],"init":null,"seed":true},"case":"spawn_no_init","bin":"/opt/gopls","args":[],"trusted":false,"base_init":null,"untrusted_init":null,"seed":true}
+{"func":"simple_spawn","out":{"command":["/opt/typescript-language-server","--stdio"],"init":{"tsserver":{"path":"/opt/typescript/lib"}},"seed":true},"case":"spawn_seed_and_args","bin":"/opt/typescript-language-server","args":["--stdio"],"trusted":false,"base_init":{"tsserver":{"path":"/opt/typescript/lib"}},"untrusted_init":null,"seed":true}
+{"func":"custom_argv","out":["/usr/local/bin/foo-ls","--stdio","--trace"],"case":"argv_tail","bin":"/usr/local/bin/foo-ls","command":["foo-ls","--stdio","--trace"]}
+{"func":"custom_argv","out":null,"case":"argv_unresolved","bin":null,"command":["~/.local/bin/bar-ls"]}
+{"func":"custom_argv","out":["/b"],"case":"argv_single","bin":"/b","command":["only"]}

@@ -1,16 +1,16 @@
-{"func":"index","out":0,"argv":["serve","--port","0"]}
-{"func":"index","out":0,"argv":["dashboard","--port=0"]}
-{"func":"index","out":1,"argv":["x","serve","--port","0"]}
-{"func":"index","out":0,"argv":["dashboard"]}
-{"func":"index","out":null,"argv":[]}
-{"func":"ephemeral","out":true,"argv":["serve","--port","0"]}
-{"func":"ephemeral","out":true,"argv":["dashboard","--port=0"]}
-{"func":"ephemeral","out":true,"argv":["x","serve","--port","0"]}
-{"func":"ephemeral","out":false,"argv":["dashboard"]}
-{"func":"ephemeral","out":false,"argv":[]}
-{"func":"ephemeral","out":false,"argv":["serve","--port","1"]}
-{"func":"ephemeral","out":false,"argv":["serve","--port=","0"]}
-{"func":"ephemeral","out":false,"argv":["--port","0"]}
-{"func":"ephemeral","out":true,"argv":["dashboard","--port",0]}
-{"func":"ephemeral","out":true,"argv":["dashboard","--port= 0 "]}
-{"func":"ephemeral","out":false,"argv":["dashboard","--port=a=0"]}
+{"func":"index","out":0,"out":0,"argv":["serve","--port","0"]}
+{"func":"index","out":0,"out":0,"argv":["dashboard","--port=0"]}
+{"func":"index","out":1,"out":1,"argv":["x","serve","--port","0"]}
+{"func":"index","out":0,"out":0,"argv":["dashboard"]}
+{"func":"index","out":null,"out":null,"argv":[]}
+{"func":"ephemeral","out":true,"out":true,"argv":["serve","--port","0"]}
+{"func":"ephemeral","out":true,"out":true,"argv":["dashboard","--port=0"]}
+{"func":"ephemeral","out":true,"out":true,"argv":["x","serve","--port","0"]}
+{"func":"ephemeral","out":false,"out":false,"argv":["dashboard"]}
+{"func":"ephemeral","out":false,"out":false,"argv":[]}
+{"func":"ephemeral","out":false,"out":false,"argv":["serve","--port","1"]}
+{"func":"ephemeral","out":false,"out":false,"argv":["serve","--port=","0"]}
+{"func":"ephemeral","out":false,"out":false,"argv":["--port","0"]}
+{"func":"ephemeral","out":true,"out":true,"argv":["dashboard","--port",0]}
+{"func":"ephemeral","out":true,"out":true,"argv":["dashboard","--port= 0 "]}
+{"func":"ephemeral","out":false,"out":false,"argv":["dashboard","--port=a=0"]}

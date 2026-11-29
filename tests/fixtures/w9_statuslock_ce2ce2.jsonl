@@ -1,14 +1,14 @@
-{"case":1,"func":"reset"}
-{"case":2,"func":"reported","lock_dir":"/home/u/.hermes/gateway-locks"}
-{"case":3,"func":"unusable","lock_dir":"/home/u/.hermes/gateway-locks","errno":13,"strerror":"Permission denied","filename":"/home/u/.hermes/gateway-locks"}
-{"case":4,"func":"reported","lock_dir":"/home/u/.hermes/gateway-locks"}
-{"case":5,"func":"unusable","lock_dir":"/home/u/.hermes/gateway-locks","errno":13,"strerror":"Permission denied","filename":"/home/u/.hermes/gateway-locks"}
-{"case":6,"func":"recovered","lock_dir":"/home/u/.hermes/gateway-locks"}
-{"case":7,"func":"reported","lock_dir":"/home/u/.hermes/gateway-locks"}
-{"case":8,"func":"unusable","lock_dir":"/var/locks","errno":5,"strerror":"Input/output error","filename":"/var/locks/token.lock"}
-{"case":9,"func":"reported","lock_dir":"/var/locks"}
-{"case":10,"func":"reported","lock_dir":"/home/u/.hermes/gateway-locks"}
-{"case":11,"func":"reset"}
-{"case":12,"func":"reported","lock_dir":"/var/locks"}
-{"case":13,"func":"unusable","lock_dir":"C:\\Users\\u\\gateway-locks","errno":5,"strerror":"Access is denied","filename":"C:\\Users\\u\\gateway-locks"}
-{"case":14,"func":"reported","lock_dir":"C:\\Users\\u\\gateway-locks"}
+{"func":"reset","out":null,"case":1}
+{"func":"reported","out":false,"case":2,"lock_dir":"/home/u/.hermes/gateway-locks"}
+{"func":"unusable","out":{"errno":13,"message":"gateway lock directory is not usable: [Errno 13] Permission denied: '/home/u/.hermes/gateway-locks'","filename":"\\home\\u\\.hermes\\gateway-locks","type":"ScopedLockDirUnusable"},"case":3,"lock_dir":"/home/u/.hermes/gateway-locks","errno":13,"strerror":"Permission denied","filename":"/home/u/.hermes/gateway-locks"}
+{"func":"reported","out":true,"case":4,"lock_dir":"/home/u/.hermes/gateway-locks"}
+{"func":"unusable","out":{"errno":13,"message":"gateway lock directory is not usable: [Errno 13] Permission denied: '/home/u/.hermes/gateway-locks'","filename":"\\home\\u\\.hermes\\gateway-locks","type":"ScopedLockDirUnusable"},"case":5,"lock_dir":"/home/u/.hermes/gateway-locks","errno":13,"strerror":"Permission denied","filename":"/home/u/.hermes/gateway-locks"}
+{"func":"recovered","out":null,"case":6,"lock_dir":"/home/u/.hermes/gateway-locks"}
+{"func":"reported","out":false,"case":7,"lock_dir":"/home/u/.hermes/gateway-locks"}
+{"func":"unusable","out":{"errno":5,"message":"gateway lock directory is not usable: [Errno 5] Input/output error: '/var/locks/token.lock'","filename":"\\var\\locks","type":"ScopedLockDirUnusable"},"case":8,"lock_dir":"/var/locks","errno":5,"strerror":"Input/output error","filename":"/var/locks/token.lock"}
+{"func":"reported","out":true,"case":9,"lock_dir":"/var/locks"}
+{"func":"reported","out":false,"case":10,"lock_dir":"/home/u/.hermes/gateway-locks"}
+{"func":"reset","out":null,"case":11}
+{"func":"reported","out":false,"case":12,"lock_dir":"/var/locks"}
+{"func":"unusable","out":{"errno":5,"message":"gateway lock directory is not usable: [Errno 5] Access is denied: 'C:\\\\Users\\\\u\\\\gateway-locks'","filename":"C:\\Users\\u\\gateway-locks","type":"ScopedLockDirUnusable"},"case":13,"lock_dir":"C:\\Users\\u\\gateway-locks","errno":5,"strerror":"Access is denied","filename":"C:\\Users\\u\\gateway-locks"}
+{"func":"reported","out":true,"case":14,"lock_dir":"C:\\Users\\u\\gateway-locks"}

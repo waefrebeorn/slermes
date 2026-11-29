@@ -1,67 +1,67 @@
-{"func": "env_number", "case": "int-512", "key": "K", "env": {"K": "512"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-missing", "key": "K", "env": {}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-padded", "key": "K", "env": {"K": "  12  "}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-float-text", "key": "K", "env": {"K": "12.5"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-garbage", "key": "K", "env": {"K": "abc"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-underscore", "key": "K", "env": {"K": "1_000"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-plus", "key": "K", "env": {"K": "+7"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "int-negative", "key": "K", "env": {"K": "-3"}, "default": 8, "cast": "int"}
-{"func": "env_number", "case": "float-exp", "key": "K", "env": {"K": "1e3"}, "default": 2.5, "cast": "float"}
-{"func": "env_number", "case": "float-hex", "key": "K", "env": {"K": "0x10"}, "default": 2.5, "cast": "float"}
-{"func": "env_number", "case": "float-empty", "key": "K", "env": {"K": ""}, "default": 2.5, "cast": "float"}
-{"func": "env_number", "case": "float-underscore", "key": "K", "env": {"K": "1_0.5"}, "default": 2.5, "cast": "float"}
-{"func": "ptb_request_kwargs", "case": "defaults", "env": {}}
-{"func": "ptb_request_kwargs", "case": "pool64-timeout1.5", "env": {"HERMES_TELEGRAM_HTTP_POOL_SIZE": "64", "HERMES_TELEGRAM_HTTP_POOL_TIMEOUT": "1.5"}}
-{"func": "ptb_request_kwargs", "case": "bad-pool-exp-read", "env": {"HERMES_TELEGRAM_HTTP_POOL_SIZE": "lots", "HERMES_TELEGRAM_HTTP_READ_TIMEOUT": "1e1"}}
-{"func": "ptb_request_kwargs", "case": "all-five", "env": {"HERMES_TELEGRAM_HTTP_POOL_SIZE": "128", "HERMES_TELEGRAM_HTTP_POOL_TIMEOUT": "8", "HERMES_TELEGRAM_HTTP_CONNECT_TIMEOUT": "3.5", "HERMES_TELEGRAM_HTTP_READ_TIMEOUT": "5", "HERMES_TELEGRAM_HTTP_WRITE_TIMEOUT": "7.25"}}
-{"func": "ptb_request_kwargs", "case": "negative-pool", "env": {"HERMES_TELEGRAM_HTTP_POOL_SIZE": "-4"}}
-{"func": "getupdates_keepalive", "case": "win32", "platform": "win32"}
-{"func": "getupdates_keepalive", "case": "linux", "platform": "linux"}
-{"func": "getupdates_keepalive", "case": "darwin", "platform": "darwin"}
-{"func": "keepalive_options", "case": "posix-all", "avail": ["TCP_KEEPIDLE", "TCP_KEEPINTVL", "TCP_KEEPCNT"]}
-{"func": "keepalive_options", "case": "idle-only", "avail": ["TCP_KEEPIDLE"]}
-{"func": "keepalive_options", "case": "bsd-keepalive", "avail": ["TCP_KEEPALIVE", "TCP_KEEPINTVL", "TCP_KEEPCNT"]}
-{"func": "keepalive_options", "case": "no-idle", "avail": ["TCP_KEEPINTVL", "TCP_KEEPCNT"]}
-{"func": "keepalive_options", "case": "none", "avail": []}
-{"func": "keepalive_options", "case": "count-only", "avail": ["TCP_KEEPCNT"]}
-{"func": "proxy_target_hosts", "case": "local-bot-api", "base_url": "http://127.0.0.1:8081", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "trailing-slash", "base_url": "https://api.example.com/telegram/", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "bare-host", "base_url": "api.example.com", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "ipv6", "base_url": "http://[::1]:8080", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "bad-port", "base_url": "http://host:abc/", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "port-zero", "base_url": "http://host:0/", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "https-default-port", "base_url": "https://host/", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "uppercase", "base_url": "http://API.Example.COM/telegram/", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "no-host", "base_url": "/x", "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "none", "base_url": null, "fallback_ips": ["149.154.166.110", "149.154.167.220"]}
-{"func": "proxy_target_hosts", "case": "no-fallback", "base_url": null, "fallback_ips": []}
-{"func": "bot_api_urls", "case": "bare", "extra": {"base_url": "http://127.0.0.1:8081"}}
-{"func": "bot_api_urls", "case": "bare-slash", "extra": {"base_url": "http://127.0.0.1:8081/"}}
-{"func": "bot_api_urls", "case": "path", "extra": {"base_url": "https://h/telegram/"}}
-{"func": "bot_api_urls", "case": "bot-path", "extra": {"base_url": "https://h/bot"}}
-{"func": "bot_api_urls", "case": "padded-empty-file", "extra": {"base_url": "  https://h:1/  ", "base_file_url": ""}}
-{"func": "bot_api_urls", "case": "own-file-url", "extra": {"base_url": "https://h/x", "base_file_url": "https://f/file/bot/"}}
-{"func": "bot_api_urls", "case": "no-base", "extra": {}}
-{"func": "bot_api_urls", "case": "file-only", "extra": {"base_file_url": "https://f"}}
-{"func": "bot_api_urls", "case": "none", "extra": null}
-{"func": "bot_api_urls", "case": "root-path", "extra": {"base_url": "/x"}}
-{"func": "verify_decision", "case": "bool-true", "extra": {"tls_classic_key_exchange": true}}
-{"func": "verify_decision", "case": "bool-false", "extra": {"tls_classic_key_exchange": false}}
-{"func": "verify_decision", "case": "string-yes", "extra": {"tls_classic_key_exchange": "yes"}}
-{"func": "verify_decision", "case": "string-padded", "extra": {"tls_classic_key_exchange": " TRUE "}}
-{"func": "verify_decision", "case": "string-off", "extra": {"tls_classic_key_exchange": "off"}}
-{"func": "verify_decision", "case": "string-maybe", "extra": {"tls_classic_key_exchange": "maybe"}}
-{"func": "verify_decision", "case": "null", "extra": {"tls_classic_key_exchange": null}}
-{"func": "verify_decision", "case": "int-1", "extra": {"tls_classic_key_exchange": 1}}
-{"func": "verify_decision", "case": "int-0", "extra": {"tls_classic_key_exchange": 0}}
-{"func": "verify_decision", "case": "list", "extra": {"tls_classic_key_exchange": []}}
-{"func": "verify_decision", "case": "object", "extra": {"tls_classic_key_exchange": {"a": 1}}}
-{"func": "verify_decision", "case": "empty-string", "extra": {"tls_classic_key_exchange": ""}}
-{"func": "verify_decision", "case": "string-1", "extra": {"tls_classic_key_exchange": "1"}}
-{"func": "verify_decision", "case": "missing-key", "extra": {}}
-{"func": "verify_decision", "case": "no-extra", "extra": null}
-{"func": "classic_proxy_decision", "case": "https-classic", "proxy_url": "https://proxy.local:3128", "is_str": true, "verify_is_classic": true}
-{"func": "classic_proxy_decision", "case": "https-plain", "proxy_url": "https://proxy.local:3128", "is_str": true, "verify_is_classic": false}
-{"func": "classic_proxy_decision", "case": "http-classic", "proxy_url": "http://proxy.local:3128", "is_str": true, "verify_is_classic": true}
-{"func": "classic_proxy_decision", "case": "none", "proxy_url": null, "is_str": true, "verify_is_classic": true}
-{"func": "classic_proxy_decision", "case": "not-str", "proxy_url": "https://proxy.local:3128", "is_str": false, "verify_is_classic": true}
+{"func":"env_number","out":512,"case":"int-512","key":"K","env":{"K":"512"},"default":8,"cast":"int"}
+{"func":"env_number","out":8,"case":"int-missing","key":"K","env":{},"default":8,"cast":"int"}
+{"func":"env_number","out":12,"case":"int-padded","key":"K","env":{"K":"  12  "},"default":8,"cast":"int"}
+{"func":"env_number","out":8,"case":"int-float-text","key":"K","env":{"K":"12.5"},"default":8,"cast":"int"}
+{"func":"env_number","out":8,"case":"int-garbage","key":"K","env":{"K":"abc"},"default":8,"cast":"int"}
+{"func":"env_number","out":1000,"case":"int-underscore","key":"K","env":{"K":"1_000"},"default":8,"cast":"int"}
+{"func":"env_number","out":7,"case":"int-plus","key":"K","env":{"K":"+7"},"default":8,"cast":"int"}
+{"func":"env_number","out":-3,"case":"int-negative","key":"K","env":{"K":"-3"},"default":8,"cast":"int"}
+{"func":"env_number","out":1000,"case":"float-exp","key":"K","env":{"K":"1e3"},"default":2.5,"cast":"float"}
+{"func":"env_number","out":2.5,"case":"float-hex","key":"K","env":{"K":"0x10"},"default":2.5,"cast":"float"}
+{"func":"env_number","out":2.5,"case":"float-empty","key":"K","env":{"K":""},"default":2.5,"cast":"float"}
+{"func":"env_number","out":10.5,"case":"float-underscore","key":"K","env":{"K":"1_0.5"},"default":2.5,"cast":"float"}
+{"func":"ptb_request_kwargs","out":{"connection_pool_size":512,"pool_timeout":8,"connect_timeout":10,"read_timeout":20,"write_timeout":20,"media_write_timeout":60},"case":"defaults","env":{}}
+{"func":"ptb_request_kwargs","out":{"connection_pool_size":64,"pool_timeout":1.5,"connect_timeout":10,"read_timeout":20,"write_timeout":20,"media_write_timeout":60},"case":"pool64-timeout1.5","env":{"HERMES_TELEGRAM_HTTP_POOL_SIZE":"64","HERMES_TELEGRAM_HTTP_POOL_TIMEOUT":"1.5"}}
+{"func":"ptb_request_kwargs","out":{"connection_pool_size":512,"pool_timeout":8,"connect_timeout":10,"read_timeout":10,"write_timeout":20,"media_write_timeout":60},"case":"bad-pool-exp-read","env":{"HERMES_TELEGRAM_HTTP_POOL_SIZE":"lots","HERMES_TELEGRAM_HTTP_READ_TIMEOUT":"1e1"}}
+{"func":"ptb_request_kwargs","out":{"connection_pool_size":128,"pool_timeout":8,"connect_timeout":3.5,"read_timeout":5,"write_timeout":7.25,"media_write_timeout":60},"case":"all-five","env":{"HERMES_TELEGRAM_HTTP_POOL_SIZE":"128","HERMES_TELEGRAM_HTTP_POOL_TIMEOUT":"8","HERMES_TELEGRAM_HTTP_CONNECT_TIMEOUT":"3.5","HERMES_TELEGRAM_HTTP_READ_TIMEOUT":"5","HERMES_TELEGRAM_HTTP_WRITE_TIMEOUT":"7.25"}}
+{"func":"ptb_request_kwargs","out":{"connection_pool_size":-4,"pool_timeout":8,"connect_timeout":10,"read_timeout":20,"write_timeout":20,"media_write_timeout":60},"case":"negative-pool","env":{"HERMES_TELEGRAM_HTTP_POOL_SIZE":"-4"}}
+{"func":"getupdates_keepalive","out":0,"case":"win32","platform":"win32"}
+{"func":"getupdates_keepalive","out":1,"case":"linux","platform":"linux"}
+{"func":"getupdates_keepalive","out":1,"case":"darwin","platform":"darwin"}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1],["IPPROTO_TCP","TCP_KEEPIDLE",30],["IPPROTO_TCP","TCP_KEEPINTVL",10],["IPPROTO_TCP","TCP_KEEPCNT",3]],"case":"posix-all","avail":["TCP_KEEPIDLE","TCP_KEEPINTVL","TCP_KEEPCNT"]}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1],["IPPROTO_TCP","TCP_KEEPIDLE",30]],"case":"idle-only","avail":["TCP_KEEPIDLE"]}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1],["IPPROTO_TCP","TCP_KEEPALIVE",30],["IPPROTO_TCP","TCP_KEEPINTVL",10],["IPPROTO_TCP","TCP_KEEPCNT",3]],"case":"bsd-keepalive","avail":["TCP_KEEPALIVE","TCP_KEEPINTVL","TCP_KEEPCNT"]}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1],["IPPROTO_TCP","TCP_KEEPINTVL",10],["IPPROTO_TCP","TCP_KEEPCNT",3]],"case":"no-idle","avail":["TCP_KEEPINTVL","TCP_KEEPCNT"]}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1]],"case":"none","avail":[]}
+{"func":"keepalive_options","out":[["SOL_SOCKET","SO_KEEPALIVE",1],["IPPROTO_TCP","TCP_KEEPCNT",3]],"case":"count-only","avail":["TCP_KEEPCNT"]}
+{"func":"proxy_target_hosts","out":["127.0.0.1:8081"],"case":"local-bot-api","base_url":"http://127.0.0.1:8081","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.example.com:443"],"case":"trailing-slash","base_url":"https://api.example.com/telegram/","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.example.com:443"],"case":"bare-host","base_url":"api.example.com","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["[::1]:8080"],"case":"ipv6","base_url":"http://[::1]:8080","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["host"],"case":"bad-port","base_url":"http://host:abc/","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["host:80"],"case":"port-zero","base_url":"http://host:0/","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["host:443"],"case":"https-default-port","base_url":"https://host/","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.example.com:80"],"case":"uppercase","base_url":"http://API.Example.COM/telegram/","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.telegram.org","149.154.166.110","149.154.167.220"],"case":"no-host","base_url":"/x","fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.telegram.org","149.154.166.110","149.154.167.220"],"case":"none","base_url":null,"fallback_ips":["149.154.166.110","149.154.167.220"]}
+{"func":"proxy_target_hosts","out":["api.telegram.org"],"case":"no-fallback","base_url":null,"fallback_ips":[]}
+{"func":"bot_api_urls","out":{"base_url":"http://127.0.0.1:8081/bot","base_file_url":"http://127.0.0.1:8081/file/bot"},"case":"bare","extra":{"base_url":"http://127.0.0.1:8081"}}
+{"func":"bot_api_urls","out":{"base_url":"http://127.0.0.1:8081/bot","base_file_url":"http://127.0.0.1:8081/file/bot"},"case":"bare-slash","extra":{"base_url":"http://127.0.0.1:8081/"}}
+{"func":"bot_api_urls","out":{"base_url":"https://h/telegram/","base_file_url":"https://h/telegram/"},"case":"path","extra":{"base_url":"https://h/telegram/"}}
+{"func":"bot_api_urls","out":{"base_url":"https://h/bot","base_file_url":"https://h/bot"},"case":"bot-path","extra":{"base_url":"https://h/bot"}}
+{"func":"bot_api_urls","out":{"base_url":"https://h:1/bot","base_file_url":"https://h:1/file/bot"},"case":"padded-empty-file","extra":{"base_url":"  https://h:1/  ","base_file_url":""}}
+{"func":"bot_api_urls","out":{"base_url":"https://h/x","base_file_url":"https://f/file/bot/"},"case":"own-file-url","extra":{"base_url":"https://h/x","base_file_url":"https://f/file/bot/"}}
+{"func":"bot_api_urls","out":{},"case":"no-base","extra":{}}
+{"func":"bot_api_urls","out":{},"case":"file-only","extra":{"base_file_url":"https://f"}}
+{"func":"bot_api_urls","out":{},"case":"none","extra":null}
+{"func":"bot_api_urls","out":{"base_url":"/x","base_file_url":"/x"},"case":"root-path","extra":{"base_url":"/x"}}
+{"func":"verify_decision","out":{"result":"classic","warned":false},"case":"bool-true","extra":{"tls_classic_key_exchange":true}}
+{"func":"verify_decision","out":{"result":"default","warned":false},"case":"bool-false","extra":{"tls_classic_key_exchange":false}}
+{"func":"verify_decision","out":{"result":"classic","warned":false},"case":"string-yes","extra":{"tls_classic_key_exchange":"yes"}}
+{"func":"verify_decision","out":{"result":"classic","warned":false},"case":"string-padded","extra":{"tls_classic_key_exchange":" TRUE "}}
+{"func":"verify_decision","out":{"result":"default","warned":false},"case":"string-off","extra":{"tls_classic_key_exchange":"off"}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"string-maybe","extra":{"tls_classic_key_exchange":"maybe"}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"null","extra":{"tls_classic_key_exchange":null}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"int-1","extra":{"tls_classic_key_exchange":1}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"int-0","extra":{"tls_classic_key_exchange":0}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"list","extra":{"tls_classic_key_exchange":[]}}
+{"func":"verify_decision","out":{"result":"default","warned":true},"case":"object","extra":{"tls_classic_key_exchange":{"a":1}}}
+{"func":"verify_decision","out":{"result":"default","warned":false},"case":"empty-string","extra":{"tls_classic_key_exchange":""}}
+{"func":"verify_decision","out":{"result":"classic","warned":false},"case":"string-1","extra":{"tls_classic_key_exchange":"1"}}
+{"func":"verify_decision","out":{"result":"default","warned":false},"case":"missing-key","extra":{}}
+{"func":"verify_decision","out":{"result":"default","warned":false},"case":"no-extra","extra":null}
+{"func":"classic_proxy_decision","out":{"result":"wrap"},"case":"https-classic","proxy_url":"https://proxy.local:3128","is_str":true,"verify_is_classic":true}
+{"func":"classic_proxy_decision","out":{"result":"passthrough"},"case":"https-plain","proxy_url":"https://proxy.local:3128","is_str":true,"verify_is_classic":false}
+{"func":"classic_proxy_decision","out":{"result":"passthrough"},"case":"http-classic","proxy_url":"http://proxy.local:3128","is_str":true,"verify_is_classic":true}
+{"func":"classic_proxy_decision","out":{"result":"passthrough"},"case":"none","proxy_url":null,"is_str":true,"verify_is_classic":true}
+{"func":"classic_proxy_decision","out":{"result":"passthrough"},"case":"not-str","proxy_url":"https://proxy.local:3128","is_str":false,"verify_is_classic":true}

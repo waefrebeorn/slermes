@@ -1,26 +1,26 @@
-{"func":"escape_mdv2","out":"a\\_b\\*c\\[d\\]e\\(f\\)g","case":0,"text":"a_b*c[d]e(f)g"}
-{"func":"escape_mdv2","out":"😀 \\*x\\* \\~y\\~ \\`z\\`","case":1,"text":"😀 *x* ~y~ `z`"}
-{"func":"escape_mdv2","out":"","case":2,"text":""}
-{"func":"escape_mdv2","out":"\\\\already","case":3,"text":"\\already"}
-{"func":"escape_mdv2","out":"1\\.5\\-2\\+3\\=5\\|6\\! \\> \\#tag","case":4,"text":"1.5-2+3=5|6! > #tag"}
-{"func":"escape_mdv2","out":"🧑‍🚀 ✅ café","case":5,"text":"🧑‍🚀 ✅ café"}
-{"func":"url_end","out":15,"case":6,"url":"https://x.com/a).,"}
-{"func":"url_end","out":19,"case":7,"url":"https://x.com/a(b)c)"}
-{"func":"url_end","out":16,"case":8,"url":"https://x.com/a("}
-{"func":"url_end","out":16,"case":9,"url":"https://x.com/a✅."}
-{"func":"url_end","out":5,"case":10,"url":"plain"}
-{"func":"url_end","out":15,"case":11,"url":"https://x.com/a)'\"?!"}
-{"func":"link_target_renders","out":true,"case":12,"target":"https://x.com/a"}
-{"func":"link_target_renders","out":false,"case":13,"target":"Title"}
-{"func":"link_target_renders","out":true,"case":14,"target":"mailto:a@b.c"}
-{"func":"link_target_renders","out":false,"case":15,"target":"@session:abc"}
-{"func":"link_target_renders","out":true,"case":16,"target":"x.com/a"}
-{"func":"link_target_renders","out":true,"case":17,"target":"x.com"}
-{"func":"link_target_renders","out":false,"case":18,"target":"ünï.com"}
-{"func":"link_target_renders","out":false,"case":19,"target":"https://x.com/a b"}
-{"func":"link_target_renders","out":true,"case":20,"target":"  https://x.com/a  "}
-{"func":"crosses_quote_edge","out":true,"case":21,"text":"a\n> b","start":0,"end":5}
-{"func":"crosses_quote_edge","out":false,"case":22,"text":"a\nb","start":0,"end":3}
-{"func":"crosses_quote_edge","out":false,"case":23,"text":"plain text","start":0,"end":10}
-{"func":"crosses_quote_edge","out":true,"case":24,"text":"> a\nb","start":0,"end":5}
-{"func":"crosses_quote_edge","out":true,"case":25,"text":"🚀 x\n> y","start":0,"end":9}
+{"func":"escape_mdv2","out":"a\\_b\\*c\\[d\\]e\\(f\\)g","out":"a\\_b\\*c\\[d\\]e\\(f\\)g","case":0,"text":"a_b*c[d]e(f)g"}
+{"func":"escape_mdv2","out":"😀 \\*x\\* \\~y\\~ \\`z\\`","out":"😀 \\*x\\* \\~y\\~ \\`z\\`","case":1,"text":"😀 *x* ~y~ `z`"}
+{"func":"escape_mdv2","out":"","out":"","case":2,"text":""}
+{"func":"escape_mdv2","out":"\\\\already","out":"\\\\already","case":3,"text":"\\already"}
+{"func":"escape_mdv2","out":"1\\.5\\-2\\+3\\=5\\|6\\! \\> \\#tag","out":"1\\.5\\-2\\+3\\=5\\|6\\! \\> \\#tag","case":4,"text":"1.5-2+3=5|6! > #tag"}
+{"func":"escape_mdv2","out":"🧑‍🚀 ✅ café","out":"🧑‍🚀 ✅ café","case":5,"text":"🧑‍🚀 ✅ café"}
+{"func":"url_end","out":15,"out":15,"case":6,"url":"https://x.com/a).,"}
+{"func":"url_end","out":19,"out":19,"case":7,"url":"https://x.com/a(b)c)"}
+{"func":"url_end","out":16,"out":16,"case":8,"url":"https://x.com/a("}
+{"func":"url_end","out":16,"out":16,"case":9,"url":"https://x.com/a✅."}
+{"func":"url_end","out":5,"out":5,"case":10,"url":"plain"}
+{"func":"url_end","out":15,"out":15,"case":11,"url":"https://x.com/a)'\"?!"}
+{"func":"link_target_renders","out":true,"out":true,"case":12,"target":"https://x.com/a"}
+{"func":"link_target_renders","out":false,"out":false,"case":13,"target":"Title"}
+{"func":"link_target_renders","out":true,"out":true,"case":14,"target":"mailto:a@b.c"}
+{"func":"link_target_renders","out":false,"out":false,"case":15,"target":"@session:abc"}
+{"func":"link_target_renders","out":true,"out":true,"case":16,"target":"x.com/a"}
+{"func":"link_target_renders","out":true,"out":true,"case":17,"target":"x.com"}
+{"func":"link_target_renders","out":false,"out":false,"case":18,"target":"ünï.com"}
+{"func":"link_target_renders","out":false,"out":false,"case":19,"target":"https://x.com/a b"}
+{"func":"link_target_renders","out":true,"out":true,"case":20,"target":"  https://x.com/a  "}
+{"func":"crosses_quote_edge","out":true,"out":true,"case":21,"text":"a\n> b","start":0,"end":5}
+{"func":"crosses_quote_edge","out":false,"out":false,"case":22,"text":"a\nb","start":0,"end":3}
+{"func":"crosses_quote_edge","out":false,"out":false,"case":23,"text":"plain text","start":0,"end":10}
+{"func":"crosses_quote_edge","out":true,"out":true,"case":24,"text":"> a\nb","start":0,"end":5}
+{"func":"crosses_quote_edge","out":true,"out":true,"case":25,"text":"🚀 x\n> y","start":0,"end":9}

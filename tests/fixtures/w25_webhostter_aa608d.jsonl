@@ -1,39 +1,39 @@
-{"func":"profile","out":"work","case":"padded","query_params":{"profile":" work "}}
-{"func":"profile","out":"current","case":"absent","query_params":{}}
-{"func":"profile","out":"current","case":"empty","query_params":{"profile":""}}
-{"func":"profile","out":"current","case":"none","query_params":{"profile":null}}
-{"func":"profile","out":"current","case":"zero","query_params":{"profile":0}}
-{"func":"profile","out":"current","case":"empty-list","query_params":{"profile":[]}}
-{"func":"profile","out":"","case":"spaces-only","query_params":{"profile":"   "}}
-{"func":"profile","out":"current","case":"missing-map","query_params":null}
-{"func":"profile","out":"lab","case":"tab-padded","query_params":{"profile":"\tlab\n"}}
-{"func":"entry","out":{"id":"b","kind":"ssh"},"case":"found-second","registry":{"connections":[{"id":"a","kind":"ssh"},{"id":"b","kind":"ssh"}]},"connection_id":"b"}
-{"func":"entry","out":null,"case":"missing","registry":{"connections":[{"id":"a"},{"id":"b"}]},"connection_id":"z"}
-{"func":"entry","out":null,"case":"empty-registry","registry":{"connections":[]},"connection_id":"a"}
-{"func":"entry","out":{"id":"a","n":1},"case":"duplicate-first-wins","registry":{"connections":[{"id":"a","n":1},{"id":"a","n":2}]},"connection_id":"a"}
-{"func":"entry","out":null,"case":"int-vs-string","registry":{"connections":[{"id":1}]},"connection_id":"1"}
-{"func":"entry","out":{"id":true,"n":7},"case":"bool-vs-int","registry":{"connections":[{"id":true,"n":7}]},"connection_id":1}
-{"func":"entry","out":{"id":null,"n":3},"case":"null-id-matches-null","registry":{"connections":[{"id":null,"n":3}]},"connection_id":null}
-{"func":"dial_fields_changed","out":false,"case":"identical","before":{"kind":"ssh","host":"h","port":22},"after":{"kind":"ssh","host":"h","port":22}}
-{"func":"dial_fields_changed","out":true,"case":"kind-differs","before":{"kind":"ssh","host":"h"},"after":{"kind":"local","host":"h"}}
-{"func":"dial_fields_changed","out":true,"case":"host-differs","before":{"kind":"ssh","host":"h1"},"after":{"kind":"ssh","host":"h2"}}
-{"func":"dial_fields_changed","out":true,"case":"token-differs","before":{"kind":"ssh","token":"t1"},"after":{"kind":"ssh","token":"t2"}}
-{"func":"dial_fields_changed","out":true,"case":"headers-differ","before":{"kind":"ssh","headers":{"a":"1"}},"after":{"kind":"ssh","headers":{"a":"2"}}}
-{"func":"dial_fields_changed","out":false,"case":"absent-vs-null","before":{"kind":"ssh"},"after":{"kind":"ssh","user":null}}
-{"func":"dial_fields_changed","out":true,"case":"port-int-vs-string","before":{"kind":"ssh","port":22},"after":{"kind":"ssh","port":"22"}}
-{"func":"dial_fields_changed","out":false,"case":"port-int-vs-float","before":{"kind":"ssh","port":22},"after":{"kind":"ssh","port":22}}
-{"func":"dial_fields_changed","out":false,"case":"both-empty"}
-{"func":"dial_fields_changed","out":false,"case":"headers-reordered","before":{"kind":"ssh","headers":{"a":"1","b":"2"}},"after":{"kind":"ssh","headers":{"b":"2","a":"1"}}}
-{"func":"dial_fields_changed","out":false,"case":"non-dial-field-differs","before":{"kind":"ssh","label":"one"},"after":{"kind":"ssh","label":"two"}}
-{"func":"matches","out":true,"case":"exact","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/connections.json"},"query_params":{"profile":"work"}}
-{"func":"matches","out":false,"case":"no-selection","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":null,"query_params":{"profile":"work"}}
-{"func":"matches","out":false,"case":"other-connection","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c2","store_path":"/h/connections.json"},"query_params":{"profile":"work"}}
-{"func":"matches","out":false,"case":"other-store-path","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/other/connections.json"},"query_params":{"profile":"work"}}
-{"func":"matches","out":true,"case":"profile-padded","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":" work "}}
-{"func":"matches","out":true,"case":"profile-current-default","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"current"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{}}
-{"func":"matches","out":false,"case":"profile-absent-vs-null","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":null},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":"current"}}
-{"func":"matches","out":false,"case":"profile-differs","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":"home"}}
-{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"tables"}
-{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-note","note":"unknown keys do not change the tables"}
-{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-null","note":null}
-{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-list","note":[]}
+{"func":"profile","out":"work","out":"work","case":"padded","query_params":{"profile":" work "}}
+{"func":"profile","out":"current","out":"current","case":"absent","query_params":{}}
+{"func":"profile","out":"current","out":"current","case":"empty","query_params":{"profile":""}}
+{"func":"profile","out":"current","out":"current","case":"none","query_params":{"profile":null}}
+{"func":"profile","out":"current","out":"current","case":"zero","query_params":{"profile":0}}
+{"func":"profile","out":"current","out":"current","case":"empty-list","query_params":{"profile":[]}}
+{"func":"profile","out":"","out":"","case":"spaces-only","query_params":{"profile":"   "}}
+{"func":"profile","out":"current","out":"current","case":"missing-map","query_params":null}
+{"func":"profile","out":"lab","out":"lab","case":"tab-padded","query_params":{"profile":"\tlab\n"}}
+{"func":"entry","out":{"id":"b","kind":"ssh"},"out":{"id":"b","kind":"ssh"},"case":"found-second","registry":{"connections":[{"id":"a","kind":"ssh"},{"id":"b","kind":"ssh"}]},"connection_id":"b"}
+{"func":"entry","out":null,"out":null,"case":"missing","registry":{"connections":[{"id":"a"},{"id":"b"}]},"connection_id":"z"}
+{"func":"entry","out":null,"out":null,"case":"empty-registry","registry":{"connections":[]},"connection_id":"a"}
+{"func":"entry","out":{"id":"a","n":1},"out":{"id":"a","n":1},"case":"duplicate-first-wins","registry":{"connections":[{"id":"a","n":1},{"id":"a","n":2}]},"connection_id":"a"}
+{"func":"entry","out":null,"out":null,"case":"int-vs-string","registry":{"connections":[{"id":1}]},"connection_id":"1"}
+{"func":"entry","out":{"id":true,"n":7},"out":{"id":true,"n":7},"case":"bool-vs-int","registry":{"connections":[{"id":true,"n":7}]},"connection_id":1}
+{"func":"entry","out":{"id":null,"n":3},"out":{"id":null,"n":3},"case":"null-id-matches-null","registry":{"connections":[{"id":null,"n":3}]},"connection_id":null}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"identical","before":{"kind":"ssh","host":"h","port":22},"after":{"kind":"ssh","host":"h","port":22}}
+{"func":"dial_fields_changed","out":true,"out":true,"case":"kind-differs","before":{"kind":"ssh","host":"h"},"after":{"kind":"local","host":"h"}}
+{"func":"dial_fields_changed","out":true,"out":true,"case":"host-differs","before":{"kind":"ssh","host":"h1"},"after":{"kind":"ssh","host":"h2"}}
+{"func":"dial_fields_changed","out":true,"out":true,"case":"token-differs","before":{"kind":"ssh","token":"t1"},"after":{"kind":"ssh","token":"t2"}}
+{"func":"dial_fields_changed","out":true,"out":true,"case":"headers-differ","before":{"kind":"ssh","headers":{"a":"1"}},"after":{"kind":"ssh","headers":{"a":"2"}}}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"absent-vs-null","before":{"kind":"ssh"},"after":{"kind":"ssh","user":null}}
+{"func":"dial_fields_changed","out":true,"out":true,"case":"port-int-vs-string","before":{"kind":"ssh","port":22},"after":{"kind":"ssh","port":"22"}}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"port-int-vs-float","before":{"kind":"ssh","port":22},"after":{"kind":"ssh","port":22}}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"both-empty"}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"headers-reordered","before":{"kind":"ssh","headers":{"a":"1","b":"2"}},"after":{"kind":"ssh","headers":{"b":"2","a":"1"}}}
+{"func":"dial_fields_changed","out":false,"out":false,"case":"non-dial-field-differs","before":{"kind":"ssh","label":"one"},"after":{"kind":"ssh","label":"two"}}
+{"func":"matches","out":true,"out":true,"case":"exact","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/connections.json"},"query_params":{"profile":"work"}}
+{"func":"matches","out":false,"out":false,"case":"no-selection","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":null,"query_params":{"profile":"work"}}
+{"func":"matches","out":false,"out":false,"case":"other-connection","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c2","store_path":"/h/connections.json"},"query_params":{"profile":"work"}}
+{"func":"matches","out":false,"out":false,"case":"other-store-path","owner":{"connection_id":"c1","store_path":"/h/connections.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/other/connections.json"},"query_params":{"profile":"work"}}
+{"func":"matches","out":true,"out":true,"case":"profile-padded","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":" work "}}
+{"func":"matches","out":true,"out":true,"case":"profile-current-default","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"current"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{}}
+{"func":"matches","out":false,"out":false,"case":"profile-absent-vs-null","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":null},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":"current"}}
+{"func":"matches","out":false,"out":false,"case":"profile-differs","owner":{"connection_id":"c1","store_path":"/h/c.json","profile":"work"},"selected":{"connection_id":"c1","store_path":"/h/c.json"},"query_params":{"profile":"home"}}
+{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"tables"}
+{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-note","note":"unknown keys do not change the tables"}
+{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-null","note":null}
+{"func":"constants","out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"out":{"dial_fields":["url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile"],"default_profile":"current","ssh_kind":"ssh"},"case":"table-with-list","note":[]}

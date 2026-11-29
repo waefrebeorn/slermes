@@ -1,19 +1,19 @@
-{"func":"is_read_only_gateway_status","command":["gateway","status"],"case":"exact"}
-{"func":"is_read_only_gateway_status","command":["gateway","status","x"],"case":"too many"}
-{"func":"is_read_only_gateway_status","command":["gateway"],"case":"too few"}
-{"func":"is_read_only_gateway_status","command":["pm","install"],"case":"other command"}
-{"func":"supervised_child","supervised":"1","s6":"","case":"marker 1"}
-{"func":"supervised_child","supervised":" TRUE ","s6":"","case":"marker true padded"}
-{"func":"supervised_child","supervised":"yes","s6":"","case":"marker yes"}
-{"func":"supervised_child","supervised":"on","s6":"","case":"marker on"}
-{"func":"supervised_child","supervised":"0","s6":"","case":"marker zero false"}
-{"func":"supervised_child","supervised":"","s6":"false","case":"s6 false"}
-{"func":"supervised_child","supervised":"","s6":"YES","case":"s6 uppercase yes"}
-{"func":"completion_retry_constants","case":"retry constants"}
-{"func":"string_set","which":"metadata_flags","case":"metadata flags"}
-{"func":"string_set","which":"report_only_update_flags","case":"report only flags"}
-{"func":"string_set","which":"tail_scripts","case":"tail scripts"}
-{"func":"string_set","which":"sync_inputs","case":"sync inputs tuple order"}
-{"func":"relaunch_command","python":"PY","root":"/R","argv":["-c"],"original":["python","-W","ignore","-u","-c","print(1)"],"case":"-c with options"}
-{"func":"relaunch_command","python":"PY","root":"/R","argv":["-m"],"original":["python","-m","mod"],"case":"-m module from cmdline"}
-{"func":"relaunch_command","python":"PY","root":"/R","argv":["script.py"],"original":["python"],"module":"pkg.mod","case":"module param"}
+{"func":"is_read_only_gateway_status","out":true,"command":["gateway","status"],"case":"exact"}
+{"func":"is_read_only_gateway_status","out":true,"command":["gateway","status","x"],"case":"too many"}
+{"func":"is_read_only_gateway_status","out":false,"command":["gateway"],"case":"too few"}
+{"func":"is_read_only_gateway_status","out":false,"command":["pm","install"],"case":"other command"}
+{"func":"supervised_child","out":true,"supervised":"1","s6":"","case":"marker 1"}
+{"func":"supervised_child","out":true,"supervised":" TRUE ","s6":"","case":"marker true padded"}
+{"func":"supervised_child","out":true,"supervised":"yes","s6":"","case":"marker yes"}
+{"func":"supervised_child","out":true,"supervised":"on","s6":"","case":"marker on"}
+{"func":"supervised_child","out":false,"supervised":"0","s6":"","case":"marker zero false"}
+{"func":"supervised_child","out":false,"supervised":"","s6":"false","case":"s6 false"}
+{"func":"supervised_child","out":true,"supervised":"","s6":"YES","case":"s6 uppercase yes"}
+{"func":"completion_retry_constants","out":{"backoff_attempts":2,"backoff_seconds":900,"max_attempts":6},"case":"retry constants"}
+{"func":"string_set","out":["--help","--version","-V","-h"],"which":"metadata_flags","case":"metadata flags"}
+{"func":"string_set","out":["--check","--list-venv-holders","--plan"],"which":"report_only_update_flags","case":"report only flags"}
+{"func":"string_set","out":["source_completion.py","update_completion.py"],"which":"tail_scripts","case":"tail scripts"}
+{"func":"string_set","out":["pyproject.toml","setup.py","uv.lock","pm/lock.json"],"which":"sync_inputs","case":"sync inputs tuple order"}
+{"func":"relaunch_command","out":["PY","-W","ignore","-u","-I","-c","import sys, runpy; sys.path.insert(0, '/R'); sys.argv = ['-c']; sys._hermes_relaunched = True; exec('print(1)')"],"python":"PY","root":"/R","argv":["-c"],"original":["python","-W","ignore","-u","-c","print(1)"],"case":"-c with options"}
+{"func":"relaunch_command","out":["PY","-I","-c","import sys, runpy; sys.path.insert(0, '/R'); sys.argv = ['-m']; sys._hermes_relaunched = True; runpy.run_module('mod', run_name='__main__', alter_sys=True)"],"python":"PY","root":"/R","argv":["-m"],"original":["python","-m","mod"],"case":"-m module from cmdline"}
+{"func":"relaunch_command","out":["PY","-I","-c","import sys, runpy; sys.path.insert(0, '/R'); sys.argv = ['script.py']; sys._hermes_relaunched = True; runpy.run_module('pkg.mod', run_name='__main__', alter_sys=True)"],"python":"PY","root":"/R","argv":["script.py"],"original":["python"],"module":"pkg.mod","case":"module param"}

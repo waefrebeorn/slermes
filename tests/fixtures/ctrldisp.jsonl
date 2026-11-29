@@ -1,13 +1,13 @@
-{"func":"select","out":"producers","case":"cd01_hosted","raw":"{\"verb\": \"hosted-producer\"}","peer":null,"out":"producers"}
-{"func":"select","out":"controls","case":"cd02_other","raw":"{\"verb\": \"other\"}","peer":"1.2.3.4","out":"controls"}
-{"func":"select","out":"controls","case":"cd03_badjson","raw":"not json","peer":null,"out":"controls"}
-{"func":"select","out":"controls","case":"cd04_list","raw":"[{\"verb\": \"hosted-producer\"}]","peer":null,"out":"controls"}
-{"func":"select","out":"controls","case":"cd05_null","raw":"null","peer":null,"out":"controls"}
-{"func":"select","out":"controls","case":"cd06_string","raw":"\"hosted-producer\"","peer":null,"out":"controls"}
-{"func":"select","out":"controls","case":"cd07_numverb","raw":"{\"verb\": 123}","peer":null,"out":"controls"}
-{"func":"select","out":"controls","case":"cd08_empty","raw":"","peer":null,"out":"controls"}
-{"func":"select","out":"producers","case":"cd09_extra","raw":"{\"verb\": \"hosted-producer\", \"payload\": [1,2]}","peer":"peer","out":"producers"}
-{"func":"select","out":"controls","case":"cd10_case","raw":"{\"VERB\": \"hosted-producer\"}","peer":null,"out":"controls"}
-{"func":"is_producer","out":true,"case":"cd11_bool","raw":"{\"verb\": \"hosted-producer\"}","peer":null,"out":true}
-{"func":"is_producer","out":false,"case":"cd12_bool","raw":"{\"verb\": \"nope\"}","peer":null,"out":false}
-{"func":"select","out":"producers","case":"cd13_ws","raw":"  { \"verb\" : \"hosted-producer\" }  ","peer":null,"out":"producers"}
+{"func":"select","out":"producers","out":"producers","case":"cd01_hosted","raw":"{\"verb\": \"hosted-producer\"}","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd02_other","raw":"{\"verb\": \"other\"}","peer":"1.2.3.4"}
+{"func":"select","out":"controls","out":"controls","case":"cd03_badjson","raw":"not json","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd04_list","raw":"[{\"verb\": \"hosted-producer\"}]","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd05_null","raw":"null","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd06_string","raw":"\"hosted-producer\"","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd07_numverb","raw":"{\"verb\": 123}","peer":null}
+{"func":"select","out":"controls","out":"controls","case":"cd08_empty","raw":"","peer":null}
+{"func":"select","out":"producers","out":"producers","case":"cd09_extra","raw":"{\"verb\": \"hosted-producer\", \"payload\": [1,2]}","peer":"peer"}
+{"func":"select","out":"controls","out":"controls","case":"cd10_case","raw":"{\"VERB\": \"hosted-producer\"}","peer":null}
+{"func":"is_producer","out":true,"out":true,"case":"cd11_bool","raw":"{\"verb\": \"hosted-producer\"}","peer":null}
+{"func":"is_producer","out":false,"out":false,"case":"cd12_bool","raw":"{\"verb\": \"nope\"}","peer":null}
+{"func":"select","out":"producers","out":"producers","case":"cd13_ws","raw":"  { \"verb\" : \"hosted-producer\" }  ","peer":null}

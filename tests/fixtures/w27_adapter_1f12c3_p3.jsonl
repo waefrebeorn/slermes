@@ -1,39 +1,39 @@
-{"func":"classify_connect","out":["discord_auth_error","Discord bot token rejected: 401 Unauthorized. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"case":"login-failure","type_name":"LoginFailure","msg":"401 Unauthorized","shown":null}
-{"func":"classify_connect","out":["discord_auth_error","Discord bot token rejected: proxy token hidden. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"case":"login-shown","type_name":"LoginFailure","msg":"401 Unauthorized","shown":"proxy token hidden"}
-{"func":"classify_connect","out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"case":"intents-username","type_name":"PrivilegedIntentsRequired","msg":"x","shown":null,"allowed_user_ids":["alice"],"allowed_role_ids":[]}
-{"func":"classify_connect","out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"case":"intents-roles","type_name":"PrivilegedIntentsRequired","msg":"x","shown":null,"allowed_user_ids":["123"],"allowed_role_ids":["77"]}
-{"func":"classify_connect","out":["discord_connect_error","Discord startup failed: boom",true],"case":"unknown-type","type_name":"RuntimeError","msg":"boom","shown":null}
-{"func":"classify_connect","out":["discord_connect_error","Discord startup failed: ",true],"case":"falsy-empty","type_name":"Exception","msg":"","shown":""}
-{"func":"flush_deadline","out":4,"case":"env-unset","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":null}
-{"func":"flush_deadline","out":16,"case":"env-20","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"20"}
-{"func":"flush_deadline","out":4,"case":"falsy-zero","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"0"}
-{"func":"flush_deadline","out":4,"case":"boundary-junk","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"abc"}
-{"func":"flush_deadline","out":1.5,"case":"env-small","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"2"}
-{"func":"state_key","out":"12345","case":"id","app_id":"12345"}
-{"func":"state_key","out":"unknown","case":"falsy-null","app_id":null}
-{"func":"state_key","out":"unknown","case":"falsy-zero","app_id":0}
-{"func":"state_key","out":"unknown","case":"falsy-empty","app_id":""}
-{"func":"state_key","out":"42","case":"number","app_id":42}
-{"func":"skip_reason","out":null,"case":"no-entry","entry":null,"fingerprint":"fp","now":1000}
-{"func":"skip_reason","out":null,"case":"empty-entry","entry":{},"fingerprint":"fp","now":1000}
-{"func":"skip_reason","out":"Discord asked us to wait before syncing slash commands; retry in 4102443800s","case":"retry-future","entry":{"retry_after_until":4102444800.5},"fingerprint":"fp","now":1000}
-{"func":"skip_reason","out":"same slash-command fingerprint already synced","case":"same-fingerprint-synced","entry":{"fingerprint":"fp","last_success_at":900,"last_attempt_at":800},"fingerprint":"fp","now":1000}
-{"func":"skip_reason","out":null,"case":"stale-success","entry":{"fingerprint":"fp","last_success_at":0,"last_attempt_at":800},"fingerprint":"fp","now":1000}
-{"func":"skip_reason","out":null,"case":"different-fingerprint","entry":{"fingerprint":"other","last_success_at":900,"last_attempt_at":800},"fingerprint":"fp","now":1000}
-{"func":"mutation_interval","out":4.5,"case":"constant"}
-{"func":"extract_retry_after","out":1,"case":"float-clamped","retry_after":0.20000000000000001}
-{"func":"extract_retry_after","out":3,"case":"string","retry_after":"3"}
-{"func":"extract_retry_after","out":null,"case":"falsy-null","retry_after":null}
-{"func":"extract_retry_after","out":5,"case":"headers-retry-after","retry_after":null,"headers":{"Retry-After":"5"}}
-{"func":"extract_retry_after","out":7,"case":"headers-x-ratelimit","retry_after":null,"headers":{"X-RateLimit-Reset-After":"7"}}
-{"func":"extract_retry_after","out":null,"case":"headers-empty","retry_after":null,"headers":{}}
-{"func":"is_rate_limit","out":true,"case":"rate-limited","type_name":"RateLimited","retry_after":2}
-{"func":"is_rate_limit","out":false,"case":"http-exception","type_name":"HTTPException","retry_after":2}
-{"func":"is_rate_limit","out":true,"case":"falsy-zero","type_name":"RateLimitError","retry_after":0}
-{"func":"is_rate_limit","out":false,"case":"no-retry-after","type_name":"RateLimited","retry_after":null}
-{"func":"unknown_interaction","out":true,"case":"code","code":10062}
-{"func":"unknown_interaction","out":true,"case":"code-string","code":"10062"}
-{"func":"unknown_interaction","out":true,"case":"data-code","code":null,"data_code":10062}
-{"func":"unknown_interaction","out":true,"case":"status-404","status":404,"msg":"Unknown Interaction"}
-{"func":"unknown_interaction","out":false,"case":"status-404-other","status":404,"msg":"boom"}
-{"func":"unknown_interaction","out":false,"case":"falsy-code","code":400}
+{"func":"classify_connect","out":["discord_auth_error","Discord bot token rejected: 401 Unauthorized. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"out":["discord_auth_error","Discord bot token rejected: 401 Unauthorized. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"case":"login-failure","type_name":"LoginFailure","msg":"401 Unauthorized","shown":null}
+{"func":"classify_connect","out":["discord_auth_error","Discord bot token rejected: proxy token hidden. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"out":["discord_auth_error","Discord bot token rejected: proxy token hidden. The token is invalid or was revoked — regenerate it in the Discord Developer Portal and update DISCORD_BOT_TOKEN.",false],"case":"login-shown","type_name":"LoginFailure","msg":"401 Unauthorized","shown":"proxy token hidden"}
+{"func":"classify_connect","out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"case":"intents-username","type_name":"PrivilegedIntentsRequired","msg":"x","shown":null,"allowed_user_ids":["alice"],"allowed_role_ids":[]}
+{"func":"classify_connect","out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"out":["discord_intents_required","Discord rejected the connection because privileged Gateway Intents are not enabled for this bot in the Developer Portal.\nHermes is requesting:\n  - Message Content Intent (required to read message text)\n  - Server Members Intent (required for username allowlists and/or DISCORD_ALLOWED_ROLES)\nFix: https://discord.com/developers/applications → your application → Bot → Privileged Gateway Intents → enable the intent(s) listed above → Save Changes, then restart the gateway.\nDocs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",false],"case":"intents-roles","type_name":"PrivilegedIntentsRequired","msg":"x","shown":null,"allowed_user_ids":["123"],"allowed_role_ids":["77"]}
+{"func":"classify_connect","out":["discord_connect_error","Discord startup failed: boom",true],"out":["discord_connect_error","Discord startup failed: boom",true],"case":"unknown-type","type_name":"RuntimeError","msg":"boom","shown":null}
+{"func":"classify_connect","out":["discord_connect_error","Discord startup failed: ",true],"out":["discord_connect_error","Discord startup failed: ",true],"case":"falsy-empty","type_name":"Exception","msg":"","shown":""}
+{"func":"flush_deadline","out":4,"out":4,"case":"env-unset","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":null}
+{"func":"flush_deadline","out":16,"out":16,"case":"env-20","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"20"}
+{"func":"flush_deadline","out":4,"out":4,"case":"falsy-zero","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"0"}
+{"func":"flush_deadline","out":4,"out":4,"case":"boundary-junk","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"abc"}
+{"func":"flush_deadline","out":1.5,"out":1.5,"case":"env-small","env_name":"HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT","env":"2"}
+{"func":"state_key","out":"12345","out":"12345","case":"id","app_id":"12345"}
+{"func":"state_key","out":"unknown","out":"unknown","case":"falsy-null","app_id":null}
+{"func":"state_key","out":"unknown","out":"unknown","case":"falsy-zero","app_id":0}
+{"func":"state_key","out":"unknown","out":"unknown","case":"falsy-empty","app_id":""}
+{"func":"state_key","out":"42","out":"42","case":"number","app_id":42}
+{"func":"skip_reason","out":null,"out":null,"case":"no-entry","entry":null,"fingerprint":"fp","now":1000}
+{"func":"skip_reason","out":null,"out":null,"case":"empty-entry","entry":{},"fingerprint":"fp","now":1000}
+{"func":"skip_reason","out":"Discord asked us to wait before syncing slash commands; retry in 4102443800s","out":"Discord asked us to wait before syncing slash commands; retry in 4102443800s","case":"retry-future","entry":{"retry_after_until":4102444800.5},"fingerprint":"fp","now":1000}
+{"func":"skip_reason","out":"same slash-command fingerprint already synced","out":"same slash-command fingerprint already synced","case":"same-fingerprint-synced","entry":{"fingerprint":"fp","last_success_at":900,"last_attempt_at":800},"fingerprint":"fp","now":1000}
+{"func":"skip_reason","out":null,"out":null,"case":"stale-success","entry":{"fingerprint":"fp","last_success_at":0,"last_attempt_at":800},"fingerprint":"fp","now":1000}
+{"func":"skip_reason","out":null,"out":null,"case":"different-fingerprint","entry":{"fingerprint":"other","last_success_at":900,"last_attempt_at":800},"fingerprint":"fp","now":1000}
+{"func":"mutation_interval","out":4.5,"out":4.5,"case":"constant"}
+{"func":"extract_retry_after","out":1,"out":1,"case":"float-clamped","retry_after":0.20000000000000001}
+{"func":"extract_retry_after","out":3,"out":3,"case":"string","retry_after":"3"}
+{"func":"extract_retry_after","out":null,"out":null,"case":"falsy-null","retry_after":null}
+{"func":"extract_retry_after","out":5,"out":5,"case":"headers-retry-after","retry_after":null,"headers":{"Retry-After":"5"}}
+{"func":"extract_retry_after","out":7,"out":7,"case":"headers-x-ratelimit","retry_after":null,"headers":{"X-RateLimit-Reset-After":"7"}}
+{"func":"extract_retry_after","out":null,"out":null,"case":"headers-empty","retry_after":null,"headers":{}}
+{"func":"is_rate_limit","out":true,"out":true,"case":"rate-limited","type_name":"RateLimited","retry_after":2}
+{"func":"is_rate_limit","out":false,"out":false,"case":"http-exception","type_name":"HTTPException","retry_after":2}
+{"func":"is_rate_limit","out":true,"out":true,"case":"falsy-zero","type_name":"RateLimitError","retry_after":0}
+{"func":"is_rate_limit","out":false,"out":false,"case":"no-retry-after","type_name":"RateLimited","retry_after":null}
+{"func":"unknown_interaction","out":true,"out":true,"case":"code","code":10062}
+{"func":"unknown_interaction","out":true,"out":true,"case":"code-string","code":"10062"}
+{"func":"unknown_interaction","out":true,"out":true,"case":"data-code","code":null,"data_code":10062}
+{"func":"unknown_interaction","out":true,"out":true,"case":"status-404","status":404,"msg":"Unknown Interaction"}
+{"func":"unknown_interaction","out":false,"out":false,"case":"status-404-other","status":404,"msg":"boom"}
+{"func":"unknown_interaction","out":false,"out":false,"case":"falsy-code","code":400}

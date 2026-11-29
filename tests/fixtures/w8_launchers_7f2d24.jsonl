@@ -1,23 +1,23 @@
-{"func":"pin_default_home_flag"}
-{"func":"windows_bin_launchers"}
-{"func":"entry_points"}
-{"func":"inline_string_literal","value":"abc"}
-{"func":"inline_string_literal","value":""}
-{"func":"inline_string_literal","value":"a'b"}
-{"func":"inline_string_literal","value":"a\"b"}
-{"func":"inline_string_literal","value":"C:\\Python\\python.exe"}
-{"func":"inline_string_literal","value":"a\tb\nc"}
-{"func":"first_token","line":""}
-{"func":"first_token","line":"   "}
-{"func":"first_token","line":"/usr/bin/python3 -I -c x"}
-{"func":"first_token","line":"\"C:/Program Files/Python/python.exe\" -I"}
-{"func":"first_token","line":"'single quoted' tail"}
-{"func":"first_token","line":"noquote tail"}
-{"func":"first_token","line":"''"}
-{"func":"first_token","line":"\"unmatched"}
-{"func":"merge_user_path","existing":"","entry":"C:\\Tools"}
-{"func":"merge_user_path","existing":"C:\\Tools","entry":"C:\\Tools;"}
-{"func":"merge_user_path","existing":"A;B;C","entry":"D"}
-{"func":"merge_user_path","existing":"a\\;b","entry":"A"}
-{"func":"merge_user_path","existing":null,"entry":""}
-{"func":"merge_user_path","existing":"A;;B","entry":"C"}
+{"func":"pin_default_home_flag","out":"_hermes_pin_default_home"}
+{"func":"windows_bin_launchers","out":["hermes","hermes-acp"]}
+{"func":"entry_points","out":{"hermes":["hermes_cli.main","main"],"hermes-acp":["acp_adapter.entry","main"]}}
+{"func":"inline_string_literal","out":"'abc'","value":"abc"}
+{"func":"inline_string_literal","out":"''","value":""}
+{"func":"inline_string_literal","out":"'a\\x27b'","value":"a'b"}
+{"func":"inline_string_literal","out":"'a\\x22b'","value":"a\"b"}
+{"func":"inline_string_literal","out":"'C:\\\\Python\\\\python.exe'","value":"C:\\Python\\python.exe"}
+{"func":"inline_string_literal","out":"'a\\tb\\nc'","value":"a\tb\nc"}
+{"func":"first_token","out":null,"line":""}
+{"func":"first_token","out":null,"line":"   "}
+{"func":"first_token","out":"\\usr\\bin\\python3","line":"/usr/bin/python3 -I -c x"}
+{"func":"first_token","out":"C:\\Program Files\\Python\\python.exe","line":"\"C:/Program Files/Python/python.exe\" -I"}
+{"func":"first_token","out":"single quoted","line":"'single quoted' tail"}
+{"func":"first_token","out":"noquote","line":"noquote tail"}
+{"func":"first_token","out":".","line":"''"}
+{"func":"first_token","out":null,"line":"\"unmatched"}
+{"func":"merge_user_path","out":"C:\\Tools","existing":"","entry":"C:\\Tools"}
+{"func":"merge_user_path","out":"C:\\Tools;;C:\\Tools","existing":"C:\\Tools","entry":"C:\\Tools;"}
+{"func":"merge_user_path","out":"D;A;B;C","existing":"A;B;C","entry":"D"}
+{"func":"merge_user_path","out":null,"existing":"a\\;b","entry":"A"}
+{"func":"merge_user_path","out":"","existing":null,"entry":""}
+{"func":"merge_user_path","out":"C;A;B","existing":"A;;B","entry":"C"}

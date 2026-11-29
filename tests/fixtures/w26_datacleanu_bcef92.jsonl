@@ -1,36 +1,36 @@
-{"func":"constants","out":{"owner_stop_hint_default":"stop it through its supervisor before retrying","owner_stop_hints":{"desktop":"quit the owning desktop app before retrying","external":"stop the gateway through its external supervisor before retrying","launchd":"stop its LaunchAgent with launchctl before retrying","systemd":"stop its systemd unit with systemctl before retrying"}},"case":"tables"}
-{"func":"pause_acked","out":true,"case":"acked-pausing","response":{"pid":7,"pausing":true},"identity":{"pid":7}}
-{"func":"pause_acked","out":true,"case":"already-stopping","response":{"pid":7,"already_stopping":1},"identity":{"pid":7}}
-{"func":"pause_acked","out":false,"case":"pid-mismatch","response":{"pid":8,"pausing":true},"identity":{"pid":7}}
-{"func":"pause_acked","out":false,"case":"no-response","response":null,"identity":{"pid":7}}
-{"func":"pause_acked","out":false,"case":"no-identity","response":{"pid":7,"pausing":true},"identity":null}
-{"func":"pause_acked","out":true,"case":"both-pid-absent","response":{"pausing":true},"identity":{}}
-{"func":"pause_acked","out":true,"case":"bool-pid-equality","response":{"pid":true,"pausing":true},"identity":{"pid":1}}
-{"func":"pause_acked","out":false,"case":"not-pausing","response":{"pid":7,"pausing":false},"identity":{"pid":7}}
-{"func":"owner_stop_hint","out":"stop its systemd unit with systemctl before retrying","case":"systemd","owner":"systemd"}
-{"func":"owner_stop_hint","out":"stop its LaunchAgent with launchctl before retrying","case":"launchd","owner":"launchd"}
-{"func":"owner_stop_hint","out":"quit the owning desktop app before retrying","case":"desktop","owner":"desktop"}
-{"func":"owner_stop_hint","out":"stop the gateway through its external supervisor before retrying","case":"external","owner":"external"}
-{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","case":"unknown-owner","owner":"custom"}
-{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","case":"null-owner","owner":null}
-{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","case":"empty-owner","owner":""}
-{"func":"drain_timeout","out":35,"case":"default","response":{}}
-{"func":"drain_timeout","out":5,"case":"zero-clamps","response":{"drain_timeout":0}}
-{"func":"drain_timeout","out":10,"case":"five","response":{"drain_timeout":5}}
-{"func":"drain_timeout","out":120,"case":"200-clamps","response":{"drain_timeout":200}}
-{"func":"drain_timeout","out":120,"case":"115-to-cap","response":{"drain_timeout":115}}
-{"func":"drain_timeout","out":6,"case":"bool-one","response":{"drain_timeout":true}}
-{"func":"backend_owner_state","out":"running","case":"serve-running","row":{"purpose":"serve","pid":12},"running":true}
-{"func":"backend_owner_state","out":"free","case":"dashboard-free","row":{"purpose":"dashboard","pid":12},"running":false}
-{"func":"backend_owner_state","out":"invalid_pid","case":"zero-pid","row":{"purpose":"serve","pid":0},"running":true}
-{"func":"backend_owner_state","out":"skip","case":"other-purpose","row":{"purpose":"cli","pid":12},"running":true}
-{"func":"backend_owner_state","out":"invalid_pid","case":"bool-pid","row":{"purpose":"serve","pid":true},"running":true}
-{"func":"backend_owner_state","out":"invalid_pid","case":"missing-pid","row":{"purpose":"serve"},"running":true}
-{"func":"backend_owner_state","out":"skip","case":"missing-purpose","row":{"pid":12},"running":true}
-{"func":"cron_owner_state","out":"handoff","case":"handoff","row":{"id":3,"pid":44,"handoff_pending":true,"process_started_at":10.5},"pid_exists":true,"current_start":10.5}
-{"func":"cron_owner_state","out":"skip","case":"pid-gone","row":{"id":4,"pid":44,"process_started_at":10.5},"pid_exists":false,"current_start":10.5}
-{"func":"cron_owner_state","out":"owns","case":"start-probe-failed","row":{"id":5,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":null}
-{"func":"cron_owner_state","out":"owns","case":"recorded-missing","row":{"id":6,"pid":44},"pid_exists":true,"current_start":10.5}
-{"func":"cron_owner_state","out":"owns","case":"same-start","row":{"id":7,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":10.5}
-{"func":"cron_owner_state","out":"free","case":"restarted-since","row":{"id":8,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":11.25}
-{"func":"cron_owner_state","out":"owns","case":"bool-start-equality","row":{"id":9,"pid":44,"process_started_at":1},"pid_exists":true,"current_start":true}
+{"func":"constants","out":{"owner_stop_hint_default":"stop it through its supervisor before retrying","owner_stop_hints":{"desktop":"quit the owning desktop app before retrying","external":"stop the gateway through its external supervisor before retrying","launchd":"stop its LaunchAgent with launchctl before retrying","systemd":"stop its systemd unit with systemctl before retrying"}},"out":{"owner_stop_hint_default":"stop it through its supervisor before retrying","owner_stop_hints":{"desktop":"quit the owning desktop app before retrying","external":"stop the gateway through its external supervisor before retrying","launchd":"stop its LaunchAgent with launchctl before retrying","systemd":"stop its systemd unit with systemctl before retrying"}},"case":"tables"}
+{"func":"pause_acked","out":true,"out":true,"case":"acked-pausing","response":{"pid":7,"pausing":true},"identity":{"pid":7}}
+{"func":"pause_acked","out":true,"out":true,"case":"already-stopping","response":{"pid":7,"already_stopping":1},"identity":{"pid":7}}
+{"func":"pause_acked","out":false,"out":false,"case":"pid-mismatch","response":{"pid":8,"pausing":true},"identity":{"pid":7}}
+{"func":"pause_acked","out":false,"out":false,"case":"no-response","response":null,"identity":{"pid":7}}
+{"func":"pause_acked","out":false,"out":false,"case":"no-identity","response":{"pid":7,"pausing":true},"identity":null}
+{"func":"pause_acked","out":true,"out":true,"case":"both-pid-absent","response":{"pausing":true},"identity":{}}
+{"func":"pause_acked","out":true,"out":true,"case":"bool-pid-equality","response":{"pid":true,"pausing":true},"identity":{"pid":1}}
+{"func":"pause_acked","out":false,"out":false,"case":"not-pausing","response":{"pid":7,"pausing":false},"identity":{"pid":7}}
+{"func":"owner_stop_hint","out":"stop its systemd unit with systemctl before retrying","out":"stop its systemd unit with systemctl before retrying","case":"systemd","owner":"systemd"}
+{"func":"owner_stop_hint","out":"stop its LaunchAgent with launchctl before retrying","out":"stop its LaunchAgent with launchctl before retrying","case":"launchd","owner":"launchd"}
+{"func":"owner_stop_hint","out":"quit the owning desktop app before retrying","out":"quit the owning desktop app before retrying","case":"desktop","owner":"desktop"}
+{"func":"owner_stop_hint","out":"stop the gateway through its external supervisor before retrying","out":"stop the gateway through its external supervisor before retrying","case":"external","owner":"external"}
+{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","out":"stop it through its supervisor before retrying","case":"unknown-owner","owner":"custom"}
+{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","out":"stop it through its supervisor before retrying","case":"null-owner","owner":null}
+{"func":"owner_stop_hint","out":"stop it through its supervisor before retrying","out":"stop it through its supervisor before retrying","case":"empty-owner","owner":""}
+{"func":"drain_timeout","out":35,"out":35,"case":"default","response":{}}
+{"func":"drain_timeout","out":5,"out":5,"case":"zero-clamps","response":{"drain_timeout":0}}
+{"func":"drain_timeout","out":10,"out":10,"case":"five","response":{"drain_timeout":5}}
+{"func":"drain_timeout","out":120,"out":120,"case":"200-clamps","response":{"drain_timeout":200}}
+{"func":"drain_timeout","out":120,"out":120,"case":"115-to-cap","response":{"drain_timeout":115}}
+{"func":"drain_timeout","out":6,"out":6,"case":"bool-one","response":{"drain_timeout":true}}
+{"func":"backend_owner_state","out":"running","out":"running","case":"serve-running","row":{"purpose":"serve","pid":12},"running":true}
+{"func":"backend_owner_state","out":"free","out":"free","case":"dashboard-free","row":{"purpose":"dashboard","pid":12},"running":false}
+{"func":"backend_owner_state","out":"invalid_pid","out":"invalid_pid","case":"zero-pid","row":{"purpose":"serve","pid":0},"running":true}
+{"func":"backend_owner_state","out":"skip","out":"skip","case":"other-purpose","row":{"purpose":"cli","pid":12},"running":true}
+{"func":"backend_owner_state","out":"invalid_pid","out":"invalid_pid","case":"bool-pid","row":{"purpose":"serve","pid":true},"running":true}
+{"func":"backend_owner_state","out":"invalid_pid","out":"invalid_pid","case":"missing-pid","row":{"purpose":"serve"},"running":true}
+{"func":"backend_owner_state","out":"skip","out":"skip","case":"missing-purpose","row":{"pid":12},"running":true}
+{"func":"cron_owner_state","out":"handoff","out":"handoff","case":"handoff","row":{"id":3,"pid":44,"handoff_pending":true,"process_started_at":10.5},"pid_exists":true,"current_start":10.5}
+{"func":"cron_owner_state","out":"skip","out":"skip","case":"pid-gone","row":{"id":4,"pid":44,"process_started_at":10.5},"pid_exists":false,"current_start":10.5}
+{"func":"cron_owner_state","out":"owns","out":"owns","case":"start-probe-failed","row":{"id":5,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":null}
+{"func":"cron_owner_state","out":"owns","out":"owns","case":"recorded-missing","row":{"id":6,"pid":44},"pid_exists":true,"current_start":10.5}
+{"func":"cron_owner_state","out":"owns","out":"owns","case":"same-start","row":{"id":7,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":10.5}
+{"func":"cron_owner_state","out":"free","out":"free","case":"restarted-since","row":{"id":8,"pid":44,"process_started_at":10.5},"pid_exists":true,"current_start":11.25}
+{"func":"cron_owner_state","out":"owns","out":"owns","case":"bool-start-equality","row":{"id":9,"pid":44,"process_started_at":1},"pid_exists":true,"current_start":true}

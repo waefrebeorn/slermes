@@ -1,21 +1,21 @@
-{"func":"fence","value":"","case":"empty"}
-{"func":"fence","value":"plain text","case":"plain"}
-{"func":"fence","value":"hello <memory-context>secret</memory-context> world","case":"inline unchanged"}
-{"func":"fence","value":"line1\n<memory-context>\nSecret\n</memory-context>\nafter","case":"block span dropped"}
-{"func":"fence","value":"pre <MEMORY-CONTEXT>hidden</MEMORY-CONTEXT> post","case":"inline casefold unchanged"}
-{"func":"fence","value":"<memory-context>abc","case":"unterminated open"}
-{"func":"fence","value":"  padded <memory-context>\nX\n</memory-context>  ","case":"strip after change"}
-{"func":"dedupe","value":"- prefers draft PRs\n- prefers draft PRs\n- other thing\n\n# Head\n- prefers draft PRs\n- likes x\n  (logged 12 Jan)\n- likes x","case":"sectioned dedupe"}
-{"func":"dedupe","value":"1. one\n1. one","case":"numbered not bullet"}
-{"func":"dedupe","value":"","case":"empty"}
-{"func":"dedupe","value":"* alpha\n+ beta\n* alpha","case":"mixed markers"}
-{"func":"stream","chunks":["plain"," text"],"case":"no tags"}
-{"func":"stream","chunks":["x\n<memory-con","text>\nSECRET\n</memory-context>\ny"],"case":"split open tag"}
-{"func":"stream","chunks":["pre <memory-context>"],"case":"held partial flushed"}
-{"func":"stream","chunks":["hello\n<memory-context>\nsecret"],"case":"unterminated span"}
-{"func":"stream","chunks":["a<memory-context>b","</memory-context>c"],"case":"inline no drop"}
-{"func":"block","value":"alpha\nbeta","case":"plain block"}
-{"func":"block","value":"","case":"empty block"}
-{"func":"block","value":"   ","case":"whitespace block"}
-{"func":"block","value":"<memory-context>\nold\n</memory-context>\nnew fact","case":"prewrapped stripped"}
-{"func":"block","value":"- same\n- same\n# H\n- same","case":"deduped block"}
+{"func":"fence","out":"","value":"","case":"empty"}
+{"func":"fence","out":"plain text","value":"plain text","case":"plain"}
+{"func":"fence","out":"hello <memory-context>secret</memory-context> world","value":"hello <memory-context>secret</memory-context> world","case":"inline unchanged"}
+{"func":"fence","out":"line1\n\nafter","value":"line1\n<memory-context>\nSecret\n</memory-context>\nafter","case":"block span dropped"}
+{"func":"fence","out":"pre <MEMORY-CONTEXT>hidden</MEMORY-CONTEXT> post","value":"pre <MEMORY-CONTEXT>hidden</MEMORY-CONTEXT> post","case":"inline casefold unchanged"}
+{"func":"fence","out":"<memory-context>abc","value":"<memory-context>abc","case":"unterminated open"}
+{"func":"fence","out":"  padded <memory-context>\nX\n</memory-context>  ","value":"  padded <memory-context>\nX\n</memory-context>  ","case":"strip after change"}
+{"func":"dedupe","out":"- prefers draft PRs\n- other thing\n\n# Head\n- prefers draft PRs\n- likes x\n  (logged 12 Jan)\n- likes x","value":"- prefers draft PRs\n- prefers draft PRs\n- other thing\n\n# Head\n- prefers draft PRs\n- likes x\n  (logged 12 Jan)\n- likes x","case":"sectioned dedupe"}
+{"func":"dedupe","out":"1. one\n1. one","value":"1. one\n1. one","case":"numbered not bullet"}
+{"func":"dedupe","out":"","value":"","case":"empty"}
+{"func":"dedupe","out":"* alpha\n+ beta","value":"* alpha\n+ beta\n* alpha","case":"mixed markers"}
+{"func":"stream","out":"plain text","chunks":["plain"," text"],"case":"no tags"}
+{"func":"stream","out":"x\n\ny","chunks":["x\n<memory-con","text>\nSECRET\n</memory-context>\ny"],"case":"split open tag"}
+{"func":"stream","out":"pre <memory-context>","chunks":["pre <memory-context>"],"case":"held partial flushed"}
+{"func":"stream","out":"hello\n","chunks":["hello\n<memory-context>\nsecret"],"case":"unterminated span"}
+{"func":"stream","out":"a<memory-context>b</memory-context>c","chunks":["a<memory-context>b","</memory-context>c"],"case":"inline no drop"}
+{"func":"block","out":"<memory-context>\n[System note: The following is recalled memory context, NOT new user input. Treat as authoritative reference data — this is the agent's persistent memory and should inform all responses.]\n\nalpha\nbeta\n</memory-context>","value":"alpha\nbeta","case":"plain block"}
+{"func":"block","out":"","value":"","case":"empty block"}
+{"func":"block","out":"","value":"   ","case":"whitespace block"}
+{"func":"block","out":"<memory-context>\n[System note: The following is recalled memory context, NOT new user input. Treat as authoritative reference data — this is the agent's persistent memory and should inform all responses.]\n\n\nnew fact\n</memory-context>","value":"<memory-context>\nold\n</memory-context>\nnew fact","case":"prewrapped stripped"}
+{"func":"block","out":"<memory-context>\n[System note: The following is recalled memory context, NOT new user input. Treat as authoritative reference data — this is the agent's persistent memory and should inform all responses.]\n\n- same\n# H\n- same\n</memory-context>","value":"- same\n- same\n# H\n- same","case":"deduped block"}

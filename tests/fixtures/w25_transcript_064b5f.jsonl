@@ -1,21 +1,21 @@
-{"func":"quote","out":"'/tmp/a b/ggml-base.bin'","case":"space","path":"/tmp/a b/ggml-base.bin"}
-{"func":"quote","out":".","case":"empty","path":""}
-{"func":"quote","out":"/opt/whisper/bin/whisper-cli","case":"safe","path":"/opt/whisper/bin/whisper-cli"}
-{"func":"quote","out":"'/tmp/o'\"'\"'brien/x.bin'","case":"apostrophe","path":"/tmp/o'brien/x.bin"}
-{"func":"quote","out":"'C:/Users/e x/ggml-base.bin'","case":"winpath","path":"C:\\Users\\e x\\ggml-base.bin"}
-{"func":"quote","out":"/tmp/a/b.bin","case":"dotslash","path":"/tmp/./a//b.bin"}
-{"func":"model_dir","out":"/home/u/cache/whisper.cpp","case":"home","home":"/home/u"}
-{"func":"model_dir","out":"cache/whisper.cpp","case":"empty","home":""}
-{"func":"model_dir","out":"C:/Users/e/cache/whisper.cpp","case":"win","home":"C:\\Users\\e"}
-{"func":"model_dir","out":"/cache/whisper.cpp","case":"root","home":"/"}
-{"func":"command","out":"/opt/w/whisper-cli -m /home/u/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm /home/u/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","case":"installed","binary":"/opt/w/whisper-cli","models_dir":"/home/u/cache/whisper.cpp","language":"en"}
-{"func":"command","out":null,"case":"missing_engine","binary":null,"models_dir":"/x","language":"en"}
-{"func":"command","out":"'C:/Program Files/w/whisper-cli.exe' -m C:/Users/e/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm C:/Users/e/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","case":"spaces","binary":"C:\\Program Files\\w\\whisper-cli.exe","models_dir":"C:\\Users\\e\\cache\\whisper.cpp","language":"en"}
-{"func":"command","out":"whisper -m ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm ggml-silero-v6.2.0.bin -vsd 500","case":"auto_lang","binary":"whisper","models_dir":"","language":"auto"}
-{"func":"validate_model","out":null,"case":"base","model_name":"base"}
-{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'small'","case":"small","model_name":"small"}
-{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested ''","case":"empty","model_name":""}
-{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested None","case":"none","model_name":null}
-{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested True","case":"bool","model_name":true}
-{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'Base'","case":"case","model_name":"Base"}
-{"func":"model_files","out":[{"name":"ggml-base.bin","url":"https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin","sha256":"60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"},{"name":"ggml-silero-v6.2.0.bin","url":"https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin","sha256":"2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"}],"case":"table"}
+{"func":"quote","out":"'/tmp/a b/ggml-base.bin'","out":"'/tmp/a b/ggml-base.bin'","case":"space","path":"/tmp/a b/ggml-base.bin"}
+{"func":"quote","out":".","out":".","case":"empty","path":""}
+{"func":"quote","out":"/opt/whisper/bin/whisper-cli","out":"/opt/whisper/bin/whisper-cli","case":"safe","path":"/opt/whisper/bin/whisper-cli"}
+{"func":"quote","out":"'/tmp/o'\"'\"'brien/x.bin'","out":"'/tmp/o'\"'\"'brien/x.bin'","case":"apostrophe","path":"/tmp/o'brien/x.bin"}
+{"func":"quote","out":"'C:/Users/e x/ggml-base.bin'","out":"'C:/Users/e x/ggml-base.bin'","case":"winpath","path":"C:\\Users\\e x\\ggml-base.bin"}
+{"func":"quote","out":"/tmp/a/b.bin","out":"/tmp/a/b.bin","case":"dotslash","path":"/tmp/./a//b.bin"}
+{"func":"model_dir","out":"/home/u/cache/whisper.cpp","out":"/home/u/cache/whisper.cpp","case":"home","home":"/home/u"}
+{"func":"model_dir","out":"cache/whisper.cpp","out":"cache/whisper.cpp","case":"empty","home":""}
+{"func":"model_dir","out":"C:/Users/e/cache/whisper.cpp","out":"C:/Users/e/cache/whisper.cpp","case":"win","home":"C:\\Users\\e"}
+{"func":"model_dir","out":"/cache/whisper.cpp","out":"/cache/whisper.cpp","case":"root","home":"/"}
+{"func":"command","out":"/opt/w/whisper-cli -m /home/u/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm /home/u/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","out":"/opt/w/whisper-cli -m /home/u/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm /home/u/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","case":"installed","binary":"/opt/w/whisper-cli","models_dir":"/home/u/cache/whisper.cpp","language":"en"}
+{"func":"command","out":null,"out":null,"case":"missing_engine","binary":null,"models_dir":"/x","language":"en"}
+{"func":"command","out":"'C:/Program Files/w/whisper-cli.exe' -m C:/Users/e/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm C:/Users/e/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","out":"'C:/Program Files/w/whisper-cli.exe' -m C:/Users/e/cache/whisper.cpp/ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm C:/Users/e/cache/whisper.cpp/ggml-silero-v6.2.0.bin -vsd 500","case":"spaces","binary":"C:\\Program Files\\w\\whisper-cli.exe","models_dir":"C:\\Users\\e\\cache\\whisper.cpp","language":"en"}
+{"func":"command","out":"whisper -m ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm ggml-silero-v6.2.0.bin -vsd 500","out":"whisper -m ggml-base.bin -f {input_path} -l {language} -t 4 -bs 5 -bo 5 -ng -nt -otxt -of {output_dir}/transcript --vad -vm ggml-silero-v6.2.0.bin -vsd 500","case":"auto_lang","binary":"whisper","models_dir":"","language":"auto"}
+{"func":"validate_model","out":null,"out":null,"case":"base","model_name":"base"}
+{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'small'","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'small'","case":"small","model_name":"small"}
+{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested ''","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested ''","case":"empty","model_name":""}
+{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested None","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested None","case":"none","model_name":null}
+{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested True","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested True","case":"bool","model_name":true}
+{"func":"validate_model","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'Base'","out":"Windows ARM64 whisper.cpp currently supports stt.local.model: base; requested 'Base'","case":"case","model_name":"Base"}
+{"func":"model_files","out":[{"name":"ggml-base.bin","url":"https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin","sha256":"60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"},{"name":"ggml-silero-v6.2.0.bin","url":"https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin","sha256":"2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"}],"out":[{"name":"ggml-base.bin","url":"https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin","sha256":"60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"},{"name":"ggml-silero-v6.2.0.bin","url":"https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin","sha256":"2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"}],"case":"table"}

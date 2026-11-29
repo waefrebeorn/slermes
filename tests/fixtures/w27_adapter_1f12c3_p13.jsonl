@@ -1,14 +1,14 @@
-{"func":"thread_created","out":{"success":true,"thread_id":"555","thread_name":"T"},"case":"named","thread":{"id":555,"name":"T"},"name":"fallback"}
-{"func":"thread_created","out":{"success":true,"thread_id":"555","thread_name":"fallback"},"case":"no-name","thread":{"id":555,"name":null},"name":"fallback"}
-{"func":"prompt_content","out":"**H**\n\nbody","case":"short","header":"**H**","body":"body","code_block":false,"tail":"","max_len":2000,"marker":"... [truncated]"}
-{"func":"prompt_content","out":"**H**\n```bash\nls -la\n```\n_tail_","case":"code-block","header":"**H**","body":"ls -la","code_block":true,"tail":"\n_tail_","max_len":2000,"marker":"... [truncated]"}
-{"func":"prompt_content","out":"**H**\n\nx","case":"long","header":"**H**","body":"x","code_block":false,"tail":"","max_len":40,"marker":"... [truncated]"}
-{"func":"prompt_content","out":"H\n\n","case":"falsy-body","header":"H","body":null,"code_block":false,"tail":"","max_len":2000,"marker":"... [truncated]"}
-{"func":"approval_mentions","out":"<@1> <@2>","case":"on","flag":true,"ids":["2","1"]}
-{"func":"approval_mentions","out":null,"case":"off","flag":false,"ids":["1"]}
-{"func":"approval_mentions","out":null,"case":"no-numeric-ids","flag":true,"ids":["abc"]}
-{"func":"approval_mentions","out":null,"case":"falsy-empty","flag":true,"ids":[]}
-{"func":"forum_parts","out":["10","11"],"case":"with-starter","thread":{"id":10,"has_send":true,"message":{"id":11}}}
-{"func":"forum_parts","out":["10","10"],"case":"no-starter","thread":{"id":10,"has_send":true,"message":null}}
-{"func":"forum_parts","out":["12","13"],"case":"wrapped-thread","thread":{"id":10,"has_send":false,"thread":{"id":12},"message":{"id":13}}}
-{"func":"forum_parts","out":["None","None"],"case":"falsy-empty","thread":{}}
+{"func":"thread_created","out":{"success":true,"thread_id":"555","thread_name":"T"},"out":{"success":true,"thread_id":"555","thread_name":"T"},"case":"named","thread":{"id":555,"name":"T"},"name":"fallback"}
+{"func":"thread_created","out":{"success":true,"thread_id":"555","thread_name":"fallback"},"out":{"success":true,"thread_id":"555","thread_name":"fallback"},"case":"no-name","thread":{"id":555,"name":null},"name":"fallback"}
+{"func":"prompt_content","out":"**H**\n\nbody","out":"**H**\n\nbody","case":"short","header":"**H**","body":"body","code_block":false,"tail":"","max_len":2000,"marker":"... [truncated]"}
+{"func":"prompt_content","out":"**H**\n```bash\nls -la\n```\n_tail_","out":"**H**\n```bash\nls -la\n```\n_tail_","case":"code-block","header":"**H**","body":"ls -la","code_block":true,"tail":"\n_tail_","max_len":2000,"marker":"... [truncated]"}
+{"func":"prompt_content","out":"**H**\n\nx","out":"**H**\n\nx","case":"long","header":"**H**","body":"x","code_block":false,"tail":"","max_len":40,"marker":"... [truncated]"}
+{"func":"prompt_content","out":"H\n\n","out":"H\n\n","case":"falsy-body","header":"H","body":null,"code_block":false,"tail":"","max_len":2000,"marker":"... [truncated]"}
+{"func":"approval_mentions","out":"<@1> <@2>","out":"<@1> <@2>","case":"on","flag":true,"ids":["2","1"]}
+{"func":"approval_mentions","out":null,"out":null,"case":"off","flag":false,"ids":["1"]}
+{"func":"approval_mentions","out":null,"out":null,"case":"no-numeric-ids","flag":true,"ids":["abc"]}
+{"func":"approval_mentions","out":null,"out":null,"case":"falsy-empty","flag":true,"ids":[]}
+{"func":"forum_parts","out":["10","11"],"out":["10","11"],"case":"with-starter","thread":{"id":10,"has_send":true,"message":{"id":11}}}
+{"func":"forum_parts","out":["10","10"],"out":["10","10"],"case":"no-starter","thread":{"id":10,"has_send":true,"message":null}}
+{"func":"forum_parts","out":["12","13"],"out":["12","13"],"case":"wrapped-thread","thread":{"id":10,"has_send":false,"thread":{"id":12},"message":{"id":13}}}
+{"func":"forum_parts","out":["None","None"],"out":["None","None"],"case":"falsy-empty","thread":{}}

@@ -1,61 +1,61 @@
-{"func":"read_int","out":16384,"case":"plain","text":"16384"}
-{"func":"read_int","out":8192,"case":"padded","text":"  8192  "}
-{"func":"read_int","out":null,"case":"max-is-none","text":"max"}
-{"func":"read_int","out":null,"case":"empty","text":""}
-{"func":"read_int","out":null,"case":"negative-is-not-digit","text":"-5"}
-{"func":"read_int","out":null,"case":"unit-suffix","text":"12kB"}
-{"func":"read_int","out":0,"case":"zero","text":"0"}
-{"func":"read_int","out":123,"case":"leading-zeros","text":"000123"}
-{"func":"meminfo","out":{"MemTotal":16777216000,"MemFree":1024000000,"MemAvailable":8589934592,"Buffers":126418944},"case":"normal","text":"MemTotal:       16384000 kB\nMemFree:         1000000 kB\nMemAvailable:    8388608 kB\nBuffers:          123456 kB\n"}
-{"func":"meminfo","out":{"MemTotal":2097152,"Zero":0},"case":"junk-lines","text":"MemTotal: 2048 kB\nNoColonLine\nBad: processor 4\nMemFree: kB\nZero: 0 kB\n"}
-{"func":"meminfo","out":{"MemTotal":1048576,"MemAvailable":524288},"case":"crlf","text":"MemTotal: 1024 kB\r\nMemAvailable: 512 kB\r\n"}
-{"func":"meminfo","out":{},"case":"empty","text":""}
-{"func":"meminfo","out":{"Mem Total":12288},"case":"key-with-space","text":"Mem Total: 12 kB\n"}
-{"func":"meminfo","out":{"MemTotal":4194304},"case":"tab-separated-value","text":"MemTotal:\t4096\tkB\n"}
-{"func":"meminfo","out":{"MemTotal":2048},"case":"duplicate-last-wins","text":"MemTotal: 1 kB\nMemTotal: 2 kB\n"}
-{"func":"stat_value","out":4096,"case":"normal","text":"anon 100\ninactive_file 4096\nactive_file 8192\n","key":"inactive_file"}
-{"func":"stat_value","out":null,"case":"missing-key","text":"anon 100\ninactive_file 4096\n","key":"file_dirty"}
-{"func":"stat_value","out":null,"case":"non-numeric-value","text":"inactive_file max\n","key":"inactive_file"}
-{"func":"stat_value","out":null,"case":"leading-space","text":" inactive_file 77\n","key":"inactive_file"}
-{"func":"stat_value","out":null,"case":"tab-separated","text":"inactive_file\t99\n","key":"inactive_file"}
-{"func":"stat_value","out":-5,"case":"negative","text":"inactive_file -5\n","key":"inactive_file"}
-{"func":"stat_value","out":123456,"case":"wide-gap","text":"inactive_file   123456\n","key":"inactive_file"}
-{"func":"stat_value","out":null,"case":"empty-text","text":"","key":"inactive_file"}
-{"func":"cgroup","out":[4294967296,200000000],"case":"v2-with-cache","cgroup":{"version":2,"limit":4294967296,"usage":300000000,"cache":100000000}}
-{"func":"cgroup","out":[null,null],"case":"v2-nothing","cgroup":{"version":2,"limit":null,"usage":null,"cache":null}}
-{"func":"cgroup","out":[2147483648,1000],"case":"v2-zero-cache","cgroup":{"version":2,"limit":2147483648,"usage":1000,"cache":0}}
-{"func":"cgroup","out":[null,1000],"case":"v1-unlimited-sentinel","cgroup":{"version":1,"limit":1152921504606846976,"usage":1000,"cache":0}}
-{"func":"cgroup","out":[1073741824,500],"case":"v1-real-limit","cgroup":{"version":1,"limit":1073741824,"usage":1000,"cache":500}}
-{"func":"cgroup","out":[4294967296,0],"case":"usage-below-cache","cgroup":{"version":2,"limit":4294967296,"usage":100,"cache":500}}
-{"func":"cgroup","out":[null,null],"case":"missing-block","cgroup":null}
-{"func":"memory_info","out":{"available_mb":1024,"limit_mb":4096},"case":"host-tighter","meminfo":{"MemTotal":8589934592,"MemAvailable":1073741824},"cgroup":{"version":2,"limit":4294967296,"usage":3000000000,"cache":0}}
-{"func":"memory_info","out":{"available_mb":1024,"limit_mb":4096},"case":"cgroup-tighter","meminfo":{"MemTotal":8589934592,"MemAvailable":8589934592},"cgroup":{"version":2,"limit":4294967296,"usage":3221225472,"cache":0}}
-{"func":"memory_info","out":{"available_mb":2048,"limit_mb":4096},"case":"host-only","meminfo":{"MemTotal":4294967296,"MemAvailable":2147483648}}
-{"func":"memory_info","out":{"available_mb":null,"limit_mb":null},"case":"nothing-readable"}
-{"func":"memory_info","out":{"available_mb":0,"limit_mb":0},"case":"negative-room","meminfo":{},"cgroup":{"version":2,"limit":50,"usage":100,"cache":0}}
-{"func":"memory_info","out":{"available_mb":0,"limit_mb":-1},"case":"negative-limit","meminfo":{},"cgroup":{"version":2,"limit":-100,"usage":0,"cache":0}}
-{"func":"memory_info","out":{"available_mb":null,"limit_mb":1024},"case":"only-total","meminfo":{"MemTotal":1073741824}}
-{"func":"min_free_mb","out":1536,"case":"default","cfg":{}}
-{"func":"min_free_mb","out":2048,"case":"explicit","cfg":{"min_free_memory_mb":2048}}
-{"func":"min_free_mb","out":0,"case":"negative-clamped","cfg":{"min_free_memory_mb":-5}}
-{"func":"min_free_mb","out":2048,"case":"numeric-string","cfg":{"min_free_memory_mb":"2048"}}
-{"func":"min_free_mb","out":1536,"case":"junk-string","cfg":{"min_free_memory_mb":"abc"}}
-{"func":"min_free_mb","out":1536,"case":"null-value","cfg":{"min_free_memory_mb":null}}
-{"func":"min_free_mb","out":1,"case":"bool-value","cfg":{"min_free_memory_mb":true}}
-{"func":"min_free_mb","out":3,"case":"float-value","cfg":{"min_free_memory_mb":3.8999999999999999}}
-{"func":"min_free_mb","out":1536,"case":"no-section"}
-{"func":"tight_headroom_mb","out":2048,"case":"default-floor","floor":1536}
-{"func":"tight_headroom_mb","out":2000,"case":"round-floor","floor":1500}
-{"func":"tight_headroom_mb","out":0,"case":"zero-floor","floor":0}
-{"func":"tight_headroom_mb","out":1,"case":"small-floor","floor":1}
-{"func":"tight_headroom_mb","out":1200,"case":"from-config","floor":null,"cfg":{"min_free_memory_mb":900}}
-{"func":"tight_headroom_mb","out":2048,"case":"absent-floor","cfg":{}}
-{"func":"tight_headroom_mb","out":-7,"case":"negative-floor","floor":-5}
-{"func":"memory_blocker","out":"Not enough free memory for a desktop: 1024 MB available of 2048 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"blocked-with-limit","info":{"available_mb":1024,"limit_mb":2048},"need":1536}
-{"func":"memory_blocker","out":null,"case":"enough","info":{"available_mb":2048,"limit_mb":4096},"need":1536}
-{"func":"memory_blocker","out":"Not enough free memory for a desktop: 0 MB available, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"zero-limit-omitted","info":{"available_mb":0,"limit_mb":0},"need":1536}
-{"func":"memory_blocker","out":null,"case":"unknown-memory","info":{"available_mb":null,"limit_mb":2048},"need":1536}
-{"func":"memory_blocker","out":null,"case":"gate-disabled","info":{"available_mb":10,"limit_mb":2048},"need":0}
-{"func":"memory_blocker","out":null,"case":"need-from-config","info":{"available_mb":10,"limit_mb":2048},"need":null,"cfg":{"min_free_memory_mb":0}}
-{"func":"memory_blocker","out":"Not enough free memory for a desktop: 100 MB available of 4096 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"info-absent","meminfo":{"MemTotal":4294967296,"MemAvailable":104857600},"need":1536}
-{"func":"constants","out":{"default_min_free_mb":1536,"mib":1048576,"v1_unlimited_sentinel":1152921504606846976},"case":"literals"}
+{"func":"read_int","out":16384,"out":16384,"case":"plain","text":"16384"}
+{"func":"read_int","out":8192,"out":8192,"case":"padded","text":"  8192  "}
+{"func":"read_int","out":null,"out":null,"case":"max-is-none","text":"max"}
+{"func":"read_int","out":null,"out":null,"case":"empty","text":""}
+{"func":"read_int","out":null,"out":null,"case":"negative-is-not-digit","text":"-5"}
+{"func":"read_int","out":null,"out":null,"case":"unit-suffix","text":"12kB"}
+{"func":"read_int","out":0,"out":0,"case":"zero","text":"0"}
+{"func":"read_int","out":123,"out":123,"case":"leading-zeros","text":"000123"}
+{"func":"meminfo","out":{"MemTotal":16777216000,"MemFree":1024000000,"MemAvailable":8589934592,"Buffers":126418944},"out":{"MemTotal":16777216000,"MemFree":1024000000,"MemAvailable":8589934592,"Buffers":126418944},"case":"normal","text":"MemTotal:       16384000 kB\nMemFree:         1000000 kB\nMemAvailable:    8388608 kB\nBuffers:          123456 kB\n"}
+{"func":"meminfo","out":{"MemTotal":2097152,"Zero":0},"out":{"MemTotal":2097152,"Zero":0},"case":"junk-lines","text":"MemTotal: 2048 kB\nNoColonLine\nBad: processor 4\nMemFree: kB\nZero: 0 kB\n"}
+{"func":"meminfo","out":{"MemTotal":1048576,"MemAvailable":524288},"out":{"MemTotal":1048576,"MemAvailable":524288},"case":"crlf","text":"MemTotal: 1024 kB\r\nMemAvailable: 512 kB\r\n"}
+{"func":"meminfo","out":{},"out":{},"case":"empty","text":""}
+{"func":"meminfo","out":{"Mem Total":12288},"out":{"Mem Total":12288},"case":"key-with-space","text":"Mem Total: 12 kB\n"}
+{"func":"meminfo","out":{"MemTotal":4194304},"out":{"MemTotal":4194304},"case":"tab-separated-value","text":"MemTotal:\t4096\tkB\n"}
+{"func":"meminfo","out":{"MemTotal":2048},"out":{"MemTotal":2048},"case":"duplicate-last-wins","text":"MemTotal: 1 kB\nMemTotal: 2 kB\n"}
+{"func":"stat_value","out":4096,"out":4096,"case":"normal","text":"anon 100\ninactive_file 4096\nactive_file 8192\n","key":"inactive_file"}
+{"func":"stat_value","out":null,"out":null,"case":"missing-key","text":"anon 100\ninactive_file 4096\n","key":"file_dirty"}
+{"func":"stat_value","out":null,"out":null,"case":"non-numeric-value","text":"inactive_file max\n","key":"inactive_file"}
+{"func":"stat_value","out":null,"out":null,"case":"leading-space","text":" inactive_file 77\n","key":"inactive_file"}
+{"func":"stat_value","out":null,"out":null,"case":"tab-separated","text":"inactive_file\t99\n","key":"inactive_file"}
+{"func":"stat_value","out":-5,"out":-5,"case":"negative","text":"inactive_file -5\n","key":"inactive_file"}
+{"func":"stat_value","out":123456,"out":123456,"case":"wide-gap","text":"inactive_file   123456\n","key":"inactive_file"}
+{"func":"stat_value","out":null,"out":null,"case":"empty-text","text":"","key":"inactive_file"}
+{"func":"cgroup","out":[4294967296,200000000],"out":[4294967296,200000000],"case":"v2-with-cache","cgroup":{"version":2,"limit":4294967296,"usage":300000000,"cache":100000000}}
+{"func":"cgroup","out":[null,null],"out":[null,null],"case":"v2-nothing","cgroup":{"version":2,"limit":null,"usage":null,"cache":null}}
+{"func":"cgroup","out":[2147483648,1000],"out":[2147483648,1000],"case":"v2-zero-cache","cgroup":{"version":2,"limit":2147483648,"usage":1000,"cache":0}}
+{"func":"cgroup","out":[null,1000],"out":[null,1000],"case":"v1-unlimited-sentinel","cgroup":{"version":1,"limit":1152921504606846976,"usage":1000,"cache":0}}
+{"func":"cgroup","out":[1073741824,500],"out":[1073741824,500],"case":"v1-real-limit","cgroup":{"version":1,"limit":1073741824,"usage":1000,"cache":500}}
+{"func":"cgroup","out":[4294967296,0],"out":[4294967296,0],"case":"usage-below-cache","cgroup":{"version":2,"limit":4294967296,"usage":100,"cache":500}}
+{"func":"cgroup","out":[null,null],"out":[null,null],"case":"missing-block","cgroup":null}
+{"func":"memory_info","out":{"available_mb":1024,"limit_mb":4096},"out":{"available_mb":1024,"limit_mb":4096},"case":"host-tighter","meminfo":{"MemTotal":8589934592,"MemAvailable":1073741824},"cgroup":{"version":2,"limit":4294967296,"usage":3000000000,"cache":0}}
+{"func":"memory_info","out":{"available_mb":1024,"limit_mb":4096},"out":{"available_mb":1024,"limit_mb":4096},"case":"cgroup-tighter","meminfo":{"MemTotal":8589934592,"MemAvailable":8589934592},"cgroup":{"version":2,"limit":4294967296,"usage":3221225472,"cache":0}}
+{"func":"memory_info","out":{"available_mb":2048,"limit_mb":4096},"out":{"available_mb":2048,"limit_mb":4096},"case":"host-only","meminfo":{"MemTotal":4294967296,"MemAvailable":2147483648}}
+{"func":"memory_info","out":{"available_mb":null,"limit_mb":null},"out":{"available_mb":null,"limit_mb":null},"case":"nothing-readable"}
+{"func":"memory_info","out":{"available_mb":0,"limit_mb":0},"out":{"available_mb":0,"limit_mb":0},"case":"negative-room","meminfo":{},"cgroup":{"version":2,"limit":50,"usage":100,"cache":0}}
+{"func":"memory_info","out":{"available_mb":0,"limit_mb":-1},"out":{"available_mb":0,"limit_mb":-1},"case":"negative-limit","meminfo":{},"cgroup":{"version":2,"limit":-100,"usage":0,"cache":0}}
+{"func":"memory_info","out":{"available_mb":null,"limit_mb":1024},"out":{"available_mb":null,"limit_mb":1024},"case":"only-total","meminfo":{"MemTotal":1073741824}}
+{"func":"min_free_mb","out":1536,"out":1536,"case":"default","cfg":{}}
+{"func":"min_free_mb","out":2048,"out":2048,"case":"explicit","cfg":{"min_free_memory_mb":2048}}
+{"func":"min_free_mb","out":0,"out":0,"case":"negative-clamped","cfg":{"min_free_memory_mb":-5}}
+{"func":"min_free_mb","out":2048,"out":2048,"case":"numeric-string","cfg":{"min_free_memory_mb":"2048"}}
+{"func":"min_free_mb","out":1536,"out":1536,"case":"junk-string","cfg":{"min_free_memory_mb":"abc"}}
+{"func":"min_free_mb","out":1536,"out":1536,"case":"null-value","cfg":{"min_free_memory_mb":null}}
+{"func":"min_free_mb","out":1,"out":1,"case":"bool-value","cfg":{"min_free_memory_mb":true}}
+{"func":"min_free_mb","out":3,"out":3,"case":"float-value","cfg":{"min_free_memory_mb":3.8999999999999999}}
+{"func":"min_free_mb","out":1536,"out":1536,"case":"no-section"}
+{"func":"tight_headroom_mb","out":2048,"out":2048,"case":"default-floor","floor":1536}
+{"func":"tight_headroom_mb","out":2000,"out":2000,"case":"round-floor","floor":1500}
+{"func":"tight_headroom_mb","out":0,"out":0,"case":"zero-floor","floor":0}
+{"func":"tight_headroom_mb","out":1,"out":1,"case":"small-floor","floor":1}
+{"func":"tight_headroom_mb","out":1200,"out":1200,"case":"from-config","floor":null,"cfg":{"min_free_memory_mb":900}}
+{"func":"tight_headroom_mb","out":2048,"out":2048,"case":"absent-floor","cfg":{}}
+{"func":"tight_headroom_mb","out":-7,"out":-7,"case":"negative-floor","floor":-5}
+{"func":"memory_blocker","out":"Not enough free memory for a desktop: 1024 MB available of 2048 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","out":"Not enough free memory for a desktop: 1024 MB available of 2048 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"blocked-with-limit","info":{"available_mb":1024,"limit_mb":2048},"need":1536}
+{"func":"memory_blocker","out":null,"out":null,"case":"enough","info":{"available_mb":2048,"limit_mb":4096},"need":1536}
+{"func":"memory_blocker","out":"Not enough free memory for a desktop: 0 MB available, 1536 MB needed (bot_desktop.min_free_memory_mb)","out":"Not enough free memory for a desktop: 0 MB available, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"zero-limit-omitted","info":{"available_mb":0,"limit_mb":0},"need":1536}
+{"func":"memory_blocker","out":null,"out":null,"case":"unknown-memory","info":{"available_mb":null,"limit_mb":2048},"need":1536}
+{"func":"memory_blocker","out":null,"out":null,"case":"gate-disabled","info":{"available_mb":10,"limit_mb":2048},"need":0}
+{"func":"memory_blocker","out":null,"out":null,"case":"need-from-config","info":{"available_mb":10,"limit_mb":2048},"need":null,"cfg":{"min_free_memory_mb":0}}
+{"func":"memory_blocker","out":"Not enough free memory for a desktop: 100 MB available of 4096 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","out":"Not enough free memory for a desktop: 100 MB available of 4096 MB, 1536 MB needed (bot_desktop.min_free_memory_mb)","case":"info-absent","meminfo":{"MemTotal":4294967296,"MemAvailable":104857600},"need":1536}
+{"func":"constants","out":{"default_min_free_mb":1536,"mib":1048576,"v1_unlimited_sentinel":1152921504606846976},"out":{"default_min_free_mb":1536,"mib":1048576,"v1_unlimited_sentinel":1152921504606846976},"case":"literals"}

@@ -1,46 +1,46 @@
-{"func":"extension","out":".mp3","case":"mime-mpeg","mime_type":"audio/mpeg"}
-{"func":"extension","out":".wav","case":"mime-params-upper","mime_type":"Audio/WAV; codecs=1"}
-{"func":"extension","out":".webm","case":"mime-video-webm","mime_type":"video/webm"}
-{"func":"extension","out":".webm","case":"mime-unknown","mime_type":"application/octet-stream"}
-{"func":"extension","out":".webm","case":"mime-none","mime_type":null}
-{"func":"extension","out":".webm","case":"mime-empty","mime_type":""}
-{"func":"extension","out":".webm","case":"mime-zero","mime_type":0}
-{"func":"extension","out":".webm","case":"mime-array","mime_type":[]}
-{"func":"extension","out":".webm","case":"mime-object","mime_type":{}}
-{"func":"extension","out":".m4a","case":"mime-space-padded","mime_type":"  audio/x-m4a  "}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"hi there","provider":"whisper"},"case":"ok-header-mime","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":null,"result":{"success":true,"transcript":"  hi there  ","provider":"whisper"}}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"","provider":null},"case":"ok-empty-transcript-body","data_url":"data:audio/x-wav;base64,aGVsbG8=","mime_type":null,"result":{"success":true,"transcript":"","provider":null}}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"ok","provider":"eleven"},"case":"ok-explicit-mime-wins","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"audio/wav; codecs=2","result":{"success":true,"transcript":"ok","provider":"eleven"}}
-{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"case":"invalid-payload","data_url":"hello"}
-{"func":"transcribe","out":{"status":400,"detail":"Audio payload must be base64 encoded"},"case":"no-base64-marker","data_url":"data:audio/webm,aGVsbG8="}
-{"func":"transcribe","out":{"status":400,"detail":"Payload must be an audio recording"},"case":"non-audio","data_url":"data:text/plain;base64,aGVsbG8="}
-{"func":"transcribe","out":{"status":400,"detail":"Audio payload is not valid base64"},"case":"bad-base64-chars","data_url":"data:audio/webm;base64,!!!!"}
-{"func":"transcribe","out":{"status":400,"detail":"Audio payload is not valid base64"},"case":"bad-base64-padding","data_url":"data:audio/webm;base64,aGVsbG8"}
-{"func":"transcribe","out":{"status":400,"detail":"Audio recording is empty"},"case":"empty-audio","data_url":"data:audio/webm;base64,"}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"x","provider":"p"},"case":"size-at-limit","max_bytes":5,"data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":"x","provider":"p"}}
-{"func":"transcribe","out":{"status":413,"detail":"Audio recording is too large"},"case":"size-over-limit","max_bytes":4,"data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":"x","provider":"p"}}
-{"func":"transcribe","out":{"status":400,"detail":"Payload must be an audio recording"},"case":"mime-only-spaces","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"   ","result":{"success":true,"transcript":"x"}}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"x","provider":null},"case":"mime-codec-space","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"audio/wav ;codecs","result":{"success":true,"transcript":"x"}}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"","provider":"whisper"},"case":"empty-transcript-is-silence","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false,"error":"Empty transcript for file","provider":"whisper"}}
-{"func":"transcribe","out":{"status":400,"detail":"provider down"},"case":"provider-error","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false,"error":"provider down"}}
-{"func":"transcribe","out":{"status":400,"detail":"Transcription failed"},"case":"provider-error-default","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false}}
-{"func":"transcribe","out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-url","data_url":5}
-{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"case":"falsy-url-zero","data_url":0}
-{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"case":"no-comma","data_url":"data:audio/webm;base64"}
-{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"42","provider":"p"},"case":"transcript-number","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":42,"provider":"p"}}
-{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"edge"},"case":"ok-mp3","text":"hello","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"edge","file_path":"C:/tmp/out.mp3"}}
-{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/ogg;base64,AQIDBP8=","mime_type":"audio/ogg","provider":"piper"},"case":"ok-json-string-upper-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":"{\"success\": true, \"provider\": \"piper\", \"file_path\": \"voice.OGG\"}"}
-{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"case":"ok-unknown-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"p","file_path":"x.bin"}}
-{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"case":"ok-no-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"p","file_path":"/tmp/noext"}}
-{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/wav;base64,","mime_type":"audio/wav","provider":"p"},"case":"ok-empty-audio","text":"hi","file_exists":true,"audio_b64":"","tts_result":{"success":true,"provider":"p","file_path":"a.wav"}}
-{"func":"speak","out":{"status":400,"detail":"Text is required"},"case":"blank-text","text":"   "}
-{"func":"speak","out":{"status":400,"detail":"Text is required"},"case":"empty-text","text":""}
-{"func":"speak","out":{"status":400,"detail":"Text is required"},"case":"none-text","text":null}
-{"func":"speak","out":{"status":500,"detail":"Invalid TTS response"},"case":"invalid-tts-json","text":"hi","tts_result":"not json"}
-{"func":"speak","out":{"status":400,"detail":"boom"},"case":"tts-failure","text":"hi","tts_result":{"success":false,"error":"boom"}}
-{"func":"speak","out":{"status":400,"detail":"Speech synthesis failed"},"case":"tts-failure-default","text":"hi","tts_result":{"success":false}}
-{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"case":"missing-path","text":"hi","tts_result":{"success":true,"file_path":""}}
-{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"case":"file-gone","text":"hi","file_exists":false,"tts_result":{"success":true,"provider":"edge","file_path":"gone.flac"}}
-{"func":"speak","out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-text","text":7}
-{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"case":"path-not-a-string","text":"hi","tts_result":{"success":true,"file_path":7}}
-{"func":"speak","out":{"status":0,"error":"TypeError"},"case":"path-is-a-list","text":"hi","tts_result":{"success":true,"file_path":["x"]}}
+{"func":"extension","out":".mp3","out":".mp3","case":"mime-mpeg","mime_type":"audio/mpeg"}
+{"func":"extension","out":".wav","out":".wav","case":"mime-params-upper","mime_type":"Audio/WAV; codecs=1"}
+{"func":"extension","out":".webm","out":".webm","case":"mime-video-webm","mime_type":"video/webm"}
+{"func":"extension","out":".webm","out":".webm","case":"mime-unknown","mime_type":"application/octet-stream"}
+{"func":"extension","out":".webm","out":".webm","case":"mime-none","mime_type":null}
+{"func":"extension","out":".webm","out":".webm","case":"mime-empty","mime_type":""}
+{"func":"extension","out":".webm","out":".webm","case":"mime-zero","mime_type":0}
+{"func":"extension","out":".webm","out":".webm","case":"mime-array","mime_type":[]}
+{"func":"extension","out":".webm","out":".webm","case":"mime-object","mime_type":{}}
+{"func":"extension","out":".m4a","out":".m4a","case":"mime-space-padded","mime_type":"  audio/x-m4a  "}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"hi there","provider":"whisper"},"out":{"status":200,"ok":true,"transcript":"hi there","provider":"whisper"},"case":"ok-header-mime","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":null,"result":{"success":true,"transcript":"  hi there  ","provider":"whisper"}}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"","provider":null},"out":{"status":200,"ok":true,"transcript":"","provider":null},"case":"ok-empty-transcript-body","data_url":"data:audio/x-wav;base64,aGVsbG8=","mime_type":null,"result":{"success":true,"transcript":"","provider":null}}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"ok","provider":"eleven"},"out":{"status":200,"ok":true,"transcript":"ok","provider":"eleven"},"case":"ok-explicit-mime-wins","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"audio/wav; codecs=2","result":{"success":true,"transcript":"ok","provider":"eleven"}}
+{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"out":{"status":400,"detail":"Invalid audio payload"},"case":"invalid-payload","data_url":"hello"}
+{"func":"transcribe","out":{"status":400,"detail":"Audio payload must be base64 encoded"},"out":{"status":400,"detail":"Audio payload must be base64 encoded"},"case":"no-base64-marker","data_url":"data:audio/webm,aGVsbG8="}
+{"func":"transcribe","out":{"status":400,"detail":"Payload must be an audio recording"},"out":{"status":400,"detail":"Payload must be an audio recording"},"case":"non-audio","data_url":"data:text/plain;base64,aGVsbG8="}
+{"func":"transcribe","out":{"status":400,"detail":"Audio payload is not valid base64"},"out":{"status":400,"detail":"Audio payload is not valid base64"},"case":"bad-base64-chars","data_url":"data:audio/webm;base64,!!!!"}
+{"func":"transcribe","out":{"status":400,"detail":"Audio payload is not valid base64"},"out":{"status":400,"detail":"Audio payload is not valid base64"},"case":"bad-base64-padding","data_url":"data:audio/webm;base64,aGVsbG8"}
+{"func":"transcribe","out":{"status":400,"detail":"Audio recording is empty"},"out":{"status":400,"detail":"Audio recording is empty"},"case":"empty-audio","data_url":"data:audio/webm;base64,"}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"x","provider":"p"},"out":{"status":200,"ok":true,"transcript":"x","provider":"p"},"case":"size-at-limit","max_bytes":5,"data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":"x","provider":"p"}}
+{"func":"transcribe","out":{"status":413,"detail":"Audio recording is too large"},"out":{"status":413,"detail":"Audio recording is too large"},"case":"size-over-limit","max_bytes":4,"data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":"x","provider":"p"}}
+{"func":"transcribe","out":{"status":400,"detail":"Payload must be an audio recording"},"out":{"status":400,"detail":"Payload must be an audio recording"},"case":"mime-only-spaces","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"   ","result":{"success":true,"transcript":"x"}}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"x","provider":null},"out":{"status":200,"ok":true,"transcript":"x","provider":null},"case":"mime-codec-space","data_url":"data:audio/webm;base64,aGVsbG8=","mime_type":"audio/wav ;codecs","result":{"success":true,"transcript":"x"}}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"","provider":"whisper"},"out":{"status":200,"ok":true,"transcript":"","provider":"whisper"},"case":"empty-transcript-is-silence","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false,"error":"Empty transcript for file","provider":"whisper"}}
+{"func":"transcribe","out":{"status":400,"detail":"provider down"},"out":{"status":400,"detail":"provider down"},"case":"provider-error","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false,"error":"provider down"}}
+{"func":"transcribe","out":{"status":400,"detail":"Transcription failed"},"out":{"status":400,"detail":"Transcription failed"},"case":"provider-error-default","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":false}}
+{"func":"transcribe","out":{"status":0,"error":"AttributeError"},"out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-url","data_url":5}
+{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"out":{"status":400,"detail":"Invalid audio payload"},"case":"falsy-url-zero","data_url":0}
+{"func":"transcribe","out":{"status":400,"detail":"Invalid audio payload"},"out":{"status":400,"detail":"Invalid audio payload"},"case":"no-comma","data_url":"data:audio/webm;base64"}
+{"func":"transcribe","out":{"status":200,"ok":true,"transcript":"42","provider":"p"},"out":{"status":200,"ok":true,"transcript":"42","provider":"p"},"case":"transcript-number","data_url":"data:audio/webm;base64,aGVsbG8=","result":{"success":true,"transcript":42,"provider":"p"}}
+{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"edge"},"out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"edge"},"case":"ok-mp3","text":"hello","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"edge","file_path":"C:/tmp/out.mp3"}}
+{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/ogg;base64,AQIDBP8=","mime_type":"audio/ogg","provider":"piper"},"out":{"status":200,"ok":true,"data_url":"data:audio/ogg;base64,AQIDBP8=","mime_type":"audio/ogg","provider":"piper"},"case":"ok-json-string-upper-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":"{\"success\": true, \"provider\": \"piper\", \"file_path\": \"voice.OGG\"}"}
+{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"case":"ok-unknown-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"p","file_path":"x.bin"}}
+{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"out":{"status":200,"ok":true,"data_url":"data:audio/mpeg;base64,AQIDBP8=","mime_type":"audio/mpeg","provider":"p"},"case":"ok-no-ext","text":"hi","file_exists":true,"audio_b64":"AQIDBP8=","tts_result":{"success":true,"provider":"p","file_path":"/tmp/noext"}}
+{"func":"speak","out":{"status":200,"ok":true,"data_url":"data:audio/wav;base64,","mime_type":"audio/wav","provider":"p"},"out":{"status":200,"ok":true,"data_url":"data:audio/wav;base64,","mime_type":"audio/wav","provider":"p"},"case":"ok-empty-audio","text":"hi","file_exists":true,"audio_b64":"","tts_result":{"success":true,"provider":"p","file_path":"a.wav"}}
+{"func":"speak","out":{"status":400,"detail":"Text is required"},"out":{"status":400,"detail":"Text is required"},"case":"blank-text","text":"   "}
+{"func":"speak","out":{"status":400,"detail":"Text is required"},"out":{"status":400,"detail":"Text is required"},"case":"empty-text","text":""}
+{"func":"speak","out":{"status":400,"detail":"Text is required"},"out":{"status":400,"detail":"Text is required"},"case":"none-text","text":null}
+{"func":"speak","out":{"status":500,"detail":"Invalid TTS response"},"out":{"status":500,"detail":"Invalid TTS response"},"case":"invalid-tts-json","text":"hi","tts_result":"not json"}
+{"func":"speak","out":{"status":400,"detail":"boom"},"out":{"status":400,"detail":"boom"},"case":"tts-failure","text":"hi","tts_result":{"success":false,"error":"boom"}}
+{"func":"speak","out":{"status":400,"detail":"Speech synthesis failed"},"out":{"status":400,"detail":"Speech synthesis failed"},"case":"tts-failure-default","text":"hi","tts_result":{"success":false}}
+{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"out":{"status":500,"detail":"Audio file missing"},"case":"missing-path","text":"hi","tts_result":{"success":true,"file_path":""}}
+{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"out":{"status":500,"detail":"Audio file missing"},"case":"file-gone","text":"hi","file_exists":false,"tts_result":{"success":true,"provider":"edge","file_path":"gone.flac"}}
+{"func":"speak","out":{"status":0,"error":"AttributeError"},"out":{"status":0,"error":"AttributeError"},"case":"type-mismatch-text","text":7}
+{"func":"speak","out":{"status":500,"detail":"Audio file missing"},"out":{"status":500,"detail":"Audio file missing"},"case":"path-not-a-string","text":"hi","tts_result":{"success":true,"file_path":7}}
+{"func":"speak","out":{"status":0,"error":"TypeError"},"out":{"status":0,"error":"TypeError"},"case":"path-is-a-list","text":"hi","tts_result":{"success":true,"file_path":["x"]}}

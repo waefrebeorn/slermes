@@ -1,19 +1,19 @@
-{"func":"get_distribution","name":"default"}
-{"func":"get_distribution","name":"browser_tasks"}
-{"func":"get_distribution","name":"science"}
-{"func":"get_distribution","name":"no_such_distribution"}
-{"func":"validate_distribution","name":"research"}
-{"func":"validate_distribution","name":"nope"}
-{"func":"entry_members","entry":"browser+search"}
-{"func":"entry_members","entry":" web + search "}
-{"func":"entry_members","entry":"web++vision"}
-{"func":"entry_members","entry":""}
-{"func":"sample","name":"minimal","rolls":[0.5],"valid":["web"]}
-{"func":"sample","name":"minimal","rolls":[0.99],"valid":["web"]}
-{"func":"sample","name":"research","rolls":[0.95,0.5,0.2,0.5],"valid":["web","browser","vision","terminal"]}
-{"func":"sample","name":"research","rolls":[0.99,0.99,0.99,0.99],"valid":["web","browser","vision","terminal"]}
-{"func":"sample","name":"browser_tasks","rolls":[0.5,0.5,0.5],"valid":["browser","search","vision","terminal"]}
-{"func":"sample","name":"browser_tasks","rolls":[0.5,0.5],"valid":["vision","terminal"]}
-{"func":"sample","name":"default","rolls":[0.5,0.5,0.5,0.5,0.5,0.5],"valid":["web","vision","image_gen","terminal","file","browser"]}
-{"func":"sample","name":"default","rolls":[0.99,0.99,0.99,0.99,0.99,0.99],"valid":["web","vision","image_gen","terminal","file","browser"]}
-{"func":"sample","name":"nope","rolls":[],"valid":[]}
+{"func":"get_distribution","out":{"description":"All available tools, all the time","toolsets":{"web":100,"vision":100,"image_gen":100,"terminal":100,"file":100,"browser":100}},"name":"default"}
+{"func":"get_distribution","out":{"description":"Browser-focused distribution with web_search for finding URLs (Google blocks direct browser searches)","toolsets":{"browser+search":97,"vision":12,"terminal":15}},"name":"browser_tasks"}
+{"func":"get_distribution","out":{"description":"Scientific research with web, terminal, file, and browser capabilities","toolsets":{"web":94,"terminal":94,"file":94,"vision":65,"browser":50,"image_gen":15}},"name":"science"}
+{"func":"get_distribution","out":null,"name":"no_such_distribution"}
+{"func":"validate_distribution","out":true,"name":"research"}
+{"func":"validate_distribution","out":false,"name":"nope"}
+{"func":"entry_members","out":["browser","search"],"entry":"browser+search"}
+{"func":"entry_members","out":["web","search"],"entry":" web + search "}
+{"func":"entry_members","out":["web","","vision"],"entry":"web++vision"}
+{"func":"entry_members","out":[""],"entry":""}
+{"func":"sample","out":["web"],"name":"minimal","rolls":[0.5],"valid":["web"]}
+{"func":"sample","out":["web"],"name":"minimal","rolls":[0.98999999999999999],"valid":["web"]}
+{"func":"sample","out":["browser","vision"],"name":"research","rolls":[0.94999999999999996,0.5,0.20000000000000001,0.5],"valid":["web","browser","vision","terminal"]}
+{"func":"sample","out":["web"],"name":"research","rolls":[0.98999999999999999,0.98999999999999999,0.98999999999999999,0.98999999999999999],"valid":["web","browser","vision","terminal"]}
+{"func":"sample","out":["browser","search"],"name":"browser_tasks","rolls":[0.5,0.5,0.5],"valid":["browser","search","vision","terminal"]}
+{"func":"sample","out":[],"name":"browser_tasks","rolls":[0.5,0.5],"valid":["vision","terminal"]}
+{"func":"sample","out":["web","vision","image_gen","terminal","file","browser"],"name":"default","rolls":[0.5,0.5,0.5,0.5,0.5,0.5],"valid":["web","vision","image_gen","terminal","file","browser"]}
+{"func":"sample","out":["web","vision","image_gen","terminal","file","browser"],"name":"default","rolls":[0.98999999999999999,0.98999999999999999,0.98999999999999999,0.98999999999999999,0.98999999999999999,0.98999999999999999],"valid":["web","vision","image_gen","terminal","file","browser"]}
+{"func":"sample","out":null,"name":"nope","rolls":[],"valid":[]}

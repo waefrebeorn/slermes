@@ -1,38 +1,38 @@
-{"func":"bold_label_html","out":"<b>Label:</b> value","case":"plain","line":"Label: value"}
-{"func":"bold_label_html","out":"<b>no colon here</b>","case":"no-colon","line":"no colon here"}
-{"func":"bold_label_html","out":"<b>A&amp;B &lt;x&gt;:</b> 5 &gt; 4 &quot;q&quot; &#x27;r&#x27;","case":"escape","line":"A&B <x>: 5 > 4 \"q\" 'r'"}
-{"func":"bold_label_html","out":"<b></b>","case":"empty","line":""}
-{"func":"bold_label_html","out":"<b>K:</b> a: b","case":"multi-colon","line":"K: a: b"}
-{"func":"bold_label_html","out":"<b>:</b>rest","case":"leading-colon","line":":rest"}
-{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:9.5","retry_after":9.5},"case":"half","wait":9.5}
-{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:0.25","retry_after":0.25},"case":"quarter","wait":0.25}
-{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:4.75","retry_after":4.75},"case":"three-quarter","wait":4.75}
-{"func":"env_float_clamped","out":1.5,"case":"unset","name":"W27A_TEST_A","default":1.5,"env":{}}
-{"func":"env_float_clamped","out":3.25,"case":"set","name":"W27A_TEST_A","default":1.5,"env":{"W27A_TEST_A":"3.25"}}
-{"func":"env_float_clamped","out":2,"case":"junk","name":"W27A_TEST_A","default":2,"env":{"W27A_TEST_A":"abc"}}
-{"func":"env_float_clamped","out":0.5,"case":"clamp-min","name":"W27A_TEST_A","default":2,"min_value":0.5,"env":{"W27A_TEST_A":"-4"}}
-{"func":"env_float_clamped","out":10,"case":"clamp-max","name":"W27A_TEST_A","default":2,"max_value":10,"env":{"W27A_TEST_A":"99"}}
-{"func":"env_float_clamped","out":7.5,"case":"inf","name":"W27A_TEST_A","default":7.5,"max_value":100,"env":{"W27A_TEST_A":"inf"}}
-{"func":"env_float_clamped","out":7.5,"case":"nan","name":"W27A_TEST_A","default":7.5,"env":{"W27A_TEST_A":"nan"}}
-{"func":"env_float_clamped","out":10.5,"case":"underscore","name":"W27A_TEST_A","default":1,"env":{"W27A_TEST_A":"1_0.5"}}
-{"func":"env_float_clamped","out":2.5,"case":"spaces","name":"W27A_TEST_A","default":1,"env":{"W27A_TEST_A":"  2.5  "}}
-{"func":"env_float_clamped","out":4.5,"case":"blank","name":"W27A_TEST_A","default":4.5,"env":{"W27A_TEST_A":""}}
-{"func":"notification_kwargs","out":{"disable_notification":true},"case":"important-default","metadata":{}}
-{"func":"notification_kwargs","out":{},"case":"all-mode","mode":"all","metadata":{}}
-{"func":"notification_kwargs","out":{},"case":"notify","metadata":{"notify":true}}
-{"func":"notification_kwargs","out":{},"case":"approval","metadata":{"is_approval_prompt":true}}
-{"func":"notification_kwargs","out":{"disable_notification":true},"case":"no-metadata","metadata":null}
-{"func":"notification_kwargs","out":{"disable_notification":true},"case":"falsy-notify","metadata":{"notify":0}}
-{"func":"normalize_chat_type","out":"dm","case":"private","chat_type":"private","is_forum":false}
-{"func":"normalize_chat_type","out":"forum","case":"supergroup-forum","chat_type":"supergroup","is_forum":true}
-{"func":"normalize_chat_type","out":"group","case":"supergroup-plain","chat_type":"supergroup","is_forum":false}
-{"func":"normalize_chat_type","out":"group","case":"padded-upper","chat_type":" GROUP ","is_forum":false}
-{"func":"normalize_chat_type","out":"dm","case":"null","chat_type":null,"is_forum":true}
-{"func":"normalize_chat_type","out":"dm","case":"empty","chat_type":"","is_forum":false}
-{"func":"normalize_chat_type","out":"channel","case":"channel","chat_type":"channel","is_forum":false}
-{"func":"gateway_chat_type","out":"dm","case":"enum-private","chat":{"type":"ChatType.PRIVATE"},"is_forum":false}
-{"func":"gateway_chat_type","out":"forum","case":"forum","chat":{"type":"supergroup"},"is_forum":true}
-{"func":"gateway_chat_type","out":"channel","case":"channel","chat":{"type":"channel"},"is_forum":false}
-{"func":"gateway_chat_type","out":"dm","case":"unknown-type","chat":{"type":"weird"},"is_forum":false}
-{"func":"gateway_chat_type","out":"dm","case":"no-chat","chat":null,"is_forum":false}
-{"func":"gateway_chat_type","out":"group","case":"group","chat":{"type":"group"},"is_forum":false}
+{"func":"bold_label_html","out":"<b>Label:</b> value","out":"<b>Label:</b> value","case":"plain","line":"Label: value"}
+{"func":"bold_label_html","out":"<b>no colon here</b>","out":"<b>no colon here</b>","case":"no-colon","line":"no colon here"}
+{"func":"bold_label_html","out":"<b>A&amp;B &lt;x&gt;:</b> 5 &gt; 4 &quot;q&quot; &#x27;r&#x27;","out":"<b>A&amp;B &lt;x&gt;:</b> 5 &gt; 4 &quot;q&quot; &#x27;r&#x27;","case":"escape","line":"A&B <x>: 5 > 4 \"q\" 'r'"}
+{"func":"bold_label_html","out":"<b></b>","out":"<b></b>","case":"empty","line":""}
+{"func":"bold_label_html","out":"<b>K:</b> a: b","out":"<b>K:</b> a: b","case":"multi-colon","line":"K: a: b"}
+{"func":"bold_label_html","out":"<b>:</b>rest","out":"<b>:</b>rest","case":"leading-colon","line":":rest"}
+{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:9.5","retry_after":9.5},"out":{"success":false,"error":"flood_control:9.5","retry_after":9.5},"case":"half","wait":9.5}
+{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:0.25","retry_after":0.25},"out":{"success":false,"error":"flood_control:0.25","retry_after":0.25},"case":"quarter","wait":0.25}
+{"func":"flood_cap_result","out":{"success":false,"error":"flood_control:4.75","retry_after":4.75},"out":{"success":false,"error":"flood_control:4.75","retry_after":4.75},"case":"three-quarter","wait":4.75}
+{"func":"env_float_clamped","out":1.5,"out":1.5,"case":"unset","name":"W27A_TEST_A","default":1.5,"env":{}}
+{"func":"env_float_clamped","out":3.25,"out":3.25,"case":"set","name":"W27A_TEST_A","default":1.5,"env":{"W27A_TEST_A":"3.25"}}
+{"func":"env_float_clamped","out":2,"out":2,"case":"junk","name":"W27A_TEST_A","default":2,"env":{"W27A_TEST_A":"abc"}}
+{"func":"env_float_clamped","out":0.5,"out":0.5,"case":"clamp-min","name":"W27A_TEST_A","default":2,"min_value":0.5,"env":{"W27A_TEST_A":"-4"}}
+{"func":"env_float_clamped","out":10,"out":10,"case":"clamp-max","name":"W27A_TEST_A","default":2,"max_value":10,"env":{"W27A_TEST_A":"99"}}
+{"func":"env_float_clamped","out":7.5,"out":7.5,"case":"inf","name":"W27A_TEST_A","default":7.5,"max_value":100,"env":{"W27A_TEST_A":"inf"}}
+{"func":"env_float_clamped","out":7.5,"out":7.5,"case":"nan","name":"W27A_TEST_A","default":7.5,"env":{"W27A_TEST_A":"nan"}}
+{"func":"env_float_clamped","out":10.5,"out":10.5,"case":"underscore","name":"W27A_TEST_A","default":1,"env":{"W27A_TEST_A":"1_0.5"}}
+{"func":"env_float_clamped","out":2.5,"out":2.5,"case":"spaces","name":"W27A_TEST_A","default":1,"env":{"W27A_TEST_A":"  2.5  "}}
+{"func":"env_float_clamped","out":4.5,"out":4.5,"case":"blank","name":"W27A_TEST_A","default":4.5,"env":{"W27A_TEST_A":""}}
+{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"important-default","metadata":{}}
+{"func":"notification_kwargs","out":{},"out":{},"case":"all-mode","mode":"all","metadata":{}}
+{"func":"notification_kwargs","out":{},"out":{},"case":"notify","metadata":{"notify":true}}
+{"func":"notification_kwargs","out":{},"out":{},"case":"approval","metadata":{"is_approval_prompt":true}}
+{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"no-metadata","metadata":null}
+{"func":"notification_kwargs","out":{"disable_notification":true},"out":{"disable_notification":true},"case":"falsy-notify","metadata":{"notify":0}}
+{"func":"normalize_chat_type","out":"dm","out":"dm","case":"private","chat_type":"private","is_forum":false}
+{"func":"normalize_chat_type","out":"forum","out":"forum","case":"supergroup-forum","chat_type":"supergroup","is_forum":true}
+{"func":"normalize_chat_type","out":"group","out":"group","case":"supergroup-plain","chat_type":"supergroup","is_forum":false}
+{"func":"normalize_chat_type","out":"group","out":"group","case":"padded-upper","chat_type":" GROUP ","is_forum":false}
+{"func":"normalize_chat_type","out":"dm","out":"dm","case":"null","chat_type":null,"is_forum":true}
+{"func":"normalize_chat_type","out":"dm","out":"dm","case":"empty","chat_type":"","is_forum":false}
+{"func":"normalize_chat_type","out":"channel","out":"channel","case":"channel","chat_type":"channel","is_forum":false}
+{"func":"gateway_chat_type","out":"dm","out":"dm","case":"enum-private","chat":{"type":"ChatType.PRIVATE"},"is_forum":false}
+{"func":"gateway_chat_type","out":"forum","out":"forum","case":"forum","chat":{"type":"supergroup"},"is_forum":true}
+{"func":"gateway_chat_type","out":"channel","out":"channel","case":"channel","chat":{"type":"channel"},"is_forum":false}
+{"func":"gateway_chat_type","out":"dm","out":"dm","case":"unknown-type","chat":{"type":"weird"},"is_forum":false}
+{"func":"gateway_chat_type","out":"dm","out":"dm","case":"no-chat","chat":null,"is_forum":false}
+{"func":"gateway_chat_type","out":"group","out":"group","case":"group","chat":{"type":"group"},"is_forum":false}

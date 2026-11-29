@@ -1,11 +1,11 @@
-{"func":"default_reason","case":"module default tool reason constant"}
-{"func":"replay","ops":[],"case":"empty ops: nothing latched"}
-{"func":"replay","ops":[{"op":"track","agent":"a"}],"case":"track with no cancel is a no-op"}
-{"func":"replay","ops":[{"op":"track","agent":"a"},{"op":"track","agent":"b"},{"op":"cancel","reason":"user stopped"}],"case":"cancel interrupts all registered agents with default tool reason"}
-{"func":"replay","ops":[{"op":"cancel","reason":"host cancel"},{"op":"track","agent":"late"}],"case":"track after cancel interrupts immediately (lost-race guard)"}
-{"func":"replay","ops":[{"op":"cancel","reason":"human stop","tool_reason":null},{"op":"track","agent":"late"}],"case":"explicit null tool_reason stays None"}
-{"func":"replay","ops":[{"op":"track","agent":"a"},{"op":"cancel","reason":"first","tool_reason":"host"},{"op":"cancel","reason":"second","tool_reason":"operator"}],"case":"second cancel overwrites latched values"}
-{"func":"replay","ops":[{"op":"cancel","reason":"r1"}],"case":"cancel with no registered agents"}
-{"func":"replay","ops":[{"op":"track_in","agent":"a","bound":false},{"op":"cancel","reason":"r"},{"op":"track_in","agent":"b","bound":false}],"case":"track_in without a bound scope is a nullcontext no-op"}
-{"func":"replay","ops":[{"op":"cancel","reason":"r","tool_reason":"host"},{"op":"track_in","agent":"bound","bound":true}],"case":"bound track_in after cancel interrupts"}
-{"func":"replay","ops":[{"op":"cancel","reason":""},{"op":"track","agent":"empty"}],"case":"empty string reason is still latched (not None)"}
+{"func":"default_reason","out":"host cancelled the command","case":"module default tool reason constant"}
+{"func":"replay","out":{"reason":null,"tool_reason":"host cancelled the command","interrupts":[]},"ops":[],"case":"empty ops: nothing latched"}
+{"func":"replay","out":{"reason":null,"tool_reason":"host cancelled the command","interrupts":[]},"ops":[{"op":"track","agent":"a"}],"case":"track with no cancel is a no-op"}
+{"func":"replay","out":{"reason":"user stopped","tool_reason":"host cancelled the command","interrupts":[{"agent":"a","reason":"user stopped","tool_reason":"host cancelled the command"},{"agent":"b","reason":"user stopped","tool_reason":"host cancelled the command"}]},"ops":[{"op":"track","agent":"a"},{"op":"track","agent":"b"},{"op":"cancel","reason":"user stopped"}],"case":"cancel interrupts all registered agents with default tool reason"}
+{"func":"replay","out":{"reason":"host cancel","tool_reason":"host cancelled the command","interrupts":[{"agent":"late","reason":"host cancel","tool_reason":"host cancelled the command"}]},"ops":[{"op":"cancel","reason":"host cancel"},{"op":"track","agent":"late"}],"case":"track after cancel interrupts immediately (lost-race guard)"}
+{"func":"replay","out":{"reason":"human stop","tool_reason":null,"interrupts":[{"agent":"late","reason":"human stop","tool_reason":null}]},"ops":[{"op":"cancel","reason":"human stop","tool_reason":null},{"op":"track","agent":"late"}],"case":"explicit null tool_reason stays None"}
+{"func":"replay","out":{"reason":"second","tool_reason":"operator","interrupts":[{"agent":"a","reason":"first","tool_reason":"host"},{"agent":"a","reason":"second","tool_reason":"operator"}]},"ops":[{"op":"track","agent":"a"},{"op":"cancel","reason":"first","tool_reason":"host"},{"op":"cancel","reason":"second","tool_reason":"operator"}],"case":"second cancel overwrites latched values"}
+{"func":"replay","out":{"reason":"r1","tool_reason":"host cancelled the command","interrupts":[]},"ops":[{"op":"cancel","reason":"r1"}],"case":"cancel with no registered agents"}
+{"func":"replay","out":{"reason":"r","tool_reason":"host cancelled the command","interrupts":[]},"ops":[{"op":"track_in","agent":"a","bound":false},{"op":"cancel","reason":"r"},{"op":"track_in","agent":"b","bound":false}],"case":"track_in without a bound scope is a nullcontext no-op"}
+{"func":"replay","out":{"reason":"r","tool_reason":"host","interrupts":[{"agent":"bound","reason":"r","tool_reason":"host"}]},"ops":[{"op":"cancel","reason":"r","tool_reason":"host"},{"op":"track_in","agent":"bound","bound":true}],"case":"bound track_in after cancel interrupts"}
+{"func":"replay","out":{"reason":"","tool_reason":"host cancelled the command","interrupts":[{"agent":"empty","reason":"","tool_reason":"host cancelled the command"}]},"ops":[{"op":"cancel","reason":""},{"op":"track","agent":"empty"}],"case":"empty string reason is still latched (not None)"}

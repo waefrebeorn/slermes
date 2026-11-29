@@ -1,45 +1,45 @@
-{"func":"regions","out":[[6,24]],"case":"fence_closed","text":"Here:\n```bash\nls -la\n```\ndone"}
-{"func":"regions","out":[[6,21]],"case":"fence_open_stream","text":"Intro\n```py\nprint(1)\n"}
-{"func":"regions","out":[[2,11]],"case":"tilde_fence","text":"a\n~~~\nx\n~~~\nb"}
-{"func":"regions","out":[[2,18]],"case":"quoted_fence","text":"> ```\n> code\n> ```\n"}
-{"func":"regions","out":[[2,15]],"case":"list_fence","text":"- ```\n  x\n- ```"}
-{"func":"regions","out":[[18,33]],"case":"leadin_closed","text":"Here is the code: ```bash\nx=1\n```\n"}
-{"func":"regions","out":[],"case":"prose_run_literal","text":"Use ``` to open a fence. Cost is $5"}
-{"func":"regions","out":[[5,12]],"case":"inline_span","text":"call `foo()` now"}
-{"func":"regions","out":[[2,11]],"case":"inline_double","text":"a ``x ` y`` b"}
-{"func":"regions","out":[],"case":"inline_unclosed","text":"a ` b"}
-{"func":"regions","out":[],"case":"paragraph_stop","text":"`a\n\nb`"}
-{"func":"regions","out":[[6,23]],"case":"indented_block","text":"para\n\n    code\n    more\ntext"}
-{"func":"regions","out":[],"case":"indented_after_list","text":"- item\n    not code\n"}
-{"func":"regions","out":[[2,14]],"case":"html_pre","text":"a <pre>x</pre> b"}
-{"func":"regions","out":[[17,20]],"case":"html_off","text":"a <pre>x</pre> b `c`","html":false}
-{"func":"regions","out":[[0,14],[15,20]],"case":"html_code_span","text":"<code>a</code> `<b>`"}
-{"func":"regions","out":[[4,7],[12,24],[30,33]],"case":"mixed","text":"pre `c` mid\n```\ncode\n```\ntail `d`\n"}
-{"func":"regions","out":[],"case":"empty","text":""}
-{"func":"regions","out":[],"case":"blank_only","text":"\n\n   \n"}
-{"func":"strip_code","out":"A  C <pre>D</pre> E","case":"span_and_html","text":"A `b` C <pre>D</pre> E"}
-{"func":"strip_code","out":"head\n\ntail","case":"fence","text":"head\n```\nx\n```\ntail"}
-{"func":"strip_code","out":"","case":"empty","text":""}
-{"func":"strip_code","out":"plain text only","case":"nothing","text":"plain text only"}
-{"func":"strip_code","out":"p\n\n\nq","case":"indented","text":"p\n\n    code\nq"}
-{"func":"map_outside","out":"A `b` C","case":"upper","text":"A `b` C","transform":"upper"}
-{"func":"map_outside","out":"[A ]`b`[ C]","case":"bracket","text":"A `b` C","transform":"bracket"}
-{"func":"map_outside","out":"`b`","case":"drop","text":"A `b` C","transform":"drop"}
-{"func":"map_outside","out":"a\n```\nx\n```\nb","case":"identity_fence","text":"a\n```\nx\n```\nb","transform":"identity"}
-{"func":"map_outside","out":"A <PRE>X</PRE> B","case":"upper_html_off","text":"a <pre>x</pre> b","transform":"upper","html":false}
-{"func":"constants","out":{"fence_min_width":3,"block_prefix_groups":3},"case":"all"}
-{"func":"regions","out":[],"case":"leadin_unclosed","text":"see ```bash\nprose only\n"}
-{"func":"regions","out":[[0,10]],"case":"tilde_open_closed_by_backtick","text":"~~~\nx\n```\n"}
-{"func":"regions","out":[[0,10]],"case":"wide_close","text":"````\nx\n``\n"}
-{"func":"regions","out":[[0,9],[10,19]],"case":"two_fences","text":"```\na\n```\n```\nb\n```\n"}
-{"func":"regions","out":[[0,12]],"case":"html_upper","text":"<PRE>x</PRE>"}
-{"func":"regions","out":[],"case":"html_unclosed","text":"a <code>x b"}
-{"func":"regions","out":[[0,6]],"case":"inline_adjacent","text":"`a``b`"}
-{"func":"regions","out":[],"case":"indented_in_list","text":"- a\n\n    code"}
-{"func":"regions","out":[[0,12]],"case":"crlf_fence","text":"```\r\nx\r\n```\r\n"}
-{"func":"regions","out":[[4,13]],"case":"nested_quote","text":"> > ```\nx\n```"}
-{"func":"regions","out":[[3,15]],"case":"digit_list_fence","text":"1. ```\nx\n1. ```"}
-{"func":"regions","out":[[0,18]],"case":"html_nested_same","text":"<pre>a<pre>b</pre>c"}
-{"func":"strip_code","out":"a\n\nb  d","case":"two_fences_tail","text":"a\n```\nx\n```\nb `c` d"}
-{"func":"map_outside","out":"hello `X` world","case":"lower_hard","text":"HeLLo `X` WORLD","transform":"lower"}
-{"func":"map_outside","out":"[]`x``y`[]","case":"bracket_empty_gap","text":"`x``y`","transform":"bracket"}
+{"func":"regions","out":[[6,24]],"out":[[6,24]],"case":"fence_closed","text":"Here:\n```bash\nls -la\n```\ndone"}
+{"func":"regions","out":[[6,21]],"out":[[6,21]],"case":"fence_open_stream","text":"Intro\n```py\nprint(1)\n"}
+{"func":"regions","out":[[2,11]],"out":[[2,11]],"case":"tilde_fence","text":"a\n~~~\nx\n~~~\nb"}
+{"func":"regions","out":[[2,18]],"out":[[2,18]],"case":"quoted_fence","text":"> ```\n> code\n> ```\n"}
+{"func":"regions","out":[[2,15]],"out":[[2,15]],"case":"list_fence","text":"- ```\n  x\n- ```"}
+{"func":"regions","out":[[18,33]],"out":[[18,33]],"case":"leadin_closed","text":"Here is the code: ```bash\nx=1\n```\n"}
+{"func":"regions","out":[],"out":[],"case":"prose_run_literal","text":"Use ``` to open a fence. Cost is $5"}
+{"func":"regions","out":[[5,12]],"out":[[5,12]],"case":"inline_span","text":"call `foo()` now"}
+{"func":"regions","out":[[2,11]],"out":[[2,11]],"case":"inline_double","text":"a ``x ` y`` b"}
+{"func":"regions","out":[],"out":[],"case":"inline_unclosed","text":"a ` b"}
+{"func":"regions","out":[],"out":[],"case":"paragraph_stop","text":"`a\n\nb`"}
+{"func":"regions","out":[[6,23]],"out":[[6,23]],"case":"indented_block","text":"para\n\n    code\n    more\ntext"}
+{"func":"regions","out":[],"out":[],"case":"indented_after_list","text":"- item\n    not code\n"}
+{"func":"regions","out":[[2,14]],"out":[[2,14]],"case":"html_pre","text":"a <pre>x</pre> b"}
+{"func":"regions","out":[[17,20]],"out":[[17,20]],"case":"html_off","text":"a <pre>x</pre> b `c`","html":false}
+{"func":"regions","out":[[0,14],[15,20]],"out":[[0,14],[15,20]],"case":"html_code_span","text":"<code>a</code> `<b>`"}
+{"func":"regions","out":[[4,7],[12,24],[30,33]],"out":[[4,7],[12,24],[30,33]],"case":"mixed","text":"pre `c` mid\n```\ncode\n```\ntail `d`\n"}
+{"func":"regions","out":[],"out":[],"case":"empty","text":""}
+{"func":"regions","out":[],"out":[],"case":"blank_only","text":"\n\n   \n"}
+{"func":"strip_code","out":"A  C <pre>D</pre> E","out":"A  C <pre>D</pre> E","case":"span_and_html","text":"A `b` C <pre>D</pre> E"}
+{"func":"strip_code","out":"head\n\ntail","out":"head\n\ntail","case":"fence","text":"head\n```\nx\n```\ntail"}
+{"func":"strip_code","out":"","out":"","case":"empty","text":""}
+{"func":"strip_code","out":"plain text only","out":"plain text only","case":"nothing","text":"plain text only"}
+{"func":"strip_code","out":"p\n\n\nq","out":"p\n\n\nq","case":"indented","text":"p\n\n    code\nq"}
+{"func":"map_outside","out":"A `b` C","out":"A `b` C","case":"upper","text":"A `b` C","transform":"upper"}
+{"func":"map_outside","out":"[A ]`b`[ C]","out":"[A ]`b`[ C]","case":"bracket","text":"A `b` C","transform":"bracket"}
+{"func":"map_outside","out":"`b`","out":"`b`","case":"drop","text":"A `b` C","transform":"drop"}
+{"func":"map_outside","out":"a\n```\nx\n```\nb","out":"a\n```\nx\n```\nb","case":"identity_fence","text":"a\n```\nx\n```\nb","transform":"identity"}
+{"func":"map_outside","out":"A <PRE>X</PRE> B","out":"A <PRE>X</PRE> B","case":"upper_html_off","text":"a <pre>x</pre> b","transform":"upper","html":false}
+{"func":"constants","out":{"fence_min_width":3,"block_prefix_groups":3},"out":{"fence_min_width":3,"block_prefix_groups":3},"case":"all"}
+{"func":"regions","out":[],"out":[],"case":"leadin_unclosed","text":"see ```bash\nprose only\n"}
+{"func":"regions","out":[[0,10]],"out":[[0,10]],"case":"tilde_open_closed_by_backtick","text":"~~~\nx\n```\n"}
+{"func":"regions","out":[[0,10]],"out":[[0,10]],"case":"wide_close","text":"````\nx\n``\n"}
+{"func":"regions","out":[[0,9],[10,19]],"out":[[0,9],[10,19]],"case":"two_fences","text":"```\na\n```\n```\nb\n```\n"}
+{"func":"regions","out":[[0,12]],"out":[[0,12]],"case":"html_upper","text":"<PRE>x</PRE>"}
+{"func":"regions","out":[],"out":[],"case":"html_unclosed","text":"a <code>x b"}
+{"func":"regions","out":[[0,6]],"out":[[0,6]],"case":"inline_adjacent","text":"`a``b`"}
+{"func":"regions","out":[],"out":[],"case":"indented_in_list","text":"- a\n\n    code"}
+{"func":"regions","out":[[0,12]],"out":[[0,12]],"case":"crlf_fence","text":"```\r\nx\r\n```\r\n"}
+{"func":"regions","out":[[4,13]],"out":[[4,13]],"case":"nested_quote","text":"> > ```\nx\n```"}
+{"func":"regions","out":[[3,15]],"out":[[3,15]],"case":"digit_list_fence","text":"1. ```\nx\n1. ```"}
+{"func":"regions","out":[[0,18]],"out":[[0,18]],"case":"html_nested_same","text":"<pre>a<pre>b</pre>c"}
+{"func":"strip_code","out":"a\n\nb  d","out":"a\n\nb  d","case":"two_fences_tail","text":"a\n```\nx\n```\nb `c` d"}
+{"func":"map_outside","out":"hello `X` world","out":"hello `X` world","case":"lower_hard","text":"HeLLo `X` WORLD","transform":"lower"}
+{"func":"map_outside","out":"[]`x``y`[]","out":"[]`x``y`[]","case":"bracket_empty_gap","text":"`x``y`","transform":"bracket"}

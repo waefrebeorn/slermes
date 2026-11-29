@@ -1,82 +1,82 @@
-{"func":"sandbox_dir","out":"sb","case":"custom-dir","env":{"TERMINAL_SANDBOX_DIR":"sb"}}
-{"func":"sandbox_dir","out":"sb","case":"custom-trailing-slash","env":{"TERMINAL_SANDBOX_DIR":"sb/"}}
-{"func":"sandbox_dir","out":"/abs/sb/x","case":"custom-absolute","env":{"TERMINAL_SANDBOX_DIR":"/abs/sb//x/"}}
-{"func":"sandbox_dir","out":"hh/sandboxes","case":"custom-empty-home-fallback","env":{"TERMINAL_SANDBOX_DIR":"","HERMES_HOME":"hh"}}
-{"func":"sandbox_dir","out":"hh/sandboxes","case":"custom-null-home-fallback","env":{"TERMINAL_SANDBOX_DIR":null,"HERMES_HOME":"hh"}}
-{"func":"sandbox_dir","out":"hh/deep/sandboxes","case":"home-normalises","env":{"HERMES_HOME":"hh//deep/"}}
-{"func":"sandbox_dir","out":"la/hermes/sandboxes","case":"home-blank-uses-localappdata","env":{"HERMES_HOME":"   ","LOCALAPPDATA":"la"}}
-{"func":"sandbox_dir","out":"la/hermes-dev/sandboxes","case":"home-blank-suffix","env":{"LOCALAPPDATA":"la","HERMES_DATA_DIR_SUFFIX":"-dev"}}
-{"func":"uses_host_filesystem","out":true,"case":"true","value":true}
-{"func":"uses_host_filesystem","out":false,"case":"false","value":false}
-{"func":"uses_host_filesystem","out":false,"case":"int-one","value":1}
-{"func":"uses_host_filesystem","out":false,"case":"string-true","value":"true"}
-{"func":"uses_host_filesystem","out":false,"case":"null","value":null}
-{"func":"uses_host_filesystem","out":false,"case":"attr-absent","value":true,"present":false}
-{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"run (100s elapsed)"},"case":"fires","last_touch":0,"start":0,"now":100,"has_cb":true,"label":"run"}
-{"func":"activity_due","out":{"fired":false,"last_touch":95,"message":null},"case":"interval-not-reached","last_touch":95,"start":0,"now":100,"has_cb":true,"label":"x"}
-{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"x (100s elapsed)"},"case":"boundary-equal","last_touch":90,"start":0,"now":100,"has_cb":true,"label":"x"}
-{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":null},"case":"custom-interval-zero","last_touch":0,"start":0,"now":100,"interval":0}
-{"func":"activity_due","out":{"fired":false,"last_touch":0,"message":null},"case":"custom-interval-long","last_touch":0,"start":0,"now":100,"interval":200}
-{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"L (0s elapsed)"},"case":"subsecond-truncates","last_touch":0,"start":99.5,"now":100,"has_cb":true,"label":"L"}
-{"func":"activity_due","out":{"fired":false,"last_touch":0,"message":null},"case":"callback-raises","last_touch":0,"start":0,"now":5,"has_cb":true,"label":"z","raise":true}
-{"func":"activity_due","out":{"fired":true,"last_touch":250,"message":null},"case":"no-callback","last_touch":0,"start":0,"now":250,"label":"solo"}
-{"func":"env_name_valid","out":true,"case":"plain","name":"PATH"}
-{"func":"env_name_valid","out":true,"case":"leading-underscore","name":"_x9"}
-{"func":"env_name_valid","out":false,"case":"leading-digit","name":"9x"}
-{"func":"env_name_valid","out":false,"case":"hyphen","name":"A-B"}
-{"func":"env_name_valid","out":false,"case":"empty","name":""}
-{"func":"env_name_valid","out":false,"case":"null","name":null}
-{"func":"env_name_valid","out":false,"case":"space","name":"A B"}
-{"func":"env_name_valid","out":false,"case":"non-ascii","name":"É"}
-{"func":"snapshot_exclusions","out":[],"case":"not-profile-scoped","profile_scoped":false,"multiplex":true,"names":["FOO"]}
-{"func":"snapshot_exclusions","out":[],"case":"multiplex-off","profile_scoped":true,"multiplex":false,"names":["FOO"]}
-{"func":"snapshot_exclusions","out":["BAZ","FOO","bar"],"case":"merged-sorted","profile_scoped":true,"multiplex":true,"names":["FOO","bar"],"additional":["BAZ"]}
-{"func":"snapshot_exclusions","out":["OK_1"],"case":"invalid-dropped","profile_scoped":true,"multiplex":true,"names":["bad name","","OK_1",7]}
-{"func":"snapshot_exclusions","out":["A","Z"],"case":"dedupe","profile_scoped":true,"multiplex":true,"names":["Z","A","A"]}
-{"func":"snapshot_exclusions","out":[],"case":"names-not-list","profile_scoped":true,"multiplex":true,"names":{"a":1}}
-{"func":"sudo_nopasswd","out":false,"case":"unsupported","supported":false,"probe_rc":0}
-{"func":"sudo_nopasswd","out":true,"case":"rc-zero","supported":true,"probe_rc":0}
-{"func":"sudo_nopasswd","out":false,"case":"rc-one","supported":true,"probe_rc":1}
-{"func":"sudo_nopasswd","out":false,"case":"probe-raises","supported":true,"probe_raises":true}
-{"func":"sudo_nopasswd","out":false,"case":"rc-null","supported":true,"probe_rc":null}
-{"func":"sudo_nopasswd","out":true,"case":"rc-false-is-zero","supported":true,"probe_rc":false}
-{"func":"probe_nonlogin","out":[true,"snapshot failed"],"case":"login-dead","detail":"snapshot failed","snapshot_timeout":30,"probe_rc":0}
-{"func":"probe_nonlogin","out":[false,"bash: not found"],"case":"rc1-uses-stdout","detail":"snapshot failed","snapshot_timeout":5,"probe_rc":1,"probe_stdout":"  bash: not found  "}
-{"func":"probe_nonlogin","out":[false,"snapshot failed"],"case":"rc1-blank-stdout","detail":"snapshot failed","snapshot_timeout":30,"probe_rc":1,"probe_stdout":"   "}
-{"func":"probe_nonlogin","out":[false,"snapshot failed; non-login probe: spawn denied"],"case":"probe-raises","detail":"snapshot failed","snapshot_timeout":30,"probe_raises":true,"probe_exc":"spawn denied"}
-{"func":"probe_nonlogin","out":[false,""],"case":"empty-detail","detail":"","snapshot_timeout":30,"probe_rc":1}
-{"func":"init_paths","out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"case":"short-id","temp_dir":"/tmp","session_id":"abc123456789"}
-{"func":"init_paths","out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"case":"trailing-slash","temp_dir":"/tmp/","session_id":"abc123456789"}
-{"func":"init_paths","out":{"snapshot_path":"/var/hermes/hermes-snap-abcdef123456.sh","cwd_file":"/var/hermes/hermes-cwd-abcdef123456.txt","cwd_marker":"__HERMES_CWD_abcdef123456__","pipe_marker":"__HERMES_PIPE_abcdef123456__","cwd_fallback_marker":"__HERMES_CWDFB_abcdef123456__"},"case":"twelve","temp_dir":"/var/hermes","session_id":"abcdef123456"}
-{"func":"init_paths","out":{"snapshot_path":"/x/hermes-snap-0123456789ab.sh","cwd_file":"/x/hermes-cwd-0123456789ab.txt","cwd_marker":"__HERMES_CWD_0123456789ab__","pipe_marker":"__HERMES_PIPE_0123456789ab__","cwd_fallback_marker":"__HERMES_CWDFB_0123456789ab__"},"case":"long-id-truncates","temp_dir":"/x","session_id":"0123456789abcdef"}
-{"func":"init_paths","out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"case":"empty-temp-dir","temp_dir":"","session_id":"999999999999"}
-{"func":"init_paths","out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"case":"slash-only","temp_dir":"///","session_id":"999999999999"}
-{"func":"session_markers","out":{"cwd":"__HERMES_CWD_xy__","cwd_fallback":"__HERMES_CWDFB_xy__","pipe":"__HERMES_PIPE_xy__"},"case":"plain","session_id":"xy"}
-{"func":"session_markers","out":{"cwd":"__HERMES_CWD___","cwd_fallback":"__HERMES_CWDFB___","pipe":"__HERMES_PIPE___"},"case":"empty-id","session_id":""}
-{"func":"task_snapshot_path","out":"/tmp/hermes-snap-a-628b49d96dcde97a.sh","case":"normal","snapshot_path":"/tmp/hermes-snap-a.sh","task_id":"t1"}
-{"func":"task_snapshot_path","out":"-628b49d96dcde97a.sh","case":"short-path","snapshot_path":"ab","task_id":"t1"}
-{"func":"task_snapshot_path","out":"/x/-e3b0c44298fc1c14.sh","case":"empty-task","snapshot_path":"/x/.sh","task_id":""}
-{"func":"task_snapshot_path","out":"/tmp/s-a71eef5490ff5394.sh","case":"unicode-task","snapshot_path":"/tmp/s.sh","task_id":"café-1"}
-{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/w"},"case":"moves","output":"hi\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":true,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/old"},"case":"no-move","output":"hi\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":false,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/x y","output":"out\n","pipeline_status":[0,1],"session_cwd":"/x y"},"case":"pipestatus","output":"out\n\n__HERMES_PIPE_s1__0 1__HERMES_PIPE_s1__\n\n__HERMES_CWD_s1__/x y__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"out\n","session_cwd":"/w"},"case":"bad-pipestatus","output":"out\n\n__HERMES_PIPE_s1__0 x__HERMES_PIPE_s1__\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"output":"plain","session_cwd":"/old"},"case":"no-marker","output":"plain","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"output":"a","session_cwd":"/old"},"case":"empty-path","output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":true,"env_cwd":"/old"}
-{"func":"update_cwd","out":{"output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","session_cwd":"/only"},"case":"empty-markers","output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","cwd_marker":"","pipe_marker":"","move_session":true,"env_cwd":"/only"}
-{"func":"fetch_realpath","out":"/real/path","case":"last-absolute","remote_path":"/x","result":{"returncode":0,"output":"noise\n/real/path  \n"}}
-{"func":"fetch_realpath","out":null,"case":"rc-nonzero","remote_path":"/x","result":{"returncode":1,"output":"/real/path\n"}}
-{"func":"fetch_realpath","out":null,"case":"no-absolute","remote_path":"/x","result":{"returncode":0,"output":"noise\n"}}
-{"func":"fetch_realpath","out":"/b","case":"string-rc","remote_path":"/x","result":{"returncode":"0","output":"\n/a\n/b\n"}}
-{"func":"fetch_realpath","out":null,"case":"empty-output","remote_path":"/x","result":{"returncode":0,"output":""}}
-{"func":"fetch_realpath","out":"/p","case":"rc-false","remote_path":"/x","result":{"returncode":false,"output":"/p\n"}}
-{"func":"usable_cwd","out":{"cwd":"/x","fallback":null},"case":"identity","cwd":"/x"}
-{"func":"usable_cwd","out":{"cwd":"","fallback":null},"case":"empty","cwd":""}
-{"func":"temp_dir","out":"/tmp","case":"constant"}
-{"func":"script_kwargs","out":{"quoted_cwd":"$HOME/'a b'","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"home-tilde-space","cwd":"~/a b","snap":null,"snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
-{"func":"script_kwargs","out":{"quoted_cwd":"'/work dir'","quoted_snap":"'/tmp/othe r.sh'","snap_tmp_template":"'/tmp/othe r.sh.tmp.XXXXXXXXXX'","cwd_marker":"__HERMES_CWD_s1__"},"case":"snap-override","cwd":"/work dir","snap":"/tmp/othe r.sh","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
-{"func":"script_kwargs","out":{"quoted_cwd":"~","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"bare-tilde","cwd":"~","snap":"","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
-{"func":"uses_host_filesystem","out":false,"case":"absent-value"}
-{"func":"probe_nonlogin","out":[true,"d"],"case":"string-rc","detail":"d","snapshot_timeout":30,"probe_rc":"0"}
-{"func":"activity_due","out":{"fired":true,"last_touch":10.5,"message":"k (10s elapsed)"},"case":"interval-boundary-sub","last_touch":0.5,"start":0,"now":10.5,"has_cb":true,"label":"k"}
-{"func":"task_snapshot_path","out":"/tmp/hermes-snap-abcdef123456-ef47d2e9a61b2526.sh","case":"long-task","snapshot_path":"/tmp/hermes-snap-abcdef123456.sh","task_id":"delegate:session-42:step-7"}
+{"func":"sandbox_dir","out":"sb","out":"sb","case":"custom-dir","env":{"TERMINAL_SANDBOX_DIR":"sb"}}
+{"func":"sandbox_dir","out":"sb","out":"sb","case":"custom-trailing-slash","env":{"TERMINAL_SANDBOX_DIR":"sb/"}}
+{"func":"sandbox_dir","out":"/abs/sb/x","out":"/abs/sb/x","case":"custom-absolute","env":{"TERMINAL_SANDBOX_DIR":"/abs/sb//x/"}}
+{"func":"sandbox_dir","out":"hh/sandboxes","out":"hh/sandboxes","case":"custom-empty-home-fallback","env":{"TERMINAL_SANDBOX_DIR":"","HERMES_HOME":"hh"}}
+{"func":"sandbox_dir","out":"hh/sandboxes","out":"hh/sandboxes","case":"custom-null-home-fallback","env":{"TERMINAL_SANDBOX_DIR":null,"HERMES_HOME":"hh"}}
+{"func":"sandbox_dir","out":"hh/deep/sandboxes","out":"hh/deep/sandboxes","case":"home-normalises","env":{"HERMES_HOME":"hh//deep/"}}
+{"func":"sandbox_dir","out":"la/hermes/sandboxes","out":"la/hermes/sandboxes","case":"home-blank-uses-localappdata","env":{"HERMES_HOME":"   ","LOCALAPPDATA":"la"}}
+{"func":"sandbox_dir","out":"la/hermes-dev/sandboxes","out":"la/hermes-dev/sandboxes","case":"home-blank-suffix","env":{"LOCALAPPDATA":"la","HERMES_DATA_DIR_SUFFIX":"-dev"}}
+{"func":"uses_host_filesystem","out":true,"out":true,"case":"true","value":true}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"false","value":false}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"int-one","value":1}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"string-true","value":"true"}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"null","value":null}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"attr-absent","value":true,"present":false}
+{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"run (100s elapsed)"},"out":{"fired":true,"last_touch":100,"message":"run (100s elapsed)"},"case":"fires","last_touch":0,"start":0,"now":100,"has_cb":true,"label":"run"}
+{"func":"activity_due","out":{"fired":false,"last_touch":95,"message":null},"out":{"fired":false,"last_touch":95,"message":null},"case":"interval-not-reached","last_touch":95,"start":0,"now":100,"has_cb":true,"label":"x"}
+{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"x (100s elapsed)"},"out":{"fired":true,"last_touch":100,"message":"x (100s elapsed)"},"case":"boundary-equal","last_touch":90,"start":0,"now":100,"has_cb":true,"label":"x"}
+{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":null},"out":{"fired":true,"last_touch":100,"message":null},"case":"custom-interval-zero","last_touch":0,"start":0,"now":100,"interval":0}
+{"func":"activity_due","out":{"fired":false,"last_touch":0,"message":null},"out":{"fired":false,"last_touch":0,"message":null},"case":"custom-interval-long","last_touch":0,"start":0,"now":100,"interval":200}
+{"func":"activity_due","out":{"fired":true,"last_touch":100,"message":"L (0s elapsed)"},"out":{"fired":true,"last_touch":100,"message":"L (0s elapsed)"},"case":"subsecond-truncates","last_touch":0,"start":99.5,"now":100,"has_cb":true,"label":"L"}
+{"func":"activity_due","out":{"fired":false,"last_touch":0,"message":null},"out":{"fired":false,"last_touch":0,"message":null},"case":"callback-raises","last_touch":0,"start":0,"now":5,"has_cb":true,"label":"z","raise":true}
+{"func":"activity_due","out":{"fired":true,"last_touch":250,"message":null},"out":{"fired":true,"last_touch":250,"message":null},"case":"no-callback","last_touch":0,"start":0,"now":250,"label":"solo"}
+{"func":"env_name_valid","out":true,"out":true,"case":"plain","name":"PATH"}
+{"func":"env_name_valid","out":true,"out":true,"case":"leading-underscore","name":"_x9"}
+{"func":"env_name_valid","out":false,"out":false,"case":"leading-digit","name":"9x"}
+{"func":"env_name_valid","out":false,"out":false,"case":"hyphen","name":"A-B"}
+{"func":"env_name_valid","out":false,"out":false,"case":"empty","name":""}
+{"func":"env_name_valid","out":false,"out":false,"case":"null","name":null}
+{"func":"env_name_valid","out":false,"out":false,"case":"space","name":"A B"}
+{"func":"env_name_valid","out":false,"out":false,"case":"non-ascii","name":"É"}
+{"func":"snapshot_exclusions","out":[],"out":[],"case":"not-profile-scoped","profile_scoped":false,"multiplex":true,"names":["FOO"]}
+{"func":"snapshot_exclusions","out":[],"out":[],"case":"multiplex-off","profile_scoped":true,"multiplex":false,"names":["FOO"]}
+{"func":"snapshot_exclusions","out":["BAZ","FOO","bar"],"out":["BAZ","FOO","bar"],"case":"merged-sorted","profile_scoped":true,"multiplex":true,"names":["FOO","bar"],"additional":["BAZ"]}
+{"func":"snapshot_exclusions","out":["OK_1"],"out":["OK_1"],"case":"invalid-dropped","profile_scoped":true,"multiplex":true,"names":["bad name","","OK_1",7]}
+{"func":"snapshot_exclusions","out":["A","Z"],"out":["A","Z"],"case":"dedupe","profile_scoped":true,"multiplex":true,"names":["Z","A","A"]}
+{"func":"snapshot_exclusions","out":[],"out":[],"case":"names-not-list","profile_scoped":true,"multiplex":true,"names":{"a":1}}
+{"func":"sudo_nopasswd","out":false,"out":false,"case":"unsupported","supported":false,"probe_rc":0}
+{"func":"sudo_nopasswd","out":true,"out":true,"case":"rc-zero","supported":true,"probe_rc":0}
+{"func":"sudo_nopasswd","out":false,"out":false,"case":"rc-one","supported":true,"probe_rc":1}
+{"func":"sudo_nopasswd","out":false,"out":false,"case":"probe-raises","supported":true,"probe_raises":true}
+{"func":"sudo_nopasswd","out":false,"out":false,"case":"rc-null","supported":true,"probe_rc":null}
+{"func":"sudo_nopasswd","out":true,"out":true,"case":"rc-false-is-zero","supported":true,"probe_rc":false}
+{"func":"probe_nonlogin","out":[true,"snapshot failed"],"out":[true,"snapshot failed"],"case":"login-dead","detail":"snapshot failed","snapshot_timeout":30,"probe_rc":0}
+{"func":"probe_nonlogin","out":[false,"bash: not found"],"out":[false,"bash: not found"],"case":"rc1-uses-stdout","detail":"snapshot failed","snapshot_timeout":5,"probe_rc":1,"probe_stdout":"  bash: not found  "}
+{"func":"probe_nonlogin","out":[false,"snapshot failed"],"out":[false,"snapshot failed"],"case":"rc1-blank-stdout","detail":"snapshot failed","snapshot_timeout":30,"probe_rc":1,"probe_stdout":"   "}
+{"func":"probe_nonlogin","out":[false,"snapshot failed; non-login probe: spawn denied"],"out":[false,"snapshot failed; non-login probe: spawn denied"],"case":"probe-raises","detail":"snapshot failed","snapshot_timeout":30,"probe_raises":true,"probe_exc":"spawn denied"}
+{"func":"probe_nonlogin","out":[false,""],"out":[false,""],"case":"empty-detail","detail":"","snapshot_timeout":30,"probe_rc":1}
+{"func":"init_paths","out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"case":"short-id","temp_dir":"/tmp","session_id":"abc123456789"}
+{"func":"init_paths","out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"out":{"snapshot_path":"/tmp/hermes-snap-abc123456789.sh","cwd_file":"/tmp/hermes-cwd-abc123456789.txt","cwd_marker":"__HERMES_CWD_abc123456789__","pipe_marker":"__HERMES_PIPE_abc123456789__","cwd_fallback_marker":"__HERMES_CWDFB_abc123456789__"},"case":"trailing-slash","temp_dir":"/tmp/","session_id":"abc123456789"}
+{"func":"init_paths","out":{"snapshot_path":"/var/hermes/hermes-snap-abcdef123456.sh","cwd_file":"/var/hermes/hermes-cwd-abcdef123456.txt","cwd_marker":"__HERMES_CWD_abcdef123456__","pipe_marker":"__HERMES_PIPE_abcdef123456__","cwd_fallback_marker":"__HERMES_CWDFB_abcdef123456__"},"out":{"snapshot_path":"/var/hermes/hermes-snap-abcdef123456.sh","cwd_file":"/var/hermes/hermes-cwd-abcdef123456.txt","cwd_marker":"__HERMES_CWD_abcdef123456__","pipe_marker":"__HERMES_PIPE_abcdef123456__","cwd_fallback_marker":"__HERMES_CWDFB_abcdef123456__"},"case":"twelve","temp_dir":"/var/hermes","session_id":"abcdef123456"}
+{"func":"init_paths","out":{"snapshot_path":"/x/hermes-snap-0123456789ab.sh","cwd_file":"/x/hermes-cwd-0123456789ab.txt","cwd_marker":"__HERMES_CWD_0123456789ab__","pipe_marker":"__HERMES_PIPE_0123456789ab__","cwd_fallback_marker":"__HERMES_CWDFB_0123456789ab__"},"out":{"snapshot_path":"/x/hermes-snap-0123456789ab.sh","cwd_file":"/x/hermes-cwd-0123456789ab.txt","cwd_marker":"__HERMES_CWD_0123456789ab__","pipe_marker":"__HERMES_PIPE_0123456789ab__","cwd_fallback_marker":"__HERMES_CWDFB_0123456789ab__"},"case":"long-id-truncates","temp_dir":"/x","session_id":"0123456789abcdef"}
+{"func":"init_paths","out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"case":"empty-temp-dir","temp_dir":"","session_id":"999999999999"}
+{"func":"init_paths","out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"out":{"snapshot_path":"//hermes-snap-999999999999.sh","cwd_file":"//hermes-cwd-999999999999.txt","cwd_marker":"__HERMES_CWD_999999999999__","pipe_marker":"__HERMES_PIPE_999999999999__","cwd_fallback_marker":"__HERMES_CWDFB_999999999999__"},"case":"slash-only","temp_dir":"///","session_id":"999999999999"}
+{"func":"session_markers","out":{"cwd":"__HERMES_CWD_xy__","cwd_fallback":"__HERMES_CWDFB_xy__","pipe":"__HERMES_PIPE_xy__"},"out":{"cwd":"__HERMES_CWD_xy__","cwd_fallback":"__HERMES_CWDFB_xy__","pipe":"__HERMES_PIPE_xy__"},"case":"plain","session_id":"xy"}
+{"func":"session_markers","out":{"cwd":"__HERMES_CWD___","cwd_fallback":"__HERMES_CWDFB___","pipe":"__HERMES_PIPE___"},"out":{"cwd":"__HERMES_CWD___","cwd_fallback":"__HERMES_CWDFB___","pipe":"__HERMES_PIPE___"},"case":"empty-id","session_id":""}
+{"func":"task_snapshot_path","out":"/tmp/hermes-snap-a-628b49d96dcde97a.sh","out":"/tmp/hermes-snap-a-628b49d96dcde97a.sh","case":"normal","snapshot_path":"/tmp/hermes-snap-a.sh","task_id":"t1"}
+{"func":"task_snapshot_path","out":"-628b49d96dcde97a.sh","out":"-628b49d96dcde97a.sh","case":"short-path","snapshot_path":"ab","task_id":"t1"}
+{"func":"task_snapshot_path","out":"/x/-e3b0c44298fc1c14.sh","out":"/x/-e3b0c44298fc1c14.sh","case":"empty-task","snapshot_path":"/x/.sh","task_id":""}
+{"func":"task_snapshot_path","out":"/tmp/s-a71eef5490ff5394.sh","out":"/tmp/s-a71eef5490ff5394.sh","case":"unicode-task","snapshot_path":"/tmp/s.sh","task_id":"café-1"}
+{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/w"},"out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/w"},"case":"moves","output":"hi\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":true,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/old"},"out":{"cwd_observed":true,"cwd":"/w","output":"hi\n","session_cwd":"/old"},"case":"no-move","output":"hi\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":false,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/x y","output":"out\n","pipeline_status":[0,1],"session_cwd":"/x y"},"out":{"cwd_observed":true,"cwd":"/x y","output":"out\n","pipeline_status":[0,1],"session_cwd":"/x y"},"case":"pipestatus","output":"out\n\n__HERMES_PIPE_s1__0 1__HERMES_PIPE_s1__\n\n__HERMES_CWD_s1__/x y__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"cwd_observed":true,"cwd":"/w","output":"out\n","session_cwd":"/w"},"out":{"cwd_observed":true,"cwd":"/w","output":"out\n","session_cwd":"/w"},"case":"bad-pipestatus","output":"out\n\n__HERMES_PIPE_s1__0 x__HERMES_PIPE_s1__\n\n__HERMES_CWD_s1__/w__HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"output":"plain","session_cwd":"/old"},"out":{"output":"plain","session_cwd":"/old"},"case":"no-marker","output":"plain","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"__HERMES_PIPE_s1__","move_session":true,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"output":"a","session_cwd":"/old"},"out":{"output":"a","session_cwd":"/old"},"case":"empty-path","output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","cwd_marker":"__HERMES_CWD_s1__","pipe_marker":"","move_session":true,"env_cwd":"/old"}
+{"func":"update_cwd","out":{"output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","session_cwd":"/only"},"out":{"output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","session_cwd":"/only"},"case":"empty-markers","output":"a\n__HERMES_CWD_s1____HERMES_CWD_s1__\n","cwd_marker":"","pipe_marker":"","move_session":true,"env_cwd":"/only"}
+{"func":"fetch_realpath","out":"/real/path","out":"/real/path","case":"last-absolute","remote_path":"/x","result":{"returncode":0,"output":"noise\n/real/path  \n"}}
+{"func":"fetch_realpath","out":null,"out":null,"case":"rc-nonzero","remote_path":"/x","result":{"returncode":1,"output":"/real/path\n"}}
+{"func":"fetch_realpath","out":null,"out":null,"case":"no-absolute","remote_path":"/x","result":{"returncode":0,"output":"noise\n"}}
+{"func":"fetch_realpath","out":"/b","out":"/b","case":"string-rc","remote_path":"/x","result":{"returncode":"0","output":"\n/a\n/b\n"}}
+{"func":"fetch_realpath","out":null,"out":null,"case":"empty-output","remote_path":"/x","result":{"returncode":0,"output":""}}
+{"func":"fetch_realpath","out":"/p","out":"/p","case":"rc-false","remote_path":"/x","result":{"returncode":false,"output":"/p\n"}}
+{"func":"usable_cwd","out":{"cwd":"/x","fallback":null},"out":{"cwd":"/x","fallback":null},"case":"identity","cwd":"/x"}
+{"func":"usable_cwd","out":{"cwd":"","fallback":null},"out":{"cwd":"","fallback":null},"case":"empty","cwd":""}
+{"func":"temp_dir","out":"/tmp","out":"/tmp","case":"constant"}
+{"func":"script_kwargs","out":{"quoted_cwd":"$HOME/'a b'","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"out":{"quoted_cwd":"$HOME/'a b'","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"home-tilde-space","cwd":"~/a b","snap":null,"snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
+{"func":"script_kwargs","out":{"quoted_cwd":"'/work dir'","quoted_snap":"'/tmp/othe r.sh'","snap_tmp_template":"'/tmp/othe r.sh.tmp.XXXXXXXXXX'","cwd_marker":"__HERMES_CWD_s1__"},"out":{"quoted_cwd":"'/work dir'","quoted_snap":"'/tmp/othe r.sh'","snap_tmp_template":"'/tmp/othe r.sh.tmp.XXXXXXXXXX'","cwd_marker":"__HERMES_CWD_s1__"},"case":"snap-override","cwd":"/work dir","snap":"/tmp/othe r.sh","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
+{"func":"script_kwargs","out":{"quoted_cwd":"~","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"out":{"quoted_cwd":"~","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"bare-tilde","cwd":"~","snap":"","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
+{"func":"uses_host_filesystem","out":false,"out":false,"case":"absent-value"}
+{"func":"probe_nonlogin","out":[true,"d"],"out":[true,"d"],"case":"string-rc","detail":"d","snapshot_timeout":30,"probe_rc":"0"}
+{"func":"activity_due","out":{"fired":true,"last_touch":10.5,"message":"k (10s elapsed)"},"out":{"fired":true,"last_touch":10.5,"message":"k (10s elapsed)"},"case":"interval-boundary-sub","last_touch":0.5,"start":0,"now":10.5,"has_cb":true,"label":"k"}
+{"func":"task_snapshot_path","out":"/tmp/hermes-snap-abcdef123456-ef47d2e9a61b2526.sh","out":"/tmp/hermes-snap-abcdef123456-ef47d2e9a61b2526.sh","case":"long-task","snapshot_path":"/tmp/hermes-snap-abcdef123456.sh","task_id":"delegate:session-42:step-7"}

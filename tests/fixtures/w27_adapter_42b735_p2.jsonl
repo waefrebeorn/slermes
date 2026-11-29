@@ -1,25 +1,25 @@
-{"func":"bridge_url","out":"http://127.0.0.1:3000/send","case":"send","port":3000,"path":"send"}
-{"func":"bridge_url","out":"http://127.0.0.1:3001/health","case":"health","port":3001,"path":"health"}
-{"func":"bridge_url","out":"http://127.0.0.1:3000/","case":"empty_path","port":3000,"path":""}
-{"func":"pidfile_parse","out":[12345,1699999999000,3001],"case":"three","text":"12345\n1699999999000\n3001"}
-{"func":"pidfile_parse","out":[42,null,null],"case":"one","text":"42"}
-{"func":"pidfile_parse","out":[42,null,1699],"case":"blank_second","text":"42\n\n1699"}
-{"func":"pidfile_parse","out":[777,null,null],"case":"bom_pad","text":"﻿ 777 \n\n"}
-{"func":"pidfile_parse","out":[null,null,null],"case":"junk","text":"junk"}
-{"func":"pidfile_parse","out":[null,null,null],"case":"empty","text":""}
-{"func":"pidfile_parse","out":[null,null,null],"case":"float","text":"1.5"}
-{"func":"pidfile_parse","out":[42,50,null],"case":"underscore","text":"42\n+5_0\n"}
-{"func":"pidfile_parse","out":[7,8,9],"case":"crlf","text":"7\r\n8\r\n9\r\n"}
-{"func":"bridge_died","out":{"code":"whatsapp_passkey_required","detail":"WhatsApp requires passkey verification. Run `hermes whatsapp --passkey-browser EXECUTABLE` in a local interactive terminal, then restart the gateway. (see bridge.log)","retryable":false},"case":"passkey","has_process":true,"rc":78,"detail":"Bridge process died (exit code 78)","log":"bridge.log"}
-{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died (exit code 1) (see bridge.log)","retryable":true},"case":"crash","has_process":true,"rc":1,"detail":"Bridge process died (exit code 1)","log":"bridge.log"}
-{"func":"bridge_died","out":{"code":"whatsapp_bridge_timeout","detail":"Bridge HTTP server did not start in 15s (see bridge.log)","retryable":true},"case":"no_process","has_process":false,"rc":null,"code":"whatsapp_bridge_timeout","detail":"Bridge HTTP server did not start in 15s","log":"bridge.log"}
-{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died during connection (see bridge.log)","retryable":true},"case":"clean_exit","has_process":true,"rc":0,"code":"whatsapp_bridge_exited","detail":"Bridge process died during connection","log":"bridge.log"}
-{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"still running (see None)","retryable":true},"case":"rc_null","has_process":true,"rc":null,"detail":"still running"}
-{"func":"is_connected","out":true,"case":"config_extra","config":{"enabled":true,"extra":{"bridge_port":3000}},"env":""}
-{"func":"is_connected","out":true,"case":"config_empty_extra_env","config":{"enabled":true,"extra":{}},"env":"1"}
-{"func":"is_connected","out":true,"case":"env_yes","config":null,"env":" YES "}
-{"func":"is_connected","out":false,"case":"env_on","config":null,"env":"on"}
-{"func":"is_connected","out":true,"case":"config_disabled","config":{"enabled":false,"extra":{"a":1}},"env":"true"}
-{"func":"is_connected","out":false,"case":"nothing","config":null,"env":""}
-{"func":"pidfile_parse","out":[7,8,null],"case":"cr_only","text":"7\r8"}
-{"func":"is_connected","out":true,"case":"env_true_pad","config":null,"env":" TRUE "}
+{"func":"bridge_url","out":"http://127.0.0.1:3000/send","out":"http://127.0.0.1:3000/send","case":"send","port":3000,"path":"send"}
+{"func":"bridge_url","out":"http://127.0.0.1:3001/health","out":"http://127.0.0.1:3001/health","case":"health","port":3001,"path":"health"}
+{"func":"bridge_url","out":"http://127.0.0.1:3000/","out":"http://127.0.0.1:3000/","case":"empty_path","port":3000,"path":""}
+{"func":"pidfile_parse","out":[12345,1699999999000,3001],"out":[12345,1699999999000,3001],"case":"three","text":"12345\n1699999999000\n3001"}
+{"func":"pidfile_parse","out":[42,null,null],"out":[42,null,null],"case":"one","text":"42"}
+{"func":"pidfile_parse","out":[42,null,1699],"out":[42,null,1699],"case":"blank_second","text":"42\n\n1699"}
+{"func":"pidfile_parse","out":[777,null,null],"out":[777,null,null],"case":"bom_pad","text":"﻿ 777 \n\n"}
+{"func":"pidfile_parse","out":[null,null,null],"out":[null,null,null],"case":"junk","text":"junk"}
+{"func":"pidfile_parse","out":[null,null,null],"out":[null,null,null],"case":"empty","text":""}
+{"func":"pidfile_parse","out":[null,null,null],"out":[null,null,null],"case":"float","text":"1.5"}
+{"func":"pidfile_parse","out":[42,50,null],"out":[42,50,null],"case":"underscore","text":"42\n+5_0\n"}
+{"func":"pidfile_parse","out":[7,8,9],"out":[7,8,9],"case":"crlf","text":"7\r\n8\r\n9\r\n"}
+{"func":"bridge_died","out":{"code":"whatsapp_passkey_required","detail":"WhatsApp requires passkey verification. Run `hermes whatsapp --passkey-browser EXECUTABLE` in a local interactive terminal, then restart the gateway. (see bridge.log)","retryable":false},"out":{"code":"whatsapp_passkey_required","detail":"WhatsApp requires passkey verification. Run `hermes whatsapp --passkey-browser EXECUTABLE` in a local interactive terminal, then restart the gateway. (see bridge.log)","retryable":false},"case":"passkey","has_process":true,"rc":78,"detail":"Bridge process died (exit code 78)","log":"bridge.log"}
+{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died (exit code 1) (see bridge.log)","retryable":true},"out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died (exit code 1) (see bridge.log)","retryable":true},"case":"crash","has_process":true,"rc":1,"detail":"Bridge process died (exit code 1)","log":"bridge.log"}
+{"func":"bridge_died","out":{"code":"whatsapp_bridge_timeout","detail":"Bridge HTTP server did not start in 15s (see bridge.log)","retryable":true},"out":{"code":"whatsapp_bridge_timeout","detail":"Bridge HTTP server did not start in 15s (see bridge.log)","retryable":true},"case":"no_process","has_process":false,"rc":null,"code":"whatsapp_bridge_timeout","detail":"Bridge HTTP server did not start in 15s","log":"bridge.log"}
+{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died during connection (see bridge.log)","retryable":true},"out":{"code":"whatsapp_bridge_exited","detail":"Bridge process died during connection (see bridge.log)","retryable":true},"case":"clean_exit","has_process":true,"rc":0,"code":"whatsapp_bridge_exited","detail":"Bridge process died during connection","log":"bridge.log"}
+{"func":"bridge_died","out":{"code":"whatsapp_bridge_exited","detail":"still running (see None)","retryable":true},"out":{"code":"whatsapp_bridge_exited","detail":"still running (see None)","retryable":true},"case":"rc_null","has_process":true,"rc":null,"detail":"still running"}
+{"func":"is_connected","out":true,"out":true,"case":"config_extra","config":{"enabled":true,"extra":{"bridge_port":3000}},"env":""}
+{"func":"is_connected","out":true,"out":true,"case":"config_empty_extra_env","config":{"enabled":true,"extra":{}},"env":"1"}
+{"func":"is_connected","out":true,"out":true,"case":"env_yes","config":null,"env":" YES "}
+{"func":"is_connected","out":false,"out":false,"case":"env_on","config":null,"env":"on"}
+{"func":"is_connected","out":true,"out":true,"case":"config_disabled","config":{"enabled":false,"extra":{"a":1}},"env":"true"}
+{"func":"is_connected","out":false,"out":false,"case":"nothing","config":null,"env":""}
+{"func":"pidfile_parse","out":[7,8,null],"out":[7,8,null],"case":"cr_only","text":"7\r8"}
+{"func":"is_connected","out":true,"out":true,"case":"env_true_pad","config":null,"env":" TRUE "}

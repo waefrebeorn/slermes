@@ -1,17 +1,17 @@
-{"func":"text","out":"hello","message":{"content":"hello"}}
-{"func":"text","out":"c","message":{"content":["a","b",{"text":"c","content":"d"}]}}
-{"func":"text","out":"x\ny","message":{"content":[{"content":"x"},{"text":null,"content":"y"}]}}
-{"func":"text","out":"","message":{"content":42}}
-{"func":"text","out":"ok","message":{"content":[1,{"text":"ok"}]}}
-{"func":"text","out":"","message":{}}
-{"func":"text","out":"5\nTrue","message":{"content":[{"text":5,"content":"ignored"},{"text":"","content":true}]}}
-{"func":"flag","out":true,"message":{"_todo_snapshot_synthetic":true}}
-{"func":"flag","out":false,"message":{"_dropped_toolcall_nudge":false}}
-{"func":"flag","out":true,"message":{"_pre_verify_synthetic":"yes"}}
-{"func":"flag","out":false,"message":{}}
-{"func":"scaffold","out":true,"message":{"content":"[System: Your previous response was truncated here"}}
-{"func":"scaffold","out":true,"message":{"content":"  [IMPORTANT: Background process done"}}
-{"func":"scaffold","out":false,"message":{"content":"normal text"}}
-{"func":"scaffold","out":true,"message":{"_verification_stop_synthetic":true,"content":"normal"}}
-{"func":"scaffold","out":true,"message":{"content":[{"text":"[Your active task list was preserved across context compression]"}]}}
-{"func":"scaffold","out":true,"message":{"content":"[System: Your previous tool call failed"}}
+{"func":"text","out":"hello","out":"hello","message":{"content":"hello"}}
+{"func":"text","out":"c","out":"c","message":{"content":["a","b",{"text":"c","content":"d"}]}}
+{"func":"text","out":"x\ny","out":"x\ny","message":{"content":[{"content":"x"},{"text":null,"content":"y"}]}}
+{"func":"text","out":"","out":"","message":{"content":42}}
+{"func":"text","out":"ok","out":"ok","message":{"content":[1,{"text":"ok"}]}}
+{"func":"text","out":"","out":"","message":{}}
+{"func":"text","out":"5\nTrue","out":"5\nTrue","message":{"content":[{"text":5,"content":"ignored"},{"text":"","content":true}]}}
+{"func":"flag","out":true,"out":true,"message":{"_todo_snapshot_synthetic":true}}
+{"func":"flag","out":false,"out":false,"message":{"_dropped_toolcall_nudge":false}}
+{"func":"flag","out":true,"out":true,"message":{"_pre_verify_synthetic":"yes"}}
+{"func":"flag","out":false,"out":false,"message":{}}
+{"func":"scaffold","out":true,"out":true,"message":{"content":"[System: Your previous response was truncated here"}}
+{"func":"scaffold","out":true,"out":true,"message":{"content":"  [IMPORTANT: Background process done"}}
+{"func":"scaffold","out":false,"out":false,"message":{"content":"normal text"}}
+{"func":"scaffold","out":true,"out":true,"message":{"_verification_stop_synthetic":true,"content":"normal"}}
+{"func":"scaffold","out":true,"out":true,"message":{"content":[{"text":"[Your active task list was preserved across context compression]"}]}}
+{"func":"scaffold","out":true,"out":true,"message":{"content":"[System: Your previous tool call failed"}}

@@ -1,11 +1,11 @@
-{"func": "plan", "argv": [], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-c"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-m"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-c", "print(1)", "a", "b"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-c", "x=1"], "safe": true, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-m", "mod", "x"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-m", "mod"], "safe": true, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "-x"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "C:/scripts/run.py", "arg"], "safe": false, "cwd": "C:/work"}
-{"func": "plan", "argv": ["C:/site", "C:/scripts/run.py"], "safe": true, "cwd": "C:/work"}
+{"func":"plan","out":{"action":"usage","site":"","inserted":false,"insert_path":"","argv":[]},"argv":[],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"usage","site":"","inserted":false,"insert_path":"","argv":[]},"argv":["C:/site"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"usage","site":"C:/site","inserted":false,"insert_path":"","argv":[]},"argv":["C:/site","-c"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"usage","site":"C:/site","inserted":false,"insert_path":"","argv":[]},"argv":["C:/site","-m"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"code","site":"C:/site","inserted":true,"insert_path":"","argv":["-c","a","b"]},"argv":["C:/site","-c","print(1)","a","b"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"code","site":"C:/site","inserted":false,"insert_path":"","argv":["-c"]},"argv":["C:/site","-c","x=1"],"safe":true,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"module","site":"C:/site","inserted":true,"insert_path":"C:/work","argv":["mod","x"]},"argv":["C:/site","-m","mod","x"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"module","site":"C:/site","inserted":false,"insert_path":"","argv":["mod"]},"argv":["C:/site","-m","mod"],"safe":true,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"usage","site":"C:/site","inserted":false,"insert_path":"","argv":[]},"argv":["C:/site","-x"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"script","site":"C:/site","inserted":true,"insert_path":"C:\\scripts","argv":["C:/scripts/run.py","arg"]},"argv":["C:/site","C:/scripts/run.py","arg"],"safe":false,"cwd":"C:/work"}
+{"func":"plan","out":{"action":"script","site":"C:/site","inserted":false,"insert_path":"","argv":["C:/scripts/run.py"]},"argv":["C:/site","C:/scripts/run.py"],"safe":true,"cwd":"C:/work"}

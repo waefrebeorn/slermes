@@ -1,29 +1,29 @@
-{"func":"validate_slug","out":{"valid":true,"error":null},"case":"slug-simple","slug":"gmail"}
-{"func":"validate_slug","out":{"valid":true,"error":null},"case":"slug-charset","slug":"a-b_c9"}
-{"func":"validate_slug","out":{"valid":true,"error":null},"case":"slug-digit-first","slug":"9x"}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-upper","slug":"Gmail"}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-empty","slug":""}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-underscore-first","slug":"_x"}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-hyphen-first","slug":"-x"}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-space","slug":"a b"}
-{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-slash","slug":"a/b"}
-{"func":"validate_slug","out":{"valid":false,"error":"TypeError"},"case":"slug-type-none","slug":null}
-{"func":"validate_slug","out":{"valid":false,"error":"TypeError"},"case":"slug-type-number","slug":5}
-{"func":"validate_slug","out":{"valid":true,"error":null},"case":"slug-single-char","slug":"a"}
-{"func":"route_key","out":"portal.connectors.tools","case":"route-tools","path":"/api/v1/connectors/gmail/tools"}
-{"func":"route_key","out":"portal.connectors.catalog","case":"route-catalog","path":"/api/v1/connectors/catalog"}
-{"func":"route_key","out":"portal.connectors.catalog.public","case":"route-catalog-public","path":"/api/v1/connectors/catalog/public"}
-{"func":"route_key","out":"portal.connectors.accounts","case":"route-accounts-id","path":"/api/v1/connectors/accounts/abc123"}
-{"func":"route_key","out":"portal.connectors.policy","case":"route-policy","path":"/api/v1/connectors/policy"}
-{"func":"route_key","out":"portal","case":"route-short","path":"/x/y"}
-{"func":"route_key","out":"portal","case":"route-root","path":"/"}
-{"func":"route_key","out":"portal","case":"route-empty","path":""}
-{"func":"route_key","out":"portal.connectors.tools","case":"route-extra-verb","path":"/api/v1/connectors/gmail/tools/extra"}
-{"func":"auth_token","out":{"token":"tok123","error":null},"case":"token-bearer","headers":{"Authorization":"Bearer tok123"}}
-{"func":"auth_token","out":{"token":"tok","error":null},"case":"token-extra-spaces","headers":{"Authorization":"bearer   tok "}}
-{"func":"auth_token","out":{"token":null,"error":null},"case":"token-wrong-scheme","headers":{"Authorization":"Basic abc"}}
-{"func":"auth_token","out":{"token":null,"error":null},"case":"token-no-value","headers":{"Authorization":"Bearer"}}
-{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"case":"token-missing","headers":{}}
-{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"case":"token-empty","headers":{"Authorization":""}}
-{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"case":"token-type-number","headers":{"Authorization":5}}
-{"func":"constants","out":{"default_timeout_seconds":30,"slug_pattern":"^[a-z0-9][a-z0-9_-]*$","route_words":["accounts","catalog","connectors","policy","public","tools"]},"case":"constants-table"}
+{"func":"validate_slug","out":{"valid":true,"error":null},"out":{"valid":true,"error":null},"case":"slug-simple","slug":"gmail"}
+{"func":"validate_slug","out":{"valid":true,"error":null},"out":{"valid":true,"error":null},"case":"slug-charset","slug":"a-b_c9"}
+{"func":"validate_slug","out":{"valid":true,"error":null},"out":{"valid":true,"error":null},"case":"slug-digit-first","slug":"9x"}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-upper","slug":"Gmail"}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-empty","slug":""}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-underscore-first","slug":"_x"}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-hyphen-first","slug":"-x"}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-space","slug":"a b"}
+{"func":"validate_slug","out":{"valid":false,"error":"InvalidConnectorSlug"},"out":{"valid":false,"error":"InvalidConnectorSlug"},"case":"slug-slash","slug":"a/b"}
+{"func":"validate_slug","out":{"valid":false,"error":"TypeError"},"out":{"valid":false,"error":"TypeError"},"case":"slug-type-none","slug":null}
+{"func":"validate_slug","out":{"valid":false,"error":"TypeError"},"out":{"valid":false,"error":"TypeError"},"case":"slug-type-number","slug":5}
+{"func":"validate_slug","out":{"valid":true,"error":null},"out":{"valid":true,"error":null},"case":"slug-single-char","slug":"a"}
+{"func":"route_key","out":"portal.connectors.tools","out":"portal.connectors.tools","case":"route-tools","path":"/api/v1/connectors/gmail/tools"}
+{"func":"route_key","out":"portal.connectors.catalog","out":"portal.connectors.catalog","case":"route-catalog","path":"/api/v1/connectors/catalog"}
+{"func":"route_key","out":"portal.connectors.catalog.public","out":"portal.connectors.catalog.public","case":"route-catalog-public","path":"/api/v1/connectors/catalog/public"}
+{"func":"route_key","out":"portal.connectors.accounts","out":"portal.connectors.accounts","case":"route-accounts-id","path":"/api/v1/connectors/accounts/abc123"}
+{"func":"route_key","out":"portal.connectors.policy","out":"portal.connectors.policy","case":"route-policy","path":"/api/v1/connectors/policy"}
+{"func":"route_key","out":"portal","out":"portal","case":"route-short","path":"/x/y"}
+{"func":"route_key","out":"portal","out":"portal","case":"route-root","path":"/"}
+{"func":"route_key","out":"portal","out":"portal","case":"route-empty","path":""}
+{"func":"route_key","out":"portal.connectors.tools","out":"portal.connectors.tools","case":"route-extra-verb","path":"/api/v1/connectors/gmail/tools/extra"}
+{"func":"auth_token","out":{"token":"tok123","error":null},"out":{"token":"tok123","error":null},"case":"token-bearer","headers":{"Authorization":"Bearer tok123"}}
+{"func":"auth_token","out":{"token":"tok","error":null},"out":{"token":"tok","error":null},"case":"token-extra-spaces","headers":{"Authorization":"bearer   tok "}}
+{"func":"auth_token","out":{"token":null,"error":null},"out":{"token":null,"error":null},"case":"token-wrong-scheme","headers":{"Authorization":"Basic abc"}}
+{"func":"auth_token","out":{"token":null,"error":null},"out":{"token":null,"error":null},"case":"token-no-value","headers":{"Authorization":"Bearer"}}
+{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"out":{"token":null,"error":"GatewayAuthError"},"case":"token-missing","headers":{}}
+{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"out":{"token":null,"error":"GatewayAuthError"},"case":"token-empty","headers":{"Authorization":""}}
+{"func":"auth_token","out":{"token":null,"error":"GatewayAuthError"},"out":{"token":null,"error":"GatewayAuthError"},"case":"token-type-number","headers":{"Authorization":5}}
+{"func":"constants","out":{"default_timeout_seconds":30,"slug_pattern":"^[a-z0-9][a-z0-9_-]*$","route_words":["accounts","catalog","connectors","policy","public","tools"]},"out":{"default_timeout_seconds":30,"slug_pattern":"^[a-z0-9][a-z0-9_-]*$","route_words":["accounts","catalog","connectors","policy","public","tools"]},"case":"constants-table"}

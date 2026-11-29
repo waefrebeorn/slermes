@@ -33,12 +33,18 @@ static void w8_requested(const char *effort, char *buf, size_t cap) {
     buf[j] = '\0';
 }
 
-/* Faithful port of agent.reasoning_effort.clamp_effort with no overrides. */
-static const char *w8_clamp_effort(const char *effort, const json_t *supported) {
+/* Faithful port of agent.reasoning_effort.clamp_effort with no overrides.
+ *
+ * Writes into the CALLER's buffer. It used to return `norm[best]`, a pointer into its own stack frame: the caller then
+ * read reclaimed stack, and one fixture case printed the literal "(null)" where Python says "high". Measured on
+ * w8_sessionloca_b67e17 case `effort_fields` (effort=max, supported=[low,medium,high]): py wire='high', c wire='(null)'. */
+static void w8_clamp_effort(const char *effort, const json_t *supported, char *out, size_t cap) {
     char req[128];
     w8_requested(effort, req, sizeof(req));
-    if (!req[0] || !supported || supported->type != JSON_ARRAY || json_len(supported) == 0)
-        return effort;
+    if (!req[0] || !supported || supported->type != JSON_ARRAY || json_len(supported) == 0) {
+        snprintf(out, cap, "%s", effort);
+        return;
+    }
     char norm[64][128];
     int norm_n = 0;
     for (size_t i = 0; i < json_len(supported) && norm_n < 64; i++) {
@@ -50,9 +56,9 @@ static const char *w8_clamp_effort(const char *effort, const json_t *supported) 
     }
     bool in_norm = false;
     for (int i = 0; i < norm_n; i++) if (!strcmp(norm[i], req)) in_norm = true;
-    if (norm_n == 0 || in_norm) return effort;
+    if (norm_n == 0 || in_norm) { snprintf(out, cap, "%s", effort); return; }
     int ridx = w8_ladder_index(req);
-    if (ridx < 0) return effort;
+    if (ridx < 0) { snprintf(out, cap, "%s", effort); return; }
     int best = -1, best_idx = -1;
     for (int i = 0; i < norm_n; i++) {
         if (!strcmp(norm[i], "none")) continue;
@@ -66,7 +72,7 @@ static const char *w8_clamp_effort(const char *effort, const json_t *supported) 
             if (best < 0 || idx < best_idx) { best_idx = idx; best = i; }
         }
     }
-    return best < 0 ? effort : norm[best];
+    snprintf(out, cap, "%s", best < 0 ? effort : norm[best]);
 }
 
 json_t *w8_sessionloca_b67e17_effort_fields(const json_t *config,
@@ -94,8 +100,7 @@ json_t *w8_sessionloca_b67e17_effort_fields(const json_t *config,
     const char *wire = "";
     static char wbuf[256];
     if (effort[0] && strcmp(effort, "none")) {
-        const char *clamped = w8_clamp_effort(effort, supported_efforts);
-        snprintf(wbuf, sizeof(wbuf), "%s", clamped ? clamped : "");
+        w8_clamp_effort(effort, supported_efforts, wbuf, sizeof(wbuf));
         wire = wbuf;
     }
 

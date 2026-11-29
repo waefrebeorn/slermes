@@ -1,16 +1,16 @@
-{"func":"doc"}
-{"func":"doc","pad":"x"}
-{"func":"release_date"}
-{"func":"public_names"}
-{"func":"public_names","pad":null}
-{"func":"has_symbol","name":"_ensure_utf8"}
-{"func":"has_symbol","name":"_stdio_repaired"}
-{"func":"has_symbol","name":"sys"}
-{"func":"has_symbol","name":"__getattr__"}
-{"func":"has_symbol","name":"missing"}
-{"func":"getattr","name":"__version__","base_version":"1.2.3"}
-{"func":"getattr","name":"__version__","base_version":null}
-{"func":"getattr","name":"__version__","base_version":""}
-{"func":"getattr","name":"__version__","base_version":5}
-{"func":"getattr","name":"other","base_version":"1.2.3"}
-{"func":"getattr","name":"_ensure_utf8","base_version":"1.2.3","tag":"x"}
+{"func":"doc","out":"Hermes CLI - Unified command-line interface for Hermes Agent."}
+{"func":"doc","out":"Hermes CLI - Unified command-line interface for Hermes Agent.","pad":"x"}
+{"func":"release_date","out":"2026.9.24"}
+{"func":"public_names","out":["_ensure_utf8","_stdio_repaired","sys"]}
+{"func":"public_names","out":["_ensure_utf8","_stdio_repaired","sys"],"pad":null}
+{"func":"has_symbol","out":true,"name":"_ensure_utf8"}
+{"func":"has_symbol","out":true,"name":"_stdio_repaired"}
+{"func":"has_symbol","out":true,"name":"sys"}
+{"func":"has_symbol","out":false,"name":"__getattr__"}
+{"func":"has_symbol","out":false,"name":"missing"}
+{"func":"getattr","out":"1.2.3","name":"__version__","base_version":"1.2.3"}
+{"func":"getattr","out":"0.0.0","name":"__version__","base_version":null}
+{"func":"getattr","out":"0.0.0","name":"__version__","base_version":""}
+{"func":"getattr","out":"5","name":"__version__","base_version":5}
+{"func":"getattr","out":null,"name":"other","base_version":"1.2.3"}
+{"func":"getattr","out":null,"name":"_ensure_utf8","base_version":"1.2.3","tag":"x"}

@@ -1,46 +1,46 @@
-{"func":"halve","out":"a\\b","case":"two->one","s":"a\\\\b"}
-{"func":"halve","out":"\\\\","case":"five->two","s":"\\\\\\\\\\"}
-{"func":"halve","out":"plain text","case":"none","s":"plain text"}
-{"func":"halve","out":"","case":"empty","s":""}
-{"func":"halve","out":{"error":"TypeError"},"case":"type-mismatch","s":7}
-{"func":"runs_even","out":true,"case":"even-pair","s":"a\\\\b"}
-{"func":"runs_even","out":false,"case":"odd-single","s":"a\\b"}
-{"func":"runs_even","out":true,"case":"none","s":"no runs"}
-{"func":"runs_even","out":true,"case":"empty","s":""}
-{"func":"runs_even","out":false,"case":"mixed","s":"\\a\\\\\\"}
-{"func":"runs_even","out":{"error":"TypeError"},"case":"null","s":null}
-{"func":"strip_quotes","out":"don't","case":"apostrophe","s":"don\\'t"}
-{"func":"strip_quotes","out":"say \"hi\"","case":"dquote","s":"say \\\"hi\\\""}
-{"func":"strip_quotes","out":"a\\'b","case":"doubled-then-quote","s":"a\\\\'b"}
-{"func":"strip_quotes","out":"nothing here","case":"plain","s":"nothing here"}
-{"func":"strip_quotes","out":"","case":"empty","s":""}
-{"func":"strip_quotes","out":{"error":"AttributeError"},"case":"type-mismatch","s":7}
-{"func":"quotes_all_spurious","out":true,"case":"all-single","strings":["don\\'t","it\\'s"]}
-{"func":"quotes_all_spurious","out":false,"case":"bare-beside-escaped","strings":["don't","it\\'s"]}
-{"func":"quotes_all_spurious","out":false,"case":"double-backslash","strings":["a\\\\'b"]}
-{"func":"quotes_all_spurious","out":true,"case":"no-escapes","strings":["plain","text"]}
-{"func":"quotes_all_spurious","out":true,"case":"both-kinds","strings":["a\\\"b","c\\'d"]}
-{"func":"quotes_all_spurious","out":false,"case":"second-kind-bare","strings":["a\\\"b","say \"hi\""]}
-{"func":"quotes_all_spurious","out":true,"case":"empty-list","strings":[]}
-{"func":"quotes_all_spurious","out":{"error":"TypeError"},"case":"type-mismatch","strings":"abc"}
-{"func":"backslash_correct","out":{"old":"abc","new":"x","error":null},"case":"no-backslash","old":"abc","new":"x","content":"abc"}
-{"func":"backslash_correct","out":{"old":"a\\\\b","new":"z","error":null},"case":"already-in-content","old":"a\\\\b","new":"z","content":"a\\\\b"}
-{"func":"backslash_correct","out":{"old":"a\\b","new":"z","error":null},"case":"odd-runs","old":"a\\b","new":"z","content":"a\\b"}
-{"func":"backslash_correct","out":{"old":"a\\b","new":"plain","error":null},"case":"verified-halved","old":"a\\\\b","new":"plain","content":"x a\\b y"}
-{"func":"backslash_correct","out":{"old":"a\\\\b","new":"plain","error":null},"case":"halved-missing","old":"a\\\\b","new":"plain","content":"nothing"}
-{"func":"backslash_correct","out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError"},"case":"ambiguous-new","old":"a\\\\b","new":"c\\\\d","content":"x a\\b y"}
-{"func":"backslash_correct","out":{"error":"TypeError"},"case":"type-mismatch","old":3,"new":"x","content":"3"}
-{"func":"quote_correct","out":{"old":"abc","new":"x","error":null},"case":"no-suspect","old":"abc","new":"x","content":"abc"}
-{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s ok","error":null},"case":"old-in-content","old":"it\\'s","new":"it\\'s ok","content":"it\\'s"}
-{"func":"quote_correct","out":{"old":"it's","new":"it's ok","error":null},"case":"verified","old":"it\\'s","new":"it\\'s ok","content":"so it's fine"}
-{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s don't","error":null},"case":"bare-quote-refuses","old":"it\\'s","new":"it\\'s don't","content":"so it's fine"}
-{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s ok","error":null},"case":"stripped-missing","old":"it\\'s","new":"it\\'s ok","content":"nope"}
-{"func":"quote_correct","out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null},"case":"unproven-kind","old":"it\\'s","new":"he said \\\"hi\\\"","content":"so it's fine"}
-{"func":"quote_correct","out":{"error":"TypeError"},"case":"type-mismatch","old":"it\\'s","new":0,"content":"so it's fine"}
-{"func":"escape_drift","out":{"old":"it's","new":"it's ok","error":null,"note":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching."},"case":"quote-path","old":"it\\'s","new":"it\\'s ok","content":"so it's fine"}
-{"func":"escape_drift","out":{"old":"a\\b","new":"plain","error":null,"note":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged."},"case":"backslash-path","old":"a\\\\b","new":"plain","content":"x a\\b y"}
-{"func":"escape_drift","out":{"old":"abc","new":"x","error":null,"note":null},"case":"nothing","old":"abc","new":"x","content":"abc"}
-{"func":"escape_drift","out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null,"note":null},"case":"quote-ambiguous","old":"it\\'s","new":"he said \\\"hi\\\"","content":"so it's fine"}
-{"func":"escape_drift","out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError","note":null},"case":"backslash-ambiguous","old":"a\\\\b","new":"c\\\\d","content":"x a\\b y"}
-{"func":"escape_drift","out":{"error":"TypeError"},"case":"type-mismatch","old":null,"new":"x","content":"abc"}
-{"func":"notes","out":{"quote":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching.","backslash":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged.","ambiguous":"AmbiguousEscapeDriftError"},"case":"notes"}
+{"func":"halve","out":"a\\b","out":"a\\b","case":"two->one","s":"a\\\\b"}
+{"func":"halve","out":"\\\\","out":"\\\\","case":"five->two","s":"\\\\\\\\\\"}
+{"func":"halve","out":"plain text","out":"plain text","case":"none","s":"plain text"}
+{"func":"halve","out":"","out":"","case":"empty","s":""}
+{"func":"halve","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","s":7}
+{"func":"runs_even","out":true,"out":true,"case":"even-pair","s":"a\\\\b"}
+{"func":"runs_even","out":false,"out":false,"case":"odd-single","s":"a\\b"}
+{"func":"runs_even","out":true,"out":true,"case":"none","s":"no runs"}
+{"func":"runs_even","out":true,"out":true,"case":"empty","s":""}
+{"func":"runs_even","out":false,"out":false,"case":"mixed","s":"\\a\\\\\\"}
+{"func":"runs_even","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"null","s":null}
+{"func":"strip_quotes","out":"don't","out":"don't","case":"apostrophe","s":"don\\'t"}
+{"func":"strip_quotes","out":"say \"hi\"","out":"say \"hi\"","case":"dquote","s":"say \\\"hi\\\""}
+{"func":"strip_quotes","out":"a\\'b","out":"a\\'b","case":"doubled-then-quote","s":"a\\\\'b"}
+{"func":"strip_quotes","out":"nothing here","out":"nothing here","case":"plain","s":"nothing here"}
+{"func":"strip_quotes","out":"","out":"","case":"empty","s":""}
+{"func":"strip_quotes","out":{"error":"AttributeError"},"out":{"error":"AttributeError"},"case":"type-mismatch","s":7}
+{"func":"quotes_all_spurious","out":true,"out":true,"case":"all-single","strings":["don\\'t","it\\'s"]}
+{"func":"quotes_all_spurious","out":false,"out":false,"case":"bare-beside-escaped","strings":["don't","it\\'s"]}
+{"func":"quotes_all_spurious","out":false,"out":false,"case":"double-backslash","strings":["a\\\\'b"]}
+{"func":"quotes_all_spurious","out":true,"out":true,"case":"no-escapes","strings":["plain","text"]}
+{"func":"quotes_all_spurious","out":true,"out":true,"case":"both-kinds","strings":["a\\\"b","c\\'d"]}
+{"func":"quotes_all_spurious","out":false,"out":false,"case":"second-kind-bare","strings":["a\\\"b","say \"hi\""]}
+{"func":"quotes_all_spurious","out":true,"out":true,"case":"empty-list","strings":[]}
+{"func":"quotes_all_spurious","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","strings":"abc"}
+{"func":"backslash_correct","out":{"old":"abc","new":"x","error":null},"out":{"old":"abc","new":"x","error":null},"case":"no-backslash","old":"abc","new":"x","content":"abc"}
+{"func":"backslash_correct","out":{"old":"a\\\\b","new":"z","error":null},"out":{"old":"a\\\\b","new":"z","error":null},"case":"already-in-content","old":"a\\\\b","new":"z","content":"a\\\\b"}
+{"func":"backslash_correct","out":{"old":"a\\b","new":"z","error":null},"out":{"old":"a\\b","new":"z","error":null},"case":"odd-runs","old":"a\\b","new":"z","content":"a\\b"}
+{"func":"backslash_correct","out":{"old":"a\\b","new":"plain","error":null},"out":{"old":"a\\b","new":"plain","error":null},"case":"verified-halved","old":"a\\\\b","new":"plain","content":"x a\\b y"}
+{"func":"backslash_correct","out":{"old":"a\\\\b","new":"plain","error":null},"out":{"old":"a\\\\b","new":"plain","error":null},"case":"halved-missing","old":"a\\\\b","new":"plain","content":"nothing"}
+{"func":"backslash_correct","out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError"},"out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError"},"case":"ambiguous-new","old":"a\\\\b","new":"c\\\\d","content":"x a\\b y"}
+{"func":"backslash_correct","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","old":3,"new":"x","content":"3"}
+{"func":"quote_correct","out":{"old":"abc","new":"x","error":null},"out":{"old":"abc","new":"x","error":null},"case":"no-suspect","old":"abc","new":"x","content":"abc"}
+{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s ok","error":null},"out":{"old":"it\\'s","new":"it\\'s ok","error":null},"case":"old-in-content","old":"it\\'s","new":"it\\'s ok","content":"it\\'s"}
+{"func":"quote_correct","out":{"old":"it's","new":"it's ok","error":null},"out":{"old":"it's","new":"it's ok","error":null},"case":"verified","old":"it\\'s","new":"it\\'s ok","content":"so it's fine"}
+{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s don't","error":null},"out":{"old":"it\\'s","new":"it\\'s don't","error":null},"case":"bare-quote-refuses","old":"it\\'s","new":"it\\'s don't","content":"so it's fine"}
+{"func":"quote_correct","out":{"old":"it\\'s","new":"it\\'s ok","error":null},"out":{"old":"it\\'s","new":"it\\'s ok","error":null},"case":"stripped-missing","old":"it\\'s","new":"it\\'s ok","content":"nope"}
+{"func":"quote_correct","out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null},"out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null},"case":"unproven-kind","old":"it\\'s","new":"he said \\\"hi\\\"","content":"so it's fine"}
+{"func":"quote_correct","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","old":"it\\'s","new":0,"content":"so it's fine"}
+{"func":"escape_drift","out":{"old":"it's","new":"it's ok","error":null,"note":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching."},"out":{"old":"it's","new":"it's ok","error":null,"note":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching."},"case":"quote-path","old":"it\\'s","new":"it\\'s ok","content":"so it's fine"}
+{"func":"escape_drift","out":{"old":"a\\b","new":"plain","error":null,"note":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged."},"out":{"old":"a\\b","new":"plain","error":null,"note":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged."},"case":"backslash-path","old":"a\\\\b","new":"plain","content":"x a\\b y"}
+{"func":"escape_drift","out":{"old":"abc","new":"x","error":null,"note":null},"out":{"old":"abc","new":"x","error":null,"note":null},"case":"nothing","old":"abc","new":"x","content":"abc"}
+{"func":"escape_drift","out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null,"note":null},"out":{"old":"it\\'s","new":"he said \\\"hi\\\"","error":null,"note":null},"case":"quote-ambiguous","old":"it\\'s","new":"he said \\\"hi\\\"","content":"so it's fine"}
+{"func":"escape_drift","out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError","note":null},"out":{"old":null,"new":null,"error":"AmbiguousEscapeDriftError","note":null},"case":"backslash-ambiguous","old":"a\\\\b","new":"c\\\\d","content":"x a\\b y"}
+{"func":"escape_drift","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch","old":null,"new":"x","content":"abc"}
+{"func":"notes","out":{"quote":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching.","backslash":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged.","ambiguous":"AmbiguousEscapeDriftError"},"out":{"quote":"escape-drift auto-corrected: stripped a spurious backslash before a quote/apostrophe in old_string/new_string (a JSON-double-escaping wire artifact) before matching.","backslash":"escape-drift auto-corrected: halved doubled backslash runs in old_string before matching; new_string has no backslashes and was left unchanged.","ambiguous":"AmbiguousEscapeDriftError"},"case":"notes"}

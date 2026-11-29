@@ -1,10 +1,10 @@
-{"func":"doc"}
-{"func":"doc","pad":"x"}
-{"func":"doc","pad":null}
-{"func":"names"}
-{"func":"names","pad":1}
-{"func":"has_symbol","name":""}
-{"func":"has_symbol","name":"__doc__"}
-{"func":"has_symbol","name":"hermes_agent"}
-{"func":"has_symbol","name":"main"}
-{"func":"has_symbol","name":"anything"}
+{"func":"doc","out":"The Hermes Agent package; today it holds only the module-rename compatibility layer."}
+{"func":"doc","out":"The Hermes Agent package; today it holds only the module-rename compatibility layer.","pad":"x"}
+{"func":"doc","out":"The Hermes Agent package; today it holds only the module-rename compatibility layer.","pad":null}
+{"func":"names","out":[]}
+{"func":"names","out":[],"pad":1}
+{"func":"has_symbol","out":false,"name":""}
+{"func":"has_symbol","out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"name":"hermes_agent"}
+{"func":"has_symbol","out":false,"name":"main"}
+{"func":"has_symbol","out":false,"name":"anything"}

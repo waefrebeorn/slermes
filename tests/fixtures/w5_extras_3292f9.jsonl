@@ -1,18 +1,18 @@
-{"func":"canonical","name":"Anthropic"}
-{"func":"canonical","name":"FOO_BAR.baz"}
-{"func":"canonical","name":"a--b__c...d"}
-{"func":"canonical","name":"already-canonical"}
-{"func":"canonical","name":""}
-{"func":"hint","extra":"vision"}
-{"func":"hint","extra":"google-meet"}
-{"func":"anchors","extra":"kittentts"}
-{"func":"anchors","extra":"vision"}
-{"func":"anchors","extra":"unknown-extra"}
-{"func":"anchors","extra":"matrix"}
-{"func":"anchors","extra":"google"}
-{"func":"missing","extra":"kittentts","importable":[]}
-{"func":"missing","extra":"kittentts","importable":["kittentts"]}
-{"func":"missing","extra":"vision","importable":["PIL"]}
-{"func":"missing","extra":"unknown-extra","importable":[]}
-{"func":"missing","extra":"my-feature","importable":["my_feature"]}
-{"func":"missing","extra":"audio-io","importable":["numpy"]}
+{"func":"canonical","out":"anthropic","name":"Anthropic"}
+{"func":"canonical","out":"foo-bar-baz","name":"FOO_BAR.baz"}
+{"func":"canonical","out":"a-b-c-d","name":"a--b__c...d"}
+{"func":"canonical","out":"already-canonical","name":"already-canonical"}
+{"func":"canonical","out":"","name":""}
+{"func":"hint","out":"hermes pm install --extra vision","extra":"vision"}
+{"func":"hint","out":"hermes pm install --extra google-meet","extra":"google-meet"}
+{"func":"anchors","out":["kittentts","soundfile"],"extra":"kittentts"}
+{"func":"anchors","out":["PIL"],"extra":"vision"}
+{"func":"anchors","out":["unknown_extra"],"extra":"unknown-extra"}
+{"func":"anchors","out":["mautrix","asyncpg","aiosqlite","markdown","aiohttp_socks"],"extra":"matrix"}
+{"func":"anchors","out":["googleapiclient","google.auth","google_auth_oauthlib.flow","google_auth_httplib2"],"extra":"google"}
+{"func":"missing","out":["kittentts","soundfile"],"extra":"kittentts","importable":[]}
+{"func":"missing","out":["soundfile"],"extra":"kittentts","importable":["kittentts"]}
+{"func":"missing","out":[],"extra":"vision","importable":["PIL"]}
+{"func":"missing","out":["unknown_extra"],"extra":"unknown-extra","importable":[]}
+{"func":"missing","out":[],"extra":"my-feature","importable":["my_feature"]}
+{"func":"missing","out":["sounddevice"],"extra":"audio-io","importable":["numpy"]}

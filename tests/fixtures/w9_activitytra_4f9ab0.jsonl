@@ -1,15 +1,15 @@
-{"case":1,"func":"touch","gen":null,"ts":100.0,"desc":"working","bound_desc":"working","resolved_provenance":"unknown","is_terminal":false,"force_persist":false}
-{"case":2,"func":"touch","gen":4,"ts":200.5,"desc":"  padded  ","bound_desc":"padded","resolved_provenance":"agent.compression","is_terminal":false,"force_persist":true}
-{"case":3,"func":"touch","gen":0,"ts":1.0,"desc":"","bound_desc":"","resolved_provenance":"agent.compression_timeout","is_terminal":true,"force_persist":false}
-{"case":4,"func":"touch","gen":-1,"ts":5.0,"desc":"x","bound_desc":"x","resolved_provenance":"agent.compression_cooldown","is_terminal":false,"force_persist":false}
-{"case":5,"func":"persist_if_due","session_id":null,"has_session_db":true,"has_touch":true,"now_mono":100.0,"last_mono":0.0,"interval":60.0}
-{"case":6,"func":"persist_if_due","session_id":"s1","has_session_db":false,"has_touch":true,"now_mono":100.0,"last_mono":70.0,"interval":60.0}
-{"case":7,"func":"persist_if_due","session_id":"s1","has_session_db":true,"has_touch":false,"now_mono":100.0,"last_mono":70.0,"interval":60.0}
-{"case":8,"func":"persist_if_due","session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100.0,"last_mono":0.0,"interval":60.0}
-{"case":9,"func":"persist_if_due","session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100.0,"last_mono":70.0,"interval":60.0}
-{"case":10,"func":"persist_if_due","session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":130.1,"last_mono":70.0,"interval":60.0}
-{"case":11,"func":"persist_if_due","session_id":"","has_session_db":true,"has_touch":true,"now_mono":100.0,"last_mono":0.0,"interval":60.0}
-{"case":12,"func":"reset_labels","session_id":null,"has_session_db":true,"has_clear":true}
-{"case":13,"func":"reset_labels","session_id":"s1","has_session_db":true,"has_clear":true}
-{"case":14,"func":"reset_labels","session_id":"s1","has_session_db":true,"has_clear":false}
-{"case":15,"func":"reset_labels","session_id":"s1","has_session_db":false,"has_clear":true}
+{"func":"touch","out":{"generation":1,"last_activity_ts":100,"last_activity_desc":"working","last_activity_provenance":"unknown","abort_claim":null,"reset_window":false,"persist_called":true},"case":1,"gen":null,"ts":100,"desc":"working","bound_desc":"working","resolved_provenance":"unknown","is_terminal":false,"force_persist":false}
+{"func":"touch","out":{"generation":5,"last_activity_ts":200.5,"last_activity_desc":"padded","last_activity_provenance":"agent.compression","abort_claim":null,"reset_window":true,"persist_called":true},"case":2,"gen":4,"ts":200.5,"desc":"  padded  ","bound_desc":"padded","resolved_provenance":"agent.compression","is_terminal":false,"force_persist":true}
+{"func":"touch","out":{"generation":1,"last_activity_ts":1,"last_activity_desc":"","last_activity_provenance":"agent.compression_timeout","abort_claim":null,"reset_window":true,"persist_called":true},"case":3,"gen":0,"ts":1,"desc":"","bound_desc":"","resolved_provenance":"agent.compression_timeout","is_terminal":true,"force_persist":false}
+{"func":"touch","out":{"generation":0,"last_activity_ts":5,"last_activity_desc":"x","last_activity_provenance":"agent.compression_cooldown","abort_claim":null,"reset_window":false,"persist_called":true},"case":4,"gen":-1,"ts":5,"desc":"x","bound_desc":"x","resolved_provenance":"agent.compression_cooldown","is_terminal":false,"force_persist":false}
+{"func":"persist_if_due","out":{"touched":false,"new_last_mono":0},"case":5,"session_id":null,"has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":0,"interval":60}
+{"func":"persist_if_due","out":{"touched":false,"new_last_mono":70},"case":6,"session_id":"s1","has_session_db":false,"has_touch":true,"now_mono":100,"last_mono":70,"interval":60}
+{"func":"persist_if_due","out":{"touched":false,"new_last_mono":70},"case":7,"session_id":"s1","has_session_db":true,"has_touch":false,"now_mono":100,"last_mono":70,"interval":60}
+{"func":"persist_if_due","out":{"touched":true,"new_last_mono":100},"case":8,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":0,"interval":60}
+{"func":"persist_if_due","out":{"touched":false,"new_last_mono":70},"case":9,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":70,"interval":60}
+{"func":"persist_if_due","out":{"touched":true,"new_last_mono":130.09999999999999},"case":10,"session_id":"s1","has_session_db":true,"has_touch":true,"now_mono":130.09999999999999,"last_mono":70,"interval":60}
+{"func":"persist_if_due","out":{"touched":false,"new_last_mono":0},"case":11,"session_id":"","has_session_db":true,"has_touch":true,"now_mono":100,"last_mono":0,"interval":60}
+{"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":false},"case":12,"session_id":null,"has_session_db":true,"has_clear":true}
+{"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":true},"case":13,"session_id":"s1","has_session_db":true,"has_clear":true}
+{"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":false},"case":14,"session_id":"s1","has_session_db":true,"has_clear":false}
+{"func":"reset_labels","out":{"last_activity_desc":"","last_activity_provenance":"unknown","clear_called":false},"case":15,"session_id":"s1","has_session_db":false,"has_clear":true}

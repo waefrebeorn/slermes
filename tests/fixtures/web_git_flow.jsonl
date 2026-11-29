@@ -1,238 +1,238 @@
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["rev-parse", "HEAD"], "io": {"git_out": "  main  "}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "io": {"git_out": ""}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "run": "write", "io": {"git_out": "x"}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "boom"}}}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "io": {"git_out": null}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "io": {}}}
-{"func": "_git_line", "in": {"cwd": "/r", "args": ["x"], "io": {"git_out": {"__script__": true, "raise": {"type": "SystemExit", "message": "bye"}}}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {"path.is_dir": true}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {"path.is_dir": false}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {"path.is_dir": {"__script__": true, "raise": {"type": "OSError", "message": "x"}}}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {"path.is_dir": {"__script__": true, "raise": {"type": "RuntimeError", "message": "x"}}}}}
-{"func": "_is_dir", "in": {"cwd": null, "io": {}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {"path.is_dir": {"__script__": true, "raise": {"type": "SystemExit", "message": "x"}}}}}
-{"func": "_is_dir", "in": {"cwd": "/r", "io": {}}}
-{"func": "_status_z", "in": {"cwd": "/r", "io": {"git": {"__script__": true, "ret": [0, "raw", ""]}}}}
-{"func": "_status_z", "in": {"cwd": "/r", "extra": ["--branch"], "io": {"git": {"__script__": true, "ret": [0, "# branch.head main\u0001", ""]}}}}
-{"func": "_status_z", "in": {"cwd": "/r", "run": "write", "io": {"git_write": {"__script__": true, "ret": [1, "", "err"]}}}}
-{"func": "_status_z", "in": {"cwd": "/r", "io": {"git": {"__script__": true, "raise": {"type": "RuntimeError", "message": "z"}}}}}
-{"func": "_status_z", "in": {"cwd": "/r", "io": {}}}
-{"func": "_status_z", "in": {"cwd": "/r", "io": {"git": {"__script__": true, "raise": {"type": "SystemExit", "message": "z"}}}}}
-{"func": "_origin_head", "in": {"cwd": "/r", "io": {"git_out": "main"}}}
-{"func": "_origin_head", "in": {"cwd": "/r", "io": {"git_out": ""}}}
-{"func": "_origin_head", "in": {"cwd": "/r", "run": "write", "io": {"git_out": "origin/main"}}}
-{"func": "_origin_head", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "oh"}}}}}
-{"func": "_origin_head", "in": {"cwd": "/r", "io": {}}}
-{"func": "_origin_head_abbrev", "in": {"cwd": "/r", "io": {"git_out": "origin/main"}}}
-{"func": "_origin_head_abbrev", "in": {"cwd": "/r", "io": {"git_out": ""}}}
-{"func": "_origin_head_abbrev", "in": {"cwd": "/r", "io": {"git_out": "  origin/master  "}}}
-{"func": "_origin_head_abbrev", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "a"}}}}}
-{"func": "_origin_head_abbrev", "in": {"cwd": "/r", "io": {}}}
-{"func": "_ref_exists", "in": {"cwd": "/r", "ref": "HEAD", "io": {"git": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_ref_exists", "in": {"cwd": "/r", "ref": "HEAD", "io": {"git": {"__script__": true, "ret": [1, "", ""]}}}}
-{"func": "_ref_exists", "in": {"cwd": "/r", "ref": "HEAD", "run": "write", "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_ref_exists", "in": {"cwd": "/r", "ref": "HEAD", "io": {"git": {"__script__": true, "raise": {"type": "RuntimeError", "message": "re"}}}}}
-{"func": "_ref_exists", "in": {"cwd": "/r", "ref": "HEAD", "io": {}}}
-{"func": "_entry_staged", "in": {"tag": "1", "xy": "M."}}
-{"func": "_entry_staged", "in": {"tag": "1", "xy": ".M"}}
-{"func": "_entry_staged", "in": {"tag": "?", "xy": "??"}}
-{"func": "_entry_staged", "in": {"tag": "2", "xy": "R."}}
-{"func": "_entry_staged", "in": {"tag": "1", "xy": ""}}
-{"func": "_entry_staged", "in": {"tag": "u", "xy": "UU"}}
-{"func": "_classify", "in": {"tag": "1", "xy": "M.", "path": "a"}}
-{"func": "_classify", "in": {"tag": "1", "xy": ".M", "path": "a"}}
-{"func": "_classify", "in": {"tag": "?", "xy": "??", "path": "n"}}
-{"func": "_classify", "in": {"tag": "u", "xy": "UU", "path": "c"}}
-{"func": "_classify", "in": {"tag": "2", "xy": "RM", "path": "r"}}
-{"func": "_classify", "in": {"tag": "1", "xy": "", "path": "a"}}
-{"func": "_status_letter", "in": {"tag": "?", "xy": "??"}}
-{"func": "_status_letter", "in": {"tag": "u", "xy": "UU"}}
-{"func": "_status_letter", "in": {"tag": "1", "xy": "M."}}
-{"func": "_status_letter", "in": {"tag": "1", "xy": ".D"}}
-{"func": "_status_letter", "in": {"tag": "1", "xy": ".."}}
-{"func": "_status_letter", "in": {"tag": "1", "xy": ""}}
-{"func": "_status_letter", "in": {"tag": "1", "xy": "A."}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": "x", "files": [{"path": "b", "status": "M", "added": 1, "removed": 0}], "io": {}}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": null, "files": [{"path": "a", "status": "?", "added": 0, "removed": 0}], "io": {"untracked_insertions": 5}}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": "b", "files": [{"path": "z", "status": "M", "added": 0, "removed": 0}, {"path": "a", "status": "M", "added": 0, "removed": 0}], "io": {}}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": null, "files": [{"path": "n", "status": "?", "added": 0, "removed": 0}], "io": {"untracked_insertions": {"__script__": true, "raise": {"type": "RuntimeError", "message": "ui"}}}}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": null, "files": [], "io": {}}}
-{"func": "_review_result", "in": {"cwd": "/r", "base": null, "files": [{"path": "n", "status": "?", "added": 3, "removed": 0}], "io": {}}}
-{"func": "_all_add_diff", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_file": true, "git": {"__script__": true, "ret": [1, "difftext", ""]}}}}
-{"func": "_all_add_diff", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_file": false}}}
-{"func": "_all_add_diff", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_file": {"__script__": true, "raise": {"type": "RuntimeError", "message": "f"}}}}}
-{"func": "_all_add_diff", "in": {"cwd": null, "file_path": "f", "io": {}}}
-{"func": "_all_add_diff", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_file": true, "git": {"__script__": true, "raise": {"type": "SystemExit", "message": "g"}}}}}
-{"func": "_all_add_diff", "in": {"cwd": "/r", "file_path": "f", "io": {}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": [], "file_path": "f", "io": {"git_out": ""}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": [], "file_path": "f", "io": {"git_out": ["f\u0001", "/r", "DIFF"], "path.resolve": ["/r/f", "/r/f"]}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": ["HEAD"], "file_path": "f", "io": {"git_out": ["f\u0001g\u0001", "/r"], "path.resolve": ["/r/f", "/r/f", "/r/g"]}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": [], "file_path": "f", "io": {"git_out": ["f\u0001", {"__script__": true, "raise": {"type": "RuntimeError", "message": "tl"}}]}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": [], "file_path": "f", "io": {}}}
-{"func": "_single_file_diff", "in": {"cwd": "/r", "args": [], "file_path": "f", "io": {"git_out": ["f\u0001", "/r"], "path.resolve": [{"__script__": true, "raise": {"type": "SystemExit", "message": "x"}}]}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_dir": false}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_dir": true, "git_out": ["", "?? f"], "path.is_file": true, "git": {"__script__": true, "ret": [1, "ALLADD", ""]}}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_dir": true, "git_out": ["", "M f"]}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_dir": true, "git_out": ["f\u0001", "/r", "HD"], "path.resolve": ["/r/f", "/r/f"]}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {}}}
-{"func": "file_diff_vs_head", "in": {"cwd": "/r", "file_path": "f", "io": {"path.is_dir": true, "git_out": ["", {"__script__": true, "raise": {"type": "RuntimeError", "message": "st"}}]}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": "f", "io": {"git_ok": null}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": null, "io": {"git_ok": null}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": "", "io": {"git_ok": null}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": "f", "io": {"git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "err"}}}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": "f", "io": {}}}
-{"func": "review_stage", "in": {"cwd": "/r", "file_path": "f", "io": {"git_ok": {"__script__": true, "raise": {"type": "SystemExit", "message": "s"}}}}}
-{"func": "review_unstage", "in": {"cwd": "/r", "file_path": "f", "io": {"git_ok": null}}}
-{"func": "review_unstage", "in": {"cwd": "/r", "file_path": null, "io": {"git_ok": null}}}
-{"func": "review_unstage", "in": {"cwd": "/r", "file_path": "f", "io": {"git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "u"}}}}}
-{"func": "review_unstage", "in": {"cwd": "/r", "file_path": "f", "io": {}}}
-{"func": "review_unstage", "in": {"cwd": "/r", "file_path": "x", "io": {"git_ok": null}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": "f", "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": null, "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": "f", "io": {"git_write": [{"__script__": true, "ret": [0, "", ""]}, {"__script__": true, "raise": {"type": "RuntimeError", "message": "clean fail"}}]}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": "f", "io": {"git_write": {"__script__": true, "raise": {"type": "RuntimeError", "message": "co"}}}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": "f", "io": {}}}
-{"func": "review_revert", "in": {"cwd": "/r", "file_path": "", "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": "HEAD", "io": {"git_out": "abc123"}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": null, "io": {"git_out": "abc"}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": "x", "io": {"git_out": ""}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": "x", "io": {"git_out": "   "}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": "x", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "rp"}}}}}
-{"func": "review_rev_parse", "in": {"cwd": "/r", "ref": "x", "io": {}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "ret": [["1", "M.", "a"]]}}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "ret": [["1", ".M", "a"]]}}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "ret": []}}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "ret": [["?", "??", "n"], ["2", "R.", "r"]]}}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "raise": {"type": "RuntimeError", "message": "we"}}}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {}}}
-{"func": "_has_staged", "in": {"raw": "r", "io": {"walk_entries": {"__script__": true, "ret": [["1", "", "a"]]}}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": ["", "feature"], "git_ok": null}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": ["", "HEAD"]}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": ["", ""]}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "rp"}}}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "push fail"}}}}}
-{"func": "_review_push", "in": {"cwd": "/r", "io": {}}}
-{"func": "review_push", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null}}}
-{"func": "review_push", "in": {"cwd": "/r", "io": {"git_out": ["", "feature"], "git_ok": null}}}
-{"func": "review_push", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "rp"}}}}}
-{"func": "review_push", "in": {"cwd": "/r", "io": {}}}
-{"func": "review_push", "in": {"cwd": "/r", "io": {"git_out": ["", "HEAD"]}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [true, "{\"a\":1}", ""]}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [false, "", ""]}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [true, "not json", ""]}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [true, "null", ""]}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "raise": {"type": "RuntimeError", "message": "gj"}}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [true, null, ""]}}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {}}}
-{"func": "_gh_json", "in": {"cwd": "/r", "args": ["x"], "io": {"gh": {"__script__": true, "ret": [true, "5", ""]}}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": false}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": true, "gh": {"__script__": true, "ret": [false, "", ""]}}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": true, "gh": [{"__script__": true, "ret": [true, "", ""]}, {"__script__": true, "ret": [true, "{\"url\":\"u\",\"state\":\"OPEN\",\"number\":5}", ""]}]}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": true, "gh": [{"__script__": true, "ret": [true, "", ""]}, {"__script__": true, "ret": [true, "null", ""]}]}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": true, "gh": [{"__script__": true, "ret": [true, "", ""]}, {"__script__": true, "ret": [true, "{\"state\":\"OPEN\"}", ""]}]}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {}}}
-{"func": "review_ship_info", "in": {"cwd": "/r", "io": {"path.is_dir": true, "gh": {"__script__": true, "raise": {"type": "SystemExit", "message": "s"}}}}}
-{"func": "_pr_query", "in": {"owner": "o", "name": "n", "branches": ["main"], "numbers": []}}
-{"func": "_pr_query", "in": {"owner": "o", "name": "n", "branches": [], "numbers": [5]}}
-{"func": "_pr_query", "in": {"owner": "o", "name": "n", "branches": ["a", "b"], "numbers": [1, 2]}}
-{"func": "_pr_query", "in": {"owner": "o", "name": "n", "branches": [], "numbers": []}}
-{"func": "_pr_query", "in": {"owner": "o\"q", "name": "n\\x", "branches": ["feat/x"], "numbers": []}}
-{"func": "_pr_query", "in": {"owner": "o", "name": "n", "branches": ["main"], "numbers": [7]}}
-{"func": "_pr_payload", "in": {"pr": {"headRefName": "main", "isDraft": false, "number": 5, "state": "OPEN", "title": "T", "url": "u"}}}
-{"func": "_pr_payload", "in": {"pr": {}}}
-{"func": "_pr_payload", "in": {"pr": {"number": "7", "state": "Closed", "isDraft": true}}}
-{"func": "_pr_payload", "in": {"pr": {"number": "abc"}}}
-{"func": "_pr_payload", "in": {"pr": {"headRefName": "x", "number": 0, "state": "", "title": "", "url": ""}}}
-{"func": "_pr_payload", "in": {"pr": null}}
-{"func": "_pr_payload", "in": {"pr": {"number": 3.0}}}
-{"func": "_own_pr", "in": {"key": "n0", "field": {"number": 9}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": {"nodes": [{"isCrossRepository": false, "headRefName": "main"}]}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": {"nodes": [{"isCrossRepository": true}, {"isCrossRepository": false, "number": 2}]}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": {"nodes": []}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": {}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": {"nodes": [null, {"isCrossRepository": false}]}}}
-{"func": "_own_pr", "in": {"key": "b0", "field": null}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null, "gh": {"__script__": true, "ret": [true, "https://pr\n", ""]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "push"}}, "gh": {"__script__": true, "ret": [true, "url", ""]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null, "gh": {"__script__": true, "ret": [false, "", "no commits"]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null, "gh": {"__script__": true, "ret": [false, "", ""]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null, "gh": {"__script__": true, "ret": [false, "", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "SystemExit", "message": "s"}}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {"git_out": "origin/main", "git_ok": null, "gh": {"__script__": true, "ret": [true, "  \n\nurl2\n  ", ""]}}}}
-{"func": "review_create_pr", "in": {"cwd": "/r", "io": {}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {"git_out": "worktree /r\nbranch refs/heads/main\n\nworktree /r/w\nbranch refs/heads/feat\ndetached\n"}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {"git_out": ""}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {"git_out": "worktree /r\nlocked reason\n"}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "run": "write", "io": {"git_out": "worktree /r\n"}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "wl"}}}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {}}}
-{"func": "worktree_list", "in": {"cwd": "/r", "io": {"git_out": "bare\nworktree /r\n"}}}
-{"func": "_main_root", "in": {"cwd": "/r", "io": {"git_out": "worktree /r\nbranch refs/heads/main\n"}}}
-{"func": "_main_root", "in": {"cwd": "/x", "io": {"git_out": ""}}}
-{"func": "_main_root", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "mr"}}}}}
-{"func": "_main_root", "in": {"cwd": "/r", "io": {}}}
-{"func": "_main_root", "in": {"cwd": "/r", "io": {"git_out": "worktree /a\nworktree /b\n"}}}
-{"func": "_fetch_tracking_ref", "in": {"root": "/r", "remote": "origin", "branch": "feat", "io": {"tracking_refspec": "+refs/heads/feat:refs/remotes/origin/feat", "git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_fetch_tracking_ref", "in": {"root": "/r", "remote": "origin", "branch": "feat", "io": {"tracking_refspec": "rs", "git_write": {"__script__": true, "ret": [1, "", ""]}}}}
-{"func": "_fetch_tracking_ref", "in": {"root": "/r", "remote": "origin", "branch": "feat", "io": {"tracking_refspec": {"__script__": true, "raise": {"type": "RuntimeError", "message": "ts"}}}}}
-{"func": "_fetch_tracking_ref", "in": {"root": "/r", "remote": "origin", "branch": "feat", "io": {}}}
-{"func": "_fetch_tracking_ref", "in": {"root": "/r", "remote": "origin", "branch": "feat", "io": {"tracking_refspec": "rs", "git_write": {"__script__": true, "raise": {"type": "SystemExit", "message": "g"}}}}}
-{"func": "_slugify", "in": {"name": "My Feature"}}
-{"func": "_slugify", "in": {"name": "  Hello World  "}}
-{"func": "_slugify", "in": {"name": ""}}
-{"func": "_slugify", "in": {"name": null}}
-{"func": "_slugify", "in": {"name": "!!!"}}
-{"func": "_slugify", "in": {"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}
-{"func": "_slugify", "in": {"name": "Foo/Bar_Baz"}}
-{"func": "_slugify", "in": {"name": "ABC123"}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": "main"}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": "origin/develop"}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": ["", "trunk"]}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": ["", "", "hash"]}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": ["", "", "", "hash"]}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": ["", "", "", ""]}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "db"}}}}}
-{"func": "_default_branch", "in": {"cwd": "/r", "io": {}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {"git_out": "true", "git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {"git_out": "false", "git_ok": null}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {"git_out": "true", "git_write": {"__script__": true, "ret": [1, "", ""]}, "git_ok": null}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "er"}}}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {"git_out": "false", "git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "init fail"}}}}}
-{"func": "_ensure_repo", "in": {"cwd": "/r", "io": {}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "origin/main", "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "main", "io": {}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "origin/main", "io": {"git_write": {"__script__": true, "ret": [1, "", ""]}}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "up/feat/x", "io": {"git_write": {"__script__": true, "ret": [0, "", ""]}}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "origin/main", "io": {"git_write": {"__script__": true, "raise": {"type": "RuntimeError", "message": "rr"}}}}}
-{"func": "_remote_of_ref", "in": {"cwd": "/r", "name": "origin/main", "io": {}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": false, "io": {"git_out": "worktree /r\n", "git_ok": null}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": true, "io": {"git_out": "worktree /r\n", "git_ok": null}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": false, "io": {"git_out": "", "git_ok": null}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": false, "io": {"git_out": "worktree /r\n", "git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "wr"}}}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": false, "io": {}}}
-{"func": "worktree_remove", "in": {"cwd": "/r", "worktree_path": "/r/w", "force": false, "io": {"git_out": {"__script__": true, "raise": {"type": "SystemExit", "message": "s"}}}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads"], "io": {"git_out": "main\nfeat\n"}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads"], "io": {"git_out": ""}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads"], "io": {"git_out": "  main  \n\n  feat \n"}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads", "refs/remotes"], "fmt": "%(refname:short)\t%(committerdate:iso)", "io": {"git_out": "main\td1\norigin/main\td2\n"}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads"], "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "rn"}}}}}
-{"func": "_ref_names", "in": {"cwd": "/r", "patterns": ["refs/heads"], "io": {}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {"git_out": ""}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main\nfeat", "worktree /r\nbranch refs/heads/main\n", "main", "origin/main\norigin/feat\norigin/HEAD"]}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main", "worktree /r\nbranch refs/heads/main\n", "main", "origin/other"]}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main", {"__script__": true, "raise": {"type": "RuntimeError", "message": "wt"}}]}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {}}}
-{"func": "branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main\nfeat", "worktree /r\n", "main", "origin/feat2"]}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "feat", "io": {"sanitize_branch": "feat", "git_ok": null}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "bad", "io": {"sanitize_branch": ""}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "x", "io": {"sanitize_branch": {"__script__": true, "raise": {"type": "RuntimeError", "message": "sb"}}}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "feat", "io": {"sanitize_branch": "feat", "git_ok": {"__script__": true, "raise": {"type": "RuntimeError", "message": "switch fail"}}}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "feat", "io": {}}}
-{"func": "branch_switch", "in": {"cwd": "/r", "branch": "feat", "io": {"sanitize_branch": "feat", "git_ok": {"__script__": true, "raise": {"type": "SystemExit", "message": "s"}}}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {"git_out": ""}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main\td1\norigin/main\td2", "main"]}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {"git_out": ["main\td1", "", "trunk"]}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {"git_out": ["origin/main\td1", "origin/main"]}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {"git_out": {"__script__": true, "raise": {"type": "RuntimeError", "message": "bb"}}}}}
-{"func": "base_branch_list", "in": {"cwd": "/r", "io": {}}}
+{"func":"_git_line","in":{"cwd":"/r","args":["rev-parse","HEAD"],"io":{"git_out":"  main  "}},"out":{"ret":"main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","HEAD"],"run":"read"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"io":{"git_out":""}},"out":{"ret":"","trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"read"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"run":"write","io":{"git_out":"x"}},"out":{"ret":"x","trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"write"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"boom"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"boom"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"read"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"io":{"git_out":null}},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'strip'"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"read"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"read"}}]}}
+{"func":"_git_line","in":{"cwd":"/r","args":["x"],"io":{"git_out":{"__script__":true,"raise":{"type":"SystemExit","message":"bye"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"bye"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["x"],"run":"read"}}]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{"path.is_dir":true}},"out":{"ret":true,"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{"path.is_dir":false}},"out":{"ret":false,"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{"path.is_dir":{"__script__":true,"raise":{"type":"OSError","message":"x"}}}},"out":{"ret":false,"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{"path.is_dir":{"__script__":true,"raise":{"type":"RuntimeError","message":"x"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"x"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_is_dir","in":{"cwd":null,"io":{}},"out":{"ret":{"__raise__":"TypeError","message":"argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'"},"trace":[]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{"path.is_dir":{"__script__":true,"raise":{"type":"SystemExit","message":"x"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"x"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_is_dir","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for path.is_dir"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"_status_z","in":{"cwd":"/r","io":{"git":{"__script__":true,"ret":[0,"raw",""]}}},"out":{"ret":[0,"raw"],"trace":[{"name":"git","args":{"cwd":"/r","args":["status","--porcelain=v2","-z"],"timeout":30}}]}}
+{"func":"_status_z","in":{"cwd":"/r","extra":["--branch"],"io":{"git":{"__script__":true,"ret":[0,"# branch.head main\u0001",""]}}},"out":{"ret":[0,"# branch.head main\u0001"],"trace":[{"name":"git","args":{"cwd":"/r","args":["status","--porcelain=v2","--branch","-z"],"timeout":30}}]}}
+{"func":"_status_z","in":{"cwd":"/r","run":"write","io":{"git_write":{"__script__":true,"ret":[1,"","err"]}}},"out":{"ret":[1,""],"trace":[{"name":"git_write","args":{"cwd":"/r","args":["status","--porcelain=v2","-z"],"timeout":30}}]}}
+{"func":"_status_z","in":{"cwd":"/r","io":{"git":{"__script__":true,"raise":{"type":"RuntimeError","message":"z"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"z"},"trace":[{"name":"git","args":{"cwd":"/r","args":["status","--porcelain=v2","-z"],"timeout":30}}]}}
+{"func":"_status_z","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git"},"trace":[{"name":"git","args":{"cwd":"/r","args":["status","--porcelain=v2","-z"],"timeout":30}}]}}
+{"func":"_status_z","in":{"cwd":"/r","io":{"git":{"__script__":true,"raise":{"type":"SystemExit","message":"z"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"z"},"trace":[{"name":"git","args":{"cwd":"/r","args":["status","--porcelain=v2","-z"],"timeout":30}}]}}
+{"func":"_origin_head","in":{"cwd":"/r","io":{"git_out":"main"}},"out":{"ret":"main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head","in":{"cwd":"/r","io":{"git_out":""}},"out":{"ret":"","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head","in":{"cwd":"/r","run":"write","io":{"git_out":"origin/main"}},"out":{"ret":"origin/main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"write"}}]}}
+{"func":"_origin_head","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"oh"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"oh"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head_abbrev","in":{"cwd":"/r","io":{"git_out":"origin/main"}},"out":{"ret":"origin/main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head_abbrev","in":{"cwd":"/r","io":{"git_out":""}},"out":{"ret":"","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head_abbrev","in":{"cwd":"/r","io":{"git_out":"  origin/master  "}},"out":{"ret":"origin/master","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head_abbrev","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"a"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"a"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","origin/HEAD"],"run":"read"}}]}}
+{"func":"_origin_head_abbrev","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","origin/HEAD"],"run":"read"}}]}}
+{"func":"_ref_exists","in":{"cwd":"/r","ref":"HEAD","io":{"git":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":true,"trace":[{"name":"git","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_ref_exists","in":{"cwd":"/r","ref":"HEAD","io":{"git":{"__script__":true,"ret":[1,"",""]}}},"out":{"ret":false,"trace":[{"name":"git","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_ref_exists","in":{"cwd":"/r","ref":"HEAD","run":"write","io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":true,"trace":[{"name":"git_write","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_ref_exists","in":{"cwd":"/r","ref":"HEAD","io":{"git":{"__script__":true,"raise":{"type":"RuntimeError","message":"re"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"re"},"trace":[{"name":"git","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_ref_exists","in":{"cwd":"/r","ref":"HEAD","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git"},"trace":[{"name":"git","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_entry_staged","in":{"tag":"1","xy":"M."},"out":{"ret":true,"trace":[]}}
+{"func":"_entry_staged","in":{"tag":"1","xy":".M"},"out":{"ret":false,"trace":[]}}
+{"func":"_entry_staged","in":{"tag":"?","xy":"??"},"out":{"ret":false,"trace":[]}}
+{"func":"_entry_staged","in":{"tag":"2","xy":"R."},"out":{"ret":true,"trace":[]}}
+{"func":"_entry_staged","in":{"tag":"1","xy":""},"out":{"ret":{"__raise__":"IndexError","message":"string index out of range"},"trace":[]}}
+{"func":"_entry_staged","in":{"tag":"u","xy":"UU"},"out":{"ret":false,"trace":[]}}
+{"func":"_classify","in":{"tag":"1","xy":"M.","path":"a"},"out":{"ret":{"path":"a","staged":true,"unstaged":false,"untracked":false,"conflicted":false},"trace":[]}}
+{"func":"_classify","in":{"tag":"1","xy":".M","path":"a"},"out":{"ret":{"path":"a","staged":false,"unstaged":true,"untracked":false,"conflicted":false},"trace":[]}}
+{"func":"_classify","in":{"tag":"?","xy":"??","path":"n"},"out":{"ret":{"path":"n","staged":false,"unstaged":true,"untracked":true,"conflicted":false},"trace":[]}}
+{"func":"_classify","in":{"tag":"u","xy":"UU","path":"c"},"out":{"ret":{"path":"c","staged":false,"unstaged":false,"untracked":false,"conflicted":true},"trace":[]}}
+{"func":"_classify","in":{"tag":"2","xy":"RM","path":"r"},"out":{"ret":{"path":"r","staged":true,"unstaged":true,"untracked":false,"conflicted":false},"trace":[]}}
+{"func":"_classify","in":{"tag":"1","xy":"","path":"a"},"out":{"ret":{"__raise__":"IndexError","message":"string index out of range"},"trace":[]}}
+{"func":"_status_letter","in":{"tag":"?","xy":"??"},"out":{"ret":"?","trace":[]}}
+{"func":"_status_letter","in":{"tag":"u","xy":"UU"},"out":{"ret":"U","trace":[]}}
+{"func":"_status_letter","in":{"tag":"1","xy":"M."},"out":{"ret":"M","trace":[]}}
+{"func":"_status_letter","in":{"tag":"1","xy":".D"},"out":{"ret":"D","trace":[]}}
+{"func":"_status_letter","in":{"tag":"1","xy":".."},"out":{"ret":"M","trace":[]}}
+{"func":"_status_letter","in":{"tag":"1","xy":""},"out":{"ret":{"__raise__":"IndexError","message":"string index out of range"},"trace":[]}}
+{"func":"_status_letter","in":{"tag":"1","xy":"A."},"out":{"ret":"A","trace":[]}}
+{"func":"_review_result","in":{"cwd":"/r","base":"x","files":[{"path":"b","status":"M","added":1,"removed":0}],"io":{}},"out":{"ret":{"files":[{"path":"b","status":"M","added":1,"removed":0}],"base":"x"},"trace":[]}}
+{"func":"_review_result","in":{"cwd":"/r","base":null,"files":[{"path":"a","status":"?","added":0,"removed":0}],"io":{"untracked_insertions":5}},"out":{"ret":{"files":[{"path":"a","status":"?","added":5,"removed":0}],"base":null},"trace":[{"name":"untracked_insertions","args":{"cwd":"/r","rel":"a"}}]}}
+{"func":"_review_result","in":{"cwd":"/r","base":"b","files":[{"path":"z","status":"M","added":0,"removed":0},{"path":"a","status":"M","added":0,"removed":0}],"io":{}},"out":{"ret":{"files":[{"path":"a","status":"M","added":0,"removed":0},{"path":"z","status":"M","added":0,"removed":0}],"base":"b"},"trace":[]}}
+{"func":"_review_result","in":{"cwd":"/r","base":null,"files":[{"path":"n","status":"?","added":0,"removed":0}],"io":{"untracked_insertions":{"__script__":true,"raise":{"type":"RuntimeError","message":"ui"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"ui"},"trace":[{"name":"untracked_insertions","args":{"cwd":"/r","rel":"n"}}]}}
+{"func":"_review_result","in":{"cwd":"/r","base":null,"files":[],"io":{}},"out":{"ret":{"files":[],"base":null},"trace":[]}}
+{"func":"_review_result","in":{"cwd":"/r","base":null,"files":[{"path":"n","status":"?","added":3,"removed":0}],"io":{}},"out":{"ret":{"files":[{"path":"n","status":"?","added":3,"removed":0}],"base":null},"trace":[]}}
+{"func":"_all_add_diff","in":{"cwd":"/r","file_path":"f","io":{"path.is_file":true,"git":{"__script__":true,"ret":[1,"difftext",""]}}},"out":{"ret":"difftext","trace":[{"name":"path.is_file","args":{"path":"/r/f"}},{"name":"git","args":{"cwd":"/r","args":["diff","--no-index","--","nul","f"],"timeout":30}}]}}
+{"func":"_all_add_diff","in":{"cwd":"/r","file_path":"f","io":{"path.is_file":false}},"out":{"ret":"","trace":[{"name":"path.is_file","args":{"path":"/r/f"}}]}}
+{"func":"_all_add_diff","in":{"cwd":"/r","file_path":"f","io":{"path.is_file":{"__script__":true,"raise":{"type":"RuntimeError","message":"f"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"f"},"trace":[{"name":"path.is_file","args":{"path":"/r/f"}}]}}
+{"func":"_all_add_diff","in":{"cwd":null,"file_path":"f","io":{}},"out":{"ret":{"__raise__":"TypeError","message":"argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'"},"trace":[]}}
+{"func":"_all_add_diff","in":{"cwd":"/r","file_path":"f","io":{"path.is_file":true,"git":{"__script__":true,"raise":{"type":"SystemExit","message":"g"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"g"},"trace":[{"name":"path.is_file","args":{"path":"/r/f"}},{"name":"git","args":{"cwd":"/r","args":["diff","--no-index","--","nul","f"],"timeout":30}}]}}
+{"func":"_all_add_diff","in":{"cwd":"/r","file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for path.is_file"},"trace":[{"name":"path.is_file","args":{"path":"/r/f"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":[],"file_path":"f","io":{"git_out":""}},"out":{"ret":"","trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":[],"file_path":"f","io":{"git_out":["f\u0001","/r","DIFF"],"path.resolve":["/r/f","/r/f"]}},"out":{"ret":"DIFF","trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--show-toplevel"],"run":"read"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--",":(literal)f"],"run":"read"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":["HEAD"],"file_path":"f","io":{"git_out":["f\u0001g\u0001","/r"],"path.resolve":["/r/f","/r/f","/r/g"]}},"out":{"ret":{"__raise__":"RuntimeError","message":"Expected a single file, not a directory"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--show-toplevel"],"run":"read"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"path.resolve","args":{"path":"/r/g"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":[],"file_path":"f","io":{"git_out":["f\u0001",{"__script__":true,"raise":{"type":"RuntimeError","message":"tl"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"tl"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--show-toplevel"],"run":"read"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":[],"file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}}]}}
+{"func":"_single_file_diff","in":{"cwd":"/r","args":[],"file_path":"f","io":{"git_out":["f\u0001","/r"],"path.resolve":[{"__script__":true,"raise":{"type":"SystemExit","message":"x"}}]}},"out":{"ret":{"__raise__":"SystemExit","message":"x"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["diff","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--show-toplevel"],"run":"read"}},{"name":"path.resolve","args":{"path":"/r/f"}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{"path.is_dir":false}},"out":{"ret":"","trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{"path.is_dir":true,"git_out":["","?? f"],"path.is_file":true,"git":{"__script__":true,"ret":[1,"ALLADD",""]}}},"out":{"ret":"ALLADD","trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["status","--porcelain","--",":(literal)f"],"run":"read"}},{"name":"path.is_file","args":{"path":"/r/f"}},{"name":"git","args":{"cwd":"/r","args":["diff","--no-index","--","nul","f"],"timeout":30}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{"path.is_dir":true,"git_out":["","M f"]}},"out":{"ret":"","trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["status","--porcelain","--",":(literal)f"],"run":"read"}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{"path.is_dir":true,"git_out":["f\u0001","/r","HD"],"path.resolve":["/r/f","/r/f"]}},"out":{"ret":"HD","trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--show-toplevel"],"run":"read"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"path.resolve","args":{"path":"/r/f"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--",":(literal)f"],"run":"read"}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for path.is_dir"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"file_diff_vs_head","in":{"cwd":"/r","file_path":"f","io":{"path.is_dir":true,"git_out":["",{"__script__":true,"raise":{"type":"RuntimeError","message":"st"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"st"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"git_out","args":{"cwd":"/r","args":["diff","HEAD","--no-renames","--name-only","-z","--",":(literal)f"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["status","--porcelain","--",":(literal)f"],"run":"read"}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":"f","io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","--","f"]}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":null,"io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","-A"]}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":"","io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","-A"]}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":"f","io":{"git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"err"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"err"},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","--","f"]}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_ok"},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","--","f"]}}]}}
+{"func":"review_stage","in":{"cwd":"/r","file_path":"f","io":{"git_ok":{"__script__":true,"raise":{"type":"SystemExit","message":"s"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"s"},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["add","--","f"]}}]}}
+{"func":"review_unstage","in":{"cwd":"/r","file_path":"f","io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["reset","-q","HEAD","--","f"]}}]}}
+{"func":"review_unstage","in":{"cwd":"/r","file_path":null,"io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["reset","-q","HEAD"]}}]}}
+{"func":"review_unstage","in":{"cwd":"/r","file_path":"f","io":{"git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"u"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"u"},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["reset","-q","HEAD","--","f"]}}]}}
+{"func":"review_unstage","in":{"cwd":"/r","file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_ok"},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["reset","-q","HEAD","--","f"]}}]}}
+{"func":"review_unstage","in":{"cwd":"/r","file_path":"x","io":{"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_ok","args":{"cwd":"/r","args":["reset","-q","HEAD","--","x"]}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":"f","io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":{"ok":true},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","f"],"timeout":30}},{"name":"git_write","args":{"cwd":"/r","args":["clean","-fd","--","f"],"timeout":30}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":null,"io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":{"ok":true},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","."],"timeout":30}},{"name":"git_write","args":{"cwd":"/r","args":["clean","-fd","--","."],"timeout":30}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":"f","io":{"git_write":[{"__script__":true,"ret":[0,"",""]},{"__script__":true,"raise":{"type":"RuntimeError","message":"clean fail"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"clean fail"},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","f"],"timeout":30}},{"name":"git_write","args":{"cwd":"/r","args":["clean","-fd","--","f"],"timeout":30}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":"f","io":{"git_write":{"__script__":true,"raise":{"type":"RuntimeError","message":"co"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"co"},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","f"],"timeout":30}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":"f","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_write"},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","f"],"timeout":30}}]}}
+{"func":"review_revert","in":{"cwd":"/r","file_path":"","io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":{"ok":true},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["checkout","HEAD","--","."],"timeout":30}},{"name":"git_write","args":{"cwd":"/r","args":["clean","-fd","--","."],"timeout":30}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":"HEAD","io":{"git_out":"abc123"}},"out":{"ret":"abc123","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","HEAD"],"run":"read"}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":null,"io":{"git_out":"abc"}},"out":{"ret":"abc","trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","HEAD"],"run":"read"}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":"x","io":{"git_out":""}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","x"],"run":"read"}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":"x","io":{"git_out":"   "}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","x"],"run":"read"}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":"x","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"rp"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"rp"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","x"],"run":"read"}}]}}
+{"func":"review_rev_parse","in":{"cwd":"/r","ref":"x","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","x"],"run":"read"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"ret":[["1","M.","a"]]}}},"out":{"ret":true,"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"ret":[["1",".M","a"]]}}},"out":{"ret":false,"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"ret":[]}}},"out":{"ret":false,"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"ret":[["?","??","n"],["2","R.","r"]]}}},"out":{"ret":true,"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"raise":{"type":"RuntimeError","message":"we"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"we"},"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for walk_entries"},"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_has_staged","in":{"raw":"r","io":{"walk_entries":{"__script__":true,"ret":[["1","","a"]]}}},"out":{"ret":{"__raise__":"IndexError","message":"string index out of range"},"trace":[{"name":"walk_entries","args":{"raw":"r"}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":["","feature"],"git_ok":null}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","HEAD"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push","-u","origin","feature"]}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":["","HEAD"]}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","HEAD"],"run":"write"}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":["",""]}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","HEAD"],"run":"write"}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"rp"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"rp"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"push fail"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"push fail"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}}]}}
+{"func":"_review_push","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}}]}}
+{"func":"review_push","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}}]}}
+{"func":"review_push","in":{"cwd":"/r","io":{"git_out":["","feature"],"git_ok":null}},"out":{"ret":{"ok":true},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","HEAD"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push","-u","origin","feature"]}}]}}
+{"func":"review_push","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"rp"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"rp"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}}]}}
+{"func":"review_push","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}}]}}
+{"func":"review_push","in":{"cwd":"/r","io":{"git_out":["","HEAD"]}},"out":{"ret":{"ok":true},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","HEAD"],"run":"write"}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[true,"{\"a\":1}",""]}}},"out":{"ret":{"a":1},"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[false,"",""]}}},"out":{"ret":null,"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[true,"not json",""]}}},"out":{"ret":null,"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[true,"null",""]}}},"out":{"ret":null,"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"raise":{"type":"RuntimeError","message":"gj"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"gj"},"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[true,null,""]}}},"out":{"ret":{"__raise__":"TypeError","message":"the JSON object must be str, bytes or bytearray, not NoneType"},"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for gh"},"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"_gh_json","in":{"cwd":"/r","args":["x"],"io":{"gh":{"__script__":true,"ret":[true,"5",""]}}},"out":{"ret":5,"trace":[{"name":"gh","args":{"cwd":"/r","args":["x"]}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":false}},"out":{"ret":{"ghReady":false,"pr":null},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":true,"gh":{"__script__":true,"ret":[false,"",""]}}},"out":{"ret":{"ghReady":false,"pr":null},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"gh","args":{"cwd":"/r","args":["auth","status"]}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":true,"gh":[{"__script__":true,"ret":[true,"",""]},{"__script__":true,"ret":[true,"{\"url\":\"u\",\"state\":\"OPEN\",\"number\":5}",""]}]}},"out":{"ret":{"ghReady":true,"pr":{"url":"u","state":"OPEN","number":5}},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"gh","args":{"cwd":"/r","args":["auth","status"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","view","--json","url,state,number"]}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":true,"gh":[{"__script__":true,"ret":[true,"",""]},{"__script__":true,"ret":[true,"null",""]}]}},"out":{"ret":{"ghReady":true,"pr":null},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"gh","args":{"cwd":"/r","args":["auth","status"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","view","--json","url,state,number"]}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":true,"gh":[{"__script__":true,"ret":[true,"",""]},{"__script__":true,"ret":[true,"{\"state\":\"OPEN\"}",""]}]}},"out":{"ret":{"ghReady":true,"pr":null},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"gh","args":{"cwd":"/r","args":["auth","status"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","view","--json","url,state,number"]}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for path.is_dir"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}}]}}
+{"func":"review_ship_info","in":{"cwd":"/r","io":{"path.is_dir":true,"gh":{"__script__":true,"raise":{"type":"SystemExit","message":"s"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"s"},"trace":[{"name":"path.is_dir","args":{"path":"/r"}},{"name":"gh","args":{"cwd":"/r","args":["auth","status"]}}]}}
+{"func":"_pr_query","in":{"owner":"o","name":"n","branches":["main"],"numbers":[]},"out":{"ret":"query { repository(owner: \"o\", name: \"n\") {\nb0: pullRequests(headRefName: \"main\", first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { number state isDraft isCrossRepository title url headRefName } }\n} }","trace":[]}}
+{"func":"_pr_query","in":{"owner":"o","name":"n","branches":[],"numbers":[5]},"out":{"ret":"query { repository(owner: \"o\", name: \"n\") {\nn0: pullRequest(number: 5) { number state isDraft isCrossRepository title url headRefName }\n} }","trace":[]}}
+{"func":"_pr_query","in":{"owner":"o","name":"n","branches":["a","b"],"numbers":[1,2]},"out":{"ret":"query { repository(owner: \"o\", name: \"n\") {\nb0: pullRequests(headRefName: \"a\", first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { number state isDraft isCrossRepository title url headRefName } }\nb1: pullRequests(headRefName: \"b\", first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { number state isDraft isCrossRepository title url headRefName } }\nn0: pullRequest(number: 1) { number state isDraft isCrossRepository title url headRefName }\nn1: pullRequest(number: 2) { number state isDraft isCrossRepository title url headRefName }\n} }","trace":[]}}
+{"func":"_pr_query","in":{"owner":"o","name":"n","branches":[],"numbers":[]},"out":{"ret":"query { repository(owner: \"o\", name: \"n\") {\n\n} }","trace":[]}}
+{"func":"_pr_query","in":{"owner":"o\"q","name":"n\\x","branches":["feat/x"],"numbers":[]},"out":{"ret":"query { repository(owner: \"o\\\"q\", name: \"n\\\\x\") {\nb0: pullRequests(headRefName: \"feat/x\", first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { number state isDraft isCrossRepository title url headRefName } }\n} }","trace":[]}}
+{"func":"_pr_query","in":{"owner":"o","name":"n","branches":["main"],"numbers":[7]},"out":{"ret":"query { repository(owner: \"o\", name: \"n\") {\nb0: pullRequests(headRefName: \"main\", first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { number state isDraft isCrossRepository title url headRefName } }\nn0: pullRequest(number: 7) { number state isDraft isCrossRepository title url headRefName }\n} }","trace":[]}}
+{"func":"_pr_payload","in":{"pr":{"headRefName":"main","isDraft":false,"number":5,"state":"OPEN","title":"T","url":"u"}},"out":{"ret":{"branch":"main","draft":false,"number":5,"state":"open","title":"T","url":"u"},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":{}},"out":{"ret":{"branch":"None","draft":false,"number":0,"state":"","title":"","url":""},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":{"number":"7","state":"Closed","isDraft":true}},"out":{"ret":{"branch":"None","draft":true,"number":7,"state":"closed","title":"","url":""},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":{"number":"abc"}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":{"headRefName":"x","number":0,"state":"","title":"","url":""}},"out":{"ret":{"branch":"x","draft":false,"number":0,"state":"","title":"","url":""},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":null},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"trace":[]}}
+{"func":"_pr_payload","in":{"pr":{"number":3}},"out":{"ret":{"branch":"None","draft":false,"number":3,"state":"","title":"","url":""},"trace":[]}}
+{"func":"_own_pr","in":{"key":"n0","field":{"number":9}},"out":{"ret":{"number":9},"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":{"nodes":[{"isCrossRepository":false,"headRefName":"main"}]}},"out":{"ret":{"isCrossRepository":false,"headRefName":"main"},"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":{"nodes":[{"isCrossRepository":true},{"isCrossRepository":false,"number":2}]}},"out":{"ret":{"isCrossRepository":false,"number":2},"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":{"nodes":[]}},"out":{"ret":null,"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":{}},"out":{"ret":null,"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":{"nodes":[null,{"isCrossRepository":false}]}},"out":{"ret":{"isCrossRepository":false},"trace":[]}}
+{"func":"_own_pr","in":{"key":"b0","field":null},"out":{"ret":{"__raise__":"AttributeError","message":"'NoneType' object has no attribute 'get'"},"trace":[]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null,"gh":{"__script__":true,"ret":[true,"https://pr\n",""]}}},"out":{"ret":{"url":"https://pr"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"push"}},"gh":{"__script__":true,"ret":[true,"url",""]}}},"out":{"ret":{"url":"url"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null,"gh":{"__script__":true,"ret":[false,"","no commits"]}}},"out":{"ret":{"__raise__":"RuntimeError","message":"gh pr create failed: no commits"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null,"gh":{"__script__":true,"ret":[false,"",""]}}},"out":{"ret":{"__raise__":"RuntimeError","message":"gh pr create failed: is gh installed and authenticated?"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null,"gh":{"__script__":true,"ret":[false,"","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}}},"out":{"ret":{"__raise__":"RuntimeError","message":"gh pr create failed: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"SystemExit","message":"s"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"s"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{"git_out":"origin/main","git_ok":null,"gh":{"__script__":true,"ret":[true,"  \n\nurl2\n  ",""]}}},"out":{"ret":{"url":"url2"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["push"]}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"review_create_pr","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for gh"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--abbrev-ref","--symbolic-full-name","@{u}"],"run":"write"}},{"name":"gh","args":{"cwd":"/r","args":["pr","create","--fill"]}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{"git_out":"worktree /r\nbranch refs/heads/main\n\nworktree /r/w\nbranch refs/heads/feat\ndetached\n"}},"out":{"ret":[{"path":"/r","branch":"main","isMain":true,"detached":false,"locked":false},{"path":"/r/w","branch":"feat","isMain":false,"detached":true,"locked":false}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{"git_out":""}},"out":{"ret":[],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{"git_out":"worktree /r\nlocked reason\n"}},"out":{"ret":[{"path":"/r","branch":null,"isMain":true,"detached":false,"locked":true}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","run":"write","io":{"git_out":"worktree /r\n"}},"out":{"ret":[{"path":"/r","branch":null,"isMain":true,"detached":false,"locked":false}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"wl"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"wl"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"worktree_list","in":{"cwd":"/r","io":{"git_out":"bare\nworktree /r\n"}},"out":{"ret":[{"path":"/r","branch":null,"isMain":true,"detached":false,"locked":false}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"_main_root","in":{"cwd":"/r","io":{"git_out":"worktree /r\nbranch refs/heads/main\n"}},"out":{"ret":"/r","trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_main_root","in":{"cwd":"/x","io":{"git_out":""}},"out":{"ret":"/x","trace":[{"name":"git_out","args":{"cwd":"/x","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_main_root","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"mr"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"mr"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_main_root","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_main_root","in":{"cwd":"/r","io":{"git_out":"worktree /a\nworktree /b\n"}},"out":{"ret":"/a","trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_fetch_tracking_ref","in":{"root":"/r","remote":"origin","branch":"feat","io":{"tracking_refspec":"+refs/heads/feat:refs/remotes/origin/feat","git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":true,"trace":[{"name":"tracking_refspec","args":{"remote":"origin","branch":"feat"}},{"name":"git_write","args":{"cwd":"/r","args":["fetch","origin","+refs/heads/feat:refs/remotes/origin/feat"],"timeout":30}}]}}
+{"func":"_fetch_tracking_ref","in":{"root":"/r","remote":"origin","branch":"feat","io":{"tracking_refspec":"rs","git_write":{"__script__":true,"ret":[1,"",""]}}},"out":{"ret":false,"trace":[{"name":"tracking_refspec","args":{"remote":"origin","branch":"feat"}},{"name":"git_write","args":{"cwd":"/r","args":["fetch","origin","rs"],"timeout":30}}]}}
+{"func":"_fetch_tracking_ref","in":{"root":"/r","remote":"origin","branch":"feat","io":{"tracking_refspec":{"__script__":true,"raise":{"type":"RuntimeError","message":"ts"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"ts"},"trace":[{"name":"tracking_refspec","args":{"remote":"origin","branch":"feat"}}]}}
+{"func":"_fetch_tracking_ref","in":{"root":"/r","remote":"origin","branch":"feat","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for tracking_refspec"},"trace":[{"name":"tracking_refspec","args":{"remote":"origin","branch":"feat"}}]}}
+{"func":"_fetch_tracking_ref","in":{"root":"/r","remote":"origin","branch":"feat","io":{"tracking_refspec":"rs","git_write":{"__script__":true,"raise":{"type":"SystemExit","message":"g"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"g"},"trace":[{"name":"tracking_refspec","args":{"remote":"origin","branch":"feat"}},{"name":"git_write","args":{"cwd":"/r","args":["fetch","origin","rs"],"timeout":30}}]}}
+{"func":"_slugify","in":{"name":"My Feature"},"out":{"ret":"my-feature","trace":[]}}
+{"func":"_slugify","in":{"name":"  Hello World  "},"out":{"ret":"hello-world","trace":[]}}
+{"func":"_slugify","in":{"name":""},"out":{"ret":"work","trace":[]}}
+{"func":"_slugify","in":{"name":null},"out":{"ret":"work","trace":[]}}
+{"func":"_slugify","in":{"name":"!!!"},"out":{"ret":"work","trace":[]}}
+{"func":"_slugify","in":{"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"out":{"ret":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","trace":[]}}
+{"func":"_slugify","in":{"name":"Foo/Bar_Baz"},"out":{"ret":"foo-bar-baz","trace":[]}}
+{"func":"_slugify","in":{"name":"ABC123"},"out":{"ret":"abc123","trace":[]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":"main"}},"out":{"ret":"main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":"origin/develop"}},"out":{"ret":"develop","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":["","trunk"]}},"out":{"ret":"trunk","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["config","--get","init.defaultBranch"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":["","","hash"]}},"out":{"ret":"main","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["config","--get","init.defaultBranch"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["show-ref","--verify","refs/heads/main"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":["","","","hash"]}},"out":{"ret":"master","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["config","--get","init.defaultBranch"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["show-ref","--verify","refs/heads/main"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["show-ref","--verify","refs/heads/master"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":["","","",""]}},"out":{"ret":"","trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["config","--get","init.defaultBranch"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["show-ref","--verify","refs/heads/main"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["show-ref","--verify","refs/heads/master"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"db"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"db"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_default_branch","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{"git_out":"true","git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}},{"name":"git_write","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{"git_out":"false","git_ok":null}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["init"]}},{"name":"git_ok","args":{"cwd":"/r","args":["-c","user.email=hermes@localhost","-c","user.name=Hermes","commit","--allow-empty","-m","Initial commit"]}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{"git_out":"true","git_write":{"__script__":true,"ret":[1,"",""]},"git_ok":null}},"out":{"ret":null,"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}},{"name":"git_write","args":{"cwd":"/r","args":["rev-parse","--verify","--quiet","HEAD"],"timeout":30}},{"name":"git_ok","args":{"cwd":"/r","args":["-c","user.email=hermes@localhost","-c","user.name=Hermes","commit","--allow-empty","-m","Initial commit"]}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"er"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"er"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{"git_out":"false","git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"init fail"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"init fail"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["init"]}}]}}
+{"func":"_ensure_repo","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["rev-parse","--is-inside-work-tree"],"run":"write"}}]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"origin/main","io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":"origin","trace":[{"name":"git_write","args":{"cwd":"/r","args":["show-ref","--verify","--quiet","refs/remotes/origin/main"],"timeout":30}}]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"main","io":{}},"out":{"ret":"","trace":[]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"origin/main","io":{"git_write":{"__script__":true,"ret":[1,"",""]}}},"out":{"ret":"","trace":[{"name":"git_write","args":{"cwd":"/r","args":["show-ref","--verify","--quiet","refs/remotes/origin/main"],"timeout":30}}]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"up/feat/x","io":{"git_write":{"__script__":true,"ret":[0,"",""]}}},"out":{"ret":"up","trace":[{"name":"git_write","args":{"cwd":"/r","args":["show-ref","--verify","--quiet","refs/remotes/up/feat/x"],"timeout":30}}]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"origin/main","io":{"git_write":{"__script__":true,"raise":{"type":"RuntimeError","message":"rr"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"rr"},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["show-ref","--verify","--quiet","refs/remotes/origin/main"],"timeout":30}}]}}
+{"func":"_remote_of_ref","in":{"cwd":"/r","name":"origin/main","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_write"},"trace":[{"name":"git_write","args":{"cwd":"/r","args":["show-ref","--verify","--quiet","refs/remotes/origin/main"],"timeout":30}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":false,"io":{"git_out":"worktree /r\n","git_ok":null}},"out":{"ret":{"removed":"/r/w"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["worktree","remove","/r/w"]}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":true,"io":{"git_out":"worktree /r\n","git_ok":null}},"out":{"ret":{"removed":"/r/w"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["worktree","remove","--force","/r/w"]}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":false,"io":{"git_out":"","git_ok":null}},"out":{"ret":{"removed":"/r/w"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["worktree","remove","/r/w"]}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":false,"io":{"git_out":"worktree /r\n","git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"wr"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"wr"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}},{"name":"git_ok","args":{"cwd":"/r","args":["worktree","remove","/r/w"]}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":false,"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"worktree_remove","in":{"cwd":"/r","worktree_path":"/r/w","force":false,"io":{"git_out":{"__script__":true,"raise":{"type":"SystemExit","message":"s"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"s"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"write"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads"],"io":{"git_out":"main\nfeat\n"}},"out":{"ret":["main","feat"],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads"],"io":{"git_out":""}},"out":{"ret":[],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads"],"io":{"git_out":"  main  \n\n  feat \n"}},"out":{"ret":["main","feat"],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads","refs/remotes"],"fmt":"%(refname:short)\t%(committerdate:iso)","io":{"git_out":"main\td1\norigin/main\td2\n"}},"out":{"ret":["main\td1","origin/main\td2"],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads"],"io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"rn"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"rn"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"_ref_names","in":{"cwd":"/r","patterns":["refs/heads"],"io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{"git_out":""}},"out":{"ret":[],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{"git_out":["main\nfeat","worktree /r\nbranch refs/heads/main\n","main","origin/main\norigin/feat\norigin/HEAD"]}},"out":{"ret":[{"name":"main","checkedOut":true,"isDefault":true,"isRemote":false,"worktreePath":"/r"},{"name":"feat","checkedOut":false,"isDefault":false,"isRemote":false,"worktreePath":null}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/remotes"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{"git_out":["main","worktree /r\nbranch refs/heads/main\n","main","origin/other"]}},"out":{"ret":[{"name":"main","checkedOut":true,"isDefault":true,"isRemote":false,"worktreePath":"/r"},{"name":"origin/other","checkedOut":false,"isDefault":false,"isRemote":true,"worktreePath":null}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/remotes"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{"git_out":["main",{"__script__":true,"raise":{"type":"RuntimeError","message":"wt"}}]}},"out":{"ret":{"__raise__":"RuntimeError","message":"wt"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}}]}}
+{"func":"branch_list","in":{"cwd":"/r","io":{"git_out":["main\nfeat","worktree /r\n","main","origin/feat2"]}},"out":{"ret":[{"name":"main","checkedOut":false,"isDefault":true,"isRemote":false,"worktreePath":null},{"name":"feat","checkedOut":false,"isDefault":false,"isRemote":false,"worktreePath":null},{"name":"origin/feat2","checkedOut":false,"isDefault":false,"isRemote":true,"worktreePath":null}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/heads"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["worktree","list","--porcelain"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)","--sort=-committerdate","refs/remotes"],"run":"read"}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"feat","io":{"sanitize_branch":"feat","git_ok":null}},"out":{"ret":{"branch":"feat"},"trace":[{"name":"sanitize_branch","args":{"name":"feat"}},{"name":"git_ok","args":{"cwd":"/r","args":["switch","feat"]}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"bad","io":{"sanitize_branch":""}},"out":{"ret":{"__raise__":"RuntimeError","message":"Branch name is required."},"trace":[{"name":"sanitize_branch","args":{"name":"bad"}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"x","io":{"sanitize_branch":{"__script__":true,"raise":{"type":"RuntimeError","message":"sb"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"sb"},"trace":[{"name":"sanitize_branch","args":{"name":"x"}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"feat","io":{"sanitize_branch":"feat","git_ok":{"__script__":true,"raise":{"type":"RuntimeError","message":"switch fail"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"switch fail"},"trace":[{"name":"sanitize_branch","args":{"name":"feat"}},{"name":"git_ok","args":{"cwd":"/r","args":["switch","feat"]}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"feat","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for sanitize_branch"},"trace":[{"name":"sanitize_branch","args":{"name":"feat"}}]}}
+{"func":"branch_switch","in":{"cwd":"/r","branch":"feat","io":{"sanitize_branch":"feat","git_ok":{"__script__":true,"raise":{"type":"SystemExit","message":"s"}}}},"out":{"ret":{"__raise__":"SystemExit","message":"s"},"trace":[{"name":"sanitize_branch","args":{"name":"feat"}},{"name":"git_ok","args":{"cwd":"/r","args":["switch","feat"]}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{"git_out":""}},"out":{"ret":[],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{"git_out":["main\td1\norigin/main\td2","main"]}},"out":{"ret":[{"name":"main","isRemote":false,"isDefault":true},{"name":"origin/main","isRemote":true,"isDefault":false}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{"git_out":["main\td1","","trunk"]}},"out":{"ret":[{"name":"main","isRemote":false,"isDefault":false}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{"git_out":["origin/main\td1","origin/main"]}},"out":{"ret":[{"name":"origin/main","isRemote":true,"isDefault":true}],"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}},{"name":"git_out","args":{"cwd":"/r","args":["symbolic-ref","--quiet","--short","refs/remotes/origin/HEAD"],"run":"read"}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{"git_out":{"__script__":true,"raise":{"type":"RuntimeError","message":"bb"}}}},"out":{"ret":{"__raise__":"RuntimeError","message":"bb"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}}]}}
+{"func":"base_branch_list","in":{"cwd":"/r","io":{}},"out":{"ret":{"__raise__":"RuntimeError","message":"no script for git_out"},"trace":[{"name":"git_out","args":{"cwd":"/r","args":["for-each-ref","--format=%(refname:short)\t%(committerdate:iso)","--sort=-committerdate","refs/heads","refs/remotes"],"run":"read"}}]}}

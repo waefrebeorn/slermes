@@ -1,37 +1,37 @@
-{"func":"details_math_crash_shape","out":true,"case":"dollar-in-details","content":"<details><summary>m</summary>\n$$x^2$$\n</details>"}
-{"func":"details_math_crash_shape","out":true,"case":"command-in-details","content":"<details>\n\\frac{1}{2}\n</details>"}
-{"func":"details_math_crash_shape","out":true,"case":"env-in-details","content":"<details>\n\\begin{align}a\\end{align}\n</details>"}
-{"func":"details_math_crash_shape","out":false,"case":"math-outside-details","content":"$$x$$\n<details>plain</details>"}
-{"func":"details_math_crash_shape","out":false,"case":"plain-details","content":"<details><summary>t</summary>text</details>"}
-{"func":"details_math_crash_shape","out":true,"case":"uppercase-tag","content":"<DETAILS>x</DETAILS><details>$$y$$</details>"}
-{"func":"details_math_crash_shape","out":false,"case":"empty","content":""}
-{"func":"details_math_crash_shape","out":false,"case":"null","content":null}
-{"func":"cjk_rich_garble_shape","out":true,"case":"han","content":"hello 汉字 world"}
-{"func":"cjk_rich_garble_shape","out":true,"case":"kana","content":"カタカナ"}
-{"func":"cjk_rich_garble_shape","out":true,"case":"hangul","content":"한국어"}
-{"func":"cjk_rich_garble_shape","out":false,"case":"emoji-is-not-cjk","content":"🙂 ok"}
-{"func":"cjk_rich_garble_shape","out":false,"case":"ascii","content":"plain"}
-{"func":"cjk_rich_garble_shape","out":false,"case":"empty","content":""}
-{"func":"needs_rich_rendering","out":true,"case":"pipe-table","content":"| a | b |\n|---|---|\n| 1 | 2 |"}
-{"func":"needs_rich_rendering","out":true,"case":"table-no-outer-pipes","content":"a | b\n--- | ---\n1 | 2"}
-{"func":"needs_rich_rendering","out":true,"case":"task-list","content":"- [ ] todo\n- [x] done"}
-{"func":"needs_rich_rendering","out":true,"case":"details-line","content":"<details>\nx\n</details>"}
-{"func":"needs_rich_rendering","out":true,"case":"block-math","content":"cost is $$x$$ here"}
-{"func":"needs_rich_rendering","out":false,"case":"plain-prose","content":"| not a table\njust prose"}
-{"func":"needs_rich_rendering","out":false,"case":"lone-dash","content":"---"}
-{"func":"needs_rich_rendering","out":false,"case":"empty","content":""}
-{"func":"needs_rich_rendering","out":false,"case":"null","content":null}
-{"func":"is_rich_capability_error","out":true,"case":"endpoint","error":{"name":"EndpointNotFound","text":"x"}}
-{"func":"is_rich_capability_error","out":true,"case":"invalid-token","error":{"name":"InvalidToken","text":"x"}}
-{"func":"is_rich_capability_error","out":true,"case":"attribute-error","error":{"name":"AttributeError","text":"x"}}
-{"func":"is_rich_capability_error","out":true,"case":"404","error":{"name":"BadRequest","text":"x","error_code":404}}
-{"func":"is_rich_capability_error","out":true,"case":"method-not-found","error":{"name":"BadRequest","text":"Method not found"}}
-{"func":"is_rich_capability_error","out":false,"case":"endpoint-exists","error":{"name":"BadRequest","text":"endpoint exists"}}
-{"func":"is_rich_capability_error","out":true,"case":"no-such-method","error":{"name":"Error","text":"no such method"}}
-{"func":"is_rich_capability_error","out":false,"case":"plain-badrequest","error":{"name":"BadRequest","text":"can't parse entities"}}
-{"func":"is_rich_fallback_error","out":true,"case":"badrequest","error":{"name":"BadRequest","text":"can't parse entities"}}
-{"func":"is_rich_fallback_error","out":true,"case":"capability","error":{"name":"TypeError","text":"x"}}
-{"func":"is_rich_fallback_error","out":true,"case":"unsupported","error":{"name":"Error","text":"unsupported markdown"}}
-{"func":"is_rich_fallback_error","out":true,"case":"not-implemented-text","error":{"name":"Error","text":"not implemented"}}
-{"func":"is_rich_fallback_error","out":false,"case":"transient","error":{"name":"TimedOut","text":"timed out"}}
-{"func":"is_rich_fallback_error","out":false,"case":"null","error":null}
+{"func":"details_math_crash_shape","out":true,"out":true,"case":"dollar-in-details","content":"<details><summary>m</summary>\n$$x^2$$\n</details>"}
+{"func":"details_math_crash_shape","out":true,"out":true,"case":"command-in-details","content":"<details>\n\\frac{1}{2}\n</details>"}
+{"func":"details_math_crash_shape","out":true,"out":true,"case":"env-in-details","content":"<details>\n\\begin{align}a\\end{align}\n</details>"}
+{"func":"details_math_crash_shape","out":false,"out":false,"case":"math-outside-details","content":"$$x$$\n<details>plain</details>"}
+{"func":"details_math_crash_shape","out":false,"out":false,"case":"plain-details","content":"<details><summary>t</summary>text</details>"}
+{"func":"details_math_crash_shape","out":true,"out":true,"case":"uppercase-tag","content":"<DETAILS>x</DETAILS><details>$$y$$</details>"}
+{"func":"details_math_crash_shape","out":false,"out":false,"case":"empty","content":""}
+{"func":"details_math_crash_shape","out":false,"out":false,"case":"null","content":null}
+{"func":"cjk_rich_garble_shape","out":true,"out":true,"case":"han","content":"hello 汉字 world"}
+{"func":"cjk_rich_garble_shape","out":true,"out":true,"case":"kana","content":"カタカナ"}
+{"func":"cjk_rich_garble_shape","out":true,"out":true,"case":"hangul","content":"한국어"}
+{"func":"cjk_rich_garble_shape","out":false,"out":false,"case":"emoji-is-not-cjk","content":"🙂 ok"}
+{"func":"cjk_rich_garble_shape","out":false,"out":false,"case":"ascii","content":"plain"}
+{"func":"cjk_rich_garble_shape","out":false,"out":false,"case":"empty","content":""}
+{"func":"needs_rich_rendering","out":true,"out":true,"case":"pipe-table","content":"| a | b |\n|---|---|\n| 1 | 2 |"}
+{"func":"needs_rich_rendering","out":true,"out":true,"case":"table-no-outer-pipes","content":"a | b\n--- | ---\n1 | 2"}
+{"func":"needs_rich_rendering","out":true,"out":true,"case":"task-list","content":"- [ ] todo\n- [x] done"}
+{"func":"needs_rich_rendering","out":true,"out":true,"case":"details-line","content":"<details>\nx\n</details>"}
+{"func":"needs_rich_rendering","out":true,"out":true,"case":"block-math","content":"cost is $$x$$ here"}
+{"func":"needs_rich_rendering","out":false,"out":false,"case":"plain-prose","content":"| not a table\njust prose"}
+{"func":"needs_rich_rendering","out":false,"out":false,"case":"lone-dash","content":"---"}
+{"func":"needs_rich_rendering","out":false,"out":false,"case":"empty","content":""}
+{"func":"needs_rich_rendering","out":false,"out":false,"case":"null","content":null}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"endpoint","error":{"name":"EndpointNotFound","text":"x"}}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"invalid-token","error":{"name":"InvalidToken","text":"x"}}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"attribute-error","error":{"name":"AttributeError","text":"x"}}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"404","error":{"name":"BadRequest","text":"x","error_code":404}}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"method-not-found","error":{"name":"BadRequest","text":"Method not found"}}
+{"func":"is_rich_capability_error","out":false,"out":false,"case":"endpoint-exists","error":{"name":"BadRequest","text":"endpoint exists"}}
+{"func":"is_rich_capability_error","out":true,"out":true,"case":"no-such-method","error":{"name":"Error","text":"no such method"}}
+{"func":"is_rich_capability_error","out":false,"out":false,"case":"plain-badrequest","error":{"name":"BadRequest","text":"can't parse entities"}}
+{"func":"is_rich_fallback_error","out":true,"out":true,"case":"badrequest","error":{"name":"BadRequest","text":"can't parse entities"}}
+{"func":"is_rich_fallback_error","out":true,"out":true,"case":"capability","error":{"name":"TypeError","text":"x"}}
+{"func":"is_rich_fallback_error","out":true,"out":true,"case":"unsupported","error":{"name":"Error","text":"unsupported markdown"}}
+{"func":"is_rich_fallback_error","out":true,"out":true,"case":"not-implemented-text","error":{"name":"Error","text":"not implemented"}}
+{"func":"is_rich_fallback_error","out":false,"out":false,"case":"transient","error":{"name":"TimedOut","text":"timed out"}}
+{"func":"is_rich_fallback_error","out":false,"out":false,"case":"null","error":null}

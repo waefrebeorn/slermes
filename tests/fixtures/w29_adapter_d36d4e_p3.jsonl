@@ -1,45 +1,45 @@
-{"func":"with_target","out":{"account":"acct-a","groupId":"g1"},"case":"group-chat","chat_id":"group:g1","account":"acct-a"}
-{"func":"with_target","out":{"account":"acct-a","recipient":["acct-b"]},"case":"dm-chat","chat_id":"acct-b","account":"acct-a"}
-{"func":"with_target","out":{"account":"acct-a","recipient":[""]},"case":"boundary-empty-chat","chat_id":"","account":"acct-a"}
-{"func":"with_target","out":{"error":"AttributeError"},"case":"type-mismatch-int","chat_id":5,"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":true,"error":null},"case":"success","result":{"results":[{"type":"SUCCESS","success":true}]},"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":false,"error":"RATE_LIMIT_FAILURE"},"case":"rate-limit-type","result":{"results":[{"type":"RATE_LIMIT_FAILURE"}]},"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":false,"error":"Network failure"},"case":"success-false-with-failure","result":{"results":[{"success":false,"failure":"Network failure"}]},"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":false,"error":"Recipient delivery failed"},"case":"success-false-default-text","result":{"results":[{"success":false}]},"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":true,"error":null},"case":"no-results-dict","result":{"timestamp":7},"account":"acct-a"}
-{"func":"validate_send_result","out":{"success":true,"error":null},"case":"type-mismatch-string","result":"ok","account":"acct-a"}
-{"func":"utf16_offsets","out":[0,1,2,3],"case":"ascii","text":"abc","account":"acct-a"}
-{"func":"utf16_offsets","out":[0,1,3,4],"case":"astral","text":"a😀b","account":"acct-a"}
-{"func":"utf16_offsets","out":[0],"case":"boundary-empty","text":"","account":"acct-a"}
-{"func":"utf16_offsets","out":{"error":"TypeError"},"case":"type-mismatch-int","text":5,"account":"acct-a"}
-{"func":"styles_for_chunk","out":["0:4:BOLD","1:3:ITALIC"],"case":"overlap-two","styles":["0:10:BOLD","5:5:ITALIC"],"start":4,"end":8,"account":"acct-a"}
-{"func":"styles_for_chunk","out":["0:5:BOLD"],"case":"malformed-skipped","styles":["bad","1:2","0:10:BOLD"],"start":0,"end":5,"account":"acct-a"}
-{"func":"styles_for_chunk","out":[],"case":"no-overlap","styles":["0:3:BOLD"],"start":100,"end":200,"account":"acct-a"}
-{"func":"styles_for_chunk","out":[],"case":"boundary-touching","styles":["0:5:BOLD"],"start":5,"end":9,"account":"acct-a"}
-{"func":"split_signal_message","out":[["hello",["0:5:BOLD"]]],"case":"short-single","text":"hello","styles":["0:5:BOLD"],"max_length":8000,"account":"acct-a"}
-{"func":"split_signal_message","out":[["abcde",[]]],"case":"boundary-exact-max","text":"abcde","styles":[],"max_length":5,"account":"acct-a"}
-{"func":"split_signal_message","out":[["0123456789 (1/3)",["0:10:MONOSPACE"]],["abcdefghij (2/3)",["0:10:MONOSPACE"]],["klmnopqrst (3/3)",["0:10:MONOSPACE"]]],"case":"three-chunks","text":"0123456789abcdefghijklmnopqrst","styles":["0:30:MONOSPACE"],"max_length":20,"account":"acct-a"}
-{"func":"split_signal_message","out":[["a (1/8)",["0:1:BOLD"]],["b (2/8)",["0:1:BOLD"]],["😀 (3/8)",["0:2:BOLD"]],["c (4/8)",[]],["d (5/8)",[]],["😀 (6/8)",[]],["e (7/8)",[]],["f (8/8)",[]]],"case":"astral-chunks","text":"ab😀cd😀ef","styles":["0:4:BOLD"],"max_length":5,"account":"acct-a"}
-{"func":"split_signal_message","out":[["",[]]],"case":"empty-text","text":"","styles":[],"max_length":8000,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[["42",1000]],"sent_cache":["42"]},"case":"basic","result":{"timestamp":42},"recent":{},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[["42",1000]],"sent_cache":["42"]},"case":"ttl-evicts","result":{"timestamp":42},"recent":{"10":100,"11":200},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[["2",950],["900",1000]],"sent_cache":["900"]},"case":"max-recent-evicts","result":{"timestamp":900},"recent":{"1":900,"2":950},"sent_cache":[],"now":1000,"ttl":300,"max_recent":2,"max_sent":500,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[["7",900]],"sent_cache":["7"]},"case":"no-timestamp-unchanged","result":{"results":[]},"recent":{"7":900},"sent_cache":["7"],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[],"sent_cache":[]},"case":"falsy-zero-timestamp","result":{"timestamp":0},"recent":{},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
-{"func":"track_sent_timestamp","out":{"recent":[["3",1000]],"sent_cache":["2","3"]},"case":"sent-cache-evicts","result":{"timestamp":3},"recent":{},"sent_cache":["1","2"],"now":1000,"ttl":300,"max_recent":512,"max_sent":2,"account":"acct-a"}
-{"func":"typing_skip_seconds","out":null,"case":"prior-none","prior_fails":0,"now":1000,"account":"acct-a"}
-{"func":"typing_skip_seconds","out":null,"case":"prior-one","prior_fails":1,"now":1000,"account":"acct-a"}
-{"func":"typing_skip_seconds","out":16,"case":"prior-two-threshold","prior_fails":2,"now":1000,"account":"acct-a"}
-{"func":"typing_skip_seconds","out":60,"case":"prior-three-capped","prior_fails":5,"now":1000,"account":"acct-a"}
-{"func":"extract_reaction_target","out":["acct-b",1700000000000],"case":"full-raw","raw_message":{"sender":"acct-b","timestamp_ms":1700000000000},"account":"acct-a"}
-{"func":"extract_reaction_target","out":null,"case":"missing-timestamp","raw_message":{"sender":"acct-b"},"account":"acct-a"}
-{"func":"extract_reaction_target","out":null,"case":"type-mismatch-string","raw_message":"acct-b","account":"acct-a"}
-{"func":"reaction_params","out":{"account":"acct-a","emoji":"X","targetAuthor":"acct-b","targetTimestamp":99,"groupId":"g1"},"case":"group-send","chat_id":"group:g1","emoji":"X","author":"acct-b","timestamp":99,"remove":false,"account":"acct-a"}
-{"func":"reaction_params","out":{"account":"acct-a","emoji":"","targetAuthor":"acct-b","targetTimestamp":99,"remove":true,"recipient":["acct-b"]},"case":"dm-remove","chat_id":"acct-b","emoji":"X","author":"acct-b","timestamp":99,"remove":true,"account":"acct-a"}
-{"func":"image_error_text","out":"boom","case":"download","reason":"download","detail":"boom","account":"acct-a"}
-{"func":"image_error_text","out":"Image file not found","case":"missing","reason":"missing","detail":null,"account":"acct-a"}
-{"func":"image_error_text","out":"Image too large (12345 bytes)","case":"oversize","reason":"oversize","detail":12345,"account":"acct-a"}
-{"func":"chat_info","out":{"name":"group:g1","type":"group","chat_id":"group:g1"},"case":"group","chat_id":"group:g1","contact":null,"account":"acct-a"}
-{"func":"chat_info","out":{"name":"Bob","type":"dm","chat_id":"acct-b"},"case":"dm-profile-name","chat_id":"acct-b","contact":{"profileName":"Bob"},"account":"acct-a"}
-{"func":"chat_info","out":{"name":"Alice","type":"dm","chat_id":"acct-b"},"case":"dm-name-wins","chat_id":"acct-b","contact":{"name":"Alice","profileName":"Bob"},"account":"acct-a"}
-{"func":"chat_info","out":{"name":"acct-b","type":"dm","chat_id":"acct-b"},"case":"dm-no-contact","chat_id":"acct-b","contact":null,"account":"acct-a"}
+{"func":"with_target","out":{"account":"acct-a","groupId":"g1"},"out":{"account":"acct-a","groupId":"g1"},"case":"group-chat","chat_id":"group:g1","account":"acct-a"}
+{"func":"with_target","out":{"account":"acct-a","recipient":["acct-b"]},"out":{"account":"acct-a","recipient":["acct-b"]},"case":"dm-chat","chat_id":"acct-b","account":"acct-a"}
+{"func":"with_target","out":{"account":"acct-a","recipient":[""]},"out":{"account":"acct-a","recipient":[""]},"case":"boundary-empty-chat","chat_id":"","account":"acct-a"}
+{"func":"with_target","out":{"error":"AttributeError"},"out":{"error":"AttributeError"},"case":"type-mismatch-int","chat_id":5,"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":true,"error":null},"out":{"success":true,"error":null},"case":"success","result":{"results":[{"type":"SUCCESS","success":true}]},"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":false,"error":"RATE_LIMIT_FAILURE"},"out":{"success":false,"error":"RATE_LIMIT_FAILURE"},"case":"rate-limit-type","result":{"results":[{"type":"RATE_LIMIT_FAILURE"}]},"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":false,"error":"Network failure"},"out":{"success":false,"error":"Network failure"},"case":"success-false-with-failure","result":{"results":[{"success":false,"failure":"Network failure"}]},"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":false,"error":"Recipient delivery failed"},"out":{"success":false,"error":"Recipient delivery failed"},"case":"success-false-default-text","result":{"results":[{"success":false}]},"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":true,"error":null},"out":{"success":true,"error":null},"case":"no-results-dict","result":{"timestamp":7},"account":"acct-a"}
+{"func":"validate_send_result","out":{"success":true,"error":null},"out":{"success":true,"error":null},"case":"type-mismatch-string","result":"ok","account":"acct-a"}
+{"func":"utf16_offsets","out":[0,1,2,3],"out":[0,1,2,3],"case":"ascii","text":"abc","account":"acct-a"}
+{"func":"utf16_offsets","out":[0,1,3,4],"out":[0,1,3,4],"case":"astral","text":"a😀b","account":"acct-a"}
+{"func":"utf16_offsets","out":[0],"out":[0],"case":"boundary-empty","text":"","account":"acct-a"}
+{"func":"utf16_offsets","out":{"error":"TypeError"},"out":{"error":"TypeError"},"case":"type-mismatch-int","text":5,"account":"acct-a"}
+{"func":"styles_for_chunk","out":["0:4:BOLD","1:3:ITALIC"],"out":["0:4:BOLD","1:3:ITALIC"],"case":"overlap-two","styles":["0:10:BOLD","5:5:ITALIC"],"start":4,"end":8,"account":"acct-a"}
+{"func":"styles_for_chunk","out":["0:5:BOLD"],"out":["0:5:BOLD"],"case":"malformed-skipped","styles":["bad","1:2","0:10:BOLD"],"start":0,"end":5,"account":"acct-a"}
+{"func":"styles_for_chunk","out":[],"out":[],"case":"no-overlap","styles":["0:3:BOLD"],"start":100,"end":200,"account":"acct-a"}
+{"func":"styles_for_chunk","out":[],"out":[],"case":"boundary-touching","styles":["0:5:BOLD"],"start":5,"end":9,"account":"acct-a"}
+{"func":"split_signal_message","out":[["hello",["0:5:BOLD"]]],"out":[["hello",["0:5:BOLD"]]],"case":"short-single","text":"hello","styles":["0:5:BOLD"],"max_length":8000,"account":"acct-a"}
+{"func":"split_signal_message","out":[["abcde",[]]],"out":[["abcde",[]]],"case":"boundary-exact-max","text":"abcde","styles":[],"max_length":5,"account":"acct-a"}
+{"func":"split_signal_message","out":[["0123456789 (1/3)",["0:10:MONOSPACE"]],["abcdefghij (2/3)",["0:10:MONOSPACE"]],["klmnopqrst (3/3)",["0:10:MONOSPACE"]]],"out":[["0123456789 (1/3)",["0:10:MONOSPACE"]],["abcdefghij (2/3)",["0:10:MONOSPACE"]],["klmnopqrst (3/3)",["0:10:MONOSPACE"]]],"case":"three-chunks","text":"0123456789abcdefghijklmnopqrst","styles":["0:30:MONOSPACE"],"max_length":20,"account":"acct-a"}
+{"func":"split_signal_message","out":[["a (1/8)",["0:1:BOLD"]],["b (2/8)",["0:1:BOLD"]],["😀 (3/8)",["0:2:BOLD"]],["c (4/8)",[]],["d (5/8)",[]],["😀 (6/8)",[]],["e (7/8)",[]],["f (8/8)",[]]],"out":[["a (1/8)",["0:1:BOLD"]],["b (2/8)",["0:1:BOLD"]],["😀 (3/8)",["0:2:BOLD"]],["c (4/8)",[]],["d (5/8)",[]],["😀 (6/8)",[]],["e (7/8)",[]],["f (8/8)",[]]],"case":"astral-chunks","text":"ab😀cd😀ef","styles":["0:4:BOLD"],"max_length":5,"account":"acct-a"}
+{"func":"split_signal_message","out":[["",[]]],"out":[["",[]]],"case":"empty-text","text":"","styles":[],"max_length":8000,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[["42",1000]],"sent_cache":["42"]},"out":{"recent":[["42",1000]],"sent_cache":["42"]},"case":"basic","result":{"timestamp":42},"recent":{},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[["42",1000]],"sent_cache":["42"]},"out":{"recent":[["42",1000]],"sent_cache":["42"]},"case":"ttl-evicts","result":{"timestamp":42},"recent":{"10":100,"11":200},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[["2",950],["900",1000]],"sent_cache":["900"]},"out":{"recent":[["2",950],["900",1000]],"sent_cache":["900"]},"case":"max-recent-evicts","result":{"timestamp":900},"recent":{"1":900,"2":950},"sent_cache":[],"now":1000,"ttl":300,"max_recent":2,"max_sent":500,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[["7",900]],"sent_cache":["7"]},"out":{"recent":[["7",900]],"sent_cache":["7"]},"case":"no-timestamp-unchanged","result":{"results":[]},"recent":{"7":900},"sent_cache":["7"],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[],"sent_cache":[]},"out":{"recent":[],"sent_cache":[]},"case":"falsy-zero-timestamp","result":{"timestamp":0},"recent":{},"sent_cache":[],"now":1000,"ttl":300,"max_recent":512,"max_sent":500,"account":"acct-a"}
+{"func":"track_sent_timestamp","out":{"recent":[["3",1000]],"sent_cache":["2","3"]},"out":{"recent":[["3",1000]],"sent_cache":["2","3"]},"case":"sent-cache-evicts","result":{"timestamp":3},"recent":{},"sent_cache":["1","2"],"now":1000,"ttl":300,"max_recent":512,"max_sent":2,"account":"acct-a"}
+{"func":"typing_skip_seconds","out":null,"out":null,"case":"prior-none","prior_fails":0,"now":1000,"account":"acct-a"}
+{"func":"typing_skip_seconds","out":null,"out":null,"case":"prior-one","prior_fails":1,"now":1000,"account":"acct-a"}
+{"func":"typing_skip_seconds","out":16,"out":16,"case":"prior-two-threshold","prior_fails":2,"now":1000,"account":"acct-a"}
+{"func":"typing_skip_seconds","out":60,"out":60,"case":"prior-three-capped","prior_fails":5,"now":1000,"account":"acct-a"}
+{"func":"extract_reaction_target","out":["acct-b",1700000000000],"out":["acct-b",1700000000000],"case":"full-raw","raw_message":{"sender":"acct-b","timestamp_ms":1700000000000},"account":"acct-a"}
+{"func":"extract_reaction_target","out":null,"out":null,"case":"missing-timestamp","raw_message":{"sender":"acct-b"},"account":"acct-a"}
+{"func":"extract_reaction_target","out":null,"out":null,"case":"type-mismatch-string","raw_message":"acct-b","account":"acct-a"}
+{"func":"reaction_params","out":{"account":"acct-a","emoji":"X","targetAuthor":"acct-b","targetTimestamp":99,"groupId":"g1"},"out":{"account":"acct-a","emoji":"X","targetAuthor":"acct-b","targetTimestamp":99,"groupId":"g1"},"case":"group-send","chat_id":"group:g1","emoji":"X","author":"acct-b","timestamp":99,"remove":false,"account":"acct-a"}
+{"func":"reaction_params","out":{"account":"acct-a","emoji":"","targetAuthor":"acct-b","targetTimestamp":99,"remove":true,"recipient":["acct-b"]},"out":{"account":"acct-a","emoji":"","targetAuthor":"acct-b","targetTimestamp":99,"remove":true,"recipient":["acct-b"]},"case":"dm-remove","chat_id":"acct-b","emoji":"X","author":"acct-b","timestamp":99,"remove":true,"account":"acct-a"}
+{"func":"image_error_text","out":"boom","out":"boom","case":"download","reason":"download","detail":"boom","account":"acct-a"}
+{"func":"image_error_text","out":"Image file not found","out":"Image file not found","case":"missing","reason":"missing","detail":null,"account":"acct-a"}
+{"func":"image_error_text","out":"Image too large (12345 bytes)","out":"Image too large (12345 bytes)","case":"oversize","reason":"oversize","detail":12345,"account":"acct-a"}
+{"func":"chat_info","out":{"name":"group:g1","type":"group","chat_id":"group:g1"},"out":{"name":"group:g1","type":"group","chat_id":"group:g1"},"case":"group","chat_id":"group:g1","contact":null,"account":"acct-a"}
+{"func":"chat_info","out":{"name":"Bob","type":"dm","chat_id":"acct-b"},"out":{"name":"Bob","type":"dm","chat_id":"acct-b"},"case":"dm-profile-name","chat_id":"acct-b","contact":{"profileName":"Bob"},"account":"acct-a"}
+{"func":"chat_info","out":{"name":"Alice","type":"dm","chat_id":"acct-b"},"out":{"name":"Alice","type":"dm","chat_id":"acct-b"},"case":"dm-name-wins","chat_id":"acct-b","contact":{"name":"Alice","profileName":"Bob"},"account":"acct-a"}
+{"func":"chat_info","out":{"name":"acct-b","type":"dm","chat_id":"acct-b"},"out":{"name":"acct-b","type":"dm","chat_id":"acct-b"},"case":"dm-no-contact","chat_id":"acct-b","contact":null,"account":"acct-a"}

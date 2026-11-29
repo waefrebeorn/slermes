@@ -1,80 +1,80 @@
-{"func":"mention_pattern_texts","out":["(?<![\\w@])@?hermes\\s+agent\\b[,:\\-]?","(?<![\\w@])@?hermes\\b[,:\\-]?"],"case":"null-defaults","raw":null}
-{"func":"mention_pattern_texts","out":["custom","other thing"],"case":"csv","raw":"custom, other thing"}
-{"func":"mention_pattern_texts","out":["a","b","c"],"case":"newline-and-comma","raw":"a, b\nc"}
-{"func":"mention_pattern_texts","out":["x y","z"],"case":"json-list-string","raw":"[\"x y\", \"z\"]"}
-{"func":"mention_pattern_texts","out":["one","two"],"case":"list-input","raw":["one"," two "]}
-{"func":"mention_pattern_texts","out":["keep"],"case":"list-blanks","raw":["","  ","keep"]}
-{"func":"mention_pattern_texts","out":[],"case":"empty-string","raw":""}
-{"func":"mention_pattern_texts","out":["1"],"case":"scalar-number","raw":1}
-{"func":"mention_match","out":true,"case":"default-agent","text":"@hermes agent hi"}
-{"func":"mention_match","out":true,"case":"default-agent-case","text":"@Hermes Agent, hi"}
-{"func":"mention_match","out":true,"case":"default-bare","text":"hermes: hi"}
-{"func":"mention_match","out":false,"case":"no-space","text":"hermesagent hi"}
-{"func":"mention_match","out":false,"case":"preceded-by-word","text":"myhermes agent"}
-{"func":"mention_match","out":true,"case":"bang","text":"hey @hermes!"}
-{"func":"mention_match","out":false,"case":"empty","text":""}
-{"func":"mention_match","out":true,"case":"upper","text":"HEY HERMES AGENT"}
-{"func":"mention_match","out":true,"case":"custom-literal","text":"say hey hermes now","patterns":["hey hermes"]}
-{"func":"mention_match","out":false,"case":"empty-pattern-list","text":"@hermes agent hi","patterns":[]}
-{"func":"clean_mention_text","out":"hi there","case":"leading-agent","text":"\t@Hermes Agent, hi there"}
-{"func":"clean_mention_text","out":"hi","case":"leading-bare","text":"@hermes hi"}
-{"func":"clean_mention_text","out":"  @hermes   ","case":"only-mention","text":"  @hermes   "}
-{"func":"clean_mention_text","out":"no mention here","case":"none","text":"no mention here"}
-{"func":"clean_mention_text","out":"do it","case":"colon-dash","text":"@hermes: - do it"}
-{"func":"clean_mention_text","out":"","case":"empty","text":""}
-{"func":"clean_mention_text","out":"writes hermes agent code","case":"later-word-untouched","text":"hermes agent writes hermes agent code"}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":true},"case":"group-voice-gated","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"dm","space_id":"s1","space_type":"dm","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"text-only","space_id":"s1","space_type":"group","content":{"type":"text","text":"hi"},"require_mention":true,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"no-require-mention","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":false,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"gate-off","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":false}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":true},"case":"group-envelope-beside","space_id":"s1","space_type":"group","content":{"type":"group","items":[{"content":{"type":"text","text":"x"}},{"content":{"type":"attachment","name":"v.caf"}}]},"require_mention":true,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"","transcribes":true},"case":"missing-id","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
-{"func":"require_mention_flag","out":true,"case":"bool-true","value":true}
-{"func":"require_mention_flag","out":true,"case":"yes","value":"yes"}
-{"func":"require_mention_flag","out":false,"case":"value-beats-env","value":false,"env":"true"}
-{"func":"require_mention_flag","out":true,"case":"env-on","value":null,"env":"ON"}
-{"func":"require_mention_flag","out":false,"case":"both-null","value":null,"env":null}
-{"func":"require_mention_flag","out":true,"case":"padded-true","value":"  TRUE  "}
-{"func":"require_mention_flag","out":true,"case":"number-one","value":1}
-{"func":"markdown_enabled","out":true,"case":"default","value":null}
-{"func":"markdown_enabled","out":false,"case":"false","value":"false"}
-{"func":"markdown_enabled","out":false,"case":"padded-no","value":" NO "}
-{"func":"markdown_enabled","out":true,"case":"true","value":"true"}
-{"func":"markdown_enabled","out":true,"case":"empty","value":""}
-{"func":"reactions_enabled","out":false,"case":"default","value":null}
-{"func":"reactions_enabled","out":true,"case":"true","value":"true"}
-{"func":"reactions_enabled","out":true,"case":"on","value":"on"}
-{"func":"reactions_enabled","out":true,"case":"one","value":"1"}
-{"func":"reactions_enabled","out":false,"case":"no","value":"no"}
-{"func":"autostart_enabled","out":true,"case":"default","value":null}
-{"func":"autostart_enabled","out":false,"case":"false","value":"false"}
-{"func":"autostart_enabled","out":true,"case":"padded-false-truthy","value":" false "}
-{"func":"autostart_enabled","out":false,"case":"zero","value":"0"}
-{"func":"autostart_enabled","out":false,"case":"no","value":"no"}
-{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"case":"within-window","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1010}
-{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":true},"case":"expired","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1031}
-{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"case":"exactly-30","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1030}
-{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"case":"no-chat","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1001}
-{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"case":"not-preview","chat_id":"s1","content":{"type":"text","text":"hi"},"last":1000,"now":1001}
-{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"case":"no-last","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"now":1001}
-{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"case":"group-all-previews","chat_id":"any;-;+15551234567","content":{"type":"group","items":[{"content":{"type":"attachment","name":"a.pluginpayloadattachment"}}]},"last":1000,"now":1005}
-{"func":"record_recent_richlink","out":{"recorded":true,"key":"+15551234567"},"case":"url","chat_id":"any;-;+15551234567","text":" https://e.com/x ","now":42}
-{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"case":"prose","chat_id":"s1","text":"go to https://e.com/x","now":42}
-{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"case":"no-chat","text":"https://e.com/x","now":42}
-{"func":"mention_match","out":true,"case":"comma-not-space","text":"@hermes, agent here"}
-{"func":"clean_mention_text","out":"agent x","case":"dash-continuation","text":"@hermes-agent x"}
-{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"case":"non-normalized-key","chat_id":"space-9","content":{"type":"attachment","id":"z.pluginpayloadattachment"},"last":1000,"now":1001}
-{"func":"mention_pattern_texts","out":["1","True","real"],"case":"list-with-nonstrings","raw":[1,true," real "]}
-{"func":"mention_match","out":false,"case":"explicit-default-shape","text":"ping @hermes now","patterns":["(?<![\\w@])@?hermes\b[,:\\-]?"]}
-{"func":"mention_match","out":true,"case":"literal-anchored-no-hit","text":"@hermes hi","patterns":["hermes"]}
-{"func":"clean_mention_text","out":"hi","case":"literal-pattern-strip","text":"hermes hi","patterns":["hermes"]}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"null-content","space_id":"s1","space_type":"group","content":null,"require_mention":true,"voice_gate_enabled":true}
-{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"case":"upper-group-token","space_id":"s1","space_type":"GROUP","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
-{"func":"require_mention_flag","out":false,"case":"number-two","value":2}
-{"func":"require_mention_flag","out":true,"case":"padded-yes","value":" yes\t"}
-{"func":"markdown_enabled","out":false,"case":"zero-string","value":"0"}
-{"func":"reactions_enabled","out":false,"case":"off-string","value":"OFF"}
-{"func":"autostart_enabled","out":false,"case":"upper-false","value":"FALSE"}
-{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"case":"empty-text","chat_id":"s1","text":"","now":7}
-{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"case":"group-exactly-30","chat_id":"any;-;+15551234567","content":{"type":"group","items":[{"content":{"type":"attachment","name":"a.pluginpayloadattachment"}}]},"last":1000,"now":1030}
+{"func":"mention_pattern_texts","out":["(?<![\\w@])@?hermes\\s+agent\\b[,:\\-]?","(?<![\\w@])@?hermes\\b[,:\\-]?"],"out":["(?<![\\w@])@?hermes\\s+agent\\b[,:\\-]?","(?<![\\w@])@?hermes\\b[,:\\-]?"],"case":"null-defaults","raw":null}
+{"func":"mention_pattern_texts","out":["custom","other thing"],"out":["custom","other thing"],"case":"csv","raw":"custom, other thing"}
+{"func":"mention_pattern_texts","out":["a","b","c"],"out":["a","b","c"],"case":"newline-and-comma","raw":"a, b\nc"}
+{"func":"mention_pattern_texts","out":["x y","z"],"out":["x y","z"],"case":"json-list-string","raw":"[\"x y\", \"z\"]"}
+{"func":"mention_pattern_texts","out":["one","two"],"out":["one","two"],"case":"list-input","raw":["one"," two "]}
+{"func":"mention_pattern_texts","out":["keep"],"out":["keep"],"case":"list-blanks","raw":["","  ","keep"]}
+{"func":"mention_pattern_texts","out":[],"out":[],"case":"empty-string","raw":""}
+{"func":"mention_pattern_texts","out":["1"],"out":["1"],"case":"scalar-number","raw":1}
+{"func":"mention_match","out":true,"out":true,"case":"default-agent","text":"@hermes agent hi"}
+{"func":"mention_match","out":true,"out":true,"case":"default-agent-case","text":"@Hermes Agent, hi"}
+{"func":"mention_match","out":true,"out":true,"case":"default-bare","text":"hermes: hi"}
+{"func":"mention_match","out":false,"out":false,"case":"no-space","text":"hermesagent hi"}
+{"func":"mention_match","out":false,"out":false,"case":"preceded-by-word","text":"myhermes agent"}
+{"func":"mention_match","out":true,"out":true,"case":"bang","text":"hey @hermes!"}
+{"func":"mention_match","out":false,"out":false,"case":"empty","text":""}
+{"func":"mention_match","out":true,"out":true,"case":"upper","text":"HEY HERMES AGENT"}
+{"func":"mention_match","out":true,"out":true,"case":"custom-literal","text":"say hey hermes now","patterns":["hey hermes"]}
+{"func":"mention_match","out":false,"out":false,"case":"empty-pattern-list","text":"@hermes agent hi","patterns":[]}
+{"func":"clean_mention_text","out":"hi there","out":"hi there","case":"leading-agent","text":"\t@Hermes Agent, hi there"}
+{"func":"clean_mention_text","out":"hi","out":"hi","case":"leading-bare","text":"@hermes hi"}
+{"func":"clean_mention_text","out":"  @hermes   ","out":"  @hermes   ","case":"only-mention","text":"  @hermes   "}
+{"func":"clean_mention_text","out":"no mention here","out":"no mention here","case":"none","text":"no mention here"}
+{"func":"clean_mention_text","out":"do it","out":"do it","case":"colon-dash","text":"@hermes: - do it"}
+{"func":"clean_mention_text","out":"","out":"","case":"empty","text":""}
+{"func":"clean_mention_text","out":"writes hermes agent code","out":"writes hermes agent code","case":"later-word-untouched","text":"hermes agent writes hermes agent code"}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":true},"out":{"chat":"s1","transcribes":true},"case":"group-voice-gated","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"dm","space_id":"s1","space_type":"dm","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"text-only","space_id":"s1","space_type":"group","content":{"type":"text","text":"hi"},"require_mention":true,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"no-require-mention","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":false,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"gate-off","space_id":"s1","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":false}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":true},"out":{"chat":"s1","transcribes":true},"case":"group-envelope-beside","space_id":"s1","space_type":"group","content":{"type":"group","items":[{"content":{"type":"text","text":"x"}},{"content":{"type":"attachment","name":"v.caf"}}]},"require_mention":true,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"","transcribes":true},"out":{"chat":"","transcribes":true},"case":"missing-id","space_type":"group","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
+{"func":"require_mention_flag","out":true,"out":true,"case":"bool-true","value":true}
+{"func":"require_mention_flag","out":true,"out":true,"case":"yes","value":"yes"}
+{"func":"require_mention_flag","out":false,"out":false,"case":"value-beats-env","value":false,"env":"true"}
+{"func":"require_mention_flag","out":true,"out":true,"case":"env-on","value":null,"env":"ON"}
+{"func":"require_mention_flag","out":false,"out":false,"case":"both-null","value":null,"env":null}
+{"func":"require_mention_flag","out":true,"out":true,"case":"padded-true","value":"  TRUE  "}
+{"func":"require_mention_flag","out":true,"out":true,"case":"number-one","value":1}
+{"func":"markdown_enabled","out":true,"out":true,"case":"default","value":null}
+{"func":"markdown_enabled","out":false,"out":false,"case":"false","value":"false"}
+{"func":"markdown_enabled","out":false,"out":false,"case":"padded-no","value":" NO "}
+{"func":"markdown_enabled","out":true,"out":true,"case":"true","value":"true"}
+{"func":"markdown_enabled","out":true,"out":true,"case":"empty","value":""}
+{"func":"reactions_enabled","out":false,"out":false,"case":"default","value":null}
+{"func":"reactions_enabled","out":true,"out":true,"case":"true","value":"true"}
+{"func":"reactions_enabled","out":true,"out":true,"case":"on","value":"on"}
+{"func":"reactions_enabled","out":true,"out":true,"case":"one","value":"1"}
+{"func":"reactions_enabled","out":false,"out":false,"case":"no","value":"no"}
+{"func":"autostart_enabled","out":true,"out":true,"case":"default","value":null}
+{"func":"autostart_enabled","out":false,"out":false,"case":"false","value":"false"}
+{"func":"autostart_enabled","out":true,"out":true,"case":"padded-false-truthy","value":" false "}
+{"func":"autostart_enabled","out":false,"out":false,"case":"zero","value":"0"}
+{"func":"autostart_enabled","out":false,"out":false,"case":"no","value":"no"}
+{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"out":{"hit":true,"popped":false},"case":"within-window","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1010}
+{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":true},"out":{"hit":false,"popped":true},"case":"expired","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1031}
+{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"out":{"hit":true,"popped":false},"case":"exactly-30","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1030}
+{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"out":{"hit":false,"popped":false},"case":"no-chat","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"last":1000,"now":1001}
+{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"out":{"hit":false,"popped":false},"case":"not-preview","chat_id":"s1","content":{"type":"text","text":"hi"},"last":1000,"now":1001}
+{"func":"is_recent_richlink_preview","out":{"hit":false,"popped":false},"out":{"hit":false,"popped":false},"case":"no-last","chat_id":"s1","content":{"type":"attachment","name":"c.pluginpayloadattachment"},"now":1001}
+{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"out":{"hit":true,"popped":false},"case":"group-all-previews","chat_id":"any;-;+15551234567","content":{"type":"group","items":[{"content":{"type":"attachment","name":"a.pluginpayloadattachment"}}]},"last":1000,"now":1005}
+{"func":"record_recent_richlink","out":{"recorded":true,"key":"+15551234567"},"out":{"recorded":true,"key":"+15551234567"},"case":"url","chat_id":"any;-;+15551234567","text":" https://e.com/x ","now":42}
+{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"out":{"recorded":false,"key":null},"case":"prose","chat_id":"s1","text":"go to https://e.com/x","now":42}
+{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"out":{"recorded":false,"key":null},"case":"no-chat","text":"https://e.com/x","now":42}
+{"func":"mention_match","out":true,"out":true,"case":"comma-not-space","text":"@hermes, agent here"}
+{"func":"clean_mention_text","out":"agent x","out":"agent x","case":"dash-continuation","text":"@hermes-agent x"}
+{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"out":{"hit":true,"popped":false},"case":"non-normalized-key","chat_id":"space-9","content":{"type":"attachment","id":"z.pluginpayloadattachment"},"last":1000,"now":1001}
+{"func":"mention_pattern_texts","out":["1","True","real"],"out":["1","True","real"],"case":"list-with-nonstrings","raw":[1,true," real "]}
+{"func":"mention_match","out":false,"out":false,"case":"explicit-default-shape","text":"ping @hermes now","patterns":["(?<![\\w@])@?hermes\b[,:\\-]?"]}
+{"func":"mention_match","out":true,"out":true,"case":"literal-anchored-no-hit","text":"@hermes hi","patterns":["hermes"]}
+{"func":"clean_mention_text","out":"hi","out":"hi","case":"literal-pattern-strip","text":"hermes hi","patterns":["hermes"]}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"null-content","space_id":"s1","space_type":"group","content":null,"require_mention":true,"voice_gate_enabled":true}
+{"func":"gate_stt_chat","out":{"chat":"s1","transcribes":false},"out":{"chat":"s1","transcribes":false},"case":"upper-group-token","space_id":"s1","space_type":"GROUP","content":{"type":"voice"},"require_mention":true,"voice_gate_enabled":true}
+{"func":"require_mention_flag","out":false,"out":false,"case":"number-two","value":2}
+{"func":"require_mention_flag","out":true,"out":true,"case":"padded-yes","value":" yes\t"}
+{"func":"markdown_enabled","out":false,"out":false,"case":"zero-string","value":"0"}
+{"func":"reactions_enabled","out":false,"out":false,"case":"off-string","value":"OFF"}
+{"func":"autostart_enabled","out":false,"out":false,"case":"upper-false","value":"FALSE"}
+{"func":"record_recent_richlink","out":{"recorded":false,"key":null},"out":{"recorded":false,"key":null},"case":"empty-text","chat_id":"s1","text":"","now":7}
+{"func":"is_recent_richlink_preview","out":{"hit":true,"popped":false},"out":{"hit":true,"popped":false},"case":"group-exactly-30","chat_id":"any;-;+15551234567","content":{"type":"group","items":[{"content":{"type":"attachment","name":"a.pluginpayloadattachment"}}]},"last":1000,"now":1030}

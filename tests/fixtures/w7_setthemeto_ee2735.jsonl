@@ -1,20 +1,20 @@
-{"case":"acc_valid_swatch","func":"accent_error","accent":"mono"}
-{"case":"acc_valid_theme","func":"accent_error","accent":"theme"}
-{"case":"acc_valid_hex","func":"accent_error","accent":"#A1b2C3"}
-{"case":"acc_bad","func":"accent_error","accent":"bogus"}
-{"case":"acc_empty","func":"accent_error","accent":""}
-{"case":"acc_quote","func":"accent_error","accent":"it's bad"}
-{"case":"acc_short_hex","func":"accent_error","accent":"#abc"}
-{"case":"st_no_callback","func":"set_theme","accent":"green","callback":false}
-{"case":"st_no_values","func":"set_theme","callback":true}
-{"case":"st_accent","func":"set_theme","accent":"cyan","callback":true}
-{"case":"st_mode","func":"set_theme","mode":"dark","callback":true}
-{"case":"st_mode_bad","func":"set_theme","mode":"dim","callback":true}
-{"case":"st_accent_bad","func":"set_theme","accent":"chartreuse","callback":true}
-{"case":"st_layout","func":"set_theme","layout":"terminal-deck","callback":true}
-{"case":"st_picker_ok","func":"set_theme","picker":"accent","callback":true}
-{"case":"st_picker_bad","func":"set_theme","picker":"colour","callback":true}
-{"case":"st_picker_with_values","func":"set_theme","picker":"layout","accent":"red","callback":true}
-{"case":"st_trim","func":"set_theme","accent":"  violet\t","callback":true}
-{"case":"st_all","func":"set_theme","accent":"theme","mode":"light","layout":"quad","callback":true}
-{"case":"st_non_str_mode","func":"set_theme","mode":42,"callback":true}
+{"func":"accent_error","out":null,"case":"acc_valid_swatch","accent":"mono"}
+{"func":"accent_error","out":null,"case":"acc_valid_theme","accent":"theme"}
+{"func":"accent_error","out":null,"case":"acc_valid_hex","accent":"#A1b2C3"}
+{"func":"accent_error","out":{"success":false,"error":"Unknown accent 'bogus': use a swatch id, 'theme' or #rrggbb.","available":["mono","green","cyan","nous","violet","pink","red","orange","theme"]},"case":"acc_bad","accent":"bogus"}
+{"func":"accent_error","out":{"success":false,"error":"Unknown accent '': use a swatch id, 'theme' or #rrggbb.","available":["mono","green","cyan","nous","violet","pink","red","orange","theme"]},"case":"acc_empty","accent":""}
+{"func":"accent_error","out":{"success":false,"error":"Unknown accent \"it's bad\": use a swatch id, 'theme' or #rrggbb.","available":["mono","green","cyan","nous","violet","pink","red","orange","theme"]},"case":"acc_quote","accent":"it's bad"}
+{"func":"accent_error","out":{"success":false,"error":"Unknown accent '#abc': use a swatch id, 'theme' or #rrggbb.","available":["mono","green","cyan","nous","violet","pink","red","orange","theme"]},"case":"acc_short_hex","accent":"#abc"}
+{"func":"set_theme","out":{"error":"set_theme is only available in the Hermes desktop app."},"case":"st_no_callback","accent":"green","callback":false}
+{"func":"set_theme","out":{"error":"Pass at least one of accent, mode or layout, or picker to let the user choose."},"case":"st_no_values","callback":true}
+{"func":"set_theme","out":{"accepted":{"accent":"cyan"}},"case":"st_accent","accent":"cyan","callback":true}
+{"func":"set_theme","out":{"accepted":{"mode":"dark"}},"case":"st_mode","mode":"dark","callback":true}
+{"func":"set_theme","out":{"success":false,"error":"Unknown mode 'dim'.","available":["light","dark","system"]},"case":"st_mode_bad","mode":"dim","callback":true}
+{"func":"set_theme","out":{"success":false,"error":"Unknown accent 'chartreuse': use a swatch id, 'theme' or #rrggbb.","available":["mono","green","cyan","nous","violet","pink","red","orange","theme"]},"case":"st_accent_bad","accent":"chartreuse","callback":true}
+{"func":"set_theme","out":{"accepted":{"layout":"terminal-deck"}},"case":"st_layout","layout":"terminal-deck","callback":true}
+{"func":"set_theme","out":{"accepted":{"picker":"accent"}},"case":"st_picker_ok","picker":"accent","callback":true}
+{"func":"set_theme","out":{"error":"picker must be one of: accent, layout."},"case":"st_picker_bad","picker":"colour","callback":true}
+{"func":"set_theme","out":{"error":"picker shows a card for the user to choose; pass picker alone, without values."},"case":"st_picker_with_values","picker":"layout","accent":"red","callback":true}
+{"func":"set_theme","out":{"accepted":{"accent":"violet"}},"case":"st_trim","accent":"  violet\t","callback":true}
+{"func":"set_theme","out":{"accepted":{"accent":"theme","mode":"light","layout":"quad"}},"case":"st_all","accent":"theme","mode":"light","layout":"quad","callback":true}
+{"func":"set_theme","out":{"error":"Pass at least one of accent, mode or layout, or picker to let the user choose."},"case":"st_non_str_mode","mode":42,"callback":true}
