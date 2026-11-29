@@ -122,6 +122,10 @@ def check(area, max_fields):
         container, prefix = {"out": rec["out"]}, ()
     elif isinstance(rec.get("out"), (dict, list)):
         container, prefix = rec["out"], ("out",)
+    elif "ok" in rec:
+        # {"page":..,"ok":1,"err":""} -- the validate_page schema.
+        container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
+        prefix = ()
     elif "ret" in rec or "trace" in rec:
         container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
         prefix = ()
