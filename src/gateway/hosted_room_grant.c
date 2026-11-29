@@ -68,3 +68,22 @@ long hrp_b64decode(const char *value, unsigned char *out, size_t cap) {
     }
     return (long)o;
 }
+
+/* hrp_is_digest -- port of gateway/hosted_room_peer.py:_digest's validation (_DIGEST_RE = ^[0-9a-f]{64}$).
+ *
+ * Lowercase hex only and exactly 64 characters: "ABCD..." and 63/65 characters are all rejected, and so is
+ * anything with a trailing newline (Python uses fullmatch, so the whole string must be the digest -- a "$" that
+ * also accepted a trailing newline would let a copied line slip through with its terminator).
+ */
+#include <string.h>
+
+int hrp_is_digest(const char *value) {
+    if (!value) return 0;
+    size_t n = strlen(value);
+    if (n != 64) return 0;
+    for (size_t i = 0; i < n; i++) {
+        char c = value[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return 0;
+    }
+    return 1;
+}

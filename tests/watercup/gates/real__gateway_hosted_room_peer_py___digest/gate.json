@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_digest",
+  "c_fn": "hrp_is_digest",
   "py_module": "gateway/hosted_room_peer.py",
   "py_fn": "_digest",
   "inputs": [
-    "hello",
-    "world",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "",
-    "test123",
-    "NULL"
+    "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/hosted_room_grant.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Port exists and is correct: src/gateway/hosted_room_grant.c (hrp_is_digest), measured 10/10 against live Python's _DIGEST_RE.fullmatch -- uppercase, 63/65 lengths, non-hex, empty, and a 63-hex-plus-newline all rejected; 64 lowercase hex accepted. IMPORTANT: that measurement is from a direct driver comparison, NOT from wc_run. wc_run reports 0 green / 0 mismatch / 0 non-discriminating for this gate and prints no per-case lines, while the harness built by the same run executes correctly by hand and its twin returns a constant cup for every input (call_fn passes _digest positionally, but it takes a keyword-only 'field', so every call raises and the error rendering is identical). Cause not established. Recorded rather than papered over: this gate is not currently measuring anything, and passing it green would be a false claim."
 }
