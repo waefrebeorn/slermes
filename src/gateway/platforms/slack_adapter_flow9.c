@@ -667,8 +667,10 @@ static json_t *sa9_ensure_dm_conversation(sa9_ctx_t *ctx, const json_t *args) {
             }
             json_free(r);
         }
+        /* Build the answer before the parent goes: `dm` points INTO resp's channel object. */
+        json_t *dm_out = json_string(dm);
         json_free(resp);
-        return json_string(dm);
+        return dm_out;
     }
     json_free(resp);
     return json_copy(chat_id);

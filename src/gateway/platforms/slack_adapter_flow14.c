@@ -1153,8 +1153,10 @@ static json_t *sa14_se_full(sa14_ctx_t *ctx, json_t *r) {
     json_t *na = sa14_o(); sa14_ss(na, "error", msg);
     json_t *nr = sa14_call(ctx, "request_never_left", na); json_free(na);
     if (sa14_is_raise(nr)) { json_free(dr); json_free(r); return nr; }
-    bool nothing = sa14_truthy(nr); json_free(nr); json_free(dr); json_free(r);
+    bool nothing = sa14_truthy(nr); json_free(nr);
+    /* Format BEFORE the frees: `shown` can point INTO dr (describe_proxy_error's text). */
     char *err = sa14_fmt_str("Slack send failed: ", shown, "", "", "");
+    json_free(dr); json_free(r);
     json_t *out = sa14_send_error(ctx, err ? err : "", nothing); free(err);
     return out;
 }
@@ -1167,8 +1169,8 @@ static json_t *sa14_se_simple(sa14_ctx_t *ctx, json_t *r, const json_t *proxy) {
     if (sa14_is_raise(dr)) { json_free(r); return dr; }
     const char *desc = (dr && dr->type == JSON_STRING) ? sa14_s(dr, "") : NULL;
     const char *shown = (desc && desc[0]) ? desc : msg;
+    char *err = sa14_fmt_str("Slack send failed: ", shown, "", "", "");   /* `shown` may point INTO dr */
     json_free(dr); json_free(r);
-    char *err = sa14_fmt_str("Slack send failed: ", shown, "", "", "");
     json_t *out = sa14_send_error(ctx, err ? err : "", false); free(err);
     return out;
 }
@@ -1339,6 +1341,7 @@ static json_t *sa14_standalone_send(sa14_ctx_t *ctx, const json_t *args) {
     sa14_sc(pa, "unfurl_kwargs", unfurl); sa14_sc(pa, "thread_id", thread);
     json_t *payload = sa14_call(ctx, "standalone_post_kwargs", pa); json_free(pa);
     if (sa14_is_raise(payload)) { json_t *h = sa14_se_full(ctx, payload); free(chatbuf); json_free(formatted); json_free(formatted_caption); json_free(unfurl); json_free(pk); json_free(sess); return h; }
+    char *last_error_owned = NULL;    /* owns the text: the seam result it comes from is freed each iteration */
     const char *last_error = "unknown";
     json_t *result = NULL;
     for (size_t i = 0; i < json_len(tokens); i++) {
@@ -1354,14 +1357,16 @@ static json_t *sa14_standalone_send(sa14_ctx_t *ctx, const json_t *args) {
             sa14_sc(o, "message_id", ts ? json_copy(ts) : json_null());
             result = o; json_free(data); break;
         }
-        last_error = sa14_dget_str(data, "error", "unknown");
+        free(last_error_owned);
+        last_error_owned = strdup(sa14_dget_str(data, "error", "unknown"));
+        last_error = last_error_owned ? last_error_owned : "unknown";
         bool wrong_tok = sa14_collection_has_str(wrong, last_error);
         json_free(data);
         if (!wrong_tok) break;
     }
     if (!result) {
         char *err = sa14_fmt_str("Slack API error: ", last_error, "", "", "");
-        result = sa14_send_error(ctx, err ? err : "", false); free(err);
+        result = sa14_send_error(ctx, err ? err : "", false); free(err); free(last_error_owned);
     }
     free(chatbuf); json_free(formatted); json_free(formatted_caption); json_free(unfurl);
     json_free(payload); json_free(sess); json_free(pk);
