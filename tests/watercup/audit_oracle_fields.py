@@ -17,6 +17,7 @@ the exes are being rewritten). It only reads exes and fixtures.
 import argparse
 import concurrent.futures
 import json
+import re
 import os
 import subprocess
 import sys
@@ -134,7 +135,21 @@ def check(area, max_fields):
     # echoes its input; the oracle recomputes from the echo, so corrupting the echo changes the QUESTION, not the
     # ANSWER, and it grades consistent. Six of the nine "weak oracles" this sweep reported were only this.
     _env = {"func", "case", "spec", "tag", "family", "in"}
+    # The harness output often does NOT echo `in` at all -- error_surface emits {"family","case","arg","ret"} -- so the
+    # record's own `in` is usually absent and every echoed input looked like a genuine answer field. Take the inputs
+    # from the FIXTURE line at the same index, which always carries them.
     _ins = rec.get("in") if isinstance(rec.get("in"), dict) else {}
+    if not _ins:
+        _fix = [l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()]
+        if idx < len(_fix):
+            try:
+                _ins = json.loads(_fix[idx]).get("in") or {}
+            except ValueError:
+                _ins = {}
+    # NOTE: "does the oracle read this key" is NOT a usable input test -- an oracle reads `ret` precisely in order to
+    # compare it, so excluding read keys excluded every answer. Echo-equality against the fixture's `in` is the test that
+    # works; where the fixture's `in` block duplicates the outputs the area honestly reports NO_ANSWER instead of
+    # inventing a weak oracle.
     rec = {k: v for k, v in rec.items()
            if k not in _env and not (k in _ins and rec.get(k) == _ins.get(k))}
     if not rec:
@@ -145,9 +160,10 @@ def check(area, max_fields):
     elif isinstance(rec.get("out"), (dict, list)):
         container, prefix = rec["out"], ("out",)
     elif "ok" in rec:
+        # validate_page emits {"page":<input>,"ok":1,"err":""}: the ANSWER is ok/err and `page` is the input, with no
+        # `in` key to say so. Restricting the container here is the only way to be right for this schema.
+        container, prefix = {k: rec[k] for k in ("ok", "err") if k in rec}, ()
         # {"page":..,"ok":1,"err":""} -- the validate_page schema.
-        container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
-        prefix = ()
     elif "ret" in rec or "trace" in rec:
         container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
         prefix = ()
