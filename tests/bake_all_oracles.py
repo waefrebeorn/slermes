@@ -24,11 +24,13 @@ A harness that will not build is REPORTED, never skipped silently, and never cou
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
 import subprocess
 import sys
+import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CC = r"C:\winlibs\mingw64\bin\gcc.exe"
@@ -137,44 +139,58 @@ POISON = False   # set by poison_sweep.py (or --poison) to bake gates against a 
 _OBJCACHE = os.path.join(BIN, "_objcache")
 
 
-def _gate_json_obj(inc: list[str]) -> str:
-    """Path to a compiled libjson for the gate link.
+_GATE_OBJ_SWEPT = False
 
-    POISON builds the same object with -DJSON_POISON_FREE, which fills a json node's own string buffers with 0xA5
-    before freeing them. A gate that borrows a pointer into a node and reads it after the node is gone reads poison
-    on EVERY run instead of whatever the allocator happened to leave, so the defect stops being a 1-in-10 coin flip.
-    Kept in a separate object so a poison sweep can never contaminate the normal cache.
+
+def _sweep_stale_gate_objs() -> None:
+    """Delete other processes' gate-json objects once per process.
+
+    Per-process objects remove the race, but a wave of 8 workers leaves 8 files and they would accumulate forever
+    (this tree has already been 667 MB of .testbin once). Anything older than a few hours cannot belong to a live
+    worker.
     """
-    src = os.path.join(REPO, "lib", "libjson", "json.c")
-    if POISON:
-        obj = _JSON_OBJ.replace(".o", "_poison.o")
+    global _GATE_OBJ_SWEPT
+    if _GATE_OBJ_SWEPT:
+        return
+    _GATE_OBJ_SWEPT = True
+    cutoff = time.time() - 6 * 3600
+    for path in glob.glob(os.path.join(BIN, "_gate_json*.o")):
+        if os.path.getmtime(path) > cutoff:
+            continue
         try:
-            if os.path.isfile(obj) and os.path.getmtime(obj) >= os.path.getmtime(src):
-                return obj
+            os.remove(path)
         except OSError:
             pass
-        tmp = f"{obj}.{os.getpid()}.tmp.o"
-        r = subprocess.run(list(CC) + ["-c", src, "-o", tmp, "-DJSON_POISON_FREE"] + inc, cwd=REPO,
-                           capture_output=True, text=True)
-        if not os.path.isfile(tmp):
-            return src
-        os.replace(tmp, obj)
-        return obj
+
+
+def _gate_json_obj(inc: list[str]) -> str:
+    """Path to a compiled libjson for the gate link, UNIQUE TO THIS PROCESS.
+
+    POISON builds the same source with -DJSON_POISON_FREE, which fills a json node's own string buffers with 0xA5
+    before freeing them. A gate that borrows a pointer into a node and reads it after the node is gone reads poison
+    on EVERY run instead of whatever the allocator happened to leave, so the defect stops being a 1-in-10 coin flip.
+
+    One object per process, never a shared one. The shared path was a real bug twice: first the compile wrote in place
+    and a worker could link a half-written object (file_operations_flow 1/185 red, six clean re-runs); then the
+    per-pid-temp + os.replace fix still failed, because on Windows os.replace raises PermissionError when another
+    worker has the DESTINATION open for linking -- wave 16 died outright with WinError 32. Giving each process its own
+    filename removes the shared resource instead of synchronising access to it.
+    """
+    _sweep_stale_gate_objs()
+    src = os.path.join(REPO, "lib", "libjson", "json.c")
+    base = _JSON_OBJ.replace(".o", "_poison") if POISON else _JSON_OBJ
+    obj = f"{base}.{os.getpid()}.o"
     try:
-        if os.path.isfile(_JSON_OBJ) and os.path.getmtime(_JSON_OBJ) >= os.path.getmtime(src):
-            return _JSON_OBJ
+        if os.path.isfile(obj) and os.path.getmtime(obj) >= os.path.getmtime(src):
+            return obj
     except OSError:
         pass
-    # Same flags the gate link used for the .c form: no -O flag, the gate INCLUDES.
-    # The ledger bakes with --jobs 8, so several workers can land here at once. Compiling straight to _JSON_OBJ let one
-    # worker link an object another was still writing; file_operations_flow graded 1/185 DIVERGENT once and 0 mismatches
-    # on six immediate re-runs. Compile to a per-process name and rename atomically instead.
-    tmp = f"{_JSON_OBJ}.{os.getpid()}.tmp.o"
-    r = subprocess.run(list(CC) + ["-c", src, "-o", tmp] + inc, cwd=REPO, capture_output=True, text=True)
-    if not os.path.isfile(tmp):
+    extra = ["-DJSON_POISON_FREE"] if POISON else []
+    r = subprocess.run(list(CC) + ["-c", src, "-o", obj] + extra + inc, cwd=REPO,
+                       capture_output=True, text=True)
+    if not os.path.isfile(obj):
         return src
-    os.replace(tmp, _JSON_OBJ)
-    return _JSON_OBJ
+    return obj
 
 
 def _objcache_load(name: str):
