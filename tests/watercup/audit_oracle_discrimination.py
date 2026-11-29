@@ -232,7 +232,14 @@ def main() -> int:
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print("\n" + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
-    out = os.path.join(REPO, ".testbin", "oracle_discrimination.json")
+    # A partial run (--only/--limit) must NOT clobber the whole-tree artifact: doing that silently replaced a
+    # 2,370-area result with one area, and the loud/non-discriminating lists were lost with it.
+    name = "oracle_discrimination.json"
+    if args.only:
+        name = f"oracle_discrimination.{args.only}.json"
+    elif args.limit and args.limit < len(areas):
+        name = f"oracle_discrimination.limit{args.limit}.json"
+    out = os.path.join(REPO, ".testbin", name)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(results, fh, indent=1)
     print(f"written {out}")
