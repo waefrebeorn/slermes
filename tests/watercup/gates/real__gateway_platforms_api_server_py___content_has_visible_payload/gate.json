@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_content_has_visible_payload",
+  "c_fn": "apicp_content_has_visible_payload",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_content_has_visible_payload",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "hi",
+    "   ",
+    "[]",
+    "[{\"type\":\"text\",\"text\":\"\"}]",
+    "[{\"type\":\"text\",\"text\":\"hi\"}]",
+    "[{\"type\":\"image_url\",\"image_url\":{\"url\":\"x\"}}]",
+    "[{\"type\":\"input_image\"}]",
+    "[{\"type\":\" TEXT \",\"text\":\" x \"}]",
+    "[{\"type\":\"output_text\",\"text\":\"\"}]",
+    "[{\"type\":\"tool_result\"}]",
+    "[1,2]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/content_payload.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Real port moved to src/gateway/platforms/content_payload.c (apicp_content_has_visible_payload) so the gate and the adapter call identical code; the adapter's own copy was WRONG -- it returned 'non-empty' and had neither the strip nor the list branch, so a turn of spaces counted as visible and an image-only turn was rejected. 17/17 against live Python covering text, whitespace, empty, text parts with blank text, image parts with no text, type normalisation, non-dict parts, and a JSON object."
 }

@@ -4,6 +4,7 @@
  */
 
 #include "api_server_adapter.h"
+#include "content_payload.h"
 #include "hermes_gateway_webhook.h"
 #include "hermes_json.h"
 #include <stdio.h>
@@ -47,10 +48,6 @@ static char *normalize_chat_content(const char *content) {
     return strdup(content);
 }
 
-/* Port of Python gateway/platforms/api_server.py:_content_has_visible_payload(). */
-static bool content_has_visible_payload(const char *content) {
-    return content && content[0] != '\0';
-}
 
 /* ── Chat Completions Helpers ────────────────────────────────────── */
 
@@ -146,7 +143,7 @@ void api_server_handle_chat_completions(api_server_adapter_t *adapter, int clien
 
     /* Last user message is the input */
     const char *user_message = (msg_count > 0) ? conversation_messages[msg_count - 1] : "";
-    if (!content_has_visible_payload(user_message)) {
+    if (!apicp_content_has_visible_payload(user_message)) {
         for (int i = 0; i < msg_count; i++) free(conversation_messages[i]);
         json_free(req);
         send_error_response(client_fd, 400, "No user message found in messages", NULL);

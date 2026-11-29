@@ -245,6 +245,7 @@ CUPBOARD_ORPHANS = src/port_missing_impl.o src/acp/acp_protocol.o \
     src/gateway/pairing.o \
     src/gateway/platforms/__init__.o \
     src/gateway/platforms/api_server_adapter_chat.o \
+    src/gateway/platforms/content_payload.o \
     src/gateway/platforms/api_server_adapter_cron.o \
     src/gateway/platforms/api_server_adapter_gaps.o \
     src/gateway/platforms/api_server_adapter_responses.o \
