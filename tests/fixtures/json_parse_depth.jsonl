@@ -1,0 +1,10 @@
+{"func":"parse_depth","in":{"depth":1},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":15},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":200},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":256},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":257},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":1000},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":4096},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":5000},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":5120},"out":{"parsed":true}}
+{"func":"parse_depth","in":{"depth":20000},"out":{"parsed":false}}
