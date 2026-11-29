@@ -244,6 +244,18 @@ typedef struct {
     size_t cap;
 } mention_patterns_t;
 
+/* Element of a JSON ARRAY that is itself a STRING.
+ *
+ * json_get_str(node, "", "") cannot serve here: it calls json_obj_get(obj, key), so for a bare string node it
+ * always returns the default. Both collection paths below used exactly that, so compile_mention_patterns put
+ * ZERO patterns in the list for a perfectly valid ["@helper"] -- the mention gate could never fire, whatever
+ * the regex API did. */
+static const char *json_array_str(const json_t *arr, size_t i) {
+    json_t *el = json_array_get(arr, i);
+    if (!el || el->type != JSON_STRING || !el->str_val) return NULL;
+    return el->str_val;
+}
+
 /* PoP: gateway_platforms_helpers_compile_mention_patterns @ gateway/platforms/helpers.py:compile_mention_patterns */
 mention_patterns_t *gateway_platforms_helpers_compile_mention_patterns(
     const char *raw_json,       /* JSON list of pattern strings, or NULL */
@@ -264,7 +276,7 @@ mention_patterns_t *gateway_platforms_helpers_compile_mention_patterns(
         json_t *arr = json_parse(raw_json, NULL);
         if (arr && json_is_array(arr)) {
             for (size_t i = 0; i < json_array_size(arr); i++) {
-                const char *s = json_get_str(json_array_get(arr, i), "", "");
+                const char *s = json_array_str(arr, i);
                 if (s && *s) {
                     if (collected_n + 1 > collected_cap) {
                         collected_cap = collected_cap ? collected_cap * 2 : 8;
@@ -282,7 +294,7 @@ mention_patterns_t *gateway_platforms_helpers_compile_mention_patterns(
                 json_t *arr = json_parse(defaults_json, NULL);
                 if (arr && json_is_array(arr)) {
                     for (size_t i = 0; i < json_array_size(arr); i++) {
-                        const char *s = json_get_str(json_array_get(arr, i), "", "");
+                        const char *s = json_array_str(arr, i);
                         if (s) {
                             if (collected_n + 1 > collected_cap) {
                                 collected_cap = collected_cap ? collected_cap * 2 : 8;
@@ -299,7 +311,7 @@ mention_patterns_t *gateway_platforms_helpers_compile_mention_patterns(
             json_t *arr = json_parse(raw_json, NULL);
             if (arr && json_is_array(arr)) {
                 for (size_t i = 0; i < json_array_size(arr); i++) {
-                    const char *s = json_get_str(json_array_get(arr, i), "", "");
+                    const char *s = json_array_str(arr, i);
                     if (s) {
                         if (collected_n + 1 > collected_cap) {
                             collected_cap = collected_cap ? collected_cap * 2 : 8;
@@ -380,15 +392,25 @@ void gateway_platforms_helpers_free_mention_patterns(mention_patterns_t *mp) {
     free(mp);
 }
 
-/* Match text against compiled patterns. Returns 1 if any matches. */
+/* Match text against compiled patterns. Returns 1 if any matches.
+ *
+ * regex_search, NOT regex_match: the reference is gateway/platforms/helpers.py:681
+ *     any(text and any(p.search(text) for p in patterns) for text, _note in results.values())
+ * and a mention is normally MID-SENTENCE ("hey @helper, transcribe this"). regex_match implements re.match
+ * semantics (anchored at offset 0), so switching this call to it -- as an unrelated anchoring fix did -- makes
+ * every mention except a leading one stop matching, silently disabling the voice-note gate. */
 int gateway_platforms_helpers_match_mentions(const mention_patterns_t *mp, const char *text) {
     if (!mp || !text) return 0;
     for (size_t i = 0; i < mp->count; i++) {
-        regex_match_t *m = regex_match((hregex_t *)mp->patterns[i], text);
-        if (m) {
+        regex_match_t *m = regex_search((hregex_t *)mp->patterns[i], text);
+        /* `matched`, not just a non-NULL result: regex_search ALLOCATES a match object even when nothing
+         * matched (regex_match returned NULL instead), so testing the pointer alone reports a mention for
+         * every text. Every other caller in the tree tests m && m->matched. */
+        if (m && m->matched) {
             regex_match_free(m);
             return 1;
         }
+        if (m) regex_match_free(m);
     }
     return 0;
 }
