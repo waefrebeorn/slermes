@@ -1398,7 +1398,16 @@ static double mm_sum_nums(const json_t *arr) {
  * estimate and is not one -- the failure mode this file's sibling functions were just fixed for.
  *
  * Status: NOT IMPLEMENTED. No gate claims these symbols, and none should be written until the chain exists.
- * Chain progress: the WHOLE chain is now ported and measured piece by piece -- _sanitize_tool_id, _anthropic_thinking_fate 9/9, _extract_preserved_thinking_blocks 8/8, _replay_ordered_blocks + assistant_replay_carrier 7/7 (0 leaks), signed_thinking_replay_tokens 10/10, and the assembled native_anthropic_accounting_projection 8/8. The remaining work is WIRING, not logic: the two functions below still call the seam instead of antr_native_anthropic_accounting_projection, and mm_call resolves seam names only out of a caller-supplied io script, so outside a harness they still cannot compute. Replacing each seam call with the real projection + estimate_messages_tokens_rough / estimate_request_tokens_rough (plus the replayed sum) is mechanical, and should be done with a gate over the flow's own output.
+ * Chain progress: the WHOLE chain is now ported and measured piece by piece -- _sanitize_tool_id, _anthropic_thinking_fate 9/9, _extract_preserved_thinking_blocks 8/8, _replay_ordered_blocks + assistant_replay_carrier 7/7 (0 leaks), signed_thinking_replay_tokens 10/10, and the assembled native_anthropic_accounting_projection 8/8. The remaining work is WIRING, not logic: the two functions below still call the seam instead of antr_native_anthropic_accounting_projection, and mm_call resolves seam names only out of a caller-supplied io script, so outside a harness they still cannot compute. Replacing each seam call with the real projection + estimate_messages_tokens_rough / estimate_request_tokens_rough (plus the replayed sum) is mechanical, and must be paired with a gate over the flow's own output.
+ *
+ * VERIFICATION STATUS of the flow layer itself: tests/oracle_model_metadata_flow.py CANNOT pass as shipped.
+ * It compares drive() against rec["out"] recorded in the fixture, but tests/fixtures/model_metadata_flow.jsonl
+ * carries only {func, in} -- there is no `out` field, and no bake step in the tree produces one (nothing
+ * references t_port_model_metadata_flow). Measured: 177/177 cases (and 42/42 on flow2) "mismatch" with
+ * C=null, i.e. every case fails before any code runs. So the control flow below is UNVERIFIED by that oracle
+ * despite the file header claiming the oracle diffs it: the honest status is "ported by reading, not by
+ * measurement". Do not cite that oracle as evidence until its fixtures are baked by running the C flow,
+ * which is the first half of the wiring job.
  */
 /* PoP: mm_estimate_native_anthropic_messages_tokens_rough @ agent/model_metadata.py:estimate_native_anthropic_messages_tokens_rough */
 static json_t *mm_estimate_native_anthropic_messages_tokens_rough(mm_ctx *ctx, json_t *in) {
