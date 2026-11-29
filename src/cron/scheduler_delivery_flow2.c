@@ -650,6 +650,13 @@ static json_t *sd2_deliver_to_bot_chat(sd2_io_t *io, json_t *job, json_t *conten
     const char *jid = sd2_sval_def(json_obj_get(job, "id"), "?");
     const char *plabel = sd2_truthy(profile) ? sd2_sval(profile) : "(own)";
     json_t *pending = NULL;
+    /* `h` MUST be initialised here, before any `goto dtc_except`. It used to be declared further down, so the
+     * `get_hermes_home` raise path jumped over its initialisation and the cleanup block ran `if (h && h != pending)
+     * json_free(h)` on an uninitialised stack slot -- measured as heap corruption (0xC0000374) surfacing later, at
+     * json_free() in main, on scheduler_delivery_flow2 case 77 (_deliver_to_bot_chat with get_hermes_home raising
+     * SystemExit). Any real raise in that seam crashed the harness with rc=0xC0000409 and NO output; an empty
+     * {"raise":{}} did not, which is what pointed at the raise-only path. */
+    json_t *h = NULL;
     /* message = bot_chat_message(...) -- OUTSIDE try */
     json_t *a0 = sd2_args();
     json_set(a0, "job", json_copy(job));
@@ -661,7 +668,7 @@ static json_t *sd2_deliver_to_bot_chat(sd2_io_t *io, json_t *job, json_t *conten
     json_t *home = sd2_seam(io, "get_hermes_home", sd2_args());
     if (sd2_is_raise(home)) { pending = home; goto dtc_except; }
     json_t *a1 = sd2_args(); json_set(a1, "profile", sd2_copy_or_null(profile));
-    json_t *h = sd2_truthy(profile) ? sd2_seam(io, "get_profile_dir", a1) : NULL;
+    h = sd2_truthy(profile) ? sd2_seam(io, "get_profile_dir", a1) : NULL;
     if (h && sd2_is_raise(h)) { pending = h; goto dtc_except; }
     const char *home_s = h ? sd2_sval(h) : sd2_sval(home);
 

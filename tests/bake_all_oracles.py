@@ -37,12 +37,9 @@ TESTS = os.path.join(REPO, "tests")
 FX = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
 
-# The repo's real build include set. A harness that pulls a gateway/plugin/db header dies with
-# `fatal error: X.h: No such file or directory` under a narrower list -- that failure was 13 of 15 build failures.
-INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "lib/libjson",
-            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb",
-            "-I", "lib/libplugin", "-I", "lib/libskill", "-I", "lib/libmcp", "-I", "lib/libuuid",
-            "-I", "lib/libhive", "-I", "lib/hive", "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre",
+# The repo's real build include set, copied from build/*.mk. A hand-assembled subset cost three separate
+# debugging rounds (db/plugin/skill, then hive, then skillusage -> `fatal error: skill_usage.h`).
+INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "src/cli", "-I", "src/cron", "-I", "src/gateway", "-I", "src/hermes_cli", "-I", "src/tools", "-I", "lib/libjson", "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb", "-I", "lib/libplugin", "-I", "lib/libskillusage", "-I", "lib/libmcp", "-I", "lib/libuuid", "-I", "lib/libhive", "-I", "lib/hive", "-I", "lib/libcron", "-I", "lib/libcredentialfiles", "-I", "lib/libcsv", "-I", "lib/libcurses_widget", "-I", "lib/libdifflib", "-I", "lib/libdotenv", "-I", "lib/libglob", "-I", "lib/libhttp", "-I", "lib/libomap", "-I", "lib/libpath", "-I", "lib/libproc", "-I", "lib/libtemplate", "-I", "lib/libtextwrap", "-I", "lib/libtui", "-I", "lib/libyaml", "-I", "lib/whisper_cpp/include", "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre",
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
 # Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
