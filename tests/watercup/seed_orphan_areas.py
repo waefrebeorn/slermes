@@ -78,7 +78,13 @@ def try_area(area):
             # strict JSON: aux_outcome_event emits 40 lines of which 19 parse, and keeping only the parsable ones wrote
             # a 19-line fixture against a 40-line run -- "case count changed: 19 -> 40" forever. The harness ignores
             # stdin, so the fixture's job here is only to carry the right NUMBER of cases and let the oracle recompute.
-            raw_lines = [l.rstrip("\r") for l in empty.stdout.decode("utf-8", "replace").split("\n") if l.strip()]
+            # Keep EVERY line, including whitespace-only ones: the ledger compares fixture newlines with the harness's
+            # output newlines, and dropping a blank line turned a 40-line run into a 39-line fixture that could never
+            # match. Only the empty element after the final newline is dropped.
+            _body = empty.stdout.decode("utf-8", "replace")
+            raw_lines = [l.rstrip("\r") for l in _body.split("\n")]
+            if raw_lines and raw_lines[-1] == "":
+                raw_lines.pop()
             rows = raw_lines
             return {"area": area, "status": "SEEDED_STATIC", "graded": int(m0.group(1)), "rows": rows}
         if m0 and int(m0.group(2)) > 0:

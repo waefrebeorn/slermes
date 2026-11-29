@@ -1,0 +1,24 @@
+{"family":"text","case":0,"in":"Hello","out":"Hello"}
+{"family":"text","case":1,"in":"  spaced  ","out":"spaced"}
+{"family":"text","case":2,"in":"","err":1}
+{"family":"text","case":3,"in":"   ","err":1}
+{"family":"text","case":4,"in":null,"err":1}
+{"family":"text","case":5,"in":"a	b","out":"a	b"}
+{"family":"strings","case":0,"in":"[]","ok":1}
+{"family":"strings","case":1,"in":"[\"a\",\"b\"]","ok":1}
+{"family":"strings","case":2,"in":"[\" a \"]","ok":1}
+{"family":"strings","case":3,"in":"[\"\"]","ok":0}
+{"family":"strings","case":4,"in":"[\"x\",5]","ok":0}
+{"family":"strings","case":5,"in":"\"notarray\"","ok":0}
+{"family":"strings","case":6,"in":"[null]","ok":0}
+{"family":"strings","case":7,"in":null,"ok":0}
+{"family":"ph","case":0,"in":"no fields here","out":[]}
+{"family":"ph","case":1,"in":"{name} and {other}","out":["name","other"]}
+{"family":"ph","case":2,"in":"mix {{literal}} {a} {b}!{conv} {c:width}","out":["a","b","conv","c"]}
+{"family":"ph","case":3,"in":"{Name_1} ok","out":["Name_1"]}
+{"family":"ph","case":4,"in":"{0} positional","err":1}
+{"family":"ph","case":5,"in":"{} auto","err":1}
+{"family":"ph","case":6,"in":"{bad name!x}","err":1}
+{"family":"ph","case":7,"in":"{nested:{width}}","out":["nested"]}
+{"family":"ph","case":8,"in":"}}escaped{{","out":[]}
+{"family":"ph","case":9,"in":"{","err":1}

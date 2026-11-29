@@ -1,0 +1,32 @@
+{"family":"lol","case":0,"buf":"first
+
+last line
+","out":"last line"}
+{"family":"lol","case":1,"buf":"only one","out":"only one"}
+{"family":"lol","case":2,"buf":"","out":""}
+{"family":"lol","case":3,"buf":null,"out":""}
+{"family":"lol","case":4,"buf":"a  b	c
+  
+de","out":"d e"}
+{"family":"lol","case":5,"buf":"
+
+
+","out":""}
+{"family":"lol","case":6,"buf":"  pad  
+  tail ","out":"tail"}
+{"family":"st","case":0,"exited":0,"reason":"","exit":0,"out":"running"}
+{"family":"st","case":1,"exited":1,"reason":"","exit":0,"out":"done"}
+{"family":"st","case":2,"exited":1,"reason":"killed","exit":0,"out":"killed"}
+{"family":"st","case":3,"exited":1,"reason":"lost","exit":0,"out":"lost"}
+{"family":"st","case":4,"exited":1,"reason":"failed_start","exit":0,"out":"done"}
+{"family":"st","case":5,"exited":1,"reason":"","exit":1,"out":"failed"}
+{"family":"st","case":6,"exited":1,"reason":"unknown","exit":0,"out":"done"}
+{"family":"st","case":7,"exited":1,"reason":"quota","exit":1,"out":"failed"}
+{"family":"st","case":8,"exited":1,"reason":"killed","exit":1,"out":"killed"}
+{"family":"gly","case":0,"status":"running","out":"⚙"}
+{"family":"gly","case":1,"status":"done","out":"✔"}
+{"family":"gly","case":2,"status":"failed","out":"✘"}
+{"family":"gly","case":3,"status":"killed","out":"✘"}
+{"family":"gly","case":4,"status":"lost","out":"?"}
+{"family":"gly","case":5,"status":"unknown","out":"?"}
+{"family":"gly","case":6,"status":null,"out":"?"}
