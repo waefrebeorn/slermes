@@ -1,20 +1,20 @@
-{"func":"isolation_mode","out":"host","case":1,"cfg_isolation":"host"}
-{"func":"isolation_mode","out":"host","case":2,"cfg_isolation":"HOST"}
-{"func":"isolation_mode","out":"in_process","case":3,"cfg_isolation":" in-process "}
-{"func":"isolation_mode","out":"in_process","case":4,"cfg_isolation":"Host-"}
-{"func":"isolation_mode","out":"in_process","case":5,"cfg_isolation":"bogus"}
-{"func":"isolation_mode","out":"in_process","case":6,"cfg_isolation":null}
-{"func":"isolation_mode","out":"in_process","case":7,"cfg_isolation":"host","host_env":"1"}
-{"func":"isolation_mode","out":"host","case":8,"cfg_isolation":"host","host_env":"0"}
-{"func":"isolation_mode","out":"in_process","case":9,"cfg_isolation":"   "}
-{"func":"isolation_mode","out":"in_process","case":10,"cfg_isolation":"In_Process"}
-{"func":"in_process_import_refusal","out":"ctx.dispatch_tool runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","case":11,"what":"ctx.dispatch_tool","source":"user","cfg_isolation":"host"}
-{"func":"in_process_import_refusal","out":null,"case":12,"what":"ctx.dispatch_tool","source":"bundled","cfg_isolation":"host"}
-{"func":"in_process_import_refusal","out":null,"case":13,"what":"x","source":"user","cfg_isolation":"in_process"}
-{"func":"in_process_import_refusal","out":null,"case":14,"what":"x","source":"user","cfg_isolation":"host","host_env":"1"}
-{"func":"in_process_import_refusal","out":" runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","case":15,"what":"","source":"user","cfg_isolation":"host"}
-{"func":"host_launcher","out":["uv","run","--","python","-m","x"],"case":16,"launcher":"uv run -- python -m x"}
-{"func":"host_launcher","out":[],"case":17,"launcher":null}
-{"func":"host_launcher","out":["a","b c"],"case":18,"launcher":["a","b c"]}
-{"func":"host_launcher","out":["a","b"],"case":19,"launcher":"a b"}
-{"func":"host_launcher","out":[],"case":20,"launcher":""}
+{"func":"isolation_mode","out":"host","out":"host","case":1,"cfg_isolation":"host"}
+{"func":"isolation_mode","out":"host","out":"host","case":2,"cfg_isolation":"HOST"}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":3,"cfg_isolation":" in-process "}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":4,"cfg_isolation":"Host-"}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":5,"cfg_isolation":"bogus"}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":6,"cfg_isolation":null}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":7,"cfg_isolation":"host","host_env":"1"}
+{"func":"isolation_mode","out":"host","out":"host","case":8,"cfg_isolation":"host","host_env":"0"}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":9,"cfg_isolation":"   "}
+{"func":"isolation_mode","out":"in_process","out":"in_process","case":10,"cfg_isolation":"In_Process"}
+{"func":"in_process_import_refusal","out":"ctx.dispatch_tool runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","out":"ctx.dispatch_tool runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","case":11,"what":"ctx.dispatch_tool","source":"user","cfg_isolation":"host"}
+{"func":"in_process_import_refusal","out":null,"out":null,"case":12,"what":"ctx.dispatch_tool","source":"bundled","cfg_isolation":"host"}
+{"func":"in_process_import_refusal","out":null,"out":null,"case":13,"what":"x","source":"user","cfg_isolation":"in_process"}
+{"func":"in_process_import_refusal","out":null,"out":null,"case":14,"what":"x","source":"user","cfg_isolation":"host","host_env":"1"}
+{"func":"in_process_import_refusal","out":" runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","out":" runs only in-process, and plugins.isolation is 'host' (third-party plugin code never runs inside the Hermes process); set plugins.isolation: in_process to load it","case":15,"what":"","source":"user","cfg_isolation":"host"}
+{"func":"host_launcher","out":["uv","run","--","python","-m","x"],"out":["uv","run","--","python","-m","x"],"case":16,"launcher":"uv run -- python -m x"}
+{"func":"host_launcher","out":[],"out":[],"case":17,"launcher":null}
+{"func":"host_launcher","out":["a","b c"],"out":["a","b c"],"case":18,"launcher":["a","b c"]}
+{"func":"host_launcher","out":["a","b"],"out":["a","b"],"case":19,"launcher":"a b"}
+{"func":"host_launcher","out":[],"out":[],"case":20,"launcher":""}

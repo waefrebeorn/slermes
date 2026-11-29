@@ -99,7 +99,11 @@ def _sandbox_env(area):
     env = None
     if need:
         home = os.path.join(getattr(bake, "BIN", os.path.join(TESTS, ".testbin")), "home", area)
-        os.makedirs(home, exist_ok=True)
+        # prof/ and prof/sub/ must exist BEFORE the harness runs, not merely by the time the oracle imports: the
+        # fixture has "existing subdir" and "tail not on disk" cases whose answers depend on which folders are on
+        # disk, and the harness runs first. The oracle creates them at import, which left the harness resolving
+        # against a home that lacked them -- one mismatch on w21_context_1bf504 even with the sandbox in place.
+        os.makedirs(os.path.join(home, "prof", "sub"), exist_ok=True)
         env = dict(os.environ)
         env["HOME"] = home
         env["SLERMES_HOME"] = home
@@ -184,7 +188,20 @@ def run_area(area: str, write: bool) -> dict:
     # sandbox flips a correct answer into a false divergence. A source-grep heuristic did precisely that to 8 areas in
     # wave 5b. Isolation is now granted only to an oracle that REFUSES to run without it, detected by running it.
     _env = None
-    out = subprocess.run([exe], input=cases, capture_output=True)
+    # A fixture that names $HOME was RECORDED against an isolated home directory, so grading it against the real one
+    # measures the recorder's machine instead of the port. Isolation here is decided by the DATA plus the oracle
+    # naming SLERMES_HOME, which is tighter than either alone: w21_context_1bf504 graded 19 "divergences" that were
+    # all this, while the w21_*env_probe areas (whose whole point is that SLERMES_HOME is UNSET) keep a pristine
+    # environment because their fixtures carry no $HOME placeholder.
+    if b"$HOME" in cases:
+        _orc_src = ""
+        try:
+            _orc_src = open(os.path.join(TESTS, "oracle_" + area + ".py"), encoding="utf-8", errors="replace").read()
+        except OSError:
+            pass
+        if "SLERMES_HOME" in _orc_src:
+            _env = _sandbox_env(area)
+    out = subprocess.run([exe], input=cases, capture_output=True, env=_env)
     rec["secs"]["run"] = round(time.time() - t0, 2)
     if out.returncode != 0 or not out.stdout.strip():
         rec["verdict"], rec["reason"] = "BUILD_FAIL", f"harness produced nothing (rc={out.returncode})"
@@ -199,7 +216,7 @@ def run_area(area: str, write: bool) -> dict:
     _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
     _writable = write
     if write and os.path.isfile(_grade_first):
-        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True)
+        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True, env=_env)
         _writable = _probe.returncode == 0
         if not _writable:
             rec["write_refused"] = "run grades red; fixture left untouched"
@@ -211,7 +228,9 @@ def run_area(area: str, write: bool) -> dict:
         rec["verdict"], rec["reason"] = "UNMEASURABLE", "no oracle"
         return rec
     t0 = time.time()
-    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True)
+    # The oracle must be graded under the SAME environment the harness ran in. Handing the sandbox to the harness
+    # and the real home to the oracle compares two different homes and reports the difference as a port divergence.
+    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
     # The oracle refused because it needs an isolated HOME, not because the port diverged. Only THIS signal earns a
     # sandbox -- and then the harness is re-run under it too, since grading a sandboxed Python against a harness that
     # read the real home manufactures a divergence (measured earlier on w22_ffmpegutil: C returned a literal

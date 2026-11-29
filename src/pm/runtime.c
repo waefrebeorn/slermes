@@ -41,7 +41,10 @@ char *w5runtime_validate_result(int returncode, const char *stderr_text) {
 int w5runtime_command_args(int resident, const char *python, const char *site,
                            const char *script, const char **args, size_t nargs,
                            char ***out, size_t *outn) {
-    size_t extra = resident ? 7 : 4; /* fixed tokens before user args */
+    /* 8, not 7: the resident branch writes python, -I, -S, -B, -c, LAUNCHER, site, script. Sizing the vector for 7
+     * wrote one pointer past the end of a calloc'd block, which surfaced as STATUS_HEAP_CORRUPTION (0xC0000374) in
+     * w5_runtime_3f1397 only when a 2-argument case ran -- a one-argument case left the overflow inside heap slack. */
+    size_t extra = resident ? 8 : 4; /* fixed tokens before user args */
     const char **v = (const char **)calloc(extra + nargs, sizeof(const char *));
     size_t k = 0;
     if (!v) { if (out) *out = NULL; if (outn) *outn = 0; return 0; }

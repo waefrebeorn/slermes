@@ -1,18 +1,18 @@
-{"func":"stringify","out":"","content":null,"case":"None -> empty string"}
-{"func":"stringify","out":"plain text","content":"plain text","case":"plain string"}
-{"func":"stringify","out":"","content":"","case":"empty string"}
-{"func":"stringify","out":"42","content":42,"case":"int -> str"}
-{"func":"stringify","out":"True","content":true,"case":"bool -> str"}
-{"func":"stringify","out":"a\nb\n{\"x\": 1}","content":["a",{"text":"b"},{"x":1}],"case":"list with text block and dict"}
-{"func":"stringify","out":"{\"b\": 2, \"a\": \"x\"}","content":{"b":2,"a":"x"},"case":"dict -> json dumps"}
-{"func":"stringify","out":"one\ntwo","content":[{"text":"one"},{"text":"two"}],"case":"list of text blocks joined"}
-{"func":"stringify","out":"1\nFalse\nNone","content":[1,false,null],"case":"list of scalars"}
-{"func":"stringify","out":"{\"a\": \"café\", \"n\": 1.5}","content":{"a":"café","n":1.5},"case":"unicode and float"}
-{"func":"looks_error","out":true,"content":"Error: bad thing","case":"error prefix"}
-{"func":"looks_error","out":true,"content":"Traceback (most recent call last):","case":"traceback prefix"}
-{"func":"looks_error","out":false,"content":"all is well","case":"normal output"}
-{"func":"looks_error","out":true,"content":{"error":"boom"},"case":"structured error key"}
-{"func":"looks_error","out":true,"content":{"status":"failed"},"case":"structured status failed"}
-{"func":"looks_error","out":false,"content":{"status":"ok"},"case":"structured status ok"}
-{"func":"looks_error","out":true,"content":"  FAILED: nope","case":"failed prefix lstrip"}
-{"func":"looks_error","out":false,"content":{"text":"Exception: x"},"case":"dict text block no structured error"}
+{"func":"stringify","out":"","out":"","content":null,"case":"None -> empty string"}
+{"func":"stringify","out":"plain text","out":"plain text","content":"plain text","case":"plain string"}
+{"func":"stringify","out":"","out":"","content":"","case":"empty string"}
+{"func":"stringify","out":"42","out":"42","content":42,"case":"int -> str"}
+{"func":"stringify","out":"True","out":"True","content":true,"case":"bool -> str"}
+{"func":"stringify","out":"a\nb\n{\"x\": 1}","out":"a\nb\n{\"x\": 1}","content":["a",{"text":"b"},{"x":1}],"case":"list with text block and dict"}
+{"func":"stringify","out":"{\"b\": 2, \"a\": \"x\"}","out":"{\"b\": 2, \"a\": \"x\"}","content":{"b":2,"a":"x"},"case":"dict -> json dumps"}
+{"func":"stringify","out":"one\ntwo","out":"one\ntwo","content":[{"text":"one"},{"text":"two"}],"case":"list of text blocks joined"}
+{"func":"stringify","out":"1\nFalse\nNone","out":"1\nFalse\nNone","content":[1,false,null],"case":"list of scalars"}
+{"func":"stringify","out":"{\"a\": \"café\", \"n\": 1.5}","out":"{\"a\": \"café\", \"n\": 1.5}","content":{"a":"café","n":1.5},"case":"unicode and float"}
+{"func":"looks_error","out":true,"out":true,"content":"Error: bad thing","case":"error prefix"}
+{"func":"looks_error","out":true,"out":true,"content":"Traceback (most recent call last):","case":"traceback prefix"}
+{"func":"looks_error","out":false,"out":false,"content":"all is well","case":"normal output"}
+{"func":"looks_error","out":true,"out":true,"content":{"error":"boom"},"case":"structured error key"}
+{"func":"looks_error","out":true,"out":true,"content":{"status":"failed"},"case":"structured status failed"}
+{"func":"looks_error","out":false,"out":false,"content":{"status":"ok"},"case":"structured status ok"}
+{"func":"looks_error","out":true,"out":true,"content":"  FAILED: nope","case":"failed prefix lstrip"}
+{"func":"looks_error","out":false,"out":false,"content":{"text":"Exception: x"},"case":"dict text block no structured error"}

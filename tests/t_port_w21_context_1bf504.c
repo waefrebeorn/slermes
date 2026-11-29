@@ -142,7 +142,12 @@ int main(void) {
         emit_key("out", out);
         for (size_t i = 0; i < json_object_size(in); i++) {
             const char *k = json_object_get_key_at(in, i);
-            if (!k || !strcmp(k, "func")) continue;
+            /* Skip "out" as well as "func": this fixture carries the EXPECTED value in the case's own "out" key, so
+             * echoing every input key emitted a second "out" after the computed one. Python's json.loads keeps the
+             * last duplicate, so the oracle compared the fixture's recorded answer to itself and the live value was
+             * never read -- the gate could not fail on a real divergence and only failed when the recording's host
+             * path went stale. */
+            if (!k || !strcmp(k, "func") || !strcmp(k, "out")) continue;
             fputs(",", stdout);
             emit_key(k, json_copy(json_object_get_at(in, i)));
         }

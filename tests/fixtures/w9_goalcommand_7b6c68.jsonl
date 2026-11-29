@@ -1,21 +1,21 @@
-{"func":"ctrl","out":true,"arg":""}
-{"func":"ctrl","out":true,"arg":"status"}
-{"func":"ctrl","out":true,"arg":"status extra"}
-{"func":"ctrl","out":true,"arg":"resume last goal"}
-{"func":"ctrl","out":true,"arg":"pause"}
-{"func":"ctrl","out":true,"arg":"clear"}
-{"func":"ctrl","out":false,"arg":"clear it"}
-{"func":"ctrl","out":true,"arg":"wait"}
-{"func":"ctrl","out":true,"arg":"wait 123"}
-{"func":"ctrl","out":true,"arg":"gate"}
-{"func":"ctrl","out":true,"arg":"gate add x"}
-{"func":"ctrl","out":false,"arg":"draft foo"}
-{"func":"ctrl","out":true,"arg":"  STATUS  "}
-{"func":"ctrl","out":true,"arg":"continue"}
-{"func":"ctrl","out":true,"arg":"show"}
-{"func":"ctrl","out":true,"arg":"unwait"}
-{"func":"ctrl","out":true,"arg":"stop"}
-{"func":"ctrl","out":true,"arg":"done"}
-{"func":"ctrl","out":false,"arg":"foo resume"}
-{"func":"ctrl","out":false,"arg":"-- pause"}
-{"func":"ctrl","out":false,"arg":"my goal text here"}
+{"func":"ctrl","out":true,"out":true,"arg":""}
+{"func":"ctrl","out":true,"out":true,"arg":"status"}
+{"func":"ctrl","out":true,"out":true,"arg":"status extra"}
+{"func":"ctrl","out":true,"out":true,"arg":"resume last goal"}
+{"func":"ctrl","out":true,"out":true,"arg":"pause"}
+{"func":"ctrl","out":true,"out":true,"arg":"clear"}
+{"func":"ctrl","out":false,"out":false,"arg":"clear it"}
+{"func":"ctrl","out":true,"out":true,"arg":"wait"}
+{"func":"ctrl","out":true,"out":true,"arg":"wait 123"}
+{"func":"ctrl","out":true,"out":true,"arg":"gate"}
+{"func":"ctrl","out":true,"out":true,"arg":"gate add x"}
+{"func":"ctrl","out":false,"out":false,"arg":"draft foo"}
+{"func":"ctrl","out":true,"out":true,"arg":"  STATUS  "}
+{"func":"ctrl","out":true,"out":true,"arg":"continue"}
+{"func":"ctrl","out":true,"out":true,"arg":"show"}
+{"func":"ctrl","out":true,"out":true,"arg":"unwait"}
+{"func":"ctrl","out":true,"out":true,"arg":"stop"}
+{"func":"ctrl","out":true,"out":true,"arg":"done"}
+{"func":"ctrl","out":false,"out":false,"arg":"foo resume"}
+{"func":"ctrl","out":false,"out":false,"arg":"-- pause"}
+{"func":"ctrl","out":false,"out":false,"arg":"my goal text here"}

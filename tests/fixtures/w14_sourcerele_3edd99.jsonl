@@ -1,25 +1,25 @@
-{"func":"valid_tag","out":true,"tag":"v1.2.3","channel":"stable","case":"stable valid"}
-{"func":"valid_tag","out":true,"tag":"v0.0.0","channel":"stable","case":"stable zeros"}
-{"func":"valid_tag","out":false,"tag":"v01.2.3","channel":"stable","case":"stable leading zero major"}
-{"func":"valid_tag","out":false,"tag":"v1000.1.2","channel":"stable","case":"stable 4 digit major"}
-{"func":"valid_tag","out":false,"tag":"v2026.7.20","channel":"stable","case":"calver rejected"}
-{"func":"valid_tag","out":false,"tag":"v1.2.3+canary.20260101T120000Z","channel":"stable","case":"canary tag not stable"}
-{"func":"valid_tag","out":false,"tag":" v1.2.3","channel":"stable","case":"leading space"}
-{"func":"valid_tag","out":true,"tag":"v1.2.3+canary.20260101T120000Z","channel":"canary","case":"canary valid"}
-{"func":"valid_tag","out":false,"tag":"v1.2.3","channel":"canary","case":"stable tag not canary"}
-{"func":"valid_tag","out":false,"tag":" v1.2.3+canary.20260101T120000Z","channel":"canary","case":"canary leading space"}
-{"func":"valid_tag","out":false,"tag":"v1.2.3+canary.20260101T120000Z ","channel":"canary","case":"canary trailing space"}
-{"func":"published","out":true,"release":{"draft":false,"prerelease":false,"tag_name":"v1.2.3"},"channel":"stable","case":"published stable"}
-{"func":"published","out":false,"release":{"draft":true,"prerelease":false,"tag_name":"v1.2.3"},"channel":"stable","case":"draft rejected"}
-{"func":"published","out":false,"release":{"draft":false,"prerelease":true,"tag_name":"v1.2.3"},"channel":"stable","case":"prerelease on stable rejected"}
-{"func":"published","out":true,"release":{"draft":false,"prerelease":true,"tag_name":"v1.2.3+canary.20260101T120000Z"},"channel":"canary","case":"published canary"}
-{"func":"published","out":false,"release":null,"channel":"stable","case":"non dict"}
-{"func":"origin","out":"NousResearch/hermes-agent","url":"https://github.com/NousResearch/hermes-agent.git","case":"https with git suffix"}
-{"func":"origin","out":"Owner/Repo","url":"git@github.com:Owner/Repo.git","case":"ssh scp style"}
-{"func":"origin","out":"Owner/Repo","url":"ssh://git@github.com/Owner/Repo/","case":"ssh url trailing slash"}
-{"func":"origin","out":"NousResearch/hermes-agent","url":"https://gitlab.com/Owner/Repo.git","case":"non github falls back"}
-{"func":"origin","out":"OWNER/repo-name.x","url":"https://github.com/OWNER/repo-name.x","case":"dotted repo name"}
-{"func":"target_label","out":"stable v1.2.3 (0123456789ab)","channel":"stable","version":"1.2.3","commit":"0123456789abcdef0123456789abcdef01234567","ahead":false,"case":"commit truncated 12"}
-{"func":"target_label","out":"stable","channel":"stable","version":"1.2.3","commit":null,"ahead":false,"case":"no commit"}
-{"func":"target_label","out":"stable v1.2.3; this checkout is newer and waits for the next release (`hermes update --set-channel main` follows every commit)","channel":"stable","version":"1.2.3","commit":"0123456789abcdef0123456789abcdef01234567","ahead":true,"case":"ahead message"}
-{"func":"target_label","out":"pm-preview vNone (abc)","channel":"pm-preview","version":null,"commit":"abc","ahead":false,"case":"null version"}
+{"func":"valid_tag","out":true,"out":true,"tag":"v1.2.3","channel":"stable","case":"stable valid"}
+{"func":"valid_tag","out":true,"out":true,"tag":"v0.0.0","channel":"stable","case":"stable zeros"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v01.2.3","channel":"stable","case":"stable leading zero major"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v1000.1.2","channel":"stable","case":"stable 4 digit major"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v2026.7.20","channel":"stable","case":"calver rejected"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v1.2.3+canary.20260101T120000Z","channel":"stable","case":"canary tag not stable"}
+{"func":"valid_tag","out":false,"out":false,"tag":" v1.2.3","channel":"stable","case":"leading space"}
+{"func":"valid_tag","out":true,"out":true,"tag":"v1.2.3+canary.20260101T120000Z","channel":"canary","case":"canary valid"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v1.2.3","channel":"canary","case":"stable tag not canary"}
+{"func":"valid_tag","out":false,"out":false,"tag":" v1.2.3+canary.20260101T120000Z","channel":"canary","case":"canary leading space"}
+{"func":"valid_tag","out":false,"out":false,"tag":"v1.2.3+canary.20260101T120000Z ","channel":"canary","case":"canary trailing space"}
+{"func":"published","out":true,"out":true,"release":{"draft":false,"prerelease":false,"tag_name":"v1.2.3"},"channel":"stable","case":"published stable"}
+{"func":"published","out":false,"out":false,"release":{"draft":true,"prerelease":false,"tag_name":"v1.2.3"},"channel":"stable","case":"draft rejected"}
+{"func":"published","out":false,"out":false,"release":{"draft":false,"prerelease":true,"tag_name":"v1.2.3"},"channel":"stable","case":"prerelease on stable rejected"}
+{"func":"published","out":true,"out":true,"release":{"draft":false,"prerelease":true,"tag_name":"v1.2.3+canary.20260101T120000Z"},"channel":"canary","case":"published canary"}
+{"func":"published","out":false,"out":false,"release":null,"channel":"stable","case":"non dict"}
+{"func":"origin","out":"NousResearch/hermes-agent","out":"NousResearch/hermes-agent","url":"https://github.com/NousResearch/hermes-agent.git","case":"https with git suffix"}
+{"func":"origin","out":"Owner/Repo","out":"Owner/Repo","url":"git@github.com:Owner/Repo.git","case":"ssh scp style"}
+{"func":"origin","out":"Owner/Repo","out":"Owner/Repo","url":"ssh://git@github.com/Owner/Repo/","case":"ssh url trailing slash"}
+{"func":"origin","out":"NousResearch/hermes-agent","out":"NousResearch/hermes-agent","url":"https://gitlab.com/Owner/Repo.git","case":"non github falls back"}
+{"func":"origin","out":"OWNER/repo-name.x","out":"OWNER/repo-name.x","url":"https://github.com/OWNER/repo-name.x","case":"dotted repo name"}
+{"func":"target_label","out":"stable v1.2.3 (0123456789ab)","out":"stable v1.2.3 (0123456789ab)","channel":"stable","version":"1.2.3","commit":"0123456789abcdef0123456789abcdef01234567","ahead":false,"case":"commit truncated 12"}
+{"func":"target_label","out":"stable","out":"stable","channel":"stable","version":"1.2.3","commit":null,"ahead":false,"case":"no commit"}
+{"func":"target_label","out":"stable v1.2.3; this checkout is newer and waits for the next release (`hermes update --set-channel main` follows every commit)","out":"stable v1.2.3; this checkout is newer and waits for the next release (`hermes update --set-channel main` follows every commit)","channel":"stable","version":"1.2.3","commit":"0123456789abcdef0123456789abcdef01234567","ahead":true,"case":"ahead message"}
+{"func":"target_label","out":"pm-preview vNone (abc)","out":"pm-preview vNone (abc)","channel":"pm-preview","version":null,"commit":"abc","ahead":false,"case":"null version"}

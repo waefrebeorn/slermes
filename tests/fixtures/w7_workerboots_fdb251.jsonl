@@ -1,10 +1,10 @@
-{"func":"worker_bootstrap_ex","out":["activate","\\repo"],"marker":"1","project_root":"/repo"}
-{"func":"worker_bootstrap_ex","out":["activate","C:\\Users\\eman5\\hermes-agent"],"marker":"yes","project_root":"C:/Users/eman5/hermes-agent"}
-{"func":"worker_bootstrap_ex","out":["noop"],"marker":"","project_root":"/repo"}
-{"func":"worker_bootstrap_ex","out":["noop"],"marker":null,"project_root":"/repo"}
-{"func":"worker_bootstrap_ex","out":["activate","\\x"],"marker":"0","project_root":"/x"}
-{"func":"worker_bootstrap_ex","out":["activate","\\app"],"marker":"_HERMES_CRON_WORKER_BOOT","project_root":"/app"}
-{"func":"worker_bootstrap_ex","out":["activate","."],"marker":"true","project_root":""}
-{"func":"worker_bootstrap_ex","out":["activate","\\a\\b c"],"marker":"x","project_root":"/a/b c"}
-{"func":"worker_bootstrap_ex","out":["activate","⚙️"],"marker":"y","project_root":"⚙️"}
-{"func":"worker_bootstrap_ex","out":["noop"],"marker":null,"project_root":""}
+{"func":"worker_bootstrap_ex","out":["activate","\\repo"],"out":["activate","\\repo"],"marker":"1","project_root":"/repo"}
+{"func":"worker_bootstrap_ex","out":["activate","C:\\Users\\eman5\\hermes-agent"],"out":["activate","C:\\Users\\eman5\\hermes-agent"],"marker":"yes","project_root":"C:/Users/eman5/hermes-agent"}
+{"func":"worker_bootstrap_ex","out":["noop"],"out":["noop"],"marker":"","project_root":"/repo"}
+{"func":"worker_bootstrap_ex","out":["noop"],"out":["noop"],"marker":null,"project_root":"/repo"}
+{"func":"worker_bootstrap_ex","out":["activate","\\x"],"out":["activate","\\x"],"marker":"0","project_root":"/x"}
+{"func":"worker_bootstrap_ex","out":["activate","\\app"],"out":["activate","\\app"],"marker":"_HERMES_CRON_WORKER_BOOT","project_root":"/app"}
+{"func":"worker_bootstrap_ex","out":["activate","."],"out":["activate","."],"marker":"true","project_root":""}
+{"func":"worker_bootstrap_ex","out":["activate","\\a\\b c"],"out":["activate","\\a\\b c"],"marker":"x","project_root":"/a/b c"}
+{"func":"worker_bootstrap_ex","out":["activate","⚙️"],"out":["activate","⚙️"],"marker":"y","project_root":"⚙️"}
+{"func":"worker_bootstrap_ex","out":["noop"],"out":["noop"],"marker":null,"project_root":""}

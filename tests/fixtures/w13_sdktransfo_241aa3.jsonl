@@ -1,21 +1,21 @@
-{"func":"plain","out":true,"value":null,"case":"none is plain"}
-{"func":"plain","out":true,"value":{"a":[1,"x",true,null,2.5]},"case":"nested containers"}
-{"func":"plain","out":true,"value":"scalar","case":"scalar"}
-{"func":"plain","out":true,"value":{"k":42},"case":"object"}
-{"func":"plain","out":true,"value":[{"x":[]}],"case":"array of objects"}
-{"func":"bypass","out":{"model":"gpt-5","max_tokens":100,"extra_body":{"input":[{"role":"user","content":"hi"}]}},"request_kwargs":{"input":[{"role":"user","content":"hi"}],"model":"gpt-5","max_tokens":100},"env_value":"","case":"move input default fields"}
-{"func":"bypass","out":{"model":"m","extra_body":{"input":[{"role":"user","content":"x"}]}},"request_kwargs":{"input":[{"role":"user","content":"x"}],"model":"m"},"env_value":"","case":"input list moved"}
-{"func":"bypass","out":{"input":[],"tools":[],"extra_body":{"input":[1,2],"tools":[]}},"request_kwargs":{"input":[1,2],"tools":[]},"keep_slots":true,"env_value":"","case":"keep slots"}
-{"func":"bypass","out":{"extra_body":{"foo":7,"input":[1]}},"request_kwargs":{"input":[1],"extra_body":{"foo":7}},"env_value":"","case":"merge existing extra_body"}
-{"func":"bypass","out":{"extra_body":{"input":[99]}},"request_kwargs":{"input":[1],"extra_body":{"input":[99]}},"env_value":"","case":"explicit extra_body wins"}
-{"func":"bypass","out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"fields":["model"],"env_value":"","case":"custom fields only scalar"}
-{"func":"bypass","out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":"1","case":"escape hatch 1"}
-{"func":"bypass","out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":" TRUE ","case":"escape hatch true trimmed"}
-{"func":"bypass","out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":"yes","case":"escape hatch yes"}
-{"func":"bypass","out":{"model":"m","extra_body":{"input":[1]}},"request_kwargs":{"input":[1],"model":"m"},"env_value":"off","case":"escape hatch off inactive"}
-{"func":"bypass","out":{"model":"m"},"request_kwargs":{"model":"m"},"env_value":"","case":"no bulk fields"}
-{"func":"bypass","out":{"input":"not-a-container","tools":null,"model":"m"},"request_kwargs":{"input":"not-a-container","tools":null,"model":"m"},"env_value":"","case":"scalar fields not moved"}
-{"func":"chat","out":{"messages":[],"model":"gpt-4o","extra_body":{"messages":[{"role":"user","content":"hi"}]}},"request_kwargs":{"messages":[{"role":"user","content":"hi"}],"model":"gpt-4o"},"is_openai":true,"env_value":"","case":"chat openai moves messages with keep_slots"}
-{"func":"chat","out":{"messages":[],"tools":[],"extra_body":{"z":1,"messages":[1],"tools":[]}},"request_kwargs":{"messages":[1],"tools":[],"extra_body":{"z":1}},"is_openai":true,"env_value":"","case":"chat openai with extra_body"}
-{"func":"chat","out":{"messages":[1],"model":"m"},"request_kwargs":{"messages":[1],"model":"m"},"is_openai":false,"env_value":"","case":"chat non SDK unchanged"}
-{"func":"chat","out":{"messages":[1],"model":"m"},"request_kwargs":{"messages":[1],"model":"m"},"is_openai":true,"env_value":"on","case":"chat escape hatch on"}
+{"func":"plain","out":true,"out":true,"value":null,"case":"none is plain"}
+{"func":"plain","out":true,"out":true,"value":{"a":[1,"x",true,null,2.5]},"case":"nested containers"}
+{"func":"plain","out":true,"out":true,"value":"scalar","case":"scalar"}
+{"func":"plain","out":true,"out":true,"value":{"k":42},"case":"object"}
+{"func":"plain","out":true,"out":true,"value":[{"x":[]}],"case":"array of objects"}
+{"func":"bypass","out":{"model":"gpt-5","max_tokens":100,"extra_body":{"input":[{"role":"user","content":"hi"}]}},"out":{"model":"gpt-5","max_tokens":100,"extra_body":{"input":[{"role":"user","content":"hi"}]}},"request_kwargs":{"input":[{"role":"user","content":"hi"}],"model":"gpt-5","max_tokens":100},"env_value":"","case":"move input default fields"}
+{"func":"bypass","out":{"model":"m","extra_body":{"input":[{"role":"user","content":"x"}]}},"out":{"model":"m","extra_body":{"input":[{"role":"user","content":"x"}]}},"request_kwargs":{"input":[{"role":"user","content":"x"}],"model":"m"},"env_value":"","case":"input list moved"}
+{"func":"bypass","out":{"input":[],"tools":[],"extra_body":{"input":[1,2],"tools":[]}},"out":{"input":[],"tools":[],"extra_body":{"input":[1,2],"tools":[]}},"request_kwargs":{"input":[1,2],"tools":[]},"keep_slots":true,"env_value":"","case":"keep slots"}
+{"func":"bypass","out":{"extra_body":{"foo":7,"input":[1]}},"out":{"extra_body":{"foo":7,"input":[1]}},"request_kwargs":{"input":[1],"extra_body":{"foo":7}},"env_value":"","case":"merge existing extra_body"}
+{"func":"bypass","out":{"extra_body":{"input":[99]}},"out":{"extra_body":{"input":[99]}},"request_kwargs":{"input":[1],"extra_body":{"input":[99]}},"env_value":"","case":"explicit extra_body wins"}
+{"func":"bypass","out":{"input":[1],"model":"m"},"out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"fields":["model"],"env_value":"","case":"custom fields only scalar"}
+{"func":"bypass","out":{"input":[1],"model":"m"},"out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":"1","case":"escape hatch 1"}
+{"func":"bypass","out":{"input":[1],"model":"m"},"out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":" TRUE ","case":"escape hatch true trimmed"}
+{"func":"bypass","out":{"input":[1],"model":"m"},"out":{"input":[1],"model":"m"},"request_kwargs":{"input":[1],"model":"m"},"env_value":"yes","case":"escape hatch yes"}
+{"func":"bypass","out":{"model":"m","extra_body":{"input":[1]}},"out":{"model":"m","extra_body":{"input":[1]}},"request_kwargs":{"input":[1],"model":"m"},"env_value":"off","case":"escape hatch off inactive"}
+{"func":"bypass","out":{"model":"m"},"out":{"model":"m"},"request_kwargs":{"model":"m"},"env_value":"","case":"no bulk fields"}
+{"func":"bypass","out":{"input":"not-a-container","tools":null,"model":"m"},"out":{"input":"not-a-container","tools":null,"model":"m"},"request_kwargs":{"input":"not-a-container","tools":null,"model":"m"},"env_value":"","case":"scalar fields not moved"}
+{"func":"chat","out":{"messages":[],"model":"gpt-4o","extra_body":{"messages":[{"role":"user","content":"hi"}]}},"out":{"messages":[],"model":"gpt-4o","extra_body":{"messages":[{"role":"user","content":"hi"}]}},"request_kwargs":{"messages":[{"role":"user","content":"hi"}],"model":"gpt-4o"},"is_openai":true,"env_value":"","case":"chat openai moves messages with keep_slots"}
+{"func":"chat","out":{"messages":[],"tools":[],"extra_body":{"z":1,"messages":[1],"tools":[]}},"out":{"messages":[],"tools":[],"extra_body":{"z":1,"messages":[1],"tools":[]}},"request_kwargs":{"messages":[1],"tools":[],"extra_body":{"z":1}},"is_openai":true,"env_value":"","case":"chat openai with extra_body"}
+{"func":"chat","out":{"messages":[1],"model":"m"},"out":{"messages":[1],"model":"m"},"request_kwargs":{"messages":[1],"model":"m"},"is_openai":false,"env_value":"","case":"chat non SDK unchanged"}
+{"func":"chat","out":{"messages":[1],"model":"m"},"out":{"messages":[1],"model":"m"},"request_kwargs":{"messages":[1],"model":"m"},"is_openai":true,"env_value":"on","case":"chat escape hatch on"}

@@ -1,27 +1,27 @@
-{"func":"first_word","out":"pending","arg":"pending it's here"}
-{"func":"first_word","out":"approve","arg":"   APPROVE  now"}
-{"func":"first_word","out":"","arg":""}
-{"func":"first_token","out":"list","arg":"list --all"}
-{"func":"first_token","out":"show","arg":"--board myboard show"}
-{"func":"first_token","out":"list","arg":"--board=myboard  List"}
-{"func":"first_token","out":"quoted verb","arg":"  'quoted verb' rest"}
-{"func":"command_verdict","out":"read","name":"status","arg":""}
-{"func":"command_verdict","out":"read","name":"usage","arg":""}
-{"func":"command_verdict","out":"refused","name":"usage","arg":"reset"}
-{"func":"command_verdict","out":"read","name":"skills","arg":"pending"}
-{"func":"command_verdict","out":"control","name":"skills","arg":"approve"}
-{"func":"command_verdict","out":"refused","name":"voice","arg":"TTS"}
-{"func":"command_verdict","out":"control","name":"voice","arg":"list"}
-{"func":"command_verdict","out":"read","name":"kanban","arg":"list --board main"}
-{"func":"command_verdict","out":"refused","name":"kanban","arg":"create"}
-{"func":"command_verdict","out":"read","name":"cron","arg":""}
-{"func":"command_verdict","out":"read","name":"cron","arg":"list -a"}
-{"func":"command_verdict","out":"control","name":"cron","arg":"add daily"}
-{"func":"command_verdict","out":"control","name":"title","arg":"x"}
-{"func":"command_verdict","out":"refused","name":"bogus","arg":""}
-{"func":"command_verdict","out":"read","name":"memory","arg":"pending it's"}
-{"func":"refusal_hint","out":"Run `hermes profile export [name] -o <file>` in a terminal.","name":"export"}
-{"func":"refusal_hint","out":null,"name":"status"}
-{"func":"text","out":"hello","output":{"text":"hello"}}
-{"func":"text","out":"","output":""}
-{"func":"text","out":"","output":null}
+{"func":"first_word","out":"pending","out":"pending","arg":"pending it's here"}
+{"func":"first_word","out":"approve","out":"approve","arg":"   APPROVE  now"}
+{"func":"first_word","out":"","out":"","arg":""}
+{"func":"first_token","out":"list","out":"list","arg":"list --all"}
+{"func":"first_token","out":"show","out":"show","arg":"--board myboard show"}
+{"func":"first_token","out":"list","out":"list","arg":"--board=myboard  List"}
+{"func":"first_token","out":"quoted verb","out":"quoted verb","arg":"  'quoted verb' rest"}
+{"func":"command_verdict","out":"read","out":"read","name":"status","arg":""}
+{"func":"command_verdict","out":"read","out":"read","name":"usage","arg":""}
+{"func":"command_verdict","out":"refused","out":"refused","name":"usage","arg":"reset"}
+{"func":"command_verdict","out":"read","out":"read","name":"skills","arg":"pending"}
+{"func":"command_verdict","out":"control","out":"control","name":"skills","arg":"approve"}
+{"func":"command_verdict","out":"refused","out":"refused","name":"voice","arg":"TTS"}
+{"func":"command_verdict","out":"control","out":"control","name":"voice","arg":"list"}
+{"func":"command_verdict","out":"read","out":"read","name":"kanban","arg":"list --board main"}
+{"func":"command_verdict","out":"refused","out":"refused","name":"kanban","arg":"create"}
+{"func":"command_verdict","out":"read","out":"read","name":"cron","arg":""}
+{"func":"command_verdict","out":"read","out":"read","name":"cron","arg":"list -a"}
+{"func":"command_verdict","out":"control","out":"control","name":"cron","arg":"add daily"}
+{"func":"command_verdict","out":"control","out":"control","name":"title","arg":"x"}
+{"func":"command_verdict","out":"refused","out":"refused","name":"bogus","arg":""}
+{"func":"command_verdict","out":"read","out":"read","name":"memory","arg":"pending it's"}
+{"func":"refusal_hint","out":"Run `hermes profile export [name] -o <file>` in a terminal.","out":"Run `hermes profile export [name] -o <file>` in a terminal.","name":"export"}
+{"func":"refusal_hint","out":null,"out":null,"name":"status"}
+{"func":"text","out":"hello","out":"hello","output":{"text":"hello"}}
+{"func":"text","out":"","out":"","output":""}
+{"func":"text","out":"","out":"","output":null}

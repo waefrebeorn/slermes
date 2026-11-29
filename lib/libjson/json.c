@@ -884,16 +884,30 @@ json_t *json_copy(const json_t *node) {
     }
 }
 
+#ifdef JSON_POISON_FREE
+/* Destroy json-owned memory on free, so a dangling borrow into a freed node fails EVERY run instead of roughly
+ * one run in ten. Only json's own buffers are touched: libc-owned memory (strdup, getline) keeps the real
+ * allocator, so no ownership rule changes and nothing else can break. Build gates with -DJSON_POISON_FREE to use
+ * it (tests/watercup/poison_sweep.py does this per area). */
+#define JSON_POISON_BYTE 0xA5
+static void json_poison(void *p, size_t n) { if (p && n) memset(p, JSON_POISON_BYTE, n); }
+#else
+#define json_poison(p, n) ((void)0)
+#endif
+
 void json_free(json_t *node) {
     if (!node) return;
     switch (node->type) {
-        case JSON_STRING: free(node->str_val); break;
+        case JSON_STRING:
+            json_poison(node->str_val, node->str_len ? node->str_len : (node->str_val ? strlen(node->str_val) : 0));
+            free(node->str_val); break;
         case JSON_ARRAY:
             for (size_t i = 0; i < node->c.count; i++) json_free(node->c.items[i]);
             free(node->c.items);
             break;
         case JSON_OBJECT:
             for (size_t i = 0; i < node->c.count; i++) {
+                json_poison(node->c.keys[i], node->c.keys[i] ? strlen(node->c.keys[i]) : 0);
                 free(node->c.keys[i]);
                 json_free(node->c.items[i]);
             }

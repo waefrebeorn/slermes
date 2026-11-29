@@ -1,18 +1,18 @@
-{"func":"is_eio","out":true,"case":"eio-5","in":{"errno":5}}
-{"func":"is_eio","out":false,"case":"eio-2","in":{"errno":2}}
-{"func":"is_eio","out":false,"case":"eio-0","in":{"errno":0}}
-{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\\","case":"tmux-empty","in":{"seq":""}}
-{"func":"tmux_passthrough","out":"\u001bPtmux;hello world\u001b\\","case":"tmux-plain","in":{"seq":"hello world"}}
-{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\u001b[31m\u001b\\","case":"tmux-one-esc","in":{"seq":"\u001b[31m"}}
-{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\u001bA\u001b\u001bB\u001b\\","case":"tmux-two-esc","in":{"seq":"\u001bA\u001bB"}}
-{"func":"tmux_passthrough","out":"\u001bPtmux;a\u001b\u001bb\u001b\u001b\u001b\\","case":"tmux-esc-mid","in":{"seq":"a\u001bb\u001b"}}
-{"func":"rebuilds_scrollback","out":false,"case":"rebuild-empty","in":{"cli_config":{}}}
-{"func":"rebuilds_scrollback","out":false,"case":"rebuild-no-display","in":{"cli_config":{"other":1}}}
-{"func":"rebuilds_scrollback","out":true,"case":"rebuild-str-yes","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"yes"}}}}
-{"func":"rebuilds_scrollback","out":true,"case":"rebuild-str-on-space","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":" ON "}}}}
-{"func":"rebuilds_scrollback","out":true,"case":"rebuild-str-1","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"1"}}}}
-{"func":"rebuilds_scrollback","out":false,"case":"rebuild-str-no","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"no"}}}}
-{"func":"rebuilds_scrollback","out":true,"case":"rebuild-bool-true","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":true}}}}
-{"func":"rebuilds_scrollback","out":false,"case":"rebuild-bool-false","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":false}}}}
-{"func":"rebuilds_scrollback","out":true,"case":"rebuild-num-1","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":1}}}}
-{"func":"rebuilds_scrollback","out":false,"case":"rebuild-num-0","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":0}}}}
+{"func":"is_eio","out":true,"out":true,"case":"eio-5","in":{"errno":5}}
+{"func":"is_eio","out":false,"out":false,"case":"eio-2","in":{"errno":2}}
+{"func":"is_eio","out":false,"out":false,"case":"eio-0","in":{"errno":0}}
+{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\\","out":"\u001bPtmux;\u001b\\","case":"tmux-empty","in":{"seq":""}}
+{"func":"tmux_passthrough","out":"\u001bPtmux;hello world\u001b\\","out":"\u001bPtmux;hello world\u001b\\","case":"tmux-plain","in":{"seq":"hello world"}}
+{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\u001b[31m\u001b\\","out":"\u001bPtmux;\u001b\u001b[31m\u001b\\","case":"tmux-one-esc","in":{"seq":"\u001b[31m"}}
+{"func":"tmux_passthrough","out":"\u001bPtmux;\u001b\u001bA\u001b\u001bB\u001b\\","out":"\u001bPtmux;\u001b\u001bA\u001b\u001bB\u001b\\","case":"tmux-two-esc","in":{"seq":"\u001bA\u001bB"}}
+{"func":"tmux_passthrough","out":"\u001bPtmux;a\u001b\u001bb\u001b\u001b\u001b\\","out":"\u001bPtmux;a\u001b\u001bb\u001b\u001b\u001b\\","case":"tmux-esc-mid","in":{"seq":"a\u001bb\u001b"}}
+{"func":"rebuilds_scrollback","out":false,"out":false,"case":"rebuild-empty","in":{"cli_config":{}}}
+{"func":"rebuilds_scrollback","out":false,"out":false,"case":"rebuild-no-display","in":{"cli_config":{"other":1}}}
+{"func":"rebuilds_scrollback","out":true,"out":true,"case":"rebuild-str-yes","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"yes"}}}}
+{"func":"rebuilds_scrollback","out":true,"out":true,"case":"rebuild-str-on-space","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":" ON "}}}}
+{"func":"rebuilds_scrollback","out":true,"out":true,"case":"rebuild-str-1","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"1"}}}}
+{"func":"rebuilds_scrollback","out":false,"out":false,"case":"rebuild-str-no","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":"no"}}}}
+{"func":"rebuilds_scrollback","out":true,"out":true,"case":"rebuild-bool-true","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":true}}}}
+{"func":"rebuilds_scrollback","out":false,"out":false,"case":"rebuild-bool-false","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":false}}}}
+{"func":"rebuilds_scrollback","out":true,"out":true,"case":"rebuild-num-1","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":1}}}}
+{"func":"rebuilds_scrollback","out":false,"out":false,"case":"rebuild-num-0","in":{"cli_config":{"display":{"cli_rebuild_scrollback_on_redraw":0}}}}

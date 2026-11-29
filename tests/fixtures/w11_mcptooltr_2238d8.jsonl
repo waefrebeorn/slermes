@@ -1,18 +1,18 @@
-{"func":"content_type_base","out":"application/json","case":1,"content_type":"application/json; charset=utf-8"}
-{"func":"content_type_base","out":"text/html","case":2,"content_type":" TEXT/HTML "}
-{"func":"content_type_base","out":"","case":3,"content_type":""}
-{"func":"content_type_base","out":"application/json","case":4,"content_type":"Application/JSON;charset=UTF-8"}
-{"func":"content_type_base","out":"text/event-stream","case":5,"content_type":"text/event-stream;x=1"}
-{"func":"content_type_base","out":"","case":6,"content_type":"  ; foo=bar"}
-{"func":"content_type_base","out":"mixed case/type","case":7,"content_type":"\tMiXeD Case/TYPE  ; q=1"}
-{"func":"is_2xx","out":false,"case":8,"status":199}
-{"func":"is_2xx","out":true,"case":9,"status":200}
-{"func":"is_2xx","out":true,"case":10,"status":204}
-{"func":"is_2xx","out":true,"case":11,"status":299}
-{"func":"is_2xx","out":false,"case":12,"status":300}
-{"func":"is_2xx","out":false,"case":13,"status":404}
-{"func":"is_2xx","out":false,"case":14,"status":500}
-{"func":"present","out":{"a":1,"c":"x"},"case":15,"kwargs":{"a":1,"b":null,"c":"x","d":null}}
-{"func":"present","out":{},"case":16,"kwargs":{}}
-{"func":"present","out":{},"case":17,"kwargs":{"only":null}}
-{"func":"present","out":{"flag":true,"zero":0,"empty":"","obj":{"k":null},"arr":[1,null]},"case":18,"kwargs":{"flag":true,"zero":0,"empty":"","obj":{"k":null},"arr":[1,null]}}
+{"func":"content_type_base","out":"application/json","out":"application/json","case":1,"content_type":"application/json; charset=utf-8"}
+{"func":"content_type_base","out":"text/html","out":"text/html","case":2,"content_type":" TEXT/HTML "}
+{"func":"content_type_base","out":"","out":"","case":3,"content_type":""}
+{"func":"content_type_base","out":"application/json","out":"application/json","case":4,"content_type":"Application/JSON;charset=UTF-8"}
+{"func":"content_type_base","out":"text/event-stream","out":"text/event-stream","case":5,"content_type":"text/event-stream;x=1"}
+{"func":"content_type_base","out":"","out":"","case":6,"content_type":"  ; foo=bar"}
+{"func":"content_type_base","out":"mixed case/type","out":"mixed case/type","case":7,"content_type":"\tMiXeD Case/TYPE  ; q=1"}
+{"func":"is_2xx","out":false,"out":false,"case":8,"status":199}
+{"func":"is_2xx","out":true,"out":true,"case":9,"status":200}
+{"func":"is_2xx","out":true,"out":true,"case":10,"status":204}
+{"func":"is_2xx","out":true,"out":true,"case":11,"status":299}
+{"func":"is_2xx","out":false,"out":false,"case":12,"status":300}
+{"func":"is_2xx","out":false,"out":false,"case":13,"status":404}
+{"func":"is_2xx","out":false,"out":false,"case":14,"status":500}
+{"func":"present","out":{"a":1,"c":"x"},"out":{"a":1,"c":"x"},"case":15,"kwargs":{"a":1,"b":null,"c":"x","d":null}}
+{"func":"present","out":{},"out":{},"case":16,"kwargs":{}}
+{"func":"present","out":{},"out":{},"case":17,"kwargs":{"only":null}}
+{"func":"present","out":{"flag":true,"zero":0,"empty":"","obj":{"k":null},"arr":[1,null]},"out":{"flag":true,"zero":0,"empty":"","obj":{"k":null},"arr":[1,null]},"case":18,"kwargs":{"flag":true,"zero":0,"empty":"","obj":{"k":null},"arr":[1,null]}}

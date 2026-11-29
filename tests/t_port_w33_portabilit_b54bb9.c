@@ -146,7 +146,7 @@ int main(void) {
         }
         for (i = 0; i < json_object_size(in); i++) {
             const char *k = json_object_get_key_at(in, i);
-            if (!k || !strcmp(k, "func") || !strcmp(k, "case")) continue;
+            if (!k || !strcmp(k, "func") || !strcmp(k, "out") || !strcmp(k, "case")) continue;
             putchar(',');
             echo_str(k);
             putchar(':');

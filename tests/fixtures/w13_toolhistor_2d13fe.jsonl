@@ -1,20 +1,20 @@
-{"func":"text_of","out":"hello world","case":1,"content":"hello world"}
-{"func":"text_of","out":"","case":2,"content":null}
-{"func":"text_of","out":"a\nb\nc","case":3,"content":["a","b","c"]}
-{"func":"text_of","out":"hi\nplain","case":4,"content":[{"type":"text","text":"hi"},"plain"]}
-{"func":"text_of","out":"x\ny","case":5,"content":[{"text":"x"},{"type":null,"text":"y"}]}
-{"func":"text_of","out":"[non-text content]\n[non-text content]","case":6,"content":[{"type":"image","text":"no"},{"type":"image"}]}
-{"func":"text_of","out":"\nok","case":7,"content":[{"type":"text","text":""},{"type":"text","text":"ok"}]}
-{"func":"text_of","out":"a\nb\n[non-text content]\n[non-text content]\nc","case":8,"content":["a",{"type":"text","text":"b"},{"type":"image"},null,{"text":"c"}]}
-{"func":"text_of","out":"","case":9,"content":[]}
-{"func":"history","out":[{"role":"tool","content":"x"}],"case":10,"messages":[{"role":"tool","content":"x"}],"tools":["foo"],"tool_choice":null}
-{"func":"history","out":[{"role":"assistant","content":"[Tool result c1]: r"}],"case":11,"messages":[{"role":"tool","tool_call_id":"c1","content":"r"}],"tools":["foo"],"tool_choice":"none"}
-{"func":"history","out":[{"role":"assistant","content":"[Tool result c1]: {'type': 'text', 'text': 'result'}"}],"case":12,"messages":[{"role":"tool","tool_call_id":"c1","content":{"type":"text","text":"result"}}],"tools":null,"tool_choice":null}
-{"func":"history","out":[{"role":"assistant","content":"[Tool result ]: "}],"case":13,"messages":[{"role":"tool","tool_call_id":null,"content":null}]}
-{"func":"history","out":[{"role":"assistant","content":"before\n[Tool calls:\n  foo({\"a\":1})\n]"}],"case":14,"messages":[{"role":"assistant","content":"before","tool_calls":[{"function":{"name":"foo","arguments":"{\"a\":1}"}}]}]}
-{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  foo()\n]"}],"case":15,"messages":[{"role":"assistant","tool_calls":[{"function":{"name":"foo"}}]}]}
-{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  tool()\n]"}],"case":16,"messages":[{"role":"assistant","tool_calls":[{}]}]}
-{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  a(1)\n  b(2)\n]"}],"case":17,"messages":[{"role":"assistant","tool_calls":[{"function":{"name":"a","arguments":"1"}},{"function":{"name":"b","arguments":"2"}}]}]}
-{"func":"history","out":[{"role":"user","content":"hi"},{"role":"assistant","content":"yo"}],"case":18,"messages":[{"role":"user","content":"hi"},{"role":"assistant","content":"yo"}]}
-{"func":"history","out":[],"case":19,"messages":[]}
-{"func":"history","out":[{"role":"user","content":"u"},{"role":"assistant","content":"[Tool result t1]: res"},{"role":"assistant","content":"mid\n[Tool calls:\n  go({})\n]"},{"role":"assistant","content":"plain"}],"case":20,"messages":[{"role":"user","content":"u"},{"role":"tool","tool_call_id":"t1","content":"res"},{"role":"assistant","content":"mid","tool_calls":[{"function":{"name":"go","arguments":"{}"}}]},{"role":"assistant","content":"plain"}],"tool_choice":"none"}
+{"func":"text_of","out":"hello world","out":"hello world","case":1,"content":"hello world"}
+{"func":"text_of","out":"","out":"","case":2,"content":null}
+{"func":"text_of","out":"a\nb\nc","out":"a\nb\nc","case":3,"content":["a","b","c"]}
+{"func":"text_of","out":"hi\nplain","out":"hi\nplain","case":4,"content":[{"type":"text","text":"hi"},"plain"]}
+{"func":"text_of","out":"x\ny","out":"x\ny","case":5,"content":[{"text":"x"},{"type":null,"text":"y"}]}
+{"func":"text_of","out":"[non-text content]\n[non-text content]","out":"[non-text content]\n[non-text content]","case":6,"content":[{"type":"image","text":"no"},{"type":"image"}]}
+{"func":"text_of","out":"\nok","out":"\nok","case":7,"content":[{"type":"text","text":""},{"type":"text","text":"ok"}]}
+{"func":"text_of","out":"a\nb\n[non-text content]\n[non-text content]\nc","out":"a\nb\n[non-text content]\n[non-text content]\nc","case":8,"content":["a",{"type":"text","text":"b"},{"type":"image"},null,{"text":"c"}]}
+{"func":"text_of","out":"","out":"","case":9,"content":[]}
+{"func":"history","out":[{"role":"tool","content":"x"}],"out":[{"role":"tool","content":"x"}],"case":10,"messages":[{"role":"tool","content":"x"}],"tools":["foo"],"tool_choice":null}
+{"func":"history","out":[{"role":"assistant","content":"[Tool result c1]: r"}],"out":[{"role":"assistant","content":"[Tool result c1]: r"}],"case":11,"messages":[{"role":"tool","tool_call_id":"c1","content":"r"}],"tools":["foo"],"tool_choice":"none"}
+{"func":"history","out":[{"role":"assistant","content":"[Tool result c1]: {'type': 'text', 'text': 'result'}"}],"out":[{"role":"assistant","content":"[Tool result c1]: {'type': 'text', 'text': 'result'}"}],"case":12,"messages":[{"role":"tool","tool_call_id":"c1","content":{"type":"text","text":"result"}}],"tools":null,"tool_choice":null}
+{"func":"history","out":[{"role":"assistant","content":"[Tool result ]: "}],"out":[{"role":"assistant","content":"[Tool result ]: "}],"case":13,"messages":[{"role":"tool","tool_call_id":null,"content":null}]}
+{"func":"history","out":[{"role":"assistant","content":"before\n[Tool calls:\n  foo({\"a\":1})\n]"}],"out":[{"role":"assistant","content":"before\n[Tool calls:\n  foo({\"a\":1})\n]"}],"case":14,"messages":[{"role":"assistant","content":"before","tool_calls":[{"function":{"name":"foo","arguments":"{\"a\":1}"}}]}]}
+{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  foo()\n]"}],"out":[{"role":"assistant","content":"[Tool calls:\n  foo()\n]"}],"case":15,"messages":[{"role":"assistant","tool_calls":[{"function":{"name":"foo"}}]}]}
+{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  tool()\n]"}],"out":[{"role":"assistant","content":"[Tool calls:\n  tool()\n]"}],"case":16,"messages":[{"role":"assistant","tool_calls":[{}]}]}
+{"func":"history","out":[{"role":"assistant","content":"[Tool calls:\n  a(1)\n  b(2)\n]"}],"out":[{"role":"assistant","content":"[Tool calls:\n  a(1)\n  b(2)\n]"}],"case":17,"messages":[{"role":"assistant","tool_calls":[{"function":{"name":"a","arguments":"1"}},{"function":{"name":"b","arguments":"2"}}]}]}
+{"func":"history","out":[{"role":"user","content":"hi"},{"role":"assistant","content":"yo"}],"out":[{"role":"user","content":"hi"},{"role":"assistant","content":"yo"}],"case":18,"messages":[{"role":"user","content":"hi"},{"role":"assistant","content":"yo"}]}
+{"func":"history","out":[],"out":[],"case":19,"messages":[]}
+{"func":"history","out":[{"role":"user","content":"u"},{"role":"assistant","content":"[Tool result t1]: res"},{"role":"assistant","content":"mid\n[Tool calls:\n  go({})\n]"},{"role":"assistant","content":"plain"}],"out":[{"role":"user","content":"u"},{"role":"assistant","content":"[Tool result t1]: res"},{"role":"assistant","content":"mid\n[Tool calls:\n  go({})\n]"},{"role":"assistant","content":"plain"}],"case":20,"messages":[{"role":"user","content":"u"},{"role":"tool","tool_call_id":"t1","content":"res"},{"role":"assistant","content":"mid","tool_calls":[{"function":{"name":"go","arguments":"{}"}}]},{"role":"assistant","content":"plain"}],"tool_choice":"none"}

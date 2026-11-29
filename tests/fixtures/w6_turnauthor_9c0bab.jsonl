@@ -1,16 +1,16 @@
-{"func":"env_key","out":"HERMES_TURN_AUTHOR","case":1}
-{"func":"clean_text","out":"helloworld","case":2,"value":"  hello\u0007world  "}
-{"func":"clean_text","out":null,"case":3,"value":123}
-{"func":"clean_text","out":null,"case":4,"value":"\t\n "}
-{"func":"bot_flag","out":true,"case":5,"value":" YES "}
-{"func":"bot_flag","out":false,"case":6,"value":"maybe"}
-{"func":"bot_flag","out":true,"case":7,"value":true}
-{"func":"bot_author_id","out":"bot:relay-host/support","case":8,"profile":"support","origin":" relay-host "}
-{"func":"bot_author_id","out":"bot:support","case":9,"profile":"support","origin":""}
-{"func":"parse","out":{"id":"alice","name":"Alice","is_bot":false},"case":10,"raw":{"id":" alice ","name":"Alice ","is_bot":false}}
-{"func":"parse","out":{"id":"bot:helper","name":"Helper","is_bot":true,"hops":3},"case":11,"raw":"{\"id\":\"bot:helper\",\"name\":\"Helper\",\"is_bot\":\"yes\",\"hops\":3}"}
-{"func":"parse","out":{"id":"bot:relay-1/helper","name":null,"is_bot":true},"case":12,"raw":{"id":"bot:helper","name":null,"is_bot":true,"origin":"relay-1","hops":1001}}
-{"func":"parse","out":null,"case":13,"raw":null}
-{"func":"env","out":{"HERMES_TURN_AUTHOR":"{\"id\":\"u-1\",\"name\":\"User\",\"is_bot\":false}"},"case":14,"author":{"id":"u-1","name":"User","is_bot":false}}
-{"func":"a2a_key","out":"a2a:bot:relay/host","case":15,"author":{"id":"bot:relay/host","is_bot":true}}
-{"func":"a2a_key","out":null,"case":16,"author":{"id":"u-1","is_bot":false}}
+{"func":"env_key","out":"HERMES_TURN_AUTHOR","out":"HERMES_TURN_AUTHOR","case":1}
+{"func":"clean_text","out":"helloworld","out":"helloworld","case":2,"value":"  hello\u0007world  "}
+{"func":"clean_text","out":null,"out":null,"case":3,"value":123}
+{"func":"clean_text","out":null,"out":null,"case":4,"value":"\t\n "}
+{"func":"bot_flag","out":true,"out":true,"case":5,"value":" YES "}
+{"func":"bot_flag","out":false,"out":false,"case":6,"value":"maybe"}
+{"func":"bot_flag","out":true,"out":true,"case":7,"value":true}
+{"func":"bot_author_id","out":"bot:relay-host/support","out":"bot:relay-host/support","case":8,"profile":"support","origin":" relay-host "}
+{"func":"bot_author_id","out":"bot:support","out":"bot:support","case":9,"profile":"support","origin":""}
+{"func":"parse","out":{"id":"alice","name":"Alice","is_bot":false},"out":{"id":"alice","name":"Alice","is_bot":false},"case":10,"raw":{"id":" alice ","name":"Alice ","is_bot":false}}
+{"func":"parse","out":{"id":"bot:helper","name":"Helper","is_bot":true,"hops":3},"out":{"id":"bot:helper","name":"Helper","is_bot":true,"hops":3},"case":11,"raw":"{\"id\":\"bot:helper\",\"name\":\"Helper\",\"is_bot\":\"yes\",\"hops\":3}"}
+{"func":"parse","out":{"id":"bot:relay-1/helper","name":null,"is_bot":true},"out":{"id":"bot:relay-1/helper","name":null,"is_bot":true},"case":12,"raw":{"id":"bot:helper","name":null,"is_bot":true,"origin":"relay-1","hops":1001}}
+{"func":"parse","out":null,"out":null,"case":13,"raw":null}
+{"func":"env","out":{"HERMES_TURN_AUTHOR":"{\"id\":\"u-1\",\"name\":\"User\",\"is_bot\":false}"},"out":{"HERMES_TURN_AUTHOR":"{\"id\":\"u-1\",\"name\":\"User\",\"is_bot\":false}"},"case":14,"author":{"id":"u-1","name":"User","is_bot":false}}
+{"func":"a2a_key","out":"a2a:bot:relay/host","out":"a2a:bot:relay/host","case":15,"author":{"id":"bot:relay/host","is_bot":true}}
+{"func":"a2a_key","out":null,"out":null,"case":16,"author":{"id":"u-1","is_bot":false}}

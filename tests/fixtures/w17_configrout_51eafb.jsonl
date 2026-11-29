@@ -1,16 +1,16 @@
-{"func":"route_of","out":["",""],"case":"route-auto","in":{"provider":"AUTO","base_url":""}}
-{"func":"route_of","out":["openai","https://api.example.com/v1"],"case":"route-simple","in":{"provider":" OpenAI ","base_url":" https://API.Example.COM:443/v1/ "}}
-{"func":"route_of","out":["custom","http://h:8080/x"],"case":"route-port","in":{"provider":"custom","base_url":"http://H:8080/x/"}}
-{"func":"route_of","out":["",""],"case":"route-empty","in":{"provider":"","base_url":""}}
-{"func":"route_of","out":["x","https://user@h/v1"],"case":"route-userinfo","in":{"provider":"x","base_url":"https://user@H/v1"}}
-{"func":"route_of","out":["x","https://h/v1?a=1"],"case":"route-query","in":{"provider":"x","base_url":"https://h/v1?a=1#"}}
-{"func":"route_of","out":["x","https://h"],"case":"route-slash","in":{"provider":"x","base_url":"https://h/"}}
-{"func":"url","out":"https://h/v1","case":"url-norm","in":{"value":"  https://h/v1/  "}}
-{"func":"url","out":"","case":"url-empty","in":{"value":""}}
-{"func":"url","out":"","case":"url-slashes","in":{"value":"///"}}
-{"func":"clear_aux_credentials","out":{"changed":false,"entry":{"provider":"openai","base_url":"https://api.openai.com/v1","api_key":"k","name":"n"}},"case":"aux-same","in":{"entry":{"provider":"openai","base_url":"https://api.openai.com/v1","api_key":"k","name":"n"},"provider":"openai","base_url":"https://api.openai.com/v1"}}
-{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"openai","base_url":"","name":"n"}},"case":"aux-provider-change","in":{"entry":{"provider":"openai","base_url":"","api_key":"k","key_env":"E","api_mode":"chat","name":"n"},"provider":"anthropic","base_url":""}}
-{"func":"clear_aux_credentials","out":{"changed":false,"entry":{"provider":"custom","base_url":"https://h/v1","api_key":"k"}},"case":"aux-custom-same-origin","in":{"entry":{"provider":"custom","base_url":"https://h/v1","api_key":"k"},"provider":"custom","base_url":"https://h/v2"}}
-{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"custom","base_url":"https://h1/v1"}},"case":"aux-custom-other-origin","in":{"entry":{"provider":"custom","base_url":"https://h1/v1","api_key":"k"},"provider":"custom","base_url":"https://h2/v1"}}
-{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"auto","base_url":""}},"case":"aux-auto-to-new","in":{"entry":{"provider":"auto","base_url":"","api_key":"k","api_key_env":"E"},"provider":"openai","base_url":""}}
-{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"a","base_url":"","name":"n","model":"gpt"}},"case":"aux-extra-fields","in":{"entry":{"provider":"a","base_url":"","api":"z","api_mode":"m","name":"n","model":"gpt"},"provider":"b","base_url":""}}
+{"func":"route_of","out":["",""],"out":["",""],"case":"route-auto","in":{"provider":"AUTO","base_url":""}}
+{"func":"route_of","out":["openai","https://api.example.com/v1"],"out":["openai","https://api.example.com/v1"],"case":"route-simple","in":{"provider":" OpenAI ","base_url":" https://API.Example.COM:443/v1/ "}}
+{"func":"route_of","out":["custom","http://h:8080/x"],"out":["custom","http://h:8080/x"],"case":"route-port","in":{"provider":"custom","base_url":"http://H:8080/x/"}}
+{"func":"route_of","out":["",""],"out":["",""],"case":"route-empty","in":{"provider":"","base_url":""}}
+{"func":"route_of","out":["x","https://user@h/v1"],"out":["x","https://user@h/v1"],"case":"route-userinfo","in":{"provider":"x","base_url":"https://user@H/v1"}}
+{"func":"route_of","out":["x","https://h/v1?a=1"],"out":["x","https://h/v1?a=1"],"case":"route-query","in":{"provider":"x","base_url":"https://h/v1?a=1#"}}
+{"func":"route_of","out":["x","https://h"],"out":["x","https://h"],"case":"route-slash","in":{"provider":"x","base_url":"https://h/"}}
+{"func":"url","out":"https://h/v1","out":"https://h/v1","case":"url-norm","in":{"value":"  https://h/v1/  "}}
+{"func":"url","out":"","out":"","case":"url-empty","in":{"value":""}}
+{"func":"url","out":"","out":"","case":"url-slashes","in":{"value":"///"}}
+{"func":"clear_aux_credentials","out":{"changed":false,"entry":{"provider":"openai","base_url":"https://api.openai.com/v1","api_key":"k","name":"n"}},"out":{"changed":false,"entry":{"provider":"openai","base_url":"https://api.openai.com/v1","api_key":"k","name":"n"}},"case":"aux-same","in":{"entry":{"provider":"openai","base_url":"https://api.openai.com/v1","api_key":"k","name":"n"},"provider":"openai","base_url":"https://api.openai.com/v1"}}
+{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"openai","base_url":"","name":"n"}},"out":{"changed":true,"entry":{"provider":"openai","base_url":"","name":"n"}},"case":"aux-provider-change","in":{"entry":{"provider":"openai","base_url":"","api_key":"k","key_env":"E","api_mode":"chat","name":"n"},"provider":"anthropic","base_url":""}}
+{"func":"clear_aux_credentials","out":{"changed":false,"entry":{"provider":"custom","base_url":"https://h/v1","api_key":"k"}},"out":{"changed":false,"entry":{"provider":"custom","base_url":"https://h/v1","api_key":"k"}},"case":"aux-custom-same-origin","in":{"entry":{"provider":"custom","base_url":"https://h/v1","api_key":"k"},"provider":"custom","base_url":"https://h/v2"}}
+{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"custom","base_url":"https://h1/v1"}},"out":{"changed":true,"entry":{"provider":"custom","base_url":"https://h1/v1"}},"case":"aux-custom-other-origin","in":{"entry":{"provider":"custom","base_url":"https://h1/v1","api_key":"k"},"provider":"custom","base_url":"https://h2/v1"}}
+{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"auto","base_url":""}},"out":{"changed":true,"entry":{"provider":"auto","base_url":""}},"case":"aux-auto-to-new","in":{"entry":{"provider":"auto","base_url":"","api_key":"k","api_key_env":"E"},"provider":"openai","base_url":""}}
+{"func":"clear_aux_credentials","out":{"changed":true,"entry":{"provider":"a","base_url":"","name":"n","model":"gpt"}},"out":{"changed":true,"entry":{"provider":"a","base_url":"","name":"n","model":"gpt"}},"case":"aux-extra-fields","in":{"entry":{"provider":"a","base_url":"","api":"z","api_mode":"m","name":"n","model":"gpt"},"provider":"b","base_url":""}}

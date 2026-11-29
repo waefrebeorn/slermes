@@ -1,17 +1,17 @@
-{"func":"same_endpoint","out":true,"a":"HTTP://X/","b":"http://x","case":"case and trailing slash"}
-{"func":"same_endpoint","out":true,"a":null,"b":"","case":"null equals empty"}
-{"func":"same_endpoint","out":false,"a":"a","b":"b","case":"different hosts"}
-{"func":"same_endpoint","out":true,"a":"  https://e/  ","b":"https://e","case":"strip then rstrip"}
-{"func":"same_endpoint","out":true,"a":"","b":null,"case":"empty equals null"}
-{"func":"same_endpoint","out":false,"a":"https://x///","b":"/https://x","case":"rstrip only on right"}
-{"func":"explicit_endpoint","out":true,"provider":"custom","base_url":"https://x","case":"custom with url"}
-{"func":"explicit_endpoint","out":false,"provider":"local","base_url":"  ","case":"local with whitespace url"}
-{"func":"explicit_endpoint","out":true,"provider":"CUSTOM","base_url":"x","case":"uppercase custom"}
-{"func":"explicit_endpoint","out":false,"provider":"openrouter","base_url":"https://x","case":"named provider"}
-{"func":"explicit_endpoint","out":false,"provider":"custom","base_url":"","case":"custom no url"}
-{"func":"explicit_endpoint","out":true,"provider":" custom ","base_url":" x ","case":"strip provider and url"}
-{"func":"entry_elsewhere","out":true,"entry":{"base_url":"https://other"},"base_url":"https://x","case":"different host block"}
-{"func":"entry_elsewhere","out":false,"entry":{"base_url":"https://x/"},"base_url":"https://x","case":"same host block"}
-{"func":"entry_elsewhere","out":false,"entry":null,"base_url":"https://x","case":"null entry"}
-{"func":"entry_elsewhere","out":false,"entry":"str","base_url":"https://x","case":"non-dict entry"}
-{"func":"entry_elsewhere","out":true,"entry":{},"base_url":"https://x","case":"empty block points elsewhere"}
+{"func":"same_endpoint","out":true,"out":true,"a":"HTTP://X/","b":"http://x","case":"case and trailing slash"}
+{"func":"same_endpoint","out":true,"out":true,"a":null,"b":"","case":"null equals empty"}
+{"func":"same_endpoint","out":false,"out":false,"a":"a","b":"b","case":"different hosts"}
+{"func":"same_endpoint","out":true,"out":true,"a":"  https://e/  ","b":"https://e","case":"strip then rstrip"}
+{"func":"same_endpoint","out":true,"out":true,"a":"","b":null,"case":"empty equals null"}
+{"func":"same_endpoint","out":false,"out":false,"a":"https://x///","b":"/https://x","case":"rstrip only on right"}
+{"func":"explicit_endpoint","out":true,"out":true,"provider":"custom","base_url":"https://x","case":"custom with url"}
+{"func":"explicit_endpoint","out":false,"out":false,"provider":"local","base_url":"  ","case":"local with whitespace url"}
+{"func":"explicit_endpoint","out":true,"out":true,"provider":"CUSTOM","base_url":"x","case":"uppercase custom"}
+{"func":"explicit_endpoint","out":false,"out":false,"provider":"openrouter","base_url":"https://x","case":"named provider"}
+{"func":"explicit_endpoint","out":false,"out":false,"provider":"custom","base_url":"","case":"custom no url"}
+{"func":"explicit_endpoint","out":true,"out":true,"provider":" custom ","base_url":" x ","case":"strip provider and url"}
+{"func":"entry_elsewhere","out":true,"out":true,"entry":{"base_url":"https://other"},"base_url":"https://x","case":"different host block"}
+{"func":"entry_elsewhere","out":false,"out":false,"entry":{"base_url":"https://x/"},"base_url":"https://x","case":"same host block"}
+{"func":"entry_elsewhere","out":false,"out":false,"entry":null,"base_url":"https://x","case":"null entry"}
+{"func":"entry_elsewhere","out":false,"out":false,"entry":"str","base_url":"https://x","case":"non-dict entry"}
+{"func":"entry_elsewhere","out":true,"out":true,"entry":{},"base_url":"https://x","case":"empty block points elsewhere"}

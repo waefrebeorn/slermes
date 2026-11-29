@@ -1,21 +1,21 @@
-{"func":"text_or_none","field":"nm","value":null}
-{"func":"text_or_none","field":"nm","value":"hello"}
-{"func":"text_or_none","field":"nm","value":""}
-{"func":"text_or_none","field":"nm","value":5}
-{"func":"text_or_none","field":"nm","value":true}
-{"func":"text_or_none","field":"nm","value":[1]}
-{"func":"int_or_none","field":"f","value":null}
-{"func":"int_or_none","field":"f","value":5.9}
-{"func":"int_or_none","field":"f","value":-2}
-{"func":"int_or_none","field":"f","value":true}
-{"func":"int_or_none","field":"f","value":false}
-{"func":"int_or_none","field":"f","value":"  42 "}
-{"func":"int_or_none","field":"f","value":"abc"}
-{"func":"int_or_none","field":"f","value":[1]}
-{"func":"non_finite_path","path":"root","data":{"a":1}}
-{"func":"non_finite_path","path":"root","data":{"a":{"b":"Infinity"}}}
-{"func":"non_finite_path","path":"root","data":{"x":[1,2,"-Infinity"]}}
-{"func":"non_finite_path","path":"root","data":{"ok":1,"z":"NaN"}}
-{"func":"non_finite_path","path":"r","data":{"d.e":[{"n":1},"NaN"]}}
-{"func":"bounds"}
-{"func":"field_tables"}
+{"func":"text_or_none","out":{"ok":true,"value":null},"field":"nm","value":null}
+{"func":"text_or_none","out":{"ok":true,"value":"hello"},"field":"nm","value":"hello"}
+{"func":"text_or_none","out":{"ok":true,"value":""},"field":"nm","value":""}
+{"func":"text_or_none","out":{"ok":false,"error":"nm must be a string"},"field":"nm","value":5}
+{"func":"text_or_none","out":{"ok":false,"error":"nm must be a string"},"field":"nm","value":true}
+{"func":"text_or_none","out":{"ok":false,"error":"nm must be a string"},"field":"nm","value":[1]}
+{"func":"int_or_none","out":{"ok":true,"value":null},"field":"f","value":null}
+{"func":"int_or_none","out":{"ok":true,"value":"5"},"field":"f","value":5.9000000000000004}
+{"func":"int_or_none","out":{"ok":true,"value":"-2"},"field":"f","value":-2}
+{"func":"int_or_none","out":{"ok":true,"value":"1"},"field":"f","value":true}
+{"func":"int_or_none","out":{"ok":true,"value":"0"},"field":"f","value":false}
+{"func":"int_or_none","out":{"ok":true,"value":"42"},"field":"f","value":"  42 "}
+{"func":"int_or_none","out":{"ok":false,"error":"f must be an integer"},"field":"f","value":"abc"}
+{"func":"int_or_none","out":{"ok":false,"error":"f must be an integer"},"field":"f","value":[1]}
+{"func":"non_finite_path","out":null,"path":"root","data":{"a":1}}
+{"func":"non_finite_path","out":"root.a.b","path":"root","data":{"a":{"b":"Infinity"}}}
+{"func":"non_finite_path","out":"root.x[2]","path":"root","data":{"x":[1,2,"-Infinity"]}}
+{"func":"non_finite_path","out":"root.z","path":"root","data":{"ok":1,"z":"NaN"}}
+{"func":"non_finite_path","out":"r.d.e[1]","path":"r","data":{"d.e":[{"n":1},"NaN"]}}
+{"func":"bounds","out":{"min":"-9223372036854775808","max":"9223372036854775807"}}
+{"func":"field_tables","out":{"session_text":["source","user_id","model","system_prompt","end_reason","cwd","git_branch","git_repo_root","billing_provider","billing_base_url","billing_mode","cost_status","cost_source","pricing_version","title"],"message_text":["tool_call_id","tool_name","effect_disposition","finish_reason","reasoning","reasoning_content","platform_message_id","message_id"],"message_json":["reasoning_details","codex_reasoning_items","codex_message_items","absorbed_message_uids","tool_call_uids"],"int":["input_tokens","output_tokens","cache_read_tokens","cache_write_tokens","reasoning_tokens","api_call_count"],"float":["ended_at","estimated_cost_usd","actual_cost_usd"]}}

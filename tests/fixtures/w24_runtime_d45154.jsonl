@@ -1,36 +1,36 @@
-{"func":"termux","out":true,"case":"runtime-termux-prefix","env":{"PREFIX":"/data/data/com.termux/files/usr"}}
-{"func":"termux","out":true,"case":"runtime-termux-version","env":{"PREFIX":"/usr","TERMUX_VERSION":"0.118.0"}}
-{"func":"termux","out":false,"case":"runtime-termux-empty-env","env":{}}
-{"func":"termux","out":false,"case":"runtime-termux-plain-prefix","env":{"PREFIX":"/usr/local"}}
-{"func":"termux","out":false,"case":"runtime-termux-both-empty","env":{"PREFIX":"","TERMUX_VERSION":""}}
-{"func":"termux","out":false,"case":"runtime-termux-null-values","env":{"PREFIX":null,"TERMUX_VERSION":null}}
-{"func":"termux","out":false,"case":"runtime-termux-binding","env":{"PREFIX":"prefix"}}
-{"func":"wsl","out":true,"case":"runtime-wsl-microsoft","proc":{"proc_version":"Linux version 5.15.90.1-microsoft-standard-WSL2 (gcc) #1 SMP"}}
-{"func":"wsl","out":false,"case":"runtime-wsl-plain-linux","proc":{"proc_version":"Linux version 6.1.0-13-amd64 (debian-kernel) #1 SMP"}}
-{"func":"wsl","out":true,"case":"runtime-wsl-upper","proc":{"proc_version":"Linux version MICROSOFT"}}
-{"func":"wsl","out":false,"case":"runtime-wsl-empty","proc":{"proc_version":""}}
-{"func":"wsl","out":false,"case":"runtime-wsl-unreadable","proc":{"proc_version":null}}
-{"func":"proc_marker","out":true,"case":"runtime-proc-docker","proc":{"content":"12:memory:/docker/0123456789abcdef\n11:cpu:/docker/0123456789abcdef"}}
-{"func":"proc_marker","out":false,"case":"runtime-proc-init-scope","proc":{"content":"0::/init.scope"}}
-{"func":"proc_marker","out":false,"case":"runtime-proc-empty","proc":{"content":""}}
-{"func":"proc_marker","out":true,"case":"runtime-proc-kubepods","proc":{"content":"0::/kubepods/besteffort/pod1234"}}
-{"func":"proc_marker","out":true,"case":"runtime-proc-lxc-marker","proc":{"content":"4:memory:/lxc/payload"}}
-{"func":"proc_marker","out":true,"case":"runtime-proc-custom-lxc","proc":{"content":"4:memory:/lxc/payload","markers":["lxc"]}}
-{"func":"proc_marker","out":false,"case":"runtime-proc-custom-empty-markers","proc":{"content":"12:memory:/docker/abc","markers":[]}}
-{"func":"proc_marker","out":true,"case":"runtime-proc-containerd","proc":{"content":"0::/system.slice/containerd.service"}}
-{"func":"root_mount","out":false,"case":"runtime-root-plain","proc":{"content":"36 35 98:0 / / rw,relatime shared:1 - ext4 /dev/root rw"}}
-{"func":"root_mount","out":true,"case":"runtime-root-containerd","proc":{"content":"100 99 0:50 / / rw,relatime - overlay overlay rw,lowerdir=/var/lib/containerd/io.containerd.snapshotter"}}
-{"func":"root_mount","out":false,"case":"runtime-root-nonroot-containerd","proc":{"content":"200 36 0:22 / /var/lib/containerd/vol rw - ext4 /dev/sda1 rw"}}
-{"func":"root_mount","out":false,"case":"runtime-root-empty","proc":{"content":""}}
-{"func":"root_mount","out":true,"case":"runtime-root-custom-ext4","proc":{"content":"36 35 98:0 / / rw - ext4 /dev/root rw","markers":["ext4"]}}
-{"func":"root_mount","out":false,"case":"runtime-root-custom-empty","proc":{"content":"100 99 0:50 / / rw - overlay overlay rw,lowerdir=/containerd","markers":[]}}
-{"func":"root_mount","out":false,"case":"runtime-root-mixed-lines","proc":{"content":"200 36 0:22 / /var/lib/kubepods rw - ext4 /dev/sda1 rw\n36 35 98:0 / / rw - ext4 /dev/root rw"}}
-{"func":"root_mount","out":false,"case":"runtime-root-short-line","proc":{"content":"36 35 98:0 /"}}
-{"func":"container","out":false,"case":"runtime-container-nothing","env":{}}
-{"func":"container","out":true,"case":"runtime-container-dockerenv","env":{"dockerenv":true}}
-{"func":"container","out":true,"case":"runtime-container-containerenv","env":{"containerenv":true}}
-{"func":"container","out":true,"case":"runtime-container-k8s","env":{"k8s_host":"10.96.0.1"}}
-{"func":"container","out":true,"case":"runtime-container-cgroup","env":{"cgroup":"0::/docker/abc"}}
-{"func":"container","out":true,"case":"runtime-container-mountinfo","env":{"mountinfo":"100 99 0:50 / / rw - overlay overlay rw,lowerdir=/run/containerd/x"}}
-{"func":"container","out":false,"case":"runtime-container-host","env":{"cgroup":"0::/init.scope","mountinfo":"36 35 98:0 / / rw - ext4 /dev/root rw"}}
-{"func":"container","out":true,"case":"runtime-container-lxc-flag-off","env":{"dockerenv":false,"cgroup":"4:memory:/lxc/payload"}}
+{"func":"termux","out":true,"out":true,"case":"runtime-termux-prefix","env":{"PREFIX":"/data/data/com.termux/files/usr"}}
+{"func":"termux","out":true,"out":true,"case":"runtime-termux-version","env":{"PREFIX":"/usr","TERMUX_VERSION":"0.118.0"}}
+{"func":"termux","out":false,"out":false,"case":"runtime-termux-empty-env","env":{}}
+{"func":"termux","out":false,"out":false,"case":"runtime-termux-plain-prefix","env":{"PREFIX":"/usr/local"}}
+{"func":"termux","out":false,"out":false,"case":"runtime-termux-both-empty","env":{"PREFIX":"","TERMUX_VERSION":""}}
+{"func":"termux","out":false,"out":false,"case":"runtime-termux-null-values","env":{"PREFIX":null,"TERMUX_VERSION":null}}
+{"func":"termux","out":false,"out":false,"case":"runtime-termux-binding","env":{"PREFIX":"prefix"}}
+{"func":"wsl","out":true,"out":true,"case":"runtime-wsl-microsoft","proc":{"proc_version":"Linux version 5.15.90.1-microsoft-standard-WSL2 (gcc) #1 SMP"}}
+{"func":"wsl","out":false,"out":false,"case":"runtime-wsl-plain-linux","proc":{"proc_version":"Linux version 6.1.0-13-amd64 (debian-kernel) #1 SMP"}}
+{"func":"wsl","out":true,"out":true,"case":"runtime-wsl-upper","proc":{"proc_version":"Linux version MICROSOFT"}}
+{"func":"wsl","out":false,"out":false,"case":"runtime-wsl-empty","proc":{"proc_version":""}}
+{"func":"wsl","out":false,"out":false,"case":"runtime-wsl-unreadable","proc":{"proc_version":null}}
+{"func":"proc_marker","out":true,"out":true,"case":"runtime-proc-docker","proc":{"content":"12:memory:/docker/0123456789abcdef\n11:cpu:/docker/0123456789abcdef"}}
+{"func":"proc_marker","out":false,"out":false,"case":"runtime-proc-init-scope","proc":{"content":"0::/init.scope"}}
+{"func":"proc_marker","out":false,"out":false,"case":"runtime-proc-empty","proc":{"content":""}}
+{"func":"proc_marker","out":true,"out":true,"case":"runtime-proc-kubepods","proc":{"content":"0::/kubepods/besteffort/pod1234"}}
+{"func":"proc_marker","out":true,"out":true,"case":"runtime-proc-lxc-marker","proc":{"content":"4:memory:/lxc/payload"}}
+{"func":"proc_marker","out":true,"out":true,"case":"runtime-proc-custom-lxc","proc":{"content":"4:memory:/lxc/payload","markers":["lxc"]}}
+{"func":"proc_marker","out":false,"out":false,"case":"runtime-proc-custom-empty-markers","proc":{"content":"12:memory:/docker/abc","markers":[]}}
+{"func":"proc_marker","out":true,"out":true,"case":"runtime-proc-containerd","proc":{"content":"0::/system.slice/containerd.service"}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-plain","proc":{"content":"36 35 98:0 / / rw,relatime shared:1 - ext4 /dev/root rw"}}
+{"func":"root_mount","out":true,"out":true,"case":"runtime-root-containerd","proc":{"content":"100 99 0:50 / / rw,relatime - overlay overlay rw,lowerdir=/var/lib/containerd/io.containerd.snapshotter"}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-nonroot-containerd","proc":{"content":"200 36 0:22 / /var/lib/containerd/vol rw - ext4 /dev/sda1 rw"}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-empty","proc":{"content":""}}
+{"func":"root_mount","out":true,"out":true,"case":"runtime-root-custom-ext4","proc":{"content":"36 35 98:0 / / rw - ext4 /dev/root rw","markers":["ext4"]}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-custom-empty","proc":{"content":"100 99 0:50 / / rw - overlay overlay rw,lowerdir=/containerd","markers":[]}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-mixed-lines","proc":{"content":"200 36 0:22 / /var/lib/kubepods rw - ext4 /dev/sda1 rw\n36 35 98:0 / / rw - ext4 /dev/root rw"}}
+{"func":"root_mount","out":false,"out":false,"case":"runtime-root-short-line","proc":{"content":"36 35 98:0 /"}}
+{"func":"container","out":false,"out":false,"case":"runtime-container-nothing","env":{}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-dockerenv","env":{"dockerenv":true}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-containerenv","env":{"containerenv":true}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-k8s","env":{"k8s_host":"10.96.0.1"}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-cgroup","env":{"cgroup":"0::/docker/abc"}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-mountinfo","env":{"mountinfo":"100 99 0:50 / / rw - overlay overlay rw,lowerdir=/run/containerd/x"}}
+{"func":"container","out":false,"out":false,"case":"runtime-container-host","env":{"cgroup":"0::/init.scope","mountinfo":"36 35 98:0 / / rw - ext4 /dev/root rw"}}
+{"func":"container","out":true,"out":true,"case":"runtime-container-lxc-flag-off","env":{"dockerenv":false,"cgroup":"4:memory:/lxc/payload"}}

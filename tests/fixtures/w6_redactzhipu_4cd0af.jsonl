@@ -1,13 +1,13 @@
-{"func":"find","out":[],"case":"empty","text":""}
-{"func":"find","out":["0123456789abcdef0123456789abcdef.AbcDef0123456789"],"case":"plain valid min suffix","text":"0123456789abcdef0123456789abcdef.AbcDef0123456789"}
-{"func":"find","out":[],"case":"long alnum suffix","text":"key is aaaa0123456789abcdef0123456789abcdef.abcdefghijklmnopqrstuvwxyz0123456789 done"}
-{"func":"find","out":[],"case":"lookbehind letter","text":"x0123456789abcdef0123456789abcdef.abcdefghijklmnop"}
-{"func":"find","out":[],"case":"lookbehind dot","text":".0123456789abcdef0123456789abcdef.abcdefghijklmnop"}
-{"func":"find","out":[],"case":"lookahead dash","text":"0123456789abcdef0123456789abcdef.abcdefghijklmnop-end"}
-{"func":"find","out":[],"case":"lookahead underscore","text":"0123456789abcdef0123456789abcdef.abcdefghijklmnop_foo"}
-{"func":"find","out":[],"case":"uppercase hex no match","text":"0123456789ABCDEF0123456789abcdef.abcdefghijklmnop"}
-{"func":"find","out":[],"case":"short hex 31","text":"0123456789abcde0123456789abcdef.abcdefghijklmnop"}
-{"func":"find","out":[],"case":"short suffix 15","text":"0123456789abcdef0123456789abcdef.abcdefghijklmno"}
-{"func":"find","out":["0123456789abcdef0123456789abcdef.abcdef0123456789bundle"],"case":"content hash bundle no match","text":"0123456789abcdef0123456789abcdef.abcdef0123456789bundle"}
-{"func":"find","out":["0123456789abcdef0123456789abcdef.aaaaaaaaaaaaaaaa","0123456789abcdef0123456789abcdef.BBBBBBBBBBBBBBBB"],"case":"two keys in text","text":"0123456789abcdef0123456789abcdef.aaaaaaaaaaaaaaaa and 0123456789abcdef0123456789abcdef.BBBBBBBBBBBBBBBB"}
-{"func":"find","out":["0123456789abcdef0123456789abcdef.A1B2C3D4E5F6G7H8I"],"case":"key at end of string","text":"prefix 0123456789abcdef0123456789abcdef.A1B2C3D4E5F6G7H8I"}
+{"func":"find","out":[],"out":[],"case":"empty","text":""}
+{"func":"find","out":["0123456789abcdef0123456789abcdef.AbcDef0123456789"],"out":["0123456789abcdef0123456789abcdef.AbcDef0123456789"],"case":"plain valid min suffix","text":"0123456789abcdef0123456789abcdef.AbcDef0123456789"}
+{"func":"find","out":[],"out":[],"case":"long alnum suffix","text":"key is aaaa0123456789abcdef0123456789abcdef.abcdefghijklmnopqrstuvwxyz0123456789 done"}
+{"func":"find","out":[],"out":[],"case":"lookbehind letter","text":"x0123456789abcdef0123456789abcdef.abcdefghijklmnop"}
+{"func":"find","out":[],"out":[],"case":"lookbehind dot","text":".0123456789abcdef0123456789abcdef.abcdefghijklmnop"}
+{"func":"find","out":[],"out":[],"case":"lookahead dash","text":"0123456789abcdef0123456789abcdef.abcdefghijklmnop-end"}
+{"func":"find","out":[],"out":[],"case":"lookahead underscore","text":"0123456789abcdef0123456789abcdef.abcdefghijklmnop_foo"}
+{"func":"find","out":[],"out":[],"case":"uppercase hex no match","text":"0123456789ABCDEF0123456789abcdef.abcdefghijklmnop"}
+{"func":"find","out":[],"out":[],"case":"short hex 31","text":"0123456789abcde0123456789abcdef.abcdefghijklmnop"}
+{"func":"find","out":[],"out":[],"case":"short suffix 15","text":"0123456789abcdef0123456789abcdef.abcdefghijklmno"}
+{"func":"find","out":["0123456789abcdef0123456789abcdef.abcdef0123456789bundle"],"out":["0123456789abcdef0123456789abcdef.abcdef0123456789bundle"],"case":"content hash bundle no match","text":"0123456789abcdef0123456789abcdef.abcdef0123456789bundle"}
+{"func":"find","out":["0123456789abcdef0123456789abcdef.aaaaaaaaaaaaaaaa","0123456789abcdef0123456789abcdef.BBBBBBBBBBBBBBBB"],"out":["0123456789abcdef0123456789abcdef.aaaaaaaaaaaaaaaa","0123456789abcdef0123456789abcdef.BBBBBBBBBBBBBBBB"],"case":"two keys in text","text":"0123456789abcdef0123456789abcdef.aaaaaaaaaaaaaaaa and 0123456789abcdef0123456789abcdef.BBBBBBBBBBBBBBBB"}
+{"func":"find","out":["0123456789abcdef0123456789abcdef.A1B2C3D4E5F6G7H8I"],"out":["0123456789abcdef0123456789abcdef.A1B2C3D4E5F6G7H8I"],"case":"key at end of string","text":"prefix 0123456789abcdef0123456789abcdef.A1B2C3D4E5F6G7H8I"}

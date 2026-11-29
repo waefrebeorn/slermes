@@ -1,58 +1,58 @@
-{"func":"fmt","out":"0","case":"zero","amount":0}
-{"func":"fmt","out":"5","case":"int","amount":5}
-{"func":"fmt","out":"1,234","case":"thousands","amount":1234}
-{"func":"fmt","out":"1,000,000","case":"millions","amount":1000000}
-{"func":"fmt","out":"12.5","case":"float half","amount":12.5}
-{"func":"fmt","out":"1,234.5","case":"float thousands","amount":1234.5}
-{"func":"fmt","out":"3.14","case":"pi","amount":3.1415899999999999}
-{"func":"fmt","out":"1","case":"one","amount":1}
-{"func":"fmt","out":"100,000","case":"hundred k","amount":100000}
-{"func":"qty","out":"1 credit","case":"singular","amount":1,"unit":"credits"}
-{"func":"qty","out":"5 credits","case":"plural","amount":5,"unit":"credits"}
-{"func":"qty","out":"2 credits","case":"two","amount":2,"unit":"credits"}
-{"func":"qty","out":"1 USD","case":"non-s unit","amount":1,"unit":"USD"}
-{"func":"qty","out":"1,000 credits","case":"grouped","amount":1000,"unit":"credits"}
-{"func":"qty","out":"0 credits","case":"zero","amount":0,"unit":"credits"}
-{"func":"qty","out":"3 tokens","case":"plural tokens","amount":3,"unit":"tokens"}
-{"func":"parse_cost","out":{"low":5,"high":5,"note":""},"case":"number","value":5}
-{"func":"parse_cost","out":{"low":0,"high":0,"note":""},"case":"zero","value":0}
-{"func":"parse_cost","out":{"low":1,"high":5,"note":""},"case":"range","value":[1,5]}
-{"func":"parse_cost","out":{"low":3,"high":3,"note":""},"case":"range equal","value":[3,3]}
-{"func":"parse_cost","out":{"low":3,"high":3,"note":"est"},"case":"dict with note","value":{"credits":3,"note":"  est  "}}
-{"func":"parse_cost","out":{"low":7,"high":7,"note":""},"case":"dict no note","value":{"credits":7}}
-{"func":"parse_cost","out":{"error":true},"case":"note not string","value":{"credits":3,"note":5}}
-{"func":"parse_cost","out":{"error":true},"case":"reversed range","value":[5,1]}
-{"func":"parse_cost","out":{"error":true},"case":"negative","value":-1}
-{"func":"parse_cost","out":{"error":true},"case":"bool","value":true}
-{"func":"parse_cost","out":{"error":true},"case":"long range","value":[1,2,3]}
-{"func":"parse_cost","out":{"error":true},"case":"extra dict key","value":{"credits":1,"extra":2}}
-{"func":"parse_cost_policy","out":{"costs":{"a":{"low":5,"high":5,"note":""},"b":{"low":1,"high":2,"note":""}},"limit":100,"unit":"credits"},"case":"two tools","costs":{"a":5,"b":[1,2]},"spend_limit":100,"cost_unit":"credits"}
-{"func":"parse_cost_policy","out":{"costs":{"a":{"low":2,"high":2,"note":""}},"limit":10,"unit":"tokens"},"case":"custom unit","costs":{"a":2},"spend_limit":10,"cost_unit":"tokens"}
-{"func":"parse_cost_policy","out":null,"case":"no costs","costs":null,"spend_limit":100}
-{"func":"parse_cost_policy","out":null,"case":"all zero","costs":{"a":0},"spend_limit":100}
-{"func":"parse_cost_policy","out":{"error":true},"case":"costs not dict","costs":[1,2]}
-{"func":"parse_cost_policy","out":{"error":true},"case":"negative limit","costs":{"a":1},"spend_limit":-5}
-{"func":"parse_cost_policy","out":{"error":true},"case":"unit number","costs":{"a":1},"cost_unit":5}
-{"func":"parse_cost_policy","out":{"error":true},"case":"unit blank","costs":{"a":1},"cost_unit":"   "}
-{"func":"parse_cost_policy","out":{"costs":{"a":{"low":1,"high":1,"note":""}},"limit":0,"unit":"credits"},"case":"unit trimmed","costs":{"a":1},"cost_unit":"  credits  "}
-{"func":"parse_cost_policy","out":{"error":true},"case":"bool spend limit","costs":{"a":1},"spend_limit":true}
-{"func":"unknown_cost_keys","out":["c"],"case":"one unknown","costs":{"a":{"low":1,"high":1,"note":""},"b":{"low":1,"high":1,"note":""},"c":{"low":1,"high":1,"note":""}},"tool_names":["a","b"]}
-{"func":"unknown_cost_keys","out":[],"case":"all offered","costs":{"a":{"low":1,"high":1,"note":""}},"tool_names":["a"]}
-{"func":"unknown_cost_keys","out":[],"case":"all unknown sorted","costs":{"z":{"low":1,"high":1,"note":""},"a":{"low":1,"high":1,"note":""}},"tool_names":[]}
-{"func":"unknown_cost_keys","out":[],"case":"null policy","costs":null,"tool_names":["a"]}
-{"func":"charge_sentence","out":"Costs about 5 credits.","case":"exact","low":5,"high":5,"note":"","unit":"credits"}
-{"func":"charge_sentence","out":"Costs about 5 credits (est).","case":"with note","low":5,"high":5,"note":"est","unit":"credits"}
-{"func":"charge_sentence","out":"Costs 2-5 credits.","case":"range","low":2,"high":5,"note":"","unit":"credits"}
-{"func":"charge_sentence","out":"Costs about 1 credit.","case":"singular","low":1,"high":1,"note":"","unit":"credits"}
-{"func":"spend_sentence","out":"Spend limit for this chat on 'srv': 100 credits.","case":"limit only","spent":0,"server":"srv","limit":100,"unit":"credits"}
-{"func":"spend_sentence","out":"","case":"no limit no spend","spent":0,"server":"srv","limit":0,"unit":"credits"}
-{"func":"spend_sentence","out":"This chat has used about 5 credits on 'srv' (limit 100).","case":"used with limit","spent":5,"server":"srv","limit":100,"unit":"credits"}
-{"func":"spend_sentence","out":"This chat has used about 5 credits on 'srv'.","case":"used no limit","spent":5,"server":"srv","limit":0,"unit":"credits"}
-{"func":"spend_sentence","out":"Spend limit for this chat on 'srv': 1 credit.","case":"singular limit","spent":0,"server":"srv","limit":1,"unit":"credits"}
-{"func":"charge_lines","out":["Costs 2-5 credits (est).","This chat has used about 5 credits on 'srv' (limit 100)."],"case":"both","low":2,"high":5,"note":"est","unit":"credits","spent":5,"server":"srv","limit":100}
-{"func":"charge_lines","out":["Costs about 5 credits."],"case":"one","low":5,"high":5,"note":"","unit":"credits","spent":0,"server":"srv","limit":0}
-{"func":"over_limit","out":true,"case":"over","limit":100,"spent":95,"high":6}
-{"func":"over_limit","out":false,"case":"exact","limit":100,"spent":90,"high":10}
-{"func":"over_limit","out":false,"case":"no limit","limit":0,"spent":95,"high":6}
-{"func":"charge_refusal","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 95 credits on 'srv' and its spend limit is 100 credits. This call (about 6 credits) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","case":"full","tool":"search","server":"srv","spent":95,"limit":100,"high":6,"unit":"credits"}
-{"func":"charge_refusal","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 0 credits on 'srv' and its spend limit is 1 credit. This call (about 1 credit) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","case":"singular","tool":"search","server":"srv","spent":0,"limit":1,"high":1,"unit":"credits"}
+{"func":"fmt","out":"0","out":"0","case":"zero","amount":0}
+{"func":"fmt","out":"5","out":"5","case":"int","amount":5}
+{"func":"fmt","out":"1,234","out":"1,234","case":"thousands","amount":1234}
+{"func":"fmt","out":"1,000,000","out":"1,000,000","case":"millions","amount":1000000}
+{"func":"fmt","out":"12.5","out":"12.5","case":"float half","amount":12.5}
+{"func":"fmt","out":"1,234.5","out":"1,234.5","case":"float thousands","amount":1234.5}
+{"func":"fmt","out":"3.14","out":"3.14","case":"pi","amount":3.1415899999999999}
+{"func":"fmt","out":"1","out":"1","case":"one","amount":1}
+{"func":"fmt","out":"100,000","out":"100,000","case":"hundred k","amount":100000}
+{"func":"qty","out":"1 credit","out":"1 credit","case":"singular","amount":1,"unit":"credits"}
+{"func":"qty","out":"5 credits","out":"5 credits","case":"plural","amount":5,"unit":"credits"}
+{"func":"qty","out":"2 credits","out":"2 credits","case":"two","amount":2,"unit":"credits"}
+{"func":"qty","out":"1 USD","out":"1 USD","case":"non-s unit","amount":1,"unit":"USD"}
+{"func":"qty","out":"1,000 credits","out":"1,000 credits","case":"grouped","amount":1000,"unit":"credits"}
+{"func":"qty","out":"0 credits","out":"0 credits","case":"zero","amount":0,"unit":"credits"}
+{"func":"qty","out":"3 tokens","out":"3 tokens","case":"plural tokens","amount":3,"unit":"tokens"}
+{"func":"parse_cost","out":{"low":5,"high":5,"note":""},"out":{"low":5,"high":5,"note":""},"case":"number","value":5}
+{"func":"parse_cost","out":{"low":0,"high":0,"note":""},"out":{"low":0,"high":0,"note":""},"case":"zero","value":0}
+{"func":"parse_cost","out":{"low":1,"high":5,"note":""},"out":{"low":1,"high":5,"note":""},"case":"range","value":[1,5]}
+{"func":"parse_cost","out":{"low":3,"high":3,"note":""},"out":{"low":3,"high":3,"note":""},"case":"range equal","value":[3,3]}
+{"func":"parse_cost","out":{"low":3,"high":3,"note":"est"},"out":{"low":3,"high":3,"note":"est"},"case":"dict with note","value":{"credits":3,"note":"  est  "}}
+{"func":"parse_cost","out":{"low":7,"high":7,"note":""},"out":{"low":7,"high":7,"note":""},"case":"dict no note","value":{"credits":7}}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"note not string","value":{"credits":3,"note":5}}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"reversed range","value":[5,1]}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"negative","value":-1}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"bool","value":true}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"long range","value":[1,2,3]}
+{"func":"parse_cost","out":{"error":true},"out":{"error":true},"case":"extra dict key","value":{"credits":1,"extra":2}}
+{"func":"parse_cost_policy","out":{"costs":{"a":{"low":5,"high":5,"note":""},"b":{"low":1,"high":2,"note":""}},"limit":100,"unit":"credits"},"out":{"costs":{"a":{"low":5,"high":5,"note":""},"b":{"low":1,"high":2,"note":""}},"limit":100,"unit":"credits"},"case":"two tools","costs":{"a":5,"b":[1,2]},"spend_limit":100,"cost_unit":"credits"}
+{"func":"parse_cost_policy","out":{"costs":{"a":{"low":2,"high":2,"note":""}},"limit":10,"unit":"tokens"},"out":{"costs":{"a":{"low":2,"high":2,"note":""}},"limit":10,"unit":"tokens"},"case":"custom unit","costs":{"a":2},"spend_limit":10,"cost_unit":"tokens"}
+{"func":"parse_cost_policy","out":null,"out":null,"case":"no costs","costs":null,"spend_limit":100}
+{"func":"parse_cost_policy","out":null,"out":null,"case":"all zero","costs":{"a":0},"spend_limit":100}
+{"func":"parse_cost_policy","out":{"error":true},"out":{"error":true},"case":"costs not dict","costs":[1,2]}
+{"func":"parse_cost_policy","out":{"error":true},"out":{"error":true},"case":"negative limit","costs":{"a":1},"spend_limit":-5}
+{"func":"parse_cost_policy","out":{"error":true},"out":{"error":true},"case":"unit number","costs":{"a":1},"cost_unit":5}
+{"func":"parse_cost_policy","out":{"error":true},"out":{"error":true},"case":"unit blank","costs":{"a":1},"cost_unit":"   "}
+{"func":"parse_cost_policy","out":{"costs":{"a":{"low":1,"high":1,"note":""}},"limit":0,"unit":"credits"},"out":{"costs":{"a":{"low":1,"high":1,"note":""}},"limit":0,"unit":"credits"},"case":"unit trimmed","costs":{"a":1},"cost_unit":"  credits  "}
+{"func":"parse_cost_policy","out":{"error":true},"out":{"error":true},"case":"bool spend limit","costs":{"a":1},"spend_limit":true}
+{"func":"unknown_cost_keys","out":["c"],"out":["c"],"case":"one unknown","costs":{"a":{"low":1,"high":1,"note":""},"b":{"low":1,"high":1,"note":""},"c":{"low":1,"high":1,"note":""}},"tool_names":["a","b"]}
+{"func":"unknown_cost_keys","out":[],"out":[],"case":"all offered","costs":{"a":{"low":1,"high":1,"note":""}},"tool_names":["a"]}
+{"func":"unknown_cost_keys","out":[],"out":[],"case":"all unknown sorted","costs":{"z":{"low":1,"high":1,"note":""},"a":{"low":1,"high":1,"note":""}},"tool_names":[]}
+{"func":"unknown_cost_keys","out":[],"out":[],"case":"null policy","costs":null,"tool_names":["a"]}
+{"func":"charge_sentence","out":"Costs about 5 credits.","out":"Costs about 5 credits.","case":"exact","low":5,"high":5,"note":"","unit":"credits"}
+{"func":"charge_sentence","out":"Costs about 5 credits (est).","out":"Costs about 5 credits (est).","case":"with note","low":5,"high":5,"note":"est","unit":"credits"}
+{"func":"charge_sentence","out":"Costs 2-5 credits.","out":"Costs 2-5 credits.","case":"range","low":2,"high":5,"note":"","unit":"credits"}
+{"func":"charge_sentence","out":"Costs about 1 credit.","out":"Costs about 1 credit.","case":"singular","low":1,"high":1,"note":"","unit":"credits"}
+{"func":"spend_sentence","out":"Spend limit for this chat on 'srv': 100 credits.","out":"Spend limit for this chat on 'srv': 100 credits.","case":"limit only","spent":0,"server":"srv","limit":100,"unit":"credits"}
+{"func":"spend_sentence","out":"","out":"","case":"no limit no spend","spent":0,"server":"srv","limit":0,"unit":"credits"}
+{"func":"spend_sentence","out":"This chat has used about 5 credits on 'srv' (limit 100).","out":"This chat has used about 5 credits on 'srv' (limit 100).","case":"used with limit","spent":5,"server":"srv","limit":100,"unit":"credits"}
+{"func":"spend_sentence","out":"This chat has used about 5 credits on 'srv'.","out":"This chat has used about 5 credits on 'srv'.","case":"used no limit","spent":5,"server":"srv","limit":0,"unit":"credits"}
+{"func":"spend_sentence","out":"Spend limit for this chat on 'srv': 1 credit.","out":"Spend limit for this chat on 'srv': 1 credit.","case":"singular limit","spent":0,"server":"srv","limit":1,"unit":"credits"}
+{"func":"charge_lines","out":["Costs 2-5 credits (est).","This chat has used about 5 credits on 'srv' (limit 100)."],"out":["Costs 2-5 credits (est).","This chat has used about 5 credits on 'srv' (limit 100)."],"case":"both","low":2,"high":5,"note":"est","unit":"credits","spent":5,"server":"srv","limit":100}
+{"func":"charge_lines","out":["Costs about 5 credits."],"out":["Costs about 5 credits."],"case":"one","low":5,"high":5,"note":"","unit":"credits","spent":0,"server":"srv","limit":0}
+{"func":"over_limit","out":true,"out":true,"case":"over","limit":100,"spent":95,"high":6}
+{"func":"over_limit","out":false,"out":false,"case":"exact","limit":100,"spent":90,"high":10}
+{"func":"over_limit","out":false,"out":false,"case":"no limit","limit":0,"spent":95,"high":6}
+{"func":"charge_refusal","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 95 credits on 'srv' and its spend limit is 100 credits. This call (about 6 credits) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 95 credits on 'srv' and its spend limit is 100 credits. This call (about 6 credits) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","case":"full","tool":"search","server":"srv","spent":95,"limit":100,"high":6,"unit":"credits"}
+{"func":"charge_refusal","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 0 credits on 'srv' and its spend limit is 1 credit. This call (about 1 credit) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","out":"MCP tool 'search' on server 'srv' was NOT run: this chat has used about 0 credits on 'srv' and its spend limit is 1 credit. This call (about 1 credit) needed an explicit approval and did not get one. Do not retry; tell the user the spend limit was reached.","case":"singular","tool":"search","server":"srv","spent":0,"limit":1,"high":1,"unit":"credits"}

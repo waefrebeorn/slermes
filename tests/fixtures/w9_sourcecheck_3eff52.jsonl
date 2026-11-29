@@ -1,25 +1,25 @@
-{"func":"sha","out":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sha","out":true,"value":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
-{"func":"sha","out":false,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sha","out":false,"value":"gggggggggggggggggggggggggggggggggggggggg"}
-{"func":"sha","out":false,"value":""}
-{"func":"sha","out":false,"value":123}
-{"func":"sha","out":false,"value":null}
-{"func":"cfg","out":"main","desktop_config":{"branch":"main"}}
-{"func":"cfg","out":"feat","desktop_config":{"branch":"  feat  "}}
-{"func":"cfg","out":null,"desktop_config":{"branch":"   "}}
-{"func":"cfg","out":null,"desktop_config":{}}
-{"func":"cfg","out":null,"desktop_config":{"branch":null}}
-{"func":"cfg","out":null,"desktop_config":{"branch":5}}
-{"func":"cfg","out":null,"desktop_config":null}
-{"func":"cob","out":"main","current_branch":"main","fallback":"x"}
-{"func":"cob","out":"x","current_branch":"HEAD","fallback":"x"}
-{"func":"cob","out":"x","current_branch":null,"fallback":"x"}
-{"func":"cob","out":"x","current_branch":"","fallback":"x"}
-{"func":"cob","out":"dev","current_branch":"dev","fallback":null}
-{"func":"remote","out":"origin","embedded":false,"repository":"","origin":"","branch":"main"}
-{"func":"remote","out":"https://github.com/NousResearch/hermes-agent.git","embedded":false,"repository":"NousResearch/hermes-agent","origin":"git@github.com:x.git","branch":"dev"}
-{"func":"remote","out":"origin","embedded":false,"repository":"NousResearch/hermes-agent","origin":"git@github.com:x.git","branch":"main"}
-{"func":"remote","out":"origin","embedded":false,"repository":"fork/repo","origin":"git@github.com:x.git","branch":"dev"}
-{"func":"remote","out":"https://github.com/NousResearch/hermes-agent.git","embedded":true,"repository":"","origin":"","branch":"main"}
-{"func":"remote","out":"origin","embedded":false,"repository":"NousResearch/hermes-agent","origin":"https://github.com/x.git","branch":"dev"}
+{"func":"sha","out":true,"out":true,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sha","out":true,"out":true,"value":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+{"func":"sha","out":false,"out":false,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sha","out":false,"out":false,"value":"gggggggggggggggggggggggggggggggggggggggg"}
+{"func":"sha","out":false,"out":false,"value":""}
+{"func":"sha","out":false,"out":false,"value":123}
+{"func":"sha","out":false,"out":false,"value":null}
+{"func":"cfg","out":"main","out":"main","desktop_config":{"branch":"main"}}
+{"func":"cfg","out":"feat","out":"feat","desktop_config":{"branch":"  feat  "}}
+{"func":"cfg","out":null,"out":null,"desktop_config":{"branch":"   "}}
+{"func":"cfg","out":null,"out":null,"desktop_config":{}}
+{"func":"cfg","out":null,"out":null,"desktop_config":{"branch":null}}
+{"func":"cfg","out":null,"out":null,"desktop_config":{"branch":5}}
+{"func":"cfg","out":null,"out":null,"desktop_config":null}
+{"func":"cob","out":"main","out":"main","current_branch":"main","fallback":"x"}
+{"func":"cob","out":"x","out":"x","current_branch":"HEAD","fallback":"x"}
+{"func":"cob","out":"x","out":"x","current_branch":null,"fallback":"x"}
+{"func":"cob","out":"x","out":"x","current_branch":"","fallback":"x"}
+{"func":"cob","out":"dev","out":"dev","current_branch":"dev","fallback":null}
+{"func":"remote","out":"origin","out":"origin","embedded":false,"repository":"","origin":"","branch":"main"}
+{"func":"remote","out":"https://github.com/NousResearch/hermes-agent.git","out":"https://github.com/NousResearch/hermes-agent.git","embedded":false,"repository":"NousResearch/hermes-agent","origin":"git@github.com:x.git","branch":"dev"}
+{"func":"remote","out":"origin","out":"origin","embedded":false,"repository":"NousResearch/hermes-agent","origin":"git@github.com:x.git","branch":"main"}
+{"func":"remote","out":"origin","out":"origin","embedded":false,"repository":"fork/repo","origin":"git@github.com:x.git","branch":"dev"}
+{"func":"remote","out":"https://github.com/NousResearch/hermes-agent.git","out":"https://github.com/NousResearch/hermes-agent.git","embedded":true,"repository":"","origin":"","branch":"main"}
+{"func":"remote","out":"origin","out":"origin","embedded":false,"repository":"NousResearch/hermes-agent","origin":"https://github.com/x.git","branch":"dev"}

@@ -1,15 +1,15 @@
-{"func":"decode","out":null,"value":null}
-{"func":"decode","out":{"type":"members","dirs":[]},"value":{"kind":"members","paths":[]}}
-{"func":"decode","out":{"type":"members","dirs":["a","b\\c"]},"value":{"kind":"members","paths":["a","b/c"]}}
-{"func":"decode","out":{"type":"members","sources":[["id1","src1"],["id2","d\\s2"]]},"value":{"kind":"members","sources":[["id1","src1"],["id2","d/s2"]]}}
-{"func":"decode","out":{"type":"candidates","dirs":["foo","bar\\baz"]},"value":{"kind":"candidates","paths":["foo","bar\\baz"]}}
-{"func":"decode","out":{"type":"selection","data":{"a":1,"b":[true,null]}},"value":{"kind":"selection","data":{"a":1,"b":[true,null]}}}
-{"func":"decode","out":{"type":"staged","data":{"x":"y"}},"value":{"kind":"staged","data":{"x":"y"}}}
-{"func":"decode","out":"unknown plugin input kind: 'bogus'","value":{"kind":"bogus"}}
-{"func":"encode","out":null,"spec":null,"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"members","paths":["C:\\work\\base\\foo","C:\\work\\base\\bar\\baz"]},"spec":{"type":"members","dirs":["foo","bar/baz"]},"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"members","paths":["C:\\a","D:\\b"]},"spec":{"type":"members","dirs":["C:/a","D:\\b"]},"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"members","sources":[["C:\\id","C:\\src"]]},"spec":{"type":"members","sources":[["C:/id","C:/src"]]},"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"candidates","paths":["C:\\work\\base\\..\\x","C:\\root"]},"spec":{"type":"candidates","dirs":["../x","/root"]},"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"selection","data":{"a":1,"b":[true]}},"spec":{"type":"selection","data":{"a":1,"b":[true]}},"cwd":"C:\\work\\base"}
-{"func":"encode","out":{"kind":"staged","data":{"x":"y"}},"spec":{"type":"staged","data":{"x":"y"}},"cwd":"C:\\work\\base"}
+{"func":"decode","out":null,"out":null,"value":null}
+{"func":"decode","out":{"type":"members","dirs":[]},"out":{"type":"members","dirs":[]},"value":{"kind":"members","paths":[]}}
+{"func":"decode","out":{"type":"members","dirs":["a","b\\c"]},"out":{"type":"members","dirs":["a","b\\c"]},"value":{"kind":"members","paths":["a","b/c"]}}
+{"func":"decode","out":{"type":"members","sources":[["id1","src1"],["id2","d\\s2"]]},"out":{"type":"members","sources":[["id1","src1"],["id2","d\\s2"]]},"value":{"kind":"members","sources":[["id1","src1"],["id2","d/s2"]]}}
+{"func":"decode","out":{"type":"candidates","dirs":["foo","bar\\baz"]},"out":{"type":"candidates","dirs":["foo","bar\\baz"]},"value":{"kind":"candidates","paths":["foo","bar\\baz"]}}
+{"func":"decode","out":{"type":"selection","data":{"a":1,"b":[true,null]}},"out":{"type":"selection","data":{"a":1,"b":[true,null]}},"value":{"kind":"selection","data":{"a":1,"b":[true,null]}}}
+{"func":"decode","out":{"type":"staged","data":{"x":"y"}},"out":{"type":"staged","data":{"x":"y"}},"value":{"kind":"staged","data":{"x":"y"}}}
+{"func":"decode","out":"unknown plugin input kind: 'bogus'","out":"unknown plugin input kind: 'bogus'","value":{"kind":"bogus"}}
+{"func":"encode","out":null,"out":null,"spec":null,"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"members","paths":["C:\\work\\base\\foo","C:\\work\\base\\bar\\baz"]},"out":{"kind":"members","paths":["C:\\work\\base\\foo","C:\\work\\base\\bar\\baz"]},"spec":{"type":"members","dirs":["foo","bar/baz"]},"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"members","paths":["C:\\a","D:\\b"]},"out":{"kind":"members","paths":["C:\\a","D:\\b"]},"spec":{"type":"members","dirs":["C:/a","D:\\b"]},"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"members","sources":[["C:\\id","C:\\src"]]},"out":{"kind":"members","sources":[["C:\\id","C:\\src"]]},"spec":{"type":"members","sources":[["C:/id","C:/src"]]},"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"candidates","paths":["C:\\work\\base\\..\\x","C:\\root"]},"out":{"kind":"candidates","paths":["C:\\work\\base\\..\\x","C:\\root"]},"spec":{"type":"candidates","dirs":["../x","/root"]},"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"selection","data":{"a":1,"b":[true]}},"out":{"kind":"selection","data":{"a":1,"b":[true]}},"spec":{"type":"selection","data":{"a":1,"b":[true]}},"cwd":"C:\\work\\base"}
+{"func":"encode","out":{"kind":"staged","data":{"x":"y"}},"out":{"kind":"staged","data":{"x":"y"}},"spec":{"type":"staged","data":{"x":"y"}},"cwd":"C:\\work\\base"}

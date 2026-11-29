@@ -1,19 +1,19 @@
-{"func":"is_allowed_image_url","out":true,"url":"https://raw.githubusercontent.com/x"}
-{"func":"is_allowed_image_url","out":true,"url":"https://github.com"}
-{"func":"is_allowed_image_url","out":false,"url":"https://evil.com"}
-{"func":"is_allowed_image_url","out":false,"url":"http://raw.githubusercontent.com/x"}
-{"func":"is_allowed_image_url","out":true,"url":"https://foo.githubusercontent.com/a/b"}
-{"func":"is_allowed_image_url","out":false,"url":"https://githubusercontent.com/x"}
-{"func":"is_allowed_image_url","out":true,"url":"https://GitHub.com:443/x"}
-{"func":"is_https_url","out":true,"url":"https://x.com/path"}
-{"func":"is_https_url","out":false,"url":"javascript:alert(1)"}
-{"func":"is_https_url","out":false,"url":"https://["}
-{"func":"is_https_url","out":false,"url":"https://   "}
-{"func":"is_https_url","out":true,"url":"HTTPS://github.com/x"}
-{"func":"is_https_url","out":false,"url":""}
-{"func":"normalize_repo","out":"github.com/evil/bad","url":"https://github.com/evil/bad"}
-{"func":"normalize_repo","out":"github.com/evil/bad","url":"git@github.com:Evil/Bad.git"}
-{"func":"normalize_repo","out":"github.com/evil/bad","url":"https://www.github.com/evil/bad.git/"}
-{"func":"normalize_repo","out":"github.com/evil/bad","url":"github.com/evil/bad"}
-{"func":"normalize_repo","out":"github.com/owner/repo","url":"  https://GitHub.com/Owner/Repo.git  "}
-{"func":"normalize_repo","out":"host/x/y","url":"ssh://git@host/x/y"}
+{"func":"is_allowed_image_url","out":true,"out":true,"url":"https://raw.githubusercontent.com/x"}
+{"func":"is_allowed_image_url","out":true,"out":true,"url":"https://github.com"}
+{"func":"is_allowed_image_url","out":false,"out":false,"url":"https://evil.com"}
+{"func":"is_allowed_image_url","out":false,"out":false,"url":"http://raw.githubusercontent.com/x"}
+{"func":"is_allowed_image_url","out":true,"out":true,"url":"https://foo.githubusercontent.com/a/b"}
+{"func":"is_allowed_image_url","out":false,"out":false,"url":"https://githubusercontent.com/x"}
+{"func":"is_allowed_image_url","out":true,"out":true,"url":"https://GitHub.com:443/x"}
+{"func":"is_https_url","out":true,"out":true,"url":"https://x.com/path"}
+{"func":"is_https_url","out":false,"out":false,"url":"javascript:alert(1)"}
+{"func":"is_https_url","out":false,"out":false,"url":"https://["}
+{"func":"is_https_url","out":false,"out":false,"url":"https://   "}
+{"func":"is_https_url","out":true,"out":true,"url":"HTTPS://github.com/x"}
+{"func":"is_https_url","out":false,"out":false,"url":""}
+{"func":"normalize_repo","out":"github.com/evil/bad","out":"github.com/evil/bad","url":"https://github.com/evil/bad"}
+{"func":"normalize_repo","out":"github.com/evil/bad","out":"github.com/evil/bad","url":"git@github.com:Evil/Bad.git"}
+{"func":"normalize_repo","out":"github.com/evil/bad","out":"github.com/evil/bad","url":"https://www.github.com/evil/bad.git/"}
+{"func":"normalize_repo","out":"github.com/evil/bad","out":"github.com/evil/bad","url":"github.com/evil/bad"}
+{"func":"normalize_repo","out":"github.com/owner/repo","out":"github.com/owner/repo","url":"  https://GitHub.com/Owner/Repo.git  "}
+{"func":"normalize_repo","out":"host/x/y","out":"host/x/y","url":"ssh://git@host/x/y"}

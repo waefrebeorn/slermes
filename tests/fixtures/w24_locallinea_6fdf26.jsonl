@@ -1,47 +1,47 @@
-{"func":"constants","out":{"POLICY_PREFIX":"gateway.local_policy.v1:","LEGACY_PREFIX":"gateway.local_legacy.v1:","LANE_IDENTITY":"session_key, source, user_id, chat_id, chat_type, thread_id, display_name, origin_json, transport_profile"},"case":"prefixes-and-identity"}
-{"func":"receipt","out":{"lineage":["a","b"]},"case":"object","raw":"{\"lineage\": [\"a\", \"b\"]}"}
-{"func":"receipt","out":{},"case":"empty-object","raw":"{}"}
-{"func":"receipt","out":null,"case":"json-list","raw":"[\"a\"]"}
-{"func":"receipt","out":null,"case":"json-null","raw":"null"}
-{"func":"receipt","out":null,"case":"not-json","raw":"not json at all"}
-{"func":"receipt","out":null,"case":"null-raw","raw":null}
-{"func":"receipt","out":null,"case":"number-raw","raw":5}
-{"func":"moved","out":{"own1":["t1","telegram"],"own2":["t2","slack"]},"case":"all-rows","rows":[["own1","t1","telegram"],["own2","t2","slack"]]}
-{"func":"moved","out":{"own1":["t1","telegram"]},"case":"narrowed","rows":[["own1","t1","telegram"],["own2","t2","slack"]],"target_ids":["t1"]}
-{"func":"moved","out":{},"case":"narrowed-empty","rows":[["own1","t1","telegram"]],"target_ids":[]}
-{"func":"moved","out":{},"case":"narrowed-miss","rows":[["own1","t1","telegram"]],"target_ids":["zz"]}
-{"func":"moved","out":{"own1":["t2","slack"]},"case":"duplicate-owner-last-wins","rows":[["own1","t1","telegram"],["own1","t2","slack"]]}
-{"func":"moved","out":{},"case":"wrong-type-rows","rows":{"own1":"t1"}}
-{"func":"release_keys","out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]],"case":"two-owners","owners":["own1","own2"]}
-{"func":"release_keys","out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]],"case":"one-owner","owners":["own1"]}
-{"func":"release_keys","out":[],"case":"no-owners","owners":[]}
-{"func":"release_keys","out":[["gateway.local_policy.v1:","gateway.local_legacy.v1:"]],"case":"empty-owner-name","owners":[""]}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2","seg3"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"lineage-follows","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [\"seg2\", \"seg3\"]}"}}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"no-receipt-row","moved":{"own1":["t1","telegram"]}}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"receipt-without-lineage","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"other\": 1}"}}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"receipt-null-value","moved":{"own1":["t1","telegram"]},"receipts":{"own1":null}}
-{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"case":"lineage-not-a-list","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": \"seg2\"}"}}
-{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"case":"lineage-non-string","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [1, 2]}"}}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"dedupe-owner-and-lineage","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [\"own1\", \"seg2\", \"seg2\"]}"}}
-{"func":"handoff","out":{"handed":{"own1":["t1","telegram"],"own2":["t2","slack"]},"segments":{"own1":["own1"],"own2":["own2","s2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]]},"case":"mixed-malformed-and-good","moved":{"own1":["t1","telegram"],"own2":["t2","slack"]},"receipts":{"own1":"garbage","own2":"{\"lineage\": [\"s2\"]}"}}
-{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"case":"empty-moved","moved":{}}
-{"func":"segment_root","out":"own1","case":"target-at-head","segments":["own1","seg2"],"target":"own1","end_reasons":{}}
-{"func":"segment_root","out":"zz","case":"target-not-in-segments","segments":["own1","seg2"],"target":"zz","end_reasons":{}}
-{"func":"segment_root","out":"own1","case":"walk-back-compression","segments":["own1","seg2","seg3"],"target":"seg3","end_reasons":{"seg2":"compression","own1":"compression"}}
-{"func":"segment_root","out":"seg3","case":"stop-at-non-compression","segments":["own1","seg2","seg3"],"target":"seg3","end_reasons":{"seg2":"user_new"}}
-{"func":"segment_root","out":"seg2","case":"missing-end-reason-stops","segments":["own1","seg2"],"target":"seg2","end_reasons":{}}
-{"func":"segment_root","out":null,"case":"null-target-not-present","segments":["own1"],"target":null,"end_reasons":{}}
-{"func":"title_moves","out":true,"case":"moves-over-empty-head-title","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":[null,null]}
-{"func":"title_moves","out":false,"case":"equal-rank-stays","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":["Other","user"]}
-{"func":"title_moves","out":false,"case":"head-is-owner","owner":"own1","head":"own1","owner_row":["My chat","user",0],"head_row":["Other","user"]}
-{"func":"title_moves","out":false,"case":"owner-row-missing","owner":"own1","head":"seg1","owner_row":null,"head_row":[null,null]}
-{"func":"title_moves","out":false,"case":"owner-title-falsy","owner":"own1","head":"seg1","owner_row":["","user",0],"head_row":[null,null]}
-{"func":"title_moves","out":false,"case":"head-row-missing","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":null}
-{"func":"title_moves","out":true,"case":"moves-over-derived","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":["Gen","derived"]}
-{"func":"title_moves","out":false,"case":"lower-rank-at-owner-stays","owner":"own1","head":"seg1","owner_row":["Gen","derived",0],"head_row":["Gen2","llm"]}
-{"func":"title_moves","out":true,"case":"null-source-ranks-as-user","owner":"own1","head":"seg1","owner_row":["My chat",null,0],"head_row":["Gen","llm"]}
-{"func":"title_rank","out":2,"case":"null","source":null}
-{"func":"title_rank","out":2,"case":"user","source":"user"}
-{"func":"title_rank","out":1,"case":"llm","source":"llm"}
-{"func":"title_rank","out":0,"case":"derived","source":"derived"}
-{"func":"title_rank","out":0,"case":"unknown","source":"zzz"}
+{"func":"constants","out":{"POLICY_PREFIX":"gateway.local_policy.v1:","LEGACY_PREFIX":"gateway.local_legacy.v1:","LANE_IDENTITY":"session_key, source, user_id, chat_id, chat_type, thread_id, display_name, origin_json, transport_profile"},"out":{"POLICY_PREFIX":"gateway.local_policy.v1:","LEGACY_PREFIX":"gateway.local_legacy.v1:","LANE_IDENTITY":"session_key, source, user_id, chat_id, chat_type, thread_id, display_name, origin_json, transport_profile"},"case":"prefixes-and-identity"}
+{"func":"receipt","out":{"lineage":["a","b"]},"out":{"lineage":["a","b"]},"case":"object","raw":"{\"lineage\": [\"a\", \"b\"]}"}
+{"func":"receipt","out":{},"out":{},"case":"empty-object","raw":"{}"}
+{"func":"receipt","out":null,"out":null,"case":"json-list","raw":"[\"a\"]"}
+{"func":"receipt","out":null,"out":null,"case":"json-null","raw":"null"}
+{"func":"receipt","out":null,"out":null,"case":"not-json","raw":"not json at all"}
+{"func":"receipt","out":null,"out":null,"case":"null-raw","raw":null}
+{"func":"receipt","out":null,"out":null,"case":"number-raw","raw":5}
+{"func":"moved","out":{"own1":["t1","telegram"],"own2":["t2","slack"]},"out":{"own1":["t1","telegram"],"own2":["t2","slack"]},"case":"all-rows","rows":[["own1","t1","telegram"],["own2","t2","slack"]]}
+{"func":"moved","out":{"own1":["t1","telegram"]},"out":{"own1":["t1","telegram"]},"case":"narrowed","rows":[["own1","t1","telegram"],["own2","t2","slack"]],"target_ids":["t1"]}
+{"func":"moved","out":{},"out":{},"case":"narrowed-empty","rows":[["own1","t1","telegram"]],"target_ids":[]}
+{"func":"moved","out":{},"out":{},"case":"narrowed-miss","rows":[["own1","t1","telegram"]],"target_ids":["zz"]}
+{"func":"moved","out":{"own1":["t2","slack"]},"out":{"own1":["t2","slack"]},"case":"duplicate-owner-last-wins","rows":[["own1","t1","telegram"],["own1","t2","slack"]]}
+{"func":"moved","out":{},"out":{},"case":"wrong-type-rows","rows":{"own1":"t1"}}
+{"func":"release_keys","out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]],"out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]],"case":"two-owners","owners":["own1","own2"]}
+{"func":"release_keys","out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]],"out":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]],"case":"one-owner","owners":["own1"]}
+{"func":"release_keys","out":[],"out":[],"case":"no-owners","owners":[]}
+{"func":"release_keys","out":[["gateway.local_policy.v1:","gateway.local_legacy.v1:"]],"out":[["gateway.local_policy.v1:","gateway.local_legacy.v1:"]],"case":"empty-owner-name","owners":[""]}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2","seg3"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2","seg3"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"lineage-follows","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [\"seg2\", \"seg3\"]}"}}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"no-receipt-row","moved":{"own1":["t1","telegram"]}}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"receipt-without-lineage","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"other\": 1}"}}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"receipt-null-value","moved":{"own1":["t1","telegram"]},"receipts":{"own1":null}}
+{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"out":{"handed":{},"segments":{},"released":[]},"case":"lineage-not-a-list","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": \"seg2\"}"}}
+{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"out":{"handed":{},"segments":{},"released":[]},"case":"lineage-non-string","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [1, 2]}"}}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"out":{"handed":{"own1":["t1","telegram"]},"segments":{"own1":["own1","seg2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"]]},"case":"dedupe-owner-and-lineage","moved":{"own1":["t1","telegram"]},"receipts":{"own1":"{\"lineage\": [\"own1\", \"seg2\", \"seg2\"]}"}}
+{"func":"handoff","out":{"handed":{"own1":["t1","telegram"],"own2":["t2","slack"]},"segments":{"own1":["own1"],"own2":["own2","s2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]]},"out":{"handed":{"own1":["t1","telegram"],"own2":["t2","slack"]},"segments":{"own1":["own1"],"own2":["own2","s2"]},"released":[["gateway.local_policy.v1:own1","gateway.local_legacy.v1:own1"],["gateway.local_policy.v1:own2","gateway.local_legacy.v1:own2"]]},"case":"mixed-malformed-and-good","moved":{"own1":["t1","telegram"],"own2":["t2","slack"]},"receipts":{"own1":"garbage","own2":"{\"lineage\": [\"s2\"]}"}}
+{"func":"handoff","out":{"handed":{},"segments":{},"released":[]},"out":{"handed":{},"segments":{},"released":[]},"case":"empty-moved","moved":{}}
+{"func":"segment_root","out":"own1","out":"own1","case":"target-at-head","segments":["own1","seg2"],"target":"own1","end_reasons":{}}
+{"func":"segment_root","out":"zz","out":"zz","case":"target-not-in-segments","segments":["own1","seg2"],"target":"zz","end_reasons":{}}
+{"func":"segment_root","out":"own1","out":"own1","case":"walk-back-compression","segments":["own1","seg2","seg3"],"target":"seg3","end_reasons":{"seg2":"compression","own1":"compression"}}
+{"func":"segment_root","out":"seg3","out":"seg3","case":"stop-at-non-compression","segments":["own1","seg2","seg3"],"target":"seg3","end_reasons":{"seg2":"user_new"}}
+{"func":"segment_root","out":"seg2","out":"seg2","case":"missing-end-reason-stops","segments":["own1","seg2"],"target":"seg2","end_reasons":{}}
+{"func":"segment_root","out":null,"out":null,"case":"null-target-not-present","segments":["own1"],"target":null,"end_reasons":{}}
+{"func":"title_moves","out":true,"out":true,"case":"moves-over-empty-head-title","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":[null,null]}
+{"func":"title_moves","out":false,"out":false,"case":"equal-rank-stays","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":["Other","user"]}
+{"func":"title_moves","out":false,"out":false,"case":"head-is-owner","owner":"own1","head":"own1","owner_row":["My chat","user",0],"head_row":["Other","user"]}
+{"func":"title_moves","out":false,"out":false,"case":"owner-row-missing","owner":"own1","head":"seg1","owner_row":null,"head_row":[null,null]}
+{"func":"title_moves","out":false,"out":false,"case":"owner-title-falsy","owner":"own1","head":"seg1","owner_row":["","user",0],"head_row":[null,null]}
+{"func":"title_moves","out":false,"out":false,"case":"head-row-missing","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":null}
+{"func":"title_moves","out":true,"out":true,"case":"moves-over-derived","owner":"own1","head":"seg1","owner_row":["My chat","user",0],"head_row":["Gen","derived"]}
+{"func":"title_moves","out":false,"out":false,"case":"lower-rank-at-owner-stays","owner":"own1","head":"seg1","owner_row":["Gen","derived",0],"head_row":["Gen2","llm"]}
+{"func":"title_moves","out":true,"out":true,"case":"null-source-ranks-as-user","owner":"own1","head":"seg1","owner_row":["My chat",null,0],"head_row":["Gen","llm"]}
+{"func":"title_rank","out":2,"out":2,"case":"null","source":null}
+{"func":"title_rank","out":2,"out":2,"case":"user","source":"user"}
+{"func":"title_rank","out":1,"out":1,"case":"llm","source":"llm"}
+{"func":"title_rank","out":0,"out":0,"case":"derived","source":"derived"}
+{"func":"title_rank","out":0,"out":0,"case":"unknown","source":"zzz"}

@@ -1,17 +1,17 @@
-{"func":"route_key","out":null,"provider":"openai","builtins":["edge","openai"],"nous":"nous","has_command":false,"case":"r1"}
-{"func":"route_key","out":null,"provider":" Nous ","builtins":[],"nous":"nous","has_command":false,"case":"r2"}
-{"func":"route_key","out":"myplugin","provider":"MYPLUGIN","builtins":[],"nous":"nous","has_command":false,"case":"r3"}
-{"func":"route_key","out":null,"provider":"  ","builtins":[],"nous":"nous","has_command":false,"case":"r4"}
-{"func":"route_key","out":null,"provider":"foo","builtins":[],"nous":"nous","has_command":true,"case":"r5"}
-{"func":"route_key","out":null,"provider":"foo","builtins":["foo"],"nous":"nous","has_command":false,"case":"r6"}
-{"func":"voice_kwargs","out":{"voice":"v","model":"m","speed":1.5},"config":{"voice":"v","model":"m","speed":1.5},"case":"v1"}
-{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":1},"config":{"voice":"","model":null,"speed":true},"case":"v2"}
-{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":null},"config":{"speed":"1.5"},"case":"v3"}
-{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":null},"config":[1,2],"case":"v4"}
-{"func":"voice_kwargs","out":{"voice":"x","model":null,"speed":null},"config":{"voice":"x"},"case":"v5"}
-{"func":"voice_compatible","out":false,"provider":"edge","builtins":["edge","openai"],"available":true,"case":"c1"}
-{"func":"voice_compatible","out":true,"provider":"myplug","builtins":[],"available":true,"case":"c2"}
-{"func":"voice_compatible","out":false,"provider":"myplug","builtins":[],"available":false,"case":"c3"}
-{"func":"voice_compatible","out":false,"provider":"","builtins":[],"available":true,"case":"c4"}
-{"func":"is_available","out":true,"provider":"myplug","available":true,"case":"a1"}
-{"func":"is_available","out":false,"provider":"myplug","available":false,"case":"a2"}
+{"func":"route_key","out":null,"out":null,"provider":"openai","builtins":["edge","openai"],"nous":"nous","has_command":false,"case":"r1"}
+{"func":"route_key","out":null,"out":null,"provider":" Nous ","builtins":[],"nous":"nous","has_command":false,"case":"r2"}
+{"func":"route_key","out":"myplugin","out":"myplugin","provider":"MYPLUGIN","builtins":[],"nous":"nous","has_command":false,"case":"r3"}
+{"func":"route_key","out":null,"out":null,"provider":"  ","builtins":[],"nous":"nous","has_command":false,"case":"r4"}
+{"func":"route_key","out":null,"out":null,"provider":"foo","builtins":[],"nous":"nous","has_command":true,"case":"r5"}
+{"func":"route_key","out":null,"out":null,"provider":"foo","builtins":["foo"],"nous":"nous","has_command":false,"case":"r6"}
+{"func":"voice_kwargs","out":{"voice":"v","model":"m","speed":1.5},"out":{"voice":"v","model":"m","speed":1.5},"config":{"voice":"v","model":"m","speed":1.5},"case":"v1"}
+{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":1},"out":{"voice":null,"model":null,"speed":1},"config":{"voice":"","model":null,"speed":true},"case":"v2"}
+{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":null},"out":{"voice":null,"model":null,"speed":null},"config":{"speed":"1.5"},"case":"v3"}
+{"func":"voice_kwargs","out":{"voice":null,"model":null,"speed":null},"out":{"voice":null,"model":null,"speed":null},"config":[1,2],"case":"v4"}
+{"func":"voice_kwargs","out":{"voice":"x","model":null,"speed":null},"out":{"voice":"x","model":null,"speed":null},"config":{"voice":"x"},"case":"v5"}
+{"func":"voice_compatible","out":false,"out":false,"provider":"edge","builtins":["edge","openai"],"available":true,"case":"c1"}
+{"func":"voice_compatible","out":true,"out":true,"provider":"myplug","builtins":[],"available":true,"case":"c2"}
+{"func":"voice_compatible","out":false,"out":false,"provider":"myplug","builtins":[],"available":false,"case":"c3"}
+{"func":"voice_compatible","out":false,"out":false,"provider":"","builtins":[],"available":true,"case":"c4"}
+{"func":"is_available","out":true,"out":true,"provider":"myplug","available":true,"case":"a1"}
+{"func":"is_available","out":false,"out":false,"provider":"myplug","available":false,"case":"a2"}

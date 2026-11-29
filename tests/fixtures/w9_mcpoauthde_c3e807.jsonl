@@ -1,19 +1,19 @@
-{"func":"positive_seconds","out":{"ok":true,"value":30},"value":"30","label":"interval","case":"p1"}
-{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"0","label":"interval","case":"p2"}
-{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"-5","label":"interval","case":"p3"}
-{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"nan","label":"interval","case":"p4"}
-{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"inf","label":"interval","case":"p5"}
-{"func":"positive_seconds","out":{"ok":true,"value":12.5},"value":12.5,"label":"interval","case":"p6"}
-{"func":"positive_seconds","out":{"ok":true,"value":1000},"value":"1e3","label":"timeout","case":"p7"}
-{"func":"payload","out":{"ok":true,"value":{"a":1}},"status":200,"data":{"a":1},"bad_json":false,"label":"Device authorization","case":"y1"}
-{"func":"payload","out":{"ok":false,"error":"OAuth metadata failed (HTTP 404)"},"status":404,"data":{"e":"x"},"bad_json":false,"label":"OAuth metadata","case":"y2"}
-{"func":"payload","out":{"ok":false,"error":"OAuth metadata: expected a JSON object"},"status":200,"data":"not-a-dict","bad_json":false,"label":"OAuth metadata","case":"y3"}
-{"func":"payload","out":{"ok":false,"error":"Client registration: invalid JSON response"},"status":200,"data":null,"bad_json":true,"label":"Client registration","case":"y4"}
-{"func":"payload","out":{"ok":false,"error":"Device token failed (HTTP 500)"},"status":500,"data":{"x":2},"bad_json":false,"label":"Device token","case":"y5"}
-{"func":"payload","out":{"ok":true,"value":{"ok":true}},"status":201,"data":{"ok":true},"bad_json":false,"label":"Device authorization","case":"y6"}
-{"func":"payload","out":{"ok":false,"error":"Device authorization failed (HTTP 199)"},"status":199,"data":{},"bad_json":false,"label":"Device authorization","case":"y7"}
-{"func":"constants","out":{"device_grant":"urn:ietf:params:oauth:grant-type:device_code"},"case":"c1"}
-{"func":"device_grant_supported","out":true,"grants":null,"case":"d1"}
-{"func":"device_grant_supported","out":true,"grants":["urn:ietf:params:oauth:grant-type:device_code"],"case":"d2"}
-{"func":"device_grant_supported","out":false,"grants":["refresh_token"],"case":"d3"}
-{"func":"device_grant_supported","out":false,"grants":[],"case":"d4"}
+{"func":"positive_seconds","out":{"ok":true,"value":30},"out":{"ok":true,"value":30},"value":"30","label":"interval","case":"p1"}
+{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"0","label":"interval","case":"p2"}
+{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"-5","label":"interval","case":"p3"}
+{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"nan","label":"interval","case":"p4"}
+{"func":"positive_seconds","out":{"ok":false,"error":"Device authorization has invalid interval"},"out":{"ok":false,"error":"Device authorization has invalid interval"},"value":"inf","label":"interval","case":"p5"}
+{"func":"positive_seconds","out":{"ok":true,"value":12.5},"out":{"ok":true,"value":12.5},"value":12.5,"label":"interval","case":"p6"}
+{"func":"positive_seconds","out":{"ok":true,"value":1000},"out":{"ok":true,"value":1000},"value":"1e3","label":"timeout","case":"p7"}
+{"func":"payload","out":{"ok":true,"value":{"a":1}},"out":{"ok":true,"value":{"a":1}},"status":200,"data":{"a":1},"bad_json":false,"label":"Device authorization","case":"y1"}
+{"func":"payload","out":{"ok":false,"error":"OAuth metadata failed (HTTP 404)"},"out":{"ok":false,"error":"OAuth metadata failed (HTTP 404)"},"status":404,"data":{"e":"x"},"bad_json":false,"label":"OAuth metadata","case":"y2"}
+{"func":"payload","out":{"ok":false,"error":"OAuth metadata: expected a JSON object"},"out":{"ok":false,"error":"OAuth metadata: expected a JSON object"},"status":200,"data":"not-a-dict","bad_json":false,"label":"OAuth metadata","case":"y3"}
+{"func":"payload","out":{"ok":false,"error":"Client registration: invalid JSON response"},"out":{"ok":false,"error":"Client registration: invalid JSON response"},"status":200,"data":null,"bad_json":true,"label":"Client registration","case":"y4"}
+{"func":"payload","out":{"ok":false,"error":"Device token failed (HTTP 500)"},"out":{"ok":false,"error":"Device token failed (HTTP 500)"},"status":500,"data":{"x":2},"bad_json":false,"label":"Device token","case":"y5"}
+{"func":"payload","out":{"ok":true,"value":{"ok":true}},"out":{"ok":true,"value":{"ok":true}},"status":201,"data":{"ok":true},"bad_json":false,"label":"Device authorization","case":"y6"}
+{"func":"payload","out":{"ok":false,"error":"Device authorization failed (HTTP 199)"},"out":{"ok":false,"error":"Device authorization failed (HTTP 199)"},"status":199,"data":{},"bad_json":false,"label":"Device authorization","case":"y7"}
+{"func":"constants","out":{"device_grant":"urn:ietf:params:oauth:grant-type:device_code"},"out":{"device_grant":"urn:ietf:params:oauth:grant-type:device_code"},"case":"c1"}
+{"func":"device_grant_supported","out":true,"out":true,"grants":null,"case":"d1"}
+{"func":"device_grant_supported","out":true,"out":true,"grants":["urn:ietf:params:oauth:grant-type:device_code"],"case":"d2"}
+{"func":"device_grant_supported","out":false,"out":false,"grants":["refresh_token"],"case":"d3"}
+{"func":"device_grant_supported","out":false,"out":false,"grants":[],"case":"d4"}

@@ -1,12 +1,12 @@
-{"func":"refused_info","out":{"code":"profile_parked","status":503,"headers":{"Retry-After":"30"},"message":"The routed profile is not being served right now; retry this delivery"}}
-{"func":"constants","out":{"notice":"The agent is currently unavailable; please resend your message in a moment.","window":60}}
-{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":"beta"},"profile":"beta"}
-{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":null},"profile":null}
-{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":""},"profile":""}
-{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",100]]},"sent":[],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",100]]},"sent":[["p","discord","c1",100]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",160]]},"sent":[["p","discord","c1",100]],"now":160,"profile":"p","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",100]]},"sent":[["p","discord","c1",100]],"now":159.90000000000001,"profile":"p","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",100],["p","slack","c2",150]]},"sent":[["p","discord","c1",0],["p","slack","c2",150]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":true,"sent":[["q","discord","c1",200]]},"sent":[["p","discord","c1",100]],"now":200,"profile":"q","platform":"discord","chat_id":"c1"}
-{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",200]]},"sent":[["p","discord","c1",200]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"refused_info","out":{"code":"profile_parked","status":503,"headers":{"Retry-After":"30"},"message":"The routed profile is not being served right now; retry this delivery"},"out":{"code":"profile_parked","status":503,"headers":{"Retry-After":"30"},"message":"The routed profile is not being served right now; retry this delivery"}}
+{"func":"constants","out":{"notice":"The agent is currently unavailable; please resend your message in a moment.","window":60},"out":{"notice":"The agent is currently unavailable; please resend your message in a moment.","window":60}}
+{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":"beta"},"out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":"beta"},"profile":"beta"}
+{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":null},"out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":null},"profile":null}
+{"func":"profile_refusal","out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":""},"out":{"reason":"runtime_draining","field":"profile","detail":"the routed profile is parked","profile":""},"profile":""}
+{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",100]]},"out":{"due":true,"sent":[["p","discord","c1",100]]},"sent":[],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",100]]},"out":{"due":false,"sent":[["p","discord","c1",100]]},"sent":[["p","discord","c1",100]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",160]]},"out":{"due":true,"sent":[["p","discord","c1",160]]},"sent":[["p","discord","c1",100]],"now":160,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",100]]},"out":{"due":false,"sent":[["p","discord","c1",100]]},"sent":[["p","discord","c1",100]],"now":159.90000000000001,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":true,"sent":[["p","discord","c1",100],["p","slack","c2",150]]},"out":{"due":true,"sent":[["p","discord","c1",100],["p","slack","c2",150]]},"sent":[["p","discord","c1",0],["p","slack","c2",150]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":true,"sent":[["q","discord","c1",200]]},"out":{"due":true,"sent":[["q","discord","c1",200]]},"sent":[["p","discord","c1",100]],"now":200,"profile":"q","platform":"discord","chat_id":"c1"}
+{"func":"notice_due","out":{"due":false,"sent":[["p","discord","c1",200]]},"out":{"due":false,"sent":[["p","discord","c1",200]]},"sent":[["p","discord","c1",200]],"now":100,"profile":"p","platform":"discord","chat_id":"c1"}

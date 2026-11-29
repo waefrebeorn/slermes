@@ -1,23 +1,23 @@
-{"func":"constants","out":{"DEFAULT_KITTENTTS_MODEL":"KittenML/kitten-tts-nano-0.8-int8","DEFAULT_KITTENTTS_VOICE":"Jasper","DEFAULT_PIPER_VOICE":"en_US-lessac-medium","_TTS_MODEL_CACHE_MAX":3,"_PIPER_ADVANCED_KNOBS":["length_scale","noise_scale","noise_w_scale","volume","normalize_audio","speaker_id"]},"case":"consts"}
-{"func":"voice_default","out":"en_US-lessac-medium","case":"voice_empty","voice":""}
-{"func":"voice_default","out":"en_US-lessac-medium","case":"voice_null","voice":null}
-{"func":"voice_default","out":"en_GB-custom","case":"voice_explicit","voice":"en_GB-custom"}
-{"func":"cache","out":{"value":"A","cache":[["a","A"]],"loaded":true},"case":"cache_miss","entries":[],"key":"a","load_value":"A","max":3}
-{"func":"cache","out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"case":"cache_hit","entries":[["a","A"],["b","B"]],"key":"a","load_value":"NEW","max":3}
-{"func":"cache","out":{"value":"A","cache":[["b","B"],["c","C"],["a","A"]],"loaded":false},"case":"cache_hit_refresh","entries":[["a","A"],["b","B"],["c","C"]],"key":"a","load_value":"NEW","max":3}
-{"func":"cache","out":{"value":"D","cache":[["b","B"],["c","C"],["d","D"]],"loaded":true},"case":"cache_evict","entries":[["a","A"],["b","B"],["c","C"]],"key":"d","load_value":"D","max":3}
-{"func":"cache","out":{"value":"B","cache":[["b","B"]],"loaded":true},"case":"cache_max1","entries":[["a","A"]],"key":"b","load_value":"B","max":1}
-{"func":"cache","out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"case":"cache_max2","entries":[["a","A"],["b","B"]],"key":"a","load_value":"X","max":2}
-{"func":"cache","out":{"value":{"model":1},"cache":[["k",{"model":1}]],"loaded":true},"case":"cache_value_obj","entries":[],"key":"k","load_value":{"model":1},"max":3}
-{"func":"cache","out":{"value":"zero","cache":[["","zero"]],"loaded":false},"case":"cache_key_empty","entries":[["","zero"]],"key":"","load_value":"new","max":3}
-{"func":"piper_cache_key","out":"/m/a.onnx::cuda=False","case":"pck_false","model_path":"/m/a.onnx","use_cuda":false}
-{"func":"piper_cache_key","out":"/m/b onyx.onnx::cuda=True","case":"pck_true","model_path":"/m/b onyx.onnx","use_cuda":true}
-{"func":"speaker_id","out":5,"case":"sid_str","raw":"5"}
-{"func":"speaker_id","out":-2,"case":"sid_neg","raw":"-2"}
-{"func":"speaker_id","out":0,"case":"sid_zero","raw":"0"}
-{"func":"speaker_id","out":7,"case":"sid_spaces","raw":" 7 "}
-{"func":"speaker_id","out":0,"case":"sid_float","raw":5.5}
-{"func":"speaker_id","out":0,"case":"sid_bool","raw":true}
-{"func":"speaker_id","out":0,"case":"sid_null","raw":null}
-{"func":"advanced","out":true,"case":"adv_yes","keys":["voice","volume"]}
-{"func":"advanced","out":false,"case":"adv_no","keys":["voice","speed"]}
+{"func":"constants","out":{"DEFAULT_KITTENTTS_MODEL":"KittenML/kitten-tts-nano-0.8-int8","DEFAULT_KITTENTTS_VOICE":"Jasper","DEFAULT_PIPER_VOICE":"en_US-lessac-medium","_TTS_MODEL_CACHE_MAX":3,"_PIPER_ADVANCED_KNOBS":["length_scale","noise_scale","noise_w_scale","volume","normalize_audio","speaker_id"]},"out":{"DEFAULT_KITTENTTS_MODEL":"KittenML/kitten-tts-nano-0.8-int8","DEFAULT_KITTENTTS_VOICE":"Jasper","DEFAULT_PIPER_VOICE":"en_US-lessac-medium","_TTS_MODEL_CACHE_MAX":3,"_PIPER_ADVANCED_KNOBS":["length_scale","noise_scale","noise_w_scale","volume","normalize_audio","speaker_id"]},"case":"consts"}
+{"func":"voice_default","out":"en_US-lessac-medium","out":"en_US-lessac-medium","case":"voice_empty","voice":""}
+{"func":"voice_default","out":"en_US-lessac-medium","out":"en_US-lessac-medium","case":"voice_null","voice":null}
+{"func":"voice_default","out":"en_GB-custom","out":"en_GB-custom","case":"voice_explicit","voice":"en_GB-custom"}
+{"func":"cache","out":{"value":"A","cache":[["a","A"]],"loaded":true},"out":{"value":"A","cache":[["a","A"]],"loaded":true},"case":"cache_miss","entries":[],"key":"a","load_value":"A","max":3}
+{"func":"cache","out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"case":"cache_hit","entries":[["a","A"],["b","B"]],"key":"a","load_value":"NEW","max":3}
+{"func":"cache","out":{"value":"A","cache":[["b","B"],["c","C"],["a","A"]],"loaded":false},"out":{"value":"A","cache":[["b","B"],["c","C"],["a","A"]],"loaded":false},"case":"cache_hit_refresh","entries":[["a","A"],["b","B"],["c","C"]],"key":"a","load_value":"NEW","max":3}
+{"func":"cache","out":{"value":"D","cache":[["b","B"],["c","C"],["d","D"]],"loaded":true},"out":{"value":"D","cache":[["b","B"],["c","C"],["d","D"]],"loaded":true},"case":"cache_evict","entries":[["a","A"],["b","B"],["c","C"]],"key":"d","load_value":"D","max":3}
+{"func":"cache","out":{"value":"B","cache":[["b","B"]],"loaded":true},"out":{"value":"B","cache":[["b","B"]],"loaded":true},"case":"cache_max1","entries":[["a","A"]],"key":"b","load_value":"B","max":1}
+{"func":"cache","out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"out":{"value":"A","cache":[["b","B"],["a","A"]],"loaded":false},"case":"cache_max2","entries":[["a","A"],["b","B"]],"key":"a","load_value":"X","max":2}
+{"func":"cache","out":{"value":{"model":1},"cache":[["k",{"model":1}]],"loaded":true},"out":{"value":{"model":1},"cache":[["k",{"model":1}]],"loaded":true},"case":"cache_value_obj","entries":[],"key":"k","load_value":{"model":1},"max":3}
+{"func":"cache","out":{"value":"zero","cache":[["","zero"]],"loaded":false},"out":{"value":"zero","cache":[["","zero"]],"loaded":false},"case":"cache_key_empty","entries":[["","zero"]],"key":"","load_value":"new","max":3}
+{"func":"piper_cache_key","out":"/m/a.onnx::cuda=False","out":"/m/a.onnx::cuda=False","case":"pck_false","model_path":"/m/a.onnx","use_cuda":false}
+{"func":"piper_cache_key","out":"/m/b onyx.onnx::cuda=True","out":"/m/b onyx.onnx::cuda=True","case":"pck_true","model_path":"/m/b onyx.onnx","use_cuda":true}
+{"func":"speaker_id","out":5,"out":5,"case":"sid_str","raw":"5"}
+{"func":"speaker_id","out":-2,"out":-2,"case":"sid_neg","raw":"-2"}
+{"func":"speaker_id","out":0,"out":0,"case":"sid_zero","raw":"0"}
+{"func":"speaker_id","out":7,"out":7,"case":"sid_spaces","raw":" 7 "}
+{"func":"speaker_id","out":0,"out":0,"case":"sid_float","raw":5.5}
+{"func":"speaker_id","out":0,"out":0,"case":"sid_bool","raw":true}
+{"func":"speaker_id","out":0,"out":0,"case":"sid_null","raw":null}
+{"func":"advanced","out":true,"out":true,"case":"adv_yes","keys":["voice","volume"]}
+{"func":"advanced","out":false,"out":false,"case":"adv_no","keys":["voice","speed"]}

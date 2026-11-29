@@ -133,11 +133,33 @@ def symbol_index() -> dict[str, str]:
 # 2. The link loop resolves undefined symbols by trial: up to 200 rounds, each adding <=24 objects and RELINKING the
 #    whole binary. A warm area needs the same object list every time, so remember it and converge in one round.
 _JSON_OBJ = os.path.join(BIN, "_gate_json.o")
+POISON = False   # set by poison_sweep.py (or --poison) to bake gates against a poisoning libjson
 _OBJCACHE = os.path.join(BIN, "_objcache")
 
 
 def _gate_json_obj(inc: list[str]) -> str:
+    """Path to a compiled libjson for the gate link.
+
+    POISON builds the same object with -DJSON_POISON_FREE, which fills a json node's own string buffers with 0xA5
+    before freeing them. A gate that borrows a pointer into a node and reads it after the node is gone reads poison
+    on EVERY run instead of whatever the allocator happened to leave, so the defect stops being a 1-in-10 coin flip.
+    Kept in a separate object so a poison sweep can never contaminate the normal cache.
+    """
     src = os.path.join(REPO, "lib", "libjson", "json.c")
+    if POISON:
+        obj = _JSON_OBJ.replace(".o", "_poison.o")
+        try:
+            if os.path.isfile(obj) and os.path.getmtime(obj) >= os.path.getmtime(src):
+                return obj
+        except OSError:
+            pass
+        tmp = f"{obj}.{os.getpid()}.tmp.o"
+        r = subprocess.run(list(CC) + ["-c", src, "-o", tmp, "-DJSON_POISON_FREE"] + inc, cwd=REPO,
+                           capture_output=True, text=True)
+        if not os.path.isfile(tmp):
+            return src
+        os.replace(tmp, obj)
+        return obj
     try:
         if os.path.isfile(_JSON_OBJ) and os.path.getmtime(_JSON_OBJ) >= os.path.getmtime(src):
             return _JSON_OBJ

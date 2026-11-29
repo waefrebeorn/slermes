@@ -1,16 +1,16 @@
-{"func":"format","out":"example.com","host":"example.com"}
-{"func":"format","out":"example.com","host":"  example.com  "}
-{"func":"format","out":"","host":""}
-{"func":"format","out":"","host":"   "}
-{"func":"format","out":"[::1]","host":"::1"}
-{"func":"format","out":"[2001:db8::1]","host":"2001:db8::1"}
-{"func":"format","out":"[::1]","host":"[::1]"}
-{"func":"format","out":"[2001:db8::1]","host":"[2001:db8::1]"}
-{"func":"format","out":"[no colon]","host":"[no colon]"}
-{"func":"format","out":"[fe80::1%25eth0]","host":"fe80::1%eth0"}
-{"func":"format","out":"[fe80::1%2525eth0]","host":"[fe80::1%25eth0]"}
-{"func":"format","out":"[a%25b:c]","host":"a%b:c"}
-{"func":"format","out":"[localhost:8080]","host":"localhost:8080"}
-{"func":"format","out":"[::ffff:192.0.2.1]","host":"[::ffff:192.0.2.1]"}
-{"func":"format","out":"[::1]","host":"  [::1]  "}
-{"func":"format","out":"host%2 name","host":"host%2 name"}
+{"func":"format","out":"example.com","out":"example.com","host":"example.com"}
+{"func":"format","out":"example.com","out":"example.com","host":"  example.com  "}
+{"func":"format","out":"","out":"","host":""}
+{"func":"format","out":"","out":"","host":"   "}
+{"func":"format","out":"[::1]","out":"[::1]","host":"::1"}
+{"func":"format","out":"[2001:db8::1]","out":"[2001:db8::1]","host":"2001:db8::1"}
+{"func":"format","out":"[::1]","out":"[::1]","host":"[::1]"}
+{"func":"format","out":"[2001:db8::1]","out":"[2001:db8::1]","host":"[2001:db8::1]"}
+{"func":"format","out":"[no colon]","out":"[no colon]","host":"[no colon]"}
+{"func":"format","out":"[fe80::1%25eth0]","out":"[fe80::1%25eth0]","host":"fe80::1%eth0"}
+{"func":"format","out":"[fe80::1%2525eth0]","out":"[fe80::1%2525eth0]","host":"[fe80::1%25eth0]"}
+{"func":"format","out":"[a%25b:c]","out":"[a%25b:c]","host":"a%b:c"}
+{"func":"format","out":"[localhost:8080]","out":"[localhost:8080]","host":"localhost:8080"}
+{"func":"format","out":"[::ffff:192.0.2.1]","out":"[::ffff:192.0.2.1]","host":"[::ffff:192.0.2.1]"}
+{"func":"format","out":"[::1]","out":"[::1]","host":"  [::1]  "}
+{"func":"format","out":"host%2 name","out":"host%2 name","host":"host%2 name"}

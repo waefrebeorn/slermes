@@ -1,51 +1,51 @@
-{"func":"options","out":[["US","United States"],["CA","Canada"]],"spec":{"enum":["US","CA"],"enumNames":["United States","Canada"]},"case":"enum with names"}
-{"func":"options","out":[["US","US"],["CA","CA"]],"spec":{"enum":["US","CA"]},"case":"enum without names"}
-{"func":"options","out":[["a","Alpha"],["b","b"]],"spec":{"enum":["a","b"],"enumNames":["Alpha"]},"case":"shorter enumNames falls back"}
-{"func":"options","out":[["x","X-ray"],[2,"Two"]],"spec":{"oneOf":[{"const":"x","title":"X-ray"},{"const":2,"title":"Two"}]},"case":"titled oneOf"}
-{"func":"options","out":[["z","z"]],"spec":{"oneOf":[],"anyOf":[{"const":"z"}]},"case":"anyOf fallback"}
-{"func":"options","out":[["p","p"],["q","q"]],"spec":{"anyOf":[{"const":"p","title":""},{"const":"q"}]},"case":"blank title falls back to const"}
-{"func":"field_kind","out":["string",[]],"spec":{"type":"string"},"case":"plain string"}
-{"func":"field_kind","out":["number",[]],"spec":{"type":"number"},"case":"number kind"}
-{"func":"field_kind","out":["boolean",[]],"spec":{"type":"boolean"},"case":"boolean kind"}
-{"func":"field_kind","out":["string",[]],"spec":{"type":"object"},"case":"unknown type is string"}
-{"func":"field_kind","out":["enum",[["a","a"],["b","b"]]],"spec":{"enum":["a","b"]},"case":"enum kind"}
-{"func":"field_kind","out":["multi",[["x","X"],["y","Y"]]],"spec":{"type":"array","items":{"enum":["x","y"],"enumNames":["X","Y"]}},"case":"multi uses items options"}
-{"func":"match_option","out":[true,"CA"],"spec":{"enum":["US","CA"],"enumNames":["United States","Canada"]},"text":"Canada","case":"exact label"}
-{"func":"match_option","out":[true,"CA"],"spec":{"enum":["US","CA"]},"text":"  ca  ","case":"unique case insensitive"}
-{"func":"match_option","out":[true,"US"],"spec":{"enum":["US","us"]},"text":"US","case":"exact beats ambiguous fold"}
-{"func":"match_option","out":[false,null],"spec":{"enum":["US","us"]},"text":"uS","case":"ambiguous fold no match"}
-{"func":"coerce_boolean","out":[true,""],"text":"YES","case":"yes upper"}
-{"func":"coerce_boolean","out":[false,""],"text":"Off","case":"off mixed"}
-{"func":"coerce_boolean","out":[true,""],"text":"1","case":"numeric one"}
-{"func":"coerce_boolean","out":[null,"'maybe' is not yes or no"],"text":"maybe","case":"invalid boolean"}
-{"func":"format_error","out":"","fmt":"email","text":"a@b.co","case":"valid email"}
-{"func":"format_error","out":"'a@b' is not a valid email","fmt":"email","text":"a@b","case":"email without dot"}
-{"func":"format_error","out":"","fmt":"uri","text":"mailto:user@example.com","case":"uri without authority"}
-{"func":"format_error","out":"'1bad:thing' is not a valid uri","fmt":"uri","text":"1bad:thing","case":"uri bad scheme"}
-{"func":"format_error","out":"","fmt":"date","text":"2024-02-29","case":"leap day"}
-{"func":"format_error","out":"'2023-02-29' is not a valid date","fmt":"date","text":"2023-02-29","case":"invalid leap day"}
-{"func":"format_error","out":"","fmt":"date-time","text":"2024-01-01T10:20:30Z","case":"rfc3339 Z"}
-{"func":"format_error","out":"","fmt":"date-time","text":"2024-01-01 10:20:30+05:30","case":"rfc3339 offset with space"}
-{"func":"format_error","out":"'2024-01-01T10:20:30' is not a valid date-time","fmt":"date-time","text":"2024-01-01T10:20:30","case":"missing offset"}
-{"func":"format_error","out":"","fmt":"uuid","text":"anything","case":"unknown format no check"}
-{"func":"coerce_string","out":[null,"must be at least 3 characters"],"spec":{"type":"string","minLength":3},"text":"ab","case":"min length"}
-{"func":"coerce_string","out":[null,"must be at most 3 characters"],"spec":{"type":"string","maxLength":3},"text":"abcdef","case":"max length"}
-{"func":"coerce_string","out":[null,"'nope' is not a valid email"],"spec":{"type":"string","format":"email"},"text":"nope","case":"string format error"}
-{"func":"coerce_string","out":["  hello  ",""],"spec":{"type":"string"},"text":"  hello  ","case":"string passthrough"}
-{"func":"coerce_number","out":[42,""],"spec":{"type":"integer"},"text":"42","case":"integer"}
-{"func":"coerce_number","out":[null,"'4.5' is not a whole number"],"spec":{"type":"integer"},"text":"4.5","case":"not whole"}
-{"func":"coerce_number","out":[null,"must be at most 10"],"spec":{"type":"number","minimum":1,"maximum":10},"text":"20","case":"above maximum"}
-{"func":"coerce_number","out":[null,"must be at least 1"],"spec":{"type":"number","minimum":1},"text":"0","case":"below minimum"}
-{"func":"coerce_number","out":[null,"'abc' is not a number"],"spec":{"type":"number"},"text":"abc","case":"not a number"}
-{"func":"coerce_multi","out":[["US","CA"],""],"spec":{"type":"array","items":{"enum":["US","CA"],"enumNames":["USA","Canada"]}},"raw":["US","CA"],"case":"array raw"}
-{"func":"coerce_multi","out":[["US","CA"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":"US, CA","case":"comma string"}
-{"func":"coerce_multi","out":[["US"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":"[\"US\"]","case":"json array string"}
-{"func":"coerce_multi","out":[null,"pick at least 2"],"spec":{"type":"array","minItems":2,"items":{"enum":["US","CA"]}},"raw":["US"],"case":"minItems"}
-{"func":"coerce_multi","out":[null,"'MX' is not one of: US, CA"],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":["MX"],"case":"invalid option"}
-{"func":"coerce_answer","out":[false,null,"this field is required"],"spec":{"type":"string"},"raw":null,"required":true,"case":"blank required"}
-{"func":"coerce_answer","out":[false,null,""],"spec":{"type":"string"},"raw":"   ","required":false,"case":"blank optional"}
-{"func":"coerce_answer","out":[true,"fallback",""],"spec":{"type":"string","default":"fallback"},"raw":null,"required":true,"case":"blank takes default"}
-{"func":"coerce_answer","out":[true,true,""],"spec":{"type":"boolean"},"raw":"YES","required":false,"case":"boolean answer"}
-{"func":"coerce_answer","out":[true,"US",""],"spec":{"enum":["US","us"],"enumNames":["USA","usa"]},"raw":"USA","required":false,"case":"enum exact label"}
-{"func":"coerce_answer","out":[true,["US"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":["US"],"required":false,"case":"multi answer"}
-{"func":"coerce_answer","out":[true,7,""],"spec":{"type":"integer"},"raw":7,"required":false,"case":"numeric answer"}
+{"func":"options","out":[["US","United States"],["CA","Canada"]],"out":[["US","United States"],["CA","Canada"]],"spec":{"enum":["US","CA"],"enumNames":["United States","Canada"]},"case":"enum with names"}
+{"func":"options","out":[["US","US"],["CA","CA"]],"out":[["US","US"],["CA","CA"]],"spec":{"enum":["US","CA"]},"case":"enum without names"}
+{"func":"options","out":[["a","Alpha"],["b","b"]],"out":[["a","Alpha"],["b","b"]],"spec":{"enum":["a","b"],"enumNames":["Alpha"]},"case":"shorter enumNames falls back"}
+{"func":"options","out":[["x","X-ray"],[2,"Two"]],"out":[["x","X-ray"],[2,"Two"]],"spec":{"oneOf":[{"const":"x","title":"X-ray"},{"const":2,"title":"Two"}]},"case":"titled oneOf"}
+{"func":"options","out":[["z","z"]],"out":[["z","z"]],"spec":{"oneOf":[],"anyOf":[{"const":"z"}]},"case":"anyOf fallback"}
+{"func":"options","out":[["p","p"],["q","q"]],"out":[["p","p"],["q","q"]],"spec":{"anyOf":[{"const":"p","title":""},{"const":"q"}]},"case":"blank title falls back to const"}
+{"func":"field_kind","out":["string",[]],"out":["string",[]],"spec":{"type":"string"},"case":"plain string"}
+{"func":"field_kind","out":["number",[]],"out":["number",[]],"spec":{"type":"number"},"case":"number kind"}
+{"func":"field_kind","out":["boolean",[]],"out":["boolean",[]],"spec":{"type":"boolean"},"case":"boolean kind"}
+{"func":"field_kind","out":["string",[]],"out":["string",[]],"spec":{"type":"object"},"case":"unknown type is string"}
+{"func":"field_kind","out":["enum",[["a","a"],["b","b"]]],"out":["enum",[["a","a"],["b","b"]]],"spec":{"enum":["a","b"]},"case":"enum kind"}
+{"func":"field_kind","out":["multi",[["x","X"],["y","Y"]]],"out":["multi",[["x","X"],["y","Y"]]],"spec":{"type":"array","items":{"enum":["x","y"],"enumNames":["X","Y"]}},"case":"multi uses items options"}
+{"func":"match_option","out":[true,"CA"],"out":[true,"CA"],"spec":{"enum":["US","CA"],"enumNames":["United States","Canada"]},"text":"Canada","case":"exact label"}
+{"func":"match_option","out":[true,"CA"],"out":[true,"CA"],"spec":{"enum":["US","CA"]},"text":"  ca  ","case":"unique case insensitive"}
+{"func":"match_option","out":[true,"US"],"out":[true,"US"],"spec":{"enum":["US","us"]},"text":"US","case":"exact beats ambiguous fold"}
+{"func":"match_option","out":[false,null],"out":[false,null],"spec":{"enum":["US","us"]},"text":"uS","case":"ambiguous fold no match"}
+{"func":"coerce_boolean","out":[true,""],"out":[true,""],"text":"YES","case":"yes upper"}
+{"func":"coerce_boolean","out":[false,""],"out":[false,""],"text":"Off","case":"off mixed"}
+{"func":"coerce_boolean","out":[true,""],"out":[true,""],"text":"1","case":"numeric one"}
+{"func":"coerce_boolean","out":[null,"'maybe' is not yes or no"],"out":[null,"'maybe' is not yes or no"],"text":"maybe","case":"invalid boolean"}
+{"func":"format_error","out":"","out":"","fmt":"email","text":"a@b.co","case":"valid email"}
+{"func":"format_error","out":"'a@b' is not a valid email","out":"'a@b' is not a valid email","fmt":"email","text":"a@b","case":"email without dot"}
+{"func":"format_error","out":"","out":"","fmt":"uri","text":"mailto:user@example.com","case":"uri without authority"}
+{"func":"format_error","out":"'1bad:thing' is not a valid uri","out":"'1bad:thing' is not a valid uri","fmt":"uri","text":"1bad:thing","case":"uri bad scheme"}
+{"func":"format_error","out":"","out":"","fmt":"date","text":"2024-02-29","case":"leap day"}
+{"func":"format_error","out":"'2023-02-29' is not a valid date","out":"'2023-02-29' is not a valid date","fmt":"date","text":"2023-02-29","case":"invalid leap day"}
+{"func":"format_error","out":"","out":"","fmt":"date-time","text":"2024-01-01T10:20:30Z","case":"rfc3339 Z"}
+{"func":"format_error","out":"","out":"","fmt":"date-time","text":"2024-01-01 10:20:30+05:30","case":"rfc3339 offset with space"}
+{"func":"format_error","out":"'2024-01-01T10:20:30' is not a valid date-time","out":"'2024-01-01T10:20:30' is not a valid date-time","fmt":"date-time","text":"2024-01-01T10:20:30","case":"missing offset"}
+{"func":"format_error","out":"","out":"","fmt":"uuid","text":"anything","case":"unknown format no check"}
+{"func":"coerce_string","out":[null,"must be at least 3 characters"],"out":[null,"must be at least 3 characters"],"spec":{"type":"string","minLength":3},"text":"ab","case":"min length"}
+{"func":"coerce_string","out":[null,"must be at most 3 characters"],"out":[null,"must be at most 3 characters"],"spec":{"type":"string","maxLength":3},"text":"abcdef","case":"max length"}
+{"func":"coerce_string","out":[null,"'nope' is not a valid email"],"out":[null,"'nope' is not a valid email"],"spec":{"type":"string","format":"email"},"text":"nope","case":"string format error"}
+{"func":"coerce_string","out":["  hello  ",""],"out":["  hello  ",""],"spec":{"type":"string"},"text":"  hello  ","case":"string passthrough"}
+{"func":"coerce_number","out":[42,""],"out":[42,""],"spec":{"type":"integer"},"text":"42","case":"integer"}
+{"func":"coerce_number","out":[null,"'4.5' is not a whole number"],"out":[null,"'4.5' is not a whole number"],"spec":{"type":"integer"},"text":"4.5","case":"not whole"}
+{"func":"coerce_number","out":[null,"must be at most 10"],"out":[null,"must be at most 10"],"spec":{"type":"number","minimum":1,"maximum":10},"text":"20","case":"above maximum"}
+{"func":"coerce_number","out":[null,"must be at least 1"],"out":[null,"must be at least 1"],"spec":{"type":"number","minimum":1},"text":"0","case":"below minimum"}
+{"func":"coerce_number","out":[null,"'abc' is not a number"],"out":[null,"'abc' is not a number"],"spec":{"type":"number"},"text":"abc","case":"not a number"}
+{"func":"coerce_multi","out":[["US","CA"],""],"out":[["US","CA"],""],"spec":{"type":"array","items":{"enum":["US","CA"],"enumNames":["USA","Canada"]}},"raw":["US","CA"],"case":"array raw"}
+{"func":"coerce_multi","out":[["US","CA"],""],"out":[["US","CA"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":"US, CA","case":"comma string"}
+{"func":"coerce_multi","out":[["US"],""],"out":[["US"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":"[\"US\"]","case":"json array string"}
+{"func":"coerce_multi","out":[null,"pick at least 2"],"out":[null,"pick at least 2"],"spec":{"type":"array","minItems":2,"items":{"enum":["US","CA"]}},"raw":["US"],"case":"minItems"}
+{"func":"coerce_multi","out":[null,"'MX' is not one of: US, CA"],"out":[null,"'MX' is not one of: US, CA"],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":["MX"],"case":"invalid option"}
+{"func":"coerce_answer","out":[false,null,"this field is required"],"out":[false,null,"this field is required"],"spec":{"type":"string"},"raw":null,"required":true,"case":"blank required"}
+{"func":"coerce_answer","out":[false,null,""],"out":[false,null,""],"spec":{"type":"string"},"raw":"   ","required":false,"case":"blank optional"}
+{"func":"coerce_answer","out":[true,"fallback",""],"out":[true,"fallback",""],"spec":{"type":"string","default":"fallback"},"raw":null,"required":true,"case":"blank takes default"}
+{"func":"coerce_answer","out":[true,true,""],"out":[true,true,""],"spec":{"type":"boolean"},"raw":"YES","required":false,"case":"boolean answer"}
+{"func":"coerce_answer","out":[true,"US",""],"out":[true,"US",""],"spec":{"enum":["US","us"],"enumNames":["USA","usa"]},"raw":"USA","required":false,"case":"enum exact label"}
+{"func":"coerce_answer","out":[true,["US"],""],"out":[true,["US"],""],"spec":{"type":"array","items":{"enum":["US","CA"]}},"raw":["US"],"required":false,"case":"multi answer"}
+{"func":"coerce_answer","out":[true,7,""],"out":[true,7,""],"spec":{"type":"integer"},"raw":7,"required":false,"case":"numeric answer"}

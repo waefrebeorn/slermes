@@ -1,11 +1,11 @@
-{"func":"marker_path","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","home":"C:/Users/eman5/.hermes","case":"home forward slashes"}
-{"func":"marker_path","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","home":"C:/Users/eman5/.hermes/","case":"home trailing slash"}
-{"func":"marker_path","out":"a\\b\\.restart_pending.json","home":"a/b","case":"relative home"}
-{"func":"marker_path","out":"C:\\default\\home\\.restart_pending.json","home":null,"default_home":"C:/default/home","case":"None uses injected default"}
-{"func":"marker_path","out":".restart_pending.json","home":"","default_home":"C:/d","case":"empty string uses default"}
-{"func":"marker_path","out":".restart_pending.json","home":".","case":"dot home"}
-{"func":"marker_path","out":"C:\\Users\\x\\.restart_pending.json","home":"C:\\Users\\x","case":"already backslash"}
-{"func":"marker_payload","out":{"requested_at":1700000000,"via_service":false,"detached":false},"now":1700000000,"via_service":false,"detached":false,"case":"plain stop"}
-{"func":"marker_payload","out":{"requested_at":1700000000.5,"via_service":true,"detached":false},"now":1700000000.5,"via_service":true,"detached":false,"case":"via service"}
-{"func":"marker_payload","out":{"requested_at":0,"via_service":false,"detached":true},"now":0,"via_service":false,"detached":true,"case":"detached"}
-{"func":"marker_payload","out":{"requested_at":-1.25,"via_service":true,"detached":true},"now":-1.25,"via_service":true,"detached":true,"case":"both flags negative time"}
+{"func":"marker_path","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","home":"C:/Users/eman5/.hermes","case":"home forward slashes"}
+{"func":"marker_path","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","out":"C:\\Users\\eman5\\.hermes\\.restart_pending.json","home":"C:/Users/eman5/.hermes/","case":"home trailing slash"}
+{"func":"marker_path","out":"a\\b\\.restart_pending.json","out":"a\\b\\.restart_pending.json","home":"a/b","case":"relative home"}
+{"func":"marker_path","out":"C:\\default\\home\\.restart_pending.json","out":"C:\\default\\home\\.restart_pending.json","home":null,"default_home":"C:/default/home","case":"None uses injected default"}
+{"func":"marker_path","out":".restart_pending.json","out":".restart_pending.json","home":"","default_home":"C:/d","case":"empty string uses default"}
+{"func":"marker_path","out":".restart_pending.json","out":".restart_pending.json","home":".","case":"dot home"}
+{"func":"marker_path","out":"C:\\Users\\x\\.restart_pending.json","out":"C:\\Users\\x\\.restart_pending.json","home":"C:\\Users\\x","case":"already backslash"}
+{"func":"marker_payload","out":{"requested_at":1700000000,"via_service":false,"detached":false},"out":{"requested_at":1700000000,"via_service":false,"detached":false},"now":1700000000,"via_service":false,"detached":false,"case":"plain stop"}
+{"func":"marker_payload","out":{"requested_at":1700000000.5,"via_service":true,"detached":false},"out":{"requested_at":1700000000.5,"via_service":true,"detached":false},"now":1700000000.5,"via_service":true,"detached":false,"case":"via service"}
+{"func":"marker_payload","out":{"requested_at":0,"via_service":false,"detached":true},"out":{"requested_at":0,"via_service":false,"detached":true},"now":0,"via_service":false,"detached":true,"case":"detached"}
+{"func":"marker_payload","out":{"requested_at":-1.25,"via_service":true,"detached":true},"out":{"requested_at":-1.25,"via_service":true,"detached":true},"now":-1.25,"via_service":true,"detached":true,"case":"both flags negative time"}

@@ -1,10 +1,10 @@
-{"func":"doc","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only)."}
-{"func":"doc","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only).","pad":"x"}
-{"func":"public_names","out":[]}
-{"func":"public_names","out":[],"pad":null}
-{"func":"has_symbol","out":false,"name":"activity"}
-{"func":"has_symbol","out":false,"name":"__doc__"}
-{"func":"has_symbol","out":false,"name":""}
-{"func":"has_symbol","out":false,"name":"session_rules"}
-{"func":"is_package","out":true}
-{"func":"is_package","out":true,"tag":"z"}
+{"func":"doc","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only).","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only)."}
+{"func":"doc","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only).","out":"Pure session rules the application and every storage backend share (standard library and the persistence contract's error classes only).","pad":"x"}
+{"func":"public_names","out":[],"out":[]}
+{"func":"public_names","out":[],"out":[],"pad":null}
+{"func":"has_symbol","out":false,"out":false,"name":"activity"}
+{"func":"has_symbol","out":false,"out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"out":false,"name":""}
+{"func":"has_symbol","out":false,"out":false,"name":"session_rules"}
+{"func":"is_package","out":true,"out":true}
+{"func":"is_package","out":true,"out":true,"tag":"z"}

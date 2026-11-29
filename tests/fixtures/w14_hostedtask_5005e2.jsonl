@@ -1,15 +1,15 @@
-{"func":"validate_task_input","out":{"watermark":0,"event_seqs":[1,2,3]},"case":"vt1","value":{"watermark":0,"event_seqs":[1,2,3]}}
-{"func":"validate_task_input","out":{"watermark":10,"event_seqs":[11,15]},"case":"vt2","value":{"watermark":10,"event_seqs":[11,15]}}
-{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt3","value":{"watermark":5,"event_seqs":[5]}}
-{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt4","value":{"watermark":5,"event_seqs":[4,6]}}
-{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt5","value":{"watermark":5,"event_seqs":[6,6]}}
-{"func":"validate_task_input","out":{"error":"invalid task input watermark"},"case":"vt6","value":{"watermark":-1,"event_seqs":[0]}}
-{"func":"validate_task_input","out":{"error":"invalid task input watermark"},"case":"vt7","value":{"watermark":true,"event_seqs":[1]}}
-{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt8","value":{"watermark":1,"event_seqs":[2.5]}}
-{"func":"validate_task_input","out":{"error":"task input context exceeded its bound"},"case":"vt9","value":{"watermark":1,"event_seqs":[]}}
-{"func":"validate_task_input","out":{"error":"task input context exceeded its bound"},"case":"vt10","value":{"watermark":1,"event_seqs":"not a list"}}
-{"func":"validate_task_input","out":{"error":"invalid task input context"},"case":"vt11","value":{"watermark":1}}
-{"func":"validate_task_input","out":{"error":"invalid task input context"},"case":"vt12","value":{"watermark":1,"event_seqs":[2],"extra":3}}
-{"func":"validate_task_input","out":{"error":"invalid task input context"},"case":"vt13","value":"not an object"}
-{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt14","value":{"watermark":1,"event_seqs":[true]}}
-{"func":"validate_task_input","out":{"watermark":1,"event_seqs":[2,3,4,5,6,7,8,9]},"case":"vt15","value":{"watermark":1,"event_seqs":[2,3,4,5,6,7,8,9]}}
+{"func":"validate_task_input","out":{"watermark":0,"event_seqs":[1,2,3]},"out":{"watermark":0,"event_seqs":[1,2,3]},"case":"vt1","value":{"watermark":0,"event_seqs":[1,2,3]}}
+{"func":"validate_task_input","out":{"watermark":10,"event_seqs":[11,15]},"out":{"watermark":10,"event_seqs":[11,15]},"case":"vt2","value":{"watermark":10,"event_seqs":[11,15]}}
+{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt3","value":{"watermark":5,"event_seqs":[5]}}
+{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt4","value":{"watermark":5,"event_seqs":[4,6]}}
+{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt5","value":{"watermark":5,"event_seqs":[6,6]}}
+{"func":"validate_task_input","out":{"error":"invalid task input watermark"},"out":{"error":"invalid task input watermark"},"case":"vt6","value":{"watermark":-1,"event_seqs":[0]}}
+{"func":"validate_task_input","out":{"error":"invalid task input watermark"},"out":{"error":"invalid task input watermark"},"case":"vt7","value":{"watermark":true,"event_seqs":[1]}}
+{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt8","value":{"watermark":1,"event_seqs":[2.5]}}
+{"func":"validate_task_input","out":{"error":"task input context exceeded its bound"},"out":{"error":"task input context exceeded its bound"},"case":"vt9","value":{"watermark":1,"event_seqs":[]}}
+{"func":"validate_task_input","out":{"error":"task input context exceeded its bound"},"out":{"error":"task input context exceeded its bound"},"case":"vt10","value":{"watermark":1,"event_seqs":"not a list"}}
+{"func":"validate_task_input","out":{"error":"invalid task input context"},"out":{"error":"invalid task input context"},"case":"vt11","value":{"watermark":1}}
+{"func":"validate_task_input","out":{"error":"invalid task input context"},"out":{"error":"invalid task input context"},"case":"vt12","value":{"watermark":1,"event_seqs":[2],"extra":3}}
+{"func":"validate_task_input","out":{"error":"invalid task input context"},"out":{"error":"invalid task input context"},"case":"vt13","value":"not an object"}
+{"func":"validate_task_input","out":{"error":"task input sequences must be increasing after the watermark"},"out":{"error":"task input sequences must be increasing after the watermark"},"case":"vt14","value":{"watermark":1,"event_seqs":[true]}}
+{"func":"validate_task_input","out":{"watermark":1,"event_seqs":[2,3,4,5,6,7,8,9]},"out":{"watermark":1,"event_seqs":[2,3,4,5,6,7,8,9]},"case":"vt15","value":{"watermark":1,"event_seqs":[2,3,4,5,6,7,8,9]}}

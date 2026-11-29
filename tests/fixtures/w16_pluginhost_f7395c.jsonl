@@ -1,17 +1,17 @@
-{"func":"decode","out":"plain string","value":"plain string","case":"scalar string"}
-{"func":"decode","out":42,"value":42,"case":"scalar number"}
-{"func":"decode","out":null,"value":null,"case":"scalar null"}
-{"func":"decode","out":[1,"two",true,null],"value":[1,"two",true,null],"case":"array of scalars"}
-{"func":"decode","out":{"a":1,"b":{"c":[2,3]}},"value":{"a":1,"b":{"c":[2,3]}},"case":"nested plain dict"}
-{"func":"decode","out":{"x":1,"y":"z"},"value":{"__record__":"Foo","fields":{"x":1,"y":"z"}},"case":"record with fields"}
-{"func":"decode","out":{},"value":{"__record__":"Foo"},"case":"record missing fields"}
-{"func":"decode","out":{},"value":{"__record__":"Foo","fields":{}},"case":"record empty fields"}
-{"func":"decode","out":{},"value":{"__record__":"Foo","fields":null},"case":"record null fields"}
-{"func":"decode","out":"hello","value":{"__bytes__":"aGVsbG8="},"case":"bytes hello"}
-{"func":"decode","out":"abcd","value":{"__bytes__":"YWJjZA=="},"case":"bytes abcd"}
-{"func":"decode","out":{"__opaque__":"SDKClient","repr":"<client>"},"value":{"__opaque__":"SDKClient","repr":"<client>"},"case":"opaque with repr"}
-{"func":"decode","out":{"__opaque__":"Thing","repr":""},"value":{"__opaque__":"Thing","repr":0},"case":"opaque falsy repr"}
-{"func":"decode","out":{"__callable__":7,"name":"f"},"value":{"__callable__":7,"name":"f"},"case":"ref marker passes through without resolve"}
-{"func":"decode","out":["hi",{"k":true}],"value":[{"__bytes__":"aGk="},{"__record__":"R","fields":{"k":true}}],"case":"nested special values"}
-{"func":"host_unsupported","out":null,"overrides":false,"case":"plain profile supported"}
-{"func":"host_unsupported","out":"it overrides create_client(), which returns a live SDK client","overrides":true,"case":"override create_client unsupported"}
+{"func":"decode","out":"plain string","out":"plain string","value":"plain string","case":"scalar string"}
+{"func":"decode","out":42,"out":42,"value":42,"case":"scalar number"}
+{"func":"decode","out":null,"out":null,"value":null,"case":"scalar null"}
+{"func":"decode","out":[1,"two",true,null],"out":[1,"two",true,null],"value":[1,"two",true,null],"case":"array of scalars"}
+{"func":"decode","out":{"a":1,"b":{"c":[2,3]}},"out":{"a":1,"b":{"c":[2,3]}},"value":{"a":1,"b":{"c":[2,3]}},"case":"nested plain dict"}
+{"func":"decode","out":{"x":1,"y":"z"},"out":{"x":1,"y":"z"},"value":{"__record__":"Foo","fields":{"x":1,"y":"z"}},"case":"record with fields"}
+{"func":"decode","out":{},"out":{},"value":{"__record__":"Foo"},"case":"record missing fields"}
+{"func":"decode","out":{},"out":{},"value":{"__record__":"Foo","fields":{}},"case":"record empty fields"}
+{"func":"decode","out":{},"out":{},"value":{"__record__":"Foo","fields":null},"case":"record null fields"}
+{"func":"decode","out":"hello","out":"hello","value":{"__bytes__":"aGVsbG8="},"case":"bytes hello"}
+{"func":"decode","out":"abcd","out":"abcd","value":{"__bytes__":"YWJjZA=="},"case":"bytes abcd"}
+{"func":"decode","out":{"__opaque__":"SDKClient","repr":"<client>"},"out":{"__opaque__":"SDKClient","repr":"<client>"},"value":{"__opaque__":"SDKClient","repr":"<client>"},"case":"opaque with repr"}
+{"func":"decode","out":{"__opaque__":"Thing","repr":""},"out":{"__opaque__":"Thing","repr":""},"value":{"__opaque__":"Thing","repr":0},"case":"opaque falsy repr"}
+{"func":"decode","out":{"__callable__":7,"name":"f"},"out":{"__callable__":7,"name":"f"},"value":{"__callable__":7,"name":"f"},"case":"ref marker passes through without resolve"}
+{"func":"decode","out":["hi",{"k":true}],"out":["hi",{"k":true}],"value":[{"__bytes__":"aGk="},{"__record__":"R","fields":{"k":true}}],"case":"nested special values"}
+{"func":"host_unsupported","out":null,"out":null,"overrides":false,"case":"plain profile supported"}
+{"func":"host_unsupported","out":"it overrides create_client(), which returns a live SDK client","out":"it overrides create_client(), which returns a live SDK client","overrides":true,"case":"override create_client unsupported"}

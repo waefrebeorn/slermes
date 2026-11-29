@@ -1,15 +1,15 @@
-{"func":"pause_identity","out":true,"case":"empty_dict","paused":{}}
-{"func":"pause_identity","out":true,"case":"null","paused":null}
-{"func":"pause_identity","out":true,"case":"false","paused":false}
-{"func":"pause_identity","out":true,"case":"zero","paused":0}
-{"func":"pause_identity","out":true,"case":"empty_list","paused":[]}
-{"func":"pause_identity","out":{"paused_at":"2026-01-01T00:00:00","reason":"canonical unknown"},"case":"basic","paused":{"paused_at":"2026-01-01T00:00:00","paused_reason":"canonical unknown"}}
-{"func":"pause_identity","out":{"paused_at":123,"reason":null},"case":"only_at","paused":{"paused_at":123}}
-{"func":"pause_identity","out":{"paused_at":null,"reason":"operator"},"case":"only_reason","paused":{"paused_reason":"operator"}}
-{"func":"pause_identity","out":{"paused_at":null,"reason":null},"case":"both_null","paused":{"paused_at":null,"paused_reason":null}}
-{"func":"pause_identity","out":{"paused_at":"t","reason":"r"},"case":"extra_keys","paused":{"paused_at":"t","paused_reason":"r","other":9}}
-{"func":"replayable","out":[],"case":"null","job_id":"j","completions":null,"existing":[]}
-{"func":"replayable","out":[],"case":"empty","job_id":"j","completions":[],"existing":["a"]}
-{"func":"replayable","out":["a","c"],"case":"subset","job_id":"j","completions":["a","b","c"],"existing":["a","c"]}
-{"func":"replayable","out":["a","a"],"case":"dupes","job_id":"j","completions":["a","a","b"],"existing":["a"]}
-{"func":"replayable","out":[],"case":"none_exist","job_id":"j","completions":["x"],"existing":[]}
+{"func":"pause_identity","out":true,"out":true,"case":"empty_dict","paused":{}}
+{"func":"pause_identity","out":true,"out":true,"case":"null","paused":null}
+{"func":"pause_identity","out":true,"out":true,"case":"false","paused":false}
+{"func":"pause_identity","out":true,"out":true,"case":"zero","paused":0}
+{"func":"pause_identity","out":true,"out":true,"case":"empty_list","paused":[]}
+{"func":"pause_identity","out":{"paused_at":"2026-01-01T00:00:00","reason":"canonical unknown"},"out":{"paused_at":"2026-01-01T00:00:00","reason":"canonical unknown"},"case":"basic","paused":{"paused_at":"2026-01-01T00:00:00","paused_reason":"canonical unknown"}}
+{"func":"pause_identity","out":{"paused_at":123,"reason":null},"out":{"paused_at":123,"reason":null},"case":"only_at","paused":{"paused_at":123}}
+{"func":"pause_identity","out":{"paused_at":null,"reason":"operator"},"out":{"paused_at":null,"reason":"operator"},"case":"only_reason","paused":{"paused_reason":"operator"}}
+{"func":"pause_identity","out":{"paused_at":null,"reason":null},"out":{"paused_at":null,"reason":null},"case":"both_null","paused":{"paused_at":null,"paused_reason":null}}
+{"func":"pause_identity","out":{"paused_at":"t","reason":"r"},"out":{"paused_at":"t","reason":"r"},"case":"extra_keys","paused":{"paused_at":"t","paused_reason":"r","other":9}}
+{"func":"replayable","out":[],"out":[],"case":"null","job_id":"j","completions":null,"existing":[]}
+{"func":"replayable","out":[],"out":[],"case":"empty","job_id":"j","completions":[],"existing":["a"]}
+{"func":"replayable","out":["a","c"],"out":["a","c"],"case":"subset","job_id":"j","completions":["a","b","c"],"existing":["a","c"]}
+{"func":"replayable","out":["a","a"],"out":["a","a"],"case":"dupes","job_id":"j","completions":["a","a","b"],"existing":["a"]}
+{"func":"replayable","out":[],"out":[],"case":"none_exist","job_id":"j","completions":["x"],"existing":[]}

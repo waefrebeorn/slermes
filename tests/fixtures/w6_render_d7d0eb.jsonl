@@ -1,12 +1,12 @@
-{"func":"render_message","out":"rendered-md","case":"ok","text":"hello","cols":80,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"rendered-md"}
-{"func":"render_diff","out":"DIFF","case":"ok diff","text":"--- a\n+++ b","cols":120,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"DIFF"}
-{"func":"render_message","out":"legacy","case":"legacy no cols","text":"x","cols":40,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"legacy"}
-{"func":"render_diff","out":"legacy-diff","case":"legacy no cols diff","text":"x","cols":40,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"legacy-diff"}
-{"func":"render_message","out":null,"case":"render error","text":"x","cols":80,"behavior":"error","module_present":true,"attr_present":true,"sentinel":"never"}
-{"func":"render_diff","out":null,"case":"no module","text":"x","cols":80,"behavior":"nomodule","module_present":false,"attr_present":true,"sentinel":"never"}
-{"func":"render_message","out":null,"case":"no attr","text":"x","cols":80,"behavior":"noattr","module_present":true,"attr_present":false,"sentinel":"never"}
-{"func":"make_stream_renderer","out":"StreamObj","case":"ok stream","cols":90,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"StreamObj"}
-{"func":"make_stream_renderer","out":"LegacyStream","case":"legacy stream","cols":90,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"LegacyStream"}
-{"func":"make_stream_renderer","out":null,"case":"stream error","cols":90,"behavior":"error","module_present":true,"attr_present":true,"sentinel":"never"}
-{"func":"invoke","out":"Q","case":"direct name","name":"format_response","text":"q","cols":10,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"Q"}
-{"func":"render_message","out":"","case":"empty text","text":"","cols":0,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":""}
+{"func":"render_message","out":"rendered-md","out":"rendered-md","case":"ok","text":"hello","cols":80,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"rendered-md"}
+{"func":"render_diff","out":"DIFF","out":"DIFF","case":"ok diff","text":"--- a\n+++ b","cols":120,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"DIFF"}
+{"func":"render_message","out":"legacy","out":"legacy","case":"legacy no cols","text":"x","cols":40,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"legacy"}
+{"func":"render_diff","out":"legacy-diff","out":"legacy-diff","case":"legacy no cols diff","text":"x","cols":40,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"legacy-diff"}
+{"func":"render_message","out":null,"out":null,"case":"render error","text":"x","cols":80,"behavior":"error","module_present":true,"attr_present":true,"sentinel":"never"}
+{"func":"render_diff","out":null,"out":null,"case":"no module","text":"x","cols":80,"behavior":"nomodule","module_present":false,"attr_present":true,"sentinel":"never"}
+{"func":"render_message","out":null,"out":null,"case":"no attr","text":"x","cols":80,"behavior":"noattr","module_present":true,"attr_present":false,"sentinel":"never"}
+{"func":"make_stream_renderer","out":"StreamObj","out":"StreamObj","case":"ok stream","cols":90,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"StreamObj"}
+{"func":"make_stream_renderer","out":"LegacyStream","out":"LegacyStream","case":"legacy stream","cols":90,"behavior":"typeerror","module_present":true,"attr_present":true,"sentinel":"LegacyStream"}
+{"func":"make_stream_renderer","out":null,"out":null,"case":"stream error","cols":90,"behavior":"error","module_present":true,"attr_present":true,"sentinel":"never"}
+{"func":"invoke","out":"Q","out":"Q","case":"direct name","name":"format_response","text":"q","cols":10,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":"Q"}
+{"func":"render_message","out":"","out":"","case":"empty text","text":"","cols":0,"behavior":"ok","module_present":true,"attr_present":true,"sentinel":""}

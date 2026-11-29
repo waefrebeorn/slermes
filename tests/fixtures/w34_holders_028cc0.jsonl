@@ -1,111 +1,111 @@
-{"func":"looks_like_python_executable","out":true,"case":"posix-py3.11","program":"/usr/bin/python3.11"}
-{"func":"looks_like_python_executable","out":true,"case":"windows-exe","program":"C:\\Python311\\python.exe"}
-{"func":"looks_like_python_executable","out":true,"case":"bare-python","program":"python"}
-{"func":"looks_like_python_executable","out":true,"case":"pypy3","program":"pypy3"}
-{"func":"looks_like_python_executable","out":false,"case":"suffix-letter","program":"pythonw"}
-{"func":"looks_like_python_executable","out":false,"case":"suffix-abi-tag","program":"python3.11-32"}
-{"func":"looks_like_python_executable","out":false,"case":"not-python","program":"hermes"}
-{"func":"looks_like_python_executable","out":false,"case":"prefixed-name","program":"generic_python3"}
-{"func":"looks_like_python_executable","out":false,"case":"dir-with-python","program":"/opt/python/bin/node"}
-{"func":"python_execution_target","out":{"kind":"module","value":"hermes_cli.main"},"case":"module-m","argv":["python","-m","hermes_cli.main","x"]}
-{"func":"python_execution_target","out":{"kind":"module","value":"pkg.mod"},"case":"module-attached","argv":["python","-mpkg.mod"]}
-{"func":"python_execution_target","out":null,"case":"dash-c","argv":["python","-c","print(1)"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"run_agent.py"},"case":"script","argv":["python","run_agent.py"]}
-{"func":"python_execution_target","out":null,"case":"only-interpreter","argv":["python"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"weird.py"},"case":"dashdash-script","argv":["python","--","weird.py"]}
-{"func":"python_execution_target","out":null,"case":"dashdash-empty","argv":["python","--"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"script.py"},"case":"short-W-operand","argv":["python","-W","ignore","script.py"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"script.py"},"case":"short-W-attached","argv":["python","-Wignore","script.py"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"x.py"},"case":"long-jit-operand","argv":["python","--jit","off","x.py"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"x.py"},"case":"long-jit-equals","argv":["python","--jit=off","x.py"]}
-{"func":"python_execution_target","out":null,"case":"Xdev-then-c","argv":["python","-Xdev","-c","x"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"s.py"},"case":"Q-attached-then-script","argv":["python","-Qwarn","s.py"]}
-{"func":"python_execution_target","out":{"kind":"script","value":"main.py"},"case":"triple-flag","argv":["python","-uB","main.py"]}
-{"func":"looks_like_hermes","out":true,"case":"executable","argv":["/usr/bin/hermes"]}
-{"func":"looks_like_hermes","out":true,"case":"agent-exe","argv":["hermes-agent.exe"]}
-{"func":"looks_like_hermes","out":true,"case":"acp-exe","argv":["C:\\tools\\hermes-acp.EXE","serve"]}
-{"func":"looks_like_hermes","out":true,"case":"module-main","argv":["python3","-m","hermes_cli.main"]}
-{"func":"looks_like_hermes","out":true,"case":"module-acp","argv":["python3","-m","acp_adapter"]}
-{"func":"looks_like_hermes","out":true,"case":"script-abs","argv":["python3","/opt/hermes/hermes_cli/main.py"]}
-{"func":"looks_like_hermes","out":true,"case":"script-rel","argv":["python3","run_agent.py"]}
-{"func":"looks_like_hermes","out":true,"case":"script-backslash","argv":["python3","C:\\hermes\\hermes_cli\\main.py"]}
-{"func":"looks_like_hermes","out":false,"case":"dash-c","argv":["python3","-c","import hermes"]}
-{"func":"looks_like_hermes","out":false,"case":"foreign-binary","argv":["node","hermes"]}
-{"func":"looks_like_hermes","out":false,"case":"other-module","argv":["/usr/bin/python3.9","-m","other_module"]}
-{"func":"looks_like_hermes","out":false,"case":"module-prefix-only","argv":["python3","-m","acp_adapter.cli"]}
-{"func":"looks_like_hermes","out":false,"case":"empty","argv":[]}
-{"func":"argv_flag_value","out":"timothy","case":"last-wins","argv":["--profile","tim","-p=x","--profile=timothy"],"flags":["--profile","-p"]}
-{"func":"argv_flag_value","out":"tim","case":"token-exact","argv":["--profiles","y","--profile=tim"],"flags":["--profile","-p"]}
-{"func":"argv_flag_value","out":null,"case":"missing-operand","argv":["hermes","--profile"],"flags":["--profile","-p"]}
-{"func":"argv_flag_value","out":"x","case":"non-str-token","argv":["--profile",3,"--profile=x"],"flags":["--profile","-p"]}
-{"func":"argv_flag_value","out":null,"case":"no-flags","argv":["hermes","gateway","run"],"flags":[]}
-{"func":"argv_flag_value","out":"C:\\h2","case":"home-flag","argv":["--hermes-home","C:\\h","--hermes-home=C:\\h2"],"flags":["--hermes-home"]}
-{"func":"argv_env_home","out":"/a","case":"env-style","argv":["env","HERMES_HOME=/a","hermes"]}
-{"func":"argv_env_home","out":"/b","case":"last-wins","argv":["env","HERMES_HOME=/a","HERMES_HOME=/b"]}
-{"func":"argv_env_home","out":"","case":"empty-value","argv":["env","HERMES_HOME=","hermes"]}
-{"func":"argv_env_home","out":null,"case":"absent","argv":["hermes","gateway","run"]}
-{"func":"argv_env_home","out":null,"case":"non-str","argv":["hermes",7]}
-{"func":"sqlite_family","out":["/a/state.db","/a/state.db-wal","/a/state.db-shm"],"case":"posix","base":"/a/state.db"}
-{"func":"sqlite_family","out":["state.db","state.db-wal","state.db-shm"],"case":"bare","base":"state.db"}
-{"func":"sqlite_family","out":["C:\\data\\.hermes\\state.db","C:\\data\\.hermes\\state.db-wal","C:\\data\\.hermes\\state.db-shm"],"case":"windows","base":"C:\\data\\.hermes\\state.db"}
-{"func":"norm_path","out":"c:\\data\\y","case":"dotdot","value":"C:/data/x/../y"}
-{"func":"norm_path","out":"\\a\\c","case":"case-and-dotdot","value":"/a/B/../c"}
-{"func":"norm_path","out":"a\\b","case":"dot-and-trailing-sep","value":"./a/./b/"}
-{"func":"norm_path","out":"c:\\","case":"drive-root","value":"C:/"}
-{"func":"norm_path","out":"c:\\","case":"root-overdotdot","value":"C:/a/../../.."}
-{"func":"norm_path","out":".","case":"empty","value":""}
-{"func":"norm_path","out":"..","case":"dotdot-rel","value":".."}
-{"func":"norm_path","out":"a\\b","case":"mixcase","value":"A/B"}
-{"func":"norm_path","out":"c:\\data\\x","case":"dupe-seps","value":"C://data//x"}
-{"func":"norm_path","out":"..\\b","case":"rel-updown","value":"a/../../b"}
-{"func":"canonical_sqlite_path","out":"c:\\a\\b\\state.db","case":"deleted-suffix","path":"C:/a/b/state.db (deleted)"}
-{"func":"canonical_sqlite_path","out":"c:\\a\\b.txt","case":"mixed-case","path":"C:/A/B.TXT"}
-{"func":"canonical_sqlite_path","out":"c:\\tmp\\x.db","case":"rooted-no-drive","path":"/tmp/x.db"}
-{"func":"canonical_sqlite_path","out":"c:\\b\\state.db-wal","case":"dotdot","path":"C:/a/../b/state.db-wal"}
-{"func":"canonical_sqlite_path","out":"c:\\users\\eman5\\slermes\\state.db","case":"relative","path":"state.db (deleted)"}
-{"func":"argv_path_tokens","out":[[0,"\\abs\\p"],[1,"\\x"],[4,"\\b"]],"case":"mixed","argv":["--db=/abs/p","/x","-y","z","/a/../b"]}
-{"func":"argv_path_tokens","out":[[3,"\\rel"]],"case":"none","argv":["hermes","--flag","x","-x=/rel","C:/x"]}
-{"func":"argv_path_tokens","out":[[1,"\\x"],[3,"\\y"]],"case":"non-str","argv":[1,"/x",null,"/y"]}
-{"func":"argv_path_tokens","out":[[0,"\\a\\c"]],"case":"equals-root","argv":["--db=/a/b/../c","run"]}
-{"func":"names_other_profile","out":false,"case":"other-name","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":"alice"}
-{"func":"names_other_profile","out":false,"case":"our-name","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":"bob"}
-{"func":"names_other_profile","out":false,"case":"no-our-profile","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":null}
-{"func":"names_other_profile","out":false,"case":"empty-our-profile","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":""}
-{"func":"names_other_profile","out":false,"case":"no-root","normalized":"C:\\root\\profiles\\bob","install_root":null,"our_profile":"alice"}
-{"func":"names_other_profile","out":false,"case":"outside-root","normalized":"C:\\elsewhere\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"names_other_profile","out":false,"case":"empty-name","normalized":"C:\\root\\profiles\\","install_root":"C:\\root","our_profile":"alice"}
-{"func":"names_other_profile","out":false,"case":"nested-file","normalized":"C:\\root\\profiles\\bob\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"names_other_profile","out":true,"case":"root-as-string","normalized":"c:\\root\\profiles\\bob","install_root":"C:/root","our_profile":"alice"}
-{"func":"argv_home_selection","out":"ours","case":"home-ours","argv":["--hermes-home","C:\\h1"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
-{"func":"argv_home_selection","out":"other","case":"home-other","argv":["--hermes-home","C:/h2"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
-{"func":"argv_home_selection","out":"ours","case":"env-home-ours","argv":["env","HERMES_HOME=C:\\h1","hermes"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
-{"func":"argv_home_selection","out":"ours","case":"profile-ours","argv":["--profile","alice"],"this_home":"C:\\root\\profiles\\alice","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_home_selection","out":"other","case":"profile-other","argv":["-p","bob"],"this_home":"C:\\root\\profiles\\alice","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_home_selection","out":"ours","case":"default-ours","argv":["--profile","default"],"this_home":"C:\\root","install_root":"C:\\root","our_profile":null}
-{"func":"argv_home_selection","out":"other","case":"default-no-root","argv":["--profile","default"],"this_home":"C:\\custom","install_root":null,"our_profile":null}
-{"func":"argv_home_selection","out":"other","case":"named-no-root","argv":["--profile","bob"],"this_home":"C:\\custom","install_root":"C:\\root","our_profile":null}
-{"func":"argv_home_selection","out":null,"case":"nothing","argv":["hermes","gateway","run"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
-{"func":"argv_home_selection","out":"other","case":"home-beats-profile","argv":["--hermes-home=C:\\h9","--profile","bob"],"this_home":"C:\\h1","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":true,"case":"other-hermes-state-db","argv":["hermes","--db=/home/demo/.hermes/state.db"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
-{"func":"argv_scoped_to_other_home","out":false,"case":"our-sidecar","argv":["hermes","--db=C:\\data\\.hermes\\state.db-wal"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
-{"func":"argv_scoped_to_other_home","out":false,"case":"no-evidence","argv":["hermes"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
-{"func":"argv_scoped_to_other_home","out":true,"case":"profile-other","argv":["hermes","--profile","bob"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":false,"case":"profile-ours","argv":["hermes","--profile","alice","--db=/home/demo/.hermes/state.db"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":false,"case":"argv0-is-our-home","argv":["C:\\data\\.hermes\\hermes.exe"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
-{"func":"argv_scoped_to_other_home","out":false,"case":"other-profile-token","argv":["hermes","C:\\root\\profiles\\bob\\state.db"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":false,"case":"shared-root-neutral","argv":["C:\\root\\hermes.exe","--flag"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":false,"case":"our-home-token","argv":["hermes","C:\\root\\profiles\\alice\\notes.txt"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
-{"func":"argv_scoped_to_other_home","out":true,"case":"state-db-name-token","argv":["hermes","/srv/other/state.db"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
-{"func":"describe_holder_pid","out":"PID 12 (hermes gateway run)","case":"simple","pid":12,"argv":["/usr/bin/hermes","gateway","run"]}
-{"func":"describe_holder_pid","out":"PID 7 (command line unavailable)","case":"unavailable-empty","pid":7,"argv":[]}
-{"func":"describe_holder_pid","out":"PID 7 (command line unavailable)","case":"unavailable-null","pid":7,"argv":null}
-{"func":"describe_holder_pid","out":"PID 3 (hermes gateway run)","case":"collapse-space","pid":3,"argv":["/usr/bin/hermes","  gateway   run  "]}
-{"func":"describe_holder_pid","out":"PID 44 (hermes.exe -p alice)","case":"windows-path","pid":44,"argv":["C:\\Program Files\\hermes.exe","-p","alice"]}
-{"func":"describe_holder_pid","out":"PID 9 (python3 -m hermes_cli.main xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)","case":"truncate-80","pid":9,"argv":["/usr/bin/python3","-m","hermes_cli.main","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
-{"func":"held_store_refusal","out":null,"case":"quiet","db_path":"state.db","holders":[],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","case":"single","db_path":"state.db","holders":[[5,"C:\\d\\state.db"]],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\n  PID 9 (command line unavailable): state.db-shm, state.db-wal\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes -p alice gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"grouped-sorted","db_path":"state.db","holders":[[9,"C:\\d\\state.db-wal"],[5,"C:\\d\\state.db"],[5,"C:\\d\\state.db"],[5,"C:\\d\\state.db (deleted)"],[9,"C:\\d\\state.db-shm"]],"command":"vacuum","profile_arg":"-p alice ","docs_url":"https://docs/x","force_hint":null}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions rebuild-indexes`: another process is using state.db.\n  PID 4 (command line unavailable): state.db\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: nope)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","case":"unknown-holder","db_path":"state.db","holders":[[-1,"open-file scan failed: nope"],[4,"state.db"]],"command":"rebuild-indexes","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 3 (command line unavailable): state.db-wal\n  cannot prove the database is quiet (holder scan incomplete: uninspectable holder: hermes gateway)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with -f if you accept the risk.\nRecovery guide: https://docs/x","case":"uninspectable-plus-alive","db_path":"state.db","holders":[[3,"uninspectable holder: hermes gateway"],[3,"state.db-wal"]],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"-f"}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 2 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"no-force-hint","db_path":"state.db","holders":[[2,"state.db"]],"command":"vacuum","profile_arg":"","docs_url":"https://docs/x","force_hint":""}
-{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"long-unknown-truncated","db_path":"state.db","holders":[[-1,"open-file scan failed: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"]],"command":"vacuum","profile_arg":"","docs_url":"https://docs/x","force_hint":null}
+{"func":"looks_like_python_executable","out":true,"out":true,"case":"posix-py3.11","program":"/usr/bin/python3.11"}
+{"func":"looks_like_python_executable","out":true,"out":true,"case":"windows-exe","program":"C:\\Python311\\python.exe"}
+{"func":"looks_like_python_executable","out":true,"out":true,"case":"bare-python","program":"python"}
+{"func":"looks_like_python_executable","out":true,"out":true,"case":"pypy3","program":"pypy3"}
+{"func":"looks_like_python_executable","out":false,"out":false,"case":"suffix-letter","program":"pythonw"}
+{"func":"looks_like_python_executable","out":false,"out":false,"case":"suffix-abi-tag","program":"python3.11-32"}
+{"func":"looks_like_python_executable","out":false,"out":false,"case":"not-python","program":"hermes"}
+{"func":"looks_like_python_executable","out":false,"out":false,"case":"prefixed-name","program":"generic_python3"}
+{"func":"looks_like_python_executable","out":false,"out":false,"case":"dir-with-python","program":"/opt/python/bin/node"}
+{"func":"python_execution_target","out":{"kind":"module","value":"hermes_cli.main"},"out":{"kind":"module","value":"hermes_cli.main"},"case":"module-m","argv":["python","-m","hermes_cli.main","x"]}
+{"func":"python_execution_target","out":{"kind":"module","value":"pkg.mod"},"out":{"kind":"module","value":"pkg.mod"},"case":"module-attached","argv":["python","-mpkg.mod"]}
+{"func":"python_execution_target","out":null,"out":null,"case":"dash-c","argv":["python","-c","print(1)"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"run_agent.py"},"out":{"kind":"script","value":"run_agent.py"},"case":"script","argv":["python","run_agent.py"]}
+{"func":"python_execution_target","out":null,"out":null,"case":"only-interpreter","argv":["python"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"weird.py"},"out":{"kind":"script","value":"weird.py"},"case":"dashdash-script","argv":["python","--","weird.py"]}
+{"func":"python_execution_target","out":null,"out":null,"case":"dashdash-empty","argv":["python","--"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"script.py"},"out":{"kind":"script","value":"script.py"},"case":"short-W-operand","argv":["python","-W","ignore","script.py"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"script.py"},"out":{"kind":"script","value":"script.py"},"case":"short-W-attached","argv":["python","-Wignore","script.py"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"x.py"},"out":{"kind":"script","value":"x.py"},"case":"long-jit-operand","argv":["python","--jit","off","x.py"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"x.py"},"out":{"kind":"script","value":"x.py"},"case":"long-jit-equals","argv":["python","--jit=off","x.py"]}
+{"func":"python_execution_target","out":null,"out":null,"case":"Xdev-then-c","argv":["python","-Xdev","-c","x"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"s.py"},"out":{"kind":"script","value":"s.py"},"case":"Q-attached-then-script","argv":["python","-Qwarn","s.py"]}
+{"func":"python_execution_target","out":{"kind":"script","value":"main.py"},"out":{"kind":"script","value":"main.py"},"case":"triple-flag","argv":["python","-uB","main.py"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"executable","argv":["/usr/bin/hermes"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"agent-exe","argv":["hermes-agent.exe"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"acp-exe","argv":["C:\\tools\\hermes-acp.EXE","serve"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"module-main","argv":["python3","-m","hermes_cli.main"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"module-acp","argv":["python3","-m","acp_adapter"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"script-abs","argv":["python3","/opt/hermes/hermes_cli/main.py"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"script-rel","argv":["python3","run_agent.py"]}
+{"func":"looks_like_hermes","out":true,"out":true,"case":"script-backslash","argv":["python3","C:\\hermes\\hermes_cli\\main.py"]}
+{"func":"looks_like_hermes","out":false,"out":false,"case":"dash-c","argv":["python3","-c","import hermes"]}
+{"func":"looks_like_hermes","out":false,"out":false,"case":"foreign-binary","argv":["node","hermes"]}
+{"func":"looks_like_hermes","out":false,"out":false,"case":"other-module","argv":["/usr/bin/python3.9","-m","other_module"]}
+{"func":"looks_like_hermes","out":false,"out":false,"case":"module-prefix-only","argv":["python3","-m","acp_adapter.cli"]}
+{"func":"looks_like_hermes","out":false,"out":false,"case":"empty","argv":[]}
+{"func":"argv_flag_value","out":"timothy","out":"timothy","case":"last-wins","argv":["--profile","tim","-p=x","--profile=timothy"],"flags":["--profile","-p"]}
+{"func":"argv_flag_value","out":"tim","out":"tim","case":"token-exact","argv":["--profiles","y","--profile=tim"],"flags":["--profile","-p"]}
+{"func":"argv_flag_value","out":null,"out":null,"case":"missing-operand","argv":["hermes","--profile"],"flags":["--profile","-p"]}
+{"func":"argv_flag_value","out":"x","out":"x","case":"non-str-token","argv":["--profile",3,"--profile=x"],"flags":["--profile","-p"]}
+{"func":"argv_flag_value","out":null,"out":null,"case":"no-flags","argv":["hermes","gateway","run"],"flags":[]}
+{"func":"argv_flag_value","out":"C:\\h2","out":"C:\\h2","case":"home-flag","argv":["--hermes-home","C:\\h","--hermes-home=C:\\h2"],"flags":["--hermes-home"]}
+{"func":"argv_env_home","out":"/a","out":"/a","case":"env-style","argv":["env","HERMES_HOME=/a","hermes"]}
+{"func":"argv_env_home","out":"/b","out":"/b","case":"last-wins","argv":["env","HERMES_HOME=/a","HERMES_HOME=/b"]}
+{"func":"argv_env_home","out":"","out":"","case":"empty-value","argv":["env","HERMES_HOME=","hermes"]}
+{"func":"argv_env_home","out":null,"out":null,"case":"absent","argv":["hermes","gateway","run"]}
+{"func":"argv_env_home","out":null,"out":null,"case":"non-str","argv":["hermes",7]}
+{"func":"sqlite_family","out":["/a/state.db","/a/state.db-wal","/a/state.db-shm"],"out":["/a/state.db","/a/state.db-wal","/a/state.db-shm"],"case":"posix","base":"/a/state.db"}
+{"func":"sqlite_family","out":["state.db","state.db-wal","state.db-shm"],"out":["state.db","state.db-wal","state.db-shm"],"case":"bare","base":"state.db"}
+{"func":"sqlite_family","out":["C:\\data\\.hermes\\state.db","C:\\data\\.hermes\\state.db-wal","C:\\data\\.hermes\\state.db-shm"],"out":["C:\\data\\.hermes\\state.db","C:\\data\\.hermes\\state.db-wal","C:\\data\\.hermes\\state.db-shm"],"case":"windows","base":"C:\\data\\.hermes\\state.db"}
+{"func":"norm_path","out":"c:\\data\\y","out":"c:\\data\\y","case":"dotdot","value":"C:/data/x/../y"}
+{"func":"norm_path","out":"\\a\\c","out":"\\a\\c","case":"case-and-dotdot","value":"/a/B/../c"}
+{"func":"norm_path","out":"a\\b","out":"a\\b","case":"dot-and-trailing-sep","value":"./a/./b/"}
+{"func":"norm_path","out":"c:\\","out":"c:\\","case":"drive-root","value":"C:/"}
+{"func":"norm_path","out":"c:\\","out":"c:\\","case":"root-overdotdot","value":"C:/a/../../.."}
+{"func":"norm_path","out":".","out":".","case":"empty","value":""}
+{"func":"norm_path","out":"..","out":"..","case":"dotdot-rel","value":".."}
+{"func":"norm_path","out":"a\\b","out":"a\\b","case":"mixcase","value":"A/B"}
+{"func":"norm_path","out":"c:\\data\\x","out":"c:\\data\\x","case":"dupe-seps","value":"C://data//x"}
+{"func":"norm_path","out":"..\\b","out":"..\\b","case":"rel-updown","value":"a/../../b"}
+{"func":"canonical_sqlite_path","out":"c:\\a\\b\\state.db","out":"c:\\a\\b\\state.db","case":"deleted-suffix","path":"C:/a/b/state.db (deleted)"}
+{"func":"canonical_sqlite_path","out":"c:\\a\\b.txt","out":"c:\\a\\b.txt","case":"mixed-case","path":"C:/A/B.TXT"}
+{"func":"canonical_sqlite_path","out":"c:\\tmp\\x.db","out":"c:\\tmp\\x.db","case":"rooted-no-drive","path":"/tmp/x.db"}
+{"func":"canonical_sqlite_path","out":"c:\\b\\state.db-wal","out":"c:\\b\\state.db-wal","case":"dotdot","path":"C:/a/../b/state.db-wal"}
+{"func":"canonical_sqlite_path","out":"c:\\users\\eman5\\slermes\\state.db","out":"c:\\users\\eman5\\slermes\\state.db","case":"relative","path":"state.db (deleted)"}
+{"func":"argv_path_tokens","out":[[0,"\\abs\\p"],[1,"\\x"],[4,"\\b"]],"out":[[0,"\\abs\\p"],[1,"\\x"],[4,"\\b"]],"case":"mixed","argv":["--db=/abs/p","/x","-y","z","/a/../b"]}
+{"func":"argv_path_tokens","out":[[3,"\\rel"]],"out":[[3,"\\rel"]],"case":"none","argv":["hermes","--flag","x","-x=/rel","C:/x"]}
+{"func":"argv_path_tokens","out":[[1,"\\x"],[3,"\\y"]],"out":[[1,"\\x"],[3,"\\y"]],"case":"non-str","argv":[1,"/x",null,"/y"]}
+{"func":"argv_path_tokens","out":[[0,"\\a\\c"]],"out":[[0,"\\a\\c"]],"case":"equals-root","argv":["--db=/a/b/../c","run"]}
+{"func":"names_other_profile","out":false,"out":false,"case":"other-name","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":"alice"}
+{"func":"names_other_profile","out":false,"out":false,"case":"our-name","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":"bob"}
+{"func":"names_other_profile","out":false,"out":false,"case":"no-our-profile","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":null}
+{"func":"names_other_profile","out":false,"out":false,"case":"empty-our-profile","normalized":"C:\\root\\profiles\\bob","install_root":"C:\\root","our_profile":""}
+{"func":"names_other_profile","out":false,"out":false,"case":"no-root","normalized":"C:\\root\\profiles\\bob","install_root":null,"our_profile":"alice"}
+{"func":"names_other_profile","out":false,"out":false,"case":"outside-root","normalized":"C:\\elsewhere\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"names_other_profile","out":false,"out":false,"case":"empty-name","normalized":"C:\\root\\profiles\\","install_root":"C:\\root","our_profile":"alice"}
+{"func":"names_other_profile","out":false,"out":false,"case":"nested-file","normalized":"C:\\root\\profiles\\bob\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"names_other_profile","out":true,"out":true,"case":"root-as-string","normalized":"c:\\root\\profiles\\bob","install_root":"C:/root","our_profile":"alice"}
+{"func":"argv_home_selection","out":"ours","out":"ours","case":"home-ours","argv":["--hermes-home","C:\\h1"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
+{"func":"argv_home_selection","out":"other","out":"other","case":"home-other","argv":["--hermes-home","C:/h2"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
+{"func":"argv_home_selection","out":"ours","out":"ours","case":"env-home-ours","argv":["env","HERMES_HOME=C:\\h1","hermes"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
+{"func":"argv_home_selection","out":"ours","out":"ours","case":"profile-ours","argv":["--profile","alice"],"this_home":"C:\\root\\profiles\\alice","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_home_selection","out":"other","out":"other","case":"profile-other","argv":["-p","bob"],"this_home":"C:\\root\\profiles\\alice","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_home_selection","out":"ours","out":"ours","case":"default-ours","argv":["--profile","default"],"this_home":"C:\\root","install_root":"C:\\root","our_profile":null}
+{"func":"argv_home_selection","out":"other","out":"other","case":"default-no-root","argv":["--profile","default"],"this_home":"C:\\custom","install_root":null,"our_profile":null}
+{"func":"argv_home_selection","out":"other","out":"other","case":"named-no-root","argv":["--profile","bob"],"this_home":"C:\\custom","install_root":"C:\\root","our_profile":null}
+{"func":"argv_home_selection","out":null,"out":null,"case":"nothing","argv":["hermes","gateway","run"],"this_home":"C:\\h1","install_root":null,"our_profile":null}
+{"func":"argv_home_selection","out":"other","out":"other","case":"home-beats-profile","argv":["--hermes-home=C:\\h9","--profile","bob"],"this_home":"C:\\h1","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":true,"out":true,"case":"other-hermes-state-db","argv":["hermes","--db=/home/demo/.hermes/state.db"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"our-sidecar","argv":["hermes","--db=C:\\data\\.hermes\\state.db-wal"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"no-evidence","argv":["hermes"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
+{"func":"argv_scoped_to_other_home","out":true,"out":true,"case":"profile-other","argv":["hermes","--profile","bob"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"profile-ours","argv":["hermes","--profile","alice","--db=/home/demo/.hermes/state.db"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"argv0-is-our-home","argv":["C:\\data\\.hermes\\hermes.exe"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"other-profile-token","argv":["hermes","C:\\root\\profiles\\bob\\state.db"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"shared-root-neutral","argv":["C:\\root\\hermes.exe","--flag"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":false,"out":false,"case":"our-home-token","argv":["hermes","C:\\root\\profiles\\alice\\notes.txt"],"db_path":"C:\\root\\profiles\\alice\\state.db","install_root":"C:\\root","our_profile":"alice"}
+{"func":"argv_scoped_to_other_home","out":true,"out":true,"case":"state-db-name-token","argv":["hermes","/srv/other/state.db"],"db_path":"C:\\data\\.hermes\\state.db","install_root":null,"our_profile":null}
+{"func":"describe_holder_pid","out":"PID 12 (hermes gateway run)","out":"PID 12 (hermes gateway run)","case":"simple","pid":12,"argv":["/usr/bin/hermes","gateway","run"]}
+{"func":"describe_holder_pid","out":"PID 7 (command line unavailable)","out":"PID 7 (command line unavailable)","case":"unavailable-empty","pid":7,"argv":[]}
+{"func":"describe_holder_pid","out":"PID 7 (command line unavailable)","out":"PID 7 (command line unavailable)","case":"unavailable-null","pid":7,"argv":null}
+{"func":"describe_holder_pid","out":"PID 3 (hermes gateway run)","out":"PID 3 (hermes gateway run)","case":"collapse-space","pid":3,"argv":["/usr/bin/hermes","  gateway   run  "]}
+{"func":"describe_holder_pid","out":"PID 44 (hermes.exe -p alice)","out":"PID 44 (hermes.exe -p alice)","case":"windows-path","pid":44,"argv":["C:\\Program Files\\hermes.exe","-p","alice"]}
+{"func":"describe_holder_pid","out":"PID 9 (python3 -m hermes_cli.main xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)","out":"PID 9 (python3 -m hermes_cli.main xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)","case":"truncate-80","pid":9,"argv":["/usr/bin/python3","-m","hermes_cli.main","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}
+{"func":"held_store_refusal","out":null,"out":null,"case":"quiet","db_path":"state.db","holders":[],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","case":"single","db_path":"state.db","holders":[[5,"C:\\d\\state.db"]],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\n  PID 9 (command line unavailable): state.db-shm, state.db-wal\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes -p alice gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 5 (command line unavailable): state.db\n  PID 9 (command line unavailable): state.db-shm, state.db-wal\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes -p alice gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"grouped-sorted","db_path":"state.db","holders":[[9,"C:\\d\\state.db-wal"],[5,"C:\\d\\state.db"],[5,"C:\\d\\state.db"],[5,"C:\\d\\state.db (deleted)"],[9,"C:\\d\\state.db-shm"]],"command":"vacuum","profile_arg":"-p alice ","docs_url":"https://docs/x","force_hint":null}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions rebuild-indexes`: another process is using state.db.\n  PID 4 (command line unavailable): state.db\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: nope)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions rebuild-indexes`: another process is using state.db.\n  PID 4 (command line unavailable): state.db\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: nope)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with --force if you accept the risk.\nRecovery guide: https://docs/x","case":"unknown-holder","db_path":"state.db","holders":[[-1,"open-file scan failed: nope"],[4,"state.db"]],"command":"rebuild-indexes","profile_arg":"","docs_url":"https://docs/x","force_hint":"--force"}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 3 (command line unavailable): state.db-wal\n  cannot prove the database is quiet (holder scan incomplete: uninspectable holder: hermes gateway)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with -f if you accept the risk.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions optimize-storage`: another process is using state.db.\n  PID 3 (command line unavailable): state.db-wal\n  cannot prove the database is quiet (holder scan incomplete: uninspectable holder: hermes gateway)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nOverride with -f if you accept the risk.\nRecovery guide: https://docs/x","case":"uninspectable-plus-alive","db_path":"state.db","holders":[[3,"uninspectable holder: hermes gateway"],[3,"state.db-wal"]],"command":"optimize-storage","profile_arg":"","docs_url":"https://docs/x","force_hint":"-f"}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 2 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  PID 2 (command line unavailable): state.db\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"no-force-hint","db_path":"state.db","holders":[[2,"state.db"]],"command":"vacuum","profile_arg":"","docs_url":"https://docs/x","force_hint":""}
+{"func":"held_store_refusal","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","out":"Refusing `hermes sessions vacuum`: another process is using state.db.\n  cannot prove the database is quiet (holder scan incomplete: open-file scan failed: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz)\nRewriting the database under a live writer is how every agent ends up refusing turns with the retired state.db-wal error. Nothing is lost.\nStop them first (`hermes gateway stop`, quit the Desktop app, pause cron), then re-run.\nRecovery guide: https://docs/x","case":"long-unknown-truncated","db_path":"state.db","holders":[[-1,"open-file scan failed: zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"]],"command":"vacuum","profile_arg":"","docs_url":"https://docs/x","force_hint":null}

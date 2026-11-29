@@ -1,19 +1,19 @@
-{"func":"repeat_count","out":"same line (×2)","case":"rc1","message":"same line","occurrences":2}
-{"func":"repeat_count","out":"code\n```\n(×3)","case":"rc2","message":"code\n```\n","occurrences":3}
-{"func":"repeat_count","out":"code\n```\r\n(×4)","case":"rc3","message":"code\n```\r\n","occurrences":4}
-{"func":"repeat_count","out":"code\n  \t```  \t\n(×1)","case":"rc4","message":"code\n  \t```  \t\n","occurrences":1}
-{"func":"repeat_count","out":"code\n``` tail\n (×5)","case":"rc5","message":"code\n``` tail\n","occurrences":5}
-{"func":"repeat_count","out":"a\n\n (×7)","case":"rc6","message":"a\n\n","occurrences":7}
-{"func":"compact","out":"a b c","case":"cmp1","value":"  a\t b\n\n c   ","limit":120}
-{"func":"compact","out":"the quick...","case":"cmp2","value":"the quick brown fox jumps over the lazy dog","limit":12}
-{"func":"compact","out":"","case":"cmp3","value":null,"limit":10}
-{"func":"compact","out":"","case":"cmp4","value":false,"limit":10}
-{"func":"compact","out":"","case":"cmp5","value":"  ","limit":4}
-{"func":"progress_text","out":"one\ntwo\nNone\nTrue\n3","case":"txt1","lines":["one","two",null,true,3]}
-{"func":"progress_text","out":"","case":"txt2","lines":[]}
-{"func":"is_reset_marker","out":true,"case":"reset1","raw":["__reset__","x"]}
-{"func":"is_reset_marker","out":false,"case":"reset2","raw":["other","__reset__"]}
-{"func":"is_reset_marker","out":false,"case":"reset3","raw":[]}
-{"func":"absorb","out":{"buf":["first line"],"rendered":"first line"},"case":"abs1","progress_lines":[],"raw":"first line"}
-{"func":"absorb","out":{"buf":["a","base (×3)"],"rendered":"base (×3)"},"case":"abs2","progress_lines":["a","b"],"raw":["__dedup__","base",2]}
-{"func":"absorb","out":{"buf":[],"rendered":"base"},"case":"abs3","progress_lines":[],"raw":["__dedup__","base",2]}
+{"func":"repeat_count","out":"same line (×2)","out":"same line (×2)","case":"rc1","message":"same line","occurrences":2}
+{"func":"repeat_count","out":"code\n```\n(×3)","out":"code\n```\n(×3)","case":"rc2","message":"code\n```\n","occurrences":3}
+{"func":"repeat_count","out":"code\n```\r\n(×4)","out":"code\n```\r\n(×4)","case":"rc3","message":"code\n```\r\n","occurrences":4}
+{"func":"repeat_count","out":"code\n  \t```  \t\n(×1)","out":"code\n  \t```  \t\n(×1)","case":"rc4","message":"code\n  \t```  \t\n","occurrences":1}
+{"func":"repeat_count","out":"code\n``` tail\n (×5)","out":"code\n``` tail\n (×5)","case":"rc5","message":"code\n``` tail\n","occurrences":5}
+{"func":"repeat_count","out":"a\n\n (×7)","out":"a\n\n (×7)","case":"rc6","message":"a\n\n","occurrences":7}
+{"func":"compact","out":"a b c","out":"a b c","case":"cmp1","value":"  a\t b\n\n c   ","limit":120}
+{"func":"compact","out":"the quick...","out":"the quick...","case":"cmp2","value":"the quick brown fox jumps over the lazy dog","limit":12}
+{"func":"compact","out":"","out":"","case":"cmp3","value":null,"limit":10}
+{"func":"compact","out":"","out":"","case":"cmp4","value":false,"limit":10}
+{"func":"compact","out":"","out":"","case":"cmp5","value":"  ","limit":4}
+{"func":"progress_text","out":"one\ntwo\nNone\nTrue\n3","out":"one\ntwo\nNone\nTrue\n3","case":"txt1","lines":["one","two",null,true,3]}
+{"func":"progress_text","out":"","out":"","case":"txt2","lines":[]}
+{"func":"is_reset_marker","out":true,"out":true,"case":"reset1","raw":["__reset__","x"]}
+{"func":"is_reset_marker","out":false,"out":false,"case":"reset2","raw":["other","__reset__"]}
+{"func":"is_reset_marker","out":false,"out":false,"case":"reset3","raw":[]}
+{"func":"absorb","out":{"buf":["first line"],"rendered":"first line"},"out":{"buf":["first line"],"rendered":"first line"},"case":"abs1","progress_lines":[],"raw":"first line"}
+{"func":"absorb","out":{"buf":["a","base (×3)"],"rendered":"base (×3)"},"out":{"buf":["a","base (×3)"],"rendered":"base (×3)"},"case":"abs2","progress_lines":["a","b"],"raw":["__dedup__","base",2]}
+{"func":"absorb","out":{"buf":[],"rendered":"base"},"out":{"buf":[],"rendered":"base"},"case":"abs3","progress_lines":[],"raw":["__dedup__","base",2]}

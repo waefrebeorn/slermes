@@ -1,8 +1,8 @@
-{"func":"environment_root","out":{"path":"C:/envs/x"},"name":"foo","root":"C:/envs/x"}
-{"func":"environment_root","out":{"path":"C:/envs/y"},"name":"a.b-c_1","root":"C:/envs/y"}
-{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"name":"bad name","root":"C:/envs/z"}
-{"func":"environment_root","out":{"path":"C:/e"},"name":"1abc","root":"C:/e"}
-{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"name":"","root":"C:/e"}
-{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"name":".hidden","root":"C:/e"}
-{"func":"environment_root","out":{"path":"D:/a/b"},"name":"abc","root":"D:\\a\\b"}
-{"func":"environment_root","out":{"path":"C:/envs/final"},"name":"x_y-Z.9","root":"C:/envs/final"}
+{"func":"environment_root","out":{"path":"C:/envs/x"},"out":{"path":"C:/envs/x"},"name":"foo","root":"C:/envs/x"}
+{"func":"environment_root","out":{"path":"C:/envs/y"},"out":{"path":"C:/envs/y"},"name":"a.b-c_1","root":"C:/envs/y"}
+{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"out":{"error":"environment name must be a simple package name"},"name":"bad name","root":"C:/envs/z"}
+{"func":"environment_root","out":{"path":"C:/e"},"out":{"path":"C:/e"},"name":"1abc","root":"C:/e"}
+{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"out":{"error":"environment name must be a simple package name"},"name":"","root":"C:/e"}
+{"func":"environment_root","out":{"error":"environment name must be a simple package name"},"out":{"error":"environment name must be a simple package name"},"name":".hidden","root":"C:/e"}
+{"func":"environment_root","out":{"path":"D:/a/b"},"out":{"path":"D:/a/b"},"name":"abc","root":"D:\\a\\b"}
+{"func":"environment_root","out":{"path":"C:/envs/final"},"out":{"path":"C:/envs/final"},"name":"x_y-Z.9","root":"C:/envs/final"}

@@ -1,9 +1,9 @@
-{"func":"doc","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent."}
-{"func":"doc","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent.","pad":"x"}
-{"func":"names","out":["_jiter_preload"]}
-{"func":"names","out":["_jiter_preload"],"pad":null}
-{"func":"has_symbol","out":true,"name":"_jiter_preload"}
-{"func":"has_symbol","out":false,"name":"preload_jiter_native"}
-{"func":"has_symbol","out":false,"name":"__doc__"}
-{"func":"has_symbol","out":false,"name":"native"}
-{"func":"has_symbol","out":false,"name":""}
+{"func":"doc","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent.","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent."}
+{"func":"doc","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent.","out":"Agent internals extracted from run_agent.py so it stays focused on AIAgent.","pad":"x"}
+{"func":"names","out":["_jiter_preload"],"out":["_jiter_preload"]}
+{"func":"names","out":["_jiter_preload"],"out":["_jiter_preload"],"pad":null}
+{"func":"has_symbol","out":true,"out":true,"name":"_jiter_preload"}
+{"func":"has_symbol","out":false,"out":false,"name":"preload_jiter_native"}
+{"func":"has_symbol","out":false,"out":false,"name":"__doc__"}
+{"func":"has_symbol","out":false,"out":false,"name":"native"}
+{"func":"has_symbol","out":false,"out":false,"name":""}

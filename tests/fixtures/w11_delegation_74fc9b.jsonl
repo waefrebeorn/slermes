@@ -1,16 +1,16 @@
-{"func":"route_keys","out":["a","b"],"case":1,"provider":{"route_keys":["a","b","a"]}}
-{"func":"route_keys","out":["a","b"],"case":2,"provider":{"route_keys":[" a ","b","  "]}}
-{"func":"route_keys","out":["x","y"],"case":3,"provider":{"route_keys":["x",1,null,"y"]}}
-{"func":"route_keys","out":[],"case":4,"provider":{"route_keys":"abc"}}
-{"func":"route_keys","out":[],"case":5,"provider":{"route_keys":[]}}
-{"func":"route_keys","out":[],"case":6,"provider":{}}
-{"func":"delegate_def","out":{"function":{"name":"delegate_task"}},"case":7,"tools":[{"function":{"name":"other"}},{"function":{"name":"delegate_task"}}]}
-{"func":"delegate_def","out":null,"case":8,"tools":[{"function":{"name":"other"}}]}
-{"func":"delegate_def","out":null,"case":9,"tools":[{"name":"delegate_task"}]}
-{"func":"delegate_def","out":{"function":{"name":"delegate_task","parameters":{}}},"case":10,"tools":[{"function":null},{"function":{"name":"delegate_task","parameters":{}}}]}
-{"func":"delegate_def","out":null,"case":11,"tools":null}
-{"func":"delegate_def","out":null,"case":12,"tools":[]}
-{"func":"pinned_backend","out":"cli","case":13,"agent":{"_delegation_backend":"cli"}}
-{"func":"pinned_backend","out":"","case":14,"agent":{"_delegation_backend":5}}
-{"func":"pinned_backend","out":"","case":15,"agent":{}}
-{"func":"pinned_backend","out":"","case":16,"agent":{"_delegation_backend":""}}
+{"func":"route_keys","out":["a","b"],"out":["a","b"],"case":1,"provider":{"route_keys":["a","b","a"]}}
+{"func":"route_keys","out":["a","b"],"out":["a","b"],"case":2,"provider":{"route_keys":[" a ","b","  "]}}
+{"func":"route_keys","out":["x","y"],"out":["x","y"],"case":3,"provider":{"route_keys":["x",1,null,"y"]}}
+{"func":"route_keys","out":[],"out":[],"case":4,"provider":{"route_keys":"abc"}}
+{"func":"route_keys","out":[],"out":[],"case":5,"provider":{"route_keys":[]}}
+{"func":"route_keys","out":[],"out":[],"case":6,"provider":{}}
+{"func":"delegate_def","out":{"function":{"name":"delegate_task"}},"out":{"function":{"name":"delegate_task"}},"case":7,"tools":[{"function":{"name":"other"}},{"function":{"name":"delegate_task"}}]}
+{"func":"delegate_def","out":null,"out":null,"case":8,"tools":[{"function":{"name":"other"}}]}
+{"func":"delegate_def","out":null,"out":null,"case":9,"tools":[{"name":"delegate_task"}]}
+{"func":"delegate_def","out":{"function":{"name":"delegate_task","parameters":{}}},"out":{"function":{"name":"delegate_task","parameters":{}}},"case":10,"tools":[{"function":null},{"function":{"name":"delegate_task","parameters":{}}}]}
+{"func":"delegate_def","out":null,"out":null,"case":11,"tools":null}
+{"func":"delegate_def","out":null,"out":null,"case":12,"tools":[]}
+{"func":"pinned_backend","out":"cli","out":"cli","case":13,"agent":{"_delegation_backend":"cli"}}
+{"func":"pinned_backend","out":"","out":"","case":14,"agent":{"_delegation_backend":5}}
+{"func":"pinned_backend","out":"","out":"","case":15,"agent":{}}
+{"func":"pinned_backend","out":"","out":"","case":16,"agent":{"_delegation_backend":""}}

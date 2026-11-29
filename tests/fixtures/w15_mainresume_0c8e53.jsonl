@@ -1,18 +1,18 @@
-{"func":"in_dir_guard","out":false,"in_dir":null,"case":"no in_dir"}
-{"func":"in_dir_guard","out":false,"in_dir":"","case":"empty in_dir"}
-{"func":"in_dir_guard","out":true,"in_dir":"/tmp/work","case":"posix in_dir"}
-{"func":"in_dir_guard","out":true,"in_dir":" ","case":"whitespace in_dir is truthy"}
-{"func":"in_dir_guard","out":false,"in_dir":0,"case":"numeric zero is falsy"}
-{"func":"foreign_guard","out":{"acts":false,"kind":null},"resume":null,"case":"no resume"}
-{"func":"foreign_guard","out":{"acts":false,"kind":null},"resume":"123","case":"plain session id"}
-{"func":"foreign_guard","out":{"acts":true,"kind":"claude"},"resume":"@claude","case":"claude import"}
-{"func":"foreign_guard","out":{"acts":true,"kind":"codex"},"resume":" @CODEX ","case":"codex import stripped lower"}
-{"func":"foreign_guard","out":{"acts":true,"kind":"claude"},"resume":"@Claude","case":"mixed case claude"}
-{"func":"foreign_guard","out":{"acts":false,"kind":null},"resume":"@other","case":"unknown foreign marker"}
-{"func":"foreign_guard","out":{"acts":false,"kind":null},"resume":5,"case":"non-string resume"}
-{"func":"foreign_guard","out":{"acts":true,"kind":"codex"},"resume":"@codex ","case":"trailing space codex"}
-{"func":"worktree_guard","out":{"acts":false,"resume":null},"resume":null,"worktree":false,"case":"no resume"}
-{"func":"worktree_guard","out":{"acts":true,"resume":"abc"},"resume":"abc","worktree":false,"case":"resume without worktree flag"}
-{"func":"worktree_guard","out":{"acts":false,"resume":null},"resume":"abc","worktree":true,"case":"worktree flag present"}
-{"func":"worktree_guard","out":{"acts":false,"resume":null},"resume":"","worktree":false,"case":"empty resume"}
-{"func":"worktree_guard","out":{"acts":true,"resume":"abc"},"resume":"abc","case":"missing worktree defaults false"}
+{"func":"in_dir_guard","out":false,"out":false,"in_dir":null,"case":"no in_dir"}
+{"func":"in_dir_guard","out":false,"out":false,"in_dir":"","case":"empty in_dir"}
+{"func":"in_dir_guard","out":true,"out":true,"in_dir":"/tmp/work","case":"posix in_dir"}
+{"func":"in_dir_guard","out":true,"out":true,"in_dir":" ","case":"whitespace in_dir is truthy"}
+{"func":"in_dir_guard","out":false,"out":false,"in_dir":0,"case":"numeric zero is falsy"}
+{"func":"foreign_guard","out":{"acts":false,"kind":null},"out":{"acts":false,"kind":null},"resume":null,"case":"no resume"}
+{"func":"foreign_guard","out":{"acts":false,"kind":null},"out":{"acts":false,"kind":null},"resume":"123","case":"plain session id"}
+{"func":"foreign_guard","out":{"acts":true,"kind":"claude"},"out":{"acts":true,"kind":"claude"},"resume":"@claude","case":"claude import"}
+{"func":"foreign_guard","out":{"acts":true,"kind":"codex"},"out":{"acts":true,"kind":"codex"},"resume":" @CODEX ","case":"codex import stripped lower"}
+{"func":"foreign_guard","out":{"acts":true,"kind":"claude"},"out":{"acts":true,"kind":"claude"},"resume":"@Claude","case":"mixed case claude"}
+{"func":"foreign_guard","out":{"acts":false,"kind":null},"out":{"acts":false,"kind":null},"resume":"@other","case":"unknown foreign marker"}
+{"func":"foreign_guard","out":{"acts":false,"kind":null},"out":{"acts":false,"kind":null},"resume":5,"case":"non-string resume"}
+{"func":"foreign_guard","out":{"acts":true,"kind":"codex"},"out":{"acts":true,"kind":"codex"},"resume":"@codex ","case":"trailing space codex"}
+{"func":"worktree_guard","out":{"acts":false,"resume":null},"out":{"acts":false,"resume":null},"resume":null,"worktree":false,"case":"no resume"}
+{"func":"worktree_guard","out":{"acts":true,"resume":"abc"},"out":{"acts":true,"resume":"abc"},"resume":"abc","worktree":false,"case":"resume without worktree flag"}
+{"func":"worktree_guard","out":{"acts":false,"resume":null},"out":{"acts":false,"resume":null},"resume":"abc","worktree":true,"case":"worktree flag present"}
+{"func":"worktree_guard","out":{"acts":false,"resume":null},"out":{"acts":false,"resume":null},"resume":"","worktree":false,"case":"empty resume"}
+{"func":"worktree_guard","out":{"acts":true,"resume":"abc"},"out":{"acts":true,"resume":"abc"},"resume":"abc","case":"missing worktree defaults false"}

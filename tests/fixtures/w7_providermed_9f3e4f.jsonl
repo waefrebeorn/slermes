@@ -1,17 +1,17 @@
-{"func":"subdir","out":"generated","case":"constant"}
-{"func":"max_age","out":24,"case":"constant"}
-{"func":"max_redirects","out":5,"case":"constant"}
-{"func":"redirect","out":true,"code":301,"case":"301"}
-{"func":"redirect","out":true,"code":302,"case":"302"}
-{"func":"redirect","out":true,"code":303,"case":"303"}
-{"func":"redirect","out":true,"code":307,"case":"307"}
-{"func":"redirect","out":true,"code":308,"case":"308"}
-{"func":"redirect","out":false,"code":300,"case":"300 no"}
-{"func":"redirect","out":false,"code":200,"case":"200 no"}
-{"func":"redirect","out":false,"code":304,"case":"304 no"}
-{"func":"redirect","out":false,"code":0,"case":"zero"}
-{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\img_20260102_030405_ab12cd34.png","home":"HOMEROOT","kind":"generated","prefix":"img","ts":"20260102_030405","short":"ab12cd34","extension":"png","case":"generated png"}
-{"func":"cache_path","out":"HOMEROOT\\cache\\thumbs\\avatar_20260102_030405_ab12cd34.jpg","home":"HOMEROOT","kind":"thumbs","prefix":"avatar","ts":"20260102_030405","short":"ab12cd34","extension":"jpg","case":"thumbs jpg"}
-{"func":"cache_path","out":"C:\\Users\\eman5\\home\\cache\\generated\\vid_19991231_235959_001122ff.mp4","home":"C:/Users/eman5/home","kind":"generated","prefix":"vid","ts":"19991231_235959","short":"001122ff","extension":"mp4","case":"abs home video"}
-{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\clip_20200101_000000_deadbeef.webp","home":"HOMEROOT/","kind":"generated","prefix":"clip","ts":"20200101_000000","short":"deadbeef","extension":"webp","case":"trailing slash home"}
-{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\a-b_c_20230607_081522_c0ffee00.gif","home":"HOMEROOT","kind":"generated","prefix":"a-b_c","ts":"20230607_081522","short":"c0ffee00","extension":"gif","case":"prefix chars"}
+{"func":"subdir","out":"generated","out":"generated","case":"constant"}
+{"func":"max_age","out":24,"out":24,"case":"constant"}
+{"func":"max_redirects","out":5,"out":5,"case":"constant"}
+{"func":"redirect","out":true,"out":true,"code":301,"case":"301"}
+{"func":"redirect","out":true,"out":true,"code":302,"case":"302"}
+{"func":"redirect","out":true,"out":true,"code":303,"case":"303"}
+{"func":"redirect","out":true,"out":true,"code":307,"case":"307"}
+{"func":"redirect","out":true,"out":true,"code":308,"case":"308"}
+{"func":"redirect","out":false,"out":false,"code":300,"case":"300 no"}
+{"func":"redirect","out":false,"out":false,"code":200,"case":"200 no"}
+{"func":"redirect","out":false,"out":false,"code":304,"case":"304 no"}
+{"func":"redirect","out":false,"out":false,"code":0,"case":"zero"}
+{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\img_20260102_030405_ab12cd34.png","out":"HOMEROOT\\cache\\generated\\img_20260102_030405_ab12cd34.png","home":"HOMEROOT","kind":"generated","prefix":"img","ts":"20260102_030405","short":"ab12cd34","extension":"png","case":"generated png"}
+{"func":"cache_path","out":"HOMEROOT\\cache\\thumbs\\avatar_20260102_030405_ab12cd34.jpg","out":"HOMEROOT\\cache\\thumbs\\avatar_20260102_030405_ab12cd34.jpg","home":"HOMEROOT","kind":"thumbs","prefix":"avatar","ts":"20260102_030405","short":"ab12cd34","extension":"jpg","case":"thumbs jpg"}
+{"func":"cache_path","out":"C:\\Users\\eman5\\home\\cache\\generated\\vid_19991231_235959_001122ff.mp4","out":"C:\\Users\\eman5\\home\\cache\\generated\\vid_19991231_235959_001122ff.mp4","home":"C:/Users/eman5/home","kind":"generated","prefix":"vid","ts":"19991231_235959","short":"001122ff","extension":"mp4","case":"abs home video"}
+{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\clip_20200101_000000_deadbeef.webp","out":"HOMEROOT\\cache\\generated\\clip_20200101_000000_deadbeef.webp","home":"HOMEROOT/","kind":"generated","prefix":"clip","ts":"20200101_000000","short":"deadbeef","extension":"webp","case":"trailing slash home"}
+{"func":"cache_path","out":"HOMEROOT\\cache\\generated\\a-b_c_20230607_081522_c0ffee00.gif","out":"HOMEROOT\\cache\\generated\\a-b_c_20230607_081522_c0ffee00.gif","home":"HOMEROOT","kind":"generated","prefix":"a-b_c","ts":"20230607_081522","short":"c0ffee00","extension":"gif","case":"prefix chars"}

@@ -1,14 +1,14 @@
-{"func":"model_output","out":"Current model: (unknown)","agent":null,"case":"no agent"}
-{"func":"model_output","out":"Current model: (unknown)","agent":{},"case":"agent without model"}
-{"func":"model_output","out":"Current model: gpt-4o","agent":{"model":"gpt-4o"},"case":"model only"}
-{"func":"model_output","out":"Current model: gpt-4o (openai)","agent":{"model":"gpt-4o","provider":"openai"},"case":"model and provider"}
-{"func":"model_output","out":"Current model: (unknown)","agent":{"model":"","provider":"x"},"case":"empty model"}
-{"func":"model_output","out":"Current model: m","agent":{"model":"m","provider":""},"case":"empty provider omitted"}
-{"func":"model_output","out":"Current model: 123","agent":{"model":123},"case":"numeric model coerced"}
-{"func":"model_output","out":"Current model: claude (anthropic)","agent":{"model":"claude","provider":"anthropic","extra":"ignored"},"case":"extra agent keys ignored"}
-{"func":"model_output","out":"Current model: (unknown)","agent":{"model":false,"provider":"p"},"case":"false model"}
-{"func":"model_output","out":"Current model: (unknown)","agent":{"model":0},"case":"numeric zero model"}
-{"func":"model_output","out":"Current model: modèle (mistral)","agent":{"model":"modèle","provider":"mistral"},"case":"unicode model"}
-{"func":"model_output","out":"Current model: m (True)","agent":{"model":"m","provider":true},"case":"bool provider coerced"}
-{"func":"model_output","out":"Current model: m","agent":{"model":"m","provider":0},"case":"numeric zero provider omitted"}
-{"func":"model_output","out":"Current model: m (p/q)","agent":{"model":"m","provider":"p/q"},"case":"provider with punctuation"}
+{"func":"model_output","out":"Current model: (unknown)","out":"Current model: (unknown)","agent":null,"case":"no agent"}
+{"func":"model_output","out":"Current model: (unknown)","out":"Current model: (unknown)","agent":{},"case":"agent without model"}
+{"func":"model_output","out":"Current model: gpt-4o","out":"Current model: gpt-4o","agent":{"model":"gpt-4o"},"case":"model only"}
+{"func":"model_output","out":"Current model: gpt-4o (openai)","out":"Current model: gpt-4o (openai)","agent":{"model":"gpt-4o","provider":"openai"},"case":"model and provider"}
+{"func":"model_output","out":"Current model: (unknown)","out":"Current model: (unknown)","agent":{"model":"","provider":"x"},"case":"empty model"}
+{"func":"model_output","out":"Current model: m","out":"Current model: m","agent":{"model":"m","provider":""},"case":"empty provider omitted"}
+{"func":"model_output","out":"Current model: 123","out":"Current model: 123","agent":{"model":123},"case":"numeric model coerced"}
+{"func":"model_output","out":"Current model: claude (anthropic)","out":"Current model: claude (anthropic)","agent":{"model":"claude","provider":"anthropic","extra":"ignored"},"case":"extra agent keys ignored"}
+{"func":"model_output","out":"Current model: (unknown)","out":"Current model: (unknown)","agent":{"model":false,"provider":"p"},"case":"false model"}
+{"func":"model_output","out":"Current model: (unknown)","out":"Current model: (unknown)","agent":{"model":0},"case":"numeric zero model"}
+{"func":"model_output","out":"Current model: modèle (mistral)","out":"Current model: modèle (mistral)","agent":{"model":"modèle","provider":"mistral"},"case":"unicode model"}
+{"func":"model_output","out":"Current model: m (True)","out":"Current model: m (True)","agent":{"model":"m","provider":true},"case":"bool provider coerced"}
+{"func":"model_output","out":"Current model: m","out":"Current model: m","agent":{"model":"m","provider":0},"case":"numeric zero provider omitted"}
+{"func":"model_output","out":"Current model: m (p/q)","out":"Current model: m (p/q)","agent":{"model":"m","provider":"p/q"},"case":"provider with punctuation"}

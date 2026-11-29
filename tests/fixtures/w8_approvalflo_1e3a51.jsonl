@@ -1,46 +1,46 @@
-{"func": "user_deny", "pattern": "rm *"}
-{"func": "user_deny", "pattern": "git push --force"}
-{"func": "user_deny", "pattern": "sudo *"}
-{"func": "user_deny", "pattern": "drop table"}
-{"func": "sudo", "description": "password piping detected"}
-{"func": "sudo", "description": "sudo -S usage"}
-{"func": "sudo", "description": "malformed input"}
-{"func": "hardline", "description": "recursive delete", "command": "rm -rf /"}
-{"func": "hardline", "description": "dangerous op", "command": "echo hi"}
-{"func": "hardline", "description": "unsafe flag", "command": "curl -k"}
-{"func": "has_operator", "command": "cargo bench -- '^a(b|c)$'"}
-{"func": "has_operator", "command": "echo $HOME"}
-{"func": "has_operator", "command": "echo $(id)"}
-{"func": "has_operator", "command": "echo ${x}"}
-{"func": "has_operator", "command": "echo {a,b}"}
-{"func": "has_operator", "command": "cargo -c 'x'"}
-{"func": "has_operator", "command": "echo 'a;b'"}
-{"func": "has_operator", "command": "echo a;echo b"}
-{"func": "has_operator", "command": "echo \\$("}
-{"func": "has_operator", "command": "test -v 'a[$(cmd)]'"}
-{"func": "has_operator", "command": "echo '\\$x'"}
-{"func": "has_operator", "command": "echo \"`id`\""}
-{"func": "has_operator", "command": "echo \"$HOME\""}
-{"func": "has_operator", "command": "echo $((1+1))"}
-{"func": "has_operator", "command": "printf -v x 'a'"}
-{"func": "has_operator", "command": "echo hi"}
-{"func": "has_operator", "command": ""}
-{"func": "has_operator", "command": "echo $'a;b'"}
-{"func": "has_operator", "command": "[[ x -eq 'a[$(cmd)]' ]]"}
-{"func": "has_operator", "command": "builtin -- test -v 'a'"}
-{"func": "matching", "command": "echo hi", "patterns": ["echo hi"]}
-{"func": "matches", "command": "echo hi", "patterns": ["echo hi"]}
-{"func": "matching", "command": "podman run x", "patterns": ["podman *"]}
-{"func": "matches", "command": "podman run x", "patterns": ["podman *"]}
-{"func": "matching", "command": "echo a;id", "patterns": ["echo *"]}
-{"func": "matches", "command": "echo a;id", "patterns": ["echo *"]}
-{"func": "matching", "command": "  echo hi  ", "patterns": ["echo hi"]}
-{"func": "matches", "command": "  echo hi  ", "patterns": ["echo hi"]}
-{"func": "matching", "command": "x", "patterns": ["a[0-9]"]}
-{"func": "matches", "command": "x", "patterns": ["a[0-9]"]}
-{"func": "matching", "command": "python x.py", "patterns": ["python *", "echo *"]}
-{"func": "matches", "command": "python x.py", "patterns": ["python *", "echo *"]}
-{"func": "matching", "command": "echo hi", "patterns": []}
-{"func": "matches", "command": "echo hi", "patterns": []}
-{"func": "matching", "command": "", "patterns": ["*"]}
-{"func": "matches", "command": "", "patterns": ["*"]}
+{"func":"user_deny","out":{"approved":false,"user_deny":true,"message":"BLOCKED: this command matches the user-defined deny rule 'rm *' (approvals.deny in config.yaml). It cannot be executed via the agent — not even with --yolo, /yolo, or approvals.mode=off. Do NOT retry or rephrase this command; the user has explicitly forbidden it."},"pattern":"rm *"}
+{"func":"user_deny","out":{"approved":false,"user_deny":true,"message":"BLOCKED: this command matches the user-defined deny rule 'git push --force' (approvals.deny in config.yaml). It cannot be executed via the agent — not even with --yolo, /yolo, or approvals.mode=off. Do NOT retry or rephrase this command; the user has explicitly forbidden it."},"pattern":"git push --force"}
+{"func":"user_deny","out":{"approved":false,"user_deny":true,"message":"BLOCKED: this command matches the user-defined deny rule 'sudo *' (approvals.deny in config.yaml). It cannot be executed via the agent — not even with --yolo, /yolo, or approvals.mode=off. Do NOT retry or rephrase this command; the user has explicitly forbidden it."},"pattern":"sudo *"}
+{"func":"user_deny","out":{"approved":false,"user_deny":true,"message":"BLOCKED: this command matches the user-defined deny rule 'drop table' (approvals.deny in config.yaml). It cannot be executed via the agent — not even with --yolo, /yolo, or approvals.mode=off. Do NOT retry or rephrase this command; the user has explicitly forbidden it."},"pattern":"drop table"}
+{"func":"sudo","out":{"approved":false,"message":"BLOCKED: password piping detected. Do not pipe passwords to 'sudo -S' — this is a brute-force attack vector. Set SUDO_PASSWORD in your .env file if the agent needs passwordless sudo, or run the sudo command manually in your own terminal."},"description":"password piping detected"}
+{"func":"sudo","out":{"approved":false,"message":"BLOCKED: sudo -S usage. Do not pipe passwords to 'sudo -S' — this is a brute-force attack vector. Set SUDO_PASSWORD in your .env file if the agent needs passwordless sudo, or run the sudo command manually in your own terminal."},"description":"sudo -S usage"}
+{"func":"sudo","out":{"approved":false,"message":"BLOCKED: malformed input. Do not pipe passwords to 'sudo -S' — this is a brute-force attack vector. Set SUDO_PASSWORD in your .env file if the agent needs passwordless sudo, or run the sudo command manually in your own terminal."},"description":"malformed input"}
+{"func":"hardline","out":{"approved":false,"hardline":true,"message":"BLOCKED (hardline): recursive delete. This command is on the unconditional blocklist and cannot be executed via the agent — not even with --yolo, /yolo, approvals.mode=off, or cron approve mode. If you genuinely need to run it, run it yourself in a terminal outside the agent."},"description":"recursive delete","command":"rm -rf /"}
+{"func":"hardline","out":{"approved":false,"hardline":true,"message":"BLOCKED (hardline): dangerous op. This command is on the unconditional blocklist and cannot be executed via the agent — not even with --yolo, /yolo, approvals.mode=off, or cron approve mode. If you genuinely need to run it, run it yourself in a terminal outside the agent."},"description":"dangerous op","command":"echo hi"}
+{"func":"hardline","out":{"approved":false,"hardline":true,"message":"BLOCKED (hardline): unsafe flag. This command is on the unconditional blocklist and cannot be executed via the agent — not even with --yolo, /yolo, approvals.mode=off, or cron approve mode. If you genuinely need to run it, run it yourself in a terminal outside the agent."},"description":"unsafe flag","command":"curl -k"}
+{"func":"has_operator","out":false,"command":"cargo bench -- '^a(b|c)$'"}
+{"func":"has_operator","out":false,"command":"echo $HOME"}
+{"func":"has_operator","out":true,"command":"echo $(id)"}
+{"func":"has_operator","out":false,"command":"echo ${x}"}
+{"func":"has_operator","out":false,"command":"echo {a,b}"}
+{"func":"has_operator","out":false,"command":"cargo -c 'x'"}
+{"func":"has_operator","out":false,"command":"echo 'a;b'"}
+{"func":"has_operator","out":true,"command":"echo a;echo b"}
+{"func":"has_operator","out":false,"command":"echo \\$("}
+{"func":"has_operator","out":true,"command":"test -v 'a[$(cmd)]'"}
+{"func":"has_operator","out":false,"command":"echo '\\$x'"}
+{"func":"has_operator","out":true,"command":"echo \"`id`\""}
+{"func":"has_operator","out":true,"command":"echo \"$HOME\""}
+{"func":"has_operator","out":true,"command":"echo $((1+1))"}
+{"func":"has_operator","out":false,"command":"printf -v x 'a'"}
+{"func":"has_operator","out":false,"command":"echo hi"}
+{"func":"has_operator","out":false,"command":""}
+{"func":"has_operator","out":false,"command":"echo $'a;b'"}
+{"func":"has_operator","out":true,"command":"[[ x -eq 'a[$(cmd)]' ]]"}
+{"func":"has_operator","out":false,"command":"builtin -- test -v 'a'"}
+{"func":"matching","out":"echo hi","command":"echo hi","patterns":["echo hi"]}
+{"func":"matches","out":true,"command":"echo hi","patterns":["echo hi"]}
+{"func":"matching","out":"podman *","command":"podman run x","patterns":["podman *"]}
+{"func":"matches","out":true,"command":"podman run x","patterns":["podman *"]}
+{"func":"matching","out":null,"command":"echo a;id","patterns":["echo *"]}
+{"func":"matches","out":false,"command":"echo a;id","patterns":["echo *"]}
+{"func":"matching","out":"echo hi","command":"  echo hi  ","patterns":["echo hi"]}
+{"func":"matches","out":true,"command":"  echo hi  ","patterns":["echo hi"]}
+{"func":"matching","out":null,"command":"x","patterns":["a[0-9]"]}
+{"func":"matches","out":false,"command":"x","patterns":["a[0-9]"]}
+{"func":"matching","out":"python *","command":"python x.py","patterns":["python *","echo *"]}
+{"func":"matches","out":true,"command":"python x.py","patterns":["python *","echo *"]}
+{"func":"matching","out":null,"command":"echo hi","patterns":[]}
+{"func":"matches","out":false,"command":"echo hi","patterns":[]}
+{"func":"matching","out":null,"command":"","patterns":["*"]}
+{"func":"matches","out":false,"command":"","patterns":["*"]}

@@ -1,15 +1,15 @@
-{"func":"print_items","out":[],"items":[],"label":"New settings","key":"name","case":"empty prints nothing"}
-{"func":"print_items","out":["  New settings:","      • API_KEY — an api key"],"items":[{"name":"API_KEY","description":"  an api key  "}],"label":"New settings","key":"name","case":"one item description stripped"}
-{"func":"print_items","out":["  New settings:","      • bare"],"items":["bare"],"label":"New settings","key":"name","case":"bare string item"}
-{"func":"print_items","out":["  New settings:","      • fallback"],"items":[{"nick":"fallback"}],"label":"New settings","key":"name","fallback_key":"nick","case":"fallback key used"}
-{"func":"print_items","out":["  New settings:","      • ? — d"],"items":[{"description":"d"}],"label":"New settings","key":"name","case":"missing name question mark"}
-{"func":"print_items","out":["  New options:","      • k0","      • k1","      • k2","      • k3","      • k4","      • k5","      • k6","      • k7","      … and 2 more"],"items":[{"key":"k0"},{"key":"k1"},{"key":"k2"},{"key":"k3"},{"key":"k4"},{"key":"k5"},{"key":"k6"},{"key":"k7"},{"key":"k8"},{"key":"k9"}],"label":"New options","key":"key","case":"truncate after eight"}
-{"func":"print_items","out":["  X:","      • ?"],"items":[{"name":0}],"label":"X","key":"name","case":"falsy name becomes question mark"}
-{"func":"print_items","out":["  X:","      • k"],"items":[{"name":"k","description":""}],"label":"X","key":"name","case":"empty description no dash"}
-{"func":"ask","out":"y","assume_yes":true,"gateway_mode":true,"gateway_reply":"Y","input_reply":"yes","is_interactive":true,"case":"assume yes wins"}
-{"func":"ask","out":"yes","assume_yes":false,"gateway_mode":true,"gateway_reply":" YES ","input_reply":"y","is_interactive":true,"case":"gateway reply normalized"}
-{"func":"ask","out":"","assume_yes":false,"gateway_mode":true,"gateway_reply":"","input_reply":"y","is_interactive":true,"case":"gateway reply empty"}
-{"func":"ask","out":"auto","assume_yes":false,"gateway_mode":false,"gateway_reply":"y","input_reply":"y","is_interactive":false,"case":"non interactive auto"}
-{"func":"ask","out":"yes","assume_yes":false,"gateway_mode":false,"input_reply":" YES\n","is_interactive":true,"case":"input normalized"}
-{"func":"ask","out":"n","assume_yes":false,"gateway_mode":false,"input_reply":null,"is_interactive":true,"case":"EOFError"}
-{"func":"ask","out":"n","assume_yes":false,"gateway_mode":false,"input_reply":"__UDE__","is_interactive":true,"case":"unicode decode error"}
+{"func":"print_items","out":[],"out":[],"items":[],"label":"New settings","key":"name","case":"empty prints nothing"}
+{"func":"print_items","out":["  New settings:","      • API_KEY — an api key"],"out":["  New settings:","      • API_KEY — an api key"],"items":[{"name":"API_KEY","description":"  an api key  "}],"label":"New settings","key":"name","case":"one item description stripped"}
+{"func":"print_items","out":["  New settings:","      • bare"],"out":["  New settings:","      • bare"],"items":["bare"],"label":"New settings","key":"name","case":"bare string item"}
+{"func":"print_items","out":["  New settings:","      • fallback"],"out":["  New settings:","      • fallback"],"items":[{"nick":"fallback"}],"label":"New settings","key":"name","fallback_key":"nick","case":"fallback key used"}
+{"func":"print_items","out":["  New settings:","      • ? — d"],"out":["  New settings:","      • ? — d"],"items":[{"description":"d"}],"label":"New settings","key":"name","case":"missing name question mark"}
+{"func":"print_items","out":["  New options:","      • k0","      • k1","      • k2","      • k3","      • k4","      • k5","      • k6","      • k7","      … and 2 more"],"out":["  New options:","      • k0","      • k1","      • k2","      • k3","      • k4","      • k5","      • k6","      • k7","      … and 2 more"],"items":[{"key":"k0"},{"key":"k1"},{"key":"k2"},{"key":"k3"},{"key":"k4"},{"key":"k5"},{"key":"k6"},{"key":"k7"},{"key":"k8"},{"key":"k9"}],"label":"New options","key":"key","case":"truncate after eight"}
+{"func":"print_items","out":["  X:","      • ?"],"out":["  X:","      • ?"],"items":[{"name":0}],"label":"X","key":"name","case":"falsy name becomes question mark"}
+{"func":"print_items","out":["  X:","      • k"],"out":["  X:","      • k"],"items":[{"name":"k","description":""}],"label":"X","key":"name","case":"empty description no dash"}
+{"func":"ask","out":"y","out":"y","assume_yes":true,"gateway_mode":true,"gateway_reply":"Y","input_reply":"yes","is_interactive":true,"case":"assume yes wins"}
+{"func":"ask","out":"yes","out":"yes","assume_yes":false,"gateway_mode":true,"gateway_reply":" YES ","input_reply":"y","is_interactive":true,"case":"gateway reply normalized"}
+{"func":"ask","out":"","out":"","assume_yes":false,"gateway_mode":true,"gateway_reply":"","input_reply":"y","is_interactive":true,"case":"gateway reply empty"}
+{"func":"ask","out":"auto","out":"auto","assume_yes":false,"gateway_mode":false,"gateway_reply":"y","input_reply":"y","is_interactive":false,"case":"non interactive auto"}
+{"func":"ask","out":"yes","out":"yes","assume_yes":false,"gateway_mode":false,"input_reply":" YES\n","is_interactive":true,"case":"input normalized"}
+{"func":"ask","out":"n","out":"n","assume_yes":false,"gateway_mode":false,"input_reply":null,"is_interactive":true,"case":"EOFError"}
+{"func":"ask","out":"n","out":"n","assume_yes":false,"gateway_mode":false,"input_reply":"__UDE__","is_interactive":true,"case":"unicode decode error"}

@@ -1,10 +1,10 @@
-{"func":"serialize_frame","out":"{}","case":"empty_obj","obj":{}}
-{"func":"serialize_frame","out":"{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"ping\"}","case":"rpc","obj":{"jsonrpc":"2.0","id":1,"method":"ping"}}
-{"func":"serialize_frame","out":"{\"a\": true, \"b\": false, \"c\": null}","case":"scalars","obj":{"a":true,"b":false,"c":null}}
-{"func":"serialize_frame","out":"{\"nested\": {\"x\": [1, 2, 3]}, \"s\": \"héllo\"}","case":"unicode","obj":{"nested":{"x":[1,2,3]},"s":"héllo"}}
-{"func":"serialize_frame","out":"[1, \"two\", {\"three\": 3}]","case":"array","obj":[1,"two",{"three":3}]}
-{"func":"serialize_frame","out":"{\"esc\": \"line\\nnul\\tquote\\\"back\\\\\"}","case":"escapes","obj":{"esc":"line\nnul\tquote\"back\\"}}
-{"func":"tee_write","out":true,"case":"primary_ok_no_sec","primary_ok":true,"secondaries":[]}
-{"func":"tee_write","out":false,"case":"primary_fail","primary_ok":false,"secondaries":[{"ok":true,"raise":false}]}
-{"func":"tee_write","out":true,"case":"mixed_secondaries","primary_ok":true,"secondaries":[{"ok":false,"raise":false},{"ok":true,"raise":true}]}
-{"func":"tee_write","out":false,"case":"all_raise","primary_ok":false,"secondaries":[{"ok":false,"raise":true},{"ok":true,"raise":true}]}
+{"func":"serialize_frame","out":"{}","out":"{}","case":"empty_obj","obj":{}}
+{"func":"serialize_frame","out":"{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"ping\"}","out":"{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"ping\"}","case":"rpc","obj":{"jsonrpc":"2.0","id":1,"method":"ping"}}
+{"func":"serialize_frame","out":"{\"a\": true, \"b\": false, \"c\": null}","out":"{\"a\": true, \"b\": false, \"c\": null}","case":"scalars","obj":{"a":true,"b":false,"c":null}}
+{"func":"serialize_frame","out":"{\"nested\": {\"x\": [1, 2, 3]}, \"s\": \"héllo\"}","out":"{\"nested\": {\"x\": [1, 2, 3]}, \"s\": \"héllo\"}","case":"unicode","obj":{"nested":{"x":[1,2,3]},"s":"héllo"}}
+{"func":"serialize_frame","out":"[1, \"two\", {\"three\": 3}]","out":"[1, \"two\", {\"three\": 3}]","case":"array","obj":[1,"two",{"three":3}]}
+{"func":"serialize_frame","out":"{\"esc\": \"line\\nnul\\tquote\\\"back\\\\\"}","out":"{\"esc\": \"line\\nnul\\tquote\\\"back\\\\\"}","case":"escapes","obj":{"esc":"line\nnul\tquote\"back\\"}}
+{"func":"tee_write","out":true,"out":true,"case":"primary_ok_no_sec","primary_ok":true,"secondaries":[]}
+{"func":"tee_write","out":false,"out":false,"case":"primary_fail","primary_ok":false,"secondaries":[{"ok":true,"raise":false}]}
+{"func":"tee_write","out":true,"out":true,"case":"mixed_secondaries","primary_ok":true,"secondaries":[{"ok":false,"raise":false},{"ok":true,"raise":true}]}
+{"func":"tee_write","out":false,"out":false,"case":"all_raise","primary_ok":false,"secondaries":[{"ok":false,"raise":true},{"ok":true,"raise":true}]}

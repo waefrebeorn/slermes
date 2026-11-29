@@ -1,16 +1,16 @@
-{"func":"version","out":[1,1],"case":"YAML 1.1 resolver version"}
-{"func":"width","out":2147483647,"case":"roundtrip anti-fold width"}
-{"func":"dump","out":"null\n...\n","case":"null scalar","v":null}
-{"func":"dump","out":"true\n...\n","case":"bool true","v":true}
-{"func":"dump","out":"false\n...\n","case":"bool false","v":false}
-{"func":"dump","out":"42\n...\n","case":"int 42","v":42}
-{"func":"dump","out":"0\n...\n","case":"int zero","v":0}
-{"func":"dump","out":"3.5\n...\n","case":"float 3.5","v":3.5}
-{"func":"dump","out":"hello\n...\n","case":"plain string","v":"hello"}
-{"func":"dump","out":"a b\n...\n","case":"space string plain","v":"a b"}
-{"func":"dump","out":"'off'\n","case":"yaml 1.1 off quoted","v":"off"}
-{"func":"dump","out":"'y'\n","case":"yaml 1.1 y quoted","v":"y"}
-{"func":"dump","out":"''\n","case":"empty string quoted","v":""}
-{"func":"dump","out":"café ☃\n...\n","case":"unicode snowman plain","v":"café ☃"}
-{"func":"dump","out":"'a: b'\n","case":"colon-space quoted","v":"a: b"}
-{"func":"dump","out":"'123'\n","case":"numeric string quoted","v":"123"}
+{"func":"version","out":[1,1],"out":[1,1],"case":"YAML 1.1 resolver version"}
+{"func":"width","out":2147483647,"out":2147483647,"case":"roundtrip anti-fold width"}
+{"func":"dump","out":"null\n...\n","out":"null\n...\n","case":"null scalar","v":null}
+{"func":"dump","out":"true\n...\n","out":"true\n...\n","case":"bool true","v":true}
+{"func":"dump","out":"false\n...\n","out":"false\n...\n","case":"bool false","v":false}
+{"func":"dump","out":"42\n...\n","out":"42\n...\n","case":"int 42","v":42}
+{"func":"dump","out":"0\n...\n","out":"0\n...\n","case":"int zero","v":0}
+{"func":"dump","out":"3.5\n...\n","out":"3.5\n...\n","case":"float 3.5","v":3.5}
+{"func":"dump","out":"hello\n...\n","out":"hello\n...\n","case":"plain string","v":"hello"}
+{"func":"dump","out":"a b\n...\n","out":"a b\n...\n","case":"space string plain","v":"a b"}
+{"func":"dump","out":"'off'\n","out":"'off'\n","case":"yaml 1.1 off quoted","v":"off"}
+{"func":"dump","out":"'y'\n","out":"'y'\n","case":"yaml 1.1 y quoted","v":"y"}
+{"func":"dump","out":"''\n","out":"''\n","case":"empty string quoted","v":""}
+{"func":"dump","out":"café ☃\n...\n","out":"café ☃\n...\n","case":"unicode snowman plain","v":"café ☃"}
+{"func":"dump","out":"'a: b'\n","out":"'a: b'\n","case":"colon-space quoted","v":"a: b"}
+{"func":"dump","out":"'123'\n","out":"'123'\n","case":"numeric string quoted","v":"123"}

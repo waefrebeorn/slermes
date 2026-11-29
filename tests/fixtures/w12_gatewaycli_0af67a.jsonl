@@ -1,23 +1,23 @@
-{"func":"ws","out":["wss://example.com/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.abc"]],"case":1,"origin":"https://example.com","ticket":"abc"}
-{"func":"ws","out":["ws://127.0.0.1:8080/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t-1"]],"case":2,"origin":"http://127.0.0.1:8080","ticket":"t-1"}
-{"func":"ws","out":["ws://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t2"]],"case":3,"origin":"ws://x","ticket":"t2"}
-{"func":"ws","out":["wss://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket."]],"case":4,"origin":"wss://x","ticket":""}
-{"func":"reason","out":"unknown_method","case":5,"value":"unknown_method"}
-{"func":"reason","out":null,"case":6,"value":"bad reason"}
-{"func":"reason","out":"a_b","case":7,"value":"a_b"}
-{"func":"reason","out":null,"case":8,"value":""}
-{"func":"reason","out":null,"case":9,"value":null}
-{"func":"reason","out":null,"case":10,"value":123}
-{"func":"reason","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":11,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"edata","out":{"a":1,"b":"x","c":null,"d":true,"e":[1,2,"z"],"h":"ok"},"case":12,"data":{"a":1,"b":"x","c":null,"d":true,"e":[1,2,"z"],"f":{"x":1},"g":[1,{"y":2}],"h":"ok"}}
-{"func":"edata","out":{},"case":13,"data":[]}
-{"func":"edata","out":{"short":2},"case":14,"data":{"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk":1,"short":2}}
-{"func":"edata","out":{},"case":15,"data":{"longlist":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]}}
-{"func":"rpcerr","out":{"reason":"unknown_method","code":-32601,"data":{},"unknown_method":true},"case":16,"error":{"message":"unknown_method","code":-32601}}
-{"func":"rpcerr","out":{"reason":"request_failed","code":null,"data":{"reason":"request_failed"},"unknown_method":false},"case":17,"error":{"message":"bad reason","data":{"reason":"request_failed"}}}
-{"func":"rpcerr","out":{"reason":"request_failed","code":null,"data":{},"unknown_method":false},"case":18,"error":{}}
-{"func":"rpcerr","out":{"reason":"ok","code":null,"data":{},"unknown_method":false},"case":19,"error":{"code":true,"message":"ok"}}
-{"func":"rpcerr","out":{"reason":"x","code":null,"data":{"reason":"rate_limit","n":1},"unknown_method":false},"case":20,"error":{"message":"x","data":{"reason":"rate_limit","n":1}}}
-{"func":"rpcerr","out":{"reason":"unknown_method","code":null,"data":{},"unknown_method":true},"case":21,"error":{"message":"unknown_method"}}
-{"func":"rpcerr","out":{"reason":"request_failed","code":-32000,"data":{"reason":"rate_limited","items":[1,"z"]},"unknown_method":false},"case":22,"error":{"code":-32000,"data":{"reason":"rate_limited","items":[1,"z"]}}}
-{"func":"reason","out":null,"case":23,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"ws","out":["wss://example.com/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.abc"]],"out":["wss://example.com/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.abc"]],"case":1,"origin":"https://example.com","ticket":"abc"}
+{"func":"ws","out":["ws://127.0.0.1:8080/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t-1"]],"out":["ws://127.0.0.1:8080/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t-1"]],"case":2,"origin":"http://127.0.0.1:8080","ticket":"t-1"}
+{"func":"ws","out":["ws://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t2"]],"out":["ws://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket.t2"]],"case":3,"origin":"ws://x","ticket":"t2"}
+{"func":"ws","out":["wss://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket."]],"out":["wss://x/api/ws",["hermes-gateway-v1","hermes-gateway-ticket."]],"case":4,"origin":"wss://x","ticket":""}
+{"func":"reason","out":"unknown_method","out":"unknown_method","case":5,"value":"unknown_method"}
+{"func":"reason","out":null,"out":null,"case":6,"value":"bad reason"}
+{"func":"reason","out":"a_b","out":"a_b","case":7,"value":"a_b"}
+{"func":"reason","out":null,"out":null,"case":8,"value":""}
+{"func":"reason","out":null,"out":null,"case":9,"value":null}
+{"func":"reason","out":null,"out":null,"case":10,"value":123}
+{"func":"reason","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":11,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"edata","out":{"a":1,"b":"x","c":null,"d":true,"e":[1,2,"z"],"h":"ok"},"out":{"a":1,"b":"x","c":null,"d":true,"e":[1,2,"z"],"h":"ok"},"case":12,"data":{"a":1,"b":"x","c":null,"d":true,"e":[1,2,"z"],"f":{"x":1},"g":[1,{"y":2}],"h":"ok"}}
+{"func":"edata","out":{},"out":{},"case":13,"data":[]}
+{"func":"edata","out":{"short":2},"out":{"short":2},"case":14,"data":{"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk":1,"short":2}}
+{"func":"edata","out":{},"out":{},"case":15,"data":{"longlist":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]}}
+{"func":"rpcerr","out":{"reason":"unknown_method","code":-32601,"data":{},"unknown_method":true},"out":{"reason":"unknown_method","code":-32601,"data":{},"unknown_method":true},"case":16,"error":{"message":"unknown_method","code":-32601}}
+{"func":"rpcerr","out":{"reason":"request_failed","code":null,"data":{"reason":"request_failed"},"unknown_method":false},"out":{"reason":"request_failed","code":null,"data":{"reason":"request_failed"},"unknown_method":false},"case":17,"error":{"message":"bad reason","data":{"reason":"request_failed"}}}
+{"func":"rpcerr","out":{"reason":"request_failed","code":null,"data":{},"unknown_method":false},"out":{"reason":"request_failed","code":null,"data":{},"unknown_method":false},"case":18,"error":{}}
+{"func":"rpcerr","out":{"reason":"ok","code":null,"data":{},"unknown_method":false},"out":{"reason":"ok","code":null,"data":{},"unknown_method":false},"case":19,"error":{"code":true,"message":"ok"}}
+{"func":"rpcerr","out":{"reason":"x","code":null,"data":{"reason":"rate_limit","n":1},"unknown_method":false},"out":{"reason":"x","code":null,"data":{"reason":"rate_limit","n":1},"unknown_method":false},"case":20,"error":{"message":"x","data":{"reason":"rate_limit","n":1}}}
+{"func":"rpcerr","out":{"reason":"unknown_method","code":null,"data":{},"unknown_method":true},"out":{"reason":"unknown_method","code":null,"data":{},"unknown_method":true},"case":21,"error":{"message":"unknown_method"}}
+{"func":"rpcerr","out":{"reason":"request_failed","code":-32000,"data":{"reason":"rate_limited","items":[1,"z"]},"unknown_method":false},"out":{"reason":"request_failed","code":-32000,"data":{"reason":"rate_limited","items":[1,"z"]},"unknown_method":false},"case":22,"error":{"code":-32000,"data":{"reason":"rate_limited","items":[1,"z"]}}}
+{"func":"reason","out":null,"out":null,"case":23,"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}

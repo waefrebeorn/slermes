@@ -1,44 +1,44 @@
-{"func":"encode","out":{"ok":true,"value":"model.providers.openai"},"segments":["model","providers","openai"],"case":"enc-basic"}
-{"func":"encode","out":{"ok":true,"value":"a\\.b.c\\\\d"},"segments":["a.b","c\\d"],"case":"enc-escapes"}
-{"func":"encode","out":{"ok":true,"value":""},"segments":[],"case":"enc-empty-list"}
-{"func":"encode","out":{"ok":true,"value":""},"segments":[""],"case":"enc-empty-seg"}
-{"func":"encode","out":{"ok":true,"value":"é.ü"},"segments":["é","ü"],"case":"enc-unicode"}
-{"func":"encode","out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"segments":["a",1],"case":"enc-type-mismatch"}
-{"func":"encode","out":{"ok":false,"error":"'NoneType' object is not iterable"},"segments":null,"case":"enc-none"}
-{"func":"decode","out":{"ok":true,"value":["model","providers"]},"encoded":"model.providers","case":"dec-basic"}
-{"func":"decode","out":{"ok":true,"value":["a.b"]},"encoded":"a\\.b","case":"dec-escaped-dot"}
-{"func":"decode","out":{"ok":true,"value":["a\\b"]},"encoded":"a\\\\b","case":"dec-escaped-backslash"}
-{"func":"decode","out":{"ok":false,"error":"empty segment in config path '.a'"},"encoded":".a","case":"dec-leading-dot"}
-{"func":"decode","out":{"ok":false,"error":"empty segment in config path 'a.'"},"encoded":"a.","case":"dec-trailing-dot"}
-{"func":"decode","out":{"ok":false,"error":"empty segment in config path 'a..b'"},"encoded":"a..b","case":"dec-double-dot"}
-{"func":"decode","out":{"ok":false,"error":"invalid escape in config path 'a\\\\'"},"encoded":"a\\","case":"dec-trailing-backslash"}
-{"func":"decode","out":{"ok":false,"error":"invalid escape in config path 'a\\\\x'"},"encoded":"a\\x","case":"dec-bad-escape"}
-{"func":"decode","out":{"ok":false,"error":"reserved segment '__proto__' in config path '__proto__'"},"encoded":"__proto__","case":"dec-proto"}
-{"func":"decode","out":{"ok":false,"error":"config path 'a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a' must have 1-32 segments"},"encoded":"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a","case":"dec-too-many-segments"}
-{"func":"decode","out":{"ok":false,"error":"empty segment in config path ''"},"encoded":"","case":"dec-empty"}
-{"func":"decode","out":{"ok":false,"error":"config path 'a\\tb': control character in a segment"},"encoded":"a\tb","case":"dec-control-char"}
-{"func":"decode","out":{"ok":false,"error":"config path 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx': a segment must be 1-256 bytes"},"encoded":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","case":"dec-long-segment"}
-{"func":"decode","out":{"ok":true,"value":["é","ü"]},"encoded":"é.ü","case":"dec-unicode"}
-{"func":"validate","out":{"ok":true,"value":true},"segments":["a","b"],"case":"val-ok"}
-{"func":"validate","out":{"ok":false,"error":"config path '' must have 1-32 segments"},"segments":[],"case":"val-empty"}
-{"func":"validate","out":{"ok":true,"value":true},"segments":["a"],"encoded":"a.b","case":"val-explicit-encoded"}
-{"func":"validate","out":{"ok":false,"error":"reserved segment '__proto__' in config path 'x'"},"segments":["__proto__"],"encoded":"x","case":"val-proto"}
-{"func":"validate","out":{"ok":false,"error":"config path is longer than 2048 bytes"},"segments":["a"],"encoded":"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","case":"val-encoded-too-long"}
-{"func":"validate","out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"segments":[1],"case":"val-type-mismatch"}
-{"func":"validate","out":{"ok":false,"error":"'int' object has no attribute 'encode'"},"segments":[1],"encoded":"x","case":"val-type-mismatch-encoded"}
-{"func":"covers","out":true,"lock":["a"],"path":["a","b"],"case":"cov-prefix"}
-{"func":"covers","out":false,"lock":["a","b"],"path":["a"],"case":"cov-longer-lock"}
-{"func":"covers","out":true,"lock":["a","b"],"path":["a","b"],"case":"cov-equal"}
-{"func":"covers","out":true,"lock":[],"path":["a"],"case":"cov-empty-lock"}
-{"func":"covers","out":false,"lock":["a"],"path":["b"],"case":"cov-mismatch"}
-{"func":"covering_lock","out":{"lock":["a"],"level":"read"},"locks":[[["a"],"read"],[["b"],"write"]],"path":["a","x"],"case":"cl-first"}
-{"func":"covering_lock","out":null,"locks":[[["a"],"read"]],"path":["c"],"case":"cl-none"}
-{"func":"covering_lock","out":null,"locks":[],"path":["a"],"case":"cl-empty"}
-{"func":"covering_lock","out":{"lock":["a","b"],"level":3},"locks":[[["a","b"],3]],"path":["a","b","c"],"case":"cl-numeric-level"}
-{"func":"from_dotted","out":{"ok":true,"value":["model","providers"]},"dotted":"model.providers","case":"fd-basic"}
-{"func":"from_dotted","out":{"ok":true,"value":["a.b"]},"dotted":"a\\.b","case":"fd-escaped"}
-{"func":"from_dotted","out":{"ok":true,"value":["a","","b"]},"dotted":"a..b","case":"fd-double-dot"}
-{"func":"from_dotted","out":{"ok":true,"value":["a\\q"]},"dotted":"a\\q","case":"fd-bad-escape"}
-{"func":"from_dotted","out":{"ok":true,"value":[""]},"dotted":"","case":"fd-empty"}
-{"func":"from_dotted","out":{"ok":true,"value":["__proto__","x"]},"dotted":"__proto__.x","case":"fd-proto"}
-{"func":"constants","out":{"max_segments":32,"max_segment_bytes":256,"max_encoded_bytes":2048},"case":"const"}
+{"func":"encode","out":{"ok":true,"value":"model.providers.openai"},"out":{"ok":true,"value":"model.providers.openai"},"segments":["model","providers","openai"],"case":"enc-basic"}
+{"func":"encode","out":{"ok":true,"value":"a\\.b.c\\\\d"},"out":{"ok":true,"value":"a\\.b.c\\\\d"},"segments":["a.b","c\\d"],"case":"enc-escapes"}
+{"func":"encode","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"segments":[],"case":"enc-empty-list"}
+{"func":"encode","out":{"ok":true,"value":""},"out":{"ok":true,"value":""},"segments":[""],"case":"enc-empty-seg"}
+{"func":"encode","out":{"ok":true,"value":"é.ü"},"out":{"ok":true,"value":"é.ü"},"segments":["é","ü"],"case":"enc-unicode"}
+{"func":"encode","out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"segments":["a",1],"case":"enc-type-mismatch"}
+{"func":"encode","out":{"ok":false,"error":"'NoneType' object is not iterable"},"out":{"ok":false,"error":"'NoneType' object is not iterable"},"segments":null,"case":"enc-none"}
+{"func":"decode","out":{"ok":true,"value":["model","providers"]},"out":{"ok":true,"value":["model","providers"]},"encoded":"model.providers","case":"dec-basic"}
+{"func":"decode","out":{"ok":true,"value":["a.b"]},"out":{"ok":true,"value":["a.b"]},"encoded":"a\\.b","case":"dec-escaped-dot"}
+{"func":"decode","out":{"ok":true,"value":["a\\b"]},"out":{"ok":true,"value":["a\\b"]},"encoded":"a\\\\b","case":"dec-escaped-backslash"}
+{"func":"decode","out":{"ok":false,"error":"empty segment in config path '.a'"},"out":{"ok":false,"error":"empty segment in config path '.a'"},"encoded":".a","case":"dec-leading-dot"}
+{"func":"decode","out":{"ok":false,"error":"empty segment in config path 'a.'"},"out":{"ok":false,"error":"empty segment in config path 'a.'"},"encoded":"a.","case":"dec-trailing-dot"}
+{"func":"decode","out":{"ok":false,"error":"empty segment in config path 'a..b'"},"out":{"ok":false,"error":"empty segment in config path 'a..b'"},"encoded":"a..b","case":"dec-double-dot"}
+{"func":"decode","out":{"ok":false,"error":"invalid escape in config path 'a\\\\'"},"out":{"ok":false,"error":"invalid escape in config path 'a\\\\'"},"encoded":"a\\","case":"dec-trailing-backslash"}
+{"func":"decode","out":{"ok":false,"error":"invalid escape in config path 'a\\\\x'"},"out":{"ok":false,"error":"invalid escape in config path 'a\\\\x'"},"encoded":"a\\x","case":"dec-bad-escape"}
+{"func":"decode","out":{"ok":false,"error":"reserved segment '__proto__' in config path '__proto__'"},"out":{"ok":false,"error":"reserved segment '__proto__' in config path '__proto__'"},"encoded":"__proto__","case":"dec-proto"}
+{"func":"decode","out":{"ok":false,"error":"config path 'a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a' must have 1-32 segments"},"out":{"ok":false,"error":"config path 'a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a' must have 1-32 segments"},"encoded":"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a","case":"dec-too-many-segments"}
+{"func":"decode","out":{"ok":false,"error":"empty segment in config path ''"},"out":{"ok":false,"error":"empty segment in config path ''"},"encoded":"","case":"dec-empty"}
+{"func":"decode","out":{"ok":false,"error":"config path 'a\\tb': control character in a segment"},"out":{"ok":false,"error":"config path 'a\\tb': control character in a segment"},"encoded":"a\tb","case":"dec-control-char"}
+{"func":"decode","out":{"ok":false,"error":"config path 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx': a segment must be 1-256 bytes"},"out":{"ok":false,"error":"config path 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx': a segment must be 1-256 bytes"},"encoded":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","case":"dec-long-segment"}
+{"func":"decode","out":{"ok":true,"value":["é","ü"]},"out":{"ok":true,"value":["é","ü"]},"encoded":"é.ü","case":"dec-unicode"}
+{"func":"validate","out":{"ok":true,"value":true},"out":{"ok":true,"value":true},"segments":["a","b"],"case":"val-ok"}
+{"func":"validate","out":{"ok":false,"error":"config path '' must have 1-32 segments"},"out":{"ok":false,"error":"config path '' must have 1-32 segments"},"segments":[],"case":"val-empty"}
+{"func":"validate","out":{"ok":true,"value":true},"out":{"ok":true,"value":true},"segments":["a"],"encoded":"a.b","case":"val-explicit-encoded"}
+{"func":"validate","out":{"ok":false,"error":"reserved segment '__proto__' in config path 'x'"},"out":{"ok":false,"error":"reserved segment '__proto__' in config path 'x'"},"segments":["__proto__"],"encoded":"x","case":"val-proto"}
+{"func":"validate","out":{"ok":false,"error":"config path is longer than 2048 bytes"},"out":{"ok":false,"error":"config path is longer than 2048 bytes"},"segments":["a"],"encoded":"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","case":"val-encoded-too-long"}
+{"func":"validate","out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"out":{"ok":false,"error":"'int' object has no attribute 'replace'"},"segments":[1],"case":"val-type-mismatch"}
+{"func":"validate","out":{"ok":false,"error":"'int' object has no attribute 'encode'"},"out":{"ok":false,"error":"'int' object has no attribute 'encode'"},"segments":[1],"encoded":"x","case":"val-type-mismatch-encoded"}
+{"func":"covers","out":true,"out":true,"lock":["a"],"path":["a","b"],"case":"cov-prefix"}
+{"func":"covers","out":false,"out":false,"lock":["a","b"],"path":["a"],"case":"cov-longer-lock"}
+{"func":"covers","out":true,"out":true,"lock":["a","b"],"path":["a","b"],"case":"cov-equal"}
+{"func":"covers","out":true,"out":true,"lock":[],"path":["a"],"case":"cov-empty-lock"}
+{"func":"covers","out":false,"out":false,"lock":["a"],"path":["b"],"case":"cov-mismatch"}
+{"func":"covering_lock","out":{"lock":["a"],"level":"read"},"out":{"lock":["a"],"level":"read"},"locks":[[["a"],"read"],[["b"],"write"]],"path":["a","x"],"case":"cl-first"}
+{"func":"covering_lock","out":null,"out":null,"locks":[[["a"],"read"]],"path":["c"],"case":"cl-none"}
+{"func":"covering_lock","out":null,"out":null,"locks":[],"path":["a"],"case":"cl-empty"}
+{"func":"covering_lock","out":{"lock":["a","b"],"level":3},"out":{"lock":["a","b"],"level":3},"locks":[[["a","b"],3]],"path":["a","b","c"],"case":"cl-numeric-level"}
+{"func":"from_dotted","out":{"ok":true,"value":["model","providers"]},"out":{"ok":true,"value":["model","providers"]},"dotted":"model.providers","case":"fd-basic"}
+{"func":"from_dotted","out":{"ok":true,"value":["a.b"]},"out":{"ok":true,"value":["a.b"]},"dotted":"a\\.b","case":"fd-escaped"}
+{"func":"from_dotted","out":{"ok":true,"value":["a","","b"]},"out":{"ok":true,"value":["a","","b"]},"dotted":"a..b","case":"fd-double-dot"}
+{"func":"from_dotted","out":{"ok":true,"value":["a\\q"]},"out":{"ok":true,"value":["a\\q"]},"dotted":"a\\q","case":"fd-bad-escape"}
+{"func":"from_dotted","out":{"ok":true,"value":[""]},"out":{"ok":true,"value":[""]},"dotted":"","case":"fd-empty"}
+{"func":"from_dotted","out":{"ok":true,"value":["__proto__","x"]},"out":{"ok":true,"value":["__proto__","x"]},"dotted":"__proto__.x","case":"fd-proto"}
+{"func":"constants","out":{"max_segments":32,"max_segment_bytes":256,"max_encoded_bytes":2048},"out":{"max_segments":32,"max_segment_bytes":256,"max_encoded_bytes":2048},"case":"const"}

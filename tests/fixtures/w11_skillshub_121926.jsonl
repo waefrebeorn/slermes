@@ -1,35 +1,35 @@
-{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","case":1,"query":"https://x.com/.well-known/skills/index.json"}
-{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","case":2,"query":"https://x.com/"}
-{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","case":3,"query":"https://x.com/.well-known/skills/foo"}
-{"func":"query_to_index_url","out":"http://a.com/base/.well-known/skills/index.json","case":4,"query":"http://a.com/base/"}
-{"func":"query_to_index_url","out":null,"case":5,"query":"not a url"}
-{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","case":6,"query":"  https://x.com/  "}
-{"func":"wrap_identifier","out":"well-known:https://x.com/my-skill","case":7,"base_url":"https://x.com/","skill_name":"my-skill"}
-{"func":"wrap_identifier","out":"well-known:https://x.com/s","case":8,"base_url":"https://x.com","skill_name":"s"}
-{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/sk/index.json","base_url":"https://x.com/.well-known/skills/sk","skill_name":"myskill","skill_url":"https://x.com/.well-known/skills/sk/myskill"},"case":9,"identifier":"well-known:https://x.com/.well-known/skills/sk/index.json#myskill"}
-{"func":"parse_wellknown_identifier","out":null,"case":10,"identifier":"https://x.com/.well-known/skills/sk/index.json"}
-{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"case":11,"identifier":"https://x.com/.well-known/skills/sk/SKILL.md"}
-{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"case":12,"identifier":"https://x.com/.well-known/skills/sk/"}
-{"func":"parse_wellknown_identifier","out":null,"case":13,"identifier":"garbage"}
-{"func":"is_valid_skill_name","out":true,"case":14,"name":"my-skill"}
-{"func":"is_valid_skill_name","out":true,"case":15,"name":"MySkill"}
-{"func":"is_valid_skill_name","out":false,"case":16,"name":"skill"}
-{"func":"is_valid_skill_name","out":true,"case":17,"name":"a_b-1"}
-{"func":"is_valid_skill_name","out":false,"case":18,"name":"a.b"}
-{"func":"is_valid_skill_name","out":false,"case":19,"name":null}
-{"func":"is_valid_skill_name","out":true,"case":20,"name":"  Good-Name  "}
-{"func":"resolve_skill_name","out":"My-Skill","case":21,"fm":{"name":"My-Skill"},"url":"https://x/a/SKILL.md"}
-{"func":"resolve_skill_name","out":"myskill","case":22,"fm":{},"url":"https://x/myskill/SKILL.md"}
-{"func":"resolve_skill_name","out":"myskill","case":23,"fm":{},"url":"https://x/myskill.md"}
-{"func":"resolve_skill_name","out":null,"case":24,"fm":{},"url":"https://x/SKILL.md"}
-{"func":"resolve_skill_name","out":"ok","case":25,"fm":{"name":"skill"},"url":"https://x/ok.md"}
-{"func":"url_matches","out":true,"case":26,"identifier":"https://x/a/SKILL.md"}
-{"func":"url_matches","out":false,"case":27,"identifier":"https://x/.well-known/skills/index.json"}
-{"func":"url_matches","out":true,"case":28,"identifier":"https://x/a.md"}
-{"func":"url_matches","out":false,"case":29,"identifier":"ftp://x/a.md"}
-{"func":"url_matches","out":true,"case":30,"identifier":" https://x/a.md "}
-{"func":"agent_id","out":"abc","case":31,"identifier":"lobehub/abc"}
-{"func":"agent_id","out":"abc","case":32,"identifier":"abc"}
-{"func":"agent_id","out":"a/b","case":33,"identifier":"lobehub/a/b"}
-{"func":"slug_from_identifier","out":"airbnb.com/x","case":34,"identifier":"browse-sh/airbnb.com/x"}
-{"func":"slug_from_identifier","out":"x","case":35,"identifier":"x"}
+{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","out":"https://x.com/.well-known/skills/index.json","case":1,"query":"https://x.com/.well-known/skills/index.json"}
+{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","out":"https://x.com/.well-known/skills/index.json","case":2,"query":"https://x.com/"}
+{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","out":"https://x.com/.well-known/skills/index.json","case":3,"query":"https://x.com/.well-known/skills/foo"}
+{"func":"query_to_index_url","out":"http://a.com/base/.well-known/skills/index.json","out":"http://a.com/base/.well-known/skills/index.json","case":4,"query":"http://a.com/base/"}
+{"func":"query_to_index_url","out":null,"out":null,"case":5,"query":"not a url"}
+{"func":"query_to_index_url","out":"https://x.com/.well-known/skills/index.json","out":"https://x.com/.well-known/skills/index.json","case":6,"query":"  https://x.com/  "}
+{"func":"wrap_identifier","out":"well-known:https://x.com/my-skill","out":"well-known:https://x.com/my-skill","case":7,"base_url":"https://x.com/","skill_name":"my-skill"}
+{"func":"wrap_identifier","out":"well-known:https://x.com/s","out":"well-known:https://x.com/s","case":8,"base_url":"https://x.com","skill_name":"s"}
+{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/sk/index.json","base_url":"https://x.com/.well-known/skills/sk","skill_name":"myskill","skill_url":"https://x.com/.well-known/skills/sk/myskill"},"out":{"index_url":"https://x.com/.well-known/skills/sk/index.json","base_url":"https://x.com/.well-known/skills/sk","skill_name":"myskill","skill_url":"https://x.com/.well-known/skills/sk/myskill"},"case":9,"identifier":"well-known:https://x.com/.well-known/skills/sk/index.json#myskill"}
+{"func":"parse_wellknown_identifier","out":null,"out":null,"case":10,"identifier":"https://x.com/.well-known/skills/sk/index.json"}
+{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"case":11,"identifier":"https://x.com/.well-known/skills/sk/SKILL.md"}
+{"func":"parse_wellknown_identifier","out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"out":{"index_url":"https://x.com/.well-known/skills/index.json","base_url":"https://x.com/.well-known/skills","skill_name":"sk","skill_url":"https://x.com/.well-known/skills/sk"},"case":12,"identifier":"https://x.com/.well-known/skills/sk/"}
+{"func":"parse_wellknown_identifier","out":null,"out":null,"case":13,"identifier":"garbage"}
+{"func":"is_valid_skill_name","out":true,"out":true,"case":14,"name":"my-skill"}
+{"func":"is_valid_skill_name","out":true,"out":true,"case":15,"name":"MySkill"}
+{"func":"is_valid_skill_name","out":false,"out":false,"case":16,"name":"skill"}
+{"func":"is_valid_skill_name","out":true,"out":true,"case":17,"name":"a_b-1"}
+{"func":"is_valid_skill_name","out":false,"out":false,"case":18,"name":"a.b"}
+{"func":"is_valid_skill_name","out":false,"out":false,"case":19,"name":null}
+{"func":"is_valid_skill_name","out":true,"out":true,"case":20,"name":"  Good-Name  "}
+{"func":"resolve_skill_name","out":"My-Skill","out":"My-Skill","case":21,"fm":{"name":"My-Skill"},"url":"https://x/a/SKILL.md"}
+{"func":"resolve_skill_name","out":"myskill","out":"myskill","case":22,"fm":{},"url":"https://x/myskill/SKILL.md"}
+{"func":"resolve_skill_name","out":"myskill","out":"myskill","case":23,"fm":{},"url":"https://x/myskill.md"}
+{"func":"resolve_skill_name","out":null,"out":null,"case":24,"fm":{},"url":"https://x/SKILL.md"}
+{"func":"resolve_skill_name","out":"ok","out":"ok","case":25,"fm":{"name":"skill"},"url":"https://x/ok.md"}
+{"func":"url_matches","out":true,"out":true,"case":26,"identifier":"https://x/a/SKILL.md"}
+{"func":"url_matches","out":false,"out":false,"case":27,"identifier":"https://x/.well-known/skills/index.json"}
+{"func":"url_matches","out":true,"out":true,"case":28,"identifier":"https://x/a.md"}
+{"func":"url_matches","out":false,"out":false,"case":29,"identifier":"ftp://x/a.md"}
+{"func":"url_matches","out":true,"out":true,"case":30,"identifier":" https://x/a.md "}
+{"func":"agent_id","out":"abc","out":"abc","case":31,"identifier":"lobehub/abc"}
+{"func":"agent_id","out":"abc","out":"abc","case":32,"identifier":"abc"}
+{"func":"agent_id","out":"a/b","out":"a/b","case":33,"identifier":"lobehub/a/b"}
+{"func":"slug_from_identifier","out":"airbnb.com/x","out":"airbnb.com/x","case":34,"identifier":"browse-sh/airbnb.com/x"}
+{"func":"slug_from_identifier","out":"x","out":"x","case":35,"identifier":"x"}

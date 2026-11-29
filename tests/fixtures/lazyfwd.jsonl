@@ -1,10 +1,10 @@
-{"func":"forward","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":false},"module":"agent.demo","name":"do_thing"}
-{"func":"forward","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"module":"agent.demo","name":"do_thing","static":true}
-{"func":"forward_static","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"module":"agent.demo","name":"do_thing"}
-{"func":"forward_static","out":{"name":"run","qualname":"run","doc":"Forwarder — see ``pkg.mod.run``.","static":true},"module":"pkg.mod","name":"run"}
-{"func":"doc","out":"Forwarder — see ``agent.demo.do_thing``.","module":"agent.demo","name":"do_thing"}
-{"func":"doc","out":"Forwarder — see ``.x``.","module":"","name":"x"}
-{"func":"doc","out":"Forwarder — see ``a.b.c.``.","module":"a.b.c","name":""}
-{"func":"forward","out":{"name":"unicode_é中","qualname":"unicode_é中","doc":"Forwarder — see ``pkg.unicode_é中``.","static":false},"module":"pkg","name":"unicode_é中"}
-{"func":"forward_static","out":{"name":"with-dash","qualname":"with-dash","doc":"Forwarder — see ``m.with-dash``.","static":true},"module":"m","name":"with-dash"}
-{"func":"forward","out":{"name":"","qualname":"","doc":"Forwarder — see ``m.``.","static":false},"module":"m","name":""}
+{"func":"forward","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":false},"out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":false},"module":"agent.demo","name":"do_thing"}
+{"func":"forward","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"module":"agent.demo","name":"do_thing","static":true}
+{"func":"forward_static","out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"out":{"name":"do_thing","qualname":"do_thing","doc":"Forwarder — see ``agent.demo.do_thing``.","static":true},"module":"agent.demo","name":"do_thing"}
+{"func":"forward_static","out":{"name":"run","qualname":"run","doc":"Forwarder — see ``pkg.mod.run``.","static":true},"out":{"name":"run","qualname":"run","doc":"Forwarder — see ``pkg.mod.run``.","static":true},"module":"pkg.mod","name":"run"}
+{"func":"doc","out":"Forwarder — see ``agent.demo.do_thing``.","out":"Forwarder — see ``agent.demo.do_thing``.","module":"agent.demo","name":"do_thing"}
+{"func":"doc","out":"Forwarder — see ``.x``.","out":"Forwarder — see ``.x``.","module":"","name":"x"}
+{"func":"doc","out":"Forwarder — see ``a.b.c.``.","out":"Forwarder — see ``a.b.c.``.","module":"a.b.c","name":""}
+{"func":"forward","out":{"name":"unicode_é中","qualname":"unicode_é中","doc":"Forwarder — see ``pkg.unicode_é中``.","static":false},"out":{"name":"unicode_é中","qualname":"unicode_é中","doc":"Forwarder — see ``pkg.unicode_é中``.","static":false},"module":"pkg","name":"unicode_é中"}
+{"func":"forward_static","out":{"name":"with-dash","qualname":"with-dash","doc":"Forwarder — see ``m.with-dash``.","static":true},"out":{"name":"with-dash","qualname":"with-dash","doc":"Forwarder — see ``m.with-dash``.","static":true},"module":"m","name":"with-dash"}
+{"func":"forward","out":{"name":"","qualname":"","doc":"Forwarder — see ``m.``.","static":false},"out":{"name":"","qualname":"","doc":"Forwarder — see ``m.``.","static":false},"module":"m","name":""}

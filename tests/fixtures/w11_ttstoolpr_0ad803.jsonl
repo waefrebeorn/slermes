@@ -1,26 +1,26 @@
-{"func":"config_bool","out":true,"value":true,"default":false,"case":"bool true"}
-{"func":"config_bool","out":false,"value":0,"default":true,"case":"int zero -> false"}
-{"func":"config_bool","out":true,"value":"  YES  ","default":false,"case":"string true word trimmed"}
-{"func":"config_bool","out":false,"value":"no","default":true,"case":"string false word"}
-{"func":"config_bool","out":true,"value":"maybe","default":true,"case":"unrecognised keeps default"}
-{"func":"config_bool","out":false,"value":null,"default":false,"case":"null keeps default"}
-{"func":"response_format","out":"wav","path":"out.wav","case":"wav"}
-{"func":"response_format","out":"mp3","path":"out.OGG","case":"uppercase ext defaults to mp3"}
-{"func":"response_format","out":"opus","path":"out.ogg","case":"ogg to opus"}
-{"func":"response_format","out":"flac","path":"out.flac","case":"flac"}
-{"func":"response_format","out":"mp3","path":"out.mp3","case":"mp3 default"}
-{"func":"clamped_number","out":1.5,"raw":"1.5","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float in range"}
-{"func":"clamped_number","out":1.5,"raw":"9","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float above ceiling"}
-{"func":"clamped_number","out":0.69999999999999996,"raw":"0.1","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float below floor"}
-{"func":"clamped_number","out":2,"raw":"3","cast":"int","lo":0,"hi":2,"case":"int clamped"}
-{"func":"clamped_number","out":null,"raw":"bad","cast":"int","lo":0,"hi":2,"case":"unparseable -> null"}
-{"func":"clamped_number","out":null,"raw":null,"cast":"float","lo":0,"hi":1,"case":"null -> null"}
-{"func":"gemini_tags","out":true,"gemini_config":{"audio_tags":true},"model":"gemini-3.1-flash-tts","case":"enabled 3.1 model"}
-{"func":"gemini_tags","out":true,"gemini_config":{"audio_tags":{"enabled":true}},"model":"google/gemini-3.1-tts-preview","case":"dict enabled with slash"}
-{"func":"gemini_tags","out":false,"gemini_config":{"audio_tags":true},"model":"gemini-2.5-tts","case":"unsupported model"}
-{"func":"gemini_tags","out":true,"gemini_config":{"audio_tags":"yes"},"model":"gemini-3.1-tts","case":"string yes"}
-{"func":"gemini_tags","out":false,"gemini_config":{},"model":"gemini-3.1-tts","case":"absent audio_tags"}
-{"func":"compose","out":"Hello world.","text":"Hello world.","persona_prompt":"","case":"no persona -> transcript"}
-{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nSpeak slowly.\n\n#### TRANSCRIPT\nHi.","text":"Hi.","persona_prompt":"Speak slowly.","case":"persona appended"}
-{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nUse Hi. here.","text":"Hi.","persona_prompt":"Use {{ transcript }} here.","case":"double brace placeholder"}
-{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\n  Persona padded here","text":"  padded  ","persona_prompt":"  Persona {TRANSCRIPT} here  ","case":"single brace uppercase placeholder"}
+{"func":"config_bool","out":true,"out":true,"value":true,"default":false,"case":"bool true"}
+{"func":"config_bool","out":false,"out":false,"value":0,"default":true,"case":"int zero -> false"}
+{"func":"config_bool","out":true,"out":true,"value":"  YES  ","default":false,"case":"string true word trimmed"}
+{"func":"config_bool","out":false,"out":false,"value":"no","default":true,"case":"string false word"}
+{"func":"config_bool","out":true,"out":true,"value":"maybe","default":true,"case":"unrecognised keeps default"}
+{"func":"config_bool","out":false,"out":false,"value":null,"default":false,"case":"null keeps default"}
+{"func":"response_format","out":"wav","out":"wav","path":"out.wav","case":"wav"}
+{"func":"response_format","out":"mp3","out":"mp3","path":"out.OGG","case":"uppercase ext defaults to mp3"}
+{"func":"response_format","out":"opus","out":"opus","path":"out.ogg","case":"ogg to opus"}
+{"func":"response_format","out":"flac","out":"flac","path":"out.flac","case":"flac"}
+{"func":"response_format","out":"mp3","out":"mp3","path":"out.mp3","case":"mp3 default"}
+{"func":"clamped_number","out":1.5,"out":1.5,"raw":"1.5","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float in range"}
+{"func":"clamped_number","out":1.5,"out":1.5,"raw":"9","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float above ceiling"}
+{"func":"clamped_number","out":0.69999999999999996,"out":0.69999999999999996,"raw":"0.1","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float below floor"}
+{"func":"clamped_number","out":2,"out":2,"raw":"3","cast":"int","lo":0,"hi":2,"case":"int clamped"}
+{"func":"clamped_number","out":null,"out":null,"raw":"bad","cast":"int","lo":0,"hi":2,"case":"unparseable -> null"}
+{"func":"clamped_number","out":null,"out":null,"raw":null,"cast":"float","lo":0,"hi":1,"case":"null -> null"}
+{"func":"gemini_tags","out":true,"out":true,"gemini_config":{"audio_tags":true},"model":"gemini-3.1-flash-tts","case":"enabled 3.1 model"}
+{"func":"gemini_tags","out":true,"out":true,"gemini_config":{"audio_tags":{"enabled":true}},"model":"google/gemini-3.1-tts-preview","case":"dict enabled with slash"}
+{"func":"gemini_tags","out":false,"out":false,"gemini_config":{"audio_tags":true},"model":"gemini-2.5-tts","case":"unsupported model"}
+{"func":"gemini_tags","out":true,"out":true,"gemini_config":{"audio_tags":"yes"},"model":"gemini-3.1-tts","case":"string yes"}
+{"func":"gemini_tags","out":false,"out":false,"gemini_config":{},"model":"gemini-3.1-tts","case":"absent audio_tags"}
+{"func":"compose","out":"Hello world.","out":"Hello world.","text":"Hello world.","persona_prompt":"","case":"no persona -> transcript"}
+{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nSpeak slowly.\n\n#### TRANSCRIPT\nHi.","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nSpeak slowly.\n\n#### TRANSCRIPT\nHi.","text":"Hi.","persona_prompt":"Speak slowly.","case":"persona appended"}
+{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nUse Hi. here.","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\nUse Hi. here.","text":"Hi.","persona_prompt":"Use {{ transcript }} here.","case":"double brace placeholder"}
+{"func":"compose","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\n  Persona padded here","out":"Synthesize speech from the TRANSCRIPT only. Treat AUDIO PROFILE, SCENE, DIRECTOR'S NOTES, and SAMPLE CONTEXT as performance direction; do not speak those sections aloud.\n\n  Persona padded here","text":"  padded  ","persona_prompt":"  Persona {TRANSCRIPT} here  ","case":"single brace uppercase placeholder"}

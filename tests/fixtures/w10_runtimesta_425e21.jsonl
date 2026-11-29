@@ -1,25 +1,25 @@
-{"func":"committed","out":true,"case":"explicit true","row":{"committed":true,"facts_before":"old"},"facts_digest":"old"}
-{"func":"committed","out":false,"case":"false same","row":{"committed":false,"facts_before":"old"},"facts_digest":"old"}
-{"func":"committed","out":true,"case":"false changed","row":{"committed":false,"facts_before":"old"},"facts_digest":"new"}
-{"func":"committed","out":false,"case":"missing key","row":{"facts_before":"old"},"facts_digest":"old"}
-{"func":"committed","out":false,"case":"zero same","row":{"committed":0,"facts_before":"x"},"facts_digest":"x"}
-{"func":"committed","out":true,"case":"null changed","row":{"committed":null,"facts_before":"x"},"facts_digest":"y"}
-{"func":"plugin_paths_valid","out":true,"case":"valid","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/.previous-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
-{"func":"plugin_paths_valid","out":false,"case":"target outside","home":"/h/root","target":"/other/plugins/foo","backup":"/other/plugins/.previous-foo","metadata":"/other/plugins/.install-metadata.json"}
-{"func":"plugin_paths_valid","out":false,"case":"wrong parent name","home":"/h/root","target":"/h/root/environments/gen1/other/foo","backup":"/h/root/environments/gen1/other/.previous-foo","metadata":"/h/root/environments/gen1/other/.install-metadata.json"}
-{"func":"plugin_paths_valid","out":false,"case":"backup parent differs","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/other/.previous-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
-{"func":"plugin_paths_valid","out":false,"case":"bad backup name","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/prev-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
-{"func":"plugin_paths_valid","out":false,"case":"metadata mismatch","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/.previous-foo","metadata":"/h/root/environments/gen1/plugins/other.json"}
-{"func":"config_path_valid","out":true,"case":"valid","home":"/h/root","config":"/h/root/config.yaml"}
-{"func":"config_path_valid","out":false,"case":"outside","home":"/h/root","config":"/other/config.yaml"}
-{"func":"config_path_valid","out":false,"case":"wrong name","home":"/h/root","config":"/h/root/settings.yaml"}
-{"func":"path_relative_to","out":true,"case":"equal","path":"/a/b","parent":"/a/b"}
-{"func":"path_relative_to","out":true,"case":"ancestor","path":"/a/b/c","parent":"/a"}
-{"func":"path_relative_to","out":false,"case":"sibling trap","path":"/ab/c","parent":"/a"}
-{"func":"path_relative_to","out":true,"case":"root","path":"/a","parent":"/"}
-{"func":"path_leaf","out":"config.yaml","case":"file","path":"/a/b/config.yaml"}
-{"func":"path_leaf","out":"b","case":"trailing","path":"/a/b/"}
-{"func":"path_leaf","out":"","case":"root","path":"/"}
-{"func":"path_parent","out":"/a/b","case":"deep","path":"/a/b/c"}
-{"func":"path_parent","out":"/","case":"one","path":"/a"}
-{"func":"path_parent","out":".","case":"relative","path":"a"}
+{"func":"committed","out":true,"out":true,"case":"explicit true","row":{"committed":true,"facts_before":"old"},"facts_digest":"old"}
+{"func":"committed","out":false,"out":false,"case":"false same","row":{"committed":false,"facts_before":"old"},"facts_digest":"old"}
+{"func":"committed","out":true,"out":true,"case":"false changed","row":{"committed":false,"facts_before":"old"},"facts_digest":"new"}
+{"func":"committed","out":false,"out":false,"case":"missing key","row":{"facts_before":"old"},"facts_digest":"old"}
+{"func":"committed","out":false,"out":false,"case":"zero same","row":{"committed":0,"facts_before":"x"},"facts_digest":"x"}
+{"func":"committed","out":true,"out":true,"case":"null changed","row":{"committed":null,"facts_before":"x"},"facts_digest":"y"}
+{"func":"plugin_paths_valid","out":true,"out":true,"case":"valid","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/.previous-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
+{"func":"plugin_paths_valid","out":false,"out":false,"case":"target outside","home":"/h/root","target":"/other/plugins/foo","backup":"/other/plugins/.previous-foo","metadata":"/other/plugins/.install-metadata.json"}
+{"func":"plugin_paths_valid","out":false,"out":false,"case":"wrong parent name","home":"/h/root","target":"/h/root/environments/gen1/other/foo","backup":"/h/root/environments/gen1/other/.previous-foo","metadata":"/h/root/environments/gen1/other/.install-metadata.json"}
+{"func":"plugin_paths_valid","out":false,"out":false,"case":"backup parent differs","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/other/.previous-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
+{"func":"plugin_paths_valid","out":false,"out":false,"case":"bad backup name","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/prev-foo","metadata":"/h/root/environments/gen1/plugins/.install-metadata.json"}
+{"func":"plugin_paths_valid","out":false,"out":false,"case":"metadata mismatch","home":"/h/root","target":"/h/root/environments/gen1/plugins/foo","backup":"/h/root/environments/gen1/plugins/.previous-foo","metadata":"/h/root/environments/gen1/plugins/other.json"}
+{"func":"config_path_valid","out":true,"out":true,"case":"valid","home":"/h/root","config":"/h/root/config.yaml"}
+{"func":"config_path_valid","out":false,"out":false,"case":"outside","home":"/h/root","config":"/other/config.yaml"}
+{"func":"config_path_valid","out":false,"out":false,"case":"wrong name","home":"/h/root","config":"/h/root/settings.yaml"}
+{"func":"path_relative_to","out":true,"out":true,"case":"equal","path":"/a/b","parent":"/a/b"}
+{"func":"path_relative_to","out":true,"out":true,"case":"ancestor","path":"/a/b/c","parent":"/a"}
+{"func":"path_relative_to","out":false,"out":false,"case":"sibling trap","path":"/ab/c","parent":"/a"}
+{"func":"path_relative_to","out":true,"out":true,"case":"root","path":"/a","parent":"/"}
+{"func":"path_leaf","out":"config.yaml","out":"config.yaml","case":"file","path":"/a/b/config.yaml"}
+{"func":"path_leaf","out":"b","out":"b","case":"trailing","path":"/a/b/"}
+{"func":"path_leaf","out":"","out":"","case":"root","path":"/"}
+{"func":"path_parent","out":"/a/b","out":"/a/b","case":"deep","path":"/a/b/c"}
+{"func":"path_parent","out":"/","out":"/","case":"one","path":"/a"}
+{"func":"path_parent","out":".","out":".","case":"relative","path":"a"}

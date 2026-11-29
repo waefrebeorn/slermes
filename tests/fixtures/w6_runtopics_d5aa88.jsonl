@@ -1,23 +1,23 @@
-{"func":"collapse_title","out":"Hello world again","title":"  Hello   world\t again  "}
-{"func":"collapse_title","out":"DEFAULT_TITLE","title":"   "}
-{"func":"collapse_title","out":"DEFAULT_TITLE","title":""}
-{"func":"collapse_title","out":"café ☃","title":"café  ☃"}
-{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb"}
-{"func":"sanitize_telegram_topic_title","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂","title":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"}
-{"func":"sanitize_discord_thread_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sanitize_discord_thread_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
-{"func":"sanitize_discord_thread_title","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂...","title":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"}
-{"func":"telegram_topic_profile_name","out":"main","profile":"  main  "}
-{"func":"telegram_topic_profile_name","out":"default","profile":"   "}
-{"func":"telegram_topic_key","out":["123","0"],"chat_id":"123","thread_id":"0"}
-{"func":"telegram_topic_cooldown_key","out":"main:123","profile":"main","chat_id":"123"}
-{"func":"telegram_topic_cooldown_key","out":null,"profile":"main","chat_id":""}
-{"func":"is_telegram_dm","out":true,"platform":"telegram","chat_type":"dm"}
-{"func":"is_telegram_dm","out":false,"platform":"discord","chat_type":"dm"}
-{"func":"is_discord_auto_thread_lane","out":true,"platform":"discord","chat_type":"thread","auto_thread_created":true,"thread_id":"9","auto_thread_initial_name":"hi"}
-{"func":"is_discord_auto_thread_lane","out":false,"platform":"discord","chat_type":"thread","auto_thread_created":true,"thread_id":"9","auto_thread_initial_name":""}
-{"func":"is_relay_discord_channel_lane","out":true,"platform":"discord","chat_id":"5","chat_type":"channel","delivered_via_upstream_relay":true}
-{"func":"is_relay_discord_channel_lane","out":false,"platform":"discord","chat_id":"5","thread_id":"9","chat_type":"group","delivered_via_upstream_relay":true}
-{"func":"topic_restore_steps","out":["gateway.topic.restore_step_1","gateway.topic.restore_step_2"]}
+{"func":"collapse_title","out":"Hello world again","out":"Hello world again","title":"  Hello   world\t again  "}
+{"func":"collapse_title","out":"DEFAULT_TITLE","out":"DEFAULT_TITLE","title":"   "}
+{"func":"collapse_title","out":"DEFAULT_TITLE","out":"DEFAULT_TITLE","title":""}
+{"func":"collapse_title","out":"café ☃","out":"café ☃","title":"café  ☃"}
+{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sanitize_telegram_topic_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   bbbbbbbbbbbbbbbbbbbb"}
+{"func":"sanitize_telegram_topic_title","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂","title":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"}
+{"func":"sanitize_discord_thread_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sanitize_discord_thread_title","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...","title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"func":"sanitize_discord_thread_title","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂...","out":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂...","title":"🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"}
+{"func":"telegram_topic_profile_name","out":"main","out":"main","profile":"  main  "}
+{"func":"telegram_topic_profile_name","out":"default","out":"default","profile":"   "}
+{"func":"telegram_topic_key","out":["123","0"],"out":["123","0"],"chat_id":"123","thread_id":"0"}
+{"func":"telegram_topic_cooldown_key","out":"main:123","out":"main:123","profile":"main","chat_id":"123"}
+{"func":"telegram_topic_cooldown_key","out":null,"out":null,"profile":"main","chat_id":""}
+{"func":"is_telegram_dm","out":true,"out":true,"platform":"telegram","chat_type":"dm"}
+{"func":"is_telegram_dm","out":false,"out":false,"platform":"discord","chat_type":"dm"}
+{"func":"is_discord_auto_thread_lane","out":true,"out":true,"platform":"discord","chat_type":"thread","auto_thread_created":true,"thread_id":"9","auto_thread_initial_name":"hi"}
+{"func":"is_discord_auto_thread_lane","out":false,"out":false,"platform":"discord","chat_type":"thread","auto_thread_created":true,"thread_id":"9","auto_thread_initial_name":""}
+{"func":"is_relay_discord_channel_lane","out":true,"out":true,"platform":"discord","chat_id":"5","chat_type":"channel","delivered_via_upstream_relay":true}
+{"func":"is_relay_discord_channel_lane","out":false,"out":false,"platform":"discord","chat_id":"5","thread_id":"9","chat_type":"group","delivered_via_upstream_relay":true}
+{"func":"topic_restore_steps","out":["gateway.topic.restore_step_1","gateway.topic.restore_step_2"],"out":["gateway.topic.restore_step_1","gateway.topic.restore_step_2"]}

@@ -1,18 +1,18 @@
-{"func":"normalize_task_images","out":[null,null],"case":1,"task":{}}
-{"func":"normalize_task_images","out":[null,null],"case":2,"task":{"images":null}}
-{"func":"normalize_task_images","out":[["/tmp/a.png"],null],"case":3,"task":{"images":"/tmp/a.png"},"i":0}
-{"func":"normalize_task_images","out":[["a.png","b.png"],null],"case":4,"task":{"images":["  a.png  "," b.png "]},"i":1}
-{"func":"normalize_task_images","out":[null,"Task 2 'images' must be an array of local file paths or http(s) URLs."],"case":5,"task":{"images":123},"i":2}
-{"func":"normalize_task_images","out":[null,"Task 3 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"case":6,"task":{"images":["ok.png",""]},"i":3}
-{"func":"normalize_task_images","out":[null,"Task 4 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"case":7,"task":{"images":["ok.png",42]},"i":4}
-{"func":"normalize_task_images","out":[null,"Task 5 has 9 images; the per-task limit is 8. Trim to the images the child actually needs to see."],"case":8,"task":{"images":["1","2","3","4","5","6","7","8","9"]},"i":5}
-{"func":"coerce_task_images","out":[[["top.png"]],null],"case":9,"task_list":[{"goal":"g"}],"images":["top.png"]}
-{"func":"coerce_task_images","out":[[["a.png"],null],null],"case":10,"task_list":[{"goal":"a","images":["a.png"]},{"goal":"b"}],"images":["top.png"]}
-{"func":"coerce_task_images","out":[[],"Task 0 'images' must be an array of local file paths or http(s) URLs."],"case":11,"task_list":[{"goal":"a","images":9}]}
-{"func":"validate_batch_tasks","out":null,"case":12,"task_list":[{"goal":"Fix the tests"}]}
-{"func":"validate_batch_tasks","out":"Task 0 goal is too short ('short'). Write a specific, self-contained goal of at least 10 characters so the subagent knows exactly what to do.","case":13,"task_list":[{"goal":"short"},{"goal":"also short"}]}
-{"func":"validate_batch_tasks","out":"Task 0 has a placeholder goal ('TODO'). Replace it with a specific, self-contained description of what the subagent should accomplish.","case":14,"task_list":[{"goal":"TODO"},{"goal":"a sufficiently long goal here"}]}
-{"func":"validate_batch_tasks","out":"Task 0 has a placeholder goal ('task 3'). Replace it with a specific, self-contained description of what the subagent should accomplish.","case":15,"task_list":[{"goal":"task 3"},{"goal":"a sufficiently long goal here"}]}
-{"func":"validate_batch_tasks","out":"Task 0 goal contains an unexpanded template marker ('<feature_name>'). Substitute the real value before calling delegate_task — subagents cannot resolve placeholders.","case":16,"task_list":[{"goal":"Do the <feature_name> work"},{"goal":"a sufficiently long goal here"}]}
-{"func":"validate_batch_tasks","out":null,"case":17,"task_list":[{"goal":"Refactor Vec<T> generics"},{"goal":"Handle <div> tags and {a,b} globs"}]}
-{"func":"validate_batch_tasks","out":null,"case":18,"task_list":[]}
+{"func":"normalize_task_images","out":[null,null],"out":[null,null],"case":1,"task":{}}
+{"func":"normalize_task_images","out":[null,null],"out":[null,null],"case":2,"task":{"images":null}}
+{"func":"normalize_task_images","out":[["/tmp/a.png"],null],"out":[["/tmp/a.png"],null],"case":3,"task":{"images":"/tmp/a.png"},"i":0}
+{"func":"normalize_task_images","out":[["a.png","b.png"],null],"out":[["a.png","b.png"],null],"case":4,"task":{"images":["  a.png  "," b.png "]},"i":1}
+{"func":"normalize_task_images","out":[null,"Task 2 'images' must be an array of local file paths or http(s) URLs."],"out":[null,"Task 2 'images' must be an array of local file paths or http(s) URLs."],"case":5,"task":{"images":123},"i":2}
+{"func":"normalize_task_images","out":[null,"Task 3 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"out":[null,"Task 3 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"case":6,"task":{"images":["ok.png",""]},"i":3}
+{"func":"normalize_task_images","out":[null,"Task 4 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"out":[null,"Task 4 'images' entries must be non-empty strings (local file paths or http(s) URLs)."],"case":7,"task":{"images":["ok.png",42]},"i":4}
+{"func":"normalize_task_images","out":[null,"Task 5 has 9 images; the per-task limit is 8. Trim to the images the child actually needs to see."],"out":[null,"Task 5 has 9 images; the per-task limit is 8. Trim to the images the child actually needs to see."],"case":8,"task":{"images":["1","2","3","4","5","6","7","8","9"]},"i":5}
+{"func":"coerce_task_images","out":[[["top.png"]],null],"out":[[["top.png"]],null],"case":9,"task_list":[{"goal":"g"}],"images":["top.png"]}
+{"func":"coerce_task_images","out":[[["a.png"],null],null],"out":[[["a.png"],null],null],"case":10,"task_list":[{"goal":"a","images":["a.png"]},{"goal":"b"}],"images":["top.png"]}
+{"func":"coerce_task_images","out":[[],"Task 0 'images' must be an array of local file paths or http(s) URLs."],"out":[[],"Task 0 'images' must be an array of local file paths or http(s) URLs."],"case":11,"task_list":[{"goal":"a","images":9}]}
+{"func":"validate_batch_tasks","out":null,"out":null,"case":12,"task_list":[{"goal":"Fix the tests"}]}
+{"func":"validate_batch_tasks","out":"Task 0 goal is too short ('short'). Write a specific, self-contained goal of at least 10 characters so the subagent knows exactly what to do.","out":"Task 0 goal is too short ('short'). Write a specific, self-contained goal of at least 10 characters so the subagent knows exactly what to do.","case":13,"task_list":[{"goal":"short"},{"goal":"also short"}]}
+{"func":"validate_batch_tasks","out":"Task 0 has a placeholder goal ('TODO'). Replace it with a specific, self-contained description of what the subagent should accomplish.","out":"Task 0 has a placeholder goal ('TODO'). Replace it with a specific, self-contained description of what the subagent should accomplish.","case":14,"task_list":[{"goal":"TODO"},{"goal":"a sufficiently long goal here"}]}
+{"func":"validate_batch_tasks","out":"Task 0 has a placeholder goal ('task 3'). Replace it with a specific, self-contained description of what the subagent should accomplish.","out":"Task 0 has a placeholder goal ('task 3'). Replace it with a specific, self-contained description of what the subagent should accomplish.","case":15,"task_list":[{"goal":"task 3"},{"goal":"a sufficiently long goal here"}]}
+{"func":"validate_batch_tasks","out":"Task 0 goal contains an unexpanded template marker ('<feature_name>'). Substitute the real value before calling delegate_task — subagents cannot resolve placeholders.","out":"Task 0 goal contains an unexpanded template marker ('<feature_name>'). Substitute the real value before calling delegate_task — subagents cannot resolve placeholders.","case":16,"task_list":[{"goal":"Do the <feature_name> work"},{"goal":"a sufficiently long goal here"}]}
+{"func":"validate_batch_tasks","out":null,"out":null,"case":17,"task_list":[{"goal":"Refactor Vec<T> generics"},{"goal":"Handle <div> tags and {a,b} globs"}]}
+{"func":"validate_batch_tasks","out":null,"out":null,"case":18,"task_list":[]}

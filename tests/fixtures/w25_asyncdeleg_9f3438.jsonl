@@ -1,34 +1,34 @@
-{"func":"tail_text","out":"a\nb\nc","case":"three-lines","raw":"a\nb\nc"}
-{"func":"tail_text","out":"b\nc","case":"limit-two","raw":"a\nb\nc\n","lines":2}
-{"func":"tail_text","out":"one\ntwo","case":"crlf","raw":"one\r\ntwo\r\n"}
-{"func":"tail_text","out":null,"case":"empty","raw":""}
-{"func":"tail_text","out":null,"case":"whitespace-only","raw":"   \n\t\n"}
-{"func":"tail_text","out":"…ghij","case":"truncated","raw":"abcdefghij","chars":4}
-{"func":"tail_text","out":"abcde","case":"exact-chars","raw":"abcde","chars":5}
-{"func":"tail_text","out":"a\nb\nc","case":"lines-zero","raw":"a\nb\nc","lines":0}
-{"func":"tail_text","out":"a\n\nb\nc","case":"odd-separators","raw":"a\n\u000bb\u001cc"}
-{"func":"tail_text","out":"x\ny","case":"line-separator-2028","raw":"x y"}
-{"func":"tail_text","out":"p\nq\nr","case":"lone-cr","raw":"p\rq\rr"}
-{"func":"tail_text","out":null,"case":"null-raw","raw":null}
-{"func":"tail_text","out":null,"case":"wrong-type-raw","raw":[]}
-{"func":"tail_text","out":"head\nbody","case":"strip-edges","raw":"\n\n  head\nbody  \n\n"}
-{"func":"tails","out":{"0":"a\nb"},"case":"mixed","contents":{"0":"a\nb","1":"","2":null}}
-{"func":"tails","out":{},"case":"empty-map","contents":{}}
-{"func":"tails","out":{},"case":"null-map","contents":null}
-{"func":"tails","out":{"turn-7":"last line"},"case":"padded-index","contents":{"turn-7":"\n\nlast line\n"}}
-{"func":"git_hint","out":"main @ abc1234 fix the bug (0 uncommitted file(s)) in /repo","case":"clean","head":"abc1234 fix the bug","branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"main @ abc1234 fix the bug (2 uncommitted file(s)) in /repo","case":"dirty-two","head":"abc1234 fix the bug","branch":"main","status":" M a.py\n?? b.py\n","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"dev @ abc1234 fix (? uncommitted file(s)) in /repo","case":"status-failed","head":"abc1234 fix","branch":"dev","status":null,"cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"branch-failed","head":"abc1234 fix","branch":null,"status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":null,"case":"no-checkout","head":null,"branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":null,"case":"not-a-dir","head":"abc1234 fix","branch":"main","status":"","cwd":"/missing","cwd_is_dir":false}
-{"func":"git_hint","out":null,"case":"empty-cwd","head":"abc1234 fix","branch":"main","status":"","cwd":"","cwd_is_dir":true}
-{"func":"git_hint","out":"dev @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"padded-branch","head":"  abc1234 fix  ","branch":"  dev  ","status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"empty-branch","head":"abc1234 fix","branch":"","status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"main @  (0 uncommitted file(s)) in /repo","case":"empty-head","head":"","branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":"main @ abc1234 fix (2 uncommitted file(s)) in /repo","case":"crlf-status","head":"abc1234 fix","branch":"main","status":" M a.py\r\n M b.py\r\n","cwd":"/repo","cwd_is_dir":true}
-{"func":"git_hint","out":null,"case":"cwd-is-dir-missing","head":"abc1234 fix","branch":"main","status":"","cwd":"/repo"}
-{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"bounds"}
-{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-note","note":"unknown keys do not change the tables"}
-{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-null","note":null}
-{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-list","note":[]}
+{"func":"tail_text","out":"a\nb\nc","out":"a\nb\nc","case":"three-lines","raw":"a\nb\nc"}
+{"func":"tail_text","out":"b\nc","out":"b\nc","case":"limit-two","raw":"a\nb\nc\n","lines":2}
+{"func":"tail_text","out":"one\ntwo","out":"one\ntwo","case":"crlf","raw":"one\r\ntwo\r\n"}
+{"func":"tail_text","out":null,"out":null,"case":"empty","raw":""}
+{"func":"tail_text","out":null,"out":null,"case":"whitespace-only","raw":"   \n\t\n"}
+{"func":"tail_text","out":"…ghij","out":"…ghij","case":"truncated","raw":"abcdefghij","chars":4}
+{"func":"tail_text","out":"abcde","out":"abcde","case":"exact-chars","raw":"abcde","chars":5}
+{"func":"tail_text","out":"a\nb\nc","out":"a\nb\nc","case":"lines-zero","raw":"a\nb\nc","lines":0}
+{"func":"tail_text","out":"a\n\nb\nc","out":"a\n\nb\nc","case":"odd-separators","raw":"a\n\u000bb\u001cc"}
+{"func":"tail_text","out":"x\ny","out":"x\ny","case":"line-separator-2028","raw":"x y"}
+{"func":"tail_text","out":"p\nq\nr","out":"p\nq\nr","case":"lone-cr","raw":"p\rq\rr"}
+{"func":"tail_text","out":null,"out":null,"case":"null-raw","raw":null}
+{"func":"tail_text","out":null,"out":null,"case":"wrong-type-raw","raw":[]}
+{"func":"tail_text","out":"head\nbody","out":"head\nbody","case":"strip-edges","raw":"\n\n  head\nbody  \n\n"}
+{"func":"tails","out":{"0":"a\nb"},"out":{"0":"a\nb"},"case":"mixed","contents":{"0":"a\nb","1":"","2":null}}
+{"func":"tails","out":{},"out":{},"case":"empty-map","contents":{}}
+{"func":"tails","out":{},"out":{},"case":"null-map","contents":null}
+{"func":"tails","out":{"turn-7":"last line"},"out":{"turn-7":"last line"},"case":"padded-index","contents":{"turn-7":"\n\nlast line\n"}}
+{"func":"git_hint","out":"main @ abc1234 fix the bug (0 uncommitted file(s)) in /repo","out":"main @ abc1234 fix the bug (0 uncommitted file(s)) in /repo","case":"clean","head":"abc1234 fix the bug","branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"main @ abc1234 fix the bug (2 uncommitted file(s)) in /repo","out":"main @ abc1234 fix the bug (2 uncommitted file(s)) in /repo","case":"dirty-two","head":"abc1234 fix the bug","branch":"main","status":" M a.py\n?? b.py\n","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"dev @ abc1234 fix (? uncommitted file(s)) in /repo","out":"dev @ abc1234 fix (? uncommitted file(s)) in /repo","case":"status-failed","head":"abc1234 fix","branch":"dev","status":null,"cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"branch-failed","head":"abc1234 fix","branch":null,"status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":null,"out":null,"case":"no-checkout","head":null,"branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":null,"out":null,"case":"not-a-dir","head":"abc1234 fix","branch":"main","status":"","cwd":"/missing","cwd_is_dir":false}
+{"func":"git_hint","out":null,"out":null,"case":"empty-cwd","head":"abc1234 fix","branch":"main","status":"","cwd":"","cwd_is_dir":true}
+{"func":"git_hint","out":"dev @ abc1234 fix (0 uncommitted file(s)) in /repo","out":"dev @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"padded-branch","head":"  abc1234 fix  ","branch":"  dev  ","status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","out":"? @ abc1234 fix (0 uncommitted file(s)) in /repo","case":"empty-branch","head":"abc1234 fix","branch":"","status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"main @  (0 uncommitted file(s)) in /repo","out":"main @  (0 uncommitted file(s)) in /repo","case":"empty-head","head":"","branch":"main","status":"","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":"main @ abc1234 fix (2 uncommitted file(s)) in /repo","out":"main @ abc1234 fix (2 uncommitted file(s)) in /repo","case":"crlf-status","head":"abc1234 fix","branch":"main","status":" M a.py\r\n M b.py\r\n","cwd":"/repo","cwd_is_dir":true}
+{"func":"git_hint","out":null,"out":null,"case":"cwd-is-dir-missing","head":"abc1234 fix","branch":"main","status":"","cwd":"/repo"}
+{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"bounds"}
+{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-note","note":"unknown keys do not change the tables"}
+{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-null","note":null}
+{"func":"constants","out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"out":{"tail_lines":20,"tail_chars":2000,"git_timeout_s":5},"case":"table-with-list","note":[]}

@@ -1,30 +1,30 @@
-{"func":"env","out":true,"token":"FOO=bar","case":"valid env assignment"}
-{"func":"env","out":false,"token":"=bad","case":"leading equals"}
-{"func":"env","out":false,"token":"1FOO=x","case":"invalid name start"}
-{"func":"env","out":true,"token":"A_B2=x","case":"underscore and digits"}
-{"func":"env","out":false,"token":"sudo","case":"no equals"}
-{"func":"token","out":["sudo",4],"command":"sudo -S hi","start":0,"case":"plain word"}
-{"func":"token","out":["'a b'",5],"command":"'a b' rest","start":0,"case":"quoted word with space"}
-{"func":"token","out":["abc\\ def",8],"command":"abc\\ def rest","start":0,"case":"backslash escape"}
-{"func":"token","out":["",8],"command":"echo hi | sudo x","start":8,"case":"start on whitespace"}
-{"func":"token","out":["x",1],"command":"x;y","start":0,"case":"stop at operator"}
-{"func":"scan","out":[["word",0,4,true],["ws",4,5,false],["word",5,6,false],["ws",6,7,false],["op",7,9,false],["ws",9,10,true],["word",10,14,true],["ws",14,15,false],["word",15,16,false]],"command":"sudo a && sudo b","background":false,"case":"scanner normal mode"}
-{"func":"scan","out":[["word",0,1,true],["ws",1,2,false],["op",2,4,false],["ws",4,5,true],["word",5,6,true],["ws",6,7,false],["op",7,8,false],["ws",8,9,true],["word",9,10,true]],"command":"A && B & C","background":true,"case":"scanner background mode"}
-{"func":"scan","out":[["word",0,4,true],["ws",4,5,false],["word",5,15,false]],"command":"echo 'x && y &'","background":true,"case":"quoted text not operators"}
-{"func":"rewrite","out":["sudo -S -p '' apt update",1],"command":"sudo apt update","askpass":false,"case":"single sudo"}
-{"func":"rewrite","out":["FOO=1 sudo -S -p '' x",1],"command":"FOO=1 sudo x","askpass":false,"case":"env assignment before sudo"}
-{"func":"rewrite","out":["env -u X sudo -S -p '' y",1],"command":"env -u X sudo y","askpass":false,"case":"env value option"}
-{"func":"rewrite","out":["echo sudo",0],"command":"echo sudo","askpass":false,"case":"non-command sudo untouched"}
-{"func":"rewrite","out":["sudo -S -p '' a && sudo -S -p '' b",2],"command":"sudo a && sudo b","askpass":false,"case":"two sudo invocations"}
-{"func":"rewrite","out":["'sudo' -S -p '' x",1],"command":"'sudo' x","askpass":false,"case":"quoted sudo word"}
-{"func":"rewrite","out":["SUDO_ASKPASS=\"$__hermes_sudo_dir/a\" sudo \"${__hermes_sudo_o[@]}\" apt update",1],"command":"sudo apt update","askpass":true,"case":"askpass prefix and suffix"}
-{"func":"count","out":2,"command":"sudo a && sudo b","case":"count two"}
-{"func":"count","out":0,"command":"echo sudo","case":"count zero"}
-{"func":"bg","out":"A && { B & }","command":"A && B &","case":"wrap background compound"}
-{"func":"bg","out":"A && { B & } ; C","command":"A && B & C","case":"restore separator after group"}
-{"func":"bg","out":"cmd &","command":"cmd &","case":"simple background unchanged"}
-{"func":"bg","out":"A && { B & }","command":"A && { B & }","case":"already grouped idempotent"}
-{"func":"bg","out":"A && B &> f","command":"A && B &> f","case":"redirect not background"}
-{"func":"wrongpw","out":true,"output":"sudo: authentication failed","case":"known marker"}
-{"func":"wrongpw","out":true,"output":"SUDO: INCORRECT PASSWORD ATTEMPT","case":"case-insensitive marker"}
-{"func":"wrongpw","out":false,"output":"all good","case":"no marker"}
+{"func":"env","out":true,"out":true,"token":"FOO=bar","case":"valid env assignment"}
+{"func":"env","out":false,"out":false,"token":"=bad","case":"leading equals"}
+{"func":"env","out":false,"out":false,"token":"1FOO=x","case":"invalid name start"}
+{"func":"env","out":true,"out":true,"token":"A_B2=x","case":"underscore and digits"}
+{"func":"env","out":false,"out":false,"token":"sudo","case":"no equals"}
+{"func":"token","out":["sudo",4],"out":["sudo",4],"command":"sudo -S hi","start":0,"case":"plain word"}
+{"func":"token","out":["'a b'",5],"out":["'a b'",5],"command":"'a b' rest","start":0,"case":"quoted word with space"}
+{"func":"token","out":["abc\\ def",8],"out":["abc\\ def",8],"command":"abc\\ def rest","start":0,"case":"backslash escape"}
+{"func":"token","out":["",8],"out":["",8],"command":"echo hi | sudo x","start":8,"case":"start on whitespace"}
+{"func":"token","out":["x",1],"out":["x",1],"command":"x;y","start":0,"case":"stop at operator"}
+{"func":"scan","out":[["word",0,4,true],["ws",4,5,false],["word",5,6,false],["ws",6,7,false],["op",7,9,false],["ws",9,10,true],["word",10,14,true],["ws",14,15,false],["word",15,16,false]],"out":[["word",0,4,true],["ws",4,5,false],["word",5,6,false],["ws",6,7,false],["op",7,9,false],["ws",9,10,true],["word",10,14,true],["ws",14,15,false],["word",15,16,false]],"command":"sudo a && sudo b","background":false,"case":"scanner normal mode"}
+{"func":"scan","out":[["word",0,1,true],["ws",1,2,false],["op",2,4,false],["ws",4,5,true],["word",5,6,true],["ws",6,7,false],["op",7,8,false],["ws",8,9,true],["word",9,10,true]],"out":[["word",0,1,true],["ws",1,2,false],["op",2,4,false],["ws",4,5,true],["word",5,6,true],["ws",6,7,false],["op",7,8,false],["ws",8,9,true],["word",9,10,true]],"command":"A && B & C","background":true,"case":"scanner background mode"}
+{"func":"scan","out":[["word",0,4,true],["ws",4,5,false],["word",5,15,false]],"out":[["word",0,4,true],["ws",4,5,false],["word",5,15,false]],"command":"echo 'x && y &'","background":true,"case":"quoted text not operators"}
+{"func":"rewrite","out":["sudo -S -p '' apt update",1],"out":["sudo -S -p '' apt update",1],"command":"sudo apt update","askpass":false,"case":"single sudo"}
+{"func":"rewrite","out":["FOO=1 sudo -S -p '' x",1],"out":["FOO=1 sudo -S -p '' x",1],"command":"FOO=1 sudo x","askpass":false,"case":"env assignment before sudo"}
+{"func":"rewrite","out":["env -u X sudo -S -p '' y",1],"out":["env -u X sudo -S -p '' y",1],"command":"env -u X sudo y","askpass":false,"case":"env value option"}
+{"func":"rewrite","out":["echo sudo",0],"out":["echo sudo",0],"command":"echo sudo","askpass":false,"case":"non-command sudo untouched"}
+{"func":"rewrite","out":["sudo -S -p '' a && sudo -S -p '' b",2],"out":["sudo -S -p '' a && sudo -S -p '' b",2],"command":"sudo a && sudo b","askpass":false,"case":"two sudo invocations"}
+{"func":"rewrite","out":["'sudo' -S -p '' x",1],"out":["'sudo' -S -p '' x",1],"command":"'sudo' x","askpass":false,"case":"quoted sudo word"}
+{"func":"rewrite","out":["SUDO_ASKPASS=\"$__hermes_sudo_dir/a\" sudo \"${__hermes_sudo_o[@]}\" apt update",1],"out":["SUDO_ASKPASS=\"$__hermes_sudo_dir/a\" sudo \"${__hermes_sudo_o[@]}\" apt update",1],"command":"sudo apt update","askpass":true,"case":"askpass prefix and suffix"}
+{"func":"count","out":2,"out":2,"command":"sudo a && sudo b","case":"count two"}
+{"func":"count","out":0,"out":0,"command":"echo sudo","case":"count zero"}
+{"func":"bg","out":"A && { B & }","out":"A && { B & }","command":"A && B &","case":"wrap background compound"}
+{"func":"bg","out":"A && { B & } ; C","out":"A && { B & } ; C","command":"A && B & C","case":"restore separator after group"}
+{"func":"bg","out":"cmd &","out":"cmd &","command":"cmd &","case":"simple background unchanged"}
+{"func":"bg","out":"A && { B & }","out":"A && { B & }","command":"A && { B & }","case":"already grouped idempotent"}
+{"func":"bg","out":"A && B &> f","out":"A && B &> f","command":"A && B &> f","case":"redirect not background"}
+{"func":"wrongpw","out":true,"out":true,"output":"sudo: authentication failed","case":"known marker"}
+{"func":"wrongpw","out":true,"out":true,"output":"SUDO: INCORRECT PASSWORD ATTEMPT","case":"case-insensitive marker"}
+{"func":"wrongpw","out":false,"out":false,"output":"all good","case":"no marker"}

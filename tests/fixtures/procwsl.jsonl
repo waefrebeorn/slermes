@@ -1,23 +1,23 @@
-{"func":"is_wsl","out":true,"command":"wsl --status"}
-{"func":"is_wsl","out":true,"command":"wsl.exe --install"}
-{"func":"is_wsl","out":true,"command":"WSL.EXE foo"}
-{"func":"is_wsl","out":true,"command":"/usr/bin/wsl --x"}
-{"func":"is_wsl","out":true,"command":"C:\\Windows\\wsl.exe --x"}
-{"func":"is_wsl","out":true,"command":"'wsl.exe' --x"}
-{"func":"is_wsl","out":true,"command":"\"wsl\" --x"}
-{"func":"is_wsl","out":false,"command":"now wsl"}
-{"func":"is_wsl","out":false,"command":"cmd && wsl"}
-{"func":"is_wsl","out":false,"command":""}
-{"func":"is_wsl","out":false,"command":"   "}
-{"func":"is_wsl","out":true,"command":"'wsl.exe --foo"}
-{"func":"is_wsl","out":true,"command":"wsl"}
-{"func":"is_wsl","out":true,"command":"wsl\t--foo"}
-{"func":"is_wsl","out":false,"command":"echo wsl"}
-{"func":"is_wsl","out":false,"command":"sudo wsl"}
-{"func":"is_wsl","out":false,"command":"wslg.exe"}
-{"func":"is_wsl","out":true,"command":"WSL"}
-{"func":"is_wsl","out":true,"command":"/wsl"}
-{"func":"is_wsl","out":false,"command":"prefix/wsl.exe/x"}
-{"func":"is_wsl","out":true,"command":"  wsl  "}
-{"func":"is_wsl","out":true,"command":"\\wsl.exe -x"}
-{"func":"is_wsl","out":false,"command":null}
+{"func":"is_wsl","out":true,"out":true,"command":"wsl --status"}
+{"func":"is_wsl","out":true,"out":true,"command":"wsl.exe --install"}
+{"func":"is_wsl","out":true,"out":true,"command":"WSL.EXE foo"}
+{"func":"is_wsl","out":true,"out":true,"command":"/usr/bin/wsl --x"}
+{"func":"is_wsl","out":true,"out":true,"command":"C:\\Windows\\wsl.exe --x"}
+{"func":"is_wsl","out":true,"out":true,"command":"'wsl.exe' --x"}
+{"func":"is_wsl","out":true,"out":true,"command":"\"wsl\" --x"}
+{"func":"is_wsl","out":false,"out":false,"command":"now wsl"}
+{"func":"is_wsl","out":false,"out":false,"command":"cmd && wsl"}
+{"func":"is_wsl","out":false,"out":false,"command":""}
+{"func":"is_wsl","out":false,"out":false,"command":"   "}
+{"func":"is_wsl","out":true,"out":true,"command":"'wsl.exe --foo"}
+{"func":"is_wsl","out":true,"out":true,"command":"wsl"}
+{"func":"is_wsl","out":true,"out":true,"command":"wsl\t--foo"}
+{"func":"is_wsl","out":false,"out":false,"command":"echo wsl"}
+{"func":"is_wsl","out":false,"out":false,"command":"sudo wsl"}
+{"func":"is_wsl","out":false,"out":false,"command":"wslg.exe"}
+{"func":"is_wsl","out":true,"out":true,"command":"WSL"}
+{"func":"is_wsl","out":true,"out":true,"command":"/wsl"}
+{"func":"is_wsl","out":false,"out":false,"command":"prefix/wsl.exe/x"}
+{"func":"is_wsl","out":true,"out":true,"command":"  wsl  "}
+{"func":"is_wsl","out":true,"out":true,"command":"\\wsl.exe -x"}
+{"func":"is_wsl","out":false,"out":false,"command":null}

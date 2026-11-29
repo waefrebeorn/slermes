@@ -1,14 +1,14 @@
-{"func":"read","out":{"action":"noop","code":null,"query":null,"stderr":null},"query_file":null,"query":null}
-{"func":"read","out":{"action":"noop","code":null,"query":"existing","stderr":null},"query_file":"","query":"existing"}
-{"func":"read","out":{"action":"exit","code":2,"query":"already set","stderr":"Error: -q/--query and --query-file are mutually exclusive\n"},"query_file":"q.txt","query":"already set"}
-{"func":"read","out":{"action":"set","code":null,"query":"  hello  ","stderr":null},"query_file":"-","query":"","stdin_content":"  hello  "}
-{"func":"read","out":{"action":"set","code":null,"query":"from stdin\n","stderr":null},"query_file":"-","query":null,"stdin_content":"from stdin\n"}
-{"func":"read","out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file - is empty\n"},"query_file":"-","query":"","stdin_content":""}
-{"func":"read","out":{"action":"exit","code":2,"query":"   \n\t","stderr":"Error: --query-file - is empty\n"},"query_file":"-","query":"","stdin_content":"   \n\t"}
-{"func":"read","out":{"action":"set","code":null,"query":"  file body  ","stderr":null},"query_file":"q.txt","query":"","read_ok":true,"file_content":"  file body  "}
-{"func":"read","out":{"action":"set","code":null,"query":"BOM body","stderr":null},"query_file":"q.txt","query":"","read_ok":true,"file_content":"﻿BOM body"}
-{"func":"read","out":{"action":"exit","code":2,"query":null,"stderr":"Error: cannot read --query-file missing.txt: boom\n"},"query_file":"missing.txt","query":null,"read_ok":false,"err_detail":"boom"}
-{"func":"read","out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file empty.txt is empty\n"},"query_file":"empty.txt","query":"","read_ok":true,"file_content":""}
-{"func":"read","out":{"action":"set","code":null,"query":"ok","stderr":null},"query_file":"q2.txt","query":"","read_ok":true,"file_content":"ok"}
-{"func":"is_empty","out":true,"value":"   "}
-{"func":"is_empty","out":false,"value":"x"}
+{"func":"read","out":{"action":"noop","code":null,"query":null,"stderr":null},"out":{"action":"noop","code":null,"query":null,"stderr":null},"query_file":null,"query":null}
+{"func":"read","out":{"action":"noop","code":null,"query":"existing","stderr":null},"out":{"action":"noop","code":null,"query":"existing","stderr":null},"query_file":"","query":"existing"}
+{"func":"read","out":{"action":"exit","code":2,"query":"already set","stderr":"Error: -q/--query and --query-file are mutually exclusive\n"},"out":{"action":"exit","code":2,"query":"already set","stderr":"Error: -q/--query and --query-file are mutually exclusive\n"},"query_file":"q.txt","query":"already set"}
+{"func":"read","out":{"action":"set","code":null,"query":"  hello  ","stderr":null},"out":{"action":"set","code":null,"query":"  hello  ","stderr":null},"query_file":"-","query":"","stdin_content":"  hello  "}
+{"func":"read","out":{"action":"set","code":null,"query":"from stdin\n","stderr":null},"out":{"action":"set","code":null,"query":"from stdin\n","stderr":null},"query_file":"-","query":null,"stdin_content":"from stdin\n"}
+{"func":"read","out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file - is empty\n"},"out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file - is empty\n"},"query_file":"-","query":"","stdin_content":""}
+{"func":"read","out":{"action":"exit","code":2,"query":"   \n\t","stderr":"Error: --query-file - is empty\n"},"out":{"action":"exit","code":2,"query":"   \n\t","stderr":"Error: --query-file - is empty\n"},"query_file":"-","query":"","stdin_content":"   \n\t"}
+{"func":"read","out":{"action":"set","code":null,"query":"  file body  ","stderr":null},"out":{"action":"set","code":null,"query":"  file body  ","stderr":null},"query_file":"q.txt","query":"","read_ok":true,"file_content":"  file body  "}
+{"func":"read","out":{"action":"set","code":null,"query":"BOM body","stderr":null},"out":{"action":"set","code":null,"query":"BOM body","stderr":null},"query_file":"q.txt","query":"","read_ok":true,"file_content":"﻿BOM body"}
+{"func":"read","out":{"action":"exit","code":2,"query":null,"stderr":"Error: cannot read --query-file missing.txt: boom\n"},"out":{"action":"exit","code":2,"query":null,"stderr":"Error: cannot read --query-file missing.txt: boom\n"},"query_file":"missing.txt","query":null,"read_ok":false,"err_detail":"boom"}
+{"func":"read","out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file empty.txt is empty\n"},"out":{"action":"exit","code":2,"query":"","stderr":"Error: --query-file empty.txt is empty\n"},"query_file":"empty.txt","query":"","read_ok":true,"file_content":""}
+{"func":"read","out":{"action":"set","code":null,"query":"ok","stderr":null},"out":{"action":"set","code":null,"query":"ok","stderr":null},"query_file":"q2.txt","query":"","read_ok":true,"file_content":"ok"}
+{"func":"is_empty","out":true,"out":true,"value":"   "}
+{"func":"is_empty","out":false,"out":false,"value":"x"}

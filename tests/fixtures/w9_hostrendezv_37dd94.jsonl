@@ -1,19 +1,19 @@
-{"func":"describe","out":"PID 12345 (127.0.0.1:8443; profiles: alpha, beta)","case":"basic","pid":"12345","role":"gateway","host":"127.0.0.1","port":"8443","profiles":["alpha","beta"]}
-{"func":"describe","out":"PID 99 (no bound port; profiles: unknown)","case":"no_port","pid":"99","role":"serve","host":"localhost","profiles":[]}
-{"func":"describe","out":"PID 7 (127.0.0.1:1234; profiles: unknown)","case":"no_profiles","pid":"7","role":"gateway","host":"","port":"1234"}
-{"func":"describe","out":"PID 4242 (0.0.0.0:9000; profiles: p1)","case":"wildcard_host","pid":"4242","role":"serve","host":"0.0.0.0","port":"9000","profiles":["p1"]}
-{"func":"describe","out":"PID 1 (example.org:1; profiles: solo)","case":"one_profile","pid":"1","role":"desktop-serve","host":"example.org","port":"1","profiles":["solo"]}
-{"func":"dial","out":"127.0.0.1","case":"default_loopback","pid":"123","role":"gateway","host":""}
-{"func":"dial","out":"127.0.0.1","case":"wildcard","pid":"123","role":"gateway","host":"0.0.0.0","port":"10"}
-{"func":"dial","out":"127.0.0.1","case":"ipv6_any","pid":"123","role":"gateway","host":"::","port":"10"}
-{"func":"dial","out":"127.0.0.1","case":"star","pid":"123","role":"gateway","host":"*","port":"10"}
-{"func":"dial","out":"10.0.0.5","case":"explicit","pid":"123","role":"gateway","host":"10.0.0.5","port":"10"}
-{"func":"role","out":"gateway","case":"valid_gateway","role":"gateway"}
-{"func":"role","out":"serve","case":"valid_serve","role":"serve"}
-{"func":"role","out":"desktop-serve","case":"valid_desktop","role":"desktop-serve"}
-{"func":"role","out":null,"case":"invalid","role":"bogus"}
-{"func":"role","out":null,"case":"empty","role":""}
-{"func":"from_json_ok","out":true,"case":"valid","pid":"12","role":"gateway"}
-{"func":"from_json_ok","out":false,"case":"bad_pid","pid":"0","role":"gateway"}
-{"func":"from_json_ok","out":false,"case":"bad_pid_str","pid":"abc","role":"gateway"}
-{"func":"from_json_ok","out":false,"case":"bad_role","pid":"12","role":"nope"}
+{"func":"describe","out":"PID 12345 (127.0.0.1:8443; profiles: alpha, beta)","out":"PID 12345 (127.0.0.1:8443; profiles: alpha, beta)","case":"basic","pid":"12345","role":"gateway","host":"127.0.0.1","port":"8443","profiles":["alpha","beta"]}
+{"func":"describe","out":"PID 99 (no bound port; profiles: unknown)","out":"PID 99 (no bound port; profiles: unknown)","case":"no_port","pid":"99","role":"serve","host":"localhost","profiles":[]}
+{"func":"describe","out":"PID 7 (127.0.0.1:1234; profiles: unknown)","out":"PID 7 (127.0.0.1:1234; profiles: unknown)","case":"no_profiles","pid":"7","role":"gateway","host":"","port":"1234"}
+{"func":"describe","out":"PID 4242 (0.0.0.0:9000; profiles: p1)","out":"PID 4242 (0.0.0.0:9000; profiles: p1)","case":"wildcard_host","pid":"4242","role":"serve","host":"0.0.0.0","port":"9000","profiles":["p1"]}
+{"func":"describe","out":"PID 1 (example.org:1; profiles: solo)","out":"PID 1 (example.org:1; profiles: solo)","case":"one_profile","pid":"1","role":"desktop-serve","host":"example.org","port":"1","profiles":["solo"]}
+{"func":"dial","out":"127.0.0.1","out":"127.0.0.1","case":"default_loopback","pid":"123","role":"gateway","host":""}
+{"func":"dial","out":"127.0.0.1","out":"127.0.0.1","case":"wildcard","pid":"123","role":"gateway","host":"0.0.0.0","port":"10"}
+{"func":"dial","out":"127.0.0.1","out":"127.0.0.1","case":"ipv6_any","pid":"123","role":"gateway","host":"::","port":"10"}
+{"func":"dial","out":"127.0.0.1","out":"127.0.0.1","case":"star","pid":"123","role":"gateway","host":"*","port":"10"}
+{"func":"dial","out":"10.0.0.5","out":"10.0.0.5","case":"explicit","pid":"123","role":"gateway","host":"10.0.0.5","port":"10"}
+{"func":"role","out":"gateway","out":"gateway","case":"valid_gateway","role":"gateway"}
+{"func":"role","out":"serve","out":"serve","case":"valid_serve","role":"serve"}
+{"func":"role","out":"desktop-serve","out":"desktop-serve","case":"valid_desktop","role":"desktop-serve"}
+{"func":"role","out":null,"out":null,"case":"invalid","role":"bogus"}
+{"func":"role","out":null,"out":null,"case":"empty","role":""}
+{"func":"from_json_ok","out":true,"out":true,"case":"valid","pid":"12","role":"gateway"}
+{"func":"from_json_ok","out":false,"out":false,"case":"bad_pid","pid":"0","role":"gateway"}
+{"func":"from_json_ok","out":false,"out":false,"case":"bad_pid_str","pid":"abc","role":"gateway"}
+{"func":"from_json_ok","out":false,"out":false,"case":"bad_role","pid":"12","role":"nope"}

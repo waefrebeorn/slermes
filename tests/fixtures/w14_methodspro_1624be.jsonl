@@ -1,24 +1,24 @@
-{"func":"message_row_id","out":42,"case":"row id from _row_id","msg":{"_row_id":42}}
-{"func":"message_row_id","out":7,"case":"row id from row_id","msg":{"row_id":7}}
-{"func":"message_row_id","out":9,"case":"_row_id wins","msg":{"_row_id":9,"row_id":3}}
-{"func":"message_row_id","out":123,"case":"numeric string","msg":{"row_id":"123"}}
-{"func":"message_row_id","out":12,"case":"float truncates","msg":{"row_id":12.9}}
-{"func":"message_row_id","out":null,"case":"bad string","msg":{"row_id":"abc"}}
-{"func":"message_row_id","out":null,"case":"null both","msg":{"_row_id":null,"row_id":null}}
-{"func":"message_row_id","out":1,"case":"bool true","msg":{"row_id":true}}
-{"func":"message_row_id","out":null,"case":"not a dict","msg":[]}
-{"func":"row_ids_of","out":[3,5,9],"case":"sorted unique ids","messages":[{"_row_id":5},{"row_id":3},{"_row_id":5},{"row_id":"9"},{"row_id":"bad"}]}
-{"func":"row_ids_of","out":[],"case":"empty","messages":[]}
-{"func":"row_ids_of","out":[1,2],"case":"empty dict entries","messages":[{},{"row_id":1},{"_row_id":2}]}
-{"func":"pdf_page_range","out":{"first":1,"last":20,"err":null},"case":"defaults","params":{},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":2,"last":4,"err":null},"case":"explicit range","params":{"first_page":2,"last_page":4},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":1,"last":20,"err":null},"case":"first zero","params":{"first_page":0},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page must be >= 1"}},"case":"negative","params":{"first_page":-3},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page/last_page must be integers"}},"case":"bad int string","params":{"first_page":"x"},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"last_page must be >= first_page"}},"case":"last before first","params":{"first_page":5,"last_page":2},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 20 pages per attach call"}},"case":"over cap","params":{"first_page":1,"last_page":30},"max_pages":20}
-{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 5 pages per attach call"}},"case":"custom cap","params":{"first_page":1,"last_page":6},"max_pages":5}
-{"func":"pdf_page_range","out":{"first":2,"last":4,"err":null},"case":"string ints","params":{"first_page":"2","last_page":"4"},"max_pages":20}
-{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: http://localhost:8000\nCurrent working directory: /home/u\nRULE1\nRULE2","case":"basic","url":" http://localhost:8000 ","cwd":"/home/u","context":"","has_history":false,"note":"NOTE","rules":["RULE1","RULE2"]}
-{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)\nPreview console:\nline1\nline2\nHISTORY NOTE\nA\nB","case":"with context and history","url":"u","cwd":"","context":"line1\nline2","has_history":true,"note":"HISTORY NOTE","rules":["A","","B"]}
-{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)","case":"unknown cwd","url":"u","cwd":"","context":"","has_history":false,"note":"NOTE","rules":[]}
+{"func":"message_row_id","out":42,"out":42,"case":"row id from _row_id","msg":{"_row_id":42}}
+{"func":"message_row_id","out":7,"out":7,"case":"row id from row_id","msg":{"row_id":7}}
+{"func":"message_row_id","out":9,"out":9,"case":"_row_id wins","msg":{"_row_id":9,"row_id":3}}
+{"func":"message_row_id","out":123,"out":123,"case":"numeric string","msg":{"row_id":"123"}}
+{"func":"message_row_id","out":12,"out":12,"case":"float truncates","msg":{"row_id":12.9}}
+{"func":"message_row_id","out":null,"out":null,"case":"bad string","msg":{"row_id":"abc"}}
+{"func":"message_row_id","out":null,"out":null,"case":"null both","msg":{"_row_id":null,"row_id":null}}
+{"func":"message_row_id","out":1,"out":1,"case":"bool true","msg":{"row_id":true}}
+{"func":"message_row_id","out":null,"out":null,"case":"not a dict","msg":[]}
+{"func":"row_ids_of","out":[3,5,9],"out":[3,5,9],"case":"sorted unique ids","messages":[{"_row_id":5},{"row_id":3},{"_row_id":5},{"row_id":"9"},{"row_id":"bad"}]}
+{"func":"row_ids_of","out":[],"out":[],"case":"empty","messages":[]}
+{"func":"row_ids_of","out":[1,2],"out":[1,2],"case":"empty dict entries","messages":[{},{"row_id":1},{"_row_id":2}]}
+{"func":"pdf_page_range","out":{"first":1,"last":20,"err":null},"out":{"first":1,"last":20,"err":null},"case":"defaults","params":{},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":2,"last":4,"err":null},"out":{"first":2,"last":4,"err":null},"case":"explicit range","params":{"first_page":2,"last_page":4},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":1,"last":20,"err":null},"out":{"first":1,"last":20,"err":null},"case":"first zero","params":{"first_page":0},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page must be >= 1"}},"out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page must be >= 1"}},"case":"negative","params":{"first_page":-3},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page/last_page must be integers"}},"out":{"first":null,"last":null,"err":{"code":4015,"error":"first_page/last_page must be integers"}},"case":"bad int string","params":{"first_page":"x"},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4015,"error":"last_page must be >= first_page"}},"out":{"first":null,"last":null,"err":{"code":4015,"error":"last_page must be >= first_page"}},"case":"last before first","params":{"first_page":5,"last_page":2},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 20 pages per attach call"}},"out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 20 pages per attach call"}},"case":"over cap","params":{"first_page":1,"last_page":30},"max_pages":20}
+{"func":"pdf_page_range","out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 5 pages per attach call"}},"out":{"first":null,"last":null,"err":{"code":4019,"error":"page range exceeds cap of 5 pages per attach call"}},"case":"custom cap","params":{"first_page":1,"last_page":6},"max_pages":5}
+{"func":"pdf_page_range","out":{"first":2,"last":4,"err":null},"out":{"first":2,"last":4,"err":null},"case":"string ints","params":{"first_page":"2","last_page":"4"},"max_pages":20}
+{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: http://localhost:8000\nCurrent working directory: /home/u\nRULE1\nRULE2","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: http://localhost:8000\nCurrent working directory: /home/u\nRULE1\nRULE2","case":"basic","url":" http://localhost:8000 ","cwd":"/home/u","context":"","has_history":false,"note":"NOTE","rules":["RULE1","RULE2"]}
+{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)\nPreview console:\nline1\nline2\nHISTORY NOTE\nA\nB","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)\nPreview console:\nline1\nline2\nHISTORY NOTE\nA\nB","case":"with context and history","url":"u","cwd":"","context":"line1\nline2","has_history":true,"note":"HISTORY NOTE","rules":["A","","B"]}
+{"func":"preview_restart_prompt","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)","out":"The desktop preview pane cannot load a local server URL.\nPreview URL: u\nCurrent working directory: (unknown)","case":"unknown cwd","url":"u","cwd":"","context":"","has_history":false,"note":"NOTE","rules":[]}

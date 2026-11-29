@@ -1,46 +1,46 @@
-{"func":"is_ghostty","out":true,"env":{"TERM_PROGRAM":"ghostty"},"case":"term program"}
-{"func":"is_ghostty","out":true,"env":{"TERM":"xterm-ghostty"},"case":"term value"}
-{"func":"is_ghostty","out":true,"env":{"TERM":"XTERM-GHOSTTY"},"case":"term lowercased"}
-{"func":"is_ghostty","out":false,"env":{"TERM_PROGRAM":" Ghostty "},"case":"case sensitive term program"}
-{"func":"is_ghostty","out":false,"env":{},"case":"empty env"}
-{"func":"supports_enter","out":true,"env":{"WT_SESSION":"1"},"case":"wt session"}
-{"func":"supports_enter","out":true,"env":{"TERM_PROGRAM":"iTerm.app"},"case":"iterm"}
-{"func":"supports_enter","out":true,"env":{"TERM_PROGRAM":"vscode"},"case":"vscode"}
-{"func":"supports_enter","out":true,"env":{"TERM":"xterm-kitty"},"case":"kitty term"}
-{"func":"supports_enter","out":true,"env":{"TERM":"tmux-256color"},"case":"tmux term"}
-{"func":"supports_enter","out":true,"env":{"TERM_PROGRAM":"tmux"},"case":"tmux program"}
-{"func":"supports_enter","out":false,"env":{"KITTY_WINDOW_ID":""},"case":"empty kitty id"}
-{"func":"supports_enter","out":false,"env":{},"case":"no allowlist"}
-{"func":"multiline","out":true,"config":{},"case":"default on"}
-{"func":"multiline","out":false,"config":{"display":{"cli_multiline_shortcuts":false}},"case":"explicit off"}
-{"func":"multiline","out":false,"config":{"display":{"cli_multiline_shortcuts":"off"}},"case":"string off"}
-{"func":"multiline","out":true,"config":{"display":{"cli_multiline_shortcuts":"YES"}},"case":"truthy string keeps on"}
-{"func":"multiline","out":true,"config":{"display":{"cli_multiline_shortcuts":null}},"case":"null keeps on"}
-{"func":"multiline","out":true,"config":{"display":{"cli_multiline_shortcuts":0}},"case":"number keeps on"}
-{"func":"backslash_check","out":true,"text":"abc\\","case":"trailing backslash"}
-{"func":"backslash_check","out":true,"text":"abc\\   ","case":"backslash plus spaces"}
-{"func":"backslash_check","out":true,"text":"abc\\\n","case":"backslash before newline"}
-{"func":"backslash_check","out":false,"text":"abc","case":"no backslash"}
-{"func":"backslash_check","out":true,"text":"abc\\\\","case":"double backslash"}
-{"func":"backslash_apply","out":"abc\n","text":"abc\\","case":"replace with newline"}
-{"func":"backslash_apply","out":"abc\n\n","text":"abc\\\n","case":"replace keeps existing newline"}
-{"func":"backslash_apply","out":"abc\n","text":"abc","case":"append newline"}
-{"func":"backslash_apply","out":"hello \\\nworld\n","text":"hello \\\nworld","case":"inline continuation"}
-{"func":"clipboard","out":true,"text":"","case":"empty paste attaches"}
-{"func":"clipboard","out":true,"text":"  \t\n ","case":"whitespace paste attaches"}
-{"func":"clipboard","out":false,"text":"hello","case":"text paste does not attach"}
-{"func":"statusbar","out":true,"config":{},"case":"default top"}
-{"func":"statusbar","out":false,"config":{"statusbar":"hidden"},"case":"hidden string"}
-{"func":"statusbar","out":false,"config":{"statusbar":false},"case":"false bool"}
-{"func":"statusbar","out":false,"config":{"tui_statusbar":"off"},"case":"legacy off"}
-{"func":"statusbar","out":true,"config":{"statusbar":null},"case":"null keeps visible"}
-{"func":"statusbar","out":true,"config":{"statusbar":0},"case":"number keeps visible"}
-{"func":"split_path","out":["",""],"raw":"","case":"empty raw"}
-{"func":"split_path","out":["/tmp/a.txt","extra"],"raw":"/tmp/a.txt extra","case":"path plus rest"}
-{"func":"split_path","out":["/tmp/my","file.txt note"],"raw":"/tmp/my file.txt note","case":"quoted path with space"}
-{"func":"split_path","out":["/a b","rest"],"raw":"/a\\ b rest","case":"escaped space"}
-{"func":"split_path","out":["plain","words"],"raw":"plain words","case":"no path prefix"}
-{"func":"split_path","out":["/tmp/my","file.txt note"],"raw":"/tmp/my file.txt note","case":"unquoted path with spaces uses escaped form"}
-{"func":"split_path","out":["/tmp/my file.txt","note"],"raw":"\"/tmp/my file.txt\" note","case":"double quoted path"}
-{"func":"split_path","out":["/a/b.txt","tail"],"raw":"'/a/b.txt' tail","case":"single quoted path"}
-{"func":"split_path","out":["unclosed path",""],"raw":"\"unclosed path","case":"unclosed quote yields whole remainder"}
+{"func":"is_ghostty","out":true,"out":true,"env":{"TERM_PROGRAM":"ghostty"},"case":"term program"}
+{"func":"is_ghostty","out":true,"out":true,"env":{"TERM":"xterm-ghostty"},"case":"term value"}
+{"func":"is_ghostty","out":true,"out":true,"env":{"TERM":"XTERM-GHOSTTY"},"case":"term lowercased"}
+{"func":"is_ghostty","out":false,"out":false,"env":{"TERM_PROGRAM":" Ghostty "},"case":"case sensitive term program"}
+{"func":"is_ghostty","out":false,"out":false,"env":{},"case":"empty env"}
+{"func":"supports_enter","out":true,"out":true,"env":{"WT_SESSION":"1"},"case":"wt session"}
+{"func":"supports_enter","out":true,"out":true,"env":{"TERM_PROGRAM":"iTerm.app"},"case":"iterm"}
+{"func":"supports_enter","out":true,"out":true,"env":{"TERM_PROGRAM":"vscode"},"case":"vscode"}
+{"func":"supports_enter","out":true,"out":true,"env":{"TERM":"xterm-kitty"},"case":"kitty term"}
+{"func":"supports_enter","out":true,"out":true,"env":{"TERM":"tmux-256color"},"case":"tmux term"}
+{"func":"supports_enter","out":true,"out":true,"env":{"TERM_PROGRAM":"tmux"},"case":"tmux program"}
+{"func":"supports_enter","out":false,"out":false,"env":{"KITTY_WINDOW_ID":""},"case":"empty kitty id"}
+{"func":"supports_enter","out":false,"out":false,"env":{},"case":"no allowlist"}
+{"func":"multiline","out":true,"out":true,"config":{},"case":"default on"}
+{"func":"multiline","out":false,"out":false,"config":{"display":{"cli_multiline_shortcuts":false}},"case":"explicit off"}
+{"func":"multiline","out":false,"out":false,"config":{"display":{"cli_multiline_shortcuts":"off"}},"case":"string off"}
+{"func":"multiline","out":true,"out":true,"config":{"display":{"cli_multiline_shortcuts":"YES"}},"case":"truthy string keeps on"}
+{"func":"multiline","out":true,"out":true,"config":{"display":{"cli_multiline_shortcuts":null}},"case":"null keeps on"}
+{"func":"multiline","out":true,"out":true,"config":{"display":{"cli_multiline_shortcuts":0}},"case":"number keeps on"}
+{"func":"backslash_check","out":true,"out":true,"text":"abc\\","case":"trailing backslash"}
+{"func":"backslash_check","out":true,"out":true,"text":"abc\\   ","case":"backslash plus spaces"}
+{"func":"backslash_check","out":true,"out":true,"text":"abc\\\n","case":"backslash before newline"}
+{"func":"backslash_check","out":false,"out":false,"text":"abc","case":"no backslash"}
+{"func":"backslash_check","out":true,"out":true,"text":"abc\\\\","case":"double backslash"}
+{"func":"backslash_apply","out":"abc\n","out":"abc\n","text":"abc\\","case":"replace with newline"}
+{"func":"backslash_apply","out":"abc\n\n","out":"abc\n\n","text":"abc\\\n","case":"replace keeps existing newline"}
+{"func":"backslash_apply","out":"abc\n","out":"abc\n","text":"abc","case":"append newline"}
+{"func":"backslash_apply","out":"hello \\\nworld\n","out":"hello \\\nworld\n","text":"hello \\\nworld","case":"inline continuation"}
+{"func":"clipboard","out":true,"out":true,"text":"","case":"empty paste attaches"}
+{"func":"clipboard","out":true,"out":true,"text":"  \t\n ","case":"whitespace paste attaches"}
+{"func":"clipboard","out":false,"out":false,"text":"hello","case":"text paste does not attach"}
+{"func":"statusbar","out":true,"out":true,"config":{},"case":"default top"}
+{"func":"statusbar","out":false,"out":false,"config":{"statusbar":"hidden"},"case":"hidden string"}
+{"func":"statusbar","out":false,"out":false,"config":{"statusbar":false},"case":"false bool"}
+{"func":"statusbar","out":false,"out":false,"config":{"tui_statusbar":"off"},"case":"legacy off"}
+{"func":"statusbar","out":true,"out":true,"config":{"statusbar":null},"case":"null keeps visible"}
+{"func":"statusbar","out":true,"out":true,"config":{"statusbar":0},"case":"number keeps visible"}
+{"func":"split_path","out":["",""],"out":["",""],"raw":"","case":"empty raw"}
+{"func":"split_path","out":["/tmp/a.txt","extra"],"out":["/tmp/a.txt","extra"],"raw":"/tmp/a.txt extra","case":"path plus rest"}
+{"func":"split_path","out":["/tmp/my","file.txt note"],"out":["/tmp/my","file.txt note"],"raw":"/tmp/my file.txt note","case":"quoted path with space"}
+{"func":"split_path","out":["/a b","rest"],"out":["/a b","rest"],"raw":"/a\\ b rest","case":"escaped space"}
+{"func":"split_path","out":["plain","words"],"out":["plain","words"],"raw":"plain words","case":"no path prefix"}
+{"func":"split_path","out":["/tmp/my","file.txt note"],"out":["/tmp/my","file.txt note"],"raw":"/tmp/my file.txt note","case":"unquoted path with spaces uses escaped form"}
+{"func":"split_path","out":["/tmp/my file.txt","note"],"out":["/tmp/my file.txt","note"],"raw":"\"/tmp/my file.txt\" note","case":"double quoted path"}
+{"func":"split_path","out":["/a/b.txt","tail"],"out":["/a/b.txt","tail"],"raw":"'/a/b.txt' tail","case":"single quoted path"}
+{"func":"split_path","out":["unclosed path",""],"out":["unclosed path",""],"raw":"\"unclosed path","case":"unclosed quote yields whole remainder"}

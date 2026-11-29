@@ -1,22 +1,22 @@
-{"func":"env_ref_name","out":"MY_KEY","ref":"  env:MY_KEY  "}
-{"func":"env_ref_name","out":"","ref":"env:"}
-{"func":"env_ref_name","out":"plain name","ref":"plain name"}
-{"func":"safe_numeric","out":3,"value":"3","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":7,"value":"2.9","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":2,"value":2.8999999999999999,"default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":7,"value":"x","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":1,"value":"0","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":3.7000000000000002,"value":"3.7","default":1,"coerce":"float","minimum":0.5}
-{"func":"parse_boolish","out":false,"value":" off ","default":true}
-{"func":"parse_boolish","out":true,"value":2,"default":true}
-{"func":"parse_boolish","out":true,"value":"maybe","default":true}
-{"func":"parse_boolish","out":false,"value":null,"default":false}
-{"func":"mcp_server_enabled","out":false,"cfg":{"enabled":"no"}}
-{"func":"mcp_server_enabled","out":false,"cfg":{"enabled":true,"disabled":true}}
-{"func":"mcp_server_enabled","out":true,"cfg":{}}
-{"func":"get_lifecycle_seconds","out":9,"cfg":{"lifecycle":{"idle_timeout_seconds":9}},"key":"idle_timeout_seconds"}
-{"func":"get_lifecycle_seconds","out":null,"cfg":{"idle_timeout_seconds":0},"key":"idle_timeout_seconds"}
-{"func":"get_lifecycle_seconds","out":null,"cfg":{"idle_timeout_seconds":"bad"},"key":"idle_timeout_seconds"}
-{"func":"prepend_path","out":{"PATH":"/x;/a:/b"},"env":{"PATH":"/a:/b"},"directory":"/x"}
-{"func":"prepend_path","out":{"PATH":"/x"},"env":{"PATH":"/x"},"directory":"/x"}
-{"func":"prepend_path","out":{"PATH":"/usr/bin"},"env":{},"directory":"/usr/bin"}
+{"func":"env_ref_name","out":"MY_KEY","out":"MY_KEY","ref":"  env:MY_KEY  "}
+{"func":"env_ref_name","out":"","out":"","ref":"env:"}
+{"func":"env_ref_name","out":"plain name","out":"plain name","ref":"plain name"}
+{"func":"safe_numeric","out":3,"out":3,"value":"3","default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":7,"out":7,"value":"2.9","default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":2,"out":2,"value":2.8999999999999999,"default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":7,"out":7,"value":"x","default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":1,"out":1,"value":"0","default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":3.7000000000000002,"out":3.7000000000000002,"value":"3.7","default":1,"coerce":"float","minimum":0.5}
+{"func":"parse_boolish","out":false,"out":false,"value":" off ","default":true}
+{"func":"parse_boolish","out":true,"out":true,"value":2,"default":true}
+{"func":"parse_boolish","out":true,"out":true,"value":"maybe","default":true}
+{"func":"parse_boolish","out":false,"out":false,"value":null,"default":false}
+{"func":"mcp_server_enabled","out":false,"out":false,"cfg":{"enabled":"no"}}
+{"func":"mcp_server_enabled","out":false,"out":false,"cfg":{"enabled":true,"disabled":true}}
+{"func":"mcp_server_enabled","out":true,"out":true,"cfg":{}}
+{"func":"get_lifecycle_seconds","out":9,"out":9,"cfg":{"lifecycle":{"idle_timeout_seconds":9}},"key":"idle_timeout_seconds"}
+{"func":"get_lifecycle_seconds","out":null,"out":null,"cfg":{"idle_timeout_seconds":0},"key":"idle_timeout_seconds"}
+{"func":"get_lifecycle_seconds","out":null,"out":null,"cfg":{"idle_timeout_seconds":"bad"},"key":"idle_timeout_seconds"}
+{"func":"prepend_path","out":{"PATH":"/x;/a:/b"},"out":{"PATH":"/x;/a:/b"},"env":{"PATH":"/a:/b"},"directory":"/x"}
+{"func":"prepend_path","out":{"PATH":"/x"},"out":{"PATH":"/x"},"env":{"PATH":"/x"},"directory":"/x"}
+{"func":"prepend_path","out":{"PATH":"/usr/bin"},"out":{"PATH":"/usr/bin"},"env":{},"directory":"/usr/bin"}

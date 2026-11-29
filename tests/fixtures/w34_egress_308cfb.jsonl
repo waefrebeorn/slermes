@@ -1,67 +1,67 @@
-{"func":"is_egress_decline","out":true,"case":"code-decline","result":{"success":false,"code":"egress_declined"}}
-{"func":"is_egress_decline","out":false,"case":"success-wins","result":{"success":true,"code":"egress_declined"}}
-{"func":"is_egress_decline","out":false,"case":"ambiguous-is-transport","result":{"success":false,"ambiguous":true,"code":"egress_declined"}}
-{"func":"is_egress_decline","out":true,"case":"uniform-text","result":{"success":false,"error":"Telegram egress declined: target is not an approved destination for this connection"}}
-{"func":"is_egress_decline","out":true,"case":"text-uppercased","result":{"success":false,"error":"DISCORD EGRESS DECLINED: nope"}}
-{"func":"is_egress_decline","out":false,"case":"ordinary-failure","result":{"success":false,"error":"connection reset by peer"}}
-{"func":"is_egress_decline","out":false,"case":"not-a-dict","result":"egress declined: x"}
-{"func":"is_egress_decline","out":true,"case":"success-zero-is-falsey","result":{"success":0,"error":"egress declined: x"}}
-{"func":"is_egress_decline","out":false,"case":"code-zero-not-code","result":{"success":false,"code":0,"error":"connection reset"}}
-{"func":"is_egress_decline","out":true,"case":"code-mismatch-falls-to-text","result":{"success":false,"code":"other_code","error":"slack egress declined: blocked"}}
-{"func":"is_egress_decline","out":false,"case":"empty-object","result":{}}
-{"func":"is_egress_decline","out":false,"case":"padded-code-is-not-the-code","result":{"success":false,"code":" egress_declined","error":"no marker here"}}
-{"func":"declined_send","out":true,"case":"raw-structured-decline","result":{"raw_response":{"success":false,"code":"egress_declined"}}}
-{"func":"declined_send","out":false,"case":"raw-success","result":{"raw_response":{"success":true}}}
-{"func":"declined_send","out":true,"case":"raw-null-text-decline","result":{"raw_response":null,"error":"Telegram egress declined: no"}}
-{"func":"declined_send","out":false,"case":"ack-lost-is-transport","result":{"error":"ack lost while awaiting write"}}
-{"func":"declined_send","out":true,"case":"text-decline-no-raw","result":{"error":"Egress Declined: no"}}
-{"func":"declined_send","out":false,"case":"empty-projection","result":{}}
-{"func":"declined_send","out":true,"case":"raw-not-dict-uses-error","result":{"raw_response":"opaque","error":"telegram egress declined: nope"}}
-{"func":"decline_error","out":"Telegram egress declined: target is not an approved destination for this connection","case":"verbatim","result":{"success":false,"error":"Telegram egress declined: target is not an approved destination for this connection"}}
-{"func":"decline_error","out":"relay egress declined","case":"no-error-key","result":{"success":false}}
-{"func":"decline_error","out":"relay egress declined","case":"empty-error-is-default","result":{"error":""}}
-{"func":"decline_error","out":"relay egress declined","case":"not-a-dict","result":42}
-{"func":"decline_log_line","out":"relay react DECLINED for -100200300: discord egress declined: no","case":"react-string-chat","op":"react","chat_id":"-100200300","result":{"error":"discord egress declined: no"}}
-{"func":"decline_log_line","out":"relay typing DECLINED for 456: slack egress declined: no","case":"typing-int-chat","op":"typing","chat_id":456,"result":{"success":false,"error":"slack egress declined: no"}}
-{"func":"is_missing_gateway_relay","out":true,"case":"exact-module","module_not_found":true,"name":"gateway.relay.egress"}
-{"func":"is_missing_gateway_relay","out":true,"case":"package-prefix","module_not_found":true,"name":"gateway.relay"}
-{"func":"is_missing_gateway_relay","out":false,"case":"nested-dependency-is-fault","module_not_found":true,"name":"gateway.relay.dependency"}
-{"func":"is_missing_gateway_relay","out":false,"case":"plain-importerror-is-fault","module_not_found":false,"name":"gateway.relay.egress"}
-{"func":"is_missing_gateway_relay","out":false,"case":"no-name-is-fault","module_not_found":true,"name":null}
-{"func":"has_live_native_adapter","out":"false","case":"no-runner","platform":"discord"}
-{"func":"has_live_native_adapter","out":"true","case":"adapter-no-config-entry","platform":"discord","runner_present":true,"adapter_present":true,"native_config":null}
-{"func":"has_live_native_adapter","out":"false","case":"adapter-disabled","platform":"discord","runner_present":true,"adapter_present":true,"native_config":{"enabled":false}}
-{"func":"has_live_native_adapter","out":"true","case":"adapter-enabled","platform":"discord","runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
-{"func":"has_live_native_adapter","out":"false","case":"no-adapter","platform":"discord","runner_present":true,"adapter_present":false}
-{"func":"has_live_native_adapter","out":"unknown","case":"config-fault","platform":"discord","runner_present":true,"adapter_present":true,"config_error":true}
-{"func":"relay_routed_platform","out":"true","case":"generic-plane","platform":"relay","route_unknown":true}
-{"func":"relay_routed_platform","out":"false","case":"empty-name","platform":"   "}
-{"func":"relay_routed_platform","out":"true","case":"fronted-no-native","platform":" Discord ","fronted":["discord","slack"]}
-{"func":"relay_routed_platform","out":"false","case":"fronted-native-enabled","platform":"discord","fronted":["discord"],"runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
-{"func":"relay_routed_platform","out":"false","case":"not-fronted","platform":"telegram","fronted":["discord"]}
-{"func":"relay_routed_platform","out":"unknown","case":"fronted-config-fault","platform":"discord","fronted":["discord"],"runner_present":true,"adapter_present":true,"config_error":true}
-{"func":"session_ids","out":["789","789:9"],"case":"threaded-origin","platform":"discord","entries":[{"id":"789:9","thread_id":"9"}]}
-{"func":"session_ids","out":["!room:server.org"],"case":"matrix-id-never-split","platform":"matrix","entries":[{"id":"!room:server.org"}]}
-{"func":"session_ids","out":["789:9"],"case":"thread-suffix-mismatch","platform":"discord","entries":[{"id":"789:9","thread_id":"8"}]}
-{"func":"session_ids","out":["-100","-100:4","12345"],"case":"mixed-shapes","platform":"telegram","entries":[{"id":12345},{"id":"","thread_id":"1"},{"id":"-100:4","thread_id":4},"junk",{"thread_id":"5"}]}
-{"func":"attested_relay_targets","out":["1","2","3","3:33"],"case":"three-provenances","platform":"discord","sources":{"discord":{"home":"1","directory":[{"id":"2"},{"id":""},{"nope":1}],"sessions":[{"id":"3:33","thread_id":"33"}]}}}
-{"func":"attested_relay_targets","out":["1","2","home"],"case":"relay-plane-union","platform":"relay","fronted":["discord","slack"],"sources":{"relay":{"home":"home"},"discord":{"home":"1"},"slack":{"directory":[{"id":"2"}]}}}
-{"func":"attested_relay_targets","out":"unknown","case":"relay-plane-fault","platform":"relay","route_unknown":true,"sources":{}}
-{"func":"is_unresolved_handle","out":true,"case":"telegram-handle-no-credential","platform":"telegram","target":"@public_channel"}
-{"func":"is_unresolved_handle","out":false,"case":"telegram-handle-native-credential","platform":"telegram","target":"@public_channel","native_credential":true}
-{"func":"is_unresolved_handle","out":false,"case":"telegram-numeric-id","platform":"telegram","target":"123456"}
-{"func":"is_unresolved_handle","out":false,"case":"discord-handle-not-exempt","platform":"discord","target":"@public_channel"}
-{"func":"is_unresolved_handle","out":true,"case":"explicit-token-absent","platform":"telegram","target":"@chan","native_token_present":true,"native_token":null}
-{"func":"is_unresolved_handle","out":false,"case":"explicit-token-present","platform":"telegram","target":"@chan","native_token_present":true,"native_token":"bot-token"}
-{"func":"authorize_relay_target","out":null,"case":"native-platform-passes","platform":"discord","chat_id":"123","fronted":["discord"],"runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
-{"func":"authorize_relay_target","out":null,"case":"attested-parent","platform":"discord","chat_id":"123","fronted":["discord"],"sources":{"discord":{"home":"123"}}}
-{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'discord:999': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"unattested-chat","platform":"discord","chat_id":"999","fronted":["discord"],"sources":{"discord":{"home":"123"}},"native_token_present":false}
-{"func":"authorize_relay_target","out":"Refusing to send to relay target 'discord:-100A:9': the parent chat is attested but this gateway has no record of the thread, and on this platform the thread IS the delivery destination.","case":"thread-unattested","platform":"discord","chat_id":"-100A","thread_id":"9","fronted":["discord"],"sources":{"discord":{"home":"-100A"}}}
-{"func":"authorize_relay_target","out":null,"case":"thread-bound","platform":"discord","chat_id":"-100A","thread_id":"7","fronted":["discord"],"sources":{"discord":{"sessions":[{"id":"-100A:7","thread_id":"7"}]}}}
-{"func":"authorize_relay_target","out":null,"case":"thread-equals-parent","platform":"discord","chat_id":"-100A","thread_id":"-100A","fronted":["discord"],"sources":{"discord":{"home":"-100A"}}}
-{"func":"authorize_relay_target","out":null,"case":"telegram-handle-deferred","platform":"telegram","chat_id":"@public_channel","fronted":["telegram"],"native_token_present":false}
-{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'telegram:@public_channel': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"telegram-handle-native-token","platform":"telegram","chat_id":"@public_channel","fronted":["telegram"],"native_token_present":true,"native_token":"bot-token"}
-{"func":"authorize_relay_target","out":"Refusing to send to 'discord': relay routing could not be determined, so this destination could not be verified.","case":"routing-unknown","platform":"discord","chat_id":"123","route_unknown":true}
-{"func":"authorize_relay_target","out":null,"case":"empty-chat","platform":"discord","chat_id":"   ","fronted":["discord"],"sources":{"discord":{"home":"123"}}}
-{"func":"authorize_relay_target","out":null,"case":"relay-plane-union-attests","platform":"relay","chat_id":"555","fronted":["discord"],"sources":{"discord":{"directory":[{"id":"555"}]}}}
-{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'relay:555': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"relay-plane-union-refuses","platform":"relay","chat_id":"555","fronted":["discord"],"sources":{"discord":{"home":"999"}}}
+{"func":"is_egress_decline","out":true,"out":true,"case":"code-decline","result":{"success":false,"code":"egress_declined"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"success-wins","result":{"success":true,"code":"egress_declined"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"ambiguous-is-transport","result":{"success":false,"ambiguous":true,"code":"egress_declined"}}
+{"func":"is_egress_decline","out":true,"out":true,"case":"uniform-text","result":{"success":false,"error":"Telegram egress declined: target is not an approved destination for this connection"}}
+{"func":"is_egress_decline","out":true,"out":true,"case":"text-uppercased","result":{"success":false,"error":"DISCORD EGRESS DECLINED: nope"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"ordinary-failure","result":{"success":false,"error":"connection reset by peer"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"not-a-dict","result":"egress declined: x"}
+{"func":"is_egress_decline","out":true,"out":true,"case":"success-zero-is-falsey","result":{"success":0,"error":"egress declined: x"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"code-zero-not-code","result":{"success":false,"code":0,"error":"connection reset"}}
+{"func":"is_egress_decline","out":true,"out":true,"case":"code-mismatch-falls-to-text","result":{"success":false,"code":"other_code","error":"slack egress declined: blocked"}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"empty-object","result":{}}
+{"func":"is_egress_decline","out":false,"out":false,"case":"padded-code-is-not-the-code","result":{"success":false,"code":" egress_declined","error":"no marker here"}}
+{"func":"declined_send","out":true,"out":true,"case":"raw-structured-decline","result":{"raw_response":{"success":false,"code":"egress_declined"}}}
+{"func":"declined_send","out":false,"out":false,"case":"raw-success","result":{"raw_response":{"success":true}}}
+{"func":"declined_send","out":true,"out":true,"case":"raw-null-text-decline","result":{"raw_response":null,"error":"Telegram egress declined: no"}}
+{"func":"declined_send","out":false,"out":false,"case":"ack-lost-is-transport","result":{"error":"ack lost while awaiting write"}}
+{"func":"declined_send","out":true,"out":true,"case":"text-decline-no-raw","result":{"error":"Egress Declined: no"}}
+{"func":"declined_send","out":false,"out":false,"case":"empty-projection","result":{}}
+{"func":"declined_send","out":true,"out":true,"case":"raw-not-dict-uses-error","result":{"raw_response":"opaque","error":"telegram egress declined: nope"}}
+{"func":"decline_error","out":"Telegram egress declined: target is not an approved destination for this connection","out":"Telegram egress declined: target is not an approved destination for this connection","case":"verbatim","result":{"success":false,"error":"Telegram egress declined: target is not an approved destination for this connection"}}
+{"func":"decline_error","out":"relay egress declined","out":"relay egress declined","case":"no-error-key","result":{"success":false}}
+{"func":"decline_error","out":"relay egress declined","out":"relay egress declined","case":"empty-error-is-default","result":{"error":""}}
+{"func":"decline_error","out":"relay egress declined","out":"relay egress declined","case":"not-a-dict","result":42}
+{"func":"decline_log_line","out":"relay react DECLINED for -100200300: discord egress declined: no","out":"relay react DECLINED for -100200300: discord egress declined: no","case":"react-string-chat","op":"react","chat_id":"-100200300","result":{"error":"discord egress declined: no"}}
+{"func":"decline_log_line","out":"relay typing DECLINED for 456: slack egress declined: no","out":"relay typing DECLINED for 456: slack egress declined: no","case":"typing-int-chat","op":"typing","chat_id":456,"result":{"success":false,"error":"slack egress declined: no"}}
+{"func":"is_missing_gateway_relay","out":true,"out":true,"case":"exact-module","module_not_found":true,"name":"gateway.relay.egress"}
+{"func":"is_missing_gateway_relay","out":true,"out":true,"case":"package-prefix","module_not_found":true,"name":"gateway.relay"}
+{"func":"is_missing_gateway_relay","out":false,"out":false,"case":"nested-dependency-is-fault","module_not_found":true,"name":"gateway.relay.dependency"}
+{"func":"is_missing_gateway_relay","out":false,"out":false,"case":"plain-importerror-is-fault","module_not_found":false,"name":"gateway.relay.egress"}
+{"func":"is_missing_gateway_relay","out":false,"out":false,"case":"no-name-is-fault","module_not_found":true,"name":null}
+{"func":"has_live_native_adapter","out":"false","out":"false","case":"no-runner","platform":"discord"}
+{"func":"has_live_native_adapter","out":"true","out":"true","case":"adapter-no-config-entry","platform":"discord","runner_present":true,"adapter_present":true,"native_config":null}
+{"func":"has_live_native_adapter","out":"false","out":"false","case":"adapter-disabled","platform":"discord","runner_present":true,"adapter_present":true,"native_config":{"enabled":false}}
+{"func":"has_live_native_adapter","out":"true","out":"true","case":"adapter-enabled","platform":"discord","runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
+{"func":"has_live_native_adapter","out":"false","out":"false","case":"no-adapter","platform":"discord","runner_present":true,"adapter_present":false}
+{"func":"has_live_native_adapter","out":"unknown","out":"unknown","case":"config-fault","platform":"discord","runner_present":true,"adapter_present":true,"config_error":true}
+{"func":"relay_routed_platform","out":"true","out":"true","case":"generic-plane","platform":"relay","route_unknown":true}
+{"func":"relay_routed_platform","out":"false","out":"false","case":"empty-name","platform":"   "}
+{"func":"relay_routed_platform","out":"true","out":"true","case":"fronted-no-native","platform":" Discord ","fronted":["discord","slack"]}
+{"func":"relay_routed_platform","out":"false","out":"false","case":"fronted-native-enabled","platform":"discord","fronted":["discord"],"runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
+{"func":"relay_routed_platform","out":"false","out":"false","case":"not-fronted","platform":"telegram","fronted":["discord"]}
+{"func":"relay_routed_platform","out":"unknown","out":"unknown","case":"fronted-config-fault","platform":"discord","fronted":["discord"],"runner_present":true,"adapter_present":true,"config_error":true}
+{"func":"session_ids","out":["789","789:9"],"out":["789","789:9"],"case":"threaded-origin","platform":"discord","entries":[{"id":"789:9","thread_id":"9"}]}
+{"func":"session_ids","out":["!room:server.org"],"out":["!room:server.org"],"case":"matrix-id-never-split","platform":"matrix","entries":[{"id":"!room:server.org"}]}
+{"func":"session_ids","out":["789:9"],"out":["789:9"],"case":"thread-suffix-mismatch","platform":"discord","entries":[{"id":"789:9","thread_id":"8"}]}
+{"func":"session_ids","out":["-100","-100:4","12345"],"out":["-100","-100:4","12345"],"case":"mixed-shapes","platform":"telegram","entries":[{"id":12345},{"id":"","thread_id":"1"},{"id":"-100:4","thread_id":4},"junk",{"thread_id":"5"}]}
+{"func":"attested_relay_targets","out":["1","2","3","3:33"],"out":["1","2","3","3:33"],"case":"three-provenances","platform":"discord","sources":{"discord":{"home":"1","directory":[{"id":"2"},{"id":""},{"nope":1}],"sessions":[{"id":"3:33","thread_id":"33"}]}}}
+{"func":"attested_relay_targets","out":["1","2","home"],"out":["1","2","home"],"case":"relay-plane-union","platform":"relay","fronted":["discord","slack"],"sources":{"relay":{"home":"home"},"discord":{"home":"1"},"slack":{"directory":[{"id":"2"}]}}}
+{"func":"attested_relay_targets","out":"unknown","out":"unknown","case":"relay-plane-fault","platform":"relay","route_unknown":true,"sources":{}}
+{"func":"is_unresolved_handle","out":true,"out":true,"case":"telegram-handle-no-credential","platform":"telegram","target":"@public_channel"}
+{"func":"is_unresolved_handle","out":false,"out":false,"case":"telegram-handle-native-credential","platform":"telegram","target":"@public_channel","native_credential":true}
+{"func":"is_unresolved_handle","out":false,"out":false,"case":"telegram-numeric-id","platform":"telegram","target":"123456"}
+{"func":"is_unresolved_handle","out":false,"out":false,"case":"discord-handle-not-exempt","platform":"discord","target":"@public_channel"}
+{"func":"is_unresolved_handle","out":true,"out":true,"case":"explicit-token-absent","platform":"telegram","target":"@chan","native_token_present":true,"native_token":null}
+{"func":"is_unresolved_handle","out":false,"out":false,"case":"explicit-token-present","platform":"telegram","target":"@chan","native_token_present":true,"native_token":"bot-token"}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"native-platform-passes","platform":"discord","chat_id":"123","fronted":["discord"],"runner_present":true,"adapter_present":true,"native_config":{"enabled":true}}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"attested-parent","platform":"discord","chat_id":"123","fronted":["discord"],"sources":{"discord":{"home":"123"}}}
+{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'discord:999': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","out":"Refusing to send to unattested relay target 'discord:999': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"unattested-chat","platform":"discord","chat_id":"999","fronted":["discord"],"sources":{"discord":{"home":"123"}},"native_token_present":false}
+{"func":"authorize_relay_target","out":"Refusing to send to relay target 'discord:-100A:9': the parent chat is attested but this gateway has no record of the thread, and on this platform the thread IS the delivery destination.","out":"Refusing to send to relay target 'discord:-100A:9': the parent chat is attested but this gateway has no record of the thread, and on this platform the thread IS the delivery destination.","case":"thread-unattested","platform":"discord","chat_id":"-100A","thread_id":"9","fronted":["discord"],"sources":{"discord":{"home":"-100A"}}}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"thread-bound","platform":"discord","chat_id":"-100A","thread_id":"7","fronted":["discord"],"sources":{"discord":{"sessions":[{"id":"-100A:7","thread_id":"7"}]}}}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"thread-equals-parent","platform":"discord","chat_id":"-100A","thread_id":"-100A","fronted":["discord"],"sources":{"discord":{"home":"-100A"}}}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"telegram-handle-deferred","platform":"telegram","chat_id":"@public_channel","fronted":["telegram"],"native_token_present":false}
+{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'telegram:@public_channel': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","out":"Refusing to send to unattested relay target 'telegram:@public_channel': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"telegram-handle-native-token","platform":"telegram","chat_id":"@public_channel","fronted":["telegram"],"native_token_present":true,"native_token":"bot-token"}
+{"func":"authorize_relay_target","out":"Refusing to send to 'discord': relay routing could not be determined, so this destination could not be verified.","out":"Refusing to send to 'discord': relay routing could not be determined, so this destination could not be verified.","case":"routing-unknown","platform":"discord","chat_id":"123","route_unknown":true}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"empty-chat","platform":"discord","chat_id":"   ","fronted":["discord"],"sources":{"discord":{"home":"123"}}}
+{"func":"authorize_relay_target","out":null,"out":null,"case":"relay-plane-union-attests","platform":"relay","chat_id":"555","fronted":["discord"],"sources":{"discord":{"directory":[{"id":"555"}]}}}
+{"func":"authorize_relay_target","out":"Refusing to send to unattested relay target 'relay:555': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","out":"Refusing to send to unattested relay target 'relay:555': this gateway has no record of that destination. Use `hermes send --list` to see the targets it can reach.","case":"relay-plane-union-refuses","platform":"relay","chat_id":"555","fronted":["discord"],"sources":{"discord":{"home":"999"}}}

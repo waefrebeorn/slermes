@@ -1,24 +1,24 @@
-{"func":"slow_command_status","out":"cli.stream.busy_skills_search","command":"/skills search foo","case":"prefix skills search"}
-{"func":"slow_command_status","out":"cli.stream.busy_skills_browse","command":"  /SKILLS BROWSE java  ","case":"case-fold and strip"}
-{"func":"slow_command_status","out":"cli.stream.busy_reload_mcp","command":"/reload-mcp","case":"exact reload-mcp"}
-{"func":"slow_command_status","out":"cli.stream.busy_reload_skills","command":"/reload_skills","case":"exact underscore alias"}
-{"func":"slow_command_status","out":"cli.stream.busy_browser","command":"/browser open url","case":"browser prefix"}
-{"func":"slow_command_status","out":"cli.stream.busy_skills","command":"/skills","case":"generic skills prefix"}
-{"func":"slow_command_status","out":"cli.stream.processing_command","command":"/chat","case":"default processing"}
-{"func":"slow_command_status","out":"cli.stream.processing_command","command":"","case":"empty command default"}
-{"func":"current_reasoning_callback","out":"stream","show_reasoning":true,"streaming_enabled":true,"verbose":false,"case":"stream wins"}
-{"func":"current_reasoning_callback","out":null,"show_reasoning":true,"streaming_enabled":false,"verbose":true,"case":"show without streaming is null"}
-{"func":"current_reasoning_callback","out":"on_reasoning","show_reasoning":false,"streaming_enabled":true,"verbose":true,"case":"verbose fallback"}
-{"func":"current_reasoning_callback","out":null,"show_reasoning":false,"streaming_enabled":false,"verbose":false,"case":"nothing"}
-{"func":"current_reasoning_callback","out":"on_reasoning","show_reasoning":null,"streaming_enabled":true,"verbose":true,"case":"null show falls to verbose"}
-{"func":"reset_stream_state","out":{"_stream_buf":"","_stream_started":false,"_stream_box_opened":false,"_stream_text_ansi":"","_stream_prefilt":"","_in_reasoning_block":false,"_stream_last_was_newline":true,"_reasoning_box_opened":false,"_reasoning_buf":"","_reasoning_preview_buf":"","_stream_table_buf":[],"_in_stream_table":false,"_stream_box_live":false},"case":"all fields reset"}
-{"func":"flush_reasoning_preview","out":{"buf":"","flush":null},"buf":"","force":false,"columns":80,"case":"empty buffer no flush"}
-{"func":"flush_reasoning_preview","out":{"buf":"short text","flush":null},"buf":"short text","force":false,"columns":80,"case":"short buffer no flush"}
-{"func":"flush_reasoning_preview","out":{"buf":"","flush":"short text"},"buf":"short text","force":true,"columns":80,"case":"force flushes all"}
-{"func":"flush_reasoning_preview","out":{"buf":"line one\nline two","flush":null},"buf":"line one\nline two","force":false,"columns":80,"case":"early newline not flushed"}
-{"func":"flush_reasoning_preview","out":{"buf":"b","flush":"aaaaaaaaaaaaaaaaaaaa\n"},"buf":"aaaaaaaaaaaaaaaaaaaa\nb","force":false,"columns":80,"case":"late newline flush"}
-{"func":"flush_reasoning_preview","out":{"buf":"word word word","flush":"word word word word word word word word word word word word "},"buf":"word word word word word word word word word word word word word word word","force":false,"columns":80,"case":"width boundary word break"}
-{"func":"flush_reasoning_preview","out":{"buf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","flush":null},"buf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","force":false,"columns":80,"case":"no break point no flush"}
-{"func":"flush_reasoning_preview","out":{"buf":"","flush":"Hello.\n"},"buf":"Hello.\n","force":false,"columns":80,"case":"sentence newline early still flushes"}
-{"func":"flush_reasoning_preview","out":{"buf":"","flush":"head\n   tail"},"buf":"head\n   tail","force":true,"columns":80,"case":"force then lstrip remainder"}
-{"func":"flush_reasoning_preview","out":{"buf":"eleven twelve","flush":"one two three four five six seven eight nine ten "},"buf":"one two three four five six seven eight nine ten eleven twelve","force":false,"columns":40,"case":"narrow terminal width"}
+{"func":"slow_command_status","out":"cli.stream.busy_skills_search","out":"cli.stream.busy_skills_search","command":"/skills search foo","case":"prefix skills search"}
+{"func":"slow_command_status","out":"cli.stream.busy_skills_browse","out":"cli.stream.busy_skills_browse","command":"  /SKILLS BROWSE java  ","case":"case-fold and strip"}
+{"func":"slow_command_status","out":"cli.stream.busy_reload_mcp","out":"cli.stream.busy_reload_mcp","command":"/reload-mcp","case":"exact reload-mcp"}
+{"func":"slow_command_status","out":"cli.stream.busy_reload_skills","out":"cli.stream.busy_reload_skills","command":"/reload_skills","case":"exact underscore alias"}
+{"func":"slow_command_status","out":"cli.stream.busy_browser","out":"cli.stream.busy_browser","command":"/browser open url","case":"browser prefix"}
+{"func":"slow_command_status","out":"cli.stream.busy_skills","out":"cli.stream.busy_skills","command":"/skills","case":"generic skills prefix"}
+{"func":"slow_command_status","out":"cli.stream.processing_command","out":"cli.stream.processing_command","command":"/chat","case":"default processing"}
+{"func":"slow_command_status","out":"cli.stream.processing_command","out":"cli.stream.processing_command","command":"","case":"empty command default"}
+{"func":"current_reasoning_callback","out":"stream","out":"stream","show_reasoning":true,"streaming_enabled":true,"verbose":false,"case":"stream wins"}
+{"func":"current_reasoning_callback","out":null,"out":null,"show_reasoning":true,"streaming_enabled":false,"verbose":true,"case":"show without streaming is null"}
+{"func":"current_reasoning_callback","out":"on_reasoning","out":"on_reasoning","show_reasoning":false,"streaming_enabled":true,"verbose":true,"case":"verbose fallback"}
+{"func":"current_reasoning_callback","out":null,"out":null,"show_reasoning":false,"streaming_enabled":false,"verbose":false,"case":"nothing"}
+{"func":"current_reasoning_callback","out":"on_reasoning","out":"on_reasoning","show_reasoning":null,"streaming_enabled":true,"verbose":true,"case":"null show falls to verbose"}
+{"func":"reset_stream_state","out":{"_stream_buf":"","_stream_started":false,"_stream_box_opened":false,"_stream_text_ansi":"","_stream_prefilt":"","_in_reasoning_block":false,"_stream_last_was_newline":true,"_reasoning_box_opened":false,"_reasoning_buf":"","_reasoning_preview_buf":"","_stream_table_buf":[],"_in_stream_table":false,"_stream_box_live":false},"out":{"_stream_buf":"","_stream_started":false,"_stream_box_opened":false,"_stream_text_ansi":"","_stream_prefilt":"","_in_reasoning_block":false,"_stream_last_was_newline":true,"_reasoning_box_opened":false,"_reasoning_buf":"","_reasoning_preview_buf":"","_stream_table_buf":[],"_in_stream_table":false,"_stream_box_live":false},"case":"all fields reset"}
+{"func":"flush_reasoning_preview","out":{"buf":"","flush":null},"out":{"buf":"","flush":null},"buf":"","force":false,"columns":80,"case":"empty buffer no flush"}
+{"func":"flush_reasoning_preview","out":{"buf":"short text","flush":null},"out":{"buf":"short text","flush":null},"buf":"short text","force":false,"columns":80,"case":"short buffer no flush"}
+{"func":"flush_reasoning_preview","out":{"buf":"","flush":"short text"},"out":{"buf":"","flush":"short text"},"buf":"short text","force":true,"columns":80,"case":"force flushes all"}
+{"func":"flush_reasoning_preview","out":{"buf":"line one\nline two","flush":null},"out":{"buf":"line one\nline two","flush":null},"buf":"line one\nline two","force":false,"columns":80,"case":"early newline not flushed"}
+{"func":"flush_reasoning_preview","out":{"buf":"b","flush":"aaaaaaaaaaaaaaaaaaaa\n"},"out":{"buf":"b","flush":"aaaaaaaaaaaaaaaaaaaa\n"},"buf":"aaaaaaaaaaaaaaaaaaaa\nb","force":false,"columns":80,"case":"late newline flush"}
+{"func":"flush_reasoning_preview","out":{"buf":"word word word","flush":"word word word word word word word word word word word word "},"out":{"buf":"word word word","flush":"word word word word word word word word word word word word "},"buf":"word word word word word word word word word word word word word word word","force":false,"columns":80,"case":"width boundary word break"}
+{"func":"flush_reasoning_preview","out":{"buf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","flush":null},"out":{"buf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","flush":null},"buf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","force":false,"columns":80,"case":"no break point no flush"}
+{"func":"flush_reasoning_preview","out":{"buf":"","flush":"Hello.\n"},"out":{"buf":"","flush":"Hello.\n"},"buf":"Hello.\n","force":false,"columns":80,"case":"sentence newline early still flushes"}
+{"func":"flush_reasoning_preview","out":{"buf":"","flush":"head\n   tail"},"out":{"buf":"","flush":"head\n   tail"},"buf":"head\n   tail","force":true,"columns":80,"case":"force then lstrip remainder"}
+{"func":"flush_reasoning_preview","out":{"buf":"eleven twelve","flush":"one two three four five six seven eight nine ten "},"out":{"buf":"eleven twelve","flush":"one two three four five six seven eight nine ten "},"buf":"one two three four five six seven eight nine ten eleven twelve","force":false,"columns":40,"case":"narrow terminal width"}

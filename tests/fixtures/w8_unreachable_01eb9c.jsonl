@@ -1,21 +1,21 @@
-{"func":"retry_enabled","out":true,"case":"cfg null","cfg":null}
-{"func":"retry_enabled","out":true,"case":"empty cfg","cfg":{}}
-{"func":"retry_enabled","out":true,"case":"cron not dict","cfg":{"cron":[]}}
-{"func":"retry_enabled","out":false,"case":"explicit false","cfg":{"cron":{"retry_unreachable":false}}}
-{"func":"retry_enabled","out":true,"case":"explicit true","cfg":{"cron":{"retry_unreachable":true}}}
-{"func":"retry_enabled","out":true,"case":"explicit null","cfg":{"cron":{"retry_unreachable":null}}}
-{"func":"retry_enabled","out":true,"case":"zero is not False","cfg":{"cron":{"retry_unreachable":0}}}
-{"func":"retry_enabled","out":true,"case":"string false is not False","cfg":{"cron":{"retry_unreachable":"false"}}}
-{"func":"is_retry_fire","out":true,"case":"matching at and expr","job":{"unreachable_retry":{"at":"T1","expr":"*/5 * * * *"},"schedule":{"expr":"*/5 * * * *"}},"next_run":"T1"}
-{"func":"is_retry_fire","out":false,"case":"at mismatch","job":{"unreachable_retry":{"at":"T1","expr":"E"},"schedule":{"expr":"E"}},"next_run":"T2"}
-{"func":"is_retry_fire","out":false,"case":"expr mismatch","job":{"unreachable_retry":{"at":"T1","expr":"OLD"},"schedule":{"expr":"NEW"}},"next_run":"T1"}
-{"func":"is_retry_fire","out":false,"case":"no state","job":{"schedule":{"expr":"E"}},"next_run":"T1"}
-{"func":"is_retry_fire","out":true,"case":"both null","job":{"unreachable_retry":{"at":null,"expr":null},"schedule":{}},"next_run":null}
-{"func":"is_retry_fire","out":false,"case":"schedule missing expr","job":{"unreachable_retry":{"at":"T1","expr":"E"}},"next_run":"T1"}
-{"func":"clear_state","out":{"name":"j","state":"scheduled"},"case":"state present","job":{"name":"j","unreachable_retry":{"attempt":1},"state":"scheduled"}}
-{"func":"clear_state","out":{"name":"j","state":"scheduled"},"case":"state absent","job":{"name":"j","state":"scheduled"}}
-{"func":"ladder_applies","out":true,"case":"recurring active","job":{"state":"scheduled"},"recurring":true,"cfg":null}
-{"func":"ladder_applies","out":false,"case":"paused","job":{"state":"paused"},"recurring":true,"cfg":null}
-{"func":"ladder_applies","out":false,"case":"one-shot","job":{"state":"scheduled"},"recurring":false,"cfg":null}
-{"func":"ladder_applies","out":false,"case":"disabled config","job":{"state":"scheduled"},"recurring":true,"cfg":{"cron":{"retry_unreachable":false}}}
-{"func":"ladder_applies","out":true,"case":"missing state field","job":{},"recurring":true,"cfg":null}
+{"func":"retry_enabled","out":true,"out":true,"case":"cfg null","cfg":null}
+{"func":"retry_enabled","out":true,"out":true,"case":"empty cfg","cfg":{}}
+{"func":"retry_enabled","out":true,"out":true,"case":"cron not dict","cfg":{"cron":[]}}
+{"func":"retry_enabled","out":false,"out":false,"case":"explicit false","cfg":{"cron":{"retry_unreachable":false}}}
+{"func":"retry_enabled","out":true,"out":true,"case":"explicit true","cfg":{"cron":{"retry_unreachable":true}}}
+{"func":"retry_enabled","out":true,"out":true,"case":"explicit null","cfg":{"cron":{"retry_unreachable":null}}}
+{"func":"retry_enabled","out":true,"out":true,"case":"zero is not False","cfg":{"cron":{"retry_unreachable":0}}}
+{"func":"retry_enabled","out":true,"out":true,"case":"string false is not False","cfg":{"cron":{"retry_unreachable":"false"}}}
+{"func":"is_retry_fire","out":true,"out":true,"case":"matching at and expr","job":{"unreachable_retry":{"at":"T1","expr":"*/5 * * * *"},"schedule":{"expr":"*/5 * * * *"}},"next_run":"T1"}
+{"func":"is_retry_fire","out":false,"out":false,"case":"at mismatch","job":{"unreachable_retry":{"at":"T1","expr":"E"},"schedule":{"expr":"E"}},"next_run":"T2"}
+{"func":"is_retry_fire","out":false,"out":false,"case":"expr mismatch","job":{"unreachable_retry":{"at":"T1","expr":"OLD"},"schedule":{"expr":"NEW"}},"next_run":"T1"}
+{"func":"is_retry_fire","out":false,"out":false,"case":"no state","job":{"schedule":{"expr":"E"}},"next_run":"T1"}
+{"func":"is_retry_fire","out":true,"out":true,"case":"both null","job":{"unreachable_retry":{"at":null,"expr":null},"schedule":{}},"next_run":null}
+{"func":"is_retry_fire","out":false,"out":false,"case":"schedule missing expr","job":{"unreachable_retry":{"at":"T1","expr":"E"}},"next_run":"T1"}
+{"func":"clear_state","out":{"name":"j","state":"scheduled"},"out":{"name":"j","state":"scheduled"},"case":"state present","job":{"name":"j","unreachable_retry":{"attempt":1},"state":"scheduled"}}
+{"func":"clear_state","out":{"name":"j","state":"scheduled"},"out":{"name":"j","state":"scheduled"},"case":"state absent","job":{"name":"j","state":"scheduled"}}
+{"func":"ladder_applies","out":true,"out":true,"case":"recurring active","job":{"state":"scheduled"},"recurring":true,"cfg":null}
+{"func":"ladder_applies","out":false,"out":false,"case":"paused","job":{"state":"paused"},"recurring":true,"cfg":null}
+{"func":"ladder_applies","out":false,"out":false,"case":"one-shot","job":{"state":"scheduled"},"recurring":false,"cfg":null}
+{"func":"ladder_applies","out":false,"out":false,"case":"disabled config","job":{"state":"scheduled"},"recurring":true,"cfg":{"cron":{"retry_unreachable":false}}}
+{"func":"ladder_applies","out":true,"out":true,"case":"missing state field","job":{},"recurring":true,"cfg":null}

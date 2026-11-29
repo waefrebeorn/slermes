@@ -1,11 +1,11 @@
-{"func":"mint","out":{"id":"new1","minted":["new1"]},"requested":"","mine":[],"generated":"new1","case":"empty minted set, fresh id"}
-{"func":"mint","out":{"id":"fresh","minted":["fresh"]},"requested":"abc","mine":[],"generated":"fresh","case":"request not minted -> fresh"}
-{"func":"mint","out":{"id":"abc","minted":["abc"]},"requested":"abc","mine":["abc"],"generated":"fresh","case":"request honoured"}
-{"func":"mint","out":{"id":"z","minted":["a","b","c","z"]},"requested":"x","mine":["a","b","c"],"generated":"z","case":"sorted fresh addition"}
-{"func":"mint","out":{"id":"b","minted":["a","b","c"]},"requested":"b","mine":["c","a","b","a"],"generated":"z","case":"dedupe set semantics"}
-{"func":"mint","out":{"id":"  ","minted":["  "]},"requested":"  ","mine":["  "],"generated":"g","case":"whitespace id honoured"}
-{"func":"mint","out":{"id":"v-ü","minted":["v-ü"]},"requested":"v-ü","mine":["v-ü"],"generated":"g","case":"unicode id honoured"}
-{"func":"foreign","out":false,"viewer_id":"abc","mine":["abc"],"case":"own id not foreign"}
-{"func":"foreign","out":true,"viewer_id":"abc","mine":[],"case":"empty set is foreign"}
-{"func":"foreign","out":true,"viewer_id":"x","mine":["a","b"],"case":"unknown id is foreign"}
-{"func":"foreign","out":false,"viewer_id":"","mine":[""],"case":"empty string own id"}
+{"func":"mint","out":{"id":"new1","minted":["new1"]},"out":{"id":"new1","minted":["new1"]},"requested":"","mine":[],"generated":"new1","case":"empty minted set, fresh id"}
+{"func":"mint","out":{"id":"fresh","minted":["fresh"]},"out":{"id":"fresh","minted":["fresh"]},"requested":"abc","mine":[],"generated":"fresh","case":"request not minted -> fresh"}
+{"func":"mint","out":{"id":"abc","minted":["abc"]},"out":{"id":"abc","minted":["abc"]},"requested":"abc","mine":["abc"],"generated":"fresh","case":"request honoured"}
+{"func":"mint","out":{"id":"z","minted":["a","b","c","z"]},"out":{"id":"z","minted":["a","b","c","z"]},"requested":"x","mine":["a","b","c"],"generated":"z","case":"sorted fresh addition"}
+{"func":"mint","out":{"id":"b","minted":["a","b","c"]},"out":{"id":"b","minted":["a","b","c"]},"requested":"b","mine":["c","a","b","a"],"generated":"z","case":"dedupe set semantics"}
+{"func":"mint","out":{"id":"  ","minted":["  "]},"out":{"id":"  ","minted":["  "]},"requested":"  ","mine":["  "],"generated":"g","case":"whitespace id honoured"}
+{"func":"mint","out":{"id":"v-ü","minted":["v-ü"]},"out":{"id":"v-ü","minted":["v-ü"]},"requested":"v-ü","mine":["v-ü"],"generated":"g","case":"unicode id honoured"}
+{"func":"foreign","out":false,"out":false,"viewer_id":"abc","mine":["abc"],"case":"own id not foreign"}
+{"func":"foreign","out":true,"out":true,"viewer_id":"abc","mine":[],"case":"empty set is foreign"}
+{"func":"foreign","out":true,"out":true,"viewer_id":"x","mine":["a","b"],"case":"unknown id is foreign"}
+{"func":"foreign","out":false,"out":false,"viewer_id":"","mine":[""],"case":"empty string own id"}

@@ -1,13 +1,13 @@
-{"func":"session_surface","out":"telegram","platform":"telegram","env_platform":""}
-{"func":"session_surface","out":"cli","platform":null,"env_platform":"cli"}
-{"func":"session_surface","out":"","platform":"","env_platform":"x"}
-{"func":"session_surface","out":"discord","platform":"discord","env_platform":"tui"}
-{"func":"context_surface","out":"cli","cli_ref":true,"surface":"tui"}
-{"func":"context_surface","out":"acp","cli_ref":false,"surface":"acp"}
-{"func":"context_surface","out":"","cli_ref":false,"surface":""}
-{"func":"session_cwd","out":"/w","scoped":"/w","policy_cwd":"","terminal_cwd":"  /t  "}
-{"func":"session_cwd","out":"/p","scoped":"","policy_cwd":"/p","terminal_cwd":"/t"}
-{"func":"session_cwd","out":"/home","scoped":"","policy_cwd":"","terminal_cwd":" /home "}
-{"func":"session_cwd","out":"/proj","scoped":"","policy_cwd":null,"terminal_cwd":"  /proj  "}
-{"func":"session_cwd","out":" /a ","scoped":" /a ","policy_cwd":"/b","terminal_cwd":"/c"}
-{"func":"session_cwd","out":" ","scoped":"","policy_cwd":" ","terminal_cwd":"/t"}
+{"func":"session_surface","out":"telegram","out":"telegram","platform":"telegram","env_platform":""}
+{"func":"session_surface","out":"cli","out":"cli","platform":null,"env_platform":"cli"}
+{"func":"session_surface","out":"","out":"","platform":"","env_platform":"x"}
+{"func":"session_surface","out":"discord","out":"discord","platform":"discord","env_platform":"tui"}
+{"func":"context_surface","out":"cli","out":"cli","cli_ref":true,"surface":"tui"}
+{"func":"context_surface","out":"acp","out":"acp","cli_ref":false,"surface":"acp"}
+{"func":"context_surface","out":"","out":"","cli_ref":false,"surface":""}
+{"func":"session_cwd","out":"/w","out":"/w","scoped":"/w","policy_cwd":"","terminal_cwd":"  /t  "}
+{"func":"session_cwd","out":"/p","out":"/p","scoped":"","policy_cwd":"/p","terminal_cwd":"/t"}
+{"func":"session_cwd","out":"/home","out":"/home","scoped":"","policy_cwd":"","terminal_cwd":" /home "}
+{"func":"session_cwd","out":"/proj","out":"/proj","scoped":"","policy_cwd":null,"terminal_cwd":"  /proj  "}
+{"func":"session_cwd","out":" /a ","out":" /a ","scoped":" /a ","policy_cwd":"/b","terminal_cwd":"/c"}
+{"func":"session_cwd","out":" ","out":" ","scoped":"","policy_cwd":" ","terminal_cwd":"/t"}

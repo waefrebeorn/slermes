@@ -1,24 +1,24 @@
-{"func":"non_code","out":true,"in":{"path":"README.md"}}
-{"func":"non_code","out":false,"in":{"path":"src/main.c"}}
-{"func":"non_code","out":true,"in":{"path":"LICENSE"}}
-{"func":"non_code","out":false,"in":{"path":"docs/a/b.RMD"}}
-{"func":"non_code","out":false,"in":{"path":".gitignore"}}
-{"func":"non_code","out":true,"in":{"path":"build/NOTICE.txt"}}
-{"func":"non_code","out":true,"in":{"path":"CONTRIBUTORS"}}
-{"func":"non_code","out":false,"in":{"path":"a.b/c"}}
-{"func":"non_code","out":true,"in":{"path":"changelog"}}
-{"func":"format_paths","out":"","in":{"paths":[]}}
-{"func":"format_paths","out":"- `a.py`","in":{"paths":["a.py"]}}
-{"func":"format_paths","out":"- `a.py`\n- `b.md`","in":{"paths":["a.py","b.md"]}}
-{"func":"format_paths","out":"- `f1`\n- `f2`\n- `f3`\n- `f4`\n- `f5`\n- `f6`\n- `f7`\n- `f8`\n- ... and 2 more","in":{"paths":["f1","f2","f3","f4","f5","f6","f7","f8","f9","f10"]}}
-{"func":"enabled","out":false,"in":{"env":"0","config":{}}}
-{"func":"enabled","out":false,"in":{"env":"FALSE ","config":{}}}
-{"func":"enabled","out":true,"in":{"env":"yes","config":{}}}
-{"func":"enabled","out":true,"in":{"env":"","config":{}}}
-{"func":"enabled","out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":true}}}}
-{"func":"enabled","out":false,"in":{"env":null,"config":{"agent":{"verify_on_stop":false}}}}
-{"func":"enabled","out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":"auto"}},"messaging_surface":false}}
-{"func":"enabled","out":false,"in":{"env":null,"config":{"agent":{"verify_on_stop":"AUTO"}},"messaging_surface":true}}
-{"func":"enabled","out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":"yes"}}}}
-{"func":"enabled","out":false,"in":{"env":null,"config":{}}}
-{"func":"enabled","out":false,"in":{"env":"off","config":{"agent":{"verify_on_stop":true}}}}
+{"func":"non_code","out":true,"out":true,"in":{"path":"README.md"}}
+{"func":"non_code","out":false,"out":false,"in":{"path":"src/main.c"}}
+{"func":"non_code","out":true,"out":true,"in":{"path":"LICENSE"}}
+{"func":"non_code","out":false,"out":false,"in":{"path":"docs/a/b.RMD"}}
+{"func":"non_code","out":false,"out":false,"in":{"path":".gitignore"}}
+{"func":"non_code","out":true,"out":true,"in":{"path":"build/NOTICE.txt"}}
+{"func":"non_code","out":true,"out":true,"in":{"path":"CONTRIBUTORS"}}
+{"func":"non_code","out":false,"out":false,"in":{"path":"a.b/c"}}
+{"func":"non_code","out":true,"out":true,"in":{"path":"changelog"}}
+{"func":"format_paths","out":"","out":"","in":{"paths":[]}}
+{"func":"format_paths","out":"- `a.py`","out":"- `a.py`","in":{"paths":["a.py"]}}
+{"func":"format_paths","out":"- `a.py`\n- `b.md`","out":"- `a.py`\n- `b.md`","in":{"paths":["a.py","b.md"]}}
+{"func":"format_paths","out":"- `f1`\n- `f2`\n- `f3`\n- `f4`\n- `f5`\n- `f6`\n- `f7`\n- `f8`\n- ... and 2 more","out":"- `f1`\n- `f2`\n- `f3`\n- `f4`\n- `f5`\n- `f6`\n- `f7`\n- `f8`\n- ... and 2 more","in":{"paths":["f1","f2","f3","f4","f5","f6","f7","f8","f9","f10"]}}
+{"func":"enabled","out":false,"out":false,"in":{"env":"0","config":{}}}
+{"func":"enabled","out":false,"out":false,"in":{"env":"FALSE ","config":{}}}
+{"func":"enabled","out":true,"out":true,"in":{"env":"yes","config":{}}}
+{"func":"enabled","out":true,"out":true,"in":{"env":"","config":{}}}
+{"func":"enabled","out":true,"out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":true}}}}
+{"func":"enabled","out":false,"out":false,"in":{"env":null,"config":{"agent":{"verify_on_stop":false}}}}
+{"func":"enabled","out":true,"out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":"auto"}},"messaging_surface":false}}
+{"func":"enabled","out":false,"out":false,"in":{"env":null,"config":{"agent":{"verify_on_stop":"AUTO"}},"messaging_surface":true}}
+{"func":"enabled","out":true,"out":true,"in":{"env":null,"config":{"agent":{"verify_on_stop":"yes"}}}}
+{"func":"enabled","out":false,"out":false,"in":{"env":null,"config":{}}}
+{"func":"enabled","out":false,"out":false,"in":{"env":"off","config":{"agent":{"verify_on_stop":true}}}}

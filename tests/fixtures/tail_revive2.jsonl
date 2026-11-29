@@ -154,7 +154,7 @@
 {"func":"serialized_messages_bytes","in":{"messages":[1,2,3]},"out":{"ret":7,"trace":[],"state":{"messages":[1,2,3]}}}
 {"func":"serialized_messages_bytes","in":{"messages":[{"a":[true,false,null]}]},"out":{"ret":25,"trace":[],"state":{"messages":[{"a":[true,false,null]}]}}}
 {"func":"serialized_messages_bytes","in":{"messages":"x"},"out":{"ret":0,"trace":[],"state":{"messages":"x"}}}
-{"func":"serialized_messages_bytes","in":{"messages":[{"k":"\né😀","n":-12}]},"out":{"ret":27,"trace":[],"state":{"messages":[{"k":"\né😀","n":-12}]}}}
+{"func":"serialized_messages_bytes","in":{"messages":[{"k":"\né😀","n":-12}]},"out":{"ret":26,"trace":[],"state":{"messages":[{"k":"\né😀","n":-12}]}}}
 {"func":"looks_like_image_content_rejection","in":{"error_body":"Only 'text' content type is supported"},"out":{"ret":true,"trace":[],"state":{"error_body":"Only 'text' content type is supported"}}}
 {"func":"looks_like_image_content_rejection","in":{"error_body":"Model does not support image input"},"out":{"ret":true,"trace":[],"state":{"error_body":"Model does not support image input"}}}
 {"func":"looks_like_image_content_rejection","in":{"error_body":"everything is fine"},"out":{"ret":false,"trace":[],"state":{"error_body":"everything is fine"}}}

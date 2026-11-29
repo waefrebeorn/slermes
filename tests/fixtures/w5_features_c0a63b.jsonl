@@ -1,15 +1,15 @@
-{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\",\n    \"b\"\n  ]\n}\n","extras":["b","a","b"]}
-{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": []\n}\n","extras":[]}
-{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"all\",\n    \"dev\"\n  ]\n}\n","extras":["all","dev"]}
-{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\"\n  ]\n}\n","extras":["a"]}
-{"func":"read","out":["a","b"],"text":"{\"extras\":[\"b\",\"a\",\"b\"]}"}
-{"func":"read","out":[],"text":"{\"extras\":[]}"}
-{"func":"read","out":null,"text":"{\"extras\":\"x\"}"}
-{"func":"read","out":null,"text":"bad"}
-{"func":"read","out":null,"text":"{}"}
-{"func":"optin","out":["x"],"names":["x"],"declared":["x","y"]}
-{"func":"optin","out":null,"names":["x","z"],"declared":["x"]}
-{"func":"optin","out":[],"names":[],"declared":["a"]}
-{"func":"optin","out":["a"],"names":["a","a"],"declared":["a"]}
-{"func":"path","out":"C:/bundle/payload/enabled-features.json","base":"C:/bundle/payload"}
-{"func":"path","out":"/srv/hermes/enabled-features.json","base":"/srv/hermes"}
+{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\",\n    \"b\"\n  ]\n}\n","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\",\n    \"b\"\n  ]\n}\n","extras":["b","a","b"]}
+{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": []\n}\n","out":"{\n  \"schema\": 1,\n  \"extras\": []\n}\n","extras":[]}
+{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"all\",\n    \"dev\"\n  ]\n}\n","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"all\",\n    \"dev\"\n  ]\n}\n","extras":["all","dev"]}
+{"func":"payload","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\"\n  ]\n}\n","out":"{\n  \"schema\": 1,\n  \"extras\": [\n    \"a\"\n  ]\n}\n","extras":["a"]}
+{"func":"read","out":["a","b"],"out":["a","b"],"text":"{\"extras\":[\"b\",\"a\",\"b\"]}"}
+{"func":"read","out":[],"out":[],"text":"{\"extras\":[]}"}
+{"func":"read","out":null,"out":null,"text":"{\"extras\":\"x\"}"}
+{"func":"read","out":null,"out":null,"text":"bad"}
+{"func":"read","out":null,"out":null,"text":"{}"}
+{"func":"optin","out":["x"],"out":["x"],"names":["x"],"declared":["x","y"]}
+{"func":"optin","out":null,"out":null,"names":["x","z"],"declared":["x"]}
+{"func":"optin","out":[],"out":[],"names":[],"declared":["a"]}
+{"func":"optin","out":["a"],"out":["a"],"names":["a","a"],"declared":["a"]}
+{"func":"path","out":"C:/bundle/payload/enabled-features.json","out":"C:/bundle/payload/enabled-features.json","base":"C:/bundle/payload"}
+{"func":"path","out":"/srv/hermes/enabled-features.json","out":"/srv/hermes/enabled-features.json","base":"/srv/hermes"}

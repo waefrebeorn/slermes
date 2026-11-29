@@ -1,42 +1,42 @@
-{"func":"truthy","out":true,"value":"1"}
-{"func":"truthy","out":true,"value":" TRUE "}
-{"func":"truthy","out":true,"value":"YeS"}
-{"func":"truthy","out":true,"value":"on","default":false}
-{"func":"truthy","out":false,"value":" off "}
-{"func":"truthy","out":false,"value":""}
-{"func":"truthy","out":true,"value":null,"default":true}
-{"func":"truthy","out":false,"value":null,"default":false}
-{"func":"truthy","out":false,"value":0}
-{"func":"truthy","out":true,"value":2}
-{"func":"truthy","out":true,"value":true}
-{"func":"truthy","out":false,"value":false,"default":true}
-{"func":"proxy","out":"socks5://127.0.0.1:7890","proxy_url":" socks://127.0.0.1:7890 "}
-{"func":"proxy","out":"socks5://Host:1","proxy_url":"SOCKS://Host:1"}
-{"func":"proxy","out":"http://proxy:8080","proxy_url":"http://proxy:8080"}
-{"func":"proxy","out":null,"proxy_url":""}
-{"func":"proxy","out":null,"proxy_url":null}
-{"func":"ipv6","out":"::1","entry":"[::1]"}
-{"func":"ipv6","out":"::1","entry":"[::1]:8080"}
-{"func":"ipv6","out":"2001:db8::1","entry":"[2001:db8::1]/64"}
-{"func":"ipv6","out":"::1","entry":"::1/128"}
-{"func":"ipv6","out":"::ffff:192.0.2.1","entry":"[::ffff:192.0.2.1]"}
-{"func":"ipv6","out":null,"entry":"1.2.3.4/24"}
-{"func":"ipv6","out":null,"entry":"[bad]"}
-{"func":"ipv6","out":null,"entry":"localhost"}
-{"func":"ipv6","out":null,"entry":""}
-{"func":"sanitize","out":"","no_proxy_value":""}
-{"func":"sanitize","out":"localhost, 127.0.0.1","no_proxy_value":"localhost, 127.0.0.1"}
-{"func":"sanitize","out":"::1,localhost","no_proxy_value":"[::1],localhost"}
-{"func":"sanitize","out":"::1","no_proxy_value":"[::1]:8080,[::1]/64"}
-{"func":"sanitize","out":"*,[::1]","no_proxy_value":"*,[::1]"}
-{"func":"sanitize","out":"example.com","no_proxy_value":"example.com"}
-{"func":"sanitize","out":"1.2.3.4/24,foo","no_proxy_value":"1.2.3.4/24,foo"}
-{"func":"sanitize","out":"2001:db8::1,bar","no_proxy_value":" [2001:db8::1]/64 , bar "}
-{"func":"int","out":42,"raw":" 42 ","default":7}
-{"func":"int","out":9,"raw":"","default":9}
-{"func":"int","out":11,"raw":null,"default":11}
-{"func":"int","out":-5,"raw":"-5","default":0}
-{"func":"int","out":3,"raw":"oops","default":3}
-{"func":"float","out":2.5,"raw":" 2.5 ","default":1}
-{"func":"float","out":4.5,"raw":"","default":4.5}
-{"func":"float","out":-1.25,"raw":"-1.25","default":0}
+{"func":"truthy","out":true,"out":true,"value":"1"}
+{"func":"truthy","out":true,"out":true,"value":" TRUE "}
+{"func":"truthy","out":true,"out":true,"value":"YeS"}
+{"func":"truthy","out":true,"out":true,"value":"on","default":false}
+{"func":"truthy","out":false,"out":false,"value":" off "}
+{"func":"truthy","out":false,"out":false,"value":""}
+{"func":"truthy","out":true,"out":true,"value":null,"default":true}
+{"func":"truthy","out":false,"out":false,"value":null,"default":false}
+{"func":"truthy","out":false,"out":false,"value":0}
+{"func":"truthy","out":true,"out":true,"value":2}
+{"func":"truthy","out":true,"out":true,"value":true}
+{"func":"truthy","out":false,"out":false,"value":false,"default":true}
+{"func":"proxy","out":"socks5://127.0.0.1:7890","out":"socks5://127.0.0.1:7890","proxy_url":" socks://127.0.0.1:7890 "}
+{"func":"proxy","out":"socks5://Host:1","out":"socks5://Host:1","proxy_url":"SOCKS://Host:1"}
+{"func":"proxy","out":"http://proxy:8080","out":"http://proxy:8080","proxy_url":"http://proxy:8080"}
+{"func":"proxy","out":null,"out":null,"proxy_url":""}
+{"func":"proxy","out":null,"out":null,"proxy_url":null}
+{"func":"ipv6","out":"::1","out":"::1","entry":"[::1]"}
+{"func":"ipv6","out":"::1","out":"::1","entry":"[::1]:8080"}
+{"func":"ipv6","out":"2001:db8::1","out":"2001:db8::1","entry":"[2001:db8::1]/64"}
+{"func":"ipv6","out":"::1","out":"::1","entry":"::1/128"}
+{"func":"ipv6","out":"::ffff:192.0.2.1","out":"::ffff:192.0.2.1","entry":"[::ffff:192.0.2.1]"}
+{"func":"ipv6","out":null,"out":null,"entry":"1.2.3.4/24"}
+{"func":"ipv6","out":null,"out":null,"entry":"[bad]"}
+{"func":"ipv6","out":null,"out":null,"entry":"localhost"}
+{"func":"ipv6","out":null,"out":null,"entry":""}
+{"func":"sanitize","out":"","out":"","no_proxy_value":""}
+{"func":"sanitize","out":"localhost, 127.0.0.1","out":"localhost, 127.0.0.1","no_proxy_value":"localhost, 127.0.0.1"}
+{"func":"sanitize","out":"::1,localhost","out":"::1,localhost","no_proxy_value":"[::1],localhost"}
+{"func":"sanitize","out":"::1","out":"::1","no_proxy_value":"[::1]:8080,[::1]/64"}
+{"func":"sanitize","out":"*,[::1]","out":"*,[::1]","no_proxy_value":"*,[::1]"}
+{"func":"sanitize","out":"example.com","out":"example.com","no_proxy_value":"example.com"}
+{"func":"sanitize","out":"1.2.3.4/24,foo","out":"1.2.3.4/24,foo","no_proxy_value":"1.2.3.4/24,foo"}
+{"func":"sanitize","out":"2001:db8::1,bar","out":"2001:db8::1,bar","no_proxy_value":" [2001:db8::1]/64 , bar "}
+{"func":"int","out":42,"out":42,"raw":" 42 ","default":7}
+{"func":"int","out":9,"out":9,"raw":"","default":9}
+{"func":"int","out":11,"out":11,"raw":null,"default":11}
+{"func":"int","out":-5,"out":-5,"raw":"-5","default":0}
+{"func":"int","out":3,"out":3,"raw":"oops","default":3}
+{"func":"float","out":2.5,"out":2.5,"raw":" 2.5 ","default":1}
+{"func":"float","out":4.5,"out":4.5,"raw":"","default":4.5}
+{"func":"float","out":-1.25,"out":-1.25,"raw":"-1.25","default":0}

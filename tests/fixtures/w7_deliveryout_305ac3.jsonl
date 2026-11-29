@@ -1,16 +1,16 @@
-{"func":"terminal","out":["delivered",null],"status":"delivered"}
-{"func":"terminal","out":["suppressed",null],"status":"suppressed"}
-{"func":"terminal","out":["failed","smtp refused"],"status":"failed","error":"smtp refused"}
-{"func":"terminal","out":["failed","delivery failed"],"status":"failed"}
-{"func":"terminal","out":["failed","delivery failed"],"status":"failed","error":""}
-{"func":"terminal","out":["failed","owner died"],"status":"unknown","error":"owner died"}
-{"func":"terminal","out":["failed","delivery unknown"],"status":"unknown"}
-{"func":"terminal","out":null,"status":"queued"}
-{"func":"terminal","out":null,"status":null}
-{"func":"settled_outcome","out":"delivered","status":"delivered"}
-{"func":"settled_outcome","out":"failed","status":"unknown"}
-{"func":"settled_outcome","out":null,"status":"queued"}
-{"func":"settle_queued","out":true,"job_id":"job-1","execution_id":"exec-1","status":"delivered"}
-{"func":"settle_queued","out":false,"job_id":"job-1","execution_id":"exec-1","status":"queued"}
-{"func":"settle_queued","out":false,"job_id":null,"execution_id":"exec-1","status":"delivered"}
-{"func":"settle_queued","out":false,"job_id":"job-1","execution_id":"","status":"failed","error":"x"}
+{"func":"terminal","out":["delivered",null],"out":["delivered",null],"status":"delivered"}
+{"func":"terminal","out":["suppressed",null],"out":["suppressed",null],"status":"suppressed"}
+{"func":"terminal","out":["failed","smtp refused"],"out":["failed","smtp refused"],"status":"failed","error":"smtp refused"}
+{"func":"terminal","out":["failed","delivery failed"],"out":["failed","delivery failed"],"status":"failed"}
+{"func":"terminal","out":["failed","delivery failed"],"out":["failed","delivery failed"],"status":"failed","error":""}
+{"func":"terminal","out":["failed","owner died"],"out":["failed","owner died"],"status":"unknown","error":"owner died"}
+{"func":"terminal","out":["failed","delivery unknown"],"out":["failed","delivery unknown"],"status":"unknown"}
+{"func":"terminal","out":null,"out":null,"status":"queued"}
+{"func":"terminal","out":null,"out":null,"status":null}
+{"func":"settled_outcome","out":"delivered","out":"delivered","status":"delivered"}
+{"func":"settled_outcome","out":"failed","out":"failed","status":"unknown"}
+{"func":"settled_outcome","out":null,"out":null,"status":"queued"}
+{"func":"settle_queued","out":true,"out":true,"job_id":"job-1","execution_id":"exec-1","status":"delivered"}
+{"func":"settle_queued","out":false,"out":false,"job_id":"job-1","execution_id":"exec-1","status":"queued"}
+{"func":"settle_queued","out":false,"out":false,"job_id":null,"execution_id":"exec-1","status":"delivered"}
+{"func":"settle_queued","out":false,"out":false,"job_id":"job-1","execution_id":"","status":"failed","error":"x"}

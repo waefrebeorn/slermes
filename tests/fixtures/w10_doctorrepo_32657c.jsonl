@@ -1,14 +1,14 @@
-{"func":"check_bool","out":{"ret":true,"kind":"ok","text":"ok text","detail":null},"cond":true,"fail":false,"ok":"ok text","bad":["bad text","bad detail"]}
-{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"bad text","detail":"bad detail"},"cond":false,"fail":false,"ok":"ok text","bad":["bad text","bad detail"]}
-{"func":"check_bool","out":{"ret":false,"kind":"fail","text":"failed text","detail":null},"cond":false,"fail":true,"ok":"ok text","bad":"failed text"}
-{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"bad","detail":"detail"},"cond":null,"fail":false,"ok":"ok","bad":["bad","detail"]}
-{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"empty bad","detail":null},"cond":[],"fail":false,"ok":"ok","bad":"empty bad"}
-{"func":"check_bool","out":{"ret":true,"kind":"ok","text":"ok","detail":null},"cond":{"x":1},"fail":true,"ok":"ok","bad":["truthy","d"]}
-{"func":"finding_merge","out":{"issues":["a","b","c"],"manual_issues":["m1"],"fixed":5},"first":{"issues":["a"],"manual_issues":["m1"],"fixed":2},"second":{"issues":["b","c"],"manual_issues":[],"fixed":3}}
-{"func":"finding_merge","out":{"issues":[],"manual_issues":[],"fixed":0},"first":{},"second":{}}
-{"func":"finding_merge","out":{"issues":["x"],"manual_issues":["y"],"fixed":7},"first":{"issues":["x"]},"second":{"manual_issues":["y"],"fixed":7}}
-{"func":"finding_merge","out":{"issues":[1,2],"manual_issues":[],"fixed":0},"first":null,"second":{"issues":[1,2],"fixed":0}}
-{"func":"ensure_dir","out":{"kind":"ok","msg":"exists","detail":null,"fixed":0},"exists":true,"should_fix":false,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
-{"func":"ensure_dir","out":{"kind":"ok","msg":"created","detail":null,"fixed":1},"exists":false,"should_fix":true,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
-{"func":"ensure_dir","out":{"kind":"warn","msg":"missing","detail":"(will be created on first use)","fixed":0},"exists":false,"should_fix":false,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
-{"func":"ensure_dir","out":{"kind":"ok","msg":"already here","detail":null,"fixed":0},"exists":true,"should_fix":true,"exists_msg":"already here","created_msg":"made it","missing_msg":"gone"}
+{"func":"check_bool","out":{"ret":true,"kind":"ok","text":"ok text","detail":null},"out":{"ret":true,"kind":"ok","text":"ok text","detail":null},"cond":true,"fail":false,"ok":"ok text","bad":["bad text","bad detail"]}
+{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"bad text","detail":"bad detail"},"out":{"ret":false,"kind":"warn","text":"bad text","detail":"bad detail"},"cond":false,"fail":false,"ok":"ok text","bad":["bad text","bad detail"]}
+{"func":"check_bool","out":{"ret":false,"kind":"fail","text":"failed text","detail":null},"out":{"ret":false,"kind":"fail","text":"failed text","detail":null},"cond":false,"fail":true,"ok":"ok text","bad":"failed text"}
+{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"bad","detail":"detail"},"out":{"ret":false,"kind":"warn","text":"bad","detail":"detail"},"cond":null,"fail":false,"ok":"ok","bad":["bad","detail"]}
+{"func":"check_bool","out":{"ret":false,"kind":"warn","text":"empty bad","detail":null},"out":{"ret":false,"kind":"warn","text":"empty bad","detail":null},"cond":[],"fail":false,"ok":"ok","bad":"empty bad"}
+{"func":"check_bool","out":{"ret":true,"kind":"ok","text":"ok","detail":null},"out":{"ret":true,"kind":"ok","text":"ok","detail":null},"cond":{"x":1},"fail":true,"ok":"ok","bad":["truthy","d"]}
+{"func":"finding_merge","out":{"issues":["a","b","c"],"manual_issues":["m1"],"fixed":5},"out":{"issues":["a","b","c"],"manual_issues":["m1"],"fixed":5},"first":{"issues":["a"],"manual_issues":["m1"],"fixed":2},"second":{"issues":["b","c"],"manual_issues":[],"fixed":3}}
+{"func":"finding_merge","out":{"issues":[],"manual_issues":[],"fixed":0},"out":{"issues":[],"manual_issues":[],"fixed":0},"first":{},"second":{}}
+{"func":"finding_merge","out":{"issues":["x"],"manual_issues":["y"],"fixed":7},"out":{"issues":["x"],"manual_issues":["y"],"fixed":7},"first":{"issues":["x"]},"second":{"manual_issues":["y"],"fixed":7}}
+{"func":"finding_merge","out":{"issues":[1,2],"manual_issues":[],"fixed":0},"out":{"issues":[1,2],"manual_issues":[],"fixed":0},"first":null,"second":{"issues":[1,2],"fixed":0}}
+{"func":"ensure_dir","out":{"kind":"ok","msg":"exists","detail":null,"fixed":0},"out":{"kind":"ok","msg":"exists","detail":null,"fixed":0},"exists":true,"should_fix":false,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
+{"func":"ensure_dir","out":{"kind":"ok","msg":"created","detail":null,"fixed":1},"out":{"kind":"ok","msg":"created","detail":null,"fixed":1},"exists":false,"should_fix":true,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
+{"func":"ensure_dir","out":{"kind":"warn","msg":"missing","detail":"(will be created on first use)","fixed":0},"out":{"kind":"warn","msg":"missing","detail":"(will be created on first use)","fixed":0},"exists":false,"should_fix":false,"exists_msg":"exists","created_msg":"created","missing_msg":"missing"}
+{"func":"ensure_dir","out":{"kind":"ok","msg":"already here","detail":null,"fixed":0},"out":{"kind":"ok","msg":"already here","detail":null,"fixed":0},"exists":true,"should_fix":true,"exists_msg":"already here","created_msg":"made it","missing_msg":"gone"}

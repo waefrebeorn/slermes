@@ -1,27 +1,27 @@
-{"func":"normalize_language","out":"en","language":"EN-us","case":"casefold and underscore split"}
-{"func":"normalize_language","out":"zh","language":"  zh-Hans  ","case":"strip and dash split"}
-{"func":"normalize_language","out":"haw","language":"haw","case":"three-letter whisper code"}
-{"func":"normalize_language","out":"yue","language":"yue_US","case":"three-letter with suffix"}
-{"func":"normalize_language","out":"zh","language":"繁體中文","case":"traditional chinese alias"}
-{"func":"normalize_language","out":"zh","language":"简体中文","case":"simplified chinese alias"}
-{"func":"normalize_language","out":null,"language":"123","case":"not alpha"}
-{"func":"normalize_language","out":null,"language":"e","case":"too short"}
-{"func":"normalize_language","out":"en","language":"en","supported":["EN","fr"],"case":"supported case-insensitive"}
-{"func":"normalize_language","out":null,"language":"en","supported":["de"],"case":"unsupported code"}
-{"func":"normalize_language","out":null,"language":null,"case":"null language"}
-{"func":"normalize_model","out":"base","model":null,"case":"default local model"}
-{"func":"normalize_model","out":"base","model":"","case":"empty falls back"}
-{"func":"normalize_model","out":"base","model":"whisper-1","case":"openai-only name falls back"}
-{"func":"normalize_model","out":"base","model":"distil-whisper-large-v3-en","case":"retired groq name falls back"}
-{"func":"normalize_model","out":"large-v3","model":"large-v3","case":"valid local size kept"}
-{"func":"idle_unload","out":0,"cfg":{},"case":"default zero"}
-{"func":"idle_unload","out":90,"cfg":{"unload_after_idle_seconds":90},"case":"explicit"}
-{"func":"idle_unload","out":0,"cfg":{"unload_after_idle_seconds":-5},"case":"negative clamped"}
-{"func":"idle_unload","out":0,"cfg":{"unload_after_idle_seconds":"bad"},"case":"bad value default"}
-{"func":"cuda_error","out":true,"msg":"CUDA error: libcublas.so cannot be loaded","case":"cuda library marker"}
-{"func":"cuda_error","out":true,"msg":"CUDA driver version is insufficient","case":"driver marker"}
-{"func":"cuda_error","out":false,"msg":"CUDA out of memory","case":"legitimate runtime failure not matched"}
-{"func":"cuda_error","out":false,"msg":"all good","case":"no marker"}
-{"func":"confidence_thresholds","out":[0.59999999999999998,-1],"cfg":{},"case":"default thresholds"}
-{"func":"confidence_thresholds","out":[0.90000000000000002,-2.5],"cfg":{"no_speech_prob_threshold":0.90000000000000002,"logprob_threshold":-2.5},"case":"explicit thresholds"}
-{"func":"confidence_thresholds","out":[0.69999999999999996,-1],"cfg":{"no_speech_prob_threshold":"0.7","logprob_threshold":"bad"},"case":"string parsed, bad fallback"}
+{"func":"normalize_language","out":"en","out":"en","language":"EN-us","case":"casefold and underscore split"}
+{"func":"normalize_language","out":"zh","out":"zh","language":"  zh-Hans  ","case":"strip and dash split"}
+{"func":"normalize_language","out":"haw","out":"haw","language":"haw","case":"three-letter whisper code"}
+{"func":"normalize_language","out":"yue","out":"yue","language":"yue_US","case":"three-letter with suffix"}
+{"func":"normalize_language","out":"zh","out":"zh","language":"繁體中文","case":"traditional chinese alias"}
+{"func":"normalize_language","out":"zh","out":"zh","language":"简体中文","case":"simplified chinese alias"}
+{"func":"normalize_language","out":null,"out":null,"language":"123","case":"not alpha"}
+{"func":"normalize_language","out":null,"out":null,"language":"e","case":"too short"}
+{"func":"normalize_language","out":"en","out":"en","language":"en","supported":["EN","fr"],"case":"supported case-insensitive"}
+{"func":"normalize_language","out":null,"out":null,"language":"en","supported":["de"],"case":"unsupported code"}
+{"func":"normalize_language","out":null,"out":null,"language":null,"case":"null language"}
+{"func":"normalize_model","out":"base","out":"base","model":null,"case":"default local model"}
+{"func":"normalize_model","out":"base","out":"base","model":"","case":"empty falls back"}
+{"func":"normalize_model","out":"base","out":"base","model":"whisper-1","case":"openai-only name falls back"}
+{"func":"normalize_model","out":"base","out":"base","model":"distil-whisper-large-v3-en","case":"retired groq name falls back"}
+{"func":"normalize_model","out":"large-v3","out":"large-v3","model":"large-v3","case":"valid local size kept"}
+{"func":"idle_unload","out":0,"out":0,"cfg":{},"case":"default zero"}
+{"func":"idle_unload","out":90,"out":90,"cfg":{"unload_after_idle_seconds":90},"case":"explicit"}
+{"func":"idle_unload","out":0,"out":0,"cfg":{"unload_after_idle_seconds":-5},"case":"negative clamped"}
+{"func":"idle_unload","out":0,"out":0,"cfg":{"unload_after_idle_seconds":"bad"},"case":"bad value default"}
+{"func":"cuda_error","out":true,"out":true,"msg":"CUDA error: libcublas.so cannot be loaded","case":"cuda library marker"}
+{"func":"cuda_error","out":true,"out":true,"msg":"CUDA driver version is insufficient","case":"driver marker"}
+{"func":"cuda_error","out":false,"out":false,"msg":"CUDA out of memory","case":"legitimate runtime failure not matched"}
+{"func":"cuda_error","out":false,"out":false,"msg":"all good","case":"no marker"}
+{"func":"confidence_thresholds","out":[0.59999999999999998,-1],"out":[0.59999999999999998,-1],"cfg":{},"case":"default thresholds"}
+{"func":"confidence_thresholds","out":[0.90000000000000002,-2.5],"out":[0.90000000000000002,-2.5],"cfg":{"no_speech_prob_threshold":0.90000000000000002,"logprob_threshold":-2.5},"case":"explicit thresholds"}
+{"func":"confidence_thresholds","out":[0.69999999999999996,-1],"out":[0.69999999999999996,-1],"cfg":{"no_speech_prob_threshold":"0.7","logprob_threshold":"bad"},"case":"string parsed, bad fallback"}

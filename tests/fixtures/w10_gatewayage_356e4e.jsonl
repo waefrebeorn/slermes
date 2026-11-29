@@ -1,18 +1,18 @@
-{"func":"effort_word","out":"none","config":{"enabled":false,"effort":"high"}}
-{"func":"effort_word","out":"medium","config":{"effort":"medium"}}
-{"func":"effort_word","out":null,"config":{"enabled":true,"effort":""}}
-{"func":"effort_word","out":null,"config":{}}
-{"func":"effort_word","out":null,"config":null}
-{"func":"effort_word","out":null,"config":"not-a-dict"}
-{"func":"effort_word","out":"low","config":{"enabled":0,"effort":"low"}}
-{"func":"review_summary_line","out":"  Self-improvement review: done","payload":{"text":"  Self-improvement review: done  "}}
-{"func":"review_summary_line","out":null,"payload":{"text":"   "}}
-{"func":"review_summary_line","out":null,"payload":{}}
-{"func":"review_summary_line","out":null,"payload":null}
-{"func":"clarify_reply","out":{"outcome":"cancelled"},"reply":null,"params":{"questions":[{"qid":"q1","question":"Q?"}]}}
-{"func":"clarify_reply","out":{"outcome":"cancelled"},"reply":null,"params":{}}
-{"func":"clarify_reply","out":{"outcome":"cancelled"},"reply":{"outcome":"cancelled"},"params":{}}
-{"func":"clarify_reply","out":{"answers":{"q1":"yes","q2":null},"outcome":"submitted"},"reply":{"answers":{"q1":"yes","q2":null},"outcome":"submitted"},"params":{"questions":[{"qid":"q1","question":"a","choices":[1,2],"multi_select":true},{"qid":"q2"}]}}
-{"func":"clarify_reply","out":{"answers":{"q1":"5","q2":"true"},"outcome":"timed_out"},"reply":{"answers":{"q1":5,"q2":true},"outcome":"timed_out"},"params":{"questions":[{"qid":"q1"},{"qid":"q2"}]}}
-{"func":"clarify_reply","out":{"answers":{"a":"[1, 2]","b":"{\"k\": \"v\"}"}},"reply":{"answers":{"a":[1,2],"b":{"k":"v"}}},"params":{"questions":[{"qid":"a"}]}}
-{"func":"clarify_reply","out":{"answers":{}},"reply":{"answers":{},"outcome":"unknown"},"params":{"questions":[{"qid":"x"},{"noid":1}]}}
+{"func":"effort_word","out":"none","out":"none","config":{"enabled":false,"effort":"high"}}
+{"func":"effort_word","out":"medium","out":"medium","config":{"effort":"medium"}}
+{"func":"effort_word","out":null,"out":null,"config":{"enabled":true,"effort":""}}
+{"func":"effort_word","out":null,"out":null,"config":{}}
+{"func":"effort_word","out":null,"out":null,"config":null}
+{"func":"effort_word","out":null,"out":null,"config":"not-a-dict"}
+{"func":"effort_word","out":"low","out":"low","config":{"enabled":0,"effort":"low"}}
+{"func":"review_summary_line","out":"  Self-improvement review: done","out":"  Self-improvement review: done","payload":{"text":"  Self-improvement review: done  "}}
+{"func":"review_summary_line","out":null,"out":null,"payload":{"text":"   "}}
+{"func":"review_summary_line","out":null,"out":null,"payload":{}}
+{"func":"review_summary_line","out":null,"out":null,"payload":null}
+{"func":"clarify_reply","out":{"outcome":"cancelled"},"out":{"outcome":"cancelled"},"reply":null,"params":{"questions":[{"qid":"q1","question":"Q?"}]}}
+{"func":"clarify_reply","out":{"outcome":"cancelled"},"out":{"outcome":"cancelled"},"reply":null,"params":{}}
+{"func":"clarify_reply","out":{"outcome":"cancelled"},"out":{"outcome":"cancelled"},"reply":{"outcome":"cancelled"},"params":{}}
+{"func":"clarify_reply","out":{"answers":{"q1":"yes","q2":null},"outcome":"submitted"},"out":{"answers":{"q1":"yes","q2":null},"outcome":"submitted"},"reply":{"answers":{"q1":"yes","q2":null},"outcome":"submitted"},"params":{"questions":[{"qid":"q1","question":"a","choices":[1,2],"multi_select":true},{"qid":"q2"}]}}
+{"func":"clarify_reply","out":{"answers":{"q1":"5","q2":"true"},"outcome":"timed_out"},"out":{"answers":{"q1":"5","q2":"true"},"outcome":"timed_out"},"reply":{"answers":{"q1":5,"q2":true},"outcome":"timed_out"},"params":{"questions":[{"qid":"q1"},{"qid":"q2"}]}}
+{"func":"clarify_reply","out":{"answers":{"a":"[1, 2]","b":"{\"k\": \"v\"}"}},"out":{"answers":{"a":"[1, 2]","b":"{\"k\": \"v\"}"}},"reply":{"answers":{"a":[1,2],"b":{"k":"v"}}},"params":{"questions":[{"qid":"a"}]}}
+{"func":"clarify_reply","out":{"answers":{}},"out":{"answers":{}},"reply":{"answers":{},"outcome":"unknown"},"params":{"questions":[{"qid":"x"},{"noid":1}]}}

@@ -1,17 +1,17 @@
-{"func":"sched_exec","out":"abc","job_id":"j1","request_id":"cron:j1:abc","case":"matching prefix stripped"}
-{"func":"sched_exec","out":"other:abc","job_id":"j1","request_id":"other:abc","case":"no prefix unchanged"}
-{"func":"sched_exec","out":"","job_id":"j1","request_id":"cron:j1:","case":"empty execution id"}
-{"func":"sched_exec","out":"cron:x","job_id":"job-2","request_id":"cron:job-2:cron:x","case":"strips only first prefix"}
-{"func":"validate","out":true,"params":{"job_id":"j","request_id":"r","extra_prompt":null},"case":"valid null extra"}
-{"func":"validate","out":true,"params":{"job_id":"j","request_id":"r","extra_prompt":"go"},"case":"valid string extra"}
-{"func":"validate","out":false,"params":{"job_id":"j","request_id":"r"},"case":"missing extra_prompt"}
-{"func":"validate","out":false,"params":{"job_id":"j","request_id":"r","extra_prompt":null,"bogus":1},"case":"extra key rejected"}
-{"func":"validate","out":false,"params":{"job_id":"","request_id":"r","extra_prompt":null},"case":"empty job id"}
-{"func":"validate","out":false,"params":{"job_id":"j","request_id":"","extra_prompt":null},"case":"empty request id"}
-{"func":"validate","out":false,"params":{"job_id":"j","request_id":"r","extra_prompt":5},"case":"numeric extra"}
-{"func":"validate","out":false,"params":null,"case":"null params"}
-{"func":"no_owner","out":"local chat chat1: no gateway in this process owns its session","home":"/h","chat_id":"chat1","case":"no owner message"}
-{"func":"no_owner","out":"local chat : no gateway in this process owns its session","home":"/h","chat_id":"","case":"empty chat id"}
-{"func":"run_flags","out":{},"job":{},"case":"no flags"}
-{"func":"run_flags","out":{"_model_unreachable":true},"job":{"_model_unreachable":true,"id":"j"},"case":"one flag"}
-{"func":"run_flags","out":{"_model_unreachable":true,"_quota_hold_seconds":30},"job":{"_model_unreachable":true,"_quota_hold_seconds":30,"other":"x"},"case":"both flags"}
+{"func":"sched_exec","out":"abc","out":"abc","job_id":"j1","request_id":"cron:j1:abc","case":"matching prefix stripped"}
+{"func":"sched_exec","out":"other:abc","out":"other:abc","job_id":"j1","request_id":"other:abc","case":"no prefix unchanged"}
+{"func":"sched_exec","out":"","out":"","job_id":"j1","request_id":"cron:j1:","case":"empty execution id"}
+{"func":"sched_exec","out":"cron:x","out":"cron:x","job_id":"job-2","request_id":"cron:job-2:cron:x","case":"strips only first prefix"}
+{"func":"validate","out":true,"out":true,"params":{"job_id":"j","request_id":"r","extra_prompt":null},"case":"valid null extra"}
+{"func":"validate","out":true,"out":true,"params":{"job_id":"j","request_id":"r","extra_prompt":"go"},"case":"valid string extra"}
+{"func":"validate","out":false,"out":false,"params":{"job_id":"j","request_id":"r"},"case":"missing extra_prompt"}
+{"func":"validate","out":false,"out":false,"params":{"job_id":"j","request_id":"r","extra_prompt":null,"bogus":1},"case":"extra key rejected"}
+{"func":"validate","out":false,"out":false,"params":{"job_id":"","request_id":"r","extra_prompt":null},"case":"empty job id"}
+{"func":"validate","out":false,"out":false,"params":{"job_id":"j","request_id":"","extra_prompt":null},"case":"empty request id"}
+{"func":"validate","out":false,"out":false,"params":{"job_id":"j","request_id":"r","extra_prompt":5},"case":"numeric extra"}
+{"func":"validate","out":false,"out":false,"params":null,"case":"null params"}
+{"func":"no_owner","out":"local chat chat1: no gateway in this process owns its session","out":"local chat chat1: no gateway in this process owns its session","home":"/h","chat_id":"chat1","case":"no owner message"}
+{"func":"no_owner","out":"local chat : no gateway in this process owns its session","out":"local chat : no gateway in this process owns its session","home":"/h","chat_id":"","case":"empty chat id"}
+{"func":"run_flags","out":{},"out":{},"job":{},"case":"no flags"}
+{"func":"run_flags","out":{"_model_unreachable":true},"out":{"_model_unreachable":true},"job":{"_model_unreachable":true,"id":"j"},"case":"one flag"}
+{"func":"run_flags","out":{"_model_unreachable":true,"_quota_hold_seconds":30},"out":{"_model_unreachable":true,"_quota_hold_seconds":30},"job":{"_model_unreachable":true,"_quota_hold_seconds":30,"other":"x"},"case":"both flags"}

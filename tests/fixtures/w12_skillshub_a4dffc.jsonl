@@ -1,25 +1,25 @@
-{"func":"strip_html","out":"Hello world","case":1,"value":"<b>Hello</b> world"}
-{"func":"strip_html","out":"plain text","case":2,"value":"plain text"}
-{"func":"strip_html","out":"x","case":3,"value":"<div><span>x</span></div>"}
-{"func":"strip_html","out":"a  c","case":4,"value":"a < b > c"}
-{"func":"strip_html","out":"","case":5,"value":""}
-{"func":"extract_repo_slug","out":"owner/repo","case":6,"repo_value":"https://github.com/owner/repo"}
-{"func":"extract_repo_slug","out":"owner/repo","case":7,"repo_value":"owner/repo/tree/main"}
-{"func":"extract_repo_slug","out":null,"case":8,"repo_value":""}
-{"func":"extract_repo_slug","out":null,"case":9,"repo_value":"single"}
-{"func":"extract_repo_slug","out":"o/r","case":10,"repo_value":" https://github.com/o/r "}
-{"func":"normalize_identifier","out":"o/r/s","case":11,"identifier":"skills-sh/o/r/s"}
-{"func":"normalize_identifier","out":"o/r/s","case":12,"identifier":"skills.sh/o/r/s"}
-{"func":"normalize_identifier","out":"x","case":13,"identifier":"skils-sh/x"}
-{"func":"normalize_identifier","out":"plain/id","case":14,"identifier":"plain/id"}
-{"func":"wrap_identifier","out":"skills-sh/o/r/s","case":15,"identifier":"o/r/s"}
-{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://github.com/o/r"},"case":16,"canonical":"o/r/s","detail":null}
-{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/solo"},"case":17,"canonical":"solo","detail":null}
-{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://override","weekly_installs":"1.2K","install_command":"npx skills add o/r"},"case":18,"canonical":"o/r/s","detail":{"weekly_installs":"1.2K","install_command":"npx skills add o/r","repo_url":"https://override"}}
-{"func":"token_variants","out":["oauth skill","oauth-skill"],"case":19,"value":"OAuth Skill"}
-{"func":"token_variants","out":["@my-skill","@my_skill","my-skill","my_skill"],"case":20,"value":"@My_Skill"}
-{"func":"token_variants","out":["my-tool","skills-my-tool","skills/my-tool"],"case":21,"value":"skills/my-tool"}
-{"func":"token_variants","out":[],"case":22,"value":null}
-{"func":"token_variants","out":[],"case":23,"value":""}
-{"func":"token_variants","out":["@@foo","foo"],"case":24,"value":"@@foo"}
-{"func":"token_variants","out":["hello, world! v2.0","hello-world-v2-0"],"case":25,"value":"Hello, World! v2.0"}
+{"func":"strip_html","out":"Hello world","out":"Hello world","case":1,"value":"<b>Hello</b> world"}
+{"func":"strip_html","out":"plain text","out":"plain text","case":2,"value":"plain text"}
+{"func":"strip_html","out":"x","out":"x","case":3,"value":"<div><span>x</span></div>"}
+{"func":"strip_html","out":"a  c","out":"a  c","case":4,"value":"a < b > c"}
+{"func":"strip_html","out":"","out":"","case":5,"value":""}
+{"func":"extract_repo_slug","out":"owner/repo","out":"owner/repo","case":6,"repo_value":"https://github.com/owner/repo"}
+{"func":"extract_repo_slug","out":"owner/repo","out":"owner/repo","case":7,"repo_value":"owner/repo/tree/main"}
+{"func":"extract_repo_slug","out":null,"out":null,"case":8,"repo_value":""}
+{"func":"extract_repo_slug","out":null,"out":null,"case":9,"repo_value":"single"}
+{"func":"extract_repo_slug","out":"o/r","out":"o/r","case":10,"repo_value":" https://github.com/o/r "}
+{"func":"normalize_identifier","out":"o/r/s","out":"o/r/s","case":11,"identifier":"skills-sh/o/r/s"}
+{"func":"normalize_identifier","out":"o/r/s","out":"o/r/s","case":12,"identifier":"skills.sh/o/r/s"}
+{"func":"normalize_identifier","out":"x","out":"x","case":13,"identifier":"skils-sh/x"}
+{"func":"normalize_identifier","out":"plain/id","out":"plain/id","case":14,"identifier":"plain/id"}
+{"func":"wrap_identifier","out":"skills-sh/o/r/s","out":"skills-sh/o/r/s","case":15,"identifier":"o/r/s"}
+{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://github.com/o/r"},"out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://github.com/o/r"},"case":16,"canonical":"o/r/s","detail":null}
+{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/solo"},"out":{"detail_url":"https://skills.sh/solo"},"case":17,"canonical":"solo","detail":null}
+{"func":"detail_to_metadata","out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://override","weekly_installs":"1.2K","install_command":"npx skills add o/r"},"out":{"detail_url":"https://skills.sh/o/r/s","repo_url":"https://override","weekly_installs":"1.2K","install_command":"npx skills add o/r"},"case":18,"canonical":"o/r/s","detail":{"weekly_installs":"1.2K","install_command":"npx skills add o/r","repo_url":"https://override"}}
+{"func":"token_variants","out":["oauth skill","oauth-skill"],"out":["oauth skill","oauth-skill"],"case":19,"value":"OAuth Skill"}
+{"func":"token_variants","out":["@my-skill","@my_skill","my-skill","my_skill"],"out":["@my-skill","@my_skill","my-skill","my_skill"],"case":20,"value":"@My_Skill"}
+{"func":"token_variants","out":["my-tool","skills-my-tool","skills/my-tool"],"out":["my-tool","skills-my-tool","skills/my-tool"],"case":21,"value":"skills/my-tool"}
+{"func":"token_variants","out":[],"out":[],"case":22,"value":null}
+{"func":"token_variants","out":[],"out":[],"case":23,"value":""}
+{"func":"token_variants","out":["@@foo","foo"],"out":["@@foo","foo"],"case":24,"value":"@@foo"}
+{"func":"token_variants","out":["hello, world! v2.0","hello-world-v2-0"],"out":["hello, world! v2.0","hello-world-v2-0"],"case":25,"value":"Hello, World! v2.0"}

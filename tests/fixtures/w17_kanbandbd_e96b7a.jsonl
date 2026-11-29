@@ -1,17 +1,17 @@
-{"func":"wait_status","out":0,"returncode":0}
-{"func":"wait_status","out":256,"returncode":1}
-{"func":"wait_status","out":61696,"returncode":-15}
-{"func":"wait_status","out":65280,"returncode":511}
-{"func":"exit_code_kind","out":{"kind":"clean_exit","code":0},"code":0,"rate_limit_code":75,"terminal_provider_code":78}
-{"func":"exit_code_kind","out":{"kind":"rate_limited","code":75},"code":75,"rate_limit_code":75,"terminal_provider_code":78}
-{"func":"exit_code_kind","out":{"kind":"terminal_provider","code":78},"code":78,"rate_limit_code":75,"terminal_provider_code":78}
-{"func":"exit_code_kind","out":{"kind":"nonzero_exit","code":7},"code":7,"rate_limit_code":75,"terminal_provider_code":78}
-{"func":"error_fingerprint","out":"pid 12345 failed at <ts>","error_text":"  PID 12345 failed at 1700000000  "}
-{"func":"error_fingerprint","out":"pid n boom pid n again","error_text":"pid 42 boom pid 43 again"}
-{"func":"error_fingerprint","out":"timeout <ts> after 12ms","error_text":"TIMEOUT 1700000000000 after 12ms"}
-{"func":"error_fingerprint","out":"","error_text":""}
-{"func":"worker_survived","out":true,"termination":{"host_local":true,"termination_attempted":true,"terminated":false}}
-{"func":"worker_survived","out":true,"termination":{"host_local":true,"signal_refused":true,"terminated":false}}
-{"func":"worker_survived","out":false,"termination":{"host_local":true,"termination_attempted":true,"terminated":true}}
-{"func":"worker_survived","out":false,"termination":{"host_local":false,"termination_attempted":true,"terminated":false}}
-{"func":"worker_survived","out":false,"termination":{}}
+{"func":"wait_status","out":0,"out":0,"returncode":0}
+{"func":"wait_status","out":256,"out":256,"returncode":1}
+{"func":"wait_status","out":61696,"out":61696,"returncode":-15}
+{"func":"wait_status","out":65280,"out":65280,"returncode":511}
+{"func":"exit_code_kind","out":{"kind":"clean_exit","code":0},"out":{"kind":"clean_exit","code":0},"code":0,"rate_limit_code":75,"terminal_provider_code":78}
+{"func":"exit_code_kind","out":{"kind":"rate_limited","code":75},"out":{"kind":"rate_limited","code":75},"code":75,"rate_limit_code":75,"terminal_provider_code":78}
+{"func":"exit_code_kind","out":{"kind":"terminal_provider","code":78},"out":{"kind":"terminal_provider","code":78},"code":78,"rate_limit_code":75,"terminal_provider_code":78}
+{"func":"exit_code_kind","out":{"kind":"nonzero_exit","code":7},"out":{"kind":"nonzero_exit","code":7},"code":7,"rate_limit_code":75,"terminal_provider_code":78}
+{"func":"error_fingerprint","out":"pid 12345 failed at <ts>","out":"pid 12345 failed at <ts>","error_text":"  PID 12345 failed at 1700000000  "}
+{"func":"error_fingerprint","out":"pid n boom pid n again","out":"pid n boom pid n again","error_text":"pid 42 boom pid 43 again"}
+{"func":"error_fingerprint","out":"timeout <ts> after 12ms","out":"timeout <ts> after 12ms","error_text":"TIMEOUT 1700000000000 after 12ms"}
+{"func":"error_fingerprint","out":"","out":"","error_text":""}
+{"func":"worker_survived","out":true,"out":true,"termination":{"host_local":true,"termination_attempted":true,"terminated":false}}
+{"func":"worker_survived","out":true,"out":true,"termination":{"host_local":true,"signal_refused":true,"terminated":false}}
+{"func":"worker_survived","out":false,"out":false,"termination":{"host_local":true,"termination_attempted":true,"terminated":true}}
+{"func":"worker_survived","out":false,"out":false,"termination":{"host_local":false,"termination_attempted":true,"terminated":false}}
+{"func":"worker_survived","out":false,"out":false,"termination":{}}

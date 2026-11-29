@@ -56,7 +56,7 @@ int main(void) {
         emit_value("out", out);
         for (size_t i = 0; i < json_object_size(in); i++) {
             const char *k = json_object_get_key_at(in, i);
-            if (!k || !strcmp(k, "func")) continue;
+            if (!k || !strcmp(k, "func") || !strcmp(k, "out")) continue;
             fputs(",", stdout);
             emit_value(k, json_copy(json_object_get_at(in, i)));
         }

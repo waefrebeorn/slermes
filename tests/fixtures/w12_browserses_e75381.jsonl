@@ -1,15 +1,15 @@
-{"func":"resolve","out":"","case":1,"cdp_url":""}
-{"func":"resolve","out":"","case":2,"cdp_url":"   "}
-{"func":"resolve","out":"ws://127.0.0.1:9222/devtools/browser/ABC123","case":3,"cdp_url":"ws://127.0.0.1:9222/devtools/browser/ABC123"}
-{"func":"resolve","out":"WSS://Host:1234/devtools/browser/X","case":4,"cdp_url":" WSS://Host:1234/devtools/browser/X "}
-{"func":"resolve","out":"ws://resolved/devtools/browser/x","case":5,"cdp_url":"ws://localhost:9222","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
-{"func":"resolve","out":"ws://localhost:9222/","case":6,"cdp_url":"ws://localhost:9222/","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
-{"func":"resolve","out":"ws://localhost:9222/foo","case":7,"cdp_url":"ws://localhost:9222/foo","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
-{"func":"resolve","out":"ws://[::1]:9222","case":8,"cdp_url":"ws://[::1]:9222","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
-{"func":"resolve","out":"wss://example.com","case":9,"cdp_url":"wss://example.com","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
-{"func":"resolve","out":"ws://resolved/devtools/browser/y","case":10,"cdp_url":"http://127.0.0.1:9222/json/version","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/y"}}
-{"func":"resolve","out":"ws://localhost:9222","case":11,"cdp_url":"ws://localhost:9222","discovery":null}
-{"func":"resolve","out":"ws://localhost:9222","case":12,"cdp_url":"ws://localhost:9222","discovery":{}}
-{"func":"resolve","out":"ws://trimmed","case":13,"cdp_url":"ws://localhost:9222","discovery":{"webSocketDebuggerUrl":"  ws://trimmed  "}}
-{"func":"resolve","out":"ws://resolved/devtools/browser/z","case":14,"cdp_url":"HTTP://HOST:9222/json/version","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/z"}}
-{"func":"resolve","out":"wss://resolved/devtools/browser/q","case":15,"cdp_url":"wss://host:443","discovery":{"webSocketDebuggerUrl":"wss://resolved/devtools/browser/q"}}
+{"func":"resolve","out":"","out":"","case":1,"cdp_url":""}
+{"func":"resolve","out":"","out":"","case":2,"cdp_url":"   "}
+{"func":"resolve","out":"ws://127.0.0.1:9222/devtools/browser/ABC123","out":"ws://127.0.0.1:9222/devtools/browser/ABC123","case":3,"cdp_url":"ws://127.0.0.1:9222/devtools/browser/ABC123"}
+{"func":"resolve","out":"WSS://Host:1234/devtools/browser/X","out":"WSS://Host:1234/devtools/browser/X","case":4,"cdp_url":" WSS://Host:1234/devtools/browser/X "}
+{"func":"resolve","out":"ws://resolved/devtools/browser/x","out":"ws://resolved/devtools/browser/x","case":5,"cdp_url":"ws://localhost:9222","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
+{"func":"resolve","out":"ws://localhost:9222/","out":"ws://localhost:9222/","case":6,"cdp_url":"ws://localhost:9222/","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
+{"func":"resolve","out":"ws://localhost:9222/foo","out":"ws://localhost:9222/foo","case":7,"cdp_url":"ws://localhost:9222/foo","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
+{"func":"resolve","out":"ws://[::1]:9222","out":"ws://[::1]:9222","case":8,"cdp_url":"ws://[::1]:9222","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
+{"func":"resolve","out":"wss://example.com","out":"wss://example.com","case":9,"cdp_url":"wss://example.com","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/x"}}
+{"func":"resolve","out":"ws://resolved/devtools/browser/y","out":"ws://resolved/devtools/browser/y","case":10,"cdp_url":"http://127.0.0.1:9222/json/version","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/y"}}
+{"func":"resolve","out":"ws://localhost:9222","out":"ws://localhost:9222","case":11,"cdp_url":"ws://localhost:9222","discovery":null}
+{"func":"resolve","out":"ws://localhost:9222","out":"ws://localhost:9222","case":12,"cdp_url":"ws://localhost:9222","discovery":{}}
+{"func":"resolve","out":"ws://trimmed","out":"ws://trimmed","case":13,"cdp_url":"ws://localhost:9222","discovery":{"webSocketDebuggerUrl":"  ws://trimmed  "}}
+{"func":"resolve","out":"ws://resolved/devtools/browser/z","out":"ws://resolved/devtools/browser/z","case":14,"cdp_url":"HTTP://HOST:9222/json/version","discovery":{"webSocketDebuggerUrl":"ws://resolved/devtools/browser/z"}}
+{"func":"resolve","out":"wss://resolved/devtools/browser/q","out":"wss://resolved/devtools/browser/q","case":15,"cdp_url":"wss://host:443","discovery":{"webSocketDebuggerUrl":"wss://resolved/devtools/browser/q"}}

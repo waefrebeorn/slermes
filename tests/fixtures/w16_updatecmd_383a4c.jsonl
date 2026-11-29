@@ -1,22 +1,22 @@
-{"func":"debt","out":"tgt1","case":"debt_no_start","pre":"pre1","target":"tgt1","run_start_head":null}
-{"func":"debt","out":"tgt1","case":"debt_empty_start","pre":"pre1","target":"tgt1","run_start_head":""}
-{"func":"debt","out":"tgt1","case":"debt_start_equals_pre","pre":"aaa111","target":"tgt1","run_start_head":"aaa111"}
-{"func":"debt","out":"bbb222","case":"debt_later_move","pre":"bbb222","target":"tgt1","run_start_head":"aaa111"}
-{"func":"debt","out":"","case":"debt_empty_pre","pre":"","target":"tgt1","run_start_head":"aaa111"}
-{"func":"table","out":{"c":1,"d":2},"case":"table_nested","obj":{"a":{"b":{"c":1,"d":2}}},"keys":["a","b"]}
-{"func":"table","out":{},"case":"table_scalar_step","obj":{"a":5},"keys":["a","b"]}
-{"func":"table","out":{},"case":"table_missing","obj":{},"keys":["a"]}
-{"func":"table","out":{"x":1},"case":"table_no_keys","obj":{"x":1},"keys":[]}
-{"func":"startup","out":{"files":["x.py"],"required":false},"case":"sf_null","pyproject":null,"undeclared":["x.py"]}
-{"func":"startup","out":{"files":["x.py","y.py"],"required":false},"case":"sf_empty","pyproject":"","undeclared":["x.py","y.py"]}
-{"func":"startup","out":{"files":["x.py"],"required":false},"case":"sf_other_section","pyproject":"[project]\nname = \"demo\"\n","undeclared":["x.py"]}
-{"func":"startup","out":{"files":["a.py","b/c.py"],"required":true},"case":"sf_declared_two","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\", \"b/c.py\"]\n","undeclared":["x.py"]}
-{"func":"startup","out":{"files":[],"required":true},"case":"sf_declared_empty","pyproject":"[tool.hermes]\nupdate-startup-files = []\n","undeclared":["x.py"]}
-{"func":"startup","out":null,"case":"sf_non_list","pyproject":"[tool.hermes]\nupdate-startup-files = \"a.py\"\n","undeclared":["x.py"]}
-{"func":"startup","out":null,"case":"sf_empty_item","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\", \"\"]\n","undeclared":["x.py"]}
-{"func":"startup","out":null,"case":"sf_invalid_toml","pyproject":"[[bad\n","undeclared":["x.py"]}
-{"func":"startup","out":{"files":["a.py","b.py"],"required":true},"case":"sf_single_quotes","pyproject":"[tool.hermes]\nupdate-startup-files = ['a.py', \"b.py\"]\n","undeclared":[]}
-{"func":"startup","out":{"files":["a.py"],"required":true},"case":"sf_trailing_comment","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\"] # keep\n","undeclared":["x.py"]}
-{"func":"startup","out":{"files":["z.py"],"required":true},"case":"sf_spaced_section","pyproject":"[ tool.hermes ]\nupdate-startup-files = [ \"z.py\" ]\n","undeclared":["x.py"]}
-{"func":"startup","out":{"files":["a\"b.py"],"required":true},"case":"sf_escaped_quote","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a\\\"b.py\"]\n","undeclared":[]}
-{"func":"startup","out":{"files":[],"required":false},"case":"sf_undeclared_empty","pyproject":"[tool.hermes]\nother = 1\n","undeclared":[]}
+{"func":"debt","out":"tgt1","out":"tgt1","case":"debt_no_start","pre":"pre1","target":"tgt1","run_start_head":null}
+{"func":"debt","out":"tgt1","out":"tgt1","case":"debt_empty_start","pre":"pre1","target":"tgt1","run_start_head":""}
+{"func":"debt","out":"tgt1","out":"tgt1","case":"debt_start_equals_pre","pre":"aaa111","target":"tgt1","run_start_head":"aaa111"}
+{"func":"debt","out":"bbb222","out":"bbb222","case":"debt_later_move","pre":"bbb222","target":"tgt1","run_start_head":"aaa111"}
+{"func":"debt","out":"","out":"","case":"debt_empty_pre","pre":"","target":"tgt1","run_start_head":"aaa111"}
+{"func":"table","out":{"c":1,"d":2},"out":{"c":1,"d":2},"case":"table_nested","obj":{"a":{"b":{"c":1,"d":2}}},"keys":["a","b"]}
+{"func":"table","out":{},"out":{},"case":"table_scalar_step","obj":{"a":5},"keys":["a","b"]}
+{"func":"table","out":{},"out":{},"case":"table_missing","obj":{},"keys":["a"]}
+{"func":"table","out":{"x":1},"out":{"x":1},"case":"table_no_keys","obj":{"x":1},"keys":[]}
+{"func":"startup","out":{"files":["x.py"],"required":false},"out":{"files":["x.py"],"required":false},"case":"sf_null","pyproject":null,"undeclared":["x.py"]}
+{"func":"startup","out":{"files":["x.py","y.py"],"required":false},"out":{"files":["x.py","y.py"],"required":false},"case":"sf_empty","pyproject":"","undeclared":["x.py","y.py"]}
+{"func":"startup","out":{"files":["x.py"],"required":false},"out":{"files":["x.py"],"required":false},"case":"sf_other_section","pyproject":"[project]\nname = \"demo\"\n","undeclared":["x.py"]}
+{"func":"startup","out":{"files":["a.py","b/c.py"],"required":true},"out":{"files":["a.py","b/c.py"],"required":true},"case":"sf_declared_two","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\", \"b/c.py\"]\n","undeclared":["x.py"]}
+{"func":"startup","out":{"files":[],"required":true},"out":{"files":[],"required":true},"case":"sf_declared_empty","pyproject":"[tool.hermes]\nupdate-startup-files = []\n","undeclared":["x.py"]}
+{"func":"startup","out":null,"out":null,"case":"sf_non_list","pyproject":"[tool.hermes]\nupdate-startup-files = \"a.py\"\n","undeclared":["x.py"]}
+{"func":"startup","out":null,"out":null,"case":"sf_empty_item","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\", \"\"]\n","undeclared":["x.py"]}
+{"func":"startup","out":null,"out":null,"case":"sf_invalid_toml","pyproject":"[[bad\n","undeclared":["x.py"]}
+{"func":"startup","out":{"files":["a.py","b.py"],"required":true},"out":{"files":["a.py","b.py"],"required":true},"case":"sf_single_quotes","pyproject":"[tool.hermes]\nupdate-startup-files = ['a.py', \"b.py\"]\n","undeclared":[]}
+{"func":"startup","out":{"files":["a.py"],"required":true},"out":{"files":["a.py"],"required":true},"case":"sf_trailing_comment","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a.py\"] # keep\n","undeclared":["x.py"]}
+{"func":"startup","out":{"files":["z.py"],"required":true},"out":{"files":["z.py"],"required":true},"case":"sf_spaced_section","pyproject":"[ tool.hermes ]\nupdate-startup-files = [ \"z.py\" ]\n","undeclared":["x.py"]}
+{"func":"startup","out":{"files":["a\"b.py"],"required":true},"out":{"files":["a\"b.py"],"required":true},"case":"sf_escaped_quote","pyproject":"[tool.hermes]\nupdate-startup-files = [\"a\\\"b.py\"]\n","undeclared":[]}
+{"func":"startup","out":{"files":[],"required":false},"out":{"files":[],"required":false},"case":"sf_undeclared_empty","pyproject":"[tool.hermes]\nother = 1\n","undeclared":[]}

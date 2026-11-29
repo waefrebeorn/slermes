@@ -1,19 +1,19 @@
-{"func":"sleep_ticks","out":5,"seconds":5,"running_ticks":5,"case":"full duration"}
-{"func":"sleep_ticks","out":2,"seconds":5,"running_ticks":2,"case":"stops early"}
-{"func":"sleep_ticks","out":0,"seconds":0,"running_ticks":3,"case":"zero seconds"}
-{"func":"sleep_ticks","out":0,"seconds":4,"running_ticks":0,"case":"already stopped"}
-{"func":"sleep_ticks","out":1,"seconds":3,"running_ticks":1,"case":"one tick"}
-{"func":"prune_due","out":true,"now":10000,"last_ts":0,"case":"well past hour"}
-{"func":"prune_due","out":false,"now":3600,"last_ts":0,"case":"exact boundary is false"}
-{"func":"prune_due","out":true,"now":3600.5,"last_ts":0,"case":"just past boundary"}
-{"func":"prune_due","out":false,"now":100,"last_ts":200,"case":"negative delta"}
-{"func":"stall_timeout","out":300,"env":null,"case":"unset uses default"}
-{"func":"stall_timeout","out":300,"env":"","case":"empty uses default"}
-{"func":"stall_timeout","out":120,"env":"120","case":"valid integer string"}
-{"func":"stall_timeout","out":45.5,"env":"45.5","case":"valid float string"}
-{"func":"stall_timeout","out":300,"env":"garbage","case":"malformed uses default"}
-{"func":"stall_timeout","out":90,"env":" 90 ","case":"padded valid"}
-{"func":"stall_timeout","out":0,"env":"0","case":"zero disables watchdog"}
-{"func":"drain_releases","out":[],"release_keys":[],"case":"nothing pending"}
-{"func":"drain_releases","out":["a"],"release_keys":["a"],"case":"one release"}
-{"func":"drain_releases","out":["a","b","c"],"release_keys":["a","b","c"],"case":"insertion order preserved"}
+{"func":"sleep_ticks","out":5,"out":5,"seconds":5,"running_ticks":5,"case":"full duration"}
+{"func":"sleep_ticks","out":2,"out":2,"seconds":5,"running_ticks":2,"case":"stops early"}
+{"func":"sleep_ticks","out":0,"out":0,"seconds":0,"running_ticks":3,"case":"zero seconds"}
+{"func":"sleep_ticks","out":0,"out":0,"seconds":4,"running_ticks":0,"case":"already stopped"}
+{"func":"sleep_ticks","out":1,"out":1,"seconds":3,"running_ticks":1,"case":"one tick"}
+{"func":"prune_due","out":true,"out":true,"now":10000,"last_ts":0,"case":"well past hour"}
+{"func":"prune_due","out":false,"out":false,"now":3600,"last_ts":0,"case":"exact boundary is false"}
+{"func":"prune_due","out":true,"out":true,"now":3600.5,"last_ts":0,"case":"just past boundary"}
+{"func":"prune_due","out":false,"out":false,"now":100,"last_ts":200,"case":"negative delta"}
+{"func":"stall_timeout","out":300,"out":300,"env":null,"case":"unset uses default"}
+{"func":"stall_timeout","out":300,"out":300,"env":"","case":"empty uses default"}
+{"func":"stall_timeout","out":120,"out":120,"env":"120","case":"valid integer string"}
+{"func":"stall_timeout","out":45.5,"out":45.5,"env":"45.5","case":"valid float string"}
+{"func":"stall_timeout","out":300,"out":300,"env":"garbage","case":"malformed uses default"}
+{"func":"stall_timeout","out":90,"out":90,"env":" 90 ","case":"padded valid"}
+{"func":"stall_timeout","out":0,"out":0,"env":"0","case":"zero disables watchdog"}
+{"func":"drain_releases","out":[],"out":[],"release_keys":[],"case":"nothing pending"}
+{"func":"drain_releases","out":["a"],"out":["a"],"release_keys":["a"],"case":"one release"}
+{"func":"drain_releases","out":["a","b","c"],"out":["a","b","c"],"release_keys":["a","b","c"],"case":"insertion order preserved"}

@@ -1,17 +1,17 @@
-{"func":"unlock_params","out":{"backend":"kwallet","display_name":"KDE Wallet"},"backend":"kwallet","display_name":"KDE Wallet"}
-{"func":"unlock_params","out":{"backend":"","display_name":""},"backend":"","display_name":""}
-{"func":"unlock_params","out":{"backend":null,"display_name":"x"},"backend":null,"display_name":"x"}
-{"func":"save_login_params","out":{"origin":"https://x.example","site":"x.example"},"origin":"https://x.example","site":"x.example"}
-{"func":"save_login_params","out":{"origin":"","site":"local"},"origin":"","site":"local"}
-{"func":"code_params","out":{"site":"mail.example","hint":" emailed code "},"site":"mail.example","hint":" emailed code "}
-{"func":"code_params","out":{"site":"s","hint":null},"site":"s","hint":null}
-{"func":"save_login","out":{"password":"s3cr3t","username":"u"},"raw":"{\"password\": \"s3cr3t\", \"username\": \"u\"}"}
-{"func":"save_login","out":null,"raw":"{\"password\": \"\"}"}
-{"func":"save_login","out":null,"raw":"{\"username\": \"u\"}"}
-{"func":"save_login","out":null,"raw":"not json"}
-{"func":"save_login","out":null,"raw":""}
-{"func":"save_login","out":null,"raw":null}
-{"func":"save_login","out":null,"raw":"[1, 2]"}
-{"func":"save_login","out":null,"raw":"{\"password\": 0}"}
-{"func":"save_login","out":{"password":true,"n":3},"raw":"{\"password\": true, \"n\": 3}"}
-{"func":"timeouts","out":{"unlock":120,"save_login":180,"code":180}}
+{"func":"unlock_params","out":{"backend":"kwallet","display_name":"KDE Wallet"},"out":{"backend":"kwallet","display_name":"KDE Wallet"},"backend":"kwallet","display_name":"KDE Wallet"}
+{"func":"unlock_params","out":{"backend":"","display_name":""},"out":{"backend":"","display_name":""},"backend":"","display_name":""}
+{"func":"unlock_params","out":{"backend":null,"display_name":"x"},"out":{"backend":null,"display_name":"x"},"backend":null,"display_name":"x"}
+{"func":"save_login_params","out":{"origin":"https://x.example","site":"x.example"},"out":{"origin":"https://x.example","site":"x.example"},"origin":"https://x.example","site":"x.example"}
+{"func":"save_login_params","out":{"origin":"","site":"local"},"out":{"origin":"","site":"local"},"origin":"","site":"local"}
+{"func":"code_params","out":{"site":"mail.example","hint":" emailed code "},"out":{"site":"mail.example","hint":" emailed code "},"site":"mail.example","hint":" emailed code "}
+{"func":"code_params","out":{"site":"s","hint":null},"out":{"site":"s","hint":null},"site":"s","hint":null}
+{"func":"save_login","out":{"password":"s3cr3t","username":"u"},"out":{"password":"s3cr3t","username":"u"},"raw":"{\"password\": \"s3cr3t\", \"username\": \"u\"}"}
+{"func":"save_login","out":null,"out":null,"raw":"{\"password\": \"\"}"}
+{"func":"save_login","out":null,"out":null,"raw":"{\"username\": \"u\"}"}
+{"func":"save_login","out":null,"out":null,"raw":"not json"}
+{"func":"save_login","out":null,"out":null,"raw":""}
+{"func":"save_login","out":null,"out":null,"raw":null}
+{"func":"save_login","out":null,"out":null,"raw":"[1, 2]"}
+{"func":"save_login","out":null,"out":null,"raw":"{\"password\": 0}"}
+{"func":"save_login","out":{"password":true,"n":3},"out":{"password":true,"n":3},"raw":"{\"password\": true, \"n\": 3}"}
+{"func":"timeouts","out":{"unlock":120,"save_login":180,"code":180},"out":{"unlock":120,"save_login":180,"code":180}}

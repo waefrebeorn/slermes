@@ -1,20 +1,20 @@
-{"func":"is_failure","out":true,"case":"f1_save","output":"ERR_PNPM_STRICT_MIN_RELEASE_AGE_REQUIRES_SAVE"}
-{"func":"is_failure","out":true,"case":"f2_mature","output":"... ERR_PNPM_NO_MATURE_MATCHING_VERSION ..."}
-{"func":"is_failure","out":false,"case":"f3_none","output":"ERR_PNPM_SOMETHING_ELSE"}
-{"func":"is_failure","out":false,"case":"f4_empty","output":""}
-{"func":"kept","out":["1.0.0","2.0.0"],"case":"k1_basic","entry":"foo@1.0.0 || 2.0.0","locked":{"foo":["1.0.0","2.0.0"]}}
-{"func":"kept","out":["2.0.0"],"case":"k2_partial","entry":"foo@1.0.0 || 2.0.0 || 3.0.0","locked":{"foo":["2.0.0"]}}
-{"func":"kept","out":[],"case":"k3_none_locked","entry":"bar@1.0.0","locked":{"foo":["1.0.0"]}}
-{"func":"kept","out":null,"case":"k4_wildcard","entry":"foo*@1.0.0","locked":{}}
-{"func":"kept","out":null,"case":"k5_noat","entry":"plain-package","locked":{}}
-{"func":"kept","out":[],"case":"k6_spaces","entry":"  scoped@pkg@1.0.0 || 2.0.0  ","locked":{"scoped@pkg":["2.0.0","1.0.0"]}}
-{"func":"yaml_scalar","out":"foo@1.2.3","case":"y1_plain","value":"foo@1.2.3"}
-{"func":"yaml_scalar","out":"'@scope/pkg@1.0.0'","case":"y2_scope","value":"@scope/pkg@1.0.0"}
-{"func":"yaml_scalar","out":"'foo: bar'","case":"y3_colon","value":"foo: bar"}
-{"func":"yaml_scalar","out":"'foo #comment'","case":"y4_comment","value":"foo #comment"}
-{"func":"yaml_scalar","out":"'true'","case":"y5_bool","value":"true"}
-{"func":"yaml_scalar","out":"'1.2'","case":"y6_num","value":"1.2"}
-{"func":"yaml_scalar","out":"'- dash'","case":"y7_dash","value":"- dash"}
-{"func":"yaml_scalar","out":"a*b-c.d","case":"y8_plainmid","value":"a*b-c.d"}
-{"func":"exclude_hint","out":"  a range's only matches are newer than minimumReleaseAge (pnpm-workspace.yaml): wait for them\n  to age, or add each exact name@version to minimumReleaseAgeExclude","case":"e1_empty","picks":[]}
-{"func":"exclude_hint","out":"  only versions newer than minimumReleaseAge (pnpm-workspace.yaml) match: wait for them to age,\n  or add them to minimumReleaseAgeExclude:\n    - foo@1.0.0  # <why it cannot wait>\n    - '@scope/pkg@2.0.0'  # <why it cannot wait>","case":"e2_two","picks":["foo@1.0.0","@scope/pkg@2.0.0"]}
+{"func":"is_failure","out":true,"out":true,"case":"f1_save","output":"ERR_PNPM_STRICT_MIN_RELEASE_AGE_REQUIRES_SAVE"}
+{"func":"is_failure","out":true,"out":true,"case":"f2_mature","output":"... ERR_PNPM_NO_MATURE_MATCHING_VERSION ..."}
+{"func":"is_failure","out":false,"out":false,"case":"f3_none","output":"ERR_PNPM_SOMETHING_ELSE"}
+{"func":"is_failure","out":false,"out":false,"case":"f4_empty","output":""}
+{"func":"kept","out":["1.0.0","2.0.0"],"out":["1.0.0","2.0.0"],"case":"k1_basic","entry":"foo@1.0.0 || 2.0.0","locked":{"foo":["1.0.0","2.0.0"]}}
+{"func":"kept","out":["2.0.0"],"out":["2.0.0"],"case":"k2_partial","entry":"foo@1.0.0 || 2.0.0 || 3.0.0","locked":{"foo":["2.0.0"]}}
+{"func":"kept","out":[],"out":[],"case":"k3_none_locked","entry":"bar@1.0.0","locked":{"foo":["1.0.0"]}}
+{"func":"kept","out":null,"out":null,"case":"k4_wildcard","entry":"foo*@1.0.0","locked":{}}
+{"func":"kept","out":null,"out":null,"case":"k5_noat","entry":"plain-package","locked":{}}
+{"func":"kept","out":[],"out":[],"case":"k6_spaces","entry":"  scoped@pkg@1.0.0 || 2.0.0  ","locked":{"scoped@pkg":["2.0.0","1.0.0"]}}
+{"func":"yaml_scalar","out":"foo@1.2.3","out":"foo@1.2.3","case":"y1_plain","value":"foo@1.2.3"}
+{"func":"yaml_scalar","out":"'@scope/pkg@1.0.0'","out":"'@scope/pkg@1.0.0'","case":"y2_scope","value":"@scope/pkg@1.0.0"}
+{"func":"yaml_scalar","out":"'foo: bar'","out":"'foo: bar'","case":"y3_colon","value":"foo: bar"}
+{"func":"yaml_scalar","out":"'foo #comment'","out":"'foo #comment'","case":"y4_comment","value":"foo #comment"}
+{"func":"yaml_scalar","out":"'true'","out":"'true'","case":"y5_bool","value":"true"}
+{"func":"yaml_scalar","out":"'1.2'","out":"'1.2'","case":"y6_num","value":"1.2"}
+{"func":"yaml_scalar","out":"'- dash'","out":"'- dash'","case":"y7_dash","value":"- dash"}
+{"func":"yaml_scalar","out":"a*b-c.d","out":"a*b-c.d","case":"y8_plainmid","value":"a*b-c.d"}
+{"func":"exclude_hint","out":"  a range's only matches are newer than minimumReleaseAge (pnpm-workspace.yaml): wait for them\n  to age, or add each exact name@version to minimumReleaseAgeExclude","out":"  a range's only matches are newer than minimumReleaseAge (pnpm-workspace.yaml): wait for them\n  to age, or add each exact name@version to minimumReleaseAgeExclude","case":"e1_empty","picks":[]}
+{"func":"exclude_hint","out":"  only versions newer than minimumReleaseAge (pnpm-workspace.yaml) match: wait for them to age,\n  or add them to minimumReleaseAgeExclude:\n    - foo@1.0.0  # <why it cannot wait>\n    - '@scope/pkg@2.0.0'  # <why it cannot wait>","out":"  only versions newer than minimumReleaseAge (pnpm-workspace.yaml) match: wait for them to age,\n  or add them to minimumReleaseAgeExclude:\n    - foo@1.0.0  # <why it cannot wait>\n    - '@scope/pkg@2.0.0'  # <why it cannot wait>","case":"e2_two","picks":["foo@1.0.0","@scope/pkg@2.0.0"]}

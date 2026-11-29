@@ -1,8 +1,8 @@
-{"func":"migrate","out":false,"supports":false,"exists":true,"cur":0,"latest":5}
-{"func":"migrate","out":false,"supports":true,"exists":false,"cur":0,"latest":5}
-{"func":"migrate","out":false,"supports":true,"exists":true,"cur":5,"latest":5}
-{"func":"migrate","out":true,"supports":true,"exists":true,"cur":0,"latest":5}
-{"func":"migrate","out":true,"supports":true,"exists":true,"cur":4,"latest":5}
-{"func":"migrate","out":false,"supports":true,"exists":true,"cur":6,"latest":5}
-{"func":"migrate","out":false,"supports":false,"exists":false,"cur":0,"latest":5}
-{"func":"migrate","out":true,"supports":true,"exists":true,"cur":-1,"latest":0}
+{"func":"migrate","out":false,"out":false,"supports":false,"exists":true,"cur":0,"latest":5}
+{"func":"migrate","out":false,"out":false,"supports":true,"exists":false,"cur":0,"latest":5}
+{"func":"migrate","out":false,"out":false,"supports":true,"exists":true,"cur":5,"latest":5}
+{"func":"migrate","out":true,"out":true,"supports":true,"exists":true,"cur":0,"latest":5}
+{"func":"migrate","out":true,"out":true,"supports":true,"exists":true,"cur":4,"latest":5}
+{"func":"migrate","out":false,"out":false,"supports":true,"exists":true,"cur":6,"latest":5}
+{"func":"migrate","out":false,"out":false,"supports":false,"exists":false,"cur":0,"latest":5}
+{"func":"migrate","out":true,"out":true,"supports":true,"exists":true,"cur":-1,"latest":0}

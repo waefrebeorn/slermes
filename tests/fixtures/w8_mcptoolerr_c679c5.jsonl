@@ -1,27 +1,27 @@
-{"func":"resolve_identity_header","out":null,"name":"s","cfg":{}}
-{"func":"resolve_identity_header","out":["X-User","alice"],"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}}}
-{"func":"resolve_identity_header","out":["X"," v "],"name":"s","cfg":{"identity_header":{"name":" X ","value":" v "}}}
-{"func":"resolve_identity_header","out":null,"name":"s","cfg":{"identity_header":{"name":"X","value_from":"bogus","value":"v"}}}
-{"func":"resolve_identity_header","out":null,"name":"s","cfg":{"identity_header":"bad"}}
-{"func":"resolve_identity_header","out":null,"name":"s","cfg":{"identity_header":{"name":"X","value":""}}}
-{"func":"apply_identity_header","out":{},"name":"s","cfg":{},"headers":{}}
-{"func":"apply_identity_header","out":{"X-User":"alice"},"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}},"headers":{}}
-{"func":"apply_identity_header","out":{"x-user":"keep"},"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}},"headers":{"x-user":"keep"}}
-{"func":"apply_identity_header","out":{"X-User":"existing"},"name":"s","cfg":{},"headers":{"X-User":"existing"}}
-{"func":"validate_remote_mcp_url","out":{"ok":"http://example.com/path"},"name":"s","url":" http://example.com/path "}
-{"func":"validate_remote_mcp_url","out":{"ok":"https://x/a?b=1"},"name":"s","url":"https://x/a?b=1"}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got 'ftp' ('ftp://x')"},"name":"s","url":"ftp://x"}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': empty url"},"name":"s","url":""}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': missing host ('http://')"},"name":"s","url":"http://"}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': missing hostname ('http://:8080')"},"name":"s","url":"http://:8080"}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': expected a string, got int"},"name":"s","url":123}
-{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got '' ('not a url')"},"name":"s","url":"not a url"}
-{"func":"validate_remote_mcp_url","out":{"ok":"HTTP://EXAMPLE.COM"},"name":"s","url":"HTTP://EXAMPLE.COM"}
-{"func":"shown_url","out":"https://x/p?token=***&k=1","url":"https://x/p?token=abc&k=1"}
-{"func":"shown_url","out":"https://***:***@x/p","url":"https://u:p@x/p"}
-{"func":"shown_url","out":"http://x","url":"http://x"}
-{"func":"shown_url","out":"https://x/?API_KEY=***","url":"https://x/?API_KEY=secret"}
-{"func":"shown_url","out":"https://***:***@x/p","url":"https://user@x/p"}
-{"func":"shown_url","out":"https://x/?Password=***&secret=***&foo=1","url":"https://x/?Password=abc&secret=s&foo=1"}
-{"func":"shown_url","out":"https://x/?access_token=***&pageToken=***","url":"https://x/?access_token=abc&pageToken=p"}
-{"func":"shown_url","out":"https://***:***@x/p?token=***","url":"https://u:p@x/p?token=t"}
+{"func":"resolve_identity_header","out":null,"out":null,"name":"s","cfg":{}}
+{"func":"resolve_identity_header","out":["X-User","alice"],"out":["X-User","alice"],"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}}}
+{"func":"resolve_identity_header","out":["X"," v "],"out":["X"," v "],"name":"s","cfg":{"identity_header":{"name":" X ","value":" v "}}}
+{"func":"resolve_identity_header","out":null,"out":null,"name":"s","cfg":{"identity_header":{"name":"X","value_from":"bogus","value":"v"}}}
+{"func":"resolve_identity_header","out":null,"out":null,"name":"s","cfg":{"identity_header":"bad"}}
+{"func":"resolve_identity_header","out":null,"out":null,"name":"s","cfg":{"identity_header":{"name":"X","value":""}}}
+{"func":"apply_identity_header","out":{},"out":{},"name":"s","cfg":{},"headers":{}}
+{"func":"apply_identity_header","out":{"X-User":"alice"},"out":{"X-User":"alice"},"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}},"headers":{}}
+{"func":"apply_identity_header","out":{"x-user":"keep"},"out":{"x-user":"keep"},"name":"s","cfg":{"identity_header":{"name":"X-User","value":"alice"}},"headers":{"x-user":"keep"}}
+{"func":"apply_identity_header","out":{"X-User":"existing"},"out":{"X-User":"existing"},"name":"s","cfg":{},"headers":{"X-User":"existing"}}
+{"func":"validate_remote_mcp_url","out":{"ok":"http://example.com/path"},"out":{"ok":"http://example.com/path"},"name":"s","url":" http://example.com/path "}
+{"func":"validate_remote_mcp_url","out":{"ok":"https://x/a?b=1"},"out":{"ok":"https://x/a?b=1"},"name":"s","url":"https://x/a?b=1"}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got 'ftp' ('ftp://x')"},"out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got 'ftp' ('ftp://x')"},"name":"s","url":"ftp://x"}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': empty url"},"out":{"error":"Invalid MCP URL for 's': empty url"},"name":"s","url":""}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': missing host ('http://')"},"out":{"error":"Invalid MCP URL for 's': missing host ('http://')"},"name":"s","url":"http://"}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': missing hostname ('http://:8080')"},"out":{"error":"Invalid MCP URL for 's': missing hostname ('http://:8080')"},"name":"s","url":"http://:8080"}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': expected a string, got int"},"out":{"error":"Invalid MCP URL for 's': expected a string, got int"},"name":"s","url":123}
+{"func":"validate_remote_mcp_url","out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got '' ('not a url')"},"out":{"error":"Invalid MCP URL for 's': scheme must be http or https, got '' ('not a url')"},"name":"s","url":"not a url"}
+{"func":"validate_remote_mcp_url","out":{"ok":"HTTP://EXAMPLE.COM"},"out":{"ok":"HTTP://EXAMPLE.COM"},"name":"s","url":"HTTP://EXAMPLE.COM"}
+{"func":"shown_url","out":"https://x/p?token=***&k=1","out":"https://x/p?token=***&k=1","url":"https://x/p?token=abc&k=1"}
+{"func":"shown_url","out":"https://***:***@x/p","out":"https://***:***@x/p","url":"https://u:p@x/p"}
+{"func":"shown_url","out":"http://x","out":"http://x","url":"http://x"}
+{"func":"shown_url","out":"https://x/?API_KEY=***","out":"https://x/?API_KEY=***","url":"https://x/?API_KEY=secret"}
+{"func":"shown_url","out":"https://***:***@x/p","out":"https://***:***@x/p","url":"https://user@x/p"}
+{"func":"shown_url","out":"https://x/?Password=***&secret=***&foo=1","out":"https://x/?Password=***&secret=***&foo=1","url":"https://x/?Password=abc&secret=s&foo=1"}
+{"func":"shown_url","out":"https://x/?access_token=***&pageToken=***","out":"https://x/?access_token=***&pageToken=***","url":"https://x/?access_token=abc&pageToken=p"}
+{"func":"shown_url","out":"https://***:***@x/p?token=***","out":"https://***:***@x/p?token=***","url":"https://u:p@x/p?token=t"}

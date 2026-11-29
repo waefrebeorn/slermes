@@ -1,22 +1,22 @@
-{"func":"url_literals","out":["https://example.com/x"],"text":"fetch('https://example.com/x')","case":"single quoted"}
-{"func":"url_literals","out":["http://a.b/path?next=//c"],"text":"http://a.b/path?next=//c","case":"slashes in path"}
-{"func":"url_literals","out":["HTTPS://EXAMPLE.COM/Up"],"text":"HTTPS://EXAMPLE.COM/Up","case":"case insensitive"}
-{"func":"url_literals","out":["http://[::1]:8080/"],"text":"const u = 'http://[::1]:8080/';","case":"bracketed ipv6"}
-{"func":"url_literals","out":["http://x","http://host/y"],"text":"const a='http://x)@host/y';","case":"userinfo tail"}
-{"func":"url_literals","out":["//cdn.example.com/x"],"text":"//cdn.example.com/x","protocol_relative":true,"case":"protocol relative"}
-{"func":"url_literals","out":["///cdn.example.com/x"],"text":"///cdn.example.com/x","protocol_relative":true,"case":"three slashes"}
-{"func":"url_literals","out":["\\\\host\\share"],"text":"\\\\host\\share","protocol_relative":true,"case":"unc path"}
-{"func":"url_literals","out":[],"text":"a//b","case":"mid word plain"}
-{"func":"url_literals","out":[],"text":"a//b","protocol_relative":true,"case":"mid word protocol relative"}
-{"func":"url_literals","out":[],"text":"see // comment","protocol_relative":true,"case":"comment not url"}
-{"func":"url_literals","out":["http://x","http://y"],"text":"http://x, http://y.","case":"rstrip punctuation"}
-{"func":"url_literals","out":["https://x/#frag"],"text":"https://x/#frag","case":"fragment"}
-{"func":"url_literals","out":["https://x?q=1"],"text":"https://x?q=1","case":"query"}
-{"func":"url_literals","out":["https://a","http://b"],"text":"fetch(\"https://a\") && fetch('http://b')","case":"two literals"}
-{"func":"url_literals","out":["https://x/y"],"text":"https://x/y)]","case":"cut at paren"}
-{"func":"url_literals","out":["http://x/?next=//y"],"text":"http://x/?next=//y","protocol_relative":true,"case":"no double count"}
-{"func":"url_literals","out":[],"text":"text with no urls","case":"none"}
-{"func":"url_literals","out":["https://user@host/p"],"text":"https://user@host/p","case":"userinfo in authority"}
-{"func":"url_literals","out":["https://a.b","https://c.d"],"text":"https://a.b; https://c.d,","case":"multiple rstrip"}
-{"func":"url_literals","out":["https://x","http://y"],"text":"https://x\r\nhttp://y","case":"newline separated"}
-{"func":"url_literals","out":[],"text":"","case":"empty text"}
+{"func":"url_literals","out":["https://example.com/x"],"out":["https://example.com/x"],"text":"fetch('https://example.com/x')","case":"single quoted"}
+{"func":"url_literals","out":["http://a.b/path?next=//c"],"out":["http://a.b/path?next=//c"],"text":"http://a.b/path?next=//c","case":"slashes in path"}
+{"func":"url_literals","out":["HTTPS://EXAMPLE.COM/Up"],"out":["HTTPS://EXAMPLE.COM/Up"],"text":"HTTPS://EXAMPLE.COM/Up","case":"case insensitive"}
+{"func":"url_literals","out":["http://[::1]:8080/"],"out":["http://[::1]:8080/"],"text":"const u = 'http://[::1]:8080/';","case":"bracketed ipv6"}
+{"func":"url_literals","out":["http://x","http://host/y"],"out":["http://x","http://host/y"],"text":"const a='http://x)@host/y';","case":"userinfo tail"}
+{"func":"url_literals","out":["//cdn.example.com/x"],"out":["//cdn.example.com/x"],"text":"//cdn.example.com/x","protocol_relative":true,"case":"protocol relative"}
+{"func":"url_literals","out":["///cdn.example.com/x"],"out":["///cdn.example.com/x"],"text":"///cdn.example.com/x","protocol_relative":true,"case":"three slashes"}
+{"func":"url_literals","out":["\\\\host\\share"],"out":["\\\\host\\share"],"text":"\\\\host\\share","protocol_relative":true,"case":"unc path"}
+{"func":"url_literals","out":[],"out":[],"text":"a//b","case":"mid word plain"}
+{"func":"url_literals","out":[],"out":[],"text":"a//b","protocol_relative":true,"case":"mid word protocol relative"}
+{"func":"url_literals","out":[],"out":[],"text":"see // comment","protocol_relative":true,"case":"comment not url"}
+{"func":"url_literals","out":["http://x","http://y"],"out":["http://x","http://y"],"text":"http://x, http://y.","case":"rstrip punctuation"}
+{"func":"url_literals","out":["https://x/#frag"],"out":["https://x/#frag"],"text":"https://x/#frag","case":"fragment"}
+{"func":"url_literals","out":["https://x?q=1"],"out":["https://x?q=1"],"text":"https://x?q=1","case":"query"}
+{"func":"url_literals","out":["https://a","http://b"],"out":["https://a","http://b"],"text":"fetch(\"https://a\") && fetch('http://b')","case":"two literals"}
+{"func":"url_literals","out":["https://x/y"],"out":["https://x/y"],"text":"https://x/y)]","case":"cut at paren"}
+{"func":"url_literals","out":["http://x/?next=//y"],"out":["http://x/?next=//y"],"text":"http://x/?next=//y","protocol_relative":true,"case":"no double count"}
+{"func":"url_literals","out":[],"out":[],"text":"text with no urls","case":"none"}
+{"func":"url_literals","out":["https://user@host/p"],"out":["https://user@host/p"],"text":"https://user@host/p","case":"userinfo in authority"}
+{"func":"url_literals","out":["https://a.b","https://c.d"],"out":["https://a.b","https://c.d"],"text":"https://a.b; https://c.d,","case":"multiple rstrip"}
+{"func":"url_literals","out":["https://x","http://y"],"out":["https://x","http://y"],"text":"https://x\r\nhttp://y","case":"newline separated"}
+{"func":"url_literals","out":[],"out":[],"text":"","case":"empty text"}

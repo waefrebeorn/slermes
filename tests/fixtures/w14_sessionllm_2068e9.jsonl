@@ -1,19 +1,19 @@
-{"func":"validate","out":{"ok":true},"params":{"template":"commit_message"},"templates":["commit_message"]}
-{"func":"validate","out":{"ok":true},"params":{"instructions":"Write a commit"},"templates":["commit_message"]}
-{"func":"validate","out":{"ok":true},"params":{"input":"some user text"},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"template":"commit_message","bogus":1},"templates":["commit_message"]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"template":7},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","variables":"not-a-dict"},"templates":[]}
-{"func":"validate","out":{"ok":true},"params":{"input":"x","variables":[]},"templates":[]}
-{"func":"validate","out":{"ok":true},"params":{"input":"x","variables":{}},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","temperature":true},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","temperature":"0.3"},"templates":[]}
-{"func":"validate","out":{"ok":true},"params":{"input":"x","temperature":0.69999999999999996,"max_tokens":0},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"template","detail":"unknown one-shot template"},"params":{"template":"unknown_template"},"templates":["commit_message"]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{"template":"   ","instructions":"  "},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"session_id":123,"input":"x"},"templates":[]}
-{"func":"validate","out":{"ok":true},"params":{"template":"  commit_message \t"},"templates":["commit_message"]}
-{"func":"validate","out":{"ok":true},"params":{"input":"x","max_tokens":null,"temperature":null},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","variables":5},"templates":[]}
-{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{"task":"title_generation","variables":{"a":1}},"templates":[]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"template":"commit_message"},"templates":["commit_message"]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"instructions":"Write a commit"},"templates":["commit_message"]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"input":"some user text"},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"template":"commit_message","bogus":1},"templates":["commit_message"]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"template":7},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","variables":"not-a-dict"},"templates":[]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"input":"x","variables":[]},"templates":[]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"input":"x","variables":{}},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","temperature":true},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","temperature":"0.3"},"templates":[]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"input":"x","temperature":0.69999999999999996,"max_tokens":0},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"template","detail":"unknown one-shot template"},"out":{"ok":false,"reason":"invalid_params","field":"template","detail":"unknown one-shot template"},"params":{"template":"unknown_template"},"templates":["commit_message"]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{"template":"   ","instructions":"  "},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"session_id":123,"input":"x"},"templates":[]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"template":"  commit_message \t"},"templates":["commit_message"]}
+{"func":"validate","out":{"ok":true},"out":{"ok":true},"params":{"input":"x","max_tokens":null,"temperature":null},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"out":{"ok":false,"reason":"invalid_params","field":null,"detail":null},"params":{"input":"x","variables":5},"templates":[]}
+{"func":"validate","out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"out":{"ok":false,"reason":"invalid_params","field":"input","detail":"needs a template or instructions/input"},"params":{"task":"title_generation","variables":{"a":1}},"templates":[]}

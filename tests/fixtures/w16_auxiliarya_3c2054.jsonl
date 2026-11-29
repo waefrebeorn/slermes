@@ -1,11 +1,11 @@
-{"func":"async_key","out":"***","case":"static key","client":{"is_openai":true,"api_key":"***","provider":null}}
-{"func":"async_key","out":"tok-from-cmd","case":"callable provider","client":{"is_openai":true,"api_key":"ignored","provider":"tok-from-cmd"}}
-{"func":"async_key","out":"***","case":"not openai ignores provider","client":{"is_openai":false,"api_key":"***","provider":"tok-ignored"}}
-{"func":"async_key","out":null,"case":"null key","client":{"is_openai":true,"api_key":null,"provider":null}}
-{"func":"async_key","out":"","case":"empty key","client":{"is_openai":true,"api_key":"","provider":null}}
-{"func":"async_key","out":"12345","case":"numeric provider stringified","client":{"is_openai":true,"api_key":"old","provider":12345}}
-{"func":"headers","out":{"X-A":"1","X-B":"2"},"case":"mapping","client":{"is_openai":true,"headers":{"X-A":"1","X-B":"2"}}}
-{"func":"headers","out":{},"case":"not mapping","client":{"is_openai":true,"headers":"notmapping"}}
-{"func":"headers","out":{},"case":"null","client":{"is_openai":true,"headers":null}}
-{"func":"headers","out":{},"case":"plain client","client":{"is_openai":false,"headers":{"X-A":"1"}}}
-{"func":"headers","out":{},"case":"empty mapping","client":{"is_openai":true,"headers":{}}}
+{"func":"async_key","out":"***","out":"***","case":"static key","client":{"is_openai":true,"api_key":"***","provider":null}}
+{"func":"async_key","out":"tok-from-cmd","out":"tok-from-cmd","case":"callable provider","client":{"is_openai":true,"api_key":"ignored","provider":"tok-from-cmd"}}
+{"func":"async_key","out":"***","out":"***","case":"not openai ignores provider","client":{"is_openai":false,"api_key":"***","provider":"tok-ignored"}}
+{"func":"async_key","out":null,"out":null,"case":"null key","client":{"is_openai":true,"api_key":null,"provider":null}}
+{"func":"async_key","out":"","out":"","case":"empty key","client":{"is_openai":true,"api_key":"","provider":null}}
+{"func":"async_key","out":"12345","out":"12345","case":"numeric provider stringified","client":{"is_openai":true,"api_key":"old","provider":12345}}
+{"func":"headers","out":{"X-A":"1","X-B":"2"},"out":{"X-A":"1","X-B":"2"},"case":"mapping","client":{"is_openai":true,"headers":{"X-A":"1","X-B":"2"}}}
+{"func":"headers","out":{},"out":{},"case":"not mapping","client":{"is_openai":true,"headers":"notmapping"}}
+{"func":"headers","out":{},"out":{},"case":"null","client":{"is_openai":true,"headers":null}}
+{"func":"headers","out":{},"out":{},"case":"plain client","client":{"is_openai":false,"headers":{"X-A":"1"}}}
+{"func":"headers","out":{},"out":{},"case":"empty mapping","client":{"is_openai":true,"headers":{}}}

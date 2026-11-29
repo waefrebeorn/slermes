@@ -1,20 +1,20 @@
-{"func":"is_os_keychain","out":true,"case":"leaf macOS","backend":{"module":"keyring.backends.macOS","type_name":"Api","name":"macOS Keychain"}}
-{"func":"is_os_keychain","out":true,"case":"leaf Windows","backend":{"module":"keyring.backends.Windows","type_name":"WinVaultKeyring"}}
-{"func":"is_os_keychain","out":true,"case":"leaf secret service","backend":{"module":"keyring.backends.SecretService","type_name":"Keyring"}}
-{"func":"is_os_keychain","out":false,"case":"leaf fail backend","backend":{"module":"keyring.backends.fail","type_name":"Keyring"}}
-{"func":"is_os_keychain","out":false,"case":"leaf null backend","backend":{"module":"keyring.backends.null","type_name":"Keyring"}}
-{"func":"is_os_keychain","out":false,"case":"leaf alt plaintext","backend":{"module":"keyrings.alt.file","type_name":"PlaintextKeyring"}}
-{"func":"is_os_keychain","out":true,"case":"chain with OS child","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.macOS","type_name":"Api"}]}}
-{"func":"is_os_keychain","out":false,"case":"chain with fail child","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.fail","type_name":"Keyring"}]}}
-{"func":"is_os_keychain","out":false,"case":"empty chain","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[]}}
-{"func":"is_os_keychain","out":false,"case":"nested chain with null grandchild","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.chainer","type_name":"Inner","backends":[{"module":"keyring.backends.null","type_name":"Keyring"}]}]}}
-{"func":"backend_label","out":"macOS Keychain","case":"happy macOS name","backend":{"module":"keyring.backends.macOS","type_name":"Api","name":"macOS Keychain"}}
-{"func":"backend_label","out":"Keyring","case":"happy fallback to type name","backend":{"module":"keyring.backends.SecretService","type_name":"Keyring"}}
-{"func":"backend_label","out":"unavailable: the keychain feature is not installed (`hermes pm install --extra keychain`)","case":"import error","import_error":true}
-{"func":"backend_label","out":"unavailable: keyring could not pick a backend (RuntimeError)","case":"backend discovery error","backend_error":true}
-{"func":"backend_label","out":"unavailable: no OS keychain is reachable from this session (keyring backend: keyring.backends.fail.Keyring)","case":"fail backend unavailable","backend":{"module":"keyring.backends.fail","type_name":"Keyring"}}
-{"func":"new_ref","out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-a1b2c3d4","vault_dir":"C:/Users/test/.hermes/vault"},"case":"new vault pointer","vault_dir":"C:/Users/test/.hermes/vault","account_hex":"a1b2c3d4"}
-{"func":"new_ref","out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-","vault_dir":"/tmp/vault"},"case":"empty hex","vault_dir":"/tmp/vault","account_hex":""}
-{"func":"owns","out":true,"case":"same directory","ref":{"storage":"keychain","vault_dir":"C:/Users/test/.hermes/vault"},"vault_dir":"C:/Users/test/.hermes/vault"}
-{"func":"owns","out":false,"case":"cloned directory","ref":{"storage":"keychain","vault_dir":"C:/Users/other/.hermes/vault"},"vault_dir":"C:/Users/test/.hermes/vault"}
-{"func":"owns","out":false,"case":"missing key in ref","ref":{"storage":"keychain"},"vault_dir":"C:/Users/test/.hermes/vault"}
+{"func":"is_os_keychain","out":true,"out":true,"case":"leaf macOS","backend":{"module":"keyring.backends.macOS","type_name":"Api","name":"macOS Keychain"}}
+{"func":"is_os_keychain","out":true,"out":true,"case":"leaf Windows","backend":{"module":"keyring.backends.Windows","type_name":"WinVaultKeyring"}}
+{"func":"is_os_keychain","out":true,"out":true,"case":"leaf secret service","backend":{"module":"keyring.backends.SecretService","type_name":"Keyring"}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"leaf fail backend","backend":{"module":"keyring.backends.fail","type_name":"Keyring"}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"leaf null backend","backend":{"module":"keyring.backends.null","type_name":"Keyring"}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"leaf alt plaintext","backend":{"module":"keyrings.alt.file","type_name":"PlaintextKeyring"}}
+{"func":"is_os_keychain","out":true,"out":true,"case":"chain with OS child","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.macOS","type_name":"Api"}]}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"chain with fail child","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.fail","type_name":"Keyring"}]}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"empty chain","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[]}}
+{"func":"is_os_keychain","out":false,"out":false,"case":"nested chain with null grandchild","backend":{"module":"keyring.backends.chainer","type_name":"ChainerBackend","backends":[{"module":"keyring.backends.chainer","type_name":"Inner","backends":[{"module":"keyring.backends.null","type_name":"Keyring"}]}]}}
+{"func":"backend_label","out":"macOS Keychain","out":"macOS Keychain","case":"happy macOS name","backend":{"module":"keyring.backends.macOS","type_name":"Api","name":"macOS Keychain"}}
+{"func":"backend_label","out":"Keyring","out":"Keyring","case":"happy fallback to type name","backend":{"module":"keyring.backends.SecretService","type_name":"Keyring"}}
+{"func":"backend_label","out":"unavailable: the keychain feature is not installed (`hermes pm install --extra keychain`)","out":"unavailable: the keychain feature is not installed (`hermes pm install --extra keychain`)","case":"import error","import_error":true}
+{"func":"backend_label","out":"unavailable: keyring could not pick a backend (RuntimeError)","out":"unavailable: keyring could not pick a backend (RuntimeError)","case":"backend discovery error","backend_error":true}
+{"func":"backend_label","out":"unavailable: no OS keychain is reachable from this session (keyring backend: keyring.backends.fail.Keyring)","out":"unavailable: no OS keychain is reachable from this session (keyring backend: keyring.backends.fail.Keyring)","case":"fail backend unavailable","backend":{"module":"keyring.backends.fail","type_name":"Keyring"}}
+{"func":"new_ref","out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-a1b2c3d4","vault_dir":"C:/Users/test/.hermes/vault"},"out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-a1b2c3d4","vault_dir":"C:/Users/test/.hermes/vault"},"case":"new vault pointer","vault_dir":"C:/Users/test/.hermes/vault","account_hex":"a1b2c3d4"}
+{"func":"new_ref","out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-","vault_dir":"/tmp/vault"},"out":{"storage":"keychain","service":"Hermes Agent vault key","account":"vault-","vault_dir":"/tmp/vault"},"case":"empty hex","vault_dir":"/tmp/vault","account_hex":""}
+{"func":"owns","out":true,"out":true,"case":"same directory","ref":{"storage":"keychain","vault_dir":"C:/Users/test/.hermes/vault"},"vault_dir":"C:/Users/test/.hermes/vault"}
+{"func":"owns","out":false,"out":false,"case":"cloned directory","ref":{"storage":"keychain","vault_dir":"C:/Users/other/.hermes/vault"},"vault_dir":"C:/Users/test/.hermes/vault"}
+{"func":"owns","out":false,"out":false,"case":"missing key in ref","ref":{"storage":"keychain"},"vault_dir":"C:/Users/test/.hermes/vault"}

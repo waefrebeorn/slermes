@@ -1,14 +1,14 @@
-{"func":"constants","out":{"name":"test-environment","default_extras":["all"],"groups":["dev","test"],"developer_tools":["just"]}}
-{"func":"devtools","out":["just"],"pinned":["just"]}
-{"func":"devtools","out":[],"pinned":[]}
-{"func":"devtools","out":["just"],"pinned":["just","foo"]}
-{"func":"devtools","out":[],"pinned":["foo"]}
-{"func":"devtools","out":[],"pinned":["JUST"]}
-{"func":"parse","out":null,"value":""}
-{"func":"parse","out":["all"],"value":"all"}
-{"func":"parse","out":["a","b"],"value":"a,b"}
-{"func":"parse","out":["a","b","c"],"value":"a, b ,c"}
-{"func":"parse","out":["x","y"],"value":"  x   y  "}
-{"func":"parse","out":["a","b"],"value":"a,,b"}
-{"func":"parse","out":null,"value":","}
-{"func":"parse","out":null,"value":"   "}
+{"func":"constants","out":{"name":"test-environment","default_extras":["all"],"groups":["dev","test"],"developer_tools":["just"]},"out":{"name":"test-environment","default_extras":["all"],"groups":["dev","test"],"developer_tools":["just"]}}
+{"func":"devtools","out":["just"],"out":["just"],"pinned":["just"]}
+{"func":"devtools","out":[],"out":[],"pinned":[]}
+{"func":"devtools","out":["just"],"out":["just"],"pinned":["just","foo"]}
+{"func":"devtools","out":[],"out":[],"pinned":["foo"]}
+{"func":"devtools","out":[],"out":[],"pinned":["JUST"]}
+{"func":"parse","out":null,"out":null,"value":""}
+{"func":"parse","out":["all"],"out":["all"],"value":"all"}
+{"func":"parse","out":["a","b"],"out":["a","b"],"value":"a,b"}
+{"func":"parse","out":["a","b","c"],"out":["a","b","c"],"value":"a, b ,c"}
+{"func":"parse","out":["x","y"],"out":["x","y"],"value":"  x   y  "}
+{"func":"parse","out":["a","b"],"out":["a","b"],"value":"a,,b"}
+{"func":"parse","out":null,"out":null,"value":","}
+{"func":"parse","out":null,"out":null,"value":"   "}

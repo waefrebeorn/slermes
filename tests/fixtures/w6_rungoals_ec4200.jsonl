@@ -1,23 +1,23 @@
-{"func":"final_text","out":"hello","case":1,"agent_kind":"dict","value":{"final_response":"hello"},"has_event":false,"streamed":null}
-{"func":"final_text","out":"  hi  ","case":2,"agent_kind":"dict","value":{"final_response":"  hi  "},"has_event":false,"streamed":null}
-{"func":"final_text","out":"","case":3,"agent_kind":"dict","value":{"final_response":""},"has_event":false,"streamed":null}
-{"func":"final_text","out":"","case":4,"agent_kind":"dict","value":{"final_response":null},"has_event":false,"streamed":null}
-{"func":"final_text","out":"plain text","case":5,"agent_kind":"str","value":"plain text","has_event":false,"streamed":null}
-{"func":"final_text","out":"","case":6,"agent_kind":"str","value":"","has_event":false,"streamed":null}
-{"func":"final_text","out":"streamed value","case":7,"agent_kind":"dict","value":{"final_response":"   "},"has_event":true,"streamed":"streamed value"}
-{"func":"final_text","out":"  stream  ","case":8,"agent_kind":"dict","value":{"final_response":""},"has_event":true,"streamed":"  stream  "}
-{"func":"final_text","out":"","case":9,"agent_kind":"dict","value":{"final_response":""},"has_event":true,"streamed":"   "}
-{"func":"final_text","out":"42","case":10,"agent_kind":"dict","value":{"final_response":42},"has_event":false,"streamed":null}
-{"func":"final_text","out":"","case":11,"agent_kind":"dict","value":{"final_response":0},"has_event":false,"streamed":null}
-{"func":"final_text","out":"","case":12,"agent_kind":"other","value":123,"has_event":false,"streamed":null}
-{"func":"goal_max_turns","out":5,"case":13,"goals":{"max_turns":5}}
-{"func":"goal_max_turns","out":20,"case":14,"goals":{"max_turns":0}}
-{"func":"goal_max_turns","out":7,"case":15,"goals":{"max_turns":"7"}}
-{"func":"goal_max_turns","out":20,"case":16,"goals":{}}
-{"func":"goal_max_turns","out":20,"case":17,"goals":null}
-{"func":"goal_max_turns","out":1,"case":18,"goals":{"max_turns":true}}
-{"func":"goal_max_turns","out":0,"case":19,"goals":{"max_turns":"0"}}
-{"func":"goal_max_turns","out":2,"case":20,"goals":{"max_turns":2.8999999999999999}}
-{"func":"goal_max_turns","out":-3,"case":21,"goals":{"max_turns":-3}}
-{"func":"goal_max_turns","out":20,"case":22,"goals":{"max_turns":"abc"}}
-{"func":"goal_max_turns","out":20,"case":23,"goals":{"max_turns":false}}
+{"func":"final_text","out":"hello","out":"hello","case":1,"agent_kind":"dict","value":{"final_response":"hello"},"has_event":false,"streamed":null}
+{"func":"final_text","out":"  hi  ","out":"  hi  ","case":2,"agent_kind":"dict","value":{"final_response":"  hi  "},"has_event":false,"streamed":null}
+{"func":"final_text","out":"","out":"","case":3,"agent_kind":"dict","value":{"final_response":""},"has_event":false,"streamed":null}
+{"func":"final_text","out":"","out":"","case":4,"agent_kind":"dict","value":{"final_response":null},"has_event":false,"streamed":null}
+{"func":"final_text","out":"plain text","out":"plain text","case":5,"agent_kind":"str","value":"plain text","has_event":false,"streamed":null}
+{"func":"final_text","out":"","out":"","case":6,"agent_kind":"str","value":"","has_event":false,"streamed":null}
+{"func":"final_text","out":"streamed value","out":"streamed value","case":7,"agent_kind":"dict","value":{"final_response":"   "},"has_event":true,"streamed":"streamed value"}
+{"func":"final_text","out":"  stream  ","out":"  stream  ","case":8,"agent_kind":"dict","value":{"final_response":""},"has_event":true,"streamed":"  stream  "}
+{"func":"final_text","out":"","out":"","case":9,"agent_kind":"dict","value":{"final_response":""},"has_event":true,"streamed":"   "}
+{"func":"final_text","out":"42","out":"42","case":10,"agent_kind":"dict","value":{"final_response":42},"has_event":false,"streamed":null}
+{"func":"final_text","out":"","out":"","case":11,"agent_kind":"dict","value":{"final_response":0},"has_event":false,"streamed":null}
+{"func":"final_text","out":"","out":"","case":12,"agent_kind":"other","value":123,"has_event":false,"streamed":null}
+{"func":"goal_max_turns","out":5,"out":5,"case":13,"goals":{"max_turns":5}}
+{"func":"goal_max_turns","out":20,"out":20,"case":14,"goals":{"max_turns":0}}
+{"func":"goal_max_turns","out":7,"out":7,"case":15,"goals":{"max_turns":"7"}}
+{"func":"goal_max_turns","out":20,"out":20,"case":16,"goals":{}}
+{"func":"goal_max_turns","out":20,"out":20,"case":17,"goals":null}
+{"func":"goal_max_turns","out":1,"out":1,"case":18,"goals":{"max_turns":true}}
+{"func":"goal_max_turns","out":0,"out":0,"case":19,"goals":{"max_turns":"0"}}
+{"func":"goal_max_turns","out":2,"out":2,"case":20,"goals":{"max_turns":2.8999999999999999}}
+{"func":"goal_max_turns","out":-3,"out":-3,"case":21,"goals":{"max_turns":-3}}
+{"func":"goal_max_turns","out":20,"out":20,"case":22,"goals":{"max_turns":"abc"}}
+{"func":"goal_max_turns","out":20,"out":20,"case":23,"goals":{"max_turns":false}}

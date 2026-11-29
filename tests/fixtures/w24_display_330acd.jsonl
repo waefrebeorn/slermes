@@ -1,33 +1,33 @@
-{"func":"connected_slugs","out":["stripe"],"case":"mixed","items":[{"connector":"Stripe","connected":true},{"connector":"github","connected":false}]}
-{"func":"connected_slugs","out":["airtable","github","stripe"],"case":"all-connected-sorted","items":[{"connector":"stripe","connected":true},{"connector":"github","connected":true},{"connector":"airtable","connected":true}]}
-{"func":"connected_slugs","out":["stripe"],"case":"case-duplicates","items":[{"connector":"Stripe","connected":true},{"connector":"stripe","connected":true}]}
-{"func":"connected_slugs","out":[""],"case":"missing-connector-key","items":[{"connected":true}]}
-{"func":"connected_slugs","out":["github"],"case":"non-dict-entry","items":["stripe",{"connector":"github","connected":true}]}
-{"func":"connected_slugs","out":["linear"],"case":"connected-truthy-number","items":[{"connector":"linear","connected":1}]}
-{"func":"connected_slugs","out":[],"case":"connected-zero","items":[{"connector":"linear","connected":0}]}
-{"func":"connected_slugs","out":[],"case":"items-null","items":null}
-{"func":"connected_slugs","out":[],"case":"empty-list","items":[]}
-{"func":"connected_slugs","out":["123"],"case":"numeric-connector","items":[{"connector":123,"connected":true}]}
-{"func":"apply_answer","out":{"said":"continue","settled":true,"settled_by":"continue"},"case":"typed-word","raw":"{\"said\": \"continue\"}"}
-{"func":"apply_answer","out":{"said":"hello","settled":true,"settled_by":"continue"},"case":"typed-word-padded","raw":"{\"said\": \"  hello  \"}"}
-{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"case":"empty-said","raw":"{\"said\": \"\"}"}
-{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"case":"blank-said","raw":"{\"said\": \"   \"}"}
-{"func":"apply_answer","out":{"said":null,"settled":true,"settled_by":"continue"},"case":"settled-continue","raw":"{\"settled_by\": \"continue\"}"}
-{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"case":"settled-deadline","raw":"{\"settled_by\": \"deadline\"}"}
-{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"case":"said-null","raw":"{\"said\": null}"}
-{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"case":"empty-object","raw":"{}"}
-{"func":"apply_answer","out":{"said":"5","settled":true,"settled_by":"continue"},"case":"numeric-said","raw":"{\"said\": 5}"}
-{"func":"apply_answer","out":null,"case":"not-json","raw":"not json"}
-{"func":"apply_answer","out":null,"case":"json-list","raw":"[1, 2]"}
-{"func":"apply_answer","out":null,"case":"raw-null","raw":null}
-{"func":"result","out":{"connected":["github","stripe"],"newly_connected":["github"],"suggested":["gmail","stripe"]},"case":"newly-connected","items":[{"connector":"stripe","connected":true},{"connector":"github","connected":true}],"before":["stripe"],"suggested":["gmail","stripe"]}
-{"func":"result","out":{"connected":["stripe"],"newly_connected":["stripe"],"suggested":[],"timed_out":true},"case":"timed-out","items":[{"connector":"stripe","connected":true}],"before":[],"suggested":[],"settled_by":"deadline"}
-{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":["gmail"],"said":"connect gmail"},"case":"with-said","items":[],"before":[],"suggested":["gmail"],"said":"connect gmail"}
-{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"empty-said-omitted","items":[],"before":[],"suggested":[],"said":""}
-{"func":"result","out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"case":"nothing-new","items":[{"connector":"stripe","connected":true}],"before":["stripe","gone"],"suggested":[]}
-{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"items-null","items":null,"before":["stripe"],"suggested":[]}
-{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"suggested-absent","items":[],"before":[]}
-{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"settled-continue-no-timeout","items":[],"before":[],"suggested":[],"settled_by":"continue"}
-{"func":"result","out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"case":"before-non-strings","items":[{"connector":"stripe","connected":true}],"before":[1,null,"stripe"],"suggested":[]}
-{"func":"result","out":{"connected":["github"],"newly_connected":["github"],"suggested":["stripe"]},"case":"disconnected-rows-ignored","items":[{"connector":"stripe","connected":false},{"connector":"github","connected":true}],"before":[],"suggested":["stripe"]}
-{"func":"constants","out":{"off_desktop_note":"The connector card shows only in the Hermes desktop app. Tell the user to connect apps from the desktop app or the portal.","deadline_seconds":600,"settle_reasons":["all_resolved","continue","deadline","interrupt"]},"case":"card-table"}
+{"func":"connected_slugs","out":["stripe"],"out":["stripe"],"case":"mixed","items":[{"connector":"Stripe","connected":true},{"connector":"github","connected":false}]}
+{"func":"connected_slugs","out":["airtable","github","stripe"],"out":["airtable","github","stripe"],"case":"all-connected-sorted","items":[{"connector":"stripe","connected":true},{"connector":"github","connected":true},{"connector":"airtable","connected":true}]}
+{"func":"connected_slugs","out":["stripe"],"out":["stripe"],"case":"case-duplicates","items":[{"connector":"Stripe","connected":true},{"connector":"stripe","connected":true}]}
+{"func":"connected_slugs","out":[""],"out":[""],"case":"missing-connector-key","items":[{"connected":true}]}
+{"func":"connected_slugs","out":["github"],"out":["github"],"case":"non-dict-entry","items":["stripe",{"connector":"github","connected":true}]}
+{"func":"connected_slugs","out":["linear"],"out":["linear"],"case":"connected-truthy-number","items":[{"connector":"linear","connected":1}]}
+{"func":"connected_slugs","out":[],"out":[],"case":"connected-zero","items":[{"connector":"linear","connected":0}]}
+{"func":"connected_slugs","out":[],"out":[],"case":"items-null","items":null}
+{"func":"connected_slugs","out":[],"out":[],"case":"empty-list","items":[]}
+{"func":"connected_slugs","out":["123"],"out":["123"],"case":"numeric-connector","items":[{"connector":123,"connected":true}]}
+{"func":"apply_answer","out":{"said":"continue","settled":true,"settled_by":"continue"},"out":{"said":"continue","settled":true,"settled_by":"continue"},"case":"typed-word","raw":"{\"said\": \"continue\"}"}
+{"func":"apply_answer","out":{"said":"hello","settled":true,"settled_by":"continue"},"out":{"said":"hello","settled":true,"settled_by":"continue"},"case":"typed-word-padded","raw":"{\"said\": \"  hello  \"}"}
+{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"out":{"said":null,"settled":false,"settled_by":null},"case":"empty-said","raw":"{\"said\": \"\"}"}
+{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"out":{"said":null,"settled":false,"settled_by":null},"case":"blank-said","raw":"{\"said\": \"   \"}"}
+{"func":"apply_answer","out":{"said":null,"settled":true,"settled_by":"continue"},"out":{"said":null,"settled":true,"settled_by":"continue"},"case":"settled-continue","raw":"{\"settled_by\": \"continue\"}"}
+{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"out":{"said":null,"settled":false,"settled_by":null},"case":"settled-deadline","raw":"{\"settled_by\": \"deadline\"}"}
+{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"out":{"said":null,"settled":false,"settled_by":null},"case":"said-null","raw":"{\"said\": null}"}
+{"func":"apply_answer","out":{"said":null,"settled":false,"settled_by":null},"out":{"said":null,"settled":false,"settled_by":null},"case":"empty-object","raw":"{}"}
+{"func":"apply_answer","out":{"said":"5","settled":true,"settled_by":"continue"},"out":{"said":"5","settled":true,"settled_by":"continue"},"case":"numeric-said","raw":"{\"said\": 5}"}
+{"func":"apply_answer","out":null,"out":null,"case":"not-json","raw":"not json"}
+{"func":"apply_answer","out":null,"out":null,"case":"json-list","raw":"[1, 2]"}
+{"func":"apply_answer","out":null,"out":null,"case":"raw-null","raw":null}
+{"func":"result","out":{"connected":["github","stripe"],"newly_connected":["github"],"suggested":["gmail","stripe"]},"out":{"connected":["github","stripe"],"newly_connected":["github"],"suggested":["gmail","stripe"]},"case":"newly-connected","items":[{"connector":"stripe","connected":true},{"connector":"github","connected":true}],"before":["stripe"],"suggested":["gmail","stripe"]}
+{"func":"result","out":{"connected":["stripe"],"newly_connected":["stripe"],"suggested":[],"timed_out":true},"out":{"connected":["stripe"],"newly_connected":["stripe"],"suggested":[],"timed_out":true},"case":"timed-out","items":[{"connector":"stripe","connected":true}],"before":[],"suggested":[],"settled_by":"deadline"}
+{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":["gmail"],"said":"connect gmail"},"out":{"connected":[],"newly_connected":[],"suggested":["gmail"],"said":"connect gmail"},"case":"with-said","items":[],"before":[],"suggested":["gmail"],"said":"connect gmail"}
+{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"empty-said-omitted","items":[],"before":[],"suggested":[],"said":""}
+{"func":"result","out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"case":"nothing-new","items":[{"connector":"stripe","connected":true}],"before":["stripe","gone"],"suggested":[]}
+{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"items-null","items":null,"before":["stripe"],"suggested":[]}
+{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"suggested-absent","items":[],"before":[]}
+{"func":"result","out":{"connected":[],"newly_connected":[],"suggested":[]},"out":{"connected":[],"newly_connected":[],"suggested":[]},"case":"settled-continue-no-timeout","items":[],"before":[],"suggested":[],"settled_by":"continue"}
+{"func":"result","out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"out":{"connected":["stripe"],"newly_connected":[],"suggested":[]},"case":"before-non-strings","items":[{"connector":"stripe","connected":true}],"before":[1,null,"stripe"],"suggested":[]}
+{"func":"result","out":{"connected":["github"],"newly_connected":["github"],"suggested":["stripe"]},"out":{"connected":["github"],"newly_connected":["github"],"suggested":["stripe"]},"case":"disconnected-rows-ignored","items":[{"connector":"stripe","connected":false},{"connector":"github","connected":true}],"before":[],"suggested":["stripe"]}
+{"func":"constants","out":{"off_desktop_note":"The connector card shows only in the Hermes desktop app. Tell the user to connect apps from the desktop app or the portal.","deadline_seconds":600,"settle_reasons":["all_resolved","continue","deadline","interrupt"]},"out":{"off_desktop_note":"The connector card shows only in the Hermes desktop app. Tell the user to connect apps from the desktop app or the portal.","deadline_seconds":600,"settle_reasons":["all_resolved","continue","deadline","interrupt"]},"case":"card-table"}

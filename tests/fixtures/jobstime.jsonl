@@ -1,35 +1,35 @@
-{"func":"const","out":{"min":0,"max":1440,"tzkey":"timezone","gkey":"grace_minutes"},"case":"module constants"}
-{"func":"grace","out":{"ok":null},"case":"None","kind":"null"}
-{"func":"grace","out":{"raises":"ValueError"},"case":"bool rejected","kind":"bool","value":true}
-{"func":"grace","out":{"ok":0},"case":"zero is real value","kind":"int","value":"0"}
-{"func":"grace","out":{"ok":720},"case":"normal int","kind":"int","value":"720"}
-{"func":"grace","out":{"ok":1440},"case":"max int","kind":"int","value":"1440"}
-{"func":"grace","out":{"raises":"ValueError"},"case":"above max","kind":"int","value":"1441"}
-{"func":"grace","out":{"raises":"ValueError"},"case":"negative","kind":"int","value":"-1"}
-{"func":"grace","out":{"ok":60},"case":"digit string with spaces","kind":"str","value":" 60 "}
-{"func":"grace","out":{"ok":null},"case":"blank string -> None","kind":"str","value":"  "}
-{"func":"grace","out":{"raises":"ValueError"},"case":"non digit string","kind":"str","value":"abc"}
-{"func":"grace","out":{"raises":"ValueError"},"case":"multiple signs pass isdigit but int fails","kind":"str","value":"+-5"}
-{"func":"grace","out":{"ok":7},"case":"leading zeros","kind":"str","value":"0007"}
-{"func":"grace","out":{"ok":60},"case":"float integral","kind":"float","value":"60.0"}
-{"func":"grace","out":{"raises":"ValueError"},"case":"float non integral","kind":"float","value":"60.5"}
-{"func":"tz","out":{"ok":null},"case":"None -> None","kind":"null"}
-{"func":"tz","out":{"ok":"UTC"},"case":"UTC with spaces","kind":"str","value":" UTC "}
-{"func":"tz","out":{"ok":"America/New_York"},"case":"valid IANA","kind":"str","value":"America/New_York"}
-{"func":"tz","out":{"raises":"ValueError"},"case":"unknown zone","kind":"str","value":"Mars/Olympus"}
-{"func":"tz","out":{"ok":null},"case":"blank -> None","kind":"str","value":"   "}
-{"func":"tz","out":{"raises":"ValueError"},"case":"non string","kind":"int","value":"5"}
-{"func":"zone","out":{"zone":"Europe/London"},"case":"dict valid","mode":"dict","value":"Europe/London"}
-{"func":"zone","out":{"zone":null},"case":"dict null","mode":"dict","value":null}
-{"func":"zone","out":{"zone":"Asia/Hong_Kong"},"case":"bare valid","mode":"bare","value":"Asia/Hong_Kong"}
-{"func":"zone","out":{"zone":null},"case":"bare corrupt","mode":"bare","value":"Nope/Nope"}
-{"func":"zone","out":{"zone":null},"case":"bare empty","mode":"bare","value":""}
-{"func":"sec","out":{"seconds":120},"case":"2 min -> 120","kind":"int","value":"2"}
-{"func":"sec","out":{"seconds":0},"case":"0 min -> 0","kind":"str","value":"0"}
-{"func":"sec","out":{"seconds":null},"case":"negative -> None","kind":"int","value":"-1"}
-{"func":"sec","out":{"seconds":null},"case":"garbage -> None","kind":"str","value":"bad"}
-{"func":"prune","out":{"grace_minutes":0,"keep":1},"case":"blank timezone dropped, 0 grace kept","record":{"timezone":"","grace_minutes":0,"keep":1}}
-{"func":"prune","out":{"timezone":"UTC"},"case":"null grace dropped, tz kept","record":{"timezone":"UTC","grace_minutes":null}}
-{"func":"prune","out":{"grace_minutes":5},"case":"null timezone dropped","record":{"timezone":null,"grace_minutes":5}}
-{"func":"prune","out":{"grace_minutes":""},"case":"false timezone dropped, empty grace kept","record":{"timezone":false,"grace_minutes":""}}
-{"func":"prune","out":{"id":"j1"},"case":"no optional keys","record":{"id":"j1"}}
+{"func":"const","out":{"min":0,"max":1440,"tzkey":"timezone","gkey":"grace_minutes"},"out":{"min":0,"max":1440,"tzkey":"timezone","gkey":"grace_minutes"},"case":"module constants"}
+{"func":"grace","out":{"ok":null},"out":{"ok":null},"case":"None","kind":"null"}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"bool rejected","kind":"bool","value":true}
+{"func":"grace","out":{"ok":0},"out":{"ok":0},"case":"zero is real value","kind":"int","value":"0"}
+{"func":"grace","out":{"ok":720},"out":{"ok":720},"case":"normal int","kind":"int","value":"720"}
+{"func":"grace","out":{"ok":1440},"out":{"ok":1440},"case":"max int","kind":"int","value":"1440"}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"above max","kind":"int","value":"1441"}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"negative","kind":"int","value":"-1"}
+{"func":"grace","out":{"ok":60},"out":{"ok":60},"case":"digit string with spaces","kind":"str","value":" 60 "}
+{"func":"grace","out":{"ok":null},"out":{"ok":null},"case":"blank string -> None","kind":"str","value":"  "}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"non digit string","kind":"str","value":"abc"}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"multiple signs pass isdigit but int fails","kind":"str","value":"+-5"}
+{"func":"grace","out":{"ok":7},"out":{"ok":7},"case":"leading zeros","kind":"str","value":"0007"}
+{"func":"grace","out":{"ok":60},"out":{"ok":60},"case":"float integral","kind":"float","value":"60.0"}
+{"func":"grace","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"float non integral","kind":"float","value":"60.5"}
+{"func":"tz","out":{"ok":null},"out":{"ok":null},"case":"None -> None","kind":"null"}
+{"func":"tz","out":{"ok":"UTC"},"out":{"ok":"UTC"},"case":"UTC with spaces","kind":"str","value":" UTC "}
+{"func":"tz","out":{"ok":"America/New_York"},"out":{"ok":"America/New_York"},"case":"valid IANA","kind":"str","value":"America/New_York"}
+{"func":"tz","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"unknown zone","kind":"str","value":"Mars/Olympus"}
+{"func":"tz","out":{"ok":null},"out":{"ok":null},"case":"blank -> None","kind":"str","value":"   "}
+{"func":"tz","out":{"raises":"ValueError"},"out":{"raises":"ValueError"},"case":"non string","kind":"int","value":"5"}
+{"func":"zone","out":{"zone":"Europe/London"},"out":{"zone":"Europe/London"},"case":"dict valid","mode":"dict","value":"Europe/London"}
+{"func":"zone","out":{"zone":null},"out":{"zone":null},"case":"dict null","mode":"dict","value":null}
+{"func":"zone","out":{"zone":"Asia/Hong_Kong"},"out":{"zone":"Asia/Hong_Kong"},"case":"bare valid","mode":"bare","value":"Asia/Hong_Kong"}
+{"func":"zone","out":{"zone":null},"out":{"zone":null},"case":"bare corrupt","mode":"bare","value":"Nope/Nope"}
+{"func":"zone","out":{"zone":null},"out":{"zone":null},"case":"bare empty","mode":"bare","value":""}
+{"func":"sec","out":{"seconds":120},"out":{"seconds":120},"case":"2 min -> 120","kind":"int","value":"2"}
+{"func":"sec","out":{"seconds":0},"out":{"seconds":0},"case":"0 min -> 0","kind":"str","value":"0"}
+{"func":"sec","out":{"seconds":null},"out":{"seconds":null},"case":"negative -> None","kind":"int","value":"-1"}
+{"func":"sec","out":{"seconds":null},"out":{"seconds":null},"case":"garbage -> None","kind":"str","value":"bad"}
+{"func":"prune","out":{"grace_minutes":0,"keep":1},"out":{"grace_minutes":0,"keep":1},"case":"blank timezone dropped, 0 grace kept","record":{"timezone":"","grace_minutes":0,"keep":1}}
+{"func":"prune","out":{"timezone":"UTC"},"out":{"timezone":"UTC"},"case":"null grace dropped, tz kept","record":{"timezone":"UTC","grace_minutes":null}}
+{"func":"prune","out":{"grace_minutes":5},"out":{"grace_minutes":5},"case":"null timezone dropped","record":{"timezone":null,"grace_minutes":5}}
+{"func":"prune","out":{"grace_minutes":""},"out":{"grace_minutes":""},"case":"false timezone dropped, empty grace kept","record":{"timezone":false,"grace_minutes":""}}
+{"func":"prune","out":{"id":"j1"},"out":{"id":"j1"},"case":"no optional keys","record":{"id":"j1"}}

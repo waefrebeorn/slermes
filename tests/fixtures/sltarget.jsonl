@@ -1,16 +1,16 @@
-{"func":"parse","out":["C01234567",null],"ref":"C01234567"}
-{"func":"parse","out":["GABCDEFGH",null],"ref":"  GABCDEFGH  "}
-{"func":"parse","out":["D12345678","123.456"],"ref":"D12345678:123.456"}
-{"func":"parse","out":["user:U12345678",null],"ref":"U12345678"}
-{"func":"parse","out":["user:U12345678",null],"ref":"<@U12345678>"}
-{"func":"parse","out":["user:U12345678",null],"ref":"<@U12345678|foo>"}
-{"func":"parse","out":["user_name:bob.smith-1",null],"ref":"@bob.smith-1"}
-{"func":"parse","out":null,"ref":"c12345678"}
-{"func":"parse","out":null,"ref":"C1234"}
-{"func":"parse","out":["C123456789",null],"ref":"C123456789"}
-{"func":"parse","out":null,"ref":"C12345678:ts:with:colon"}
-{"func":"parse","out":["user_name:a",null],"ref":"@a"}
-{"func":"parse","out":null,"ref":"<@U12345678|>"}
-{"func":"parse","out":null,"ref":"   "}
-{"func":"parse","out":null,"ref":"user:U12345678"}
-{"func":"parse","out":null,"ref":"@over哈哈哈"}
+{"func":"parse","out":["C01234567",null],"out":["C01234567",null],"ref":"C01234567"}
+{"func":"parse","out":["GABCDEFGH",null],"out":["GABCDEFGH",null],"ref":"  GABCDEFGH  "}
+{"func":"parse","out":["D12345678","123.456"],"out":["D12345678","123.456"],"ref":"D12345678:123.456"}
+{"func":"parse","out":["user:U12345678",null],"out":["user:U12345678",null],"ref":"U12345678"}
+{"func":"parse","out":["user:U12345678",null],"out":["user:U12345678",null],"ref":"<@U12345678>"}
+{"func":"parse","out":["user:U12345678",null],"out":["user:U12345678",null],"ref":"<@U12345678|foo>"}
+{"func":"parse","out":["user_name:bob.smith-1",null],"out":["user_name:bob.smith-1",null],"ref":"@bob.smith-1"}
+{"func":"parse","out":null,"out":null,"ref":"c12345678"}
+{"func":"parse","out":null,"out":null,"ref":"C1234"}
+{"func":"parse","out":["C123456789",null],"out":["C123456789",null],"ref":"C123456789"}
+{"func":"parse","out":null,"out":null,"ref":"C12345678:ts:with:colon"}
+{"func":"parse","out":["user_name:a",null],"out":["user_name:a",null],"ref":"@a"}
+{"func":"parse","out":null,"out":null,"ref":"<@U12345678|>"}
+{"func":"parse","out":null,"out":null,"ref":"   "}
+{"func":"parse","out":null,"out":null,"ref":"user:U12345678"}
+{"func":"parse","out":null,"out":null,"ref":"@over哈哈哈"}

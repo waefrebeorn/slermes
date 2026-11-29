@@ -1,35 +1,35 @@
-{"func":"constants","out":{"model_label_budget":44},"case":"budget"}
-{"func":"prefix","out":"","case":"empty-list","model_ids":[]}
-{"func":"prefix","out":"","case":"single-id","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0"]}
-{"func":"prefix","out":"","case":"short-catalog-keeps-names","model_ids":["gpt-5.1","gpt-5.2"]}
-{"func":"prefix","out":"global.anthropic.","case":"over-budget-namespace","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0","global.anthropic.claude-opus-4-5-20251101-v1:0"]}
-{"func":"prefix","out":"","case":"no-dot-in-common","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"]}
-{"func":"prefix","out":"","case":"prefix-eats-an-id","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b"]}
-{"func":"prefix","out":"ERROR:type","case":"wrong-type-member","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",5]}
-{"func":"prefix","out":"","case":"wrong-type-container","model_ids":{"a":"b"}}
-{"func":"label","out":"gpt-5.1","case":"short-id","model_id":"gpt-5.1","prefix":"","suffix":""}
-{"func":"label","out":"claude-sonnet-4-5 · Large","case":"with-suffix","model_id":"claude-sonnet-4-5","prefix":"","suffix":"Large"}
-{"func":"label","out":"claude-sonnet-4-5-20250929-v1:0","case":"prefix-and-slash-tail","model_id":"global.anthropic.claude-sonnet-4-5-20250929-v1:0","prefix":"global.anthropic.","suffix":""}
-{"func":"label","out":"Llama-3.3-70B-…t-Q4_K_M-GGUF-extra-long-name","case":"over-budget-elides-middle","model_id":"Llama-3.3-70B-Instruct-Q4_K_M-GGUF-extra-long-name","prefix":"","suffix":""}
-{"func":"label","out":"claude-…-4-5-20250929 · Extra Large Thinking","case":"suffix-shrinks-room","model_id":"claude-sonnet-4-5-20250929","prefix":"","suffix":"Extra Large Thinking"}
-{"func":"label","out":"αααααααααααααα…ααααααααααααααααααααααααααααα","case":"multibyte-counted-as-codepoints","model_id":"ααααααααααααααααααααααααααααααααααααααααααααα","prefix":"","suffix":""}
-{"func":"label","out":"gpt-5.2","case":"null-prefix-and-suffix","model_id":"gpt-5.2","prefix":null,"suffix":null}
-{"func":"label","out":"model-x · Small","case":"omitted-prefix","model_id":"hf.co/org/model-x","suffix":"Small"}
-{"func":"label","out":"ERROR:type","case":"wrong-type-id","model_id":5,"prefix":"","suffix":""}
-{"func":"label","out":"ERROR:type","case":"wrong-type-prefix","model_id":"gpt-5.1","prefix":5,"suffix":""}
-{"func":"around","out":"gpt-5.1","case":"fits","name":"gpt-5.1","others":["gpt-5.2"],"room":44}
-{"func":"around","out":"llama-3.3-70b-instr…","case":"early-difference","name":"llama-3.3-70b-instruct","others":["mistral-7b-instruct"],"room":20}
-{"func":"around","out":"aaaaa…20250929-v1:0","case":"late-difference-window","name":"aaaaaaaaaaaaaaaaaaaaaa-20250929-v1:0","others":["aaaaaaaaaaaaaaaaaaaaaa-20251101-v1:0"],"room":20}
-{"func":"around","out":"meta-llama/llama-3.…","case":"no-lookalikes","name":"meta-llama/llama-3.3-70b-instruct","others":[],"room":20}
-{"func":"around","out":"meta-ll…","case":"tiny-room","name":"meta-llama/llama-3.3-70b-instruct","others":[""],"room":8}
-{"func":"around","out":"abcdefghij","case":"exact-fit","name":"abcdefghij","others":[""],"room":10}
-{"func":"around","out":"ERROR:type","case":"wrong-type-name","name":null,"others":[""],"room":10}
-{"func":"labels","out":["gpt-5.1","gpt-5.2"],"case":"short-catalog","model_ids":["gpt-5.1","gpt-5.2"],"suffixes":{}}
-{"func":"labels","out":[],"case":"empty-catalog","model_ids":[],"suffixes":{}}
-{"func":"labels","out":["meta-llama/llama-3.3-70b-instruct","nousresearch/llama-3.3-70b-instruct"],"case":"org-only-difference","model_ids":["meta-llama/llama-3.3-70b-instruct","nousresearch/llama-3.3-70b-instruct"],"suffixes":{}}
-{"func":"labels","out":["gpt-5.1 #1","gpt-5.1 #2"],"case":"duplicate-ids-get-ordinals","model_ids":["gpt-5.1","gpt-5.1"],"suffixes":{}}
-{"func":"labels","out":["a/x #1 · Large","a/x #2 · Large"],"case":"duplicate-with-plan-suffix","model_ids":["a/x","a/x"],"suffixes":{"a/x":"Large"}}
-{"func":"labels","out":["claude-sonnet-4-5-20250929-v1:0 · Large","claude-opus-4-5-20251101-v1:0 · Small"],"case":"plan-suffix-differs","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0","global.anthropic.claude-opus-4-5-20251101-v1:0"],"suffixes":{"global.anthropic.claude-sonnet-4-5-20250929-v1:0":"Large","global.anthropic.claude-opus-4-5-20251101-v1:0":"Small"}}
-{"func":"labels","out":["org1/a/same-model-name","org2/a/same-model-name","org3/a/same-model-name"],"case":"three-way-clash","model_ids":["org1/a/same-model-name","org2/a/same-model-name","org3/a/same-model-name"],"suffixes":{}}
-{"func":"labels","out":"ERROR:type","case":"wrong-type-container","model_ids":"nope","suffixes":{}}
-{"func":"labels","out":"ERROR:type","case":"wrong-type-member","model_ids":["ok",null],"suffixes":{}}
+{"func":"constants","out":{"model_label_budget":44},"out":{"model_label_budget":44},"case":"budget"}
+{"func":"prefix","out":"","out":"","case":"empty-list","model_ids":[]}
+{"func":"prefix","out":"","out":"","case":"single-id","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0"]}
+{"func":"prefix","out":"","out":"","case":"short-catalog-keeps-names","model_ids":["gpt-5.1","gpt-5.2"]}
+{"func":"prefix","out":"global.anthropic.","out":"global.anthropic.","case":"over-budget-namespace","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0","global.anthropic.claude-opus-4-5-20251101-v1:0"]}
+{"func":"prefix","out":"","out":"","case":"no-dot-in-common","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"]}
+{"func":"prefix","out":"","out":"","case":"prefix-eats-an-id","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b"]}
+{"func":"prefix","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-member","model_ids":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",5]}
+{"func":"prefix","out":"","out":"","case":"wrong-type-container","model_ids":{"a":"b"}}
+{"func":"label","out":"gpt-5.1","out":"gpt-5.1","case":"short-id","model_id":"gpt-5.1","prefix":"","suffix":""}
+{"func":"label","out":"claude-sonnet-4-5 · Large","out":"claude-sonnet-4-5 · Large","case":"with-suffix","model_id":"claude-sonnet-4-5","prefix":"","suffix":"Large"}
+{"func":"label","out":"claude-sonnet-4-5-20250929-v1:0","out":"claude-sonnet-4-5-20250929-v1:0","case":"prefix-and-slash-tail","model_id":"global.anthropic.claude-sonnet-4-5-20250929-v1:0","prefix":"global.anthropic.","suffix":""}
+{"func":"label","out":"Llama-3.3-70B-…t-Q4_K_M-GGUF-extra-long-name","out":"Llama-3.3-70B-…t-Q4_K_M-GGUF-extra-long-name","case":"over-budget-elides-middle","model_id":"Llama-3.3-70B-Instruct-Q4_K_M-GGUF-extra-long-name","prefix":"","suffix":""}
+{"func":"label","out":"claude-…-4-5-20250929 · Extra Large Thinking","out":"claude-…-4-5-20250929 · Extra Large Thinking","case":"suffix-shrinks-room","model_id":"claude-sonnet-4-5-20250929","prefix":"","suffix":"Extra Large Thinking"}
+{"func":"label","out":"αααααααααααααα…ααααααααααααααααααααααααααααα","out":"αααααααααααααα…ααααααααααααααααααααααααααααα","case":"multibyte-counted-as-codepoints","model_id":"ααααααααααααααααααααααααααααααααααααααααααααα","prefix":"","suffix":""}
+{"func":"label","out":"gpt-5.2","out":"gpt-5.2","case":"null-prefix-and-suffix","model_id":"gpt-5.2","prefix":null,"suffix":null}
+{"func":"label","out":"model-x · Small","out":"model-x · Small","case":"omitted-prefix","model_id":"hf.co/org/model-x","suffix":"Small"}
+{"func":"label","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-id","model_id":5,"prefix":"","suffix":""}
+{"func":"label","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-prefix","model_id":"gpt-5.1","prefix":5,"suffix":""}
+{"func":"around","out":"gpt-5.1","out":"gpt-5.1","case":"fits","name":"gpt-5.1","others":["gpt-5.2"],"room":44}
+{"func":"around","out":"llama-3.3-70b-instr…","out":"llama-3.3-70b-instr…","case":"early-difference","name":"llama-3.3-70b-instruct","others":["mistral-7b-instruct"],"room":20}
+{"func":"around","out":"aaaaa…20250929-v1:0","out":"aaaaa…20250929-v1:0","case":"late-difference-window","name":"aaaaaaaaaaaaaaaaaaaaaa-20250929-v1:0","others":["aaaaaaaaaaaaaaaaaaaaaa-20251101-v1:0"],"room":20}
+{"func":"around","out":"meta-llama/llama-3.…","out":"meta-llama/llama-3.…","case":"no-lookalikes","name":"meta-llama/llama-3.3-70b-instruct","others":[],"room":20}
+{"func":"around","out":"meta-ll…","out":"meta-ll…","case":"tiny-room","name":"meta-llama/llama-3.3-70b-instruct","others":[""],"room":8}
+{"func":"around","out":"abcdefghij","out":"abcdefghij","case":"exact-fit","name":"abcdefghij","others":[""],"room":10}
+{"func":"around","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-name","name":null,"others":[""],"room":10}
+{"func":"labels","out":["gpt-5.1","gpt-5.2"],"out":["gpt-5.1","gpt-5.2"],"case":"short-catalog","model_ids":["gpt-5.1","gpt-5.2"],"suffixes":{}}
+{"func":"labels","out":[],"out":[],"case":"empty-catalog","model_ids":[],"suffixes":{}}
+{"func":"labels","out":["meta-llama/llama-3.3-70b-instruct","nousresearch/llama-3.3-70b-instruct"],"out":["meta-llama/llama-3.3-70b-instruct","nousresearch/llama-3.3-70b-instruct"],"case":"org-only-difference","model_ids":["meta-llama/llama-3.3-70b-instruct","nousresearch/llama-3.3-70b-instruct"],"suffixes":{}}
+{"func":"labels","out":["gpt-5.1 #1","gpt-5.1 #2"],"out":["gpt-5.1 #1","gpt-5.1 #2"],"case":"duplicate-ids-get-ordinals","model_ids":["gpt-5.1","gpt-5.1"],"suffixes":{}}
+{"func":"labels","out":["a/x #1 · Large","a/x #2 · Large"],"out":["a/x #1 · Large","a/x #2 · Large"],"case":"duplicate-with-plan-suffix","model_ids":["a/x","a/x"],"suffixes":{"a/x":"Large"}}
+{"func":"labels","out":["claude-sonnet-4-5-20250929-v1:0 · Large","claude-opus-4-5-20251101-v1:0 · Small"],"out":["claude-sonnet-4-5-20250929-v1:0 · Large","claude-opus-4-5-20251101-v1:0 · Small"],"case":"plan-suffix-differs","model_ids":["global.anthropic.claude-sonnet-4-5-20250929-v1:0","global.anthropic.claude-opus-4-5-20251101-v1:0"],"suffixes":{"global.anthropic.claude-sonnet-4-5-20250929-v1:0":"Large","global.anthropic.claude-opus-4-5-20251101-v1:0":"Small"}}
+{"func":"labels","out":["org1/a/same-model-name","org2/a/same-model-name","org3/a/same-model-name"],"out":["org1/a/same-model-name","org2/a/same-model-name","org3/a/same-model-name"],"case":"three-way-clash","model_ids":["org1/a/same-model-name","org2/a/same-model-name","org3/a/same-model-name"],"suffixes":{}}
+{"func":"labels","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-container","model_ids":"nope","suffixes":{}}
+{"func":"labels","out":"ERROR:type","out":"ERROR:type","case":"wrong-type-member","model_ids":["ok",null],"suffixes":{}}

@@ -1,37 +1,37 @@
-{"func":"split_monitor_arg","out":["old.py","http://old"],"monitor":null,"monitor_script":"old.py","monitor_url":"http://old"}
-{"func":"split_monitor_arg","out":["",""],"monitor":"   ","monitor_script":"a","monitor_url":"b"}
-{"func":"split_monitor_arg","out":["","HTTPS://Example.COM/x"],"monitor":" HTTPS://Example.COM/x ","monitor_script":null,"monitor_url":null}
-{"func":"split_monitor_arg","out":["scripts/check.py",""],"monitor":"  scripts/check.py  ","monitor_script":"keep","monitor_url":"keep"}
-{"func":"repeat_display","out":"forever","job":{}}
-{"func":"repeat_display","out":"forever","job":{"repeat":{}}}
-{"func":"repeat_display","out":"forever","job":{"repeat":{"times":null}}}
-{"func":"repeat_display","out":"once","job":{"repeat":{"times":1}}}
-{"func":"repeat_display","out":"1/1","job":{"repeat":{"times":1,"completed":1}}}
-{"func":"repeat_display","out":"3 times","job":{"repeat":{"times":3}}}
-{"func":"repeat_display","out":"2/3","job":{"repeat":{"times":3,"completed":2}}}
-{"func":"clean_str_list","out":[],"items":null}
-{"func":"clean_str_list","out":["hello"],"items":"  hello  "}
-{"func":"clean_str_list","out":["a","b","None","False","0","2.5"],"items":[" a ","","b",null,false,0,2.5]}
-{"func":"clean_str_list","out":[],"items":[]}
-{"func":"canonical_skills","out":[],"skill":null,"skills":null}
-{"func":"canonical_skills","out":["alpha"],"skill":"alpha","skills":null}
-{"func":"canonical_skills","out":["beta"],"skill":"ignored","skills":" beta "}
-{"func":"canonical_skills","out":["a","b"],"skill":null,"skills":[" a ","a","",null," b ","b"]}
-{"func":"canonical_skills","out":[],"skill":"x","skills":[]}
-{"func":"normalize_optional","out":null,"value":null,"strip_trailing_slash":true}
-{"func":"normalize_optional","out":"https://api.example/v1","value":"  https://api.example/v1///  ","strip_trailing_slash":true}
-{"func":"normalize_optional","out":"spaced","value":"  spaced  ","strip_trailing_slash":false}
-{"func":"normalize_optional","out":"0","value":0,"strip_trailing_slash":false}
-{"func":"normalize_optional","out":"False","value":false,"strip_trailing_slash":false}
-{"func":"normalize_optional","out":null,"value":"///","strip_trailing_slash":true}
-{"func":"normalize_deliver","out":null,"value":null}
-{"func":"normalize_deliver","out":"telegram","value":"  telegram  "}
-{"func":"normalize_deliver","out":"None,telegram,discord","value":[null," telegram ","","discord"]}
-{"func":"normalize_deliver","out":null,"value":[]}
-{"func":"normalize_deliver","out":"123","value":123}
-{"func":"apply_continuity","out":["self"],"context_from":null,"continuity":true}
-{"func":"apply_continuity","out":["a"],"context_from":["SELF","a"],"continuity":false}
-{"func":"apply_continuity","out":["a","b","self"],"context_from":["a","b"],"continuity":true}
-{"func":"apply_continuity","out":null,"context_from":["self"],"continuity":false}
-{"func":"base_url_refused","out":"base_url 'http://evil.example/v1' is not allowed for provider 'openai'. same origin only","bu":"http://evil.example/v1","prov":"openai","why":"same origin only"}
-{"func":"base_url_refused","out":"base_url \"x'y\" is not allowed for provider 'a\"b'. it's blocked","bu":"x'y","prov":"a\"b","why":"it's blocked"}
+{"func":"split_monitor_arg","out":["old.py","http://old"],"out":["old.py","http://old"],"monitor":null,"monitor_script":"old.py","monitor_url":"http://old"}
+{"func":"split_monitor_arg","out":["",""],"out":["",""],"monitor":"   ","monitor_script":"a","monitor_url":"b"}
+{"func":"split_monitor_arg","out":["","HTTPS://Example.COM/x"],"out":["","HTTPS://Example.COM/x"],"monitor":" HTTPS://Example.COM/x ","monitor_script":null,"monitor_url":null}
+{"func":"split_monitor_arg","out":["scripts/check.py",""],"out":["scripts/check.py",""],"monitor":"  scripts/check.py  ","monitor_script":"keep","monitor_url":"keep"}
+{"func":"repeat_display","out":"forever","out":"forever","job":{}}
+{"func":"repeat_display","out":"forever","out":"forever","job":{"repeat":{}}}
+{"func":"repeat_display","out":"forever","out":"forever","job":{"repeat":{"times":null}}}
+{"func":"repeat_display","out":"once","out":"once","job":{"repeat":{"times":1}}}
+{"func":"repeat_display","out":"1/1","out":"1/1","job":{"repeat":{"times":1,"completed":1}}}
+{"func":"repeat_display","out":"3 times","out":"3 times","job":{"repeat":{"times":3}}}
+{"func":"repeat_display","out":"2/3","out":"2/3","job":{"repeat":{"times":3,"completed":2}}}
+{"func":"clean_str_list","out":[],"out":[],"items":null}
+{"func":"clean_str_list","out":["hello"],"out":["hello"],"items":"  hello  "}
+{"func":"clean_str_list","out":["a","b","None","False","0","2.5"],"out":["a","b","None","False","0","2.5"],"items":[" a ","","b",null,false,0,2.5]}
+{"func":"clean_str_list","out":[],"out":[],"items":[]}
+{"func":"canonical_skills","out":[],"out":[],"skill":null,"skills":null}
+{"func":"canonical_skills","out":["alpha"],"out":["alpha"],"skill":"alpha","skills":null}
+{"func":"canonical_skills","out":["beta"],"out":["beta"],"skill":"ignored","skills":" beta "}
+{"func":"canonical_skills","out":["a","b"],"out":["a","b"],"skill":null,"skills":[" a ","a","",null," b ","b"]}
+{"func":"canonical_skills","out":[],"out":[],"skill":"x","skills":[]}
+{"func":"normalize_optional","out":null,"out":null,"value":null,"strip_trailing_slash":true}
+{"func":"normalize_optional","out":"https://api.example/v1","out":"https://api.example/v1","value":"  https://api.example/v1///  ","strip_trailing_slash":true}
+{"func":"normalize_optional","out":"spaced","out":"spaced","value":"  spaced  ","strip_trailing_slash":false}
+{"func":"normalize_optional","out":"0","out":"0","value":0,"strip_trailing_slash":false}
+{"func":"normalize_optional","out":"False","out":"False","value":false,"strip_trailing_slash":false}
+{"func":"normalize_optional","out":null,"out":null,"value":"///","strip_trailing_slash":true}
+{"func":"normalize_deliver","out":null,"out":null,"value":null}
+{"func":"normalize_deliver","out":"telegram","out":"telegram","value":"  telegram  "}
+{"func":"normalize_deliver","out":"None,telegram,discord","out":"None,telegram,discord","value":[null," telegram ","","discord"]}
+{"func":"normalize_deliver","out":null,"out":null,"value":[]}
+{"func":"normalize_deliver","out":"123","out":"123","value":123}
+{"func":"apply_continuity","out":["self"],"out":["self"],"context_from":null,"continuity":true}
+{"func":"apply_continuity","out":["a"],"out":["a"],"context_from":["SELF","a"],"continuity":false}
+{"func":"apply_continuity","out":["a","b","self"],"out":["a","b","self"],"context_from":["a","b"],"continuity":true}
+{"func":"apply_continuity","out":null,"out":null,"context_from":["self"],"continuity":false}
+{"func":"base_url_refused","out":"base_url 'http://evil.example/v1' is not allowed for provider 'openai'. same origin only","out":"base_url 'http://evil.example/v1' is not allowed for provider 'openai'. same origin only","bu":"http://evil.example/v1","prov":"openai","why":"same origin only"}
+{"func":"base_url_refused","out":"base_url \"x'y\" is not allowed for provider 'a\"b'. it's blocked","out":"base_url \"x'y\" is not allowed for provider 'a\"b'. it's blocked","bu":"x'y","prov":"a\"b","why":"it's blocked"}

@@ -1,37 +1,37 @@
-{"func":"shlex_quote","out":"''","case":"empty","s":""}
-{"func":"shlex_quote","out":"abc","case":"plain","s":"abc"}
-{"func":"shlex_quote","out":"'a b'","case":"space","s":"a b"}
-{"func":"shlex_quote","out":"'it'\"'\"'s'","case":"single-quote","s":"it's"}
-{"func":"shlex_quote","out":"a=1,b:2/@x%y+z","case":"safe-punctuation","s":"a=1,b:2/@x%y+z"}
-{"func":"shlex_quote","out":"'$HOME'","case":"dollar","s":"$HOME"}
-{"func":"shlex_quote","out":"'héllo'","case":"non-ascii","s":"héllo"}
-{"func":"shlex_quote","out":"a/b-c.d,e:f","case":"path-chars","s":"a/b-c.d,e:f"}
-{"func":"shlex_quote","out":"'a\nb'","case":"newline","s":"a\nb"}
-{"func":"prepend_unset","out":"ls -la","case":"no-names","cmd":"ls -la","names":[]}
-{"func":"prepend_unset","out":"unset A_TOKEN B_TOKEN 2>/dev/null || true\nenv","case":"sorted","cmd":"env","names":["B_TOKEN","A_TOKEN"]}
-{"func":"prepend_unset","out":"unset J K K 2>/dev/null || true\nenv","case":"duplicate-names","cmd":"env","names":["K","K","J"]}
-{"func":"prepend_unset","out":"unset 'A B' 2>/dev/null || true\nenv","case":"space-in-name","cmd":"env","names":["A B"]}
-{"func":"prepend_unset","out":"unset 'it'\"'\"'s' 2>/dev/null || true\nenv","case":"quote-in-name","cmd":"env","names":["it's"]}
-{"func":"prepend_unset","out":"unset SCOPE 2>/dev/null || true\ncd /tmp\necho hi","case":"multiline-cmd","cmd":"cd /tmp\necho hi","names":["SCOPE"]}
-{"func":"prepend_unset","out":"env","case":"null-names","cmd":"env","names":null}
-{"func":"bash_argv","out":["bash","-c","echo hi"],"case":"no-login","cmd":"echo hi","login":false}
-{"func":"bash_argv","out":["bash","-l","-c","echo hi"],"case":"login","cmd":"echo hi","login":true}
-{"func":"bash_argv","out":["bash","-c",""],"case":"empty-cmd","cmd":"","login":false}
-{"func":"bash_argv","out":["bash","-l","-c","cd /tmp\npwd"],"case":"multiline","cmd":"cd /tmp\npwd","login":true}
-{"func":"client_env_with","out":null,"case":"empty-values-inherit","values":{},"environ":{"PATH":"/usr/bin"}}
-{"func":"client_env_with","out":{"B":"2","A":"1"},"case":"merge","values":{"A":"1"},"environ":{"B":"2"}}
-{"func":"client_env_with","out":{"A":"new","B":"2"},"case":"override-existing","values":{"A":"new"},"environ":{"A":"old","B":"2"}}
-{"func":"client_env_with","out":{"X":"1"},"case":"no-environ","values":{"X":"1"},"environ":null}
-{"func":"resolve_passthrough","out":{"exec_env":{},"unset":[]},"case":"empty","explicit_forward":[],"passthrough":[],"env":{},"hermes_env":{},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"SKILL_TOKEN":"abc"},"unset":[]},"case":"blocklist-drops-implicit","explicit_forward":["DOCKER_HOST"],"passthrough":["SKILL_TOKEN","OPENAI_API_KEY"],"env":{"SKILL_TOKEN":"abc","OPENAI_API_KEY":"sk-live"},"hermes_env":{},"multiplex":false,"internal_secret":[],"blocklisted":["OPENAI_API_KEY"],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"OPENAI_API_KEY":"sk-explicit"},"unset":[]},"case":"explicit-bypasses-blocklist","explicit_forward":["OPENAI_API_KEY"],"passthrough":[],"env":{"OPENAI_API_KEY":"sk-explicit"},"hermes_env":{},"multiplex":false,"internal_secret":["OPENAI_API_KEY"],"blocklisted":["OPENAI_API_KEY"],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"SAFE_TOKEN":"ok"},"unset":[]},"case":"internal-secret-drops-implicit","explicit_forward":[],"passthrough":["AUXILIARY_X_API_KEY","SAFE_TOKEN"],"env":{"AUXILIARY_X_API_KEY":"s","SAFE_TOKEN":"ok"},"hermes_env":{},"multiplex":false,"internal_secret":["AUXILIARY_X_API_KEY"],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"DOCKER_HOST":"unix:///run/docker.sock"},"unset":[]},"case":"hermes-env-fallback","explicit_forward":["DOCKER_HOST"],"passthrough":[],"env":{},"hermes_env":{"DOCKER_HOST":"unix:///run/docker.sock"},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"K":"from-env-file"},"unset":[]},"case":"empty-env-value-falls-through","explicit_forward":["K"],"passthrough":[],"env":{"K":""},"hermes_env":{"K":"from-env-file"},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{},"unset":["PROFILE_TOKEN"]},"case":"multiplex-unset-missing","explicit_forward":[],"passthrough":["PROFILE_TOKEN"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{},"unset":[]},"case":"multiplex-global-not-unset","explicit_forward":[],"passthrough":["PATH_EXTRA"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":["PATH_EXTRA"]}
-{"func":"resolve_passthrough","out":{"exec_env":{},"unset":["GOOD_NAME"]},"case":"multiplex-invalid-name-not-unset","explicit_forward":[],"passthrough":["9BAD","GOOD_NAME"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"SCOPED":"v"},"unset":[]},"case":"present-value-wins-over-unset","explicit_forward":[],"passthrough":["SCOPED"],"env":{"SCOPED":"v"},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"resolve_passthrough","out":{"exec_env":{"A_VAR":"a","B_VAR":"b","Z_VAR":"z"},"unset":[]},"case":"sorted-keys","explicit_forward":["Z_VAR"],"passthrough":["B_VAR","A_VAR"],"env":{"Z_VAR":"z","B_VAR":"b","A_VAR":"a"},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
-{"func":"constants","out":{"shell_env_name_pattern":"^[A-Za-z_][A-Za-z0-9_]*$","bash":"bash","login_flag":"-l","command_flag":"-c"},"case":"patterns"}
-{"func":"client_env_with","out":null,"case":"null-values-inherit","values":null,"environ":{"PATH":"/usr/bin"}}
+{"func":"shlex_quote","out":"''","out":"''","case":"empty","s":""}
+{"func":"shlex_quote","out":"abc","out":"abc","case":"plain","s":"abc"}
+{"func":"shlex_quote","out":"'a b'","out":"'a b'","case":"space","s":"a b"}
+{"func":"shlex_quote","out":"'it'\"'\"'s'","out":"'it'\"'\"'s'","case":"single-quote","s":"it's"}
+{"func":"shlex_quote","out":"a=1,b:2/@x%y+z","out":"a=1,b:2/@x%y+z","case":"safe-punctuation","s":"a=1,b:2/@x%y+z"}
+{"func":"shlex_quote","out":"'$HOME'","out":"'$HOME'","case":"dollar","s":"$HOME"}
+{"func":"shlex_quote","out":"'héllo'","out":"'héllo'","case":"non-ascii","s":"héllo"}
+{"func":"shlex_quote","out":"a/b-c.d,e:f","out":"a/b-c.d,e:f","case":"path-chars","s":"a/b-c.d,e:f"}
+{"func":"shlex_quote","out":"'a\nb'","out":"'a\nb'","case":"newline","s":"a\nb"}
+{"func":"prepend_unset","out":"ls -la","out":"ls -la","case":"no-names","cmd":"ls -la","names":[]}
+{"func":"prepend_unset","out":"unset A_TOKEN B_TOKEN 2>/dev/null || true\nenv","out":"unset A_TOKEN B_TOKEN 2>/dev/null || true\nenv","case":"sorted","cmd":"env","names":["B_TOKEN","A_TOKEN"]}
+{"func":"prepend_unset","out":"unset J K K 2>/dev/null || true\nenv","out":"unset J K K 2>/dev/null || true\nenv","case":"duplicate-names","cmd":"env","names":["K","K","J"]}
+{"func":"prepend_unset","out":"unset 'A B' 2>/dev/null || true\nenv","out":"unset 'A B' 2>/dev/null || true\nenv","case":"space-in-name","cmd":"env","names":["A B"]}
+{"func":"prepend_unset","out":"unset 'it'\"'\"'s' 2>/dev/null || true\nenv","out":"unset 'it'\"'\"'s' 2>/dev/null || true\nenv","case":"quote-in-name","cmd":"env","names":["it's"]}
+{"func":"prepend_unset","out":"unset SCOPE 2>/dev/null || true\ncd /tmp\necho hi","out":"unset SCOPE 2>/dev/null || true\ncd /tmp\necho hi","case":"multiline-cmd","cmd":"cd /tmp\necho hi","names":["SCOPE"]}
+{"func":"prepend_unset","out":"env","out":"env","case":"null-names","cmd":"env","names":null}
+{"func":"bash_argv","out":["bash","-c","echo hi"],"out":["bash","-c","echo hi"],"case":"no-login","cmd":"echo hi","login":false}
+{"func":"bash_argv","out":["bash","-l","-c","echo hi"],"out":["bash","-l","-c","echo hi"],"case":"login","cmd":"echo hi","login":true}
+{"func":"bash_argv","out":["bash","-c",""],"out":["bash","-c",""],"case":"empty-cmd","cmd":"","login":false}
+{"func":"bash_argv","out":["bash","-l","-c","cd /tmp\npwd"],"out":["bash","-l","-c","cd /tmp\npwd"],"case":"multiline","cmd":"cd /tmp\npwd","login":true}
+{"func":"client_env_with","out":null,"out":null,"case":"empty-values-inherit","values":{},"environ":{"PATH":"/usr/bin"}}
+{"func":"client_env_with","out":{"B":"2","A":"1"},"out":{"B":"2","A":"1"},"case":"merge","values":{"A":"1"},"environ":{"B":"2"}}
+{"func":"client_env_with","out":{"A":"new","B":"2"},"out":{"A":"new","B":"2"},"case":"override-existing","values":{"A":"new"},"environ":{"A":"old","B":"2"}}
+{"func":"client_env_with","out":{"X":"1"},"out":{"X":"1"},"case":"no-environ","values":{"X":"1"},"environ":null}
+{"func":"resolve_passthrough","out":{"exec_env":{},"unset":[]},"out":{"exec_env":{},"unset":[]},"case":"empty","explicit_forward":[],"passthrough":[],"env":{},"hermes_env":{},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"SKILL_TOKEN":"abc"},"unset":[]},"out":{"exec_env":{"SKILL_TOKEN":"abc"},"unset":[]},"case":"blocklist-drops-implicit","explicit_forward":["DOCKER_HOST"],"passthrough":["SKILL_TOKEN","OPENAI_API_KEY"],"env":{"SKILL_TOKEN":"abc","OPENAI_API_KEY":"sk-live"},"hermes_env":{},"multiplex":false,"internal_secret":[],"blocklisted":["OPENAI_API_KEY"],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"OPENAI_API_KEY":"sk-explicit"},"unset":[]},"out":{"exec_env":{"OPENAI_API_KEY":"sk-explicit"},"unset":[]},"case":"explicit-bypasses-blocklist","explicit_forward":["OPENAI_API_KEY"],"passthrough":[],"env":{"OPENAI_API_KEY":"sk-explicit"},"hermes_env":{},"multiplex":false,"internal_secret":["OPENAI_API_KEY"],"blocklisted":["OPENAI_API_KEY"],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"SAFE_TOKEN":"ok"},"unset":[]},"out":{"exec_env":{"SAFE_TOKEN":"ok"},"unset":[]},"case":"internal-secret-drops-implicit","explicit_forward":[],"passthrough":["AUXILIARY_X_API_KEY","SAFE_TOKEN"],"env":{"AUXILIARY_X_API_KEY":"s","SAFE_TOKEN":"ok"},"hermes_env":{},"multiplex":false,"internal_secret":["AUXILIARY_X_API_KEY"],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"DOCKER_HOST":"unix:///run/docker.sock"},"unset":[]},"out":{"exec_env":{"DOCKER_HOST":"unix:///run/docker.sock"},"unset":[]},"case":"hermes-env-fallback","explicit_forward":["DOCKER_HOST"],"passthrough":[],"env":{},"hermes_env":{"DOCKER_HOST":"unix:///run/docker.sock"},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"K":"from-env-file"},"unset":[]},"out":{"exec_env":{"K":"from-env-file"},"unset":[]},"case":"empty-env-value-falls-through","explicit_forward":["K"],"passthrough":[],"env":{"K":""},"hermes_env":{"K":"from-env-file"},"multiplex":false,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{},"unset":["PROFILE_TOKEN"]},"out":{"exec_env":{},"unset":["PROFILE_TOKEN"]},"case":"multiplex-unset-missing","explicit_forward":[],"passthrough":["PROFILE_TOKEN"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{},"unset":[]},"out":{"exec_env":{},"unset":[]},"case":"multiplex-global-not-unset","explicit_forward":[],"passthrough":["PATH_EXTRA"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":["PATH_EXTRA"]}
+{"func":"resolve_passthrough","out":{"exec_env":{},"unset":["GOOD_NAME"]},"out":{"exec_env":{},"unset":["GOOD_NAME"]},"case":"multiplex-invalid-name-not-unset","explicit_forward":[],"passthrough":["9BAD","GOOD_NAME"],"env":{},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"SCOPED":"v"},"unset":[]},"out":{"exec_env":{"SCOPED":"v"},"unset":[]},"case":"present-value-wins-over-unset","explicit_forward":[],"passthrough":["SCOPED"],"env":{"SCOPED":"v"},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"resolve_passthrough","out":{"exec_env":{"A_VAR":"a","B_VAR":"b","Z_VAR":"z"},"unset":[]},"out":{"exec_env":{"A_VAR":"a","B_VAR":"b","Z_VAR":"z"},"unset":[]},"case":"sorted-keys","explicit_forward":["Z_VAR"],"passthrough":["B_VAR","A_VAR"],"env":{"Z_VAR":"z","B_VAR":"b","A_VAR":"a"},"hermes_env":{},"multiplex":true,"internal_secret":[],"blocklisted":[],"global_env":[]}
+{"func":"constants","out":{"shell_env_name_pattern":"^[A-Za-z_][A-Za-z0-9_]*$","bash":"bash","login_flag":"-l","command_flag":"-c"},"out":{"shell_env_name_pattern":"^[A-Za-z_][A-Za-z0-9_]*$","bash":"bash","login_flag":"-l","command_flag":"-c"},"case":"patterns"}
+{"func":"client_env_with","out":null,"out":null,"case":"null-values-inherit","values":null,"environ":{"PATH":"/usr/bin"}}

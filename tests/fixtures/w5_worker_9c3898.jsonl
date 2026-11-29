@@ -1,12 +1,12 @@
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[]}
-{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":1,"type":"data"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","type":"cancel"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":"a","cancel":true,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":"a","type":"data"},{"id":"b","type":"data"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":"KeyError: 'id'"},"messages":[{"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a"}],"paused":true,"error":null},"messages":[{"id":"a"},{"id":"a","cancel":false,"type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"}],"paused":true,"error":null},"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"},{"id":"a","type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":1,"type":"data"},{"id":"1","type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","cancel":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":1,"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"data","payload":{"k":"v"}}],"paused":true,"error":null},"messages":[{"id":"a","type":"data","payload":{"k":"v"}}]}
+{"func":"controls","out":{"messages":[],"paused":true,"error":null},"out":{"messages":[],"paused":true,"error":null},"messages":[]}
+{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":null},"out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":1,"type":"data"}]}
+{"func":"controls","out":{"messages":[],"paused":true,"error":null},"out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","type":"cancel"}]}
+{"func":"controls","out":{"messages":[],"paused":true,"error":null},"out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"cancel"}]}
+{"func":"controls","out":{"messages":[{"id":"a","cancel":true,"type":"data"}],"paused":true,"error":null},"out":{"messages":[{"id":"a","cancel":true,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"data"}]}
+{"func":"controls","out":{"messages":[{"id":"a","type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"out":{"messages":[{"id":"a","type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":"a","type":"data"},{"id":"b","type":"data"}]}
+{"func":"controls","out":{"messages":[],"paused":true,"error":"KeyError: 'id'"},"out":{"messages":[],"paused":true,"error":"KeyError: 'id'"},"messages":[{"type":"data"}]}
+{"func":"controls","out":{"messages":[{"id":"a"}],"paused":true,"error":null},"out":{"messages":[{"id":"a"}],"paused":true,"error":null},"messages":[{"id":"a"},{"id":"a","cancel":false,"type":"cancel"}]}
+{"func":"controls","out":{"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"}],"paused":true,"error":null},"out":{"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"}],"paused":true,"error":null},"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"},{"id":"a","type":"cancel"}]}
+{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":1,"type":"data"},{"id":"1","type":"data"}]}
+{"func":"controls","out":{"messages":[{"id":"a","cancel":1,"type":"data"}],"paused":true,"error":null},"out":{"messages":[{"id":"a","cancel":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":1,"type":"data"}]}
+{"func":"controls","out":{"messages":[{"id":"a","type":"data","payload":{"k":"v"}}],"paused":true,"error":null},"out":{"messages":[{"id":"a","type":"data","payload":{"k":"v"}}],"paused":true,"error":null},"messages":[{"id":"a","type":"data","payload":{"k":"v"}}]}

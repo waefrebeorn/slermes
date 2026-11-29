@@ -1,15 +1,15 @@
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{}:0","session_id":"sess-1","name":"open_app","args":{},"index":0,"case":"empty args"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"a\": 1, \"b\": 2}:0","session_id":"sess-1","name":"open_app","args":{"b":2,"a":1},"index":0,"case":"sorted keys"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"cmd\": \"open\", \"flag\": true, \"n\": 0, \"path\": \"/tmp/a\"}:0","session_id":"sess-1","name":"open_app","args":{"cmd":"open","path":"/tmp/a","flag":true,"n":0},"index":0,"case":"mixed scalars"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"nested\": {\"a\": [3, 2, 1], \"z\": 1}}:0","session_id":"sess-1","name":"open_app","args":{"nested":{"z":1,"a":[3,2,1]}},"index":0,"case":"nested containers"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"list\": [{\"a\": \"y\", \"b\": \"x\"}, null, false]}:0","session_id":"sess-1","name":"open_app","args":{"list":[{"b":"x","a":"y"},null,false]},"index":0,"case":"list of objects"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"nl\": \"a\\nb\", \"quote\": \"a\\\"b\", \"slash\": \"a\\\\b\", \"tab\": \"a\\tb\"}:0","session_id":"sess-1","name":"open_app","args":{"quote":"a\"b","slash":"a\\b","nl":"a\nb","tab":"a\tb"},"index":0,"case":"escapes"}
-{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"emoji\": \"\\ud83d\\ude00\", \"unicode\": \"caf\\u00e9\"}:0","session_id":"sess-1","name":"open_app","args":{"unicode":"café","emoji":"😀"},"index":0,"case":"ensure_ascii non-ascii"}
-{"func":"prelude_call_id","out":"dcid:::{\"a\": 1}:99","session_id":"","name":"","args":{"a":1},"index":99,"case":"empty ids nonzero index"}
-{"func":"prelude_call_id","out":"dcid:weird name:s:e:ss:{\"a\": 1}:-2","session_id":"s:e:ss","name":"weird name","args":{"a":1},"index":-2,"case":"punctuation and negative index"}
-{"func":"play_prelude","out":["run",null],"prelude_present":false,"verdict":null,"case":"no prelude -> run"}
-{"func":"play_prelude","out":["run",null],"prelude_present":true,"verdict":null,"case":"prelude no verdict -> run"}
-{"func":"play_prelude","out":["run",null],"prelude_present":true,"verdict":{"action":"continue","result":"x"},"case":"continue verdict -> run"}
-{"func":"play_prelude","out":["return","done"],"prelude_present":true,"verdict":{"action":"return","result":"done"},"case":"return verdict"}
-{"func":"play_prelude","out":["break",null],"prelude_present":true,"verdict":{"action":"break","result":null},"case":"break verdict"}
-{"func":"play_prelude","out":["return",[1,{"k":"v"}]],"prelude_present":true,"verdict":{"action":"return","result":[1,{"k":"v"}]},"case":"return with structured result"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{}:0","out":"dcid:open_app:sess-1:{}:0","session_id":"sess-1","name":"open_app","args":{},"index":0,"case":"empty args"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"a\": 1, \"b\": 2}:0","out":"dcid:open_app:sess-1:{\"a\": 1, \"b\": 2}:0","session_id":"sess-1","name":"open_app","args":{"b":2,"a":1},"index":0,"case":"sorted keys"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"cmd\": \"open\", \"flag\": true, \"n\": 0, \"path\": \"/tmp/a\"}:0","out":"dcid:open_app:sess-1:{\"cmd\": \"open\", \"flag\": true, \"n\": 0, \"path\": \"/tmp/a\"}:0","session_id":"sess-1","name":"open_app","args":{"cmd":"open","path":"/tmp/a","flag":true,"n":0},"index":0,"case":"mixed scalars"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"nested\": {\"a\": [3, 2, 1], \"z\": 1}}:0","out":"dcid:open_app:sess-1:{\"nested\": {\"a\": [3, 2, 1], \"z\": 1}}:0","session_id":"sess-1","name":"open_app","args":{"nested":{"z":1,"a":[3,2,1]}},"index":0,"case":"nested containers"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"list\": [{\"a\": \"y\", \"b\": \"x\"}, null, false]}:0","out":"dcid:open_app:sess-1:{\"list\": [{\"a\": \"y\", \"b\": \"x\"}, null, false]}:0","session_id":"sess-1","name":"open_app","args":{"list":[{"b":"x","a":"y"},null,false]},"index":0,"case":"list of objects"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"nl\": \"a\\nb\", \"quote\": \"a\\\"b\", \"slash\": \"a\\\\b\", \"tab\": \"a\\tb\"}:0","out":"dcid:open_app:sess-1:{\"nl\": \"a\\nb\", \"quote\": \"a\\\"b\", \"slash\": \"a\\\\b\", \"tab\": \"a\\tb\"}:0","session_id":"sess-1","name":"open_app","args":{"quote":"a\"b","slash":"a\\b","nl":"a\nb","tab":"a\tb"},"index":0,"case":"escapes"}
+{"func":"prelude_call_id","out":"dcid:open_app:sess-1:{\"emoji\": \"\\ud83d\\ude00\", \"unicode\": \"caf\\u00e9\"}:0","out":"dcid:open_app:sess-1:{\"emoji\": \"\\ud83d\\ude00\", \"unicode\": \"caf\\u00e9\"}:0","session_id":"sess-1","name":"open_app","args":{"unicode":"café","emoji":"😀"},"index":0,"case":"ensure_ascii non-ascii"}
+{"func":"prelude_call_id","out":"dcid:::{\"a\": 1}:99","out":"dcid:::{\"a\": 1}:99","session_id":"","name":"","args":{"a":1},"index":99,"case":"empty ids nonzero index"}
+{"func":"prelude_call_id","out":"dcid:weird name:s:e:ss:{\"a\": 1}:-2","out":"dcid:weird name:s:e:ss:{\"a\": 1}:-2","session_id":"s:e:ss","name":"weird name","args":{"a":1},"index":-2,"case":"punctuation and negative index"}
+{"func":"play_prelude","out":["run",null],"out":["run",null],"prelude_present":false,"verdict":null,"case":"no prelude -> run"}
+{"func":"play_prelude","out":["run",null],"out":["run",null],"prelude_present":true,"verdict":null,"case":"prelude no verdict -> run"}
+{"func":"play_prelude","out":["run",null],"out":["run",null],"prelude_present":true,"verdict":{"action":"continue","result":"x"},"case":"continue verdict -> run"}
+{"func":"play_prelude","out":["return","done"],"out":["return","done"],"prelude_present":true,"verdict":{"action":"return","result":"done"},"case":"return verdict"}
+{"func":"play_prelude","out":["break",null],"out":["break",null],"prelude_present":true,"verdict":{"action":"break","result":null},"case":"break verdict"}
+{"func":"play_prelude","out":["return",[1,{"k":"v"}]],"out":["return",[1,{"k":"v"}]],"prelude_present":true,"verdict":{"action":"return","result":[1,{"k":"v"}]},"case":"return with structured result"}

@@ -1,25 +1,25 @@
-{"func":"extract","out":["a/b.py"],"patch_body":"*** Update File: a/b.py"}
-{"func":"extract","out":["new.py","old.py"],"patch_body":"*** Add File: new.py\n*** Delete File: old.py"}
-{"func":"extract","out":["old.py","new.py"],"patch_body":"*** Move File: old.py -> new.py"}
-{"func":"extract","out":["spaced.py"],"patch_body":"*** Update File:  spaced.py  "}
-{"func":"extract","out":["x.py"],"patch_body":"***   Update   File:   x.py"}
-{"func":"extract","out":["https://x/y"],"patch_body":"*** Update File: https://x/y"}
-{"func":"extract","out":[],"patch_body":"just text\n*** Bogus File: x"}
-{"func":"extract","out":[],"patch_body":""}
-{"func":"extract","out":["a","b","c","d"],"patch_body":"*** Move File: a -> b\n*** Move File: c -> d"}
-{"func":"extract","out":[],"patch_body":"*** Update File: \t"}
-{"func":"extract","out":[".env"],"patch_body":"*** Delete File: .env"}
-{"func":"extract","out":["x"],"patch_body":"*** Update File: x\r"}
-{"func":"extract","out":["a","z","old","new"],"patch_body":"*** Add File: a\n*** Move File: old -> new\n*** Delete File: z"}
-{"func":"path_is_sensitive","out":true,"path":"a/.git/config"}
-{"func":"path_is_sensitive","out":false,"path":"notes.txt"}
-{"func":"path_is_sensitive","out":true,"path":"prod/.ENV.local"}
-{"func":"path_is_sensitive","out":true,"path":"id_rsa"}
-{"func":"path_is_sensitive","out":true,"path":".ssh"}
-{"func":"path_is_sensitive","out":false,"path":""}
-{"func":"path_is_sensitive","out":true,"path":"a/./b/id_ed25519"}
-{"func":"path_is_sensitive","out":false,"path":"a/b/.gitkeep"}
-{"func":"path_is_sensitive","out":true,"path":"C:/Users/x/.ssh/key"}
-{"func":"denied","out":"{\"error\": \"Edit approval denied.\"}","message":"Edit approval denied."}
-{"func":"denied","out":"{\"error\": \"Could not prepare diff\"}","message":"Could not prepare diff"}
-{"func":"denied","out":"{\"error\": \"bad \\\"quote\\\" here\"}","message":"bad \"quote\" here"}
+{"func":"extract","out":["a/b.py"],"out":["a/b.py"],"patch_body":"*** Update File: a/b.py"}
+{"func":"extract","out":["new.py","old.py"],"out":["new.py","old.py"],"patch_body":"*** Add File: new.py\n*** Delete File: old.py"}
+{"func":"extract","out":["old.py","new.py"],"out":["old.py","new.py"],"patch_body":"*** Move File: old.py -> new.py"}
+{"func":"extract","out":["spaced.py"],"out":["spaced.py"],"patch_body":"*** Update File:  spaced.py  "}
+{"func":"extract","out":["x.py"],"out":["x.py"],"patch_body":"***   Update   File:   x.py"}
+{"func":"extract","out":["https://x/y"],"out":["https://x/y"],"patch_body":"*** Update File: https://x/y"}
+{"func":"extract","out":[],"out":[],"patch_body":"just text\n*** Bogus File: x"}
+{"func":"extract","out":[],"out":[],"patch_body":""}
+{"func":"extract","out":["a","b","c","d"],"out":["a","b","c","d"],"patch_body":"*** Move File: a -> b\n*** Move File: c -> d"}
+{"func":"extract","out":[],"out":[],"patch_body":"*** Update File: \t"}
+{"func":"extract","out":[".env"],"out":[".env"],"patch_body":"*** Delete File: .env"}
+{"func":"extract","out":["x"],"out":["x"],"patch_body":"*** Update File: x\r"}
+{"func":"extract","out":["a","z","old","new"],"out":["a","z","old","new"],"patch_body":"*** Add File: a\n*** Move File: old -> new\n*** Delete File: z"}
+{"func":"path_is_sensitive","out":true,"out":true,"path":"a/.git/config"}
+{"func":"path_is_sensitive","out":false,"out":false,"path":"notes.txt"}
+{"func":"path_is_sensitive","out":true,"out":true,"path":"prod/.ENV.local"}
+{"func":"path_is_sensitive","out":true,"out":true,"path":"id_rsa"}
+{"func":"path_is_sensitive","out":true,"out":true,"path":".ssh"}
+{"func":"path_is_sensitive","out":false,"out":false,"path":""}
+{"func":"path_is_sensitive","out":true,"out":true,"path":"a/./b/id_ed25519"}
+{"func":"path_is_sensitive","out":false,"out":false,"path":"a/b/.gitkeep"}
+{"func":"path_is_sensitive","out":true,"out":true,"path":"C:/Users/x/.ssh/key"}
+{"func":"denied","out":"{\"error\": \"Edit approval denied.\"}","out":"{\"error\": \"Edit approval denied.\"}","message":"Edit approval denied."}
+{"func":"denied","out":"{\"error\": \"Could not prepare diff\"}","out":"{\"error\": \"Could not prepare diff\"}","message":"Could not prepare diff"}
+{"func":"denied","out":"{\"error\": \"bad \\\"quote\\\" here\"}","out":"{\"error\": \"bad \\\"quote\\\" here\"}","message":"bad \"quote\" here"}

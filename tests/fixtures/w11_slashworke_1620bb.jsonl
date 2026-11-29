@@ -1,20 +1,20 @@
-{"func":"slash_base","out":"status","command":"/status"}
-{"func":"slash_base","out":"model","command":"  /Model  gpt-5  "}
-{"func":"slash_base","out":"status","command":"status"}
-{"func":"slash_base","out":"","command":""}
-{"func":"slash_base","out":"","command":"/"}
-{"func":"slash_base","out":"/deep","command":"/  /deep"}
-{"func":"slash_base","out":"help","command":"  /HELP\tmore"}
-{"func":"slash_base","out":"//triple","command":"///triple"}
-{"func":"parse_line","out":{"id":"a","command":"/status"},"raw":"{\"id\":\"a\",\"command\":\"/status\"}\n"}
-{"func":"parse_line","out":{"id":7,"command":"model gpt"},"raw":"   {\"id\": 7, \"command\": \"model gpt\", \"extra\": true}   "}
-{"func":"parse_line","out":null,"raw":""}
-{"func":"parse_line","out":null,"raw":"   \n\t "}
-{"func":"parse_line","out":{"id":null,"command":""},"raw":"{\"id\":null,\"command\":\"\"}"}
-{"func":"parse_line","out":{"id":null,"command":"/help"},"raw":"{\"command\":\"/help\"}"}
-{"func":"skill_refused","out":"skill command refused before process: /model","base":"model"}
-{"func":"skill_refused","out":"skill command refused before process: /blueprint","base":"blueprint"}
-{"func":"skill_refused","out":"skill command refused before process: /","base":""}
-{"func":"reply","out":"{\"id\": \"a\", \"ok\": true, \"output\": \"done\", \"seed\": \"\"}\n","fields":{"id":"a","ok":true,"output":"done","seed":""}}
-{"func":"reply","out":"{\"id\": null, \"ok\": false, \"error\": \"boom\"}\n","fields":{"id":null,"ok":false,"error":"boom"}}
-{"func":"reply","out":"{\"id\": 5, \"ok\": true, \"output\": \"line1\\nline2\", \"seed\": \"seed value\"}\n","fields":{"id":5,"ok":true,"output":"line1\nline2","seed":"seed value"}}
+{"func":"slash_base","out":"status","out":"status","command":"/status"}
+{"func":"slash_base","out":"model","out":"model","command":"  /Model  gpt-5  "}
+{"func":"slash_base","out":"status","out":"status","command":"status"}
+{"func":"slash_base","out":"","out":"","command":""}
+{"func":"slash_base","out":"","out":"","command":"/"}
+{"func":"slash_base","out":"/deep","out":"/deep","command":"/  /deep"}
+{"func":"slash_base","out":"help","out":"help","command":"  /HELP\tmore"}
+{"func":"slash_base","out":"//triple","out":"//triple","command":"///triple"}
+{"func":"parse_line","out":{"id":"a","command":"/status"},"out":{"id":"a","command":"/status"},"raw":"{\"id\":\"a\",\"command\":\"/status\"}\n"}
+{"func":"parse_line","out":{"id":7,"command":"model gpt"},"out":{"id":7,"command":"model gpt"},"raw":"   {\"id\": 7, \"command\": \"model gpt\", \"extra\": true}   "}
+{"func":"parse_line","out":null,"out":null,"raw":""}
+{"func":"parse_line","out":null,"out":null,"raw":"   \n\t "}
+{"func":"parse_line","out":{"id":null,"command":""},"out":{"id":null,"command":""},"raw":"{\"id\":null,\"command\":\"\"}"}
+{"func":"parse_line","out":{"id":null,"command":"/help"},"out":{"id":null,"command":"/help"},"raw":"{\"command\":\"/help\"}"}
+{"func":"skill_refused","out":"skill command refused before process: /model","out":"skill command refused before process: /model","base":"model"}
+{"func":"skill_refused","out":"skill command refused before process: /blueprint","out":"skill command refused before process: /blueprint","base":"blueprint"}
+{"func":"skill_refused","out":"skill command refused before process: /","out":"skill command refused before process: /","base":""}
+{"func":"reply","out":"{\"id\": \"a\", \"ok\": true, \"output\": \"done\", \"seed\": \"\"}\n","out":"{\"id\": \"a\", \"ok\": true, \"output\": \"done\", \"seed\": \"\"}\n","fields":{"id":"a","ok":true,"output":"done","seed":""}}
+{"func":"reply","out":"{\"id\": null, \"ok\": false, \"error\": \"boom\"}\n","out":"{\"id\": null, \"ok\": false, \"error\": \"boom\"}\n","fields":{"id":null,"ok":false,"error":"boom"}}
+{"func":"reply","out":"{\"id\": 5, \"ok\": true, \"output\": \"line1\\nline2\", \"seed\": \"seed value\"}\n","out":"{\"id\": 5, \"ok\": true, \"output\": \"line1\\nline2\", \"seed\": \"seed value\"}\n","fields":{"id":5,"ok":true,"output":"line1\nline2","seed":"seed value"}}

@@ -1,22 +1,22 @@
-{"func":"login_provider","out":true,"provider":"basic","case":"bundled basic"}
-{"func":"login_provider","out":true,"provider":"session-token","case":"bundled loopback"}
-{"func":"login_provider","out":false,"provider":"local","case":"local is not a login"}
-{"func":"login_provider","out":true,"provider":"custom","extra":["custom"],"case":"plugin login"}
-{"func":"login_provider","out":false,"provider":"custom","case":"unknown provider"}
-{"func":"principal","out":"uid:1000","identity":{"user_id":"u1","provider":"basic"},"host":"uid:1000","case":"login principal is owner"}
-{"func":"principal","out":"auth:v1:[\"local\",\"\",\"u1\"]","identity":{"user_id":"u1","provider":"local"},"host":"uid:1000","case":"native local keeps subject"}
-{"func":"principal","out":"auth:v1:[\"\",\"\",\"u1\"]","identity":{"user_id":"u1"},"host":"uid:1000","case":"no provider keeps subject"}
-{"func":"principal","out":"auth:v1:[\"basic\",\"\",\"unbound\"]","identity":{"user_id":null,"provider":"basic"},"host":"uid:1000","case":"unbound early return"}
-{"func":"principal","out":"uid:1000","identity":{"user_id":"u1","provider":"custom"},"extra":["custom"],"host":"uid:1000","case":"plugin login is owner"}
-{"func":"principal","out":"u1","identity":{"user_id":"u1","provider":"local","profile_id":"p","instance_id":"i","capabilities":{}},"host":"uid:1000","case":"native receipt"}
-{"func":"principal","out":"uid:1000","identity":{"user_id":"u1","provider":"nous","issuer":"iss"},"host":"uid:1000","case":"nous login"}
-{"func":"same_owner","out":true,"stored":"uid:1000","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"equal"}
-{"func":"same_owner","out":true,"stored":"basic:bob","subject":"auth:v1:[\"basic\",\"\",\"bob\"]","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"owner login label"}
-{"func":"same_owner","out":true,"stored":"auth:v1:[\"basic\",\"iss\",\"bob\"]","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"legacy auth stamp of owner"}
-{"func":"same_owner","out":true,"stored":"basic:bob","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"served dashboard stamp"}
-{"func":"same_owner","out":false,"stored":"nous:bob","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"nous label is not owner stamp"}
-{"func":"same_owner","out":true,"stored":"local:uid:1000","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"local stamp matches host"}
-{"func":"same_owner","out":false,"stored":"telegram:42","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"foreign platform stamp"}
-{"func":"same_owner","out":false,"stored":"","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"empty stored"}
-{"func":"owners_agree","out":true,"first":"basic:bob","second":"auth:v1:[\"basic\",\"\",\"bob\"]","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"label and subject agree"}
-{"func":"owners_agree","out":false,"first":"basic:bob","second":"nous:bob","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"different providers disagree"}
+{"func":"login_provider","out":true,"out":true,"provider":"basic","case":"bundled basic"}
+{"func":"login_provider","out":true,"out":true,"provider":"session-token","case":"bundled loopback"}
+{"func":"login_provider","out":false,"out":false,"provider":"local","case":"local is not a login"}
+{"func":"login_provider","out":true,"out":true,"provider":"custom","extra":["custom"],"case":"plugin login"}
+{"func":"login_provider","out":false,"out":false,"provider":"custom","case":"unknown provider"}
+{"func":"principal","out":"uid:1000","out":"uid:1000","identity":{"user_id":"u1","provider":"basic"},"host":"uid:1000","case":"login principal is owner"}
+{"func":"principal","out":"auth:v1:[\"local\",\"\",\"u1\"]","out":"auth:v1:[\"local\",\"\",\"u1\"]","identity":{"user_id":"u1","provider":"local"},"host":"uid:1000","case":"native local keeps subject"}
+{"func":"principal","out":"auth:v1:[\"\",\"\",\"u1\"]","out":"auth:v1:[\"\",\"\",\"u1\"]","identity":{"user_id":"u1"},"host":"uid:1000","case":"no provider keeps subject"}
+{"func":"principal","out":"auth:v1:[\"basic\",\"\",\"unbound\"]","out":"auth:v1:[\"basic\",\"\",\"unbound\"]","identity":{"user_id":null,"provider":"basic"},"host":"uid:1000","case":"unbound early return"}
+{"func":"principal","out":"uid:1000","out":"uid:1000","identity":{"user_id":"u1","provider":"custom"},"extra":["custom"],"host":"uid:1000","case":"plugin login is owner"}
+{"func":"principal","out":"u1","out":"u1","identity":{"user_id":"u1","provider":"local","profile_id":"p","instance_id":"i","capabilities":{}},"host":"uid:1000","case":"native receipt"}
+{"func":"principal","out":"uid:1000","out":"uid:1000","identity":{"user_id":"u1","provider":"nous","issuer":"iss"},"host":"uid:1000","case":"nous login"}
+{"func":"same_owner","out":true,"out":true,"stored":"uid:1000","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"equal"}
+{"func":"same_owner","out":true,"out":true,"stored":"basic:bob","subject":"auth:v1:[\"basic\",\"\",\"bob\"]","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"owner login label"}
+{"func":"same_owner","out":true,"out":true,"stored":"auth:v1:[\"basic\",\"iss\",\"bob\"]","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"legacy auth stamp of owner"}
+{"func":"same_owner","out":true,"out":true,"stored":"basic:bob","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"served dashboard stamp"}
+{"func":"same_owner","out":false,"out":false,"stored":"nous:bob","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"nous label is not owner stamp"}
+{"func":"same_owner","out":true,"out":true,"stored":"local:uid:1000","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"local stamp matches host"}
+{"func":"same_owner","out":false,"out":false,"stored":"telegram:42","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"foreign platform stamp"}
+{"func":"same_owner","out":false,"out":false,"stored":"","subject":"uid:1000","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"empty stored"}
+{"func":"owners_agree","out":true,"out":true,"first":"basic:bob","second":"auth:v1:[\"basic\",\"\",\"bob\"]","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"label and subject agree"}
+{"func":"owners_agree","out":false,"out":false,"first":"basic:bob","second":"nous:bob","rule":{"host_subject":"uid:1000","login_providers":["basic","nous","self-hosted","session-token","server-internal"]},"case":"different providers disagree"}

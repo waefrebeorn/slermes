@@ -1,21 +1,21 @@
-{"func":"opt","out":"hello/","value":"  hello/  ","strip":false,"case":"strip whitespace keep slash"}
-{"func":"opt","out":"hello","value":"  hello/  ","strip":true,"case":"strip then rstrip slash"}
-{"func":"opt","out":null,"value":123,"strip":false,"case":"non-str int -> None"}
-{"func":"opt","out":null,"value":true,"strip":false,"case":"bool -> None"}
-{"func":"opt","out":null,"value":null,"strip":false,"case":"null -> None"}
-{"func":"opt","out":null,"value":"   ","strip":true,"case":"blank -> None"}
-{"func":"opt","out":null,"value":"","strip":false,"case":"empty -> None"}
-{"func":"base","out":"http://x/y","value":" http://x/y/// ","case":"base url strips trailing slashes"}
-{"func":"base","out":null,"value":"/// ","case":"only slashes -> None"}
-{"func":"str_list","out":["a","None","42","True","b"],"items":["  a ","",null,42,true," b"],"case":"mixed scalars"}
-{"func":"str_list","out":["False","0"],"items":["  ",false,0],"case":"all stripped empty -> None"}
-{"func":"str_list","out":["café","☕","x"],"items":["café ","☕","x"],"case":"unicode kept"}
-{"func":"str_list","out":["[1, 2]","{'a': 1}"],"items":[[1,2],{"a":1}],"case":"nested repr"}
-{"func":"context","out":["abc"],"value":"  abc ","case":"str wrapped into singleton list"}
-{"func":"context","out":["x","7"],"value":["x"," ",7],"case":"list filtered"}
-{"func":"context","out":null,"value":42,"case":"non-str non-list -> None"}
-{"func":"context","out":null,"value":[],"case":"empty list -> None"}
-{"func":"failure","out":"a,b,None,3","value":[" a ","","b",null,3],"case":"join with comma"}
-{"func":"failure","out":"hi","value":"  hi  ","case":"plain text stripped"}
-{"func":"failure","out":null,"value":[" ",""],"case":"empty join -> None"}
-{"func":"failure","out":null,"value":123,"case":"non-str non-list -> None"}
+{"func":"opt","out":"hello/","out":"hello/","value":"  hello/  ","strip":false,"case":"strip whitespace keep slash"}
+{"func":"opt","out":"hello","out":"hello","value":"  hello/  ","strip":true,"case":"strip then rstrip slash"}
+{"func":"opt","out":null,"out":null,"value":123,"strip":false,"case":"non-str int -> None"}
+{"func":"opt","out":null,"out":null,"value":true,"strip":false,"case":"bool -> None"}
+{"func":"opt","out":null,"out":null,"value":null,"strip":false,"case":"null -> None"}
+{"func":"opt","out":null,"out":null,"value":"   ","strip":true,"case":"blank -> None"}
+{"func":"opt","out":null,"out":null,"value":"","strip":false,"case":"empty -> None"}
+{"func":"base","out":"http://x/y","out":"http://x/y","value":" http://x/y/// ","case":"base url strips trailing slashes"}
+{"func":"base","out":null,"out":null,"value":"/// ","case":"only slashes -> None"}
+{"func":"str_list","out":["a","None","42","True","b"],"out":["a","None","42","True","b"],"items":["  a ","",null,42,true," b"],"case":"mixed scalars"}
+{"func":"str_list","out":["False","0"],"out":["False","0"],"items":["  ",false,0],"case":"all stripped empty -> None"}
+{"func":"str_list","out":["café","☕","x"],"out":["café","☕","x"],"items":["café ","☕","x"],"case":"unicode kept"}
+{"func":"str_list","out":["[1, 2]","{'a': 1}"],"out":["[1, 2]","{'a': 1}"],"items":[[1,2],{"a":1}],"case":"nested repr"}
+{"func":"context","out":["abc"],"out":["abc"],"value":"  abc ","case":"str wrapped into singleton list"}
+{"func":"context","out":["x","7"],"out":["x","7"],"value":["x"," ",7],"case":"list filtered"}
+{"func":"context","out":null,"out":null,"value":42,"case":"non-str non-list -> None"}
+{"func":"context","out":null,"out":null,"value":[],"case":"empty list -> None"}
+{"func":"failure","out":"a,b,None,3","out":"a,b,None,3","value":[" a ","","b",null,3],"case":"join with comma"}
+{"func":"failure","out":"hi","out":"hi","value":"  hi  ","case":"plain text stripped"}
+{"func":"failure","out":null,"out":null,"value":[" ",""],"case":"empty join -> None"}
+{"func":"failure","out":null,"out":null,"value":123,"case":"non-str non-list -> None"}

@@ -1,17 +1,17 @@
-{"func":"skills","out":[],"case":"s1","raw":""}
-{"func":"skills","out":["alpha","beta","gamma"],"case":"s2","raw":"alpha, beta,gamma"}
-{"func":"skills","out":["a","b","c"],"case":"s3","raw":"a\nb,c\na"}
-{"func":"skills","out":["x","y"],"case":"s4","raw":"  ,   ,  x  ,x, y ,"}
-{"func":"skills","out":["one","two","three"],"case":"s5","raw":"one,two,three,one,two"}
-{"func":"preview","out":"hello world","case":"p1","name":"terminal","result":"{\"output\":\"  hello world  \"}"}
-{"func":"preview","out":"","case":"p2","name":"terminal","result":"{\"output\":\"   \"}"}
-{"func":"preview","out":"Background process started: abc123","case":"p3","name":"terminal","result":"{\"session_id\":\"abc123\"}"}
-{"func":"preview","out":"terminal exited with code 0","case":"p4","name":"terminal","result":"{\"exit_code\":0}"}
-{"func":"preview","out":"boom","case":"p5","name":"terminal","result":"{\"error\":\"  boom  \"}"}
-{"func":"preview","out":"oops","case":"p6","name":"file","result":"{\"output\":\"ignored\",\"error\":\"oops\"}"}
-{"func":"preview","out":"","case":"p7","name":"terminal","result":"not json"}
-{"func":"preview","out":"","case":"p8","name":"terminal","result":"[1,2,3]"}
-{"func":"history","out":[],"case":"h1","messages":[],"max_messages":24,"max_tool_chars":1200}
-{"func":"history","out":[{"role":"user","content":"u1"},{"role":"assistant","content":"a1"},{"role":"tool","content":"01234\n... (truncated, original 20 chars)"}],"case":"h2","messages":[{"role":"user","content":"u1","reasoning":"secret"},{"role":"assistant","content":"a1"},{"role":"tool","content":"0123456789ABCDEFGHIJ"}],"max_messages":24,"max_tool_chars":5}
-{"func":"history","out":[{"role":"tool","content":"short","extra":7},{"role":"system","content":"sys"}],"case":"h3","messages":[{"role":"tool","content":"short","extra":7},{"role":"system","content":"sys"},{"role":"bogus","content":"skip"}],"max_messages":24,"max_tool_chars":1200}
-{"func":"history","out":[{"role":"user","content":"new"},{"role":"tool","content":"abc\n... (truncated, original 6 chars)"}],"case":"h4","messages":[{"role":"user","content":"old"},{"role":"assistant","content":"m1"},{"role":"user","content":"new"},{"role":"tool","content":"abcdef"}],"max_messages":2,"max_tool_chars":3}
+{"func":"skills","out":[],"out":[],"case":"s1","raw":""}
+{"func":"skills","out":["alpha","beta","gamma"],"out":["alpha","beta","gamma"],"case":"s2","raw":"alpha, beta,gamma"}
+{"func":"skills","out":["a","b","c"],"out":["a","b","c"],"case":"s3","raw":"a\nb,c\na"}
+{"func":"skills","out":["x","y"],"out":["x","y"],"case":"s4","raw":"  ,   ,  x  ,x, y ,"}
+{"func":"skills","out":["one","two","three"],"out":["one","two","three"],"case":"s5","raw":"one,two,three,one,two"}
+{"func":"preview","out":"hello world","out":"hello world","case":"p1","name":"terminal","result":"{\"output\":\"  hello world  \"}"}
+{"func":"preview","out":"","out":"","case":"p2","name":"terminal","result":"{\"output\":\"   \"}"}
+{"func":"preview","out":"Background process started: abc123","out":"Background process started: abc123","case":"p3","name":"terminal","result":"{\"session_id\":\"abc123\"}"}
+{"func":"preview","out":"terminal exited with code 0","out":"terminal exited with code 0","case":"p4","name":"terminal","result":"{\"exit_code\":0}"}
+{"func":"preview","out":"boom","out":"boom","case":"p5","name":"terminal","result":"{\"error\":\"  boom  \"}"}
+{"func":"preview","out":"oops","out":"oops","case":"p6","name":"file","result":"{\"output\":\"ignored\",\"error\":\"oops\"}"}
+{"func":"preview","out":"","out":"","case":"p7","name":"terminal","result":"not json"}
+{"func":"preview","out":"","out":"","case":"p8","name":"terminal","result":"[1,2,3]"}
+{"func":"history","out":[],"out":[],"case":"h1","messages":[],"max_messages":24,"max_tool_chars":1200}
+{"func":"history","out":[{"role":"user","content":"u1"},{"role":"assistant","content":"a1"},{"role":"tool","content":"01234\n... (truncated, original 20 chars)"}],"out":[{"role":"user","content":"u1"},{"role":"assistant","content":"a1"},{"role":"tool","content":"01234\n... (truncated, original 20 chars)"}],"case":"h2","messages":[{"role":"user","content":"u1","reasoning":"secret"},{"role":"assistant","content":"a1"},{"role":"tool","content":"0123456789ABCDEFGHIJ"}],"max_messages":24,"max_tool_chars":5}
+{"func":"history","out":[{"role":"tool","content":"short","extra":7},{"role":"system","content":"sys"}],"out":[{"role":"tool","content":"short","extra":7},{"role":"system","content":"sys"}],"case":"h3","messages":[{"role":"tool","content":"short","extra":7},{"role":"system","content":"sys"},{"role":"bogus","content":"skip"}],"max_messages":24,"max_tool_chars":1200}
+{"func":"history","out":[{"role":"user","content":"new"},{"role":"tool","content":"abc\n... (truncated, original 6 chars)"}],"out":[{"role":"user","content":"new"},{"role":"tool","content":"abc\n... (truncated, original 6 chars)"}],"case":"h4","messages":[{"role":"user","content":"old"},{"role":"assistant","content":"m1"},{"role":"user","content":"new"},{"role":"tool","content":"abcdef"}],"max_messages":2,"max_tool_chars":3}

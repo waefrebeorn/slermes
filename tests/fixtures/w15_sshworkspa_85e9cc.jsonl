@@ -1,12 +1,12 @@
-{"func":"error_code","out":"ENOENT","case":"ec-marker","output":"noise\n__HERMES_FS_ERROR__:ENOENT\n"}
-{"func":"error_code","out":"read-error","case":"ec-custom-fallback","output":"nothing","fallback":"read-error"}
-{"func":"error_code","out":"EIO","case":"ec-empty-marker-code","output":"__HERMES_FS_ERROR__:   \n","fallback":"EIO"}
-{"func":"error_code","out":"EACCES","case":"ec-mid-marker","output":"a\n__HERMES_FS_ERROR__:EACCES\nb\n"}
-{"func":"error_code","out":"EIO","case":"ec-empty-output","output":"","fallback":"EIO"}
-{"func":"normalize","out":"/a/c/d","case":"norm-abs-dotdot","path":"/a/b/../c/./d","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/home/u/proj/src/x.py","case":"norm-relative","path":"src/../src/x.py","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/home/u","case":"norm-home","path":"~","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/home/u/a/c","case":"norm-home-rel","path":"~/a/b/../c","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/a/b/c","case":"norm-double-slash","path":"/a//b/./c/","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/a/.env","case":"norm-trailing-space","path":"/a/.env /x/..","cwd":"/home/u/proj","remote_home":"/home/u"}
-{"func":"normalize","out":"/home/u/proj/src/x.py","case":"norm-strip","path":"  ./src/../src/x.py  ","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"error_code","out":"ENOENT","out":"ENOENT","case":"ec-marker","output":"noise\n__HERMES_FS_ERROR__:ENOENT\n"}
+{"func":"error_code","out":"read-error","out":"read-error","case":"ec-custom-fallback","output":"nothing","fallback":"read-error"}
+{"func":"error_code","out":"EIO","out":"EIO","case":"ec-empty-marker-code","output":"__HERMES_FS_ERROR__:   \n","fallback":"EIO"}
+{"func":"error_code","out":"EACCES","out":"EACCES","case":"ec-mid-marker","output":"a\n__HERMES_FS_ERROR__:EACCES\nb\n"}
+{"func":"error_code","out":"EIO","out":"EIO","case":"ec-empty-output","output":"","fallback":"EIO"}
+{"func":"normalize","out":"/a/c/d","out":"/a/c/d","case":"norm-abs-dotdot","path":"/a/b/../c/./d","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/home/u/proj/src/x.py","out":"/home/u/proj/src/x.py","case":"norm-relative","path":"src/../src/x.py","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/home/u","out":"/home/u","case":"norm-home","path":"~","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/home/u/a/c","out":"/home/u/a/c","case":"norm-home-rel","path":"~/a/b/../c","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/a/b/c","out":"/a/b/c","case":"norm-double-slash","path":"/a//b/./c/","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/a/.env","out":"/a/.env","case":"norm-trailing-space","path":"/a/.env /x/..","cwd":"/home/u/proj","remote_home":"/home/u"}
+{"func":"normalize","out":"/home/u/proj/src/x.py","out":"/home/u/proj/src/x.py","case":"norm-strip","path":"  ./src/../src/x.py  ","cwd":"/home/u/proj","remote_home":"/home/u"}

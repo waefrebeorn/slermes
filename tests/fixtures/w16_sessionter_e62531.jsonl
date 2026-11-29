@@ -1,17 +1,17 @@
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": \"local\"}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": \"LOCAL\"}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": \"  local   \"}"}
-{"func":"local_backend","out":false,"policy_json":"{\"TERMINAL_ENV\": \"remote\"}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": \"\"}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": null}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": false}"}
-{"func":"local_backend","out":false,"policy_json":"{\"TERMINAL_ENV\": true}"}
-{"func":"local_backend","out":false,"policy_json":"{\"TERMINAL_ENV\": 5}"}
-{"func":"local_backend","out":true,"policy_json":"{\"TERMINAL_ENV\": 0}"}
-{"func":"local_backend","out":true,"policy_json":null,"env_value":"LOCAL"}
-{"func":"local_backend","out":false,"policy_json":null,"env_value":"docker"}
-{"func":"local_backend","out":true,"policy_json":null,"env_value":""}
-{"func":"should_persist","out":true,"saved":"old","cwd":"/tmp/new"}
-{"func":"should_persist","out":false,"saved":"same","cwd":"same"}
-{"func":"should_persist","out":true,"saved":null,"cwd":"/tmp/x"}
-{"func":"should_persist","out":false,"saved":"x","cwd":""}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": \"local\"}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": \"LOCAL\"}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": \"  local   \"}"}
+{"func":"local_backend","out":false,"out":false,"policy_json":"{\"TERMINAL_ENV\": \"remote\"}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": \"\"}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": null}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": false}"}
+{"func":"local_backend","out":false,"out":false,"policy_json":"{\"TERMINAL_ENV\": true}"}
+{"func":"local_backend","out":false,"out":false,"policy_json":"{\"TERMINAL_ENV\": 5}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":"{\"TERMINAL_ENV\": 0}"}
+{"func":"local_backend","out":true,"out":true,"policy_json":null,"env_value":"LOCAL"}
+{"func":"local_backend","out":false,"out":false,"policy_json":null,"env_value":"docker"}
+{"func":"local_backend","out":true,"out":true,"policy_json":null,"env_value":""}
+{"func":"should_persist","out":true,"out":true,"saved":"old","cwd":"/tmp/new"}
+{"func":"should_persist","out":false,"out":false,"saved":"same","cwd":"same"}
+{"func":"should_persist","out":true,"out":true,"saved":null,"cwd":"/tmp/x"}
+{"func":"should_persist","out":false,"out":false,"saved":"x","cwd":""}

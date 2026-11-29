@@ -1,14 +1,14 @@
-{"func":"resume","out":"5000","sessions":{"max_resume_messages":"5000"}}
-{"func":"resume","out":"20000","sessions":{"max_resume_messages":-1}}
-{"func":"resume","out":"20000","sessions":{}}
-{"func":"resume","out":"20000","sessions":null}
-{"func":"resume","out":"0","sessions":{"max_resume_messages":0}}
-{"func":"resume","out":"20000","sessions":{"max_resume_messages":"abc"}}
-{"func":"export","out":"7","sessions":{"max_export_messages":"7"}}
-{"func":"export","out":"0","sessions":{"max_export_messages":"0"}}
-{"func":"limit","out":"42","key":"max_resume_messages","fallback":"123","sessions":{"max_resume_messages":"42"}}
-{"func":"limit","out":"123","key":"max_resume_messages","fallback":"123","sessions":{}}
-{"func":"limit","out":"1000","key":"custom","fallback":"9","sessions":{"custom":"1_000"}}
-{"func":"limit","out":"9","key":"custom","fallback":"9","sessions":{"custom":"  -5 "}}
-{"func":"limit","out":"1","key":"custom","fallback":"9","sessions":{"custom":true}}
-{"func":"limit","out":"2","key":"custom","fallback":"9","sessions":{"custom":2.8999999999999999}}
+{"func":"resume","out":"5000","out":"5000","sessions":{"max_resume_messages":"5000"}}
+{"func":"resume","out":"20000","out":"20000","sessions":{"max_resume_messages":-1}}
+{"func":"resume","out":"20000","out":"20000","sessions":{}}
+{"func":"resume","out":"20000","out":"20000","sessions":null}
+{"func":"resume","out":"0","out":"0","sessions":{"max_resume_messages":0}}
+{"func":"resume","out":"20000","out":"20000","sessions":{"max_resume_messages":"abc"}}
+{"func":"export","out":"7","out":"7","sessions":{"max_export_messages":"7"}}
+{"func":"export","out":"0","out":"0","sessions":{"max_export_messages":"0"}}
+{"func":"limit","out":"42","out":"42","key":"max_resume_messages","fallback":"123","sessions":{"max_resume_messages":"42"}}
+{"func":"limit","out":"123","out":"123","key":"max_resume_messages","fallback":"123","sessions":{}}
+{"func":"limit","out":"1000","out":"1000","key":"custom","fallback":"9","sessions":{"custom":"1_000"}}
+{"func":"limit","out":"9","out":"9","key":"custom","fallback":"9","sessions":{"custom":"  -5 "}}
+{"func":"limit","out":"1","out":"1","key":"custom","fallback":"9","sessions":{"custom":true}}
+{"func":"limit","out":"2","out":"2","key":"custom","fallback":"9","sessions":{"custom":2.8999999999999999}}

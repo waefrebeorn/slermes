@@ -1,30 +1,30 @@
-{"func":"nonnegative_int","out":{"ok":"30"},"case":1,"value":"30"}
-{"func":"nonnegative_int","out":{"ok":"0"},"case":2,"value":"0"}
-{"func":"nonnegative_int","out":{"ok":"7"},"case":3,"value":" 007 "}
-{"func":"nonnegative_int","out":{"ok":"5"},"case":4,"value":"+5"}
-{"func":"nonnegative_int","out":{"ok":"0"},"case":5,"value":"-0"}
-{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":6,"value":"-1"}
-{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":7,"value":"-12"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":8,"value":"abc"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":9,"value":""}
-{"func":"nonnegative_int","out":{"ok":"12"},"case":10,"value":"  12\t"}
-{"func":"nonnegative_int","out":{"ok":"1000"},"case":11,"value":"1_000"}
-{"func":"nonnegative_int","out":{"ok":"0"},"case":12,"value":"0_0"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":13,"value":"_10"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":14,"value":"10_"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":15,"value":"1__0"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":16,"value":"3.5"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":17,"value":"1e3"}
-{"func":"nonnegative_int","out":{"ok":"999999999999999999999999999"},"case":18,"value":"999999999999999999999999999"}
-{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":19,"value":"-999999999999999999999"}
-{"func":"nonnegative_int","out":{"err":"must be an integer"},"case":20,"value":"0x10"}
-{"func":"nonnegative_int","out":{"ok":"0"},"case":21,"value":"  -0  "}
-{"func":"nonnegative_int","out":{"ok":"12"},"case":22,"value":"+00012"}
-{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to block with the same reason (bulk mode)"}],"case":23,"verb":"block"}
-{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to schedule with the same reason (bulk mode)"}],"case":24,"verb":"schedule"}
-{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to promote with the same reason (bulk mode)"}],"case":25,"verb":"promote"}
-{"func":"reason","out":[["--reason"],{"help":"Human-readable reason (recorded on the reclaimed event)"}],"case":26,"help":"Human-readable reason (recorded on the reclaimed event)"}
-{"func":"reason","out":[["--reason"],{"help":""}],"case":27,"help":""}
-{"func":"json_flag","out":[["--json"],{"action":"store_true"}],"case":28,"kw":{}}
-{"func":"json_flag","out":[["--json"],{"action":"store_true","help":"Emit JSON output"}],"case":29,"kw":{"help":"Emit JSON output"}}
-{"func":"json_flag","out":[["--json"],{"action":"store_true","dest":"json","help":"Emit machine-readable JSON result"}],"case":30,"kw":{"dest":"json","help":"Emit machine-readable JSON result"}}
+{"func":"nonnegative_int","out":{"ok":"30"},"out":{"ok":"30"},"case":1,"value":"30"}
+{"func":"nonnegative_int","out":{"ok":"0"},"out":{"ok":"0"},"case":2,"value":"0"}
+{"func":"nonnegative_int","out":{"ok":"7"},"out":{"ok":"7"},"case":3,"value":" 007 "}
+{"func":"nonnegative_int","out":{"ok":"5"},"out":{"ok":"5"},"case":4,"value":"+5"}
+{"func":"nonnegative_int","out":{"ok":"0"},"out":{"ok":"0"},"case":5,"value":"-0"}
+{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":6,"value":"-1"}
+{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":7,"value":"-12"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":8,"value":"abc"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":9,"value":""}
+{"func":"nonnegative_int","out":{"ok":"12"},"out":{"ok":"12"},"case":10,"value":"  12\t"}
+{"func":"nonnegative_int","out":{"ok":"1000"},"out":{"ok":"1000"},"case":11,"value":"1_000"}
+{"func":"nonnegative_int","out":{"ok":"0"},"out":{"ok":"0"},"case":12,"value":"0_0"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":13,"value":"_10"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":14,"value":"10_"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":15,"value":"1__0"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":16,"value":"3.5"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":17,"value":"1e3"}
+{"func":"nonnegative_int","out":{"ok":"999999999999999999999999999"},"out":{"ok":"999999999999999999999999999"},"case":18,"value":"999999999999999999999999999"}
+{"func":"nonnegative_int","out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"out":{"err":"retention days must be >= 0 (0 disables that sweep)"},"case":19,"value":"-999999999999999999999"}
+{"func":"nonnegative_int","out":{"err":"must be an integer"},"out":{"err":"must be an integer"},"case":20,"value":"0x10"}
+{"func":"nonnegative_int","out":{"ok":"0"},"out":{"ok":"0"},"case":21,"value":"  -0  "}
+{"func":"nonnegative_int","out":{"ok":"12"},"out":{"ok":"12"},"case":22,"value":"+00012"}
+{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to block with the same reason (bulk mode)"}],"out":[["--ids"],{"nargs":"+","help":"Additional task ids to block with the same reason (bulk mode)"}],"case":23,"verb":"block"}
+{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to schedule with the same reason (bulk mode)"}],"out":[["--ids"],{"nargs":"+","help":"Additional task ids to schedule with the same reason (bulk mode)"}],"case":24,"verb":"schedule"}
+{"func":"bulk_ids","out":[["--ids"],{"nargs":"+","help":"Additional task ids to promote with the same reason (bulk mode)"}],"out":[["--ids"],{"nargs":"+","help":"Additional task ids to promote with the same reason (bulk mode)"}],"case":25,"verb":"promote"}
+{"func":"reason","out":[["--reason"],{"help":"Human-readable reason (recorded on the reclaimed event)"}],"out":[["--reason"],{"help":"Human-readable reason (recorded on the reclaimed event)"}],"case":26,"help":"Human-readable reason (recorded on the reclaimed event)"}
+{"func":"reason","out":[["--reason"],{"help":""}],"out":[["--reason"],{"help":""}],"case":27,"help":""}
+{"func":"json_flag","out":[["--json"],{"action":"store_true"}],"out":[["--json"],{"action":"store_true"}],"case":28,"kw":{}}
+{"func":"json_flag","out":[["--json"],{"action":"store_true","help":"Emit JSON output"}],"out":[["--json"],{"action":"store_true","help":"Emit JSON output"}],"case":29,"kw":{"help":"Emit JSON output"}}
+{"func":"json_flag","out":[["--json"],{"action":"store_true","dest":"json","help":"Emit machine-readable JSON result"}],"out":[["--json"],{"action":"store_true","dest":"json","help":"Emit machine-readable JSON result"}],"case":30,"kw":{"dest":"json","help":"Emit machine-readable JSON result"}}

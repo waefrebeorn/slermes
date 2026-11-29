@@ -1,21 +1,21 @@
-{"func":"take","out":0,"roles":[],"latest":false,"limit":5,"case":"empty roles"}
-{"func":"take","out":1,"roles":["user","assistant"],"latest":false,"limit":1,"case":"single take"}
-{"func":"take","out":3,"roles":["user","tool","tool","assistant"],"latest":false,"limit":1,"case":"oldest extends over tool run"}
-{"func":"take","out":1,"roles":["tool","assistant"],"latest":false,"limit":1,"case":"oldest stops at assistant"}
-{"func":"take","out":3,"roles":["tool","tool","assistant"],"latest":true,"limit":1,"case":"latest extends over tool run"}
-{"func":"take","out":2,"roles":["user","assistant"],"latest":true,"limit":5,"case":"latest capped by length"}
-{"func":"take","out":1,"roles":["tool"],"latest":true,"limit":1,"case":"single tool latest"}
-{"func":"take","out":3,"roles":["tool","tool","tool"],"latest":false,"limit":0,"case":"zero limit still takes tool run"}
-{"func":"cut","out":2,"roles":["a","b","c","d"],"latest":false,"taken":4,"case":"oldest half at boundary"}
-{"func":"cut","out":1,"roles":["a","b","tool","d"],"latest":false,"taken":4,"case":"oldest backs off tool"}
-{"func":"cut","out":1,"roles":["a","tool","tool","d"],"latest":false,"taken":4,"case":"oldest backs off two tools"}
-{"func":"cut","out":1,"roles":["a","b","c"],"latest":false,"taken":1,"case":"single kept"}
-{"func":"cut","out":2,"roles":["a","b","c","d"],"latest":true,"taken":4,"case":"latest half"}
-{"func":"cut","out":1,"roles":["a","tool","c","d"],"latest":true,"taken":4,"case":"latest backs off tool"}
-{"func":"cut","out":1,"roles":[],"latest":false,"taken":0,"case":"zero roles"}
-{"func":"sent","out":null,"handoffs":[[],[]],"latest":true,"item":[0,0],"case":"latest slot zero is None"}
-{"func":"sent","out":2,"handoffs":[[],[]],"latest":true,"item":[0,2],"case":"latest slot two"}
-{"func":"sent","out":null,"handoffs":[[{},{}]],"latest":false,"item":[0,2],"case":"oldest end of group is None"}
-{"func":"sent","out":1,"handoffs":[[{},{}]],"latest":false,"item":[0,0],"case":"oldest first slot"}
-{"func":"sent","out":1,"handoffs":[[{}],[]],"latest":false,"item":[0,0],"case":"oldest single handoff"}
-{"func":"sent","out":2,"handoffs":[[{},{},{}]],"latest":false,"item":[0,1],"case":"oldest middle slot"}
+{"func":"take","out":0,"out":0,"roles":[],"latest":false,"limit":5,"case":"empty roles"}
+{"func":"take","out":1,"out":1,"roles":["user","assistant"],"latest":false,"limit":1,"case":"single take"}
+{"func":"take","out":3,"out":3,"roles":["user","tool","tool","assistant"],"latest":false,"limit":1,"case":"oldest extends over tool run"}
+{"func":"take","out":1,"out":1,"roles":["tool","assistant"],"latest":false,"limit":1,"case":"oldest stops at assistant"}
+{"func":"take","out":3,"out":3,"roles":["tool","tool","assistant"],"latest":true,"limit":1,"case":"latest extends over tool run"}
+{"func":"take","out":2,"out":2,"roles":["user","assistant"],"latest":true,"limit":5,"case":"latest capped by length"}
+{"func":"take","out":1,"out":1,"roles":["tool"],"latest":true,"limit":1,"case":"single tool latest"}
+{"func":"take","out":3,"out":3,"roles":["tool","tool","tool"],"latest":false,"limit":0,"case":"zero limit still takes tool run"}
+{"func":"cut","out":2,"out":2,"roles":["a","b","c","d"],"latest":false,"taken":4,"case":"oldest half at boundary"}
+{"func":"cut","out":1,"out":1,"roles":["a","b","tool","d"],"latest":false,"taken":4,"case":"oldest backs off tool"}
+{"func":"cut","out":1,"out":1,"roles":["a","tool","tool","d"],"latest":false,"taken":4,"case":"oldest backs off two tools"}
+{"func":"cut","out":1,"out":1,"roles":["a","b","c"],"latest":false,"taken":1,"case":"single kept"}
+{"func":"cut","out":2,"out":2,"roles":["a","b","c","d"],"latest":true,"taken":4,"case":"latest half"}
+{"func":"cut","out":1,"out":1,"roles":["a","tool","c","d"],"latest":true,"taken":4,"case":"latest backs off tool"}
+{"func":"cut","out":1,"out":1,"roles":[],"latest":false,"taken":0,"case":"zero roles"}
+{"func":"sent","out":null,"out":null,"handoffs":[[],[]],"latest":true,"item":[0,0],"case":"latest slot zero is None"}
+{"func":"sent","out":2,"out":2,"handoffs":[[],[]],"latest":true,"item":[0,2],"case":"latest slot two"}
+{"func":"sent","out":null,"out":null,"handoffs":[[{},{}]],"latest":false,"item":[0,2],"case":"oldest end of group is None"}
+{"func":"sent","out":1,"out":1,"handoffs":[[{},{}]],"latest":false,"item":[0,0],"case":"oldest first slot"}
+{"func":"sent","out":1,"out":1,"handoffs":[[{}],[]],"latest":false,"item":[0,0],"case":"oldest single handoff"}
+{"func":"sent","out":2,"out":2,"handoffs":[[{},{},{}]],"latest":false,"item":[0,1],"case":"oldest middle slot"}

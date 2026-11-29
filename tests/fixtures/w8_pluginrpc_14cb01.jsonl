@@ -1,20 +1,20 @@
-{"func":"handler","out":"ok","case":1,"method":"plugin.demo.echo","table":{"plugin.demo.echo":"ok"}}
-{"func":"handler","out":null,"case":2,"method":"plugin.demo.echo","table":{}}
-{"func":"handler","out":null,"case":3,"method":"core.event","table":{"core.event":"x"}}
-{"func":"handler","out":null,"case":4,"method":null,"table":{}}
-{"func":"handler","out":null,"case":5,"method":123,"table":{}}
-{"func":"handler","out":{"a":1},"case":6,"method":"plugin.demo.x","table":{"plugin.demo.x":{"a":1}}}
-{"func":"handler","out":true,"case":7,"method":"plugin.demo.x","table":{"plugin.demo.x":true}}
-{"func":"handler","out":null,"case":8,"method":"Plugin.demo.x","table":{"Plugin.demo.x":"x"}}
-{"func":"handler","out":"z","case":9,"method":"plugin.","table":{"plugin.":"z"}}
-{"func":"register","out":{"bucket":"rpc_method","method":"plugin.demo.echo"},"case":10,"plugin_id":"demo","name":"echo","callable":true}
-{"func":"register","out":{"bucket":"rpc_method","method":"plugin.demo.a.b"},"case":11,"plugin_id":"demo","name":"a.b","callable":true}
-{"func":"register","out":{"error":"Plugin 'demo' register_rpc() handler must be callable"},"case":12,"plugin_id":"demo","name":"echo","callable":false}
-{"func":"register","out":{"error":"invalid plugin id 'Bad': expected [a-z0-9_-]{1,64}"},"case":13,"plugin_id":"Bad","name":"echo","callable":true}
-{"func":"register","out":{"error":"invalid plugin id 'a.b': expected [a-z0-9_-]{1,64}"},"case":14,"plugin_id":"a.b","name":"echo","callable":true}
-{"func":"register","out":{"error":"invalid plugin id '': expected [a-z0-9_-]{1,64}"},"case":15,"plugin_id":"","name":"echo","callable":true}
-{"func":"register","out":{"error":"invalid plugin RPC method '': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":16,"plugin_id":"demo","name":"","callable":true}
-{"func":"register","out":{"error":"invalid plugin RPC method 'a..b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":17,"plugin_id":"demo","name":"a..b","callable":true}
-{"func":"register","out":{"error":"invalid plugin RPC method 'a/b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":18,"plugin_id":"demo","name":"a/b","callable":true}
-{"func":"register","out":{"bucket":"rpc_method","method":"plugin.my-plugin_1.Feed.Updated"},"case":19,"plugin_id":"my-plugin_1","name":"Feed.Updated","callable":true}
-{"func":"register","out":{"error":"invalid plugin id 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': expected [a-z0-9_-]{1,64}"},"case":20,"plugin_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","name":"echo","callable":true}
+{"func":"handler","out":"ok","out":"ok","case":1,"method":"plugin.demo.echo","table":{"plugin.demo.echo":"ok"}}
+{"func":"handler","out":null,"out":null,"case":2,"method":"plugin.demo.echo","table":{}}
+{"func":"handler","out":null,"out":null,"case":3,"method":"core.event","table":{"core.event":"x"}}
+{"func":"handler","out":null,"out":null,"case":4,"method":null,"table":{}}
+{"func":"handler","out":null,"out":null,"case":5,"method":123,"table":{}}
+{"func":"handler","out":{"a":1},"out":{"a":1},"case":6,"method":"plugin.demo.x","table":{"plugin.demo.x":{"a":1}}}
+{"func":"handler","out":true,"out":true,"case":7,"method":"plugin.demo.x","table":{"plugin.demo.x":true}}
+{"func":"handler","out":null,"out":null,"case":8,"method":"Plugin.demo.x","table":{"Plugin.demo.x":"x"}}
+{"func":"handler","out":"z","out":"z","case":9,"method":"plugin.","table":{"plugin.":"z"}}
+{"func":"register","out":{"bucket":"rpc_method","method":"plugin.demo.echo"},"out":{"bucket":"rpc_method","method":"plugin.demo.echo"},"case":10,"plugin_id":"demo","name":"echo","callable":true}
+{"func":"register","out":{"bucket":"rpc_method","method":"plugin.demo.a.b"},"out":{"bucket":"rpc_method","method":"plugin.demo.a.b"},"case":11,"plugin_id":"demo","name":"a.b","callable":true}
+{"func":"register","out":{"error":"Plugin 'demo' register_rpc() handler must be callable"},"out":{"error":"Plugin 'demo' register_rpc() handler must be callable"},"case":12,"plugin_id":"demo","name":"echo","callable":false}
+{"func":"register","out":{"error":"invalid plugin id 'Bad': expected [a-z0-9_-]{1,64}"},"out":{"error":"invalid plugin id 'Bad': expected [a-z0-9_-]{1,64}"},"case":13,"plugin_id":"Bad","name":"echo","callable":true}
+{"func":"register","out":{"error":"invalid plugin id 'a.b': expected [a-z0-9_-]{1,64}"},"out":{"error":"invalid plugin id 'a.b': expected [a-z0-9_-]{1,64}"},"case":14,"plugin_id":"a.b","name":"echo","callable":true}
+{"func":"register","out":{"error":"invalid plugin id '': expected [a-z0-9_-]{1,64}"},"out":{"error":"invalid plugin id '': expected [a-z0-9_-]{1,64}"},"case":15,"plugin_id":"","name":"echo","callable":true}
+{"func":"register","out":{"error":"invalid plugin RPC method '': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"out":{"error":"invalid plugin RPC method '': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":16,"plugin_id":"demo","name":"","callable":true}
+{"func":"register","out":{"error":"invalid plugin RPC method 'a..b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"out":{"error":"invalid plugin RPC method 'a..b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":17,"plugin_id":"demo","name":"a..b","callable":true}
+{"func":"register","out":{"error":"invalid plugin RPC method 'a/b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"out":{"error":"invalid plugin RPC method 'a/b': expected dot-separated segments of [A-Za-z0-9_-] (the plugin id already namespaces the name)"},"case":18,"plugin_id":"demo","name":"a/b","callable":true}
+{"func":"register","out":{"bucket":"rpc_method","method":"plugin.my-plugin_1.Feed.Updated"},"out":{"bucket":"rpc_method","method":"plugin.my-plugin_1.Feed.Updated"},"case":19,"plugin_id":"my-plugin_1","name":"Feed.Updated","callable":true}
+{"func":"register","out":{"error":"invalid plugin id 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': expected [a-z0-9_-]{1,64}"},"out":{"error":"invalid plugin id 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': expected [a-z0-9_-]{1,64}"},"case":20,"plugin_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","name":"echo","callable":true}

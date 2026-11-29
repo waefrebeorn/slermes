@@ -1,18 +1,18 @@
-{"func":"identity","out":true,"case":"i1","command":"/usr/bin/python -m tui_gateway.compute_host --x"}
-{"func":"identity","out":false,"case":"i2","command":"python -m tui_gateway.other"}
-{"func":"identity","out":false,"case":"i3","command":""}
-{"func":"identity","out":true,"case":"i4","command":"tui_gateway.compute_host"}
-{"func":"identity","out":true,"case":"i5","command":"/usr/bin/python -m tui_gateway.compute_hostx"}
-{"func":"log_text","out":"hello\n","case":"l1","record":"hello"}
-{"func":"log_text","out":"hello\n","case":"l2","record":"hello\n"}
-{"func":"log_text","out":"\n","case":"l3","record":""}
-{"func":"log_text","out":"a\nb\n","case":"l4","record":"a\nb"}
-{"func":"log_text","out":"trailing  \t\n","case":"l5","record":"trailing  \t"}
-{"func":"hello","out":"compute host missing hello","case":"v1","hello_present":false,"expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":null,"case":"v2","hello_present":true,"hello_home":"/h","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":"compute host HERMES_HOME mismatch: /other != /h","case":"v3","hello_present":true,"hello_home":"/other","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":null,"case":"v4","hello_present":true,"hello_home":"","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":"compute host build mismatch: bad != abc","case":"v5","hello_present":true,"hello_home":"/h","hello_sha":"bad","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":null,"case":"v6","hello_present":true,"hello_home":"/h","hello_sha":"","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":null,"case":"v7","hello_present":true,"hello_home":"/h","hello_sha":"unknown","expected_home":"/h","expected_sha":"abc"}
-{"func":"hello","out":null,"case":"v8","hello_present":true,"hello_home":"/h","hello_sha":"abc","expected_home":"/h","expected_sha":"unknown"}
+{"func":"identity","out":true,"out":true,"case":"i1","command":"/usr/bin/python -m tui_gateway.compute_host --x"}
+{"func":"identity","out":false,"out":false,"case":"i2","command":"python -m tui_gateway.other"}
+{"func":"identity","out":false,"out":false,"case":"i3","command":""}
+{"func":"identity","out":true,"out":true,"case":"i4","command":"tui_gateway.compute_host"}
+{"func":"identity","out":true,"out":true,"case":"i5","command":"/usr/bin/python -m tui_gateway.compute_hostx"}
+{"func":"log_text","out":"hello\n","out":"hello\n","case":"l1","record":"hello"}
+{"func":"log_text","out":"hello\n","out":"hello\n","case":"l2","record":"hello\n"}
+{"func":"log_text","out":"\n","out":"\n","case":"l3","record":""}
+{"func":"log_text","out":"a\nb\n","out":"a\nb\n","case":"l4","record":"a\nb"}
+{"func":"log_text","out":"trailing  \t\n","out":"trailing  \t\n","case":"l5","record":"trailing  \t"}
+{"func":"hello","out":"compute host missing hello","out":"compute host missing hello","case":"v1","hello_present":false,"expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":null,"out":null,"case":"v2","hello_present":true,"hello_home":"/h","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":"compute host HERMES_HOME mismatch: /other != /h","out":"compute host HERMES_HOME mismatch: /other != /h","case":"v3","hello_present":true,"hello_home":"/other","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":null,"out":null,"case":"v4","hello_present":true,"hello_home":"","hello_sha":"abc","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":"compute host build mismatch: bad != abc","out":"compute host build mismatch: bad != abc","case":"v5","hello_present":true,"hello_home":"/h","hello_sha":"bad","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":null,"out":null,"case":"v6","hello_present":true,"hello_home":"/h","hello_sha":"","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":null,"out":null,"case":"v7","hello_present":true,"hello_home":"/h","hello_sha":"unknown","expected_home":"/h","expected_sha":"abc"}
+{"func":"hello","out":null,"out":null,"case":"v8","hello_present":true,"hello_home":"/h","hello_sha":"abc","expected_home":"/h","expected_sha":"unknown"}

@@ -1,24 +1,24 @@
-{"func":"submit_cli_turn_fields","out":{"turn_author":"x","api_text":"hi"},"params":{"turn_author":"x","api_text":"hi","extra":1}}
-{"func":"submit_cli_turn_fields","out":{"api_text":null,"clarify_batch":true},"params":{"clarify_batch":true,"api_text":null}}
-{"func":"submit_cli_turn_fields","out":{},"params":{}}
-{"func":"take_cli_result_fields","out":{"last_reasoning":"r","turn_exit_reason":"done","final_response":"ok","pending_steer":null},"result":{"final_response":"ok","last_reasoning":"r","turn_exit_reason":"done"}}
-{"func":"take_cli_result_fields","out":{"final_response":"","pending_steer":"go"},"result":{"final_response":null,"pending_steer":"go"}}
-{"func":"take_cli_result_fields","out":{"final_response":"x","pending_steer":null},"result":{"final_response":"x","pending_steer":""}}
-{"func":"take_cli_result_fields","out":{"billing_block":{"n":1},"final_response":"x","pending_steer":null},"result":{"final_response":"x","pending_steer":null,"billing_block":{"n":1}}}
-{"func":"admit_cli_turn","out":{},"params":{}}
-{"func":"admit_cli_turn","out":{},"params":{"api_text":""}}
-{"func":"admit_cli_turn","out":{"cli_turn_v1":{"api_text":"hello"}},"params":{"api_text":"hello"}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"api_text":123}}
-{"func":"admit_cli_turn","out":{},"params":{"api_text":null}}
-{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"gpt-4"}}},"params":{"model_override":{"model":"  gpt-4  "}}}
-{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"m"}}},"params":{"model_override":{"model":"m","provider":""}}}
-{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"m","provider":"p"}}},"params":{"model_override":{"model":"m","provider":"p"}}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","bogus":1}}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":123}}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"   "}}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","provider":123}}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","reasoning":null}}}
-{"func":"admit_cli_turn","out":{"cli_turn_v1":{"clarify_batch":true}},"params":{"clarify_batch":true}}
-{"func":"admit_cli_turn","out":{},"params":{"clarify_batch":false}}
-{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"clarify_batch":1}}
-{"func":"admit_cli_turn","out":{},"params":{"clarify_batch":null}}
+{"func":"submit_cli_turn_fields","out":{"turn_author":"x","api_text":"hi"},"out":{"turn_author":"x","api_text":"hi"},"params":{"turn_author":"x","api_text":"hi","extra":1}}
+{"func":"submit_cli_turn_fields","out":{"api_text":null,"clarify_batch":true},"out":{"api_text":null,"clarify_batch":true},"params":{"clarify_batch":true,"api_text":null}}
+{"func":"submit_cli_turn_fields","out":{},"out":{},"params":{}}
+{"func":"take_cli_result_fields","out":{"last_reasoning":"r","turn_exit_reason":"done","final_response":"ok","pending_steer":null},"out":{"last_reasoning":"r","turn_exit_reason":"done","final_response":"ok","pending_steer":null},"result":{"final_response":"ok","last_reasoning":"r","turn_exit_reason":"done"}}
+{"func":"take_cli_result_fields","out":{"final_response":"","pending_steer":"go"},"out":{"final_response":"","pending_steer":"go"},"result":{"final_response":null,"pending_steer":"go"}}
+{"func":"take_cli_result_fields","out":{"final_response":"x","pending_steer":null},"out":{"final_response":"x","pending_steer":null},"result":{"final_response":"x","pending_steer":""}}
+{"func":"take_cli_result_fields","out":{"billing_block":{"n":1},"final_response":"x","pending_steer":null},"out":{"billing_block":{"n":1},"final_response":"x","pending_steer":null},"result":{"final_response":"x","pending_steer":null,"billing_block":{"n":1}}}
+{"func":"admit_cli_turn","out":{},"out":{},"params":{}}
+{"func":"admit_cli_turn","out":{},"out":{},"params":{"api_text":""}}
+{"func":"admit_cli_turn","out":{"cli_turn_v1":{"api_text":"hello"}},"out":{"cli_turn_v1":{"api_text":"hello"}},"params":{"api_text":"hello"}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"api_text":123}}
+{"func":"admit_cli_turn","out":{},"out":{},"params":{"api_text":null}}
+{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"gpt-4"}}},"out":{"cli_turn_v1":{"model_override":{"model":"gpt-4"}}},"params":{"model_override":{"model":"  gpt-4  "}}}
+{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"m"}}},"out":{"cli_turn_v1":{"model_override":{"model":"m"}}},"params":{"model_override":{"model":"m","provider":""}}}
+{"func":"admit_cli_turn","out":{"cli_turn_v1":{"model_override":{"model":"m","provider":"p"}}},"out":{"cli_turn_v1":{"model_override":{"model":"m","provider":"p"}}},"params":{"model_override":{"model":"m","provider":"p"}}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","bogus":1}}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":123}}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"   "}}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","provider":123}}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"model_override":{"model":"m","reasoning":null}}}
+{"func":"admit_cli_turn","out":{"cli_turn_v1":{"clarify_batch":true}},"out":{"cli_turn_v1":{"clarify_batch":true}},"params":{"clarify_batch":true}}
+{"func":"admit_cli_turn","out":{},"out":{},"params":{"clarify_batch":false}}
+{"func":"admit_cli_turn","out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"out":{"__raise__":"AuthorityRefusal","msg":"invalid_params"},"params":{"clarify_batch":1}}
+{"func":"admit_cli_turn","out":{},"out":{},"params":{"clarify_batch":null}}

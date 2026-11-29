@@ -1,28 +1,28 @@
-{"func":"is_oauth_pool_payload","out":false,"entry":{}}
-{"func":"is_oauth_pool_payload","out":true,"entry":{"auth_type":"oauth"}}
-{"func":"is_oauth_pool_payload","out":true,"entry":{"auth_type":" OAUTH "}}
-{"func":"is_oauth_pool_payload","out":false,"entry":{"refresh_token":" "}}
-{"func":"is_oauth_pool_payload","out":true,"entry":{"refresh_token":"tok"}}
-{"func":"is_oauth_pool_payload","out":true,"entry":{"access_token":"sk-ant-oat-xyz"}}
-{"func":"is_oauth_pool_payload","out":true,"entry":{"access_token":"sk-ant-oat"}}
-{"func":"is_oauth_pool_payload","out":false,"entry":{"auth_type":"api_key"}}
-{"func":"is_oauth_pool_payload","out":false,"entry":null}
-{"func":"is_forkable_pool_row","out":true,"provider_id":"nous","entry":{"refresh_token":"tok"}}
-{"func":"is_forkable_pool_row","out":false,"provider_id":"nous","entry":{"refresh_token":"  "}}
-{"func":"is_forkable_pool_row","out":true,"provider_id":"anthropic","entry":{"refresh_token":"tok"}}
-{"func":"is_forkable_pool_row","out":true,"provider_id":"xai-oauth","entry":{"access_token":"sk-ant-oat-x"}}
-{"func":"is_forkable_pool_row","out":false,"provider_id":"openai-codex","entry":{"auth_type":"api_key"}}
-{"func":"block_tokens","out":{"refresh_token":"r"},"block":{"tokens":{"refresh_token":"r"}}}
-{"func":"block_tokens","out":{"refresh_token":"r"},"block":{"refresh_token":"r"}}
-{"func":"block_tokens","out":{"tokens":null},"block":{"tokens":null}}
-{"func":"block_tokens","out":{"x":1},"block":{"x":1}}
-{"func":"is_pkce_row","out":true,"row":{"source":"abc_hermes_pkce"}}
-{"func":"is_pkce_row","out":true,"row":{"source":"manual:hermes_pkce"}}
-{"func":"is_pkce_row","out":false,"row":{"source":"other"}}
-{"func":"is_pkce_row","out":false,"row":{}}
-{"func":"sign","out":-1,"x":1,"y":2}
-{"func":"sign","out":1,"x":2,"y":1}
-{"func":"sign","out":0,"x":3,"y":3}
-{"func":"sign","out":null,"x":null,"y":1}
-{"func":"sign","out":null,"x":1,"y":null}
-{"func":"constants","out":{"single_use":["anthropic","nous","openai-codex","xai-oauth"],"device_code":["openai-codex","xai-oauth","nous"],"token_fields":["access_token","refresh_token","expires_at","expires_at_ms","last_refresh"],"singleton_files":[".anthropic_oauth.json"]}}
+{"func":"is_oauth_pool_payload","out":false,"out":false,"entry":{}}
+{"func":"is_oauth_pool_payload","out":true,"out":true,"entry":{"auth_type":"oauth"}}
+{"func":"is_oauth_pool_payload","out":true,"out":true,"entry":{"auth_type":" OAUTH "}}
+{"func":"is_oauth_pool_payload","out":false,"out":false,"entry":{"refresh_token":" "}}
+{"func":"is_oauth_pool_payload","out":true,"out":true,"entry":{"refresh_token":"tok"}}
+{"func":"is_oauth_pool_payload","out":true,"out":true,"entry":{"access_token":"sk-ant-oat-xyz"}}
+{"func":"is_oauth_pool_payload","out":true,"out":true,"entry":{"access_token":"sk-ant-oat"}}
+{"func":"is_oauth_pool_payload","out":false,"out":false,"entry":{"auth_type":"api_key"}}
+{"func":"is_oauth_pool_payload","out":false,"out":false,"entry":null}
+{"func":"is_forkable_pool_row","out":true,"out":true,"provider_id":"nous","entry":{"refresh_token":"tok"}}
+{"func":"is_forkable_pool_row","out":false,"out":false,"provider_id":"nous","entry":{"refresh_token":"  "}}
+{"func":"is_forkable_pool_row","out":true,"out":true,"provider_id":"anthropic","entry":{"refresh_token":"tok"}}
+{"func":"is_forkable_pool_row","out":true,"out":true,"provider_id":"xai-oauth","entry":{"access_token":"sk-ant-oat-x"}}
+{"func":"is_forkable_pool_row","out":false,"out":false,"provider_id":"openai-codex","entry":{"auth_type":"api_key"}}
+{"func":"block_tokens","out":{"refresh_token":"r"},"out":{"refresh_token":"r"},"block":{"tokens":{"refresh_token":"r"}}}
+{"func":"block_tokens","out":{"refresh_token":"r"},"out":{"refresh_token":"r"},"block":{"refresh_token":"r"}}
+{"func":"block_tokens","out":{"tokens":null},"out":{"tokens":null},"block":{"tokens":null}}
+{"func":"block_tokens","out":{"x":1},"out":{"x":1},"block":{"x":1}}
+{"func":"is_pkce_row","out":true,"out":true,"row":{"source":"abc_hermes_pkce"}}
+{"func":"is_pkce_row","out":true,"out":true,"row":{"source":"manual:hermes_pkce"}}
+{"func":"is_pkce_row","out":false,"out":false,"row":{"source":"other"}}
+{"func":"is_pkce_row","out":false,"out":false,"row":{}}
+{"func":"sign","out":-1,"out":-1,"x":1,"y":2}
+{"func":"sign","out":1,"out":1,"x":2,"y":1}
+{"func":"sign","out":0,"out":0,"x":3,"y":3}
+{"func":"sign","out":null,"out":null,"x":null,"y":1}
+{"func":"sign","out":null,"out":null,"x":1,"y":null}
+{"func":"constants","out":{"single_use":["anthropic","nous","openai-codex","xai-oauth"],"device_code":["openai-codex","xai-oauth","nous"],"token_fields":["access_token","refresh_token","expires_at","expires_at_ms","last_refresh"],"singleton_files":[".anthropic_oauth.json"]},"out":{"single_use":["anthropic","nous","openai-codex","xai-oauth"],"device_code":["openai-codex","xai-oauth","nous"],"token_fields":["access_token","refresh_token","expires_at","expires_at_ms","last_refresh"],"singleton_files":[".anthropic_oauth.json"]}}

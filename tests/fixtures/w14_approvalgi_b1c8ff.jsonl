@@ -1,14 +1,14 @@
-{"func":"join","out":"git -C /a reset --hard","command":"git -C /a reset --hard","case":"no escapes"}
-{"func":"join","out":"git -C /a_b reset","command":"git -C /a\\ b reset","case":"escaped space"}
-{"func":"join","out":"git -c x=y_z push","command":"git -c x=y\\;z push","case":"escaped semicolon"}
-{"func":"join","out":"git -c 'a_b' push","command":"git -c 'a\\;b' push","case":"single quote joins semicolon"}
-{"func":"join","out":"git -c 'a\\ b' push","command":"git -c 'a\\ b' push","case":"single quote leaves escaped space"}
-{"func":"join","out":"git -C \"/a_b\" reset","command":"git -C \"/a\\ b\" reset","case":"double quote escaped space"}
-{"func":"join","out":"git -C \"_q_\" reset","command":"git -C \"\\\"q\\\"\" reset","case":"double quote escaped quote"}
-{"func":"join","out":"git _x push","command":"git \\`x push","case":"escaped backtick"}
-{"func":"join","out":"git -c a\\tb push","command":"git -c a\\tb push","case":"escaped literal tab"}
-{"func":"join","out":"git -c a\\\\b push","command":"git -c a\\\\b push","case":"escaped backslash preserved"}
-{"func":"join","out":"git -c a\\$b push","command":"git -c a\\$b push","case":"escaped dollar preserved"}
-{"func":"join","out":"git -c 'unterminated _ x","command":"git -c 'unterminated \\; x","case":"unclosed single quote"}
-{"func":"join","out":"git -C $(git rev-parse) reset","command":"git -C $(git rev-parse) reset","case":"command substitution untouched"}
-{"func":"join","out":"git push && grep -f p.txt log","command":"git push && grep -f p.txt log","case":"separators untouched"}
+{"func":"join","out":"git -C /a reset --hard","out":"git -C /a reset --hard","command":"git -C /a reset --hard","case":"no escapes"}
+{"func":"join","out":"git -C /a_b reset","out":"git -C /a_b reset","command":"git -C /a\\ b reset","case":"escaped space"}
+{"func":"join","out":"git -c x=y_z push","out":"git -c x=y_z push","command":"git -c x=y\\;z push","case":"escaped semicolon"}
+{"func":"join","out":"git -c 'a_b' push","out":"git -c 'a_b' push","command":"git -c 'a\\;b' push","case":"single quote joins semicolon"}
+{"func":"join","out":"git -c 'a\\ b' push","out":"git -c 'a\\ b' push","command":"git -c 'a\\ b' push","case":"single quote leaves escaped space"}
+{"func":"join","out":"git -C \"/a_b\" reset","out":"git -C \"/a_b\" reset","command":"git -C \"/a\\ b\" reset","case":"double quote escaped space"}
+{"func":"join","out":"git -C \"_q_\" reset","out":"git -C \"_q_\" reset","command":"git -C \"\\\"q\\\"\" reset","case":"double quote escaped quote"}
+{"func":"join","out":"git _x push","out":"git _x push","command":"git \\`x push","case":"escaped backtick"}
+{"func":"join","out":"git -c a\\tb push","out":"git -c a\\tb push","command":"git -c a\\tb push","case":"escaped literal tab"}
+{"func":"join","out":"git -c a\\\\b push","out":"git -c a\\\\b push","command":"git -c a\\\\b push","case":"escaped backslash preserved"}
+{"func":"join","out":"git -c a\\$b push","out":"git -c a\\$b push","command":"git -c a\\$b push","case":"escaped dollar preserved"}
+{"func":"join","out":"git -c 'unterminated _ x","out":"git -c 'unterminated _ x","command":"git -c 'unterminated \\; x","case":"unclosed single quote"}
+{"func":"join","out":"git -C $(git rev-parse) reset","out":"git -C $(git rev-parse) reset","command":"git -C $(git rev-parse) reset","case":"command substitution untouched"}
+{"func":"join","out":"git push && grep -f p.txt log","out":"git push && grep -f p.txt log","command":"git push && grep -f p.txt log","case":"separators untouched"}

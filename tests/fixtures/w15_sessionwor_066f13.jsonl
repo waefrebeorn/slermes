@@ -1,14 +1,14 @@
-{"func":"frozen_cwd","out":"/repo/.worktrees/abc","policy":{"cwd":"/repo/.worktrees/abc"},"case":"policy cwd"}
-{"func":"frozen_cwd","out":"/spaced/tree","policy":{"cwd":"  /spaced/tree  "},"case":"policy cwd stripped"}
-{"func":"frozen_cwd","out":"","policy":{"cwd":""},"case":"empty cwd"}
-{"func":"frozen_cwd","out":"","policy":{"cwd":null},"case":"null cwd"}
-{"func":"frozen_cwd","out":"","policy":{},"case":"missing cwd"}
-{"func":"frozen_cwd","out":"123","policy":{"cwd":123},"case":"numeric cwd coerced"}
-{"func":"frozen_cwd","out":"","policy":null,"case":"null policy attribute error"}
-{"func":"restore","out":"/repo/.worktrees/abc","frozen":"/repo/.worktrees/abc","record_cwd":"/repo","is_dir":false,"recreated":"/repo/.worktrees/abc","case":"frozen cwd recreate"}
-{"func":"restore","out":"/repo/.worktrees/abc","frozen":"","record_cwd":"/repo/.worktrees/abc","is_dir":false,"recreated":"/repo/.worktrees/abc","case":"row cwd fallback"}
-{"func":"restore","out":null,"frozen":"","record_cwd":null,"is_dir":false,"recreated":"/x","case":"no cwd at all"}
-{"func":"restore","out":null,"frozen":"/tree","record_cwd":null,"is_dir":true,"recreated":"/tree","case":"directory exists"}
-{"func":"restore","out":null,"frozen":"","record_cwd":"   ","is_dir":false,"recreated":"/x","case":"whitespace row cwd"}
-{"func":"restore","out":"/tree","frozen":"  /tree  ","record_cwd":null,"is_dir":false,"recreated":"/tree","case":"whitespace frozen cwd"}
-{"func":"restore","out":null,"frozen":"/tree","record_cwd":null,"is_dir":false,"recreated":null,"case":"recreate returned none"}
+{"func":"frozen_cwd","out":"/repo/.worktrees/abc","out":"/repo/.worktrees/abc","policy":{"cwd":"/repo/.worktrees/abc"},"case":"policy cwd"}
+{"func":"frozen_cwd","out":"/spaced/tree","out":"/spaced/tree","policy":{"cwd":"  /spaced/tree  "},"case":"policy cwd stripped"}
+{"func":"frozen_cwd","out":"","out":"","policy":{"cwd":""},"case":"empty cwd"}
+{"func":"frozen_cwd","out":"","out":"","policy":{"cwd":null},"case":"null cwd"}
+{"func":"frozen_cwd","out":"","out":"","policy":{},"case":"missing cwd"}
+{"func":"frozen_cwd","out":"123","out":"123","policy":{"cwd":123},"case":"numeric cwd coerced"}
+{"func":"frozen_cwd","out":"","out":"","policy":null,"case":"null policy attribute error"}
+{"func":"restore","out":"/repo/.worktrees/abc","out":"/repo/.worktrees/abc","frozen":"/repo/.worktrees/abc","record_cwd":"/repo","is_dir":false,"recreated":"/repo/.worktrees/abc","case":"frozen cwd recreate"}
+{"func":"restore","out":"/repo/.worktrees/abc","out":"/repo/.worktrees/abc","frozen":"","record_cwd":"/repo/.worktrees/abc","is_dir":false,"recreated":"/repo/.worktrees/abc","case":"row cwd fallback"}
+{"func":"restore","out":null,"out":null,"frozen":"","record_cwd":null,"is_dir":false,"recreated":"/x","case":"no cwd at all"}
+{"func":"restore","out":null,"out":null,"frozen":"/tree","record_cwd":null,"is_dir":true,"recreated":"/tree","case":"directory exists"}
+{"func":"restore","out":null,"out":null,"frozen":"","record_cwd":"   ","is_dir":false,"recreated":"/x","case":"whitespace row cwd"}
+{"func":"restore","out":"/tree","out":"/tree","frozen":"  /tree  ","record_cwd":null,"is_dir":false,"recreated":"/tree","case":"whitespace frozen cwd"}
+{"func":"restore","out":null,"out":null,"frozen":"/tree","record_cwd":null,"is_dir":false,"recreated":null,"case":"recreate returned none"}

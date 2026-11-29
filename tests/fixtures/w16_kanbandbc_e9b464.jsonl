@@ -1,27 +1,27 @@
-{"func":"age","out":"just now","case":1,"ts":"1000","now":"1000"}
-{"func":"age","out":"just now","case":2,"ts":"1000","now":"1059"}
-{"func":"age","out":"1m ago","case":3,"ts":"1000","now":"1060"}
-{"func":"age","out":"59m ago","case":4,"ts":"1000","now":"4599"}
-{"func":"age","out":"1h ago","case":5,"ts":"1000","now":"4600"}
-{"func":"age","out":"1d ago","case":6,"ts":"1000","now":"95399"}
-{"func":"age","out":"1d ago","case":7,"ts":"1000","now":"95400"}
-{"func":"age","out":"2d ago","case":8,"ts":"1000","now":"174400"}
-{"func":"age","out":"just now","case":9,"ts":"1000","now":"900"}
-{"func":"age","out":"","case":10,"ts":"abc","now":"1000"}
-{"func":"age","out":"","case":11,"ts":"","now":"1000"}
-{"func":"cap","out":"hello","case":12,"text":"hello","limit":120}
-{"func":"cap","out":"a  b\tc","case":13,"text":"  a  b\tc  ","limit":120}
-{"func":"cap","out":"abcdefghij","case":14,"text":"abcdefghij","limit":10}
-{"func":"cap","out":"12345","case":15,"text":"12345","limit":5}
-{"func":"cap","out":"","case":16,"text":"","limit":5}
-{"func":"meta","out":"_metadata_: `{\"a\": 2, \"m\": {\"b\": 4, \"y\": 3}, \"z\": 1}`","case":17,"metadata":{"z":1,"a":2,"m":{"y":3,"b":4}}}
-{"func":"meta","out":"_metadata_: `{\"flag\": true, \"list\": [3, 1, 2], \"none\": null}`","case":18,"metadata":{"list":[3,1,2],"flag":true,"none":null}}
-{"func":"meta","out":null,"case":19,"metadata":null}
-{"func":"meta","out":null,"case":20,"metadata":{}}
-{"func":"meta","out":"_metadata_: `\"hello\"`","case":21,"metadata":"hello"}
-{"func":"tail","out":[[1,2,3],null],"case":22,"items":[1,2,3],"cap":10,"noun":"attempt"}
-{"func":"tail","out":[[2,3],"_(1 earlier attempt omitted; showing most recent 2)_"],"case":23,"items":[1,2,3],"cap":2,"noun":"attempt"}
-{"func":"tail","out":[[4],"_(3 earlier comments omitted; showing most recent 1)_"],"case":24,"items":[1,2,3,4],"cap":1,"noun":"comment"}
-{"func":"tail","out":[[1,2,3],"_(3 earlier attempts omitted; showing most recent 0)_"],"case":25,"items":[1,2,3],"cap":0,"noun":"attempt"}
-{"func":"tail","out":[[1],null],"case":26,"items":[1],"cap":1,"noun":"item"}
-{"func":"tail","out":[[],null],"case":27,"items":[],"cap":2,"noun":"item"}
+{"func":"age","out":"just now","out":"just now","case":1,"ts":"1000","now":"1000"}
+{"func":"age","out":"just now","out":"just now","case":2,"ts":"1000","now":"1059"}
+{"func":"age","out":"1m ago","out":"1m ago","case":3,"ts":"1000","now":"1060"}
+{"func":"age","out":"59m ago","out":"59m ago","case":4,"ts":"1000","now":"4599"}
+{"func":"age","out":"1h ago","out":"1h ago","case":5,"ts":"1000","now":"4600"}
+{"func":"age","out":"1d ago","out":"1d ago","case":6,"ts":"1000","now":"95399"}
+{"func":"age","out":"1d ago","out":"1d ago","case":7,"ts":"1000","now":"95400"}
+{"func":"age","out":"2d ago","out":"2d ago","case":8,"ts":"1000","now":"174400"}
+{"func":"age","out":"just now","out":"just now","case":9,"ts":"1000","now":"900"}
+{"func":"age","out":"","out":"","case":10,"ts":"abc","now":"1000"}
+{"func":"age","out":"","out":"","case":11,"ts":"","now":"1000"}
+{"func":"cap","out":"hello","out":"hello","case":12,"text":"hello","limit":120}
+{"func":"cap","out":"a  b\tc","out":"a  b\tc","case":13,"text":"  a  b\tc  ","limit":120}
+{"func":"cap","out":"abcdefghij","out":"abcdefghij","case":14,"text":"abcdefghij","limit":10}
+{"func":"cap","out":"12345","out":"12345","case":15,"text":"12345","limit":5}
+{"func":"cap","out":"","out":"","case":16,"text":"","limit":5}
+{"func":"meta","out":"_metadata_: `{\"a\": 2, \"m\": {\"b\": 4, \"y\": 3}, \"z\": 1}`","out":"_metadata_: `{\"a\": 2, \"m\": {\"b\": 4, \"y\": 3}, \"z\": 1}`","case":17,"metadata":{"z":1,"a":2,"m":{"y":3,"b":4}}}
+{"func":"meta","out":"_metadata_: `{\"flag\": true, \"list\": [3, 1, 2], \"none\": null}`","out":"_metadata_: `{\"flag\": true, \"list\": [3, 1, 2], \"none\": null}`","case":18,"metadata":{"list":[3,1,2],"flag":true,"none":null}}
+{"func":"meta","out":null,"out":null,"case":19,"metadata":null}
+{"func":"meta","out":null,"out":null,"case":20,"metadata":{}}
+{"func":"meta","out":"_metadata_: `\"hello\"`","out":"_metadata_: `\"hello\"`","case":21,"metadata":"hello"}
+{"func":"tail","out":[[1,2,3],null],"out":[[1,2,3],null],"case":22,"items":[1,2,3],"cap":10,"noun":"attempt"}
+{"func":"tail","out":[[2,3],"_(1 earlier attempt omitted; showing most recent 2)_"],"out":[[2,3],"_(1 earlier attempt omitted; showing most recent 2)_"],"case":23,"items":[1,2,3],"cap":2,"noun":"attempt"}
+{"func":"tail","out":[[4],"_(3 earlier comments omitted; showing most recent 1)_"],"out":[[4],"_(3 earlier comments omitted; showing most recent 1)_"],"case":24,"items":[1,2,3,4],"cap":1,"noun":"comment"}
+{"func":"tail","out":[[1,2,3],"_(3 earlier attempts omitted; showing most recent 0)_"],"out":[[1,2,3],"_(3 earlier attempts omitted; showing most recent 0)_"],"case":25,"items":[1,2,3],"cap":0,"noun":"attempt"}
+{"func":"tail","out":[[1],null],"out":[[1],null],"case":26,"items":[1],"cap":1,"noun":"item"}
+{"func":"tail","out":[[],null],"out":[[],null],"case":27,"items":[],"cap":2,"noun":"item"}

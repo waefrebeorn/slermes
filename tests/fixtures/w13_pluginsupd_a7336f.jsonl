@@ -1,24 +1,24 @@
-{"func":"https_update_url","out":{"ok":true,"value":"https://example.com/feed.yml"},"case":"valid","url":"https://example.com/feed.yml"}
-{"func":"https_update_url","out":{"ok":true,"value":"https://example.com/a"},"case":"spaces","url":"  https://example.com/a  "}
-{"func":"https_update_url","out":{"ok":true,"value":"HTTPS://EXAMPLE.COM/a"},"case":"upper_scheme","url":"HTTPS://EXAMPLE.COM/a"}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got 'http://example.com/a'"},"case":"http","url":"http://example.com/a"}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got 'file:///tmp/x'"},"case":"file","url":"file:///tmp/x"}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"empty","url":""}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"null","url":null}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got '123'"},"case":"number","url":123}
-{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"false","url":false}
-{"func":"https_update_url","out":{"ok":true,"value":"https://"},"case":"prefix_only","url":"https://"}
-{"func":"version_is_newer","out":true,"case":"greater","latest":"2.0","current":"1.10"}
-{"func":"version_is_newer","out":false,"case":"equal_padded","latest":"1.0","current":"1.0.0"}
-{"func":"version_is_newer","out":false,"case":"equal_padded_rev","latest":"1.0.0","current":"1.0"}
-{"func":"version_is_newer","out":true,"case":"v_prefix","latest":"v1.2","current":"1.1"}
-{"func":"version_is_newer","out":null,"case":"invalid_latest","latest":"abc","current":"1.0"}
-{"func":"version_is_newer","out":null,"case":"invalid_current","latest":"2.0","current":"nope"}
-{"func":"version_is_newer","out":false,"case":"smaller","latest":"2","current":"10"}
-{"func":"version_is_newer","out":false,"case":"leading_zeros","latest":"01.02","current":"1.2"}
-{"func":"version_is_newer","out":null,"case":"double_dot","latest":"1..2","current":"1.0"}
-{"func":"version_is_newer","out":false,"case":"long_equal","latest":"3","current":"3.0.0.0"}
-{"func":"version_is_newer","out":true,"case":"patch","latest":"1.2.4","current":"1.2.3"}
-{"func":"check_result_json","out":{"name":"p","class":"git","current":"a","latest":"b","update_available":true,"needs_fixing":null,"min_hermes":"0.19","reason":"ok"},"case":"full","name":"p","klass":"git","current":"a","latest":"b","update_available":true,"needs_fixing":null,"min_hermes":"0.19","reason":"ok"}
-{"func":"check_result_json","out":{"name":"p","class":"manual","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"case":"defaults","name":"p","klass":"manual"}
-{"func":"check_result_json","out":{"name":"p","class":"git","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"case":"nulls","name":"p","klass":"git","current":null,"latest":null,"update_available":null,"reason":""}
+{"func":"https_update_url","out":{"ok":true,"value":"https://example.com/feed.yml"},"out":{"ok":true,"value":"https://example.com/feed.yml"},"case":"valid","url":"https://example.com/feed.yml"}
+{"func":"https_update_url","out":{"ok":true,"value":"https://example.com/a"},"out":{"ok":true,"value":"https://example.com/a"},"case":"spaces","url":"  https://example.com/a  "}
+{"func":"https_update_url","out":{"ok":true,"value":"HTTPS://EXAMPLE.COM/a"},"out":{"ok":true,"value":"HTTPS://EXAMPLE.COM/a"},"case":"upper_scheme","url":"HTTPS://EXAMPLE.COM/a"}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got 'http://example.com/a'"},"out":{"ok":false,"error":"update_url must be an https:// URL, got 'http://example.com/a'"},"case":"http","url":"http://example.com/a"}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got 'file:///tmp/x'"},"out":{"ok":false,"error":"update_url must be an https:// URL, got 'file:///tmp/x'"},"case":"file","url":"file:///tmp/x"}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"empty","url":""}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"null","url":null}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got '123'"},"out":{"ok":false,"error":"update_url must be an https:// URL, got '123'"},"case":"number","url":123}
+{"func":"https_update_url","out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"out":{"ok":false,"error":"update_url must be an https:// URL, got ''"},"case":"false","url":false}
+{"func":"https_update_url","out":{"ok":true,"value":"https://"},"out":{"ok":true,"value":"https://"},"case":"prefix_only","url":"https://"}
+{"func":"version_is_newer","out":true,"out":true,"case":"greater","latest":"2.0","current":"1.10"}
+{"func":"version_is_newer","out":false,"out":false,"case":"equal_padded","latest":"1.0","current":"1.0.0"}
+{"func":"version_is_newer","out":false,"out":false,"case":"equal_padded_rev","latest":"1.0.0","current":"1.0"}
+{"func":"version_is_newer","out":true,"out":true,"case":"v_prefix","latest":"v1.2","current":"1.1"}
+{"func":"version_is_newer","out":null,"out":null,"case":"invalid_latest","latest":"abc","current":"1.0"}
+{"func":"version_is_newer","out":null,"out":null,"case":"invalid_current","latest":"2.0","current":"nope"}
+{"func":"version_is_newer","out":false,"out":false,"case":"smaller","latest":"2","current":"10"}
+{"func":"version_is_newer","out":false,"out":false,"case":"leading_zeros","latest":"01.02","current":"1.2"}
+{"func":"version_is_newer","out":null,"out":null,"case":"double_dot","latest":"1..2","current":"1.0"}
+{"func":"version_is_newer","out":false,"out":false,"case":"long_equal","latest":"3","current":"3.0.0.0"}
+{"func":"version_is_newer","out":true,"out":true,"case":"patch","latest":"1.2.4","current":"1.2.3"}
+{"func":"check_result_json","out":{"name":"p","class":"git","current":"a","latest":"b","update_available":true,"needs_fixing":null,"min_hermes":"0.19","reason":"ok"},"out":{"name":"p","class":"git","current":"a","latest":"b","update_available":true,"needs_fixing":null,"min_hermes":"0.19","reason":"ok"},"case":"full","name":"p","klass":"git","current":"a","latest":"b","update_available":true,"needs_fixing":null,"min_hermes":"0.19","reason":"ok"}
+{"func":"check_result_json","out":{"name":"p","class":"manual","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"out":{"name":"p","class":"manual","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"case":"defaults","name":"p","klass":"manual"}
+{"func":"check_result_json","out":{"name":"p","class":"git","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"out":{"name":"p","class":"git","current":null,"latest":null,"update_available":null,"needs_fixing":null,"min_hermes":null,"reason":""},"case":"nulls","name":"p","klass":"git","current":null,"latest":null,"update_available":null,"reason":""}

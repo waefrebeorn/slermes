@@ -1,59 +1,59 @@
-{"func":"constants","out":{"valid_request_types":["ping","say","start_bot","status","stop","transcript"],"response_type":"response","error_type":"error"},"case":"type-set"}
-{"func":"nonempty_str","out":true,"case":"normal","value":"ping"}
-{"func":"nonempty_str","out":false,"case":"empty","value":""}
-{"func":"nonempty_str","out":true,"case":"space-only","value":" "}
-{"func":"nonempty_str","out":false,"case":"null","value":null}
-{"func":"nonempty_str","out":false,"case":"absent"}
-{"func":"nonempty_str","out":false,"case":"zero","value":0}
-{"func":"nonempty_str","out":false,"case":"false","value":false}
-{"func":"nonempty_str","out":false,"case":"empty-list","value":[]}
-{"func":"make_request","out":{"type":"ping","id":"r1","token":"t0k","payload":{"a":1}},"case":"normal","type":"ping","token":"t0k","payload":{"a":1},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"case":"uuid-fallback-absent","type":"status","token":"t0k","payload":{},"uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"case":"empty-req-id-takes-uuid","type":"status","token":"t0k","payload":{},"req_id":"","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"type":"say","id":5,"token":"t0k","payload":{"text":"hi"}},"case":"numeric-req-id-kept","type":"say","token":"t0k","payload":{"text":"hi"},"req_id":5,"uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"unknown request type: 'bogus'"},"case":"unknown-type","type":"bogus","token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"type must be a non-empty string"},"case":"empty-type","type":"","token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"type must be a non-empty string"},"case":"non-string-type","type":5,"token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"type":"ping","id":"r1","token":"","payload":{}},"case":"empty-token-allowed","type":"ping","token":"","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"token must be a string"},"case":"token-null","type":"ping","token":null,"payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"payload must be a dict"},"case":"payload-list","type":"ping","token":"t0k","payload":[],"req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_request","out":{"error":"payload must be a dict"},"case":"payload-absent","type":"ping","token":"t0k","req_id":"r1","uuid":"00000000000000000000000000000000"}
-{"func":"make_response","out":{"type":"response","id":"r1","payload":{"ok":true}},"case":"normal","req_id":"r1","payload":{"ok":true}}
-{"func":"make_response","out":{"type":"response","id":"r1","payload":{}},"case":"empty-payload","req_id":"r1","payload":{}}
-{"func":"make_response","out":{"error":"payload must be a dict"},"case":"payload-list","req_id":"r1","payload":[1,2]}
-{"func":"make_response","out":{"error":"payload must be a dict"},"case":"payload-null","req_id":"r1","payload":null}
-{"func":"make_response","out":{"type":"response","id":null,"payload":{"ok":true}},"case":"null-id","req_id":null,"payload":{"ok":true}}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"token mismatch"},"case":"string","req_id":"r1","error":"token mismatch"}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"None"},"case":"null","req_id":"r1","error":null}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"True"},"case":"bool","req_id":"r1","error":true}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"7"},"case":"int","req_id":"r1","error":7}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"[1, 'x']"},"case":"list","req_id":"r1","error":[1,"x"]}
-{"func":"make_error","out":{"type":"error","id":"r1","error":"{'code': 2}"},"case":"dict","req_id":"r1","error":{"code":2}}
-{"func":"make_error","out":{"type":"error","id":null,"error":"None"},"case":"absent-error"}
-{"func":"encode","out":"{\"type\":\"ping\",\"id\":\"r1\",\"token\":\"t\",\"payload\":{}}","case":"envelope","msg":{"type":"ping","id":"r1","token":"t","payload":{}}}
-{"func":"encode","out":"{\"a\":[1,2,{\"b\":null}],\"c\":true}","case":"nested","msg":{"a":[1,2,{"b":null}],"c":true}}
-{"func":"encode","out":"{}","case":"empty-object","msg":{}}
-{"func":"encode","out":"{\"type\":\"say\",\"text\":\"héllo — meet\"}","case":"non-ascii","msg":{"type":"say","text":"héllo — meet"}}
-{"func":"encode","out":"{\"type\":\"say\",\"text\":\"a b  c\"}","case":"no-spaces-in-strings","msg":{"type":"say","text":"a b  c"}}
-{"func":"decode","out":{"ok":true,"envelope":{"type":"ping","id":"r1","token":"t","payload":{"a":1}}},"case":"valid-envelope","raw":"{\"type\": \"ping\", \"id\": \"r1\", \"token\": \"t\", \"payload\": {\"a\": 1}}"}
-{"func":"decode","out":{"ok":false,"reason":"malformed JSON"},"case":"malformed-brace","raw":"{"}
-{"func":"decode","out":{"ok":false,"reason":"malformed JSON"},"case":"empty-string","raw":""}
-{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"scalar","raw":"5"}
-{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"null-literal","raw":"null"}
-{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"list","raw":"[]"}
-{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'type'"},"case":"non-string-type","raw":"{\"type\": 1, \"id\": \"r1\"}"}
-{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'id'"},"case":"missing-id","raw":"{\"type\": \"ping\"}"}
-{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'id'"},"case":"id-not-string","raw":"{\"type\": \"ping\", \"id\": [\"r1\"]}"}
-{"func":"validate_request","out":[true,""],"case":"valid","msg":{"type":"ping","id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"missing or non-string 'type'"],"case":"type-missing","msg":{"id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"missing or non-string 'type'"],"case":"type-non-string","msg":{"type":5,"id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"unknown request type: 'bogus'"],"case":"unknown-type","msg":{"type":"bogus","id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"missing or non-string 'id'"],"case":"id-missing","msg":{"type":"ping","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"missing or non-string 'id'"],"case":"id-empty","msg":{"type":"ping","id":"","token":"t0k","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"missing token"],"case":"token-missing","msg":{"type":"ping","id":"r1","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"token mismatch"],"case":"token-mismatch","msg":{"type":"ping","id":"r1","token":"bad","payload":{}},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"payload must be a dict"],"case":"payload-not-dict","msg":{"type":"ping","id":"r1","token":"t0k","payload":[]},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"payload must be a dict"],"case":"payload-missing","msg":{"type":"ping","id":"r1","token":"t0k"},"expected_token":"t0k"}
-{"func":"validate_request","out":[false,"envelope must be a dict"],"case":"msg-not-dict","msg":["ping"],"expected_token":"t0k"}
-{"func":"validate_request","out":[true,""],"case":"expected-token-numeric-seam","msg":{"type":"ping","id":"r1","token":"5","payload":{}},"expected_token":5}
-{"func":"validate_request","out":[false,"unknown request type: 'bogus'"],"case":"type-outranks-token","msg":{"type":"bogus","id":"r1","token":"bad","payload":{}},"expected_token":"t0k"}
+{"func":"constants","out":{"valid_request_types":["ping","say","start_bot","status","stop","transcript"],"response_type":"response","error_type":"error"},"out":{"valid_request_types":["ping","say","start_bot","status","stop","transcript"],"response_type":"response","error_type":"error"},"case":"type-set"}
+{"func":"nonempty_str","out":true,"out":true,"case":"normal","value":"ping"}
+{"func":"nonempty_str","out":false,"out":false,"case":"empty","value":""}
+{"func":"nonempty_str","out":true,"out":true,"case":"space-only","value":" "}
+{"func":"nonempty_str","out":false,"out":false,"case":"null","value":null}
+{"func":"nonempty_str","out":false,"out":false,"case":"absent"}
+{"func":"nonempty_str","out":false,"out":false,"case":"zero","value":0}
+{"func":"nonempty_str","out":false,"out":false,"case":"false","value":false}
+{"func":"nonempty_str","out":false,"out":false,"case":"empty-list","value":[]}
+{"func":"make_request","out":{"type":"ping","id":"r1","token":"t0k","payload":{"a":1}},"out":{"type":"ping","id":"r1","token":"t0k","payload":{"a":1}},"case":"normal","type":"ping","token":"t0k","payload":{"a":1},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"case":"uuid-fallback-absent","type":"status","token":"t0k","payload":{},"uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"out":{"type":"status","id":"00000000000000000000000000000000","token":"t0k","payload":{}},"case":"empty-req-id-takes-uuid","type":"status","token":"t0k","payload":{},"req_id":"","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"type":"say","id":5,"token":"t0k","payload":{"text":"hi"}},"out":{"type":"say","id":5,"token":"t0k","payload":{"text":"hi"}},"case":"numeric-req-id-kept","type":"say","token":"t0k","payload":{"text":"hi"},"req_id":5,"uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"unknown request type: 'bogus'"},"out":{"error":"unknown request type: 'bogus'"},"case":"unknown-type","type":"bogus","token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"type must be a non-empty string"},"out":{"error":"type must be a non-empty string"},"case":"empty-type","type":"","token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"type must be a non-empty string"},"out":{"error":"type must be a non-empty string"},"case":"non-string-type","type":5,"token":"t0k","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"type":"ping","id":"r1","token":"","payload":{}},"out":{"type":"ping","id":"r1","token":"","payload":{}},"case":"empty-token-allowed","type":"ping","token":"","payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"token must be a string"},"out":{"error":"token must be a string"},"case":"token-null","type":"ping","token":null,"payload":{},"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"payload must be a dict"},"out":{"error":"payload must be a dict"},"case":"payload-list","type":"ping","token":"t0k","payload":[],"req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_request","out":{"error":"payload must be a dict"},"out":{"error":"payload must be a dict"},"case":"payload-absent","type":"ping","token":"t0k","req_id":"r1","uuid":"00000000000000000000000000000000"}
+{"func":"make_response","out":{"type":"response","id":"r1","payload":{"ok":true}},"out":{"type":"response","id":"r1","payload":{"ok":true}},"case":"normal","req_id":"r1","payload":{"ok":true}}
+{"func":"make_response","out":{"type":"response","id":"r1","payload":{}},"out":{"type":"response","id":"r1","payload":{}},"case":"empty-payload","req_id":"r1","payload":{}}
+{"func":"make_response","out":{"error":"payload must be a dict"},"out":{"error":"payload must be a dict"},"case":"payload-list","req_id":"r1","payload":[1,2]}
+{"func":"make_response","out":{"error":"payload must be a dict"},"out":{"error":"payload must be a dict"},"case":"payload-null","req_id":"r1","payload":null}
+{"func":"make_response","out":{"type":"response","id":null,"payload":{"ok":true}},"out":{"type":"response","id":null,"payload":{"ok":true}},"case":"null-id","req_id":null,"payload":{"ok":true}}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"token mismatch"},"out":{"type":"error","id":"r1","error":"token mismatch"},"case":"string","req_id":"r1","error":"token mismatch"}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"None"},"out":{"type":"error","id":"r1","error":"None"},"case":"null","req_id":"r1","error":null}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"True"},"out":{"type":"error","id":"r1","error":"True"},"case":"bool","req_id":"r1","error":true}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"7"},"out":{"type":"error","id":"r1","error":"7"},"case":"int","req_id":"r1","error":7}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"[1, 'x']"},"out":{"type":"error","id":"r1","error":"[1, 'x']"},"case":"list","req_id":"r1","error":[1,"x"]}
+{"func":"make_error","out":{"type":"error","id":"r1","error":"{'code': 2}"},"out":{"type":"error","id":"r1","error":"{'code': 2}"},"case":"dict","req_id":"r1","error":{"code":2}}
+{"func":"make_error","out":{"type":"error","id":null,"error":"None"},"out":{"type":"error","id":null,"error":"None"},"case":"absent-error"}
+{"func":"encode","out":"{\"type\":\"ping\",\"id\":\"r1\",\"token\":\"t\",\"payload\":{}}","out":"{\"type\":\"ping\",\"id\":\"r1\",\"token\":\"t\",\"payload\":{}}","case":"envelope","msg":{"type":"ping","id":"r1","token":"t","payload":{}}}
+{"func":"encode","out":"{\"a\":[1,2,{\"b\":null}],\"c\":true}","out":"{\"a\":[1,2,{\"b\":null}],\"c\":true}","case":"nested","msg":{"a":[1,2,{"b":null}],"c":true}}
+{"func":"encode","out":"{}","out":"{}","case":"empty-object","msg":{}}
+{"func":"encode","out":"{\"type\":\"say\",\"text\":\"héllo — meet\"}","out":"{\"type\":\"say\",\"text\":\"héllo — meet\"}","case":"non-ascii","msg":{"type":"say","text":"héllo — meet"}}
+{"func":"encode","out":"{\"type\":\"say\",\"text\":\"a b  c\"}","out":"{\"type\":\"say\",\"text\":\"a b  c\"}","case":"no-spaces-in-strings","msg":{"type":"say","text":"a b  c"}}
+{"func":"decode","out":{"ok":true,"envelope":{"type":"ping","id":"r1","token":"t","payload":{"a":1}}},"out":{"ok":true,"envelope":{"type":"ping","id":"r1","token":"t","payload":{"a":1}}},"case":"valid-envelope","raw":"{\"type\": \"ping\", \"id\": \"r1\", \"token\": \"t\", \"payload\": {\"a\": 1}}"}
+{"func":"decode","out":{"ok":false,"reason":"malformed JSON"},"out":{"ok":false,"reason":"malformed JSON"},"case":"malformed-brace","raw":"{"}
+{"func":"decode","out":{"ok":false,"reason":"malformed JSON"},"out":{"ok":false,"reason":"malformed JSON"},"case":"empty-string","raw":""}
+{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"scalar","raw":"5"}
+{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"null-literal","raw":"null"}
+{"func":"decode","out":{"ok":false,"reason":"envelope must be a JSON object"},"out":{"ok":false,"reason":"envelope must be a JSON object"},"case":"list","raw":"[]"}
+{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'type'"},"out":{"ok":false,"reason":"envelope missing string 'type'"},"case":"non-string-type","raw":"{\"type\": 1, \"id\": \"r1\"}"}
+{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'id'"},"out":{"ok":false,"reason":"envelope missing string 'id'"},"case":"missing-id","raw":"{\"type\": \"ping\"}"}
+{"func":"decode","out":{"ok":false,"reason":"envelope missing string 'id'"},"out":{"ok":false,"reason":"envelope missing string 'id'"},"case":"id-not-string","raw":"{\"type\": \"ping\", \"id\": [\"r1\"]}"}
+{"func":"validate_request","out":[true,""],"out":[true,""],"case":"valid","msg":{"type":"ping","id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"missing or non-string 'type'"],"out":[false,"missing or non-string 'type'"],"case":"type-missing","msg":{"id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"missing or non-string 'type'"],"out":[false,"missing or non-string 'type'"],"case":"type-non-string","msg":{"type":5,"id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"unknown request type: 'bogus'"],"out":[false,"unknown request type: 'bogus'"],"case":"unknown-type","msg":{"type":"bogus","id":"r1","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"missing or non-string 'id'"],"out":[false,"missing or non-string 'id'"],"case":"id-missing","msg":{"type":"ping","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"missing or non-string 'id'"],"out":[false,"missing or non-string 'id'"],"case":"id-empty","msg":{"type":"ping","id":"","token":"t0k","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"missing token"],"out":[false,"missing token"],"case":"token-missing","msg":{"type":"ping","id":"r1","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"token mismatch"],"out":[false,"token mismatch"],"case":"token-mismatch","msg":{"type":"ping","id":"r1","token":"bad","payload":{}},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"payload must be a dict"],"out":[false,"payload must be a dict"],"case":"payload-not-dict","msg":{"type":"ping","id":"r1","token":"t0k","payload":[]},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"payload must be a dict"],"out":[false,"payload must be a dict"],"case":"payload-missing","msg":{"type":"ping","id":"r1","token":"t0k"},"expected_token":"t0k"}
+{"func":"validate_request","out":[false,"envelope must be a dict"],"out":[false,"envelope must be a dict"],"case":"msg-not-dict","msg":["ping"],"expected_token":"t0k"}
+{"func":"validate_request","out":[true,""],"out":[true,""],"case":"expected-token-numeric-seam","msg":{"type":"ping","id":"r1","token":"5","payload":{}},"expected_token":5}
+{"func":"validate_request","out":[false,"unknown request type: 'bogus'"],"out":[false,"unknown request type: 'bogus'"],"case":"type-outranks-token","msg":{"type":"bogus","id":"r1","token":"bad","payload":{}},"expected_token":"t0k"}

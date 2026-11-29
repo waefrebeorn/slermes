@@ -1,18 +1,18 @@
-{"func":"principal","out":1,"case":"valid principal id","v":"alice"}
-{"func":"principal","out":0,"case":"empty id refused","v":""}
-{"func":"principal","out":0,"case":"int id refused","v":123}
-{"func":"principal","out":0,"case":"null id refused","v":null}
-{"func":"principal","out":0,"case":"bool id refused","v":true}
-{"func":"system","out":1,"case":"valid reason","v":"boot probe"}
-{"func":"system","out":0,"case":"empty reason refused","v":""}
-{"func":"group","out":1,"case":"valid group id","v":"org-admins"}
-{"func":"group","out":0,"case":"number group refused","v":5}
-{"func":"fence","out":1,"case":"positive pair","epoch":1,"generation":2}
-{"func":"fence","out":0,"case":"zero epoch refused","epoch":0,"generation":1}
-{"func":"fence","out":0,"case":"zero generation refused","epoch":1,"generation":0}
-{"func":"fence","out":0,"case":"negative epoch refused","epoch":-1,"generation":2}
-{"func":"fence","out":0,"case":"bool epoch refused","epoch":true,"generation":2}
-{"func":"is_local","out":1,"case":"local tenant","tenant":"local"}
-{"func":"is_local","out":0,"case":"hosted tenant","tenant":"acme-cloud"}
-{"func":"home","out":"/home/u/.hermes","case":"local home is agent","tenant":"local","agent":"/home/u/.hermes"}
-{"func":"home","out":null,"case":"hosted home is none","tenant":"acme","agent":"agent-1"}
+{"func":"principal","out":1,"out":1,"case":"valid principal id","v":"alice"}
+{"func":"principal","out":0,"out":0,"case":"empty id refused","v":""}
+{"func":"principal","out":0,"out":0,"case":"int id refused","v":123}
+{"func":"principal","out":0,"out":0,"case":"null id refused","v":null}
+{"func":"principal","out":0,"out":0,"case":"bool id refused","v":true}
+{"func":"system","out":1,"out":1,"case":"valid reason","v":"boot probe"}
+{"func":"system","out":0,"out":0,"case":"empty reason refused","v":""}
+{"func":"group","out":1,"out":1,"case":"valid group id","v":"org-admins"}
+{"func":"group","out":0,"out":0,"case":"number group refused","v":5}
+{"func":"fence","out":1,"out":1,"case":"positive pair","epoch":1,"generation":2}
+{"func":"fence","out":0,"out":0,"case":"zero epoch refused","epoch":0,"generation":1}
+{"func":"fence","out":0,"out":0,"case":"zero generation refused","epoch":1,"generation":0}
+{"func":"fence","out":0,"out":0,"case":"negative epoch refused","epoch":-1,"generation":2}
+{"func":"fence","out":0,"out":0,"case":"bool epoch refused","epoch":true,"generation":2}
+{"func":"is_local","out":1,"out":1,"case":"local tenant","tenant":"local"}
+{"func":"is_local","out":0,"out":0,"case":"hosted tenant","tenant":"acme-cloud"}
+{"func":"home","out":"/home/u/.hermes","out":"/home/u/.hermes","case":"local home is agent","tenant":"local","agent":"/home/u/.hermes"}
+{"func":"home","out":null,"out":null,"case":"hosted home is none","tenant":"acme","agent":"agent-1"}

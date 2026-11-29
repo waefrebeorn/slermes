@@ -1,33 +1,33 @@
-{"func":"classify","out":"claimed","case":1,"status":200,"payload":{"status":"claimed"}}
-{"func":"classify","out":"retry","case":2,"status":200,"payload":{"status":"ok"}}
-{"func":"classify","out":"retry","case":3,"status":200,"payload":{}}
-{"func":"classify","out":"gone","case":4,"status":404,"payload":{"error":"unknown_token"}}
-{"func":"classify","out":"gone","case":5,"status":410,"payload":{"error":"already_retired"}}
-{"func":"classify","out":"fail","case":6,"status":403,"payload":{"error":"client_not_allowed"}}
-{"func":"classify","out":"fail","case":7,"status":423,"payload":{"error":"account_locked"}}
-{"func":"classify","out":"fail","case":8,"status":400,"payload":{"error":"invalid_request"}}
-{"func":"classify","out":"retry","case":9,"status":500,"payload":{"error":"server_error"}}
-{"func":"classify","out":"retry","case":10,"status":429,"payload":{}}
-{"func":"classify","out":"retry","case":11,"status":200,"payload":{"status":null}}
-{"func":"classify","out":"retry","case":12,"status":400,"payload":{"error":null}}
-{"func":"result_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":13,"status_obj":{"state":"pending"}}
-{"func":"result_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":14,"status_obj":{"state":"retrying"}}
-{"func":"result_lines","out":["Your free-tier apps could not be moved. This sign-in can't receive them. Sign in again with `hermes auth add nous`."],"case":15,"status_obj":{"state":"failed","error":"client_not_allowed"}}
-{"func":"result_lines","out":["Your free-tier apps could not be moved. This Nous account is locked."],"case":16,"status_obj":{"state":"failed","error":"account_locked"}}
-{"func":"result_lines","out":["Your free-tier apps could not be moved."],"case":17,"status_obj":{"state":"failed","error":"other"}}
-{"func":"result_lines","out":["Your free-tier apps were probably moved already."],"case":18,"status_obj":{"state":"gone","probably_moved":true}}
-{"func":"result_lines","out":["Nothing left to move from the free tier."],"case":19,"status_obj":{"state":"gone","probably_moved":false}}
-{"func":"result_lines","out":[],"case":20,"status_obj":{"state":"idle"}}
-{"func":"result_lines","out":["Your apps moved to a@b.c: GitHub, Figma."],"case":21,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github","figma"],"account_email":"a@b.c"}}
-{"func":"result_lines","out":["your account already had its own apps, so the free-tier apps stayed behind."],"case":22,"status_obj":{"state":"claimed","connectors_kind":"conflict"}}
-{"func":"result_lines","out":["There were no free-tier apps to move."],"case":23,"status_obj":{"state":"claimed","connectors_kind":"none","moved_toolkits":[]}}
-{"func":"result_lines","out":["Any free-tier apps are in this account now."],"case":24,"status_obj":{"state":"claimed","connectors_kind":"unknown"}}
-{"func":"result_lines","out":["Your apps moved to x@y: GitHub.","Reconnect in x@y: Slack."],"case":25,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github"],"dropped_toolkits":["slack"],"account_email":"x@y"}}
-{"func":"result_lines","out":["Your apps moved to your account: Custom App."],"case":26,"status_obj":{"state":"claimed","connectors_kind":"swapped","moved_toolkits":["custom-app"]}}
-{"func":"result_lines","out":["There were no free-tier apps to move."],"case":27,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":[]}}
-{"func":"status_lines","out":["Your apps moved to x@y: GitHub."],"case":28,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github"],"account_email":"x@y"}}
-{"func":"status_lines","out":["Signed in as x@y. There were no free-tier apps to move."],"case":29,"status_obj":{"state":"claimed","connectors_kind":"none","account_email":"x@y"}}
-{"func":"status_lines","out":["your account already had its own apps, so the free-tier apps stayed behind."],"case":30,"status_obj":{"state":"claimed","connectors_kind":"conflict"}}
-{"func":"status_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":31,"status_obj":{"state":"pending"}}
-{"func":"status_lines","out":["Signed in as your account. There were no free-tier apps to move."],"case":32,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":[]}}
-{"func":"status_lines","out":["Your apps moved to u@x: Stripe, Google Docs."],"case":33,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["stripe_mcp","googledocs"],"account_email":"u@x"}}
+{"func":"classify","out":"claimed","out":"claimed","case":1,"status":200,"payload":{"status":"claimed"}}
+{"func":"classify","out":"retry","out":"retry","case":2,"status":200,"payload":{"status":"ok"}}
+{"func":"classify","out":"retry","out":"retry","case":3,"status":200,"payload":{}}
+{"func":"classify","out":"gone","out":"gone","case":4,"status":404,"payload":{"error":"unknown_token"}}
+{"func":"classify","out":"gone","out":"gone","case":5,"status":410,"payload":{"error":"already_retired"}}
+{"func":"classify","out":"fail","out":"fail","case":6,"status":403,"payload":{"error":"client_not_allowed"}}
+{"func":"classify","out":"fail","out":"fail","case":7,"status":423,"payload":{"error":"account_locked"}}
+{"func":"classify","out":"fail","out":"fail","case":8,"status":400,"payload":{"error":"invalid_request"}}
+{"func":"classify","out":"retry","out":"retry","case":9,"status":500,"payload":{"error":"server_error"}}
+{"func":"classify","out":"retry","out":"retry","case":10,"status":429,"payload":{}}
+{"func":"classify","out":"retry","out":"retry","case":11,"status":200,"payload":{"status":null}}
+{"func":"classify","out":"retry","out":"retry","case":12,"status":400,"payload":{"error":null}}
+{"func":"result_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":13,"status_obj":{"state":"pending"}}
+{"func":"result_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":14,"status_obj":{"state":"retrying"}}
+{"func":"result_lines","out":["Your free-tier apps could not be moved. This sign-in can't receive them. Sign in again with `hermes auth add nous`."],"out":["Your free-tier apps could not be moved. This sign-in can't receive them. Sign in again with `hermes auth add nous`."],"case":15,"status_obj":{"state":"failed","error":"client_not_allowed"}}
+{"func":"result_lines","out":["Your free-tier apps could not be moved. This Nous account is locked."],"out":["Your free-tier apps could not be moved. This Nous account is locked."],"case":16,"status_obj":{"state":"failed","error":"account_locked"}}
+{"func":"result_lines","out":["Your free-tier apps could not be moved."],"out":["Your free-tier apps could not be moved."],"case":17,"status_obj":{"state":"failed","error":"other"}}
+{"func":"result_lines","out":["Your free-tier apps were probably moved already."],"out":["Your free-tier apps were probably moved already."],"case":18,"status_obj":{"state":"gone","probably_moved":true}}
+{"func":"result_lines","out":["Nothing left to move from the free tier."],"out":["Nothing left to move from the free tier."],"case":19,"status_obj":{"state":"gone","probably_moved":false}}
+{"func":"result_lines","out":[],"out":[],"case":20,"status_obj":{"state":"idle"}}
+{"func":"result_lines","out":["Your apps moved to a@b.c: GitHub, Figma."],"out":["Your apps moved to a@b.c: GitHub, Figma."],"case":21,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github","figma"],"account_email":"a@b.c"}}
+{"func":"result_lines","out":["your account already had its own apps, so the free-tier apps stayed behind."],"out":["your account already had its own apps, so the free-tier apps stayed behind."],"case":22,"status_obj":{"state":"claimed","connectors_kind":"conflict"}}
+{"func":"result_lines","out":["There were no free-tier apps to move."],"out":["There were no free-tier apps to move."],"case":23,"status_obj":{"state":"claimed","connectors_kind":"none","moved_toolkits":[]}}
+{"func":"result_lines","out":["Any free-tier apps are in this account now."],"out":["Any free-tier apps are in this account now."],"case":24,"status_obj":{"state":"claimed","connectors_kind":"unknown"}}
+{"func":"result_lines","out":["Your apps moved to x@y: GitHub.","Reconnect in x@y: Slack."],"out":["Your apps moved to x@y: GitHub.","Reconnect in x@y: Slack."],"case":25,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github"],"dropped_toolkits":["slack"],"account_email":"x@y"}}
+{"func":"result_lines","out":["Your apps moved to your account: Custom App."],"out":["Your apps moved to your account: Custom App."],"case":26,"status_obj":{"state":"claimed","connectors_kind":"swapped","moved_toolkits":["custom-app"]}}
+{"func":"result_lines","out":["There were no free-tier apps to move."],"out":["There were no free-tier apps to move."],"case":27,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":[]}}
+{"func":"status_lines","out":["Your apps moved to x@y: GitHub."],"out":["Your apps moved to x@y: GitHub."],"case":28,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["github"],"account_email":"x@y"}}
+{"func":"status_lines","out":["Signed in as x@y. There were no free-tier apps to move."],"out":["Signed in as x@y. There were no free-tier apps to move."],"case":29,"status_obj":{"state":"claimed","connectors_kind":"none","account_email":"x@y"}}
+{"func":"status_lines","out":["your account already had its own apps, so the free-tier apps stayed behind."],"out":["your account already had its own apps, so the free-tier apps stayed behind."],"case":30,"status_obj":{"state":"claimed","connectors_kind":"conflict"}}
+{"func":"status_lines","out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"out":["Moving your free-tier apps to this account; Hermes keeps trying in the background."],"case":31,"status_obj":{"state":"pending"}}
+{"func":"status_lines","out":["Signed in as your account. There were no free-tier apps to move."],"out":["Signed in as your account. There were no free-tier apps to move."],"case":32,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":[]}}
+{"func":"status_lines","out":["Your apps moved to u@x: Stripe, Google Docs."],"out":["Your apps moved to u@x: Stripe, Google Docs."],"case":33,"status_obj":{"state":"claimed","connectors_kind":"moved","moved_toolkits":["stripe_mcp","googledocs"],"account_email":"u@x"}}

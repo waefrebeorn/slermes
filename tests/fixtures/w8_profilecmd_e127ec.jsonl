@@ -1,13 +1,13 @@
-{"func":"confirm","out":true,"answer":"y"}
-{"func":"confirm","out":true,"answer":"YES"}
-{"func":"confirm","out":true,"answer":"  yes  "}
-{"func":"confirm","out":false,"answer":""}
-{"func":"confirm","out":false,"answer":"n"}
-{"func":"confirm","out":false,"answer":"maybe"}
-{"func":"is_active","out":true,"name":"alpha","active":"alpha","is_default":false}
-{"func":"is_active","out":true,"name":"alpha","active":"default","is_default":true}
-{"func":"is_active","out":false,"name":"alpha","active":"default","is_default":false}
-{"func":"is_active","out":true,"name":"","active":"","is_default":false}
-{"func":"action_keys","out":["alias","create","delete","describe","export","import","info","install","list","migrate-identity","purge-identity","rename","show","update","use"],"pad":"x"}
-{"func":"has_action","out":true,"action":"create"}
-{"func":"has_action","out":false,"action":"bogus"}
+{"func":"confirm","out":true,"out":true,"answer":"y"}
+{"func":"confirm","out":true,"out":true,"answer":"YES"}
+{"func":"confirm","out":true,"out":true,"answer":"  yes  "}
+{"func":"confirm","out":false,"out":false,"answer":""}
+{"func":"confirm","out":false,"out":false,"answer":"n"}
+{"func":"confirm","out":false,"out":false,"answer":"maybe"}
+{"func":"is_active","out":true,"out":true,"name":"alpha","active":"alpha","is_default":false}
+{"func":"is_active","out":true,"out":true,"name":"alpha","active":"default","is_default":true}
+{"func":"is_active","out":false,"out":false,"name":"alpha","active":"default","is_default":false}
+{"func":"is_active","out":true,"out":true,"name":"","active":"","is_default":false}
+{"func":"action_keys","out":["alias","create","delete","describe","export","import","info","install","list","migrate-identity","purge-identity","rename","show","update","use"],"out":["alias","create","delete","describe","export","import","info","install","list","migrate-identity","purge-identity","rename","show","update","use"],"pad":"x"}
+{"func":"has_action","out":true,"out":true,"action":"create"}
+{"func":"has_action","out":false,"out":false,"action":"bogus"}

@@ -1,18 +1,18 @@
-{"func":"maskable","out":"  sk-secret  ","value":"  sk-secret  ","case":"string returned as-is"}
-{"func":"maskable","out":"123456789012","value":123456789012,"case":"int coerced to decimal str"}
-{"func":"maskable","out":"","value":true,"case":"bool -> empty"}
-{"func":"maskable","out":"","value":false,"case":"false bool -> empty"}
-{"func":"maskable","out":"","value":null,"case":"null -> empty"}
-{"func":"maskable","out":"","value":["a"],"case":"list -> empty"}
-{"func":"redact","out":{},"value":{},"case":"empty config"}
-{"func":"redact","out":{"api_key":"sk-a...1234"},"value":{"api_key":"sk-abcdefghijklmnop1234"},"case":"long api_key masked"}
-{"func":"redact","out":{"token":"***"},"value":{"token":"short"},"case":"short token -> ***"}
-{"func":"redact","out":{"password":"1234...9012"},"value":{"password":123456789012},"case":"numeric password masked"}
-{"func":"redact","out":{"api_key":"${MY_KEY}"},"value":{"api_key":"${MY_KEY}"},"case":"env placeholder untouched"}
-{"func":"redact","out":{"apikey":true,"url":"http://x"},"value":{"apikey":true,"url":"http://x"},"case":"bool secret + plain url"}
-{"func":"redact","out":{"nested":{"secret":"abcd...mnop"}},"value":{"nested":{"secret":"abcdefghijklmnop"}},"case":"nested dict masked"}
-{"func":"redact","out":{"x":[1,{"api_key":"secr...cret"}]},"value":{"x":[1,{"api_key":"secretsecretsecret"}]},"case":"list recursion"}
-{"func":"redact","out":{"mcp_servers":{"s":{"headers":{"X-API-Key":"abcd...mnop"}}}},"value":{"mcp_servers":{"s":{"headers":{"X-API-Key":"abcdefghijklmnop"}}}},"case":"dotted header key folded"}
-{"func":"redact","out":{"TERMINAL_SSH_HOST":"abc","TERMINAL_SSH_KEY":"abcd...mnop"},"value":{"TERMINAL_SSH_HOST":"abc","TERMINAL_SSH_KEY":"abcdefghijklmnop"},"case":"env non-secret vs secret"}
-{"func":"redact","out":{"access_token":"abcd...mnop","refresh_token":"1234...9012","jwt":"***"},"value":{"access_token":"abcdefghijklmnop","refresh_token":"123456789012","jwt":"xyz"},"case":"multiple secret key shapes"}
-{"func":"redact","out":{"timeout":30,"model":"gpt-4o"},"value":{"timeout":30,"model":"gpt-4o"},"case":"non-secret values echoed"}
+{"func":"maskable","out":"  sk-secret  ","out":"  sk-secret  ","value":"  sk-secret  ","case":"string returned as-is"}
+{"func":"maskable","out":"123456789012","out":"123456789012","value":123456789012,"case":"int coerced to decimal str"}
+{"func":"maskable","out":"","out":"","value":true,"case":"bool -> empty"}
+{"func":"maskable","out":"","out":"","value":false,"case":"false bool -> empty"}
+{"func":"maskable","out":"","out":"","value":null,"case":"null -> empty"}
+{"func":"maskable","out":"","out":"","value":["a"],"case":"list -> empty"}
+{"func":"redact","out":{},"out":{},"value":{},"case":"empty config"}
+{"func":"redact","out":{"api_key":"sk-a...1234"},"out":{"api_key":"sk-a...1234"},"value":{"api_key":"sk-abcdefghijklmnop1234"},"case":"long api_key masked"}
+{"func":"redact","out":{"token":"***"},"out":{"token":"***"},"value":{"token":"short"},"case":"short token -> ***"}
+{"func":"redact","out":{"password":"1234...9012"},"out":{"password":"1234...9012"},"value":{"password":123456789012},"case":"numeric password masked"}
+{"func":"redact","out":{"api_key":"${MY_KEY}"},"out":{"api_key":"${MY_KEY}"},"value":{"api_key":"${MY_KEY}"},"case":"env placeholder untouched"}
+{"func":"redact","out":{"apikey":true,"url":"http://x"},"out":{"apikey":true,"url":"http://x"},"value":{"apikey":true,"url":"http://x"},"case":"bool secret + plain url"}
+{"func":"redact","out":{"nested":{"secret":"abcd...mnop"}},"out":{"nested":{"secret":"abcd...mnop"}},"value":{"nested":{"secret":"abcdefghijklmnop"}},"case":"nested dict masked"}
+{"func":"redact","out":{"x":[1,{"api_key":"secr...cret"}]},"out":{"x":[1,{"api_key":"secr...cret"}]},"value":{"x":[1,{"api_key":"secretsecretsecret"}]},"case":"list recursion"}
+{"func":"redact","out":{"mcp_servers":{"s":{"headers":{"X-API-Key":"abcd...mnop"}}}},"out":{"mcp_servers":{"s":{"headers":{"X-API-Key":"abcd...mnop"}}}},"value":{"mcp_servers":{"s":{"headers":{"X-API-Key":"abcdefghijklmnop"}}}},"case":"dotted header key folded"}
+{"func":"redact","out":{"TERMINAL_SSH_HOST":"abc","TERMINAL_SSH_KEY":"abcd...mnop"},"out":{"TERMINAL_SSH_HOST":"abc","TERMINAL_SSH_KEY":"abcd...mnop"},"value":{"TERMINAL_SSH_HOST":"abc","TERMINAL_SSH_KEY":"abcdefghijklmnop"},"case":"env non-secret vs secret"}
+{"func":"redact","out":{"access_token":"abcd...mnop","refresh_token":"1234...9012","jwt":"***"},"out":{"access_token":"abcd...mnop","refresh_token":"1234...9012","jwt":"***"},"value":{"access_token":"abcdefghijklmnop","refresh_token":"123456789012","jwt":"xyz"},"case":"multiple secret key shapes"}
+{"func":"redact","out":{"timeout":30,"model":"gpt-4o"},"out":{"timeout":30,"model":"gpt-4o"},"value":{"timeout":30,"model":"gpt-4o"},"case":"non-secret values echoed"}

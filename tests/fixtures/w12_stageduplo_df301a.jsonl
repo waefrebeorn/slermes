@@ -1,19 +1,19 @@
-{"func":"safe_filename","out":"a.tar.gz","value":"a.tar.gz"}
-{"func":"safe_filename","out":"foo","value":"foo."}
-{"func":"safe_filename","out":"attachment","value":".."}
-{"func":"safe_filename","out":"passwd","value":"../../etc/passwd"}
-{"func":"safe_filename","out":"caf.txt","value":"café.txt"}
-{"func":"safe_filename","out":"spaced.TXT","value":"  spaced  .TXT"}
-{"func":"safe_filename","out":"a-b-c.txt","value":"a@@b##c.txt"}
-{"func":"safe_filename","out":"attachment","value":null}
-{"func":"safe_filename","out":"attachment","value":""}
-{"func":"safe_filename","out":"attachment","value":"..."}
-{"func":"safe_filename","out":"attachment.txt","value":"----------------------.txt"}
-{"func":"safe_filename","out":"e.f","value":"a/b/c.d/e.f"}
-{"func":"parse_staged_upload","out":{"home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"},"install_id":"inst-1","descriptor":{"install_id":"inst-1","profile_home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"}}
-{"func":"parse_staged_upload","out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"install_id":"inst-1","descriptor":{"install_id":"other","profile_home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"}}
-{"func":"parse_staged_upload","out":{"error":"invalid staged upload source"},"install_id":"inst-1","descriptor":{"install_id":"inst-1","profile_home":"","path":"/x"}}
-{"func":"parse_staged_upload","out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"install_id":"","descriptor":{"install_id":"inst-1","profile_home":"/h/u","path":"/x"}}
-{"func":"parse_staged_upload","out":{"error":"invalid staged upload"},"install_id":"inst-1","descriptor":"not-a-dict"}
-{"func":"staged_upload_descriptor","out":{"install_id":"inst-1","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"},"install_id":"inst-1","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"}
-{"func":"staged_upload_descriptor","out":null,"install_id":"","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"}
+{"func":"safe_filename","out":"a.tar.gz","out":"a.tar.gz","value":"a.tar.gz"}
+{"func":"safe_filename","out":"foo","out":"foo","value":"foo."}
+{"func":"safe_filename","out":"attachment","out":"attachment","value":".."}
+{"func":"safe_filename","out":"passwd","out":"passwd","value":"../../etc/passwd"}
+{"func":"safe_filename","out":"caf.txt","out":"caf.txt","value":"café.txt"}
+{"func":"safe_filename","out":"spaced.TXT","out":"spaced.TXT","value":"  spaced  .TXT"}
+{"func":"safe_filename","out":"a-b-c.txt","out":"a-b-c.txt","value":"a@@b##c.txt"}
+{"func":"safe_filename","out":"attachment","out":"attachment","value":null}
+{"func":"safe_filename","out":"attachment","out":"attachment","value":""}
+{"func":"safe_filename","out":"attachment","out":"attachment","value":"..."}
+{"func":"safe_filename","out":"attachment.txt","out":"attachment.txt","value":"----------------------.txt"}
+{"func":"safe_filename","out":"e.f","out":"e.f","value":"a/b/c.d/e.f"}
+{"func":"parse_staged_upload","out":{"home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"},"out":{"home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"},"install_id":"inst-1","descriptor":{"install_id":"inst-1","profile_home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"}}
+{"func":"parse_staged_upload","out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"install_id":"inst-1","descriptor":{"install_id":"other","profile_home":"/h/u","path":"/h/u/uploads/web-aa-file.txt"}}
+{"func":"parse_staged_upload","out":{"error":"invalid staged upload source"},"out":{"error":"invalid staged upload source"},"install_id":"inst-1","descriptor":{"install_id":"inst-1","profile_home":"","path":"/x"}}
+{"func":"parse_staged_upload","out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"out":{"error":"Staged attachment belongs to another Hermes backend; select the file again"},"install_id":"","descriptor":{"install_id":"inst-1","profile_home":"/h/u","path":"/x"}}
+{"func":"parse_staged_upload","out":{"error":"invalid staged upload"},"out":{"error":"invalid staged upload"},"install_id":"inst-1","descriptor":"not-a-dict"}
+{"func":"staged_upload_descriptor","out":{"install_id":"inst-1","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"},"out":{"install_id":"inst-1","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"},"install_id":"inst-1","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"}
+{"func":"staged_upload_descriptor","out":null,"out":null,"install_id":"","path":"/h/u/uploads/web-aa-file.txt","profile_home":"/h/u"}

@@ -1,20 +1,20 @@
-{"func":"sanitize","task_id":""}
-{"func":"sanitize","task_id":"simple-task_1.0"}
-{"func":"sanitize","task_id":"."}
-{"func":"sanitize","task_id":".."}
-{"func":"sanitize","task_id":"a:b"}
-{"func":"sanitize","task_id":"a_b"}
-{"func":"sanitize","task_id":"trailing."}
-{"func":"sanitize","task_id":"trailing "}
-{"func":"sanitize","task_id":"..."}
-{"func":"sanitize","task_id":"caf\u00e9 \u2615"}
-{"func":"sanitize","task_id":"\u4f60\u597d\u4e16\u754c"}
-{"func":"sanitize","task_id":"/etc/passwd"}
-{"func":"sanitize","task_id":"a/b\\c:d"}
-{"func":"sanitize","task_id":"\ud83d\ude00emoji"}
-{"func":"sanitize","task_id":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
-{"func":"sanitize","task_id":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
-{"func":"sanitize","task_id":"a:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:b"}
-{"func":"sanitize","task_id":"._.-."}
-{"func":"sanitize","task_id":null}
-{"func":"sanitize","task_id":12345}
+{"func":"sanitize","out":"default","task_id":""}
+{"func":"sanitize","out":"simple-task_1.0","task_id":"simple-task_1.0"}
+{"func":"sanitize","out":"task-cdb4ee2aea69","task_id":"."}
+{"func":"sanitize","out":"task-5ec1f7e700f3","task_id":".."}
+{"func":"sanitize","out":"a_b-6783a31eabf6","task_id":"a:b"}
+{"func":"sanitize","out":"a_b","task_id":"a_b"}
+{"func":"sanitize","out":"trailing-44c12a4e432e","task_id":"trailing."}
+{"func":"sanitize","out":"trailing-b1635c0aaf96","task_id":"trailing "}
+{"func":"sanitize","out":"task-ab5df625bc76","task_id":"..."}
+{"func":"sanitize","out":"caf-a7e46d542898","task_id":"café ☕"}
+{"func":"sanitize","out":"task-beca6335b20f","task_id":"你好世界"}
+{"func":"sanitize","out":"etc_passwd-74acf3184453","task_id":"/etc/passwd"}
+{"func":"sanitize","out":"a_b_c_d-be96e4bd71a4","task_id":"a/b\\c:d"}
+{"func":"sanitize","out":"emoji-d90240cea5db","task_id":"😀emoji"}
+{"func":"sanitize","out":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","task_id":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
+{"func":"sanitize","out":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX-184650fc02ed","task_id":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
+{"func":"sanitize","out":"a_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba_ba-7f2590b95c4e","task_id":"a:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:ba:b"}
+{"func":"sanitize","out":"--40c3385a48c5","task_id":"._.-."}
+{"func":"sanitize","out":"default","task_id":null}
+{"func":"sanitize","out":"default","task_id":12345}

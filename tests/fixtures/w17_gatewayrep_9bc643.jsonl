@@ -1,24 +1,24 @@
-{"func":"pending_status","out":"queued","pending":[{"admission_id":"a","status":"queued"}],"admission":"a"}
-{"func":"pending_status","out":null,"pending":[{"admission_id":"a","status":"queued"}],"admission":"b"}
-{"func":"pending_status","out":"started","pending":[{"admission_id":"a","status":"queued"},{"admission_id":"b","status":"started"}],"admission":"b"}
-{"func":"pending_status","out":null,"pending":null,"admission":"a"}
-{"func":"pending_status","out":null,"pending":[],"admission":"a"}
-{"func":"pending_status","out":null,"pending":[{"admission_id":"a","status":null}],"admission":"a"}
-{"func":"settled","out":true,"receipt":{"status":"terminal","outcome":"success","result":"ok"}}
-{"func":"settled","out":true,"receipt":{"status":"terminal","outcome":"cancelled"}}
-{"func":"settled","out":true,"receipt":{"status":"terminal","outcome":"interrupted"}}
-{"func":"settled","out":true,"receipt":{"status":"terminal","outcome":"failed"}}
-{"func":"settled","out":null,"receipt":{"status":"terminal","outcome":"success"}}
-{"func":"settled","out":false,"receipt":{"status":"running"}}
-{"func":"settled","out":false,"receipt":{}}
-{"func":"settled","out":true,"receipt":{"status":"terminal","result":null}}
-{"func":"owed_reply","out":"def","shown":"abc","final":"abcdef"}
-{"func":"owed_reply","out":"def","shown":"\n\nabc","final":"abcdef"}
-{"func":"owed_reply","out":"def","shown":"abc  ","final":"abcdef"}
-{"func":"owed_reply","out":"\n[output resumed]\nabcdef","shown":"xyz","final":"abcdef"}
-{"func":"owed_reply","out":"abcdef","shown":"","final":"abcdef"}
-{"func":"owed_reply","out":"abcdef","shown":"\n\n","final":"abcdef"}
-{"func":"owed_reply","out":" world","shown":"héllo","final":"héllo world"}
-{"func":"owed_reply","out":"done","shown":"🙂","final":"🙂done"}
-{"func":"owed_reply","out":"X","shown":"a \t","final":"aX"}
-{"func":"owed_reply","out":"\n[output resumed]\nABC","shown":"abc","final":"ABC"}
+{"func":"pending_status","out":"queued","out":"queued","pending":[{"admission_id":"a","status":"queued"}],"admission":"a"}
+{"func":"pending_status","out":null,"out":null,"pending":[{"admission_id":"a","status":"queued"}],"admission":"b"}
+{"func":"pending_status","out":"started","out":"started","pending":[{"admission_id":"a","status":"queued"},{"admission_id":"b","status":"started"}],"admission":"b"}
+{"func":"pending_status","out":null,"out":null,"pending":null,"admission":"a"}
+{"func":"pending_status","out":null,"out":null,"pending":[],"admission":"a"}
+{"func":"pending_status","out":null,"out":null,"pending":[{"admission_id":"a","status":null}],"admission":"a"}
+{"func":"settled","out":true,"out":true,"receipt":{"status":"terminal","outcome":"success","result":"ok"}}
+{"func":"settled","out":true,"out":true,"receipt":{"status":"terminal","outcome":"cancelled"}}
+{"func":"settled","out":true,"out":true,"receipt":{"status":"terminal","outcome":"interrupted"}}
+{"func":"settled","out":true,"out":true,"receipt":{"status":"terminal","outcome":"failed"}}
+{"func":"settled","out":null,"out":null,"receipt":{"status":"terminal","outcome":"success"}}
+{"func":"settled","out":false,"out":false,"receipt":{"status":"running"}}
+{"func":"settled","out":false,"out":false,"receipt":{}}
+{"func":"settled","out":true,"out":true,"receipt":{"status":"terminal","result":null}}
+{"func":"owed_reply","out":"def","out":"def","shown":"abc","final":"abcdef"}
+{"func":"owed_reply","out":"def","out":"def","shown":"\n\nabc","final":"abcdef"}
+{"func":"owed_reply","out":"def","out":"def","shown":"abc  ","final":"abcdef"}
+{"func":"owed_reply","out":"\n[output resumed]\nabcdef","out":"\n[output resumed]\nabcdef","shown":"xyz","final":"abcdef"}
+{"func":"owed_reply","out":"abcdef","out":"abcdef","shown":"","final":"abcdef"}
+{"func":"owed_reply","out":"abcdef","out":"abcdef","shown":"\n\n","final":"abcdef"}
+{"func":"owed_reply","out":" world","out":" world","shown":"héllo","final":"héllo world"}
+{"func":"owed_reply","out":"done","out":"done","shown":"🙂","final":"🙂done"}
+{"func":"owed_reply","out":"X","out":"X","shown":"a \t","final":"aX"}
+{"func":"owed_reply","out":"\n[output resumed]\nABC","out":"\n[output resumed]\nABC","shown":"abc","final":"ABC"}

@@ -1,22 +1,22 @@
-{"func":"strlist","out":["a","b"],"value":[" a ","","b"],"case":"strip and drop empty"}
-{"func":"strlist","out":[],"value":"not a list","case":"non list"}
-{"func":"strlist","out":["1","2.5","True","None"],"value":[1,2.5,true,null],"case":"scalar coercion"}
-{"func":"strlist","out":[],"value":[],"case":"empty list"}
-{"func":"kind","out":"boolean","raw":{"kind":"bool"},"choices":[],"case":"explicit bool"}
-{"func":"kind","out":"boolean","raw":{"default":true},"choices":[],"case":"bool default"}
-{"func":"kind","out":"integer","raw":{"type":"INTEGER"},"choices":[],"case":"explicit integer"}
-{"func":"kind","out":"integer","raw":{"default":7},"choices":[],"case":"int default"}
-{"func":"kind","out":"number","raw":{"default":1.5},"choices":[],"case":"float default"}
-{"func":"kind","out":"secret","raw":{"secret":true,"kind":"bool"},"choices":[],"case":"secret wins"}
-{"func":"kind","out":"select","raw":{},"choices":["a"],"case":"choices select"}
-{"func":"kind","out":"text","raw":{},"choices":[],"case":"plain text"}
-{"func":"coerce","out":true,"value":true,"default":false,"case":"bool true"}
-{"func":"coerce","out":true,"value":null,"default":true,"case":"null default"}
-{"func":"coerce","out":true,"value":"","default":true,"case":"empty string default"}
-{"func":"coerce","out":false,"value":0,"default":true,"case":"zero number"}
-{"func":"coerce","out":true,"value":" YES ","default":false,"case":"yes string"}
-{"func":"coerce","out":false,"value":"OFF","default":true,"case":"off string"}
-{"func":"coerce","out":{"error":"Invalid boolean value: maybe"},"value":"maybe","default":false,"case":"invalid error"}
-{"func":"normschema","out":[],"raw_schema":[],"case":"empty schema"}
-{"func":"normschema","out":[{"key":"api_key","label":"Api Key","kind":"select","description":"","placeholder":"","required":true,"default":"","options":[{"value":"a","label":"a","description":""},{"value":"b","label":"b","description":""}],"url":"","when":null,"minimum":null,"maximum":null,"step":null,"_env_key":"MY_KEY"}],"raw_schema":[{"key":"api_key","choices":["a","b"],"required":true,"env_var":"MY_KEY"}],"case":"key label title select env"}
-{"func":"normschema","out":[{"key":"x","label":"  Custom Label  ","kind":"text","description":"","placeholder":"","required":false,"default":null,"options":[],"url":"","when":{"a":"b"},"minimum":0,"maximum":10,"step":1,"_env_key":null}],"raw_schema":[{"key":"  ","label":"ignored"},{"key":"x","label":"  Custom Label  ","default":null,"when":{"a":"b"},"minimum":0,"maximum":10,"step":1}],"case":"skip blank key keep extras"}
+{"func":"strlist","out":["a","b"],"out":["a","b"],"value":[" a ","","b"],"case":"strip and drop empty"}
+{"func":"strlist","out":[],"out":[],"value":"not a list","case":"non list"}
+{"func":"strlist","out":["1","2.5","True","None"],"out":["1","2.5","True","None"],"value":[1,2.5,true,null],"case":"scalar coercion"}
+{"func":"strlist","out":[],"out":[],"value":[],"case":"empty list"}
+{"func":"kind","out":"boolean","out":"boolean","raw":{"kind":"bool"},"choices":[],"case":"explicit bool"}
+{"func":"kind","out":"boolean","out":"boolean","raw":{"default":true},"choices":[],"case":"bool default"}
+{"func":"kind","out":"integer","out":"integer","raw":{"type":"INTEGER"},"choices":[],"case":"explicit integer"}
+{"func":"kind","out":"integer","out":"integer","raw":{"default":7},"choices":[],"case":"int default"}
+{"func":"kind","out":"number","out":"number","raw":{"default":1.5},"choices":[],"case":"float default"}
+{"func":"kind","out":"secret","out":"secret","raw":{"secret":true,"kind":"bool"},"choices":[],"case":"secret wins"}
+{"func":"kind","out":"select","out":"select","raw":{},"choices":["a"],"case":"choices select"}
+{"func":"kind","out":"text","out":"text","raw":{},"choices":[],"case":"plain text"}
+{"func":"coerce","out":true,"out":true,"value":true,"default":false,"case":"bool true"}
+{"func":"coerce","out":true,"out":true,"value":null,"default":true,"case":"null default"}
+{"func":"coerce","out":true,"out":true,"value":"","default":true,"case":"empty string default"}
+{"func":"coerce","out":false,"out":false,"value":0,"default":true,"case":"zero number"}
+{"func":"coerce","out":true,"out":true,"value":" YES ","default":false,"case":"yes string"}
+{"func":"coerce","out":false,"out":false,"value":"OFF","default":true,"case":"off string"}
+{"func":"coerce","out":{"error":"Invalid boolean value: maybe"},"out":{"error":"Invalid boolean value: maybe"},"value":"maybe","default":false,"case":"invalid error"}
+{"func":"normschema","out":[],"out":[],"raw_schema":[],"case":"empty schema"}
+{"func":"normschema","out":[{"key":"api_key","label":"Api Key","kind":"select","description":"","placeholder":"","required":true,"default":"","options":[{"value":"a","label":"a","description":""},{"value":"b","label":"b","description":""}],"url":"","when":null,"minimum":null,"maximum":null,"step":null,"_env_key":"MY_KEY"}],"out":[{"key":"api_key","label":"Api Key","kind":"select","description":"","placeholder":"","required":true,"default":"","options":[{"value":"a","label":"a","description":""},{"value":"b","label":"b","description":""}],"url":"","when":null,"minimum":null,"maximum":null,"step":null,"_env_key":"MY_KEY"}],"raw_schema":[{"key":"api_key","choices":["a","b"],"required":true,"env_var":"MY_KEY"}],"case":"key label title select env"}
+{"func":"normschema","out":[{"key":"x","label":"  Custom Label  ","kind":"text","description":"","placeholder":"","required":false,"default":null,"options":[],"url":"","when":{"a":"b"},"minimum":0,"maximum":10,"step":1,"_env_key":null}],"out":[{"key":"x","label":"  Custom Label  ","kind":"text","description":"","placeholder":"","required":false,"default":null,"options":[],"url":"","when":{"a":"b"},"minimum":0,"maximum":10,"step":1,"_env_key":null}],"raw_schema":[{"key":"  ","label":"ignored"},{"key":"x","label":"  Custom Label  ","default":null,"when":{"a":"b"},"minimum":0,"maximum":10,"step":1}],"case":"skip blank key keep extras"}

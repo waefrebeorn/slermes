@@ -1,20 +1,20 @@
-{"func":"coerce","out":"hello world","case":1,"raw":"hello world"}
-{"func":"coerce","out":"None","case":2,"raw":null}
-{"func":"coerce","out":"5","case":3,"raw":5}
-{"func":"coerce","out":"True","case":4,"raw":true}
-{"func":"coerce","out":"hi","case":5,"raw":{"text":"hi"}}
-{"func":"coerce","out":"fallback","case":6,"raw":{"text":"","content":"fallback"}}
-{"func":"coerce","out":"c","case":7,"raw":{"content":"c"}}
-{"func":"coerce","out":"{\"a\": 1, \"text\": null, \"content\": null}","case":8,"raw":{"a":1,"text":null,"content":null}}
-{"func":"coerce","out":"{}","case":9,"raw":{}}
-{"func":"coerce","out":"{\"a\": \"x\", \"b\": [1, 2], \"c\": true, \"d\": null}","case":10,"raw":{"a":"x","b":[1,2],"c":true,"d":null}}
-{"func":"coerce","out":"{\"k\": \"caf\\u00e9\"}","case":11,"raw":{"k":"café"}}
-{"func":"coerce","out":"a\nb","case":12,"raw":["a","b"]}
-{"func":"coerce","out":"t\ns","case":13,"raw":[{"type":"text","text":"t"},"s"]}
-{"func":"coerce","out":"123","case":14,"raw":[{"text":123}]}
-{"func":"coerce","out":"x","case":15,"raw":[{"type":"image","text":"x"},{"type":"image"}]}
-{"func":"coerce","out":"ok","case":16,"raw":[null,5,{"type":"text","text":"ok"}]}
-{"func":"coerce","out":"","case":17,"raw":[]}
-{"func":"coerce","out":5,"case":18,"raw":{"text":5,"content":"c"}}
-{"func":"coerce","out":{"nested":1},"case":19,"raw":{"text":{"nested":1}}}
-{"func":"coerce","out":"\nz\ntail","case":20,"raw":[{"type":"text","text":""},{"text":"z"},"tail"]}
+{"func":"coerce","out":"hello world","out":"hello world","case":1,"raw":"hello world"}
+{"func":"coerce","out":"None","out":"None","case":2,"raw":null}
+{"func":"coerce","out":"5","out":"5","case":3,"raw":5}
+{"func":"coerce","out":"True","out":"True","case":4,"raw":true}
+{"func":"coerce","out":"hi","out":"hi","case":5,"raw":{"text":"hi"}}
+{"func":"coerce","out":"fallback","out":"fallback","case":6,"raw":{"text":"","content":"fallback"}}
+{"func":"coerce","out":"c","out":"c","case":7,"raw":{"content":"c"}}
+{"func":"coerce","out":"{\"a\": 1, \"text\": null, \"content\": null}","out":"{\"a\": 1, \"text\": null, \"content\": null}","case":8,"raw":{"a":1,"text":null,"content":null}}
+{"func":"coerce","out":"{}","out":"{}","case":9,"raw":{}}
+{"func":"coerce","out":"{\"a\": \"x\", \"b\": [1, 2], \"c\": true, \"d\": null}","out":"{\"a\": \"x\", \"b\": [1, 2], \"c\": true, \"d\": null}","case":10,"raw":{"a":"x","b":[1,2],"c":true,"d":null}}
+{"func":"coerce","out":"{\"k\": \"caf\\u00e9\"}","out":"{\"k\": \"caf\\u00e9\"}","case":11,"raw":{"k":"café"}}
+{"func":"coerce","out":"a\nb","out":"a\nb","case":12,"raw":["a","b"]}
+{"func":"coerce","out":"t\ns","out":"t\ns","case":13,"raw":[{"type":"text","text":"t"},"s"]}
+{"func":"coerce","out":"123","out":"123","case":14,"raw":[{"text":123}]}
+{"func":"coerce","out":"x","out":"x","case":15,"raw":[{"type":"image","text":"x"},{"type":"image"}]}
+{"func":"coerce","out":"ok","out":"ok","case":16,"raw":[null,5,{"type":"text","text":"ok"}]}
+{"func":"coerce","out":"","out":"","case":17,"raw":[]}
+{"func":"coerce","out":5,"out":5,"case":18,"raw":{"text":5,"content":"c"}}
+{"func":"coerce","out":{"nested":1},"out":{"nested":1},"case":19,"raw":{"text":{"nested":1}}}
+{"func":"coerce","out":"\nz\ntail","out":"\nz\ntail","case":20,"raw":[{"type":"text","text":""},{"text":"z"},"tail"]}

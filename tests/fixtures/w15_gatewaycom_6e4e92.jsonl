@@ -1,24 +1,24 @@
-{"func":"deferred_pick_text","out":"gpt-5 applies from your next message.","result":{"model":"gpt-5"}}
-{"func":"deferred_pick_text","out":"The picked model applies from your next message.","result":{}}
-{"func":"deferred_pick_text","out":"The picked model applies from your next message.","result":{"model":null}}
-{"func":"deferred_pick_text","out":"5 applies from your next message.","result":{"model":5}}
-{"func":"deferred_pick_text","out":"The picked model applies from your next message.","result":{"model":0}}
-{"func":"refused_pick_text","out":"Model switch to new was not applied (busy); still using old (openai).","update":{"model":"old","provider":"openai","target_model":"new","reason":"busy"}}
-{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using the current model.","update":{}}
-{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using m.","update":{"model":"m"}}
-{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using the current model.","update":{"provider":"","reason":""}}
-{"func":"refused_pick_text","out":"Model switch to 7 was not applied (refused); still using the current model.","update":{"target_model":7,"model":false}}
-{"func":"summary_text","out":"H\nT\nN","result":{"summary":{"headline":"H","token_line":"T","note":"N"}}}
-{"func":"summary_text","out":"H","result":{"summary":{"headline":"H","note":null,"token_line":""}}}
-{"func":"summary_text","out":"","result":{"summary":{}}}
-{"func":"summary_text","out":"","result":{}}
-{"func":"model_text","out":"Current model: m1","label":"Current model","fields":{"model":"m1"}}
-{"func":"model_text","out":"Model switched to: m2\nProvider: p","label":"Model switched to","fields":{"model":"m2","provider":"p"}}
-{"func":"model_text","out":"X: unknown","label":"X","fields":{}}
-{"func":"model_text","out":"X: unknown","label":"X","fields":{"model":0,"provider":""}}
-{"func":"tools_text","out":"Available tools (3):\n  a: a, z\n  b: m, z","info":{"tools":{"a":["z","a"],"b":["m","z"]}}}
-{"func":"tools_text","out":"Available tools (2):\n  zeta: t1, t2","info":{"tools":{"zeta":["t2","t1"],"alpha":[]}}}
-{"func":"tools_text","out":"No tools available.","info":{"tools":{}}}
-{"func":"tools_text","out":"Enabled toolsets: web, files","info":{"tools":{},"enabled_toolsets":["web","files"]}}
-{"func":"tools_text","out":"No tools available.","info":{}}
-{"func":"tools_text","out":"Available tools (2):\n  s: aa, dup, dup","info":{"tools":{"s":["dup","dup","aa"]}}}
+{"func":"deferred_pick_text","out":"gpt-5 applies from your next message.","out":"gpt-5 applies from your next message.","result":{"model":"gpt-5"}}
+{"func":"deferred_pick_text","out":"The picked model applies from your next message.","out":"The picked model applies from your next message.","result":{}}
+{"func":"deferred_pick_text","out":"The picked model applies from your next message.","out":"The picked model applies from your next message.","result":{"model":null}}
+{"func":"deferred_pick_text","out":"5 applies from your next message.","out":"5 applies from your next message.","result":{"model":5}}
+{"func":"deferred_pick_text","out":"The picked model applies from your next message.","out":"The picked model applies from your next message.","result":{"model":0}}
+{"func":"refused_pick_text","out":"Model switch to new was not applied (busy); still using old (openai).","out":"Model switch to new was not applied (busy); still using old (openai).","update":{"model":"old","provider":"openai","target_model":"new","reason":"busy"}}
+{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using the current model.","out":"Model switch to the picked model was not applied (refused); still using the current model.","update":{}}
+{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using m.","out":"Model switch to the picked model was not applied (refused); still using m.","update":{"model":"m"}}
+{"func":"refused_pick_text","out":"Model switch to the picked model was not applied (refused); still using the current model.","out":"Model switch to the picked model was not applied (refused); still using the current model.","update":{"provider":"","reason":""}}
+{"func":"refused_pick_text","out":"Model switch to 7 was not applied (refused); still using the current model.","out":"Model switch to 7 was not applied (refused); still using the current model.","update":{"target_model":7,"model":false}}
+{"func":"summary_text","out":"H\nT\nN","out":"H\nT\nN","result":{"summary":{"headline":"H","token_line":"T","note":"N"}}}
+{"func":"summary_text","out":"H","out":"H","result":{"summary":{"headline":"H","note":null,"token_line":""}}}
+{"func":"summary_text","out":"","out":"","result":{"summary":{}}}
+{"func":"summary_text","out":"","out":"","result":{}}
+{"func":"model_text","out":"Current model: m1","out":"Current model: m1","label":"Current model","fields":{"model":"m1"}}
+{"func":"model_text","out":"Model switched to: m2\nProvider: p","out":"Model switched to: m2\nProvider: p","label":"Model switched to","fields":{"model":"m2","provider":"p"}}
+{"func":"model_text","out":"X: unknown","out":"X: unknown","label":"X","fields":{}}
+{"func":"model_text","out":"X: unknown","out":"X: unknown","label":"X","fields":{"model":0,"provider":""}}
+{"func":"tools_text","out":"Available tools (3):\n  a: a, z\n  b: m, z","out":"Available tools (3):\n  a: a, z\n  b: m, z","info":{"tools":{"a":["z","a"],"b":["m","z"]}}}
+{"func":"tools_text","out":"Available tools (2):\n  zeta: t1, t2","out":"Available tools (2):\n  zeta: t1, t2","info":{"tools":{"zeta":["t2","t1"],"alpha":[]}}}
+{"func":"tools_text","out":"No tools available.","out":"No tools available.","info":{"tools":{}}}
+{"func":"tools_text","out":"Enabled toolsets: web, files","out":"Enabled toolsets: web, files","info":{"tools":{},"enabled_toolsets":["web","files"]}}
+{"func":"tools_text","out":"No tools available.","out":"No tools available.","info":{}}
+{"func":"tools_text","out":"Available tools (2):\n  s: aa, dup, dup","out":"Available tools (2):\n  s: aa, dup, dup","info":{"tools":{"s":["dup","dup","aa"]}}}

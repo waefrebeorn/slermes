@@ -1,43 +1,43 @@
-{"func":"normalize_chat_id","out":42,"case":"int-passthrough","v":42}
-{"func":"normalize_chat_id","out":-1001234567890,"case":"negative-channel-keep","v":-1001234567890}
-{"func":"normalize_chat_id","out":-100200300,"case":"numeric-string-ws","v":"  -100200300  "}
-{"func":"normalize_chat_id","out":1000,"case":"underscore-literal","v":"1_000"}
-{"func":"normalize_chat_id","out":"@Some_Channel","case":"username-form","v":" @Some_Channel "}
-{"func":"normalize_chat_id","out":"None","case":"none","v":null}
-{"func":"normalize_chat_id","out":"True","case":"bool","v":true}
-{"func":"normalize_chat_id","out":"42.5","case":"float-text","v":42.5}
-{"func":"looks_like_username","out":true,"case":"four-char-floor","v":"@abcd"}
-{"func":"looks_like_username","out":false,"case":"three-char-too-short","v":"@abc"}
-{"func":"looks_like_username","out":true,"case":"32-char-ceiling","v":"@abcdefghijklmnopqrstuvwxyz012345"}
-{"func":"looks_like_username","out":false,"case":"33-char-too-long","v":"@abcdefghijklmnopqrstuvwxyz0123456"}
-{"func":"looks_like_username","out":false,"case":"no-at","v":"abcd"}
-{"func":"looks_like_username","out":false,"case":"dash-not-word","v":"@abc-d"}
-{"func":"looks_like_username","out":true,"case":"padded-valid","v":"  @Valid_1  "}
-{"func":"looks_like_username","out":false,"case":"none","v":null}
-{"func":"looks_like_username","out":false,"case":"numeric","v":12345}
-{"func":"parse_username_target","out":"@news_bot","case":"valid","v":"  @news_bot "}
-{"func":"parse_username_target","out":null,"case":"invalid-short","v":"@ab"}
-{"func":"parse_username_target","out":null,"case":"numeric-id","v":"-100123"}
-{"func":"parse_username_target","out":null,"case":"empty","v":""}
-{"func":"parse_username_target","out":null,"case":"none","v":null}
-{"func":"parse_username_target","out":null,"case":"bool","v":false}
-{"func":"parse_username_target","out":null,"case":"embedded-at","v":"hi @abcd"}
-{"func":"parse_send_target","out":["123456",null],"case":"chat-only","ref":"123456"}
-{"func":"parse_send_target","out":["-1009876543210","42"],"case":"negative-chat-topic","ref":"-1009876543210:42"}
-{"func":"parse_send_target","out":["77","9"],"case":"padded-pair","ref":"  77:9  "}
-{"func":"parse_send_target","out":null,"case":"named-dm-topic","ref":"5: Planning Notes"}
-{"func":"parse_send_target","out":null,"case":"named-dm-colon-inside","ref":"5:a:b"}
-{"func":"parse_send_target","out":null,"case":"topic-empty","ref":"123:"}
-{"func":"parse_send_target","out":["@chan_nel",null],"case":"username-target","ref":" @chan_nel "}
-{"func":"parse_send_target","out":null,"case":"empty","ref":""}
-{"func":"parse_send_target","out":null,"case":"garbage","ref":"not a target at all"}
-{"func":"parse_send_target","out":null,"case":"space-inside-id","ref":"12 34"}
-{"func":"parse_message_id","out":77,"case":"int-positive","v":77}
-{"func":"parse_message_id","out":null,"case":"zero","v":0}
-{"func":"parse_message_id","out":null,"case":"negative","v":-4}
-{"func":"parse_message_id","out":812,"case":"digit-string-ws","v":"  812 "}
-{"func":"parse_message_id","out":null,"case":"plus-sign","v":"+9"}
-{"func":"parse_message_id","out":null,"case":"bool-never","v":true}
-{"func":"parse_message_id","out":null,"case":"none","v":null}
-{"func":"parse_message_id","out":null,"case":"synthetic-json-anchor","v":"{\"wake\":\"kanban\",\"n\":3}"}
-{"func":"constants","out":{"username_min":4,"username_max":32,"username_pattern":"@[A-Za-z0-9_]{4,32}","send_target_pattern":"^\\s*(-?\\d+)(?::(\\d+))?\\s*$","named_dm_topic_pattern":"^\\s*(\\d+):([^:\\s][^:]*?)\\s*$"},"case":"patterns"}
+{"func":"normalize_chat_id","out":42,"out":42,"case":"int-passthrough","v":42}
+{"func":"normalize_chat_id","out":-1001234567890,"out":-1001234567890,"case":"negative-channel-keep","v":-1001234567890}
+{"func":"normalize_chat_id","out":-100200300,"out":-100200300,"case":"numeric-string-ws","v":"  -100200300  "}
+{"func":"normalize_chat_id","out":1000,"out":1000,"case":"underscore-literal","v":"1_000"}
+{"func":"normalize_chat_id","out":"@Some_Channel","out":"@Some_Channel","case":"username-form","v":" @Some_Channel "}
+{"func":"normalize_chat_id","out":"None","out":"None","case":"none","v":null}
+{"func":"normalize_chat_id","out":"True","out":"True","case":"bool","v":true}
+{"func":"normalize_chat_id","out":"42.5","out":"42.5","case":"float-text","v":42.5}
+{"func":"looks_like_username","out":true,"out":true,"case":"four-char-floor","v":"@abcd"}
+{"func":"looks_like_username","out":false,"out":false,"case":"three-char-too-short","v":"@abc"}
+{"func":"looks_like_username","out":true,"out":true,"case":"32-char-ceiling","v":"@abcdefghijklmnopqrstuvwxyz012345"}
+{"func":"looks_like_username","out":false,"out":false,"case":"33-char-too-long","v":"@abcdefghijklmnopqrstuvwxyz0123456"}
+{"func":"looks_like_username","out":false,"out":false,"case":"no-at","v":"abcd"}
+{"func":"looks_like_username","out":false,"out":false,"case":"dash-not-word","v":"@abc-d"}
+{"func":"looks_like_username","out":true,"out":true,"case":"padded-valid","v":"  @Valid_1  "}
+{"func":"looks_like_username","out":false,"out":false,"case":"none","v":null}
+{"func":"looks_like_username","out":false,"out":false,"case":"numeric","v":12345}
+{"func":"parse_username_target","out":"@news_bot","out":"@news_bot","case":"valid","v":"  @news_bot "}
+{"func":"parse_username_target","out":null,"out":null,"case":"invalid-short","v":"@ab"}
+{"func":"parse_username_target","out":null,"out":null,"case":"numeric-id","v":"-100123"}
+{"func":"parse_username_target","out":null,"out":null,"case":"empty","v":""}
+{"func":"parse_username_target","out":null,"out":null,"case":"none","v":null}
+{"func":"parse_username_target","out":null,"out":null,"case":"bool","v":false}
+{"func":"parse_username_target","out":null,"out":null,"case":"embedded-at","v":"hi @abcd"}
+{"func":"parse_send_target","out":["123456",null],"out":["123456",null],"case":"chat-only","ref":"123456"}
+{"func":"parse_send_target","out":["-1009876543210","42"],"out":["-1009876543210","42"],"case":"negative-chat-topic","ref":"-1009876543210:42"}
+{"func":"parse_send_target","out":["77","9"],"out":["77","9"],"case":"padded-pair","ref":"  77:9  "}
+{"func":"parse_send_target","out":null,"out":null,"case":"named-dm-topic","ref":"5: Planning Notes"}
+{"func":"parse_send_target","out":null,"out":null,"case":"named-dm-colon-inside","ref":"5:a:b"}
+{"func":"parse_send_target","out":null,"out":null,"case":"topic-empty","ref":"123:"}
+{"func":"parse_send_target","out":["@chan_nel",null],"out":["@chan_nel",null],"case":"username-target","ref":" @chan_nel "}
+{"func":"parse_send_target","out":null,"out":null,"case":"empty","ref":""}
+{"func":"parse_send_target","out":null,"out":null,"case":"garbage","ref":"not a target at all"}
+{"func":"parse_send_target","out":null,"out":null,"case":"space-inside-id","ref":"12 34"}
+{"func":"parse_message_id","out":77,"out":77,"case":"int-positive","v":77}
+{"func":"parse_message_id","out":null,"out":null,"case":"zero","v":0}
+{"func":"parse_message_id","out":null,"out":null,"case":"negative","v":-4}
+{"func":"parse_message_id","out":812,"out":812,"case":"digit-string-ws","v":"  812 "}
+{"func":"parse_message_id","out":null,"out":null,"case":"plus-sign","v":"+9"}
+{"func":"parse_message_id","out":null,"out":null,"case":"bool-never","v":true}
+{"func":"parse_message_id","out":null,"out":null,"case":"none","v":null}
+{"func":"parse_message_id","out":null,"out":null,"case":"synthetic-json-anchor","v":"{\"wake\":\"kanban\",\"n\":3}"}
+{"func":"constants","out":{"username_min":4,"username_max":32,"username_pattern":"@[A-Za-z0-9_]{4,32}","send_target_pattern":"^\\s*(-?\\d+)(?::(\\d+))?\\s*$","named_dm_topic_pattern":"^\\s*(\\d+):([^:\\s][^:]*?)\\s*$"},"out":{"username_min":4,"username_max":32,"username_pattern":"@[A-Za-z0-9_]{4,32}","send_target_pattern":"^\\s*(-?\\d+)(?::(\\d+))?\\s*$","named_dm_topic_pattern":"^\\s*(\\d+):([^:\\s][^:]*?)\\s*$"},"case":"patterns"}

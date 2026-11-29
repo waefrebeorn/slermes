@@ -1,54 +1,54 @@
-{"func": "media_proxy_host_allowed", "in": {"host": "fal.media", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "FAL.MEDIA.", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "v3.fal.media", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "storage.googleapis.com", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "a.fal.media", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "b.fal.run", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "evil.example.com", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "fal.media.evil.com", "seams": {}}}
-{"func": "media_proxy_host_allowed", "in": {"host": "", "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [72, 105], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [72, 0, 105], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [1, 2, 3], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [9, 10, 13, 32, 65, 90], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 1], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [65, 65, 65, 65, 65, 65, 65, 1], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [65, 65, 65, 65, 65, 65, 65, 65, 1], "seams": {}}}
-{"func": "fs_looks_binary", "in": {"data": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 127], "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "photo.png", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": null, "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "  spaced name.png  ", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "a\u0000b\u001fc.png", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "..hidden..", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "/tmp/evil.png", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "C:\\secret\\x.png", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "...", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": ".", "seams": {}}}
-{"func": "sanitize_chat_image_filename", "in": {"filename": "\u0001\u0002name.png", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:text/plain;base64,SGk=", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:;base64,SGk=", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:image/png;base64,", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "hello world", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:image/png,SGk=", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:image/png;base64,!!!!", "seams": {}}}
-{"func": "decode_data_url", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "manage_max_bytes": 4, "seams": {}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": ".png"}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/jpeg;base64,/9j/", "seams": {"_chat_image_extension": ".jpg"}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/webp;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": ".webp"}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:text/plain;base64,SGk=", "seams": {}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": ".xyz"}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": null}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "SystemExit", "msg": "bye"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "KeyboardInterrupt", "msg": "ki"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "GeneratorExit", "msg": "ge"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "BaseExceptionGroup", "msg": "beg"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "ExceptionGroup", "msg": "eg"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "ValueError", "msg": "v"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "ModuleNotFoundError", "msg": "m"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {"_chat_image_extension": {"__raise__": "UnicodeDecodeError", "msg": "u"}}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "seams": {}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "chat_max_bytes": 2, "seams": {"_chat_image_extension": ".png"}}}
-{"func": "decode_chat_image_upload", "in": {"data_url": "data:image/png;base64,iVBORw0KGgo=", "manage_max_bytes": 4, "seams": {}}}
+{"func":"media_proxy_host_allowed","in":{"host":"fal.media","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"FAL.MEDIA.","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"v3.fal.media","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"storage.googleapis.com","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"a.fal.media","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"b.fal.run","seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"evil.example.com","seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"fal.media.evil.com","seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"media_proxy_host_allowed","in":{"host":"","seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[72,105],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[72,0,105],"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[1,2,3],"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[9,10,13,32,65,90],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,1],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[65,65,65,65,65,65,65,1],"seams":{}},"out":{"ret":true,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[65,65,65,65,65,65,65,65,1],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"fs_looks_binary","in":{"data":[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,127],"seams":{}},"out":{"ret":false,"trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"photo.png","seams":{}},"out":{"ret":"photo.png","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":null,"seams":{}},"out":{"ret":"pasted-image","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"  spaced name.png  ","seams":{}},"out":{"ret":"spaced name.png","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"a\u0000b\u001fc.png","seams":{}},"out":{"ret":"a_b_c.png","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"..hidden..","seams":{}},"out":{"ret":"hidden","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"/tmp/evil.png","seams":{}},"out":{"ret":"evil.png","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"C:\\secret\\x.png","seams":{}},"out":{"ret":"x.png","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"...","seams":{}},"out":{"ret":"pasted-image","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":".","seams":{}},"out":{"ret":"pasted-image","trace":[]}}
+{"func":"sanitize_chat_image_filename","in":{"filename":"\u0001\u0002name.png","seams":{}},"out":{"ret":"_name.png","trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{}},"out":{"ret":{"data_b64":"iVBORw0KGgo=","mime":"image/png"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:text/plain;base64,SGk=","seams":{}},"out":{"ret":{"data_b64":"SGk=","mime":"text/plain"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:;base64,SGk=","seams":{}},"out":{"ret":{"data_b64":"SGk=","mime":"application/octet-stream"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:image/png;base64,","seams":{}},"out":{"ret":{"data_b64":"","mime":"image/png"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"","seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Upload payload must be a data URL"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"hello world","seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Upload payload must be a data URL"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:image/png,SGk=","seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Upload payload must be base64 encoded"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:image/png;base64,!!!!","seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Upload payload is not valid base64"},"trace":[]}}
+{"func":"decode_data_url","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","manage_max_bytes":4,"seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"413: File is too large"},"trace":[]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":".png"}},"out":{"ret":{"data_b64":"iVBORw0KGgo=","mime":"image/png","ext":".png"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":".png"}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/jpeg;base64,/9j/","seams":{"_chat_image_extension":".jpg"}},"out":{"ret":{"data_b64":"/9j/","mime":"image/jpeg","ext":".jpg"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"/9j/"},"ret":".jpg"}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/webp;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":".webp"}},"out":{"ret":{"data_b64":"iVBORw0KGgo=","mime":"image/webp","ext":".webp"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":".webp"}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:text/plain;base64,SGk=","seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Upload payload must be an image"},"trace":[]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":".xyz"}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Unsupported image type"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":".xyz"}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":null}},"out":{"ret":{"__raise__":"HTTPException","msg":"400: Unsupported image type"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":null}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"SystemExit","msg":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","msg":"bye"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"SystemExit","msg":"bye"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"KeyboardInterrupt","msg":"ki"}}},"out":{"ret":{"__raise__":"KeyboardInterrupt","msg":"ki"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"KeyboardInterrupt","msg":"ki"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"GeneratorExit","msg":"ge"}}},"out":{"ret":{"__raise__":"GeneratorExit","msg":"ge"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"GeneratorExit","msg":"ge"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"BaseExceptionGroup","msg":"beg"}}},"out":{"ret":{"__raise__":"BaseExceptionGroup","msg":"beg"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"BaseExceptionGroup","msg":"beg"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"ExceptionGroup","msg":"eg"}}},"out":{"ret":{"__raise__":"ExceptionGroup","msg":"eg"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"ExceptionGroup","msg":"eg"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"ValueError","msg":"v"}}},"out":{"ret":{"__raise__":"ValueError","msg":"v"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"ValueError","msg":"v"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"ModuleNotFoundError","msg":"m"}}},"out":{"ret":{"__raise__":"ModuleNotFoundError","msg":"m"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"ModuleNotFoundError","msg":"m"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{"_chat_image_extension":{"__raise__":"UnicodeDecodeError","msg":"u"}}},"out":{"ret":{"__raise__":"UnicodeDecodeError","msg":"u"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"UnicodeDecodeError","msg":"u"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","seams":{}},"out":{"ret":{"__raise__":"RuntimeError","msg":"no script for seam: _chat_image_extension"},"trace":[{"ev":"_chat_image_extension","args":{"data_b64":"iVBORw0KGgo="},"ret":{"__raise__":"RuntimeError","msg":"no script for seam: _chat_image_extension"}}]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","chat_max_bytes":2,"seams":{"_chat_image_extension":".png"}},"out":{"ret":{"__raise__":"HTTPException","msg":"413: Image is too large; cap is 0 MB"},"trace":[]}}
+{"func":"decode_chat_image_upload","in":{"data_url":"data:image/png;base64,iVBORw0KGgo=","manage_max_bytes":4,"seams":{}},"out":{"ret":{"__raise__":"HTTPException","msg":"413: File is too large"},"trace":[]}}

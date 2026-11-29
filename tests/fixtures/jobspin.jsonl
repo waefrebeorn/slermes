@@ -1,12 +1,12 @@
-{"func":"pin","out":[null,null],"cfg":{},"provider":null,"case":"no config -> unpinned"}
-{"func":"pin","out":["openai","gpt-4o"],"cfg":{"model":{"default":" gpt-4o "}},"provider":" OpenAI ","case":"default model, provider lower"}
-{"func":"pin","out":["anthropic","llama"],"cfg":{"model":{"model":"llama"}},"provider":"Anthropic","case":"model fallback key"}
-{"func":"pin","out":[null,"direct"],"cfg":{"model":"  direct  "},"provider":null,"case":"model is scalar string"}
-{"func":"pin","out":[null,null],"cfg":{"model":{}},"provider":"x","case":"empty model dict -> None"}
-{"func":"pin","out":[null,null],"cfg":{"model":{"default":""}},"provider":"x","case":"blank default -> None"}
-{"func":"pin","out":[null,null],"cfg":{"model":null},"provider":"z","case":"null model -> None"}
-{"func":"pin","out":["p","fallback"],"cfg":{"model":{"default":0,"model":"fallback"}},"provider":"P","case":"falsy default falls through"}
-{"func":"pin","out":[null,null],"cfg":{"model":{"default":123}},"provider":true,"case":"non-str model and provider -> None"}
-{"func":"pin","out":["mixed provider","mixed CASE"],"cfg":{"model":{"default":"  mixed CASE  "}},"provider":"  MiXeD Provider  ","case":"strip+lower both"}
-{"func":"pin","out":[null,null],"cfg":{"model":[]},"provider":"q","case":"falsy list model -> None"}
-{"func":"pin","out":[null,"gpt"],"cfg":{"model":{"default":"gpt","model":"other"}},"provider":42,"case":"non-str provider ignored"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{},"provider":null,"case":"no config -> unpinned"}
+{"func":"pin","out":["openai","gpt-4o"],"out":["openai","gpt-4o"],"cfg":{"model":{"default":" gpt-4o "}},"provider":" OpenAI ","case":"default model, provider lower"}
+{"func":"pin","out":["anthropic","llama"],"out":["anthropic","llama"],"cfg":{"model":{"model":"llama"}},"provider":"Anthropic","case":"model fallback key"}
+{"func":"pin","out":[null,"direct"],"out":[null,"direct"],"cfg":{"model":"  direct  "},"provider":null,"case":"model is scalar string"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{"model":{}},"provider":"x","case":"empty model dict -> None"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{"model":{"default":""}},"provider":"x","case":"blank default -> None"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{"model":null},"provider":"z","case":"null model -> None"}
+{"func":"pin","out":["p","fallback"],"out":["p","fallback"],"cfg":{"model":{"default":0,"model":"fallback"}},"provider":"P","case":"falsy default falls through"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{"model":{"default":123}},"provider":true,"case":"non-str model and provider -> None"}
+{"func":"pin","out":["mixed provider","mixed CASE"],"out":["mixed provider","mixed CASE"],"cfg":{"model":{"default":"  mixed CASE  "}},"provider":"  MiXeD Provider  ","case":"strip+lower both"}
+{"func":"pin","out":[null,null],"out":[null,null],"cfg":{"model":[]},"provider":"q","case":"falsy list model -> None"}
+{"func":"pin","out":[null,"gpt"],"out":[null,"gpt"],"cfg":{"model":{"default":"gpt","model":"other"}},"provider":42,"case":"non-str provider ignored"}

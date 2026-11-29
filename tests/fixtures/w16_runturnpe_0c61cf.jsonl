@@ -1,10 +1,10 @@
-{"func":"add_failed_turn_notice","out":"FAILED","response":null,"notice":"FAILED","case":"None response returns notice"}
-{"func":"add_failed_turn_notice","out":"FAILED","response":"","notice":"FAILED","case":"empty response returns notice"}
-{"func":"add_failed_turn_notice","out":"FAILED","response":"   ","notice":"FAILED","case":"whitespace-only response returns notice"}
-{"func":"add_failed_turn_notice","out":"hello\n\nFAILED","response":"hello","notice":"FAILED","case":"plain join"}
-{"func":"add_failed_turn_notice","out":"hello\n\nFAILED","response":"  hello  ","notice":"FAILED","case":"strip spaces"}
-{"func":"add_failed_turn_notice","out":"hi\n\nFAILED","response":"\t\n hi \n","notice":"FAILED","case":"strip tabs and newlines"}
-{"func":"add_failed_turn_notice","out":"multi\nline\n\nN2","response":"multi\nline","notice":"N2","case":"embedded newline preserved"}
-{"func":"add_failed_turn_notice","out":"hello\n\n","response":"hello","notice":"","case":"empty notice"}
-{"func":"add_failed_turn_notice","out":"hello\n\na\nb","response":"hello","notice":"a\nb","case":"notice with newline"}
-{"func":"add_failed_turn_notice","out":"x\n\npart1\npart2","response":" x ","notice":"part1\npart2","case":"combined strip and multiline notice"}
+{"func":"add_failed_turn_notice","out":"FAILED","out":"FAILED","response":null,"notice":"FAILED","case":"None response returns notice"}
+{"func":"add_failed_turn_notice","out":"FAILED","out":"FAILED","response":"","notice":"FAILED","case":"empty response returns notice"}
+{"func":"add_failed_turn_notice","out":"FAILED","out":"FAILED","response":"   ","notice":"FAILED","case":"whitespace-only response returns notice"}
+{"func":"add_failed_turn_notice","out":"hello\n\nFAILED","out":"hello\n\nFAILED","response":"hello","notice":"FAILED","case":"plain join"}
+{"func":"add_failed_turn_notice","out":"hello\n\nFAILED","out":"hello\n\nFAILED","response":"  hello  ","notice":"FAILED","case":"strip spaces"}
+{"func":"add_failed_turn_notice","out":"hi\n\nFAILED","out":"hi\n\nFAILED","response":"\t\n hi \n","notice":"FAILED","case":"strip tabs and newlines"}
+{"func":"add_failed_turn_notice","out":"multi\nline\n\nN2","out":"multi\nline\n\nN2","response":"multi\nline","notice":"N2","case":"embedded newline preserved"}
+{"func":"add_failed_turn_notice","out":"hello\n\n","out":"hello\n\n","response":"hello","notice":"","case":"empty notice"}
+{"func":"add_failed_turn_notice","out":"hello\n\na\nb","out":"hello\n\na\nb","response":"hello","notice":"a\nb","case":"notice with newline"}
+{"func":"add_failed_turn_notice","out":"x\n\npart1\npart2","out":"x\n\npart1\npart2","response":" x ","notice":"part1\npart2","case":"combined strip and multiline notice"}

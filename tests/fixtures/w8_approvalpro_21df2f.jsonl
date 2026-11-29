@@ -1,34 +1,34 @@
-{"func": "consent", "unresolved": "decline", "choice": "once"}
-{"func": "consent", "unresolved": "decline", "choice": "session"}
-{"func": "consent", "unresolved": "decline", "choice": "always"}
-{"func": "consent", "unresolved": "decline", "choice": "timeout"}
-{"func": "consent", "unresolved": "cancel", "choice": "timeout"}
-{"func": "consent", "unresolved": "cancel", "choice": "cancelled"}
-{"func": "consent", "unresolved": "decline", "choice": "deny"}
-{"func": "consent", "unresolved": "decline", "choice": "weird"}
-{"func": "consent", "unresolved": "decline"}
-{"func": "attempt", "name": "p1", "choice": "once"}
-{"func": "attempt", "name": "p2", "failure": "unavailable", "fallback": "builtin"}
-{"func": "attempt", "name": "p3", "choice": "deny", "failure": "error"}
-{"func": "attempt", "name": "", "choice": "always", "failure": "x", "fallback": "y"}
-{"func": "unanswered", "cause": "the approval callback failed: ValueError"}
-{"func": "unanswered", "cause": "no callback"}
-{"func": "unanswered", "cause": "interrupted"}
-{"func": "unanswered", "cause": ""}
-{"func": "cli_decision", "choice": "o", "once_only": true, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "yes", "once_only": true, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "n", "once_only": true, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "zz", "once_only": true, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "once", "once_only": false, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "s", "once_only": false, "allow_permanent": false, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "always", "once_only": false, "allow_permanent": true, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "always", "once_only": false, "allow_permanent": false, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "a", "once_only": false, "allow_permanent": false, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "deny", "once_only": false, "allow_permanent": false, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "cli_decision", "choice": "O", "once_only": false, "allow_permanent": false, "once_inputs": ["o", "once", "1", "yes"], "deny_inputs": ["n", "no", "d", "deny"]}
-{"func": "i18n_key", "decision": "once"}
-{"func": "i18n_key", "decision": "session"}
-{"func": "i18n_key", "decision": "always"}
-{"func": "i18n_key", "decision": "deny"}
-{"func": "i18n_key", "decision": "timeout"}
-{"func": "i18n_key", "decision": "cancelled"}
+{"func":"consent","out":"accept","unresolved":"decline","choice":"once"}
+{"func":"consent","out":"accept","unresolved":"decline","choice":"session"}
+{"func":"consent","out":"accept","unresolved":"decline","choice":"always"}
+{"func":"consent","out":"decline","unresolved":"decline","choice":"timeout"}
+{"func":"consent","out":"cancel","unresolved":"cancel","choice":"timeout"}
+{"func":"consent","out":"cancel","unresolved":"cancel","choice":"cancelled"}
+{"func":"consent","out":"decline","unresolved":"decline","choice":"deny"}
+{"func":"consent","out":"decline","unresolved":"decline","choice":"weird"}
+{"func":"consent","out":"decline","unresolved":"decline"}
+{"func":"attempt","out":{"selected":true,"choice":"once","failure":null,"fallback":null,"name":"p1"},"name":"p1","choice":"once"}
+{"func":"attempt","out":{"selected":true,"choice":null,"failure":"unavailable","fallback":"builtin","name":"p2"},"name":"p2","failure":"unavailable","fallback":"builtin"}
+{"func":"attempt","out":{"selected":true,"choice":"deny","failure":"error","fallback":null,"name":"p3"},"name":"p3","choice":"deny","failure":"error"}
+{"func":"attempt","out":{"selected":true,"choice":"always","failure":"x","fallback":"y","name":""},"name":"","choice":"always","failure":"x","fallback":"y"}
+{"func":"unanswered","out":{"choice":"cancelled","cause":"the approval callback failed: ValueError"},"cause":"the approval callback failed: ValueError"}
+{"func":"unanswered","out":{"choice":"cancelled","cause":"no callback"},"cause":"no callback"}
+{"func":"unanswered","out":{"choice":"cancelled","cause":"interrupted"},"cause":"interrupted"}
+{"func":"unanswered","out":{"choice":"cancelled","cause":""},"cause":""}
+{"func":"cli_decision","out":"once","choice":"o","once_only":true,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"once","choice":"yes","once_only":true,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"deny","choice":"n","once_only":true,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"deny","choice":"zz","once_only":true,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"once","choice":"once","once_only":false,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"session","choice":"s","once_only":false,"allow_permanent":false,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"always","choice":"always","once_only":false,"allow_permanent":true,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"session","choice":"always","once_only":false,"allow_permanent":false,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"session","choice":"a","once_only":false,"allow_permanent":false,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"deny","choice":"deny","once_only":false,"allow_permanent":false,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"cli_decision","out":"deny","choice":"O","once_only":false,"allow_permanent":false,"once_inputs":["o","once","1","yes"],"deny_inputs":["n","no","d","deny"]}
+{"func":"i18n_key","out":"approval.allowed_once","decision":"once"}
+{"func":"i18n_key","out":"approval.allowed_session","decision":"session"}
+{"func":"i18n_key","out":"approval.allowed_always","decision":"always"}
+{"func":"i18n_key","out":"approval.denied","decision":"deny"}
+{"func":"i18n_key","out":null,"decision":"timeout"}
+{"func":"i18n_key","out":null,"decision":"cancelled"}

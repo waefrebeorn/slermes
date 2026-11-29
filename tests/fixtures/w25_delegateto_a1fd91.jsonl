@@ -1,36 +1,36 @@
-{"func":"constants","out":{"first_chunk_activity":"receiving stream response","poll_seconds":0.050000000000000003},"case":"poll-and-activity"}
-{"func":"route_key","out":["nous","https://api.nous.test/v1","hermes-4","chat"],"case":"full","child":{"provider":"nous","base_url":"https://api.nous.test/v1","model":"hermes-4","api_mode":"chat"}}
-{"func":"route_key","out":[null,null,null,null],"case":"empty-child","child":{}}
-{"func":"route_key","out":[null,null,null,null],"case":"explicit-nulls","child":{"provider":null,"base_url":null,"model":null,"api_mode":null}}
-{"func":"route_key","out":["nous",null,"m",null],"case":"partial","child":{"provider":"nous","model":"m"}}
-{"func":"route_key","out":[7,true,[1,2],{"k":"v"}],"case":"non-string-values","child":{"provider":7,"base_url":true,"model":[1,2],"api_mode":{"k":"v"}}}
-{"func":"route_key","out":["p","u","m","responses"],"case":"extra-keys-ignored","child":{"provider":"p","base_url":"u","model":"m","api_mode":"responses","tools":["a"],"system":"s"}}
-{"func":"caches_prompts","out":true,"case":"true","child":{"_use_prompt_caching":true}}
-{"func":"caches_prompts","out":false,"case":"false","child":{"_use_prompt_caching":false}}
-{"func":"caches_prompts","out":false,"case":"absent","child":{}}
-{"func":"caches_prompts","out":false,"case":"int-one-is-not-true","child":{"_use_prompt_caching":1}}
-{"func":"caches_prompts","out":false,"case":"string-true-is-not-true","child":{"_use_prompt_caching":"true"}}
-{"func":"caches_prompts","out":false,"case":"null","child":{"_use_prompt_caching":null}}
-{"func":"first_response_started","out":true,"case":"one-call","child":{"session_api_calls":1}}
-{"func":"first_response_started","out":false,"case":"zero-calls-no-activity","child":{"session_api_calls":0}}
-{"func":"first_response_started","out":true,"case":"absent-calls-chunk-activity","child":{"_last_activity_desc":"receiving stream response"}}
-{"func":"first_response_started","out":false,"case":"other-activity","child":{"session_api_calls":0,"_last_activity_desc":"waiting on provider"}}
-{"func":"first_response_started","out":true,"case":"null-calls-chunk-activity","child":{"session_api_calls":null,"_last_activity_desc":"receiving stream response"}}
-{"func":"first_response_started","out":false,"case":"fractional-call-count","child":{"session_api_calls":0.5}}
-{"func":"first_response_started","out":true,"case":"bool-true-counts-as-one","child":{"session_api_calls":true}}
-{"func":"first_response_started","out":true,"case":"two-calls","child":{"session_api_calls":2,"_last_activity_desc":null}}
-{"func":"for_children","out":{"gate":true},"case":"two-cached-children","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":5}
-{"func":"for_children","out":{"gate":false},"case":"zero-wait","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":0}
-{"func":"for_children","out":{"gate":false},"case":"negative-wait","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":-1}
-{"func":"for_children","out":{"gate":false},"case":"single-child","children":[{"_use_prompt_caching":true}],"max_wait_s":5}
-{"func":"for_children","out":{"gate":false},"case":"no-children","children":[],"max_wait_s":5}
-{"func":"for_children","out":{"gate":false},"case":"leader-uncached","children":[{"_use_prompt_caching":false},{"_use_prompt_caching":true}],"max_wait_s":5}
-{"func":"for_children","out":{"gate":false},"case":"later-siblings-cached-only","children":[{"_use_prompt_caching":false},{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":5}
-{"func":"for_children","out":{"gate":true},"case":"fractional-wait-three-children","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":0.25}
-{"func":"follows","out":{"follows":false},"case":"same-object","leader":{"provider":"nous","model":"m","_use_prompt_caching":true},"child":{"provider":"nous","model":"m","_use_prompt_caching":true},"same":true}
-{"func":"follows","out":{"follows":true},"case":"same-route-cached","leader":{"provider":"nous","base_url":"u","model":"m","api_mode":"chat","_use_prompt_caching":true},"child":{"provider":"nous","base_url":"u","model":"m","api_mode":"chat","_use_prompt_caching":true},"same":false}
-{"func":"follows","out":{"follows":false},"case":"different-model","leader":{"provider":"nous","model":"m1","_use_prompt_caching":true},"child":{"provider":"nous","model":"m2","_use_prompt_caching":true},"same":false}
-{"func":"follows","out":{"follows":false},"case":"different-base-url","leader":{"provider":"nous","base_url":"u1","_use_prompt_caching":true},"child":{"provider":"nous","base_url":"u2","_use_prompt_caching":true},"same":false}
-{"func":"follows","out":{"follows":false},"case":"child-uncached","leader":{"provider":"nous","model":"m"},"child":{"provider":"nous","model":"m","_use_prompt_caching":false},"same":false}
-{"func":"follows","out":{"follows":true},"case":"absent-api-mode-matches-null","leader":{"provider":"nous","model":"m","api_mode":null,"_use_prompt_caching":true},"child":{"provider":"nous","model":"m","_use_prompt_caching":true},"same":false}
-{"func":"follows","out":{"follows":false},"case":"different-provider","leader":{"provider":"nous","model":"m","_use_prompt_caching":true},"child":{"provider":"openrouter","model":"m","_use_prompt_caching":true},"same":false}
+{"func":"constants","out":{"first_chunk_activity":"receiving stream response","poll_seconds":0.050000000000000003},"out":{"first_chunk_activity":"receiving stream response","poll_seconds":0.050000000000000003},"case":"poll-and-activity"}
+{"func":"route_key","out":["nous","https://api.nous.test/v1","hermes-4","chat"],"out":["nous","https://api.nous.test/v1","hermes-4","chat"],"case":"full","child":{"provider":"nous","base_url":"https://api.nous.test/v1","model":"hermes-4","api_mode":"chat"}}
+{"func":"route_key","out":[null,null,null,null],"out":[null,null,null,null],"case":"empty-child","child":{}}
+{"func":"route_key","out":[null,null,null,null],"out":[null,null,null,null],"case":"explicit-nulls","child":{"provider":null,"base_url":null,"model":null,"api_mode":null}}
+{"func":"route_key","out":["nous",null,"m",null],"out":["nous",null,"m",null],"case":"partial","child":{"provider":"nous","model":"m"}}
+{"func":"route_key","out":[7,true,[1,2],{"k":"v"}],"out":[7,true,[1,2],{"k":"v"}],"case":"non-string-values","child":{"provider":7,"base_url":true,"model":[1,2],"api_mode":{"k":"v"}}}
+{"func":"route_key","out":["p","u","m","responses"],"out":["p","u","m","responses"],"case":"extra-keys-ignored","child":{"provider":"p","base_url":"u","model":"m","api_mode":"responses","tools":["a"],"system":"s"}}
+{"func":"caches_prompts","out":true,"out":true,"case":"true","child":{"_use_prompt_caching":true}}
+{"func":"caches_prompts","out":false,"out":false,"case":"false","child":{"_use_prompt_caching":false}}
+{"func":"caches_prompts","out":false,"out":false,"case":"absent","child":{}}
+{"func":"caches_prompts","out":false,"out":false,"case":"int-one-is-not-true","child":{"_use_prompt_caching":1}}
+{"func":"caches_prompts","out":false,"out":false,"case":"string-true-is-not-true","child":{"_use_prompt_caching":"true"}}
+{"func":"caches_prompts","out":false,"out":false,"case":"null","child":{"_use_prompt_caching":null}}
+{"func":"first_response_started","out":true,"out":true,"case":"one-call","child":{"session_api_calls":1}}
+{"func":"first_response_started","out":false,"out":false,"case":"zero-calls-no-activity","child":{"session_api_calls":0}}
+{"func":"first_response_started","out":true,"out":true,"case":"absent-calls-chunk-activity","child":{"_last_activity_desc":"receiving stream response"}}
+{"func":"first_response_started","out":false,"out":false,"case":"other-activity","child":{"session_api_calls":0,"_last_activity_desc":"waiting on provider"}}
+{"func":"first_response_started","out":true,"out":true,"case":"null-calls-chunk-activity","child":{"session_api_calls":null,"_last_activity_desc":"receiving stream response"}}
+{"func":"first_response_started","out":false,"out":false,"case":"fractional-call-count","child":{"session_api_calls":0.5}}
+{"func":"first_response_started","out":true,"out":true,"case":"bool-true-counts-as-one","child":{"session_api_calls":true}}
+{"func":"first_response_started","out":true,"out":true,"case":"two-calls","child":{"session_api_calls":2,"_last_activity_desc":null}}
+{"func":"for_children","out":{"gate":true},"out":{"gate":true},"case":"two-cached-children","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":5}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"zero-wait","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":0}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"negative-wait","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":-1}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"single-child","children":[{"_use_prompt_caching":true}],"max_wait_s":5}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"no-children","children":[],"max_wait_s":5}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"leader-uncached","children":[{"_use_prompt_caching":false},{"_use_prompt_caching":true}],"max_wait_s":5}
+{"func":"for_children","out":{"gate":false},"out":{"gate":false},"case":"later-siblings-cached-only","children":[{"_use_prompt_caching":false},{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":5}
+{"func":"for_children","out":{"gate":true},"out":{"gate":true},"case":"fractional-wait-three-children","children":[{"_use_prompt_caching":true},{"_use_prompt_caching":true},{"_use_prompt_caching":true}],"max_wait_s":0.25}
+{"func":"follows","out":{"follows":false},"out":{"follows":false},"case":"same-object","leader":{"provider":"nous","model":"m","_use_prompt_caching":true},"child":{"provider":"nous","model":"m","_use_prompt_caching":true},"same":true}
+{"func":"follows","out":{"follows":true},"out":{"follows":true},"case":"same-route-cached","leader":{"provider":"nous","base_url":"u","model":"m","api_mode":"chat","_use_prompt_caching":true},"child":{"provider":"nous","base_url":"u","model":"m","api_mode":"chat","_use_prompt_caching":true},"same":false}
+{"func":"follows","out":{"follows":false},"out":{"follows":false},"case":"different-model","leader":{"provider":"nous","model":"m1","_use_prompt_caching":true},"child":{"provider":"nous","model":"m2","_use_prompt_caching":true},"same":false}
+{"func":"follows","out":{"follows":false},"out":{"follows":false},"case":"different-base-url","leader":{"provider":"nous","base_url":"u1","_use_prompt_caching":true},"child":{"provider":"nous","base_url":"u2","_use_prompt_caching":true},"same":false}
+{"func":"follows","out":{"follows":false},"out":{"follows":false},"case":"child-uncached","leader":{"provider":"nous","model":"m"},"child":{"provider":"nous","model":"m","_use_prompt_caching":false},"same":false}
+{"func":"follows","out":{"follows":true},"out":{"follows":true},"case":"absent-api-mode-matches-null","leader":{"provider":"nous","model":"m","api_mode":null,"_use_prompt_caching":true},"child":{"provider":"nous","model":"m","_use_prompt_caching":true},"same":false}
+{"func":"follows","out":{"follows":false},"out":{"follows":false},"case":"different-provider","leader":{"provider":"nous","model":"m","_use_prompt_caching":true},"child":{"provider":"openrouter","model":"m","_use_prompt_caching":true},"same":false}

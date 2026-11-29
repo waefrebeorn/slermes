@@ -1,9 +1,9 @@
-{"func":"reconnect_outcome","out":"self-probe","case":1,"shutdown":false,"reconnect":false}
-{"func":"reconnect_outcome","out":"reconnect","case":2,"shutdown":false,"reconnect":true}
-{"func":"reconnect_outcome","out":"shutdown","case":3,"shutdown":true,"reconnect":false}
-{"func":"reconnect_outcome","out":"shutdown","case":4,"shutdown":true,"reconnect":true}
-{"func":"recycle_if_due","out":[false,null],"case":5,"reason":null}
-{"func":"recycle_if_due","out":[true,"idle-timeout"],"case":6,"reason":"idle-timeout"}
-{"func":"recycle_if_due","out":[true,"lifetime"],"case":7,"reason":"lifetime"}
-{"func":"recycle_if_due","out":[true,""],"case":8,"reason":""}
-{"func":"recycle_if_due","out":[true,"stdio idle recycle after 300s"],"case":9,"reason":"stdio idle recycle after 300s"}
+{"func":"reconnect_outcome","out":"self-probe","out":"self-probe","case":1,"shutdown":false,"reconnect":false}
+{"func":"reconnect_outcome","out":"reconnect","out":"reconnect","case":2,"shutdown":false,"reconnect":true}
+{"func":"reconnect_outcome","out":"shutdown","out":"shutdown","case":3,"shutdown":true,"reconnect":false}
+{"func":"reconnect_outcome","out":"shutdown","out":"shutdown","case":4,"shutdown":true,"reconnect":true}
+{"func":"recycle_if_due","out":[false,null],"out":[false,null],"case":5,"reason":null}
+{"func":"recycle_if_due","out":[true,"idle-timeout"],"out":[true,"idle-timeout"],"case":6,"reason":"idle-timeout"}
+{"func":"recycle_if_due","out":[true,"lifetime"],"out":[true,"lifetime"],"case":7,"reason":"lifetime"}
+{"func":"recycle_if_due","out":[true,""],"out":[true,""],"case":8,"reason":""}
+{"func":"recycle_if_due","out":[true,"stdio idle recycle after 300s"],"out":[true,"stdio idle recycle after 300s"],"case":9,"reason":"stdio idle recycle after 300s"}

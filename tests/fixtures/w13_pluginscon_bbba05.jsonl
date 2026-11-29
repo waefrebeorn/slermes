@@ -1,16 +1,16 @@
-{"func":"plugin_skill_owners","out":["pk","pn"],"case":"both","skills":{"p:foo":{"plugin_key":"pk","plugin_name":"pn"}},"qualified":"p:foo"}
-{"func":"plugin_skill_owners","out":["pk"],"case":"only_key","skills":{"p:foo":{"plugin_key":"pk"}},"qualified":"p:foo"}
-{"func":"plugin_skill_owners","out":["pn"],"case":"only_name","skills":{"p:foo":{"plugin_name":"pn"}},"qualified":"p:foo"}
-{"func":"plugin_skill_owners","out":["p"],"case":"empty_strings","skills":{"p:foo":{"plugin_key":"","plugin_name":""}},"qualified":"p:foo"}
-{"func":"plugin_skill_owners","out":["p"],"case":"null_entry","skills":{"p:foo":null},"qualified":"p:foo"}
-{"func":"plugin_skill_owners","out":["alpha"],"case":"missing","skills":{},"qualified":"alpha:beta"}
-{"func":"plugin_skill_owners","out":["solo"],"case":"no_colon","skills":{},"qualified":"solo"}
-{"func":"plugin_skill_owners","out":["a"],"case":"multi_colon","skills":{},"qualified":"a:b:c"}
-{"func":"plugin_skill_owners","out":[""],"case":"empty_qualified","skills":{},"qualified":""}
-{"func":"plugin_skill_owners","out":["same"],"case":"dedupe","skills":{"p:foo":{"plugin_key":"same","plugin_name":"same"}},"qualified":"p:foo"}
-{"func":"skill_name_valid","out":{"ok":true,"value":"registered"},"case":"valid","name":"my-tool_1","plugin_name":"Demo"}
-{"func":"skill_name_valid","out":{"ok":false,"error":"Skill name 'a:b' must not contain ':' (the namespace is derived from the plugin name 'Demo' automatically)."},"case":"colon","name":"a:b","plugin_name":"Demo"}
-{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name ''. Must match [a-zA-Z0-9_-]+."},"case":"empty","name":"","plugin_name":"Demo"}
-{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'bad name'. Must match [a-zA-Z0-9_-]+."},"case":"space","name":"bad name","plugin_name":"Demo"}
-{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'a.b'. Must match [a-zA-Z0-9_-]+."},"case":"dot","name":"a.b","plugin_name":"Demo"}
-{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'café'. Must match [a-zA-Z0-9_-]+."},"case":"unicode","name":"café","plugin_name":"Demo"}
+{"func":"plugin_skill_owners","out":["pk","pn"],"out":["pk","pn"],"case":"both","skills":{"p:foo":{"plugin_key":"pk","plugin_name":"pn"}},"qualified":"p:foo"}
+{"func":"plugin_skill_owners","out":["pk"],"out":["pk"],"case":"only_key","skills":{"p:foo":{"plugin_key":"pk"}},"qualified":"p:foo"}
+{"func":"plugin_skill_owners","out":["pn"],"out":["pn"],"case":"only_name","skills":{"p:foo":{"plugin_name":"pn"}},"qualified":"p:foo"}
+{"func":"plugin_skill_owners","out":["p"],"out":["p"],"case":"empty_strings","skills":{"p:foo":{"plugin_key":"","plugin_name":""}},"qualified":"p:foo"}
+{"func":"plugin_skill_owners","out":["p"],"out":["p"],"case":"null_entry","skills":{"p:foo":null},"qualified":"p:foo"}
+{"func":"plugin_skill_owners","out":["alpha"],"out":["alpha"],"case":"missing","skills":{},"qualified":"alpha:beta"}
+{"func":"plugin_skill_owners","out":["solo"],"out":["solo"],"case":"no_colon","skills":{},"qualified":"solo"}
+{"func":"plugin_skill_owners","out":["a"],"out":["a"],"case":"multi_colon","skills":{},"qualified":"a:b:c"}
+{"func":"plugin_skill_owners","out":[""],"out":[""],"case":"empty_qualified","skills":{},"qualified":""}
+{"func":"plugin_skill_owners","out":["same"],"out":["same"],"case":"dedupe","skills":{"p:foo":{"plugin_key":"same","plugin_name":"same"}},"qualified":"p:foo"}
+{"func":"skill_name_valid","out":{"ok":true,"value":"registered"},"out":{"ok":true,"value":"registered"},"case":"valid","name":"my-tool_1","plugin_name":"Demo"}
+{"func":"skill_name_valid","out":{"ok":false,"error":"Skill name 'a:b' must not contain ':' (the namespace is derived from the plugin name 'Demo' automatically)."},"out":{"ok":false,"error":"Skill name 'a:b' must not contain ':' (the namespace is derived from the plugin name 'Demo' automatically)."},"case":"colon","name":"a:b","plugin_name":"Demo"}
+{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name ''. Must match [a-zA-Z0-9_-]+."},"out":{"ok":false,"error":"Invalid skill name ''. Must match [a-zA-Z0-9_-]+."},"case":"empty","name":"","plugin_name":"Demo"}
+{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'bad name'. Must match [a-zA-Z0-9_-]+."},"out":{"ok":false,"error":"Invalid skill name 'bad name'. Must match [a-zA-Z0-9_-]+."},"case":"space","name":"bad name","plugin_name":"Demo"}
+{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'a.b'. Must match [a-zA-Z0-9_-]+."},"out":{"ok":false,"error":"Invalid skill name 'a.b'. Must match [a-zA-Z0-9_-]+."},"case":"dot","name":"a.b","plugin_name":"Demo"}
+{"func":"skill_name_valid","out":{"ok":false,"error":"Invalid skill name 'café'. Must match [a-zA-Z0-9_-]+."},"out":{"ok":false,"error":"Invalid skill name 'café'. Must match [a-zA-Z0-9_-]+."},"case":"unicode","name":"café","plugin_name":"Demo"}

@@ -1,26 +1,26 @@
-{"func":"constants","out":{"MANIFEST_NAME":"gateway_migration.json","MIGRATE_COMMAND":"hermes gateway migrate --multiplex","SERVED_WAIT_SECONDS":90},"case":"module constants"}
-{"func":"service_label","out":"systemd (system)","kind":"systemd","system":true,"case":"system systemd"}
-{"func":"service_label","out":"systemd (user)","kind":"systemd","system":false,"case":"user systemd"}
-{"func":"service_label","out":"s6 slot","kind":"s6","system":false,"case":"s6 slot"}
-{"func":"service_label","out":"Windows scheduled task","kind":"windows","system":false,"case":"windows task"}
-{"func":"service_label","out":"custom","kind":"custom","system":false,"case":"unknown kind passthrough"}
-{"func":"remove_verb","out":"park","kind":"s6","case":"s6 parked"}
-{"func":"remove_verb","out":"uninstall","kind":"systemd","case":"systemd uninstalled"}
-{"func":"service_dict","out":{"kind":"launchd","system":false},"kind":"launchd","system":false,"case":"service dict"}
-{"func":"key_names","out":"TELEGRAM_BOT_TOKEN/ZZ_TELEGRAM","platform_value":"telegram","env_keys":{"TELEGRAM_BOT_TOKEN":"telegram","OTHER":"discord","ZZ_TELEGRAM":"telegram"},"case":"sorted key names"}
-{"func":"key_names","out":"the discord token","platform_value":"discord","env_keys":{},"case":"fallback token phrase"}
-{"func":"listener_url","out":"http://127.0.0.1:8642/p/alpha/v1/...","platform_value":"api_server","profile":"alpha","case":"api default url"}
-{"func":"listener_url","out":"http://0.0.0.0:8644/p/beta/webhooks/<route>","platform_value":"webhook","profile":"beta","case":"webhook default url"}
-{"func":"listener_url","out":"http://myhost:9999/p/alpha/v1/...","platform_value":"api_server","profile":"alpha","extra_host":"myhost","extra_port":"9999","case":"overridden host port"}
-{"func":"listener_url","out":"http://<host>:<port>/p/gamma/...","platform_value":"telegram","profile":"gamma","case":"unknown platform placeholders"}
-{"func":"manifest_secondaries","out":[{"profile":"a","home":"/h/a"}],"manifest":{"secondaries":[{"profile":"a","home":"/h/a"}]},"case":"valid secondaries"}
-{"func":"manifest_secondaries","out":null,"manifest":{"secondaries":[{"profile":"a"}]},"case":"malformed secondaries"}
-{"func":"manifest_secondaries","out":[],"manifest":{},"case":"missing secondaries"}
-{"func":"recorded_services","out":[["systemd",true],["s6",false]],"rec":{"services":[{"kind":"systemd","system":true},{"kind":"s6"}]},"case":"all services"}
-{"func":"recorded_services","out":[["launchd",false]],"rec":{"service":{"kind":"launchd","system":false}},"case":"legacy single service"}
-{"func":"recorded_user","out":"alice","rec":{"run_as_user":"alice"},"case":"user present"}
-{"func":"recorded_user","out":null,"rec":{"run_as_user":""},"case":"empty user"}
-{"func":"target","out":[["systemd",true],"root"],"manifest":{"default":{"services":[{"kind":"systemd","system":true}],"run_as_user":"root"},"secondaries":[{"profile":"a","home":"/h/a","service":{"kind":"s6"}}]},"case":"manifest target and user"}
-{"func":"not_yet_served","out":false,"manifest":{"default":{"profile":"default"},"secondaries":[{"profile":"a","home":"/h/a"}]},"live_served":["default","a"],"parked":[],"case":"all served"}
-{"func":"not_yet_served","out":true,"manifest":{"default":{"profile":"default"},"secondaries":[{"profile":"a","home":"/h/a"}]},"live_served":["default"],"parked":[],"case":"one missing"}
-{"func":"not_yet_served","out":false,"manifest":null,"live_served":[],"parked":[],"case":"no manifest"}
+{"func":"constants","out":{"MANIFEST_NAME":"gateway_migration.json","MIGRATE_COMMAND":"hermes gateway migrate --multiplex","SERVED_WAIT_SECONDS":90},"out":{"MANIFEST_NAME":"gateway_migration.json","MIGRATE_COMMAND":"hermes gateway migrate --multiplex","SERVED_WAIT_SECONDS":90},"case":"module constants"}
+{"func":"service_label","out":"systemd (system)","out":"systemd (system)","kind":"systemd","system":true,"case":"system systemd"}
+{"func":"service_label","out":"systemd (user)","out":"systemd (user)","kind":"systemd","system":false,"case":"user systemd"}
+{"func":"service_label","out":"s6 slot","out":"s6 slot","kind":"s6","system":false,"case":"s6 slot"}
+{"func":"service_label","out":"Windows scheduled task","out":"Windows scheduled task","kind":"windows","system":false,"case":"windows task"}
+{"func":"service_label","out":"custom","out":"custom","kind":"custom","system":false,"case":"unknown kind passthrough"}
+{"func":"remove_verb","out":"park","out":"park","kind":"s6","case":"s6 parked"}
+{"func":"remove_verb","out":"uninstall","out":"uninstall","kind":"systemd","case":"systemd uninstalled"}
+{"func":"service_dict","out":{"kind":"launchd","system":false},"out":{"kind":"launchd","system":false},"kind":"launchd","system":false,"case":"service dict"}
+{"func":"key_names","out":"TELEGRAM_BOT_TOKEN/ZZ_TELEGRAM","out":"TELEGRAM_BOT_TOKEN/ZZ_TELEGRAM","platform_value":"telegram","env_keys":{"TELEGRAM_BOT_TOKEN":"telegram","OTHER":"discord","ZZ_TELEGRAM":"telegram"},"case":"sorted key names"}
+{"func":"key_names","out":"the discord token","out":"the discord token","platform_value":"discord","env_keys":{},"case":"fallback token phrase"}
+{"func":"listener_url","out":"http://127.0.0.1:8642/p/alpha/v1/...","out":"http://127.0.0.1:8642/p/alpha/v1/...","platform_value":"api_server","profile":"alpha","case":"api default url"}
+{"func":"listener_url","out":"http://0.0.0.0:8644/p/beta/webhooks/<route>","out":"http://0.0.0.0:8644/p/beta/webhooks/<route>","platform_value":"webhook","profile":"beta","case":"webhook default url"}
+{"func":"listener_url","out":"http://myhost:9999/p/alpha/v1/...","out":"http://myhost:9999/p/alpha/v1/...","platform_value":"api_server","profile":"alpha","extra_host":"myhost","extra_port":"9999","case":"overridden host port"}
+{"func":"listener_url","out":"http://<host>:<port>/p/gamma/...","out":"http://<host>:<port>/p/gamma/...","platform_value":"telegram","profile":"gamma","case":"unknown platform placeholders"}
+{"func":"manifest_secondaries","out":[{"profile":"a","home":"/h/a"}],"out":[{"profile":"a","home":"/h/a"}],"manifest":{"secondaries":[{"profile":"a","home":"/h/a"}]},"case":"valid secondaries"}
+{"func":"manifest_secondaries","out":null,"out":null,"manifest":{"secondaries":[{"profile":"a"}]},"case":"malformed secondaries"}
+{"func":"manifest_secondaries","out":[],"out":[],"manifest":{},"case":"missing secondaries"}
+{"func":"recorded_services","out":[["systemd",true],["s6",false]],"out":[["systemd",true],["s6",false]],"rec":{"services":[{"kind":"systemd","system":true},{"kind":"s6"}]},"case":"all services"}
+{"func":"recorded_services","out":[["launchd",false]],"out":[["launchd",false]],"rec":{"service":{"kind":"launchd","system":false}},"case":"legacy single service"}
+{"func":"recorded_user","out":"alice","out":"alice","rec":{"run_as_user":"alice"},"case":"user present"}
+{"func":"recorded_user","out":null,"out":null,"rec":{"run_as_user":""},"case":"empty user"}
+{"func":"target","out":[["systemd",true],"root"],"out":[["systemd",true],"root"],"manifest":{"default":{"services":[{"kind":"systemd","system":true}],"run_as_user":"root"},"secondaries":[{"profile":"a","home":"/h/a","service":{"kind":"s6"}}]},"case":"manifest target and user"}
+{"func":"not_yet_served","out":false,"out":false,"manifest":{"default":{"profile":"default"},"secondaries":[{"profile":"a","home":"/h/a"}]},"live_served":["default","a"],"parked":[],"case":"all served"}
+{"func":"not_yet_served","out":true,"out":true,"manifest":{"default":{"profile":"default"},"secondaries":[{"profile":"a","home":"/h/a"}]},"live_served":["default"],"parked":[],"case":"one missing"}
+{"func":"not_yet_served","out":false,"out":false,"manifest":null,"live_served":[],"parked":[],"case":"no manifest"}

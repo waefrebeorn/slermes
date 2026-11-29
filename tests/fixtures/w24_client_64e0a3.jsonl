@@ -1,42 +1,42 @@
-{"func":"constants","out":{"default_url":"https://config-config.nousresearch.com","url_env":"HERMES_CONFIG_REMOTE_URL","instance_env":"HERMES_CONFIG_INSTANCE_ID","http_timeout_s":15},"case":"module-constants"}
-{"func":"parse_body","out":{},"case":"empty","text":""}
-{"func":"parse_body","out":{},"case":"whitespace-only","text":"   "}
-{"func":"parse_body","out":{"error":"boom","message":"nope"},"case":"object","text":"{\"error\": \"boom\", \"message\": \"nope\"}"}
-{"func":"parse_body","out":{"a":{"b":[1,2,3]},"c":null},"case":"nested-object","text":"{\"a\": {\"b\": [1, 2, 3]}, \"c\": null}"}
-{"func":"parse_body","out":{},"case":"array","text":"[1, 2]"}
-{"func":"parse_body","out":{},"case":"number","text":"5"}
-{"func":"parse_body","out":{},"case":"string","text":"\"hello\""}
-{"func":"parse_body","out":{},"case":"json-null","text":"null"}
-{"func":"parse_body","out":{},"case":"truncated","text":"{\"a\":"}
-{"func":"parse_body","out":{},"case":"absent-text"}
-{"func":"retry_after","out":3,"case":"integer","value":"3"}
-{"func":"retry_after","out":3,"case":"padded","value":" 3 "}
-{"func":"retry_after","out":1.5,"case":"fractional","value":"1.5"}
-{"func":"retry_after","out":-2,"case":"negative","value":"-2"}
-{"func":"retry_after","out":0,"case":"zero-text","value":"0"}
-{"func":"retry_after","out":null,"case":"empty","value":""}
-{"func":"retry_after","out":null,"case":"not-a-number","value":"soon"}
-{"func":"retry_after","out":null,"case":"absent"}
-{"func":"retry_after","out":null,"case":"null-value","value":null}
-{"func":"base_url","out":"https://config-config.nousresearch.com","case":"unset","env":null}
-{"func":"base_url","out":"https://config-config.nousresearch.com","case":"empty-string","env":""}
-{"func":"base_url","out":"https://config-config.nousresearch.com","case":"blank","env":"   "}
-{"func":"base_url","out":"https://plane.example","case":"trailing-slash","env":"https://plane.example/"}
-{"func":"base_url","out":"https://plane.example","case":"padded-multi-slash","env":"  https://plane.example///  "}
-{"func":"base_url","out":"","case":"only-slashes","env":"///"}
-{"func":"base_url","out":"http://localhost:8080/prefix","case":"with-prefix","env":"http://localhost:8080/prefix"}
-{"func":"instance_id","out":"","case":"unset","env":null}
-{"func":"instance_id","out":"","case":"empty-string","env":""}
-{"func":"instance_id","out":"inst-7","case":"padded","env":"  inst-7  "}
-{"func":"instance_id","out":"inst-9","case":"plain","env":"inst-9"}
-{"func":"response_error","out":"http_502","case":"no-body","status":502,"body":{}}
-{"func":"response_error","out":"boom","case":"body-error","status":502,"body":{"error":"boom"}}
-{"func":"response_error","out":"http_403","case":"empty-error","status":403,"body":{"error":""}}
-{"func":"response_error","out":"http_500","case":"null-error","status":500,"body":{"error":null}}
-{"func":"response_error","out":"http_200","case":"zero-error","status":200,"body":{"error":0}}
-{"func":"response_error","out":"True","case":"bool-error","status":404,"body":{"error":true}}
-{"func":"response_message","out":"HTTP 500","case":"no-body","status":500,"body":{}}
-{"func":"response_message","out":"nope","case":"body-message","status":500,"body":{"message":"nope"}}
-{"func":"response_message","out":"HTTP 500","case":"empty-message","status":500,"body":{"message":""}}
-{"func":"response_message","out":"HTTP 500","case":"false-message","status":500,"body":{"message":false}}
-{"func":"response_message","out":"HTTP 401","case":"body-not-object","status":401,"body":null}
+{"func":"constants","out":{"default_url":"https://config-config.nousresearch.com","url_env":"HERMES_CONFIG_REMOTE_URL","instance_env":"HERMES_CONFIG_INSTANCE_ID","http_timeout_s":15},"out":{"default_url":"https://config-config.nousresearch.com","url_env":"HERMES_CONFIG_REMOTE_URL","instance_env":"HERMES_CONFIG_INSTANCE_ID","http_timeout_s":15},"case":"module-constants"}
+{"func":"parse_body","out":{},"out":{},"case":"empty","text":""}
+{"func":"parse_body","out":{},"out":{},"case":"whitespace-only","text":"   "}
+{"func":"parse_body","out":{"error":"boom","message":"nope"},"out":{"error":"boom","message":"nope"},"case":"object","text":"{\"error\": \"boom\", \"message\": \"nope\"}"}
+{"func":"parse_body","out":{"a":{"b":[1,2,3]},"c":null},"out":{"a":{"b":[1,2,3]},"c":null},"case":"nested-object","text":"{\"a\": {\"b\": [1, 2, 3]}, \"c\": null}"}
+{"func":"parse_body","out":{},"out":{},"case":"array","text":"[1, 2]"}
+{"func":"parse_body","out":{},"out":{},"case":"number","text":"5"}
+{"func":"parse_body","out":{},"out":{},"case":"string","text":"\"hello\""}
+{"func":"parse_body","out":{},"out":{},"case":"json-null","text":"null"}
+{"func":"parse_body","out":{},"out":{},"case":"truncated","text":"{\"a\":"}
+{"func":"parse_body","out":{},"out":{},"case":"absent-text"}
+{"func":"retry_after","out":3,"out":3,"case":"integer","value":"3"}
+{"func":"retry_after","out":3,"out":3,"case":"padded","value":" 3 "}
+{"func":"retry_after","out":1.5,"out":1.5,"case":"fractional","value":"1.5"}
+{"func":"retry_after","out":-2,"out":-2,"case":"negative","value":"-2"}
+{"func":"retry_after","out":0,"out":0,"case":"zero-text","value":"0"}
+{"func":"retry_after","out":null,"out":null,"case":"empty","value":""}
+{"func":"retry_after","out":null,"out":null,"case":"not-a-number","value":"soon"}
+{"func":"retry_after","out":null,"out":null,"case":"absent"}
+{"func":"retry_after","out":null,"out":null,"case":"null-value","value":null}
+{"func":"base_url","out":"https://config-config.nousresearch.com","out":"https://config-config.nousresearch.com","case":"unset","env":null}
+{"func":"base_url","out":"https://config-config.nousresearch.com","out":"https://config-config.nousresearch.com","case":"empty-string","env":""}
+{"func":"base_url","out":"https://config-config.nousresearch.com","out":"https://config-config.nousresearch.com","case":"blank","env":"   "}
+{"func":"base_url","out":"https://plane.example","out":"https://plane.example","case":"trailing-slash","env":"https://plane.example/"}
+{"func":"base_url","out":"https://plane.example","out":"https://plane.example","case":"padded-multi-slash","env":"  https://plane.example///  "}
+{"func":"base_url","out":"","out":"","case":"only-slashes","env":"///"}
+{"func":"base_url","out":"http://localhost:8080/prefix","out":"http://localhost:8080/prefix","case":"with-prefix","env":"http://localhost:8080/prefix"}
+{"func":"instance_id","out":"","out":"","case":"unset","env":null}
+{"func":"instance_id","out":"","out":"","case":"empty-string","env":""}
+{"func":"instance_id","out":"inst-7","out":"inst-7","case":"padded","env":"  inst-7  "}
+{"func":"instance_id","out":"inst-9","out":"inst-9","case":"plain","env":"inst-9"}
+{"func":"response_error","out":"http_502","out":"http_502","case":"no-body","status":502,"body":{}}
+{"func":"response_error","out":"boom","out":"boom","case":"body-error","status":502,"body":{"error":"boom"}}
+{"func":"response_error","out":"http_403","out":"http_403","case":"empty-error","status":403,"body":{"error":""}}
+{"func":"response_error","out":"http_500","out":"http_500","case":"null-error","status":500,"body":{"error":null}}
+{"func":"response_error","out":"http_200","out":"http_200","case":"zero-error","status":200,"body":{"error":0}}
+{"func":"response_error","out":"True","out":"True","case":"bool-error","status":404,"body":{"error":true}}
+{"func":"response_message","out":"HTTP 500","out":"HTTP 500","case":"no-body","status":500,"body":{}}
+{"func":"response_message","out":"nope","out":"nope","case":"body-message","status":500,"body":{"message":"nope"}}
+{"func":"response_message","out":"HTTP 500","out":"HTTP 500","case":"empty-message","status":500,"body":{"message":""}}
+{"func":"response_message","out":"HTTP 500","out":"HTTP 500","case":"false-message","status":500,"body":{"message":false}}
+{"func":"response_message","out":"HTTP 401","out":"HTTP 401","case":"body-not-object","status":401,"body":null}

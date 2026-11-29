@@ -1,17 +1,17 @@
-{"func":"base_state","out":{"plugin":"acme","task":"curator","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"plugin_id":"acme","name":"curator","case":"canonical state dict"}
-{"func":"base_state","out":{"plugin":"","task":"","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"plugin_id":"","name":"","case":"empty identifiers"}
-{"func":"valid_name","out":true,"name":"curator","case":"plain lowercase"}
-{"func":"valid_name","out":true,"name":"a_b-9","case":"allowed separators and digit"}
-{"func":"valid_name","out":true,"name":"0","case":"single digit"}
-{"func":"valid_name","out":false,"name":"Bad-Name","case":"uppercase rejected"}
-{"func":"valid_name","out":false,"name":"","case":"empty rejected"}
-{"func":"valid_name","out":false,"name":"-lead","case":"leading dash rejected"}
-{"func":"valid_name","out":false,"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":"65 chars rejected"}
-{"func":"build_spec","out":{"ok":true,"name":"curator","interval":2,"idle":1.5,"first_run":"defer"},"name":"curator","interval":"2","min_idle":"1.5","first_run":"defer","case":"valid deferred"}
-{"func":"build_spec","out":{"ok":true,"name":"curator","interval":3,"idle":0,"first_run":"immediate"},"name":"curator","interval":"3","min_idle":"0","first_run":"immediate","case":"valid immediate"}
-{"func":"build_spec","out":{"ok":true,"name":"curator","interval":1,"idle":1,"first_run":"defer"},"name":"curator","interval":"0.25","min_idle":"1","first_run":"defer","case":"interval floored to one"}
-{"func":"build_spec","out":{"ok":true,"name":"curator","interval":2,"idle":0,"first_run":"defer"},"name":"curator","interval":"2","min_idle":"-3","first_run":"defer","case":"negative idle clamped"}
-{"func":"build_spec","out":{"ok":false},"name":"curator","interval":"2","min_idle":"1","first_run":"later","case":"bad first_run"}
-{"func":"build_spec","out":{"ok":false},"name":"curator","interval":"abc","min_idle":"1","first_run":"defer","case":"non numeric interval"}
-{"func":"build_spec","out":{"ok":false},"name":"curator","interval":"inf","min_idle":"1","first_run":"defer","case":"inf rejected"}
-{"func":"build_spec","out":{"ok":false},"name":"curator","interval":"2","min_idle":"nan","first_run":"defer","case":"nan idle rejected"}
+{"func":"base_state","out":{"plugin":"acme","task":"curator","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"out":{"plugin":"acme","task":"curator","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"plugin_id":"acme","name":"curator","case":"canonical state dict"}
+{"func":"base_state","out":{"plugin":"","task":"","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"out":{"plugin":"","task":"","last_run_at":null,"run_count":0,"paused":false,"last_summary":null,"last_status":null,"last_error":null,"last_run_duration_seconds":null,"interval_hours":null},"plugin_id":"","name":"","case":"empty identifiers"}
+{"func":"valid_name","out":true,"out":true,"name":"curator","case":"plain lowercase"}
+{"func":"valid_name","out":true,"out":true,"name":"a_b-9","case":"allowed separators and digit"}
+{"func":"valid_name","out":true,"out":true,"name":"0","case":"single digit"}
+{"func":"valid_name","out":false,"out":false,"name":"Bad-Name","case":"uppercase rejected"}
+{"func":"valid_name","out":false,"out":false,"name":"","case":"empty rejected"}
+{"func":"valid_name","out":false,"out":false,"name":"-lead","case":"leading dash rejected"}
+{"func":"valid_name","out":false,"out":false,"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","case":"65 chars rejected"}
+{"func":"build_spec","out":{"ok":true,"name":"curator","interval":2,"idle":1.5,"first_run":"defer"},"out":{"ok":true,"name":"curator","interval":2,"idle":1.5,"first_run":"defer"},"name":"curator","interval":"2","min_idle":"1.5","first_run":"defer","case":"valid deferred"}
+{"func":"build_spec","out":{"ok":true,"name":"curator","interval":3,"idle":0,"first_run":"immediate"},"out":{"ok":true,"name":"curator","interval":3,"idle":0,"first_run":"immediate"},"name":"curator","interval":"3","min_idle":"0","first_run":"immediate","case":"valid immediate"}
+{"func":"build_spec","out":{"ok":true,"name":"curator","interval":1,"idle":1,"first_run":"defer"},"out":{"ok":true,"name":"curator","interval":1,"idle":1,"first_run":"defer"},"name":"curator","interval":"0.25","min_idle":"1","first_run":"defer","case":"interval floored to one"}
+{"func":"build_spec","out":{"ok":true,"name":"curator","interval":2,"idle":0,"first_run":"defer"},"out":{"ok":true,"name":"curator","interval":2,"idle":0,"first_run":"defer"},"name":"curator","interval":"2","min_idle":"-3","first_run":"defer","case":"negative idle clamped"}
+{"func":"build_spec","out":{"ok":false},"out":{"ok":false},"name":"curator","interval":"2","min_idle":"1","first_run":"later","case":"bad first_run"}
+{"func":"build_spec","out":{"ok":false},"out":{"ok":false},"name":"curator","interval":"abc","min_idle":"1","first_run":"defer","case":"non numeric interval"}
+{"func":"build_spec","out":{"ok":false},"out":{"ok":false},"name":"curator","interval":"inf","min_idle":"1","first_run":"defer","case":"inf rejected"}
+{"func":"build_spec","out":{"ok":false},"out":{"ok":false},"name":"curator","interval":"2","min_idle":"nan","first_run":"defer","case":"nan idle rejected"}

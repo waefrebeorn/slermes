@@ -1,16 +1,16 @@
-{"func":"sanitize","out":{"version":1,"context_key":"ctx-1","context_prompt":"You are helpful.","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"case":"s1","pin":{"version":1,"context_key":"ctx-1","context_prompt":"You are helpful.","redact_pii":true}}
-{"func":"sanitize","out":{"version":1,"context_key":"ctx-2","context_prompt":"","redact_pii":false,"channel_prompt":"chan","parent_chat_id":"parent-9"},"case":"s2","pin":{"version":1,"context_key":"ctx-2","context_prompt":"","redact_pii":false,"channel_prompt":"chan","parent_chat_id":"parent-9"}}
-{"func":"sanitize","out":null,"case":"s3","pin":{"version":2,"context_key":"k","context_prompt":"p","redact_pii":true}}
-{"func":"sanitize","out":null,"case":"s4","pin":{"version":1,"context_key":"","context_prompt":"p","redact_pii":true}}
-{"func":"sanitize","out":null,"case":"s5","pin":{"version":1,"context_key":"k","context_prompt":null,"redact_pii":true}}
-{"func":"sanitize","out":null,"case":"s6","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":1}}
-{"func":"sanitize","out":null,"case":"s7","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":42}}
-{"func":"sanitize","out":null,"case":"s8","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"parent_chat_id":false}}
-{"func":"sanitize","out":null,"case":"s9","pin":null}
-{"func":"sanitize","out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":false,"channel_prompt":null,"parent_chat_id":null},"case":"s10","pin":{"version":true,"context_key":"k","context_prompt":"p","redact_pii":false}}
-{"func":"sanitize","out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"case":"s11","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":null,"parent_chat_id":null}}
-{"func":"get_pin","out":{"version":1,"context_key":"k"},"case":"g1","entry":{"session_id":"s1","prompt_pin":{"version":1,"context_key":"k"}},"expected":"s1"}
-{"func":"get_pin","out":null,"case":"g2","entry":{"session_id":"s1","prompt_pin":{"version":1,"context_key":"k"}},"expected":"s2"}
-{"func":"get_pin","out":null,"case":"g3","entry":{"session_id":"s1","prompt_pin":{}},"expected":null}
-{"func":"get_pin","out":null,"case":"g4","entry":null,"expected":null}
-{"func":"get_pin","out":{"a":1},"case":"g5","entry":{"session_id":"s1","prompt_pin":{"a":1}},"expected":null}
+{"func":"sanitize","out":{"version":1,"context_key":"ctx-1","context_prompt":"You are helpful.","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"out":{"version":1,"context_key":"ctx-1","context_prompt":"You are helpful.","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"case":"s1","pin":{"version":1,"context_key":"ctx-1","context_prompt":"You are helpful.","redact_pii":true}}
+{"func":"sanitize","out":{"version":1,"context_key":"ctx-2","context_prompt":"","redact_pii":false,"channel_prompt":"chan","parent_chat_id":"parent-9"},"out":{"version":1,"context_key":"ctx-2","context_prompt":"","redact_pii":false,"channel_prompt":"chan","parent_chat_id":"parent-9"},"case":"s2","pin":{"version":1,"context_key":"ctx-2","context_prompt":"","redact_pii":false,"channel_prompt":"chan","parent_chat_id":"parent-9"}}
+{"func":"sanitize","out":null,"out":null,"case":"s3","pin":{"version":2,"context_key":"k","context_prompt":"p","redact_pii":true}}
+{"func":"sanitize","out":null,"out":null,"case":"s4","pin":{"version":1,"context_key":"","context_prompt":"p","redact_pii":true}}
+{"func":"sanitize","out":null,"out":null,"case":"s5","pin":{"version":1,"context_key":"k","context_prompt":null,"redact_pii":true}}
+{"func":"sanitize","out":null,"out":null,"case":"s6","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":1}}
+{"func":"sanitize","out":null,"out":null,"case":"s7","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":42}}
+{"func":"sanitize","out":null,"out":null,"case":"s8","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"parent_chat_id":false}}
+{"func":"sanitize","out":null,"out":null,"case":"s9","pin":null}
+{"func":"sanitize","out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":false,"channel_prompt":null,"parent_chat_id":null},"out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":false,"channel_prompt":null,"parent_chat_id":null},"case":"s10","pin":{"version":true,"context_key":"k","context_prompt":"p","redact_pii":false}}
+{"func":"sanitize","out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"out":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":null,"parent_chat_id":null},"case":"s11","pin":{"version":1,"context_key":"k","context_prompt":"p","redact_pii":true,"channel_prompt":null,"parent_chat_id":null}}
+{"func":"get_pin","out":{"version":1,"context_key":"k"},"out":{"version":1,"context_key":"k"},"case":"g1","entry":{"session_id":"s1","prompt_pin":{"version":1,"context_key":"k"}},"expected":"s1"}
+{"func":"get_pin","out":null,"out":null,"case":"g2","entry":{"session_id":"s1","prompt_pin":{"version":1,"context_key":"k"}},"expected":"s2"}
+{"func":"get_pin","out":null,"out":null,"case":"g3","entry":{"session_id":"s1","prompt_pin":{}},"expected":null}
+{"func":"get_pin","out":null,"out":null,"case":"g4","entry":null,"expected":null}
+{"func":"get_pin","out":{"a":1},"out":{"a":1},"case":"g5","entry":{"session_id":"s1","prompt_pin":{"a":1}},"expected":null}

@@ -1,15 +1,15 @@
-{"func":"w5_progress_88711f_verbose_output","out":true,"env":{"HERMES_VERBOSE":"1"}}
-{"func":"w5_progress_88711f_verbose_output","out":true,"env":{"HERMES_VERBOSE":"  YES  "}}
-{"func":"w5_progress_88711f_verbose_output","out":false,"env":{"HERMES_VERBOSE":"off"}}
-{"func":"w5_progress_88711f_verbose_output","out":false,"env":{"CI":"","GITHUB_ACTIONS":""}}
-{"func":"w5_progress_88711f_verbose_output","out":true,"env":{"CI":"0","GITHUB_ACTIONS":"TRUE"}}
-{"func":"w5_progress_88711f_verbose_output","out":false,"env":{"HERMES_VERBOSE":"maybe","CI":""}}
-{"func":"w5_progress_88711f_verbose_output","out":false,"env":{"HERMES_VERBOSE":"No"}}
-{"func":"w5_progress_88711f_ansi_strip","out":"hello","line":"hello   "}
-{"func":"w5_progress_88711f_ansi_strip","out":"red text","line":"\u001b[31mred\u001b[0m text"}
-{"func":"w5_progress_88711f_ansi_strip","out":"a b","line":"a\u001b[?25l b  "}
-{"func":"w5_progress_88711f_ansi_strip","out":"no escapes here","line":"no escapes here"}
-{"func":"w5_progress_88711f_normalize_lines","out":{"lines":["a","b"],"partial":""},"partial":"","text":"a\nb\n"}
-{"func":"w5_progress_88711f_normalize_lines","out":{"lines":["prex","y"],"partial":"z"},"partial":"pre","text":"x\r\ny\rz"}
-{"func":"w5_progress_88711f_normalize_lines","out":{"lines":[],"partial":""},"partial":"","text":""}
-{"func":"w5_progress_88711f_normalize_lines","out":{"lines":[],"partial":"only"},"partial":"","text":"only"}
+{"func":"w5_progress_88711f_verbose_output","out":true,"out":true,"env":{"HERMES_VERBOSE":"1"}}
+{"func":"w5_progress_88711f_verbose_output","out":true,"out":true,"env":{"HERMES_VERBOSE":"  YES  "}}
+{"func":"w5_progress_88711f_verbose_output","out":false,"out":false,"env":{"HERMES_VERBOSE":"off"}}
+{"func":"w5_progress_88711f_verbose_output","out":false,"out":false,"env":{"CI":"","GITHUB_ACTIONS":""}}
+{"func":"w5_progress_88711f_verbose_output","out":true,"out":true,"env":{"CI":"0","GITHUB_ACTIONS":"TRUE"}}
+{"func":"w5_progress_88711f_verbose_output","out":false,"out":false,"env":{"HERMES_VERBOSE":"maybe","CI":""}}
+{"func":"w5_progress_88711f_verbose_output","out":false,"out":false,"env":{"HERMES_VERBOSE":"No"}}
+{"func":"w5_progress_88711f_ansi_strip","out":"hello","out":"hello","line":"hello   "}
+{"func":"w5_progress_88711f_ansi_strip","out":"red text","out":"red text","line":"\u001b[31mred\u001b[0m text"}
+{"func":"w5_progress_88711f_ansi_strip","out":"a b","out":"a b","line":"a\u001b[?25l b  "}
+{"func":"w5_progress_88711f_ansi_strip","out":"no escapes here","out":"no escapes here","line":"no escapes here"}
+{"func":"w5_progress_88711f_normalize_lines","out":{"lines":["a","b"],"partial":""},"out":{"lines":["a","b"],"partial":""},"partial":"","text":"a\nb\n"}
+{"func":"w5_progress_88711f_normalize_lines","out":{"lines":["prex","y"],"partial":"z"},"out":{"lines":["prex","y"],"partial":"z"},"partial":"pre","text":"x\r\ny\rz"}
+{"func":"w5_progress_88711f_normalize_lines","out":{"lines":[],"partial":""},"out":{"lines":[],"partial":""},"partial":"","text":""}
+{"func":"w5_progress_88711f_normalize_lines","out":{"lines":[],"partial":"only"},"out":{"lines":[],"partial":"only"},"partial":"","text":"only"}

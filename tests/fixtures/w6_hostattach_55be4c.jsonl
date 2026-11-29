@@ -1,15 +1,15 @@
-{"func":"served","out":["default"],"identity":{}}
-{"func":"served","out":["work"],"identity":{"profile":"work"}}
-{"func":"served","out":["default","work"],"identity":{"served_profiles":["default","work"]}}
-{"func":"served","out":["alice","bob"],"identity":{"served_profiles":[{"profile_id":"alice"},{"home":"/home/u/.hermes/profiles/bob"}]}}
-{"func":"served","out":["default"],"identity":{"served_profiles":[]}}
-{"func":"served","out":["default"],"identity":{"served_profiles":[{"home":"/"}]}}
-{"func":"served","out":["x"],"identity":{"served_profiles":[{"profile_id":"x","home":""}]}}
-{"func":"served","out":["default"],"identity":{"profile":""}}
-{"func":"serves","out":true,"served_known":true,"profiles":["Default","WORK"],"profile":"work"}
-{"func":"serves","out":true,"served_known":true,"profiles":["WORK"],"profile":" work "}
-{"func":"serves","out":false,"served_known":false,"profiles":["work"],"profile":"work"}
-{"func":"serves","out":false,"served_known":true,"profiles":[],"profile":"default"}
-{"func":"serves","out":true,"served_known":true,"profiles":["default"],"profile":""}
-{"func":"rescan_msg","out":"The host gateway still serves profile 'work'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","profile":"work"}
-{"func":"rescan_msg","out":"The host gateway still serves profile 'default'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","profile":"default"}
+{"func":"served","out":["default"],"out":["default"],"identity":{}}
+{"func":"served","out":["work"],"out":["work"],"identity":{"profile":"work"}}
+{"func":"served","out":["default","work"],"out":["default","work"],"identity":{"served_profiles":["default","work"]}}
+{"func":"served","out":["alice","bob"],"out":["alice","bob"],"identity":{"served_profiles":[{"profile_id":"alice"},{"home":"/home/u/.hermes/profiles/bob"}]}}
+{"func":"served","out":["default"],"out":["default"],"identity":{"served_profiles":[]}}
+{"func":"served","out":["default"],"out":["default"],"identity":{"served_profiles":[{"home":"/"}]}}
+{"func":"served","out":["x"],"out":["x"],"identity":{"served_profiles":[{"profile_id":"x","home":""}]}}
+{"func":"served","out":["default"],"out":["default"],"identity":{"profile":""}}
+{"func":"serves","out":true,"out":true,"served_known":true,"profiles":["Default","WORK"],"profile":"work"}
+{"func":"serves","out":true,"out":true,"served_known":true,"profiles":["WORK"],"profile":" work "}
+{"func":"serves","out":false,"out":false,"served_known":false,"profiles":["work"],"profile":"work"}
+{"func":"serves","out":false,"out":false,"served_known":true,"profiles":[],"profile":"default"}
+{"func":"serves","out":true,"out":true,"served_known":true,"profiles":["default"],"profile":""}
+{"func":"rescan_msg","out":"The host gateway still serves profile 'work'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","out":"The host gateway still serves profile 'work'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","profile":"work"}
+{"func":"rescan_msg","out":"The host gateway still serves profile 'default'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","out":"The host gateway still serves profile 'default'; gateway.standalone is not live yet. Wait for the host gateway to rescan (<=30s), or send the rescan-profiles control verb to the host gateway before starting this profile's gateway.","profile":"default"}
