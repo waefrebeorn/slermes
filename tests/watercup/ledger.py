@@ -278,7 +278,15 @@ def run_area(area: str, write: bool) -> dict:
                     rec["env"] = "sandbox"
                     grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
-    tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
+    # Several oracles print their summary to stderr, so a stdout-only tail reduced a green to "<no output>" and hid
+    # what was actually graded.
+    _both = ((grade.stdout or b"") + (grade.stderr or b"")).decode("utf-8", "replace").strip()
+    _lines = _both.splitlines() or ["<no output>"]
+    # Prefer the summary line. Live modules can raise from an atexit callback AFTER the oracle has graded
+    # (tui_gateway/server.py references an undefined _flush_sessions_before_exit), and that noise was becoming the
+    # reported reason for a perfectly good green.
+    _summ = [l for l in _lines if re.search(r"\d+\s+cases", l)]
+    tail = (_summ or _lines)[-1]
     # Graders print the DIVERGENCE to stderr and only a count to stdout. Reading stdout alone reduced every red to
     # "1 mismatches" and hid which case differed -- the stderr line is the whole diagnosis (it is how
     # delegation_pins turned out to be a harness shim returning "" where Python's fake returns "1").
@@ -286,7 +294,10 @@ def run_area(area: str, write: bool) -> dict:
     # "0 cases, 0 mismatches" is rc=0 and is NOT parity: it certifies nothing. Two areas
     # (context_flow, shared_metrics_contract) reported exactly that on an empty run, and a fixture seeded for them would
     # have turned a gate that measures nothing into a green row. Zero graded cases is a broken measuring device.
-    _m = re.search(r"(\d+)\s+cases", grade.stdout.decode("utf-8", "replace"))
+    # Parse BOTH streams: several oracles print their summary to STDERR, and reading stdout alone reported five good
+    # areas (w5_ws, w34_computehos, w32_methodscon_p1/p2, w6_server) as "graded no cases" when they graded 28, 40+.
+    _streams = ((grade.stdout or b"") + (grade.stderr or b"")).decode("utf-8", "replace")
+    _m = re.search(r"(\d+)\s+cases", _streams)
     _cases = int(_m.group(1)) if _m else None
     rec["cases"] = _cases or 0
     if grade.returncode == 0 and (_cases == 0 or _cases is None):
