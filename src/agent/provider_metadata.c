@@ -1769,6 +1769,10 @@ static int pm_stamped_replay_tokens(const json_t *msg) {
     return 0;
 }
 
+/* Public wrapper over the static helper so the Anthropic accounting chain (signed_thinking_replay_tokens)
+ * shares ONE definition of "provider-reported reasoning size" instead of growing a second copy. */
+int stamped_reasoning_tokens(const json_t *msg) { return pm_stamped_replay_tokens(msg); }
+
 static int pm_replay_tokens(const json_t *msg) {
     if (!msg || msg->type != JSON_OBJECT) return 0;
     const char *type = json_get_str(msg, "type", NULL);

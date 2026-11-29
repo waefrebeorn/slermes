@@ -1103,6 +1103,17 @@ static int amc_replays_prior(const char *route, const char *model) {
 
 extern char *antr_sanitize_tool_id(const char *tool_id);   /* anthropic_adapter_ports.c */
 json_t *antr_extract_preserved_thinking_blocks(const json_t *m);   /* defined below */
+extern int stamped_reasoning_tokens(const json_t *msg);             /* provider_metadata.c */
+
+/* PoP: antr_signed_thinking_replay_tokens @ agent/replayed_reasoning.py:signed_thinking_replay_tokens
+ *
+ * Billed input cost of a SIGNED thinking carrier on a kept-thinking route: the provider-reported count when
+ * stamped (the server re-expands the FULL thinking from the signature), else the readable text's estimate --
+ * which is the summary, or 0 for a redacted_thinking block whose payload is opaque. */
+int antr_signed_thinking_replay_tokens(const json_t *msg, int readable_tokens) {
+    int stamped = stamped_reasoning_tokens(msg);
+    return stamped > 0 ? stamped : readable_tokens;
+}
 
 /* The per-type sanitizers (amc_replay_text / _thinking / _redacted / _tool_use / _image) and
  * amc_parse_tool_args already exist above; these are the two remaining pieces of the replay path plus the
