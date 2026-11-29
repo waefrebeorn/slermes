@@ -1313,6 +1313,9 @@ UNTRACEABLE_FNS = frozenset({
     # backup. Imported in-process they never return and the shard dies silently.
     "_codex_device_code_login", "dingtalk_qr_auth", "create_pre_update_backup",
     "_cmd_update_impl", "_tool_override_allowed",
+    # "main" is an ENTRY POINT, never a pure function: tracing it runs the program. cli.py:main printed the
+    # CLI's own config warnings into the cup stream and produced NO VERDICT, which the summary then dropped.
+    "main",
 })
 
 # Whole MODULES that are never traced: hermes_cli/update_cmd.py is the
@@ -1759,25 +1762,30 @@ def _run_each_isolated(selected, args):
             out = (r.stdout or "") + (r.stderr or "")
         except _sp.TimeoutExpired:
             print("-- %s --\n  TIMEOUT after %ss (gate blocked)" % (name, args.timeout))
-            verdicts["CRASH"] += 1
+            verdicts["CRASH"] = verdicts.get("CRASH", 0) + 1
             continue
         print("-- %s --" % name)
         for line in out.splitlines():
-            if ("  ->" in line or "ERROR:" in line or "MISMATCH" in line
+            if ("  ->" in line or "ERROR:" in line or "untraceable" in line or "MISMATCH" in line
                     or "NON-DISCRIMINATING" in line or "TIMEOUT" in line):
                 print(line)
         if "cups MATCH LIVE Python" in out:
             green += 1; verdicts["GREEN"] += 1
+        elif "untraceable" in out:
+            # An author-declared exclusion (entry points, interactive flows) is a decision, not a failure.
+            # Counting it as OTHER made it invisible; counting it as a mismatch would be wrong. It is its own
+            # honest bucket, and it is reported so the exclusion stays visible.
+            verdicts["NON_DISCRIMINATING"] = verdicts.get("NON_DISCRIMINATING", 0) + 1
         elif "NON-DISCRIMINATING" in out:
             verdicts["NON-DISCRIMINATING"] += 1
         elif "BUILD FAIL" in out:
-            verdicts["BUILD"] += 1
+            verdicts["BUILD"] = verdicts.get("BUILD", 0) + 1
         elif "MISMATCH" in out:
-            verdicts["MISMATCH"] += 1
+            verdicts["MISMATCH"] = verdicts.get("MISMATCH", 0) + 1
         elif "CRASH" in out or "exit" in out:
-            verdicts["CRASH"] += 1
+            verdicts["CRASH"] = verdicts.get("CRASH", 0) + 1
         else:
-            verdicts["OTHER"] += 1
+            verdicts["OTHER"] = verdicts.get("OTHER", 0) + 1
             print("  NO VERDICT: runner printed no recognisable status for %s" % name)
             for line in out.splitlines()[-6:]:
                 if line.strip():
