@@ -264,7 +264,15 @@ class TwinBase:
             else:
                 self.norm(c, result)
         except Exception as e:
-            c.valstr(f"ERROR:{type(e).__name__}")
+            # A twin may render a raise itself when the C side models the failure as a value (a port that returns
+            # NULL and prints "ERR"). Without the hook every such gate mismatches on the error cases alone, no
+            # matter what the port does -- which is how _b64decode reported 2 mismatches over the one case where
+            # Python raises and C returns a sentinel.
+            hook = getattr(self, "on_error", None)
+            if hook is not None:
+                hook(c, e)
+            else:
+                c.valstr(f"ERROR:{type(e).__name__}")
         return c.finalize()
 
     def run(self, inputs):

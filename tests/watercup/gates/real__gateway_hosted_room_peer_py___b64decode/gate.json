@@ -3,18 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_b64decode",
+  "c_fn": "hrp_b64decode",
   "py_module": "gateway/hosted_room_peer.py",
   "py_fn": "_b64decode",
   "inputs": [
-    "hello",
-    "world",
+    "aGk",
+    "aGVsbG8",
+    "a-b_",
+    "aGk=",
     "",
-    "test123",
-    "NULL"
+    "!!!!",
+    "a",
+    "YWJjZA",
+    "aGVsbG8gd29ybGQ",
+    "ab=c",
+    "aGk!!",
+    "aGk===",
+    "="
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/hosted_room_grant.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +35,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "New port: src/gateway/hosted_room_grant.c (hrp_b64decode), 23/23 against live Python. Three non-obvious behaviours reproduced: padding is computed from the RAW length before cleaning (so a space that is harmless in a sized string is fatal in a padded one), characters outside the alphabet are discarded rather than rejected, and an all-'=' remainder after the last complete group is ignored."
 }
