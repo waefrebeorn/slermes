@@ -103,8 +103,8 @@ static char *smc_build_dims(const char *const *keys, const char *const *vals, in
 
 /* ── shared metric identifier normalizer ────────────────────────── */
 
-/* PoP: smc_metric_identifier @ hermes_cli/observability/shared_metrics_contract.py:_metric_identifier */
-char *smc_metric_identifier(const char *value, int max_length) {
+/* PoP: smce_metric_identifier @ hermes_cli/observability/shared_metrics_contract.py:_metric_identifier */
+char *smce_metric_identifier(const char *value, int max_length) {
     if (!value) return strdup("unknown");
     if ((int)strlen(value) > max_length) return strdup("unknown");
     char *norm = smc_dup_lower_strip(value);
@@ -119,8 +119,8 @@ char *smc_metric_identifier(const char *value, int max_length) {
 
 /* ── non-negative number ────────────────────────────────────────── */
 
-/* PoP: smc_non_negative_number @ hermes_cli/observability/shared_metrics_contract.py:_non_negative_number */
-double smc_non_negative_number(const json_t *value) {
+/* PoP: smce_non_negative_number @ hermes_cli/observability/shared_metrics_contract.py:_non_negative_number */
+double smce_non_negative_number(const json_t *value) {
     if (!value || value->type == JSON_BOOL || value->type != JSON_NUMBER) return NAN;
     double num = value->num_val;
     return (isfinite(num) && num >= 0) ? num : NAN;
@@ -154,17 +154,17 @@ bool smc_event_metadata_is_valid(const json_t *event) {
 static void smc_model_call_fields(const json_t *data, char **out_model, char **out_provider) {
     const json_t *rm = json_obj_get(data, "response_model");
     const char *rmv = (rm && rm->type == JSON_STRING) ? rm->str_val : NULL;
-    char *model = smc_metric_identifier(rmv, SMC_MODEL_IDENTIFIER_MAX_LENGTH);
+    char *model = smce_metric_identifier(rmv, SMC_MODEL_IDENTIFIER_MAX_LENGTH);
     if (strcmp(model, "unknown") == 0) {
         const json_t *m = json_obj_get(data, "model");
         const char *mv = (m && m->type == JSON_STRING) ? m->str_val : NULL;
         free(model);
-        model = smc_metric_identifier(mv, SMC_MODEL_IDENTIFIER_MAX_LENGTH);
+        model = smce_metric_identifier(mv, SMC_MODEL_IDENTIFIER_MAX_LENGTH);
     }
     const json_t *p = json_obj_get(data, "provider");
     const char *pv = (p && p->type == JSON_STRING) ? p->str_val : NULL;
     *out_model = model;
-    *out_provider = smc_metric_identifier(pv, SMC_PROVIDER_IDENTIFIER_MAX_LENGTH);
+    *out_provider = smce_metric_identifier(pv, SMC_PROVIDER_IDENTIFIER_MAX_LENGTH);
 }
 
 /* ── _auxiliary_model_call_dimensions (relay runtime envelope) ──── */
@@ -440,7 +440,7 @@ char *smc_skill_counter(const char *event_json) {
             if (smc_str_in(action, acts)) {
                 free(result);
                 static const char *keys[] = {"action", "provenance"};
-                const char *vals[] = {action, smc_skill_provenance(smc_json_str(data, "provenance"))};
+                const char *vals[] = {action, smce_skill_provenance(smc_json_str(data, "provenance"))};
                 result = smc_build_dims(keys, vals, 2);
             }
         } else if (strcmp(name, SMC_SKILL_LOAD_MARK) == 0 && data &&
@@ -451,7 +451,7 @@ char *smc_skill_counter(const char *event_json) {
             result = smc_build_dims(
                 (const char *[]){"post_patch_state","provenance","reuse_state","use_count_bucket"},
                 (const char *[]){smc_json_str(data,"post_patch_state"),
-                                 smc_skill_provenance(smc_json_str(data,"provenance")),
+                                 smce_skill_provenance(smc_json_str(data,"provenance")),
                                  smc_json_str(data,"reuse_state"),
                                  smc_json_str(data,"use_count_bucket")}, 4);
         }
@@ -490,8 +490,8 @@ char *smc_client_active_counter(const char *event_json) {
 
 /* ── skill provenance / tool categories / outcomes ─────────────── */
 
-/* PoP: smc_skill_provenance @ hermes_cli/observability/shared_metrics_contract.py:skill_provenance */
-const char *smc_skill_provenance(const char *value) {
+/* PoP: smce_skill_provenance @ hermes_cli/observability/shared_metrics_contract.py:skill_provenance */
+const char *smce_skill_provenance(const char *value) {
     static const char *prov[] = {"agent_created","external","installed","local","unknown",NULL};
     char *norm = smc_dup_lower_strip(value);
     if (!norm) return "unknown";
@@ -535,8 +535,8 @@ const char *smc_tool_category_str(const char *toolset) {
     return "other";
 }
 
-/* PoP: smc_tool_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_outcome */
-const char *smc_tool_outcome(const char *status) {
+/* PoP: smce_tool_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_outcome */
+const char *smce_tool_outcome(const char *status) {
     char *s = smc_dup_lower_strip(status);
     if (!s) return "unknown";
     const char *ret;
@@ -569,11 +569,11 @@ const char *smc_tool_approval_outcome(const char *choice) {
 
 /* ── tool terminal fields / latency / retry ────────────────────── */
 
-/* PoP: smc_tool_latency_bucket @ hermes_cli/observability/shared_metrics_contract.py:tool_latency_bucket */
-const char *smc_tool_latency_bucket(const json_t *value, const json_t *fallback) {
-    double ms = smc_non_negative_number(value);
+/* PoP: smce_tool_latency_bucket @ hermes_cli/observability/shared_metrics_contract.py:tool_latency_bucket */
+const char *smce_tool_latency_bucket(const json_t *value, const json_t *fallback) {
+    double ms = smce_non_negative_number(value);
     if (isnan(ms)) {
-        ms = smc_non_negative_number(fallback);
+        ms = smce_non_negative_number(fallback);
         if (isnan(ms)) return "unknown";
     }
     if (ms < 100) return "lt_100ms";
@@ -587,12 +587,12 @@ const char *smc_tool_latency_bucket(const json_t *value, const json_t *fallback)
     return "gte_30s";
 }
 
-/* PoP: smc_tool_retry_bucket @ hermes_cli/observability/shared_metrics_contract.py:tool_retry_bucket */
-const char *smc_tool_retry_bucket(const json_t *value) {
+/* PoP: smce_tool_retry_bucket @ hermes_cli/observability/shared_metrics_contract.py:tool_retry_bucket */
+const char *smce_tool_retry_bucket(const json_t *value) {
     if (!value || value->type == JSON_BOOL || value->type != JSON_NUMBER) return "unknown";
     double d = value->num_val;
     if (d != (double)(long long)d || d < 0) return "unknown";
-    return smc_count_bucket((int)d);
+    return smce_count_bucket((int)d);
 }
 
 /* PoP: smc_tool_terminal_fields_json @ hermes_cli/observability/shared_metrics_contract.py:tool_terminal_fields */
@@ -603,11 +603,11 @@ char *smc_tool_terminal_fields_json(const json_t *data, const char *category,
     static const char *approvals[] = {"approved","denied","not_required","timed_out","unknown",NULL};
     const char *ao = approval_outcome ? approval_outcome : "not_required";
     const char *ao_clean = smc_str_in(ao, approvals) ? ao : "unknown";
-    const char *latency = smc_tool_latency_bucket(
+    const char *latency = smce_tool_latency_bucket(
         json_obj_get(data, "duration_ms"), fallback_duration_ms);
     const json_t *st = json_obj_get(data, "status");
-    const char *outcome = smc_tool_outcome((st && st->type == JSON_STRING) ? st->str_val : "");
-    const char *rb = smc_tool_retry_bucket(json_obj_get(data, "retry_count"));
+    const char *outcome = smce_tool_outcome((st && st->type == JSON_STRING) ? st->str_val : "");
+    const char *rb = smce_tool_retry_bucket(json_obj_get(data, "retry_count"));
 
     static const char *tcats[] = {
         "browser","code_execution","communication","computer_use","delegation","file",
@@ -636,8 +636,8 @@ char *smc_tool_terminal_fields_json(const json_t *data, const char *category,
 
 /* ── client resource taxonomies ─────────────────────────────────── */
 
-/* PoP: smc_client_os_family @ hermes_cli/observability/shared_metrics_contract.py:client_os_family */
-const char *smc_client_os_family(const char *value) {
+/* PoP: smce_client_os_family @ hermes_cli/observability/shared_metrics_contract.py:client_os_family */
+const char *smce_client_os_family(const char *value) {
     char *s = smc_dup_lower_strip(value);
     if (!s) return "unknown";
     const char *ret = "unknown";
@@ -648,8 +648,8 @@ const char *smc_client_os_family(const char *value) {
     return ret;
 }
 
-/* PoP: smc_client_architecture @ hermes_cli/observability/shared_metrics_contract.py:client_architecture */
-const char *smc_client_architecture(const char *value) {
+/* PoP: smce_client_architecture @ hermes_cli/observability/shared_metrics_contract.py:client_architecture */
+const char *smce_client_architecture(const char *value) {
     char *s = smc_dup_lower_strip(value);
     if (!s) return "unknown";
     for (char *p = s; *p; p++) if (*p == '-') *p = '_';
@@ -663,8 +663,8 @@ const char *smc_client_architecture(const char *value) {
     return ret;
 }
 
-/* PoP: smc_client_install_method @ hermes_cli/observability/shared_metrics_contract.py:client_install_method */
-const char *smc_client_install_method(const char *value) {
+/* PoP: smce_client_install_method @ hermes_cli/observability/shared_metrics_contract.py:client_install_method */
+const char *smce_client_install_method(const char *value) {
     char *s = smc_dup_lower_strip(value);
     if (!s || !*s) { if (s) free(s); return "unknown"; }
     /* Python: _allowlisted("nixos" if normalized == "nix" else normalized,
@@ -681,8 +681,8 @@ const char *smc_client_install_method(const char *value) {
     return ret;
 }
 
-/* PoP: smc_client_resource @ hermes_cli/observability/shared_metrics_contract.py:client_resource */
-char *smc_client_resource(const char *hermes_version, const char *os_name,
+/* PoP: smce_client_resource @ hermes_cli/observability/shared_metrics_contract.py:client_resource */
+char *smce_client_resource(const char *hermes_version, const char *os_name,
                           const char *architecture, const char *install_method) {
     char hv[80];
     if (!hermes_version) { strcpy(hv, ""); }
@@ -697,16 +697,16 @@ char *smc_client_resource(const char *hermes_version, const char *os_name,
     }
     static const char *keys[] = {"architecture","hermes_version","install_method","os_family"};
     const char *vals[] = {
-        smc_client_architecture(architecture),
+        smce_client_architecture(architecture),
         hv,
-        smc_client_install_method(install_method),
-        smc_client_os_family(os_name)
+        smce_client_install_method(install_method),
+        smce_client_os_family(os_name)
     };
     return smc_build_dims(keys, vals, 4);
 }
 
-/* PoP: smc_client_resource_is_valid @ hermes_cli/observability/shared_metrics_contract.py:client_resource_is_valid */
-bool smc_client_resource_is_valid(const char *resource_json) {
+/* PoP: smce_client_resource_is_valid @ hermes_cli/observability/shared_metrics_contract.py:client_resource_is_valid */
+bool smce_client_resource_is_valid(const char *resource_json) {
     if (!resource_json) return false;
     json_t *r = json_parse(resource_json, NULL);
     if (!r || r->type != JSON_OBJECT) { if (r) json_free(r); return false; }

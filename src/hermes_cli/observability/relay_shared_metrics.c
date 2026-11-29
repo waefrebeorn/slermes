@@ -35,14 +35,27 @@
  * global header predates the bounded-taxonomy helpers; declare the exact
  * signatures actually defined so this TU type-checks. */
 extern const char *smc_tool_category_str(const char *toolset);
-extern const char *smc_tool_outcome(const char *status);
+extern const char *smce_tool_outcome(const char *status);
 extern const char *smc_tool_approval_outcome(const char *choice);
-extern double smc_non_negative_number(const json_t *value);
+/* Bucket helpers come from the legacy shared_metrics_contract.c under the smce_ prefix (see that header for why). */
+extern const char *smce_duration_bucket(int duration_ms);
+extern const char *smce_count_bucket(int count);
+/* Local. The shared name smc_non_negative_number has TWO other signatures in this tree -- (int, long long, double,
+ * double*) in port_shared_metrics_contract.c and a legacy one in shared_metrics_contract.c -- so calling it from here
+ * through a third declaration linked against a function with a different ABI and read garbage for `ms`. */
+static double rsm_non_negative_number(const json_t *value) {
+    if (!value) return 0.0;
+    double d = 0.0;
+    if (value->type == JSON_NUMBER) d = value->num_val;
+    else if (value->type == JSON_STRING && value->str_val) d = strtod(value->str_val, NULL);
+    else if (value->type == JSON_BOOL) d = value->bool_val ? 1.0 : 0.0;
+    return d > 0.0 ? d : 0.0;
+}
 extern char *smc_skill_lifecycle_fields(const char *action_val,
                                         const char *provenance_val);
 extern char *smc_skill_load_fields(bool reused, bool reuse_after_patch,
                                     int use_count, const char *provenance_val);
-extern const char *smc_metric_identifier(const char *value, int max_length);
+extern const char *smce_metric_identifier(const char *value, int max_length);
 
 #define RSM_SUBSCRIBER_NAME "hermes.shared_metrics"
 #define RSM_SCHEMA_KEY "schema_version"
@@ -582,7 +595,7 @@ static rsm_toolcall_t *rsm_open_tool_call(rsm_task_t *task, const json_t *event)
     return tc;
 }
 
-/* latency bucket inline (smc_tool_latency_bucket needs a json_t*; derive ms). */
+/* latency bucket inline (smce_tool_latency_bucket needs a json_t*; derive ms). */
 static const char *rsm_latency_bucket(double ms) {
     if (ms < 0) return "unknown";
     if (ms < 100) return "lt_100ms";
@@ -601,12 +614,12 @@ static void rsm_finish_tool_call(rsm_task_t *task, rsm_toolcall_t *tc,
                                  const json_t *event) {
     (void)task;
     if (!tc) return;
-    double ms = smc_non_negative_number(json_obj_get(event, "duration_ms"));
+    double ms = rsm_non_negative_number(json_obj_get(event, "duration_ms"));
     if (isnan(ms)) {
         ms = ((double)time(NULL) * 1e9 - tc->started_ns) / 1e6;
         if (ms < 0) ms = 0;
     }
-    const char *outcome = smc_tool_outcome(
+    const char *outcome = smce_tool_outcome(
         rsm_f(event, "status")[0] ? rsm_f(event, "status") : NULL);
     const char *latency = rsm_latency_bucket(ms);
     (void)outcome; (void)latency;
@@ -952,10 +965,10 @@ static bool rsm_finish_task(rsm_session_t *session, const char *task_id,
             outcome = "failed"; end_reason = "failed"; termination = "none";
         }
     }
-    const char *db = smc_duration_bucket(duration_ms);
-    const char *mcb = smc_count_bucket(model_call_count);
-    const char *tcb = smc_count_bucket(tool_call_count);
-    const char *rcb = smc_count_bucket(retry_count);
+    const char *db = smce_duration_bucket(duration_ms);
+    const char *mcb = smce_count_bucket(model_call_count);
+    const char *tcb = smce_count_bucket(tool_call_count);
+    const char *rcb = smce_count_bucket(retry_count);
     /* Export the bounded terminal payload (the relay scope pop is the
      * transport; the C port records the payload on the session state). */
     (void)db; (void)mcb; (void)tcb; (void)rcb; (void)outcome; (void)end_reason; (void)termination;

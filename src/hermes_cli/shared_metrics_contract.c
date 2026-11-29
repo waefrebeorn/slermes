@@ -19,6 +19,12 @@
 #include <string.h>
 #include <ctype.h>
 
+/* Defined further down this file but called above their definitions. Before the smce_ rename these resolved against
+ * include/port_shared_metrics_contract.h, which declared the same names for the PORT's incompatible signatures -- that
+ * is what made the two objects collide at link time. Declare the local ones here. */
+const char *smce_duration_bucket(int duration_ms);
+const char *smce_count_bucket(int count);
+
 /* ═══════════════════════════════════════════════════════════════════
  * PoP: smc_execution_surfaces @
  *   hermes_cli/observability/shared_metrics_contract.py:EXECUTION_SURFACES
@@ -444,10 +450,10 @@ char *smc_task_terminal_fields(const char *entrypoint_val,
 {
     const char *surface = smc_execution_surface(platform_val);
     const char *ep = smc_task_entrypoint(entrypoint_val, surface, false, false);
-    const char *dur_bucket = smc_duration_bucket(duration_ms);
-    const char *mc_bucket = smc_count_bucket(model_call_count);
-    const char *tc_bucket = smc_count_bucket(tool_call_count);
-    const char *rc_bucket = smc_count_bucket(retry_count);
+    const char *dur_bucket = smce_duration_bucket(duration_ms);
+    const char *mc_bucket = smce_count_bucket(model_call_count);
+    const char *tc_bucket = smce_count_bucket(tool_call_count);
+    const char *rc_bucket = smce_count_bucket(retry_count);
 
     /* Default outcome/end_reason/termination — caller should override */
     const char *outcome = "unknown";
@@ -558,10 +564,10 @@ build_result:
     }
 }
 
-/* PoP: smc_duration_bucket @
+/* PoP: smce_duration_bucket @
  *   hermes_cli/observability/shared_metrics_contract.py:duration_bucket
-/* PoP: smc_duration_bucket @ hermes_cli/observability/shared_metrics_contract.py:duration_bucket */
-const char *smc_duration_bucket(int duration_ms)
+/* PoP: smce_duration_bucket @ hermes_cli/observability/shared_metrics_contract.py:duration_bucket */
+const char *smce_duration_bucket(int duration_ms)
 {
     int value = duration_ms > 0 ? duration_ms : 0;
     if (value < 1000)
@@ -577,10 +583,10 @@ const char *smc_duration_bucket(int duration_ms)
     return "gte_10m";
 }
 
-/* PoP: smc_count_bucket @
+/* PoP: smce_count_bucket @
  *   hermes_cli/observability/shared_metrics_contract.py:count_bucket
-/* PoP: smc_count_bucket @ hermes_cli/observability/shared_metrics_contract.py:count_bucket */
-const char *smc_count_bucket(int count)
+/* PoP: smce_count_bucket @ hermes_cli/observability/shared_metrics_contract.py:count_bucket */
+const char *smce_count_bucket(int count)
 {
     int value = count > 0 ? count : 0;
     if (value <= 2) {
@@ -854,7 +860,7 @@ char *smc_skill_lifecycle_fields(const char *action_val, const char *provenance_
         if (action) free(action);
         return NULL;
     }
-    const char *prov = smc_skill_provenance(provenance_val);
+    const char *prov = smce_skill_provenance(provenance_val);
     int needed = snprintf(NULL, 0,
         "{\"action\":\"%s\",\"provenance\":\"%s\"}", action, prov);
     char *result = malloc((size_t)needed + 1);
@@ -874,8 +880,8 @@ char *smc_skill_load_fields(bool reused, bool reuse_after_patch,
     const char *post_patch = "not_applicable";
     if (reused) post_patch = reuse_after_patch ? "reused_after_patch" : "no_new_patch";
     const char *reuse_state = reused ? "reused" : "first_use";
-    const char *use_bucket = smc_count_bucket(use_count);
-    const char *prov = smc_skill_provenance(provenance_val);
+    const char *use_bucket = smce_count_bucket(use_count);
+    const char *prov = smce_skill_provenance(provenance_val);
     int needed = snprintf(NULL, 0,
         "{\"post_patch_state\":\"%s\",\"provenance\":\"%s\","
         "\"reuse_state\":\"%s\",\"use_count_bucket\":\"%s\"}",

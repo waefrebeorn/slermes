@@ -129,52 +129,52 @@ int main(void) {
     free(cab);
 
     /* scalar helpers */
-    CHECK(strcmp(smc_skill_provenance("External "), "external") == 0, "skill_provenance normal");
-    CHECK(strcmp(smc_skill_provenance("weird"), "unknown") == 0, "skill_provenance unknown");
+    CHECK(strcmp(smce_skill_provenance("External "), "external") == 0, "skill_provenance normal");
+    CHECK(strcmp(smce_skill_provenance("weird"), "unknown") == 0, "skill_provenance unknown");
     CHECK(strcmp(smc_tool_category("MCP-Something"), "mcp") == 0, "tool_category mcp prefix");
     CHECK(strcmp(smc_tool_category("x_search"), "web") == 0, "tool_category web alias");
     CHECK(strcmp(smc_tool_category("browser"), "browser") == 0, "tool_category known");
-    CHECK(strcmp(smc_tool_outcome("OK"), "success") == 0, "tool_outcome ok->success");
-    CHECK(strcmp(smc_tool_outcome("error"), "failed") == 0, "tool_outcome error->failed");
+    CHECK(strcmp(smce_tool_outcome("OK"), "success") == 0, "tool_outcome ok->success");
+    CHECK(strcmp(smce_tool_outcome("error"), "failed") == 0, "tool_outcome error->failed");
     CHECK(strcmp(smc_tool_approval_outcome("approve"), "approved") == 0, "tool_approval_outcome");
-    CHECK(strcmp(smc_client_os_family("Darwin"), "macos") == 0, "client_os_family darwin");
-    CHECK(strcmp(smc_client_architecture("x86_64"), "x86_64") == 0, "client_architecture x86_64");
-    CHECK(strcmp(smc_client_install_method("pip"), "pip") == 0, "client_install_method pip");
-    CHECK(strcmp(smc_client_install_method("nix"), "unknown") == 0, "client_install_method nix->unknown");
+    CHECK(strcmp(smce_client_os_family("Darwin"), "macos") == 0, "client_os_family darwin");
+    CHECK(strcmp(smce_client_architecture("x86_64"), "x86_64") == 0, "client_architecture x86_64");
+    CHECK(strcmp(smce_client_install_method("pip"), "pip") == 0, "client_install_method pip");
+    CHECK(strcmp(smce_client_install_method("nix"), "unknown") == 0, "client_install_method nix->unknown");
 
     json_t *nb = json_number(42);
-    CHECK(smc_non_negative_number(nb) == 42.0, "non_negative_number int");
+    CHECK(smce_non_negative_number(nb) == 42.0, "non_negative_number int");
     free(nb);
     json_t *nb2 = json_number(-5);
-    CHECK(isnan(smc_non_negative_number(nb2)), "non_negative_number rejects negative");
+    CHECK(isnan(smce_non_negative_number(nb2)), "non_negative_number rejects negative");
     free(nb2);
 
-    char *mi = smc_metric_identifier("GPT-4o", 256);
+    char *mi = smce_metric_identifier("GPT-4o", 256);
     CHECK(strcmp(mi, "gpt-4o") == 0, "metric_identifier normalizes case");
     free(mi);
-    char *mi2 = smc_metric_identifier("bad space", 256);
+    char *mi2 = smce_metric_identifier("bad space", 256);
     CHECK(strcmp(mi2, "unknown") == 0, "metric_identifier rejects space");
     free(mi2);
-    char *mi3 = smc_metric_identifier("waytoolongidentifierthatexceedsthelimit", 10);
+    char *mi3 = smce_metric_identifier("waytoolongidentifierthatexceedsthelimit", 10);
     CHECK(strcmp(mi3, "unknown") == 0, "metric_identifier rejects >maxlen");
     free(mi3);
 
     /* client_resource + is_valid */
-    char *cr = smc_client_resource("0.1.6", "Linux", "x86_64", "pip");
+    char *cr = smce_client_resource("0.1.6", "Linux", "x86_64", "pip");
     CHECK(strstr(cr, "\"os_family\":\"linux\"") != NULL, "client_resource os_family");
-    CHECK(smc_client_resource_is_valid(cr), "client_resource_is_valid passes");
+    CHECK(smce_client_resource_is_valid(cr), "client_resource_is_valid passes");
     free(cr);
-    CHECK(!smc_client_resource_is_valid("{\"a\":1}"), "client_resource_is_valid rejects");
+    CHECK(!smce_client_resource_is_valid("{\"a\":1}"), "client_resource_is_valid rejects");
 
     /* tool latency / retry buckets */
     json_t *d = json_number(150);
-    CHECK(strcmp(smc_tool_latency_bucket(d, NULL), "100ms_to_250ms") == 0, "tool_latency_bucket");
+    CHECK(strcmp(smce_tool_latency_bucket(d, NULL), "100ms_to_250ms") == 0, "tool_latency_bucket");
     free(d);
     json_t *r = json_number(3);
-    CHECK(strcmp(smc_tool_retry_bucket(r), "3_to_5") == 0, "tool_retry_bucket");
+    CHECK(strcmp(smce_tool_retry_bucket(r), "3_to_5") == 0, "tool_retry_bucket");
     free(r);
     json_t *rb = json_bool(1);
-    CHECK(strcmp(smc_tool_retry_bucket(rb), "unknown") == 0, "tool_retry_bucket rejects bool");
+    CHECK(strcmp(smce_tool_retry_bucket(rb), "unknown") == 0, "tool_retry_bucket rejects bool");
     free(rb);
 
     /* task_counter rejects missing fields */

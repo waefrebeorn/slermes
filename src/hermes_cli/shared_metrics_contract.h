@@ -229,19 +229,28 @@ char *smc_skill_counter(const char *event_json);
 char *smc_client_active_counter(const char *event_json);
 
 /* PoP: _non_negative_number @ hermes_cli/observability/shared_metrics_contract.py:_non_negative_number */
-double smc_non_negative_number(const json_t *value);
+double smce_non_negative_number(const json_t *value);
+
+/* Legacy bucket/classifier API. Renamed from smc_* because include/port_shared_metrics_contract.h declares the SAME
+ * names with INCOMPATIBLE signatures for the port (e.g. smc_tool_outcome(json_t*) vs smc_tool_outcome(const char*)),
+ * so any link pulling both objects in died with "multiple definition" or, worse, resolved a call through the wrong
+ * ABI. Two names, two ABIs: smc_* is the port, smce_* is this legacy module. */
+const char *smce_duration_bucket(int duration_ms);
+const char *smce_count_bucket(int count);
+const char *smce_client_os_family(const char *value);
+const char *smce_client_architecture(const char *value);
 
 /* PoP: _metric_identifier @ hermes_cli/observability/shared_metrics_contract.py:_metric_identifier
  * Caller frees the returned string. */
-char *smc_metric_identifier(const char *value, int max_length);
+char *smce_metric_identifier(const char *value, int max_length);
 
 /* PoP: skill_provenance @ hermes_cli/observability/shared_metrics_contract.py:skill_provenance */
-const char *smc_skill_provenance(const char *value);
+const char *smce_skill_provenance(const char *value);
 
 /* PoP: tool_category @ hermes_cli/observability/shared_metrics_contract.py:tool_category */
 const char *smc_tool_category(const char *toolset);
 /* PoP: tool_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_outcome */
-const char *smc_tool_outcome(const char *status);
+const char *smce_tool_outcome(const char *status);
 /* PoP: tool_approval_outcome @ hermes_cli/observability/shared_metrics_contract.py:tool_approval_outcome */
 const char *smc_tool_approval_outcome(const char *choice);
 
@@ -261,12 +270,12 @@ const char *smc_client_os_family(const char *value);
 /* PoP: client_architecture @ hermes_cli/observability/shared_metrics_contract.py:client_architecture */
 const char *smc_client_architecture(const char *value);
 /* PoP: client_install_method @ hermes_cli/observability/shared_metrics_contract.py:client_install_method */
-const char *smc_client_install_method(const char *value);
+const char *smce_client_install_method(const char *value);
 /* PoP: client_resource @ hermes_cli/observability/shared_metrics_contract.py:client_resource */
-char *smc_client_resource(const char *hermes_version, const char *os_name,
+char *smce_client_resource(const char *hermes_version, const char *os_name,
                           const char *architecture, const char *install_method);
 /* PoP: client_resource_is_valid @ hermes_cli/observability/shared_metrics_contract.py:client_resource_is_valid */
-bool smc_client_resource_is_valid(const char *resource_json);
+bool smce_client_resource_is_valid(const char *resource_json);
 
 /* PoP: skill_lifecycle_fields @ hermes_cli/observability/shared_metrics_contract.py:skill_lifecycle_fields */
 /* PoP: skill_load_fields @ hermes_cli/observability/shared_metrics_contract.py:skill_load_fields */

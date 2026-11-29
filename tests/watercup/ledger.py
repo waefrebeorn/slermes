@@ -283,6 +283,16 @@ def run_area(area: str, write: bool) -> dict:
     # "1 mismatches" and hid which case differed -- the stderr line is the whole diagnosis (it is how
     # delegation_pins turned out to be a harness shim returning "" where Python's fake returns "1").
     err = [l for l in grade.stderr.decode("utf-8", "replace").splitlines() if "MISMATCH" in l]
+    # "0 cases, 0 mismatches" is rc=0 and is NOT parity: it certifies nothing. Two areas
+    # (context_flow, shared_metrics_contract) reported exactly that on an empty run, and a fixture seeded for them would
+    # have turned a gate that measures nothing into a green row. Zero graded cases is a broken measuring device.
+    _m = re.search(r"(\d+)\s+cases", grade.stdout.decode("utf-8", "replace"))
+    _cases = int(_m.group(1)) if _m else None
+    rec["cases"] = _cases or 0
+    if grade.returncode == 0 and (_cases == 0 or _cases is None):
+        rec["verdict"] = "BUILD_FAIL"
+        rec["reason"] = f"oracle graded no cases ({tail[:90]})"
+        return rec
     if grade.returncode == 0:
         rec["verdict"], rec["reason"] = "MEASURED_MATCH", tail[:120]
     else:
