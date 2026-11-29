@@ -1768,7 +1768,10 @@ def _run_each_isolated(selected, args):
     """
     import subprocess as _sp
     green = 0
-    verdicts = {"GREEN": 0, "MISMATCH": 0, "NON-DISCRIMINATING": 0, "BUILD": 0, "CRASH": 0, "OTHER": 0}
+    # One spelling only: this dict used to be initialised with a HYPHENATED "NON-DISCRIMINATING" while the
+    # branches incremented the underscore key, so every gate counted under the hyphen spelling vanished from the
+    # summary -- 28 gates that were correctly classified in the log were invisible in the total.
+    verdicts = {"GREEN": 0, "MISMATCH": 0, "NON_DISCRIMINATING": 0, "BUILD": 0, "CRASH": 0, "OTHER": 0}
     for name in selected:
         cmd = [sys.executable, os.path.abspath(__file__), name]
         try:
@@ -1792,7 +1795,7 @@ def _run_each_isolated(selected, args):
             # honest bucket, and it is reported so the exclusion stays visible.
             verdicts["NON_DISCRIMINATING"] = verdicts.get("NON_DISCRIMINATING", 0) + 1
         elif "NON-DISCRIMINATING" in out:
-            verdicts["NON-DISCRIMINATING"] += 1
+            verdicts["NON_DISCRIMINATING"] += 1
         elif "BUILD FAIL" in out:
             verdicts["BUILD"] = verdicts.get("BUILD", 0) + 1
         elif "MISMATCH" in out:
@@ -1808,6 +1811,11 @@ def _run_each_isolated(selected, args):
     if verdicts["OTHER"]:
         print("  (%d gate(s) produced no verdict -- see the | lines above)" % verdicts["OTHER"])
     _v = verdicts
+    # A bucket total that disagrees with the gate count is a reporting bug; say so instead of printing a
+    # plausible-looking summary line.
+    _tot = sum(_v.values())
+    if _tot != len(selected):
+        print("  ACCOUNTING MISMATCH: %d gate(s) selected but %d counted -- %r" % (len(selected), _tot, _v))
     print("\n%d gate(s): %d green, %d mismatch, %d non-discriminating, %d build fail, %d crash/timeout, "
           "%d NO VERDICT"
           % (len(selected), _v.get("GREEN",0), _v.get("MISMATCH",0), _v.get("NON_DISCRIMINATING",0),
