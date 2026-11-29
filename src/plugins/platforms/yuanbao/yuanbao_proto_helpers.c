@@ -853,6 +853,7 @@ void yuanbao_proto_dbg(const char *label, const unsigned char *data, size_t len)
     if (!YUANBAO_PROTO_DEBUG_MODE) return;
     size_t n = len < 64 ? len : 64;
     char hex[64 * 3 + 1];
+    hex[0] = '\0'; /* len == 0 leaves the loop body unexecuted, and the buffer is printed with %s */
     char *p = hex;
     for (size_t i = 0; i < n; i++) {
         p += sprintf(p, "%s%02x", (i ? " " : ""), data[i]);

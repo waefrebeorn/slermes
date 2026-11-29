@@ -244,6 +244,7 @@ void cmd_skills(const char *args, agent_state_t *state) {
     const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     char skills_dir[512];
+    skills_dir[0] = '\0'; /* no SLERMES_HOME and no HOME leaves this printed uninitialised */
     if (home) snprintf(skills_dir, sizeof(skills_dir), "%s/.slermes/skills", home);
     printf("Skills directory: %s\n", skills_dir);
 

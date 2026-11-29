@@ -694,6 +694,7 @@ void cmd_doctor(const char *args, agent_state_t *state) {
     if (state->hermes_home[0]) {
         snprintf(home_dir, sizeof(home_dir), "%s", state->hermes_home);
     } else {
+        home_dir[0] = '\0'; /* falls through to the printf uninitialised when neither the state nor HOME has a path */
         const char *uh = getenv("HOME");
         if (uh) {
             snprintf(home_dir, sizeof(home_dir), "%s/.slermes", uh);
