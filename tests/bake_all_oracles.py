@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Bake EVERY flow-oracle fixture from its C harness, then grade the oracle against it.
+
+THE HOLE THIS CLOSES. Measured 2026-11-28: 2,369 fixtures under tests/fixtures, of which 2,323 carry NO `out`
+field, while 2,456 of the 2,515 `oracle_*.py` scripts compare against exactly that field. So the great majority of
+the differential-oracle tier cannot pass -- it reports one mismatch per case before any code runs (measured:
+oracle_agent_init_flow 179/179, oracle_model_metadata_flow 177/177). Every one of the 2,369 fixtures DOES have a
+matching `tests/t_port_<name>.c` harness, which is what produces `out`.
+
+tests/bake_flow_fixtures.py proved the join on two flows; this generalises it:
+
+    discover fixtures ∩ harnesses
+    build  harness + libjson (+ auto-stubs for genuinely foreign symbols)
+    bake   run the harness over the fixture's {func,in} lines -> {func,in,out}
+    grade  run the oracle over the baked bytes and report its exit code
+
+USAGE
+    python tests/bake_all_oracles.py --limit 12          # prove it on a batch, write nothing
+    python tests/bake_all_oracles.py --only acp_modes    # one area
+    python tests/bake_all_oracles.py --write --limit 50  # update fixtures in place
+    python tests/bake_all_oracles.py --write             # the whole tier (long)
+
+A harness that will not build is REPORTED, never skipped silently, and never counted as a pass.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
+TESTS = os.path.join(REPO, "tests")
+FX = os.path.join(TESTS, "fixtures")
+BIN = os.path.join(REPO, ".testbin", "bake_all")
+
+INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "lib/libjson",
+            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "C:/winlibs/extra-inc",
+            "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
+
+# Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
+PROTECTED_PREFIXES = ("regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_")
+
+
+def discover() -> list[str]:
+    fixtures = {f[:-6] for f in os.listdir(FX) if f.endswith(".jsonl")}
+    harnesses = {f[7:-2] for f in os.listdir(TESTS) if f.startswith("t_port_") and f.endswith(".c")}
+    return sorted(fixtures & harnesses)
+
+
+def build(name: str) -> tuple[str | None, str]:
+    """Compile harness + libjson with auto-stubs. Returns (exe, reason-if-failed)."""
+    exe = os.path.join(BIN, name + ".exe")
+    stub = os.path.join(BIN, name + "_stubs.c")
+    harness = os.path.join(TESTS, f"t_port_{name}.c")
+    if not os.path.isfile(harness):
+        return None, "no harness"
+    srcs = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
+    stubs: list[str] = []
+    for _ in range(14):
+        extra = [stub] if stubs else []
+        cmd = [CC] + srcs + extra + INCLUDES + ["-o", exe, "-lws2_32"]
+        res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
+        if res.returncode == 0 and os.path.isfile(exe):
+            return exe, ""
+        cerr = [l for l in res.stderr.splitlines() if re.search(r"\.c:\d+:\d+: error:", l)]
+        if cerr:
+            return None, "compile: " + cerr[0].split("error:")[-1].strip()[:90]
+        missing = sorted(set(re.findall(r"undefined reference to [`']([A-Za-z_][A-Za-z0-9_]*)'", res.stderr)))
+        missing = [m for m in missing if m not in stubs
+                   and not any(m.startswith(p) for p in PROTECTED_PREFIXES)]
+        if not missing:
+            return None, "link: " + (res.stderr.strip().splitlines() or ["?"])[-1][:90]
+        stubs += missing
+        with open(stub, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
+    return None, "stub loop did not converge"
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    write = "--write" in args
+    only = None
+    limit = None
+    for i, a in enumerate(args):
+        if a == "--only" and i + 1 < len(args):
+            only = args[i + 1]
+        if a == "--limit" and i + 1 < len(args):
+            limit = int(args[i + 1])
+
+    os.makedirs(BIN, exist_ok=True)
+    names = discover()
+    if only:
+        names = [n for n in names if n == only or only in n]
+    if limit:
+        names = names[:limit]
+    print(f"bake set: {len(names)} area(s)")
+
+    baked = graded_ok = graded_bad = build_failed = 0
+    failures: list[tuple[str, str]] = []
+    for n in names:
+        fixture = os.path.join(FX, n + ".jsonl")
+        with open(fixture, "rb") as fh:
+            cases = fh.read()
+        exe, why = build(n)
+        if not exe:
+            build_failed += 1
+            failures.append((n, why))
+            continue
+        out = subprocess.run([exe], input=cases, capture_output=True)
+        if out.returncode != 0 or not out.stdout.strip():
+            build_failed += 1
+            failures.append((n, f"harness produced nothing (rc={out.returncode})"))
+            continue
+        if cases.count(b"\n") != out.stdout.count(b"\n"):
+            build_failed += 1
+            failures.append((n, "case count changed: %d -> %d"
+                             % (cases.count(b"\n"), out.stdout.count(b"\n"))))
+            continue
+        baked += 1
+        if write:
+            with open(fixture, "wb") as fh:
+                fh.write(out.stdout)
+        oracle = os.path.join(TESTS, f"oracle_{n}.py")
+        if not os.path.isfile(oracle):
+            failures.append((n, "no oracle"))
+            continue
+        grade = subprocess.run([PYBIN, oracle], input=out.stdout, capture_output=True)
+        tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
+        if grade.returncode == 0:
+            graded_ok += 1
+            print(f"  OK    {n:44s} {tail[:70]}")
+        else:
+            graded_bad += 1
+            failures.append((n, tail[:90]))
+
+    print(f"\nbaked={baked} oracle_ok={graded_ok} oracle_fail={graded_bad} build_failed={build_failed}")
+    if failures:
+        print("did NOT reach a green oracle (reported, not skipped):")
+        for n, why in failures[:40]:
+            print(f"  {n:44s} {why}")
+    return 0 if (graded_bad == 0 and build_failed == 0) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
