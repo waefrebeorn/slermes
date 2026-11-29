@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH: phantom binding. py_module says plugins/platforms/slack/adapter.py, but that module has no is_table_row -- the real definition is gateway/platforms/helpers.py:561, a different subsystem. The C copy in src/plugins/platforms/slack/adapter.c is declared static, so no harness can call it either. Two independent reasons this gate can never measure anything; kept, not deleted, so the provenance error stays visible.",
+  "classification": "DUPLICATE",
+  "relabel_note": "REAL_GAP, corrected twice. First relabel claimed the gate pointed at plugins/platforms/slack/adapter.py -- it does not: py_module is gateway/platforms/helpers.py, which is right, and _is_table_row is defined there at line 561. What is actually missing is an exported C symbol: grep finds only two STATIC lookalikes with different roles -- is_table_row in src/plugins/platforms/slack/adapter.c (private to the slack adapter) and bc_is_table_row_range in src/gateway/platforms/base_chunking.c (a range test inside the chunker). Neither is callable from a harness and neither is this function. So the gap is real and needs a port; my earlier DEAD_PATH note was written before checking the gate's own JSON.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__gateway_platforms_helpers_py__is_table_row"
 }
