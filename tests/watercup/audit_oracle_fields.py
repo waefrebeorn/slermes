@@ -138,7 +138,8 @@ def check(area, max_fields):
     # The harness output often does NOT echo `in` at all -- error_surface emits {"family","case","arg","ret"} -- so the
     # record's own `in` is usually absent and every echoed input looked like a genuine answer field. Take the inputs
     # from the FIXTURE line at the same index, which always carries them.
-    _ins = rec.get("in") if isinstance(rec.get("in"), dict) else {}
+    _has_in = isinstance(rec.get("in"), dict)
+    _ins = rec.get("in") if _has_in else {}
     if not _ins:
         _fix = [l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()]
         if idx < len(_fix):
@@ -175,6 +176,12 @@ def check(area, max_fields):
     elif "ret" in rec or "trace" in rec:
         container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
         prefix = ()
+    elif _has_in and rec:
+        # No out/ret/ok/trace, but the record DOES carry an `in` block, so the remaining keys are the answer:
+        # image_token_cost emits {"in":{},"count":0,"cost100":0}. Without this branch its answer was never corrupted
+        # at all. Records with no `in` at all (auth_error_copy) stay NO_ANSWER -- there is nothing to separate the
+        # input from the answer, and guessing reports false weak oracles.
+        container, prefix = rec, ()
     else:
         return {"area": area, "status": "NO_ANSWER"}
     paths = [p for p, _ in leaves(container)][:max_fields]
