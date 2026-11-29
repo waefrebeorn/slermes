@@ -425,10 +425,36 @@ static json_t *mm_script_result(mm_ctx *ctx, const json_t *script) {
 }
 
 /* args ownership is TRANSFERRED (NULL -> empty object). Result is NEW. */
+/* ── builtin seam providers (REGISTERED, never linked in here) ────────────────────────────────────────
+ *
+ * A seam name with no script in ctx->io means "None" to a harness, and that default is wrong in production
+ * once the collaborator exists as a real C port: the caller then computes nothing. The provider is therefore
+ * REGISTERED at startup instead of referenced from this file:
+ *   - this file keeps ZERO dependency on the Anthropic conversion chain, so the flow harness still builds against
+ *     libjson alone and the 219 baked oracle cases stay byte-identical;
+ *   - the shipping binary registers src/cli/mm_builtin_seams.c, whose provider calls the real port.
+ * A harness that registers nothing behaves exactly as before. */
+static json_t *(*g_builtin_seam)(const char *name, json_t *args) = NULL;
+
+void mm_register_builtin_seam(json_t *(*provider)(const char *name, json_t *args)) {
+    g_builtin_seam = provider;
+}
+
 static json_t *mm_call(mm_ctx *ctx, const char *name, json_t *args) {
     if (!args) args = json_object();
     json_t *ret = NULL;
     json_t *script = ctx->io ? json_obj_get(ctx->io, name) : NULL;
+    if (!script && g_builtin_seam) {
+        json_t *builtin = g_builtin_seam(name, args);
+        if (builtin) {
+            json_t *ev = json_object();
+            json_set(ev, "ev", json_string(name));
+            json_set(ev, "args", args);
+            json_set(ev, "ret", json_copy(builtin));
+            json_append(ctx->trace, ev);
+            return builtin;
+        }
+    }
     const json_t *chosen = script;
     if (script && script->type == JSON_OBJECT) {
         json_t *seq = json_obj_get(script, "$seq");

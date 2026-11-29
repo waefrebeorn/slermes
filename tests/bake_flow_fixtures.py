@@ -48,11 +48,14 @@ INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "
 def build(label: str, harness: str, port_src: str) -> str:
     exe = os.path.join(BIN, f"{label}_bake.exe")
     os.makedirs(BIN, exist_ok=True)
-    srcs = [harness, "lib/libjson/json.c", port_src]
-    paths = [os.path.join(REPO, s) for s in srcs]
+    # COMPILE the harness + libjson only. port_src is NOT compiled here: the harness `#include`s it, so adding
+    # it again defines every symbol twice ("multiple definition of mm_register_builtin_seam"). It is used for the
+    # staleness check, which is the only thing that needs to know the port's mtime.
+    srcs = [harness, "lib/libjson/json.c"]
+    paths = [os.path.join(REPO, s) for s in srcs + [port_src]]
     if os.path.isfile(exe) and os.path.getmtime(exe) > max(os.path.getmtime(f) for f in paths if os.path.isfile(f)):
         return exe
-    res = subprocess.run([CC] + [os.path.join(REPO, s) if not s.startswith("C:") else s for s in srcs]
+    res = subprocess.run([CC] + [os.path.join(REPO, s) for s in srcs]
                          + ["-o", exe] + INCLUDES, cwd=REPO, capture_output=True, text=True)
     if res.returncode != 0 or not os.path.isfile(exe):
         raise SystemExit(f"[{label}] harness build failed:\n{res.stderr[-1500:]}")
