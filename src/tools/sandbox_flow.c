@@ -783,17 +783,19 @@ static json_t *sb_env_process_op(const sb_seams_t *s, const json_t *env, const j
     json_t *scope = sb_require_identity(s, sb_env_sandbox(env), op);
     if (sb_is_raise(scope)) { json_free(name); return scope; }
     json_t *a = json_object();
-    json_set(a, "name", name);
+    /* The args object OWNS what it is given and the seam call frees it, but `name` is still needed for the guard
+     * stream below -- hand over a copy. Poisoned builds returned "\xa5\xa5\xa5\xa5" as ref.name. */
+    json_set(a, "name", json_copy(name));
     json_set(a, "scope", sb_scope_proj(scope));
     json_free(scope);
     char evname[256];
     snprintf(evname, sizeof(evname), "inner.%s", op);
     json_t *r = sb_call(s, evname, a);
-    if (sb_is_raise(r)) return r;
-    if (strcmp(op, "stop_process") == 0) return r;
-    if (sb_is_none(r)) return r;   /* attach: None -> None */
+    if (sb_is_raise(r)) { json_free(name); return r; }
+    if (strcmp(op, "stop_process") == 0) { json_free(name); return r; }
+    if (sb_is_none(r)) { json_free(name); return r; }   /* attach: None -> None */
     json_t *g = sb_env_guard_stream(env, r, name);
-    json_free(r);
+    json_free(r); json_free(name);
     return g;
 }
 /* PoP: sb_env_attach_process @ tools/environments/sandbox_scope.py:attach_process */

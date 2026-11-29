@@ -1221,7 +1221,9 @@ json_t *or2_implicit_chat_session(const json_t *gw, const json_t *request, const
     if (!or2_is_raise(r)) return r;
     const char *kind = or2_raise_class(r);
     if (or2_exc_is_base(kind)) return r;
-    const char *msg = or2_raise_msg(r);
+    /* Own the exception text: it points INTO r, which this handler frees before formatting the 500 body. */
+    char *msg_owned = strdup(or2_raise_msg(r));
+    const char *msg = msg_owned ? msg_owned : "";
     json_t *out = json_array();
     json_append(out, session_id ? json_copy(session_id) : json_null());
     if (or2_is_store_catch(kind)) {
@@ -1254,7 +1256,7 @@ json_t *or2_implicit_chat_session(const json_t *gw, const json_t *request, const
     aset_s(a, "message", m);
     aset_n(a, "status", 500);
     aset_s(a, "err_type", "server_error");
-    free(m);
+    free(m); free(msg_owned);
     json_t *er = or2_call(sp, "error_response", a);
     json_free(a);
     if (or2_is_raise(er)) { json_free(out); return er; }
@@ -1324,7 +1326,9 @@ json_t *or2_run_idempotent(const json_t *gw, const json_t *request, const json_t
     if (!or2_is_raise(r)) return r;
     const char *kind = or2_raise_class(r);
     if (or2_exc_is_base(kind)) return r;
-    const char *msg = or2_raise_msg(r);
+    /* Own the exception text: it points INTO r, which this handler frees before formatting the 500 body. */
+    char *msg_owned = strdup(or2_raise_msg(r));
+    const char *msg = msg_owned ? msg_owned : "";
     if (or2_is_authority_refusal(kind)) {
         json_t *exc = json_object();
         json_set(exc, "kind", json_string(kind));
@@ -1361,7 +1365,7 @@ json_t *or2_run_idempotent(const json_t *gw, const json_t *request, const json_t
     aset_s(a, "message", m);
     aset_n(a, "status", 500);
     aset_s(a, "err_type", "server_error");
-    free(m);
+    free(m); free(msg_owned);
     json_t *er = or2_call(sp, "error_response", a);
     json_free(a);
     OR2_PROP(er);
