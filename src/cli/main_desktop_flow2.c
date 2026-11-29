@@ -3024,8 +3024,16 @@ static void md2_sort_parts_desc(json_t *arr) {
         keys[j] = k;
         paths[j] = v;
     }
+    /* COPY before rewriting: `paths[]` holds pointers INTO the array's own string nodes, and json_array_set
+     * replaces (and frees) those nodes slot by slot. After slot 0 is replaced, any later entry whose pointer was
+     * swapped up from slot 0 reads freed memory -- measured here as ONE bundle becoming "", which then silently
+     * skipped json_set_hdr (it returns early on NULL) and produced a relative "Contents/Info.plist" lookup. */
+    char **copies = malloc(n * sizeof(char *));
+    for (size_t i = 0; i < n; i++) copies[i] = md2_dup(paths[i] ? paths[i] : "");
     for (size_t i = 0; i < n; i++)
-        json_array_set(arr, i, json_string(paths[i]));
+        json_array_set(arr, i, json_string(copies[i] ? copies[i] : ""));
+    for (size_t i = 0; i < n; i++) free(copies[i]);
+    free(copies);
     free(keys);
     free(paths);
 }
