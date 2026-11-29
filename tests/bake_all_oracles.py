@@ -144,8 +144,15 @@ def _gate_json_obj(inc: list[str]) -> str:
     except OSError:
         pass
     # Same flags the gate link used for the .c form: no -O flag, the gate INCLUDES.
-    subprocess.run(list(CC) + ["-c", src, "-o", _JSON_OBJ] + inc, cwd=REPO, capture_output=True, text=True)
-    return _JSON_OBJ if os.path.isfile(_JSON_OBJ) else src
+    # The ledger bakes with --jobs 8, so several workers can land here at once. Compiling straight to _JSON_OBJ let one
+    # worker link an object another was still writing; file_operations_flow graded 1/185 DIVERGENT once and 0 mismatches
+    # on six immediate re-runs. Compile to a per-process name and rename atomically instead.
+    tmp = f"{_JSON_OBJ}.{os.getpid()}.tmp.o"
+    r = subprocess.run(list(CC) + ["-c", src, "-o", tmp] + inc, cwd=REPO, capture_output=True, text=True)
+    if not os.path.isfile(tmp):
+        return src
+    os.replace(tmp, _JSON_OBJ)
+    return _JSON_OBJ
 
 
 def _objcache_load(name: str):
@@ -160,8 +167,11 @@ def _objcache_load(name: str):
 def _objcache_save(name: str, objs: list[str], stubs: list[str]) -> None:
     try:
         os.makedirs(_OBJCACHE, exist_ok=True)
-        with open(os.path.join(_OBJCACHE, name + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+        dst = os.path.join(_OBJCACHE, name + ".json")
+        tmp = f"{dst}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"objs": objs, "stubs": stubs}, fh, indent=1)
+        os.replace(tmp, dst)
     except OSError:
         pass
 
