@@ -179,6 +179,16 @@ static json_t *parse_string(parse_ctx *ctx) {
     return n;
 }
 
+/* CPython's json emits the three non-finite doubles as bare Infinity / -Infinity / NaN (a documented extension of
+ * JSON), and parses them back. %.17g would print "inf"/"nan", which neither CPython nor any JSON reader accepts.
+ * The cast inside the integer test is also undefined for inf, so the non-finite cases are decided first. */
+static void json_double_text(char *buf, size_t cap, double v) {
+    if (isnan(v)) { snprintf(buf, cap, "NaN"); return; }
+    if (isinf(v)) { snprintf(buf, cap, v < 0 ? "-Infinity" : "Infinity"); return; }
+    if (v == (double)(long long)v) snprintf(buf, cap, "%.0f", v);
+    else snprintf(buf, cap, "%.17g", v);
+}
+
 static json_t *parse_number(parse_ctx *ctx) {
     const char *start = ctx->pos;
     if (*ctx->pos == '-') ctx->pos++;
@@ -296,6 +306,31 @@ static json_t *parse_value(parse_ctx *ctx) {
             return n;
         }
         default:
+            /* Python's json.loads accepts Infinity / -Infinity / NaN; strict JSON does not, but the fixtures and
+             * the product both speak CPython's dialect, so the parser has to as well. Without this, 12 cases in
+             * w33_portabilit_b54bb9 failed to parse, the harness skipped them silently, and the area reported
+             * "case count changed: 157 -> 145". */
+            if ((size_t)(ctx->end - ctx->pos) >= 8 && !strncmp(ctx->pos, "Infinity", 8)) {
+                ctx->pos += 8;
+                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                if (!n) return NULL;
+                n->type = JSON_NUMBER; n->num_val = INFINITY;
+                return n;
+            }
+            if ((size_t)(ctx->end - ctx->pos) >= 9 && !strncmp(ctx->pos, "-Infinity", 9)) {
+                ctx->pos += 9;
+                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                if (!n) return NULL;
+                n->type = JSON_NUMBER; n->num_val = -INFINITY;
+                return n;
+            }
+            if ((size_t)(ctx->end - ctx->pos) >= 3 && !strncmp(ctx->pos, "NaN", 3)) {
+                ctx->pos += 3;
+                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                if (!n) return NULL;
+                n->type = JSON_NUMBER; n->num_val = NAN;
+                return n;
+            }
             if (*ctx->pos == '-' || isdigit((unsigned char)*ctx->pos)) return parse_number(ctx);
             set_error(ctx, "Unexpected character '%c'", *ctx->pos);
             return NULL;
@@ -667,10 +702,7 @@ static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
         case JSON_BOOL:  ser_puts(s, n->bool_val ? "true" : "false"); break;
         case JSON_NUMBER: {
             char tmp[64];
-            if (n->num_val == (double)(long long)n->num_val)
-                snprintf(tmp, sizeof(tmp), "%.0f", n->num_val);
-            else
-                snprintf(tmp, sizeof(tmp), "%.17g", n->num_val);
+            json_double_text(tmp, sizeof(tmp), n->num_val);
             ser_puts(s, tmp);
             break;
         }
@@ -761,8 +793,7 @@ static void dmp_escape(dmp_t *d, const char *s, size_t len) {
 
 static void dmp_number(dmp_t *d, double v) {
     char tmp[64];
-    if (v == (double)(long long)v) snprintf(tmp, sizeof(tmp), "%.0f", v);
-    else snprintf(tmp, sizeof(tmp), "%.17g", v);
+    json_double_text(tmp, sizeof(tmp), v);
     dmp_puts(d, tmp);
 }
 

@@ -188,6 +188,21 @@ def run_area(area: str, write: bool) -> dict:
     # "case count changed: 15 -> 14", which reads like fixture corruption. Check the arithmetic instead of guessing.
     try:
         _hsrc = open(os.path.join(TESTS, "t_port_" + area + ".c"), encoding="utf-8", errors="replace").read()
+        # A harness that echoes the case's own "out" key grades the fixture against itself: the computed value is
+        # emitted first, the fixture's recorded value second, and Python's json.loads keeps the last. 1,788 areas had
+        # this shape and could not fail on a real divergence. Refuse to measure such a harness rather than trust it.
+        _flat = False
+        try:
+            _first = next((l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()), "")
+            _fd = json.loads(_first)
+            _flat = isinstance(_fd, dict) and "out" in _fd and "in" not in _fd
+        except (StopIteration, ValueError):
+            _flat = False
+        if _flat and "json_object_size(in)" in _hsrc and '!strcmp(k, "out")' not in _hsrc:
+            rec["verdict"] = "BUILD_FAIL"
+            rec["reason"] = ("harness echoes the case's own \"out\" key: the oracle would compare the fixture to "
+                             "itself (add !strcmp(k, \"out\") to the echo skip)")
+            return rec
         _m = re.search(r"char\s+line\s*\[\s*(\d+)\s*\]", _hsrc)
         if _m:
             _cap = int(_m.group(1))

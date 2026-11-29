@@ -1528,6 +1528,7 @@ static json_t *td_resolve_async_session_key(td_io_t *io, const json_t *in, json_
     char *session_key = td_xfmt("%s", td_str(key) ? td_str(key) : "");
     json_free(key);
     char *cur_ui = td_xfmt("%s", origin_ui);
+    char *source_owned = NULL;   /* owned copy of the session source: td_str(src) points INTO src */
     /* with _quiet(None): source / ui refresh / tui override */
     json_t *sa = td_args();
     td_arg_s(sa, "key", "HERMES_SESSION_SOURCE");
@@ -1535,11 +1536,15 @@ static json_t *td_resolve_async_session_key(td_io_t *io, const json_t *in, json_
     json_t *src = td_call(io, "get_session_env", sa);
     if (td_is_raise(src)) {
         json_t *sw = td_quiet_swallow(io, NULL, src, 0);
-        if (sw) { free(agsid); free(session_key); free(cur_ui); return sw; }
+        if (sw) { free(agsid); free(session_key); free(cur_ui); free(source_owned); return sw; }
         goto done;
     }
     {
-        const char *source = td_str(src);
+        /* Copy before the free: `td_str(src)` is a pointer INTO src, and `source` is compared against "tui" after
+         * the node is gone. Reading freed memory happens to still say "tui" most runs, so the tui branch was taken
+         * by luck and the async session key resolved only sometimes. */
+        source_owned = td_xfmt("%s", td_str(src) ? td_str(src) : "");
+        const char *source = source_owned;
         json_free(src);
         json_t *ua = td_args();
         td_arg_s(ua, "key", "HERMES_UI_SESSION_ID");
@@ -1547,7 +1552,7 @@ static json_t *td_resolve_async_session_key(td_io_t *io, const json_t *in, json_
         json_t *ui = td_call(io, "get_session_env", ua);
         if (td_is_raise(ui)) {
             json_t *sw = td_quiet_swallow(io, NULL, ui, 0);
-            if (sw) { free(agsid); free(session_key); free(cur_ui); return sw; }
+            if (sw) { free(agsid); free(session_key); free(cur_ui); free(source_owned); return sw; }
             goto done;
         }
         const char *uis = td_str(ui);
@@ -1564,7 +1569,7 @@ done:
         json_t *out = json_array();
         json_append(out, json_string(rk));
         json_append(out, json_string(cur_ui));
-        free(agsid); free(session_key); free(cur_ui);
+        free(agsid); free(session_key); free(cur_ui); free(source_owned);
         return out;
     }
 }
