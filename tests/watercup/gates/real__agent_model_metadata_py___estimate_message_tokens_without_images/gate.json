@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_estimate_message_tokens_without_images",
+  "c_fn": "agent_model_metadata_u_estimate_message_tokens_without_images",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_estimate_message_tokens_without_images",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"role\":\"user\",\"content\":\"hello world\"}",
+    "{\"role\":\"assistant\",\"content\":\"ok\",\"reasoning\":\"LONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONGLONG\",\"reasoning_content\":\"RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR\"}",
+    "{\"role\":\"user\",\"content\":{\"_multimodal\":true,\"text_summary\":\"pic\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"x\"}}]}}",
+    "{\"role\":\"tool\",\"content\":\"done\",\"output\":[{\"type\":\"input_image\",\"image_url\":{\"url\":\"y\"}}]}",
+    "{\"role\":\"user\",\"content\":\"x\",\"timestamp\":1234,\"message_uid\":\"u1\",\"display_metadata\":{\"a\":1}}",
+    "{\"role\":\"assistant\",\"content\":\"ok\",\"codex_reasoning_items\":[{\"type\":\"reasoning\",\"encrypted_content\":\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"}]}",
+    "{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"abc\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"x\"}}]}",
+    "{\"role\":\"user\",\"content\":\"\\u4f60\\u597d\\u4e16\\u754c\"}",
+    "42"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___estimate_message_tokens_without_images"
-  ]
+  ],
+  "measured_note": "MEASURED 2026-11-28: all 9 cups MATCH LIVE Python. The C symbol was a TAB-ECHO STUB that parsed a \"msg\\tstate\\ttokens\" argument and printed the third field (its own answer); it now parses the message JSON and computes shadow -> repr -> token count in provider_metadata.c. Fixtures: plain text, reasoning dup, multimodal dict, output parts, persistence fields, codex items, image parts, CJK, and a NON-OBJECT (42). The sibling gate agent_model_metadata_py___estimate_message_tokens_without_images is a declared DUPLICATE and was left alone."
 }

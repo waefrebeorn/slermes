@@ -1,6 +1,10 @@
-"""twin for agent/model_metadata.py:_estimate_message_tokens_without_images (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/model_metadata.py:_estimate_message_tokens_without_images.
 
+The fixture is the message JSON, parsed on both sides. The function returns an int, so both sides cup its
+decimal string (C `snprintf("%d")`, twin `str(int(result))`) -- a VALUE cup, not the C exit status.
+"""
+import json
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
@@ -8,8 +12,11 @@ class _Twin(TwinBase):
     PY_FN = "_estimate_message_tokens_without_images"
     C_FN = "agent_model_metadata_u_estimate_message_tokens_without_images"
 
+    def call(self, inp, args, idx):
+        return self._fn(json.loads(inp))
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(str(int(result)))
 
 
 _t = _Twin()

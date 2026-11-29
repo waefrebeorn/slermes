@@ -1029,16 +1029,22 @@ int agent_model_metadata_u_is_cjk_token_dense_char(const char *arg) {
     return _etr_dense(cps[0]) ? 1 : 0;
 }
 
+extern int estimate_message_tokens_without_images(const json_t *msg);   /* provider_metadata.c */
+
 /* PoP: agent_model_metadata_u_estimate_message_tokens_without_images @ agent/model_metadata.py:_estimate_message_tokens_without_images */
 int agent_model_metadata_u_estimate_message_tokens_without_images(const char *arg) {
-    /* Python: shadow msg w/ images stripped. Arg = "msg_json\tstate\ttokens". */
+    /* REAL PORT. The previous body parsed a "msg_json\\tstate\\ttokens" argument, tested the character after the
+     * tab as a bool and PRINTED THE THIRD FIELD -- it read the answer out of its own input, so the two gates
+     * bound to this symbol reported a constant and could never fail. The argument is the message JSON;
+     * the computation lives in provider_metadata.c next to the shadow/repr helpers it shares with the
+     * message-list estimate. */
     if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *t1 = strchr(arg, '\t');
-    const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-    int state = t1 && t1[1] == '1';
-    if (!state) { printf("0\n"); return 0; }
-    printf("%s\n", t2 ? t2 + 1 : "0");
-    return 0;
+    json_t *msg = json_parse(arg, NULL);
+    if (!msg) { printf("0\n"); return 0; }
+    int n = estimate_message_tokens_without_images(msg);
+    json_free(msg);
+    printf("%d\n", n);
+    return n;
 }
 
 /* PoP: agent_model_metadata_u_tool_name_for_cache @ agent/model_metadata.py:_tool_name_for_cache */

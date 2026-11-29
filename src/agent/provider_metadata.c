@@ -1905,6 +1905,23 @@ static int pm_count_images(const json_t *msg) {
     return n;
 }
 
+/* PoP: estimate_message_tokens_without_images @ agent/model_metadata.py:_estimate_message_tokens_without_images
+ *
+ * Python: estimate_tokens_rough(str(_wire_message_shadow(msg) if isinstance(msg, dict) else msg)).
+ * Public because the u_ wrapper in model_metadata.c calls it: that wrapper used to be a TAB-ECHO STUB that
+ * parsed a "msg_json\tstate\ttokens" argument and printed the tokens field -- it read its own answer out of
+ * the input, so the two gates bound to it could never fail. This is the real computation. */
+int estimate_message_tokens_without_images(const json_t *msg) {
+    if (!msg) return 0;
+    json_t *shadow = pm_wire_shadow(msg);
+    const json_t *target = shadow ? shadow : msg;
+    char *repr = cpy_repr_json(target);
+    int n = 0;
+    if (repr) { n = estimate_tokens_rough_text(repr); free(repr); }
+    if (shadow) json_free(shadow);
+    return n;
+}
+
 int estimate_messages_tokens_rough(const json_t *messages) {
     if (!messages || messages->type != JSON_ARRAY) return 0;
     /* Python (agent/model_metadata.py): estimate_tokens_rough(str(_wire_message_shadow(msg))) per message,
