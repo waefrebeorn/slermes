@@ -1,0 +1,19 @@
+{"fn":"validate_profile_name","in":"main","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"gateway","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"a","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"0abc","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"with_underscore","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"with-dash","rc":0,"err":""}
+{"fn":"validate_profile_name","in":"","rc":-1,"err":"profile name must not be empty"}
+{"fn":"validate_profile_name","in":null,"rc":-1,"err":"profile name must not be empty"}
+{"fn":"validate_profile_name","in":"Uppercase","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got 'Uppercase'"}
+{"fn":"validate_profile_name","in":"-leading-dash","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got '-leading-dash'"}
+{"fn":"validate_profile_name","in":"_leading-underscore","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got '_leading-underscore'"}
+{"fn":"validate_profile_name","in":"has space","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got 'has space'"}
+{"fn":"validate_profile_name","in":"has.dot","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got 'has.dot'"}
+{"fn":"validate_profile_name","in":"has/slash","rc":-1,"err":"profile name must match [a-z0-9][a-z0-9_-]*, got 'has/slash'"}
+{"fn":"_profile_from_service","in":"gateway-main","out":"main"}
+{"fn":"_profile_from_service","in":"gateway-","out":""}
+{"fn":"_profile_from_service","in":"main","out":"main"}
+{"fn":"_profile_from_service","in":"","out":""}
+{"fn":"_profile_from_service","in":null,"out":""}
