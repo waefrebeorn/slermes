@@ -51,15 +51,26 @@ sp.loader.exec_module(live)
 
 def _agent(r):
     a = types.SimpleNamespace()
-    for key in ("session_id", "_current_turn_id", "_current_api_request_id"):
+    # The fixture names these turn_id / api_request_id; the live function reads the agent's PRIVATE attributes.
+    # Reading r.get("_current_turn_id") always found "" and every tool_hook_ids case reported turn_id "" where the
+    # recording (and the port) said "turn-7".
+    for key in ("session_id",):
         setattr(a, key, r.get(key, ""))
+    setattr(a, "_current_turn_id", r.get("turn_id", "") or "")
+    setattr(a, "_current_api_request_id", r.get("api_request_id", "") or "")
     return a
 
 
 def compute(r):
     f = r.get("func")
     if f == "tool_hook_ids":
-        sys.modules["agent.prompt_cache_scope"].conversation_id = lambda a: r.get("conversation_id")
+        # Patch the LIVE module's binding: `from ... import conversation_id` copied the function into this module at
+        # import time, so setting the attribute on the source module left the live name pointing at the original and
+        # every case reported conversation_id None while the port (correctly) returned the recorded value.
+        _conv = lambda a: r.get("conversation_id")
+        if "agent.prompt_cache_scope" in sys.modules:
+            sys.modules["agent.prompt_cache_scope"].conversation_id = _conv
+        live.conversation_id = _conv
         return live.tool_hook_ids(_agent(r), r.get("task_id", ""), r.get("tool_call_id"))
     if f == "is_context_engine_tool":
         a = types.SimpleNamespace(_context_engine_tool_names=r.get("names"))

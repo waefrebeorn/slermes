@@ -53,7 +53,25 @@ int main(void) {
                 json_get_str(in, "key_path", ""), json_obj_get(in, "send_env"),
                 json_obj_get(in, "extra_args"), jbool(in, "multiplex", 0));
         } else if (!strcmp(func, "ensure_ssh_available")) {
-            const char *r = w19_ssh_5f7591_ensure_ssh_available(jbool(in, "ssh_ok", 1), jbool(in, "scp_ok", 1));
+            /* The fixture states which binaries exist as `available: ["ssh","scp"]`, not as two booleans. Reading
+             * ssh_ok/scp_ok left both at their default true, so the function returned NULL for every case while the
+             * oracle expected the refusal message (two cases graded DIVERGENT for that reason alone). */
+            int ssh_ok = 1, scp_ok = 1;
+            {
+                const json_t *av = json_obj_get(in, "available");
+                if (av && av->type == JSON_ARRAY) {
+                    ssh_ok = 0; scp_ok = 0;
+                    for (size_t ai = 0; ai < json_len(av); ai++) {
+                        const json_t *an_node = json_get(av, ai);
+                        const char *an = (an_node && an_node->type == JSON_STRING) ? an_node->str_val : "";
+                        if (!strcmp(an, "ssh")) ssh_ok = 1;
+                        else if (!strcmp(an, "scp")) scp_ok = 1;
+                    }
+                } else if (json_obj_get(in, "ssh_ok") || json_obj_get(in, "scp_ok")) {
+                    ssh_ok = jbool(in, "ssh_ok", 1); scp_ok = jbool(in, "scp_ok", 1);
+                }
+            }
+            const char *r = w19_ssh_5f7591_ensure_ssh_available(ssh_ok, scp_ok);
             out = r ? json_string(r) : json_null();
         } else {
             out = json_string("UNKNOWN_FUNC");
