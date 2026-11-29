@@ -25,7 +25,11 @@ FX = os.path.join(HERE, "..", "fixtures")
 
 
 def balanced(rec: str) -> bool:
-    """True when braces/brackets balance outside string literals."""
+    """True when braces/brackets balance outside string literals.
+NOTE: line splitting uses split("\n"), never splitlines(). Python treats U+2028 LINE SEPARATOR and
+U+2029 PARAGRAPH SEPARATOR as line breaks, so splitlines() cuts a JSON string that contains one of them in
+half and the repair then writes two invalid lines. That is how w25_asyncdeleg_9f3438 lost two cases.
+"""
     depth = 0
     in_str = False
     esc = False
@@ -109,7 +113,7 @@ def main() -> int:
         p = os.path.join(FX, f)
         with open(p, encoding="utf-8", errors="replace") as fh:
             raw = fh.read()
-        lines = raw.splitlines()
+        lines = raw.split("\n")
         bad = 0
         for line in lines:
             if not line.strip():

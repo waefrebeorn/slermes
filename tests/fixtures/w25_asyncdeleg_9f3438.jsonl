@@ -7,8 +7,7 @@
 {"func":"tail_text","out":"abcde","case":"exact-chars","raw":"abcde","chars":5}
 {"func":"tail_text","out":"a\nb\nc","case":"lines-zero","raw":"a\nb\nc","lines":0}
 {"func":"tail_text","out":"a\n\nb\nc","case":"odd-separators","raw":"a\n\u000bb\u001cc"}
-{"func":"tail_text","out":"x\ny","out":"x\ny","case":"line-separator-2028","raw":"x
-y"}
+{"func":"tail_text","out":"x\ny","case":"line-separator-2028","raw":"x y"}
 {"func":"tail_text","out":"p\nq\nr","case":"lone-cr","raw":"p\rq\rr"}
 {"func":"tail_text","out":null,"case":"null-raw","raw":null}
 {"func":"tail_text","out":null,"case":"wrong-type-raw","raw":[]}
