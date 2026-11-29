@@ -2,6 +2,7 @@
  * port_tools_remaining_gaps.c — real PoP ports for remaining tools/ gaps.
  */
 
+#include "registry_error_text.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -913,21 +914,6 @@ int tools_project_resolve(const char *token, char *out, size_t outsz)
     return 0;
 }
 
-/* PoP: registry_bound_error_text @ tools/registry.py:_bound_error_text */
-/* Returns malloc'd bounded error text. Caller frees. */
-char *registry_bound_error_text(const char *text) {
-    if (!text) return strdup("");
-    size_t len = strlen(text);
-    size_t max_chars = 4000;  /* _MAX_TOOL_ERROR_CHARS */
-    if (len <= max_chars) return strdup(text);
-    const char *marker = "...[TRUNCATED]";  /* _TOOL_ERROR_TRUNCATION_MARKER */
-    size_t marker_len = strlen(marker);
-    char *out = (char *)malloc(max_chars + marker_len + 1);
-    memcpy(out, text, max_chars);
-    memcpy(out + max_chars, marker, marker_len);
-    out[max_chars + marker_len] = '\0';
-    return out;
-}
 
 /* PoP: registry_bound_json_error_result @ tools/registry.py:_bound_json_error_result */
 /* Returns malloc'd bounded JSON error result. Caller frees. */

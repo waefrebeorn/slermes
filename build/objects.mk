@@ -1709,7 +1709,7 @@ CUPBOARD_PORT_TOOLS = src/tools/file_operations_gaps.o src/cron/blueprints.o \
  src/tools/terminal.o src/tools/cron_prompt_sanitize.o \
  src/tools/cronjob_tools.o src/tools/mixture_of_agents.o \
  src/plugins/platforms/whatsapp_cloud/checkpoint_manager.o src/tools/voice_mode_pure.o \
- src/tools/tool_config.o src/tools/util_helpers.o src/tools/working_diff.o \
+ src/tools/tool_config.o src/tools/registry_error_text.o src/tools/util_helpers.o src/tools/working_diff.o \
  src/tools/async_delegation_wrappers.o src/tools/path_security.o \
  src/tools/mcp_tool.o src/tools/image_gen.o src/tools/send_message.o \
  src/tools/skills_tool.o src/tools/voice_mode.o \
