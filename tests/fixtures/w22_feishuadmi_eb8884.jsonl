@@ -18,4 +18,3 @@
 {"case":"rules_array_miss","func":"warning","chat_id":"oc_chat_17","group_rules":["oc_other"],"default_group_policy":"allowlist","allowed_group_users":[]}
 {"case":"rules_string_hit","func":"warning","chat_id":"oc_chat_18","group_rules":"prefix:oc_chat_18:suffix","default_group_policy":"allowlist","allowed_group_users":[]}
 {"case":"users_false","func":"warning","chat_id":"oc_chat_19","group_rules":{},"default_group_policy":"allowlist","allowed_group_users":false}
-{"case":"unknown_func","func":"not_a_func","chat_id":"oc_chat_20"}

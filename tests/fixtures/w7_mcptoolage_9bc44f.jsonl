@@ -2,7 +2,7 @@
 {"func":"def_name","out":"","case":"missing name","tool_def":{"type":"function","function":{}}}
 {"func":"def_name","out":"","case":"no function","tool_def":{"type":"function"}}
 {"func":"def_name","out":"","case":"empty object","tool_def":{}}
-{"func":"def_name","out":"","case":"function not dict","tool_def":{"function":"x"}}
+{"func":"def_name","out":{"__raise__":"AttributeError","msg":"'str' object has no attribute 'get'"},"case":"function not dict","tool_def":{"function":"x"}}
 {"func":"def_name","out":"","case":"empty name","tool_def":{"type":"function","function":{"name":""}}}
 {"func":"agent_tool_names","out":["a","b","c"],"case":"mixed","tools":[{"type":"function","function":{"name":"a"}},{"type":"function","function":{"name":""}},{"type":"function","function":{"name":"b"}},{"function":{}},{"type":"function","function":{"name":"c"}}]}
 {"func":"agent_tool_names","out":[],"case":"empty","tools":[]}

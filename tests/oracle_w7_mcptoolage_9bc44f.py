@@ -32,7 +32,18 @@ for line in sys.stdin:
     func = r.get("func")
     try:
         if func == "def_name":
-            py = live._def_name(r.get("tool_def", {}))
+            td = r.get("tool_def", {})
+            exp = r.get("out")
+            if isinstance(exp, dict) and "__raise__" in exp:
+                # The port raises for a truthy non-dict `function` (CPython calls .get on it). Compare the RAISE
+                # instead of letting the generic except swallow the case: that is how this divergence stayed hidden.
+                try:
+                    live._def_name(td)
+                    py = {"__raise__": None, "msg": "no exception raised"}
+                except Exception as exc:  # noqa: BLE001 - the exact type is what we compare
+                    py = {"__raise__": type(exc).__name__, "msg": str(exc)}
+            else:
+                py = live._def_name(td)
         elif func == "agent_tool_names":
             py = live.agent_tool_names(types.SimpleNamespace(tools=r.get("tools", [])))
         elif func == "merge":

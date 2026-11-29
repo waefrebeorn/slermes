@@ -41,7 +41,48 @@ static int is_bridge(const char *name) {
                     !strcmp(name, "tool_call"));
 }
 
+/* Python truthiness: None/False/0/""/[]/{} are falsy, everything else truthy. Needed because
+ * `(tool_def.get("function") or {}).get("name","")` only raises when `function` is TRUTHY and not a dict: a falsy
+ * value falls back to {} and answers "", which is what the port already did for every non-dict. */
+static int py_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    switch (v->type) {
+        case JSON_BOOL:   return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0.0;
+        case JSON_STRING: return (v->str_len ? v->str_len : (v->str_val ? strlen(v->str_val) : 0)) > 0;
+        case JSON_ARRAY:  return json_len(v) > 0;
+        case JSON_OBJECT: return json_len(v) > 0;
+        default:          return 1;
+    }
+}
+
+static const char *py_type_name_of(const json_t *v) {
+    if (!v) return "NoneType";
+    switch (v->type) {
+        case JSON_BOOL:   return "bool";
+        case JSON_NUMBER: return "float";
+        case JSON_STRING: return "str";
+        case JSON_ARRAY:  return "list";
+        case JSON_OBJECT: return "dict";
+        default:          return "NoneType";
+    }
+}
+
 struct json_t *mcptagent_def_name(const struct json_t *tool_def) {
+    /* A TRUTHY non-dict `function` makes CPython call .get on a str/list/int and raise; the port used to answer "".
+     * The gate's case for this ("function not dict") was silently SKIPPED by its oracle, so the divergence was
+     * invisible. Emit the raise in the same shape other gate harnesses use. */
+    if (is_type(tool_def, JSON_OBJECT)) {
+        const json_t *fn = json_obj_get(tool_def, "function");
+        if (fn && py_truthy(fn) && !is_type(fn, JSON_OBJECT)) {
+            json_t *e = json_object();
+            json_set(e, "__raise__", json_string("AttributeError"));
+            char msg[96];
+            snprintf(msg, sizeof msg, "'%s' object has no attribute 'get'", py_type_name_of(fn));
+            json_set(e, "msg", json_string(msg));
+            return e;
+        }
+    }
     return json_string(def_name(tool_def));
 }
 
