@@ -58,7 +58,7 @@ json_t *chronos_verify_nas_fire_token(const char *token, char *reason,
     *p1 = '\0'; *p2 = '\0';
 
     if (!g_verify_hook) {
-        free(work);
+        /* one free: this branch used to call free(work) on both sides of the log call */
         snprintf(reason, reason_sz, "no fire verifier configured");
         hermes_log(LOG_ERROR, "cron.chronos.verify",
                    "fire rejected: no verifier configured");

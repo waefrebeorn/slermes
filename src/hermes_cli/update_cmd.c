@@ -4362,8 +4362,9 @@ char *upd_branch_head_label(const char *cwd) {
     if (!branch) return NULL;
     char *argv_sha[] = { (char*)"git", (char*)"rev-parse", (char*)"--short", (char*)"HEAD", NULL };
     char *sha = upd_git_stdout(argv_sha, cwd);
-    free(branch);
-    if (!sha) return NULL;
+    /* `branch` is still READ below (strcmp(branch, "HEAD")) and freed again at the end: freeing it here was a
+     * use-after-free wrapped in a double free, on the ordinary path where the second git call succeeds. */
+    if (!sha) { free(branch); return NULL; }
     const char *label = (strcmp(branch, "HEAD") == 0) ? "detached" : branch;
     size_t need = strlen(label) + strlen(sha) + 4;
     char *out = malloc(need);

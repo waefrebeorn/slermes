@@ -881,8 +881,7 @@ static json_t *fa2__pop_validated_prompt_state(fa2_ctx_t *ctx, const json_t *arg
         json_append(pa, ident ? json_copy(ident) : json_null());
         json_t *lr = fa2_log(ctx, "logger_debug",
             "[Feishu] %s %s already resolved while validating callback", pa);
-        free(ident_str);
-        if (lr) { json_free(popped); return lr; }
+        if (lr) { json_free(popped); free(ident_str); return lr; }
     }
     free(ident_str);
     return popped;   /* NULL when absent -> None */
