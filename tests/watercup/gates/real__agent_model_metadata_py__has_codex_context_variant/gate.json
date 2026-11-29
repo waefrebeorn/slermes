@@ -7,14 +7,20 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "has_codex_context_variant",
   "inputs": [
-    "hello",
-    "world",
+    "gpt-5.6-sol",
+    "gpt-6-luna",
+    "gpt-5.6-sol-2026-07-09",
+    "gpt-5.6-sol-900k",
+    "gpt-5",
     "",
-    "test123",
-    "NULL"
+    "claude-sonnet-4",
+    "gpt-6-astra"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/image_token_cost.c"
   ],
   "cflags": [
     "-I",

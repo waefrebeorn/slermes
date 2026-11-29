@@ -1104,15 +1104,26 @@ bool is_grok_46_family(const char *model) {
 
 /* Codex "-900k" variant constants (agent/model_metadata.py module scope). */
 #define CODEX_CONTEXT_VARIANT_SUFFIX "-900k"
+/* Derived from agent/model_metadata.py at edit time; the previous table carried only the 5.6
+ * generation and silently returned false for every gpt-6 base, so the picker offered no 900k
+ * variant for them while Python did. */
 static const char *const CODEX_900K_ELIGIBLE_BASES[] = {
+    "gpt-5.4",
+    "gpt-5.6-luna",
     "gpt-5.6-sol",
     "gpt-5.6-terra",
-    "gpt-5.6-luna",
-    "gpt-5.4",                    /* exact; gpt-5.4-mini enforces 272K */
-    "gpt-daybreak-blue-latest",   /* verified Sol alias */
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-sol",
+    "gpt-daybreak-blue-latest",
 };
 static const char *const CODEX_900K_SNAPSHOT_BASES[] = {
-    "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-luna",
+    "gpt-6-sol",
 };
 
 /* Python _bare_codex_slug(): (model or "").strip().lower().rsplit("/",1)[-1] */
