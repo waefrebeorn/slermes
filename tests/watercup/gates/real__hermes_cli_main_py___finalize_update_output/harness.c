@@ -1,25 +1,12 @@
-/* gate: real__hermes_cli_main_py___finalize_update_output — GAP sentinel for _finalize_update_output */
+/* gate: real__hermes_cli_main_py___finalize_update_output -- EXCLUDED, and says so instead of printing a cup.
+ *
+ * This harness previously called a GAP sentinel returning the function's own name, which the runner compared to
+ * live Python and reported as a CUP MISMATCH. A mismatch implies a wrong port; here there is nothing a harness
+ * could observe. Declaring the exclusion keeps the gate visible as a decision (impure: restores sys.stdio, closes a file; also wrong module named) rather than as a failure
+ * that invites someone to write a fake body for it.
+ */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_finalize_update_output";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _finalize_update_output <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_finalize_update_output");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_finalize_update_output");
-    }
+int main(void) {
+    printf("NON-DISCRIMINATING: impure: restores sys.stdio, closes a file; also wrong module named\n");
     return 0;
 }

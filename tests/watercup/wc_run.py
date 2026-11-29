@@ -1308,6 +1308,20 @@ ENTRY_POINT_FNS = frozenset({"main"})
 #       <twin_...DummySelf...> directories in the repo root.
 # Neither can produce a meaningful cup; both only damage. Skip with an
 # honest error verdict instead of executing.
+# (module, function) pairs excluded because the Python function cannot be driven from argv: it takes a live
+# object, reads machine layout, allocates a real pty or file handle, or does not exist at all. Keyed by module so
+# a generic name like "spawn" is not excluded everywhere. Each entry is a decision with a reason.
+EXCLUDED_PAIRS = {
+    ("agent/conversation_compression.py", "_compression_lock_holder"): "live agent; pid/pidns/tid/uuid",
+    ("agent/terminal_env_registry.py", "restore_registration"): "no such function in the tree",
+    ("gateway/run.py", "_get_cached_session_source"): "method reading self._session_sources",
+    ("hermes_cli/active_sessions.py", "_registry_home"): "Path() from get_hermes_home()",
+    ("hermes_cli/win_pty_bridge.py", "spawn"): "classmethod allocating a real pty",
+    ("tools/transcription_tools.py", "transcribe_audio"): "file path + media preprocessing + dispatch",
+    ("tools/xai_http.py", "build_xai_storage_options"): "config file + datetime.now + uuid4",
+    ("hermes_cli/main.py", "_finalize_update_output"): "restores stdio, closes a file",
+}
+
 UNTRACEABLE_FNS = frozenset({
     # Interactive flows: they wait on a human (device-code sign-in, QR approval) or run a whole
     # backup. Imported in-process they never return and the shard dies silently.
@@ -1467,13 +1481,14 @@ def run_cup_gate(gd, g, verbose=False):
     """Trace-cup diff: C cups vs LIVE-twin cups over the shared input walk.
     Returns (fail_count, detail_lines)."""
     if (g.get("py_module") in UNTRACEABLE_MODULES
-            or g.get("py_fn") in UNTRACEABLE_FNS):
-        # Never build, never import this twin: the live fn runs destructive /
-        # long flows (self-update, absolute-path mkdirs). Honest error,
-        # zero execution.
-        return 1, ["  ERROR (untraceable): %s:%s executes destructive live "
-                   "flows — excluded from tracing"
-                   % (g.get("py_module"), g.get("py_fn"))]
+            or g.get("py_fn") in UNTRACEABLE_FNS
+            or (g.get("py_module"), g.get("py_fn")) in EXCLUDED_PAIRS):
+        # Never build, never import this twin: either the live fn runs destructive flows, or it cannot be driven
+        # from argv at all (see EXCLUDED_PAIRS). Honest error, zero execution.
+        _why = EXCLUDED_PAIRS.get((g.get("py_module"), g.get("py_fn")),
+                                 "executes destructive live flows")
+        return 1, ["  ERROR (untraceable): %s:%s — excluded from tracing (%s)"
+                   % (g.get("py_module"), g.get("py_fn"), _why)]
     _nooracle = _no_oracle_verdict(g)
     if _nooracle:
         # Building this harness would print cups that nothing compares against; a

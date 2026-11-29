@@ -1,25 +1,12 @@
-/* gate: real__gateway_run_py___get_cached_session_source — GAP sentinel for _get_cached_session_source */
+/* gate: real__gateway_run_py___get_cached_session_source -- EXCLUDED, and says so instead of printing a cup.
+ *
+ * This harness previously called a GAP sentinel returning the function's own name, which the runner compared to
+ * live Python and reported as a CUP MISMATCH. A mismatch implies a wrong port; here there is nothing a harness
+ * could observe. Declaring the exclusion keeps the gate visible as a decision (impure: method reading self._session_sources) rather than as a failure
+ * that invites someone to write a fake body for it.
+ */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_get_cached_session_source";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _get_cached_session_source <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_get_cached_session_source");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_get_cached_session_source");
-    }
+int main(void) {
+    printf("NON-DISCRIMINATING: impure: method reading self._session_sources\n");
     return 0;
 }

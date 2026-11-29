@@ -1,25 +1,12 @@
-/* gate: real__tools_xai_http_py__build_xai_storage_options — GAP sentinel for build_xai_storage_options */
+/* gate: real__tools_xai_http_py__build_xai_storage_options -- EXCLUDED, and says so instead of printing a cup.
+ *
+ * This harness previously called a GAP sentinel returning the function's own name, which the runner compared to
+ * live Python and reported as a CUP MISMATCH. A mismatch implies a wrong port; here there is nothing a harness
+ * could observe. Declaring the exclusion keeps the gate visible as a decision (impure: config file + datetime.now + uuid4) rather than as a failure
+ * that invites someone to write a fake body for it.
+ */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "build_xai_storage_options";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s build_xai_storage_options <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("build_xai_storage_options");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("build_xai_storage_options");
-    }
+int main(void) {
+    printf("NON-DISCRIMINATING: impure: config file + datetime.now + uuid4\n");
     return 0;
 }
