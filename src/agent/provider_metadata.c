@@ -1834,6 +1834,10 @@ static json_t *pm_wire_shadow(const json_t *msg) {
         json_t *v = msg->c.items[i];
         if (!k) continue;
         if (pm_is_persistence_only(k)) continue;
+        /* _anthropic_content_blocks is an UNPRICED core field (agent.message_metadata._UNPRICED_CORE_FIELDS):
+         * the reference drops it from the shadow and charges its images separately, so keeping it here added
+         * its text to the estimate as well (22 vs 10 on a one-block message). */
+        if (strcmp(k, "_anthropic_content_blocks") == 0) continue;
         if (drop_reasoning && strcmp(k, "reasoning") == 0) continue;
         if (strcmp(k, "api_content") == 0) {
             if (sidecar_wins) json_set(shadow, "content", json_copy(v));
@@ -1863,14 +1867,41 @@ static json_t *pm_wire_shadow(const json_t *msg) {
     }
     return shadow;
 }
-static int pm_count_images(const json_t *msg) {
-    json_t *c = json_obj_get(msg, "content");
-    if (!c || c->type != JSON_ARRAY) return 0;
+/* Count image parts in an array. `any_image_type` = the full _IMAGE_PART_TYPES set
+ * (image / image_url / input_image); otherwise only the literal "image" (the _anthropic_content_blocks set). */
+static int pm_count_image_parts(const json_t *arr, int any_image_type) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
     int n = 0;
-    for (size_t i = 0; i < c->c.count; i++) {
-        json_t *part = c->c.items[i];
-        if (part && part->type == JSON_OBJECT && pm_is_image_type(json_get_str(part, "type", NULL))) n++;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *part = arr->c.items[i];
+        if (!part || part->type != JSON_OBJECT) continue;
+        const char *t = json_get_str(part, "type", NULL);
+        if (!t) continue;
+        if (any_image_type ? pm_is_image_type(t) : (strcmp(t, "image") == 0)) n++;
     }
+    return n;
+}
+
+/* _count_image_tokens counts FOUR carrier shapes; the previous body read only the first, so an image arriving
+ * by any other route cost 0 instead of the per-image price (1500 by default) -- measured 22 vs 1510, 9 vs 1509,
+ * 24 vs 1524, and 1544 vs 4532 when all three extra carriers appeared in one message. Under-counting here is
+ * the direction that lets a session ride the provider ceiling with the preflight staying quiet.
+ *   1. content as an ARRAY of parts
+ *   2. _anthropic_content_blocks (type "image" only)
+ *   3. content as a {_multimodal: true, content: [...]} dict (image / image_url)
+ *   4. output parts (converted Responses function_call_output) */
+static int pm_count_images(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 0;
+    int n = 0;
+    json_t *c = json_obj_get(msg, "content");
+    if (c && c->type == JSON_ARRAY) n += pm_count_image_parts(c, 1);
+    n += pm_count_image_parts(json_obj_get(msg, "_anthropic_content_blocks"), 0);
+    if (c && c->type == JSON_OBJECT) {
+        json_t *mm = json_obj_get(c, "_multimodal");
+        if (mm && mm->type == JSON_BOOL && mm->bool_val)
+            n += pm_count_image_parts(json_obj_get(c, "content"), 1);
+    }
+    n += pm_count_image_parts(json_obj_get(msg, "output"), 1);
     return n;
 }
 

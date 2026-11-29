@@ -82,6 +82,18 @@ CASES = [
     # Compaction checkpoints are excluded from replay pricing entirely.
     [{"role": "assistant", "content": "ok",
       "codex_reasoning_items": [{"type": "compaction", "encrypted_content": "X" * 400}]}],
+    # ── image carriers other than `content` as an array ──────────────────────────────────────────────────
+    # _count_image_tokens charges FOUR carrier shapes. The C read only the first, so an image arriving by any
+    # other route cost 0 instead of the per-image price (a ~1500-token miss each, the exact direction that lets
+    # a session ride the provider ceiling).
+    [{"role": "assistant", "content": "ok",
+      "_anthropic_content_blocks": [{"type": "image"}]}],
+    [{"role": "user", "content": {"_multimodal": True, "text_summary": "pic",
+                                  "content": [{"type": "image_url"}]}}],
+    [{"role": "tool", "content": "done", "output": [{"type": "input_image"}]}],
+    # Two carriers in one message must both be charged, not just the first found.
+    [{"role": "user", "content": [{"type": "image"}],
+      "output": [{"type": "image"}], "_anthropic_content_blocks": [{"type": "image"}]}],
 ]
 
 PY_SCRIPT = r'''
