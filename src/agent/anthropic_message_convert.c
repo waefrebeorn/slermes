@@ -1101,6 +1101,48 @@ static int amc_replays_prior(const char *route, const char *model) {
     return strcmp(route, "native") == 0 && amc_preserves_prior_model(model);
 }
 
+static int amc_issuer_foreign(const json_t *m);   /* defined below; used by the extractor */
+
+/* _THINKING_TYPES membership, with the reference's normalisation: str(x or "").strip().lower().
+ * Carried as its own helper because the comparison is on the NORMALISED form -- a block declared
+ * "  Thinking\n" is a thinking block and one declared "thinking_summary" is not. */
+static int amc_is_thinking_type(const char *t) {
+    if (!t) return 0;
+    char buf[64];
+    size_t j = 0;
+    while (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') t++;
+    while (*t && j + 1 < sizeof buf) buf[j++] = *t++;
+    while (j && (buf[j-1] == ' ' || buf[j-1] == '\t' || buf[j-1] == '\n' || buf[j-1] == '\r')) j--;
+    buf[j] = '\0';
+    for (size_t k = 0; k < j; k++) buf[k] = (char)tolower((unsigned char)buf[k]);
+    return strcmp(buf, "thinking") == 0 || strcmp(buf, "redacted_thinking") == 0;
+}
+
+/* PoP: antr_extract_preserved_thinking_blocks @ agent/anthropic_message_convert.py:_extract_preserved_thinking_blocks
+ *
+ * Deep-copied thinking / redacted_thinking blocks from `reasoning_details` in their ORIGINAL order, and NONE from
+ * a turn a non-Claude Converse model stamped: Claude rejects another family's sealed blobs ("Invalid `data` in
+ * `redacted_thinking` block") and no Anthropic route signed them. Unstamped turns keep theirs.
+ *
+ * Second half of assistant_replay_carrier's precedence: ordered anthropic_content_blocks win when any survives,
+ * otherwise this list is the carrier. Returns a NEW array (possibly empty); caller frees. */
+json_t *antr_extract_preserved_thinking_blocks(const json_t *m) {
+    json_t *out = json_array();
+    if (!out) return NULL;
+    const json_t *details = amc_get(m, "reasoning_details");
+    if (!amc_is_arr(details)) return out;
+    if (amc_issuer_foreign(m)) return out;
+    size_t n = json_len(details);
+    for (size_t i = 0; i < n; i++) {
+        const json_t *d = json_get(details, i);
+        if (!amc_is_obj(d)) continue;
+        const json_t *type = amc_get(d, "type");
+        if (!amc_is_thinking_type(amc_is_str(type) ? type->str_val : "")) continue;
+        json_append(out, json_copy(d));
+    }
+    return out;
+}
+
 /* reasoning_minted_outside_claude: the Converse issuer marker. */
 static int amc_issuer_foreign(const json_t *m) {
     const json_t *details = amc_get(m, "reasoning_details");
