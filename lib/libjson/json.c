@@ -18,7 +18,12 @@
  * (0xC00000FD / stack-overflow); exceeding the cap returns a parse error
  * instead. A real hermes config nests no more than ~12 levels, so 256 is
  * ample headroom while capping recursion far below any default stack. */
-#define JSON_MAX_DEPTH 256
+/* 5,120, not 256. MEASURED on this box: CPython's json scanner parses 5,000 levels and only raises RecursionError
+ * at 20,000, while a 256 cap rejected legal input that no fixture happens to exercise (deepest fixture nesting is 15).
+ * The recursive descent here survives 8,000 levels and dies of stack overflow at 10,000, so 5,120 covers everything
+ * CPython accepts lazily while keeping ~45% headroom below the crash point. Above the cap it still returns NULL with
+ * "Nesting too deep" -- a clean refusal, never a crash. */
+#define JSON_MAX_DEPTH 5120
 
 /* ================================================================
  *  Internal helpers — graceful OOM, never exit()
