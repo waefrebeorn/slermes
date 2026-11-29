@@ -483,6 +483,15 @@ json_t *json_obj_get(const json_t *obj, const char *key) {
 }
 
 const char *json_get_str(const json_t *obj, const char *key, const char *def) {
+    /* An EMPTY key on a STRING node means "this node's own value", not "look up key '' in an object".
+     *
+     * 38 call sites in this tree read a string that way -- `json_get_str(node, "", def)` -- because that is the
+     * natural spelling when the value is already in hand rather than nested. Without this branch it always
+     * returned `def`, since json_obj_get() only searches JSON_OBJECT members: a mention-pattern list collected
+     * ZERO patterns, and message text read this way was always "". An object node with key "" still falls
+     * through to json_obj_get (no object carries that key), so the change cannot alter object lookups. */
+    if (obj && obj->type == JSON_STRING && key && key[0] == '\0')
+        return obj->str_val ? obj->str_val : def;
     json_t *v = json_obj_get(obj, key);
     if (!v || v->type != JSON_STRING) return def;
     return v->str_val;
