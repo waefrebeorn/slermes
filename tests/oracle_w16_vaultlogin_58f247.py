@@ -44,10 +44,15 @@ def expected(rec):
     f = rec.get("func")
     if f == "classify_login":
         c = mod.classify_login_control(mod.LoginControl.from_dict(rec.get("control") or {}))
-        return {"ok": c is not None, "score": c.score if c else 0, "token": c.token if c else None}
+        # Python's ClassifiedLoginControl keeps `.control`, so index is part of the result and downstream selection
+        # depends on it. Comparing only ok/score/token let a port that dropped index pass this gate while
+        # select_checkout silently picked the first match instead of the best one.
+        return {"ok": c is not None, "score": c.score if c else 0, "token": c.token if c else None,
+                "index": c.control.index if c else None}
     if f == "classify_checkout":
         c = mod.classify_checkout_control(mod.LoginControl.from_dict(rec.get("control") or {}))
-        return {"ok": c is not None, "score": c.score if c else 0, "token": c.token if c else None}
+        return {"ok": c is not None, "score": c.score if c else 0, "token": c.token if c else None,
+                "index": c.control.index if c else None}
     ctrls = [mod.LoginControl.from_dict(x) for x in (rec.get("controls") or [])]
     if f == "classify_otp":
         return [_cls(c) for c in mod.classify_otp_controls(ctrls)]

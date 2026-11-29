@@ -200,7 +200,7 @@ static int otp_match(const char *norm) {
     return 0;
 }
 
-json_t *w16_vaultlogin_58f247_classify_login(const json_t *o) {
+static json_t *classify_login_impl(const json_t *o) {
     Control c;
     char *ac, *searchable;
     json_t *res;
@@ -237,7 +237,7 @@ done:
     return res;
 }
 
-json_t *w16_vaultlogin_58f247_classify_checkout(const json_t *o) {
+static json_t *classify_checkout_impl(const json_t *o) {
     Control c;
     char *ac;
     json_t *res = NULL;
@@ -273,6 +273,58 @@ json_t *w16_vaultlogin_58f247_classify_checkout(const json_t *o) {
     return res ? res : class_result(0, 0, NULL);
 }
 
+
+/* select_checkout_fills takes ALREADY-CLASSIFIED controls. This function used to call classify_controls() on its own
+ * argument, so a caller following the documented contract passed objects carrying {token,index,score} and every token
+ * lookup missed -- the port returned an empty fill. Measured as gate w16_vaultlogin_58f247 case select_checkout:
+ * C=[] vs Python=[{"index":2,"token":"cc-exp","value":"03/28"}]. Its sibling select_password had already been fixed
+ * the same way; this one had not. */
+
+/* Python's ClassifiedLoginControl retains `.control`, so `.control.index` is part of every classification result --
+ * ultimately what lets downstream selection order candidates by DOM position. The C result dropped it, so all indices
+ * read as 0 and select_checkout picked the first matching control instead of the highest-scoring/first-in-DOM one.
+ * Measured: gate w16_vaultlogin_58f247 select_checkout returned index 0 where Python returns 2. */
+static json_t *stamp_index(json_t *res, const json_t *src) {
+    if (!res || res->type != JSON_OBJECT || json_obj_get(res, "index")) return res;
+    /* Only a POSITIVE classification has a control to point at: Python returns None for a miss, so index is absent
+     * there. Stamping 0 unconditionally made every negative result claim control 0. */
+    {
+        const json_t *ok = json_obj_get(res, "ok");
+        if (!ok || ok->type != JSON_BOOL || !ok->bool_val) {
+            /* A miss still carries the key, as null: Python returns None, so the dict has index present-and-null.
+             * Omitting the key makes the shapes differ even though both mean "no classification". */
+            json_set(res, "index", json_null());
+            return res;
+        }
+    }
+    const json_t *idx = (src && src->type == JSON_OBJECT) ? json_obj_get(src, "index") : NULL;
+    json_set(res, "index", json_number(idx && idx->type == JSON_NUMBER ? idx->num_val : 0));
+    return res;
+}
+json_t *w16_vaultlogin_58f247_classify_login(const json_t *o) { return stamp_index(classify_login_impl(o), o); }
+json_t *w16_vaultlogin_58f247_classify_checkout(const json_t *o) { return stamp_index(classify_checkout_impl(o), o); }
+
+static Classified *classified_from_json(const json_t *classified, size_t *out_n) {
+    size_t n = (classified && classified->type == JSON_ARRAY) ? json_len(classified) : 0;
+    Classified *list = n ? (Classified *)calloc(n, sizeof(Classified)) : NULL;
+    size_t k = 0;
+    for (size_t i = 0; list && i < n; ++i) {
+        const json_t *c = json_get(classified, i);
+        if (!c || c->type != JSON_OBJECT) continue;
+        const char *tok = json_get_str(c, "token", "");
+        if (!tok || !*tok) continue;
+        Control *ctl = (Control *)calloc(1, sizeof(Control));
+        if (!ctl) continue;
+        ctl->index = read_int(json_obj_get(c, "index"), 0);
+        list[k].c = ctl;
+        list[k].score = (int)read_int(json_obj_get(c, "score"), 0);
+        list[k].token = tok;
+        ++k;
+    }
+    *out_n = k;
+    return list;
+}
+
 static Classified *classify_controls(const json_t *controls, size_t *out_n, int mode) {
     size_t n = (controls && controls->type == JSON_ARRAY) ? controls->c.count : 0;
     Classified *list = n ? (Classified *)calloc(n, sizeof(Classified)) : NULL;
@@ -280,14 +332,6 @@ static Classified *classify_controls(const json_t *controls, size_t *out_n, int 
     for (i = 0; i < n; ++i) {
         Control c;
         control_init(&c, json_get(controls, i));
-        {
-            json_t *el = json_get(controls, i);
-            if (el && el->type == JSON_OBJECT) {
-                for (size_t z = 0; z < el->c.count; ++z)
-                    fprintf(stderr, " %s", el->c.keys && el->c.keys[z] ? el->c.keys[z] : "(null)");
-                fprintf(stderr, "\n");
-            }
-        }
         if (mode == 1) { /* otp */
             char *ac = lower_dup(c.autocomplete);
             char *searchable = normalize(c.name, c.label);
@@ -427,7 +471,7 @@ static const char *last2(const char *s) {
 json_t *w16_vaultlogin_58f247_select_checkout(const json_t *controls, const json_t *secret,
                                               const json_t *field_tokens) {
     size_t n = 0, i;
-    Classified *list = classify_controls(controls, &n, 2);
+    Classified *list = classified_from_json(controls, &n);
     json_t *arr = json_array();
     char **vtoks = NULL; char **vvals = NULL; size_t nv = 0, cap = 0;
     int have_month = 0, have_year = 0;
