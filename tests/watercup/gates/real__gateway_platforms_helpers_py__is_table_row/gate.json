@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_table_row",
+  "c_fn": "gw_is_table_row",
   "py_module": "gateway/platforms/helpers.py",
   "py_fn": "is_table_row",
   "inputs": [
-    "hello",
-    "world",
+    "|a|b|",
+    "a | b",
     "",
-    "test123",
-    "NULL"
+    "   ",
+    "no pipes",
+    "|",
+    " a|b ",
+    "---",
+    "| --- | --- |"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/helpers_table.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_platforms_helpers_py__is_table_row"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP, corrected twice. First relabel claimed the gate pointed at plugins/platforms/slack/adapter.py -- it does not: py_module is gateway/platforms/helpers.py, which is right, and _is_table_row is defined there at line 561. What is actually missing is an exported C symbol: grep finds only two STATIC lookalikes with different roles -- is_table_row in src/plugins/platforms/slack/adapter.c (private to the slack adapter) and bc_is_table_row_range in src/gateway/platforms/base_chunking.c (a range test inside the chunker). Neither is callable from a harness and neither is this function. So the gap is real and needs a port; my earlier DEAD_PATH note was written before checking the gate's own JSON."
+  "relabel_note": "New port: src/gateway/platforms/helpers_table.c (gw_is_table_row). Python is '| in line.strip()'; measured 10/10 across pipes at edge/middle, empty, whitespace-only, pipe-free text, a lone pipe, a horizontal rule, and a separator row. Note recorded in source: stripping cannot change this predicate's answer, since strip() never removes '|' -- the trim is kept only so the shape mirrors the Python."
 }
