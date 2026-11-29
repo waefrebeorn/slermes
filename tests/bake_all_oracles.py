@@ -51,18 +51,61 @@ def discover() -> list[str]:
     return sorted(fixtures & harnesses)
 
 
+_INDEX: dict[str, str] | None = None
+
+
+def symbol_index() -> dict[str, str]:
+    """symbol -> the prebuilt object that DEFINES it, over every .o under src/ and lib/.
+
+    Why this exists: the first version of this baker auto-stubbed every undefined symbol, which silently DELETED the
+    port from the measurement -- `acp_modes_*` was stubbed, json_string(NULL) followed, and the harness died with
+    0xC0000005. That looked exactly like a C defect and was not one. A symbol the repo already ships an object for
+    must be LINKED, never stubbed; only genuinely foreign symbols (http, path, platform probes) may be stubbed.
+    """
+    global _INDEX
+    if _INDEX is not None:
+        return _INDEX
+    cache = os.path.join(BIN, "symindex.json")
+    if os.path.isfile(cache):
+        with open(cache, encoding="utf-8") as fh:
+            _INDEX = json.load(fh)
+        return _INDEX
+    nm = r"C:\winlibs\mingw64\bin\nm.exe"
+    objs: list[str] = []
+    for root in ("src", "lib"):
+        for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
+            objs += [os.path.join(dirpath, f) for f in files if f.endswith(".o")]
+    idx: dict[str, str] = {}
+    for i in range(0, len(objs), 250):
+        res = subprocess.run([nm, "-g", "--defined-only"] + objs[i:i + 250], capture_output=True, text=True)
+        cur = None
+        for line in res.stdout.splitlines():
+            if line.endswith(":") and ".o" in line:
+                cur = line[:-1].strip()
+                continue
+            parts = line.split()
+            if len(parts) >= 3 and parts[1] in ("T", "D", "B", "R", "G", "S", "W", "V"):
+                idx.setdefault(parts[2], cur)
+    os.makedirs(BIN, exist_ok=True)
+    with open(cache, "w", encoding="utf-8") as fh:
+        json.dump(idx, fh, separators=(",", ":"))
+    _INDEX = idx
+    return idx
+
+
 def build(name: str) -> tuple[str | None, str]:
-    """Compile harness + libjson with auto-stubs. Returns (exe, reason-if-failed)."""
+    """Compile the harness, LINKING every symbol a shipped object defines, stubbing only true foreigners."""
     exe = os.path.join(BIN, name + ".exe")
     stub = os.path.join(BIN, name + "_stubs.c")
     harness = os.path.join(TESTS, f"t_port_{name}.c")
     if not os.path.isfile(harness):
         return None, "no harness"
-    srcs = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
+    idx = symbol_index()
+    objs: list[str] = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
     stubs: list[str] = []
-    for _ in range(14):
-        extra = [stub] if stubs else []
-        cmd = [CC] + srcs + extra + INCLUDES + ["-o", exe, "-lws2_32"]
+    for _ in range(40):
+        extra = ([stub] if stubs else []) + objs[2:]
+        cmd = [CC] + objs[:2] + extra + INCLUDES + ["-o", exe, "-lws2_32"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
             return exe, ""
@@ -70,14 +113,25 @@ def build(name: str) -> tuple[str | None, str]:
         if cerr:
             return None, "compile: " + cerr[0].split("error:")[-1].strip()[:90]
         missing = sorted(set(re.findall(r"undefined reference to [`']([A-Za-z_][A-Za-z0-9_]*)'", res.stderr)))
-        missing = [m for m in missing if m not in stubs
-                   and not any(m.startswith(p) for p in PROTECTED_PREFIXES)]
-        if not missing:
+        added = 0
+        for m in missing:
+            obj = idx.get(m)
+            if obj and obj not in objs:
+                objs.append(obj)
+                added += 1
+                if added >= 8:
+                    break
+        if added:
+            continue
+        stubable = [m for m in missing if m not in stubs
+                    and m not in idx
+                    and not any(m.startswith(p) for p in PROTECTED_PREFIXES)]
+        if not stubable:
             return None, "link: " + (res.stderr.strip().splitlines() or ["?"])[-1][:90]
-        stubs += missing
+        stubs += stubable
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
-    return None, "stub loop did not converge"
+    return None, "link rounds did not converge"
 
 
 def main() -> int:
