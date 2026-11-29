@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "port_skills_sync.c"
+#include "skills_sync.c"
 
 static const char *js(const char *s){
   static char b[4][4096]; static int t=0; t=(t+1)&3; char *q=b[t]; *q++='"';

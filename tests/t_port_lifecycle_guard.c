@@ -1,6 +1,6 @@
 /* Oracle harness: cron/lifecycle_guard.contains_gateway_lifecycle_command vs LIVE Python. */
 #include <stdio.h>
-#include "cron/port_lifecycle_guard.h"
+#include "lifecycle_guard.h"
 
 static const char *jstr(const char *s){
     static char b[8][1024]; static int bi=0; int idx=bi; char *q=b[idx]; bi=(bi+1)&7;
