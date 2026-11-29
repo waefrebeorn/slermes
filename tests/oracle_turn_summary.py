@@ -23,6 +23,7 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 SRC = "C:/Users/eman5/hermes-agent/agent/turn_summary.py"
+MAX_SEGMENTS = 6
 
 # module bodies exec together in one unit so inter-dependent defs/classes live.
 def load():
@@ -58,48 +59,91 @@ def main() -> int:
     Collector = ns["TurnSummaryCollector"]
     fmt_summary = ns["format_turn_summary"]
 
+    PATCH = "--- a\n+++ b\n@@ -1 +1,2 @@\n-a\n+b\n+c\n"
+    DIFF = "--- a/x\n+++ b/x\n@@ -1,1 +1,2 @@\n-old\n+new\n+more\n"
+
+    def collector_case():
+        """Mirror t_port_turn_summary.c's collector block exactly, in order."""
+        col = Collector()
+        col.record_tool("write_file")
+        col.record_tool("patch", result={"diff": PATCH})
+        col.record_tool("read_file")
+        col.record_tool("read_file")
+        col.record_tool("terminal")
+        col.record_tool("terminal")
+        col.record_tool("terminal")
+        col.record_tool("_thinking")                   # skipped by the port
+        col.record_tool("unknown_tool")                # counted as "other"
+        col.record_tool("write_file", is_error=True)   # skipped as an error
+        return col
+
+    def many_verbs_case():
+        col = Collector()
+        for t in ("write_file", "read_file", "terminal", "execute_code",
+                  "search_files", "web_search"):
+            col.record_tool(t)
+        return col
+
     total = 0
     mism = 0
+    errs = 0
+
+    def check(label, got, want):
+        nonlocal mism
+        if got != want:
+            mism += 1
+            print(f"MISMATCH {label} C={got!r} PY={want!r}")
+
     for line in sys.stdin.read().splitlines():
         line = line.strip()
         if not line:
             continue
         try:
             b = json.loads(line)
-        except Exception:
+        except ValueError:
+            errs += 1
+            print(f"UNGRADED unparsable line: {line[:80]!r}")
             continue
-        fam = b.get("family")
+        case = b.get("case")
         total += 1
-        if fam == "elapsed":
-            want = fmt_elapsed(b.get("arg"))
-            if b.get("out") != want:
-                mism += 1
-                print(f"MISMATCH elapsed arg={b.get('arg')} C={b.get('out')!r} PY={want!r}")
-        elif fam == "plural":
-            want = pluralize(b.get("n"), b.get("noun"))
-            if b.get("out") != want:
-                mism += 1
-                print(f"MISMATCH plural n={b.get('n')} noun={b.get('noun')!r} "
-                      f"C={b.get('out')!r} PY={want!r}")
-        elif fam == "tokens":
-            want = fmt_tokens(b.get("n"))
-            if b.get("out") != want:
-                mism += 1
-                print(f"MISMATCH tokens n={b.get('n')} C={b.get('out')!r} PY={want!r}")
-        elif fam == "summary":
-            col = Collector()
-            for step in b.get("steps") or []:
-                col.record_tool(step.get("tool"),
-                                result=step.get("result"),
-                                is_error=bool(step.get("is_error")))
-            want = fmt_summary(b.get("elapsed"), col.tally,
-                               max_segments=b.get("max_segments"))
-            if b.get("out") != want:
-                mism += 1
-                print(f"MISMATCH summary case={b.get('case')} "
-                      f"C={b.get('out')!r} PY={want!r}")
-    print(f"ORACLE turn_summary: {total} cases, {mism} mismatches")
-    return 1 if mism else 0
+        try:
+            if case == "elapsed":
+                check("elapsed.a", b.get("a"), fmt_elapsed(12.4) == "12.4s")
+                check("elapsed.b", b.get("b"), fmt_elapsed(125.0) == "2m05s")
+                check("elapsed.neg", b.get("neg"), fmt_elapsed(-3.0) == "0.0s")
+            elif case == "pluralize":
+                check("pluralize.p1", b.get("p1"), pluralize(1, "file") == "1 file")
+                check("pluralize.p2", b.get("p2"), pluralize(3, "files") == "3 files")
+                check("pluralize.p3", b.get("p3"), pluralize(1, "boxes") == "1 boxe")
+                check("pluralize.p4", b.get("p4"), pluralize(2, "pages") == "2 pages")
+                check("pluralize.p5", b.get("p5"), pluralize(1, "statuses") == "1 status")
+            elif case == "diff":
+                added, removed = ns["_extract_line_deltas"]("patch", {"diff": PATCH})
+                check("diff.added", b.get("added"), added)
+                check("diff.removed", b.get("removed"), removed)
+            elif case == "empty_fast":
+                want = fmt_summary(1.0, Collector().tally) == ""
+                check("empty_fast.empty", b.get("empty"), want)
+            elif case == "collector":
+                check("collector.total", b.get("total"), collector_case().tally.total_tools)
+            elif case == "render_line":
+                check("render_line.line", b.get("line"), collector_case().render(12.4))
+            elif case == "many_verbs":
+                check("many_verbs.line", b.get("line"), many_verbs_case().render(30.0))
+            elif case == "token_flow":
+                check("token_flow.zero", b.get("zero"), fmt_tokens(0) == "")
+                check("token_flow.small", b.get("small"), fmt_tokens(500) == "\u2193 500 tok")
+                check("token_flow.k", b.get("k"), fmt_tokens(1200) == "\u2193 1.2k tok")
+                check("token_flow.M", b.get("M"), fmt_tokens(2500000) == "\u2193 2.5M tok")
+            else:
+                errs += 1
+                print(f"UNGRADED case {case!r}: this oracle does not know that harness case")
+        except Exception as exc:  # a reference that cannot compute must fail, not skip
+            errs += 1
+            print(f"UNGRADED case {case!r}: {type(exc).__name__}: {exc}")
+
+    print(f"ORACLE turn_summary: {total} cases, {mism} mismatches, {errs} ungraded")
+    return 1 if (mism or errs) else 0
 
 
 if __name__ == "__main__":
