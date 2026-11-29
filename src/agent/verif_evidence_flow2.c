@@ -562,11 +562,15 @@ static json_t *ve2_normalize_tokens(const json_t *tokens) {
         const char *t = ve2_sval(json_get(tokens, i), "");
         json_t *fam = ve2_interpreter_family(t);
         const char *f = (fam && fam->type == JSON_STRING) ? fam->str_val : NULL;
+        /* Decide while fam is alive: `f` points INTO fam, and it used to be compared after json_free(fam). Under a
+         * poisoning libjson the stale read is 0xA5, the python branch is skipped, and the token list comes out wrong
+         * -- a silent wrong answer that the normal build only shows about one run in ten. */
+        int f_is_python = (f && strcmp(f, "python") == 0);
         if (f) json_append(out, ve2_js(f));
         else json_append(out, ve2_js(ve2_no_dotslash(t)));
         if (fam) json_free(fam);
         i++;
-        if (f && strcmp(f, "python") == 0) {
+        if (f_is_python) {
             while (i < n) {
                 const char *fl = ve2_sval(json_get(tokens, i), "");
                 if (!ve2_harmless_flag(fl)) break;

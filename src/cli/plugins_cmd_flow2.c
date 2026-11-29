@@ -647,11 +647,11 @@ static json_t *pc2_selection_lock(pc2_io_t *io, json_t *locks) {
     /* dict.setdefault(k, threading.Lock()) evaluates the factory EAGERLY. */
     json_t *lock = pc2_call(io, "threading_lock", json_object());
     if (pc2_is_raise(lock)) { json_free(key); return lock; }
-    const char *ks = pc2_jstr(key);
-    json_free(key);
+    const char *ks = pc2_jstr(key);   /* borrows from key: freed only after the last use below */
     json_t *existing = json_obj_get(locks, ks);
-    if (existing) { json_free(lock); return json_copy(existing); }
+    if (existing) { json_free(key); json_free(lock); return json_copy(existing); }
     json_set(locks, ks, lock);   /* takes ownership */
+    json_free(key);
     return json_copy(lock);
 }
 

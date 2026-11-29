@@ -685,13 +685,13 @@ static json_t *rdf2_redact_python_diagnostic_repr_fields(rdf2_io_t *io, json_t *
         json_t *a = json_object(); json_set(a, "body", json_string(body ? body : ""));
         json_t *mr = rdf2_call(io, "diag_line_match", a);
         bool matched = rdf2_truthy(mr);
-        const char *prefix = rdf2_str(mr, "prefix", "");
-        json_free(mr);
+        const char *prefix = rdf2_str(mr, "prefix", "");   /* borrows from mr: mr is freed after this block */
         if (matched) {
             json_t *rr = rdf2_call(io, "diag_line_repr", json_object());
             rdf2_sb_add(&out, prefix); rdf2_sb_add(&out, rdf2_scalar_str(rr)); rdf2_sb_add(&out, ending);
             json_free(rr);
         } else { rdf2_sb_add(&out, body ? body : ""); rdf2_sb_add(&out, ending); }
+        json_free(mr);
         free(body);
     }
     return rdf2_sb_str(&out);

@@ -974,9 +974,9 @@ static json_t *fa14__supervise_websocket_thread(fa14_ctx_t *ctx, const json_t *a
         json_t *c = fa14_call(ctx, "connect_websocket", fa14_args());
         if (fa14_is_raise(c)) {
             const char *emsg = json_get_str(c, "message", "");
-            json_free(c);
             char wlmsg[2048];
             snprintf(wlmsg, sizeof wlmsg, "[Feishu] WebSocket restart failed (retrying): %s", emsg);
+            json_free(c);   /* after the snprintf: emsg points INTO c */
             json_t *lg = fa14_args(); fa14_set_s(lg, "message", wlmsg);
             json_t *lr = fa14_call(ctx, "logger_warning", lg);
             if (fa14_is_raise(lr)) return lr;

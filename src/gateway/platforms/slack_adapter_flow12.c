@@ -1387,11 +1387,14 @@ static json_t *sa12_resolve_download_token(sa12_ctx_t *ctx, const json_t *args) 
         json_free(m);
     } else {
         const char *g = (m && m->type == JSON_OBJECT) ? sa12_s(json_obj_get(m, "group1"), "") : "";
-        json_free(m);
+        /* `g` borrows from m and is still the lookup key below, so m lives until the branch is done. */
         if (g[0] && tc && tc->type == JSON_OBJECT && sa12_shas(ctx, "_team_clients", g)) {
             json_t *e = json_obj_get(tc, g);
-            return json_string((e && e->type == JSON_OBJECT) ? sa12_s(json_obj_get(e, "token"), "") : "");
+            json_t *res = json_string((e && e->type == JSON_OBJECT) ? sa12_s(json_obj_get(e, "token"), "") : "");
+            json_free(m);
+            return res;
         }
+        json_free(m);
     }
     json_t *cfg = json_obj_get(ctx->state, "config");
     return json_string((cfg && cfg->type == JSON_OBJECT) ? sa12_s(json_obj_get(cfg, "token"), "") : "");

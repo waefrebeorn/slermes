@@ -297,9 +297,19 @@ json_t *df2_pm_package_for_command(df2_io_t *io, const char *command) {
                 if (caught) { json_free(relr); return json_null(); }
                 return relr;  /* BaseException propagates */
             }
-            const char *rel = df2_sval(relr);
+            /* COPY before freeing: df2_sval returns a pointer INTO relr, and everything below reads it after the
+             * node is gone. Measured by baking this gate against a poisoning libjson (0xA5 fill on free): the stale
+             * read stopped matching the command, the loop ran a second iteration and the function returned null
+             * where Python returns the package name -- a silent wrong answer the normal build cannot see. */
+            char *rel_owned = NULL;
+            {
+                const char *rv = df2_sval(relr);
+                rel_owned = strdup(rv ? rv : "");
+            }
             json_free(relr);
-            if (!rel[0]) continue;
+            relr = NULL;
+            const char *rel = rel_owned ? rel_owned : "";
+            if (!rel[0]) { free(rel_owned); continue; }
             /* Path(rel).name.removesuffix(".exe").removesuffix(".cmd") */
             const char *slash = strrchr(rel, '/');
             const char *base = slash ? slash + 1 : rel;
@@ -308,8 +318,10 @@ json_t *df2_pm_package_for_command(df2_io_t *io, const char *command) {
             else if (nb >= 4 && strcmp(base + nb - 4, ".cmd") == 0) nb -= 4;
             if ((int)nb == (int)strlen(command) && strncmp(base, command, nb) == 0) {
                 result = json_string(pname);
+                free(rel_owned);
                 break;
             }
+            free(rel_owned);
         }
     }
     json_free(names); json_free(tgt);

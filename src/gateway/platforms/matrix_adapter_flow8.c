@@ -1275,9 +1275,10 @@ static json_t *ma8_standalone_payloads(ma8_ctx_t *ctx, const json_t *args) {
         json_t *lt = ma8_call(ctx, "latex_to_tokens", a);
         if (ma8_is_raise(lt)) { json_free(chunks); json_free(out); return lt; }
         const char *tok = (lt->type == JSON_ARRAY && json_len(lt) >= 1) ? ma8_str(json_get(lt, 0)) : chunk;
-        json_free(lt);
+        /* `tok` points INTO lt when it came from the seam result: consume it before the free, not after. */
         a = json_object();
         ma8_set_str(a, "text", tok);
+        json_free(lt);
         json_t *ext = json_array();
         json_append(ext, json_string("fenced_code"));
         json_append(ext, json_string("tables"));

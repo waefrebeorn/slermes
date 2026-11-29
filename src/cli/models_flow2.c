@@ -954,13 +954,16 @@ static json_t *md2_model_requires_account_discovery(md2_ctx *ctx, json_t *in) {
     json_t *slug = md2_normalized_cache_slug(ctx, in);
     if (md2_exc_pending(ctx)) { json_free(slug); return NULL; }
     const char *s = md2_jstr(slug);
+    /* decide both branches before freeing slug: `s` points INTO it */
+    int slug_is_codex = md2_str_eq(s, "openai-codex");
+    int slug_is_openai = md2_str_eq(s, "openai") || md2_str_eq(s, "openai-api");
     json_free(slug);
-    if (md2_str_eq(s, "openai-codex")) {
+    if (slug_is_codex) {
         json_t *ca = json_object();
         md2_arg_str(ca, "model", model);
         return md2_call(ctx, "codex_model_requires_account_discovery", ca);
     }
-    if (md2_str_eq(s, "openai") || md2_str_eq(s, "openai-api")) {
+    if (slug_is_openai) {
         json_t *aa = json_object();
         md2_arg_str(aa, "model", model);
         return md2_call(ctx, "is_astra_model", aa);

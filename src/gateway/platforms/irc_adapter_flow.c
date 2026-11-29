@@ -1694,8 +1694,9 @@ static json_t *irc_pump_c(irc_ctx_t *ctx, double timeout, int mode, irc_pump_cb_
             IA_PROP(r);
             json_free(r);
         } else {
-            json_free(msg);
+            /* `command` points INTO msg: dispatch first, free second */
             json_t *result = irc_pump_closure(ctx, mode, cb, command);
+            json_free(msg);
             IA_PROP(result);
             if (!irc_is_none(result)) return result;   /* is not None */
             json_free(result);

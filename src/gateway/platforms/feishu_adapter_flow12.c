@@ -312,8 +312,11 @@ static json_t *fa12__poll_registration(fa12_ctx_t *ctx, const json_t *args) {
             return out;
         }
         const char *error = fa12_str_or(json_obj_get(res, "error"), "");
+        /* decide before freeing `res`: `error` points INTO it, and reading it after the free is right only while the
+         * allocator has not reused the block (poisoned builds show 0xA5 and the branch silently flips). */
+        int denied = strcmp(error, "access_denied") == 0 || strcmp(error, "expired_token") == 0;
         json_free(res);
-        if (strcmp(error, "access_denied") == 0 || strcmp(error, "expired_token") == 0) {
+        if (denied) {
             return json_null();
         }
         /* authorization_pending / unknown: time.sleep(interval) then next check */
@@ -393,12 +396,16 @@ static json_t *fa12__probe_bot_http(fa12_ctx_t *ctx, const json_t *args) {
         return handled ? json_null() : fa12_err(k, "unhandled");
     }
     const char *access_token = fa12_str_or(json_obj_get(token_res, "tenant_access_token"), "");
-    json_free(token_res);
-    if (!access_token[0]) return json_null();
-
-    /* bot-info request */
+    /* Read the token BEFORE freeing token_res: access_token points INTO it, and both the emptiness check and the
+     * Bearer header read it. Under a poisoning libjson the stale read is 0xA5, so the header carried garbage while
+     * the normal build usually still had the old bytes in place. */
     char bearer[8192];
     snprintf(bearer, sizeof bearer, "Bearer %s", access_token);
+    int have_token = access_token[0] != 0;
+    json_free(token_res);
+    if (!have_token) return json_null();
+
+    /* bot-info request */
     json_t *ha = fa12_args(); fa12_set_s(ha, "path", "/open-apis/bot/v3/info");
     json_set(ha, "data", json_null());
     json_t *hdrs = json_object(); json_set_hdr(hdrs, "Authorization", bearer);
@@ -682,9 +689,10 @@ static json_t *fa12__read_limited_feishu_webhook_body(fa12_ctx_t *ctx, const jso
     else
         body = fa12_str_or(r, "");
     size_t len = strlen(body);
+    json_t *out = json_string(body);   /* copy first: `body` points INTO r, which is freed on the next line */
     json_free(r);
-    if ((int)len > max_bytes) return fa12_err("ValueError", "payload too large");
-    return json_string(body);
+    if ((int)len > max_bytes) { json_free(out); return fa12_err("ValueError", "payload too large"); }
+    return out;
 }
 
 /* PoP: fa12__should_batch_media_event @ plugins/platforms/feishu/adapter.py:FeishuAdapter._should_batch_media_event */

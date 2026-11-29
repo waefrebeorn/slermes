@@ -1305,9 +1305,9 @@ json_t *checkout(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) 
     json_t *oh = cg1_call0(io, "_owner_home", e);
     if (e && e->kind) { json_free(oh); return NULL; }
     const char *home_key = cg1_str(oh, "home_key", "");
-    json_free(oh);
     char key[512];
     snprintf(key, sizeof key, "%s|%s", home_key, sid->str_val);
+    json_free(oh);   /* after the last read: home_key points INTO oh */
     json_t *entries = cg1_get(state, "entries");
     json_t *entry = cg1_pop(entries, key);
     if (!entry) return json_null();

@@ -1177,9 +1177,10 @@ static json_t *gca2__load_sa_credentials(gca2_ctx_t *ctx, const json_t *args) {
             const json_t *detail = json_obj_get(creds, "detail");
             const char *dmsg = (detail && detail->type == JSON_OBJECT) ? json_get_str(detail, "message", "") : "None";
             char *message = gca2_sa_message(ekind, dmsg);
+            int not_found = strcmp(ekind, "not_found") == 0;   /* before the free: ekind points INTO creds */
             json_free(creds);
             json_free(sa_path);
-            json_t *e = gca2_err(strcmp(ekind, "not_found") == 0 ? "FileNotFoundError" : "ValueError", message);
+            json_t *e = gca2_err(not_found ? "FileNotFoundError" : "ValueError", message);
             free(message);
             return e;
         }
