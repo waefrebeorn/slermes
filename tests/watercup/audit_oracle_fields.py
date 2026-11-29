@@ -102,9 +102,19 @@ def check(area, max_fields):
     lines = [l for l in run.stdout.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
     if not lines:
         return {"area": area, "status": "NO_OUTPUT"}
-    try:
-        rec = json.loads(lines[0])
-    except ValueError:
+    # Use the first case whose answer actually HAS a leaf: many areas start with an empty container (out: [] or {}),
+    # and judging the whole area by that first line declared 53 areas untestable for no good reason.
+    rec, idx = None, 0
+    for i, l in enumerate(lines):
+        try:
+            cand = json.loads(l)
+        except ValueError:
+            continue
+        probe = cand.get("out")
+        if not isinstance(probe, (dict, list)) or any(True for _ in leaves(probe)):
+            rec, idx = cand, i
+            break
+    if rec is None:
         return {"area": area, "status": "UNPARSABLE"}
     # The answer container: `out` if present, else the record itself minus the envelope keys.
     if "out" in rec and not isinstance(rec["out"], (dict, list)):
@@ -122,14 +132,14 @@ def check(area, max_fields):
         return {"area": area, "status": "NO_ANSWER"}
     unchecked = []
     for path in paths:
-        r2 = json.loads(lines[0])
+        r2 = json.loads(lines[idx])
         target = r2 if not prefix else r2[prefix[0]]
         cur = target
         for p in path[:-1]:
             cur = cur[p]
         cur[path[-1]] = _invert(cur[path[-1]])
         changed = list(lines)
-        changed[0] = json.dumps(r2)
+        changed[idx] = json.dumps(r2)
         if not grade(area, env, changed):
             unchecked.append("/".join(str(x) for x in path))
     if unchecked:
