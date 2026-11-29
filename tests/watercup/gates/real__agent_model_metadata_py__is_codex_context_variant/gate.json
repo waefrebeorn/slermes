@@ -7,14 +7,19 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "is_codex_context_variant",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "gpt-5.6-sol-900k",
+    "gpt-6-luna-900k",
+    "gpt-6.1-sol-900k",
+    "gpt-5.5-900k",
+    "gpt-5.6-sol",
+    "openai/gpt-6-sol-900k",
+    ""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/image_token_cost.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__is_codex_context_variant"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Real port wired (src/agent/model_metadata.c). Fixtures chosen to discriminate: valid variants incl. the gpt-6 bases that the stale eligible table used to reject, the invalid gpt-5.5-900k alias that must be refused, a vendor-prefixed id, and the bare base without the suffix."
 }
