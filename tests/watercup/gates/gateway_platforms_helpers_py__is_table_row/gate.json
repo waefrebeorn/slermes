@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_helpers_py__is_table_row both point at gateway/platforms/helpers.py:is_table_row. Only one claim per function may be counted, and real__gateway_platforms_helpers_py__is_table_row is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH: phantom binding. py_module says plugins/platforms/slack/adapter.py, but that module has no is_table_row -- the real definition is gateway/platforms/helpers.py:561, a different subsystem. The C copy in src/plugins/platforms/slack/adapter.c is declared static, so no harness can call it either. Two independent reasons this gate can never measure anything; kept, not deleted, so the provenance error stays visible.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__gateway_platforms_helpers_py__is_table_row"
 }

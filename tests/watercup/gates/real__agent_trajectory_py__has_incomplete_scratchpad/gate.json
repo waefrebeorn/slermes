@@ -7,14 +7,16 @@
   "py_module": "agent/trajectory.py",
   "py_fn": "has_incomplete_scratchpad",
   "inputs": [
-    "hello",
-    "world",
+    "<REASONING_SCRATCHPAD>thinking",
+    "<REASONING_SCRATCHPAD>a</REASONING_SCRATCHPAD>",
     "",
-    "test123",
-    "NULL"
+    "plain text",
+    "</REASONING_SCRATCHPAD>",
+    "<REASONING_SCRATCHPAD></REASONING_SCRATCHPAD>"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/trajectory.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_trajectory_has_incomplete_scratchpad",
     "agent_trajectory_py__has_incomplete_scratchpad"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Real port wired (src/agent/trajectory.c:62). Fixtures discriminate the three-way condition: open-only (true), open+close (false), close-only (false), neither (false), empty (false), and adjacent tags (false)."
 }

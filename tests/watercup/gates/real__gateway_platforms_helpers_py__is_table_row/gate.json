@@ -26,8 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
   "supersedes": [
     "gateway_platforms_helpers_py__is_table_row"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "DEAD_PATH: phantom binding. py_module says plugins/platforms/slack/adapter.py, but that module has no is_table_row -- the real definition is gateway/platforms/helpers.py:561, a different subsystem. The C copy in src/plugins/platforms/slack/adapter.c is declared static, so no harness can call it either. Two independent reasons this gate can never measure anything; kept, not deleted, so the provenance error stays visible."
 }
