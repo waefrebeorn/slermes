@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_safe_text",
+  "c_fn": "agent_bedrock_adapter_u_safe_text",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "_safe_text",
   "inputs": [
     "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    "   ",
+    "\t",
+    " x ",
+    "a b",
+    "x\ty",
+    "  \t  "
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/bedrock_adapter.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_bedrock_adapter_py___safe_text"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "Real port wired (src/agent/bedrock_adapter.c). It was already correct except that its strip loop covered only space/tab/CR/LF -- Python's str.strip() also removes \\v and \\f, so a body of vertical tabs was treated as text and a form-feed-only body kept its form feed. 13/13 against live Python after the fix (the control-character cases are measured through a hex file in tests/test_safe_text_parity.py, since argv mangles them)."
 }

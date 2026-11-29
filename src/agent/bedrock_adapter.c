@@ -48,7 +48,9 @@ int agent_bedrock_adapter_u_model_supports_prompt_cache(const char *arg) {
 char *agent_bedrock_adapter_u_safe_text(const char *arg) {
     const char *t = arg ? arg : "";
     const char *p = t;
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    /* Python's str.strip() also removes \v and \f; the previous loop did not, so a body of vertical tabs was
+     * treated as text and a form-feed-only body kept its form feed. */
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\v' || *p == '\f') p++;
     if (!*p) return strdup("(empty)");
     return strdup(t);
 }

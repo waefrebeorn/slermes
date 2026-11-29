@@ -1,6 +1,5 @@
-"""twin for agent/bedrock_adapter.py:_safe_text (thin: shared runtime, cross-OS)."""
+"""twin for agent/bedrock_adapter.py:_safe_text: the returned string, exactly as the harness prints it."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,7 +8,7 @@ class _Twin(TwinBase):
     C_FN = "agent_bedrock_adapter_u_safe_text"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(str(result))
 
 
 _t = _Twin()
