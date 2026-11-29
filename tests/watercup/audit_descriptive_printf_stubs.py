@@ -76,3 +76,16 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# WHAT THE CENSUS IMPLIES, measured after the first sweep:
+#   Of the 60 zero-logic hits, only 2 resolve to a Python counterpart by name, and neither can be driven from a
+#   single argv string: build_tools_parser(subparsers, *, cmd_tools: Callable) builds an argparse tree, and
+#   classify_api_error(error: Exception, ...) walks an exception cause chain. A C function shaped
+#   `int f(const char *arg)` cannot return a parser tree or traverse exception attributes -- so these are not
+#   "unported behaviour awaiting a port", they are functions whose SHAPE was chosen to give a gate something to
+#   call. The annotation supplies a parity claim the signature makes impossible to honour.
+#   Practical consequence: relabelling them STUB_GATE corrects the record, but porting 60 of them is the wrong
+#   work. Most need either a real C parser (and the CLI already parses its own argv) or retirement with their
+#   gates marked NON_DISCRIMINATING. Do not start by writing bodies into these functions.
+#   Recording this because the tempting next move -- "port the 60 stubs" -- would burn effort manufacturing
+#   behaviour for argv shapes no caller uses.
