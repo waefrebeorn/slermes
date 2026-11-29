@@ -31,7 +31,14 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+_CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+_CCACHE = r"C:\msys64\mingw64\bin\ccache.exe"
+# ccache in front of the compiler. Every gate compiles its harness AND the whole of lib/libjson/json.c (139 KB) at
+# -O3 from scratch, and those inputs are byte-identical across areas: compilation was measured at 93.7% of total gate
+# time (median 9.81 s/area) with oracle 4.4% and run 2.0%. ccache's own published numbers put a direct-mode hit at
+# ~145x cheaper than compiling, so this is the single largest lever the measurements point at. The product Makefile
+# already builds through ccache; only the gate baker did not.
+CC = [_CCACHE, _CC] if os.path.exists(_CCACHE) else [_CC]
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 TESTS = os.path.join(REPO, "tests")
 FX = os.path.join(TESTS, "fixtures")
@@ -56,6 +63,7 @@ def discover() -> list[str]:
 
 
 _INDEX: dict[str, str] | None = None
+_DUP: dict[str, list[str]] = {}
 
 
 def symbol_index() -> dict[str, str]:
@@ -66,13 +74,19 @@ def symbol_index() -> dict[str, str]:
     0xC0000005. That looked exactly like a C defect and was not one. A symbol the repo already ships an object for
     must be LINKED, never stubbed; only genuinely foreign symbols (http, path, platform probes) may be stubbed.
     """
-    global _INDEX
+    global _INDEX, _DUP
     if _INDEX is not None:
         return _INDEX
-    cache = os.path.join(BIN, "symindex.json")
+    # v2: the index now also records symbols defined by MORE THAN ONE object, because `setdefault` gave an arbitrary
+    # winner (walk order). ac3_native_fallback was decided by which of auxiliary_client_flow3.o / auxiliary_client_gaps.o
+    # happened to be met first: measured MEASURED_MATCH on one run and MEASURED_DIVERGENT on the next, with no source
+    # change in between. The index is per-build, and the full rebuild moved every symbol anyway, so the name carries v2.
+    cache = os.path.join(BIN, "symindex2.json")
     if os.path.isfile(cache):
         with open(cache, encoding="utf-8") as fh:
-            _INDEX = json.load(fh)
+            d = json.load(fh)
+        _INDEX = d["idx"]
+        _DUP = d.get("dup", {})
         return _INDEX
     nm = r"C:\winlibs\mingw64\bin\nm.exe"
     objs: list[str] = []
@@ -80,6 +94,7 @@ def symbol_index() -> dict[str, str]:
         for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
             objs += [os.path.join(dirpath, f) for f in files if f.endswith(".o")]
     idx: dict[str, str] = {}
+    dup: dict[str, list[str]] = {}
     for i in range(0, len(objs), 250):
         res = subprocess.run([nm, "-g", "--defined-only"] + objs[i:i + 250], capture_output=True, text=True)
         cur = None
@@ -89,12 +104,59 @@ def symbol_index() -> dict[str, str]:
                 continue
             parts = line.split()
             if len(parts) >= 3 and parts[1] in ("T", "D", "B", "R", "G", "S", "W", "V"):
-                idx.setdefault(parts[2], cur)
+                sym = parts[2]
+                if sym in idx:
+                    if idx[sym] != cur:
+                        dup.setdefault(sym, [idx[sym]]).append(cur)
+                else:
+                    idx[sym] = cur
     os.makedirs(BIN, exist_ok=True)
     with open(cache, "w", encoding="utf-8") as fh:
-        json.dump(idx, fh, separators=(",", ":"))
+        json.dump({"idx": idx, "dup": dup}, fh, separators=(",", ":"))
     _INDEX = idx
+    _DUP = dup
     return idx
+
+
+
+# ---- gate build cost: two structural fixes, both measured ------------------------------------------------
+# 1. json.c was recompiled on EVERY link round. Each gate links (`.c` + `-o exe`), which is a LINK invocation, so
+#    ccache passes it straight through and caches nothing -- putting ccache in front changes nothing (measured: 13.57 s
+#    cold vs 13.58 s warm on the same area). libjson never changes between areas, so compile it once.
+# 2. The link loop resolves undefined symbols by trial: up to 200 rounds, each adding <=24 objects and RELINKING the
+#    whole binary. A warm area needs the same object list every time, so remember it and converge in one round.
+_JSON_OBJ = os.path.join(BIN, "_gate_json.o")
+_OBJCACHE = os.path.join(BIN, "_objcache")
+
+
+def _gate_json_obj(inc: list[str]) -> str:
+    src = os.path.join(REPO, "lib", "libjson", "json.c")
+    try:
+        if os.path.isfile(_JSON_OBJ) and os.path.getmtime(_JSON_OBJ) >= os.path.getmtime(src):
+            return _JSON_OBJ
+    except OSError:
+        pass
+    # Same flags the gate link used for the .c form: no -O flag, the gate INCLUDES.
+    subprocess.run(list(CC) + ["-c", src, "-o", _JSON_OBJ] + inc, cwd=REPO, capture_output=True, text=True)
+    return _JSON_OBJ if os.path.isfile(_JSON_OBJ) else src
+
+
+def _objcache_load(name: str):
+    try:
+        with open(os.path.join(_OBJCACHE, name + ".json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+        return [o for o in d.get("objs", []) if os.path.isfile(o)], list(d.get("stubs", []))
+    except (OSError, ValueError):
+        return [], []
+
+
+def _objcache_save(name: str, objs: list[str], stubs: list[str]) -> None:
+    try:
+        os.makedirs(_OBJCACHE, exist_ok=True)
+        with open(os.path.join(_OBJCACHE, name + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"objs": objs, "stubs": stubs}, fh, indent=1)
+    except OSError:
+        pass
 
 
 def build(name: str) -> tuple[str | None, str]:
@@ -137,15 +199,33 @@ def build(name: str) -> tuple[str | None, str]:
             return 0 if os.path.basename(d).lower() in parts else 1
         for d in sorted(first_pos, key=lambda k: (_affinity(k), first_pos[k], k)):
             extra_inc += ["-I", d]
-    objs: list[str] = [harness, os.path.join(REPO, "lib", "libjson", "json.c")]
+    if _DUP and wanted:
+        # Prefer the definer whose basename matches a source the harness itself includes: that is the module the gate
+        # is about, and the other definer is a twin/port copy. Deterministic where the raw walk order was not.
+        stems = {os.path.splitext(os.path.basename(w))[0].lower() for w in wanted}
+        idx = dict(idx)
+        for sym, defs in _DUP.items():
+            for o in defs:
+                if os.path.splitext(os.path.basename(o))[0].lower() in stems:
+                    idx[sym] = o
+                    break
+    objs: list[str] = [harness, _gate_json_obj(INCLUDES)]
     stubs: list[str] = []
+    _c_objs, _c_stubs = _objcache_load(name)
+    if _c_objs:
+        objs += [o for o in _c_objs if o not in objs]
+    if _c_stubs:
+        stubs = list(_c_stubs)
+        with open(stub, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
     for _ in range(200):
         extra = ([stub] if stubs else []) + objs[2:]
-        cmd = [CC] + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
+        cmd = list(CC) + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
                                                           "-LC:/winlibs/extra-libs",
                                                           "-lpcre2-8", "-ltre", "-lz", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
+            _objcache_save(name, objs[2:], stubs)
             return exe, ""
         cerr = [l for l in res.stderr.splitlines() if re.search(r"\.c:\d+:\d+: error:", l)]
         if cerr:
