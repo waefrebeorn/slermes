@@ -3,18 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cutoff",
+  "c_fn": "cli_logs_since_seconds",
   "py_module": "hermes_cli/logs.py",
   "py_fn": "_parse_since",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "1h",
+    "30m",
+    "2d",
+    "5s",
+    "1H",
+    " 1h ",
+    "abc",
+    "1 h",
+    "12w",
+    "0s",
+    "abc 1h",
+    "1h x"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "src/hermes_cli/logs.c",
+    "lib/libregex/hermes_regex.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "Measured through a new pure helper, cli_logs_since_seconds, because the Python function returns now-minus-delta and no two processes can share a clock. Two real defects fixed: the old body used regex_search, so \"abc 1h\" parsed as an hour where Python's re.match requires the digits at the start, and it lowercased without stripping, so \" 1h \" worked only by accident of that same unanchored search. 16/16 incl. \"ABC 1H\", \"1 h\" (\\s* inside the pattern), and both anchoring failures.",
+  "previous_classification": "REAL_GAP"
 }

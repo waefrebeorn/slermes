@@ -119,27 +119,55 @@ static void ensure_regexes(void)
  * ============================================================ */
 
 /* PoP: cutoff @ hermes_cli/logs.py:_parse_since */
-/* Parse '1h'/'30m'/'2d' into a UNIX cutoff (now - delta). NULL if unparseable. */
+/* Python: re.match(r"^(\d+)\s*([smhd])$", since_str.strip().lower()) then now - timedelta(**{unit: n}).
+ *
+ * Split so the PARSING can be measured: the clock subtraction is not gate-able, but "does this string parse, and
+ * to how many seconds" is the whole of the behaviour that can differ. cli_logs_since_seconds returns -1 when the
+ * string does not parse.
+ *
+ * Two fixes over the previous body:
+ *   - it used regex_search, which matches ANYWHERE, so "abc 1h" parsed as one hour where Python's re.match
+ *     requires the string to start with the digits. Anchored matching now;
+ *   - it lowercased but did not strip, so " 1h " only worked by accident of the unanchored search.
+ */
+static char *logs_trim_lower(const char *s) {
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\v' || *s == '\f') s++;
+    size_t n = strlen(s);
+    while (n && (s[n-1] == ' ' || s[n-1] == '\t' || s[n-1] == '\n' || s[n-1] == '\r' ||
+                 s[n-1] == '\v' || s[n-1] == '\f')) n--;
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    for (size_t i = 0; i < n; i++) out[i] = (char)tolower((unsigned char)s[i]);
+    out[n] = 0;
+    return out;
+}
+
+long cli_logs_since_seconds(const char *since_str)
+{
+    if (!since_str) return -1;
+    ensure_regexes();
+    char *s = logs_trim_lower(since_str);
+    if (!s) return -1;
+    regex_match_t *m = regex_match(re_since, s);
+    free(s);
+    if (!m || !m->matched || !m->groups[1] || !m->groups[2]) { regex_match_free(m); return -1; }
+    long value = strtol(m->groups[1], NULL, 10);
+    char unit = m->groups[2][0];
+    regex_match_free(m);
+    switch (unit) {
+        case 's': return value;
+        case 'm': return value * 60L;
+        case 'h': return value * 3600L;
+        case 'd': return value * 86400L;
+        default:  return -1;
+    }
+}
+
 time_t cli_logs_parse_since(const char *since_str)
 {
-    ensure_regexes();
-    if (!since_str) return (time_t)-1;
-    char *s = strdup(since_str);
-    for (char *p = s; *p; p++) *p = (char)tolower((unsigned char)*p);
-    regex_match_t *m = regex_search(re_since, s);
-    free(s);
-    if (!m || !m->matched) { regex_match_free(m); return (time_t)-1; }
-    if (!m->groups[1] || !m->groups[2]) { regex_match_free(m); return (time_t)-1; }
-    int value = atoi(m->groups[1]);
-    const char *unit = m->groups[2];
-    long delta = 0;
-    if (unit[0] == 's') delta = value;
-    else if (unit[0] == 'm') delta = value * 60L;
-    else if (unit[0] == 'h') delta = value * 3600L;
-    else if (unit[0] == 'd') delta = value * 86400L;
-    else { regex_match_free(m); return (time_t)-1; }
-    regex_match_free(m);
-    return time(NULL) - delta;
+    long delta = cli_logs_since_seconds(since_str);
+    if (delta < 0) return (time_t)-1;
+    return time(NULL) - (time_t)delta;
 }
 
 /* PoP: cli_logs_parse_line_timestamp @ hermes_cli/logs.py:_parse_line_timestamp */
