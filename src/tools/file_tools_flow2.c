@@ -328,10 +328,14 @@ static json_t *ft2_apply_char_budget(const ft2_seams_t *s, json_t *result_dict,
         json_set(result_dict, "hint", json_string(hint2));
         free(hint2);
     }
+    /* `trimmed` points INTO r, which dies on the next line; own it first. Poisoned builds returned 0xA5 bytes in
+     * the "trimmed" field where Python returns the content. */
+    char *trimmed_owned = strdup(trimmed ? trimmed : "");
     free(hint); free(tl); free(mc); json_free(r);
 
     json_t *out = json_object();
-    json_set(out, "trimmed", json_string(trimmed));
+    json_set(out, "trimmed", json_string(trimmed_owned ? trimmed_owned : ""));
+    free(trimmed_owned);
     json_set(out, "result", json_copy(result_dict));
     return out;
 }

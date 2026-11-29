@@ -542,9 +542,12 @@ json_t *windows_gateway_breakaway_state(const gw2_seams_t *s) {
     json_t *r = gw2_call(s, "os.environ.pop", a);
     if (gw2_raised(r)) return r;
     const char *v = gflow_str(r);
+    /* Compare before the free: `v` points INTO r, and this decides the returned state. */
+    int is_one = (v && strcmp(v, "1") == 0);
+    int is_zero = (v && strcmp(v, "0") == 0);
     json_free(r);
-    if (v && strcmp(v, "1") == 0) return json_bool(true);
-    if (v && strcmp(v, "0") == 0) return json_bool(false);
+    if (is_one) return json_bool(true);
+    if (is_zero) return json_bool(false);
     return NULL;  /* {"1":True,"0":False}.get(other) -> None */
 }
 
