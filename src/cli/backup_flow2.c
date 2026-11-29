@@ -603,7 +603,9 @@ static json_t *bk2_snapshot_epochs_restorable(const bk2_seams_t *s, const json_t
             name = bk2_jstr(bk2_at(e, 1)) ?: "";
             rname = bk2_jstr(bk2_at(e, 2)) ?: "";
         }
-        json_free(e);
+        /* `name`/`rname` point INTO e: keep e alive until the restore branch has used them. Freeing it first made
+         * the "is this the state file?" test read reclaimed memory, so an epoch-mismatch raise turned into a
+         * silent `True`. */
         if (exists && (!strcmp(name, "state.db") || !strcmp(rname, "state.db"))) {
             a = json_object(); bk2_aset_s(a, "path", name);
             json_t *r = bk2_seam(s, "restore_destination_epoch", a); json_free(a);
@@ -612,15 +614,17 @@ static json_t *bk2_snapshot_epochs_restorable(const bk2_seams_t *s, const json_t
                     const char *msg = bk2_raise_msg(r);
                     const char *args[1] = { msg };
                     json_t *lr = bk2_log(s, "logger_error", "%s", args, 1);
-                    json_free(r);
+                    json_free(r); json_free(e);
                     if (bk2_is_raise(lr)) return lr;
                     json_free(lr);
                     return json_bool(false);
                 }
+                json_free(e);
                 return r;
             }
             json_free(r);
         }
+        json_free(e);
     }
     return json_bool(true);
 }

@@ -1102,7 +1102,10 @@ static json_t *da15_run_missed_message_backfill(da15_ctx_t *ctx, const json_t *a
     json_t *a = json_object(); json_set(a, "channels", json_copy(channels));
     json_t *sidv = da15_call(ctx, "record_recovery_scan_start", a);
     if (da15_is_raise(sidv)) { json_free(channels); return sidv; }
-    const char *sid = da15_str(sidv) ? da15_str(sidv) : da15_py_str(sidv);
+    /* Own the scan id: `sid` otherwise points INTO sidv, and the error paths below free sidv before handing the
+     * pointer to the outer handler (poisoned builds sent 0xA5 runs as scan_id where Python sends "scan1"). */
+    char *sid_owned = strdup(da15_str(sidv) ? da15_str(sidv) : da15_py_str(sidv));
+    const char *sid = sid_owned ? sid_owned : "";
     size_t nch = (channels && channels->type == JSON_ARRAY) ? channels->c.count : 0;
     if (nch == 0) {
         json_t *ar = json_array();
@@ -1139,16 +1142,16 @@ static json_t *da15_run_missed_message_backfill(da15_ctx_t *ctx, const json_t *a
         char *mid = da15_id_str(msg, "id");
         a = json_object(); json_set(a, "message", da15_copyv(msg)); json_set(a, "status", json_string("discovered"));
         json_t *r = da15_call(ctx, "record_discord_message_seen", a);
-        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); return da15_mmb_outer(ctx, r, sid, counts, name); }
+        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, r, sid, counts, name); free(sid_owned); return mo; } }
         json_free(r);
         a = json_object(); json_set(a, "message_id", json_string(mid));
         r = da15_call(ctx, "dedup_contains", a);
-        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); return da15_mmb_outer(ctx, r, sid, counts, name); }
+        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, r, sid, counts, name); free(sid_owned); return mo; } }
         bool dup = da15_truthy(r); json_free(r);
         if (dup) { free(mid); continue; }
         a = json_object(); json_set(a, "message", da15_copyv(msg));
         r = da15_call(ctx, "should_backfill", a);
-        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); return da15_mmb_outer(ctx, r, sid, counts, name); }
+        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, r, sid, counts, name); free(sid_owned); return mo; } }
         bool need = da15_truthy(r); json_free(r);
         if (!need) { free(mid); continue; }
         json_set(counts, "missed", json_number(da15_num(json_obj_get(counts, "missed")) + 1));
@@ -1161,12 +1164,12 @@ static json_t *da15_run_missed_message_backfill(da15_ctx_t *ctx, const json_t *a
         json_append(ar, json_string(chanid));
         json_t *lg = da15_logcall(ctx, "logger_info", ar, false);
         free(chanid);
-        if (da15_is_raise(lg)) { free(mid); json_free(cands); json_free(sidv); return da15_mmb_outer(ctx, lg, sid, counts, name); }
+        if (da15_is_raise(lg)) { free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, lg, sid, counts, name); free(sid_owned); return mo; } }
         json_free(lg);
         a = json_object(); json_set(a, "message", da15_copyv(msg));
         json_set(a, "status", json_string("queued")); json_set(a, "error", json_null());
         r = da15_call(ctx, "record_recovery_attempt", a);
-        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); return da15_mmb_outer(ctx, r, sid, counts, name); }
+        if (da15_is_raise(r)) { free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, r, sid, counts, name); free(sid_owned); return mo; } }
         json_free(r);
         a = json_object(); json_set(a, "message", da15_copyv(msg));
         json_t *disp = da15_call(ctx, "dispatch_recovered", a);
@@ -1182,8 +1185,7 @@ static json_t *da15_run_missed_message_backfill(da15_ctx_t *ctx, const json_t *a
             free(estr);
             if (da15_is_raise(rr)) { free(mid); json_free(disp); json_free(cands); json_free(sidv); return rr; }
             json_free(rr);
-            free(mid); json_free(cands); json_free(sidv);
-            return da15_mmb_outer(ctx, disp, sid, counts, name);
+            free(mid); json_free(cands); json_free(sidv); { json_t *mo = da15_mmb_outer(ctx, disp, sid, counts, name); free(sid_owned); return mo; }
         }
         bool admitted = da15_truthy(disp); json_free(disp);
         if (admitted) json_set(counts, "dispatched", json_number(da15_num(json_obj_get(counts, "dispatched")) + 1));
