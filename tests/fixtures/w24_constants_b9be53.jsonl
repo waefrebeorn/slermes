@@ -1,53 +1,53 @@
-{"func": "constants", "case": "geometry-and-taxonomy"}
-{"func": "clamp_scale", "case": "normal", "scale": 0.33}
-{"func": "clamp_scale", "case": "below-floor", "scale": 0.05}
-{"func": "clamp_scale", "case": "above-ceiling", "scale": 5.0}
-{"func": "clamp_scale", "case": "at-ceiling", "scale": 3.0}
-{"func": "clamp_scale", "case": "at-floor", "scale": 0.1}
-{"func": "clamp_scale", "case": "falsy-zero", "scale": 0}
-{"func": "clamp_scale", "case": "negative", "scale": -2}
-{"func": "clamp_scale", "case": "bool-true", "scale": true}
-{"func": "cols_for_scale", "case": "default-scale", "scale": 0.33}
-{"func": "cols_for_scale", "case": "full-scale", "scale": 1.0}
-{"func": "cols_for_scale", "case": "petdex-0.7", "scale": 0.7}
-{"func": "cols_for_scale", "case": "falsy-zero-uses-default", "scale": 0}
-{"func": "cols_for_scale", "case": "null-uses-default", "scale": null}
-{"func": "cols_for_scale", "case": "empty-string-uses-default", "scale": ""}
-{"func": "cols_for_scale", "case": "big-clamps-to-ceiling-scale", "scale": 3.0}
-{"func": "resolve_cols", "case": "explicit-wins", "scale": 0.33, "unicode_cols": 40}
-{"func": "resolve_cols", "case": "explicit-zero-falls-back", "scale": 1.0, "unicode_cols": 0}
-{"func": "resolve_cols", "case": "explicit-null-falls-back", "scale": 1.0, "unicode_cols": null}
-{"func": "resolve_cols", "case": "numeric-string", "scale": 0.33, "unicode_cols": "24"}
-{"func": "resolve_cols", "case": "numeric-string-zero-falls-back", "scale": 0.7, "unicode_cols": "0"}
-{"func": "resolve_cols", "case": "float-truncates", "scale": 0.33, "unicode_cols": 3.9}
-{"func": "resolve_cols", "case": "negative-falls-back", "scale": 0.33, "unicode_cols": -4}
-{"func": "resolve_cols", "case": "bool-true-is-one", "scale": 3.0, "unicode_cols": true}
-{"func": "state_aliases_for", "case": "aliased-wave", "state": "wave"}
-{"func": "state_aliases_for", "case": "aliased-jump", "state": "jump"}
-{"func": "state_aliases_for", "case": "aliased-run", "state": "run"}
-{"func": "state_aliases_for", "case": "plain-idle", "state": "idle"}
-{"func": "state_aliases_for", "case": "codex-row-name", "state": "waving"}
-{"func": "state_aliases_for", "case": "unknown-name", "state": "dance"}
-{"func": "state_aliases_for", "case": "null-is-None", "state": null}
-{"func": "state_aliases_for", "case": "number-coerced", "state": 5}
-{"func": "state_aliases_for", "case": "bool-coerced", "state": true}
-{"func": "state_rows_for_grid", "case": "null-is-legacy", "row_count": null}
-{"func": "state_rows_for_grid", "case": "eight-is-legacy", "row_count": 8}
-{"func": "state_rows_for_grid", "case": "nine-is-codex", "row_count": 9}
-{"func": "state_rows_for_grid", "case": "twelve-is-codex", "row_count": 12}
-{"func": "state_rows_for_grid", "case": "float-truncates-to-nine", "row_count": 9.9}
-{"func": "state_rows_for_grid", "case": "numeric-string", "row_count": "9"}
-{"func": "state_rows_for_grid", "case": "junk-string-is-zero", "row_count": "abc"}
-{"func": "state_rows_for_grid", "case": "empty-string-is-zero", "row_count": ""}
-{"func": "state_row_index", "case": "run-codex", "state": "run", "row_count": 9}
-{"func": "state_row_index", "case": "run-legacy", "state": "run", "row_count": 8}
-{"func": "state_row_index", "case": "wave-legacy", "state": "wave", "row_count": 8}
-{"func": "state_row_index", "case": "wave-codex-via-alias", "state": "wave", "row_count": 9}
-{"func": "state_row_index", "case": "jump-legacy", "state": "jump", "row_count": 8}
-{"func": "state_row_index", "case": "waiting-not-in-legacy", "state": "waiting", "row_count": 8}
-{"func": "state_row_index", "case": "idle-default-grid", "state": "idle", "row_count": null}
-{"func": "state_row_index", "case": "unknown-falls-to-idle", "state": "dance", "row_count": 9}
-{"func": "state_row_index", "case": "null-state", "state": null, "row_count": 9}
-{"func": "cols_for_scale", "case": "round-half-even-up", "scale": 0.8125}
-{"func": "cols_for_scale", "case": "round-half-even-down", "scale": 0.7708333333333334}
-{"func": "cols_for_scale", "case": "round-half-even-down-32", "scale": 1.3541666666666667}
+{"func":"constants","out":{"FRAME_W":192,"FRAME_H":208,"FRAMES_PER_STATE":6,"LOOP_MS":1100,"DEFAULT_SCALE":0.33000000000000002,"MIN_SCALE":0.10000000000000001,"MAX_SCALE":3,"BASE_UNICODE_COLS":24,"UNICODE_MIN_COLS":16,"LEGACY_STATE_ROWS":["idle","wave","run","failed","review","jump","extra1","extra2"],"CODEX_STATE_ROWS":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"STATE_ROWS":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"STATE_ALIASES":{"idle":["idle"],"wave":["wave","waving"],"jump":["jump","jumping"],"run":["run","running"],"failed":["failed"],"review":["review"],"waiting":["waiting"]}},"case":"geometry-and-taxonomy"}
+{"func":"clamp_scale","out":0.33000000000000002,"case":"normal","scale":0.33000000000000002}
+{"func":"clamp_scale","out":0.10000000000000001,"case":"below-floor","scale":0.050000000000000003}
+{"func":"clamp_scale","out":3,"case":"above-ceiling","scale":5}
+{"func":"clamp_scale","out":3,"case":"at-ceiling","scale":3}
+{"func":"clamp_scale","out":0.10000000000000001,"case":"at-floor","scale":0.10000000000000001}
+{"func":"clamp_scale","out":0.10000000000000001,"case":"falsy-zero","scale":0}
+{"func":"clamp_scale","out":0.10000000000000001,"case":"negative","scale":-2}
+{"func":"clamp_scale","out":1,"case":"bool-true","scale":true}
+{"func":"cols_for_scale","out":16,"case":"default-scale","scale":0.33000000000000002}
+{"func":"cols_for_scale","out":24,"case":"full-scale","scale":1}
+{"func":"cols_for_scale","out":17,"case":"petdex-0.7","scale":0.69999999999999996}
+{"func":"cols_for_scale","out":16,"case":"falsy-zero-uses-default","scale":0}
+{"func":"cols_for_scale","out":16,"case":"null-uses-default","scale":null}
+{"func":"cols_for_scale","out":16,"case":"empty-string-uses-default","scale":""}
+{"func":"cols_for_scale","out":72,"case":"big-clamps-to-ceiling-scale","scale":3}
+{"func":"resolve_cols","out":40,"case":"explicit-wins","scale":0.33000000000000002,"unicode_cols":40}
+{"func":"resolve_cols","out":24,"case":"explicit-zero-falls-back","scale":1,"unicode_cols":0}
+{"func":"resolve_cols","out":24,"case":"explicit-null-falls-back","scale":1,"unicode_cols":null}
+{"func":"resolve_cols","out":24,"case":"numeric-string","scale":0.33000000000000002,"unicode_cols":"24"}
+{"func":"resolve_cols","out":17,"case":"numeric-string-zero-falls-back","scale":0.69999999999999996,"unicode_cols":"0"}
+{"func":"resolve_cols","out":3,"case":"float-truncates","scale":0.33000000000000002,"unicode_cols":3.8999999999999999}
+{"func":"resolve_cols","out":16,"case":"negative-falls-back","scale":0.33000000000000002,"unicode_cols":-4}
+{"func":"resolve_cols","out":1,"case":"bool-true-is-one","scale":3,"unicode_cols":true}
+{"func":"state_aliases_for","out":["wave","waving"],"case":"aliased-wave","state":"wave"}
+{"func":"state_aliases_for","out":["jump","jumping"],"case":"aliased-jump","state":"jump"}
+{"func":"state_aliases_for","out":["run","running"],"case":"aliased-run","state":"run"}
+{"func":"state_aliases_for","out":["idle"],"case":"plain-idle","state":"idle"}
+{"func":"state_aliases_for","out":["waving"],"case":"codex-row-name","state":"waving"}
+{"func":"state_aliases_for","out":["dance"],"case":"unknown-name","state":"dance"}
+{"func":"state_aliases_for","out":["None"],"case":"null-is-None","state":null}
+{"func":"state_aliases_for","out":["5"],"case":"number-coerced","state":5}
+{"func":"state_aliases_for","out":["True"],"case":"bool-coerced","state":true}
+{"func":"state_rows_for_grid","out":["idle","wave","run","failed","review","jump","extra1","extra2"],"case":"null-is-legacy","row_count":null}
+{"func":"state_rows_for_grid","out":["idle","wave","run","failed","review","jump","extra1","extra2"],"case":"eight-is-legacy","row_count":8}
+{"func":"state_rows_for_grid","out":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"case":"nine-is-codex","row_count":9}
+{"func":"state_rows_for_grid","out":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"case":"twelve-is-codex","row_count":12}
+{"func":"state_rows_for_grid","out":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"case":"float-truncates-to-nine","row_count":9.9000000000000004}
+{"func":"state_rows_for_grid","out":["idle","running-right","running-left","waving","jumping","failed","waiting","running","review"],"case":"numeric-string","row_count":"9"}
+{"func":"state_rows_for_grid","out":["idle","wave","run","failed","review","jump","extra1","extra2"],"case":"junk-string-is-zero","row_count":"abc"}
+{"func":"state_rows_for_grid","out":["idle","wave","run","failed","review","jump","extra1","extra2"],"case":"empty-string-is-zero","row_count":""}
+{"func":"state_row_index","out":7,"case":"run-codex","state":"run","row_count":9}
+{"func":"state_row_index","out":2,"case":"run-legacy","state":"run","row_count":8}
+{"func":"state_row_index","out":1,"case":"wave-legacy","state":"wave","row_count":8}
+{"func":"state_row_index","out":3,"case":"wave-codex-via-alias","state":"wave","row_count":9}
+{"func":"state_row_index","out":5,"case":"jump-legacy","state":"jump","row_count":8}
+{"func":"state_row_index","out":0,"case":"waiting-not-in-legacy","state":"waiting","row_count":8}
+{"func":"state_row_index","out":0,"case":"idle-default-grid","state":"idle","row_count":null}
+{"func":"state_row_index","out":0,"case":"unknown-falls-to-idle","state":"dance","row_count":9}
+{"func":"state_row_index","out":0,"case":"null-state","state":null,"row_count":9}
+{"func":"cols_for_scale","out":20,"case":"round-half-even-up","scale":0.8125}
+{"func":"cols_for_scale","out":18,"case":"round-half-even-down","scale":0.77083333333333337}
+{"func":"cols_for_scale","out":32,"case":"round-half-even-down-32","scale":1.3541666666666667}

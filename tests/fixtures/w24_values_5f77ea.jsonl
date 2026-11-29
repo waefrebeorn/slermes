@@ -1,52 +1,52 @@
-{"case":"values-wire-str","func":"to_wire","value":"hello","path":[]}
-{"case":"values-wire-null","func":"to_wire","value":null,"path":[]}
-{"case":"values-wire-bool","func":"to_wire","value":true,"path":[]}
-{"case":"values-wire-int","func":"to_wire","value":42,"path":[]}
-{"case":"values-wire-max-safe","func":"to_wire","value":9007199254740991,"path":[]}
-{"case":"values-wire-over-safe","func":"to_wire","value":9007199254740992,"path":[]}
-{"case":"values-wire-under-safe","func":"to_wire","value":-9007199254740992,"path":[]}
-{"case":"values-wire-huge-int","func":"to_wire","value":1000000000000000000,"path":[]}
-{"case":"values-wire-float","func":"to_wire","value":1.5,"path":[]}
-{"case":"values-wire-list","func":"to_wire","value":[1,"a",null,true],"path":[]}
-{"case":"values-wire-empty-list","func":"to_wire","value":[],"path":[]}
-{"case":"values-wire-empty-dict","func":"to_wire","value":{},"path":[]}
-{"case":"values-wire-nested","func":"to_wire","value":{"a":1,"b":{"c":[true]}},"path":[]}
-{"case":"values-wire-int-key","func":"to_wire","value":{"$map":[[1,"v"],["a",2]]},"path":[]}
-{"case":"values-wire-bool-key","func":"to_wire","value":{"$map":[[true,"x"]]},"path":[]}
-{"case":"values-wire-float-key","func":"to_wire","value":{"$map":[[1.5,"x"]]},"path":[]}
-{"case":"values-wire-duplicate-key","func":"to_wire","value":{"$map":[[1,"a"],["1","b"]]},"path":[]}
-{"case":"values-wire-null-key-nested","func":"to_wire","value":{"$map":[[null,"x"]]},"path":["model"]}
-{"case":"values-wire-key-nested-path","func":"to_wire","value":{"a":{"$map":[[true,"x"]]}},"path":["root"]}
-{"case":"values-wire-key-string","func":"wire_key","key":"api_key","path":[]}
-{"case":"values-wire-key-int","func":"wire_key","key":7,"path":[]}
-{"case":"values-wire-key-negative","func":"wire_key","key":-3,"path":[]}
-{"case":"values-wire-key-bool","func":"wire_key","key":true,"path":[]}
-{"case":"values-wire-key-float","func":"wire_key","key":1.5,"path":[]}
-{"case":"values-wire-key-null","func":"wire_key","key":null,"path":[]}
-{"case":"values-wire-key-empty","func":"wire_key","key":"","path":[]}
-{"case":"values-wire-key-bool-path","func":"wire_key","key":true,"path":["x","y"]}
-{"case":"values-secret-model-api-key","func":"is_secret_path","segments":["model","api_key"]}
-{"case":"values-secret-leaf-token","func":"is_secret_path","segments":["api_key"]}
-{"case":"values-secret-env-key","func":"is_secret_path","segments":["OPENAI_API_KEY"]}
-{"case":"values-secret-env-url","func":"is_secret_path","segments":["FIRECRAWL_API_URL"]}
-{"case":"values-secret-non-secret-path","func":"is_secret_path","segments":["voice","record_key"]}
-{"case":"values-secret-non-secret-path-child","func":"is_secret_path","segments":["voice","record_key","extra"]}
-{"case":"values-secret-header-dash","func":"is_secret_path","segments":["mcp_servers","x","headers","X-API-Key"]}
-{"case":"values-secret-camofox","func":"is_secret_path","segments":["browser","camofox","session_key"]}
-{"case":"values-secret-token-count","func":"is_secret_path","segments":["model","token_count"]}
-{"case":"values-secret-ssh-port","func":"is_secret_path","segments":["TERMINAL_SSH_PORT"]}
-{"case":"values-secret-ssh-host","func":"is_secret_path","segments":["TERMINAL_SSH_HOST"]}
-{"case":"values-literal-live-key","func":"secret_literal_path","path":["model"],"value":{"api_key":"sk-live-abc"}}
-{"case":"values-literal-placeholder","func":"secret_literal_path","path":["model"],"value":{"api_key":"${OPENROUTER_API_KEY}"}}
-{"case":"values-literal-empty","func":"secret_literal_path","path":["model"],"value":{"api_key":""}}
-{"case":"values-literal-null","func":"secret_literal_path","path":["model"],"value":{"api_key":null}}
-{"case":"values-literal-bool","func":"secret_literal_path","path":["model"],"value":{"api_key":true}}
-{"case":"values-literal-zero","func":"secret_literal_path","path":["model"],"value":{"api_key":0}}
-{"case":"values-literal-root","func":"secret_literal_path","path":[],"value":{"api_key":"x"}}
-{"case":"values-literal-plain","func":"secret_literal_path","path":[],"value":{"a":1}}
-{"case":"values-literal-list-child","func":"secret_literal_path","path":["fallback_providers"],"value":[{"provider":"openrouter","api_key":"sk-x"}]}
-{"case":"values-literal-already-secret","func":"secret_literal_path","path":["model","api_key"],"value":{"nested":"x"}}
-{"case":"values-literal-nested-password","func":"secret_literal_path","path":["dashboard"],"value":{"basic_auth":{"password":1234}}}
-{"case":"values-literal-bad-placeholder","func":"secret_literal_path","path":["model"],"value":{"api_key":"${X}\n"}}
-{"case":"values-literal-numeric-placeholder","func":"secret_literal_path","path":["model"],"value":{"api_key":"${1X}"}}
-{"case":"values-constants","func":"constants"}
+{"func":"to_wire","out":{"ok":true,"value":"hello"},"case":"values-wire-str","value":"hello","path":[]}
+{"func":"to_wire","out":{"ok":true,"value":null},"case":"values-wire-null","value":null,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":true},"case":"values-wire-bool","value":true,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":42},"case":"values-wire-int","value":42,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":9007199254740991},"case":"values-wire-max-safe","value":9007199254740991,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":"9007199254740992"},"case":"values-wire-over-safe","value":9007199254740992,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":"-9007199254740992"},"case":"values-wire-under-safe","value":-9007199254740992,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":"1000000000000000000"},"case":"values-wire-huge-int","value":1000000000000000000,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":1.5},"case":"values-wire-float","value":1.5,"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":[1,"a",null,true]},"case":"values-wire-list","value":[1,"a",null,true],"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":[]},"case":"values-wire-empty-list","value":[],"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":{}},"case":"values-wire-empty-dict","value":{},"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":{"a":1,"b":{"c":[true]}}},"case":"values-wire-nested","value":{"a":1,"b":{"c":[true]}},"path":[]}
+{"func":"to_wire","out":{"ok":true,"value":{"1":"v","a":2}},"case":"values-wire-int-key","value":{"$map":[[1,"v"],["a",2]]},"path":[]}
+{"func":"to_wire","out":{"ok":false,"error":"<root>: a bool mapping key (True) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-bool-key","value":{"$map":[[true,"x"]]},"path":[]}
+{"func":"to_wire","out":{"ok":false,"error":"<root>: a float mapping key (1.5) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-float-key","value":{"$map":[[1.5,"x"]]},"path":[]}
+{"func":"to_wire","out":{"ok":false,"error":"1: two keys become the same string key '1'"},"case":"values-wire-duplicate-key","value":{"$map":[[1,"a"],["1","b"]]},"path":[]}
+{"func":"to_wire","out":{"ok":false,"error":"model: a NoneType mapping key (None) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-null-key-nested","value":{"$map":[[null,"x"]]},"path":["model"]}
+{"func":"to_wire","out":{"ok":false,"error":"root.a: a bool mapping key (True) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-key-nested-path","value":{"a":{"$map":[[true,"x"]]}},"path":["root"]}
+{"func":"wire_key","out":{"ok":true,"value":"api_key"},"case":"values-wire-key-string","key":"api_key","path":[]}
+{"func":"wire_key","out":{"ok":true,"value":"7"},"case":"values-wire-key-int","key":7,"path":[]}
+{"func":"wire_key","out":{"ok":true,"value":"-3"},"case":"values-wire-key-negative","key":-3,"path":[]}
+{"func":"wire_key","out":{"ok":false,"error":"<root>: a bool mapping key (True) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-key-bool","key":true,"path":[]}
+{"func":"wire_key","out":{"ok":false,"error":"<root>: a float mapping key (1.5) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-key-float","key":1.5,"path":[]}
+{"func":"wire_key","out":{"ok":false,"error":"<root>: a NoneType mapping key (None) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-key-null","key":null,"path":[]}
+{"func":"wire_key","out":{"ok":true,"value":""},"case":"values-wire-key-empty","key":"","path":[]}
+{"func":"wire_key","out":{"ok":false,"error":"x.y: a bool mapping key (True) cannot be stored in Remote Config; quote it in YAML"},"case":"values-wire-key-bool-path","key":true,"path":["x","y"]}
+{"func":"is_secret_path","out":true,"case":"values-secret-model-api-key","segments":["model","api_key"]}
+{"func":"is_secret_path","out":true,"case":"values-secret-leaf-token","segments":["api_key"]}
+{"func":"is_secret_path","out":true,"case":"values-secret-env-key","segments":["OPENAI_API_KEY"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-env-url","segments":["FIRECRAWL_API_URL"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-non-secret-path","segments":["voice","record_key"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-non-secret-path-child","segments":["voice","record_key","extra"]}
+{"func":"is_secret_path","out":true,"case":"values-secret-header-dash","segments":["mcp_servers","x","headers","X-API-Key"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-camofox","segments":["browser","camofox","session_key"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-token-count","segments":["model","token_count"]}
+{"func":"is_secret_path","out":true,"case":"values-secret-ssh-port","segments":["TERMINAL_SSH_PORT"]}
+{"func":"is_secret_path","out":false,"case":"values-secret-ssh-host","segments":["TERMINAL_SSH_HOST"]}
+{"func":"secret_literal_path","out":["model","api_key"],"case":"values-literal-live-key","path":["model"],"value":{"api_key":"sk-live-abc"}}
+{"func":"secret_literal_path","out":null,"case":"values-literal-placeholder","path":["model"],"value":{"api_key":"${OPENROUTER_API_KEY}"}}
+{"func":"secret_literal_path","out":null,"case":"values-literal-empty","path":["model"],"value":{"api_key":""}}
+{"func":"secret_literal_path","out":null,"case":"values-literal-null","path":["model"],"value":{"api_key":null}}
+{"func":"secret_literal_path","out":null,"case":"values-literal-bool","path":["model"],"value":{"api_key":true}}
+{"func":"secret_literal_path","out":["model","api_key"],"case":"values-literal-zero","path":["model"],"value":{"api_key":0}}
+{"func":"secret_literal_path","out":["api_key"],"case":"values-literal-root","path":[],"value":{"api_key":"x"}}
+{"func":"secret_literal_path","out":null,"case":"values-literal-plain","path":[],"value":{"a":1}}
+{"func":"secret_literal_path","out":["fallback_providers","api_key"],"case":"values-literal-list-child","path":["fallback_providers"],"value":[{"provider":"openrouter","api_key":"sk-x"}]}
+{"func":"secret_literal_path","out":null,"case":"values-literal-already-secret","path":["model","api_key"],"value":{"nested":"x"}}
+{"func":"secret_literal_path","out":["dashboard","basic_auth","password"],"case":"values-literal-nested-password","path":["dashboard"],"value":{"basic_auth":{"password":1234}}}
+{"func":"secret_literal_path","out":["model","api_key"],"case":"values-literal-bad-placeholder","path":["model"],"value":{"api_key":"${X}\n"}}
+{"func":"secret_literal_path","out":["model","api_key"],"case":"values-literal-numeric-placeholder","path":["model"],"value":{"api_key":"${1X}"}}
+{"func":"constants","out":{"max_safe_integer":9007199254740991,"secret_keys":["api_key","apikey","key","token","access_token","refresh_token","id_token","secret","client_secret","password","passwd","authorization","private_key","bearer","jwt"],"secret_key_suffixes":["_api_key","_token","_secret","_password","_key","_access_key"],"non_secret_key_suffixes":["_url","_host","_user","_id","_domain","_scheme"],"env_config_keys":["OPENROUTER_API_KEY","OPENAI_API_KEY","ANTHROPIC_API_KEY","VOICE_TOOLS_OPENAI_KEY","EXA_API_KEY","PARALLEL_API_KEY","FIRECRAWL_API_KEY","FIRECRAWL_API_URL","FIRECRAWL_GATEWAY_URL","TOOL_GATEWAY_URL","CONNECTOR_GATEWAY_URL","TOOL_GATEWAY_DOMAIN","TOOL_GATEWAY_SCHEME","TOOL_GATEWAY_USER_TOKEN","TAVILY_API_KEY","PERPLEXITY_API_KEY","API_SERVER_KEY","BROWSERBASE_API_KEY","BROWSERBASE_PROJECT_ID","BROWSER_USE_API_KEY","FAL_KEY","TELEGRAM_BOT_TOKEN","DISCORD_BOT_TOKEN","TERMINAL_SSH_HOST","TERMINAL_SSH_USER","TERMINAL_SSH_KEY","SUDO_PASSWORD","SLACK_BOT_TOKEN","SLACK_APP_TOKEN","GITHUB_TOKEN","HONCHO_API_KEY"],"env_config_key_suffixes":["_API_KEY","_TOKEN","_SECRET"],"env_config_key_prefixes":["TERMINAL_SSH"],"non_secret_paths":[["voice","record_key"],["terminal","docker_shared_container_key"],["browser","camofox","session_key"]],"placeholder_pattern":"^\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}$"},"case":"values-constants"}

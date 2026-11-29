@@ -113,7 +113,25 @@ def mkexc(desc):
         bases = (OSError,) if desc.get("os_error") else (Exception,)
         exc = type(name, bases, {})(desc.get("text") or "")
     else:
-        exc = base(desc.get("text") or "")
+        # Some PTB error classes do not take a message string: RetryAfter takes a timedelta and calls
+        # .total_seconds() on it, so `base(text)` raises AttributeError and the oracle dies BEFORE computing an
+        # expectation (measured: "live-error=AttributeError('str' object has no attribute 'total_seconds')" on
+        # case retryafter-veto, which only needs the class name to answer). Construct tolerantly, then carry the
+        # fixture's text on .args so str(exc) still matches the description.
+        text = desc.get("text") or ""
+        try:
+            exc = base(text)
+        except Exception:
+            try:
+                from datetime import timedelta
+                secs = desc.get("retry_after")
+                exc = base(timedelta(seconds=float(secs) if secs is not None else 0.0))
+            except Exception:
+                exc = base()
+            try:
+                exc.args = (text,)
+            except Exception:
+                pass
     for attr in ("retry_after", "status_code", "code", "error_code"):
         if attr in desc:
             try:

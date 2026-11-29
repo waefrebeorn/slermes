@@ -1,31 +1,31 @@
-{"case":"uid-plain","func":"normalize_user_id","value":"123456789"}
-{"case":"uid-padded","func":"normalize_user_id","value":" 0042 "}
-{"case":"uid-letter","func":"normalize_user_id","value":"12a"}
-{"case":"uid-negative","func":"normalize_user_id","value":"-5"}
-{"case":"uid-null","func":"normalize_user_id","value":null}
-{"case":"uid-number","func":"normalize_user_id","value":987654}
-{"case":"uid-empty","func":"normalize_user_id","value":""}
-{"case":"ids-dedupe","func":"normalize_allowed_ids","ids":["111","222","111","333"]}
-{"case":"ids-empty","func":"normalize_allowed_ids","ids":[]}
-{"case":"ids-nonnumeric","func":"normalize_allowed_ids","ids":["111","x1"]}
-{"case":"ids-blank","func":"normalize_allowed_ids","ids":[" 111 ",""]}
-{"case":"ids-padded","func":"normalize_allowed_ids","ids":[" 111 "," 22 "]}
-{"case":"expiry-zulu","func":"parse_expiry_ts","value":"2026-01-02T03:04:05Z"}
-{"case":"expiry-offset","func":"parse_expiry_ts","value":"2026-01-02T03:04:05.250000+02:00"}
-{"case":"expiry-naive","func":"parse_expiry_ts","value":"2026-01-02 03:04:05"}
-{"case":"expiry-date-only","func":"parse_expiry_ts","value":"2026-01-02"}
-{"case":"expiry-garbage","func":"parse_expiry_ts","value":"not-a-date"}
-{"case":"expiry-bad-day","func":"parse_expiry_ts","value":"2026-02-30T00:00:00Z"}
-{"case":"ready-full","func":"ready_payload","record":{"bot_username":"acme_bot","owner_user_id":"424242","expires_at":"2026-01-02T03:04:05Z"}}
-{"case":"ready-empty","func":"ready_payload","record":{}}
-{"case":"start-full","func":"start_payload","payload":{"pairing_id":"pair-1","poll_token":"poll-1","expires_at":"2026-01-02T03:04:05Z","deep_link":"https://t.me/acme_bot?start=pair-1","suggested_username":"acme_bot","qr_payload":"tg://pair?x=1"}}
-{"case":"start-no-deep-link","func":"start_payload","payload":{"pairing_id":"pair-1","poll_token":"poll-1","expires_at":"2026-01-02T03:04:05Z"}}
-{"case":"start-qr-fallback","func":"start_payload","payload":{"pairing_id":"pair-2","poll_token":"poll-2","expires_at":"2026-01-03T00:00:00+00:00","deep_link":"https://t.me/bot?start=pair-2","suggested_username":"  ","qr_payload":null}}
-{"case":"status-already-ready","func":"status_payload","record":{"bot_token":"9:xyz","poll_token":"pt","expires_at":"2026-01-02T03:04:05Z","bot_username":"acme_bot","owner_user_id":"42"},"payload":{"status":"waiting"}}
-{"case":"status-waiting","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"waiting"}}
-{"case":"status-ready","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","token":"123:abc","bot_username":"acme_bot","owner_user_id":"424242"}}
-{"case":"status-ready-bad-owner","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","token":"123:abc","bot_username":"","owner_user_id":"owner-7"}}
-{"case":"status-ready-no-token","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","bot_username":"acme_bot"}}
-{"case":"status-expired","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"expired"}}
-{"case":"status-claimed","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"claimed"}}
-{"case":"status-unknown","func":"status_payload","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"banana"}}
+{"func":"normalize_user_id","out":{"ok":true,"value":"123456789"},"case":"uid-plain","value":"123456789"}
+{"func":"normalize_user_id","out":{"ok":true,"value":"0042"},"case":"uid-padded","value":" 0042 "}
+{"func":"normalize_user_id","out":{"ok":true,"value":null},"case":"uid-letter","value":"12a"}
+{"func":"normalize_user_id","out":{"ok":true,"value":null},"case":"uid-negative","value":"-5"}
+{"func":"normalize_user_id","out":{"ok":true,"value":null},"case":"uid-null","value":null}
+{"func":"normalize_user_id","out":{"ok":true,"value":"987654"},"case":"uid-number","value":987654}
+{"func":"normalize_user_id","out":{"ok":true,"value":null},"case":"uid-empty","value":""}
+{"func":"normalize_allowed_ids","out":{"ok":true,"value":["111","222","333"]},"case":"ids-dedupe","ids":["111","222","111","333"]}
+{"func":"normalize_allowed_ids","out":{"ok":false,"status":400,"detail":"Add at least one allowed Telegram user ID."},"case":"ids-empty","ids":[]}
+{"func":"normalize_allowed_ids","out":{"ok":false,"status":400,"detail":"Allowed Telegram user IDs must be numeric."},"case":"ids-nonnumeric","ids":["111","x1"]}
+{"func":"normalize_allowed_ids","out":{"ok":false,"status":400,"detail":"Allowed Telegram user IDs must be numeric."},"case":"ids-blank","ids":[" 111 ",""]}
+{"func":"normalize_allowed_ids","out":{"ok":true,"value":["111","22"]},"case":"ids-padded","ids":[" 111 "," 22 "]}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":1767323045},"case":"expiry-zulu","value":"2026-01-02T03:04:05Z"}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":1767315845.25},"case":"expiry-offset","value":"2026-01-02T03:04:05.250000+02:00"}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":1767323045},"case":"expiry-naive","value":"2026-01-02 03:04:05"}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":1767312000},"case":"expiry-date-only","value":"2026-01-02"}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":null},"case":"expiry-garbage","value":"not-a-date"}
+{"func":"parse_expiry_ts","out":{"ok":true,"value":null},"case":"expiry-bad-day","value":"2026-02-30T00:00:00Z"}
+{"func":"ready_payload","out":{"ok":true,"value":{"status":"ready","bot_username":"acme_bot","owner_user_id":"424242","expires_at":"2026-01-02T03:04:05Z"}},"case":"ready-full","record":{"bot_username":"acme_bot","owner_user_id":"424242","expires_at":"2026-01-02T03:04:05Z"}}
+{"func":"ready_payload","out":{"ok":true,"value":{"status":"ready","bot_username":null,"owner_user_id":null,"expires_at":null}},"case":"ready-empty","record":{}}
+{"func":"start_payload","out":{"ok":true,"value":{"pairing_id":"pair-1","suggested_username":"acme_bot","deep_link":"https://t.me/acme_bot?start=pair-1","qr_payload":"tg://pair?x=1","expires_at":"2026-01-02T03:04:05Z"}},"case":"start-full","payload":{"pairing_id":"pair-1","poll_token":"poll-1","expires_at":"2026-01-02T03:04:05Z","deep_link":"https://t.me/acme_bot?start=pair-1","suggested_username":"acme_bot","qr_payload":"tg://pair?x=1"}}
+{"func":"start_payload","out":{"ok":false,"status":502,"detail":"Telegram setup service returned an incomplete response."},"case":"start-no-deep-link","payload":{"pairing_id":"pair-1","poll_token":"poll-1","expires_at":"2026-01-02T03:04:05Z"}}
+{"func":"start_payload","out":{"ok":true,"value":{"pairing_id":"pair-2","suggested_username":"","deep_link":"https://t.me/bot?start=pair-2","qr_payload":"https://t.me/bot?start=pair-2","expires_at":"2026-01-03T00:00:00+00:00"}},"case":"start-qr-fallback","payload":{"pairing_id":"pair-2","poll_token":"poll-2","expires_at":"2026-01-03T00:00:00+00:00","deep_link":"https://t.me/bot?start=pair-2","suggested_username":"  ","qr_payload":null}}
+{"func":"status_payload","out":{"ok":true,"value":{"status":"ready","bot_username":"acme_bot","owner_user_id":"42","expires_at":"2026-01-02T03:04:05Z"}},"case":"status-already-ready","record":{"bot_token":"9:xyz","poll_token":"pt","expires_at":"2026-01-02T03:04:05Z","bot_username":"acme_bot","owner_user_id":"42"},"payload":{"status":"waiting"}}
+{"func":"status_payload","out":{"ok":true,"value":{"status":"waiting","expires_at":"2026-01-02T03:04:05Z"}},"case":"status-waiting","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"waiting"}}
+{"func":"status_payload","out":{"ok":true,"value":{"status":"ready","bot_username":"acme_bot","owner_user_id":"424242","expires_at":"2026-01-02T03:04:05Z"}},"case":"status-ready","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","token":"123:abc","bot_username":"acme_bot","owner_user_id":"424242"}}
+{"func":"status_payload","out":{"ok":true,"value":{"status":"ready","bot_username":null,"owner_user_id":null,"expires_at":"2026-01-02T03:04:05Z"}},"case":"status-ready-bad-owner","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","token":"123:abc","bot_username":"","owner_user_id":"owner-7"}}
+{"func":"status_payload","out":{"ok":false,"status":502,"detail":"Telegram setup service returned an incomplete response."},"case":"status-ready-no-token","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"ready","bot_username":"acme_bot"}}
+{"func":"status_payload","out":{"ok":false,"status":410,"detail":"Telegram setup expired. Start a new setup."},"case":"status-expired","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"expired"}}
+{"func":"status_payload","out":{"ok":false,"status":410,"detail":"Telegram setup was already claimed. Start a new setup."},"case":"status-claimed","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"claimed"}}
+{"func":"status_payload","out":{"ok":false,"status":502,"detail":"Telegram setup service returned an unknown status."},"case":"status-unknown","record":{"bot_token":null,"poll_token":"pt","expires_at":"2026-01-02T03:04:05Z"},"payload":{"status":"banana"}}

@@ -1,45 +1,45 @@
-{"func": "constants", "case": "provider-literals"}
-{"func": "setup_schema", "case": "picker-entry"}
-{"func": "headers", "case": "keyed", "api_key": "tvly-abc123"}
-{"func": "headers", "case": "empty-key-keyless", "api_key": ""}
-{"func": "headers", "case": "null-key-keyless", "api_key": null}
-{"func": "headers", "case": "absent-key-keyless"}
-{"func": "headers", "case": "zero-key-keyless", "api_key": 0}
-{"func": "headers", "case": "numeric-key", "api_key": 5}
-{"func": "search_payload", "case": "under-cap", "query": "cats", "limit": 5}
-{"func": "search_payload", "case": "over-cap", "query": "cats", "limit": 25}
-{"func": "search_payload", "case": "at-cap", "query": "cats", "limit": 20}
-{"func": "search_payload", "case": "bool-limit-kept", "query": "cats", "limit": true}
-{"func": "search_payload", "case": "float-limit", "query": "cats", "limit": 2.5}
-{"func": "search_payload", "case": "null-limit", "query": "cats", "limit": null}
-{"func": "search_payload", "case": "string-limit", "query": "cats", "limit": "5"}
-{"func": "search_payload", "case": "null-query", "query": null, "limit": 3}
-{"func": "normalize_search", "case": "two-results", "response": {"results": [{"title": "A", "url": "https://a", "content": "aa"}, {"title": "B", "url": "https://b", "content": "bb"}]}}
-{"func": "normalize_search", "case": "empty-results", "response": {"results": []}}
-{"func": "normalize_search", "case": "absent-results", "response": {}}
-{"func": "normalize_search", "case": "results-null", "response": {"results": null}}
-{"func": "normalize_search", "case": "results-string", "response": {"results": "ab"}}
-{"func": "normalize_search", "case": "result-not-dict", "response": {"results": [1, 2]}}
-{"func": "normalize_search", "case": "missing-fields", "response": {"results": [{}]}}
-{"func": "normalize_search", "case": "null-title", "response": {"results": [{"title": null, "url": "u", "content": "c"}]}}
-{"func": "normalize_search", "case": "response-not-dict", "response": ["results"]}
-{"func": "normalize_documents", "case": "raw-content", "response": {"results": [{"url": "https://a", "title": "A", "raw_content": "raw", "content": "plain"}]}}
-{"func": "normalize_documents", "case": "empty-raw-falls-back", "response": {"results": [{"url": "https://a", "title": "A", "raw_content": "", "content": "plain"}]}}
-{"func": "normalize_documents", "case": "absent-raw-falls-back", "response": {"results": [{"url": "https://a", "content": "plain"}]}}
-{"func": "normalize_documents", "case": "no-content-at-all", "response": {"results": [{"url": "https://a"}]}}
-{"func": "normalize_documents", "case": "failed-results", "response": {"results": [], "failed_results": [{"url": "https://x", "error": "boom"}]}}
-{"func": "normalize_documents", "case": "failed-result-default-error", "response": {"failed_results": [{"url": "https://x"}]}}
-{"func": "normalize_documents", "case": "failed-urls", "response": {"failed_urls": ["https://y", "https://z"]}}
-{"func": "normalize_documents", "case": "failed-urls-non-string", "response": {"failed_urls": [5, {"a": 1}]}}
-{"func": "normalize_documents", "case": "all-three-blocks", "response": {"results": [{"url": "https://a", "title": "A", "content": "aa"}], "failed_results": [{"url": "https://x", "error": "e"}], "failed_urls": ["https://y"]}}
-{"func": "normalize_documents", "case": "results-null", "response": {"results": null}}
-{"func": "normalize_documents", "case": "empty-response", "response": {}}
-{"func": "missing_key_error", "case": "search", "action": "search"}
-{"func": "missing_key_error", "case": "extract", "action": "extract"}
-{"func": "missing_key_error", "case": "absent-action"}
-{"func": "auth", "case": "keyed", "api_key": "tvly-abc", "keyless": false, "action": "search"}
-{"func": "auth", "case": "no-key-no-keyless", "api_key": null, "keyless": false, "action": "search"}
-{"func": "auth", "case": "empty-key-no-keyless", "api_key": "", "keyless": false, "action": "extract"}
-{"func": "auth", "case": "forced-keyless-with-key", "api_key": "tvly-abc", "keyless": true, "action": "search"}
-{"func": "auth", "case": "forced-keyless-no-key", "api_key": null, "keyless": true, "action": "extract"}
-{"func": "auth", "case": "keyless-flag-non-bool", "api_key": "tvly-abc", "keyless": 1, "action": "search"}
+{"func":"constants","out":{"NAME":"tavily","DISPLAY_NAME":"Tavily","KEY_ENV":"TAVILY_API_KEY","EXTRACT":true,"KEYLESS":true,"_CLIENT_NAME":"hermes-agent","_SEARCH_PAYLOAD":{"include_raw_content":false,"include_images":false},"SEARCH_LIMIT_CAP":20},"case":"provider-literals"}
+{"func":"setup_schema","out":{"name":"Tavily","badge":"free · key optional","tag":"Search + extract. Opt-in keyless; set TAVILY_API_KEY for higher limits.","env_vars":[{"key":"TAVILY_API_KEY","prompt":"Tavily API key (optional — keyless works when Tavily is selected)","url":"https://app.tavily.com/home"}]},"case":"picker-entry"}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","Authorization":"Bearer tvly-abc123"},"case":"keyed","api_key":"tvly-abc123"}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","X-Tavily-Access-Mode":"keyless"},"case":"empty-key-keyless","api_key":""}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","X-Tavily-Access-Mode":"keyless"},"case":"null-key-keyless","api_key":null}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","X-Tavily-Access-Mode":"keyless"},"case":"absent-key-keyless"}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","X-Tavily-Access-Mode":"keyless"},"case":"zero-key-keyless","api_key":0}
+{"func":"headers","out":{"X-Client-Name":"hermes-agent","Authorization":"Bearer 5"},"case":"numeric-key","api_key":5}
+{"func":"search_payload","out":{"query":"cats","max_results":5,"include_raw_content":false,"include_images":false},"case":"under-cap","query":"cats","limit":5}
+{"func":"search_payload","out":{"query":"cats","max_results":20,"include_raw_content":false,"include_images":false},"case":"over-cap","query":"cats","limit":25}
+{"func":"search_payload","out":{"query":"cats","max_results":20,"include_raw_content":false,"include_images":false},"case":"at-cap","query":"cats","limit":20}
+{"func":"search_payload","out":{"query":"cats","max_results":true,"include_raw_content":false,"include_images":false},"case":"bool-limit-kept","query":"cats","limit":true}
+{"func":"search_payload","out":{"query":"cats","max_results":2.5,"include_raw_content":false,"include_images":false},"case":"float-limit","query":"cats","limit":2.5}
+{"func":"search_payload","out":{"error":"TypeError"},"case":"null-limit","query":"cats","limit":null}
+{"func":"search_payload","out":{"error":"TypeError"},"case":"string-limit","query":"cats","limit":"5"}
+{"func":"search_payload","out":{"query":null,"max_results":3,"include_raw_content":false,"include_images":false},"case":"null-query","query":null,"limit":3}
+{"func":"normalize_search","out":{"success":true,"data":{"web":[{"title":"A","url":"https://a","description":"aa","position":1},{"title":"B","url":"https://b","description":"bb","position":2}]}},"case":"two-results","response":{"results":[{"title":"A","url":"https://a","content":"aa"},{"title":"B","url":"https://b","content":"bb"}]}}
+{"func":"normalize_search","out":{"success":true,"data":{"web":[]}},"case":"empty-results","response":{"results":[]}}
+{"func":"normalize_search","out":{"success":true,"data":{"web":[]}},"case":"absent-results","response":{}}
+{"func":"normalize_search","out":{"error":"TypeError"},"case":"results-null","response":{"results":null}}
+{"func":"normalize_search","out":{"error":"AttributeError"},"case":"results-string","response":{"results":"ab"}}
+{"func":"normalize_search","out":{"error":"AttributeError"},"case":"result-not-dict","response":{"results":[1,2]}}
+{"func":"normalize_search","out":{"success":true,"data":{"web":[{"title":"","url":"","description":"","position":1}]}},"case":"missing-fields","response":{"results":[{}]}}
+{"func":"normalize_search","out":{"success":true,"data":{"web":[{"title":null,"url":"u","description":"c","position":1}]}},"case":"null-title","response":{"results":[{"title":null,"url":"u","content":"c"}]}}
+{"func":"normalize_search","out":{"error":"AttributeError"},"case":"response-not-dict","response":["results"]}
+{"func":"normalize_documents","out":[{"url":"https://a","title":"A","content":"raw","raw_content":"raw","metadata":{"sourceURL":"https://a","title":"A"}}],"case":"raw-content","response":{"results":[{"url":"https://a","title":"A","raw_content":"raw","content":"plain"}]}}
+{"func":"normalize_documents","out":[{"url":"https://a","title":"A","content":"plain","raw_content":"plain","metadata":{"sourceURL":"https://a","title":"A"}}],"case":"empty-raw-falls-back","response":{"results":[{"url":"https://a","title":"A","raw_content":"","content":"plain"}]}}
+{"func":"normalize_documents","out":[{"url":"https://a","title":"","content":"plain","raw_content":"plain","metadata":{"sourceURL":"https://a","title":""}}],"case":"absent-raw-falls-back","response":{"results":[{"url":"https://a","content":"plain"}]}}
+{"func":"normalize_documents","out":[{"url":"https://a","title":"","content":"","raw_content":"","metadata":{"sourceURL":"https://a","title":""}}],"case":"no-content-at-all","response":{"results":[{"url":"https://a"}]}}
+{"func":"normalize_documents","out":[{"url":"https://x","title":"","content":"","raw_content":"","error":"boom","metadata":{"sourceURL":"https://x"}}],"case":"failed-results","response":{"results":[],"failed_results":[{"url":"https://x","error":"boom"}]}}
+{"func":"normalize_documents","out":[{"url":"https://x","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"https://x"}}],"case":"failed-result-default-error","response":{"failed_results":[{"url":"https://x"}]}}
+{"func":"normalize_documents","out":[{"url":"https://y","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"https://y"}},{"url":"https://z","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"https://z"}}],"case":"failed-urls","response":{"failed_urls":["https://y","https://z"]}}
+{"func":"normalize_documents","out":[{"url":"5","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"5"}},{"url":"{'a': 1}","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"{'a': 1}"}}],"case":"failed-urls-non-string","response":{"failed_urls":[5,{"a":1}]}}
+{"func":"normalize_documents","out":[{"url":"https://a","title":"A","content":"aa","raw_content":"aa","metadata":{"sourceURL":"https://a","title":"A"}},{"url":"https://x","title":"","content":"","raw_content":"","error":"e","metadata":{"sourceURL":"https://x"}},{"url":"https://y","title":"","content":"","raw_content":"","error":"extraction failed","metadata":{"sourceURL":"https://y"}}],"case":"all-three-blocks","response":{"results":[{"url":"https://a","title":"A","content":"aa"}],"failed_results":[{"url":"https://x","error":"e"}],"failed_urls":["https://y"]}}
+{"func":"normalize_documents","out":{"error":"TypeError"},"case":"results-null","response":{"results":null}}
+{"func":"normalize_documents","out":[],"case":"empty-response","response":{}}
+{"func":"missing_key_error","out":"TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home or select Tavily in `hermes tools` for opt-in keyless search.","case":"search","action":"search"}
+{"func":"missing_key_error","out":"TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home or select Tavily in `hermes tools` for opt-in keyless extract.","case":"extract","action":"extract"}
+{"func":"missing_key_error","out":"TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home or select Tavily in `hermes tools` for opt-in keyless None.","case":"absent-action"}
+{"func":"auth","out":{"key":"tvly-abc","missing":null,"prefix":""},"case":"keyed","api_key":"tvly-abc","keyless":false,"action":"search"}
+{"func":"auth","out":{"key":null,"missing":"TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home or select Tavily in `hermes tools` for opt-in keyless search.","prefix":""},"case":"no-key-no-keyless","api_key":null,"keyless":false,"action":"search"}
+{"func":"auth","out":{"key":null,"missing":"TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home or select Tavily in `hermes tools` for opt-in keyless extract.","prefix":""},"case":"empty-key-no-keyless","api_key":"","keyless":false,"action":"extract"}
+{"func":"auth","out":{"key":"","missing":null,"prefix":"keyless "},"case":"forced-keyless-with-key","api_key":"tvly-abc","keyless":true,"action":"search"}
+{"func":"auth","out":{"key":"","missing":null,"prefix":"keyless "},"case":"forced-keyless-no-key","api_key":null,"keyless":true,"action":"extract"}
+{"func":"auth","out":{"key":"","missing":null,"prefix":"keyless "},"case":"keyless-flag-non-bool","api_key":"tvly-abc","keyless":1,"action":"search"}

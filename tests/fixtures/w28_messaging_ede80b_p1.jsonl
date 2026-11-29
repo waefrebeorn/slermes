@@ -1,36 +1,36 @@
-{"case":"mode-bot","func":"normalize_mode","value":"bot"}
-{"case":"mode-self-chat-upper","func":"normalize_mode","value":" Self-Chat "}
-{"case":"mode-default-null","func":"normalize_mode","value":null}
-{"case":"mode-empty-default","func":"normalize_mode","value":""}
-{"case":"mode-blank-error","func":"normalize_mode","value":"   "}
-{"case":"mode-unknown","func":"normalize_mode","value":"web"}
-{"case":"mode-bool","func":"normalize_mode","value":true}
-{"case":"users-basic","func":"normalize_allowed_users","value":" 1, 2 ,, 3 "}
-{"case":"users-phones","func":"normalize_allowed_users","value":" +1 (555) 010-9999 , 44 7700 900123 "}
-{"case":"users-null","func":"normalize_allowed_users","value":null}
-{"case":"users-blank-parts","func":"normalize_allowed_users","value":" , , "}
-{"case":"users-single","func":"normalize_allowed_users","value":"15551234567"}
-{"case":"phone-jid","func":"phone_from_identifier","value":"15551234567:7@s.whatsapp.net"}
-{"case":"phone-cus","func":"phone_from_identifier","value":"447700900123@c.us"}
-{"case":"phone-nodigits","func":"phone_from_identifier","value":"lid:someone"}
-{"case":"phone-null","func":"phone_from_identifier","value":null}
-{"case":"phone-punctuation","func":"phone_from_identifier","value":"  +1 (555) 010-9999  "}
-{"case":"first-id-blank","func":"first_str","candidate":{"jid":"x@c.us","id":"  "},"keys":["id","jid"]}
-{"case":"first-not-dict","func":"first_str","candidate":"not-a-dict","keys":["id"]}
-{"case":"first-number","func":"first_str","candidate":{"id":7},"keys":["id"]}
-{"case":"first-empty","func":"first_str","candidate":{},"keys":["id","jid"]}
-{"case":"linked-me","func":"linked_account","payload":{"me":{"id":"15551234567:3@s.whatsapp.net","name":" Ada "},"account":{"jid":"x"}}}
-{"case":"linked-account-lid","func":"linked_account","payload":{"account":{"lid":"987654321","pushName":"Bob"}}}
-{"case":"linked-empty","func":"linked_account","payload":{}}
-{"case":"linked-verified-name","func":"linked_account","payload":{"me":{"id":"1@s.whatsapp.net","verifiedName":"Acme Corp"},"account":{"name":"acct"}}}
-{"case":"ev-qr","func":"apply_pairing_event","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"qr","qr":"2@abc"}}
-{"case":"ev-qr-blank","func":"apply_pairing_event","record":{"qr_payload":"old","status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"qr","qr":"   "}}
-{"case":"ev-connected","func":"apply_pairing_event","record":{"qr_payload":"q","status":"waiting","error":"boom","account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"connected","user":{"id":"15551234567:1@s.whatsapp.net","name":" Ada Lovelace "}}}
-{"case":"ev-connected-nouser","func":"apply_pairing_event","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"keep","account_name":"keep","account_phone":"1"},"payload":{"event":"connected"}}
-{"case":"ev-connected-blank-user","func":"apply_pairing_event","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"old","account_name":"old","account_phone":"1"},"payload":{"event":"connected","user":{"id":"","name":"  "}}}
-{"case":"ev-error-passkey","func":"apply_pairing_event","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":"passkey_required"}}
-{"case":"ev-error-raw","func":"apply_pairing_event","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":"bridge crashed"}}
-{"case":"ev-error-empty","func":"apply_pairing_event","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":""}}
-{"case":"ev-disconnected-starting","func":"apply_pairing_event","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"disconnected"}}
-{"case":"ev-disconnected-waiting","func":"apply_pairing_event","record":{"qr_payload":"q","status":"waiting","error":"e","account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"disconnected"}}
-{"case":"ev-unknown","func":"apply_pairing_event","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"a","account_name":"b","account_phone":"c"},"payload":{"event":"progress","pct":50}}
+{"func":"normalize_mode","out":{"ok":true,"value":"bot"},"case":"mode-bot","value":"bot"}
+{"func":"normalize_mode","out":{"ok":true,"value":"self-chat"},"case":"mode-self-chat-upper","value":" Self-Chat "}
+{"func":"normalize_mode","out":{"ok":true,"value":"bot"},"case":"mode-default-null","value":null}
+{"func":"normalize_mode","out":{"ok":true,"value":"bot"},"case":"mode-empty-default","value":""}
+{"func":"normalize_mode","out":{"ok":false,"status":400,"detail":"WhatsApp mode must be 'bot' or 'self-chat'."},"case":"mode-blank-error","value":"   "}
+{"func":"normalize_mode","out":{"ok":false,"status":400,"detail":"WhatsApp mode must be 'bot' or 'self-chat'."},"case":"mode-unknown","value":"web"}
+{"func":"normalize_mode","out":{"ok":false,"status":400,"detail":"WhatsApp mode must be 'bot' or 'self-chat'."},"case":"mode-bool","value":true}
+{"func":"normalize_allowed_users","out":{"ok":true,"value":"1,2,3"},"case":"users-basic","value":" 1, 2 ,, 3 "}
+{"func":"normalize_allowed_users","out":{"ok":true,"value":"+1(555)010-9999,447700900123"},"case":"users-phones","value":" +1 (555) 010-9999 , 44 7700 900123 "}
+{"func":"normalize_allowed_users","out":{"ok":true,"value":""},"case":"users-null","value":null}
+{"func":"normalize_allowed_users","out":{"ok":true,"value":""},"case":"users-blank-parts","value":" , , "}
+{"func":"normalize_allowed_users","out":{"ok":true,"value":"15551234567"},"case":"users-single","value":"15551234567"}
+{"func":"phone_from_identifier","out":{"ok":true,"value":"15551234567"},"case":"phone-jid","value":"15551234567:7@s.whatsapp.net"}
+{"func":"phone_from_identifier","out":{"ok":true,"value":"447700900123"},"case":"phone-cus","value":"447700900123@c.us"}
+{"func":"phone_from_identifier","out":{"ok":true,"value":null},"case":"phone-nodigits","value":"lid:someone"}
+{"func":"phone_from_identifier","out":{"ok":true,"value":null},"case":"phone-null","value":null}
+{"func":"phone_from_identifier","out":{"ok":true,"value":"15550109999"},"case":"phone-punctuation","value":"  +1 (555) 010-9999  "}
+{"func":"first_str","out":{"ok":true,"value":"x@c.us"},"case":"first-id-blank","candidate":{"jid":"x@c.us","id":"  "},"keys":["id","jid"]}
+{"func":"first_str","out":{"ok":true,"value":null},"case":"first-not-dict","candidate":"not-a-dict","keys":["id"]}
+{"func":"first_str","out":{"ok":true,"value":"7"},"case":"first-number","candidate":{"id":7},"keys":["id"]}
+{"func":"first_str","out":{"ok":true,"value":null},"case":"first-empty","candidate":{},"keys":["id","jid"]}
+{"func":"linked_account","out":{"ok":true,"value":{"account_id":"15551234567:3@s.whatsapp.net","account_name":"Ada","account_phone":"15551234567"}},"case":"linked-me","payload":{"me":{"id":"15551234567:3@s.whatsapp.net","name":" Ada "},"account":{"jid":"x"}}}
+{"func":"linked_account","out":{"ok":true,"value":{"account_id":"987654321","account_name":"Bob","account_phone":"987654321"}},"case":"linked-account-lid","payload":{"account":{"lid":"987654321","pushName":"Bob"}}}
+{"func":"linked_account","out":{"ok":true,"value":{"account_id":null,"account_name":null,"account_phone":null}},"case":"linked-empty","payload":{}}
+{"func":"linked_account","out":{"ok":true,"value":{"account_id":"1@s.whatsapp.net","account_name":"Acme Corp","account_phone":"1"}},"case":"linked-verified-name","payload":{"me":{"id":"1@s.whatsapp.net","verifiedName":"Acme Corp"},"account":{"name":"acct"}}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"2@abc","status":"waiting","error":null,"account_id":null,"account_name":null,"account_phone":null}},"case":"ev-qr","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"qr","qr":"2@abc"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"old","status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null}},"case":"ev-qr-blank","record":{"qr_payload":"old","status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"qr","qr":"   "}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"q","status":"connected","error":null,"account_id":"15551234567:1@s.whatsapp.net","account_name":"Ada Lovelace","account_phone":"15551234567"}},"case":"ev-connected","record":{"qr_payload":"q","status":"waiting","error":"boom","account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"connected","user":{"id":"15551234567:1@s.whatsapp.net","name":" Ada Lovelace "}}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"q","status":"connected","error":null,"account_id":"keep","account_name":"keep","account_phone":"1"}},"case":"ev-connected-nouser","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"keep","account_name":"keep","account_phone":"1"},"payload":{"event":"connected"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"q","status":"connected","error":null,"account_id":null,"account_name":null,"account_phone":null}},"case":"ev-connected-blank-user","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"old","account_name":"old","account_phone":"1"},"payload":{"event":"connected","user":{"id":"","name":"  "}}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":null,"status":"error","error":"This WhatsApp account requires passkey verification, which dashboard setup cannot do. In a local terminal, run hermes whatsapp --passkey-browser followed by the path to your Chrome or Edge executable.","account_id":null,"account_name":null,"account_phone":null}},"case":"ev-error-passkey","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":"passkey_required"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":null,"status":"error","error":"bridge crashed","account_id":null,"account_name":null,"account_phone":null}},"case":"ev-error-raw","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":"bridge crashed"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":null,"status":"error","error":"WhatsApp pairing failed.","account_id":null,"account_name":null,"account_phone":null}},"case":"ev-error-empty","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"error","error":""}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":null,"status":"waiting","error":null,"account_id":null,"account_name":null,"account_phone":null}},"case":"ev-disconnected-starting","record":{"qr_payload":null,"status":"starting","error":null,"account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"disconnected"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"q","status":"waiting","error":"e","account_id":null,"account_name":null,"account_phone":null}},"case":"ev-disconnected-waiting","record":{"qr_payload":"q","status":"waiting","error":"e","account_id":null,"account_name":null,"account_phone":null},"payload":{"event":"disconnected"}}
+{"func":"apply_pairing_event","out":{"ok":true,"value":{"qr_payload":"q","status":"waiting","error":null,"account_id":"a","account_name":"b","account_phone":"c"}},"case":"ev-unknown","record":{"qr_payload":"q","status":"waiting","error":null,"account_id":"a","account_name":"b","account_phone":"c"},"payload":{"event":"progress","pct":50}}

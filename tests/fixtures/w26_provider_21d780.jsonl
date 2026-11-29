@@ -1,18 +1,18 @@
-{"func": "parse_envelope", "case": "ok-results", "raw": "{\"ok\": true, \"results\": [{\"title\": \"T\", \"url\": \"u\", \"description\": \"D\", \"position\": 1}]}", "exit_code": 0}
-{"func": "parse_envelope", "case": "empty-raw", "raw": "", "exit_code": 1}
-{"func": "parse_envelope", "case": "whitespace-raw", "raw": "  \n\t ", "exit_code": 0}
-{"func": "parse_envelope", "case": "non-dict-envelope", "raw": "1", "exit_code": 0}
-{"func": "parse_envelope", "case": "ok-false-error", "raw": "{\"ok\": false, \"error\": \"boom happened\"}", "exit_code": 1}
-{"func": "parse_envelope", "case": "ok-false-no-error", "raw": "{\"ok\": false}", "exit_code": 1}
-{"func": "parse_envelope", "case": "ok-true-null-results", "raw": "{\"ok\": true, \"results\": null}", "exit_code": 0}
-{"func": "parse_envelope", "case": "non-list-results", "raw": "{\"ok\": true, \"results\": \"nope\"}", "exit_code": 0}
-{"func": "parse_envelope", "case": "padded-envelope", "raw": "  {\"ok\": true, \"results\": []}  \n", "exit_code": 0}
-{"func": "search", "case": "available-ok", "available": true, "seam": "ok", "query": "cats", "limit": 5, "hits": [{"title": "T", "url": "u", "description": "D", "position": 1}]}
-{"func": "search", "case": "limit-zero", "available": true, "seam": "ok", "query": "cats", "limit": 0, "hits": []}
-{"func": "search", "case": "limit-negative", "available": true, "seam": "ok", "query": "cats", "limit": -3, "hits": []}
-{"func": "search", "case": "unavailable", "available": false, "seam": "ok", "query": "cats", "limit": 5, "hits": []}
-{"func": "search", "case": "timeout", "available": true, "seam": "timeout", "query": "cats", "limit": 5, "hits": []}
-{"func": "search", "case": "interrupt", "available": true, "seam": "interrupt", "query": "cats", "limit": 5, "hits": []}
-{"func": "search", "case": "worker-error", "available": true, "seam": "error", "query": "cats", "limit": 5, "hits": []}
-{"func": "setup_schema", "case": "picker-entry"}
-{"func": "constants", "case": "table"}
+{"func":"parse_envelope","out":{"ok":true,"results":[{"title":"T","url":"u","description":"D","position":1}]},"case":"ok-results","raw":"{\"ok\": true, \"results\": [{\"title\": \"T\", \"url\": \"u\", \"description\": \"D\", \"position\": 1}]}","exit_code":0}
+{"func":"parse_envelope","out":{"error":"DDGS worker exited without a result (code=1)"},"case":"empty-raw","raw":"","exit_code":1}
+{"func":"parse_envelope","out":{"error":"DDGS worker exited without a result (code=0)"},"case":"whitespace-raw","raw":"  \n\t ","exit_code":0}
+{"func":"parse_envelope","out":{"error":"DDGS worker returned an invalid envelope: 1"},"case":"non-dict-envelope","raw":"1","exit_code":0}
+{"func":"parse_envelope","out":{"error":"boom happened"},"case":"ok-false-error","raw":"{\"ok\": false, \"error\": \"boom happened\"}","exit_code":1}
+{"func":"parse_envelope","out":{"error":"DDGS worker failed"},"case":"ok-false-no-error","raw":"{\"ok\": false}","exit_code":1}
+{"func":"parse_envelope","out":{"ok":true,"results":[]},"case":"ok-true-null-results","raw":"{\"ok\": true, \"results\": null}","exit_code":0}
+{"func":"parse_envelope","out":{"error":"DDGS worker returned non-list results"},"case":"non-list-results","raw":"{\"ok\": true, \"results\": \"nope\"}","exit_code":0}
+{"func":"parse_envelope","out":{"ok":true,"results":[]},"case":"padded-envelope","raw":"  {\"ok\": true, \"results\": []}  \n","exit_code":0}
+{"func":"search","out":{"result":{"success":true,"data":{"web":[{"title":"T","url":"u","description":"D","position":1}]}},"safe_limit":5},"case":"available-ok","available":true,"seam":"ok","query":"cats","limit":5,"hits":[{"title":"T","url":"u","description":"D","position":1}]}
+{"func":"search","out":{"result":{"success":true,"data":{"web":[]}},"safe_limit":1},"case":"limit-zero","available":true,"seam":"ok","query":"cats","limit":0,"hits":[]}
+{"func":"search","out":{"result":{"success":true,"data":{"web":[]}},"safe_limit":1},"case":"limit-negative","available":true,"seam":"ok","query":"cats","limit":-3,"hits":[]}
+{"func":"search","out":{"result":{"success":false,"error":"ddgs package is not installed — run `pip install ddgs`"},"safe_limit":null},"case":"unavailable","available":false,"seam":"ok","query":"cats","limit":5,"hits":[]}
+{"func":"search","out":{"result":{"success":false,"error":"DuckDuckGo search timed out after 30s — DuckDuckGo may be rate-limiting or slow. Try again later or switch to a different search provider."},"safe_limit":5},"case":"timeout","available":true,"seam":"timeout","query":"cats","limit":5,"hits":[]}
+{"func":"search","out":{"result":{"success":false,"error":"DuckDuckGo search interrupted"},"safe_limit":5},"case":"interrupt","available":true,"seam":"interrupt","query":"cats","limit":5,"hits":[]}
+{"func":"search","out":{"result":{"success":false,"error":"DuckDuckGo search failed: boom"},"safe_limit":5},"case":"worker-error","available":true,"seam":"error","query":"cats","limit":5,"hits":[]}
+{"func":"setup_schema","out":{"name":"DuckDuckGo (ddgs)","badge":"free · no key · search only","tag":"Search via the ddgs Python package — no API key (pair with any extract provider)","env_vars":[],"post_setup":"ddgs"},"case":"picker-entry"}
+{"func":"constants","out":{"search_timeout_secs":30,"poll_interval_secs":0.10000000000000001,"terminate_grace_secs":1,"name":"ddgs","display_name":"DuckDuckGo (ddgs)"},"case":"table"}

@@ -1,28 +1,28 @@
-{"func": "constants", "case": "pattern-tables"}
-{"func": "utf16_len", "case": "empty", "text": ""}
-{"func": "utf16_len", "case": "ascii", "text": "abc"}
-{"func": "utf16_len", "case": "bmp-wide", "text": "例え"}
-{"func": "utf16_len", "case": "astral", "text": "😀"}
-{"func": "utf16_len", "case": "mixed", "text": "a😀b"}
-{"func": "split_fenced", "case": "no-fence", "text": "plain text"}
-{"func": "split_fenced", "case": "one-fence", "text": "a\n```\ncode\n```\nb"}
-{"func": "split_fenced", "case": "inline-fence", "text": "```x```"}
-{"func": "split_fenced", "case": "unclosed", "text": "no close ``` here"}
-{"func": "split_fenced", "case": "two-fences", "text": "a```b```c```d```e"}
-{"func": "split_fenced", "case": "longer-fence-inner", "text": "````\na```b\n````"}
-{"func": "normalize_bullets", "case": "dash-list", "text": "- a\n- b"}
-{"func": "normalize_bullets", "case": "star-list", "text": "* a"}
-{"func": "normalize_bullets", "case": "plus-list", "text": "+ a"}
-{"func": "normalize_bullets", "case": "indented", "text": "  - a"}
-{"func": "normalize_bullets", "case": "inside-fence", "text": "```\n- a\n```"}
-{"func": "normalize_bullets", "case": "four-spaces", "text": "    - a"}
-{"func": "normalize_bullets", "case": "no-bullet", "text": "a - b\n-- c"}
-{"func": "markdown_to_signal", "case": "bold", "text": "say **bold** now"}
-{"func": "markdown_to_signal", "case": "italic-star", "text": "an *emphatic* word"}
-{"func": "markdown_to_signal", "case": "heading-and-body", "text": "# Title\n\nbody text"}
-{"func": "markdown_to_signal", "case": "fence-block", "text": "before\n```\nline1\nline2\n```\nafter"}
-{"func": "markdown_to_signal", "case": "heading-in-fence", "text": "```\n# not a heading\n```\nafter"}
-{"func": "markdown_to_signal", "case": "bold-wrapping-code", "text": "**run `x`**"}
-{"func": "markdown_to_signal", "case": "bullets-and-bold", "text": "- one **b**\n- two"}
-{"func": "markdown_to_signal", "case": "blank-line-collapse", "text": "a\n\n\n\nb"}
-{"func": "markdown_to_signal", "case": "empty", "text": ""}
+{"func":"constants","out":{"table_width":40,"styles":["BOLD","ITALIC","MONOSPACE","STRIKETHROUGH"],"inline_patterns":[["`(.+?)`","MONOSPACE"],["\\*\\*(.+?)\\*\\*","BOLD"],["__(.+?)__","BOLD"],["~~(.+?)~~","STRIKETHROUGH"],["(?<!\\*)\\*(?!\\*| )(.+?)(?<!\\*)\\*(?!\\*)","ITALIC"],["(?<!\\w)_(?!_)(.+?)(?<!_)_(?!\\w)","ITALIC"]],"code_block_pattern":"(`{3,})[a-zA-Z0-9_+-]*\\n?(.*?)\\1(?!`)","fence_split_pattern":"((`{3,}).*?\\2(?!`))","heading_pattern":"^#{1,6}\\s+"},"case":"pattern-tables"}
+{"func":"utf16_len","out":0,"case":"empty","text":""}
+{"func":"utf16_len","out":3,"case":"ascii","text":"abc"}
+{"func":"utf16_len","out":2,"case":"bmp-wide","text":"例え"}
+{"func":"utf16_len","out":2,"case":"astral","text":"😀"}
+{"func":"utf16_len","out":4,"case":"mixed","text":"a😀b"}
+{"func":"split_fenced","out":["plain text"],"case":"no-fence","text":"plain text"}
+{"func":"split_fenced","out":["a\n","```\ncode\n```","\nb"],"case":"one-fence","text":"a\n```\ncode\n```\nb"}
+{"func":"split_fenced","out":["","```x```",""],"case":"inline-fence","text":"```x```"}
+{"func":"split_fenced","out":["no close ``` here"],"case":"unclosed","text":"no close ``` here"}
+{"func":"split_fenced","out":["a","```b```","c","```d```","e"],"case":"two-fences","text":"a```b```c```d```e"}
+{"func":"split_fenced","out":["","````\na```b\n````",""],"case":"longer-fence-inner","text":"````\na```b\n````"}
+{"func":"normalize_bullets","out":"• a\n• b","case":"dash-list","text":"- a\n- b"}
+{"func":"normalize_bullets","out":"• a","case":"star-list","text":"* a"}
+{"func":"normalize_bullets","out":"• a","case":"plus-list","text":"+ a"}
+{"func":"normalize_bullets","out":"  • a","case":"indented","text":"  - a"}
+{"func":"normalize_bullets","out":"```\n- a\n```","case":"inside-fence","text":"```\n- a\n```"}
+{"func":"normalize_bullets","out":"    - a","case":"four-spaces","text":"    - a"}
+{"func":"normalize_bullets","out":"a - b\n-- c","case":"no-bullet","text":"a - b\n-- c"}
+{"func":"markdown_to_signal","out":{"text":"say bold now","styles":["4:4:BOLD"]},"case":"bold","text":"say **bold** now"}
+{"func":"markdown_to_signal","out":{"text":"an emphatic word","styles":["3:8:ITALIC"]},"case":"italic-star","text":"an *emphatic* word"}
+{"func":"markdown_to_signal","out":{"text":"Title\n\nbody text","styles":["0:5:BOLD"]},"case":"heading-and-body","text":"# Title\n\nbody text"}
+{"func":"markdown_to_signal","out":{"text":"before\nline1\nline2\nafter","styles":["7:11:MONOSPACE"]},"case":"fence-block","text":"before\n```\nline1\nline2\n```\nafter"}
+{"func":"markdown_to_signal","out":{"text":"# not a heading\nafter","styles":["0:15:MONOSPACE"]},"case":"heading-in-fence","text":"```\n# not a heading\n```\nafter"}
+{"func":"markdown_to_signal","out":{"text":"**run x**","styles":["6:1:MONOSPACE"]},"case":"bold-wrapping-code","text":"**run `x`**"}
+{"func":"markdown_to_signal","out":{"text":"• one b\n• two","styles":["6:1:BOLD"]},"case":"bullets-and-bold","text":"- one **b**\n- two"}
+{"func":"markdown_to_signal","out":{"text":"a\n\nb","styles":[]},"case":"blank-line-collapse","text":"a\n\n\n\nb"}
+{"func":"markdown_to_signal","out":{"text":"","styles":[]},"case":"empty","text":""}

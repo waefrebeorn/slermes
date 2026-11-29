@@ -1359,9 +1359,15 @@ json_t *w27_adapter_a96ad6_p6_is_rich_fallback_error(const json_t *req) {
 
 /* PoP: w27_adapter_a96ad6_p7_is_timed_out @ adapter.py:TelegramAdapter._is_timed_out */
 json_t *w27_adapter_a96ad6_p7_is_timed_out(const json_t *req) {
-    /* The PTB TimedOut isinstance() rung needs the SDK (seam); the message-text
-     * rung is what a build without python-telegram-bot can decide. */
-    return jd_bool(jd_contains_ci(jd_err_text(jd_get(req, "error")), "timed out"));
+    /* Python: `bool((_TimedOut and isinstance(exc, _TimedOut)) or "timed out" in str(exc).lower())`, with _TimedOut
+     * imported from telegram.error. The seam models an exception as {name, text}, so `isinstance(exc, TimedOut)` IS
+     * "the exception's class is TimedOut" -- the port used to skip that rung as an SDK-only seam and answered False for
+     * an error literally named TimedOut (measured: py=True c=False on case 'class'). _TimedOut is only None when the
+     * import fails, and in this adapter it resolves. */
+    const json_t *err = jd_get(req, "error");
+    const char *name = jd_get_text(err, "name");
+    if (name && strcmp(name, "TimedOut") == 0) return jd_bool(1);
+    return jd_bool(jd_contains_ci(jd_err_text(err), "timed out"));
 }
 
 /* reply_to_mode policy: "off" never threads, "all" always, "first" only chunk 0. */

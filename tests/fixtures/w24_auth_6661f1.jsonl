@@ -1,24 +1,24 @@
-{"func": "constants", "case": "ttl-table"}
-{"func": "sign", "case": "basic", "payload": "hello", "secret": "key"}
-{"func": "sign", "case": "empty-payload", "payload": "", "secret": "key"}
-{"func": "sign", "case": "empty-secret", "payload": "hello", "secret": ""}
-{"func": "sign", "case": "unicode-payload", "payload": "héllo→ok", "secret": "sécret"}
-{"func": "sign", "case": "multi-block-payload", "payload": "abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcd", "secret": "k"}
-{"func": "sign", "case": "long-secret-over-64", "payload": "x", "secret": "0123456789012345678901234567890123456789012345678901234567890123456789"}
-{"func": "sign", "case": "null-payload", "payload": null, "secret": "key"}
-{"func": "sign", "case": "int-payload", "payload": 42, "secret": "key"}
-{"func": "make_token", "case": "ttl-zero", "payload": "gw-01", "secret": "k", "ttl_seconds": 0, "now": 1700000000}
-{"func": "make_token", "case": "ttl-negative", "payload": "gw-01", "secret": "k", "ttl_seconds": -5, "now": 1700000000}
-{"func": "make_token", "case": "ttl-300", "payload": "gw-01", "secret": "k", "ttl_seconds": 300, "now": 1700000000}
-{"func": "make_token", "case": "ttl-one", "payload": "gateway:primary", "secret": "s3cr3t", "ttl_seconds": 1, "now": 1700000000}
-{"func": "make_token", "case": "ttl-bool-true", "payload": "gw", "secret": "k", "ttl_seconds": true, "now": 1700000000}
-{"func": "make_token", "case": "ttl-null-errors", "payload": "gw", "secret": "k", "ttl_seconds": null, "now": 1700000000}
-{"func": "make_token", "case": "ttl-absent-defaults-zero", "payload": "gw", "secret": "k", "now": 1700000000}
-{"func": "make_token", "case": "float-now-truncates", "payload": "gw", "secret": "k", "ttl_seconds": 60, "now": 1700000000.75}
-{"func": "make_token", "case": "empty-secret", "payload": "gw", "secret": "", "ttl_seconds": 10, "now": 1700000000}
-{"func": "make_upgrade_token", "case": "default-ttl", "gateway_id": "gw-9", "secret": "k", "now": 1700000000}
-{"func": "make_upgrade_token", "case": "ttl-zero", "gateway_id": "gw-9", "secret": "k", "ttl_seconds": 0, "now": 1700000000}
-{"func": "make_upgrade_token", "case": "ttl-60", "gateway_id": "gw-9", "secret": "k", "ttl_seconds": 60, "now": 1700000000}
-{"func": "make_upgrade_token", "case": "missing-secret", "gateway_id": "gw-9", "now": 1700000000}
-{"func": "make_upgrade_token", "case": "ttl-negative", "gateway_id": "gw-9", "secret": "k", "ttl_seconds": -5, "now": 1700000000}
-{"func": "make_upgrade_token", "case": "float-now", "gateway_id": "gw-9", "secret": "k", "ttl_seconds": 300, "now": 1700000000.5}
+{"func":"constants","out":{"default_upgrade_ttl_seconds":300},"case":"ttl-table"}
+{"func":"sign","out":"9307b3b915efb5171ff14d8cb55fbcc798c6c0ef1456d66ded1a6aa723a58b7b","case":"basic","payload":"hello","secret":"key"}
+{"func":"sign","out":"5d5d139563c95b5967b9bd9a8c9b233a9dedb45072794cd232dc1b74832607d0","case":"empty-payload","payload":"","secret":"key"}
+{"func":"sign","out":"4352b26e33fe0d769a8922a6ba29004109f01688e26acc9e6cb347e5a5afc4da","case":"empty-secret","payload":"hello","secret":""}
+{"func":"sign","out":"f60973854bcda90bc277c062df57fda75fc9e75afc993e8857dbc264e7dae80f","case":"unicode-payload","payload":"héllo→ok","secret":"sécret"}
+{"func":"sign","out":"544f5adb8270ffaac535609a72e6b0d05bb0869e7c92225dc28cfedfbcd3459b","case":"multi-block-payload","payload":"abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcd","secret":"k"}
+{"func":"sign","out":"704ef54bdacd8283e1818490de6892a7e99af6f8659d3abbe1bd0bbd7e3f0a0a","case":"long-secret-over-64","payload":"x","secret":"0123456789012345678901234567890123456789012345678901234567890123456789"}
+{"func":"sign","out":null,"case":"null-payload","payload":null,"secret":"key"}
+{"func":"sign","out":null,"case":"int-payload","payload":42,"secret":"key"}
+{"func":"make_token","out":"Z3ctMDE6MDo4ZjM2NDZkOTg1NmMwMGQwZWRiZDE0OGI2YmM3MzI3ZDk5NmM4MmU5YTAwYWUxZWZmOTM2MGU2Yjg1YTRiNDNl","case":"ttl-zero","payload":"gw-01","secret":"k","ttl_seconds":0,"now":1700000000}
+{"func":"make_token","out":"Z3ctMDE6MDo4ZjM2NDZkOTg1NmMwMGQwZWRiZDE0OGI2YmM3MzI3ZDk5NmM4MmU5YTAwYWUxZWZmOTM2MGU2Yjg1YTRiNDNl","case":"ttl-negative","payload":"gw-01","secret":"k","ttl_seconds":-5,"now":1700000000}
+{"func":"make_token","out":"Z3ctMDE6MTcwMDAwMDMwMDpkOGFiNDlmNjU3YWI5NDU0MjQ4MzI4NzFlZjQ0MTY3ZTMwOTI2ODhhOWM3OWE1ZGRjMzViMDM5NzdlNDcwMDg1","case":"ttl-300","payload":"gw-01","secret":"k","ttl_seconds":300,"now":1700000000}
+{"func":"make_token","out":"Z2F0ZXdheTpwcmltYXJ5OjE3MDAwMDAwMDE6NDE2MGVjYjFhODFkMWM4ZmQzOGU5YTQzYWQxNTkxMTBlYjRjZjY3YWJkY2NhNjY2ZjQ5MWExNGI0NGE2ZmNjMA","case":"ttl-one","payload":"gateway:primary","secret":"s3cr3t","ttl_seconds":1,"now":1700000000}
+{"func":"make_token","out":"Z3c6MTcwMDAwMDAwMTpiZGMzYjdkMTM0MDMxZWY4ZjM5NDIxMGViMmY4YzU4OWNlYWQzOGY1OWJhNGUyY2E3YTBiY2MzMGVhMzk5NmRi","case":"ttl-bool-true","payload":"gw","secret":"k","ttl_seconds":true,"now":1700000000}
+{"func":"make_token","out":null,"case":"ttl-null-errors","payload":"gw","secret":"k","ttl_seconds":null,"now":1700000000}
+{"func":"make_token","out":"Z3c6MDoyMTE1ODhhOTdiN2MzNmU2NzdmYmU4MGVkNThlYWNlZmUzNmJiYzY4NWVlZTE5OTIyMmUzYTVhZTJmNWJjNjM2","case":"ttl-absent-defaults-zero","payload":"gw","secret":"k","now":1700000000}
+{"func":"make_token","out":"Z3c6MTcwMDAwMDA2MDplYjI0YWYxMWZlMjhmNTg0N2M3ZjY3NjA4NTQ4NTU3Zjk1NDY0NzliZmZhNzliODcxZmQyYzE5MWUyYTBlZmIx","case":"float-now-truncates","payload":"gw","secret":"k","ttl_seconds":60,"now":1700000000.75}
+{"func":"make_token","out":"Z3c6MTcwMDAwMDAxMDplMjUyOWVkY2Y2OTg5NWIyMzBkZTk1MzA1MjkwYTgxYWExYjNhODhhMmM1NzM5NmUyNTczOTY2NmQyODE5N2Y4","case":"empty-secret","payload":"gw","secret":"","ttl_seconds":10,"now":1700000000}
+{"func":"make_upgrade_token","out":"Z3ctOToxNzAwMDAwMzAwOjJhODNjZmQ5NjllYTNmNjFmNzQ1MzY5Y2M2MGM5YWQwZmYzYzY3ZmU1NDhjMzJmZWU3NmQwNzEyMzQzM2MzNzI","case":"default-ttl","gateway_id":"gw-9","secret":"k","now":1700000000}
+{"func":"make_upgrade_token","out":"Z3ctOTowOmUwM2E0NmQ4YWU2ZjJjZmRmYjY4OTg5MzJkMDdkODdhYmZkMzllZTk5ODRkOGE2ZjAyYzM0NzlhMzA0Y2RlMDI","case":"ttl-zero","gateway_id":"gw-9","secret":"k","ttl_seconds":0,"now":1700000000}
+{"func":"make_upgrade_token","out":"Z3ctOToxNzAwMDAwMDYwOjQ1ZTc4ZGQ4MzAzYmM1Y2VjYWQ4YTVmZGRkZmM0MjI3NGZmZWI4YjRhYzEzM2UzMjU0NDA5MTAxYzIzNTEzMTg","case":"ttl-60","gateway_id":"gw-9","secret":"k","ttl_seconds":60,"now":1700000000}
+{"func":"make_upgrade_token","out":null,"case":"missing-secret","gateway_id":"gw-9","now":1700000000}
+{"func":"make_upgrade_token","out":"Z3ctOTowOmUwM2E0NmQ4YWU2ZjJjZmRmYjY4OTg5MzJkMDdkODdhYmZkMzllZTk5ODRkOGE2ZjAyYzM0NzlhMzA0Y2RlMDI","case":"ttl-negative","gateway_id":"gw-9","secret":"k","ttl_seconds":-5,"now":1700000000}
+{"func":"make_upgrade_token","out":"Z3ctOToxNzAwMDAwMzAwOjJhODNjZmQ5NjllYTNmNjFmNzQ1MzY5Y2M2MGM5YWQwZmYzYzY3ZmU1NDhjMzJmZWU3NmQwNzEyMzQzM2MzNzI","case":"float-now","gateway_id":"gw-9","secret":"k","ttl_seconds":300,"now":1700000000.5}

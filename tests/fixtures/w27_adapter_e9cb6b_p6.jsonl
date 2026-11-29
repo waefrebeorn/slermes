@@ -1,16 +1,16 @@
-{"func": "constants", "case": "all"}
-{"func": "model_picker_reactions", "case": "table"}
-{"func": "choice_picker_reactions", "case": "table"}
-{"func": "approval_reaction_map", "case": "table"}
-{"func": "yaml_bridge", "case": "table"}
-{"func": "image_exts", "case": "set"}
-{"func": "media_exts", "case": "set"}
-{"func": "txn_id", "case": "normal", "ms": 1795508639004, "rand_hex": "deadbeef"}
-{"func": "txn_id", "case": "zero", "ms": 0, "rand_hex": "00000000"}
-{"func": "txn_id", "case": "empty_hex", "ms": 123, "rand_hex": ""}
-{"func": "duplicate_events", "case": "dedup", "ids": ["$a", "$a", "$b", "$c", "$d", "$a"]}
-{"func": "duplicate_events", "case": "skips_falsy", "ids": ["", "$a", "", "$a"]}
-{"func": "duplicate_events", "case": "empty", "ids": []}
-{"func": "duplicate_events", "case": "null", "ids": null}
-{"func": "duplicate_events", "case": "single", "ids": ["$only"]}
-{"func": "duplicate_events", "case": "all_same", "ids": ["$x", "$x", "$x", "$x"]}
+{"func":"constants","out":{"max_content_bytes":45000,"max_message_length_ceiling":15000,"default_max_message_length":15000,"split_threshold":14900,"startup_grace_seconds":5,"voice_waveform_bins":30,"exec_approval_cmd_budget":2000},"case":"all"}
+{"func":"model_picker_reactions","out":["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"],"case":"table"}
+{"func":"choice_picker_reactions","out":["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟","🅰️","🅱️"],"case":"table"}
+{"func":"approval_reaction_map","out":{"✅":"once","🌀":"session","♾️":"always","♾":"always","❌":"deny","❎":"deny"},"case":"table"}
+{"func":"yaml_bridge","out":[["require_mention","MATRIX_REQUIRE_MENTION","lower"],["process_notices","MATRIX_PROCESS_NOTICES","lower"],["session_scope","MATRIX_SESSION_SCOPE","lower"],["auto_thread","MATRIX_AUTO_THREAD","lower"],["dm_mention_threads","MATRIX_DM_MENTION_THREADS","lower"],["allowed_users","MATRIX_ALLOWED_USERS","csv"],["free_response_rooms","MATRIX_FREE_RESPONSE_ROOMS","csv"],["allowed_rooms","MATRIX_ALLOWED_ROOMS","csv"],["ignore_user_patterns","MATRIX_IGNORE_USER_PATTERNS","csv"],["max_message_length","MATRIX_MAX_MESSAGE_LENGTH","str"]],"case":"table"}
+{"func":"image_exts","out":[".avif",".bmp",".gif",".heic",".heif",".jpeg",".jpg",".png",".svg",".webp"],"case":"set"}
+{"func":"media_exts","out":[".aac",".amr",".flac",".m4a",".mkv",".mov",".mp3",".mp4",".oga",".ogg",".opus",".wav",".webm"],"case":"set"}
+{"func":"txn_id","out":"hermes_1795508639004_deadbeef","case":"normal","ms":1795508639004,"rand_hex":"deadbeef"}
+{"func":"txn_id","out":"hermes_0_00000000","case":"zero","ms":0,"rand_hex":"00000000"}
+{"func":"txn_id","out":"hermes_123_","case":"empty_hex","ms":123,"rand_hex":""}
+{"func":"duplicate_events","out":[false,true,false,false,false,true],"case":"dedup","ids":["$a","$a","$b","$c","$d","$a"]}
+{"func":"duplicate_events","out":[false,false,false,true],"case":"skips_falsy","ids":["","$a","","$a"]}
+{"func":"duplicate_events","out":[],"case":"empty","ids":[]}
+{"func":"duplicate_events","out":[],"case":"null","ids":null}
+{"func":"duplicate_events","out":[false],"case":"single","ids":["$only"]}
+{"func":"duplicate_events","out":[false,true,true,true],"case":"all_same","ids":["$x","$x","$x","$x"]}

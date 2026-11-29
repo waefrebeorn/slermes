@@ -1,37 +1,37 @@
-{"func":"tail","case":"shorter","text":"abcdef","limit":3}
-{"func":"tail","case":"exact","text":"abc","limit":3}
-{"func":"tail","case":"limit-larger","text":"abc","limit":10}
-{"func":"tail","case":"limit-zero","text":"abc","limit":0}
-{"func":"tail","case":"negative-limit","text":"abcdef","limit":-2}
-{"func":"tail","case":"empty-text","text":"","limit":5}
-{"func":"tail","case":"default-limit","text":"abc"}
-{"func":"tail","case":"unicode","text":"héllo wörld","limit":5}
-{"func":"phase_result","case":"ok","phase":"build","command":"npm run build","exit_code":0,"duration":1.25,"output_tail":"done"}
-{"func":"phase_result","case":"failed","phase":"test","command":"pytest","exit_code":1,"duration":0.5,"output_tail":"1 failed"}
-{"func":"phase_result","case":"timed-out","phase":"build","command":"make","exit_code":null,"duration":600.0,"output_tail":"","timed_out":true}
-{"func":"phase_result","case":"timed-out-signalled-zero","phase":"start","command":"sleep","exit_code":0,"duration":60.75,"output_tail":"","timed_out":true}
-{"func":"phase_result","case":"no-exit-code","phase":"bootstrap","command":"x","exit_code":null,"duration":0.0,"output_tail":""}
-{"func":"phase_result","case":"fractional-duration","phase":"test","command":"y","exit_code":0,"duration":12.375,"output_tail":"ok"}
-{"func":"phase_result","case":"signal-exit","phase":"test","command":"z","exit_code":-9,"duration":2.5,"output_tail":""}
-{"func":"readiness_result","case":"ready","url":"http://127.0.0.1:8000/health","ready":true,"status_code":200,"duration":0.5}
-{"func":"readiness_result","case":"not-ready","url":"http://127.0.0.1:8000/","ready":false,"status_code":null,"duration":60.0,"error":"Connection refused"}
-{"func":"readiness_result","case":"server-error","url":"http://127.0.0.1:8000/","ready":true,"status_code":503,"duration":3.375}
-{"func":"readiness_result","case":"with-tail","url":"u","ready":true,"status_code":200,"duration":0.0,"output_tail":"listening on 8000"}
-{"func":"verify_ok","case":"all-pass","phases":[{"exit_code":0,"duration":1.0},{"exit_code":0,"duration":2.0}]}
-{"func":"verify_ok","case":"one-fails","phases":[{"exit_code":0},{"exit_code":2}]}
-{"func":"verify_ok","case":"no-phases","phases":[]}
-{"func":"verify_ok","case":"readiness-not-ready","phases":[{"exit_code":0}],"readiness":{"ready":false,"status_code":null}}
-{"func":"verify_ok","case":"readiness-ready","phases":[{"exit_code":0}],"readiness":{"ready":true,"status_code":200}}
-{"func":"verify_ok","case":"phase-timed-out","phases":[{"exit_code":0,"timed_out":true}]}
-{"func":"compose_live_state_reason","case":"clean","mode":"ok","returncode":0,"stdout":""}
-{"func":"compose_live_state_reason","case":"running-containers","mode":"ok","returncode":0,"stdout":"web-1\nworker-1\n"}
-{"func":"compose_live_state_reason","case":"blank-lines-only","mode":"ok","returncode":0,"stdout":"\n  \n"}
-{"func":"compose_live_state_reason","case":"probe-failed","mode":"ok","returncode":1,"stdout":"","stderr":"Cannot connect to the Docker daemon\nsecond line\n"}
-{"func":"compose_live_state_reason","case":"probe-failed-stdout","mode":"ok","returncode":2,"stdout":"boom","stderr":""}
-{"func":"compose_live_state_reason","case":"docker-missing","mode":"missing","returncode":0,"stdout":""}
-{"func":"compose_live_state_reason","case":"daemon-hung","mode":"timeout","returncode":0,"stdout":""}
-{"func":"compose_live_state_reason","case":"probe-failed-no-output","mode":"ok","returncode":1,"stdout":"","stderr":"  \n\n"}
-{"func":"verify_refusal","case":"build-list","reason":"this compose project already has running container(s): web-1","build":["docker compose build"],"recipe":"compose-app"}
-{"func":"verify_refusal","case":"no-build-list","reason":"docker compose ps timed out after 15s; live containers cannot be ruled out","build":null,"recipe":"app"}
-{"func":"verify_refusal","case":"custom-command","reason":"r","build":["docker compose up --build"],"recipe":"svc"}
-{"func":"constants","case":"literals"}
+{"func":"tail","out":"def","case":"shorter","text":"abcdef","limit":3}
+{"func":"tail","out":"abc","case":"exact","text":"abc","limit":3}
+{"func":"tail","out":"abc","case":"limit-larger","text":"abc","limit":10}
+{"func":"tail","out":"abc","case":"limit-zero","text":"abc","limit":0}
+{"func":"tail","out":"cdef","case":"negative-limit","text":"abcdef","limit":-2}
+{"func":"tail","out":"","case":"empty-text","text":"","limit":5}
+{"func":"tail","out":"abc","case":"default-limit","text":"abc"}
+{"func":"tail","out":"wörld","case":"unicode","text":"héllo wörld","limit":5}
+{"func":"phase_result","out":{"phase":"build","command":"npm run build","exitCode":0,"duration":1.25,"ok":true,"timedOut":false,"outputTail":"done"},"case":"ok","phase":"build","command":"npm run build","exit_code":0,"duration":1.25,"output_tail":"done"}
+{"func":"phase_result","out":{"phase":"test","command":"pytest","exitCode":1,"duration":0.5,"ok":false,"timedOut":false,"outputTail":"1 failed"},"case":"failed","phase":"test","command":"pytest","exit_code":1,"duration":0.5,"output_tail":"1 failed"}
+{"func":"phase_result","out":{"phase":"build","command":"make","exitCode":null,"duration":600,"ok":false,"timedOut":true,"outputTail":""},"case":"timed-out","phase":"build","command":"make","exit_code":null,"duration":600,"output_tail":"","timed_out":true}
+{"func":"phase_result","out":{"phase":"start","command":"sleep","exitCode":0,"duration":60.75,"ok":false,"timedOut":true,"outputTail":""},"case":"timed-out-signalled-zero","phase":"start","command":"sleep","exit_code":0,"duration":60.75,"output_tail":"","timed_out":true}
+{"func":"phase_result","out":{"phase":"bootstrap","command":"x","exitCode":null,"duration":0,"ok":false,"timedOut":false,"outputTail":""},"case":"no-exit-code","phase":"bootstrap","command":"x","exit_code":null,"duration":0,"output_tail":""}
+{"func":"phase_result","out":{"phase":"test","command":"y","exitCode":0,"duration":12.375,"ok":true,"timedOut":false,"outputTail":"ok"},"case":"fractional-duration","phase":"test","command":"y","exit_code":0,"duration":12.375,"output_tail":"ok"}
+{"func":"phase_result","out":{"phase":"test","command":"z","exitCode":-9,"duration":2.5,"ok":false,"timedOut":false,"outputTail":""},"case":"signal-exit","phase":"test","command":"z","exit_code":-9,"duration":2.5,"output_tail":""}
+{"func":"readiness_result","out":{"url":"http://127.0.0.1:8000/health","ready":true,"statusCode":200,"duration":0.5,"error":null,"outputTail":""},"case":"ready","url":"http://127.0.0.1:8000/health","ready":true,"status_code":200,"duration":0.5}
+{"func":"readiness_result","out":{"url":"http://127.0.0.1:8000/","ready":false,"statusCode":null,"duration":60,"error":"Connection refused","outputTail":""},"case":"not-ready","url":"http://127.0.0.1:8000/","ready":false,"status_code":null,"duration":60,"error":"Connection refused"}
+{"func":"readiness_result","out":{"url":"http://127.0.0.1:8000/","ready":true,"statusCode":503,"duration":3.375,"error":null,"outputTail":""},"case":"server-error","url":"http://127.0.0.1:8000/","ready":true,"status_code":503,"duration":3.375}
+{"func":"readiness_result","out":{"url":"u","ready":true,"statusCode":200,"duration":0,"error":null,"outputTail":"listening on 8000"},"case":"with-tail","url":"u","ready":true,"status_code":200,"duration":0,"output_tail":"listening on 8000"}
+{"func":"verify_ok","out":true,"case":"all-pass","phases":[{"exit_code":0,"duration":1},{"exit_code":0,"duration":2}]}
+{"func":"verify_ok","out":false,"case":"one-fails","phases":[{"exit_code":0},{"exit_code":2}]}
+{"func":"verify_ok","out":true,"case":"no-phases","phases":[]}
+{"func":"verify_ok","out":false,"case":"readiness-not-ready","phases":[{"exit_code":0}],"readiness":{"ready":false,"status_code":null}}
+{"func":"verify_ok","out":true,"case":"readiness-ready","phases":[{"exit_code":0}],"readiness":{"ready":true,"status_code":200}}
+{"func":"verify_ok","out":false,"case":"phase-timed-out","phases":[{"exit_code":0,"timed_out":true}]}
+{"func":"compose_live_state_reason","out":null,"case":"clean","mode":"ok","returncode":0,"stdout":""}
+{"func":"compose_live_state_reason","out":"this compose project already has running container(s): web-1, worker-1","case":"running-containers","mode":"ok","returncode":0,"stdout":"web-1\nworker-1\n"}
+{"func":"compose_live_state_reason","out":null,"case":"blank-lines-only","mode":"ok","returncode":0,"stdout":"\n  \n"}
+{"func":"compose_live_state_reason","out":"docker compose ps failed (exit 1): second line","case":"probe-failed","mode":"ok","returncode":1,"stdout":"","stderr":"Cannot connect to the Docker daemon\nsecond line\n"}
+{"func":"compose_live_state_reason","out":"docker compose ps failed (exit 2): boom","case":"probe-failed-stdout","mode":"ok","returncode":2,"stdout":"boom","stderr":""}
+{"func":"compose_live_state_reason","out":null,"case":"docker-missing","mode":"missing","returncode":0,"stdout":""}
+{"func":"compose_live_state_reason","out":"docker compose ps timed out after 15s; live containers cannot be ruled out","case":"daemon-hung","mode":"timeout","returncode":0,"stdout":""}
+{"func":"compose_live_state_reason","out":"docker compose ps failed (exit 1): no output","case":"probe-failed-no-output","mode":"ok","returncode":1,"stdout":"","stderr":"  \n\n"}
+{"func":"verify_refusal","out":{"recipe":"compose-app","ok":false,"phases":[{"phase":"build","command":"docker compose build","exitCode":1,"duration":0,"ok":false,"timedOut":false,"outputTail":"Refusing to run: this compose project already has running container(s): web-1. `docker compose build` + `up` would replace live containers on an image-hash change, destroying any container-local state they carry. If you intend to rebuild this live deployment, run `docker compose build`/`up` yourself."}],"readiness":null},"case":"build-list","reason":"this compose project already has running container(s): web-1","build":["docker compose build"],"recipe":"compose-app"}
+{"func":"verify_refusal","out":{"recipe":"app","ok":false,"phases":[{"phase":"build","command":"docker compose build","exitCode":1,"duration":0,"ok":false,"timedOut":false,"outputTail":"Refusing to run: docker compose ps timed out after 15s; live containers cannot be ruled out. `docker compose build` + `up` would replace live containers on an image-hash change, destroying any container-local state they carry. If you intend to rebuild this live deployment, run `docker compose build`/`up` yourself."}],"readiness":null},"case":"no-build-list","reason":"docker compose ps timed out after 15s; live containers cannot be ruled out","build":null,"recipe":"app"}
+{"func":"verify_refusal","out":{"recipe":"svc","ok":false,"phases":[{"phase":"build","command":"docker compose up --build","exitCode":1,"duration":0,"ok":false,"timedOut":false,"outputTail":"Refusing to run: r. `docker compose build` + `up` would replace live containers on an image-hash change, destroying any container-local state they carry. If you intend to rebuild this live deployment, run `docker compose build`/`up` yourself."}],"readiness":null},"case":"custom-command","reason":"r","build":["docker compose up --build"],"recipe":"svc"}
+{"func":"constants","out":{"phase_timeout":600,"ready_timeout":60,"tail_chars":2000,"phase_order":["bootstrap","build","test"]},"case":"literals"}

@@ -1216,7 +1216,10 @@ json_t *w27_adapter_04abb5_mention_pubkeys(const json_t *in) {
                 if (!dup) {
                     pklists[k] = (char *)realloc(pklists[k], (pkn[k] + 1) * 65 + 1);
                     memset(pklists[k] + pkn[k] * 65, 0, 65);
-                    hermes_strlcpy(pklists[k] + pkn[k] * 65, pk, 64);
+                    /* 65, not 64: the slot is 65 bytes, and a size argument of 64 copies only 63 characters plus the NUL, so any
+                     * public key longer than 63 bytes came back truncated (measured: a 64-char key returned 63 chars on
+                     * case 'simple', py 64 vs c 63). Pubkeys are fixed-width hex, so this hit every real key. */
+                    hermes_strlcpy(pklists[k] + pkn[k] * 65, pk, 65);
                     pkn[k]++;
                 }
             }

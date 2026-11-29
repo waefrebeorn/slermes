@@ -1,26 +1,26 @@
-{"func":"board_name_ok","case":"name-basic","name":"main"}
-{"func":"board_name_ok","case":"name-single-char","name":"a"}
-{"func":"board_name_ok","case":"name-empty","name":""}
-{"func":"board_name_ok","case":"name-uppercase","name":"Main"}
-{"func":"board_name_ok","case":"name-leading-dash","name":"-x"}
-{"func":"board_name_ok","case":"name-mixed","name":"main_x-1"}
-{"func":"board_name_ok","case":"name-64-chars","name":"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
-{"func":"board_name_ok","case":"name-65-chars","name":"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
-{"func":"board_name_ok","case":"name-space","name":"bad name"}
-{"func":"board_name_ok","case":"name-non-ascii","name":"mäin"}
-{"func":"board_name_ok","case":"name-int-typeerror","name":42}
-{"func":"board_name_ok","case":"name-null","name":null}
-{"func":"attachment_roots","case":"roots-no-boards","root":"C:/herslermes"}
-{"func":"attachment_roots","case":"roots-filtered","root":"C:/h","boards":[{"name":"main","is_symlink":false,"has_db":true},{"name":"Ops","is_symlink":false,"has_db":true},{"name":"nowal","is_symlink":false,"has_db":false},{"name":"link","is_symlink":true,"has_db":true},{"name":"b-2","is_symlink":false,"has_db":true}]}
-{"func":"attachment_roots","case":"roots-override","root":"C:/h","override":"D:/att","boards":[{"name":"main","is_symlink":false,"has_db":true}]}
-{"func":"attachment_roots","case":"roots-override-blank","root":"C:/h","override":"   "}
-{"func":"attachment_roots","case":"roots-override-trailing-slash","root":"C:/h","override":"D:/att/"}
-{"func":"attachment_roots","case":"roots-root-trailing-slash","root":"C:/h/"}
-{"func":"attachment_roots","case":"roots-root-double-slash","root":"C:/h//x"}
-{"func":"attachment_roots","case":"roots-root-empty","root":""}
-{"func":"attachment_roots","case":"roots-empty-boards","root":"C:/h","boards":[]}
-{"func":"board_db_paths","case":"db-two-boards","root":"C:/h","boards":[{"name":"main"},{"name":"ops"}]}
-{"func":"board_db_paths","case":"db-one-board","root":"C:/h","boards":[{"name":"main"}]}
-{"func":"board_db_paths","case":"db-no-boards","root":"C:/h","boards":[]}
-{"func":"board_db_paths","case":"db-root-empty","root":"","boards":[{"name":"main"}]}
-{"func":"constants","case":"constants"}
+{"func":"board_name_ok","out":true,"case":"name-basic","name":"main"}
+{"func":"board_name_ok","out":true,"case":"name-single-char","name":"a"}
+{"func":"board_name_ok","out":false,"case":"name-empty","name":""}
+{"func":"board_name_ok","out":false,"case":"name-uppercase","name":"Main"}
+{"func":"board_name_ok","out":false,"case":"name-leading-dash","name":"-x"}
+{"func":"board_name_ok","out":true,"case":"name-mixed","name":"main_x-1"}
+{"func":"board_name_ok","out":true,"case":"name-64-chars","name":"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+{"func":"board_name_ok","out":false,"case":"name-65-chars","name":"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+{"func":"board_name_ok","out":false,"case":"name-space","name":"bad name"}
+{"func":"board_name_ok","out":false,"case":"name-non-ascii","name":"mäin"}
+{"func":"board_name_ok","out":null,"case":"name-int-typeerror","name":42}
+{"func":"board_name_ok","out":null,"case":"name-null","name":null}
+{"func":"attachment_roots","out":["C:/herslermes/kanban/attachments"],"case":"roots-no-boards","root":"C:/herslermes"}
+{"func":"attachment_roots","out":["C:/h/kanban/attachments","C:/h/kanban/boards/main/attachments","C:/h/kanban/boards/b-2/attachments"],"case":"roots-filtered","root":"C:/h","boards":[{"name":"main","is_symlink":false,"has_db":true},{"name":"Ops","is_symlink":false,"has_db":true},{"name":"nowal","is_symlink":false,"has_db":false},{"name":"link","is_symlink":true,"has_db":true},{"name":"b-2","is_symlink":false,"has_db":true}]}
+{"func":"attachment_roots","out":["D:/att"],"case":"roots-override","root":"C:/h","override":"D:/att","boards":[{"name":"main","is_symlink":false,"has_db":true}]}
+{"func":"attachment_roots","out":["C:/h/kanban/attachments"],"case":"roots-override-blank","root":"C:/h","override":"   "}
+{"func":"attachment_roots","out":["D:/att"],"case":"roots-override-trailing-slash","root":"C:/h","override":"D:/att/"}
+{"func":"attachment_roots","out":["C:/h/kanban/attachments"],"case":"roots-root-trailing-slash","root":"C:/h/"}
+{"func":"attachment_roots","out":["C:/h/x/kanban/attachments"],"case":"roots-root-double-slash","root":"C:/h//x"}
+{"func":"attachment_roots","out":["kanban/attachments"],"case":"roots-root-empty","root":""}
+{"func":"attachment_roots","out":["C:/h/kanban/attachments"],"case":"roots-empty-boards","root":"C:/h","boards":[]}
+{"func":"board_db_paths","out":["C:/h/kanban/boards/main/kanban.db","C:/h/kanban/boards/main/kanban.db-wal","C:/h/kanban/boards/main/kanban.db-shm","C:/h/kanban/boards/main/kanban.db-journal","C:/h/kanban/boards/ops/kanban.db","C:/h/kanban/boards/ops/kanban.db-wal","C:/h/kanban/boards/ops/kanban.db-shm","C:/h/kanban/boards/ops/kanban.db-journal"],"case":"db-two-boards","root":"C:/h","boards":[{"name":"main"},{"name":"ops"}]}
+{"func":"board_db_paths","out":["C:/h/kanban/boards/main/kanban.db","C:/h/kanban/boards/main/kanban.db-wal","C:/h/kanban/boards/main/kanban.db-shm","C:/h/kanban/boards/main/kanban.db-journal"],"case":"db-one-board","root":"C:/h","boards":[{"name":"main"}]}
+{"func":"board_db_paths","out":[],"case":"db-no-boards","root":"C:/h","boards":[]}
+{"func":"board_db_paths","out":["kanban/boards/main/kanban.db","kanban/boards/main/kanban.db-wal","kanban/boards/main/kanban.db-shm","kanban/boards/main/kanban.db-journal"],"case":"db-root-empty","root":"","boards":[{"name":"main"}]}
+{"func":"constants","out":{"board_name_pattern":"[a-z0-9][a-z0-9_-]{0,63}","board_db_name":"kanban.db","sqlite_files":["kanban.db","kanban.db-wal","kanban.db-shm","kanban.db-journal"],"kanban_dir":"kanban","boards_subdir":"boards","attachments_subdir":"attachments"},"case":"constants"}

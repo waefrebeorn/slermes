@@ -1,48 +1,48 @@
-{"func": "constants", "case": "retry-table"}
-{"func": "api_url", "case": "plain-path", "path": "channels/1/messages"}
-{"func": "api_url", "case": "leading-slash", "path": "/channels/2/messages"}
-{"func": "api_url", "case": "double-slashes", "path": "//x//y"}
-{"func": "api_url", "case": "empty-path", "path": ""}
-{"func": "api_url", "case": "slash-only", "path": "/"}
-{"func": "api_url", "case": "null-path", "path": null}
-{"func": "api_url", "case": "int-path", "path": 5}
-{"func": "api_url", "case": "missing-path"}
-{"func": "seconds", "case": "number", "value": 3.5}
-{"func": "seconds", "case": "zero", "value": 0}
-{"func": "seconds", "case": "negative", "value": -1}
-{"func": "seconds", "case": "over-cap", "value": 120}
-{"func": "seconds", "case": "at-cap", "value": 60}
-{"func": "seconds", "case": "numeric-string", "value": "3.5"}
-{"func": "seconds", "case": "padded-string", "value": "  7  "}
-{"func": "seconds", "case": "exponent-string", "value": "1e3"}
-{"func": "seconds", "case": "underscore-string", "value": "1_0"}
-{"func": "seconds", "case": "dot-five", "value": ".5"}
-{"func": "seconds", "case": "one-dot", "value": "1."}
-{"func": "seconds", "case": "inf-string", "value": "inf"}
-{"func": "seconds", "case": "neg-inf-string", "value": "-inf"}
-{"func": "seconds", "case": "nan-string", "value": "nan"}
-{"func": "seconds", "case": "garbage-string", "value": "abc"}
-{"func": "seconds", "case": "empty-string", "value": ""}
-{"func": "seconds", "case": "null", "value": null}
-{"func": "seconds", "case": "list", "value": []}
-{"func": "seconds", "case": "object", "value": {}}
-{"func": "seconds", "case": "true", "value": true}
-{"func": "pace", "case": "single-200", "responses": [{"status": 200}]}
-{"func": "pace", "case": "remaining-zero-sets-bucket", "responses": [{"status": 200, "headers": {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset-After": "2"}}]}
-{"func": "pace", "case": "remaining-zero-numeric", "responses": [{"status": 200, "headers": {"X-RateLimit-Remaining": 0, "X-RateLimit-Reset-After": 0.5}}]}
-{"func": "pace", "case": "remaining-nonzero-ignored", "responses": [{"status": 200, "headers": {"X-RateLimit-Remaining": "3", "X-RateLimit-Reset-After": "9"}}]}
-{"func": "pace", "case": "remaining-false-ignored", "responses": [{"status": 200, "headers": {"X-RateLimit-Remaining": false, "X-RateLimit-Reset-After": "9"}}]}
-{"func": "pace", "case": "429-then-200-header", "responses": [{"status": 429, "headers": {"Retry-After": "1.5"}}, {"status": 200}]}
-{"func": "pace", "case": "429-body-overrides-header", "responses": [{"status": 429, "headers": {"Retry-After": "1"}, "body": "{\"retry_after\": 0.25}"}, {"status": 200}]}
-{"func": "pace", "case": "429-invalid-body-uses-header", "responses": [{"status": 429, "headers": {"Retry-After": "2"}, "body": "not json at all"}, {"status": 200}]}
-{"func": "pace", "case": "429-list-body-uses-header", "responses": [{"status": 429, "headers": {"Retry-After": "0.5"}, "body": "[1, 2]"}, {"status": 200}]}
-{"func": "pace", "case": "429-empty-body-uses-header", "responses": [{"status": 429, "headers": {"Retry-After": "1.25"}, "body": ""}, {"status": 200}]}
-{"func": "pace", "case": "429-no-hints-defaults-one", "responses": [{"status": 429}, {"status": 204}]}
-{"func": "pace", "case": "429-clamped-to-60", "responses": [{"status": 429, "headers": {"Retry-After": "120"}}, {"status": 200}]}
-{"func": "pace", "case": "429-negative-clamped-zero", "responses": [{"status": 429, "headers": {"Retry-After": "-3"}}, {"status": 200}]}
-{"func": "pace", "case": "429-garbage-header-defaults-one", "responses": [{"status": 429, "headers": {"Retry-After": "abc"}}, {"status": 200}]}
-{"func": "pace", "case": "six-429s-exhaust-retries", "responses": [{"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}]}
-{"func": "pace", "case": "five-429s-then-200", "responses": [{"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}, {"status": 429}, {"status": 200}]}
-{"func": "pace", "case": "500-not-retried", "responses": [{"status": 500, "headers": {"Retry-After": "3"}}]}
-{"func": "pace", "case": "429-then-429-then-200", "responses": [{"status": 429, "headers": {"Retry-After": "0.5"}}, {"status": 429, "headers": {"Retry-After": "0.25"}}, {"status": 200}]}
-{"func": "pace", "case": "no-responses", "responses": []}
+{"func":"constants","out":{"max_rate_limit_retries":5,"api_base":"https://discord.com/api/v10"},"case":"retry-table"}
+{"func":"api_url","out":"https://discord.com/api/v10/channels/1/messages","case":"plain-path","path":"channels/1/messages"}
+{"func":"api_url","out":"https://discord.com/api/v10/channels/2/messages","case":"leading-slash","path":"/channels/2/messages"}
+{"func":"api_url","out":"https://discord.com/api/v10/x//y","case":"double-slashes","path":"//x//y"}
+{"func":"api_url","out":"https://discord.com/api/v10/","case":"empty-path","path":""}
+{"func":"api_url","out":"https://discord.com/api/v10/","case":"slash-only","path":"/"}
+{"func":"api_url","out":null,"case":"null-path","path":null}
+{"func":"api_url","out":null,"case":"int-path","path":5}
+{"func":"api_url","out":null,"case":"missing-path"}
+{"func":"seconds","out":3.5,"case":"number","value":3.5}
+{"func":"seconds","out":0,"case":"zero","value":0}
+{"func":"seconds","out":0,"case":"negative","value":-1}
+{"func":"seconds","out":60,"case":"over-cap","value":120}
+{"func":"seconds","out":60,"case":"at-cap","value":60}
+{"func":"seconds","out":3.5,"case":"numeric-string","value":"3.5"}
+{"func":"seconds","out":7,"case":"padded-string","value":"  7  "}
+{"func":"seconds","out":60,"case":"exponent-string","value":"1e3"}
+{"func":"seconds","out":10,"case":"underscore-string","value":"1_0"}
+{"func":"seconds","out":0.5,"case":"dot-five","value":".5"}
+{"func":"seconds","out":1,"case":"one-dot","value":"1."}
+{"func":"seconds","out":60,"case":"inf-string","value":"inf"}
+{"func":"seconds","out":0,"case":"neg-inf-string","value":"-inf"}
+{"func":"seconds","out":0,"case":"nan-string","value":"nan"}
+{"func":"seconds","out":1,"case":"garbage-string","value":"abc"}
+{"func":"seconds","out":1,"case":"empty-string","value":""}
+{"func":"seconds","out":1,"case":"null","value":null}
+{"func":"seconds","out":1,"case":"list","value":[]}
+{"func":"seconds","out":1,"case":"object","value":{}}
+{"func":"seconds","out":1,"case":"true","value":true}
+{"func":"pace","out":{"waits":[],"posts":1,"status":200,"clock":0,"open_at":0},"case":"single-200","responses":[{"status":200}]}
+{"func":"pace","out":{"waits":[],"posts":1,"status":200,"clock":0,"open_at":2},"case":"remaining-zero-sets-bucket","responses":[{"status":200,"headers":{"X-RateLimit-Remaining":"0","X-RateLimit-Reset-After":"2"}}]}
+{"func":"pace","out":{"waits":[],"posts":1,"status":200,"clock":0,"open_at":0.5},"case":"remaining-zero-numeric","responses":[{"status":200,"headers":{"X-RateLimit-Remaining":0,"X-RateLimit-Reset-After":0.5}}]}
+{"func":"pace","out":{"waits":[],"posts":1,"status":200,"clock":0,"open_at":0},"case":"remaining-nonzero-ignored","responses":[{"status":200,"headers":{"X-RateLimit-Remaining":"3","X-RateLimit-Reset-After":"9"}}]}
+{"func":"pace","out":{"waits":[],"posts":1,"status":200,"clock":0,"open_at":0},"case":"remaining-false-ignored","responses":[{"status":200,"headers":{"X-RateLimit-Remaining":false,"X-RateLimit-Reset-After":"9"}}]}
+{"func":"pace","out":{"waits":[1.5],"posts":2,"status":200,"clock":1.5,"open_at":1.5},"case":"429-then-200-header","responses":[{"status":429,"headers":{"Retry-After":"1.5"}},{"status":200}]}
+{"func":"pace","out":{"waits":[0.25],"posts":2,"status":200,"clock":0.25,"open_at":0.25},"case":"429-body-overrides-header","responses":[{"status":429,"headers":{"Retry-After":"1"},"body":"{\"retry_after\": 0.25}"},{"status":200}]}
+{"func":"pace","out":{"waits":[2],"posts":2,"status":200,"clock":2,"open_at":2},"case":"429-invalid-body-uses-header","responses":[{"status":429,"headers":{"Retry-After":"2"},"body":"not json at all"},{"status":200}]}
+{"func":"pace","out":{"waits":[0.5],"posts":2,"status":200,"clock":0.5,"open_at":0.5},"case":"429-list-body-uses-header","responses":[{"status":429,"headers":{"Retry-After":"0.5"},"body":"[1, 2]"},{"status":200}]}
+{"func":"pace","out":{"waits":[1.25],"posts":2,"status":200,"clock":1.25,"open_at":1.25},"case":"429-empty-body-uses-header","responses":[{"status":429,"headers":{"Retry-After":"1.25"},"body":""},{"status":200}]}
+{"func":"pace","out":{"waits":[1],"posts":2,"status":204,"clock":1,"open_at":1},"case":"429-no-hints-defaults-one","responses":[{"status":429},{"status":204}]}
+{"func":"pace","out":{"waits":[60],"posts":2,"status":200,"clock":60,"open_at":60},"case":"429-clamped-to-60","responses":[{"status":429,"headers":{"Retry-After":"120"}},{"status":200}]}
+{"func":"pace","out":{"waits":[],"posts":2,"status":200,"clock":0,"open_at":0},"case":"429-negative-clamped-zero","responses":[{"status":429,"headers":{"Retry-After":"-3"}},{"status":200}]}
+{"func":"pace","out":{"waits":[1],"posts":2,"status":200,"clock":1,"open_at":1},"case":"429-garbage-header-defaults-one","responses":[{"status":429,"headers":{"Retry-After":"abc"}},{"status":200}]}
+{"func":"pace","out":{"waits":[1,1,1,1,1],"posts":6,"status":429,"clock":5,"open_at":5},"case":"six-429s-exhaust-retries","responses":[{"status":429},{"status":429},{"status":429},{"status":429},{"status":429},{"status":429},{"status":429}]}
+{"func":"pace","out":{"waits":[1,1,1,1,1],"posts":6,"status":200,"clock":5,"open_at":5},"case":"five-429s-then-200","responses":[{"status":429},{"status":429},{"status":429},{"status":429},{"status":429},{"status":200}]}
+{"func":"pace","out":{"waits":[],"posts":1,"status":500,"clock":0,"open_at":0},"case":"500-not-retried","responses":[{"status":500,"headers":{"Retry-After":"3"}}]}
+{"func":"pace","out":{"waits":[0.5,0.25],"posts":3,"status":200,"clock":0.75,"open_at":0.75},"case":"429-then-429-then-200","responses":[{"status":429,"headers":{"Retry-After":"0.5"}},{"status":429,"headers":{"Retry-After":"0.25"}},{"status":200}]}
+{"func":"pace","out":null,"case":"no-responses","responses":[]}

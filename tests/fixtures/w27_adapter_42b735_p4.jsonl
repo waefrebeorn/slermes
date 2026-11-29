@@ -1,16 +1,16 @@
-{"func":"bridge_media_type","case":"jpg","file_path":"/tmp/a.jpg","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"upper","file_path":"C:\\tmp\\a.JPEG","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"voice","file_path":"/tmp/a.ogg","is_voice":true,"force_document":false}
-{"func":"bridge_media_type","case":"forced","file_path":"/tmp/a.mp4","is_voice":false,"force_document":true}
-{"func":"bridge_media_type","case":"noext","file_path":"/tmp/payload","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"dotted","file_path":"/tmp/a.","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"dotfile","file_path":"/tmp/.bashrc","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"tgz","file_path":"/tmp/a.tar.gz","is_voice":false,"force_document":false}
-{"func":"bridge_media_type","case":"mp3","file_path":"/tmp/song.mp3","is_voice":false,"force_document":false}
-{"func":"normalize_outbound_mentions","case":"mixed","mentions":["6012","+6012","6012:47@s.whatsapp.net","x@lid","6013@lid","status@broadcast",""]}
-{"func":"normalize_outbound_mentions","case":"empty","mentions":[]}
-{"func":"normalize_outbound_mentions","case":"null","mentions":null}
-{"func":"normalize_outbound_mentions","case":"dupes","mentions":["6012@lid","6012@lid","6012"]}
-{"func":"normalize_outbound_mentions","case":"phone_format","mentions":["+60 12-345 6789","(60) 12.345"]}
-{"func":"constants","case":"tables"}
-{"func":"normalize_outbound_mentions","case":"numeric","mentions":[6012,"6013",true]}
+{"func":"bridge_media_type","out":"image","case":"jpg","file_path":"/tmp/a.jpg","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"image","case":"upper","file_path":"C:\\tmp\\a.JPEG","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"audio","case":"voice","file_path":"/tmp/a.ogg","is_voice":true,"force_document":false}
+{"func":"bridge_media_type","out":"document","case":"forced","file_path":"/tmp/a.mp4","is_voice":false,"force_document":true}
+{"func":"bridge_media_type","out":"document","case":"noext","file_path":"/tmp/payload","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"document","case":"dotted","file_path":"/tmp/a.","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"document","case":"dotfile","file_path":"/tmp/.bashrc","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"document","case":"tgz","file_path":"/tmp/a.tar.gz","is_voice":false,"force_document":false}
+{"func":"bridge_media_type","out":"audio","case":"mp3","file_path":"/tmp/song.mp3","is_voice":false,"force_document":false}
+{"func":"normalize_outbound_mentions","out":["6012@s.whatsapp.net","6013@lid"],"case":"mixed","mentions":["6012","+6012","6012:47@s.whatsapp.net","x@lid","6013@lid","status@broadcast",""]}
+{"func":"normalize_outbound_mentions","out":[],"case":"empty","mentions":[]}
+{"func":"normalize_outbound_mentions","out":[],"case":"null","mentions":null}
+{"func":"normalize_outbound_mentions","out":["6012@lid","6012@s.whatsapp.net"],"case":"dupes","mentions":["6012@lid","6012@lid","6012"]}
+{"func":"normalize_outbound_mentions","out":["60123456789@s.whatsapp.net","6012345@s.whatsapp.net"],"case":"phone_format","mentions":["+60 12-345 6789","(60) 12.345"]}
+{"func":"constants","out":{"passkey_required_exit":78,"owner_reply_prefix":"[owner reply] ","max_text_inject_bytes":102400,"split_threshold":6000,"text_inject_exts":[".css",".csv",".html",".js",".json",".log",".md",".py",".ts",".txt",".xml",".yaml",".yml"],"bridge_passthrough_env":["WHATSAPP_ALLOWED_USERS","WHATSAPP_ALLOW_FROM","WHATSAPP_DM_POLICY","WHATSAPP_GROUP_POLICY","WHATSAPP_GROUP_ALLOWED_USERS","WHATSAPP_GROUP_ALLOW_FROM","WHATSAPP_REQUIRE_MENTION","WHATSAPP_MENTION_PATTERNS","WHATSAPP_FREE_RESPONSE_CHATS","WHATSAPP_DEBUG","WHATSAPP_FORWARD_OWNER_MESSAGES","WHATSAPP_MAX_MESSAGE_LENGTH","WHATSAPP_CHUNK_DELAY_MS","WHATSAPP_SEND_TIMEOUT_MS"],"bridge_consumed_env":["WHATSAPP_ALLOWED_USERS","WHATSAPP_ALLOW_FROM","WHATSAPP_DM_POLICY","WHATSAPP_GROUP_POLICY","WHATSAPP_GROUP_ALLOWED_USERS","WHATSAPP_GROUP_ALLOW_FROM","WHATSAPP_REQUIRE_MENTION","WHATSAPP_MENTION_PATTERNS","WHATSAPP_FREE_RESPONSE_CHATS","WHATSAPP_DEBUG","WHATSAPP_FORWARD_OWNER_MESSAGES","WHATSAPP_MAX_MESSAGE_LENGTH","WHATSAPP_CHUNK_DELAY_MS","WHATSAPP_SEND_TIMEOUT_MS","WHATSAPP_MODE","WHATSAPP_REPLY_PREFIX","WHATSAPP_SEND_READ_RECEIPTS","HERMES_IMAGE_CACHE_DIR","HERMES_AUDIO_CACHE_DIR","HERMES_DOCUMENT_CACHE_DIR"],"native_media_types":{"location":"location","live_location":"location","sticker":"sticker"},"media_needles":[["image","photo"],["video","video"],["ptt","voice"],["audio","audio"]],"media_info":{"photo":["image","image/jpeg"],"voice":["audio","audio/ogg"],"audio":["audio","audio/mpeg"],"video":["video","video/mp4"],"document":["document",""]},"media_type_by_bridge_kind":{"image":"photo","video":"video","audio":"voice","document":"document"},"quoted_mime_by_bridge_kind":{"image":"image/jpeg","video":"video/mp4","gif":"video/mp4","audio":"audio/ogg","ptt":"audio/ogg","document":"application/octet-stream","sticker":"image/webp"},"wa_ext_media_type":{".jpg":"image",".jpeg":"image",".png":"image",".webp":"image",".gif":"image",".mp4":"video",".mov":"video",".avi":"video",".mkv":"video",".webm":"video",".3gp":"video",".ogg":"audio",".opus":"audio",".mp3":"audio",".wav":"audio",".m4a":"audio",".flac":"audio"},"yaml_bridge":[["require_mention","WHATSAPP_REQUIRE_MENTION","lower"],["dm_policy","WHATSAPP_DM_POLICY","lower"],["group_policy","WHATSAPP_GROUP_POLICY","lower"],["mention_patterns","WHATSAPP_MENTION_PATTERNS","json"],["free_response_chats","WHATSAPP_FREE_RESPONSE_CHATS","csv"],["allow_from","WHATSAPP_ALLOWED_USERS","csv"],["group_allow_from","WHATSAPP_GROUP_ALLOWED_USERS","csv"]]},"case":"tables"}
+{"func":"normalize_outbound_mentions","out":["6012@s.whatsapp.net","6013@s.whatsapp.net"],"case":"numeric","mentions":[6012,"6013",true]}
