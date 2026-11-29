@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__gateway_session_py__is_session_finalizable both point at gateway/session.py:is_session_finalizable. Only one claim per function may be counted, and real__gateway_session_py__is_session_finalizable is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH: phantom binding, and the C cannot be gated either. (1) The Python function does not exist: grep for 'finalizable' across the whole hermes-agent tree finds only a comment in tests/tui_gateway/test_compute_host_phase1.py ('un-finalizable'), no definition, and the annotated module gateway/session.py has no such name -- so the PoP annotation names a function that was renamed or removed. (2) The C (src/gateway/gw_session.c) is not a pure function: it looks up a live session registry entry and returns its in_use flag, so no argv harness could drive it even if Python did define it. Two independent reasons the gate measures nothing.",
   "previous_relabel_note": "phantom py_fn: gateway/session.py does not expose is_session_finalizable (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__gateway_session_py__is_session_finalizable"
 }
