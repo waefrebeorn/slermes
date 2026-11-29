@@ -200,13 +200,20 @@ def call_fn(fn, inp, inputs, idx=0):
     if sig is not None:
         pos = [p for p in sig.parameters.values()
                if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
-        np = len(pos)
+        # KEYWORD-ONLY parameters with no default must be bound too, or the call raises TypeError for every input
+        # and every cup becomes the same error rendering -- a gate that looks like it ran and measured nothing.
+        # (_digest(value, *, field: str) is exactly this shape.) Parameters WITH defaults are left alone: the
+        # function's own default is the behaviour under test for them.
+        kw = [p for p in sig.parameters.values()
+              if p.kind == p.KEYWORD_ONLY and p.default is p.empty]
+        np = len(pos) + len(kw)
         wrap = pos and "Path" in str(pos[0].annotation)
         a0 = Path(inp) if (wrap and isinstance(inp, str)) else inp
         n = len(inputs)
         vals = [inp] + [inputs[(idx + j) % n] for j in range(1, np)]
-        args = [_coerce_param(pos[j], vals[j]) for j in range(np)]
-        return fn(*args)
+        args = [_coerce_param(pos[j], vals[j]) for j in range(len(pos))]
+        kwargs = {p.name: _coerce_param(p, vals[len(pos) + i]) for i, p in enumerate(kw)}
+        return fn(*args, **kwargs)
     try:
         return fn(inp)
     except TypeError:

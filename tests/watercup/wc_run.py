@@ -1778,9 +1778,17 @@ def _run_each_isolated(selected, args):
             verdicts["CRASH"] += 1
         else:
             verdicts["OTHER"] += 1
-    print("\n%d gate(s): %d green, %d mismatch, %d non-discriminating, %d build fail, %d crash/timeout"
-          % (len(selected), verdicts["GREEN"], verdicts["MISMATCH"],
-             verdicts["NON-DISCRIMINATING"], verdicts["BUILD"], verdicts["CRASH"]))
+            print("  NO VERDICT: runner printed no recognisable status for %s" % name)
+            for line in out.splitlines()[-6:]:
+                if line.strip():
+                    print("    | " + line.strip()[:160])
+    if verdicts["OTHER"]:
+        print("  (%d gate(s) produced no verdict -- see the | lines above)" % verdicts["OTHER"])
+    _v = verdicts
+    print("\n%d gate(s): %d green, %d mismatch, %d non-discriminating, %d build fail, %d crash/timeout, "
+          "%d NO VERDICT"
+          % (len(selected), _v.get("GREEN",0), _v.get("MISMATCH",0), _v.get("NON_DISCRIMINATING",0),
+             _v.get("BUILD",0), _v.get("CRASH",0), _v.get("OTHER",0)))
     return 0
 
 
