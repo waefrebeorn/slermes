@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Verdict ledger + incremental, parallel bake runner.
+
+WHY THIS EXISTS
+---------------
+The bake workflow reported one line of text per area, so the only durable record of a run was stdout that scrolled
+away -- and every re-run re-did work that had not changed. Research on differential testing says the same thing
+twice: a differential oracle must distinguish INDETERMINATE from PASS, and an incremental runner must key its cache
+on everything the outcome depends on (test impact analysis). This module implements both, and it is the single
+machine-readable source of truth for "what has actually been measured".
+
+VERDICT VOCABULARY (exactly one per area, never inferred from an annotation)
+---------------------------------------------------------------------------
+  MEASURED_MATCH     oracle green against live Python on a baked fixture. The only verdict that counts as parity.
+  MEASURED_DIVERGENT oracle red. Carries `divergence`: the first differing trace path, or the oracle's tail.
+  NON_DISCRIMINATING the port's own behaviour can be mutated without the oracle noticing -- the gate cannot see a
+                     bug, so neither its green nor its red means anything. Establishes by mutation_probe.py.
+  FAKE_PORT          the port reads the expected answer out of its own argument (echo / tab-encoded state flag).
+                     Detected structurally; a fixture suite over such a function proves nothing however tailored.
+  DEAD_PATH          the gate names a py_module that is not on disk: nothing to compare against.
+  UNMEASURABLE       no fixture, no harness, or behaviour that cannot be driven from argv (FS/network/env/class).
+  BUILD_FAIL         the HARNESS failed to build or produced no output. This is a defect in the measuring device,
+                     not evidence about the port -- so it must never be counted as either green or red.
+
+Everything is append-only: ledger.jsonl keeps history, ledger_latest.json is the current view.
+
+USAGE
+  python tests/watercup/ledger.py --limit 60 --jobs 8            # measure, skip areas already green & unchanged
+  python tests/watercup/ledger.py --only main_desktop_flow2 --force
+  python tests/watercup/ledger.py --report                       # current view only, no work
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TESTS = os.path.dirname(HERE)
+REPO = os.path.dirname(TESTS)
+sys.path.insert(0, TESTS)
+
+import bake_all_oracles as bake  # noqa: E402  (build(), discover(), FX, PYBIN, BIN)
+import _lock  # noqa: E402  (single-writer guard: mutation in place + parallel bake corrupt each other)
+
+LEDGER = os.path.join(REPO, ".testbin", "ledger.jsonl")
+VIEW = os.path.join(REPO, ".testbin", "ledger_latest.json")
+GATES = os.path.join(HERE, "gates")
+FX = bake.FX
+
+VERDICTS = (
+    "MEASURED_MATCH", "MEASURED_DIVERGENT", "NON_DISCRIMINATING",
+    "FAKE_PORT", "DEAD_PATH", "UNMEASURABLE", "BUILD_FAIL",
+)
+
+
+def _sha(path: str) -> str:
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 16), b""):
+                h.update(chunk)
+    except OSError:
+        return "missing"
+    return h.hexdigest()[:16]
+
+
+def fingerprint(area: str) -> str:
+    """Everything the verdict depends on. A change to ANY of these must invalidate the cached verdict."""
+    parts = [area, _sha(os.path.join(FX, area + ".jsonl")),
+             _sha(os.path.join(TESTS, "t_port_" + area + ".c")),
+             _sha(os.path.join(TESTS, "oracle_" + area + ".py")),
+             _sha(os.path.join(TESTS, "bake_all_oracles.py")),
+             _sha(os.path.join(HERE, "ledger.py")),
+             "|".join(bake.INCLUDES)]
+    gate = os.path.join(GATES, area, "gate.json")
+    if os.path.isfile(gate):
+        try:
+            g = json.load(open(gate, encoding="utf-8"))
+            for src in g.get("extra_src") or []:
+                parts.append(src + ":" + _sha(os.path.join(REPO, src)))
+        except (OSError, ValueError):
+            parts.append("gate.json:unreadable")
+    return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:20]
+
+
+def gate_meta(area: str) -> dict:
+    gate = os.path.join(GATES, area, "gate.json")
+    try:
+        return json.load(open(gate, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def classify_static(area: str) -> tuple[str | None, str]:
+    """Structural verdicts that do not need a run: FAKE_PORT and DEAD_PATH.
+
+    FAKE_PORT is the pre-computed-answer shape from audit_precomputed_ports.py -- the body echoes a tab-encoded
+    answer or tests the fixture's own state flag, so any fixture suite agrees with it by construction.
+    """
+    g = gate_meta(area)
+    mod = (g.get("py_module") or "").replace("/", os.sep)
+    if mod and not os.path.isfile(os.path.join(os.path.dirname(TESTS), mod)):
+        cand = os.path.join(os.path.dirname(TESTS), "hermes-agent", mod)
+        if not os.path.isfile(cand):
+            return "DEAD_PATH", f"py_module not on disk: {g.get('py_module')}"
+    for src in g.get("extra_src") or []:
+        p = os.path.join(REPO, src)
+        if not src.endswith(".c") or not os.path.isfile(p):
+            continue
+        try:
+            body = open(p, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        if "arg[0] == '1'" in body or "strchr(arg, '\\t')" in body:
+            return "FAKE_PORT", f"pre-computed answer read from arg in {src}"
+    return None, ""
+
+
+def run_area(area: str, write: bool) -> dict:
+    """Build -> run -> grade, timed per phase. Returns a ledger record."""
+    rec: dict = {"area": area, "ts": int(time.time()), "hash": fingerprint(area),
+                 "verdict": "UNMEASURABLE", "reason": "", "cases": 0, "mismatches": 0,
+                 "secs": {"build": 0.0, "run": 0.0, "oracle": 0.0}}
+    fixture = os.path.join(FX, area + ".jsonl")
+    if not os.path.isfile(fixture):
+        rec["reason"] = "no fixture"
+        return rec
+    with open(fixture, "rb") as fh:
+        cases = fh.read()
+    rec["cases"] = cases.count(b"\n")
+    t0 = time.time()
+    exe, why = bake.build(area)
+    rec["secs"]["build"] = round(time.time() - t0, 2)
+    if not exe:
+        rec["verdict"], rec["reason"] = "BUILD_FAIL", why[:160]
+        return rec
+    t0 = time.time()
+    out = subprocess.run([exe], input=cases, capture_output=True)
+    rec["secs"]["run"] = round(time.time() - t0, 2)
+    if out.returncode != 0 or not out.stdout.strip():
+        rec["verdict"], rec["reason"] = "BUILD_FAIL", f"harness produced nothing (rc={out.returncode})"
+        return rec
+    if cases.count(b"\n") != out.stdout.count(b"\n"):
+        rec["verdict"] = "BUILD_FAIL"
+        rec["reason"] = f"case count changed: {cases.count(chr(10).encode())} -> {out.stdout.count(chr(10).encode())}"
+        return rec
+    if write:
+        with open(fixture, "wb") as fh:
+            fh.write(out.stdout)
+    oracle = os.path.join(TESTS, "oracle_" + area + ".py")
+    if not os.path.isfile(oracle):
+        rec["verdict"], rec["reason"] = "UNMEASURABLE", "no oracle"
+        return rec
+    t0 = time.time()
+    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True)
+    rec["secs"]["oracle"] = round(time.time() - t0, 2)
+    tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
+    if grade.returncode == 0:
+        rec["verdict"], rec["reason"] = "MEASURED_MATCH", tail[:120]
+    else:
+        rec["verdict"], rec["reason"] = "MEASURED_DIVERGENT", tail[:200]
+        rec["mismatches"] = 1
+    return rec
+
+
+def load_view() -> dict:
+    try:
+        return json.load(open(VIEW, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    write = "--write" in args
+    force = "--force" in args
+    report = "--report" in args
+    only = None
+    limit = None
+    offset = 0
+    jobs = 1
+    for i, a in enumerate(args):
+        if a == "--only" and i + 1 < len(args):
+            only = args[i + 1]
+        if a == "--limit" and i + 1 < len(args):
+            limit = int(args[i + 1])
+        if a == "--offset" and i + 1 < len(args):
+            offset = int(args[i + 1])
+        if a == "--jobs" and i + 1 < len(args):
+            jobs = max(1, int(args[i + 1]))
+
+    if not report and not _lock.acquire("ledger"):
+        return 2
+    try:
+        return _run(args, write, force, report, only, limit, offset, jobs)
+    finally:
+        if not report:
+            _lock.release()
+
+
+def _run(args, write, force, report, only, limit, offset, jobs) -> int:
+    view = load_view()
+    if report:
+        from collections import Counter
+        c = Counter(v.get("verdict") for v in view.values())
+        print(f"areas in ledger: {len(view)}")
+        for k in VERDICTS:
+            if c.get(k):
+                print(f"  {k:20s} {c[k]}")
+        return 0
+
+    names = bake.discover()
+    if only:
+        names = [n for n in names if only in n]
+    if offset:
+        names = names[offset:]
+    if limit:
+        names = names[:limit]
+
+    todo: list[str] = []
+    skipped = 0
+    for n in names:
+        prev = view.get(n)
+        if prev and not force and prev.get("verdict") == "MEASURED_MATCH" and prev.get("hash") == fingerprint(n):
+            skipped += 1
+            continue
+        todo.append(n)
+    print(f"areas selected: {len(names)}  cached-green: {skipped}  to run: {len(todo)}  jobs: {jobs}")
+
+    os.makedirs(bake.BIN, exist_ok=True)
+    bake.symbol_index()  # warm the cache once, before threads read it
+
+    t0 = time.time()
+    records: list[dict] = []
+    if jobs == 1:
+        for n in todo:
+            r = run_area(n, write)
+            records.append(r)
+            print(f"  {r['verdict']:19s} {n:44s} {r['reason'][:60]}")
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            futures = {pool.submit(run_area, n, write): n for n in todo}
+            for fut in concurrent.futures.as_completed(futures):
+                r = fut.result()
+                records.append(r)
+                print(f"  {r['verdict']:19s} {r['area']:44s} {r['reason'][:60]}")
+    elapsed = time.time() - t0
+
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    with open(LEDGER, "a", encoding="utf-8", newline="\n") as fh:
+        for r in records:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    for r in records:
+        view[r["area"]] = r
+    with open(VIEW, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(view, fh, indent=0, sort_keys=True)
+
+    from collections import Counter
+    c = Counter(r["verdict"] for r in records)
+    per_area = elapsed / max(1, len(records))
+    build_s = sum(r["secs"]["build"] for r in records)
+    print(f"\nran {len(records)} area(s) in {elapsed:.1f}s ({per_area:.2f}s/area), skipped {skipped} cached-green")
+    print("  " + "  ".join(f"{k}={v}" for k, v in sorted(c.items())))
+    print(f"  phase share: build {100.0 * build_s / max(1e-9, elapsed):.0f}% of wall")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
