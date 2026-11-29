@@ -140,15 +140,19 @@ static int rundel_same(const json_t *seen, const rundel_stamp *rows, int n) {
         const char *size;
         char buf[32];
         if (!t || t->type != JSON_ARRAY || t->c.count != 3) return 0;
-        path = json_get_str(t->c.items[0], "", NULL);
-        mtime = json_get_str(t->c.items[1], "", NULL);
-        size = json_get_str(t->c.items[2], "", NULL);
-        if (!path || !mtime || !size) return 0;
+        /* Python compares TUPLES of (str, int, int) with ==, which is type-strict: the string "111" is NOT equal to
+         * the integer 111. Routing all three elements through json_get_str coerced numbers to text, so a `seen` that
+         * carried strings compared equal to a scan that produced numbers and changed() answered False where Python
+         * answers True. Measured on case changed-same before this fix: py {'changed': True} vs c {'changed': False}
+         * with identical `seen`. Keep the element types exactly as the scan produces them. */
+        if (!t->c.items[0] || t->c.items[0]->type != JSON_STRING) return 0;
+        if (!t->c.items[1] || t->c.items[1]->type != JSON_NUMBER) return 0;
+        if (!t->c.items[2] || t->c.items[2]->type != JSON_NUMBER) return 0;
+        path = t->c.items[0]->str_val ? t->c.items[0]->str_val : "";
         if (strcmp(path, rows[i].path)) return 0;
-        snprintf(buf, sizeof(buf), "%lld", rows[i].mtime_ns);
-        if (strcmp(mtime, buf)) return 0;
-        snprintf(buf, sizeof(buf), "%lld", rows[i].size);
-        if (strcmp(size, buf)) return 0;
+        if ((long long)t->c.items[1]->num_val != (long long)rows[i].mtime_ns) return 0;
+        if ((long long)t->c.items[2]->num_val != (long long)rows[i].size) return 0;
+        (void)mtime; (void)size; (void)buf;
     }
     return 1;
 }
