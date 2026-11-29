@@ -36,7 +36,11 @@ def _invert(v):
     if isinstance(v, bool):
         return not v
     if isinstance(v, (int, float)):
-        return v + 1
+        # Flip TRUTHINESS first. `v + 1` turned 1 into 2, and an oracle comparing with bool() cannot tell 1 from 2 --
+        # so access_policy and connectors_contract were reported as blind when they catch 1 -> 0 perfectly well.
+        # A truthy number becomes 0; a falsy one becomes 1. Only a non-zero answer needs a different non-zero value,
+        # and a value comparison catches 0 -> 1 anyway.
+        return 0 if v else 1
     if v is None:
         return MUTANT
     if isinstance(v, str):
@@ -126,6 +130,15 @@ def check(area, max_fields):
     if rec is None:
         return {"area": area, "status": "UNPARSABLE"}
     # The answer container: `out` if present, else the record itself minus the envelope keys.
+    # Drop INPUT ECHOES before choosing leaves. A record like {"family":..,"token":..,"in":{"token":..},"ret":0}
+    # echoes its input; the oracle recomputes from the echo, so corrupting the echo changes the QUESTION, not the
+    # ANSWER, and it grades consistent. Six of the nine "weak oracles" this sweep reported were only this.
+    _env = {"func", "case", "spec", "tag", "family", "in"}
+    _ins = rec.get("in") if isinstance(rec.get("in"), dict) else {}
+    rec = {k: v for k, v in rec.items()
+           if k not in _env and not (k in _ins and rec.get(k) == _ins.get(k))}
+    if not rec:
+        return {"area": area, "status": "NO_ANSWER"}
     if "out" in rec and not isinstance(rec["out"], (dict, list)):
         # A bare scalar answer (`"out": true`): one leaf, still worth corrupting.
         container, prefix = {"out": rec["out"]}, ()
@@ -208,6 +221,8 @@ def main() -> int:
         if k:
             r["score"] = (k - len(r.get("unchecked") or [])) / k
     out = os.path.join(REPO, ".testbin", "oracle_fields.json")
+    if getattr(args, "only", None):
+        out = out[:-5] + ".only.json"
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(results, fh, indent=1)
     print(f"written {out}")
