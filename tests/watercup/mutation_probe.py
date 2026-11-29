@@ -55,43 +55,97 @@ def _sha_text(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()[:16]
 
 
+SYMINDEX = os.path.join(REPO, ".testbin", "bake_all", "symindex.json")
+_sym_cache: dict | None = None
+
+
+def _syms() -> dict:
+    global _sym_cache
+    if _sym_cache is None:
+        try:
+            _sym_cache = json.load(open(SYMINDEX, encoding="utf-8"))
+        except (OSError, ValueError):
+            _sym_cache = {}
+    return _sym_cache
+
+
+def _obj_to_c(obj: str) -> str:
+    """Map a build object to its source: same stem, .c next to where the .o points."""
+    src = os.path.splitext(obj)[0] + ".c"
+    if os.path.isfile(src):
+        return src
+    stem = os.path.basename(os.path.splitext(obj)[0])
+    for root in ("src", "lib"):
+        for dirpath, _d, files in os.walk(os.path.join(REPO, root)):
+            if stem + ".c" in files:
+                return os.path.join(dirpath, stem + ".c")
+    return ""
+
+
 def port_source(area: str) -> str:
     """The port .c under test, resolved from the harness.
 
-    Harnesses come in two shapes: `#include "agent/<area>.c"` (inclusion compile) and `#include "<prefix>_<area>.h"`
-    with the .c linked as a separate object. Covering only the first left 23 of 30 probed areas UNMEASURABLE, so the
-    candidate list is built from the .c includes, the .h includes (`.h` -> `.c`), and the usual prefix forms.
+    Three shapes exist:
+      `#include "agent/<area>.c"`                  -> inclusion compile, file is named directly
+      `#include "<prefix>_<area>.h"`               -> the .c is linked separately and may not share a name
+                                                      (1925 `include/noc_*.h` headers are prototypes only:
+                                                      appquote -> src/tools/approval_quoted_newlines.c)
+      neither                                      -> fall back to the area name
+    The symbol index decides shape 2: take the header's declared prototypes and ask which object defines the first.
     """
     harness = os.path.join(TESTS, "t_port_" + area + ".c")
-    cands: list[str] = []
+    incs: list[str] = []
     try:
         for line in open(harness, encoding="utf-8", errors="replace"):
             m = re.match(r'\s*#\s*include\s+"([^"]+\.(?:c|h))"', line)
-            if not m:
-                continue
-            b = os.path.basename(m.group(1))
-            if b in ("hermes_json.h", "json.c", "hermes_win32.h"):
-                continue
-            cands.append(os.path.splitext(b)[0] + ".c")
+            if m:
+                b = os.path.basename(m.group(1))
+                if b not in ("hermes_json.h", "json.c", "hermes_win32.h"):
+                    incs.append(b)
     except OSError:
         return ""
-    for stem in (area + ".c", "port_" + area + ".c", "noc_" + area + ".c"):
-        if stem not in cands:
-            cands.append(stem)
+    # shape 1: a .c include names the port file outright
     index: dict[str, str] = {}
     for root in ("src", "lib", "include"):
         for dirpath, _d, files in os.walk(os.path.join(REPO, root)):
             for f in files:
                 if f.endswith(".c") and f not in index:
                     index[f] = os.path.join(dirpath, f)
-    for c in list(cands):
-        stem = os.path.splitext(c)[0]
-        for pre in ("noc_", "port_"):
-            if stem.startswith(pre):
-                cands.append(stem[len(pre):] + ".c")
-    for c in cands:
-        if c in index:
-            return index[c]
+    for b in incs:
+        if b.endswith(".c") and b in index:
+            return index[b]
+    # shape 2: a header names prototypes; the symbol index names the defining object
+    syms = _syms()
+    for b in incs:
+        if not b.endswith(".h"):
+            continue
+        try:
+            text = open(os.path.join(REPO, "include", b), encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        for m in re.finditer(r"(?m)^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\);", text):
+            obj = syms.get(m.group(1))
+            if obj:
+                c = _obj_to_c(obj)
+                if c:
+                    return c
+    # shape 3: name-based fallbacks
+    for stem in (area + ".c", "port_" + area + ".c", "noc_" + area + ".c"):
+        if stem in index:
+            return index[stem]
+    for stem in (area + ".c", "port_" + area + ".c"):
+        h = os.path.join(REPO, "include", os.path.splitext(stem)[0] + ".h")
+        if os.path.isfile(h):
+            try:
+                text = open(h, encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            for m in re.finditer(r"(?m)^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\);", text):
+                obj = syms.get(m.group(1))
+                if obj:
+                    c = _obj_to_c(obj)
+                    if c:
+                        return c
     return ""
 
 
@@ -106,6 +160,11 @@ def pop_functions(src_path: str) -> list[str]:
         fn = m.group(1)
         if fn not in names:
             names.append(fn)
+    if not names:
+        # no PoP lines: take the functions this file DEFINES that are also declared in a noc_*.h header
+        for m in re.finditer(r"(?m)^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*\{", text):
+            if m.group(1) not in names:
+                names.append(m.group(1))
     return names
 
 
@@ -186,6 +245,21 @@ def probe(area: str, want: int) -> dict:
         return rec
     baked = open(fixture, "rb").read()
 
+    # A harness may LINK A PREBUILT OBJECT instead of compiling the source, in which case editing the .c changes
+    # nothing and every mutant "survives" -- a false NON_DISCRIMINATING verdict. Guard on the binary itself: identical
+    # bytes before and after a mutation mean the mutation never reached the code under test.
+    def _exe_hash() -> str:
+        p = os.path.join(bake.BIN, area + ".exe")
+        try:
+            return hashlib.sha256(open(p, "rb").read()).hexdigest()
+        except OSError:
+            return "missing"
+
+    _exe = os.path.join(bake.BIN, area + ".exe")
+    if os.path.isfile(_exe):
+        os.remove(_exe)
+    bake.build(area)
+    baseline_hash = _exe_hash()
     try:
         gen: list[tuple[str, str]] = []
         for fn, sp in spans:
@@ -202,6 +276,10 @@ def probe(area: str, want: int) -> dict:
                 if not built:
                     rec["invalid"] += 1
                     rec["detail"].append(f"{label}: invalid (build: {why[:70]})")
+                    continue
+                if _exe_hash() == baseline_hash:
+                    rec["invalid"] += 1
+                    rec["detail"].append(f"{label}: invalid (binary unchanged -- port linked as a prebuilt object)")
                     continue
                 run = subprocess.run([built], input=baked, capture_output=True)
                 if run.returncode != 0 or not run.stdout.strip():
