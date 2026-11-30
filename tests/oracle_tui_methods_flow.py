@@ -454,6 +454,14 @@ TOOLSCFG_MOD = stub_mod("hermes_cli.tools_config")
 CONFIG_MOD = stub_mod("hermes_cli.config")
 YAML_MOD = stub_mod("hermes_yaml")
 MCPCOMMON_MOD = stub_mod("tools.mcp_tool_common")
+# Upstream moved the package: tui_gateway/methods_profiles.py:627/634 import mcp_server_enabled and
+# write_mcp_server_enabled from tools.mcp.common. Alias the new path to the same stub module so the
+# recorded seam names are unchanged.
+MCP_PKG = stub_mod("tools.mcp")
+MCP_COMMON_MOD = stub_mod("tools.mcp.common")
+MCP_COMMON_MOD.mcp_server_enabled = MCPCOMMON_MOD.mcp_server_enabled if hasattr(MCPCOMMON_MOD, "mcp_server_enabled") else (lambda *a, **k: False)
+MCP_COMMON_MOD.write_mcp_server_enabled = MCPCOMMON_MOD.write_mcp_server_enabled if hasattr(MCPCOMMON_MOD, "write_mcp_server_enabled") else (lambda *a, **k: None)
+MCP_PKG.common = MCP_COMMON_MOD
 ERRORS_MOD = stub_mod("persistence.core.errors")
 SESSIONS_MOD = stub_mod("persistence.conversation.sessions")
 ASSEMBLY_MOD = stub_mod("persistence_assembly")

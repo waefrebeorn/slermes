@@ -442,6 +442,21 @@ def load_ns():
     trs.has_archive_pointer = stubs["has_archive_pointer"]
     trs.archive_compaction_drops = stubs["archive_compaction_drops"]
     sys.modules["tools.tool_result_storage"] = trs
+    # Upstream consolidated these into tools/results.py; agent/context_compressor_tail.py:44 imports
+    # has_archive_pointer from there now. Same stub object, so the recorded seam name is unchanged.
+    tres = types.ModuleType("tools.results")
+    tres.has_archive_pointer = stubs["has_archive_pointer"]
+    for _nm in ("archive_compaction_drops", "archive_pruned_originals", "pruned_archive_refs",
+                "archive_list_for_summary", "_backend_reads_host_files"):
+        if _nm in stubs:
+            setattr(tres, _nm, stubs[_nm])
+        elif _nm in globals().get("SEAM_FNS", {}):
+            setattr(tres, _nm, SEAM_FNS[_nm])
+    sys.modules["tools.results"] = tres
+    try:
+        tools_pkg.results = tres
+    except Exception:
+        pass
     tools_pkg.tool_result_storage = trs
     return ns
 
