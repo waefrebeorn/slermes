@@ -83,8 +83,13 @@ def check(area: str):
     want = answers(rec)
     payload = ("\n".join(json.dumps(unbaked(d)) for d in rec) + "\n").encode()
     env = ledger._sandbox_env(area)
-    r = subprocess.run([exe], input=payload, capture_output=True, timeout=600,
-                       env=env or dict(os.environ))
+    try:
+        # 60 s, not 600: a harness given an unexpected shape can block on input forever (gateway_revive did), and one
+        # such area must not take the whole audit down with a TimeoutExpired.
+        r = subprocess.run([exe], input=payload, capture_output=True, timeout=60,
+                           env=env or dict(os.environ))
+    except subprocess.TimeoutExpired:
+        return {"area": area, "kind": "hang", "n": len(rec)}
     got = answers(rows_of(r.stdout))
     if len(got) != len(want):
         return {"area": area, "kind": "row count", "n": len(want), "m": len(got)}
