@@ -63,10 +63,12 @@ sibling area that links the same object can catch what the owning harness cannot
 A gate that compares only the return value cannot see a deleted seam call, a dropped state record, or a printed warning.
 Measured across every area with at least three rows:
 
-    461 areas carry a trace/state/stdout somewhere in their records -> a seam call is comparable
-  1,970 areas carry only {"func","in","out"}                       -> a seam call is invisible
+    566 areas carry SOME key whose name contains trace/event/log/call/state/print/warn/emit/stdout/stderr
+  1,865 areas carry none of those, at any nesting depth              -> a seam call is invisible
 
-That is 81% of the tree. It is not a fixture problem and no case fixes it: the harness has to record the calls it makes and
+Measured with a substring search over every key at every depth, because two earlier versions of this number were wrong:
+one read top-level keys only, and the next used a five-name list that missed areas recording under `events` or `log`.
+At 77% of the tree it is still the largest structural gap. It is not a fixture problem and no case fixes it: the harness has to record the calls it makes and
 the oracle has to compare them. `update_cmd_flow2:2711` is the demonstration -- deleting `uc2_record_stop(sp,
 "branch_missing", NULL)` survives 150 cases because nothing looks at whether it ran.
 
