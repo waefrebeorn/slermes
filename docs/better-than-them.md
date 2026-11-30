@@ -48,12 +48,35 @@ its gaps is advertising.
 
 | gap | state | evidence |
 | --- | --- | --- |
-| `commands_resolve` accepts abbreviations Python rejects (`/sess` → `/sessions`) | **open, needs a product decision** — intended feature, or drop the two partial branches? | `docs/dev/parity-findings.md` F1 |
+| `commands_resolve` accepts abbreviations Python rejects (`/sess` → `/sessions`) | **deliberate improvement, UNGATED** — see below | `docs/dev/parity-findings.md` F1 |
 | `TurnRetryState` missing 5 live flags, carrying 3 dead ones, no `int` fields | **closed** — all 26 fields modelled, 31-case gate, mutation-proved | `docs/dev/parity-findings.md` F2 |
 | 1,696 port files with no gate | open — priority list is ungated files the product actually calls | `docs/dev/coverage-of-the-port.md` |
 | 657 dead ported functions | open — wire or report, never delete silently | `docs/dev/dead-port-functions.md` |
 | gate-only ports wired to nothing (6 inbound/authority flow files, 0 external callers) | open — legitimate as a porting stage, dishonest if counted as product | `docs/dev/parity-findings.md` |
 | `commands.c` (96 handler symbols) cannot be a single-TU harness | open — needs an object-linked area | `docs/dev/parity-findings.md` |
+
+## Deliberate improvements over the reference
+
+The standard is 1:1 **or superior**, so a deliberate divergence is allowed — but it has to be named here, argued, and
+gated. A divergence nobody wrote down is just drift.
+
+### `/sess` resolves to `/sessions` (superior, ungated)
+
+Python's `resolve_command` is a dictionary lookup: `_COMMAND_LOOKUP.get(name.lower().lstrip("/"))`. Typing `/sess` gets an
+unknown-command error. The C additionally accepts a unique prefix, and a unique `<cmd> <args>` form, returning the partial
+only when exactly one command matches -- so `/sess` works and `/s` (ambiguous) does not.
+
+Why keep it: it is strictly more forgiving, it cannot resolve to the wrong command (uniqueness is required), and every input
+Python accepts still resolves identically. Nothing in the Python tree prefix-resolves for dispatch, so this is an addition
+rather than a competing behaviour.
+
+**It is NOT gated, and that is recorded rather than glossed.** `src/hermes_cli/commands.c` cannot be a single-TU harness: the
+command table references 96 handler symbols defined across the `cli_cmd_*` modules, so it needs an object-linked area. Until
+that exists, this page lists the improvement as unproven, because an ungated claim is exactly what this page is supposed to
+prevent.
+
+Status: **superior by inspection, unverified by measurement.** The gate that would prove it is the next piece of work on the
+CLI surface.
 
 ## The rule this page enforces
 
