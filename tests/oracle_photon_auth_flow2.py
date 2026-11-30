@@ -159,6 +159,10 @@ def extract():
             exec_node(src, node, ns, SRC)
     _seed_constants(src, tree, ns)
     ns["logger"] = _SilentLogger()
+    # hermes_constants.mkdir_under_hermes_home: the target calls it, the oracle never bound it, so every
+    # _save_auth case died with NameError. The C models it as a soft seam (src/cli/auth_flow.c:1919) and
+    # the fixture scripts it zero times, so it must exist and record nothing.
+    ns.setdefault("mkdir_under_hermes_home", lambda *a, **k: None)
     required = TARGETS + [
         "PhotonDashboardAuthError", "DeviceCode", "_DeviceTokenCandidate",
         "DEFAULT_CLIENT_ID", "DEFAULT_SCOPE", "DEFAULT_DASHBOARD_HOST",

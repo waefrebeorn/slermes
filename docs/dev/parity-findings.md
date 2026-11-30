@@ -284,3 +284,24 @@ the new path took the area 25 -> 19. Two sub-lessons inside it:
 
 **Rule this cost me:** before asserting the port lacks a behaviour, grep `src/` for the behaviour's seam name. An answer
 payload shows one case; the source shows every case.
+
+## F9. `mkdir_under_hermes_home`: the port inlines a helper, the oracle treats it as foreign
+
+Found by removing a NameError, not by reading code. `photon_auth_flow2`'s `_save_auth` cases all died with
+`name 'mkdir_under_hermes_home' is not defined`; binding it took the cause to a trace divergence with the count unchanged:
+
+    trace[1] want (PY) = {"name": "os.getpid", "args": {}, "ret": 123}
+    trace[1] got  (C)  = {"name": "path.mkdir", "args": {"path": "/h", "parents": true, "exist_ok": true}, "ret": null}
+
+Upstream's helper is `hermes_constants.mkdir_under_hermes_home` (hermes_constants.py:495), whose body is a
+`Path.mkdir(parents=True, exist_ok=True)`. Our port inlines it and records the `path.mkdir` call; the oracle's stub records
+nothing, so the two traces start at different events.
+
+The port is arguably right about behaviour and the oracle is modelling the helper as opaque. Aligning them needs a decision,
+not a patch: either
+
+- the oracle binds a helper that emits the same `path.mkdir` event the C does (faithful to the helper's body), or
+- the C records one `mkdir_under_hermes_home` event and leaves the expansion to that module.
+
+Both are defensible; they are not interchangeable, because the first makes the helper's internals part of the contract while
+the second keeps it a black box. Until it is chosen, the area stays red at 25 with a known cause.
