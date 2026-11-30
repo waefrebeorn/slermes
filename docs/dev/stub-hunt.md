@@ -1,0 +1,74 @@
+# Stub hunt
+
+A census of every live red area whose cause was `ModuleNotFoundError`, `ImportError` or `NameError` -- i.e. the oracle could
+not build the object under test. 43 areas, 539 mismatched cases.
+
+**These are not port defects until proven.** In every case fixed so far the C was right and the instrument was stale, because
+upstream reorganised (module moved, module became a package, helper consolidated elsewhere) and the oracle's stub list did
+not follow.
+
+Reproduce the census:
+
+    for a in $(cut -f1 .testbin/stubhunt1.tsv); do ./.testbin/grade.exe --only "$a" | tail -n +2; done
+    grep -ho "No module named '[^']*'" .testbin/grade_*.verdict | sort | uniq -c | sort -rn
+
+## Fixed
+
+| area | before | after | cause |
+| --- | --- | --- | --- |
+| `gw_session_store_flow` | 22 | **0** | `usage_warm_until` never bound; the import only worked once the QUARRY was on `sys.path` |
+| `backup_flow2` | 14 | 6 | `HOST_MANAGED_ROOT_DIRS` never bound |
+| `gateway_agent_flow2` | 8 | 4 | `deliver_notice_clear` never bound |
+| `left_core_migration` | 153 | **0** | module became a package; enumerate with `pkgutil`, do not list submodules by hand |
+| `vision_analysis_flow` | 39 | **0** | `tools/url_safety.py` -> `utils/url_safety.py` |
+| `browser_tools_flow` | 29 | 1 | `browser` moved to top level; plus one real C fix (`browser.session_cloud`) |
+| `tool_executor_flow` | 19 | 8 | helpers consolidated into `tools/context.py` |
+| `context_budget_flow` | 25 | 19 | helpers moved to `tools/results.py` |
+| `commands_flow3` | 38 | 25 | `normalize_command_name` not extracted; then real gap F7 |
+
+## Known mechanism, not yet applied
+
+- **Bind the real object, not a silent stub.** `except: pass` around the import hides the reason; log it while working.
+- **Quarry before installed hermes.** A helper import can resolve to `AppData\Local\hermes\installs\...\workspace`
+  instead of the quarry and report a symbol "missing" that the quarry has. Put the quarry on `sys.path` first, in the same
+  scope as the import.
+- **Once `hermes_cli` is imported from the install, a later path insert cannot win** (`gateway_agent_cli_flow`, 17, open).
+  The bootstrap has to run before any import of it; a module-level purge was tried and did not change resolution.
+- **Heavy modules cannot be imported to bind a helper.** `agent.tool_executor` fails to import, so `release_replaced_skill_view`
+  must be AST-extracted from the quarry file (pattern: `_exec_nodes([node], path, ns)`, already used for `PERSIST`/`COMPRESSOR`
+  in `oracle_session_controls_flow.py`).
+- **A silent bind is not a seam.** `_archive_backend` records nothing; a recording stub demands a script the fixtures never had.
+
+## Open, with the missing object
+
+| area | cases | missing |
+| --- | --- | --- |
+| `main_cli_flow3` | 25 | `hermes_cli.profiles_run_elsewhere.run_elsewhere_refusal` -- F10, a refusal path nothing models |
+| `photon_auth_flow2` | 25 | `mkdir_under_hermes_home` -- F9, a helper-modelling decision |
+| `gateway_migrate_flow2` | 24 | `gateway.config.SHARED_LISTENER_MIRROR_PLATFORMS` |
+| `tool_result_processing_flow` | 23 | `release_replaced_skill_view(s)` (needs extraction) + `tools.interrupt.request_yield` |
+| `gateway_agent_cli_flow` | 17 | `usage_warm_until` (installed-hermes resolution) |
+| `cli_py_flow` | 19 | `hermes_cli.commands.registered_command_key`, `.resolve_command` |
+| `context_compressor_tail_flow2` | 19 | `tools.results` |
+| `rest_revive2` | 18 | bound `NOT_RUNNABLE_ERROR`; next cause `RuntimeError` |
+| `context_references_flow3` | 15 | `inspect_git` + `tools.context` |
+| `platforms_base_flow3` | 14 | `tools.context` |
+| `run_notifications_flow3` | 13 | `agent.completion_notices` |
+| `tui_methods_flow` | 13 | `tools.mcp` |
+| `plugins_cmd_flow` | 11 | `hermes_cli.plugin_identity` |
+| `prompt_caching_flow` | 11 | `hermes_typing`/`hermes_time` |
+| `verif_evidence_flow2` | 11 | `tools.context` |
+| `w9_executionid_8a3a66` | 11 | unknown |
+| `discord_adapter_flow13` | 10 | `speech` package |
+| `session_transcript_subagent_flow2` | 10 | `agent.subagents` |
+| `fallback_cooldown_flow` | 9 | `hermes_time` |
+| `platforms_base_flow2` | 7 | `speech` package |
+| `skills_tool_flow` | 7 | `tools.context` |
+| `sqlite_messages_flow` | 7 | bound `SUPERSEDED_ORIGINAL_SQL`; next cause `KeyError` |
+| `chat_completion_helpers_flow3` | 5 | `browser` |
+| `matrix_adapter_flow3` | 5 | bound `approval_is_list_only`; next cause `ImportError` |
+| `memory_manager_flow3` | 5 | `_without_provider_invisible_display_data` (no `ns[...]` anchor) |
+| `session_controls_flow` | 5 | `gateway.session_client.client_problem` (needs extraction) |
+| `gateway_run_flow2` | 4 | `agent.completion_notices` |
+| `run_inbound_flow3` | 1 | `gateway.stop_processes` |
+| `tui_methods_kanban_flow` | 1 | `urandom` on an unknown module |
