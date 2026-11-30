@@ -43,3 +43,24 @@ fixture's `out`, not recomputed.
 
 A pull is not complete when `git` says fast-forward. It is complete when `bake_all_oracles.py --write` has re-derived every
 fixture against the new Python and the sweep has been re-run. Anything less measures the old reference and calls it parity.
+
+## The order that actually works
+
+`scripts/rebaseline.sh` runs it, and refuses to start while a bake/record/oracle process is live:
+
+    1. bake_all_oracles.py --write     fixtures[*].out <- live Python   (only step that reads Python)
+    2. record_expected.py --force      .expected       <- fixtures
+    3. sweep.exe                       C              <- .expected
+
+Run out of order and the pipeline lies in two different ways, both observed today:
+
+| order mistake | what you see | why |
+| --- | --- | --- |
+| record, then bake | green, stale | expectations were built from the old fixtures |
+| sweep before record | `MATCH=0 NEEDS_PYTHON=2505` in ~1 s | re-baking invalidated every `.expected` key |
+
+## Cache trap on the way
+
+Even with the source fixed, a harness can keep emitting the old string: the baked `.exe` is served from cache while the
+`.o` it links predates the edit. Deleting `.testbin/bake_all/<area>.exe` **and** `<area>.exe.key` forces the re-link.
+Verified on `account_usage_nous_flow2`: source correct, object correct, binary still wrong until both cache files went.
