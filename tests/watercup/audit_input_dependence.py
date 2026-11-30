@@ -29,10 +29,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TESTS = os.path.join(REPO, "tests")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
 FIX = os.path.join(TESTS, "fixtures")
+PYBIN = os.environ.get("SLERMES_PY") or r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 
 ANSWER_KEYS = ("out", "ret", "result", "answer", "digest", "returned")
 INPUT_KEYS = ("payload", "in", "args", "input", "body", "req", "request", "case_in", "kwargs")
 VOLATILE = ("expires", "_at", "timestamp", "duration", "elapsed", "_ms", "now", "time")
+# Keys that SELECT which function runs. Renaming `args.func` sends the port down an unknown path, where its behaviour is
+# not the contract, so a mismatch there is not evidence about the port.
+SELECTOR = ("func", "fn", "function", "method", "case", "family", "tag", "name", "kind", "op", "action")
 
 
 def _records(path):
@@ -51,9 +55,16 @@ def _perturb(value):
     if isinstance(value, str):
         return "PROBE_987654321"
     if isinstance(value, list):
-        return ["PROBE_987654321"]
+        # An EMPTY list stays empty. Inventing an element puts a value of the wrong type where the port expects an object
+        # (credential_pool_flow's `_entries` holds objects; a bare string made the port emit [""]), which tests the port's
+        # behaviour out of contract rather than its sensitivity to input.
+        return [_perturb(v) for v in value] if value else value
     if isinstance(value, dict):
-        return {"__probe_987654321__": 1}
+        # Recurse: replacing the container deletes the field names the port dispatches on ({"args": {"text": ""}} ->
+        # {"__probe__": 1} made _utf8_len read a missing `args` and answer its default, which is not a defect, it is a
+        # different question). Same shape, different content is the only perturbation that isolates input sensitivity.
+        return {k: (_perturb(v) if k not in SELECTOR and isinstance(v, (dict, list, str, int, float, bool)) else v)
+                for k, v in value.items()} or value
     return "PROBE_987654321"
 
 
@@ -142,6 +153,42 @@ def passthrough(area):
     return None
 
 
+def verify(area):
+    """An insensitive area is only a defect if PYTHON is sensitive too.
+
+    Replace the input, run the harness, then hand the harness's own output to the oracle. If the oracle is RED the port
+    answered a question python does not answer that way -- the port ignored its input. If the oracle is GREEN, python also
+    answers the same thing for that input and the insensitivity is correct behaviour, not a stub."""
+    exe = os.path.join(BIN, area + ".exe")
+    fx = os.path.join(FIX, area + ".jsonl")
+    oracle = os.path.join(TESTS, "oracle_" + area + ".py")
+    if not (os.path.isfile(exe) and os.path.isfile(fx) and os.path.isfile(oracle)):
+        return None
+    lines = [l for l in _records(fx) if l.strip()]
+    for idx, raw in enumerate(lines):
+        try:
+            rec = json.loads(raw)
+        except ValueError:
+            continue
+        key = next((k for k in INPUT_KEYS if isinstance(rec.get(k), (dict, list, str, int, float, bool))), None)
+        if key is None:
+            continue
+        mut = json.loads(raw)
+        mut[key] = _perturb(mut[key])
+        lines2 = list(lines)
+        lines2[idx] = json.dumps(mut)
+        run = subprocess.run([exe], input=("\n".join(lines2) + "\n").encode(), capture_output=True, timeout=180)
+        if run.returncode != 0:
+            return {"area": area, "status": "HARNESS_RC", "rc": run.returncode}
+        g = subprocess.run([PYBIN, "-B", oracle], input=run.stdout, capture_output=True, timeout=180)
+        if g.returncode != 0:
+            tail = (g.stdout + g.stderr).decode("utf-8", "replace").strip().splitlines()
+            return {"area": area, "status": "PORT_IGNORES_INPUT", "field": key,
+                    "tail": (tail[-1] if tail else "")[:100]}
+        return {"area": area, "status": "INSENSITIVE_CORRECT", "field": key}
+    return None
+
+
 def main() -> int:
     args = sys.argv[1:]
     only, limit, jobs = [], None, 6
@@ -159,12 +206,15 @@ def main() -> int:
         names = names[:limit]
 
     passthrough_mode = "--passthrough" in args
+    verify_mode = "--verify" in args
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        for res in pool.map(passthrough if passthrough_mode else probe, names):
+        fn = verify if verify_mode else (passthrough if passthrough_mode else probe)
+        for res in pool.map(fn, names):
             if res:
                 results.append(res)
-                if res["status"] in ("INPUT_INSENSITIVE", "ANSWER_PASSTHROUGH", "HANG", "BAD_JSON", "ROW_COUNT", "HARNESS_RC"):
+                if res["status"] in ("INPUT_INSENSITIVE", "ANSWER_PASSTHROUGH", "PORT_IGNORES_INPUT",
+                                     "INSENSITIVE_CORRECT", "HANG", "BAD_JSON", "ROW_COUNT", "HARNESS_RC"):
                     print(f"{res['status']:16s} {res['area']:46s} {res.get('field','')}", flush=True)
 
     from collections import Counter
