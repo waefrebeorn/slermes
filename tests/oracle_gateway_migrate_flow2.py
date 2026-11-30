@@ -485,6 +485,9 @@ def install_stubs(ns):
     # ── external module stubs ──
     hcli = _pkg("hermes_cli")
     profiles = _mod("hermes_cli.profiles")
+    # hermes_cli/profiles.py:1090 profile_is_parked(home) -- the port seams it (port_gateway_migrate_flow.c:610)
+    # with {"home": <posix path>}; the oracle omitted it, so every case reading it was graded "python raised".
+    profiles.profile_is_parked = lambda home: seam("profile_is_parked", {"home": posix(home)})
     profiles.profiles_to_serve = lambda multiplex=False, include_parked=False, include_standalone=False: [
         (nm, PathDouble(h)) for nm, h in seam(
             "profiles_to_serve", {"multiplex": multiplex, "include_parked": include_parked,
@@ -589,6 +592,10 @@ def install_stubs(ns):
 
     gateway = _pkg("gateway")
     gconfig = _mod("gateway.config")
+    # gateway/config.py:361-364 -- omitted when this oracle was written, so every case that reads them
+    # was graded "python raised". Values copied verbatim from upstream.
+    gconfig.SHARED_LISTENER_MIRROR_PLATFORMS = frozenset({"api_server", "webhook"})
+    gconfig.SERVED_PROFILE_MIRROR_PLATFORMS = frozenset({"api_server", "webhook", "relay"})
     gconfig.Platform = Platform
     gconfig.platform_binds_port = lambda pv, extra=None: seam("platform_binds_port", {"platform": pv, "extra": extra})
     gateway.config = gconfig
