@@ -43,9 +43,16 @@ int main(void)
     char line[8192];
     while (fgets(line, sizeof(line), stdin)) {
         if (!strchr(line, '{')) continue;
-        json_t *in = json_parse(line, NULL);
-        if (!in) continue;
+        json_t *root = json_parse(line, NULL);
+        if (!root) continue;
+        /* The record shape is {"fn":...,"in":{...},"out":N}. Reading only the top level meant that after ONE bake --
+         * which rewrites the fixture with this harness's own output -- every case saw fn="" and the area recorded
+         * nineteen rows carrying `in:{"is_dm":0,"user_id":null}` and answering 0 or 1. The answers tracked which function
+         * ran, never the arguments: 19 rows, 2 distinctions. Accept both shapes. */
+        json_t *in = json_obj_get(root, "in");
+        if (!in || in->type != JSON_OBJECT) in = root;
         const char *fn = json_get_str(in, "fn", "");
+        if (!fn[0]) fn = json_get_str(root, "fn", "");
         if (strcmp(fn, "seed") == 0) {
             /* `json_get_bool` answers 0 for a JSON *number* 1, so the documented "is_dm":0|1 form was read as 0 and the
              * harness ECHOED is_dm:0 -- the oracle then graded a case the harness had already rewritten, and reported
@@ -74,7 +81,7 @@ int main(void)
             printf("},\"out\":%d}\n", out);
             json_free(cfg);
         }
-        json_free(in);
+        json_free(root);
     }
     return 0;
 }
