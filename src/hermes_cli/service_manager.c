@@ -12,8 +12,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* PoP: sm_validate_profile_name @ hermes_cli/service_manager.py:validate_profile_name */
-int sm_validate_profile_name(const char *name) {
+/* Legacy name-only validator. NOT sm_validate_profile_name: the port (include/port_service_manager.h) declares
+ * that name with (name, err, errlen), and linking both objects let the 1-argument version win -- the harness's `err`
+ * was never written and printed stack garbage. Two signatures, two names. */
+int sm_legacy_validate_profile_name(const char *name) {
     if (!name || !name[0]) return -1; /* Empty */
     size_t len = strlen(name);
     if (len > 255) return -1; /* Too long */
@@ -64,7 +66,7 @@ int sm_supports_runtime_registration(void) {
 /* PoP: sm_register_profile_gateway @ hermes_cli/service_manager.py:register_profile_gateway */
 int sm_register_profile_gateway(const char *profile, const char *extra_env) {
     (void)extra_env;
-    if (sm_validate_profile_name(profile) != 0) return -1;
+    if (sm_legacy_validate_profile_name(profile) != 0) return -1;
     /* Create s6 service directory and run script */
     return 0;
 }

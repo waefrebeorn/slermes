@@ -71,7 +71,10 @@ for _d in _header_dirs():
         INCLUDES += ["-I", _d]
 
 # Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
-PROTECTED_PREFIXES = ("regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_",
+# "sm_" is here because it happened: service_manager's own asset was STUBBED (the cached stubs file read
+# `void *sm_validate_profile_name(void) { return 0; }`), so the harness called a function that returned 0 and never
+# wrote `err`, and every case printed stack garbage. A gate must never stub its own subject.
+PROTECTED_PREFIXES = ("sm_", "regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_",
                       # NEVER stub crypto. Stubbing EVP_sha256 made every digest silently "" (a fingerprint and a
                       # session id became empty strings) while the harness still exited 0 -- measured here.
                       "EVP_", "HMAC", "OPENSSL_", "BN_", "RSA_", "EC_", "SHA256_", "MD5_", "BIO_", "X509_")
@@ -352,6 +355,9 @@ def build(name: str) -> tuple[str | None, str]:
     if _c_objs:
         objs += [o for o in _c_objs if o not in objs]
     if _c_stubs:
+        # A cached stub list can name a PROTECTED symbol (service_manager cached a stub for its own subject). The
+        # protection used to be applied only when choosing NEW stubs, so a poisoned cache re-applied it forever.
+        _c_stubs = [m for m in _c_stubs if not any(m.startswith(_p) for _p in PROTECTED_PREFIXES)]
         stubs = list(_c_stubs)
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
