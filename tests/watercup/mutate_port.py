@@ -17,6 +17,12 @@ The standard operator set is used, cut to what a source-level mutator can do rel
 Mutants that fail to compile are not counted against the gate (they are not meaningful faults); they are reported as
 "no build" so the numbers stay honest.
 
+READ THE SCORE AS A LOWER BOUND. It measures ONE inclusion-compiled harness against the mutated source. A second harness
+can link the same code as a prebuilt object, and mutating the .c does not touch that object -- so a mutant that "survives"
+here may well be caught elsewhere. Measured: `have_response` deleted in chat_completion_helpers_flow.c survives the area's
+own 213-case harness AND cch_flow's 94 cases until chat_completion_helpers_flow.o is rebuilt, at which point cch_flow
+reports 2 mismatches and the mutant is dead. Re-check any survivor with the object rebuilt before filing it as a hole.
+
 The port source is backed up in memory and restored in a finally block on every path -- a mutation run that dies between
 writing a mutant and restoring it would leave the tree broken.
 
