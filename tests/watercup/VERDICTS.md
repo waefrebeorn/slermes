@@ -66,6 +66,27 @@ Four checks that gate the gate itself, each of which found real dead coverage:
   emitted 104 and held 13. Both graded green on a fraction of their own designed inputs.
 - `audit_stale_objects.py` — a `src/*.c` newer than its `.o` means every harness linking it grades the OLD code.
 
+## Three audits that ask whether the gate is a gate
+
+Mutation adequacy (`audit_oracle_fields.py`) corrupts the ANSWER and asks whether the oracle notices. Necessary, not
+sufficient -- three more questions decide whether a green area means anything:
+
+- **Does the answer depend on the question?** `audit_input_dependence.py` replaces one input field outright and runs the
+  harness twice. Measured: of the 617 areas whose output did not move under a gentle tweak, 444 DO depend once the value
+  is replaced (a `strip_code_fence` ignores text outside a closed fence, so `"<<<fence>>>_PROBE"` still answers
+  "hello" -- the first probe was measuring the probe). 174 stay insensitive; each is a question, not a verdict.
+- **Is the port handed its own answer?** `--passthrough` mutates `answer`/`result` and checks whether the output follows
+  it. Four areas do: themeb, w10_skillstool_52fa6b, w27_apiservero_1a4ac2_p1, w8_streamjson_4c9aec -- and all four are
+  legitimate, which is the finding: the live python is `answer = _ask("theme.apply", ...); return json.loads(answer)`, so
+  the harness injects the renderer's reply as an INPUT. A blocking call cannot be graded from argv, and the injected
+  reply is the honest way to grade the rest of the function. The rule that keeps this straight: an `answer` field that
+  stands in for an out-of-process call is an INPUT, and an audit that cannot tell the two apart must say "review", not
+  "defect".
+- **Does the gated function reach the product?** `audit_links_product.py` asks whether each area's function name exists
+  in slermes.exe, matching by suffix because a ported `_normalize_git_bash_path` is C `wo_normalize_git_bash_path`.
+  Measured: 2,354 areas name at least one function the shipped binary contains, 52 name none (inlining or a missing
+  caller -- a question, not a defect), 98 name no function at all (constants and table dumps).
+
 ## Workflow, with the measured cost of each step
 
 ```bash

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""audit_input_dependence.py -- does the port's answer depend on its question?
+
+The mutation audit corrupts the ANSWER field and asks whether the oracle notices. That is necessary and not sufficient:
+a harness that ECHOES the fixture's `answer`/`result` field passes it, because corrupting the answer changes the echo and
+the oracle -- recomputing from the same fixture -- reports the mismatch. Both sides moved with the fixture, so the gate
+looks alive while the port computes nothing.
+
+themeb is the demonstration. `themeb_theme_request_ex(payload, answer_json, ...)` receives the expected answer as a
+parameter. Change `payload.theme` to "MUTATED_THEME" and the C output does not move; change `answer` and the output
+follows it exactly.
+
+This audit mutates the QUESTION instead: for each record it perturbs one non-answer field (payload/in/args/input/body/...)
+and runs the harness twice. A port whose answer never moves has ignored its input -- whether because the harness echoes or
+because the port is a stub. Constant-contract areas (no input field at all) are reported separately, not as failures.
+
+Read-only. `--only AREA` (repeatable), `--limit N`, `--jobs N`.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import glob
+import json
+import os
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TESTS = os.path.join(REPO, "tests")
+BIN = os.path.join(REPO, ".testbin", "bake_all")
+FIX = os.path.join(TESTS, "fixtures")
+
+ANSWER_KEYS = ("out", "ret", "result", "answer", "digest", "returned")
+INPUT_KEYS = ("payload", "in", "args", "input", "body", "req", "request", "case_in", "kwargs")
+VOLATILE = ("expires", "_at", "timestamp", "duration", "elapsed", "_ms", "now", "time")
+
+
+def _records(path):
+    text = open(path, encoding="utf-8", errors="replace").read()
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
+
+
+def _perturb(value):
+    """A REPLACEMENT, not a tweak. value + "_PROBE" was too gentle: agent_oneshot's strip_code_fence ignores anything
+    outside a closed fence, so "<<<fence>>>_PROBE" still answered "hello" and a working port was reported insensitive.
+    Replace the value outright, so a port that reads its input almost cannot answer identically."""
+    if isinstance(value, bool):
+        return not value
+    if isinstance(value, (int, float)):
+        return 987654321
+    if isinstance(value, str):
+        return "PROBE_987654321"
+    if isinstance(value, list):
+        return ["PROBE_987654321"]
+    if isinstance(value, dict):
+        return {"__probe_987654321__": 1}
+    return "PROBE_987654321"
+
+
+def _answer_of(rec):
+    return {k: rec.get(k) for k in ANSWER_KEYS if k in rec}
+
+
+def probe(area):
+    exe = os.path.join(BIN, area + ".exe")
+    fx = os.path.join(FIX, area + ".jsonl")
+    if not (os.path.isfile(exe) and os.path.isfile(fx)):
+        return None
+    lines = [l for l in _records(fx) if l.strip()]
+    if not lines:
+        return None
+    base = subprocess.run([exe], input=("\n".join(lines) + "\n").encode(), capture_output=True, timeout=180)
+    if base.returncode != 0:
+        return {"area": area, "status": "HARNESS_RC", "rc": base.returncode}
+    base_lines = [l for l in base.stdout.decode("utf-8", "replace").split("\n") if l.strip()]
+    if len(base_lines) != len(lines):
+        return {"area": area, "status": "ROW_COUNT", "asked": len(lines), "got": len(base_lines)}
+
+    # pick the first record that has a perturbable input field
+    for idx, raw in enumerate(lines):
+        try:
+            rec = json.loads(raw)
+        except ValueError:
+            continue
+        key = next((k for k in INPUT_KEYS if isinstance(rec.get(k), (dict, list, str, int, float, bool))), None)
+        if key is None:
+            continue
+        if any(v in key for v in VOLATILE):
+            continue
+        mut = json.loads(raw)
+        mut[key] = _perturb(mut[key])
+        lines2 = list(lines)
+        lines2[idx] = json.dumps(mut)
+        try:
+            got = subprocess.run([exe], input=("\n".join(lines2) + "\n").encode(), capture_output=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            return {"area": area, "status": "HANG"}
+        got_lines = [l for l in got.stdout.decode("utf-8", "replace").split("\n") if l.strip()]
+        if len(got_lines) != len(base_lines):
+            return {"area": area, "status": "ROW_COUNT", "asked": len(lines), "got": len(got_lines)}
+        try:
+            before = _answer_of(json.loads(base_lines[idx]))
+            after = _answer_of(json.loads(got_lines[idx]))
+        except ValueError:
+            return {"area": area, "status": "BAD_JSON"}
+        if before != after:
+            return {"area": area, "status": "DEPENDS", "field": key}
+        return {"area": area, "status": "INPUT_INSENSITIVE", "field": key}
+    return {"area": area, "status": "CONSTANT_CONTRACT"}
+
+
+def passthrough(area):
+    """Does the ANSWER field drive the output? themeb's harness calls themeb_theme_request_ex(payload, answer_json, ...)
+    and the emitted `out` followed a changed `answer` exactly while `payload` was ignored: the port is handed the
+    expected answer, so the gate cannot tell computing from copying."""
+    exe = os.path.join(BIN, area + ".exe")
+    fx = os.path.join(FIX, area + ".jsonl")
+    if not (os.path.isfile(exe) and os.path.isfile(fx)):
+        return None
+    lines = [l for l in _records(fx) if l.strip()]
+    for idx, raw in enumerate(lines):
+        try:
+            rec = json.loads(raw)
+        except ValueError:
+            continue
+        for key in ("answer", "result", "expected"):
+            if not isinstance(rec.get(key), str) or not rec[key].strip():
+                continue
+            base = subprocess.run([exe], input=(raw + "\n").encode(), capture_output=True, timeout=120)
+            mut = json.loads(raw)
+            mut[key] = '{"__probe_passthrough__": 1}'
+            after_run = subprocess.run([exe], input=(json.dumps(mut) + "\n").encode(), capture_output=True,
+                                      timeout=120)
+            try:
+                before = _answer_of(json.loads(base.stdout.decode("utf-8", "replace").split("\n")[0]))
+                after = _answer_of(json.loads(after_run.stdout.decode("utf-8", "replace").split("\n")[0]))
+            except (ValueError, IndexError):
+                return None
+            if before != after and after and any("__probe_passthrough__" in json.dumps(v) for v in after.values()):
+                return {"area": area, "status": "ANSWER_PASSTHROUGH", "field": key}
+            return None
+    return None
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    only, limit, jobs = [], None, 6
+    for i, a in enumerate(args):
+        if a == "--only" and i + 1 < len(args):
+            only.append(args[i + 1])
+        if a == "--limit" and i + 1 < len(args):
+            limit = int(args[i + 1])
+        if a == "--jobs" and i + 1 < len(args):
+            jobs = int(args[i + 1])
+    names = [os.path.basename(p)[:-6] for p in sorted(glob.glob(os.path.join(FIX, "*.jsonl")))]
+    if only:
+        names = [n for n in names if any(n == o or o in n for o in only)]
+    if limit:
+        names = names[:limit]
+
+    passthrough_mode = "--passthrough" in args
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        for res in pool.map(passthrough if passthrough_mode else probe, names):
+            if res:
+                results.append(res)
+                if res["status"] in ("INPUT_INSENSITIVE", "ANSWER_PASSTHROUGH", "HANG", "BAD_JSON", "ROW_COUNT", "HARNESS_RC"):
+                    print(f"{res['status']:16s} {res['area']:46s} {res.get('field','')}", flush=True)
+
+    from collections import Counter
+    c = Counter(r["status"] for r in results)
+    print(f"\n{len(results)} area(s) probed")
+    for k in ("DEPENDS", "INPUT_INSENSITIVE", "ANSWER_PASSTHROUGH", "CONSTANT_CONTRACT", "ROW_COUNT", "BAD_JSON",
+              "HANG", "HARNESS_RC"):
+        if c.get(k):
+            print(f"  {k}={c[k]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
