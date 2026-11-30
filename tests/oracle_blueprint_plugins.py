@@ -48,6 +48,16 @@ def main() -> int:
             continue
         total += 1
         fam = c.get("family")
+        # The harness emits "ph" for the placeholder family; this oracle only knew "placeholders", so eight cases fell
+        # through every branch and were never compared -- while the oracle still printed "24 cases, 0 mismatches",
+        # because `total` counts lines rather than comparisons. A family name that neither side agrees on must never be
+        # a silent skip: it is an ungraded case, not a passing one.
+        if fam == "ph":
+            fam = "placeholders"
+        if fam not in ("text", "strings", "placeholders"):
+            mism += 1
+            print(f"UNGRADED family={fam!r} case={c.get('case')} -- no comparison branch, so this case proves nothing")
+            continue
         if fam == "text":
             try:
                 want = f_text("title", c.get("in"))
