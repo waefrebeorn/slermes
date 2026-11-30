@@ -459,3 +459,35 @@ candidate defect, including exception messages and doc comments. The comment abo
 The last case needed two more of the same moves: `browser.session_cloud` (`browser_section`, :211) and
 `browser.session_real_profile` (`real_profile_fallback_note`, :196). The oracle stubbed only the `tools.`-prefixed originals,
 so the reference raised `ModuleNotFoundError` where the port kept running.
+
+## F17 (fixed) and F18 (open): the archive gate was the wrong predicate, and the filter is missing
+
+`context_budget_flow` 25 -> **8**. Two distinct things, one fixed, one named.
+
+**F17, fixed.** Upstream `agent/context_compressor_window.py:178` gates the whole demote path on
+
+    if _archive_backend() is None:
+        return plan, 0, [], 0
+
+The port gated on `_backend_reads_host_files()` instead -- a function that upstream calls only *inside*
+`tools/results.py:620`, never on this path. So the port recorded a seam upstream never calls and skipped the one it does.
+
+The oracle had made this unfalsifiable: its `tools.results` stub set `_archive_backend = lambda *a, **k: None`, and since
+upstream's test is `is None`, the reference early-returned on **every** case. Everything behind that gate -- the whole demote
+path -- had never been exercised by any fixture. Making it a recording seam, adding `"_archive_backend": {...}` to the 12
+affected cases and one new case with `null` took 19 -> 8.
+
+A silent stub of a *gate* is worse than a silent stub of a leaf: it doesn't just fail to record, it makes the branch
+unreachable and the area look healthy.
+
+**F18, open.** `_assemble_with_archive_list` (`agent/context_compressor_window.py:145`) imports `_DB_PERSISTED_MARKER` and
+builds its `rows` argument with a filtered generator:
+
+    from agent.context_compressor import _DB_PERSISTED_MARKER
+    named = pruned_archive_refs(row for idx, msg in enumerate(messages)
+        if (row := msg if idx not in scan.summary_indices or not (msg.get(_DB_PERSISTED_MARKER) or isinstance(...))))
+
+The port calls `import_const` for neither, and passes `"rows": messages` wholesale. So a summary row that is already stored
+contributes its archive refs again, where upstream counts only its unwrapped prior-tail content -- the case the docstring
+calls "lists never re-stack". That is a behavioural difference on the retention/pointer path, not a stub gap, and the
+remaining 8 cases are the ones that reach it.

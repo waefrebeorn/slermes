@@ -904,13 +904,17 @@ static json_t *cbg_offload_window_results(cbg_io_t *io, json_t *st,
     cbg_arg_s(ac, "name", "_PRUNE_MIN_CHARS");
     json_t *min_chars = cbg_call(io, "import_const", ac);
     if (cbg_is_raise(min_chars)) return min_chars;
-    /* from tools.tool_result_storage import _backend_reads_host_files,
-     *      archive_pruned_originals, has_archive_pointer (silent bind) */
-    json_t *bh = cbg_call(io, "_backend_reads_host_files", cbg_args());
+    /* agent/context_compressor_window.py:176-179 --
+     *     from tools.results import _archive_backend, archive_pruned_originals, has_archive_pointer
+     *     if _archive_backend() is None:
+     *         return plan, 0, [], 0
+     * The port gated on _backend_reads_host_files instead, which upstream never calls on this path: the
+     * wrong predicate, and a spurious recorded seam (F17). */
+    json_t *bh = cbg_call(io, "_archive_backend", cbg_args());
     if (cbg_is_raise(bh)) { json_free(min_chars); return bh; }
-    int reads = cbg_truth(bh);
+    int has_backend = !cbg_is_null(bh);
     json_free(bh);
-    if (!reads) {
+    if (!has_backend) {
         json_free(min_chars);
         json_t *out = json_array();
         json_append(out, json_copy(plan));

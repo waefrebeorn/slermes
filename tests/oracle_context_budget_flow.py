@@ -485,9 +485,10 @@ def load_ns():
                "discard_archives", "DEFAULT_BUDGET", "maybe_persist_tool_result",
                "strip_archive_list"):
         setattr(res, nm, _stub_fn(nm))
-    # _archive_backend is a module-level silent bind upstream, not a recorded call: a recording
-    # stub asks for a script the fixtures never needed and raises "no script for _archive_backend".
-    res._archive_backend = (lambda *a, **k: None)
+    # agent/context_compressor_window.py:178 -- `if _archive_backend() is None: return plan, 0, [], 0`.
+    # It IS called, and it is the gate for the whole demote path. A silent stub returning None made the
+    # reference early-return on EVERY case, so the path behind it was never exercised (F17).
+    res._archive_backend = _stub_fn("_archive_backend")
     sys.modules["tools.results"] = res
     tools_pkg.results = res
     sr_pkg = types.ModuleType("session_rules"); sr_pkg.__path__ = []

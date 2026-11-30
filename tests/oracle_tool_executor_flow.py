@@ -606,7 +606,9 @@ def install_module_stubs():
                                 lambda: cm_factory("bound_tool_progress"))})
     import_seam_module("tools.connectors.data_use", {
         "collect_data_use": ("import_data_use", lambda: cm_factory("collect_data_use"))})
-    import_seam_module("tools.mcp_elicitation_form", {
+    # agent/tool_executor.py:761 -- `from tools.mcp.elicitation_form import bound_form_asker`; the
+    # module became a PACKAGE upstream. Same seam name, so the recorded trace is unchanged.
+    import_seam_module("tools.mcp.elicitation_form", {
         "bound_form_asker": ("import_mcp_elicitation_form",
                              lambda: cm_factory("bound_form_asker"))})
 
