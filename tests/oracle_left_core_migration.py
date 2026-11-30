@@ -32,6 +32,44 @@ sys.modules.setdefault("utils", _utils_stub)
 from hermes_cli import left_core_migration as lcm   # noqa: E402
 
 
+def _resolve_moved(mod):
+    """Upstream turned hermes_cli/left_core_migration.py into a PACKAGE and moved its helpers into
+    submodules (_toolset_listed now lives in left_core_migration/homes.py). The package does not
+    re-export them, so `lcm._toolset_listed` raised AttributeError and all 153 cases were graded
+    "python raised" instead of compared. Fall through to the submodules by name."""
+    import importlib
+    import pkgutil
+
+    # Enumerate the package rather than listing submodules by hand: the first version named three
+    # and missed `_delegation_backend_routes`, one level further in.
+    subs = []
+    try:
+        subs = [m.name for m in pkgutil.iter_modules(mod.__path__)]
+    except Exception:
+        pass
+    loaded = []
+
+    class _P:
+        def __getattr__(self, name):
+            try:
+                return getattr(mod, name)
+            except AttributeError:
+                for s in subs:
+                    try:
+                        m = importlib.import_module("hermes_cli.left_core_migration." + s)
+                    except Exception:
+                        continue
+                    loaded.append(s)
+                    if hasattr(m, name):
+                        return getattr(m, name)
+                raise
+
+    return _P()
+
+
+lcm = _resolve_moved(lcm)
+
+
 def main() -> int:
     total = mism = 0
     for line in sys.stdin.read().splitlines():
