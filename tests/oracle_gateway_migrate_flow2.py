@@ -445,8 +445,9 @@ def install_stubs(ns):
     # ── unclaimed non-ported collaborators (seamed) ──
     ns["_profile_gateway_config"] = lambda home: mat_cfg(
         seam("profile_gateway_config", {"home": posix(home)}))
-    ns["platform_serves_profile_prefix"] = lambda pv: seam(
-        "serves_profile_prefix", {"platform_value": pv})
+    # hermes_cli/gateway_migrate.py:539 -- the signature gained home= (it is consulted per profile)
+    ns["platform_serves_profile_prefix"] = lambda pv, home=None: seam(
+        "serves_profile_prefix", {"platform_value": pv, "home": home})
 
     @contextlib.contextmanager
     def _home_env_stub(home):
@@ -597,7 +598,9 @@ def install_stubs(ns):
     gconfig.SHARED_LISTENER_MIRROR_PLATFORMS = frozenset({"api_server", "webhook"})
     gconfig.SERVED_PROFILE_MIRROR_PLATFORMS = frozenset({"api_server", "webhook", "relay"})
     gconfig.Platform = Platform
-    gconfig.platform_binds_port = lambda pv, extra=None: seam("platform_binds_port", {"platform": pv, "extra": extra})
+    # hermes_cli/gateway_migrate.py:617 -- upstream added home=/discover= to platform_binds_port
+    gconfig.platform_binds_port = lambda pv, extra=None, home=None, discover=None: seam(
+        "platform_binds_port", {"platform": pv, "extra": extra, "home": home, "discover": discover})
     gateway.config = gconfig
 
     grun = _mod("gateway.run")

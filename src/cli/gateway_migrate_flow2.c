@@ -1066,15 +1066,30 @@ json_t *gm2_flow_check_secondary_port_binders(json_t *plan, const json_t *config
                 if (!gm2_jtruth(enabled)) continue;
                 const json_t *extra = json_obj_get(pc, "extra");
                 if (!extra) { err = gm2_raise_attr(pc, "extra"); break; }
+                /* hermes_cli/gateway_migrate.py:617-618 --
+                 *     if not platform_binds_port(platform.value, platform_config.extra,
+                 *                                home=profile.home,
+                 *                                discover=not profile_is_parked(profile.home)):
+                 * profile_is_parked() is evaluated as an ARGUMENT, so it runs BEFORE the bind check.
+                 * The port skipped it and passed no home/discover at all (F19). */
+                json_t *ap = gm2_args0();
+                gm2_aset_j(ap, "home", json_obj_get(pg, "home"));
+                json_t *parked = gm2_scall(s, "profile_is_parked", ap);
+                if (gm2_is_raise(parked)) { json_free(parked); err = parked; break; }
                 json_t *a = gm2_args0();
                 gm2_aset_s(a, "platform", pv);
                 gm2_aset_j(a, "extra", extra);
+                gm2_aset_j(a, "home", json_obj_get(pg, "home"));
+                gm2_aset_b(a, "discover", !gm2_jtruth(parked));
+                json_free(parked);
                 json_t *binds = gm2_scall(s, "platform_binds_port", a);
                 if (gm2_is_raise(binds)) { err = binds; break; }
                 bool binds_b = gm2_jtruth(binds);
                 json_free(binds);
                 if (!binds_b) continue;
                 json_t *a2 = gm2_args0(); gm2_aset_s(a2, "platform_value", pv);
+                /* gateway_migrate.py:539 -- platform_serves_profile_prefix(platform_value, home=None) */
+                gm2_aset_j(a2, "home", json_obj_get(pg, "home"));
                 json_t *serves = gm2_scall(s, "serves_profile_prefix", a2);
                 if (gm2_is_raise(serves)) { err = serves; break; }
                 bool serves_b = gm2_jtruth(serves);

@@ -491,3 +491,33 @@ The port calls `import_const` for neither, and passes `"rows": messages` wholesa
 contributes its archive refs again, where upstream counts only its unwrapped prior-tail content -- the case the docstring
 calls "lists never re-stack". That is a behavioural difference on the retention/pointer path, not a stub gap, and the
 remaining 8 cases are the ones that reach it.
+
+## F19: the parked-profile gate was skipped, and two signatures were stale
+
+`hermes_cli/gateway_migrate.py:617`:
+
+    if not platform_binds_port(platform.value, platform_config.extra,
+                               home=profile.home,
+                               discover=not profile_is_parked(profile.home)):
+
+`profile_is_parked(profile.home)` is evaluated **as an argument**, so it runs *before* the bind check, and its result is
+negated into `discover`. The port called `platform_binds_port(platform, extra)` with neither `home=` nor `discover=`, and
+never called `profile_is_parked` at all -- so a parked profile still had its ports discovered. Fixed in
+`src/cli/gateway_migrate_flow2.c`; the fixture gained `"profile_is_parked": false` on the 6 existing cases and one new case
+with `true`, so the parked branch is exercised rather than assumed.
+
+Two oracle stubs were also behind the reference signature: `platform_binds_port(pv, extra=None)` and
+`platform_serves_profile_prefix(pv)` did not accept the new `home`/`discover` keywords, so the reference raised `TypeError`
+where the port returned a value. Both now match `gateway_migrate.py:539,617`.
+
+### Open: grade and sweep disagree for this area, and I have not resolved it
+
+After the fix the C and the reference produce **identical traces and args** on all five reported cases, the recorded
+`.expected` and the latest `.out` are byte-identical (both carrying the same 46 `__raise__` markers), and
+`sweep --area gateway_migrate_flow2` reports **MATCH**. `grade --only gateway_migrate_flow2` still reports
+`5 RAISE RuntimeError` with `"msg": "x"` on the C side.
+
+One real difference is visible in the raw payloads: the C emits `"ret": null` where the reference's object has no `ret` key
+at all. That may be the whole of it, or `grade` may be re-running the oracle and comparing against a stale recording. I am
+recording it as **open rather than claiming the area green**: a MATCH that the other tool contradicts is exactly the kind of
+number this project has been burned by. Next step is to instrument `grade.exe`'s comparison for this path.
