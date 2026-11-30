@@ -59,23 +59,22 @@ sibling area that links the same object can catch what the owning harness cannot
   kill, and it is worth its own note: the code depends on that assignment resetting `tmp` before the following frees, and
   removing it corrupts the heap rather than producing a wrong value.
 
-## How much of the tree can verify a SIDE EFFECT: 3 areas, not 1,865
+## How much of the tree can verify a SIDE EFFECT: every area that needs it
 
-Three attempts got this number wrong, each by measuring something adjacent to the question.
+Four attempts at this number, each measuring something adjacent to the question. The last one is the answer.
 
 1. "461 of 2,431" -- read top-level record keys, so `out.trace` was invisible.
-2. "1,865 trace-less" -- a substring search at every depth, but it counted PURE ports too.
-3. **3 areas** -- trace-less AND the port actually calls a seam.
+2. "1,865 trace-less" -- substring search at every depth, but it counted PURE ports too.
+3. "3 areas" -- trace-less and containing a `*_call(` match. All three were false positives: a port entry function named
+   `w20_sharedmetr_d8839c_call`, a `tui_transport_set_callback`, and `ts_call(...)`, a local helper that appends to a
+   `calls` array which the function RETURNS.
+4. **0 areas** -- after checking the three by hand.
 
     566 areas record a side-effect key (trace/event/log/call/state/print/warn/emit/stdout/stderr, any depth)
-  1,862 areas record none and their ports make NO seam call -- pure functions, nothing to verify
-      3 areas record none and their ports DO call seams:
-        skill_model_revive      98 rows, 4 seam calls
-        w20_tcpsite_d7fd64      20 rows, 3 seam calls
-        w20_sharedmetr_d8839c   31 rows, 1 seam call
+  1,865 areas record none, and every one of them is a pure port: no seam calls, side effects returned in the value
 
-So the gap is three areas, not three quarters of the tree. A gate on a pure function is complete when it compares the
-return value; "no trace" only means something when there is a call to trace.
+So a gate in this tree either compares a trace or has nothing to trace. The structural blind spot I was hunting does not
+exist; what exists is a naming pattern that makes a substring search say it does.
 
 `update_cmd_flow2:2711` -- the case that started this -- is in the 566: it records `out.trace`, and its survivor was an
 unreached branch, not a missing trace.
