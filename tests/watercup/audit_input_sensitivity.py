@@ -58,7 +58,16 @@ def check(area):
     run = subprocess.run([exe], input=cases, capture_output=True, env=env)
     lines = [l for l in run.stdout.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
     if len(lines) < 2:
-        return {"area": area, "status": "TOO_FEW"}
+        # A single case is only a weakness when the ported function takes something. 73 of the 74 single-case areas are
+        # zero-argument constants ports (cn_*: `{"func":"constants","out":{...}}`) where one case IS the whole contract,
+        # and calling them TOO_FEW buried the one area that really was under-covered (auxiliary_client_flow, one smoke
+        # case next to a generator that emits 292 cases across 76 functions). Say which is which.
+        try:
+            only = json.loads(lines[0]) if lines else {}
+        except ValueError:
+            only = {}
+        takes_input = any(k in only for k in ("in", "args", "input", "req"))
+        return {"area": area, "status": "TOO_FEW" if takes_input else "CONSTANT_CONTRACT"}
     ins, outs = set(), set()
     for l in lines:
         try:
