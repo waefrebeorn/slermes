@@ -476,6 +476,20 @@ def load_ns():
         setattr(trs, nm, _stub_fn(nm))
     sys.modules["tools.tool_result_storage"] = trs
     tools_pkg.tool_result_storage = trs
+    # Upstream consolidated these helpers into tools/results.py; agent/context_compressor_prune.py:237
+    # imports them from there now (`from tools.results import archive_pruned_originals, discard_archives`).
+    # Same _stub_fn names, so the recorded seams match what the C harness scripts.
+    res = types.ModuleType("tools.results")
+    for nm in ("archive_compaction_drops", "archive_pruned_originals", "has_archive_pointer",
+               "_backend_reads_host_files", "pruned_archive_refs", "archive_list_for_summary",
+               "discard_archives", "DEFAULT_BUDGET", "maybe_persist_tool_result",
+               "strip_archive_list"):
+        setattr(res, nm, _stub_fn(nm))
+    # _archive_backend is a module-level silent bind upstream, not a recorded call: a recording
+    # stub asks for a script the fixtures never needed and raises "no script for _archive_backend".
+    res._archive_backend = (lambda *a, **k: None)
+    sys.modules["tools.results"] = res
+    tools_pkg.results = res
     sr_pkg = types.ModuleType("session_rules"); sr_pkg.__path__ = []
     sys.modules["session_rules"] = sr_pkg
     turns = types.ModuleType("session_rules.turns")

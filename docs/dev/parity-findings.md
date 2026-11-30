@@ -256,29 +256,31 @@ Not every module can be stubbed this way: `tools.mcp` is imported by name only i
 script, so stubbing it would fabricate a call the C never makes and the trace would diverge for the wrong reason. Those stay
 red until the port models the import.
 
-## F8. Pruned tool results are not archived before pruning (information loss)
+## F8. RETRACTED — I claimed a port gap that was an oracle gap
 
-`context_budget_flow`, 25 mismatches, was graded "python raised: No module named 'tools.results'". The module exists
-upstream; the oracle simply never stubbed it. Opening the import instead of stubbing it benignly exposed a real gap.
+First version of this section said the port prunes tool output without archiving it, citing
+`agent/context_compressor_prune.py:237`. **That was wrong**, and it is worth keeping as the worked example of the failure mode.
 
-`agent/context_compressor_prune.py:237`:
+What happened: `context_budget_flow` graded `python raised: No module named 'tools.results'`. I read the upstream import,
+saw `archive_pruned_originals`, looked at the mismatch's `ret GOT` (a stubbed row), and concluded the C never archives.
 
-    # No information loss: every shortened result's original goes to disk first and its stub names the
-    # file; a result whose write fails stays whole, so the gate is re-checked on what is left.
-    from tools.results import archive_pruned_originals, discard_archives
+The C does archive:
 
-and `tools/results.py:652`:
+    src/agent/context_budget_flow.c:1012   json_t *ar = cbg_call(io, "archive_pruned_originals", a2);
+    src/agent/context_budget_flow.c:40     archive_compaction_drops / archive_pruned_originals -> [rows, written, kept]
+    tests/fixtures/context_budget_flow.jsonl   "archive_pruned_originals" scripted 10 times
 
-    def archive_pruned_originals(messages, pruned, session_id) -> (rows, written host paths, reverted)
-    """A changed row whose archive write fails is put back to its original (reverted counts them),
-       so the caller re-checks its reclaim gate and never commits a stub without a file behind it."""
+The file header of the port documents the behaviour and the fixture scripts it ten times. One grep would have shown it.
+`ret GOT` was the **answer** for that case, not evidence about the code path -- the case's input simply does not prune a row
+that needs archiving.
 
-Our `context_budget` prune replaces a tool row's content with a short stub and never writes the original anywhere. The
-C answer for case 33 is the stubbed row; upstream's would be the same row **plus** an archive file on disk naming it.
+Correct cause: the oracle stubbed `tools.tool_result_storage` and upstream moved those helpers to `tools/results`. Stubbing
+the new path took the area 25 -> 19. Two sub-lessons inside it:
 
-So the port loses the tool output it pruned. That is the difference between compaction and deletion.
+- `_archive_backend` is a silent bind upstream, not a recorded call: a recording stub raises `no script for
+  _archive_backend`, and setting it to `None` raises `'NoneType' object is not callable`. It is a function that must be
+  callable and silent.
+- The remaining 19 are a trace divergence on `_backend_reads_host_files` branching -- real, and not yet diagnosed.
 
-**Open, and deliberately not stubbed away.** A benign non-recording stub for `tools.results` would make this area green in
-one edit, because the answers agree -- and it would be a lie, because the C still discards what Python keeps. Clearing it
-means implementing archive-before-prune in C: a seam for the write, the revert path when the write fails, and fixture
-cases covering both.
+**Rule this cost me:** before asserting the port lacks a behaviour, grep `src/` for the behaviour's seam name. An answer
+payload shows one case; the source shows every case.
