@@ -39,6 +39,17 @@ sibling area that links the same object can catch what the owning harness cannot
 - **`codex_event_content` / `cache_point_allowed`** — harnesses passed the port a wrapper instead of the record; twelve and
   eight cases respectively answered a constant before the fix.
 
+## Findings from triaging survivors
+
+- **`update_cmd_flow2:1467` `strcmp(cur, br) != 0` -> `< 0`** — the mutant only differs when `cur` sorts AFTER `br`.
+  The fixture's custom-branch case used `"feature"` against `"main"`, and `f < m`, so `< 0` and `!= 0` coincide and the
+  mutant was invisible. A branch that sorts after the target (`"release"`, `"zzz-custom"`) discriminates: killed, 4
+  mismatches. **String comparisons need a value on each side of the order, not just a value that is different.**
+- **`update_cmd_flow2:2711` `tmp = uc2_record_stop(sp, "branch_missing", NULL)` deleted** — survives, and not because the
+  fixture is thin: that area records `{"func","in","out"}` and NO trace, so a seam CALL is not compared at all. Deleting a
+  state-recording call is invisible by construction. Every area whose records carry no trace has this blind spot; the fix
+  is to capture seam calls in the harness, which is a harness change, not a case.
+
 ## Open items, with the reason each is hard
 
 - `main_desktop_flow2:837` — equivalent, no case will kill it (see above).
