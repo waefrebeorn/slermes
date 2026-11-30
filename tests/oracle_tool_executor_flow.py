@@ -580,8 +580,21 @@ def install_module_stubs():
     tools_pkg.__dict__["__getattr__"] = tools_getattr
     _IMPORT_SEAM_CACHE.append((tools_pkg, ["tool_search"]))
 
+    # Upstream MOVED hosted_tool_refusal from tools/hosted_tool_policy.py to tools/context.py
+    # (agent/tool_executor.py:713 imports it from there now). The oracle stubbed only the old
+    # module, so the in-function import raised ModuleNotFoundError and every dispatch case was
+    # graded as "python raised". The same seam name is reused so the recorded trace stays
+    # identical to what the C harness scripts.
     import_seam_module("tools.hosted_tool_policy", {
         "hosted_tool_refusal": ("import_hosted_tool_policy", lambda: stub("hosted_tool_refusal"))})
+    import_seam_module("tools.context", {
+        "hosted_tool_refusal": ("import_hosted_tool_policy", lambda: stub("hosted_tool_refusal")),
+        "is_interrupted": ("import_is_interrupted", lambda: stub("is_interrupted")),
+        "host_feature_enabled": ("import_host_feature_enabled",
+                                 lambda: stub("host_feature_enabled")),
+        # also consolidated into tools/context.py upstream
+        "bound_tool_progress": ("import_tool_progress_relay",
+                                lambda: cm_factory("bound_tool_progress"))})
     import_seam_module("hermes_cli.plugins", {
         "_dispatch_pre_tool_call_hooks": ("import_dispatch_pre_tool_call_hooks",
                                           lambda: stub("_dispatch_pre_tool_call_hooks"))})

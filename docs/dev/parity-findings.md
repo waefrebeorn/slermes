@@ -235,3 +235,23 @@ Two areas were red because their oracle stubs were older than upstream, not beca
 Both were being counted as port defects. The recipe is per-area and small, but it is not mechanical: a generic catch-all stub
 would fabricate attributes without recording them on the trace, and the trace is compared -- the stub has to be as specific
 as the seam.
+
+## Oracle stub drift, second instance: upstream consolidated helpers into `tools/context.py`
+
+`tool_executor_flow` was red because `agent/tool_executor.py:713` now does `from tools.context import hosted_tool_refusal`,
+where the oracle stubbed `tools.hosted_tool_policy`. Stubbing the new path under the SAME scripted seam name
+(`import_hosted_tool_policy`) keeps the recorded trace identical to what the C harness scripts, and took the area's
+mismatches down. `bound_tool_progress` had moved there too.
+
+The general shape, twice now:
+
+    upstream MOVES a module  ->  the oracle's stub list is stale
+                             ->  the reference raises ModuleNotFoundError
+                             ->  the case is graded "python raised" and counted as a port defect
+
+Nothing about the C changed in either case. The tell is a `PY: {"__raise__": "ModuleNotFoundError"/"ImportError"}` whose
+message names a module the oracle never declared.
+
+Not every module can be stubbed this way: `tools.mcp` is imported by name only in paths whose seam the harness does not
+script, so stubbing it would fabricate a call the C never makes and the trace would diverge for the wrong reason. Those stay
+red until the port models the import.
