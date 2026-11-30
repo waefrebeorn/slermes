@@ -309,8 +309,10 @@ static const char *bk2_suffix(const char *name) {
 /* PoP: snapshot_recovery_hint @ hermes_cli/backup.py:_snapshot_recovery_hint */
 static json_t *bk2_snapshot_recovery_hint(void) {
     return json_string(
-        "To restore a newer snapshot, start `hermes` in a terminal and run `/snapshot list`, then "
-        "`/snapshot restore <id>` (CLI only).");
+        /* hermes_cli/backup.py:73 -- the commands moved under `/backup`; the port still printed the
+         * pre-move spelling, so the hint told users to run commands that no longer exist (F21). */
+        "To restore a newer snapshot, start `hermes` in a terminal and run `/backup snapshot list`, then "
+        "`/backup snapshot restore <id>` (CLI only).");
 }
 
 /* ══════════════ print_capped ══════════════ */

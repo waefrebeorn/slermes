@@ -547,3 +547,14 @@ script -- the fixture then demanded a trace the port was right to produce.
 The general defect class: **an alias is a binding, not a reference.** If the target is rebound later in the same setup, the
 alias is a snapshot of the old value. Rebinding it after the replacements is the fix; keeping the aliases adjacent to the
 definitions they mirror is the way to avoid it.
+
+## F21: the recovery hint named commands that no longer exist
+
+`backup_flow2` 14 -> 6 -> **0 of 96**, sweep MATCH. All six were one string:
+
+    C  "... run `/snapshot list`, then `/snapshot restore <id>` (CLI only)."
+    PY "... run `/backup snapshot list`, then `/backup snapshot restore <id>` (CLI only)."
+
+`hermes_cli/backup.py:73` moved the subcommands under `/backup`; the port kept the pre-move spelling. This is the worst
+kind of text drift: the hint is *advice to a user*, and following the port's version would have run commands the CLI no
+longer accepts. Fixed in `src/cli/backup_flow2.c`.
