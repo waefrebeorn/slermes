@@ -649,6 +649,29 @@ add("mark_planned_restart", {}, {"import_write_planned_restart_marker": None,
                                  "write_planned_restart_marker": True})
 
 
+
+# ── JSON escapes in seam strings ──
+# A mutant that flips the first `||` in gw2_jv_string's escape chain to `&&` SURVIVED the 312-case fixture: no case ever
+# handed the validator a string containing an escape, so `\"`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r` and `\t` were
+# untested arms of a parser that decides whether a seam value is a well-formed JSON string at all.
+add("task_run_hint", {"fmt": FMT}, {"is_task_registered": True, "get_task_name": "A\"B"})
+add("task_run_hint", {"fmt": FMT}, {"is_task_registered": True, "get_task_name": "A\\\\B"})
+add("task_run_hint", {"fmt": FMT}, {"is_task_registered": True, "get_task_name": "A\nB\tC"})
+add("task_run_hint", {"fmt": FMT}, {"is_task_registered": True, "get_task_name": "A/B\\/C"})
+add("task_run_hint", {"fmt": "esc \" {} \n"}, {"is_task_registered": True, "get_task_name": "T"})
+
+
+
+# The strict JSON validator on the marker body (gw2_json_strict_valid -> gw2_jv_string) decides whether the port accepts
+# the file at all, and its escape chain (`\" \\ \/ \b \f \n \r \t \uXXXX`) is what a mutant there breaks. These
+# cases put each escape INSIDE the marker, where it has to survive validation and come back out of json.dumps intact.
+add("read_start_attestation", {}, marker_seams(payload(via='a"b')))
+add("read_start_attestation", {}, marker_seams(payload(via="a\\b")))
+add("read_start_attestation", {}, marker_seams(payload(via="a/b")))
+add("read_start_attestation", {}, marker_seams(payload(gen="g\u00e9n")))
+add("read_start_attestation", {}, marker_seams(payload(ts="2026-11-18T12:34:56+00:00")))
+
+
 def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
