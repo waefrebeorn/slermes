@@ -325,3 +325,27 @@ the agent in a case where upstream declines.
 area would go green -- while nothing tests the refusal, because no fixture exercises it. The gap is not "the oracle cannot
 import a module"; it is "upstream refuses where we start, and no fixture asks either side". Clearing it needs fixture cases
 for the refusal before any port work.
+
+## F11. `_expand_git_reference` skips the git-usability gate
+
+Found through `context_references_flow3` (15 -> 8 after the `tools.context` stub fix). Upstream:
+
+    agent/context_references.py:477
+    def _expand_git_reference(ref, cwd, args, label):
+        if not inspect_git(cwd=cwd).usable:
+            return f"{ref.raw}: git is not available", None
+        env = noninteractive_repo_git_env(cwd)          # GHSA-7x36-8jrh-v4pw: repo config must not execute code
+        if env is None:
+            return f"{ref.raw}: {FILTER_DISCOVERY_FAILED}", None
+
+In the port:
+
+- `_expand_git_reference` exists (`src/agent/context_references.c`, `src/agent/context_references_flow.c`)
+- `noninteractive_repo_git_env` and `FILTER_DISCOVERY_FAILED` exist (`src/cli/port_web_git_flow.c`) -- the security guard IS ported
+- `inspect_git` appears **nowhere** in `src/`, and neither does the string "git is not available"
+
+So the port expands a `git:` reference on a host where git is unusable, instead of returning the refusal. The gate in front of the
+security guard is missing while the guard itself is present -- i.e. the risky path is reachable without the pre-check.
+
+**Open.** Needs an `inspect_git` seam (or a direct PATH probe) ahead of `_expand_git_reference`, plus fixture cases for the
+unusable-git path, which have never existed (`grep -c inspect_git tests/fixtures/context_references_flow3.jsonl` -> 0).

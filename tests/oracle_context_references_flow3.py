@@ -445,6 +445,9 @@ def install_modules(inp, func):
     m_htp.host_feature_refusal = SeamFn(
         "host_refusal", lambda feature, label: {"feature": feature, "label": label})
     sys.modules["tools.hosted_tool_policy"] = m_htp
+    # upstream moved host_feature_refusal to tools/context.py (agent/context_references.py:237)
+    m_ctx = types.ModuleType("tools.context")
+    m_ctx.host_feature_refusal = m_htp.host_feature_refusal
     # tools.web_tools
     m_wt = types.ModuleType("tools.web_tools")
     m_wt.web_extract_tool = AsyncSeamFn(
@@ -452,6 +455,8 @@ def install_modules(inp, func):
     sys.modules["tools.web_tools"] = m_wt
     tools = sys.modules.setdefault("tools", types.ModuleType("tools"))
     tools.hosted_tool_policy = m_htp
+    sys.modules["tools.context"] = m_ctx
+    tools.context = m_ctx
     tools.web_tools = m_wt
 
 

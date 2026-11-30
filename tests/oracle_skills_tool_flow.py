@@ -406,7 +406,9 @@ def _install_import_stubs():
 
     tools = pkg("tools")
     for sub, nm in (("terminal_scope", "terminal_env"), ("env_passthrough", "register_env_passthrough"),
-                    ("credential_files", "register_credential_files"), ("hosted_tool_policy", "host_feature_refusal")):
+                    ("credential_files", "register_credential_files"), ("hosted_tool_policy", "host_feature_refusal"),
+                    # upstream moved host_feature_refusal to tools/context.py; same seam, same argmap
+                    ("context", "host_feature_refusal")):
         m = types.ModuleType("tools." + sub)
         setattr(m, nm, SeamFn(nm, ARGMAP[nm]))
         sys.modules["tools." + sub] = m
