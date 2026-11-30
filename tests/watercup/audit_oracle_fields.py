@@ -164,7 +164,17 @@ def check(area, max_fields):
             has_key = any(k in cand for k in ("out", "ret", "ok", "trace", "rc"))
             # Some harnesses answer in flat self-check keys with no container at all: turn_summary emits
             # {"case":"elapsed","a":true,"b":true,"neg":true}, so it was NO_ANSWER despite grading 8/8 by hand.
-            has_field = any(k not in _envelope and not isinstance(v, (dict, list)) for k, v in cand.items())
+            # A record whose `out` is an EMPTY container is not evidence of an answer, even when some other scalar is
+            # present: plugcompat line 1 is {"func":"compat_report","out":{},"manifests":[],"force":false} -- `force`
+            # and `manifests` are INPUTS, so the stage accepted a record whose answer was empty and the area came out
+            # NO_ANSWER while line 4 carried a real `"out": true`. Reject an empty container, but keep `"out": false`
+            # and `"out": ""`: a boolean or a string IS an answer, and w7_init_ec1211 answers false five times.
+            _o = cand.get("out", None)
+            _out_ok = ("out" not in cand
+                       or not isinstance(_o, (dict, list))
+                       or bool(_o))
+            has_field = _out_ok and any(k not in _envelope and not isinstance(v, (dict, list))
+                                        for k, v in cand.items())
             if stage == "leaves" and not has_leaves:
                 continue
             if stage == "fields" and not has_field:
@@ -249,9 +259,11 @@ def check(area, max_fields):
     # {"family":"text","in":"Hello","out":"Hello"} -- the function returned its own input, so corrupting `out` changes
     # the QUESTION and the oracle grades consistent by construction. That was reported as two unchecked leaves, i.e. a
     # false weak oracle, which is the same false-positive class this filter exists to prevent.
-    _raw_in = rec.get("in")
-    if "out" in rec and not isinstance(_raw_in, (dict, list, type(None))) and rec.get("out") == _raw_in:
-        rec.pop("out", None)
+    # (The old scalar echo rule popped `out` whenever it EQUALED the scalar `in`. That is wrong for a separate-field
+    # schema: relay_media line 0 is {"tag":"cdf","in":"","out":""}, where the empty string is the REAL answer to the
+    # empty input, and the oracle recomputes from `in` -- so corrupting `out` is caught. Popping it left the record with
+    # nothing and reported NO_ANSWER for an area that grades 29 cases fine. The dict-copy case this rule was written for
+    # is already covered by `_dup` above, which compares against the FIXTURE's `in` instead of guessing.)
     rec = {k: v for k, v in rec.items()
            if k not in _env and not (_dup is False and k in _ins and rec.get(k) == _ins.get(k))}
     if not rec:

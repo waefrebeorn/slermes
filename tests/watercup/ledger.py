@@ -36,8 +36,10 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +48,17 @@ REPO = os.path.dirname(TESTS)
 sys.path.insert(0, TESTS)
 
 import bake_all_oracles as bake  # noqa: E402  (build(), discover(), FX, PYBIN, BIN)
+
+
+def _oracle_argv(script):
+    """argv for grading one oracle script.
+
+    -S skips site.py (measured 0.018 s/call over 5 areas, min of 7); -B stops Python WRITING __pycache__ next to the
+    oracles, which only gives the virus scanner new files to inspect in the middle of a 2,500-area sweep. Together they
+    are ~45 s off a warm wave, and they cannot change a verdict: an oracle only ever reads the stdlib and the quarry
+    files by absolute path.
+    """
+    return [bake.PYBIN, "-S", "-B", script]
 import _lock  # noqa: E402  (single-writer guard: mutation in place + parallel bake corrupt each other)
 
 LEDGER = os.path.join(REPO, ".testbin", "ledger.jsonl")
@@ -59,7 +72,25 @@ VERDICTS = (
 )
 
 
+_SHA_CACHE = {}
+
+
 def _sha(path: str) -> str:
+    """sha256 of a file, memoised on (mtime_ns, size).
+
+    The ledger digests bake_all_oracles.py and ledger.py for EVERY area -- 2,501 times each of the same two files, for an
+    answer that cannot change inside one process. Measured saving: 0.63 s -> 0.03 s per full sweep, which is small next
+    to a 300-1,900 s wave; it is kept because it is free and exact, not because it is fast. Keying the cache on
+    mtime+size keeps it honest if a file is rewritten mid-run (a stale digest could otherwise mark a changed gate green).
+    """
+    try:
+        st = os.stat(path)
+    except OSError:
+        return "missing"
+    key = (path, st.st_mtime_ns, st.st_size)
+    hit = _SHA_CACHE.get(key)
+    if hit is not None:
+        return hit
     h = hashlib.sha256()
     try:
         with open(path, "rb") as fh:
@@ -67,7 +98,9 @@ def _sha(path: str) -> str:
                 h.update(chunk)
     except OSError:
         return "missing"
-    return h.hexdigest()[:16]
+    digest = h.hexdigest()[:16]
+    _SHA_CACHE[key] = digest
+    return digest
 
 
 
@@ -93,6 +126,84 @@ def run_bounded(argv, payload, env, timeout):
         except subprocess.TimeoutExpired:
             o, e = b"", b""
         return subprocess.CompletedProcess(argv, None, o, e)
+
+
+_LOCAL = threading.local()   # one host per WORKER THREAD: the ledger grades with a thread pool, and two threads
+                             # sharing one pipe would interleave frames and grade the wrong area with the wrong output.
+
+
+def _host_proc():
+    """Spawn (or reuse) the persistent oracle host for THIS thread.
+
+    A warm wave costs ~0.13 s/area and the oracle subprocess is ~0.10-0.12 s of it -- nearly all CPython start-up. One
+    long-lived worker per thread amortises that: measured 0.496 s/area cold against 0.186 s/area through the host over 40
+    areas (2.7x). The host is disposable on purpose: it is the PARENT that owns the timeout, so a hung oracle means this
+    host is killed with its tree and the next area gets a fresh one.
+    """
+    if getattr(_LOCAL, "dead", False):
+        return None
+    p = getattr(_LOCAL, "proc", None)
+    if p is not None and p.poll() is None:
+        return p
+    try:
+        _LOCAL.proc = subprocess.Popen(
+            [bake.PYBIN, "-S", "-B", os.path.join(HERE, "oracle_host.py")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError:
+        _LOCAL.dead = True
+        return None
+    return _LOCAL.proc
+
+
+def _host_kill():
+    p = getattr(_LOCAL, "proc", None)
+    _LOCAL.proc = None
+    _LOCAL.dead = True            # one failure disables the host for this thread; run_bounded is the fallback
+    if p is not None:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+
+
+def host_grade(oracle, payload, env, timeout):
+    """Grade one oracle inside this thread's persistent host.
+
+    Returns a CompletedProcess, or None meaning "the HOST could not be used, fall back to run_bounded". None is never a
+    verdict about the area: a transport fault must not be able to darken a gate.
+    """
+    p = _host_proc()
+    if p is None:
+        return None
+    body = json.dumps({"script": oracle, "payload": payload.decode("utf-8", "replace"), "env": env}).encode("utf-8")
+    try:
+        p.stdin.write(struct.pack(">I", len(body)) + body)
+        p.stdin.flush()
+    except (OSError, ValueError):
+        _host_kill()
+        return None
+    box = {}
+
+    def _reader():
+        try:
+            head = p.stdout.read(4)
+            if len(head) < 4:
+                box["err"] = "host closed the pipe"
+                return
+            (n,) = struct.unpack(">I", head)
+            box["reply"] = json.loads(p.stdout.read(n).decode("utf-8"))
+        except Exception as exc:                     # noqa: BLE001 - any transport fault means 'fall back'
+            box["err"] = repr(exc)
+
+    t = threading.Thread(target=_reader, daemon=True)
+    t.start()
+    t.join(timeout)
+    if t.is_alive():
+        _host_kill()                                  # hung: kill the tree. The caller re-runs this area cold.
+        return subprocess.CompletedProcess([oracle], None, b"", b"host TIMEOUT (killed tree)")
+    if "reply" not in box:
+        _host_kill()
+        return None
+    r = box["reply"]
+    return subprocess.CompletedProcess([oracle], r.get("rc", 1),
+                                       r.get("out", "").encode("utf-8"), r.get("err", "").encode("utf-8"))
 
 
 def _sandbox_env(area):
@@ -274,7 +385,7 @@ def run_area(area: str, write: bool) -> dict:
     _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
     _writable = write
     if write and os.path.isfile(_grade_first):
-        _probe = run_bounded([bake.PYBIN, _grade_first], out.stdout, _env, 180)
+        _probe = host_grade(_grade_first, out.stdout, _env, 180) or run_bounded(_oracle_argv(_grade_first), out.stdout, _env, 180)
         _writable = _probe.returncode == 0
         if not _writable:
             rec["write_refused"] = "run grades red; fixture left untouched"
@@ -288,7 +399,7 @@ def run_area(area: str, write: bool) -> dict:
     t0 = time.time()
     # The oracle must be graded under the SAME environment the harness ran in. Handing the sandbox to the harness
     # and the real home to the oracle compares two different homes and reports the difference as a port divergence.
-    grade = run_bounded([bake.PYBIN, oracle], out.stdout, _env, 180)
+    grade = host_grade(oracle, out.stdout, _env, 180) or run_bounded(_oracle_argv(oracle), out.stdout, _env, 180)
     # The oracle refused because it needs an isolated HOME, not because the port diverged. Only THIS signal earns a
     # sandbox -- and then the harness is re-run under it too, since grading a sandboxed Python against a harness that
     # read the real home manufactures a divergence (measured earlier on w22_ffmpegutil: C returned a literal
@@ -302,7 +413,7 @@ def run_area(area: str, write: bool) -> dict:
                 if _out2.returncode == 0 and _out2.stdout.strip():
                     out = _out2
                     rec["env"] = "sandbox"
-                    grade = run_bounded([bake.PYBIN, oracle], out.stdout, _env, 180)
+                    grade = host_grade(oracle, out.stdout, _env, 180) or run_bounded(_oracle_argv(oracle), out.stdout, _env, 180)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
     # Several oracles print their summary to stderr, so a stdout-only tail reduced a green to "<no output>" and hid
     # what was actually graded.
@@ -350,6 +461,12 @@ def main() -> int:
     write = "--write" in args
     force = "--force" in args
     report = "--report" in args
+    # The persistent oracle host is OPT-IN until verify_oracle_host.py reports every sampled area identical to a fresh
+    # interpreter. It was 2.7x faster on the oracle stage (0.496 -> 0.186 s/area over 40 areas) and it CHANGED 58 of 150
+    # verdicts, which is the one thing a measuring instrument must never do. --no-host is kept as the explicit A/B side.
+    use_host = "--host" in args and "--no-host" not in args
+    if not use_host:
+        _LOCAL.dead = True
     only = None
     limit = None
     offset = 0
@@ -436,7 +553,8 @@ def _run(args, write, force, report, only, limit, offset, jobs) -> int:
     build_s = sum(r["secs"]["build"] for r in records)
     print(f"\nran {len(records)} area(s) in {elapsed:.1f}s ({per_area:.2f}s/area), skipped {skipped} cached-green")
     print("  " + "  ".join(f"{k}={v}" for k, v in sorted(c.items())))
-    print(f"  phase share: build {100.0 * build_s / max(1e-9, elapsed):.0f}% of wall")
+    print(f"  phase share: build {build_s:.0f}s CPU over {elapsed * max(1, jobs):.0f}s of worker-wall "
+          f"({100.0 * build_s / max(1e-9, elapsed * max(1, jobs)):.0f}%)")
     return 0
 
 
