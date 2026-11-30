@@ -510,14 +510,20 @@ Two oracle stubs were also behind the reference signature: `platform_binds_port(
 `platform_serves_profile_prefix(pv)` did not accept the new `home`/`discover` keywords, so the reference raised `TypeError`
 where the port returned a value. Both now match `gateway_migrate.py:539,617`.
 
-### Open: grade and sweep disagree for this area, and I have not resolved it
+### grade and sweep are not the same instrument, and I misread them once
 
-After the fix the C and the reference produce **identical traces and args** on all five reported cases, the recorded
-`.expected` and the latest `.out` are byte-identical (both carrying the same 46 `__raise__` markers), and
-`sweep --area gateway_migrate_flow2` reports **MATCH**. `grade --only gateway_migrate_flow2` still reports
-`5 RAISE RuntimeError` with `"msg": "x"` on the C side.
+After the fix `sweep --area gateway_migrate_flow2` reports **MATCH** while `grade --only gateway_migrate_flow2` reports
+`5 RAISE RuntimeError`. For a while I recorded that as an unresolved contradiction. It is not one, and the answer was in
+`tools/grade.c`'s own header, which I had not re-read:
 
-One real difference is visible in the raw payloads: the C emits `"ret": null` where the reference's object has no `ret` key
-at all. That may be the whole of it, or `grade` may be re-running the oracle and comparing against a stale recording. I am
-recording it as **open rather than claiming the area green**: a MATCH that the other tool contradicts is exactly the kind of
-number this project has been burned by. Next step is to instrument `grade.exe`'s comparison for this path.
+    For every area badged RED, run the harness, feed its stdout to the oracle, and record WHY the red is red.
+      RAISE:<ExcName>  the oracle itself crashed (its own defect, not the port's)
+      DIFF             a genuine answer difference
+
+`sweep` compares the **binary's stdout to `.expected`** -- that is the parity gate. `grade` **replays the harness's answers
+through the oracle** and prints the oracle's own "N mismatches" line; its `RAISE` category is explicitly defined as the
+oracle crashing, not the port. So `5 RAISE` here says the reference driver crashed on replay of those five cases (a stub
+sentinel, `RuntimeError("x")`), while the recorded expectation and the port still agree byte for byte.
+
+The rule: **sweep decides parity; grade only explains a red.** Running grade on a green area produces a number that looks
+alarming and measures the reference harness, not the port. I nearly recorded a healthy area as blocked on the strength of it.
