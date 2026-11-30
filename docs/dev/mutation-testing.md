@@ -50,6 +50,21 @@ sibling area that links the same object can catch what the owning harness cannot
   state-recording call is invisible by construction. Every area whose records carry no trace has this blind spot; the fix
   is to capture seam calls in the harness, which is a harness change, not a case.
 
+## How much of the tree can verify a SIDE EFFECT: 461 of 2,431
+
+A gate that compares only the return value cannot see a deleted seam call, a dropped state record, or a printed warning.
+Measured across every area with at least three rows:
+
+    461 areas carry a trace/state/stdout somewhere in their records -> a seam call is comparable
+  1,970 areas carry only {"func","in","out"}                       -> a seam call is invisible
+
+That is 81% of the tree. It is not a fixture problem and no case fixes it: the harness has to record the calls it makes and
+the oracle has to compare them. `update_cmd_flow2:2711` is the demonstration -- deleting `uc2_record_stop(sp,
+"branch_missing", NULL)` survives 150 cases because nothing looks at whether it ran.
+
+Priority follows the blast radius: a port whose whole job is side effects (state records, prints to the user, filesystem
+writes) is fully verified only if its trace is compared. A port that returns a value is covered by its `out`.
+
 ## Open items, with the reason each is hard
 
 - `main_desktop_flow2:837` — equivalent, no case will kill it (see above).
