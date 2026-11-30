@@ -658,9 +658,26 @@ def _install_module_stubs(ctx, skip):
         _secure_dir=rec("secure_dir", lambda path: {"path": str(path)}))
     mod("tools.interrupt", is_interrupted=rec("is_interrupted", lambda: {}))
     mod("tools.hosted_tool_policy", host_feature_enabled=rec("host_feature_enabled", lambda name: {"name": name}))
-    mod("tools.url_safety",
+    # Upstream MOVED this module from tools/url_safety.py to utils/url_safety.py, and
+    # vision_tools.py now imports `from utils.url_safety import ...`. The stub list was not
+    # updated, so the in-function import raised ModuleNotFoundError and every case that must
+    # check a URL was graded as "python raised" instead of compared. Both paths are stubbed
+    # because the oracle must grade the CURRENT upstream and older call sites still work.
+    # tools/context.py is imported lazily on several paths (host_feature_enabled,
+    # is_interrupted, run_async); without a stub those paths raise ModuleNotFoundError and
+    # the case is graded as "python raised" rather than compared.
+    mod("tools.context",
+        host_feature_enabled=rec("host_feature_enabled", lambda name: {"name": name}),
+        is_interrupted=rec("is_interrupted", lambda: {}),
+        run_async=lambda fn, *a, **k: fn(*a, **k))
+    pkg("utils")
+    _urlsafe = dict(
         async_is_safe_url=arec("async_is_safe_url", lambda url: {"url": url}),
-        redirect_target_from_response=rec("redirect_target_from_response", lambda response: {"response": proj(response)}))
+        redirect_target_from_response=rec("redirect_target_from_response",
+                                          lambda response: {"response": proj(response)}),
+        create_ssrf_safe_async_client=rec("create_ssrf_safe_async_client", lambda **k: {"kwargs": proj(k)}))
+    mod("tools.url_safety", **_urlsafe)
+    mod("utils.url_safety", **_urlsafe)
     mod("tools.image_source",
         resolve_image_source=arec("resolve_image_source",
                                   lambda src, ctx, *, permitted=("image",):

@@ -51,7 +51,12 @@ PY = {
     "gateway_help_lines": "gateway_help_lines",
     "iter_plugin_command_entries": "_iter_plugin_command_entries",
 }
-WANTED = set(PY.values())
+# Siblings the extracted defs CALL but that have no cases of their own. Upstream's
+# resolve_command began calling normalize_command_name (998f1ef7f9, 2026-11-28); without it
+# in the namespace every resolve_command case raised NameError and was graded as "python
+# raised" instead of compared.
+HELPER_DEFS = {"normalize_command_name"}
+WANTED = set(PY.values()) | HELPER_DEFS
 DEF_HOME = {nm: (SRC_COMMANDS, None) for nm in WANTED}
 CONSTS = {SRC_COMMANDS: ["_PROSE_HINTS"]}
 CLASSES = {SRC_COMMANDS: ["CommandDef"]}

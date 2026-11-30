@@ -202,3 +202,36 @@ The port was written before 2026-11-28. The fixtures were baked before it too, a
 fixtures. Two days of upstream work sat invisible behind a frozen reference -- the same mechanism as
 `upstream-drift-blindspot.md`, here with a user-visible consequence: a command a Telegram user cannot spell failing to
 resolve.
+
+## F7. `CommandDef` gained `folded_hints`; the C struct has no such field
+
+Surfaced only after the oracle's own drift was removed (see below) -- `commands_flow3` went 38 -> 25 mismatches, and what
+was left is a real difference:
+
+    C  {"name":"new", ..., "args_hint":"[name]", "subcommands":[], ...}
+    PY {"name":"new", ..., "args_hint":"[name]", "folded_hints":[], "subcommands":[], ...}
+
+Upstream `hermes_cli/commands.py`:
+
+    # ``args_hint`` alternatives owned by a folded slash-access key (FOLDED_PERMISSION_FORMS):
+    # ((key, alternative), ...). Restricted help drops an alternative its caller's grants lack.
+    folded_hints: tuple[tuple[str, str], ...] = ()
+
+So this is not cosmetic: restricted help uses the field to drop an argument alternative the caller's grants lack. A port
+without it will always show the full alternative set.
+
+**Open.** Needs the struct field, the values from `FOLDED_PERMISSION_FORMS`, and the serialized form. Not attempted in this
+pass because the table values have to be ported with it or the field is a lie.
+
+## Oracle stub drift, found on the way (fixed)
+
+Two areas were red because their oracle stubs were older than upstream, not because the port was wrong:
+
+| area | cause | fix | result |
+| --- | --- | --- | --- |
+| `vision_analysis_flow` | upstream moved `tools/url_safety.py` -> `utils/url_safety.py`; oracle stubbed only the old path | stub both paths, plus `tools.context` (lazily imported on several paths) | 39 -> **0** mismatches, 178 cases |
+| `commands_flow3` | upstream's `resolve_command` now calls `normalize_command_name`, which the oracle never extracted | add it to `HELPER_DEFS` | 38 -> 25, exposing F7 |
+
+Both were being counted as port defects. The recipe is per-area and small, but it is not mechanical: a generic catch-all stub
+would fabricate attributes without recording them on the trace, and the trace is compared -- the stub has to be as specific
+as the seam.
