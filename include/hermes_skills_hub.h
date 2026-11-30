@@ -207,4 +207,9 @@ char *hub_bundle_content_hash(const hub_bundle_file_t *files, size_t count);
 /* Port of Python: _skill_meta_to_dict */
 json_t *hub_skill_meta_to_json(const hub_skill_meta_t *meta);
 
+/* tools/skills_hub.py:is_available. Defined at src/tools/skills_hub.c:668 but declared nowhere, so every caller in the
+ * tree -- including tests/t_port_tools_skills_hub.c and the generated gate harness -- had to guess with an implicit
+ * declaration (an error under -Werror=implicit-function-declaration, which is why the retarget pass reverted them). */
+bool skills_hub_is_available(void);
+
 #endif /* HERMES_SKILLS_HUB_H */

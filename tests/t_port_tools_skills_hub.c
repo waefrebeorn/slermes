@@ -2,7 +2,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "port_skills_hub.c"
+#include <stdbool.h>
+/* This said #include "port_skills_hub.c", a file that exists NOWHERE in the tree -- so this harness had never compiled
+ * since it was generated (no runner builds tests/t_*.c, so nothing noticed). The implementation lives in
+ * src/tools/skills_hub.c; declare it and link the object, as the generated gate harness does. */
+extern bool skills_hub_is_available(void);
 
 static const char *js(const char *s){
   static char b[4][4096]; static int t=0; t=(t+1)&3; char *q=b[t]; *q++='"';
