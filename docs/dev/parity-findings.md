@@ -349,3 +349,30 @@ security guard is missing while the guard itself is present -- i.e. the risky pa
 
 **Open.** Needs an `inspect_git` seam (or a direct PATH probe) ahead of `_expand_git_reference`, plus fixture cases for the
 unusable-git path, which have never existed (`grep -c inspect_git tests/fixtures/context_references_flow3.jsonl` -> 0).
+
+## F12. `_forward_relay_fronted_run` forwarded paused jobs (port defect, fixed)
+
+The only finding in this hunt where the C was wrong. Upstream:
+
+    tools/cronjob_tools.py:132
+    if not _relay_fronted_delivery_platforms(job): return None
+    if not is_job_runnable(job):                   # the gateway's trigger_job would resume it;
+        return _dumps({"success": False,               a local run can't deliver
+                       "error": NOT_RUNNABLE_ERROR})
+
+The port went straight from the relay-platform check to `get_secret`, so a paused/disabled job was **dispatched to the
+gateway** instead of refused. `is_job_runnable` is pure (`cron/jobs.py:540`: `bool(job.get("enabled", True)) and not
+_has_pause_marker(job)`, marker = `state.strip() == "paused"` or truthy `paused_at`), so it is computed inline rather than
+seamed -- no fixture scripts it on this path because upstream never calls out of process.
+
+Two oracle defects had to be cleared before the port defect was even visible:
+
+- the namespace default was `NS_CT["is_job_runnable"] = lambda *a, **k: None` -- falsy, so the reference refused EVERY job
+  and looked correct only by accident;
+- `_try_dispatch_background_run` imports `from agent.subagents.background import ...`, a module the oracle didn't stub, so
+  the reference silently took its `except` branch and refused to dispatch.
+
+`rest_revive2` after all three: **18 -> 0**, bake green, record green, sweep MATCH (193 cases).
+
+The ordering lesson: a red area had a real bug hiding behind two instrument bugs. Fixing only the instrument would have
+shown "green"; fixing only the port would have left the area red and looked like the port was still wrong.

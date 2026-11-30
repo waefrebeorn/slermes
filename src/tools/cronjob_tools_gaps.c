@@ -1192,6 +1192,38 @@ json_t *forward_relay_fronted_run(cj_io_t *io, json_t *in) {
     json_free(rf);
     if (!fronted) return json_null();
 
+    /* tools/cronjob_tools.py:134 -- "if not is_job_runnable(job): return _dumps({... NOT_RUNNABLE_ERROR})".
+     * The gateway's trigger_job would resume a paused job, but a local run cannot deliver, so the port must
+     * refuse instead of forwarding. Omitting this dispatched paused/disabled jobs. */
+    /* is_job_runnable is PURE (cron/jobs.py:540), not a seam: enabled (default True) AND no pause
+     * marker, where a marker is state.strip() == "paused" or a truthy paused_at. Computed here rather
+     * than seamed because no fixture scripts it on this path -- upstream never calls out. */
+    int runnable_ok = 1;
+    {
+        json_t *en = job ? json_obj_get(job, "enabled") : NULL;
+        if (en && !r2_truthy(en)) runnable_ok = 0;
+        json_t *st = job ? json_obj_get(job, "state") : NULL;
+        const char *sv = (st && st->type == JSON_STRING) ? st->str_val : NULL;
+        if (sv) {
+            while (*sv == ' ' || *sv == '\t' || *sv == '\n' || *sv == '\r') sv++;
+            size_t sl = strlen(sv);
+            while (sl && (sv[sl-1] == ' ' || sv[sl-1] == '\t' || sv[sl-1] == '\n' || sv[sl-1] == '\r')) sl--;
+            if (sl == 6 && strncmp(sv, "paused", 6) == 0) runnable_ok = 0;
+        }
+        json_t *pa = job ? json_obj_get(job, "paused_at") : NULL;
+        if (pa && r2_truthy(pa)) runnable_ok = 0;
+    }
+    if (!runnable_ok) {
+        json_t *e = json_object();
+        json_set(e, "success", json_bool(false));
+        json_set_hdr(e, "error", R2_L_CLAIM_PAUSED);
+        char *s = r2_dumps2(e);
+        json_free(e);
+        json_t *ret = json_string(s);
+        free(s);
+        return ret;
+    }
+
     a = json_object();
     json_set_hdr(a, "name", "API_SERVER_KEY");
     json_set_hdr(a, "default", "");

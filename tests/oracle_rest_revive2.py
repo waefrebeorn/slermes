@@ -579,6 +579,11 @@ def d_resolve_cron_context_deliver(work, trace, script):
 
 def d_forward_relay_fronted_run(work, trace, script):
     rec = make_rec(script, trace)
+    # cron/jobs.py:540 is PURE -- bool(job.get("enabled", True)) and not _has_pause_marker(job).
+    # The namespace default was `lambda: None`, which is falsy, so the reference refused EVERY job with
+    # "Job is paused/disabled" while the port (correctly) forwarded runnable ones.
+    NS_CT["is_job_runnable"] = lambda job: bool(job.get("enabled", True)) and not (
+        str(job.get("state") or "").strip() == "paused" or bool(job.get("paused_at")))
     NS_CT["_relay_fronted_delivery_platforms"] = rec(
         "relay_fronted_delivery_platforms", lambda a, k: {"job": a[0]},
         make=lambda r: set(r) if isinstance(r, list) else r)
@@ -706,6 +711,17 @@ def d_try_dispatch_background_run(work, trace, script):
         "_normalize_deliver_value": NS_SD["_normalize_deliver_value"],
     })
     install_module("tools.async_delegation", {
+        "_current_origin_session_id": rec("current_origin_session_id", lambda a, k: {}),
+        "dispatch_async_delegation": rec(
+            "dispatch_async_delegation",
+            lambda a, k: {kk: ("runner:1" if kk == "runner" else vv)
+                          for kk, vv in k.items()}),
+    })
+    # Upstream moved the delegation registry: _try_dispatch_background_run now imports
+    # `from agent.subagents.background import _current_origin_session_id, dispatch_async_delegation`.
+    # Without it the import raised, the except branch ran, and the reference refused to dispatch a job
+    # the port dispatches. Same seam names, so the traces still line up.
+    install_module("agent.subagents.background", {
         "_current_origin_session_id": rec("current_origin_session_id", lambda a, k: {}),
         "dispatch_async_delegation": rec(
             "dispatch_async_delegation",
