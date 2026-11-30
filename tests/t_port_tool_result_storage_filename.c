@@ -5,7 +5,7 @@
  * which recomputes the SAME function from the LIVE tools/tool_result_storage.py
  * and asserts exact equality (filename string).
  */
-#include "port_tools_tool_result_storage.c"
+#include "tool_result_storage.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

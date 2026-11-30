@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "port_agent_delegation_context.c"
+#include "delegation_context.c"
 
 static const char *js(const char *s){
   static char b[4][4096]; static int t=0; t=(t+1)&3; char *q=b[t]; *q++='"';

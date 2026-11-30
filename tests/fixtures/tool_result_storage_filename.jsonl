@@ -1,0 +1,8 @@
+{"fn":"safe_result_filename","id":"abc123","out":"abc123.txt"}
+{"fn":"safe_result_filename","id":"","out":"tool_result.txt"}
+{"fn":"safe_result_filename","id":"weird/id:with*chars","out":"weird_id_with_chars_bce78ea4b76d.txt"}
+{"fn":"safe_result_filename","id":"..bad--name__","out":"bad--name_b95e0e5ad230.txt"}
+{"fn":"safe_result_filename","id":"...___","out":"tool_result_f6c1bcd3a254.txt"}
+{"fn":"safe_result_filename","id":"/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a","out":"a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_a_f5d4d3c64797.txt"}
+{"fn":"safe_result_filename","id":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......................................................................","out":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_de82e5579693.txt"}
+{"fn":"safe_result_filename","id":"tool_use_xyz","out":"tool_use_xyz.txt"}

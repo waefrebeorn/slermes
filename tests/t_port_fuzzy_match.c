@@ -1,7 +1,7 @@
 /* t_port_fuzzy_match.c */
 #include <stdio.h>
 #include <stdlib.h>
-#include "port_tools_fuzzy_match.h"
+#include "fuzzy_match.h"
 
 static const char *js(const char *s){static char b[2][2048];static int t=0;char*q=b[t];t^=1;*q++='"';for(const char*p=s;*p&&q-b[t^1]<1900;p++){unsigned char c=*p;if(c=='"'||c=='\\'){*q++='\\';*q++=c;}else if(c=='\t'){*q++='\\';*q++='t';}else if(c=='\n'){*q++='\\';*q++='n';}else if(c<' '){*q++='\\';*q++='u';*q++='0';*q++='0';*q++=(c>15?'1':'0');*q++=(c%16<10?c%16+'0':c%16-10+'a');}else *q++=c;}*q++='"';*q=0;return b[t^1];}
 

@@ -1,0 +1,5 @@
+{"in":"0::/system.slice/foo.service\u000a","out":"/system.slice/foo.service"}
+{"in":"11:cpu,cpuacct:/user.slice\u000a0::/user.slice/user-1000.slice/session.scope\u000a","out":"/user.slice/user-1000.slice/session.scope"}
+{"in":"0::/docker/abc123\u000a0::/another\u000a","out":"/docker/abc123"}
+{"in":"no cgroup here\u000ajust text\u000a","out":null}
+{"in":"","out":null}

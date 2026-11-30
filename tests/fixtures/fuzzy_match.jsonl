@@ -1,0 +1,3 @@
+{"original":"foo    bar\tbaz","normalized":"foo bar baz","matches":[[0,3],[4,7]],"out":[[0,3],[4,10]]}
+{"original":"hello world ","normalized":"hello world","matches":[[0,11]],"out":[[0,11]]}
+{"original":"abc","normalized":"abc","matches":[],"out":[]}

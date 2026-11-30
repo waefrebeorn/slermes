@@ -1,6 +1,6 @@
 /* Oracle harness: gateway/cgroup_cleanup._own_cgroup_path vs LIVE Python rule. */
 #include <stdio.h>
-#include "gateway/port_gateway_cgroup_cleanup.h"
+#include "cgroup_cleanup.h"
 
 static const char *jstr(const char *s){
     static char b[4][1024]; static int bi=0; int idx=bi; char *q=b[idx]; bi=(bi+1)&3; *q++='"';

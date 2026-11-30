@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "gateway/port_gateway_drain_control.h"
+#include "drain_control.h"
 
 static const char *js(const char *s) {
     static char bufs[8][1024];
