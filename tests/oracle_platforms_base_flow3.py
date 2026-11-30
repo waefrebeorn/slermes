@@ -359,6 +359,10 @@ IMPORT_GATES = {
     "tools.hosted_tool_policy": ("hosted_policy_import_fail", {
         "host_feature_enabled": rec_fn("host_feature_enabled", lambda feature: {"feature": feature}),
     }),
+    # gateway/platforms/base.py:1036 imports host_feature_enabled from tools.context upstream; same seam
+    "tools.context": ("hosted_policy_import_fail", {
+        "host_feature_enabled": rec_fn("host_feature_enabled", lambda feature: {"feature": feature}),
+    }),
     "gateway.media_policy": ("media_policy_import_fail", {
         "media_delivery_strict": rec_fn("media_delivery_strict", lambda: {}),
     }),

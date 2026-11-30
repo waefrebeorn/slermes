@@ -363,6 +363,9 @@ agent_stop.verify_on_stop_enabled = seamfn("verify_on_stop_enabled", lambda: {})
 hosted = pkg("tools.hosted_tool_policy")
 hosted.host_feature_enabled = seamfn(
     "host_feature_enabled", lambda name: {"feature": name})
+# agent/verification_evidence.py:131 imports host_feature_enabled from tools.context upstream; same seam
+ctx = pkg("tools.context")
+ctx.host_feature_enabled = seamfn("host_feature_enabled", lambda name: {"feature": name})
 
 
 # ── drive ─────────────────────────────────────────────────────────────────
