@@ -98,3 +98,20 @@ the only one that goes on this page.
 
 Concretely: annotations awarded the PoP marker, and a marker is a claim — 657 of them are attached to functions nothing
 calls. The gates are what turns a claim into a fact, and only 34% of the port is behind them.
+
+## Dated claims
+
+<!-- CLAIM-TABLE:BEGIN -->
+| id | claim | we did it | they did it | caught up | status |
+| --- | --- | --- | --- | --- | --- |
+| C1 | 2,504 of 2,505 areas agree with live Python; 0 divergences | 2026-11-30 `d487e5a9a2` | — | — | measured |
+| C2 | 82.9% of 41 meaningful mutants killed (8-area survey) | 2026-11-30 `8caf1529e2` | — | — | measured |
+| C3 | 9,436 of 27,849 ported functions (34%) live in a harnessed file | 2026-11-30 `ee82241322` | — | — | measured |
+| C4 | 657 ported functions are called by nothing | 2026-11-30 `91d66b1707` | — | — | measured |
+| C5 | commands_resolve accepts unique abbreviations Python rejects (/sess -> /sessions) | 2026-11-30 `b4f25d8763` | 2026-03-16 `46176c8029` | — | ahead by inspection, ungated |
+| C6 | TurnRetryState models all 26 Python fields (was 21 bools, drifted both ways) | 2026-11-30 `7d2e8ad7df` | 2026-10-25 `2e30ce41c9` | — | closed, lagged 36d |
+| C7 | Six flow ports have zero callers outside their own file (gate-only, not product) | 2026-11-30 `d487e5a9a2` | — | — | measured |
+| C8 | 4,236 of 27,011 PoP markers point at a symbol the Python tree no longer defines | 2026-11-30 `faa22b0049` | — | — | measured |
+
+Dates generated from commit SHAs by `tests/watercup/claim_dates.py`; registry in `docs/claims.json`. Last verified: **2026-11-30**.
+<!-- CLAIM-TABLE:END -->
