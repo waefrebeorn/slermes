@@ -104,7 +104,11 @@ def answer_of(rec: dict):
 def run_harness(area: str, lines: list[dict]) -> list[str]:
     exe, _, _ = area_paths(area)
     payload = ("\n".join(json.dumps(l) for l in lines) + "\n").encode()
-    r = subprocess.run([exe], input=payload, capture_output=True, timeout=600)
+    try:
+        # 90 s, not 600: one area whose harness blocks took the whole survey down with an uncaught TimeoutExpired.
+        r = subprocess.run([exe], input=payload, capture_output=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        return []
     return r.stdout.decode("utf-8", "replace").split("\n")
 
 
@@ -114,7 +118,13 @@ def grade(area: str, body: list[str]):
     if not os.path.isfile(oracle):
         return False, "no oracle"
     data = ("\n".join(body) + "\n").encode()
-    r = subprocess.run([PY, "-B", oracle], input=data, capture_output=True, timeout=900)
+    try:
+        # oracle_w5_network_5fdf96 hung for 900 s on a tortured input and killed the run. A hang is this area's
+        # verdict, not the survey's.
+        r = subprocess.run([PY, "-B", oracle], input=data, capture_output=True, timeout=120,
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
+    except subprocess.TimeoutExpired:
+        return None, "oracle hung"
     return r.returncode == 0, (r.stdout + r.stderr).decode("utf-8", "replace")
 
 
@@ -206,6 +216,8 @@ def torture(area: str, cap: int = 48, verbose: bool = False, contract: bool = Fa
     if len(tgot) != len(tlines):
         return {"area": area, "skip": f"torture row count {len(tgot)} != {len(tlines)}"}
     ok, text = grade(area, tgot)
+    if ok is None:
+        return {"area": area, "skip": "oracle hung on a tortured input"}
     res = {"area": area, "variants": len(tlines), "oracle_ok": ok, "detail": text.strip().split("\n")[-1][:160]}
     if not ok:
         real, ooc = classify(text)

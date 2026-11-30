@@ -281,6 +281,8 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
             os.remove(bak)
         except OSError:
             pass
+        # Restore through BAKE, not fast_compile: the fast build uses different flags, so the exe it leaves behind has
+        # different bytes from the one the expectation was keyed against and the next sweep reports "binary changed".
         sh(f'cd /c/Users/eman5/slermes && {PY_SH} tests/bake_all_oracles.py --only {area} --force')
     return {"area": area, "path": path, "results": results}
 
