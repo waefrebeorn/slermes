@@ -376,3 +376,21 @@ Two oracle defects had to be cleared before the port defect was even visible:
 
 The ordering lesson: a red area had a real bug hiding behind two instrument bugs. Fixing only the instrument would have
 shown "green"; fixing only the port would have left the area red and looked like the port was still wrong.
+
+## F13 / F14. Branches upstream added that neither the port nor any fixture has
+
+Both surfaced as import errors and neither is a stub problem, so both stay red.
+
+**F13 — `_unloaded` homes in scheduler delivery.** `cron/scheduler_delivery.py` (and `scheduler_preflight.py:539`) ends with
+`from cron import scheduler_delivery_unloaded as _unloaded`, then uses `_unloaded.moved_platform_hint(...)`,
+`_unloaded._unloaded_home_platforms()` and `_unloaded._unloaded_home_error(...)` to refuse delivery to a platform whose home
+was moved. Evidence of the gap: `src/` has **no** occurrence of any of the three names, and
+`tests/fixtures/scheduler_delivery_flow2.jsonl` scripts none of them. A stub returning falsy would make the area green
+while the refusal path stays unimplemented — the same fake-green trap as F8.
+
+**F14 — approval authority listing.** `matrix_adapter_flow3`'s `_handle_approval_reaction` imports
+`list_gateway_approval_authority` from `tools.approval`. The oracle stubs `tools.approval` (only
+`resolve_gateway_approval_card`), `src/` has no such symbol, and the fixture scripts it zero times.
+
+Both need fixtures before code: without a case that reaches the branch, implementing it cannot be verified and stubbing
+it cannot be distinguished from deleting it.
