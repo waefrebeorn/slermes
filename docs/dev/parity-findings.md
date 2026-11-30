@@ -67,9 +67,13 @@ flags cannot fire either recovery branch.
 callers: referenced only by `turn_retry_state.{c,h}`), and `native_compaction_reject_retry_attempted` declared in the
 header, which it never had been. `gcc -std=c11 -O2 -Wall -Wextra -Werror` clean, product rebuilds, 24-case gate green.
 
-**Still open: the three `int` fields.** They are not modelled in C. `int | None` needs a sentinel or a paired
-`has_*` bool in a C struct; that is a design decision, not a mechanical edit, so the gate compares the BOOL SLICE only and
-says so in its own header. Do not read the green gate as covering the counters.
+**The three `int` fields are now modelled too.** Python's `int | None` maps to a C `int` with `TRS_NO_VISIT (-1)` as the
+None sentinel, chosen because a visit number is the API-call counter and is never negative, so -1 cannot collide with a
+real visit. `auto_recovery_cycles_used` is a plain int starting at 0. The gate covers them with seven int cases,
+including the one that matters -- set 0 and unset must not be confused, since 0 is a real visit number.
+
+Proved discriminating by mutation: initialising `reasoning_mandatory_retry_visit` to `0` instead of `TRS_NO_VISIT` fails
+**6 of 31 cases**. Without that check the gate would have looked green over exactly the bug it exists to catch.
 
 ## Why the gates could not see either one
 

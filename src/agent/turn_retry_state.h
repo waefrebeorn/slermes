@@ -28,6 +28,16 @@ turn_retry_state_t *turn_retry_state_create(void);
 void turn_retry_state_free(turn_retry_state_t *s);
 
 /* Per-provider OAuth / credential refresh guards. */
+
+/* int | None visit fields: TRS_NO_VISIT (-1) is Python's None. */
+#define TRS_NO_VISIT (-1)
+int turn_retry_state_get_invalid_encrypted_content_retry_visit(const turn_retry_state_t *s);
+void turn_retry_state_set_invalid_encrypted_content_retry_visit(turn_retry_state_t *s, int v);
+int turn_retry_state_get_reasoning_mandatory_retry_visit(const turn_retry_state_t *s);
+void turn_retry_state_set_reasoning_mandatory_retry_visit(turn_retry_state_t *s, int v);
+int turn_retry_state_get_auto_recovery_cycles_used(const turn_retry_state_t *s);
+void turn_retry_state_set_auto_recovery_cycles_used(turn_retry_state_t *s, int v);
+
 bool turn_retry_state_get_codex_auth_retry_attempted(const turn_retry_state_t *s);
 void turn_retry_state_set_codex_auth_retry_attempted(turn_retry_state_t *s, bool v);
 bool turn_retry_state_get_anthropic_auth_retry_attempted(const turn_retry_state_t *s);

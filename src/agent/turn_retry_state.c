@@ -37,8 +37,17 @@ typedef enum {
     IDX_COUNT
 } trs_idx_t;
 
+/* None-sentinel for the two `int | None` visit fields (see struct comment). */
+#define TRS_NO_VISIT (-1)
+
 struct turn_retry_state {
     bool f[IDX_COUNT];
+    /* Python models these as `int | None`; C uses TRS_NO_VISIT as the None
+     * sentinel. Visit numbers come from the API-call counter and are never
+     * negative, so -1 cannot collide with a real visit. */
+    int invalid_encrypted_content_retry_visit;
+    int reasoning_mandatory_retry_visit;
+    int auto_recovery_cycles_used;
 };
 
 static const char *TRS_NAMES[IDX_COUNT] = {
@@ -69,7 +78,12 @@ static const char *TRS_NAMES[IDX_COUNT] = {
 
 /* PoP: turn_retry_state_create @ agent/turn_retry_state.py:TurnRetryState */
 turn_retry_state_t *turn_retry_state_create(void) {
-    return calloc(1, sizeof(turn_retry_state_t));
+    turn_retry_state_t *s = calloc(1, sizeof(turn_retry_state_t));
+    if (!s) return NULL;
+    s->invalid_encrypted_content_retry_visit = TRS_NO_VISIT;
+    s->reasoning_mandatory_retry_visit = TRS_NO_VISIT;
+    s->auto_recovery_cycles_used = 0;
+    return s;
 }
 
 void turn_retry_state_free(turn_retry_state_t *s) { free(s); }
@@ -276,6 +290,33 @@ bool turn_retry_state_get_affordable_402_clamp_attempted(const turn_retry_state_
 /* PoP: turn_retry_state_set_affordable_402_clamp_attempted @ agent/turn_retry_state.py:TurnRetryState */
 void turn_retry_state_set_affordable_402_clamp_attempted(turn_retry_state_t *s, bool v) {
     if (s) s->f[IDX_affordable_402_clamp_attempted] = v;
+}
+
+/* ---- int fields: Python's `int | None` visits and the recovery counter ---- */
+
+/* PoP: turn_retry_state_get_invalid_encrypted_content_retry_visit @ agent/turn_retry_state.py:TurnRetryState */
+int turn_retry_state_get_invalid_encrypted_content_retry_visit(const turn_retry_state_t *s) {
+    return s ? s->invalid_encrypted_content_retry_visit : TRS_NO_VISIT;
+}
+/* PoP: turn_retry_state_set_invalid_encrypted_content_retry_visit @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_invalid_encrypted_content_retry_visit(turn_retry_state_t *s, int v) {
+    if (s) s->invalid_encrypted_content_retry_visit = v;
+}
+/* PoP: turn_retry_state_get_reasoning_mandatory_retry_visit @ agent/turn_retry_state.py:TurnRetryState */
+int turn_retry_state_get_reasoning_mandatory_retry_visit(const turn_retry_state_t *s) {
+    return s ? s->reasoning_mandatory_retry_visit : TRS_NO_VISIT;
+}
+/* PoP: turn_retry_state_set_reasoning_mandatory_retry_visit @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_reasoning_mandatory_retry_visit(turn_retry_state_t *s, int v) {
+    if (s) s->reasoning_mandatory_retry_visit = v;
+}
+/* PoP: turn_retry_state_get_auto_recovery_cycles_used @ agent/turn_retry_state.py:TurnRetryState */
+int turn_retry_state_get_auto_recovery_cycles_used(const turn_retry_state_t *s) {
+    return s ? s->auto_recovery_cycles_used : 0;
+}
+/* PoP: turn_retry_state_set_auto_recovery_cycles_used @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_auto_recovery_cycles_used(turn_retry_state_t *s, int v) {
+    if (s) s->auto_recovery_cycles_used = v;
 }
 
 /* PoP: turn_retry_state_fields @ agent/turn_retry_state.py:TurnRetryState.__iter__ */

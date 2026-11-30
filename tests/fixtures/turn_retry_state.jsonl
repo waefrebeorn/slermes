@@ -22,3 +22,10 @@
 {"func": "fields", "in": {"set": "restart_with_rebuilt_messages"}}
 {"func": "fields", "in": {"set": "restart_with_redirected_messages"}}
 {"func": "fields", "in": {"set": null}}
+{"func": "ints", "in": {"visit_field": null, "visit_value": null, "cycles": null}}
+{"func": "ints", "in": {"visit_field": "invalid_encrypted_content_retry_visit", "visit_value": 0, "cycles": null}}
+{"func": "ints", "in": {"visit_field": "invalid_encrypted_content_retry_visit", "visit_value": 7, "cycles": null}}
+{"func": "ints", "in": {"visit_field": "reasoning_mandatory_retry_visit", "visit_value": 3, "cycles": null}}
+{"func": "ints", "in": {"visit_field": null, "visit_value": null, "cycles": 0}}
+{"func": "ints", "in": {"visit_field": null, "visit_value": null, "cycles": 2}}
+{"func": "ints", "in": {"visit_field": "invalid_encrypted_content_retry_visit", "visit_value": 0, "cycles": 2}}

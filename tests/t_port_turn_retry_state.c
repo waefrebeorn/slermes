@@ -77,6 +77,29 @@ static void emit(const char *set_name) {
     turn_retry_state_free(s);
 }
 
+/* Int families. Values are compared as numbers, with -1 standing for Python's None,
+ * so a "0 means unset" confusion shows up as a mismatch instead of passing quietly. */
+static void emit_ints(const char *visit_field, int visit_value, int cycles) {
+    turn_retry_state_t *s = turn_retry_state_create();
+    if (visit_field) {
+        if (strcmp(visit_field, "invalid_encrypted_content_retry_visit") == 0)
+            turn_retry_state_set_invalid_encrypted_content_retry_visit(s, visit_value);
+        else if (strcmp(visit_field, "reasoning_mandatory_retry_visit") == 0)
+            turn_retry_state_set_reasoning_mandatory_retry_visit(s, visit_value);
+    }
+    if (cycles >= 0) turn_retry_state_set_auto_recovery_cycles_used(s, cycles);
+    printf("{\"case\":%d,\"fn\":\"ints\",\"in\":{\"visit_field\":", ++cs);
+    if (visit_field) jstr(visit_field); else printf("null");
+    printf(",\"visit_value\":%d,\"cycles\":%d},\"out\":{\"invalid_encrypted_content_retry_visit\":%d,"
+           "\"reasoning_mandatory_retry_visit\":%d,\"auto_recovery_cycles_used\":%d}}\n",
+           visit_value, cycles,
+           turn_retry_state_get_invalid_encrypted_content_retry_visit(s),
+           turn_retry_state_get_reasoning_mandatory_retry_visit(s),
+           turn_retry_state_get_auto_recovery_cycles_used(s));
+    fflush(stdout);
+    turn_retry_state_free(s);
+}
+
 int main(void) {
     static const char *F[] = {
         "codex_auth_retry_attempted",
@@ -105,5 +128,12 @@ int main(void) {
     };
     for (size_t i = 0; i < sizeof(F)/sizeof(F[0]); i++) emit(F[i]);
     emit(NULL);
+    emit_ints(NULL, -1, -1);
+    emit_ints("invalid_encrypted_content_retry_visit", 0, -1);
+    emit_ints("invalid_encrypted_content_retry_visit", 7, -1);
+    emit_ints("reasoning_mandatory_retry_visit", 3, -1);
+    emit_ints(NULL, -1, 0);
+    emit_ints(NULL, -1, 2);
+    emit_ints("invalid_encrypted_content_retry_visit", 0, 2);
     return 0;
 }

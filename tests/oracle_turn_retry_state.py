@@ -28,6 +28,30 @@ def main() -> None:
         if not line:
             continue
         rec = json.loads(line)
+        if rec.get("func") == "ints":
+            spec = rec.get("in") or {}
+            vf = spec.get("visit_field")
+            vv = spec.get("visit_value")
+            cy = spec.get("cycles")
+            st = TurnRetryState()
+            if vf:
+                setattr(st, vf, vv)
+            if cy is not None:
+                st.auto_recovery_cycles_used = cy
+            n += 1
+            out = {
+                # -1 is the C sentinel for Python's None, and the comparison uses it
+                # in both the input echo and the answer so the two sides stay aligned.
+                "invalid_encrypted_content_retry_visit":
+                    -1 if st.invalid_encrypted_content_retry_visit is None else st.invalid_encrypted_content_retry_visit,
+                "reasoning_mandatory_retry_visit":
+                    -1 if st.reasoning_mandatory_retry_visit is None else st.reasoning_mandatory_retry_visit,
+                "auto_recovery_cycles_used": st.auto_recovery_cycles_used,
+            }
+            print(json.dumps({"case": n, "fn": "ints", "in": {
+                "visit_field": vf, "visit_value": -1 if vv is None else vv,
+                "cycles": -1 if cy is None else cy}, "out": out}))
+            continue
         name = (rec.get("in") or {}).get("set")
         st = TurnRetryState()
         if name is not None:
