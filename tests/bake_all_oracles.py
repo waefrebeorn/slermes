@@ -25,6 +25,7 @@ A harness that will not build is REPORTED, never skipped silently, and never cou
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 import re
@@ -248,6 +249,38 @@ def _objcache_save(name: str, objs: list[str], stubs: list[str]) -> None:
         pass
 
 
+def _tree_digest() -> str:
+    """Digest of every compiled object's (path, size, mtime), computed once per process.
+
+    A cached harness exe is only reused while the objects it was linked against are unchanged, so this is the
+    correctness half of the cache: any rebuild, edit or touch changes the digest and forces a relink. Without it, a
+    content cache would be the stale-object bug with extra steps -- the failure that made anon_auth segfault on correct
+    source.
+    """
+    global _TREE_DIGEST
+    if _TREE_DIGEST is not None:
+        return _TREE_DIGEST
+    h = hashlib.sha256()
+    for root in ("src", "lib"):
+        for dirpath, dirs, files in os.walk(os.path.join(REPO, root)):
+            dirs[:] = [d for d in dirs if d not in ("tests", "build", "node_modules", ".git", ".ccache")]
+            for f in sorted(files):
+                if not f.endswith(".o"):
+                    continue
+                p = os.path.join(dirpath, f)
+                try:
+                    st = os.stat(p)
+                except OSError:
+                    continue
+                h.update(p.encode("utf-8", "replace"))
+                h.update(f"{st.st_size}:{int(st.st_mtime)}".encode())
+    _TREE_DIGEST = h.hexdigest()
+    return _TREE_DIGEST
+
+
+_TREE_DIGEST: str | None = None
+
+
 def build(name: str) -> tuple[str | None, str]:
     """Compile the harness, LINKING every symbol a shipped object defines, stubbing only true foreigners."""
     exe = os.path.join(BIN, name + ".exe")
@@ -255,6 +288,21 @@ def build(name: str) -> tuple[str | None, str]:
     harness = os.path.join(TESTS, f"t_port_{name}.c")
     if not os.path.isfile(harness):
         return None, "no harness"
+    # Content-addressed reuse. Every build recompiled from scratch (measured 1.3-3.2s each, and build is 619% of wall in
+    # a wave), yet a wave rebuilds the same harness against the same objects that produced the previous exe. The key
+    # covers the harness BYTES plus a digest of the whole object tree, so it is exact rather than mtime-guesswork.
+    keyf = exe + ".key"
+    try:
+        _h = hashlib.sha256(open(harness, "rb").read()).hexdigest()
+        _key = f"{_h}|{_tree_digest()}|{len(INCLUDES)}"
+    except OSError:
+        _key = None
+    if _key and os.path.isfile(exe) and os.path.isfile(keyf):
+        try:
+            if open(keyf, encoding="utf-8").read().strip() == _key:
+                return exe, ""
+        except OSError:
+            pass
     idx = symbol_index()
     # Some harnesses `#include "<name>.c"` directly (inclusion compile). Find the source and add its directory,
     # otherwise the build dies with `fatal error: <name>.c: No such file or directory / compilation terminated`.
@@ -315,6 +363,12 @@ def build(name: str) -> tuple[str | None, str]:
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
             _objcache_save(name, objs[2:], stubs)
+            if _key:
+                try:
+                    with open(keyf, "w", encoding="utf-8", newline="\n") as _fh:
+                        _fh.write(_key)
+                except OSError:
+                    pass
             return exe, ""
         cerr = [l for l in res.stderr.splitlines() if re.search(r"\.c:\d+:\d+: error:", l)]
         if cerr:
