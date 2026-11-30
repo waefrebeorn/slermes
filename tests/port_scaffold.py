@@ -148,7 +148,11 @@ def main() -> int:
         f"        case '\\n': fputs(\"\\\\n\", stdout); break;\n"
         f"        case '\\r': fputs(\"\\\\r\", stdout); break;\n"
         f"        case '\\t': fputs(\"\\\\t\", stdout); break;\n"
-        f"        default: fputc((char)*p, stdout); break;\n"
+        # Any OTHER control byte was written raw, which is invalid JSON (json.loads rejects a bare 0x01 or 0x0b inside a
+        # string) and every consumer silently skips the line -- an unmeasurable case that looks like a weak oracle.
+        f"        default:\n"
+        f"            if (*p < 0x20) fprintf(stdout, \"\\\\u%04x\", *p);\n"
+        f"            else fputc((char)*p, stdout);\n"
         f"        }}\n"
         f"    }}\n"
         f"    fputc('\"', stdout);\n"

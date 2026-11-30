@@ -11,18 +11,32 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Python's str.splitlines() breaks on ALL of these, not just '\n'. Splitting only on '\n' made this port answer
+ * "d e" where Python answers "e" for the buffer "a  b\tc\n  \nd\re": Python sees four lines and the last non-blank one
+ * is "e", while the C saw three and then collapsed the '\r' INTO a space, inventing a line that never existed.
+ * That divergence was unmeasurable until the harness stopped writing raw control bytes into its JSON. */
+static int cpa_is_break(unsigned char c)
+{
+    return c == '\n' || c == '\r' || c == '\v' || c == '\f' || c == 0x1c || c == 0x1d || c == 0x1e;
+}
+
 char *cpa_last_output_line(const char *buffer)
 {
-    /* Last line (by \n) that has non-space content, its tokens collapsed to
-     * single spaces. */
+    /* Last line (by splitlines) that has non-space content, its tokens collapsed to single spaces. */
     const char *b = buffer ? buffer : "";
     size_t len = strlen(b), i = 0;
     char *winner = NULL;
     while (i <= len) {
         size_t ls = i;
-        while (i < len && b[i] != '\n') i++;
-        size_t le = i; /* line = b[ls..le), \n excluded */
-        if (le > ls && b[le - 1] == '\r') le--;
+        while (i < len && !cpa_is_break((unsigned char)b[i])) i++;
+        size_t le = i; /* line = b[ls..le), terminator excluded */
+        if (i < len) {
+            /* "\r\n" is ONE break, exactly as in str.splitlines(). */
+            if (b[i] == '\r' && i + 1 < len && b[i + 1] == '\n') i += 2;
+            else i++;
+        } else {
+            i = len + 1; /* sentinel: this was the final segment */
+        }
         {
             char *tmp = (char *)malloc(le - ls + 1);
             size_t tl = 0;
@@ -47,7 +61,8 @@ char *cpa_last_output_line(const char *buffer)
                 }
             }
         }
-        if (i < len) i++; else break;
+        /* The advance already happened above (terminators are consumed there, and the sentinel len+1 ends the loop). */
+        if (i > len) break;
     }
     if (!winner) {
         winner = (char *)malloc(1);

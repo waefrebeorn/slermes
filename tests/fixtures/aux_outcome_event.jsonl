@@ -2,32 +2,20 @@
 {"family":"caf","case":1,"name":"dir/subdir/file.txt","out":"file.txt"}
 {"family":"caf","case":2,"name":"C:\\dir\\evil.exe","out":"evil.exe"}
 {"family":"caf","case":3,"name":"..","out":""}
-{"family":"caf","case":4,"name":"a
-b.txt","out":"ab.txt"}
+{"family":"caf","case":4,"name":"a\nb.txt","out":"ab.txt"}
 {"family":"caf","case":5,"name":".hidden","out":".hidden"}
 {"family":"caf","case":6,"name":"‎sneaky.txt","out":"sneaky.txt"}
 {"family":"caf","case":7,"name":"x","out":"x"}
 {"family":"caf","case":8,"name":"averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongname.withalongextensiondescription","out":"averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongname.w"}
-{"family":"ct","case":0,"text":"@image:/tmp/1.png
-hello world","out":"hello world"}
-{"family":"ct","case":1,"text":"@file:a b/c.txt
-
-/run","out":"/run"}
-{"family":"ct","case":2,"text":"@url:http://x
-y","out":"y"}
-{"family":"ct","case":3,"text":"@image:/a@image:/b
-cmd","out":"cmd"}
+{"family":"ct","case":0,"text":"@image:/tmp/1.png\nhello world","out":"hello world"}
+{"family":"ct","case":1,"text":"@file:a b/c.txt\n\n/run","out":"/run"}
+{"family":"ct","case":2,"text":"@url:http://x\ny","out":"y"}
+{"family":"ct","case":3,"text":"@image:/a@image:/b\ncmd","out":"cmd"}
 {"family":"ct","case":4,"text":"plain","out":"plain"}
-{"family":"ct","case":5,"text":"  @image:/x
-","out":""}
-{"family":"ct","case":6,"text":"@video:/x
-hi","out":"@video:/x
-hi"}
-{"family":"ct","case":7,"text":"@image:[empty]
-/oops","out":"/oops"}
-{"family":"ct","case":8,"text":"hi
-@image:/late","out":"hi
-@image:/late"}
+{"family":"ct","case":5,"text":"  @image:/x\n","out":""}
+{"family":"ct","case":6,"text":"@video:/x\nhi","out":"@video:/x\nhi"}
+{"family":"ct","case":7,"text":"@image:[empty]\n/oops","out":"/oops"}
+{"family":"ct","case":8,"text":"hi\n@image:/late","out":"hi\n@image:/late"}
 {"family":"epe","case":0,"response":{"error":{"code":"X","message":"m"}},"out":{"code":"X","message":"m"}}
 {"family":"epe","case":1,"response":{"error":{}},"out":null}
 {"family":"epe","case":2,"response":{"error":"boom"},"out":null}

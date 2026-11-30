@@ -1,19 +1,10 @@
-{"family":"lol","case":0,"buf":"first
-
-last line
-","out":"last line"}
+{"family":"lol","case":0,"buf":"first\n\nlast line\n","out":"last line"}
 {"family":"lol","case":1,"buf":"only one","out":"only one"}
 {"family":"lol","case":2,"buf":"","out":""}
 {"family":"lol","case":3,"buf":null,"out":""}
-{"family":"lol","case":4,"buf":"a  b	c
-  
-de","out":"d e"}
-{"family":"lol","case":5,"buf":"
-
-
-","out":""}
-{"family":"lol","case":6,"buf":"  pad  
-  tail ","out":"tail"}
+{"family":"lol","case":4,"buf":"a  b\tc\n  \nd\re","out":"e"}
+{"family":"lol","case":5,"buf":"\n\n\n","out":""}
+{"family":"lol","case":6,"buf":"  pad  \n  tail ","out":"tail"}
 {"family":"st","case":0,"exited":0,"reason":"","exit":0,"out":"running"}
 {"family":"st","case":1,"exited":1,"reason":"","exit":0,"out":"done"}
 {"family":"st","case":2,"exited":1,"reason":"killed","exit":0,"out":"killed"}

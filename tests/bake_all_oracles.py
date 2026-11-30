@@ -443,10 +443,40 @@ def main() -> int:
             failures.append((n, f"harness produced nothing (rc={out.returncode})"))
             continue
         if cases.count(b"\n") != out.stdout.count(b"\n"):
-            build_failed += 1
-            failures.append((n, "case count changed: %d -> %d"
-                             % (cases.count(b"\n"), out.stdout.count(b"\n"))))
-            continue
+            # A count change is usually a genuine case-table change and must fail. But it can also be the ONE case where
+            # the fixture is the broken side: a harness that wrote raw control characters inside JSON strings split a
+            # single case across several physical lines, and every consumer then silently skipped those lines. There is
+            # no way to heal that fixture while this guard refuses to write, so the corruption is permanent -- which is
+            # exactly what happened to 37 harnesses whose escaper predated the \t case.
+            # Discriminator: if the OLD fixture contains lines that are not even valid JSON, the fixture is the defect.
+            import json as _json
+            _old_bad = 0
+            for _l in cases.decode("utf-8", "replace").split("\n"):
+                if not _l.strip():
+                    continue
+                try:
+                    _json.loads(_l)
+                except ValueError:
+                    _old_bad += 1
+            _new_bad = 0
+            for _l in out.stdout.decode("utf-8", "replace").split("\n"):
+                if not _l.strip():
+                    continue
+                try:
+                    _json.loads(_l)
+                except ValueError:
+                    _new_bad += 1
+            if write and _old_bad and not _new_bad:
+                with open(fixture, "wb") as fh:
+                    fh.write(out.stdout)
+                print(f"  REPAIRED {n:38s} corrupt fixture ({_old_bad} unparseable lines) -> "
+                      f"{out.stdout.count(bytes([10]))} cases")
+                cases = out.stdout
+            else:
+                build_failed += 1
+                failures.append((n, "case count changed: %d -> %d"
+                                 % (cases.count(b"\n"), out.stdout.count(b"\n"))))
+                continue
         baked += 1
         if write:
             with open(fixture, "wb") as fh:

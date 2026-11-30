@@ -11,7 +11,17 @@ static void jstr(const char *s)
         switch (*p) {
         case '"': fputs("\\\"", stdout); break;
         case '\\': fputs("\\\\", stdout); break;
-        default: fputc((char)*p, stdout);
+        /* Control characters MUST be escaped. Written raw they produced {"in":"a<TAB>b"} -- invalid JSON that
+         * every consumer silently skips (json.loads rejects a bare 0x09 inside a string), so a fixture containing a
+         * tab made its line unmeasurable and the failure looked like a weak oracle instead of a broken harness. */
+        case '\n': fputs("\\n", stdout); break;
+        case '\r': fputs("\\r", stdout); break;
+        case '\t': fputs("\\t", stdout); break;
+        case '\b': fputs("\\b", stdout); break;
+        case '\f': fputs("\\f", stdout); break;
+        default:
+            if (*p < 0x20) fprintf(stdout, "\\u%04x", *p);
+            else fputc((char)*p, stdout);
         }
     }
     fputc('"', stdout);
