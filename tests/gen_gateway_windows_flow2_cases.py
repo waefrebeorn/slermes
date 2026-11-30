@@ -672,6 +672,29 @@ add("read_start_attestation", {}, marker_seams(payload(gen="g\u00e9n")))
 add("read_start_attestation", {}, marker_seams(payload(ts="2026-11-18T12:34:56+00:00")))
 
 
+
+# json.dumps never escapes the solidus, so the `\/` arm of the validator can only be reached by hand-written JSON text.
+# A mutant that turns `|| e == '/'` into `&&` survived every generated case for exactly that reason.
+add("read_start_attestation", {"home": "/h"},
+    {"start_attestation_path": MARKER,
+     "path_read_text": '{"pids": [1], "via": "a\\/b", "ts": "2026-11-18T12:34:56+00:00", "generation": "g"}',
+     "path_unlink": None})
+
+
+
+# One case per escape arm, so each `||` in the validator's chain is load-bearing. json.dumps escapes the control
+# characters itself; \uXXXX has to be written by hand because ensure_ascii=False emits the raw code point.
+add("read_start_attestation", {}, marker_seams(payload(via="a\bb")))
+add("read_start_attestation", {}, marker_seams(payload(via="a\fb")))
+add("read_start_attestation", {}, marker_seams(payload(via="a\nb")))
+add("read_start_attestation", {}, marker_seams(payload(via="a\rb")))
+add("read_start_attestation", {}, marker_seams(payload(via="a\tb")))
+add("read_start_attestation", {"home": "/h"},
+    {"start_attestation_path": MARKER,
+     "path_read_text": '{"pids": [1], "via": "a\\u00e9b", "ts": "2026-11-18T12:34:56+00:00", "generation": "g"}',
+     "path_unlink": None})
+
+
 def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:

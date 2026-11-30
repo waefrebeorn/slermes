@@ -227,7 +227,7 @@ def recover_leftovers() -> int:
     return fixed
 
 
-def mutate(area: str, max_mutants: int, ops: set[str], seed: int):
+def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0):
     path = port_source(area)
     if not path:
         return {"area": area, "skip": "no included port source (object-linked area)"}
@@ -239,8 +239,12 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int):
     cand = sites(text, ops)
     if not cand:
         return {"area": area, "skip": "no mutable site"}
-    rnd = random.Random(seed)
-    rnd.shuffle(cand)
+    if only_line:
+        cand = [c for c in cand if c[0] + 1 == only_line]
+        rnd = random.Random(seed)
+    else:
+        rnd = random.Random(seed)
+        rnd.shuffle(cand)
     picked, seen = [], set()
     for s in cand:
         k = (s[0], s[4])
@@ -264,6 +268,8 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int):
             mutated = "\n".join(lines[:idx] + [mutant_line] + lines[idx + 1:])
             with open(path, "wb") as fh:
                 fh.write(mutated.encode("utf-8", "surrogateescape"))
+            if os.environ.get("MP_DEBUG"):
+                print(f"    [dbg] line {idx+1} col {col}: {mutant_line.strip()[:100]}", flush=True)
             verdict, detail = run_gate(area)
             results.append((kind, idx + 1, old, new, verdict, detail))
             print(f"  {kind} line {idx+1:5d}  {old[:28]!r} -> {new[:28]!r}  {verdict.upper()}"
@@ -281,7 +287,7 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int):
 
 def main() -> int:
     args = sys.argv[1:]
-    max_mutants, seed = 10, 7
+    max_mutants, seed, only_line = 10, 7, 0
     ops = {"ROR", "LCR", "NEG", "SDL"}
     areas: list[str] = []
     for i, a in enumerate(args):
@@ -289,10 +295,14 @@ def main() -> int:
             max_mutants = int(args[i + 1])
         elif a == "--seed" and i + 1 < len(args):
             seed = int(args[i + 1])
+        elif a == "--line" and i + 1 < len(args):
+            only_line = int(args[i + 1])
         elif a == "--ops" and i + 1 < len(args):
             ops = {x.strip().upper() for x in args[i + 1].split(",")}
         elif a == "--areas" and i + 1 < len(args):
             areas = [x.strip() for x in args[i + 1].split(",") if x.strip()]
+        elif a in ("--ops", "--areas", "--max", "--seed", "--line"):
+            continue          # the value token is consumed above; "LCR" used to be read as an area name
         elif not a.startswith("--") and not a.isdigit():
             areas.append(a)
     if not areas:
@@ -303,7 +313,7 @@ def main() -> int:
     survivors = []
     for area in areas:
         print(f"\n== {area}", flush=True)
-        res = mutate(area, max_mutants, ops, seed)
+        res = mutate(area, max_mutants, ops, seed, only_line)
         if res.get("skip"):
             print(f"  skip: {res['skip']}")
             continue
