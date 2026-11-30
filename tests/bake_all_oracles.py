@@ -336,6 +336,9 @@ def build(name: str) -> tuple[str | None, str]:
     """Compile the harness, LINKING every symbol a shipped object defines, stubbing only true foreigners."""
     exe = os.path.join(BIN, name + ".exe")
     stub = os.path.join(BIN, name + "_stubs.c")
+    # SLERMES_COV builds the area with --coverage so gcov can say which port branches the fixture never reaches. A
+    # coverage build must NOT reuse the object cache (those .o files carry no counters) and must not be reused itself.
+    cov = bool(os.environ.get("SLERMES_COV"))
     harness = os.path.join(TESTS, f"t_port_{name}.c")
     if not os.path.isfile(harness):
         return None, "no harness"
@@ -407,6 +410,8 @@ def build(name: str) -> tuple[str | None, str]:
         _key = f"{_h}|{_objs_digest(name)}|{len(INCLUDES)}|{_inc_h.hexdigest()}"
     except OSError:
         _key = None
+    if cov:
+        _key = None
     if _key and os.path.isfile(exe) and os.path.isfile(keyf):
         try:
             if open(keyf, encoding="utf-8").read().strip() == _key:
@@ -415,7 +420,7 @@ def build(name: str) -> tuple[str | None, str]:
             pass
     objs: list[str] = [harness, _gate_json_obj(INCLUDES)]
     stubs: list[str] = []
-    _c_objs, _c_stubs = _objcache_load(name)
+    _c_objs, _c_stubs = _objcache_load(name) if not cov else ([], [])
     if _c_objs:
         objs += [o for o in _c_objs if o not in objs]
     if _c_stubs:
@@ -427,12 +432,13 @@ def build(name: str) -> tuple[str | None, str]:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))
     for _ in range(200):
         extra = ([stub] if stubs else []) + objs[2:]
-        cmd = list(CC) + objs[:2] + extra + INCLUDES + extra_inc + ["-o", exe, "-lws2_32",
+        cmd = list(CC) + objs[:2] + extra + INCLUDES + extra_inc + (["--coverage", "-dumpdir", BIN + os.sep] if cov else []) + ["-o", exe, "-lws2_32",
                                                           "-LC:/winlibs/extra-libs",
                                                           "-lpcre2-8", "-ltre", "-lz", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
-            _objcache_save(name, objs[2:], stubs)
+            if not cov:
+                _objcache_save(name, objs[2:], stubs)
             if _key:
                 try:
                     with open(keyf, "w", encoding="utf-8", newline="\n") as _fh:

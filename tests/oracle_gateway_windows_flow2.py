@@ -122,6 +122,11 @@ def maybe_raise(r):
 def posix(p):
     if p is None:
         return None
+    if p == "":
+        # Path("").as_posix() is ".", so an empty home was replayed to the seam as "." and the C port, which passes the
+        # empty string straight through, looked wrong. python's Path("").joinpath("state") is "state", i.e. the empty
+        # prefix simply disappears -- the value handed in stays empty.
+        return ""
     if isinstance(p, PathDouble):
         return p.posix
     if isinstance(p, Path):
