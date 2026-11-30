@@ -82,3 +82,26 @@ copy-paste index bug hides, and exactly the shape a compiler cannot check. `test
 every setter through a function-pointer table and snapshots all 23 flags after each one, so a setter or getter wired to the
 wrong `IDX_` slot fails immediately. `src/hermes_cli/commands.c` still has no harness (F1) -- it is a hub with 96 handler
 symbols and a large extern surface, so it needs an object-linked area rather than a single TU.
+
+## F3. Six "flow" ports have zero callers outside their own file
+
+Measured over `src/` and `lib/`: for each file, count how many of its PoP-marked symbols appear in any other file.
+
+| file | PoP functions | with a caller outside the file |
+| --- | --- | --- |
+| `src/cli/gateway_inbound_flow2.c` | 21 | 0 |
+| `src/cli/route_identity_flow.c` | 10 | 0 |
+| `src/gateway/gateway_inbound_flow.c` | 20 | 0 |
+| `src/gateway/run_inbound_flow3.c` | 18 | 0 |
+| `src/gateway/session_authority_flow.c` | 29 | 0 |
+| `src/gateway/session_authority_flow2.c` | 19 | 0 |
+| `src/gateway/run.c` (for contrast) | 167 | 41 |
+
+**Verdict: not a defect, but not product either.** These six are gate-only: harnesses exercise them and compare against
+Python, and the binary's own inbound path is a different file. That is a legitimate porting stage -- write the port, prove it
+against the reference, wire it later -- and it is dishonest only if it is counted as product behaviour. Reading the sweep's
+"2,504 areas verified" as "the gateway works" would be exactly that mistake, and three of those six files are competing
+inbound implementations of the same Python module, which means at most one can be the eventual wiring target.
+
+Nothing to fix without knowing which inbound path is meant to ship. Recorded so the question is asked before the flow ports
+are counted.

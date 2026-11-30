@@ -119,3 +119,7 @@ Slermes pulls Python source from upstream (`NousResearch/hermes-agent`)
 into the quarry and ports the delta to C11. C work is never pushed back
 upstream; port commits land on `integrate`. See [BANNER](../BANNER.md) for
 the sync workflow.
+
+## Standing claims
+
+- [Better than them](better-than-them.md) — the 1:1-or-superior standard, with the command behind every claim.

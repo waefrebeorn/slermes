@@ -1,0 +1,64 @@
+# Better than them — the standing claim, and what backs it
+
+**The standard: 1:1 parity with Hermes, or superior, and proven.** A feature that is "ported" but not equivalent is not
+better; it is a liability with a green checkmark next to it. This page exists so that every such claim has a command
+behind it.
+
+Two rules for editing this page:
+
+1. **Every claim names the measurement that produces it.** No number here without a reproducible command.
+2. **A gap stays listed after it is closed**, marked closed, with the commit that closed it. Deleting the history is how
+   a project convinces itself it never had the bug.
+
+---
+
+## Where the C is genuinely ahead
+
+These are structural, not stylistic — they hold because the port does not carry an interpreter.
+
+| property | C11 build | Python reference |
+| --- | --- | --- |
+| runtime dependency | single static binary (`slermes.exe`, 33 MB, whisper linked in) | Python + venv + ~200 packages |
+| startup | no interpreter boot, no import graph | interpreter + module imports |
+| concurrency | real threads, no GIL | GIL-bound for pure Python |
+| failure mode of a parity claim | a gate fails, or a mutant survives | a test that may not exist |
+
+The last row is the one that matters most: **machine-checked parity**. The sweep compares the C against live Python case by
+case; the mutation survey checks that the gates would notice if the C were wrong. Neither has a Python-side equivalent in
+this repo.
+
+## What is verified, and how to re-verify it
+
+| claim | number | command |
+| --- | --- | --- |
+| areas agreeing with live Python | **2,504 of 2,505**, 0 divergences | `./.testbin/sweep.exe --jobs 8` |
+| the one exception | `w20_wecomcrypt_8809d5` — random IV, graded by oracle comparison, cannot be byte-keyed | as above, `NEEDS_PYTHON` |
+| gates that would notice a defect | **82.9% of 41** meaningful mutants killed, 8-area survey | `tests/watercup/mutate_port.py --areas ... --max 6 --cross --budget 150` |
+| mutant survivors triaged | 3 proven equivalent from the source, 1 `free()` leak, 1 sanitizer-only, 1 blocked by the fixture's own JSON layer, 1 absorbed by a null guard | `docs/dev/mutation-testing.md` |
+| ported functions behind a gate | **9,436 of 27,849 (34%)** | `docs/dev/coverage-of-the-port.md` |
+| ported functions nothing calls | **657** | `docs/dev/dead-port-functions.md` |
+
+The 2,504 areas are the ones that exist. They are not the whole port: 531 of 2,227 port files carry a harness. Any statement
+of the form "the port is done" has to answer for the other 1,696 files, and currently cannot.
+
+## Where the C is not yet at parity
+
+These are open, named, and measured. They are listed here rather than in a private worklist because a claim page that hides
+its gaps is advertising.
+
+| gap | state | evidence |
+| --- | --- | --- |
+| `commands_resolve` accepts abbreviations Python rejects (`/sess` → `/sessions`) | **open, needs a product decision** — intended feature, or drop the two partial branches? | `docs/dev/parity-findings.md` F1 |
+| `TurnRetryState` missing 5 live flags, carrying 3 dead ones, no `int` fields | **closed** — all 26 fields modelled, 31-case gate, mutation-proved | `docs/dev/parity-findings.md` F2 |
+| 1,696 port files with no gate | open — priority list is ungated files the product actually calls | `docs/dev/coverage-of-the-port.md` |
+| 657 dead ported functions | open — wire or report, never delete silently | `docs/dev/dead-port-functions.md` |
+| gate-only ports wired to nothing (6 inbound/authority flow files, 0 external callers) | open — legitimate as a porting stage, dishonest if counted as product | `docs/dev/parity-findings.md` |
+| `commands.c` (96 handler symbols) cannot be a single-TU harness | open — needs an object-linked area | `docs/dev/parity-findings.md` |
+
+## The rule this page enforces
+
+A rising count of "ported" functions is not progress. Ported-and-verified is. When the two disagree, the verified number is
+the only one that goes on this page.
+
+Concretely: annotations awarded the PoP marker, and a marker is a claim — 657 of them are attached to functions nothing
+calls. The gates are what turns a claim into a fact, and only 34% of the port is behind them.
