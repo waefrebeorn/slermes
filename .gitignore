@@ -9,7 +9,6 @@ __pycache__/
 act/
 .act-sandbox-agent.*
 .venv/
-<<<<<<< HEAD
 .venv
 .vscode/
 .env
@@ -45,7 +44,6 @@ run_datagen_kimik2-thinking.sh
 run_datagen_megascience_glm4-6.sh
 run_datagen_sonnet.sh
 source-data/*
-run_datagen_megascience_glm4-6.sh
 data/*
 # No trailing slash: also matches node_modules SYMLINKS (worktrees often
 # symlink node_modules to the main checkout; the dir-only pattern let one
@@ -58,7 +56,6 @@ agent-browser/
 *.pem
 privvy*
 images/
-__pycache__/
 hermes_agent.egg-info/
 wandb/
 testlogs
@@ -230,7 +227,6 @@ tests/tests/
 /hello/
 /world/
 /test123/
-=======
 venv/
 
 # Compiler cache — ignore the cached data but keep the wrapper + config tracked
@@ -238,7 +234,6 @@ venv/
 .ccache/*
 !.ccache/launch.sh
 !.ccache/ccache.conf
->>>>>>> local-port-work
 
 # build-probe cache + lock (tests/verify_build_health.py)
 .build_probe.json
@@ -255,9 +250,7 @@ tests/watercup/unresolved_paths.json
 
 # Harness debris: a watercup probe whose fixture is a bare word (hello, world, test123, NULL) writes
 # it into the repo root, and an old run committed two of those. Never let them back in.
-/hello/
 /NULL
-/world/
 /test123
 tests/win_semantics/probe.exe
 
@@ -272,3 +265,23 @@ tests/win_semantics/probe.exe
 # relative to the repo root, creating a literal directory of that name. Debris, not source.
 $SLERMES_HOME/
 $HOME/
+
+# Runtime output and build products that land at the repo root. None of these is source: slermes.exe is the 33 MB link
+# product of `make slermes`, state.db* are the live agent database and its rebuild/quarantine locks, media/ is where a
+# run drops generated images, and failed_trajectories.jsonl is a run log.
+/slermes.exe
+/state.db
+/state.db-journal
+/state.db-*
+/failed_trajectories.jsonl
+/media/
+
+# Compiled artifacts. The tree carries 10,000+ untracked .o files (mostly 466-byte symbol stubs used by the bake's
+# symbol index) and none of them is source -- `git ls-files '*.o'` is empty. Leaving them visible buried every real
+# change under `git status`. tests/oracle/fixtures/working_diff/repo is deliberately NOT ignored: its dirtiness is
+# expected and it is the one signal that says the fixture repo still holds a checkout.
+*.o
+*.obj
+*.exe
+*.dll
+*.a
