@@ -34,6 +34,8 @@ if not os.path.isfile(PYBIN):
 # a scalar. Declared by reading that oracle's comparison, never guessed.
 _ANSWER_KEYS = {
     "service_manager": ["rc", "err"],
+    "send_cmd": ["exit", "display", "to_stderr", "text"],          # oracle compares this exact tuple
+    "turn_liveness": ["has_timeout", "timeout", "poll", "warnings", "msg"],
 }
 
 MUTANT = "__MUTANT_ANSWER__"
@@ -161,7 +163,28 @@ def check(area, max_fields):
         rec = {k: rec[k] for k in _ans if k in rec}
         if not rec:
             return {"area": area, "status": "NO_ANSWER"}
-    _has_in = isinstance(rec.get("in"), dict) or bool(_ans)
+    if _ans:
+        # Declared answer keys are final: the record is now exactly the answer, and the echo filter below would strip
+        # any of them that happens to equal its input (send_cmd's `text` is both), leaving an empty answer again.
+        container, prefix = rec, ()
+        paths = [q for q, _ in leaves(container)][:max_fields]
+        if not paths:
+            return {"area": area, "status": "NO_ANSWER"}
+        unchecked = []
+        for path in paths:
+            r2 = json.loads(lines[idx])
+            cur = r2
+            for q in path[:-1]:
+                cur = cur[q]
+            cur[path[-1]] = _invert(cur[path[-1]])
+            changed = list(lines)
+            changed[idx] = json.dumps(r2)
+            if not grade(area, env, changed):
+                unchecked.append("/".join(str(x) for x in path))
+        if unchecked:
+            return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths)}
+        return {"area": area, "status": "ALL_FIELDS", "checked": len(paths)}
+    _has_in = isinstance(rec.get("in"), dict)
     _ins = rec.get("in") if _has_in else {}
     if not _ins:
         _fix = [l for l in cases.decode("utf-8", "replace").split("\n") if l.strip()]

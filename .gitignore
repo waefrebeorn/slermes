@@ -267,3 +267,8 @@ tests/win_semantics/probe.exe
 /.testbin_*
 /None
 /cache/
+
+# Harnesses that exercise env-placeholder expansion (w21_context, w22_ffmpegutil) resolve/persist "$SLERMES_HOME/..."
+# relative to the repo root, creating a literal directory of that name. Debris, not source.
+$SLERMES_HOME/
+$HOME/
