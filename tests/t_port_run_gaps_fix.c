@@ -116,7 +116,9 @@ static void run_case(const char *func, const json_t *in, json_t *out) {
         json_set(out, "error", json_string("unknown func"));
     }
 
-    json_set(out, "ret", json_null());
+    /* No "ret": every ported flow here is void, so this field was an unconditional json_null() that no oracle can
+     * compare -- and the mutation audit scored it a surviving field, reporting the area as weak on a value that carries
+     * no information. A field nobody compares should not be emitted. */
     json_set(out, "trace", ctx.trace);
     json_free(ctx.seq_pos);
 }
