@@ -262,6 +262,19 @@ static void grade_one(ctx_t *c, int i)
     DeleteFileA(out_tmp);                 /* always: a leaked .out.<tid> per failing area fills .testbin over a wave */
     if (!got) { set_result(c, i, "NO_OUTPUT", "harness wrote nothing"); return; }
 
+    /* A CRASH is retried once before it counts as a divergence. w24_products_7eaca0 died with 0xC0000005 in one 8-thread
+     * wave and then ran 36 times clean (serial and 8-way), so a single transient fault is not evidence about the port --
+     * but a crash that repeats is, and it says so. */
+    if (e.rc == 0 && (int)rc != 0) {
+        DWORD rc2 = 1;
+        if (run_harness(exe, fixture, out_tmp, &rc2) && rc2 == 0) {
+            size_t l2 = 0;
+            char *g2 = slurp(out_tmp, &l2);
+            if (g2) { free(got); got = g2; got_len = l2; rc = rc2; }
+        }
+        DeleteFileA(out_tmp);
+    }
+
     /* Size the buffer from the DATA. A fixed 4 MiB cap silently truncated every large area and reported it as a stdout
      * divergence at byte 4194303 -- six areas "differed" only because their real output is 8-29 MB. */
     char *norm = (char *)malloc(got_len + 1);
