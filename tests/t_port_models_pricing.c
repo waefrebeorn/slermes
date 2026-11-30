@@ -39,6 +39,10 @@ int main(void)
             printf("null");
         } else if (out != out) {
             printf("null");           /* NaN: reported as None by the oracle rule */
+        } else if (out > 1.7976931348623157e308) {
+            printf("Infinity");       /* %g would print "inf", which is not JSON; Python's json emits Infinity */
+        } else if (out < -1.7976931348623157e308) {
+            printf("-Infinity");
         } else {
             printf("%.17g", out);
         }

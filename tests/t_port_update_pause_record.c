@@ -160,7 +160,9 @@ int main(void)
             "{}",
             "{\"profiles\":{\"a\":\"1\",\"b\":\"2\"}}",
             "{\"unmapped\":[{\"pid\":1},{\"pid\":2},{\"pid\":\"3\"}]}",
-            "{\"profiles\":{\"a\":1,\"b\":2},\"unmapped\":[{\"pid\":1,\"argv\":[\"x\"]}]}"
+            "{\"profiles\":{\"a\":1,\"b\":2},\"unmapped\":[{\"pid\":1,\"argv\":[\"x\"]}]"
+            /* no closing brace here: the literal continues below. It used to end "]" + "}" and then the second half
+             * added ", \"posix_units\": ... }" -- so 68 of 279 lines were "Extra data" JSON and silently skipped. */
             ",\"posix_units\":[{\"pid\":2},{\"pid\":3}]}",
             "{\"posix_units\":[{\"pid\":1}]}",
             "{\"profiles\":{\"a\":\"1\"},\"other\":5}",
@@ -210,7 +212,7 @@ int main(void)
             "/x/y/marker",
             "marker",
         };
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; k < 3; k++) {   /* cases[] has three entries and NO NULL sentinel */
             char out[1024];
             upr_accepted_path(cases[k], out, sizeof(out));
             /* emit directly (jstr writes to stdout) */
@@ -313,7 +315,9 @@ int main(void)
                 json_t *held = upr_holder(cases[s], body);
                 printf("{\"case\":%d,\"fn\":\"holder\",\"in\":{\"src\":", ++cs);
                 jstr(cases[s]);
-                printf(",\"body\":%s},\"out\":", bodies[k]);
+                /* bodies[k] may be NULL, and "%s" on a NULL pointer prints "(null)" -- which is not JSON, so those
+                 * records were unparseable and skipped. */
+                printf(",\"body\":%s},\"out\":", bodies[k] ? bodies[k] : "null");
                 if (held) {
                     char *hs = json_serialize(held);
                     fputs(hs ? hs : "null", stdout);
@@ -337,7 +341,7 @@ int main(void)
             NULL,
         };
         const int pairs[][2] = {{1, 1}, {0, 0}, {1, 0}, {0, 1}, {-1, 1}, {1, -1}};
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; tokens[k]; k++)   /* tokens[] ends with NULL: k<3 walked past it and printed "(null)" */ {
             for (int v = 0; v < 6; v++) {
                 g_ve = pairs[v][0];
                 g_vo = pairs[v][1];
@@ -357,7 +361,8 @@ int main(void)
                 char *s2 = t ? json_serialize(t) : NULL;
                 fputs(s2 ? s2 : "null", stdout);
                 free(s2);
-                printf("}\n");
+                printf("}}\n");   /* TWO braces: one closes "out"'s object, one closes the record. One brace left 18
+                                    * records unterminated, and every consumer skipped them. */
                 json_free(t);
             }
         }
@@ -421,7 +426,7 @@ int main(void)
         const char *askedsets[] = {"[]", "[\"1\"]", "[\"1\",\"2\"]", "[\"2\",\"3\"]", NULL};
         const char *unksets[] = {"[]", "[\"2\"]", NULL};
         const int pairs[][2] = {{1, 1}, {0, 0}, {1, 0}, {-1, 1}, {1, -1}};
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; tokens[k]; k++)   /* tokens[] ends with NULL: k<3 walked past it and printed "(null)" */ {
             for (int a = 0; askedsets[a]; a++) {
                 for (int u = 0; unksets[u]; u++) {
                     for (int v = 0; v < 5; v++) {

@@ -338,9 +338,34 @@ static int arr_contains(const json_t *arr, const json_t *needle)
  *      return held_by if isinstance(held_by, dict) else UNOWNED
  * =========================================================================== */
 
+/* The Python type name for a json_t, for AttributeError messages. A NULL json_t* is Python None. */
+static const char *upr_type_name(const json_t *v)
+{
+    if (!v) return "NoneType";
+    switch (v->type) {
+    case JSON_BOOL:   return "bool";
+    case JSON_NUMBER: return "int";
+    case JSON_STRING: return "str";
+    case JSON_ARRAY:  return "list";
+    case JSON_OBJECT: return "dict";
+    default:          return "object";
+    }
+}
+
 /* PoP: upr_holder @ hermes_cli/update_pause_record.py:_holder */
 json_t *upr_holder(const char *src, const json_t *body)
 {
+    /* Python is `body.get("owner")`/`body.get("claimer")`, so a None (or any non-dict) body RAISES AttributeError
+     * instead of falling back to UNOWNED. The fallback answered a value where Python raises, and the oracle could only
+     * call that a mismatch. Signal the raise; the harness carries it and the oracle compares the type. */
+    if (!body || body->type != JSON_OBJECT) {
+        json_t *spec = json_object();
+        json_set(spec, "__raise__", json_string("AttributeError"));
+        char msg[128];
+        snprintf(msg, sizeof msg, "'%s' object has no attribute 'get'", upr_type_name(body));
+        json_set(spec, "message", json_string(msg));
+        return spec;
+    }
     json_t *held = NULL;
     if (body && body->type == JSON_OBJECT) {
         int is_record = 0;

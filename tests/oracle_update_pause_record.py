@@ -122,7 +122,15 @@ def main() -> int:
             else:
                 continue
         except Exception as exc:                       # noqa: BLE001
-            print(f"MISMATCH {c.get('case')} ({fn}): python raised {exc!r}")
+            # A raise is a RESULT and must be comparable. Treating every Python exception as a mismatch made three
+            # `holder(src, None)` cases permanently red with no way for the port to be right: the C side cannot "not
+            # answer", so the harness carries the raise instead. {"__raise__": "<TypeName>"} on the C side matches a
+            # Python raise of that type; anything else is still a mismatch.
+            declared = c.get("out")
+            kind = declared.get("__raise__") if isinstance(declared, dict) else None
+            if isinstance(kind, str) and kind == type(exc).__name__:
+                continue
+            print(f"MISMATCH {c.get('case')} ({fn}): python raised {exc!r} but C said {str(declared)[:160]}")
             mism += 1
             continue
         raw = c["out"]

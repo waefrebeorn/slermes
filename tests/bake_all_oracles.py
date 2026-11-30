@@ -458,6 +458,21 @@ def main() -> int:
             build_failed += 1
             failures.append((n, f"harness produced nothing (rc={out.returncode})"))
             continue
+        # A fixture is never written with lines nobody can parse. The count check alone let update_pause_record through:
+        # 279 lines in, 279 lines out, and 61 of them invalid -- the harness printed "(null)" for a NULL body and
+        # "null0" for a failed parse. Line count equality is not validity.
+        _out_bad = 0
+        for _l in out.stdout.decode("utf-8", "replace").split("\n"):
+            if not _l.strip():
+                continue
+            try:
+                json.loads(_l)
+            except Exception:
+                _out_bad += 1
+        if _out_bad and write:
+            build_failed += 1
+            failures.append((n, f"harness emitted {_out_bad} unparseable line(s); refusing to write the fixture"))
+            continue
         if cases.count(b"\n") != out.stdout.count(b"\n"):
             # A count change is usually a genuine case-table change and must fail. But it can also be the ONE case where
             # the fixture is the broken side: a harness that wrote raw control characters inside JSON strings split a

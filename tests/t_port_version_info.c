@@ -87,8 +87,10 @@ int main(void)
             int ok = 0;
             long v = version_parse_nonnegative(vals[i], &ok);
             char out[64];
-            snprintf(out, sizeof(out), "%s%ld",
-                     ok ? "" : "null", ok ? v : 0L);
+            /* "%s%ld" printed "null" followed by the placeholder 0 -> "null0", which is not JSON: 7 of 31 lines were
+             * unparseable and silently skipped. A null is a null, not a null with a zero glued to it. */
+            if (ok) snprintf(out, sizeof(out), "%ld", v);
+            else snprintf(out, sizeof(out), "%s", "null");
             /* rewrite the emitter: number or null, not a string */
             printf("{\"case\":%d,\"fn\":\"parse_nonnegative\",\"in\":%s,"
                    "\"out\":%s}\n",

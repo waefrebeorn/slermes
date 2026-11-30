@@ -12,15 +12,15 @@
 {"case":12,"fn":"derived","in":{"base":"0.20.5","distance":1,"dirty":0,"short_commit":null},"out":{"str":"0.20.5+1"}}
 {"case":14,"fn":"parse_nonnegative","in":{"value":"5"},"out":5}
 {"case":15,"fn":"parse_nonnegative","in":{"value":"0"},"out":0}
-{"case":16,"fn":"parse_nonnegative","in":{"value":"-1"},"out":null0}
-{"case":17,"fn":"parse_nonnegative","in":{"value":""},"out":null0}
+{"case":16,"fn":"parse_nonnegative","in":{"value":"-1"},"out":null}
+{"case":17,"fn":"parse_nonnegative","in":{"value":""},"out":null}
 {"case":18,"fn":"parse_nonnegative","in":{"value":"  42  "},"out":42}
-{"case":19,"fn":"parse_nonnegative","in":{"value":"abc"},"out":null0}
-{"case":20,"fn":"parse_nonnegative","in":{"value":"1.5"},"out":null0}
+{"case":19,"fn":"parse_nonnegative","in":{"value":"abc"},"out":null}
+{"case":20,"fn":"parse_nonnegative","in":{"value":"1.5"},"out":null}
 {"case":21,"fn":"parse_nonnegative","in":{"value":"+7"},"out":7}
-{"case":22,"fn":"parse_nonnegative","in":{"value":null},"out":null0}
-{"case":23,"fn":"parse_nonnegative","in":{"value":"0x10"},"out":null0}
-{"case":24,"fn":"parse_nonnegative","in":{"value":"  "},"out":null0}
+{"case":22,"fn":"parse_nonnegative","in":{"value":null},"out":null}
+{"case":23,"fn":"parse_nonnegative","in":{"value":"0x10"},"out":null}
+{"case":24,"fn":"parse_nonnegative","in":{"value":"  "},"out":null}
 {"case":25,"fn":"parse_nonnegative","in":{"value":"007"},"out":7}
 {"case":27,"fn":"display","in":{"base":"1.2.3","derived":"1.2.3+5.gabc1234","distance":5,"has_distance":1},"out":{"str":"1.2.3+5"}}
 {"case":28,"fn":"display","in":{"base":"unknown","derived":"git.abc1234","distance":0,"has_distance":0},"out":{"str":"git.abc1234"}}

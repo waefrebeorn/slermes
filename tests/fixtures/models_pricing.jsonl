@@ -6,7 +6,7 @@
 {"case":5,"fn":"price_float","raw":" 2.5 ","positive":1,"out":2.5}
 {"case":6,"fn":"price_float","raw":"1e3","positive":1,"out":1000}
 {"case":7,"fn":"price_float","raw":"nan","positive":0,"out":null}
-{"case":8,"fn":"price_float","raw":"inf","positive":1,"out":inf}
+{"case":8,"fn":"price_float","raw":"inf","positive":1,"out":Infinity}
 {"case":9,"fn":"price_float","raw":"0.0","positive":1,"out":null}
 {"case":10,"fn":"price_float","raw":"0.0001","positive":0,"out":0.0001}
 {"case":11,"fn":"price_float","raw":"-0.5","positive":0,"out":null}
