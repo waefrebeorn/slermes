@@ -23,6 +23,10 @@ TESTS = os.path.join(REPO, "tests")
 FIXTURES = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
 ANSWER_KEYS = ("out", "ret", "result", "answer")
+# Fields a harness is EXPECTED to change before echoing: they are state the call mutates and reports, not the question.
+# plugin_revive legitimately rewrites `state` (that is what the ported function does), and comparing it reported 160+
+# rows of "MUTATED" that were the answer, not the question.
+MUTABLE_KEYS = ("state", "scaffolds", "args_after", "post")
 
 
 def asked(rec: dict) -> dict:
@@ -74,7 +78,7 @@ def main() -> int:
             echo = got.get("in") if isinstance(got.get("in"), dict) else {k: v for k, v in got.items() if k not in ANSWER_KEYS}
             # Only fields the harness actually echoes can be compared; the fixture often drives more fields than it echoes.
             for k, v in ask.items():
-                if k not in echo:
+                if k not in echo or k in MUTABLE_KEYS:
                     continue
                 if echo[k] != v:
                     findings.append((area, "MUTATED", f"row {i} {k}: asked {json.dumps(v)[:40]} got {json.dumps(echo[k])[:40]}"))

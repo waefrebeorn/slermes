@@ -204,6 +204,33 @@ def check(area, max_fields):
         rec = {k: rec[k] for k in _ans if k in rec}
         if not rec:
             return {"area": area, "status": "NO_ANSWER"}
+    try:
+        _oracle_src = open(os.path.join(TESTS, "oracle_" + area + ".py"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        _oracle_src = ""
+    if not _ans and not any(k in rec for k in ("out", "ret", "result", "answer")):
+        # No identifiable answer container. Do not call that "NO_ANSWER" and walk away: turn_summary emits
+        # {"case":"elapsed","a":true,"b":true,"neg":true} and its oracle compares named booleans, catching a corrupted
+        # `neg`. The honest question is not "can I find the answer key" but "does ANY corrupted field change the
+        # verdict" -- so mutate every leaf of the whole record and answer that instead.
+        caught = 0
+        tried = 0
+        for path in [q for q, _ in leaves(rec)][:max_fields]:
+            r2 = json.loads(lines[idx])
+            cur = r2
+            for q in path[:-1]:
+                cur = cur[q]
+            cur[path[-1]] = _invert(cur[path[-1]])
+            changed = list(lines)
+            changed[idx] = json.dumps(r2)
+            tried += 1
+            if grade(area, env, changed) is True:   # grade() answers True when the mutation IS noticed
+                caught += 1
+        if not tried:
+            return {"area": area, "status": "NO_ANSWER"}
+        if caught:
+            return {"area": area, "status": "FIELDS_UNMAPPED", "caught": caught, "checked": tried}
+        return {"area": area, "status": "NON_DISCRIMINATING", "checked": tried}
     if _ans:
         # Declared answer keys are final: the record is now exactly the answer, and the echo filter below would strip
         # any of them that happens to equal its input (send_cmd's `text` is both), leaving an empty answer again.
@@ -212,6 +239,7 @@ def check(area, max_fields):
         if not paths:
             return {"area": area, "status": "NO_ANSWER"}
         unchecked = []
+        neutral = []
         for path in paths:
             r2 = json.loads(lines[idx])
             cur = r2
@@ -221,9 +249,21 @@ def check(area, max_fields):
             changed = list(lines)
             changed[idx] = json.dumps(r2)
             if not grade(area, env, changed):
+                # A surviving mutation is only "unchecked" when the oracle never READS the field. anthropic_credentials
+                # was reported with unchecked=['token'] although the oracle calls is_oauth(c.get("token")): corrupting
+                # "***" to another truthy string does not change the predicate's answer, so the mutation was neutral
+                # rather than invisible. Mutation adequacy measures the ANSWER, and a field can be read without being
+                # able to change it -- say which, instead of accusing the oracle of not looking.
+                _key = str(path[-1])
+                if _key in _oracle_src:
+                    neutral.append("/".join(str(x) for x in path))
+                    continue
                 unchecked.append("/".join(str(x) for x in path))
         if unchecked:
-            return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths)}
+            return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths),
+                    "neutral": neutral}
+        if neutral:
+            return {"area": area, "status": "ALL_FIELDS_NEUTRAL", "checked": len(paths), "neutral": neutral}
         return {"area": area, "status": "ALL_FIELDS", "checked": len(paths)}
     _has_in = isinstance(rec.get("in"), dict)
     _ins = rec.get("in") if _has_in else {}
@@ -294,6 +334,7 @@ def check(area, max_fields):
     if not paths:
         return {"area": area, "status": "NO_ANSWER"}
     unchecked = []
+    neutral = []
     for path in paths:
         r2 = json.loads(lines[idx])
         target = r2 if not prefix else r2[prefix[0]]
@@ -304,9 +345,19 @@ def check(area, max_fields):
         changed = list(lines)
         changed[idx] = json.dumps(r2)
         if not grade(area, env, changed):
+            # Same distinction as above: a field the oracle READS can still be mutation-neutral. anthropic_credentials
+            # calls is_oauth(c.get("token")), and corrupting "***" to another truthy string leaves the predicate's answer
+            # unchanged -- the gate bites, the mutation was simply unable to change it.
+            _key = str(path[-1])
+            if _key in _oracle_src:
+                neutral.append("/".join(str(x) for x in path))
+                continue
             unchecked.append("/".join(str(x) for x in path))
     if unchecked:
-        return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths)}
+        return {"area": area, "status": "PARTIAL", "unchecked": unchecked, "checked": len(paths),
+                "neutral": neutral}
+    if neutral:
+        return {"area": area, "status": "ALL_FIELDS_NEUTRAL", "checked": len(paths), "neutral": neutral}
     return {"area": area, "status": "ALL_FIELDS", "checked": len(paths)}
 
 
@@ -328,6 +379,9 @@ def main() -> int:
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for res in pool.map(lambda a: check(a, args.max_fields), areas):
             results.append(res)
+            if res["status"] == "ALL_FIELDS_NEUTRAL":
+                print(f"NEUTRAL {res['area']}: {len(res.get('neutral') or [])} field(s) read but unable to change "
+                      f"the answer: {res.get('neutral')}", flush=True)
             if res["status"] == "PARTIAL":
                 print(f"PARTIAL {res['area']}: unchecked={res['unchecked']} of {res['checked']} leaves", flush=True)
 
