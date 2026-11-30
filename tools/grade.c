@@ -161,12 +161,17 @@ int main(int argc, char **argv) {
             printf("%s\t-\tHARNESS_FAIL\tcould not run\n", g_rows[i].name);
             continue;
         }
+        char errfile[PATHLEN];
+        snprintf(errfile, sizeof errfile, "%s/.testbin/grade_%s.err", root, g_rows[i].name);
         {
-            char wpy[PATHLEN], wor[PATHLEN], wout[PATHLEN];
+            char wpy[PATHLEN], wor[PATHLEN], wout[PATHLEN], werr[PATHLEN];
             to_win(py, wpy, sizeof wpy);
             to_win(oracle, wor, sizeof wor);
             to_win(harness_out, wout, sizeof wout);
-            snprintf(cmd, sizeof cmd, "\"\"%s\" \"%s\" < \"%s\" 2>NUL\"", wpy, wor, wout);
+            to_win(errfile, werr, sizeof werr);
+            /* stderr is kept: without it a no-verdict area is indistinguishable from a silent
+             * one, and 186 of them were exactly that. */
+            snprintf(cmd, sizeof cmd, "\"\"%s\" \"%s\" < \"%s\" 2>\"%s\"\"", wpy, wor, wout, werr);
         }
         run_to(cmd, verdict);   /* non-zero exit is the normal red case, the verdict line is what matters */
 
@@ -193,6 +198,19 @@ int main(int argc, char **argv) {
         first_raise(verdict, detail, sizeof detail);
         const char *cause = mism < 0 ? "SILENT" : (detail[0] ? "RAISE" : "DIFF");
         if (!detail[0]) snprintf(detail, sizeof detail, "%s", mism >= 0 ? "answer differs" : "");
+        if (mism < 0) {
+            /* First non-empty stderr line carries the real reason. */
+            FILE *e = fopen(errfile, "rb");
+            if (e) {
+                char el[LINELEN];
+                while (fgets(el, sizeof el, e)) {
+                    char *q = el;
+                    while (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\n') q++;
+                    if (*q) snprintf(detail, sizeof detail, "%.180s", q);   /* keep the LAST line: the exception */
+                }
+                fclose(e);
+            }
+        }
         printf("%s\t%ld\t%s\t%s\n", g_rows[i].name, mism, cause, detail);
         fflush(stdout);
     }
