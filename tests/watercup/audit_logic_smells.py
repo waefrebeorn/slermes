@@ -28,6 +28,15 @@ import re
 import subprocess
 import sys
 
+
+def _records(payload) -> list:
+    """Split on the record terminator ONLY. str.splitlines() also splits on U+2028, U+2029, \x0b, \x0c, \x1c-\x1e and
+    \x85, all legal unescaped inside a JSON string. A fixture case named "line-separator-2028" carries one on purpose;
+    splitlines() cuts it in half and the tool reports records that were never missing."""
+    text = payload.decode("utf-8", "replace") if isinstance(payload, (bytes, bytearray)) else payload
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 CPPCHECK = os.environ.get("CPPCHECK", r"C:\winlibs\mingw64\bin\cppcheck.exe")
@@ -73,7 +82,7 @@ def run(paths, jobs):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=1800)
         except subprocess.TimeoutExpired:
             continue
-        for line in (r.stdout + r.stderr).splitlines():
+        for line in _records(r.stdout + r.stderr):
             parts = line.split("\t")
             if len(parts) < 4:
                 continue

@@ -19,6 +19,15 @@ import os
 import subprocess
 import sys
 
+
+def _records(payload) -> list:
+    """Split on the record terminator ONLY. str.splitlines() also splits on U+2028, U+2029, \x0b, \x0c, \x1c-\x1e and
+    \x85, all legal unescaped inside a JSON string. A fixture case named "line-separator-2028" carries one on purpose;
+    splitlines() cuts it in half and the tool reports records that were never missing."""
+    text = payload.decode("utf-8", "replace") if isinstance(payload, (bytes, bytearray)) else payload
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
+
+
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TESTS = os.path.join(REPO, "tests")
 FIXTURES = os.path.join(TESTS, "fixtures")
@@ -43,7 +52,7 @@ def generated(script: str) -> int:
     except subprocess.TimeoutExpired:
         return -2
     n = 0
-    for line in run.stdout.decode("utf-8", "replace").splitlines():
+    for line in _records(run.stdout):
         line = line.strip()
         if not line.startswith("{"):
             continue

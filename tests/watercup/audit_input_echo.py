@@ -23,10 +23,29 @@ TESTS = os.path.join(REPO, "tests")
 FIXTURES = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
 ANSWER_KEYS = ("out", "ret", "result", "answer")
+
+
+def _records(payload: bytes) -> list[str]:
+    """Split on the record terminator ONLY. str.splitlines() also splits on U+2028, U+2029, \x0b, \x0c, \x1c-\x1e and
+    \x85 -- all of which are legal unescaped characters INSIDE a JSON string. w25_asyncdeleg_9f3438 has a case named
+    "line-separator-2028" that deliberately carries one, and splitlines() cut it in half, so the audit reported 17
+    records "missing" across six areas when the harness had emitted every one. A measuring device that cannot read its
+    own input is not measuring."""
+    text = payload.decode("utf-8", "replace")
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
 # Fields a harness is EXPECTED to change before echoing: they are state the call mutates and reports, not the question.
 # plugin_revive legitimately rewrites `state` (that is what the ported function does), and comparing it reported 160+
 # rows of "MUTATED" that were the answer, not the question.
 MUTABLE_KEYS = ("state", "scaffolds", "args_after", "post")
+# Names whose value is a clock reading. The harness echo and the fixture were recorded at different moments, so a
+# mismatch here says nothing about whether the question was rewritten.
+VOLATILE_NAME = __import__("re").compile(r"(expires|_at$|^at$|timestamp|_time$|_ms$|duration|elapsed|now)", __import__("re").I)
+
+# Three outcomes, not one. A key can differ because (a) the harness echoes its ANSWER under a name the fixture uses for
+# its input -- codex_event_content emits the extracted `delta` back under `event`, so comparing them compares an answer
+# to a question; (b) the value is a clock; or (c) the harness genuinely substituted a different input, which is the only
+# one that means "the oracle was asked something else".
+KIND_ORDER = {"MUTATED": 0, "VOLATILE": 1, "NAME_COLLISION": 2}
 
 
 def asked(rec: dict) -> dict:
@@ -47,7 +66,7 @@ def main() -> int:
             continue
         raw = open(fx, "rb").read()
         asked_rows = []
-        for line in raw.decode("utf-8", "replace").splitlines():
+        for line in _records(raw):
             line = line.strip()
             if not line:
                 continue
@@ -60,7 +79,7 @@ def main() -> int:
         except Exception:
             continue
         out_rows = []
-        for line in run.stdout.decode("utf-8", "replace").splitlines():
+        for line in _records(run.stdout):
             line = line.strip()
             if not line.startswith("{"):
                 continue
@@ -77,15 +96,28 @@ def main() -> int:
             # The echo is "in" when the harness nests it; otherwise the row itself carries the fields.
             echo = got.get("in") if isinstance(got.get("in"), dict) else {k: v for k, v in got.items() if k not in ANSWER_KEYS}
             # Only fields the harness actually echoes can be compared; the fixture often drives more fields than it echoes.
+            ans = json.dumps({k2: got.get(k2) for k2 in ("out", "ret", "result")}, sort_keys=True, default=str)
             for k, v in ask.items():
                 if k not in echo or k in MUTABLE_KEYS:
                     continue
-                if echo[k] != v:
-                    findings.append((area, "MUTATED", f"row {i} {k}: asked {json.dumps(v)[:40]} got {json.dumps(echo[k])[:40]}"))
-                    break
+                if echo[k] == v:
+                    continue
+                if json.dumps(v, default=str) in ans:
+                    kind = "NAME_COLLISION"
+                elif VOLATILE_NAME.search(k):
+                    kind = "VOLATILE"
+                else:
+                    kind = "MUTATED"
+                findings.append((area, kind, f"row {i} {k}: asked {json.dumps(v)[:40]} got {json.dumps(echo[k])[:40]}"))
+                break
+    findings.sort(key=lambda r: (KIND_ORDER.get(r[1], 9), r[0]))
     for area, kind, detail in findings:
         print(f"{kind:10s} {area:44s} {detail}")
+    from collections import Counter
+    c = Counter(k for _a, k, _d in findings)
     print(f"\n{len(findings)} finding(s) across {len(areas)} area(s) checked")
+    print(f"  MUTATED={c.get('MUTATED',0)} VOLATILE={c.get('VOLATILE',0)} "
+          f"NAME_COLLISION={c.get('NAME_COLLISION',0)} ROW_COUNT={c.get('ROW COUNT',0)}")
     return 0
 
 
