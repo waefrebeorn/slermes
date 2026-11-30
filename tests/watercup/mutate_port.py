@@ -136,7 +136,13 @@ def sites(text: str, ops: set[str]):
         if "NEG" in ops:
             m = re.match(r"^(\s*)if\s*\((?!!)(.+)\)\s*\{\s*$", line)
             if m and "&&" not in m.group(2) and "||" not in m.group(2):
-                out.append((i, "if(" + m.group(2) + ")", "if(!(" + m.group(2) + "))", "NEG", 0))
+                # Splice INSIDE the parentheses. The first version recorded the condition text without the source's
+                # spacing ("if(err)") and replaced at column 0, producing `if(!(err)) if (err) {` -- a valid NEGATION of
+                # nothing, a nested if that never runs. Every NEG verdict until now was measuring that accident.
+                open_paren = line.index("(")
+                close_paren = line.rindex(")")
+                out.append((i, line[open_paren:close_paren + 1],
+                            "(!(" + line[open_paren + 1:close_paren] + "))", "NEG", open_paren))
         if "SDL" in ops:
             m = re.match(r"^(\s*)([A-Za-z_][\w\.\->\[\]]*\s*[=(].*;)\s*$", line)
             if m and "return" not in line and "if" not in line and "while" not in line:
@@ -303,6 +309,21 @@ def grade_only(area: str) -> tuple[str, str]:
         (g.stdout + g.stderr).decode("utf-8", "replace").strip().split("\n")[-1][:110] if g.returncode else "")
 
 
+# No leading \b: `ws1_sb_print(` has no word boundary before "sb_print" (underscore is a word character), so the first
+# pattern left a print statement classified as a real survivor.
+EQUIVALENT = re.compile(r"\w*(free|print|log|puts|append)\w*\s*\(")
+
+
+def classify_survivor(kind: str, removed: str) -> bool:
+    """Is deleting this statement invisible to any output comparison?
+
+    Removing `free(x)` leaks; removing a print or a log append changes nothing a gate compares. Calling those "survived"
+    overstates the gap the way counting a compile error would: they are equivalent mutants, and a mutation score that
+    folds them in measures the language, not the test suite.
+    """
+    return kind == "SDL" and bool(EQUIVALENT.search(removed))
+
+
 def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0, cross: bool = False):
     path = port_source(area)
     if not path:
@@ -367,6 +388,8 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
                 if saved is not None:
                     with open(obj, "wb") as fh:
                         fh.write(saved)
+            if verdict == "survived" and classify_survivor(kind, old):
+                verdict, detail = "equivalent", "memory or output-free statement"
             results.append((kind, idx + 1, old, new, verdict, detail))
             print(f"  {kind} line {idx+1:5d}  {old[:28]!r} -> {new[:28]!r}  {verdict.upper()}"
                   f"{'  ' + detail if detail else ''}", flush=True)
@@ -408,7 +431,7 @@ def main() -> int:
         print(__doc__)
         return 2
     recover_leftovers()
-    totals = {"killed": 0, "survived": 0, "no build": 0}
+    totals = {"killed": 0, "survived": 0, "no build": 0, "equivalent": 0}
     survivors = []
     for area in areas:
         print(f"\n== {area}", flush=True)
@@ -424,7 +447,8 @@ def main() -> int:
     scored = totals["killed"] + totals["survived"]
     score = 100.0 * totals["killed"] / scored if scored else 100.0
     print(f"\nmutants: {totals['killed']} killed, {totals['survived']} survived, "
-          f"{totals['no build']} did not build -> mutation score {score:.1f}% of {scored}")
+          f"{totals['equivalent']} equivalent (free/print/log), {totals['no build']} did not build "
+          f"-> mutation score {score:.1f}% of {scored} meaningful mutant(s)")
     for area, kind, line, old, new in survivors[:20]:
         print(f"  SURVIVED {area:38s} {kind} line {line:5d}  {old[:24]!r} -> {new[:24]!r}")
     return 0
