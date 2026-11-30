@@ -9,11 +9,11 @@
 {"func":"path","out":true,"case":"exists","value":"thing","exists":true,"sep":"\\"}
 {"func":"root","out":"\\home\\user\\cache\\wakewords","case":"posix","home":"/home/user"}
 {"func":"root","out":"C:\\Users\\u\\cache\\wakewords","case":"windows","home":"C:/Users/u"}
-{"func":"openwake","out":{"results":[false,true],"streak":0},"case":"two_frames","scores":[[0.9],[0.9]],"threshold":0.6,"needed":2,"streak":0}
-{"func":"openwake","out":{"results":[false,false,false,true],"streak":0},"case":"intermittent","scores":[[0.9],[0.1],[0.9],[0.9]],"threshold":0.6,"needed":2,"streak":0}
-{"func":"openwake","out":{"results":[false,false],"streak":0},"case":"below","scores":[[0.2],[0.3]],"threshold":0.6,"needed":1,"streak":0}
-{"func":"openwake","out":{"results":[true,true],"streak":0},"case":"multi_scores","scores":[[0.1,0.9],[0.9,0.1]],"threshold":0.6,"needed":1,"streak":0}
-{"func":"openwake","out":{"results":[true],"streak":0},"case":"initial_streak","scores":[[0.9]],"threshold":0.6,"needed":2,"streak":1}
+{"func":"openwake","out":{"results":[false,true],"streak":0},"case":"two_frames","scores":[[0.90000000000000002],[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":0}
+{"func":"openwake","out":{"results":[false,false,false,true],"streak":0},"case":"intermittent","scores":[[0.90000000000000002],[0.10000000000000001],[0.90000000000000002],[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":0}
+{"func":"openwake","out":{"results":[false,false],"streak":0},"case":"below","scores":[[0.20000000000000001],[0.29999999999999999]],"threshold":0.59999999999999998,"needed":1,"streak":0}
+{"func":"openwake","out":{"results":[true,true],"streak":0},"case":"multi_scores","scores":[[0.10000000000000001,0.90000000000000002],[0.90000000000000002,0.10000000000000001]],"threshold":0.59999999999999998,"needed":1,"streak":0}
+{"func":"openwake","out":{"results":[true],"streak":0},"case":"initial_streak","scores":[[0.90000000000000002]],"threshold":0.59999999999999998,"needed":2,"streak":1}
 {"func":"sherpa","out":{"results":[true,false],"last_match":["hello there","default"]},"case":"one_fire","results":[["HELLO_THERE"],[]],"map":{"HELLO_THERE":"default"}}
 {"func":"sherpa","out":{"results":[true],"last_match":["unknown word",""]},"case":"unknown","results":[["UNKNOWN_WORD"]],"map":{}}
 {"func":"sherpa","out":{"results":[true],"last_match":["c d","p2"]},"case":"multi_results","results":[["A_B","C_D"]],"map":{"A_B":"p1","C_D":"p2"}}

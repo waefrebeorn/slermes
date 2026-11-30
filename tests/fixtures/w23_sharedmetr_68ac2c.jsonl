@@ -24,10 +24,10 @@
 {"func":"wait_bucket","out":"lt_1s","case":"zero","seconds":0}
 {"func":"wait_bucket","out":"lt_1s","case":"sub-second","seconds":0.999}
 {"func":"wait_bucket","out":"1s_to_5s","case":"one","seconds":1}
-{"func":"wait_bucket","out":"1s_to_5s","case":"just-under-five","seconds":4.999}
+{"func":"wait_bucket","out":"1s_to_5s","case":"just-under-five","seconds":4.9989999999999997}
 {"func":"wait_bucket","out":"5s_to_30s","case":"five","seconds":5}
 {"func":"wait_bucket","out":"30s_to_120s","case":"thirty","seconds":30}
-{"func":"wait_bucket","out":"30s_to_120s","case":"just-under-120","seconds":119.9}
+{"func":"wait_bucket","out":"30s_to_120s","case":"just-under-120","seconds":119.90000000000001}
 {"func":"wait_bucket","out":"gte_120s","case":"120","seconds":120}
 {"func":"wait_bucket","out":"none","case":"bool-true","seconds":true}
 {"func":"wait_bucket","out":"none","case":"negative","seconds":-0.5}
@@ -36,7 +36,7 @@
 {"func":"wait_bucket","out":"none","case":"missing"}
 {"func":"fields","out":{"event":"used","failure_class":"exception","origin":"turn_end","reason":"head_moved","wait_bucket":"1s_to_5s"},"case":"full","event":"used","origin":"turn-end","reason":"Head-Moved","failure_class":"exception:ValueError","wait_seconds":4}
 {"func":"fields","out":{"event":"pass_started","failure_class":"none","origin":"none","reason":"none","wait_bucket":"none"},"case":"all-defaults","event":"pass_started"}
-{"func":"fields","out":{"event":"used","failure_class":"none","origin":"tool_batch","reason":"fresh_required","wait_bucket":"lt_1s"},"case":"event-uppercase","event":"USED","origin":"TOOL_BATCH","reason":"fresh-required","failure_class":null,"wait_seconds":0.2}
+{"func":"fields","out":{"event":"used","failure_class":"none","origin":"tool_batch","reason":"fresh_required","wait_bucket":"lt_1s"},"case":"event-uppercase","event":"USED","origin":"TOOL_BATCH","reason":"fresh-required","failure_class":null,"wait_seconds":0.20000000000000001}
 {"func":"fields","out":null,"case":"unknown-event","event":"not_an_event","origin":"turn_end","reason":"none","failure_class":"none","wait_seconds":1}
 {"func":"fields","out":null,"case":"null-event","event":null}
 {"func":"fields","out":null,"case":"dashed-event","event":"-pass_started"}

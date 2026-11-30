@@ -39,12 +39,12 @@
 {"func":"_pet_cfg","in":{"io":{"load_config":{"__raise__":"SystemExit","message":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","message":"bye"},"trace":[{"ev":"load_config","args":{},"ret":{"__raise__":"SystemExit","message":"bye"}}],"state":{"cancel":[]}}}
 {"func":"_pet_cfg","in":{"io":{"load_config":null}},"out":{"ret":{},"trace":[{"ev":"load_config","args":{},"ret":null}],"state":{"cancel":[]}}}
 {"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":0.5}}},"out":{"ret":0.5,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":0.5}}],"state":{"cancel":[]}}}
-{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{}}},"out":{"ret":0.33,"trace":[{"ev":"pet_cfg","args":{},"ret":{}}],"state":{"cancel":[]}}}
-{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":0}}},"out":{"ret":0.33,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":0}}],"state":{"cancel":[]}}}
-{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"__raise__":"RuntimeError","message":"cfg"}}},"out":{"ret":0.33,"trace":[{"ev":"pet_cfg","args":{},"ret":{"__raise__":"RuntimeError","message":"cfg"}}],"state":{"cancel":[]}}}
+{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{}}},"out":{"ret":0.33000000000000002,"trace":[{"ev":"pet_cfg","args":{},"ret":{}}],"state":{"cancel":[]}}}
+{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":0}}},"out":{"ret":0.33000000000000002,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":0}}],"state":{"cancel":[]}}}
+{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"__raise__":"RuntimeError","message":"cfg"}}},"out":{"ret":0.33000000000000002,"trace":[{"ev":"pet_cfg","args":{},"ret":{"__raise__":"RuntimeError","message":"cfg"}}],"state":{"cancel":[]}}}
 {"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"__raise__":"SystemExit","message":"bye"}}},"out":{"ret":{"__raise__":"SystemExit","message":"bye"},"trace":[{"ev":"pet_cfg","args":{},"ret":{"__raise__":"SystemExit","message":"bye"}}],"state":{"cancel":[]}}}
 {"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":"0.75"}}},"out":{"ret":0.75,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":"0.75"}}],"state":{"cancel":[]}}}
-{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":"bad"}}},"out":{"ret":0.33,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":"bad"}}],"state":{"cancel":[]}}}
+{"func":"_pet_config_scale","in":{"io":{"pet_cfg":{"scale":"bad"}}},"out":{"ret":0.33000000000000002,"trace":[{"ev":"pet_cfg","args":{},"ret":{"scale":"bad"}}],"state":{"cancel":[]}}}
 {"func":"_pet_cancel_arm","in":{"token":"a","state":{"cancel":["a","b"]}},"out":{"ret":null,"trace":[],"state":{"cancel":["b"]}}}
 {"func":"_pet_cancel_arm","in":{"token":"x","state":{"cancel":[]}},"out":{"ret":null,"trace":[],"state":{"cancel":[]}}}
 {"func":"_pet_cancel_arm","in":{"token":"z","state":{"cancel":["a"]}},"out":{"ret":null,"trace":[],"state":{"cancel":["a"]}}}

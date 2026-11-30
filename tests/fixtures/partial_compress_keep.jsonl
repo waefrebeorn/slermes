@@ -1,11 +1,11 @@
-{"case":"valid","token":"5","ret":5,"in":{"token":"5"}}
-{"case":"zero","token":"0","ret":1,"in":{"token":"0"}}
-{"case":"over_max","token":"200","ret":100,"in":{"token":"200"}}
-{"case":"nonint","token":"abc","ret":2,"in":{"token":"abc"}}
-{"case":"whitespace","token":"  3  ","ret":3,"in":{"token":"  3  "}}
-{"case":"empty","token":"","ret":2,"in":{"token":""}}
-{"case":"null","token":null,"ret":2,"in":{"token":null}}
-{"case":"neg","token":"-4","ret":1,"in":{"token":"-4"}}
-{"case":"boundary_low","token":"1","ret":1,"in":{"token":"1"}}
-{"case":"boundary_high","token":"100","ret":100,"in":{"token":"100"}}
-{"case":"over_by_one","token":"101","ret":100,"in":{"token":"101"}}
+{"case":"valid","token":"5","ret":5}
+{"case":"zero","token":"0","ret":1}
+{"case":"over_max","token":"200","ret":100}
+{"case":"nonint","token":"abc","ret":2}
+{"case":"whitespace","token":"  3  ","ret":3}
+{"case":"empty","token":"","ret":2}
+{"case":"null","token":null,"ret":2}
+{"case":"neg","token":"-4","ret":1}
+{"case":"boundary_low","token":"1","ret":1}
+{"case":"boundary_high","token":"100","ret":100}
+{"case":"over_by_one","token":"101","ret":100}

@@ -7,7 +7,7 @@
 {"func":"wait_ready","out":true,"case":"second","timeout":0.75,"script":[{"session":1,"ready":1},{"session":0},{"session":2,"ready":1}]}
 {"func":"wait_ready","out":false,"case":"never","timeout":0.75,"script":[{"session":1},{"session":0},{"session":0}]}
 {"func":"wait_ready","out":true,"case":"zero_timeout","timeout":0,"script":[{"session":2,"ready":1}]}
-{"func":"wait_ready","out":true,"case":"no_ready_attr","timeout":0.1,"script":[{"session":2,"ready_present":0}]}
+{"func":"wait_ready","out":true,"case":"no_ready_attr","timeout":0.10000000000000001,"script":[{"session":2,"ready_present":0}]}
 {"func":"wait_ready","out":true,"case":"not_ready_then_ready","timeout":0.75,"script":[{"session":2,"ready":0},{"session":2,"ready":1},{"session":0}]}
 {"func":"wait_ready","out":true,"case":"ready_raises","timeout":0.75,"script":[{"session":2,"ready_raises":1}]}
 {"func":"wait_ready","out":false,"case":"four_iters","timeout":1,"script":[{"session":0},{"session":0},{"session":0},{"session":0}]}

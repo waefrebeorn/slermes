@@ -104,15 +104,15 @@
 {"func":"version_token","in":{"version":[]},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"int":1700000000000000000}]},"out":{"ret":1700000000,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"int":0}]},"out":{"ret":0,"trace":[],"state":{}}}
-{"func":"version_token","in":{"version":[{"bool":true}]},"out":{"ret":1e-09,"trace":[],"state":{}}}
+{"func":"version_token","in":{"version":[{"bool":true}]},"out":{"ret":1.0000000000000001e-09,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"str":"abc"}]},"out":{"ret":182690304,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"float":1.5},{"str":"x"}]},"out":{"ret":3727846269,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"tuple":[{"int":1},{"str":"a"}]}]},"out":{"ret":2625467415,"trace":[],"state":{}}}
-{"func":"version_token","in":{"version":[{"int":5},{"int":6}]},"out":{"ret":5e-09,"trace":[],"state":{}}}
+{"func":"version_token","in":{"version":[{"int":5},{"int":6}]},"out":{"ret":5.0000000000000001e-09,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"null":true}]},"out":{"ret":2707970364,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"str":"a'b"},{"str":"c\"d"}]},"out":{"ret":3777789210,"trace":[],"state":{}}}
-{"func":"version_token","in":{"version":[{"float":0.1}]},"out":{"ret":3856349718,"trace":[],"state":{}}}
-{"func":"version_token","in":{"version":[{"str":"é"},{"str":"\n"}]},"out":{"ret":3318137492,"trace":[],"state":{}}}
+{"func":"version_token","in":{"version":[{"float":0.10000000000000001}]},"out":{"ret":3856349718,"trace":[],"state":{}}}
+{"func":"version_token","in":{"version":[{"str":"é"},{"str":" "}]},"out":{"ret":1157410258,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"float":10000000000000000},{"float":0.0001}]},"out":{"ret":2848509112,"trace":[],"state":{}}}
 {"func":"version_token","in":{"version":[{"bool":false}]},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"backend_for","in":{"kind":"file"},"out":{"ret":{"backend":{"name":"file"}},"trace":[],"state":{}}}
@@ -190,4 +190,3 @@
 {"func":"write_config_keys","in":{"config_path":"h/config.yaml","updates":{"k":{"nested":true}},"state":{"_BOOTSTRAPPED":true},"io":{"os_environ_get":{"ret":"file"},"refuse_redacted_sets":{"ret":null},"backend_write_changes":{"ret":null}}},"out":{"ret":null,"trace":[{"name":"refuse_redacted_sets","args":{"config_path":"h/config.yaml","sets":{"k":{"nested":true}}}},{"name":"os_environ_get","args":{"key":"HERMES_CONFIG_BACKEND","default":""}},{"name":"backend_write_changes","args":{"home":"h","changes":{"document":null,"set":{"k":{"nested":true}},"unset":[],"extra_content_on_create":null}}}],"state":{"_BOOTSTRAPPED":true}}}
 {"func":"write_config_keys","in":{"config_path":"h/config.yaml","updates":{"a":1},"state":{"_BOOTSTRAPPED":true},"io":{"os_environ_get":{"ret":"remote"},"sys_modules_get":{"ret":{"get_backend":"fn"}},"get_backend_call":{"ret":{"name":"remote"}},"refuse_redacted_sets":{"ret":null},"backend_write_changes":{"ret":null}}},"out":{"ret":null,"trace":[{"name":"refuse_redacted_sets","args":{"config_path":"h/config.yaml","sets":{"a":1}}},{"name":"os_environ_get","args":{"key":"HERMES_CONFIG_BACKEND","default":""}},{"name":"sys_modules_get","args":{"name":"plugins.config_backends.remote"}},{"name":"get_backend_call","args":{"name":"plugins.config_backends.remote"}},{"name":"backend_write_changes","args":{"home":"h","changes":{"document":null,"set":{"a":1},"unset":[],"extra_content_on_create":null}}}],"state":{"_BOOTSTRAPPED":true}}}
 {"func":"write_config_keys","in":{"config_path":"h/config.yaml","updates":{"z":0,"y":false,"x":""},"state":{"_BOOTSTRAPPED":true},"io":{"os_environ_get":{"ret":"file"},"refuse_redacted_sets":{"ret":null},"backend_write_changes":{"ret":null}}},"out":{"ret":null,"trace":[{"name":"refuse_redacted_sets","args":{"config_path":"h/config.yaml","sets":{"z":0,"y":false,"x":""}}},{"name":"os_environ_get","args":{"key":"HERMES_CONFIG_BACKEND","default":""}},{"name":"backend_write_changes","args":{"home":"h","changes":{"document":null,"set":{"z":0,"y":false,"x":""},"unset":[],"extra_content_on_create":null}}}],"state":{"_BOOTSTRAPPED":true}}}
-{"func":"record_migration","in":{"home":"h","feature":"yuanbao3.14C:\\","io":{"config_exists":{"ret":true},"read_user_config_raw":{"ret":{"agent":{"disabled_toolsets":["hermes-yuanbao"]},"platform_toolsets":{"gui":["other"]}}},"plugin_present":{"ret":false},"parse_platform_toolsets_value":{"ret":["other"]},"parse_config_string_list":{"ret":["hermes-yuanbao"]},"atomic_config_write":{"ret":null}}},"out":{"ret":{"__raise__":{"type":"StopIteration","message":""}},"trace":[],"state":{}}}

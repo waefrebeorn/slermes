@@ -28,7 +28,7 @@
 {"func":"click","out":{"ok":false,"action":"bring_to_front","message":"focus failed","meta":{}},"pid":10,"window_id":5,"element":3,"bring_to_front":true,"delivery_mode":"foreground","supports_delivery_mode":true,"has_btf_tool":true,"btf_ok":false}
 {"func":"click","out":{"ok":false,"action":"click","message":"action failed","meta":{},"sent":{"pid":10,"button":"left","element_index":3,"window_id":5}},"pid":10,"window_id":5,"element":3,"action_ok":false}
 {"func":"drag","out":{"ok":true,"action":"drag","message":"","meta":{},"sent":{"pid":10,"from_element":1,"to_element":2,"window_id":5}},"pid":10,"window_id":5,"from_element":1,"to_element":2}
-{"func":"drag","out":{"ok":true,"action":"drag","message":"","meta":{},"sent":{"pid":10,"from_x":1,"from_y":2,"to_x":30,"to_y":40,"window_id":5}},"pid":10,"window_id":5,"from_xy":[1.7,2],"to_xy":[30,40.9]}
+{"func":"drag","out":{"ok":true,"action":"drag","message":"","meta":{},"sent":{"pid":10,"from_x":1,"from_y":2,"to_x":30,"to_y":40,"window_id":5}},"pid":10,"window_id":5,"from_xy":[1.7,2],"to_xy":[30,40.899999999999999]}
 {"func":"drag","out":{"ok":false,"action":"drag","message":"drag requires from_element/to_element or from_coordinate/to_coordinate.","meta":{}},"pid":10,"window_id":5,"from_element":1}
 {"func":"scroll","out":{"ok":true,"action":"scroll","message":"","meta":{},"sent":{"pid":10,"direction":"down","amount":50}},"pid":10,"window_id":5,"direction":"down","amount":99}
 {"func":"scroll","out":{"ok":true,"action":"scroll","message":"","meta":{},"sent":{"pid":10,"direction":"up","amount":1,"x":5,"y":6,"window_id":5}},"pid":10,"window_id":5,"direction":"up","amount":0,"x":5,"y":6,"supports_scroll_coords":true}

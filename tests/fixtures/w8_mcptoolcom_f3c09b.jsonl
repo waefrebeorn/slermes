@@ -3,10 +3,10 @@
 {"func":"env_ref_name","out":"plain name","ref":"plain name"}
 {"func":"safe_numeric","out":3,"value":"3","default":7,"coerce":"int","minimum":1}
 {"func":"safe_numeric","out":7,"value":"2.9","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":2,"value":2.9,"default":7,"coerce":"int","minimum":1}
+{"func":"safe_numeric","out":2,"value":2.8999999999999999,"default":7,"coerce":"int","minimum":1}
 {"func":"safe_numeric","out":7,"value":"x","default":7,"coerce":"int","minimum":1}
 {"func":"safe_numeric","out":1,"value":"0","default":7,"coerce":"int","minimum":1}
-{"func":"safe_numeric","out":3.7,"value":"3.7","default":1,"coerce":"float","minimum":0.5}
+{"func":"safe_numeric","out":3.7000000000000002,"value":"3.7","default":1,"coerce":"float","minimum":0.5}
 {"func":"parse_boolish","out":false,"value":" off ","default":true}
 {"func":"parse_boolish","out":true,"value":2,"default":true}
 {"func":"parse_boolish","out":true,"value":"maybe","default":true}

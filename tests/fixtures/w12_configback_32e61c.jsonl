@@ -1,8 +1,8 @@
 {"func":"version","out":0,"case":1,"version":[]}
-{"func":"version","out":1e-09,"case":2,"version":[1]}
+{"func":"version","out":1.0000000000000001e-09,"case":2,"version":[1]}
 {"func":"version","out":0.123456789,"case":3,"version":[123456789]}
 {"func":"version","out":1700000000,"case":4,"version":[1700000000000000000]}
-{"func":"version","out":1e-09,"case":5,"version":[true]}
+{"func":"version","out":1.0000000000000001e-09,"case":5,"version":[true]}
 {"func":"version","out":0,"case":6,"version":[false]}
 {"func":"version","out":182690304,"case":7,"version":["abc"]}
 {"func":"version","out":3924815976,"case":8,"version":["remote"]}

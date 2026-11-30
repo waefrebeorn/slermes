@@ -4,6 +4,8 @@
  * Real C implementations for skills sync functions.
  */
 
+/* shlex.quote port (gated 20/20). */
+#include "noc_w5_hermesconst_b6148b.h"
 #include "port_skills_sync.h"
 #include "skills_sync_fs.h"
 #include "hermes_logger.h"
@@ -835,7 +837,13 @@ json_t *restore_official_optional_skill(const char *name, bool restore)
             mkdir(dest, 0755);
             /* Simple recursive copy - in production would use proper copytree */
             char cmd[8192];
-            snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", src, dest);
+            /* both paths are skill directory names, which may contain spaces; unquoted, a single
+             * folder named "a b" became two cp arguments. Quoted prefix keeps the "/." suffix. */
+            {
+                char *qsrc = hcsstuck_shlex_quote(src), *qdest = hcsstuck_shlex_quote(dest);
+                snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", qsrc ? qsrc : "", qdest ? qdest : "");
+                free(qsrc); free(qdest);
+            }
             system(cmd);
 
             json_array_append(restored_arr, json_string(folder_name));

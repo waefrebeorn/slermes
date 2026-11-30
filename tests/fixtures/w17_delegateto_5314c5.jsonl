@@ -1,9 +1,9 @@
 {"func":"num","out":5,"value":5,"default":0}
-{"func":"num","out":2,"value":2.9,"default":0}
+{"func":"num","out":2,"value":2.8999999999999999,"default":0}
 {"func":"num","out":0,"value":null,"default":0}
 {"func":"num","out":7,"value":"x","default":7}
 {"func":"num","out":1,"value":true,"default":0}
-{"func":"num","out":-3,"value":-3.7,"default":0}
+{"func":"num","out":-3,"value":-3.7000000000000002,"default":0}
 {"func":"str_or_none","out":"hi","value":"hi"}
 {"func":"str_or_none","out":null,"value":5}
 {"func":"str_or_none","out":null,"value":null}
@@ -11,8 +11,8 @@
 {"func":"is_image_url","out":true,"ref":"https://x/y.png"}
 {"func":"is_image_url","out":true,"ref":"data:image/png;base64,AA"}
 {"func":"is_image_url","out":false,"ref":"file:///x.png"}
-{"func":"budget_warning_text","out":"[delegation budget warning] No progress signal for 123s of your 301s inactivity window. Finish the current step and return your summary now — the work is discarded if the window elapses.","idle":123.4,"timeout":300.6}
-{"func":"budget_warning_text","out":"[delegation budget warning] No progress signal for 0s of your 3s inactivity window. Finish the current step and return your summary now — the work is discarded if the window elapses.","idle":0.4,"timeout":2.6}
+{"func":"budget_warning_text","out":"[delegation budget warning] No progress signal for 123s of your 301s inactivity window. Finish the current step and return your summary now — the work is discarded if the window elapses.","idle":123.40000000000001,"timeout":300.60000000000002}
+{"func":"budget_warning_text","out":"[delegation budget warning] No progress signal for 0s of your 3s inactivity window. Finish the current step and return your summary now — the work is discarded if the window elapses.","idle":0.40000000000000002,"timeout":2.6000000000000001}
 {"func":"budget_warning_text","out":"[delegation budget warning] No progress signal for 45s of your 60s inactivity window. Finish the current step and return your summary now — the work is discarded if the window elapses.","idle":45,"timeout":60}
 {"func":"fabricated_entry","out":{"task_index":2,"status":"timeout","summary":null,"error":"oops","api_calls":0,"duration_seconds":1.5,"_child_role":null},"idx":2,"status":"timeout","error":"oops","child":{},"duration":1.5}
 {"func":"fabricated_entry","out":{"task_index":0,"status":"failed","summary":null,"error":"rate_limit","api_calls":0,"duration_seconds":0,"_child_role":"researcher"},"idx":0,"status":"failed","error":"rate_limit","child":{"_delegate_role":"researcher"},"duration":0}
@@ -25,4 +25,4 @@
 {"func":"tier_in_effect","out":"flex","child":{"request_overrides":{"extra_body":{"service_tier":"flex"}}}}
 {"func":"tier_in_effect","out":"priority","child":{"request_overrides":{"extra_body":{"speed":"fast"}}}}
 {"func":"tier_in_effect","out":null,"child":{}}
-{"func":"constants","out":{"_HEARTBEAT_INTERVAL":30,"_HEARTBEAT_STALE_CYCLES_IDLE":15,"_HEARTBEAT_STALE_CYCLES_IN_TOOL":40,"_STALE_RESULT_GRACE_SECONDS":2,"_LIVENESS_POLL_SECONDS":5,"_BUDGET_WARNING_FRACTION":0.8}}
+{"func":"constants","out":{"_HEARTBEAT_INTERVAL":30,"_HEARTBEAT_STALE_CYCLES_IDLE":15,"_HEARTBEAT_STALE_CYCLES_IN_TOOL":40,"_STALE_RESULT_GRACE_SECONDS":2,"_LIVENESS_POLL_SECONDS":5,"_BUDGET_WARNING_FRACTION":0.80000000000000004}}

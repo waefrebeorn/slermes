@@ -1,11 +1,11 @@
 {"func":"next_chunk_rows","out":500,"rows":500,"cost_s":0.25,"target_s":0.25}
 {"func":"next_chunk_rows","out":1000,"rows":500,"cost_s":0,"target_s":0.25}
 {"func":"next_chunk_rows","out":250,"rows":500,"cost_s":1,"target_s":0.25}
-{"func":"next_chunk_rows","out":500,"rows":500,"cost_s":0.05,"target_s":0.05}
-{"func":"next_chunk_rows","out":50,"rows":40,"cost_s":100,"target_s":0.05}
-{"func":"next_chunk_rows","out":100000,"rows":200000,"cost_s":1e-05,"target_s":1}
-{"func":"next_chunk_rows","out":1002,"rows":501,"cost_s":0.1,"target_s":0.25}
-{"func":"next_chunk_rows","out":71,"rows":100,"cost_s":0.35,"target_s":0.25}
+{"func":"next_chunk_rows","out":500,"rows":500,"cost_s":0.050000000000000003,"target_s":0.050000000000000003}
+{"func":"next_chunk_rows","out":50,"rows":40,"cost_s":100,"target_s":0.050000000000000003}
+{"func":"next_chunk_rows","out":100000,"rows":200000,"cost_s":1.0000000000000001e-05,"target_s":1}
+{"func":"next_chunk_rows","out":1002,"rows":501,"cost_s":0.10000000000000001,"target_s":0.25}
+{"func":"next_chunk_rows","out":71,"rows":100,"cost_s":0.34999999999999998,"target_s":0.25}
 {"func":"next_chunk_rows","out":250,"rows":500,"cost_s":0.25,"target_s":0}
 {"func":"teardown_info","out":{"phase":"teardown","percent":100,"indexed":0,"total":0,"table":"fts_v22_trash_messages_fts_data","table_index":1,"table_count":3},"table":"fts_v22_trash_messages_fts_data","table_index":1,"table_count":3,"total":0,"drained":0}
 {"func":"teardown_info","out":{"phase":"teardown","percent":25,"indexed":50,"total":200,"table":"fts_v22_trash_messages_fts_idx","table_index":2,"table_count":3},"table":"fts_v22_trash_messages_fts_idx","table_index":2,"table_count":3,"total":200,"drained":50}
@@ -22,5 +22,5 @@
 {"func":"freelist_ratio","out":0.25,"page_count":100,"freelist_count":25,"ok":true}
 {"func":"freelist_ratio","out":0,"page_count":0,"freelist_count":0,"ok":true}
 {"func":"freelist_ratio","out":0,"page_count":100,"freelist_count":0,"ok":true}
-{"func":"freelist_ratio","out":0.3333333333333333,"page_count":3,"freelist_count":1,"ok":true}
+{"func":"freelist_ratio","out":0.33333333333333331,"page_count":3,"freelist_count":1,"ok":true}
 {"func":"freelist_ratio","out":null,"page_count":100,"freelist_count":25,"ok":false}

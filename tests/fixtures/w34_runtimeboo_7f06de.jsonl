@@ -28,9 +28,9 @@
 {"func":"peer_subject","out":{"ok":false,"subject":null,"error":"cannot identify named-pipe peer"},"case":"pid-unidentified","client_sid":null,"client_pid":false,"pid_sid":"S-1-5-21-1111-2222-3333-1001","own_sid":"S-1-5-21-1111-2222-3333-1001"}
 {"func":"peer_subject","out":{"ok":false,"subject":null,"error":"named-pipe peer belongs to another user"},"case":"other-user-token","client_sid":"S-1-5-21-1111-2222-3333-1002","client_pid":true,"pid_sid":"S-1-5-21-1111-2222-3333-1002","own_sid":"S-1-5-21-1111-2222-3333-1001"}
 {"func":"peer_subject","out":{"ok":false,"subject":null,"error":"cannot verify bootstrap peer process"},"case":"pid-token-unreadable","client_sid":null,"client_pid":true,"pid_sid":null,"own_sid":"S-1-5-21-1111-2222-3333-1001"}
-{"func":"remaining_ms","out":{"ok":true,"ms":417,"error":null},"case":"417ms","remaining":0.417}
-{"func":"remaining_ms","out":{"ok":true,"ms":4,"error":null},"case":"truncate-4ms","remaining":0.0042}
-{"func":"remaining_ms","out":{"ok":true,"ms":1,"error":null},"case":"sub-ms-floor","remaining":0.0004}
+{"func":"remaining_ms","out":{"ok":true,"ms":417,"error":null},"case":"417ms","remaining":0.41699999999999998}
+{"func":"remaining_ms","out":{"ok":true,"ms":4,"error":null},"case":"truncate-4ms","remaining":0.0041999999999999997}
+{"func":"remaining_ms","out":{"ok":true,"ms":1,"error":null},"case":"sub-ms-floor","remaining":0.00040000000000000002}
 {"func":"remaining_ms","out":{"ok":false,"ms":null,"error":"runtime control deadline exceeded"},"case":"zero","remaining":0}
 {"func":"remaining_ms","out":{"ok":false,"ms":null,"error":"runtime control deadline exceeded"},"case":"negative","remaining":-0.25}
 {"func":"remaining_ms","out":{"ok":true,"ms":2500,"error":null},"case":"2.5s","remaining":2.5}

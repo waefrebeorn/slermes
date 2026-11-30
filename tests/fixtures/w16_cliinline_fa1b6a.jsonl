@@ -12,4 +12,4 @@
 {"func":"image_rows","out":[["  \u001b[0m\u001b[38;2;4;5;6m▄\u001b[0m",""]],"image":{"mode":"halfblock","cells":[[[[0,0,0,0],[4,5,6,255]]]]}}
 {"func":"image_rows","out":[["  \u001b[0m \u001b[0m",""]],"image":{"mode":"halfblock","cells":[[[[0,0,0,0],[0,0,0,0]]]]}}
 {"func":"image_rows","out":[],"image":{"mode":"weird","cells":[]}}
-{"func":"constants","out":{"indent":"  ","max_cols":64,"max_rows":16,"vscode_hint_odds":0.2}}
+{"func":"constants","out":{"indent":"  ","max_cols":64,"max_rows":16,"vscode_hint_odds":0.20000000000000001}}

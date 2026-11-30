@@ -1,5 +1,5 @@
-{"tag":"sha","case":"text","path":".testbin/fops/8568/foo_sha.txt","out":"1cf34cbeaca6f2ce821c4b6369c37c583b1cc10846122a8c77a4df77d0d5b7b8","in":{"tag":"sha","path":".testbin/fops/8568/foo_sha.txt"}}
-{"tag":"sha","case":"empty","path":".testbin/fops/8568/empty_sha","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","in":{"tag":"sha","path":".testbin/fops/8568/empty_sha"}}
-{"tag":"sha","case":"big","path":".testbin/fops/8568/big_sha.bin","out":"79b8c97c293bf3a09e454a735cdf0faa3b255880fd363ccf9e4274fde938a503","in":{"tag":"sha","path":".testbin/fops/8568/big_sha.bin"}}
-{"tag":"sha","case":"missing","path":".testbin/fops/8568/definitely_missing_sha_8568","out":null,"in":{"tag":"sha","path":".testbin/fops/8568/definitely_missing_sha_8568"}}
-{"tag":"sha","case":"dir","path":".testbin/fops/8568/subdir_sha_8568","out":null,"in":{"tag":"sha","path":".testbin/fops/8568/subdir_sha_8568"}}
+{"tag":"sha","case":"text","path":".testbin/fops/22928/foo_sha.txt","out":"1cf34cbeaca6f2ce821c4b6369c37c583b1cc10846122a8c77a4df77d0d5b7b8"}
+{"tag":"sha","case":"empty","path":".testbin/fops/22928/empty_sha","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"tag":"sha","case":"big","path":".testbin/fops/22928/big_sha.bin","out":"79b8c97c293bf3a09e454a735cdf0faa3b255880fd363ccf9e4274fde938a503"}
+{"tag":"sha","case":"missing","path":".testbin/fops/22928/definitely_missing_sha_22928","out":null}
+{"tag":"sha","case":"dir","path":".testbin/fops/22928/subdir_sha_22928","out":null}

@@ -49,7 +49,7 @@
 {"func":"max_message_length","out":500,"case":"bool_true","raw":true}
 {"func":"max_message_length","out":700,"case":"padded","raw":" 700 "}
 {"func":"max_message_length","out":15000,"case":"blank","raw":"  "}
-{"func":"max_message_length","out":700,"case":"float_number","raw":700.9}
+{"func":"max_message_length","out":700,"case":"float_number","raw":700.89999999999998}
 {"func":"max_message_length","out":500,"case":"neg","raw":"-5"}
 {"func":"looks_like_transport_filename","out":true,"case":"image_jpg","text":"photo.jpg","kind":"image","reject_spaces":false}
 {"func":"looks_like_transport_filename","out":true,"case":"image_spaces","text":"My Photo.png","kind":"image","reject_spaces":false}

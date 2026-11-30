@@ -3,7 +3,7 @@
 {"family":"text","case":2,"in":"","err":1}
 {"family":"text","case":3,"in":"   ","err":1}
 {"family":"text","case":4,"in":null,"err":1}
-{"family":"text","case":5,"in":"a	b","out":"a	b"}
+{"family":"text","case":5,"in":"a\tb","out":"a\tb"}
 {"family":"strings","case":0,"in":"[]","ok":1}
 {"family":"strings","case":1,"in":"[\"a\",\"b\"]","ok":1}
 {"family":"strings","case":2,"in":"[\" a \"]","ok":1}

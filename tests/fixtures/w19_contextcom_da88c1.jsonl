@@ -3,7 +3,7 @@
 {"func":"safe_int","out":10,"value":"1_0"}
 {"func":"safe_int","out":null,"value":"3.9"}
 {"func":"safe_int","out":1,"value":true}
-{"func":"safe_int","out":3,"value":3.9}
+{"func":"safe_int","out":3,"value":3.8999999999999999}
 {"func":"safe_int","out":null,"value":null}
 {"func":"safe_int","out":null,"value":""}
 {"func":"safe_int","out":-7,"value":"-7"}

@@ -30,7 +30,7 @@
 {"func":"strip_format","out":{"model":"m1"},"case":"top-level-only","kwargs":{"response_format":{"type":"json_schema"},"model":"m1"}}
 {"func":"strip_format","out":{"extra_body":{"x":1},"model":"m1"},"case":"extra-body-keeps-siblings","kwargs":{"extra_body":{"response_format":{"type":"json_schema"},"x":1},"model":"m1"}}
 {"func":"strip_format","out":{"model":"m1"},"case":"extra-body-emptied","kwargs":{"model":"m1","extra_body":{"response_format":{}}}}
-{"func":"strip_format","out":null,"case":"nothing-to-remove","kwargs":{"model":"m1","temperature":0.2}}
+{"func":"strip_format","out":null,"case":"nothing-to-remove","kwargs":{"model":"m1","temperature":0.20000000000000001}}
 {"func":"strip_format","out":null,"case":"null-format-not-removed","kwargs":{"response_format":null,"model":"m1"}}
 {"func":"strip_format","out":{"extra_body":{"y":2}},"case":"both-levels","kwargs":{"response_format":{"type":"json_object"},"extra_body":{"response_format":{"type":"json_schema"},"y":2}}}
 {"func":"strip_format","out":null,"case":"empty-kwargs","kwargs":{}}

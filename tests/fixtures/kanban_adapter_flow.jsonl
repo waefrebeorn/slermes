@@ -55,13 +55,13 @@
 {"func":"_first_line","in":{"text":"abcdef","limit":-2,"io":{}},"out":{"ret":"abcd","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"abcdef","limit":-100,"io":{}},"out":{"ret":"","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"a\rb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
-{"func":"_first_line","in":{"text":"a\nb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"_first_line","in":{"text":"ab","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"héllo","limit":3,"io":{}},"out":{"ret":"hél","trace":[],"state":{}}}
 {"func":"_first_line","in":{"text":"a\r\nb","limit":10,"io":{}},"out":{"ret":"a","trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":null,"io":{}},"out":{"ret":null,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":5,"io":{}},"out":{"ret":5,"trace":[],"state":{}}}
-{"func":"_opt_int","in":{"value":2.9,"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
-{"func":"_opt_int","in":{"value":-2.9,"io":{}},"out":{"ret":-2,"trace":[],"state":{}}}
+{"func":"_opt_int","in":{"value":2.8999999999999999,"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
+{"func":"_opt_int","in":{"value":-2.8999999999999999,"io":{}},"out":{"ret":-2,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":"42","io":{}},"out":{"ret":42,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":" 7 ","io":{}},"out":{"ret":7,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":true,"io":{}},"out":{"ret":1,"trace":[],"state":{}}}
@@ -109,7 +109,7 @@
 {"func":"_retention_seconds","in":{"older_than_seconds":-1,"io":{}},"out":{"ret":{"__raise__":"ValueError","message":"older_than_seconds must be >= 0, got -1: a negative retention selects everything."},"trace":[],"state":{}}}
 {"func":"_retention_seconds","in":{"older_than_seconds":"10","io":{}},"out":{"ret":10,"trace":[],"state":{}}}
 {"func":"_retention_seconds","in":{"older_than_seconds":"-3","io":{}},"out":{"ret":{"__raise__":"ValueError","message":"older_than_seconds must be >= 0, got -3: a negative retention selects everything."},"trace":[],"state":{}}}
-{"func":"_retention_seconds","in":{"older_than_seconds":2.9,"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
+{"func":"_retention_seconds","in":{"older_than_seconds":2.8999999999999999,"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
 {"func":"_retention_seconds","in":{"older_than_seconds":true,"io":{}},"out":{"ret":1,"trace":[],"state":{}}}
 {"func":"_retention_seconds","in":{"older_than_seconds":"abc","io":{}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
 {"func":"_retention_seconds","in":{"older_than_seconds":null,"io":{}},"out":{"ret":{"__raise__":"TypeError","message":"int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"},"trace":[],"state":{}}}

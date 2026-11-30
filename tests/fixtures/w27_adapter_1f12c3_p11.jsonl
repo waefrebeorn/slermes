@@ -1,10 +1,10 @@
-{"func":"record_debounce","out":102,"case":"records","delay":0.6,"automated":true,"mentioned":true,"now":100,"split_delay":2}
-{"func":"record_debounce","out":null,"case":"not-automated","delay":0.6,"automated":false,"mentioned":true,"now":100,"split_delay":2}
-{"func":"record_debounce","out":null,"case":"not-mentioned","delay":0.6,"automated":true,"mentioned":false,"now":100,"split_delay":2}
+{"func":"record_debounce","out":102,"case":"records","delay":0.59999999999999998,"automated":true,"mentioned":true,"now":100,"split_delay":2}
+{"func":"record_debounce","out":null,"case":"not-automated","delay":0.59999999999999998,"automated":false,"mentioned":true,"now":100,"split_delay":2}
+{"func":"record_debounce","out":null,"case":"not-mentioned","delay":0.59999999999999998,"automated":true,"mentioned":false,"now":100,"split_delay":2}
 {"func":"record_debounce","out":null,"case":"falsy-delay","delay":0,"automated":true,"mentioned":true,"now":100,"split_delay":2}
-{"func":"debounce_continuation","out":true,"case":"live-window","delay":0.6,"automated":true,"until":200,"now":100,"window":2}
-{"func":"debounce_continuation","out":false,"case":"expired","delay":0.6,"automated":true,"until":50,"now":100,"window":2}
-{"func":"debounce_continuation","out":false,"case":"not-automated","delay":0.6,"automated":false,"until":200,"now":100,"window":2}
+{"func":"debounce_continuation","out":true,"case":"live-window","delay":0.59999999999999998,"automated":true,"until":200,"now":100,"window":2}
+{"func":"debounce_continuation","out":false,"case":"expired","delay":0.59999999999999998,"automated":true,"until":50,"now":100,"window":2}
+{"func":"debounce_continuation","out":false,"case":"not-automated","delay":0.59999999999999998,"automated":false,"until":200,"now":100,"window":2}
 {"func":"debounce_continuation","out":false,"case":"falsy-delay","delay":0,"automated":true,"until":200,"now":100,"window":2}
 {"func":"free_response_channels","out":["1","2"],"case":"extra","extra":{"free_response_channels":["2","1"]}}
 {"func":"free_response_channels","out":["4","5"],"case":"env","extra":{},"env_name":"DISCORD_FREE_RESPONSE_CHANNELS","env":"4,5"}

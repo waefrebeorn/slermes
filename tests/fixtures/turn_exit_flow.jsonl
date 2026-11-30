@@ -2,8 +2,8 @@
 {"func":"int_or","in":{"value":"  -17  ","default":0,"seams":{}},"out":{"ret":-17,"trace":[]}}
 {"func":"int_or","in":{"value":"1_000","default":0,"seams":{}},"out":{"ret":1000,"trace":[]}}
 {"func":"int_or","in":{"value":"5\u001c","default":9,"seams":{}},"out":{"ret":9,"trace":[]}}
-{"func":"int_or","in":{"value":5.9,"default":0,"seams":{}},"out":{"ret":5,"trace":[]}}
-{"func":"int_or","in":{"value":-5.9,"default":0,"seams":{}},"out":{"ret":-5,"trace":[]}}
+{"func":"int_or","in":{"value":5.9000000000000004,"default":0,"seams":{}},"out":{"ret":5,"trace":[]}}
+{"func":"int_or","in":{"value":-5.9000000000000004,"default":0,"seams":{}},"out":{"ret":-5,"trace":[]}}
 {"func":"int_or","in":{"value":true,"default":0,"seams":{}},"out":{"ret":1,"trace":[]}}
 {"func":"int_or","in":{"value":null,"default":7,"seams":{}},"out":{"ret":7,"trace":[]}}
 {"func":"int_or","in":{"value":[1],"default":null,"seams":{}},"out":{"ret":null,"trace":[]}}

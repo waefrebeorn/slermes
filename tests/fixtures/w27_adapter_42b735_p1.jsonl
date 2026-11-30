@@ -15,7 +15,7 @@
 {"func":"fmt_uptime","out":"1d 0h","case":"exact_day","seconds":86400}
 {"func":"fmt_uptime","out":"3h 25m","case":"hours","seconds":12345}
 {"func":"fmt_uptime","out":"2m","case":"minutes","seconds":125}
-{"func":"fmt_uptime","out":"59s","case":"seconds","seconds":59.9}
+{"func":"fmt_uptime","out":"59s","case":"seconds","seconds":59.899999999999999}
 {"func":"fmt_uptime","out":"0s","case":"negative","seconds":-5}
 {"func":"fmt_uptime","out":"3h 25m","case":"string","seconds":" 12345 "}
 {"func":"fmt_uptime","out":"","case":"bad_string","seconds":"abc"}

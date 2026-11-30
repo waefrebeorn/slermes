@@ -5,7 +5,7 @@
 {"func":"budget","out":{"value":0},"deadline":100,"now":100,"cap":10,"case":"deadline exactly now"}
 {"func":"budget","out":{"value":3.5},"deadline":103.5,"now":100,"cap":10,"case":"fractional budget"}
 {"func":"poll","out":{"status":7,"pid":null,"checked":false},"prev_status":7,"elapsed":9,"rc":0,"stdout":"  pid = 41","case":"recorded status wins"}
-{"func":"poll","out":{"status":null,"pid":null,"checked":false},"elapsed":0.1,"rc":0,"stdout":"  pid = 41","pid":null,"case":"inside interval no call"}
+{"func":"poll","out":{"status":null,"pid":null,"checked":false},"elapsed":0.10000000000000001,"rc":0,"stdout":"  pid = 41","pid":null,"case":"inside interval no call"}
 {"func":"poll","out":{"status":null,"pid":777,"checked":true},"elapsed":0.5,"rc":0,"stdout":"  pid = 41","pid":null,"pgrep":["777"],"case":"pid via pgrep"}
 {"func":"poll","out":{"status":null,"pid":41,"checked":true},"elapsed":0.5,"rc":0,"stdout":"  pid = 41","pid":null,"pgrep_fail":true,"case":"pgrep failure keeps wrapper"}
 {"func":"poll","out":{"status":null,"pid":777,"checked":true},"elapsed":0.5,"rc":0,"stdout":"  pid = 41","pid":777,"pgrep":["888"],"case":"different pid recorded does not overwrite"}

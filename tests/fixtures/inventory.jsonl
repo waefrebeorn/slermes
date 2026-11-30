@@ -6,11 +6,11 @@
 {"fn":"_slug","case":"padded","in":"{\"slug\":\"  OpenRouter  \"}","out":"openrouter"}
 {"fn":"_slug","case":"cased","in":"{\"slug\":\"GPT-5\"}","out":"gpt-5"}
 {"fn":"_slug","case":"object","in":"{\"slug\":{\"a\":1}}","out":"{'a': 1}"}
-{"fn":"_row","case":"current","out":{"slug":"openrouter","name":"OpenRouter","is_current":true,"is_user_defined":false},"in":{"fn":"_row"}}
-{"fn":"_row","case":"plain","out":{"slug":"  x ","name":"X","is_current":false,"is_user_defined":false},"in":{"fn":"_row"}}
-{"fn":"_without_slug","case":"a","out":[{"slug":" b "},{"slug":"c"}],"in":{"fn":"_without_slug"}}
-{"fn":"_without_slug","case":"none-match","out":[{"slug":"a"},{"slug":"b"}],"in":{"fn":"_without_slug"}}
-{"fn":"_without_slug","case":"null-rows","out":[],"in":{"fn":"_without_slug"}}
+{"fn":"_row","case":"current","out":{"slug":"openrouter","name":"OpenRouter","is_current":true,"is_user_defined":false}}
+{"fn":"_row","case":"plain","out":{"slug":"  x ","name":"X","is_current":false,"is_user_defined":false}}
+{"fn":"_without_slug","case":"a","out":[{"slug":" b "},{"slug":"c"}]}
+{"fn":"_without_slug","case":"none-match","out":[{"slug":"a"},{"slug":"b"}]}
+{"fn":"_without_slug","case":"null-rows","out":[]}
 {"fn":"_iso_from_epoch","in":0,"out":"1970-01-01T00:00:00+00:00"}
 {"fn":"_iso_from_epoch","in":1.5,"out":"1970-01-01T00:00:01.500000+00:00"}
 {"fn":"_iso_from_epoch","in":1762700096,"out":"2025-11-09T14:54:56+00:00"}
@@ -18,4 +18,4 @@
 {"fn":"_iso_from_epoch","in":-1,"out":"1969-12-31T23:59:59+00:00"}
 {"fn":"with_overrides","case":"empty-provider-kept","in":{"current_provider":"nous","current_model":"m1","current_base_url":"http://x"},"applied":{"current_provider":"nous","current_model":"m2","current_base_url":"http://x"}}
 {"fn":"with_overrides","case":"all-set","in":{"current_provider":"nous","current_model":"m1"},"applied":{"current_provider":"x","current_model":"y","current_base_url":"z"}}
-{"fn":"with_overrides","case":"all-empty","applied":null,"in":{"fn":"with_overrides","applied":null}}
+{"fn":"with_overrides","case":"all-empty","applied":null}

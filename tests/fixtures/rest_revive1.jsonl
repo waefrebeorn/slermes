@@ -230,8 +230,8 @@
 {"func":"forget_task","in":{"self":{"_reads":{"t1":[1]},"_last_writer":{"/a":[5,1]}},"task_id":"5"},"out":{"ret":null,"trace":[],"state":{"self":{"_reads":{"t1":[1]},"_last_writer":{"/a":[5,1]}},"task_id":"5"}}}
 {"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":123,"io":{}},"out":{"ret":"/h/state/gateway.loop-tick.123.sock","trace":[],"state":{"home":"/h","pid":123}}}
 {"func":"get_loop_tick_socket_path","in":{"home":null,"pid":null,"io":{"os.getpid":456,"_process_hermes_home":"/h2"}},"out":{"ret":"/h2/state/gateway.loop-tick.456.sock","trace":[{"ev":"os.getpid","args":{},"ret":456},{"ev":"_process_hermes_home","args":{},"ret":"/h2"}],"state":{"home":null,"pid":null}}}
-{"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":3.9,"io":{}},"out":{"ret":"/h/state/gateway.loop-tick.3.sock","trace":[],"state":{"home":"/h","pid":3.9}}}
-{"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":-3.9,"io":{}},"out":{"ret":"/h/state/gateway.loop-tick.-3.sock","trace":[],"state":{"home":"/h","pid":-3.9}}}
+{"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":3.8999999999999999,"io":{}},"out":{"ret":"/h/state/gateway.loop-tick.3.sock","trace":[],"state":{"home":"/h","pid":3.8999999999999999}}}
+{"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":-3.8999999999999999,"io":{}},"out":{"ret":"/h/state/gateway.loop-tick.-3.sock","trace":[],"state":{"home":"/h","pid":-3.8999999999999999}}}
 {"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":" 42 ","io":{}},"out":{"ret":"/h/state/gateway.loop-tick.42.sock","trace":[],"state":{"home":"/h","pid":" 42 "}}}
 {"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":"1_0","io":{}},"out":{"ret":"/h/state/gateway.loop-tick.10.sock","trace":[],"state":{"home":"/h","pid":"1_0"}}}
 {"func":"get_loop_tick_socket_path","in":{"home":"/h","pid":"abc","io":{}},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{"home":"/h","pid":"abc"}}}

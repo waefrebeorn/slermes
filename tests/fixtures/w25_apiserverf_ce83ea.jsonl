@@ -1,4 +1,4 @@
-{"func":"constants","out":{"fire_startup_wait_seconds":7,"poll_seconds":0.1,"retry_after_seconds":60,"error_text":"gateway unreachable; retry"},"case":"module"}
+{"func":"constants","out":{"fire_startup_wait_seconds":7,"poll_seconds":0.10000000000000001,"retry_after_seconds":60,"error_text":"gateway unreachable; retry"},"case":"module"}
 {"func":"is_draining","out":false,"case":"no-flags"}
 {"func":"is_draining","out":true,"case":"in-process-drain","draining":true}
 {"func":"is_draining","out":true,"case":"external-drain","draining":false,"external_drain":1}
@@ -14,7 +14,7 @@
 {"func":"startup_gate","out":{"result":"refuse","polls":0,"status":503,"retry_after":"60","body":{"error":"gateway unreachable; retry","job_id":"j1"}},"case":"not-running-at-deadline","has_runner":true,"running":false,"job_id":"j1","received_at":0,"now":7}
 {"func":"startup_gate","out":{"result":"refuse","polls":0,"status":503,"retry_after":"60","body":{"error":"gateway unreachable; retry","job_id":"j1"}},"case":"not-running-past-deadline","has_runner":true,"running":false,"job_id":"j1","received_at":0,"now":31.5}
 {"func":"startup_gate","out":{"result":"refuse","polls":11,"status":503,"retry_after":"60","body":{"error":"gateway unreachable; retry","job_id":"j1"}},"case":"running-zero-number","has_runner":true,"running":0,"job_id":"j1","received_at":0,"now":6}
-{"func":"startup_gate","out":{"result":"refuse","polls":1,"status":503,"retry_after":"60","body":{"error":"gateway unreachable; retry","job_id":"j1"}},"case":"running-empty-string","has_runner":true,"running":"","job_id":"j1","received_at":0,"now":6.95}
+{"func":"startup_gate","out":{"result":"refuse","polls":1,"status":503,"retry_after":"60","body":{"error":"gateway unreachable; retry","job_id":"j1"}},"case":"running-empty-string","has_runner":true,"running":"","job_id":"j1","received_at":0,"now":6.9500000000000002}
 {"func":"live_adapters","out":{"refusal":{"result":"allow","polls":0},"adapters":[{"name":"telegram"}]},"case":"adapters-live","has_runner":true,"running":true,"adapters":[{"name":"telegram"}],"job_id":"j1","received_at":0,"now":0}
 {"func":"live_adapters","out":{"refusal":{"result":"allow","polls":0},"adapters":null},"case":"adapters-empty","has_runner":true,"running":true,"adapters":[],"job_id":"j1","received_at":0,"now":0}
 {"func":"live_adapters","out":{"refusal":{"result":"allow","polls":0},"adapters":null},"case":"adapters-absent","has_runner":true,"running":true,"job_id":"j1","received_at":0,"now":0}

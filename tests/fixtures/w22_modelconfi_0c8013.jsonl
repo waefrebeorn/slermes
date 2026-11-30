@@ -1,12 +1,12 @@
 {"func":"update_config","out":{"model":"gpt-5"},"case":"null-row","row_config":null,"key":"model","value":"gpt-5"}
-{"func":"update_config","out":{"temperature":0.2},"case":"empty-text","row_config":"","key":"temperature","value":0.2}
+{"func":"update_config","out":{"temperature":0.20000000000000001},"case":"empty-text","row_config":"","key":"temperature","value":0.20000000000000001}
 {"func":"update_config","out":{"x":true},"case":"whitespace-text","row_config":"   ","key":"x","value":true}
 {"func":"update_config","out":{"x":1},"case":"invalid-json","row_config":"{","key":"x","value":1}
 {"func":"update_config","out":{"x":1},"case":"json-list","row_config":"[]","key":"x","value":1}
 {"func":"update_config","out":{"x":1},"case":"json-string","row_config":"\"str\"","key":"x","value":1}
-{"func":"update_config","out":{"model":"a","temperature":0.2},"case":"set-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"temperature","value":0.2}
-{"func":"update_config","out":{"model":"b","temperature":0.7},"case":"overwrite-model","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":"b"}
-{"func":"update_config","out":{"temperature":0.7},"case":"remove-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":null}
+{"func":"update_config","out":{"model":"a","temperature":0.20000000000000001},"case":"set-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"temperature","value":0.20000000000000001}
+{"func":"update_config","out":{"model":"b","temperature":0.69999999999999996},"case":"overwrite-model","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":"b"}
+{"func":"update_config","out":{"temperature":0.69999999999999996},"case":"remove-existing","row_config":"{\"model\": \"a\", \"temperature\": 0.7}","key":"model","value":null}
 {"func":"update_config","out":{"model":"a"},"case":"remove-absent","row_config":"{\"model\": \"a\"}","key":"missing","value":null}
 {"func":"update_config","out":{},"case":"missing-value-key","row_config":"{\"model\": \"a\"}","key":"model"}
 {"func":"update_config","out":{"a":1,"tags":[1,2,"x"]},"case":"set-array","row_config":"{\"a\": 1}","key":"tags","value":[1,2,"x"]}

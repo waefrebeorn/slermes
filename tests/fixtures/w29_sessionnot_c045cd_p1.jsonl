@@ -38,7 +38,7 @@
 {"func":"constants","out":{"kanban_notify_kinds":["completed","blocked","gave_up","crashed","timed_out","status","archived","unblocked"],"kanban_poll_seconds":5,"loop_poll_seconds":5,"refusal_backoff_s":0.25,"refusal_backoff_max_s":5,"dedup_extra_fields":{"watch_match":["command","pattern","output","suppressed","message_id"],"heartbeat":["seq"],"watch_disabled":["command","message","suppressed"],"watch_overflow_":["command","message","suppressed"]}},"case":"all-constants"}
 {"func":"dedup_key","out":["s1","watch_match","","","",0,""],"case":"watch-match-blank-event-id-content-keyed","evt":{"type":"watch_match","event_id":"","session_id":"s1"}}
 {"func":"dedup_key","out":["s1","watch_overflow_dropped","c","m",false],"case":"watch-overflow-suppressed-false","evt":{"type":"watch_overflow_dropped","session_id":"s1","command":"c","message":"m","suppressed":false}}
-{"func":"refusal_backoff","out":{"delay":0.1,"next":0.2},"case":"quarter-second-doubles","session":{"_notif_refusal_delay":0.1}}
+{"func":"refusal_backoff","out":{"delay":0.10000000000000001,"next":0.20000000000000001},"case":"quarter-second-doubles","session":{"_notif_refusal_delay":0.10000000000000001}}
 {"func":"session_matches","out":true,"case":"agent-key-stringified-number","session":{"agent":{"session_id":11}},"keys":["11"]}
 {"func":"process_owners","out":["t1","t2"],"case":"duplicates-collapse","session":{"session_key":"t1","agent":{"_process_owner_task_ids":["t1","t1","t2"]}}}
 {"func":"process_owners","out":["k"],"case":"empty-id-list","session":{"session_key":"k","agent":{"_process_owner_task_ids":[]}}}

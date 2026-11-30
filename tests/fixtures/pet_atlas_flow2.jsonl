@@ -64,11 +64,11 @@
 {"func":"_thin_groups","in":{"indices":[1,3,4,7,8],"io":{}},"out":{"ret":[[1,2],[3,5],[7,9]],"trace":[],"state":{}}}
 {"func":"_thin_groups","in":{"indices":[],"io":{}},"out":{"ret":[],"trace":[],"state":{}}}
 {"func":"_thin_groups","in":{"indices":[0,1,5,6,7],"io":{}},"out":{"ret":[[0,2],[5,8]],"trace":[],"state":{}}}
-{"func":"_has_margin","in":{"size":[192,208],"box":[12,16,180,192],"fx":0.01,"fy":0.015,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
-{"func":"_has_margin","in":{"size":[100,100],"box":[5,5,95,95],"fx":0.01,"fy":0.015,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
-{"func":"_has_margin","in":{"size":[100,100],"box":[2,2,98,98],"fx":0.01,"fy":0.015,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}
-{"func":"_has_margin","in":{"size":[100,100],"box":[0,0,100,100],"fx":0.01,"fy":0.015,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}
-{"func":"_has_margin","in":{"size":[192,208],"box":[50,50,150,150],"fx":0.01,"fy":0.015,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_has_margin","in":{"size":[192,208],"box":[12,16,180,192],"fx":0.01,"fy":0.014999999999999999,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_has_margin","in":{"size":[100,100],"box":[5,5,95,95],"fx":0.01,"fy":0.014999999999999999,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_has_margin","in":{"size":[100,100],"box":[2,2,98,98],"fx":0.01,"fy":0.014999999999999999,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_margin","in":{"size":[100,100],"box":[0,0,100,100],"fx":0.01,"fy":0.014999999999999999,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}
+{"func":"_has_margin","in":{"size":[192,208],"box":[50,50,150,150],"fx":0.01,"fy":0.014999999999999999,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
 {"func":"_has_margin","in":{"size":[192,208],"box":[10,10,180,190],"fx":0.5,"fy":0.5,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}
 {"func":"_is_multi_pose_outlier","in":{"width":300,"height":50,"med_w":60,"med_h":40,"io":{}},"out":{"ret":true,"trace":[],"state":{}}}
 {"func":"_is_multi_pose_outlier","in":{"width":100,"height":50,"med_w":60,"med_h":40,"io":{}},"out":{"ret":false,"trace":[],"state":{}}}

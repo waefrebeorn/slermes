@@ -2,7 +2,7 @@
 {"func":"idle_stop_seconds","out":2700,"case":"configured","cfg":{"idle_stop_minutes":45}}
 {"func":"idle_stop_seconds","out":0,"case":"zero-is-off","cfg":{"idle_stop_minutes":0}}
 {"func":"idle_stop_seconds","out":0,"case":"negative-is-off","cfg":{"idle_stop_minutes":-5}}
-{"func":"idle_stop_seconds","out":6,"case":"fractional","cfg":{"idle_stop_minutes":0.1}}
+{"func":"idle_stop_seconds","out":6,"case":"fractional","cfg":{"idle_stop_minutes":0.10000000000000001}}
 {"func":"idle_stop_seconds","out":900,"case":"string-number","cfg":{"idle_stop_minutes":"15"}}
 {"func":"idle_stop_seconds","out":1800,"case":"string-junk","cfg":{"idle_stop_minutes":"abc"}}
 {"func":"idle_stop_seconds","out":1800,"case":"null","cfg":{"idle_stop_minutes":null}}

@@ -7,7 +7,7 @@
 {"func":"read","out":{"status":"ok","size":"3","body_hex":"78797a"},"case":"declared-not-a-number","headers":{"Content-Length":"abc"},"chunks":["xyz"],"limit":100}
 {"func":"read","out":{"status":"ok","size":"0","body_hex":""},"case":"declared-wrong-type-list","headers":{"Content-Length":[1,2]},"chunks":[],"limit":100}
 {"func":"read","out":{"status":"ok","size":"1","body_hex":"61"},"case":"declared-null","headers":{"Content-Length":null},"chunks":["a"],"limit":100}
-{"func":"read","out":{"status":"ok","size":"1","body_hex":"61"},"case":"declared-float-truncates","headers":{"Content-Length":12.7},"chunks":["a"],"limit":12}
+{"func":"read","out":{"status":"ok","size":"1","body_hex":"61"},"case":"declared-float-truncates","headers":{"Content-Length":12.699999999999999},"chunks":["a"],"limit":12}
 {"func":"read","out":{"status":"ok","size":"1","body_hex":"61"},"case":"declared-plus-sign","headers":{"Content-Length":"+7"},"chunks":["a"],"limit":7}
 {"func":"read","out":{"status":"ok","size":"10","body_hex":"6162636465666768696a"},"case":"declared-underscore-digits","headers":{"Content-Length":"1_0"},"chunks":["abcdefghij"],"limit":10}
 {"func":"read","out":{"status":"ok","size":"1","body_hex":"61"},"case":"declared-negative","headers":{"Content-Length":-5},"chunks":["a"],"limit":5}

@@ -1,7 +1,7 @@
 {"func":"int_or","out":42,"value":"42","default":0,"case":"plain decimal string"}
 {"func":"int_or","out":-7,"value":"  -7  ","default":0,"case":"whitespace and sign"}
-{"func":"int_or","out":3,"value":3.9,"default":0,"case":"float truncates toward zero"}
-{"func":"int_or","out":-3,"value":-3.9,"default":-1,"case":"negative float truncates toward zero"}
+{"func":"int_or","out":3,"value":3.8999999999999999,"default":0,"case":"float truncates toward zero"}
+{"func":"int_or","out":-3,"value":-3.8999999999999999,"default":-1,"case":"negative float truncates toward zero"}
 {"func":"int_or","out":1,"value":true,"default":0,"case":"bool true"}
 {"func":"int_or","out":0,"value":false,"default":9,"case":"bool false"}
 {"func":"int_or","out":"fallback","value":null,"default":"fallback","case":"null falls back to string default"}

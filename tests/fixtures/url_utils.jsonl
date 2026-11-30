@@ -3,8 +3,7 @@
 {"case":"u_2","in":"   ","out":""}
 {"case":"u_3","in":"example.com","out":"example.com"}
 {"case":"u_4","in":"  example.com  ","out":"example.com"}
-{"case":"u_5","in":"	example.com
-","out":"example.com"}
+{"case":"u_5","in":"\texample.com\n","out":"example.com"}
 {"case":"u_6","in":"::1","out":"[::1]"}
 {"case":"u_7","in":"fe80::1%eth0","out":"[fe80::1%25eth0]"}
 {"case":"u_8","in":"[::1]","out":"[::1]"}

@@ -1,7 +1,7 @@
 {"func":"coerce_duration","out":5,"case":"whole","value":5}
 {"func":"coerce_duration","out":2,"case":"half-even-down","value":2.5}
 {"func":"coerce_duration","out":4,"case":"half-even-up","value":3.5}
-{"func":"coerce_duration","out":null,"case":"sub-second","value":0.4}
+{"func":"coerce_duration","out":null,"case":"sub-second","value":0.40000000000000002}
 {"func":"coerce_duration","out":null,"case":"zero","value":0}
 {"func":"coerce_duration","out":null,"case":"negative","value":-2}
 {"func":"coerce_duration","out":4,"case":"numeric-string","value":"3.6"}

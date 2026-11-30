@@ -18,9 +18,9 @@
 {"func":"format_message","out":"line1 **a\nb** line2","case":"bold-across-newline-blocked","content":"line1 **a\nb** line2"}
 {"func":"retry_plan","out":{"waits":[],"delays":[],"exhausted":false},"case":"success-first","randoms":[],"failures":0}
 {"func":"retry_plan","out":{"waits":[1],"delays":[2],"exhausted":false},"case":"one-failure","randoms":[0],"failures":1}
-{"func":"retry_plan","out":{"waits":[1.15,2.15],"delays":[2,4],"exhausted":false},"case":"two-failures","randoms":[0.5,0.25],"failures":2}
-{"func":"retry_plan","out":{"waits":[1.27,2.54],"delays":[2,4],"exhausted":true},"case":"exhausted","randoms":[0.9,0.9],"failures":3}
-{"func":"retry_plan","out":{"waits":[1.1],"delays":[2],"exhausted":false},"case":"one-failure-mid-jitter","randoms":[0.3333333333333333],"failures":1}
+{"func":"retry_plan","out":{"waits":[1.1499999999999999,2.1499999999999999],"delays":[2,4],"exhausted":false},"case":"two-failures","randoms":[0.5,0.25],"failures":2}
+{"func":"retry_plan","out":{"waits":[1.27,2.54],"delays":[2,4],"exhausted":true},"case":"exhausted","randoms":[0.90000000000000002,0.90000000000000002],"failures":3}
+{"func":"retry_plan","out":{"waits":[1.1000000000000001],"delays":[2],"exhausted":false},"case":"one-failure-mid-jitter","randoms":[0.33333333333333331],"failures":1}
 {"func":"reconnect_delay","out":2,"case":"a1","attempt":1}
 {"func":"reconnect_delay","out":4,"case":"a2","attempt":2}
 {"func":"reconnect_delay","out":8,"case":"a3","attempt":3}

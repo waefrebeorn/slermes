@@ -15,4 +15,4 @@
 {"func":"search","out":{"result":{"success":false,"error":"DuckDuckGo search interrupted"},"safe_limit":5},"case":"interrupt","available":true,"seam":"interrupt","query":"cats","limit":5,"hits":[]}
 {"func":"search","out":{"result":{"success":false,"error":"DuckDuckGo search failed: boom"},"safe_limit":5},"case":"worker-error","available":true,"seam":"error","query":"cats","limit":5,"hits":[]}
 {"func":"setup_schema","out":{"name":"DuckDuckGo (ddgs)","badge":"free · no key · search only","tag":"Search via the ddgs Python package — no API key (pair with any extract provider)","env_vars":[],"post_setup":"ddgs"},"case":"picker-entry"}
-{"func":"constants","out":{"search_timeout_secs":30,"poll_interval_secs":0.1,"terminate_grace_secs":1,"name":"ddgs","display_name":"DuckDuckGo (ddgs)"},"case":"table"}
+{"func":"constants","out":{"search_timeout_secs":30,"poll_interval_secs":0.10000000000000001,"terminate_grace_secs":1,"name":"ddgs","display_name":"DuckDuckGo (ddgs)"},"case":"table"}

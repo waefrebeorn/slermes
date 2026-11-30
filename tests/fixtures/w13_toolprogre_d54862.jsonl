@@ -5,9 +5,9 @@
 {"func":"cap_tui_verbose_text","out":"[showing verbose tail; omitted 385 lines / 1540 chars]\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\nLAST","case":5,"text":"pad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\npad\nLAST"}
 {"func":"fmt_tool_duration","out":"","case":6,"seconds":null}
 {"func":"fmt_tool_duration","out":"1.2s","case":7,"seconds":1.25}
-{"func":"fmt_tool_duration","out":"10.0s","case":8,"seconds":9.96}
+{"func":"fmt_tool_duration","out":"10.0s","case":8,"seconds":9.9600000000000009}
 {"func":"fmt_tool_duration","out":"12s","case":9,"seconds":12.4}
-{"func":"fmt_tool_duration","out":"60s","case":10,"seconds":59.6}
+{"func":"fmt_tool_duration","out":"60s","case":10,"seconds":59.600000000000001}
 {"func":"fmt_tool_duration","out":"2m 5s","case":11,"seconds":125}
 {"func":"fmt_tool_duration","out":"2m","case":12,"seconds":120}
 {"func":"count_list","out":3,"case":13,"obj":{"data":{"web":[1,2,3]}},"path":["data","web"]}
@@ -32,7 +32,7 @@
 {"func":"tool_result_needs_user","out":false,"case":32,"result":"{\"error\": \"  \"}"}
 {"func":"int_or_skip","out":12,"case":33,"v":"12"}
 {"func":"int_or_skip","out":null,"case":34,"v":"12.5"}
-{"func":"int_or_skip","out":3,"case":35,"v":3.9}
+{"func":"int_or_skip","out":3,"case":35,"v":3.8999999999999999}
 {"func":"int_or_skip","out":null,"case":36,"v":null}
 {"func":"int_or_skip","out":1,"case":37,"v":true}
 {"func":"str_list","out":["a","1","True","None"],"case":38,"v":["a",1,true,null]}

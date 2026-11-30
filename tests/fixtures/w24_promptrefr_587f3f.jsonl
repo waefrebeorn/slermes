@@ -9,7 +9,7 @@
 {"func":"next_epoch","out":42,"case":"epoch-normal","current":41}
 {"func":"next_epoch","out":1,"case":"epoch-none","current":null}
 {"func":"next_epoch","out":13,"case":"epoch-numeric-text","current":"  12 "}
-{"func":"next_epoch","out":4,"case":"epoch-float-truncates","current":3.9}
+{"func":"next_epoch","out":4,"case":"epoch-float-truncates","current":3.8999999999999999}
 {"func":"next_epoch","out":-4,"case":"epoch-negative","current":-5}
 {"func":"next_epoch","out":2,"case":"epoch-true","current":true}
 {"func":"next_epoch","out":null,"case":"epoch-valueerror","current":"abc"}
@@ -19,7 +19,7 @@
 {"func":"epoch_from_row","out":0,"case":"row-null-cell","row":[null]}
 {"func":"epoch_from_row","out":41,"case":"row-int","row":[41]}
 {"func":"epoch_from_row","out":7,"case":"row-text","row":[" 7 "]}
-{"func":"epoch_from_row","out":3,"case":"row-float","row":[3.9]}
+{"func":"epoch_from_row","out":3,"case":"row-float","row":[3.8999999999999999]}
 {"func":"epoch_from_row","out":0,"case":"row-empty-text","row":[""]}
 {"func":"epoch_from_row","out":1,"case":"row-bool","row":[true]}
 {"func":"epoch_from_row","out":null,"case":"row-valueerror","row":["abc"]}

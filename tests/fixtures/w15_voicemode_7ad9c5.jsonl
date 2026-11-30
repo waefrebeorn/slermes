@@ -11,13 +11,13 @@
 {"func":"normalize","out":"a b c","case":"n2","text":"a   b\t\tc"}
 {"func":"normalize","out":"","case":"n3","text":""}
 {"func":"normalize","out":"mixed case spaces","case":"n4","text":"  MIXED Case  SPACES  "}
-{"func":"echo","out":true,"case":"e1","text":"hello world","spoken":"hello world","threshold":0.6}
-{"func":"echo","out":false,"case":"e2","text":"yes","spoken":"hello world","threshold":0.6}
-{"func":"echo","out":true,"case":"e3","text":"hello there friend","spoken":"well hello there friend indeed","threshold":0.6}
-{"func":"echo","out":false,"case":"e4","text":"stop","spoken":"stop please","threshold":0.6}
-{"func":"echo","out":false,"case":"e5","text":"","spoken":"hello world","threshold":0.6}
+{"func":"echo","out":true,"case":"e1","text":"hello world","spoken":"hello world","threshold":0.59999999999999998}
+{"func":"echo","out":false,"case":"e2","text":"yes","spoken":"hello world","threshold":0.59999999999999998}
+{"func":"echo","out":true,"case":"e3","text":"hello there friend","spoken":"well hello there friend indeed","threshold":0.59999999999999998}
+{"func":"echo","out":false,"case":"e4","text":"stop","spoken":"stop please","threshold":0.59999999999999998}
+{"func":"echo","out":false,"case":"e5","text":"","spoken":"hello world","threshold":0.59999999999999998}
 {"func":"echo","out":true,"case":"e6","text":"hello world","spoken":"hello world","threshold":1}
-{"func":"echo","out":true,"case":"e7","text":"THE   QUICK brown FOX","spoken":"the quick brown fox jumps","threshold":0.7}
+{"func":"echo","out":true,"case":"e7","text":"THE   QUICK brown FOX","spoken":"the quick brown fox jumps","threshold":0.69999999999999996}
 {"func":"stop_phrase","out":true,"case":"s1","text":" STOP!! ","phrases":["stop","halt"]}
 {"func":"stop_phrase","out":false,"case":"s2","text":"stop doing that","phrases":["stop","halt"]}
 {"func":"stop_phrase","out":false,"case":"s3","text":"stop","phrases":[]}

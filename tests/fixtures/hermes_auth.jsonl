@@ -33,12 +33,12 @@
 {"family":"placeholder","case":"ph_12","in":"your_placeholder_here","ret":1}
 {"family":"placeholder","case":"ph_13","in":null,"ret":0}
 {"family":"placeholder","case":"ph_14","in":"sk-xxxX","ret":1}
-{"family":"keyprefix","case":"k_0","prov":"openrouter","val":"sk-or-v1-abc","ret":1,"in":{"prov":"openrouter","val":"sk-or-v1-abc"}}
-{"family":"keyprefix","case":"k_1","prov":"openrouter","val":"sk-abc","ret":0,"in":{"prov":"openrouter","val":"sk-abc"}}
-{"family":"keyprefix","case":"k_2","prov":"openrouter","val":"","ret":0,"in":{"prov":"openrouter","val":""}}
-{"family":"keyprefix","case":"k_3","prov":"anthropic","val":"sk-ant-123","ret":0,"in":{"prov":"anthropic","val":"sk-ant-123"}}
-{"family":"keyprefix","case":"k_4","prov":"openrouter","val":"SK-OR-V1-XYZ","ret":0,"in":{"prov":"openrouter","val":"SK-OR-V1-XYZ"}}
-{"family":"keyprefix","case":"k_5","prov":"openai","val":"sk-123","ret":0,"in":{"prov":"openai","val":"sk-123"}}
+{"family":"keyprefix","case":"k_0","prov":"openrouter","val":"sk-or-v1-abc","ret":1}
+{"family":"keyprefix","case":"k_1","prov":"openrouter","val":"sk-abc","ret":0}
+{"family":"keyprefix","case":"k_2","prov":"openrouter","val":"","ret":0}
+{"family":"keyprefix","case":"k_3","prov":"anthropic","val":"sk-ant-123","ret":0}
+{"family":"keyprefix","case":"k_4","prov":"openrouter","val":"SK-OR-V1-XYZ","ret":0}
+{"family":"keyprefix","case":"k_5","prov":"openai","val":"sk-123","ret":0}
 {"family":"openrouter","case":"o_0","in":"sk-or-v1-abc","ret":1}
 {"family":"openrouter","case":"o_1","in":" sk-or-v1-xyz ","ret":1}
 {"family":"openrouter","case":"o_2","in":null,"ret":0}

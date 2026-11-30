@@ -14,11 +14,11 @@
 {"func":"maxlen","out":4000,"case":"unknown","provider":"weird"}
 {"func":"maxlen","out":777,"case":"command","provider":"mytts","cfg":{"providers":{"mytts":{"type":"command","command":"say","max_text_length":777}}}}
 {"func":"maxlen","out":5000,"case":"command_default","provider":"mytts","cfg":{"mytts":{"command":"say"}}}
-{"func":"profile","out":{"platform":"discord","max_file_bytes":10485760,"safety_ratio":0.85,"target_file_bytes":8912896},"case":"discord","platform":"discord"}
-{"func":"profile","out":{"platform":"telegram","max_file_bytes":52428800,"safety_ratio":0.85,"target_file_bytes":44564480},"case":"telegram","platform":"telegram"}
-{"func":"profile","out":{"platform":"default","max_file_bytes":10485760,"safety_ratio":0.85,"target_file_bytes":8912896},"case":"default","platform":""}
+{"func":"profile","out":{"platform":"discord","max_file_bytes":10485760,"safety_ratio":0.84999999999999998,"target_file_bytes":8912896},"case":"discord","platform":"discord"}
+{"func":"profile","out":{"platform":"telegram","max_file_bytes":52428800,"safety_ratio":0.84999999999999998,"target_file_bytes":44564480},"case":"telegram","platform":"telegram"}
+{"func":"profile","out":{"platform":"default","max_file_bytes":10485760,"safety_ratio":0.84999999999999998,"target_file_bytes":8912896},"case":"default","platform":""}
 {"func":"profile","out":{"platform":"discord","max_file_bytes":9999,"safety_ratio":0.5,"target_file_bytes":4999},"case":"override","platform":"discord","cfg":{"delivery_profiles":{"discord":{"max_file_bytes":9999,"safety_ratio":0.5}}}}
-{"func":"profile","out":{"platform":"discord","max_file_bytes":10485760,"safety_ratio":0.85,"target_file_bytes":8912896},"case":"bad_ratio","platform":"discord","cfg":{"delivery_profiles":{"discord":{"safety_ratio":2}}}}
+{"func":"profile","out":{"platform":"discord","max_file_bytes":10485760,"safety_ratio":0.84999999999999998,"target_file_bytes":8912896},"case":"bad_ratio","platform":"discord","cfg":{"delivery_profiles":{"discord":{"safety_ratio":2}}}}
 {"func":"pack","out":["a b c"],"case":"simple","pieces":["a","b","c"],"max_chars":5,"slice_oversized":false}
 {"func":"pack","out":["alpha","beta","gamma"],"case":"multichunk","pieces":["alpha","beta","gamma"],"max_chars":8,"slice_oversized":false}
 {"func":"pack","out":["abcd","efgh","ij","x"],"case":"oversize","pieces":["abcdefghij","x"],"max_chars":4,"slice_oversized":true}

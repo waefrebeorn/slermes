@@ -32,9 +32,9 @@
 {"func":"run_status","out":{"run_id":"run-3","status":"running","approval":null},"case":"controls_without_approval","full":{"run_id":"run-3","status":"running","pending_controls":[{"kind":"clarify","prompt_id":"p-1"}]}}
 {"func":"run_status","out":{"run_id":"run-4","status":"running","approval":null},"case":"empty_controls","full":{"run_id":"run-4","status":"running","pending_controls":[]}}
 {"func":"run_status","out":{"run_id":"run-5","status":"running","approval":null},"case":"approval_null_overrides","full":{"run_id":"run-5","status":"running","approval":{"request_id":"old"},"pending_controls":[]}}
-{"func":"next_poll_delay","out":0.1,"case":"cold_start","cached":null,"poll_min_seconds":0.1,"poll_max_seconds":2}
-{"func":"next_poll_delay","out":1,"case":"doubling","cached":{"delay":0.5},"poll_min_seconds":0.1,"poll_max_seconds":2}
-{"func":"next_poll_delay","out":2,"case":"clamped_max","cached":{"delay":1.5},"poll_min_seconds":0.1,"poll_max_seconds":2}
+{"func":"next_poll_delay","out":0.10000000000000001,"case":"cold_start","cached":null,"poll_min_seconds":0.10000000000000001,"poll_max_seconds":2}
+{"func":"next_poll_delay","out":1,"case":"doubling","cached":{"delay":0.5},"poll_min_seconds":0.10000000000000001,"poll_max_seconds":2}
+{"func":"next_poll_delay","out":2,"case":"clamped_max","cached":{"delay":1.5},"poll_min_seconds":0.10000000000000001,"poll_max_seconds":2}
 {"func":"next_poll_delay","out":0.25,"case":"clamped_min","cached":{"delay":0.01},"poll_min_seconds":0.25,"poll_max_seconds":2}
 {"func":"next_poll_delay","out":2,"case":"cold_with_wide_bounds","cached":null,"poll_min_seconds":2,"poll_max_seconds":8}
 {"func":"require_room_grant","out":{"ok":true,"value":"grant-abc"},"case":"valid","grant":"grant-abc"}

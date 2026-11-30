@@ -6,7 +6,7 @@
 {"func":"dm_role_auth_guild","out":null,"case":"empty-string","raw":""}
 {"func":"dm_role_auth_guild","out":null,"case":"falsy-null","raw":null}
 {"func":"dm_role_auth_guild","out":null,"case":"non-numeric","raw":"abc"}
-{"func":"dm_role_auth_guild","out":1,"case":"float-truncates","raw":1.9}
+{"func":"dm_role_auth_guild","out":1,"case":"float-truncates","raw":1.8999999999999999}
 {"func":"dm_role_auth_guild","out":1,"case":"type-mismatch-bool","raw":true}
 {"func":"discord_prompt_timeout","out":300,"case":"normal","raw":300}
 {"func":"discord_prompt_timeout","out":30,"case":"below-min","raw":10}
@@ -17,7 +17,7 @@
 {"func":"discord_prompt_timeout","out":300,"case":"falsy-null","raw":null}
 {"func":"discord_prompt_timeout","out":600,"case":"numeric-string","raw":"600"}
 {"func":"discord_prompt_timeout","out":300,"case":"non-numeric","raw":"soon"}
-{"func":"discord_prompt_timeout","out":45,"case":"float-truncates","raw":45.9}
+{"func":"discord_prompt_timeout","out":45,"case":"float-truncates","raw":45.899999999999999}
 {"func":"exec_approval_gate","out":{"require_admin":true,"admin_user_ids":["1","2"]},"case":"on-with-admins","extra":{"require_admin_for_exec_approval":true,"allow_admin_from":["1","2"]}}
 {"func":"exec_approval_gate","out":{"require_admin":true,"admin_user_ids":["7","8"]},"case":"on-yes-string","extra":{"require_admin_for_exec_approval":"yes","allow_admin_from":"7,8"}}
 {"func":"exec_approval_gate","out":{"require_admin":true,"admin_user_ids":[]},"case":"on-fail-closed","extra":{"require_admin_for_exec_approval":true}}

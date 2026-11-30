@@ -14,7 +14,7 @@
 {"func":"config_number","out":3.5,"cfg":{"timeout":"3.5"},"key":"timeout","default":60,"cast":"float","case":"float string"}
 {"func":"config_number","out":60,"cfg":{"timeout":"bad"},"key":"timeout","default":60,"cast":"float","case":"float invalid -> default"}
 {"func":"config_number","out":30,"cfg":{},"key":"timeout","default":30,"cast":"float","case":"missing key -> default cast"}
-{"func":"config_number","out":3,"cfg":{"n":3.9},"key":"n","default":5,"cast":"int","case":"int truncates number"}
+{"func":"config_number","out":3,"cfg":{"n":3.8999999999999999},"key":"n","default":5,"cast":"int","case":"int truncates number"}
 {"func":"config_number","out":7,"cfg":{"n":"7"},"key":"n","default":5,"cast":"int","case":"int string"}
 {"func":"config_number","out":5,"cfg":{"n":"3.5"},"key":"n","default":5,"cast":"int","case":"int invalid string -> default"}
 {"func":"config_number","out":5,"cfg":{"n":null},"key":"n","default":5,"cast":"int","case":"null -> default"}

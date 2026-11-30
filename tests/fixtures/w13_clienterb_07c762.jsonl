@@ -1,7 +1,7 @@
 {"func":"note_text_change","out":{"ret":10,"burst_at":-1000000000,"held":false},"now":10,"last":0,"burst":-1000000000,"held":false}
 {"func":"note_text_change","out":{"ret":10.01,"burst_at":-1000000000,"held":false},"now":10.01,"last":10,"burst":-1000000000,"held":false}
-{"func":"note_text_change","out":{"ret":10.1,"burst_at":10.1,"held":false},"now":10.1,"last":10,"burst":9.9,"held":false}
-{"func":"note_text_change","out":{"ret":10.1,"burst_at":10.1,"held":false},"now":10.1,"last":10,"burst":9.9,"held":true}
+{"func":"note_text_change","out":{"ret":10.1,"burst_at":10.1,"held":false},"now":10.1,"last":10,"burst":9.9000000000000004,"held":false}
+{"func":"note_text_change","out":{"ret":10.1,"burst_at":10.1,"held":false},"now":10.1,"last":10,"burst":9.9000000000000004,"held":true}
 {"func":"handle_burst_enter","out":{"ret":false,"doc":"hello","held":false,"burst_at":-1000000000,"submit":0,"scheduled":false,"post_doc":"hello","post_held":false,"post_submit":0},"doc":"hello","now":10,"last":0,"burst":-1000000000,"held":false,"has_kp":true,"has_loop":true,"queue":false,"running":true,"settle":false,"clear_held":false,"edit_doc":false,"change_last":false}
 {"func":"handle_burst_enter","out":{"ret":true,"doc":"hello\n","held":false,"burst_at":10.01,"submit":0,"scheduled":false,"post_doc":"hello\n","post_held":false,"post_submit":0},"doc":"hello","now":10.01,"last":10,"burst":-1000000000,"held":false,"has_kp":false,"has_loop":true,"queue":false,"running":true,"settle":false,"clear_held":false,"edit_doc":false,"change_last":false}
 {"func":"handle_burst_enter","out":{"ret":true,"doc":"hello\n","held":false,"burst_at":10.01,"submit":0,"scheduled":false,"post_doc":"hello\n","post_held":false,"post_submit":0},"doc":"hello","now":10.01,"last":10,"burst":10,"held":false,"has_kp":true,"has_loop":true,"queue":false,"running":true,"settle":false,"clear_held":false,"edit_doc":false,"change_last":false}

@@ -98,7 +98,7 @@
 {"func":"_int_or_zero","in":{"args":{"value":null}},"out":{"ret":{"__raise__":"TypeError","message":"int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"},"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":[]}},"out":{"ret":{"__raise__":"TypeError","message":"int() argument must be a string, a bytes-like object or a real number, not 'list'"},"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":true}},"out":{"ret":1,"trace":[],"state":{}}}
-{"func":"_int_or_zero","in":{"args":{"value":3.7}},"out":{"ret":3,"trace":[],"state":{}}}
+{"func":"_int_or_zero","in":{"args":{"value":3.7000000000000002}},"out":{"ret":3,"trace":[],"state":{}}}
 {"func":"_int_or_zero","in":{"args":{"value":"1_"}},"out":{"ret":0,"trace":[],"state":{}}}
 {"func":"_first_truthy","in":{"args":{"mapping":{"a":0,"b":"","c":"x"},"keys":["a","b","c"]}},"out":{"ret":"x","trace":[],"state":{}}}
 {"func":"_first_truthy","in":{"args":{"mapping":{"a":0,"b":false},"keys":["a","b"]}},"out":{"ret":null,"trace":[],"state":{}}}

@@ -8,7 +8,7 @@
 {"func":"str_param","out":"D","params":{"source":false},"key":"source","default":"D","case":"bool False falsy -> default"}
 {"func":"int_param","out":42,"params":{"n":"42"},"key":"n","default":9,"case":"numeric string"}
 {"func":"int_param","out":-7,"params":{"n":"  -7 "},"key":"n","default":9,"case":"spaced negative string"}
-{"func":"int_param","out":3,"params":{"n":3.9},"key":"n","default":9,"case":"float truncates"}
+{"func":"int_param","out":3,"params":{"n":3.8999999999999999},"key":"n","default":9,"case":"float truncates"}
 {"func":"int_param","out":9,"params":{"n":"oops"},"key":"n","default":9,"case":"unparsable -> default"}
 {"func":"int_param","out":9,"params":{},"key":"n","default":9,"case":"missing -> default"}
 {"func":"int_param","out":9,"params":{"n":null},"key":"n","default":9,"case":"null -> default"}

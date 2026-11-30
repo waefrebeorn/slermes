@@ -108,7 +108,7 @@
 {"case":108,"fn":"split_version_suffix","in":{"rest":"v2-omni"},"out":[[2],"omni"]}
 {"case":109,"fn":"split_version_suffix","in":{"rest":"0613"},"out":[[613],""]}
 {"case":110,"fn":"split_version_suffix","in":{"rest":"2411"},"out":[[2411],""]}
-{"case":111,"fn":"split_version_suffix","in":{"rest":"1.2.3.4"},"out":[[1.2,3.4],""]}
+{"case":111,"fn":"split_version_suffix","in":{"rest":"1.2.3.4"},"out":[[1.2,3.3999999999999999],""]}
 {"case":112,"fn":"split_version_suffix","in":{"rest":".."},"out":[[],""]}
 {"case":113,"fn":"split_version_suffix","in":{"rest":"v-2"},"out":[[2],""]}
 {"case":114,"fn":"model_sort_key","in":{"model_id":"mimo-v2.5-pro","prefix":"mimo"},"out":[-2.5,0,"pro",0,0]}
@@ -116,11 +116,11 @@
 {"case":116,"fn":"model_sort_key","in":{"model_id":"mimo-v2-omni","prefix":"mimo"},"out":[-2,1,"omni",0,0]}
 {"case":117,"fn":"model_sort_key","in":{"model_id":"mimo","prefix":"mimo"},"out":[1,"",0,0]}
 {"case":118,"fn":"model_sort_key","in":{"model_id":"claude-opus-4-20250514","prefix":"claude-opus"},"out":[-4,1,"",1,-20250514]}
-{"case":119,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-sol","prefix":"gpt"},"out":[-5.6,0,"sol",0,0]}
-{"case":120,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-luna","prefix":"gpt"},"out":[-5.6,1,"luna",0,0]}
-{"case":121,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-terra","prefix":"gpt"},"out":[-5.6,1,"terra",0,0]}
-{"case":122,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-astra","prefix":"gpt"},"out":[-5.6,0,"astra",0,0]}
-{"case":123,"fn":"model_sort_key","in":{"model_id":"gpt-5.6","prefix":"gpt"},"out":[-5.6,1,"",0,0]}
+{"case":119,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-sol","prefix":"gpt"},"out":[-5.5999999999999996,0,"sol",0,0]}
+{"case":120,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-luna","prefix":"gpt"},"out":[-5.5999999999999996,1,"luna",0,0]}
+{"case":121,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-terra","prefix":"gpt"},"out":[-5.5999999999999996,1,"terra",0,0]}
+{"case":122,"fn":"model_sort_key","in":{"model_id":"gpt-5.6-astra","prefix":"gpt"},"out":[-5.5999999999999996,0,"astra",0,0]}
+{"case":123,"fn":"model_sort_key","in":{"model_id":"gpt-5.6","prefix":"gpt"},"out":[-5.5999999999999996,1,"",0,0]}
 {"case":124,"fn":"model_sort_key","in":{"model_id":"x","prefix":""},"out":[1,"x",0,0]}
 {"case":125,"fn":"model_sort_key","in":{"model_id":"short","prefix":"longer"},"out":[1,"",0,0]}
 {"case":126,"fn":"model_sort_key","in":{"model_id":"mistral-large-2411","prefix":"mistral-large"},"out":[-2411,1,"",0,0]}

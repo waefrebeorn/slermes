@@ -4,7 +4,7 @@
 {"func":"fmt","out":"1,000,000","case":"millions","amount":1000000}
 {"func":"fmt","out":"12.5","case":"float half","amount":12.5}
 {"func":"fmt","out":"1,234.5","case":"float thousands","amount":1234.5}
-{"func":"fmt","out":"3.14","case":"pi","amount":3.14159}
+{"func":"fmt","out":"3.14","case":"pi","amount":3.1415899999999999}
 {"func":"fmt","out":"1","case":"one","amount":1}
 {"func":"fmt","out":"100,000","case":"hundred k","amount":100000}
 {"func":"qty","out":"1 credit","case":"singular","amount":1,"unit":"credits"}

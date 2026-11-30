@@ -12,7 +12,7 @@
 {"func":"format_price","out":"$0.50","s":"0.0000005"}
 {"func":"price_float","out":null,"raw":null,"positive":true}
 {"func":"price_float","out":null,"raw":"","positive":true}
-{"func":"price_float","out":0.0005,"raw":"0.0005","positive":true}
+{"func":"price_float","out":0.00050000000000000001,"raw":"0.0005","positive":true}
 {"func":"price_float","out":null,"raw":"-1","positive":false}
 {"func":"price_float","out":0,"raw":0,"positive":false}
 {"func":"price_float","out":null,"raw":"abc","positive":false}

@@ -20,7 +20,7 @@
 {"func":"coerce_int","out":5,"case":"string","value":"5","default":3,"min_value":1}
 {"func":"coerce_int","out":7,"case":"below min","value":"0","default":7,"min_value":1}
 {"func":"coerce_int","out":9,"case":"bad","value":"abc","default":9,"min_value":0}
-{"func":"coerce_int","out":3,"case":"float","value":3.9,"default":2,"min_value":0}
+{"func":"coerce_int","out":3,"case":"float","value":3.8999999999999999,"default":2,"min_value":0}
 {"func":"coerce_int","out":1,"case":"negative","value":"-4","default":1,"min_value":0}
 {"func":"coerce_int","out":8,"case":"spaces","value":" 8 ","default":1,"min_value":0}
 {"func":"coerce_int","out":1,"case":"bool","value":true,"default":1,"min_value":0}

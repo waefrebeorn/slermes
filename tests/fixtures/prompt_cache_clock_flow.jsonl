@@ -154,7 +154,7 @@
 {"func":"cache_certainly_cold","in":{"window":{"confidence":"proven","estimated_until":100},"now":null,"io":{"time":{"__raise__":"RuntimeError","msg":"x"}}},"out":{"ret":{"__raise__":"RuntimeError"},"trace":[{"ev":"time","args":{},"ret":{"__raise__":"RuntimeError","msg":"x"}}],"state":{}}}
 {"func":"_duration","in":{"seconds":0},"out":{"ret":"0s","trace":[],"state":{}}}
 {"func":"_duration","in":{"seconds":59},"out":{"ret":"59s","trace":[],"state":{}}}
-{"func":"_duration","in":{"seconds":59.9},"out":{"ret":"59s","trace":[],"state":{}}}
+{"func":"_duration","in":{"seconds":59.899999999999999},"out":{"ret":"59s","trace":[],"state":{}}}
 {"func":"_duration","in":{"seconds":60},"out":{"ret":"1m","trace":[],"state":{}}}
 {"func":"_duration","in":{"seconds":61},"out":{"ret":"1m 1s","trace":[],"state":{}}}
 {"func":"_duration","in":{"seconds":3599},"out":{"ret":"59m 59s","trace":[],"state":{}}}

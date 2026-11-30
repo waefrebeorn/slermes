@@ -11,18 +11,18 @@
 {"func":"read_number","out":0,"case":"null","value":null,"kind":"int","zero":0}
 {"func":"read_number","out":12,"case":"text","value":"12","kind":"int","zero":0}
 {"func":"read_number","out":0,"case":"bad_text","value":"nope","kind":"int","zero":0}
-{"func":"read_number","out":3,"case":"float_trunc","value":3.9,"kind":"int","zero":0}
+{"func":"read_number","out":3,"case":"float_trunc","value":3.8999999999999999,"kind":"int","zero":0}
 {"func":"read_number","out":1,"case":"bool","value":true,"kind":"int","zero":0}
 {"func":"read_number","out":0,"case":"hexish","value":" 0x10 ","kind":"int","zero":0}
 {"func":"read_number","out":0,"case":"negative","value":-5,"kind":"int","zero":0}
-{"func":"read_number","out":3.9,"case":"float_value","value":3.9,"kind":"float","zero":0}
+{"func":"read_number","out":3.8999999999999999,"case":"float_value","value":3.8999999999999999,"kind":"float","zero":0}
 {"func":"read_number","out":1000,"case":"float_text","value":"1e3","kind":"float","zero":0}
 {"func":"read_number","out":0,"case":"float_bad","value":"bad","kind":"float","zero":0}
 {"func":"read_number","out":5,"case":"zero_floor","value":3,"kind":"int","zero":5}
 {"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[3,"s1"]},"case":"three","column":"compression_fallback_streak","session_id":"s1","streak":3}
 {"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[0,"s1"]},"case":"negative","column":"compression_fallback_streak","session_id":"s1","streak":-2}
 {"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[5,"s1"]},"case":"text","column":"compression_fallback_streak","session_id":"s1","streak":"5"}
-{"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[2,"s1"]},"case":"float_trunc","column":"compression_fallback_streak","session_id":"s1","streak":2.7}
+{"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[2,"s1"]},"case":"float_trunc","column":"compression_fallback_streak","session_id":"s1","streak":2.7000000000000002}
 {"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_fallback_streak = ? WHERE id = ?","params":[1,"s1"]},"case":"bool","column":"compression_fallback_streak","session_id":"s1","streak":true}
 {"func":"streak_write","out":null,"case":"no_session","column":"compression_fallback_streak","session_id":"","streak":3}
 {"func":"streak_write","out":{"sql":"UPDATE sessions SET compression_ineffective_count = ? WHERE id = ?","params":[2,"s1"]},"case":"ineffective_column","column":"compression_ineffective_count","session_id":"s1","streak":2}

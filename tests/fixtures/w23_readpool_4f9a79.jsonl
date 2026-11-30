@@ -1,13 +1,13 @@
 {"func":"consts","out":{"pool_max":8,"process_max":24,"handles_warn":4,"fd_reserve":64,"fd_cache_seconds":0.25,"pool_warn_seconds":60},"case":"constants"}
 {"func":"fd_headroom","out":{"ok":true,"cached":200,"probed":false},"case":"no-rlimit-fails-open","soft":null,"stamp":0,"now":5,"cached":200,"probe":300}
 {"func":"fd_headroom","out":{"ok":true,"cached":100,"probed":true},"case":"cold-cache-probes","soft":256,"stamp":0,"now":5,"cached":null,"probe":100}
-{"func":"fd_headroom","out":{"ok":true,"cached":100,"probed":false},"case":"fresh-cache-room","soft":256,"stamp":1,"now":1.1,"cached":100,"probe":999}
-{"func":"fd_headroom","out":{"ok":false,"cached":200,"probed":false},"case":"fresh-cache-tight","soft":256,"stamp":1,"now":1.1,"cached":200,"probe":1}
+{"func":"fd_headroom","out":{"ok":true,"cached":100,"probed":false},"case":"fresh-cache-room","soft":256,"stamp":1,"now":1.1000000000000001,"cached":100,"probe":999}
+{"func":"fd_headroom","out":{"ok":false,"cached":200,"probed":false},"case":"fresh-cache-tight","soft":256,"stamp":1,"now":1.1000000000000001,"cached":200,"probe":1}
 {"func":"fd_headroom","out":{"ok":true,"cached":10,"probed":true},"case":"stale-cache-reprobes","soft":256,"stamp":1,"now":2,"cached":200,"probe":10}
 {"func":"fd_headroom","out":{"ok":true,"cached":null,"probed":true},"case":"unmeasurable-count","soft":256,"stamp":1,"now":2,"cached":5,"probe":null}
 {"func":"fd_headroom","out":{"ok":false,"cached":-1,"probed":false},"case":"starved-probe","soft":256,"stamp":1,"now":1.05,"cached":-1,"probe":5}
-{"func":"fd_headroom","out":{"ok":false,"cached":36,"probed":false},"case":"reserve-boundary","soft":100,"stamp":0,"now":0.1,"cached":36,"probe":36}
-{"func":"fd_headroom","out":{"ok":true,"cached":35,"probed":false},"case":"reserve-just-over","soft":100,"stamp":0,"now":0.1,"cached":35,"probe":35}
+{"func":"fd_headroom","out":{"ok":false,"cached":36,"probed":false},"case":"reserve-boundary","soft":100,"stamp":0,"now":0.10000000000000001,"cached":36,"probe":36}
+{"func":"fd_headroom","out":{"ok":true,"cached":35,"probed":false},"case":"reserve-just-over","soft":100,"stamp":0,"now":0.10000000000000001,"cached":35,"probe":35}
 {"func":"fd_soft_limit","out":{"soft":4096},"case":"plain-rlimit","module":true,"soft":4096,"raise":null}
 {"func":"fd_soft_limit","out":{"soft":null},"case":"infinite-rlimit","module":true,"soft":4096,"infinity":true}
 {"func":"fd_soft_limit","out":{"soft":null},"case":"minus-one","module":true,"soft":-1}

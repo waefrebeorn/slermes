@@ -1,23 +1,23 @@
-{"fn":"is_object_id","case":"sha1","out":true,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"sha256","out":true,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"short","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"long","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"upper","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"non-hex","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"trailing","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"head","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"path","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"empty","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"is_object_id","case":"null","out":false,"in":{"fn":"is_object_id"}}
-{"fn":"_git_dir","case":"directory","out":"/repo/.git","in":{"fn":"_git_dir"}}
-{"fn":"_git_dir","case":"worktree","out":"/repo//repo/.git/worktrees/wt","in":{"fn":"_git_dir"}}
-{"fn":"_git_dir","case":"worktree-pad","out":"/repo//other/path","in":{"fn":"_git_dir"}}
-{"fn":"_git_dir","case":"bom","out":"/repo//bom/path","in":{"fn":"_git_dir"}}
-{"fn":"_git_dir","case":"not-gitdir","out":"/repo/.git","in":{"fn":"_git_dir"}}
-{"fn":"recovery_closure_dir","case":"ok-sha1","out":"/repo/.git/hermes-update-recovery/0123456789abcdef0123456789abcdef01234567","err":null,"in":{"fn":"recovery_closure_dir","err":null}}
-{"fn":"recovery_closure_dir","case":"ok-sha256","out":"/repo/.git/hermes-update-recovery/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","err":null,"in":{"fn":"recovery_closure_dir","err":null}}
-{"fn":"recovery_closure_dir","case":"head","out":null,"err":"not a commit id: 'HEAD'","in":{"fn":"recovery_closure_dir","err":"not a commit id: 'HEAD'"}}
-{"fn":"recovery_closure_dir","case":"path","out":null,"err":"not a commit id: '../x'","in":{"fn":"recovery_closure_dir","err":"not a commit id: '../x'"}}
-{"fn":"recovery_closure_dir","case":"short","out":null,"err":"not a commit id: 'abc'","in":{"fn":"recovery_closure_dir","err":"not a commit id: 'abc'"}}
-{"fn":"interrupted_pull_marker","case":"plain","out":"/repo/.git/hermes-update-pull","in":{"fn":"interrupted_pull_marker"}}
-{"fn":"interrupted_pull_marker","case":"worktree","out":"/repo//repo/.git/worktrees/wt/hermes-update-pull","in":{"fn":"interrupted_pull_marker"}}
+{"fn":"is_object_id","case":"sha1","out":true}
+{"fn":"is_object_id","case":"sha256","out":true}
+{"fn":"is_object_id","case":"short","out":false}
+{"fn":"is_object_id","case":"long","out":false}
+{"fn":"is_object_id","case":"upper","out":false}
+{"fn":"is_object_id","case":"non-hex","out":false}
+{"fn":"is_object_id","case":"trailing","out":false}
+{"fn":"is_object_id","case":"head","out":false}
+{"fn":"is_object_id","case":"path","out":false}
+{"fn":"is_object_id","case":"empty","out":false}
+{"fn":"is_object_id","case":"null","out":false}
+{"fn":"_git_dir","case":"directory","out":"/repo/.git"}
+{"fn":"_git_dir","case":"worktree","out":"/repo//repo/.git/worktrees/wt"}
+{"fn":"_git_dir","case":"worktree-pad","out":"/repo//other/path"}
+{"fn":"_git_dir","case":"bom","out":"/repo//bom/path"}
+{"fn":"_git_dir","case":"not-gitdir","out":"/repo/.git"}
+{"fn":"recovery_closure_dir","case":"ok-sha1","out":"/repo/.git/hermes-update-recovery/0123456789abcdef0123456789abcdef01234567","err":null}
+{"fn":"recovery_closure_dir","case":"ok-sha256","out":"/repo/.git/hermes-update-recovery/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","err":null}
+{"fn":"recovery_closure_dir","case":"head","out":null,"err":"not a commit id: 'HEAD'"}
+{"fn":"recovery_closure_dir","case":"path","out":null,"err":"not a commit id: '../x'"}
+{"fn":"recovery_closure_dir","case":"short","out":null,"err":"not a commit id: 'abc'"}
+{"fn":"interrupted_pull_marker","case":"plain","out":"/repo/.git/hermes-update-pull"}
+{"fn":"interrupted_pull_marker","case":"worktree","out":"/repo//repo/.git/worktrees/wt/hermes-update-pull"}

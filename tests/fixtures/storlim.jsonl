@@ -11,4 +11,4 @@
 {"func":"limit","out":"1000","key":"custom","fallback":"9","sessions":{"custom":"1_000"}}
 {"func":"limit","out":"9","key":"custom","fallback":"9","sessions":{"custom":"  -5 "}}
 {"func":"limit","out":"1","key":"custom","fallback":"9","sessions":{"custom":true}}
-{"func":"limit","out":"2","key":"custom","fallback":"9","sessions":{"custom":2.9}}
+{"func":"limit","out":"2","key":"custom","fallback":"9","sessions":{"custom":2.8999999999999999}}

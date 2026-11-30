@@ -42,7 +42,7 @@
 {"func":"min_free_mb","out":1536,"case":"junk-string","cfg":{"min_free_memory_mb":"abc"}}
 {"func":"min_free_mb","out":1536,"case":"null-value","cfg":{"min_free_memory_mb":null}}
 {"func":"min_free_mb","out":1,"case":"bool-value","cfg":{"min_free_memory_mb":true}}
-{"func":"min_free_mb","out":3,"case":"float-value","cfg":{"min_free_memory_mb":3.9}}
+{"func":"min_free_mb","out":3,"case":"float-value","cfg":{"min_free_memory_mb":3.8999999999999999}}
 {"func":"min_free_mb","out":1536,"case":"no-section"}
 {"func":"tight_headroom_mb","out":2048,"case":"default-floor","floor":1536}
 {"func":"tight_headroom_mb","out":2000,"case":"round-floor","floor":1500}

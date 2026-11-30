@@ -7,7 +7,7 @@
 {"func":"limit","out":10,"section":{},"key":"max_concurrent_children"}
 {"func":"limit","out":10,"section":{"max_concurrent_children":null},"key":"max_concurrent_children"}
 {"func":"limit","out":3,"section":{"max_spawn_depth":3},"key":"max_spawn_depth"}
-{"func":"limit","out":2,"section":{"max_spawn_depth":2.9},"key":"max_spawn_depth"}
+{"func":"limit","out":2,"section":{"max_spawn_depth":2.8999999999999999},"key":"max_spawn_depth"}
 {"func":"limit","out":1,"section":{"max_spawn_depth":true},"key":"max_spawn_depth"}
 {"func":"limit","out":1,"section":{"max_spawn_depth":false},"key":"max_spawn_depth"}
 {"func":"limit","out":1,"section":{"max_spawn_depth":null},"key":"max_spawn_depth"}

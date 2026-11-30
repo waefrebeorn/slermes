@@ -14,17 +14,17 @@
 {"func":"integrity_problem","out":"x","case":"short-rows","rows":[[],["x"]]}
 {"func":"integrity_problem","out":"a; b; c","case":"skips-ok-rows","rows":[["ok"],["a"],["Ok"],["b"],["c"],["d"]]}
 {"func":"budget","out":{"remaining":2.75,"busy_timeout":2.75},"case":"mid","deadline":10,"now":7.25}
-{"func":"budget","out":{"remaining":0,"busy_timeout":0.05},"case":"expired-exactly","deadline":10,"now":10}
-{"func":"budget","out":{"remaining":0,"busy_timeout":0.05},"case":"past","deadline":10,"now":12.5}
-{"func":"budget","out":{"remaining":0.009999999999999787,"busy_timeout":0.05},"case":"under-floor","deadline":3,"now":2.99}
+{"func":"budget","out":{"remaining":0,"busy_timeout":0.050000000000000003},"case":"expired-exactly","deadline":10,"now":10}
+{"func":"budget","out":{"remaining":0,"busy_timeout":0.050000000000000003},"case":"past","deadline":10,"now":12.5}
+{"func":"budget","out":{"remaining":0.0099999999999997868,"busy_timeout":0.050000000000000003},"case":"under-floor","deadline":3,"now":2.9900000000000002}
 {"func":"budget","out":{"remaining":3,"busy_timeout":3},"case":"full","deadline":3,"now":0}
-{"func":"budget","out":{"remaining":0,"busy_timeout":0.05},"case":"zero","deadline":0,"now":0}
+{"func":"budget","out":{"remaining":0,"busy_timeout":0.050000000000000003},"case":"zero","deadline":0,"now":0}
 {"func":"budget_check","out":{"raise":false,"message":null},"case":"ok","expired":false,"remaining":2.5}
 {"func":"budget_check","out":{"raise":true,"message":"browse schema catch-up exceeded its time budget"},"case":"expired","expired":true,"remaining":2.5}
 {"func":"budget_check","out":{"raise":true,"message":"browse schema catch-up exceeded its time budget"},"case":"no-time-left","expired":false,"remaining":0}
 {"func":"budget_check","out":{"raise":true,"message":"browse schema catch-up exceeded its time budget"},"case":"negative","expired":false,"remaining":-1}
 {"func":"budget_check","out":{"raise":true,"message":"browse schema catch-up exceeded its time budget"},"case":"expired-and-zero","expired":true,"remaining":0}
-{"func":"constants","out":{"browse_reconcile_budget_s":3,"browse_integrity_budget_s":3,"budget_progress_ops":1000,"sibling_poll_s":0.1},"case":"browse-budgets"}
+{"func":"constants","out":{"browse_reconcile_budget_s":3,"browse_integrity_budget_s":3,"budget_progress_ops":1000,"sibling_poll_s":0.10000000000000001},"case":"browse-budgets"}
 {"func":"integrity_problem","out":null,"case":"null-rows","rows":null}
 {"func":"history_tables","out":{"ok":true,"error":null},"case":"non-string-entries","names":[1,"sessions","messages"]}
-{"func":"budget","out":{"remaining":0.010000000000000009,"busy_timeout":0.05},"case":"tiny-positive","deadline":1,"now":0.99}
+{"func":"budget","out":{"remaining":0.010000000000000009,"busy_timeout":0.050000000000000003},"case":"tiny-positive","deadline":1,"now":0.98999999999999999}

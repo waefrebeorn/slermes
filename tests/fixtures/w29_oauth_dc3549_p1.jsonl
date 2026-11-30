@@ -8,7 +8,7 @@
 {"func":"truncate_token","out":"abcdef","case":"exact-boundary","value":"abcdef","visible":6}
 {"func":"epoch_ms_to_iso","out":"2023-11-14T22:13:20+00:00","case":"whole-seconds","value":1700000000000}
 {"func":"epoch_ms_to_iso","out":"2023-11-14T22:13:20.123000+00:00","case":"millisecond-fraction","value":1700000000123}
-{"func":"epoch_ms_to_iso","out":"2023-11-14T22:13:20.123456+00:00","case":"microsecond-fraction","value":1700000000123.456}
+{"func":"epoch_ms_to_iso","out":"2023-11-14T22:13:20.123456+00:00","case":"microsecond-fraction","value":1700000000123.4561}
 {"func":"epoch_ms_to_iso","out":null,"case":"epoch-zero-is-none","value":0}
 {"func":"epoch_ms_to_iso","out":null,"case":"none-value","value":null}
 {"func":"status_card","out":{"logged_in":true,"source":"nous_portal","source_label":"Nous Portal","token_preview":"…abcdef","expires_at":"2026-01-01T00:00:00+00:00","has_refresh_token":true,"last_refresh":"2025-12-31T23:00:00+00:00"},"case":"full-with-last-refresh","raw":{"logged_in":true},"source":"nous_portal","source_label":"Nous Portal","token_preview":"…abcdef","expires_at":"2026-01-01T00:00:00+00:00","has_refresh_token":true,"last_refresh_present":true,"last_refresh":"2025-12-31T23:00:00+00:00"}

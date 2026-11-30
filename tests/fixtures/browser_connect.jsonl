@@ -8,7 +8,7 @@
 {"fn":"_classify_default","in":" Canary ","out":null}
 {"fn":"_classify_default","in":"dev","out":"__unsupported_channel__"}
 {"fn":"_classify_default","in":"chromium","out":null}
-{"fn":"_first_present","case":"all-missing","out":null,"in":{"fn":"_first_present"}}
-{"fn":"_first_present","case":"empty","out":null,"in":{"fn":"_first_present"}}
-{"fn":"_first_present","case":"second-exists","out":"tests/t_port_browser_connect.c","in":{"fn":"_first_present"}}
-{"fn":"_first_present","case":"directory-not-file","out":null,"in":{"fn":"_first_present"}}
+{"fn":"_first_present","case":"all-missing","out":null}
+{"fn":"_first_present","case":"empty","out":null}
+{"fn":"_first_present","case":"second-exists","out":"tests/t_port_browser_connect.c"}
+{"fn":"_first_present","case":"directory-not-file","out":null}

@@ -28,7 +28,7 @@
 {"func":"scope_gate","out":{"adapter":false,"user_id":"u1","gate":"passthrough"},"case":"no-adapter","turn":{"has_adapter":false,"adapter_kind":"with","source":{"user_id":"u1"}}}
 {"func":"scope_gate","out":{"adapter":true,"user_id":"123","gate":"install"},"case":"numeric-author","turn":{"has_adapter":true,"adapter_kind":"with","source":{"user_id":123}}}
 {"func":"wait_slice","out":0,"case":"zero","remaining":0}
-{"func":"wait_slice","out":0.35,"case":"partial","remaining":0.35}
+{"func":"wait_slice","out":0.34999999999999998,"case":"partial","remaining":0.34999999999999998}
 {"func":"wait_slice","out":1,"case":"exactly-one","remaining":1}
 {"func":"wait_slice","out":1,"case":"long","remaining":5}
 {"func":"wait_slice","out":0,"case":"negative","remaining":-2}

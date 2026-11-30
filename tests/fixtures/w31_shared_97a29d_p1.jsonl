@@ -34,7 +34,7 @@
 {"func":"coerce_port","out":443,"case":"cp-floatstr","value":"12.5","default":443}
 {"func":"coerce_port","out":1,"case":"cp-bool","value":true,"default":443}
 {"func":"coerce_port","out":443,"case":"cp-null","value":null,"default":443}
-{"func":"coerce_port","out":-7,"case":"cp-negfloat","value":-7.9,"default":443}
+{"func":"coerce_port","out":-7,"case":"cp-negfloat","value":-7.9000000000000004,"default":443}
 {"func":"coerce_port","out":443,"case":"cp-hex","value":"0x10","default":443}
 {"func":"coerce_port","out":42,"case":"cp-plus","value":"+42","default":443}
 {"func":"coerce_port","out":8080,"case":"cp-underscore","value":"8_080","default":443}

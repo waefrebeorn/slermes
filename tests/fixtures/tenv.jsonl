@@ -7,7 +7,7 @@
 {"func":"env_int","out":-25,"name":"TENV_I","value":"-25","default":"7"}
 {"func":"env_int","out":33,"name":"TENV_I","value":"+33","default":"7"}
 {"func":"env_int","out":7,"name":"TENV_I","value":"3.5","default":"7"}
-{"func":"env_float","out":3.14,"name":"TENV_F","value":"3.14","default":"2.5"}
+{"func":"env_float","out":3.1400000000000001,"name":"TENV_F","value":"3.14","default":"2.5"}
 {"func":"env_float","out":1000,"name":"TENV_F","value":" 1e3 ","default":"2.5"}
 {"func":"env_float","out":10.5,"name":"TENV_F","value":"1_0.5","default":"2.5"}
 {"func":"env_float","out":2.5,"name":"TENV_F","value":"abc","default":"2.5"}

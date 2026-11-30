@@ -2,12 +2,12 @@
 {"fn":"_normalize_tier","in":"  REGISTERED  ","out":"registered"}
 {"fn":"_normalize_tier","in":"","out":""}
 {"fn":"_normalize_tier","in":null,"out":""}
-{"fn":"_is_anonymous_tier","has":1,"flag":1,"out":true,"in":{"fn":"_is_anonymous_tier","has":1,"flag":1}}
-{"fn":"_is_anonymous_tier","has":1,"flag":0,"out":false,"in":{"fn":"_is_anonymous_tier","has":1,"flag":0}}
-{"fn":"_is_anonymous_tier","has":0,"flag":1,"out":false,"in":{"fn":"_is_anonymous_tier","has":0,"flag":1}}
-{"fn":"_is_anonymous_tier","has":0,"flag":0,"out":false,"in":{"fn":"_is_anonymous_tier","has":0,"flag":0}}
-{"fn":"nous_policy_notice","removed":1,"present":1,"out":"Your organization restricts which models are available \u2014 models outside its policy are not listed.","in":{"fn":"nous_policy_notice","removed":1,"present":1}}
-{"fn":"nous_policy_notice","removed":1,"present":0,"out":"","in":{"fn":"nous_policy_notice","removed":1,"present":0}}
-{"fn":"nous_policy_notice","removed":1,"present":-1,"out":"","in":{"fn":"nous_policy_notice","removed":1,"present":-1}}
-{"fn":"nous_policy_notice","removed":0,"present":1,"out":"","in":{"fn":"nous_policy_notice","removed":0,"present":1}}
-{"fn":"nous_policy_notice","removed":0,"present":0,"out":"","in":{"fn":"nous_policy_notice","removed":0,"present":0}}
+{"fn":"_is_anonymous_tier","has":1,"flag":1,"out":true}
+{"fn":"_is_anonymous_tier","has":1,"flag":0,"out":false}
+{"fn":"_is_anonymous_tier","has":0,"flag":1,"out":false}
+{"fn":"_is_anonymous_tier","has":0,"flag":0,"out":false}
+{"fn":"nous_policy_notice","removed":1,"present":1,"out":"Your organization restricts which models are available — models outside its policy are not listed."}
+{"fn":"nous_policy_notice","removed":1,"present":0,"out":""}
+{"fn":"nous_policy_notice","removed":1,"present":-1,"out":""}
+{"fn":"nous_policy_notice","removed":0,"present":1,"out":""}
+{"fn":"nous_policy_notice","removed":0,"present":0,"out":""}

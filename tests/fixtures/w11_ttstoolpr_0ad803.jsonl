@@ -9,9 +9,9 @@
 {"func":"response_format","out":"opus","path":"out.ogg","case":"ogg to opus"}
 {"func":"response_format","out":"flac","path":"out.flac","case":"flac"}
 {"func":"response_format","out":"mp3","path":"out.mp3","case":"mp3 default"}
-{"func":"clamped_number","out":1.5,"raw":"1.5","cast":"float","lo":0.7,"hi":1.5,"case":"float in range"}
-{"func":"clamped_number","out":1.5,"raw":"9","cast":"float","lo":0.7,"hi":1.5,"case":"float above ceiling"}
-{"func":"clamped_number","out":0.7,"raw":"0.1","cast":"float","lo":0.7,"hi":1.5,"case":"float below floor"}
+{"func":"clamped_number","out":1.5,"raw":"1.5","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float in range"}
+{"func":"clamped_number","out":1.5,"raw":"9","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float above ceiling"}
+{"func":"clamped_number","out":0.69999999999999996,"raw":"0.1","cast":"float","lo":0.69999999999999996,"hi":1.5,"case":"float below floor"}
 {"func":"clamped_number","out":2,"raw":"3","cast":"int","lo":0,"hi":2,"case":"int clamped"}
 {"func":"clamped_number","out":null,"raw":"bad","cast":"int","lo":0,"hi":2,"case":"unparseable -> null"}
 {"func":"clamped_number","out":null,"raw":null,"cast":"float","lo":0,"hi":1,"case":"null -> null"}

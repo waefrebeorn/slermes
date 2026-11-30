@@ -21,7 +21,7 @@
 {"func":"activity_interval","out":30,"wedge_timeout":0,"case":"zero means off"}
 {"func":"activity_interval","out":30,"wedge_timeout":200,"case":"clamp to 30"}
 {"func":"activity_interval","out":2.5,"wedge_timeout":10,"case":"quarter timeout"}
-{"func":"activity_interval","out":0.05,"wedge_timeout":0.02,"case":"floor 0.05"}
+{"func":"activity_interval","out":0.050000000000000003,"wedge_timeout":0.02,"case":"floor 0.05"}
 {"func":"outbox_dir","out":"homebase\\worker-outboxes\\admission-worker-abc123","home":"homebase","execution_id":"admission-worker:abc123","case":"relative home"}
 {"func":"outbox_dir","out":"C:\\Users\\eman5\\home\\worker-outboxes\\admission-worker-abc123","home":"C:/Users/eman5/home","execution_id":"admission-worker:abc123","case":"windows home"}
 {"func":"outbox_dir","out":{"ok":false,"error":"invalid_worker_result"},"home":"homebase","execution_id":"bad/id","case":"invalid id"}

@@ -14,8 +14,8 @@
 {"func":"validate","out":"permission_denied","case":"append-row-id-foreign","op":"transcript.append","row_exists":false,"payload":{"messages":[{"role":"user","_row_id":7}]}}
 {"func":"validate","out":"invalid_params","case":"append-lease-holder-empty","op":"transcript.append","payload":{"messages":[{"role":"user"}],"turn_lease_holder":""}}
 {"func":"validate","out":null,"case":"turn-ok","op":"turn.acquire","payload":{"holder":"worker-1","ttl_seconds":300}}
-{"func":"validate","out":null,"case":"turn-min-ttl","op":"turn.renew","payload":{"holder":"w","ttl_seconds":0.1}}
-{"func":"validate","out":"invalid_params","case":"turn-ttl-too-small","op":"turn.acquire","payload":{"holder":"w","ttl_seconds":0.05}}
+{"func":"validate","out":null,"case":"turn-min-ttl","op":"turn.renew","payload":{"holder":"w","ttl_seconds":0.10000000000000001}}
+{"func":"validate","out":"invalid_params","case":"turn-ttl-too-small","op":"turn.acquire","payload":{"holder":"w","ttl_seconds":0.050000000000000003}}
 {"func":"validate","out":"invalid_params","case":"turn-ttl-too-large","op":"turn.acquire","payload":{"holder":"w","ttl_seconds":3601}}
 {"func":"validate","out":"invalid_params","case":"turn-ttl-bool","op":"turn.acquire","payload":{"holder":"w","ttl_seconds":true}}
 {"func":"validate","out":"invalid_params","case":"turn-holder-empty","op":"turn.acquire","payload":{"holder":"","ttl_seconds":60}}

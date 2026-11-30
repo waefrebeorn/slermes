@@ -1,9 +1,9 @@
-{"func":"consts","out":{"write_budget":0.08,"inline_grace":0.08,"verdict_cap":256},"case":"budgets"}
-{"func":"wait","out":0.08,"case":"no-start","started":null,"now":12345}
+{"func":"consts","out":{"write_budget":0.080000000000000002,"inline_grace":0.080000000000000002,"verdict_cap":256},"case":"budgets"}
+{"func":"wait","out":0.080000000000000002,"case":"no-start","started":null,"now":12345}
 {"func":"wait","out":0.030000000000001137,"case":"inside-window","started":100,"now":100.05}
 {"func":"wait","out":0,"case":"spent","started":100,"now":100.5}
-{"func":"wait","out":0.0799999999999983,"case":"grace-clamp","started":100,"now":100}
-{"func":"wait","out":0.08,"case":"clock-behind","started":100,"now":99}
+{"func":"wait","out":0.079999999999998295,"case":"grace-clamp","started":100,"now":100}
+{"func":"wait","out":0.080000000000000002,"case":"clock-behind","started":100,"now":99}
 {"func":"wait","out":0,"case":"exactly-spent","started":10,"now":10.08}
 {"func":"digest","out":"5b76d0962c09ab4ee309fac65fad3568c97abdec983b405146ae3e86a235e352","case":"plain","text":"def f():\n    return 1\n"}
 {"func":"digest","out":"5b76d0962c09ab4ee309fac65fad3568c97abdec983b405146ae3e86a235e352","case":"crlf","text":"def f():\r\n    return 1\r\n"}

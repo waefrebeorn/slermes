@@ -20,7 +20,7 @@
 {"func":"media_too_large_note","out":"[Telegram doc skipped: file size 0.0 MB exceeds the 1 MB limit. Ask the user to send a smaller file.]","case":"zero-limit-floor","label":"doc","file_size":10,"max_bytes":0}
 {"func":"int_or_zero","out":42,"case":"int","value":42}
 {"func":"int_or_zero","out":12,"case":"numeric-string","value":" 12 "}
-{"func":"int_or_zero","out":1,"case":"float","value":1.9}
+{"func":"int_or_zero","out":1,"case":"float","value":1.8999999999999999}
 {"func":"int_or_zero","out":-3,"case":"negative-string","value":"-3"}
 {"func":"int_or_zero","out":0,"case":"junk","value":"1.5"}
 {"func":"int_or_zero","out":1,"case":"bool","value":true}

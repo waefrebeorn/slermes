@@ -1,4 +1,4 @@
-{"func":"constants","out":{"max_adaptive_timeout":300,"progress_window_s":15,"min_cpu_per_window_s":0.1,"lead_s":20,"sample_every_s":1},"case":"constants"}
+{"func":"constants","out":{"max_adaptive_timeout":300,"progress_window_s":15,"min_cpu_per_window_s":0.10000000000000001,"lead_s":20,"sample_every_s":1},"case":"constants"}
 {"func":"run","out":{"status":"ok","deadlines":[1060,1060]},"case":"hard_timeout_no_extend","timeout":60,"default":120,"steps":[{"now":1000,"homes":["/h"],"owner_pid":42,"cpu":1},{"now":1040,"homes":["/h"],"owner_pid":42,"cpu":40}]}
 {"func":"run","out":{"status":"ok","deadlines":[1120,1120,1120]},"case":"adaptive_no_progress","timeout":null,"default":120,"steps":[{"now":1000,"homes":["/h"],"owner_pid":42,"cpu":1},{"now":1030,"homes":["/h"],"owner_pid":42,"cpu":1},{"now":1060,"homes":["/h"],"owner_pid":42,"cpu":1}]}
 {"func":"run","out":{"status":"ok","deadlines":[1030,1035,1050]},"case":"adaptive_progress_extends","timeout":null,"default":30,"steps":[{"now":1000,"homes":["/h"],"owner_pid":42,"cpu":1},{"now":1015,"homes":["/h"],"owner_pid":42,"cpu":2},{"now":1030,"homes":["/h"],"owner_pid":42,"cpu":3}]}

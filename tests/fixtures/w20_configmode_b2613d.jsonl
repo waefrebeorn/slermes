@@ -7,7 +7,7 @@
 {"func":"normalize","out":{"config":{"model":{"default":"named-model"}},"warnings":[]},"case":"name_key_alias","config":{"model":{"name":"named-model"}}}
 {"func":"normalize","out":{"config":{"model":{"default":"m1","provider":"p1"}},"warnings":[]},"case":"dict_default_flatten","config":{"model":{"default":{"model":"m1","provider":"p1"}}}}
 {"func":"normalize","out":{"config":{"model":{"provider":"p2","default":"m2"}},"warnings":[]},"case":"dict_default_provider_auto","config":{"model":{"provider":"auto","default":{"model":"m2","provider":"p2"}}}}
-{"func":"normalize","out":{"config":{"model":{"default":"m3"}},"warnings":["discarded:default.temperature","discarded:default.top_p"]},"case":"dict_default_extra_dropped","config":{"model":{"default":{"model":"m3","temperature":0.2,"top_p":0.9}}}}
+{"func":"normalize","out":{"config":{"model":{"default":"m3"}},"warnings":["discarded:default.temperature","discarded:default.top_p"]},"case":"dict_default_extra_dropped","config":{"model":{"default":{"model":"m3","temperature":0.20000000000000001,"top_p":0.90000000000000002}}}}
 {"func":"normalize","out":{"config":{"model":{"provider":"fixed","default":"m4"}},"warnings":[]},"case":"dict_default_keeps_configured_provider","config":{"model":{"provider":"fixed","default":{"model":"m4","provider":"nested"}}}}
 {"func":"normalize","out":{"config":{"model":{"default":"bare-model","provider":"custom"}},"warnings":[]},"case":"model_scalar_with_root_provider","config":{"provider":"custom","model":"bare-model"}}
 {"func":"normalize","out":{"config":{},"warnings":[]},"case":"empty_config","config":{}}

@@ -17,7 +17,7 @@
 {"func":"goal_max_turns","out":20,"case":17,"goals":null}
 {"func":"goal_max_turns","out":1,"case":18,"goals":{"max_turns":true}}
 {"func":"goal_max_turns","out":0,"case":19,"goals":{"max_turns":"0"}}
-{"func":"goal_max_turns","out":2,"case":20,"goals":{"max_turns":2.9}}
+{"func":"goal_max_turns","out":2,"case":20,"goals":{"max_turns":2.8999999999999999}}
 {"func":"goal_max_turns","out":-3,"case":21,"goals":{"max_turns":-3}}
 {"func":"goal_max_turns","out":20,"case":22,"goals":{"max_turns":"abc"}}
 {"func":"goal_max_turns","out":20,"case":23,"goals":{"max_turns":false}}

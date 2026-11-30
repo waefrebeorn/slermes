@@ -14,7 +14,7 @@
 {"func":"dim","out":9,"raw":null,"default":9,"maximum":100,"case":"null default"}
 {"func":"dim","out":6,"raw":"","default":6,"maximum":100,"case":"empty default"}
 {"func":"dim","out":1000,"raw":"1_000","default":10,"maximum":2000,"case":"underscores"}
-{"func":"dim","out":5,"raw":5.7,"default":10,"maximum":100,"case":"number truncated"}
+{"func":"dim","out":5,"raw":5.7000000000000002,"default":10,"maximum":100,"case":"number truncated"}
 {"func":"dim","out":2,"raw":true,"default":10,"maximum":100,"case":"bool one clamped"}
 {"func":"dim","out":2,"raw":"5","default":10,"maximum":0,"case":"maximum below min"}
 {"func":"allowed","out":false,"host_terminal":false,"auth_required":false,"bound_host":"localhost","loopback_hosts":["localhost"],"case":"policy off"}

@@ -18,6 +18,6 @@
 {"func":"may_fire","out":{"result":true,"state":{"cooldown_until":{},"last_sent":{"7":100},"ai_calls":{"7":[100]}}},"chat_id":" 007 ","now":100,"state":{"last_sent":{"7":98}},"case":"numeric string normalizes to int key"}
 {"func":"may_fire","out":{"result":true,"state":{"cooldown_until":{},"last_sent":{"True":100},"ai_calls":{"True":[100]}}},"chat_id":true,"now":100,"state":{},"case":"bool chat id stringifies as True"}
 {"func":"may_fire","out":{"result":true,"state":{"cooldown_until":{},"last_sent":{"None":100},"ai_calls":{"None":[100]}}},"chat_id":null,"now":100,"state":{},"case":"null chat id stringifies as None"}
-{"func":"may_fire","out":{"result":false,"state":{"cooldown_until":{},"last_sent":{"999":90,"123":99.9},"ai_calls":{}}},"chat_id":123,"now":100,"state":{"last_sent":{"999":90,"123":99.9}},"case":"stale last_sent entry is pruned"}
+{"func":"may_fire","out":{"result":false,"state":{"cooldown_until":{},"last_sent":{"999":90,"123":99.900000000000006},"ai_calls":{}}},"chat_id":123,"now":100,"state":{"last_sent":{"999":90,"123":99.900000000000006}},"case":"stale last_sent entry is pruned"}
 {"func":"in_cooldown","out":{"result":false,"state":{"cooldown_until":{},"last_sent":{},"ai_calls":{}}},"chat_id":123,"now":100,"state":[],"case":"wrong type state list"}
 {"func":"may_fire","out":{"result":true,"state":{"cooldown_until":{},"last_sent":{"123":100},"ai_calls":{"123":[100]}}},"chat_id":123,"now":100,"state":{"ai_calls":{"999":[]}},"case":"empty deque of another chat is dropped"}

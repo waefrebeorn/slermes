@@ -2,7 +2,7 @@
 {"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":250,"grace":7200},"out":"on_time"}
 {"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":300.5,"grace":7200},"out":"late"}
 {"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":7200,"grace":7200},"out":"late"}
-{"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":7200.1,"grace":7200},"out":"catch_up"}
+{"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":7200.1000000000004,"grace":7200},"out":"catch_up"}
 {"func":"cronjobs_pure_classify_dispatch_lateness","in":{"lateness":-5,"grace":120},"out":"on_time"}
 {"func":"cronjobs_pure_interval_schedule","in":{"minutes":1},"out":{"kind":"interval","minutes":1,"display":"every 1m"}}
 {"func":"cronjobs_pure_interval_schedule","in":{"minutes":30},"out":{"kind":"interval","minutes":30,"display":"every 30m"}}

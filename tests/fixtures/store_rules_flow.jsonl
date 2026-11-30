@@ -40,10 +40,10 @@
 {"func":"_sanitize_surrogates","in":{"args":{"text":"hello world"}},"out":{"ret":"hello world","trace":[],"state":{}}}
 {"func":"_sanitize_surrogates","in":{"args":{"text":""}},"out":{"ret":"","trace":[],"state":{}}}
 {"func":"_sanitize_surrogates","in":{"args":{"text":"cafÃ© â€” ok"}},"out":{"ret":"cafÃ© â€” ok","trace":[],"state":{}}}
-{"func":"_sanitize_surrogates","in":{"args":{"text":"ï¿½ï¿½ï¿½"}},"out":{"ret":"ï¿½","trace":[],"state":{}}}
-{"func":"_sanitize_surrogates","in":{"args":{"text":"ï¿½ï¿½ï¿½"}},"out":{"ret":"ï¿½","trace":[],"state":{}}}
-{"func":"_sanitize_surrogates","in":{"args":{"text":"aï¿½ï¿½ï¿½bï¿½ï¿½ï¿½c"}},"out":{"ret":"aï¿½bï¿½c","trace":[],"state":{}}}
-{"func":"_sanitize_surrogates","in":{"args":{"text":"ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"}},"out":{"ret":"ï¿½ï¿½","trace":[],"state":{}}}
+{"func":"_sanitize_surrogates","in":{"args":{"text":"í €"}},"out":{"ret":"ï¿½","trace":[],"state":{}}}
+{"func":"_sanitize_surrogates","in":{"args":{"text":"í¿¿"}},"out":{"ret":"ï¿½","trace":[],"state":{}}}
+{"func":"_sanitize_surrogates","in":{"args":{"text":"aí €bí¿¿c"}},"out":{"ret":"aï¿½bï¿½c","trace":[],"state":{}}}
+{"func":"_sanitize_surrogates","in":{"args":{"text":"í €í°€"}},"out":{"ret":"ï¿½ï¿½","trace":[],"state":{}}}
 {"func":"_sanitize_surrogates","in":{"args":{"text":"ï¿½ already replacement"}},"out":{"ret":"ï¿½ already replacement","trace":[],"state":{}}}
 {"func":"_sanitize_surrogates","in":{"args":{"text":5}},"out":{"ret":{"__raise__":"AttributeError","message":"'int' object has no attribute 'isascii'"},"trace":[],"state":{}}}
 {"func":"_sanitize_surrogates","in":{"args":{"text":"tab\tand\nnewline \u001c ctl"}},"out":{"ret":"tab\tand\nnewline \u001c ctl","trace":[],"state":{}}}
@@ -149,7 +149,7 @@
 {"func":"coerce_epoch","in":{"args":{"value":"\u001f5\u001f"},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"fmt":"Ignoring corrupt %s %r%s","args":["timestamp","\u001f5\u001f",""]},"ret":null}],"state":{}}}
 {"func":"coerce_epoch","in":{"args":{"value":" 5 "}},"out":{"ret":5,"trace":[],"state":{}}}
 {"func":"coerce_epoch","in":{"args":{"value":"-1.5e3"},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"fmt":"Ignoring corrupt %s %r%s","args":["timestamp","-1.5e3",""]},"ret":null}],"state":{}}}
-{"func":"coerce_epoch","in":{"args":{"value":"-0"}},"out":{"ret":0,"trace":[],"state":{}}}
+{"func":"coerce_epoch","in":{"args":{"value":"-0"}},"out":{"ret":-0,"trace":[],"state":{}}}
 {"func":"coerce_epoch","in":{"args":{"value":"+1_0"}},"out":{"ret":10,"trace":[],"state":{}}}
 {"func":"coerce_epoch","in":{"args":{"value":"-1e-3"},"io":{"logger.warning":[null]}},"out":{"ret":null,"trace":[{"name":"logger.warning","args":{"fmt":"Ignoring corrupt %s %r%s","args":["timestamp","-1e-3",""]},"ret":null}],"state":{}}}
 {"func":"_is_image_part","in":{"args":{"part":{"type":"image_url","image_url":{"url":"u"}}}},"out":{"ret":true,"trace":[],"state":{}}}

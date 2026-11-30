@@ -1,4 +1,4 @@
-{"func":"constants","out":{"first_chunk_activity":"receiving stream response","poll_seconds":0.05},"case":"poll-and-activity"}
+{"func":"constants","out":{"first_chunk_activity":"receiving stream response","poll_seconds":0.050000000000000003},"case":"poll-and-activity"}
 {"func":"route_key","out":["nous","https://api.nous.test/v1","hermes-4","chat"],"case":"full","child":{"provider":"nous","base_url":"https://api.nous.test/v1","model":"hermes-4","api_mode":"chat"}}
 {"func":"route_key","out":[null,null,null,null],"case":"empty-child","child":{}}
 {"func":"route_key","out":[null,null,null,null],"case":"explicit-nulls","child":{"provider":null,"base_url":null,"model":null,"api_mode":null}}

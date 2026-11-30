@@ -1,17 +1,17 @@
-{"family":"recur","case":0,"job":{"id":"j1","schedule":{"kind":"cron","expr":"* * * * *"}},"out":1,"in":{"job":{"id":"j1","schedule":{"kind":"cron","expr":"* * * * *"}}}}
-{"family":"recur","case":1,"job":{"id":"j2","schedule":{"kind":"interval"}},"out":1,"in":{"job":{"id":"j2","schedule":{"kind":"interval"}}}}
-{"family":"recur","case":2,"job":{"id":"j3","schedule":{}},"out":0,"in":{"job":{"id":"j3","schedule":{}}}}
-{"family":"recur","case":3,"job":{"id":"j4"},"out":0,"in":{"job":{"id":"j4"}}}
-{"family":"recur","case":4,"job":{"id":"j5","schedule":{"kind":"once"}},"out":0,"in":{"job":{"id":"j5","schedule":{"kind":"once"}}}}
-{"family":"recur","case":5,"job":{"id":"j6","schedule":null},"out":0,"in":{"job":{"id":"j6","schedule":null}}}
-{"family":"aod","case":0,"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":1,"out":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"in":{"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":1}}
-{"family":"aod","case":1,"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":0,"out":[{"id":"b"},{"id":"d","schedule":{"kind":"once"}}],"in":{"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":0}}
-{"family":"gate","case":0,"lr":"boot=1","la":100,"r":"boot=1","now":200,"out":false,"in":{"lr":"boot=1","la":100,"r":"boot=1","now":200}}
-{"family":"gate","case":1,"lr":"boot=1","la":100,"r":"boot=2","now":150,"out":true,"in":{"lr":"boot=1","la":100,"r":"boot=2","now":150}}
-{"family":"gate","case":2,"lr":"boot=1","la":100,"r":"boot=1","now":3700,"out":true,"in":{"lr":"boot=1","la":100,"r":"boot=1","now":3700}}
-{"family":"gate","case":3,"lr":null,"la":0,"r":"boot=3","now":50,"out":true,"in":{"lr":null,"la":0,"r":"boot=3","now":50}}
-{"family":"gate","case":4,"lr":"boot=9","la":5000,"r":"boot=9","now":7599,"out":false,"in":{"lr":"boot=9","la":5000,"r":"boot=9","now":7599}}
-{"family":"msg","case":0,"r":"boot=a/b","out":"Cron tick yielded: this process is running stale code (boot=a/b) and a fresher gateway owns the runtime lock \u2014 jobs will fire from that process. Restart this one to reclaim its ticks.","in":{"r":"boot=a/b"}}
-{"family":"msg","case":1,"r":"boot=2","out":"Cron tick yielded: this process is running stale code (boot=2) and a fresher gateway owns the runtime lock \u2014 jobs will fire from that process. Restart this one to reclaim its ticks.","in":{"r":"boot=2"}}
-{"family":"msg","case":2,"r":"","out":"Cron tick yielded: this process is running stale code () and a fresher gateway owns the runtime lock \u2014 jobs will fire from that process. Restart this one to reclaim its ticks.","in":{"r":""}}
-{"family":"msg","case":3,"r":"boot=1 disk=4","out":"Cron tick yielded: this process is running stale code (boot=1 disk=4) and a fresher gateway owns the runtime lock \u2014 jobs will fire from that process. Restart this one to reclaim its ticks.","in":{"r":"boot=1 disk=4"}}
+{"family":"recur","case":0,"job":{"id":"j1","schedule":{"kind":"cron","expr":"* * * * *"}},"out":1}
+{"family":"recur","case":1,"job":{"id":"j2","schedule":{"kind":"interval"}},"out":1}
+{"family":"recur","case":2,"job":{"id":"j3","schedule":{}},"out":0}
+{"family":"recur","case":3,"job":{"id":"j4"},"out":0}
+{"family":"recur","case":4,"job":{"id":"j5","schedule":{"kind":"once"}},"out":0}
+{"family":"recur","case":5,"job":{"id":"j6","schedule":null},"out":0}
+{"family":"aod","case":0,"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":1,"out":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}]}
+{"family":"aod","case":1,"due":[{"id":"a","schedule":{"kind":"cron"}},{"id":"b"},{"id":"c","schedule":{"kind":"interval"}},{"id":"d","schedule":{"kind":"once"}}],"advance_ok":0,"out":[{"id":"b"},{"id":"d","schedule":{"kind":"once"}}]}
+{"family":"gate","case":0,"lr":"boot=1","la":100,"r":"boot=1","now":200,"out":false}
+{"family":"gate","case":1,"lr":"boot=1","la":100,"r":"boot=2","now":150,"out":true}
+{"family":"gate","case":2,"lr":"boot=1","la":100,"r":"boot=1","now":3700,"out":true}
+{"family":"gate","case":3,"lr":null,"la":0,"r":"boot=3","now":50,"out":true}
+{"family":"gate","case":4,"lr":"boot=9","la":5000,"r":"boot=9","now":7599,"out":false}
+{"family":"msg","case":0,"r":"boot=a/b","out":"Cron tick yielded: this process is running stale code (boot=a/b) and a fresher gateway owns the runtime lock — jobs will fire from that process. Restart this one to reclaim its ticks."}
+{"family":"msg","case":1,"r":"boot=2","out":"Cron tick yielded: this process is running stale code (boot=2) and a fresher gateway owns the runtime lock — jobs will fire from that process. Restart this one to reclaim its ticks."}
+{"family":"msg","case":2,"r":"","out":"Cron tick yielded: this process is running stale code () and a fresher gateway owns the runtime lock — jobs will fire from that process. Restart this one to reclaim its ticks."}
+{"family":"msg","case":3,"r":"boot=1 disk=4","out":"Cron tick yielded: this process is running stale code (boot=1 disk=4) and a fresher gateway owns the runtime lock — jobs will fire from that process. Restart this one to reclaim its ticks."}

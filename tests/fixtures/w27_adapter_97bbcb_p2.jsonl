@@ -69,7 +69,7 @@
 {"func":"int_setting","out":7,"case":"extra-zero-uses-env","extra":{"max_messages":0},"key":"max_messages","env_value":"7","default":1}
 {"func":"int_setting","out":42,"case":"extra-string","extra":{"max_messages":" 42 "},"key":"max_messages","env_value":"","default":1}
 {"func":"int_setting","out":1048576,"case":"default-only","extra":{},"key":"max_messages","env_value":"","default":1048576}
-{"func":"int_setting","out":3,"case":"float-truncates","extra":{"max_messages":3.9},"key":"max_messages","env_value":"","default":1}
+{"func":"int_setting","out":3,"case":"float-truncates","extra":{"max_messages":3.8999999999999999},"key":"max_messages","env_value":"","default":1}
 {"func":"str_setting","out":"https://a/b","case":"extra","extra":{"http_events_url":"  https://a/b  "},"key":"http_events_url","env_value":"https://env","fallback":""}
 {"func":"str_setting","out":"https://env","case":"env","extra":{},"key":"http_events_url","env_value":"  https://env  ","fallback":""}
 {"func":"str_setting","out":"https://fb","case":"fallback","extra":{},"key":"http_events_url","env_value":"","fallback":"  https://fb  "}

@@ -19,7 +19,7 @@
 {"func":"fallback_streak","out":5,"streak":5}
 {"func":"fallback_streak","out":0,"streak":-3}
 {"func":"fallback_streak","out":7,"streak":"7"}
-{"func":"fallback_streak","out":2,"streak":2.9}
+{"func":"fallback_streak","out":2,"streak":2.8999999999999999}
 {"func":"fallback_streak","out":{"error":"TypeError"},"streak":null}
 {"func":"fallback_streak","out":{"error":"ValueError"},"streak":"x"}
 {"func":"fallback_streak","out":1,"streak":true}

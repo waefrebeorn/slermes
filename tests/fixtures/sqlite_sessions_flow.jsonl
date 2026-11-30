@@ -228,8 +228,8 @@
 {"func":"_removed","in":{"values":["id3","id1","id1","id2","id0","id4"]},"out":{"ret":["id3","id1","id2","id0","id4"],"trace":[]}}
 {"func":"_ids","in":{"values":["id3","id1","id1","id2","id0","id4"]},"out":{"ret":["id3","id1","id1","id2","id0","id4"],"trace":[]}}
 {"func":"_last_active","in":{"row":{"last_active":"5514"}},"out":{"ret":5514,"trace":[]}}
-{"func":"_last_active","in":{"row":{"last_active":"-842721.6475615973"}},"out":{"ret":-842721.6475615973,"trace":[]}}
-{"func":"_last_active","in":{"row":{"last_active":"  -85.63574658322138\t"}},"out":{"ret":-85.63574658322138,"trace":[]}}
+{"func":"_last_active","in":{"row":{"last_active":"-842721.6475615973"}},"out":{"ret":-842721.64756159729,"trace":[]}}
+{"func":"_last_active","in":{"row":{"last_active":"  -85.63574658322138\t"}},"out":{"ret":-85.635746583221376,"trace":[]}}
 {"func":"_last_active","in":{"row":{"last_active":"-365720.83082926564"}},"out":{"ret":-365720.83082926564,"trace":[]}}
 {"func":"_last_active","in":{"row":{"last_active":"4189"}},"out":{"ret":4189,"trace":[]}}
 {"func":"_last_active","in":{"row":{"last_active":"ZY"}},"out":{"ret":{"__raise__":"ValueError","message":"could not convert string to float: 'ZY'"},"trace":[]}}

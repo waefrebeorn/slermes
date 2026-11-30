@@ -14,4 +14,4 @@
 {"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
 {"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
 {"func":"validate_title","out":{"ok":false,"reason":"invalid_params"},"title":"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"}
-{"func":"validate_title","out":{"ok":true,"title":"titlewithbreaks"},"title":"title\nwith\nbreaks"}
+{"func":"validate_title","out":{"ok":true,"title":"title with breaks"},"title":"title\nwith\nbreaks"}

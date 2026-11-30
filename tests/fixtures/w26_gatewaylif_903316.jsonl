@@ -1,6 +1,6 @@
 {"func":"elapsed","out":"45s","case":"whole-seconds","seconds":45}
 {"func":"elapsed","out":"2m05s","case":"minute-rollover","seconds":125}
-{"func":"elapsed","out":"1m30s","case":"float-truncates","seconds":90.7}
+{"func":"elapsed","out":"1m30s","case":"float-truncates","seconds":90.700000000000003}
 {"func":"elapsed","out":"12s","case":"numeric-string","seconds":"12"}
 {"func":"elapsed","out":"?","case":"falsy-none","seconds":null}
 {"func":"elapsed","out":"?","case":"word","seconds":"abc"}

@@ -24,4 +24,4 @@
 {"func":"record_exit_command","out":"__hermes_exit_file='/tmp/po'\"'\"'q/s1.exit'; trap 'printf \"%s\\n\" \"$?\" > \"$__hermes_exit_file\"' EXIT\ntrue","case":"quote","log":"/tmp/po'q/s1.log","command":"true"}
 {"func":"record_exit_command","out":"__hermes_exit_file=/tmp/po/s1.exit; trap 'printf \"%s\\n\" \"$?\" > \"$__hermes_exit_file\"' EXIT\n","case":"empty_cmd","log":"/tmp/po/s1.log","command":""}
 {"func":"record_exit_command","out":"__hermes_exit_file=/s1.exit; trap 'printf \"%s\\n\" \"$?\" > \"$__hermes_exit_file\"' EXIT\na\nb","case":"multi_cmd","log":"/s1.log","command":"a\nb"}
-{"func":"constants","out":{"tail_seconds":0.2,"final_drain_max_bytes":1048576},"case":"all"}
+{"func":"constants","out":{"tail_seconds":0.20000000000000001,"final_drain_max_bytes":1048576},"case":"all"}

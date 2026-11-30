@@ -59,7 +59,7 @@
 {"func":"_opt_int","in":{"value":"1_000"},"out":{"ret":1000,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":"abc"},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: 'abc'"},"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":""},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: ''"},"trace":[],"state":{}}}
-{"func":"_opt_int","in":{"value":3.9},"out":{"ret":3,"trace":[],"state":{}}}
+{"func":"_opt_int","in":{"value":3.8999999999999999},"out":{"ret":3,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":true},"out":{"ret":1,"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":[]},"out":{"ret":{"__raise__":"TypeError","message":"int() argument must be a string, a bytes-like object or a real number, not 'list'"},"trace":[],"state":{}}}
 {"func":"_opt_int","in":{"value":"_1"},"out":{"ret":{"__raise__":"ValueError","message":"invalid literal for int() with base 10: '_1'"},"trace":[],"state":{}}}

@@ -1,6 +1,6 @@
 {"func":"coerce_init","out":{"enabled":false,"max_snapshots":20,"max_total_size_mb":500,"max_file_size_mb":10}}
 {"func":"coerce_init","out":{"enabled":false,"max_snapshots":1,"max_total_size_mb":0,"max_file_size_mb":3},"max_snapshots":0,"max_total_size_mb":-5,"max_file_size_mb":"3"}
-{"func":"coerce_init","out":{"enabled":true,"max_snapshots":7,"max_total_size_mb":2,"max_file_size_mb":1},"enabled":true,"max_snapshots":"7","max_total_size_mb":2.9,"max_file_size_mb":true}
+{"func":"coerce_init","out":{"enabled":true,"max_snapshots":7,"max_total_size_mb":2,"max_file_size_mb":1},"enabled":true,"max_snapshots":"7","max_total_size_mb":2.8999999999999999,"max_file_size_mb":true}
 {"func":"coerce_init","out":{"enabled":false,"max_snapshots":1,"max_total_size_mb":0,"max_file_size_mb":0},"max_snapshots":-3,"max_total_size_mb":"0","max_file_size_mb":0}
 {"func":"coerce_init","out":{"enabled":true,"max_snapshots":5,"max_total_size_mb":500,"max_file_size_mb":10},"enabled":1,"max_snapshots":5}
 {"func":"coerce_init","out":{"enabled":false,"max_snapshots":20,"max_total_size_mb":500,"max_file_size_mb":10},"enabled":false,"max_snapshots":20,"max_total_size_mb":500,"max_file_size_mb":10}

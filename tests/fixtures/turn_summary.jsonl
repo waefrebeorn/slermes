@@ -1,8 +1,8 @@
-{"case":"elapsed","a":true,"b":true,"neg":true,"in":{"a":true,"b":true,"neg":true}}
-{"case":"pluralize","p1":true,"p2":true,"p3":true,"p4":true,"p5":true,"in":{"p1":true,"p2":true,"p3":true,"p4":true,"p5":true}}
-{"case":"diff","added":2,"removed":1,"in":{"added":2,"removed":1}}
-{"case":"empty_fast","empty":true,"in":{"empty":true}}
-{"case":"collector","total":8,"line":true,"in":{"total":8,"line":true}}
-{"case":"render_line","line":"\u22ef 12.4s \u00b7 edited 2 files +2 -1 \u00b7 read 2 files \u00b7 ran 3 commands \u00b7 called 1 tool","in":{"line":"\u22ef 12.4s \u00b7 edited 2 files +2 -1 \u00b7 read 2 files \u00b7 ran 3 commands \u00b7 called 1 tool"}}
-{"case":"many_verbs","line":"\u22ef 30.0s \u00b7 edited 1 file \u00b7 read 1 file \u00b7 ran 1 command, 1 script \u00b7 searched 1 path \u00b7 +1 more","in":{"line":"\u22ef 30.0s \u00b7 edited 1 file \u00b7 read 1 file \u00b7 ran 1 command, 1 script \u00b7 searched 1 path \u00b7 +1 more"}}
-{"case":"token_flow","zero":true,"small":true,"k":true,"M":true,"in":{"zero":true,"small":true,"k":true,"M":true}}
+{"case":"elapsed","a":true,"b":true,"neg":true}
+{"case":"pluralize","p1":true,"p2":true,"p3":true,"p4":true,"p5":true}
+{"case":"diff","added":2,"removed":1}
+{"case":"empty_fast","empty":true}
+{"case":"collector","total":8,"line":true}
+{"case":"render_line","line":"⋯ 12.4s · edited 2 files +2 -1 · read 2 files · ran 3 commands · called 1 tool"}
+{"case":"many_verbs","line":"⋯ 30.0s · edited 1 file · read 1 file · ran 1 command, 1 script · searched 1 path · +1 more"}
+{"case":"token_flow","zero":true,"small":true,"k":true,"M":true}

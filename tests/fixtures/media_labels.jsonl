@@ -20,10 +20,10 @@
 {"family":"url","case":9,"in":"https://x/relay/media/1","out":0}
 {"family":"url","case":10,"in":"http://x/relay/media/","out":1}
 {"family":"url","case":11,"in":"http://x/relay/mediaX","out":0}
-{"family":"label","case":0,"emoji":"\u26a1","label":"Bolt","out":"\u26a1  Bolt","in":{"emoji":"\u26a1","label":"Bolt"}}
-{"family":"label","case":1,"emoji":"","label":"Plain","out":"Plain","in":{"emoji":"","label":"Plain"}}
-{"family":"label","case":2,"emoji":null,"label":"Noname","out":"Noname","in":{"emoji":null,"label":"Noname"}}
-{"family":"label","case":3,"emoji":"x","label":"","out":"x  ","in":{"emoji":"x","label":""}}
+{"family":"label","case":0,"emoji":"⚡","label":"Bolt","out":"⚡  Bolt"}
+{"family":"label","case":1,"emoji":"","label":"Plain","out":"Plain"}
+{"family":"label","case":2,"emoji":null,"label":"Noname","out":"Noname"}
+{"family":"label","case":3,"emoji":"x","label":"","out":"x  "}
 {"family":"gen","case":0,"in":"secret-token-123","out":"11a2ff949cae8b5005f1b94e51264cc3e659b747ad55c70556c46adda6cfa14e"}
 {"family":"gen","case":1,"in":"","out":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
 {"family":"gen","case":2,"in":"x","out":"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"}

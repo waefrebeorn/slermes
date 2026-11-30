@@ -1,16 +1,16 @@
-{"case":387464928,"fn":"quote_cmd","in":{"value":""},"out":"\"\""}
-{"case":387464928,"fn":"quote_cmd","in":{"value":"abc"},"out":"abc"}
+{"case":-2060894496,"fn":"quote_cmd","in":{"value":""},"out":"\"\""}
+{"case":-2060894496,"fn":"quote_cmd","in":{"value":"abc"},"out":"abc"}
 {"case":4,"fn":"quote_cmd","in":{"value":"a b"},"out":"\"a b\""}
-{"case":4,"fn":"quote_cmd","in":{"value":"a\tb"},"out":"\"a\tb\""}
+{"case":4,"fn":"quote_cmd","in":{"value":"a\u0009b"},"out":"\"a\u0009b\""}
 {"case":5,"fn":"quote_cmd","in":{"value":"a\"b"},"out":"\"a\"\"b\""}
 {"case":5,"fn":"quote_cmd","in":{"value":"\"\""},"out":"\"\"\"\"\"\""}
 {"case":4,"fn":"quote_cmd","in":{"value":" a "},"out":"\" a \""}
-{"case":387464928,"fn":"quote_cmd","in":{"value":"a\\b"},"out":"a\\b"}
+{"case":-2060894496,"fn":"quote_cmd","in":{"value":"a\\b"},"out":"a\\b"}
 {"case":35,"fn":"quote_cmd","in":{"value":"C:/Program Files/hermes/python.exe"},"out":"\"C:/Program Files/hermes/python.exe\""}
-{"case":387489712,"fn":"quote_cmd","in":{"value":"--profile"},"out":"--profile"}
-{"case":387464928,"fn":"quote_cmd","in":{"value":"-x"},"out":"-x"}
-{"case":47,"fn":"quote_cmd","in":{"value":"a\rb"},"out":null}
-{"case":47,"fn":"quote_cmd","in":{"value":"a\nb"},"out":null}
+{"case":-2060868816,"fn":"quote_cmd","in":{"value":"--profile"},"out":"--profile"}
+{"case":-2060894496,"fn":"quote_cmd","in":{"value":"-x"},"out":"-x"}
+{"case":47,"fn":"quote_cmd","in":{"value":"a\u000db"},"out":null}
+{"case":47,"fn":"quote_cmd","in":{"value":"a\u000ab"},"out":null}
 {"case":7,"fn":"quote_cmd","in":{"value":"a b\"c"},"out":"\"a b\"\"c\""}
 {"case":2,"fn":"quote_cmd","in":{"value":" "},"out":"\" \""}
 {"case":3,"fn":"quote_cmd","in":{"value":"\""},"out":"\"\"\"\""}

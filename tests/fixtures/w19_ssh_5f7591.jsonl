@@ -18,5 +18,5 @@
 {"func":"build_ssh_command","out":["ssh","-o","ControlPath=/tmp/hermes-ssh-1000/012345671bd0074c.sock","-o","ControlMaster=auto","-o","ControlPersist=300","-o","BatchMode=yes","-o","StrictHostKeyChecking=accept-new","-o","ConnectTimeout=10","-o","SendEnv=OPENAI_API_KEY","-p","2222","-i","/home/alice/.ssh/id_rsa","-v","alice@10.0.0.5"],"control_socket":"/tmp/hermes-ssh-1000/0123456789abcdef.sock","user":"alice","host":"10.0.0.5","port":2222,"key_path":"/home/alice/.ssh/id_rsa","multiplex":true,"send_env":["OPENAI_API_KEY"],"extra_args":["-v"]}
 {"func":"build_ssh_command","out":["ssh","-o","BatchMode=yes","-o","StrictHostKeyChecking=accept-new","-o","ConnectTimeout=10","-o","SendEnv=A","-o","SendEnv=B","alice@10.0.0.5"],"control_socket":"/tmp/hermes-ssh-1000/0123456789abcdef.sock","user":"alice","host":"10.0.0.5","port":22,"multiplex":false,"send_env":["B","A"],"extra_args":[]}
 {"func":"ensure_ssh_available","out":null,"available":["ssh","scp"]}
-{"func":"ensure_ssh_available","out":null,"available":["scp"]}
-{"func":"ensure_ssh_available","out":null,"available":[]}
+{"func":"ensure_ssh_available","out":"SSH is not installed or not in PATH. Install OpenSSH client: apt install openssh-client","available":["scp"]}
+{"func":"ensure_ssh_available","out":"SSH is not installed or not in PATH. Install OpenSSH client: apt install openssh-client","available":[]}

@@ -1,33 +1,33 @@
-{"family":"optin","case":0,"e0":"true","e1":"","out":1,"in":{"e0":"true","e1":""}}
-{"family":"optin","case":1,"e0":"","e1":"yes","out":1,"in":{"e0":"","e1":"yes"}}
-{"family":"optin","case":2,"e0":"","e1":"0","out":0,"in":{"e0":"","e1":"0"}}
-{"family":"optin","case":3,"e0":"on","e1":"","out":0,"in":{"e0":"on","e1":""}}
-{"family":"optin","case":4,"e0":"  TRUE  ","e1":"","out":1,"in":{"e0":"  TRUE  ","e1":""}}
-{"family":"optin","case":5,"e0":"1","e1":"no","out":1,"in":{"e0":"1","e1":"no"}}
-{"family":"optin","case":6,"e0":"","e1":"","out":0,"in":{"e0":"","e1":""}}
-{"family":"optin","case":7,"e0":"maybe","e1":"yes","out":1,"in":{"e0":"maybe","e1":"yes"}}
-{"family":"match","case":0,"entries":["a","b","c"],"target":"b","out":1,"in":{"entries":["a","b","c"],"target":"b"}}
-{"family":"match","case":1,"entries":["a","b"],"target":"z","out":0,"in":{"entries":["a","b"],"target":"z"}}
-{"family":"match","case":2,"entries":[],"target":"x","out":0,"in":{"entries":[],"target":"x"}}
-{"family":"match","case":3,"entries":["x","y"],"target":"x","out":1,"in":{"entries":["x","y"],"target":"x"}}
-{"family":"match","case":4,"entries":["a"],"target":"aa","out":0,"in":{"entries":["a"],"target":"aa"}}
-{"family":"dma","case":0,"policy":"allowlist","sender":"alice","allow":["alice","bob"],"e0":"","e1":"","optin":0,"out":1,"in":{"policy":"allowlist","sender":"alice","allow":["alice","bob"],"e0":"","e1":"","optin":0}}
-{"family":"dma","case":1,"policy":"allowlist","sender":"eve","allow":["alice","bob"],"e0":"","e1":"","optin":0,"out":0,"in":{"policy":"allowlist","sender":"eve","allow":["alice","bob"],"e0":"","e1":"","optin":0}}
-{"family":"dma","case":2,"policy":"open","sender":"alice","allow":[],"e0":"true","e1":"","optin":1,"out":1,"in":{"policy":"open","sender":"alice","allow":[],"e0":"true","e1":"","optin":1}}
-{"family":"dma","case":3,"policy":"open","sender":"alice","allow":[],"e0":"","e1":"0","optin":0,"out":0,"in":{"policy":"open","sender":"alice","allow":[],"e0":"","e1":"0","optin":0}}
-{"family":"dma","case":4,"policy":"disabled","sender":"alice","allow":[],"e0":"yes","e1":"","optin":1,"out":0,"in":{"policy":"disabled","sender":"alice","allow":[],"e0":"yes","e1":"","optin":1}}
-{"family":"dma","case":5,"policy":"","sender":"alice","allow":[],"e0":"","e1":"","optin":0,"out":0,"in":{"policy":"","sender":"alice","allow":[],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":0,"policy":"pairing","sender":"alice","allow":[],"e0":"","e1":"","optin":0,"out":1,"in":{"policy":"pairing","sender":"alice","allow":[],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":1,"policy":"pairing","sender":"  alice  ","allow":[],"e0":"","e1":"","optin":0,"out":1,"in":{"policy":"pairing","sender":"  alice  ","allow":[],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":2,"policy":"pairing","sender":"","allow":[],"e0":"","e1":"","optin":0,"out":0,"in":{"policy":"pairing","sender":"","allow":[],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":3,"policy":"pairing","sender":"   ","allow":[],"e0":"","e1":"","optin":0,"out":0,"in":{"policy":"pairing","sender":"   ","allow":[],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":4,"policy":"open","sender":"alice","allow":[],"e0":"1","e1":"","optin":1,"out":1,"in":{"policy":"open","sender":"alice","allow":[],"e0":"1","e1":"","optin":1}}
-{"family":"dmi","case":5,"policy":"open","sender":"alice","allow":[],"e0":"","e1":"no","optin":0,"out":0,"in":{"policy":"open","sender":"alice","allow":[],"e0":"","e1":"no","optin":0}}
-{"family":"dmi","case":6,"policy":"allowlist","sender":"alice","allow":["alice"],"e0":"","e1":"","optin":0,"out":1,"in":{"policy":"allowlist","sender":"alice","allow":["alice"],"e0":"","e1":"","optin":0}}
-{"family":"dmi","case":7,"policy":"allowlist","sender":"bob","allow":["alice"],"e0":"","e1":"","optin":0,"out":0,"in":{"policy":"allowlist","sender":"bob","allow":["alice"],"e0":"","e1":"","optin":0}}
-{"family":"grp","case":0,"policy":"allowlist","chat":"g1","allow":["g1","g2"],"out":1,"in":{"policy":"allowlist","chat":"g1","allow":["g1","g2"]}}
-{"family":"grp","case":1,"policy":"allowlist","chat":"g9","allow":["g1","g2"],"out":0,"in":{"policy":"allowlist","chat":"g9","allow":["g1","g2"]}}
-{"family":"grp","case":2,"policy":"open","chat":"g1","allow":[],"out":1,"in":{"policy":"open","chat":"g1","allow":[]}}
-{"family":"grp","case":3,"policy":"disabled","chat":"g1","allow":[],"out":0,"in":{"policy":"disabled","chat":"g1","allow":[]}}
-{"family":"grp","case":4,"policy":"pairing","chat":"g1","allow":[],"out":0,"in":{"policy":"pairing","chat":"g1","allow":[]}}
-{"family":"grp","case":5,"policy":"","chat":"g1","allow":[],"out":0,"in":{"policy":"","chat":"g1","allow":[]}}
+{"family":"optin","case":0,"e0":"true","e1":"","out":1}
+{"family":"optin","case":1,"e0":"","e1":"yes","out":1}
+{"family":"optin","case":2,"e0":"","e1":"0","out":0}
+{"family":"optin","case":3,"e0":"on","e1":"","out":0}
+{"family":"optin","case":4,"e0":"  TRUE  ","e1":"","out":1}
+{"family":"optin","case":5,"e0":"1","e1":"no","out":1}
+{"family":"optin","case":6,"e0":"","e1":"","out":0}
+{"family":"optin","case":7,"e0":"maybe","e1":"yes","out":1}
+{"family":"match","case":0,"entries":["a","b","c"],"target":"b","out":1}
+{"family":"match","case":1,"entries":["a","b"],"target":"z","out":0}
+{"family":"match","case":2,"entries":[],"target":"x","out":0}
+{"family":"match","case":3,"entries":["x","y"],"target":"x","out":1}
+{"family":"match","case":4,"entries":["a"],"target":"aa","out":0}
+{"family":"dma","case":0,"policy":"allowlist","sender":"alice","allow":["alice","bob"],"e0":"","e1":"","optin":0,"out":1}
+{"family":"dma","case":1,"policy":"allowlist","sender":"eve","allow":["alice","bob"],"e0":"","e1":"","optin":0,"out":0}
+{"family":"dma","case":2,"policy":"open","sender":"alice","allow":[],"e0":"true","e1":"","optin":1,"out":1}
+{"family":"dma","case":3,"policy":"open","sender":"alice","allow":[],"e0":"","e1":"0","optin":0,"out":0}
+{"family":"dma","case":4,"policy":"disabled","sender":"alice","allow":[],"e0":"yes","e1":"","optin":1,"out":0}
+{"family":"dma","case":5,"policy":"","sender":"alice","allow":[],"e0":"","e1":"","optin":0,"out":0}
+{"family":"dmi","case":0,"policy":"pairing","sender":"alice","allow":[],"e0":"","e1":"","optin":0,"out":1}
+{"family":"dmi","case":1,"policy":"pairing","sender":"  alice  ","allow":[],"e0":"","e1":"","optin":0,"out":1}
+{"family":"dmi","case":2,"policy":"pairing","sender":"","allow":[],"e0":"","e1":"","optin":0,"out":0}
+{"family":"dmi","case":3,"policy":"pairing","sender":"   ","allow":[],"e0":"","e1":"","optin":0,"out":0}
+{"family":"dmi","case":4,"policy":"open","sender":"alice","allow":[],"e0":"1","e1":"","optin":1,"out":1}
+{"family":"dmi","case":5,"policy":"open","sender":"alice","allow":[],"e0":"","e1":"no","optin":0,"out":0}
+{"family":"dmi","case":6,"policy":"allowlist","sender":"alice","allow":["alice"],"e0":"","e1":"","optin":0,"out":1}
+{"family":"dmi","case":7,"policy":"allowlist","sender":"bob","allow":["alice"],"e0":"","e1":"","optin":0,"out":0}
+{"family":"grp","case":0,"policy":"allowlist","chat":"g1","allow":["g1","g2"],"out":1}
+{"family":"grp","case":1,"policy":"allowlist","chat":"g9","allow":["g1","g2"],"out":0}
+{"family":"grp","case":2,"policy":"open","chat":"g1","allow":[],"out":1}
+{"family":"grp","case":3,"policy":"disabled","chat":"g1","allow":[],"out":0}
+{"family":"grp","case":4,"policy":"pairing","chat":"g1","allow":[],"out":0}
+{"family":"grp","case":5,"policy":"","chat":"g1","allow":[],"out":0}

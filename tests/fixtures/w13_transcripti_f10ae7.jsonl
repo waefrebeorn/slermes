@@ -22,6 +22,6 @@
 {"func":"cuda_error","out":true,"msg":"CUDA driver version is insufficient","case":"driver marker"}
 {"func":"cuda_error","out":false,"msg":"CUDA out of memory","case":"legitimate runtime failure not matched"}
 {"func":"cuda_error","out":false,"msg":"all good","case":"no marker"}
-{"func":"confidence_thresholds","out":[0.6,-1],"cfg":{},"case":"default thresholds"}
-{"func":"confidence_thresholds","out":[0.9,-2.5],"cfg":{"no_speech_prob_threshold":0.9,"logprob_threshold":-2.5},"case":"explicit thresholds"}
-{"func":"confidence_thresholds","out":[0.7,-1],"cfg":{"no_speech_prob_threshold":"0.7","logprob_threshold":"bad"},"case":"string parsed, bad fallback"}
+{"func":"confidence_thresholds","out":[0.59999999999999998,-1],"cfg":{},"case":"default thresholds"}
+{"func":"confidence_thresholds","out":[0.90000000000000002,-2.5],"cfg":{"no_speech_prob_threshold":0.90000000000000002,"logprob_threshold":-2.5},"case":"explicit thresholds"}
+{"func":"confidence_thresholds","out":[0.69999999999999996,-1],"cfg":{"no_speech_prob_threshold":"0.7","logprob_threshold":"bad"},"case":"string parsed, bad fallback"}

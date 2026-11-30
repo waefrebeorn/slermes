@@ -21,5 +21,5 @@
 {"func":"voice_attachment","out":false,"case":"marker-false","marker":false}
 {"func":"voice_attachment","out":true,"case":"callable-true","marker":true,"callable":"true"}
 {"func":"voice_attachment","out":false,"case":"callable-raise","marker":false,"callable":"raise"}
-{"func":"voice_attachment","out":true,"case":"duration-waveform","marker":null,"duration":1.4,"waveform":"AA"}
+{"func":"voice_attachment","out":true,"case":"duration-waveform","marker":null,"duration":1.3999999999999999,"waveform":"AA"}
 {"func":"voice_attachment","out":false,"case":"falsy-none","marker":null,"duration":null,"waveform":null}

@@ -59,7 +59,6 @@
 {"fn":"is_standard_key_auth_error","case":"v400","out":true}
 {"fn":"is_standard_key_auth_error","case":"v400-not-aiza","out":false}
 {"fn":"is_standard_key_auth_error","case":"v403","out":false}
-{"fn":"_coerce_content_to_text","case":"two","out":"hello
-world"}
+{"fn":"_coerce_content_to_text","case":"two","out":"hello\nworld"}
 {"fn":"_coerce_content_to_text","case":"one","out":"only"}
 {"fn":"_coerce_content_to_text","case":"empty","out":""}

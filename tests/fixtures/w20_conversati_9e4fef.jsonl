@@ -35,7 +35,7 @@
 {"func":"skip_decision","out":{"reason":"mode=off force=false","status":"skipped","class":"codex_auto_off"},"case":"skip-off","force":false,"auto_mode":"off","cooldown":0,"has_session":true}
 {"func":"skip_decision","out":{"reason":"failure cooldown active for 30s","status":"blocked","class":"blocked:cooldown"},"case":"skip-hermes-cooldown","force":false,"auto_mode":"hermes","cooldown":30,"has_session":true}
 {"func":"skip_decision","out":{"reason":"failure cooldown active for 2s","status":"blocked","class":"blocked:cooldown"},"case":"skip-hermes-fraction","force":false,"auto_mode":"hermes","cooldown":2.5,"has_session":true}
-{"func":"skip_decision","out":{"reason":"failure cooldown active for 0s","status":"blocked","class":"blocked:cooldown"},"case":"skip-hermes-small","force":false,"auto_mode":"hermes","cooldown":0.4,"has_session":true}
+{"func":"skip_decision","out":{"reason":"failure cooldown active for 0s","status":"blocked","class":"blocked:cooldown"},"case":"skip-hermes-small","force":false,"auto_mode":"hermes","cooldown":0.40000000000000002,"has_session":true}
 {"func":"skip_decision","out":{"reason":"no active codex thread","status":"skipped","class":"codex_no_thread"},"case":"skip-hermes-nosession","force":false,"auto_mode":"hermes","cooldown":0,"has_session":false}
 {"func":"skip_decision","out":{"reason":"no active codex thread","status":"skipped","class":"codex_no_thread"},"case":"skip-forced-nosession","force":true,"auto_mode":"native","cooldown":0,"has_session":false}
 {"func":"skip_decision","out":null,"case":"skip-forced-session","force":true,"auto_mode":"native","cooldown":99,"has_session":true}

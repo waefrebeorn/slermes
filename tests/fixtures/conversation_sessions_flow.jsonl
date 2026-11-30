@@ -78,7 +78,7 @@
 {"func":"session_yolo_enabled","in":{"model_config":{},"io":{"parse_model_config":{"raise":{"type":"GeneratorExit","message":"gone"}}}},"out":{"ret":{"__raise__":"GeneratorExit","message":"gone"},"trace":[{"call":"parse_model_config","raw":{}}],"state":{}}}
 {"func":"sanitize_title","in":{"title":""},"out":{"ret":null,"trace":[],"state":{}}}
 {"func":"sanitize_title","in":{"title":null},"out":{"ret":null,"trace":[],"state":{}}}
-{"func":"sanitize_title","in":{"title":"a"},"out":{"ret":"a","trace":[],"state":{}}}
+{"func":"sanitize_title","in":{"title":"a\u0000b\bc\u000bd\fe\u001cfg"},"out":{"ret":"abcdefg","trace":[],"state":{}}}
 {"func":"sanitize_title","in":{"title":"a\tb\nc\rd e"},"out":{"ret":"a b c d e","trace":[],"state":{}}}
 {"func":"sanitize_title","in":{"title":"a​b‮c﻿d￼e￹f"},"out":{"ret":"abcdef","trace":[],"state":{}}}
 {"func":"sanitize_title","in":{"title":"  a   b  "},"out":{"ret":"a b","trace":[],"state":{}}}
@@ -160,9 +160,9 @@
 {"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":0,"exclude_sources":[],"timeout_seconds":-1.5,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":1,"exclude_sources":[],"timeout_seconds":0,"candidate_limit":128,"lineage_limit":1024}}}}
 {"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":5,"exclude_sources":[],"timeout_seconds":2.5,"candidate_limit":2,"lineage_limit":1}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":5,"exclude_sources":[],"timeout_seconds":2.5,"candidate_limit":5,"lineage_limit":5}}}}
 {"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":300,"exclude_sources":[],"timeout_seconds":3,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":300,"exclude_sources":[],"timeout_seconds":3,"candidate_limit":2048,"lineage_limit":8192}}}}
-{"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":2.9,"exclude_sources":[],"timeout_seconds":true,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":2,"exclude_sources":[],"timeout_seconds":1,"candidate_limit":128,"lineage_limit":1024}}}}
+{"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":2.8999999999999999,"exclude_sources":[],"timeout_seconds":true,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":2,"exclude_sources":[],"timeout_seconds":1,"candidate_limit":128,"lineage_limit":1024}}}}
 {"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":10,"exclude_sources":[],"timeout_seconds":3,"candidate_limit":5000,"lineage_limit":99999}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":10,"exclude_sources":[],"timeout_seconds":3,"candidate_limit":2048,"lineage_limit":8192}}}}
-{"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":-5,"exclude_sources":[],"timeout_seconds":0,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":1,"exclude_sources":[],"timeout_seconds":0,"candidate_limit":128,"lineage_limit":1024}}}}
+{"func":"RecentBrowseQuery.__post_init__","in":{"self":{"limit":-5,"exclude_sources":[],"timeout_seconds":-0,"candidate_limit":null,"lineage_limit":null}},"out":{"ret":null,"trace":[],"state":{"self":{"limit":1,"exclude_sources":[],"timeout_seconds":-0,"candidate_limit":128,"lineage_limit":1024}}}}
 {"func":"RuntimeLock.as_mapping","in":{"self":{"provider":"p","model":"m","model_options":{"a":1},"route_source":"r","confirmed":true}},"out":{"ret":{"provider":"p","model":"m","model_options":{"a":1},"route_source":"r","confirmed":true},"trace":[],"state":{}}}
 {"func":"RuntimeLock.as_mapping","in":{"self":{"provider":null,"model":null,"model_options":null,"route_source":null,"confirmed":false}},"out":{"ret":{"provider":"","model":"","model_options":{},"route_source":"","confirmed":false},"trace":[],"state":{}}}
 {"func":"RuntimeLock.as_mapping","in":{"self":{"provider":"","model":"","model_options":{},"route_source":"","confirmed":false}},"out":{"ret":{"provider":"","model":"","model_options":{},"route_source":"","confirmed":false},"trace":[],"state":{}}}

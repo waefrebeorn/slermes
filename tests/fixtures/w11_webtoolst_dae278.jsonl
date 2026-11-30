@@ -2,7 +2,7 @@
 {"func":"clamp","out":123456,"value":"123456","case":"decimal string inside range"}
 {"func":"clamp","out":2000,"value":"-9","case":"negative string -> floor"}
 {"func":"clamp","out":500000,"value":9999999,"case":"above ceiling"}
-{"func":"clamp","out":2000,"value":3.7,"case":"float int() truncates"}
+{"func":"clamp","out":2000,"value":3.7000000000000002,"case":"float int() truncates"}
 {"func":"clamp","out":"__ERR__","value":"3.5","case":"ValueError sentinel"}
 {"func":"clamp","out":"__ERR__","value":null,"case":"TypeError sentinel"}
 {"func":"clamp_or_default","out":15000,"value":null,"case":"None -> default"}

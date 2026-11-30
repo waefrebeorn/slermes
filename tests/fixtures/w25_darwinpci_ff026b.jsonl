@@ -13,7 +13,7 @@
 {"func":"format_vendor","out":"ffff","case":"max-16","value":65535}
 {"func":"format_vendor","out":"1170","case":"wide-masked","value":70000}
 {"func":"format_vendor","out":"","case":"falsy-null","value":null}
-{"func":"format_vendor","out":"0001","case":"float-truncates","value":1.9}
+{"func":"format_vendor","out":"0001","case":"float-truncates","value":1.8999999999999999}
 {"func":"display_vendor_ids","out":["10de","106b"],"case":"mixed-classes","readable":true,"devices":[{"class_code":"000003","vendor_id":"de10"},{"class_code":"000002","vendor_id":"8680"},{"class_code":"000003","vendor_id":"6b10"}]}
 {"func":"display_vendor_ids","out":["","1002"],"case":"missing-vendor","readable":true,"devices":[{"class_code":"000003","vendor_id":null},{"class_code":"000003","vendor_id":"0210"}]}
 {"func":"display_vendor_ids","out":[],"case":"no-devices","readable":true,"devices":[]}

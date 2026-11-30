@@ -30,7 +30,7 @@
 {"func":"update_limit","out":32,"case":"garbage-string","raw":"abc"}
 {"func":"update_limit","out":12,"case":"numeric-string","raw":"12"}
 {"func":"update_limit","out":9,"case":"padded-string","raw":"  9  "}
-{"func":"update_limit","out":4,"case":"float-truncates","raw":4.9}
+{"func":"update_limit","out":4,"case":"float-truncates","raw":4.9000000000000004}
 {"func":"update_limit","out":1,"case":"true-is-one","raw":true}
 {"func":"update_limit","out":32,"case":"false-is-zero","raw":false}
 {"func":"update_limit","out":32,"case":"null","raw":null}

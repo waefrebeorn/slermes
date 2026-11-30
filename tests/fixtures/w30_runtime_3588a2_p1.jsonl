@@ -27,8 +27,8 @@
 {"func":"install_command","out":"sudo pacman -S --needed --noconfirm tigervnc xfce4-panel xfwm4 xfdesktop xfce4-settings xfce4-terminal dbus xorg-xsetroot xorg-xset xorg-xdpyinfo xorg-xprop xorg-xauth xorg-setxkbmap ttf-dejavu","case":"pacman-user","which":["pacman"],"euid":1000}
 {"func":"install_command","out":null,"case":"none","which":["zypper"],"euid":0}
 {"func":"launcher_identity","out":{"pid":1234,"create_time":1780000000.5},"case":"live","pidfile":"1234 1780000000.5","create_time":1780000000.5,"alive":true}
-{"func":"launcher_identity","out":null,"case":"stale-create-time","pidfile":"1234 1780000000.5","create_time":1780000000.6,"alive":true}
-{"func":"launcher_identity","out":null,"case":"exactly-one-tick","pidfile":"1234 100.0","create_time":100.01,"alive":true}
+{"func":"launcher_identity","out":null,"case":"stale-create-time","pidfile":"1234 1780000000.5","create_time":1780000000.5999999,"alive":true}
+{"func":"launcher_identity","out":null,"case":"exactly-one-tick","pidfile":"1234 100.0","create_time":100.01000000000001,"alive":true}
 {"func":"launcher_identity","out":null,"case":"zombie","pidfile":"1234 1780000000.5","create_time":1780000000.5,"alive":false}
 {"func":"launcher_identity","out":null,"case":"legacy-single-number","pidfile":"1234","create_time":1780000000.5,"alive":true}
 {"func":"launcher_identity","out":null,"case":"missing-file","pidfile":null,"create_time":1,"alive":true}

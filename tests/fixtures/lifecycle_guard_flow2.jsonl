@@ -203,7 +203,7 @@
 {"func":"_walk_candidates","in":{"command":"x","walk_command":"x","cwd":"/w","executed":true,"io":{"iter_referenced_shell_scripts":{"$seq":[["/a","/b"]]}}},"out":{"ret":[["/a",true],["/b",true]],"trace":[{"ev":"iter_referenced_shell_scripts","args":{"command":"x","cwd":"/w"},"ret":["/a","/b"]}],"state":{}}}
 {"func":"_walk_candidates","in":{"command":"x","walk_command":"y","cwd":"/w","executed":false,"io":{"iter_referenced_shell_scripts":{"$seq":[[]]}}},"out":{"ret":{"__raise__":"RuntimeError","msg":"script exhausted: iter_referenced_shell_scripts"},"trace":[{"ev":"iter_referenced_shell_scripts","args":{"command":"y","cwd":"/w"},"ret":[]},{"ev":"iter_referenced_shell_scripts","args":{"command":"x","cwd":"/w"},"ret":{"__raise__":"RuntimeError","msg":"script exhausted: iter_referenced_shell_scripts"}}],"state":{}}}
 {"func":"_has_binary_magic","in":{"data":"#!/bin/sh\necho hi"},"out":{"ret":false,"trace":[],"state":{}}}
-{"func":"_has_binary_magic","in":{"data":"MZ"},"out":{"ret":true,"trace":[],"state":{}}}
+{"func":"_has_binary_magic","in":{"data":"MZ\u0000"},"out":{"ret":true,"trace":[],"state":{}}}
 {"func":"_has_binary_magic","in":{"data":"!<arch>\n"},"out":{"ret":true,"trace":[],"state":{}}}
 {"func":"_has_binary_magic","in":{"data":"echo hello"},"out":{"ret":false,"trace":[],"state":{}}}
 {"func":"_has_binary_magic","in":{"data":"PK\u0003\u0004junk"},"out":{"ret":true,"trace":[],"state":{}}}

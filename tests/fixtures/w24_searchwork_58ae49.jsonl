@@ -3,7 +3,7 @@
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-missing","query":"dogs"}
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-zero","query":"dogs","safe_limit":0}
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":7}]}},"case":"limit-numeric-string","query":"dogs","safe_limit":"7"}
-{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":2}]}},"case":"limit-float-truncates","query":"dogs","safe_limit":2.9}
+{"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":2}]}},"case":"limit-float-truncates","query":"dogs","safe_limit":2.8999999999999999}
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":1}]}},"case":"limit-negative-clamps","query":"dogs","safe_limit":-3}
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":4}]}},"case":"limit-padded-string","query":"dogs","safe_limit":" 4 "}
 {"func":"handle","out":{"code":0,"envelope":{"ok":true,"results":[{"query":"dogs","limit":10}]}},"case":"limit-underscore-string","query":"dogs","safe_limit":"1_0"}

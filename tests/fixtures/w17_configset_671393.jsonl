@@ -7,7 +7,7 @@
 {"func":"coerce_int","out":null,"value":""}
 {"func":"coerce_int","out":9007199254740992,"value":"9007199254740992"}
 {"func":"coerce_float","out":1.5,"value":"1.5"}
-{"func":"coerce_float","out":0.1,"value":"0.1"}
+{"func":"coerce_float","out":0.10000000000000001,"value":"0.1"}
 {"func":"coerce_float","out":2000,"value":"  2e3  "}
 {"func":"coerce_float","out":null,"value":"nan"}
 {"func":"coerce_float","out":null,"value":"inf"}

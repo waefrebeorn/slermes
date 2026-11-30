@@ -24,7 +24,7 @@
 {"func":"codex_user_code","out":{"interval":3,"ok":true,"error":null},"case":"interval-clamped-to-three","device_data":{"user_code":"ABCD-1234","device_auth_id":"dai_001","interval":2}}
 {"func":"codex_user_code","out":{"interval":9,"ok":true,"error":null},"case":"interval-string","device_data":{"user_code":"ABCD-1234","device_auth_id":"dai_001","interval":"9"}}
 {"func":"codex_user_code","out":{"interval":5,"ok":true,"error":null},"case":"interval-missing-defaults-five","device_data":{"user_code":"ABCD-1234","device_auth_id":"dai_001"}}
-{"func":"codex_user_code","out":{"interval":7,"ok":true,"error":null},"case":"interval-float-truncates","device_data":{"user_code":"ABCD-1234","device_auth_id":"dai_001","interval":7.9}}
+{"func":"codex_user_code","out":{"interval":7,"ok":true,"error":null},"case":"interval-float-truncates","device_data":{"user_code":"ABCD-1234","device_auth_id":"dai_001","interval":7.9000000000000004}}
 {"func":"codex_user_code","out":{"interval":null,"ok":false,"error":"device-code response missing user_code or device_auth_id"},"case":"missing-user-code","device_data":{"device_auth_id":"dai_001","interval":5}}
 {"func":"codex_user_code","out":{"interval":null,"ok":false,"error":"device-code response missing user_code or device_auth_id"},"case":"missing-device-auth-id","device_data":{"user_code":"ABCD-1234","interval":5}}
 {"func":"codex_exchange","out":{"error":null,"data":{"grant_type":"authorization_code","code":"ac_fixture_001","redirect_uri":"https://auth.openai.com/deviceauth/callback","client_id":"app_fixture_client","code_verifier":"verifier_fixture_001"}},"case":"form-built","client_id":"app_fixture_client","code_resp":{"authorization_code":"ac_fixture_001","code_verifier":"verifier_fixture_001"}}

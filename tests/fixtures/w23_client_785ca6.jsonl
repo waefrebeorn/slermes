@@ -1,4 +1,4 @@
-{"func":"limits","out":{"max_content_modified_retries":3,"stderr_tail_lines":30,"max_tracked_files":64,"stream_limit":16777216,"initialize_timeout":45,"diagnostics_document_wait":5,"diagnostics_full_wait":10,"diagnostics_request_timeout":3,"push_debounce":0.15,"shutdown_grace":1,"retry_base_delay":0.5,"live_states":["running","starting"]},"case":"constants"}
+{"func":"limits","out":{"max_content_modified_retries":3,"stderr_tail_lines":30,"max_tracked_files":64,"stream_limit":16777216,"initialize_timeout":45,"diagnostics_document_wait":5,"diagnostics_full_wait":10,"diagnostics_request_timeout":3,"push_debounce":0.14999999999999999,"shutdown_grace":1,"retry_base_delay":0.5,"live_states":["running","starting"]},"case":"constants"}
 {"func":"file_uri","out":"file:///C:/work/a%20b/x.py","case":"nt-space","os_name":"nt","path":"C:/work/a b/x.py"}
 {"func":"file_uri","out":"file:///C:/work/sub/y.py","case":"nt-backslashes","os_name":"nt","path":"C:\\work\\sub\\y.py"}
 {"func":"file_uri","out":"file:///C:/work/x.py","case":"nt-dotdot","os_name":"nt","path":"C:/work/./a/../x.py"}

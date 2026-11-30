@@ -1,9 +1,9 @@
-{"tag":"pair","case":0,"profile":"work","out":"-p work ","in":{"tag":"pair","profile":"work"}}
-{"tag":"pair","case":1,"profile":"default","out":"","in":{"tag":"pair","profile":"default"}}
-{"tag":"pair","case":2,"profile":"","out":"","in":{"tag":"pair","profile":""}}
-{"tag":"pair","case":3,"profile":"my-prod","out":"-p my-prod ","in":{"tag":"pair","profile":"my-prod"}}
-{"tag":"pair","case":4,"profile":"default2","out":"-p default2 ","in":{"tag":"pair","profile":"default2"}}
-{"tag":"pair","case":5,"profile":"a b","out":"-p a b ","in":{"tag":"pair","profile":"a b"}}
-{"tag":"pair","case":6,"profile":"default","out":"","in":{"tag":"pair","profile":"default"}}
-{"tag":"pair","case":7,"profile":null,"out":"","in":{"tag":"pair","profile":null}}
-{"tag":"pair","case":8,"profile":999,"out":"","in":{"tag":"pair","profile":999}}
+{"tag":"pair","case":0,"profile":"work","out":"-p work "}
+{"tag":"pair","case":1,"profile":"default","out":""}
+{"tag":"pair","case":2,"profile":"","out":""}
+{"tag":"pair","case":3,"profile":"my-prod","out":"-p my-prod "}
+{"tag":"pair","case":4,"profile":"default2","out":"-p default2 "}
+{"tag":"pair","case":5,"profile":"a b","out":"-p a b "}
+{"tag":"pair","case":6,"profile":"default","out":""}
+{"tag":"pair","case":7,"profile":null,"out":""}
+{"tag":"pair","case":8,"profile":999,"out":""}

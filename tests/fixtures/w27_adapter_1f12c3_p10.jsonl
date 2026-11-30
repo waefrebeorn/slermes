@@ -12,6 +12,6 @@
 {"func":"allow_bots","out":"none","case":"falsy-none","env_val":"","extra":{}}
 {"func":"debounce_key","out":"5:7","case":"ids","channel_id":5,"author_id":7}
 {"func":"debounce_key","out":"None:None","case":"falsy-null","channel_id":null,"author_id":null}
-{"func":"window_seconds","out":2,"case":"split-larger","delay":0.6,"split_delay":2}
+{"func":"window_seconds","out":2,"case":"split-larger","delay":0.59999999999999998,"split_delay":2}
 {"func":"window_seconds","out":3,"case":"delay-larger","delay":3,"split_delay":2}
 {"func":"window_seconds","out":0,"case":"falsy-zero","delay":0,"split_delay":0}

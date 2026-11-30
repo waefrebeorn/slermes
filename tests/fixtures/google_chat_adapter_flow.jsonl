@@ -153,7 +153,7 @@
 {"func":"_int_setting","in":{"args":{"extra":{"k":"15"},"key":"k","env_name":"E","default":1},"state":{},"io":{}},"out":{"ret":15,"trace":[],"state":{}}}
 {"func":"_int_setting","in":{"args":{"extra":{"k":20},"key":"k","env_name":"E","default":1},"state":{},"io":{}},"out":{"ret":20,"trace":[],"state":{}}}
 {"func":"_int_setting","in":{"args":{"extra":{"k":true},"key":"k","env_name":"E","default":1},"state":{},"io":{}},"out":{"ret":1,"trace":[],"state":{}}}
-{"func":"_int_setting","in":{"args":{"extra":{"k":2.9},"key":"k","env_name":"E","default":1},"state":{},"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
+{"func":"_int_setting","in":{"args":{"extra":{"k":2.8999999999999999},"key":"k","env_name":"E","default":1},"state":{},"io":{}},"out":{"ret":2,"trace":[],"state":{}}}
 {"func":"_int_setting","in":{"args":{"extra":{},"key":"k","env_name":"E","default":1},"state":{},"io":{"get_scoped_secret":"7"}},"out":{"ret":7,"trace":[{"name":"get_scoped_secret","args":{"name":"E","default":"1"},"ret":"7"}],"state":{}}}
 {"func":"_int_setting","in":{"args":{"extra":{},"key":"k","env_name":"E","default":1},"state":{},"io":{"get_scoped_secret":"abc"}},"out":{"ret":1,"trace":[{"name":"get_scoped_secret","args":{"name":"E","default":"1"},"ret":"abc"}],"state":{}}}
 {"func":"_int_setting","in":{"args":{"extra":{},"key":"k","env_name":"E","default":1},"state":{},"io":{"get_scoped_secret":null}},"out":{"ret":1,"trace":[{"name":"get_scoped_secret","args":{"name":"E","default":"1"},"ret":null}],"state":{}}}

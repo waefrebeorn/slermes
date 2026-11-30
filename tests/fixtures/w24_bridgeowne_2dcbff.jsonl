@@ -8,7 +8,7 @@
 {"func":"standalone_port","out":{"error":"Invalid bridge port 0"},"case":"explicit-zero","explicit":0}
 {"func":"standalone_port","out":{"error":"Invalid bridge port -1"},"case":"explicit-negative","explicit":-1}
 {"func":"standalone_port","out":1,"case":"explicit-bool","explicit":true}
-{"func":"standalone_port","out":3001,"case":"explicit-fraction","explicit":3001.7}
+{"func":"standalone_port","out":3001,"case":"explicit-fraction","explicit":3001.6999999999998}
 {"func":"standalone_port","out":65535,"case":"explicit-last-port","explicit":65535}
 {"func":"standalone_port","out":{"error":"Invalid bridge port 65536"},"case":"explicit-one-past-last","explicit":65536}
 {"func":"standalone_port","out":3007,"case":"record-wins","explicit":null,"record_exists":true,"record_text":"3007\n"}

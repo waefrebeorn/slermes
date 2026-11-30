@@ -1,31 +1,31 @@
-{"fn":"bounded_int","case":"ok","rc":0,"out":5,"err":null,"in":{"fn":"bounded_int","rc":0,"err":null}}
-{"fn":"bounded_int","case":"zero","rc":0,"out":0,"err":null,"in":{"fn":"bounded_int","rc":0,"err":null}}
-{"fn":"bounded_int","case":"negative","rc":-1,"out":0,"err":"bad","in":{"fn":"bounded_int","rc":-1,"err":"bad"}}
-{"fn":"bounded_int","case":"high-ok","rc":0,"out":10,"err":null,"in":{"fn":"bounded_int","rc":0,"err":null}}
-{"fn":"bounded_int","case":"high-over","rc":-1,"out":0,"err":"bad","in":{"fn":"bounded_int","rc":-1,"err":"bad"}}
-{"fn":"bounded_int","case":"bool","rc":-1,"out":0,"err":"bad","in":{"fn":"bounded_int","rc":-1,"err":"bad"}}
-{"fn":"bounded_int","case":"not-int","rc":-1,"out":0,"err":"bad","in":{"fn":"bounded_int","rc":-1,"err":"bad"}}
-{"fn":"bounded_int","case":"positive","rc":0,"out":1,"err":null,"in":{"fn":"bounded_int","rc":0,"err":null}}
-{"fn":"bounded_int","case":"msg","rc":-1,"out":0,"err":"limit must be between 1 and 10","in":{"fn":"bounded_int","rc":-1,"err":"limit must be between 1 and 10"}}
-{"fn":"canonical_json","case":"small","rc":0,"out":"{\"a\":2,\"b\":1}","err":null,"in":{"fn":"canonical_json","rc":0,"err":null}}
-{"fn":"canonical_json","case":"too-large","rc":-1,"out":null,"err":"payload is too large","in":{"fn":"canonical_json","rc":-1,"err":"payload is too large"}}
-{"fn":"canonical_json","case":"exact","rc":0,"out":"{\"a\":1}","err":null,"in":{"fn":"canonical_json","rc":0,"err":null}}
-{"fn":"canonical_json","case":"null","rc":0,"out":"null","err":null,"in":{"fn":"canonical_json","rc":0,"err":null}}
-{"fn":"_claim_values","case":"all","out":["room_id","R1","home_install_id","","authority_gateway_id","","authority_epoch","7","member_id","","target_install_id","","target_profile",""],"in":{"fn":"_claim_values"}}
-{"fn":"_claim_values","case":"empty-and-zero","out":["room_id","","home_install_id","","authority_gateway_id","","authority_epoch","","member_id","0","target_install_id","","target_profile",""],"in":{"fn":"_claim_values"}}
-{"fn":"_claim_values","case":"no-claims","out":["room_id","","home_install_id","","authority_gateway_id","","authority_epoch","","member_id","","target_install_id","","target_profile",""],"in":{"fn":"_claim_values"}}
-{"fn":"_room_grant_scope_key","case":"complete","out":"c67f448e035ad8a13aba944abc16e725f4d6f31e7880692159d6975d726f9888","err":null,"in":{"fn":"_room_grant_scope_key","err":null}}
-{"fn":"_room_grant_scope_key","case":"incomplete","out":null,"err":"room grant scope is incomplete","in":{"fn":"_room_grant_scope_key","err":"room grant scope is incomplete"}}
-{"fn":"_reservation_superseded","case":"newer","out":true,"in":{"fn":"_reservation_superseded"}}
-{"fn":"_reservation_superseded","case":"same-same","out":false,"in":{"fn":"_reservation_superseded"}}
-{"fn":"_reservation_superseded","case":"same-other","out":true,"in":{"fn":"_reservation_superseded"}}
-{"fn":"_reservation_superseded","case":"older","out":false,"in":{"fn":"_reservation_superseded"}}
-{"fn":"_reservation_superseded","case":"same-null","out":true,"in":{"fn":"_reservation_superseded"}}
-{"fn":"_remote_run_identity","case":"two","out":["R1","H1","G1","7","M1","T1","P1","T9","2"],"err":null,"in":{"fn":"_remote_run_identity","err":null}}
-{"fn":"_remote_run_identity","case":"with-missing","out":[],"err":"execution_generation","in":{"fn":"_remote_run_identity","err":"execution_generation"}}
-{"fn":"_validate_members","case":"two","rc":0,"out":"[{\"id\":\"a\"},{\"id\":\"b\"}]","err":null,"in":{"fn":"_validate_members","rc":0,"err":null}}
-{"fn":"_validate_members","case":"one-not-object","rc":-1,"out":null,"err":"each room member must be an object","in":{"fn":"_validate_members","rc":-1,"err":"each room member must be an object"}}
-{"fn":"_validate_members","case":"empty","rc":0,"out":"[]","err":null,"in":{"fn":"_validate_members","rc":0,"err":null}}
-{"fn":"user_event_id","case":"simple","out":"user:9f7746a272894bce74d4e9d46f39c8fed676f42366134dcbf49100e93be1151b","err":null,"in":{"fn":"user_event_id","err":null}}
-{"fn":"user_event_id","case":"padded","out":"user:9f7746a272894bce74d4e9d46f39c8fed676f42366134dcbf49100e93be1151b","err":null,"in":{"fn":"user_event_id","err":null}}
-{"fn":"user_event_id","case":"bad","out":null,"err":"invalid event_id","in":{"fn":"user_event_id","err":"invalid event_id"}}
+{"fn":"bounded_int","case":"ok","rc":0,"out":5,"err":null}
+{"fn":"bounded_int","case":"zero","rc":0,"out":0,"err":null}
+{"fn":"bounded_int","case":"negative","rc":-1,"out":0,"err":"bad"}
+{"fn":"bounded_int","case":"high-ok","rc":0,"out":10,"err":null}
+{"fn":"bounded_int","case":"high-over","rc":-1,"out":0,"err":"bad"}
+{"fn":"bounded_int","case":"bool","rc":-1,"out":0,"err":"bad"}
+{"fn":"bounded_int","case":"not-int","rc":-1,"out":0,"err":"bad"}
+{"fn":"bounded_int","case":"positive","rc":0,"out":1,"err":null}
+{"fn":"bounded_int","case":"msg","rc":-1,"out":0,"err":"limit must be between 1 and 10"}
+{"fn":"canonical_json","case":"small","rc":0,"out":"{\"a\":2,\"b\":1}","err":null}
+{"fn":"canonical_json","case":"too-large","rc":-1,"out":null,"err":"payload is too large"}
+{"fn":"canonical_json","case":"exact","rc":0,"out":"{\"a\":1}","err":null}
+{"fn":"canonical_json","case":"null","rc":0,"out":"null","err":null}
+{"fn":"_claim_values","case":"all","out":["room_id","R1","home_install_id","","authority_gateway_id","","authority_epoch","7","member_id","","target_install_id","","target_profile",""]}
+{"fn":"_claim_values","case":"empty-and-zero","out":["room_id","","home_install_id","","authority_gateway_id","","authority_epoch","","member_id","0","target_install_id","","target_profile",""]}
+{"fn":"_claim_values","case":"no-claims","out":["room_id","","home_install_id","","authority_gateway_id","","authority_epoch","","member_id","","target_install_id","","target_profile",""]}
+{"fn":"_room_grant_scope_key","case":"complete","out":"c67f448e035ad8a13aba944abc16e725f4d6f31e7880692159d6975d726f9888","err":null}
+{"fn":"_room_grant_scope_key","case":"incomplete","out":null,"err":"room grant scope is incomplete"}
+{"fn":"_reservation_superseded","case":"newer","out":true}
+{"fn":"_reservation_superseded","case":"same-same","out":false}
+{"fn":"_reservation_superseded","case":"same-other","out":true}
+{"fn":"_reservation_superseded","case":"older","out":false}
+{"fn":"_reservation_superseded","case":"same-null","out":true}
+{"fn":"_remote_run_identity","case":"two","out":["R1","H1","G1","7","M1","T1","P1","T9","2"],"err":null}
+{"fn":"_remote_run_identity","case":"with-missing","out":[],"err":"execution_generation"}
+{"fn":"_validate_members","case":"two","rc":0,"out":"[{\"id\":\"a\"},{\"id\":\"b\"}]","err":null}
+{"fn":"_validate_members","case":"one-not-object","rc":-1,"out":null,"err":"each room member must be an object"}
+{"fn":"_validate_members","case":"empty","rc":0,"out":"[]","err":null}
+{"fn":"user_event_id","case":"simple","out":"user:9f7746a272894bce74d4e9d46f39c8fed676f42366134dcbf49100e93be1151b","err":null}
+{"fn":"user_event_id","case":"padded","out":"user:9f7746a272894bce74d4e9d46f39c8fed676f42366134dcbf49100e93be1151b","err":null}
+{"fn":"user_event_id","case":"bad","out":null,"err":"invalid event_id"}

@@ -91,7 +91,7 @@
 {"func":"_iter_model_entries","in":{"models":{"Model-A":{"limit":{"context":100}},"m:cloud":{"limit":{"context":64}}},"model":"x","suffix_fallback":true,"provider":"openrouter","env":{"provider_map":{"openai":"openai","anthropic":"anthropic","novita":"novita-ai","gemini":"google"},"openrouter_providers":["openrouter"]},"io":{"openrouter_variant_base":{"__raise__":"RuntimeError","msg":"boom"}}},"out":{"ret":{"__raise__":"RuntimeError"},"trace":[{"ev":"openrouter_variant_base","args":{"model":"x"},"ret":{"__raise__":"RuntimeError","msg":"boom"}}],"state":{}}}
 {"func":"_extract_limit","in":{"entry":{"limit":{"context":1000}},"key":"context"},"out":{"ret":1000,"trace":[],"state":{}}}
 {"func":"_extract_limit","in":{"entry":{"limit":{"context":0}},"key":"context"},"out":{"ret":null,"trace":[],"state":{}}}
-{"func":"_extract_limit","in":{"entry":{"limit":{"context":2.7}},"key":"context"},"out":{"ret":2,"trace":[],"state":{}}}
+{"func":"_extract_limit","in":{"entry":{"limit":{"context":2.7000000000000002}},"key":"context"},"out":{"ret":2,"trace":[],"state":{}}}
 {"func":"_extract_limit","in":{"entry":{"limit":{"context":"100"}},"key":"context"},"out":{"ret":null,"trace":[],"state":{}}}
 {"func":"_extract_limit","in":{"entry":"notadict","key":"context"},"out":{"ret":null,"trace":[],"state":{}}}
 {"func":"_extract_limit","in":{"entry":{"limit":{"context":true}},"key":"context"},"out":{"ret":1,"trace":[],"state":{}}}

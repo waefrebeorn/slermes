@@ -5,7 +5,7 @@
 {"func":"parse","out":null,"value":-5}
 {"func":"parse","out":1700000000,"value":1700000000}
 {"func":"parse","out":1700000000,"value":1700000000000}
-{"func":"parse","out":1700000000.001,"value":1700000000001}
+{"func":"parse","out":1700000000.0009999,"value":1700000000001}
 {"func":"parse","out":1700000000,"value":"1700000000"}
 {"func":"parse","out":1700000000,"value":"1700000000000"}
 {"func":"parse","out":0,"value":"0"}

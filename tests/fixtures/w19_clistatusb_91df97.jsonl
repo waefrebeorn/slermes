@@ -3,7 +3,7 @@
 {"func":"threshold","out":"class:status-bar-good","value":70,"ladder":[[70,"good"],[40,"warn"]],"fallback":"bad"}
 {"func":"threshold","out":"class:status-bar-dim","value":0,"ladder":[[10,"bad"],[5,"warn"]],"fallback":"dim"}
 {"func":"finite","out":null,"v":null}
-{"func":"finite","out":null,"v":-0.8}
+{"func":"finite","out":null,"v":-0.80000000000000004}
 {"func":"finite","out":2.5,"v":2.5}
 {"func":"finite","out":null,"v":2000000}
 {"func":"context_style","out":"class:status-bar-dim","percent":null}
@@ -12,7 +12,7 @@
 {"func":"context_style","out":"class:status-bar-warn","percent":80}
 {"func":"context_style","out":"class:status-bar-good","percent":49}
 {"func":"cache_style","out":"class:status-bar-good","pct":70}
-{"func":"cache_style","out":"class:status-bar-warn","pct":69.9}
+{"func":"cache_style","out":"class:status-bar-warn","pct":69.900000000000006}
 {"func":"cache_style","out":"class:status-bar-bad","pct":39}
 {"func":"battery_style","out":"class:status-bar-good","category":"good"}
 {"func":"battery_style","out":"class:status-bar-dim","category":"bogus"}

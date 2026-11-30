@@ -1,6 +1,6 @@
-{"func":"luminance","out":0.8156117647058824,"case":1,"value":"#FFD700"}
-{"func":"luminance","out":0.9999999999999999,"case":2,"value":"#fff"}
-{"func":"luminance","out":0.7239733333333334,"case":3,"value":"  #abc  "}
+{"func":"luminance","out":0.81561176470588237,"case":1,"value":"#FFD700"}
+{"func":"luminance","out":0.99999999999999989,"case":2,"value":"#fff"}
+{"func":"luminance","out":0.72397333333333336,"case":3,"value":"  #abc  "}
 {"func":"luminance","out":null,"case":4,"value":"nope"}
 {"func":"luminance","out":null,"case":5,"value":"#12345"}
 {"func":"limit","out":10,"case":6,"value":"5"}

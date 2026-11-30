@@ -6,7 +6,7 @@
 {"func":"format_bytes","out":"1.5 KiB","case":"bytes_1536","value":1536}
 {"func":"format_bytes","out":"256.0 MiB","case":"bytes_mib","value":268435456}
 {"func":"format_bytes","out":"1.0 GiB","case":"bytes_gib","value":1073741824}
-{"func":"format_bytes","out":"8388608.0 TiB","case":"bytes_int64_max","value":9.223372036854776e+18}
+{"func":"format_bytes","out":"8388608.0 TiB","case":"bytes_int64_max","value":9.2233720368547758e+18}
 {"func":"quoted_columns","out":["\"id\", \"session_id\"","?, ?"],"case":"quoted_two","columns":["id","session_id"]}
 {"func":"quoted_columns","out":["\"value\"","?"],"case":"quoted_single","columns":["value"]}
 {"func":"quoted_columns","out":["\"key\", \"value\", \"updated_at\"","?, ?, ?"],"case":"quoted_three","columns":["key","value","updated_at"]}

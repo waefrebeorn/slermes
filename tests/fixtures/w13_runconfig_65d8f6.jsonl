@@ -8,11 +8,11 @@
 {"func":"busy_modes","out":["queue","interrupt"],"case":"bm8","config":{"display":{"busy_input_mode":"queue","busy_text_mode":"interrupt"}},"fallback_input":"interrupt","fallback_text":"interrupt"}
 {"func":"busy_modes","out":["steer","queue"],"case":"bm9","config":{"display":{"busy_input_mode":null,"busy_text_mode":null}},"fallback_input":"steer","fallback_text":"queue"}
 {"func":"busy_timing","out":[0.5,2],"case":"bt1","config":{"display":{"busy_text_debounce_seconds":0.5,"busy_text_hard_cap_seconds":2}}}
-{"func":"busy_timing","out":[0.35,1],"case":"bt2","config":{}}
+{"func":"busy_timing","out":[0.34999999999999998,1],"case":"bt2","config":{}}
 {"func":"busy_timing","out":[0.75,1],"case":"bt3","config":{"display":{"busy_text_debounce_seconds":"0.75"}}}
-{"func":"busy_timing","out":[0.35,1],"case":"bt4","config":{"display":{"busy_text_debounce_seconds":-1}}}
-{"func":"busy_timing","out":[0.35,3.5],"case":"bt5","config":{"display":{"busy_text_debounce_seconds":"nope","busy_text_hard_cap_seconds":"3.5"}}}
-{"func":"busy_timing","out":[0.35,1],"case":"bt6","config":{"display":{"busy_text_debounce_seconds":""}}}
+{"func":"busy_timing","out":[0.34999999999999998,1],"case":"bt4","config":{"display":{"busy_text_debounce_seconds":-1}}}
+{"func":"busy_timing","out":[0.34999999999999998,3.5],"case":"bt5","config":{"display":{"busy_text_debounce_seconds":"nope","busy_text_hard_cap_seconds":"3.5"}}}
+{"func":"busy_timing","out":[0.34999999999999998,1],"case":"bt6","config":{"display":{"busy_text_debounce_seconds":""}}}
 {"func":"busy_timing","out":[0,0],"case":"bt7","config":{"display":{"busy_text_debounce_seconds":0,"busy_text_hard_cap_seconds":0}}}
 {"func":"human_delay","out":null,"case":"hd1","config":{"human_delay":{"mode":"off"}}}
 {"func":"human_delay","out":[800,2500],"case":"hd2","config":{"human_delay":{"mode":"natural"}}}

@@ -17,7 +17,7 @@
 {"func":"forget","out":{"removed":["3:rt-a","3:rt-b"],"remaining":[],"generations":["3:rt-b:6"]},"case":"forget-session-without-rt","entries":[{"issued":null,"provider":3,"token":"rt-a"},{"issued":"rt-a","provider":3,"token":"rt-b"}],"flights":[{"generation":5,"provider":3,"token":"rt-b"}],"token":"rt-a"}
 {"func":"prune","out":{"remaining":["t1","t2","t3"],"dropped":0},"case":"prune-none-expired","entries":[{"expires":101,"token":"t1"},{"expires":130,"token":"t2"},{"expires":105.5,"token":"t3"}],"now":100}
 {"func":"prune","out":{"remaining":["t2","t4"],"dropped":2},"case":"prune-some-expired","entries":[{"expires":99,"token":"t1"},{"expires":130,"token":"t2"},{"expires":100,"token":"t3"},{"expires":100.5,"token":"t4"}],"now":100}
-{"func":"prune","out":{"remaining":[],"dropped":2},"case":"prune-all-expired","entries":[{"expires":0,"token":"t1"},{"expires":9.99,"token":"t2"}],"now":10}
+{"func":"prune","out":{"remaining":[],"dropped":2},"case":"prune-all-expired","entries":[{"expires":0,"token":"t1"},{"expires":9.9900000000000002,"token":"t2"}],"now":10}
 {"func":"prune","out":{"remaining":[],"dropped":0},"case":"prune-empty","entries":[],"now":1}
 {"func":"prune","out":{"remaining":[],"dropped":0},"case":"prune-missing-entries","now":1}
 {"func":"prune","out":{"remaining":["t1"],"dropped":1},"case":"prune-default-now","entries":[{"expires":0.5,"token":"t1"},{"expires":-1,"token":"t2"}]}

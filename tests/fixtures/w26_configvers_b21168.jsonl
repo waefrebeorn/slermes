@@ -2,7 +2,7 @@
 {"func":"coerce","out":0,"case":"bool-true","value":true}
 {"func":"coerce","out":0,"case":"null","value":null}
 {"func":"coerce","out":0,"case":"negative","value":-3}
-{"func":"coerce","out":54,"case":"float-truncates","value":54.9}
+{"func":"coerce","out":54,"case":"float-truncates","value":54.899999999999999}
 {"func":"coerce","out":54,"case":"numeric-string","value":"54"}
 {"func":"coerce","out":12,"case":"padded-string","value":" 12 "}
 {"func":"coerce","out":0,"case":"list","value":[]}

@@ -32,7 +32,7 @@
 {"func":"since_param","out":{"ok":true,"value":null},"case":"blank","query":{"since":"  "}}
 {"func":"since_param","out":{"ok":true,"value":0},"case":"negative-clamps","query":{"since":"-9"}}
 {"func":"since_param","out":{"ok":true,"value":null},"case":"float-string","query":{"since":"1.5"}}
-{"func":"since_param","out":{"ok":true,"value":3},"case":"number","query":{"since":3.7}}
+{"func":"since_param","out":{"ok":true,"value":3},"case":"number","query":{"since":3.7000000000000002}}
 {"func":"ws_board","out":{"ok":true,"value":null},"case":"absent","raw":null}
 {"func":"ws_board","out":{"ok":true,"value":null},"case":"empty","raw":""}
 {"func":"ws_board","out":{"ok":true,"value":"my-board"},"case":"normalises","raw":" My-Board "}

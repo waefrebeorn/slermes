@@ -22,5 +22,5 @@
 {"func":"turn_timeout_seconds","out":1830,"case":"env-unset","env":null}
 {"func":"constants","out":{"idle_fallback_seconds":5,"active_poll_seconds":0.25,"terminal_grace_seconds":30,"fenced_append_attempts":3,"owed_revokes_per_cycle":1,"owed_revoke_timeout_seconds":3,"owed_revoke_first_retry_seconds":5,"owed_revoke_max_retry_seconds":3600,"terminal_statuses":["deferred","settled","failed","cancelled"],"live_statuses":["queued","running","stopping"],"stoppable_statuses":["queued","running","indeterminate","deferred","stopping"],"retryable_statuses":["indeterminate","deferred"],"approvable_statuses":["running","indeterminate","deferred"],"peer_run_ended":["cancelled","completed","failed","interrupted"]},"case":"budgets"}
 {"func":"authority","out":["gw-1",4],"case":"int-epoch","room":{"authority_gateway_id":"gw-1","authority_epoch":4}}
-{"func":"authority","out":["gw-2",4],"case":"float-epoch-truncates","room":{"authority_gateway_id":"gw-2","authority_epoch":4.9}}
+{"func":"authority","out":["gw-2",4],"case":"float-epoch-truncates","room":{"authority_gateway_id":"gw-2","authority_epoch":4.9000000000000004}}
 {"func":"authority","out":["gw-3",0],"case":"zero-epoch","room":{"authority_gateway_id":"gw-3","authority_epoch":0}}

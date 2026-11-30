@@ -1,7 +1,7 @@
 {"func":"retry_delay","out":{"delay":1,"next_attempt_at":101},"case":"retry_delay_first","previous":null,"lo":1,"hi":30,"now":100}
 {"func":"retry_delay","out":{"delay":2,"next_attempt_at":103},"case":"retry_delay_double","previous":{"delay":1,"next_attempt_at":101},"lo":1,"hi":30,"now":101}
 {"func":"retry_delay","out":{"delay":30,"next_attempt_at":155},"case":"retry_delay_cap","previous":{"delay":25,"next_attempt_at":125},"lo":1,"hi":30,"now":125}
-{"func":"retry_delay","out":{"delay":1,"next_attempt_at":101.2},"case":"retry_delay_floor","previous":{"delay":0.2,"next_attempt_at":100.2},"lo":1,"hi":30,"now":100.2}
+{"func":"retry_delay","out":{"delay":1,"next_attempt_at":101.2},"case":"retry_delay_floor","previous":{"delay":0.20000000000000001,"next_attempt_at":100.2},"lo":1,"hi":30,"now":100.2}
 {"func":"retry_delay","out":{"delay":8,"next_attempt_at":112},"case":"retry_delay_mid","previous":{"delay":4,"next_attempt_at":104},"lo":1,"hi":30,"now":104}
 {"func":"renew_decision","out":{"renewed":false},"case":"renew_not_due","lease":{"room_id":"room-1","gateway_id":"gw","authority_epoch":1,"process_generation":"pg","lease_generation":1,"expires_at":200},"known":null,"now":100,"ttl":30,"force":false}
 {"func":"renew_decision","out":{"renewed":true},"case":"renew_due","lease":{"room_id":"room-1","gateway_id":"gw","authority_epoch":1,"process_generation":"pg","lease_generation":1,"expires_at":200},"known":null,"now":186,"ttl":30,"force":false}

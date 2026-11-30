@@ -1,9 +1,9 @@
 {"func":"countdown","out":"0s","seconds":0,"case":"zero"}
 {"func":"countdown","out":"0s","seconds":-5,"case":"negative clamped"}
-{"func":"countdown","out":"1s","seconds":0.4,"case":"fraction ceil"}
+{"func":"countdown","out":"1s","seconds":0.40000000000000002,"case":"fraction ceil"}
 {"func":"countdown","out":"1s","seconds":1,"case":"one second"}
 {"func":"countdown","out":"59s","seconds":59,"case":"59 seconds"}
-{"func":"countdown","out":"1m","seconds":59.1,"case":"ceil to minute"}
+{"func":"countdown","out":"1m","seconds":59.100000000000001,"case":"ceil to minute"}
 {"func":"countdown","out":"1m","seconds":60,"case":"one minute"}
 {"func":"countdown","out":"2m","seconds":61,"case":"two minutes"}
 {"func":"countdown","out":"5m","seconds":300,"case":"five minutes"}

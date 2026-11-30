@@ -14,6 +14,6 @@
 {"func":"parse_locks","out":[],"case":"parse-empty","text":"","inodes":[]}
 {"func":"parse_locks","out":[],"case":"parse-no-inodes","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[]}
 {"func":"parse_locks","out":[],"case":"parse-missing-inode","text":"1: POSIX  ADVISORY  WRITE 1 08:01:12345 0 EOF","inodes":[{"major":8,"minor":1,"sidecar":""}]}
-{"func":"warning","out":"state.db write lock unavailable for 45s (state.db): no write-class lock held at the deadline (the holder released just before it)","case":"warn-none","path_name":"state.db","patience":45.4,"holders":[]}
-{"func":"warning","out":"state.db write lock unavailable for 9s (state.db): pid 4242 (python) holds WAL write lock on state.db-wal","case":"warn-one","path_name":"state.db","patience":8.6,"holders":["pid 4242 (python) holds WAL write lock on state.db-wal"]}
+{"func":"warning","out":"state.db write lock unavailable for 45s (state.db): no write-class lock held at the deadline (the holder released just before it)","case":"warn-none","path_name":"state.db","patience":45.399999999999999,"holders":[]}
+{"func":"warning","out":"state.db write lock unavailable for 9s (state.db): pid 4242 (python) holds WAL write lock on state.db-wal","case":"warn-one","path_name":"state.db","patience":8.5999999999999996,"holders":["pid 4242 (python) holds WAL write lock on state.db-wal"]}
 {"func":"warning","out":"state.db write lock unavailable for 120s (state.db): pid 1 (a) holds PENDING lock on state.db | pid 2 (b) holds WAL write lock on state.db-wal","case":"warn-many","path_name":"state.db","patience":120,"holders":["pid 1 (a) holds PENDING lock on state.db","pid 2 (b) holds WAL write lock on state.db-wal"]}

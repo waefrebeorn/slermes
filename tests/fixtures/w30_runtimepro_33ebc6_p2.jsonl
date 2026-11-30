@@ -53,7 +53,7 @@
 {"func":"is_routable_provider","out":true,"case":"p2-routable-4","provider":"work","resolved":true}
 {"func":"is_routable_provider","out":false,"case":"p2-routable-5","provider":"nope","resolved":false}
 {"func":"is_routable_provider","out":false,"case":"p2-routable-6","provider":"nope","resolved":null}
-{"func":"custom_provider_request_overrides","out":{"extra_body":{"top_k":5,"temperature":0.2}},"case":"p2-overrides-1","custom_provider":{"extra_body":{"top_k":5,"temperature":0.2}}}
+{"func":"custom_provider_request_overrides","out":{"extra_body":{"top_k":5,"temperature":0.20000000000000001}},"case":"p2-overrides-1","custom_provider":{"extra_body":{"top_k":5,"temperature":0.20000000000000001}}}
 {"func":"custom_provider_request_overrides","out":{},"case":"p2-overrides-2","custom_provider":{"extra_body":{}}}
 {"func":"custom_provider_request_overrides","out":{},"case":"p2-overrides-3","custom_provider":{"extra_body":"nope"}}
 {"func":"apply_custom_provider_extras","out":{"model":"m-target","capabilities":{"tools":true},"extra_headers":{"X-Tenant":"acme"},"request_overrides":{"extra_body":{"top_k":5}}},"case":"p2-extras-1","custom_provider":{"default_model":"d0","model":"m-edge","capabilities":{"tools":true},"models":{"m-edge":{"vision":true}},"extra_headers":{"X-Tenant":"acme"},"extra_body":{"top_k":5}},"target_model":"m-target","result":{}}

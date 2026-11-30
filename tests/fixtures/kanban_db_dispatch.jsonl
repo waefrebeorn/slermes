@@ -1,28 +1,28 @@
-{"fn":"_wait_status_from_returncode","case":"zero","out":0,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"one","out":256,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"127","out":32512,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"255","out":65280,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"256","out":0,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"neg15","out":61696,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_wait_status_from_returncode","case":"neg1","out":65280,"in":{"fn":"_wait_status_from_returncode"}}
-{"fn":"_exit_code_kind","case":"clean","out":0,"code":0,"in":{"fn":"_exit_code_kind","code":0}}
-{"fn":"_exit_code_kind","case":"rate","out":1,"code":75,"in":{"fn":"_exit_code_kind","code":75}}
-{"fn":"_exit_code_kind","case":"terminal","out":2,"code":78,"in":{"fn":"_exit_code_kind","code":78}}
-{"fn":"_exit_code_kind","case":"other","out":3,"code":7,"in":{"fn":"_exit_code_kind","code":7}}
-{"fn":"_exit_code_kind","case":"zero-is-not-rate","out":0,"code":0,"in":{"fn":"_exit_code_kind","code":0}}
-{"fn":"_error_fingerprint","case":"pid","out":"worker pid n died","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"pid-long","out":"pid n exited","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"pid-word","out":"rapid 12345 done","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"ts","out":"failed at <ts> after","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"ts-short","out":"failed at 1234567 after","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"both","out":"pid n at <ts>","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"upper","out":"worker pid 9 died","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"long-text","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"empty","out":"","in":{"fn":"_error_fingerprint"}}
-{"fn":"_error_fingerprint","case":"padded","out":"something failed","in":{"fn":"_error_fingerprint"}}
-{"fn":"_worker_survived_termination","case":"attempted","out":true,"in":{"fn":"_worker_survived_termination"}}
-{"fn":"_worker_survived_termination","case":"refused","out":true,"in":{"fn":"_worker_survived_termination"}}
-{"fn":"_worker_survived_termination","case":"terminated","out":false,"in":{"fn":"_worker_survived_termination"}}
-{"fn":"_worker_survived_termination","case":"no-attempt","out":false,"in":{"fn":"_worker_survived_termination"}}
-{"fn":"_worker_survived_termination","case":"not-local","out":false,"in":{"fn":"_worker_survived_termination"}}
-{"fn":"_worker_survived_termination","case":"empty","out":false,"in":{"fn":"_worker_survived_termination"}}
+{"fn":"_wait_status_from_returncode","case":"zero","out":0}
+{"fn":"_wait_status_from_returncode","case":"one","out":256}
+{"fn":"_wait_status_from_returncode","case":"127","out":32512}
+{"fn":"_wait_status_from_returncode","case":"255","out":65280}
+{"fn":"_wait_status_from_returncode","case":"256","out":0}
+{"fn":"_wait_status_from_returncode","case":"neg15","out":61696}
+{"fn":"_wait_status_from_returncode","case":"neg1","out":65280}
+{"fn":"_exit_code_kind","case":"clean","out":0,"code":0}
+{"fn":"_exit_code_kind","case":"rate","out":1,"code":75}
+{"fn":"_exit_code_kind","case":"terminal","out":2,"code":78}
+{"fn":"_exit_code_kind","case":"other","out":3,"code":7}
+{"fn":"_exit_code_kind","case":"zero-is-not-rate","out":0,"code":0}
+{"fn":"_error_fingerprint","case":"pid","out":"worker pid n died"}
+{"fn":"_error_fingerprint","case":"pid-long","out":"pid n exited"}
+{"fn":"_error_fingerprint","case":"pid-word","out":"rapid 12345 done"}
+{"fn":"_error_fingerprint","case":"ts","out":"failed at <ts> after"}
+{"fn":"_error_fingerprint","case":"ts-short","out":"failed at 1234567 after"}
+{"fn":"_error_fingerprint","case":"both","out":"pid n at <ts>"}
+{"fn":"_error_fingerprint","case":"upper","out":"worker pid 9 died"}
+{"fn":"_error_fingerprint","case":"long-text","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"_error_fingerprint","case":"empty","out":""}
+{"fn":"_error_fingerprint","case":"padded","out":"something failed"}
+{"fn":"_worker_survived_termination","case":"attempted","out":true}
+{"fn":"_worker_survived_termination","case":"refused","out":true}
+{"fn":"_worker_survived_termination","case":"terminated","out":false}
+{"fn":"_worker_survived_termination","case":"no-attempt","out":false}
+{"fn":"_worker_survived_termination","case":"not-local","out":false}
+{"fn":"_worker_survived_termination","case":"empty","out":false}

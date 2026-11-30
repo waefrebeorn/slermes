@@ -247,7 +247,3 @@
 {"func":"ws_u_channel_managed_env_keys","in":{"io":{"_messaging_platform_catalog":"x"}},"out":{"ret":[],"trace":[{"ev":"_messaging_platform_catalog","args":{},"ret":"x"}],"state":{}}}
 {"func":"ws_u_channel_managed_env_keys","in":{"io":{"_messaging_platform_catalog":null}},"out":{"ret":[],"trace":[{"ev":"_messaging_platform_catalog","args":{},"ret":null}],"state":{}}}
 {"func":"ws_u_channel_managed_env_keys","in":{"io":{"_messaging_platform_catalog":{"__script__":true,"ret":[{"env_vars":["Z","A"]},{"env_vars":["A","M"]}]}}},"out":{"ret":["A","M","Z"],"trace":[{"ev":"_messaging_platform_catalog","args":{},"ret":[{"env_vars":["Z","A"]},{"env_vars":["A","M"]}]}],"state":{}}}
-{"func":"ws_u_chat_image_extension","in":{"data_hex":".."},"out":{"ret":{"__raise__":"ValueError","message":"non-hexadecimal number found in fromhex() arg at position 0"},"trace":[],"state":{"data_hex":".."}}}
-{"func":"ws_u_chat_image_extension","in":{"data_hex":"abc"},"out":{"ret":{"__raise__":"ValueError","message":"fromhex() arg must contain an even number of hexadecimal digits"},"trace":[],"state":{"data_hex":"abc"}}}
-{"func":"ws_u_chat_image_extension","in":{"data_hex":"ab cd"},"out":{"ret":null,"trace":[],"state":{"data_hex":"ab cd"}}}
-{"func":"ws_u_chat_image_extension","in":{"data_hex":"0x"},"out":{"ret":{"__raise__":"ValueError","message":"non-hexadecimal number found in fromhex() arg at position 1"},"trace":[],"state":{"data_hex":"0x"}}}

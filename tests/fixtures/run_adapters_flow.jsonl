@@ -62,7 +62,7 @@
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"HOST","_sidecar_port":"9090"}},"out":{"ret":["listener","photon","host",9090],"trace":[],"state":null}}
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h","_sidecar_port":"abc"}},"out":{"ret":null,"trace":[],"state":null}}
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h"}},"out":{"ret":null,"trace":[],"state":null}}
-{"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h","_sidecar_port":80.9}},"out":{"ret":["listener","photon","h",80],"trace":[],"state":null}}
+{"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h","_sidecar_port":80.900000000000006}},"out":{"ret":["listener","photon","h",80],"trace":[],"state":null}}
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon"}},"out":{"ret":null,"trace":[],"state":null}}
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h","_sidecar_port":true}},"out":{"ret":["listener","photon","h",1],"trace":[],"state":null}}
 {"func":"adapter_listener_claim","in":{"platform":"photon","adapter":{"id":"p","platform":"photon","_sidecar_bind":"h","_sidecar_port":" 7070 "}},"out":{"ret":["listener","photon","h",7070],"trace":[],"state":null}}

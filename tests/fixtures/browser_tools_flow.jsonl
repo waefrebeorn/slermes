@@ -13,7 +13,7 @@
 {"func":"_clamp_timeout","in":{"timeout_s":300},"out":{"ret":300,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
 {"func":"_clamp_timeout","in":{"timeout_s":1},"out":{"ret":5,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
 {"func":"_clamp_timeout","in":{"timeout_s":9999},"out":{"ret":1800,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
-{"func":"_clamp_timeout","in":{"timeout_s":5.9},"out":{"ret":5,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
+{"func":"_clamp_timeout","in":{"timeout_s":5.9000000000000004},"out":{"ret":5,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
 {"func":"_clamp_timeout","in":{"timeout_s":-3},"out":{"ret":5,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
 {"func":"_clamp_timeout","in":{"timeout_s":"12"},"out":{"ret":12,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}
 {"func":"_clamp_timeout","in":{"timeout_s":"abc"},"out":{"ret":300,"trace":[],"state":{"env":null,"real_profile_fallback":{},"real_profile_note_delivered":[]}}}

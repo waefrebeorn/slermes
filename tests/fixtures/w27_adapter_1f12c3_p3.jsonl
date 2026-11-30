@@ -21,7 +21,7 @@
 {"func":"skip_reason","out":null,"case":"stale-success","entry":{"fingerprint":"fp","last_success_at":0,"last_attempt_at":800},"fingerprint":"fp","now":1000}
 {"func":"skip_reason","out":null,"case":"different-fingerprint","entry":{"fingerprint":"other","last_success_at":900,"last_attempt_at":800},"fingerprint":"fp","now":1000}
 {"func":"mutation_interval","out":4.5,"case":"constant"}
-{"func":"extract_retry_after","out":1,"case":"float-clamped","retry_after":0.2}
+{"func":"extract_retry_after","out":1,"case":"float-clamped","retry_after":0.20000000000000001}
 {"func":"extract_retry_after","out":3,"case":"string","retry_after":"3"}
 {"func":"extract_retry_after","out":null,"case":"falsy-null","retry_after":null}
 {"func":"extract_retry_after","out":5,"case":"headers-retry-after","retry_after":null,"headers":{"Retry-After":"5"}}
