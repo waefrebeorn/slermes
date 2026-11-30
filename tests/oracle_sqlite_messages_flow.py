@@ -486,6 +486,14 @@ def extract():
     ns = mod.__dict__
     ns["__name__"] = modname
     ns["__builtins__"] = __builtins__
+    # stub-hunt: helper(s) the target calls that upstream defines elsewhere; bind the REAL object
+    try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+    except Exception: pass
+    try:
+        from persistence.sqlite.conversation._store.search import SUPERSEDED_ORIGINAL_SQL as _SUPERSEDED_ORIGINAL_SQL
+        ns.setdefault('SUPERSEDED_ORIGINAL_SQL', _SUPERSEDED_ORIGINAL_SQL)
+    except Exception:
+        pass
     ns["json"] = json
     ns["types"] = types
     ns["contextmanager"] = contextmanager

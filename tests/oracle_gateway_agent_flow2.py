@@ -72,6 +72,10 @@ os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 
 Q = os.path.expanduser("~/hermes-agent")
+
+# stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
+import sys as _shsys
+_shsys.path.insert(0, Q)
 GA_SRC = os.path.join(Q, "hermes_cli", "gateway_agent.py")
 GC_SRC = os.path.join(Q, "hermes_cli", "gateway_client.py")
 CT_SRC = os.path.join(Q, "agent", "credits_tracker.py")
@@ -135,6 +139,9 @@ def extract_support():
     for node in class_nodes(csrc, ["AgentNotice"]):
         exec_node(csrc, node, ns, CT_SRC)
     required = ["GatewayClientError", "GatewayRPCError", "AgentNotice"]
+    # stub-hunt: bind the REAL helper(s) upstream defines elsewhere
+    try: from agent.notice_clear import deliver_notice_clear as _deliver_notice_clear; ns.setdefault('deliver_notice_clear', _deliver_notice_clear)
+    except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
     missing = [k for k in required if k not in ns]
     if missing:
         print(f"FATAL oracle_gateway_agent_flow2: support missing: {missing}")
@@ -169,6 +176,9 @@ def extract_ga():
         exec_node(src, node, ns, GA_SRC)
     seed_constants(src, ns, GA_SRC)
     ns["logger"] = _SilentLogger()
+    # stub-hunt: bind the REAL helper upstream defines elsewhere
+    try: from agent.notice_clear import deliver_notice_clear as _deliver_notice_clear; ns.setdefault('deliver_notice_clear', _deliver_notice_clear)
+    except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
     cls = ns.get("GatewayAgent")
     if cls is None:
         print("FATAL oracle_gateway_agent_flow2: GatewayAgent missing")

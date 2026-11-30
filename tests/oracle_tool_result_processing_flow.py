@@ -64,6 +64,10 @@ except (AttributeError, ValueError, OSError):
     pass
 
 QUARRY = r"C:\Users\eman5\hermes-agent"
+
+# stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
+import sys as _shsys
+_shsys.path.insert(0, QUARRY)
 SRC = os.path.join(QUARRY, "agent", "tool_executor.py")
 INTERRUPT_SRC = os.path.join(QUARRY, "agent", "interrupt_control.py")
 
@@ -966,6 +970,14 @@ def setup_case(ns, real, inp, target):
         ns["_ToolCallRef"] = SeamedRef
     if target == "_resolve_sequential_dispatch":
         ns["INLINE_TOOL_EXECUTORS"] = materialize(inp.get("inline_executors") or {})
+        # stub-hunt: bind the REAL helper upstream defines elsewhere
+        try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+        except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
+        try: from agent.tool_executor import release_replaced_skill_view as _release_replaced_skill_view; ns.setdefault('release_replaced_skill_view', _release_replaced_skill_view)
+        except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
+        # stub-hunt: bind the REAL helper upstream defines elsewhere
+        try: from agent.tool_executor import release_replaced_skill_views as _release_replaced_skill_views; ns.setdefault('release_replaced_skill_views', _release_replaced_skill_views)
+        except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
 
 
 def attempt(fn):

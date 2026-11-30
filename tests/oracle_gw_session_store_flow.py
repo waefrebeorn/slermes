@@ -251,6 +251,14 @@ def extract():
     ns = mod.__dict__
     ns["__name__"] = modname
     ns["__builtins__"] = __builtins__
+    # stub-hunt: helper(s) the target calls that upstream defines elsewhere; bind the REAL object
+    try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+    except Exception: pass
+    try:
+        from hermes_cli.gateway_connection import usage_warm_until as _usage_warm_until
+        ns.setdefault('usage_warm_until', _usage_warm_until)
+    except Exception:
+        pass
     import re as _re
     import argparse as _argparse
     ns["re"] = _re

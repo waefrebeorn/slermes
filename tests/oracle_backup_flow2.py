@@ -306,6 +306,11 @@ def install_stubs(ns):
         return copy.deepcopy(seam("restore_cron_jobs_if_emptied",
                                    {"snapshot_id": snapshot_id, "hermes_home": hermes_home}))
     ns["restore_cron_jobs_if_emptied"] = rcron
+    # stub-hunt: bind the REAL helper upstream defines elsewhere
+    try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+    except Exception: pass
+    try: from hermes_cli.home_data_layout import HOST_MANAGED_ROOT_DIRS as _HOST_MANAGED_ROOT_DIRS; ns.setdefault('HOST_MANAGED_ROOT_DIRS', _HOST_MANAGED_ROOT_DIRS)
+    except Exception: pass
 
 
 # ── live drive ──

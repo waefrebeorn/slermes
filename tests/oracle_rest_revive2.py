@@ -127,6 +127,11 @@ def load_ns(relpath, seeds, want_funcs=(), strict_consts=False):
     ns = mod.__dict__
     ns.update(seeds)
     ns["__name__"] = modname
+    # stub-hunt: bind the REAL helper upstream defines elsewhere
+    try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+    except Exception: pass
+    try: from cron.constants import NOT_RUNNABLE_ERROR as _NOT_RUNNABLE_ERROR; ns.setdefault('NOT_RUNNABLE_ERROR', _NOT_RUNNABLE_ERROR)
+    except Exception: pass
     consts = [n for n in tree.body
               if isinstance(n, (ast.Assign, ast.AnnAssign))
               and n.value is not None

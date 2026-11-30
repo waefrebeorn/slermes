@@ -57,6 +57,10 @@ os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 
 Q = os.path.expanduser("~/hermes-agent")
+
+# stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
+import sys as _shsys
+_shsys.path.insert(0, Q)
 SRC = os.path.join(Q, "plugins", "platforms", "matrix", "adapter.py")
 _FLAGS = _fut.annotations.compiler_flag
 
@@ -275,6 +279,9 @@ def extract():
         print(f"FATAL oracle_matrix_adapter_flow3: adapter missing: {missing}")
         sys.exit(2)
     ns["__class_consts__"] = class_consts
+    # stub-hunt: bind the REAL helper upstream defines elsewhere
+    try: from gateway.approval_actor import approval_is_list_only as _approval_is_list_only; ns.setdefault('approval_is_list_only', _approval_is_list_only)
+    except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
     return ns
 
 

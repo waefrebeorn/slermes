@@ -25,6 +25,7 @@ Input: stdin JSON lines from t_port_gateway_agent_cli_flow:
 Summary: ORACLE gateway_agent_cli_flow: N cases, M mismatches. Fail-closed
 (exit 2) when extraction misses defs or zero cases were compared.
 """
+
 import ast
 import json
 import os
@@ -36,6 +37,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 QUARRY = r"C:\Users\eman5\hermes-agent"
+
+# stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
+import sys as _shsys
+_shsys.path.insert(0, QUARRY)
 SRC = os.path.join(QUARRY, "hermes_cli", "gateway_agent.py")
 
 PY = {
@@ -432,6 +437,11 @@ def main():
             ns[nm] = REAL[nm]
         if func != "rate_limit_state":
             ns["_rate_limit_state"] = lambda data: seam("_rate_limit_state", {"data": data})
+            # stub-hunt: bind the REAL helper upstream defines elsewhere
+            try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
+            except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
+            try: from hermes_cli.gateway_connection import usage_warm_until as _usage_warm_until; ns.setdefault('usage_warm_until', _usage_warm_until)
+            except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
         try:
             ret, st = drive(ns, func, inp)
         except BaseException as ex:
