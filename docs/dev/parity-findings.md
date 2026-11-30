@@ -436,3 +436,26 @@ it cannot be distinguished from deleting it.
 complete, and (b) the stub value was corrected -- `t` is called with *different keys* on this path (`slash.shared.alias_note`,
 not the usage suffix), so a single wrong value produced a mismatch that looked like a port bug and was not. Two wrong
 diagnoses happened before the real one; each was a claim about the port read off an instrument I had just changed myself.
+
+## F16. The halted-import error named the old module
+
+`platforms_base_flow3`'s last case compared two errors that differed only in a module name:
+
+    C  ModuleNotFoundError: import of tools.hosted_tool_policy halted; None in sys.modules
+    PY ModuleNotFoundError: import of tools.context halted; None in sys.modules
+
+Upstream imports `host_feature_enabled` from `tools.context` (`gateway/platforms/base.py:1036`); the port still named the
+module it used to live in. Same class as every other move in this hunt, but the *error text* was the only observable,
+so the fix is a string, not a branch -- `src/gateway/platforms/platforms_base_flow3.c` now names `tools.context`.
+
+`platforms_base_flow3`: 1 -> **0 of 87**, sweep MATCH.
+
+Worth noting for future area work: when a move like this happens, **every** hardcoded reference to the old module name is a
+candidate defect, including exception messages and doc comments. The comment above the line still said
+`tools.hosted_tool_policy` and had to be corrected with it.
+
+## browser_tools_flow closed (29 -> 0)
+
+The last case needed two more of the same moves: `browser.session_cloud` (`browser_section`, :211) and
+`browser.session_real_profile` (`real_profile_fallback_note`, :196). The oracle stubbed only the `tools.`-prefixed originals,
+so the reference raised `ModuleNotFoundError` where the port kept running.

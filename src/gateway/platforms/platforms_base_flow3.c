@@ -646,8 +646,10 @@ static json_t *pb3_cache_dir_cleanup(const char *new_subpath, const char *old_na
 static json_t *pb3_validate_media_delivery_path(const char *path, const char *session_key,
                                                 bool hosted_policy_fail, bool media_policy_fail,
                                                 const pb3_seams_t *s, json_t **exc) {
-    /* from tools.hosted_tool_policy import host_feature_enabled (no try) */
-    if (hosted_policy_fail) { *exc = pb3_import_exc("tools.hosted_tool_policy"); return NULL; }
+    /* gateway/platforms/base.py:1036 -- `from tools.context import host_feature_enabled` (no try).
+     * Upstream moved it out of tools.hosted_tool_policy, so the halted-import error must name the
+     * module the reference actually imports, or the recorded message differs (F16). */
+    if (hosted_policy_fail) { *exc = pb3_import_exc("tools.context"); return NULL; }
     json_t *a = json_object();
     pb3_arg_str(a, "feature", "media_delivery");
     json_t *r = pb3_call(s, "host_feature_enabled", a, exc);

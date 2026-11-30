@@ -293,6 +293,8 @@ def install_stubs():
     # identical to what the C harness scripts.
     _mod("tools.browser_session", real_profile_note=SeamFn("real_profile_note"))
     _mod("browser.session", real_profile_note=SeamFn("real_profile_note"))
+    # tools/browser_use_cli.py:211 `from browser.session_cloud import browser_section`
+    _mod("browser.session_cloud", browser_section=SeamFn("browser_section"))
     _mod("tools.browser_session_cdp",
          get_dialog_policy_config=SeamFn("get_dialog_policy_config"),
          resolve_cdp_override=SeamFn("resolve_cdp_override"))
@@ -309,6 +311,9 @@ def install_stubs():
              get=SeamFn("SUPERVISOR_REGISTRY.get"),
              get_or_start=SeamFn("SUPERVISOR_REGISTRY.get_or_start")))
     _mod("tools.browser_session_real_profile",
+         real_profile_fallback_note=SeamFn("real_profile_fallback_note"))
+    # tools/browser_use_cli.py:196 imports it from the top-level browser package now
+    _mod("browser.session_real_profile",
          real_profile_fallback_note=SeamFn("real_profile_fallback_note"))
     # NOUS_MANAGED_PROVIDER is read via `from ... import` -> module __getattr__.
     # The module must NOT be a package (no __path__): otherwise _handle_fromlist
