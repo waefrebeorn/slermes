@@ -123,13 +123,31 @@ def main() -> int:
             rel = os.path.relpath(obj, REPO).replace(os.sep, "/")
             # `bash -lc` is a LOGIN shell and does not honour the subprocess cwd, so make ran somewhere else and all
             # 90 rebuilds "failed" -- a second false all-clear from the same tool. cd inside the command.
-            cmd = f"cd '{REPO.replace(os.sep, '/')}' && source build/winlibs-env.sh >/dev/null 2>&1; make '{rel}' >/dev/null 2>&1"
-            rc = subprocess.run(["bash", "-lc", cmd], cwd=REPO, timeout=300).returncode
-        except (subprocess.SubprocessError, OSError):
-            rc = 1
-        if rc != 0:
+            cmd = f"cd '{REPO.replace(os.sep, '/')}' && source build/winlibs-env.sh >/dev/null 2>&1; make '{rel}' 2>&1"
+            proc = subprocess.run(["bash", "-lc", cmd], cwd=REPO, capture_output=True, text=True, timeout=300)
+        except (subprocess.SubprocessError, OSError) as exc:
             failed += 1
-            print(f"REBUILD-FAIL {res['src']}")
+            print(f"REBUILD-FAIL {res['src']}: {exc}")
+            continue
+        if proc.returncode != 0:
+            # The build DELIBERATELY excludes sources: build/targets.mk says "desktop targets link no desktop objects:
+            # src/desktop_*.c does not build yet", and third-party trees have no rule. Reporting those as failed
+            # rebuilds made the first full run print "rebuild-failed 91" and classify nothing at all.
+            # Some of the build chain writes UTF-16 (a wsl.exe banner arrived NUL-interleaved through make), so the
+            # captured text is half NUL bytes and no substring test can match. Strip them before looking.
+            blob = ((proc.stdout or "") + (proc.stderr or "")).replace("\x00", "")
+            # ...and some targets shell out to wsl.exe, which has no distro on this box: "Windows Subsystem for Linux
+            # has no installed distributions". Those cannot be rebuilt here at all, which is an environment limit, not
+            # a stale object.
+            if "does not build yet" in blob or "No rule to make target" in blob or "wsl.exe" in blob \
+                    or "Windows Subsystem for Linux" in blob:
+                compiled_out += 1
+                why = "needs wsl" if ("wsl.exe" in blob or "Windows Subsystem for Linux" in blob) else "not in build"
+                print(f"EXCLUDED   {res['src']}: {why}")
+                continue
+            failed += 1
+            last = blob.strip().splitlines()[-1][:80] if blob.strip() else f"rc={proc.returncode}"
+            print(f"REBUILD-FAIL {res['src']}: {last}")
             continue
         syms = symbols_of(obj) or set()
         still = [m for m in res["missing"] if m not in syms]

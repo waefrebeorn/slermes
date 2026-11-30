@@ -662,6 +662,11 @@ def run_case(func, inp):
     return out
 
 
+def _norm(x):
+    """Serialise then re-parse: the wire form is the contract (a None key becomes "null", tuples become lists)."""
+    return json.loads(json.dumps(x, default=str, sort_keys=True))
+
+
 def main():
     cases = 0
     mism = 0
@@ -686,16 +691,18 @@ def main():
             print(f"PYERR {func}: {type(e).__name__}: {e}")
             continue
         got = c.get("out") or {}
-        ok = (got.get("trace") == want.get("trace")
-              and got.get("ret") == want.get("ret")
-              and got.get("state") == want.get("state"))
-        if "scope" in want:
-            ok = ok and got.get("scope") == want.get("scope")
+        # The gate observes JSON. A C port cannot express a dict key of Python None at all -- its only faithful form is
+        # "null", which is exactly what json.dumps({None: 1}) produces -- so the two sides can never be == as Python
+        # objects even when they agree on the wire. Compare the serialised form, which is the actual contract.
+        got_n, want_n = _norm(got), _norm(want)
+        ok = got_n == want_n
         if not ok:
             mism += 1
             print(f"MISMATCH {func}")
-            print(f"  C  ={json.dumps(got, sort_keys=True)}")
-            print(f"  PY ={json.dumps(want, sort_keys=True, default=str)}")
+            # repr(), not json.dumps(): these two mismatches once printed as identical lines, because json.dumps renders
+            # the string "null" and the key None the same way. A report that cannot show the difference is useless.
+            print(f"  C  ={got!r}")
+            print(f"  PY ={want!r}")
     print(f"ORACLE scheduler_flow: {cases} cases, {mism} mismatches")
     return 0 if (mism == 0 and cases > 0) else 1
 

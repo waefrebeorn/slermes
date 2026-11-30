@@ -139,6 +139,15 @@ static char *sf_pystr(const json_t *v) {
     return ser ? ser : strdup("");
 }
 
+/* JSON object keys are NOT Python str(). A dict keyed by None serialises as "null" (json.dumps({None: 1}) is
+ * {"null": 1}), and True as "true" -- sf_pystr() would produce "None" / "True", which no Python dict ever yields.
+ * _maybe_reap_dead_owners keys its throttle map by hermes_home_key(), so a None there wrote "None" and diverged. */
+static char *sf_map_key(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("null");
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "true" : "false");
+    return sf_pystr(v);
+}
+
 /* dict.get(key) borrowed; NULL when absent. */
 static json_t *sf_get(const json_t *obj, const char *key) {
     if (!obj || obj->type != JSON_OBJECT) return NULL;
@@ -796,7 +805,7 @@ void sf_maybe_reap_dead_owners(sf_flow_io_t *io) {
     json_t *ka = json_object();
     json_set(ka, "home", home);
     json_t *keyj = seam(io, "hermes_home_key", ka);
-    char *reap_key = sf_pystr(keyj);
+    char *reap_key = sf_map_key(keyj);
     json_free(keyj);
     json_t *nowj = seam(io, "time.monotonic", NULL);
     double reap_now = nowj && nowj->type == JSON_NUMBER ? nowj->num_val : 0.0;
@@ -1236,7 +1245,7 @@ void sf_discard_parallel_pools(sf_flow_io_t *io, const json_t *home_keys) {
     if (!home_keys || home_keys->type != JSON_ARRAY) return;
     for (size_t i = 0; i < json_len(home_keys); i++) {
         json_t *kj = json_get(home_keys, i);
-        char *key = sf_pystr(kj);
+            char *key = sf_map_key(kj);
         bool had = pools && pools->type == JSON_OBJECT && json_has(pools, key);
         if (pools && pools->type == JSON_OBJECT) json_obj_del(pools, key);
         if (workers && workers->type == JSON_OBJECT) json_obj_del(workers, key);
