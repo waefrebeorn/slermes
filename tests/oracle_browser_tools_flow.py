@@ -288,11 +288,23 @@ def install_stubs():
     _mod("hermes_constants",
          get_hermes_home_override=SeamFn("get_hermes_home_override"),
          hermes_home_key=SeamFn("hermes_home_key"))
+    # Upstream moved the browser package to the top level: tools/browser_use_cli.py:347 now does
+    # `from browser.session import real_profile_note`. Same seam name so the recorded trace stays
+    # identical to what the C harness scripts.
     _mod("tools.browser_session", real_profile_note=SeamFn("real_profile_note"))
+    _mod("browser.session", real_profile_note=SeamFn("real_profile_note"))
     _mod("tools.browser_session_cdp",
          get_dialog_policy_config=SeamFn("get_dialog_policy_config"),
          resolve_cdp_override=SeamFn("resolve_cdp_override"))
+    # moved to the top-level browser package upstream; same seams, so the trace is unchanged
+    _mod("browser.session_cdp",
+         get_dialog_policy_config=SeamFn("get_dialog_policy_config"),
+         resolve_cdp_override=SeamFn("resolve_cdp_override"))
     _mod("tools.browser_supervisor",
+         SUPERVISOR_REGISTRY=types.SimpleNamespace(
+             get=SeamFn("SUPERVISOR_REGISTRY.get"),
+             get_or_start=SeamFn("SUPERVISOR_REGISTRY.get_or_start")))
+    _mod("browser.supervisor",
          SUPERVISOR_REGISTRY=types.SimpleNamespace(
              get=SeamFn("SUPERVISOR_REGISTRY.get"),
              get_or_start=SeamFn("SUPERVISOR_REGISTRY.get_or_start")))

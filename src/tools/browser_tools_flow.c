@@ -790,7 +790,7 @@ static json_t *bt_lazy_call(bt_ctx *ctx, const char *module, const char *name, j
 /* PoP: bt_real_profile_consented @ tools/browser_use_cli.py:_real_profile_consented */
 static json_t *bt_real_profile_consented(bt_ctx *ctx) {
     json_t *def = json_bool(false);
-    json_t *r = bt_lazy_call(ctx, "tools.browser_session_cloud", "use_real_profile", def,
+    json_t *r = bt_lazy_call(ctx, "browser.session_cloud", "use_real_profile", def,
                              "real-profile consent lookup failed");
     json_free(def);
     return r;
