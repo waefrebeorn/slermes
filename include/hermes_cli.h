@@ -20,6 +20,11 @@ typedef struct command_def_t {
     bool cli_only;          /* Only available in CLI mode */
     bool gateway_only;      /* Only available in gateway/messaging mode */
     const char *gateway_config_gate; /* If set, command is available in gateway when this config dotpath is truthy */
+    /* args_hint alternatives owned by a folded slash-access key: pairs packed as
+     * "key\x1falternative" separated by "\x1e", NULL when the command has none.
+     * Mirrors Python's CommandDef.folded_hints (tuple[tuple[str, str], ...]); restricted help
+     * strips an alternative the caller's grants lack (FOLDED_PERMISSION_FORMS). */
+    const char *folded_hints;
 } command_def_t;
 bool commands_dispatch(const char *input, agent_state_t *state);
 bool commands_try_skill(const char *input, agent_state_t *state);

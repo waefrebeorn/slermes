@@ -401,6 +401,16 @@ extern void delegate_list(void *result);
 
 /* Registry — mirroring Python Hermes COMMAND_REGISTRY */
 /* Registry — mirroring Python Hermes COMMAND_REGISTRY */
+/* folded_hints: "key\x1falternative" pairs, "\x1e"-separated (see command_def_t). Values
+ * mirror Python's COMMAND_REGISTRY entries verbatim. */
+#define FH_SEP_PAIR "\x1e"
+#define FH_SEP_KEYALT "\x1f"
+static const char FH_GOAL[]  = "goal-add\x1fadd <criterion>" FH_SEP_PAIR
+                               "goal-add\x1fremove <N|all>" FH_SEP_PAIR
+                               "goal-add\x1fsubgoals";
+static const char FH_MODEL[] = "model-runtime\x1f--runtime [auto|codex_app_server]";
+static const char FH_HELP[]  = "help-pages\x1f<page>";
+
 const command_def_t COMMANDS[] = {
     {.name="/new", .alias="/n", .description="Start a new conversation session", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_new},
     {.name="/clear", .alias="/c", .description="Clear conversation context", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_clear, .cli_only=true, .gateway_only=false},
@@ -412,7 +422,7 @@ const command_def_t COMMANDS[] = {
     {.name="/recap", .alias=NULL, .description="Summarize recent session activity", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_recap},
     {.name="/conv", .alias=NULL, .description="Show recent conversation messages", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_conv},
     {.name="/history", .alias=NULL, .description="Show full conversation history", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_history, .cli_only=true, .gateway_only=false},
-    {.name="/model", .alias="/m", .description="Model mgmt: list, show, providers, set", .category="Config", .args_hint="[list|show|providers|set]", .subcommands="list,show,providers,set", .handler=cmd_model},
+    {.name="/model", .alias="/m", .description="Model mgmt: list, show, providers, set", .category="Config", .args_hint="[list|show|providers|set]", .subcommands="list,show,providers,set", .handler=cmd_model, .folded_hints=FH_MODEL},
     {.name="/config", .alias="/cfg", .description="Show or edit configuration", .category="Config", .args_hint="[key] [val]", .subcommands=NULL, .handler=cmd_config, .cli_only=true, .gateway_only=false},
     {.name="/setup", .alias=NULL, .description="Setup wizard: provider, model, API key. Sections: model|tts|terminal|gateway|tools|agent", .category="Config", .args_hint="[--quick|--non-interactive|--reset|--portal|section]", .subcommands="model,tts,terminal,gateway,tools,agent", .handler=cmd_setup, .cli_only=true, .gateway_only=false},
     {.name="/uninstall", .alias=NULL, .description="Uninstall Slermes: removes binary, config, .env", .category="Config", .args_hint=NULL, .subcommands=NULL, .handler=cmd_uninstall, .cli_only=true, .gateway_only=false},
@@ -422,7 +432,7 @@ const command_def_t COMMANDS[] = {
     {.name="/tools-verify", .alias=NULL, .description="Verify all expected tools are registered", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_tools_verify, .cli_only=true, .gateway_only=false},
     {.name="/commands", .alias="/cmds", .description="List all available slash commands", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_commands, .cli_only=true, .gateway_only=false},
     {.name="/skills-hub", .alias="/hub", .description="Skills hub: search, show, list, sync", .category="Skills", .args_hint="[search|show|list|sync]", .subcommands="search,show,list,sync", .handler=cmd_skills_hub},
-    {.name="/help", .alias="/h", .description="Show help for commands", .category="Help", .args_hint="[command]", .subcommands=NULL, .handler=cmd_help},
+    {.name="/help", .alias="/h", .description="Show help for commands", .category="Help", .args_hint="[command]", .subcommands=NULL, .handler=cmd_help, .folded_hints=FH_HELP},
     {.name="/exit", .alias="/quit", .description="Exit the program", .category="System", .args_hint=NULL, .subcommands=NULL, .handler=cmd_exit},
     {.name="/reset", .alias="/r", .description="Reset session: clear all messages and start fresh", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_reset},
     {.name="/retry", .alias=NULL, .description="Retry the last LLM call", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_retry},
@@ -446,7 +456,7 @@ const command_def_t COMMANDS[] = {
     {.name="/personality", .alias="/p", .description="Set a predefined personality system message", .category="Config", .args_hint="<name>", .subcommands=NULL, .handler=cmd_personality},
     {.name="/whoami", .alias=NULL, .description="Show your slash command access level", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_whoami, .cli_only=true, .gateway_only=false},
     {.name="/profile", .alias=NULL, .description="Show active profile name and home directory", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_profile, .cli_only=true, .gateway_only=false},
-    {.name="/goal", .alias=NULL, .description="Set a standing goal", .category="Session", .args_hint="<text>", .subcommands=NULL, .handler=cmd_goal},
+    {.name="/goal", .alias=NULL, .description="Set a standing goal", .category="Session", .args_hint="<text>", .subcommands=NULL, .handler=cmd_goal, .folded_hints=FH_GOAL},
     {.name="/agents", .alias=NULL, .description="Show active subagents and running tasks", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_agents},
     {.name="/reasoning", .alias="/re", .description="Manage reasoning effort and display", .category="Config", .args_hint="[level|show|hide]", .subcommands="on,off,show,hide,low,medium,high", .handler=cmd_reasoning},
     {.name="/toolsets", .alias=NULL, .description="List available toolsets", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_toolsets, .cli_only=true, .gateway_only=false},
