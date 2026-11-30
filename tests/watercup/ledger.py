@@ -50,6 +50,22 @@ sys.path.insert(0, TESTS)
 import bake_all_oracles as bake  # noqa: E402  (build(), discover(), FX, PYBIN, BIN)
 
 
+def oracle_env(extra=None) -> dict:
+    """Environment for running an oracle script.
+
+    PYTHONIOENCODING/PYTHONUTF8 because an oracle's stdout is a pipe here, and a pipe's encoding is the locale -- cp1252
+    on this box. An oracle that prints a verdict containing a non-ASCII character then dies with UnicodeEncodeError, and
+    the area is reported as failing while the identical harness-and-oracle pair runs green from a shell. That is what
+    bake's bare "<no output>" meant for two areas.
+    """
+    e = dict(os.environ)
+    e["PYTHONIOENCODING"] = "utf-8"
+    e["PYTHONUTF8"] = "1"
+    if extra:
+        e.update(extra)
+    return e
+
+
 def _oracle_argv(script):
     """argv for grading one oracle script.
 

@@ -88,6 +88,16 @@ def restore_build(area: str) -> None:
 
 
 def summarize(area: str):
+    # The restore MUST happen on every path, including the early exits: a coverage-instrumented exe left behind has
+    # different bytes from the recorded key, so the next sweep reports "binary changed since the expectation was
+    # recorded" and the area silently loses its verdict.
+    try:
+        return _summarize(area)
+    finally:
+        restore_build(area)
+
+
+def _summarize(area: str):
     if build_cov(area):
         return None, "build"
     if run_fixture(area) < 0:
@@ -125,7 +135,6 @@ def summarize(area: str):
                 "dead": sorted(dead),
             })
     rows.sort(key=lambda r: -(r["branches"] - r["branches_hit"]))
-    restore_build(area)
     return rows, ""
 
 

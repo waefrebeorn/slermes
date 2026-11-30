@@ -75,13 +75,14 @@ def record(area: str, force: bool) -> tuple[str, str]:
 
     cases = open(fixture, "rb").read()
     env = ledger._sandbox_env(area)
+    oracle_env = ledger.oracle_env(env)
     sandbox = 1 if env else 0
 
     run = ledger.run_bounded([exe], cases, env, 120)
     if run.returncode is None or not run.stdout.strip():
         return area, "HARNESS_FAILED"
 
-    grade = ledger.run_bounded(ledger._oracle_argv(oracle), run.stdout, env, 180)
+    grade = ledger.run_bounded(ledger._oracle_argv(oracle), run.stdout, oracle_env, 180)
     green = grade.returncode == 0
     body = run.stdout.replace(b"\r\n", b"\n")
     exe_sig = _sig(exe)

@@ -420,7 +420,30 @@ def build(name: str) -> tuple[str | None, str]:
             pass
     objs: list[str] = [harness, _gate_json_obj(INCLUDES)]
     stubs: list[str] = []
-    _c_objs, _c_stubs = _objcache_load(name) if not cov else ([], [])
+    _c_objs, _c_stubs = _objcache_load(name)
+    if cov and _c_objs:
+        # Coverage needs the port's own sources compiled with counters. The cached .o files have none, and dropping them
+        # entirely breaks the link for every area that is not a single translation unit. So recompile each cached object
+        # from its .c sibling into a separate directory and link against those instead.
+        covdir = os.path.join(BIN, "covobj")
+        os.makedirs(covdir, exist_ok=True)
+        rebuilt = []
+        for o in _c_objs:
+            src = o[:-2] + ".c" if o.endswith(".o") else ""
+            if src and os.path.isfile(src):
+                co = os.path.join(covdir, os.path.basename(src)[:-2] + ".o")
+                if not (os.path.isfile(co) and os.path.getmtime(co) >= os.path.getmtime(src)):
+                    res = subprocess.run(list(CC) + ["-c", "--coverage"] + [src] + INCLUDES + extra_inc + ["-o", co],
+                                         cwd=REPO, capture_output=True, text=True)
+                    if res.returncode != 0:
+                        rebuilt = None
+                        break
+                rebuilt.append(co)
+            elif src:
+                rebuilt = None
+                break
+        if rebuilt is not None and len(rebuilt) == len(_c_objs):
+            _c_objs = rebuilt
     if _c_objs:
         objs += [o for o in _c_objs if o not in objs]
     if _c_stubs:
@@ -597,8 +620,19 @@ def main() -> int:
         if not os.path.isfile(oracle):
             failures.append((n, "no oracle"))
             continue
-        grade = subprocess.run([PYBIN, oracle], input=out.stdout, capture_output=True)
-        tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])[-1]
+        # UTF-8 stdout for the oracle. Under bake its stdout is a pipe whose encoding is the locale (cp1252 here), so any
+        # case that echoes a non-ASCII character made the oracle die with UnicodeEncodeError printing its own verdict --
+        # and the area was reported as "<no output>" while the identical pair ran green from a shell that had
+        # PYTHONUTF8 set. Two areas sat in that state.
+        grade = subprocess.run([PYBIN, oracle], input=out.stdout, capture_output=True,
+                               env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
+        tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])
+        tail = tail[-1] if isinstance(tail, list) else tail
+        if grade.returncode != 0 or tail == "<no output>":
+            # "<no output>" alone says nothing: it hid an oracle that had printed to stderr and exited non-zero, and two
+            # areas sat "failing" while the identical harness-and-oracle pair ran green by hand. Report the bytes.
+            err = grade.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["<no stderr>"]
+            tail = f"{tail} [rc={grade.returncode} out={len(out.stdout)}B err={err[0][:90]}]"
         if grade.returncode == 0:
             graded_ok += 1
             print(f"  OK    {n:44s} {tail[:70]}")
