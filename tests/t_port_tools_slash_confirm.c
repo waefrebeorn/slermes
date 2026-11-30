@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "tools/port_tools_slash_confirm.h"
+#include "slash_confirm.h"
 
 static const char *js(const char *s) {
     static char bufs[8][512];

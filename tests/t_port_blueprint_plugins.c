@@ -13,7 +13,18 @@ static void jstr(const char *s)
         switch (*p) {
         case '"': fputs("\\\"", stdout); break;
         case '\\': fputs("\\\\", stdout); break;
-        default: fputc((char)*p, stdout);
+        /* Control characters must be escaped. This wrote them RAW, so any case whose input contains a tab produced
+         * {"in":"a<TAB>b"} -- invalid JSON that every consumer silently skips. The fixture does contain tabs (the
+         * "text" family trims whitespace), so one of 24 lines was unparseable and the field audit could not measure
+         * the area at all. A harness that emits invalid JSON is a broken measuring device, not a weak oracle. */
+        case '\n': fputs("\\n", stdout); break;
+        case '\r': fputs("\\r", stdout); break;
+        case '\t': fputs("\\t", stdout); break;
+        case '\b': fputs("\\b", stdout); break;
+        case '\f': fputs("\\f", stdout); break;
+        default:
+            if (*p < 0x20) fprintf(stdout, "\\u%04x", *p);
+            else fputc((char)*p, stdout);
         }
     }
     fputc('"', stdout);

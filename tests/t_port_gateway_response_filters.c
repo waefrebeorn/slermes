@@ -4,7 +4,7 @@
  * real object (not the slermes binary). Each check asserts C output equals
  * the LIVE Python gateway/response_filters.py:is_partial_silence_marker.
  */
-#include "port_gateway_response_filters.c"
+#include "response_filters.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
