@@ -640,7 +640,7 @@ static const char *ut_typename(const json_t *v)
 #define UT_RESETS_FB_PREFIX "resets "
 #define UT_PAUSED_LINE "Status: included usage paused. Your subscription payment failed. Update your card to restore it. Until then, Hermes uses your credits."
 #define UT_PAUSED_OTHER "Status: included usage paused. See Billing in the Portal. Until then, Hermes uses your credits."
-#define UT_KEEP_OFF_LINE "Keep going on credits: off. Hermes waits for the reset (turn on in /topup)."
+#define UT_KEEP_OFF_LINE "Keep going on credits: off. Hermes waits for the reset (turn on in /billing topup)."
 #define UT_KEEP_OFF_STATUS "Keep going on credits: off. Nous sessions wait for the reset."
 #define UT_KEEP_ON_LINE "Keep going on credits: on. Uses your credits when included usage runs out."
 #define UT_NOUS_HEADING "Nous Portal balance (a separate account: this session runs on another provider)"

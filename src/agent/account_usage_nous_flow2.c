@@ -637,9 +637,9 @@ static json_t *aun2_fmt_usd_core(const json_t *d)
 /* ---- live message constants (byte-exact, hex-escaped non-ASCII) ---- */
 #define AUN2_DEPLETED "Status: access depleted \xe2\x80\x94 top up to restore"
 #define AUN2_DEV_TAIL "(dev fixture \xe2\x80\x94 HERMES_DEV_CREDITS_FIXTURE)"
-#define AUN2_LOG_TOPUP "credits \xe2\x96\xb8 /topup portal fetch failed (fail-open)"
-#define AUN2_TOPUP_VIA "Top up via /topup"
-#define AUN2_OR_RUN "(or run /topup)"
+#define AUN2_LOG_TOPUP "credits \xe2\x96\xb8 /billing topup portal fetch failed (fail-open)"
+#define AUN2_TOPUP_VIA "Top up via /billing topup"
+#define AUN2_OR_RUN "(or run /billing topup)"
 #define AUN2_TOPUP_PREFIX "Top up: "
 #define AUN2_RENEWS_PREFIX "Renews: "
 #define AUN2_ROLLOVER_PREFIX "Rollover: "

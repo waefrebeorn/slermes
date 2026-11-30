@@ -72,13 +72,13 @@ static char *replace_all(const char *s, const char *a, const char *b) {
 
 char *planlimits_portal_wording(const char *text) {
     char *s = strdup(text ? text : "");
-    char *t1 = replace_all(s, "turn on Keep going in /topup", "turn on Keep going in the Portal");
+    char *t1 = replace_all(s, "turn on Keep going in /billing topup", "turn on Keep going in the Portal");
     free(s);
-    char *t2 = replace_all(t1, "(turn on in /topup)", "(turn on in the Portal)");
+    char *t2 = replace_all(t1, "(turn on in /billing topup)", "(turn on in the Portal)");
     free(t1);
-    char *t3 = replace_all(t2, "/topup to add credits", "add credits in the Portal");
+    char *t3 = replace_all(t2, "/billing topup to add credits", "add credits in the Portal");
     free(t2);
-    char *t4 = replace_all(t3, "add credits in /topup", "add credits in the Portal");
+    char *t4 = replace_all(t3, "add credits in /billing topup", "add credits in the Portal");
     free(t3);
     return t4;
 }
@@ -124,7 +124,7 @@ static void app(char *buf, size_t cap, size_t *len, const char *s) {
 char *planlimits_next_steps(const json_t *limit, const char *model_command,
                             const char *topup_command, int topup_is_null, int portal, int markup) {
     const char *mc = (model_command && *model_command) ? model_command : "/model";
-    const char *tc = topup_is_null ? NULL : (topup_command ? topup_command : "/topup");
+    const char *tc = topup_is_null ? NULL : (topup_command ? topup_command : "/billing topup");
 
     char *mcw = NULL, *tcw = NULL;
     if (markup) {
