@@ -271,8 +271,7 @@ $HOME/
 # run drops generated images, and failed_trajectories.jsonl is a run log.
 /slermes.exe
 /state.db
-/state.db-journal
-/state.db-*
+/state.db*
 /failed_trajectories.jsonl
 /media/
 
