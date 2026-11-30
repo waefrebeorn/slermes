@@ -980,6 +980,26 @@ static json_t *cr3_expand_reference(cr3_seams_t *sp, const json_t *ref, const ch
 static json_t *cr3_expand_git_reference(cr3_seams_t *sp, const json_t *ref, const char *cwd,
                                         const json_t *args, const char *label) {
     const char *raw = cr3_ref_get(ref, "raw");
+    /* agent/context_references.py:477 -- "if not inspect_git(cwd=cwd).usable:
+     *     return f'{ref.raw}: git is not available', None".
+     * This gate sits IN FRONT of the filter-discovery guard below; without it the port expands a git:
+     * reference on a host where git is unusable instead of refusing (F11). */
+    json_t *ga = json_object(); cr3_set_str(ga, "cwd", cwd ? cwd : "");
+    json_t *git = cr3_call(sp, "inspect_git", ga);
+    if (cr3_is_raise(git)) return git;
+    int git_usable = 1;
+    if (git) {
+        const json_t *u = (git->type == JSON_OBJECT) ? json_obj_get(git, "usable") : git;
+        if (u) git_usable = (u->type == JSON_BOOL) ? (u->bool_val ? 1 : 0)
+                                  : (u->type == JSON_NULL ? 0 : 1);
+    }
+    json_free(git);
+    if (!git_usable) {
+        char *m = cr3_xsf("%s: git is not available", raw);
+        json_t *o = json_array(); json_append(o, json_string(m)); json_append(o, json_null());
+        free(m);
+        return o;
+    }
     json_t *ea = json_object(); cr3_set_str(ea, "cwd", cwd ? cwd : "");
     json_t *env = cr3_call(sp, "noninteractive_env", ea);
     if (cr3_is_raise(env)) return env;

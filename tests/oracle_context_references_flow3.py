@@ -551,6 +551,17 @@ def install_stubs(inp, func):
     NS["windows_hide_flags"] = lambda: 0
     NS["IS_WINDOWS"] = False
     NS["noninteractive_repo_git_env"] = SeamFn("noninteractive_env", lambda cwd: {"cwd": str(cwd)})
+    # agent/context_references.py:477 gate: `if not inspect_git(cwd=cwd).usable`. A plain module-level
+    # import in the target, so it must be bound here; the C calls the same "inspect_git" seam ahead of
+    # the filter-discovery guard (F11).
+    class _GitResolution:
+        def __init__(self, d):
+            self.usable = bool(d.get("usable", True)) if isinstance(d, dict) else bool(d)
+
+    def _inspect_git(cwd=None, **k):
+        return _GitResolution(seam("inspect_git", {"cwd": str(cwd) if cwd else ""}))
+
+    NS["inspect_git"] = _inspect_git
     NS["harden_git_argv"] = SeamFn("harden_argv", lambda args: {"args": list(args)})
     def _run_quiet_stub(cmd, cwd, timeout, env=None):
         sname = "run_rg" if func == "iter_visible_entries" else "run_quiet"

@@ -347,8 +347,26 @@ In the port:
 So the port expands a `git:` reference on a host where git is unusable, instead of returning the refusal. The gate in front of the
 security guard is missing while the guard itself is present -- i.e. the risky path is reachable without the pre-check.
 
-**Open.** Needs an `inspect_git` seam (or a direct PATH probe) ahead of `_expand_git_reference`, plus fixture cases for the
-unusable-git path, which have never existed (`grep -c inspect_git tests/fixtures/context_references_flow3.jsonl` -> 0).
+**FIXED in the flow port, verified.** `src/agent/context_references_flow3.c:cr3_expand_git_reference` now calls the
+`inspect_git` seam before `noninteractive_env` and returns `"<raw>: git is not available"` when `.usable` is false.
+
+Implementation across all three layers, because a new seam needs all three:
+
+1. **C**: the gate, reading `usable` from the seam's return.
+2. **Oracle**: `inspect_git` is a plain module-level import in the target, so it is bound in the namespace and wrapped so
+   the scripted dict is reachable as `.usable`.
+3. **Fixture**: the eight existing `expand_git_reference` cases got `"inspect_git": {"usable": true}`, and **one new case**
+   carries `{"usable": false}`. That case's expected answer is `["@diff: git is not available", null]` with the trace
+   `[{"ev": "inspect_git", "args": {"cwd": "/w"}, "ret": {"usable": false}}]` -- the branch had never been exercised by any
+   fixture, so nothing before this could have caught the omission.
+
+`context_references_flow3`: 8 mismatches -> **0 of 88 cases**; bake green, record green, sweep MATCH.
+
+**Still open, and I have not verified it:** the *product* has its own port of the same function,
+`src/agent/context_references.c:expand_git_ref`, which I did **not** change. It has no usability pre-check, and I did not
+confirm what it does when `git` is absent -- it may refuse through its own command-failure path with a different message,
+or it may not. That needs a test before it can be called fixed; claiming either way from reading the top of the function
+would be exactly the F8 mistake again.
 
 ## F12. `_forward_relay_fronted_run` forwarded paused jobs (port defect, fixed)
 
