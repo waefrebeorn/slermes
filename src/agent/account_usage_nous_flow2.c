@@ -673,7 +673,7 @@ static double aun2_clamp_pct(double p)
 /* ---- CreditsView carrier (full field set) ---- */
 static json_t *aun2_cv_carrier(int logged_in, json_t *balance_lines,
                                const json_t *identity_line, const json_t *topup_url,
-                               int depleted)
+                               int depleted, const json_t *failure)
 {
     json_t *o = json_object();
     json_set(o, "logged_in", json_bool(logged_in));
@@ -681,6 +681,10 @@ static json_t *aun2_cv_carrier(int logged_in, json_t *balance_lines,
     json_set(o, "identity_line", identity_line ? json_copy(identity_line) : json_null());
     json_set(o, "topup_url", topup_url ? json_copy(topup_url) : json_null());
     json_set(o, "depleted", json_bool(depleted));
+    /* Python's dataclass always carries the field, None when the lookup was clean.
+     * Omitting it made every clean case disagree with upstream. The classified
+     * value (classify_billing_lookup_failure) is not ported yet -- see F5. */
+    json_set(o, "failure", failure ? json_copy(failure) : json_null());
     return o;
 }
 
@@ -1053,7 +1057,7 @@ done:
 /* ---- build_credits_view core ---- */
 static json_t *aun2_build_credits_view_core(aun2_io_t *io, int markdown, double timeout)
 {
-    json_t *not_logged_in = aun2_cv_carrier(0, NULL, NULL, NULL, 0);
+    json_t *not_logged_in = aun2_cv_carrier(0, NULL, NULL, NULL, 0, NULL);
     /* _nous_logged_in is OUTSIDE the try: any raise propagates. */
     json_t *li = aun2_seam_logged_in(io);
     if (aun2_is_raise(li)) { json_free(not_logged_in); return li; }
@@ -1124,7 +1128,7 @@ static json_t *aun2_build_credits_view_core(aun2_io_t *io, int markdown, double 
     }
     int depleted = aun2_is_false(aun2_getattr(account, "paid_service_access", NULL));
     json_free(account);
-    json_t *cv = aun2_cv_carrier(1, balance, identity, url, depleted);
+    json_t *cv = aun2_cv_carrier(1, balance, identity, url, depleted, NULL);
     json_free(identity); json_free(url);
     json_free(not_logged_in);
     return cv;

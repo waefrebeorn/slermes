@@ -285,7 +285,11 @@ def mat_cv(d):
         balance_lines=tuple(d.get("balance_lines", [])),
         identity_line=d.get("identity_line"),
         topup_url=d.get("topup_url"),
-        depleted=d.get("depleted", False))
+        depleted=d.get("depleted", False),
+        # Upstream's CreditsView gained `failure: Optional[BillingLookupFailure]`.
+        # This materializer was written before that and dropped the field, so the
+        # reference disagreed with upstream and the port looked wrong for being right.
+        failure=d.get("failure"))
 
 
 def mat_other(o):
