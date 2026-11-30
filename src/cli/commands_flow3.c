@@ -519,11 +519,10 @@ static json_t *cm3_gateway_help_lines(const json_t *allowed, const json_t *regis
                 for (size_t j = 0; j < json_len(als); j++) {
                     const char *al = jstr(json_get(als, j));
                     if (!al) continue;
-                    char *an = cm3_dash2us(al);
-                    char *nn = cm3_dash2us(nm);
-                    bool internal = (!strcmp(an, nn) && strcmp(al, nm ? nm : ""));
-                    free(an); free(nn);
-                    if (!internal) {
+                    /* hermes_cli/commands.py:632 -- `alias_parts = [f"`/{a}`" for a in cmd.aliases]`
+                     * with NO filtering. The port suppressed an alias that matched the command name
+                     * after dash->underscore conversion, so `/reload_mcp` lost its `reload-mcp` note. */
+                    {
                         char *part = xsf("`/%s`", al);
                         json_append(alias_parts, json_string(part));
                         free(part);

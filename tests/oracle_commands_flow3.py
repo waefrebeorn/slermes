@@ -55,10 +55,14 @@ PY = {
 # resolve_command began calling normalize_command_name (998f1ef7f9, 2026-11-28); without it
 # in the namespace every resolve_command case raised NameError and was graded as "python
 # raised" instead of compared.
-HELPER_DEFS = {"normalize_command_name"}
+# Upstream added folded_hints to CommandDef and the code that consumes it: _hint_for() strips an
+# args_hint alternative the caller has no grant for, reading FOLDED_PERMISSION_FORMS; retired_command()
+# backs the retired-command notice. All three are module-level in hermes_cli/commands.py, so they are
+# extracted alongside the targets rather than stubbed.
+HELPER_DEFS = {"normalize_command_name", "_hint_for", "retired_command"}
 WANTED = set(PY.values()) | HELPER_DEFS
 DEF_HOME = {nm: (SRC_COMMANDS, None) for nm in WANTED}
-CONSTS = {SRC_COMMANDS: ["_PROSE_HINTS"]}
+CONSTS = {SRC_COMMANDS: ["_PROSE_HINTS", "FOLDED_PERMISSION_FORMS", "RETIRED_COMMANDS"]}
 CLASSES = {SRC_COMMANDS: ["CommandDef"]}
 
 CUR = {"trace": [], "scripts": {}, "idx": {}}

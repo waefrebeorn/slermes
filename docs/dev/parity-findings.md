@@ -412,3 +412,27 @@ while the refusal path stays unimplemented — the same fake-green trap as F8.
 
 Both need fixtures before code: without a case that reaches the branch, implementing it cannot be verified and stubbing
 it cannot be distinguished from deleting it.
+
+## F7 CLOSED, and F15 fell out of it: the help lines dropped an alias
+
+`commands_flow3` 25 -> **0 of 91 cases**, sweep MATCH. Three layers, again:
+
+1. **Fixture modelled a stale `CommandDef`**: 326 command dicts carried 15 fields and no `folded_hints`, so the port could
+   never be shown to pass the field through. All 326 got `"folded_hints": []` (the dataclass default) plus **one new case
+   carrying a non-empty pair list**, so the passthrough is exercised rather than assumed.
+2. **Oracle extraction list was incomplete**: upstream added `_hint_for`, `retired_command` and the constants
+   `FOLDED_PERMISSION_FORMS` / `RETIRED_COMMANDS`. Functions go in `HELPER_DEFS`, constants in `CONSTS` -- putting a
+   constant in the wrong one fails as `FATAL def not found`.
+3. **F15, a real port defect**: `hermes_cli/commands.py:632` builds `alias_parts = [f"`/{a}`" for a in cmd.aliases]` with
+   **no filtering**, while the port suppressed an alias whose dash->underscore form equalled the command name. So
+   `/reload_mcp` rendered without its `reload-mcp` note:
+
+       C  "`/reload_mcp` -- Reload"
+       PY "`/reload_mcp` -- Reload (aliases: `reload-mcp`)"
+
+   The filter is removed; the alias note matches.
+
+**How F15 was found is the point.** It was invisible until (a) the fixture's `t` stub existed so the alias-note call could
+complete, and (b) the stub value was corrected -- `t` is called with *different keys* on this path (`slash.shared.alias_note`,
+not the usage suffix), so a single wrong value produced a mismatch that looked like a port bug and was not. Two wrong
+diagnoses happened before the real one; each was a claim about the port read off an instrument I had just changed myself.
