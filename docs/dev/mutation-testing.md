@@ -45,10 +45,14 @@ sibling area that links the same object can catch what the owning harness cannot
   The fixture's custom-branch case used `"feature"` against `"main"`, and `f < m`, so `< 0` and `!= 0` coincide and the
   mutant was invisible. A branch that sorts after the target (`"release"`, `"zzz-custom"`) discriminates: killed, 4
   mismatches. **String comparisons need a value on each side of the order, not just a value that is different.**
-- **`update_cmd_flow2:2711` `tmp = uc2_record_stop(sp, "branch_missing", NULL)` deleted** — survives, and not because the
-  fixture is thin: that area records `{"func","in","out"}` and NO trace, so a seam CALL is not compared at all. Deleting a
-  state-recording call is invisible by construction. Every area whose records carry no trace has this blind spot; the fix
-  is to capture seam calls in the harness, which is a harness change, not a case.
+- **`update_cmd_flow2:2711` `tmp = uc2_record_stop(sp, "branch_missing", NULL)` deleted** — survives, and the first two
+  explanations were both wrong. The area DOES compare seam calls: every row carries `out.trace`, 150 of 150, six events in
+  the sample. The call is invisible because no case ever takes the `if (missing)` branch it lives in. Checking top-level
+  record keys called that blind spot "no trace" twice; the trace was nested inside `out` both times.
+  Reaching it needs a case where `git rev-parse --verify --quiet origin/<branch>` returns non-zero. Note the scripted seams
+  are consumed IN SEQUENCE across the whole fixture run, so such a case cannot be tested standalone -- run one case alone
+  and it dies with `unscripted seam: print` because the script cursor never advanced to that point. Build it in fixture
+  order and verify with a full bake.
 
 ## How much of the tree can verify a SIDE EFFECT: 461 of 2,431
 
