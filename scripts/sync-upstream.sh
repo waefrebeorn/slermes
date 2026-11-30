@@ -69,7 +69,14 @@ if [ "$NOW" = "0" ]; then
 fi
 
 # Fleet/suite guard: refuse to move the Python under running gates.
-if powershell -NoProfile -Command     "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -match 'wc_run|run_all_oracles|run_one_oracle' } | Select-Object -First 1 -ExpandProperty ProcessId"     2>/dev/null | grep -q '[0-9]'; then
+# The pattern must be matched against python.exe processes ONLY: the PowerShell
+# command that performs this query contains the pattern itself, so an unfiltered
+# `$_.CommandLine -match` always matches this very process and the guard can never
+# pass. That bug blocked every pull since it was written (reflog: synced 2026-11-18,
+# next successful pull 2026-11-30 -- 12 commits, 4 files).
+# NOTE: `rev-list --count HEAD...origin/main` reports thousands here and that number is
+# NOT a content gap; `git cherry` on the same range shows the real patch count.
+if powershell -NoProfile -Command     "Get-CimInstance Win32_Process | Where-Object { \$_.Name -match '^(python|python3|pythonw)(\.exe)?$' -and \$_.ProcessId -ne \$PID -and \$_.CommandLine -match 'wc_run|run_all_oracles|run_one_oracle' } | Select-Object -First 1 -ExpandProperty ProcessId"     2>/dev/null | grep -q '[0-9]'; then
   echo "ERROR: watercup/oracle runners are active — pulling now would corrupt verdicts." >&2
   echo "       Wait for the fleet to finish, then re-run with --now." >&2
   exit 3
