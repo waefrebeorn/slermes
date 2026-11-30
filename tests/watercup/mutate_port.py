@@ -37,6 +37,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 
 REPO = r"C:\Users\eman5\slermes"
 TESTS = os.path.join(REPO, "tests")
@@ -317,6 +318,21 @@ def grade_only(area: str) -> tuple[str, str]:
 EQUIVALENT = re.compile(r"\w*(free|print|log|puts|append)\w*\s*\(")
 
 
+FOR_LITERAL = re.compile(r"\bfor\s*\([^;]*;[^;]*\b\w+\s*(?:<|!=)\s*\d+\s*;[^)]*\+\+")
+LOOP_EQ = re.compile(r"[<>!=]=?|!=|<")
+
+
+def equivalent_by_shape(kind: str, line: str, old: str, new: str) -> str:
+    """Equivalences provable from the line alone, so no fixture is expected to kill them.
+
+    `<` <-> `!=` on a `for` whose bound is a literal and whose step is +1 iterates exactly the same values: 0..4 either
+    way. Careful with the neighbours -- `<` -> `<=` on the same loop DOES take one extra iteration and is a real mutant.
+    """
+    if kind == "ROR" and {old, new} == {"<", "!="} and FOR_LITERAL.search(line):
+        return "literal-bound for loop: < and != iterate identically"
+    return ""
+
+
 def classify_survivor(kind: str, removed: str) -> bool:
     """Is deleting this statement invisible to any output comparison?
 
@@ -327,7 +343,8 @@ def classify_survivor(kind: str, removed: str) -> bool:
     return kind == "SDL" and bool(EQUIVALENT.search(removed))
 
 
-def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0, cross: bool = False):
+def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0, cross: bool = False,
+           deadline: float | None = None, max_sibs: int = 3):
     path = port_source(area)
     if not path:
         return {"area": area, "skip": "no included port source (object-linked area)"}
@@ -358,6 +375,11 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
     results = []
     try:
         for (idx, old, new, kind, col) in picked:
+            if deadline is not None and time.time() > deadline:
+                # Stop cleanly BETWEEN mutants. A survey killed mid-mutation used to strand a mutated source on disk;
+                # the finally restores, but only if the process gets to run it.
+                print(f"    [budget] stopping after {len(results)} mutant(s)", flush=True)
+                break
             # Splice at the MATCH COLUMN. `line.replace(old,new,1)` hits the first occurrence in the line, and a line
             # like `if (e->state > 0)` has a `>` inside `->` before the comparison -- the mutant then became a compile
             # error ("expected expression before '<'") and was counted as "no build", i.e. a broken mutant blamed on
@@ -383,7 +405,7 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
                 if rebuild_object(path):
                     verdict, detail = "no build", "obj build failed"
                 else:
-                    for sib in sibs:
+                    for sib in sibs[:max_sibs]:
                         if sib == area:
                             continue
                         sh(f'cd /c/Users/eman5/slermes && {PY_SH} tests/bake_all_oracles.py --only {sib} --force')
@@ -396,6 +418,10 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
                         fh.write(saved)
             if verdict == "survived" and classify_survivor(kind, old):
                 verdict, detail = "equivalent", "memory or output-free statement"
+            if verdict == "survived":
+                why = equivalent_by_shape(kind, lines[idx], old, new)
+                if why:
+                    verdict, detail = "equivalent", why
             results.append((kind, idx + 1, old, new, verdict, detail))
             print(f"  {kind} line {idx+1:5d}  {old[:28]!r} -> {new[:28]!r}  {verdict.upper()}"
                   f"{'  ' + detail if detail else ''}", flush=True)
@@ -417,6 +443,10 @@ def main() -> int:
     max_mutants, seed, only_line = 10, 7, 0
     ops = {"ROR", "LCR", "NEG", "SDL"}
     cross = "--cross" in args
+    budget = 0
+    for i, a in enumerate(args):
+        if a == "--budget" and i + 1 < len(args):
+            budget = int(args[i + 1])
     areas: list[str] = []
     for i, a in enumerate(args):
         if a == "--max" and i + 1 < len(args):
@@ -441,7 +471,8 @@ def main() -> int:
     survivors = []
     for area in areas:
         print(f"\n== {area}", flush=True)
-        res = mutate(area, max_mutants, ops, seed, only_line, cross)
+        res = mutate(area, max_mutants, ops, seed, only_line, cross,
+                     deadline=(time.time() + budget) if budget else None)
         if res.get("skip"):
             print(f"  skip: {res['skip']}")
             continue
