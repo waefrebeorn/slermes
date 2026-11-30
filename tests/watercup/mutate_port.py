@@ -50,6 +50,27 @@ def sh(script: str, timeout: int = 900):
                           cwd=REPO, capture_output=True, text=True, timeout=timeout)
 
 
+_SRC_INDEX: dict[str, str] | None = None
+
+
+def _source_index() -> dict[str, str]:
+    """basename -> path for every .c under src/ and lib/, built once.
+
+    The first version walked the whole repository for EVERY area (2,504 x ~14k files) and a simple census timed out at
+    five minutes without producing a number.
+    """
+    global _SRC_INDEX
+    if _SRC_INDEX is None:
+        idx: dict[str, str] = {}
+        for base in ("src", "lib"):
+            for root, _dirs, files in os.walk(os.path.join(REPO, base)):
+                for f in files:
+                    if f.endswith(".c"):
+                        idx.setdefault(f, os.path.join(root, f))
+        _SRC_INDEX = idx
+    return _SRC_INDEX
+
+
 def port_source(area: str) -> str | None:
     """The port file this harness compiles: its own `#include "*.c"`, else None (object-linked areas are skipped)."""
     harness = os.path.join(TESTS, "t_port_" + area + ".c")
@@ -57,17 +78,14 @@ def port_source(area: str) -> str | None:
         src = open(harness, encoding="utf-8", errors="replace").read()
     except OSError:
         return None
+    idx = _source_index()
     for m in re.finditer(r'#\s*include\s+"([^"]+\.c)"', src):
         name = os.path.basename(m.group(1))
-        for root, _dirs, files in os.walk(REPO):
-            if name in files and os.sep + ".testbin" not in root:
-                path = os.path.join(root, name)
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    head = fh.read(2048)
-                # the port file must declare the function the harness calls, otherwise it is a coincidence
-                if name.startswith("t_port"):
-                    continue
-                return path
+        if name.startswith("t_port"):
+            continue
+        path = idx.get(name)
+        if path and os.path.isfile(path):
+            return path
     return None
 
 
