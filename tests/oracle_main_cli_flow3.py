@@ -718,6 +718,19 @@ def main():
             if shown < 10:
                 shown += 1
                 print(f"MISMATCH {rec.get('func')} case {n}:")
+                # A blind 800-char head-dump hides where two traces diverge: both prefixes look
+                # identical and the interesting event is past the cut. Name the index and both events.
+                ct = (got or {}).get("trace") if isinstance(got, dict) else None
+                pt = (out or {}).get("trace") if isinstance(out, dict) else None
+                if isinstance(ct, list) and isinstance(pt, list):
+                    for k in range(max(len(ct), len(pt))):
+                        a = ct[k] if k < len(ct) else None
+                        b = pt[k] if k < len(pt) else None
+                        if a != b:
+                            print(f"  trace diverges at [{k}] (C n={len(ct)}, PY n={len(pt)})")
+                            print(f"    C  ={json.dumps(a, ensure_ascii=False)[:400]}")
+                            print(f"    PY ={json.dumps(b, ensure_ascii=False)[:400]}")
+                            break
                 print(f"  C={json.dumps(got, ensure_ascii=False)[:800]}")
                 print(f"  P={json.dumps(out, ensure_ascii=False)[:800]}")
     print(f"ORACLE {NAME}: {n} cases, {mism} mismatches")

@@ -305,3 +305,23 @@ not a patch: either
 
 Both are defensible; they are not interchangeable, because the first makes the helper's internals part of the contract while
 the second keeps it a black box. Until it is chosen, the area stays red at 25 with a known cause.
+
+## F10. Upstream added a "profile runs elsewhere" refusal; nothing here models it
+
+`main_cli_flow3`, 25 cases. The oracle's PY trace stops at event 90 with a bare `ImportError`; the C continues to 96.
+Naming the divergence index (rather than dumping the first 800 characters of both payloads) is what made it legible.
+
+`hermes_cli/main_container.py` (a module that did not exist when this area was ported):
+
+    from hermes_cli.config import get_container_exec_info
+    from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from hermes_constants import get_hermes_home
+
+`run_elsewhere_refusal` appears **zero** times in `src/`, in `tests/fixtures/main_cli_flow3.jsonl`, and in the oracle. It is a
+refusal path: a profile whose work is running elsewhere is refused locally. The port has no concept of it, so it would start
+the agent in a case where upstream declines.
+
+**Open, and not stubbed green.** Adding a silent stub for the module would let PY proceed, the answers would agree, and the
+area would go green -- while nothing tests the refusal, because no fixture exercises it. The gap is not "the oracle cannot
+import a module"; it is "upstream refuses where we start, and no fixture asks either side". Clearing it needs fixture cases
+for the refusal before any port work.
