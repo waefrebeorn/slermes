@@ -130,3 +130,44 @@ the tree.
 
 Worth fixing in the cheap direction: re-point or strike the 4,236 markers so the ratio means something again. That is a
 mechanical pass once someone decides whether a stale marker should be retargeted or removed.
+
+## F5. CreditsView lost a field and a branch upstream; our port has neither
+
+Found by re-baking fixtures against current upstream and diffing one oracle mismatch.
+
+**Python** (`agent/account_usage_nous.py`):
+
+    @dataclass
+    class CreditsView:
+        logged_in: bool
+        balance_lines: tuple[str, ...] = ()
+        identity_line: Optional[str] = None
+        topup_url: Optional[str] = None
+        depleted: bool = False
+        failure: Optional[BillingLookupFailure] = None      # <-- new
+
+    except Exception as exc:
+        from hermes_cli.nous_billing import classify_billing_lookup_failure
+        return CreditsView(logged_in=False, failure=classify_billing_lookup_failure(exc))
+    ...
+    if account.source == "error":
+        return CreditsView(logged_in=False, failure=account.failure)
+
+**C** (`src/agent/account_usage_nous_flow2.c`): `aun2_cv_carrier` builds
+`{logged_in, balance_lines, identity_line, topup_url, depleted}` -- no `failure`; the fail-open path returns
+`not_logged_in` unchanged instead of carrying a classified failure; and there is no `account.source == "error"` branch at
+all.
+
+**Consequence:** a failed billing lookup returns a bare "not logged in" view with no reason on the C side, where upstream
+distinguishes credential-refused from outage. The user-visible difference is the difference between "you are logged out" and
+"your credential was refused".
+
+**Not a text fix.** It needs: a `failure` slot on the carrier, a `classify_billing_lookup_failure` seam, the
+`source == "error"` branch, and fixtures that script the classification. Recorded rather than half-ported.
+
+## Fixture staleness found in the same pass
+
+`account_usage_nous_flow2`'s `fetch_portal_account` objects carried no `source`, while upstream reads `account.source`
+directly (no `getattr` default), so live Python raised `AttributeError: 'types.SimpleNamespace' object has no attribute
+'source'`. Real portal accounts always carry it. 15 fixture rows updated; mismatches in that area 27 -> 22 (the remaining
+22 are the F5 gap).
