@@ -32,7 +32,39 @@ tests/watercup/mutation_probe.py   mutation adequacy: does this gate bite?
 tests/bake_all_oracles.py          builds each harness and bakes real C output into the fixture
 tests/watercup/audit_precomputed_ports.py   census of FAKE_PORT-shaped bodies
 tests/watercup/audit_descriptive_printf_stubs.py  census of print-only stubs
+
+tests/watercup/record_expected.py  records harness+oracle once per area into .testbin/expected/
+tests/watercup/sweep.c (C11)       replays those records natively: MATCH / DIVERGE / NEEDS_PYTHON
+tests/watercup/audit_input_echo.py  did the harness rewrite the case before grading it?
+tests/watercup/audit_case_breadth.py  how many DISTINCT inputs does a fixture really hold?
+tests/watercup/audit_generator_coverage.py  does gen_<area>_cases.py output reach the fixture?
+tests/watercup/audit_stale_objects.py  sources newer than the .o a harness links
+tests/watercup/repair_fixture_newlines.py  rejoin records written with raw newlines in strings
 ```
+
+## Replay instead of re-deriving (2,504 areas in 70 s)
+
+An area's answer changes only when the PORT, the ORACLE or the FIXTURE changes. `record_expected.py` runs harness +
+oracle once and stores what the harness answered in `.testbin/expected/<area>.expected`, keyed on
+`sig=<size:FILETIME>`, `oracle=`, `fixture=` plus `sandbox=`/`volatile=` flags. `sweep.c` re-runs each harness and
+compares byte for byte; any key that moved is `NEEDS_PYTHON` and the Python ledger owns it. Measured 2,504 areas:
+**70 s (0.028 s/area)** against **336 s warm** and **2,083 s cold** for the Python path.
+
+Three classes cannot be replayed and must defer: output larger than any fixed buffer, nondeterministic output (temp
+paths, durations), and clock-bearing output (an `expires_at` epoch is stable within one second, so the recorder re-runs
+it after a real 1.2 s sleep to prove it moved). A replayed answer is only ever recorded from a run whose oracle graded
+GREEN, so the bytes carry a verdict with them.
+
+## A verdict is not an answer about a question nobody asked
+
+Four checks that gate the gate itself, each of which found real dead coverage:
+
+- `audit_input_echo.py` — the harness echoes the case it graded. If the echo differs from the fixture, the oracle was
+  asked about a rewritten question (`is_dm:1` read as 0). No oracle can catch this by construction.
+- `audit_case_breadth.py` — 40 cases with 1 distinct input grade one behaviour 40 times.
+- `audit_generator_coverage.py` — `auxiliary_client_flow` had a 292-case generator and a 1-case fixture; `context_flow`
+  emitted 104 and held 13. Both graded green on a fraction of their own designed inputs.
+- `audit_stale_objects.py` — a `src/*.c` newer than its `.o` means every harness linking it grades the OLD code.
 
 ## Workflow, with the measured cost of each step
 
@@ -84,3 +116,19 @@ were UNMEASURABLE; the resolver now finds all six spot-checked areas including f
   `UNMEASURABLE` until a different harness form exists.
 - Publishing a single "parity %". No aggregate is honest here: the annotations, the gate count and the measured set
   measure different things. Report per verdict.
+
+## Two classifications that are not weaknesses
+
+- **`CONSTANT_CONTRACT`** — a single-case area whose port takes no argument (`cn_*`: `{"func":"constants","out":{...}}`).
+  One case IS the whole contract. 73 of the 74 single-case areas are these; reporting them as `TOO_FEW` buried the one
+  that was genuinely under-covered.
+- **A declared raise** — the C side cannot "not answer", so a case whose live Python raises carries
+  `{"__raise__": "<TypeName>"}` and the oracle compares the exception TYPE. Before this, every raising case was an
+  automatic mismatch and no port could ever be right about it.
+
+## The one rule about the toolchain
+
+`make` must use the winlibs gcc (`C:/winlibs/mingw64/bin/gcc.exe`). msys2's gcc cannot build this tree at all:
+`hermes_win32.h` defines `strndup` and msys2's `string.h` already declares it. An object that fails to rebuild is not
+an error you see — it is the OLD object being linked, which is how a source edit looks inert for three bakes in a row.
+`audit_stale_objects.py` exists to make that visible.
