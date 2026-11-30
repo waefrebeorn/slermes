@@ -25,6 +25,10 @@ Reproduce the census:
 | `tool_executor_flow` | 19 | 8 | helpers consolidated into `tools/context.py` |
 | `context_budget_flow` | 25 | 19 | helpers moved to `tools/results.py` |
 | `commands_flow3` | 38 | 25 | `normalize_command_name` not extracted; then real gap F7 |
+| `context_compressor_tail_flow2` | 19 | **0** | helpers moved to `tools/results.py`; same stub objects, new module |
+| `session_controls_flow` | 5 | **0** | `client_problem` extracted from the quarry (C computes it locally) |
+| `gateway_migrate_flow2` | 24 | 4 | `SHARED_LISTENER_MIRROR_PLATFORMS` + `SERVED_PROFILE_MIRROR_PLATFORMS` + `profile_is_parked` seam |
+| `tui_methods_flow` | 13 | 11 | `tools.mcp.common` alias |
 
 ## Known mechanism, not yet applied
 
@@ -45,11 +49,10 @@ Reproduce the census:
 | --- | --- | --- |
 | `main_cli_flow3` | 25 | `hermes_cli.profiles_run_elsewhere.run_elsewhere_refusal` -- F10, a refusal path nothing models |
 | `photon_auth_flow2` | 25 | `mkdir_under_hermes_home` -- F9, a helper-modelling decision |
-| `gateway_migrate_flow2` | 24 | `gateway.config.SHARED_LISTENER_MIRROR_PLATFORMS` |
+| `gateway_migrate_flow2` | 4 | TypeError in a later collaborator, not yet identified |
 | `tool_result_processing_flow` | 23 | `release_replaced_skill_view(s)` (needs extraction) + `tools.interrupt.request_yield` |
 | `gateway_agent_cli_flow` | 17 | `usage_warm_until` (installed-hermes resolution) |
 | `cli_py_flow` | 19 | `hermes_cli.commands.registered_command_key`, `.resolve_command` |
-| `context_compressor_tail_flow2` | 19 | `tools.results` |
 | `rest_revive2` | 18 | bound `NOT_RUNNABLE_ERROR`; next cause `RuntimeError` |
 | `context_references_flow3` | 15 | `inspect_git` + `tools.context` |
 | `platforms_base_flow3` | 14 | `tools.context` |
@@ -68,7 +71,6 @@ Reproduce the census:
 | `chat_completion_helpers_flow3` | 5 | `browser` |
 | `matrix_adapter_flow3` | 5 | bound `approval_is_list_only`; next cause `ImportError` |
 | `memory_manager_flow3` | 5 | `_without_provider_invisible_display_data` (no `ns[...]` anchor) |
-| `session_controls_flow` | 5 | `gateway.session_client.client_problem` (needs extraction) |
 | `gateway_run_flow2` | 4 | `agent.completion_notices` |
 | `run_inbound_flow3` | 1 | `gateway.stop_processes` |
 | `tui_methods_kanban_flow` | 1 | `urandom` on an unknown module |

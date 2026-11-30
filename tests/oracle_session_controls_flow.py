@@ -253,6 +253,19 @@ def extract():
                                     "authority_persistence", "Platform",
                                     "MODEL_ONLY_DISPLAY_METADATA_KEY"]:
         assert name in ns, "extraction missed %s" % name
+    # gateway/session_controls.py:209 does `from gateway.session_client import client_problem` inside the
+    # function. The C computes it locally (session_client.c:44), so the oracle needs the REAL def, not a
+    # stub: extract client_problem and the _NAME pattern it uses from the quarry.
+    SCLI = os.path.join(QUARRY, "gateway", "session_client.py")
+    scli_src = open(SCLI, encoding="utf-8").read()
+    for node in ast.parse(scli_src).body:
+        keep = (isinstance(node, ast.Assign)
+                and any(isinstance(_t, ast.Name) and _t.id == "_NAME" for _t in node.targets))
+        if keep or (isinstance(node, ast.FunctionDef) and node.name == "client_problem"):
+            _exec_nodes([node], SCLI, ns)
+    _scmod = types.ModuleType("gateway.session_client")
+    _scmod.client_problem = ns["client_problem"]
+    sys.modules["gateway.session_client"] = _scmod
     CUR["ns"] = ns
     CUR["cls"] = ns["AuthorityConnection"]   # real class (norm isinstance)
     return ns
