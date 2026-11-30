@@ -11,8 +11,20 @@ HERMES_RELEASE_DATE := $(shell python3 -c "import sys; sys.path.insert(0, '..');
 # When ccache is available it is inserted as a compiler wrapper so repeated
 # (and CI) builds hit the cache — a clean warm-cache build is ~30s on 24 cores
 # instead of minutes, and no-op rebuilds finish in well under a second.
+# Windows: prefer the winlibs toolchain this tree is actually built with. It is NOT cosmetic -- the msys2 gcc fails on
+# every object with `hermes_win32.h:811: error: static declaration of 'strndup' follows non-static declaration`, because
+# msys2's string.h already declares strndup. Detected by the compiler existing, not by $OS, so a Linux build is unchanged.
+WINLIBS_GCC := $(wildcard C:/winlibs/mingw64/bin/gcc.exe)
+WINLIBS_GXX := $(wildcard C:/winlibs/mingw64/bin/g++.exe)
+
 ifeq ($(origin CC),default)
-    ifneq ($(shell command -v ccache 2>/dev/null),)
+    ifneq ($(WINLIBS_GCC),)
+        ifneq ($(shell command -v ccache 2>/dev/null),)
+            CC := ccache $(WINLIBS_GCC)
+        else
+            CC := $(WINLIBS_GCC)
+        endif
+    else ifneq ($(shell command -v ccache 2>/dev/null),)
         # ccache is a native Windows binary: it cannot exec a POSIX path like
         # /c/winlibs/... so the compiler path is converted to C:/... form.
         # `cygpath -m` is correct for every MSYS mount (/c/x -> C:/x,
@@ -24,7 +36,13 @@ ifeq ($(origin CC),default)
     endif
 endif
 ifeq ($(origin CXX),default)
-    ifneq ($(shell command -v ccache 2>/dev/null),)
+    ifneq ($(WINLIBS_GXX),)
+        ifneq ($(shell command -v ccache 2>/dev/null),)
+            CXX := ccache $(WINLIBS_GXX)
+        else
+            CXX := $(WINLIBS_GXX)
+        endif
+    else ifneq ($(shell command -v ccache 2>/dev/null),)
         CXX := ccache $(shell c=$$(command -v clang++ 2>/dev/null || command -v g++ 2>/dev/null || echo c++); cygpath -m "$$c" 2>/dev/null || echo "$$c")
     else
         CXX := $(shell command -v clang++ 2>/dev/null || command -v g++ 2>/dev/null || echo c++)
