@@ -1,0 +1,32 @@
+# Area registry: badges in C11
+
+`tools/areas.c` joins the four artefacts that make a gate area and stamps a badge. One binary, no interpreter.
+
+    ./.testbin/areas.exe --scan --write-index .testbin/areas.tsv   # authoritative, walks everything
+    ./.testbin/areas.exe --from-index .testbin/areas.tsv           # one file read
+    ./.testbin/areas.exe --badge RED                                # list a subset
+    ./.testbin/areas.exe --counts --scan                            # add case/row counts (slow)
+
+## Measured, 2026-11-30
+
+| mode | time | note |
+| --- | --- | --- |
+| `--scan` | 288 ms | walks 2,843 areas and opens every `.expected` header |
+| `--from-index` | **20 ms** | one file read; 14x faster than rescanning |
+| Python doing the same opens | 265 ms | so the C scan is **not** faster than Python at that job |
+
+The speed does not come from the language. It comes from not opening 2,843 files per invocation. A C rewrite of an I/O-bound
+driver buys nothing; a C rewrite plus an index buys 14x.
+
+## The badge census it produced
+
+    areas=2843  STALE=1  GREEN=2140  RED=364  HARNESS=14  NOORACLE=321  ORACLE_ONLY=3
+
+- **NOORACLE=321** -- a harness with no oracle script. These areas can be executed but never graded against the reference.
+  No driver reported this before, because each driver only looks at the areas it knows about.
+- **HARNESS=14** -- harness present, nothing recorded yet.
+- **STALE=1** -- a fixture newer than its expected: the recorded verdict describes inputs that no longer exist.
+- **ORACLE_ONLY=3** -- an oracle with no harness to grade.
+
+Badges are computed from file evidence only, so adding an area needs no registration step: drop the fixture, the harness and
+the oracle in place and the area appears with the right badge on the next scan.
