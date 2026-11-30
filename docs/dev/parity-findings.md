@@ -255,3 +255,30 @@ message names a module the oracle never declared.
 Not every module can be stubbed this way: `tools.mcp` is imported by name only in paths whose seam the harness does not
 script, so stubbing it would fabricate a call the C never makes and the trace would diverge for the wrong reason. Those stay
 red until the port models the import.
+
+## F8. Pruned tool results are not archived before pruning (information loss)
+
+`context_budget_flow`, 25 mismatches, was graded "python raised: No module named 'tools.results'". The module exists
+upstream; the oracle simply never stubbed it. Opening the import instead of stubbing it benignly exposed a real gap.
+
+`agent/context_compressor_prune.py:237`:
+
+    # No information loss: every shortened result's original goes to disk first and its stub names the
+    # file; a result whose write fails stays whole, so the gate is re-checked on what is left.
+    from tools.results import archive_pruned_originals, discard_archives
+
+and `tools/results.py:652`:
+
+    def archive_pruned_originals(messages, pruned, session_id) -> (rows, written host paths, reverted)
+    """A changed row whose archive write fails is put back to its original (reverted counts them),
+       so the caller re-checks its reclaim gate and never commits a stub without a file behind it."""
+
+Our `context_budget` prune replaces a tool row's content with a short stub and never writes the original anywhere. The
+C answer for case 33 is the stubbed row; upstream's would be the same row **plus** an archive file on disk naming it.
+
+So the port loses the tool output it pruned. That is the difference between compaction and deletion.
+
+**Open, and deliberately not stubbed away.** A benign non-recording stub for `tools.results` would make this area green in
+one edit, because the answers agree -- and it would be a lie, because the C still discards what Python keeps. Clearing it
+means implementing archive-before-prune in C: a seam for the write, the revert path when the write fails, and fixture
+cases covering both.
