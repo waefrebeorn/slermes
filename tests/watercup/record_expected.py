@@ -24,6 +24,8 @@ import sys
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Keys that never carry an answer: the selector, and the container the input echo lives in.
+ECHO_KEYS = ("func", "fn", "function", "method", "case", "tag", "family", "op", "action", "in")
 TESTS = os.path.join(REPO, "tests")
 FIXTURES = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")
@@ -81,6 +83,34 @@ def record(area: str, force: bool) -> tuple[str, str]:
     run = ledger.run_bounded([exe], cases, env, 120)
     if run.returncode is None or not run.stdout.strip():
         return area, "HARNESS_FAILED"
+
+    # An answer-less harness output must never become an expectation. If the harness echoes only its inputs, the oracle
+    # has nothing to compare and exits 0, the recorder keys the area, and the sweep then "matches" a vacuum -- green,
+    # and testing nothing. That shape appeared for 389 fixtures at once and every one of them recorded happily.
+    rows = []
+    for l in run.stdout.decode("utf-8", "replace").replace("\r", "").split("\n"):
+        if not l.strip():
+            continue
+        try:
+            rows.append(json.loads(l))
+        except ValueError:
+            pass
+    def _answered(d) -> bool:
+        """Does this record carry anything beyond a copy of its own input?
+
+        Checking for a hardcoded `out`/`ret` was wrong in both directions: areas answer under their own key names
+        (count, exit, ok, timeout), and a record that echoes only `{"func":...,"in":{...}}` is exactly the shape that
+        made 389 fixtures look keyed while carrying nothing. The input echo IS the tell, so compare the key sets.
+        """
+        inner = d.get("in")
+        known = set(ECHO_KEYS)
+        if isinstance(inner, dict):
+            known |= set(inner.keys())
+        if isinstance(d.get("args"), dict):
+            known |= set(d["args"].keys())
+        return bool(set(d.keys()) - known)
+    if rows and not any(isinstance(d, dict) and _answered(d) for d in rows):
+        return area, "NO_ANSWERS"
 
     grade = ledger.run_bounded(ledger._oracle_argv(oracle), run.stdout, oracle_env, 180)
     green = grade.returncode == 0

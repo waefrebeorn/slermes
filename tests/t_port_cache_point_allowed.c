@@ -17,8 +17,14 @@ int main(void) {
     char line[8192];
     while (fgets(line, sizeof(line), stdin)) {
         if (!strchr(line, '{')) continue;
-        json_t *in = json_parse(line, NULL);
-        if (!in) continue;
+        json_t *root = json_parse(line, NULL);
+        if (!root) continue;
+        /* Accept both shapes. This harness EMITS {"in":{...},"out":N} but used to READ only top-level fields, so feeding
+         * its own output back -- which is what bake does, and what made 389 fixtures look keyed while carrying nothing --
+         * silently called the port with model_id="" and placement="". Idempotent now: the emitted record can be read
+         * back and produces the same answer. */
+        json_t *in = json_obj_get(root, "in");
+        if (!in || in->type != JSON_OBJECT) in = root;
         const char *mid = json_get_str(in, "model_id", "");
         const char *pl = json_get_str(in, "placement", "");
         json_t *rej = json_obj_get(in, "rejections");
@@ -27,7 +33,7 @@ int main(void) {
         char *s = json_dumps(in, 0);
         if (s) { fputs(s, stdout); free(s); } else fputs("{}", stdout);
         printf(",\"out\":%d}\n", out);
-        json_free(in);
+        json_free(root);
     }
     return 0;
 }
