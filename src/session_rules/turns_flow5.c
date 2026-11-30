@@ -52,7 +52,10 @@ static const char *TF5_UNNAMED_DURABLE_ROWS = "_unnamed_durable_rows";
 static const char *TF5_RETIRED_DURABLE_ROWS = "_retired_durable_rows";
 static const char *TF5_OWN_ROW = "_own_row";
 static const char *TF5_TYPED_ASK = "typed_ask";
-static const char *TF5_CONTENT_JSON_PREFIX = "\x00json:";
+/* An ARRAY, not a pointer: sizeof() on a `const char *` is the pointer size, which made the length-aware
+ * comparison below read 7 bytes instead of 6 and never match the sentinel. */
+static const char TF5_CONTENT_JSON_PREFIX[] = "\x00json:";
+#define TF5_PREFIX_LEN (sizeof(TF5_CONTENT_JSON_PREFIX) - 1)
 static const char *TF5_IMAGE_PART_TYPES[] = { "image", "image_url", "input_image" };
 #define TF5_IMAGE_PART_TYPES_N 3
 
@@ -261,16 +264,28 @@ static void tf5_vec_free(tf5_vec_t *a) { free(a->v); a->v = NULL; a->n = a->cap 
 /* PRIVATE DEPS (claimed elsewhere; transcribed, NOT PoP-annotated)       */
 /* ===================================================================== */
 
+/* The sentinel starts with U+0000, so EVERY check written against tf5_str() compared an empty C string with an empty
+ * C string and answered "yes" -- `tf5_plain_text("")` was false and every empty content looked sentinel-encoded. Only the
+ * json_t payload and its decoded length can answer this. */
+static bool tf5_is_sentinel(const json_t *content) {
+    return content && content->type == JSON_STRING && content->str_val
+        && content->str_len >= TF5_PREFIX_LEN
+        && memcmp(content->str_val, TF5_CONTENT_JSON_PREFIX, TF5_PREFIX_LEN) == 0;
+}
+
 /* _json_or / decode_content (owner: turns_flow4) */
 static json_t *tf5_decode_content(const json_t *content) {
-    const char *s = tf5_str(content);
-    if (s && strncmp(s, TF5_CONTENT_JSON_PREFIX, 6) == 0) {
-        /* embedded NUL truncates str_val to "", so in transported fixtures the
-         * prefix never actually appears; keep the faithful shape for selftests. */
-        json_t *dec = json_parse(s + 6, NULL);
-        return dec ? dec : (content ? json_copy(content) : json_null());
-    }
-    return content ? json_copy(content) : json_null();
+    if (!tf5_is_sentinel(content)) return content ? json_copy(content) : json_null();
+    const char *payload = content->str_val + TF5_PREFIX_LEN;
+    size_t n = content->str_len - TF5_PREFIX_LEN;
+    if (memchr(payload, '\0', n) != NULL) return json_copy(content);   /* raw control char: json.loads rejects it */
+    char *buf = (char *)malloc(n + 1);
+    if (!buf) return json_copy(content);
+    memcpy(buf, payload, n);
+    buf[n] = '\0';
+    json_t *dec = json_parse(buf, NULL);
+    free(buf);
+    return dec ? dec : (content ? json_copy(content) : json_null());
 }
 
 /* tool-id variant codec (owner: turns_flow2) */
@@ -891,7 +906,7 @@ static json_t *tf5_pass_prune(json_t *messages, int *repairs) {
 /* -- pass 3: merge consecutive users -- */
 static bool tf5_plain_text(const json_t *c) {
     const char *s = tf5_str(c);
-    return s && !(strlen(s) >= 6 && strncmp(s, TF5_CONTENT_JSON_PREFIX, 6) == 0);
+    return s && !tf5_is_sentinel(c);
 }
 static json_t *tf5_pass_merge_users(json_t *messages, int *repairs) {
     tf5_vec_t merged; tf5_vec_init(&merged);
@@ -954,11 +969,21 @@ static void tf5_normalize_inplace(json_t *messages) {
         json_t *msg = json_get(messages, i);
         if (!tf5_is_dict(msg)) continue;
         const json_t *content = tf5_get(msg, "content");
-        const char *s = tf5_str(content);
-        if (s && strlen(s) >= 6 && strncmp(s, TF5_CONTENT_JSON_PREFIX, 6) == 0) {
-            json_t *dec = json_parse(s + 6, NULL);
-            if (dec) tf5_set(msg, "content", dec);
-        }
+        /* Length-aware, for the same reason as turns_flow4's decode_content: the sentinel STARTS with U+0000, so
+         * tf5_str() hands back "" and `strlen(s) >= 6` is never true -- the whole branch was dead and a multimodal turn
+         * stayed a sentinel string where Python decoded it to the list. */
+        if (!content || content->type != JSON_STRING || !content->str_val) continue;
+        if (!tf5_is_sentinel(content)) continue;
+        const char *payload = content->str_val + TF5_PREFIX_LEN;
+        size_t n = content->str_len - TF5_PREFIX_LEN;
+        if (memchr(payload, '\0', n) != NULL) continue;   /* raw control char: json.loads rejects it, body stays sentinel */
+        char *buf = (char *)malloc(n + 1);
+        if (!buf) continue;
+        memcpy(buf, payload, n);
+        buf[n] = '\0';
+        json_t *dec = json_parse(buf, NULL);
+        free(buf);
+        if (dec) tf5_set(msg, "content", dec);
     }
 }
 

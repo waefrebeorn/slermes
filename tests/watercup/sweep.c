@@ -139,6 +139,7 @@ static int run_harness(const char *exe, const char *fixture, const char *out_pat
 typedef struct {
     char exe_sig[96];
     char oracle_sig[96];
+    char fixture_sig[96];
     int sandbox;
     int volatile_area;
     int rc;
@@ -161,6 +162,12 @@ static int load_expected(const char *path, expect_t *e)
             if (n >= sizeof(e->exe_sig)) n = sizeof(e->exe_sig) - 1;
             memcpy(e->exe_sig, p + 4, n);
             e->exe_sig[n] = '\0';
+        } else if (strncmp(p, "fixture=", 8) == 0) {
+            const char *nl = strchr(p, '\n');
+            size_t n = nl ? (size_t)(nl - p - 8) : strlen(p + 8);
+            if (n >= sizeof(e->fixture_sig)) n = sizeof(e->fixture_sig) - 1;
+            memcpy(e->fixture_sig, p + 8, n);
+            e->fixture_sig[n] = '\0';
         } else if (strncmp(p, "oracle=", 7) == 0) {
             const char *nl = strchr(p, '\n');
             size_t n = nl ? (size_t)(nl - p - 7) : strlen(p + 7);
@@ -224,6 +231,17 @@ static void grade_one(ctx_t *c, int i)
     sig_of(oracle_path, oracle_sig, sizeof(oracle_sig));
     if (e.oracle_sig[0] && strcmp(e.oracle_sig, oracle_sig) != 0) {
         set_result(c, i, "NEEDS_PYTHON", "oracle changed since the expectation was recorded");
+        return;
+    }
+    /* The FIXTURE is part of the key. Without it, appending 104 cases to context_flow.jsonl replayed the 13-case
+     * expectation and the sweep reported a 68,428-byte answer as diverging from a 1,526-byte record -- a stale cache
+     * dressed as a port defect. A missing key is not a pass either. */
+    char fixture_path[MAX_PATH_LEN];
+    snprintf(fixture_path, sizeof(fixture_path), "%s\\%s.jsonl", c->fixtures_dir, c->areas[i]);
+    char fix_sig[96];
+    sig_of(fixture_path, fix_sig, sizeof(fix_sig));
+    if (!e.fixture_sig[0] || strcmp(e.fixture_sig, fix_sig) != 0) {
+        set_result(c, i, "NEEDS_PYTHON", "fixture changed (or was never keyed) since the expectation was recorded");
         return;
     }
     if (e.sandbox) {

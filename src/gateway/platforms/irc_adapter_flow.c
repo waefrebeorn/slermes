@@ -650,9 +650,25 @@ static char *irc_strip_control_c(const char *text) {
 /* PoP: irc__strip_irc_control_chars @ plugins/platforms/irc/adapter.py:_strip_irc_control_chars */
 static json_t *irc__strip_irc_control_chars(irc_ctx_t *ctx, const json_t *args) {
     (void)ctx;
-    char *s = irc_strip_control_c(json_get_str(args, "text", ""));
-    json_t *r = json_string(s ? s : "");
-    free(s);
+    /* The Python is three replaces: "\r" -> " ", "\n" -> " ", then "\x00" -> "". Reaching it through
+     * irc_replace_all(json_get_str(...)) cannot work, because json_get_str hands back a C string and "a\x00b" is
+     * already "a" by the time the NUL replace runs -- measured as want="ab" got="a". json_t keeps the decoded byte count
+     * in str_len, so walk the payload by LENGTH and never let the NUL be the terminator. */
+    const json_t *t = json_obj_get(args, "text");
+    const char *s = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+    size_t n = (t && t->type == JSON_STRING) ? t->str_len : 0;
+    char *buf = (char *)malloc(n + 1);
+    if (!buf) return json_string("");
+    size_t k = 0;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char ch = (unsigned char)s[i];
+        if (ch == '\r' || ch == '\n') buf[k++] = ' ';
+        else if (ch == '\0') continue;
+        else buf[k++] = (char)ch;
+    }
+    buf[k] = '\0';
+    json_t *r = json_string(buf);
+    free(buf);
     return r;
 }
 

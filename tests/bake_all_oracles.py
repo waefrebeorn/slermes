@@ -295,17 +295,7 @@ def build(name: str) -> tuple[str | None, str]:
     # a wave), yet a wave rebuilds the same harness against the same objects that produced the previous exe. The key
     # covers the harness BYTES plus a digest of the whole object tree, so it is exact rather than mtime-guesswork.
     keyf = exe + ".key"
-    try:
-        _h = hashlib.sha256(open(harness, "rb").read()).hexdigest()
-        _key = f"{_h}|{_tree_digest()}|{len(INCLUDES)}"
-    except OSError:
-        _key = None
-    if _key and os.path.isfile(exe) and os.path.isfile(keyf):
-        try:
-            if open(keyf, encoding="utf-8").read().strip() == _key:
-                return exe, ""
-        except OSError:
-            pass
+    _key = None
     idx = symbol_index()
     # Some harnesses `#include "<name>.c"` directly (inclusion compile). Find the source and add its directory,
     # otherwise the build dies with `fatal error: <name>.c: No such file or directory / compilation terminated`.
@@ -349,6 +339,32 @@ def build(name: str) -> tuple[str | None, str]:
                 if os.path.splitext(os.path.basename(o))[0].lower() in stems:
                     idx[sym] = o
                     break
+    # The cache key must cover what the compile actually reads. Harnesses here are often INCLUSION compiles
+    # (`#include "gateway_flow3.c"`), so the ported source is not one of the .o files the tree digest walks -- editing
+    # src/cli/gateway_flow3.c left the key unchanged and the stale exe was served again. That is the stale-object bug
+    # this cache was written to prevent, wearing a new coat.
+    try:
+        _h = hashlib.sha256(open(harness, "rb").read()).hexdigest()
+        _inc_h = hashlib.sha256()
+        for _d in [x for i, x in enumerate(extra_inc) if i and extra_inc[i - 1] == "-I"]:
+            for _w in wanted:
+                _cand = os.path.join(_d, _w)
+                if os.path.isfile(_cand):
+                    try:
+                        _inc_h.update(_w.encode())
+                        _inc_h.update(open(_cand, "rb").read())
+                    except OSError:
+                        pass
+                    break
+        _key = f"{_h}|{_tree_digest()}|{len(INCLUDES)}|{_inc_h.hexdigest()}"
+    except OSError:
+        _key = None
+    if _key and os.path.isfile(exe) and os.path.isfile(keyf):
+        try:
+            if open(keyf, encoding="utf-8").read().strip() == _key:
+                return exe, ""
+        except OSError:
+            pass
     objs: list[str] = [harness, _gate_json_obj(INCLUDES)]
     stubs: list[str] = []
     _c_objs, _c_stubs = _objcache_load(name)
@@ -466,10 +482,36 @@ def main() -> int:
                     _json.loads(_l)
                 except ValueError:
                     _new_bad += 1
-            if write and _old_bad and not _new_bad:
+            # FAN-OUT, not corruption: several harnesses emit one record per ELEMENT of a fixture case (prompt_builder
+            # fans 33 cases into 64 records). The old rule assumed one fixture line -> one output line, so a legitimate
+            # fan-out looked exactly like a corrupted fixture and was refused forever. A fan-out is safe to accept when
+            # the new output is entirely parseable AND every func it emits is a func the fixture asked for.
+            _fanout_ok = False
+            if write and not _new_bad and out.stdout.count(bytes([10])) > cases.count(bytes([10])):
+                def _funcs(blob):
+                    seen = set()
+                    for _l in blob.decode("utf-8", "replace").splitlines():
+                        _l = _l.strip()
+                        if not _l:
+                            continue
+                        try:
+                            _d = _json.loads(_l)
+                        except ValueError:
+                            return None
+                        if isinstance(_d, dict):
+                            for _k in ("func", "fn", "op", "tag"):
+                                if isinstance(_d.get(_k), str):
+                                    seen.add(_d[_k])
+                    return seen
+                _ask, _emit = _funcs(cases), _funcs(out.stdout)
+                _fanout_ok = _ask is not None and _emit is not None and _emit <= _ask
+
+            if write and ((_old_bad and not _new_bad) or _fanout_ok):
                 with open(fixture, "wb") as fh:
                     fh.write(out.stdout)
-                print(f"  REPAIRED {n:38s} corrupt fixture ({_old_bad} unparseable lines) -> "
+                _why = (f"{_old_bad} unparseable lines" if _old_bad
+                        else f"fan-out {cases.count(bytes([10]))} -> {out.stdout.count(bytes([10]))}")
+                print(f"  REPAIRED {n:38s} corrupt fixture ({_why}) -> "
                       f"{out.stdout.count(bytes([10]))} cases")
                 cases = out.stdout
             else:

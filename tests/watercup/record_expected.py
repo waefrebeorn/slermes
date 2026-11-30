@@ -91,7 +91,8 @@ def record(area: str, force: bool) -> tuple[str, str]:
         # Only skip when the recorded key still holds, so a changed binary or oracle re-records.
         with open(dest, "rb") as fh:
             head = fh.read(400).decode("utf-8", "replace")
-        if f"sig={exe_sig}\n" in head and f"oracle={orc_sig}\n" in head:
+        if (f"sig={exe_sig}\n" in head and f"oracle={orc_sig}\n" in head
+                and f"fixture={_sig(fixture)}\n" in head):
             return area, "UNCHANGED"
 
     # Clock-derived output is the third class the native replay cannot pin: microsoft_graph_auth emits
@@ -115,6 +116,7 @@ def record(area: str, force: bool) -> tuple[str, str]:
 
     header = (f"sig={exe_sig}\n"
               f"oracle={orc_sig}\n"
+              f"fixture={_sig(fixture)}\n"
               f"sandbox={sandbox}\n"
               f"volatile={volatile}\n"
               f"rc={run.returncode}\n"

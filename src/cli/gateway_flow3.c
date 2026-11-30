@@ -805,10 +805,21 @@ static json_t *gf3_iter_proc_cmdlines(const json_t *in, const gf3_seams_t *s) {
             if (gf3_caught(rc, "OSError") || gf3_caught(rc, "PermissionError")) { json_free(rc); continue; }
             json_free(ents); return rc;   /* BaseException passthrough */
         }
-        const char *cl = gf3_jstr(rc) ? gf3_jstr(rc) : "";
-        /* str.replace("\x00", " ") */
+        /* str.replace("\x00", " ") -- and a C string cannot express this at all.
+         *
+         * The loop used to be `for (const char *p = cl; *p; p++)`, which STOPS at the first NUL, so the replace never
+         * fired: `/bin/one\x00--flag` came out of /proc/<pid>/cmdline as `/bin/one`, while Python keeps all 17 bytes. The
+         * json_t already carries the decoded byte count in str_len precisely because "\u0000 is a legal member of the
+         * string" (lib/libjson/json.h), so walk the payload by LENGTH, not by NUL. */
+        const json_t *rcv = rc;
+        const char *cl = (rcv && rcv->type == JSON_STRING && rcv->str_val) ? rcv->str_val : "";
+        size_t cl_len = (rcv && rcv->type == JSON_STRING) ? rcv->str_len : 0;
         gf3_buf b; gf3_binit(&b);
-        for (const char *p = cl; *p; p++) gf3_bput(&b, (*p == '\0') ? " " : p, 1);
+        for (size_t k = 0; k < cl_len; k++) {
+            char ch = cl[k];
+            if (ch == '\0') gf3_bput(&b, " ", 1);
+            else gf3_bput(&b, &ch, 1);
+        }
         json_t *pair = json_array();
         json_append(pair, json_number((double)pid));
         json_append(pair, json_string(b.p ? b.p : ""));

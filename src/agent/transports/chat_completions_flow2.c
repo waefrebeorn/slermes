@@ -731,6 +731,35 @@ static json_t *cc3_is_gemini_openai_compat_base_url(const json_t *base_url) {
     return json_bool(hit);
 }
 static json_t *cc3_is_openai_api_base_url(cc3_ctx *ctx, const json_t *base_url) {
+    /* A payload with an embedded NUL cannot go through cc3_str_or_empty(): that is a C string, so
+     * "http://api.openai.com\x00" arrives as "http://api.openai.com" and answers true, while Python's urlsplit keeps the
+     * NUL in the netloc and answers false. Extract the host by LENGTH instead. A NUL after the path separator is
+     * harmless (Python's hostname is unaffected) and this leaves it where it belongs. */
+    if (base_url && base_url->type == JSON_STRING && base_url->str_val && base_url->str_len &&
+        memchr(base_url->str_val, '\0', base_url->str_len) != NULL) {
+        const char *s = base_url->str_val;
+        size_t n = base_url->str_len;
+        while (n && isspace((unsigned char)*s)) { s++; n--; }                 /* str.strip() */
+        while (n && isspace((unsigned char)s[n - 1])) n--;
+        const char *hs = s;
+        size_t lim = n;
+        for (size_t i = 0; i + 2 < lim; i++) {
+            if (s[i] == ':' && s[i + 1] == '/' && s[i + 2] == '/') { hs = s + i + 3; lim -= i + 3; break; }
+        }
+        const char *he = hs;
+        size_t hl = 0;
+        while (hl < lim && *he != '/' && *he != '?' && *he != '#') { he++; hl++; }
+        for (size_t i = 0; i < hl; i++) if (hs[i] == '@') { hs += i + 1; hl -= i + 1; break; }   /* userinfo */
+        for (size_t i = hl; i > 0; i--) {
+            if (hs[i - 1] == ':') { hl = i - 1; break; }                                        /* :port */
+        }
+        static const char WANT[] = "api.openai.com";
+        bool hit = (hl == sizeof(WANT) - 1);
+        for (size_t i = 0; hit && i < hl; i++) {
+            if (tolower((unsigned char)hs[i]) != WANT[i]) hit = false;
+        }
+        return json_bool(hit);
+    }
     char *s = cc3_str_or_empty(base_url);
     char *st = cc3_py_strip(s);
     free(s);

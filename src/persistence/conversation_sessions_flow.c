@@ -582,14 +582,19 @@ static json_t *cs_session_yolo_enabled(cs_io_t *io, const json_t *model_config) 
 /* PoP: cs_sanitize_title @ persistence/conversation/sessions.py:sanitize_title */
 static json_t *cs_sanitize_title(const json_t *title) {
     if (!cs_truthy(title)) return json_null();
-    const char *s = cs_str(title);
-    if (!s) s = "";
+    /* cs_str() is a C string, so "a\x00b\x08c..." arrived as "a" and the loop below -- which exists precisely to
+     * REMOVE control characters -- never saw the ones it was written for. Python answers "abcdefg" for that title; the
+     * port answered "a". Walk the json_t payload by its decoded length instead. */
+    const json_t *tnode = title;
+    const char *s = (tnode && tnode->type == JSON_STRING && tnode->str_val) ? tnode->str_val : "";
+    size_t slen = (tnode && tnode->type == JSON_STRING) ? tnode->str_len : 0;
     /* pass 1: surrogate->FFFD, remove control + invisible (disjoint classes). */
-    size_t cap = strlen(s) * 4 + 4;
+    size_t cap = slen * 4 + 4;
     char *cleaned = malloc(cap); if (!cleaned) return json_null();
     size_t o = 0;
     const unsigned char *p = (const unsigned char *)s;
-    while (*p) {
+    const unsigned char *pend = p + slen;
+    while (p < pend) {
         unsigned int cp = cs_utf8_next(&p);
         if (cs_surrogate_cp(cp)) { memcpy(cleaned + o, CS_REPLACEMENT, 3); o += 3; continue; }
         if (cs_title_control_cp(cp) || cs_title_invisible_cp(cp)) continue;

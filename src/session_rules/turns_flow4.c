@@ -426,11 +426,35 @@ static json_t *tf4_json_or_raw(const char *raw, const json_t *fallback) {
 /* PoP: tf4_decode_content @ session_rules/turns.py:decode_content */
 static json_t *tf4_decode_content(tf4_ctx_t *ctx, json_t *args) {
     (void)ctx;
-    const char *content = tf4_get_str(args, "content");
-    /* The oracle's deep_mat truncates strings at the reserved NUL prefix, so
-     * a fixture can never carry a real encoded-JSON marker. Keep the raw
-     * value for every fixture shape instead of parsing ordinary strings. */
-    return tf4_proj(tf4_get(args, "content"));
+    /* Reverse of _encode_content: a str starting with the reserved "\x00json:" prefix is decoded, everything else is
+     * returned unchanged, and a reserved-prefix string that is not valid JSON falls back to the raw string (fail closed).
+     *
+     * This was an identity stub justified by "the oracle's deep_mat truncates strings at the reserved NUL prefix, so a
+     * fixture can never carry a real marker". That was true of a broken measuring device and is false now: once the
+     * harness escaper emitted \u0000 legally, the fixture did carry "\u0000json:{\"a\": 1}" and the stub answered the
+     * raw string where Python answered the decoded object -- five cases red. An excuse that depends on the instrument
+     * being blind expires the moment the instrument can see. */
+    const json_t *node = tf4_get(args, "content");
+    if (!node || node->type != JSON_STRING || !node->str_val) return tf4_proj(node);
+    static const char PREFIX[] = "\x00json:";
+    const size_t plen = sizeof(PREFIX) - 1;
+    if (node->str_len >= plen && memcmp(node->str_val, PREFIX, plen) == 0) {
+        const char *payload = node->str_val + plen;
+        size_t n = node->str_len - plen;
+        /* json_parse() takes a C string, so a raw NUL inside the payload would silently parse a PREFIX of it. Python's
+         * json.loads rejects a raw control character outright, and _json_or falls back to the raw string, so the same
+         * answer comes from refusing to parse rather than from truncating. */
+        if (memchr(payload, '\0', n) != NULL) return tf4_proj(node);
+        char *buf = (char *)malloc(n + 1);
+        if (!buf) return tf4_proj(node);
+        memcpy(buf, payload, n);
+        buf[n] = '\0';
+        json_t *parsed = json_parse(buf, NULL);
+        free(buf);
+        if (parsed) return parsed;                       /* decoded */
+        return tf4_proj(node);                           /* malformed marker: raw string */
+    }
+    return tf4_proj(node);
 }
 
 /* PoP: tf4_extract_user_instruction_from_skill_message @ session_rules/turns.py:extract_user_instruction_from_skill_message */

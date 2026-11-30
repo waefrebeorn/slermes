@@ -47,7 +47,11 @@ int main(void)
         if (!in) continue;
         const char *fn = json_get_str(in, "fn", "");
         if (strcmp(fn, "seed") == 0) {
-            int is_dm = json_get_bool(in, "is_dm", 0);
+            /* `json_get_bool` answers 0 for a JSON *number* 1, so the documented "is_dm":0|1 form was read as 0 and the
+             * harness ECHOED is_dm:0 -- the oracle then graded a case the harness had already rewritten, and reported
+             * 0 mismatches for three seed cases that never exercised the DM branch. Accept 1 the way Python's bool()
+             * does. */
+            int is_dm = json_get_bool(in, "is_dm", 0) || json_get_num(in, "is_dm", 0) != 0;
             const char *uid = json_get_str(in, "user_id", NULL);
             int out = inchannel_seed_allowed(is_dm, uid);
             printf("{\"fn\":\"seed\",\"in\":{\"is_dm\":%d,\"user_id\":", is_dm);
