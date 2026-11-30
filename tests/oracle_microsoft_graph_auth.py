@@ -61,7 +61,8 @@ def main() -> int:
                 print(f"MISMATCH {c.get('case')}: in={c.get('in')!r} C={got!r} PY={want!r}")
         elif tag == "fc":
             total += 1
-            expires_at = c["expires_at"]
+            # the harness emits a RELATIVE expiry so the record is byte-stable; rebuild the absolute one here
+            expires_at = time.time() + c["expires_in"]
             cached = cached_cls("tok", float(expires_at)) if c["cached"] else None
             want = provider._fresh_cached(_FakeSelf(cached, c["skew"])) is not None
             got = bool(c["fresh"])

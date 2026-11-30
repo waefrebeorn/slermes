@@ -78,9 +78,12 @@ int main(void)
         tools_microsoft_graph_auth_set_cached_token(
             cached[i] ? "tok" : NULL, exp);
         int fresh = tools_microsoft_graph_auth_fresh_cached(skews[i]);
+        /* expires_IN, not expires_at. The absolute epoch changed every second, so this area could never be keyed and
+         * was parked as clock-dependent even though the verdict (`fresh`) is perfectly stable. The relation that matters
+         * is exp - now, which is exactly the offset; the oracle rebuilds an absolute expiry from it at grade time. */
         printf("{\"tag\":\"fc\",\"case\":\"f_%zu\",\"cached\":%d,"
-               "\"expires_at\":%lld,\"skew\":%d,\"fresh\":%d}\n",
-               i, cached[i], (long long)exp, skews[i], fresh);
+               "\"expires_in\":%lld,\"skew\":%d,\"fresh\":%d}\n",
+               i, cached[i], offsets[i], skews[i], fresh);
     }
     return 0;
 }
