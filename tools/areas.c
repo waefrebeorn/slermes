@@ -188,8 +188,12 @@ static void write_index(const char *path) {
     if (!o) return;
     fprintf(o, "area\tbadge\tcases\trows\tgraded\tfixture\tharness\toracle\texpected\n");
     for (int i = 0; i < g_n; i++)
+        /* An empty field breaks sscanf's %[^\t] -- it needs at least one character -- so the
+         * empty grading is written as "-" and read back as "". Without this, every NOORACLE
+         * row vanished from the index: 2,843 areas in, 2,505 out. */
         fprintf(o, "%s\t%s\t%ld\t%ld\t%s\t%d\t%d\t%d\t%d\n", g_a[i].name,
-                g_a[i].badge ? g_a[i].badge : "?", g_a[i].cases, g_a[i].rows, g_a[i].graded,
+                g_a[i].badge ? g_a[i].badge : "?", g_a[i].cases, g_a[i].rows,
+                g_a[i].graded[0] ? g_a[i].graded : "-",
                 g_a[i].has_fixture, g_a[i].has_harness, g_a[i].has_oracle, g_a[i].has_expected);
     fclose(o);
 }
@@ -210,7 +214,7 @@ static int read_index(const char *path) {
         a->cases = cases;
         a->rows = rows;
         a->has_fixture = hf; a->has_harness = hh; a->has_oracle = ho; a->has_expected = he;
-        snprintf(a->graded, sizeof a->graded, "%s", graded);
+        snprintf(a->graded, sizeof a->graded, "%s", strcmp(graded, "-") == 0 ? "" : graded);
         for (int k = 0; k < NLABELS; k++)
             if (!strcmp(badge, LABELS[k])) a->badge = LABELS[k];
     }

@@ -22,8 +22,11 @@ driver buys nothing; a C rewrite plus an index buys 14x.
 
     areas=2843  STALE=1  GREEN=2140  RED=364  HARNESS=14  NOORACLE=321  ORACLE_ONLY=3
 
-- **NOORACLE=321** -- a harness with no oracle script. These areas can be executed but never graded against the reference.
-  No driver reported this before, because each driver only looks at the areas it knows about.
+- **NOORACLE=321** -- a harness with no `oracle_<area>.py` of its own name. **That is a fact about naming, not about
+  gradeability.** Checked before publishing: `account_usage` is badged NOORACLE, and `oracle_account_usage_flow2.py` and
+  `oracle_account_usage_nous_flow2.py` both exist and mention it. Whether one of them grades `t_port_account_usage.exe`
+  cannot be inferred from file names, and this registry does not guess. The worklist item is concrete either way: give the
+  area an `oracle_<area>.py`, or confirm which shared oracle owns it and record that mapping somewhere the registry can read.
 - **HARNESS=14** -- harness present, nothing recorded yet.
 - **STALE=1** -- a fixture newer than its expected: the recorded verdict describes inputs that no longer exist.
 - **ORACLE_ONLY=3** -- an oracle with no harness to grade.
