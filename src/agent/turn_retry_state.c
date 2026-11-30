@@ -15,11 +15,12 @@ typedef enum {
     IDX_anthropic_auth_retry_attempted,
     IDX_nous_auth_retry_attempted,
     IDX_nous_paid_entitlement_refresh_attempted,
-    IDX_copilot_auth_retry_attempted,
-    IDX_copilot_stale_cred_retry_attempted,
+    IDX_welcome_model_switch_attempted,
+    IDX_welcome_route_heal_attempted,
+    IDX_provider_auth_refresh_attempted,
+    IDX_provider_stale_refresh_attempted,
     IDX_vertex_auth_retry_attempted,
     IDX_thinking_sig_retry_attempted,
-    IDX_invalid_encrypted_content_retry_attempted,
     IDX_native_compaction_reject_retry_attempted,
     IDX_image_shrink_retry_attempted,
     IDX_multimodal_tool_content_retry_attempted,
@@ -27,6 +28,7 @@ typedef enum {
     IDX_llama_cpp_grammar_retry_attempted,
     IDX_primary_recovery_attempted,
     IDX_has_retried_429,
+    IDX_affordable_402_clamp_attempted,
     IDX_auth_failover_attempted,
     IDX_restart_with_compressed_messages,
     IDX_restart_with_length_continuation,
@@ -44,11 +46,12 @@ static const char *TRS_NAMES[IDX_COUNT] = {
     "anthropic_auth_retry_attempted",
     "nous_auth_retry_attempted",
     "nous_paid_entitlement_refresh_attempted",
-    "copilot_auth_retry_attempted",
-    "copilot_stale_cred_retry_attempted",
+    "welcome_model_switch_attempted",
+    "welcome_route_heal_attempted",
+    "provider_auth_refresh_attempted",
+    "provider_stale_refresh_attempted",
     "vertex_auth_retry_attempted",
     "thinking_sig_retry_attempted",
-    "invalid_encrypted_content_retry_attempted",
     "native_compaction_reject_retry_attempted",
     "image_shrink_retry_attempted",
     "multimodal_tool_content_retry_attempted",
@@ -56,6 +59,7 @@ static const char *TRS_NAMES[IDX_COUNT] = {
     "llama_cpp_grammar_retry_attempted",
     "primary_recovery_attempted",
     "has_retried_429",
+    "affordable_402_clamp_attempted",
     "auth_failover_attempted",
     "restart_with_compressed_messages",
     "restart_with_length_continuation",
@@ -106,14 +110,6 @@ void turn_retry_state_set_nous_paid_entitlement_refresh_attempted(turn_retry_sta
     if (s) s->f[IDX_nous_paid_entitlement_refresh_attempted] = v;
 }
 
-/* PoP: turn_retry_state_get_copilot_auth_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
-bool turn_retry_state_get_copilot_auth_retry_attempted(const turn_retry_state_t *s) {
-    return s ? s->f[IDX_copilot_auth_retry_attempted] : false;
-}
-/* PoP: turn_retry_state_set_copilot_auth_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
-void turn_retry_state_set_copilot_auth_retry_attempted(turn_retry_state_t *s, bool v) {
-    if (s) s->f[IDX_copilot_auth_retry_attempted] = v;
-}
 
 /* PoP: turn_retry_state_get_vertex_auth_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
 bool turn_retry_state_get_vertex_auth_retry_attempted(const turn_retry_state_t *s) {
@@ -133,14 +129,6 @@ void turn_retry_state_set_thinking_sig_retry_attempted(turn_retry_state_t *s, bo
     if (s) s->f[IDX_thinking_sig_retry_attempted] = v;
 }
 
-/* PoP: turn_retry_state_get_invalid_encrypted_content_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
-bool turn_retry_state_get_invalid_encrypted_content_retry_attempted(const turn_retry_state_t *s) {
-    return s ? s->f[IDX_invalid_encrypted_content_retry_attempted] : false;
-}
-/* PoP: turn_retry_state_set_invalid_encrypted_content_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
-void turn_retry_state_set_invalid_encrypted_content_retry_attempted(turn_retry_state_t *s, bool v) {
-    if (s) s->f[IDX_invalid_encrypted_content_retry_attempted] = v;
-}
 
 /* PoP: turn_retry_state_get_image_shrink_retry_attempted @ agent/turn_retry_state.py:TurnRetryState */
 bool turn_retry_state_get_image_shrink_retry_attempted(const turn_retry_state_t *s) {
@@ -247,6 +235,47 @@ bool turn_retry_state_get_restart_with_redirected_messages(const turn_retry_stat
 /* PoP: turn_retry_state_set_restart_with_redirected_messages @ agent/turn_retry_state.py:TurnRetryState */
 void turn_retry_state_set_restart_with_redirected_messages(turn_retry_state_t *s, bool v) {
     if (s) s->f[IDX_restart_with_redirected_messages] = v;
+}
+
+/* PoP: turn_retry_state_get_welcome_model_switch_attempted @ agent/turn_retry_state.py:TurnRetryState */
+bool turn_retry_state_get_welcome_model_switch_attempted(const turn_retry_state_t *s) {
+    return s ? s->f[IDX_welcome_model_switch_attempted] : false;
+}
+/* PoP: turn_retry_state_set_welcome_model_switch_attempted @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_welcome_model_switch_attempted(turn_retry_state_t *s, bool v) {
+    if (s) s->f[IDX_welcome_model_switch_attempted] = v;
+}
+/* PoP: turn_retry_state_get_welcome_route_heal_attempted @ agent/turn_retry_state.py:TurnRetryState */
+bool turn_retry_state_get_welcome_route_heal_attempted(const turn_retry_state_t *s) {
+    return s ? s->f[IDX_welcome_route_heal_attempted] : false;
+}
+/* PoP: turn_retry_state_set_welcome_route_heal_attempted @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_welcome_route_heal_attempted(turn_retry_state_t *s, bool v) {
+    if (s) s->f[IDX_welcome_route_heal_attempted] = v;
+}
+/* PoP: turn_retry_state_get_provider_auth_refresh_attempted @ agent/turn_retry_state.py:TurnRetryState */
+bool turn_retry_state_get_provider_auth_refresh_attempted(const turn_retry_state_t *s) {
+    return s ? s->f[IDX_provider_auth_refresh_attempted] : false;
+}
+/* PoP: turn_retry_state_set_provider_auth_refresh_attempted @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_provider_auth_refresh_attempted(turn_retry_state_t *s, bool v) {
+    if (s) s->f[IDX_provider_auth_refresh_attempted] = v;
+}
+/* PoP: turn_retry_state_get_provider_stale_refresh_attempted @ agent/turn_retry_state.py:TurnRetryState */
+bool turn_retry_state_get_provider_stale_refresh_attempted(const turn_retry_state_t *s) {
+    return s ? s->f[IDX_provider_stale_refresh_attempted] : false;
+}
+/* PoP: turn_retry_state_set_provider_stale_refresh_attempted @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_provider_stale_refresh_attempted(turn_retry_state_t *s, bool v) {
+    if (s) s->f[IDX_provider_stale_refresh_attempted] = v;
+}
+/* PoP: turn_retry_state_get_affordable_402_clamp_attempted @ agent/turn_retry_state.py:TurnRetryState */
+bool turn_retry_state_get_affordable_402_clamp_attempted(const turn_retry_state_t *s) {
+    return s ? s->f[IDX_affordable_402_clamp_attempted] : false;
+}
+/* PoP: turn_retry_state_set_affordable_402_clamp_attempted @ agent/turn_retry_state.py:TurnRetryState */
+void turn_retry_state_set_affordable_402_clamp_attempted(turn_retry_state_t *s, bool v) {
+    if (s) s->f[IDX_affordable_402_clamp_attempted] = v;
 }
 
 /* PoP: turn_retry_state_fields @ agent/turn_retry_state.py:TurnRetryState.__iter__ */

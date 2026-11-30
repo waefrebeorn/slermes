@@ -36,16 +36,12 @@ bool turn_retry_state_get_nous_auth_retry_attempted(const turn_retry_state_t *s)
 void turn_retry_state_set_nous_auth_retry_attempted(turn_retry_state_t *s, bool v);
 bool turn_retry_state_get_nous_paid_entitlement_refresh_attempted(const turn_retry_state_t *s);
 void turn_retry_state_set_nous_paid_entitlement_refresh_attempted(turn_retry_state_t *s, bool v);
-bool turn_retry_state_get_copilot_auth_retry_attempted(const turn_retry_state_t *s);
-void turn_retry_state_set_copilot_auth_retry_attempted(turn_retry_state_t *s, bool v);
 bool turn_retry_state_get_vertex_auth_retry_attempted(const turn_retry_state_t *s);
 void turn_retry_state_set_vertex_auth_retry_attempted(turn_retry_state_t *s, bool v);
 
 /* Format / payload recovery guards. */
 bool turn_retry_state_get_thinking_sig_retry_attempted(const turn_retry_state_t *s);
 void turn_retry_state_set_thinking_sig_retry_attempted(turn_retry_state_t *s, bool v);
-bool turn_retry_state_get_invalid_encrypted_content_retry_attempted(const turn_retry_state_t *s);
-void turn_retry_state_set_invalid_encrypted_content_retry_attempted(turn_retry_state_t *s, bool v);
 bool turn_retry_state_get_image_shrink_retry_attempted(const turn_retry_state_t *s);
 void turn_retry_state_set_image_shrink_retry_attempted(turn_retry_state_t *s, bool v);
 bool turn_retry_state_get_multimodal_tool_content_retry_attempted(const turn_retry_state_t *s);
@@ -79,6 +75,19 @@ void turn_retry_state_set_restart_with_redirected_messages(turn_retry_state_t *s
  * null-terminated array of {name, value}. Caller frees with
  * turn_retry_state_iter_free. */
 typedef struct { const char *name; bool value; } turn_retry_field_t;
+bool turn_retry_state_get_native_compaction_reject_retry_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_native_compaction_reject_retry_attempted(turn_retry_state_t *s, bool v);
+bool turn_retry_state_get_welcome_model_switch_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_welcome_model_switch_attempted(turn_retry_state_t *s, bool v);
+bool turn_retry_state_get_welcome_route_heal_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_welcome_route_heal_attempted(turn_retry_state_t *s, bool v);
+bool turn_retry_state_get_provider_auth_refresh_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_provider_auth_refresh_attempted(turn_retry_state_t *s, bool v);
+bool turn_retry_state_get_provider_stale_refresh_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_provider_stale_refresh_attempted(turn_retry_state_t *s, bool v);
+bool turn_retry_state_get_affordable_402_clamp_attempted(const turn_retry_state_t *s);
+void turn_retry_state_set_affordable_402_clamp_attempted(turn_retry_state_t *s, bool v);
+
 turn_retry_field_t *turn_retry_state_fields(const turn_retry_state_t *s, size_t *count_out);
 void turn_retry_state_fields_free(turn_retry_field_t *arr);
 
