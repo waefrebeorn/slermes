@@ -53,6 +53,10 @@ sibling area that links the same object can catch what the owning harness cannot
   are consumed IN SEQUENCE across the whole fixture run, so such a case cannot be tested standalone -- run one case alone
   and it dies with `unscripted seam: print` because the script cursor never advanced to that point. Build it in fixture
   order and verify with a full bake.
+  Done: `apply_parked_branch_guard` case with `git_run[0].returncode = 1` and a scripted `print` reaches the branch. The
+  mutant now dies -- but by CRASH (`rc=0xC0000374`, heap corruption), not by a mismatched answer. A kill by crash is a
+  kill, and it is worth its own note: the code depends on that assignment resetting `tmp` before the following frees, and
+  removing it corrupts the heap rather than producing a wrong value.
 
 ## How much of the tree can verify a SIDE EFFECT: 461 of 2,431
 
