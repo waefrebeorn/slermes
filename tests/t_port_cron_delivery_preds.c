@@ -58,12 +58,21 @@ int main(void)
             if (uid) jstr(uid); else fputs("null", stdout);
             printf("},\"out\":%d}\n", out);
         } else if (strcmp(fn, "notify") == 0) {
-            json_t *cfg = json_obj_get(in, "cfg");  /* borrowed */
+            /* `cfg` arrives as a JSON STRING holding JSON text (the shape the oracle uses), so it must be PARSED before
+             * the predicate sees it. Passing the string straight through made cron_delivery_notify_enabled take the
+             * "not an object" branch and answer 1 for every case -- including notify:false, where python answers False.
+             * The oracle was passing the string too and raising inside the function, whose except clause also answers
+             * True, so both sides agreed on the wrong answer and the whole notify predicate was untested. */
+            const char *cfg_text = json_get_str(in, "cfg", NULL);
+            json_t *cfg = NULL;
+            if (cfg_text && *cfg_text && strcmp(cfg_text, "null") != 0)
+                cfg = json_parse(cfg_text, NULL);      /* owned */
             int out = cron_delivery_notify_enabled(cfg);
             printf("{\"fn\":\"notify\",\"in\":{\"cfg\":");
             if (cfg) { char *s = json_dumps(cfg, 0); if (s) { fputs(s, stdout); free(s); } else fputs("null", stdout); }
             else fputs("null", stdout);
             printf("},\"out\":%d}\n", out);
+            json_free(cfg);
         }
         json_free(in);
     }

@@ -35,7 +35,11 @@ for line in sys.stdin:
     if r.get("fn") == "seed":
         py = int(bool(seed(is_dm=bool(inp.get("is_dm")), user_id=inp.get("user_id"))))
     elif r.get("fn") == "notify":
-        cfg = inp.get("cfg")  # inline JSON object or None
+        # The harness echoes the PARSED config, so take it as it comes. The earlier version passed the raw JSON TEXT and
+        # `(cfg or {}).get("cron")` raised AttributeError on a str, whose except clause answers True -- so all 13 notify
+        # cases graded 1, including notify:false where live python answers False, and the harness made the same mistake on
+        # the C side. Both agreed, so the predicate was never exercised.
+        cfg = inp.get("cfg")
         py = int(bool(notify(cfg)))
     else:
         continue
