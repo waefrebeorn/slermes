@@ -505,8 +505,25 @@ const command_def_t COMMANDS[] = {
  *  Command resolution
  * ================================================================ */
 
+/* Lookup key for a typed name: lowercase, '_' spelled '-', mirroring Python's
+ * hermes_cli/commands.py:normalize_command_name. Telegram cannot send '-', so /set_home and
+ * /set-home are one command upstream; before this fold our resolver only matched the hyphen
+ * spelling and the underscore form every Telegram user types resolved to nothing. */
+static void cmd_norm_key(const char *in, char *out, size_t osz) {
+    size_t i = 0;
+    for (; in[i] && i + 1 < osz; i++) {
+        char c = in[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        out[i] = (c == '_') ? '-' : c;
+    }
+    out[i] = '\0';
+}
+
 const command_def_t *commands_resolve(const char *input) {
     if (!input || input[0] != '/') return NULL;
+    char norm[256];
+    cmd_norm_key(input, norm, sizeof norm);
+    input = norm;
 
     /* Exact match (including aliases) — case-insensitive */
     for (int i = 0; COMMANDS[i].name; i++) {

@@ -171,3 +171,34 @@ distinguishes credential-refused from outage. The user-visible difference is the
 directly (no `getattr` default), so live Python raised `AttributeError: 'types.SimpleNamespace' object has no attribute
 'source'`. Real portal accounts always carry it. 15 fixture rows updated; mismatches in that area 27 -> 22 (the remaining
 22 are the F5 gap).
+
+## F6. `_` and `-` are one command upstream since 2026-11-28; our resolver rejected the underscore form
+
+Found by grading `commands_flow3` after the pull. The 38 mismatches there were the oracle raising
+`NameError: name 'normalize_command_name' is not defined` -- but chasing that symbol turn up a real port defect.
+
+**Upstream** (`hermes_cli/commands.py:413`, added in `998f1ef7f9` **2026-11-28**):
+
+    def normalize_command_name(name: str) -> str:
+        """Lookup key for a typed command name: no slash, lowercase, ``_`` spelled ``-``.
+        Telegram cannot send ``-``, so ``/set_home`` and ``/set-home`` are one command."""
+        return name.strip().lstrip("/").lower().replace("_", "-")
+
+`resolve_command` now looks up `_COMMAND_LOOKUP.get(normalize_command_name(name))`.
+
+**C** (`src/hermes_cli/commands.c:508`) compared with `strcasecmp` and nothing else. Our registry spells
+`/session-search`, `/tools-verify`, `/reload-mcp`, so a Telegram user typing **`/session_search`** -- the only form Telegram
+can send -- resolved to nothing. Upstream had accepted it for two days.
+
+**Fixed:** `cmd_norm_key()` lowercases and folds `_` to `-` before every comparison, so exact, `<cmd> <args>` and the
+unique-prefix path all see the same key. Product rebuilds clean.
+
+**Not gated.** `commands.c` still has no harness (F1: 96 handler symbols, needs an object-linked area), so this fix is
+verified by reading upstream's source and by the object building -- not by a case. That is stated rather than implied.
+
+## Why the pull found this and the sweep did not
+
+The port was written before 2026-11-28. The fixtures were baked before it too, and the sweep compares the C against those
+fixtures. Two days of upstream work sat invisible behind a frozen reference -- the same mechanism as
+`upstream-drift-blindspot.md`, here with a user-visible consequence: a command a Telegram user cannot spell failing to
+resolve.
