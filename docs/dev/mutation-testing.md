@@ -15,7 +15,8 @@ sibling area that links the same object can catch what the owning harness cannot
 | main_desktop_flow2 | 4 / 6 | 2 | 1 | see equivalences below |
 | ws_revive1 | 3 / 6 | — | 2 | `i < 5` -> `!=` equivalent; frees are leaks |
 | chat_completion_helpers_flow | — | — | — | per-area survivors mostly caught by `cch_flow` once the object is rebuilt |
-| eight-area survey (pre-fix) | 37 / 56 | 19 | 7 | 66.1%; measured with a `--cross` that never ran, so it understates |
+| eight-area survey, current | 34 / 41 | 7 | 6 | **82.9%** — working `--cross`, fixed NEG, equivalence classifier, escape cases |
+| eight-area survey, first run | 37 / 56 | 19 | 7 | 66.1%; measured with a `--cross` that never ran, so it understated |
 
 ## Equivalences proven from the source, not argued
 
