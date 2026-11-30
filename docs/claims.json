@@ -137,6 +137,24 @@
       "verify": "tests/watercup/audit_pop_targets.py --show 0 && tests/watercup/validate_pop_targets.py",
       "evidence": "docs/dev/parity-findings.md",
       "kind": "measured"
+    },
+    {
+      "id": "C9",
+      "claim": "'_' and '-' are one command in resolution (Telegram cannot send '-')",
+      "established": {
+        "sha": "a536918c52",
+        "date": "2026-11-30"
+      },
+      "upstream": {
+        "sha": "998f1ef7f9",
+        "date": "2026-11-28",
+        "what": "normalize_command_name added; _ = - in names"
+      },
+      "caught_up": null,
+      "lag_days": 2,
+      "verify": "NOT GATED -- commands.c needs an object-linked harness",
+      "evidence": "docs/dev/parity-findings.md",
+      "kind": "closed-gap"
     }
   ]
 }
