@@ -74,3 +74,27 @@ Reproduce the census:
 | `gateway_run_flow2` | 4 | `agent.completion_notices` |
 | `run_inbound_flow3` | 1 | `gateway.stop_processes` |
 | `tui_methods_kanban_flow` | 1 | `urandom` on an unknown module |
+
+## Where the hunt stands
+
+Closed (green, sweep MATCH): `left_core_migration`, `vision_analysis_flow`, `gw_session_store_flow`,
+`context_compressor_tail_flow2`, `session_controls_flow`, `skills_tool_flow`, `verif_evidence_flow2`,
+`run_notifications_flow3`, `rest_revive2`, `context_references_flow3`.
+
+Improved but still red: `browser_tools_flow` 29->1, `commands_flow3` 38->25 (F7), `tool_executor_flow` 19->8,
+`context_budget_flow` 25->19, `gateway_migrate_flow2` 24->4, `platforms_base_flow3` 14->1, `tui_methods_flow` 13->11.
+
+Two of the closed areas contained **real port defects**, not just stale stubs:
+
+- `rest_revive2` -- F12: `_forward_relay_fronted_run` dispatched paused/disabled jobs (no `is_job_runnable` gate).
+- `context_references_flow3` -- F11: `_expand_git_reference` expanded git refs on a host where git is unusable, with the
+  `GHSA-7x36-8jrh-v4pw` filter guard sitting behind the missing gate.
+
+Both were invisible until the oracle around them was repaired, and F11 additionally needed a fixture case for a branch that
+**no fixture had ever reached**.
+
+## A trap worth naming: the sweep keys on the oracle
+
+`NEEDS_PYTHON: oracle changed since the expectation was recorded` is what a diagnostic-only oracle edit produces. Editing 21
+oracles to print the trace divergence index moved 38 areas to `NEEDS_PYTHON` -- not a regression, just invalidated keys.
+Re-record, then sweep. Quoting that count as parity is a lie of the same shape as the `MATCH=0 NEEDS_PYTHON=<all>` trap.
