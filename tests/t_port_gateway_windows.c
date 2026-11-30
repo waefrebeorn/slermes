@@ -27,9 +27,12 @@ static void jstr(const char *s)
 
 static void quote_case(const char *v)
 {
+    static int qcs = 0;
     char *err = NULL;
     char *out = gw_quote_cmd(v, &err);
-    printf("{\"case\":%d,\"fn\":\"quote_cmd\",\"in\":{\"value\":");
+    /* `%d` with NO argument printed whatever happened to be in the argument register, so the case id changed on every
+     * run and this area could never be keyed. The prepend cases below already used a counter; use one here too. */
+    printf("{\"case\":%d,\"fn\":\"quote_cmd\",\"in\":{\"value\":", ++qcs);
     jstr(v);
     printf("},\"out\":");
     if (out)

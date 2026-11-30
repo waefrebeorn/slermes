@@ -43,7 +43,11 @@ int main(int argc, char **argv)
     if (argc > 1) {
         snprintf(dir, sizeof dir, "%s", argv[1]);
     } else {
-        snprintf(dir, sizeof dir, ".testbin/fops/%ld", (long)getpid());
+        /* FIXED, not getpid(). A pid-named directory put a different path into every record, so the area could never
+         * be keyed (the checker reported it volatile forever) and the "missing" and "dir" cases printed a filename that
+         * changed on every run. A fixed name makes the output byte-stable; the two cases below unlink what they rely on
+         * NOT existing, so a leftover from a previous run cannot flip the answer. */
+        snprintf(dir, sizeof dir, "%s", ".testbin/fops/fixed");
         mkdir(".testbin/fops");
         mkdir(dir);
     }
@@ -100,7 +104,8 @@ int main(int argc, char **argv)
     /* Case D: missing file -> NULL. */
     {
         char p[4096];
-        snprintf(p, sizeof p, "%s/definitely_missing_sha_%ld", dir, (long)getpid());
+        snprintf(p, sizeof p, "%s/definitely_missing_sha", dir);
+        remove(p);   /* a leftover from an earlier run would make "missing" exist */
         char *out = fop_sha256_of(p);
         printf("{\"tag\":\"sha\",\"case\":\"missing\",\"path\":");
         jstr(p);
@@ -110,7 +115,8 @@ int main(int argc, char **argv)
     /* Case E: directory (not a regular file) -> NULL. */
     {
         char p[4096];
-        snprintf(p, sizeof p, "%s/subdir_sha_%ld", dir, (long)getpid());
+        snprintf(p, sizeof p, "%s/subdir_sha", dir);
+        remove(p);   /* same: a leftover directory is what the case already expects, but be explicit */
         mkdir(p);
         char *out = fop_sha256_of(p);
         printf("{\"tag\":\"sha\",\"case\":\"dir\",\"path\":");
