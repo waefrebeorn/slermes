@@ -96,7 +96,7 @@ def _run(argv, payload, env, timeout):
 def grade(area, env, lines):
     oracle = os.path.join(TESTS, "oracle_" + area + ".py")
     payload = ("\n".join(lines) + "\n").encode("utf-8")
-    rc, out, err = _run([PYBIN, oracle], payload, env, 180)
+    rc, out, err = _run([PYBIN, oracle], payload, env, 60)
     if rc is None:
         # An oracle that hangs has NOT caught the mutation. Returning True here would credit a dead instrument.
         return None
@@ -105,7 +105,7 @@ def grade(area, env, lines):
         sys.path.insert(0, os.path.join(TESTS, "watercup"))
         from ledger import _sandbox_env  # noqa: E402
         env = _sandbox_env(area)
-        rc, out, err = _run([PYBIN, oracle], payload, env, 180)
+        rc, out, err = _run([PYBIN, oracle], payload, env, 60)
         if rc is None:
             return None
         text = (out + err).decode("utf-8", "replace")
@@ -134,7 +134,7 @@ def check(area, max_fields):
     except OSError:
         osrc = ""
     env = sandbox_env(area, cases, osrc)
-    rc, _o, _e = _run([exe], cases, env, 120)
+    rc, _o, _e = _run([exe], cases, env, 60)
     if rc is None:
         # Named, not silent: a hanging harness is a defect in the harness, and it used to stall the entire sweep.
         return {"area": area, "status": "TIMEOUT"}
@@ -245,6 +245,13 @@ def check(area, max_fields):
     _scalars = [k for k in rec if k not in _env and not isinstance(rec[k], (dict, list))]
     if not _dup and _scalars and all(k in _ins and rec.get(k) == _ins.get(k) for k in _scalars):
         _dup = True
+    # A SCALAR `in` is an echo too, and the dict-only echo test above could not see it: blueprint_plugins emits
+    # {"family":"text","in":"Hello","out":"Hello"} -- the function returned its own input, so corrupting `out` changes
+    # the QUESTION and the oracle grades consistent by construction. That was reported as two unchecked leaves, i.e. a
+    # false weak oracle, which is the same false-positive class this filter exists to prevent.
+    _raw_in = rec.get("in")
+    if "out" in rec and not isinstance(_raw_in, (dict, list, type(None))) and rec.get("out") == _raw_in:
+        rec.pop("out", None)
     rec = {k: v for k, v in rec.items()
            if k not in _env and not (_dup is False and k in _ins and rec.get(k) == _ins.get(k))}
     if not rec:
