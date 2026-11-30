@@ -53,12 +53,17 @@ import bake_all_oracles as bake  # noqa: E402  (build(), discover(), FX, PYBIN, 
 def _oracle_argv(script):
     """argv for grading one oracle script.
 
-    -S skips site.py (measured 0.018 s/call over 5 areas, min of 7); -B stops Python WRITING __pycache__ next to the
-    oracles, which only gives the virus scanner new files to inspect in the middle of a 2,500-area sweep. Together they
-    are ~45 s off a warm wave, and they cannot change a verdict: an oracle only ever reads the stdlib and the quarry
-    files by absolute path.
+    -B only: stop Python WRITING __pycache__ next to the oracles, which gives the virus scanner new files to inspect in
+    the middle of a 2,500-area sweep.
+
+    -S is NOT used, and it was a trap worth recording: it skips site.py, which also drops the .pth entries, and those are
+    how the quarry (C:/Users/eman5/hermes-agent) gets onto sys.path for oracles that import `hermes_cli.config`,
+    `hermes_cli.urllib_security` and friends. With -S, ten areas died with ModuleNotFoundError and the recorder scored
+    them RECORDED_RED -- a measured 0.018 s/call "win" that silently changed ten verdicts. Speed that changes an answer
+    is not speed.
     """
-    return [bake.PYBIN, "-S", "-B", script]
+    return [bake.PYBIN, "-B", script]
+
 import _lock  # noqa: E402  (single-writer guard: mutation in place + parallel bake corrupt each other)
 
 LEDGER = os.path.join(REPO, ".testbin", "ledger.jsonl")
@@ -70,7 +75,6 @@ VERDICTS = (
     "MEASURED_MATCH", "MEASURED_DIVERGENT", "NON_DISCRIMINATING",
     "FAKE_PORT", "DEAD_PATH", "UNMEASURABLE", "BUILD_FAIL",
 )
-
 
 _SHA_CACHE = {}
 
@@ -131,6 +135,12 @@ def run_bounded(argv, payload, env, timeout):
 _LOCAL = threading.local()   # one host per WORKER THREAD: the ledger grades with a thread pool, and two threads
                              # sharing one pipe would interleave frames and grade the wrong area with the wrong output.
 
+# MODULE-level, not thread-local: disabling the host by setting a thread-local flag left every WORKER thread with the
+# host enabled, so a batch graded partly in-process and produced MEASURED_DIVERGENT for areas that pass standalone
+# ("AttributeError: 'types.SimpleNamespace' object has no attribute ..."). A verdict that changes between batch and
+# standalone is not a verdict, so the switch has to be global.
+_HOST_ENABLED = False
+
 
 def _host_proc():
     """Spawn (or reuse) the persistent oracle host for THIS thread.
@@ -140,7 +150,7 @@ def _host_proc():
     areas (2.7x). The host is disposable on purpose: it is the PARENT that owns the timeout, so a hung oracle means this
     host is killed with its tree and the next area gets a fresh one.
     """
-    if getattr(_LOCAL, "dead", False):
+    if not _HOST_ENABLED or getattr(_LOCAL, "dead", False):
         return None
     p = getattr(_LOCAL, "proc", None)
     if p is not None and p.poll() is None:
@@ -464,9 +474,10 @@ def main() -> int:
     # The persistent oracle host is OPT-IN until verify_oracle_host.py reports every sampled area identical to a fresh
     # interpreter. It was 2.7x faster on the oracle stage (0.496 -> 0.186 s/area over 40 areas) and it CHANGED 58 of 150
     # verdicts, which is the one thing a measuring instrument must never do. --no-host is kept as the explicit A/B side.
-    use_host = "--host" in args and "--no-host" not in args
-    if not use_host:
-        _LOCAL.dead = True
+    global _HOST_ENABLED
+    _HOST_ENABLED = "--host" in args and "--no-host" not in args
+    if not _HOST_ENABLED:
+        _LOCAL.dead = True          # belt and braces for the main thread
     only = None
     limit = None
     offset = 0

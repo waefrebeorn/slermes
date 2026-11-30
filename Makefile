@@ -146,6 +146,19 @@ workflow-check:
 watercup-index:
 	@python3 scripts/build_watercup_index.py
 
+# Native wave sweep (C11). The ledger grades each area through a CPython interpreter, and that start-up is nearly the
+# whole cost of a warm sweep (~0.10 s of ~0.13 s/area). sweep.c replays a recorded expectation instead -- keyed on the
+# harness binary, the oracle source and the fixture, the same content-key model Bazel uses for cached test results --
+# and defers any area whose key moved to the Python ledger. Record once, then sweep natively.
+wc-sweep-build:
+	@gcc -std=c11 -O2 -Wall -o .testbin/sweep.exe tests/watercup/sweep.c
+
+wc-record:
+	@python3 tests/watercup/record_expected.py --jobs 8
+
+wc-sweep: wc-sweep-build
+	@./.testbin/sweep.exe --jobs 8
+
 watercup-gates: watercup-index
 	@python3 tests/watercup/fix_all_gates.py
 
