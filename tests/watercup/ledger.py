@@ -74,6 +74,27 @@ def _sha(path: str) -> str:
 _SANDBOX_CACHE = {}
 
 
+def run_bounded(argv, payload, env, timeout):
+    """Run a child, or kill its whole TREE and report returncode None.
+
+    subprocess.run(timeout=) does not work here: the venv's python.exe is a LAUNCHER SHIM, so killing it leaves the real
+    worker holding the pipe, and communicate() blocks for the full runtime anyway. taskkill /T is the only thing that
+    ends the actual process. This file previously had NO timeout at all -- one hanging harness would stall all 2,504
+    areas with no verdict.
+    """
+    p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    try:
+        o, e = p.communicate(payload, timeout=timeout)
+        return subprocess.CompletedProcess(argv, p.returncode, o, e)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        try:
+            o, e = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            o, e = b"", b""
+        return subprocess.CompletedProcess(argv, None, o, e)
+
+
 def _sandbox_env(area):
     """Return an isolated env for areas whose oracle refuses to grade against the developer's real home.
 
@@ -233,8 +254,13 @@ def run_area(area: str, write: bool) -> dict:
             pass
         if "SLERMES_HOME" in _orc_src:
             _env = _sandbox_env(area)
-    out = subprocess.run([exe], input=cases, capture_output=True, env=_env)
+    out = run_bounded([exe], cases, _env, 120)
     rec["secs"]["run"] = round(time.time() - t0, 2)
+    if out.returncode is None:
+        # A hanging harness used to stall the WHOLE sweep: there was no timeout anywhere in this file, so one blocked
+        # child meant 2,504 areas silently never finished. Name it, and move on.
+        rec["verdict"], rec["reason"] = "BUILD_FAIL", "harness TIMEOUT (killed tree)"
+        return rec
     if out.returncode != 0 or not out.stdout.strip():
         rec["verdict"], rec["reason"] = "BUILD_FAIL", f"harness produced nothing (rc={out.returncode})"
         return rec
@@ -248,7 +274,7 @@ def run_area(area: str, write: bool) -> dict:
     _grade_first = os.path.join(TESTS, "oracle_" + area + ".py")
     _writable = write
     if write and os.path.isfile(_grade_first):
-        _probe = subprocess.run([bake.PYBIN, _grade_first], input=out.stdout, capture_output=True, env=_env)
+        _probe = run_bounded([bake.PYBIN, _grade_first], out.stdout, _env, 180)
         _writable = _probe.returncode == 0
         if not _writable:
             rec["write_refused"] = "run grades red; fixture left untouched"
@@ -262,7 +288,7 @@ def run_area(area: str, write: bool) -> dict:
     t0 = time.time()
     # The oracle must be graded under the SAME environment the harness ran in. Handing the sandbox to the harness
     # and the real home to the oracle compares two different homes and reports the difference as a port divergence.
-    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
+    grade = run_bounded([bake.PYBIN, oracle], out.stdout, _env, 180)
     # The oracle refused because it needs an isolated HOME, not because the port diverged. Only THIS signal earns a
     # sandbox -- and then the harness is re-run under it too, since grading a sandboxed Python against a harness that
     # read the real home manufactures a divergence (measured earlier on w22_ffmpegutil: C returned a literal
@@ -272,11 +298,11 @@ def run_area(area: str, write: bool) -> dict:
         if b"not isolated" in _blob or b"needs SLERMES_HOME" in _blob or b"SLERMES_HOME/HOME" in _blob:
             _env = _sandbox_env(area)
             if _env:
-                _out2 = subprocess.run([exe], input=cases, capture_output=True, env=_env)
+                _out2 = run_bounded([exe], cases, _env, 120)
                 if _out2.returncode == 0 and _out2.stdout.strip():
                     out = _out2
                     rec["env"] = "sandbox"
-                    grade = subprocess.run([bake.PYBIN, oracle], input=out.stdout, capture_output=True, env=_env)
+                    grade = run_bounded([bake.PYBIN, oracle], out.stdout, _env, 180)
     rec["secs"]["oracle"] = round(time.time() - t0, 2)
     # Several oracles print their summary to stderr, so a stdout-only tail reduced a green to "<no output>" and hid
     # what was actually graded.

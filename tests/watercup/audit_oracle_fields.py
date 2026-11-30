@@ -84,18 +84,32 @@ def sandbox_env(area, cases, osrc):
     return _sandbox_env(area)
 
 
+def _run(argv, payload, env, timeout):
+    """One implementation of the tree-kill lives in ledger.run_bounded -- see the note there for why a bare
+    subprocess timeout is useless against the venv launcher shim."""
+    sys.path.insert(0, os.path.join(TESTS, "watercup"))
+    from ledger import run_bounded  # noqa: E402
+    c = run_bounded(argv, payload, env, timeout)
+    return c.returncode, c.stdout, c.stderr
+
+
 def grade(area, env, lines):
     oracle = os.path.join(TESTS, "oracle_" + area + ".py")
     payload = ("\n".join(lines) + "\n").encode("utf-8")
-    g = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
-    text = (g.stdout + g.stderr).decode("utf-8", "replace")
+    rc, out, err = _run([PYBIN, oracle], payload, env, 180)
+    if rc is None:
+        # An oracle that hangs has NOT caught the mutation. Returning True here would credit a dead instrument.
+        return None
+    text = (out + err).decode("utf-8", "replace")
     if "HARNESS-ENV not isolated" in text or "needs SLERMES_HOME" in text:
         sys.path.insert(0, os.path.join(TESTS, "watercup"))
         from ledger import _sandbox_env  # noqa: E402
         env = _sandbox_env(area)
-        g = subprocess.run([PYBIN, oracle], input=payload, capture_output=True, env=env)
-        text = (g.stdout + g.stderr).decode("utf-8", "replace")
-    noticed = "MISMATCH" in text or "LIVE ERROR" in text or g.returncode != 0
+        rc, out, err = _run([PYBIN, oracle], payload, env, 180)
+        if rc is None:
+            return None
+        text = (out + err).decode("utf-8", "replace")
+    noticed = "MISMATCH" in text or "LIVE ERROR" in text or rc != 0
     return noticed
 
 
@@ -120,8 +134,11 @@ def check(area, max_fields):
     except OSError:
         osrc = ""
     env = sandbox_env(area, cases, osrc)
-    run = subprocess.run([exe], input=cases, capture_output=True, env=env)
-    lines = [l for l in run.stdout.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
+    rc, _o, _e = _run([exe], cases, env, 120)
+    if rc is None:
+        # Named, not silent: a hanging harness is a defect in the harness, and it used to stall the entire sweep.
+        return {"area": area, "status": "TIMEOUT"}
+    lines = [l for l in _o.decode("utf-8", "replace").split("\n") if l.strip().startswith("{")]
     if not lines:
         return {"area": area, "status": "NO_OUTPUT"}
     # Use the first case whose answer actually HAS a leaf: many areas start with an empty container (out: [] or {}),
