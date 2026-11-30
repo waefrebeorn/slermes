@@ -59,22 +59,26 @@ sibling area that links the same object can catch what the owning harness cannot
   kill, and it is worth its own note: the code depends on that assignment resetting `tmp` before the following frees, and
   removing it corrupts the heap rather than producing a wrong value.
 
-## How much of the tree can verify a SIDE EFFECT: 461 of 2,431
+## How much of the tree can verify a SIDE EFFECT: 3 areas, not 1,865
 
-A gate that compares only the return value cannot see a deleted seam call, a dropped state record, or a printed warning.
-Measured across every area with at least three rows:
+Three attempts got this number wrong, each by measuring something adjacent to the question.
 
-    566 areas carry SOME key whose name contains trace/event/log/call/state/print/warn/emit/stdout/stderr
-  1,865 areas carry none of those, at any nesting depth              -> a seam call is invisible
+1. "461 of 2,431" -- read top-level record keys, so `out.trace` was invisible.
+2. "1,865 trace-less" -- a substring search at every depth, but it counted PURE ports too.
+3. **3 areas** -- trace-less AND the port actually calls a seam.
 
-Measured with a substring search over every key at every depth, because two earlier versions of this number were wrong:
-one read top-level keys only, and the next used a five-name list that missed areas recording under `events` or `log`.
-At 77% of the tree it is still the largest structural gap. It is not a fixture problem and no case fixes it: the harness has to record the calls it makes and
-the oracle has to compare them. `update_cmd_flow2:2711` is the demonstration -- deleting `uc2_record_stop(sp,
-"branch_missing", NULL)` survives 150 cases because nothing looks at whether it ran.
+    566 areas record a side-effect key (trace/event/log/call/state/print/warn/emit/stdout/stderr, any depth)
+  1,862 areas record none and their ports make NO seam call -- pure functions, nothing to verify
+      3 areas record none and their ports DO call seams:
+        skill_model_revive      98 rows, 4 seam calls
+        w20_tcpsite_d7fd64      20 rows, 3 seam calls
+        w20_sharedmetr_d8839c   31 rows, 1 seam call
 
-Priority follows the blast radius: a port whose whole job is side effects (state records, prints to the user, filesystem
-writes) is fully verified only if its trace is compared. A port that returns a value is covered by its `out`.
+So the gap is three areas, not three quarters of the tree. A gate on a pure function is complete when it compares the
+return value; "no trace" only means something when there is a call to trace.
+
+`update_cmd_flow2:2711` -- the case that started this -- is in the 566: it records `out.trace`, and its survivor was an
+unreached branch, not a missing trace.
 
 ## Open items, with the reason each is hard
 
