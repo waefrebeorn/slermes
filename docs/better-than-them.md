@@ -37,6 +37,8 @@ this repo.
 | mutant survivors triaged | 3 proven equivalent from the source, 1 `free()` leak, 1 sanitizer-only, 1 blocked by the fixture's own JSON layer, 1 absorbed by a null guard | `docs/dev/mutation-testing.md` |
 | ported functions behind a gate | **9,436 of 27,849 (34%)** | `docs/dev/coverage-of-the-port.md` |
 | ported functions nothing calls | **657** | `docs/dev/dead-port-functions.md` |
+| PoP markers pointing at a live Python symbol | **22,647 of 27,011 (84%)** | `tests/watercup/audit_pop_targets.py` |
+| markers pointing at nothing | **4,236** — 1,131 at a `.py` that no longer exists, 3,105 at a symbol that file no longer defines | as above; 8 of 8 sampled rows confirmed by hand (`validate_pop_targets.py`) |
 
 The 2,504 areas are the ones that exist. They are not the whole port: 531 of 2,227 port files carry a harness. Any statement
 of the form "the port is done" has to answer for the other 1,696 files, and currently cannot.
@@ -54,6 +56,17 @@ its gaps is advertising.
 | 657 dead ported functions | open — wire or report, never delete silently | `docs/dev/dead-port-functions.md` |
 | gate-only ports wired to nothing (6 inbound/authority flow files, 0 external callers) | open — legitimate as a porting stage, dishonest if counted as product | `docs/dev/parity-findings.md` |
 | `commands.c` (96 handler symbols) cannot be a single-TU harness | open — needs an object-linked area | `docs/dev/parity-findings.md` |
+
+## The annotation is not the port
+
+Every ported function carries a `/* PoP: <c> @ <py file>:<py symbol> */` marker. That marker is a **claim**, and nothing
+checked it until `tests/watercup/audit_pop_targets.py` walked all 27,011 of them against the live Python tree.
+
+84% still point at something real. **4,236 do not**: 1,131 name a `.py` file that no longer exists, 3,105 name a file that
+exists but no longer defines that symbol. Eight of eight sampled rows were confirmed by hand with anchored patterns.
+
+So the marker count cannot be used as a parity count. It is a to-do list with a third of its entries stale, and it is the
+reason this page reports gates (34% of functions) and mutants (82.9% killed) rather than marker totals.
 
 ## Deliberate improvements over the reference
 

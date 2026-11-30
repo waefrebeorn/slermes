@@ -105,3 +105,28 @@ inbound implementations of the same Python module, which means at most one can b
 
 Nothing to fix without knowing which inbound path is meant to ship. Recorded so the question is asked before the flow ports
 are counted.
+
+## F4. A third of the PoP markers point at nothing
+
+`tests/watercup/audit_pop_targets.py` parses every `/* PoP: <c> @ <py file>:<py symbol> */` marker in `src/` and `lib/` and
+checks the claim against the live Python tree (ast, no imports):
+
+| | |
+| --- | --- |
+| markers | 27,011 |
+| resolve to a live symbol | 22,647 (84%) |
+| target `.py` does not exist | 1,131 |
+| target file exists, symbol does not | 3,105 |
+| non-Python targets (`electron/main.cjs` etc.) | excluded, not counted as defects |
+
+**Validated, not assumed:** `validate_pop_targets.py` re-checks a random 8-row sample with anchored patterns
+(`^def X(`, `^class X(`, `^X =`) and confirmed **8 of 8**. The first hand check got this wrong in the audit's favour --
+`grep '^class SkillsHub'` matched `SkillsHubFetchBlocked` and made a missing symbol look present -- which is why the check
+is anchored rather than substring.
+
+**Verdict: annotation drift, not a product defect.** The C still has the functions; the Python they mirrored has moved on.
+But it means the marker count is not a parity count, and any report that uses it as one is inflated by roughly a sixth of
+the tree.
+
+Worth fixing in the cheap direction: re-point or strike the 4,236 markers so the ratio means something again. That is a
+mechanical pass once someone decides whether a stale marker should be retargeted or removed.
