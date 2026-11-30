@@ -77,3 +77,35 @@ That is the honest verdict for those areas, and it is not "red".
       90 of those where the reference returned a value rather than raising
 
 The worklist that can be acted on is the 178. The 186 need decisions about the reference, not edits to the port.
+
+## The 178 with verdicts: what the reference actually said
+
+Reading the mismatch blocks rather than the counts. Three samples, three different failure shapes, all on the PYTHON side:
+
+    vision_analysis_flow   PY.ret = {"__raise__": "ModuleNotFoundError", "message": "No module named 'utils.url_safety'"}
+                           C.ret  = true
+    gateway_migrate_flow2  PY     = ImportError: cannot import name 'SHARED_LISTENER_MIRROR_PLATFORMS'
+                                    from 'gateway.config' (unknown location)
+    web_git_flow           PY.ret = {"__raise__": "NameError", "name '_git_argv0_unusable' is not defined"}
+                           C.ret  = {"ok": true}
+
+`(unknown location)` is the tell for a namespace package: **this repo has a `gateway/` directory**, and an oracle running with
+cwd=slermes can resolve `gateway` to our C source tree instead of the reference.
+
+### That hypothesis was tested and is wrong
+
+    cwd=slermes (current)    -> ORACLE vision_analysis_flow: 178 cases, 39 mismatches
+    cwd=quarry  (proposed)   -> ORACLE vision_analysis_flow: 178 cases, 39 mismatches
+
+Identical. So cwd is not the cause of this one, and the `gateway` shadowing theory does not explain the class. Recorded
+because a plausible mechanism that has been tested and rejected is worth more than one that has not been tested.
+
+### What is established
+
+The reference **raises** in the grading environment for these areas, and the C returns a value. Whether that raise is the
+intended contract (the port should raise too) or an artefact of the sandbox (the port is right) is a per-area judgement that
+this measurement cannot make. Until each is read, "178 real divergences" means "178 areas where the reference raised or
+returned something different", not "178 port defects".
+
+One area is already decided: `left_core_migration`, 153 of 153 mismatches, every one
+`module 'hermes_cli.left_core_migration' has no attribute '_toolset_listed'` -- the oracle probes a symbol upstream renamed.
