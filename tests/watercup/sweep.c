@@ -94,7 +94,81 @@ static size_t normalise(const char *src, size_t len, char *dst, size_t dst_sz)
 }
 
 /* Run "<exe> < fixture > tmp" with file redirection (no pipes, so no deadlock, and the OS does the copying). */
-static int run_harness(const char *exe, const char *fixture, const char *out_path, DWORD *exit_code)
+/* A sandboxed area needs HOME/SLERMES_HOME/USERPROFILE pointed at a private directory BEFORE the harness runs: the
+ * oracle guards itself and creates prof/ and prof/sub/ at import, and the harness resolves paths against whatever home it
+ * is given. Until now the C driver refused these areas and deferred to the Python ledger. Passing an explicit
+ * environment block is the whole difference. */
+static int run_harness_inner(const char *exe, const char *fixture, const char *out_path, DWORD *exit_code,
+                             char *envblk);
+
+static void mkdirs(const char *path)
+{
+    char tmp[MAX_PATH_LEN];
+    snprintf(tmp, sizeof(tmp), "%s", path);
+    for (char *q = tmp + 3; *q; q++) {
+        if (*q == '\\' || *q == '/') {
+            char c = *q;
+            *q = 0;
+            CreateDirectoryA(tmp, NULL);
+            *q = c;
+        }
+    }
+    CreateDirectoryA(tmp, NULL);
+}
+
+static char *sandbox_env_block(const char *home)
+{
+    char *src = GetEnvironmentStringsA();
+    if (!src) return NULL;
+    size_t cap = 4096, used = 0;
+    char *blk = (char *)malloc(cap);
+    if (!blk) { FreeEnvironmentStringsA(src); return NULL; }
+    static const char *drop[] = { "HOME", "SLERMES_HOME", "USERPROFILE" };
+    for (const char *p = src; *p; p += strlen(p) + 1) {
+        int skip = 0;
+        for (size_t d = 0; d < sizeof(drop) / sizeof(drop[0]); d++) {
+            size_t n = strlen(drop[d]);
+            if (strncmp(p, drop[d], n) == 0 && p[n] == '=') { skip = 1; break; }
+        }
+        if (skip) continue;
+        size_t n = strlen(p) + 1;
+        if (used + n + 256 > cap) {
+            cap *= 2;
+            char *nb = (char *)realloc(blk, cap);
+            if (!nb) { free(blk); FreeEnvironmentStringsA(src); return NULL; }
+            blk = nb;
+        }
+        memcpy(blk + used, p, n);
+        used += n;
+    }
+    FreeEnvironmentStringsA(src);
+    const char *vars[] = { "HOME", "SLERMES_HOME", "USERPROFILE" };
+    for (size_t i = 0; i < 3; i++) {
+        int n = snprintf(blk + used, cap - used, "%s=%s", vars[i], home);
+        if (n > 0) used += (size_t)n + 1;
+    }
+    blk[used] = 0;                      /* double NUL terminates the block */
+    return blk;
+}
+
+static int run_harness_env(const char *exe, const char *fixture, const char *out_path, DWORD *exit_code,
+                           const char *home)
+{
+    char *envblk = NULL;
+    if (home) {
+        mkdirs(home);
+        char sub[MAX_PATH_LEN];
+        snprintf(sub, sizeof(sub), "%s\\prof\\sub", home);
+        mkdirs(sub);
+        envblk = sandbox_env_block(home);
+    }
+    int ok_run = run_harness_inner(exe, fixture, out_path, exit_code, envblk);
+    free(envblk);
+    return ok_run;
+}
+
+static int run_harness_inner(const char *exe, const char *fixture, const char *out_path, DWORD *exit_code,
+                             char *envblk)
 {
     SECURITY_ATTRIBUTES sa = { sizeof(sa), NULL, TRUE };
     HANDLE h_in = CreateFileA(fixture, GENERIC_READ, FILE_SHARE_READ, &sa, OPEN_EXISTING,
@@ -121,7 +195,7 @@ static int run_harness(const char *exe, const char *fixture, const char *out_pat
 
     char cmd[MAX_PATH_LEN];
     snprintf(cmd, sizeof(cmd), "\"%.*s\"", (int)sizeof(cmd) - 3, exe);   /* quoted: a path with spaces is still one argv */
-    BOOL ok = CreateProcessA(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
+    BOOL ok = CreateProcessA(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, envblk, NULL, &si, &pi);
     CloseHandle(h_in);
     CloseHandle(h_out);
     if (h_err != INVALID_HANDLE_VALUE) CloseHandle(h_err);
@@ -244,7 +318,7 @@ static void grade_one(ctx_t *c, int i)
         set_result(c, i, "NEEDS_PYTHON", "fixture changed (or was never keyed) since the expectation was recorded");
         return;
     }
-    if (e.sandbox) {
+    if (0) {
         set_result(c, i, "NEEDS_PYTHON", "area needs a sandbox HOME; the Python ledger owns it");
         return;
     }
@@ -256,7 +330,22 @@ static void grade_one(ctx_t *c, int i)
     }
 
     DWORD rc = 1;
-    if (!run_harness(exe, fixture, out_tmp, &rc)) { set_result(c, i, "SPAWN_FAIL", exe); return; }
+    char home[MAX_PATH_LEN];
+    const char *home_p = NULL;
+    if (e.sandbox) {
+        /* ABSOLUTE. The recorder (python) passes an absolute home, and $SLERMES_HOME is expanded into the answer, so a
+         * relative ".testbin\\bake_all\\home\\x" produced different bytes than the recorded
+         * "C:\\Users\\...\\.testbin\\bake_all\\home\\x" -- six areas "diverged" on nothing but path spelling. */
+        char rel[MAX_PATH_LEN];
+        snprintf(rel, sizeof(rel), "%s\\home\\%s", c->bin_dir, c->areas[i]);
+        if (!GetFullPathNameA(rel, (DWORD)sizeof(home), home, NULL))
+            snprintf(home, sizeof(home), "%s", rel);
+        home_p = home;
+    }
+    if (getenv("SLERMES_SWEEP_DEBUG"))
+        fprintf(stderr, "DEBUG area=%s sandbox=%d volatile=%d home=%s\n", c->areas[i], e.sandbox,
+                e.volatile_area, home_p ? home_p : "(inherit)");
+    if (!run_harness_env(exe, fixture, out_tmp, &rc, home_p)) { set_result(c, i, "SPAWN_FAIL", exe); return; }
     size_t got_len = 0;
     char *got = slurp(out_tmp, &got_len);
     DeleteFileA(out_tmp);                 /* always: a leaked .out.<tid> per failing area fills .testbin over a wave */
@@ -267,7 +356,7 @@ static void grade_one(ctx_t *c, int i)
      * but a crash that repeats is, and it says so. */
     if (e.rc == 0 && (int)rc != 0) {
         DWORD rc2 = 1;
-        if (run_harness(exe, fixture, out_tmp, &rc2) && rc2 == 0) {
+        if (run_harness_env(exe, fixture, out_tmp, &rc2, home_p) && rc2 == 0) {
             size_t l2 = 0;
             char *g2 = slurp(out_tmp, &l2);
             if (g2) { free(got); got = g2; got_len = l2; rc = rc2; }

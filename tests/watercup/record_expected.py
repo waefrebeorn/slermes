@@ -131,15 +131,15 @@ def record(area: str, force: bool) -> tuple[str, str]:
 
 def main() -> int:
     args = sys.argv[1:]
-    only = None
+    only = []
     jobs = 8
     force = "--force" in args
     for i, a in enumerate(args):
         if a == "--only" and i + 1 < len(args):
-            only = args[i + 1]
+            only.append(args[i + 1])   # repeatable: 23 areas were recorded one at a time because this overwrote
         if a == "--jobs" and i + 1 < len(args):
             jobs = int(args[i + 1])
-    areas = sorted(only) if False else ([only] if only else sorted(bake.discover()))
+    areas = [a for a in sorted(bake.discover()) if any(a == o or o in a for o in only)] if only else sorted(bake.discover())
     counts = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
         for area, status in pool.map(lambda a: record(a, force), areas):
