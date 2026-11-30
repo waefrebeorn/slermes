@@ -20,6 +20,7 @@ Usage: python tests/test_redact_force_parity.py
 """
 from __future__ import annotations
 
+import getpass
 import json
 import os
 import re
@@ -119,6 +120,23 @@ int main(int argc, char **argv) {
 """
 
 
+def _child_env():
+    """A child Python must be given a home directory.
+
+    Path.home() raises RuntimeError when USERPROFILE/HOME are absent, and this shell drops USERPROFILE for children,
+    so the LIVE reference died with "Could not determine home directory" -- surfacing as a JSONDecodeError from
+    json.loads(...) of empty output. The measuring device was broken; the port was never even exercised.
+    """
+    env = dict(os.environ)
+    home = env.get("USERPROFILE") or env.get("HOME")
+    if not home:
+        drive, path = env.get("HOMEDRIVE", ""), env.get("HOMEPATH", "")
+        home = (drive + path) if (drive or path) else os.path.join("C:" + os.sep, "Users", getpass.getuser())
+    env["USERPROFILE"] = env.get("USERPROFILE") or home
+    env["HOME"] = env.get("HOME") or home
+    return env
+
+
 def main() -> int:
     bindir = os.path.join(REPO, ".testbin")
     os.makedirs(bindir, exist_ok=True)
@@ -159,8 +177,15 @@ def main() -> int:
             fh.write(text)
         return subprocess.run([exe, casefile], capture_output=True).stdout.decode("utf-8", "replace")
 
-    expect = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps(MATCHING + DIVERGENT),
-                                       capture_output=True, text=True).stdout)
+    _ref = subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps(MATCHING + DIVERGENT),
+                          capture_output=True, text=True, env=_child_env())
+    if _ref.returncode != 0 or not _ref.stdout.strip():
+        # A reference that fails to run must FAIL this test, not raise a bare JSONDecodeError from deep in json.loads.
+        # That traceback hid the actual cause for as long as it existed: nothing said the LIVE Python had errored.
+        print("the LIVE reference produced no answer -- this is a broken measuring device, not a port regression")
+        print(_ref.stderr[-1500:] or "(no stderr)")
+        return 1
+    expect = json.loads(_ref.stdout)
     fails = 0
     for text, want in zip(MATCHING, expect[:len(MATCHING)]):
         got = run(text)
@@ -198,7 +223,8 @@ def main() -> int:
     # Coverage sweep over every prefix the LIVE reference knows. Equality is required: a shape the reference
     # masks and the port does not is a cleartext credential at a safety boundary. Lengths are printed instead of
     # values so a failure cannot leak the token it is about.
-    shapes = json.loads(subprocess.run([PYBIN, "-c", PY_SHAPES, WS], capture_output=True, text=True).stdout or "[]")
+    shapes = json.loads(subprocess.run([PYBIN, "-c", PY_SHAPES, WS], capture_output=True, text=True,
+                                       env=_child_env()).stdout or "[]")
     if not shapes:
         print("SHAPES: the reference reported no secret-bearing prefixes -- generator is broken, not green")
         return 1
@@ -212,7 +238,7 @@ def main() -> int:
         probes.append("context before " + tok + " context after")
     for tok in probes:
         want = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT, WS], input=json.dumps([tok]),
-                                        capture_output=True, text=True).stdout)[0]
+                                        capture_output=True, text=True, env=_child_env()).stdout)[0]
         got = run(tok)
         if got == want:
             shape_exact += 1
