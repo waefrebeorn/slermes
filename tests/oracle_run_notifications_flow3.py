@@ -806,6 +806,16 @@ def pkg(name):
 
 
 def install_globals():
+    # Upstream moved these into the agent.completion_notices package:
+    # gateway/run_notifications.py:166 `from agent.completion_notices.rendering import
+    # completion_resumes_parent, delegation_wakes_parent`, :722 should_surface_notification, :1278 the module.
+    pkg("agent")
+    pkg("agent.completion_notices")
+    stubmod("agent.completion_notices.rendering",
+            completion_resumes_parent=seam("completion_resumes_parent", ARGMAPS.get("completion_resumes_parent", lambda *a, **k: {})),
+            delegation_wakes_parent=seam("delegation_wakes_parent", ARGMAPS.get("delegation_wakes_parent", lambda *a, **k: {})),
+            should_surface_notification=seam("should_surface_notification", ARGMAPS.get("should_surface_notification", lambda *a, **k: {})),
+            format_process_notification=seam("format_process_notification", ARGMAPS.get("format_process_notification", lambda *a, **k: {})))
     NS["logger"] = RecLogger()
     NS["Platform"] = Platform
     NS["time"] = types.SimpleNamespace(monotonic=seam("time.monotonic", ARGMAPS["time.monotonic"]))
