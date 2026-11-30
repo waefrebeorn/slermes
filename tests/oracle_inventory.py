@@ -73,18 +73,17 @@ def main():
                 print(f"MISMATCH _slug in={c['in']!r} C={got!r} PY={want!r}")
 
         elif fn == "_row":
-            # _row(slug, name, is_current) - the harness only varies is_current
-            # and the label, so rebuild the expected fixed shape directly
-            want = {"slug": None, "name": None, "is_current": None,
-                    "is_user_defined": False}
-            got = c.get("out") or {}
-            # compare keys and the constant; slug/name come from the case label
-            if set(got.keys()) != set(want.keys()):
+            # These are the harness's own two calls (tests/t_port_inventory.c:64,70). The previous branch compared the
+            # KEY SET and the constant is_user_defined only -- so slug, name and is_current, the three leaves that
+            # actually carry the answer, were never inspected by anyone. A shape check is not a comparison: it passes
+            # for every wrong value as long as the keys are spelled right.
+            label = c.get("case")
+            args = {"current": ("openrouter", "OpenRouter", True),
+                    "plain": ("  x ", "X", False)}[label]
+            want = ns["_row"](*args)
+            if c.get("out") != want:
                 mism += 1
-                print(f"MISMATCH _row keys C={sorted(got)} PY={sorted(want)}")
-            elif got.get("is_user_defined") is not False:
-                mism += 1
-                print(f"MISMATCH _row is_user_defined C={got.get('is_user_defined')!r} PY=False")
+                print(f"MISMATCH _row case={label} C={c.get('out')!r} PY={want!r}")
 
         elif fn == "_without_slug":
             # Rebuild the same rows the harness used and replay the LIVE filter,

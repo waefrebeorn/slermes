@@ -166,16 +166,17 @@ def main() -> int:
                 print(f"MISMATCH flow {c.get('case')} code={c.get('flow')!r} "
                       f"C={c.get('out')!r} PY={str(want)!r}")
             continue
-        exc = reconstruct(c.get("kind"), c.get("type"), c.get("mess"),
-                          c.get("oauth"), c.get("code"), c.get("exit"))
-        host = c.get("host") or "portal.nousresearch.com"
-        retry = c.get("retry") or "hermes portal"
+        src = c.get("in") or c   # inputs nest under "in"; older/flow records keep them at top level
+        exc = reconstruct(src.get("kind"), src.get("type"), src.get("mess"),
+                          src.get("oauth"), src.get("code"), src.get("exit"))
+        host = src.get("host") or "portal.nousresearch.com"
+        retry = src.get("retry") or "hermes portal"
         want_s = sign_in(exc, service_host=host, retry_command=retry)
         if list(c.get("signin") or []) != list(want_s):
             mism += 1
-            print(f"MISMATCH signin {c.get('case')} kind={c.get('kind')!r} "
+            print(f"MISMATCH signin {c.get('case')} kind={src.get('kind')!r} "
                   f"C={list(c.get('signin') or [])!r} PY={list(want_s)!r}")
-        want_p = provider(exc, retry_command=c.get("retry") or "hermes model")
+        want_p = provider(exc, retry_command=src.get("retry") or "hermes model")
         if list(c.get("provider") or []) != list(want_p):
             mism += 1
             print(f"MISMATCH provider {c.get('case')} kind={c.get('kind')!r} "

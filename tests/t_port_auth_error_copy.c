@@ -49,7 +49,10 @@ static void emit_arr(const char *key, json_t *arr) {
 
 static void emit(const char *name, const afc_error_t *e,
                  const char *host, const char *retry) {
-    printf("{\"case\":\"%s\",\"kind\":\"%s\",\"mess\":", name, afc_kind_name(e->kind));
+    /* The input fields used to sit at the TOP level next to the answers, so nothing could tell an input from an answer:
+     * corrupting "mess" changed no compared value, and the field audit scored this area PARTIAL for four leaves that
+     * are inputs by design. The record now carries its inputs under "in", which is the shape the audit reads. */
+    printf("{\"case\":\"%s\",\"in\":{\"kind\":\"%s\",\"mess\":", name, afc_kind_name(e->kind));
     jstr(e->message);
     printf(",\"type\":");
     jstr(e->type_name);
@@ -61,6 +64,7 @@ static void emit(const char *name, const afc_error_t *e,
     jstr(host);
     printf(",\"retry\":");
     jstr(retry);
+    printf("}");   /* emit_arr prefixes its own comma; a "}," here produced "},," and made every line invalid JSON */
     emit_arr("signin", afc_sign_in_failure_lines(e, host ? host : "portal.nousresearch.com",
                                                  retry ? retry : "hermes portal"));
     emit_arr("provider", afc_provider_setup_failure_lines(e, retry ? retry : "hermes model"));

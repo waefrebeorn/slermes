@@ -144,6 +144,17 @@ def main():
         "empty": [],
     }
     user_events = {"simple": "evt-123", "padded": "  evt-123  ", "bad": "has space"}
+    # _claim_values was emitted by the harness and compared by NOBODY: the oracle had no branch for it, so its six
+    # leaves were the "unchecked" rows the field audit kept reporting. The claim sets are transcribed from the
+    # harness's own case table (tests/t_port_hosted_rooms.c:157-167), and the key order is that table's k1, because the
+    # C returns a FLATTENED [key, value, key, value, ...] list and order is part of the answer.
+    _claim_keys = ("room_id", "home_install_id", "authority_gateway_id", "authority_epoch",
+                   "member_id", "target_install_id", "target_profile")
+    claim_values = {
+        "all": ({"room_id": "R1", "authority_epoch": "7"}, _claim_keys),
+        "empty-and-zero": ({"room_id": "", "member_id": "0"}, _claim_keys),
+        "no-claims": ({}, _claim_keys),
+    }
 
     for line in sys.stdin:
         line = line.strip()
@@ -224,6 +235,19 @@ def main():
                     if c.get("err") != py_msg:
                         mism += 1
                         print(f"MISMATCH _remote_run_identity case={label} C={c.get('err')!r} PY={py_msg!r}")
+
+            elif fn == "_claim_values":
+                claims, keys = claim_values[label]
+                got = ns["_claim_values"](claims, keys)
+                # The C returns a FLATTENED [key, value, key, value, ...] list in key order, so compare the flat form;
+                # comparing dicts would pass while the order -- which is part of the answer -- was wrong.
+                want = []
+                for k in keys:
+                    want.append(k)
+                    want.append(got.get(k, ""))
+                if c.get("out") != want:
+                    mism += 1
+                    print(f"MISMATCH _claim_values case={label} C={c.get('out')!r} PY={want!r}")
 
             elif fn == "_validate_members":
                 mjs = members[label]
