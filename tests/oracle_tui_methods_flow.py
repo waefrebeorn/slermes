@@ -510,6 +510,11 @@ def install_stubs(ctx):
     MCPCOMMON_MOD.write_mcp_server_enabled = rec(
         ctx, "write_mcp_server_enabled",
         lambda entry, enabled: {"entry": entry, "enabled": enabled})
+    # The tools.mcp.common alias above was bound BEFORE these replacements, so it still held the
+    # silent lambda *a, **k: False -- the reference then never recorded the call the port makes.
+    # Re-point it after the recording versions exist.
+    MCP_COMMON_MOD.mcp_server_enabled = MCPCOMMON_MOD.mcp_server_enabled
+    MCP_COMMON_MOD.write_mcp_server_enabled = MCPCOMMON_MOD.write_mcp_server_enabled
     ASSEMBLY_MOD.profile_scope = rec(ctx, "profile_scope",
                                      lambda home: {"home": home.as_posix()})
     ASSEMBLY_MOD.open_persistence = rec(ctx, "open_persistence",

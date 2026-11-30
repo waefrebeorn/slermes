@@ -527,3 +527,23 @@ sentinel, `RuntimeError("x")`), while the recorded expectation and the port stil
 
 The rule: **sweep decides parity; grade only explains a red.** Running grade on a green area produces a number that looks
 alarming and measures the reference harness, not the port. I nearly recorded a healthy area as blocked on the strength of it.
+
+## F20: a stub bound before it was replaced
+
+`tui_methods_flow` 13 -> **0 of 174**, bake green, record green, sweep MATCH.
+
+The oracle aliased the new package path to the old stub module:
+
+    MCPCOMMON_MOD = stub_mod("tools.mcp_tool_common")
+    ...
+    MCP_COMMON_MOD.mcp_server_enabled = MCPCOMMON_MOD.mcp_server_enabled if hasattr(...) else (lambda *a, **k: False)
+    ...
+    MCPCOMMON_MOD.mcp_server_enabled = rec(ctx, "mcp_server_enabled", lambda entry: {"entry": entry})   # LATER
+
+Line order made it wrong: the alias copied the **silent** `lambda *a, **k: False` because the recording version did not
+exist yet. So the reference answered `False` without recording, while the port recorded the call and answered from the
+script -- the fixture then demanded a trace the port was right to produce.
+
+The general defect class: **an alias is a binding, not a reference.** If the target is rebound later in the same setup, the
+alias is a snapshot of the old value. Rebinding it after the replacements is the fix; keeping the aliases adjacent to the
+definitions they mirror is the way to avoid it.
