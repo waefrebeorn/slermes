@@ -7,8 +7,7 @@
 {"tag":"sf_int","value":"12.5","out":{"coerced":false}}
 {"tag":"sf_int","value":"","out":{"coerced":false}}
 {"tag":"sf_int","value":"abc","out":{"coerced":false}}
-{"tag":"sf_int","value":"12
-","out":{"coerced":true,"out":12}}
+{"tag":"sf_int","value":"12\n","out":{"coerced":true,"out":12}}
 {"tag":"sf_int","value":"4","out":{"coerced":true,"out":4}}
 {"tag":"sf_int","value":true,"out":{"coerced":true,"out":1}}
 {"tag":"sf_int","value":false,"out":{"coerced":true,"out":0}}

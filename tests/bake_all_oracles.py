@@ -282,6 +282,54 @@ def _tree_digest() -> str:
 
 
 _TREE_DIGEST: str | None = None
+_OBJ_SET: str | None = None
+
+
+def _obj_set_digest() -> str:
+    """Digest of the SET of object paths in the tree (names only, no mtimes).
+
+    Adding or removing an object can change which symbols are available and therefore which stubs a harness needs, so a
+    change in the set invalidates every harness. Rebuilding an EXISTING object cannot: the symbol it defines was already
+    in the index and its object was already linked or stubbed. Names only -- that is the whole point, because the 466-byte
+    .o stub files get new mtimes constantly.
+    """
+    global _OBJ_SET
+    if _OBJ_SET is not None:
+        return _OBJ_SET
+    names = []
+    for root in ("src", "lib"):
+        for dirpath, dirs, files in os.walk(os.path.join(REPO, root)):
+            dirs[:] = [d for d in dirs if d not in ("tests", "build", "node_modules", ".git", ".ccache")]
+            for f in files:
+                if f.endswith(".o"):
+                    names.append(os.path.join(dirpath, f).lower())
+    _OBJ_SET = hashlib.sha256("\n".join(sorted(names)).encode("utf-8", "replace")).hexdigest()
+    return _OBJ_SET
+
+
+def _objs_digest(name: str) -> str:
+    """Digest of THIS area's declared inputs: the objects it links, plus the object set.
+
+    _tree_digest() hashed every object's mtime, so rebuilding 17 unrelated objects forced all 2,504 harnesses to relink --
+    the ledger spent 82% of its wall clock in the build phase (8,404 s of CPU over 10,211 s of worker-wall) to redo work
+    whose inputs had not changed. This is the action-input hash instead: an area rebuilds when something IT links moved.
+    Falls back to the whole tree when no link record exists yet.
+    """
+    objs, stubs = _objcache_load(name)
+    if not objs:
+        return _tree_digest()
+    h = hashlib.sha256()
+    h.update(_obj_set_digest().encode())
+    for p_ in sorted(objs):
+        try:
+            st = os.stat(p_)
+        except OSError:
+            return _tree_digest()
+        h.update(os.path.basename(p_).encode("utf-8", "replace"))
+        h.update(f"{st.st_size}:{int(st.st_mtime)}".encode())
+    h.update(b"|stubs:")
+    h.update(",".join(sorted(stubs)).encode("utf-8", "replace"))
+    return h.hexdigest()
 
 
 def build(name: str) -> tuple[str | None, str]:
@@ -356,7 +404,7 @@ def build(name: str) -> tuple[str | None, str]:
                     except OSError:
                         pass
                     break
-        _key = f"{_h}|{_tree_digest()}|{len(INCLUDES)}|{_inc_h.hexdigest()}"
+        _key = f"{_h}|{_objs_digest(name)}|{len(INCLUDES)}|{_inc_h.hexdigest()}"
     except OSError:
         _key = None
     if _key and os.path.isfile(exe) and os.path.isfile(keyf):
@@ -421,12 +469,12 @@ def build(name: str) -> tuple[str | None, str]:
 def main() -> int:
     args = sys.argv[1:]
     write = "--write" in args
-    only = None
+    only = []
     limit = None
     offset = 0
     for i, a in enumerate(args):
         if a == "--only" and i + 1 < len(args):
-            only = args[i + 1]
+            only.append(args[i + 1])   # repeatable: `--only a --only b` selected only `b` and silently baked one area
         if a == "--limit" and i + 1 < len(args):
             limit = int(args[i + 1])
         if a == "--offset" and i + 1 < len(args):
@@ -435,7 +483,8 @@ def main() -> int:
     os.makedirs(BIN, exist_ok=True)
     names = discover()
     if only:
-        names = [n for n in names if n == only or only in n]
+        only = set(only)
+        names = [n for n in names if any(n == o or o in n for o in only)]
     if offset:
         names = names[offset:]
     if limit:
@@ -552,6 +601,16 @@ def main() -> int:
             failures.append((n, tail[:90]))
 
     print(f"\nbaked={baked} oracle_ok={graded_ok} oracle_fail={graded_bad} build_failed={build_failed}")
+    # PERSIST the names. A count is not a work item: a full-tree bake reported "oracle_fail=13" and the only copy of
+    # which 13 was a stdout line that a `grep baked=` threw away. The file is the record; the console is a convenience.
+    try:
+        _bf = os.path.join(REPO, ".testbin", "bake_failures.txt")
+        with open(_bf, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"baked={baked} oracle_ok={graded_ok} oracle_fail={graded_bad} build_failed={build_failed}\n")
+            for n, why in failures:
+                fh.write(f"{n}\t{why}\n")
+    except OSError as exc:
+        print(f"  (could not write .testbin/bake_failures.txt: {exc})")
     if failures:
         print("did NOT reach a green oracle (reported, not skipped):")
         for n, why in failures[:40]:
