@@ -191,6 +191,39 @@ def fast_compile(area: str) -> str:
     return (err[0] if err else "link failed")[:110]
 
 
+_LINKERS: dict[str, list[str]] | None = None
+
+
+def linking_areas(obj: str) -> list[str]:
+    """Areas whose harness links this object file -- the ones that can catch a mutant the owning area cannot see."""
+    global _LINKERS
+    if _LINKERS is None:
+        m: dict[str, list[str]] = {}
+        cache = os.path.join(BIN, "objcache")
+        names = os.listdir(cache) if os.path.isdir(cache) else []
+        for fn in names:
+            if not fn.endswith(".json"):
+                continue
+            area = fn[:-5]
+            try:
+                d = json.load(open(os.path.join(cache, fn), encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            for o in d.get("objs", []):
+                m.setdefault(os.path.normcase(o), []).append(area)
+        _LINKERS = m
+    return [a for a in _LINKERS.get(os.path.normcase(obj), []) if a]
+
+
+def rebuild_object(src: str) -> str:
+    """Compile the port source to its .o with the same flags bake uses."""
+    bake = _bake_module()
+    obj = src[:-2] + ".o"
+    r = subprocess.run(list(bake.CC) + ["-c", src] + bake.INCLUDES + ["-o", obj],
+                       cwd=REPO, capture_output=True, text=True)
+    return "" if r.returncode == 0 else (r.stderr.strip().splitlines() or ["obj build failed"])[-1][:110]
+
+
 def run_gate(area: str) -> tuple[str, str]:
     """Rebuild the area's harness and grade it. Returns (verdict, detail)."""
     # The exe and its key MUST go first. bake keys the build on a digest of the object files, and an inclusion-compiled
@@ -251,7 +284,26 @@ def recover_leftovers() -> int:
     return fixed
 
 
-def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0):
+def grade_only(area: str) -> tuple[str, str]:
+    """Run an already-built harness and grade it, without rebuilding."""
+    exe = os.path.join(BIN, area + ".exe")
+    fx = os.path.join(REPO, "tests", "fixtures", area + ".jsonl")
+    if not (os.path.isfile(exe) and os.path.isfile(fx)):
+        return "no build", "missing"
+    try:
+        run = subprocess.run([exe], input=open(fx, "rb").read(), capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return "killed", "harness hung"
+    if run.returncode != 0 or not run.stdout.strip():
+        return "killed", f"harness rc={run.returncode}"
+    g = subprocess.run([PY, "-B", os.path.join(TESTS, "oracle_" + area + ".py")], input=run.stdout,
+                       capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"),
+                       timeout=180)
+    return ("killed" if g.returncode != 0 else "survived"), (
+        (g.stdout + g.stderr).decode("utf-8", "replace").strip().split("\n")[-1][:110] if g.returncode else "")
+
+
+def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int = 0, cross: bool = False):
     path = port_source(area)
     if not path:
         return {"area": area, "skip": "no included port source (object-linked area)"}
@@ -295,6 +347,26 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
             if os.environ.get("MP_DEBUG"):
                 print(f"    [dbg] line {idx+1} col {col}: {mutant_line.strip()[:100]}", flush=True)
             verdict, detail = run_gate(area)
+            if verdict == "survived" and cross:
+                # The owning harness may not reach this code at all, and a SIBLING area that links the same object
+                # certainly cannot see the mutant until that object is rebuilt -- this is the difference between "the
+                # suite cannot catch it" and "the harness I picked cannot see it".
+                obj = path[:-2] + ".o"
+                saved = open(obj, "rb").read() if os.path.isfile(obj) else None
+                if rebuild_object(path):
+                    verdict, detail = "no build", "obj build failed"
+                else:
+                    for sib in linking_areas(obj):
+                        if sib == area:
+                            continue
+                        sh(f'cd /c/Users/eman5/slermes && {PY_SH} tests/bake_all_oracles.py --only {sib} --force')
+                        v2, d2 = grade_only(sib)
+                        if v2 == "killed":
+                            verdict, detail = "killed", f"by {sib}: {d2}"
+                            break
+                if saved is not None:
+                    with open(obj, "wb") as fh:
+                        fh.write(saved)
             results.append((kind, idx + 1, old, new, verdict, detail))
             print(f"  {kind} line {idx+1:5d}  {old[:28]!r} -> {new[:28]!r}  {verdict.upper()}"
                   f"{'  ' + detail if detail else ''}", flush=True)
@@ -315,6 +387,7 @@ def main() -> int:
     args = sys.argv[1:]
     max_mutants, seed, only_line = 10, 7, 0
     ops = {"ROR", "LCR", "NEG", "SDL"}
+    cross = "--cross" in args
     areas: list[str] = []
     for i, a in enumerate(args):
         if a == "--max" and i + 1 < len(args):
@@ -339,7 +412,7 @@ def main() -> int:
     survivors = []
     for area in areas:
         print(f"\n== {area}", flush=True)
-        res = mutate(area, max_mutants, ops, seed, only_line)
+        res = mutate(area, max_mutants, ops, seed, only_line, cross)
         if res.get("skip"):
             print(f"  skip: {res['skip']}")
             continue
