@@ -31,6 +31,7 @@ writing a mutant and restoring it would leave the tree broken.
 """
 from __future__ import annotations
 
+import json
 import os
 import random
 import re
@@ -205,7 +206,9 @@ def linking_areas(obj: str) -> list[str]:
     global _LINKERS
     if _LINKERS is None:
         m: dict[str, list[str]] = {}
-        cache = os.path.join(BIN, "objcache")
+        # bake writes this to BIN/_objcache -- the underscore matters. With the wrong name the map was empty, so
+        # --cross found no siblings and silently reported "survived" for mutants a link-mate would have caught.
+        cache = os.path.join(BIN, "_objcache")
         names = os.listdir(cache) if os.path.isdir(cache) else []
         for fn in names:
             if not fn.endswith(".json"):
@@ -373,11 +376,14 @@ def mutate(area: str, max_mutants: int, ops: set[str], seed: int, only_line: int
                 # certainly cannot see the mutant until that object is rebuilt -- this is the difference between "the
                 # suite cannot catch it" and "the harness I picked cannot see it".
                 obj = path[:-2] + ".o"
+                sibs = linking_areas(obj)
+                if not sibs:
+                    print("    [cross] no area links " + os.path.basename(obj), flush=True)
                 saved = open(obj, "rb").read() if os.path.isfile(obj) else None
                 if rebuild_object(path):
                     verdict, detail = "no build", "obj build failed"
                 else:
-                    for sib in linking_areas(obj):
+                    for sib in sibs:
                         if sib == area:
                             continue
                         sh(f'cd /c/Users/eman5/slermes && {PY_SH} tests/bake_all_oracles.py --only {sib} --force')
