@@ -1,8 +1,19 @@
 # Better than them — the standing claim, and what backs it
 
-**The standard: 1:1 parity with Hermes, or superior, and proven.** A feature that is "ported" but not equivalent is not
-better; it is a liability with a green checkmark next to it. This page exists so that every such claim has a command
-behind it.
+**The mission: Slermes is the product. Hermes is the legacy it replaces.**
+
+That ordering decides everything else on this page. We do not write Python, we do not maintain Python, and we do not ask
+Python to change so that parity is easier. Python's source is a **behavioural reference** we consult while porting -- the
+spec of what the old thing did -- and nothing more. When the C and the Python disagree, the question is never "which should
+we edit"; it is "which behaviour does the product need", and the answer ships in C11.
+
+So the standard is not "identical to Python". It is: **every behaviour the product needs is implemented in C11, correct,
+and proven.** Where Python's behaviour is the right one, we match it and say so. Where it is not, we do better and say that
+too. Both are recorded here with the measurement behind them.
+
+**The pipeline is part of the product.** 70 Python tools (14,274 lines) under `tests/watercup` still drive the measurement
+-- that is legacy in the toolchain, and it is being retired to C11 the same way the product is. `tools/pop_targets.c` is
+the first replacement (see below), and no new Python is written in this repo.
 
 Two rules for editing this page:
 
@@ -16,7 +27,7 @@ Two rules for editing this page:
 
 These are structural, not stylistic — they hold because the port does not carry an interpreter.
 
-| property | C11 build | Python reference |
+| property | C11 build (the product) | Python (the legacy reference) |
 | --- | --- | --- |
 | runtime dependency | single static binary (`slermes.exe`, 33 MB, whisper linked in) | Python + venv + ~200 packages |
 | startup | no interpreter boot, no import graph | interpreter + module imports |
@@ -67,6 +78,28 @@ exists but no longer defines that symbol. Eight of eight sampled rows were confi
 
 So the marker count cannot be used as a parity count. It is a to-do list with a third of its entries stale, and it is the
 reason this page reports gates (34% of functions) and mutants (82.9% killed) rather than marker totals.
+
+
+### Toolchain retirement: first C11 tool
+
+`tools/pop_targets.c` (72 KB binary) replaces `tests/watercup/audit_pop_targets.py` +
+`validate_pop_targets.py` for the PoP-marker audit: walks `src/` and `lib/`, parses every marker, scans the Python target
+for an anchored `def`/`class`/assignment.
+
+| | Python tool | C11 tool |
+| --- | --- | --- |
+| markers counted | 27,011 | 27,392 |
+| resolve to a live symbol | 22,647 (84.0%) | 22,839 (83.8%) |
+| missing target file | 1,131 | 1,143 |
+| missing symbol | 3,105 | 3,256 |
+| runtime | ~11 s | 14.7 s |
+
+**Not yet equivalent, and the Python tool stays until it is.** The C parser accepts 381 markers the Python regex rejects
+(different tolerance for trailing tokens), and 850 raw `/* PoP:` occurrences do not parse as markers under either. Until
+that delta is reconciled, deleting the Python tool would lose information rather than retire legacy.
+
+What the C11 version already buys: no interpreter, a single 72 KB binary, and no `ast` dependency for a check that only ever
+needed anchored text.
 
 ## Deliberate improvements over the reference
 
