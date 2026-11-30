@@ -145,20 +145,34 @@ def check(area, max_fields):
     # and judging the whole area by that first line declared 53 areas untestable for no good reason.
     # Prefer a case whose record HAS an answer field. turn_summary's first line is {"case","a","b","neg","in"} with no
     # `out` at all, and picking it made the whole area NO_ANSWER while later lines carry the real answer.
+    #
+    # Three passes, strongest evidence first. This used to be a single pass with `or has_key` in the acceptance test,
+    # which meant a record whose answer was an EMPTY container satisfied it immediately: cfgdiag's first line is
+    # {"func":"voice","out":[],...}, localroute's is {"out":{}}, runcsv's is {"out":[]} -- so 56 areas were reported
+    # NO_ANSWER while their later lines carried real answers. "Has an answer field" is not "has an answer".
     rec, idx = None, 0
-    for want_key in (True, False):
+    # Envelope keys are not answers: they name the case rather than report it.
+    _envelope = {"func", "case", "spec", "tag", "family", "id", "name"}
+    for stage in ("leaves", "fields", "key", "any"):
         for i, l in enumerate(lines):
             try:
                 cand = json.loads(l)
             except ValueError:
                 continue
-            has_key = any(k in cand for k in ("out", "ret", "ok", "trace", "rc"))
-            if want_key and not has_key:
-                continue
             probe = cand.get("out")
-            if not isinstance(probe, (dict, list)) or any(True for _ in leaves(probe)) or has_key:
-                rec, idx = cand, i
-                break
+            has_leaves = isinstance(probe, (dict, list)) and any(True for _ in leaves(probe))
+            has_key = any(k in cand for k in ("out", "ret", "ok", "trace", "rc"))
+            # Some harnesses answer in flat self-check keys with no container at all: turn_summary emits
+            # {"case":"elapsed","a":true,"b":true,"neg":true}, so it was NO_ANSWER despite grading 8/8 by hand.
+            has_field = any(k not in _envelope and not isinstance(v, (dict, list)) for k, v in cand.items())
+            if stage == "leaves" and not has_leaves:
+                continue
+            if stage == "fields" and not has_field:
+                continue
+            if stage == "key" and not has_key:
+                continue
+            rec, idx = cand, i
+            break
         if rec is not None:
             break
     if rec is None:
@@ -222,6 +236,15 @@ def check(area, max_fields):
     if not isinstance(_ins, dict):
         _ins = {}
     _dup = any(k in _ins and rec.get(k) == _ins.get(k) for k in ("out", "ret", "ok", "err"))
+    # A stronger form of the same problem: seed_orphan_areas.py builds `in` as "every key except out/ret/func/case/
+    # family", so an area whose answers are ordinary scalars gets them copied into `in` verbatim. turn_summary's fixture
+    # line is {"case":"elapsed","a":true,"b":true,"neg":true,"in":{"a":true,"b":true,"neg":true}} -- every answer key
+    # is also an input key, so the echo filter deletes the entire answer and the area reported NO_ANSWER while grading
+    # 8/8 by hand. When EVERY surviving scalar has an equal twin in `in`, `in` is a COPY of the record and the echo test
+    # carries no information at all.
+    _scalars = [k for k in rec if k not in _env and not isinstance(rec[k], (dict, list))]
+    if not _dup and _scalars and all(k in _ins and rec.get(k) == _ins.get(k) for k in _scalars):
+        _dup = True
     rec = {k: v for k, v in rec.items()
            if k not in _env and not (_dup is False and k in _ins and rec.get(k) == _ins.get(k))}
     if not rec:
@@ -239,11 +262,12 @@ def check(area, max_fields):
     elif "ret" in rec or "trace" in rec:
         container = {k: v for k, v in rec.items() if k not in ("func", "in", "case", "spec")}
         prefix = ()
-    elif _has_in and rec:
-        # No out/ret/ok/trace, but the record DOES carry an `in` block, so the remaining keys are the answer:
-        # image_token_cost emits {"in":{},"count":0,"cost100":0}. Without this branch its answer was never corrupted
-        # at all. Records with no `in` at all (auth_error_copy) stay NO_ANSWER -- there is nothing to separate the
-        # input from the answer, and guessing reports false weak oracles.
+    elif (_has_in or _ins) and rec:
+        # No out/ret/ok/trace, but the inputs ARE known -- either the record carries an `in` block, or the fixture does
+        # (turn_summary's harness emits {"case":"elapsed","a":true,"b":true,"neg":true} with NO `in` key, so the
+        # fixture is the only place the inputs exist). Requiring the record's own `in` rejected it as NO_ANSWER.
+        # Records with no `in` ANYWHERE (auth_error_copy) stay NO_ANSWER -- there is nothing to separate the input from
+        # the answer, and guessing reports false weak oracles.
         container, prefix = rec, ()
     else:
         return {"area": area, "status": "NO_ANSWER"}
