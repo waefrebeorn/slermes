@@ -4,7 +4,7 @@
  * Emits JSON lines consumed by tests/sta_oracle_output_cap.py, which
  * recomputes the SAME function from the LIVE agent/model_metadata.py.
  */
-#include "port_agent_model_metadata.c"
+#include "model_metadata.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

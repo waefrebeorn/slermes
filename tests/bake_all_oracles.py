@@ -51,6 +51,24 @@ BIN = os.path.join(REPO, ".testbin", "bake_all")
 INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "src/cli", "-I", "src/cron", "-I", "src/gateway", "-I", "src/hermes_cli", "-I", "src/tools", "-I", "lib/libjson", "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb", "-I", "lib/libplugin", "-I", "lib/libskillusage", "-I", "lib/libmcp", "-I", "lib/libuuid", "-I", "lib/libhive", "-I", "lib/hive", "-I", "lib/libcron", "-I", "lib/libcredentialfiles", "-I", "lib/libcsv", "-I", "lib/libcurses_widget", "-I", "lib/libdifflib", "-I", "lib/libdotenv", "-I", "lib/libglob", "-I", "lib/libhttp", "-I", "lib/libomap", "-I", "lib/libpath", "-I", "lib/libproc", "-I", "lib/libtemplate", "-I", "lib/libtextwrap", "-I", "lib/libtui", "-I", "lib/libyaml", "-I", "lib/whisper_cpp/include", "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre",
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
+# The list above was hand-assembled from build/*.mk and kept missing directories -- lib/libtooloutput among them. Any
+# harness that inclusion-compiles a source needing tool_output.h then died with "compilation terminated", which the
+# ledger reports as a DEVICE failure, not a port defect, so the area silently never measured. Append every directory
+# under include/, src/ and lib/ that actually contains a header; existing entries keep precedence because they come first.
+def _header_dirs():
+    out = []
+    for _root in ("include", "src", "lib"):
+        for _dp, _dn, _fn in os.walk(os.path.join(REPO, _root)):
+            _dn[:] = [d for d in _dn if d not in ("tests", "build", "node_modules", ".git", ".ccache")]
+            if any(f.endswith(".h") for f in _fn):
+                out.append(os.path.relpath(_dp, REPO).replace(os.sep, "/"))
+    return out
+
+
+for _d in _header_dirs():
+    if _d not in INCLUDES:
+        INCLUDES += ["-I", _d]
+
 # Engines and the port itself are never stubbed: a stub there deletes the behaviour being measured.
 PROTECTED_PREFIXES = ("regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_",
                       # NEVER stub crypto. Stubbing EVP_sha256 made every digest silently "" (a fingerprint and a

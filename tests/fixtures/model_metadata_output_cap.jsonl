@@ -1,0 +1,12 @@
+{"fn":"is_output_cap_error","msg":"Range of max_tokens should be [1, 65536]","out":1}
+{"fn":"is_output_cap_error","msg":"The requested output is too large: available_tokens is 100","out":0}
+{"fn":"is_output_cap_error","msg":"Prompt exceeds maximum context length in the output window","out":0}
+{"fn":"is_output_cap_error","msg":"Requested 4096 output tokens but model only supports 2048","out":0}
+{"fn":"is_output_cap_error","msg":"max_tokens should be <= 4096","out":1}
+{"fn":"is_output_cap_error","msg":"max_tokens must be less than or equal to 8192","out":1}
+{"fn":"is_output_cap_error","msg":"max_tokens must be a positive integer","out":1}
+{"fn":"is_output_cap_error","msg":"context length exceeded","out":0}
+{"fn":"is_output_cap_error","msg":"Your prompt is too long: max_tokens is fine but input is huge","out":0}
+{"fn":"is_output_cap_error","msg":"Prompt is too long and max_tokens should be <= 4096","out":0}
+{"fn":"is_output_cap_error","msg":"AVAILABLE TOKENS exhausted","out":0}
+{"fn":"is_output_cap_error","msg":"","out":0}
