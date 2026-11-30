@@ -1,0 +1,57 @@
+# Mutation testing — measured strength of the area gates
+
+Coverage says which lines run. This says whether the gate would NOTICE a line being wrong. `tests/watercup/mutate_port.py`
+injects a fault into the port source, rebuilds, and grades with the area's own oracle: **killed** is evidence, **survived**
+is a line the fixture runs and does not care about, **equivalent** is a fault no output comparison can see.
+
+Read every per-area score as a **lower bound**. It measures one inclusion-compiled harness against the mutated source; a
+sibling area that links the same object can catch what the owning harness cannot see, which is what `--cross` checks.
+
+## Measured scores
+
+| area | killed | survived | equivalent | note |
+|---|---|---|---|---|
+| gateway_windows_flow2 | 9 / 10 | 1 | — | survivor is `free(msg)`; escape chain driven to 7/7 by the cases below |
+| main_desktop_flow2 | 4 / 6 | 2 | 1 | see equivalences below |
+| ws_revive1 | 3 / 6 | — | 2 | `i < 5` -> `!=` equivalent; frees are leaks |
+| chat_completion_helpers_flow | — | — | — | per-area survivors mostly caught by `cch_flow` once the object is rebuilt |
+| eight-area survey (pre-fix) | 37 / 56 | 19 | 7 | 66.1%; measured with a `--cross` that never ran, so it understates |
+
+## Equivalences proven from the source, not argued
+
+- `i >= count` -> `==` (`tool_result_processing_flow:1480`) — `i` advances by one through the same values, so both arms
+  fire on the same iteration. The loop cannot skip past `count`.
+- `i < 5` -> `i != 5` (`ws_revive1:2110`) — literal bound, +1 step, identical iteration. The tool now classifies this shape
+  itself; `<` -> `<=` on the same loop takes an extra iteration and stays a real mutant.
+- `pi < nparts` -> `<=` (`chat_completion_helpers_flow:588`) — the extra iteration reads `json_get(parts, pi) == NULL` and
+  the next line is `if (!s) continue;`. The bounds check is absorbed by a null check three tokens away.
+- `v->i >= v->n` -> `>` (`main_desktop_flow2:837`) — a value starting at end of input is rejected by both arms with the
+  same `Expecting value: line 1 column X` message.
+
+## Cases added because a mutant was real
+
+- **`cron_delivery_preds`** — harness read the top level while bake writes `"in"`, so 19 rows made 2 distinctions. Fixed;
+  the body now records six distinct seed answers and thirteen configs.
+- **`gateway_windows_flow2`** — the JSON escape chain had seven `||` arms and no case reached any. Ten cases putting each
+  escape inside the marker (`\" \\ \/ \b \f \n \r \t \u00e9`) took the chain to 7/7 killed.
+- **`main_desktop_flow2`** — the same shape via the install stamp: nine cases with the escape in a non-deciding field
+  (`{"updateMechanism": "self", "note": "<escape>"}`), four `||` mutants at line 800 and three at 801 all killed.
+- **`codex_event_content` / `cache_point_allowed`** — harnesses passed the port a wrapper instead of the record; twelve and
+  eight cases respectively answered a constant before the fix.
+
+## Open items, with the reason each is hard
+
+- `main_desktop_flow2:837` — equivalent, no case will kill it (see above).
+- `ws_revive1:2110` `<` -> `<=` — reads one element past a fixed array; only a sanitizer could distinguish it.
+- `chat_completion_helpers_flow` per-area survivors — caught by `cch_flow` after an object rebuild; the per-area score
+  stays low by construction.
+- 44 areas whose harness never names a function its PoP comments claim: `audit_untested_functions.py` is a worklist, and
+  dispatcher-style ports (`kpa2_run(io, func, in)`) are reachable through one entry the tool must walk to.
+
+## Operational rules this work produced
+
+1. A restored `.c` is not a restored build: rebuild the OBJECT, and check `mtime(obj) < mtime(src)`.
+2. A killed harness can hold its exe and make every relink fail with no undefined symbol. Kill by PID.
+3. Check that a mutant IS the mutant — print the mutated line. `NEG` once spliced `if(!(err)) if (err) {`.
+4. `line.replace(old, new, 1)` hits the first occurrence: splice at the match column or `e->state > 0` mutates `->`.
+5. Rebuilding a `.o` invalidates the recorded key of every area that links it: re-record them.
