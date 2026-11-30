@@ -558,3 +558,22 @@ definitions they mirror is the way to avoid it.
 `hermes_cli/backup.py:73` moved the subcommands under `/backup`; the port kept the pre-move spelling. This is the worst
 kind of text drift: the hint is *advice to a user*, and following the port's version would have run commands the CLI no
 longer accepts. Fixed in `src/cli/backup_flow2.c`.
+
+## F22: the pending-round walk-back only understood /steer
+
+`context_compressor_flow4` 1 -> **0 of 82**, sweep MATCH.
+
+`agent/context_compressor.py:1285`:
+
+    while end and messages[end - 1].get("role") not in ("assistant", "tool"):
+        end -= 1
+
+It walks back over **every** row that is not the model's answer -- a `/steer`, a background-process notice delivered as a
+user row, a prompt queued behind the turn. The port walked back only over rows whose `display_kind` was the steer marker:
+
+    C   [3, 3]   (empty round: the trailing user row stopped the walk immediately)
+    PY  [0, 2]   (the tool round is pending; two rows)
+
+So after a background notice or a queued prompt, the port reported "no pending tool round" and the caller compressed a round
+the model still had to answer. The fix replaces the marker test with the role test -- the docstring lists three kinds of
+interleaved row and the port only knew one of them.

@@ -462,10 +462,16 @@ static json_t *cc4_pending_tool_round(cc4_io_t *io, const json_t *in, json_t *st
     (void)io; (void)st;
     const json_t *msgs = cc4_get(in, "messages");
     long long end = cc4_is_arr(msgs) ? (long long)msgs->c.count : 0;
+    /* agent/context_compressor.py:1285 -- walk back over every row that is not the model's answer:
+     *     while end and messages[end-1].get("role") not in ("assistant", "tool"): end -= 1
+     * The port only walked back over display_kind == STEER rows, so a /steer was skipped but a
+     * background-process notice or a queued prompt (also user rows) stopped the walk and the round
+     * was reported as pending when it was not (F22). */
     while (end > 0) {
         const json_t *m = msgs->c.items[end - 1];
-        const char *dk = cc4_is_obj(m) ? cc4_str(cc4_get(m, "display_kind")) : NULL;
-        if (dk && strcmp(dk, CC4_STEER) == 0) end--;
+        const char *role = cc4_is_obj(m) ? cc4_str(cc4_get(m, "role")) : NULL;
+        int answered = role && (strcmp(role, "assistant") == 0 || strcmp(role, "tool") == 0);
+        if (!answered) end--;
         else break;
     }
     long long start = end;
