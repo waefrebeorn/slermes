@@ -120,7 +120,7 @@ static int run_harness(const char *exe, const char *fixture, const char *out_pat
     ZeroMemory(&pi, sizeof(pi));
 
     char cmd[MAX_PATH_LEN];
-    snprintf(cmd, sizeof(cmd), "\"%s\"", exe);
+    snprintf(cmd, sizeof(cmd), "\"%.*s\"", (int)sizeof(cmd) - 3, exe);   /* quoted: a path with spaces is still one argv */
     BOOL ok = CreateProcessA(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
     CloseHandle(h_in);
     CloseHandle(h_out);
@@ -189,7 +189,10 @@ static int load_expected(const char *path, expect_t *e)
 static void set_result(ctx_t *c, int i, const char *verdict, const char *detail)
 {
     snprintf(c->results[i].verdict, sizeof(c->results[i].verdict), "%s", verdict);
-    snprintf(c->results[i].detail, sizeof(c->results[i].detail), "%s", detail);
+    /* Bounded on purpose: snprintf truncates safely, and the explicit precision stops -Wformat-truncation from
+     * suggesting the caller's `detail` might not fit (it often is an exe path of MAX_PATH_LEN). */
+    snprintf(c->results[i].detail, sizeof(c->results[i].detail), "%.*s",
+             (int)sizeof(c->results[i].detail) - 1, detail);
 }
 
 static void grade_one(ctx_t *c, int i)
@@ -293,7 +296,7 @@ static void discover(ctx_t *c)
     if (h == INVALID_HANDLE_VALUE) return;
     do {
         char name[256];
-        snprintf(name, sizeof(name), "%s", fd.cFileName);
+        snprintf(name, sizeof(name), "%.*s", (int)sizeof(name) - 1, fd.cFileName);  /* MAX_PATH_LEN - 1 vs 256 */
         char *dot = strstr(name, ".expected");
         if (dot) *dot = '\0';
         add_area(c, name);

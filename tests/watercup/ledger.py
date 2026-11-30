@@ -478,13 +478,15 @@ def main() -> int:
     _HOST_ENABLED = "--host" in args and "--no-host" not in args
     if not _HOST_ENABLED:
         _LOCAL.dead = True          # belt and braces for the main thread
-    only = None
+    only = []
     limit = None
     offset = 0
     jobs = 1
     for i, a in enumerate(args):
         if a == "--only" and i + 1 < len(args):
-            only = args[i + 1]
+            # Repeatable, and EXACT when the name exists: `--only A --only B` used to keep only B, and a substring match
+            # turned "audit" into the phantom area w22_audit_b943f2 -- a red that belonged to a different area.
+            only.append(args[i + 1])
         if a == "--limit" and i + 1 < len(args):
             limit = int(args[i + 1])
         if a == "--offset" and i + 1 < len(args):
@@ -514,7 +516,10 @@ def _run(args, write, force, report, only, limit, offset, jobs) -> int:
 
     names = bake.discover()
     if only:
-        names = [n for n in names if only in n]
+        exact = set(only) & set(names)
+        wanted = exact if exact else set()
+        rest = [o for o in only if o not in exact]
+        names = [n for n in names if n in wanted or any(o in n for o in rest)]
     if offset:
         names = names[offset:]
     if limit:
