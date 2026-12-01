@@ -96,10 +96,15 @@ def main() -> int:
         elif fn == "parse":
             want = epoch(inp)
             have = c.get("epoch")
-            if abs(float(have) - want) > 1e-3:
+            # The protocol encodes "no timestamp" as -1, so -1 is an ANSWER, not a missing one. A case the harness
+            # skipped entirely (no "epoch" key) is also read as -1 rather than crashing on float(None) -- the crash
+            # used to kill the whole area and read exactly like a dead oracle.
+            have_v = -1.0 if have is None else float(have)
+            want_v = -1.0 if want is None else float(want)
+            if abs(have_v - want_v) > 1e-3:
                 mism += 1
                 print(f"MISMATCH parse {c.get('case')} in={inp!r} "
-                      f"C={float(have):.17g} PY={want:.17g}")
+                      f"C={have_v:.17g} PY={want_v:.17g}")
         else:
             mism += 1
             print(f"PYERR unknown func {fn!r}")
