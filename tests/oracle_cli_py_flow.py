@@ -420,7 +420,11 @@ def install_module_stubs():
     GPC.CatalogUnavailable = type("CatalogUnavailable", (Exception,), {})
     CUSTOM_EXC["CatalogUnavailable"] = GPC.CatalogUnavailable
     GPC.skills = mk("gateway_plugin_commands.skills", lambda a, k: {"cli": CLI_MARK})
-    GPC.lookup = mk("gateway_plugin_commands.lookup", lambda a, k: {"cli": CLI_MARK, "name": a[1]})
+    # resolve(cli, name) is the reference's name (hermes_cli/gateway_plugin_commands.py:242); the port called the seam
+    # "lookup", a function the module does not have. Renamed on both sides so a seam carries the name of what it stands
+    # in for -- the previous label made an ImportError/"no such attribute" look like a port defect.
+    GPC.resolve = mk("gateway_plugin_commands.resolve", lambda a, k: {"cli": CLI_MARK, "name": a[1]})
+    GPC.lookup = GPC.resolve
     GPC.run = mk("gateway_plugin_commands.run",
                  lambda a, k: {"cli": CLI_MARK, "command": a[1], "args": a[2]}, gone_build)
     GPC.run_skill = mk("gateway_plugin_commands.run_skill",
@@ -451,6 +455,41 @@ def install_module_stubs():
     hcli.plugin_choices = choices
 
     commands = types.ModuleType("hermes_cli.commands")
+
+    # registered_command_key / normalize_command_name come from the QUARRY by AST. The stub used to answer only
+    # COMMANDS and raise AttributeError for everything else, so `from hermes_cli.commands import
+    # registered_command_key` (cli.py:1217, inside _process_unregistered_slash) raised ImportError against a module
+    # with "(unknown location)" and 19 cases were graded as port defects. Extracting the real functions keeps the
+    # exact-first / hyphen-collision rule identical to the reference instead of hand-copying it.
+    _cmds_src = str(QUARRY / "hermes_cli" / "commands.py")
+    try:
+        _cmds_text = open(_cmds_src, encoding="utf-8").read()
+        _cmds_tree = ast.parse(_cmds_text)
+        import typing as _typing
+        _cmds_ns = {"__name__": "hermes_cli.commands", "__file__": _cmds_src,
+                    "Iterable": _typing.Iterable, "Optional": _typing.Optional, "Any": _typing.Any}
+        for _node in _cmds_tree.body:
+            if isinstance(_node, ast.FunctionDef) and _node.name in ("normalize_command_name",
+                                                                     "registered_command_key"):
+                exec(compile(ast.Module(body=[_node], type_ignores=[]), _cmds_src, "exec"), _cmds_ns)
+        for _k in ("normalize_command_name", "registered_command_key"):
+            if _k in _cmds_ns:
+                setattr(commands, _k, _cmds_ns[_k])
+    except OSError as _exc:
+        print("ORACLE cli_py_flow: could not extract from %s: %s" % (_cmds_src, _exc), file=sys.stderr)
+
+    # resolve_command: _expand_slash_prefix calls it first and branches on `registered.gateway_only`
+    # (cli.py:1361-1367). Only COMMANDS was served, so the import died before the port was reached.
+    def _resolve_command(name):
+        # Strict like every other seam: the fixture scripts it (null = "no such command", which is the reference's
+        # answer for a name it does not register, and the common path). A case that wants the gateway_only branch
+        # scripts a dict instead and it is projected as an object with that attribute.
+        raw = seam("resolve_command", {"name": name})
+        if isinstance(raw, dict):
+            return types.SimpleNamespace(**raw)
+        return raw
+
+    commands.resolve_command = _resolve_command
 
     def commands_getattr(name):
         if name == "COMMANDS":
@@ -582,6 +621,26 @@ def mk_self(ns, inp):
     slf = types.SimpleNamespace(**fields)
     for nm in METHOD_TARGETS:
         setattr(slf, nm, types.MethodType(ns[nm], slf))
+    # _quick_command is a MIXIN method, not a cli.py target: hermes_cli/cli_info_mixin.py:522
+    #     quick = self.config.get("quick_commands", {}) or {}
+    #     key = registered_command_key(quick, name)
+    #     return None if key is None else (key, quick[key])
+    # The double had no such attribute, so _process_unregistered_slash died with
+    # "'types.SimpleNamespace' object has no attribute '_quick_command'" before the port was reached.
+    # It is pure over self.config, so it is modelled here rather than seamed. NOTE: the port's version
+    # (src/cli/cli_py_flow.c, `if bare in quick_commands`) is an EXACT-NAME lookup and misses the
+    # exact-first / case-insensitive / `_`-vs-`-` rule that registered_command_key applies.
+    def _quick_command(name):
+        # Exactly the reference's expression, null-UNSAFE on purpose: `self.config.get("quick_commands", {}) or {}`
+        # raises AttributeError when config is None, and the port reproduces that
+        # (src/cli/cli_py_flow.c: `cpy_attr_raise(cpy_type_name(config), "get")`). An `or {}` guard here made the
+        # oracle more forgiving than the code it stands in for and hid the branch.
+        quick = ((fields["config"] if "config" in fields else None).get("quick_commands", {}) or {})
+        fn = getattr(sys.modules.get("hermes_cli.commands"), "registered_command_key", None)
+        key = fn(quick, name) if fn else (name if name in quick else None)
+        return None if key is None else (key, quick[key])
+
+    slf._quick_command = _quick_command
     slf.process_command = mk("process_command",
                              lambda a, k: {"command": a[0], "redispatch": k.get("redispatch")})
     slf._console_print = mk("console_print", lambda a, k: {"text": a[0] if a else ""})

@@ -1039,3 +1039,30 @@ the divergence was one missing call inside a *different* function, two frames up
   (`:166/722/1278/1399`). Stubbing `agent.completion_notices` alone still fails -- `rendering` must be a registered
   submodule too. Only the three functions this area seams are bound; `process_completion_display_text` belongs to a
   function the area does not port and binding it raised `KeyError` because no recorder exists.
+
+
+## F41 — seam names must be the reference's names (`cli_py_flow`, 19 -> 0 of 191)
+
+Four defects, three of them in the instrument:
+
+1. `hermes_cli.commands` was stubbed to answer only `COMMANDS` and raise `AttributeError` otherwise, so
+   `from hermes_cli.commands import registered_command_key` (`cli.py:1217`) died as an ImportError against a module with
+   **"(unknown location)"** -- the marker of a stub, not a real module. `registered_command_key` and
+   `normalize_command_name` are now extracted from the quarry by AST, so the exact-first / case-insensitive / `_`-vs-`-`
+   rule is the reference's own instead of a hand-copy.
+2. `_quick_command` is a **mixin** method (`hermes_cli/cli_info_mixin.py:522`), not a `cli.py` target, so the oracle's CLI
+   double had no such attribute. It is pure over `self.config` and is now modelled exactly -- including being
+   **null-unsafe on purpose**: the reference is `self.config.get("quick_commands", {}) or {}`, and an `or {}` guard in
+   the oracle made it more forgiving than the code it stands in for, hiding the branch the port raises on.
+3. The port called the seam `gateway_plugin_commands.lookup`; the module has no `lookup` -- the function is
+   `resolve(cli, name)` (`gateway_plugin_commands.py:242`). A wrong seam name is not cosmetic: it makes an
+   `AttributeError`/"no such attribute" look like a port defect and sends the next reader after the wrong function.
+   Renamed on both sides (89 fixture rows).
+4. The port never called `resolve_command` at all in `_expand_slash_prefix`, so it skipped the whole
+   `registered.gateway_only` branch (`cli.py:1361-1367`) -- a real command that this CLI does not run was expanded as a
+   prefix guess instead of being answered as messaging-only. Ported, with `messaging_only_line` + `cprint`.
+
+Fixture correction: one case scripted `{"plugin": 1}` as resolve's answer. `resolve` returns the NAME (str) or `""`/None,
+never a dict, and the reference's `f"/{plugin}"` turned it into `"/{'plugin': 1}"`. It only looked right because the port
+ignores the returned value and reuses the typed base command -- a divergence worth closing with a case where the resolved
+spelling differs from the typed one (e.g. `report_now` vs `report-now`).

@@ -1877,7 +1877,7 @@ json_t *cpy_process_unregistered_slash(cpy_io_t *io, json_t *st,
         json_t *la = json_object();
         json_set(la, "cli", cpy_cli_marker());
         json_set(la, "name", json_string(bare));
-        json_t *plugin = cpy_call(io, "gateway_plugin_commands.lookup", la);
+        json_t *plugin = cpy_call(io, "gateway_plugin_commands.resolve", la);
         if (cpy_is_raise(plugin)) {
             if (!strcmp(cpy_raise_kind(plugin), "CatalogUnavailable")) {
                 json_free(plugin);
@@ -1987,6 +1987,34 @@ json_t *cpy_expand_slash_prefix(cpy_io_t *io, json_t *st, const json_t *cmd_orig
     if (!typed_base) {
         json_free(cmds);
         return cpy_mk_raise("IndexError", "list index out of range");
+    }
+    /* registered = resolve_command(typed_base)
+     *     if registered is not None and registered.gateway_only:  # a real command, just not one this CLI runs
+     *         _cprint(f"{_ACCENT}{messaging_only_line(...)}{_RST}"); return True      (cli.py:1361-1367)
+     * The port never called resolve_command, so a gateway-only command was expanded as a prefix guess here instead of
+     * being answered as "messaging only" -- a behaviour difference on the branch the CLI's tab-completion agrees with. */
+    {
+        json_t *rca = json_object();
+        json_set(rca, "name", json_string(typed_base));
+        json_t *registered = cpy_call(io, "resolve_command", rca);
+        if (cpy_is_raise(registered)) { json_free(cmds); return registered; }
+        if (registered && registered->type != JSON_NULL && cpy_truthy(json_obj_get(registered, "gateway_only"))) {
+            const char *bare = typed_base;
+            while (*bare == '/') bare++;
+            json_t *mla = json_object();
+            json_set(mla, "name", json_string(bare));
+            json_t *ml = cpy_call(io, "messaging_only_line", mla);
+            json_free(registered);
+            if (cpy_is_raise(ml)) { json_free(cmds); return ml; }
+            const char *mltext = cpy_sval(ml);
+            json_t *pr = cpy_print_text(io, "cprint", mltext);
+            json_free(ml);
+            if (cpy_is_raise(pr)) { json_free(cmds); return pr; }
+            json_free(pr);
+            json_free(cmds);
+            return json_bool(true);
+        }
+        json_free(registered);
     }
     /* all_known = set(COMMANDS) | set(skill_commands) | set(skill_bundles).
      * Live set iteration is hash-randomized, but every observable (sorted
