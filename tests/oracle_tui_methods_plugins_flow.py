@@ -435,6 +435,15 @@ MODULE_ATTRS = {
     },
     "tools.mcp_tool_config": {
         "_interpolate_env_vars": "mcp_tool_config._interpolate_env_vars"},
+    # The MCP helpers became a package: the live module asks for tools.mcp.config / .scope /
+    # .common / .liveness. Only the flat names were mapped, so the reference's own call resolved
+    # to an empty namespace and _server_identity raised AttributeError (F31).
+    "tools.mcp.config": {
+        "_interpolate_env_vars": "mcp_tool_config._interpolate_env_vars"},
+    "tools.mcp.scope": {"_resolve_server_key": "mcp_tool_scope._resolve_server_key"},
+    "tools.mcp.common": {"_core": "mcp_tool_scope._core"},
+    "tools.mcp.liveness": {
+        "status": "mcp_liveness.status", "describe": "mcp_liveness.describe"},
     "hermes_cli.config": {"load_config": "config.load_config"},
     "hermes_cli.plugins_cmd": {
         "_get_enabled_set": "plugins_cmd._get_enabled_set",

@@ -864,9 +864,12 @@ static json_t *tmp_server_identity(tmp_ctx_t *ctx, const json_t *args) {
     const json_t *cfg_in = json_obj_get(args, "cfg");
     json_t *empty = json_object();
     const json_t *inter = (cfg_in && cfg_in->type == JSON_OBJECT) ? cfg_in : empty;
-    json_t *m = tmp_tools_mod_seam(ctx, "tools.mcp_tool_config");
+    /* methods_tools_plugin_servers.py:66 asks for "tools.mcp.config": the MCP helpers became a
+       package, so the flat tools.mcp_tool_config name resolves to nothing on a real install --
+       the port would silently ask the loader for a module that no longer exists. */
+    json_t *m = tmp_tools_mod_seam(ctx, "tools.mcp.config");
     if (tmp_is_raise(m)) { json_free(empty); return m; }
-    json_t *bad = tmp_mod_check(m, "tools.mcp_tool_config", "_interpolate_env_vars");
+    json_t *bad = tmp_mod_check(m, "tools.mcp.config", "_interpolate_env_vars");
     json_free(m);
     if (bad) { json_free(empty); return bad; }
     json_t *a = tmp_args0();
@@ -1129,6 +1132,18 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
                     tmp_aset(ia, "platform", platform);
                     json_set(ia, "session_id", session_id);
                     session_id = NULL;   /* adopted */
+                    /* methods_tools_plugin_commands.py:31 also passes
+                       session_agent = session.get("agent") if session else None. The handler needs it
+                       for a SIDE_QUESTION_TOKEN lease (plugin_command_dispatch.py:38): without it the
+                       token is None and a plugin command that asks a side question silently gets no
+                       lease at all. */
+                    {
+                        const json_t *sagent = tmp_truthy(session)
+                            ? json_obj_get(session, "agent") : NULL;
+                        json_set(ia, "session_agent",
+                                 (sagent && sagent->type != JSON_NULL)
+                                     ? json_copy(sagent) : json_null());
+                    }
                     json_t *inv = tmp_call(ctx, "plugin_command_dispatch.invoke_plugin_command", ia);
                     if (tmp_is_raise(inv)) {
                         result = inv;
