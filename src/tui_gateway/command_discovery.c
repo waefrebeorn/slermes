@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define W18_DETAILS_CMD "/verbose details"
+#define W18_DETAILS_CMD_LEN 16
 static const char *const DETAILS_SECTIONS[] = {"thinking", "tools", "subagents", "activity"};
 static const char *const DETAILS_MODES[] = {"hidden", "collapsed", "expanded"};
 #define N_SECTIONS 4
@@ -136,7 +138,11 @@ json_t *w18_commanddis_8a156e_details_completions(const char *text) {
 
     low = lower_dup(s);
     if (!low) return json_null();
-    if (strncmp(low, "/details", 8) != 0) { free(low); return json_null(); }
+    /* `_details_completions(text, command="/verbose details")` (tui_gateway/command_discovery.py:89, and its only
+       caller passes "/verbose details" literally at :320). The port matched the bare "/details", so the real command
+       ("/verbose details") returned None -- no completions at all -- while a command the reference does not complete for
+       ("/details") offered the whole table. */
+    if (strncmp(low, W18_DETAILS_CMD, W18_DETAILS_CMD_LEN) != 0) { free(low); return json_null(); }
 
     stripped = strip_dup(s);
     if (stripped && *stripped) {
@@ -147,7 +153,8 @@ json_t *w18_commanddis_8a156e_details_completions(const char *text) {
         memcpy(fst, stripped, flen);
         fst[flen] = '\0';
         fstlow = lower_dup(fst);
-        if (fstlow && (strlen(fstlow) > 8 || strncmp("/details", fstlow, strlen(fstlow)) != 0)) {
+        if (fstlow && (strlen(fstlow) > W18_DETAILS_CMD_LEN ||
+                       strncmp(W18_DETAILS_CMD, fstlow, strlen(fstlow)) != 0)) {
             free(fstlow); free(fst); free(stripped); free(low);
             return json_null();
         }
@@ -156,7 +163,7 @@ json_t *w18_commanddis_8a156e_details_completions(const char *text) {
 
     slen = strlen(s);
     trailing = (slen > 0 && s[slen - 1] == ' ');
-    body = dupstr(s + 8);
+    body = dupstr(s + W18_DETAILS_CMD_LEN);
     if (!body) return json_null();
     if (body[0] == ' ') memmove(body, body + 1, strlen(body)); /* removeprefix(" ") */
     nparts = split_ws(body, &parts);

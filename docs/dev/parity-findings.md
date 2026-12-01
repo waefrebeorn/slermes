@@ -1797,3 +1797,35 @@ Two harness faults surfaced with it:
 `tests/watercup/record_expected.py --only X` is a **substring** match: recording `chat_completion_helpers_flow` also
 recorded `_flow2` and `_flow3`, and a red sibling turned the run into `RECORDED_RED` while the area meant was green (the
 reverse of the danger: it hides which area is red). `--exact` was added; use it.
+
+
+## F75 — `/details` is not a command: the completion table answered the wrong prefix (CLOSED, 9 -> 0 of 19)
+
+`_details_completions(text, command="/verbose details")` (tui_gateway/command_discovery.py:89; the one caller passes
+`"/verbose details"` literally at :320). The port matched the bare `"/details"` and sliced `s + 8`, so:
+
+- the real command `"/verbose details"` returned **None** -- no completions at all, the feature was invisible;
+- `"/details"`, which the reference does not complete for, offered the entire mode/section table.
+
+Prefix, length and slice now come from one `W18_DETAILS_CMD`/`_LEN` pair. The fixture's ten `details_*` cases were
+*written against the wrong prefix* (`"/details"`), which is why the oracle reported them as `py=None c=[...]`: the
+expectation and the port agreed with each other and disagreed with the reference. Inputs corrected to
+`"/verbose details"` and the tables verified identical under the right prefix.
+
+## F76 — The Discord voice-input cases could not even import their subject (CLOSED, 10 -> 0 of 107)
+
+`_process_voice_input` imports `from speech.voice_mode_transcript import is_whisper_hallucination` and
+`from speech.transcription.transcriber import transcribe_audio` (discord/adapter.py:3798-3805). The oracle stubbed the
+legacy `tools.voice_mode_transcript` / `tools.transcription_tools` only -- which are the MOVE SHIMS for those packages --
+so every voice case answered `ModuleNotFoundError('speech')` and the port's `RuntimeError` looked like a port bug. Same
+class as F68/F73: a shim's globals are not the owner's.
+
+## OPEN — `restore_primary_runtime` is two lines and returns true
+
+`src/agent/agent_runtime_helpers.c:113-125` clears `fallback_model`, `fallback_providers` and `max_retries` and returns
+`true`. The reference (agent/agent_runtime_helpers.py:942+) first refuses to restore while the primary is still inside
+its rate-limit cooldown (`getattr(agent, "_rate_limited_until", 0) > hermes_time.deadline_clock()`, :976), then resolves
+the primary pool entry and only then clears the fallback fields. The port clears them **unconditionally**, i.e. a
+rate-limited primary is reinstated on the very next turn -- the opposite of what the cooldown is for. No oracle covers
+this function (`tests/.parity_baseline.json` lists it, nothing measures it), so it stays unmeasured until a harness exists;
+recorded here rather than counted as a gain.

@@ -646,6 +646,13 @@ def seed(st):
     tm.__path__ = []
     _mod("tools.voice_mode_transcript", is_whisper_hallucination=st["is_whisper_hallucination"])
     _mod("tools.transcription_tools", transcribe_audio=_func_marker_fn("transcribe_audio", st))
+    # `_process_voice_input` imports from speech.transcription.transcriber and speech.voice_mode_transcript
+    # (adapter.py:3798-3805). tools/* are the legacy MOVE SHIMS for those packages: without the owning names every
+    # voice-input case answered ModuleNotFoundError('speech') -- an oracle that cannot build its subject.
+    _mod("speech")
+    _mod("speech.voice_mode_transcript", is_whisper_hallucination=st["is_whisper_hallucination"])
+    _mod("speech.transcription")
+    _mod("speech.transcription.transcriber", transcribe_audio=_func_marker_fn("transcribe_audio", st))
     _mod("tools.approval", observe_gateway_settle=st["observe_gateway_settle"])
     # nacl / davey / discord.opus imported inside the packet pipeline
     nm = _mod("nacl")
