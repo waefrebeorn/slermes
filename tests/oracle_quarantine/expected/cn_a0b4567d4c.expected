@@ -1,0 +1,9 @@
+sig=145284:134405597826568279
+oracle=2009:134399268718450810
+fixture=90:134405597826848281
+sandbox=0
+volatile=0
+rc=0
+graded=red
+--stdout--
+{"func":"constants","out":{"DEFAULT_GRAPH_BASE_URL":"https://graph.microsoft.com/v1.0"}}

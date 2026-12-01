@@ -1,0 +1,9 @@
+sig=145307:134405597611828204
+oracle=2034:134399268718380133
+fixture=53:134405597612129984
+sandbox=0
+volatile=0
+rc=0
+graded=red
+--stdout--
+{"func":"constants","out":{"_BUTTON_LABEL_MAX":40}}

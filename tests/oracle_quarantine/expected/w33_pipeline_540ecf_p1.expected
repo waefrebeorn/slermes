@@ -1,0 +1,47 @@
+sig=212006:134405600628479386
+oracle=6161:134399933478005048
+fixture=7194:134405600628787781
+sandbox=0
+volatile=0
+rc=0
+graded=red
+--stdout--
+{"func":"config","out":{"transcript_preferred":true,"transcript_required":false,"transcription_fallback":true,"ffmpeg_extract_audio":true,"stt_model":null,"transcript_min_chars":80,"tmp_dir":null,"notion":null,"linear":null,"teams_delivery":null},"case":"config-defaults","payload":{}}
+{"func":"config","out":{"transcript_preferred":false,"transcript_required":true,"transcription_fallback":false,"ffmpeg_extract_audio":true,"stt_model":"base","transcript_min_chars":120,"tmp_dir":"teams-tmp","notion":{"database_id":"db-1"},"linear":{"team_id":"tm-1"},"teams_delivery":{"channel_id":"c-1"}},"case":"config-full","payload":{"transcript_preferred":false,"transcript_required":"yes","transcription_fallback":0,"ffmpeg_extract_audio":true,"stt_model":"base","transcript_min_chars":"120","tmpDir":"teams-tmp","teamsDelivery":{"channel_id":"c-1"},"notion":{"database_id":"db-1"},"linear":{"team_id":"tm-1"}}}
+{"func":"config","out":{"transcript_preferred":false,"transcript_required":false,"transcription_fallback":true,"ffmpeg_extract_audio":true,"stt_model":"small","transcript_min_chars":0,"tmp_dir":null,"notion":{},"linear":null,"teams_delivery":null},"case":"config-alias-null","payload":{"transcript_preferred":null,"stt_model":"","sttModel":"small","transcript_min_chars":0,"tmp_dir":"","notion":{}}}
+{"func":"organizer_user_id","out":"u-1","case":"org-user","payload":{"meetingOrganizer":{"user":{"id":"u-1"}}}}
+{"func":"organizer_user_id","out":"u-2","case":"org-identity","payload":{"organizer":{"identity":{"user":{"id":"  u-2  "}}}}}
+{"func":"organizer_user_id","out":"u-3","case":"org-flat-fallback","payload":{"organizer":{"user":{}},"organizerUserId":"u-3"}}
+{"func":"organizer_user_id","out":null,"case":"org-none","payload":{}}
+{"func":"organizer_user_id","out":null,"case":"org-blank","payload":{"organizerUserId":"   "}}
+{"func":"parse_resource","out":{"organizer_user_id":"org-1","meeting_id":"meet-1","transcript_id":"t-1","recording_id":null},"case":"pr-slash","resource":"/users/org-1/onlineMeetings/meet-1/transcripts/t-1"}
+{"func":"parse_resource","out":{"organizer_user_id":"org 2","meeting_id":"m-2","transcript_id":null,"recording_id":"r-2"},"case":"pr-quoted","resource":"/users('org%202')/onlineMeetings('m-2')/recordings('r-2')"}
+{"func":"parse_resource","out":{"organizer_user_id":null,"meeting_id":"m-3","transcript_id":null,"recording_id":null},"case":"pr-comm","resource":"/communications/onlineMeetings/m-3"}
+{"func":"parse_resource","out":{"organizer_user_id":"u-1","meeting_id":null,"transcript_id":null,"recording_id":null},"case":"pr-sentinel","resource":"/users/u-1/onlineMeetings/getAllTranscripts"}
+{"func":"parse_resource","out":{"organizer_user_id":null,"meeting_id":null,"transcript_id":null,"recording_id":null},"case":"pr-garbage","resource":" /beta/me/onlineMeetings "}
+{"func":"parse_resource","out":{"organizer_user_id":null,"meeting_id":null,"transcript_id":null,"recording_id":null},"case":"pr-empty","resource":""}
+{"func":"transcript_like","out":true,"case":"tl-literal","value":"abc-transcript-1","odata_type":""}
+{"func":"transcript_like","out":true,"case":"tl-odata","value":"opaque-id","odata_type":"#microsoft.graph.callTranscript"}
+{"func":"transcript_like","out":true,"case":"tl-base64","value":"eHgtVHJhbnNjcmlwdFYyLWJsb2IteXk=","odata_type":""}
+{"func":"transcript_like","out":false,"case":"tl-plain","value":"AAMkAGI2TAAAAAAA","odata_type":""}
+{"func":"is_artifact","out":true,"case":"ia-odata","notification":{"resourceData":{"id":"abc","@odata.type":"#microsoft.graph.callTranscript"}},"resource_data":{"id":"abc","@odata.type":"#microsoft.graph.callTranscript"}}
+{"func":"is_artifact","out":true,"case":"ia-resource","notification":{"resource":"/users/u/onlineMeetings/m/transcripts","resourceData":{"id":"xyz"}},"resource_data":{"id":"xyz"}}
+{"func":"is_artifact","out":false,"case":"ia-meeting","notification":{"resource":"/users/u/onlineMeetings/m","resourceData":{"id":"m-1"}},"resource_data":{"id":"m-1"}}
+{"func":"meeting_ids","out":{"meeting_id":"meet-1","organizer_user_id":"org-1","extra_metadata":{}},"case":"mi-resource-path","notification":{"id":"n-1","changeType":"created","resource":"/users/org-1/onlineMeetings/meet-1","resourceData":{"id":"meet-1","tenantId":"t-1","meetingId":"meet-1"}}}
+{"func":"meeting_ids","out":{"meeting_id":"meet-9","organizer_user_id":null,"extra_metadata":{}},"case":"mi-resource-data-id","notification":{"id":"n-2","resourceData":{"id":"meet-9"}}}
+{"func":"meeting_ids","out":{"meeting_id":"t-id","organizer_user_id":null,"extra_metadata":{"transcript_id":"t-id"}},"case":"mi-transcript-id","notification":{"id":"n-3","resource":"callTranscripts/getAllTranscripts","resourceData":{"id":"t-id","@odata.type":"#microsoft.graph.callTranscript"}}}
+{"func":"meeting_ids","out":{"meeting_id":"id:n-4","organizer_user_id":null,"extra_metadata":{}},"case":"mi-receipt-fallback","notification":{"id":"n-4"}}
+{"func":"meeting_ids","out":{"meeting_id":"sha256:f53b391ba08d7746a2d0651b9d02f0dc749b95668a62f0e2b0c2b9f475f4a966","organizer_user_id":null,"extra_metadata":{}},"case":"mi-sha-fallback","notification":{"changeType":"updated","resourceData":{}}}
+{"func":"meeting_ids","out":{"meeting_id":"meet-9","organizer_user_id":"org-9","extra_metadata":{"transcript_id":"t-9"}},"case":"mi-odata-path","notification":{"id":"n-5","changeType":"created","resourceData":{"@odata.id":"users('org-9')/onlineMeetings('meet-9')/transcripts('t-9')","id":"t-9"}}}
+{"func":"receipt_key","out":"id:n-1","case":"rk-id","notification":{"id":"n-1","resource":"/x"}}
+{"func":"receipt_key","out":"sha256:73bcf0c95a54b869a299501edfe6100b8963694c137b2de67a30de2f8a39f1eb","case":"rk-sha","notification":{"changeType":"created","clientState":"s"}}
+{"func":"receipt_key","out":"sha256:9d8cea94c52b8f406c90690ecae3f1be6be4cfbc1525144de8f3f16abe2ae585","case":"rk-nested","notification":{"changeType":"updated","resourceData":{"id":"m-1","@odata.type":"#microsoft.graph.callRecording"},"sub":{"a":true,"b":[1,2]}}}
+{"func":"run_gate","out":"run","case":"rg-received","job":{"status":"received"}}
+{"func":"run_gate","out":"skip","case":"rg-completed","job":{"status":"completed"}}
+{"func":"run_gate","out":"skip","case":"rg-active","job":{"status":"summarizing"}}
+{"func":"run_gate","out":"skip","case":"rg-writing","job":{"status":"writing_linear"}}
+{"func":"run_gate","out":"run","case":"rg-unknown","job":{"status":"queued"}}
+{"func":"run_gate","out":"run","case":"rg-empty","job":{"status":""}}
+{"func":"find_dedupe","out":"job-b","case":"fd-hit","jobs":[{"job_id":"job-a","event_id":"e-1","source_event_type":"created","dedupe_key":"id:n-1","status":"received"},{"job_id":"job-b","event_id":"e-2","source_event_type":"created","dedupe_key":"id:n-2","status":"completed"}],"dedupe_key":"id:n-2"}
+{"func":"find_dedupe","out":null,"case":"fd-miss","jobs":[{"job_id":"job-a","event_id":"e-1","source_event_type":"created","dedupe_key":"id:n-1","status":"received"},{"job_id":"job-b","event_id":"e-2","source_event_type":"created","dedupe_key":"id:n-2","status":"completed"}],"dedupe_key":"id:n-9"}
+{"func":"find_dedupe","out":null,"case":"fd-empty","jobs":[],"dedupe_key":"id:n-1"}
