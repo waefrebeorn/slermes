@@ -1869,3 +1869,20 @@ Measured: `scheduler_turn_verdict` 22/0, `turn_tool_tally` 31/0, recorded, sweep
 Harness lesson: the module mutates the agent **in place**, so a harness that echoes the parsed input shows the oracle a
 tally already carrying this call's increment (8 spurious diffs, all off by exactly one attempt). Echo a `json_copy`
 snapshot taken at parse time.
+
+
+## F79 — Two more of the twenty missing modules: the overflow verdict and the retirement table (PORTED, 28 + 23 cases)
+
+`gateway/run_turn_context_overflow.py` is the gateway's ONE "this failed turn is a context overflow" verdict, asked by
+both transcript persistence and the failed-reply rewrite. Compression is deliberately kept OUT of turns it cannot fix --
+a content-policy block, a rejected reasoning setting, a quota wall, an overloaded local server -- so a reason outside
+`{context_overflow, payload_too_large, long_context_tier}` returns False even when the error text mentions a context
+window; only the generic `{format_error, unknown}` reasons fall through to the phrase scan, and a bare `400` counts only
+past 50 history messages. An output-cap rejection is NOT an overflow unless the same text says the prompt/input is too
+long.
+
+`hermes_cli/model_retirement.py` is the static retirement table for Codex ids the ChatGPT backend answers HTTP 400 for
+(`gpt-5.5`, `gpt-5.3-codex-spark`, `gpt-5.4`, `gpt-5.4-mini`) plus the notice builder. The `-900k` picker suffix is
+stripped AFTER the wire normalizer, and `find_retired_primary_model` prefers `model.default` over `model.model`.
+
+Both ported C11 with harnesses (28 and 23 cases), recorded, sweep MATCH.

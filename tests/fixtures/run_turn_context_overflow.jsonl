@@ -1,0 +1,28 @@
+{"case": "pressure-reason", "func": "overflow_verdict", "in": {"err": "", "history_len": 3, "reason": "context_overflow"}}
+{"case": "payload-reason", "func": "overflow_verdict", "in": {"err": "", "history_len": 3, "reason": "payload_too_large"}}
+{"case": "tier-reason", "func": "overflow_verdict", "in": {"err": "", "history_len": 3, "reason": "long_context_tier"}}
+{"case": "policy-block", "func": "overflow_verdict", "in": {"err": "context length exceeded", "history_len": 99, "reason": "content_policy_blocked"}}
+{"case": "quota-wall", "func": "overflow_verdict", "in": {"err": "token limit", "history_len": 0, "reason": "billing"}}
+{"case": "generic-with-phrase", "func": "overflow_verdict", "in": {"err": "maximum context is 128k", "history_len": 0, "reason": "format_error"}}
+{"case": "unknown-with-phrase", "func": "overflow_verdict", "in": {"err": "prompt is too long", "history_len": 0, "reason": "unknown"}}
+{"case": "empty-400-long", "func": "overflow_verdict", "in": {"err": "http 400 bad request", "history_len": 51, "reason": ""}}
+{"case": "empty-400-short", "func": "overflow_verdict", "in": {"err": "http 400 bad request", "history_len": 50, "reason": ""}}
+{"case": "rate-limit-not-overflow", "func": "overflow_verdict", "in": {"err": "rate limit exceeded", "history_len": 99, "reason": ""}}
+{"case": "generic-plain", "func": "overflow_verdict", "in": {"err": "bad json", "history_len": 99, "reason": "format_error"}}
+{"case": "not-failed", "func": "failure_result", "in": {"history_len": 1, "result": {"error": "context length", "failed": false}}}
+{"case": "compression-exhausted", "func": "failure_result", "in": {"history_len": 1, "result": {"compression_exhausted": true, "failed": true}}}
+{"case": "stamped-pressure", "func": "failure_result", "in": {"history_len": 1, "result": {"failed": true, "failure_reason": "context_overflow"}}}
+{"case": "stamped-generic-phrase", "func": "failure_result", "in": {"history_len": 1, "result": {"error": "Input Is Too Long", "failed": true, "failure_reason": "unknown"}}}
+{"case": "stamped-content-wall", "func": "failure_result", "in": {"history_len": 1, "result": {"error": "context window", "failed": true, "failure_reason": "content_policy_blocked"}}}
+{"case": "reason-whitespace", "func": "failure_result", "in": {"history_len": 0, "result": {"failed": true, "failure_reason": "  context_overflow  "}}}
+{"case": "failed-truthy-string", "func": "failure_result", "in": {"history_len": 0, "result": {"failed": "yes", "failure_reason": "context_overflow"}}}
+{"case": "failed-zero", "func": "failure_result", "in": {"history_len": 0, "result": {"failed": 0, "failure_reason": "context_overflow"}}}
+{"case": "classifier-says-overflow", "func": "exception", "in": {"error": "boom", "history": [1, 2, 3], "io": {"classify": "context_overflow"}, "last_prompt_tokens": 0}}
+{"case": "classifier-raises-bare400", "func": "exception", "in": {"error": "HTTP 400 bad request", "history": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59], "io": {"classify": null}, "last_prompt_tokens": 0}}
+{"case": "output-cap-only", "func": "exception", "in": {"error": "max_tokens exceeded: context window", "history": [1], "io": {"classify": "context_overflow", "is_output_cap": true}, "last_prompt_tokens": 0}}
+{"case": "output-cap-but-prompt-too-long", "func": "exception", "in": {"error": "max_tokens; prompt is too long", "history": [1], "io": {"classify": "context_overflow", "is_output_cap": true}, "last_prompt_tokens": 0}}
+{"case": "token-budget-quoted", "func": "exception", "in": {"error": "only 512 output tokens available", "history": [1], "io": {"classify": "payload_too_large", "parse_tokens": 512}, "last_prompt_tokens": 0}}
+{"case": "valid-last-tokens", "func": "exception", "in": {"error": "x", "history": [1, 2], "io": {"classify": "timeout", "estimate": 9}, "last_prompt_tokens": 1200}}
+{"case": "bogus-last-tokens-estimated", "func": "exception", "in": {"error": "context length exceeded", "history": [1, 2, 3], "io": {"classify": null, "estimate": 42}, "last_prompt_tokens": "oops"}}
+{"case": "bool-last-tokens", "func": "exception", "in": {"error": "context length exceeded", "history": [1], "io": {"classify": null, "estimate": 42}, "last_prompt_tokens": true}}
+{"case": "no-io-script", "func": "exception", "in": {"error": "context length exceeded", "history": [1], "io": {}, "last_prompt_tokens": 0}}

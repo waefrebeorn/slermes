@@ -1,0 +1,23 @@
+{"case": "gpt-55", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.5"}, "model": "gpt-5.5", "provider": "openai-codex"}}
+{"case": "spark", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.3-codex-spark"}, "model": "gpt-5.3-codex-spark", "provider": "openai-codex"}}
+{"case": "gpt-54", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.4"}, "model": "gpt-5.4", "provider": "openai-codex"}}
+{"case": "mini", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.4-mini"}, "model": "gpt-5.4-mini", "provider": "openai-codex"}}
+{"case": "picker-suffix", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.5-900k"}, "model": "gpt-5.5-900k", "provider": "openai-codex"}}
+{"case": "uppercase-wire", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "GPT-5.5"}, "model": "GPT-5.5", "provider": "openai-codex"}}
+{"case": "padded-wire", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": " gpt-5.5 "}, "model": " gpt-5.5 ", "provider": "openai-codex"}}
+{"case": "wrong-provider", "func": "model_retirement", "in": {"io": {"provider": "openai", "wire": "gpt-5.5"}, "model": "gpt-5.5", "provider": "openai"}}
+{"case": "unknown-model", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-9"}, "model": "gpt-9", "provider": "openai-codex"}}
+{"case": "alias-normalized", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "gpt-5.4"}, "model": "gpt-5.4", "provider": "chatgpt"}}
+{"case": "suffix-only", "func": "model_retirement", "in": {"io": {"provider": "openai-codex", "wire": "-900k"}, "model": "-900k", "provider": "openai-codex"}}
+{"case": "default-key", "func": "find_retired_primary_model", "in": {"config": {"model": {"default": "gpt-5.5", "provider": "openai-codex"}}, "io": {"provider": "openai-codex", "wire": "gpt-5.5"}}}
+{"case": "model-key", "func": "find_retired_primary_model", "in": {"config": {"model": {"model": "gpt-5.4", "provider": "openai-codex"}}, "io": {"provider": "openai-codex", "wire": "gpt-5.4"}}}
+{"case": "default-wins", "func": "find_retired_primary_model", "in": {"config": {"model": {"default": "gpt-5.4", "model": "gpt-5.5", "provider": "openai-codex"}}, "io": {"provider": "openai-codex", "wire": "gpt-5.4"}}}
+{"case": "not-retired", "func": "find_retired_primary_model", "in": {"config": {"model": {"default": "gpt-6-sol", "provider": "openai-codex"}}, "io": {"provider": "openai-codex", "wire": "gpt-6-sol"}}}
+{"case": "no-model-block", "func": "find_retired_primary_model", "in": {"config": {"agent": {}}, "io": {"provider": "openai-codex", "wire": "gpt-5.5"}}}
+{"case": "config-not-dict", "func": "find_retired_primary_model", "in": {"config": [1], "io": {"provider": "openai-codex", "wire": "gpt-5.5"}}}
+{"case": "model-not-dict", "func": "find_retired_primary_model", "in": {"config": {"model": "gpt-5.5"}, "io": {"provider": "openai-codex", "wire": "gpt-5.5"}}}
+{"case": "no-provider", "func": "find_retired_primary_model", "in": {"config": {"model": {"default": "gpt-5.5"}}, "io": {"provider": "", "wire": "gpt-5.5"}}}
+{"case": "empty-config", "func": "find_retired_primary_model", "in": {"config": {}, "io": {"provider": "", "wire": ""}}}
+{"case": "with-replacement", "func": "format_retirement_notice", "in": {"configured_model": "gpt-5.4", "io": {"provider": "openai-codex", "wire": "gpt-5.4"}, "model": "gpt-5.4", "provider": "openai-codex"}}
+{"case": "no-replacement", "func": "format_retirement_notice", "in": {"configured_model": "gpt-5.3-codex-spark", "io": {"provider": "openai-codex", "wire": "gpt-5.3-codex-spark"}, "model": "gpt-5.3-codex-spark", "provider": "openai-codex"}}
+{"case": "not-retired", "func": "format_retirement_notice", "in": {"configured_model": "gpt-6-sol", "io": {"provider": "openai-codex", "wire": "gpt-6-sol"}, "model": "gpt-6-sol", "provider": "openai-codex"}}
