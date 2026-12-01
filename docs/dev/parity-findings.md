@@ -2485,3 +2485,37 @@ The repair order is the same one the pipeline has always demanded, now with the 
 the stale backlog converts to verdicts instead of staying a list of "unknown". A `RED` row is a real port defect with a
 measured count; an `ERROR` row is a gate problem (missing def, unbuildable harness), which F103 says is unmeasured rather
 than red.
+
+
+## F109 — a `try/except Exception` in the reference hides a wrong-arity double
+
+`gateway_agent.py:1204-1207` wraps the modal withdraw in `except Exception: logger.debug(...)`. The oracle's args_fn for
+`modal_withdraw_callback` was `lambda method: {...}` while the reference calls
+`modal_withdraw_callback(current[1], owner=current[2])`, so the double raised `TypeError`, the reference swallowed it,
+and **every** case that should have shown a fired callback showed an empty trace. A swallowed exception is a spec
+(docs/dev, F96): when the P side looks silently idle where the C side acts, check the call's arity before believing the
+C is wrong. Same class in the same area: a fixture `_open_request` with two elements made `current[2]` raise inside that
+same `try`, with the same silent result.
+
+## F110 — dicts are iterable: `a, b = {...}` unpacks KEYS
+
+`for k, v in d.items()` is not the only shape; `a, b = some_dict` yields its keys, so a one-key dict reports
+`ValueError: not enough values to unpack (expected 2, got 1)` and *not* "cannot unpack non-iterable dict object". The C's
+unpack helper said the latter. In this tree `json_len()` is **array-only** — objects carry `->c.count` and `->c.keys[]`
+— so a "got 0" after that fix was the helper reading length from the wrong union member.
+
+## F111 — `/goal`, not `/subgoal`: the user-visible command name is behaviour
+
+`tui_gateway/methods_session_control.py:399-403` maps `subgoal.add -> "/goal add"`, `subgoal.remove -> "/goal remove"`,
+`subgoal.clear -> "/goal remove all"`. The port had `/subgoal`, `/subgoal remove`, `/subgoal clear` — so every manager
+error told the user to run a command the CLI does not define. An internal action key and its user-facing prefix are two
+different strings; a constant case is the cheapest place to catch the drift.
+
+## F112 — regenerate the gate when the reference moves a package
+
+`format_process_notification` moved from `tools.process_registry_notifications` to the
+`agent.completion_notices` **package** (`rendering` submodule, `gateway/run.py:2870`). The oracle went on stubbing the
+old home, so all four cases died `ModuleNotFoundError: No module named 'agent.completion_notices'` before a single seam
+ran: unmeasured, not red (F103). Other gates read a `SimpleNamespace` double that gained a required attribute
+(`.host`) and a module double that gained a function (`os.urandom`) the same way — a package/symbol move upstream is a
+gate edit, and the gate must be re-generated from the live import site, not patched from memory.
