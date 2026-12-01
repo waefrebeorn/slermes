@@ -2558,3 +2558,17 @@ element and the reference to `None`, and both agree.
 instead of a diff, and an earlier `norm()` that only handled `set` left `frozenset` alone. The C emits them sorted
 (the reference's own `norm()` sorts sets), so ordering is not part of the contract; the oracle's `jnorm` now sorts
 `set`/`frozenset` both.
+
+## F117 — an exception the reference RAISES must be the class the reference catches
+
+`_connect_initial_sync` re-raises `CatchUpRateLimited` (adapter.py:1147-1148). The oracle built scripted raises with
+`type(kind, (Exception,), {})` when the name was not a builtin, so `except CatchUpRateLimited` never matched and every
+connect case measured the *generic* handler instead of the re-raise. Resolve the name from the module namespace first;
+a look-alike class turns a specific contract into a generic one and the gate cannot tell the difference.
+
+## F118 — a fixture that predates its generator hides a whole branch
+
+`matrix_adapter_flow7`'s fixture carried `named_profile_home`/`mkdir_under_hermes_home` keys that the generator never
+wrote. Regenerating from the generator dropped them and the oracle's own seam-vs-fixture check caught it — which is the
+only reason the gap was visible: the check existed, the fixture had drifted, and nothing else compared the two. When a
+fixture is derived, regenerate before editing it, and treat "fixture key set != registry" as a red gate, not noise.
