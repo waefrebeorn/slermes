@@ -587,6 +587,9 @@ static const sess_field F_SessionUsageResult[] = {
     {"cost_usd", "opt(float)", NULL, "null", 0, 0, -1},
     {"cost_status", "opt(str)", NULL, "null", 0, 0, -1},
     {"plan_gauge", "opt(model)", NULL, "null", 0, 0, -1},
+    /* cache_warm_until: opt(float) added upstream between cache_write and credits_lines; the port's table skipped it,
+       so SessionUsageResult described 27 fields to the reference's 28 (w34_sessions_67685b 'usage-result'). */
+    {"cache_warm_until", "opt(float)", NULL, "null", 0, 0, -1},
     {"credits_lines", "opt(list(str))", NULL, "null", 0, 0, -1},
     {"credits_usage_window", "opt(bool)", NULL, "null", 0, 0, -1},
     {"nous_route", "opt(bool)", NULL, "null", 0, 0, -1},

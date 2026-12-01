@@ -135,18 +135,46 @@ static json_t *redact_result(const json_t *result, const json_t *schema, int for
         json_t *os = json_obj_get(result, "summary");
         json_t *cs = json_obj_get(cleaned, "summary");
         if (!json_equal(os, cs)) {
-            int valid = (schema && schema->type == JSON_OBJECT) ? 1 : 0;
+            /* redaction.py:178-202 does NOT assume a schema-present summary is valid: it re-validates the redacted
+               text through validate_output (:190) and only then sets schema_valid. The port hardcoded "valid iff a
+               schema dict was passed", so a redacted-to-garbage summary reported schema_valid=True forever. */
+            json_t *errs = json_array();
+            json_t *err_list = NULL;
+            const char *sum = (cs && cs->type == JSON_STRING && cs->str_val) ? cs->str_val : "";
+            /* :179-184 -- with no schema dict the reference never calls validate_output; it keeps the fixed
+               "has not been validated" message. Only :185-194 replaces it with the validator's own errors. */
+            int verdict = (schema && schema->type == JSON_OBJECT)
+                ? w14_delegation_58ac47_validate_output(sum, schema, &err_list) : -2;
+            int valid;
+            if (verdict == -2) {
+                valid = 0;
+                json_append(errs, json_string(
+                    "The redacted summary has not been validated against the original output_schema."));
+            } else if (verdict < 0) {
+                valid = 0;
+                json_append(errs, json_string("Output validation was unavailable after secret redaction."));
+            } else {
+                valid = verdict ? 1 : 0;
+                if (!valid) {
+                    if (err_list) {
+                        json_t *rl = err_list;
+                        for (size_t j = 0; j < json_len(rl); j++) json_append(errs, json_copy(json_get(rl, j)));
+                    } else {
+                        json_append(errs, json_string(
+                            "The redacted summary has not been validated against the original output_schema."));
+                    }
+                }
+            }
             json_set(cleaned, "schema_valid", json_bool(valid ? true : false));
             json_obj_del(cleaned, "schema_errors");
             json_obj_del(cleaned, "schema_note");
             if (!valid) {
-                json_t *errs = json_array();
-                json_append(errs, json_string("The redacted summary has not been validated against the original output_schema."));
                 json_set(cleaned, "schema_errors", redact_value(errs, force, 0));
-                json_free(errs);
                 json_set(cleaned, "schema_note",
                     json_string("Secret redaction changed the delivered summary; do not treat it as validated output."));
             }
+            json_free(errs);
+            if (err_list) json_free(err_list);
         }
     }
     return cleaned;
@@ -182,3 +210,13 @@ struct json_t *w14_delegation_58ac47_redact_completion_event(const struct json_t
     return cleaned;
 }
 
+
+/* Weak default: no validator linked -> -1 so the caller records "unavailable" instead of a fabricated True. A harness
+   that scripts validate_output (tests/t_port_w14_delegation_58ac47.c) defines the strong symbol. */
+__attribute__((weak)) int w14_delegation_58ac47__default_validate_output(const char *summary, const struct json_t *schema,
+                                                                       struct json_t **errors) {
+    (void)summary; (void)schema; (void)errors;
+    return -1;
+}
+__attribute__((weak, alias("w14_delegation_58ac47__default_validate_output")))
+int w14_delegation_58ac47_validate_output(const char *summary, const struct json_t *schema, struct json_t **errors);

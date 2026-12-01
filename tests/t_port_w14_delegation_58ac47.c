@@ -11,6 +11,21 @@ static void emit_key(const char *key, json_t *v) {
     else fputs("null", stdout);
 }
 
+/* Strong override of the validate_output seam: the case's `validate_output` script is {"valid": bool,
+   "errors": [...]}, absent means "no verdict available" (-1) exactly like the weak default. */
+static int g_valid = -1;
+static const json_t *g_errors = NULL;
+
+int w14_delegation_58ac47_validate_output(const char *summary, const json_t *schema, json_t **errors) {
+    (void)summary; (void)schema;
+    if (g_valid < 0) { if (errors) *errors = NULL; return -1; }
+    if (!g_valid && errors && g_errors && g_errors->type == JSON_ARRAY)
+        *errors = json_copy(g_errors);
+    else if (errors)
+        *errors = NULL;
+    return g_valid;
+}
+
 int main(void) {
     char line[32768];
     setvbuf(stdout, NULL, _IOFBF, 1u << 20);
@@ -19,6 +34,12 @@ int main(void) {
         json_t *in = json_parse(line, NULL);
         if (!in) continue;
         const char *func = json_get_str(in, "func", "");
+        json_t *vo = json_obj_get(in, "validate_output");
+        g_valid = -1; g_errors = NULL;
+        if (vo && vo->type == JSON_OBJECT) {
+            g_valid = json_get_bool(vo, "valid", false) ? 1 : 0;
+            g_errors = json_obj_get(vo, "errors");
+        }
         int force = json_get_bool(in, "force", true) ? 1 : 0;
         json_t *out = NULL;
         if (!strcmp(func, "text")) {

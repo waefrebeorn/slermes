@@ -53,7 +53,7 @@ except (AttributeError, ValueError, OSError):
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
-if not (QUARRY / "tools" / "delegate_tool_progress.py").is_file():
+if not (QUARRY / "agent/subagents/progress.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
@@ -364,7 +364,7 @@ def load_ns():
         "_batch_prefix": _stub_fn("batch_prefix"),
     })
 
-    path = str(QUARRY / "tools" / "delegate_tool_progress.py")
+    path = str(QUARRY / "agent/subagents/progress.py")
     src = Path(path).read_text(encoding="utf-8")
     tree = ast.parse(src)
 

@@ -45,6 +45,13 @@ _to.__path__ = []
 _mod("tools.delegation_output_schema",
      extract_json_candidate=lambda s: "",
      validate_output=lambda summary, schema: (True, []))
+# redaction.py:186 imports validate_output from `agent.subagents.output_schema`; the double above sits at the retired
+# module path, so the REAL validator ran and reported "Response is not valid JSON" for the redacted summary.
+_ag.__path__ = []
+_mod("agent.subagents")
+_mod("agent.subagents.output_schema",
+     extract_json_candidate=lambda s: "",
+     validate_output=lambda summary, schema: _vo_verdict())
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
@@ -56,7 +63,23 @@ sys.modules["delegation_redaction_live"] = live
 _spec.loader.exec_module(live)
 
 
+_VO = {"valid": -1, "errors": None}
+
+
+def _vo_verdict():
+    """Mirror the harness seam: the case's `validate_output` script, or ValueError when absent."""
+    if _VO["valid"] < 0:
+        raise RuntimeError("no validate_output script")
+    return bool(_VO["valid"]), list(_VO["errors"] or [])
+
+
 def live_out(rec):
+    _VO["valid"] = -1
+    _VO["errors"] = None
+    vo = rec.get("validate_output")
+    if isinstance(vo, dict):
+        _VO["valid"] = bool(vo.get("valid"))
+        _VO["errors"] = vo.get("errors")
     func = rec.get("func")
     force = bool(rec.get("force", True))
     if func == "text":

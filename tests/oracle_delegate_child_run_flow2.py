@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Oracle for src/tools/delegate_child_run_flow2.c — drives the LIVE unclaimed
-remainder of tools/delegate_tool_child_run.py under IDENTICAL scripted universal
+remainder of agent/subagents/child_run.py under IDENTICAL scripted universal
 seams. tool_dispatch_flow2.c claimed 12 defs and delegate_tool.c claimed
 _dump_subagent_timeout_diagnostic; this oracle takes the 17 REMAINING unclaimed
 top-level functions:
@@ -66,7 +66,7 @@ except (AttributeError, ValueError, OSError):
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
-if not (QUARRY / "tools" / "delegate_tool_child_run.py").is_file():
+if not (QUARRY / "agent/subagents/child_run.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
@@ -585,7 +585,7 @@ def _install_stub(modname, attrs):
 
 
 EXTRACT = [
-    ("tools/delegate_tool_child_run.py", FUNCS, ["_SchemaOutcome"], []),
+    ("agent/subagents/child_run.py", FUNCS, ["_SchemaOutcome"], []),
 ]
 
 
@@ -636,7 +636,7 @@ def load_ns():
     _install_stub("persistence.conversation.sessions", {"NewSession": _stub_fn("NewSession")})
     _install_stub("traceback", {"format_stack": _stub_fn("traceback.format_stack")})
     _install_stub("gateway.session_context", {"get_session_env": _stub_fn("get_session_env")})
-    _install_stub("tools.subagent_worktree", {
+    _install_stub("agent.subagents.worktree", {
         "local_backend_active": _stub_fn("local_backend_active"),
         "create_subagent_worktree": _stub_fn("create_subagent_worktree"),
     })
@@ -644,8 +644,8 @@ def load_ns():
     _install_stub("agent.credential_pool", {
         "credential_pool_entry_serves_endpoint": _stub_fn("credential_pool_entry_serves_endpoint"),
     })
-    _install_stub("tools.delegate_tool_routes", {"child_profile_scope": _scope_factory("child_profile_scope")})
-    _install_stub("tools.delegation_output_schema", {
+    _install_stub("agent.subagents.routes", {"child_profile_scope": _scope_factory("child_profile_scope")})
+    _install_stub("agent.subagents.output_schema", {
         "append_output_contract": _stub_fn("append_output_contract"),
         "build_retry_message": _stub_fn("build_retry_message"),
         "validate_output": _stub_fn("validate_output"),
