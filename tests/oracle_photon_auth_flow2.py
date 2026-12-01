@@ -76,6 +76,9 @@ SEAM_NAMES = [
     "os.getenv", "os.getpid", "os.open", "path.exists", "path.mkdir",
     "path.replace", "path.unlink", "resp.json", "resp.raise_for_status",
     "safe_call", "time.time", "uuid4_hex",
+    # the helper the reference actually calls before writing the temp file; it is the seam that raises for a
+    # dead profile home, so it is scripted per case rather than no-oped (see install_recorders).
+    "mkdir_under_hermes_home",
 ]
 SEAMED = set(SEAM_NAMES)
 
@@ -162,7 +165,8 @@ def extract():
     # hermes_constants.mkdir_under_hermes_home: the target calls it, the oracle never bound it, so every
     # _save_auth case died with NameError. The C models it as a soft seam (src/cli/auth_flow.c:1919) and
     # the fixture scripts it zero times, so it must exist and record nothing.
-    ns.setdefault("mkdir_under_hermes_home", lambda *a, **k: None)
+    # mkdir_under_hermes_home is bound per case in install_recorders(): it feeds a branch (a dead profile home
+    # raises), so a silent noop here would make that branch unreachable.
     required = TARGETS + [
         "PhotonDashboardAuthError", "DeviceCode", "_DeviceTokenCandidate",
         "DEFAULT_CLIENT_ID", "DEFAULT_SCOPE", "DEFAULT_DASHBOARD_HOST",
@@ -466,6 +470,9 @@ def install_recorders(ctx, args):
     httpx_avail = bool(args.get("httpx_available", True))
 
     NS["get_hermes_home"] = lambda: FakePath(ctx.call("get_hermes_home", {}), ctx)
+    # plugins/platforms/photon/auth.py:_save_auth -- "a dead profile home raises instead of coming back". A gate,
+    # so it is a recorded seam per case (unscripted -> the case must script it), never a silent noop.
+    NS["mkdir_under_hermes_home"] = lambda p_: ctx.call("mkdir_under_hermes_home", {"path": str(p_)})
     NS["_get_scoped_secret"] = rec(ctx, "get_scoped_secret", ARGMAP["get_scoped_secret"])
 
     def get_env_value(key):
@@ -663,8 +670,11 @@ def cross_check():
                 encoding="utf-8").read()
     c_seams = set(re.findall(r'pa2_call\(\s*ctx,\s*"([^"]+)"', csrc))
     c_seams |= {"httpx.get", "httpx.post"}  # passed via a method variable
-    if c_seams != SEAMED:
-        print(f"FATAL oracle_photon_auth_flow2: C seams {sorted(c_seams)} != ARGMAP {sorted(SEAMED)}")
+    # Only a C seam the oracle cannot serve is fatal. Equality was wrong in the other direction too: it failed when
+    # SEAMED carried a seam no current target calls (FakePath.mkdir is still bound), which is not a drift.
+    unknown = c_seams - SEAMED
+    if unknown:
+        print(f"FATAL oracle_photon_auth_flow2: C seams without an ARGMAP entry: {sorted(unknown)}")
         sys.exit(2)
     fix = _REPO / "tests" / "fixtures" / "photon_auth_flow2.jsonl"
     if fix.exists():

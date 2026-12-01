@@ -858,3 +858,39 @@ Two rules:
    plausible-looking `true` is worse: it changes behaviour in the direction the caller never asked for.
 
 Green: `api_server_runs_flow2` 98/98 (bake oracle_ok=1 -> RECORDED=1 -> sweep MATCH).
+
+
+## F35 — a silent no-op on a GATE makes the port's correct call look invented
+
+`photon_auth_flow2` had 25 of 256 cases red, every one at the same trace index:
+
+```
+trace[1] want={"name": "os.getpid", ...}
+trace[1] got ={"name": "path.mkdir", "args": {"path": "/h", "parents": true, "exist_ok": true}, "ret": null}
+```
+
+The port looked like it was emitting a call nobody makes. It was the oracle that was wrong. `_save_auth`
+(`plugins/platforms/photon/auth.py:71`) does:
+
+```python
+mkdir_under_hermes_home(path.parent)   # a dead profile home raises instead of coming back
+```
+
+The oracle had bound that helper with `ns.setdefault("mkdir_under_hermes_home", lambda *a, **k: None)` -- a silent
+no-op -- so the reference recorded no event for it while the port modelled the mkdir and recorded one. A comment had
+even been left explaining it was only there to stop a `NameError`.
+
+That is the gate case the protocol warns about, and the comment is the tell: a helper that **raises on a dead profile
+home** feeds a branch. No-oping it made the failure path unreachable, and then the port's faithful modelling of the same
+call read as the defect. The fix is a recorded, scriptable seam on both sides:
+
+- oracle: `NS["mkdir_under_hermes_home"] = lambda p: ctx.call("mkdir_under_hermes_home", {"path": str(p)})` bound per
+  case, with the name added to `SEAM_NAMES` so a fixture that scripts it is not rejected;
+- port: `pa2_call(ctx, "mkdir_under_hermes_home", {path})` instead of `path.mkdir {path, parents, exist_ok}`;
+- fixture: the seam scripted as success on the 256 existing cases, leaving the raise path scriptable for a future case.
+
+The oracle's own consistency check also had to stop demanding set equality between the C's seam names and its own: a seam
+the oracle can serve but no current target calls (`FakePath.mkdir` is still bound) is not drift. It now fails only on a C
+seam the oracle cannot answer.
+
+Green: `photon_auth_flow2` 256/256 (bake oracle_ok=1 -> RECORDED=1 -> sweep MATCH).

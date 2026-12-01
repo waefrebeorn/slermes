@@ -869,11 +869,12 @@ static json_t *pa2__save_auth(pa2_ctx_t *ctx, const json_t *data) {
     if (pa2_is_raise(path)) return path;
     const char *ps = json_string_value(path);
     char *par = pa2_parent(ps);
+    /* The reference calls mkdir_under_hermes_home(path.parent) (plugins/platforms/photon/auth.py:_save_auth),
+     * not Path.mkdir -- the helper is the seam, and it is the one that raises for a dead profile home. Emitting a
+     * path.mkdir event here put a call in the trace the reference never makes. */
     json_t *margs = pa2_args();
     pa2_set_s(margs, "path", par);
-    pa2_set_b(margs, "parents", true);
-    pa2_set_b(margs, "exist_ok", true);
-    json_t *m = pa2_call(ctx, "path.mkdir", margs);
+    json_t *m = pa2_call(ctx, "mkdir_under_hermes_home", margs);
     free(par);
     if (pa2_is_raise(m)) { json_free(path); return m; }
     json_free(m);
