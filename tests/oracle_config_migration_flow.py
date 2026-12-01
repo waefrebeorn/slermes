@@ -494,7 +494,23 @@ def install_stubs(ctx, inp):
                  lambda path, document, extra_content_on_create=None:
                      {"path": path, "document": document, "extra_content_on_create": extra_content_on_create}),
              atomic_roundtrip_yaml_update=seam("atomic_roundtrip_yaml_update",
-                 lambda path, key, value: {"path": path, "key": key, "value": value}))
+                 lambda path, key, value: {"path": path, "key": key, "value": value}),
+             # the install path reaches hermes_cli.plugins, which writes through utils.atomic_json_write
+             # (hermes_cli/auth.py:26 "from utils import atomic_json_write": the stub shadowed the real module)
+             atomic_json_write=seam("atomic_json_write",
+                 lambda path, data, **kw: {"path": path, "data": data}),
+             default_new_file_mode=seam("default_new_file_mode", lambda base=0o644: base & ~0o077),
+             is_truthy_value=seam("is_truthy_value", lambda v: str(v).strip().lower() in ("1", "true", "yes", "on")))
+    # Do not enumerate utils' surface by hand (env_float, file_signature, fast_safe_load, default_new_file_mode, ...):
+    # the install path imports it lazily and every missing name is a fresh ImportError. Start from the REAL module.
+    try:
+        import utils as _real_utils
+        _stub = sys.modules["utils"]
+        for _k, _v in vars(_real_utils).items():
+            if not _k.startswith("__") and _k not in vars(_stub):
+                setattr(_stub, _k, _v)
+    except Exception as _e:  # pragma: no cover - report, do not hide
+        print("WARN oracle: could not clone real utils:", _e)
 
     env_loader = types.ModuleType("hermes_cli.env_loader")
 
@@ -504,8 +520,10 @@ def install_stubs(ctx, inp):
             ctx.consume("apply_config_bootstrap_env")
             raise make_exc(entry["import_raise"])
         if name == "apply_config_bootstrap_env":
-            return lambda names_fn, home, project_env: record_call(
-                "apply_config_bootstrap_env", {"home": home, "project_env": project_env})
+            # upstream grew keyword-only parameters (home_elsewhere, ...); record whatever is passed instead of
+            # pinning the old three-argument shape -- a strict lambda turns a new kwarg into a TypeError "mismatch".
+            return lambda names_fn, *a, **kw: record_call(
+                "apply_config_bootstrap_env", dict({"args": list(a)}, **kw))
         raise AttributeError(name)
     env_loader.__getattr__ = env_loader_getattr
     sys.modules["hermes_cli.env_loader"] = env_loader

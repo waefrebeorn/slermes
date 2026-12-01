@@ -1658,15 +1658,15 @@ json_t *cmf_backend_for(cmf_io_t *io, const char *kind) {
     cmf_bput(&nb, kind);
     char *name = nb.s;
 
+    /* config_backend.py:383-386 -- "Not a sys.modules lookup: another thread's first config read may still be
+       running the backend's body, which defines get_backend; import_module waits for that import." The port consulted
+       sys.modules first and returned whatever it found, so a module that was mid-import (or absent from the map) read
+       differently than the reference, and a get_backend that raises during import was never surfaced. */
     json_t *args = json_object();
     json_set(args, "name", json_string(name));
-    json_t *r = cmf_seam(io, "sys_modules_get", args);
-    if (cmf_raised(r)) { free(unknown); free(name); return r; }
+    json_t *r;
     json_t *mod = NULL;
-    if (r && r->type == JSON_OBJECT) mod = r;
-    else json_free(r);
-
-    if (!mod) {
+    {
         args = json_object();
         json_set(args, "name", json_string(name));
         r = cmf_seam(io, "import_module", args);

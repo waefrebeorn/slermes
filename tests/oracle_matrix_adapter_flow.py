@@ -156,6 +156,17 @@ def extract():
             n2 = copy.copy(n)
             n2.decorator_list = []
             exec_node(src, n2, ns, SRC)
+    # Upstream split the sync/auth helpers out of adapter.py into plugins/platforms/matrix/adapter_sync.py:
+    # `from plugins.platforms.matrix.adapter_sync import _is_permanent_matrix_auth_error` (adapter.py:85), and the
+    # permanent-errcode set went with it. exec them into the same namespace or the gate reports them "missing".
+    _sib = os.path.join(os.path.dirname(SRC), "adapter_sync.py")
+    if os.path.isfile(_sib):
+        _sib_src = open(_sib, encoding="utf-8").read()
+        seed_constants(_sib_src, ns, _sib)
+        for node in ast.parse(_sib_src).body:
+            if isinstance(node, ast.FunctionDef) and node.name in (
+                    "_is_permanent_matrix_auth_error", "_matrix_retry_after"):
+                exec_node(_sib_src, node, ns, _sib)
     ns["logger"] = _SilentLogger()
     ns["SendResult"] = SendResult
     required = MODULE_FUNCS + METHOD_FUNCS + [

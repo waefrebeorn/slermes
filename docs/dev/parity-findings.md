@@ -2007,3 +2007,32 @@ migrate_home 4, ensure_bootstrap_env 3, ...). Not recorded. The first `backend_f
 `ConfigBackendUnavailable("HERMES_CONFIG_BACKEND='remote' is not a config backend this build provides (expected 'file' or
 'remote')")` -- a message that names the requested backend as available -- against a C that resolves the backend, so the
 oracle's backend registry stub and the fixture disagree before any port question is decided.
+
+
+## F86 — `_backend_for` imported through `sys.modules`; the reference uses `importlib.import_module` (config_migration_flow 45 -> 30, still red)
+
+`config_backend.py:383-386`: *"Not a sys.modules lookup: another thread's first config read may still be running the
+backend's body, which defines get_backend; import_module waits for that import."* The port looked the backend module up in
+`sys.modules` first and returned whatever it found, so a module mid-import read as available and a `get_backend` that
+raises during import was never surfaced; the ImportError `exc.name` rule (re-raise when the backend exists but is broken,
+``ConfigBackendUnavailable`` when the name is absent) only ran on the fallback path. The `sys_modules_get` branch is gone:
+every `_backend_for` now goes through `import_module` and the reference's two-condition exc.name test.
+
+## F87 — matrix catch-up: the whole feature is unported, and its absence was hiding behind an oracle that crashed
+
+`plugins/platforms/matrix/adapter_catch_up.py` (238 lines) is new and has no C counterpart (`grep -rn "catch_up" src/`
+finds only cron misses). Upstream wires it into the adapter at `adapter.py:84` (import), `:680` (`self._catch_up =
+MatrixCatchUp(resolve_catch_up_window(config.extra))`), `:1139-1203` (initial sync, `start_connect`, `flush_backlog`) and
+`:1882-1888` -- inside `_on_room_message`: `take_exemption(event_id)`, `count_skip(self._startup_ts - event_ts)`,
+`flush_backlog()`. The port's `_on_room_message` has none of it, so **messages sent while the gateway was offline are
+never replayed even with `catch_up_window_seconds` set**, and the startup-grace WARNING the operator relies on is never
+logged.
+
+`matrix_adapter_flow7` (5) and `matrix_adapter_flow6` (6) were reporting exactly this: the oracle raised
+`AttributeError: 'MatrixAdapter' object has no attribute '_catch_up'` / `NameError: 'CatchUpRateLimited'` while the C
+returned success. Both oracle/expectation pairs were **re-recorded red by a batch that trusted a stale bake summary line**;
+the red expectations are deleted (they now report NEEDS_PYTHON, which is honest) and the areas are listed as red until the
+catch-up module lands.
+
+`matrix_adapter_flow` itself was a real oracle defect: `_is_permanent_matrix_auth_error` and `_MATRIX_PERMANENT_ERRCODES`
+moved to `adapter_sync.py` (`adapter.py:85` re-imports them); the oracle now execs that sibling. 0 mismatches.
