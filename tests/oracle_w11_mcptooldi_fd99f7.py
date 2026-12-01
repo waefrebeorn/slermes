@@ -53,6 +53,7 @@ common._parse_boolish = parse_boolish
 common.mcp_server_enabled = lambda cfg: (parse_boolish(cfg.get("enabled", True)) and
                                           not parse_boolish(cfg.get("disabled", False), default=False))
 sys.modules["tools.mcp_tool_common"] = common
+sys.modules.setdefault("tools.mcp.common", common)  # tools/mcp/common.py
 sys.modules["tools.mcp.common"] = common
 tools.mcp_tool_common = common
 
@@ -73,6 +74,7 @@ for name in ("mcp_tool_config", "mcp_tool_errors", "mcp_tool_lifecycle", "mcp_to
 schema = types.ModuleType("tools.mcp_tool_schema")
 schema.MCP_TOOL_NAME_PREFIX = "mcp__"
 sys.modules["tools.mcp_tool_schema"] = schema
+sys.modules.setdefault("tools.mcp.schema", schema)  # tools/mcp/schema.py
 sys.modules["tools.mcp.schema"] = schema
 tools.mcp_tool_schema = schema
 
@@ -83,6 +85,7 @@ scope._key_visible_in_scope = lambda k, s: True
 scope._resolve_server_key = lambda n, scope=None, current=True: n
 scope._server_key = lambda n, scope=None, current=True: n
 sys.modules["tools.mcp_tool_scope"] = scope
+sys.modules.setdefault("tools.mcp.scope", scope)  # tools/mcp/scope.py
 tools.mcp_tool_scope = scope
 # ...and under the OWNING package name too: the live module does `from tools.mcp import scope as _scope`.
 try:

@@ -48,9 +48,13 @@ _seed("tools.registry")
 _seed("tools.ansi_strip", strip_unicode_tags=lambda t: t, strip_unicode_tags_deep=lambda t: t)
 _seed("tools.thread_context")
 _seed("tools.mcp_tool_common", _core=_Stub("tools.mcp_tool_common._core"))
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
 _seed("tools.mcp_tool_loop")
+sys.modules.setdefault("tools.mcp.loop", sys.modules["tools.mcp_tool_loop"])  # quarry moved it: new.py
 _seed("tools.mcp_tool_content", _MCP_HARD_RESULT_CAP_CHARS=20000)
 _seed("tools.mcp_tool_errors")
+sys.modules.setdefault("tools.mcp.errors", sys.modules["tools.mcp_tool_errors"])  # quarry moved it: new.py
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))

@@ -454,6 +454,7 @@ TOOLSCFG_MOD = stub_mod("hermes_cli.tools_config")
 CONFIG_MOD = stub_mod("hermes_cli.config")
 YAML_MOD = stub_mod("hermes_yaml")
 MCPCOMMON_MOD = stub_mod("tools.mcp_tool_common")
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
 # Upstream moved the package: tui_gateway/methods_profiles.py:627/634 import mcp_server_enabled and
 # write_mcp_server_enabled from tools.mcp.common. Alias the new path to the same stub module so the
 # recorded seam names are unchanged.

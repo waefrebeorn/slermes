@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define ERR_SHAPE "must be an object with a name and an optional version"
+#define ERR_SHAPE "must be an object with a name and an optional version and kind"
 #define ERR_NAME  "name must be 1-64 characters of a-z, 0-9, \".\", \"_\" or \"-\", starting with a letter or digit"
 #define ERR_VER   "version must be 1-64 printable ASCII characters without spaces"
 

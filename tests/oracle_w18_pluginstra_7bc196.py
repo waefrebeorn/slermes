@@ -32,6 +32,28 @@ pm = types.ModuleType("pm"); pm.__path__ = []; sys.modules["pm"] = pm
 pmpd = types.ModuleType("pm.plugin_declarations")
 pmpd.read_python_declaration = lambda path: _decls[str(path)]
 pmpd.manifest_version_error = lambda manifest, name: None
+# A hand-listed stub rots one import per release: plugins_transaction.py also imports needs_workspace_member from this
+# module (pm/plugin_declarations.py:977), and "unknown location" made every case an ImportError. Bind the REAL module's
+# namespace underneath and override only what the case must control.
+_real_pmpd = None
+def _load_real_pmpd():
+    global _real_pmpd
+    if _real_pmpd is None:
+        _s = importlib.util.spec_from_file_location(
+            "_real_pm_plugin_declarations", QUARRY + "/pm/plugin_declarations.py")
+        _m = importlib.util.module_from_spec(_s)
+        sys.modules["_real_pm_plugin_declarations"] = _m
+        _s.loader.exec_module(_m)
+        _real_pmpd = _m
+    return _real_pmpd
+def _pmpd_getattr(name):
+    return getattr(_load_real_pmpd(), name)
+pmpd.__getattr__ = _pmpd_getattr
+# The two membership questions the gate asks (:78-84) are properties of the declaration the case supplies:
+# needs_workspace_member(decl) == decl.installs_packages, unsatisfied_requirements(decl) == decl.install_requirements.
+pmpd.needs_workspace_member = lambda decl, **k: (
+    bool(decl.installs_packages) or bool(tuple(decl.install_requirements)))
+pmpd.unsatisfied_requirements = lambda decl, **k: tuple(decl.install_requirements)
 sys.modules["pm.plugin_declarations"] = pmpd
 pmws = types.ModuleType("pm.workspace")
 pmws.enabled_plugin_dirs = lambda installing=None: _enabled

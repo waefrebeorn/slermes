@@ -46,6 +46,7 @@ gpkg = _mod("tools.connectors.gateway")
 gpkg.__path__ = []
 _mod("tools.connectors.gateway.names", parse_connector_name=parse_connector_name)
 _mod("tools.mcp_tool_schema", MCP_TOOL_NAME_PREFIX="mcp__")
+sys.modules.setdefault("tools.mcp.schema", sys.modules["tools.mcp_tool_schema"])  # quarry moved it: new.py
 
 HOLDER = {"verb": "", "emoji": "", "preview": ""}
 agent = _mod("agent")

@@ -439,6 +439,10 @@ def install_seams(ctx, skip):
             d["fal_model"] = fal_model
         return d
     ns["image_generate_tool"] = rec("image_generate_tool", _igt_args)
+    # `from tools.context import run_async` (image_generation_tool.py:31) is a MODULE-LEVEL import and this oracle execs
+    # only the selected function nodes, so the import never runs: the bare name must be seeded or every
+    # `_inline_local_sources` case dies with NameError before its first trace entry.
+    ns["run_async"] = rec("run_async", lambda arg: {"arg": proj(arg)})
     _install_module_stubs(ctx, skip)
 
 
@@ -460,7 +464,11 @@ def _install_module_stubs(ctx, skip):
 
     for p in ("agent", "hermes_cli", "tools", "plugins", "plugins.image_gen", "model_tools"):
         if p == "model_tools":
-            mod("model_tools", _run_async=rec("_run_async", lambda arg: {"arg": proj(arg)}))
+            mod("model_tools", _run_async=rec("_run_async", lambda arg: {"arg": proj(arg)})),
+            # `from tools.context import run_async` (tools/image_generation_tool.py:31) -- the helper MOVED out of
+            # model_tools and the import binds the bare name, so stubbing model_tools._run_async left `run_async`
+            # unbound: NameError on every _inline_local_sources case.
+            mod("tools.context", run_async=rec("run_async", lambda arg: {"arg": proj(arg)}))
         else:
             pkg(p)
     mod("hermes_cli.config", load_config=rec("load_config", lambda: {}))
@@ -656,7 +664,7 @@ def seam_names():
     return ["load_config", "logger.debug", "logger.info", "logger.warning", "logger.error",
             "read_configured_image_provider", "read_configured_image_model", "upscale_image",
             "fal_key_set", "resolve_managed_fal_gateway", "build_no_backend_setup_message",
-            "image_generate_tool", "resolve_local_source_to_data_url", "_run_async",
+            "image_generate_tool", "resolve_local_source_to_data_url", "_run_async", "run_async",
             "ensure_plugins_discovered", "get_provider", "normalize_reference_images",
             "managed_route", "resolve_managed_krea_gateway", "fallback_to_fal_enabled",
             "provider.capabilities", "provider.generate", "pil_open", "pil_load",

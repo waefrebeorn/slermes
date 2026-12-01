@@ -24,6 +24,7 @@ core = types.SimpleNamespace(
     _server_connecting=set(), _LOCK_UNAVAILABLE=object(), _MCP_LOOP_DRAIN_TIMEOUT=5.0)
 common._core = core
 sys.modules["tools.mcp_tool_common"] = common
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # tools/mcp/common.py
 tools_pkg.mcp_tool_common = common
 
 lifecycle = types.ModuleType("tools.mcp_tool_lifecycle")

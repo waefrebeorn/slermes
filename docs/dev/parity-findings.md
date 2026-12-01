@@ -1951,3 +1951,22 @@ empty-name case is pinned to the reference's real behaviour: several catalog row
 <area>.json` remembers the area's stub list, so the NEXT bake emits `void *whtarget_is_dispatchable_target_ex(void)` and
 the link dies with `multiple definition`. Delete `_objcache/<area>.json` (and `<area>_stubs.c`) whenever a symbol set
 changes.
+
+
+## F83 — Every MCP oracle stubbed a module path the quarry deleted, so 16 gates measured the real module (CLOSED, 16 areas)
+
+Upstream moved the flat MCP helper modules into a package: `tools/mcp_tool_common.py` -> `tools/mcp/common.py`, and the
+same for `schema`, `errors`, `scope`, `config`, `loop`, `client`, `registration`, `transport`, `handlers`, `health`,
+`oauth` (`ls tools/mcp_tool_common.py` -> "No such file"; `tools/mcp/common.py` exists). The oracles still registered
+their stubs under `tools.mcp_tool_*`, so every `from tools.mcp.common import _core` in the live module bound the REAL
+module instead of the stub: `current_scope`, `_servers`, `_lazy_server_configs` and `_server_tool_scopes` were never
+driven from the fixture (adopted-key visibility answered False, `_server_key` ignored `current_scope`), and the real
+`_filter_suspicious_mcp_servers` ran inside a gate that had no filter port, dropping an entry the C kept.
+
+All 16 oracles now alias the new package name to the same stub object, right after the old-name registration (placing
+it before `sys.modules["tools.mcp_tool_x"] = m` raises `KeyError` at import). 16 areas re-baked and re-recorded:
+169+19+174+148+28+25+25+14+18+9+17+17+50+18+20+26 cases, 0 mismatches.
+
+**Class rule:** a stub keyed by module path is only valid while that path exists. After `sync-upstream.sh`, resolve every
+`tools.*` stub name against the quarry before trusting any verdict from that area -- a moved module turns a stub into a
+no-op and the gate silently measures the reference against itself.

@@ -42,7 +42,10 @@ def _seed(name, **attrs):
 _seed("tools")
 _seed("utils", is_truthy_value=lambda v, default=False: bool(v) if v is not None else default)
 _seed("tools.mcp_tool_common", _core=_Stub("tools.mcp_tool_common._core"), _MISSING=object())
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
 _seed("tools.mcp_tool_schema")
+sys.modules.setdefault("tools.mcp.schema", sys.modules["tools.mcp_tool_schema"])  # quarry moved it: new.py
 # ASCII fixture domain: the real strip_unicode_tags() is an identity transform.
 _seed("tools.ansi_strip", strip_tool_metadata_text=lambda t: t,
       strip_unicode_tags=lambda t: t, strip_unicode_tags_deep=lambda t: t)

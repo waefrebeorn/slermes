@@ -19,7 +19,9 @@ def _mod(name, **attrs):
 tools = _mod("tools"); tools.__path__ = [Q + "/tools"]
 _mod("tools.ansi_strip", strip_unicode_tags=lambda s: s)
 _mod("tools.mcp_tool_common", exact_mcp_identifier=lambda s, w: s, mcp_field=lambda b, *a: None)
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
 _mod("tools.mcp_tool_schema", mcp_prefixed_tool_name=lambda s, n: n)
+sys.modules.setdefault("tools.mcp.schema", sys.modules["tools.mcp_tool_schema"])  # quarry moved it: new.py
 _mod("tools.tool_output_truncate", truncate_head_tail=lambda *a, **k: (a[0] if a else ""))
 
 NAME = "w9_mcptoolcon_4e294e_live"

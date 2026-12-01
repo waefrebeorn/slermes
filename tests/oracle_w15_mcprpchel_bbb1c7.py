@@ -41,7 +41,14 @@ _seen = {"oauth": False, "enabled": False, "portable": {}, "owners": {}, "instal
 
 _seed("hermes_cli.mcp_config", _oauth_tokens_present=lambda n: _seen["oauth"])
 _seed("tools.mcp_tool_common", mcp_server_enabled=lambda cfg: _seen["enabled"])
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
 _seed("tools.mcp_tool_config", _filter_suspicious_mcp_servers=lambda x: x)
+sys.modules.setdefault("tools.mcp.config", sys.modules["tools.mcp_tool_config"])  # quarry moved it: new.py
+# `from tools.mcp.config import _filter_suspicious_mcp_servers` -- the module moved (tools/mcp/config.py). Stubbed only
+# under the old name, the REAL filter ran and dropped the empty-config entry, which the C port (no filter of its own)
+# kept: 3 spurious diffs. The filter is its own security surface and gets its own gate.
+sys.modules.setdefault("tools.mcp.config", sys.modules["tools.mcp_tool_config"])
 _seed("hermes_cli.plugins", discover_plugins=lambda: None,
       get_plugin_manager=lambda: types.SimpleNamespace(
           get_portable_mcp_servers=lambda: _seen["portable"],

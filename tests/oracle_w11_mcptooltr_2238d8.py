@@ -45,9 +45,12 @@ _seed("agent")
 _seed("hermes_cli")
 _seed("agent.proxy_bypass", is_loopback_host=lambda h: False, should_bypass_proxy=lambda u: False)
 _seed("tools.mcp_tool_errors")
+sys.modules.setdefault("tools.mcp.errors", sys.modules["tools.mcp_tool_errors"])  # quarry moved it: new.py
 _seed("tools.mcp_tool_lifecycle")
 _seed("hermes_cli.process_identity")
 _seed("tools.mcp_tool_common", _core=_Stub("tools.mcp_tool_common._core"))
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
 _seed("tools.mcp_tool_node_abi")
 
 import os as _qos, sys as _qsys

@@ -371,6 +371,8 @@ def install_stubs(ctx, inp):
         {"toolset_allowed_for_platform"})
     sys.modules["tools.mcp_tool_common"] = _import_guard_module(
         "tools.mcp_tool_common", "_parse_boolish", {"_parse_boolish"})
+    sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+    sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
     sys.modules["hermes_cli.config_backend"] = _import_guard_module(
         "hermes_cli.config_backend", "supports_file_tooling", {"supports_file_tooling"})
     sys.modules["hermes_cli.mcp_security"] = _import_guard_module(

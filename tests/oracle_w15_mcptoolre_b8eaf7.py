@@ -36,7 +36,9 @@ _mod("tools.mcp_tool_common",
      _parse_boolish=lambda v, default=True: default,
      _core=_core, _resolve_tool_timeout=_noop, mcp_field=_noop,
      mcp_server_enabled=lambda c: True)
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
 _mod("tools.mcp_tool_config")
+sys.modules.setdefault("tools.mcp.config", sys.modules["tools.mcp_tool_config"])  # quarry moved it: new.py
 _mod("tools.mcp_tool_events",
      events_enabled=lambda c: False,
      _make_list_event_types_handler=_noop, _make_subscribe_event_handler=_noop,
@@ -44,12 +46,15 @@ _mod("tools.mcp_tool_events",
 _handler_names = ("_make_check_fn", "_make_get_prompt_handler", "_make_list_prompts_handler",
                   "_make_list_resources_handler", "_make_read_resource_handler", "_make_tool_handler")
 _mod("tools.mcp_tool_handlers", **{n: _noop for n in _handler_names})
+sys.modules.setdefault("tools.mcp.handlers", sys.modules["tools.mcp_tool_handlers"])  # quarry moved it: new.py
 _mod("tools.mcp_tool_schema",
      _scan_mcp_description=_noop, _convert_mcp_schema=lambda n, t: {"name": n},
      _UTILITY_CAPABILITY_ATTRS={}, _build_utility_schemas=lambda n: [],
      _normalize_name_filter=lambda *a, **k: set(), matches_name_filter=lambda *a: False)
+sys.modules.setdefault("tools.mcp.schema", sys.modules["tools.mcp_tool_schema"])  # quarry moved it: new.py
 _mod("tools.mcp_tool_scope",
      _key_name=_noop, _key_scope=_noop, _resolve_server_key=_noop, _server_key=_noop)
+sys.modules.setdefault("tools.mcp.scope", sys.modules["tools.mcp_tool_scope"])  # quarry moved it: new.py
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))

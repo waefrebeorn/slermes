@@ -37,10 +37,12 @@ CORE = SimpleNamespace(_lock=nullcontext(), _server_connect_retry_after={}, _ser
 common = types.ModuleType("tools.mcp_tool_common")
 common._core = CORE
 sys.modules["tools.mcp_tool_common"] = common
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # tools/mcp/common.py
 tools.mcp_tool_common = common
 loopmod = types.ModuleType("tools.mcp_tool_loop")
 loopmod._stop_mcp_loop = lambda only_if_idle: CASE.get("loop_result", False)
 sys.modules["tools.mcp_tool_loop"] = loopmod
+sys.modules.setdefault("tools.mcp.loop", sys.modules["tools.mcp_tool_loop"])  # quarry moved it
 tools.mcp_tool_loop = loopmod
 
 # psutil double (imported inside functions).

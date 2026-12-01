@@ -36,6 +36,13 @@ core = _Attr(_mcp_registry_scope=lambda: None, _server_tool_scopes={},
 pkg = _mod("tools")
 pkg.__path__ = [Q + "/tools"]
 _mod("tools.mcp_tool_common", _core=core)
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+# the quarry moved the shared registry to `tools.mcp.common` (scope.py:19 `from tools.mcp.common import _core`), so a
+# stub registered only under the OLD path left the live module bound to the REAL core: current_scope, servers, lazy and
+# _server_tool_scopes were never driven from the fixture and adopted-key visibility answered False.
+_mcp = _mod("tools.mcp")
+_mcp.__path__ = [Q + "/tools/mcp"]
+_mod("tools.mcp.common", _core=core)
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
@@ -44,6 +51,7 @@ SRC = _quarry_src("/tools/mcp_tool_scope.py")
 spec = importlib.util.spec_from_file_location("tools.mcp_tool_scope", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["tools.mcp_tool_scope"] = live
+sys.modules.setdefault("tools.mcp.scope", sys.modules["tools.mcp_tool_scope"])  # quarry moved it: new.py
 spec.loader.exec_module(live)
 
 

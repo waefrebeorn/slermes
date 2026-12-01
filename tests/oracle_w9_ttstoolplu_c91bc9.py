@@ -40,7 +40,14 @@ def compute(r):
         _STATE["cmd"] = bool(r.get("has_command"))
         live.BUILTIN_TTS_PROVIDERS = builtins
         live.NOUS_MANAGED_PROVIDER = nous
-        return live._plugin_route_key(r.get("provider", ""), {})
+        # `has_command` means the user declared a SAME-NAMED `type: command` provider, and _plugin_route_key only sees
+        # it through `<section>.providers.<name>` (command_provider.py:291-297), so the oracle has to hand that config
+        # over instead of an empty dict -- with {} the command branch can never fire and the case is unwinnable.
+        cfg = {}
+        if r.get("has_command"):
+            name = (r.get("provider") or "").lower().strip()
+            cfg = {"providers": {name: {"type": "command", "command": "say hi"}}}
+        return live._plugin_route_key(r.get("provider", ""), cfg)
     if f == "voice_kwargs":
         return live._plugin_voice_kwargs(r.get("config"))
     if f == "voice_compatible":

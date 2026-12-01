@@ -44,8 +44,12 @@ _seed("tools")
 _seed("tools.mcp_tool_common", _core=_Stub("core"),
       _get_lifecycle_seconds=lambda *a, **k: 0.0,
       _jittered=lambda x: x, _resolve_tool_timeout=lambda c: 30.0)
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: new.py
+sys.modules.setdefault("tools.mcp.common", sys.modules["tools.mcp_tool_common"])  # quarry moved it: tools/mcp/common.py
 _seed("tools.mcp_tool_errors")
+sys.modules.setdefault("tools.mcp.errors", sys.modules["tools.mcp_tool_errors"])  # quarry moved it: new.py
 _seed("tools.mcp_tool_registration")
+sys.modules.setdefault("tools.mcp.registration", sys.modules["tools.mcp_tool_registration"])  # quarry moved it: new.py
 _seed("tools.mcp_tool_sampling")
 
 import os as _qos, sys as _qsys
