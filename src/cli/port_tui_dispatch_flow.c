@@ -652,6 +652,24 @@ json_t *ctd_enter_inline_command_flow(ctd_io_t *io, const char *text, bool has_i
             r = ctd_seam(io, "self.process_command", a3);
             if (ctd_raised(r)) return r;
             json_free(r);
+        } else {
+            /* Fifth route: a plugin command registered busy_policy="dispatch" runs on its own thread BESIDE the turn
+               (inline_commands.py:39 -> _run_beside_turn -> cli._run_plugin_command_beside_turn(text)). The port stopped
+               at the four built-in routes, so such a command was queued instead of dispatched. */
+            json_t *a4 = json_object();
+            json_set(a4, "text", json_string(text));
+            json_set(a4, "has_images", json_bool(has_images));
+            r = ctd_seam(io, "self._should_handle_plugin_command_inline", a4);
+            if (ctd_raised(r)) return r;
+            handled = ctd_truthy(r);
+            json_free(r);
+            if (handled) {
+                json_t *a5 = json_object();
+                json_set(a5, "text", json_string(text));
+                r = ctd_seam(io, "self._run_plugin_command_beside_turn", a5);
+                if (ctd_raised(r)) return r;
+                json_free(r);
+            }
         }
     }
     if (!handled) return json_bool(false);
@@ -1155,7 +1173,10 @@ json_t *ctd_handle_ctrl_c_flow(ctd_io_t *io) {
     json_append(closers, json_string("_slash_confirm_state"));
     json_append(closers, json_string("_model_picker_state"));
     json_append(closers, json_string("_command_palette_state"));
-    json_append(closers, json_string("_gateway_command_wait"));
+    /* PLURAL: the reference passes ("_gateway_command_waits", lambda: stop_newest_wait(self)) -- a LIST of waits, one
+       per queued gateway command (cli_tui_mixin.py:939). The port emitted the singular state name it uses internally, so
+       every ctrl-C trace that reached this superset differed by one character in a name the UI canceller has to match. */
+    json_append(closers, json_string("_gateway_command_waits"));
     json_t *args = json_object();
     json_set(args, "closers", closers);
     r = ctd_seam(io, "self._tui_cancel_foreground_ui", args);

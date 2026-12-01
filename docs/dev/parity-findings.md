@@ -1276,7 +1276,7 @@ Also closed by measurement, not by code: `w32_clituirunt_1dc8f7` (20), `w30_base
 instrument ageing, not port defects, and saying which is which is the point.
 
 
-## F50 — tools_config: the plugin-toolset fallback branch is unmodelled in C (OPEN, 5 of 114)
+## F50 — tools_config: the plugin-toolset fallback branch is unmodelled in C (CLOSED 2026-11-28, 5 -> 0 of 115)
 
 **`tools_config_flow2` 14 -> 5.** The oracle was blind twice: `_resolve_preset` (tools_config.py:515) was extracted
 nowhere, so `_composite_toolsets` died on a NameError, and fixing that exposed the next helper (`_left_core_core_bundles`)
@@ -1303,3 +1303,45 @@ Clearing it needs all three layers, in this order: (1) port the branch in C with
 `get_plugin_toolset_default_platforms_nowait` / `get_plugin_toolset_view_nowait` in the fixture for every case that
 reaches it, (3) a case whose `_projected_plugin_toolsets()` is None AND whose registry answer differs from the inlined map,
 so an implementation that ignores the seam cannot pass.
+
+
+### F50 closed
+
+Ported `tc2_plugin_toolset_default_platforms` (the `_projected_plugin_toolsets()`-else-registry branch, seams
+`gateway_plugin_toolset_platforms` / `get_plugin_toolset_default_platforms_nowait`) and -- the part that mattered --
+**the platform membership test the port had dropped**: `platform in scoped.get(pts, {platform})`. Without it a plugin
+toolset registered with `default_platforms=["discord"]` was enabled on telegram, which is a behaviour bug, not a trace
+difference. One new fixture case (`default-platforms excludes a toolset`) fails if the port ignores the seam.
+
+Two traps on the way: the fixture's seam entries have to be **specs** (`{"ret": {...}}`), because an oracle's recorder
+reads `entry.get("ret")` and a bare `{}` therefore means "ret: None" -- which surfaced as
+`'NoneType' object has no attribute 'get'` from inside the reference; and the file needed a forward declaration because
+the flow is transcribed in reference order, so `_projected_plugin_toolsets` is defined 300 lines after its first caller.
+
+## F51 — tui dispatch: five routes, the port had four (CLOSED, 15 -> 0 of 132)
+
+Two real port gaps behind 15 reds:
+
+- **The closers name.** `_tui_handle_ctrl_c` passes `("_gateway_command_waits", lambda: stop_newest_wait(self))` -- a
+  LIST of waits (cli_tui_mixin.py:939). The port emitted its internal singular state name, so every ctrl-C trace that
+  reached that superset differed by one character in a name the UI canceller has to match.
+- **The fifth inline route.** `hermes_cli/cli_tui/inline_commands.py:34` now has five routes; the port implemented the
+  four built-ins and stopped. A plugin command registered `busy_policy="dispatch"` was therefore QUEUED instead of run
+  beside the turn (#75221's whole point). Ported the predicate + `self._run_plugin_command_beside_turn` seam.
+
+The oracle needed both halves of the same drift: the inline router **moved out of the mixin** into
+`hermes_cli/cli_tui/inline_commands.py`, so `enter_inline_command` was unbound (every case that reached the mid-turn slash
+routes died with `name 'enter_inline_command' is not defined`), and the double implemented four of five predicates, so the
+real `_ROUTES` loop then raised `AttributeError` on `_should_handle_plugin_command_inline`. Binding the REAL function
+(its module globals carry the route table) rather than re-implementing it is what made the missing route visible.
+
+## F52 — setup: the first-time power menu was restructured upstream (OPEN, 14 of 177)
+
+`setup_flow2` went 15 -> 14 by making two hand-listed stubs whole (`hermes_cli.auth` and `hermes_cli.setup_quick` are now
+the real module namespaces with the seams layered on top; the stub was one symbol short three times running:
+`_load_auth_store`, `first_run_power_rows`, `cfg_get`). The remaining diff is a **real port gap**: the reference's
+first-time branch now builds its menu from `setup_quick.first_run_power_rows(config, imported_from)`
+(`hermes_cli/setup.py:740-742`) and prompts **"How do you want to power Hermes?"**, while `src/cli/setup_flow2.c:1187`
+still prompts the older **"How would you like to set up Hermes?"** with the pre-`power` label list. That is a restructured
+first-run flow, not a string fix: it needs the power-rows table, the `_FIRST_TIME_MODES` tail, the index split
+(`pick < len(power)` selects a power row, otherwise a mode), and fixture cases for both halves. Left red on purpose.

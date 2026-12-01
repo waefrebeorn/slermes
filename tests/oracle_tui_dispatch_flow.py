@@ -136,6 +136,20 @@ def exc_spec(e):
 
 
 # ── AST extraction + namespace seeding ───────────────────────────────────
+#
+# The inline-command router MOVED to its own module: hermes_cli/cli_tui/inline_commands.py:43 now owns
+# enter_inline_command(cli, event, text, has_images), and _tui_enter_inline_command (cli_tui_mixin.py:1449) is a thin
+# wrapper that calls it. The oracle only parsed the mixin, so the free function was unbound and every case that reached
+# the mid-turn slash routes died with "name 'enter_inline_command' is not defined". Bind the REAL function (its module
+# globals carry the _ROUTES table the port models as its branch list) instead of re-implementing it here.
+try:
+    if str(QUARRY) not in sys.path:
+        sys.path.insert(0, str(QUARRY))
+    from hermes_cli.cli_tui.inline_commands import enter_inline_command as _live_enter_inline_command
+except Exception as _ic_exc:  # pragma: no cover
+    print("ORACLE tui_dispatch_flow: inline_commands unavailable: %r" % (_ic_exc,), file=sys.stderr)
+    _live_enter_inline_command = None
+
 _src_text = Path(SRC).read_text(encoding="utf-8")
 _tree = ast.parse(_src_text)
 FLAGS = __future__.annotations.compiler_flag
@@ -144,6 +158,8 @@ ns = {
     "queue": queue, "shutil": shutil, "threading": threading,
     "time": types.ModuleType("time"), "Path": Path, "Optional": Optional,
 }
+if _live_enter_inline_command is not None:
+    ns["enter_inline_command"] = _live_enter_inline_command
 
 
 def _exec_node(node):
@@ -401,6 +417,12 @@ def run_case(func, inp):
         "self._should_handle_background_command_inline", {"text": text, "has_images": has_images})
     sd._should_handle_stop_command_inline = lambda text, has_images: stub(
         "self._should_handle_stop_command_inline", {"text": text, "has_images": has_images})
+    # Fifth route (inline_commands.py:39): plugin commands with busy_policy="dispatch" run beside the turn. The double
+    # stopped at the four built-in predicates, so the real _ROUTES loop raised AttributeError on this one.
+    sd._should_handle_plugin_command_inline = lambda text, has_images: stub(
+        "self._should_handle_plugin_command_inline", {"text": text, "has_images": has_images})
+    sd._run_plugin_command_beside_turn = lambda text: stub(
+        "self._run_plugin_command_beside_turn", {"text": text})
     sd.process_command = lambda text: stub("self.process_command", {"text": text})
     sd._clear_active_overlays_for_interrupt = lambda: stub("self._clear_active_overlays_for_interrupt", {})
     sd._connection_cancel = lambda: stub("self._connection_cancel", {})

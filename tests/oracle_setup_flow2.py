@@ -69,6 +69,19 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "setup_flow2_home"))
 
+# Imported BEFORE hermes_cli is stubbed: once sys.modules["hermes_cli"] is a stub package the real submodule can no
+# longer resolve, and the wizard's credential path needs the genuine hermes_cli.auth namespace.
+if str(QUARRY) not in sys.path:
+    sys.path.insert(0, str(QUARRY))
+try:
+    import hermes_cli.auth as _REAL_AUTH
+except Exception:  # pragma: no cover -- the stubs below then stand alone, as before
+    _REAL_AUTH = None
+try:
+    import hermes_cli.setup_quick as _REAL_SETUP_QUICK
+except Exception:  # pragma: no cover
+    _REAL_SETUP_QUICK = None
+
 SRC = str(QUARRY / "hermes_cli" / "setup.py")
 SRC_TEXT = open(SRC, encoding="utf-8").read()
 ANN_FLAG = __future__.annotations.compiler_flag
@@ -364,7 +377,23 @@ def install_module_stubs():
     sys.modules["hermes_cli"] = hcli
 
     def mod(name, **attrs):
+        """Stub module: the REAL module's namespace first (when the quarry has it), seams on top.
+
+        A hand-listed stub is a snapshot of what the reference imported the day it was written. Upstream adds one lazily
+        imported symbol per release and the area grades "python raised" while the port is right: this oracle lost
+        hermes_cli.auth._load_auth_store, then setup_quick.first_run_power_rows, then config.cfg_get -- three rounds of the
+        same fault. Copy the real namespace and override the seams; explicit attrs still win.
+        """
         m = types.ModuleType(name)
+        try:
+            import importlib as _il
+            real = _il.import_module(name)
+            if real is not m and getattr(real, "__file__", "") and str(QUARRY) in str(real.__file__):
+                for k, v in vars(real).items():
+                    if not k.startswith("__"):
+                        setattr(m, k, v)
+        except Exception:
+            pass
         for k, v in attrs.items():
             setattr(m, k, v)
         sys.modules[name] = m
@@ -375,7 +404,29 @@ def install_module_stubs():
               managed_error=mk("managed_error", lambda a, k: {"msg": a[0]}))
     hcli.config = cfg
     mod("hermes_cli.config_backups", backup_config=backup_config_rec)
-    mod("hermes_cli.auth", get_active_provider=mk("get_active_provider", lambda a, k: {}))
+    # agent/credential_pool.py imports ~20 names from hermes_cli.auth at module scope (lines 35-55), including
+    # _load_auth_store, and hermes_cli/auth.py itself does `from agent.credential_pool import load_pool` lazily
+    # (auth.py:406). The stub carried one function, so that chain died with
+    # "cannot import name '_load_auth_store' from 'hermes_cli.auth' (unknown location)". Serve the pool module as a
+    # SEAM instead of letting the real one import: the port models credential-pool lookup as state, never as this module.
+    _pool = types.ModuleType("agent.credential_pool")
+    _pool.load_pool = mk("load_pool", lambda a, k: None)
+    for _n in ("read_credential_pool", "write_credential_pool", "CredentialPool"):
+        setattr(_pool, _n, mk(_n, lambda a, k: None))
+    sys.modules["agent.credential_pool"] = _pool
+    _ag = sys.modules.get("agent")
+    if _ag is not None:
+        _ag.credential_pool = _pool
+    # The wizard's credential path reaches modules that do `from hermes_cli.auth import _load_auth_store, ...` at call
+    # time (hermes_cli/auth_codex.py:124/855/886, anon_auth.py:190/1020, agent/credential_sources.py:181). The stub carried
+    # one function, so the first such import died with "cannot import name '_load_auth_store' from 'hermes_cli.auth'
+    # (unknown location)" and the whole run setup-wizard path was unmeasurable. Copy the REAL module's namespace (it imports
+    # cleanly from the quarry) and keep only get_active_provider seamed -- a hand-listed stub keeps being one symbol short.
+    _auth = mod("hermes_cli.auth", get_active_provider=mk("get_active_provider", lambda a, k: {}))
+    if _REAL_AUTH is not None:
+        for _k, _v in vars(_REAL_AUTH).items():
+            if _k != "get_active_provider":
+                setattr(_auth, _k, _v)
     obs = mod("hermes_cli.observability")
     obs.__path__ = []
     hcli.observability = obs
@@ -390,6 +441,14 @@ def install_module_stubs():
              _run_blank_slate_setup=mk("_run_blank_slate_setup", lambda a, k: {}),
              _run_quick_setup=mk("_run_quick_setup", lambda a, k: {}),
              _run_portal_one_shot=mk("run_portal_one_shot", lambda a, k: {}))
+    # Same lesson as hermes_cli.auth: the four seamed runners are not the whole surface. The wizard also reads
+    # first_run_power_rows (setup_quick.py:171) and would raise AttributeError on it. Copy the real namespace and keep the
+    # seams on top -- a hand-listed stub is always one symbol short of what the reference imports next.
+    if _REAL_SETUP_QUICK is not None:
+        for _k, _v in vars(_REAL_SETUP_QUICK).items():
+            if _k not in ("_run_first_time_quick_setup", "_run_blank_slate_setup", "_run_quick_setup",
+                          "_run_portal_one_shot"):
+                setattr(sq, _k, _v)
     hcli.setup_quick = sq
 
 

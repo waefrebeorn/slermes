@@ -37,6 +37,10 @@ typedef struct tc2_flow_io_t {
     void   *ctx;
 } tc2_flow_io_t;
 
+/* Forward declarations: the flow is transcribed in reference order, so a callee can precede its definition. */
+json_t *tc2_projected_plugin_toolsets(tc2_flow_io_t *io);
+json_t *tc2_plugin_toolset_default_platforms(tc2_flow_io_t *io);
+
 static void tc2_trace(tc2_flow_io_t *io, const char *token) {
     if (!io || !io->trace || io->trace->type != JSON_ARRAY) return;
     json_append(io->trace, json_string(token));
@@ -411,10 +415,24 @@ json_t *tc2_composite_toolsets(tc2_flow_io_t *io, json_t *toolset_names, const c
 /* ==================================================================== */
 /* 6. _enabled_plugin_toolsets                                            */
 /* ==================================================================== */
+/* PoP: tc2_plugin_toolset_default_platforms @ hermes_cli/tools_config.py:_plugin_toolset_default_platforms */
+json_t *tc2_plugin_toolset_default_platforms(tc2_flow_io_t *io) {
+    json_t *projected = tc2_projected_plugin_toolsets(io);
+    if (tc2_raised(projected)) return projected;
+    bool has_projection = tc2_truthy(projected);
+    json_free(projected);
+    if (has_projection) {
+        json_t *prov = tc2_seam(io, "gateway_plugin_toolset_platforms", NULL);
+        if (tc2_raised(prov)) return prov;
+        if (!prov || tc2_is_null(prov)) { json_free(prov); return json_object(); }
+        return prov;
+    }
+    return tc2_seam(io, "get_plugin_toolset_default_platforms_nowait", NULL);
+}
+
 /* PoP: tc2_enabled_plugin_toolsets @ hermes_cli/tools_config.py:_enabled_plugin_toolsets */
 json_t *tc2_enabled_plugin_toolsets(tc2_flow_io_t *io, json_t *config, const char *platform,
                                     json_t *toolset_names, json_t *plugin_ts_keys, json_t *constants) {
-    (void)io;
     json_t *out = json_array();
     json_t *known = json_array();
     json_t *kpts = json_obj_get(config, "known_plugin_toolsets");
@@ -424,12 +442,28 @@ json_t *tc2_enabled_plugin_toolsets(tc2_flow_io_t *io, json_t *config, const cha
             for (size_t i = 0; i < json_len(kp); i++) tc2_add(known, tc2_sval(json_get(kp, i)));
     }
     json_t *doff = json_obj_get(constants, "default_off_toolsets");
+    /* scoped: default_platforms per plugin toolset. The reference computes it when the caller passes None
+       (tools_config.py:567) and then requires `platform in scoped.get(pts, {platform})` -- the port tested only the
+       default-off and known-for-platform sets, so a toolset registered with default_platforms=[discord] was enabled on
+       telegram. The membership test is the whole point of the map. */
+    json_t *scoped = tc2_plugin_toolset_default_platforms(io);
+    if (tc2_raised(scoped)) { json_free(known); json_free(out); return scoped; }
     size_t n = (plugin_ts_keys && plugin_ts_keys->type == JSON_ARRAY) ? json_len(plugin_ts_keys) : 0;
     for (size_t i = 0; i < n; i++) {
         const char *pts = tc2_sval(json_get(plugin_ts_keys, i));
+        bool platform_ok = true;
+        if (scoped && scoped->type == JSON_OBJECT) {
+            json_t *entry = json_obj_get(scoped, pts);
+            if (entry && entry->type == JSON_ARRAY) {
+                platform_ok = false;
+                for (size_t j = 0; j < json_len(entry); j++)
+                    if (strcmp(tc2_sval(json_get(entry, j)), platform) == 0) { platform_ok = true; break; }
+            }
+        }
         if (tc2_has(toolset_names, pts) ||
-            (!tc2_has(doff, pts) && !tc2_has(known, pts))) tc2_add(out, pts);
+            (platform_ok && !tc2_has(doff, pts) && !tc2_has(known, pts))) tc2_add(out, pts);
     }
+    json_free(scoped);
     json_free(known);
     return tc2_sorted(out);
 }
