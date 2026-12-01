@@ -1161,3 +1161,28 @@ symptom:
 
 The pattern worth naming: `(unknown location)` plus a name the module "should" have means the oracle is missing a stub
 entry; `(unknown location)` plus a *chain* means the layer under test is not modelled at the same depth on both sides.
+
+
+## F46 — a claim list is not a dependency list (`prompt_cache_clock_flow2` 16 -> 6, OPEN on 6)
+
+The oracle's `PORTED` list holds the 40 defs this area CLAIMS, and the extractor binds exactly those. But several claimed
+defs CALL helpers the list omits, and the extracted body then referenced an unbound name:
+
+- `request_write_tier` -> `_payload_tier` (`agent/prompt_cache_clock.py:563` -> `:574`) -- 10 cases;
+- `stored_cache_window` -> `_stored_window` (`:727`) -- 5 cases.
+
+Both raised a BARE `NameError` (no message), which reads exactly like a port defect and is why the area sat at 16. Adding
+the two helpers to the list took it to 6. The rule: for every claimed def, the names it LOADS that are also module-level
+defs in the same file must be in the list, or bound as a seam -- compute that set with `ast` instead of eyeballing:
+
+```python
+need = {n.id for name in PORTED for n in ast.walk(by[name])
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in module_defs and n.id not in PORTED}
+```
+
+That is how the remaining six were found to be a different problem: `prompt_cache_is_cold` imports
+`agent.prompt_cache_lifecycle.warmer.cache_touch_snapshot` (`:838`), a submodule the oracle never registers -- so it
+raises `ModuleNotFoundError` with an empty trace while the port's own model of the same reading (seams `agent_interface`,
+`current_generation`, `normalize_route_base_url`) answers. Registering `.warmer` with a recorder would ADD an event the
+port does not emit; the two sides have to agree on whether `cache_touch_snapshot` is a seam or an inlined read before this
+area can close.

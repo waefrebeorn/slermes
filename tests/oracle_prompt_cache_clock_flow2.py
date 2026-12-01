@@ -49,6 +49,15 @@ PORTED = [
     "_fallback_event", "restore_cache_clock", "_unknown", "_window", "cache_window",
     "_saved_route_changed", "stored_cache_window", "cache_window_payload", "_field",
     "_clock", "_cache_line", "render_prompt_cache_line", "prompt_cache_is_cold",
+    # _payload_tier is what request_write_tier actually CALLS (agent/prompt_cache_clock.py:563 -> :574). It is missing
+    # from this list, so the extracted request_write_tier referenced an unbound name and every case raised a bare
+    # NameError -- attributed to the port, which models the same chain inline
+    # (attempt_facts -> classify_route -> route_ttl_ceiling -> rule_anthropic_spec).
+    "_payload_tier",
+    # _stored_window is the helper stored_cache_window dereferences (agent/prompt_cache_clock.py:727). Same class as
+    # _payload_tier: absent from the claim list, so the extracted caller had an unbound name and every case raised a
+    # bare NameError that read like a port failure.
+    "_stored_window",
 ]
 CLASSES = ["CacheEvent", "CacheWindow", "_Ctx", "_Verdict"]
 WANTED = set(PORTED)
