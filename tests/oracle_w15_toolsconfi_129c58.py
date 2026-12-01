@@ -56,6 +56,10 @@ def _matches_name_filter(tool_name, patterns):
 
 _stub("tools")
 _stub("tools.mcp_tool_schema", matches_name_filter=_matches_name_filter)
+# tools_config_mcp.py:20-24 imports it from `tools.mcp.schema` inside a try/except ImportError whose fallback is a
+# literal `tool_name in patterns` -- so the old-path double above was never reached and every glob exclude silently
+# behaved as a literal one (ps-exclude-star reported all three tools preselected).
+_stub("tools.mcp.schema", matches_name_filter=_matches_name_filter)
 
 
 def load(name, path):

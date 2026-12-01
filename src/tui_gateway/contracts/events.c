@@ -148,6 +148,7 @@ static const ev_field ev_f13[] = {
     {"error_surface", "ErrorSurface | None", 0},
     {"partial", "bool | None", 0},
     {"persisted_turn", "PersistedTurn | None", 0},
+    {"paused", "bool | None", 0},
 };
 static const ev_field ev_f14[] = {
     {"kind", "str", 1},
@@ -179,6 +180,7 @@ static const ev_field ev_f15[] = {
     {"provider", "str | None", 0},
     {"fallback_model", "str | None", 0},
     {"plan_gauge", "PlanGauge | None", 0},
+    {"prompt_cache_warm_until", "float | None", 0},
 };
 static const ev_field ev_f16[] = {
     {"session_id", "str", 1},
@@ -249,6 +251,7 @@ static const ev_field ev_f26[] = {
 };
 static const ev_field ev_f27[] = {
     {"key", "str", 1},
+    {"scope", "Literal['session', 'account'] | None", 0},
 };
 static const ev_field ev_f28[] = {
     {"selector", "str", 1},
@@ -585,6 +588,15 @@ static const ev_field ev_f71[] = {
     {"broadcast_id", "str | None", 0},
 };
 
+/* events.py:395-401 PluginCardPayload -- the port pointed plugin.card at ev_f19 (AgentPrintPayload's {"text"}),
+   so the schema enumeration reported one field where the reference reports four. */
+static const ev_field ev_f72[] = {
+    {"plugin_id", "str", 1},
+    {"card_id", "str", 1},
+    {"text", "str", 1},
+    {"directive", "PluginCardDirectivePayload | None", 0},
+};
+
 static const ev_contract ev_catalog[] = {
     {"gateway.ready", "GatewayReadyPayload", 0,
      "First frame of a connection: the resolved skin, the change-event capability and the "
@@ -631,14 +643,14 @@ static const ev_contract ev_catalog[] = {
      ev_f12, 4},
     {"message.complete", "MessageCompletePayload", 0,
      "The turn ended: final text, usage and outcome.",
-     ev_f13, 16},
+     ev_f13, 17},
     {"status.update", "StatusUpdatePayload", 0,
      "Transient status line (kind: status, lifecycle, compacting, goal, loop, heartbeat, "
      "process, \342\200\246).",
      ev_f14, 2},
     {"session.usage", "SessionUsagePayload", 0,
      "Mid-turn usage tick; message.complete carries the authoritative final usage.",
-     ev_f15, 25},
+     ev_f15, 26},
     {"session.title", "SessionTitlePayload", 0,
      "Auto-titling renamed the session (``session_id`` is the stored key).",
      ev_f16, 2},
@@ -648,6 +660,11 @@ static const ev_contract ev_catalog[] = {
     {"review.summary", "ReviewSummaryPayload", 0,
      "Background review of the last turn finished.",
      ev_f18, 1},
+    /* events.py:404 `event("plugin.card", PluginCardPayload, ...)` -- added upstream between review.summary and
+       agent.print; the catalog skipped it, so every enumeration (catalog, schema_all, select) failed on 5 cases. */
+    {"plugin.card", "PluginCardPayload", 0,
+     "A plugin posted a card into the session (a note, no model turn).",
+     ev_f72, 4},
     {"agent.print", "AgentPrintPayload", 0,
      "A status line the agent printed during a local viewer's turn.",
      ev_f19, 1},
@@ -674,7 +691,7 @@ static const ev_contract ev_catalog[] = {
      ev_f26, 7},
     {"notification.clear", "NotificationClearPayload", 0,
      "Withdraw the notice with this key.",
-     ev_f27, 1},
+     ev_f27, 2},
     {"tip.show", "TipShowPayload", 0,
      "Point at a desktop element with a one-line tip bubble.",
      ev_f28, 4},

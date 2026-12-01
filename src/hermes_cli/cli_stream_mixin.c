@@ -59,9 +59,11 @@ json_t *w15_clistream_56f8e8_slow_command_status(const char *command) {
     while (end > start && isspace((unsigned char)end[-1])) end--;
     *end = '\0';  /* NUL at the shortened length */
     const char *out = NULL;
-    if (!strcmp(start, "/reload-mcp")) out = "cli.stream.busy_reload_mcp";
-    else if (!strcmp(start, "/reload-skills") || !strcmp(start, "/reload_skills"))
-        out = "cli.stream.busy_reload_skills";
+    /* cli_stream_mixin.py:35-37 — _SLOW_COMMAND_STATUS_EXACT keys are "/reload mcp" and "/reload skills" (SPACE).
+       The port matched "/reload-mcp", "/reload-skills" and "/reload_skills", so three commands the reference treats
+       as generic ran a busy label that no translation catalog defines. */
+    if (!strcmp(start, "/reload mcp")) out = "cli.stream.busy_reload_mcp";
+    else if (!strcmp(start, "/reload skills")) out = "cli.stream.busy_reload_skills";
     else {
         static const char *const prefixes[] = {
             "/skills search", "/skills browse", "/skills inspect", "/skills install",
