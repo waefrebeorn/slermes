@@ -446,6 +446,24 @@ static void gac_apply_session_usage(json_t *st, const json_t *usage, const gac_s
         if (gac_raise_class(r)) { gac_park(r); return; }
         json_set(st, "_rate_limit_state", r ? r : json_null());
     }
+    /* speaks, warm_until = usage_warm_until(usage)
+     *     if speaks: self.prompt_cache_warm_until = warm_until     (hermes_cli/gateway_agent.py:533-535)
+     * The port omitted this entirely, so the viewer never learned when the prompt cache goes cold: a complete usage dict
+     * without an end means "unknown now" and must REPLACE an older end, while a dict that says nothing leaves it alone.
+     * WARM_UNTIL_SOURCES = {"api_calls", "calls", "prompt_cache_warm_until", "cache_warm_until"}
+     * (hermes_cli/gateway_connection.py:89). */
+    {
+        static const char *WARM[] = {"api_calls", "calls", "prompt_cache_warm_until", "cache_warm_until"};
+        bool speaks = false;
+        for (size_t i = 0; i < sizeof(WARM) / sizeof(WARM[0]); i++)
+            if (json_has(usage, WARM[i])) { speaks = true; break; }
+        if (speaks) {
+            const json_t *end = json_obj_get(usage, "prompt_cache_warm_until");
+            if (!end) end = json_obj_get(usage, "cache_warm_until");
+            json_set(st, "prompt_cache_warm_until",
+                     (gac_is_num(end) && !is_bool(end)) ? json_number(gac_num(end)) : json_null());
+        }
+    }
     const json_t *m = json_obj_get(usage, "model");
     if (jtruth(m)) json_set(st, "model", json_copy(m));
     const json_t *p = json_obj_get(usage, "provider");

@@ -410,6 +410,18 @@ def canon(o):
 def main():
     ns = extract()
     install_stubs(ns)
+    # A method exec'd into a class body does NOT share the module dict, so a STUBHUNT binding (usage_warm_until) stayed
+    # invisible to it: `name 'usage_warm_until' is not defined` survived a successful bind. Bridge only the names each
+    # code object actually LOADS and its globals lack -- propagating everything shadowed builtins (`print`) with
+    # recorders and turned every print into "no script for print".
+    for _v in list(ns.values()):
+        _g = getattr(_v, "__globals__", None)
+        _c = getattr(_v, "__code__", None)
+        if _g is None or _c is None or _g is ns:
+            continue
+        for _name in _c.co_names:
+            if _name in ns and _name not in _g:
+                _g[_name] = ns[_name]
     REAL = {nm: ns[nm] for nm in WANTED}
     cases = 0
     mism = 0
@@ -440,7 +452,23 @@ def main():
             # stub-hunt: bind the REAL helper upstream defines elsewhere
             try: import sys as _sys0; _sys0.path.insert(0, QUARRY)
             except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
-            try: from hermes_cli.gateway_connection import usage_warm_until as _usage_warm_until; ns.setdefault('usage_warm_until', _usage_warm_until)
+            # `from hermes_cli.gateway_connection import usage_warm_until` cannot work here: hermes_cli is a STUB
+            # package (__path__ = []), so the submodule import raises and the binding silently never landed -- the
+            # reference then died with `name 'usage_warm_until' is not defined` and the case was graded as a port
+            # defect. Extract the real function from the quarry source instead of importing through the stub.
+            try:
+                import ast as _ast
+                _gc_src = Path(str(QUARRY)) / "hermes_cli" / "gateway_connection.py"
+                _gc_text = _gc_src.read_text(encoding="utf-8")
+                _gc_tree = _ast.parse(_gc_text)
+                _gc_ns = {"__name__": "hermes_cli.gateway_connection", "__file__": str(_gc_src)}
+                for _node in _gc_tree.body:
+                    if isinstance(_node, _ast.Assign) and any(
+                            getattr(_t, "id", "") == "WARM_UNTIL_SOURCES" for _t in _node.targets):
+                        exec(compile(_ast.Module(body=[_node], type_ignores=[]), str(_gc_src), "exec"), _gc_ns)
+                    elif isinstance(_node, _ast.FunctionDef) and _node.name == "usage_warm_until":
+                        exec(compile(_ast.Module(body=[_node], type_ignores=[]), str(_gc_src), "exec"), _gc_ns)
+                ns["usage_warm_until"] = _gc_ns["usage_warm_until"]
             except Exception as _e0: print('STUBHUNT_FAIL', repr(_e0), file=__import__('sys').stderr)
         try:
             ret, st = drive(ns, func, inp)

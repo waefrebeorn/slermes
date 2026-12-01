@@ -1108,3 +1108,32 @@ Still open, unchanged: `close()` is the pre-refactor body (no `ensure_future`, n
 the oracle's asyncio double has no `ensure_future`/`shield` either -- so the 8 remaining cases cannot even reach a
 comparable state. Both halves are needed together, which is why this is a job for a dedicated pass rather than an
 opportunistic edit.
+
+
+## F44 — keyword-only flags, and a branch the port conflated (`gateway_agent_cli_flow` 17->0, `gateway_enroll_flow`
+18->0, `doctor_tools_flow2` OPEN)
+
+**`gateway_agent_cli_flow`.** `usage_warm_until` was bound by `from hermes_cli.gateway_connection import
+usage_warm_until`, which CANNOT work: `hermes_cli` is a stub package (`__path__ = []`), so the submodule import raises and
+the binding silently never landed -- the reference then died with `name 'usage_warm_until' is not defined` on 12 cases.
+Extract it from the quarry source by AST instead. Two more layers behind it:
+
+- extracted **methods** do not share the module dict, so a binding made on `ns` stays invisible to them. Bridge only the
+  names each code object actually LOADS (`co_names`) and its globals lack -- propagating everything shadowed builtins
+  (`print`) with recorders and turned every print into "no script for print".
+- the port never stored `prompt_cache_warm_until` at all. The reference keeps it from `usage_warm_until(usage)`: a
+  complete dict with no end means "unknown now" and REPLACES an older end, while a dict that says nothing leaves it
+  alone. A viewer that never learns this cannot render the cache state.
+
+**`gateway_enroll_flow`.** `profiles_to_serve` gained keyword-only `include_run_elsewhere`
+(`hermes_cli/profiles.py:1098`). Two call sites differ -- `gateway_multiplex_mode.py:173` asks with all three flags, `:340`
+asks with two -- and the port asked with two in BOTH. A double that always projects the key records a `False` the caller
+never sent, so the double takes `**kw` and records only what was supplied; the port now passes `include_run_elsewhere=True`
+where the reference does.
+
+**`doctor_tools_flow2` (18, OPEN).** `NameError: inspect_git` -- and the real finding is a conflation:
+`_check_git_and_rg` is `_pm_staged_command("git")` -> else `inspect_git(cached=False)` -> `.executable` /
+`.status == "clt_stub"` (`hermes_cli/doctor_tools.py:186-201`). The port calls `_doctor_tool("git")` for both halves, so
+neither the staged-command branch nor the git resolution exists in C, and the `clt_stub` warn/info pair is missing. That
+is a re-port of the function, not a stub fix, and `inspect_git` itself pulls `_locate_git`, `GitResolution`,
+`is_usable_git_executable` and `_CltGitCache` (`hermes_platform/resolver/git.py:237`).

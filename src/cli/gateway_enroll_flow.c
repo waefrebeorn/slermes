@@ -721,6 +721,9 @@ json_t *ge2_flow_implicit_multiplex_blocker(const ge2_seams_t *s) {
     json_t *a = ge2_args0();
     ge2_aset_b(a, "multiplex", true);
     ge2_aset_b(a, "include_parked", true);
+    /* include_run_elsewhere=True: gateway_multiplex_mode.py:173 asks with all three flags, so a profile served by a
+     * plugin elsewhere counts when deciding whether more than one profile exists. The port asked with two. */
+    ge2_aset_b(a, "include_run_elsewhere", true);
     json_t *ps = ge2_scall(s, "profiles_to_serve", a);
     GE2_PROP(ps);
     size_t n = 0;

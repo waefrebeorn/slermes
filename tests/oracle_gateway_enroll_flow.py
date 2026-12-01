@@ -416,9 +416,17 @@ def install_stubs(ns):
     profiles.profile_is_standalone = lambda home: seam(
         "profile_is_standalone", {"home": posix(home)})
 
-    def _profiles_to_serve(multiplex=False, include_parked=False, include_standalone=False):
-        r = seam("profiles_to_serve",
-                 {"multiplex": multiplex, "include_parked": include_parked})
+    # include_run_elsewhere is keyword-only on the reference (hermes_cli/profiles.py:1098-1099) and the caller passes
+    # it; the double's signature stopped at include_standalone, so the reference died with
+    # "got an unexpected keyword argument 'include_run_elsewhere'" on 18 cases.
+    # Record only the flags the CALLER passed: two call sites differ (gateway_multiplex_mode.py:173 asks with
+    # include_run_elsewhere=True, :340 does not), and always emitting the key made the second site record a False the
+    # port never sent. **kw is the only way to see what was actually supplied.
+    def _profiles_to_serve(multiplex=False, include_parked=False, include_standalone=False, **kw):
+        args = {"multiplex": multiplex, "include_parked": include_parked}
+        if "include_run_elsewhere" in kw:
+            args["include_run_elsewhere"] = kw["include_run_elsewhere"]
+        r = seam("profiles_to_serve", args)
         if r is None:
             return None
         return [(nm, PathDouble(h)) for nm, h in r]
