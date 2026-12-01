@@ -1414,3 +1414,21 @@ that third piece the area goes green either way, which is how F11/F13/F14 sat un
 
 One wiring trap: `refused` is a sibling of `receipts` on the case input, not a receipt kind -- the verdict is computed
 from the HOME before any discovery names a receipt, so looking for it inside `receipts` silently misses it.
+
+
+## F56 — two more missing gates in the inbound path (PARTIAL: 14 -> 10 of 165)
+
+Both were calls the port never made, found because the reference import/call failed inside the oracle:
+
+- **`self._mute_drops(event)`** -- `_hm_estop_gate` returns `""` for a muted chat instead of the "Paused." notice
+  (`gateway/run_inbound.py:298`). The port jumped straight to the heartbeat check, so a `/mute`d conversation still
+  received the pause notice on every turn. The method lives on the SLASH-COMMANDS mixin (`gateway/slash_commands.py:751`)
+  and the inbound mixin calls it on the composed runner, which is why the class under test does not define it.
+- **`retired_command_notice(name)`** -- a renamed command is answered mid-run with its one-line notice instead of being
+  queued as the next turn (`gateway/run_inbound.py:666-667`). The port had no retired-name lookup, so `/old_name` sat in
+  the queue and ran later as literal text.
+
+`gateway_inbound_flow` is still red at **10 of 165** (`_hm_busy_slash_or_photo` 7, `_hm_update_prompt_reply` 3) and is NOT
+recorded: the remaining diffs include recorded goldens that still carry `RuntimeError: no script for t` from the seam hole
+above, so a `--force` record now would bake the hole as the expected answer. Rebaseline the `out` field from the oracle
+first (`tests/rebaseline_out.py --area gateway_inbound_flow --dry-run`), then re-record.

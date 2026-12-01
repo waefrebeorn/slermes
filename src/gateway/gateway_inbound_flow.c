@@ -1063,6 +1063,17 @@ static json_t *gif_estop_gate(gif_ctx_t *c, const json_t *args) {
     json_free(allowed);
     if (pass) { json_free(notice); return NULL; }
     json_t *event = json_obj_get(args, "event");
+    /* A muted chat gets NO pause notice either (run_inbound.py:298). The port jumped straight to the heartbeat check,
+       so a /mute'd conversation still received "Paused." on every turn during an emergency stop. */
+    {
+        json_t *margs = json_object();
+        json_set(margs, "event", event ? json_copy(event) : json_null());
+        json_t *muted = gif_call(c, "self._mute_drops", margs);
+        if (gif_is_raise(muted)) { json_free(notice); return muted; }
+        bool is_muted = gif_truthy(muted);
+        json_free(muted);
+        if (is_muted) { json_free(notice); return json_string(""); }
+    }
     if (gif_truthy(json_obj_get(event, "_heartbeat_session_id"))) {
         json_free(notice);
         return json_string("");
@@ -1286,6 +1297,7 @@ static json_t *gif_busy_slash_or_photo(gif_ctx_t *c, const json_t *args) {
         def = gif_call(c, "resolve_command", a);
         if (gif_is_raise(def)) { json_free(cmd); return def; }
     }
+    json_t *cmd_keep = json_copy(cmd);   /* the retired-name lookup below still needs it */
     json_free(cmd);
     /* `if _cmd_def_inner:` — the CommandDef double is a non-null object */
     if (def && def->type != JSON_NULL) {
@@ -1344,6 +1356,26 @@ static json_t *gif_busy_slash_or_photo(gif_ctx_t *c, const json_t *args) {
         return out;
     }
     json_free(def);
+    /* `if _cmd_def_inner is None and (retired := retired_command_notice(_evt_cmd)): return True, retired`
+       (gateway/run_inbound.py:666-667): a RENAMED command is answered mid-run with its one-line notice instead of being
+       queued as the next turn's text. The port had no retired-name lookup at all, so /old_name sat in the queue and the
+       user got a turn that ran the stale word. */
+    if (gif_truthy(cmd_keep)) {
+        json_t *ra = json_object();
+        json_set(ra, "name", json_copy(cmd_keep));
+        json_t *notice = gif_call(c, "retired_command_notice", ra);
+        if (gif_is_raise(notice)) { json_free(cmd_keep); return notice; }
+        bool has_notice = gif_truthy(notice);
+        if (has_notice) {
+            json_t *out = json_array();
+            json_append(out, json_bool(true));
+            json_append(out, notice);
+            json_free(cmd_keep);
+            return out;
+        }
+        json_free(notice);
+    }
+    json_free(cmd_keep);
     /* Telegram photo bursts: queue without interrupt */
     if (gif_str_eq(json_obj_get(event, "message_type"), "photo")) {
         json_t *a = json_object();

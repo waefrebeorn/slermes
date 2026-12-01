@@ -748,6 +748,9 @@ def setup_inbound(args, state, ctx):
     self._peek_session_state = peek
     self._hm_update_reply_refused = lambda event: ctx.call(
         "self._hm_update_reply_refused", ev_arg(event))
+    # _mute_drops lives on the SLASH-COMMANDS mixin (gateway/slash_commands.py:751) and the runner composes both, so the
+    # inbound mixin calls it as self._mute_drops(event) while the class under test does not define it.
+    self._mute_drops = lambda event: ctx.call("self._mute_drops", ev_arg(event))
     self._is_session_running = lambda key: ctx.call("self._is_session_running", {"key": key})
     self._hm_write_update_response = lambda response_text: ctx.call(
         "self._hm_write_update_response", {"response_text": response_text})
@@ -806,7 +809,12 @@ def setup_inbound(args, state, ctx):
             "resolve_command": rec(ctx, "resolve_command",
                                    args_fn=lambda cmd: {"cmd": cmd},
                                    build=lambda r: None if r is None
-                                   else types.SimpleNamespace(**r))},
+                                   else types.SimpleNamespace(**r)),
+            # A renamed command answers mid-run with this one-liner instead of being queued
+            # (gateway/run_inbound.py:666-667). The stub answered an empty module, so the reference raised
+            # ImportError before the function under test ran -- nine cases that read as port defects.
+            "retired_command_notice": rec(ctx, "retired_command_notice",
+                                          args_fn=lambda name: {"name": name})},
         "agent.estop": {
             "paused_reply": rec(ctx, "agent.estop.paused_reply", args_fn=lambda: {})},
         "tools.slash_confirm": {
@@ -921,8 +929,8 @@ SEAM_NAMES = [
     "agent.clear_interrupt", "agent.steer", "request_hard_interrupt",
     "event_stream.note_progress", "event_stream.publish", "publish_api_event",
     # run_inbound seams
-    "event.get_command", "resolve_command", "self._session_key_for_source",
-    "self._peek_session_state", "self._hm_update_reply_refused",
+    "event.get_command", "resolve_command", "retired_command_notice", "self._session_key_for_source",
+    "self._peek_session_state", "self._hm_update_reply_refused", "self._mute_drops",
     "self._is_session_running", "slash_confirm.get_pending",
     "approval.has_blocking_approval", "agent.estop.paused_reply",
     "self._hm_write_update_response", "t", "approval_input_words",
