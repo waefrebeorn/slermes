@@ -47,9 +47,20 @@ def _rekey_project(store, meta, old_workdir, new_workdir):
         raise OSError("target identity already exists: rekey refused")
 
 
+def resolve_usable_git(env=None, **kw):
+    """hermes_platform.resolver.git.resolve_usable_git (quarry line 266) as the runner sees it.
+
+    The live resolver is a PATH lookup of ``git`` whose only refusal is macOS's uninstalled
+    ``/usr/bin/git`` CLT stub -- a branch that cannot fire on this NT host, so the answer here is
+    exactly "did the PATH lookup hit". The PATH seam is ``shutil.which``, which the migrate cases
+    already replace to declare whether git exists.
+    """
+    return shutil.which("git")
+
+
 G = {"__name__": "mpr_live", "Path": Path, "Dict": dict, "cm": CM,
      "maintenance": MAINT, "logger": _Logger(), "json": json, "shutil": shutil,
-     "_rekey_project": _rekey_project}
+     "_rekey_project": _rekey_project, "resolve_usable_git": resolve_usable_git}
 
 
 def _exec(path, names, into):

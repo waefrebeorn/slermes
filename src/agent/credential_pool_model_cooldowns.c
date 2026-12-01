@@ -42,6 +42,7 @@
 #define CP86C0_FAILURE_REASON_BILLING "billing"
 #define CP86C0_FAILURE_REASON_BILLING_UNVERIFIED "billing_unverified"
 #define CP86C0_STATUS_DEAD "dead"
+#define CP86C0_STATUS_EXHAUSTED "exhausted"
 
 /* Python truthiness for a decoded JSON value; absent (NULL) reads as None. */
 static int cp86c0_truthy(const json_t *v) {
@@ -157,9 +158,13 @@ json_t *w20_credential_86c0f9_merge_model_cooldowns(const json_t *maps) {
 int w20_credential_86c0f9_is_model_scoped_failure(const char *provider,
                                                   const json_t *status_code,
                                                   const json_t *model,
-                                                  const json_t *failure_reason) {
+                                                  const json_t *failure_reason,
+                                                  const json_t *error_context) {
     const char *reason = cp86c0_str(failure_reason);
     if (!cp86c0_truthy(model)) return 0;
+    /* account_window_spent(error_context): the 429 names a spent account-wide
+     * plan window, which refuses every model -- not a model-scoped failure. */
+    if (cpmc_account_window_spent(error_context)) return 0;
     if (reason && (!strcmp(reason, "model_entitlement") ||
                    !strcmp(reason, CP86C0_FAILURE_REASON_USAGE_WINDOW))) {
         return 1;
@@ -175,15 +180,64 @@ int w20_credential_86c0f9_is_model_scoped_failure(const char *provider,
 
 /* --- token_is_blocked ----------------------------------------------------- */
 
+/* agent/credential_pool.py:_exhausted_ttl -- the bench length for a status code,
+ * with the sole-credential cap and the billing exemptions. */
+#define CP86C0_TTL_401_SECONDS (5.0 * 60.0)
+#define CP86C0_TTL_429_SECONDS (60.0 * 60.0)
+#define CP86C0_TTL_DEFAULT_SECONDS (60.0 * 60.0)
+#define CP86C0_TTL_SOLE_CREDENTIAL_SECONDS 60.0
+
+static double cp86c0_exhausted_ttl(const json_t *error_code, int sole_credential,
+                                  const char *failure_reason) {
+    double code = cp86c0_is_number_like(error_code) ? cp86c0_number_value(error_code) : NAN;
+    double base;
+    int is_billing;
+    if (code == 401.0) return CP86C0_TTL_401_SECONDS;
+    base = (code == 429.0) ? CP86C0_TTL_429_SECONDS : CP86C0_TTL_DEFAULT_SECONDS;
+    if (failure_reason && !strcmp(failure_reason, CP86C0_FAILURE_REASON_BILLING_UNVERIFIED) &&
+        code != 402.0) {
+        return base < CP86C0_TTL_SOLE_CREDENTIAL_SECONDS ? base : CP86C0_TTL_SOLE_CREDENTIAL_SECONDS;
+    }
+    is_billing = (code == 402.0) ||
+                 (failure_reason && !strcmp(failure_reason, CP86C0_FAILURE_REASON_BILLING));
+    if (sole_credential && !is_billing) {
+        return base < CP86C0_TTL_SOLE_CREDENTIAL_SECONDS ? base : CP86C0_TTL_SOLE_CREDENTIAL_SECONDS;
+    }
+    return base;
+}
+
+/* agent/credential_pool.py:_exhausted_until -- when the entry's bench ends, or
+ * false for None. An entry only benches while last_status is STATUS_EXHAUSTED. */
+static int cp86c0_exhausted_until(const json_t *entry, int sole_credential, double *out) {
+    json_t *obj = (json_t *)entry;
+    double reset_at, status_at;
+    const char *status = json_get_str(obj, "last_status", NULL);
+    if (!status || strcmp(status, CP86C0_STATUS_EXHAUSTED)) return 0;   /* None */
+    if (credtstamp_parse_absolute_timestamp(json_obj_get(obj, "last_error_reset_at"), &reset_at)) {
+        *out = reset_at;
+        return 1;
+    }
+    if (!cp86c0_truthy(json_obj_get(obj, "last_status_at"))) return 0;
+    /* entry.last_status_at is rehydrated to epoch seconds by from_dict. */
+    if (!credtstamp_parse_absolute_timestamp(json_obj_get(obj, "last_status_at"), &status_at))
+        return 0;
+    *out = status_at + cp86c0_exhausted_ttl(json_obj_get(obj, "last_error_code"), sole_credential,
+                                            json_get_str(obj, "failure_reason", NULL));
+    return 1;
+}
+
 int w20_credential_86c0f9_token_is_blocked(const json_t *entries, const char *token,
-                                           const json_t *model, double now) {
+                                           const json_t *model, double now,
+                                           int sole_credential) {
     size_t i;
     if (!entries || entries->type != JSON_ARRAY) return 0;
     for (i = 0; i < entries->c.count; i++) {
         const json_t *entry = entries->c.items[i];
         const char *key;
+        const json_t *error_code;
         json_t *cooldowns;
         json_t *until;
+        double bench_until;
         if (!entry || entry->type != JSON_OBJECT) continue;
         key = json_get_str((json_t *)entry, "runtime_api_key", NULL);
         if (!key || !token || strcmp(key, token) != 0) continue;
@@ -194,6 +248,14 @@ int w20_credential_86c0f9_token_is_blocked(const json_t *entries, const char *to
             return 1;
         }
         json_free(until);
+        /* Credential-wide 429 bench: a spent plan window refuses every model.
+         * Python spells it `entry.last_error_code == 429 and
+         * (_exhausted_until(entry, sole_credential=sole) or 0) > now`. */
+        error_code = json_obj_get((json_t *)entry, "last_error_code");
+        if (cp86c0_is_number_like(error_code) && cp86c0_number_value(error_code) == 429.0 &&
+            cp86c0_exhausted_until(entry, sole_credential, &bench_until) && bench_until > now) {
+            return 1;
+        }
     }
     return 0;
 }

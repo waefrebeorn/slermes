@@ -1,24 +1,37 @@
 /*
  * t_port_input_sanitize.c — oracle harness for input_sanitize helpers in
  * src/hermes_cli/port_input_sanitize.c (ports of hermes_cli/input_sanitize.py).
- * Reads the fixture from argv[1] (one text per line), decodes \e -> ESC and
- * \n -> newline exactly like the Python oracle, then calls
- * sanitize_user_prompt_text() and emits {"in":...,"out":...} (raw bytes).
+ *
+ * Input protocol (one case per line, tests/fixtures/input_sanitize.jsonl):
+ *   {"case":"esc_wrap","in":"\u001b[200~hi\u001b[201~"}
+ *     -> {"case":"esc_wrap","in":...,"strip":...,"collapse":...,"sanitize":...}
+ * The value is the text as the helpers see it (UTF-8 bytes, real control
+ * characters), which is exactly what the oracle replays. A bare line is still
+ * accepted and decodes \e -> ESC and \n -> newline, as the old argv form did.
+ * NULL input ("in":null) makes all three helpers return NULL, emitted as null.
  */
-
 #include "port_input_sanitize.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *read_line_alloc(FILE *fp) {
-    char *line = NULL;
-    size_t cap = 0;
-    ssize_t n = getline(&line, &cap, fp);
-    if (n < 0) { free(line); return NULL; }
-    while (n > 0 && (line[n-1] == '\n' || line[n-1] == '\r')) line[--n] = '\0';
-    return line;
+static void jstr(const char *s) {
+    if (!s) { fputs("null", stdout); return; }
+    fputc('"', stdout);
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        switch (*p) {
+            case '"':  fputs("\\\"", stdout); break;
+            case '\\': fputs("\\\\", stdout); break;
+            case '\n': fputs("\\n", stdout); break;
+            case '\t': fputs("\\t", stdout); break;
+            case '\r': fputs("\\r", stdout); break;
+            default:
+                if (*p < 0x20) printf("\\u%04x", (unsigned)*p);
+                else fputc((char)*p, stdout);
+        }
+    }
+    fputc('"', stdout);
 }
 
 /* Decode \e -> ESC (0x1b) and \n -> newline, returning a fresh string. */
@@ -38,28 +51,53 @@ static char *decode_escapes(const char *s) {
     return out;
 }
 
-int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: %s <cases.in>\n", argv[0]); return 2; }
-    FILE *fp = fopen(argv[1], "r");
-    if (!fp) { fprintf(stderr, "cannot open %s\n", argv[1]); return 2; }
+static void run_case(const char *case_name, const char *text) {
+    char *strip = input_sanitize_strip_leaked_bracketed_paste_wrappers(text);
+    char *coll  = input_sanitize_collapse_repeated_input_artifacts(text, 4);
+    char *san   = input_sanitize_sanitize_user_prompt_text(text);
+    printf("{\"case\":");
+    jstr(case_name);
+    printf(",\"in\":");
+    jstr(text);
+    printf(",\"strip\":");
+    jstr(strip);
+    printf(",\"collapse\":");
+    jstr(coll);
+    printf(",\"sanitize\":");
+    jstr(san);
+    printf("}\n");
+    free(strip); free(coll); free(san);
+}
 
-    char *line;
-    while ((line = read_line_alloc(fp)) != NULL) {
-        if (!*line || line[0] == '#') { free(line); continue; }
+int main(void) {
+    char line[65536];
+    while (fgets(line, sizeof(line), stdin)) {
+        size_t L = strlen(line);
+        while (L > 0 && (line[L-1] == '\n' || line[L-1] == '\r')) line[--L] = '\0';
+        if (!*line || line[0] == '#') continue;
+
+        if (line[0] == '{') {
+            json_t *c = json_parse(line, NULL);
+            if (!c || c->type != JSON_OBJECT) {
+                if (c) json_free(c);
+                run_case("unparsed", line);
+                continue;
+            }
+            json_t *in = json_object_get(c, "in");
+            const char *name = json_get_str(c, "case", "");
+            if (!in || in->type == JSON_NULL) {
+                run_case(name ? name : "", NULL);
+            } else if (in->type == JSON_STRING) {
+                run_case(name ? name : "", in->str_val);
+            } else {
+                run_case(name ? name : "", NULL);
+            }
+            json_free(c);
+            continue;
+        }
         char *decoded = decode_escapes(line);
-        char *result = input_sanitize_sanitize_user_prompt_text(decoded);
-
-        /* Emit {"in":...,"out":...} as JSON strings (mirrors oracle
-         * json.dumps ensure_ascii=True; libjson escapes control chars the
-         * same way). */
-        printf("{\"in\":%s,\"out\":%s}\n",
-               json_dumps(json_string(decoded), 0),
-               result ? json_dumps(json_string(result), 0) : json_dumps(json_string(""), 0));
-
-        free(result);
+        run_case("line", decoded);
         free(decoded);
-        free(line);
     }
-    fclose(fp);
     return 0;
 }

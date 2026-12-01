@@ -1,0 +1,31 @@
+{"in":"openai/skills","out":"OpenAI"}
+{"in":"anthropics/skills","out":"Anthropic"}
+{"in":"huggingface/skills","out":"HuggingFace"}
+{"in":"nvidia/skills","out":"NVIDIA"}
+{"in":"voltagent/awesome-agent-skills","out":"VoltAgent"}
+{"in":"garrytan/gstack","out":"gstack"}
+{"in":"minimax-ai/cli","out":"MiniMax"}
+{"in":"wandb/skills","out":"Weights & Biases"}
+{"in":"qdrant/skills","out":"Qdrant"}
+{"in":"pinecone-io/skills","out":"Pinecone"}
+{"in":"makenotion/skills","out":"Notion"}
+{"in":"airtable/skills","out":"Airtable"}
+{"in":"shopify/shopify-ai-toolkit","out":"Shopify"}
+{"in":"OPENAI/SKILLS","out":"OpenAI"}
+{"in":"  openai/skills  ","out":"OpenAI"}
+{"in":"\topenai/skills","out":"OpenAI"}
+{"in":"openai/skills\t","out":"OpenAI"}
+{"in":"\nopenai/skills\n","out":"OpenAI"}
+{"in":" openai/skills","out":"OpenAI"}
+{"in":"openai/skills/","out":""}
+{"in":"openai\\skills","out":""}
+{"in":"openai/skill","out":""}
+{"in":"owner/repo","out":""}
+{"in":"","out":""}
+{"in":"unknown/skills","out":""}
+{"in":"nvidia/Skills","out":"NVIDIA"}
+{"in":"openai skills","out":""}
+{"in":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/skills","out":""}
+{"in":"wAndB/Skills","out":"Weights & Biases"}
+{"in":"qdrant/skills ","out":"Qdrant"}
+{"in":"anthropics/ skills","out":""}

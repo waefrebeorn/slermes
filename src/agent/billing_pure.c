@@ -10,7 +10,12 @@
 #include "libjson/json.h"
 #include "hermes_json.h"
 
-/* PoP: ts_parse_payment_method @ agent/billing_view.py:_parse_payment_method */
+/* PoP: ts_parse_payment_method @ agent/billing_view.py:_parse_payment_method
+ *
+ * Python returns None (not an object) whenever the payload is not a dict or "kind" is not a
+ * string; that is a different answer from "unknown", so the C side answers JSON null for it.
+ * Empty strings are FALSY in Python: a card with brand "" or last4 "" is not a card.
+ */
 char *ts_parse_payment_method(const char *raw_json)
 {
     char *err = NULL;
@@ -18,15 +23,15 @@ char *ts_parse_payment_method(const char *raw_json)
     if (err) { free(err); }
     if (!raw || raw->type != JSON_OBJECT) {
         if (raw) json_free(raw);
-        return strdup("{}");
+        return strdup("null");
     }
     json_t *kindj = json_obj_get(raw, "kind");
     const char *kind = NULL;
     if (kindj && kindj->type == JSON_STRING)
         kind = kindj->str_val;
-    if (!kind || !*kind) {
+    if (!kind) {
         json_free(raw);
-        return strdup("{}");
+        return strdup("null");
     }
 
     /* _optional_string helper — COPY values before freeing the tree */
@@ -49,7 +54,7 @@ char *ts_parse_payment_method(const char *raw_json)
     json_set(out, "kind", json_string(kind_c));
     json_set(out, "resolved_via", rv ? json_string(rv) : json_null());
 
-    if (strcmp(kind_c, "card") == 0 && brd && l4) {
+    if (strcmp(kind_c, "card") == 0 && brd && *brd && l4 && *l4) {
         json_set(out, "brand", json_string(brd));
         json_set(out, "last4", json_string(l4));
         json_set(out, "wallet", wl ? json_string(wl) : json_null());

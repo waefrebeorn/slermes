@@ -1,12 +1,25 @@
 /*
- * t_port_battery.c — oracle harness for the battery helpers in
- * src/agent/port_battery.c (ports of agent/battery.py).
- * Reads the fixture from argv[1] (one op per line), emits one JSON object
- * per line. Op:  status <available> <percent|null> <plugged|null>
- * Ops mirror sta_oracle_battery.py (category / glyph / format_battery).
+ * t_port_battery.c — differential harness for src/agent/battery.c, the C11 port of
+ * hermes-agent/agent/battery.py.
+ *
+ * Reads JSON LINES from stdin (or argv[1]) and emits one JSON object per line:
+ *   {"op":"status","case":<id>,"in":{"available":b,"percent":i|null,"plugged":b|null},
+ *    "out":{"available":b,"percent":i|null,"plugged":b|null,
+ *           "category":s,"glyph":s,"format":s}}
+ *
+ * `out` is the port's answer. tests/oracle_battery.py recomputes the same projection from the
+ * LIVE agent.battery module and grades the two.
+ *
+ * WHY THE INPUT FORMAT CHANGED: the first version read a bespoke text fixture ("status true 82
+ * false") from argv[1], which no gate runner feeds -- tests/bake_all_oracles.py and
+ * tests/watercup/record_expected.py both drive the binary with the JSONL fixture on STDIN. That
+ * harness could not be measured at all: it exited rc=2 with no output and the area read as
+ * "harness produced nothing".
  */
 
 #include "battery.h"
+#include "hermes_json.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,77 +29,83 @@ static char *read_line_alloc(FILE *fp) {
     size_t cap = 0;
     ssize_t n = getline(&line, &cap, fp);
     if (n < 0) { free(line); return NULL; }
-    while (n > 0 && (line[n-1] == '\n' || line[n-1] == '\r')) line[--n] = '\0';
+    while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r')) line[--n] = '\0';
     return line;
 }
 
-static int parse_bool(const char *s, bool *out) {
-    if (strcmp(s, "true") == 0) { *out = true; return 1; }
-    if (strcmp(s, "false") == 0) { *out = false; return 1; }
-    return 0;
-}
-
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: %s <cases.in>\n", argv[0]); return 2; }
-    FILE *fp = fopen(argv[1], "r");
-    if (!fp) { fprintf(stderr, "cannot open %s\n", argv[1]); return 2; }
+    FILE *fp = stdin;
+    if (argc > 1) {
+        fp = fopen(argv[1], "r");
+        if (!fp) { fprintf(stderr, "cannot open %s\n", argv[1]); return 2; }
+    }
+    setvbuf(stdout, NULL, _IOFBF, 1u << 20);
 
     char *line;
     while ((line = read_line_alloc(fp)) != NULL) {
         if (!*line || line[0] == '#') { free(line); continue; }
-
-        char op[32];
-        const char *rest = "";
-        size_t i = 0;
-        while (line[i] == ' ') i++;
-        size_t s = i;
-        while (line[i] && line[i] != ' ') op[i - s] = line[i], i++;
-        op[i - s] = '\0';
-        if (line[i] == ' ') rest = line + i + 1;
-
-        if (strcmp(op, "status") == 0) {
-            char av[16] = "", pc[16] = "", pl[16] = "";
-            sscanf(rest, "%15s %15s %15s", av, pc, pl);
-            bool available = false;
-            if (!parse_bool(av, &available)) { free(line); continue; }
-
-            int pct = 0;
-            bool has_pct = (pc[0] != '\0' && strcmp(pc, "null") != 0);
-            int pct_v = 0;
-            if (has_pct) pct_v = atoi(pc);
-            bool has_pl = (pl[0] != '\0' && strcmp(pl, "null") != 0);
-            bool pl_v = false;
-            if (has_pl) parse_bool(pl, &pl_v);
-
-            battery_status_t *st = battery_status_make(
-                available, has_pct ? &pct_v : NULL, has_pl ? &pl_v : NULL);
-
-            int out_pct = 0;
-            bool got_pct = battery_status_percent(st, &out_pct);
-            bool out_pl = false;
-            bool got_pl = battery_status_plugged(st, &out_pl);
-
-            printf("{\"available\":%s,",
-                   battery_status_available(st) ? "true" : "false");
-            printf("\"percent\":");
-            if (got_pct) printf("%d", out_pct);
-            else printf("null");
-            printf(",\"plugged\":");
-            if (got_pl) printf("%s", out_pl ? "true" : "false");
-            else printf("null");
-            printf(",\"category\":\"%s\",", battery_category(st));
-            /* glyph: emit raw UTF-8 bytes (matches oracle ensure_ascii=False) */
-            printf("\"glyph\":\"%s\",", battery_glyph(st));
-            char *fmt = format_battery(st);
-            printf("\"format\":\"%s\"}", fmt ? fmt : "");
-            free(fmt);
-            battery_status_free(st);
-            printf("\n");
-        } else {
-            printf("{\"op\":\"unknown\",\"raw\":%s}\n", op);
-        }
+        json_t *c = json_parse(line, NULL);
         free(line);
+        if (!c || c->type != JSON_OBJECT) { json_free(c); continue; }
+
+        const char *op = json_get_str(c, "op", json_get_str(c, "func", NULL));
+        const char *case_id = json_get_str(c, "case", NULL);
+        json_t *in = json_obj_get(c, "in");
+        if (!op || strcmp(op, "status") != 0) {
+            /* Unknown op: emit nothing so the case-count guard in the baker fails loudly. */
+            json_free(c);
+            continue;
+        }
+
+        /* ---- decode the reading (percent/plugged are Optional in the dataclass) ---- */
+        bool available = json_get_bool(in, "available", false);
+
+        int pct_v = 0;
+        bool has_pct = false;
+        json_t *pct_node = json_obj_get(in, "percent");
+        if (pct_node && pct_node->type == JSON_NUMBER) {
+            pct_v = (int)pct_node->num_val;
+            has_pct = true;
+        }
+
+        bool pl_v = false;
+        bool has_pl = false;
+        json_t *pl_node = json_obj_get(in, "plugged");
+        if (pl_node && pl_node->type == JSON_BOOL) {
+            pl_v = pl_node->bool_val;
+            has_pl = true;
+        }
+
+        battery_status_t *st = battery_status_make(
+            available, has_pct ? &pct_v : NULL, has_pl ? &pl_v : NULL);
+
+        int out_pct = 0;
+        bool got_pct = battery_status_percent(st, &out_pct);
+        bool out_pl = false;
+        bool got_pl = battery_status_plugged(st, &out_pl);
+        char *fmt = format_battery(st);
+
+        json_t *out = json_object();
+        json_set(out, "available", json_bool(battery_status_available(st)));
+        json_set(out, "percent", got_pct ? json_number(out_pct) : json_null());
+        json_set(out, "plugged", got_pl ? json_bool(out_pl) : json_null());
+        json_set(out, "category", json_string(battery_category(st)));
+        json_set(out, "glyph", json_string(battery_glyph(st)));
+        json_set(out, "format", json_string(fmt ? fmt : ""));
+        free(fmt);
+
+        json_t *rec = json_object();
+        json_set(rec, "op", json_string("status"));
+        json_set(rec, "case", case_id ? json_string(case_id) : json_null());
+        json_set(rec, "in", in ? json_copy(in) : json_object());
+        json_set(rec, "out", out);
+        char *js = json_serialize(rec);
+        if (js) { fputs(js, stdout); fputc('\n', stdout); free(js); }
+        json_free(rec);
+
+        battery_status_free(st);
+        json_free(c);
     }
-    fclose(fp);
+    if (fp != stdin) fclose(fp);
     return 0;
 }

@@ -1,0 +1,11 @@
+{"family":"holder","case":0,"key":"user;home","gen":4,"present":1,"out":["user;home",4]}
+{"family":"holder","case":1,"key":"","gen":0,"present":1,"out":["",0]}
+{"family":"holder","case":2,"key":"k","gen":1,"present":1,"out":["k",1]}
+{"family":"holder","case":3,"key":null,"gen":0,"present":0,"out":["?","?"]}
+{"family":"repr","case":0,"sid":"20261105_abc","key":"user;home","gen":7,"rel":0,"out":"TurnLeaseToken(session_id='20261105_abc', owner_key='user;home', generation=7, released=False)"}
+{"family":"repr","case":1,"sid":"s2","key":"k'x","gen":0,"rel":1,"out":"TurnLeaseToken(session_id='s2', owner_key=\"k'x\", generation=0, released=True)"}
+{"family":"repr","case":2,"sid":"x\ny","key":"k","gen":-3,"rel":0,"out":"TurnLeaseToken(session_id='x\\ny', owner_key='k', generation=-3, released=False)"}
+{"family":"tout","case":0,"sid":"sess1","key":"rk1","gen":2,"wait":5.0,"out":"turn lease wait timed out after 5s on session sess1 for routing key rk1 (gen 2)"}
+{"family":"tout","case":1,"sid":"s","key":"k","gen":0,"wait":2.5,"out":"turn lease wait timed out after 2s on session s for routing key k (gen 0)"}
+{"family":"tout","case":2,"sid":"s","key":"k","gen":9,"wait":3.5,"out":"turn lease wait timed out after 4s on session s for routing key k (gen 9)"}
+{"family":"tout","case":3,"sid":"s","key":"k","gen":1,"wait":0.0,"out":"turn lease wait timed out after 0s on session s for routing key k (gen 1)"}

@@ -24,34 +24,39 @@ typedef struct {
     const char *description;
 } pc_capability;
 
-/* _CAPABILITY_ROWS, in declaration order. */
+/* _CAPABILITY_ROWS, in declaration order. Generated from the live
+ * hermes_cli/plugin_capabilities.py by tests/emit_plugins_capability_registry.py
+ * (--check gates drift) -- do not hand-edit the region. */
+/* BEGIN GENERATED: _CAPABILITY_ROWS -- tests/emit_plugins_capability_registry.py */
 static const pc_capability PC_CAPS[W26_PLUGINSCMD_1F9092_CAPABILITY_COUNT] = {
     {"tools.override", "allow_tool_override",
-     "Replace built-in tools (e.g. shell_exec, write_file) — an "
-     "override can intercept everything routed through that tool"},
+     "Replace built-in tools (e.g. shell_exec, write_file) — an override can intercept everything "
+     "routed through that tool"},
     {"llm.provider_override", "llm,allow_provider_override",
-     "Run host-owned LLM calls against a provider other than your "
-     "active one (uses your credentials)"},
+     "Run host-owned LLM calls against a provider other than your active one (uses your "
+     "credentials)"},
     {"llm.model_override", "llm,allow_model_override",
-     "Choose which model host-owned LLM calls use (spend follows "
-     "the chosen model)"},
+     "Choose which model host-owned LLM calls use (spend follows the chosen model)"},
     {"llm.agent_id_override", "llm,allow_agent_id_override",
      "Attribute its LLM calls to a different agent id"},
     {"llm.profile_override", "llm,allow_profile_override",
      "Run LLM calls under a different auth profile"},
     {"llm.task_override", "llm,allow_task_override",
-     "Route its LLM calls through the host's built-in auxiliary "
-     "task lanes"},
+     "Route its LLM calls through the host's built-in auxiliary task lanes"},
     {"llm.side_question", "",
-     "Ask your agent a short question after each turn. It sees the "
-     "whole session, including memory, and spends your main model's tokens."},
+     "Ask your agent a short question after each turn. It sees the whole session, including "
+     "memory, and spends your main model's tokens."},
     {"llm.session_fork", "",
      "Run a background copy of your agent after a turn. It sees the whole session, including "
      "memory, can use the plugin's own tools, and spends your main model's tokens."},
+    {"conversation.cards", "",
+     "Post display-only cards into your conversations (no model call; the model is told a card was "
+     "posted, never its text; the card renders in Desktop or as a system line)."},
     {"gateway.platform_actions", "allow_platform_actions",
-     "Act on connected chat platforms as the gateway bot "
-     "(add reactions, rename threads) via ctx.platform_actions"},
+     "Act on connected chat platforms as the gateway bot (add reactions, rename threads) via "
+     "ctx.platform_actions"},
 };
+/* END GENERATED */
 
 static int pc_is_valid(const char *id) {
     size_t i;

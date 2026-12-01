@@ -32,7 +32,8 @@ int main(void) {
             json_t *sessions = json_obj_get(in, "sessions");
             json_t *chains = json_obj_get(in, "chains");
             json_t *tip_rows = json_obj_get(in, "tip_rows");
-            out = w21_sessionlis_08fd81_project_compression_tips(sessions, chains, tip_rows);
+            json_t *title_rows = json_obj_get(in, "title_rows");
+            out = w21_sessionlis_08fd81_project_compression_tips(sessions, chains, tip_rows, title_rows);
         } else {
             out = json_string("UNKNOWN_FUNC");
         }

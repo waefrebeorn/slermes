@@ -131,6 +131,7 @@ def extract():
     # plugins/platforms/discord/adapter_command_sync.py and said "code is moved unchanged", so the
     # node body is byte-identical to the one this oracle used before the move: pulling it from the
     # file that defines it now measures the same reference, not a copy of it.
+    moved = {}
     for name in METHODS + AUX_METHODS:
         if name in method_nodes:
             continue
@@ -144,16 +145,17 @@ def extract():
         for n in ast.walk(ast.parse(osrc)):
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:
                 method_nodes[name] = n
+                moved[name] = other
                 break
     nodes = {**top, **method_nodes}
     missing = [k for k in KINDS if k not in nodes]
     if missing:
         print(f"FATAL oracle_discord_adapter_flow15: missing defs: {missing}")
         sys.exit(2)
-    return nodes, src, top
+    return nodes, src, top, moved
 
 
-_NODES, _SRC, _TOP = extract()
+_NODES, _SRC, _TOP, _MOVED = extract()
 
 
 # ── canonical projection ──
@@ -553,6 +555,21 @@ _mod_node = ast.Module(body=[_syn], type_ignores=[])
 ast.fix_missing_locations(_mod_node)
 exec(compile(_mod_node, A_SRC, "exec", flags=_FLAGS, dont_inherit=True), NS)
 DA15Double = NS["DA15Double"]
+# Provenance only (no behaviour change): the synthetic class compiles EVERY method under A_SRC, so a
+# method whose body came from the sibling command-sync module would report a false co_filename
+# (adapter.py:<n> where adapter.py has no such def). Re-exec the moved defs under their real path so
+# tracebacks and audits name the file that actually defines them. The AST node keeps its
+# decorator_list, so a @staticmethod is still bound as a staticmethod.
+for _nm, _path in _MOVED.items():
+    _node = _NODES.get(_nm)
+    if _node is None:
+        continue
+    try:
+        exec(compile(ast.Module(body=[_node], type_ignores=[]), _path, "exec",
+                     flags=_FLAGS, dont_inherit=True), NS)
+    except Exception:
+        continue  # body already loaded above; keep that binding rather than fail the area
+    setattr(DA15Double, _nm, NS[_nm])
 PORTED = {n: DA15Double.__dict__[n] for n in ORDER}
 for n in MODULE_FUNCS:
     exec(compile(ast.Module(body=[_TOP[n]], type_ignores=[]), A_SRC, "exec",
@@ -905,7 +922,9 @@ def cross_check():
               f"missing={sorted(set(SEAM_NAMES) - used)} extra={sorted(used - set(SEAM_NAMES))}")
         sys.exit(2)
     pops = set(re.findall(
-        r'PoP:\s*da15_\w+\s*@\s*plugins/platforms/discord/adapter\.py:(\w+)', csrc))
+        # The def can live in the sibling command-sync module: c1a3cb0e83 moved the mixin
+        # (code unchanged), so the PoP may name adapter.py OR adapter_command_sync.py.
+        r'PoP:\s*da15_\w+\s*@\s*plugins/platforms/discord/(?:adapter|adapter_command_sync)\.py:(\w+)', csrc))
     if pops != set(KINDS):
         print(f"FATAL oracle_discord_adapter_flow15: PoP/KINDS drift: "
               f"c={sorted(pops)} k={sorted(KINDS)}")

@@ -1,0 +1,44 @@
+{"op": "renews", "case": "renews_empty", "in": {"value": ""}}
+{"op": "renews", "case": "renews_whitespace", "in": {"value": "   "}}
+{"op": "renews", "case": "renews_date", "in": {"value": "2026-07-24"}}
+{"op": "renews", "case": "renews_z_suffix", "in": {"value": "2026-07-24T00:00:00Z"}}
+{"op": "renews", "case": "renews_micros_offset", "in": {"value": "2026-12-01T15:30:00.123456+00:00"}}
+{"op": "renews", "case": "renews_space_datetime", "in": {"value": "2026-07-24 10:00:00"}}
+{"op": "renews", "case": "renews_negative_offset", "in": {"value": "2026-07-24T10:00:00-05:00"}}
+{"op": "renews", "case": "renews_free_text", "in": {"value": "not a date"}}
+{"op": "renews", "case": "renews_bad_month", "in": {"value": "2026-13-45"}}
+{"op": "renews", "case": "renews_feb_30", "in": {"value": "2026-02-30"}}
+{"op": "renews", "case": "renews_old_date", "in": {"value": "1999-01-05"}}
+{"op": "renews", "case": "renews_basic_yyyymmdd", "in": {"value": "20260724"}}
+{"op": "renews", "case": "renews_hour_25", "in": {"value": "2026-07-24T25:00:00"}}
+{"op": "renews", "case": "renews_padded", "in": {"value": "  2026-07-24  "}}
+{"op": "renews", "case": "renews_leap_day", "in": {"value": "2024-02-29"}}
+{"op": "renews", "case": "renews_nonleap_feb_29", "in": {"value": "2023-02-29"}}
+{"op": "renews", "case": "renews_null", "in": {"value": null}}
+{"op": "model", "case": "model_logged_out", "in": {"account": {"logged_in": false}}}
+{"op": "model", "case": "model_no_logged_in", "in": {"account": {}}}
+{"op": "model", "case": "model_account_null", "in": {"account": null}}
+{"op": "model", "case": "model_logged_in_string_false", "in": {"account": {"logged_in": "false"}}}
+{"op": "model", "case": "model_logged_in_zero", "in": {"account": {"logged_in": 0}}}
+{"op": "model", "case": "model_free_no_plan", "in": {"account": {"logged_in": true}}}
+{"op": "model", "case": "model_healthy_plan", "in": {"account": {"logged_in": true, "paid_service_access": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0, "current_period_end": "2026-07-01"}}}}
+{"op": "model", "case": "model_low_balance", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 3.4, "total_usable_credits": 3.4}, "subscription": {"plan": "Plus", "monthly_credits": 20.0, "current_period_end": "2026-07-01"}}}}
+{"op": "model", "case": "model_depleted_flag", "in": {"account": {"logged_in": true, "paid_service_access": false, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_depleted_null_paid", "in": {"account": {"logged_in": true, "paid_service_access": null, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_topup_both", "in": {"account": {"logged_in": true, "paid_service_access": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "purchased_credits_remaining": 12.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0, "current_period_end": "2026-07-24T00:00:00Z"}}}}
+{"op": "model", "case": "model_topup_server_total", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "purchased_credits_remaining": 12.0, "total_usable_credits": 30.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_topup_only", "in": {"account": {"logged_in": true, "paid_service_access_info": {"purchased_credits_remaining": 12.0}}}}
+{"op": "model", "case": "model_topup_zero_no_plan", "in": {"account": {"logged_in": true, "paid_service_access_info": {"purchased_credits_remaining": 0.0}}}}
+{"op": "model", "case": "model_plan_name_no_monthly", "in": {"account": {"logged_in": true, "subscription": {"plan": "Plus"}}}}
+{"op": "model", "case": "model_monthly_zero", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0}, "subscription": {"monthly_credits": 0.0}}}}
+{"op": "model", "case": "model_over_cap", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 25.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_negative_remaining", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": -2.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_plan_half_even_rounding", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 17.5}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_thirds", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 2.0}, "subscription": {"plan": "Plus", "monthly_credits": 3.0}}}}
+{"op": "model", "case": "model_string_numbers", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": "14"}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_bool_number", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": true}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}}}}
+{"op": "model", "case": "model_window_active", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}, "usage_window": {"gauges": [{"id": "session", "scope": "all", "used_bp": 1500}]}}}}
+{"op": "model", "case": "model_window_top_tier_only", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}, "usage_window": {"gauges": [{"id": "top", "scope": "top_tier", "used_bp": 1500}]}}}}
+{"op": "model", "case": "model_window_empty_gauges", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}, "usage_window": {"gauges": []}}}}
+{"op": "model", "case": "model_window_bad_bp", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0, "total_usable_credits": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0}, "usage_window": {"gauges": [{"id": "session", "scope": "all", "used_bp": 20000}]}}}}
+{"op": "model", "case": "model_renews_text", "in": {"account": {"logged_in": true, "paid_service_access_info": {"subscription_credits_remaining": 14.0}, "subscription": {"plan": "Plus", "monthly_credits": 20.0, "current_period_end": "soon"}}}}

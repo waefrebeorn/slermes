@@ -1,0 +1,19 @@
+{"op":"status","case":"avail_82_discharging","in":{"available":true,"percent":82,"plugged":false},"out":{"available":true,"percent":82,"plugged":false,"category":"good","glyph":"🔋","format":"🔋 82%"}}
+{"op":"status","case":"avail_82_charging","in":{"available":true,"percent":82,"plugged":true},"out":{"available":true,"percent":82,"plugged":true,"category":"good","glyph":"⚡","format":"⚡ 82%"}}
+{"op":"status","case":"unavailable_nulls","in":{"available":false,"percent":null,"plugged":null},"out":{"available":false,"percent":null,"plugged":null,"category":"dim","glyph":"🔋","format":""}}
+{"op":"status","case":"pct_unknown_plugged_true","in":{"available":true,"percent":null,"plugged":true},"out":{"available":true,"percent":null,"plugged":true,"category":"dim","glyph":"⚡","format":""}}
+{"op":"status","case":"boundary_10_discharging","in":{"available":true,"percent":10,"plugged":false},"out":{"available":true,"percent":10,"plugged":false,"category":"critical","glyph":"🔋","format":"🔋 10%"}}
+{"op":"status","case":"boundary_11_discharging","in":{"available":true,"percent":11,"plugged":false},"out":{"available":true,"percent":11,"plugged":false,"category":"bad","glyph":"🔋","format":"🔋 11%"}}
+{"op":"status","case":"boundary_20_discharging","in":{"available":true,"percent":20,"plugged":false},"out":{"available":true,"percent":20,"plugged":false,"category":"bad","glyph":"🔋","format":"🔋 20%"}}
+{"op":"status","case":"boundary_21_discharging","in":{"available":true,"percent":21,"plugged":false},"out":{"available":true,"percent":21,"plugged":false,"category":"warn","glyph":"🔋","format":"🔋 21%"}}
+{"op":"status","case":"boundary_50_discharging","in":{"available":true,"percent":50,"plugged":false},"out":{"available":true,"percent":50,"plugged":false,"category":"warn","glyph":"🔋","format":"🔋 50%"}}
+{"op":"status","case":"boundary_51_discharging","in":{"available":true,"percent":51,"plugged":false},"out":{"available":true,"percent":51,"plugged":false,"category":"good","glyph":"🔋","format":"🔋 51%"}}
+{"op":"status","case":"zero_discharging","in":{"available":true,"percent":0,"plugged":false},"out":{"available":true,"percent":0,"plugged":false,"category":"critical","glyph":"🔋","format":"🔋 0%"}}
+{"op":"status","case":"full_discharging","in":{"available":true,"percent":100,"plugged":false},"out":{"available":true,"percent":100,"plugged":false,"category":"good","glyph":"🔋","format":"🔋 100%"}}
+{"op":"status","case":"pct_unknown_plugged_false","in":{"available":true,"percent":5,"plugged":false},"out":{"available":true,"percent":5,"plugged":false,"category":"critical","glyph":"🔋","format":"🔋 5%"}}
+{"op":"status","case":"plugged_unknown_82","in":{"available":true,"percent":82,"plugged":null},"out":{"available":true,"percent":82,"plugged":null,"category":"good","glyph":"🔋","format":"🔋 82%"}}
+{"op":"status","case":"charging_45","in":{"available":true,"percent":45,"plugged":true},"out":{"available":true,"percent":45,"plugged":true,"category":"good","glyph":"⚡","format":"⚡ 45%"}}
+{"op":"status","case":"over_100","in":{"available":true,"percent":101,"plugged":false},"out":{"available":true,"percent":101,"plugged":false,"category":"good","glyph":"🔋","format":"🔋 101%"}}
+{"op":"status","case":"negative_pct","in":{"available":true,"percent":-5,"plugged":false},"out":{"available":true,"percent":-5,"plugged":false,"category":"critical","glyph":"🔋","format":"🔋 -5%"}}
+{"op":"status","case":"unavailable_with_pct","in":{"available":false,"percent":50,"plugged":false},"out":{"available":false,"percent":50,"plugged":false,"category":"dim","glyph":"🔋","format":""}}
+{"op":"status","case":"unavailable_charging","in":{"available":false,"percent":null,"plugged":true},"out":{"available":false,"percent":null,"plugged":true,"category":"dim","glyph":"⚡","format":""}}

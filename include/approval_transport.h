@@ -100,6 +100,16 @@ approval_transport_result_t invoke_approval_transport(
     approval_on_poll_fn on_poll, void *on_poll_ctx,
     approval_is_interrupted_fn is_interrupted, void *interrupted_ctx);
 
+/* PoP: _validate_decision @ hermes_cli/approval_transport.py:_validate_decision
+ * Return the failure code for a worker result, or NULL when the decision is
+ * valid. kind is "decision" | "error" | "nondecision" (the three exits of the
+ * present callback); value may be NULL for anything but "decision".
+ * Codes, in the reference's order: "timeout", "error", "invalid", "stale". */
+const char *approval_transport_validate_decision(const char *kind,
+                                                 const approval_decision_t *value,
+                                                 double completed_at, double deadline,
+                                                 const approval_request_t *request);
+
 /* Recompute the canonical-form SHA-256 for an existing request (host
  * verification helper used by oracles to prove digest binding). Returns 1
  * when req->digest matches, 0 otherwise. */

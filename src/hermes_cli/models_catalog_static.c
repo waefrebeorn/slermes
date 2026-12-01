@@ -42,34 +42,33 @@
 static const char *const MC_OPENROUTER[] = {
     "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.1", "anthropic/claude-fable-5", "anthropic/claude-opus-5.5", "anthropic/claude-opus-5", "anthropic/claude-opus-5-fast",
     "anthropic/claude-opus-4.8", "anthropic/claude-opus-4.8-fast", "anthropic/claude-sonnet-5.5", "anthropic/claude-sonnet-5", "anthropic/claude-haiku-5.5", "anthropic/claude-haiku-4.5",
-    "openai/gpt-6-astra", "openai/gpt-6-astra-fast", "openai/gpt-6-astra-flex", "openai/gpt-6-astra-pro", "openai/gpt-6-astra-pro-fast", "openai/gpt-6-astra-pro-flex",
-    "openai/gpt-6.1-sol", "openai/gpt-6.1-sol-pro", "openai/gpt-6.1-terra", "openai/gpt-6-sol", "openai/gpt-6-sol-pro", "openai/gpt-6-luna",
-    "openai/gpt-6-luna-pro", "openai/gpt-5.5", "openai/gpt-5.5-pro", "openai/gpt-5.4-mini", "google/gemini-4-argon", "google/gemini-3.1-pro-preview",
-    "google/gemini-3.8-flash", "google/gemini-3.7-flash", "x-ai/grok-4.7", "x-ai/grok-4.6", "deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro-0813",
-    "deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1017", "deepseek/deepseek-v4-flash-0731", "qwen/qwen3.8-max-0902", "qwen/qwen3.8-flash", "moonshotai/kimi-k3",
-    "minimax/minimax-m3", "z-ai/glm-5.3", "z-ai/glm-5.3-flash", "z-ai/glm-5.3-flashx", "z-ai/glm-5.2", "xiaomi/mimo-v2.6-pro",
-    "xiaomi/mimo-v2.6-flash", "xiaomi/mimo-v2.6-pro-ultraspeed", "xiaomi/mimo-v2.5-pro", "tencent/hy4-preview", "tencent/hy3", "stepfun/step-3.7-flash",
-    "nvidia/nemotron-3-super-120b-a12b", "meta/muse-spark-1.2", "meta/muse-spark-1.2-contributor", "meta/muse-spark-1.3", "meta/muse-spark-1.3-contributor", "sakana/fugu-ultra",
-    "upstage/solar-pro4", "upstage/solar-mini4", "openrouter/pareto-code", "thinkingmachines/inkling:free", "thinkingmachines/inkling-small:free", "minimax/minimax-m3:free",
-    "z-ai/glm-5.2:free", "poolside/laguna-s-2.1:free", "poolside/laguna-xs-2.1:free", "nvidia/nemotron-3-super-120b-a12b:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "inclusionai/ling-3.0-flash:free",
-    "nvidia/nemotron-3.5-lightning:free", "stealth/union-alpha", "stealth/space-bunny-alpha",
+    "openai/gpt-6.2-astra", "openai/gpt-6.2-astra-pro", "openai/gpt-6.2-sol", "openai/gpt-6.2-sol-pro", "openai/gpt-6-astra", "openai/gpt-6-astra-fast",
+    "openai/gpt-6-astra-flex", "openai/gpt-6-astra-pro", "openai/gpt-6-astra-pro-fast", "openai/gpt-6-astra-pro-flex", "openai/gpt-6.1-sol", "openai/gpt-6.1-sol-pro",
+    "openai/gpt-6.1-terra", "openai/gpt-6-sol", "openai/gpt-6-sol-pro", "openai/gpt-6-luna", "openai/gpt-6-luna-pro", "openai/gpt-5.5",
+    "openai/gpt-5.5-pro", "openai/gpt-5.4-mini", "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon",
+    "google/gemini-3.1-pro-preview", "google/gemini-3.8-flash", "google/gemini-3.7-flash", "x-ai/grok-4.7", "x-ai/grok-4.6", "deepseek/deepseek-v4-pro",
+    "deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1017", "deepseek/deepseek-v4-flash-0731", "qwen/qwen3.8-max-0902", "qwen/qwen3.8-flash",
+    "moonshotai/kimi-k3", "minimax/minimax-m3", "z-ai/glm-5.3", "z-ai/glm-5.3-flash", "z-ai/glm-5.3-flashx", "z-ai/glm-5.2",
+    "xiaomi/mimo-v2.6-pro", "xiaomi/mimo-v2.6-flash", "xiaomi/mimo-v2.6-pro-ultraspeed", "xiaomi/mimo-v2.5-pro", "tencent/hy4-preview", "tencent/hy3",
+    "stepfun/step-3.7-flash", "nvidia/nemotron-3-super-120b-a12b", "meta/muse-spark-1.2", "meta/muse-spark-1.2-contributor", "meta/muse-spark-1.3", "meta/muse-spark-1.3-contributor",
+    "sakana/fugu-ultra", "upstage/solar-pro4", "upstage/solar-mini4", "openrouter/pareto-code", "thinkingmachines/inkling:free", "thinkingmachines/inkling-small:free",
+    "minimax/minimax-m3:free", "z-ai/glm-5.2:free", "poolside/laguna-s-2.1:free", "poolside/laguna-xs-2.1:free", "nvidia/nemotron-3-super-120b-a12b:free", "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "inclusionai/ling-3.0-flash:free", "nvidia/nemotron-3.5-lightning:free", "stealth/union-alpha", "stealth/space-bunny-alpha",
 };
 #define MC_OPENROUTER_N (sizeof MC_OPENROUTER / sizeof MC_OPENROUTER[0])
 
 static const char *const MC_OPENROUTER_DESC[] = {
-    "", "", "", "", "", "2x price, higher output speed",
-    "", "2x price, higher output speed", "", "", "", "",
-    "", "2x price, priority tier", "0.5x price, flex tier", "", "2x price, priority tier", "0.5x price, flex tier",
-    "", "", "", "", "", "",
-    "", "", "", "", "", "",
-    "", "", "", "", "", "dated snapshot of v4-pro",
-    "", "dated snapshot of v4.1-flash", "dated snapshot of v4-flash", "", "", "recommended",
-    "", "default", "", "high-speed tier of glm-5.3-flash", "", "",
-    "", "", "", "", "", "",
-    "", "", "", "", "", "",
-    "", "", "auto-routes to cheapest coder meeting openrouter.min_coding_score", "free", "free", "free",
-    "free", "free", "free", "free", "free", "free",
-    "free", "free, stealth model", "free, stealth model",
+    "", "", "", "", "", "2x price, higher output speed", "", "2x price, higher output speed",
+    "", "", "", "", "", "", "", "",
+    "", "2x price, priority tier", "0.5x price, flex tier", "", "2x price, priority tier", "0.5x price, flex tier", "", "",
+    "", "", "", "", "", "", "", "",
+    "", "", "", "", "", "", "", "",
+    "", "", "dated snapshot of v4-pro", "", "dated snapshot of v4.1-flash", "dated snapshot of v4-flash", "", "",
+    "recommended", "", "default", "", "high-speed tier of glm-5.3-flash", "", "", "",
+    "", "", "", "", "", "", "", "",
+    "", "", "", "", "", "auto-routes to cheapest coder meeting openrouter.min_coding_score", "free", "free",
+    "free", "free", "free", "free", "free", "free", "free", "free",
+    "free, stealth model", "free, stealth model",
 };
 #define MC_OPENROUTER_DESC_N (sizeof MC_OPENROUTER_DESC / sizeof MC_OPENROUTER_DESC[0])
 
@@ -185,7 +184,7 @@ static const char *const MC_AZURE_RESPONSES_PREFIXES[] = {
 
 static const char *const MC_BUILTIN_SLUGS[] = {
     "ai-gateway", "alibaba", "anthropic", "arcee", "azure-foundry", "bedrock",
-    "deepseek", "fireworks", "gemini", "gmi", "huggingface", "kilocode",
+    "deepseek", "fireworks", "gmi", "huggingface", "kilocode",
     "kimi-coding", "kimi-coding-cn", "lmstudio", "minimax", "minimax-cn", "minimax-oauth",
     "moa", "nous", "novita", "nvidia", "ollama-cloud", "openai-api",
     "openai-codex", "opencode-go", "opencode-zen", "openrouter", "qwen-oauth", "stepfun",
@@ -197,7 +196,7 @@ static const char *const MC_BUILTIN_SLUGS[] = {
 /* ---- curated per-provider rows (static ones only) --------------------- */
 
 static const char *const MC_ROW_SLUGS[] = {
-    "moa", "nous", "openai", "openai-api", "gemini", "zai",
+    "moa", "nous", "openai", "openai-api", "zai",
     "nvidia", "kimi-coding", "kimi-coding-cn", "stepfun", "moonshot", "minimax",
     "minimax-oauth", "minimax-cn", "anthropic", "deepseek", "xiaomi", "tencent-tokenhub",
     "tencent-tokenplan", "arcee", "gmi", "opencode-zen", "opencode-go", "kilocode",
@@ -212,26 +211,17 @@ static const char *const MC_ROW_00[] = {
 #define MC_ROW_00_N (sizeof MC_ROW_00 / sizeof MC_ROW_00[0])
 
 static const char *const MC_ROW_01[] = {
-    "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.1", "anthropic/claude-fable-5",
-    "anthropic/claude-opus-5.5", "anthropic/claude-opus-5", "anthropic/claude-opus-4.8",
-    "anthropic/claude-sonnet-5.5", "anthropic/claude-sonnet-5", "anthropic/claude-haiku-5.5",
-    "anthropic/claude-haiku-4.5", "openai/gpt-6-astra", "openai/gpt-6-astra-fast",
-    "openai/gpt-6-astra-flex", "openai/gpt-6-astra-pro", "openai/gpt-6-astra-pro-fast",
-    "openai/gpt-6-astra-pro-flex", "openai/gpt-6.1-sol", "openai/gpt-6.1-sol-pro",
-    "openai/gpt-6.1-terra", "openai/gpt-6-sol", "openai/gpt-6-sol-pro",
-    "openai/gpt-6-luna", "openai/gpt-6-luna-pro", "openai/gpt-5.5",
-    "openai/gpt-5.5-pro", "openai/gpt-5.4-mini", "google/gemini-4-argon",
-    "google/gemini-3.1-pro-preview", "google/gemini-3.8-flash", "google/gemini-3.7-flash",
-    "x-ai/grok-4.7", "x-ai/grok-4.6", "deepseek/deepseek-v4-pro",
-    "deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1017",
-    "deepseek/deepseek-v4-flash-0731", "qwen/qwen3.8-max-0902", "qwen/qwen3.8-flash",
-    "moonshotai/kimi-k3", "minimax/minimax-m3", "z-ai/glm-5.3",
-    "z-ai/glm-5.3-flash", "z-ai/glm-5.3-flashx", "z-ai/glm-5.2",
-    "xiaomi/mimo-v2.6-pro", "xiaomi/mimo-v2.6-flash", "xiaomi/mimo-v2.6-pro-ultraspeed",
-    "xiaomi/mimo-v2.5-pro", "tencent/hy4-preview", "tencent/hy3",
-    "stepfun/step-3.7-flash", "nvidia/nemotron-3-super-120b-a12b", "meta/muse-spark-1.2",
-    "meta/muse-spark-1.3", "sakana/fugu-ultra", "upstage/solar-pro4",
-    "upstage/solar-mini4", "stealth/space-bunny-alpha",
+    "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.1", "anthropic/claude-fable-5", "anthropic/claude-opus-5.5", "anthropic/claude-opus-5", "anthropic/claude-opus-4.8",
+    "anthropic/claude-sonnet-5.5", "anthropic/claude-sonnet-5", "anthropic/claude-haiku-5.5", "anthropic/claude-haiku-4.5", "openai/gpt-6.2-astra", "openai/gpt-6.2-astra-pro",
+    "openai/gpt-6.2-sol", "openai/gpt-6.2-sol-pro", "openai/gpt-6-astra", "openai/gpt-6-astra-fast", "openai/gpt-6-astra-flex", "openai/gpt-6-astra-pro",
+    "openai/gpt-6-astra-pro-fast", "openai/gpt-6-astra-pro-flex", "openai/gpt-6.1-sol", "openai/gpt-6.1-sol-pro", "openai/gpt-6.1-terra", "openai/gpt-6-sol",
+    "openai/gpt-6-sol-pro", "openai/gpt-6-luna", "openai/gpt-6-luna-pro", "openai/gpt-5.5", "openai/gpt-5.5-pro", "openai/gpt-5.4-mini",
+    "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon", "google/gemini-3.1-pro-preview", "google/gemini-3.8-flash",
+    "google/gemini-3.7-flash", "x-ai/grok-4.7", "x-ai/grok-4.6", "deepseek/deepseek-v4-pro", "deepseek/deepseek-v4-pro-0813", "deepseek/deepseek-v4.1-flash",
+    "deepseek/deepseek-v4.1-flash-1017", "deepseek/deepseek-v4-flash-0731", "qwen/qwen3.8-max-0902", "qwen/qwen3.8-flash", "moonshotai/kimi-k3", "minimax/minimax-m3",
+    "z-ai/glm-5.3", "z-ai/glm-5.3-flash", "z-ai/glm-5.3-flashx", "z-ai/glm-5.2", "xiaomi/mimo-v2.6-pro", "xiaomi/mimo-v2.6-flash",
+    "xiaomi/mimo-v2.6-pro-ultraspeed", "xiaomi/mimo-v2.5-pro", "tencent/hy4-preview", "tencent/hy3", "stepfun/step-3.7-flash", "nvidia/nemotron-3-super-120b-a12b",
+    "meta/muse-spark-1.2", "meta/muse-spark-1.3", "sakana/fugu-ultra", "upstage/solar-pro4", "upstage/solar-mini4", "stealth/space-bunny-alpha",
 };
 #define MC_ROW_01_N (sizeof MC_ROW_01 / sizeof MC_ROW_01[0])
 
@@ -255,88 +245,86 @@ static const char *const MC_ROW_03[] = {
 #define MC_ROW_03_N (sizeof MC_ROW_03 / sizeof MC_ROW_03[0])
 
 static const char *const MC_ROW_04[] = {
-    "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-carbon",
-    "gemini-4-argon", "gemini-3.7-flash", "gemini-3.1-pro-preview",
-    "gemini-3-pro-preview", "gemini-3.6-flash", "gemini-3.1-flash-lite-preview",
-};
-#define MC_ROW_04_N (sizeof MC_ROW_04 / sizeof MC_ROW_04[0])
-
-static const char *const MC_ROW_05[] = {
     "glm-5.3", "glm-5.3-flash", "glm-5.2",
     "glm-5.1", "glm-5", "glm-5v-turbo",
     "glm-5-turbo", "glm-4.7", "glm-4.5",
     "glm-4.5-flash",
 };
-#define MC_ROW_05_N (sizeof MC_ROW_05 / sizeof MC_ROW_05[0])
+#define MC_ROW_04_N (sizeof MC_ROW_04 / sizeof MC_ROW_04[0])
 
-static const char *const MC_ROW_06[] = {
+static const char *const MC_ROW_05[] = {
     "nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3-super-120b-a12b",
     "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "z-ai/glm-5.3",
     "z-ai/glm-5.2", "moonshotai/kimi-k2.6", "minimaxai/minimax-m3",
 };
-#define MC_ROW_06_N (sizeof MC_ROW_06 / sizeof MC_ROW_06[0])
+#define MC_ROW_05_N (sizeof MC_ROW_05 / sizeof MC_ROW_05[0])
 
-static const char *const MC_ROW_07[] = {
+static const char *const MC_ROW_06[] = {
     "kimi-k3", "kimi-k2.7-code", "kimi-k2.6",
     "kimi-k2.5", "kimi-for-coding", "kimi-for-coding-highspeed",
     "kimi-k2-thinking", "kimi-k2-thinking-turbo", "kimi-k2-turbo-preview",
     "kimi-k2-0905-preview",
 };
-#define MC_ROW_07_N (sizeof MC_ROW_07 / sizeof MC_ROW_07[0])
+#define MC_ROW_06_N (sizeof MC_ROW_06 / sizeof MC_ROW_06[0])
 
-static const char *const MC_ROW_08[] = {
+static const char *const MC_ROW_07[] = {
     "kimi-k3", "kimi-k2.7-code", "kimi-k2.7-code-highspeed",
     "kimi-k2.6", "kimi-k2.5", "kimi-k2-thinking",
     "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
 };
+#define MC_ROW_07_N (sizeof MC_ROW_07 / sizeof MC_ROW_07[0])
+
+static const char *const MC_ROW_08[] = {
+    "step-3.7-flash", "step-3.5-flash", "step-3.5-flash-2603",
+};
 #define MC_ROW_08_N (sizeof MC_ROW_08 / sizeof MC_ROW_08[0])
 
 static const char *const MC_ROW_09[] = {
-    "step-3.7-flash", "step-3.5-flash", "step-3.5-flash-2603",
+    "kimi-k3", "kimi-k2.6", "kimi-k2.5",
+    "kimi-k2-thinking", "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
 };
 #define MC_ROW_09_N (sizeof MC_ROW_09 / sizeof MC_ROW_09[0])
 
 static const char *const MC_ROW_10[] = {
-    "kimi-k3", "kimi-k2.6", "kimi-k2.5",
-    "kimi-k2-thinking", "kimi-k2-turbo-preview", "kimi-k2-0905-preview",
+    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.5",
+    "MiniMax-M2.1", "MiniMax-M2",
 };
 #define MC_ROW_10_N (sizeof MC_ROW_10 / sizeof MC_ROW_10[0])
 
 static const char *const MC_ROW_11[] = {
-    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.5",
-    "MiniMax-M2.1", "MiniMax-M2",
+    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed",
 };
 #define MC_ROW_11_N (sizeof MC_ROW_11 / sizeof MC_ROW_11[0])
 
 static const char *const MC_ROW_12[] = {
-    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed",
+    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.5",
+    "MiniMax-M2.1", "MiniMax-M2",
 };
 #define MC_ROW_12_N (sizeof MC_ROW_12 / sizeof MC_ROW_12[0])
 
 static const char *const MC_ROW_13[] = {
-    "MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.5",
-    "MiniMax-M2.1", "MiniMax-M2",
-};
-#define MC_ROW_13_N (sizeof MC_ROW_13 / sizeof MC_ROW_13[0])
-
-static const char *const MC_ROW_14[] = {
     "claude-fable-5-2", "claude-fable-5.1", "claude-fable-5",
     "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5",
     "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
     "claude-sonnet-4-6", "claude-opus-4-5-20251101", "claude-sonnet-4-5-20250929",
     "claude-opus-4-20250514", "claude-sonnet-4-20250514", "claude-haiku-4-5-20251001",
 };
+#define MC_ROW_13_N (sizeof MC_ROW_13 / sizeof MC_ROW_13[0])
+
+static const char *const MC_ROW_14[] = {
+    "deepseek-flash", "deepseek-v4-pro",
+};
 #define MC_ROW_14_N (sizeof MC_ROW_14 / sizeof MC_ROW_14[0])
 
 static const char *const MC_ROW_15[] = {
-    "deepseek-flash", "deepseek-v4-pro",
+    "mimo-v2.6-pro", "mimo-v2.6-flash", "mimo-v2.6-pro-ultraspeed",
+    "mimo-v2.5-pro", "mimo-v2.5", "mimo-v2-pro",
+    "mimo-v2-omni", "mimo-v2-flash",
 };
 #define MC_ROW_15_N (sizeof MC_ROW_15 / sizeof MC_ROW_15[0])
 
 static const char *const MC_ROW_16[] = {
-    "mimo-v2.6-pro", "mimo-v2.6-flash", "mimo-v2.6-pro-ultraspeed",
-    "mimo-v2.5-pro", "mimo-v2.5", "mimo-v2-pro",
-    "mimo-v2-omni", "mimo-v2-flash",
+    "hy4-preview", "hy3", "hy3-preview",
 };
 #define MC_ROW_16_N (sizeof MC_ROW_16 / sizeof MC_ROW_16[0])
 
@@ -346,23 +334,18 @@ static const char *const MC_ROW_17[] = {
 #define MC_ROW_17_N (sizeof MC_ROW_17 / sizeof MC_ROW_17[0])
 
 static const char *const MC_ROW_18[] = {
-    "hy4-preview", "hy3", "hy3-preview",
+    "trinity-large-thinking", "trinity-large-preview", "trinity-mini",
 };
 #define MC_ROW_18_N (sizeof MC_ROW_18 / sizeof MC_ROW_18[0])
 
 static const char *const MC_ROW_19[] = {
-    "trinity-large-thinking", "trinity-large-preview", "trinity-mini",
-};
-#define MC_ROW_19_N (sizeof MC_ROW_19 / sizeof MC_ROW_19[0])
-
-static const char *const MC_ROW_20[] = {
     "zai-org/GLM-5.1-FP8", "deepseek-ai/DeepSeek-V3.2", "moonshotai/Kimi-K2.5",
     "google/gemini-3.1-flash-lite-preview", "anthropic/claude-sonnet-5", "anthropic/claude-sonnet-4.6",
     "openai/gpt-5.4",
 };
-#define MC_ROW_20_N (sizeof MC_ROW_20 / sizeof MC_ROW_20[0])
+#define MC_ROW_19_N (sizeof MC_ROW_19 / sizeof MC_ROW_19[0])
 
-static const char *const MC_ROW_21[] = {
+static const char *const MC_ROW_20[] = {
     "x-preview-f-free", "kimi-k3", "kimi-k2.5",
     "kimi-k2.6", "gpt-5.6-sol", "gpt-5.6-terra",
     "gpt-5.6-luna", "gpt-5.5", "gpt-5.5-pro",
@@ -386,9 +369,9 @@ static const char *const MC_ROW_21[] = {
     "mimo-v2.5-free", "nemotron-3-ultra-free", "nemotron-3.5-lightning-free",
     "muse-spark-1.2-contributor-free", "muse-spark-1.3-contributor-free",
 };
-#define MC_ROW_21_N (sizeof MC_ROW_21 / sizeof MC_ROW_21[0])
+#define MC_ROW_20_N (sizeof MC_ROW_20 / sizeof MC_ROW_20[0])
 
-static const char *const MC_ROW_22[] = {
+static const char *const MC_ROW_21[] = {
     "kimi-k3", "kimi-k2.7-code", "kimi-k2.6",
     "kimi-k2.5", "gpt-5.6-luna", "grok-4.5",
     "glm-5.3", "glm-5.3-flash", "glm-5.2",
@@ -400,11 +383,20 @@ static const char *const MC_ROW_22[] = {
     "qwen3.5-plus", "hy3", "hy3-preview",
     "muse-spark-1.2-contributor", "muse-spark-1.3-contributor",
 };
+#define MC_ROW_21_N (sizeof MC_ROW_21 / sizeof MC_ROW_21[0])
+
+static const char *const MC_ROW_22[] = {
+    "anthropic/claude-opus-4.6", "anthropic/claude-sonnet-4.6", "openai/gpt-5.4",
+    "google/gemini-3-pro-preview", "google/gemini-3-flash-preview",
+};
 #define MC_ROW_22_N (sizeof MC_ROW_22 / sizeof MC_ROW_22[0])
 
 static const char *const MC_ROW_23[] = {
-    "anthropic/claude-opus-4.6", "anthropic/claude-sonnet-4.6", "openai/gpt-5.4",
-    "google/gemini-3-pro-preview", "google/gemini-3-flash-preview",
+    "qwen3.8-max", "qwen3.7-max", "qwen3.7-plus",
+    "qwen3.6-plus", "qwen3.6-flash", "kimi-k2.5",
+    "qwen3.5-plus", "qwen3-coder-plus", "qwen3-coder-next",
+    "glm-5.2", "glm-5", "glm-4.7",
+    "deepseek-v4-pro", "deepseek-v4-flash-0731", "MiniMax-M2.5",
 };
 #define MC_ROW_23_N (sizeof MC_ROW_23 / sizeof MC_ROW_23[0])
 
@@ -418,11 +410,10 @@ static const char *const MC_ROW_24[] = {
 #define MC_ROW_24_N (sizeof MC_ROW_24 / sizeof MC_ROW_24[0])
 
 static const char *const MC_ROW_25[] = {
-    "qwen3.8-max", "qwen3.7-max", "qwen3.7-plus",
-    "qwen3.6-plus", "qwen3.6-flash", "kimi-k2.5",
-    "qwen3.5-plus", "qwen3-coder-plus", "qwen3-coder-next",
-    "glm-5.2", "glm-5", "glm-4.7",
-    "deepseek-v4-pro", "deepseek-v4-flash-0731", "MiniMax-M2.5",
+    "qwen3.7-plus", "qwen3.6-plus", "qwen3.5-plus",
+    "qwen3-max-2026-01-23", "qwen3-coder-plus", "qwen3-coder-next",
+    "kimi-k2.5", "glm-5", "glm-4.7",
+    "MiniMax-M2.5",
 };
 #define MC_ROW_25_N (sizeof MC_ROW_25 / sizeof MC_ROW_25[0])
 
@@ -435,10 +426,11 @@ static const char *const MC_ROW_26[] = {
 #define MC_ROW_26_N (sizeof MC_ROW_26 / sizeof MC_ROW_26[0])
 
 static const char *const MC_ROW_27[] = {
-    "qwen3.7-plus", "qwen3.6-plus", "qwen3.5-plus",
-    "qwen3-max-2026-01-23", "qwen3-coder-plus", "qwen3-coder-next",
-    "kimi-k2.5", "glm-5", "glm-4.7",
-    "MiniMax-M2.5",
+    "qwen3.8-max-0902", "qwen3.7-max", "qwen3.7-plus",
+    "qwen3.6-plus", "qwen3.6-flash", "deepseek-v4-pro",
+    "deepseek-v4-flash", "deepseek-v3.2", "kimi-k2.7-code",
+    "kimi-k2.6", "kimi-k2.5", "glm-5.2",
+    "glm-5.1", "glm-5",
 };
 #define MC_ROW_27_N (sizeof MC_ROW_27 / sizeof MC_ROW_27[0])
 
@@ -452,22 +444,13 @@ static const char *const MC_ROW_28[] = {
 #define MC_ROW_28_N (sizeof MC_ROW_28 / sizeof MC_ROW_28[0])
 
 static const char *const MC_ROW_29[] = {
-    "qwen3.8-max-0902", "qwen3.7-max", "qwen3.7-plus",
-    "qwen3.6-plus", "qwen3.6-flash", "deepseek-v4-pro",
-    "deepseek-v4-flash", "deepseek-v3.2", "kimi-k2.7-code",
-    "kimi-k2.6", "kimi-k2.5", "glm-5.2",
-    "glm-5.1", "glm-5",
-};
-#define MC_ROW_29_N (sizeof MC_ROW_29 / sizeof MC_ROW_29[0])
-
-static const char *const MC_ROW_30[] = {
     "moonshotai/Kimi-K2.5", "Qwen/Qwen3.5-397B-A17B", "Qwen/Qwen3.5-35B-A3B",
     "deepseek-ai/DeepSeek-V3.2", "MiniMaxAI/MiniMax-M2.5", "zai-org/GLM-5",
     "XiaomiMiMo/MiMo-V2-Flash", "moonshotai/Kimi-K2-Thinking", "moonshotai/Kimi-K2.6",
 };
-#define MC_ROW_30_N (sizeof MC_ROW_30 / sizeof MC_ROW_30[0])
+#define MC_ROW_29_N (sizeof MC_ROW_29 / sizeof MC_ROW_29[0])
 
-static const char *const MC_ROW_31[] = {
+static const char *const MC_ROW_30[] = {
     "us.anthropic.claude-sonnet-5", "us.anthropic.claude-opus-5-5", "us.anthropic.claude-sonnet-4-6",
     "us.anthropic.claude-opus-4-6-v1", "us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
     "openai.gpt-6-astra", "openai.gpt-6.1-sol", "openai.gpt-6.1-terra",
@@ -477,35 +460,34 @@ static const char *const MC_ROW_31[] = {
     "us.amazon.nova-micro-v1:0", "deepseek.v3.2", "us.meta.llama4-maverick-17b-instruct-v1:0",
     "us.meta.llama4-scout-17b-instruct-v1:0",
 };
-#define MC_ROW_31_N (sizeof MC_ROW_31 / sizeof MC_ROW_31[0])
+#define MC_ROW_30_N (sizeof MC_ROW_30 / sizeof MC_ROW_30[0])
 
-static const char *const MC_ROW_32[] = {
+static const char *const MC_ROW_31[] = {
     NULL                                  /* azure-foundry: empty curated row */
 };
-#define MC_ROW_32_N 0
+#define MC_ROW_31_N 0
+
+static const char *const MC_ROW_32[] = {
+    "google/gemini-3.8-flash", "google/gemini-4-neon", "google/gemini-4-hydrogen", "google/gemini-4-carbon", "google/gemini-4-argon", "google/gemini-3.7-flash",
+    "google/gemini-3.1-pro-preview", "google/gemini-3-pro-preview", "google/gemini-3.6-flash", "google/gemini-3.5-flash", "google/gemini-3.5-flash-lite", "google/gemini-3-flash-preview",
+    "google/gemini-3.1-flash-lite-preview", "google/gemini-3.1-flash-lite",
+};
+#define MC_ROW_32_N (sizeof MC_ROW_32 / sizeof MC_ROW_32[0])
 
 static const char *const MC_ROW_33[] = {
-    "google/gemini-3.8-flash", "google/gemini-4-argon", "google/gemini-3.7-flash",
-    "google/gemini-3.1-pro-preview", "google/gemini-3-pro-preview", "google/gemini-3.6-flash",
-    "google/gemini-3.5-flash", "google/gemini-3.5-flash-lite", "google/gemini-3-flash-preview",
-    "google/gemini-3.1-flash-lite-preview", "google/gemini-3.1-flash-lite",
+    "moonshotai/kimi-k2.5", "minimax/minimax-m2.7", "zai-org/glm-5",
+    "deepseek/deepseek-v3-0324", "deepseek/deepseek-r1-0528", "qwen/qwen3-235b-a22b-fp8",
 };
 #define MC_ROW_33_N (sizeof MC_ROW_33 / sizeof MC_ROW_33[0])
 
 static const char *const MC_ROW_34[] = {
-    "moonshotai/kimi-k2.5", "minimax/minimax-m2.7", "zai-org/glm-5",
-    "deepseek/deepseek-v3-0324", "deepseek/deepseek-r1-0528", "qwen/qwen3-235b-a22b-fp8",
-};
-#define MC_ROW_34_N (sizeof MC_ROW_34 / sizeof MC_ROW_34[0])
-
-static const char *const MC_ROW_35[] = {
     "moonshotai/kimi-k2.6", "alibaba/qwen3.6-plus", "zai/glm-5.1",
     "minimax/minimax-m2.7", "anthropic/claude-sonnet-4.6", "anthropic/claude-opus-4.7",
     "anthropic/claude-opus-4.6", "anthropic/claude-haiku-4.5", "openai/gpt-5.4",
     "openai/gpt-5.4-mini", "openai/gpt-5.3-codex", "google/gemini-3.1-pro-preview",
     "google/gemini-3-flash", "google/gemini-3.1-flash-lite-preview", "xai/grok-4.20-reasoning",
 };
-#define MC_ROW_35_N (sizeof MC_ROW_35 / sizeof MC_ROW_35[0])
+#define MC_ROW_34_N (sizeof MC_ROW_34 / sizeof MC_ROW_34[0])
 
 static const char *const *const MC_ROW_IDS[] = {
     MC_ROW_00,
@@ -543,14 +525,13 @@ static const char *const *const MC_ROW_IDS[] = {
     MC_ROW_32,
     MC_ROW_33,
     MC_ROW_34,
-    MC_ROW_35,
 };
 static const size_t MC_ROW_LEN[] = {
-    MC_ROW_00_N, MC_ROW_01_N, MC_ROW_02_N, MC_ROW_03_N, MC_ROW_04_N, MC_ROW_05_N, MC_ROW_06_N, MC_ROW_07_N,
-    MC_ROW_08_N, MC_ROW_09_N, MC_ROW_10_N, MC_ROW_11_N, MC_ROW_12_N, MC_ROW_13_N, MC_ROW_14_N, MC_ROW_15_N,
-    MC_ROW_16_N, MC_ROW_17_N, MC_ROW_18_N, MC_ROW_19_N, MC_ROW_20_N, MC_ROW_21_N, MC_ROW_22_N, MC_ROW_23_N,
-    MC_ROW_24_N, MC_ROW_25_N, MC_ROW_26_N, MC_ROW_27_N, MC_ROW_28_N, MC_ROW_29_N, MC_ROW_30_N, MC_ROW_31_N,
-    MC_ROW_32_N, MC_ROW_33_N, MC_ROW_34_N, MC_ROW_35_N
+    MC_ROW_00_N, MC_ROW_01_N, MC_ROW_02_N, MC_ROW_03_N, MC_ROW_04_N, MC_ROW_05_N, MC_ROW_06_N,
+    MC_ROW_07_N, MC_ROW_08_N, MC_ROW_09_N, MC_ROW_10_N, MC_ROW_11_N, MC_ROW_12_N, MC_ROW_13_N, MC_ROW_14_N,
+    MC_ROW_15_N, MC_ROW_16_N, MC_ROW_17_N, MC_ROW_18_N, MC_ROW_19_N, MC_ROW_20_N, MC_ROW_21_N, MC_ROW_22_N,
+    MC_ROW_23_N, MC_ROW_24_N, MC_ROW_25_N, MC_ROW_26_N, MC_ROW_27_N, MC_ROW_28_N, MC_ROW_29_N, MC_ROW_30_N,
+    MC_ROW_31_N, MC_ROW_32_N, MC_ROW_33_N, MC_ROW_34_N
 };
 static const char *const MC_DYNAMIC_ROWS[] = {
     "xai", "xai-oauth", "openai-codex",
@@ -576,7 +557,6 @@ static const char *const MC_PROV[] = {
     "tencent-tokenplan", "Tencent TokenPlan", "Tencent TokenPlan (Hy4 preview via api.lkeap.cloud.tencent.com, Anthropic Messages)",
     "nvidia", "NVIDIA NIM", "NVIDIA NIM (Nemotron models via build.nvidia.com or local NIM)",
     "huggingface", "Hugging Face", "Hugging Face Inference Providers",
-    "gemini", "Google AI Studio", "Google AI Studio (Native Gemini API)",
     "vertex", "Google Vertex AI", "Google Vertex AI (Gemini via GCP; OAuth2 service account or ADC, GCP billing/quotas)",
     "deepseek", "DeepSeek", "DeepSeek (V3, R1, coder, direct API)",
     "xai", "xAI", "xAI Grok (Direct API)",
@@ -596,9 +576,9 @@ static const char *const MC_PROV[] = {
     "bedrock", "AWS Bedrock", "AWS Bedrock (Claude, Nova, Llama, DeepSeek; IAM or API key)",
     "azure-foundry", "Azure Foundry", "Azure Foundry (OpenAI-style or Anthropic-style endpoint, your Azure AI deployment)",
     "ai-gateway", "Vercel AI Gateway", "Vercel AI Gateway (Multi-model aggregator)",
-    "qwen-oauth", "Qwen OAuth (Portal)", "Qwen OAuth (Reuses local Qwen CLI login)",
+    "qwen-oauth", "Qwen OAuth (Portal)", "Qwen OAuth (Discontinued; existing Qwen CLI login only)",
 };
-#define MC_PROV_COUNT 37
+#define MC_PROV_COUNT 36
 
 static const char *const MC_LABELS[] = {
     "ai-gateway", "Vercel AI Gateway",
@@ -610,7 +590,6 @@ static const char *const MC_LABELS[] = {
     "custom", "Custom endpoint",
     "deepseek", "DeepSeek",
     "fireworks", "Fireworks AI",
-    "gemini", "Google AI Studio",
     "gmi", "GMI Cloud",
     "huggingface", "Hugging Face",
     "kilocode", "Kilo Code",
@@ -640,7 +619,7 @@ static const char *const MC_LABELS[] = {
     "xiaomi", "Xiaomi MiMo",
     "zai", "Z.AI / GLM",
 };
-#define MC_LABEL_COUNT 38
+#define MC_LABEL_COUNT 37
 
 /* ---- display groups and the slug -> group index ----------------------- */
 
@@ -658,11 +637,6 @@ static const char *const MC_GMEM_XAI[] = {
     "xai", "xai-oauth",
 };
 #define MC_GMEM_XAI_N (sizeof MC_GMEM_XAI / sizeof MC_GMEM_XAI[0])
-
-static const char *const MC_GMEM_GOOGLE[] = {
-    "gemini",
-};
-#define MC_GMEM_GOOGLE_N (sizeof MC_GMEM_GOOGLE / sizeof MC_GMEM_GOOGLE[0])
 
 static const char *const MC_GMEM_OPENAI[] = {
     "openai-codex", "openai-api",
@@ -690,13 +664,12 @@ static const struct { const char *gid, *label, *desc;
     { "kimi", "Kimi / Moonshot", "Coding Plan, Moonshot global & China endpoints", MC_GMEM_KIMI, MC_GMEM_KIMI_N },
     { "minimax", "MiniMax", "Global, OAuth Coding Plan & China endpoints", MC_GMEM_MINIMAX, MC_GMEM_MINIMAX_N },
     { "xai", "xAI Grok", "Direct API or SuperGrok / Premium+ OAuth", MC_GMEM_XAI, MC_GMEM_XAI_N },
-    { "google", "Google Gemini", "Google AI Studio (API key)", MC_GMEM_GOOGLE, MC_GMEM_GOOGLE_N },
     { "openai", "OpenAI", "ChatGPT/Codex subscription or direct OpenAI API", MC_GMEM_OPENAI, MC_GMEM_OPENAI_N },
     { "qwen", "Qwen", "Qwen Cloud / DashScope, Coding Plan, Token Plan & Qwen CLI OAuth", MC_GMEM_QWEN, MC_GMEM_QWEN_N },
     { "opencode", "OpenCode", "Zen pay-as-you-go or Go subscription", MC_GMEM_OPENCODE, MC_GMEM_OPENCODE_N },
     { "tencent", "Tencent Hy", "Hy4 / Hy3 via TokenHub & TokenPlan", MC_GMEM_TENCENT, MC_GMEM_TENCENT_N },
 };
-#define MC_GROUP_COUNT 8
+#define MC_GROUP_COUNT 7
 
 static const char *const MC_SLUG2GROUP[] = {
     "alibaba", "qwen",
@@ -705,7 +678,6 @@ static const char *const MC_SLUG2GROUP[] = {
     "alibaba-coding-plan-cn", "qwen",
     "alibaba-token-plan", "qwen",
     "alibaba-token-plan-cn", "qwen",
-    "gemini", "google",
     "kimi-coding", "kimi",
     "kimi-coding-cn", "kimi",
     "minimax", "minimax",
@@ -721,16 +693,13 @@ static const char *const MC_SLUG2GROUP[] = {
     "xai", "xai",
     "xai-oauth", "xai",
 };
-#define MC_SLUG2GROUP_COUNT 21
+#define MC_SLUG2GROUP_COUNT 20
 
 static const char *const MC_ALIASES[] = {
     "glm", "zai",
     "z-ai", "zai",
     "z.ai", "zai",
     "zhipu", "zai",
-    "google", "gemini",
-    "google-gemini", "gemini",
-    "google-ai-studio", "gemini",
     "google-vertex", "vertex",
     "vertex-ai", "vertex",
     "gcp-vertex", "vertex",
@@ -816,7 +785,7 @@ static const char *const MC_ALIASES[] = {
     "local", "custom",
     "vllm", "custom",
 };
-#define MC_ALIAS_COUNT 91
+#define MC_ALIAS_COUNT 88
 
 static const char *const MC_RETIRED_DEEPSEEK[] = {
     "deepseek-chat", "deepseek-reasoner",

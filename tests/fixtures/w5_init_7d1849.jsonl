@@ -1,57 +1,57 @@
-{"func": "truthy", "out": false, "value": null, "default": false, "case": "null stays default false"}
-{"func": "truthy", "out": true, "value": null, "default": true, "case": "null stays default true"}
-{"func": "truthy", "out": true, "value": " YES ", "case": "truthy string padded"}
-{"func": "truthy", "out": true, "value": "TRUE", "case": "truthy case insensitive"}
-{"func": "truthy", "out": true, "value": "on", "case": "on"}
-{"func": "truthy", "out": false, "value": "0", "case": "zero string false"}
-{"func": "truthy", "out": true, "value": 1, "case": "nonzero number true"}
-{"func": "truthy", "out": false, "value": 0, "case": "zero number false"}
-{"func": "truthy", "out": false, "value": [], "case": "empty container false"}
-{"func": "truthy", "out": true, "value": ["x"], "case": "nonempty container true"}
-{"func": "hostname", "out": "api.example.com", "url": "https://API.Example.com:8443/v1", "case": "host lowercased"}
-{"func": "hostname", "out": "", "url": "//Host.EXAMPLE./v1", "case": "bare leading slashes mangle"}
-{"func": "hostname", "out": "host.example", "url": "host.example/v1", "case": "bare host tolerated"}
-{"func": "hostname", "out": "h", "url": "https://u:p@H:99/v1", "case": "userinfo stripped"}
-{"func": "hostname", "out": "::1", "url": "https://[::1]:8080/v1", "case": "bracketed IPv6"}
-{"func": "hostname", "out": "", "url": "", "case": "empty URL"}
-{"func": "hostname", "out": "x.com", "url": "  HTTPS://X.COM/V1/  ", "case": "outer whitespace stripped"}
-{"func": "path", "out": "/v1", "url": "https://API.Example.com:8443/V1/", "case": "path lowercased trailing slash removed"}
-{"func": "path", "out": "//host.example./v1", "url": "//Host.EXAMPLE./v1", "case": "double-prefixed bare host path"}
-{"func": "path", "out": "/v1", "url": "host.example/v1", "case": "bare host path"}
-{"func": "path", "out": "", "url": "", "case": "empty path"}
-{"func": "origin", "out": ["https", "api.example.com", 8443], "url": "https://API.Example.com:8443/v1", "case": "explicit port origin"}
-{"func": "origin", "out": ["https", "h", 443], "url": "https://h", "case": "https default port"}
-{"func": "origin", "out": ["http", "h", 80], "url": "http://h:/x", "case": "empty port uses default"}
-{"func": "origin", "out": ["", "", 0], "url": "https://h:99999/x", "case": "bad port invalid origin"}
-{"func": "origin", "out": ["", "", 0], "url": "", "case": "no host origin"}
-{"func": "same", "out": true, "a": "https://h", "b": "https://h:443", "case": "default port equal"}
-{"func": "same", "out": false, "a": "https://h", "b": "http://h", "case": "scheme downgrade differs"}
-{"func": "same", "out": true, "a": "https://h", "b": "https://h/x", "case": "path ignored"}
-{"func": "same", "out": false, "a": "", "b": "https://h", "case": "empty not comparable"}
-{"func": "same", "out": false, "a": "https://localhost", "b": "https://127.0.0.1", "case": "hostnames literal"}
-{"func": "matches", "out": false, "url": "https://api.openai.com.example/v1", "domain": "openai.com", "case": "substring trap rejected"}
-{"func": "matches", "out": true, "url": "https://sub.example.com", "domain": "example.com", "case": "real subdomain"}
-{"func": "matches", "out": true, "url": "https://example.com.", "domain": "example.com.", "case": "trailing dot normalized"}
-{"func": "matches", "out": false, "url": "https://evil.com/x/example.com", "domain": "example.com", "case": "path append rejected"}
-{"func": "matches", "out": false, "url": "", "domain": "example.com", "case": "empty URL"}
-{"func": "proxy", "out": "socks5://127.0.0.1:1", "url": " socks://127.0.0.1:1 ", "case": "socks normalizes and strips"}
-{"func": "proxy", "out": null, "url": "", "case": "empty becomes None"}
-{"func": "proxy", "out": "http://x", "url": "http://x", "case": "ordinary proxy unchanged"}
-{"func": "proxy", "out": "socks5://H", "url": "SOCKS://H", "case": "uppercase socks scheme"}
-{"func": "env_int", "out": 42, "raw": " 42 ", "default": "0", "case": "whitespace int"}
-{"func": "env_int", "out": 7, "raw": "", "default": "7", "case": "empty uses default"}
-{"func": "env_int", "out": 9, "raw": "abc", "default": "9", "case": "non numeric uses default"}
-{"func": "env_int", "out": -5, "raw": "-5", "default": "0", "case": "negative int"}
-{"func": "env_float", "out": 3.5, "raw": "3.5", "default": "0", "case": "float value"}
-{"func": "env_float", "out": 2.5, "raw": "", "default": "2.5", "case": "float default"}
-{"func": "env_float", "out": 1.25, "raw": "bad", "default": "1.25", "case": "bad float default"}
-{"func": "noproxy", "out": "::1,example.com", "value": "[::1],example.com", "case": "bracketed ipv6 rewrites"}
-{"func": "noproxy", "out": "::1,x.com", "value": "[::1]:8080, x.com", "case": "ipv6 port dropped"}
-{"func": "noproxy", "out": "2001:db8::1", "value": "[2001:db8::1]/64", "case": "ipv6 cidr rewrites"}
-{"func": "noproxy", "out": "::1", "value": "::1/128", "case": "bare cidr rewrites"}
-{"func": "noproxy", "out": "1.2.3.4,example.com", "value": "1.2.3.4,example.com", "case": "ipv4 untouched"}
-{"func": "noproxy", "out": "*", "value": "*", "case": "wildcard byte stable"}
-{"func": "noproxy", "out": "[abcd::zz]", "value": "[abcd::zz]", "case": "bracketed junk untouched"}
-{"func": "noproxy", "out": "::1", "value": "[::1],[::1]", "case": "duplicate literal deduped"}
-{"func": "noproxy", "out": "::1,example.com", "value": " [::1] , example.com ", "case": "rewritten joined without original spaces"}
-{"func": "all", "out": ["RACY_MTIME_WINDOW_NS", "TRUTHY_STRINGS", "atomic_json_write", "atomic_replace", "atomic_roundtrip_yaml_save", "atomic_roundtrip_yaml_update", "atomic_write_bytes", "atomic_write_text", "atomic_yaml_write", "base_url_host_matches", "base_url_hostname", "base_url_origin", "base_url_path", "content_digest", "default_new_file_mode", "env_float", "env_int", "env_var_enabled", "fast_safe_load", "file_cache_version", "file_signature", "fsync_directory", "is_truthy_value", "load_yaml_file_readonly", "logger", "mkstemp_beside", "mtime_is_racy", "normalize_proxy_env_vars", "normalize_proxy_url", "preserve_file_mode", "preserve_file_owner", "racy_content_digest", "read_json_or_empty", "restore_file_mode", "restore_file_owner", "rmtree_readonly", "safe_json_loads", "same_base_url_origin", "sanitize_no_proxy_entries", "unlink_files_older_than", "warn_if_credential_file_broadly_readable"], "case": "namespace exports"}
+{"func":"truthy","out":false,"value":null,"default":false,"case":"null stays default false"}
+{"func":"truthy","out":true,"value":null,"default":true,"case":"null stays default true"}
+{"func":"truthy","out":true,"value":" YES ","case":"truthy string padded"}
+{"func":"truthy","out":true,"value":"TRUE","case":"truthy case insensitive"}
+{"func":"truthy","out":true,"value":"on","case":"on"}
+{"func":"truthy","out":false,"value":"0","case":"zero string false"}
+{"func":"truthy","out":true,"value":1,"case":"nonzero number true"}
+{"func":"truthy","out":false,"value":0,"case":"zero number false"}
+{"func":"truthy","out":false,"value":[],"case":"empty container false"}
+{"func":"truthy","out":true,"value":["x"],"case":"nonempty container true"}
+{"func":"hostname","out":"api.example.com","url":"https://API.Example.com:8443/v1","case":"host lowercased"}
+{"func":"hostname","out":"","url":"//Host.EXAMPLE./v1","case":"bare leading slashes mangle"}
+{"func":"hostname","out":"host.example","url":"host.example/v1","case":"bare host tolerated"}
+{"func":"hostname","out":"h","url":"https://u:p@H:99/v1","case":"userinfo stripped"}
+{"func":"hostname","out":"::1","url":"https://[::1]:8080/v1","case":"bracketed IPv6"}
+{"func":"hostname","out":"","url":"","case":"empty URL"}
+{"func":"hostname","out":"x.com","url":"  HTTPS://X.COM/V1/  ","case":"outer whitespace stripped"}
+{"func":"path","out":"/v1","url":"https://API.Example.com:8443/V1/","case":"path lowercased trailing slash removed"}
+{"func":"path","out":"//host.example./v1","url":"//Host.EXAMPLE./v1","case":"double-prefixed bare host path"}
+{"func":"path","out":"/v1","url":"host.example/v1","case":"bare host path"}
+{"func":"path","out":"","url":"","case":"empty path"}
+{"func":"origin","out":["https","api.example.com",8443],"url":"https://API.Example.com:8443/v1","case":"explicit port origin"}
+{"func":"origin","out":["https","h",443],"url":"https://h","case":"https default port"}
+{"func":"origin","out":["http","h",80],"url":"http://h:/x","case":"empty port uses default"}
+{"func":"origin","out":["","",0],"url":"https://h:99999/x","case":"bad port invalid origin"}
+{"func":"origin","out":["","",0],"url":"","case":"no host origin"}
+{"func":"same","out":true,"a":"https://h","b":"https://h:443","case":"default port equal"}
+{"func":"same","out":false,"a":"https://h","b":"http://h","case":"scheme downgrade differs"}
+{"func":"same","out":true,"a":"https://h","b":"https://h/x","case":"path ignored"}
+{"func":"same","out":false,"a":"","b":"https://h","case":"empty not comparable"}
+{"func":"same","out":false,"a":"https://localhost","b":"https://127.0.0.1","case":"hostnames literal"}
+{"func":"matches","out":false,"url":"https://api.openai.com.example/v1","domain":"openai.com","case":"substring trap rejected"}
+{"func":"matches","out":true,"url":"https://sub.example.com","domain":"example.com","case":"real subdomain"}
+{"func":"matches","out":true,"url":"https://example.com.","domain":"example.com.","case":"trailing dot normalized"}
+{"func":"matches","out":false,"url":"https://evil.com/x/example.com","domain":"example.com","case":"path append rejected"}
+{"func":"matches","out":false,"url":"","domain":"example.com","case":"empty URL"}
+{"func":"proxy","out":"socks5://127.0.0.1:1","url":" socks://127.0.0.1:1 ","case":"socks normalizes and strips"}
+{"func":"proxy","out":null,"url":"","case":"empty becomes None"}
+{"func":"proxy","out":"http://x","url":"http://x","case":"ordinary proxy unchanged"}
+{"func":"proxy","out":"socks5://H","url":"SOCKS://H","case":"uppercase socks scheme"}
+{"func":"env_int","out":42,"raw":" 42 ","default":"0","case":"whitespace int"}
+{"func":"env_int","out":7,"raw":"","default":"7","case":"empty uses default"}
+{"func":"env_int","out":9,"raw":"abc","default":"9","case":"non numeric uses default"}
+{"func":"env_int","out":-5,"raw":"-5","default":"0","case":"negative int"}
+{"func":"env_float","out":3.5,"raw":"3.5","default":"0","case":"float value"}
+{"func":"env_float","out":2.5,"raw":"","default":"2.5","case":"float default"}
+{"func":"env_float","out":1.25,"raw":"bad","default":"1.25","case":"bad float default"}
+{"func":"noproxy","out":"::1,example.com","value":"[::1],example.com","case":"bracketed ipv6 rewrites"}
+{"func":"noproxy","out":"::1,x.com","value":"[::1]:8080, x.com","case":"ipv6 port dropped"}
+{"func":"noproxy","out":"2001:db8::1","value":"[2001:db8::1]/64","case":"ipv6 cidr rewrites"}
+{"func":"noproxy","out":"::1","value":"::1/128","case":"bare cidr rewrites"}
+{"func":"noproxy","out":"1.2.3.4,example.com","value":"1.2.3.4,example.com","case":"ipv4 untouched"}
+{"func":"noproxy","out":"*","value":"*","case":"wildcard byte stable"}
+{"func":"noproxy","out":"[abcd::zz]","value":"[abcd::zz]","case":"bracketed junk untouched"}
+{"func":"noproxy","out":"::1","value":"[::1],[::1]","case":"duplicate literal deduped"}
+{"func":"noproxy","out":"::1,example.com","value":" [::1] , example.com ","case":"rewritten joined without original spaces"}
+{"func":"all","out":["RACY_MTIME_WINDOW_NS","TRUTHY_STRINGS","atomic_json_write","atomic_replace","atomic_roundtrip_yaml_save","atomic_roundtrip_yaml_update","atomic_write_bytes","atomic_write_text","atomic_yaml_write","base_url_host_matches","base_url_hostname","base_url_origin","base_url_path","content_digest","default_new_file_mode","env_float","env_int","env_var_enabled","fast_safe_load","file_cache_version","file_signature","fsync_directory","is_truthy_value","load_yaml_file_readonly","logger","mkstemp_beside","mtime_is_racy","normalize_proxy_env_vars","normalize_proxy_url","preserve_file_mode","preserve_file_owner","publish_new_file","racy_content_digest","read_json_or_empty","restore_file_mode","restore_file_owner","rmtree_readonly","safe_json_loads","same_base_url_origin","sanitize_no_proxy_entries","unlink_files_older_than","warn_if_credential_file_broadly_readable"],"case":"namespace exports"}

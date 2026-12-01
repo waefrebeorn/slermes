@@ -27,6 +27,13 @@ if Q not in sys.path:
 import agent.credential_pool as cp                       # noqa: E402
 from agent.error_classifier import FailoverReason        # noqa: E402
 
+# Cases script cp's impure readers in place; the originals are restored before
+# every case so one case's script can never leak into the next (fixture order
+# must not decide an answer).
+_ORIG_EXHAUSTED_TTL = cp._exhausted_ttl
+_ORIG_NORMALIZE_ERROR_CONTEXT = cp._normalize_error_context
+_ORIG_EXHAUSTED_UNTIL = cp._exhausted_until
+
 NAME = "w20_credential_86c0f9_live"
 sp = importlib.util.spec_from_file_location(
     NAME, os.path.join(Q, "agent", "credential_pool_model_cooldowns.py"))
@@ -64,6 +71,10 @@ def make_entry(raw):
         runtime_api_key=raw.get("runtime_api_key"),
         model_cooldowns=raw.get("model_cooldowns"),
         last_status=raw.get("last_status", "ok"),
+        last_status_at=raw.get("last_status_at"),
+        last_error_code=raw.get("last_error_code"),
+        last_error_reset_at=raw.get("last_error_reset_at"),
+        failure_reason=raw.get("failure_reason"),
         until=raw.get("until"),
     )
 
@@ -74,6 +85,9 @@ def expected(r):
     live.time = types.SimpleNamespace(time=lambda: now,
                                       monotonic=lambda: now,
                                       sleep=lambda _s: None)
+    cp._exhausted_ttl = _ORIG_EXHAUSTED_TTL
+    cp._normalize_error_context = _ORIG_NORMALIZE_ERROR_CONTEXT
+    cp._exhausted_until = _ORIG_EXHAUSTED_UNTIL
 
     if f == "pool_failure_reason":
         reason = FailoverReason[r["reason"]]
@@ -88,10 +102,10 @@ def expected(r):
     if f == "is_model_scoped_failure":
         pool = types.SimpleNamespace(provider=r.get("provider"))
         return MIXIN._is_model_scoped_failure(pool, r.get("status_code"), r.get("model"),
-                                              r.get("failure_reason"))
+                                              r.get("failure_reason"), r.get("error_context"))
     if f == "token_is_blocked":
         entries = [make_entry(e) for e in (r.get("entries") or [])]
-        pool = Pool(entries)
+        pool = Pool(entries, bool(r.get("sole_credential")))
         return MIXIN.token_is_blocked(pool, r.get("token"), model=r.get("model"))
     if f == "cool_down_model":
         entries = [make_entry(e) for e in (r.get("entries") or [])]

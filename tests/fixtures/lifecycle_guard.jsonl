@@ -1,0 +1,14 @@
+{"fn":"contains_gateway_lifecycle_command","case":0,"in":{"text":"hermes gateway restart"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":1,"in":{"text":"hermes gateway stop now"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":2,"in":{"text":"please just start the sibling profile gateway"},"out":0}
+{"fn":"contains_gateway_lifecycle_command","case":3,"in":{"text":"some prose about Kong API gateway autoscaling and restart behavior"},"out":0}
+{"fn":"contains_gateway_lifecycle_command","case":4,"in":{"text":"launchctl kickstart ai.hermes.gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":5,"in":{"text":"launchctl unload ai.hermes.gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":6,"in":{"text":"systemctl restart hermes-gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":7,"in":{"text":"systemctl --user stop hermes-gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":8,"in":{"text":"pkill -f hermes-gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":9,"in":{"text":"pkill -9 hermes gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":10,"in":{"text":"kill $(pgrep hermes) gateway"},"out":1}
+{"fn":"contains_gateway_lifecycle_command","case":11,"in":{"text":"hermes gateway start"},"out":0}
+{"fn":"contains_gateway_lifecycle_command","case":12,"in":{"text":"just normal text"},"out":0}
+{"fn":"contains_gateway_lifecycle_command","case":13,"in":{"text":""},"out":0}

@@ -1,0 +1,15 @@
+{"family":"err","case":0,"code":"E_CAP","detail":"no cap","out":{"ok":false,"error":"E_CAP","detail":"no cap"}}
+{"family":"err","case":1,"code":"BAD","detail":"","out":{"ok":false,"error":"BAD"}}
+{"family":"err","case":2,"code":"X","detail":"has \"quotes\"\\","out":{"ok":false,"error":"X","detail":"has \"quotes\"\\"}}
+{"family":"err","case":3,"code":"","detail":"","out":{"ok":false,"error":""}}
+{"family":"fit","case":0,"text":"short","limit":100,"out":"short"}
+{"family":"fit","case":1,"text":"hello world","limit":8,"out":"hello w…"}
+{"family":"fit","case":2,"text":"hello world","limit":6,"out":"hello…"}
+{"family":"fit","case":3,"text":"a","limit":0,"out":"a"}
+{"family":"fit","case":4,"text":"abcdefghij","limit":5,"out":"abcd…"}
+{"family":"fit","case":5,"text":"","limit":3,"out":""}
+{"family":"fit","case":6,"text":"exactlen","limit":8,"out":"exactlen"}
+{"family":"supp","case":0,"flag":1,"custom":1,"out":1}
+{"family":"supp","case":1,"flag":1,"custom":0,"out":0}
+{"family":"supp","case":2,"flag":0,"custom":1,"out":0}
+{"family":"supp","case":3,"flag":0,"custom":0,"out":0}

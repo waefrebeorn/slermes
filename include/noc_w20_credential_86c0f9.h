@@ -42,16 +42,23 @@ json_t *w20_credential_86c0f9_model_cooldown_until(const json_t *cooldowns,
 json_t *w20_credential_86c0f9_merge_model_cooldowns(const json_t *maps);
 
 /* PoP: w20_credential_86c0f9_is_model_scoped_failure @ agent/credential_pool_model_cooldowns.py:CredentialPoolModelCooldownMixin._is_model_scoped_failure
- * Anthropic per-model 429s, and a Codex ChatGPT-account model entitlement 400. */
+ * Anthropic per-model 429s, and a Codex ChatGPT-account model entitlement 400.
+ * `error_context` is the classifier context (subscription_window decides the
+ * account-wide scope); absent means None. */
 int w20_credential_86c0f9_is_model_scoped_failure(const char *provider,
                                                   const json_t *status_code,
                                                   const json_t *model,
-                                                  const json_t *failure_reason);
+                                                  const json_t *failure_reason,
+                                                  const json_t *error_context);
 
 /* PoP: w20_credential_86c0f9_token_is_blocked @ agent/credential_pool_model_cooldowns.py:CredentialPoolModelCooldownMixin.token_is_blocked
- * Whether a pool cooldown blocks `token` for `model`. Unknown tokens fail open. */
+ * Whether a pool cooldown blocks `token` for `model`: a cooldown on that model,
+ * or a credential-wide 429 bench (a spent plan window refuses every model).
+ * Unknown tokens fail open. `sole_credential` is the pool's own
+ * _is_sole_credential() answer, fed to _exhausted_until. */
 int w20_credential_86c0f9_token_is_blocked(const json_t *entries, const char *token,
-                                           const json_t *model, double now);
+                                           const json_t *model, double now,
+                                           int sole_credential);
 
 /* PoP: w20_credential_86c0f9_cool_down_model @ agent/credential_pool_model_cooldowns.py:CredentialPoolModelCooldownMixin._cool_down_model
  * Record a cooldown for `model` on the entry at `entry_index` and every sibling

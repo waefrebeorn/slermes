@@ -4,13 +4,15 @@
  *
  * PoP: w21_sessionlis_08fd81_project_compression_tips @ persistence/sqlite/conversation/_store/session_list.py:project_compression_tips
  *
- * The two DB reads the Python function makes
+ * The three DB reads the Python function makes
  *   get_compression_chain(db, s["id"])                        (from .compression)
  *   _get_session_rich_rows_batch(db, tips, compact_rows=...)  (from .portability)
- * are the only non-pure seams; the C port takes their results as `chains` and
- * `tip_rows` maps.  Everything else -- which roots rotate, which fields the
- * tip overrides, the title carry-back, the `_lineage_*` bookkeeping and the
- * `continuation_kind` label -- is ported verbatim.
+ *   db._read_all("SELECT id, title FROM sessions WHERE title IS NOT NULL ...")
+ * are the only non-pure seams; the C port takes their results as `chains`,
+ * `tip_rows` and `titles` maps.  Everything else -- which roots rotate, which
+ * fields the tip overrides, the title carry-back from the nearest titled
+ * segment, the `_lineage_*` bookkeeping and the `continuation_kind` label -- is
+ * ported verbatim.
  */
 #include "hermes_json.h"
 #include "noc_w21_sessionlis_08fd81.h"
@@ -52,7 +54,8 @@ static const char *sl08_py_type_name(const json_t *v) {
 
 json_t *w21_sessionlis_08fd81_project_compression_tips(const json_t *sessions,
                                                        const json_t *chains,
-                                                       const json_t *tip_rows) {
+                                                       const json_t *tip_rows,
+                                                       const json_t *titles) {
     json_t *projected;
     size_t i;
 
@@ -131,9 +134,23 @@ json_t *w21_sessionlis_08fd81_project_compression_tips(const json_t *sessions,
         {
             json_t *title = json_obj_get(merged, "title");
             if (!title || title->type == JSON_NULL) {
-                /* the title is carried root->tip AFTER the publish transaction */
-                json_t *root_title = json_obj_get(s, "title");
-                json_set(merged, "title", root_title ? json_copy(root_title) : json_null());
+                /* An untitled tip inherits the nearest titled segment's name, not only the
+                 * root's: a lineage titled after its first rotation keeps that title on a
+                 * MIDDLE segment, and the tip read as untitled. `titles` is the batched
+                 * `SELECT id, title ... WHERE title IS NOT NULL` over chain[:-1]. */
+                json_t *carried = NULL;
+                size_t j = chain->c.count;
+                while (j-- > 1) {               /* reversed(chain[:-1]) */
+                    json_t *seg = chain->c.items[j - 1];
+                    const char *id = (seg && seg->type == JSON_STRING) ? seg->str_val : NULL;
+                    json_t *t = id ? json_obj_get(titles, id) : NULL;
+                    if (t && t->type == JSON_STRING && t->str_val && t->str_val[0]) {
+                        carried = t;
+                        break;
+                    }
+                }
+                if (!carried) carried = json_obj_get(s, "title");
+                json_set(merged, "title", carried ? json_copy(carried) : json_null());
             }
         }
         {

@@ -26,6 +26,10 @@
 
 /* --- UNICODE_MAP: smart punctuation -> ASCII (mirrors Python dict) ------- */
 typedef struct { const char *u; const char *a; } uni_map_t;
+/* Full copy of tools/fuzzy_match.py:UNICODE_MAP (25 entries). The first eight
+ * were all this table had, so every Zs space separator, the typographic minus
+ * and the ellipsis family fell through un-normalized and _unicode_normalize
+ * disagreed with Python on real documents. */
 static const uni_map_t UNICODE_MAP[] = {
     {"\xe2\x80\x9c", "\""},  /* “ */
     {"\xe2\x80\x9d", "\""},  /* ” */
@@ -35,8 +39,24 @@ static const uni_map_t UNICODE_MAP[] = {
     {"\xe2\x80\x93", "-"},   /* – */
     {"\xe2\x80\xa6", "..."}, /* … */
     {"\xc2\xa0", " "},       /* non-breaking space */
+    {"\xe2\x88\x92", "-"},   /* − typographic minus */
+    /* Space-separator family (Zs) */
+    {"\xe2\x80\x80", " "},   /* U+2000 en quad */
+    {"\xe2\x80\x81", " "},   /* U+2001 */
+    {"\xe2\x80\x82", " "},   /* U+2002 */
+    {"\xe2\x80\x83", " "},   /* U+2003 em space */
+    {"\xe2\x80\x84", " "},   /* U+2004 */
+    {"\xe2\x80\x85", " "},   /* U+2005 */
+    {"\xe2\x80\x86", " "},   /* U+2006 */
+    {"\xe2\x80\x87", " "},   /* U+2007 */
+    {"\xe2\x80\x88", " "},   /* U+2008 */
+    {"\xe2\x80\x89", " "},   /* U+2009 */
+    {"\xe2\x80\x8a", " "},   /* U+200A hair space */
+    {"\xe2\x80\xaf", " "},   /* U+202F narrow nbsp */
+    {"\xe2\x81\x9f", " "},   /* U+205F medium math space */
+    {"\xe3\x80\x80", " "},   /* U+3000 ideographic space */
 };
-static const int UNICODE_MAP_N = 8;
+static const int UNICODE_MAP_N = (int)(sizeof(UNICODE_MAP) / sizeof(UNICODE_MAP[0]));
 
 /* --- minimal dynamic string --------------------------------------------- */
 typedef struct { char *s; size_t len; size_t cap; } ds_t;
@@ -174,6 +194,43 @@ size_t fuzzy_match_leading_whitespace(const char *line)
 }
 
 /* ---------------------------------------------------------------------- */
+/* Byte length of the Python-whitespace character starting at s (0 if none).
+ * Python's `line.strip()` is Unicode-aware; the old blank test here only knew
+ * ' ' and '\t', so a line of "\r" (CRLF text) or "\xa0" counted as meaningful
+ * and _first_meaningful_line returned the blank line instead of the next one. */
+static size_t py_space_len(const unsigned char *s)
+{
+    if (s[0] == ' ' || (s[0] >= 0x09 && s[0] <= 0x0d) ||
+        (s[0] >= 0x1c && s[0] <= 0x1f))
+        return 1;
+    if (s[0] == 0xc2 && (s[1] == 0x85 || s[1] == 0xa0))
+        return 2;                                   /* U+0085 NEL, U+00A0 NBSP */
+    if (s[0] == 0xe1 && s[1] == 0x9a && s[2] == 0x80)
+        return 3;                                   /* U+1680 OGHAM SPACE MARK */
+    if (s[0] == 0xe2 && s[1] == 0x80 &&
+        ((s[2] >= 0x80 && s[2] <= 0x8a) ||            /* U+2000..U+200A Zs */
+         s[2] == 0xa8 || s[2] == 0xa9 ||              /* U+2028, U+2029 */
+         s[2] == 0xaf))                               /* U+202F */
+        return 3;
+    if (s[0] == 0xe2 && s[1] == 0x81 && s[2] == 0x9f)
+        return 3;                                   /* U+205F */
+    if (s[0] == 0xe3 && s[1] == 0x80 && s[2] == 0x80)
+        return 3;                                   /* U+3000 */
+    return 0;
+}
+
+static int line_is_blank(const char *line, size_t len)
+{
+    size_t i = 0;
+    while (i < len) {
+        size_t sp = py_space_len((const unsigned char *)line + i);
+        if (!sp || i + sp > len) return 0;
+        i += sp;
+    }
+    return 1;
+}
+
+/* ---------------------------------------------------------------------- */
 /* PoP: fuzzy_match_first_meaningful_line @ tools/fuzzy_match.py:_first_meaningful_line */
 /* Returns malloc'd first non-blank line, or NULL if none. */
 char *fuzzy_match_first_meaningful_line(const char *text)
@@ -182,9 +239,7 @@ char *fuzzy_match_first_meaningful_line(const char *text)
     lines_t L; split_lines(text, &L);
     char *r = NULL;
     for (size_t i=0;i<L.n;i++){
-        int blank = 1;
-        for (size_t j=0;j<L.len[i];j++){ if (L.lines[i][j]!=' '&&L.lines[i][j]!='\t'){ blank=0; break; } }
-        if (!blank){ r = strdup(L.lines[i]); break; }
+        if (!line_is_blank(L.lines[i], L.len[i])){ r = strdup(L.lines[i]); break; }
     }
     lines_free(&L);
     return r;

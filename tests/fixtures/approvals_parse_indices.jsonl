@@ -1,0 +1,33 @@
+{"op":"parse","case":"single","in":{"value":"1","total":10},"out":[0]}
+{"op":"parse","case":"two","in":{"value":"1,3","total":10},"out":[0,2]}
+{"op":"parse","case":"reverse","in":{"value":"3,1","total":10},"out":[2,0]}
+{"op":"parse","case":"dupe","in":{"value":"2,2","total":10},"out":[1]}
+{"op":"parse","case":"spaces","in":{"value":"1, 2 ,3","total":10},"out":[0,1,2]}
+{"op":"parse","case":"space-separated","in":{"value":"1 2","total":10},"out":null}
+{"op":"parse","case":"tab-separated","in":{"value":"1\t2","total":10},"out":null}
+{"op":"parse","case":"empty","in":{"value":"","total":10},"out":null}
+{"op":"parse","case":"blank-parts","in":{"value":" , , ","total":10},"out":null}
+{"op":"parse","case":"comma-only","in":{"value":",","total":10},"out":null}
+{"op":"parse","case":"leading-trailing","in":{"value":" 1 ","total":10},"out":[0]}
+{"op":"parse","case":"plus-sign","in":{"value":"+2","total":10},"out":[1]}
+{"op":"parse","case":"zero","in":{"value":"0","total":10},"out":null}
+{"op":"parse","case":"negative","in":{"value":"-1","total":10},"out":null}
+{"op":"parse","case":"out-of-range","in":{"value":"4","total":3},"out":null}
+{"op":"parse","case":"upper-bound","in":{"value":"3","total":3},"out":[2]}
+{"op":"parse","case":"text","in":{"value":"abc","total":10},"out":null}
+{"op":"parse","case":"mixed","in":{"value":"1,a","total":10},"out":null}
+{"op":"parse","case":"trailing-comma","in":{"value":"1,","total":10},"out":[0]}
+{"op":"parse","case":"double-comma","in":{"value":"1,,2","total":10},"out":[0,1]}
+{"op":"parse","case":"underscore","in":{"value":"1_0","total":12},"out":[9]}
+{"op":"parse","case":"hex","in":{"value":"0x2","total":10},"out":null}
+{"op":"parse","case":"float","in":{"value":"2.0","total":10},"out":null}
+{"op":"parse","case":"arrow","in":{"value":"1->2","total":10},"out":null}
+{"op":"parse","case":"newline","in":{"value":"1\n2","total":10},"out":null}
+{"op":"parse","case":"all-five","in":{"value":"1,2,3,4,5","total":5},"out":[0,1,2,3,4]}
+{"op":"parse","case":"total-one","in":{"value":"1","total":1},"out":[0]}
+{"op":"parse","case":"leading-zero","in":{"value":"01","total":10},"out":[0]}
+{"op":"parse","case":"total-zero","in":{"value":"1","total":0},"out":null}
+{"op":"parse","case":"sign-space","in":{"value":"+ 2","total":10},"out":null}
+{"op":"parse","case":"huge","in":{"value":"99999999999999999999","total":10},"out":null}
+{"op":"parse","case":"dupes-range","in":{"value":"1,1,2,2,3","total":3},"out":[0,1,2]}
+{"op":"parse","case":"quote-char","in":{"value":"\"2\"","total":10},"out":null}

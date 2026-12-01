@@ -21,12 +21,14 @@ static char *dup_(const char *s, size_t n)
     return o;
 }
 
-/* RENAMED (port_ prefix): src/agent/session_activity.c defines the same three globals and both objects
- * are in the link set, which is a hard link error -- measured: `multiple definition of
- * sa_build_activity_snapshot`. Neither file has a header declaring them and nothing outside these two
- * files calls them, so the port copies take a distinct name rather than shadowing the canonical ones. */
-/* PoP: port_sa_normalize_activity_provenance @ agent/session_activity.py:normalize_activity_provenance */
-char *port_sa_normalize_activity_provenance(const char *provenance)
+/* These three used to be port_-prefixed because the legacy src/agent/session_activity.c
+ * defined the same globals. That "fix" shipped the wrong contract: the harness free()s the
+ * string normalize returns (the header says malloc'd, caller frees) and got the legacy
+ * static literal back, so free() on an image pointer killed the process with
+ * STATUS_HEAP_CORRUPTION (0xC0000374). The legacy duplicates are now gone -- this file owns
+ * the canonical names declared in include/port_session_activity.h. */
+/* PoP: sa_normalize_activity_provenance @ agent/session_activity.py:normalize_activity_provenance */
+char *sa_normalize_activity_provenance(const char *provenance)
 {
     const char *raw = provenance ? provenance : "";
     size_t len = strlen(raw);
@@ -49,7 +51,7 @@ char *port_sa_normalize_activity_provenance(const char *provenance)
 /* PoP: sa_is_terminal_compression_provenance @ agent/session_activity.py:is_terminal_compression_provenance */
 int sa_is_terminal_compression_provenance(const char *provenance)
 {
-    char *n = port_sa_normalize_activity_provenance(provenance);
+    char *n = sa_normalize_activity_provenance(provenance);
     int ret = strcmp(n, SA_PROV_AGENT_COMPRESSION_TIMEOUT) == 0 ||
               strcmp(n, SA_PROV_AGENT_COMPRESSION_COOLDOWN) == 0 ||
               strcmp(n, SA_PROV_AGENT_COMPRESSION_TURNHOLD) == 0;
@@ -57,8 +59,8 @@ int sa_is_terminal_compression_provenance(const char *provenance)
     return ret;
 }
 
-/* PoP: port_sa_bound_activity_description @ agent/session_activity.py:bound_activity_description */
-char *port_sa_bound_activity_description(const char *description)
+/* PoP: sa_bound_activity_description @ agent/session_activity.py:bound_activity_description */
+char *sa_bound_activity_description(const char *description)
 {
     const char *raw = description ? description : "";
     size_t len = strlen(raw);
@@ -129,8 +131,8 @@ char *sa_format_iteration_progress(const char *n_text, const char *max_iteration
     return out;
 }
 
-/* PoP: port_sa_build_activity_snapshot @ agent/session_activity.py:build_activity_snapshot */
-json_t *port_sa_build_activity_snapshot(const char *last_activity_at,
+/* PoP: sa_build_activity_snapshot @ agent/session_activity.py:build_activity_snapshot */
+json_t *sa_build_activity_snapshot(const char *last_activity_at,
                                    const char *last_activity_description,
                                    const char *last_activity_provenance,
                                    double now, const char *extra_json,
@@ -140,8 +142,8 @@ json_t *port_sa_build_activity_snapshot(const char *last_activity_at,
     int when_is_null = (last_activity_at == NULL);
     double when = when_is_null ? 0.0 : strtod(last_activity_at, NULL);
 
-    char *desc = port_sa_bound_activity_description(last_activity_description);
-    char *prov = port_sa_normalize_activity_provenance(last_activity_provenance);
+    char *desc = sa_bound_activity_description(last_activity_description);
+    char *prov = sa_normalize_activity_provenance(last_activity_provenance);
 
     json_t *snap = json_object();
     if (when_is_null) {

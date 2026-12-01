@@ -14,11 +14,15 @@
 #include "hermes_json.h"
 
 /*
- * project_compression_tips(sessions, chains, tip_rows) -> array
+ * project_compression_tips(sessions, chains, tip_rows, titles) -> array
  *
  *   sessions : array of session row objects (the page being projected)
  *   chains   : object  root_id -> array of chain ids (get_compression_chain)
  *   tip_rows : object  tip_id  -> rich row object (_get_session_rich_rows_batch)
+ *   titles   : object  id -> title (db._read_all of `SELECT id, title FROM sessions
+ *              WHERE title IS NOT NULL AND id IN (...)`, the nearest-titled-segment
+ *              read the title carry-back makes); an empty/NULL map means no
+ *              predecessor has a stored title
  *
  * Returns the projected array.  A missing (None) `sessions` or a non-object
  * session row yields the same exception shape Python raises:
@@ -26,6 +30,7 @@
  */
 json_t *w21_sessionlis_08fd81_project_compression_tips(const json_t *sessions,
                                                        const json_t *chains,
-                                                       const json_t *tip_rows);
+                                                       const json_t *tip_rows,
+                                                       const json_t *titles);
 
 #endif /* NOC_W21_SESSIONLIS_08FD81_H */

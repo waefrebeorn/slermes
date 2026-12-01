@@ -90,6 +90,11 @@ sys.modules["telegram"].ForceReply = ForceReply
 sys.modules["plugins.platforms.telegram.adapter"].ParseMode = SimpleNamespace(HTML="HTML")
 sys.modules["plugins.platforms.telegram.adapter"].t = _t
 
+# send_vault_code_prompt imports ``ParseMode`` from ``telegram.constants`` (not the adapter's copy), so the
+# fake telegram package needs that submodule; the stubkit keeps it answering names upstream adds later.
+import oracle_stubkit as _kit
+_kit.stubber(str(Q))("telegram.constants", ParseMode=SimpleNamespace(HTML="HTML"))
+
 
 def card_tables(r):
     replies = {}

@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Oracle for agent/billing_links.py (ported in src/agent/billing_links.c).
+
+The harness (tests/t_port_billing_links.c) emits one JSON line per case:
+    {"op":"is_nous","case":<id>,"in":{provider,base_url},"out":bool}
+    {"op":"build","case":<id>,"in":{provider,base_url,model,message},"out":<to_dict()>}
+This recomputes `want` from the LIVE module — is_nous_inference_route() and
+build_billing_block(...).to_dict() — and grades the port against it.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+try:
+    import agent.billing_links as bl               # noqa: E402
+except ImportError:
+    _venv = os.path.expanduser("~/hermes-agent/.venv/Scripts/python.exe")
+    if not os.path.isfile(_venv):
+        _venv = os.path.expanduser("~/hermes-agent/.venv/bin/python")
+    if os.path.isfile(_venv) and \
+            os.path.abspath(sys.executable) != os.path.abspath(_venv):
+        os.execv(_venv, [_venv, os.path.abspath(__file__)] + sys.argv[1:])
+    raise
+
+
+def main() -> int:
+    total = mism = 0
+    for line in sys.stdin.read().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            c = json.loads(line)
+        except ValueError:
+            continue
+        total += 1
+        op = c.get("op") or c.get("func")
+        i = c.get("in") or {}
+        try:
+            if op == "is_nous":
+                want = bl.is_nous_inference_route(
+                    i.get("provider") or "", i.get("base_url") or "")
+            elif op == "build":
+                want = bl.build_billing_block(
+                    provider=i.get("provider") or "",
+                    base_url=i.get("base_url") or "",
+                    model=i.get("model") or "",
+                    message=i.get("message") or "",
+                ).to_dict()
+            else:
+                continue
+        except Exception as exc:                       # noqa: BLE001
+            print(f"MISMATCH {c.get('case')} ({op}): python raised {exc!r}")
+            mism += 1
+            continue
+        raw = c["out"]
+        if raw != want:
+            mism += 1
+            print(f"MISMATCH {c.get('case')} ({op}): C={str(c['out'])[:240]} "
+                  f"PY={want!r}"[:400])
+    if total == 0:
+        print("ORACLE billing_links: 0 cases (link failure in disguise)")
+        return 1
+    print(f"ORACLE billing_links: {total} cases, {mism} mismatches")
+    return 1 if mism else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

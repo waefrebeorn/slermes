@@ -29,9 +29,16 @@ static const sc_cmd W26_SC_ACTIONS[] = {
     {"loop.pause", "loop", "pause"},
     {"loop.resume", "loop", "resume"},
     {"loop.stop", "loop", "stop"},
+};
+
+/* _HEARTBEAT_ACTIONS: a heartbeat saved before /heartbeat retired into
+ * `/loop ... --later --forever` keeps its card, and its buttons act on that row
+ * directly.  No typed command names it any more, so it is not in the table
+ * above. */
+static const sc_cmd W26_SC_HEARTBEATS[] = {
     {"heartbeat.pause", "heartbeat", "pause"},
     {"heartbeat.resume", "heartbeat", "resume"},
-    {"heartbeat.clear", "heartbeat", "clear"},
+    {"heartbeat.clear", "heartbeat", "stop"},
 };
 
 /* _SUBGOAL_ACTIONS */
@@ -41,6 +48,7 @@ static const char *const W26_SC_SUBGOALS[] = {"subgoal.add", "subgoal.clear", "s
 static const char *const W26_SC_ENVELOPE[] = {"type", "output", "notice", "message", "display"};
 
 #define W26_SC_ACTION_N (sizeof(W26_SC_ACTIONS) / sizeof(*W26_SC_ACTIONS))
+#define W26_SC_HEARTBEAT_N (sizeof(W26_SC_HEARTBEATS) / sizeof(*W26_SC_HEARTBEATS))
 #define W26_SC_SUBGOAL_N (sizeof(W26_SC_SUBGOALS) / sizeof(*W26_SC_SUBGOALS))
 #define W26_SC_ENVELOPE_N (sizeof(W26_SC_ENVELOPE) / sizeof(*W26_SC_ENVELOPE))
 
@@ -71,6 +79,15 @@ static const sc_cmd *sc_find(const char *action) {
     for (i = 0; i < W26_SC_ACTION_N; i++)
         if (!strcmp(action, W26_SC_ACTIONS[i].action)) return &W26_SC_ACTIONS[i];
     return NULL;
+}
+
+/* membership in _HEARTBEAT_ACTIONS: valid to the card, but no typed command */
+static int sc_is_heartbeat(const char *action) {
+    size_t i;
+    if (!action) return 0;
+    for (i = 0; i < W26_SC_HEARTBEAT_N; i++)
+        if (!strcmp(action, W26_SC_HEARTBEATS[i].action)) return 1;
+    return 0;
 }
 
 /* Python str.strip() over the whitespace a button's text field can carry. */
@@ -126,7 +143,8 @@ json_t *w26_sessioncon_578be4_validate(const json_t *req) {
         free(stripped);
         if (empty) return json_string("invalid_params");
     }
-    if (!sc_find(action) && !sc_is_subgoal(action)) return json_string("invalid_params");
+    if (!sc_find(action) && !sc_is_subgoal(action) && !sc_is_heartbeat(action))
+        return json_string("invalid_params");
     return json_string("ok");
 }
 

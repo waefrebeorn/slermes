@@ -1,0 +1,9 @@
+{"case": "read_absent", "in": {}, "out": null}
+{"case": "write", "in": {"principal": "drain-control", "suppress": false}, "out": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"drain-control\", \"epoch\": \"\", \"suppress_notification\": false}"}
+{"case": "read_present", "in": {"marker": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"drain-control\", \"epoch\": \"\", \"suppress_notification\": false}"}, "out": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"drain-control\", \"epoch\": \"\", \"suppress_notification\": false}"}
+{"case": "write_suppress", "in": {"principal": "ops", "suppress": true}, "out": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"ops\", \"epoch\": \"\", \"suppress_notification\": true}"}
+{"case": "read_refreshed", "in": {"marker": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"ops\", \"epoch\": \"\", \"suppress_notification\": true}"}, "out": "{\"action\": \"drain\", \"requested_at\": \"2026-12-01T20:51:07Z\", \"principal\": \"ops\", \"epoch\": \"\", \"suppress_notification\": true}"}
+{"case": "read_malformed", "in": {"marker": "{not json"}, "out": "{not json"}
+{"case": "read_nonobject", "in": {"marker": "[]"}, "out": "{}"}
+{"case": "clear", "in": {"present": true}, "out": 1}
+{"case": "clear_again", "in": {"present": false}, "out": 0}

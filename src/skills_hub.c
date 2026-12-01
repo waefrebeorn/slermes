@@ -1791,19 +1791,62 @@ static const struct { const char *repo; const char *label; } g_github_tap_provid
     {"voltagent/awesome-agent-skills", "VoltAgent"},
     {"garrytan/gstack", "gstack"},
     {"minimax-ai/cli", "MiniMax"},
+    {"wandb/skills", "Weights & Biases"},
+    {"qdrant/skills", "Qdrant"},
+    {"pinecone-io/skills", "Pinecone"},
+    {"makenotion/skills", "Notion"},
+    {"airtable/skills", "Airtable"},
+    {"shopify/shopify-ai-toolkit", "Shopify"},
 };
 #define GITHUB_TAP_PROVIDER_COUNT (sizeof(g_github_tap_providers) / sizeof(g_github_tap_providers[0]))
+
+/* Python `str.strip()` (no args) trims ALL whitespace, including CR/LF and the
+ * NBSP/NEL that arrive here as UTF-8 pairs. The old version stripped only a
+ * trailing space/tab, so " openai/skills " and any CRLF-terminated value missed
+ * the tap table entirely. */
+static size_t sh_py_space_len(const unsigned char *s) {
+    if (s[0] == ' ' || (s[0] >= 0x09 && s[0] <= 0x0d) || (s[0] >= 0x1c && s[0] <= 0x1f))
+        return 1;
+    if (s[0] == 0xc2 && (s[1] == 0x85 || s[1] == 0xa0))
+        return 2;
+    if (s[0] == 0xe1 && s[1] == 0x9a && s[2] == 0x80)
+        return 3;
+    if (s[0] == 0xe2 && s[1] == 0x80 &&
+        ((s[2] >= 0x80 && s[2] <= 0x8a) || s[2] == 0xa8 || s[2] == 0xa9 || s[2] == 0xaf))
+        return 3;
+    if (s[0] == 0xe2 && s[1] == 0x81 && s[2] == 0x9f)
+        return 3;
+    if (s[0] == 0xe3 && s[1] == 0x80 && s[2] == 0x80)
+        return 3;
+    return 0;
+}
 
 /* PoP: github_provider_for @ tools/skills_hub_github.py:github_provider_for */
 const char *github_provider_for(const char *repo) {
     if (!repo || !repo[0]) return NULL;
+    /* repo.strip() first, in Python's sense, then lowercase. */
+    const char *src = repo;
+    size_t src_len = strlen(repo);
+    while (src_len > 0) {
+        size_t sp = sh_py_space_len((const unsigned char *)src);
+        if (!sp || sp > src_len) break;
+        src += sp; src_len -= sp;
+    }
+    while (src_len > 0) {
+        /* find the last character's start; only ASCII + the 2/3-byte forms above */
+        size_t cut = 0;
+        for (size_t k = 1; k <= src_len && k <= 3; k++) {
+            size_t sp = sh_py_space_len((const unsigned char *)src + src_len - k);
+            if (sp == k) { cut = k; break; }
+        }
+        if (!cut) break;
+        src_len -= cut;
+    }
     char lower[256];
     size_t i = 0;
-    for (const char *p = repo; *p && i < sizeof(lower) - 1; p++)
-        lower[i++] = (char)tolower((unsigned char)*p);
+    for (size_t k = 0; k < src_len && i < sizeof(lower) - 1; k++)
+        lower[i++] = (char)tolower((unsigned char)src[k]);
     lower[i] = '\0';
-    /* strip trailing whitespace */
-    while (i > 0 && (lower[i-1] == ' ' || lower[i-1] == '\t')) lower[--i] = '\0';
     for (size_t k = 0; k < GITHUB_TAP_PROVIDER_COUNT; k++) {
         if (strcmp(lower, g_github_tap_providers[k].repo) == 0)
             return g_github_tap_providers[k].label;

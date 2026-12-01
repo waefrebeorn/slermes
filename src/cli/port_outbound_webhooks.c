@@ -21,7 +21,7 @@ static json_t *ow_clone(const json_t *n)
     return copy;
 }
 
-char *ow_serialize_payload(const char *event, const char *profile,
+char *owp_serialize_payload(const char *event, const char *profile,
                            const char *delivery_id, const char *timestamp,
                            const char *extra_json)
 {
@@ -67,7 +67,7 @@ static char *ow_hex(const unsigned char d[CRYPTO_SHA256_LEN])
     return buf;
 }
 
-char *ow_build_delivery_json(const char *event, const char *url,
+char *owp_build_delivery_json(const char *event, const char *url,
                              const char *label, const char *secret, int timeout,
                              const char *body, const char *delivery_id)
 {
@@ -175,7 +175,7 @@ static int ow_int_value(const json_t *n, long *out)
     }
 }
 
-char *ow_parse_single_target(const char *raw_json, const char *valid_hooks_json,
+char *owp_parse_single_target(const char *raw_json, const char *valid_hooks_json,
                              const char *tool_scoped_json, const char *env_secret,
                              int default_timeout)
 {

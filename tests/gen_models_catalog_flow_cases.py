@@ -124,6 +124,43 @@ case("static_catalog_providers", io={"list_providers": raises("OSError", "plugin
 case("static_catalog_providers", io={"list_providers": [{"static_models": ["a"]}]})
 case("static_catalog_providers", io={"list_providers": [{"name": "x"}]})
 
+# ── static_catalog_providers: plugin INSERTION POSITION (dcf528edcf) ────────
+# live (models_catalog_static.py:686-691) inserts a plugin row ahead of the EARLIEST built-in that
+# follows it in CANONICAL_PROVIDERS, else appends:
+#     pos = canonical_idx.get(pp.name)
+#     later = [i for i, slug in enumerate(rows) if pos is not None and canonical_idx.get(slug, -1) > pos]
+#     rows.insert(later[0], pp.name) if later else rows.append(pp.name)
+# "canonical" models CANONICAL_PROVIDERS (slug order); without it the built-in row order stands in,
+# which is why every older case here is blind to the difference (plugin in rows -> skipped, or
+# absent from canonical -> pos None -> appended).
+CANON = ["nous", "fireworks", "openrouter", "anthropic", "novita", "openai",
+         "openai-codex", "stepfun", "opencode-zen", "kimi"]
+# between two built-ins: novita (canonical 4) lands ahead of openai, after anthropic
+case("static_catalog_providers", env={"canonical": CANON},
+     io={"list_providers": [{"name": "novita", "static_models": ["nv-1"]}]})
+# very front: canonical [0], ahead of every built-in row
+case("static_catalog_providers", env={"canonical": CANON},
+     io={"list_providers": [{"name": "nous", "static_models": ["hermes-4"]}]})
+# very end: canonical after the last built-in row -> later[] empty -> append
+case("static_catalog_providers", env={"canonical": CANON + ["qwen-oauth"]},
+     io={"list_providers": [{"name": "qwen-oauth", "static_models": ["qwen3-max"]}]})
+# a canonical row that is NOT a built-in row is not an insertion anchor
+case("static_catalog_providers",
+     env={"provider_models": {"anthropic": ["claude-sonnet-5"], "ghost-row": ["g1"], "openai": ["gpt-6-astra"]},
+          "canonical": ["anthropic", "novita", "openai"]},
+     io={"list_providers": [{"name": "novita", "static_models": ["nv-1"]}]})
+# two plugins listed out of canonical order: mid-a still lands ahead of mid-b (a plugin row is not
+# an anchor, canonical_idx.get(slug, -1) == -1 for it)
+CANON2 = ["nous", "fireworks", "openrouter", "anthropic", "mid-b", "openai", "mid-a",
+          "openai-codex", "stepfun", "opencode-zen", "kimi"]
+case("static_catalog_providers", env={"canonical": CANON2},
+     io={"list_providers": [{"name": "mid-b", "static_models": ["b1"]},
+                            {"name": "mid-a", "static_models": ["a1"]}]})
+# duplicate plugin entry: the second one is already a row (`pp.name in rows`) -> skipped
+case("static_catalog_providers", env={"canonical": CANON},
+     io={"list_providers": [{"name": "novita", "static_models": ["nv-1"]},
+                            {"name": "novita", "static_models": ["nv-2"]}]})
+
 # ── _static_catalog_matches ─────────────────────────────────────────────────
 # pm order: anthropic, openai, openai-codex, stepfun, opencode-zen, kimi
 # current anthropic -> step1 calls openai, openai-codex, stepfun, kimi; step2 zen, go

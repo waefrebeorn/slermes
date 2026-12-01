@@ -1,9 +1,17 @@
 /*
- * port_session_activity.c — C port of agent/session_activity.py
+ * session_activity.c — legacy line-protocol helper for agent/session_activity.py
  *
- * Shared activity observation contract (#72039): bounded description,
- * provenance normalization, and the activity snapshot builder consumed
- * by gateway session-stall policy and delegate readers.
+ * The real port of the pure activity-stamp core lives in
+ * src/agent/port_session_activity.c, which owns the canonical symbols declared
+ * by include/port_session_activity.h. The three duplicates that used to live
+ * here are gone (see the note at the bottom of this file):
+ *   - the local sa_normalize_activity_provenance returned a static literal while
+ *     the header promises a malloc'd string, so the differential harness freed
+ *     an image pointer and died with STATUS_HEAP_CORRUPTION (0xC0000374);
+ *   - the local sa_build_activity_snapshot had arity 1 returning char *, while
+ *     the header declares arity 6 returning json_t *.
+ * What remains is the persist-window helper and the legacy single-line
+ * snapshot builder, renamed so it can no longer shadow the header's symbol.
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
@@ -15,66 +23,13 @@
 #include <math.h>
 #include <time.h>
 #include "hermes_json.h"
+#include "port_session_activity.h"
 
 #define ACTIVITY_DESCRIPTION_MAX 120
 
-/* ActivityProvenance values (str Enum from the Python module). */
-static const char *PROVENANCE_KNOWN[] = {
-    "unknown",
-    "agent.compression",
-    "agent.compression_timeout",
-    "agent.compression_cooldown",
-    NULL
-};
-
-/* PoP: sa_bound_activity_description @ agent/session_activity.py:bound_activity_description */
-char *sa_bound_activity_description(const char *description) {
-    /* Python: clamp free-form activity text to the shared budget (120). */
-    if (!description) return strdup("");
-    /* strip leading/trailing whitespace */
-    size_t len = strlen(description);
-    size_t start = 0, end = len;
-    while (start < end && isspace((unsigned char)description[start])) start++;
-    while (end > start && isspace((unsigned char)description[end - 1])) end--;
-    size_t text_len = end - start;
-    if (text_len <= ACTIVITY_DESCRIPTION_MAX) {
-        char *out = malloc(text_len + 1);
-        if (!out) return strdup("");
-        memcpy(out, description + start, text_len);
-        out[text_len] = '\0';
-        return out;
-    }
-    /* truncated: first 119 chars + ellipsis */
-    /* cppcheck (arrayIndexOutOfBounds): this branch writes MAX-1 bytes of text plus the three bytes of
-     * U+2026 and a NUL -- MAX+3 bytes -- into a MAX+1 allocation, two bytes past the end of the block. */
-    char *out = malloc(ACTIVITY_DESCRIPTION_MAX + 3);
-    if (!out) return strdup("");
-    memcpy(out, description + start, ACTIVITY_DESCRIPTION_MAX - 1);
-    out[ACTIVITY_DESCRIPTION_MAX - 1] = 0xE2; /* UTF-8 … (3 bytes) */
-    out[ACTIVITY_DESCRIPTION_MAX]     = 0x80;
-    out[ACTIVITY_DESCRIPTION_MAX + 1] = 0xA6;
-    out[ACTIVITY_DESCRIPTION_MAX + 2] = '\0';
-    return out;
-}
-
-/* PoP: sa_normalize_activity_provenance @ agent/session_activity.py:normalize_activity_provenance */
-const char *sa_normalize_activity_provenance(const char *provenance) {
-    /* Python: return a known provenance, or UNKNOWN when unset/unrecognized. */
-    if (!provenance) return "unknown";
-    /* strip */
-    size_t len = strlen(provenance);
-    size_t start = 0, end = len;
-    while (start < end && isspace((unsigned char)provenance[start])) start++;
-    while (end > start && isspace((unsigned char)provenance[end - 1])) end--;
-    char buf[128];
-    if (end - start >= sizeof(buf)) return "unknown";
-    memcpy(buf, provenance + start, end - start);
-    buf[end - start] = '\0';
-    for (int i = 0; PROVENANCE_KNOWN[i]; i++) {
-        if (strcmp(PROVENANCE_KNOWN[i], buf) == 0) return PROVENANCE_KNOWN[i];
-    }
-    return "unknown";
-}
+/* ActivityProvenance values, terminal provenance set and the description bound
+ * are owned by include/port_session_activity.h + src/agent/port_session_activity.c.
+ * (They used to be duplicated here; see the note in this file's header comment.) */
 
 /* PoP: sa_reset_session_activity_persist_window @ agent/session_activity.py:reset_session_activity_persist_window */
 int sa_reset_session_activity_persist_window(const char *arg) {
@@ -86,10 +41,12 @@ int sa_reset_session_activity_persist_window(const char *arg) {
     return 0;
 }
 
-/* PoP: sa_build_activity_snapshot @ agent/session_activity.py:build_activity_snapshot */
-char *sa_build_activity_snapshot(const char *arg) {
-    /* Python: build the shared activity snapshot (+ optional extras).
-     * Arg = "last_activity_at\tlast_activity_description\tlast_activity_provenance\tnow". */
+/* LEGACY NAME: this was sa_build_activity_snapshot(const char *), whose symbol
+ * collided with the header's six-argument json_t * builder and whose arity-1
+ * definition the harness bound to. Renamed so the header's symbol is the only
+ * sa_build_activity_snapshot in the link set.
+ * Arg = "last_activity_at\tlast_activity_description\tlast_activity_provenance\tnow". */
+char *sa_build_activity_snapshot_from_line(const char *arg) {
     if (!arg || !*arg) {
         return strdup("{\"last_activity_at\": null, \"last_activity_description\": \"\", "
                       "\"last_activity_provenance\": \"unknown\", \"seconds_since_activity\": null, "
@@ -121,8 +78,12 @@ char *sa_build_activity_snapshot(const char *arg) {
         desc[0] = '\0';
     }
     char *bounded = sa_bound_activity_description(desc);
-    const char *prov = sa_normalize_activity_provenance(
+    /* normalize now returns a malloc'd string (the header contract): own it here,
+     * never free the caller's -- and never return a static literal to a caller
+     * that frees it, which is the crash this file used to cause. */
+    char *prov_owned = sa_normalize_activity_provenance(
         (t3 && t3[1]) ? t3 + 1 : NULL);
+    const char *prov = prov_owned ? prov_owned : SA_PROV_UNKNOWN;
     double elapsed = !isnan(when) ? round((clock - when) * 10.0) / 10.0 : NAN;
 
     char *out = NULL;
@@ -143,5 +104,6 @@ char *sa_build_activity_snapshot(const char *arg) {
             when, bounded ? bounded : "", bounded ? bounded : "", prov);
     }
     free(bounded);
+    free(prov_owned);
     return out;
 }

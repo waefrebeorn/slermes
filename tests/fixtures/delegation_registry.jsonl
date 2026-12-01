@@ -1,0 +1,40 @@
+{"family":"bd","case":"bd_0_0","name":"default","list":null,"out":0}
+{"family":"bd","case":"bd_0_1","name":"default","list":"","out":0}
+{"family":"bd","case":"bd_0_2","name":"default","list":"default","out":1}
+{"family":"bd","case":"bd_0_3","name":"default","list":"delegation/default","out":1}
+{"family":"bd","case":"bd_0_4","name":"default","list":"codex,deepseek","out":0}
+{"family":"bd","case":"bd_0_5","name":"default","list":" subagents delegation/subagents ","out":0}
+{"family":"bd","case":"bd_0_6","name":"default","list":"delegation/default default","out":1}
+{"family":"bd","case":"bd_1_0","name":"subagents","list":null,"out":0}
+{"family":"bd","case":"bd_1_1","name":"subagents","list":"","out":0}
+{"family":"bd","case":"bd_1_2","name":"subagents","list":"default","out":0}
+{"family":"bd","case":"bd_1_3","name":"subagents","list":"delegation/default","out":0}
+{"family":"bd","case":"bd_1_4","name":"subagents","list":"codex,deepseek","out":0}
+{"family":"bd","case":"bd_1_5","name":"subagents","list":" subagents delegation/subagents ","out":1}
+{"family":"bd","case":"bd_1_6","name":"subagents","list":"delegation/default default","out":0}
+{"family":"bd","case":"bd_2_0","name":"codex","list":null,"out":0}
+{"family":"bd","case":"bd_2_1","name":"codex","list":"","out":0}
+{"family":"bd","case":"bd_2_2","name":"codex","list":"default","out":0}
+{"family":"bd","case":"bd_2_3","name":"codex","list":"delegation/default","out":0}
+{"family":"bd","case":"bd_2_4","name":"codex","list":"codex,deepseek","out":1}
+{"family":"bd","case":"bd_2_5","name":"codex","list":" subagents delegation/subagents ","out":0}
+{"family":"bd","case":"bd_2_6","name":"codex","list":"delegation/default default","out":0}
+{"family":"bd","case":"bd_3_0","name":"x","list":null,"out":0}
+{"family":"bd","case":"bd_3_1","name":"x","list":"","out":0}
+{"family":"bd","case":"bd_3_2","name":"x","list":"default","out":0}
+{"family":"bd","case":"bd_3_3","name":"x","list":"delegation/default","out":0}
+{"family":"bd","case":"bd_3_4","name":"x","list":"codex,deepseek","out":0}
+{"family":"bd","case":"bd_3_5","name":"x","list":" subagents delegation/subagents ","out":0}
+{"family":"bd","case":"bd_3_6","name":"x","list":"delegation/default default","out":0}
+{"family":"bs","case":"bs_0_0","name":"default","available":0,"registered":0,"out":"No default delegation strategy is available: the bundled plugin delegation/default is disabled. Remove it from plugins.disabled in config.yaml."}
+{"family":"bs","case":"bs_0_1","name":"default","available":0,"registered":1,"out":"Delegation backend 'default' is unavailable here (its plugin reports it cannot run). Fix its setup, or switch back to the default backend: `/delegation default` for this session, or `hermes config set delegation.backend default`."}
+{"family":"bs","case":"bs_0_2","name":"default","available":1,"registered":0,"out":""}
+{"family":"bs","case":"bs_0_3","name":"default","available":1,"registered":1,"out":""}
+{"family":"bs","case":"bs_1_0","name":"codex","available":0,"registered":0,"out":"Delegation backend 'codex' is not installed: no enabled plugin provides it. Install or enable the plugin that does (`hermes plugins list`), or switch back to the default backend (`hermes config set delegation.backend default`)."}
+{"family":"bs","case":"bs_1_1","name":"codex","available":0,"registered":1,"out":"Delegation backend 'codex' is unavailable here (its plugin reports it cannot run). Fix its setup, or switch back to the default backend: `/delegation default` for this session, or `hermes config set delegation.backend default`."}
+{"family":"bs","case":"bs_1_2","name":"codex","available":1,"registered":0,"out":""}
+{"family":"bs","case":"bs_1_3","name":"codex","available":1,"registered":1,"out":""}
+{"family":"bs","case":"bs_2_0","name":"subagents","available":0,"registered":0,"out":"Delegation backend 'subagents' is not installed: no enabled plugin provides it. Install or enable the plugin that does (`hermes plugins list`), or switch back to the default backend (`hermes config set delegation.backend default`)."}
+{"family":"bs","case":"bs_2_1","name":"subagents","available":0,"registered":1,"out":"Delegation backend 'subagents' is unavailable here (its plugin reports it cannot run). Fix its setup, or switch back to the default backend: `/delegation default` for this session, or `hermes config set delegation.backend default`."}
+{"family":"bs","case":"bs_2_2","name":"subagents","available":1,"registered":0,"out":""}
+{"family":"bs","case":"bs_2_3","name":"subagents","available":1,"registered":1,"out":""}

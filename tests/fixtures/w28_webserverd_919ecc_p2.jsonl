@@ -11,7 +11,7 @@
 {"func":"mount_skip_reason","out":null,"case":"user_enabled","plugin":{"name":"p","source":"user"},"enabled":["p"],"disabled":[]}
 {"func":"mount_skip_reason","out":"explicitly disabled","case":"bundled_disabled","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":["p"]}
 {"func":"mount_skip_reason","out":null,"case":"bundled_default","plugin":{"name":"p","source":"bundled"},"enabled":[],"disabled":[]}
-{"func":"mount_skip_reason","out":null,"case":"project_ignored","plugin":{"name":"p","source":"project"},"enabled":[],"disabled":["p"]}
+{"func":"mount_skip_reason","out":"explicitly disabled","case":"project_ignored","plugin":{"name":"p","source":"project"},"enabled":[],"disabled":["p"]}
 {"func":"mount_skip_reason","out":null,"case":"missing_name","plugin":{"source":"user"},"enabled":[""],"disabled":[]}
 {"func":"plugin_entry","out":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":true},"slots":["a"],"entry":"dist/app.js","css":"s.css","has_api":true,"source":"user","_dir":"C:/tmp/plug/dashboard","_api_file":"api.py"},"case":"full","data":{"name":"p","label":"Pretty","description":"d","icon":"Star","version":"1.2.3","tab":{"path":"/x","position":"top","override":"/y","hidden":1},"slots":["a","",3,null],"entry":"dist/app.js","css":"s.css","api":"api.py"},"name":"p","dashboard_dir":"C:/tmp/plug/dashboard","source":"user"}
 {"func":"plugin_entry","out":{"name":"nm","label":"nm","description":"","icon":"Puzzle","version":"0.0.0","tab":{"path":"/nm","position":"end"},"slots":[],"entry":"dist/index.js","css":null,"has_api":false,"source":"bundled","_dir":"C:/tmp/plug/dashboard","_api_file":null},"case":"defaults","data":{},"name":"nm","dashboard_dir":"C:/tmp/plug/dashboard","source":"bundled"}
@@ -118,8 +118,8 @@
 {"func":"splice_index","out":0,"case":"empty","routes":[]}
 {"func":"splice_index","out":0,"case":"fallback_first","routes":[{"hot":true}]}
 {"func":"constants","out":{"hub_cache_ttl_seconds":5,"skip_reason_disabled":"explicitly disabled","skip_reason_not_enabled":"not in plugins.enabled","isolation_host":"host","default_entry":"dist/index.js","default_icon":"Puzzle","default_version":"0.0.0","default_tab_position":"end","auth_command_prefix":"hermes auth "},"case":"all"}
-{"func":"mount_skip_reason","case":"project_disabled_by_spelling","plugin":{"name":"p","source":"project","_spellings":["proj-dir","alias"]},"enabled":[],"disabled":["proj-dir"]}
-{"func":"mount_skip_reason","case":"user_disabled_by_spelling","plugin":{"name":"p","source":"user","_spellings":["dir-name"]},"enabled":["p"],"disabled":["dir-name"]}
-{"func":"mount_skip_reason","case":"bundled_ignores_spelling","plugin":{"name":"p","source":"bundled","_spellings":["dir-name"]},"enabled":[],"disabled":["dir-name"]}
-{"func":"mount_skip_reason","case":"user_enabled_via_owned","plugin":{"name":"p","source":"user","_owned":["other"]},"enabled":["other"],"disabled":[]}
-{"func":"mount_skip_reason","case":"user_owned_empty","plugin":{"name":"p","source":"user","_owned":[]},"enabled":["p"],"disabled":[]}
+{"func":"mount_skip_reason","out":"explicitly disabled","case":"project_disabled_by_spelling","plugin":{"name":"p","source":"project","_spellings":["proj-dir","alias"]},"enabled":[],"disabled":["proj-dir"]}
+{"func":"mount_skip_reason","out":"explicitly disabled","case":"user_disabled_by_spelling","plugin":{"name":"p","source":"user","_spellings":["dir-name"]},"enabled":["p"],"disabled":["dir-name"]}
+{"func":"mount_skip_reason","out":null,"case":"bundled_ignores_spelling","plugin":{"name":"p","source":"bundled","_spellings":["dir-name"]},"enabled":[],"disabled":["dir-name"]}
+{"func":"mount_skip_reason","out":null,"case":"user_enabled_via_owned","plugin":{"name":"p","source":"user","_owned":["other"]},"enabled":["other"],"disabled":[]}
+{"func":"mount_skip_reason","out":"not in plugins.enabled","case":"user_owned_empty","plugin":{"name":"p","source":"user","_owned":[]},"enabled":["p"],"disabled":[]}

@@ -11,8 +11,11 @@
  *
  * Reuse (no reimplementation):
  *   - url_host_matches()            (include/hermes_url_safety.h)
- *   - is_nous_inference_route()     (src/agent/conversation_loop.c)
  *   - libjson (json_t, json_object, json_set, json_dumps)
+ *
+ * NOTE: is_nous_inference_route() in src/agent/conversation_loop.c is deliberately NOT reused --
+ * it is the port of a DIFFERENT Python predicate (conversation_loop._is_nous_inference_route) that
+ * matches one host more than this module's does.
  *
  * Opaque struct pattern: the definition of `struct billing_block` lives only
  * here; consumers use the accessors in billing_links.h.
@@ -28,8 +31,16 @@
 #include <stdio.h>
 #include <ctype.h>
 
-/* Reuse the already-ported is_nous_inference_route() (conversation_loop.c). */
-extern bool is_nous_inference_route(const char *provider, const char *base_url);
+/* Route test used by THIS module.
+ *
+ * It must NOT reuse conversation_loop.c's is_nous_inference_route(): that predicate is the port of
+ * agent/conversation_loop._is_nous_inference_route, which accepts an EXTRA host
+ * ("inference.nousresearch.com"). agent/billing_links.is_nous_inference_route only matches
+ * "inference-api.nousresearch.com", so delegating made https://inference.nousresearch.com/v1 report
+ * is_nous=true here while Python says false. Differential evidence: oracle_billing_links case
+ * is_nous_bare_vs_api_host. */
+static bool bl_is_nous_route(const char *provider, const char *base_url);
+static bool bl_host_matches(const char *url, const char *host);
 
 /* Single source of truth: internal slug(s) + base_url host(s) -> billing page.
  * Curated "add credits / manage billing" landing pages. Hosts back the
@@ -141,7 +152,7 @@ static void resolve_provider_link(const char *slug, const char *base_url,
         for (int i = 0; i < _N_PROVIDERS; i++) {
             const _provider_t *p = &_PROVIDERS[i];
             for (int h = 0; h < p->n_hosts; h++) {
-                if (p->hosts[h] && url_host_matches(base_url, p->hosts[h])) {
+                if (p->hosts[h] && bl_host_matches(base_url, p->hosts[h])) {
                     if (out_label) *out_label = strdup(p->label);
                     if (out_url)   *out_url   = strdup(p->url);
                     return;
@@ -151,15 +162,21 @@ static void resolve_provider_link(const char *slug, const char *base_url,
     }
 
     /* Degrade to a readable label with no invented URL. Mirror Python's
-     * slug.replace("_"," ").replace("-"," ").strip().title(): title-case
-     * each word (first alpha upper, rest lower), spaces where _/- were. */
+     * slug.replace("_"," ").replace("-"," ").strip().title().
+     *
+     * str.title() capitalises a letter that FOLLOWS A NON-ALPHA character and lowercases every other
+     * letter -- not "after a space". The old cap_next-on-space-only rule rendered slug "gpt-4o" as
+     * "Gpt 4o" where Python gives "Gpt 4O" (the '-' -> ' ' replacement made '4' a word start). */
     char buf[256];
     int pos = 0;
     bool cap_next = true;
     for (const char *c = slug ? slug : ""; *c && pos < (int)sizeof(buf) - 1; c++) {
-        if (*c == '_' || *c == '-') { buf[pos++] = ' '; cap_next = true; }
-        else if (cap_next) { buf[pos++] = (char)toupper((unsigned char)*c); cap_next = false; }
-        else { buf[pos++] = (char)tolower((unsigned char)*c); }
+        unsigned char ch = (unsigned char)*c;
+        if (ch == '_' || ch == '-') { buf[pos++] = ' '; cap_next = true; }
+        else if (isalpha(ch)) {
+            buf[pos++] = (char)(cap_next ? toupper(ch) : tolower(ch));
+            cap_next = false;
+        } else { buf[pos++] = (char)ch; cap_next = true; }
     }
     buf[pos] = '\0';
     char *label = strdup(buf[0] ? buf : "your provider");
@@ -179,20 +196,43 @@ billing_block_t *billing_block_build(const char *provider,
     const char *mdl  = model ? model : "";
     const char *msg  = message ? message : "";
 
-    /* slug = strip/lower of provider (mirrors Python (provider or '').strip().lower()) */
+    /* slug = strip/lower of provider (mirrors Python (provider or '').strip().lower()).
+     * Edge whitespace only: the old "drop every ' ' byte" loop also deleted INTERIOR spaces, so
+     * provider "open ai" collapsed to "openai" and hit the OpenAI slug table (label "OpenAI" + a
+     * billing URL) where Python keeps slug "open ai" and falls through to the readable label
+     * "Open Ai" with billing_url None. */
     char slug[256];
     {
+        const char *p = prov;
+        while (*p && isspace((unsigned char)*p)) p++;
+        const char *e = p + strlen(p);
+        while (e > p && isspace((unsigned char)e[-1])) e--;
         int o = 0;
-        for (const char *c = prov; *c && o < (int)sizeof(slug) - 1; c++)
-            if (*c != ' ') slug[o++] = (char)tolower((unsigned char)*c);
+        for (const char *c = p; c < e && o < (int)sizeof(slug) - 1; c++)
+            slug[o++] = (char)tolower((unsigned char)*c);
         slug[o] = '\0';
     }
 
-    b->provider = strdup(slug[0] ? slug : "nous");
-    b->model    = strdup(mdl);
+    /* Only the Nous branch substitutes "nous" for an empty slug (Python: slug or "nous"); the
+     * third-party branch keeps "" so BillingBlock.provider matches Python exactly. The shared
+     * assignment used to force "nous" for every empty provider, so a custom provider with no
+     * name reported provider="nous", is_nous=false -- a state Python can never produce. */
+    b->provider = strdup(bl_is_nous_route(prov, base_url) ? (slug[0] ? slug : "nous") : slug);
+    /* Python: model = (model or "").strip() -- edge whitespace only, message passes through
+     * unchanged. Copying model verbatim left " gpt-4o " in BillingBlock.model where Python had
+     * "gpt-4o" (the stripped model is what every surface echoes back to the user). */
+    {
+        const char *mp = mdl;
+        while (*mp && isspace((unsigned char)*mp)) mp++;
+        const char *me = mp + strlen(mp);
+        while (me > mp && isspace((unsigned char)me[-1])) me--;
+        char *mcopy = malloc((size_t)(me - mp) + 1);
+        if (mcopy) { memcpy(mcopy, mp, (size_t)(me - mp)); mcopy[me - mp] = '\0'; }
+        b->model = mcopy ? mcopy : strdup(mdl);
+    }
     b->message  = strdup(msg);
 
-    if (is_nous_inference_route(prov, base_url)) {
+    if (bl_is_nous_route(prov, base_url)) {
         b->provider_label = strdup("Nous Portal");
         b->billing_url    = strdup(nous_billing_url());
         b->is_nous        = true;
@@ -223,9 +263,48 @@ const char *billing_block_billing_url(const billing_block_t *b)   { return b ? (
 bool         billing_block_is_nous(const billing_block_t *b)      { return b ? b->is_nous : false; }
 const char *billing_block_message(const billing_block_t *b)       { return b ? b->message : ""; }
 
+/* Host match with Python's tolerance: utils.urls.base_url_host_matches() strips the URL and accepts
+ * a BARE host[:port][/path] (its _parse_base_url prefixes "//" when no scheme is present), so
+ * "api.openai.com/v1" and " inference-api.nousresearch.com " both match. url_host_matches() wants a
+ * scheme, so every bare host read as "no match" here. */
+static bool bl_host_matches(const char *url, const char *host) {
+    if (!url || !url[0]) return false;
+    const char *p = url;
+    while (*p && isspace((unsigned char)*p)) p++;
+    size_t n = strlen(p);
+    while (n > 0 && isspace((unsigned char)p[n - 1])) n--;
+    if (n == 0 || n >= 1000) return false;
+    char buf[1024];
+    memcpy(buf, p, n);
+    buf[n] = '\0';
+    if (!strstr(buf, "://")) {
+        char tmp[1024];
+        int wrote = snprintf(tmp, sizeof(tmp), "https://%s", buf);
+        if (wrote < 0 || (size_t)wrote >= sizeof(tmp)) return false;
+        memcpy(buf, tmp, (size_t)wrote + 1);
+    }
+    return url_host_matches(buf, host);
+}
+
+/* PoP: is_nous_inference_route @ agent/billing_links.py:is_nous_inference_route */
+/* provider.strip().lower() == "nous"  OR  host(base_url) is inference-api.nousresearch.com.
+ * Mirrors the Python body exactly, including the ONE host it names. */
+static bool bl_is_nous_route(const char *provider, const char *base_url) {
+    const char *p = provider ? provider : "";
+    while (*p && isspace((unsigned char)*p)) p++;
+    const char *e = p + strlen(p);
+    while (e > p && isspace((unsigned char)e[-1])) e--;
+    size_t n = (size_t)(e - p);
+    if (n == 4 && tolower((unsigned char)p[0]) == 'n' && tolower((unsigned char)p[1]) == 'o'
+             && tolower((unsigned char)p[2]) == 'u' && tolower((unsigned char)p[3]) == 's')
+        return true;
+    if (!base_url || !*base_url) return false;
+    return bl_host_matches(base_url, "inference-api.nousresearch.com");
+}
+
 bool billing_links_is_nous_inference_route(const char *provider,
                                             const char *base_url) {
-    return is_nous_inference_route(provider, base_url);
+    return bl_is_nous_route(provider, base_url);
 }
 
 /* PoP: to_dict @ agent/billing_links.py:BillingBlock.to_dict */

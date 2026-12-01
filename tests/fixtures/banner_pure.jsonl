@@ -1,0 +1,36 @@
+{"op":"ctx_len","arg":0,"out":"0"}
+{"op":"ctx_len","arg":1,"out":"1"}
+{"op":"ctx_len","arg":999,"out":"999"}
+{"op":"ctx_len","arg":1000,"out":"1K"}
+{"op":"ctx_len","arg":1001,"out":"1K"}
+{"op":"ctx_len","arg":1049,"out":"1K"}
+{"op":"ctx_len","arg":1050,"out":"1.1K"}
+{"op":"ctx_len","arg":1500,"out":"1.5K"}
+{"op":"ctx_len","arg":2500,"out":"2.5K"}
+{"op":"ctx_len","arg":10000,"out":"10K"}
+{"op":"ctx_len","arg":32768,"out":"32.8K"}
+{"op":"ctx_len","arg":128000,"out":"128K"}
+{"op":"ctx_len","arg":999999,"out":"1000K"}
+{"op":"ctx_len","arg":1000000,"out":"1M"}
+{"op":"ctx_len","arg":1048576,"out":"1M"}
+{"op":"ctx_len","arg":1500000,"out":"1.5M"}
+{"op":"ctx_len","arg":2000000,"out":"2M"}
+{"op":"ctx_len","arg":2500000,"out":"2.5M"}
+{"op":"ctx_len","arg":3499999,"out":"3.5M"}
+{"op":"ctx_len","arg":200000000,"out":"200M"}
+{"op":"ctx_len","arg":1234567890123,"out":"1234567.9M"}
+{"op":"ctx_len","arg":-1,"out":"-1"}
+{"op":"ctx_len","arg":-1500000,"out":"-1500000"}
+{"op":"toolset","arg":"web","out":"web"}
+{"op":"toolset","arg":"web_tools","out":"web"}
+{"op":"toolset","arg":"_tools","out":""}
+{"op":"toolset","arg":"","out":"unknown"}
+{"op":"toolset","arg":null,"out":"unknown"}
+{"op":"toolset","arg":"web_tools_tools","out":"web_tools"}
+{"op":"toolset","arg":"TOOLS","out":"TOOLS"}
+{"op":"toolset","arg":"tools","out":"tools"}
+{"op":"toolset","arg":"a-tools","out":"a-tools"}
+{"op":"toolset","arg":"web_tools ","out":"web_tools "}
+{"op":"toolset","arg":"web_toolsx","out":"web_toolsx"}
+{"op":"toolset","arg":"café_tools","out":"café"}
+{"op":"toolset","arg":"web Tools","out":"web Tools"}

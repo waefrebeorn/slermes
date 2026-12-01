@@ -1383,13 +1383,11 @@ static json_t *cc3_build_kwargs_from_profile(cc3_ctx *ctx, const json_t *profile
         json_t *na = json_object();
         cc3_arg_node(na, "base_url", cc3_get(params, "base_url"));
         json_t *ng = cc3_call(ctx, "is_native_gemini_base_url", na);
-        bool native_gemini = false;
-        if (cc3_exc_pending(ctx)) {
-            if (cc3_exc_is_exception(ctx)) { cc3_exc_clear(ctx); native_gemini = false; }
-            else { if (ng) json_free(ng); goto cleanup; }
-        } else {
-            native_gemini = cc3_truthy(ng);
-        }
+        /* Live chat_completions.py:625 calls is_native_gemini_base_url BARE: commit 231617ea5a moved the
+         * old in-body import out to agent/gemini_urls.py and dropped the try/except that only existed to
+         * guard it. Any raise here propagates; the transport never swallows it. */
+        if (cc3_exc_pending(ctx)) { if (ng) json_free(ng); goto cleanup; }
+        bool native_gemini = cc3_truthy(ng);
         if (ng) json_free(ng);
         if (native_gemini) {
             json_t *filtered = json_object();

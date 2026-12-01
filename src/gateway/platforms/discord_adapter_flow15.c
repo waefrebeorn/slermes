@@ -759,7 +759,9 @@ static json_t *da15_cmd_key(const json_t *payload) {
     return key;
 }
 
-/* PoP: da15_safe_sync_slash_commands @ plugins/platforms/discord/adapter.py:_safe_sync_slash_commands */
+/* Moved with the command-sync mixin upstream (c1a3cb0e83, "code is moved unchanged"): the def now
+ * lives in plugins/platforms/discord/adapter_command_sync.py (DiscordCommandSyncMixin, def at :105). */
+/* PoP: da15_safe_sync_slash_commands @ plugins/platforms/discord/adapter_command_sync.py:_safe_sync_slash_commands */
 static json_t *da15_safe_sync_slash_commands(da15_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *summary = json_object();

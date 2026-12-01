@@ -37,7 +37,10 @@ def main() -> int:
     be = extract("C:/Users/eman5/hermes-agent/tools/binary_extensions.py",
                  {"has_binary_extension", "BINARY_EXTENSIONS",
                   "_has_extension_in", "_lower_suffix", "_strip_sidecar_marker",
-                  "_SQLITE_SIDECAR_MARKERS"}, {"os": os})
+                  # _strip_sidecar_marker reads _SQLITE_EXTENSIONS; leaving it out
+                  # made every has_binary_extension() call raise NameError, and the
+                  # oracle died before printing a verdict.
+                  "_SQLITE_SIDECAR_MARKERS", "_SQLITE_EXTENSIONS"}, {"os": os})
     is_image = fo["_is_image"]
     has_be = None
     if "has_binary_extension" in be:

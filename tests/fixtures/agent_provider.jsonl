@@ -1,0 +1,19 @@
+{"family":"lk","case":"lk_0","in":null,"out":""}
+{"family":"lk","case":"lk_1","in":"","out":""}
+{"family":"lk","case":"lk_2","in":"OpenAI","out":"openai"}
+{"family":"lk","case":"lk_3","in":" Nous ","out":"nous"}
+{"family":"lk","case":"lk_4","in":"openrouter","out":"openrouter"}
+{"family":"lk","case":"lk_5","in":"  WECom  ","out":"wecom"}
+{"family":"lk","case":"lk_6","in":"Claude","out":"claude"}
+{"family":"lk","case":"lk_7","in":"deepseek","out":"deepseek"}
+{"family":"lk","case":"lk_8","in":" x ","out":"x"}
+{"family":"cpn","case":"cpn_0","in":null,"out":null}
+{"family":"cpn","case":"cpn_1","in":"","out":null}
+{"family":"cpn","case":"cpn_2","in":"nous","out":"fal"}
+{"family":"cpn","case":"cpn_3","in":"NOUS","out":"fal"}
+{"family":"cpn","case":"cpn_4","in":"  nous  ","out":"fal"}
+{"family":"cpn","case":"cpn_5","in":"openai","out":"openai"}
+{"family":"cpn","case":"cpn_6","in":"anthropic","out":"anthropic"}
+{"family":"cpn","case":"cpn_7","in":"fal","out":"fal"}
+{"family":"cpn","case":"cpn_8","in":" Nous","out":"fal"}
+{"family":"cpn","case":"cpn_9","in":"wecom ","out":"wecom"}

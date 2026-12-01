@@ -88,7 +88,12 @@ _mk("tools.connectors.data_use", record_data_use=_record_data_use)
 _mk("tools.connectors.gateway.bridge", run_remote=_run_remote)
 _mk("model_tools", handle_function_call=_handle_function_call,
     suppress_post_tool_call_hook=lambda value: _Hook(value))
-_mk("tools.interrupt", is_interrupted=_is_interrupted)
+# The live dispatch imports ``is_interrupted`` from ``tools.context`` at call
+# time (tools/interrupt.py is gone upstream), so patch the module attribute the
+# function actually reads.
+import tools.context as _tools_context  # noqa: E402
+
+_tools_context.is_interrupted = _is_interrupted
 
 NAME = "w20_dispatch_c9fbe4_live"
 sp = importlib.util.spec_from_file_location(

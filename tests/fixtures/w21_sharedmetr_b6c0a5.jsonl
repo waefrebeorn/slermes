@@ -1,4 +1,4 @@
-{"func":"contract_shape","out":{"metrics":67,"metric_field_slots":258,"legacy_sets":15,"static_enum_fields":211,"catalog_fields":14,"ident_fields":39,"enum_values":2280},"case":"contract_shape"}
+{"func":"contract_shape","out":{"metrics":68,"metric_field_slots":265,"legacy_sets":17,"static_enum_fields":218,"catalog_fields":14,"ident_fields":39,"enum_values":2331},"case":"contract_shape"}
 {"func":"shape_known","out":true,"case":"shape_current","metric":"hermes.compression.count","dimensions":{"context_fill_bucket":"lt_50","failure_class":"exception","outcome":"success","trigger":"auto"}}
 {"func":"shape_known","out":true,"case":"shape_legacy","metric":"hermes.compression.count","dimensions":{"context_fill_bucket":"lt_50","outcome":"success","trigger":"auto"}}
 {"func":"shape_known","out":false,"case":"shape_missing_field","metric":"hermes.compression.count","dimensions":{"outcome":"success","trigger":"auto"}}

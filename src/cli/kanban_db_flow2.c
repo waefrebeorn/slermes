@@ -768,7 +768,7 @@ json_t *kd2_pin_first_board_resolution(kd2_io_t *io, const json_t *body) {
     return json_null();
 }
 
-/* PoP: kd2_project_from_source_task @ hermes_cli/kanban_db.py:_project_from_source_task */
+/* PoP: kd2_project_from_source_task @ hermes_cli/kanban_db_project_link.py:project_from_source_task */
 /* os.path.normcase(os.path.realpath(p)) over the lexical subset the fixtures use (absolute, symlink-free):
  * separator-insensitive, "." and ".." collapsed, ASCII-lowercased -- exactly what makes two spellings of the same
  * directory compare equal.  same_dir_workspace (kanban_db_project_link.py:16-24) is all this feeds. */

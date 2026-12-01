@@ -25,8 +25,9 @@
 static const char *const W26_SC_NOTED_PRODUCERS[] = {
     "async_delegation", "completion", "watch_disabled", "watch_match",
 };
-/* _ALWAYS_NOTED */
-static const char *const W26_SC_ALWAYS_NOTED[] = {"cron"};
+/* _ALWAYS_NOTED: a local cron result is finished text, and a plugin card
+ * (gateway/plugin_cards.py) is never a turn on either route. */
+static const char *const W26_SC_ALWAYS_NOTED[] = {"cron", "plugin-card"};
 
 #define W26_SC_NOTED_N (sizeof(W26_SC_NOTED_PRODUCERS) / sizeof(*W26_SC_NOTED_PRODUCERS))
 #define W26_SC_ALWAYS_N (sizeof(W26_SC_ALWAYS_NOTED) / sizeof(*W26_SC_ALWAYS_NOTED))

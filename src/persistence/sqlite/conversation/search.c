@@ -217,6 +217,14 @@ json_t *w20_search_de6deb_store_call(const json_t *params) {
         json_set(value, "after_ts", after ? json_copy(after) : json_null());
         json_set(value, "before_ts", before ? json_copy(before) : json_null());
     }
+    /* Upstream forwards two more keywords: session_ids=_optional_list(session_ids) and
+     * compacted_in_session=compacted_in_session (raw, no coercion). */
+    json_set(value, "session_ids",
+             w20_search_de6deb_optional_list(json_obj_get(params, "session_ids")));
+    {
+        json_t *cis = json_obj_get(params, "compacted_in_session");
+        json_set(value, "compacted_in_session", cis ? json_copy(cis) : json_null());
+    }
 
     hits = json_array();
     {

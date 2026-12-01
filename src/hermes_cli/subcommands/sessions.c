@@ -46,6 +46,7 @@ static const w19_sa_arg_t PARENT_ARGS[] = {
 static const w19_sa_arg_t ARGS_0[] = {
     {"-h,--help", "help", "_HelpAction", "0", "S", 0, NULL, NULL, NULL},
     {"--source", "source", "_StoreAction", NULL, "N", 0, NULL, NULL, NULL},
+    {"--all", "all", "_StoreTrueAction", "0", "b:false", 0, NULL, NULL, NULL},
     {"--limit", "limit", "_StoreAction", NULL, "i:20", 0, "int", NULL, NULL},
     {"--workspace", "workspace", "_StoreAction", NULL, "N", 0, NULL, "NEEDLE", NULL},
 };
@@ -272,6 +273,7 @@ static const w19_sa_arg_t ARGS_23[] = {
     {"-h,--help", "help", "_HelpAction", "0", "S", 0, NULL, NULL, NULL},
     {"--source", "source", "_StoreAction", NULL, "N", 0, NULL, NULL, NULL},
     {"--limit", "limit", "_StoreAction", NULL, "i:500", 0, "int", NULL, NULL},
+    {"--all", "all", "_StoreTrueAction", "0", "b:false", 0, NULL, NULL, NULL},
 };
 
 static const w19_sa_arg_t ARGS_24[] = {
@@ -281,7 +283,7 @@ static const w19_sa_arg_t ARGS_24[] = {
 };
 
 static const w19_sa_sub_t SUBS[] = {
-    {"list", ARGS_0, 4},
+    {"list", ARGS_0, 5},
     {"export", ARGS_1, 36},
     {"delete", ARGS_2, 3},
     {"prune", ARGS_3, 29},
@@ -304,7 +306,7 @@ static const w19_sa_sub_t SUBS[] = {
     {"unpin", ARGS_20, 2},
     {"pinned", ARGS_21, 2},
     {"retitle-skills", ARGS_22, 3},
-    {"browse", ARGS_23, 3},
+    {"browse", ARGS_23, 4},
     {"import", ARGS_24, 3},
 };
 #define SUBS_N 25

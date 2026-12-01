@@ -468,23 +468,86 @@ json_t *mcat_static_catalog(mcat_ctx *ctx, const char *provider) {
     return out;
 }
 
-/* PoP: mcat_static_catalog_providers @ hermes_cli/models.py:static_catalog_providers */
+/* PoP: mcat_static_catalog_providers @ hermes_cli/models.py:static_catalog_providers
+ *
+ * Live body (commit dcf528edcf), hermes_cli/models_catalog_static.py:677-692
+ * (models.py only re-imports it):
+ *     rows = list(_PROVIDER_MODELS)
+ *     canonical_idx = {p.slug: idx for idx, p in enumerate(CANONICAL_PROVIDERS)}
+ *     for pp in list_providers():
+ *         if not pp.static_models or pp.name in rows:
+ *             continue
+ *         pos = canonical_idx.get(pp.name)
+ *         later = [i for i, slug in enumerate(rows) if pos is not None and canonical_idx.get(slug, -1) > pos]
+ *         rows.insert(later[0], pp.name) if later else rows.append(pp.name)
+ *     return rows
+ *
+ * So a plugin row is inserted ahead of the EARLIEST built-in row that follows
+ * it in CANONICAL_PROVIDERS — not after every built-in. A plugin slug absent
+ * from canonical has pos None => later[] empty => appended. Rows inserted
+ * earlier in the same pass are plugin slugs too and canonical_idx.get(slug, -1)
+ * is -1 for them, so they are never an insertion anchor (a second plugin can
+ * land ahead of a first one when canonical puts it earlier).
+ *
+ * env "canonical" = CANONICAL_PROVIDERS slug order; when the fixture does not
+ * model it, the built-in row order stands in for it.
+ */
+
+/* canonical_idx.get(slug, -1): the dict comprehension keeps the LAST index of
+ * a duplicated slug. */
+static long mcat_canonical_pos(char **slugs, size_t n, const char *slug) {
+    for (size_t i = n; i > 0; i--) {
+        if (mcat_str_eq(slugs[i - 1], slug)) return (long)(i - 1);
+    }
+    return -1;
+}
+
+static void mcat_free_strs(char **v, size_t n) {
+    for (size_t i = 0; i < n; i++) free(v[i]);
+    free(v);
+}
+
 json_t *mcat_static_catalog_providers(mcat_ctx *ctx) {
-    json_t *rows = mcat_call(ctx, "list_providers", json_object());
+    json_t *providers = mcat_call(ctx, "list_providers", json_object());
     if (mcat_exc_pending(ctx)) {
-        json_free(rows);
+        json_free(providers);
         return NULL;
     }
-    if (!rows || rows->type != JSON_ARRAY) { /* iterating None */
+    if (!providers || providers->type != JSON_ARRAY) { /* iterating None */
         mcat_raise(ctx, "TypeError");
-        json_free(rows);
+        json_free(providers);
         return NULL;
     }
     json_t *pm = mcat_env_obj(ctx, "provider_models");
-    char **plugin = NULL;
-    size_t np = 0;
-    for (size_t i = 0; i < rows->c.count; i++) {
-        json_t *p = rows->c.items[i];
+    /* rows = list(_PROVIDER_MODELS) */
+    char **rows = (char **)calloc(pm && pm->c.count ? pm->c.count : 1, sizeof(char *));
+    if (!rows) {
+        json_free(providers);
+        return NULL;
+    }
+    size_t nr = 0;
+    if (pm) for (size_t i = 0; i < pm->c.count; i++) rows[nr++] = mcat_strdup(pm->c.keys[i]);
+    /* canonical_idx — CANONICAL_PROVIDERS slug order, snapshotted before any
+     * insertion so plugin rows can never become canonical members. */
+    json_t *canon_env = mcat_env_arr(ctx, "canonical");
+    size_t ncanon_env = canon_env ? canon_env->c.count : nr;
+    char **canon = (char **)calloc(ncanon_env ? ncanon_env : 1, sizeof(char *));
+    if (!canon) {
+        mcat_free_strs(rows, nr);
+        json_free(providers);
+        return NULL;
+    }
+    size_t ncanon = 0;
+    if (canon_env) {
+        for (size_t i = 0; i < canon_env->c.count; i++) {
+            json_t *s = canon_env->c.items[i];
+            if (s && s->type == JSON_STRING) canon[ncanon++] = mcat_strdup(s->str_val);
+        }
+    } else {
+        for (size_t i = 0; i < nr; i++) canon[ncanon++] = mcat_strdup(rows[i]);
+    }
+    for (size_t i = 0; i < providers->c.count; i++) {
+        json_t *p = providers->c.items[i];
         /* condition order: p.static_models first, then p.name */
         json_t *sm = mcat_attr(ctx, p, "static_models");
         if (mcat_exc_pending(ctx)) goto fail;
@@ -495,26 +558,34 @@ json_t *mcat_static_catalog_providers(mcat_ctx *ctx) {
             mcat_raise(ctx, "TypeError");
             goto fail;
         }
-        if (!mcat_obj_has_key(pm, nm->str_val)) {
-            plugin = (char **)realloc(plugin, (np + 1) * sizeof(char *));
-            plugin[np++] = mcat_strdup(nm->str_val);
+        const char *name = nm->str_val;
+        bool in_rows = false; /* `pp.name in rows` (dedupe is per iteration) */
+        for (size_t r = 0; r < nr; r++) if (mcat_str_eq(rows[r], name)) { in_rows = true; break; }
+        if (in_rows) continue;
+        long pos = mcat_canonical_pos(canon, ncanon, name);
+        size_t at = nr; /* later[] empty -> append */
+        if (pos >= 0) {
+            for (size_t r = 0; r < nr; r++) {
+                if (mcat_canonical_pos(canon, ncanon, rows[r]) > pos) { at = r; break; }
+            }
         }
+        char **grown = (char **)realloc(rows, (nr + 1) * sizeof(char *));
+        if (!grown) goto fail;
+        rows = grown;
+        memmove(rows + at + 1, rows + at, (nr - at) * sizeof(char *));
+        rows[at] = mcat_strdup(name);
+        nr++;
     }
     json_t *out = json_array();
-    if (pm) for (size_t i = 0; i < pm->c.count; i++) json_append(out, json_string(pm->c.keys[i]));
-    for (size_t i = 0; i < np; i++) { /* dict.fromkeys: first occurrence wins */
-        bool dup = false;
-        for (size_t j = 0; j < i; j++) if (strcmp(plugin[j], plugin[i]) == 0) { dup = true; break; }
-        if (!dup) json_append(out, json_string(plugin[i]));
-    }
-    for (size_t i = 0; i < np; i++) free(plugin[i]);
-    free(plugin);
-    json_free(rows);
+    for (size_t i = 0; i < nr; i++) json_append(out, json_string(rows[i]));
+    mcat_free_strs(rows, nr);
+    mcat_free_strs(canon, ncanon);
+    json_free(providers);
     return out;
 fail:
-    for (size_t i = 0; i < np; i++) free(plugin[i]);
-    free(plugin);
-    json_free(rows);
+    mcat_free_strs(rows, nr);
+    mcat_free_strs(canon, ncanon);
+    json_free(providers);
     return NULL;
 }
 

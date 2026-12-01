@@ -296,6 +296,24 @@ static int choice_allowed(const approval_request_t *req, const char *choice)
     return 0;
 }
 
+/* PoP: _validate_decision @ hermes_cli/approval_transport.py:_validate_decision */
+const char *approval_transport_validate_decision(const char *kind,
+                                                 const approval_decision_t *value,
+                                                 double completed_at, double deadline,
+                                                 const approval_request_t *request)
+{
+    /* The reference checks the deadline BEFORE the kind, so a slow error is
+     * reported as "timeout" — order is part of the contract. */
+    if (completed_at > deadline) return "timeout";
+    if (kind && strcmp(kind, "error") == 0) return "error";
+    if (!value) return "invalid";
+    if (!request || !value->request_id || strcmp(value->request_id, request->request_id) != 0 ||
+        !value->request_digest || strcmp(value->request_digest, request->digest) != 0)
+        return "stale";
+    if (!choice_allowed(request, value->choice ? value->choice : "")) return "invalid";
+    return NULL;
+}
+
 /* ── invoke_approval_transport ─────────────────────────────────────────── */
 
 typedef struct at_job {
@@ -411,17 +429,12 @@ approval_transport_result_t invoke_approval_transport(
         pthread_mutex_unlock(&job->lock);
         if (got) {
             done = 1;
-            if (monotonic_now() > deadline) {
-                strcpy(r.failure, "timeout"); /* completed_at > deadline */
-            } else if (got == 2) {
-                strcpy(r.failure, "error");   /* logger.warning: failed */
-            } else if (got == 3 || !dec) {
-                strcpy(r.failure, "invalid"); /* invalid decision type */
-            } else if (strcmp(dec->request_id, request->request_id) != 0 ||
-                       strcmp(dec->request_digest, request->digest) != 0) {
-                strcpy(r.failure, "stale");   /* stale or mismatched decision */
-            } else if (!choice_allowed(request, dec->choice)) {
-                strcpy(r.failure, "invalid"); /* disallowed choice */
+            /* got: 1 decision, 2 exception, 3 non-decision value */
+            const char *kind = (got == 1) ? "decision" : (got == 2) ? "error" : "nondecision";
+            const char *failure = approval_transport_validate_decision(
+                kind, (got == 1 && dec) ? dec : NULL, monotonic_now(), deadline, request);
+            if (failure) {
+                strcpy(r.failure, failure);
             } else {
                 snprintf(r.choice, sizeof r.choice, "%s", dec->choice);
                 r.failure[0] = '\0';

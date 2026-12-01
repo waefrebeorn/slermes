@@ -42,7 +42,7 @@ int main(void)
                                        "{\"tool_name\":\"bash\",\"detail\":\"run\"}",
                                        "{\"exit\":0,\"reason\":{\"code\":\"ok\"},\"mode\":null}"};
     for (int i = 0; i < 3; i++) {
-        char *out = ow_serialize_payload(evs[i], prs[i], dids[i], tss[i], exts[i]);
+        char *out = owp_serialize_payload(evs[i], prs[i], dids[i], tss[i], exts[i]);
         printf("{\"family\":\"ser\",\"case\":%d,\"event\":", i);
         jstr(evs[i]);
         printf(",\"prof\":");
@@ -67,7 +67,7 @@ int main(void)
          "{\"a\":1,\"b\":[1,2]}", "id-3"},
     };
     for (int i = 0; i < 3; i++) {
-        char *out = ow_build_delivery_json(de_list[i][0], de_list[i][1],
+        char *out = owp_build_delivery_json(de_list[i][0], de_list[i][1],
                                            de_list[i][2], de_list[i][3],
                                            atoi(de_list[i][4]), de_list[i][5],
                                            de_list[i][6]);
@@ -147,7 +147,7 @@ int main(void)
          "[\"pre_tool_call\",\"post_tool_call\"]", "", "10"},
     };
     for (size_t i = 0; i < sizeof(PARS) / sizeof(PARS[0]); i++) {
-        char *out = ow_parse_single_target(PARS[i][0], PARS[i][1], PARS[i][2],
+        char *out = owp_parse_single_target(PARS[i][0], PARS[i][1], PARS[i][2],
                                            PARS[i][3], atoi(PARS[i][4]));
         printf("{\"family\":\"par\",\"case\":%zu,\"raw\":%s,\"valid\":%s,"
                "\"tscoped\":%s,\"env\":", i, PARS[i][0], PARS[i][1], PARS[i][2]);

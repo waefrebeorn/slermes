@@ -13,7 +13,7 @@
 {"func":"is_legacy","out":false,"case":13,"key":"matrix:!room:server"}
 {"func":"is_legacy","out":false,"case":14,"key":"prof:matrix:!room:server"}
 {"func":"is_legacy","out":true,"case":15,"key":"a:b:c"}
-{"func":"is_legacy","out":false,"case":16,"key":"wecom_callback:xyz"}
+{"func":"is_legacy","out":true,"case":16,"key":"wecom_callback:xyz"}
 {"func":"is_legacy","out":false,"case":17,"key":"signal:group:abc"}
 {"func":"is_legacy","out":false,"case":18,"key":"default:discord:1"}
 {"func":"is_legacy","out":true,"case":19,"key":"http://x"}

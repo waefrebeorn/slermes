@@ -55,14 +55,70 @@ static char *jesc(const char *s) {
     return base;
 }
 
+static char *read_all(FILE *f) {
+    size_t cap = 4096, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    size_t rd;
+    while ((rd = fread(buf + len, 1, cap - len - 1, f)) > 0) {
+        len += rd;
+        if (len + 1 >= cap) {
+            cap *= 2;
+            char *tmp = realloc(buf, cap);
+            if (!tmp) { free(buf); return NULL; }
+            buf = tmp;
+        }
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+/* JSON array (file shape) or JSONL (stdin shape) -> array of case objects. */
+static json_t *parse_cases(const char *text) {
+    json_t *arr = json_array();
+    if (!arr) return NULL;
+    const char *p = text;
+    while (*p && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')) p++;
+    if (*p == '[') {
+        char *err = NULL;
+        json_t *root = json_parse(text, &err);
+        if (err) free(err);
+        if (root && root->type == JSON_ARRAY) { json_free(arr); return root; }
+        if (root) json_free(root);
+        json_free(arr);
+        return NULL;
+    }
+    const char *line = p;
+    while (*line) {
+        const char *nl = strchr(line, '\n');
+        size_t len = nl ? (size_t)(nl - line) : strlen(line);
+        if (len) {
+            char *one = strndup(line, len);
+            char *err = NULL;
+            json_t *c = json_parse(one, &err);
+            if (err) free(err);
+            if (c && c->type == JSON_OBJECT) json_append(arr, c);   /* steals */
+            else if (c) json_free(c);
+            free(one);
+        }
+        if (!nl) break;
+        line = nl + 1;
+    }
+    return arr;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: t_port_banner_pure <cases.in>\n"); return 1; }
-    char *text = read_file(argv[1]);
-    if (!text) { fprintf(stderr, "cannot read %s\n", argv[1]); return 1; }
-    char *err = NULL;
-    json_t *cases = json_parse(text, &err);
+    char *text = NULL;
+    if (argc >= 2) {
+        text = read_file(argv[1]);
+        if (!text) { fprintf(stderr, "cannot read %s\n", argv[1]); return 1; }
+    } else {
+        text = read_all(stdin);
+        if (!text) { fprintf(stderr, "cannot read stdin\n"); return 1; }
+    }
+    json_t *cases = parse_cases(text);
     free(text);
-    if (err || !cases || cases->type != JSON_ARRAY) { if (err) free(err); fprintf(stderr, "bad fixture\n"); return 1; }
+    if (!cases) { fprintf(stderr, "bad fixture\n"); return 1; }
 
     for (size_t i = 0; i < cases->c.count; i++) {
         json_t *c = cases->c.items[i];
@@ -75,7 +131,9 @@ int main(int argc, char **argv) {
         if (strcmp(op, "ctx_len") == 0) {
             long long v = (arg && arg->type == JSON_NUMBER) ? (long long)arg->num_val : 0;
             char *r = banner_format_context_length(v);
-            printf("{\"op\":\"ctx_len\",\"out\":%s}\n", jesc(r ? r : ""));
+            /* Echo the input too: the fixture is replaced by this record, and the
+             * oracle cannot recompute a case whose argument was dropped. */
+            printf("{\"op\":\"ctx_len\",\"arg\":%lld,\"out\":%s}\n", v, jesc(r ? r : ""));
             free(r);
         } else if (strcmp(op, "toolset") == 0) {
             char *r = banner_display_toolset_name(s);

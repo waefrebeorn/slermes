@@ -34,7 +34,8 @@ sys.path.insert(0, str(QUARRY))
 SRC = str(QUARRY / "gateway" / "session_busy_controls.py")
 NAME = "w17_sessionbus_30eb49"
 PORTED = ["handlers", "authorize", "busy_config", "verbose_config", "show_reasoning_config",
-          "service_tier_config", "yolo_config", "adopts_owner_agent", "correct"]
+          "service_tier_config", "yolo_config", "adopts_owner_agent", "correct",
+          "person_input_joined"]
 
 class AuthorityRefusal(Exception):
     def __init__(self, reason=None, **kw):
@@ -65,6 +66,26 @@ _ag_fast = _mod("agent.fast_mode", parse_exact_service_tier=lambda v: None)
 _to_appr = _mod("tools.approval", is_session_yolo_enabled=lambda r: False)
 _to_yolo = _mod("tools.approval_yolo", restore_gateway_yolo=lambda *a, **k: None,
                 toggle_session_yolo=lambda *a, **k: False)
+# ``service_tier_config`` publishes the new tier through the local session info
+# seam; ``person_input_joined`` reads the running turn through
+# ``session_detached.running_key``. Both placeholders are rebound per case.
+_gw_sl = _mod("gateway.session_local", publish_local_session_info=lambda *a, **k: None,
+              service_tier_fast=lambda *a, **k: False)
+_SLOT = "detached"   # mirrors gateway/session_detached.py:_SLOT
+
+
+def _detached_key(route, session_id):
+    parts = str(route).split(":")
+    namespace = ":".join(parts[:2]) if len(parts) > 1 and parts[0] == "agent" else "agent:main"
+    return "%s:%s:%s" % (namespace, _SLOT, session_id)
+
+
+def _running_key(runner, route, session_id):
+    key = _detached_key(route, session_id)
+    return key if key in (getattr(runner, "_running_agents", None) or {}) else route
+
+
+_gw_sd = _mod("gateway.session_detached", running_key=_running_key)
 
 _ns = {
     "__name__": "w17_sessionbus_live",
@@ -162,7 +183,23 @@ def make_connection(r, io, state):
         _set_session_service_tier_override=set_tier,
         _effective_busy_input_mode=eff_mode,
         session_store=(object() if io.get("has_store") else None),
+        _running_agents=dict.fromkeys(io.get("running_agents") or []),
     )
+    if io.get("peek"):
+        # The scripted `_peek_session_state` seam: the turn a person's input joins
+        # when the steer landed on a claim whose turn is still running.
+        def peek(key):
+            state.setdefault("peek_calls", []).append({"key": key})
+            if not io.get("peek_state"):
+                return None
+            def running_event():
+                if not io.get("running_event"):
+                    return None
+                return types.SimpleNamespace(
+                    clear_turn_origin=lambda: state.setdefault(
+                        "clear_turn_origin_calls", []).append({"key": key}))
+            return types.SimpleNamespace(turn=types.SimpleNamespace(running_event=running_event))
+        runner._peek_session_state = peek
     entry_yolo = io.get("entry_yolo")
     async def lookup(route):
         return types.SimpleNamespace(yolo=entry_yolo)
@@ -205,6 +242,12 @@ def setup(io, state):
         spec = io.get("managed_policy")
         raise_or(spec, AuthorityRefusal)
         return spec
+    def publish_local_session_info(authority, ref, payload=None, *, live=None):
+        state.setdefault("publish_calls", []).append(
+            {"session_id": ref.session_id, "payload": norm(payload), "event_type": "session.info"})
+        return None
+    def service_tier_fast(authority, ref, tier):
+        return bool(io.get("service_tier_fast", False))
 
     _hc_profiles.profile_matches_home = profile_matches_home
     _gw_policy.policy_for_source = policy_for_source
@@ -214,6 +257,9 @@ def setup(io, state):
     _to_appr.is_session_yolo_enabled = is_session_yolo_enabled
     _to_yolo.restore_gateway_yolo = restore_gateway_yolo
     _to_yolo.toggle_session_yolo = toggle_session_yolo
+    _gw_sl.publish_local_session_info = publish_local_session_info
+    _gw_sl.service_tier_fast = service_tier_fast
+    _gw_sd.running_key = _running_key
 
 def norm(v):
     if v is None or isinstance(v, (bool, str, int, float)):

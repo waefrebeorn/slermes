@@ -276,11 +276,17 @@ def build_ns(rec):
     ns["_PROVIDER_ALIASES"] = dict(env.get("aliases") or {})
     ns["_PROVIDER_MODELS"] = {k: list(v) for k, v in (env.get("provider_models") or {}).items()}
     # static_catalog_providers (models_catalog_static.py:677) places a plugin profile ahead of the first
-    # built-in that follows it in CANONICAL_PROVIDERS (models_catalog_static.py:375, rows carry .slug).
-    # The fixture's env carries no separate canonical list, so the env's built-in row order is the
-    # canonical order modelled here; every fixture case names a plugin that is either already a row or
-    # absent from canonical (pos is None -> append), which is exactly what the C port does.
-    ns["CANONICAL_PROVIDERS"] = [types.SimpleNamespace(slug=p) for p in ns["_PROVIDER_MODELS"]]
+    # built-in that follows it in CANONICAL_PROVIDERS (models_catalog_static.py:375, rows carry .slug):
+    #     pos = canonical_idx.get(pp.name)
+    #     later = [i for i, slug in enumerate(rows) if pos is not None and canonical_idx.get(slug, -1) > pos]
+    #     rows.insert(later[0], pp.name) if later else rows.append(pp.name)
+    # env "canonical" is the canonical slug order. Cases without it keep the older modelling, where the
+    # built-in row order stands in for CANONICAL_PROVIDERS: a plugin that is already a row is skipped and
+    # one absent from canonical has pos None -> appended, so those cases cannot see the insertion rule.
+    _canon = env.get("canonical")
+    if _canon is None:
+        _canon = list(ns["_PROVIDER_MODELS"])
+    ns["CANONICAL_PROVIDERS"] = [types.SimpleNamespace(slug=p) for p in _canon]
     ns["_AGGREGATOR_PROVIDERS"] = set(env.get("aggregators") or [])
     # ordered model of the live frozenset iteration (hash order is random)
     ns["_BORROWED_MODEL_PROVIDERS"] = tuple(env.get("borrowed") or [])

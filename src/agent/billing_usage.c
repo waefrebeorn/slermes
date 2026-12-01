@@ -39,6 +39,28 @@ void billing_usage_fmt_usd(double value, char *buf, size_t sz) {
     account_usage_fmt_usd(value, buf, sz);
 }
 
+/* Calendar validity of a parsed tm. datetime.strptime() REJECTS an out-of-range day ("2026-02-30"),
+ * but strptime(3) only bounds tm_mday to 1-31 and happily returns Feb 30 -- which the port then
+ * rendered as "Feb 30, 2026" while Python returned the raw text. */
+static bool usage_renews_calendar_ok(const struct tm *t) {
+    static const int mdays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int y = t->tm_year + 1900, mon = t->tm_mon + 1, day = t->tm_mday;
+    if (mon < 1 || mon > 12) return false;
+    int dim = mdays[mon - 1];
+    if (mon == 2 && ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)) dim = 29;
+    return day >= 1 && day <= dim;
+}
+
+static char *usage_renews_label(const struct tm *t) {
+    char mon[16];
+    strftime(mon, sizeof(mon), "%b", t);
+    int day = t->tm_mday;
+    size_t need = strlen(mon) + 32;
+    char *out = malloc(need);
+    if (out) snprintf(out, need, "%s %d, %d", mon, day, t->tm_year + 1900);
+    return out;
+}
+
 /* PoP: billing_usage_format_renews @ agent/billing_usage.py:format_renews */
 char *billing_usage_format_renews(const char *value) {
     if (!value) return NULL;
@@ -64,27 +86,42 @@ char *billing_usage_format_renews(const char *value) {
     }
 
     struct tm tm;
-    memset(&tm, 0, sizeof(tm));
     char *out = NULL;
+    bool done = false;
+
+    /* Basic ISO date form YYYYMMDD. datetime.fromisoformat() accepts it (Python >= 3.11), so
+     * "20260724" must render "Jul 24, 2026"; strptime(3) has no such format, so the old code
+     * fell through to the raw text and reported "20260724". */
+    if (L == 8) {
+        bool digits = true;
+        for (int i = 0; i < 8; i++) if (!isdigit((unsigned char)s[i])) { digits = false; break; }
+        if (digits) {
+            memset(&tm, 0, sizeof(tm));
+            tm.tm_year = (s[0]-'0')*1000 + (s[1]-'0')*100 + (s[2]-'0')*10 + (s[3]-'0') - 1900;
+            tm.tm_mon  = (s[4]-'0')*10 + (s[5]-'0') - 1;
+            tm.tm_mday = (s[6]-'0')*10 + (s[7]-'0');
+            if (usage_renews_calendar_ok(&tm)) { out = usage_renews_label(&tm); done = true; }
+        }
+    }
+
     /* Try full ISO parse. */
-    if (strptime(iso, "%Y-%m-%dT%H:%M:%S%z", &tm) ||
-        strptime(iso, "%Y-%m-%dT%H:%M:%S", &tm) ||
-        strptime(iso, "%Y-%m-%d %H:%M:%S", &tm)) {
-        char mon[16];
-        strftime(mon, sizeof(mon), "%b", &tm);
-        /* day without leading zero (%-d isn't portable) */
-        int day = tm.tm_mday;
-        size_t need = strlen(mon) + 32;
-        out = malloc(need);
-        if (out) snprintf(out, need, "%s %d, %d", mon, day, tm.tm_year + 1900);
-    } else if (L >= 10 && strptime(s, "%Y-%m-%d", &tm)) {
-        char mon[16];
-        strftime(mon, sizeof(mon), "%b", &tm);
-        int day = tm.tm_mday;
-        size_t need = strlen(mon) + 32;
-        out = malloc(need);
-        if (out) snprintf(out, need, "%s %d, %d", mon, day, tm.tm_year + 1900);
-    } else {
+    if (!done) {
+        memset(&tm, 0, sizeof(tm));
+        if ((strptime(iso, "%Y-%m-%dT%H:%M:%S%z", &tm) ||
+             strptime(iso, "%Y-%m-%dT%H:%M:%S", &tm) ||
+             strptime(iso, "%Y-%m-%d %H:%M:%S", &tm)) && usage_renews_calendar_ok(&tm)) {
+            out = usage_renews_label(&tm);
+            done = true;
+        }
+    }
+    if (!done) {
+        memset(&tm, 0, sizeof(tm));
+        if (L >= 10 && strptime(s, "%Y-%m-%d", &tm) && usage_renews_calendar_ok(&tm)) {
+            out = usage_renews_label(&tm);
+            done = true;
+        }
+    }
+    if (!done) {
         /* Unparsable -> return the raw text unchanged. */
         out = strdup(s);
     }
@@ -126,7 +163,11 @@ double      usage_bar_spent(const usage_bar_t *b)   { return b ? b->spent_usd : 
 /* PoP: usage_bar_pct_used @ agent/billing_usage.py:UsageBar.pct_used */
 bool usage_bar_pct_used(const usage_bar_t *b, int *out_pct) {
     if (!b || strcmp(b->kind, "plan") != 0 || b->total_usd <= 0) return false;
-    int pct = (int)round(b->spent_usd / b->total_usd * 100.0);
+    /* Python's round() is ROUND-HALF-TO-EVEN on the exact double (round(12.5) == 12).
+     * C round() rounds half AWAY FROM ZERO, so a plan 2.5/20 spent read 13% here and 12% in
+     * Python -- measured by oracle_billing_usage case model_plan_half_even_rounding.
+     * rint() honours the default FE_TONEAREST mode and reproduces the banker's rounding. */
+    int pct = (int)rint(b->spent_usd / b->total_usd * 100.0);
     if (pct < 0) pct = 0;
     if (pct > 100) pct = 100;
     *out_pct = pct;
@@ -171,13 +212,74 @@ static usage_model_t *usage_model_make_available_false(void) {
     return m;
 }
 
+/* PoP: usage_window_active @ agent/credits_tracker.py:_window_seed_fields */
+/* True when account.usage_window carries a READABLE gauges list containing an all-scope gauge.
+ * _window_seed_fields() returns None for an absent, empty or partial window, and the caller then
+ * reports available=False: a usage-window plan has no monthly credit grant, so the dollar bars do
+ * not apply (usage_model_from_account returns the unavailable model instead). The port ignored
+ * usage_window entirely, so a complete window account came back available=True with healthy bars. */
+static bool usage_window_active(const json_t *uw) {
+    const json_t *gauges = NULL;
+    json_t *parsed = NULL;
+    if (!uw) return false;
+    if (uw->type == JSON_OBJECT) gauges = json_obj_get(uw, "gauges");
+    else if (uw->type == JSON_STRING && uw->str_val) {
+        /* The wire form may be the JSON text of the list (header-supplied). */
+        parsed = json_parse(uw->str_val, NULL);
+        gauges = parsed;
+    }
+    bool active = false;
+    if (gauges && gauges->type == JSON_ARRAY) {
+        const char *seen[16];
+        int nseen = 0;
+        for (size_t i = 0; i < gauges->c.count && !active; i++) {
+            const json_t *g = gauges->c.items[i];
+            if (!g || g->type != JSON_OBJECT) continue;
+            const char *gid = json_get_str(g, "id", NULL);
+            const char *scope = json_get_str(g, "scope", NULL);
+            const json_t *bp = json_obj_get(g, "used_bp");
+            if (!gid || !*gid || !scope) continue;
+            if (strcmp(scope, "all") != 0 && strcmp(scope, "top_tier") != 0) continue;
+            if (!bp || bp->type != JSON_NUMBER) continue;
+            double v = bp->num_val;
+            /* isinstance(used_bp, int) and 0 <= used_bp <= BP_FULL(10000) */
+            if (v != (double)(long long)v || v < 0.0 || v > 10000.0) continue;
+            bool dup = false;
+            for (int k = 0; k < nseen; k++)
+                if (strcmp(seen[k], gid) == 0) { dup = true; break; }
+            if (dup) continue;
+            if (nseen < 16) seen[nseen++] = gid;
+            if (strcmp(scope, "all") == 0) active = true;
+        }
+    }
+    if (parsed) json_free(parsed);
+    return active;
+}
+
+/* Python `getattr(account_info, "logged_in", False)` in an `if not ...` test: PYTHON TRUTHINESS.
+ * json_get_bool() coerces the strings "true"/"false" to booleans, so logged_in="false" (a truthy
+ * string in Python) read as logged-out here and the model came back unavailable. */
+static bool usage_json_truthy(const json_t *v) {
+    if (!v) return false;
+    switch (v->type) {
+        case JSON_NULL:   return false;
+        case JSON_BOOL:   return v->bool_val;
+        case JSON_NUMBER: return v->num_val != 0.0;
+        case JSON_STRING: return v->str_len > 0;
+        default:          return true;   /* arrays/objects: non-empty in practice */
+    }
+}
+
 /* PoP: usage_model_from_account @ agent/billing_usage.py:usage_model_from_account */
 usage_model_t *usage_model_from_account(const void *account_info_json) {
     const json_t *ai = (const json_t *)account_info_json;
     if (!ai || ai->type != JSON_OBJECT) return usage_model_make_available_false();
 
-    bool logged_in = json_get_bool(ai, "logged_in", false);
-    if (!logged_in) return usage_model_make_available_false();
+    if (!usage_json_truthy(json_obj_get(ai, "logged_in")))
+        return usage_model_make_available_false();
+    /* A complete usage window replaces the credit bars (see usage_window_active). */
+    if (usage_window_active(json_obj_get(ai, "usage_window")))
+        return usage_model_make_available_false();
 
     /* paid_service_access_info */
     json_t *access = json_obj_get(ai, "paid_service_access_info");

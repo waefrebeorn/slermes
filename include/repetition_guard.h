@@ -33,6 +33,18 @@ extern "C" {
  * Returns 0 for NULL / short inputs (fail-open). */
 int repetition_guard_is_repetition_dominated(const char *text);
 
+/* PoP: is_runaway_repetition @ agent/repetition_guard.py:is_runaway_repetition
+ * Stricter: dominated AND (fewer than 5 non-empty lines, or at most half of
+ * them distinct). */
+int repetition_guard_is_runaway_repetition(const char *text);
+
+/* The individual detectors, exposed so the differential harness can grade each
+ * one instead of only the OR of all three (they were static, so the oracle's
+ * line/window/periodic/runaway families had nothing to call). */
+int repetition_guard_line_repetition_dominated(const char *text, size_t n);
+int repetition_guard_window_count_dominated(const char *text, size_t n);
+int repetition_guard_periodic_run_dominated(const char *text, size_t n);
+
 #ifdef __cplusplus
 }
 #endif

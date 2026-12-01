@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /* Declarable capability ids this build mints (VALID_CAPABILITY_IDS). */
-#define W26_PLUGINSCMD_1F9092_CAPABILITY_COUNT 9
+#define W26_PLUGINSCMD_1F9092_CAPABILITY_COUNT 10
 
 /* req: {"manifest": {...}|null, "plugin_name": <str>} -> [capability id, ...]
  * The manifest's "capabilities:" value normalized: strings only, stripped,

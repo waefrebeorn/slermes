@@ -203,6 +203,8 @@ json_t *w17_sessionbus_30eb49_service_tier_config(json_t *conn, const char *sid,
     json_set(ev2, "session_id", json_string(sid));
     json_t *payload = json_object();
     json_set(payload, "service_tier", json_string(tier));
+    /* publish_local_session_info(..., {'service_tier': tier or '', 'fast': service_tier_fast(...)}) */
+    json_set(payload, "fast", json_bool(json_get_bool(io, "service_tier_fast", false)));
     json_set(ev2, "payload", payload);
     json_set(ev2, "event_type", json_string("session.info"));
     sbus_record(state, "publish_calls", ev2);
@@ -262,6 +264,67 @@ json_t *w17_sessionbus_30eb49_adopts_owner_agent(json_t *authority, const char *
     return json_bool(sbus_null(mp));
 }
 
+/* PoP: person_input_joined @ gateway/session_busy_controls.py:person_input_joined
+ * An accepted `session.steer`/`session.redirect` joined the running turn: its
+ * event no longer answers only a Hermes producer, so `turn_origin()` reads
+ * `None` for the rest of it. The turn is reached through the runner's
+ * `_peek_session_state` seam at `session_detached.running_key`. */
+static char *sbus_running_key(json_t *io, const char *route, const char *sid) {
+    /* gateway/session_detached.py: running_key -> detached_key(route, sid) while a
+     * turn that started there still runs, else the route itself. */
+    char ns[512];
+    char det[640];
+    char *key;
+    const char *rt = route ? route : "None";
+    const char *colon = strchr(rt, ':');
+    json_t *agents = json_obj_get(io, "running_agents");
+
+    if (colon && (size_t)(colon - rt) == 5 && strncmp(rt, "agent", 5) == 0) {
+        const char *second = colon + 1;
+        const char *next = strchr(second, ':');
+        size_t n = next ? (size_t)(next - second) : strlen(second);
+        size_t head = (size_t)(colon - rt) + 1;
+        if (n >= sizeof(ns) - head - 1) n = sizeof(ns) - head - 2;
+        memcpy(ns, rt, head + n);
+        ns[head + n] = '\0';
+    } else {
+        snprintf(ns, sizeof(ns), "agent:main");
+    }
+    snprintf(det, sizeof(det), "%s:detached:%s", ns, sid ? sid : "");
+    if (agents && agents->type == JSON_ARRAY) {
+        for (size_t i = 0; i < agents->c.count; i++) {
+            const char *m = sbus_str(agents->c.items[i]);
+            if (m && strcmp(m, det) == 0) return _strdup(det);
+        }
+    }
+    key = _strdup(rt);
+    return key;
+}
+
+static void sbus_person_input_joined(json_t *conn, const char *sid, json_t *io, json_t *state) {
+    json_t *live_row, *route_v;
+    char *key;
+
+    if (!json_get_bool(io, "peek", false)) return;   /* no `_peek_session_state` seam */
+    live_row = sbus_live(conn, sid);
+    route_v = json_obj_get(live_row, "route");
+    key = sbus_running_key(io, sbus_str(route_v), sid);
+    if (!key) return;
+    {
+        json_t *ev = json_object();
+        json_set(ev, "key", json_string(key));
+        sbus_record(state, "peek_calls", ev);
+    }
+    /* `state.turn.running_event()` is None unless the peeked state carries a
+     * running turn; `clear_turn_origin()` only runs on that event. */
+    if (json_get_bool(io, "peek_state", false) && json_get_bool(io, "running_event", false)) {
+        json_t *ev = json_object();
+        json_set(ev, "key", json_string(key));
+        sbus_record(state, "clear_turn_origin_calls", ev);
+    }
+    free(key);
+}
+
 /* PoP: correct */
 json_t *w17_sessionbus_30eb49_correct(json_t *conn, const char *sid, json_t *params,
         const char *verb, json_t *io, json_t *state) {
@@ -313,6 +376,7 @@ json_t *w17_sessionbus_30eb49_correct(json_t *conn, const char *sid, json_t *par
     bool has_agent = json_is_true(json_obj_get(sa, "agent"));
     if (latched) {
         json_t *o = json_object();
+        sbus_person_input_joined(conn, sid, io, state);
         json_set(o, "status", json_string("queued"));
         json_set(o, "text", sbus_copy(text));
         json_set(o, "execution_generation", sbus_copy(gen));
@@ -332,6 +396,7 @@ json_t *w17_sessionbus_30eb49_correct(json_t *conn, const char *sid, json_t *par
     json_set(ev3, "text", sbus_copy(text));
     sbus_record(state, "agent_method_calls", ev3);
     bool accepted = json_get_bool(io, "agent_accept", false);
+    if (accepted) sbus_person_input_joined(conn, sid, io, state);
     const char *status = accepted ? (strcmp(verb, "steer") == 0 ? "queued" : "redirected") : "rejected";
     json_t *o = json_object();
     json_set(o, "status", json_string(status));

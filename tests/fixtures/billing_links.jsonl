@@ -1,0 +1,30 @@
+{"op":"is_nous","case":"is_nous_slug","in":{"provider":"nous","base_url":""},"out":true}
+{"op":"is_nous","case":"is_nous_slug_ws_case","in":{"provider":"  NOUS ","base_url":""},"out":true}
+{"op":"is_nous","case":"is_nous_api_host","in":{"provider":"","base_url":"https://inference-api.nousresearch.com/v1"},"out":true}
+{"op":"is_nous","case":"is_nous_bare_host","in":{"provider":"","base_url":"inference-api.nousresearch.com"},"out":false}
+{"op":"is_nous","case":"is_nous_bare_vs_api_host","in":{"provider":"","base_url":"https://inference.nousresearch.com/v1"},"out":false}
+{"op":"is_nous","case":"is_nous_prefix_evil","in":{"provider":"","base_url":"https://notinference-api.nousresearch.com/v1"},"out":false}
+{"op":"is_nous","case":"is_nous_suffix_evil","in":{"provider":"","base_url":"https://inference-api.nousresearch.com.evil.com/v1"},"out":false}
+{"op":"is_nous","case":"is_nous_other_provider","in":{"provider":"openai","base_url":""},"out":false}
+{"op":"is_nous","case":"is_nous_portal_slug","in":{"provider":"nous-portal","base_url":""},"out":false}
+{"op":"is_nous","case":"is_nous_empty_all","in":{"provider":"","base_url":""},"out":false}
+{"op":"build","case":"build_nous_slug","in":{"provider":"nous","base_url":"","model":"gpt-4o"},"out":{"provider":"nous","provider_label":"Nous Portal","model":"gpt-4o","billing_url":"https://portal.nousresearch.com/billing","is_nous":true,"message":""}}
+{"op":"build","case":"build_nous_by_host","in":{"provider":"","base_url":"https://inference-api.nousresearch.com/v1","model":"hermes-4"},"out":{"provider":"nous","provider_label":"Nous Portal","model":"hermes-4","billing_url":"https://portal.nousresearch.com/billing","is_nous":true,"message":""}}
+{"op":"build","case":"build_openai_slug_ws","in":{"provider":"OpenAI ","base_url":"","model":"gpt-4o","message":"Add credits."},"out":{"provider":"openai","provider_label":"OpenAI","model":"gpt-4o","billing_url":"https://platform.openai.com/settings/organization/billing","is_nous":false,"message":"Add credits."}}
+{"op":"build","case":"build_openai_by_host","in":{"provider":"openai","base_url":"https://api.openai.com/v1","model":"gpt-4o"},"out":{"provider":"openai","provider_label":"OpenAI","model":"gpt-4o","billing_url":"https://platform.openai.com/settings/organization/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_anthropic_by_host","in":{"provider":"custom","base_url":"https://api.anthropic.com/v1","model":"claude-sonnet-4"},"out":{"provider":"custom","provider_label":"Anthropic","model":"claude-sonnet-4","billing_url":"https://console.anthropic.com/settings/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_together_by_host","in":{"provider":"custom","base_url":"https://api.together.xyz/v1","model":"llama-3"},"out":{"provider":"custom","provider_label":"Together AI","model":"llama-3","billing_url":"https://api.together.ai/settings/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_gemini_slug","in":{"provider":"gemini","base_url":"","model":"gemini-2.0-pro"},"out":{"provider":"gemini","provider_label":"Google AI","model":"gemini-2.0-pro","billing_url":"https://aistudio.google.com/app/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_xai_oauth_slug","in":{"provider":"xai-oauth","base_url":"","model":"grok-4"},"out":{"provider":"xai-oauth","provider_label":"xAI","model":"grok-4","billing_url":"https://console.x.ai/team/default/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_unknown_empty","in":{"provider":"","base_url":"","model":"m"},"out":{"provider":"","provider_label":"your provider","model":"m","billing_url":null,"is_nous":false,"message":""}}
+{"op":"build","case":"build_unknown_underscore","in":{"provider":"together_ai","base_url":"","model":"m"},"out":{"provider":"together_ai","provider_label":"Together Ai","model":"m","billing_url":null,"is_nous":false,"message":""}}
+{"op":"build","case":"build_unknown_digit_word","in":{"provider":"gpt-4o","base_url":"","model":"m"},"out":{"provider":"gpt-4o","provider_label":"Gpt 4O","model":"m","billing_url":null,"is_nous":false,"message":""}}
+{"op":"build","case":"build_unknown_interior_space","in":{"provider":"open ai","base_url":"","model":"m"},"out":{"provider":"open ai","provider_label":"Open Ai","model":"m","billing_url":null,"is_nous":false,"message":""}}
+{"op":"build","case":"build_moonshot","in":{"provider":"moonshot","base_url":"","model":"kimi-k2"},"out":{"provider":"moonshot","provider_label":"Moonshot AI","model":"kimi-k2","billing_url":"https://platform.moonshot.ai/console/pay","is_nous":false,"message":""}}
+{"op":"build","case":"build_model_whitespace","in":{"provider":"deepseek","base_url":"","model":"  deepseek-chat  ","message":"a\tb"},"out":{"provider":"deepseek","provider_label":"DeepSeek","model":"deepseek-chat","billing_url":"https://platform.deepseek.com/top_up","is_nous":false,"message":"a\tb"}}
+{"op":"build","case":"build_message_quote","in":{"provider":"groq","base_url":"","model":"llama-3.3-70b","message":"say \"top up\""},"out":{"provider":"groq","provider_label":"Groq","model":"llama-3.3-70b","billing_url":"https://console.groq.com/settings/billing","is_nous":false,"message":"say \"top up\""}}
+{"op": "is_nous", "case": "is_nous_wrapped_whitespace", "in": {"provider": "", "base_url": "  https://inference-api.nousresearch.com/v1  "}}
+{"op": "is_nous", "case": "is_nous_port_suffix_port", "in": {"provider": "", "base_url": "inference-api.nousresearch.com:443/v1"}}
+{"op": "build", "case": "build_bare_host_openai", "in": {"provider": "custom", "base_url": "api.openai.com/v1", "model": "gpt-4o"}}
+{"op": "build", "case": "build_bare_host_port_groq", "in": {"provider": "custom", "base_url": "api.groq.com:443/v1", "model": "llama-3.3-70b"}}
+{"op": "build", "case": "build_wrapped_url_anthropic", "in": {"provider": "Mystery", "base_url": " https://api.anthropic.com/v1 ", "model": " claude-sonnet-4 "}}

@@ -37,11 +37,18 @@ static char *read_all(const char *path)
 
 static json_t *emit_title_case(const json_t *c)
 {
-    const char *value = json_get_str(c, "value", "");
-    const char *out = account_usage_title_case_slug(value);
+    /* The value is echoed with the answer, and JSON null means Python None: the
+     * C helper signals None with a NULL pointer, which must not be flattened to
+     * "" or a None-returning case would look like an empty-string case. */
+    json_t *vj = json_obj_get(c, "value");
+    const char *out = account_usage_title_case_slug(
+        (vj && vj->type == JSON_STRING) ? vj->str_val : NULL);
+    json_t *in = json_new_object();
+    json_set(in, "value", vj ? json_copy(vj) : json_null());
     json_t *o = json_new_object();
     json_set(o, "fn", json_string("title_case_slug"));
-    json_set(o, "out", json_string(out ? out : ""));
+    json_set(o, "in", in);
+    json_set(o, "out", out ? json_string(out) : json_null());
     return o;
 }
 
@@ -50,8 +57,11 @@ static json_t *emit_fmt_usd(const json_t *c)
     double d = json_get_num(c, "value", 0.0);
     char buf[64];
     account_usage_fmt_usd(d, buf, sizeof(buf));
+    json_t *in = json_new_object();
+    json_set(in, "value", json_number(d));
     json_t *o = json_new_object();
     json_set(o, "fn", json_string("fmt_usd"));
+    json_set(o, "in", in);
     json_set(o, "out", json_string(buf));
     return o;
 }
@@ -60,22 +70,76 @@ static json_t *emit_is_finite(const json_t *c)
 {
     double v = json_get_num(c, "value", 0.0);
     bool fin = account_usage_is_finite_num(v);
+    json_t *in = json_new_object();
+    json_set(in, "value", json_number(v));
     json_t *o = json_new_object();
     json_set(o, "fn", json_string("is_finite_num"));
+    json_set(o, "in", in);
     json_set(o, "out", json_bool(fin));
     return o;
 }
 
+static char *read_stream(FILE *f)
+{
+    size_t cap = 4096, len = 0;
+    char *buf = (char *)malloc(cap);
+    if (!buf) return NULL;
+    size_t rd;
+    while ((rd = fread(buf + len, 1, cap - len - 1, f)) > 0) {
+        len += rd;
+        if (len + 1 >= cap) {
+            cap *= 2;
+            char *tmp = (char *)realloc(buf, cap);
+            if (!tmp) { free(buf); return NULL; }
+            buf = tmp;
+        }
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+/* JSON array (argv[1] shape) or JSONL (stdin shape, what the bake feeds). */
+static json_t *parse_cases(const char *text)
+{
+    json_t *arr = json_array();
+    if (!arr) return NULL;
+    const char *p = text;
+    while (*p && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')) p++;
+    if (*p == '[') {
+        char *err = NULL;
+        json_t *root = json_parse(text, &err);
+        if (err) { fprintf(stderr, "parse error: %s\n", err); free(err); }
+        if (root && root->type == JSON_ARRAY) { json_free(arr); return root; }
+        if (root) json_free(root);
+        json_free(arr);
+        return NULL;
+    }
+    const char *line = p;
+    while (*line) {
+        const char *nl = strchr(line, '\n');
+        size_t len = nl ? (size_t)(nl - line) : strlen(line);
+        if (len) {
+            char *one = strndup(line, len);
+            char *err = NULL;
+            json_t *c = json_parse(one, &err);
+            if (err) free(err);
+            if (c && c->type == JSON_OBJECT) json_append(arr, c);   /* steals */
+            else if (c) json_free(c);
+            free(one);
+        }
+        if (!nl) break;
+        line = nl + 1;
+    }
+    return arr;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc < 2) { fprintf(stderr, "usage: %s <cases.json>\n", argv[0]); return 2; }
-    char *input = read_all(argv[1]);
-    if (!input) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
+    char *input = argc >= 2 ? read_all(argv[1]) : read_stream(stdin);
+    if (!input) { fprintf(stderr, "cannot read %s\n", argc >= 2 ? argv[1] : "stdin"); return 2; }
 
-    char *err = NULL;
-    json_t *root = json_parse(input, &err);
-    if (err) { fprintf(stderr, "parse error: %s\n", err); free(err); free(input); return 2; }
-    if (root->type != JSON_ARRAY) { fprintf(stderr, "fixture must be a JSON array\n"); free(input); return 2; }
+    json_t *root = parse_cases(input);
+    if (!root) { fprintf(stderr, "fixture must be a JSON array or JSONL\n"); free(input); return 2; }
 
     int n = json_array_size(root);
     for (int i = 0; i < n; i++) {

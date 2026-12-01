@@ -493,7 +493,22 @@ def extract():
         from persistence.sqlite.conversation._store.search import SUPERSEDED_ORIGINAL_SQL as _SUPERSEDED_ORIGINAL_SQL
         ns.setdefault('SUPERSEDED_ORIGINAL_SQL', _SUPERSEDED_ORIGINAL_SQL)
     except Exception:
-        pass
+        # The quarry package chain pulls process deps (pydantic/aiosqlite/...), so under an interpreter that does
+        # not have them the import fails and this constant silently went missing -- every message_storage_state
+        # case then raised NameError inside the extracted method and the area read 9/292 red with no port change
+        # (measured 2026-12-01: green under the hermes-agent venv, red under the Hermes-bundled 3.14). The value
+        # is a module-level string literal, so read the SAME literal out of the live source instead of skipping it.
+        try:
+            import ast as _ast
+            _search_py = os.path.join(os.path.dirname(SRC), "_store", "search.py")
+            with open(_search_py, encoding="utf-8") as _fh:
+                for _node in _ast.parse(_fh.read()).body:
+                    if (isinstance(_node, _ast.Assign)
+                            and any(getattr(_t, "id", "") == "SUPERSEDED_ORIGINAL_SQL" for _t in _node.targets)):
+                        ns.setdefault("SUPERSEDED_ORIGINAL_SQL", _ast.literal_eval(_node.value))
+                        break
+        except Exception:
+            pass
     ns["json"] = json
     ns["types"] = types
     ns["contextmanager"] = contextmanager

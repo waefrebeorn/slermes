@@ -1,0 +1,40 @@
+{"op":"norm","in":"plain ascii","out":"plain ascii"}
+{"op":"norm","in":"“quoted”","out":"\"quoted\""}
+{"op":"norm","in":"‘single’","out":"'single'"}
+{"op":"norm","in":"em—dash","out":"em--dash"}
+{"op":"norm","in":"en–dash","out":"en-dash"}
+{"op":"norm","in":"ellipsis…here","out":"ellipsis...here"}
+{"op":"norm","in":"nbsp here","out":"nbsp here"}
+{"op":"norm","in":"minus−sign","out":"minus-sign"}
+{"op":"norm","in":" em space","out":" em space"}
+{"op":"norm","in":" thin nbsp","out":" thin nbsp"}
+{"op":"norm","in":"　ideographic","out":" ideographic"}
+{"op":"norm","in":" figure space","out":" figure space"}
+{"op":"norm","in":" en quad","out":" en quad"}
+{"op":"norm","in":"  hair","out":"  hair"}
+{"op":"norm","in":"mixed — “ok” … done","out":"mixed -- \"ok\" ... done"}
+{"op":"norm","in":"","out":""}
+{"op":"norm","in":"café","out":"café"}
+{"op":"norm","in":"éè","out":"éè"}
+{"op":"norm","in":"——","out":"----"}
+{"op":"norm","in":"………","out":"........."}
+{"op":"lead","in":"","ws":0}
+{"op":"lead","in":"   x","ws":3}
+{"op":"lead","in":"\tx","ws":1}
+{"op":"lead","in":" \t x","ws":3}
+{"op":"lead","in":" x","ws":0}
+{"op":"lead","in":"　x","ws":0}
+{"op":"lead","in":"no indent","ws":0}
+{"op":"lead","in":"\t\t\tdeep","ws":3}
+{"op":"lead","in":"  \t  mixed","ws":5}
+{"op":"first","in":"single line","out":"single line"}
+{"op":"first","in":"\n\n  hi there\nnext","out":"  hi there"}
+{"op":"first","in":"   \n\t\ncode","out":"code"}
+{"op":"first","in":"\r\n\r\nx","out":"x"}
+{"op":"first","in":"\n\r\n  win","out":"  win"}
+{"op":"first","in":"  \t  \nreal","out":"real"}
+{"op":"first","in":" \nnbsp line","out":"nbsp line"}
+{"op":"first","in":"","out":""}
+{"op":"first","in":"only blanks   ","out":"only blanks   "}
+{"op":"first","in":"\t\r\nmixed break","out":"mixed break"}
+{"op":"first","in":"\n\n\n","out":""}

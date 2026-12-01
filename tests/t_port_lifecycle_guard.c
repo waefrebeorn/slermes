@@ -32,7 +32,12 @@ int main(void) {
     };
     for (int i = 0; cases[i]; i++) {
         int r = cron_lifecycle_contains_gateway_lifecycle_command(cases[i]) ? 1 : 0;
-        printf("{\"text\":%s,\"out\":%d}\n", jstr(cases[i]), r);
+        /* `case` is the fixture pipeline's handle on a self-driving record
+         * (fixture_from_selfdrive_harness.py keeps only lines that carry one);
+         * the measured answer stays `out`, recomputed by the oracle. */
+        printf("{\"fn\":\"contains_gateway_lifecycle_command\",\"case\":%d,"
+               "\"in\":{\"text\":%s},\"out\":%d}\n",
+               i, jstr(cases[i]), r);
     }
     return 0;
 }

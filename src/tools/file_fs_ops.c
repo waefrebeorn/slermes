@@ -127,10 +127,19 @@ char *file_fs_ops_patch_replace(const char *content, const char *old_text,
     return result;
 }
 
+/* PoP: os.path.splitext — the extension is the last dot of the BASENAME, and a
+ * leading dot is not an extension (".bashrc" has none). The old strrchr(path,'.')
+ * version reported "/dir.d/file" extensions and called a dotfile ".png" an image,
+ * and a dot in a DIRECTORY component was treated as the split point. */
 static const char *ext_of(const char *path)
 {
-    const char *dot = strrchr(path, '.');
-    return dot ? dot : "";
+    const char *base = path;
+    for (const char *p = path; *p; p++)
+        if (*p == '/' || *p == '\\') base = p + 1;
+    const char *dot = strrchr(base, '.');
+    if (!dot || dot == base)
+        return "";
+    return dot;
 }
 
 static bool in_set(const char *ext, const char **set)
@@ -143,10 +152,29 @@ static bool in_set(const char *ext, const char **set)
 /* PoP: file_fs_ops_is_likely_binary @ tools/file_operations.py:_is_likely_binary */
 /* ext in BINARY_EXTENSIONS -> true; else >30% non-printable in first 1000
  * bytes -> true; else false. Mirrors the .py content-sample branch. */
+/* Python: _has_extension_in strips a SQLite sidecar marker off the suffix before
+ * the set lookup, so "x.db-wal" / "x.sqlite3-shm" / "x.db-journal" count as their
+ * database extension. Without this every WAL sidecar was treated as text. */
+static bool ext_is_binary(const char *ext)
+{
+    if (in_set(ext, BINARY_EXT)) return true;
+    static const char *const marks[] = { "-wal", "-shm", "-journal", NULL };
+    size_t n = strlen(ext);
+    for (int i = 0; marks[i]; i++) {
+        size_t ml = strlen(marks[i]);
+        if (n <= ml || strcasecmp(ext + n - ml, marks[i]) != 0) continue;
+        size_t bl = n - ml;
+        if (bl == 3 && strncasecmp(ext, ".db", 3) == 0) return true;
+        if (bl == 7 && strncasecmp(ext, ".sqlite", 7) == 0) return true;
+        if (bl == 8 && strncasecmp(ext, ".sqlite3", 8) == 0) return true;
+    }
+    return false;
+}
+
 bool file_fs_ops_is_likely_binary(const char *path)
 {
     if (!path) return false;
-    if (in_set(ext_of(path), BINARY_EXT)) return true;
+    if (ext_is_binary(ext_of(path))) return true;
 
     FILE *f = fopen(path, "rb");
     if (!f) return false;

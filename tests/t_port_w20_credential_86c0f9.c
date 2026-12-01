@@ -37,11 +37,13 @@ int main(void) {
         } else if (!strcmp(func, "is_model_scoped_failure")) {
             out = json_bool(w20_credential_86c0f9_is_model_scoped_failure(
                 json_get_str(in, "provider", ""), json_obj_get(in, "status_code"),
-                json_obj_get(in, "model"), json_obj_get(in, "failure_reason")) ? 1 : 0);
+                json_obj_get(in, "model"), json_obj_get(in, "failure_reason"),
+                json_obj_get(in, "error_context")) ? 1 : 0);
         } else if (!strcmp(func, "token_is_blocked")) {
             out = json_bool(w20_credential_86c0f9_token_is_blocked(
                 json_obj_get(in, "entries"), json_get_str(in, "token", ""),
-                json_obj_get(in, "model"), json_get_num(in, "now", 0.0)) ? 1 : 0);
+                json_obj_get(in, "model"), json_get_num(in, "now", 0.0),
+                json_get_bool(in, "sole_credential", 0)) ? 1 : 0);
         } else if (!strcmp(func, "cool_down_model")) {
             out = w20_credential_86c0f9_cool_down_model(
                 json_obj_get(in, "entries"), (int)json_get_num(in, "entry_index", 0.0),

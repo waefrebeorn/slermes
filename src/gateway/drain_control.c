@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 #include "hermes_gateway_core.h"
+#include "hermes_json.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,17 +125,25 @@ static bool marker_epoch_is_stale(const char *body, const char *current_epoch)
     return stale;
 }
 
-/* Returns malloc'd JSON body (possibly "{}") or NULL if absent. Caller frees. */
+/* Returns malloc'd JSON body (possibly "{}") or NULL if absent. Caller frees.
+ *
+ * The body must be a JSON *object*. Python returns `{}` for anything it cannot
+ * `json.loads` (and for any parsed non-dict): "a malformed file reads as {}
+ * -- still drain-active (fail-safe toward quiescing)". The old test here was
+ * `raw[0] == '{'`, so the malformed marker `{not json` was handed back verbatim
+ * as if it were a payload -- a consumer parsing it would raise instead of
+ * quiescing. */
 char *gateway_drain_control_read_drain_request(const char *home)
 {
     char path[1024]; drain_request_path(path, sizeof(path), home);
     char *raw = read_file_text(path);
     if (!raw) return NULL;
-    /* try parse as JSON object; on failure return "{}" */
-    if (strstr(raw, "{") != NULL) {
-        /* minimal: ensure it's an object; return as-is if starts with '{' */
-        if (raw[0] == '{') return raw;
+    json_t *doc = json_parse(raw, NULL);
+    if (doc && doc->type == JSON_OBJECT) {
+        json_free(doc);
+        return raw;
     }
+    if (doc) json_free(doc);
     free(raw);
     return strdup("{}");
 }

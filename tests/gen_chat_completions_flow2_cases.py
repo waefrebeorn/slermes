@@ -302,6 +302,10 @@ def profile_io(**over):
         "_apply_max_tokens": None,
         "build_api_kwargs_extras": [{}, {}],
         "build_extra_body": {},
+        # chat_completions.py:625 calls this BARE (commit 231617ea5a moved the helper to
+        # agent/gemini_urls.py and dropped the try/except that guarded the old in-body import),
+        # so every case whose extra_body is non-empty must script an answer.
+        "is_native_gemini_base_url": False,
         "_finish_kwargs": {"model": "gemini-3-flash", "messages": UM, "prompt_cache_key": "pck"},
     }
     io.update(over)
@@ -345,6 +349,17 @@ case("_build_kwargs_from_profile", profile=dict(PROF), model="gemini-3-flash", s
      params=dict(PPARAMS), io={"prepare_messages": raise_spec("SystemExit", "s")})
 case("_build_kwargs_from_profile", profile=dict(PROF, fixed_temperature="__OMIT_TEMPERATURE__"),
      model="gemini-3-flash", sanitized=UM, tools=None, params=dict(PPARAMS), io=profile_io())
+# Native Gemini keeps nothing out of {reasoning}: the filter leaves {} and extra_body is not sent at all.
+case("_build_kwargs_from_profile", profile=dict(PROF), model="gemini-3-flash", sanitized=UM, tools=None,
+     params=dict(PPARAMS, base_url="https://generativelanguage.googleapis.com"),
+     io=profile_io(build_extra_body={"reasoning": {"enabled": True}},
+                   is_native_gemini_base_url=True))
+# The seam itself raises (fail-closed) and the transport calls it BARE, so the RuntimeError escapes
+# instead of being folded to native_gemini=False: the trace stops at the seam.
+NATIVE_MISSING = profile_io(build_extra_body={"reasoning": {"enabled": True}})
+del NATIVE_MISSING["is_native_gemini_base_url"]
+case("_build_kwargs_from_profile", profile=dict(PROF), model="gemini-3-flash", sanitized=UM, tools=None,
+     params=dict(PPARAMS), io=NATIVE_MISSING)
 
 # ── normalize_response ──────────────────────────────────────────────────────
 def norm_io(**over):

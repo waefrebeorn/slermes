@@ -1772,7 +1772,7 @@ static json_t *kdd2_account_crashes(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ _is_handoff_event ════════════════ */
 
-/* PoP: kdd2_is_handoff_event @ hermes_cli/kanban_db_dispatch.py:_is_handoff_event */
+/* PoP: kdd2_is_handoff_event @ hermes_cli/kanban_db_respawn_guard.py:_is_handoff_event */
 static json_t *kdd2_is_handoff_event(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "kind", "payload" };
     json_t *miss = kdd2_missing_args(args, "_is_handoff_event", req, 2);

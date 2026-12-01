@@ -1,0 +1,47 @@
+{"family":"is_terminal","case":"is_term_0","ret":1}
+{"family":"is_terminal","case":"is_term_1","ret":1}
+{"family":"is_terminal","case":"is_term_2","ret":1}
+{"family":"is_terminal","case":"is_term_3","ret":0}
+{"family":"is_terminal","case":"is_term_4","ret":0}
+{"family":"is_terminal","case":"is_term_5","ret":0}
+{"family":"is_terminal","case":"is_term_6","ret":1}
+{"family":"is_terminal","case":"is_term_7","ret":0}
+{"family":"is_terminal","case":"is_term_8","ret":0}
+{"family":"is_terminal","case":"is_term_9","ret":0}
+{"family":"is_terminal","case":"is_term_10","ret":0}
+{"family":"normalize","case":"norm_0","out":"agent.compression_timeout"}
+{"family":"normalize","case":"norm_1","out":"agent.compression_cooldown"}
+{"family":"normalize","case":"norm_2","out":"agent.compression_turnhold"}
+{"family":"normalize","case":"norm_3","out":"agent.compression"}
+{"family":"normalize","case":"norm_4","out":"unknown"}
+{"family":"normalize","case":"norm_5","out":"unknown"}
+{"family":"normalize","case":"norm_6","out":"agent.compression_cooldown"}
+{"family":"normalize","case":"norm_7","out":"unknown"}
+{"family":"normalize","case":"norm_8","out":"unknown"}
+{"family":"normalize","case":"norm_9","out":"unknown"}
+{"family":"normalize","case":"norm_10","out":"unknown"}
+{"family":"bound","case":"b_0","desc":null,"out":""}
+{"family":"bound","case":"b_1","desc":"","out":""}
+{"family":"bound","case":"b_2","desc":"   ","out":""}
+{"family":"bound","case":"b_3","desc":"hello world","out":"hello world"}
+{"family":"bound","case":"b_4","desc":"a very long activity description that comfortably exceeds the one hundred and twenty character budget that the module reserves for the persistent session viewer column so it must be clamped and ellipsized exactly","out":"a very long activity description that comfortably exceeds the one hundred and twenty character budget that the module r…"}
+{"family":"iter","case":"it_0","out":"iteration 3/15"}
+{"family":"iter","case":"it_1","out":"iteration 0/15"}
+{"family":"iter","case":"it_2","out":"iteration 3"}
+{"family":"iter","case":"it_3","out":"iteration 3"}
+{"family":"iter","case":"it_4","out":"iteration 3"}
+{"family":"iter","case":"it_5","out":"iteration 3"}
+{"family":"iter","case":"it_6","out":"iteration 3/15"}
+{"family":"iter","case":"it_7","out":"iteration 3"}
+{"family":"iter","case":"it_8","out":"iteration -1/5"}
+{"family":"iter","case":"it_9","out":"iteration 12/0"}
+{"family":"snapshot","case":"sn_0","out":{"last_activity_at":null,"last_activity_ts":null,"last_activity_description":"hello","description":"hello","last_activity_desc":"hello","last_activity_provenance":"agent.compression","provenance":"agent.compression","seconds_since_activity":null}}
+{"family":"snapshot","case":"sn_1","out":{"last_activity_at":50,"last_activity_ts":50,"last_activity_description":"work","description":"work","last_activity_desc":"work","last_activity_provenance":"agent.compression_timeout","provenance":"agent.compression_timeout","seconds_since_activity":50.299999999999997}}
+{"family":"snapshot","case":"sn_2","out":{"last_activity_at":null,"last_activity_ts":null,"last_activity_description":"","description":"","last_activity_desc":"","last_activity_provenance":"unknown","provenance":"unknown","seconds_since_activity":null}}
+{"family":"snapshot","case":"sn_3","out":{"last_activity_at":12.5,"last_activity_ts":12.5,"last_activity_description":"padded","description":"padded","last_activity_desc":"padded","last_activity_provenance":"unknown","provenance":"unknown","seconds_since_activity":9.6999999999999993,"note":"hi","n":7,"ok":true}}
+{"family":"snapshot","case":"sn_4","out":{"last_activity_at":9.0999999999999996,"last_activity_ts":9.0999999999999996,"last_activity_description":"","description":"","last_activity_desc":"","last_activity_provenance":"unknown","provenance":"unknown","seconds_since_activity":9.9000000000000004}}
+{"family":"measure","case":"ms_0","ret":46}
+{"family":"measure","case":"ms_1","ret":26}
+{"family":"measure","case":"ms_2","ret":0}
+{"family":"measure","case":"ms_3","ret":50}
+{"family":"measure","case":"ms_4","ret":0}
