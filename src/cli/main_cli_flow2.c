@@ -768,46 +768,37 @@ suppress:
 /* PoP: mc2_resolve_workspace_key @ hermes_cli/main.py:_resolve_workspace_key */
 static json_t *mc2_resolve_workspace_key(mc2_ctx *ctx, json_t *in) {
     (void)in;
-    /* try: subprocess.run(...) */
+    /* main.py:1121-1129:
+     *     from hermes_cli._subprocess_compat import bounded_git_probe
+     *     top = bounded_git_probe(["git", "rev-parse", "--show-toplevel"], timeout=5, env=os.environ)
+     *     if top: return os.path.abspath(top)
+     *     try: return os.getcwd()
+     *     except Exception: return None
+     * The port still shelled out itself through `subprocess.run` with its own strip/returncode handling -- a whole
+     * seam that the reference no longer has (bounded_git_probe owns the timeout, the decoding and the "no repo" case).
+     */
     json_t *a = json_object();
     json_t *argv = json_array();
     json_append(argv, json_string("git"));
     json_append(argv, json_string("rev-parse"));
     json_append(argv, json_string("--show-toplevel"));
     json_set(a, "argv", argv);
-    mc2_arg_bool(a, "capture_output", true);
-    mc2_arg_bool(a, "text", true);
-    mc2_arg_str(a, "encoding", "utf-8");
-    mc2_arg_str(a, "errors", "replace");
     json_set(a, "timeout", json_number(5));
-    mc2_arg_bool(a, "check", false);
-    json_t *result = mc2_call(ctx, "subprocess.run", a);
-    if (mc2_exc_pending(ctx)) goto fallback;
-    json_t *rc = mc2_ns_get(ctx, result, "returncode");
-    if (mc2_exc_pending(ctx)) { json_free(result); goto fallback; }
-    json_t *so = mc2_ns_get(ctx, result, "stdout");
-    if (mc2_exc_pending(ctx)) { json_free(result); goto fallback; }
-    bool rc_zero = mc2_is_num(rc) && rc->num_val == 0.0;
-    char *stripped = NULL;
-    if (rc_zero) {
-        stripped = mc2_strip_node(ctx, so);
-        if (!stripped) { json_free(result); goto fallback; }
-    }
-    if (rc_zero && stripped && stripped[0]) {
-        json_t *aa = json_object(); mc2_arg_str(aa, "path", stripped);
+    /* `env=os.environ` is a live mapping, not data: it is named, not copied (the seam is the boundary). */
+    mc2_arg_str(a, "env", "os.environ");
+    json_t *top = mc2_call(ctx, "bounded_git_probe", a);
+    if (mc2_exc_pending(ctx)) { json_free(top); return NULL; }
+    if (mc2_truthy(top)) {
+        const json_t *tv = top;
+        char *top_s = mc2_is_str(tv) ? strdup(tv->str_val) : NULL;
+        json_t *aa = json_object(); mc2_arg_str(aa, "path", top_s ? top_s : "");
         json_t *abs = mc2_call(ctx, "os.path.abspath", aa);
-        free(stripped); json_free(result);
-        if (mc2_exc_pending(ctx)) { json_free(abs); goto fallback; }
+        free(top_s);
+        json_free(top);
+        if (mc2_exc_pending(ctx)) { json_free(abs); return NULL; }
         return abs ? abs : json_null();
     }
-    free(stripped);
-    json_free(result);
-fallback:
-    if (mc2_exc_pending(ctx)) {
-        if (mc2_exc_is_exception(ctx)) mc2_exc_clear(ctx);
-        else return NULL;
-    }
-    /* try: return os.getcwd() */
+    json_free(top);
     json_t *cwd = mc2_call(ctx, "os.getcwd", json_object());
     if (mc2_exc_pending(ctx)) {
         if (mc2_exc_is_exception(ctx)) { mc2_exc_clear(ctx); json_free(cwd); return json_null(); }
@@ -1035,48 +1026,28 @@ done:
 /* PoP: mc2_warn_retired_xai_models @ hermes_cli/main.py:_warn_retired_xai_models */
 static json_t *mc2_warn_retired_xai_models(mc2_ctx *ctx, json_t *in) {
     (void)in;
-    const char *guide = json_get_str(ctx->env, "MIGRATION_GUIDE_URL", "");
-    const char *date = json_get_str(ctx->env, "RETIREMENT_DATE", "");
+    /* main.py:1368-1376:
+     *     try:
+     *         from hermes_cli.config import load_config
+     *         from hermes_cli.model_retirement import warn_retired_models_at_startup
+     *         warn_retired_models_at_startup(load_config())
+     *     except Exception:
+     *         pass
+     * The retirement text (xAI, retired Codex primary) moved into hermes_cli.model_retirement: main.py only loads the
+     * config and hands it over. The port still carried the whole rendering path -- find_retired_xai_refs,
+     * format_issue and four sys.stderr.write calls -- none of which the reference performs any more, so the reference
+     * traced nothing and six cases looked like C-only events.
+     */
     json_t *cfg = mc2_call(ctx, "load_config", json_object());
-    if (mc2_exc_pending(ctx)) goto suppress;
-    json_t *a = json_object(); mc2_arg(a, "config", cfg);
-    json_t *refs = mc2_call(ctx, "find_retired_xai_refs", a);
+    if (mc2_exc_pending(ctx)) { json_free(cfg); goto suppress; }
+    /* NB: mc2_call takes ownership of the args object (the trace node holds it) -- freeing it here is a use-after-free
+     * that surfaces as an access violation while the case is being serialised, not at the call. */
+    json_t *a = json_object();
+    mc2_arg(a, "config", cfg);
+    json_t *done = mc2_call(ctx, "warn_retired_models_at_startup", a);
     json_free(cfg);
-    if (mc2_exc_pending(ctx)) { json_free(refs); goto suppress; }
-    if (mc2_truthy(refs)) {
-        size_t nrefs = mc2_is_arr(refs) ? refs->c.count : 0;
-        char hdr[256];
-        snprintf(hdr, sizeof hdr,
-                 "\033[33m\xE2\x9A\xA0 xAI retires %zu model(s) in your config on %s:\033[0m\n",
-                 nrefs, date);
-        json_t *ht = json_object(); mc2_arg_str(ht, "text", hdr);
-        json_t *w = mc2_call(ctx, "sys.stderr.write", ht);
-        json_free(w);
-        if (mc2_exc_pending(ctx)) { json_free(refs); goto suppress; }
-        for (size_t i = 0; i < nrefs; i++) {
-            json_t *aa = json_object(); mc2_arg(aa, "ref", refs->c.items[i]);
-            json_t *issue = mc2_call(ctx, "format_issue", aa);
-            if (mc2_exc_pending(ctx)) { json_free(issue); json_free(refs); goto suppress; }
-            char *is = mc2_pystr(issue); json_free(issue);
-            size_t n = strlen(is) + 48;
-            char *buf = (char *)malloc(n);
-            snprintf(buf, n, "  \033[33m\xE2\x9A\xA0\033[0m %s\n", is);
-            free(is);
-            json_t *t = json_object(); mc2_arg_str(t, "text", buf);
-            w = mc2_call(ctx, "sys.stderr.write", t);
-            free(buf); json_free(w);
-            if (mc2_exc_pending(ctx)) { json_free(refs); goto suppress; }
-        }
-        char gbuf[512];
-        snprintf(gbuf, sizeof gbuf, "  \033[2mMigration guide: %s\033[0m\n", guide);
-        json_t *t = json_object(); mc2_arg_str(t, "text", gbuf);
-        w = mc2_call(ctx, "sys.stderr.write", t); json_free(w);
-        if (mc2_exc_pending(ctx)) { json_free(refs); goto suppress; }
-        t = json_object(); mc2_arg_str(t, "text", "  \033[2mRun 'hermes doctor' for details.\033[0m\n\n");
-        w = mc2_call(ctx, "sys.stderr.write", t); json_free(w);
-        if (mc2_exc_pending(ctx)) { json_free(refs); goto suppress; }
-    }
-    json_free(refs);
+    json_free(done);
+    if (mc2_exc_pending(ctx)) goto suppress;
     return json_null();
 suppress:
     if (mc2_exc_is_exception(ctx)) mc2_exc_clear(ctx);

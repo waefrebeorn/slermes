@@ -166,17 +166,18 @@ case("_resolve_chat_session_args", args={"resume": "sid"}, use_tui=False,
 case("_resolve_chat_session_args", args={"resume": None})  # fail-closed _apply_in_dir propagates
 
 # ── _warn_retired_xai_models ────────────────────────────────────────────────
+# main.py:1368-1376 delegates to hermes_cli.model_retirement.warn_retired_models_at_startup(load_config()) inside a
+# bare try/except -- the old find_retired_xai_refs/format_issue/sys.stderr.write path no longer exists here.
 XENV = {"MIGRATION_GUIDE_URL": "https://guide", "RETIREMENT_DATE": "2026-12-01"}
-case("_warn_retired_xai_models", env=XENV, io=io(load_config={}, find_retired_xai_refs=[]))
+case("_warn_retired_xai_models", env=XENV, io=io(load_config={}, warn_retired_models_at_startup=None))
 case("_warn_retired_xai_models", env=XENV,
-     io=io(load_config={"x": 1}, find_retired_xai_refs=["grok-1", "grok-2"],
-           format_issue=seq("issue1", "issue2"), **{"sys.stderr.write": seq(None, None, None, None)}))
-case("_warn_retired_xai_models", env=XENV, io=io(load_config=raise_("RuntimeError", "x")))
+     io=io(load_config={"x": 1}, warn_retired_models_at_startup=raise_("RuntimeError", "boom")))
+case("_warn_retired_xai_models", env=XENV, io=io(load_config=raise_("RuntimeError", "x")))  # swallowed
 case("_warn_retired_xai_models", env=XENV,
-     io=io(load_config={}, find_retired_xai_refs=raise_("SystemExit")))
+     io=io(load_config={}, warn_retired_models_at_startup=raise_("SystemExit")))  # BaseException escapes
 case("_warn_retired_xai_models", env=XENV)  # fail-closed load_config swallowed
 case("_warn_retired_xai_models", env=XENV,
-     io=io(load_config={}, find_retired_xai_refs=["a"], format_issue=raise_("ValueError", "x")))
+     io=io(load_config={}, warn_retired_models_at_startup=raise_("ValueError", "x")))
 
 # ── _start_chat_background_prefetch ─────────────────────────────────────────
 SK_SEEDED = {"get_hermes_home": "/home", "path.is_dir": True,

@@ -2288,3 +2288,24 @@ module it models.
 
 Generalises F96/F97: **a stub or an extraction on a path the reference no longer imports is silent in both directions**
 (it neither binds nor fails) and a helper the extraction forgets turns a raise into a value the driver happily reports.
+
+
+## F99 — main_cli_flow2 13 -> 0 of 165: two moved seams, one use-after-free, one silent KeyError
+
+- **`_resolve_workspace_key` (7).** main.py:1121 now calls
+  `bounded_git_probe(["git","rev-parse","--show-toplevel"], timeout=5, env=os.environ)` and then `os.path.abspath(top)`
+  (falling back to `os.getcwd()`), inside `hermes_cli._subprocess_compat`. The port still built its own
+  `subprocess.run` argv dict and did the strip/returncode handling the helper now owns. Same class as F96-F98: a moved
+  module, and the oracle had no stub for `_subprocess_compat` so the real probe would have touched the live git tree.
+- **`_warn_retired_xai_models` (6 -> 0 in two steps).** The whole rendering path (`find_retired_xai_refs`,
+  `format_issue`, four `sys.stderr.write` calls) is gone from main.py:1368-1376 -- it is
+  `warn_retired_models_at_startup(load_config())` inside `try/except Exception: pass`.
+- **A use-after-free that looked like a crash in an unrelated case.** `mc2_call` takes ownership of the args object
+  (the trace node holds it); freeing it after the call leaves a dangling pointer and the harness dies with an access
+  violation **while serialising the case**, not at the call. `rc=3221225477` with zero output on a one-line fixture is
+  the signature.
+- **A silent `KeyError` inside a bare `except Exception`.** The oracle's seam projection indexed `k["config"]` for a
+  call site that passes the value **positionally**; the KeyError was swallowed by the reference's own try/except, so the
+  seam looked like it never fired (PY trace n=1, C n=2). Projection is `a[0]`.
+
+165 cases, 0 mismatches, recorded, MATCH.

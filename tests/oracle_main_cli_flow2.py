@@ -562,6 +562,13 @@ SEAM_ARGS = {
     "open_persistence_reader": lambda a, k: {"home": a[0]},
     "SurfaceLabelReader": lambda a, k: {"store": a[0]},
     "json.loads": lambda a, k: {"text": a[0]},
+    # called POSITIONALLY -- warn_retired_models_at_startup(load_config()) -- so the arg is a[0], not k["config"]
+    # (KeyError there is swallowed by the reference's bare `except Exception`, which is why it looked like the seam
+    # never fired at all).
+    "warn_retired_models_at_startup": lambda a, k: {"config": a[0]},
+    "bounded_git_probe": lambda a, k: {"argv": a[0], "timeout": k["timeout"],
+                                       "env": (k.get("env") if isinstance(k.get("env"), (str, int, float, bool))
+                                               or k.get("env") is None else "os.environ")},
     "subprocess.run": lambda a, k: {"argv": a[0], "capture_output": k["capture_output"], "text": k["text"],
                                     "encoding": k["encoding"], "errors": k["errors"],
                                     "timeout": k["timeout"], "check": k["check"]},
@@ -611,6 +618,12 @@ def install_stubs():
                defer_background_mcp_discovery=SeamFn("defer_background_mcp_discovery"))
     gcs = _mod("hermes_cli.gateway_chat_startup", launch_gateway_chat=SeamFn("launch_gateway_chat"))
     cpu = _mod("hermes_cli.cpu_profile", enable_cpu_profile_from_args=SeamFn("enable_cpu_profile_from_args"))
+    # main.py:1121 `from hermes_cli._subprocess_compat import bounded_git_probe` -- the reference no longer shells out
+    # through subprocess.run here, so without this stub the real probe ran untraced (and touched the live git tree).
+    _mod("hermes_cli._subprocess_compat", bounded_git_probe=SeamFn("bounded_git_probe"))
+    # main.py:1372 `from hermes_cli.model_retirement import warn_retired_models_at_startup` -- the xAI/Codex warning
+    # body lives there now; main.py just hands it the loaded config inside a bare try/except.
+    _mod("hermes_cli.model_retirement", warn_retired_models_at_startup=SeamFn("warn_retired_models_at_startup"))
     parser = _mod("hermes_cli._parser", command_argv=SeamFn("command_argv"),
                   build_top_level_parser=SeamFn("build_top_level_parser"))
     gss = _mod("hermes_cli.gateway_session_store", SurfaceLabelReader=SeamFn("SurfaceLabelReader"))
