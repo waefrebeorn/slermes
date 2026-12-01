@@ -303,7 +303,13 @@ class RecLogger:
 def extract():
     import __future__
     global FEATURE_CLS
-    src = open(SRC, encoding="utf-8").read()
+    # hermes_cli/left_core_migration.py became a PACKAGE: LEFT_CORE and its tables live in the submodules (rows.py),
+    # and __init__ only re-exports. Parse every submodule, in filename order with __init__ LAST so nothing is shadowed
+    # by a re-export, and treat the concatenation as one source (the extraction is name-driven, not line-driven).
+    _pkg_dir = os.path.dirname(SRC)
+    _files = sorted(f for f in os.listdir(_pkg_dir) if f.endswith(".py") and f != "__init__.py")
+    _files.append("__init__.py")
+    src = "\n".join(open(os.path.join(_pkg_dir, f), encoding="utf-8").read() for f in _files)
     mod = types.ModuleType("left_core_migration_extracted")
     sys.modules["left_core_migration_extracted"] = mod
     ns = mod.__dict__
@@ -318,9 +324,14 @@ def extract():
     # the module-level _core_platforms_except filesystem scan (out of domain).
     for nm in ("homeassistant_in_use", "spotify_in_use", "langfuse_in_use",
                "camofox_in_use", "singularity_in_use", "agent_imports_in_use",
-               "copilot_in_use", "yuanbao_in_use"):
+               "copilot_in_use", "yuanbao_in_use",
+               # rows added after the port was written: google-meet, teams-pipeline and the platform rows that
+               # left core at release 55 all ship their own *_in_use probe
+               "google_meet_in_use", "teams_pipeline_in_use", "dingtalk_in_use", "wecom_in_use",
+               "wecom_callback_in_use", "weixin_in_use", "qqbot_in_use", "feishu_in_use"):
         ns[nm] = lambda *a, **k: False
-    for nm in ("_no_notice", "copilot_relogin_notice", "_yuanbao_notice"):
+    for nm in ("_no_notice", "copilot_relogin_notice", "_yuanbao_notice",
+               "_qqbot_notice", "_wecom_notice", "_weixin_notice", "_dingtalk_notice", "_feishu_notice"):
         ns[nm] = lambda *a, **k: ""
     ns["_core_platforms_except"] = lambda platform, *others: ()
     tree = ast.parse(src)
@@ -339,14 +350,42 @@ def extract():
                 continue
         else:
             continue
+        _valnames = {n.id for n in ast.walk(node.value) if isinstance(n, ast.Name)} if getattr(node, "value", None) else set()
+        # Seed any table-row callable this file references but does not define (each new LEFT_CORE row brings its own
+        # *_in_use / *_notice probe). Enumerating them by hand turned every upstream row into a NameError that silently
+        # dropped the whole LEFT_CORE Assign; unknown callables seed as inert probes and are reported.
+        for _n in sorted(_valnames - set(ns) - set(dir(builtins))):
+            ns[_n] = (lambda *a, **k: None)
+            print("WARN seed placeholder for undefined name:", _n)
+        if "_derive_off_platforms" in _valnames:
+            continue   # rows.py:317 re-derives every row's off_platforms AFTER the def exists; applied below
         try:
             exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec", flags=fut), ns)
-        except Exception:
-            pass
+        except Exception as _e:
+            _t = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if node.targets else None)
+            _n = getattr(_t, "id", "")
+            if str(_n).isupper() and _n in ("LEFT_CORE", "_COPILOT_API", "_COPILOT_ACP", "_YUANBAO_NOTICE"):
+                print("WARN seed %s failed: %s: %s" % (_n, type(_e).__name__, _e))
     # Target defs.
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name in WANTED:
             exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec", flags=fut), ns)
+    # rows.py:317 `LEFT_CORE = _derive_off_platforms(LEFT_CORE)`: the derivation needs _core_platforms_except (the
+    # platform registry, out of domain here) so it stays stubbed, but the assignment itself must run or every row keeps
+    # the empty off_platforms its literal was written with.
+    if "LEFT_CORE" in ns:
+        try:
+            # _derive_off_platforms is a FunctionDef this oracle does not WANT, and its placeholder would return None.
+            # Import the live one (it reads the platform registry, which is out of domain here).
+            from hermes_cli.left_core_migration.rows import _derive_off_platforms as _derive_live
+            ns["LEFT_CORE"] = _derive_live(ns["LEFT_CORE"])
+        except Exception as _e:
+            print("WARN oracle: LEFT_CORE re-derive failed:", _e)
+    # Every submodule reads the table as `table.LEFT_CORE` (rows.py:3: "The other modules read it as table.LEFT_CORE"),
+    # an intra-package `from . import rows as table` the concatenated source cannot execute.
+    if "LEFT_CORE" in ns and "table" not in ns:
+        ns["table"] = types.SimpleNamespace(LEFT_CORE=ns["LEFT_CORE"],
+                                            LEFT_CORE_TERMINAL_KEYS=ns.get("LEFT_CORE_TERMINAL_KEYS", {}))
     missing = WANTED - set(ns)
     if missing:
         print("FATAL missing defs: %s" % sorted(missing))

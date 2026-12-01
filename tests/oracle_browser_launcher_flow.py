@@ -345,10 +345,22 @@ def install_module_stubs():
             chromium_executable=stub("chromium_executable"),
             chromium_missing_hint=stub("_chromium_missing_hint"))
     modstub("hermes_platform.resolver", locate_command=stub("locate_command"))
+    # browser/launcher.py:218 does `from browser.session_cloud import is_headed_mode` -- the module MOVED out of
+    # tools/. Stubbing only tools.browser_session_cloud left the live browser.session_cloud in place, so the oracle
+    # recorded the real is_headed_mode's own internal hermes_home_key call instead of the seam the C port has.
     modstub("tools.browser_session_cloud",
             command_timeout=stub("command_timeout"),
             is_headed_mode=stub("is_headed_mode"),
             chromium_args=stub("chromium_args"))
+    modstub("browser.session_cloud",
+            command_timeout=stub("command_timeout"),
+            is_headed_mode=stub("is_headed_mode"),
+            chromium_args=stub("chromium_args"))
+    sys.modules["browser.session_cloud"].is_headed_mode = sys.modules["tools.browser_session_cloud"].is_headed_mode
+    # browser/launcher.py:195,919 do `from browser.launcher_holders import ns_tag`: the holders module MOVED out of
+    # tools/, so stubbing only the old path let the real one run untraced and every default-dir/record-name case
+    # showed a missing ns_tag event.
+    modstub("browser.launcher_holders", ns_tag=stub("ns_tag"), same_namespace=stub("same_namespace"))
     modstub("tools.browser_launcher_holders", ns_tag=stub("ns_tag"))
     modstub("tools.process_registry")
     modstub("hermes_constants", hermes_home_key=stub("hermes_home_key"))

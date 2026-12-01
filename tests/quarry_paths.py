@@ -75,6 +75,9 @@ RENAMES = {
     # agent/tool_progress_relay.py was an intermediate home; the table in hermes_agent/compat/moves.py
     # carries tools/tool_progress_relay.py -> tools/context.py.
     "agent/tool_progress_relay.py": "tools/context.py",
+    # agent/gemini_native_adapter.py -> plugins/model-providers/google/native_adapter.py (the Gemini transport moved
+    # into the provider plugin package; 49 top-level defs followed it, and the old basename exists nowhere).
+    "agent/gemini_native_adapter.py": "plugins/model-providers/google/native_adapter.py",
     # tools/mcp_tool_*.py  ->  tools/mcp/*.py   (module became a package)
     "tools/mcp_tool_common.py": "tools/mcp/common.py",
     "tools/mcp_tool_config.py": "tools/mcp/config.py",

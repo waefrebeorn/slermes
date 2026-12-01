@@ -274,6 +274,13 @@ def _mod(name, **attrs):
             setattr(sys.modules[".".join(parts[:i - 1])], parts[i - 1], m)
     for kk, vv in attrs.items():
         setattr(sys.modules[name], kk, vv)
+    # tools/browser_*.py are GENERATED forwarders ("moved to browser.<name>", see tools/browser_session.py:2), so the
+    # live code imports browser.<name> and never sees a stub registered on the old path. Share the module object.
+    if name.startswith("tools.browser_"):
+        _new = "browser." + name[len("tools.browser_"):]
+        _rel = os.path.join(str(QUARRY), "browser", _new.split(".")[-1] + ".py")
+        if os.path.isfile(_rel):
+            sys.modules[_new] = sys.modules[name]
     return sys.modules[name]
 
 

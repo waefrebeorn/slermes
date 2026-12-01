@@ -52,7 +52,7 @@ _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
 from quarry_paths import quarry_src as _quarry_src
 if not Path(_quarry_src("/tools/browser_launcher.py")).is_file():
     QUARRY = Path.home() / "hermes-agent"
-SRC = str(QUARRY / "tools" / "browser_launcher.py")
+SRC = _quarry_src("/tools/browser_launcher.py")  # tools/ -> browser/ (55866ee0fb); the raw path no longer exists
 NAME = "browser_launcher_flow2"
 
 PORTED = [
@@ -297,6 +297,19 @@ def _mod(name, **attrs):
 
 
 def install_stubs():
+    # browser/launcher.py:919 does `from browser.launcher_holders import ns_tag` -- the holders module moved out of
+    # tools/. With only the old path stubbed, the REAL ns_tag ran untraced, so the oracle's trace was missing the call
+    # the C port makes and every record-name case read as a trace mismatch.
+    _mod("browser.launcher_holders", ns_tag=SeamFn("ns_tag"), same_namespace=SeamFn("same_namespace"),
+         ns_identity=SeamFn("ns_identity"), drop_lease=SeamFn("drop_lease"),
+         other_live_holders=SeamFn("other_live_holders"), held_here=SeamFn("held_here"),
+         successor=SeamFn("successor"), hand_over=SeamFn("hand_over"),
+         records_lock=SeamFn("records_lock"))
+    _mod("browser.session", build_browser_env=SeamFn("build_browser_env"))
+    _mod("browser.session_cloud",
+         command_timeout=SeamFn("command_timeout"),
+         is_headed_mode=SeamFn("is_headed_mode"),
+         chromium_args=SeamFn("chromium_args"))
     _mod("tools.browser_launcher_holders",
          ns_tag=SeamFn("ns_tag"), same_namespace=SeamFn("same_namespace"),
          ns_identity=SeamFn("ns_identity"), drop_lease=SeamFn("drop_lease"),

@@ -2036,3 +2036,27 @@ catch-up module lands.
 
 `matrix_adapter_flow` itself was a real oracle defect: `_is_permanent_matrix_auth_error` and `_MATRIX_PERMANENT_ERRCODES`
 moved to `adapter_sync.py` (`adapter.py:85` re-imports them); the oracle now execs that sibling. 0 mismatches.
+
+
+## F88 — oracles stubbed modules that upstream replaced with FORWARDING SHIMS, so the seams never landed
+
+`tools/browser_session.py`, `tools/browser_session_cloud.py` and `tools/browser_launcher_holders.py` are generated
+forwarders ("`tools.browser_session` moved to `browser.session`", `tools/browser_session.py:2`), so the live code imports
+`browser.session` / `browser.session_cloud` / `browser.launcher_holders` and the stub registered on the old path was dead
+code. Every seam call made through the new path ran for real and went untraced, which is why whole case families read as
+"trace mismatch" with the value identical on both sides.
+
+Measured after stubbing both paths (and seeding `build_browser_env`, `records_lock`, `other_live_holders`, `held_here`,
+`successor`, `hand_over`, `same_namespace` on the new module): `browser_launcher_flow` 24 -> **0** of 134,
+`browser_launcher_flow2` 60 -> **0** of 187, `browser_tools_flow` 140/0. All recorded and swept MATCH.
+
+The same class for a DELETED module: `agent/gemini_native_adapter.py` moved into the provider plugin package
+(`plugins/model-providers/google/native_adapter.py`, 49 defs) -- added to `tests/quarry_paths.RENAMES` and the oracle's
+hardcoded SRC replaced with the resolver. `gemini_transport_flow`: **288 cases, 0 mismatches**, recorded, MATCH.
+
+`left_core_migration_flow` could not run at all (`FATAL missing defs`): `hermes_cli/left_core_migration` is a package,
+so the oracle now concatenates every submodule (filename order, `__init__` last), auto-seeds table-row probes it does not
+define instead of enumerating them (each upstream row adds its own `*_in_use`), skips the `LEFT_CORE =
+_derive_off_platforms(LEFT_CORE)` assignment until the live derivation is importable, and exposes `table.LEFT_CORE`
+because every submodule reads the table that way. It now reports **248 cases, 30 mismatches** instead of a FATAL, and the
+sweep says NEEDS_PYTHON rather than a green it did not earn.

@@ -91,7 +91,7 @@ _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
 from quarry_paths import quarry_src as _quarry_src
 if not Path(_quarry_src("/agent/gemini_native_adapter.py")).is_file():
     QUARRY = Path.home() / "hermes-agent"
-SRC = str(QUARRY / "agent" / "gemini_native_adapter.py")
+SRC = _quarry_src("/agent/gemini_native_adapter.py")   # moved to plugins/model-providers/google/native_adapter.py
 PORT_SRC = str(_REPO / "src" / "agent" / "transports" / "gemini_transport_flow.c")
 
 NAME = "gemini_transport_flow"
