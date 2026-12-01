@@ -506,6 +506,10 @@ mod("gateway.host_attach", ATTACH=ATTACH, REFUSE=REFUSE, REPLACE_HOST=REPLACE_HO
     decide=decide_stub)
 mod("tools.process_registry_notifications",
     format_process_notification=lambda evt: seam("format_process_notification", {"evt": denorm(evt)}))
+# gateway/run.py:2870 now imports it from the agent.completion_notices PACKAGE (rendering submodule); the old stub
+# only covered tools.process_registry_notifications, so every format case died ModuleNotFoundError before running.
+mod("agent.completion_notices.rendering",
+    format_process_notification=lambda evt: seam("format_process_notification", {"evt": denorm(evt)}))
 
 
 def install_case():

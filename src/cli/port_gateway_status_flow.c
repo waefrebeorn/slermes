@@ -324,6 +324,7 @@ static json_t *raise_obj(const char *cls, const char *msg) {
     return o;
 }
 static json_t *raise_typeerror(const char *msg) { return raise_obj("TypeError", msg); }
+static json_t *raise_attributeerror(const char *msg) { return raise_obj("AttributeError", msg); }
 static json_t *raise_attr(const json_t *v, const char *attr) {
     char *m = xsf("'%s' object has no attribute '%s'", py_type_name(v), attr);
     json_t *r = raise_obj("AttributeError", m);
@@ -584,18 +585,23 @@ json_t *gsf_flow_merge_over_on_disk(const char *path, const json_t *payload,
     GSF_PROP(existing);
     json_t *result;
     if (is_obj(existing)) {
+        /* gateway/status.py:167 -- `{**existing, **{key: value for key, value in payload.items() if key !=
+           "desired_state"}}`: the file's desired_state is OPERATOR INTENT set out of process and must not be
+           overwritten by this snapshot.  The port spread the whole payload, so a status write clobbered it. */
         if (!is_obj(payload)) {
-            char *m = xsf("'%s' object is not a mapping", py_type_name(payload));
-            json_t *r = raise_typeerror(m);
+            char *m = xsf("'%s' object has no attribute 'items'", py_type_name(payload));
+            json_t *r = raise_attributeerror(m);
             free(m); json_free(existing);
             return r;
         }
-        /* {**existing, **payload}: existing key order, payload wins on overlap. */
         result = json_copy(existing);
-        for (size_t i = 0; i < payload->c.count; i++)
+        for (size_t i = 0; i < payload->c.count; i++) {
+            if (strcmp(payload->c.keys[i], "desired_state") == 0) continue;
             json_set(result, payload->c.keys[i], json_copy(payload->c.items[i]));
+        }
     } else {
-        result = payload ? json_copy(payload) : NULL;
+        /* `return payload` -- an unreadable/non-dict file leaves the snapshot untouched */
+        result = payload ? json_copy(payload) : json_null();
     }
     json_free(existing);
     return result;

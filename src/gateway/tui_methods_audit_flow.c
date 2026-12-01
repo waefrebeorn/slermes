@@ -1819,10 +1819,12 @@ static json_t *tma_execute_manager_action(tma_ctx_t *ctx, const json_t *args) {
 static json_t *tma_manager_error_message_v(tma_ctx_t *ctx, const char *action,
                                            const json_t *exc) {
     (void)ctx;
+    /* methods_session_control.py:399-403 -- the user-visible prefix is `/goal ...`, not `/subgoal ...`:
+         {"subgoal.add": "/goal add", "subgoal.remove": "/goal remove", "subgoal.clear": "/goal remove all"} */
     const char *prefix = action;
-    if (tma_str_eq(action, "subgoal.add")) prefix = "/subgoal";
-    else if (tma_str_eq(action, "subgoal.remove")) prefix = "/subgoal remove";
-    else if (tma_str_eq(action, "subgoal.clear")) prefix = "/subgoal clear";
+    if (tma_str_eq(action, "subgoal.add")) prefix = "/goal add";
+    else if (tma_str_eq(action, "subgoal.remove")) prefix = "/goal remove";
+    else if (tma_str_eq(action, "subgoal.clear")) prefix = "/goal remove all";
     char *es = tma_is_raise(exc) ? tma_strdup(tma_raise_msg(exc)) : tma_pystr(exc);
     char *out = tma_xfmt("%s: %s", prefix, es ? es : "");
     free(es);
