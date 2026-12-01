@@ -328,6 +328,13 @@ def build_seams():
     st["logger.info"] = rec("logger.info", lambda *a, **k: {})
     st["logger.warning"] = rec("logger.warning", lambda *a, **k: {})
     st["_abort_connect"] = arec("_abort_connect", lambda *a, **k: {})
+    # The mautrix imports are SEAMS in this area (the fixture scripts OlmMachine / PgCryptoStore / Database.create), but
+    # the reference executes `from mautrix.crypto import OlmMachine` for real, so on a box without mautrix every case that
+    # reaches the crypto setup died at phase "import" and answered e2ee_setup_failed -- 15 cases that read as port
+    # defects. Register the modules the function imports from, with each name bound to its recorder.
+    st["OlmMachine"] = rec("OlmMachine", lambda *a, **k: {})
+    st["PgCryptoStore"] = rec("PgCryptoStore", lambda *a, **k: {})
+    st["Database.create"] = rec("Database.create", lambda *a, **k: {})
     st["client.query_keys"] = arec("client.query_keys",
         lambda q: {"mxid": str(next(iter(q))) if q else ""}, build=attr_double)
     st["client.login"] = arec("client.login",
@@ -627,6 +634,37 @@ def install_module_seams(stubs, inp, args):
     for n in ("t", "_recovery_key_output_path", "standalone_payloads",
               "send_error", "get_secret"):
         NS[n] = stubs[n]
+    # The crypto setup does `from mautrix.crypto import OlmMachine`, `...store.asyncpg import PgCryptoStore`,
+    # `from mautrix.util.async_db import Database` and then uses Database.create. Each of those names is a scripted seam
+    # here, so the modules must exist for the import to succeed on a box without mautrix installed.
+    stubmod("mautrix", {})
+    stubmod("mautrix.crypto", {"OlmMachine": stubs["OlmMachine"]})
+    stubmod("mautrix.crypto.store", {})
+    stubmod("mautrix.crypto.store.asyncpg", {"PgCryptoStore": stubs["PgCryptoStore"]})
+    stubmod("mautrix.util", {})
+    _adb = SimpleNamespace(create=stubs["Database.create"])
+    stubmod("mautrix.util.async_db", {"Database": _adb})
+    # mkdir_under_hermes_home(self._store_dir) is the step right after the imports, and it is the seam the port calls
+    # store_dir.mkdir for. It was bound nowhere, so it raised NameError INSIDE the try/except, which maps to
+    # phase = "import" -- the reference then answered e2ee_setup_failed{phase:"import"} on every case that got this far
+    # while the port answered with the mkdir result.
+    # The port projects this as store_dir.mkdir{parents: true, exist_ok: true} (its model of the helper's mkdir), so the
+    # oracle must project the SAME arguments -- a {"path": ...} projection compares two different arg shapes and looks
+    # like a divergence in the call itself.
+    NS["mkdir_under_hermes_home"] = rec("store_dir.mkdir",
+                                        lambda *a, **k: {"parents": True, "exist_ok": True})
+    # `from utils.url_safety import is_safe_url` is a SEAM in this area (the port calls it as is_safe_url), but the
+    # module is not on this box, so the reference raised ModuleNotFoundError exactly where the port answers.
+    # `mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)`
+    # (plugins/platforms/matrix/adapter.py:509) -- named_profile_home is imported from hermes_constants at module level
+    # and there is no stub for hermes_constants here, so the reference raised NameError on the recovery-key writer.
+    # Pinned falsy on purpose: the port models the ELSE branch only (path.parent.mkdir), so the named-profile branch is
+    # a documented hole rather than something this binding pretends to test.
+    NS["named_profile_home"] = lambda *_a, **_k: None
+    stubmod("utils", {})
+    stubmod("utils.url_safety", {"is_safe_url": rec("is_safe_url", lambda url: {"url": url})})
+    stubmod("utils.urls", {})
+    NS["_E2EE_INSTALL_HINT"] = NS.get("_E2EE_INSTALL_HINT", "")
     NS["logger"] = SimpleNamespace(
         debug=stubs["logger.debug"], error=stubs["logger.error"],
         info=stubs["logger.info"], warning=stubs["logger.warning"])
@@ -698,7 +736,16 @@ def install_module_seams(stubs, inp, args):
     stubmod("pm", {})
     stubmod("pm.extras", {})
     stubmod("urllib", {})
-    stubmod("urllib.parse", {"quote": lambda s, safe="": s})
+    # utils.urls / utils.url_safety do `from urllib.parse import urlparse, urljoin, ...`; the stub carried only `quote`,
+    # so those imports raised "cannot import name 'urlparse' from 'urllib.parse' (unknown location)" INSIDE the
+    # reference's crypto-setup try/except, which maps any exception to phase = "import". Pass the REAL parser through:
+    # these are pure string helpers and the port uses the same crate-free logic.
+    import urllib.parse as _real_parse
+    stubmod("urllib.parse", {"quote": lambda s, safe="": s,
+                             "urlparse": _real_parse.urlparse, "urljoin": _real_parse.urljoin,
+                             "urlsplit": _real_parse.urlsplit, "urlunparse": _real_parse.urlunparse,
+                             "parse_qs": _real_parse.parse_qs, "quote_plus": _real_parse.quote_plus,
+                             "unquote": _real_parse.unquote})
 
     aiohttp_mod = stubmod("aiohttp", {})
     class ClientTimeout:

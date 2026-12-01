@@ -1186,3 +1186,37 @@ raises `ModuleNotFoundError` with an empty trace while the port's own model of t
 `current_generation`, `normalize_route_base_url`) answers. Registering `.warmer` with a recorder would ADD an event the
 port does not emit; the two sides have to agree on whether `cache_touch_snapshot` is a seam or an inlined read before this
 area can close.
+
+
+## F47 — a pinned constant, a missing dataclass field, and in-function imports the oracle never registered
+
+**`w26_configvers_b21168` (15 -> 0 of 26).** The port pinned `W26_CONFIGVERS_B21168_LATEST 54` in
+`include/noc_w26_configvers_b21168.h` while `hermes_cli/config_defaults.py:2663` says `"_config_version": 55`. A missing
+or unstamped `config.yaml` therefore read as `(54, 54)` where the reference reads `(55, 55)` -- and a file stamped 55
+looked NEWER than the build that must read it. The macro is now overridable (`#ifndef`) and carries the source line, because
+this value has to be re-derived whenever that line moves.
+
+**`w20_telegramov_43149b` (16 -> 0 of 16).** Every case differed by one field: the oracle's `SendResult` stand-in lacked
+`link_fallback`, which upstream added at `gateway/platforms/base.py:1582` and the port already emits. Two things were
+needed and only the first was obvious: the field on the stand-in, AND the field in the projection dict that builds the
+compared answer (`asdict` order: between `continuation_message_ids` and `error_kind`). A dataclass field nobody projects is
+invisible.
+
+**`matrix_adapter_flow8` (15 -> 0 of 105).** Four separate unregistered dependencies, each one an in-function import the
+port models as a seam:
+
+- the three mautrix imports (`from mautrix.crypto import OlmMachine`, `...store.asyncpg import PgCryptoStore`,
+  `...util.async_db import Database`) -- registered as stub modules bound to the seam recorders, since the fixture scripts
+  `OlmMachine` / `PgCryptoStore` / `Database.create`;
+- `mkdir_under_hermes_home(self._store_dir)`, bound nowhere, raised NameError INSIDE the crypto-setup try/except, which
+  maps ANY exception to `phase = "import"` -- so the reference answered `e2ee_setup_failed{phase:"import"}` while the port
+  answered with the mkdir result. Its projection must also match the port's arg shape
+  (`{parents: true, exist_ok: true}`, not `{path: ...}`);
+- `from utils.url_safety import is_safe_url` -- a seam in this area, but the module is not on this box;
+- `named_profile_home(...)` from `hermes_constants`, absent here, killed the recovery-key writer with NameError. Pinned
+  falsy **on purpose**: the port models only the `else` branch (`path.parent.mkdir`), so the named-profile branch is a
+  documented hole rather than something the binding pretends to test.
+
+The generalisation: when the reference swallows exceptions into a PHASE or a fallback answer, an unbound name inside that
+try block is indistinguishable from the code under test failing -- the trace shows the fallback, not the NameError. Binding
+every name the block can touch is the only way to see the real behaviour.

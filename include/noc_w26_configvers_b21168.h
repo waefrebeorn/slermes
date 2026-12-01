@@ -17,8 +17,16 @@
 extern "C" {
 #endif
 
-/* The schema version this build knows (DEFAULT_CONFIG["_config_version"]). */
-#define W26_CONFIGVERS_B21168_LATEST 54
+/* The schema version this build knows (DEFAULT_CONFIG["_config_version"]).
+ *
+ * It must track hermes_cli/config_defaults.py:2663, which is the ONLY place the reference gets it:
+ *     "_config_version": 55,  # Config schema version - bump this when adding new required fields
+ * The port pinned 54, so a missing or unstamped config.yaml read as (54, 54) where the reference says (55, 55) -- and a
+ * file stamped 55 looked NEWER than the build that can read it. Every reader of this constant inherits the drift, so it
+ * is a constant to re-derive whenever that line moves, not a number to leave alone. */
+#ifndef W26_CONFIGVERS_B21168_LATEST
+#define W26_CONFIGVERS_B21168_LATEST 55
+#endif
 
 /* _coerce_config_version: bool/None/unparsable read as legacy 0, negatives
  * clamp to 0, numeric strings and floats truncate like int(). */

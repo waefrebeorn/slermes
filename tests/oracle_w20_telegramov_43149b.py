@@ -41,6 +41,11 @@ class SendResult:
     retryable: bool = False
     retry_after: float = None
     continuation_message_ids: tuple = ()
+    # SendResult gained link_fallback (gateway/platforms/base.py:1582, "a media URL went out as text in place of a
+    # refused upload: not delivered media") and the port emits it; this stand-in did not, so it projected None against
+    # the port's False on every one of the 16 cases. Field ORDER matches the dataclass: after continuation_message_ids,
+    # before error_kind.
+    link_fallback: bool = False
     error_kind: str = None
 
 
@@ -171,6 +176,9 @@ def expected(r):
                    "error": res.error, "raw_response": norm(res.raw_response),
                    "retryable": bool(res.retryable), "retry_after": res.retry_after,
                    "continuation_message_ids": norm(list(res.continuation_message_ids)),
+                   # project link_fallback too: the port emits it between continuation_message_ids and error_kind
+                   # (gateway/platforms/base.py:1582), and leaving it out of the projection compared None vs False.
+                   "link_fallback": bool(getattr(res, "link_fallback", False)),
                    "error_kind": res.error_kind},
         "calls": norm(CALLS),
     }
