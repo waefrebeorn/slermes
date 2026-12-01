@@ -391,6 +391,7 @@ json_t *radapter_flow_send_result(const json_t *result, const json_t *extra) {
     json_set(out, "retryable", json_bool(false));
     json_set(out, "retry_after", json_null());
     json_set(out, "continuation_message_ids", json_array());
+    json_set(out, "link_fallback", json_bool(false));
     json_set(out, "error_kind", json_null());
     /* **extra overrides (json_set replaces in place, preserving position). */
     if (extra && extra->type == JSON_OBJECT) {

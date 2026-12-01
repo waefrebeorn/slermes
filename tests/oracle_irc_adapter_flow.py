@@ -230,7 +230,10 @@ def canon(v):
         if isinstance(x, types.SimpleNamespace):
             return conv(vars(x))
         if isinstance(x, dict):
-            return {k: conv(val) for k, val in x.items()}
+            # `_received_at` is MessageEvent.compare=False (event.py:162) and a time.time() read:
+            # upstream equality ignores it, so comparing it here turns every projected message into a
+            # clock-skew divergence the port can never satisfy (F27).
+            return {k: conv(val) for k, val in x.items() if k != "_received_at"}
         if isinstance(x, (list, tuple)):
             return [conv(i) for i in x]
         if isinstance(x, float) and x.is_integer():
@@ -605,8 +608,18 @@ def exc_spec(exc, ctx):
     return proj_exc(exc)
 
 
+_NONCOMPARE_EVENT_FIELDS = ("_received_at",)
+
+
 def proj_event(event):
-    return canon(event)
+    """MessageEvent projection. `_received_at` is `compare=False` upstream (event.py:162) and is a
+    time.time() read, so it is excluded from equality there and must be excluded here: including it
+    makes the trace un-reproducible by the port and reports a clock skew as a divergence (F27)."""
+    d = canon(event)
+    if isinstance(d, dict):
+        for k in _NONCOMPARE_EVENT_FIELDS:
+            d.pop(k, None)
+    return d
 
 
 # ── per-case live call ──

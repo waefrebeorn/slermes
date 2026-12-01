@@ -1076,6 +1076,7 @@ static json_t *irc_send_result(bool success, const char *message_id, const char 
     irc_set_b(r, "retryable", false);
     irc_set_null(r, "retry_after");
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     irc_set_null(r, "error_kind");
     return r;
 }
@@ -1115,6 +1116,12 @@ static json_t *irc_message_event(const char *text, const json_t *source,
     irc_set_b(r, "_gateway_accepted", false);
     irc_set_b(r, "_admitted_before_drain", false);
     irc_set_null(r, "_notification_reply_muted");
+    /* gateway/platforms/event.py:158,165 -- MessageEvent carries _turn_origin (None until a producer
+     * starts the turn) and _mute_exempt (False until an accepted steer/replay sets it). Both are
+     * compare=True fields, so a projection that omits them compares unequal for every message (F27).
+     * _received_at (event.py:162) is compare=False and a clock read: not projected on either side. */
+    irc_set_null(r, "_turn_origin");
+    irc_set_b(r, "_mute_exempt", false);
     return r;
 }
 

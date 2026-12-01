@@ -479,6 +479,7 @@ static json_t *ph_send_result(bool success, const char *message_id, const char *
     ph_set_b(r, "retryable", retryable);
     ph_set_null(r, "retry_after");
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     ph_set_null(r, "error_kind");
     return r;
 }

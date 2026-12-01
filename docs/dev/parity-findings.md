@@ -645,3 +645,36 @@ Three oracle defects were hiding behind the same area:
 
 Fixture: the existing `if_missing` case now exercises the decline path, and a new case scripts `install_after_setup: true` so
 the proceed branch is reached rather than assumed.
+
+## F26: `SendResult` grew `link_fallback`; every adapter harness modelled the old 8-field struct
+
+Seven adapter areas closed on one cause: **photon 26 -> 0, signal 7 -> 0, signal_flow2 10 -> 0, buzz 12 -> 0,
+relay 6 -> 0, relay_flow2 23 -> 0, irc 15 -> 0** (111 cases), all sweep MATCH.
+
+`gateway/platforms/base.py:1582` added to `SendResult`:
+
+    link_fallback: bool = False  # a media URL went out as text in place of a refused upload: not delivered media
+
+`link_fallback` appeared **zero times in `src/`**. The field is not decoration: `base.py:2880` reads
+`delivered = delivered or not img_result.link_fallback`, so a URL-as-text fallback must not count as delivered media.
+Without the field the port reports media delivery that never happened -- and at `base.py:2895` the flag is what
+distinguishes a native adapter's own upload from `super()`'s text fallback.
+
+Every adapter file builds its own projection of that dataclass, so thirteen builders needed the field added in the
+dataclass's position (between `continuation_message_ids` and `error_kind`). One of them (`relay_adapter_flow2.c`) had **two**
+builders; fixing only the first left 8 cases still red, and the second needed a bool coercion because the source key is
+absent on the non-re-projected path (`ra2_sr_field` yields JSON null, not `false`).
+
+## F27: the message-event projection compared a clock
+
+`irc_adapter_flow` 15 -> 0 of 268. `MessageEvent` (`gateway/platforms/event.py:158,162,165`) carries three fields the port
+did not project:
+
+    _turn_origin: Optional[str] = field(default=None, ...)
+    _received_at: float = field(default_factory=time.time, ..., compare=False)
+    _mute_exempt: bool = field(default=False, ...)
+
+`_turn_origin` and `_mute_exempt` are ordinary fields and were added to the port. `_received_at` is `compare=False`: upstream
+equality **ignores** it, and it is a `time.time()` read, so a projection that includes it turns every message into a
+clock-skew divergence no port can ever satisfy. It is now excluded on both sides, with the reason recorded in the oracle in
+the same comment. The general rule: **a projection must mirror the dataclass's compare semantics, not `asdict()`'s output.**

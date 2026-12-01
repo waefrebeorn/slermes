@@ -365,6 +365,7 @@ static json_t *sig_send_result(bool success, const char *message_id, const char 
     sig_set_b(r, "retryable", retryable);
     sig_set_null(r, "retry_after");
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     sig_set_null(r, "error_kind");
     return r;
 }

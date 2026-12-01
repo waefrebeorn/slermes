@@ -413,6 +413,7 @@ static json_t *ra2_mk_send_result(bool success, const json_t *message_id,
     json_set(o, "retryable", json_bool(false));
     json_set(o, "retry_after", json_null());
     json_set(o, "continuation_message_ids", json_array());
+    json_set(o, "link_fallback", json_bool(false));
     json_set(o, "error_kind", json_null());
     return o;
 }
@@ -435,6 +436,10 @@ static json_t *ra2_project_send_result(const json_t *sr)
     json_set(o, "retry_after", ra2_sr_field(sr, "retry_after"));
     const json_t *cmi = ra2_get(sr, "continuation_message_ids");
     json_set(o, "continuation_message_ids", cmi ? json_copy(cmi) : json_array());
+    /* SendResult gained link_fallback (gateway/platforms/base.py:1582): a media URL sent as text in
+     * place of a refused upload, which is NOT delivered media. This second builder copied the old
+     * field list, so the projection dropped the key for every re-projected result (F26). */
+    json_set(o, "link_fallback", json_bool(json_get_bool(sr, "link_fallback", false)));
     json_set(o, "error_kind", ra2_sr_field(sr, "error_kind"));
     return o;
 }

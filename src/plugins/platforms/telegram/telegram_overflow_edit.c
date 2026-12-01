@@ -145,6 +145,7 @@ static json_t *tg_send_result(int success, const char *message_id, const char *e
     json_set(r, "retryable", json_bool(retryable ? 1 : 0));
     json_set(r, "retry_after", retry_after ? json_copy(retry_after) : json_null());
     json_set(r, "continuation_message_ids", ids ? ids : json_array());
+    json_set(r, "link_fallback", json_bool(false));
     json_set(r, "error_kind", json_null());
     return r;
 }

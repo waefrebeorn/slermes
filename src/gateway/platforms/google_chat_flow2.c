@@ -708,6 +708,7 @@ static json_t *gc2_sr_new(bool success, const json_t *message_id, const json_t *
     json_set(r, "retryable", json_bool(retryable));
     json_set(r, "retry_after", json_null());
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     json_set(r, "error_kind", json_null());
     return r;
 }

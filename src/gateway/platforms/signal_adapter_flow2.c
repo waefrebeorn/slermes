@@ -378,6 +378,7 @@ static json_t *sig2_send_result(bool success, const char *message_id, const char
     sig2_set_b(r, "retryable", retryable);
     sig2_set_null(r, "retry_after");
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     sig2_set_null(r, "error_kind");
     return r;
 }

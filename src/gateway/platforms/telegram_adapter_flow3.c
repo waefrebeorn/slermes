@@ -519,6 +519,7 @@ static json_t *tg3_flood_cap_result(tg3_ctx_t *ctx, const json_t *args) {
     json_set(out, "retryable", json_bool(false));
     json_set(out, "retry_after", json_number(wait));
     json_set(out, "continuation_message_ids", json_array());
+    json_set(out, "link_fallback", json_bool(false));
     json_set(out, "error_kind", json_null());
     return out;
 }

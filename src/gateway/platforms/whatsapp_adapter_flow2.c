@@ -666,6 +666,7 @@ static json_t *wa2_send_result(bool success, const json_t *message_id,
     wa2_set_b(r, "retryable", false);
     wa2_set_null(r, "retry_after");
     json_set(r, "continuation_message_ids", json_array());
+    json_set(r, "link_fallback", json_bool(false));
     wa2_set_null(r, "error_kind");
     return r;
 }
