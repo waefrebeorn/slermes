@@ -19,6 +19,14 @@ test: slermes
 check-hive-vendored:
 	$(PY) tests/check_hive_vendored.py
 
+# Link proof for the same substrate: the bytes being unmodified says nothing about whether THIS product can call them.
+# The probe is built against WUBUHIVE_OBJ -- the exact objects LIB_OBJ hands to every product link -- so a header with
+# no translation unit behind it, or an ABI disagreement under the product's own flags, fails here instead of at the
+# first consumer. It exercises emit/drop/reuse/validate, handle staleness, block growth, and the pool and budget faces.
+check-hive-link:
+	$(CC) $(CFLAGS) -o .testbin/hive_link_probe.exe tests/hive_link_probe.c $(WUBUHIVE_OBJ)
+	./.testbin/hive_link_probe.exe
+
 # Test all standalone libraries
 test-libs:
 	@echo "=== Testing libjson ==="

@@ -64,3 +64,30 @@ They are **different designs**, not the same module at different ages:
 element becomes inline, so `void*` payloads move into the element), not a rename — it is queued as consumer work, not
 done by this import. The canonical module is available to new code today: `#include "wb_hive.h"` resolves via
 `-Ilib/wubuhive/include` (build/libs-config.mk).
+
+## Linked, not merely vendored
+
+For one batch this import was decoration. `CFLAGS += -Ilib/wubuhive/include` makes `#include "wb_hive.h"` resolve, and
+`tests/check_hive_vendored.py` proves the bytes are upstream's -- but nothing compiled `lib/wubuhive/src/*.c`, so no
+product binary contained a single `wb_` symbol. A header on an include path with no translation unit behind it links
+cleanly right up to the first call site, which is the worst time to find out.
+
+Now:
+
+- `WUBUHIVE_OBJ` (six objects: `wb_budget`, `wb_frame`, `wb_hive`, `wb_pool`, `wb_tagheap`, `wb_tls`) is part of
+  `LIB_OBJ` (build/libs-config.mk), so **every** product target carries the substrate and ABI drift surfaces as a link
+  error rather than as a surprise at a consumer.
+- `make check-hive-link` compiles `tests/hive_link_probe.c` against those exact objects with the product's own CFLAGS
+  and runs it: **32 checks, 0 failed**. It exercises emit/drop/reuse, `wb_hive_validate`, handle staleness
+  (`handle_get` must reject a dropped handle), growth that preserves the first element's address across 200 emits, and
+  the pool and budget faces.
+- Measured on the product binary: `nm slermes.exe | grep -c " T wb_"` -> **56** symbols, including `wb_hive_emit` and
+  `wb_pool_new`; `./slermes.exe --version` still exits 0.
+
+Three gates now cover three different lies:
+
+    make check-hive-vendored   the bytes are upstream's        (content)
+    make -C lib/wubuhive test  upstream's suite still passes   (behaviour, out of tree)
+    make check-hive-link       THIS product can call it        (link + call, in tree)
+
+`wb_atomic.h` has no `.c`: it is header-only, which is why the object list has six entries for seven headers.

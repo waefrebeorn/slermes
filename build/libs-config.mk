@@ -17,6 +17,14 @@ CFLAGS += $(LIB_INCS)
 # `python tests/check_hive_vendored.py` fails if a vendored byte changes; `--online` compares against upstream main.
 CFLAGS += -Ilib/wubuhive/include
 
+# ...and the six translation units are LINKED, not merely includable. A vendored header that nothing compiles is
+# decoration: the 23620-check suite proves the upstream bytes work under upstream's own Makefile, not that this
+# product can call them. These objects are part of LIB_OBJ, so every target carries the substrate and any ABI drift
+# shows up as a link error instead of as a surprise at the first call site.
+WUBUHIVE_OBJ = lib/wubuhive/src/wb_budget.o lib/wubuhive/src/wb_frame.o lib/wubuhive/src/wb_hive.o \
+               lib/wubuhive/src/wb_pool.o lib/wubuhive/src/wb_tagheap.o lib/wubuhive/src/wb_tls.o
+LIB_OBJ += $(WUBUHIVE_OBJ)
+
 # Vendored third-party headers (openssl, tre, pcre2, SDL2, zlib) live under C:/winlibs/extra-inc. Without
 # them on the GLOBAL path a clean build fails in every file that includes one: lib/libhash/hash.c wants
 # <openssl/evp.h>, src/plugins/platforms/qqbot/shell_hooks.c wants <tre/regex.h>. Both errors stayed hidden
