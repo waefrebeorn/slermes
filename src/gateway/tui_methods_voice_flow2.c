@@ -421,7 +421,7 @@ static json_t *tmv2_wake_probe(tmv2_ctx_t *ctx, const json_t *args) {
     static const char *const names[] = {
         "check_wake_word_requirements", "resolve_capture_mode"
     };
-    json_t *r = tmv2_import(ctx, "tools.wake_word", names, 2);
+    json_t *r = tmv2_import(ctx, "speech.wake_word.listener", names, 2);
     if (tmv2_is_raise(r)) return r;
     json_free(r);
     const json_t *cfg = json_obj_get(args, "cfg");
@@ -474,7 +474,7 @@ static json_t *tmv2_voice_toggle_mode(tmv2_ctx_t *ctx, const json_t *args) {
     if (enabled) {
         /* with contextlib.suppress(Exception): import voice_stop_hint; stop_hint = voice_stop_hint() */
         static const char *const names[] = {"voice_stop_hint"};
-        int g = tmv2_guard(tmv2_import(ctx, "tools.voice_mode_transcript", names, 1), &prop);
+        int g = tmv2_guard(tmv2_import(ctx, "speech.voice_mode_transcript", names, 1), &prop);
         if (g < 0) return prop;
         if (g == 0) {
             r = tmv2_call(ctx, "voice_stop_hint", tmv2_args0());
