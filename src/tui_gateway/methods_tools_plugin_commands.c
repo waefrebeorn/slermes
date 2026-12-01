@@ -85,6 +85,8 @@ json_t *w24_methodstoo_3c78d0_run_command(const json_t *args) {
     }
     if (!key || !cwd) { free(key); free(cwd); return json_null(); }
 
+    /* `session_id = getattr(session.get("agent"), "session_id", None) or key` (:30) uses getattr, so a session whose
+       `agent` is a plain mapping has NO session_id attribute and the chat key wins (case "dict-agent-falls-back"). */
     result = ms_result(handler, arg, key, platform);
     if (!result) { free(key); free(cwd); return json_null(); }
 
@@ -93,6 +95,15 @@ json_t *w24_methodstoo_3c78d0_run_command(const json_t *args) {
     json_set(context, "session_key", json_string(key));
     json_set(context, "platform", json_string(platform));
     json_set(context, "session_id", json_string(key));
+    /* `"session_agent": session.get("agent") if session else None` (methods_tools_plugin_commands.py:31): the live agent
+       rides in the context so a plugin command that needs the agent's session identity gets THIS chat's, not the launch
+       process's. The port projected four keys and dropped it. */
+    if (ms_truthy(session)) {
+        const json_t *agent = json_obj_get(session, "agent");
+        json_set(context, "session_agent", agent ? json_copy(agent) : json_null());
+    } else {
+        json_set(context, "session_agent", json_null());
+    }
 
     out = json_object();
     json_set(out, "key", json_string(key));

@@ -91,6 +91,12 @@ def run_fetch(world):
     url_safety = types.ModuleType("tools.url_safety")
     url_safety.is_safe_url = lambda _url: bool(world.get("safe", True))
     url_safety.create_ssrf_safe_client = lambda **_kw: _Client(world, hits)
+    # agent/pet/manifest.py:107 imports `from utils.url_safety import ...` -- the module MOVED out of `tools`. With only
+    # `tools.url_safety` registered the real utils module answered, its create_ssrf_safe_client did a real `httpx.Client`
+    # call, and every fetch case came back "could not fetch petdex manifest: module 'httpx' has no attribute 'Client'".
+    sys.modules.setdefault("utils", types.ModuleType("utils")).__path__ = []
+    sys.modules["utils.url_safety"] = url_safety
+    sys.modules["tools.url_safety"] = url_safety
 
     httpx_stub = None if world.get("import_ok") is False else types.ModuleType("httpx")
     saved_httpx = sys.modules.get("httpx")

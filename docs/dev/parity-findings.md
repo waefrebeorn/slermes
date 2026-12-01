@@ -1566,3 +1566,23 @@ Two harness lessons, both the same shape as F55/F56:
   bakes the port's answer as the golden and the sweep then says MATCH for the wrong reason (the F11 trap). Here the first
   record produced a `home=/h/s1` golden against the case's `home_path=/h/proj`; the alias fixed the reference and the
   second bake reported 0.
+
+
+## F61 — two "moved module" oracles and one dropped projection field (CLOSED: w24 12->0 of 22, w23 11->0 of 37)
+
+**`w23_manifest_27beb4`.** `agent/pet/manifest.py:107` imports `from utils.url_safety import create_ssrf_safe_client,
+is_safe_url` -- the module moved out of `tools`. The oracle registered only `tools.url_safety`, so the REAL utils module
+answered, its `create_ssrf_safe_client` ran a real `import httpx` and `httpx.Client(...)`, and the stub httpx (which only
+carries the two names the stubbed path used) had no `Client`: every fetch case came back
+"could not fetch petdex manifest: module 'httpx' has no attribute 'Client'". Same fault as F48/F55, third module move in
+this sweep; the fix is to register the stub under the NEW path (and keep the old one aliased, so an older importer still
+finds it).
+
+**`w24_methodstoo_3c78d0`.** `_run_plugin_command` builds a five-key context
+(`methods_tools_plugin_commands.py:30-32`) and the port projected four:
+`"session_agent": session.get("agent") if session else None`. Without it a plugin slash-command that needs the live
+agent's identity got none. The neighbouring `session_id` line uses **`getattr(session.get("agent"), "session_id", None)`**
+-- getattr, not a mapping lookup -- so a session whose `agent` is a plain dict has no session_id attribute and the chat
+key wins; the fixture has a case for exactly that (`dict-agent-falls-back`). I briefly "fixed" the port to read the dict
+key and that case failed: **the fixture encodes getattr semantics on purpose**, and a JSON-object "agent" in the harness is
+NOT an attribute holder here.
