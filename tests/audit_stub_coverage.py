@@ -102,6 +102,27 @@ def live_imports(path: str, only_names: set[str] | None = None) -> dict[str, set
     return out
 
 
+def _import_candidates(tree: ast.AST) -> list[str]:
+    """Quarry-relative paths for modules the oracle IMPORTS directly.
+
+    367 oracles never spell a path: `from hermes_cli import anon_auth as _aa` (the quarry is already on sys.path via
+    their own `sys.path.insert`). The import IS the location, so it is converted to a candidate and existence-checked.
+    """
+    out: list[str] = []
+    for node in ast.walk(tree):
+        mods: list[str] = []
+        if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mods.append(node.module)
+            mods.extend(node.module + "." + a.name for a in node.names if a.name != "*")
+        elif isinstance(node, ast.Import):
+            mods.extend(a.name for a in node.names)
+        for mod in mods:
+            rel = mod.replace(".", "/")
+            out.append(rel + ".py")
+            out.append(rel + "/__init__.py")
+    return out
+
+
 def _candidates_from_text(text: str) -> list[str]:
     """Every quarry-relative .py path the oracle mentions, in the four idioms actually in use.
 
@@ -161,7 +182,7 @@ def _basename_index() -> dict[str, list[str]]:
     return _BY_BASE
 
 
-def target_path(text: str):
+def target_path(text: str, tree: ast.AST | None = None):
     """First mentioned path that actually resolves to a file under the quarry.
 
     385 oracles name their target as a BARE filename ("account_usage.py"), because they resolve it through their own
@@ -181,6 +202,24 @@ def target_path(text: str):
             full = os.path.join(qp.QUARRY, hits[0].replace("/", os.sep))
             if os.path.isfile(full):
                 return full
+    if tree is not None:
+        # No path spelled out: score the imported modules by how many names the oracle drives, and take the best.
+        mentioned = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        best, best_n = None, 0
+        for cand in _import_candidates(tree):
+            full = os.path.join(qp.QUARRY, cand.replace("/", os.sep))
+            if not os.path.isfile(full):
+                continue
+            try:
+                ltree = ast.parse(open(full, encoding="utf-8").read())
+            except Exception:
+                continue
+            defs = {n.name for n in ast.walk(ltree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+            n = len(defs & mentioned)
+            if n > best_n:
+                best, best_n = full, n
+        if best:
+            return best
     return None
 
 
@@ -202,7 +241,7 @@ def main() -> int:
             tree = ast.parse(text)
         except Exception:
             continue
-        tgt = target_path(text)
+        tgt = target_path(text, tree)
         if not tgt:
             no_target += 1
             continue
