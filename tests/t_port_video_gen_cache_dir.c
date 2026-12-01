@@ -7,6 +7,7 @@
  * and emits the returned path + whether it exists. The Python oracle runs in
  * the SAME HERMES_HOME and compares the path string and existence.
  */
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,11 +27,17 @@ int main(void)
     if (!dir) { printf("{\"path\":null,\"exists\":false}\n"); return 1; }
     struct stat st;
     int exists = (stat(dir, &st) == 0 && S_ISDIR(st.st_mode));
-    char buf[8192];
-    int n = snprintf(buf, sizeof(buf),
-                     "{\"path\":\"%s\",\"exists\":%s}",
-                     dir, exists ? "true" : "false");
-    printf("%s\n", n > 0 ? buf : "");
+    /* The path is a Windows path: printed raw, every backslash became an invalid JSON escape
+       ("C:[92]Users" reads as an unknown escape), so no JSON reader could parse the line and the
+       area produced a zero-case fixture instead of a measurement. Escape backslash and quote. */
+    char buf[16384];
+    size_t n = 0;
+    for (const char *q = dir; *q && n + 2 < sizeof buf; q++) {
+        if (*q == 92 || *q == '"') buf[n++] = (char)92;
+        buf[n++] = *q;
+    }
+    buf[n] = 0;
+    printf("{\"path\":\"%s\",\"exists\":%s}\n", buf, exists ? "true" : "false");
     free(dir);
     return 0;
 }
