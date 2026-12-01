@@ -1,0 +1,61 @@
+# Modules that left the quarry
+
+Some areas grade RED because the **reference itself moved**, not because the port is wrong. This file keeps that
+distinction, dated from the commits, so a red count can be read honestly.
+
+Generated from `.testbin/reds5.tsv` (census of 2026-12-01) plus `git log --diff-filter=D` on each missing path.
+
+## Class A — the module left core entirely (NOT measurable against the quarry)
+
+Upstream is moving platform integrations out of the core tree into separate "Hermes Labs" plugin repositories. When that
+happens the oracle's target file is deleted; no amount of port work makes the area gradeable, because there is no reference
+in `~/hermes-agent` any more.
+
+| upstream commit | date | what left core |
+|---|---|---|
+| `cad3ea20c733` | 2026-11-24 | Feishu / Lark -> feishu Hermes Labs plugin |
+| `fdba7e748c`  | 2026-11-24 | Google Meet + the Teams meeting pipeline -> official catalog plugins |
+| `69330b0988`  | 2026-11-24 | DingTalk -> dingtalk Hermes Labs plugin |
+| `449a353522`  | 2026-11-24 | QQ Bot -> qqbot Hermes Labs plugin |
+| `880c95e7fa`  | 2026-11-24 | Weixin -> official weixin plugin |
+| `1cf261a8cd`  | 2026-11-26 | WeCom -> wecom Hermes Labs plugin |
+
+**28 areas** resolve entirely into those trees:
+
+```
+cn_0760b3e14f cn_1978b51517 cn_23f115c7d5 cn_36c6acdf64 cn_405f7929b1 cn_5f6deb5549 cn_79db0ebe9f
+cn_a0b4567d4c cn_a7309cf7dc gmeetjson microsoft_graph_auth w19_graphauth_31d6da w19_openaiclie_7f783c
+w20_audiobridg_4173c4 w20_models_59cc22 w20_server_266a25 w20_wecomcrypt_8809d5 w21_gatewayenv_2a9ae5
+w21_register_55dd31 w21_registry_5bbc35 ... (see .testbin/out_of_core_areas.json for the current list)
+```
+
+(exact current membership: `python -c "import json;print(json.load(open('.testbin/out_of_core_areas.json')))"`)
+
+What would restore measurement: vendor the corresponding Labs plugin next to the quarry and point `SLERMES_QUARRY`, or
+declare these areas out of parity scope. **Neither has been decided here — the gap is named, not closed.**
+
+## Class B — the module moved or was split (repairable, and repaired)
+
+These were pure measurement failures: the oracle hardcoded an old path, the file was gone, the oracle died with
+`FileNotFoundError`, and the area graded SILENT while the port was untouched.
+
+| upstream commit | date | move |
+|---|---|---|
+| `775a797e2a` | 2026-11-30 | `tools/mcp_tool_*.py` + `tools/mcp_liveness.py` + `tools/mcp_oauth_*.py` -> package `tools/mcp/` |
+| `42866787a1` | 2026-11-30 | `tools/transcription_*.py`, `tools/tts_tool_*.py`, `tools/neutts_synth.py`, `tools/voice_*.py`, `tools/wake_word_engines.py` -> `speech/` |
+| `55866ee0fb` | 2026-11-30 | `tools/browser_launcher.py`, `browser_lightpanda.py`, `browser_session_cdp.py`, `browser_session_sandbox.py`, `browser_supervisor_frames.py` -> `browser/` |
+| `4ae91d1a13` | 2026-11-30 | the delegation runtime (`tools/delegate_tool_*.py`, `delegation_redaction.py`, `async_delegation_worker.py`) -> `agent/subagents/` |
+| `9c5fe135c6` | 2026-11-30 | `tools/tool_progress_relay.py` -> `tools/context.py` |
+| `a584aefdd0` | 2026-11-30 | `tools/tool_output_truncate.py` merged into `tools/tool_output_limits.py` |
+| `0a5e1935b5` | 2026-11-30 | `tools/xai_http.py` credentials -> `hermes_cli/auth_xai.py` |
+| `b4f52550a4` | 2026-11-28 | `hermes_cli/left_core_migration.py` -> a package, one module per job |
+| `5829608b49` | 2026-11-25 | `plugins/model-providers/{gemini,solstice}/*` -> `plugins/model-providers/google/` |
+
+The fix is `tests/quarry_paths.py`: oracles call `quarry_src("<old path>")` instead of building
+`PYROOT + "/<old path>"`, and the module keeps a `RENAMES` table of verified old -> new paths plus a unique-basename
+fallback. An unmapped path raises with the candidates it considered, so the next move names itself instead of surfacing as
+a silent area.
+
+**Rule for future moves:** never patch an oracle to a guessed path. Take the rename from
+`git log --diff-filter=D --name-status -- <path>` (or `git show --stat <commit> | grep '=>'`), add it to `RENAMES`, and let
+the resolver be the single place that knows where a module lives.

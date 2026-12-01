@@ -1,0 +1,117 @@
+"""Resolve a quarry (upstream Python) source file that has moved, been renamed, or become a package.
+
+Oracles used to hardcode `SRC = PYROOT + "/tools/mcp_tool_common.py"`. When upstream moves a module into a
+package, splits it, or deletes it, that path stops existing and the oracle dies with FileNotFoundError --
+which grades as SILENT and looks like a broken port rather than a stale measurement.
+
+`quarry_src(rel)` takes the OLD relative path and returns the current absolute path, or raises with the
+candidates it considered so the failure names the real problem.
+"""
+from __future__ import annotations
+
+import functools
+import os
+import subprocess
+
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
+
+# Explicit renames: old relative path -> new relative path. Add a line when upstream moves something;
+# do not guess at these, the git history is the source of truth (`git log --oneline --diff-filter=D -- <path>`).
+RENAMES = {
+    # tools/mcp_tool_*.py  ->  tools/mcp/*.py   (module became a package)
+    "tools/mcp_tool_common.py": "tools/mcp/common.py",
+    "tools/mcp_tool_config.py": "tools/mcp/config.py",
+    "tools/mcp_tool_content.py": "tools/mcp/content.py",
+    "tools/mcp_tool_costs.py": "tools/mcp/costs.py",
+    "tools/mcp_tool_errors.py": "tools/mcp/errors.py",
+    "tools/mcp_tool_events.py": "tools/mcp/events.py",
+    "tools/mcp_tool_handlers.py": "tools/mcp/handlers.py",
+    "tools/mcp_tool_health.py": "tools/mcp/health.py",
+    "tools/mcp_tool_lifecycle.py": "tools/mcp/lifecycle.py",
+    "tools/mcp_tool_loop.py": "tools/mcp/loop.py",
+    "tools/mcp_tool_node_abi.py": "tools/mcp/node_abi.py",
+    "tools/mcp_tool_registration.py": "tools/mcp/registration.py",
+    "tools/mcp_tool_sampling.py": "tools/mcp/sampling.py",
+    "tools/mcp_tool_schema.py": "tools/mcp/schema.py",
+    "tools/mcp_tool_scope.py": "tools/mcp/scope.py",
+    "tools/mcp_tool_server_run.py": "tools/mcp/server_run.py",
+    "tools/mcp_tool_transport.py": "tools/mcp/transport.py",
+    "tools/mcp_liveness.py": "tools/mcp/liveness.py",
+    "tools/mcp_oauth_device.py": "tools/mcp/oauth_device.py",
+    "tools/mcp_oauth_provider.py": "tools/mcp/oauth_provider.py",
+    # tools/transcription_*.py -> speech/transcription/*.py
+    "tools/transcription_audio.py": "speech/transcription/audio.py",
+    "tools/transcription_cloud.py": "speech/transcription/cloud.py",
+    "tools/transcription_command.py": "speech/transcription/command.py",
+    "tools/transcription_common.py": "speech/transcription/__init__.py",
+    "tools/transcription_local.py": "speech/transcription/local.py",
+    "tools/transcription_streaming.py": "speech/transcription/streaming.py",
+    "tools/stt_lease.py": "speech/transcription/lease.py",
+    # tools/tts_tool_*.py -> speech/synthesis/*.py
+    "tools/tts_tool_delivery.py": "speech/synthesis/delivery.py",
+    "tools/tts_tool_lifecycle.py": "speech/synthesis/lifecycle.py",
+    "tools/tts_tool_local.py": "speech/synthesis/local.py",
+    "tools/tts_tool_openai.py": "speech/synthesis/openai_compatible.py",
+    "tools/tts_tool_plugins.py": "speech/synthesis/plugins.py",
+    "tools/tts_tool_providers.py": "speech/synthesis/providers.py",
+    "tools/tts_tool_speaker.py": "speech/synthesis/speaker.py",
+    "tools/tts_command_provider.py": "speech/command_provider.py",
+    "tools/neutts_synth.py": "speech/synthesis/neutts_synth.py",
+    "tools/voice_live.py": "speech/voice_live.py",
+    "tools/voice_mode_transcript.py": "speech/voice_mode_transcript.py",
+    # single module -> package
+    "hermes_cli/left_core_migration.py": "hermes_cli/left_core_migration/__init__.py",
+    # refactor(browser) 55866ee0fb: tools/ -> browser/
+    "tools/browser_launcher.py": "browser/launcher.py",
+    "tools/browser_lightpanda.py": "browser/lightpanda.py",
+    "tools/browser_session_cdp.py": "browser/session_cdp.py",
+    "tools/browser_session_sandbox.py": "browser/session_sandbox.py",
+    "tools/browser_supervisor_frames.py": "browser/supervisor_frames.py",
+    # refactor(agent) 4ae91d1a13: the delegation runtime -> agent/subagents/
+    "tools/delegate_tool_child_run.py": "agent/subagents/child_run.py",
+    "tools/delegate_tool_config.py": "agent/subagents/config.py",
+    "tools/delegate_tool_continue.py": "agent/subagents/continuation.py",
+    "tools/delegate_tool_dispatch.py": "agent/subagents/spawn.py",
+    "tools/delegate_tool_progress.py": "agent/subagents/progress.py",
+    "tools/delegate_tool_registry.py": "agent/subagents/registry.py",
+    "tools/delegate_tool_results.py": "agent/subagents/results.py",
+    "tools/delegate_tool_resumable.py": "agent/subagents/resumable.py",
+    "tools/delegate_tool_routes.py": "agent/subagents/routes.py",
+    "tools/delegate_tool_sessions.py": "agent/subagents/sessions.py",
+    "tools/delegate_tool_toolsets.py": "agent/subagents/toolsets.py",
+    "tools/delegate_tool_tuning.py": "agent/subagents/tuning.py",
+    "tools/delegation_redaction.py": "agent/subagents/redaction.py",
+    "tools/async_delegation_worker.py": "agent/subagents/background.py",
+    "tools/process_registry_notifications.py": "hermes_cli/cli_process_notifications.py",
+    # merged into a neighbouring module
+    "tools/tool_output_truncate.py": "tools/tool_output_limits.py",
+    # refactor(providers) 5829608b49: gemini + solstice -> the bundled google plugin
+    "plugins/model-providers/gemini/client.py": "plugins/model-providers/google/client.py",
+    "plugins/model-providers/gemini/interactions.py": "plugins/model-providers/google/interactions.py",
+    "plugins/model-providers/solstice/auth.py": "plugins/model-providers/google/account_auth.py",
+}
+
+
+@functools.lru_cache(maxsize=1)
+def _tracked() -> tuple[str, ...]:
+    out = subprocess.run(["git", "-C", QUARRY, "ls-files", "*.py"],
+                         capture_output=True, text=True).stdout
+    return tuple(out.split())
+
+
+def quarry_src(rel: str) -> str:
+    """Absolute path of *rel* (a path relative to the quarry root) in its CURRENT location."""
+    rel = rel.replace("\\", "/").lstrip("/")
+    for cand in (RENAMES.get(rel), rel):
+        if not cand:
+            continue
+        full = os.path.join(QUARRY, cand)
+        if os.path.isfile(full):
+            return full.replace("\\", "/")
+    base = os.path.basename(rel)
+    matches = [f for f in _tracked() if os.path.basename(f) == base]
+    if len(matches) == 1:
+        return os.path.join(QUARRY, matches[0]).replace("\\", "/")
+    raise FileNotFoundError(
+        f"quarry_src: {rel} is gone from {QUARRY}; add a RENAMES entry. "
+        f"candidates by basename: {matches[:6] or '<none>'} (see: git log --diff-filter=D -- {rel})")
