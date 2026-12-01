@@ -671,6 +671,12 @@ json_t *w30_messages_29cf8f_p2_storage_state(const json_t *in) {
     out = json_object();
     json_set(out, "session_id", json_string(json_get_str(row, "session_id", "")));
     json_set(out, "visibility", w30_messages_29cf8f_p1_visibility(row));
+    /* Upstream returns MessageStorageState(..., superseded=bool(row["superseded"])) and its query
+       selects SUPERSEDED_ORIGINAL_SQL AS superseded. A superseded original row is active=0,
+       compacted=0 with a live twin carrying the same message_uid -- without this field a caller
+       cannot tell it from an ordinary rewound message, so it reads as "gone" rather than
+       "replaced by its twin". */
+    json_set(out, "superseded", json_bool(msg_truthy(json_obj_get(row, "superseded"))));
     return out;
 }
 
@@ -683,7 +689,12 @@ static const char *const MSG_SQL_LATEST_DIALOGUE =
     " AND active = 1 AND content IS NOT NULL AND TRIM(content) != ''"
     " ORDER BY id DESC LIMIT 1";
 static const char *const MSG_SQL_MESSAGE_STORAGE_STATE =
-    "SELECT session_id, active, compacted FROM messages WHERE id = ?";
+    "SELECT m.session_id, m.active, m.compacted, "
+    "(m.active = 0 AND m.compacted = 0 AND m.message_uid IS NOT NULL AND EXISTS ("
+    "SELECT 1 FROM messages twin WHERE twin.session_id = m.session_id AND twin.message_uid = m.message_uid "
+    "AND twin.id <> m.id AND (twin.active = 1 OR twin.compacted = 1) AND twin.content IS NOT m.content))"
+    " AS superseded"
+    " FROM messages m WHERE m.id = ?";
 static const char *const MSG_SQL_TERMINAL_PAYLOADS =
     "SELECT tool_calls FROM messages WHERE role='assistant' AND tool_calls IS NOT NULL "
     "AND tool_calls LIKE '%terminal%' AND timestamp >= ?";
@@ -779,7 +790,10 @@ json_t *w30_messages_29cf8f_p3_sql_spillover_reference(const json_t *in) {
     json_t *values = json_array();
     size_t n = json_len(rows);
     char sql[1024];
-    if (n > (size_t)MSG_SPILLOVER_LIMIT) n = (size_t)MSG_SPILLOVER_LIMIT;
+    /* Upstream (messages.py:744) runs `SELECT content, api_content FROM messages WHERE {filter}`
+       with no LIMIT and reads every matching row. The port appended `LIMIT 20001` and silently
+       truncated the row list to match, so any store with more spillover rows than that reported a
+       short reference set -- the sqlite media sweep would then re-read the same rows forever. */
     for (size_t i = 0; i < n; i++) {
         const json_t *pair = json_get(rows, i);
         json_t *item = json_array();
@@ -787,8 +801,8 @@ json_t *w30_messages_29cf8f_p3_sql_spillover_reference(const json_t *in) {
         json_append(item, msg_copy_or_null(json_get(pair, 1)));
         json_append(values, item);
     }
-    snprintf(sql, sizeof(sql), "SELECT content, api_content FROM messages WHERE %s LIMIT %d",
-             MSG_SPILLOVER_SQL_FILTER, MSG_SPILLOVER_LIMIT);
+    snprintf(sql, sizeof(sql), "SELECT content, api_content FROM messages WHERE %s",
+             MSG_SPILLOVER_SQL_FILTER);
     json_set(out, "sql", json_string(sql));
     json_set(out, "out", values);
     return out;

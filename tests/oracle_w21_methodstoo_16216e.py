@@ -102,6 +102,23 @@ def build_state(state):
         "tools.mcp_tool_config": SimpleNamespace(_interpolate_env_vars=interp),
         "tools.mcp_tool_scope": SimpleNamespace(_resolve_server_key=lambda name: name),
         "tools.mcp_tool_common": SimpleNamespace(_core=core),
+        # The MCP helpers moved into a package: the live module now asks for tools.mcp.* and the
+        # oracle still registered the flat tools.mcp_tool_* names, so every case died inside
+        # build_state with KeyError('tools.mcp.config') before the function under test ran (F31).
+        "tools.mcp.config": SimpleNamespace(_interpolate_env_vars=interp),
+        "tools.mcp.scope": SimpleNamespace(_resolve_server_key=lambda name: name),
+        "tools.mcp.common": SimpleNamespace(_core=core),
+        "tools.mcp.liveness": SimpleNamespace(
+            status=lambda name: None,
+            describe=lambda decl, availability, state_name, display: "",
+        ),
+        "hermes_platform.declaration": SimpleNamespace(lookup=lambda name: None),
+        "hermes_cli.agent_plugins": SimpleNamespace(
+            load_agent_plugin=lambda a, b: SimpleNamespace(manifest={})),
+        "hermes_cli.plugins_manifest": SimpleNamespace(
+            portable_mcp_server_name=lambda key, name: f"{key}:{name}"),
+        "hermes_cli.plugins_cmd_catalog": SimpleNamespace(
+            catalog_install_record=lambda plugin_dir: None),
         "hermes_cli.plugins": SimpleNamespace(discover_plugins=lambda: None,
                                              get_plugin_manager=lambda: manager),
         "hermes_cli.config": SimpleNamespace(

@@ -724,3 +724,29 @@ part of the loop.
 
 **Left red on purpose:** `w20_search_de6deb` (5 real mismatches in `store_call`) and `w10_modelsdete_a35568`
 (6 mismatches) now *measure* instead of grading SILENT; neither is patched to green.
+
+## F31 — the caller contract moved; the oracle and the port were both still on the old one
+
+Two different failures with one shape: a function whose *inputs* changed upstream.
+
+**A. `KeyError` in the oracle (measurement was blind, not the port).**
+`w21_methodstoo_16216e` reported 50/50 mismatches, every one `live-error=KeyError('tools.mcp.config')`.
+The MCP helpers moved into a package (`tools/mcp/{config,scope,common,liveness}.py`), so the live module asks
+`_tools_mod("tools.mcp.config")`; the oracle's `modules` map still held the flat `tools.mcp_tool_config` keys and
+`build_state` raised on the lookup before any function ran. Registering the new dotted names (plus the five new
+collaborators: `hermes_cli.agent_plugins`, `hermes_cli.plugins_manifest`, `hermes_cli.plugins_cmd_catalog`,
+`hermes_platform.declaration`, `tools.mcp.liveness`) took the area **50 → 0**.
+Same class in `w30_search_d40ff0_p2`: `_search_cjk` now builds `filters = {k: route[k] for k in (… "session_ids",
+"compacted_in_session")}` — it *indexes* the route, so the oracle's partial dict raised `KeyError('session_ids')`.
+The oracle now passes the full caller keyword set. **3 areas, 52 cases, all blind to real behaviour.**
+
+**B. Real port divergences the fix exposed (these are the interesting ones).**
+- `message_storage_state` returned `{session_id, visibility}`; upstream returns `MessageStorageState(…,
+  superseded=bool(row["superseded"]))` and its query selects `SUPERSEDED_ORIGINAL_SQL AS superseded`. A superseded
+  original (active=0, compacted=0, with a live twin carrying the same `message_uid`) was indistinguishable from an
+  ordinary rewound row. Port now emits the field and the query selects the column, byte-for-byte.
+- `spillover_reference` emitted `… WHERE {filter} LIMIT 20001` and truncated the row list to match. Upstream
+  (`messages.py:744`) has **no LIMIT** and reads every matching row. A store with more spillover rows than the cap got
+  a short reference set, so the media sweep would re-read the same rows indefinitely. LIMIT and the truncation removed.
+
+Green: `w21_methodstoo_16216e`, `w30_messages_29cf8f_p1/p2/p3`, `w30_search_d40ff0_p2` (bake, record, sweep MATCH).

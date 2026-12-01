@@ -114,6 +114,12 @@ class _PathProbe:
 
 
 def filt(r):
+    """The full keyword set the live caller always passes.
+
+    _search_cjk builds `filters = {k: route[k] for k in (... "session_ids", "compacted_in_session")}`
+    -- it INDEXES the route, so a partial dict raised KeyError('session_ids') and every case in the
+    area reported a live-error instead of a comparison (F31). Defaults mirror the caller's own.
+    """
     return dict(
         include_inactive=bool(r.get("include_inactive", False)),
         source_filter=r.get("source_filter"),
@@ -121,6 +127,8 @@ def filt(r):
         role_filter=r.get("role_filter"),
         after_ts=r.get("after_ts"),
         before_ts=r.get("before_ts"),
+        session_ids=r.get("session_ids"),
+        compacted_in_session=r.get("compacted_in_session"),
     )
 
 
