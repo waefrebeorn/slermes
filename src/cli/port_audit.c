@@ -22,20 +22,47 @@
 #define TRUNC_MARKER_LEN ((size_t)14)              /* "...[truncated]" = 14 chars */
 #define KEEP_LEN (MAX_FIELD_LENGTH - TRUNC_MARKER_LEN) /* 242 */
 
+/* Python's len() and slicing count CHARACTERS, so a 200-character string of two-byte letters is
+ * 200 long and is NOT truncated, while this function's byte count said 400 and cut it mid-sequence
+ * (the port emitted a replacement character before "...[truncated]"). Count code points, and cut on a
+ * code point boundary so a truncated value is still valid UTF-8. */
+static size_t utf8_cp_count(const char *s)
+{
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if ((*p & 0xC0) != 0x80) n++;
+    return n;
+}
+
+static size_t utf8_byte_index(const char *s, size_t cps)
+{
+    size_t seen = 0;
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p) {
+        if ((*p & 0xC0) != 0x80) {
+            if (seen == cps) return (size_t)(p - (const unsigned char *)s);
+            seen++;
+        }
+        p++;
+    }
+    return (size_t)(p - (const unsigned char *)s);
+}
+
 static char *bounded_str(const char *s)
 {
-    size_t n = strlen(s);
-    if (n <= MAX_FIELD_LENGTH) {
+    if (utf8_cp_count(s) <= MAX_FIELD_LENGTH) {
+        size_t n = strlen(s);
         char *cp = malloc(n + 1);
         if (cp) memcpy(cp, s, n + 1);
         return cp;
     }
-    /* keep 241 chars + "...[truncated]" -> total 256 */
-    char *out = malloc(KEEP_LEN + TRUNC_MARKER_LEN + 1);
+    /* value[:256 - len(marker)] + marker -> 242 characters + "...[truncated]" */
+    size_t keep_bytes = utf8_byte_index(s, KEEP_LEN);
+    char *out = malloc(keep_bytes + TRUNC_MARKER_LEN + 1);
     if (!out) return NULL;
-    memcpy(out, s, KEEP_LEN);
-    memcpy(out + KEEP_LEN, TRUNC_MARKER, TRUNC_MARKER_LEN);
-    out[KEEP_LEN + TRUNC_MARKER_LEN] = '\0';
+    memcpy(out, s, keep_bytes);
+    memcpy(out + keep_bytes, TRUNC_MARKER, TRUNC_MARKER_LEN);
+    out[keep_bytes + TRUNC_MARKER_LEN] = 0;
     return out;
 }
 
