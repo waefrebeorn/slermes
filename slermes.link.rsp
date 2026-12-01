@@ -4930,6 +4930,12 @@ lib/libtranscribe/transcription_registry.o
 lib/libcurses_widget/curses_widget.o
 lib/libhive/hive.o
 lib/libomap/omap.o
+lib/wubuhive/src/wb_budget.o
+lib/wubuhive/src/wb_frame.o
+lib/wubuhive/src/wb_hive.o
+lib/wubuhive/src/wb_pool.o
+lib/wubuhive/src/wb_tagheap.o
+lib/wubuhive/src/wb_tls.o
 lib/c11_whisper/c11_whisper_model.o
 lib/c11_whisper/c11_whisper_math.o
 lib/c11_whisper/c11_whisper_encoder.o
