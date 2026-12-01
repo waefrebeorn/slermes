@@ -1886,3 +1886,42 @@ long.
 stripped AFTER the wire normalizer, and `find_retired_primary_model` prefers `model.default` over `model.model`.
 
 Both ported C11 with harnesses (28 and 23 cases), recorded, sweep MATCH.
+
+
+## F80 — The handoff predicates were shipped but ungated, and three of them were wrong (CLOSED, flow6 4 -> 0 of 119; new gate 28 cases)
+
+`agent/context_compressor_handoff_drive.py` (#80622) had been ported INTO `context_compressor_pure.c` under PoP
+annotations, with no oracle anywhere: nothing measured `_handoff_carries_live_user_content`,
+`reference_handoff_would_drive_next_model_call` or `is_compaction_summary_message`. Three defects lived there:
+
+1. **`_strip_context_summary_handoff_message` never returned NULL.** The reference says outright "Returns a copy for
+   non-handoff rows, the unwrapped prior-tail content for merged handoffs, and **None for standalone ones**"
+   (session_rules/turns.py:641-644). The port fell back to a copy for every case, so
+   `_handoff_carries_live_user_content` -- `strip(...) is not None` -- was **vacuously true for every summary row**, and
+   `reference_handoff_would_drive_next_model_call` could never return true. The watercup gate for the strip had already
+   documented this as an excluded divergence ("fail-open vs fail-drop contract gap"); nothing acted on it.
+2. **The merged-completed-assistant exemption was missing** from the drive scan: a merged handoff delivered as an
+   assistant reply with `finish_reason == "stop"` and no `tool_calls` is the model's own answer, not a row still
+   carrying the user's ask.
+3. **`is_compaction_summary_message` had no paraphrased path** (#132934) and leaked a `json_string` per call. A handoff
+   the model re-emits keeps the bracketed marker but paraphrases the boilerplate, so the byte-exact prefix match misses
+   it: the new `cc_is_paraphrased_handoff_head` requires the marker, compaction vocabulary inside the 400-character
+   opening window, AND a `## Historical Task Snapshot` / `## Active Task` section -- a reply that merely quotes the
+   marker stays a normal turn.
+
+Also fixed: the delimiter form now strips BOTH ends of the prior tail (`content.split(delim,1)[0].strip()`), and
+`cc_is_compaction_summary_message` reads the content node instead of allocating a throwaway `json_string`.
+
+## F81 — Compaction summaries never reached the native replay sidecars (CLOSED, same batch)
+
+`_merge_summary_into_tail_row` ends with
+`carry_summary_into_replay_sidecars(msg, prefix=prefix, suffix=suffix)` -- "The converters replay native sidecars
+instead of content: carry the added text into them" (agent/context_compressor.py:4912-4913). The port stopped at the
+metadata and instead called `drop_stale_api_content`, **which the reference does not call in this function at all**. So
+every converter-driven provider (Anthropic/Bedrock native blocks) replayed a conversation WITHOUT the compaction text --
+the model was handed a stripped history and told to continue. The oracle also could not run at all
+(`NameError: carry_summary_into_replay_sidecars`, 4 cases comparing a raised oracle against a real C result).
+
+Port corrected to the reference's prefix/suffix order, generator updated to script the new seam, and the oracle's stub
+made read-only (an earlier version rewrote `msg["content"]`, which made the reference look like it duplicated the
+prefix inside the message).

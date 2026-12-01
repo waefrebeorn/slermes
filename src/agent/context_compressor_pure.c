@@ -787,6 +787,77 @@ int cc_has_compressed_summary_metadata(const json_t *message) {
             && !(v->type == JSON_STRING && strlen(v->str_val) == 0));
 }
 
+/* ── #132934: a handoff the model PARAPHRASED behind the bracketed marker ────────────────────────────────
+ * session_rules/turns.py:520-545. The marker alone is not enough (a reply may quote it while discussing
+ * compaction), so the opening window must carry compaction vocabulary AND the body must keep a task section. */
+/* Literal brackets, not \x5B/\x5D: a hex escape is greedy and \x5BCONTEXT would read C as a hex digit. */
+#define CC_HANDOFF_MARKER "[" "CONTEXT COMPACTION " "\xE2\x80\x94" " REFERENCE ONLY" "]"
+#define CC_PARAPHRASED_WINDOW 400
+
+static size_t cc_window_end_bytes(const char *s, size_t start, size_t chars) {
+    size_t i = start, n = 0;
+    while (s[i] && n < chars) {
+        unsigned char ch = (unsigned char)s[i];
+        size_t step = (ch < 0x80) ? 1 : (ch >> 5) == 0x6 ? 2 : (ch >> 4) == 0xE ? 3 : (ch >> 3) == 0x1E ? 4 : 1;
+        i += step;
+        n++;
+    }
+    return i;
+}
+
+static int cc_contains_ci(const char *hay, size_t len, const char *needle) {
+    size_t nl = strlen(needle);
+    if (!nl || len < nl) return 0;
+    for (size_t i = 0; i + nl <= len; i++) {
+        size_t j = 0;
+        while (j < nl && tolower((unsigned char)hay[i + j]) == tolower((unsigned char)needle[j])) j++;
+        if (j == nl) return 1;
+    }
+    return 0;
+}
+
+/* _HISTORICAL_TASK_SECTION_RE = (?ms)^(?:## Historical Task Snapshot|## Active Task)\s*\n.*?(?=^## |\Z)
+ * With DOTALL the lazy body can always run to the end of the string, so `search` reduces to: some line starts with
+ * one of the two headings (followed by optional trailing spaces and a newline). */
+static int cc_has_task_section(const char *text) {
+    static const char *const HEADS[] = {"## Historical Task Snapshot", "## Active Task"};
+    const char *p = text;
+    while (p && *p) {
+        for (size_t h = 0; h < sizeof(HEADS) / sizeof(*HEADS); h++) {
+            size_t hl = strlen(HEADS[h]);
+            if (strncmp(p, HEADS[h], hl) == 0) {
+                const char *q = p + hl;
+                while (*q && *q != '\n' && isspace((unsigned char)*q)) q++;
+                if (*q == '\n') return 1;
+            }
+        }
+        const char *nl = strchr(p, '\n');
+        if (!nl) break;
+        p = nl + 1;
+    }
+    return 0;
+}
+
+int cc_is_paraphrased_handoff_head(const char *text) {
+    if (!text) return 0;
+    size_t ml = strlen(CC_HANDOFF_MARKER);
+    if (strncmp(text, CC_HANDOFF_MARKER, ml) != 0) return 0;
+    size_t end = cc_window_end_bytes(text, ml, CC_PARAPHRASED_WINDOW);
+    int vocab = cc_contains_ci(text + ml, end - ml, "compacted") || cc_contains_ci(text + ml, end - ml, "handoff");
+    return vocab && cc_has_task_section(text);
+}
+
+/* Only a finished assistant TEXT reply can be a paraphrased handoff echo (turns.py:597-603). A user may paste the
+ * marker, and an assistant row that issued tool calls is live work: classifying it as a handoff orphans its results. */
+static int cc_may_carry_paraphrased_handoff(const json_t *message) {
+    if (!message || message->type != JSON_OBJECT) return 0;
+    const char *role = json_get_str(message, "role", NULL);
+    if (!role || strcmp(role, "assistant") != 0) return 0;
+    json_t *tc = json_obj_get(message, "tool_calls");
+    return !(tc && tc->type != JSON_NULL && !(tc->type == JSON_BOOL && !tc->bool_val) &&
+             !(tc->type == JSON_ARRAY && json_len(tc) == 0));
+}
+
 /* PoP: cc_is_context_summary_content @ agent/context_compressor.py:_is_context_summary_content */
 int cc_is_context_summary_content(const json_t *content) {
     return cc_classify_summary_content(content) != NULL;
@@ -946,57 +1017,86 @@ int cc_find_context_summaries(const json_t *messages, int start, int end,
     return count;
 }
 
-/* PoP: json_t @ agent/context_compressor.py:_strip_context_summary_handoff_message */
-/* Returns a NEW message json_t (caller frees) with stale handoff data dropped,
- * merged prior-tail content preserved. Returns NULL on alloc failure. */
-json_t *cc_strip_context_summary_handoff_message(const json_t *message) {
-    if (!message || message->type != JSON_OBJECT) return json_copy(message);
-    json_t *content = json_obj_get(message, "content");
-    int is_summary = cc_is_context_summary_content(content) ||
-                     cc_has_compressed_summary_metadata(message);
-    if (!is_summary) return json_copy(message);
+bool cc_is_compaction_summary_message(const json_t *message);   /* defined below; the strip needs it here */
 
-    if (content->type == JSON_STRING) {
-        const char *c = content->str_val;
+/* PoP: json_t @ agent/context_compressor.py:_strip_context_summary_handoff_message */
+/* Returns a NEW message json_t (caller frees) with stale handoff data dropped, merged prior-tail content
+ * preserved -- and NULL for a STANDALONE handoff, which is the contract the reference states outright:
+ *   "Returns a copy for non-handoff rows, the unwrapped prior-tail content for merged handoffs
+ *    (delimiter form, or legacy end-marker form), and None for standalone ones."   (session_rules/turns.py:641-644)
+ * The port used to return a copy in every case, which made every caller's `is not None` test vacuously true -- in
+ * particular _handoff_carries_live_user_content, so reference_handoff_would_drive_next_model_call could never be true
+ * (a summary-only turn was never recognised). The watercup gate for this function documented the gap and excluded
+ * those cases from its walk; this closes it. */
+json_t *cc_strip_context_summary_handoff_message(const json_t *message) {
+    if (!message || message->type != JSON_OBJECT) return json_copy(message);   /* not a dict: returned as-is */
+    json_t *content = json_obj_get(message, "content");
+    if (!cc_is_compaction_summary_message(message)) return json_copy(message); /* non-handoff row: a copy */
+
+    if (content && content->type == JSON_STRING) {
+        const char *c = content->str_val ? content->str_val : "";
+        char *prior = NULL;
         if (strstr(c, CC_MERGED_SUMMARY_DELIMITER)) {
-            char *prior = strdup(c);
+            prior = strdup(c);
             if (!prior) return NULL;
             char *d = strstr(prior, CC_MERGED_SUMMARY_DELIMITER);
             *d = '\0';
+            /* content.split(delim, 1)[0].strip() -- BOTH ends */
+            size_t pl = strlen(prior);
+            while (pl && (prior[pl - 1] == ' ' || prior[pl - 1] == '\t' || prior[pl - 1] == '\n' || prior[pl - 1] == '\r'))
+                prior[--pl] = '\0';
             char *p = prior;
             while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             if (strncmp(p, CC_MERGED_PRIOR_CONTEXT_HEADER, strlen(CC_MERGED_PRIOR_CONTEXT_HEADER)) == 0) {
                 p += strlen(CC_MERGED_PRIOR_CONTEXT_HEADER);
                 while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
             }
-            if (*p) {
-                json_t *out = json_copy(message);
-                json_set(out, "content", json_string(p));
-                json_obj_del(out, CC_COMPRESSED_SUMMARY_METADATA_KEY);
-                free(prior);
-                return out;
-            }
-            free(prior);
+            if (!*p) { free(prior); prior = NULL; }
+            else if (p != prior) memmove(prior, p, strlen(p) + 1);
         } else {
             char *mc = strstr(c, CC_SUMMARY_END_MARKER);
             if (mc) {
-                char *remainder = strdup(mc + strlen(CC_SUMMARY_END_MARKER));
-                if (!remainder) return NULL;
-                char *r = remainder;
+                prior = strdup(mc + strlen(CC_SUMMARY_END_MARKER));
+                if (!prior) return NULL;
+                char *r = prior;
                 while (*r == ' ' || *r == '\t' || *r == '\n' || *r == '\r') r++;
-                if (*r) {
-                    json_t *out = json_copy(message);
-                    json_set(out, "content", json_string(r));
-                    json_obj_del(out, CC_COMPRESSED_SUMMARY_METADATA_KEY);
-                    free(remainder);
-                    return out;
-                }
-                free(remainder);
+                if (!*r) { free(prior); prior = NULL; }
+                else if (r != prior) memmove(prior, r, strlen(r) + 1);
             }
         }
+        if (prior) {
+            json_t *out = json_copy(message);
+            json_set(out, "content", json_string(prior));
+            json_obj_del(out, CC_COMPRESSED_SUMMARY_METADATA_KEY);
+            free(prior);
+            return out;
+        }
+        return NULL;                                            /* standalone: nothing to keep */
     }
-    /* list content / unhandled: fall back to a copy */
-    return json_copy(message);
+
+    if (content && content->type == JSON_ARRAY) {
+        /* List content: keep the parts before the delimiter (the reference unwraps block lists the same way). */
+        json_t *kept = json_array();
+        int found = 0;
+        size_t n = json_len(content);
+        for (size_t i = 0; i < n; i++) {
+            json_t *part = json_get(content, i);
+            const char *txt = NULL;
+            if (part && part->type == JSON_OBJECT) txt = json_get_str(part, "text", NULL);
+            else if (part && part->type == JSON_STRING) txt = part->str_val;
+            if (txt && strstr(txt, CC_MERGED_SUMMARY_DELIMITER)) { found = 1; break; }
+            json_append(kept, json_copy(part));
+        }
+        if (found && json_len(kept) > 0) {
+            json_t *out = json_copy(message);
+            json_set(out, "content", kept);
+            json_obj_del(out, CC_COMPRESSED_SUMMARY_METADATA_KEY);
+            return out;
+        }
+        json_free(kept);
+        return NULL;
+    }
+    return NULL;                                                /* summary with no string/list body: standalone */
 }
 
 /* ── threshold math (pure) ──────────────────────────────────────────────── */
@@ -1301,37 +1401,58 @@ int cc_strip_persistence_markers(json_t *messages) {
 /* PoP: cc_handoff_carries_live_user_content @ agent/context_compressor.py:_handoff_carries_live_user_content */
 /* True when a summary-bearing row still carries a live user ask after the handoff is stripped. */
 bool cc_handoff_carries_live_user_content(const json_t *message) {
+    /* `isinstance(message, dict) and ContextCompressor._strip_context_summary_handoff_message(message) is not None`
+     * -- no summary pre-check: the strip already answers "a copy" for a non-handoff row. Callers pass rows they have
+     * already classified, and the pre-check used to hide the standalone case behind the strip's copy fallback. */
     if (!message || message->type != JSON_OBJECT) return false;
-    if (!cc_is_context_summary_message(message)) return false;
-    return cc_strip_context_summary_handoff_message(message) != NULL;
+    json_t *stripped = cc_strip_context_summary_handoff_message(message);
+    int carries = stripped != NULL;
+    if (stripped) json_free(stripped);
+    return carries;
 }
 
 /* PoP: handoff @ agent/context_compressor.py:reference_handoff_would_drive_next_model_call */
 /* True when the next model call would be driven ONLY by a handoff (no real
  * user/tool continuation after the last driving summary handoff). */
 bool cc_reference_handoff_would_drive_next_model_call(const json_t *messages) {
-    if (!messages) return false;
-    int n = (int)json_len(messages);
+    if (!messages || messages->type != JSON_ARRAY) return false;
+    size_t n = json_len(messages);
     if (n == 0) return false;
-    int last_driving_handoff = -1;
-    for (int i = 0; i < n; i++) {
-        json_t *msg = json_get(messages, (size_t)i);
-        if (!msg) continue;
-        if (!cc_is_context_summary_message(msg)) continue;
-        if (cc_handoff_carries_live_user_content(msg)) continue;
-        last_driving_handoff = i;
+    long last_driving_handoff = -1;
+    for (size_t i = 0; i < n; i++) {
+        json_t *msg = json_get(messages, i);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        if (!cc_is_compaction_summary_message(msg)) continue;
+        /* A MERGED handoff delivered as a finished assistant reply (finish_reason "stop", no tool_calls) is the
+         * model's own answer, not a row still carrying the user's ask: it must not be skipped as a driver. */
+        int merged_completed_assistant = 0;
+        const char *role = json_get_str(msg, "role", NULL);
+        if (role && strcmp(role, "assistant") == 0) {
+            char *cls = cc_classify_summary_content(json_obj_get(msg, "content"));
+            int merged = cls && strcmp(cls, "merged") == 0;
+            if (cls) free(cls);
+            const char *finish = json_get_str(msg, "finish_reason", NULL);
+            json_t *tc = json_obj_get(msg, "tool_calls");
+            int has_calls = tc && tc->type != JSON_NULL && !(tc->type == JSON_BOOL && !tc->bool_val) &&
+                            !(tc->type == JSON_ARRAY && json_len(tc) == 0);
+            merged_completed_assistant = merged && finish && strcmp(finish, "stop") == 0 && !has_calls;
+        }
+        /* Embedded live ask or pending tool_calls -> not a sole-handoff driver. */
+        if (!(cc_handoff_carries_live_user_content(msg) && !merged_completed_assistant))
+            last_driving_handoff = (long)i;
     }
     if (last_driving_handoff < 0) return false;
-    for (int i = last_driving_handoff + 1; i < n; i++) {
-        json_t *msg = json_get(messages, (size_t)i);
-        if (!msg) continue;
-        const char *role = json_get_str(msg, "role", "");
-        if (strcmp(role, "tool") == 0) return false;
-        if (strcmp(role, "assistant") == 0 && json_obj_get(msg, "tool_calls")) return false;
-        if (cc_is_actionable_user_turn(msg) && !cc_is_synthetic_compression_user_turn(msg))
-            return false;
-        if (cc_is_context_summary_message(msg) && cc_handoff_carries_live_user_content(msg))
-            return false;
+    for (size_t i = (size_t)last_driving_handoff + 1; i < n; i++) {
+        json_t *msg = json_get(messages, i);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        const char *role = json_get_str(msg, "role", NULL);
+        if (role && strcmp(role, "tool") == 0) return false;
+        json_t *tc = json_obj_get(msg, "tool_calls");
+        int has_calls = tc && tc->type != JSON_NULL && !(tc->type == JSON_BOOL && !tc->bool_val) &&
+                        !(tc->type == JSON_ARRAY && json_len(tc) == 0);
+        if (role && strcmp(role, "assistant") == 0 && has_calls) return false;
+        if (cc_is_actionable_user_turn(msg) && !cc_is_synthetic_compression_user_turn(msg)) return false;
+        if (cc_is_compaction_summary_message(msg) && cc_handoff_carries_live_user_content(msg)) return false;
     }
     return true;
 }
@@ -1952,19 +2073,22 @@ static json_t *cc_json_string_slice(const char *s, size_t len)
 bool cc_is_compaction_summary_message(const json_t *message)
 {
     if (!message) return false;
-    if (message->type == JSON_OBJECT &&
-        cc_has_compressed_summary_metadata(message))
-        return true;
-    const char *content = NULL;
     if (message->type == JSON_OBJECT) {
-        content = json_get_str(message, "content", NULL);
-        if (!content) {
-            /* non-string content: run heuristics on the node itself */
-            return cc_is_context_summary_content(json_obj_get(message, "content"));
-        }
-        return cc_is_context_summary_content(json_string(content));
+        if (cc_has_compressed_summary_metadata(message)) return true;
+        json_t *content = json_obj_get(message, "content");
+        if (cc_is_context_summary_content(content)) return true;
+        /* #132934: "Paraphrased echoes are model output; a user pasting the marker stays a user turn"
+         * (session_rules/turns.py:591-594) -- only a finished assistant text reply may carry one. */
+        if (!cc_may_carry_paraphrased_handoff(message)) return false;
+        char *text = cc_content_text_for_contains(content);
+        if (!text) return false;
+        char *p = text;
+        while (*p && isspace((unsigned char)*p)) p++;
+        int hit = cc_is_paraphrased_handoff_head(p);
+        free(text);
+        return hit;
     }
-    return cc_is_context_summary_content(message);
+    return cc_is_context_summary_content(message);      /* non-dict: the public wrapper checks the content itself */
 }
 
 /* PoP: _handoff_only_content @ agent/context_compressor.py:_handoff_only_content */

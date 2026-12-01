@@ -241,7 +241,12 @@ int *cc_blank_echo_indices_after(const json_t *messages, int user_idx, int *out_
 
 int  cc_find_context_summaries(const json_t *messages, int start, int end,
                                int *out_idx, char **out_bodies, int limit);
-json_t *cc_strip_context_summary_handoff_message(const json_t *message); /* caller frees */
+json_t *cc_strip_context_summary_handoff_message(const json_t *message); /* caller frees; NULL for STANDALONE */
+bool cc_is_compaction_summary_message(const json_t *message);
+bool cc_handoff_carries_live_user_content(const json_t *message);
+bool cc_reference_handoff_would_drive_next_model_call(const json_t *messages);
+/* #132934: a handoff the model paraphrased behind the bracketed marker (session_rules/turns.py:533-545). */
+int cc_is_paraphrased_handoff_head(const char *text);
 
 long  cc_coerce_threshold_tokens_cap(const json_t *value);   /* -1 == None */
 double cc_effective_threshold_percent(long context_length, double threshold_percent);

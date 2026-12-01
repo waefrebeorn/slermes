@@ -64,8 +64,8 @@ SEAMS = [
     "_fresh_compaction_message_copy", "_content_text_for_contains",
     "_append_text_to_content", "_strip_context_summary_handoff_message",
     "_build_anchor_index", "_build_verbatim_user_section", "_build_recovery_footer",
-    "_redact_compaction_text", "drop_stale_api_content", "demote_stale_tail_tools",
-    "_caller_attempt_is_current", "md5hex",
+    "_redact_compaction_text", "drop_stale_api_content", "carry_summary_into_replay_sidecars",
+    "demote_stale_tail_tools", "_caller_attempt_is_current", "md5hex",
 ]
 
 # self-method seams: bound on the SimpleNamespace self under the LIVE attr name.
@@ -219,6 +219,15 @@ def install_seams(ns):
             "session_id": session_id, "n": len_turns}))
     ns["drop_stale_api_content"] = (
         lambda msg: _fire("drop_stale_api_content", {"msg": msg}))
+    # agent/context_compressor.py:58 imports BOTH helpers from session_rules.turns; only drop_stale_api_content was
+    # bound, so `_merge_summary_into_tail_row` raised NameError before its second step and 4 cases compared a raised
+    # oracle against a real C result.
+    # carry_summary_into_replay_sidecars only READS the message (it copies the added text into native replay
+    # sidecars); an earlier version of this stub rewrote msg["content"], which made the reference look like it
+    # duplicated the prefix inside the message.
+    ns["carry_summary_into_replay_sidecars"] = (
+        lambda msg, prefix="", suffix="": _fire("carry_summary_into_replay_sidecars",
+                                                {"msg": msg, "prefix": prefix, "suffix": suffix}))
     ns["demote_stale_tail_tools"] = (
         lambda messages, tail_start, _session_id: _fire("demote_stale_tail_tools", {
             "messages": messages, "tail_start": tail_start, "session_id": _session_id}))
@@ -391,7 +400,8 @@ def main_gate():
         "_fresh_compaction_message_copy", "_content_text_for_contains",
         "_append_text_to_content", "_strip_context_summary_handoff_message",
         "_build_anchor_index", "_build_verbatim_user_section", "_build_recovery_footer",
-        "_redact_compaction_text", "drop_stale_api_content", "demote_stale_tail_tools",
+        "_redact_compaction_text", "drop_stale_api_content", "carry_summary_into_replay_sidecars",
+        "demote_stale_tail_tools",
         "_caller_attempt_is_current", "md5hex",
     }
     recs = []

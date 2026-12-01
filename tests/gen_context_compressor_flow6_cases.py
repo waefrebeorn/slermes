@@ -343,7 +343,7 @@ case("_augment_summary_lean", self=lean(), summary="", turns_to_summarize=_turns
          "_build_verbatim_user_section": "[u]", "_build_recovery_footer": exc("BaseException", "b")})
 case("_augment_summary_lean", self=lean(), summary="BASE", turns_to_summarize=_turns)  # fail-closed
 
-# ── _merge_summary_into_tail_row (seams _append_text_to_content, drop_stale_api_content;
+# ── _merge_summary_into_tail_row (seams _append_text_to_content, carry_summary_into_replay_sidecars;
 #                                   mutates msg) ──
 def mself(**over):
     s = {"_summary_has_user_turn": False}
@@ -354,24 +354,24 @@ def mself(**over):
 case("_merge_summary_into_tail_row", self=mself(), msg={"role": "user", "content": "old"},
      summary="SUM", summary_role="user", force_user_leading=True,
      io={"_append_text_to_content": ["old\n\nSUM\n\n" + END + "\n\n"],
-         "drop_stale_api_content": None})
+         "carry_summary_into_replay_sidecars": None})
 case("_merge_summary_into_tail_row", self=mself(_summary_has_user_turn=True),
      msg={"role": "user", "content": "old"}, summary="SUM", summary_role="assistant",
      force_user_leading=False,
      io={"_append_text_to_content": ["old\n\n" + DELIM + "\n\nSUM\n\n" + END,
                                      HDR + "\nold\n\n" + DELIM + "\n\nSUM\n\n" + END],
-         "drop_stale_api_content": None})
+         "carry_summary_into_replay_sidecars": None})
 case("_merge_summary_into_tail_row", self=mself(), msg={}, summary="S", summary_role="user",
      force_user_leading=True,
      io={"_append_text_to_content": ["\n\nS\n\n" + END + "\n\n"],
-         "drop_stale_api_content": None})
+         "carry_summary_into_replay_sidecars": None})
 case("_merge_summary_into_tail_row", self=mself(), msg={"role": "user", "content": "old"},
      summary="S", summary_role="user", force_user_leading=False,
      io={"_append_text_to_content": exc("ValueError", "v")})
 case("_merge_summary_into_tail_row", self=mself(), msg={"role": "user", "content": "old"},
      summary="S", summary_role="user", force_user_leading=True,
      io={"_append_text_to_content": ["new content"],
-         "drop_stale_api_content": exc("KeyboardInterrupt", "k")})
+         "carry_summary_into_replay_sidecars": exc("KeyboardInterrupt", "k")})
 case("_merge_summary_into_tail_row", self=mself(), msg={"role": "user", "content": "old"},
      summary="S", summary_role="user", force_user_leading=True)  # fail-closed
 

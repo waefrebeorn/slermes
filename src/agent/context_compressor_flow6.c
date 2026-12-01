@@ -687,7 +687,14 @@ static json_t *cc6_augment_summary_lean(cc6_io_t *io, const json_t *in, json_t *
     return cc6_s(cur);
 }
 
-/* PoP: cc6_merge_summary_into_tail_row @ agent/context_compressor.py:_merge_summary_into_tail_row */
+/* PoP: cc6_merge_summary_into_tail_row @ agent/context_compressor.py:_merge_summary_into_tail_row
+ *
+ * The reference (:4889-4914) builds a PREFIX and a SUFFIX, applies them in one order per branch, stamps the metadata,
+ * and then hands the added text to `carry_summary_into_replay_sidecars(msg, prefix=..., suffix=...)` -- "The converters
+ * replay native sidecars instead of content: carry the added text into them" (:4912-4913). The port built both pieces
+ * correctly but stopped at the metadata and called `drop_stale_api_content` (which the reference does not call here),
+ * so the native replay sidecars never received the summary: every converter-driven provider replayed a conversation
+ * WITHOUT the compaction text. */
 static json_t *cc6_merge_summary_into_tail_row(cc6_io_t *io, const json_t *in, json_t *st)
 {
     json_t *msg = (json_t *)cc6_get(st, "msg");
@@ -697,43 +704,51 @@ static json_t *cc6_merge_summary_into_tail_row(cc6_io_t *io, const json_t *in, j
     const char *summary = cc6_str(cc6_get(in, "summary")) ? cc6_str(cc6_get(in, "summary")) : "";
     const char *role = cc6_str(cc6_get(in, "summary_role")) ? cc6_str(cc6_get(in, "summary_role")) : "";
     int force = cc6_truth(cc6_get(in, "force_user_leading"));
-    json_t *added;
+    char *prefix = NULL, *suffix = NULL;
+
     if (force && strcmp(role, "user") == 0) {
-        char *addn = cc6_xfmt("%s\n\n%s\n\n", summary, CC6_END_MARKER);
+        /* summary must lead the first visible message; the real request follows the end marker */
+        prefix = cc6_xfmt("%s\n\n%s\n\n", summary, CC6_END_MARKER);
+        suffix = cc6_xfmt("%s", "");
         json_t *a = json_object();
         json_set(a, "content", json_string(old));
-        json_set(a, "addition", json_string(addn));
+        json_set(a, "addition", json_string(prefix));
         json_set(a, "prepend", json_bool(1));
-        free(addn);
-        added = cc6_call(io, "_append_text_to_content", a);
-        if (cc6_is_raise(added)) return added;
+        json_t *added = cc6_call(io, "_append_text_to_content", a);
+        if (cc6_is_raise(added)) { free(prefix); free(suffix); return added; }
         json_set(msg, "content", json_copy(added));
         json_free(added);
     } else {
-        char *suffix = cc6_xfmt("\n\n%s\n\n%s\n\n%s", CC6_MERGED_DELIM, summary, CC6_END_MARKER);
+        /* old tail content kept as delimited reference BEFORE the summary; the end marker goes last */
+        prefix = cc6_xfmt("%s\n", CC6_MERGED_HEADER);
+        suffix = cc6_xfmt("\n\n%s\n\n%s\n\n%s", CC6_MERGED_DELIM, summary, CC6_END_MARKER);
         json_t *a1 = json_object();
         json_set(a1, "content", json_string(old));
         json_set(a1, "addition", json_string(suffix));
         json_set(a1, "prepend", json_bool(0));
-        free(suffix);
         json_t *r1 = cc6_call(io, "_append_text_to_content", a1);
-        if (cc6_is_raise(r1)) return r1;
-        char *hdr = cc6_xfmt("%s\n", CC6_MERGED_HEADER);
+        if (cc6_is_raise(r1)) { free(prefix); free(suffix); return r1; }
         json_t *a2 = json_object();
         json_set(a2, "content", json_copy(r1));
-        json_set(a2, "addition", json_string(hdr));
+        json_set(a2, "addition", json_string(prefix));
         json_set(a2, "prepend", json_bool(1));
-        free(hdr); json_free(r1);
-        added = cc6_call(io, "_append_text_to_content", a2);
-        if (cc6_is_raise(added)) return added;
+        json_free(r1);
+        json_t *added = cc6_call(io, "_append_text_to_content", a2);
+        if (cc6_is_raise(added)) { free(prefix); free(suffix); return added; }
         json_set(msg, "content", json_copy(added));
         json_free(added);
     }
     json_set(msg, CC6_META_KEY, json_bool(1));
     json_set(msg, CC6_META_USER_KEY, json_bool(cc6_truth(cc6_get(self, "_summary_has_user_turn"))));
-    json_t *a3 = json_object(); json_set(a3, "msg", json_copy(msg));
-    json_t *d = cc6_call(io, "drop_stale_api_content", a3);
-    if (cc6_is_raise(d)) return d;
-    json_free(d);
+
+    json_t *a3 = json_object();
+    json_set(a3, "msg", json_copy(msg));
+    json_set(a3, "prefix", json_string(prefix));
+    json_set(a3, "suffix", json_string(suffix));
+    json_t *carried = cc6_call(io, "carry_summary_into_replay_sidecars", a3);
+    free(prefix);
+    free(suffix);
+    if (cc6_is_raise(carried)) return carried;
+    json_free(carried);
     return json_null();
 }
