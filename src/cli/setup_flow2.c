@@ -1180,44 +1180,99 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
         json_free(config);
         config = st2_call(io, "load_config", json_object());
         if (st2_is_raise(config)) { ret = config; config = NULL; goto done; }
+        /* power = setup_quick.first_run_power_rows(config, imported_from)
+           labels = [label for _key, label in power] + [label for label, _ in _FIRST_TIME_MODES]
+           pick = prompt_choice("How do you want to power Hermes?", labels, 0)          (setup.py:739-745)
+           The port carried a STATIC three-mode menu instead: Quick Setup was offered as a mode of its own, the dynamic
+           power rows (a claimed welcome trial, a detected subscription) never appeared, and every answer routed by
+           position into _FIRST_TIME_MODES. A first-time user with a live trial landed on "Full setup" -- the wizard they
+           explicitly did not pick. */
+        json_t *pwr_args = json_object();
+        json_set(pwr_args, "config", json_copy(config));   /* project the config itself, not a {"config": ...} wrapper */
+        json_set_hdr(pwr_args, "imported_from", imported_from ? imported_from : "");
+        json_t *power = st2_call(io, "first_run_power_rows", pwr_args);
+        if (st2_is_raise(power)) { ret = power; goto done; }
+        size_t npower = (power && power->type == JSON_ARRAY) ? json_len(power) : 0;
+        const char *fixed_labels[2] = {
+            "Full setup " ST2_EMDASH " walk through every provider, tool & option yourself",
+            "Blank Slate " ST2_EMDASH " everything off except the bare minimum; opt in to each capability"
+        };
+        const char *fixed_runners[2] = {NULL, "_run_blank_slate_setup"};
         json_t *choices = json_array();
-        for (int i = 0; i < ST2_NMODES; i++)
-            json_append(choices, json_string(ST2_MODES[i].label));
+        /* `json_set(pa, "choices", choices)` hands ownership of the array to the seam call: reading it back afterwards
+           was a use-after-free that made the step label randomly "" or the real text. Keep our own copy of the labels. */
+        char **labels = (char **)calloc((size_t)npower + 2, sizeof(char *));
+        for (size_t i = 0; i < npower; i++) {
+            json_t *row = json_get(power, i);
+            const char *lab = "";
+            if (row && row->type == JSON_ARRAY && json_len(row) > 1) lab = json_get_str(json_get(row, 1), "", "");
+            else if (row && row->type == JSON_OBJECT) lab = json_get_str(json_obj_get(row, "label"), "", "");
+            json_append(choices, json_string(lab));
+            if (labels) labels[i] = strdup(lab);
+        }
+        for (int i = 0; i < 2; i++) {
+            json_append(choices, json_string(fixed_labels[i]));
+            if (labels) labels[npower + (size_t)i] = strdup(fixed_labels[i]);
+        }
         json_t *pa = json_object();
-        json_set(pa, "question", json_string("How would you like to set up Hermes?"));
+        json_set_hdr(pa, "question", "How do you want to power Hermes?");
         json_set(pa, "choices", choices);
         json_set(pa, "default", json_number(0.0));
         r = st2_call(io, "prompt_choice", pa);
         if (st2_is_raise(r)) { ret = r; goto done; }
-        double mode_d = (r && r->type == JSON_NUMBER) ? r->num_val : 0.0;
+        double pick_d = (r && r->type == JSON_NUMBER) ? r->num_val : 0.0;
         json_free(r);
-        long long mi = (long long)mode_d;
-        if (mode_d != (double)mi) {
+        long long pick = (long long)pick_d;
+        if (pick_d != (double)pick) {
             ret = st2_raise("TypeError", "tuple indices must be integers or slices, not float");
             goto done;
         }
-        if (mi < 0) mi += ST2_NMODES;
-        if (mi < 0 || mi >= ST2_NMODES) {
-            ret = st2_raise("IndexError", "tuple index out of range");
+        long long total = (long long)npower + 2;
+        long long p = pick < 0 ? pick + total : pick;
+        if (p < 0 || p >= total) {
+            ret = st2_raise("IndexError", "list index out of range");
             goto done;
         }
-        const char *label = ST2_MODES[mi].label;
-        const char *runner = ST2_MODES[mi].runner;
-        if (runner) {
-            /* from hermes_cli import setup_quick; getattr(setup_quick, runner)(*run_args) */
-            char *act = st2_fmt("first_time:%s", runner);
+        if (p < (long long)npower) {
+            json_t *row = json_get(power, (size_t)p);
+            const char *key = "";
+            if (row && row->type == JSON_ARRAY && json_len(row) > 0) key = json_get_str(json_get(row, 0), "", "");
+            else if (row && row->type == JSON_OBJECT) key = json_get_str(json_obj_get(row, "key"), "", "");
+            char *act = st2_fmt("first_time_quick:%s", key);
             json_t *steps = json_array();
-            json_append(steps, st2_step_pair(label, act ? act : ""));
+            json_append(steps, st2_step_pair(labels ? labels[p] : "", act ? act : ""));
             free(act);
             r = st2_call(io, "run_setup_steps", st2_steps_args(steps));
             json_free(steps);
             if (st2_is_raise(r)) { ret = r; goto done; }
             json_free(r);
             r = st2_record_setup_completed(io, config);
+            if (labels) { for (size_t i = 0; i < npower + 2; i++) free(labels[i]); free(labels); }
             if (st2_is_raise(r)) { ret = r; goto done; }
             json_free(r);
             goto done;
         }
+        {
+            int mi = (int)(p - (long long)npower);
+            const char *label = fixed_labels[mi];
+            const char *runner = fixed_runners[mi];
+            if (runner) {
+                char *act = st2_fmt("first_time:%s", runner);
+                json_t *steps = json_array();
+                json_append(steps, st2_step_pair(label, act ? act : ""));
+                free(act);
+                r = st2_call(io, "run_setup_steps", st2_steps_args(steps));
+                json_free(steps);
+                if (st2_is_raise(r)) { ret = r; goto done; }
+                json_free(r);
+                r = st2_record_setup_completed(io, config);
+                if (labels) { for (size_t i = 0; i < npower + 2; i++) free(labels[i]); free(labels); }
+                if (st2_is_raise(r)) { ret = r; goto done; }
+                json_free(r);
+                goto done;
+            }
+        }
+        if (labels) { for (size_t i = 0; i < npower + 2; i++) free(labels[i]); free(labels); }
     }
     r = st2_run_full_setup(io, config, st2_jstr(home),
                            is_existing, imported_from);

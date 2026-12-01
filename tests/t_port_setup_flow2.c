@@ -69,7 +69,14 @@ static json_t *script_call(void *vctx, const char *name, const json_t *args) {
             json_set(ctx->counters, name, json_number(idx + 1));
         }
     } else if (sc) {
-        result = json_copy(sc);
+        /* {"__script__": true, "ret": X} returns X AS A VALUE (a bare array in `seams` is a sequence of consecutive
+           returns, so a seam whose return really is a list needs the wrapper). */
+        if (sc->type == JSON_OBJECT && json_obj_get(sc, "__script__")) {
+            const json_t *inner = json_obj_get(sc, "ret");
+            result = inner ? json_copy(inner) : json_null();
+        } else {
+            result = json_copy(sc);
+        }
     } else {
         char *m = st2_fmt("no script for %s", name);
         result = make_raise("RuntimeError", m);

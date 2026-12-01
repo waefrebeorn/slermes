@@ -165,7 +165,11 @@ def seam(name, args):
         r = {"__raise__": "RuntimeError", "msg": "no script for " + name}
     else:
         sc = scripts[name]
-        if isinstance(sc, list):
+        # {"__script__": true, "ret": X} returns X AS A VALUE: a bare list in `seams` is a SEQUENCE of consecutive returns,
+        # so a seam whose return really is a list (first_run_power_rows -> [(key, label), ...]) needs this wrapper.
+        if isinstance(sc, dict) and sc.get("__script__"):
+            r = sc.get("ret")
+        elif isinstance(sc, list):
             if not sc:
                 r = {"__raise__": "RuntimeError", "msg": "no script for " + name}
             else:
@@ -300,6 +304,10 @@ def proj_action(fn):
         return "step:" + fv["key"]
     if "runner" in fv:
         return "first_time:" + fv["runner"]
+    if "key" in fv:
+        # `lambda: setup_quick._run_first_time_quick_setup(config, home, is_existing, key)` (setup.py:744-746): the power
+        # row's own key is the only stable name for it -- the port calls it first_time_quick:<key>.
+        return "first_time_quick:" + fv["key"]
     if "func" in fv:
         return getattr(fv["func"], "__name__", "?")
     if code is not None and "_run_quick_setup" in code.co_names:
@@ -437,6 +445,11 @@ def install_module_stubs():
     mod("hermes_cli.gateway_setup_service",
         ensure_gateway_service=ensure_gateway_service_rec)
     sq = mod("hermes_cli.setup_quick",
+             # first_run_power_rows(config, imported_from) -> [(key, label), ...] (setup.py:739-741): the dynamic rows that
+             # precede the two fixed first-time modes. Scripted, because a real one reads the machine's auth store.
+             first_run_power_rows=mk("first_run_power_rows",
+                                     lambda a, k: {"config": copy.deepcopy(a[0]),
+                                                   "imported_from": a[1] if len(a) > 1 else ""}),
              _run_first_time_quick_setup=mk("_run_first_time_quick_setup", lambda a, k: {}),
              _run_blank_slate_setup=mk("_run_blank_slate_setup", lambda a, k: {}),
              _run_quick_setup=mk("_run_quick_setup", lambda a, k: {}),
@@ -447,7 +460,7 @@ def install_module_stubs():
     if _REAL_SETUP_QUICK is not None:
         for _k, _v in vars(_REAL_SETUP_QUICK).items():
             if _k not in ("_run_first_time_quick_setup", "_run_blank_slate_setup", "_run_quick_setup",
-                          "_run_portal_one_shot"):
+                          "_run_portal_one_shot", "first_run_power_rows"):
                 setattr(sq, _k, _v)
     hcli.setup_quick = sq
 

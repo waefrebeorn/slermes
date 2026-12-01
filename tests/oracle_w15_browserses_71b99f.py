@@ -22,8 +22,14 @@ spec.loader.exec_module(live)
 
 def compute(r):
     section = r.get("section") or {}
-    live.browser_section = lambda: section
-    live.reset_caches()                 # _memo caches across calls otherwise
+    # tools/browser_session_cloud.py is a MOVE SHIM (hermes_agent.compat): exec'ing it by path leaves `live` holding the
+    # shim's globals, so patching live.browser_section changed a name browser_cfg never reads and every case graded the
+    # real config (30) instead of the fixture's section. Patch the module that OWNS browser_cfg.
+    real = sys.modules.get("browser.session_cloud") or live
+    real.browser_section = lambda: section
+    if real is not live:
+        live.browser_section = lambda: section
+    (real.reset_caches() if hasattr(real,'reset_caches') else None)                 # _memo caches across calls otherwise
     f = r.get("func")
     if f == "command_timeout":
         return live.command_timeout()

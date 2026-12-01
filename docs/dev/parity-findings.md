@@ -1664,3 +1664,32 @@ caller passing the wrong shape learned nothing. Both ported, with two new fixtur
 `register_clarify_opens_control`) whose traces carry a `control_opened` entry: without them the gate is unexercised and the
 area would sweep MATCH with the hook still missing. `entry_as_object` on the clarify case lets the live reference see a
 dataclass-like entry (its `entry.clarify_id` is an attribute read, not a dict lookup).
+
+
+## F66 — The first-time wizard offered a menu it never honoured, and read its own freed array (CLOSED, 14 -> 0 of 180)
+
+`_run_setup_wizard_impl`'s first-time branch builds its menu at RUN TIME (hermes_cli/setup.py:739-751):
+
+```
+power  = setup_quick.first_run_power_rows(config, imported_from)          # a claimed trial, a detected subscription
+labels = [label for _key, label in power] + [label for label, _ in _FIRST_TIME_MODES]
+pick   = prompt_choice("How do you want to power Hermes?", labels, 0)
+if pick < len(power): ... _run_first_time_quick_setup(config, home, is_existing, power[pick][0])
+label, runner = _FIRST_TIME_MODES[pick - len(power)]
+```
+
+The port carried a **static three-mode menu** instead ("Quick Setup (Nous Portal)" was a mode of its own), called the
+question "How would you like to set up Hermes?", never asked `first_run_power_rows`, and indexed `_FIRST_TIME_MODES` by the
+raw pick. Every answer was therefore routed by position: with a power row offered, `pick=1` (the free tier) ran **Full
+setup** -- the wizard the user explicitly did not choose -- and `pick=2` (Full setup) ran Full setup by luck. Ported
+verbatim; three new cases pin the offsets (`pick_first_power_row`, `pick_full_setup`, `pick_blank_slate`).
+
+The ported block then held a second, non-obvious defect: `json_set(pa, "choices", choices)` hands the array to the seam
+call, and the step label was read back **out of that array** afterwards -- a use-after-free. The exe was
+non-deterministic (two runs of the same fixture differed at byte 58502: the label came back as `""` or the real text), which
+also made the bake report 0, 1 or 2 mismatches for identical inputs. Labels are now copied into a local array; the exe is
+byte-identical across runs.
+
+Harness notes: `setup_flow2` scripts live under `in.seams` (not `in.io`), a bare list in `seams` is a SEQUENCE of returns,
+so a seam whose return really is a list needs `{"__script__": true, "ret": [...]}` (now supported on both sides), and
+`proj_action` projects a power-row lambda to `first_time_quick:<key>`.
