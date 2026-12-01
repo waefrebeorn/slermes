@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import glob
+import json
 import os
 import re
 import subprocess
@@ -50,6 +51,33 @@ def recorded_green(area: str) -> bool:
     except OSError:
         pass
     return False
+
+
+CACHE = os.path.join(REPO, ".testbin", "oracle_health.json")
+
+
+def _load_cache() -> dict:
+    try:
+        with open(CACHE, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_cache(c: dict) -> None:
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        tmp = CACHE + ".%d.tmp" % os.getpid()
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(c, fh, indent=1, sort_keys=True)
+        os.replace(tmp, CACHE)
+    except OSError:
+        pass
+
+
+def _stamp(path: str) -> str:
+    st = os.stat(path)
+    return "%d:%d" % (st.st_size, int(st.st_mtime))
 
 
 def check(path: str) -> tuple[str, str, str]:
@@ -81,10 +109,25 @@ def main(argv: list[str]) -> int:
     paths = sorted(glob.glob(os.path.join(TESTS, "oracle_*.py")))
     if only:
         paths = [p for p in paths if os.path.basename(p).startswith("oracle_" + only)]
-    rows = []
+    # Cache on the oracle's own size+mtime: this gate costs about one interpreter per area, which is fine after an
+    # upstream pull and far too slow for every edit. --force re-runs everything.
+    force = "--force" in argv
+    cache = _load_cache()
+    todo, rows = [], []
+    for p in paths:
+        area = os.path.basename(p)[len("oracle_"):-len(".py")]
+        hit = cache.get(area)
+        if not force and isinstance(hit, dict) and hit.get("stamp") == _stamp(p):
+            rows.append((area, hit.get("verdict", "NO_VERDICT"), hit.get("detail", ""), recorded_green(area)))
+        else:
+            todo.append(p)
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
-        for area, verdict, detail in ex.map(check, paths):
+        for area, verdict, detail in ex.map(check, todo):
             rows.append((area, verdict, detail, recorded_green(area)))
+            cache[area] = {"stamp": _stamp(os.path.join(TESTS, "oracle_" + area + ".py")),
+                           "verdict": verdict, "detail": detail}
+    if todo:
+        _save_cache(cache)
 
     fake = [(a, d) for a, v, d, green in rows if v != "OK" and green]
     broken = [(a, v, d) for a, v, d, green in rows if v != "OK"]
