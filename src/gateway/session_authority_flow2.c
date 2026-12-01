@@ -864,6 +864,16 @@ static json_t *sau2_receipt(sau2_ctx_t *c, const json_t *args) {
         json_free(row);
         return sau2_refusal("permission_denied", NULL, NULL);
     }
+    /* restore_retired(self, ref.session_id) -- "its drain's idle exit may have retired it during the read"
+     * (gateway/session_authority.py:838-839). Unconditional, BEFORE the lookup: the port omitted it entirely, so a
+     * receipt polled while the drain was retiring the conversation returned as if the session were live. */
+    {
+        json_t *rra = json_object();
+        json_set_hdr(rra, "session_id", sid);
+        json_t *rr = sau2_call(c, "restore_retired", rra);
+        if (sau2_is_raise(rr)) { json_free(row); return rr; }
+        json_free(rr);
+    }
     json_t *err = NULL;
     json_t *live = sau2_live_req(c, sid, &err);
     if (err) { json_free(row); return err; }
@@ -1404,6 +1414,10 @@ static json_t *sau2_admit_automation(sau2_ctx_t *c, const json_t *args) {
     json_set(a, "replaces", replaces ? json_copy(replaces) : json_null());
     json_t *fold = json_obj_get(args, "fold");
     json_set(a, "fold", fold ? json_copy(fold) : json_null());
+    /* replay is keyword-only on the reference (gateway/session_authority.py:547) and forwarded explicitly
+     * (`replay=replay`), so it belongs in the seam projection even when the case passes nothing. */
+    json_t *replay = json_obj_get(args, "replay");
+    json_set(a, "replay", replay ? json_copy(replay) : json_null());
     return sau2_call(c, "admit_automation", a);
 }
 

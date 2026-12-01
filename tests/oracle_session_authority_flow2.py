@@ -810,9 +810,11 @@ def setup_authority(args, state, ctx):
                                           args_fn=lambda a, ref, row, *, route=None: {
                                               "ref": canon(ref), "row": canon(row), "route": route}),
             "admit_automation": arec(ctx, "admit_automation",
-                                     args_fn=lambda a, adapter, event, identity, replaces, fold: {
+                                     args_fn=lambda a, adapter, event, identity, replaces, fold, *,
+                                                    replay=None: {
                                          "adapter": adapter, "event": canon(event),
-                                         "identity": canon(identity), "replaces": replaces, "fold": fold})},
+                                         "identity": canon(identity), "replaces": replaces, "fold": fold,
+                                         "replay": canon(replay)})},
         "gateway.session_operator": {
             "check_local_input": rec(ctx, "check_local_input",
                                      args_fn=lambda a, ref, row, *, source=None: {
@@ -942,7 +944,8 @@ def invoke_authority(func, args, auth, ctx):
         return _asyncio.run(auth.admit_automation(args["adapter"], args.get("event"),
                                                   args.get("identity"),
                                                   replaces=args.get("replaces"),
-                                                  fold=args.get("fold")))
+                                                  fold=args.get("fold"),
+                                                  replay=args.get("replay")))
     if func == "submit":
         return _asyncio.run(auth.submit(actor(), make_request(args["request"]),
                                         queue_while_restarting=args.get("queue_while_restarting", False),

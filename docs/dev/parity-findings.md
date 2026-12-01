@@ -998,31 +998,34 @@ The baseline was deleted (`.testbin/expected/tui_methods_voice_flow2.expected`) 
 unmeasured. When two areas share a prefix, bake and record BOTH and check the second's status before trusting either.
 
 
-## F39 — a stubbed method is not the same as a called seam (OPEN: `session_authority_flow2`, 19 of 121)
+## F39 — CLOSED: `session_authority_flow2` 19 -> 0 of 121 (a missing restore, and a keyword the oracle never learned)
 
-`session_authority_flow2` diverges at `trace[4]`:
+The first reading of the trace was wrong in a useful way. It looked like the port had stubbed a method (`_publish_pending`)
+that the reference runs. Both sides actually stub it; the missing call was in **`receipt` itself**:
 
+```python
+async def receipt(self, actor, ref, admission_id):        # gateway/session_authority.py:827
+    self.authorize(actor, ref, 'session:submit')
+    ...
+    from gateway.session_retirement import restore_retired
+    restore_retired(self, ref.session_id)   # its drain's idle exit may have retired it during the read   :838
+    live = self.sessions.get(ref.session_id)
+    if live is None: raise AuthorityRefusal('not_found')
 ```
-want: {"name": "restore_retired", "args": {"session_id": "s1"}, "ret": {"__raise__": "RuntimeError",
-       "message": "no script for restore_retired"}}
-got : {"name": "self._receipt", "args": {"row": {...}}}
-```
 
-The reference runs `_publish_pending`, whose FIRST statement is
-`restore_retired(self, ref.session_id)` (`gateway/session_authority.py:489-490`, "input committed after its conversation
-retired"). The port instead records `self._publish_pending` as a single seam call, so the body never exists in C: the
-`restore_retired` call, the liveness lookup that follows it, and the publish are all invisible. The fixture has no
-script for `restore_retired` because the port never asked for one.
+The port authorized, resolved the row, checked ownership -- and then looked the session up with **no
+`restore_retired` first**, so a receipt polled while the drain was retiring the conversation answered as if the session
+were live. That is a correctness bug, not a trace-shape difference. Added unconditionally before the lookup; the fixture
+now scripts the seam on the 120 cases that can reach it.
 
-Two things are therefore open, and they are the same job:
+The other 6 cases were the oracle: `admit_automation` gained a keyword-only `replay=None`
+(`gateway/session_authority.py:547`) that the stub's lambda did not accept, so the reference died with
+`setup_authority.<locals>.<lambda>() got an unexpected keyword argument 'replay'` while the port answered. The reference
+forwards it explicitly (`replay=replay`), so it belongs in the seam projection even when a case passes nothing -- both
+sides now emit `"replay": null`.
 
-1. inline `_publish_pending` (and `_receipt`, which the same trace shows as a seam) instead of seam-ing the method;
-2. script `restore_retired` in the fixture once the port actually calls it -- and note the guard the port invented: its
-   only `restore_retired` call sits behind `if (!live)` (`session_authority_flow2.c:1026-1031`), while the reference
-   calls it unconditionally before the lookup. A conditional restore is a different behaviour, not an optimisation.
-
-Left red. 12 of the 19 are this shape; `cancel_queued` / `cancel_or_claimed` / `resolve_unknown` make up the rest.
-
+Lesson kept: a trace index that shows the port "seam-ing a method" is worth reading twice -- here the seam was correct and
+the divergence was one missing call inside a *different* function, two frames up.
 ## F40 — the `agent.completion_notices` PACKAGE (and two more moved modules)
 
 `run_notifications_flow` (20 -> 0 of 115), plus its siblings `run_notifications_flow2` and `flow3` now green:
