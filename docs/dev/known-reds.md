@@ -30,3 +30,24 @@ Observed diff, harness vs fresh `.expected`:
     GOT  (our C)      {... "depleted": false, "failure": null}
 
 The reference is missing the field, not the port.
+
+## ws_revive1 -- 151 cases, 5 mismatches (2026-12-01)
+
+`ws_u_discover_dashboard_plugins` only. Measured with
+`python tests/bake_all_oracles.py --only ws_revive1` -> `ORACLE ws_revive1: 151 cases, 5 mismatches`.
+
+The C port models the OLD `_discover_dashboard_plugins`. `hermes_cli/web_server_dashboard.py:757-792` now builds a
+`_PluginNameOwners([(root, source) ... if source != "project"])` (:766), computes `spellings = frozenset(
+plugin_spellings(child, child.name))` and `owned = _own_spellings(...)`, refuses a name through
+`_dashboard_name_taken(name, child, source, spellings, owned, owners)` (:777-778), and emits three extra fields per
+plugin -- `_spellings`, `_owned` and `_stamp: _dashboard_stamp(child)`. The C has none of that: no owners guard, no
+spelling set, no `_stamp`.
+
+It is a security-shaped gap, not cosmetics: the guard is what stops a project plugin from claiming a name a user or
+bundled plugin already answers to (`_PluginNameOwners.others`, :667-681 -- "a project plugin may be refused a name but
+never takes one from a user or bundled one").
+
+Clearing it needs, in one change: the owners predicate (`others()` over `_installed_plugin_dirs` + `plugin_spellings`
++ `_portable_plugin_name`), the three result fields, and a gate that can drive them -- the oracle needs `stat` on its
+`PathDouble` (it currently dies `'PathDouble' object has no attribute 'stat'`), plus stubs for `pm.plugins_state.
+plugin_spellings` and `hermes_cli.agent_plugins.read_agent_plugin_manifest`.

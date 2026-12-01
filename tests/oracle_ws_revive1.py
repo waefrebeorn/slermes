@@ -47,6 +47,8 @@ _REPO = Path(__file__).resolve().parent.parent
 HERMES_ROOT = Path(r"C:/Users/eman5/hermes-agent")
 if str(HERMES_ROOT) not in sys.path:
     sys.path.insert(0, str(HERMES_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quarry_paths import quarry_src as _quarry_src  # noqa: E402
 os.environ.setdefault("HOME", str(_REPO.parent.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent.parent / "AppData" / "Local"))
@@ -67,9 +69,13 @@ def fatal(msg):
 
 # ---------------------------------------------------------------- extraction
 
-def extract(modpath, funcs=(), consts=(), seed=None):
-    """Exec selected live nodes into a registered module namespace."""
-    path = HERMES_ROOT / modpath
+def extract(modpath, funcs=(), consts=(), seed=None, classes=()):
+    """Exec selected live nodes into a registered module namespace.
+
+    ``modpath`` is the OLD relative path; the resolver maps it to wherever the module lives now
+    (speech/, browser/, agent/subagents/ ...), so a move cannot strand this extraction again.
+    """
+    path = Path(_quarry_src(modpath))
     src = path.read_text(encoding="utf-8")
     tree = ast.parse(src)
     modname = "ws1live_" + modpath.replace("/", "_").replace(".", "_")
@@ -92,6 +98,12 @@ def extract(modpath, funcs=(), consts=(), seed=None):
                 exec_node(node)
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in funcs:
+            exec_node(node)
+    # a class the target INSTANTIATES is part of the spec: `_discover_dashboard_plugins` builds
+    # `_PluginNameOwners([...])` (web_server_dashboard.py:661,766), and without it every case died
+    # NameError -- which reads as a port defect while the port is right.
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name in classes:
             exec_node(node)
     # re-seed constants that reference extracted defs. Only re-exec a const
     # whose value actually names an extracted def: re-executing an identity
@@ -583,7 +595,7 @@ try:
                      seed={"Any": Any, "Optional": Optional,
                            "cfg_get": NS_CFGMOD["cfg_get"], "CONFIG_SCHEMA": {}})
     NS_GW = extract("hermes_cli/web_server_gateway.py",
-                    funcs=("_profile_platform_ports",),
+                    funcs=("_profile_platform_ports", "_published_listener_port"),
                     consts=("_PORT_BINDING_PLATFORM_PORTS", "_PLATFORM_DEAD_STATES"),
                     seed={"Optional": Optional, "Path": Path})
     NS_MCP = extract("hermes_cli/web_server_mcp.py",
@@ -630,6 +642,7 @@ try:
                         seed={"Optional": Optional, "HTTPException": HTTPException})
     NS_DASH = extract("hermes_cli/web_server_dashboard.py",
                       funcs=("_discover_dashboard_plugins", "_dashboard_plugin_entry"),
+                      classes=("_PluginNameOwners",),
                       seed={"Optional": Optional, "Path": PathDouble})
 except SystemExit:
     raise
@@ -658,9 +671,11 @@ if frozenset(NS_STT["BUILTIN_STT_PROVIDERS"]) != frozenset({
         "elevenlabs", "deepinfra"}):
     fatal("BUILTIN_STT_PROVIDERS drifted from C pin")
 if NS_GW["_PORT_BINDING_PLATFORM_PORTS"] != {
+        # feishu (cad3ea20c733) and wecom_callback (1cf261a8cd) left core, so upstream dropped
+        # them from this table; the C harness still pins them, which now shows up per case
+        # (ws_u_profile_platform_ports) instead of hiding behind a fatal load.
         "webhook": ("port", 8644), "api_server": ("port", 8642),
-        "msgraph_webhook": ("port", 8646), "feishu": ("webhook_port", 8765),
-        "wecom_callback": ("port", 8645), "bluebubbles": ("webhook_port", 8645),
+        "msgraph_webhook": ("port", 8646), "bluebubbles": ("webhook_port", 8645),
         "sms": ("webhook_port", 8080), "whatsapp_cloud": ("webhook_port", 8090),
         "line": ("port", 8646), "teams": ("port", 3978)}:
     fatal("_PORT_BINDING_PLATFORM_PORTS drifted from C pin")
