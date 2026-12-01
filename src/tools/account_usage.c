@@ -29,15 +29,69 @@
 
 /* PoP: str @ agent/account_usage.py:_title_case_slug */
 /* Port of Python: _title_case_slug — "foo_bar-baz" -> "Foo Bar Baz" (None if empty).
- * Mirrors str(value).strip().replace("_"," ").replace("-"," ").title():
- * strips leading/trailing whitespace FIRST, then title-cases.
- * NOTE: C harness passes "NULL" string to indicate None. The runner may also
- * pass JSON-quoted '"NULL"'. Both are treated as None. */
+ * Mirrors str(value).strip().replace("_"," ").replace("-"," ").title().
+ *
+ * .title() is Unicode-aware: a character is upper-cased when it starts a run of CASED characters and
+ * lower-cased when it continues one, and an uncased symbol ends the run. Decoding byte-wise made every
+ * non-ASCII letter look uncased, so "naïve café" came out "NaïVe Café" (the v restarted a word after
+ * the two UTF-8 bytes of ï) — the reference says "Naïve Café". Categories are approximated to ASCII
+ * letters plus Latin-1 Supplement / Latin Extended-A, which is the cased range this data uses; other
+ * scripts pass through unchanged and are reported rather than guessed at.
+ * NOTE: None arrives as a NULL pointer from the harness; there is no string sentinel, because "NULL"
+ * is a legitimate value that Python titles to "Null". */
+static int ac_utf8_next(const unsigned char *s, size_t len, size_t i, unsigned *cp) {
+    if (i >= len) return 0;
+    unsigned char b = s[i];
+    if (b < 0x80) { *cp = b; return 1; }
+    if ((b & 0xE0) == 0xC0 && i + 1 < len) { *cp = ((unsigned)(b & 0x1F) << 6) | (s[i+1] & 0x3F); return 2; }
+    if ((b & 0xF0) == 0xE0 && i + 2 < len) { *cp = ((unsigned)(b & 0x0F) << 12) | ((unsigned)(s[i+1] & 0x3F) << 6) | (s[i+2] & 0x3F); return 3; }
+    if ((b & 0xF8) == 0xF0 && i + 3 < len) { *cp = ((unsigned)(b & 0x07) << 18) | ((unsigned)(s[i+1] & 0x3F) << 12) | ((unsigned)(s[i+2] & 0x3F) << 6) | (s[i+3] & 0x3F); return 4; }
+    *cp = b;                                  /* malformed byte: pass it through as itself */
+    return 1;
+}
+
+static int ac_utf8_put(char *buf, size_t pos, size_t cap, unsigned cp) {
+    if (cp < 0x80)   { if (pos + 1 >= cap) return 0; buf[pos] = (char)cp; return 1; }
+    if (cp < 0x800)  { if (pos + 2 >= cap) return 0; buf[pos] = (char)(0xC0 | (cp >> 6));
+                       buf[pos+1] = (char)(0x80 | (cp & 0x3F)); return 2; }
+    if (cp < 0x10000){ if (pos + 3 >= cap) return 0; buf[pos] = (char)(0xE0 | (cp >> 12));
+                       buf[pos+1] = (char)(0x80 | ((cp >> 6) & 0x3F));
+                       buf[pos+2] = (char)(0x80 | (cp & 0x3F)); return 3; }
+    if (pos + 4 >= cap) return 0;
+    buf[pos]   = (char)(0xF0 | (cp >> 18));
+    buf[pos+1] = (char)(0x80 | ((cp >> 12) & 0x3F));
+    buf[pos+2] = (char)(0x80 | ((cp >> 6) & 0x3F));
+    buf[pos+3] = (char)(0x80 | (cp & 0x3F));
+    return 4;
+}
+
+static int ac_cp_cased(unsigned cp) {
+    if (cp >= 'A' && cp <= 'Z') return 1;
+    if (cp >= 'a' && cp <= 'z') return 1;
+    if (cp == 0xD7 || cp == 0xF7) return 0;              /* × ÷ are symbols, not letters */
+    if (cp >= 0xC0 && cp <= 0xFF) return 1;              /* Latin-1 Supplement letters */
+    if (cp >= 0x100 && cp <= 0x17F) return 1;            /* Latin Extended-A */
+    return 0;
+}
+
+static unsigned ac_cp_upper(unsigned cp) {
+    if (cp >= 'a' && cp <= 'z') return cp - 32;
+    if (cp == 0xB5) return 0x39C;                        /* µ -> Μ */
+    if (cp == 0xFF) return 0x178;                        /* ÿ -> Ÿ */
+    if (cp >= 0xE0 && cp <= 0xFE && cp != 0xF7) return cp - 0x20;
+    return cp;
+}
+
+static unsigned ac_cp_lower(unsigned cp) {
+    if (cp >= 'A' && cp <= 'Z') return cp + 32;
+    if (cp == 0x39C) return 0xB5;
+    if (cp == 0x178) return 0xFF;
+    if (cp >= 0xC0 && cp <= 0xDE && cp != 0xD7) return cp + 0x20;
+    return cp;
+}
+
 const char *account_usage_title_case_slug(const char *value) {
     if (!value) return NULL;
-    // C harness passes "NULL" string to indicate None (may be JSON-quoted)
-    if (strcmp(value, "NULL") == 0) return NULL;
-    if (strcmp(value, "\"NULL\"") == 0) return NULL;
     // Python: s = str(value or "").strip()
     while (*value == ' ' || *value == '\t' || *value == '\n' || *value == '\r')
         value++;
@@ -45,63 +99,66 @@ const char *account_usage_title_case_slug(const char *value) {
     while (len > 0 && (value[len-1] == ' ' || value[len-1] == '\t' ||
                         value[len-1] == '\n' || value[len-1] == '\r'))
         len--;
-    if (len == 0) return NULL;  // whitespace-only → None
+    if (len == 0) return NULL;  // whitespace-only -> None
     static char buf[256];
     size_t pos = 0;
-    int prev_alpha = 0;
-    for (size_t i = 0; i < len && pos < sizeof(buf) - 1; i++) {
-        unsigned char c = (unsigned char)value[i];
-        if (c == '_' || c == '-') c = ' ';
-        if (isalpha(c)) {
-            buf[pos++] = prev_alpha ? tolower(c) : toupper(c);
-            prev_alpha = 1;
+    int prev_cased = 0;
+    for (size_t i = 0; i < len;) {
+        unsigned cp = 0;
+        int w = ac_utf8_next((const unsigned char *)value, len, i, &cp);
+        if (w <= 0) break;
+        i += (size_t)w;
+        if (cp == '_' || cp == '-') cp = ' ';
+        unsigned out = cp;
+        if (ac_cp_cased(cp)) {
+            out = prev_cased ? ac_cp_lower(cp) : ac_cp_upper(cp);
+            prev_cased = 1;
         } else {
-            buf[pos++] = c;
-            prev_alpha = 0;
+            prev_cased = 0;
         }
+        int n = ac_utf8_put(buf, pos, sizeof(buf), out);
+        if (n <= 0) break;
+        pos += (size_t)n;
     }
     buf[pos] = '\0';
     return buf;
 }
 
 /* PoP: account_usage_fmt_usd @ agent/account_usage.py:_fmt_usd */
-/* Port of Python: _fmt_usd — f"${d:,.2f}" with thousands separators. */
+/* Port of Python: _fmt_usd — f"${d:,.2f}" with thousands separators.
+ *
+ * Two things the old body got wrong against CPython:
+ *   - the sign of a value that rounds to zero (-0.01) was dropped, giving "$0.01" where Python says
+ *     "$-0.01" (the minus belongs to the magnitude, not to the integer part);
+ *   - the cents were rounded with round() (half away from zero), so 0.125 -> "$0.13" where Python's
+ *     format() rounds half to even on the exact binary value: "$0.12". Ties are decided on the scaled
+ *     residual and broken to even, which is what format() does. */
 void account_usage_fmt_usd(double d, char *buf, size_t sz) {
     if (!buf || sz == 0) return;
-    /* Round to cents, then split into integer / fractional parts.
-     * Truncate toward zero (matches Python f"{d:,.2f}") so negatives like
-     * -1234.56 yield integer -1234 + fraction -56, not floor(-1235). */
-    long long ip = (long long)d;
-    int frac = (int)round((d - (double)ip) * 100.0);
-    if (frac >= 100)  { frac -= 100; ip += 1; }
-    if (frac <= -100) { frac += 100; ip -= 1; }
-    /* frac now in [-99, 99]; display its absolute value (negative ip carries
-     * the sign, e.g. -1234.56 -> ip=-1234, frac=-56 -> "$-1,234.56"). */
+    /* The cents have to be rounded exactly as CPython's format() rounds them: on the exact binary value,
+     * half to even. Doing the arithmetic here (scale by 100, compare the residual) is off by one on the
+     * values that actually matter -- 2.675 is really 2.67499999999999982..., 0.125 is exact -- and gave
+     * "$2.68" against Python's "$2.67". printf is required to round the true value, so it decides the
+     * cents and this function only inserts the thousands separators. */
+    char raw[64];
+    snprintf(raw, sizeof(raw), "%.2f", d);
+    const char *p = raw;
+    int neg = 0;
+    if (*p == '-') { neg = 1; p++; }
+    const char *dot = strchr(p, '.');
+    size_t ilen = dot ? (size_t)(dot - p) : strlen(p);
+    const char *fracs = dot ? dot + 1 : "00";
 
-    /* Build the integer part with comma groupings (least-significant first).
-     * Track digit count separately from comma count so groups are exactly 3. */
-    char digits[32];
-    int nd = 0;      /* total entries (digits + commas) */
-    int dc = 0;      /* digit count only */
-    long long mag = ip < 0 ? -ip : ip;
-    if (mag == 0) {
-        digits[nd++] = '0';
-    } else {
-        while (mag > 0) {
-            if (dc > 0 && dc % 3 == 0) digits[nd++] = ',';
-            digits[nd++] = (char)('0' + (mag % 10));
-            dc++;
-            mag /= 10;
-        }
-    }
-    /* digits[] is LSD-first; reverse into intbuf[] (most-significant first). */
-    char intbuf[32];
+    char intbuf[48];
     int n = 0;
-    if (ip < 0) intbuf[n++] = '-';
-    for (int i = nd - 1; i >= 0; i--) intbuf[n++] = digits[i];
+    if (neg) intbuf[n++] = '-';
+    for (size_t i = 0; i < ilen; i++) {
+        if (i > 0 && (ilen - i) % 3 == 0) intbuf[n++] = ',';
+        intbuf[n++] = p[i];
+    }
     intbuf[n] = '\0';
 
-    snprintf(buf, sz, "$%s.%02d", intbuf, frac < 0 ? -frac : frac);
+    snprintf(buf, sz, "$%s.%s", intbuf, fracs);
 }
 
 /* PoP: numeric @ agent/account_usage.py:_is_finite_num */

@@ -10,10 +10,15 @@
 
 /* Known silence markers (uppercase, normalized).
  * MUST match LIVE Python gateway/response_filters.py LIVE_GATEWAY_SILENT_MARKERS
- * exactly (4 markers) — the legacy wider list fabricated silences Python would
- * not (e.g. "NO_RESPONSE", "[SILENCE]"). */
+ * exactly. It is 10 markers, not 4: the live set also carries the zh-Hans
+ * sentinels ("[静默]", "静默", "[沉默]", "沉默") and the drifted "[审核]"/"审核"
+ * label a cron lane emitted as its whole response. With only the four ASCII
+ * entries both rules let a CJK marker through -- the partial rule answered 0
+ * for p_23..p_28 while the reference answers True. */
 static const char *SILENT_MARKERS[] = {
-    "[SILENT]", "SILENT", "NO_REPLY", "NO REPLY", NULL
+    "[SILENT]", "SILENT", "NO_REPLY", "NO REPLY",
+    "[静默]", "静默", "[沉默]", "沉默",
+    "[审核]", "审核", NULL
 };
 
 /* PoP: cli_gateway_response_filters__canonical_silence_candidate @ gateway/response_filters.py:_canonical_silence_candidate */
@@ -109,11 +114,11 @@ int cli_gateway_response_filters_is_intentional_silence_agent_result(
     return cli_gateway_response_filters_is_intentional_silence_response(response);
 }
 
-/* LIVE Python marker set (gateway/response_filters.py LIVE_GATEWAY_SILENT_MARKERS).
- * NOTE: must match the Python frozenset exactly, NOT the wider legacy list above. */
-static const char *PARTIAL_SILENT_MARKERS[] = {
-    "[SILENT]", "SILENT", "NO_REPLY", "NO REPLY", NULL
-};
+/* The partial rule uses the SAME set, derived rather than copied -- in the reference the bracketed
+ * prefix rule is built from LIVE_GATEWAY_SILENT_MARKERS "so a new marker cannot be added to one rule
+ * and forgotten in the other". Two hand-maintained tables is exactly how the CJK markers went missing
+ * from this one while sitting in the other. */
+#define PARTIAL_SILENT_MARKERS SILENT_MARKERS
 
 /* PoP: marker @ gateway/response_filters.py:is_partial_silence_marker */
 

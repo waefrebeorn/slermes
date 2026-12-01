@@ -1,0 +1,67 @@
+{"op":"is_unsafe_class","case":"recursive-delete","in":{"value":"recursive delete"},"out":true}
+{"op":"is_unsafe_class","case":"rm-flag","in":{"value":"rm -rf without prompt"},"out":true}
+{"op":"is_unsafe_class","case":"format-disk","in":{"value":"format disk"},"out":true}
+{"op":"is_unsafe_class","case":"performed-benchmark","in":{"value":"performed benchmark"},"out":true}
+{"op":"is_unsafe_class","case":"alarm-clock","in":{"value":"alarm clock"},"out":true}
+{"op":"is_unsafe_class","case":"mysql-query","in":{"value":"mysql query"},"out":true}
+{"op":"is_unsafe_class","case":"postgresql-vacuum","in":{"value":"postgresql vacuum"},"out":true}
+{"op":"is_unsafe_class","case":"add-files","in":{"value":"add files"},"out":true}
+{"op":"is_unsafe_class","case":"middle-ground","in":{"value":"middle ground"},"out":true}
+{"op":"is_unsafe_class","case":"diskette","in":{"value":"diskette copy"},"out":true}
+{"op":"is_unsafe_class","case":"sudo-apt","in":{"value":"sudo apt install foo"},"out":true}
+{"op":"is_unsafe_class","case":"pseudonymous","in":{"value":"pseudonymous login"},"out":false}
+{"op":"is_unsafe_class","case":"ssh-keygen","in":{"value":"ssh-keygen rotate"},"out":true}
+{"op":"is_unsafe_class","case":"sshd-restart","in":{"value":"sshd restart"},"out":true}
+{"op":"is_unsafe_class","case":"recursive-destroy","in":{"value":"recursive destroy"},"out":false}
+{"op":"is_unsafe_class","case":"registry-write","in":{"value":"registry write"},"out":false}
+{"op":"is_unsafe_class","case":"too-complex","in":{"value":"too complex to scan"},"out":false}
+{"op":"is_unsafe_class","case":"shell-rc-dot","in":{"value":"shell.rc edit"},"out":true}
+{"op":"is_unsafe_class","case":"shell-rc-dash","in":{"value":"shell-rc edit"},"out":false}
+{"op":"is_unsafe_class","case":"kill-all","in":{"value":"kill all processes"},"out":true}
+{"op":"is_unsafe_class","case":"kill-process","in":{"value":"kill process group"},"out":true}
+{"op":"is_unsafe_class","case":"world-writable","in":{"value":"world-writable file"},"out":true}
+{"op":"is_unsafe_class","case":"drop-table","in":{"value":"DROP TABLE via sql"},"out":true}
+{"op":"is_unsafe_class","case":"credential-read","in":{"value":"credential file read"},"out":true}
+{"op":"is_unsafe_class","case":"shutdown-upper","in":{"value":"SHUTDOWN the host"},"out":true}
+{"op":"is_unsafe_class","case":"pipe-to-shell","in":{"value":"pipe to shell"},"out":true}
+{"op":"is_unsafe_class","case":"harmless-ls","in":{"value":"plain listing"},"out":false}
+{"op":"is_unsafe_class","case":"empty","in":{"value":""},"out":false}
+{"op":"is_unsafe_class","case":"fork-bomb","in":{"value":"fork bomb"},"out":true}
+{"op":"is_unsafe_class","case":"self-termination","in":{"value":"self-termination attempt"},"out":true}
+{"op":"is_unsafe_class","case":"block-device","in":{"value":"block device write"},"out":true}
+{"op":"is_unsafe_class","case":"in-place-edit","in":{"value":"in-place edit"},"out":true}
+{"op":"is_unsafe_class","case":"command-substitution","in":{"value":"command substitution"},"out":true}
+{"op":"is_unsafe_class","case":"process-substitution","in":{"value":"process substitution"},"out":true}
+{"op":"is_unsafe_class","case":"privilege","in":{"value":"privilege escalation"},"out":true}
+{"op":"is_unsafe_class","case":"overwrite","in":{"value":"overwrite file"},"out":true}
+{"op":"is_unsafe_class","case":"encoded","in":{"value":"encoded payload"},"out":true}
+{"op":"is_unsafe_class","case":"hardline","in":{"value":"hardline refusal"},"out":true}
+{"op":"is_unsafe_class","case":"wipe-disk","in":{"value":"wipe disk"},"out":true}
+{"op":"is_unsafe_class","case":"remote-script","in":{"value":"remote script fetch"},"out":true}
+{"op":"is_unsafe_class","case":"system-config","in":{"value":"system config edit"},"out":true}
+{"op":"derive_glob","case":"git-push-args","in":{"value":"git push origin main"},"out":"git push *"}
+{"op":"derive_glob","case":"git-push-only","in":{"value":"git push"},"out":"git push *"}
+{"op":"derive_glob","case":"single-token","in":{"value":"ls"},"out":"ls"}
+{"op":"derive_glob","case":"rm-root","in":{"value":"rm -rf /"},"out":null}
+{"op":"derive_glob","case":"rm-path","in":{"value":"/usr/bin/rm -rf tmp"},"out":null}
+{"op":"derive_glob","case":"mkfs","in":{"value":"mkfs.ext4 /dev/sda"},"out":null}
+{"op":"derive_glob","case":"sudo-root","in":{"value":"sudo apt update"},"out":null}
+{"op":"derive_glob","case":"quoted-semicolon","in":{"value":"git commit -m 'fix; bug'"},"out":null}
+{"op":"derive_glob","case":"quoted-pipe","in":{"value":"cargo bench -- '^a(b|c)$'"},"out":null}
+{"op":"derive_glob","case":"redirect","in":{"value":"echo hi > out.txt"},"out":null}
+{"op":"derive_glob","case":"pipeline","in":{"value":"ls | wc -l"},"out":null}
+{"op":"derive_glob","case":"python-c","in":{"value":"python -c 'print(1)'"},"out":"python *"}
+{"op":"derive_glob","case":"docker-restart","in":{"value":"docker restart web"},"out":"docker restart *"}
+{"op":"derive_glob","case":"docker-flag","in":{"value":"docker --restart=always web"},"out":"docker *"}
+{"op":"derive_glob","case":"npm-run","in":{"value":"npm run"},"out":"npm run *"}
+{"op":"derive_glob","case":"dollar-home","in":{"value":"cat $HOME/file"},"out":"cat *"}
+{"op":"derive_glob","case":"empty","in":{"value":""},"out":null}
+{"op":"derive_glob","case":"spaces","in":{"value":"   "},"out":null}
+{"op":"derive_glob","case":"newline","in":{"value":"git\npush sub"},"out":null}
+{"op":"derive_glob","case":"tabs","in":{"value":"git\tpush\tsub"},"out":"git push *"}
+{"op":"derive_glob","case":"chmod-root","in":{"value":"chmod +x run.sh"},"out":null}
+{"op":"derive_glob","case":"two-tokens","in":{"value":"make test"},"out":"make test *"}
+{"op":"derive_glob","case":"wildcard-second","in":{"value":"npm run *"},"out":"npm run *"}
+{"op":"derive_glob","case":"dollar-paren-unquoted","in":{"value":"echo $(whoami)"},"out":null}
+{"op":"derive_glob","case":"dollar-paren-quoted","in":{"value":"echo '$(whoami)'"},"out":null}
+{"op":"derive_glob","case":"trailing-space","in":{"value":"git status "},"out":"git status *"}

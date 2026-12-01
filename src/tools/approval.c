@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <limits.h>
 #include <unistd.h>
 #include <sys/select.h>
 
@@ -378,62 +379,167 @@ char *approval_normalize_command(const char *command) {
 
 /* ── approvals_suggest.py ports ──────────────────────────────── */
 
-/* PoP: error @ hermes_cli/approvals_suggest.py:parse_apply_indices */
-/* Parse "1,3" into validated zero-based indices. On error (invalid
- * integer, out of range, or no valid selections), returns -1. */
+/* PoP: approval_parse_apply_indices @ hermes_cli/approvals_suggest.py:parse_apply_indices */
+/* Python's int() over a decimal token: an optional sign, digits, and single
+ * underscores BETWEEN digits ("1_0" == 10). A leading/trailing/doubled
+ * underscore, or any other character, is a ValueError. Values past long long
+ * saturate, which still lands out of range, so the outcome matches. */
+static bool py_int_span(const char *s, size_t n, long long *out) {
+    size_t i = 0;
+    int sign = 1;
+    bool prev_digit = false;
+    long long v = 0;
+    if (i < n && (s[i] == '+' || s[i] == '-')) {
+        if (s[i] == '-') sign = -1;
+        i++;
+    }
+    if (i >= n || !isdigit((unsigned char)s[i])) return false;
+    for (; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (isdigit(c)) {
+            if (v > (LLONG_MAX - (c - '0')) / 10) v = LLONG_MAX;
+            else v = v * 10 + (c - '0');
+            prev_digit = true;
+        } else if (c == '_' && prev_digit && i + 1 < n &&
+                   isdigit((unsigned char)s[i + 1])) {
+            prev_digit = false;
+        } else {
+            return false;
+        }
+    }
+    if (!prev_digit) return false;
+    *out = sign * v;
+    return true;
+}
+
+/* Parse "1,3" into validated zero-based indices.
+ *
+ * Python splits on ',' ONLY and strips each part, so "1 2" and "1\t2" are a
+ * single invalid token (the old port treated whitespace as a separator and
+ * answered [0,1]) — measured 2026-12-01 by oracle_approvals_parse_indices.
+ * On error (invalid integer, out of range, or no valid selections) returns -1;
+ * every Python ValueError maps to that -1. */
 int approval_parse_apply_indices(const char *spec, int total, int *out, int max_out) {
-    if (!out) return -1;
+    if (!out || max_out <= 0) return -1;
     int count = 0;
     const char *p = spec ? spec : "";
-    while (*p) {
-        /* Skip leading whitespace and commas */
-        while (*p == ' ' || *p == '\t' || *p == ',') p++;
-        if (!*p) break;
-        /* Find end of this token */
-        const char *tok_start = p;
-        while (*p && *p != ',' && *p != ' ' && *p != '\t') p++;
-        int tok_len = (int)(p - tok_start);
-        if (tok_len == 0) continue;
-        /* Parse as integer */
-        char buf[32];
-        if (tok_len >= (int)sizeof(buf)) return -1; /* too long for int */
-        memcpy(buf, tok_start, tok_len);
-        buf[tok_len] = '\0';
-        char *endptr = NULL;
-        long n = strtol(buf, &endptr, 10);
-        if (endptr != buf + tok_len) return -1; /* not a valid integer */
-        if (n < 1 || n > total) return -1; /* out of range */
-        int zero_based = (int)n - 1;
-        /* Dedup */
-        bool seen = false;
-        for (int i = 0; i < count; i++) {
-            if (out[i] == zero_based) { seen = true; break; }
+    for (;;) {
+        const char *comma = strchr(p, ',');
+        const char *b = p;
+        const char *e = comma ? comma : p + strlen(p);
+        /* part.strip() */
+        while (b < e && isspace((unsigned char)*b)) b++;
+        while (e > b && isspace((unsigned char)e[-1])) e--;
+        if (e > b) {
+            long long n = 0;
+            if (!py_int_span(b, (size_t)(e - b), &n)) return -1;
+            if (n < 1 || n > (long long)total) return -1;
+            int zero_based = (int)(n - 1);
+            bool seen = false;
+            for (int i = 0; i < count; i++) {
+                if (out[i] == zero_based) { seen = true; break; }
+            }
+            if (!seen) {
+                if (count >= max_out) return -1; /* accountability cap, not Python's */
+                out[count++] = zero_based;
+            }
         }
-        if (!seen) {
-            if (count >= max_out) return -1; /* too many */
-            out[count++] = zero_based;
-        }
+        if (!comma) break;
+        p = comma + 1;
     }
     if (count == 0) return -1; /* no valid selections */
     return count;
 }
 
-/* The full Python _UNSAFE_CLASS_PATTERNS list as plain substrings.
- * Python uses re.search with IGNORECASE; we simulate with strcasestr.
- * The Python patterns use \b word boundaries; we approximate with
- * substring matching (conservative: more matches, which is safe for
- * an allowlist-style "must never propose" check). */
-static const char *UNSAFE_CLASS_PATTERNS[] = {
-    "delete", "rm", "rmdir", "unlink", "wipe", "format",
-    "disk", "block device", "fork bomb", "kill all", "kill process",
-    "self-termination", "sudo", "privilege", "credential",
-    "ssh", "shell.rc", "system config", "system file", "sql",
-    "chown", "chmod", "writable", "overwrite", "in-place edit",
-    "pipe", "obfuscation", "remote content", "remote script", "heredoc",
-    "encoded", "command substitution", "process substitution", "dd",
-    "shutdown", "reboot", "hardline",
-    NULL,
+/* The Python _UNSAFE_CLASS_PATTERNS list, with the two regex features it actually uses: whole-word
+ * matches (\brm\b, \bdisk\b, \bdd\b, \bsql\b, \bsudo\b, \bssh\b, \bchown\b, \bchmod\b) and the single
+ * wildcard in "shell.rc". Approximating those with plain substrings was not conservative in the way
+ * this check wants: it refused "performed benchmark" and "alarm clock" (rm inside performed/alarm),
+ * "mysql query" and "postgresql vacuum" (sql inside mysql), "diskette" (disk), "sshd restart" (ssh) and
+ * "add files"/"middle ground" (dd) -- a benign class excluded is still a config edit the user must
+ * make by hand, and the reference never excludes them. It also MISSED "destro" (destroy), "registry"
+ * and "too complex to scan", which the reference flags. */
+typedef struct {
+    const char *pat;
+    unsigned flags;
+} unsafe_class_pat;
+
+#define UC_WORD 1u     /* matches only as a whole word (\b...\b) */
+#define UC_DOT  2u     /* '.' in the pattern matches any one character */
+
+static const unsafe_class_pat UNSAFE_CLASS_PATTERNS[] = {
+    /* deletion / destruction */
+    {"delete", 0}, {"rm", UC_WORD}, {"destro", 0}, {"wipe", 0}, {"format", 0},
+    {"disk", UC_WORD}, {"block device", 0}, {"dd", UC_WORD},
+    /* process / host */
+    {"fork bomb", 0}, {"kill process", 0}, {"kill all process", 0}, {"kill all", 0},
+    {"self-termination", 0}, {"shutdown", 0}, {"reboot", 0},
+    /* privilege / credentials / system files */
+    {"sudo", UC_WORD}, {"privilege", 0}, {"credential", 0}, {"ssh", UC_WORD},
+    {"shell.rc", UC_DOT}, {"system config", 0}, {"system file", 0},
+    /* data & permissions */
+    {"sql", UC_WORD}, {"chown", UC_WORD}, {"chmod", UC_WORD}, {"writable", 0},
+    {"overwrite", 0}, {"in-place edit", 0},
+    /* Windows registry writes outlive the approving session */
+    {"registry", 0},
+    /* remote / obfuscated execution */
+    {"pipe", 0}, {"obfuscation", 0}, {"remote content", 0}, {"remote script", 0},
+    {"heredoc", 0}, {"encoded", 0}, {"command substitution", 0}, {"process substitution", 0},
+    /* unreadable command: one run at a time, never remembered */
+    {"hardline", 0}, {"too complex to scan", 0},
+    {NULL, 0},
 };
+
+static int uc_word_char(unsigned char c)
+{
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z') || c == '_' || c >= 0x80;   /* \w is Unicode-aware in Python */
+}
+
+/* Case-insensitive literal search, optionally requiring a word boundary at both ends. */
+static int uc_find(const char *hay, const char *needle, int whole_word)
+{
+    size_t n = strlen(needle);
+    if (n == 0) return 0;
+    for (const char *p = hay; *p; p++) {
+        if (strncasecmp(p, needle, n) != 0) continue;
+        if (whole_word) {
+            if (p != hay && uc_word_char((unsigned char)p[-1])) continue;
+            if (uc_word_char((unsigned char)p[n])) continue;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* Literal search where '.' in the pattern matches any single character ("shell.rc" -> "shell-rc"). */
+static int uc_find_dot(const char *hay, const char *pat)
+{
+    size_t n = strlen(pat);
+    if (n == 0) return 0;
+    for (const char *p = hay; p[0]; p++) {
+        size_t i = 0;
+        for (; i < n; i++) {
+            if (!p[i]) break;
+            if (pat[i] == '.') continue;
+            if (tolower((unsigned char)p[i]) != tolower((unsigned char)pat[i])) break;
+        }
+        if (i == n) return 1;
+    }
+    return 0;
+}
+
+/* PoP: approval_is_unsafe_class @ hermes_cli/approvals_suggest.py:is_unsafe_class */
+bool approval_is_unsafe_class(const char *description) {
+    if (!description || !*description) return false;
+    for (int i = 0; UNSAFE_CLASS_PATTERNS[i].pat; i++) {
+        const unsafe_class_pat *u = &UNSAFE_CLASS_PATTERNS[i];
+        int hit = (u->flags & UC_DOT) ? uc_find_dot(description, u->pat)
+                                      : uc_find(description, u->pat, (u->flags & UC_WORD) != 0);
+        if (hit) return true;
+    }
+    return false;
+}
 
 /* PoP: is_unsafe_root_binary @ hermes_cli/approvals_suggest.py:_unsafe_root_binary */
  bool is_unsafe_root_binary(const char *token) {
@@ -460,16 +566,6 @@ static const char *UNSAFE_CLASS_PATTERNS[] = {
     }
     /* _UNSAFE_ROOT_PREFIXES: ("mkfs",) */
     if (strncmp(base, "mkfs", 4) == 0) return true;
-    return false;
-}
-
-/* PoP: approval_is_unsafe_class @ hermes_cli/approvals_suggest.py:is_unsafe_class */
-bool approval_is_unsafe_class(const char *description) {
-    if (!description || !*description) return false;
-    for (int i = 0; UNSAFE_CLASS_PATTERNS[i]; i++) {
-        if (strcasestr(description, UNSAFE_CLASS_PATTERNS[i]))
-            return true;
-    }
     return false;
 }
 

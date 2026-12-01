@@ -1,0 +1,30 @@
+{"fn": "partial", "case": "p_0", "in": {"text": "NO"}, "out": 1}
+{"fn": "partial", "case": "p_1", "in": {"text": "NO_"}, "out": 1}
+{"fn": "partial", "case": "p_2", "in": {"text": "NO_REPLY"}, "out": 1}
+{"fn": "partial", "case": "p_3", "in": {"text": "NO REPLY"}, "out": 1}
+{"fn": "partial", "case": "p_4", "in": {"text": "SIL"}, "out": 1}
+{"fn": "partial", "case": "p_5", "in": {"text": "SILENT"}, "out": 1}
+{"fn": "partial", "case": "p_6", "in": {"text": "[SILENT]"}, "out": 1}
+{"fn": "partial", "case": "p_7", "in": {"text": "[SIL"}, "out": 1}
+{"fn": "partial", "case": "p_8", "in": {"text": "hello"}, "out": 0}
+{"fn": "partial", "case": "p_9", "in": {"text": "NO_REPLY now"}, "out": 0}
+{"fn": "partial", "case": "p_10", "in": {"text": ""}, "out": 0}
+{"fn": "partial", "case": "p_11", "in": {"text": "   "}, "out": 0}
+{"fn": "partial", "case": "p_12", "in": {"text": "NO_REPLY_EXTRA_LONG_TEXT"}, "out": 0}
+{"fn": "partial", "case": "p_13", "in": {"text": "xyz NO_REPLY"}, "out": 0}
+{"fn": "partial", "case": "p_14", "in": {"text": "noreply"}, "out": 0}
+{"fn": "partial", "case": "p_15", "in": {"text": "no reply"}, "out": 1}
+{"fn": "partial", "case": "p_16", "in": {"text": "silent"}, "out": 1}
+{"fn": "partial", "case": "p_17", "in": {"text": "NO_REPL"}, "out": 1}
+{"fn": "partial", "case": "p_18", "in": {"text": "[SILENT"}, "out": 1}
+{"fn": "partial", "case": "p_19", "in": {"text": "  no reply  "}, "out": 1}
+{"fn": "partial", "case": "p_20", "in": {"text": "\tNO_REPLY"}, "out": 1}
+{"fn": "partial", "case": "p_21", "in": {"text": "NOX"}, "out": 0}
+{"fn": "partial", "case": "p_22", "in": {"text": "["}, "out": 1}
+{"fn": "partial", "case": "p_23", "in": {"text": "静"}, "out": 0}
+{"fn": "partial", "case": "p_24", "in": {"text": "静默"}, "out": 0}
+{"fn": "partial", "case": "p_25", "in": {"text": "[静默"}, "out": 0}
+{"fn": "partial", "case": "p_26", "in": {"text": "沉默"}, "out": 0}
+{"fn": "partial", "case": "p_27", "in": {"text": "[沉默]"}, "out": 0}
+{"fn": "partial", "case": "p_28", "in": {"text": "审核"}, "out": 0}
+{"fn": "partial", "case": "p_29", "in": {"text": "[审核"}, "out": 0}

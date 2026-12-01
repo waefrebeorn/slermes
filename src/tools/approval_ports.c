@@ -68,17 +68,134 @@ char *apr_normalize_command_for_detection(const char *command) {
 }
 
 /* PoP: apr_has_allowlist_shell_operator @ tools/approval_floors.py:_has_allowlist_shell_operator */
-bool apr_has_allowlist_shell_operator(const char *command) {
-    /* Python: (\n|&&|\|\||[;&|<>`]|\$() */
-    if (!command) return false;
-    for (const char *p = command; *p; p++) {
-        if (*p == '\n') return true;
-        if (*p == '&' && p[1] == '&') return true;
-        if (*p == '|' && p[1] == '|') return true;
-        if (*p == ';' || *p == '&' || *p == '|' || *p == '<' || *p == '>' || *p == '`') return true;
-        if (*p == '$' && p[1] == '(') return true;
+/* Quote-aware, as the reference is. The old body answered "any operator character anywhere", which is a
+ * different question: `git commit -m 'fix; bug'` and `cargo bench -- '^a(b|c)$'` are ordinary commands
+ * whose operators are quoted ARGUMENTS, and the reference calls them simple (derive_glob gives
+ * "git commit *" and "cargo bench *"). It also has to catch the opposite: a quoted control character
+ * becomes live again when the command hands that text to another interpreter (`python -c 'print(1)'`),
+ * so a `-c`/`-e`/`--command`/`--eval` option turns quoted operators into a real hazard. */
+static int apt_is_control(char c) {
+    return c == 10 || c == 13 || c == ';' || c == '&' || c == '|' || c == '<' ||
+           c == '>' || c == '`' || c == '$' || c == '(' || c == ')';
+}
+
+/* (?:^|[ \t])(?:-[^-\s]*[ce]|--(?:command|eval))(?:[= \t]|$) */
+static int apt_reinterpreted_argument(const char *cmd) {
+    for (size_t i = 0; cmd[i]; i++) {
+        if (!(i == 0 || cmd[i - 1] == ' ' || cmd[i - 1] == '\t')) continue;
+        const char *p = cmd + i;
+        if (*p != '-') continue;
+        const char *end = NULL;
+        if (p[1] == '-') {
+            if (strncmp(p, "--command", 9) == 0) end = p + 9;
+            else if (strncmp(p, "--eval", 6) == 0) end = p + 6;
+            else continue;
+        } else {
+            const char *q = p + 1, *last = NULL;
+            while (*q && *q != '-' && *q != ' ' && *q != '\t') { last = q; q++; }
+            if (!last || !(*last == 'c' || *last == 'e')) continue;
+            end = q;
+        }
+        if (!*end || *end == '=' || *end == ' ' || *end == '\t') return 1;
     }
-    return false;
+    return 0;
+}
+
+/* _evaluates_quoted_subscript, without shlex: whitespace words only, so a quoted builtin name
+ * (`t"es"t -v ...`) is not dequoted here. Reported rather than guessed. */
+static int apt_evaluates_quoted_subscript(const char *cmd) {
+    static const struct { const char *name; const char *needs; } TAB[] = {
+        {"test", "-v"}, {"[", "-v"}, {"[[", NULL}, {"printf", "-v"}, {"unset", NULL},
+        {"read", NULL}, {"declare", NULL}, {"typeset", NULL}, {"local", NULL}, {"let", NULL},
+        {NULL, NULL},
+    };
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s", cmd);
+    char *words[64];
+    int nw = 0;
+    for (char *p = buf; *p && nw < 64; ) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+        words[nw++] = p;
+        while (*p && *p != ' ' && *p != '\t') p++;
+        if (*p) { *p = '\0'; p++; }
+    }
+    int i = 0;
+    while (i < nw) {
+        char *w = words[i];
+        /* name[...]+?= evaluates its subscript */
+        char *br = strchr(w, '[');
+        if (br && strchr(br, ']')) {
+            char *eq = strchr(br, '=');
+            if (eq) return 1;
+        }
+        int is_prefix = !strcmp(w, "builtin") || !strcmp(w, "command") ||
+                        !strcmp(w, "time") || !strcmp(w, "!");
+        if (is_prefix) {
+            int skip_opts = strcmp(w, "!") != 0;
+            i++;
+            if (skip_opts) while (i < nw && words[i][0] == '-') i++;
+            continue;
+        }
+        /* ASSIGNMENT_WORD: [A-Za-z_][A-Za-z0-9_]*= */
+        if (((w[0] >= 'A' && w[0] <= 'Z') || (w[0] >= 'a' && w[0] <= 'z') || w[0] == '_')) {
+            size_t k = 1;
+            while ((w[k] >= 'A' && w[k] <= 'Z') || (w[k] >= 'a' && w[k] <= 'z') ||
+                   (w[k] >= '0' && w[k] <= '9') || w[k] == '_') k++;
+            if (w[k] == '=') { i++; continue; }
+        }
+        break;
+    }
+    if (i >= nw) return 0;
+    const char *needs = NULL;
+    int known = 0;
+    for (int t = 0; TAB[t].name; t++) {
+        if (strcmp(words[i], TAB[t].name) == 0) { known = 1; needs = TAB[t].needs; break; }
+    }
+    if (!known) return 0;
+    if (!needs) return 1;
+    for (int k = i + 1; k < nw; k++) {
+        if (strncmp(words[k], needs, strlen(needs)) == 0) return 1;
+    }
+    return 0;
+}
+
+bool apr_has_allowlist_shell_operator(const char *command) {
+    if (!command) return false;
+    /* NOTE: expand_ansi_c_quotes ($'...' decoding) is not ported; a $'...' span is scanned as if its
+     * contents were quoted literally, which can only make this answer MORE conservative. */
+    char quote = 0;
+    int has_reinterpretable = 0;
+    int param_expansion = 0;
+    int test_v_mode = apt_evaluates_quoted_subscript(command);
+    size_t n = strlen(command);
+    for (size_t i = 0; i < n; ) {
+        char ch = command[i];
+        if (ch == '\\' && quote != '\'') {
+            char nxt = (i + 1 < n) ? command[i + 1] : 0;
+            if (nxt && apt_is_control(nxt)) has_reinterpretable = 1;
+            i += 2;
+            continue;
+        }
+        if (quote) {
+            if (ch == quote) quote = 0;
+            else if (quote == '"' && (ch == '`' || ch == '$')) return true;  /* expansion stays live */
+            else if (apt_is_control(ch)) has_reinterpretable = 1;
+        } else if (ch == '\'' || ch == '"') {
+            quote = ch;
+        } else if (ch == '$') {
+            if (i + 1 < n && command[i + 1] == '(') return true;
+            if (i + 1 < n && (command[i + 1] == '{' || command[i + 1] == '[')) param_expansion = 1;
+        } else if (ch == '{') {
+            param_expansion = 1;
+        } else if (apt_is_control(ch) && ch != '(' && ch != ')') {
+            return true;
+        }
+        i++;
+    }
+    if (quote) return true;              /* unterminated quote: shape unknown */
+    if ((test_v_mode || param_expansion) && has_reinterpretable) return true;
+    return has_reinterpretable && apt_reinterpreted_argument(command);
 }
 
 /* PoP: apr_strip_line_comment @ tools/approval_smart.py:_strip_line_comment */
