@@ -5,7 +5,9 @@
  * Deterministic string/regex transforms over an ExecuteResult-shaped struct.
  */
 
-#include "tools/port_file_operations_search.h"
+/* The port lives at src/tools/file_operations_search.{c,h}; "tools/port_file_operations_search.h" never
+ * existed, so this harness could not compile and the area was unmeasurable. */
+#include "file_operations_search.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -76,8 +78,9 @@ int main(void) {
             }
             file_ops_execute_result_t res;
             res.exit_code = exit_code;
-            res.stdout = stdout_s;
-            res.stderr = NULL;
+            res.out_buf = stdout_s;   /* the struct's members are out_buf/err_buf, not stdout/stderr
+                                         (stdout is stdio's macro, so those names cannot compile) */
+            res.err_buf = NULL;
             char *reason = NULL;
             char *out = file_ops_search_search_stdout_and_limit(&res, &reason);
             printf("{\"op\":\"search\",\"exit_code\":%d,\"reason\":", exit_code);
