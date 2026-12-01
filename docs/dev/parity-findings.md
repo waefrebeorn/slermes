@@ -1534,3 +1534,35 @@ Three traps, all worth remembering:
 The harness-side gap: `_result_failure_suffix` was missing from the `_cc()` shim, which pinned a fixed
 SimpleNamespace. `_cc()` returns the origin MODULE in the reference precisely so attributes are read at call time; the
 shim must proxy the whole namespace, not a snapshot.
+
+
+## F60 — an empty manager double fail-closed 13 cases (CLOSED, 13 -> 0 of 163)
+
+`_tool_override_allowed` (hermes_cli/plugins_context.py:398) is
+
+```
+if self.manifest.source == "bundled": return True
+try:
+    from hermes_cli.config import load_config
+    with _facade()._plugin_home_scope(self._manager.owner_home):
+        cfg = load_config() or {}
+except Exception:
+    return False          # fail closed: better to break the override than silently grant it
+return _facade().plugin_capability_granted(self.plugin_id, "tools.override", config=cfg)
+```
+
+The oracle's `_ManagerDouble` was `class _ManagerDouble: pass`, so `self._manager.owner_home` raised AttributeError, the
+`except Exception` swallowed it, and the reference answered **False with a trace containing only `import_config`** -- for
+every case where the port went on to enter the home scope, read the config and log the decision. Thirteen cases that
+read as port defects and were, in fact, the harness failing closed on its own double.
+
+Two harness lessons, both the same shape as F55/F56:
+
+- **A fail-closed reference turns a missing attribute into a plausible answer.** The double must carry every attribute the
+  guarded block touches, or the area grades the swallow, not the logic. `owner_home` is set from the fixture's
+  `home_path` (the fixture spells the same value differently) in `build_manager`, so a per-case home reaches the
+  reference instead of a default.
+- **After fixing the double, re-bake before recording.** A `record --force` taken while bake still reports a mismatch
+  bakes the port's answer as the golden and the sweep then says MATCH for the wrong reason (the F11 trap). Here the first
+  record produced a `home=/h/s1` golden against the case's `home_path=/h/proj`; the alias fixed the reference and the
+  second bake reported 0.

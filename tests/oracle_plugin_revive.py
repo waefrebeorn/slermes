@@ -313,7 +313,13 @@ class _LoggerDouble:
 
 
 class _ManagerDouble:
-    pass
+    """The composed PluginManager the context sees. `_tool_override_allowed` enters
+    `self._manager.owner_home`'s plugin-home scope (plugins_context.py:402), so the attribute MUST exist: an empty
+    double made that line raise AttributeError, which the reference's `except Exception: return False` turned into a
+    silent fail-closed answer -- 13 cases graded against a trace that stopped at import_config."""
+
+    def __init__(self, owner_home="/h/s1"):
+        self.owner_home = owner_home
 
 
 class _LoaderDouble:
@@ -594,6 +600,9 @@ def build_manager(case, ns, ctx):
     m._context_engine = state.get("context_engine")
     m.scope_key = state.get("scope_key", "/h/s1")
     m.home_path = state.get("home_path", "/h/s1")
+    # The context reads `self._manager.owner_home` (plugins_context.py:402) while the fixture spells the same value
+    # `home_path`; alias them so a per-case home reaches the reference instead of a default.
+    m.owner_home = m.home_path
     if state.get("has_discovered_attr", True):
         m._discovered = bool(state.get("discovered"))
     if not state.get("has_middleware_attr", True):
@@ -681,7 +690,8 @@ def call_live(case, ns, m, ctx):
     if fn == "_tool_override_allowed":
         ctx_obj = types.SimpleNamespace(
             manifest=types.SimpleNamespace(source=state.get("manifest_source", "user")),
-            plugin_id=state.get("plugin_id", "p1"), _manager=m)
+            plugin_id=state.get("plugin_id", "p1"),
+            _manager=m)
         return bool(ns["_tool_override_allowed"](ctx_obj, inp.get("name", ""))), {}
     if fn == "_platform_name_from_manifest":
         mf = inp.get("manifest")
