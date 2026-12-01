@@ -1,0 +1,66 @@
+{"case": 1, "fn": "payload_chars", "in": {"value": null, "image_cost": 7}, "out": 0}
+{"case": 2, "fn": "payload_chars", "in": {"value": "hello", "image_cost": 7}, "out": 5}
+{"case": 3, "fn": "payload_chars", "in": {"value": "", "image_cost": 7}, "out": 0}
+{"case": 4, "fn": "payload_chars", "in": {"value": 5, "image_cost": 7}, "out": 1}
+{"case": 5, "fn": "payload_chars", "in": {"value": -2.5, "image_cost": 7}, "out": 4}
+{"case": 6, "fn": "payload_chars", "in": {"value": true, "image_cost": 7}, "out": 4}
+{"case": 7, "fn": "payload_chars", "in": {"value": false, "image_cost": 7}, "out": 5}
+{"case": 8, "fn": "payload_chars", "in": {"value": [], "image_cost": 7}, "out": 0}
+{"case": 9, "fn": "payload_chars", "in": {"value": [1, 2, 3], "image_cost": 7}, "out": 9}
+{"case": 10, "fn": "payload_chars", "in": {"value": ["a"], "image_cost": 7}, "out": 3}
+{"case": 11, "fn": "payload_chars", "in": {"value": {}, "image_cost": 7}, "out": 0}
+{"case": 12, "fn": "payload_chars", "in": {"value": {"a": 1}, "image_cost": 7}, "out": 8}
+{"case": 13, "fn": "payload_chars", "in": {"value": {"a": "bb", "c": null}, "image_cost": 7}, "out": 16}
+{"case": 14, "fn": "payload_chars", "in": {"value": {"type": "image_url", "image_url": {"url": "data:..."}}, "image_cost": 7}, "out": 28}
+{"case": 15, "fn": "payload_chars", "in": {"value": {"type": "input_image", "image": "x"}, "image_cost": 7}, "out": 28}
+{"case": 16, "fn": "payload_chars", "in": {"value": {"type": "image", "source": {}}, "image_cost": 7}, "out": 28}
+{"case": 17, "fn": "payload_chars", "in": {"value": {"type": "image", "file_id": "f"}, "image_cost": 7}, "out": 28}
+{"case": 18, "fn": "payload_chars", "in": {"value": {"type": "image"}, "image_cost": 7}, "out": 15}
+{"case": 19, "fn": "payload_chars", "in": {"value": {"type": {"nested": 1}, "image_url": {}}, "image_cost": 7}, "out": 38}
+{"case": 20, "fn": "payload_chars", "in": {"value": {"type": "text", "text": "abc"}, "image_cost": 7}, "out": 27}
+{"case": 21, "fn": "payload_chars", "in": {"value": {"type": "image_url", "text": "abc"}, "image_cost": 7}, "out": 32}
+{"case": 22, "fn": "payload_chars", "in": {"value": [[1], [2]], "image_cost": 7}, "out": 10}
+{"case": 23, "fn": "payload_chars", "in": {"value": {"a": {"b": {"c": 1}}}, "image_cost": 7}, "out": 22}
+{"case": 24, "fn": "payload_chars", "in": {"value": [{"type": "image_url", "image_url": {}}], "image_cost": 7}, "out": 30}
+{"case": 25, "fn": "image_part_chars", "in": {"part": {}, "image_cost": 7}, "out": 28}
+{"case": 26, "fn": "image_part_chars", "in": {"part": {"text": "abcd"}, "image_cost": 7}, "out": 32}
+{"case": 27, "fn": "image_part_chars", "in": {"part": {"text": ""}, "image_cost": 7}, "out": 28}
+{"case": 28, "fn": "image_part_chars", "in": {"part": {"text": 5}, "image_cost": 7}, "out": 28}
+{"case": 29, "fn": "image_part_chars", "in": {"part": {"type": "image_url"}, "image_cost": 7}, "out": 28}
+{"case": 30, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 0}, "out": 60}
+{"case": 31, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 10000}, "out": 60}
+{"case": 32, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 10001}, "out": 60}
+{"case": 33, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 50000}, "out": 60}
+{"case": 34, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 50001}, "out": 240}
+{"case": 35, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 100000}, "out": 240}
+{"case": 36, "fn": "scale_stale", "in": {"base": 60, "est_tokens": 100001}, "out": 300}
+{"case": 37, "fn": "scale_stale", "in": {"base": 400, "est_tokens": 200000}, "out": 400}
+{"case": 38, "fn": "scale_stale", "in": {"base": 250, "est_tokens": 60000}, "out": 250}
+{"case": 39, "fn": "bound_stale", "in": {"stale_timeout": 60, "est_tokens": 0, "hard": 1500}, "out": 60}
+{"case": 40, "fn": "bound_stale", "in": {"stale_timeout": 60, "est_tokens": 10001, "hard": 1500}, "out": 600}
+{"case": 41, "fn": "bound_stale", "in": {"stale_timeout": 60, "est_tokens": 60000, "hard": 1500}, "out": 900}
+{"case": 42, "fn": "bound_stale", "in": {"stale_timeout": 60, "est_tokens": 200000, "hard": 1500}, "out": 1200}
+{"case": 43, "fn": "bound_stale", "in": {"stale_timeout": 2000, "est_tokens": 200000, "hard": 1500}, "out": 1500}
+{"case": 44, "fn": "bound_stale", "in": {"stale_timeout": 2000, "est_tokens": 200000, "hard": 0}, "out": 2000}
+{"case": 45, "fn": "bound_stale", "in": {"stale_timeout": 2000, "est_tokens": 200000, "hard": -1}, "out": 2000}
+{"case": 46, "fn": "bound_stale", "in": {"stale_timeout": 1200, "est_tokens": 200000, "hard": 1500}, "out": 1200}
+{"case": 47, "fn": "bound_stale", "in": {"stale_timeout": 300, "est_tokens": 60000, "hard": 1500}, "out": 900}
+{"case": 48, "fn": "bedrock_floor", "in": {"model_id": ""}, "out": -1}
+{"case": 49, "fn": "bedrock_floor", "in": {"model_id": "us.anthropic.claude-opus-4-6-v1:0"}, "out": 240}
+{"case": 50, "fn": "bedrock_floor", "in": {"model_id": "global.anthropic.claude-sonnet-4-5-v1:0"}, "out": 180}
+{"case": 51, "fn": "bedrock_floor", "in": {"model_id": "eu.anthropic.claude-sonnet-4.6-v1:0"}, "out": -1}
+{"case": 52, "fn": "bedrock_floor", "in": {"model_id": "apac.amazon.nova-pro-v1:0"}, "out": -1}
+{"case": 53, "fn": "bedrock_floor", "in": {"model_id": "us.meta.llama4-maverick-17b-instruct-v1:0"}, "out": -1}
+{"case": 54, "fn": "bedrock_floor", "in": {"model_id": "deepseek-r1-v1:0"}, "out": 600}
+{"case": 55, "fn": "bedrock_floor", "in": {"model_id": "us.deepseek.deepseek-r1-v1:0"}, "out": 600}
+{"case": 56, "fn": "bedrock_floor", "in": {"model_id": "anthropic.claude-opus-4-8"}, "out": 240}
+{"case": 57, "fn": "bedrock_floor", "in": {"model_id": "claude-opus-4-6"}, "out": 240}
+{"case": 58, "fn": "bedrock_floor", "in": {"model_id": "qwen3-235b-a22b"}, "out": 180}
+{"case": 59, "fn": "bedrock_floor", "in": {"model_id": "some-other-qwen3"}, "out": -1}
+{"case": 60, "fn": "bedrock_floor", "in": {"model_id": "llama-4-70b-o1-preview"}, "out": -1}
+{"case": 61, "fn": "bedrock_floor", "in": {"model_id": "o3-mini"}, "out": 300}
+{"case": 62, "fn": "bedrock_floor", "in": {"model_id": "o3"}, "out": 600}
+{"case": 63, "fn": "bedrock_floor", "in": {"model_id": "openrouter/qwen3"}, "out": 180}
+{"case": 64, "fn": "bedrock_floor", "in": {"model_id": "  US.Anthropic.Claude-Opus-4-6-v1:0  "}, "out": 240}
+{"case": 65, "fn": "bedrock_floor", "in": {"model_id": "unknown-model-v1:0"}, "out": -1}
+{"case": 66, "fn": "bedrock_floor", "in": {"model_id": "af.grok-4-fast-reasoning"}, "out": 300}
