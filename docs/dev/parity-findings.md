@@ -1456,3 +1456,30 @@ fall-through path, so deleting any of the five steps turns the area red.
 
 One harness detail: this oracle treats a list io entry as a SCRIPT (cursors), so a seam that legitimately RETURNS a list
 must be wrapped as `{"__script__": true, "ret": [...]}`, otherwise the first element is handed back as the whole value.
+
+
+## F57 — held routes survive a deletion, so the deleted conversation comes back (CLOSED, 14 -> 0 of 149)
+
+`remove_by_session_id` / `remove_by_profile` / `purge_profile_routing` all delegate the actual drop to
+
+```
+def _drop_routes_locked(self, keys):            # gateway/session_persistence.py:124
+    held = getattr(self, "_unparsed_routes", None) or {}
+    for key in keys:
+        self._entries.pop(key, None)
+        held.pop(key, None)
+```
+
+-- the LIVE index AND the held rows. Held rows are routes whose platform plugin is not registered yet; they are written
+back by the next full save, so a key dropped only from `_entries` **outlives its removal** and the deleted conversation
+returns (#42422). The port had no `_unparsed_routes` concept at all (`grep` = 0 hits) and dropped from `_entries` only.
+`_route_keys_for_sessions_locked` (`:117`) likewise walks both indexes, so the COUNT was wrong too, not just the state.
+
+Fixed in three places (`remove_by_session_id`, `remove_by_profile`/`purge_profile_routing`, and the rekey path) with two
+new cases whose expected count includes the held row (`held_route_dropped_too`, `purge_drops_held_routes`) -- without
+them the area goes green with the bug in place, because no existing fixture had a held route.
+
+The oracle-side half: `_drop_routes_locked` and `_route_keys_for_sessions_locked` are REAL methods of the persistence
+mixin, not seams -- the reference calls them on `self` and they record nothing, so the double must implement them
+faithfully (pop from both dicts) instead of raising `AttributeError`. Adding them turned 14 `RAISE` cases into
+`changed=0`: every recorded expectation was already correct; only the harness could not run the reference.

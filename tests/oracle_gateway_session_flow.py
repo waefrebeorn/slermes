@@ -371,6 +371,27 @@ class SelfDouble:
     def __setattr__(self, k, v):
         object.__getattribute__(self, "_d")[k] = v
 
+    # ── real methods of the persistence mixin (gateway/session_persistence.py:117-130). They are NOT seams: the
+    #    reference calls them on `self`, they record nothing, and they mutate the same dicts the state projects.
+    def _route_keys_for_sessions_locked(self, session_ids):
+        """Every key routing to one of *session_ids*, live or held (platform not registered yet), once each."""
+        d = object.__getattribute__(self, "_d")
+        entries = d.get("_entries") or {}
+        held = d.get("_unparsed_routes") or {}
+        live = [k for k, e in entries.items() if getattr(e, "session_id", None) in session_ids]
+        return list(dict.fromkeys(live + [k for k, data in held.items()
+                                          if isinstance(data, dict) and data.get("session_id") in session_ids]))
+
+    def _drop_routes_locked(self, keys):
+        """Drop *keys* from the live index AND the held rows: a held copy left behind is written back by the next full
+        save, so the route outlives its removal (#42422 -- the deleted conversation comes back)."""
+        d = object.__getattribute__(self, "_d")
+        entries = d.get("_entries") or {}
+        held = d.get("_unparsed_routes") or {}
+        for key in list(keys):
+            entries.pop(key, None)
+            held.pop(key, None)
+
 
 class NoopCM:
     def __enter__(self):

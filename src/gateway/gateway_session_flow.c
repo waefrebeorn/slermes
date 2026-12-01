@@ -863,9 +863,25 @@ static json_t *gse_purge_profile_routing(gse_ctx_t *c, const json_t *args) {
             if (gse_startswith(key, ns)) json_append(dropped, json_string(key));
         }
     }
+    /* remove_by_profile appends the HELD rows too -- routes whose platform plugin is not registered yet, kept in
+       `_unparsed_routes` -- and skips any key already live: `dropped += [key for key in held if key.startswith(ns) and
+       key not in self._entries]` (session.py:1300-1303). A held copy left behind is written back by the next full save,
+       so the route outlives its removal and the deleted profile's conversations return (#42422). */
+    json_t *held = gse_sub(c, "_unparsed_routes");
+    if (held) {
+        for (size_t i = 0; i < held->c.count; i++) {
+            const char *hk = held->c.keys[i];
+            if (!gse_startswith(hk, ns)) continue;
+            if (entries && json_obj_get(entries, hk)) continue;   /* already collected as live */
+            json_append(dropped, json_string(hk));
+        }
+    }
     size_t count = json_len(dropped);
-    for (size_t i = 0; i < count; i++)
-        if (entries) json_obj_del(entries, gse_str(json_get(dropped, i)));
+    for (size_t i = 0; i < count; i++) {
+        const char *dk = gse_str(json_get(dropped, i));
+        if (entries) json_obj_del(entries, dk);
+        if (held) json_obj_del(held, dk);   /* _drop_routes_locked drops from BOTH indexes */
+    }
     json_free(dropped);
     if (count > 0) {
         json_t *sr = gse_call(c, "_save", json_object());
@@ -960,9 +976,29 @@ static json_t *gse_remove_by_session_id(gse_ctx_t *c, const json_t *args) {
                 json_append(dropped, json_string(entries->c.keys[i]));
         }
     }
+    /* `_route_keys_for_sessions_locked({session_id})` walks the HELD rows too (session_persistence.py:117-122):
+       routes whose platform plugin is not registered yet live in `_unparsed_routes`, and a held copy left behind is
+       written back by the next full save -- the route outlives its removal and the deleted conversation returns
+       (#42422). */
+    json_t *held = gse_sub(c, "_unparsed_routes");
+    if (held) {
+        for (size_t i = 0; i < held->c.count; i++) {
+            json_t *data = held->c.items[i];
+            if (!data || data->type != JSON_OBJECT) continue;
+            if (!gse_str_eq(json_obj_get(data, "session_id"), sid)) continue;
+            const char *hk = held->c.keys[i];
+            bool seen = false;
+            for (size_t j = 0; j < json_len(dropped); j++)
+                if (gse_str_eq(json_get(dropped, j), hk)) { seen = true; break; }
+            if (!seen) json_append(dropped, json_string(hk));
+        }
+    }
     size_t count = json_len(dropped);
-    for (size_t i = 0; i < count; i++)
-        if (entries) json_obj_del(entries, gse_str(json_get(dropped, i)));
+    for (size_t i = 0; i < count; i++) {
+        const char *dk = gse_str(json_get(dropped, i));
+        if (entries) json_obj_del(entries, dk);
+        if (held) json_obj_del(held, dk);   /* _drop_routes_locked drops from BOTH indexes */
+    }
     json_free(dropped);
     if (count > 0) {
         json_t *hints = json_obj_get(c->state, "_session_owner_hints");
