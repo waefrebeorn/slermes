@@ -151,6 +151,8 @@ SIBLING_SPECS = {
         "session_key": session_key, "sender": sender, "extra": extra,
         "request_id": request_id, "choice": choice}, False, None),
     "refusal_text": (lambda requester: {"requester": requester}, False, None),
+    "approval_is_list_only": (lambda session_key, request_id: {
+        "session_key": session_key, "request_id": request_id}, False, None),
     "_redact_bot_approval_reactions": (lambda room_id, prompt: {
         "room_id": room_id, "prompt": prompt}, True, None),
     "resolve_gateway_approval_card": (lambda session_key, choice, request_id, actor_id=None, extra=None: {
@@ -184,7 +186,7 @@ SEAMED_SIBLINGS = {
     "_claim_reaction_prompt": ["_matrix_prompt_expired", "on_expired",
                                "_validate_matrix_prompt_reactor", "_send_invalid_reaction_feedback"],
     "_handle_approval_reaction": ["_claim_reaction_prompt", "_send_invalid_reaction_feedback",
-                                  "approval_refusal", "refusal_text",
+                                  "approval_refusal", "refusal_text", "approval_is_list_only",
                                   "resolve_gateway_approval_card",
                                   "_redact_bot_approval_reactions",
                                   "_expire_matrix_approval_prompt", "t"],
@@ -450,15 +452,36 @@ def client_double(spec, ctx):
 
 def install_global_seams(ctx):
     # module-level free functions only (never clobber the extracted methods)
+    # approval_is_list_only is a SEAM: the reference imports it INSIDE the function
+    # (`from gateway.approval_actor import approval_is_list_only`, adapter.py:2413), so it must be replaced in
+    # sys.modules, not in ns. Driving the real body reached tools.approval and needed a scripted
+    # list_gateway_approval_authority for a decision the C models as one call.
+    _approval_actor = sys.modules.get("gateway.approval_actor")
+    if _approval_actor is None:
+        _approval_actor = types.ModuleType("gateway.approval_actor")
+        sys.modules["gateway.approval_actor"] = _approval_actor
+    NS["approval_is_list_only"] = rec(
+        ctx, "approval_is_list_only",
+        lambda session_key, request_id: {"session_key": session_key, "request_id": request_id}, None, False)
+    _approval_actor.approval_is_list_only = NS["approval_is_list_only"]
     for nm in ("t", "hash_for_log", "approval_refusal", "refusal_text",
                "picker_refusal", "resolve_gateway_approval_card"):
         NS[nm] = rec(ctx, nm, SIBLING_SPECS[nm][0], None, False)
+    # `from tools.approval import list_gateway_approval_authority, resolve_gateway_approval_card` -- a stub carrying only
+    # the second name raises ImportError, and the guard answers "not authoritative": five reaction cases then graded the
+    # swallow instead of the decision.
+    NS["list_gateway_approval_authority"] = rec(
+        ctx, "list_gateway_approval_authority", lambda session_key: {"session_key": session_key}, None, False)
     # in-function import interception (a stub parent halts the editable finder)
     if "tools" not in sys.modules:
         parent = new_module("tools")
         parent.__path__ = []
     stub = new_module("tools.approval")
     stub.resolve_gateway_approval_card = NS["resolve_gateway_approval_card"]
+    # `from tools.approval import list_gateway_approval_authority` (approval.py:262) is imported in the same statement as
+    # resolve_gateway_approval_card; a stub with only the second name raised ImportError, the guard answered "not
+    # authoritative", and five reaction cases graded the swallow instead of the decision.
+    stub.list_gateway_approval_authority = NS["list_gateway_approval_authority"]
 
 
 def mk_self(func, args, state_in, ctx):
@@ -632,7 +655,7 @@ SEAM_NAMES = [
     "self._schedule_reaction_redaction", "self._claim_reaction_prompt",
     "on_expired", "self._validate_matrix_prompt_reactor",
     "self._send_invalid_reaction_feedback", "self._is_authorized_user",
-    "t", "approval_refusal", "refusal_text",
+    "t", "approval_refusal", "refusal_text", "approval_is_list_only",
     "self._redact_bot_approval_reactions", "resolve_gateway_approval_card",
     "self._redact_bot_model_picker_reactions", "self.send",
     "self._expire_matrix_approval_prompt",

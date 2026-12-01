@@ -744,6 +744,18 @@ static json_t *ma3_handle_approval_reaction(ma3_ctx_t *ctx, const json_t *args) 
     json_t *requester = ma3_call(ctx, "approval_refusal", ra);
     if (ma3_is_raise(requester)) { json_free(claim); return requester; }
     if (ma3_truthy(requester)) {
+        /* Silent refusal in peer-bot rooms: the feedback can itself become another bot's input
+           (adapter.py:2412-2414). `approval_is_list_only(session_key, request_id)` reads the policy pinned to THAT
+           approval, not today's config. The port sent the visible refusal unconditionally -- in a room of bots that
+           line re-enters the loop it was meant to stop. */
+        json_t *la = json_object();
+        json_set_hdr(la, "session_key", ma3_strval(ma3_pget(prompt, "session_key"), ""));
+        json_set_hdr(la, "request_id", ma3_strval(ma3_pget(prompt, "request_id"), ""));
+        json_t *list_only = ma3_call(ctx, "approval_is_list_only", la);
+        if (ma3_is_raise(list_only)) { json_free(requester); json_free(claim); return list_only; }
+        bool silent = ma3_truthy(list_only);
+        json_free(list_only);
+        if (silent) { json_free(requester); json_free(claim); return json_bool(true); }
         json_t *ra2 = json_object();
         json_set(ra2, "requester", json_copy(requester));
         json_t *rt = ma3_call(ctx, "refusal_text", ra2);
@@ -1002,10 +1014,27 @@ static json_t *ma3_validate_matrix_prompt_reactor(ma3_ctx_t *ctx, const json_t *
         json_free(fb);
         return json_bool(false);
     }
+    /* `list_only = prompt_label == "approval" and approval_is_list_only(prompt.session_key, prompt.request_id)`
+       (adapter.py:2493-2494): under approvals.approvers_only the requester check is SKIPPED, because independent
+       approvers must be able to react even though Matrix normally requires the prompt requester. The port always
+       applied the requester check, so an approver's reaction was refused in exactly the rooms that need it. */
+    bool list_only = false;
+    {
+        if (strcmp(label, "approval") == 0) {
+            json_t *la = json_object();
+            json_set_hdr(la, "session_key", ma3_strval(ma3_pget(prompt, "session_key"), ""));
+            const json_t *rid = ma3_pget(prompt, "request_id");
+            json_set(la, "request_id", rid ? json_copy(rid) : json_null());
+            json_t *lo = ma3_call(ctx, "approval_is_list_only", la);
+            if (ma3_is_raise(lo)) return lo;
+            list_only = ma3_truthy(lo);
+            json_free(lo);
+        }
+    }
     const json_t *require = ma3_self_attr(args, "_approval_require_sender");
     bool require_sender = ma3_is_null(require) ? true : ma3_truthy(require);
     const json_t *requester = ma3_pget(prompt, "requester_user_id");
-    if (require_sender && !ma3_is_null(requester) && strcmp(sender, ma3_strval(requester, "")) != 0) {
+    if (!list_only && require_sender && !ma3_is_null(requester) && strcmp(sender, ma3_strval(requester, "")) != 0) {
         json_t *ta = json_object();
         json_set_hdr(ta, "key", "platform.matrix.reaction.not_requester");
         json_t *t = ma3_call(ctx, "t", ta);

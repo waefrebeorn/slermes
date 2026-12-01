@@ -308,8 +308,10 @@ def install_seams(ctx):
     NS["urlunsplit"] = rec(ctx, "urlunsplit", lambda parts: {"parts": list(parts)})
     NS["time"] = types.SimpleNamespace(
         monotonic=rec(ctx, "time.monotonic", lambda: {}), time=_real_time.time)
-    sys.modules["hermes_cli.commands"].is_gateway_known_command = rec(
-        ctx, "is_gateway_known_command", lambda candidate: {"candidate": candidate})
+    # adapter.py:145-147 imports `is_command_on_input`; the oracle stubbed a name the reference never calls, so the
+    # import raised (caught) and every case skipped the known-command pass entirely.
+    sys.modules["hermes_cli.commands"].is_command_on_input = rec(
+        ctx, "is_command_on_input", lambda candidate: {"candidate": candidate})
     sys.modules["agent.skill_commands"].get_skill_commands = rec(
         ctx, "get_skill_commands", lambda: {})
     sys.modules["gateway.platform_registry"].platform_registry = types.SimpleNamespace(
@@ -446,7 +448,7 @@ def drive(func, inp):
 
 # ── three-way seam-name cross-check (C port <-> oracle stubs <-> fixture io) ──
 SEAM_NAMES = [
-    "get_scoped_secret", "extra_or_secret", "is_gateway_known_command",
+    "get_scoped_secret", "extra_or_secret", "is_command_on_input",
     "get_skill_commands", "platform_registry.get", "mimetypes.guess_type",
     "urlsplit", "urlunsplit", "time.monotonic",
 ]

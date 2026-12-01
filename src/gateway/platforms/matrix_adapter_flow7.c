@@ -239,6 +239,29 @@ static json_t *ma7_resolve_store_dir(ma7_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
+static char *ma7_xstrdup(const char *s) {
+    size_t n = strlen(s ? s : "") + 1;
+    char *o = (char *)malloc(n);
+    if (o) memcpy(o, s ? s : "", n);
+    return o;
+}
+static char *ma7_path_parent(const json_t *p);
+
+/* str(PurePosixPath(path).parent) -- the reference judged named_profile_home() on the PARENT path. */
+static char *ma7_path_parent(const json_t *p) {
+    const char *s = (p && p->type == JSON_STRING) ? p->str_val : json_string_value_safe(p);
+    if (!s || !s[0]) return ma7_xstrdup(".");
+    const char *slash = strrchr(s, '/');
+    if (!slash) return ma7_xstrdup(".");
+    if (slash == s) return ma7_xstrdup("/");
+    size_t n = (size_t)(slash - s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    memcpy(out, s, n);
+    out[n] = '\0';
+    return out;
+}
+
 /* PoP: ma7_get_recovery_key_output_target @ plugins/platforms/matrix/adapter.py:_get_matrix_recovery_key_output_target */
 static json_t *ma7_get_recovery_key_output_target(ma7_ctx_t *ctx, const json_t *args) {
     (void)args;
@@ -261,10 +284,27 @@ static json_t *ma7_get_recovery_key_output_target(ma7_ctx_t *ctx, const json_t *
         json_free(r);
         return out;
     }
+    /* `mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)`
+       (adapter.py:530): a path under the hermes home is created through the OWNED mkdir helper, which keeps the file
+       inside the container's user and never widens a parent it does not own. The port always did a plain mkdir, so a
+       recovery-key file could land in a directory the runtime cannot later protect. */
+    char *parent = ma7_path_parent(r);
+    json_t *na = json_object();
+    json_set_hdr(na, "path", parent ? parent : "");
+    json_t *np = ma7_call(ctx, "named_profile_home", na);
+    if (ma7_is_raise(np)) { free(parent); json_free(r); json_free(out); return np; }
+    bool owned_home = ma7_truthy(np);
+    json_free(np);
     json_t *ma = json_object();
-    json_set(ma, "parents", json_bool(true));
-    json_set(ma, "exist_ok", json_bool(true));
-    json_t *mr = ma7_call(ctx, "path.parent.mkdir", ma);
+    if (owned_home) {
+        json_set_hdr(ma, "path", parent ? parent : "");
+    } else {
+        json_set(ma, "parents", json_bool(true));
+        json_set(ma, "exist_ok", json_bool(true));
+    }
+    json_t *mr = owned_home ? ma7_call(ctx, "mkdir_under_hermes_home", ma)
+                            : ma7_call(ctx, "path.parent.mkdir", ma);
+    free(parent);
     if (ma7_is_raise(mr)) {
         if (!ma7_exc_is_exception(mr)) { json_free(r); json_free(out); return mr; }
         char msg[512];

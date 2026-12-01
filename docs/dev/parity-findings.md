@@ -1586,3 +1586,31 @@ agent's identity got none. The neighbouring `session_id` line uses **`getattr(se
 key wins; the fixture has a case for exactly that (`dict-agent-falls-back`). I briefly "fixed" the port to read the dict
 key and that case failed: **the fixture encodes getattr semantics on purpose**, and a JSON-object "agent" in the harness is
 NOT an attribute holder here.
+
+
+## F62 — Matrix: a seam named after nothing, and two approval gates the port never ran (CLOSED, 33 -> 0 across flow/flow3/flow7)
+
+**`matrix_adapter_flow` (14).** `_resolve_matrix_bang_command` (adapter.py:145) imports **`is_command_on_input`**; the port
+called a seam named `is_gateway_known_command`, a name that exists nowhere in the reference. The oracle stubbed the same
+wrong name, so both sides skipped the known-command pass and a `!word` resolved (or not) purely from the skill table --
+in one case answering `"help"` where the reference answers `None`. Fix on all three layers (C, oracle stub, 19 fixture
+keys).
+
+**`matrix_adapter_flow3` (5).** Two approval gates were missing and one stub was short a name:
+
+- `answerable_request_ids` imports **`list_gateway_approval_authority`** in the same statement as
+  `resolve_gateway_approval_card` (approval_actor.py:141). The `tools.approval` stub carried only the second name, so the
+  ImportError path answered "not authoritative" and five reaction cases graded the swallow.
+- `_handle_approval_reaction` refuses **silently** when `approval_is_list_only(...)`: "feedback can itself become another
+  bot's input" (adapter.py:2412-2414). The port sent the visible refusal unconditionally -- in a peer-bot room that line
+  re-enters the loop it exists to stop.
+- `_validate_matrix_prompt_reactor` computes `list_only = prompt_label == "approval" and approval_is_list_only(...)` and
+  **skips the requester check** when true, because independent approvers must react even though Matrix normally requires
+  the prompt requester (adapter.py:2493-2498). The port always applied the requester check, so an approver's reaction was
+  refused in exactly the rooms that need it.
+
+**`matrix_adapter_flow7` (4).** `_get_matrix_recovery_key_output_target` creates the parent with
+`mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)` (adapter.py:530).
+The port always took the plain-mkdir branch, so a recovery-key file could land in a directory the runtime cannot later
+protect (the owned-mkdir helper is what keeps the file inside the container's user). Ported with a new case
+(`owned_home_uses_mkdir_under_hermes_home`) that fails if the branch is ignored.

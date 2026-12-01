@@ -1027,12 +1027,14 @@ static json_t *ma_resolve_matrix_bang_command(ma_ctx_t *ctx, const json_t *args)
     cands[ncand++] = low;
     if (strcmp(low, low_dash) != 0) cands[ncand++] = low_dash;
     json_t *result = NULL;
-    /* first try: is_gateway_known_command per candidate */
+    /* first try: `is_command_on_input(candidate)` per candidate (adapter.py:147). The port called a seam named
+       is_gateway_known_command -- a name that exists nowhere in the reference -- so every case fell through to the
+       skill-command table (or answered from the wrong stub) and a plain `!word` could resolve as a command. */
     bool first_aborted = false;
     for (size_t i = 0; i < ncand && !first_aborted; i++) {
         json_t *a = json_object();
         json_set_hdr(a, "candidate", cands[i]);
-        json_t *r = ma_call(ctx, "is_gateway_known_command", a);
+        json_t *r = ma_call(ctx, "is_command_on_input", a);
         if (ma_is_raise(r)) {
             if (ma_raise_is_base(r)) { result = r; goto done; }
             json_free(r);

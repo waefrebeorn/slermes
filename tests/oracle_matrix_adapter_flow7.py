@@ -75,6 +75,7 @@ KINDS = {
 
 # EXACTLY the C ma7_call seam names (set-equality enforced in cross_check).
 SEAM_NAMES = [
+    "named_profile_home", "mkdir_under_hermes_home",
     "_background_read_receipt", "_content_mentions_bot", "_extract_server_ed25519",
     "_get_display_name", "_get_hermes_dir", "_get_room_member_count",
     "_get_room_state_value", "_handle_media_message", "_handle_text_message",
@@ -138,6 +139,7 @@ def extract():
     def SendResult(**kw):
         return SimpleNamespace(**kw)
     ns["SendResult"] = SendResult
+    # named_profile_home / mkdir_under_hermes_home are bound after extract() runs (rec() is defined below it).
     def MatrixRoomIdentity(**kw):
         return SimpleNamespace(**kw)
     ns["MatrixRoomIdentity"] = MatrixRoomIdentity
@@ -171,7 +173,9 @@ def extract():
 
 
 NS, _FOUND = extract()
-
+# `mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)` (adapter.py:530):
+# both are module-level imports the node-exec pass never runs, so they must be seamed or the function dies with NameError
+# and every case reads "unusable: name 'named_profile_home' is not defined".
 
 def canon(v):
     def conv(x):
@@ -396,12 +400,22 @@ class PathDouble(str):
 
     @property
     def parent(self):
-        return _PathParent()
+        # `str(PurePosixPath("/k").parent)` == "/" -- carry the real parent text so named_profile_home sees a path.
+        import posixpath as _pp
+        return _PathParent(_pp.dirname(str(self)) or ".")
 
 
 class _PathParent:
+    def __init__(self, raw="/"):
+        self._raw = raw
+
     def mkdir(self, parents=False, exist_ok=False):
         return _CUR.call("path.parent.mkdir", {"parents": parents, "exist_ok": exist_ok})
+
+    def __str__(self):
+        """The parent's PATH text: `named_profile_home(path.parent)` is judged on it, and an object repr
+        ("<..._PathParent object at 0x...>") can never equal what the port projects."""
+        return self._raw
 
 
 class PickleSession:
@@ -747,7 +761,13 @@ def selftest():
     return 1 if bad or n == 0 else 0
 
 
+# adapter.py:530 needs both helpers (module-level imports the node-exec pass never runs).
+NS["named_profile_home"] = rec("named_profile_home", lambda p: {"path": str(p)})
+NS["mkdir_under_hermes_home"] = rec("mkdir_under_hermes_home", lambda p: {"path": str(p)})
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--self-test":
         sys.exit(selftest())
     main()
+
