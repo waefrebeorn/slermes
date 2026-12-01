@@ -2115,3 +2115,30 @@ The port fired the `_is_summary_stub` seam BEFORE the length guard (`src/agent/c
 too short to prune still consulted the stub predicate -- and a caller that scripts no stub answered with a raise where
 the reference returns False. Order restored to match the chain; no other fixture case moved. 107 cases, 0 mismatches,
 recorded, swept MATCH.
+
+
+## F92 — the update-dependency consent gate asked the wrong two questions (w18_pluginstra_7bc196: 11 -> 17 cases, 0 mismatches)
+
+`_refresh_declared_dependencies` (hermes_cli/plugins_transaction.py:77-84) asks the membership question TWICE and keys the
+refusal on the *unsatisfied* set:
+
+```
+after_needs  = needs_workspace_member(after)
+if not after_needs: return
+before_needs = needs_workspace_member(before)
+added = tuple(s for s in unsatisfied_requirements(after) if s not in before.install_requirements)
+if not added and before_needs: return
+```
+
+The port modelled it as one transition edge (`after_installs && !before_installs`) and walked `after_reqs` instead of
+`unsatisfied_requirements(after)`. Three consequences, each now a fixture case: an update that adds specs to a declaration
+which needs no workspace member still raised the consent wall; a declaration that lists requirements but sets
+`installs_packages=False` was decided by the installs flag; and a spec already satisfied by the base environment was
+reported as newly added.
+
+`needs_workspace_member` is `assess_workspace_membership` (pm/plugin_declarations.py:899-921), whose first rule the port
+can state exactly -- `external or (not installs and not requirements) -> False` -- and whose remaining rules depend on the
+base environment, `[tool.uv.sources]` and build-system, i.e. on a boundary this pure function cannot see. So the oracle
+scripts `unsatisfied_requirements(after)` as a seam (`unsatisfied_after`) and states only that first rule, and the fixture
+now carries `before_external` / `after_external` / `unsatisfied_after`. **11 -> 17 cases, 0 mismatches**, recorded, swept
+MATCH, and the gate proved live: dropping the `external` clause from the C gives **2 mismatches** on the new cases.

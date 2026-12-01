@@ -23,9 +23,16 @@ extern "C" {
  *   "in its pyproject.toml") + "); run `hermes plugins update {name}` in a
  *   terminal to review them."
  * Returns JSON null when there is no message, else a JSON string. Caller frees. */
+/* needs_workspace_member is a BOUNDARY, not a rule to re-derive here (pm/plugin_declarations.py:914): it is False for
+ * external plugins and for declarations with neither installs nor requirements, and otherwise depends on the base
+ * environment, [tool.uv.sources] and build-system -- none of which this pure function can see. `*_external` is the one
+ * input-side rule the reference applies directly; `unsatisfied_after` is the seam value of
+ * unsatisfied_requirements(after) (NULL means "every after_req is unsatisfied", the fixture's default). */
 json_t *w18_pluginstra_7bc196_update_deps_message(json_t *before_reqs, json_t *after_reqs,
                                                   bool before_installs, bool after_installs,
-                                                  const char *target_name);
+                                                  const char *target_name,
+                                                  bool before_external, bool after_external,
+                                                  json_t *unsatisfied_after);
 
 #ifdef __cplusplus
 }

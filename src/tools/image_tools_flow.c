@@ -66,7 +66,7 @@
  *   image_generate_tool            image_generate_tool(prompt, aspect_ratio,
  *                                  upscale=, fal_model=)  (CLAIMED)
  *   resolve_local_source_to_data_url  tools.image_source.resolve_local_source_to_data_url(s, None)
- *   _run_async                     model_tools._run_async(coro)
+ *   run_async                      tools.context.run_async(coro)   (from tools.context import run_async)
  *   ensure_plugins_discovered      hermes_cli.plugins._ensure_plugins_discovered(force=)
  *   get_provider                   agent.image_gen_registry.get_provider(name)
  *   normalize_reference_images     agent.image_gen_provider.normalize_reference_images(refs)
@@ -1285,7 +1285,7 @@ static json_t *img_inline_local_sources(it_io_t *io, json_t *in) {
         /* _run_async(<resolve result>) */
         json_t *a2 = json_object();
         json_set(a2, "arg", r);   /* adopts r */
-        json_t *r2 = it_call(io, "_run_async", a2);
+        json_t *r2 = it_call(io, "run_async", a2);
         if (it_raised(r2)) {
             if (strcmp(it_exc_kind(r2), "ImageResolutionError") == 0) {
                 const char *em = it_exc_msg(r2);

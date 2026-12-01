@@ -21,9 +21,12 @@ spec.loader.exec_module(live)
 # _refresh_declared_dependencies late-binds all of these; fake them so only
 # the pure "added specs" + refusal text branch varies.
 class FakeDecl:
-    def __init__(self, reqs, installs):
+    def __init__(self, reqs, installs, external=False, unsatisfied=None):
         self.install_requirements = tuple(reqs)
         self.installs_packages = bool(installs)
+        self.external = bool(external)
+        # unsatisfied_requirements(after) is a seam: the base environment may already satisfy some listed specs.
+        self.unsatisfied = tuple(reqs) if unsatisfied is None else tuple(unsatisfied)
 
 _decls = {}
 _enabled = []
@@ -51,9 +54,12 @@ def _pmpd_getattr(name):
 pmpd.__getattr__ = _pmpd_getattr
 # The two membership questions the gate asks (:78-84) are properties of the declaration the case supplies:
 # needs_workspace_member(decl) == decl.installs_packages, unsatisfied_requirements(decl) == decl.install_requirements.
+# first rule of assess_workspace_membership (pm/plugin_declarations.py:914), which the oracle CAN state exactly:
+# external, or neither installs nor requirements. The rest of the assessment needs the base environment and the
+# pyproject, i.e. it is a boundary the fixture does not model (so no case may claim to have exercised it).
 pmpd.needs_workspace_member = lambda decl, **k: (
-    bool(decl.installs_packages) or bool(tuple(decl.install_requirements)))
-pmpd.unsatisfied_requirements = lambda decl, **k: tuple(decl.install_requirements)
+    (not decl.external) and (bool(decl.installs_packages) or bool(tuple(decl.install_requirements))))
+pmpd.unsatisfied_requirements = lambda decl, **k: tuple(decl.unsatisfied)
 sys.modules["pm.plugin_declarations"] = pmpd
 pmws = types.ModuleType("pm.workspace")
 pmws.enabled_plugin_dirs = lambda installing=None: _enabled
@@ -88,8 +94,10 @@ def compute(r):
         staged = Path(d) / "s"; staged.mkdir()
         target = NamedPath(real_target, r.get("target_name", ""))
         _decls.clear()
-        _decls[str(target)] = FakeDecl(before, r.get("before_installs", False))
-        _decls[str(staged)] = FakeDecl(after, r.get("after_installs", False))
+        _decls[str(target)] = FakeDecl(before, r.get("before_installs", False),
+                                       r.get("before_external", False))
+        _decls[str(staged)] = FakeDecl(after, r.get("after_installs", False),
+                                       r.get("after_external", False), r.get("unsatisfied_after"))
         _enabled[:] = [target.resolve()]
         try:
             live._refresh_declared_dependencies(

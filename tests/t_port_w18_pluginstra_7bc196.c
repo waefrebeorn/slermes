@@ -24,7 +24,10 @@ int main(void) {
                 json_obj_get(in, "before_reqs"), json_obj_get(in, "after_reqs"),
                 json_get_bool(in, "before_installs", false),
                 json_get_bool(in, "after_installs", false),
-                json_get_str(in, "target_name", ""));
+                json_get_str(in, "target_name", ""),
+                json_get_bool(in, "before_external", false),
+                json_get_bool(in, "after_external", false),
+                json_obj_get(in, "unsatisfied_after"));
         }
         printf("{");
         emit_key("func", json_string(func));

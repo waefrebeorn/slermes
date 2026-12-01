@@ -9,3 +9,9 @@
 {"func":"deps_msg","out":"The update declares new Python dependencies (single); run `hermes plugins update ` in a terminal to review them.","before_reqs":[],"after_reqs":["single"],"before_installs":true,"after_installs":true,"target_name":""}
 {"func":"deps_msg","out":"The update declares new Python dependencies (a>=2); run `hermes plugins update ver` in a terminal to review them.","before_reqs":["a>=1"],"after_reqs":["a>=2"],"before_installs":true,"after_installs":true,"target_name":"ver"}
 {"func":"deps_msg","out":"The update declares new Python dependencies (ü-package); run `hermes plugins update ünïcode` in a terminal to review them.","before_reqs":[],"after_reqs":["ü-package"],"before_installs":false,"after_installs":false,"target_name":"ünïcode"}
+{"func":"deps_msg","before_reqs":[],"after_reqs":["b>=2"],"before_installs":false,"after_installs":true,"before_external":false,"after_external":true,"target_name":"extplug"}
+{"func":"deps_msg","before_reqs":[],"after_reqs":[],"before_installs":false,"after_installs":true,"before_external":true,"after_external":true,"target_name":"extplug2"}
+{"func":"deps_msg","before_reqs":["a>=1"],"after_reqs":["a>=1"],"before_installs":false,"after_installs":true,"before_external":true,"after_external":false,"target_name":"flip"}
+{"func":"deps_msg","before_reqs":[],"after_reqs":["a>=1","b>=2"],"unsatisfied_after":["b>=2"],"before_installs":true,"after_installs":true,"target_name":"subset"}
+{"func":"deps_msg","before_reqs":[],"after_reqs":["a>=1"],"unsatisfied_after":[],"before_installs":true,"after_installs":true,"target_name":"allok"}
+{"func":"deps_msg","before_reqs":[],"after_reqs":["c>=3"],"before_installs":false,"after_installs":false,"target_name":"reqonly"}
