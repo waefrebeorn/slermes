@@ -35,6 +35,15 @@ check-hive-link:
 check-oracle-health:
 	$(PY) tests/oracle_health.py --jobs 16
 
+# The three "literal constants" areas are ports of whole tables. Their C files claim to be auto-generated and were not,
+# so every upstream table edit left them one revision behind and each area stayed red on its single case (2026-12-01:
+# computer_use/_PROPERTIES, compat MOVES, compat REQUIRED_NAMES -- all three regenerated). This gate reads the LIVE
+# reference and fails when a table has drifted, before a bake has to tell us.
+check-constants:
+	$(PY) tests/emit_schema_constants.py --check
+	$(PY) tests/emit_literal_constants.py cn_9a0d4bbb84 --check
+	$(PY) tests/emit_literal_constants.py cn_a1ee975a5f --check
+
 # Test all standalone libraries
 test-libs:
 	@echo "=== Testing libjson ==="

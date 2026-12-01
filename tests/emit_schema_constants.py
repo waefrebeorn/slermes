@@ -16,24 +16,43 @@ byte-comparable with what a human wrote and a diff shows only real schema change
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
-import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUARRY = os.path.join(os.path.dirname(REPO), "hermes-agent")
 TARGET = os.path.join(REPO, "src", "tools", "computer_use", "schema.c")
-PY = os.path.join(QUARRY, ".venv", "Scripts", "python.exe")
-if not os.path.isfile(PY):
-    PY = sys.executable
+def load_live():
+    """Import tools/computer_use/schema.py out of the quarry IN THIS PROCESS.
 
-PROBE = r'''
-import json, sys
-sys.path.insert(0, %r)
-from tools.computer_use import schema
-print(json.dumps(schema._PROPERTIES, ensure_ascii=False))
-''' % (QUARRY,)
+    The first version shelled out to the quarry python and read its stdout. Under `make` that pipe broke on this box
+    (Windows file handles handed to a subprocess from a redirected recipe) and the emitter raised TypeError on a None
+    stdout -- a gate that fails for a reason unrelated to the thing it gates. Importing in-process has no pipe.
+    """
+    parts = "tools.computer_use".split(".")
+    for i in range(1, len(parts) + 1):
+        pname = ".".join(parts[:i])
+        if pname in sys.modules:
+            continue
+        pdir = os.path.join(QUARRY, *parts[:i])
+        init = os.path.join(pdir, "__init__.py")
+        if not os.path.isfile(init):
+            continue
+        spec = importlib.util.spec_from_file_location(pname, init, submodule_search_locations=[pdir])
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[pname] = mod
+        try:
+            spec.loader.exec_module(mod)
+        except Exception:
+            pass
+    src = os.path.join(QUARRY, "tools", "computer_use", "schema.py")
+    spec = importlib.util.spec_from_file_location("tools.computer_use.schema", src)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["tools.computer_use.schema"] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def c_string(s: str) -> str:
@@ -99,11 +118,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    run = subprocess.run([PY, "-c", PROBE], capture_output=True, text=True, encoding="utf-8")
-    if run.returncode != 0:
-        print(run.stderr.strip()[-400:], file=sys.stderr)
+    try:
+        props = load_live()._PROPERTIES
+    except Exception as exc:  # a broken reference must be loud, but not a stack trace in the middle of a bake
+        print("cannot load the live schema: %s: %s" % (type(exc).__name__, exc), file=sys.stderr)
         return 2
-    props = json.loads(run.stdout)
     text = build(props)
     if args.check:
         with open(TARGET, encoding="utf-8") as fh:
