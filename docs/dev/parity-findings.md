@@ -750,3 +750,73 @@ The oracle now passes the full caller keyword set. **3 areas, 52 cases, all blin
   a short reference set, so the media sweep would re-read the same rows indefinitely. LIMIT and the truncation removed.
 
 Green: `w21_methodstoo_16216e`, `w30_messages_29cf8f_p1/p2/p3`, `w30_search_d40ff0_p2` (bake, record, sweep MATCH).
+
+
+## F32 — an oracle that binds the REAL function instead of the seam can hang, not fail
+
+`tool_result_processing_flow` stopped baking: the process sat for 6+ minutes at 100% CPU with no output, and was killed
+by hand three times. The harness was innocent (168 cases in 1.0 s). The oracle had become non-terminating.
+
+The live function is a heartbeat:
+
+```python
+from tools.context import is_thread_interrupted      # agent/tool_executor.py:614, INSIDE the body
+try:
+    while not stop_event.wait(interval):
+        if is_thread_interrupted(worker_tid):
+            return
+        agent._touch_activity(label)
+except Exception:
+    pass
+```
+
+`tools.interrupt` had moved to `tools.context` (`hermes_agent/compat/moves.py`), and the oracle's stub answered for
+`is_thread_interrupted` under a module nothing imports any more, so every case died `STUBHUNT_FAIL`. The repair bound the
+**real** functions onto the new stub with `setdefault` — which fixed the import and broke the measurement:
+
+- `setdefault` writes the attribute into the module `__dict__`, so the seam's `__getattr__` never runs again. The fixture
+  scripts a RAISE on the import for the "module missing" case; that raise could no longer fire.
+- With the raise swallowed, the reference ran the real `is_thread_interrupted(7)` — always `False` — while
+  `stop_event.wait()` consumed an exhausted script (`None`, falsy). `while not None` never terminates. Not a failure: a
+  hang, which reads as a broken toolchain rather than a broken oracle.
+
+The seam must stay a seam. Correct form, and the one now in the oracle: register the attribute in the seam dict so
+`__getattr__` still records and can still raise, and return a recording stub for the CALL:
+
+```python
+import_seam_module("tools.context", {
+    "is_thread_interrupted": ("import_is_thread_interrupted", lambda r: stub("is_thread_interrupted")),
+    ...})
+```
+
+Two general rules fall out:
+
+1. **Never pre-populate an attribute a fixture can script.** `setdefault`, direct `__dict__` writes and module-level
+   aliases all bypass `__getattr__`, so a scripted raise stops being reachable. Bind real behaviour by returning it from
+   the seam factory (null script -> real function), never by removing the seam.
+2. **A hang is an oracle fault until proven otherwise.** When an area stops baking with no output, run the harness and the
+   oracle separately with hard timeouts and bisect by case count: `head -N in.out | oracle` located the exact case in four
+   probes, and the C side was never implicated. Never kill-and-retry — the run is reproducible and the bisect is cheap.
+
+Green after the repair: `tool_result_processing_flow` 168 cases in ~1 s, 1 mismatch remaining (a genuine
+`_resolve_sequential_dispatch` divergence, not a stub artefact).
+
+## F33 — the project-wide stub audit, and why the first three versions were wrong
+
+`tests/audit_stub_coverage.py` answers, statically and in ~56 s, the question the bakes answer one area at a time:
+*does every oracle's stub carry every symbol the code it drives imports?* Three cuts of it were wrong in instructive ways:
+
+- **Version 1 matched `SRC = ...` only** and reported "0 gaps" across 2,518 oracles. It had resolved 77 targets.
+  Measured idiom distribution in the repo: 827 `_QUARRY / "a" / "b.py"`, 364 `Q + "/a/b.py"`, 385 bare filenames,
+  178 absolute literals, 47 `_quarry_src`, ~1,100 inline `extract("...")` calls with no `SRC` binding at all. A regex over
+  one idiom measured one idiom.
+- **Version 2 walked the whole live FILE** and reported 10 gaps in 2 areas. Nine were imports inside functions no oracle
+  targets — the port never modelled them because no case reaches them. Restricting the walk to the functions the oracle
+  actually drives left exactly one: `agent.terminal_approval_batch.take_prepared_call`, imported at
+  `tool_executor.py:946` inside a driven function. That one was real and is now stubbed.
+- **Version 2 also used the local alias** (`a.asname or a.name`), so `from model_tools import _LEGACY_TOOL_ALIASES as _lta`
+  was checked as `_lta` and reported as a gap. The stub needs the imported name; the alias is the caller's business.
+
+Current state: 1,802 of 2,518 oracles resolve a target, 0 proven gaps. The remaining 716 resolve nothing — they build
+paths from variables the AST cannot fold — so they are a known blind spot, printed as such rather than counted as clean.
+`0 gaps` means "no gap among the resolved", never "no gaps".

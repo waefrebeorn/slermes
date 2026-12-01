@@ -51,6 +51,7 @@ import copy
 import dataclasses
 import json
 import os
+import importlib
 import sys
 import types
 import __future__
@@ -68,6 +69,17 @@ QUARRY = r"C:\Users\eman5\hermes-agent"
 # stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
 import sys as _shsys
 _shsys.path.insert(0, QUARRY)
+_REAL_CTX = None
+try:
+    import importlib as _il_ctx_pre
+    _REAL_CTX = _il_ctx_pre.import_module("tools.context")  # before any stub replaces the tools package
+    try:
+        _REAL_REGISTRY = _il_ctx_pre.import_module("tools.registry")
+    except Exception:
+        _REAL_REGISTRY = None
+except Exception:
+    _REAL_CTX = None
+    _REAL_REGISTRY = None
 SRC = os.path.join(QUARRY, "agent", "tool_executor.py")
 INTERRUPT_SRC = os.path.join(QUARRY, "agent", "interrupt_control.py")
 
@@ -807,6 +819,13 @@ def extract():
             except Exception:
                 pass
     ns["logger"] = logger   # restore after the logger Assign seeding
+    # agent/tool_executor.py:74-75 binds these at module scope:
+    #   release_replaced_skill_view = getattr(_skills_tool_dedup, "release_replaced_skill_view", _noop_release_skill_view)
+    # They mutate a tracker that lives inside tools/skills_tool_dedup.py -- state this flow never observes and the C
+    # port never models -- so the namespace binds the same noop fallback upstream uses when that module is absent.
+    # Their absence from the extracted bodies was a NameError on every case that reached the skills path.
+    ns.setdefault("release_replaced_skill_view", lambda *a, **k: None)
+    ns.setdefault("release_replaced_skill_views", lambda *a, **k: None)
 
     real = {}
     for node in tree.body:
@@ -928,16 +947,55 @@ def install_module_stubs():
                                  lambda r: stub("call_with_arg_checks"))})
     import_seam_module("tools.registry", {
         "registry": ("import_registry",
-                     lambda r: types.SimpleNamespace(get_entry=stub("registry.get_entry")))})
+                     lambda r: types.SimpleNamespace(
+                         get_entry=stub("registry.get_entry"),
+                         # module-import-time registration: a side effect on a registry this flow never reads back,
+                         # so it takes a noop rather than a recorded seam the C harness has no event for.
+                         register=lambda *a, **k: None))})
+    # The live modules also do `from tools.registry import tool_error` (agent/subagents/*.py, agent/memory_manager.py).
+    # tool_error/tool_result are pure JSON formatters with no branch the port models, so bind the REAL functions
+    # rather than a recording stub: attribute access on the seam module records an event, and an event the C
+    # harness never emits is a manufactured mismatch, not a port defect.
+    if _REAL_REGISTRY is not None:
+        _reg_stub = sys.modules["tools.registry"]
+        for _n in ("tool_error", "tool_result"):
+            if hasattr(_REAL_REGISTRY, _n):
+                _reg_stub.__dict__.setdefault(_n, getattr(_REAL_REGISTRY, _n))
     import_seam_module("agent.terminal_approval_batch", {
         "mark_batch_outcome": ("import_mark_batch_outcome",
-                               lambda r: stub("mark_batch_outcome"))})
+                               lambda r: stub("mark_batch_outcome")),
+        # agent/tool_executor.py:946 imports this in-function before consulting the prepared call, so a case that
+        # reaches that branch died on ImportError. Proven by tests/audit_stub_coverage.py, not by guessing:
+        # it is the only (module, symbol) pair the whole 2,518-oracle sweep can show as missing from a stub.
+        "take_prepared_call": ("import_take_prepared_call",
+                               lambda r: stub("take_prepared_call"))})
     import_seam_module("tools.environments.base", {
         "set_activity_callback": ("import_set_activity_callback",
                                   lambda r: stub("set_activity_callback"))})
     import_seam_module("tools.interrupt", {
+        # alias of tools.context (compat/moves.py); same seam name so the trace is identical whichever
+        # spelling the reference imports through.
         "is_thread_interrupted": ("import_is_thread_interrupted",
                                   lambda r: stub("is_thread_interrupted"))})
+    # tools.interrupt is an alias: hermes_agent/compat/moves.py maps it to tools.context, and the live
+    # heartbeat (agent/tool_executor.py:614) does `from tools.context import is_thread_interrupted` inside the
+    # function body. So tools.context must be a SEAM, not pre-populated attributes: the fixture scripts a raise on
+    # the import itself (case "no module" -> RuntimeError), and an attribute that already exists never reaches the
+    # seam's __getattr__, so the scripted raise never fires. That is not a cosmetic difference -- with the raise
+    # swallowed, the reference ran its real `is_thread_interrupted` against a tid that is never interrupted while
+    # `stop_event.wait()` consumed an exhausted script (None), so `while not stop_event.wait(interval)` never
+    # terminated and the area hung instead of failing. Each seam returns the real function when the script is null.
+    import_seam_module("tools.context", {
+        # The CALL is a seam, not the real function: the harness records {"ev":"is_thread_interrupted",
+        # "args":{"tid":N},"ret":<scripted>} and the answer is scripted per case. Returning the real
+        # function here made the import succeed but the call silent, so every heartbeat case diverged on a
+        # missing call event -- a manufactured mismatch, not a port defect.
+        "is_thread_interrupted": ("import_is_thread_interrupted",
+                                  lambda r: stub("is_thread_interrupted")),
+        "request_yield": ("import_request_yield",
+                          lambda r: stub("request_yield")),
+        "set_interrupt": ("import_set_interrupt",
+                          lambda r: stub("set_interrupt"))})
 
 
 # ── per-case setup ──
