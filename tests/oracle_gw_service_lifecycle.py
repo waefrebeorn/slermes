@@ -322,6 +322,13 @@ def install_stubs(ns):
     def record_service_choice(action):
         rec({"ev": "record_service_choice", "action": action})
 
+    def install_after_setup(args):
+        # hermes_cli/gateway_setup_service.py:129 -- True hands the install to the explicit path;
+        # False means already installed / declined / guidance printed, and _cmd_install returns.
+        r = bool(cin("install_after_setup", False))
+        rec({"ev": "install_after_setup", "ret": r})
+        return r
+
     def profile_lifecycle(action, args):
         r = bool(cin("profile_lifecycle", False))
         rec({"ev": "profile_lifecycle", "action": action, "ret": r})
@@ -754,27 +761,41 @@ def install_stubs(ns):
     mod("gateway.status", get_running_pid=get_running_pid, get_process_start_time=process_start_time,
         terminate_pid=lambda *a, **k: None, _get_process_hermes_home=lambda: "",
         _same_hermes_home=lambda a, b: False, read_runtime_status=lambda: None)
-    mod("hermes_cli.gateway_setup_service", record_service_choice=record_service_choice)
+    mod("hermes_cli.gateway_setup_service", record_service_choice=record_service_choice,
+        install_after_setup=install_after_setup)
     mod("hermes_cli.gateway_status_notes", print_standalone_by_config=print_standalone_cfg,
         report_incompatible_owner=report_incompat_owner)
     mod("hermes_cli.profiles", get_active_profile_name=active_profile_name,
         profile_is_standalone=profile_is_standalone)
     mod("hermes_cli.gateway_multiplex_mode",
         STANDALONE_DEPRECATION_NOTICE=cin("standalone_notice", "NOTICE"))
+    # gateway/status.py:277 and gateway/run.py:2908 import PROFILE_ID_RE from hermes_constants
+    # (hermes_constants.py:415). The stub module omitted it, so every profile_name_from_home case
+    # died with ImportError before the function ran (F25).
+    import re as _re
     mod("hermes_constants", get_routing_process_hermes_home=routing_home,
         named_profile_home=named_profile_home, is_container=ns["is_container"],
-        is_termux=ns["is_termux"], is_wsl=ns["is_wsl"])
+        is_termux=ns["is_termux"], is_wsl=ns["is_wsl"],
+        PROFILE_ID_RE=_re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$"))
     mod("hermes_cli.service_manager", detect_service_manager=detect_service_manager)
     mod("tools.process_registry", _is_supervised_gateway_process=is_supervised)
     mod("hermes_cli.update_cmd_drain_report", drain_progress_reporter=drain_reporter,
         leave_restart_pending=leave_restart_pending)
     mod("getpass", getuser=getuser)
     # ensure parent packages exist for `from hermes_cli import ...` style imports
+    # `gateway` and friends must be packages: hermes_cli/gateway.py:4924 does
+    # `from gateway.systemd_scope import _is_supervised_gateway_process`, and a bare ModuleType
+    # raises "No module named 'gateway.systemd_scope'; 'gateway' is not a package" (F25b).
     for pkg in ("hermes_cli", "gateway", "tools"):
         if pkg not in sys.modules:
             sys.modules[pkg] = types.ModuleType(pkg)
+        sys.modules[pkg].__path__ = []
     sys.modules["hermes_cli"].gateway_profile_lifecycle = sys.modules["hermes_cli.gateway_profile_lifecycle"]
     sys.modules["gateway"].status = sys.modules["gateway.status"]
+    _scope = types.ModuleType("gateway.systemd_scope")
+    _scope._is_supervised_gateway_process = is_supervised
+    sys.modules["gateway.systemd_scope"] = _scope
+    sys.modules["gateway"].systemd_scope = _scope
 
 
 def drive(ns, func, inp):

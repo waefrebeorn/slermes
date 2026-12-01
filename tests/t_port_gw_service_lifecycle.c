@@ -120,6 +120,14 @@ BOOL_SEAM(sf_stop_profile, "stop_profile_gateway", "stop_profile")
 BOOL_SEAM(sf_spawn_detached, "spawn_detached_gateway", "spawn_detached")
 BOOL_SEAM(sf_print_parked, "print_parked_status", "print_parked_status")
 
+static bool sf_install_after_setup(void *ctx, const json_t *args) {
+    script_ctx_t *c = (script_ctx_t *)ctx;
+    bool r = in_bool(c, "install_after_setup");
+    json_t *e = ev("install_after_setup"); evb(e, "ret", r); rec(c, e);
+    (void)args;
+    return r;
+}
+
 static bool sf_profile_is_standalone(void *ctx, const char *home) {
     script_ctx_t *c = ctx; bool r = in_bool(c, "profile_is_standalone");
     json_t *e = ev("profile_is_standalone"); evs(e, "home", home); evb(e, "ret", r); rec(c, e);
@@ -516,6 +524,7 @@ static void fill_seams(gwsl_seams_t *s, script_ctx_t *c) {
     s->is_apt_termux = sf_is_apt_termux;
     s->is_supervised = sf_is_supervised;
     s->detect_service_mgr = sf_detect_service_mgr;
+    s->install_after_setup = sf_install_after_setup;
     s->systemd_unit_installed = sf_systemd_unit_installed;
     s->launchd_plist_exists = sf_launchd_plist_exists;
     s->service_name = sf_service_name;

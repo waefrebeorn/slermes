@@ -170,6 +170,11 @@ typedef struct gwsl_seams {
     bool (*is_apt_termux)(void *ctx);
     bool (*is_supervised)(void *ctx);
     char *(*detect_service_mgr)(void *ctx);
+    /* hermes_cli/gateway.py:5102 -- `hermes gateway install --if-missing` hands off to
+     * hermes_cli/gateway_setup_service.install_after_setup(args): setup's one consent question.
+     * True = the user spelled out an install, continue; False = already installed / declined /
+     * guidance printed, and _cmd_install returns without installing (F25). */
+    bool (*install_after_setup)(void *ctx, const json_t *args);
     bool (*systemd_unit_installed)(void *ctx);
     bool (*launchd_plist_exists)(void *ctx);
     const char *(*service_name)(void *ctx);

@@ -616,3 +616,32 @@ because of where the stub was installed.
 
 Same shape as F17 (wrong gate predicate) and F16 (stale module name): **when a helper moves, every stub of its old path is a
 measurement that no longer reaches the code.** The fixture's `max_lines` seam is now honoured on both sides.
+
+## F25: `gateway install --if-missing` was replaced by a guess
+
+`gw_service_lifecycle` 52 -> 42 -> 32 -> **0 of 170**, sweep MATCH.
+
+`hermes_cli/gateway.py:5102`:
+
+    from hermes_cli.gateway_setup_service import install_after_setup
+    if getattr(args, "if_missing", False) and not install_after_setup(args):
+        return
+
+`install_after_setup` (`gateway_setup_service.py:129`) is setup's single consent question and has four outcomes: already
+installed (print, don't install), a recorded **decline** (print, don't install), an unanswered question (ask once),
+container / no-service-manager (print setup's guidance). It returns True only when the user spelled out an install.
+
+The port replaced all four with one test of its own -- `if (if_missing && installed_service_kind() != NULL)` -- which is
+only the *first* outcome. **A recorded decline, or a container host, went on to install a system service.** Fixed by modelling
+the hand-off as a seam (`install_after_setup(ctx, args)` in `gwsl_seams_t`) and returning when it comes back false.
+
+Three oracle defects were hiding behind the same area:
+
+* the `hermes_constants` stub omitted `PROFILE_ID_RE` (`hermes_constants.py:415`), so every `profile_name_from_home` case
+  died with `ImportError` before running;
+* `hermes_cli.gateway_setup_service` did not export `install_after_setup` at all;
+* the `gateway` package stub had no `__path__`, so `from gateway.systemd_scope import ...` (`gateway.py:4924`) raised
+  `No module named 'gateway.systemd_scope'; 'gateway' is not a package`.
+
+Fixture: the existing `if_missing` case now exercises the decline path, and a new case scripts `install_after_setup: true` so
+the proceed branch is reached rather than assumed.

@@ -704,9 +704,17 @@ gwsl_verdict_t gwsl_cmd_install_flow(const json_t *args, const gwsl_seams_t *s, 
         s->managed_error(s->ctx, "install gateway service");
         return v;
     }
-    if (json_get_bool(args, "if_missing", false) && gwsl_installed_service_kind(s) != NULL) {
-        pr(s, "\xe2\x9c\x93 Gateway service already installed");
-        return v;
+    /* gateway.py:5102-5105 --
+     *     from hermes_cli.gateway_setup_service import install_after_setup
+     *     if getattr(args, "if_missing", False) and not install_after_setup(args):
+     *         return
+     * The port replaced this with its own "already installed" test, which is only the FIRST branch
+     * of install_after_setup: a recorded decline, an unanswered consent question, and a container /
+     * no-service-manager host all returned True from install_after_setup and must skip the install.
+     * The port installed a service in every one of those cases (F25). */
+    if (json_get_bool(args, "if_missing", false)) {
+        bool proceed = s->install_after_setup ? s->install_after_setup(s->ctx, args) : false;
+        if (!proceed) return v;
     }
     bool force = json_get_bool(args, "force", false);
     s->guard_named_profile(s->ctx, force, exc);
