@@ -341,15 +341,30 @@ NS_WGW = load_ns(
     "hermes_cli/web_server_gateway.py", base_seeds("quarry_ws2_wgw"),
     want_funcs=("_split_text_for_speak_stream",), strict_consts=False)
 
-# SENTENCE_BOUNDARY_RE — the real compiled regex from tools.tts_streaming.
-_ts_src = (QUARRY / "tools/tts_streaming.py").read_text(encoding="utf-8")
+# SENTENCE_BOUNDARY_RE -- the real compiled regex. It moved out of tools/tts_streaming.py into the speech package
+# (speech/synthesis/streaming.py), so resolve it there and keep the old path as a fallback: a hard-coded home is how
+# this area went DEAD (empty-stdin rc=1 AssertionError) instead of measuring anything.
+_ts_path = next((p for p in (QUARRY / "speech/synthesis/streaming.py",
+                             QUARRY / "tools/tts_streaming.py") if p.exists()), None)
+if _ts_path is None:
+    raise SystemExit("SENTENCE_BOUNDARY_RE: neither speech/synthesis/streaming.py nor tools/tts_streaming.py exists")
+_ts_src = _ts_path.read_text(encoding="utf-8")
 _ts_ns = {"re": re}
 for _n in ast.parse(_ts_src).body:
     if isinstance(_n, ast.Assign) and any(
             isinstance(t, ast.Name) and t.id == "SENTENCE_BOUNDARY_RE" for t in _n.targets):
-        exec(compile_node(_n, "tools/tts_streaming.py"), _ts_ns)
-assert "SENTENCE_BOUNDARY_RE" in _ts_ns
+        exec(compile_node(_n, str(_ts_path)), _ts_ns)
+assert "SENTENCE_BOUNDARY_RE" in _ts_ns, f"no module-level SENTENCE_BOUNDARY_RE in {_ts_path}"
 SENTENCE_BOUNDARY_RE = _ts_ns["SENTENCE_BOUNDARY_RE"]
+
+# The reference imports it in-function (`from speech.synthesis.streaming import SENTENCE_BOUNDARY_RE`,
+# hermes_cli/web_server_gateway.py:785), so the package has to exist for both sides to run the same regex.
+_speech_pkg = types.ModuleType("speech")
+_speech_syn = types.ModuleType("speech.synthesis")
+_speech_str = types.ModuleType("speech.synthesis.streaming")
+_speech_str.SENTENCE_BOUNDARY_RE = SENTENCE_BOUNDARY_RE
+sys.modules.update({"speech": _speech_pkg, "speech.synthesis": _speech_syn,
+                    "speech.synthesis.streaming": _speech_str})
 
 NS_WS = load_ns(
     "hermes_cli/web_server.py", base_seeds("quarry_ws2_ws"),
