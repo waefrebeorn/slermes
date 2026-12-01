@@ -28,11 +28,14 @@ static const char *py_strip(const char *s) {
     return buf;
 }
 
+/* gateway/run_voice.py:36 `Platform(segment)` -- the enum is the ONLY source of truth, and its 16 values are what
+   `gateway.platforms.base.Platform` actually declares (feishu, dingtalk, wecom, wecom_callback, qqbot, weixin are
+   NOT members, so `feishu:123` is a legacy key). The list carried 22 entries, so 6 platforms answered "prefixed"
+   when the reference answers "bare chat id". */
 static const char *const PLATFORMS[] = {
-    "api_server", "bluebubbles", "dingtalk", "discord", "email", "feishu",
-    "local", "matrix", "mattermost", "msgraph_webhook", "qqbot", "relay",
-    "signal", "slack", "sms", "telegram", "webhook", "wecom",
-    "wecom_callback", "weixin", "whatsapp", "whatsapp_cloud"
+    "local", "telegram", "discord", "whatsapp", "whatsapp_cloud", "slack",
+    "signal", "mattermost", "matrix", "email", "sms", "api_server",
+    "webhook", "msgraph_webhook", "bluebubbles", "relay"
 };
 static int is_platform_name(const char *s) {
     if (!s) return 0;

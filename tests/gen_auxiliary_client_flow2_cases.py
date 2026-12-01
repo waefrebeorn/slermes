@@ -194,9 +194,11 @@ case("_endpoint_default_headers", base_url="https://x", provider="p",
 case("_endpoint_default_headers", base_url="https://integrate.api.nvidia.com", provider="nvidia",
      io=io(base_url_host_matches=seq(False, True), build_nvidia_nim_headers={"N": "1"},
            _apply_user_default_headers={"N": "1"}))
+# auxiliary_client.py:2216 builds the xAI branch as {"User-Agent": hermes_user_agent("Hermes-Agent")} -- the case used
+# to script an invented `hermes_xai_default_headers` seam the reference never calls.
 case("_endpoint_default_headers", base_url="https://api.x.ai", provider="xai", xai=True,
-     io=io(base_url_host_matches=seq(False, False, True), hermes_xai_default_headers={"X": "1"},
-           _apply_user_default_headers={"X": "1"}))
+     io=io(base_url_host_matches=seq(False, False, True), hermes_user_agent="UA-fixture",
+           _apply_user_default_headers={"User-Agent": "UA-fixture"}))
 case("_endpoint_default_headers", base_url="https://other", provider="gmi",
      io=io(base_url_host_matches=False, route_answer=None,
            get_provider_profile={"default_headers": {"G": "1"}},

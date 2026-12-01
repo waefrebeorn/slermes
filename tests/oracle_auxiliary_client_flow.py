@@ -695,6 +695,11 @@ def install_module_stubs():
     mod("hermes_constants", parse_reasoning_effort=_stub_fn("parse_reasoning_effort"))
     mod("agent.gemini_native_adapter",
         is_native_gemini_base_url=_stub_fn("is_native_gemini_base_url"))
+    # auxiliary_client.py:6350 imports it from `agent.gemini_urls` (the adapter module is the old home), so the double
+    # above was never consulted and the REAL predicate answered False for the fixture's base URL -- 3 cases across
+    # _is_gemini_native_route and _forwards_max_tokens. Alias the same recorder so the trace name is unchanged.
+    mod("agent.gemini_urls",
+        is_native_gemini_base_url=_stub_fn("is_native_gemini_base_url"))
     mod("agent.reasoning_effort", generic_nested_reasoning=_stub_fn("generic_nested_reasoning"),
         clamp_reasoning_config=_stub_fn("clamp_reasoning_config"))
     mod("agent.portal_tags", get_conversation_context=_stub_fn("get_conversation_context"))

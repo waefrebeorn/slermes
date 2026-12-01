@@ -1207,18 +1207,20 @@ static bool acf_gemini_native_name(const char *n) {
 
 /* PoP: acf_is_gemini_native_route @ agent/auxiliary_client.py:_is_gemini_native_route */
 json_t *acf_is_gemini_native_route(acf_io_t *io, json_t *in) {
-    const char *provider_norm = acf_gets(in, "provider_norm", "");
-    if (acf_gemini_native_name(provider_norm)) return json_bool(true);
+    /* auxiliary_client.py:6346-6351 is exactly three statements:
+           if not effective_base: return False
+           from agent.gemini_urls import is_native_gemini_base_url
+           return is_native_gemini_base_url(effective_base)
+       The port added (a) a provider-NAME short-circuit the reference does not have -- its docstring says so: the name
+       path lives in `forwards_max_tokens` -- and (b) a `try/except -> False`, so a seam that raises answered false
+       where the reference propagates. Two cases, one wrong answer in each direction. */
     const char *effective_base = acf_gets(in, "effective_base", "");
     if (!effective_base[0]) return json_bool(false);
-    /* try: is_native_gemini_base_url(effective_base) except Exception: False */
     json_t *args = json_object();
     json_set_hdr(args, "base_url", effective_base);
     json_t *r = acf_call(io, "is_native_gemini_base_url", args);
     json_free(args);
-    bool hit = !acf_raised(r) && acf_truthy(r);
-    json_free(r);
-    return json_bool(hit);
+    return r;   /* raise or value: the reference does not catch */
 }
 
 /* _NVIDIA_PROVIDER_NAMES */

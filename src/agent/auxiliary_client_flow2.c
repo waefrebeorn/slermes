@@ -603,9 +603,20 @@ static json_t *ac2_endpoint_default_headers(ac2_ctx *ctx, json_t *in) {
                 if (ac2_exc_pending(ctx)) { json_free(m); return NULL; }
                 bool xaim = ac2_truthy(m); json_free(m);
                 if (xaim) {
-                    json_t *xh = ac2_call(ctx, "hermes_xai_default_headers", json_object());
-                    if (ac2_exc_pending(ctx)) { json_free(xh); return NULL; }
-                    headers = xh ? xh : json_object();
+                    /* auxiliary_client.py:2216 `headers = {"User-Agent": hermes_user_agent("Hermes-Agent")}` -- the
+                       port called an invented `hermes_xai_default_headers()` seam, so the trace showed a call the
+                       reference never makes AND a return the reference builds from the user-agent value. */
+                    json_t *ua_args = json_object();
+                    ac2_arg_str(ua_args, "product", "Hermes-Agent");
+                    json_t *ua = ac2_call(ctx, "hermes_user_agent", ua_args);   /* args ownership transferred */
+                    if (ac2_exc_pending(ctx)) { json_free(ua); return NULL; }
+                    /* json_copy of a seam-returned string shares its byte buffer, so copying and then freeing `ua`
+                       left `headers` holding freed memory (heap corruption on the first case that reaches here).
+                       json_string() makes its own copy. */
+                    const char *uas = (ua && ua->type == JSON_STRING && ua->str_val) ? ua->str_val : "";
+                    headers = json_object();
+                    json_set(headers, "User-Agent", json_string(uas));
+                    json_free(ua);
                 }
             }
             if (!headers && !ac2_exc_pending(ctx)) {
