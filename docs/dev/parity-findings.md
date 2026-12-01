@@ -2156,3 +2156,42 @@ The `profiles_initialization` module imports only `_PLACEHOLDER_ENV`, `NO_BUNDLE
 `_migrate_profile_config_if_outdated` and `write_profile_meta` from `hermes_cli.profiles` (at call time, :89-91), which
 is exactly what the fake covers. Patch the live module's own global instead, and restore it in `finally`.
 **9 -> 0 of 25**, recorded, swept MATCH. The C was right; the measurement was blind.
+
+
+## F94 — `_classic_turn_holds` went async and its eviction moved out of the runner (session_authority_flow: 6 -> 0 of 174)
+
+Two drifts in one function:
+
+1. **The call site.** `_classic_turn_holds` is `async def` now (gateway/session_authority.py:1025) because it awaits the
+   reaped-eviction hop. The oracle called it without awaiting and compared `"<coroutine object SessionAuthority...>"`
+   against the C's bool on all 6 cases.
+2. **The seam.** `evict_reaped_agent_off_loop` is imported from `gateway.run_inbound_reaped` at module scope
+   (:22) and awaited at :1040 -- a worker-thread state.db read, i.e. a boundary. The port called
+   `runner._hm_evict_reaped_agent`, a seam the reference never reaches, so the C's trace had an event the reference did
+   not. Renamed to the real seam with the same `{"route": ...}` shape.
+
+Because the oracle AST-extracts its defs, the module-scope import never runs, so the seam name has to be seeded into the
+namespace (`NS_SA["evict_reaped_agent_off_loop"] = arec(...)`) rather than stubbed in `sys.modules` -- the same trap as
+F93. The three-way seam registry caught the rename as "fixture io keys without a seam" until the fixture's io key was
+renamed too. **174 cases, 0 mismatches**, recorded, swept MATCH.
+
+## F95 — a stale triple is not a measurement: 9 carried "reds" were already green
+
+The carried red list included `tui_dispatch_flow` (15), `cli_gaps_revive1` (14), `account_usage_nous_flow2` (14),
+`w28_webserverd_919ecc_p1` (13), `main_cli_flow3` (25), `w9_executionid_8a3a66`, `matrix_adapter_flow3`,
+`plugin_revive`, `session_authority_flow` and `context_compressor_flow3` (`rc=3221226356`, 0xC0000374 heap
+corruption). Re-baked from the current sources with `.exe/.exe.key/_objcache` deleted, they measured:
+
+```
+tui_dispatch_flow            132 cases, 0 mismatches      cli_gaps_revive1        186, 0
+account_usage_nous_flow2     144, 0                     w28_webserverd_919ecc_p1  82, 0
+main_cli_flow3                79, 0                     w9_executionid_8a3a66     11, 0
+matrix_adapter_flow3         127, 0                     plugin_revive            163, 0
+context_compressor_flow3      98, 0  (rc=0, no longer crashes)
+session_authority_flow       174, 0  after F94
+```
+
+Nine of the ten were recorded and swept MATCH. The heap-corruption exit code came from a binary that no longer exists;
+I did not change a line to make it go away, so the honest statement is that the crash is not reproducible from the
+current source -- not that it was fixed. This is the census's failure mode: a RED row whose expectation predates the
+current build is a statement about an old binary, and re-baking is the only way to tell the two apart.

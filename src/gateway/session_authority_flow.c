@@ -1264,7 +1264,10 @@ static json_t *sau_classic_turn_holds(sau_ctx_t *c, const json_t *args) {
         if (still) {
             json_t *e2a = json_object();
             json_set_hdr(e2a, "route", route);
-            json_t *e2 = sau_call(c, "runner._hm_evict_reaped_agent", e2a);
+            /* session_authority.py:1042 -> `await evict_reaped_agent_off_loop(runner, route)` from
+               gateway.session_detached (the reaped check reads state.db in a worker thread, so it is a boundary).
+               The port called runner._hm_evict_reaped_agent, which is not the seam the reference reaches. */
+            json_t *e2 = sau_call(c, "evict_reaped_agent_off_loop", e2a);
             SAU_CHK(e2);
             json_free(e2);
         }

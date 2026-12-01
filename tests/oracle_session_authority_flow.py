@@ -613,7 +613,9 @@ def setup_authority(args, state, ctx):
                                          args_fn=lambda route: {"route": route})
     runner._hm_evict_idle_stale_agent = rec(ctx, "runner._hm_evict_idle_stale_agent",
                                             args_fn=lambda route: {"route": route})
-    runner._hm_evict_reaped_agent = rec(ctx, "runner._hm_evict_reaped_agent",
+    # the reaped eviction is no longer a runner method: _classic_turn_holds awaits the module function
+    # gateway.session_detached.evict_reaped_agent_off_loop (session_authority.py:1041-1042)
+    runner._hm_evict_reaped_agent = rec(ctx, "evict_reaped_agent_off_loop",
                                         args_fn=lambda route: {"route": route})
     ra = rstate.get("_running_agents") or {}
     runner._running_agents = {k: (SENTINEL if v == "__sentinel__" else AgentDouble({"id": v}, ctx))
@@ -690,6 +692,11 @@ def setup_authority(args, state, ctx):
         scope=StateNS(state.get("store_scope") or {}),
     )
     NS_SA["authority_persistence"] = lambda a: store
+    # session_authority.py:22 `from gateway.run_inbound_reaped import evict_reaped_agent_off_loop` -- the live module
+    # binds that name at import, and these defs are AST-extracted (their imports never run), so the seam has to be
+    # seeded into the namespace itself. It is the async worker-thread hop _classic_turn_holds awaits (:1040).
+    NS_SA["evict_reaped_agent_off_loop"] = arec(
+        ctx, "evict_reaped_agent_off_loop", args_fn=lambda runner, route: {"route": route})
     NS_SA["time"] = types.SimpleNamespace(monotonic=rec(ctx, "time.monotonic", args_fn=lambda: {}))
     # `import time` inside _classic_turn_holds resolves through sys.modules.
     _timestub = types.ModuleType("time")
@@ -725,7 +732,8 @@ def setup_authority(args, state, ctx):
                                               args_fn=lambda p: {"payload": p})},
         "gateway.session_detached": {
             "running_key": rec(ctx, "running_key",
-                               args_fn=lambda runner, route, sid: {"route": route, "session_id": sid})},
+                               args_fn=lambda runner, route, sid: {"route": route, "session_id": sid}),
+            },
         "gateway.run": {"_AGENT_PENDING_SENTINEL": SENTINEL},
         "gateway.session_busy_controls": {
             "adopts_owner_agent": rec(ctx, "adopts_owner_agent", args_fn=lambda a, ref: {"ref": canon(ref)})},
@@ -783,7 +791,10 @@ PORTED = ["route_epoch", "fence_route", "_log_drain_failure", "_run_deferred_res
           "_schedule_admitted", "_release_refused_capture", "_commit_cancel",
           "_settle_cancelled", "_classic_turn_holds", "_runs_own_agent", "steer_agent",
           "register_approval", "register_clarify", "respond", "_stamp_claim"]
-SA_ASYNC_FUNCS = {"resolve", "respond", "_commit_cancel", "_run_deferred_reset"}
+# _classic_turn_holds went `async` upstream (session_authority.py:1025, it awaits the reaped-eviction hop); calling it
+# without awaiting returned a coroutine object and every one of its 6 cases compared "<coroutine ...>" against the C's
+# bool. Await it like the other async members.
+SA_ASYNC_FUNCS = {"resolve", "respond", "_commit_cancel", "_run_deferred_reset", "_classic_turn_holds"}
 MODULE_FUNCS = {"backfill_legacy_session_owners", "backfill_compression_created_sources",
                 "_log_drain_failure"}
 
@@ -852,7 +863,8 @@ def invoke_authority(func, args, auth, ctx):
         return auth._settle_cancelled(ref(), args["admission_id"],
                                       outcome=args.get("outcome", "cancelled"))
     if func == "_classic_turn_holds":
-        return auth._classic_turn_holds(args["route"])
+        # async since session_authority.py:1025 (it awaits the reaped-eviction hop)
+        return _asyncio.run(auth._classic_turn_holds(args["route"]))
     if func == "_runs_own_agent":
         return auth._runs_own_agent(ref())
     if func == "steer_agent":
@@ -913,11 +925,12 @@ SEAM_NAMES = [
     "store.lineage.stamp_legacy_compression_chains", "store.admissions.record_retired_media",
     "store_location", "restore_retired", "pending_rows", "queued_controls", "wake_bot_receipts",
     "control_opened",
+    "evict_reaped_agent_off_loop",
     "wake_background_wait", "asyncio.create_task", "mark_producer_admission", "event._on_commit",
     "drop_producer_turn", "busy_row_settled", "drop_capture_lease", "admission_media_references",
     "collect_retired_media", "running_key", "adopts_owner_agent", "admission_display", "reset",
     "read", "runner._is_session_running", "runner._hm_evict_idle_stale_agent",
-    "runner._hm_evict_reaped_agent", "time.monotonic", "event_stream.publish",
+    "time.monotonic", "event_stream.publish",
     "controls.register", "controls.register_clarify", "controls.respond",
     "waiter.set_exception", "waiter.set_result", "task.cancelled", "task.exception",
 ]
