@@ -622,9 +622,14 @@ static json_t *fm2_run_strategy_chain(fm2_ctx *c, const char *content,
             }
             if (dv) json_free(dv);
         }
-        json_t *ua = fm2_arg(fm2_arg(fm2_arg(json_object(), "new_string",
+        /* _maybe_unescape_new_string(new_string, content, matches, old_string) -- tools/fuzzy_match.py:669-670: the
+           fourth argument is what the helper compares the matched region against ("a region char old_string never
+           mentioned ... leaves new_string's C:\reports verbatim"). The port called it with three, so the seam could not
+           see which escapes the user's own old_string carried. */
+        json_t *ua = fm2_arg(fm2_arg(fm2_arg(fm2_arg(json_object(), "new_string",
                              json_string(new_string ? new_string : "")), "content",
-                             json_string(content ? content : "")), "matches", fm2_spans_json(&matches));
+                             json_string(content ? content : "")), "matches", fm2_spans_json(&matches)),
+                             "old_string", json_string(old_string ? old_string : ""));
         json_t *uv = fm2_call(c, "maybe_unescape_new_string", ua);
         if (fm2_pending(c)) { free(matches.v); return NULL; }
         const char *effective = (uv && uv->type == JSON_STRING) ? uv->str_val : "";

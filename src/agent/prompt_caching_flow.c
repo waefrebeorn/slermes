@@ -712,12 +712,34 @@ static json_t *pc_catalog_cache_markers(pc_ctx *ctx, json_t *provider, json_t *b
     if (!pc_is_obj(row)) { json_free(profile); json_free(res); return json_null(); }
     json_t *pricing = json_obj_get(row, "pricing");
     if (!pc_is_obj(pricing)) { json_free(profile); json_free(res); return json_null(); }
+    /* `rate = float(row["pricing"].get("cache_write") or 0)` then `math.isfinite(rate) and rate > 0`
+       (prompt_caching.py:273-276 -- the catalog lists free/automatic caching as "0.0000000000").
+       The port answered `not (null or "" or "0")`: a NUMERIC 0 was reported as cache-write priced, a negative or
+       non-finite rate likewise, and an unparseable string raised nothing at all. Compute the float. */
     json_t *cw = json_obj_get(pricing, "cache_write");
-    bool in = pc_is_none(cw)
-        || (pc_is_str(cw) && (pc_str_eq(pc_jstr(cw), "") || pc_str_eq(pc_jstr(cw), "0")));
+    double rate = 0.0;
+    bool ok = true;
+    if (!cw || pc_is_none(cw)) {
+        rate = 0.0;                                   /* `x or 0` for None */
+    } else if (cw->type == JSON_BOOL) {
+        rate = cw->bool_val ? 1.0 : 0.0;
+    } else if (cw->type == JSON_NUMBER) {
+        rate = cw->num_val;
+    } else if (pc_is_str(cw)) {
+        const char *s = pc_jstr(cw);
+        if (!s || !*s) {
+            rate = 0.0;                               /* `"" or 0` */
+        } else {
+            char *end = NULL;
+            rate = strtod(s, &end);
+            if (!end || *end != '\0' || end == s) ok = false;   /* ValueError -> return False */
+        }
+    } else {
+        ok = false;                                   /* float(dict/list) -> TypeError -> return False */
+    }
     json_free(profile);
     json_free(res);
-    return json_bool(!in);
+    return json_bool(ok && isfinite(rate) && rate > 0.0);
 }
 
 /* PoP: pc_learned_or_catalog_markers @ agent/prompt_caching.py:learned_or_catalog_markers */

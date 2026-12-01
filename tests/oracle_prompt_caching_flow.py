@@ -54,6 +54,7 @@ import ast
 import builtins
 import copy
 import json
+import math
 import sys
 import types
 from dataclasses import FrozenInstanceError, asdict, dataclass, field, is_dataclass
@@ -257,6 +258,9 @@ _BASE_NS = {
     "__name__": "pc_live_prompt_caching",
     "__builtins__": builtins,
     "json": json,
+    # prompt_caching.py imports math at module level and catalog_cache_markers calls math.isfinite(rate)
+    # (prompt_caching.py:276). The node-exec pass never runs module imports, so every catalog case died NameError.
+    "math": math,
     "copy": copy,
     "dataclass": dataclass,
     "field": field,

@@ -1726,3 +1726,24 @@ concrete outcomes in this tree:
 mismatches, which is now evidence rather than luck. `tests/check_no_shim_oracles.py` walks every oracle's absolute quarry
 paths and fails when one points at a shim (exit 1, lists the oracle and the owning module): run it before trusting any
 green from a newly added oracle.
+
+
+## F69 — Catalog caching: every free route was reported as cache-write priced (CLOSED, 11 -> 0 of 231)
+
+`catalog_cache_markers` ends with `rate = float(row["pricing"].get("cache_write") or 0); return math.isfinite(rate) and
+rate > 0` -- "the catalog lists free / automatic caching as 0.0000000000" (agent/prompt_caching.py:272-276). The port
+answered `not (value is null or "" or "0")`, a STRING test: a **numeric** 0 was reported as cache-write priced (so a free
+route was told it has explicit caching), a negative rate likewise, `"nan"`/`"inf"` likewise, and an unparseable string
+raised nothing where the reference returns False through its `except (TypeError, ValueError)`. Rewritten to compute the
+float (bool/number/string, `x or 0`, strtod with a full-string check, `isfinite(rate) && rate > 0`), with six new cases
+(-1, "nan", "inf", "abc", "0.0000000000", 0.5, True).
+
+`math` itself was unbound in the oracle (a module-level import the node-exec pass never runs), which is why all eleven
+cases graded `NameError` and looked like a port crash.
+
+## F70 — Fuzzy match: the unescape helper was called with three arguments out of four (CLOSED, 10 -> 0 of 122)
+
+`_maybe_unescape_new_string(new_string, content, matches, old_string)` (tools/fuzzy_match.py:669-670) needs the user's
+`old_string`: the rule is "a region char old_string never mentioned ... leaves new_string's `C:\reports` verbatim", i.e. the
+decision depends on which escapes the OLD string carried. The port passed three arguments (the oracle's stub did too, so the
+TypeError surfaced on the reference side first); every strategy-chain case then compared a trace missing `old_string`.

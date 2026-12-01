@@ -233,10 +233,13 @@ def install_globals():
         lambda content, matches, old_string, new_string: {
             "content": content, "matches": matches,
             "old_string": old_string, "new_string": new_string})
+    # _maybe_unescape_new_string(new_string, content, matches, old_string) -- tools/fuzzy_match.py:669-670. The stub took
+    # three parameters and the reference passes four, so the whole strategy chain died TypeError on its first match.
     NS["_maybe_unescape_new_string"] = seamfn(
         "maybe_unescape_new_string",
-        lambda new_string, content, matches: {
-            "new_string": new_string, "content": content, "matches": matches})
+        lambda new_string, content, matches, old_string=None: {
+            "new_string": new_string, "content": content, "matches": matches,
+            "old_string": old_string})
     NS["_apply_replacements"] = seamfn(
         "apply_replacements",
         lambda content, matches, new_string, old_string=None, unicode_plan=None: {
