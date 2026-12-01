@@ -2083,3 +2083,35 @@ oracle, each measured after the fix:
 cases whose fixtures never scripted the filesystem probes. Both need the fixture regenerated from the live reference
 (`bake_all_oracles.py --write`), not a default invented in the oracle -- forcing an unscripted probe to `False` took the
 count 14 -> 16, which is how I know the fixtures, not the oracle, are the remaining gap.
+
+
+## F90 — Matrix startup catch-up ported as a module (171 cases, 0 mismatches); the adapter it plugs into is not ported
+
+`plugins/platforms/matrix/adapter_catch_up.py` now has a C11 counterpart: `src/plugins/platforms/matrix/adapter_catch_up.c`
+(985 lines) over `include/hermes_matrix_catch_up.h`, covering `resolve_catch_up_window`, `load_since` (utf-8-sig BOM,
+`user_id` match, the `type(saved_at) in (int, float)` rule), `_joined_since_checkpoint`, `select_catch_up_ids` (window and
+saved_at bounds, own-join guard over timeline+state, per-room cap, 100 overall, the limited/overflow log lines,
+`(ts, event_id)` descending order), `_rate_limited`, `_cursor_rejected` and the whole `MatrixCatchUp` state machine
+(`start_connect`/`take_exemption`/`count_skip`/`report_initial_sync`/`flush_backlog`/`_log_skips` text+reset,
+`prepare_store` with `active = bool(window and inbound)`).
+
+**Gate: `matrix_catch_up` — 171 cases, 0 mismatches**, recorded and swept MATCH. The gate was proven non-vacuous by a
+deliberate `86400 -> 86000` mutation (4 mismatches) before restoring.
+
+Deliberately NOT ported, and marked as such in the source: `persistent_sync_store` (needs `mautrix`), `initial_sync` /
+`_since_sync` (async + live client). `build/objects.mk` is untouched, so the object is not linked into the product yet.
+
+**Why that matters and what is still missing**: `src/plugins/platforms/matrix/adapter.c` has no room-message path at all
+(`grep -n "on_room_message" src/plugins/platforms/matrix/adapter.c` -> nothing), so there is nowhere to call
+`take_exemption` / `count_skip` / `flush_backlog` the way `adapter.py:1882-1888` does. The feature is genuinely absent
+from the product, not merely unwired: `matrix_adapter_flow6` (6) and `matrix_adapter_flow7` (5) stay RED and unrecorded
+until that path exists. Recording them green now would be recording the oracle's own ImportError.
+
+## F91 — `_is_demotable_text` short-circuit order (context_compressor_flow8: 1 -> 0 of 107)
+
+`_is_demotable_text` (agent/context_compressor.py:770-776) is one `and` chain, so Python evaluates left to right:
+`len(content) > min_prune_chars`, then the placeholder and prefix rejections, and only then `_is_summary_stub(content)`.
+The port fired the `_is_summary_stub` seam BEFORE the length guard (`src/agent/context_compressor_flow8.c`), so a body
+too short to prune still consulted the stub predicate -- and a caller that scripts no stub answered with a raise where
+the reference returns False. Order restored to match the chain; no other fixture case moved. 107 cases, 0 mismatches,
+recorded, swept MATCH.

@@ -449,8 +449,17 @@ static json_t *cc8_demote_tool_result_at(cc8_io_t *io, const json_t *in, json_t 
         result->c.items[idx] = r;
         return json_bool(1);
     }
+    /* _is_demotable_text (agent/context_compressor.py:770-776) is one `and` chain, so Python evaluates it LEFT to
+       RIGHT and short-circuits:
+           len(content) > min_prune_chars and content != placeholder
+           and not content.startswith((("[Duplicate tool output"), "[screenshot removed"))
+           and not _is_summary_stub(content)
+       The port consulted _is_summary_stub BEFORE the length guard, so a body too short to prune still fired the seam
+       (and a seam-free caller got a raise where the reference returns False). */
     const char *ct = cc8_str(content);
     if (!cc8_is_str(content) || !ct || !*ct) return json_bool(0);
+    long long min_chars = cc8_int(cc8_get(in, "min_prune_chars"));
+    if ((long long)strlen(ct) <= min_chars) return json_bool(0);
     if (strcmp(ct, CC8_PRUNED_PLACEHOLDER) == 0) return json_bool(0);
     if (strncmp(ct, "[Duplicate tool output", 22) == 0 || strncmp(ct, "[screenshot removed", 19) == 0) return json_bool(0);
     json_t *sa = json_object();
@@ -460,8 +469,6 @@ static json_t *cc8_demote_tool_result_at(cc8_io_t *io, const json_t *in, json_t 
     int is_stub = cc8_truth(stub);
     json_free(stub);
     if (is_stub) return json_bool(0);
-    long long min_chars = cc8_int(cc8_get(in, "min_prune_chars"));
-    if ((long long)strlen(ct) <= min_chars) return json_bool(0);
 
     const char *cid = cc8_str(cc8_get(msg, "tool_call_id"));
     const json_t *pair = cc8_get(cc8_get(in, "call_id_to_tool"), cid ? cid : "");

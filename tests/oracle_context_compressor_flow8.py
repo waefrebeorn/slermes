@@ -99,6 +99,28 @@ SENTINELS = {
 
 MUTABLE_KEYS = ("self", "msg", "result", "telemetry")
 
+# Module-level helpers a moved method reaches by bare name (or through ``_cc()``) once its body
+# is exec'd into this namespace. Extracted from the LIVE source in build_ns().
+HELPER_DEFS = ("_is_demotable_text", "_is_protected_skill_row")
+
+_CC_NS = {}
+
+
+class _CCSeamView:
+    """``agent.context_compressor`` stand-in for ``_cc()``: attribute reads land on this oracle's
+    namespace so the called name is the recording seam (or the exec'd helper) the C port drives."""
+
+    def __getattr__(self, name):
+        try:
+            return _CC_NS[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+def _cc_seam_view():
+    return _CCSeamView()
+
+
 SRC_TEXT = open(SRC, encoding="utf-8").read()
 NS = {}
 CURRENT = {}
@@ -298,35 +320,37 @@ def build_ns():
     # AST-extract the LIVE target defs in source order, stripping decorators. Methods MOVE between the compaction
     # modules (the class is assembled from mixins), so a name missing from context_compressor.py is looked up in its
     # siblings before the gate gives up: _spared_pending_tool_round now lives in agent/context_compressor_prune.py.
-    by_name = {}
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            by_name.setdefault(node.name, node)
+    trees = [tree]
     for sibling in ("context_compressor_prune.py", "context_compressor_pure.py", "context_compressor_handoff_drive.py"):
         path = QUARRY / "agent" / sibling
         if not path.is_file():
             continue
         try:
-            sib_tree = ast.parse(path.read_text(encoding="utf-8"))
+            trees.append(ast.parse(path.read_text(encoding="utf-8")))
         except Exception:
             continue
-        for node in ast.walk(sib_tree):
+    by_name = {}
+    for t in trees:
+        for node in ast.walk(t):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 by_name.setdefault(node.name, node)
-    # A moved method may close over its own module's helpers (context_compressor_prune._cc), which the exec'd def
-    # expects in globals; bind the sibling module's namespace underneath the oracle's own names.
-    try:
-        import importlib.util as _ilu
-        if str(QUARRY) not in sys.path:
-            sys.path.insert(0, str(QUARRY))       # the sibling imports `persistence` from the quarry root
-        _spec = _ilu.spec_from_file_location("_cc8_prune_globals", str(QUARRY / "agent" / "context_compressor_prune.py"))
-        _prune = _ilu.module_from_spec(_spec)
-        _spec.loader.exec_module(_prune)
-        for _k, _v in vars(_prune).items():
-            if _k not in ns:
-                ns[_k] = _v
-    except Exception:
-        pass
+    # A moved method may close over helpers of whichever module now owns it. Those helpers are extracted from the
+    # LIVE source and exec'd HERE rather than imported as real modules: a real import would give the method the
+    # sibling's own globals, so `_cc()` would hand back the real agent.context_compressor and the body would call
+    # the real _pending_tool_round/_is_summary_stub/... instead of the recording seams the C port fires. Exec'd
+    # into this namespace, the helper resolves its callees from the seams below, exactly like the C port.
+    for name in HELPER_DEFS:
+        node = by_name.get(name)
+        if node is None:
+            raise SystemExit("LIVE helper def not found: " + name)
+        node = copy.copy(node)
+        node.decorator_list = []
+        exec(compile(ast.unparse(node), SRC, "exec", flags=ANN_FLAG, dont_inherit=True), ns)
+    # `_cc()` in the prune sibling returns the origin module at call time. Under this oracle it must be the seam
+    # view, or a moved method silently stops recording (and stops asking for the scripted returns).
+    ns["_cc"] = _cc_seam_view
+    global _CC_NS
+    _CC_NS = ns
     for name in FUNCS:
         node = by_name.get(name)
         if node is None:
