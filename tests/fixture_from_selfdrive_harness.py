@@ -76,8 +76,13 @@ def main() -> int:
                 obj = json.loads(ln)
             except ValueError:
                 continue
-            if "case" in obj:
-                cases.append(obj)
+            if "case" not in obj:
+                # A self-driving harness need not name its cases. The fixture is only the QUESTION list
+                # (the oracle recomputes `out` from the live reference), so index an unnamed case rather
+                # than dropping it -- dropping them made every such area "wrote 0 cases" and left it
+                # unmeasurable even though its harness was printing usable lines.
+                obj["case"] = "c%d" % len(cases)
+            cases.append(obj)
         with open(fixture, "w", encoding="utf-8", newline="\n") as fh:
             for obj in cases:
                 fh.write(json.dumps(obj, ensure_ascii=False) + "\n")

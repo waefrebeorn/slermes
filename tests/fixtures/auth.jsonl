@@ -1,0 +1,462 @@
+{"fn": "nonempty", "arg": "", "out": 0, "case": "c0"}
+{"fn": "placeholder", "arg": "", "out": 0, "case": "c1"}
+{"fn": "usable", "arg": "", "min": 1, "out": 0, "case": "c2"}
+{"fn": "usable", "arg": "", "min": 4, "out": 0, "case": "c3"}
+{"fn": "usable", "arg": "", "min": 8, "out": 0, "case": "c4"}
+{"fn": "openrouter", "arg": "", "out": 0, "case": "c5"}
+{"fn": "prefix", "prov": "openrouter", "arg": "", "out": 0, "case": "c6"}
+{"fn": "prefix", "prov": "openai", "arg": "", "out": 0, "case": "c7"}
+{"fn": "prefix", "prov": "", "arg": "", "out": 0, "case": "c8"}
+{"fn": "declared", "prov": "openrouter", "arg": "", "ok": 0, "warned": 0, "out": "", "case": "c9"}
+{"fn": "declared", "prov": "openai", "arg": "", "ok": 0, "warned": 0, "out": "", "case": "c10"}
+{"fn": "declared", "prov": "", "arg": "", "ok": 0, "warned": 0, "out": "", "case": "c11"}
+{"fn": "nonempty", "arg": " ", "out": 0, "case": "c12"}
+{"fn": "placeholder", "arg": " ", "out": 0, "case": "c13"}
+{"fn": "usable", "arg": " ", "min": 1, "out": 0, "case": "c14"}
+{"fn": "usable", "arg": " ", "min": 4, "out": 0, "case": "c15"}
+{"fn": "usable", "arg": " ", "min": 8, "out": 0, "case": "c16"}
+{"fn": "openrouter", "arg": " ", "out": 0, "case": "c17"}
+{"fn": "prefix", "prov": "openrouter", "arg": " ", "out": 0, "case": "c18"}
+{"fn": "prefix", "prov": "openai", "arg": " ", "out": 0, "case": "c19"}
+{"fn": "prefix", "prov": "", "arg": " ", "out": 0, "case": "c20"}
+{"fn": "declared", "prov": "openrouter", "arg": " ", "ok": 0, "warned": 0, "out": "", "case": "c21"}
+{"fn": "declared", "prov": "openai", "arg": " ", "ok": 0, "warned": 0, "out": "", "case": "c22"}
+{"fn": "declared", "prov": "", "arg": " ", "ok": 0, "warned": 0, "out": "", "case": "c23"}
+{"fn": "nonempty", "arg": "  x  ", "out": 1, "case": "c24"}
+{"fn": "placeholder", "arg": "  x  ", "out": 1, "case": "c25"}
+{"fn": "usable", "arg": "  x  ", "min": 1, "out": 0, "case": "c26"}
+{"fn": "usable", "arg": "  x  ", "min": 4, "out": 0, "case": "c27"}
+{"fn": "usable", "arg": "  x  ", "min": 8, "out": 0, "case": "c28"}
+{"fn": "openrouter", "arg": "  x  ", "out": 0, "case": "c29"}
+{"fn": "prefix", "prov": "openrouter", "arg": "  x  ", "out": 0, "case": "c30"}
+{"fn": "prefix", "prov": "openai", "arg": "  x  ", "out": 0, "case": "c31"}
+{"fn": "prefix", "prov": "", "arg": "  x  ", "out": 0, "case": "c32"}
+{"fn": "declared", "prov": "openrouter", "arg": "  x  ", "ok": 0, "warned": 0, "out": "", "case": "c33"}
+{"fn": "declared", "prov": "openai", "arg": "  x  ", "ok": 0, "warned": 0, "out": "", "case": "c34"}
+{"fn": "declared", "prov": "", "arg": "  x  ", "ok": 0, "warned": 0, "out": "", "case": "c35"}
+{"fn": "nonempty", "arg": "sk-xxxxxxxx", "out": 1, "case": "c36"}
+{"fn": "placeholder", "arg": "sk-xxxxxxxx", "out": 1, "case": "c37"}
+{"fn": "usable", "arg": "sk-xxxxxxxx", "min": 1, "out": 0, "case": "c38"}
+{"fn": "usable", "arg": "sk-xxxxxxxx", "min": 4, "out": 0, "case": "c39"}
+{"fn": "usable", "arg": "sk-xxxxxxxx", "min": 8, "out": 0, "case": "c40"}
+{"fn": "openrouter", "arg": "sk-xxxxxxxx", "out": 0, "case": "c41"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-xxxxxxxx", "out": 0, "case": "c42"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-xxxxxxxx", "out": 0, "case": "c43"}
+{"fn": "prefix", "prov": "", "arg": "sk-xxxxxxxx", "out": 0, "case": "c44"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c45"}
+{"fn": "declared", "prov": "openai", "arg": "sk-xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c46"}
+{"fn": "declared", "prov": "", "arg": "sk-xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c47"}
+{"fn": "nonempty", "arg": "sk-or-v1-abc", "out": 1, "case": "c48"}
+{"fn": "placeholder", "arg": "sk-or-v1-abc", "out": 0, "case": "c49"}
+{"fn": "usable", "arg": "sk-or-v1-abc", "min": 1, "out": 1, "case": "c50"}
+{"fn": "usable", "arg": "sk-or-v1-abc", "min": 4, "out": 1, "case": "c51"}
+{"fn": "usable", "arg": "sk-or-v1-abc", "min": 8, "out": 1, "case": "c52"}
+{"fn": "openrouter", "arg": "sk-or-v1-abc", "out": 1, "case": "c53"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-or-v1-abc", "out": 1, "case": "c54"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-or-v1-abc", "out": 0, "case": "c55"}
+{"fn": "prefix", "prov": "", "arg": "sk-or-v1-abc", "out": 0, "case": "c56"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-or-v1-abc", "ok": 1, "warned": 0, "out": "sk-or-v1-abc", "case": "c57"}
+{"fn": "declared", "prov": "openai", "arg": "sk-or-v1-abc", "ok": 1, "warned": 0, "out": "sk-or-v1-abc", "case": "c58"}
+{"fn": "declared", "prov": "", "arg": "sk-or-v1-abc", "ok": 1, "warned": 0, "out": "sk-or-v1-abc", "case": "c59"}
+{"fn": "nonempty", "arg": "sk-abc", "out": 1, "case": "c60"}
+{"fn": "placeholder", "arg": "sk-abc", "out": 0, "case": "c61"}
+{"fn": "usable", "arg": "sk-abc", "min": 1, "out": 1, "case": "c62"}
+{"fn": "usable", "arg": "sk-abc", "min": 4, "out": 1, "case": "c63"}
+{"fn": "usable", "arg": "sk-abc", "min": 8, "out": 0, "case": "c64"}
+{"fn": "openrouter", "arg": "sk-abc", "out": 0, "case": "c65"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-abc", "out": 0, "case": "c66"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-abc", "out": 0, "case": "c67"}
+{"fn": "prefix", "prov": "", "arg": "sk-abc", "out": 0, "case": "c68"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-abc", "ok": 0, "warned": 1, "out": "", "case": "c69"}
+{"fn": "declared", "prov": "openai", "arg": "sk-abc", "ok": 1, "warned": 0, "out": "sk-abc", "case": "c70"}
+{"fn": "declared", "prov": "", "arg": "sk-abc", "ok": 1, "warned": 0, "out": "sk-abc", "case": "c71"}
+{"fn": "nonempty", "arg": "ghp_xxx", "out": 1, "case": "c72"}
+{"fn": "placeholder", "arg": "ghp_xxx", "out": 1, "case": "c73"}
+{"fn": "usable", "arg": "ghp_xxx", "min": 1, "out": 0, "case": "c74"}
+{"fn": "usable", "arg": "ghp_xxx", "min": 4, "out": 0, "case": "c75"}
+{"fn": "usable", "arg": "ghp_xxx", "min": 8, "out": 0, "case": "c76"}
+{"fn": "openrouter", "arg": "ghp_xxx", "out": 0, "case": "c77"}
+{"fn": "prefix", "prov": "openrouter", "arg": "ghp_xxx", "out": 0, "case": "c78"}
+{"fn": "prefix", "prov": "openai", "arg": "ghp_xxx", "out": 0, "case": "c79"}
+{"fn": "prefix", "prov": "", "arg": "ghp_xxx", "out": 0, "case": "c80"}
+{"fn": "declared", "prov": "openrouter", "arg": "ghp_xxx", "ok": 0, "warned": 0, "out": "", "case": "c81"}
+{"fn": "declared", "prov": "openai", "arg": "ghp_xxx", "ok": 0, "warned": 0, "out": "", "case": "c82"}
+{"fn": "declared", "prov": "", "arg": "ghp_xxx", "ok": 0, "warned": 0, "out": "", "case": "c83"}
+{"fn": "nonempty", "arg": "hf_xxx", "out": 1, "case": "c84"}
+{"fn": "placeholder", "arg": "hf_xxx", "out": 1, "case": "c85"}
+{"fn": "usable", "arg": "hf_xxx", "min": 1, "out": 0, "case": "c86"}
+{"fn": "usable", "arg": "hf_xxx", "min": 4, "out": 0, "case": "c87"}
+{"fn": "usable", "arg": "hf_xxx", "min": 8, "out": 0, "case": "c88"}
+{"fn": "openrouter", "arg": "hf_xxx", "out": 0, "case": "c89"}
+{"fn": "prefix", "prov": "openrouter", "arg": "hf_xxx", "out": 0, "case": "c90"}
+{"fn": "prefix", "prov": "openai", "arg": "hf_xxx", "out": 0, "case": "c91"}
+{"fn": "prefix", "prov": "", "arg": "hf_xxx", "out": 0, "case": "c92"}
+{"fn": "declared", "prov": "openrouter", "arg": "hf_xxx", "ok": 0, "warned": 0, "out": "", "case": "c93"}
+{"fn": "declared", "prov": "openai", "arg": "hf_xxx", "ok": 0, "warned": 0, "out": "", "case": "c94"}
+{"fn": "declared", "prov": "", "arg": "hf_xxx", "ok": 0, "warned": 0, "out": "", "case": "c95"}
+{"fn": "nonempty", "arg": "your_api_key_here", "out": 1, "case": "c96"}
+{"fn": "placeholder", "arg": "your_api_key_here", "out": 1, "case": "c97"}
+{"fn": "usable", "arg": "your_api_key_here", "min": 1, "out": 0, "case": "c98"}
+{"fn": "usable", "arg": "your_api_key_here", "min": 4, "out": 0, "case": "c99"}
+{"fn": "usable", "arg": "your_api_key_here", "min": 8, "out": 0, "case": "c100"}
+{"fn": "openrouter", "arg": "your_api_key_here", "out": 0, "case": "c101"}
+{"fn": "prefix", "prov": "openrouter", "arg": "your_api_key_here", "out": 0, "case": "c102"}
+{"fn": "prefix", "prov": "openai", "arg": "your_api_key_here", "out": 0, "case": "c103"}
+{"fn": "prefix", "prov": "", "arg": "your_api_key_here", "out": 0, "case": "c104"}
+{"fn": "declared", "prov": "openrouter", "arg": "your_api_key_here", "ok": 0, "warned": 0, "out": "", "case": "c105"}
+{"fn": "declared", "prov": "openai", "arg": "your_api_key_here", "ok": 0, "warned": 0, "out": "", "case": "c106"}
+{"fn": "declared", "prov": "", "arg": "your_api_key_here", "ok": 0, "warned": 0, "out": "", "case": "c107"}
+{"fn": "nonempty", "arg": "your_key_here", "out": 1, "case": "c108"}
+{"fn": "placeholder", "arg": "your_key_here", "out": 1, "case": "c109"}
+{"fn": "usable", "arg": "your_key_here", "min": 1, "out": 0, "case": "c110"}
+{"fn": "usable", "arg": "your_key_here", "min": 4, "out": 0, "case": "c111"}
+{"fn": "usable", "arg": "your_key_here", "min": 8, "out": 0, "case": "c112"}
+{"fn": "openrouter", "arg": "your_key_here", "out": 0, "case": "c113"}
+{"fn": "prefix", "prov": "openrouter", "arg": "your_key_here", "out": 0, "case": "c114"}
+{"fn": "prefix", "prov": "openai", "arg": "your_key_here", "out": 0, "case": "c115"}
+{"fn": "prefix", "prov": "", "arg": "your_key_here", "out": 0, "case": "c116"}
+{"fn": "declared", "prov": "openrouter", "arg": "your_key_here", "ok": 0, "warned": 0, "out": "", "case": "c117"}
+{"fn": "declared", "prov": "openai", "arg": "your_key_here", "ok": 0, "warned": 0, "out": "", "case": "c118"}
+{"fn": "declared", "prov": "", "arg": "your_key_here", "ok": 0, "warned": 0, "out": "", "case": "c119"}
+{"fn": "nonempty", "arg": "changeme", "out": 1, "case": "c120"}
+{"fn": "placeholder", "arg": "changeme", "out": 0, "case": "c121"}
+{"fn": "usable", "arg": "changeme", "min": 1, "out": 0, "case": "c122"}
+{"fn": "usable", "arg": "changeme", "min": 4, "out": 0, "case": "c123"}
+{"fn": "usable", "arg": "changeme", "min": 8, "out": 0, "case": "c124"}
+{"fn": "openrouter", "arg": "changeme", "out": 0, "case": "c125"}
+{"fn": "prefix", "prov": "openrouter", "arg": "changeme", "out": 0, "case": "c126"}
+{"fn": "prefix", "prov": "openai", "arg": "changeme", "out": 0, "case": "c127"}
+{"fn": "prefix", "prov": "", "arg": "changeme", "out": 0, "case": "c128"}
+{"fn": "declared", "prov": "openrouter", "arg": "changeme", "ok": 0, "warned": 0, "out": "", "case": "c129"}
+{"fn": "declared", "prov": "openai", "arg": "changeme", "ok": 0, "warned": 0, "out": "", "case": "c130"}
+{"fn": "declared", "prov": "", "arg": "changeme", "ok": 0, "warned": 0, "out": "", "case": "c131"}
+{"fn": "nonempty", "arg": "placeholder", "out": 1, "case": "c132"}
+{"fn": "placeholder", "arg": "placeholder", "out": 0, "case": "c133"}
+{"fn": "usable", "arg": "placeholder", "min": 1, "out": 0, "case": "c134"}
+{"fn": "usable", "arg": "placeholder", "min": 4, "out": 0, "case": "c135"}
+{"fn": "usable", "arg": "placeholder", "min": 8, "out": 0, "case": "c136"}
+{"fn": "openrouter", "arg": "placeholder", "out": 0, "case": "c137"}
+{"fn": "prefix", "prov": "openrouter", "arg": "placeholder", "out": 0, "case": "c138"}
+{"fn": "prefix", "prov": "openai", "arg": "placeholder", "out": 0, "case": "c139"}
+{"fn": "prefix", "prov": "", "arg": "placeholder", "out": 0, "case": "c140"}
+{"fn": "declared", "prov": "openrouter", "arg": "placeholder", "ok": 0, "warned": 0, "out": "", "case": "c141"}
+{"fn": "declared", "prov": "openai", "arg": "placeholder", "ok": 0, "warned": 0, "out": "", "case": "c142"}
+{"fn": "declared", "prov": "", "arg": "placeholder", "ok": 0, "warned": 0, "out": "", "case": "c143"}
+{"fn": "nonempty", "arg": "dummy", "out": 1, "case": "c144"}
+{"fn": "placeholder", "arg": "dummy", "out": 0, "case": "c145"}
+{"fn": "usable", "arg": "dummy", "min": 1, "out": 0, "case": "c146"}
+{"fn": "usable", "arg": "dummy", "min": 4, "out": 0, "case": "c147"}
+{"fn": "usable", "arg": "dummy", "min": 8, "out": 0, "case": "c148"}
+{"fn": "openrouter", "arg": "dummy", "out": 0, "case": "c149"}
+{"fn": "prefix", "prov": "openrouter", "arg": "dummy", "out": 0, "case": "c150"}
+{"fn": "prefix", "prov": "openai", "arg": "dummy", "out": 0, "case": "c151"}
+{"fn": "prefix", "prov": "", "arg": "dummy", "out": 0, "case": "c152"}
+{"fn": "declared", "prov": "openrouter", "arg": "dummy", "ok": 0, "warned": 0, "out": "", "case": "c153"}
+{"fn": "declared", "prov": "openai", "arg": "dummy", "ok": 0, "warned": 0, "out": "", "case": "c154"}
+{"fn": "declared", "prov": "", "arg": "dummy", "ok": 0, "warned": 0, "out": "", "case": "c155"}
+{"fn": "nonempty", "arg": "null", "out": 1, "case": "c156"}
+{"fn": "placeholder", "arg": "null", "out": 0, "case": "c157"}
+{"fn": "usable", "arg": "null", "min": 1, "out": 0, "case": "c158"}
+{"fn": "usable", "arg": "null", "min": 4, "out": 0, "case": "c159"}
+{"fn": "usable", "arg": "null", "min": 8, "out": 0, "case": "c160"}
+{"fn": "openrouter", "arg": "null", "out": 0, "case": "c161"}
+{"fn": "prefix", "prov": "openrouter", "arg": "null", "out": 0, "case": "c162"}
+{"fn": "prefix", "prov": "openai", "arg": "null", "out": 0, "case": "c163"}
+{"fn": "prefix", "prov": "", "arg": "null", "out": 0, "case": "c164"}
+{"fn": "declared", "prov": "openrouter", "arg": "null", "ok": 0, "warned": 0, "out": "", "case": "c165"}
+{"fn": "declared", "prov": "openai", "arg": "null", "ok": 0, "warned": 0, "out": "", "case": "c166"}
+{"fn": "declared", "prov": "", "arg": "null", "ok": 0, "warned": 0, "out": "", "case": "c167"}
+{"fn": "nonempty", "arg": "none", "out": 1, "case": "c168"}
+{"fn": "placeholder", "arg": "none", "out": 0, "case": "c169"}
+{"fn": "usable", "arg": "none", "min": 1, "out": 0, "case": "c170"}
+{"fn": "usable", "arg": "none", "min": 4, "out": 0, "case": "c171"}
+{"fn": "usable", "arg": "none", "min": 8, "out": 0, "case": "c172"}
+{"fn": "openrouter", "arg": "none", "out": 0, "case": "c173"}
+{"fn": "prefix", "prov": "openrouter", "arg": "none", "out": 0, "case": "c174"}
+{"fn": "prefix", "prov": "openai", "arg": "none", "out": 0, "case": "c175"}
+{"fn": "prefix", "prov": "", "arg": "none", "out": 0, "case": "c176"}
+{"fn": "declared", "prov": "openrouter", "arg": "none", "ok": 0, "warned": 0, "out": "", "case": "c177"}
+{"fn": "declared", "prov": "openai", "arg": "none", "ok": 0, "warned": 0, "out": "", "case": "c178"}
+{"fn": "declared", "prov": "", "arg": "none", "ok": 0, "warned": 0, "out": "", "case": "c179"}
+{"fn": "nonempty", "arg": "example", "out": 1, "case": "c180"}
+{"fn": "placeholder", "arg": "example", "out": 0, "case": "c181"}
+{"fn": "usable", "arg": "example", "min": 1, "out": 0, "case": "c182"}
+{"fn": "usable", "arg": "example", "min": 4, "out": 0, "case": "c183"}
+{"fn": "usable", "arg": "example", "min": 8, "out": 0, "case": "c184"}
+{"fn": "openrouter", "arg": "example", "out": 0, "case": "c185"}
+{"fn": "prefix", "prov": "openrouter", "arg": "example", "out": 0, "case": "c186"}
+{"fn": "prefix", "prov": "openai", "arg": "example", "out": 0, "case": "c187"}
+{"fn": "prefix", "prov": "", "arg": "example", "out": 0, "case": "c188"}
+{"fn": "declared", "prov": "openrouter", "arg": "example", "ok": 0, "warned": 0, "out": "", "case": "c189"}
+{"fn": "declared", "prov": "openai", "arg": "example", "ok": 0, "warned": 0, "out": "", "case": "c190"}
+{"fn": "declared", "prov": "", "arg": "example", "ok": 0, "warned": 0, "out": "", "case": "c191"}
+{"fn": "nonempty", "arg": "***", "out": 1, "case": "c192"}
+{"fn": "placeholder", "arg": "***", "out": 0, "case": "c193"}
+{"fn": "usable", "arg": "***", "min": 1, "out": 0, "case": "c194"}
+{"fn": "usable", "arg": "***", "min": 4, "out": 0, "case": "c195"}
+{"fn": "usable", "arg": "***", "min": 8, "out": 0, "case": "c196"}
+{"fn": "openrouter", "arg": "***", "out": 0, "case": "c197"}
+{"fn": "prefix", "prov": "openrouter", "arg": "***", "out": 0, "case": "c198"}
+{"fn": "prefix", "prov": "openai", "arg": "***", "out": 0, "case": "c199"}
+{"fn": "prefix", "prov": "", "arg": "***", "out": 0, "case": "c200"}
+{"fn": "declared", "prov": "openrouter", "arg": "***", "ok": 0, "warned": 0, "out": "", "case": "c201"}
+{"fn": "declared", "prov": "openai", "arg": "***", "ok": 0, "warned": 0, "out": "", "case": "c202"}
+{"fn": "declared", "prov": "", "arg": "***", "ok": 0, "warned": 0, "out": "", "case": "c203"}
+{"fn": "nonempty", "arg": "*", "out": 1, "case": "c204"}
+{"fn": "placeholder", "arg": "*", "out": 0, "case": "c205"}
+{"fn": "usable", "arg": "*", "min": 1, "out": 0, "case": "c206"}
+{"fn": "usable", "arg": "*", "min": 4, "out": 0, "case": "c207"}
+{"fn": "usable", "arg": "*", "min": 8, "out": 0, "case": "c208"}
+{"fn": "openrouter", "arg": "*", "out": 0, "case": "c209"}
+{"fn": "prefix", "prov": "openrouter", "arg": "*", "out": 0, "case": "c210"}
+{"fn": "prefix", "prov": "openai", "arg": "*", "out": 0, "case": "c211"}
+{"fn": "prefix", "prov": "", "arg": "*", "out": 0, "case": "c212"}
+{"fn": "declared", "prov": "openrouter", "arg": "*", "ok": 0, "warned": 0, "out": "", "case": "c213"}
+{"fn": "declared", "prov": "openai", "arg": "*", "ok": 0, "warned": 0, "out": "", "case": "c214"}
+{"fn": "declared", "prov": "", "arg": "*", "ok": 0, "warned": 0, "out": "", "case": "c215"}
+{"fn": "nonempty", "arg": "xxxxxxxx", "out": 1, "case": "c216"}
+{"fn": "placeholder", "arg": "xxxxxxxx", "out": 1, "case": "c217"}
+{"fn": "usable", "arg": "xxxxxxxx", "min": 1, "out": 0, "case": "c218"}
+{"fn": "usable", "arg": "xxxxxxxx", "min": 4, "out": 0, "case": "c219"}
+{"fn": "usable", "arg": "xxxxxxxx", "min": 8, "out": 0, "case": "c220"}
+{"fn": "openrouter", "arg": "xxxxxxxx", "out": 0, "case": "c221"}
+{"fn": "prefix", "prov": "openrouter", "arg": "xxxxxxxx", "out": 0, "case": "c222"}
+{"fn": "prefix", "prov": "openai", "arg": "xxxxxxxx", "out": 0, "case": "c223"}
+{"fn": "prefix", "prov": "", "arg": "xxxxxxxx", "out": 0, "case": "c224"}
+{"fn": "declared", "prov": "openrouter", "arg": "xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c225"}
+{"fn": "declared", "prov": "openai", "arg": "xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c226"}
+{"fn": "declared", "prov": "", "arg": "xxxxxxxx", "ok": 0, "warned": 0, "out": "", "case": "c227"}
+{"fn": "nonempty", "arg": "xxxx-xxxx", "out": 1, "case": "c228"}
+{"fn": "placeholder", "arg": "xxxx-xxxx", "out": 1, "case": "c229"}
+{"fn": "usable", "arg": "xxxx-xxxx", "min": 1, "out": 0, "case": "c230"}
+{"fn": "usable", "arg": "xxxx-xxxx", "min": 4, "out": 0, "case": "c231"}
+{"fn": "usable", "arg": "xxxx-xxxx", "min": 8, "out": 0, "case": "c232"}
+{"fn": "openrouter", "arg": "xxxx-xxxx", "out": 0, "case": "c233"}
+{"fn": "prefix", "prov": "openrouter", "arg": "xxxx-xxxx", "out": 0, "case": "c234"}
+{"fn": "prefix", "prov": "openai", "arg": "xxxx-xxxx", "out": 0, "case": "c235"}
+{"fn": "prefix", "prov": "", "arg": "xxxx-xxxx", "out": 0, "case": "c236"}
+{"fn": "declared", "prov": "openrouter", "arg": "xxxx-xxxx", "ok": 0, "warned": 0, "out": "", "case": "c237"}
+{"fn": "declared", "prov": "openai", "arg": "xxxx-xxxx", "ok": 0, "warned": 0, "out": "", "case": "c238"}
+{"fn": "declared", "prov": "", "arg": "xxxx-xxxx", "ok": 0, "warned": 0, "out": "", "case": "c239"}
+{"fn": "nonempty", "arg": "xxxx xxxx", "out": 1, "case": "c240"}
+{"fn": "placeholder", "arg": "xxxx xxxx", "out": 1, "case": "c241"}
+{"fn": "usable", "arg": "xxxx xxxx", "min": 1, "out": 0, "case": "c242"}
+{"fn": "usable", "arg": "xxxx xxxx", "min": 4, "out": 0, "case": "c243"}
+{"fn": "usable", "arg": "xxxx xxxx", "min": 8, "out": 0, "case": "c244"}
+{"fn": "openrouter", "arg": "xxxx xxxx", "out": 0, "case": "c245"}
+{"fn": "prefix", "prov": "openrouter", "arg": "xxxx xxxx", "out": 0, "case": "c246"}
+{"fn": "prefix", "prov": "openai", "arg": "xxxx xxxx", "out": 0, "case": "c247"}
+{"fn": "prefix", "prov": "", "arg": "xxxx xxxx", "out": 0, "case": "c248"}
+{"fn": "declared", "prov": "openrouter", "arg": "xxxx xxxx", "ok": 0, "warned": 0, "out": "", "case": "c249"}
+{"fn": "declared", "prov": "openai", "arg": "xxxx xxxx", "ok": 0, "warned": 0, "out": "", "case": "c250"}
+{"fn": "declared", "prov": "", "arg": "xxxx xxxx", "ok": 0, "warned": 0, "out": "", "case": "c251"}
+{"fn": "nonempty", "arg": "x", "out": 1, "case": "c252"}
+{"fn": "placeholder", "arg": "x", "out": 1, "case": "c253"}
+{"fn": "usable", "arg": "x", "min": 1, "out": 0, "case": "c254"}
+{"fn": "usable", "arg": "x", "min": 4, "out": 0, "case": "c255"}
+{"fn": "usable", "arg": "x", "min": 8, "out": 0, "case": "c256"}
+{"fn": "openrouter", "arg": "x", "out": 0, "case": "c257"}
+{"fn": "prefix", "prov": "openrouter", "arg": "x", "out": 0, "case": "c258"}
+{"fn": "prefix", "prov": "openai", "arg": "x", "out": 0, "case": "c259"}
+{"fn": "prefix", "prov": "", "arg": "x", "out": 0, "case": "c260"}
+{"fn": "declared", "prov": "openrouter", "arg": "x", "ok": 0, "warned": 0, "out": "", "case": "c261"}
+{"fn": "declared", "prov": "openai", "arg": "x", "ok": 0, "warned": 0, "out": "", "case": "c262"}
+{"fn": "declared", "prov": "", "arg": "x", "ok": 0, "warned": 0, "out": "", "case": "c263"}
+{"fn": "nonempty", "arg": "ab", "out": 1, "case": "c264"}
+{"fn": "placeholder", "arg": "ab", "out": 0, "case": "c265"}
+{"fn": "usable", "arg": "ab", "min": 1, "out": 1, "case": "c266"}
+{"fn": "usable", "arg": "ab", "min": 4, "out": 0, "case": "c267"}
+{"fn": "usable", "arg": "ab", "min": 8, "out": 0, "case": "c268"}
+{"fn": "openrouter", "arg": "ab", "out": 0, "case": "c269"}
+{"fn": "prefix", "prov": "openrouter", "arg": "ab", "out": 0, "case": "c270"}
+{"fn": "prefix", "prov": "openai", "arg": "ab", "out": 0, "case": "c271"}
+{"fn": "prefix", "prov": "", "arg": "ab", "out": 0, "case": "c272"}
+{"fn": "declared", "prov": "openrouter", "arg": "ab", "ok": 0, "warned": 0, "out": "", "case": "c273"}
+{"fn": "declared", "prov": "openai", "arg": "ab", "ok": 0, "warned": 0, "out": "", "case": "c274"}
+{"fn": "declared", "prov": "", "arg": "ab", "ok": 0, "warned": 0, "out": "", "case": "c275"}
+{"fn": "nonempty", "arg": "abc", "out": 1, "case": "c276"}
+{"fn": "placeholder", "arg": "abc", "out": 0, "case": "c277"}
+{"fn": "usable", "arg": "abc", "min": 1, "out": 1, "case": "c278"}
+{"fn": "usable", "arg": "abc", "min": 4, "out": 0, "case": "c279"}
+{"fn": "usable", "arg": "abc", "min": 8, "out": 0, "case": "c280"}
+{"fn": "openrouter", "arg": "abc", "out": 0, "case": "c281"}
+{"fn": "prefix", "prov": "openrouter", "arg": "abc", "out": 0, "case": "c282"}
+{"fn": "prefix", "prov": "openai", "arg": "abc", "out": 0, "case": "c283"}
+{"fn": "prefix", "prov": "", "arg": "abc", "out": 0, "case": "c284"}
+{"fn": "declared", "prov": "openrouter", "arg": "abc", "ok": 0, "warned": 0, "out": "", "case": "c285"}
+{"fn": "declared", "prov": "openai", "arg": "abc", "ok": 0, "warned": 0, "out": "", "case": "c286"}
+{"fn": "declared", "prov": "", "arg": "abc", "ok": 0, "warned": 0, "out": "", "case": "c287"}
+{"fn": "nonempty", "arg": "abcd", "out": 1, "case": "c288"}
+{"fn": "placeholder", "arg": "abcd", "out": 0, "case": "c289"}
+{"fn": "usable", "arg": "abcd", "min": 1, "out": 1, "case": "c290"}
+{"fn": "usable", "arg": "abcd", "min": 4, "out": 1, "case": "c291"}
+{"fn": "usable", "arg": "abcd", "min": 8, "out": 0, "case": "c292"}
+{"fn": "openrouter", "arg": "abcd", "out": 0, "case": "c293"}
+{"fn": "prefix", "prov": "openrouter", "arg": "abcd", "out": 0, "case": "c294"}
+{"fn": "prefix", "prov": "openai", "arg": "abcd", "out": 0, "case": "c295"}
+{"fn": "prefix", "prov": "", "arg": "abcd", "out": 0, "case": "c296"}
+{"fn": "declared", "prov": "openrouter", "arg": "abcd", "ok": 0, "warned": 1, "out": "", "case": "c297"}
+{"fn": "declared", "prov": "openai", "arg": "abcd", "ok": 1, "warned": 0, "out": "abcd", "case": "c298"}
+{"fn": "declared", "prov": "", "arg": "abcd", "ok": 1, "warned": 0, "out": "abcd", "case": "c299"}
+{"fn": "nonempty", "arg": "sk-", "out": 1, "case": "c300"}
+{"fn": "placeholder", "arg": "sk-", "out": 0, "case": "c301"}
+{"fn": "usable", "arg": "sk-", "min": 1, "out": 1, "case": "c302"}
+{"fn": "usable", "arg": "sk-", "min": 4, "out": 0, "case": "c303"}
+{"fn": "usable", "arg": "sk-", "min": 8, "out": 0, "case": "c304"}
+{"fn": "openrouter", "arg": "sk-", "out": 0, "case": "c305"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-", "out": 0, "case": "c306"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-", "out": 0, "case": "c307"}
+{"fn": "prefix", "prov": "", "arg": "sk-", "out": 0, "case": "c308"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-", "ok": 0, "warned": 0, "out": "", "case": "c309"}
+{"fn": "declared", "prov": "openai", "arg": "sk-", "ok": 0, "warned": 0, "out": "", "case": "c310"}
+{"fn": "declared", "prov": "", "arg": "sk-", "ok": 0, "warned": 0, "out": "", "case": "c311"}
+{"fn": "nonempty", "arg": "sk-y", "out": 1, "case": "c312"}
+{"fn": "placeholder", "arg": "sk-y", "out": 0, "case": "c313"}
+{"fn": "usable", "arg": "sk-y", "min": 1, "out": 1, "case": "c314"}
+{"fn": "usable", "arg": "sk-y", "min": 4, "out": 1, "case": "c315"}
+{"fn": "usable", "arg": "sk-y", "min": 8, "out": 0, "case": "c316"}
+{"fn": "openrouter", "arg": "sk-y", "out": 0, "case": "c317"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-y", "out": 0, "case": "c318"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-y", "out": 0, "case": "c319"}
+{"fn": "prefix", "prov": "", "arg": "sk-y", "out": 0, "case": "c320"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-y", "ok": 0, "warned": 1, "out": "", "case": "c321"}
+{"fn": "declared", "prov": "openai", "arg": "sk-y", "ok": 1, "warned": 0, "out": "sk-y", "case": "c322"}
+{"fn": "declared", "prov": "", "arg": "sk-y", "ok": 1, "warned": 0, "out": "sk-y", "case": "c323"}
+{"fn": "nonempty", "arg": "sk-yx", "out": 1, "case": "c324"}
+{"fn": "placeholder", "arg": "sk-yx", "out": 0, "case": "c325"}
+{"fn": "usable", "arg": "sk-yx", "min": 1, "out": 1, "case": "c326"}
+{"fn": "usable", "arg": "sk-yx", "min": 4, "out": 1, "case": "c327"}
+{"fn": "usable", "arg": "sk-yx", "min": 8, "out": 0, "case": "c328"}
+{"fn": "openrouter", "arg": "sk-yx", "out": 0, "case": "c329"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-yx", "out": 0, "case": "c330"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-yx", "out": 0, "case": "c331"}
+{"fn": "prefix", "prov": "", "arg": "sk-yx", "out": 0, "case": "c332"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-yx", "ok": 0, "warned": 1, "out": "", "case": "c333"}
+{"fn": "declared", "prov": "openai", "arg": "sk-yx", "ok": 1, "warned": 0, "out": "sk-yx", "case": "c334"}
+{"fn": "declared", "prov": "", "arg": "sk-yx", "ok": 1, "warned": 0, "out": "sk-yx", "case": "c335"}
+{"fn": "nonempty", "arg": "sk-or-", "out": 1, "case": "c336"}
+{"fn": "placeholder", "arg": "sk-or-", "out": 0, "case": "c337"}
+{"fn": "usable", "arg": "sk-or-", "min": 1, "out": 1, "case": "c338"}
+{"fn": "usable", "arg": "sk-or-", "min": 4, "out": 1, "case": "c339"}
+{"fn": "usable", "arg": "sk-or-", "min": 8, "out": 0, "case": "c340"}
+{"fn": "openrouter", "arg": "sk-or-", "out": 1, "case": "c341"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-or-", "out": 1, "case": "c342"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-or-", "out": 0, "case": "c343"}
+{"fn": "prefix", "prov": "", "arg": "sk-or-", "out": 0, "case": "c344"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-or-", "ok": 1, "warned": 0, "out": "sk-or-", "case": "c345"}
+{"fn": "declared", "prov": "openai", "arg": "sk-or-", "ok": 1, "warned": 0, "out": "sk-or-", "case": "c346"}
+{"fn": "declared", "prov": "", "arg": "sk-or-", "ok": 1, "warned": 0, "out": "sk-or-", "case": "c347"}
+{"fn": "nonempty", "arg": "OPENAI_API_KEY", "out": 1, "case": "c348"}
+{"fn": "placeholder", "arg": "OPENAI_API_KEY", "out": 0, "case": "c349"}
+{"fn": "usable", "arg": "OPENAI_API_KEY", "min": 1, "out": 1, "case": "c350"}
+{"fn": "usable", "arg": "OPENAI_API_KEY", "min": 4, "out": 1, "case": "c351"}
+{"fn": "usable", "arg": "OPENAI_API_KEY", "min": 8, "out": 1, "case": "c352"}
+{"fn": "openrouter", "arg": "OPENAI_API_KEY", "out": 0, "case": "c353"}
+{"fn": "prefix", "prov": "openrouter", "arg": "OPENAI_API_KEY", "out": 0, "case": "c354"}
+{"fn": "prefix", "prov": "openai", "arg": "OPENAI_API_KEY", "out": 0, "case": "c355"}
+{"fn": "prefix", "prov": "", "arg": "OPENAI_API_KEY", "out": 0, "case": "c356"}
+{"fn": "declared", "prov": "openrouter", "arg": "OPENAI_API_KEY", "ok": 0, "warned": 1, "out": "", "case": "c357"}
+{"fn": "declared", "prov": "openai", "arg": "OPENAI_API_KEY", "ok": 1, "warned": 0, "out": "OPENAI_API_KEY", "case": "c358"}
+{"fn": "declared", "prov": "", "arg": "OPENAI_API_KEY", "ok": 1, "warned": 0, "out": "OPENAI_API_KEY", "case": "c359"}
+{"fn": "nonempty", "arg": "ghp_", "out": 1, "case": "c360"}
+{"fn": "placeholder", "arg": "ghp_", "out": 0, "case": "c361"}
+{"fn": "usable", "arg": "ghp_", "min": 1, "out": 1, "case": "c362"}
+{"fn": "usable", "arg": "ghp_", "min": 4, "out": 1, "case": "c363"}
+{"fn": "usable", "arg": "ghp_", "min": 8, "out": 0, "case": "c364"}
+{"fn": "openrouter", "arg": "ghp_", "out": 0, "case": "c365"}
+{"fn": "prefix", "prov": "openrouter", "arg": "ghp_", "out": 0, "case": "c366"}
+{"fn": "prefix", "prov": "openai", "arg": "ghp_", "out": 0, "case": "c367"}
+{"fn": "prefix", "prov": "", "arg": "ghp_", "out": 0, "case": "c368"}
+{"fn": "declared", "prov": "openrouter", "arg": "ghp_", "ok": 0, "warned": 1, "out": "", "case": "c369"}
+{"fn": "declared", "prov": "openai", "arg": "ghp_", "ok": 1, "warned": 0, "out": "ghp_", "case": "c370"}
+{"fn": "declared", "prov": "", "arg": "ghp_", "ok": 1, "warned": 0, "out": "ghp_", "case": "c371"}
+{"fn": "nonempty", "arg": "hf_", "out": 1, "case": "c372"}
+{"fn": "placeholder", "arg": "hf_", "out": 0, "case": "c373"}
+{"fn": "usable", "arg": "hf_", "min": 1, "out": 1, "case": "c374"}
+{"fn": "usable", "arg": "hf_", "min": 4, "out": 0, "case": "c375"}
+{"fn": "usable", "arg": "hf_", "min": 8, "out": 0, "case": "c376"}
+{"fn": "openrouter", "arg": "hf_", "out": 0, "case": "c377"}
+{"fn": "prefix", "prov": "openrouter", "arg": "hf_", "out": 0, "case": "c378"}
+{"fn": "prefix", "prov": "openai", "arg": "hf_", "out": 0, "case": "c379"}
+{"fn": "prefix", "prov": "", "arg": "hf_", "out": 0, "case": "c380"}
+{"fn": "declared", "prov": "openrouter", "arg": "hf_", "ok": 0, "warned": 0, "out": "", "case": "c381"}
+{"fn": "declared", "prov": "openai", "arg": "hf_", "ok": 0, "warned": 0, "out": "", "case": "c382"}
+{"fn": "declared", "prov": "", "arg": "hf_", "ok": 0, "warned": 0, "out": "", "case": "c383"}
+{"fn": "nonempty", "arg": "sk-XXXX", "out": 1, "case": "c384"}
+{"fn": "placeholder", "arg": "sk-XXXX", "out": 1, "case": "c385"}
+{"fn": "usable", "arg": "sk-XXXX", "min": 1, "out": 0, "case": "c386"}
+{"fn": "usable", "arg": "sk-XXXX", "min": 4, "out": 0, "case": "c387"}
+{"fn": "usable", "arg": "sk-XXXX", "min": 8, "out": 0, "case": "c388"}
+{"fn": "openrouter", "arg": "sk-XXXX", "out": 0, "case": "c389"}
+{"fn": "prefix", "prov": "openrouter", "arg": "sk-XXXX", "out": 0, "case": "c390"}
+{"fn": "prefix", "prov": "openai", "arg": "sk-XXXX", "out": 0, "case": "c391"}
+{"fn": "prefix", "prov": "", "arg": "sk-XXXX", "out": 0, "case": "c392"}
+{"fn": "declared", "prov": "openrouter", "arg": "sk-XXXX", "ok": 0, "warned": 0, "out": "", "case": "c393"}
+{"fn": "declared", "prov": "openai", "arg": "sk-XXXX", "ok": 0, "warned": 0, "out": "", "case": "c394"}
+{"fn": "declared", "prov": "", "arg": "sk-XXXX", "ok": 0, "warned": 0, "out": "", "case": "c395"}
+{"fn": "nonempty", "arg": "xxh", "out": 1, "case": "c396"}
+{"fn": "placeholder", "arg": "xxh", "out": 0, "case": "c397"}
+{"fn": "usable", "arg": "xxh", "min": 1, "out": 1, "case": "c398"}
+{"fn": "usable", "arg": "xxh", "min": 4, "out": 0, "case": "c399"}
+{"fn": "usable", "arg": "xxh", "min": 8, "out": 0, "case": "c400"}
+{"fn": "openrouter", "arg": "xxh", "out": 0, "case": "c401"}
+{"fn": "prefix", "prov": "openrouter", "arg": "xxh", "out": 0, "case": "c402"}
+{"fn": "prefix", "prov": "openai", "arg": "xxh", "out": 0, "case": "c403"}
+{"fn": "prefix", "prov": "", "arg": "xxh", "out": 0, "case": "c404"}
+{"fn": "declared", "prov": "openrouter", "arg": "xxh", "ok": 0, "warned": 0, "out": "", "case": "c405"}
+{"fn": "declared", "prov": "openai", "arg": "xxh", "ok": 0, "warned": 0, "out": "", "case": "c406"}
+{"fn": "declared", "prov": "", "arg": "xxh", "ok": 0, "warned": 0, "out": "", "case": "c407"}
+{"fn": "nonempty", "arg": "axxxx", "out": 1, "case": "c408"}
+{"fn": "placeholder", "arg": "axxxx", "out": 0, "case": "c409"}
+{"fn": "usable", "arg": "axxxx", "min": 1, "out": 1, "case": "c410"}
+{"fn": "usable", "arg": "axxxx", "min": 4, "out": 1, "case": "c411"}
+{"fn": "usable", "arg": "axxxx", "min": 8, "out": 0, "case": "c412"}
+{"fn": "openrouter", "arg": "axxxx", "out": 0, "case": "c413"}
+{"fn": "prefix", "prov": "openrouter", "arg": "axxxx", "out": 0, "case": "c414"}
+{"fn": "prefix", "prov": "openai", "arg": "axxxx", "out": 0, "case": "c415"}
+{"fn": "prefix", "prov": "", "arg": "axxxx", "out": 0, "case": "c416"}
+{"fn": "declared", "prov": "openrouter", "arg": "axxxx", "ok": 0, "warned": 1, "out": "", "case": "c417"}
+{"fn": "declared", "prov": "openai", "arg": "axxxx", "ok": 1, "warned": 0, "out": "axxxx", "case": "c418"}
+{"fn": "declared", "prov": "", "arg": "axxxx", "ok": 1, "warned": 0, "out": "axxxx", "case": "c419"}
+{"fn": "local", "arg": "", "out": 0, "case": "c420"}
+{"fn": "normalize", "arg": "", "out": "https://api.actual.inc/v1", "case": "c421"}
+{"fn": "local", "arg": "http://127.0.0.1:8080/v1", "out": 1, "case": "c422"}
+{"fn": "normalize", "arg": "http://127.0.0.1:8080/v1", "out": "http://127.0.0.1:8080/v1", "case": "c423"}
+{"fn": "local", "arg": "http://127.0.0.1:8080", "out": 1, "case": "c424"}
+{"fn": "normalize", "arg": "http://127.0.0.1:8080", "out": "http://127.0.0.1:8080/v1", "case": "c425"}
+{"fn": "local", "arg": "http://localhost", "out": 1, "case": "c426"}
+{"fn": "normalize", "arg": "http://localhost", "out": "http://localhost/v1", "case": "c427"}
+{"fn": "local", "arg": "http://localhost/", "out": 1, "case": "c428"}
+{"fn": "normalize", "arg": "http://localhost/", "out": "http://localhost/v1", "case": "c429"}
+{"fn": "local", "arg": "http://LOCALHOST./", "out": 1, "case": "c430"}
+{"fn": "normalize", "arg": "http://LOCALHOST./", "out": "http://LOCALHOST./v1", "case": "c431"}
+{"fn": "local", "arg": "https://api.actual.inc", "out": 0, "case": "c432"}
+{"fn": "normalize", "arg": "https://api.actual.inc", "out": "https://api.actual.inc/v1", "case": "c433"}
+{"fn": "local", "arg": "https://api.actual.inc/", "out": 0, "case": "c434"}
+{"fn": "normalize", "arg": "https://api.actual.inc/", "out": "https://api.actual.inc/v1", "case": "c435"}
+{"fn": "local", "arg": "https://api.actual.inc/v1", "out": 0, "case": "c436"}
+{"fn": "normalize", "arg": "https://api.actual.inc/v1", "out": "https://api.actual.inc/v1", "case": "c437"}
+{"fn": "local", "arg": "https://api.actual.inc/v1/", "out": 0, "case": "c438"}
+{"fn": "normalize", "arg": "https://api.actual.inc/v1/", "out": "https://api.actual.inc/v1", "case": "c439"}
+{"fn": "local", "arg": "http://[::1]:8080/v1", "out": 1, "case": "c440"}
+{"fn": "normalize", "arg": "http://[::1]:8080/v1", "out": "http://[::1]:8080/v1", "case": "c441"}
+{"fn": "local", "arg": "http://[::1]", "out": 1, "case": "c442"}
+{"fn": "normalize", "arg": "http://[::1]", "out": "http://[::1]/v1", "case": "c443"}
+{"fn": "local", "arg": "http://0.0.0.0:8080", "out": 1, "case": "c444"}
+{"fn": "normalize", "arg": "http://0.0.0.0:8080", "out": "http://0.0.0.0:8080/v1", "case": "c445"}
+{"fn": "local", "arg": "http://example.com/v1", "out": 0, "case": "c446"}
+{"fn": "normalize", "arg": "http://example.com/v1", "out": "http://example.com/v1", "case": "c447"}
+{"fn": "local", "arg": "not a url", "out": 0, "case": "c448"}
+{"fn": "normalize", "arg": "not a url", "out": "not a url", "case": "c449"}
+{"fn": "local", "arg": "localhost:8080/x", "out": 0, "case": "c450"}
+{"fn": "normalize", "arg": "localhost:8080/x", "out": "localhost:8080/x", "case": "c451"}
+{"fn": "local", "arg": "//127.0.0.1/x", "out": 1, "case": "c452"}
+{"fn": "normalize", "arg": "//127.0.0.1/x", "out": "//127.0.0.1/x", "case": "c453"}
+{"fn": "local", "arg": "http://user:pw@127.0.0.1/x", "out": 1, "case": "c454"}
+{"fn": "normalize", "arg": "http://user:pw@127.0.0.1/x", "out": "http://user:pw@127.0.0.1/x", "case": "c455"}
+{"fn": "local", "arg": "  https://api.actual.inc  ", "out": 0, "case": "c456"}
+{"fn": "normalize", "arg": "  https://api.actual.inc  ", "out": "https://api.actual.inc/v1", "case": "c457"}
+{"fn": "local", "arg": "ftp://127.0.0.1/v1", "out": 1, "case": "c458"}
+{"fn": "normalize", "arg": "ftp://127.0.0.1/v1", "out": "ftp://127.0.0.1/v1", "case": "c459"}
+{"fn": "local", "arg": "http://127.0.0.1./v1", "out": 1, "case": "c460"}
+{"fn": "normalize", "arg": "http://127.0.0.1./v1", "out": "http://127.0.0.1./v1", "case": "c461"}
