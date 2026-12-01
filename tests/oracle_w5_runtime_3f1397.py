@@ -1,3 +1,6 @@
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_stub as _quarry_stub
 #!/usr/bin/env python3
 """Oracle for upstream Hermes pm/runtime.py (gate w5_runtime_3f1397).
 
@@ -14,14 +17,8 @@ if Q not in sys.path: sys.path.insert(0, Q)
 
 _pkg = types.ModuleType("pm"); _pkg.__path__ = [Q + "/pm"]
 sys.modules["pm"] = _pkg
-_fs = types.ModuleType("pm.filesystem")
-# The reference imports long_root from pm.filesystem too; this stub only carried the old
-# attribute set, so the area died with ImportError before running (F30).
-import importlib as _il_long_root
-_real_long_root = _il_long_root.import_module("pm.filesystem")
-if not hasattr(_fs, "long_root") and hasattr(_real_long_root, "long_root"):
-    setattr(_fs, "long_root", getattr(_real_long_root, "long_root"))
-; _fs.native = lambda p: p
+_fs = _quarry_stub("pm.filesystem")  # real attributes first (long_root), seam below
+_fs.native = lambda p: p
 sys.modules["pm.filesystem"] = _fs
 _pk = types.ModuleType("pm.package")
 _pk.InstallError = type("InstallError", (Exception,), {})

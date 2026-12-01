@@ -1,3 +1,6 @@
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_stub as _quarry_stub
 #!/usr/bin/env python3
 """Differential oracle for plugins/platforms/photon/adapter.py (gate w27_adapter_878564_p1).
 
@@ -22,6 +25,18 @@ import sys
 import types
 from enum import Enum
 from pathlib import Path
+import quarry_paths as _qp_pre
+_qp_pre.ensure_packages()
+import importlib as _il_pre
+# Pre-import the real modules these stubs must mirror, BEFORE the oracle replaces their parents:
+# a quarry_stub created after `plugins` is stubbed cannot import the real file, and the copy silently
+# comes back empty (F30, third variant).
+for _m_pre in ("plugins.platforms.photon.sidecar_paths",):
+    try:
+        _il_pre.import_module(_m_pre)
+    except Exception:
+        pass
+
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36,23 +51,11 @@ ENV: dict = {}
 def _install_stubs() -> None:
     for pkg in ("plugins", "plugins.platforms", "plugins.platforms.photon",
                 "gateway", "gateway.platforms", "gateway.outbound"):
-        m = types.ModuleType(pkg)
+        m = _quarry_stub(pkg)
         m.__path__ = []
         sys.modules[pkg] = m
 
-    utils = types.ModuleType("utils")
-
-    # The reference imports publish_new_file from utils too; this stub only carried the old
-
-    # attribute set, so the area died with ImportError before running (F30).
-
-    import importlib as _il_publish_new_file
-
-    _real_publish_new_file = _il_publish_new_file.import_module("utils")
-
-    if not hasattr(utils, "publish_new_file") and hasattr(_real_publish_new_file, "publish_new_file"):
-
-        setattr(utils, "publish_new_file", getattr(_real_publish_new_file, "publish_new_file"))
+    utils = _quarry_stub("utils")  # real attrs (publish_new_file) then the seams below
 
     utils.atomic_json_write = lambda *a, **k: None
     sys.modules["utils"] = utils
@@ -68,7 +71,7 @@ def _install_stubs() -> None:
         STICKER = "sticker"
         COMMAND = "command"
 
-    ev = types.ModuleType("gateway.platforms.event")
+    ev = _quarry_stub("gateway.platforms.event")
     ev.MessageType = MessageType
 
     class MessageEvent:  # noqa: D401 - stand-in
@@ -87,7 +90,7 @@ def _install_stubs() -> None:
             self.raw_response = raw_response
             self.retryable = retryable
 
-    base = types.ModuleType("gateway.platforms.base")
+    base = _quarry_stub("gateway.platforms.base")
 
     class BasePlatformAdapter:
         def __init__(self, config=None, platform=None):
@@ -106,7 +109,7 @@ def _install_stubs() -> None:
     base.SendResult = SendResult
     sys.modules["gateway.platforms.base"] = base
 
-    shared = types.ModuleType("gateway.platforms._shared")
+    shared = _quarry_stub("gateway.platforms._shared")
     shared.coerce_port = lambda v, d: d
     shared.extra_or_secret = lambda extra, k, e, d="", **kw: ENV.get(e, d)
     shared.get_scoped_secret = lambda k, d=None, **kw: ENV.get(k, d)
@@ -114,12 +117,12 @@ def _install_stubs() -> None:
     shared.send_error = lambda msg, **k: {"error": str(msg)}
     sys.modules["gateway.platforms._shared"] = shared
 
-    st = types.ModuleType("gateway.platforms.send_targets")
+    st = _quarry_stub("gateway.platforms.send_targets")
     st.regex_stripped_parser = lambda r: (
         lambda ref: (ref.strip(), None) if r.fullmatch(ref) else None)
     sys.modules["gateway.platforms.send_targets"] = st
 
-    cfg = types.ModuleType("gateway.config")
+    cfg = _quarry_stub("gateway.config")
 
     class Platform:
         def __init__(self, n):
@@ -132,16 +135,16 @@ def _install_stubs() -> None:
     cfg.PlatformConfig = PlatformConfig
     sys.modules["gateway.config"] = cfg
 
-    hc = types.ModuleType("hermes_constants")
+    hc = _quarry_stub("hermes_constants")
     hc.find_node_executable = lambda n: None
     hc.with_hermes_node_path = lambda: {}
     sys.modules["hermes_constants"] = hc
 
-    auth = types.ModuleType("plugins.platforms.photon.auth")
+    auth = _quarry_stub("plugins.platforms.photon.auth")
     auth.load_project_credentials = lambda: (None, None)
     sys.modules["plugins.platforms.photon.auth"] = auth
 
-    sp = types.ModuleType("plugins.platforms.photon.sidecar_paths")
+    sp = _quarry_stub("plugins.platforms.photon.sidecar_paths")
     sp._NPM_ERROR_LOG_MAX_CHARS = 4000
     sp._lock_newer_than_install = lambda *a, **k: False
     sp._npm_error_log = lambda *a, **k: None
@@ -149,16 +152,16 @@ def _install_stubs() -> None:
     sp.dir_writable = lambda *a, **k: False
     sys.modules["plugins.platforms.photon.sidecar_paths"] = sp
 
-    gst = types.ModuleType("gateway.status")
+    gst = _quarry_stub("gateway.status")
     gst._pid_exists = lambda p: False
     sys.modules["gateway.status"] = gst
 
-    rss = types.ModuleType("gateway.rich_sent_store")
+    rss = _quarry_stub("gateway.rich_sent_store")
     rss.record_async = lambda *a, **k: None
     rss.lookup = lambda *a, **k: None
     sys.modules["gateway.rich_sent_store"] = rss
 
-    pm = types.ModuleType("pm")
+    pm = _quarry_stub("pm")
     pm.lazy_installs_allowed = lambda: False
     sys.modules["pm"] = pm
 

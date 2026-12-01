@@ -1,3 +1,6 @@
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_stub as _quarry_stub
 #!/usr/bin/env python3
 """Differential oracle for gate w11_webappacce_9bd4bc (hermes_cli/webapp_access.py)."""
 import importlib.util, json, os, sys, types
