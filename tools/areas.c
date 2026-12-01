@@ -40,16 +40,19 @@
 #define MAXA 4096
 #define NAMELEN 256
 #define PATHLEN 2048
-#define NLABELS 10
+#define NLABELS 11
 
+/* TOOLING: an oracle that measures the measurement itself (drift, health, stubkit, load_audit,
+ * drift_allowlist), listed in tests/tool_oracles.txt. It has no port to compare and never will, so
+ * counting it as ORACLE_ONLY made the census read like five missing ports that nobody could name. */
 static const char *LABELS[NLABELS] = {"STALE", "GREEN", "RED", "NOPY", "UNGRADED",
                                       "HARNESS", "NOORACLE", "ORPHAN", "ORACLE_ONLY",
-                                      "QUARANTINED"};
+                                      "QUARANTINED", "TOOLING"};
 
 typedef struct {
     char name[NAMELEN];
     char graded[64];
-    int has_fixture, has_harness, has_oracle, has_expected, quarantined;
+    int has_fixture, has_harness, has_oracle, has_expected, quarantined, is_tool;
     long cases, rows;
     long long fixture_mtime, expected_mtime;
     const char *badge;
@@ -139,6 +142,7 @@ static const char *badge_for(const area_t *a) {
     }
     if (a->has_harness) return a->has_oracle ? "HARNESS" : "NOORACLE";
     if (a->has_fixture) return "ORPHAN";
+    if (a->is_tool) return "TOOLING";
     return "ORACLE_ONLY";
 }
 
@@ -159,6 +163,27 @@ static void scan(const char *root) {
             if (g_counts) a->cases = count_lines(path);
         }
         closedir(d);
+    }
+
+    snprintf(path, sizeof path, "%s/tests/tool_oracles.txt", root);
+    {                                                /* always: the badge depends on it, not the counts */
+        FILE *tf = fopen(path, "r");
+        if (tf) {
+            char tline[NAMELEN];
+            while (fgets(tline, sizeof tline, tf)) {
+                char *hash = strchr(tline, '#');
+                if (hash) *hash = 0;
+                char *b = tline;
+                while (*b == ' ' || *b == '	') b++;
+                size_t bl = strlen(b);
+                while (bl && (b[bl - 1] == ' ' || b[bl - 1] == 9 || b[bl - 1] == 10 || b[bl - 1] == 13))
+                    b[--bl] = 0;
+                if (!bl) continue;
+                area_t *ta = slot(b);
+                if (ta) ta->is_tool = 1;
+            }
+            fclose(tf);
+        }
     }
 
     snprintf(dir, sizeof dir, "%s/tests", root);

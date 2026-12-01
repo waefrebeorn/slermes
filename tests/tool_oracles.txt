@@ -1,0 +1,13 @@
+# Oracles that measure the measurement, not a port.
+#
+# Each of these is a C-vs-reference differential oracle with no harness and no fixture BY DESIGN: it
+# checks the pipeline itself (is a green area still green against the moved reference? do the oracles
+# still resolve? does a stub hide a renamed upstream name?). Listing them here badges them TOOLING in
+# tools/areas.c instead of ORACLE_ONLY, which read like five missing ports that nobody could name.
+#
+# Adding a real port here would hide work: only list an oracle whose subject is the test pipeline.
+drift
+drift_allowlist
+health
+load_audit
+stubkit
