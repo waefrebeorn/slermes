@@ -2536,3 +2536,25 @@ catch-up machine part of the shipped library — it does **not** make it run, be
 `take_exemption` / `count_skip` / `flush_backlog` does not exist in C yet. State that distinction in any parity claim:
 "gated" (oracle green) and "reached by the product" (a call site in `src/`) are two different verdicts, and the second
 one is the one a release needs.
+
+## F114 — a set operation is behaviour: `name in spellings`, not `name in owned`
+
+`enabled_by = owned if name in spellings else owned | {name}` (web_server_dashboard.py:785). The port tested
+membership against `owned` and so added a name that was already covered by a spelling: `_owned: ["p", "shared"]`
+where the reference says `["p"]`. Same shape as F110 (`x, y = {...}` unpacks keys): the *container* a membership test
+names is part of the answer, and a rewrite that "looks equivalent" is not.
+
+## F115 — a scripted seam must raise what the reference catches, not return the default
+
+`_dashboard_stamp` catches `OSError` off `path.stat()`; `path.stat()` never returns `None`. A fixture entry of `NULL`
+for a missing file made the PY side raise `TypeError: cannot unpack non-iterable NoneType object`, which the scan's
+own `except Exception` turned into a "Bad dashboard plugin manifest" warning and an empty result — the port looked
+wrong while the fixture was. Script `raise_("OSError", "ENOENT")` for a missing file: the C maps it to a null stamp
+element and the reference to `None`, and both agree.
+
+## F116 — a set in the reference's answer must be normalised on the oracle side, not the port's
+
+`_spellings`/`_owned` are `frozenset`s: `json.dumps` refuses them, so the *report* printed a `TypeError` traceback
+instead of a diff, and an earlier `norm()` that only handled `set` left `frozenset` alone. The C emits them sorted
+(the reference's own `norm()` sorts sets), so ordering is not part of the contract; the oracle's `jnorm` now sorts
+`set`/`frozenset` both.

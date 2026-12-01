@@ -31,23 +31,16 @@ Observed diff, harness vs fresh `.expected`:
 
 The reference is missing the field, not the port.
 
-## ws_revive1 -- 151 cases, 5 mismatches (2026-12-01)
+## ws_revive1 -- CLOSED 2026-12-01
 
-`ws_u_discover_dashboard_plugins` only. Measured with
-`python tests/bake_all_oracles.py --only ws_revive1` -> `ORACLE ws_revive1: 151 cases, 5 mismatches`.
+Was `151 cases, 5 mismatches` (then 8 after the class extraction surfaced the real gap). Closed at
+`155 cases, 0 mismatches`, recorded and `MATCH`:
 
-The C port models the OLD `_discover_dashboard_plugins`. `hermes_cli/web_server_dashboard.py:757-792` now builds a
-`_PluginNameOwners([(root, source) ... if source != "project"])` (:766), computes `spellings = frozenset(
-plugin_spellings(child, child.name))` and `owned = _own_spellings(...)`, refuses a name through
-`_dashboard_name_taken(name, child, source, spellings, owned, owners)` (:777-778), and emits three extra fields per
-plugin -- `_spellings`, `_owned` and `_stamp: _dashboard_stamp(child)`. The C has none of that: no owners guard, no
-spelling set, no `_stamp`.
+    ORACLE ws_revive1: 155 cases, 0 mismatches
+    RECORDED=1
+    MATCH   ws_revive1
 
-It is a security-shaped gap, not cosmetics: the guard is what stops a project plugin from claiming a name a user or
-bundled plugin already answers to (`_PluginNameOwners.others`, :667-681 -- "a project plugin may be refused a name but
-never takes one from a user or bundled one").
-
-Clearing it needs, in one change: the owners predicate (`others()` over `_installed_plugin_dirs` + `plugin_spellings`
-+ `_portable_plugin_name`), the three result fields, and a gate that can drive them -- the oracle needs `stat` on its
-`PathDouble` (it currently dies `'PathDouble' object has no attribute 'stat'`), plus stubs for `pm.plugins_state.
-plugin_spellings` and `hermes_cli.agent_plugins.read_agent_plugin_manifest`.
+The port gained upstream's name-ownership guard (`_PluginNameOwners.others` :667-681, `_own_spellings` :743-748,
+`_dashboard_name_taken` :721-742), the `_spellings`/`_owned`/`_stamp` fields (:783-784) and `_dashboard_stamp`
+(:710-718). Mutation proof: forcing `taken = 0` in the guard turns the area red (`1 mismatches`); restoring it, a
+re-bake and a re-record return to `155 cases, 0 mismatches`.

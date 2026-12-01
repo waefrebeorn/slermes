@@ -190,6 +190,28 @@ def make_exc(spec):
     return cls(msg)
 
 
+class StatDouble:
+    """The two fields `_dashboard_stamp` reads off a stat result."""
+
+    def __init__(self, pair):
+        self.st_mtime_ns, self.st_size = pair
+
+
+class _PluginNameOwnersDouble:
+    """`_PluginNameOwners.others` crosses the seam: which OTHER installed dirs answer to a name.
+
+    The real class reads every root's manifests through `_installed_plugin_dirs`/`plugin_spellings`, so stubbing it
+    keeps one seam instead of three and lets the fixture say what the answer is.
+    """
+
+    def __init__(self, roots):
+        self._roots = roots
+
+    def others(self, name, plugin_dir, source):
+        dirs = _CTX.recorder("plugin_name_others")(name, str(plugin_dir), source)
+        return [PathDouble(d) for d in dirs]
+
+
 class PathDouble:
     """POSIX-string Path stand-in; filesystem ops cross the seam."""
 
@@ -224,6 +246,10 @@ class PathDouble:
 
     def exists(self):
         return _CTX.recorder("path_exists")(self.s)
+
+    def stat(self):
+        """os.stat's (mtime_ns, size) over the seam; OSError propagates as the reference expects."""
+        return StatDouble(_CTX.recorder("path_stat")(self.s))
 
     def read_text(self, encoding=None):
         raw = _CTX.recorder("read_text")(self.s, encoding)
@@ -445,6 +471,9 @@ def jnorm(x):
         return {k: jnorm(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):
         return [jnorm(v) for v in x]
+    if isinstance(x, (set, frozenset)):
+        # a dashboard entry carries `_spellings`/`_owned` as sets; the C emits them sorted
+        return sorted(jnorm(v) for v in x)
     return x
 
 
@@ -641,9 +670,11 @@ try:
                         funcs=("get_recommended_default_model",),
                         seed={"Optional": Optional, "HTTPException": HTTPException})
     NS_DASH = extract("hermes_cli/web_server_dashboard.py",
-                      funcs=("_discover_dashboard_plugins", "_dashboard_plugin_entry"),
-                      classes=("_PluginNameOwners",),
-                      seed={"Optional": Optional, "Path": PathDouble})
+                      funcs=("_discover_dashboard_plugins", "_dashboard_plugin_entry",
+                             "_own_spellings", "_dashboard_name_taken", "_dashboard_name",
+                             "_dashboard_stamp"),
+                      seed={"Optional": Optional, "Path": PathDouble, "Any": Any})
+    _PMSTATE = stub_module("pm.plugins_state")
 except SystemExit:
     raise
 except BaseException as e:
@@ -799,6 +830,10 @@ def drive(rec):
 
         for _ns in (NS_MEM, NS_SESS, NS_WS, NS_MODELS, NS_DASH):
             _ns["_log"] = LoggerDouble(ctx)
+        # The owners object and the loader's spelling table are the two things a dashboard scan ASKS about the
+        # installed plugins; both cross the seam so the fixture can answer without a filesystem.
+        NS_DASH["_PluginNameOwners"] = _PluginNameOwnersDouble
+        _PMSTATE.plugin_spellings = ctx.recorder("plugin_spellings")
         NS_SESS["time"] = TimeDouble(ctx)
         NS_WS["time"] = TimeDouble(ctx)
         NS_AN["time"] = TimeDouble(ctx)

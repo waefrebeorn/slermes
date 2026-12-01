@@ -645,12 +645,11 @@ static int ws1_in_strset(const char *s, const char *const *set, size_t n)
     return 0;
 }
 
-/* hermes_cli/web_server_gateway.py:_PORT_BINDING_PLATFORM_PORTS */
+/* hermes_cli/web_server_gateway.py:71-76:_PORT_BINDING_PLATFORM_PORTS */
 typedef struct { const char *name, *port_key; int default_port; } ws1_port_binding;
 static const ws1_port_binding WS1_PORT_BINDINGS[] = {
     {"webhook", "port", 8644}, {"api_server", "port", 8642},
-    {"msgraph_webhook", "port", 8646}, {"feishu", "webhook_port", 8765},
-    {"wecom_callback", "port", 8645}, {"bluebubbles", "webhook_port", 8645},
+    {"msgraph_webhook", "port", 8646}, {"bluebubbles", "webhook_port", 8645},
     {"sms", "webhook_port", 8080}, {"whatsapp_cloud", "webhook_port", 8090},
     {"line", "port", 8646}, {"teams", "port", 3978}
 };
@@ -3555,6 +3554,95 @@ static json_t *ws1_dashboard_plugin_entry(const json_t *data, const json_t *name
     return entry;
 }
 
+/* ---- dashboard discovery helpers (web_server_dashboard.py:700-732) ---- */
+
+static int ws1_cmp_str(const void *a, const void *b)
+{
+    const char *x = *(const char *const *)a;
+    const char *y = *(const char *const *)b;
+    return strcmp(x ? x : "", y ? y : "");
+}
+
+static int ws1_cmp_json_str(const void *a, const void *b)
+{
+    const json_t *x = *(const json_t *const *)a;
+    const json_t *y = *(const json_t *const *)b;
+    const char *sx = (x && x->type == JSON_STRING && x->str_val) ? x->str_val : "";
+    const char *sy = (y && y->type == JSON_STRING && y->str_val) ? y->str_val : "";
+    return strcmp(sx, sy);
+}
+
+static void ws1_sort_str_array(json_t *arr)
+{
+    if (!arr || arr->type != JSON_ARRAY || arr->c.count < 2) return;
+    qsort(arr->c.items, arr->c.count, sizeof(json_t *), ws1_cmp_json_str);
+}
+
+/* _dashboard_name(plugin_dir): the name its dashboard manifest gives it, None without a readable one.
+ * The reference swallows OSError/ValueError/AttributeError here (web_server_dashboard.py:700-707). */
+static json_t *ws1_dash_name_of(const char *dir, json_t **err)
+{
+    *err = NULL;
+    char *dash = ws1_path_join(dir, "dashboard");
+    char *manifest = ws1_path_join(dash, "manifest.json");
+    free(dash);
+    json_t *rd = ws1_call("read_text", ws1_args2(json_string(manifest), json_string("utf-8-sig")));
+    if (ws1_is_raise(rd)) {
+        const char *kind = json_get_str(rd, "__raise__", "");
+        int swallow = strcmp(kind, "OSError") == 0 || strcmp(kind, "ValueError") == 0 ||
+                      strcmp(kind, "AttributeError") == 0 ||
+                      strcmp(kind, "UnicodeDecodeError") == 0;
+        if (swallow) json_free(rd); else *err = rd;
+        free(manifest);
+        return json_null();
+    }
+    char *ts = ws1_pystr(rd);
+    json_free(rd);
+    if (!ts) { free(manifest); return json_null(); }
+    const char *body = ts;
+    if (strncmp(ts, "\xEF\xBB\xBF", 3) == 0) body = ts + 3;
+    json_t *data = ws1_call("json_loads", ws1_args1(json_string(body)));
+    free(ts);
+    free(manifest);
+    if (ws1_is_raise(data)) {
+        const char *kind = json_get_str(data, "__raise__", "");
+        if (strcmp(kind, "ValueError") == 0) { json_free(data); return json_null(); }
+        *err = data;
+        return json_null();
+    }
+    if (!ws1_is_dict(data)) { json_free(data); return json_null(); }  /* .get on it -> AttributeError */
+    json_t *nm = ws1_get0(data, "name");
+    json_t *out = nm ? json_copy(nm) : json_string(ws1_path_name((char *)dir));
+    json_free(data);
+    return out;
+}
+
+/* _dashboard_stamp(plugin_dir): (mtime_ns, size) of the three files an entry was read from, None where
+ * a file is missing (web_server_dashboard.py:710-718). */
+static json_t *ws1_dash_stamp(const char *dir, json_t **err)
+{
+    static const char *parts[3] = {"dashboard/manifest.json", "plugin.yaml", "plugin.yml"};
+    json_t *arr = json_array();
+    *err = NULL;
+    for (size_t i = 0; i < 3; i++) {
+        char *p = ws1_path_join(dir, parts[i]);
+        json_t *st = ws1_call("path_stat", ws1_args1(json_string(p)));
+        free(p);
+        if (ws1_is_raise(st)) {
+            if (strcmp(json_get_str(st, "__raise__", ""), "OSError") == 0) {
+                json_free(st);
+                json_append(arr, json_null());
+                continue;
+            }
+            *err = st;
+            json_free(arr);
+            return NULL;
+        }
+        json_append(arr, st);
+    }
+    return arr;
+}
+
 /* PoP: ws_u_discover_dashboard_plugins @ hermes_cli/web_server_dashboard.py:_discover_dashboard_plugins */
 json_t *ws_u_discover_dashboard_plugins(json_t *req)
 {
@@ -3718,9 +3806,141 @@ json_t *ws_u_discover_dashboard_plugins(json_t *req)
                     json_free(data);
                     goto inner_done;
                 }
+                /* spellings = frozenset(plugin_spellings(child, child.name)) -- a PY set, so the port keeps
+                 * them sorted: iteration order is not part of the reference's contract. */
+                json_t *sp = ws1_call("plugin_spellings",
+                                      ws1_args2(json_string(child), json_string(names[ci])));
+                if (ws1_is_raise(sp)) {
+                    if (name_owned) json_free(name);
+                    json_free(data);
+                    cerr = sp;
+                    goto inner_exc;
+                }
+                size_t spn = ws1_is_list(sp) ? sp->c.count : 0;
+                char **spv = malloc((spn ? spn : 1) * sizeof(char *));
+                for (size_t i = 0; i < spn; i++) {
+                    spv[i] = ws1_pystr(sp->c.items[i]);
+                    if (!spv[i]) spv[i] = strdup("");
+                }
+                json_free(sp);
+                qsort(spv, spn, sizeof(char *), ws1_cmp_str);
+                char *nm_s = name->type == JSON_STRING ? ws1_pystr(name) : NULL;
+
+                /* owned = _own_spellings(child, source, spellings, owners): a name another installed
+                 * plugin also answers to must not grant this one consent. */
+                json_t *owned = json_array();
+                int owned_err = 0;
+                for (size_t i = 0; i < spn && !owned_err; i++) {
+                    if (strcmp(spv[i], names[ci]) == 0) {
+                        json_append(owned, json_string(spv[i]));
+                        continue;
+                    }
+                    json_t *oth = ws1_call("plugin_name_others",
+                                           ws1_args3(json_string(spv[i]), json_string(child),
+                                                     json_copy(source)));
+                    if (ws1_is_raise(oth)) { owned_err = 1; cerr = oth; break; }
+                    if (!ws1_is_list(oth) || oth->c.count == 0)
+                        json_append(owned, json_string(spv[i]));
+                    json_free(oth);
+                }
+
+                /* _dashboard_name_taken(name, child, source, spellings, owned, owners) */
+                int taken = 0;
+                if (!owned_err && nm_s) {
+                    int in_owned = 0;
+                    for (size_t i = 0; i < owned->c.count; i++)
+                        if (ws1_eq(name, owned->c.items[i])) { in_owned = 1; break; }
+                    int in_spellings = 0;
+                    for (size_t i = 0; i < spn; i++)
+                        if (strcmp(spv[i], nm_s) == 0) { in_spellings = 1; break; }
+                    if (!in_owned) {
+                        json_t *oth = ws1_call("plugin_name_others",
+                                               ws1_args3(json_copy(name), json_string(child),
+                                                         json_copy(source)));
+                        if (ws1_is_raise(oth)) { owned_err = 1; cerr = oth; }
+                        else {
+                            json_t *kept = json_array();
+                            for (size_t i = 0; i < oth->c.count; i++) {
+                                json_t *cand = oth->c.items[i];
+                                if (in_spellings) {
+                                    /* a copy in another user root (same directory) is ranked by scan
+                                     * order, as before: only a dashboard of that name counts */
+                                    char *ds = ws1_pystr(cand);
+                                    char *dname = ds ? ws1_path_name(ds) : NULL;
+                                    int same_leaf = dname && strcmp(dname, names[ci]) == 0;
+                                    json_t *derr = NULL;
+                                    json_t *dn = ds ? ws1_dash_name_of(ds, &derr) : json_null();
+                                    int names_match = !derr && ws1_eq(dn, name);
+                                    json_free(dn);
+                                    free(dname);
+                                    free(ds);
+                                    if (derr) { json_free(derr); json_free(kept); json_free(oth);
+                                                kept = NULL; owned_err = 1; cerr = NULL; break; }
+                                    if (!names_match || same_leaf) continue;
+                                }
+                                json_append(kept, json_copy(cand));
+                            }
+                            if (kept) {
+                                if (kept->c.count > 0) {
+                                    taken = 1;
+                                    char *d0 = ws1_pystr(kept->c.items[0]);
+                                    ws1_sb b; ws1_sb_init(&b);
+                                    ws1_sb_printf(&b,
+                                        "Dashboard plugin at %s is not registered: its dashboard name '%s' "
+                                        "is the name of the plugin installed at %s; change name in "
+                                        "%s/dashboard/manifest.json to this plugin's own name (until then "
+                                        "its dashboard tab, files and backend are not shown)",
+                                        child, nm_s, d0 ? d0 : "", child);
+                                    free(d0);
+                                    char *m = ws1_sb_take(&b);
+                                    json_t *w = ws1_call("log_warning", ws1_args1(json_string(m)));
+                                    free(m);
+                                    if (ws1_is_raise(w)) { owned_err = 1; cerr = w; }
+                                    json_free(w);
+                                }
+                                json_free(kept);
+                            }
+                            json_free(oth);
+                        }
+                    }
+                }
+                if (owned_err || taken) {
+                    for (size_t i = 0; i < spn; i++) free(spv[i]);
+                    free(spv);
+                    free(nm_s);
+                    json_free(owned);
+                    if (name_owned) json_free(name);
+                    json_free(data);
+                    if (cerr) goto inner_exc;
+                    goto inner_done;
+                }
                 json_append(seen, json_copy(name));
                 json_t *eerr = NULL;
                 entry = ws1_dashboard_plugin_entry(data, name, dash_dir, source, &eerr);
+                if (!eerr && entry) {
+                    json_t *sp_out = json_array();
+                    for (size_t i = 0; i < spn; i++) json_append(sp_out, json_string(spv[i]));
+                    json_set(entry, "_spellings", sp_out);
+                    /* enabled_by = owned if name in spellings else owned | {name} */
+                    ws1_sort_str_array(owned);
+                    json_t *en = json_copy(owned);
+                    /* enabled_by = owned if name in spellings else owned | {name}: a dashboard name the loader
+                     * spells the plugin by is already covered; any other name enables it on its own. */
+                    int have = 0;
+                    for (size_t i = 0; i < spn; i++)
+                        if (nm_s && strcmp(spv[i], nm_s) == 0) { have = 1; break; }
+                    if (!have && nm_s) json_append(en, json_string(nm_s));
+                    ws1_sort_str_array(en);
+                    json_set(entry, "_owned", en);
+                    json_t *serr = NULL;
+                    json_t *stamp = ws1_dash_stamp(child, &serr);
+                    json_set(entry, "_stamp", serr ? json_null() : stamp);
+                    json_free(serr);
+                }
+                for (size_t i = 0; i < spn; i++) free(spv[i]);
+                free(spv);
+                free(nm_s);
+                json_free(owned);
                 if (name_owned) json_free(name);
                 json_free(data);
                 if (eerr) { cerr = eerr; goto inner_exc; }

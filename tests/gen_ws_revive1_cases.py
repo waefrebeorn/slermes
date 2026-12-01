@@ -642,6 +642,9 @@ case(F, {"provider": "foo", "io": {
 # ---------------------------------------------------------------- 16. dashboard plugins
 F = "ws_u_discover_dashboard_plugins"
 MAN1 = {"name": "alpha", "label": "Alpha"}
+# Every dashboard entry now asks the loader two questions (plugin_spellings) and the owners table one
+# (plugin_name_others), and stamps three sibling files (path_stat); the scripts below answer them in the order
+# _discover_dashboard_plugins asks: after the manifest parse, before the entry build.
 case(F, {"io": {
     "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
     "path_is_dir": [True, True],
@@ -649,7 +652,9 @@ case(F, {"io": {
     "path_exists": [True],
     "read_text": [json.dumps(MAN1)],
     "json_loads": [MAN1],
-    "safe_plugin_api_relpath": [NULL]}})
+    "plugin_spellings": [["alpha"]],
+    "safe_plugin_api_relpath": [NULL],
+    "path_stat": [[1700, 42], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
 case(F, {"io": {
     "dashboard_plugin_search_dirs": script([["/a", "user"], ["/b", "bundled"]]),
     "path_is_dir": [True, True, True, True],
@@ -657,7 +662,10 @@ case(F, {"io": {
     "path_exists": [True, True],
     "read_text": ['{"name":"same"}', '{"name":"same"}'],
     "json_loads": [{"name": "same"}, {"name": "same"}],
-    "safe_plugin_api_relpath": [NULL, NULL]}})
+    "plugin_spellings": [["p"]],
+    "plugin_name_others": [[]],
+    "safe_plugin_api_relpath": [NULL],
+    "path_stat": [[1700, 42], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
 case(F, {"io": {
     "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
     "path_is_dir": [False]}})
@@ -681,8 +689,10 @@ case(F, {"io": {
     "path_exists": [True],
     "read_text": [json.dumps({"name": "alpha", "api": "../evil.py"})],
     "json_loads": [{"name": "alpha", "api": "../evil.py"}],
+    "plugin_spellings": [["alpha"]],
     "safe_plugin_api_relpath": [NULL],
-    "log_warning": NULL}})
+    "log_warning": NULL,
+    "path_stat": [[1700, 42], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
 case(F, {"search_dirs": [["/x", "project"]], "io": {
     "path_is_dir": [True, True],
     "scandir": script(["/x/p"]),
@@ -699,7 +709,9 @@ case(F, {"search_dirs": [["/x", "project"]], "io": {
         "slots": ["s1", "", 5], "entry": "main.js", "css": "style.css",
         "version": "1.2.3", "icon": "Star", "description": "d",
         "api": "api.py"}],
-    "safe_plugin_api_relpath": ["api.py"]}})
+    "plugin_spellings": [["p"]],
+    "safe_plugin_api_relpath": ["api.py"],
+    "path_stat": [[9, 3], [9, 4], raise_("OSError", "ENOENT")]}})
 case(F, {"io": {
     "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
     "path_is_dir": [True, True],
@@ -707,7 +719,57 @@ case(F, {"io": {
     "path_exists": [True],
     "read_text": [json.dumps({"api": "api.py"})],
     "json_loads": [{"api": "api.py"}],
-    "safe_plugin_api_relpath": ["api.py"]}})
+    "plugin_spellings": [["alpha"]],
+    "safe_plugin_api_relpath": ["api.py"],
+    "path_stat": [[11, 7], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
+# A project plugin may be refused a name: /plugins/beta declares the dashboard name 'alpha', which the plugin at
+# /plugins/alpha answers to, and it declares that name in its own plugin.yaml -- so the guard refuses it.
+case(F, {"io": {
+    "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
+    "path_is_dir": [True, True],
+    "scandir": script(["/plugins/beta"]),
+    "path_exists": [True],
+    "read_text": ['{"name":"alpha"}', '{"name":"alpha"}'],
+    "json_loads": [{"name": "alpha"}, {"name": "alpha"}],
+    "plugin_spellings": [["alpha", "beta"]],
+    "plugin_name_others": [["/plugins/alpha"], ["/plugins/alpha"]],
+    "log_warning": NULL}})
+# The same plugin.yaml name in two directories whose leaf names match is the SAME plugin: the guard drops the other
+# directory, so this one is registered (and enabled by both spellings -- 'shared' is its own here).
+case(F, {"io": {
+    "dashboard_plugin_search_dirs": script([["/b", "bundled"]]),
+    "path_is_dir": [True, True],
+    "scandir": script(["/b/p"]),
+    "path_exists": [True],
+    "read_text": ['{"name":"shared"}', '{"name":"shared"}'],
+    "json_loads": [{"name": "shared"}, {"name": "shared"}],
+    "plugin_spellings": [["p", "shared"]],
+    "plugin_name_others": [["/a/p"], ["/a/p"]],
+    "safe_plugin_api_relpath": [NULL],
+    "path_stat": [[5, 6], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
+# _dashboard_stamp swallows OSError per file: the missing manifest is a null stamp, not a failed case.
+case(F, {"io": {
+    "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
+    "path_is_dir": [True, True],
+    "scandir": script(["/plugins/alpha"]),
+    "path_exists": [True],
+    "read_text": [json.dumps(MAN1)],
+    "json_loads": [MAN1],
+    "plugin_spellings": [["alpha"]],
+    "safe_plugin_api_relpath": [NULL],
+    "path_stat": [raise_("OSError", "ENOENT"), [7, 8], raise_("OSError", "ENOENT")]}})
+# enabled_by = owned | {name} when the dashboard name is not one the loader spells it by.
+case(F, {"io": {
+    "dashboard_plugin_search_dirs": script([["/plugins", "user"]]),
+    "path_is_dir": [True, True],
+    "scandir": script(["/plugins/gamma"]),
+    "path_exists": [True],
+    "read_text": ['{"name":"gamma-x"}'],
+    "json_loads": [{"name": "gamma-x"}],
+    "plugin_spellings": [["gamma"]],
+    "plugin_name_others": [[]],
+    "safe_plugin_api_relpath": [NULL],
+    "path_stat": [[21, 3], raise_("OSError", "ENOENT"), raise_("OSError", "ENOENT")]}})
 
 # ---------------------------------------------------------------- 17. catalog env meta
 F = "ws_u_catalog_provider_env_metadata"
