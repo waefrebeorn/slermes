@@ -1,0 +1,18 @@
+sig=148823:134405598077837738
+oracle=1863:134405595721322533
+fixture=1045:134405603049992341
+sandbox=0
+volatile=0
+rc=0
+graded=red
+--stdout--
+{"func":"read_json","out":{"a":1,"b":[true,null]},"path":"gj_obj.json","create":true,"bom":false,"content":"{\"a\":1,\"b\":[true,null]}"}
+{"func":"read_json","out":[1,2,3],"path":"gj_arr.json","create":true,"bom":false,"content":"[1,2,3]"}
+{"func":"read_json","out":"hello","path":"gj_str.json","create":true,"bom":false,"content":"\"hello\""}
+{"func":"read_json","out":42,"path":"gj_num.json","create":true,"bom":false,"content":"42"}
+{"func":"read_json","out":true,"path":"gj_true.json","create":true,"bom":false,"content":"true"}
+{"func":"read_json","out":null,"path":"gj_null.json","create":true,"bom":false,"content":"null"}
+{"func":"read_json","out":null,"path":"gj_bad.json","create":true,"bom":false,"content":"{not json"}
+{"func":"read_json","out":null,"path":"gj_empty.json","create":true,"bom":false,"content":""}
+{"func":"read_json","out":{"bom":true},"path":"gj_bom.json","create":true,"bom":true,"content":"{\"bom\":true}"}
+{"func":"read_json","out":null,"path":"gj_missing.json","create":false,"bom":false,"content":""}

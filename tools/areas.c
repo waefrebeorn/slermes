@@ -11,6 +11,10 @@
  *   GREEN     graded=green         RED   graded=red        NOPY  graded=nopy
  *   UNGRADED  expected present, no grading
  *   HARNESS   harness, no expected yet
+ *   QUARANTINED  the reference was removed upstream: the oracle is in tests/oracle_quarantine/
+ *              because nothing it measures can be re-derived. Not red, not port debt -- a
+ *              withdrawn claim. Counted apart from RED so "measured and diverging" and "not
+ *              measurable at all" never share a number.
  *   NOORACLE  harness, no oracle script
  *   ORPHAN    fixture, no harness
  *   ORACLE_ONLY  script only
@@ -36,15 +40,16 @@
 #define MAXA 4096
 #define NAMELEN 256
 #define PATHLEN 2048
-#define NLABELS 9
+#define NLABELS 10
 
 static const char *LABELS[NLABELS] = {"STALE", "GREEN", "RED", "NOPY", "UNGRADED",
-                                      "HARNESS", "NOORACLE", "ORPHAN", "ORACLE_ONLY"};
+                                      "HARNESS", "NOORACLE", "ORPHAN", "ORACLE_ONLY",
+                                      "QUARANTINED"};
 
 typedef struct {
     char name[NAMELEN];
     char graded[64];
-    int has_fixture, has_harness, has_oracle, has_expected;
+    int has_fixture, has_harness, has_oracle, has_expected, quarantined;
     long cases, rows;
     long long fixture_mtime, expected_mtime;
     const char *badge;
@@ -121,6 +126,10 @@ static void read_expected_header(const char *p, area_t *a) {
 }
 
 static const char *badge_for(const area_t *a) {
+    /* First: a quarantined area may still carry an .expected from before its reference was
+     * removed, and grading that stale file would report GREEN or RED for a gate nobody can
+     * re-derive. The quarantine wins over every other badge. */
+    if (a->quarantined) return "QUARANTINED";
     if (a->has_expected) {
         if (a->expected_mtime && a->fixture_mtime > a->expected_mtime) return "STALE";
         if (!strcmp(a->graded, "green")) return "GREEN";
@@ -162,6 +171,28 @@ static void scan(const char *root) {
                 area_t *a = slot(name);
                 if (a) a->has_oracle = 1;
             }
+        }
+        closedir(d);
+    }
+
+    /* Quarantined oracles: the reference was removed upstream. Both the oracle and its fixture
+     * live under tests/oracle_quarantine/, so finding the script is enough to mark the area. */
+    snprintf(dir, sizeof dir, "%s/tests/oracle_quarantine", root);
+    if ((d = opendir(dir))) {
+        while ((e = readdir(d))) {
+            if (!strip_name(e->d_name, "oracle_", ".py", name, sizeof name)) continue;
+            area_t *a = slot(name);
+            if (a) a->quarantined = 1;
+        }
+        closedir(d);
+    }
+
+    snprintf(dir, sizeof dir, "%s/tests/oracle_quarantine/fixtures", root);
+    if ((d = opendir(dir))) {
+        while ((e = readdir(d))) {
+            if (!strip_name(e->d_name, "", ".jsonl", name, sizeof name)) continue;
+            area_t *a = slot(name);
+            if (a) a->quarantined = 1;
         }
         closedir(d);
     }

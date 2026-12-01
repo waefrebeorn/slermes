@@ -69,6 +69,9 @@ RENAMES = {
     # tools/wake_word_engines.py -> speech/wake_word/engines.py  (moved into a package AND renamed inside it,
     # so neither the old path nor the old basename resolves).
     "tools/wake_word_engines.py": "speech/wake_word/engines.py",
+    # tools/xai_http.py -> plugins/image_gen/xai/storage.py (_coerce_expires_after kept its body, lost its
+    # module when the xai image generator moved out of tools/ into its own plugin package).
+    "tools/xai_http.py": "plugins/image_gen/xai/storage.py",
     # agent/tool_progress_relay.py was an intermediate home; the table in hermes_agent/compat/moves.py
     # carries tools/tool_progress_relay.py -> tools/context.py.
     "agent/tool_progress_relay.py": "tools/context.py",
