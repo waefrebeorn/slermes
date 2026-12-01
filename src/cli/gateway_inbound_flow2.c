@@ -2,10 +2,10 @@
  * gateway_inbound_flow2.c — UNCLAIMED command-dispatch / admission FLOW
  * remainder of gateway/run_inbound.py (hermes-agent), second wave after
  * gateway_inbound_flow.c / run_inbound_flow.c claimed the ingress, busy-path
- * and authority cores. 21 methods of GatewayInboundMixin:
+ * and authority cores. 20 methods of GatewayInboundMixin:
  *
  *   _hm_resolve_command, _hm_confirm_destructive, _hm_cmd_new, _hm_cmd_start,
- *   _hm_cmd_egress, _hm_rewrite_turn_to_prompt, _hm_cmd_learn, _hm_cmd_plan,
+ *   _hm_rewrite_turn_to_prompt, _hm_cmd_learn, _hm_cmd_plan,
  *   _hm_cmd_init, _hm_cmd_blueprint, _hm_cmd_undo, _hm_cmd_queue,
  *   _hm_cmd_steer, _hm_dispatch_canonical_command, _hm_skill_slash_rewrite,
  *   _hm_pending_reply_intercepts, _hm_dispatch_idle_commands,
@@ -80,9 +80,10 @@
 #define GI2_SENTINEL "__agent_pending_sentinel__"
 /* run_inbound._HM_CANONICAL_COMMANDS (frozenset; "moa" lives in the MoA
  * mixin, which is a stub base here -> AttributeError, transcribed below). */
-/* run_inbound.py:1070-1072 _HM_CANONICAL_COMMANDS -- and "egress" is NOT a member (the port listed it, so an
-   /egress that resolves to no plain handler dispatched into a _hm_cmd_egress the reference does not have and answered
-   handled=True with a status line instead of falling through to the agent). */
+/* run_inbound.py:1070-1072 _HM_CANONICAL_COMMANDS -- and "egress" is NOT a member: f2b19fd37c retired the
+   folded command names, deleted `_hm_cmd_egress` and took "egress" out of the frozenset. A /egress now resolves
+   to no plain handler, canonical dispatch answers (False, None) and _hm_resolve_command answers it a line
+   earlier with retired_command_notice() -- it never reaches this table. */
 static const char *GI2_CANONICAL[] = {
     "new", "start", "learn", "plan", "init", "blueprint",
     "undo", "queue", "steer", "moa",
@@ -705,44 +706,62 @@ static json_t *gi2_hm_resolve_command(gi2_ctx_t *c, json_t *args) {
         if (gi2_is_raise(retired)) { json_free(command); json_free(cmd_def); json_free(canonical); return retired; }
     }
 
-    /* alias quick-command expansion (built-ins keep precedence) */
+    /* run_inbound.py:919 -- `qcmd = self._hm_quick_command(command)[1]`. That sibling lives in
+       gateway/run_inbound_hooks.py and is SEAMED whole: it answers (registered name, entry), and the
+       exact-spelling lookup inside it (registered_command_key) is not re-implemented here. The port
+       read the inner `_hm_quick_commands()` dict and did its own lookup, so an unregistered spelling
+       picked up a sibling entry the reference never returns. */
     if (gi2_truthy(command) && gi2_is_null(cmd_def) && !gi2_truthy(retired)) {
-        json_t *q = gi2_call(c, "self._hm_quick_commands", json_object());
+        json_t *q = gi2_call(c, "self._hm_quick_command", gi2_arg1("command", command));
         if (gi2_is_raise(q)) { json_free(command); json_free(cmd_def); json_free(canonical); return q; }
         json_t *qcmd = NULL;
-        if (q && q->type == JSON_OBJECT)
-            qcmd = json_obj_get(q, gi2_str(command) ? gi2_str(command) : "");
-        else if (!gi2_is_null(q)) {
-            json_t *e = gi2_attr_err(q, "get");
+        if (q && q->type == JSON_ARRAY) {
+            if (json_len(q) < 2) {
+                json_t *e = gi2_err("IndexError", "list index out of range");
+                json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
+                return e;
+            }
+            qcmd = json_get(q, 1);
+        } else {
+            char buf[128];
+            snprintf(buf, sizeof buf, "'%s' object is not subscriptable", gi2_py_type(q));
+            json_t *e = gi2_err("TypeError", buf);
             json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
             return e;
         }
-        if (qcmd && gi2_str_eq(json_obj_get(qcmd, "type"), "alias")) {
-            json_t *nc = gi2_call(c, "self._hm_expand_alias_quick_command",
-                                  gi2_arg2("event", ev, "qcmd", qcmd));
-            if (gi2_is_raise(nc)) {
+        if (qcmd && !gi2_is_null(qcmd)) {
+            if (qcmd->type != JSON_OBJECT) {
+                json_t *e = gi2_attr_err(qcmd, "get");
                 json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
-                return nc;
+                return e;
             }
-            if (!gi2_is_null(nc)) {
-                json_free(command);
-                command = nc;
-                json_free(cmd_def);
-                json_free(canonical);
-                canonical = gi2_canon(c, command, &cmd_def, &cerr);
-                if (cerr) { json_free(q); json_free(command); json_free(cmd_def); return cerr; }
-                /* `retired = None if _cmd_def else retired_command_notice(command)` -- a retired alias TARGET */
-                json_free(retired);
-                retired = json_null();
-                if (gi2_is_null(cmd_def)) {
-                    retired = gi2_call(c, "retired_command_notice", gi2_arg1("command", command));
-                    if (gi2_is_raise(retired)) {
-                        json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
-                        return retired;
-                    }
+            if (gi2_str_eq(json_obj_get(qcmd, "type"), "alias")) {
+                json_t *nc = gi2_call(c, "self._hm_expand_alias_quick_command",
+                                      gi2_arg2("event", ev, "qcmd", qcmd));
+                if (gi2_is_raise(nc)) {
+                    json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
+                    return nc;
                 }
-            } else {
-                json_free(nc);
+                if (!gi2_is_null(nc)) {
+                    json_free(command);
+                    command = nc;
+                    json_free(cmd_def);
+                    json_free(canonical);
+                    canonical = gi2_canon(c, command, &cmd_def, &cerr);
+                    if (cerr) { json_free(q); json_free(command); json_free(cmd_def); return cerr; }
+                    /* `retired = None if _cmd_def else retired_command_notice(command)` -- a retired alias TARGET */
+                    json_free(retired);
+                    retired = json_null();
+                    if (gi2_is_null(cmd_def)) {
+                        retired = gi2_call(c, "retired_command_notice", gi2_arg1("command", command));
+                        if (gi2_is_raise(retired)) {
+                            json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
+                            return retired;
+                        }
+                    }
+                } else {
+                    json_free(nc);
+                }
             }
         }
         json_free(q);
@@ -892,15 +911,8 @@ static json_t *gi2_hm_cmd_start(gi2_ctx_t *c, json_t *args) {
     return gi2_pair(json_bool(true), json_string(""));
 }
 
-/* PoP: gi2_hm_cmd_egress @ gateway/run_inbound.py:_hm_cmd_egress */
-static json_t *gi2_hm_cmd_egress(gi2_ctx_t *c, json_t *args) {
-    (void)args;
-    json_t *r = gi2_call(c, "format_status_text", json_object());
-    GI2_CHK(r);
-    json_t *ret = gi2_pair(json_bool(true), r);
-    json_free(r);
-    return ret;
-}
+/* NO _hm_cmd_egress: f2b19fd37c folded /egress into /status and deleted the handler; the
+ * retired name is answered by retired_command_notice() in _hm_resolve_command instead. */
 
 /* PoP: gi2_hm_rewrite_turn_to_prompt @ gateway/run_inbound.py:_hm_rewrite_turn_to_prompt */
 static json_t *gi2_hm_rewrite_turn_to_prompt(gi2_ctx_t *c, json_t *args) {
@@ -1255,7 +1267,6 @@ static json_t *gi2_hm_dispatch_canonical_command(gi2_ctx_t *c, json_t *args) {
             }
             if (strcmp(canonical, "new") == 0) return gi2_hm_cmd_new(c, args);
             if (strcmp(canonical, "start") == 0) return gi2_hm_cmd_start(c, args);
-            if (strcmp(canonical, "egress") == 0) return gi2_hm_cmd_egress(c, args);
             if (strcmp(canonical, "learn") == 0) return gi2_hm_cmd_learn(c, args);
             if (strcmp(canonical, "plan") == 0) return gi2_hm_cmd_plan(c, args);
             if (strcmp(canonical, "init") == 0) return gi2_hm_cmd_init(c, args);

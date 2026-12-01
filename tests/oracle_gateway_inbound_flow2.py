@@ -82,6 +82,16 @@ _FLAGS = _fut.annotations.compiler_flag
 SENTINEL_TOKEN = "__agent_pending_sentinel__"
 SENTINEL = object()   # _AGENT_PENDING_SENTINEL identity marker
 
+# gateway/run_inbound.py:28 imports `evict_reaped_agent_off_loop` from gateway.run_inbound_reaped and
+# calls it at :1390 as a MODULE-LEVEL coroutine -- not a method, so it is not one of the extracted
+# defs and the exec'd namespace has no binding for it (the case died with NameError). The port seams
+# the same call under "self._hm_evict_reaped_agent"; this records into the active case's Ctx.
+_ACTIVE_CTX = None
+
+
+async def _evict_reaped_agent_off_loop(runner, session_key):
+    return _ACTIVE_CTX.call("self._hm_evict_reaped_agent", {"key": session_key})
+
 
 def seg(src, node):
     start = node.lineno
@@ -186,6 +196,7 @@ def extract_ri():
                "MessageType": SUP["MessageType"]})
     ns["logger"] = _SilentLogger()
     ns["t"] = lambda key, **k: key
+    ns["evict_reaped_agent_off_loop"] = _evict_reaped_agent_off_loop
     ns["reply_pointer"] = lambda *a, **k: ""
     ns["EphemeralReply"] = type("EphemeralReply", (), {})
     ns["MessageEvent"] = type("MessageEvent", (), {})
@@ -643,7 +654,8 @@ def setup(args, state, ctx):
     self._release_turn_lease = rec(ctx, "self._release_turn_lease",
                                    args_fn=lambda key, run_generation=None: {
                                        "key": key, "run_generation": run_generation})
-    self._hm_quick_commands = rec(ctx, "self._hm_quick_commands", args_fn=lambda: {})
+    self._hm_quick_command = rec(ctx, "self._hm_quick_command",
+                                 args_fn=lambda command: {"command": command})
     self._hm_expand_alias_quick_command = rec(ctx, "self._hm_expand_alias_quick_command",
                                               args_fn=lambda event, qcmd: {
                                                   "event": norm_event(event), "qcmd": qcmd})
@@ -740,8 +752,6 @@ def setup(args, state, ctx):
         "gateway.run_plugin_injection": {
             "person_input_joined_turn": rec(ctx, "person_input_joined_turn",
                                             args_fn=lambda runner, key: {"key": key})},
-        "hermes_cli.proxy_cli": {
-            "format_status_text": rec(ctx, "format_status_text", args_fn=lambda: {})},
         "agent.learn_prompt": {
             "build_learn_prompt": rec(ctx, "build_learn_prompt",
                                       args_fn=lambda req: {"req": req})},
@@ -830,9 +840,11 @@ def invoke(func, args, self, ctx, ev):
 
 # ── per-case drive ──
 def drive(func, inp):
+    global _ACTIVE_CTX
     args = inp.get("args") or {}
     state = canon(inp.get("state") or {})
     ctx = Ctx(inp.get("io"))
+    _ACTIVE_CTX = ctx
     self, ev = setup(args, state, ctx)
     try:
         ret = invoke(func, args, self, ctx, ev)
@@ -848,11 +860,11 @@ SEAM_NAMES = [
     "event.get_command", "event.get_command_args",
     "resolve_command", "is_gateway_known_command", "is_interrupt_then_dispatch",
     "retired_command_notice",
-    "self._hm_quick_commands", "self._hm_expand_alias_quick_command",
+    "self._hm_quick_command", "self._hm_expand_alias_quick_command",
     "self._slash_access_reply", "self._hm_command_hooks", "self._hm_drop_held_input",
     "self._maybe_confirm_destructive_slash",
     "self._is_telegram_topic_root_lobby", "self._telegram_topic_root_new_message",
-    "person_input_joined_turn", "t", "format_status_text",
+    "person_input_joined_turn", "t",
     "self._send_command_ack", "build_learn_prompt", "build_plan_prompt",
     "build_init_prompt_for_cwd", "self._session_key_for_source",
     "self._handle_blueprint_command", "self._hm_send_payload_as_turn",

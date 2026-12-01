@@ -214,35 +214,64 @@ RC_ARGS = {"event": EV, "source": SRC, "key": KEY}
 case("_hm_resolve_command", RC_ARGS, io={"event.get_command": None})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "new", "resolve_command": {"name": "new"},
-         "is_gateway_known_command": True, "self._check_slash_access": None,
+         "event.get_command_args": "",
+         "is_gateway_known_command": True, "self._slash_access_reply": None,
          "self._hm_command_hooks": [[False, None, None]],
          "is_interrupt_then_dispatch": False})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "n", "resolve_command": [None, {"name": "new"}],
-         "self._hm_quick_commands": {"n": {"type": "alias", "target": "new"}},
+         "self._hm_quick_command": rs(["n", {"type": "alias", "target": "new"}]),
          "self._hm_expand_alias_quick_command": "new",
-         "is_gateway_known_command": True, "self._check_slash_access": None,
+         "is_gateway_known_command": True, "self._slash_access_reply": None,
          "self._hm_command_hooks": [[False, None, None]],
          "is_interrupt_then_dispatch": False})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "wat", "resolve_command": None,
-         "self._hm_quick_commands": {}, "is_gateway_known_command": False})
+         "self._hm_quick_command": rs(["wat", None]), "is_gateway_known_command": False,
+         "retired_command_notice": None})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "new", "resolve_command": {"name": "new"},
-         "is_gateway_known_command": True, "self._check_slash_access": "denied"})
+         "event.get_command_args": " 3 ", "is_gateway_known_command": True,
+         "self._slash_access_reply": "denied"})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "new", "resolve_command": {"name": "new"},
-         "is_gateway_known_command": True, "self._check_slash_access": None,
+         "is_gateway_known_command": True, "self._slash_access_reply": None,
          "self._hm_command_hooks": [[True, "hooked", None]]})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "new", "resolve_command": {"name": "new"},
-         "is_gateway_known_command": True, "self._check_slash_access": None,
+         "is_gateway_known_command": True, "self._slash_access_reply": None,
          "self._hm_command_hooks": [[False, None, "stop"]],
          "is_interrupt_then_dispatch": True, "self._hm_drop_held_input": None})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": rs(raise_=rais("SystemExit", "9"))})
 case("_hm_resolve_command", RC_ARGS,
      io={"event.get_command": "new"})   # resolve_command fail-closed
+
+# ── _hm_resolve_command: retired names (f2b19fd37c) ──
+# A retired name runs nothing on any surface: hermes_cli.commands.retired_command_notice() answers it with
+# one localized line and _hm_resolve_command returns (True, notice, command, canonical) -- BEFORE the alias
+# expansion, the known-command gate, the access gate and the hooks. Those seams are deliberately left
+# UNSCRIPTED on the straight retired cases, so any call on that path is a fail-closed RuntimeError.
+RETIRED_EGRESS = "`/egress` is now `/status`."
+case("_hm_resolve_command", RC_ARGS,
+     io={"event.get_command": "egress", "resolve_command": None,
+         "self._hm_quick_command": rs(["egress", None]),
+         "retired_command_notice": RETIRED_EGRESS})
+case("_hm_resolve_command", RC_ARGS,   # alias expands into a retired target: notice on the EXPANDED name
+     io={"event.get_command": "n", "resolve_command": [None, None],
+         "self._hm_quick_command": rs(["n", {"type": "alias", "target": "egress"}]),
+         "self._hm_expand_alias_quick_command": "egress",
+         "retired_command_notice": [None, RETIRED_EGRESS]})
+case("_hm_resolve_command", RC_ARGS,   # empty notice is falsy -> not answered here; the known gate decides
+     io={"event.get_command": "egress", "resolve_command": None,
+         "self._hm_quick_command": rs(["egress", None]), "is_gateway_known_command": False,
+         "retired_command_notice": ""})
+case("_hm_resolve_command", RC_ARGS,   # the lookup is unguarded: BaseException passes straight through
+     io={"event.get_command": "egress", "resolve_command": None,
+         "retired_command_notice": rs(raise_=rais("SystemExit", "17"))})
+case("_hm_resolve_command", RC_ARGS,   # ...and an Exception travels as the return value
+     io={"event.get_command": "snap", "resolve_command": None,
+         "retired_command_notice": rs(raise_=rais("ValueError", "bad registry"))})
 
 # ── _hm_dispatch_canonical_command ──
 DC_ARGS = {"event": EV, "source": SRC, "key": KEY}
@@ -251,8 +280,7 @@ case("_hm_dispatch_canonical_command", dict(DC_ARGS, canonical="start"),
          "self._gateway_idle_command_handlers": {}})
 case("_hm_dispatch_canonical_command", dict(DC_ARGS, canonical="egress"),
      io={"self._gateway_plain_command_handlers": {},
-         "self._gateway_idle_command_handlers": {},
-         "format_status_text": "egress-ok"})
+         "self._gateway_idle_command_handlers": {}})   # retired: no handler, nothing dispatched
 case("_hm_dispatch_canonical_command", dict(DC_ARGS, canonical="unknown"),
      io={"self._gateway_plain_command_handlers": {},
          "self._gateway_idle_command_handlers": {}})
@@ -350,17 +378,17 @@ case("_hm_dispatch_idle_commands", DI_ARGS,
      io=dict(DI_BASE, **{"event.get_command": "start",
                          "resolve_command": {"name": "start"},
                          "is_gateway_known_command": True,
-                         "self._check_slash_access": None,
+                         "self._slash_access_reply": None,
                          "self._hm_command_hooks": [[False, None, None]],
                          "is_interrupt_then_dispatch": False}))
 case("_hm_dispatch_idle_commands", DI_ARGS,
      io=dict(DI_BASE, **{"event.get_command": "x", "resolve_command": None,
-                         "self._hm_quick_commands": {},
+                         "self._hm_quick_command": rs(["x", None]),
                          "is_gateway_known_command": False,
                          "self._hm_dispatch_quick_and_plugin_commands": [[True, "quick", "x"]]}))
 case("_hm_dispatch_idle_commands", DI_ARGS,
      io=dict(DI_BASE, **{"event.get_command": "sk", "resolve_command": None,
-                         "self._hm_quick_commands": {},
+                         "self._hm_quick_command": rs(["sk", None]),
                          "is_gateway_known_command": False,
                          "self._hm_dispatch_quick_and_plugin_commands": [[False, None, "sk"]],
                          "self._hm_bundle_slash_rewrite": False,
@@ -369,7 +397,7 @@ case("_hm_dispatch_idle_commands", DI_ARGS,
                          "self._hm_unknown_slash_reply": "skill-reply"}))
 case("_hm_dispatch_idle_commands", DI_ARGS,
      io=dict(DI_BASE, **{"event.get_command": "sk", "resolve_command": None,
-                         "self._hm_quick_commands": {},
+                         "self._hm_quick_command": rs(["sk", None]),
                          "is_gateway_known_command": False,
                          "self._hm_dispatch_quick_and_plugin_commands": [[False, None, "sk"]],
                          "self._hm_bundle_slash_rewrite": False,
@@ -384,11 +412,15 @@ case("_hm_dispatch_idle_commands", DI_ARGS,
      io={"self._route_stop_epoch": rs(raise_=rais("SystemExit", "13"))})
 case("_hm_dispatch_idle_commands", DI_ARGS,
      io=dict(DI_BASE, **{"event.get_command": "sk", "resolve_command": None,
-                         "self._hm_quick_commands": {},
+                         "self._hm_quick_command": rs(["sk", None]),
                          "is_gateway_known_command": False,
                          "self._hm_dispatch_quick_and_plugin_commands": [[False, None, "sk"]],
                          "self._hm_bundle_slash_rewrite": True,
                          "self._admit_command_turn": [[False, None]]}))
+case("_hm_dispatch_idle_commands", DI_ARGS,   # retired name: the notice ends the idle turn, nothing dispatches
+     io=dict(DI_BASE, **{"event.get_command": "egress", "resolve_command": None,
+                         "self._hm_quick_command": rs(["egress", None]),
+                         "retired_command_notice": RETIRED_EGRESS}))
 
 # ── _hm_rescue_orphaned_fifo ──
 RF_ARGS = {"event": ev(), "source": SRC, "is_internal": False, "key": KEY}
@@ -509,7 +541,8 @@ HM_FULL = {
     "self._persist_active_agents": None,
     "self._begin_session_run_generation": 1,
     "arm_admitted_moa": None,
-    "self._hm_post_admission_consume": [[False, None]],
+    "self._mute_drops": False,
+    "self._hm_before_turn": rs([False, None]),
     "self._handle_message_with_agent": "agent-result",
     "self._run_post_turn_hooks": None,
     "self._restore_pending_one_turn_model_override": None,
@@ -559,7 +592,7 @@ case("_handle_message", {"event": HM_EV},
                          "self._should_send_telegram_lobby_reminder": True,
                          "self._telegram_topic_root_lobby_message": "lobby-msg"}))
 case("_handle_message", {"event": HM_EV}, state=HM_STATE,
-     io=dict(HM_FULL, **{"self._hm_post_admission_consume": [[True, "plugin-consumed"]]}))
+     io=dict(HM_FULL, **{"self._hm_before_turn": rs([True, "plugin-consumed"])}))
 case("_handle_message", {"event": HM_EV}, state=HM_STATE,
      io=dict(HM_FULL, **{"self._restore_pending_one_turn_model_override":
                          rs(raise_=rais("RuntimeError"))}))

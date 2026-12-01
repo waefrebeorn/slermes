@@ -30,7 +30,6 @@ static const gi2_case_t CASES[] = {
     { "_hm_confirm_destructive", gi2_hm_confirm_destructive },
     { "_hm_cmd_new", gi2_hm_cmd_new },
     { "_hm_cmd_start", gi2_hm_cmd_start },
-    { "_hm_cmd_egress", gi2_hm_cmd_egress },
     { "_hm_rewrite_turn_to_prompt", gi2_hm_rewrite_turn_to_prompt },
     { "_hm_cmd_learn", gi2_hm_cmd_learn },
     { "_hm_cmd_plan", gi2_hm_cmd_plan },
