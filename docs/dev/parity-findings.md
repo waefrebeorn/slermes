@@ -2656,3 +2656,27 @@ oracle EMPTY stdin and requires its `ORACLE` line. An oracle that cannot start w
 says `graded=green` is reported as **FAKE_GREEN** and exits 1. The empty-stdin audit found the two real cases by
 accident; the gate finds them by default, which is the difference between a lesson and a habit.
 
+## F125 — a frozen stub attribute list silently retires an area
+`types.ModuleType` has exactly the attributes you assign. Oracles use it to fake the collaborators a reference module
+imports, and that works until upstream adds or renames one -- then `from <mod> import <new_name>` raises INSIDE the
+reference, no case runs, and the area keeps grading MATCH from an old expectation. Four areas were in that state on
+2026-12-01 (`settle_handoff_hold`, `async_owner_scope`, `_session_key_namespace`, `CONTEXT_PRESSURE_REASONS`).
+
+`tests/oracle_stubkit.py` fixes the class, not the four instances: `PermissiveModule.__getattr__` answers an unknown
+public name by (1) the explicitly-stubbed seam, then (2) the REAL attribute loaded from the quarry module of the same
+name, then (3) noop. Step 2 is what keeps constants honest -- `CONTEXT_PRESSURE_REASONS` must be the real frozenset, not
+a function that returns None -- and step 3 keeps an unimportant collaborator from being a hard error.
+
+## F126 — "the harness is not isolated" was five dead areas and one fake port defect
+Four `w22_*` oracles exited with `HARNESS-ENV not isolated: HOME=... SLERMES_HOME=None`: they asserted the runner had
+isolated the home, and the bake never does, so they printed nothing while grading green.
+
+Making them create their own temp home exposed the sharper bug: `w22_ffmpegutil_86b841` expands `$SLERMES_HOME` in
+11 of its 21 cases, and with the oracle in one temp dir and the C harness in another the same case expanded to two
+different paths. The 11 "port defects" were two processes disagreeing about home. The bake already had the answer --
+`tests/bake_all_oracles.py:_isolated_env` runs harness and oracle under one temp dir -- opted into by a `# ISOLATED_ENV`
+marker whose name I had deleted along with the guard. All five carry it explicitly now.
+
+Lesson: when an oracle refuses to run, the refusal is a measurement, not an inconvenience. Bypassing it produced a
+green area; honouring it produced a red area; honouring it at the RIGHT level produced the truth.
+
