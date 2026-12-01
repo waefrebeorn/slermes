@@ -132,9 +132,21 @@ json_t *w25_sessioning_b21dd5_answers(const json_t *req) {
         if (has_reply) {
             consumed = 1;
             consumer_reply = si_truthy(reply) ? json_copy(reply) : json_null();
-        } else if (si_truthy(json_obj_get(req, "running"))) {
-            consumed = si_truthy(json_obj_get(req, "approval"))
-                       || si_truthy(json_obj_get(req, "preempt"));
+        } else {
+            /* _route()'s order (gateway/session_ingress_live_turn.py:64-76):
+             *     if running and await _route_plaintext_approval_while_busy(...): return True
+             *     if runner._mute_drops(event): return True
+             *     return running and bool(await _hm_busy_preempt(...))
+             * A /mute'd chat is consumed whether or not a turn is running; approval-while-busy and preempt only
+             * matter when it is. Folding all three under `running` (as this port did) loses the mute branch entirely
+             * and answers False for a muted idle chat. */
+            int running = si_truthy(json_obj_get(req, "running"));
+            if (running && si_truthy(json_obj_get(req, "approval")))
+                consumed = 1;
+            else if (si_truthy(json_obj_get(req, "muted")))
+                consumed = 1;
+            else
+                consumed = running && si_truthy(json_obj_get(req, "preempt"));
         }
         if (consumed && key->type == JSON_ARRAY) si_remember(keys, key);
     }

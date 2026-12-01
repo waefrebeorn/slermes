@@ -89,6 +89,10 @@ def answers(req):
     runner = SimpleNamespace(
         _session_key_for_source=lambda source: "k",
         _is_session_running=lambda key: req.get("running", False),
+        # Upstream grew a /mute gate inside _route() (gateway/session_ingress_live_turn.py:74) after this fixture was
+        # written: `if runner._mute_drops(event): return True`. It is a runner method, so the stub must answer it or
+        # every case dies with AttributeError before the port is asked anything.
+        _mute_drops=lambda event: bool(req.get("muted", False)),
         _hm_pending_reply_intercepts=_awaiting(req.get("reply")),
         _route_plaintext_approval_while_busy=_awaiting(req.get("approval", False)),
         _hm_busy_preempt=_awaiting(req.get("preempt", False)),

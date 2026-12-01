@@ -189,11 +189,62 @@ json_t *w24_replay_2d5a10_adaptive(const json_t *model) {
 
 /* -------------------------------------------------------- is_replayable */
 
-json_t *w24_replay_2d5a10_is_replayable(const json_t *api_kwargs) {
-    const json_t *thinking, *extra, *reasoning, *model_node, *enabled_node, *effort_node;
-    char *model;
-    json_t *out;
+/* An `effort` VALUE that means "not a request". Absent is not off: inside `extra_body.reasoning` an absent effort is
+ * `reasoning.get("effort") not in _EFFORT_OFF`, which is True, so the request stands. */
+static int effort_value_is_off(const json_t *node) {
+    char *s, *b;
+    int off;
+    if (!node || node->type != JSON_STRING) return 0;
+    {
+        const char *raw = node->str_val ? node->str_val : "";
+        size_t n = strlen(raw);
+        s = (char *)malloc(n + 1);
+        if (!s) return 0;
+        memcpy(s, raw, n + 1);
+    }
+    b = s;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\v' || *b == '\f') b++;
+    {
+        size_t l = strlen(b);
+        while (l && (b[l - 1] == ' ' || b[l - 1] == '\t' || b[l - 1] == '\n' ||
+                     b[l - 1] == '\r' || b[l - 1] == '\v' || b[l - 1] == '\f')) b[--l] = '\0';
+    }
+    for (char *q = b; *q; q++) if (*q >= 'A' && *q <= 'Z') *q = (char)(*q - 'A' + 'a');
+    off = !strcmp(b, "none") || !strcmp(b, "disabled") || !strcmp(b, "off");
+    free(s);
+    return off;
+}
 
+/* `isinstance(e, str) and e.strip().lower() not in _EFFORT_OFF` -- a MISSING reasoning_effort field is not a request,
+ * which is the difference between this and the reasoning sub-object's `.get("effort") not in _EFFORT_OFF`. */
+static int effort_field_requests(const json_t *node) {
+    return node && node->type == JSON_STRING && !effort_value_is_off(node);
+}
+
+/* _requests_effort(): whether a Chat Completions request asks for reasoning, in any shape the transports emit --
+ * extra_body.reasoning, top-level reasoning_effort, or extra_body.reasoning_effort -- with effort none/disabled/off
+ * counting as no request (agent/prompt_cache_lifecycle/replay.py:53-65). */
+static int requests_effort(const json_t *api_kwargs) {
+    const json_t *extra = json_obj_get(api_kwargs, "extra_body");
+    int extra_is_obj = extra && extra->type == JSON_OBJECT;
+    const json_t *reasoning = extra_is_obj ? json_obj_get(extra, "reasoning") : NULL;
+
+    if (reasoning && reasoning->type == JSON_OBJECT) {
+        const json_t *enabled_node = json_obj_get(reasoning, "enabled");
+        int enabled = enabled_node ? truthy(enabled_node) : 1;          /* .get("enabled", True) */
+        if (enabled && !effort_value_is_off(json_obj_get(reasoning, "effort"))) return 1;
+    }
+    if (effort_field_requests(json_obj_get(api_kwargs, "reasoning_effort"))) return 1;
+    if (extra_is_obj && effort_field_requests(json_obj_get(extra, "reasoning_effort"))) return 1;
+    return 0;
+}
+
+json_t *w24_replay_2d5a10_is_replayable(const json_t *api_kwargs) {
+    const json_t *thinking, *model_node;
+    char *model;
+
+    /* `api_kwargs.get(...)` on a str/list/int raises AttributeError upstream; the oracle records that as
+     * "ERROR:attribute" and the port must report the same sentinel rather than a guess. */
     if (!api_kwargs || api_kwargs->type != JSON_OBJECT) return json_string("ERROR:attribute");
 
     thinking = json_obj_get(api_kwargs, "thinking");
@@ -203,31 +254,19 @@ json_t *w24_replay_2d5a10_is_replayable(const json_t *api_kwargs) {
             return json_bool(0);
     }
 
-    extra = json_obj_get(api_kwargs, "extra_body");
-    if (truthy(extra) && extra->type != JSON_OBJECT) return json_string("ERROR:attribute");
-    reasoning = truthy(extra) ? json_obj_get(extra, "reasoning") : NULL;
-
     model_node = json_obj_get(api_kwargs, "model");
     model = py_str(model_node);
-    if (!model) return json_null();
+    if (!model) return json_bool(1);
 
     {
         char *lower = lower_dup(model);
         int claude = lower && strstr(lower, "claude") != NULL;
+        json_t *out;
         free(lower);
-        if (claude && reasoning && reasoning->type == JSON_OBJECT) {
-            enabled_node = json_obj_get(reasoning, "enabled");
-            effort_node = json_obj_get(reasoning, "effort");
-            {
-                int enabled = enabled_node ? truthy(enabled_node) : 1;      /* .get("enabled", True) */
-                const char *effort = as_str(effort_node);
-                int effort_is_none = effort && !strcmp(effort, "none");
-                if (enabled && !effort_is_none) {
-                    out = json_bool(supports_adaptive(model));
-                    free(model);
-                    return out;
-                }
-            }
+        if (claude && requests_effort(api_kwargs)) {
+            out = json_bool(supports_adaptive(model));
+            free(model);
+            return out;
         }
     }
     free(model);

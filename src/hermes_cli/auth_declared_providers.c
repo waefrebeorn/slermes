@@ -576,7 +576,11 @@ json_t *w21_authdeclar_1a88fd_custom_catalog(const json_t *case_) {
     ad_rstrip_slash(cfg_url);
     ad_rstrip_slash(url);
 
-    if (!strcmp(cfg_url, url)) {
+    /* `_is_model_base_url()` is `bool(cfg_base_url) and cfg_base_url == base_url` (runtime_provider_custom.py:68),
+     * so an EMPTY model.base_url is not the main endpoint -- not even when the probe URL is also empty. Without the
+     * `cfg_url[0]` term two empty strings compare equal and an inline model.api_key gets handed to a probe of nowhere
+     * (w21_authdeclar_1a88fd, case "custom both urls empty counts as configured url": reference "", C "bond-empty"). */
+    if (cfg_url[0] && !strcmp(cfg_url, url)) {
         char *inline_key = ad_raw_field(model_cfg, (const char *const[]){ "api_key" }, 1);
         if (inline_key[0]) own = ad_dup(inline_key);
         free(inline_key);
