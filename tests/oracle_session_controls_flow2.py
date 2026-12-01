@@ -492,6 +492,16 @@ def setup_case(args, state, ctx):
 
     # authority verb seams
     if s.auth is not None:
+        # authority.authorize is the PERMISSION GATE the reference passes through before doing work
+        # (gateway/session_controls.py:852 submit, :875/:900 typed voice-stop, :735 read). It was bound nowhere, so the
+        # reference died with AttributeError('authorize') -- and the port had dropped the gate entirely, which is why
+        # the two sides "disagreed" in opposite directions.
+        # SYNC (rec, not arec): authorize() is a plain method on the authority, and an async recorder here left a
+        # coroutine unawaited -- the gate never ran and every case compared against a RuntimeWarning path.
+        s.auth.authorize = rec(ctx, "authority.authorize",
+                               args_fn=lambda actor, ref, permission: {
+                                   "actor": canon(actor), "ref": canon(ref), "permission": permission},
+                               build=lambda raw: None)
         s.auth.resolve = arec(ctx, "authority.resolve",
                               args_fn=lambda actor, ref: {"actor": canon(actor), "ref": canon(ref)})
         s.auth.submit = arec(ctx, "authority.submit",
@@ -601,6 +611,14 @@ def setup_case(args, state, ctx):
                                   "authority": aid_of(a), "actor": canon(actor),
                                   "session_id": sid, "events": canon(events)}),
             "resolve": make_resolve(ctx)},
+        # submit() does `from gateway.session_inbox import continue_if_inbox` right after the permission gate
+        # (gateway/session_controls.py:853). The module was not stubbed, so the reference died with
+        # ModuleNotFoundError before authority.submit and the port was never compared.
+        "gateway.session_inbox": {
+            # AWAITED by the reference (`await continue_if_inbox(self, ref)`), so it must be async; a sync recorder
+                                     # returned None and the case died with "'NoneType' object can't be awaited".
+                                     "continue_if_inbox": arec(ctx, "continue_if_inbox", args_fn=lambda *a, **k: {},
+                                                               build=lambda raw: None)},
         "gateway.session_llm_oneshot": {
             "forget": rec(ctx, "forget", args_fn=lambda conn: {})},
         "gateway.session_authorities": {"owner_scope": lambda a: NoopCM()},
@@ -679,6 +697,10 @@ def project_authorities(auth_doubles):
         d = {}
         for k, v in vars(auth).items():
             if k in AUTH_METHODS or k in ("events", "sessions"):
+                continue
+            if callable(v):
+                # A seam bound onto the double (authorize was added this way) is a METHOD, not state: projecting it put
+                # "<function rec.<locals>.f at 0x...>" into every case's state, with an address that changes per run.
                 continue
             d[k] = True if isinstance(v, _NoopLock) else canon(v)
         out[aid] = d
@@ -775,7 +797,7 @@ def drive(func, inp):
 # ── three-way seam-name cross-check (C port <-> oracle stubs <-> fixture io) ──
 SEAM_NAMES = [
     "principal_subject", "uuid4_hex", "bind_native_transport", "self.ping", "resolved_skin",
-    "authority.authorize", "authority.resolve", "snapshot_info", "check_page_params", "stored_picker_sessions",
+    "authority.authorize", "continue_if_inbox", "authority.resolve", "snapshot_info", "check_page_params", "stored_picker_sessions",
     "resolve_titled_session", "store.sessions.get", "store.sessions.resolve_by_title",
     "live_entries", "live_picker_page", "self._voice_stop_replay", "self._typed_voice_stop",
     "self._record_voice_stop", "self.submission", "authority.submit", "mutate_session",

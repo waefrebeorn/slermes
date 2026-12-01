@@ -1094,6 +1094,24 @@ static json_t *sct2_submit(sct2_ctx_t *c, const json_t *args) {
     json_set(sa, "params", sct2_copy_or_null(params));
     json_t *submission = sct2_call(c, "self.submission", sa);
     if (sct2_is_raise(submission)) return submission;
+    /* self.authority.authorize(self.actor, ref, 'session:submit')   (gateway/session_controls.py:852)
+     * AFTER submission() and BEFORE authority.submit: the reference builds the submission first, then gates, then
+     * awaits continue_if_inbox. A PERMISSION GATE the port dropped entirely, so a denied submit was performed. */
+    {
+        json_t *aa = json_object();
+        json_set(aa, "actor", sct2_actor_arg(json_obj_get(c->state, "actor")));
+        json_set(aa, "ref", sct2_ref_arg(ref));
+        json_set(aa, "permission", json_string("session:submit"));
+        json_t *ar = sct2_call(c, "authority.authorize", aa);
+        if (sct2_is_raise(ar)) { json_free(submission); return ar; }
+        json_free(ar);
+    }
+    /* await continue_if_inbox(self, ref) */
+    {
+        json_t *ci = sct2_call(c, "continue_if_inbox", json_object());
+        if (sct2_is_raise(ci)) { json_free(submission); return ci; }
+        json_free(ci);
+    }
     bool qwr = sct2_is_true(json_obj_get(c->state, "operator"));
     json_t *aba = json_object();
     json_set(aba, "actor", sct2_actor_arg(json_obj_get(c->state, "actor")));

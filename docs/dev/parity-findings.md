@@ -1087,3 +1087,24 @@ real result. Same module move as `run_shutdown_flow2` / `run_notifications_flow2
 (`src/plugins/web/keenable/provider.c`) has no interruption concept at all -- there is no seam to script and no branch to
 compare. Pinning it keeps the comparable surface (request/response shapes) honest; closing it means porting `_guarded`'s
 interrupted return, which is a separate piece of work.
+
+
+## F43 — the permission gate, ported for `submit` (F37 item 1, partially closed)
+
+`session_controls_flow2` was 22 red; it is now 8, and every remaining case is `close`. What changed:
+
+- **`authority.authorize` is bound** in the oracle (`rec`, not `arec` -- `authorize` is a plain method, and an async
+  recorder left a coroutine unawaited so the gate silently never ran and every case compared against a RuntimeWarning
+  path).
+- **The port now enforces it on `submit`** (`session_controls.py:852`), in the reference's ORDER: `submission()` first,
+  then the gate, then `await continue_if_inbox(self, ref)`, then `authority.submit`. Getting the order wrong is not
+  cosmetic -- it changes which side effects a refused submit has already performed.
+- `gateway.session_inbox.continue_if_inbox` had to be stubbed **async** (`arec`): the reference awaits it, and a sync
+  recorder returned `None`, producing "'NoneType' object can't be awaited".
+- The state projection had to stop dumping **callables**: a seam bound onto a double is a method, and projecting it put
+  `"<function rec.<locals>.f at 0x...>"` into every case's state with a per-run address.
+
+Still open, unchanged: `close()` is the pre-refactor body (no `ensure_future`, no `shield`, no separate `_teardown`), and
+the oracle's asyncio double has no `ensure_future`/`shield` either -- so the 8 remaining cases cannot even reach a
+comparable state. Both halves are needed together, which is why this is a job for a dedicated pass rather than an
+opportunistic edit.
