@@ -30,7 +30,9 @@ if not (QUARRY / "cron" / "execution_identity.py").is_file():
 sys.path.insert(0, str(QUARRY))
 SRC = str(QUARRY / "cron/execution_identity.py")
 NAME = "w9_executionid_8a3a66"
-PORTED = ["enter_cron_execution", "exit_cron_execution", "current_cron_execution"]
+# _current_bound is a private helper of the SAME module that current_cron_execution calls (execution_identity.py:60-64):
+# without it every current case dies NameError, which a fail-soft projection would read as "no identity".
+PORTED = ["enter_cron_execution", "exit_cron_execution", "current_cron_execution", "_current_bound"]
 
 _TREE = ast.parse(Path(SRC).read_text(encoding="utf-8"))
 _FLAGS = __future__.annotations.compiler_flag
@@ -67,14 +69,59 @@ _AGENT = _pkg("agent")
 _HC = _pkg("hermes_cli")
 _PROFILES = types.ModuleType("hermes_cli.profiles")
 _DELEG = types.ModuleType("agent.delegation_context")
+_SCHED_DELIVERY = types.ModuleType("cron.scheduler_delivery")
+_SCHED_DELIVERY._snapshot_delivery_job = lambda job: {}
 _PROFILES.current_profile_name = lambda default=None: "default"
 _DELEG.is_delegated_child_context = lambda: False
+# `from agent.delegation_context import enter_non_dispatcher_owned_context` (delegation_context.py:48) is imported in the
+# same statement inside enter_cron_execution: a stub without it raised ImportError and every enter case died before the
+# body ran. It returns a Token used by the matching restore.
+_DELEG.enter_non_dispatcher_owned_context = lambda: "deleg-token"
+_DELEG.exit_non_dispatcher_owned_context = lambda token=None: None
+# Every public name of agent/delegation_context.py (README of the stub: keep them all -- the reference imports these
+# inside functions, so a missing one surfaces as ImportError only on the branch that uses it).
+_DELEG.non_dispatcher_owned_context = lambda: __import__("contextlib").nullcontext()
+_DELEG.delegated_child_context = lambda session_id=None: __import__("contextlib").nullcontext()
+_DELEG.is_dispatcher_owned_worker_context = lambda: False
+_DELEG.explicit_board_intent_is_pinned = lambda: False
+_DELEG.owned_kanban_task = lambda: ""
+_DELEG.is_delegated_child_process_context = lambda: False
+_DELEG.scrub_kanban_env = lambda env=None: dict(env or {})
+_DELEG.kanban_path_is_fenced = lambda path=None: False
+_CRON = _pkg("cron")
+_CRON.scheduler_delivery = _SCHED_DELIVERY
+sys.modules["cron.scheduler_delivery"] = _SCHED_DELIVERY
 sys.modules["hermes_cli.profiles"] = _PROFILES
 sys.modules["agent.delegation_context"] = _DELEG
 _HC.profiles = _PROFILES
 _AGENT.delegation_context = _DELEG
 
 
+# cron/execution_identity.py:17-37 defines CronExecution and _BoundCronExecution as module-level dataclasses. The oracle
+# execs only function nodes, so both were unbound: enter_cron_execution died with
+# NameError("name '_BoundCronExecution' is not defined") before the ContextVar was ever set.
+import dataclasses as _dc
+
+
+@_dc.dataclass(frozen=True)
+class CronExecution:
+    job_id: str
+    job_name: str
+    execution_id: str
+    source: str
+    scheduled_instant: object
+    started_at: object
+    profile: str
+
+
+@_dc.dataclass(frozen=True)
+class _BoundCronExecution:
+    execution: CronExecution
+    delivery_job: dict
+
+
+_NS["CronExecution"] = CronExecution
+_NS["_BoundCronExecution"] = _BoundCronExecution
 class _Token:
     pass
 
@@ -101,6 +148,8 @@ _NS["CronExecution"] = lambda **kw: types.SimpleNamespace(**kw)
 
 
 def norm(v):
+    if _dc.is_dataclass(v) and not isinstance(v, type):
+        return {f.name: norm(getattr(v, f.name)) for f in _dc.fields(v)}
     if isinstance(v, types.SimpleNamespace):
         return {k: norm(x) for k, x in vars(v).items() if not callable(x)}
     if isinstance(v, dict):
@@ -118,10 +167,21 @@ def drive(rec):
         _NS["enter_cron_execution"](
             inp.get("job") or {}, inp.get("execution_id", ""),
             inp.get("record") or {})
-        return norm(_NS["_CURRENT"].get())
+        # `current_cron_execution()` returns bound.execution, not the wrapper (execution_identity.py:69-71); the wrapper
+        # also carries the delivery snapshot, which is a different seam (_current_cron_execution_job).
+        bound = _NS["_CURRENT"].get()
+        return norm(bound.execution) if bound is not None else None
     if func == "current":
         bound = inp.get("bound")
-        _NS["_CURRENT"].value = types.SimpleNamespace(**bound) if isinstance(bound, dict) else None
+        # The ContextVar holds a _BoundCronExecution, not a bare CronExecution (execution_identity.py:29-37,55):
+        # seeding the wrapper's fields directly left `bound.execution` undefined for every current case.
+        # Partial seeds ({"job_id","profile"}) are legal in the fixture: with delegated=true the wrapper is never read,
+        # and filling the absent fields keeps the construction total instead of raising TypeError on a case whose
+        # meaning is "no identity in a delegated child".
+        _NS["_CURRENT"].value = (
+            _BoundCronExecution(
+                CronExecution(**{**{f.name: None for f in _dc.fields(CronExecution)}, **bound}), {})
+            if isinstance(bound, dict) else None)
         _DELEG.is_delegated_child_context = lambda: bool(inp.get("delegated", False))
         return norm(_NS["current_cron_execution"]())
     raise KeyError(func)

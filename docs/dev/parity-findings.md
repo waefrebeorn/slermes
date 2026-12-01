@@ -1614,3 +1614,34 @@ keys).
 The port always took the plain-mkdir branch, so a recovery-key file could land in a directory the runtime cannot later
 protect (the owned-mkdir helper is what keeps the file inside the container's user). Ported with a new case
 (`owned_home_uses_mkdir_under_hermes_home`) that fails if the branch is ignored.
+
+
+## F63 — `/backup snapshot restore` was the one form the TUI *allowed*, and a recorded-green that hid it (CLOSED, 11 -> 0 of 184)
+
+`_is_snapshot_restore` (tui_gateway/methods_tools.py:868-871) is
+`words = arg.lower().split(maxsplit=2); return len(words) > 1 and words[0] == "snapshot" and words[1] in {"restore","rewind"}`.
+The port judged the **first** word against `{restore, rewind}` -- the pre-`snapshot` form of the command. So `/backup restore`
+was refused in the TUI (the reference allows it) and **`/backup snapshot restore` was not refused**, though that is exactly
+the form that rewrites config/state on disk under a live agent with cached settings (`_cmd_snapshot`). It also raised
+`IndexError` on a blank arg, where the reference short-circuits on `len(words) > 1`, and named `'split'` in the
+AttributeError where the reference calls `.lower()` first.
+
+Two lessons, both paid for here:
+- The fixture's eight `_is_snapshot_restore` cases had been **recorded from the buggy port** (`"restore" -> true`,
+  `"   " -> IndexError`, `'int' has no attribute 'split'`) and contained **no** `snapshot restore` case at all: the area
+  swept MATCH while the discriminating input was absent. A recorded expectation is only evidence when a case exercises the
+  branch; the case list was rewritten from the reference (12 cases, including `"restore" -> false` and
+  `"snapshot restore" -> true`).
+- `_plugins_settings` passed `_tools_mod("tools.mcp_tool_discovery")` -- the seam's **return** marker -- where the
+  reference passes the module path `_tools_mod("tools.mcp.discovery")` (methods_tools.py:1903). The port asked for a module
+  nobody names.
+
+## F64 — cron execution identity: the oracle could not build the wrapper it was testing (CLOSED, 11 -> 0 of 11)
+
+`w9_executionid_8a3a66` graded a `P = {"__raise__": "ImportError"}` on every case: the `agent.delegation_context` stub
+carried only `is_delegated_child_context`, while `enter_cron_execution` imports `enter_non_dispatcher_owned_context` (and
+`exit_...`) in the same statement -- then, once those existed, `CronExecution`/`_BoundCronExecution` were unbound because
+the oracle execs **only function nodes**, and `_current_bound` was missing from `PORTED`. The fixture also seeded the
+ContextVar with the *unwrapped* execution, so `current_cron_execution()`'s `bound.execution` had nothing to read. All five
+are harness gaps (the live module defines them); the port's own values matched the reference on every case once the
+harness could build them. Stub rule restated: a module stub carries **every public name** its importers reach for.

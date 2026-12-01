@@ -462,34 +462,48 @@ static json_t *tmt_joined_output(tmt_ctx_t *ctx, const json_t *args) {
 }
 
 /* (arg.split(maxsplit=1)[0].lower() if arg else "") in {"restore","rewind"} */
+/* `words = arg.lower().split(maxsplit=2) if arg else []`
+   `return len(words) > 1 and words[0] == "snapshot" and words[1] in {"restore", "rewind"}`
+   (tui_gateway/methods_tools.py:868-871). The port judged the FIRST word against {restore, rewind}, i.e. it answered the
+   pre-`snapshot` form: `/backup restore` was refused in the TUI (the reference allows it) and `/backup snapshot restore`
+   -- the one that rewrites config/state on disk under a live agent -- was NOT refused. It also raised IndexError on a
+   blank arg where the reference short-circuits on len(words) > 1. */
 static bool tmt_snapshot_restore_v(const json_t *arg, json_t **raise_out) {
     *raise_out = NULL;
-    if (!tmt_truthy(arg)) return false;
+    if (!tmt_truthy(arg)) return false;              /* `if arg else []` -- "" and None are False, never a raise */
     const char *s = tmt_str(arg);
     if (!s) {
         char msg[128];
-        snprintf(msg, sizeof msg, "'%s' object has no attribute 'split'", tmt_type_name(arg));
+        /* `arg.lower()` runs BEFORE `.split` (methods_tools.py:870): a truthy non-string names 'lower' in its
+           AttributeError, not 'split'. */
+        snprintf(msg, sizeof msg, "'%s' object has no attribute 'lower'", tmt_type_name(arg));
         *raise_out = tmt_err_spec("AttributeError", msg);
         return false;
     }
-    while (*s && tmt_is_ascii_ws((unsigned char)*s)) s++;
-    if (!*s) {
-        /* "   ".split(maxsplit=1) == [] -> [0] IndexError */
-        *raise_out = tmt_err_spec("IndexError", "list index out of range");
-        return false;
+    /* maxsplit=2: at most three tokens, split on runs of ASCII whitespace, leading/trailing skipped (str.split). */
+    const char *w[3] = {0, 0, 0};
+    size_t wl[3] = {0, 0, 0};
+    int nw = 0;
+    const char *p = s;
+    while (nw < 3) {
+        while (*p && tmt_is_ascii_ws((unsigned char)*p)) p++;
+        if (!*p) break;
+        const char *b = p;
+        while (*p && !tmt_is_ascii_ws((unsigned char)*p)) p++;
+        w[nw] = b;
+        wl[nw] = (size_t)(p - b);
+        nw++;
+        if (nw == 2 && *p) {                          /* maxsplit reached: the rest is the third token, unstripped */
+            while (*p && tmt_is_ascii_ws((unsigned char)*p)) p++;
+            if (*p) { w[2] = p; wl[2] = strlen(p); nw = 3; }
+            break;
+        }
     }
-    const char *end = s;
-    while (*end && !tmt_is_ascii_ws((unsigned char)*end)) end++;
-    size_t n = (size_t)(end - s);
-    char *tok = malloc(n + 1);
-    if (!tok) return false;
-    memcpy(tok, s, n);
-    tok[n] = '\0';
-    char *low = tmt_lower(tok);
-    free(tok);
-    bool hit = low && (!strcmp(low, "restore") || !strcmp(low, "rewind"));
-    free(low);
-    return hit;
+    if (nw < 2) return false;
+    if (wl[0] != 8 || strncasecmp(w[0], "snapshot", 8) != 0) return false;
+    if ((wl[1] == 7 && strncasecmp(w[1], "restore", 7) == 0) ||
+        (wl[1] == 6 && strncasecmp(w[1], "rewind", 6) == 0)) return true;
+    return false;
 }
 
 /* PoP: tmt_is_snapshot_restore @ tui_gateway/methods_tools.py:_is_snapshot_restore */
@@ -1447,7 +1461,10 @@ static json_t *tmt_plugins_settings(tmt_ctx_t *ctx, const json_t *args) {
                 return servers;
             }
             if (tmt_truthy(servers)) {
-                json_t *dm = tmt_tools_mod(ctx, "tools.mcp_tool_discovery");
+                /* `_tools_mod("tools.mcp.discovery")` (methods_tools.py:1903): the ARGUMENT is the module path; the
+                   seam's RETURN is the legacy alias marker. The port passed the marker as the argument, so the
+                   recorded call named a module the reference never asks for. */
+                json_t *dm = tmt_tools_mod(ctx, "tools.mcp.discovery");
                 if (tmt_is_raise(dm)) {
                     json_free(servers);
                     json_free(rows);
