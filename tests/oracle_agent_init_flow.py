@@ -436,6 +436,23 @@ def install_stubs():
     swp = _mod("agent.safe_worker_policy", safe_worker_enabled=SeamFn("safe_worker_enabled"))
     pce = _mod("plugins.context_engine", load_context_engine=SeamFn("load_context_engine"))
     hcp = _mod("hermes_cli.plugins", get_plugin_context_engine=SeamFn("get_plugin_context_engine"))
+    # _compressor_max_tokens (:1782-1783) imports these from the SIBLING modules, not from
+    # agent.gemini_native_adapter -- stubbing the adapter left the real functions running untraced, so the C's
+    # recorded call looked like an extra event and the gemini default came from the live module.
+    _mod("agent.gemini_urls", is_native_gemini_base_url=SeamFn("is_native_gemini_base_url"))
+    _mod("agent.gemini_model_family", GEMINI_DEFAULT_MAX_OUTPUT_TOKENS=65535)
+    # providers.get_provider_profile(...).implicit_max_output_tokens(model=, base_url=) (:1774-1781) is the branch
+    # that decides the reservation BEFORE any gemini check; it was absent from the oracle entirely.
+    class _ProfileDouble:
+        def implicit_max_output_tokens(self, *, model=None, base_url=None):
+            return record("profile.implicit_max_output_tokens",
+                          {"model": model, "base_url": base_url})
+
+    def _get_provider_profile(provider=None, **kw):
+        r = record("get_provider_profile", {"provider": provider})
+        return _ProfileDouble() if r is not None else None
+
+    _mod("providers", get_provider_profile=_get_provider_profile)
     gna = _mod("agent.gemini_native_adapter", GEMINI_DEFAULT_MAX_OUTPUT_TOKENS=65535,
                is_native_gemini_base_url=SeamFn("is_native_gemini_base_url"))
     ms = _mod("hermes_cli.model_switch",

@@ -2195,3 +2195,38 @@ Nine of the ten were recorded and swept MATCH. The heap-corruption exit code cam
 I did not change a line to make it go away, so the honest statement is that the crash is not reproducible from the
 current source -- not that it was fixed. This is the census's failure mode: a RED row whose expectation predates the
 current build is a statement about an old binary, and re-baking is the only way to tell the two apart.
+
+
+## F96 — `_compressor_max_tokens` stopped recognising providers by name (agent_init_flow: 5 -> 0 of 185)
+
+`agent/agent_init.py:1769-1784` now asks the provider profile, not the provider string:
+
+```python
+with suppress(Exception):
+    from providers import get_provider_profile
+    profile = get_provider_profile(getattr(agent, "provider", "") or "")
+    reserved = profile.implicit_max_output_tokens(
+        model=getattr(agent, "model", None), base_url=str(getattr(agent, "base_url", "") or ""),
+    ) if profile is not None else None
+    if reserved is not None:
+        return reserved
+return GEMINI_DEFAULT_MAX_OUTPUT_TOKENS if is_native_gemini_base_url(agent.base_url) else None
+```
+
+The port hard-coded `provider in {"gemini","google","google-gemini","google-ai-studio"}` and only fell back to
+`is_native_gemini_base_url` otherwise, so `provider="gemini"` on a non-gemini `base_url` returned 65,535 where the
+reference returns `None`, and no provider that reserves tokens through its profile was modelled at all. Three separate
+defects, all found only after the gate was unblocked:
+
+1. **The name guess** — replaced by the profile branch, with `get_provider_profile` and
+   `profile.implicit_max_output_tokens` as seams (`model`/`base_url` threaded, `None` base_url coerced to `""`).
+2. **The exception boundary** — the last line of the reference is OUTSIDE the `with suppress(Exception)`, so a raise
+   from `is_native_gemini_base_url` propagates; the port swallowed it into `null`, turning a raise into a value.
+3. **The oracle's stub** — it stubbed `agent.gemini_native_adapter.is_native_gemini_base_url`, but the function-body
+   import is `from agent.gemini_urls import is_native_gemini_base_url` and the constant comes from
+   `agent.gemini_model_family`, so the *real* functions ran untraced and the C's recorded call looked like an extra
+   event. A stub on the wrong module is invisible: it neither binds nor fails.
+
+Six cases added for the profile branch (reservation returned, `None` reservation falls through, lookup raising, reserve
+raising, explicit `max_tokens` short-circuit, argument threading). A `return reserved` mutation produces 2 mismatches;
+restored, **185 cases, 0 mismatches**, recorded, swept MATCH.

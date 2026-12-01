@@ -2001,37 +2001,76 @@ static json_t *ai_compressor_max_tokens(ai_ctx *ctx, json_t *agent) {
     json_t *max_tokens = ai_agent_attr(ctx, agent, "max_tokens");
     if (ai_exc_pending(ctx)) return NULL;
     if (!ai_is_none(max_tokens)) return json_copy(max_tokens);
-    /* with suppress(Exception): gemini default */
+    /* The reference (agent/agent_init.py:1769-1784) does NOT recognise a provider by NAME any more:
+     *
+     *   if agent.max_tokens is not None: return agent.max_tokens
+     *   with suppress(Exception):
+     *       from providers import get_provider_profile
+     *       profile = get_provider_profile(getattr(agent, "provider", "") or "")
+     *       reserved = profile.implicit_max_output_tokens(
+     *           model=getattr(agent, "model", None), base_url=str(getattr(agent, "base_url", "") or ""),
+     *       ) if profile is not None else None
+     *       if reserved is not None: return reserved
+     *   return GEMINI_DEFAULT_MAX_OUTPUT_TOKENS if is_native_gemini_base_url(agent.base_url) else None
+     *
+     * The port guessed "gemini"/"google"/... from the provider string and never asked the profile, so a provider
+     * whose profile reserves tokens got the gemini default instead, and `provider="gemini"` on a NON-gemini base_url
+     * got 65,535 where the reference returns None (5 cases).
+     */
     json_t *provider = ai_agent_attr(ctx, agent, "provider");
     if (ai_exc_pending(ctx)) {
         if (ai_exc_is_exception(ctx)) { ai_exc_clear(ctx); return json_null(); }
         return NULL;
     }
-    char *ps = ai_py_str_or_empty(provider);
-    char *pst = ai_strip(ps ? ps : ""); free(ps);
-    char *plow = ai_lower(pst ? pst : ""); free(pst);
-    bool gemini_provider = ai_str_eq(plow, "gemini") || ai_str_eq(plow, "google") ||
-                           ai_str_eq(plow, "google-gemini") || ai_str_eq(plow, "google-ai-studio");
-    free(plow);
-    bool native = false;
-    if (!gemini_provider) {
-        json_t *base_url = ai_agent_attr(ctx, agent, "base_url");
+    json_t *prof_args = json_object();
+    json_set(prof_args, "provider", provider ? json_copy(provider) : json_string(""));
+    json_t *profile = ai_call(ctx, "get_provider_profile", prof_args);
+    if (ai_exc_pending(ctx)) {
+        json_free(profile);
+        if (ai_exc_is_exception(ctx)) ai_exc_clear(ctx); else return NULL;
+    } else if (!ai_is_none(profile) && ai_truthy(profile)) {
+        json_t *model = ai_agent_attr(ctx, agent, "model");
         if (ai_exc_pending(ctx)) {
-            if (ai_exc_is_exception(ctx)) { ai_exc_clear(ctx); return json_null(); }
-            return NULL;
+            if (ai_exc_is_exception(ctx)) ai_exc_clear(ctx); else return NULL;
+        } else {
+            json_t *base_url = ai_agent_attr(ctx, agent, "base_url");
+            if (ai_exc_pending(ctx)) {
+                if (ai_exc_is_exception(ctx)) ai_exc_clear(ctx); else return NULL;
+            } else {
+                char *bus = ai_py_str_or_empty(base_url);
+                json_t *ra = json_object();
+                ai_arg(ra, "model", model);
+                json_set(ra, "base_url", json_string(bus ? bus : ""));
+                free(bus);
+                json_t *reserved = ai_call(ctx, "profile.implicit_max_output_tokens", ra);
+                if (ai_exc_pending(ctx)) {
+                    json_free(reserved);
+                    if (ai_exc_is_exception(ctx)) ai_exc_clear(ctx); else return NULL;
+                } else if (!ai_is_none(reserved)) {
+                    return reserved;  /* ownership moves to the caller */
+                } else {
+                    json_free(reserved);
+                }
+            }
         }
-        json_t *a = json_object(); ai_arg(a, "base_url", base_url);
-        json_t *r = ai_call(ctx, "is_native_gemini_base_url", a);
-        if (ai_exc_pending(ctx)) {
-            json_free(r);
-            if (ai_exc_is_exception(ctx)) { ai_exc_clear(ctx); return json_null(); }
-            return NULL;
-        }
-        native = ai_truthy(r);
-        json_free(r);
     }
-    if (gemini_provider || native) return json_number(65535);
-    return json_null();
+    json_free(profile);
+    json_t *base_url = ai_agent_attr(ctx, agent, "base_url");
+    if (ai_exc_pending(ctx)) {
+        if (ai_exc_is_exception(ctx)) { ai_exc_clear(ctx); return json_null(); }
+        return NULL;
+    }
+    json_t *a = json_object(); ai_arg(a, "base_url", base_url);
+    json_t *r = ai_call(ctx, "is_native_gemini_base_url", a);
+    if (ai_exc_pending(ctx)) {
+        /* This call is NOT inside the `with suppress(Exception)` (agent_init.py:1784 is the function's last line), so
+         * an exception from it propagates. The port swallowed it into None, which turned a raise into a value. */
+        json_free(r);
+        return NULL;
+    }
+    bool native = ai_truthy(r);
+    json_free(r);
+    return native ? json_number(65535) : json_null();
 }
 
 /* thousands-separated integer formatting ({_ctx:,}). Caller frees. */
