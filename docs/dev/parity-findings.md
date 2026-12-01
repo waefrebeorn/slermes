@@ -1416,19 +1416,43 @@ One wiring trap: `refused` is a sibling of `receipts` on the case input, not a r
 from the HOME before any discovery names a receipt, so looking for it inside `receipts` silently misses it.
 
 
-## F56 — two more missing gates in the inbound path (PARTIAL: 14 -> 10 of 165)
+## F56 — the inbound busy fast-path was missing four steps and one argument (CLOSED, 14 -> 0 of 166)
 
-Both were calls the port never made, found because the reference import/call failed inside the oracle:
+Every one of these was a call the port simply did not make, and every one hides behind a fail-soft reference or a
+suppressed import, so each graded as an ordinary value diff:
 
-- **`self._mute_drops(event)`** -- `_hm_estop_gate` returns `""` for a muted chat instead of the "Paused." notice
-  (`gateway/run_inbound.py:298`). The port jumped straight to the heartbeat check, so a `/mute`d conversation still
-  received the pause notice on every turn. The method lives on the SLASH-COMMANDS mixin (`gateway/slash_commands.py:751`)
-  and the inbound mixin calls it on the composed runner, which is why the class under test does not define it.
-- **`retired_command_notice(name)`** -- a renamed command is answered mid-run with its one-line notice instead of being
-  queued as the next turn (`gateway/run_inbound.py:666-667`). The port had no retired-name lookup, so `/old_name` sat in
-  the queue and ran later as literal text.
+1. **`self._mute_drops(event)`** -- `_hm_estop_gate` returns `""` for a muted chat instead of the "Paused." notice
+   (`gateway/run_inbound.py:298`). The port jumped straight to the heartbeat check, so a `/mute`d conversation still
+   received the pause notice on every turn. The method lives on the SLASH-COMMANDS mixin (`gateway/slash_commands.py:751`)
+   while the inbound mixin calls it on the composed runner -- which is why the class under test does not define it and the
+   oracle raised `AttributeError` only when that branch was reached.
+2. **`retired_command_notice(name)`** -- a renamed command is answered mid-run with its one-line notice instead of being
+   queued as the next turn (`run_inbound.py:666-667`). The port had no retired-name lookup, so `/old_name` sat in the
+   queue and ran later as literal text. The call is UNCONDITIONAL (the walrus is inside the `and`, but `_evt_cmd` may be
+   `None`); guarding on truthiness shifts every later trace index and looks like a value diff.
+3. **`self._slash_access_reply(source, name, args)`** -- the port called `self._check_slash_access(source, name)`: a
+   different NAME with one fewer ARGUMENT. The args matter: per-command rules are judged on them, so a gated sub-command
+   with arguments was allowed while an agent was busy. (F49 was the same fault on a different seam.)
+4. **`retired_command(cmd)`** -- `_recognized_cmd = _cmd_def.name if _cmd_def else retired_command(cmd)`
+   (`run_inbound.py:353`). Without the fallback a retired command was written to `.update_response` as if the user had
+   typed it.
+5. **`self._hm_busy_plugin_command(event, source, cmd)`** (`run_inbound.py:686-688`, defined on the
+   run_inbound_hooks mixin at `run_inbound_hooks.py:320`) -- a plugin command registered with a busy_policy runs mid-turn.
+   The port had no such step, so it was queued as plain text and answered a whole turn later.
 
-`gateway_inbound_flow` is still red at **10 of 165** (`_hm_busy_slash_or_photo` 7, `_hm_update_prompt_reply` 3) and is NOT
-recorded: the remaining diffs include recorded goldens that still carry `RuntimeError: no script for t` from the seam hole
-above, so a `--force` record now would bake the hole as the expected answer. Rebaseline the `out` field from the oracle
-first (`tests/rebaseline_out.py --area gateway_inbound_flow --dry-run`), then re-record.
+Two oracle-side faults of the same family, both of which made the reference answer falsely:
+
+- `EventDouble` had no `get_command_args`, so the reference raised `AttributeError` at the new gate and the trace stopped
+  before it -- the port looked correct because it never asked.
+- the `hermes_cli.commands` stub exported `resolve_command` and `retired_command_notice` but **not** `retired_command`.
+  The reference imports both names in one statement wrapped in `suppress(Exception)` (`run_inbound.py:352`), so a missing
+  second name raised ImportError, the whole block was skipped, `_recognized_cmd` stayed `None`, and every `/new` sent to a
+  pending update prompt was recorded as the update ANSWER. A suppressed import cannot report itself; only the fixture's
+  traces did.
+
+Three fixture cases were added to make the gates falsifiable -- `muted_chat_gets_no_pause_notice`, 
+`retired_command_answered_midrun`, `plugin_command_runs_midturn` -- each asserting the answer that differs from the
+fall-through path, so deleting any of the five steps turns the area red.
+
+One harness detail: this oracle treats a list io entry as a SCRIPT (cursors), so a seam that legitimately RETURNS a list
+must be wrapped as `{"__script__": true, "ret": [...]}`, otherwise the first element is handed back as the whole value.

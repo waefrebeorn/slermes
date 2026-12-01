@@ -1100,7 +1100,9 @@ static json_t *gif_update_prompt_reply(gif_ctx_t *c, const json_t *args) {
     const char *response_text = NULL;
     char *resp_buf = NULL;
     const char *recognized = NULL;
+    char recognized_buf[512];   /* retired_command's name, copied out of the seam result */
     json_t *def = NULL;
+    recognized_buf[0] = '\0';
     if (cmd_s && (strcmp(cmd_s, "approve") == 0 || strcmp(cmd_s, "yes") == 0)) {
         response_text = "y";
     } else if (cmd_s && (strcmp(cmd_s, "deny") == 0 || strcmp(cmd_s, "no") == 0)) {
@@ -1120,6 +1122,21 @@ static json_t *gif_update_prompt_reply(gif_ctx_t *c, const json_t *args) {
                  * suppress block: recognized stays None */
             } else if (def && def->type != JSON_NULL) {
                 recognized = NULL;
+            }
+            /* `_recognized_cmd = _cmd_def.name if _cmd_def else retired_command(cmd)` (run_inbound.py:353): a RETIRED
+               name is not an answer to the update prompt either. Without this the retired command's text was written to
+               the detached updater as if the user had typed it. */
+            if (!recognized) {
+                json_t *rc = json_object();
+                json_set(rc, "name", json_copy(cmd));
+                json_t *retired = gif_call(c, "retired_command", rc);
+                if (gif_is_raise(retired)) { json_free(retired); }
+                else if (gif_truthy(retired)) {
+                    /* copy: `recognized` must outlive the seam result (it is read after the write below) */
+                    const char *rs = gif_str(retired);
+                    if (rs) { snprintf(recognized_buf, sizeof recognized_buf, "%s", rs); recognized = recognized_buf; }
+                }
+                json_free(retired);
             }
         }
         if (recognized) {
@@ -1319,10 +1336,20 @@ static json_t *gif_busy_slash_or_photo(gif_ctx_t *c, const json_t *args) {
             json_free(def);
             return out;
         }
+        /* Slash access control mirrors the cold-path gate, so a non-admin cannot bypass gating just because the agent is
+           busy (run_inbound.py:677): `await self._slash_access_reply(source, name, event.get_command_args() or "")`.
+           The port called a different seam name with only two arguments -- a rename drift that also dropped the command
+           ARGS, which is what per-command rules (e.g. /side-look <x>) are judged on. */
         json_t *a2 = json_object();
         json_set(a2, "source", source ? json_copy(source) : json_null());
         json_set_hdr(a2, "command", name);
-        json_t *denied = gif_call(c, "self._check_slash_access", a2);
+        {
+            json_t *ga = gif_call(c, "event.get_command_args", json_object());
+            if (gif_is_raise(ga)) { json_free(a2); json_free(out); json_free(def); return ga; }
+            json_set(a2, "args", gif_truthy(ga) ? json_copy(ga) : json_string(""));
+            json_free(ga);
+        }
+        json_t *denied = gif_call(c, "self._slash_access_reply", a2);
         if (gif_is_raise(denied)) { json_free(out); json_free(def); return denied; }
         if (!gif_is_null(denied)) {  /* _denied is not None ("" included) */
             json_append(out, json_bool(true));
@@ -1360,9 +1387,11 @@ static json_t *gif_busy_slash_or_photo(gif_ctx_t *c, const json_t *args) {
        (gateway/run_inbound.py:666-667): a RENAMED command is answered mid-run with its one-line notice instead of being
        queued as the next turn's text. The port had no retired-name lookup at all, so /old_name sat in the queue and the
        user got a turn that ran the stale word. */
-    if (gif_truthy(cmd_keep)) {
+    {
+        /* called even when _evt_cmd is None: the reference's walrus is inside the `and`, but the CALL is unconditional
+           (run_inbound.py:666) and the fixture records it -- guarding on truthiness shifts every later trace index. */
         json_t *ra = json_object();
-        json_set(ra, "name", json_copy(cmd_keep));
+        json_set(ra, "name", cmd_keep ? json_copy(cmd_keep) : json_null());
         json_t *notice = gif_call(c, "retired_command_notice", ra);
         if (gif_is_raise(notice)) { json_free(cmd_keep); return notice; }
         bool has_notice = gif_truthy(notice);
@@ -1374,6 +1403,31 @@ static json_t *gif_busy_slash_or_photo(gif_ctx_t *c, const json_t *args) {
             return out;
         }
         json_free(notice);
+    }
+    /* `_handled, _result = await self._hm_busy_plugin_command(event, source, _evt_cmd)` (run_inbound.py:686-688):
+       a plugin command registered with a busy_policy runs mid-turn. The method lives on the run_inbound_hooks mixin
+       (run_inbound_hooks.py:320); the port had no such step at all, so a plugin command sent while an agent was busy was
+       queued as plain text and answered a whole turn later. */
+    {
+        json_t *pa = json_object();
+        json_set(pa, "event", event ? json_copy(event) : json_null());
+        json_set(pa, "source", source ? json_copy(source) : json_null());
+        json_set(pa, "command", cmd_keep ? json_copy(cmd_keep) : json_string(""));
+        json_t *pres = gif_call(c, "self._hm_busy_plugin_command", pa);
+        if (gif_is_raise(pres)) { json_free(cmd_keep); return pres; }
+        bool handled = false;
+        if (pres && pres->type == JSON_ARRAY && json_len(pres) >= 1) {
+            handled = gif_truthy(json_array_get(pres, 0));
+            if (handled) {
+                json_t *out = json_array();
+                json_append(out, json_bool(true));
+                json_append(out, json_len(pres) >= 2 ? json_copy(json_array_get(pres, 1)) : json_null());
+                json_free(pres);
+                json_free(cmd_keep);
+                return out;
+            }
+        }
+        json_free(pres);
     }
     json_free(cmd_keep);
     /* Telegram photo bursts: queue without interrupt */

@@ -490,6 +490,12 @@ class EventDouble:
     def get_command(self):
         return object.__getattribute__(self, "_ctx").call("event.get_command", {})
 
+    def get_command_args(self):
+        """run_inbound.py:677/953 pass `event.get_command_args() or ""` to the slash-access gate. The double had no such
+        method, so the reference raised AttributeError on the composed runner and every busy-slash case graded against a
+        trace that stopped before the gate -- the port looked right because it never asked."""
+        return object.__getattribute__(self, "_ctx").call("event.get_command_args", {})
+
 
 def norm_event(ev):
     d = dict(object.__getattribute__(ev, "_d"))
@@ -759,8 +765,15 @@ def setup_inbound(args, state, ctx):
         {"event": norm_event(event), "session_key": session_key, "confirm_id": confirm_id})
     self._handle_status_command = arec(ctx, "self._handle_status_command", args_fn=ev_arg)
     self._handle_context_command = arec(ctx, "self._handle_context_command", args_fn=ev_arg)
-    self._check_slash_access = lambda source, command: ctx.call(
-        "self._check_slash_access", {"source": norm_source(source), "command": command})
+    # await self._slash_access_reply(source, name, event.get_command_args() or "") -- gateway/run_inbound.py:677.
+    # await self._hm_busy_plugin_command(event, source, command) -> (handled, result), run_inbound.py:686.
+    self._hm_busy_plugin_command = arec(ctx, "self._hm_busy_plugin_command",
+                                        args_fn=lambda event, source, command="": {
+                                            "event": norm_event(event), "source": norm_source(source),
+                                            "command": command})
+    self._slash_access_reply = arec(ctx, "self._slash_access_reply",
+                                    args_fn=lambda source, command, args="": {
+                                        "source": norm_source(source), "command": command, "args": args})
     self._hm_drop_held_input = lambda event: ctx.call("self._hm_drop_held_input", ev_arg(event))
     self._hm_stop_owner_turn = arec(ctx, "self._hm_stop_owner_turn",
                                     args_fn=lambda key: {"key": key})
@@ -814,7 +827,12 @@ def setup_inbound(args, state, ctx):
             # (gateway/run_inbound.py:666-667). The stub answered an empty module, so the reference raised
             # ImportError before the function under test ran -- nine cases that read as port defects.
             "retired_command_notice": rec(ctx, "retired_command_notice",
-                                          args_fn=lambda name: {"name": name})},
+                                          args_fn=lambda name: {"name": name}),
+            # `from hermes_cli.commands import resolve_command as _resolve_update_cmd, retired_command`
+            # (run_inbound.py:352) is wrapped in `suppress(Exception)`: a stub missing the SECOND name raises
+            # ImportError, the whole block is skipped, and `_recognized_cmd` stays None -- so a /new sent to a pending
+            # update prompt was consumed as the update ANSWER and written to .update_response as chat text.
+            "retired_command": rec(ctx, "retired_command", args_fn=lambda name: {"name": name})},
         "agent.estop": {
             "paused_reply": rec(ctx, "agent.estop.paused_reply", args_fn=lambda: {})},
         "tools.slash_confirm": {
@@ -929,14 +947,16 @@ SEAM_NAMES = [
     "agent.clear_interrupt", "agent.steer", "request_hard_interrupt",
     "event_stream.note_progress", "event_stream.publish", "publish_api_event",
     # run_inbound seams
-    "event.get_command", "resolve_command", "retired_command_notice", "self._session_key_for_source",
+    "event.get_command", "event.get_command_args", "resolve_command", "retired_command",
+    "retired_command_notice",
+    "self._session_key_for_source",
     "self._peek_session_state", "self._hm_update_reply_refused", "self._mute_drops",
     "self._is_session_running", "slash_confirm.get_pending",
     "approval.has_blocking_approval", "agent.estop.paused_reply",
     "self._hm_write_update_response", "t", "approval_input_words",
     "self._refused_slash_confirm", "slash_confirm.resolve",
     "slash_confirm.clear_if_stale", "self._handle_status_command",
-    "self._handle_context_command", "self._check_slash_access",
+    "self._handle_context_command", "self._slash_access_reply", "self._hm_busy_plugin_command",
     "self._hm_drop_held_input", "self._hm_stop_owner_turn",
     "self._dispatch_busy_slash_command", "self._hm_merge_pending_for_source",
     "reset_session_vars", "self._canonicalize", "self._intake_adapter_for",
