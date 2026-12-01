@@ -1057,7 +1057,7 @@ json_t *dt2_check_npm_audit(dt2_io_t *io) {
     if (dt2_raised(pn)) { free(root); free(npm_c); return pn; }
     char *pnpm = strdup(dt2_sval(pn)); bool has_pnpm = dt2_truthy(pn); json_free(pn);
 
-    json_t *wb = dt2_seam(io, "resolve_whatsapp_bridge_dir", json_object());
+    json_t *wb = dt2_seam(io, "locate_whatsapp_bridge_dir", json_object());
     char *bridge = NULL;
     if (dt2_raised(wb)) {
         bool caught = dt2_caught_by(wb, (const char *[]){"Exception"}, 1);

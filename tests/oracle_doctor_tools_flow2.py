@@ -84,6 +84,7 @@ CLAIMED_SEAM = {
     "_is_kanban_worker_env_gate": "is_kanban_worker_env_gate",
     "_setup_gated": "setup_gated",
 }
+_LP_INSTALL_URL = "https://lightpanda.io/docs/run-locally/installation/one-liner"
 ANN_FLAG = __future__.annotations.compiler_flag
 
 
@@ -191,7 +192,7 @@ def convert_seam_ret(name, ret):
         if isinstance(ret, dict):
             return (ret.get("available", []), ret.get("unavailable", []))
         return (None, None)
-    if name == "resolve_whatsapp_bridge_dir":
+    if name == "locate_whatsapp_bridge_dir":
         if isinstance(ret, str): return PathDouble(ret)
         return ret
     if name == "get_provider":
@@ -286,6 +287,21 @@ def fail_and_issue_stub():
     return call
 
 
+class _GitInfo:
+    """The slice of hermes_platform.resolver.git's result that _check_git_and_rg reads."""
+
+    def __init__(self, exe):
+        self.executable = exe or None
+        self.status = "ok" if exe else "missing"
+        self.usable = bool(exe)
+
+
+def git_probe_stub(probe):
+    def inspect_git(*_a, **_k):
+        return _GitInfo(probe())
+    return inspect_git
+
+
 def make_f(ctx):
     return types.SimpleNamespace(
         issues=ctx.state.setdefault("issues", []),
@@ -331,6 +347,26 @@ def install_stubs(ctx, inp, func):
     ns["docker_runtime_start_hint"] = rec("docker_runtime_start_hint")
     ns["describe_vercel_auth"] = rec("describe_vercel_auth")
     ns["check_bool"] = rec("check_bool")
+    # `from hermes_platform.resolver.git import inspect_git` (doctor_tools.py:16) -- the git probe moved out of
+    # hermes_platform, the oracle never bound the name, and _check_git_and_rg died with
+    # "name 'inspect_git' is not defined" after its two tool-path lookups. The port models this probe as the safe_which
+    # seam, so reuse that recorder and rebuild the two attributes the caller reads (.executable, .status).
+    ns["inspect_git"] = git_probe_stub(rec("safe_which"))
+    # `from browser.lightpanda import (...)` at the top of _check_lightpanda, inside a try/except ImportError that
+    # RETURNS -- so on this box the reference answered "{}" with an empty trace for every lightpanda case while the port
+    # ran the engine check. Register the module the reference imports from.
+    _lp = types.ModuleType("browser.lightpanda")
+    # The real hint string (browser/lightpanda.py:26), not "": the row the reference emits on the "selected but binary
+    # missing" branch is that text verbatim, and an empty placeholder compared "" against it.
+    _lp.LIGHTPANDA_INSTALL_HINT = "Install Lightpanda from " + _LP_INSTALL_URL + " and make sure `lightpanda` is on PATH"
+    _lp.find_lightpanda_binary = rec("find_lightpanda_binary")
+    _lp.lightpanda_engine_status = rec("lightpanda_engine_status")
+    _lp.using_lightpanda_engine = rec("using_lightpanda_engine")
+    _browser = types.ModuleType("browser")
+    _browser.__path__ = []
+    _browser.lightpanda = _lp
+    sys.modules["browser"] = _browser
+    sys.modules["browser.lightpanda"] = _lp
     ns["_fail_and_issue"] = fail_and_issue_stub()
     ns["doctor_check"] = lambda *a, **k: (lambda f: f)
     # report primitives (AUTO)
@@ -388,7 +424,7 @@ def install_stubs(ctx, inp, func):
     _mod("gateway", pkg=True)
     _mod("gateway.platforms", pkg=True)
     _mod("gateway.platforms.whatsapp_common", {
-        "resolve_whatsapp_bridge_dir": rec("resolve_whatsapp_bridge_dir")})
+        "locate_whatsapp_bridge_dir": rec("locate_whatsapp_bridge_dir")})
     _mod("model_tools", {"check_tool_availability": rec("check_tool_availability")})
     # audit_one does `import json` in-function: intercept via sys.modules.
     sys.modules["json"] = types.SimpleNamespace(loads=rec("json_loads"))

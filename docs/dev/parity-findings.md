@@ -1248,3 +1248,29 @@ skips the installation silently. With the transport recording, the residual diff
 `PROFILE_ID_RE` from it; `from hermes_constants import PROFILE_ID_RE` then failed with `(unknown location)` -- the stub
 answered, not a missing module -- and every `is_key` case died. The pattern is copied from the reference
 (`hermes_constants.py:415`, `^[a-z0-9][a-z0-9_-]{0,63}$`) rather than retyped from memory.
+
+
+## F49 — doctor_tools: a seam named after the wrong function, and three imports the oracle could not see
+
+**`doctor_tools_flow2` (18 -> 0 of 109).** Four separate causes, three of them instrument faults:
+
+- **A seam carrying a neighbouring function's name.** `src/cli/doctor_tools_flow2.c:1060` called
+  `resolve_whatsapp_bridge_dir`; the reference calls `locate_whatsapp_bridge_dir(project_root=PROJECT_ROOT)`
+  (`hermes_cli/doctor_tools.py:471-472`) — two different functions in the same module. The oracle stubbed the same wrong
+  name, so the reference hit `except Exception` and silently fell back to `PROJECT_ROOT/"scripts"/"whatsapp-bridge"` while
+  the port recorded a seam call: the traces differed by exactly one event and nothing else. Renamed on all three layers
+  (C, oracle, 7 fixture keys). The reference passes `project_root` as a KEYWORD; the port passes no arguments, which the
+  comparison cannot see today — noted, not fixed.
+- **`inspect_git` moved.** `from hermes_platform.resolver.git import inspect_git` (`doctor_tools.py:16`); the oracle never
+  bound it, so `_check_git_and_rg` died with `name 'inspect_git' is not defined` after its two tool-path lookups. Bound to
+  the `safe_which` recorder (the seam the port models the probe with) and wrapped in the two attributes the caller reads.
+- **A swallowed import.** `_check_lightpanda` starts with `from browser.lightpanda import (...)` inside
+  `try/except ImportError: return`, so on this box the reference answered `{}` with an EMPTY trace for all six lightpanda
+  cases while the port ran the engine check. Registered the module the reference imports from, with the four names bound.
+- **A constant stubbed as `""`.** The hint row on the "selected but binary missing" branch is
+  `LIGHTPANDA_INSTALL_HINT` verbatim (`browser/lightpanda.py:26`), so the empty placeholder compared `""` against real
+  text. The literal is taken from the reference file, not retyped.
+
+Also closed by measurement, not by code: `w32_clituirunt_1dc8f7` (20), `w30_base_0c99d4_p2` (20) and `w20_provider_9c3993`
+(20) were green at the oracle level and red only against stale expectations — re-recorded, swept MATCH. Their reds were
+instrument ageing, not port defects, and saying which is which is the point.
