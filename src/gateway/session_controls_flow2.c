@@ -793,6 +793,9 @@ static json_t *sct2_describe(sct2_ctx_t *c, const json_t *args) {
         "acp-editor-policy-v1", "acp-session-mcp-v1", "clarify-batch-v1",
         "plugin-rpc-v1", "session-client-v1", "session-transcript-v1",
         "session-list-picker-v1", "session-list-cursor-v1",
+        /* gateway/session_controls.py:609 carries these two as well; the port stopped one row short, so every
+         * described instance advertised eleven capabilities where the reference advertises thirteen. */
+        "client-identity-v1", "client-activity-v1",
     };
     static const char *SOURCES[] = { "acp", "cli", "gui", "oneshot", "tool", "tui" };
     static const char *PARAMETERS[] = {

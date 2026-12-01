@@ -934,3 +934,35 @@ recorded answers still holding that ImportError.
 `tests/rebaseline_out.py` closes it: it imports the oracle, calls the oracle's own `drive(func, case_in)` per case, and
 rewrites `out`, printing every changed case. It refuses to run when the oracle exposes no `drive()` and when any case
 errors -- a rebaseline must never invent an answer.
+
+
+## F37 — OPEN: two real port gaps in `session_controls_flow2` (11 of 126 cases), named rather than baked
+
+`session_controls_flow2` came in at 22 mismatches. Three were the oracle and are fixed:
+
+- **`describe` (3 cases):** the port's `CAPS[]` stopped one row short of `gateway/session_controls.py:609`, advertising
+  eleven capabilities where the reference advertises thirteen -- `client-identity-v1` and `client-activity-v1` were
+  simply absent. (`tests/gateway/test_session_client_identity.py:178` asserts those two are required.) Fixed in the port.
+- **`_resolve_response` (8 cases):** `resolve()` gained a third keyword:
+  `resolve(frame, session_ok=entitled, answered=lambda session_id: seen(settler[-1], session_id))`
+  (`gateway/session_controls.py:1024`). The oracle's double stopped at `session_ok`, so every case died with "got an
+  unexpected keyword argument 'answered'". The callback is consumed only inside the real resolver, which neither side
+  runs -- the settle decision is scripted -- so accepting and ignoring it is faithful, and the port already ignores it.
+
+Two are genuinely the port and are **not** closed:
+
+1. **The permission gate is missing (11 cases: 3 `submit`, 8 `close`).** Every control verb passes
+   `self.authority.authorize(self.actor, ref, '<permission>')` before doing work -- `session_control` at
+   `gateway/session_controls.py:724` and `:729`, `session_read` at `:735` and `:829`, `session_submit` at `:852`, `:875`,
+   `:900`. `src/gateway/session_controls_flow2.c` contains **no `authorize` call at all**: the checks are dropped, not
+   no-oped, so a denied permission cannot be observed by any case. This is a permission check, so closing it means adding
+   the seam on both sides plus fixture scripts for the deny path -- not a one-line change.
+2. **`close()` is behind a refactor.** The reference now does `forget(self)` -> early `_release()` when there is nothing
+   to detach -> `teardown = asyncio.ensure_future(self._teardown())` -> `_TEARDOWNS.add` -> `await asyncio.shield(...)`
+   with a `CancelledError` branch (`gateway/session_controls.py:1041-1056`), and `_teardown` is a separate method. The
+   port's `sct2_close` still contains the old inlined body (sibling loop, detach, handed-back arming) with no
+   `ensure_future` and no `shield`. It is the pre-split shape, so it must be relifted against the current `close` and a
+   `_teardown` target added, or the two will keep diverging.
+
+Left red on purpose: `record_expected.py` would have captured the harness's answers and produced a `MATCH` that means
+nothing (F36). The area stays RED with the two causes above written down.

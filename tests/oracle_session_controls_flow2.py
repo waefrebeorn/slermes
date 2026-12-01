@@ -449,7 +449,13 @@ def aid_of(a):
 
 
 def make_resolve(ctx):
-    def resolve(frame, *, session_ok=None):
+    # `answered` is the third keyword the reference passes: `resolve(frame, session_ok=entitled,
+    # answered=lambda session_id: seen(settler[-1], session_id))` (gateway/session_controls.py:1024). The double's
+    # signature stopped at session_ok, so all eight _resolve_response cases died with "got an unexpected keyword
+    # argument 'answered'" -- a reference change the oracle had not followed, with the port already ignoring the
+    # callback the same way (src/gateway/session_controls_flow2.c, sct2_resolve_response). The callback is only
+    # consumed INSIDE the real resolver, which neither side runs: the settle decision is scripted.
+    def resolve(frame, *, session_ok=None, answered=None):
         entry = ctx.peek("resolve")
         asks = entry.get("asks") if isinstance(entry, dict) else None
         if isinstance(asks, list):
@@ -769,7 +775,7 @@ def drive(func, inp):
 # ── three-way seam-name cross-check (C port <-> oracle stubs <-> fixture io) ──
 SEAM_NAMES = [
     "principal_subject", "uuid4_hex", "bind_native_transport", "self.ping", "resolved_skin",
-    "authority.resolve", "snapshot_info", "check_page_params", "stored_picker_sessions",
+    "authority.authorize", "authority.resolve", "snapshot_info", "check_page_params", "stored_picker_sessions",
     "resolve_titled_session", "store.sessions.get", "store.sessions.resolve_by_title",
     "live_entries", "live_picker_page", "self._voice_stop_replay", "self._typed_voice_stop",
     "self._record_voice_stop", "self.submission", "authority.submit", "mutate_session",

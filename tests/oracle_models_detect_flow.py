@@ -241,6 +241,18 @@ def install_module_stubs(ns, env, scripts):
                                for k, v in (env.get("provider_models") or {}).items()}
     mn = types.ModuleType("hermes_cli.model_normalize")
     mn.detect_vendor = ns["detect_vendor"]
+    # static_catalog: current_provider_owns_vendor imports it (hermes_cli/models_detect.py:57) and the stub did not
+    # define it, so every ownership case raised a bare ImportError while the port answered true/false. The live
+    # function is `_PROVIDER_MODELS[provider]` when present, else the profile's static_models
+    # (hermes_cli/models.py:568); the port models the first half only (_PROVIDER_MODELS row, empty otherwise), so the
+    # oracle answers from the same row and the profile fallback stays a documented gap rather than a silent difference.
+    def _static_catalog(provider):
+        # `if row else []` would launder a PRESENT-NULL row into an empty list: live returns the raw None and
+        # `{detect_vendor(mid) for mid in None}` raises TypeError, which the port reproduces (case 47). Presence, not
+        # truthiness, is the test -- the same rule the _PROVIDER_MODELS seeding above follows.
+        return models._PROVIDER_MODELS[provider] if provider in models._PROVIDER_MODELS else []
+
+    models.static_catalog = _static_catalog
     auth = types.ModuleType("hermes_cli.auth")
     auth.get_auth_status = recorder("get_auth_status", scripts)
     auth.has_usable_secret = ns["has_usable_secret"]
