@@ -427,14 +427,15 @@ static int split_marker(const char *output, const char *marker, char **path_out,
     {
         size_t pn = (size_t)(last - (first + (long)mlen));
         char *raw = (char *)malloc(pn + 1);
-        char *stripped;
         if (!raw) return 0;
         memcpy(raw, output + first + (long)mlen, pn);
         raw[pn] = '\0';
-        stripped = s_strip(raw);
-        free(raw);
-        if (stripped && stripped[0]) path = stripped;
-        else { free(stripped); path = NULL; }
+        /* VERBATIM, no strip: a directory name may legitimately end in a space, and the reference says so at
+         * tools/environments/base_session_env.py:363 (`cwd_path = output[first + len(marker):last] or None
+         * # verbatim: a directory name may end in a space`). Stripping here turned "  /w y  " into "/w y",
+         * i.e. a cwd that does not exist. Only the EMPTY case becomes None. */
+        if (raw[0]) path = raw;
+        else { free(raw); path = NULL; }
     }
     line_start = find_all(output, olen, "\n", 1, first);
     if (line_start == -1) line_start = first;
@@ -1118,7 +1119,12 @@ static char *dump_text(const char *tmp_path, const json_t *names) {
         free(kept[i]);
     }
     free(kept);
-    sb_add(&b, " 2>/dev/null; export -p; ) || true; } > ");
+    /* Shell-option mirrors are read-only, so bash 3.2's `declare -rx SHELLOPTS=...` line fails on `source` and an
+     * inherited errexit then ends every later command; options are not environment the next command needs, so they
+     * stay out of the snapshot (tools/environments/base_session_env.py:239). The port emitted none of this.
+     * `>|` instead of `>`: the target is mktemp's EXISTING file, which `set -C` (noclobber) would refuse with `>`
+     * (same file, :243). */
+    sb_add(&b, " 2>/dev/null; builtin export -n SHELLOPTS BASHOPTS 2>/dev/null; export -p; ) || true; } >| ");
     sb_add(&b, tmp_path);
     return sb_take(&b);
 }
