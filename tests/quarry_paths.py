@@ -63,6 +63,15 @@ def _moves_paths() -> dict:
 
 
 RENAMES = {
+    # hermes_cli/plugins_settings.py -> a package, one module per job (settings UI, CLI verbs, field specs).
+    # The basename fallback cannot help here: a directory means no file named plugins_settings.py exists anywhere.
+    "hermes_cli/plugins_settings.py": "hermes_cli/plugins_settings/__init__.py",
+    # tools/wake_word_engines.py -> speech/wake_word/engines.py  (moved into a package AND renamed inside it,
+    # so neither the old path nor the old basename resolves).
+    "tools/wake_word_engines.py": "speech/wake_word/engines.py",
+    # agent/tool_progress_relay.py was an intermediate home; the table in hermes_agent/compat/moves.py
+    # carries tools/tool_progress_relay.py -> tools/context.py.
+    "agent/tool_progress_relay.py": "tools/context.py",
     # tools/mcp_tool_*.py  ->  tools/mcp/*.py   (module became a package)
     "tools/mcp_tool_common.py": "tools/mcp/common.py",
     "tools/mcp_tool_config.py": "tools/mcp/config.py",
