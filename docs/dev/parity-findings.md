@@ -820,3 +820,41 @@ Green after the repair: `tool_result_processing_flow` 168 cases in ~1 s, 1 misma
 Current state: 1,802 of 2,518 oracles resolve a target, 0 proven gaps. The remaining 716 resolve nothing — they build
 paths from variables the AST cannot fold — so they are a known blind spot, printed as such rather than counted as clean.
 `0 gaps` means "no gap among the resolved", never "no gaps".
+
+
+## F34 — "no script for <seam>" is a FIXTURE gap wearing a port bug's clothes
+
+`api_server_runs_flow2` sat in the RAISE bucket with 7 of 98 cases red. Every one of them carried the same recorded
+answer:
+
+```
+{"__raise__": "RuntimeError", "message": "no script for _error_response"}
+```
+
+Both sides were producing it — the oracle because its stub refuses to invent a value, the harness because it does the same.
+That is the fixture saying nothing, not the port disagreeing: six cases drive the error branch of `_handle_skills` and none
+of them scripted `_error_response`, so the branch was unreachable by construction and the area could never be green.
+
+Seeding `"_error_response": {"status": 500, "message": "err"}` into those six cases turned the branch observable and the
+real divergence appeared immediately: with an argument that should never have differed.
+
+```c
+json_set(fa, "skip_disabled", json_bool(false));
+json_set(fa, "include_editorial", json_bool(true));   // the caller sends ONE argument
+```
+
+The reference is `skills = sort_skills(find_all_skills(skip_disabled=False))`
+(`gateway/platforms/api_server.py:2385`). The port invented a second argument and set it to `true` — the value that
+*includes* editorial skills, i.e. the opposite of the callee's default whenever that default is `False`. Nothing caught it
+because the branch behind the missing seam never ran.
+
+Two rules:
+
+1. **A seam with no script is a hole in the case, not a defect in either side.** Before grading an area red, check whether
+   its recorded answers are `no script for <name>`: that is the fixture declining to define the world. Add the entry, then
+   re-measure — the number that appears afterwards is the first honest one.
+2. **An unsupplied parameter is recorded as `null`, not omitted.** The oracle projects `kw.get(name)` for every parameter,
+   so the port must emit the key with a null value. Dropping the key is a shape divergence, and filling it with a
+   plausible-looking `true` is worse: it changes behaviour in the direction the caller never asked for.
+
+Green: `api_server_runs_flow2` 98/98 (bake oracle_ok=1 -> RECORDED=1 -> sweep MATCH).

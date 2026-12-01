@@ -476,7 +476,11 @@ static json_t *asr2_handle_skills(asr2_env *e, const json_t *in) {
     json_t *out = NULL;
     json_t *fa = json_object();
     json_set(fa, "skip_disabled", json_bool(false));
-    json_set(fa, "include_editorial", json_bool(true));
+    /* The reference passes ONE argument: find_all_skills(skip_disabled=False)
+     * (gateway/platforms/api_server.py:2385). include_editorial stays in the seam projection as null because that is
+     * how the oracle records an unsupplied parameter -- the earlier `true` here was a value the caller never sends, and
+     * it would include editorial skills whenever the callee's default is False. */
+    json_set(fa, "include_editorial", json_null());
     json_t *found = asr2_call(e, "find_all_skills", fa);
     if (asr2_is_raise(found)) {
         if (asr2_propagates(found)) { out = found; goto done; }
