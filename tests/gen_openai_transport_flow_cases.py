@@ -369,6 +369,19 @@ add(
                                                    "response_item_id": "r1",
                                                    "function": {"name": "f", "arguments": "{}"}}]},
          strip_extra_content=False),
+    # RESPONSES_TOOL_CALL_FIELDS is a frozenset of THREE (agent/transports/chat_completions.py:47) and the third
+    # member is _codex_output_index. A Responses-shaped tool call replayed into a chat-completions body still carries
+    # that codex-local index; handing it back as model input is the defect, so it has to be visible to a case.
+    case("_sanitize_message", msg={"role": "assistant", "content": "x",
+                                   "tool_calls": [{"id": "call_9", "call_id": "c9",
+                                                   "response_item_id": "r9",
+                                                   "_codex_output_index": 7,
+                                                   "function": {"name": "f", "arguments": "{}"}}]},
+         strip_extra_content=False),
+    case("_sanitize_message", msg={"role": "assistant", "content": "x",
+                                   "tool_calls": [{"id": "call_8", "_codex_output_index": 0,
+                                                   "function": {"name": "f", "arguments": "{}"}}]},
+         strip_extra_content=False),
     case("_sanitize_message", msg={"role": "assistant", "content": "x",
                                    "tool_calls": [{"id": "i1", "extra_content": {"thought_signature": "s"}}]},
          strip_extra_content=False),

@@ -1000,6 +1000,11 @@ static json_t *oai_sanitize_message(oai_ctx *ctx, const json_t *msg, bool strip_
             keys = json_array();
             if (json_has(tc, "call_id")) oai_strarr_add(keys, "call_id");
             if (json_has(tc, "response_item_id")) oai_strarr_add(keys, "response_item_id");
+            /* RESPONSES_TOOL_CALL_FIELDS (agent/transports/chat_completions.py:47) is a frozenset of THREE:
+             * call_id, response_item_id and _codex_output_index. It replaced _STRIP_TC_KEYS in f46b4d16fe, and the
+             * third member is the one that matters on replay: a Responses-shaped tool call carries a codex-local
+             * index that must never be handed back as model input. */
+            if (json_has(tc, "_codex_output_index")) oai_strarr_add(keys, "_codex_output_index");
             if (json_has(tc, "extra_content")
                 && (strip_extra_content
                     || !oai_has_replayable_thought_signature(oai_get(tc, "extra_content"))))

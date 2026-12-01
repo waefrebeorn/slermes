@@ -42,13 +42,15 @@ for line in sys.stdin:
         continue
     r = json.loads(line)
     h = r.get("home")
-    state.home = r.get("home") or None
-    py = NS["get_hermes_home_override"]()
-    got = r["out"] or None
+    # The case must go through set_hermes_home_override, not around it: the reference EXPANDS the path before storing
+    # (hermes_constants.py:41 -> _expand_hermes_home at :66), so seeding state.home with the raw input makes "~/x" and
+    # "$HERMES_ROOT/x" agree with a port that stores them verbatim. That is what "passes vacuously" means here.
     state.home = None
     tok = NS["set_hermes_home_override"](h if h else None)
+    py = NS["get_hermes_home_override"]()
     NS["reset_hermes_home_override"](tok)
     py_after = NS["get_hermes_home_override"]()
+    got = r["out"] or None
     got_after = r.get("after_reset") or None
     cases += 1
     if py_after != got_after:
