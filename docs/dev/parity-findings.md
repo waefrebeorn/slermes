@@ -1829,3 +1829,43 @@ the primary pool entry and only then clears the fallback fields. The port clears
 rate-limited primary is reinstated on the very next turn -- the opposite of what the cooldown is for. No oracle covers
 this function (`tests/.parity_baseline.json` lists it, nothing measures it), so it stays unmeasured until a harness exists;
 recorded here rather than counted as a gain.
+
+
+## F77 — The quarry was 632 patches behind, so "parity" was parity with a stale reference (measured 2026-12-01)
+
+`git fetch` + `git cherry HEAD origin/main` in the quarry: merge-base == HEAD, **632 upstream patches missing**, newest
+upstream commit same-day. 389 tracked `.py` files differ, 79 of them NEW modules, and 20 of those new modules have no
+oracle SRC at all -- the port had never seen them:
+
+    agent/turn_tool_tally.py, cron/scheduler_turn_verdict.py, gateway/cron_fire.py, gateway/run_media_append.py,
+    gateway/run_turn_context_overflow.py, gateway/run_compression_hold.py, gateway/run_resume_evidence.py,
+    gateway/run_inbound_reaped.py, gateway/relay/adapter_auth.py, cron/scheduler_adoption.py, cron/fire_claim_loss.py,
+    hermes_cli/model_retirement.py, hermes_cli/kanban_db_respawn_guard.py, hermes_cli/gateway_launcher_viability.py,
+    hermes_cli/gateway_migrate_backends_browser.py, plugins/platforms/matrix/adapter_catch_up.py,
+    plugins/platforms/matrix/adapter_sync.py, agent/context_compressor_handoff_drive.py,
+    tui_gateway/methods_tools_processes.py, scripts/bundles/msix_autoupdate.py
+
+`scripts/sync-upstream.sh --now` fast-forwarded the quarry; the seven areas closed in this session were re-baked against
+the new reference and all still agree (`w18_commanddis_8a156e`, `w18_pluginstra_7bc196`, `discord_adapter_flow13`,
+`web_server_flow`, `web_server_flow2`, `fallback_cooldown_flow`, `chat_completion_helpers_flow`).
+
+**Rule learned: re-fetch the quarry before trusting any "moved/renamed function" surprise.** Several of this session's
+"upstream moved X" findings were two months of drift, not a design decision -- `_finish_layout` -> `finish_profile_layout`
+among them.
+
+## F78 — Two of the twenty missing modules were the cron verdict's own evidence (PORTED, both areas green)
+
+`scheduler_turn_verdict` (26 lines) decides whether a finished cron turn counts as FAILED:
+`_cron_failure_marker_error` accepts only the exact standalone `[CRON_FAILURE]` first line (rstrip'd) and keeps the rest
+as evidence; `refused_turn_error` fires only when `attempted > 0`, `refused == attempted` and the marker has not already
+spoken. `turn_tool_tally` (60 lines) is what fills `tool_calls_attempted/refused`: an attempt is booked BEFORE the call
+runs (a malformed call beside a refused one must not read as "every call refused"), and a refusal needs positive
+evidence -- `state.blocked` or the terminal guards' own envelope (`output == ""`, `exit_code in (-1, 1)`, `error` present,
+and `status in ("blocked", "pending_approval")` or `approval_pending is True`).
+
+Both ported C11 (`src/cron/scheduler_turn_verdict.c`, `src/agent/turn_tool_tally.c`) with harnesses and 31 + 22 cases.
+Measured: `scheduler_turn_verdict` 22/0, `turn_tool_tally` 31/0, recorded, sweep MATCH.
+
+Harness lesson: the module mutates the agent **in place**, so a harness that echoes the parsed input shows the oracle a
+tally already carrying this call's increment (8 spurious diffs, all off by exactly one attempt). Echo a `json_copy`
+snapshot taken at parse time.

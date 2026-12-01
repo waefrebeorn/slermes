@@ -1,0 +1,22 @@
+{"case": "bare-marker", "func": "marker_error", "in": {"text": "[CRON_FAILURE]"}}
+{"case": "marker-and-evidence", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\nboom: retries exhausted"}}
+{"case": "marker-trailing-space", "func": "marker_error", "in": {"text": "[CRON_FAILURE]   \nreason"}}
+{"case": "marker-not-first", "func": "marker_error", "in": {"text": "hello\n[CRON_FAILURE]"}}
+{"case": "marker-suffixed", "func": "marker_error", "in": {"text": "[CRON_FAILURE]x"}}
+{"case": "empty", "func": "marker_error", "in": {"text": ""}}
+{"case": "crlf", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\r\nevidence line\r\n"}}
+{"case": "vertical-tab", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\u000bevidence"}}
+{"case": "blank-evidence", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\n \n\t\n"}}
+{"case": "null-text", "func": "marker_error", "in": {"text": null}}
+{"case": "marker-only-rstrip-tab", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\t"}}
+{"case": "all-refused", "func": "refused_turn_error", "in": {"final_response": "I could not.", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3}}}
+{"case": "partial-refused", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 2}}}
+{"case": "zero-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 0, "tool_calls_refused": 0}}}
+{"case": "missing-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_refused": 3}}}
+{"case": "float-equality", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3.0}}}
+{"case": "bool-refused", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": true}}}
+{"case": "marker-wins", "func": "refused_turn_error", "in": {"final_response": "[CRON_FAILURE]", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3}}}
+{"case": "string-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": "3", "tool_calls_refused": "3"}}}
+{"case": "negative-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": -1, "tool_calls_refused": -1}}}
+{"case": "null-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": null, "tool_calls_refused": null}}}
+{"case": "no-result", "func": "refused_turn_error", "in": {"final_response": "x"}}
