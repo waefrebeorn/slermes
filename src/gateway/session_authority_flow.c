@@ -1147,6 +1147,16 @@ static json_t *sau_settle_cancelled(sau_ctx_t *c, const json_t *args) {
     const char *sid = json_get_str(ref, "session_id", "");
     const char *aid = json_get_str(args, "admission_id", "");
     const char *outcome = json_get_str(args, "outcome", "cancelled");
+    /* `restore_retired(self, ref.session_id)` FIRST (session_authority.py:900-901): the committed cancel unpinned the
+       conversation before the loop got here, and the settlement below publishes a pending list -- a retired session that
+       is never restored publishes into a row nobody owns, so observers wait on an admission that cannot settle. */
+    {
+        json_t *ra = json_object();
+        json_set_hdr(ra, "session_id", sid);
+        json_t *rr = sau_call(c, "restore_retired", ra);   /* sau_call takes the args */
+        if (sau_is_raise(rr)) return rr;
+        json_free(rr);
+    }
     json_t *err = NULL;
     json_t *live = sau_live_req(c, sid, &err);
     if (err) return err;
@@ -1411,6 +1421,19 @@ static json_t *sau_register_approval(sau_ctx_t *c, const json_t *args) {
     json_t *rr = sau_call(c, "controls.register", ra);
     SAU_CHK(rr);
     json_free(rr);
+    /* `control_opened(self, session_id, live.controls, data['request_id'])` (session_authority.py:1119-1120): the hook
+       announces the prompt to the waiters/UI. The port never called it, so a registered approval opened no card, and a
+       payload without 'request_id' silently no-opped where the reference raises KeyError('request_id'). */
+    {
+        json_t *oa = json_object();
+        json_set_hdr(oa, "session_id", sid);
+        const json_t *rid = json_obj_get(data, "request_id");
+        if (!rid) { json_free(oa); return sau_keyerror("request_id"); }
+        json_set(oa, "prompt_id", json_copy(rid));
+        json_t *op = sau_call(c, "control_opened", oa);
+        SAU_CHK(op);
+        json_free(op);
+    }
     return NULL;
 }
 
@@ -1439,6 +1462,27 @@ static json_t *sau_register_clarify(sau_ctx_t *c, const json_t *args) {
     json_t *rr = sau_call(c, "controls.register_clarify", ra);
     SAU_CHK(rr);
     json_free(rr);
+    /* `control_opened(self, session_id, live.controls, entry.clarify_id)` (session_authority.py:1128): entry is a
+       dataclass, so a mapping has no attribute 'clarify_id' and the reference raises. */
+    {
+        json_t *oa = json_object();
+        json_set_hdr(oa, "session_id", sid);
+        const json_t *cid = json_obj_get(entry, "clarify_id");
+        if (!cid) {
+            const char *tn = entry ? (entry->type == JSON_OBJECT ? "dict"
+                                      : entry->type == JSON_ARRAY ? "list"
+                                      : entry->type == JSON_STRING ? "str"
+                                      : entry->type == JSON_NUMBER ? "int" : "NoneType") : "NoneType";
+            char msg[128];
+            snprintf(msg, sizeof msg, "'%s' object has no attribute 'clarify_id'", tn);
+            json_free(oa);
+            return sau_err("AttributeError", msg);
+        }
+        json_set(oa, "prompt_id", json_copy(cid));
+        json_t *op = sau_call(c, "control_opened", oa);
+        SAU_CHK(op);
+        json_free(op);
+    }
     return NULL;
 }
 

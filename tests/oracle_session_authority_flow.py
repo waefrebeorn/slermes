@@ -702,6 +702,10 @@ def setup_authority(args, state, ctx):
         "gateway.session_queued_controls": {
             "pending_rows": rec(ctx, "pending_rows", args_fn=lambda a, ref: {"ref": canon(ref)}),
             "queued_controls": rec(ctx, "queued_controls", args_fn=lambda a, row: {"row": canon(row)})},
+        "gateway.session_prompt_hooks": {
+            "control_opened": rec(ctx, "control_opened",
+                                  args_fn=lambda a, sid, controls, prompt_id: {
+                                      "session_id": sid, "prompt_id": canon(prompt_id)})},
         "gateway.session_bot_mailbox": {
             "wake_bot_receipts": rec(ctx, "wake_bot_receipts", args_fn=lambda a, sid: {"session_id": sid})},
         "gateway.run_plugin_injection": {
@@ -874,6 +878,11 @@ state_event = None
 def drive(func, inp):
     global state_event
     args = inp.get("args") or {}
+    # `register_clarify` reads `entry.clarify_id` -- an ATTRIBUTE. A fixture that wants the success path passes
+    # entry_as_object=true so the live reference sees a dataclass-like entry instead of a dict.
+    if inp.get("entry_as_object") and isinstance(args.get("entry"), dict):
+        args = dict(args)
+        args["entry"] = types.SimpleNamespace(**args["entry"])
     state = canon(inp.get("state") or {})
     ctx = Ctx(inp.get("io"))
     _TRANSPORTS.clear()
@@ -903,6 +912,7 @@ SEAM_NAMES = [
     "store.sessions.store_owner", "store.sessions.backfill_session_owners",
     "store.lineage.stamp_legacy_compression_chains", "store.admissions.record_retired_media",
     "store_location", "restore_retired", "pending_rows", "queued_controls", "wake_bot_receipts",
+    "control_opened",
     "wake_background_wait", "asyncio.create_task", "mark_producer_admission", "event._on_commit",
     "drop_producer_turn", "busy_row_settled", "drop_capture_lease", "admission_media_references",
     "collect_retired_media", "running_key", "adopts_owner_agent", "admission_display", "reset",

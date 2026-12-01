@@ -1645,3 +1645,22 @@ the oracle execs **only function nodes**, and `_current_bound` was missing from 
 ContextVar with the *unwrapped* execution, so `current_cron_execution()`'s `bound.execution` had nothing to read. All five
 are harness gaps (the live module defines them); the port's own values matched the reference on every case once the
 harness could build them. Stub rule restated: a module stub carries **every public name** its importers reach for.
+
+
+## F65 — A cancelled admission settled into a session nobody had restored, and prompts opened no card (CLOSED, 11 -> 0 of 174)
+
+`_settle_cancelled` starts with `restore_retired(self, ref.session_id)` -- "the committed cancel unpinned it before the loop
+got here" (gateway/session_authority.py:900-901). The port's `sau_settle_cancelled` went straight to `sessions[sid]` and
+`_publish_pending`: a retired conversation that is never restored publishes a pending list into a row no viewer owns, so
+every waiter on that admission (native delivery, API/webhook, ACP, viewer stream) blocks on a completion that cannot be
+delivered. Ported at the head of the function.
+
+`register_approval` and `register_clarify` both end with
+`control_opened(self, session_id, live.controls, data['request_id'])` / `entry.clarify_id` (session_authority.py:1119-1120,
+1127-1128). The port registered the control and returned: the hook that announces the prompt to waiters and the UI was never
+called, so a registered approval opened no card. The same line is also what makes a payload without `request_id` raise
+`KeyError('request_id')` and a mapping `entry` raise `AttributeError('clarify_id')` -- the port silently no-opped both, so a
+caller passing the wrong shape learned nothing. Both ported, with two new fixture cases (`register_approval_opens_control`,
+`register_clarify_opens_control`) whose traces carry a `control_opened` entry: without them the gate is unexercised and the
+area would sweep MATCH with the hook still missing. `entry_as_object` on the clarify case lets the live reference see a
+dataclass-like entry (its `entry.clarify_id` is an attribute read, not a dict lookup).
