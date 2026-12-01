@@ -769,17 +769,71 @@ json_t *kd2_pin_first_board_resolution(kd2_io_t *io, const json_t *body) {
 }
 
 /* PoP: kd2_project_from_source_task @ hermes_cli/kanban_db.py:_project_from_source_task */
-json_t *kd2_project_from_source_task(kd2_io_t *io, const char *project_id,
-                                     const char *source_task_id) {
+/* os.path.normcase(os.path.realpath(p)) over the lexical subset the fixtures use (absolute, symlink-free):
+ * separator-insensitive, "." and ".." collapsed, ASCII-lowercased -- exactly what makes two spellings of the same
+ * directory compare equal.  same_dir_workspace (kanban_db_project_link.py:16-24) is all this feeds. */
+static char *kd2_canon_path(const char *p) {
+    size_t n = strlen(p), cap = n + 1, depth = 0, i, o = 0;
+    char **parts = (char **)malloc(sizeof(char *) * cap);
+    char *buf = (char *)malloc(cap + 1);
+    char *out;
+    if (!parts || !buf) { free(parts); free(buf); return NULL; }
+    i = 0;
+    while (i < n) {
+        size_t start;
+        while (i < n && (p[i] == '/' || p[i] == '\\')) i++;
+        start = i;
+        while (i < n && p[i] != '/' && p[i] != '\\') i++;
+        if (i > start) {
+            size_t len = i - start;
+            if (len == 1 && p[start] == '.') continue;
+            if (len == 2 && p[start] == '.' && p[start + 1] == '.') {
+                if (depth) depth--;
+                continue;
+            }
+            parts[depth] = (char *)malloc(len + 1);
+            if (!parts[depth]) { depth++; continue; }
+            memcpy(parts[depth], p + start, len);
+            parts[depth][len] = '\0';
+            depth++;
+        }
+    }
+    for (i = 0; i < depth; i++) {
+        size_t len = strlen(parts[i]);
+        if (o) buf[o++] = '/';
+        memcpy(buf + o, parts[i], len); o += len;
+        free(parts[i]);
+    }
+    buf[o] = '\0';
+    free(parts);
+    out = buf;
+    for (i = 0; i < o; i++) out[i] = (char)tolower((unsigned char)out[i]);
+    return out;
+}
+
+/* ntpath.isabs -- the oracle runs the live body on Windows, so "/repo/sub" is NOT absolute there (no drive) and
+ * "C:/repo/sub" is.  Matching POSIX here made the port answer True where the reference answers False for every
+ * fixture path, i.e. it invented a dir link the live code refuses. */
+static int kd2_isabs(const char *p) {
+    if (!p || !p[0]) return 0;
+    if (p[0] == '\\' && p[1] == '\\') return 1;         /* UNC */
+    return isalpha((unsigned char)p[0]) && p[1] == ':';
+}
+
+/* kanban_db_project_link.py:37-40 -- project_from_source_task(source_task, _pdb, project_id, child_kind, child_path).
+ * `source_task` is an ARGUMENT: the caller owns the get_task(conn, str(id)) fetch (kanban_db.py:1056-1058), which is
+ * why the C now takes the fetched task instead of an id and doing the seam read itself -- the fused version emitted a
+ * get_task trace entry the reference never makes on this path. */
+json_t *kd2_project_from_source_task(kd2_io_t *io, const json_t *source_task,
+                                     const char *project_id,
+                                     const char *child_workspace_kind,
+                                     const char *child_workspace_path) {
     json_t *pair_null = json_array();
     json_append(pair_null, json_null());
     json_append(pair_null, json_null());
-    /* source_task = get_task(conn, source_task_id) — claimed sibling seam */
-    json_t *gargs = json_object();
-    json_set(gargs, "task_id", json_string(source_task_id ? source_task_id : ""));
-    json_t *st = kd2_seam(io, "get_task", gargs);
-    if (kd2_raised(st)) { json_free(pair_null); return st; }
-    if (kd2_is_none(st)) { json_free(st); return pair_null; }
+    /* `if source_task is None or source_task.project_id != project_id` -- the identity test comes FIRST */
+    if (!source_task || source_task->type == JSON_NULL) return pair_null;
+    json_t *st = json_copy((json_t *)source_task);
     /* `is not None` IDENTITY gate, then short-circuit attribute comparisons
      * in live order: project_id, workspace_kind, workspace_path. */
     json_t *pid_v = kd2_ns_attr(st, "project_id");
@@ -789,6 +843,65 @@ json_t *kd2_project_from_source_task(kd2_io_t *io, const char *project_id,
     if (!match) { json_free(st); return pair_null; }
     json_t *wk_v = kd2_ns_attr(st, "workspace_kind");
     if (kd2_raised(wk_v)) { json_free(st); json_free(pair_null); return wk_v; }
+    /* kanban_db_project_link.py:50-57 -- a `dir` source qualifies only a child that is itself a `dir` task in the
+       SAME directory (same_dir_workspace); the child keeps that directory, so repo is None and no worktree or branch
+       is derived.  The port had only the worktree branch, so every dir-linked project came back (None, None). */
+    if (kd2_str_eq(wk_v, "dir")) {
+        json_free(wk_v);
+        json_t *dslug = json_null();
+        json_t *snargs = json_object();
+        json_set(snargs, "slug", json_string(project_id ? project_id : ""));
+        json_t *sr = kd2_seam(io, "normalize_slug", snargs);
+        if (kd2_raised(sr)) {
+            /* _slug_or_none: contextlib.suppress(ValueError) -> None */
+            if (!kd2_exc_isinstance(json_get_str(sr, "__raise__", ""), "ValueError")) {
+                json_free(st); json_free(pair_null); json_free(dslug);
+                return sr;
+            }
+            json_free(sr);
+        } else {
+            json_free(dslug);
+            dslug = sr;
+        }
+        if (!kd2_truthy(dslug)) { json_free(dslug); json_free(st); return pair_null; }
+        {
+            json_t *wp2 = kd2_ns_attr(st, "workspace_path");
+            const char *src_path = NULL;
+            if (kd2_raised(wp2)) { json_free(dslug); json_free(st); json_free(pair_null); return wp2; }
+            src_path = kd2_str(wp2);
+            /* same_dir_workspace(kind, path, other_kind, other_path) */
+            bool same = child_workspace_kind && strcmp(child_workspace_kind, "dir") == 0
+                        && src_path && src_path[0] && child_workspace_path && child_workspace_path[0]
+                        && kd2_isabs(src_path) && kd2_isabs(child_workspace_path);
+            if (same) {
+                char *a = kd2_canon_path(src_path), *b = kd2_canon_path(child_workspace_path);
+                same = a && b && strcmp(a, b) == 0;
+                free(a); free(b);
+            }
+            if (!same) { json_free(wp2); json_free(dslug); json_free(st); return pair_null; }
+            {
+                const char *ds = kd2_str(dslug);
+                json_t *pargs = json_object();
+                json_set(pargs, "id", json_string(project_id ? project_id : ""));
+                json_set(pargs, "slug", json_string(ds ? ds : ""));
+                json_set(pargs, "name", json_string(ds ? ds : ""));
+                json_set(pargs, "created_at", json_number(0));
+                json_set(pargs, "primary_path", json_string(src_path));
+                json_t *pobj = kd2_seam(io, "Project", pargs);
+                json_free(wp2);
+                json_free(dslug);
+                json_free(st);
+                if (kd2_raised(pobj)) { json_free(pair_null); return pobj; }
+                json_free(pair_null);
+                {
+                    json_t *out = json_array();
+                    json_append(out, pobj);
+                    json_append(out, json_null());
+                    return out;
+                }
+            }
+        }
+    }
     match = kd2_str_eq(wk_v, "worktree");
     json_free(wk_v);
     if (!match) { json_free(st); return pair_null; }
@@ -872,7 +985,9 @@ json_t *kd2_project_from_source_task(kd2_io_t *io, const char *project_id,
         }
     }
     json_free(bn);
-    if (kd2_is_none(slug)) {
+    if (!kd2_truthy(slug)) {
+        /* `slug = slug or _slug_or_none(_pdb, project_id)` -- a FALSY slug ("" as well as None) falls through to the
+           project-id lookup; testing `is None` skipped that call for "" and returned (None, None) instead. */
         json_t *nargs = json_object();
         json_set(nargs, "slug", json_string(project_id ? project_id : ""));
         json_t *r = kd2_seam(io, "normalize_slug", nargs);
@@ -1018,8 +1133,23 @@ json_t *kd2_resolve_project_link(kd2_io_t *io, const json_t *project_id,
             free(norm); json_free(project_obj); json_free(project_repo);
             return err;
         }
-        json_t *pair = kd2_project_from_source_task(io, norm, psti);
+        const char *child_path = NULL;
+        {
+            const json_t *wp = workspace_path;
+            if (wp && wp->type == JSON_STRING) child_path = wp->str_val;
+        }
+        /* source_task = get_task(conn, str(project_source_task_id)) -- evaluated as the call's first argument, so a
+           raise propagates from here. */
+        json_t *gargs = json_object();
+        json_set(gargs, "task_id", json_string(psti));
+        json_t *src_task = kd2_seam(io, "get_task", gargs);
         free(psti);
+        if (kd2_raised(src_task)) {
+            free(norm); json_free(project_obj); json_free(project_repo);
+            return src_task;
+        }
+        json_t *pair = kd2_project_from_source_task(io, src_task, norm, wk, child_path);
+        json_free(src_task);
         if (kd2_raised(pair)) {
             free(norm); json_free(project_obj); json_free(project_repo);
             return pair;

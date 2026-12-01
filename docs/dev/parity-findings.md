@@ -2464,3 +2464,24 @@ import), so the oracle's `ns["set_config_value"]` recorder was never reached and
 `w10_ratelimit_e741d9` 5 cases removed: `agent/rate_limit_credits.py` no longer defines `_is_nous_agent` (its remaining
 defs are `_response_headers`, `_pct`, `_adopt_credits_state`, ...). The C entry point is marked QUARANTINED, not deleted;
 18 cases remain and match.
+
+## F108 — an expectation older than its binary is not a verdict, and the sweep says so
+
+Sweeping my 74-area red list returned `MATCH 2336 NEEDS_PYTHON 121 OTHER 1`. None of the 121 were mismatches: the guard
+read *"binary changed since the expectation was recorded"* (or the oracle-side twin). Every accumulated fix in this
+session -- each `make <file>.o` changing a linked object -- invalidated the recorded goldens for every area that links
+that object, so the sweep stopped comparing instead of reporting red. That is the correct refusal, and it is the reason
+a green count must always name the date it was taken.
+
+The repair order is the same one the pipeline has always demanded, now with the cache rule attached:
+
+1. delete `.testbin/bake_all/<area>.exe*` and `.testbin/bake_all/_objcache/<area>.json` (bake_all_oracles prints **no**
+   `ORACLE <area>: N cases` line when the exe is already up to date -- the scripting trap that made a whole batch read as
+   "silent bake" while the areas were fine);
+2. bake, and read `ORACLE <area>: N cases, M mismatches` -- extract the numbers, never grep for "0 mismatches";
+3. record `--exact --force` **only** when `M == 0`, then sweep.
+
+`tests/reverify_stale2.sh <arealist> <out.tsv> [start] [end]` does exactly that and writes `GREEN | RED | ERROR` rows, so
+the stale backlog converts to verdicts instead of staying a list of "unknown". A `RED` row is a real port defect with a
+measured count; an `ERROR` row is a gate problem (missing def, unbuildable harness), which F103 says is unmeasured rather
+than red.

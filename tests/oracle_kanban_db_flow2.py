@@ -79,6 +79,12 @@ PY = {
     "_copy_capped": "_copy_capped",
 }
 
+# harness name -> (defining module now, live name there)
+MOVED_DEFS = {
+    "_project_from_source_task": (str(QUARRY / "hermes_cli" / "kanban_db_project_link.py"),
+                                  "project_from_source_task"),
+}
+
 MISSING = object()  # script absent / exhausted -> fail closed
 DEFAULT_CAP = 25 * 1024 * 1024
 
@@ -137,6 +143,32 @@ def extract():
                 exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec"), ns)
             except Exception:
                 pass
+    # 4. defs that MOVED into a sibling module, exec'd under the harness's name.
+    # `_project_from_source_task` is `project_from_source_task` in
+    # hermes_cli/kanban_db_project_link.py:37 now -- kanban_db.py:33 only imports it, so the home
+    # module no longer defines it and the whole gate fail-closed on a name that still exists.
+    for _alias, (_mpath, _mname) in MOVED_DEFS.items():
+        if _alias in ns:
+            continue
+        _msrc = open(_mpath, encoding="utf-8").read()
+        _mtree = ast.parse(_msrc)
+        # the moved module's own private helpers travel with the def (`_slug_or_none`,
+        # `same_dir_workspace` at kanban_db_project_link.py:30/:12); without them the extracted
+        # body dies NameError on its first branch.
+        for _node in _mtree.body:
+            if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _node.name != _mname:
+                try:
+                    exec(compile(ast.Module(body=[_node], type_ignores=[]), _mpath, "exec"), ns)
+                except Exception:
+                    pass
+        for _node in _mtree.body:
+            if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _node.name == _mname:
+                exec(compile(ast.Module(body=[_node], type_ignores=[]), _mpath, "exec"), ns)
+                ns[_alias] = ns[_mname]
+                break
+        else:
+            print(f"FATAL kanban_db_flow2: moved def {_mname} absent from {_mpath}")
+            sys.exit(2)
     required = list(PY.values()) + [
         "DEFAULT_BOARD", "_BOARD_SLUG_RE", "KANBAN_ATTACHMENT_MAX_BYTES",
         "ArtifactPreservationError", "_PIN_FIRST_BOARD_RESOLUTION", "Task",
@@ -498,7 +530,15 @@ def run_case(func, inp):
                        inp.get("workspace_kind", "scratch"), inp.get("workspace_path"))
         elif func == "_project_from_source_task":
             pdb = sys.modules["hermes_cli.projects_db"]
-            r = NS[py](None, pdb, inp.get("project_id", ""), inp.get("source_task_id", ""))
+            # kanban_db_project_link.py:37-40 now also takes the CHILD's workspace: a dir source only links a
+            # child that is itself a dir task in the same directory (same_dir_workspace, :16-24).
+            # the live body reads source_task as ATTRIBUTES (`source_task.project_id`), so the fixture's plain record
+            # must be a namespace object here, exactly like get_task's own return in the composed case.
+            _st = inp.get("source_task")
+            if isinstance(_st, dict):
+                _st = types.SimpleNamespace(**_st)
+            r = NS[py](_st, pdb, inp.get("project_id", ""),
+                       inp.get("child_workspace_kind"), inp.get("child_workspace_path"))
         elif func == "_stage_completion_artifacts":
             kw = {}
             if "uploaded_by" in inp:

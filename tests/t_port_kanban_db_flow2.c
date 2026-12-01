@@ -88,8 +88,10 @@ static json_t *kd2_run_case(const char *func, json_t *in) {
                                        json_get_str(in, "workspace_kind", "scratch"),
                                        json_obj_get(in, "workspace_path"));
     } else if (strcmp(func, "_project_from_source_task") == 0) {
-        ret = kd2_project_from_source_task(&io, json_get_str(in, "project_id", ""),
-                                           json_get_str(in, "source_task_id", ""));
+        ret = kd2_project_from_source_task(&io, json_obj_get(in, "source_task"),
+                                           json_get_str(in, "project_id", ""),
+                                           json_get_str(in, "child_workspace_kind", NULL),
+                                           json_get_str(in, "child_workspace_path", NULL));
     } else if (strcmp(func, "_stage_completion_artifacts") == 0) {
         ret = kd2_stage_completion_artifacts(&io, json_get_str(in, "task_id", ""),
                                              json_obj_get(in, "metadata"),
