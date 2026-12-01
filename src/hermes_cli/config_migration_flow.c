@@ -710,6 +710,9 @@ static const char *const CMF_OFF_YUANBAO[] = {
     "telegram", "webhook", "wecom", "wecom_callback", "weixin", "whatsapp",
     "whatsapp_cloud",
 };
+static const char *const CMF_TS_FEISHU[] = { "feishu_doc", "feishu_drive" };
+static const char *const CMF_LEGACY_FEISHU[] = { "hermes-feishu", "hermes-gateway" };
+static const char *const CMF_OFF_FEISHU[] = { "a2a", "acp", "api_server", "bluebubbles", "buzz", "cli", "cron", "dingtalk", "discord", "email", "google_chat", "homeassistant", "irc", "line", "matrix", "mattermost", "msgraph_webhook", "ntfy", "photon", "qqbot", "raft", "relay", "signal", "simplex", "slack", "sms", "teams", "telegram", "webhook", "wecom", "wecom_callback", "weixin", "whatsapp", "whatsapp_cloud", "yuanbao" };
 static const char *const CMF_TS_HOMEASSISTANT[] = { "homeassistant" };
 static const char *const CMF_TS_CAMOFOX[] = { "camofox" };
 static const char *const CMF_TS_YUANBAO[] = { "yuanbao" };
@@ -742,6 +745,14 @@ static const cmf_feature_t CMF_LEFT_CORE[] = {
         "your Langfuse keys and HERMES_LANGFUSE_* settings are unchanged; the plugin is now "
         "`langfuse` (was observability/langfuse)",
         NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
+    CMF_FEATURE("google-meet", "Google Meet",
+        "the meet_* tools, `hermes meet`, HERMES_MEET_* settings and your meeting files are unchanged; "
+        "the plugin is now `google-meet` (was google_meet)",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
+    CMF_FEATURE("teams-pipeline", "Teams meeting pipeline",
+        "`hermes teams-pipeline`, MSGRAPH_* settings, platforms.teams.extra.meeting_pipeline and "
+        "teams_pipeline_store.json are unchanged; the plugin is now `teams-pipeline` (was teams_pipeline)",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
     CMF_FEATURE("mcp-serve", "Hermes as an MCP server",
         "the conversation tools keep their names; MCP clients change their args to [\"mcp-serve\"]",
         NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
@@ -764,6 +775,28 @@ static const cmf_feature_t CMF_LEFT_CORE[] = {
     CMF_FEATURE("yuanbao", "Yuanbao",
         "YUANBAO_* settings, platforms.yuanbao, YUANBAO_HOME_CHANNEL and the yb_* tool names are unchanged",
         CMF_TS_YUANBAO, 1, CMF_OFF_YUANBAO, 35, NULL, 0, CMF_LEGACY_YUANBAO, 2, 0),
+    /* The platform rows that left core later (release 55) -- they carry left_at, so the "left in this release"
+       announcement and the version gate missed every one of them while the table stopped at yuanbao. */
+    CMF_FEATURE("dingtalk", "DingTalk",
+        "DINGTALK_* settings, platforms.dingtalk and DINGTALK_HOME_CHANNEL are unchanged",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 55),
+    CMF_FEATURE("wecom", "WeCom",
+        "WECOM_* settings, platforms.wecom and WECOM_HOME_CHANNEL are unchanged",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 55),
+    CMF_FEATURE("wecom", "WeCom callback",
+        "WECOM_CALLBACK_* settings and platforms.wecom_callback are unchanged",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 55),
+    CMF_FEATURE("weixin", "Weixin",
+        "WEIXIN_* settings, platforms.weixin, WEIXIN_HOME_CHANNEL, the QR-login account files and "
+        "`hermes gateway setup` are unchanged",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
+    CMF_FEATURE("qqbot", "QQ Bot",
+        "QQ_*/QQBOT_* settings, platforms.qqbot and QQBOT_HOME_CHANNEL are unchanged",
+        NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0),
+    CMF_FEATURE("feishu", "Feishu / Lark",
+        "FEISHU_* settings, platforms.feishu, FEISHU_HOME_CHANNEL and the feishu_doc_read / feishu_drive_* "
+        "tool names are unchanged",
+        CMF_TS_FEISHU, 2, CMF_OFF_FEISHU, 35, NULL, 0, CMF_LEGACY_FEISHU, 2, 0),
 };
 #define CMF_N_FEATURES (sizeof(CMF_LEFT_CORE) / sizeof(CMF_LEFT_CORE[0]))
 
@@ -838,33 +871,61 @@ static bool cmf_scope_kept(const json_t *config, const cmf_feature_t *f) {
 }
 
 /* ── _core_carried ─────────────────────────────────────────────────────── */
-static bool cmf_carries(const cmf_feature_t *f, const char *name) {
-    if (cmf_cstr_in(f->toolsets, f->n_toolsets, name) ||
-        cmf_cstr_in(f->replaces, f->n_replaces, name))
-        return true;
-    if (strcmp(name, "hermes") == 0)
-        return cmf_carries(f, "hermes-cli") || cmf_carries(f, "hermes-api-server");
+/* PoP: cmf_core_carried_set @ hermes_cli/left_core_migration.py:_core_carried
+ *
+ * The reference returns a SET of the feature's toolsets that core resolved on for this selection:
+ *   - a name in feature.toolsets carries exactly that toolset,
+ *   - a name in feature.replaces_toolsets carries ALL of them,
+ *   - "hermes" is the legacy composite (hermes-cli | hermes-api-server),
+ *   - any other "hermes-<platform>" carries all of them unless <platform> is in off_platforms.
+ * The port returned a single bool, and migrate_home used it as "skip this platform entirely":
+ * `missing = [ts for ts in feature.toolsets if ts not in current and ts not in carried]` only skips the toolsets that
+ * were actually carried, so a partial carry still records the rest in known_plugin_toolsets. With the bool, a platform
+ * where core carried ONE toolset recorded NONE of the others -- the profile kept seeing them as known-and-off. */
+#define CMF_MAX_TS 32
+
+static void cmf_carry_mark(const cmf_feature_t *f, const char *name, unsigned char *m) {
+    size_t i;
+    if (!name) return;
+    if (cmf_cstr_in(f->toolsets, f->n_toolsets, name)) {
+        for (i = 0; i < f->n_toolsets && i < CMF_MAX_TS; i++)
+            if (strcmp(f->toolsets[i], name) == 0) m[i] = 1;
+        return;
+    }
+    if (cmf_cstr_in(f->replaces, f->n_replaces, name)) {
+        for (i = 0; i < f->n_toolsets && i < CMF_MAX_TS; i++) m[i] = 1;
+        return;
+    }
+    if (strcmp(name, "hermes") == 0) {   /* tools_config resolves the composite as hermes-cli + hermes-api-server */
+        cmf_carry_mark(f, "hermes-cli", m);
+        cmf_carry_mark(f, "hermes-api-server", m);
+        return;
+    }
     if (strncmp(name, "hermes-", 7) == 0) {
         char *suffix = strdup(name + 7);
-        if (!suffix) return false;
-        for (char *p = suffix; *p; p++)
-            if (*p == '-') *p = '_';
-        bool off = cmf_cstr_in(f->off, f->n_off, suffix);
+        if (!suffix) return;
+        for (char *p = suffix; *p; p++) if (*p == '-') *p = '_';
+        if (!cmf_cstr_in(f->off, f->n_off, suffix))
+            for (i = 0; i < f->n_toolsets && i < CMF_MAX_TS; i++) m[i] = 1;
         free(suffix);
-        return !off;
     }
-    return false;
 }
 
-/* PoP: cmf_core_carried @ hermes_cli/left_core_migration.py:_core_carried */
-bool cmf_core_carried(const cmf_feature_t *f, const json_t *selection) {
-    if (!selection || selection->type != JSON_ARRAY) return false;
+void cmf_core_carried_mask(const cmf_feature_t *f, const json_t *selection, unsigned char *mask) {
+    if (!f || !mask) return;
+    memset(mask, 0, CMF_MAX_TS);
+    if (!selection || selection->type != JSON_ARRAY) return;
     for (size_t i = 0; i < selection->c.count; i++) {
         char *s = cmf_py_str(selection->c.items[i]);
-        bool hit = s && cmf_carries(f, s);
-        free(s);
-        if (hit) return true;
+        if (s) { cmf_carry_mark(f, s, mask); free(s); }
     }
+}
+
+bool cmf_core_carried(const cmf_feature_t *f, const json_t *selection) {
+    unsigned char mask[CMF_MAX_TS];
+    cmf_core_carried_mask(f, selection, mask);
+    for (size_t i = 0; i < f->n_toolsets && i < CMF_MAX_TS; i++)
+        if (mask[i]) return true;
     return false;
 }
 
@@ -1170,8 +1231,10 @@ json_t *cmf_record_migration(cmf_io_t *io, const char *home, const cmf_feature_t
         json_t *known = json_obj_get(config, "known_plugin_toolsets");
         bool known_existing = known && known->type == JSON_OBJECT;
         if (!known_existing) known = json_object();
+        unsigned char carried_mask[CMF_MAX_TS];
         for (size_t i = 0; i < n_sels; i++) {
             const char *platform = sels[i].platform;
+            memset(carried_mask, 0, sizeof carried_mask);
             json_t *sel = sels[i].sel;
             bool is_off = cmf_cstr_in(f->off, f->n_off, platform);
             if (!sel && !is_off) continue;
@@ -1184,7 +1247,7 @@ json_t *cmf_record_migration(cmf_io_t *io, const char *home, const cmf_feature_t
                     json_free(config); free(path); free(home_posix);
                     return cmf_make_raise("TypeError", msg);
                 }
-                if (cmf_core_carried(f, sel)) continue;
+                cmf_core_carried_mask(f, sel, carried_mask);
             }
             json_t *cur = json_obj_get(known, platform);
             if (!cur || cur->type != JSON_ARRAY) cur = NULL;
@@ -1193,6 +1256,7 @@ json_t *cmf_record_migration(cmf_io_t *io, const char *home, const cmf_feature_t
             bool any_missing = false;
             for (size_t t = 0; t < f->n_toolsets; t++) {
                 if (cmf_str_member(cur, f->toolsets[t])) continue;
+                if (t < CMF_MAX_TS && carried_mask[t]) continue;   /* partial carry still records the rest */
                 any_missing = true;
                 if (n_strs == cap_strs) { cap_strs = cap_strs ? cap_strs * 2 : 8; strs = (char **)realloc(strs, cap_strs * sizeof(char *)); }
                 strs[n_strs++] = strdup(f->toolsets[t]);

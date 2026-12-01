@@ -136,7 +136,14 @@ static json_t *cmf_run_case(const char *func, json_t *in) {
         cmf_mark(config_out, json_get_str(in, "key", ""), f);
         ret = json_null();
     } else if (strcmp(func, "core_carried") == 0) {
-        ret = json_bool(cmf_core_carried(f, json_obj_get(in, "selection")));
+        {
+            unsigned char mask[CMF_MAX_TS];
+            cmf_core_carried_mask(f, json_obj_get(in, "selection"), mask);
+            json_t *arr = json_array();
+            for (size_t t = 0; t < f->n_toolsets && t < CMF_MAX_TS; t++)
+                if (mask[t]) json_append(arr, json_string(f->toolsets[t]));
+            ret = arr;
+        }
     } else if (strcmp(func, "predates_split") == 0) {
         ret = cmf_predates_split(&io, json_get_str(in, "home", ""), f);
     } else if (strcmp(func, "record_core_use") == 0) {

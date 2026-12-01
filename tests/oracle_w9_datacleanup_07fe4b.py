@@ -46,6 +46,18 @@ class FakePath:
     def __truediv__(self, part):
         return FakePath(posixpath.join(self._s, str(part)))
 
+    # pathlib's own API, which the reference uses directly (`home.joinpath(name)`); the fake carried only `/` and
+    # every plan() case died with AttributeError before the comparison, so 11 cases compared a raised oracle to a
+    # real C result.
+    def joinpath(self, *parts):
+        out = self._s
+        for part in parts:
+            out = posixpath.join(out, str(part))
+        return FakePath(out)
+
+    def is_absolute(self):
+        return self._s.startswith("/")
+
     @property
     def anchor(self):
         return "/"

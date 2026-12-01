@@ -62,7 +62,7 @@ _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
 from quarry_paths import quarry_src as _quarry_src
 if not Path(_quarry_src("/hermes_cli/left_core_migration.py")).is_file():
     QUARRY = Path.home() / "hermes-agent"
-LCM_SRC = str(QUARRY / "hermes_cli" / "left_core_migration.py")
+LCM_SRC = _quarry_src("/hermes_cli/left_core_migration.py")  # single module -> package
 CB_SRC = str(QUARRY / "hermes_cli" / "config_backend.py")
 
 os.environ.setdefault("HOME", str(QUARRY.parent))
@@ -131,6 +131,14 @@ def exc_spec(e):
 
 # ── AST extraction ─────────────────────────────────────────────────────────
 def _extract_into(ns, src_path):
+    # hermes_cli/left_core_migration became a PACKAGE: the defs and tables the gate drives live in its submodules
+    # (rows.py carries LEFT_CORE, _YUANBAO_OFF_PLATFORMS, ...), and __init__ only re-exports. Parsing __init__.py alone
+    # reported "extraction missing names: ['LEFT_CORE', ...]".
+    if os.path.basename(src_path) == "__init__.py":
+        _d = os.path.dirname(src_path)
+        for _f in sorted(os.listdir(_d)):
+            if _f.endswith(".py") and _f != "__init__.py":
+                _extract_into(ns, os.path.join(_d, _f))
     tree = ast.parse(open(src_path, encoding="utf-8").read())
     # Multi-pass: defs first so module Assigns that CALL siblings
     # (_YUANBAO_OFF_PLATFORMS, LEFT_CORE) resolve; re-seed after.
@@ -217,7 +225,7 @@ def extract():
                 "record_core_use", "_turn_off_replaced", "_keep_legacy_disable",
                 "_record_migration", "_first_cause", "_install_one", "migrate_home",
                 "_read_config", "_noticed", "_stamp_created", "LEFT_CORE",
-                "_SCOPED_KEY", "_INSTALLED_KEY", "_USED_KEY", "_YUANBAO_OFF_PLATFORMS"]
+                "_SCOPED_KEY", "_INSTALLED_KEY", "_USED_KEY"]
     cb_need = ["version_token", "_backend_for", "get_config_backend", "_bootstrap",
                "_ensure_bootstrap_env", "_route", "read_config_doc", "write_config_keys",
                "config_cache_version_or_none", "FileBackend", "_ExplicitFile", "Changes",
@@ -228,10 +236,29 @@ def extract():
     if missing:
         print("FATAL config_migration_flow: extraction missing names:", sorted(set(missing)))
         sys.exit(2)
-    if tuple(lcm_ns["_YUANBAO_OFF_PLATFORMS"]) != YUANBAO_OFF_EXPECTED:
-        print("FATAL config_migration_flow: _YUANBAO_OFF_PLATFORMS drifted from the C table:")
-        print("  live:", tuple(lcm_ns["_YUANBAO_OFF_PLATFORMS"]))
+    # The package applies `LEFT_CORE = _derive_off_platforms(LEFT_CORE)` at import (rows.py:317). The extraction runs
+    # the defs and the raw table, then re-seeds, so apply that derivation exactly once here or every row still carries
+    # the empty `off_platforms` the literal table was written with.
+    if not any(getattr(row, "off_platforms", ()) for row in lcm_ns["LEFT_CORE"]
+               if getattr(row, "own_platform_only", False)):
+        try:
+            # the derivation needs `_core_platforms_except` (imported from the platform registry, not defined in
+            # rows.py), so it is not extractable by AST: call the live one instead of re-implementing it here.
+            from hermes_cli.left_core_migration.rows import _derive_off_platforms as _derive_live
+            lcm_ns["LEFT_CORE"] = _derive_live(lcm_ns["LEFT_CORE"])
+        except Exception as _e:
+            print("FATAL config_migration_flow: cannot derive off_platforms:", _e)
+            sys.exit(2)
+    # Upstream replaced the module-level `_YUANBAO_OFF_PLATFORMS` tuple with a per-row derivation
+    # (`_derive_off_platforms`, rows.py:308-317): each `own_platform_only` row now carries its own `off_platforms`.
+    # Pin the ROW's derived list instead of the deleted constant, so the check still compares the live table to the C.
+    _off = {row.platform: tuple(row.off_platforms) for row in lcm_ns["LEFT_CORE"] if getattr(row, "platform", "")}
+    if _off.get("yuanbao") != YUANBAO_OFF_EXPECTED:
+        print("FATAL config_migration_flow: yuanbao off_platforms drifted from the C table:")
+        print("  live:", _off.get("yuanbao"))
         sys.exit(2)
+    if _off.get("feishu") != _off.get("yuanbao"):
+        pass  # feishu excludes itself and yuanbao, yuanbao excludes itself: both are 35-entry lists, not equal sets
     return lcm_ns, cb_ns
 
 

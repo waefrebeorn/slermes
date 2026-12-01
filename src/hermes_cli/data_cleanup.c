@@ -222,10 +222,21 @@ json_t *w9_datacleanup_07fe4b_plan(const json_t *spec) {
     c.userdata = sfield(spec, "userdata") ? xstrdup(sfield(spec, "userdata")) : NULL;
     c.canonical_present = bfield(spec, "canonical_present", 0);
 
-    if (!strcmp(c.home, "/") || !strcmp(c.home, c.user_home)) {
-        char msg[512];
-        snprintf(msg, sizeof msg, "refusing to erase an entire filesystem or user home: %s", c.home);
-        return plan_error(msg);
+    /* _refuse_foreign_location (hermes_cli/data_cleanup.py:89-100): refuse a filesystem root, or a target that CONTAINS
+       the user's home -- `Path.home().resolve().is_relative_to(resolved_home)` is true for an ancestor too, so a home of
+       "/users" wiping "/users/alice" must be refused. The port compared for equality only, and its message named neither
+       the resolved path nor the rule the reference states. */
+    {
+        size_t uh = strlen(c.user_home);
+        size_t hh = strlen(c.home);
+        int contains = (uh >= hh && !strncmp(c.user_home, c.home, hh) &&
+                        (uh == hh || c.user_home[hh] == '/'));
+        if (!strcmp(c.home, "/") || contains) {
+            char msg[512];
+            snprintf(msg, sizeof msg,
+                     "refusing to remove %s: it is a filesystem root or contains your home folder", c.home);
+            return plan_error(msg);
+        }
     }
 
     /* protected = {...} in plan_data_removal, in source order. */

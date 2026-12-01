@@ -1970,3 +1970,40 @@ it before `sys.modules["tools.mcp_tool_x"] = m` raises `KeyError` at import). 16
 **Class rule:** a stub keyed by module path is only valid while that path exists. After `sync-upstream.sh`, resolve every
 `tools.*` stub name against the quarry before trusting any verdict from that area -- a moved module turns a stub into a
 no-op and the gate silently measures the reference against itself.
+
+
+## F84 — `_core_carried` is a SET, not a predicate; the port skipped whole platforms (CLOSED in C, area red at 45)
+
+`_core_carried(feature, selection) -> set[str]` (hermes_cli/left_core_migration/migrate.py:77-92) answers *which* of the
+feature's toolsets core resolved on: a name in `feature.toolsets` carries that one, a name in `replaces_toolsets` carries
+all of them, `"hermes"` is the legacy composite, and any other `hermes-<platform>` carries all unless `<platform>` is in
+`off_platforms`. The only caller uses the result by MEMBERSHIP:
+
+    missing = [ts for ts in feature.toolsets if ts not in current and ts not in carried]
+
+The port collapsed it to `bool` and the caller did `if (cmf_core_carried(...)) continue;` — skip the whole platform. So a
+platform where core carried ONE of two toolsets recorded NONE of them in `known_plugin_toolsets`, and the profile read
+the other as known-and-off. Now `cmf_core_carried_mask()` fills a per-toolset mask, the caller skips member toolsets, and
+the harness emits the sorted list the reference returns.
+
+## F85 — LEFT_CORE grew from 9 rows to 17; the port's table stopped at yuanbao (PARTIAL: 8 rows added)
+
+Live `LEFT_CORE` (hermes_cli/left_core_migration/rows.py) now carries 17 rows in tuple order: homeassistant, spotify,
+langfuse, **google-meet**, **teams-pipeline**, mcp-serve, camofox, singularity, agent-importers, github-copilot, yuanbao,
+**dingtalk**, **wecom**, **wecom(wecom_callback)**, **weixin**, **qqbot**, **feishu**. The port had the original 9. The
+missing rows carry `left_at = 55` for dingtalk/wecom/wecom_callback -- they drive the "left in this release" announcement
+and the version gate -- and `feishu` is `own_platform_only` with a 35-entry `off_platforms`, so its toolset-scope
+conversion never ran. All 8 rows are transcribed (labels, `unchanged` texts, toolsets `feishu_doc`/`feishu_drive`,
+legacy `hermes-feishu`/`hermes-gateway`, `left_at`).
+
+Also: upstream replaced the module-level `_YUANBAO_OFF_PLATFORMS` tuple with a per-row derivation
+(`_derive_off_platforms`, rows.py:308-317). The oracle's byte-pin against the deleted constant is now a pin on the
+yuanbao row's derived `off_platforms`, and the oracle applies the live derivation (it needs `_core_platforms_except`,
+which is imported, so it is not AST-extractable) -- before that the extraction ran with empty per-row lists and the area
+could not execute at all.
+
+**State: `config_migration_flow` is RED at 45/192** (backend_for 11, install_one 10, record_core_use 7, bootstrap 5,
+migrate_home 4, ensure_bootstrap_env 3, ...). Not recorded. The first `backend_for` diff shows the reference raising
+`ConfigBackendUnavailable("HERMES_CONFIG_BACKEND='remote' is not a config backend this build provides (expected 'file' or
+'remote')")` -- a message that names the requested backend as available -- against a C that resolves the backend, so the
+oracle's backend registry stub and the fixture disagree before any port question is decided.
