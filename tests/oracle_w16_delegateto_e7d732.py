@@ -41,10 +41,14 @@ def load(name, rel):
 
 pkg("tools")
 pkg("agent")
+# 4ae91d1a13: the delegation runtime moved tools/delegate_tool_*.py -> agent/subagents/*. The module
+# names in this oracle were part of the old layout, so both the stub target and the loaded name are
+# stale even though the file path was fixed (F29).
+pkg("agent.subagents")
 stub("agent.interrupt_compat", request_hard_interrupt=lambda *a, **k: True)
 stub("tools.registry", tool_error=lambda msg, **kw: str(msg))
-stub("tools.delegate_tool_auto_resume", waiting_entries=lambda pa: [], dismiss=lambda pa, sid: None)
-live = load("tools.delegate_tool_registry", "tools/delegate_tool_registry.py")
+stub("agent.subagents.auto_resume", waiting_entries=lambda pa: [], dismiss=lambda pa, sid: None)
+live = load("agent.subagents.registry", "agent/subagents/registry.py")
 
 
 class _Agent:

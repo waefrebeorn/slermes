@@ -42,12 +42,13 @@ def load(name, rel):
 
 pkg("tools")
 pkg("agent")
-stub("tools.delegate_tool_registry",
+pkg("agent.subagents")
+stub("agent.subagents.registry",
      _active_subagents={}, _active_subagents_lock=threading.Lock())
 FLAGS = {"ctx_files": ""}
 stub("agent.prompt_cache_boundary", register_stable_prefix=lambda p: None)
 stub("agent.prompt_builder", build_context_files_prompt=lambda **kw: FLAGS["ctx_files"])
-live = load("tools.delegate_tool_progress", "tools/delegate_tool_progress.py")
+live = load("agent.subagents.progress", "agent/subagents/progress.py")
 
 
 def live_out(rec):

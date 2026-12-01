@@ -59,3 +59,20 @@ a silent area.
 **Rule for future moves:** never patch an oracle to a guessed path. Take the rename from
 `git log --diff-filter=D --name-status -- <path>` (or `git show --stat <commit> | grep '=>'`), add it to `RENAMES`, and let
 the resolver be the single place that knows where a module lives.
+
+## Class C — the oracle named the old MODULE, not just the old path
+
+A path swap is not always enough. Three delegation oracles loaded their target by **module name** as well:
+
+    pkg("agent"); stub("tools.delegate_tool_auto_resume", ...)
+    live = load("tools.delegate_tool_registry", "tools/delegate_tool_registry.py")
+
+After `4ae91d1a13` the module is `agent.subagents.registry`, and the file lives inside a package, so a bare
+`spec_from_file_location(name, path)` also breaks package-relative imports. The repair is three-part: register
+`agent.subagents` as a package, rename every stub target, and load the module under its NEW dotted name.
+
+Green after that: `w16_delegateto_e7d732` and `w16_delegateto_dd6882` (bake green, record green, sweep MATCH).
+
+**Still open:** `w16_delegateto_2d04d4` — its `child_run` stub replaces the module, but `spawn.py` imports `_ChildRun` (a
+class) from it, so the stub has to carry a real stand-in with the same behaviour. A synthetic class would change what the
+gate measures, so it is left red with the reason rather than patched into a false green.

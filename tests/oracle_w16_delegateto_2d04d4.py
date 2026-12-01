@@ -51,18 +51,18 @@ stub("tools.async_delegation",
      _new_delegation_id=lambda: "d", record_unit_child=noop,
      _current_origin_session_id=lambda: "",
      dispatch_async_delegation_batch=lambda **k: {}, push_task_failure_notice=noop)
-stub("tools.delegate_tool_child_run",
+stub("agent.subagents.child_run",
      _attach_child=noop, _close_child=noop, _detach_child=noop,
      _fabricated_entry=lambda *a, **k: {}, _signal_child_stop=noop)
-stub("tools.delegate_tool_config",
+stub("agent.subagents.config",
      _get_max_async_children=lambda: 0, _get_prefix_stagger_seconds=lambda: 0.0,
      _get_independent_completions=lambda: False)
-stub("tools.delegate_tool_progress",
+stub("agent.subagents.progress",
      SUBAGENT_FAILURE_STATUSES=frozenset({"failed", "error", "timeout"}),
      _print_completion_line=noop, _quiet=contextlib.nullcontext,
      describe_subagent_failure=lambda *a, **k: "", format_batch_tag=lambda *a, **k: "")
-stub("tools.delegate_tool_registry", _capture_gateway_steer_authority=lambda s: (None, None))
-stub("tools.delegate_tool_results", _finalize_child_results=noop)
+stub("agent.subagents.registry", _capture_gateway_steer_authority=lambda s: (None, None))
+stub("agent.subagents.results", _finalize_child_results=noop)
 
 FLAGS = {"env": {}, "finite": None, "async_supported": False, "async_raises": False}
 
@@ -79,7 +79,7 @@ stub("gateway.session_context",
      session_history_delivery_supported=lambda: False)
 stub("gateway.session_finite", finite_turn_required=lambda: FLAGS["finite"])
 
-live = load("tools.delegate_tool_dispatch", "tools/delegate_tool_dispatch.py")
+live = load("agent.subagents.spawn", "agent/subagents/spawn.py")
 
 
 class _Child:
