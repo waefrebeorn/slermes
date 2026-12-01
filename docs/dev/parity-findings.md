@@ -894,3 +894,43 @@ the oracle can serve but no current target calls (`FakePath.mkdir` is still boun
 seam the oracle cannot answer.
 
 Green: `photon_auth_flow2` 256/256 (bake oracle_ok=1 -> RECORDED=1 -> sweep MATCH).
+
+
+## F36 — the reference imported from an INSTALLED Hermes, and the fixture baked that ImportError as the answer
+
+Three areas in one stretch, all with the same signature and none of them a port defect:
+
+**`web_git_flow` (24 cases).** `NameError: name '_git_argv0_unusable' is not defined`. The oracle carried a comment
+saying that module-level import was "never called by the unclaimed targets" -- it was: `review_revert` calls it
+(`hermes_cli/main_web_build.py:57`). It is a predicate that decides whether to REFUSE ("git is unusable"), and the port
+models "never refuse", so `False` is the faithful binding. The refuse branch stays unseamed on both sides, which is a
+coverage hole to open deliberately, not to paper over.
+
+**`run_shutdown_flow2` (23 cases).** The port recorded `async_delegation.active_count` and the reference answered 0 with
+an EMPTY trace. The oracle stubbed `tools.async_delegation`, but `gateway/run_shutdown.py:179` now does
+`from agent.subagents.background import active_count` **inside a try/except that turns any exception into 0**. The stale
+stub made the import raise, the except swallowed it, and the rename was invisible -- the same class as `tools.mcp_tool_*`.
+Once the module was stubbed the next layer appeared: `_active_api_worker_count` reads
+`sys.modules.get("gateway.platforms.api_server_runs")` and the extraction namespace had no `sys`.
+
+**`tui_methods_misc_flow` (23 -> 0 of 227).** Two independent reference-fidelity defects:
+
+1. The oracle set `sys.modules["hermes_cli"].__path__ = []`, so `from hermes_cli.codex_runtime_switch import
+   runtime_flag_args` resolved to an **installed Hermes copy**
+   (`AppData\Local\hermes\installs\<id>\...\workspace\hermes_cli\codex_runtime_switch.py`) that has no
+   `runtime_flag_args`. Twelve cases recorded that ImportError as the EXPECTED answer. The submodule is now built from the
+   quarry by AST, so it cannot drift.
+2. `_SLASH_MIRRORS` is keyed by the BARE verb: `"reload": _mirror_reload_mcp`. The port matched `"reload-mcp"`, which
+   inverted the pair -- `/reload` fell through to the early return while `/reload-mcp` ran a mirror the reference does not
+   have. The port also dropped the `arg.split()[:1] == ["mcp"]` guard entirely, so it reloaded MCP for every `/reload`.
+
+### The tooling gap this exposed (and closed)
+
+`bake_all_oracles.py` validates but never writes an answer, and `record_expected.py` writes expectations from the
+**harness** while flagging `RECORDED_RED` when the oracle disagrees. So a stale `out` yields a `sweep MATCH` that means
+nothing: the expectation was captured from the side that was wrong. `tui_methods_misc_flow` sat at "MATCH" with 19
+recorded answers still holding that ImportError.
+
+`tests/rebaseline_out.py` closes it: it imports the oracle, calls the oracle's own `drive(func, case_in)` per case, and
+rewrites `out`, printing every changed case. It refuses to run when the oracle exposes no `drive()` and when any case
+errors -- a rebaseline must never invent an answer.

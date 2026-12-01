@@ -79,7 +79,45 @@ except Exception:
     pass
 
 _REPO = Path(__file__).resolve().parent.parent
-Q = _os_real.path.expanduser("~/hermes-agent")
+def _find_quarry():
+    """The quarry path, resolved without trusting the environment.
+
+    expanduser("~") returns its argument UNCHANGED when it cannot resolve "~" -- which happened whenever this oracle ran
+    under a shell that had scrubbed HOME/USERPROFILE, and the result was a FileNotFoundError on the literal path
+    '~/hermes-agent\\tui_gateway\\methods_slash.py' before a single case ran. It is intermittent by construction: the
+    same file works under one launcher and dies under another. So: environment first, then the sibling checkout of this
+    repo (both live side by side under the same user), then expanduser as a last resort -- and fail loudly if none of
+    them is a directory, instead of opening a tilde path.
+    """
+    cands = []
+    for var in ("HERMES_QUARRY", "USERPROFILE", "HOME"):
+        base = _os_real.environ.get(var)
+        if base:
+            cands.append(_os_real.path.join(base, "hermes-agent"))
+    cands.append(str(_REPO.parent / "hermes-agent"))
+    cands.append(_os_real.path.expanduser("~/hermes-agent"))
+    for c in cands:
+        if _os_real.path.isdir(_os_real.path.join(c, "tui_gateway")):
+            return c
+    raise RuntimeError("cannot locate the quarry checkout; tried: %s" % cands)
+
+
+Q = _find_quarry()
+
+# Import the quarry, not whatever hermes_cli an install left on sys.path. Without this the reference resolved
+# hermes_cli.codex_runtime_switch to
+#   C:\Users\eman5\AppData\Local\hermes\installs\<id>\environments\<id>\workspace\hermes_cli\codex_runtime_switch.py
+# which has no runtime_flag_args, so 12 _mirror_slash_side_effects cases recorded an ImportError as the EXPECTED answer
+# and the port was graded against a copy of the reference that is not the reference. A baked-in ImportError is always
+# worth reading as "the oracle imported the wrong tree" before it is read as a port defect.
+if Q not in sys.path:
+    sys.path.insert(0, Q)
+for _name in [n for n in list(sys.modules) if n == "hermes_cli" or n.startswith(
+        ("hermes_cli.", "hermes_constants", "tools.", "agent.", "gateway."))]:
+    _mod = sys.modules.get(_name)
+    _f = getattr(_mod, "__file__", None) or ""
+    if _f and not _os_real.path.abspath(_f).lower().startswith(_os_real.path.abspath(Q).lower()):
+        del sys.modules[_name]
 SRC = _os_real.path.join(Q, "tui_gateway", "methods_slash.py")
 
 _FLAGS = _fut.annotations.compiler_flag
@@ -505,6 +543,27 @@ for _pkg in ("agent", "hermes_cli", "tools", "persistence",
     if _pkg not in sys.modules:
         new_module(_pkg)
     sys.modules[_pkg].__path__ = []
+
+# hermes_cli.codex_runtime_switch.runtime_flag_args: the reference routes `/model --runtime` on this predicate
+# (hermes_cli/codex_runtime_switch.py:44). The `hermes_cli` stub below sets __path__ = [] so the submodule is NOT taken
+# from the quarry -- it resolved to an INSTALLED Hermes copy
+# (C:\Users\eman5\AppData\Local\hermes\installs\<id>\...\workspace\hermes_cli\codex_runtime_switch.py), which has no
+# runtime_flag_args, and twelve _mirror_slash_side_effects cases recorded that ImportError as the EXPECTED answer. Load
+# the real function from the quarry by AST instead of copying it, so it cannot drift from the reference.
+_CRS_SRC = _os_real.path.join(Q, "hermes_cli", "codex_runtime_switch.py")
+_CRS_MOD = new_module("hermes_cli.codex_runtime_switch")
+if _os_real.path.isfile(_CRS_SRC):
+    _crs_text = open(_CRS_SRC, encoding="utf-8").read()
+    _crs_ns = {"__name__": "hermes_cli.codex_runtime_switch", "__file__": _CRS_SRC,
+               "Optional": __import__("typing").Optional}
+    for _node in ast.parse(_crs_text).body:
+        if isinstance(_node, ast.Assign) and any(getattr(t, "id", "") == "RUNTIME_FLAG" for t in _node.targets):
+            exec(compile(ast.Module(body=[_node], type_ignores=[]), _CRS_SRC, "exec"), _crs_ns)
+        elif isinstance(_node, ast.FunctionDef) and _node.name == "runtime_flag_args":
+            exec(compile(ast.Module(body=[_node], type_ignores=[]), _CRS_SRC, "exec"), _crs_ns)
+    for _k, _v in _crs_ns.items():
+        if not _k.startswith("__"):
+            setattr(_CRS_MOD, _k, _v)
 
 REVIEW_MOD = new_module("agent.review_engine")
 BILLING_MOD = new_module("agent.billing_links")

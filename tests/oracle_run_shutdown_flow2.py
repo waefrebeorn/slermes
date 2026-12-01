@@ -260,7 +260,11 @@ def extract():
     path = os.path.join(QUARRY, "gateway", "run_shutdown.py")
     src = open(path, encoding="utf-8").read()
     ns = {"__name__": "rs2_extracted", "__file__": path,
-          "contextmanager": contextlib.contextmanager, "logger": RecLogger()}
+          "contextmanager": contextlib.contextmanager, "logger": RecLogger(),
+          # _active_api_worker_count reads sys.modules.get("gateway.platforms.api_server_runs") to decide whether any
+          # worker ran (gateway/run_shutdown.py:271). Without sys in the extraction namespace the reference raised
+          # NameError and answered nothing: 7 cases after the module-rename fix, 23 before it.
+          "sys": sys}
     sys.modules.setdefault("rs2_extracted", types.ModuleType("rs2_extracted"))
     tree = ast.parse(src)
     flags = __future__.annotations.compiler_flag
@@ -312,6 +316,13 @@ def install_globals():
     stubmod("gateway.delivery", looks_like_telegram_private_chat_id=lambda chat_id: materialize(
         script("looks_like_telegram_private_chat_id", {"chat_id": chat_id})))
     stubmod("tools.async_delegation", active_count=lambda: materialize(script("async_delegation.active_count", {})))
+    # The module moved: gateway/run_shutdown.py:179 now does `from agent.subagents.background import active_count`
+    # inside a try/except that turns ANY exception into 0. With only the old path stubbed the import raised, the
+    # except swallowed it, and the reference answered 0 with an EMPTY trace while the port recorded the seam call --
+    # 23 cases that looked like a port divergence but were the module rename, exactly like tools.mcp_tool_*.
+    pkg("agent"); pkg("agent.subagents")
+    stubmod("agent.subagents.background",
+            active_count=lambda: materialize(script("async_delegation.active_count", {})))
     stubmod("cron.scheduler",
             get_running_job_ids=lambda: materialize(script("cron.get_running_job_ids", {})),
             get_restart_wait_cron_counts=lambda: materialize(script("cron.get_restart_wait_cron_counts", {})))

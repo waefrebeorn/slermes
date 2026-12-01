@@ -2742,7 +2742,18 @@ static json_t *tmm_mirror_fast(tmm_ctx_t *ctx, const json_t *args) {
 /* PoP: tmm_mirror_reload_mcp @ tui_gateway/methods_slash.py:_mirror_reload_mcp */
 static json_t *tmm_mirror_reload_mcp(tmm_ctx_t *ctx, const json_t *args) {
     const json_t *agent = json_obj_get(args, "agent");
-    if (tmm_agent_present(agent) && json_has(agent, "reload_mcp_tools")) {
+    /* The reference guards on the FIRST WHITESPACE TOKEN, not a prefix:
+     *     if arg.split()[:1] == ["mcp"] and agent and hasattr(agent, "reload_mcp_tools"):
+     * (tui_gateway/methods_slash.py:487). Python's split() ignores leading/trailing runs of whitespace, so "  mcp  x"
+     * matches while "mcpx" and "" do not. The port had dropped the guard and reloaded MCP on every mirror, which is
+     * what the six recorded cases were trying to say: they call with arg="" and record no call at all. */
+    const char *arg = json_get_str(args, "arg", "");
+    while (*arg == ' ' || *arg == '\t' || *arg == '\n' || *arg == '\r' || *arg == '\f' || *arg == '\v') arg++;
+    const char *tok_end = arg;
+    while (*tok_end && !(*tok_end == ' ' || *tok_end == '\t' || *tok_end == '\n' || *tok_end == '\r' ||
+                          *tok_end == '\f' || *tok_end == '\v')) tok_end++;
+    const bool first_is_mcp = (tok_end - arg == 3) && strncmp(arg, "mcp", 3) == 0;
+    if (first_is_mcp && tmm_agent_present(agent) && json_has(agent, "reload_mcp_tools")) {
         json_t *r = tmm_call(ctx, "agent.reload_mcp_tools", tmm_args0());
         if (tmm_is_raise(r)) return r;
         json_free(r);
@@ -2975,7 +2986,10 @@ static json_t *tmm_mirror_slash_side_effects(tmm_ctx_t *ctx, const json_t *args)
     else if (!strcmp(name, "personality")) mirror_seam = "mirror_personality";
     else if (is_compress_mirror) mirror_seam = "compress_live_with_feedback";
     else if (!strcmp(name, "fast")) mirror_seam = "mirror_fast";
-    else if (!strcmp(name, "reload-mcp")) mirror_seam = "mirror_reload_mcp";
+    /* _SLASH_MIRRORS keys are the BARE verb: "reload", not "reload-mcp" (tui_gateway/methods_slash.py:517). The port
+     * matched "reload-mcp", which inverted the pair: `/reload` fell through to the early return (no mirror, no profile
+     * scope) while `/reload-mcp` ran a mirror the reference does not have. */
+    else if (!strcmp(name, "reload")) mirror_seam = "mirror_reload_mcp";
     else if (!strcmp(name, "stop")) mirror_seam = "mirror_stop";
     else if (!strcmp(name, "autoprune")) mirror_seam = "mirror_autoprune";
     if (!mirror_seam) { free(name); free(arg); return json_string(""); }

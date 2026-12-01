@@ -119,6 +119,12 @@ def extract():
         "harden_git_argv": lambda args: list(args),
         "noninteractive_git_env": lambda *a, **k: {},
         "noninteractive_repo_git_env": lambda *a, **k: {},
+        # review_revert DOES call this one (hermes_cli/main_web_build.py:57), so the "never called" note above was
+        # stale and the name arrived unbound: 24 cases died with NameError _git_argv0_unusable. It is a predicate that
+        # only decides whether to refuse (True = refuse, "git is unusable"), and the port models it as never refusing,
+        # so False is the faithful binding. Both sides leave the refuse branch unseamed -- recorded as a coverage hole
+        # in docs/dev/parity-findings.md rather than papered over with a silent default that pretends to test it.
+        "_git_argv0_unusable": lambda *a, **k: False,
     })
     tree = ast.parse(src)
 
