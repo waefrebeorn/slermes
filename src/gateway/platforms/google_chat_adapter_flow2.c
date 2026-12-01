@@ -217,6 +217,9 @@ static const gca2_exc_ent_t *gca2_exc_ent(const char *name) {
     return NULL;
 }
 
+
+
+
 /* issubclass(kind, ancestor) over the table; unknown kinds are Exception
  * subclasses (the oracle's dynamic type(kind,(Exception,),{})). The aliases
  * IOError/EnvironmentError/WindowsError ARE OSError in CPython, so normalize
@@ -418,6 +421,28 @@ static json_t *gca2_call(gca2_ctx_t *ctx, const char *name, json_t *args) {
     json_append(ctx->trace, ev);
     return ret;
 }
+
+/* gateway/lifecycle_ledger.py:218-232 -- the ledger store no longer does a raw `path.parent.mkdir`:
+ *     from hermes_constants import mkdir_under_hermes_home
+ *     mkdir_under_hermes_home(path.parent)
+ * mkdir_under_hermes_home (hermes_constants.py:495) refuses to materialize a deleted or missing
+ * named profile -- "a descendant then raises FileNotFoundError, and the home as path is left missing
+ * for the caller's write to fail". A raw mkdir(parents=True) resurrects the deleted home instead, so
+ * a delete or rename that lands after the liveness check is silently undone (F28). */
+static json_t *gca2_import_mkdir_under_home(void *ctx) {
+    json_t *ia = json_object();
+    json_t *fl = json_array();
+    json_append(fl, json_string("mkdir_under_hermes_home"));
+    json_set(ia, "fromlist", fl);
+    return gca2_call(ctx, "import.hermes_constants", ia);
+}
+
+static json_t *gca2_mkdir_under_hermes_home(void *ctx, const char *parent) {
+    json_t *a = json_object();
+    json_set(a, "path", json_string(parent));
+    return gca2_call(ctx, "mkdir_under_hermes_home", a);
+}
+
 
 /* -- string helpers (Python str semantics on the ASCII fixture corpus) -- */
 static char *gca2_strdup(const char *s) {
@@ -773,12 +798,16 @@ static json_t *gca2_sr_new(bool success, const json_t *message_id, const json_t 
 /* normalize a scripted seam dict into the full SendResult shape (defaults). */
 static json_t *gca2_sr_norm(const json_t *raw) {
     static const char *keys[] = {"success", "message_id", "error", "raw_response",
-                                 "retryable", "retry_after", "continuation_message_ids", "error_kind"};
+                                 "retryable", "retry_after", "continuation_message_ids",
+                                 "link_fallback", "error_kind"};  /* F26: SendResult grew link_fallback */
     json_t *r = json_object();
-    for (size_t i = 0; i < 8; i++) {
+    /* sizeof(keys)/sizeof(keys[0]), not a literal: adding a field to keys[] silently dropped the
+     * last one while the loop still ran to the old count (F26). */
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
         const json_t *v = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, keys[i]) : NULL;
         if (v) { json_set(r, keys[i], json_copy(v)); continue; }
-        if (strcmp(keys[i], "success") == 0 || strcmp(keys[i], "retryable") == 0)
+        if (strcmp(keys[i], "success") == 0 || strcmp(keys[i], "retryable") == 0
+            || strcmp(keys[i], "link_fallback") == 0)
             json_set(r, keys[i], json_bool(false));
         else if (strcmp(keys[i], "continuation_message_ids") == 0)
             json_set(r, keys[i], json_array());
@@ -1079,11 +1108,11 @@ static json_t *gca2_store__save(gca2_ctx_t *ctx, const json_t *args) {
     char *tmp = gca2_path_with_suffix(path, suf_tmp ? suf_tmp : ".tmp");
     free(suffix); free(suf_tmp);
     json_t *ret = NULL;
-    json_t *ma = json_object();
-    json_set_hdr(ma, "path", parent);
-    json_set(ma, "parents", json_bool(true));
-    json_set(ma, "exist_ok", json_bool(true));
-    json_t *mr = gca2_call(ctx, "path.mkdir", ma);
+    /* lifecycle_ledger.py:218 -- the import fires before the mkdir, at the head of this branch */
+    json_t *imp = gca2_import_mkdir_under_home(ctx);
+    if (gca2_is_raise(imp)) { ret = imp; goto done; }
+    json_free(imp);
+    json_t *mr = gca2_mkdir_under_hermes_home(ctx, parent);
     if (gca2_is_raise(mr)) { ret = mr; goto done; }
     json_free(mr);
     const json_t *counts = gca2_state(ctx, "_counts");
@@ -1222,17 +1251,17 @@ static json_t *gca2__bot_id_cache_path(gca2_ctx_t *ctx, const json_t *args) {
 static json_t *gca2__save_cached_bot_id(gca2_ctx_t *ctx, const json_t *args) {
     const json_t *bot_user_id = json_obj_get(args, "bot_user_id");
     json_t *ret = NULL;
+    /* adapter.py:557 -- the import is hoisted above the try, so it fires before _bot_id_cache_path */
+    json_t *imp = gca2_import_mkdir_under_home(ctx);
+    if (gca2_is_raise(imp)) return imp;
+    json_free(imp);
     json_t *path = gca2_call(ctx, "_bot_id_cache_path", json_object());
     if (gca2_is_raise(path)) { ret = path; goto handle; }
     const char *path_s = gca2_str(path);
     if (!path_s) path_s = "";
     char *parent = gca2_path_dirname(path_s);
-    json_t *ma = json_object();
-    json_set_hdr(ma, "path", parent);
-    json_set(ma, "parents", json_bool(true));
-    json_set(ma, "exist_ok", json_bool(true));
+    json_t *mr = gca2_mkdir_under_hermes_home(ctx, parent);
     free(parent);
-    json_t *mr = gca2_call(ctx, "path.mkdir", ma);
     if (gca2_is_raise(mr)) { json_free(path); ret = mr; goto handle; }
     json_free(mr);
     json_t *obj = json_object();

@@ -678,3 +678,22 @@ did not project:
 equality **ignores** it, and it is a `time.time()` read, so a projection that includes it turns every message into a
 clock-skew divergence no port can ever satisfy. It is now excluded on both sides, with the reason recorded in the oracle in
 the same comment. The general rule: **a projection must mirror the dataclass's compare semantics, not `asdict()`'s output.**
+
+## F28: a raw mkdir resurrected a deleted profile home
+
+`google_chat_adapter_flow2` 6 -> **0 of 184**, sweep MATCH.
+
+`gateway/lifecycle_ledger.py:218-232` and `plugins/platforms/google_chat/adapter.py:557-560` no longer create directories
+with `path.parent.mkdir(parents=True, exist_ok=True)`:
+
+    from hermes_constants import mkdir_under_hermes_home
+    mkdir_under_hermes_home(path.parent)  # a dead profile home: skipped, not recreated
+
+`mkdir_under_hermes_home` (`hermes_constants.py:495`) exists to *refuse*: "a named home is never created, even when a delete
+or rename lands after the liveness check: a descendant then raises FileNotFoundError, and the home as path is left missing
+for the caller's write to fail." The port still did a raw `mkdir -- so a delete that landed after the check was **silently
+undone**: the ledger recreated the profile directory and then wrote into it.
+
+Also fixed in the port: the import is hoisted above the `try` (adapter.py:557) so it fires before `_bot_id_cache_path`, and
+one helper still looped `i < 8` over a `keys[]` array that now has nine entries -- a hardcoded bound over a growing table
+drops the last field silently.

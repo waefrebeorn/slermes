@@ -573,9 +573,6 @@ class PathDouble:
         return self._ctx.call("path.write_text",
                               {"path": self._path, "text": text, "encoding": encoding})
 
-    def mkdir(self, parents=False, exist_ok=False):
-        return self._ctx.call("path.mkdir",
-                              {"path": self._path, "parents": parents, "exist_ok": exist_ok})
 
 
 class FileDouble:
@@ -709,6 +706,11 @@ def import_module_double(full, ctx):
                                      retryable_ingress=factory)
     if full == "hermes_constants":
         return types.SimpleNamespace(
+            # gateway/lifecycle_ledger.py:218-232 imports mkdir_under_hermes_home from here (F28);
+            # it must be a recording seam or the port's call has no counterpart in the trace.
+            mkdir_under_hermes_home=rec(ctx, "mkdir_under_hermes_home",
+                                        lambda path: {"path": path},
+                                        build=lambda r: PathDouble(r, ctx)),
             get_hermes_home=rec(ctx, "get_hermes_home", lambda: {},
                                 build=lambda r: PathDouble(r, ctx)))
     raise RuntimeError(f"unmodeled import {full}")
@@ -993,7 +995,9 @@ def dispatch(func, args, slf, store, ctx):
 SEAM_NAMES = [
     "logger.debug", "logger.warning", "logger.error", "logger.exception", "logger.info",
     "asyncio.to_thread", "asyncio.sleep", "random.random",
-    "json.loads", "path.exists", "path.read_text", "path.write_text", "path.mkdir",
+    # "path.mkdir" removed: gateway/lifecycle_ledger.py:218-232 replaced the raw mkdir with
+    # hermes_constants.mkdir_under_hermes_home (F28), and the port follows it now.
+    "json.loads", "path.exists", "path.read_text", "path.write_text", "mkdir_under_hermes_home",
     "os.replace", "os.path.exists",
     "import.google.auth", "import.oauth", "import.agent.redact",
     "import.gateway.parked_route_refusal", "import.hermes_constants",
