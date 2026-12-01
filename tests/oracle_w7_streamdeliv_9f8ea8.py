@@ -34,7 +34,12 @@ def _mod(name, **attrs):
 _pkg("agent")
 _pkg("session_rules")
 _mod("agent.memory_context", fence_recalled_context=lambda s: s)
+# agent/stream_delivery.py:12 imports FOUR names from session_rules.turns; the stub carried two, so the module
+# import failed with "cannot import name '_HANDOFF_MARKER_PREFIX' ... (unknown location)" and the oracle never
+# reached a case. ECHOED_FRAMES (:19) is built from both markers, so their real values matter, not just presence.
 _mod("session_rules.turns",
+     _HANDOFF_MARKER_PREFIX="[CONTEXT COMPACTION — REFERENCE ONLY]",
+     _MERGED_PRIOR_CONTEXT_HEADER="[PRIOR CONTEXT — for reference only; not a new message]",
      sanitize_context=lambda s: s,
      flatten_message_text=lambda c: c if isinstance(c, str) else "")
 _mod("agent.history_commentary",

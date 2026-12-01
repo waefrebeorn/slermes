@@ -2371,3 +2371,28 @@ is the table `_CONTROL_FIRST_WORDS` at :143 is built from; the Assign list extra
 The area reported `ORACLE ... <no output>` and was still counted as an area. Fixed, it reads **198 cases, 0
 mismatches** -- i.e. it was green all along and nobody could see it. **An oracle that fails to load is not a red area,
 it is an unmeasured one, and the census cannot tell the difference.**
+
+
+## F104 — 100 oracles that had never measured anything, and the audit that finds them
+
+Added **`tests/oracle_load_audit.py`**: it feeds every `tests/oracle_*.py` empty stdin and classifies the result. It
+exists because a fatally broken oracle does not look broken in the census -- it looks like an area (F103), and a green
+count that includes fifty unmeasured areas is a fiction.
+
+First run: **oracles=2514 LOADS_OK=2413 TIMEOUT=1 UNMEASURED=100.**
+
+The classes are distinct and each needs a different fix:
+
+| class | example | fix |
+|---|---|---|
+| stub spine too thin | `session_rules.turns` missing `_HANDOFF_MARKER_PREFIX`, `_content_text_for_contains`, `_display_metadata_str`, `index_tool_call_uids` | drive the REAL module when it imports cleanly (it does) |
+| constant moved / node kind changed | `CONTEXT_PRESSURE_REASON_VALUES`, `PRESSURE_CRITICAL` | extract from the live node (watch `AnnAssign`) |
+| def moved | `_seed_file_if_missing`, `_is_handoff_event`, `_refresh_lock_path` | `MOVED_SRC` map, as in F96 |
+| reference left core | 15 `feishu_adapter_flow*`, most `cn_*`, several `w19`-`w29` plugin areas | quarantine per `tests/oracle_quarantine/MANIFEST.md`, never delete |
+| environment guard | `w22_*`: `HARNESS-ENV not isolated: HOME='C:\\Users\\eman5' SLERMES_HOME=None` | the harness must refuse to run against the real home |
+
+Two closed with the "drive the real module" fix and are the first areas in this repo to be measured again:
+`w7_streamdeliv_9f8ea8` (19 cases, 0) and `w8_microcompac_666e99` (21 cases, 0). Both had been counted as areas while
+measuring nothing.
+
+**Rule going forward: a new oracle must load bare before it gets cases.** `oracle_load_audit.py` is the gate.

@@ -17,6 +17,9 @@ except (ValueError, OSError):
 Q = "C:/Users/eman5/hermes-agent"
 if Q not in sys.path:
     sys.path.insert(0, Q)
+# session_rules.turns imports cleanly from the quarry, so drive the REAL module: the hand-rolled stub kept drifting
+# (every new name the reference imported from it killed the oracle with "cannot import name ... (unknown location)").
+import session_rules.turns  # noqa: E402
 
 
 def _mod(name, **attrs):
@@ -33,13 +36,33 @@ _mod("agent.compaction_events", publish_micro=lambda *a, **k: None)
 _mod("agent.context_compressor_telemetry", _safe_int=lambda v: v)
 sr = _mod("session_rules")
 sr.__path__ = []
-_mod("session_rules.turns",
-     record_absorbed_message=lambda *a, **k: None,
-     drop_stale_api_content=lambda *a, **k: None)
+# agent/context_compressor.py:62 imports _content_text_for_contains from session_rules.turns as well; a stub
+# missing it made the whole module import fail ("unknown location") and the area never ran a case. The value is a
+# best-effort text view (session_rules/turns.py:513-517), mirrored here rather than stubbed to None.
+def _content_text_for_contains(content):
+    if isinstance(content, list):
+        return "\n".join(t for t in (p if isinstance(p, str) else p.get("text") if isinstance(p, dict) else None
+                                      for p in content) if isinstance(t, str) and t)
+    return "" if content is None else content if isinstance(content, str) else str(content)
+
+
+def _display_metadata_str(message, key):
+    # session_rules/turns.py:358 -- message["display_metadata"][key] when it is a str, else None.
+    metadata = message.get("display_metadata") if isinstance(message, Mapping) else None
+    value = metadata.get(key) if isinstance(metadata, Mapping) else None
+    return value if isinstance(value, str) else None
+
+
 _mod("agent.model_metadata",
      estimate_messages_tokens_rough=lambda m: 0, estimate_tokens_rough=lambda s: 0)
 ccstub = _mod("agent.context_compressor")
 agent.context_compressor = ccstub
+
+# session_rules.turns imports cleanly from the quarry, so drive the REAL module: a hand-rolled stub drifted (each new
+# import from it killed the oracle with "cannot import name ... (unknown location)").
+if Q not in sys.path:
+    sys.path.insert(0, Q)
+import session_rules.turns  # noqa: E402
 
 SRC = Q + "/agent/micro_compaction.py"
 spec = importlib.util.spec_from_file_location("w8_microcompac_live", SRC)
