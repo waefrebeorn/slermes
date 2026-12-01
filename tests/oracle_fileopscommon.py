@@ -23,6 +23,15 @@ try:
 except Exception:
     pass
 
+# tools/file_operations_common.py:322 does `from tools.results import get_max_lines` -- the ceiling
+# comes from tools.results, NOT tools.tool_output_limits. Stubbing only the latter meant the reference
+# read the machine's real config while the port was handed the case's max_lines (F24).
+try:
+    import tools.results as _res
+    _res.get_max_lines = lambda: CUR_MAX[0]
+except Exception:
+    pass
+
 
 def coerce(v, d):
     try:

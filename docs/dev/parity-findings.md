@@ -599,3 +599,20 @@ Fixed in `src/agent/port_credential_pool_flow.c` (seam call in the DEAD branch).
 `auth_mod.pool_is_per_profile` resolves in production but was absent from the stub module. Fixture: 3 cases now script
 `pool_is_per_profile`, one of them with `true`, and `state.provider` was added to all 7 `available_entries` cases -- they had
 only `_entries`, so no case had ever reached the guard.
+
+## F24: the read ceiling was stubbed at the old module path, so the reference read the machine's config
+
+`fileopscommon` 2 -> **0 of 49**, sweep MATCH.
+
+The port was right and the *oracle* was wrong:
+
+    C   {"offset": 3, "limit": 50}      (case "huge limit clamped", max_lines=50)
+    PY  {"offset": 3, "limit": 2000}
+
+`tools/file_operations_common.py:322` does `from tools.results import get_max_lines`. The oracle stubbed
+`tools.tool_output_limits.get_max_lines` -- the module the symbol *used* to live in -- so the reference silently read the
+host's real `config.yaml` ceiling while the port was handed the case's `max_lines`. Two of 49 cases disagreed purely
+because of where the stub was installed.
+
+Same shape as F17 (wrong gate predicate) and F16 (stale module name): **when a helper moves, every stub of its old path is a
+measurement that no longer reaches the code.** The fixture's `max_lines` seam is now honoured on both sides.
