@@ -383,6 +383,28 @@ json_t *w20_gatewayrun_a66bb8_attach(const json_t *req) {
     double discover_timeout = 0.0;
     int has_discover_timeout = 0;
 
+    /* FIRST step in the reference: a home served by another profile's owner is refused before any discovery
+       (hermes_cli/gateway_runtime_attach.py:107-109 -> GatewayAttach(refused)): no ensure, no discover, no mint, so the
+       caller never launches a second daemon for a home that already has an owner. The port had no such gate at all. */
+    {
+        /* "refused" is a sibling of "receipts" on the case input (the harness forwards the case record), not a receipt
+           kind: the verdict is computed from the HOME, before any discovery names a receipt. */
+        const json_t *refused = (req && req->type == JSON_OBJECT) ? json_obj_get(req, "refused") : NULL;
+        if (refused && refused->type == JSON_OBJECT) {
+            const char *st = gwa_str(refused, "state");
+            out = json_object();
+            json_set(out, "path", json_null());
+            json_set(out, "ensures", json_number(0));
+            json_set(out, "discover_timeout", json_null());
+            json_set(out, "ensure_timeout", json_null());
+            json_set(out, "attached", json_bool(0));
+            json_set(out, "state", st ? json_string(st) : json_null());
+            json_set(out, "ticket", json_null());
+            json_set(out, "mint", json_null());
+            return out;
+        }
+    }
+
     receipt = gwa_read_receipt(receipts, start ? "ensure" : "discover");
     if (start) {
         ensures = 1;

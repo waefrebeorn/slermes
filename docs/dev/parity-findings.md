@@ -1392,3 +1392,25 @@ The stale path made the extractor skip both and every case died before it ran. A
 default stack -- three literals in `web_server_dashboard.c` (lines 429, 621, 825) and a macro in `web_server_themes.c` --
 and they drifted from the reference independently. The macro now lives in `include/web_server_themes.h` and all four sites
 use it, so the next upstream change to that stack lands in one place.
+
+
+## F55 — gateway_runtime_attach: the "served elsewhere" gate the port never had (CLOSED, 13 -> 0 of 33)
+
+`attach_gateway` opens with
+
+```
+if (refused := run_elsewhere_verdict(home)) is not None:   # hermes_cli/gateway_runtime_attach.py:107
+    return GatewayAttach(refused)
+```
+
+-- a home served by another profile's owner is refused BEFORE any discovery, so a client never launches a second daemon
+for a home that already has one. `grep -rn run_elsewhere_verdict src/` returned **zero hits**: the gate was absent, and
+the oracle's `hermes_cli.gateway_runtime` stub did not export the symbol either, so the reference raised ImportError on
+every case and the area could not be measured at all.
+
+Fixed the same way the skill demands for an unexercised branch: the C gate, the oracle binding, and a fixture case
+(`refused_elsewhere_gate`) whose verdict is non-null -- so an implementation that ignores the gate now fails. Without
+that third piece the area goes green either way, which is how F11/F13/F14 sat undetected.
+
+One wiring trap: `refused` is a sibling of `receipts` on the case input, not a receipt kind -- the verdict is computed
+from the HOME before any discovery names a receipt, so looking for it inside `receipts` silently misses it.

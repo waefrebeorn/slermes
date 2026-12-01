@@ -83,6 +83,13 @@ def _gateway_runtime():
         REC["idle_exit"] = idle_exit
         return RECEIPTS.get("ensure")
 
+    def run_elsewhere_verdict(home):
+        """attach_gateway's FIRST step: a home served by another profile's owner is refused before any discovery
+        (hermes_cli/gateway_runtime_attach.py:107-109). None means "attach normally"."""
+        REC["verdict_home"] = str(home)
+        return RECEIPTS.get("refused")
+
+    m.run_elsewhere_verdict = run_elsewhere_verdict
     m.gateway_profile_home = gateway_profile_home
     m.attachable = attachable
     m.discover_gateway_endpoint = discover_gateway_endpoint
@@ -134,6 +141,7 @@ def _attach_expected(r):
     receipts = r.get("receipts") if isinstance(r.get("receipts"), dict) else {}
     RECEIPTS["discover"] = Receipt(receipts.get("discover"))
     RECEIPTS["ensure"] = Receipt(receipts.get("ensure"))
+    RECEIPTS["refused"] = Receipt(r.get("refused")) if isinstance(r.get("refused"), dict) else None
     try:
         result = live.attach_gateway(r.get("home"), start=bool(r.get("start")), recover=bool(r.get("recover")),
                                      timeout=r.get("timeout", 0.0))
