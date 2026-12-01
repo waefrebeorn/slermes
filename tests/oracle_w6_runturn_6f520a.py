@@ -23,13 +23,20 @@ sys.modules[PKG] = pkg
 spec = importlib.util.spec_from_file_location(PKG + ".run_turn", Q + "/gateway/run_turn.py")
 live = importlib.util.module_from_spec(spec)
 sys.modules[PKG + ".run_turn"] = live
+# is_context_overflow_failure_result moved out of run_turn.py into gateway/run_turn_context_overflow.py:47. Load the
+# owning module LIVE and read the function there; reaching for it on run_turn raised AttributeError for every case.
+_ovf_spec = importlib.util.spec_from_file_location(PKG + ".run_turn_context_overflow",
+                                                   Q + "/gateway/run_turn_context_overflow.py")
+_ovf = importlib.util.module_from_spec(_ovf_spec)
+sys.modules[PKG + ".run_turn_context_overflow"] = _ovf
+_ovf_spec.loader.exec_module(_ovf)
 spec.loader.exec_module(live)
 
 
 def compute(r):
     func = r.get("func")
     if func == "overflow":
-        return live.is_context_overflow_failure_result(
+        return _ovf.is_context_overflow_failure_result(
             r.get("result", {}), int(r.get("history_len", 0)))
     if func == "bound":
         return live.bound_model_input_without_hygiene(

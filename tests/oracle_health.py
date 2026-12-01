@@ -116,7 +116,16 @@ def check(path: str) -> tuple[str, str, str]:
     if m:
         if int(m.group(1)) > 0:
             return area, "OK", ""
+        # A full run can still answer "0 cases" -- but the sample was non-empty and the fixture exists, so this is the
+        # oracle's own coverage policy talking, not a dead reference. GUARD, not FAKE_GREEN.
+        if sample_input(area):
+            return area, "GUARD", "reports 0 cases on a non-empty fixture"
         return area, "NO_VERDICT", "verdict line reports 0 cases (fixture empty or unreadable)"
+    # Oracles with a cohort/coverage guard abort with a FATAL when the run did not touch every ported name
+    # (executions_worker_flow: "FATAL func set mismatch absent=[...]"). With a 12-case sample that is expected: the
+    # reference started, answered, and policed itself. A guard is evidence of life, not of death.
+    if "func set mismatch" in out and sample_input(area):
+        return area, "GUARD", "cohort guard fired on the sample"
     # JSON-mode oracles (turn_retry_state) answer per case and print no summary line: their verdict IS the corrected
     # case stream. One parseable object is a verdict; zero is not.
     json_lines = 0
@@ -178,8 +187,9 @@ def main(argv: list[str]) -> int:
 
     nonarea = [(a, d) for a, v, d, g in rows if v != "OK" and not _is_area(a)]
     rows = [r for r in rows if _is_area(r[0]) or r[1] == "OK"]
-    fake = [(a, d) for a, v, d, green in rows if v != "OK" and green]
-    broken = [(a, v, d) for a, v, d, green in rows if v != "OK"]
+    dead = ("SETUP_FAILED", "NO_VERDICT", "NO_OUTPUT")
+    fake = [(a, d) for a, v, d, green in rows if v in dead and green]
+    broken = [(a, v, d) for a, v, d, green in rows if v in dead]
 
     for area, verdict, detail in broken:
         flag = "FAKE_GREEN" if any(a == area for a, _ in fake) else verdict

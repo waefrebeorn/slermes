@@ -47,18 +47,29 @@ class Tracker:
 
 
 def live_verdict(raw, peer):
+    # The reference used to hold `_controls` + `_producers`; 2026-11-30 it became `_controls` + `_by_verb`
+    # {'hosted-producer', 'cron-fire'} (gateway/control_dispatch.py:11-21). Track every pool by the verb that owns it,
+    # so the verdict is the pool the reference actually chose -- and a verb added later shows up as its own answer
+    # instead of an AttributeError.
     dispatcher = live.ControlRequestDispatcher()
-    real_controls, real_producers = dispatcher._controls, dispatcher._producers
-    controls, producers = [], []
+    real_controls = dispatcher._controls
+    controls = []
     dispatcher._controls = Tracker("controls", controls)
-    dispatcher._producers = Tracker("producers", producers)
+    bags, real_pools = {}, {}
+    for verb, pool in list(dispatcher._by_verb.items()):
+        bags[verb] = []
+        real_pools[verb] = pool
+        dispatcher._by_verb[verb] = Tracker(verb, bags[verb])
     try:
         asyncio.run(dispatcher.dispatch(lambda b, p: b, raw.encode("utf-8"), peer))
     finally:
         real_controls.shutdown(wait=False)
-        real_producers.shutdown(wait=False)
-    if producers:
-        return "producers"
+        for pool in real_pools.values():
+            pool.shutdown(wait=False)
+    # Labels the fixture has always used: the hosted-producer pool is "producers", everything else is its verb name.
+    for verb in ("hosted-producer", "cron-fire"):
+        if bags.get(verb):
+            return "producers" if verb == "hosted-producer" else verb
     if controls:
         return "controls"
     return "none"
