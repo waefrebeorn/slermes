@@ -431,7 +431,10 @@ CB_ARGS = {
     "control_update_callback": lambda: {},
     "connection_callback": lambda payload: {"payload": payload},
     "connection_update_callback": lambda payload: {"payload": payload},
-    "modal_withdraw_callback": lambda method: {"method": method},
+    # gateway_agent.py:1205 calls `modal_withdraw_callback(current[1], owner=current[2])`; a positional-only
+    # args_fn made that call raise TypeError, which the method's own `except Exception` swallowed -- so the P side
+    # silently looked like "no callback fired" for every case that should have fired one.
+    "modal_withdraw_callback": lambda method, owner=None: {"method": method},
     "clarify_callback": lambda questions: {"questions": questions},
 }
 

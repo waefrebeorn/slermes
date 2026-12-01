@@ -37,6 +37,8 @@ from pathlib import Path, PurePosixPath
 
 REPO = Path(__file__).resolve().parent.parent
 QUARRY = REPO.parent / "hermes-agent"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quarry_paths import quarry_src as _quarry_src  # noqa: E402
 os.environ.setdefault("HOME", str(REPO.parent))
 os.environ.setdefault("USERPROFILE", str(REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(REPO.parent / "AppData" / "Local"))
@@ -141,7 +143,7 @@ def base_seeds(modname):
 
 
 def load_ns(relpath, seeds, want_funcs=(), want_consts=()):
-    src = (QUARRY / relpath).read_text(encoding="utf-8")
+    src = Path(_quarry_src(relpath)).read_text(encoding="utf-8")
     tree = ast.parse(src)
     modname = "quarry_tr3_" + re.sub(r"\W", "_", relpath)
     mod = types.ModuleType(modname)
@@ -196,7 +198,8 @@ assert "_pattern_structure" in NS_RED
 NS_HDL = load_ns("hermes_cli/home_data_layout.py", base_seeds("quarry_tr3_hdl"),
                  want_funcs=("profile_root_entry",),
                  want_consts=("BRIDGE_LOG_PARTS", "PM_RUNTIME_ROOT_DIRS",
-                              "SECRET_CACHE_FILES"))
+                              "SECRET_CACHE_FILES", "HOST_MANAGED_ROOT_DIRS",
+                              "PROVIDER_PLUGIN_SNAPSHOT_PARTS"))
 NS_HC = load_ns("hermes_constants.py", base_seeds("quarry_tr3_hc"),
                 want_consts=("LOCAL_RUNTIME_ROOT_DIRS",))
 NS_PM = load_ns("agent/provider_media.py", base_seeds("quarry_tr3_pm"),
@@ -207,6 +210,8 @@ _bak_seeds.update(
     BRIDGE_LOG_PARTS=NS_HDL["BRIDGE_LOG_PARTS"],
     PM_RUNTIME_ROOT_DIRS=NS_HDL["PM_RUNTIME_ROOT_DIRS"],
     SECRET_CACHE_FILES=NS_HDL["SECRET_CACHE_FILES"],
+    HOST_MANAGED_ROOT_DIRS=NS_HDL["HOST_MANAGED_ROOT_DIRS"],
+    PROVIDER_PLUGIN_SNAPSHOT_PARTS=NS_HDL["PROVIDER_PLUGIN_SNAPSHOT_PARTS"],
     LOCAL_RUNTIME_ROOT_DIRS=NS_HC["LOCAL_RUNTIME_ROOT_DIRS"],
     GENERATED_SUBDIR=NS_PM["GENERATED_SUBDIR"])
 NS_BAK = load_ns("hermes_cli/backup.py", _bak_seeds,

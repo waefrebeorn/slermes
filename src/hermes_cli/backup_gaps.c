@@ -48,7 +48,11 @@ static int bk_in_list(const bk_part_t *p, const char *const *list, size_t n) {
     return 0;
 }
 
-/* PoP: in_excluded_root_dir @ hermes_cli/backup.py:_in_excluded_root_dir */
+/* PoP: in_excluded_root_dir @ hermes_cli/backup.py:_in_excluded_root_dir
+ *
+ * Returns 1 / 0, or -1 for the reference's IndexError: with no path components `parts[0]` in the
+ * `... or parts[0] in HOST_MANAGED_ROOT_DIRS` test (backup.py:129) raises, and an empty path ("", ".") parses to
+ * exactly that.  The harness maps -1 to {"__raise__": "IndexError", "message": "tuple index out of range"}. */
 int in_excluded_root_dir(const char *path) {
     bk_part_t parts[512];
     size_t np = 0;
@@ -68,6 +72,8 @@ int in_excluded_root_dir(const char *path) {
         p = e;
     }
 
+    if (np == 0) return -1;   /* parts[0] on an empty tuple: IndexError */
+
     /* profile_root_entry(parts) */
     const bk_part_t *root = NULL;
     if (np >= 3 && bk_peq(&parts[0], "profiles")) root = &parts[2];
@@ -80,7 +86,12 @@ int in_excluded_root_dir(const char *path) {
         "browser_profiles", "bws_cache.json", "bws_cache.enc.json",
         "op_cache.json", "photon-sidecar.json"
     };
+    /* backup.py:127-129 -- the host's own root trees (home_data_layout.HOST_MANAGED_ROOT_DIRS:
+       {"portal-recovery", "lost+found"}) are never backed up either.  The port stopped at the profile table. */
+    static const char *const host_managed[] = { "portal-recovery", "lost+found" };
     if (root && (bk_in_list(root, excl_root, 5) || bk_in_list(root, excl_backup, 5)))
+        return 1;
+    if (np > 0 && bk_in_list(&parts[0], host_managed, 2))
         return 1;
 
     size_t off = (np >= 3 && bk_peq(&parts[0], "profiles")) ? 2 : 0;
@@ -95,7 +106,11 @@ int in_excluded_root_dir(const char *path) {
         (bk_peq(&rest[1], "bridge.log") || bk_peq(&rest[1], "bridge.log.1")))
         return 1;
 
-    static const char *const kept_cache[] = {
+    /* parts[:2] == PROVIDER_PLUGIN_SNAPSHOT_PARTS ("runtime", "provider-plugins") -- a regenerable snapshot */
+    if (nr >= 2 && bk_peq(&rest[0], "runtime") && bk_peq(&rest[1], "provider-plugins"))
+        return 1;
+
+    static const char *kept_cache[] = {
         "images", "audio", "videos", "documents", "screenshots",
         "citations", "generated"
     };

@@ -253,7 +253,8 @@ int main(void) {
             ret = json_bool(r != 0);
         } else if (strcmp(func, "in_excluded_root_dir") == 0) {
             int r = in_excluded_root_dir(json_get_str(in, "path", ""));
-            ret = json_bool(r != 0);
+            ret = (r < 0) ? tr3_raise_spec("IndexError", "tuple index out of range")
+                          : json_bool(r != 0);
         } else if (strcmp(func, "is_oauth_pool_payload") == 0) {
             g_oauth_entry = json_obj_get(in, "entry");
             int r = is_oauth_pool_payload();

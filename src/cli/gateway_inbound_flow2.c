@@ -80,8 +80,11 @@
 #define GI2_SENTINEL "__agent_pending_sentinel__"
 /* run_inbound._HM_CANONICAL_COMMANDS (frozenset; "moa" lives in the MoA
  * mixin, which is a stub base here -> AttributeError, transcribed below). */
+/* run_inbound.py:1070-1072 _HM_CANONICAL_COMMANDS -- and "egress" is NOT a member (the port listed it, so an
+   /egress that resolves to no plain handler dispatched into a _hm_cmd_egress the reference does not have and answered
+   handled=True with a status line instead of falling through to the agent). */
 static const char *GI2_CANONICAL[] = {
-    "new", "start", "egress", "learn", "plan", "init", "blueprint",
+    "new", "start", "learn", "plan", "init", "blueprint",
     "undo", "queue", "steer", "moa",
 };
 #define GI2_N_CANONICAL (sizeof(GI2_CANONICAL) / sizeof(GI2_CANONICAL[0]))
@@ -513,9 +516,20 @@ static bool gi2_unpack(const json_t *r, size_t n, json_t **out) {
         for (size_t i = 0; i < n; i++) out[i] = json_get(r, i);
         return true;
     }
-    size_t got = (r && r->type == JSON_ARRAY) ? json_len(r) : 0;
+    /* A dict IS iterable in Python: `a, b = {...}` yields its KEYS, so a one-key dict reports
+       "not enough values to unpack (expected 2, got 1)" -- not "cannot unpack non-iterable dict object". */
+    if (r && r->type == JSON_OBJECT) {
+        size_t nkeys = r->c.count;                    /* json_len() is array-only */
+        if (nkeys >= n) {
+            for (size_t i = 0; i < n; i++)
+                out[i] = json_string(r->c.keys[i] ? r->c.keys[i] : "");
+            return true;
+        }
+    }
+    size_t got = (r && r->type == JSON_ARRAY) ? json_len(r)
+                 : (r && r->type == JSON_OBJECT) ? r->c.count : 0;
     char buf[128];
-    if (!r || r->type != JSON_ARRAY) {
+    if (!r || (r->type != JSON_ARRAY && r->type != JSON_OBJECT)) {
         snprintf(buf, sizeof buf, "cannot unpack non-iterable %s object",
                  gi2_py_type(r));
     } else if (got < n) {
@@ -682,8 +696,17 @@ static json_t *gi2_hm_resolve_command(gi2_ctx_t *c, json_t *args) {
     json_t *canonical = gi2_canon(c, command, &cmd_def, &cerr);
     if (cerr) { json_free(command); json_free(cmd_def); return cerr; }
 
-    /* alias quick-command expansion (built-ins keep precedence) */
+    /* run_inbound.py:913 -- `retired = retired_command_notice(command) if command and _cmd_def is None else None`,
+       checked BEFORE any quick alias; a retired name answers with its notice and the caller returns it as-is. */
+    json_t *retired = json_null();
     if (gi2_truthy(command) && gi2_is_null(cmd_def)) {
+        json_free(retired);
+        retired = gi2_call(c, "retired_command_notice", gi2_arg1("command", command));
+        if (gi2_is_raise(retired)) { json_free(command); json_free(cmd_def); json_free(canonical); return retired; }
+    }
+
+    /* alias quick-command expansion (built-ins keep precedence) */
+    if (gi2_truthy(command) && gi2_is_null(cmd_def) && !gi2_truthy(retired)) {
         json_t *q = gi2_call(c, "self._hm_quick_commands", json_object());
         if (gi2_is_raise(q)) { json_free(command); json_free(cmd_def); json_free(canonical); return q; }
         json_t *qcmd = NULL;
@@ -708,12 +731,29 @@ static json_t *gi2_hm_resolve_command(gi2_ctx_t *c, json_t *args) {
                 json_free(canonical);
                 canonical = gi2_canon(c, command, &cmd_def, &cerr);
                 if (cerr) { json_free(q); json_free(command); json_free(cmd_def); return cerr; }
+                /* `retired = None if _cmd_def else retired_command_notice(command)` -- a retired alias TARGET */
+                json_free(retired);
+                retired = json_null();
+                if (gi2_is_null(cmd_def)) {
+                    retired = gi2_call(c, "retired_command_notice", gi2_arg1("command", command));
+                    if (gi2_is_raise(retired)) {
+                        json_free(q); json_free(command); json_free(cmd_def); json_free(canonical);
+                        return retired;
+                    }
+                }
             } else {
                 json_free(nc);
             }
         }
         json_free(q);
     }
+
+    if (gi2_truthy(retired)) {
+        json_t *ret = gi2_quad(json_bool(true), retired, command, canonical);
+        json_free(retired); json_free(command); json_free(cmd_def); json_free(canonical);
+        return ret;
+    }
+    json_free(retired);
 
     /* known-command gate: is_gateway_known_command only when both truthy */
     bool known = false;
@@ -729,8 +769,17 @@ static json_t *gi2_hm_resolve_command(gi2_ctx_t *c, json_t *args) {
         return ret;
     }
 
-    json_t *denied = gi2_call(c, "self._check_slash_access",
-                              gi2_arg2("source", src, "command", canonical));
+    /* run_inbound.py:934 -- `await self._slash_access_reply(source, canonical, event.get_command_args() or "")`.
+       The port called a `_check_slash_access` helper that no longer exists on the mixin; the arguments test drifted
+       with it (the command args decide the per-scope allow-list). */
+    json_t *cargs = gi2_ev_command_args(c);
+    if (gi2_is_raise(cargs)) { json_free(command); json_free(cmd_def); json_free(canonical); return cargs; }
+    json_t *hargs = json_object();
+    json_set(hargs, "source", src ? json_copy(src) : json_null());
+    json_set(hargs, "command", canonical ? json_copy(canonical) : json_null());
+    json_set(hargs, "args", gi2_truthy(cargs) ? json_copy(cargs) : json_string(""));
+    json_free(cargs);
+    json_t *denied = gi2_call(c, "self._slash_access_reply", hargs);
     if (gi2_is_raise(denied)) { json_free(command); json_free(cmd_def); json_free(canonical); return denied; }
     if (!gi2_is_null(denied)) {
         json_t *ret = gi2_quad(json_bool(true), denied, command, canonical);
@@ -1810,6 +1859,26 @@ static json_t *gi2_handle_message(gi2_ctx_t *c, json_t *args) {
         if (gi2_is_raise(reply)) { json_free(ev2); json_free(src); free(key); return reply; }
         if (!gi2_is_null(reply)) { json_free(ev2); json_free(src); free(key); return reply; }
         json_free(reply);
+        /* run_inbound.py:1230-1234 -- `if not self._mute_drops(event): return False, None` then, on a muted event
+           that has a running session, route the bare-text approval and end the turn with no reply.  The port went
+           straight from the pending-reply intercept to authority admission, so /mute never silenced anything. */
+        json_t *muted = gi2_call(c, "self._mute_drops", gi2_arg1("event", ev2));
+        if (gi2_is_raise(muted)) { json_free(ev2); json_free(src); free(key); return muted; }
+        if (gi2_truthy(muted)) {
+            json_free(muted);
+            json_t *run = gi2_call(c, "self._is_session_running", gi2_args_str("key", key));
+            if (gi2_is_raise(run)) { json_free(ev2); json_free(src); free(key); return run; }
+            if (gi2_truthy(run)) {
+                json_t *rp = gi2_call(c, "self._route_plaintext_approval_while_busy",
+                                      gi2_arg2("event", ev2, "key", json_string(key)));
+                if (gi2_is_raise(rp)) { json_free(run); json_free(ev2); json_free(src); free(key); return rp; }
+                json_free(rp);
+            }
+            json_free(run);
+            json_free(ev2); json_free(src); free(key);
+            return json_null();
+        }
+        json_free(muted);
     }
 
     json_t *oa = json_object();
@@ -1968,18 +2037,27 @@ static json_t *gi2_handle_message(gi2_ctx_t *c, json_t *args) {
     if (gi2_is_raise(r)) { pending = r; goto finally; }
     json_free(r);
 
-    if (!internal) {
-        r = gi2_call(c, "self._hm_post_admission_consume",
-                     gi2_arg3("event", ev2, "source", src, "key", json_string(key)));
+    {
+        /* run_inbound.py:1438 -- `_ended, _early_reply = await self._hm_before_turn(event, source, _quick_key,
+           is_internal, _run_generation)`; `(True, reply)` ends the turn before the agent runs.  The body lives in
+           gateway/run_inbound_hooks.py (ported in gateway/hooks.c + run_inbound_consumer.c), so this area seams it
+           under its reference name instead of the local `_hm_post_admission_consume` it invented. */
+        json_t *bar = json_object();
+        json_set(bar, "event", json_copy(ev2));
+        json_set(bar, "source", json_copy(src));
+        json_set(bar, "key", json_string(key));
+        json_set(bar, "is_internal", json_bool(internal));
+        json_set(bar, "run_generation", json_copy(gen));
+        r = gi2_call(c, "self._hm_before_turn", bar);
         if (gi2_is_raise(r)) { pending = r; goto finally; }
-        json_t *pcp[2];
-        if (!gi2_unpack(r, 2, pcp)) {
-            pending = pcp[0];
+        json_t *pbc[2];
+        if (!gi2_unpack(r, 2, pbc)) {
+            pending = pbc[0];
             json_free(r);
             goto finally;
         }
-        if (gi2_truthy(pcp[0])) {
-            body_ret = json_copy(pcp[1]);
+        if (gi2_truthy(pbc[0])) {
+            body_ret = json_copy(pbc[1]);
             json_free(r);
             goto finally;
         }

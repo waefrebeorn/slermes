@@ -228,7 +228,11 @@ def extract_ri():
 
 FUNCS = [
     "_hm_resolve_command", "_hm_confirm_destructive", "_hm_cmd_new",
-    "_hm_cmd_start", "_hm_cmd_egress", "_hm_rewrite_turn_to_prompt",
+    # `_hm_cmd_egress` is NOT here any more: upstream f2b19fd37c ("refactor(slash): retire the folded
+    # command names") deleted the def, took "egress" out of _HM_CANONICAL_COMMANDS and retired /egress
+    # into /status's egress block. `grep -rn "def _hm_cmd_egress"` over the whole quarry finds nothing,
+    # so its 5 cases are gone from the generator and the C symbol stays marked QUARANTINED.
+    "_hm_cmd_start", "_hm_rewrite_turn_to_prompt",
     "_hm_cmd_learn", "_hm_cmd_plan", "_hm_cmd_init", "_hm_cmd_blueprint",
     "_hm_cmd_undo", "_hm_cmd_queue", "_hm_cmd_steer",
     "_hm_dispatch_canonical_command", "_hm_skill_slash_rewrite",
@@ -553,6 +557,10 @@ def setup(args, state, ctx):
     # the live class methods (the 21 ported methods stay live and compose).
     self._hm_admit_event = arec(ctx, "self._hm_admit_event", args_fn=ev_arg,
                                 build=admit_build)
+    # slash_commands.py:751 -- `_mute_drops(event)` is a REAL mixin method the reference calls from several gates
+    # (run_inbound.py:299/1230).  Absent from the fake, every path that consults /mute died with AttributeError.
+    self._mute_drops = rec(ctx, "self._mute_drops",
+                           args_fn=lambda event: {"event": norm_event(event)})
     self._hm_estop_gate = rec(ctx, "self._hm_estop_gate",
                               args_fn=lambda event, source, is_internal: {
                                   "event": norm_event(event), "source": norm_source(source),
@@ -612,6 +620,12 @@ def setup(args, state, ctx):
                                                "event": norm_event(event),
                                                "source": norm_source(source),
                                                "key": key, "run_generation": run_generation})
+    # run_inbound_hooks.py:112 -- the claimed slot's last gates (post-admission consume, then the compression hold):
+    # `(True, reply)` ends the turn before the agent runs.  Missing from the fake, every admitted turn died there.
+    self._hm_before_turn = arec(ctx, "self._hm_before_turn",
+                                args_fn=lambda event, source, key, is_internal, run_generation: {
+                                    "event": norm_event(event), "source": norm_source(source), "key": key,
+                                    "is_internal": is_internal, "run_generation": run_generation})
     self._run_post_turn_hooks = arec(ctx, "self._run_post_turn_hooks",
                                      args_fn=lambda agent_result, source, is_internal, event: {
                                          "agent_result": agent_result,
@@ -633,9 +647,10 @@ def setup(args, state, ctx):
     self._hm_expand_alias_quick_command = rec(ctx, "self._hm_expand_alias_quick_command",
                                               args_fn=lambda event, qcmd: {
                                                   "event": norm_event(event), "qcmd": qcmd})
-    self._check_slash_access = rec(ctx, "self._check_slash_access",
-                                   args_fn=lambda source, command: {
-                                       "source": norm_source(source), "command": command})
+    self._slash_access_reply = arec(ctx, "self._slash_access_reply",
+                                   args_fn=lambda source, command, command_args="": {
+                                       "source": norm_source(source), "command": command,
+                                       "args": command_args})
     self._hm_command_hooks = arec(ctx, "self._hm_command_hooks",
                                   args_fn=lambda event, source, key, command, canonical: {
                                       "event": norm_event(event), "source": norm_source(source),
@@ -696,6 +711,11 @@ def setup(args, state, ctx):
                                             args_fn=lambda canonical: {"canonical": canonical}),
             "is_interrupt_then_dispatch": rec(ctx, "is_interrupt_then_dispatch",
                                               args_fn=lambda canonical: {"canonical": canonical}),
+            # run_inbound.py:904/913 -- the retired-name notice, consulted before any quick alias and again for a
+            # retired alias target.  Absent from the double, every resolve case died with an ImportError from the
+            # in-function `from hermes_cli.commands import ...` and the whole area read as 12 mismatches.
+            "retired_command_notice": rec(ctx, "retired_command_notice",
+                                          args_fn=lambda command: {"command": command}),
         },
         "gateway.session_authorities": {
             "active_authority": rec(ctx, "active_authority", args_fn=lambda runner: {})},
@@ -774,6 +794,8 @@ def invoke(func, args, self, ctx, ev):
         handler = make_handler(hname) if isinstance(hname, str) else hname
         return run(self._hm_confirm_destructive(ev, args.get("command", ""),
                                                 args.get("detail", ""), handler))
+    # QUARANTINED name: `_hm_cmd_egress` has no def upstream any more (f2b19fd37c) and no cases, so
+    # this tuple member is unreachable; kept so the retired command's shape stays on the record.
     if func in ("_hm_cmd_new", "_hm_cmd_start", "_hm_cmd_egress", "_hm_cmd_learn",
                 "_hm_cmd_plan", "_hm_cmd_init", "_hm_cmd_blueprint", "_hm_cmd_undo",
                 "_hm_cmd_queue", "_hm_cmd_steer"):
@@ -825,8 +847,9 @@ def drive(func, inp):
 SEAM_NAMES = [
     "event.get_command", "event.get_command_args",
     "resolve_command", "is_gateway_known_command", "is_interrupt_then_dispatch",
+    "retired_command_notice",
     "self._hm_quick_commands", "self._hm_expand_alias_quick_command",
-    "self._check_slash_access", "self._hm_command_hooks", "self._hm_drop_held_input",
+    "self._slash_access_reply", "self._hm_command_hooks", "self._hm_drop_held_input",
     "self._maybe_confirm_destructive_slash",
     "self._is_telegram_topic_root_lobby", "self._telegram_topic_root_new_message",
     "person_input_joined_turn", "t", "format_status_text",
@@ -850,13 +873,13 @@ SEAM_NAMES = [
     "self._hm_post_admission_consume", "hand_prepared_voice_to_turn",
     "note_busy_admitting", "pending_setup_busy_notice", "self._send_busy_ack_reply",
     "admit_message",
-    "self._hm_admit_event", "record_gateway_slash_command", "self._hm_estop_gate",
+    "self._hm_admit_event", "record_gateway_slash_command", "self._hm_estop_gate", "self._mute_drops",
     "self._hm_evict_idle_stale_agent", "self._hm_evict_reaped_agent",
     "self._hm_handle_running_session_message",
     "self._should_send_telegram_lobby_reminder", "self._telegram_topic_root_lobby_message",
     "self._claim_active_session_slot", "self._session_state", "time.time",
     "start_reply_clock", "self._persist_active_agents",
-    "self._begin_session_run_generation", "arm_admitted_moa",
+    "self._begin_session_run_generation", "arm_admitted_moa", "self._hm_before_turn",
     "self._handle_message_with_agent", "self._run_post_turn_hooks",
     "self._restore_pending_one_turn_model_override", "self._clear_durable_active_turn",
     "self._release_running_agent_state", "self._release_turn_lease",
