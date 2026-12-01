@@ -140,6 +140,11 @@ def seam(name, args):
     args = {k: v for k, v in args.items() if v is not None}
     args = json.loads(json.dumps(args))  # snapshot: live mutation cannot corrupt trace
     scripts = CUR["scripts"]
+    # `path_read_text` has a faithful DEFAULT: no file. The reference reads the bundled-plugins lock at a path taken
+    # from the REAL install (C:/Users/.../cache/default-plugins.lock), so without a default the oracle read this
+    # machine's Hermes and answered differently every run. A missing file is an OSError, which the reference expects.
+    if name == "path_read_text" and name not in scripts:
+        scripts = dict(scripts, path_read_text=None)
     # Distinguish a MISSING script (fail-closed) from a scripted null (None).
     if name not in scripts:
         r = {"__raise__": "RuntimeError", "msg": "no script for " + name}
@@ -250,6 +255,39 @@ class PathDouble:
 
     def is_dir(self):
         return seam("path_is_dir", {"path": self.s})
+
+    # A real Path raises OSError when the file is absent; the reference relies on that (migrate.py:333-338
+    # `try: marker.read_text(...) except OSError: pass  # never said`). Without read_text here the oracle raised
+    # AttributeError out of that except, which read as a port difference.
+    def read_text(self, encoding=None, errors=None):
+        r = seam("path_read_text", {"path": self.s, "encoding": encoding})
+        if r is None:
+            raise FileNotFoundError(2, "No such file or directory", self.s)
+        if isinstance(r, (dict, list)):
+            return json.dumps(r)
+        return str(r)
+
+    def read_bytes(self):
+        return self.read_text().encode("utf-8")
+
+    def exists(self):
+        return bool(seam("path_exists", {"path": self.s}))
+
+    def write_text(self, data, encoding=None, errors=None):
+        seam("path_write_text", {"path": self.s, "data": data, "encoding": encoding})
+        return len(data)
+
+    @property
+    def parent(self):
+        return PathDouble(self.s.rsplit("/", 1)[0] or "/")
+
+    @property
+    def name(self):
+        return self.s.rsplit("/", 1)[-1] if "/" in self.s else self.s
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        seam("path_mkdir", {"path": self.s, "mode": mode, "parents": parents, "exist_ok": exist_ok})
+        return None
 
     def is_file(self):
         return seam("path_is_file", {"path": self.s})
@@ -368,8 +406,13 @@ def extract():
                 print("WARN seed %s failed: %s: %s" % (_n, type(_e).__name__, _e))
     # Target defs.
     for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name in WANTED:
-            exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec", flags=fut), ns)
+        # Every package-level def, not just WANTED: the extracted functions call private helpers that live in the same
+        # package (_block_on, _has_*, ...) and each NameError there is a fake mismatch, not a port difference.
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            try:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec", flags=fut), ns)
+            except Exception:
+                pass
     # rows.py:317 `LEFT_CORE = _derive_off_platforms(LEFT_CORE)`: the derivation needs _core_platforms_except (the
     # platform registry, out of domain here) so it stays stubbed, but the assignment itself must run or every row keeps
     # the empty off_platforms its literal was written with.
@@ -466,6 +509,15 @@ def install_stubs(ns):
     hc.hermes_home_key = lambda path=None: seam("hermes_home_key", {"home": posix(path)})
     hc.get_routing_process_hermes_home = lambda: PathDouble(
         seam("get_routing_process_hermes_home", {}))
+    # Clone the rest of the real module: the package's hint builders import names this oracle never stubbed
+    # (get_default_hermes_root, ...) and each missing one raised ImportError mid-case -> a fake mismatch.
+    try:
+        import hermes_constants as _real_hc
+        for _k, _v in vars(_real_hc).items():
+            if not _k.startswith("__") and _k not in vars(hc):
+                setattr(hc, _k, _v)
+    except Exception as _e:
+        print("WARN oracle: could not clone real hermes_constants:", _e)
     sys.modules["hermes_constants"] = hc
 
     providers = types.ModuleType("providers")

@@ -2060,3 +2060,26 @@ define instead of enumerating them (each upstream row adds its own `*_in_use`), 
 _derive_off_platforms(LEFT_CORE)` assignment until the live derivation is importable, and exposes `table.LEFT_CORE`
 because every submodule reads the table that way. It now reports **248 cases, 30 mismatches** instead of a FATAL, and the
 sweep says NEEDS_PYTHON rather than a green it did not earn.
+
+
+## F89 — the left-core oracle read this machine's Hermes install, and its Path double could not raise OSError
+
+`left_core_migration_flow` was FATAL (package split) and, once it ran, 97 mismatches. Three separate causes, all in the
+oracle, each measured after the fix:
+
+1. **Hygiene**: `_install_command` reads the bundled-plugins lock at a path taken from the running install
+   (`.../cache/default-plugins.lock`), so the oracle's answer depended on the operator's machine. `path_read_text` now
+   defaults to "no file" (a real `Path.read_text` raises `OSError`, which is what the reference catches at
+   migrate.py:333-338); 97 -> 14.
+2. **`PathDouble` had no `read_text`/`exists`/`write_text`/`parent`/`mkdir`**, so the reference's `try: ... except OSError`
+   turned into an `AttributeError` escaping the handler -- a spawn of fake mismatches on the once-only notice paths.
+3. **Package extraction**: the submodules read the table as `table.LEFT_CORE` (rows.py:3), so the oracle now seeds a
+   `table` namespace, execs every package-level def (private helpers like `_block_on` were NameErrors), and auto-seeds the
+   row probes it does not define instead of listing them (30 -> 14; the earlier hand-written list went stale on every
+   upstream row).
+
+**Residual 14**: `moved_command_hint` (5) where the reference emits a second `path_is_dir` for the feature branch
+(hints.py:194 `_install_command` then `:195 plugin_present`) and the C emits one, and `_plugin_lists`/`_bundled_plugin_selected`
+cases whose fixtures never scripted the filesystem probes. Both need the fixture regenerated from the live reference
+(`bake_all_oracles.py --write`), not a default invented in the oracle -- forcing an unscripted probe to `False` took the
+count 14 -> 16, which is how I know the fixtures, not the oracle, are the remaining gap.
