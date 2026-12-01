@@ -170,21 +170,38 @@ STUB_MODULES = {
     "gateway.run": ["_drain_gateway_watch_events", "_format_gateway_process_notification"],
     "gateway.run_profile_home": ["completion_event_scope_or_refuse"],
     "gateway.session_automation": ["deliver_heartbeat"],
+    # _settle_durable_claim does `import agent.subagents.background as _ad; getattr(_ad, fn_name)(...)` inside a
+    # try/except that LOGS on any failure (gateway/run_notifications.py:1107-1113). With no such module in sys.modules
+    # the import raised, the except swallowed it, and the reference recorded a debug log where the port recorded the
+    # call -- 20 cases that looked like a port defect but were the module never being stubbed at all.
+    "agent.subagents.background": ["drop_completion_delivery", "release_completion_delivery",
+                                   "defer_completion_delivery", "complete_completion_delivery"],
+    # The notice helpers live in a PACKAGE now: `from agent.completion_notices.rendering import ...`
+    # (gateway/run_notifications.py:166,722,1278,1399). `agent.completion_notices` alone is not importable, so the
+    # reference raised ModuleNotFoundError 'agent.completion_notices' after recording half its trace.
+    "agent.completion_notices": [],
+    # Only the three the port models as seams; process_completion_display_text is used by a function this area does
+    # not port, and binding it here raised KeyError because no recorder exists for it.
+    "agent.completion_notices.rendering": ["should_surface_notification", "delegation_wakes_parent",
+                                           "completion_resumes_parent"],
 }
 
 
 def install_stub_modules():
-    for pkg in ("gateway", "agent", "tools"):
+    for pkg in ("gateway", "agent", "agent.subagents", "agent.completion_notices", "tools"):
         m = types.ModuleType(pkg)
         m.__path__ = []
         sys.modules[pkg] = m
+        parent, _, leaf = pkg.rpartition(".")
+        if parent:
+            setattr(sys.modules[parent], leaf, m)
     for name, attrs in STUB_MODULES.items():
         m = types.ModuleType(name)
         for a in attrs:
             setattr(m, a, None)
         sys.modules[name] = m
-        pkg, _, leaf = name.partition(".")
-        setattr(sys.modules[pkg], leaf, m)
+        parent, _, leaf = name.rpartition(".")
+        setattr(sys.modules[parent], leaf, m)
 
 
 # ── scripted-seam machinery (mirrors the harness next_script/h_call) ──

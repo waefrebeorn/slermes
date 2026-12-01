@@ -996,3 +996,43 @@ reference imports `speech.wake_word.listener`, `speech.voice_mode_transcript` an
 neighbour. That writes a baseline captured from the RED side, which turns the next sweep into a meaningless `MATCH`.
 The baseline was deleted (`.testbin/expected/tui_methods_voice_flow2.expected`) and the area is back to being honestly
 unmeasured. When two areas share a prefix, bake and record BOTH and check the second's status before trusting either.
+
+
+## F39 — a stubbed method is not the same as a called seam (OPEN: `session_authority_flow2`, 19 of 121)
+
+`session_authority_flow2` diverges at `trace[4]`:
+
+```
+want: {"name": "restore_retired", "args": {"session_id": "s1"}, "ret": {"__raise__": "RuntimeError",
+       "message": "no script for restore_retired"}}
+got : {"name": "self._receipt", "args": {"row": {...}}}
+```
+
+The reference runs `_publish_pending`, whose FIRST statement is
+`restore_retired(self, ref.session_id)` (`gateway/session_authority.py:489-490`, "input committed after its conversation
+retired"). The port instead records `self._publish_pending` as a single seam call, so the body never exists in C: the
+`restore_retired` call, the liveness lookup that follows it, and the publish are all invisible. The fixture has no
+script for `restore_retired` because the port never asked for one.
+
+Two things are therefore open, and they are the same job:
+
+1. inline `_publish_pending` (and `_receipt`, which the same trace shows as a seam) instead of seam-ing the method;
+2. script `restore_retired` in the fixture once the port actually calls it -- and note the guard the port invented: its
+   only `restore_retired` call sits behind `if (!live)` (`session_authority_flow2.c:1026-1031`), while the reference
+   calls it unconditionally before the lookup. A conditional restore is a different behaviour, not an optimisation.
+
+Left red. 12 of the 19 are this shape; `cancel_queued` / `cancel_or_claimed` / `resolve_unknown` make up the rest.
+
+## F40 — the `agent.completion_notices` PACKAGE (and two more moved modules)
+
+`run_notifications_flow` (20 -> 0 of 115), plus its siblings `run_notifications_flow2` and `flow3` now green:
+
+- `_settle_durable_claim` does `import agent.subagents.background as _ad; getattr(_ad, fn_name)(...)` inside
+  `try/except: logger.log(...)` (`gateway/run_notifications.py:1107-1113`). With that module absent from `sys.modules`
+  the import raised, the except logged, and the reference recorded a DEBUG LOG where the port recorded the call. The
+  stub now registers `agent.subagents.background` with the four claim functions, and `install_stub_modules` grew
+  three-level support (`agent.subagents` as a real package object with `__path__ = []`).
+- the notice helpers moved into a package: `from agent.completion_notices.rendering import ...`
+  (`:166/722/1278/1399`). Stubbing `agent.completion_notices` alone still fails -- `rendering` must be a registered
+  submodule too. Only the three functions this area seams are bound; `process_completion_display_text` belongs to a
+  function the area does not port and binding it raised `KeyError` because no recorder exists.
