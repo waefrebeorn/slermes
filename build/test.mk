@@ -27,6 +27,14 @@ check-hive-link:
 	$(CC) $(CFLAGS) -o .testbin/hive_link_probe.exe tests/hive_link_probe.c $(WUBUHIVE_OBJ)
 	./.testbin/hive_link_probe.exe
 
+# Can every oracle still START? The native sweep replays recorded bytes and never runs Python, so an area whose
+# reference moved (async_delegation_flow2) or was replaced (discord_adapter_flow7) kept grading MATCH from an
+# expectation written before the break. tests/oracle_health.py runs each oracle with EMPTY stdin -- nothing to compare --
+# and requires its ORACLE line anyway; an area that fails while .testbin/expected says graded=green is FAKE_GREEN.
+# Slow by nature (one interpreter per oracle, ~5-10 min at -j16): run it after an upstream pull, not per edit.
+check-oracle-health:
+	$(PY) tests/oracle_health.py --jobs 16
+
 # Test all standalone libraries
 test-libs:
 	@echo "=== Testing libjson ==="

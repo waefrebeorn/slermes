@@ -2651,3 +2651,8 @@ What each turned out to be:
 Run the audit again after any upstream pull: `printf '' | python tests/oracle_<area>.py` must print an ORACLE line, and
 the fastest way to see the whole fleet is the empty-stdin loop that produced this list.
 
+F124 is now a gate rather than a story: `make check-oracle-health` runs `tests/oracle_health.py`, which feeds every
+oracle EMPTY stdin and requires its `ORACLE` line. An oracle that cannot start while `.testbin/expected/<area>.expected`
+says `graded=green` is reported as **FAKE_GREEN** and exits 1. The empty-stdin audit found the two real cases by
+accident; the gate finds them by default, which is the difference between a lesson and a habit.
+
