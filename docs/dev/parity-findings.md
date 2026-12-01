@@ -2680,3 +2680,50 @@ marker whose name I had deleted along with the guard. All five carry it explicit
 Lesson: when an oracle refuses to run, the refusal is a measurement, not an inconvenience. Bypassing it produced a
 green area; honouring it produced a red area; honouring it at the RIGHT level produced the truth.
 
+## F127 — sixteen of the reference's files are not code, and nineteen areas were measuring them
+
+`tools/mcp_oauth.py`, `tools/url_safety.py`, `tools/browser_session.py` and 13 sibling modules in the quarry are
+forwarding shims emitted by the quarry's own `scripts/move/generate_shims.py`: ~1.6 KB each, no defs, body is
+``tools.mcp_oauth`` moved to ``tools.mcp.oauth``. The real modules live elsewhere and are 10-40x larger.
+
+An oracle whose `SRC` resolved to one of those paths therefore parsed a shim. Two outcomes, both bad and both looking
+like something else:
+
+  * `missing defs: ['_refresh_lock_path']` -> reads as a port defect or a moved function, and sends you hunting for a
+    rename that already happened (`mcp_oauth_flow`, `mcp_oauth_flow2`);
+  * a 0-case pass on a non-empty fixture -> reads as green (`GUARD` in `oracle_health.py` is the only thing that
+    catches it).
+
+`tests/quarry_paths.py:quarry_src()` follows the shim to its destination, the same way it already follows a rename,
+because that is the same question: where is this module NOW. It is one rule, and nineteen oracles got it at once.
+
+Measured, before -> after (all re-recorded, all MATCH):
+
+    mcp_oauth_flow           DEAD  -> 184 cases, 0      tool_executor_flow          -> 197 cases, 0
+    mcp_oauth_flow2          DEAD  -> 165 cases, 0      cli_gaps_revive1            -> 186 cases, 0
+    ws_revive2               red   -> 210 cases, 0      vision_analysis_flow        -> 178 cases, 0
+    browser_tools_flow             -> 140 cases, 0      chat_completion_helpers_flow3 -> 75 cases, 0
+    w14_mcpelicita_0beae8          ->  51 cases, 0      w8_browsersess_acacf0       ->  39 cases, 0
+    w26_processreg_e923be          ->  33 cases, 0      w11_mcptooldi_fd99f7        ->  25 cases, 0
+    w15_browserses_71b99f          ->  24 cases, 0      w19_browsersup_1c8a2d       ->  24 cases, 0
+    w17_webserver_4c1444           ->  21 cases, 0      url_safety_helpers          ->  16 cases, 0
+    w11_hostedtool_48c71a          ->  13 cases, 0      tool_result_storage_filename ->   8 cases, 0
+    tools_tool_output_limits       ->   3 cases, 0
+
+Rule: a path that resolves is not a path that has code in it. When an extraction finds nothing, check whether the file
+is a shim before concluding anything about the port; `grep -c "generate_shims" <file>` is the whole test.
+
+## F128 — "-1 means absent" is an answer, not a missing one
+
+`tests/oracle_memory_status.py` read the harness's `epoch` field with `float(c["epoch"])`. The harness's contract, in
+`tests/t_port_memory_status.c:29`, is that "no timestamp" is encoded `-1`. So on five cases the oracle called
+`abs(-1 - None)` and raised `TypeError` -- and the area printed no verdict at all.
+
+That single crash had two costs: `oracle_health.py` correctly called it unmeasurable (a crash and a dead reference are
+indistinguishable from outside), and the truth -- that the port was RIGHT on all 44 cases -- was invisible for as long
+as the crash stood.
+
+Lesson: a sentinel in the harness protocol is a value with meaning. Normalise both sides to the sentinel (`absent -> -1`)
+and compare; never let "the field is absent" and "the field is the absent sentinel" become a third behaviour called
+`None` that crashes.
+
