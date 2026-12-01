@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""emit_literal_constants.py -- regenerate a "literal constants" C area from the LIVE reference module.
+
+Three areas (`cn_9a0d4bbb84` moves, `cn_a1ee975a5f` required_names, `cn_1495dc4c38` computer_use schema) are ports of
+top-level constant tables. Their C files say "Auto-generated from literal top-level constants" but nothing generated
+them, so every upstream edit to a table left the C one revision behind and the area red on its single case.
+
+This regenerates the C body from the reference itself:
+
+    python tests/emit_literal_constants.py cn_9a0d4bbb84           # rewrite
+    python tests/emit_literal_constants.py cn_9a0d4bbb84 --check   # exit 1 if stale
+
+Normalisation matches the oracles' own `compat()`: sets/frozensets become sorted lists (sorted by repr), tuples become
+lists, dict keys become strings, and integers above 2**53 become strings. Emitting anything else would make the C agree
+with Python in the fixture but disagree on the wire.
+
+After a rewrite the fixture's `out` is stale by construction: bake the area (harness vs LIVE reference), and only when
+the ORACLE line reads 0 mismatches, re-record. The emitter never touches the fixture.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUARRY = os.path.join(os.path.dirname(REPO), "hermes-agent")
+
+# area -> (dotted live module, relative path under the quarry, C target, C function name)
+AREAS = {
+    "cn_9a0d4bbb84": ("hermes_agent.compat.moves", "hermes_agent/compat/moves.py",
+                      "src/hermes_agent/compat/moves.c", "cn_9a0d4bbb84_constants"),
+    "cn_a1ee975a5f": ("hermes_agent.compat.required_names", "hermes_agent/compat/required_names.py",
+                      "src/hermes_agent/compat/required_names.c", "cn_a1ee975a5f_constants"),
+}
+
+
+def load_live(dotted: str, rel: str):
+    """Load a quarry module by path, bootstrapping its parent packages without executing their __init__ side effects."""
+    parts = dotted.split(".")
+    for i in range(1, len(parts)):
+        pname = ".".join(parts[:i])
+        if pname in sys.modules:
+            continue
+        pdir = os.path.join(QUARRY, *parts[:i])
+        init = os.path.join(pdir, "__init__.py")
+        spec = importlib.util.spec_from_file_location(pname, init, submodule_search_locations=[pdir])
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[pname] = mod
+        try:
+            spec.loader.exec_module(mod)
+        except Exception:
+            pass
+    src = os.path.join(QUARRY, rel)
+    spec = importlib.util.spec_from_file_location(dotted, src)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[dotted] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def compat(v):
+    if isinstance(v, (set, frozenset)):
+        return [compat(x) for x in sorted(v, key=repr)]
+    if isinstance(v, (list, tuple)):
+        return [compat(x) for x in v]
+    if isinstance(v, dict):
+        return {str(k): compat(x) for k, x in v.items()}
+    if isinstance(v, int) and abs(v) > 9007199254740992:
+        return str(v)
+    return v
+
+
+def c_string(s: str) -> str:
+    out = []
+    for ch in s:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ord(ch) < 32:
+            out.append("\\x%02x" % ord(ch))
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+def emit(value, indent: int) -> str:
+    pad = " " * indent
+    if isinstance(value, dict):
+        lines = ["({ json_t *__o = json_object();"]
+        for k, v in value.items():
+            lines.append("%s    json_set(__o, %s, %s);" % (pad, c_string(str(k)), emit(v, indent + 4)))
+        lines.append("%s  __o; })" % pad)
+        return "\n".join(lines)
+    if isinstance(value, list):
+        lines = ["({ json_t *__a = json_array();"]
+        for v in value:
+            lines.append("%s    json_append(__a, %s);" % (pad, emit(v, indent + 4)))
+        lines.append("%s  __a; })" % pad)
+        return "\n".join(lines)
+    if isinstance(value, bool):
+        return "json_bool(%s)" % ("true" if value else "false")
+    if isinstance(value, (int, float)):
+        return "json_number(%r)" % value
+    if value is None:
+        return "json_null()"
+    return "json_string(%s)" % c_string(value)
+
+
+def build(area: str, dotted: str, rel: str, fn: str, keys: list[str]) -> str:
+    live = load_live(dotted, rel)
+    body = []
+    for key in keys:
+        value = compat(getattr(live, key))
+        body.append('    json_set(out, %s, %s);' % (c_string(key), emit(value, 4)))
+    head = '''/*
+ * %s — real C port of upstream Hermes %s constant tables.
+ * PoP: %s @ %s:<module-constants>
+ * Auto-generated by tests/emit_literal_constants.py from the LIVE reference; gated against live Python.
+ */
+#include "hermes_json.h"
+#include "noc_%s.h"
+
+json_t *%s(void) {
+    json_t *out = json_object();
+%s
+    return out;
+}
+''' % (os.path.basename(rel), rel, fn.replace("_constants", ""), rel, area, fn, "\n".join(body))
+    return head
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("area", choices=sorted(AREAS))
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    dotted, rel, target_rel, fn = AREAS[args.area]
+    fixture = os.path.join(REPO, "tests", "fixtures", args.area + ".jsonl")
+    with open(fixture, encoding="utf-8") as fh:
+        first = json.loads(fh.readline())
+    keys = list(first["out"].keys())
+    text = build(args.area, dotted, rel, fn, keys)
+    target = os.path.join(REPO, target_rel)
+    if args.check:
+        with open(target, encoding="utf-8") as fh:
+            current = fh.read()
+        if current != text:
+            live = load_live(dotted, rel)
+            print("STALE: %s (%s)" % (target_rel, ", ".join("%s=%d" % (k, len(compat(getattr(live, k))))
+                                                            for k in keys)))
+            return 1
+        print("OK: %s matches the live reference" % target_rel)
+        return 0
+    with open(target, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print("wrote %s (%s)" % (target_rel, ", ".join(keys)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
