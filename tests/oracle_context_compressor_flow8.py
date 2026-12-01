@@ -295,11 +295,38 @@ def build_ns():
                          flags=ANN_FLAG, dont_inherit=True), ns)
         except Exception:
             pass
-    # AST-extract the LIVE target defs in source order, stripping decorators
+    # AST-extract the LIVE target defs in source order, stripping decorators. Methods MOVE between the compaction
+    # modules (the class is assembled from mixins), so a name missing from context_compressor.py is looked up in its
+    # siblings before the gate gives up: _spared_pending_tool_round now lives in agent/context_compressor_prune.py.
     by_name = {}
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             by_name.setdefault(node.name, node)
+    for sibling in ("context_compressor_prune.py", "context_compressor_pure.py", "context_compressor_handoff_drive.py"):
+        path = QUARRY / "agent" / sibling
+        if not path.is_file():
+            continue
+        try:
+            sib_tree = ast.parse(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for node in ast.walk(sib_tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                by_name.setdefault(node.name, node)
+    # A moved method may close over its own module's helpers (context_compressor_prune._cc), which the exec'd def
+    # expects in globals; bind the sibling module's namespace underneath the oracle's own names.
+    try:
+        import importlib.util as _ilu
+        if str(QUARRY) not in sys.path:
+            sys.path.insert(0, str(QUARRY))       # the sibling imports `persistence` from the quarry root
+        _spec = _ilu.spec_from_file_location("_cc8_prune_globals", str(QUARRY / "agent" / "context_compressor_prune.py"))
+        _prune = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_prune)
+        for _k, _v in vars(_prune).items():
+            if _k not in ns:
+                ns[_k] = _v
+    except Exception:
+        pass
     for name in FUNCS:
         node = by_name.get(name)
         if node is None:

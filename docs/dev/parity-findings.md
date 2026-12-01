@@ -1925,3 +1925,29 @@ the model was handed a stripped history and told to continue. The oracle also co
 Port corrected to the reference's prefix/suffix order, generator updated to script the new seam, and the oracle's stub
 made read-only (an earlier version rewrote `msg["content"]`, which made the reference look like it duplicated the
 prefix inside the message).
+
+
+## F82 — `whtarget` was green against an invented platform table and a non-hermetic oracle (CLOSED, 22 cases)
+
+`is_known_platform` (gateway/webhook_targets.py:16-29) resolves three sources in order: `BUILTIN_DELIVER_PLATFORMS`,
+`any(f.platform == name for f in LEFT_CORE)` "a route saved while core shipped it stays loaded", and
+`platform_registry.is_registered(name)` under `suppress(Exception)`. The port had:
+
+1. **five names the reference does not ship** in its builtin table — `dingtalk`, `feishu`, `wecom`, `wecom_callback`,
+   `weixin` (they live in the derived `LEFT_CORE` catalog, not the builtin set, which is exactly `telegram, discord,
+   slack, signal, sms, whatsapp, matrix, mattermost, email, bluebubbles, qqbot`). Those five made the port answer True
+   for names the reference rejects;
+2. **no LEFT_CORE branch at all** — a route saved for a platform that left core read as "unknown platform" and its sends
+   were refused, the one case the reference's comment says must keep working;
+3. **no registry branch** — a platform served by a secondary profile's plugin was refused.
+
+The oracle was non-hermetic on top of that: it imported the machine's real `LEFT_CORE` (derived from local config at
+import, `hermes_cli/left_core_migration/rows.py:317`) and the real plugin registry, so its verdicts were a property of
+this machine's plugin set, not of the function. Both are now seams (`whtarget_io_t`) scripted per fixture case, and the
+empty-name case is pinned to the reference's real behaviour: several catalog rows carry `platform == ""`
+(`probe: LEFT_CORE platforms -> ['homeassistant', '', '', ...]`), so `is_known_platform("")` is **True** in the reference.
+
+**Baker trap this exposed:** adding a new exported symbol to a ported file is not enough — `.testbin/bake_all/_objcache/
+<area>.json` remembers the area's stub list, so the NEXT bake emits `void *whtarget_is_dispatchable_target_ex(void)` and
+the link dies with `multiple definition`. Delete `_objcache/<area>.json` (and `<area>_stubs.c`) whenever a symbol set
+changes.

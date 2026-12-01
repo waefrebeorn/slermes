@@ -1,16 +1,22 @@
-{"func":"dispatch","out":true,"target":"log"}
-{"func":"dispatch","out":true,"target":"github_comment"}
-{"func":"dispatch","out":true,"target":"telegram"}
-{"func":"dispatch","out":true,"target":"discord"}
-{"func":"dispatch","out":true,"target":"matrix"}
-{"func":"dispatch","out":true,"target":"wecom_callback"}
-{"func":"dispatch","out":false,"target":"LOG"}
-{"func":"dispatch","out":false,"target":"totally_unknown_xyz"}
-{"func":"dispatch","out":false,"target":123}
-{"func":"dispatch","out":false,"target":null}
-{"func":"dispatch","out":false,"target":false}
-{"func":"dispatch","out":false,"target":["log"]}
-{"func":"known","out":true,"name":"signal"}
-{"func":"known","out":true,"name":"weixin"}
-{"func":"known","out":false,"name":""}
-{"func":"known","out":false,"name":"notregistered_zz"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "log"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "github_comment"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "telegram"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "discord"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "matrix"}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "wecom_callback"}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": "LOG"}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": "totally_unknown_xyz"}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": 123}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": null}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": false}
+{"func": "dispatch", "left_core": [], "out": false, "registered": [], "target": ["log"]}
+{"func": "known", "left_core": [], "name": "signal", "out": true, "registered": []}
+{"func": "known", "left_core": [], "name": "weixin", "out": true, "registered": []}
+{"func": "known", "left_core": ["homeassistant", ""], "name": "", "out": false, "registered": []}
+{"func": "known", "left_core": [], "name": "notregistered_zz", "out": false, "registered": []}
+{"func": "known", "left_core": ["homeassistant", ""], "name": "homeassistant", "out": true, "registered": []}
+{"func": "known", "left_core": ["homeassistant", ""], "name": "carved_out", "out": false, "registered": []}
+{"func": "known", "left_core": [], "name": "carved_out", "out": true, "registered": ["carved_out"]}
+{"func": "known", "left_core": [], "name": "telegram", "out": true, "registered": []}
+{"func": "dispatch", "left_core": [], "out": true, "registered": [], "target": "log"}
+{"func": "dispatch", "left_core": ["carved_out"], "out": true, "registered": [], "target": "carved_out"}

@@ -17,6 +17,31 @@ static void emit_key(const char *key, json_t *v) {
     else fputs("null", stdout);
 }
 
+typedef struct {
+    const json_t *left_core;   /* array of platform strings in the migration catalog */
+    const json_t *registered;  /* array of names the plugin registry answers True for */
+} whio_t;
+
+static int h_left_core(const char *name, void *ud) {
+    whio_t *w = (whio_t *)ud;
+    if (!w || !w->left_core || w->left_core->type != JSON_ARRAY || !name) return 0;
+    for (size_t i = 0; i < json_len(w->left_core); i++) {
+        json_t *v = json_get(w->left_core, i);
+        if (v && v->type == JSON_STRING && v->str_val && !strcmp(v->str_val, name)) return 1;
+    }
+    return 0;
+}
+
+static int h_registered(const char *name, void *ud) {
+    whio_t *w = (whio_t *)ud;
+    if (!w || !w->registered || w->registered->type != JSON_ARRAY || !name) return 0;
+    for (size_t i = 0; i < json_len(w->registered); i++) {
+        json_t *v = json_get(w->registered, i);
+        if (v && v->type == JSON_STRING && v->str_val && !strcmp(v->str_val, name)) return 1;
+    }
+    return 0;
+}
+
 int main(void) {
     char line[32768];
     setvbuf(stdout, NULL, _IOFBF, 1u << 20);
@@ -27,9 +52,13 @@ int main(void) {
         const char *func = json_get_str(in, "func", "");
         json_t *out = NULL;
         if (!strcmp(func, "known")) {
-            out = json_bool((bool)whtarget_is_known_platform(json_get_str(in, "name", "")));
+            whio_t w = {json_obj_get(in, "left_core"), json_obj_get(in, "registered")};
+            whtarget_io_t io = {h_left_core, h_registered, &w};
+            out = json_bool((bool)whtarget_is_known_platform_ex(json_get_str(in, "name", ""), &io));
         } else if (!strcmp(func, "dispatch")) {
-            out = json_bool((bool)whtarget_is_dispatchable_target(json_obj_get(in, "target")));
+            whio_t w = {json_obj_get(in, "left_core"), json_obj_get(in, "registered")};
+            whtarget_io_t io = {h_left_core, h_registered, &w};
+            out = json_bool((bool)whtarget_is_dispatchable_target_ex(json_obj_get(in, "target"), &io));
         } else {
             out = json_string("UNKNOWN_FUNC");
         }
