@@ -1137,3 +1137,27 @@ where the reference does.
 neither the staged-command branch nor the git resolution exists in C, and the `clt_stub` warn/info pair is missing. That
 is a re-port of the function, not a stub fix, and `inspect_git` itself pulls `_locate_git`, `GitResolution`,
 `is_usable_git_executable` and `_CltGitCache` (`hermes_platform/resolver/git.py:237`).
+
+
+## F45 — OPEN: three areas whose port sits at a different abstraction level than the reference
+
+These are red for a reason a stub cannot fix, recorded so the next pass starts from the diagnosis rather than from the
+symptom:
+
+1. **`tui_dispatch_flow` (15).** `_tui_enter_inline_command` is a THIN DELEGATOR:
+   `return enter_inline_command(self, event, text, has_images)` (`hermes_cli/cli_tui_mixin.py:1452`), and the real
+   function walks `_ROUTES` -- `(predicate_name, route)` pairs -- calling `getattr(cli, predicate)(text, has_images=...)`
+   and then `run(cli, event, text)` (`hermes_cli/cli_tui/inline_commands.py:43-52`). The oracle extracts the delegator,
+   whose globals have no `enter_inline_command`, hence `NameError`. The port models the route TABLE at one level down (a
+   fixed chain of four `self._should_handle_*_inline` seams followed by `self.process_command`). Making the two meet means
+   either running the real `_ROUTES` (and its route bodies) on both sides, or declaring the route table itself a seam --
+   modelling it in the oracle would be circular and would measure the model, not the reference.
+2. **`doctor_tools_flow2` (18).** Port conflates `_pm_staged_command("git")` with `_doctor_tool("git")`; see F44.
+3. **`setup_flow2` (15).** `cannot import name '_load_auth_store' from 'hermes_cli.auth' (unknown location)` -- and the
+   real import site is `agent/credential_pool.py:43`, reached from the wizard through the pool. The port seams
+   `get_active_provider` only (`src/cli/setup_flow2.c:89`), so the credential-pool read the wizard performs has no
+   counterpart. Binding `_load_auth_store` in the oracle alone would make the reference answer from a store the port
+   never reads.
+
+The pattern worth naming: `(unknown location)` plus a name the module "should" have means the oracle is missing a stub
+entry; `(unknown location)` plus a *chain* means the layer under test is not modelled at the same depth on both sides.
