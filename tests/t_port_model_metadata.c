@@ -302,7 +302,10 @@ static void parse_url_case(const char *base_url, const char *scheme)
         jstr(u.password);
     else
         printf("null");
-    printf("}\n");
+    /* Two braces: this one closes the out object, the next closes the case record. One brace
+     * left every successful parse_base_url line unterminated -- seven unparseable lines that
+     * refused the whole fixture and kept the area unmeasured. */
+    printf("}}\n");
     fflush(stdout);
 }
 

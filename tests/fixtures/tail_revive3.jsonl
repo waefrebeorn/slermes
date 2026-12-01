@@ -149,8 +149,8 @@
 {"func":"in_excluded_root_dir","in":{"path":"profiles/p1/whatsapp/bridge.log"},"out":{"ret":true,"trace":[]}}
 {"func":"in_excluded_root_dir","in":{"path":"profiles/p1/skills/x"},"out":{"ret":false,"trace":[]}}
 {"func":"in_excluded_root_dir","in":{"path":"skills/x"},"out":{"ret":false,"trace":[]}}
-{"func":"in_excluded_root_dir","in":{"path":""},"out":{"ret":false,"trace":[]}}
-{"func":"in_excluded_root_dir","in":{"path":"."},"out":{"ret":false,"trace":[]}}
+{"func":"in_excluded_root_dir","in":{"path":""},"out":{"ret":{"__raise__":"IndexError","message":"tuple index out of range"},"trace":[]}}
+{"func":"in_excluded_root_dir","in":{"path":"."},"out":{"ret":{"__raise__":"IndexError","message":"tuple index out of range"},"trace":[]}}
 {"func":"in_excluded_root_dir","in":{"path":"a/./b"},"out":{"ret":false,"trace":[]}}
 {"func":"in_excluded_root_dir","in":{"path":"//models//x/"},"out":{"ret":false,"trace":[]}}
 {"func":"in_excluded_root_dir","in":{"path":"/models/x"},"out":{"ret":false,"trace":[]}}

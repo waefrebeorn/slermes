@@ -1,0 +1,210 @@
+{"case":1,"fn":"normalize_base_url","in":{"base_url":""},"out":""}
+{"case":2,"fn":"normalize_base_url","in":{"base_url":"   "},"out":""}
+{"case":3,"fn":"normalize_base_url","in":{"base_url":"http://x"},"out":"http://x"}
+{"case":4,"fn":"normalize_base_url","in":{"base_url":"  http://x/  "},"out":"http://x"}
+{"case":5,"fn":"normalize_base_url","in":{"base_url":"http://x///"},"out":"http://x"}
+{"case":6,"fn":"normalize_base_url","in":{"base_url":"http://x/y/"},"out":"http://x/y"}
+{"case":7,"fn":"grok_effort","in":{"model":""},"out":false}
+{"case":8,"fn":"grok_effort","in":{"model":"grok-3-mini"},"out":true}
+{"case":9,"fn":"grok_effort","in":{"model":"x-ai/grok-4.6-2025"},"out":true}
+{"case":10,"fn":"grok_effort","in":{"model":" openrouter/grok-4.3-latest "},"out":true}
+{"case":11,"fn":"grok_effort","in":{"model":"grok-4"},"out":false}
+{"case":12,"fn":"grok_effort","in":{"model":"grok-4.20-multi-agent-x"},"out":true}
+{"case":13,"fn":"grok_effort","in":{"model":"GROK-4.5"},"out":true}
+{"case":14,"fn":"grok_effort","in":{"model":"llama-3"},"out":false}
+{"case":15,"fn":"openai_rejects","in":{"model":""},"out":false}
+{"case":16,"fn":"openai_rejects","in":{"model":"gpt-3.5-turbo"},"out":true}
+{"case":17,"fn":"openai_rejects","in":{"model":"openai/gpt-4"},"out":true}
+{"case":18,"fn":"openai_rejects","in":{"model":"gpt-4-turbo"},"out":true}
+{"case":19,"fn":"openai_rejects","in":{"model":"gpt-4o"},"out":true}
+{"case":20,"fn":"openai_rejects","in":{"model":"gpt-40"},"out":false}
+{"case":21,"fn":"openai_rejects","in":{"model":"gpt-4.1"},"out":true}
+{"case":22,"fn":"openai_rejects","in":{"model":"chatgpt-4o-latest"},"out":true}
+{"case":23,"fn":"openai_rejects","in":{"model":"ft:gpt-4:org::id"},"out":true}
+{"case":24,"fn":"openai_rejects","in":{"model":"ft:gpt-5:org::id"},"out":false}
+{"case":25,"fn":"openai_rejects","in":{"model":"gpt-5"},"out":false}
+{"case":26,"fn":"openai_rejects","in":{"model":"GPT-4"},"out":true}
+{"case":27,"fn":"grok_46","in":{"model":""},"out":false}
+{"case":28,"fn":"grok_46","in":{"model":"grok-4.6"},"out":true}
+{"case":29,"fn":"grok_46","in":{"model":"grok-4.6-latest"},"out":true}
+{"case":30,"fn":"grok_46","in":{"model":"x-ai/grok-4.6"},"out":true}
+{"case":31,"fn":"grok_46","in":{"model":"grok_4.6"},"out":true}
+{"case":32,"fn":"grok_46","in":{"model":"grok-4.60"},"out":false}
+{"case":33,"fn":"grok_46","in":{"model":"grok-4.5"},"out":false}
+{"case":34,"fn":"grok_46","in":{"model":"GROK-4.6"},"out":true}
+{"case":35,"fn":"fast_mode","in":{"model":""},"out":false}
+{"case":36,"fn":"fast_mode","in":{"model":"claude-opus-4-8"},"out":true}
+{"case":37,"fn":"fast_mode","in":{"model":"claude-opus-5"},"out":true}
+{"case":38,"fn":"fast_mode","in":{"model":"claude-opus-5-5"},"out":true}
+{"case":39,"fn":"fast_mode","in":{"model":"anthropic/claude-opus-5.5"},"out":true}
+{"case":40,"fn":"fast_mode","in":{"model":"claude-opus-4-8-20260601"},"out":true}
+{"case":41,"fn":"fast_mode","in":{"model":"claude-opus-4-8:beta"},"out":true}
+{"case":42,"fn":"fast_mode","in":{"model":"claude-opus-4-7"},"out":false}
+{"case":43,"fn":"fast_mode","in":{"model":"claude-opus-4-6"},"out":false}
+{"case":44,"fn":"fast_mode","in":{"model":"claude-sonnet-4-5"},"out":false}
+{"case":45,"fn":"catalog_key","in":{"key":"glm","model_lower":"z-ai/glm-5-3"},"out":true}
+{"case":46,"fn":"catalog_key","in":{"key":"glm-5.3","model_lower":"z-ai/glm-5-3"},"out":true}
+{"case":47,"fn":"catalog_key","in":{"key":"glm-5.3","model_lower":"z-ai/glm-53"},"out":false}
+{"case":48,"fn":"catalog_key","in":{"key":"gpt-5","model_lower":"openai/gpt-5.4-mini"},"out":true}
+{"case":49,"fn":"catalog_key","in":{"key":"gpt-5.4-mini","model_lower":"openai/gpt-5.4-mini"},"out":true}
+{"case":50,"fn":"catalog_key","in":{"key":"claude","model_lower":"anthropic/claude-opus-4-6"},"out":true}
+{"case":51,"fn":"catalog_key","in":{"key":"opus","model_lower":"claude-opus-4-6"},"out":true}
+{"case":52,"fn":"catalog_key","in":{"key":"solar-mini","model_lower":"solar-mini4"},"out":false}
+{"case":53,"fn":"catalog_key","in":{"key":"solar-mini","model_lower":"solar-mini-pro"},"out":true}
+{"case":54,"fn":"catalog_key","in":{"key":"solar-pro-","model_lower":"solar-pro-3"},"out":false}
+{"case":55,"fn":"catalog_key","in":{"key":"solar-pro-","model_lower":"solar-pro-3a"},"out":false}
+{"case":56,"fn":"catalog_key","in":{"key":"solar-pro-","model_lower":"solar-pro-31"},"out":false}
+{"case":57,"fn":"catalog_key","in":{"key":"zzz","model_lower":"abc"},"out":false}
+{"case":58,"fn":"longest_key","in":{"table":{"gpt-5":1,"gpt-5.4-mini":2},"model_lower":"openai/gpt-5.4-mini"},"out":["gpt-5.4-mini",2]}
+{"case":59,"fn":"longest_key","in":{"table":{"gpt-5.4-mini":2,"gpt-5":1},"model_lower":"openai/gpt-5.4-mini"},"out":["gpt-5.4-mini",2]}
+{"case":60,"fn":"longest_key","in":{"table":{"a":1,"bb":2,"bb":3},"model_lower":"xxbbxx"},"out":["bb",3]}
+{"case":61,"fn":"longest_key","in":{"table":{"a":1},"model_lower":"zzz"},"out":null}
+{"case":62,"fn":"longest_key","in":{"table":{},"model_lower":"zzz"},"out":null}
+{"case":63,"fn":"longest_key","in":{"table":{"gpt-4":10,"gpt-4o":20},"model_lower":"openai/gpt-4o-mini"},"out":["gpt-4o",20]}
+{"case":64,"fn":"local_endpoint","in":{"base_url":""},"out":false}
+{"case":65,"fn":"local_endpoint","in":{"base_url":"http://localhost:11434"},"out":true}
+{"case":66,"fn":"local_endpoint","in":{"base_url":"http://127.0.0.1:8000/v1"},"out":true}
+{"case":67,"fn":"local_endpoint","in":{"base_url":"http://[::1]:8000"},"out":true}
+{"case":68,"fn":"local_endpoint","in":{"base_url":"http://0.0.0.0:8000"},"out":true}
+{"case":69,"fn":"local_endpoint","in":{"base_url":"http://ollama:11434"},"out":true}
+{"case":70,"fn":"local_endpoint","in":{"base_url":"http://printer.local:631"},"out":true}
+{"case":71,"fn":"local_endpoint","in":{"base_url":"http://host.docker.internal:8080"},"out":true}
+{"case":72,"fn":"local_endpoint","in":{"base_url":"http://10.0.0.5:8080"},"out":true}
+{"case":73,"fn":"local_endpoint","in":{"base_url":"http://172.16.0.1:8080"},"out":true}
+{"case":74,"fn":"local_endpoint","in":{"base_url":"http://172.32.0.1:8080"},"out":false}
+{"case":75,"fn":"local_endpoint","in":{"base_url":"http://192.168.1.1:8080"},"out":true}
+{"case":76,"fn":"local_endpoint","in":{"base_url":"http://100.64.0.1:8080"},"out":true}
+{"case":77,"fn":"local_endpoint","in":{"base_url":"http://100.128.0.1:8080"},"out":false}
+{"case":78,"fn":"local_endpoint","in":{"base_url":"http://8.8.8.8:53"},"out":false}
+{"case":79,"fn":"local_endpoint","in":{"base_url":"https://api.openai.com/v1"},"out":false}
+{"case":80,"fn":"local_endpoint","in":{"base_url":"http://[fd00::1]/v1"},"out":true}
+{"case":81,"fn":"local_endpoint","in":{"base_url":"http://[fe80::1]/v1"},"out":true}
+{"case":82,"fn":"local_endpoint","in":{"base_url":"http://[2001:4860:4860::8888]/v1"},"out":false}
+{"case":83,"fn":"localhost_ipv4","in":{"url":"http://localhost:11434"},"out":"http://127.0.0.1:11434"}
+{"case":84,"fn":"localhost_ipv4","in":{"url":"https://localhost/v1"},"out":"https://127.0.0.1/v1"}
+{"case":85,"fn":"localhost_ipv4","in":{"url":"http://localhost"},"out":"http://127.0.0.1"}
+{"case":86,"fn":"localhost_ipv4","in":{"url":"http://localhostness:80"},"out":"http://localhostness:80"}
+{"case":87,"fn":"localhost_ipv4","in":{"url":"http://x?upstream=http://localhost"},"out":"http://x?upstream=http://localhost"}
+{"case":88,"fn":"localhost_ipv4","in":{"url":"HTTP://localhost:8080"},"out":"HTTP://localhost:8080"}
+{"case":89,"fn":"localhost_ipv4","in":{"url":"http://127.0.0.1:80"},"out":"http://127.0.0.1:80"}
+{"case":90,"fn":"server_root","in":{"base_url":"http://localhost:11434/v1/"},"out":"http://127.0.0.1:11434"}
+{"case":91,"fn":"server_root","in":{"base_url":"http://localhost:11434"},"out":"http://127.0.0.1:11434"}
+{"case":92,"fn":"server_root","in":{"base_url":"http://127.0.0.1:8000/v1"},"out":"http://127.0.0.1:8000"}
+{"case":93,"fn":"lmstudio_root","in":{"base_url":"http://localhost:1234/v1"},"out":"http://localhost:1234"}
+{"case":94,"fn":"lmstudio_root","in":{"base_url":"http://localhost:1234/api/v1"},"out":"http://localhost:1234"}
+{"case":95,"fn":"lmstudio_root","in":{"base_url":"http://localhost:1234/api"},"out":"http://localhost:1234"}
+{"case":96,"fn":"lmstudio_root","in":{"base_url":"http://localhost:1234"},"out":"http://localhost:1234"}
+{"case":97,"fn":"lmstudio_root","in":{"base_url":"http://localhost:1234/"},"out":"http://localhost:1234"}
+{"case":98,"fn":"strip_or_variant","in":{"model":"x-ai/grok-4.6:nitro","base_url":"https://openrouter.ai/api/v1","provider":""},"out":"x-ai/grok-4.6"}
+{"case":99,"fn":"strip_or_variant","in":{"model":"x-ai/grok-4.6:nitro","base_url":"","provider":"openrouter"},"out":"x-ai/grok-4.6"}
+{"case":100,"fn":"strip_or_variant","in":{"model":"x-ai/grok-4.6:nitro","base_url":"","provider":" OpenRouter "},"out":"x-ai/grok-4.6"}
+{"case":101,"fn":"strip_or_variant","in":{"model":"x-ai/grok-4.6:nitro","base_url":"http://localhost:11434","provider":""},"out":"x-ai/grok-4.6:nitro"}
+{"case":102,"fn":"strip_or_variant","in":{"model":"x-ai/grok-4:free","base_url":"https://openrouter.ai/api/v1","provider":""},"out":"x-ai/grok-4:free"}
+{"case":103,"fn":"strip_or_variant","in":{"model":"model:NITRO","base_url":"https://openrouter.ai/api/v1","provider":""},"out":"model"}
+{"case":104,"fn":"strip_or_variant","in":{"model":":nitro","base_url":"https://openrouter.ai/api/v1","provider":""},"out":":nitro"}
+{"case":105,"fn":"strip_or_variant","in":{"model":"","base_url":"https://openrouter.ai/api/v1","provider":"openrouter"},"out":""}
+{"case":106,"fn":"codex_route","in":{"provider":"openai-codex","base_url":"","custom_providers":[]},"out":true}
+{"case":107,"fn":"codex_route","in":{"provider":" OpenAI-Codex ","base_url":"","custom_providers":[]},"out":true}
+{"case":108,"fn":"codex_route","in":{"provider":"openai","base_url":"http://127.0.0.1:8080/v1","custom_providers":[{"base_url":"http://127.0.0.1:8080/v1","api_mode":"codex_responses"}]},"out":true}
+{"case":109,"fn":"codex_route","in":{"provider":"","base_url":"http://127.0.0.1:8080/v1/","custom_providers":[{"base_url":"http://127.0.0.1:8080/v1","api_mode":"responses"}]},"out":true}
+{"case":110,"fn":"codex_route","in":{"provider":"","base_url":"http://127.0.0.1:8080/v1","custom_providers":[{"base_url":"http://127.0.0.1:8080/v1","api_mode":"openai"}]},"out":false}
+{"case":111,"fn":"codex_route","in":{"provider":"","base_url":"http://127.0.0.1:8080/v1","custom_providers":[{"base_url":"http://127.0.0.1:8080/v1","transport":"codex_responses"}]},"out":true}
+{"case":112,"fn":"codex_route","in":{"provider":"","base_url":"http://127.0.0.1:8080/v1","custom_providers":[]},"out":false}
+{"case":113,"fn":"codex_route","in":{"provider":"","base_url":"","custom_providers":[{"base_url":"http://x/v1","api_mode":"codex_responses"}]},"out":false}
+{"case":114,"fn":"codex_route","in":{"provider":"custom","base_url":"HTTP://LOCALHOST:8080/v1","custom_providers":[{"base_url":"http://localhost:8080/v1","api_mode":"  ","transport":"openai-responses"}]},"out":true}
+{"case":115,"fn":"flat_ctx","in":{"payload":{"context_length":131072}},"out":131072}
+{"case":116,"fn":"flat_ctx","in":{"payload":{"context_window":"204800"}},"out":204800}
+{"case":117,"fn":"flat_ctx","in":{"payload":{"max_tokens":65536}},"out":null}
+{"case":118,"fn":"flat_ctx","in":{"payload":{"context_length":512}},"out":null}
+{"case":119,"fn":"flat_ctx","in":{"payload":{"context_length":true,"n_ctx":4096}},"out":4096}
+{"case":120,"fn":"flat_ctx","in":{"payload":{"context_length":"1,048,576"}},"out":1048576}
+{"case":121,"fn":"flat_ctx","in":{"payload":{"nested":{"context_length":999999}}},"out":null}
+{"case":122,"fn":"flat_ctx","in":{"payload":{"max_model_len":8192.9}},"out":8192}
+{"case":123,"fn":"model_payload_ctx","in":{"payload":{"max_input_tokens":1000000,"max_tokens":128000}},"out":1000000}
+{"case":124,"fn":"model_payload_ctx","in":{"payload":{"max_tokens":65536}},"out":65536}
+{"case":125,"fn":"model_payload_ctx","in":{"payload":{"max_tokens":0}},"out":null}
+{"case":126,"fn":"model_payload_ctx","in":{"payload":{"max_tokens":"500"}},"out":null}
+{"case":127,"fn":"model_payload_ctx","in":{"payload":{"max_tokens":true}},"out":1}
+{"case":128,"fn":"model_payload_ctx","in":{"payload":{"max_tokens":128000.7}},"out":128000}
+{"case":129,"fn":"model_payload_ctx","in":{"payload":{}},"out":null}
+{"case":130,"fn":"model_payload_ctx","in":{"payload":{"context_length":2048,"max_tokens":999}},"out":2048}
+{"case":131,"fn":"token_rates","in":{"pricing":{"prompt":"3","completion":"15"},"unit":"per_1m_tokens"},"out":{"prompt":"3e-06","completion":"1.5e-05"}}
+{"case":132,"fn":"token_rates","in":{"pricing":{"prompt":0.0000005,"completion":0.0000015},"unit":null},"out":{"prompt":4.9999999999999998e-07,"completion":1.5e-06}}
+{"case":133,"fn":"token_rates","in":{"pricing":{"prompt":0.003,"completion":0.015},"unit":null},"out":{"prompt":"3e-09","completion":"1.5e-08"}}
+{"case":134,"fn":"token_rates","in":{"pricing":{"prompt":"2.5","completion":"10","request":"0.01"},"unit":"per_1k_tokens"},"out":{"prompt":"0.0025","completion":"0.01","request":"0.01"}}
+{"case":135,"fn":"token_rates","in":{"pricing":{"prompt":"0.000001","cache_read":"0.0000001"},"unit":" Per_Million_Tokens "},"out":{"prompt":"1e-12","cache_read":"9.999999999999999e-14"}}
+{"case":136,"fn":"token_rates","in":{"pricing":{"prompt":"abc","completion":4},"unit":"per_1m_tokens"},"out":{"prompt":"abc","completion":"4e-06"}}
+{"case":137,"fn":"token_rates","in":{"pricing":{"prompt":3,"completion":15},"unit":"per_token"},"out":{"prompt":3,"completion":15}}
+{"case":138,"fn":"split_budget","in":{"error_lower":"maximum context length is 131072 tokens (60000 in the messages, 65536 in the completion)"},"out":71072}
+{"case":139,"fn":"split_budget","in":{"error_lower":"maximum context length is 4096 tokens (771 in your prompt; 4000 for the completion)"},"out":3325}
+{"case":140,"fn":"split_budget","in":{"error_lower":"maximum context length is 4096 tokens (4096 in the messages, 100 in the completion)"},"out":null}
+{"case":141,"fn":"split_budget","in":{"error_lower":"maximum context length is 4096 tokens (5000 in the messages, 100 in the completion)"},"out":null}
+{"case":142,"fn":"split_budget","in":{"error_lower":"prompt is too long: 5000 tokens"},"out":null}
+{"case":143,"fn":"split_budget","in":{"error_lower":"maximum context length is 8192 tokens (1000 tokens in the prompt, 2000 tokens for the completion)"},"out":7192}
+{"case":144,"fn":"split_budget","in":{"error_lower":"(100 in the messages, 200 in the completion)"},"out":null}
+{"case":145,"fn":"sglang","in":{"error_lower":"maximum context length of 131072 tokens. you requested a total of 132528 tokens: 66992 tokens from the input messages and 65536 tokens for the completion"},"out":[131072,66992]}
+{"case":146,"fn":"sglang","in":{"error_lower":"maximum context length of 8192 token. 8000 tokens from the input messages"},"out":[8192,8000]}
+{"case":147,"fn":"sglang","in":{"error_lower":"maximum context length of 8192 tokens"},"out":null}
+{"case":148,"fn":"sglang","in":{"error_lower":"66992 tokens from the input messages"},"out":null}
+{"case":149,"fn":"sglang","in":{"error_lower":"maximum context length of 8192 tokens and 100tokens from the input messages"},"out":[8192,100]}
+{"case":150,"fn":"phrase_group","in":{"text":"range of max_tokens should be [1, 65536]","groups":[["range of max_tokens should be"]]},"out":true}
+{"case":151,"fn":"phrase_group","in":{"text":"maximum context length is 8192 (100 in the output)","groups":[["in the output","maximum context length"]]},"out":true}
+{"case":152,"fn":"phrase_group","in":{"text":"maximum context length is 8192","groups":[["in the output","maximum context length"]]},"out":false}
+{"case":153,"fn":"phrase_group","in":{"text":"anything","groups":[]},"out":false}
+{"case":154,"fn":"phrase_group","in":{"text":"anything","groups":[[]]},"out":true}
+{"case":155,"fn":"phrase_group","in":{"text":"limited to 16384 for glm","groups":[["nope"],["limited to"]]},"out":true}
+{"case":156,"fn":"suggests_minimax","in":{"model":"minimax-m3"},"out":true}
+{"case":157,"fn":"suggests_minimax","in":{"model":"MiniMaxAI/MiniMax-M3"},"out":true}
+{"case":158,"fn":"suggests_minimax","in":{"model":"minimax"},"out":true}
+{"case":159,"fn":"suggests_minimax","in":{"model":" minimax"},"out":false}
+{"case":160,"fn":"suggests_minimax","in":{"model":"mini-max"},"out":false}
+{"case":161,"fn":"suggests_minimax","in":{"model":"ab/minimax-m2"},"out":false}
+{"case":162,"fn":"stale_32k","in":{"model":"kimi-k3"},"out":true}
+{"case":163,"fn":"stale_32k","in":{"model":"moonshotai/kimi-k3"},"out":true}
+{"case":164,"fn":"stale_32k","in":{"model":"minimax-m3"},"out":true}
+{"case":165,"fn":"stale_32k","in":{"model":"gpt-5"},"out":false}
+{"case":166,"fn":"stale_32k","in":{"model":"KIMI-K2"},"out":true}
+{"case":167,"fn":"stale_32k","in":{"model":" kimi"},"out":false}
+{"case":168,"fn":"positive_int","in":{"value":4096},"out":4096}
+{"case":169,"fn":"positive_int","in":{"value":0},"out":null}
+{"case":170,"fn":"positive_int","in":{"value":-5},"out":-5}
+{"case":171,"fn":"positive_int","in":{"value":2.9},"out":2}
+{"case":172,"fn":"positive_int","in":{"value":0.5},"out":0}
+{"case":173,"fn":"positive_int","in":{"value":true},"out":1}
+{"case":174,"fn":"positive_int","in":{"value":false},"out":null}
+{"case":175,"fn":"positive_int","in":{"value":"4096"},"out":null}
+{"case":176,"fn":"positive_int","in":{"value":null},"out":null}
+{"case":177,"fn":"bare_codex_slug","in":{"model":"openai/gpt-5.6-sol-900k"},"out":"gpt-5.6-sol-900k"}
+{"case":178,"fn":"bare_codex_slug","in":{"model":"  GPT-5.6-Sol  "},"out":"gpt-5.6-sol"}
+{"case":179,"fn":"bare_codex_slug","in":{"model":""},"out":""}
+{"case":180,"fn":"bare_codex_slug","in":{"model":"gpt-5.4"},"out":"gpt-5.4"}
+{"case":181,"fn":"bare_codex_slug","in":{"model":"a/b/gpt-6-sol"},"out":"gpt-6-sol"}
+{"case":182,"fn":"codex_variant_base","in":{"model":"gpt-5.6-sol-900k"},"out":"gpt-5.6-sol"}
+{"case":183,"fn":"codex_variant_base","in":{"model":"openai/GPT-5.6-SOL-900K"},"out":"gpt-5.6-sol"}
+{"case":184,"fn":"codex_variant_base","in":{"model":"gpt-5.5-900k"},"out":null}
+{"case":185,"fn":"codex_variant_base","in":{"model":"gpt-5.6-sol"},"out":null}
+{"case":186,"fn":"codex_variant_base","in":{"model":"gpt-5.6-sol-2026-07-09-900k"},"out":"gpt-5.6-sol-2026-07-09"}
+{"case":187,"fn":"codex_variant_base","in":{"model":"gpt-5.6-sol-900k-900k"},"out":null}
+{"case":188,"fn":"codex_variant_base","in":{"model":""},"out":null}
+{"case":189,"fn":"bedrock_ctx","in":{"base_url":"","provider":"bedrock"},"out":true}
+{"case":190,"fn":"bedrock_ctx","in":{"base_url":"https://bedrock-runtime.us-east-1.amazonaws.com","provider":""},"out":true}
+{"case":191,"fn":"bedrock_ctx","in":{"base_url":"bedrock-runtime.eu-west-1.amazonaws.com","provider":""},"out":true}
+{"case":192,"fn":"bedrock_ctx","in":{"base_url":"https://bedrock-runtime.us-east-1.amazonaws.com.evil.com","provider":""},"out":false}
+{"case":193,"fn":"bedrock_ctx","in":{"base_url":"https://api.openai.com/v1","provider":"bedrock"},"out":true}
+{"case":194,"fn":"bedrock_ctx","in":{"base_url":"https://evil.com/bedrock-runtime.amazonaws.com","provider":""},"out":false}
+{"case":195,"fn":"bedrock_ctx","in":{"base_url":"","provider":""},"out":false}
+{"case":196,"fn":"bedrock_ctx","in":{"base_url":"HTTPS://BEDROCK-RUNTIME.US-EAST-1.AMAZONAWS.COM.","provider":""},"out":true}
+{"case":197,"fn":"parse_base_url","in":{"base_url":"https://api.openai.com/v1","scheme":"http"},"out":{"scheme":"https","netloc":"api.openai.com","path":"/v1","params":"","query":"","fragment":"","hostname":"api.openai.com","port":null,"port_invalid":false,"username":null,"password":null}}
+{"case":198,"fn":"parse_base_url","in":{"base_url":"localhost:11434","scheme":"http"},"out":{"scheme":"http","netloc":"localhost:11434","path":"","params":"","query":"","fragment":"","hostname":"localhost","port":11434,"port_invalid":false,"username":null,"password":null}}
+{"case":199,"fn":"parse_base_url","in":{"base_url":"","scheme":"http"},"out":null}
+{"case":200,"fn":"parse_base_url","in":{"base_url":"  http://x/  ","scheme":"http"},"out":{"scheme":"http","netloc":"x","path":"","params":"","query":"","fragment":"","hostname":"x","port":null,"port_invalid":false,"username":null,"password":null}}
+{"case":201,"fn":"parse_base_url","in":{"base_url":"http://user:***@host:8080/p;params?q=1#frag","scheme":"http"},"out":{"scheme":"http","netloc":"user:***@host:8080","path":"/p","params":"params","query":"q=1","fragment":"frag","hostname":"host","port":8080,"port_invalid":false,"username":"user","password":"***"}}
+{"case":202,"fn":"parse_base_url","in":{"base_url":"https://[::1]:8443/v1","scheme":"http"},"out":{"scheme":"https","netloc":"[::1]:8443","path":"/v1","params":"","query":"","fragment":"","hostname":"::1","port":8443,"port_invalid":false,"username":null,"password":null}}
+{"case":203,"fn":"parse_base_url","in":{"base_url":"host/path","scheme":"https"},"out":{"scheme":"https","netloc":"host","path":"/path","params":"","query":"","fragment":"","hostname":"host","port":null,"port_invalid":false,"username":null,"password":null}}
+{"case":204,"fn":"parse_base_url","in":{"base_url":"http://host:99999","scheme":"http"},"out":{"scheme":"http","netloc":"host:99999","path":"","params":"","query":"","fragment":"","hostname":"host","port":null,"port_invalid":true,"username":null,"password":null}}
+{"case":205,"fn":"codex_catalog_key","in":{"keys":{"gpt-5.6-sol":272000},"slug":"gpt-5.6-sol"},"out":"gpt-5.6-sol"}
+{"case":206,"fn":"codex_catalog_key","in":{"keys":{"GPT-5.6-Sol":272000},"slug":"gpt-5.6-sol"},"out":"GPT-5.6-Sol"}
+{"case":207,"fn":"codex_catalog_key","in":{"keys":{"gpt-5.4":1},"slug":"gpt-5.6-sol"},"out":null}
+{"case":208,"fn":"codex_catalog_key","in":{"keys":["GPT-5.6-Sol","gpt-5.4"],"slug":"gpt-5.6-sol"},"out":"GPT-5.6-Sol"}
+{"case":209,"fn":"codex_catalog_key","in":{"keys":{},"slug":"x"},"out":null}
+{"case":210,"fn":"codex_catalog_key","in":{"keys":{"a":1,"A":2},"slug":"a"},"out":"a"}
