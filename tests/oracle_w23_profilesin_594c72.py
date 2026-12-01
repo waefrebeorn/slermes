@@ -232,6 +232,12 @@ def case_finish_layout(req):
              "hermes_cli.default_soul": None if req.get("default_soul_error") else soul_mod,
              "hermes_cli.config_backend": backend}
     saved = install(fakes)
+    # _seed_file_if_missing is DEFINED IN profiles_initialization.py (:75), not imported from hermes_cli.profiles, so
+    # patching the fake `profiles` module left the real writer in place: the reference silently created .env /
+    # SOUL.md / the marker as real files and recorded no actions, so every seed action the C emits looked like a port
+    # difference. Patch the live module's own global (finish_profile_layout looks it up in module globals).
+    _live_seed = live._seed_file_if_missing
+    live._seed_file_if_missing = seed_file_if_missing
     try:
         live.finish_profile_layout(
             target,
@@ -241,6 +247,7 @@ def case_finish_layout(req):
             soul=req.get("soul"),
         )
     finally:
+        live._seed_file_if_missing = _live_seed
         restore(saved)
 
     soul_path = target / "SOUL.md"

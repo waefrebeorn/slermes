@@ -2142,3 +2142,17 @@ base environment, `[tool.uv.sources]` and build-system, i.e. on a boundary this 
 scripts `unsatisfied_requirements(after)` as a seam (`unsatisfied_after`) and states only that first rule, and the fixture
 now carries `before_external` / `after_external` / `unsatisfied_after`. **11 -> 17 cases, 0 mismatches**, recorded, swept
 MATCH, and the gate proved live: dropping the `external` clause from the C gives **2 mismatches** on the new cases.
+
+
+## F93 — the oracle watched the wrong module for the profile seeds (w23_profilesin_594c72: 9 -> 0 of 25)
+
+`finish_profile_layout` seeds `.env`, `SOUL.md` and the no-bundled-skills marker through `_seed_file_if_missing`, which
+is defined IN `hermes_cli/profiles_initialization.py:75` -- not imported from `hermes_cli.profiles`. The oracle replaced
+`_seed_file_if_missing` on its fake `hermes_cli.profiles` module, so the live writer ran untouched: it really created the
+files, recorded no action, and every seed action the C emitted (`seed_env`, `seed_soul`, `seed_marker`) read as a port
+difference -- 9 of 25 cases.
+
+The `profiles_initialization` module imports only `_PLACEHOLDER_ENV`, `NO_BUNDLED_SKILLS_MARKER`,
+`_migrate_profile_config_if_outdated` and `write_profile_meta` from `hermes_cli.profiles` (at call time, :89-91), which
+is exactly what the fake covers. Patch the live module's own global instead, and restore it in `finally`.
+**9 -> 0 of 25**, recorded, swept MATCH. The C was right; the measurement was blind.
