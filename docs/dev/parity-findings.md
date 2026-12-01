@@ -2326,3 +2326,17 @@ Generalises F96/F97: **a stub or an extraction on a path the reference no longer
   ProviderProfile -- a grep of the quarry finds no occurrence). A case for a def that no longer exists can only ever
   report a mismatch, so the cases are gone, the C implementation is marked `QUARANTINED` in place (not deleted), and
   the oracle now *asserts* it has no cases rather than silently dispatching a missing name.
+
+
+## F101 — matrix_catch_up ported (171/0); and what a green gate does NOT say
+
+`plugins/platforms/matrix/adapter_catch_up.py` (238 lines) is now C11: `resolve_catch_up_window`, `load_since`
+(utf-8-sig BOM, `user_id` match, `type(int,float)` saved_at, 2-tuple), `_joined_since_checkpoint`,
+`select_catch_up_ids` (window/saved_at bounds, own-join guard over timeline+state, per-room cap, 100 overall,
+`(ts,event_id)` desc), `_rate_limited`, `_cursor_rejected` and the `MatrixCatchUp` machine. 171 cases, 0 mismatches;
+mutation `86400 -> 86000` produced 4 mismatches, so the gate is live.
+
+Two things this does **not** claim, and both are recorded rather than glossed:
+- `persistent_sync_store` (needs `mautrix.client.state_store`) and `initial_sync`/`_since_sync` (async + live client) are
+  **not ported**; they sit behind the `persistent_sync_store` seam and a numbered TODO block.
+- `build/objects.mk` was left alone, so nothing links the object into the product binary yet. Green ≠ shipped.
