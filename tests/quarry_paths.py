@@ -10,8 +10,10 @@ candidates it considered so the failure names the real problem.
 from __future__ import annotations
 
 import functools
+import importlib
 import os
 import subprocess
+import sys
 
 QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 
@@ -99,8 +101,60 @@ def _tracked() -> tuple[str, ...]:
     return tuple(out.split())
 
 
+@functools.lru_cache(maxsize=1)
+def ensure_packages() -> bool:
+    """Point the quarry's top-level packages at their real directories.
+
+    A moved module imports its new siblings (`from tools.mcp.common import ...`,
+    `from agent.subagents.registry import ...`). If sys.modules already holds a STUB for `tools` with
+    `__path__ = []`, that import dies with "No module named 'tools.mcp'" and the area grades SILENT
+    even though the file was found. Registering the real directory first is what makes the resolution
+    in `quarry_src` usable.
+    """
+    import types
+
+    qroot = os.path.abspath(QUARRY)
+    # The quarry must be FIRST: this box also has a bundled hermes payload and installed copies on
+    # sys.path, and whichever is earlier answers `import utils`.
+    if not sys.path or os.path.abspath(sys.path[0]) != qroot:
+        sys.path.insert(0, qroot)
+    for name in ("tools", "agent", "speech", "browser", "plugins", "gateway",
+                 "hermes_cli", "utils", "persistence", "providers"):
+        d = os.path.join(QUARRY, name)
+        if not os.path.isdir(d):
+            continue
+        mod = sys.modules.get(name)
+        if mod is not None:
+            # Evicting an install-resolved copy is the point: `from utils import env_var_enabled`
+            # binds to whatever module object is already in sys.modules, so a copy from
+            # AppData/Local/hermes/installs/... keeps answering with ITS attribute set no matter
+            # what __path__ says (the import-order trap, seen as ImportError: cannot import name
+            # 'env_var_enabled' from 'utils').
+            f = getattr(mod, "__file__", None)
+            if f and not os.path.abspath(f).startswith(qroot):
+                del sys.modules[name]
+                mod = None
+        if mod is None:
+            # Import the REAL quarry package: a bare ModuleType has no attributes, so
+            # `from utils import env_var_enabled` would still fail against a stub.
+            try:
+                mod = importlib.import_module(name)
+            except Exception:
+                mod = types.ModuleType(name)
+                sys.modules[name] = mod
+        path = [p for p in (getattr(mod, "__path__", None) or []) if p]
+        if d not in path:
+            path.insert(0, d)
+        try:
+            mod.__path__ = path
+        except Exception:
+            pass
+    return True
+
+
 def quarry_src(rel: str) -> str:
     """Absolute path of *rel* (a path relative to the quarry root) in its CURRENT location."""
+    ensure_packages()
     rel = rel.replace("\\", "/").lstrip("/")
     for cand in (RENAMES.get(rel), rel):
         if not cand:
