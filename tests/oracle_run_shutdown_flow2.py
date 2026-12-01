@@ -253,6 +253,11 @@ METHODS = (
     "_awaitable_work_count",
 )
 STATIC_METHODS = {"_running_cron_job_count", "_gateway_cfg_section", "_relay_wake_url_or_none"}
+# Class members the ported methods reach back through `GatewayShutdownMixin.` (run_shutdown.py:228, :1411, :1653,
+# :827). They are not ported surfaces of their own, but without them in the class the call sites raise AttributeError
+# and the surrounding try/except reports a VALUE -- the whole 12-mismatch bucket was this one hole.
+CLASS_ONLY = ("_cron_fire_admissions", "_quiet_step", "_restart_watcher_env",
+              "_spawn_windows_restart_watcher", "_stop_kill_tool_subprocesses")
 PORTED = set(TOPS) | set(METHODS)
 
 
@@ -264,7 +269,10 @@ def extract():
           # _active_api_worker_count reads sys.modules.get("gateway.platforms.api_server_runs") to decide whether any
           # worker ran (gateway/run_shutdown.py:271). Without sys in the extraction namespace the reference raised
           # NameError and answered nothing: 7 cases after the module-rename fix, 23 before it.
-          "sys": sys}
+          "sys": sys,
+          # module-scope `from contextlib import contextmanager, suppress` -- _drain_work_counts wraps its probes in
+          # `with suppress(Exception)`, so without this every probe raised NameError and the counts were never read.
+          "suppress": contextlib.suppress}
     sys.modules.setdefault("rs2_extracted", types.ModuleType("rs2_extracted"))
     tree = ast.parse(src)
     flags = __future__.annotations.compiler_flag
@@ -273,9 +281,16 @@ def extract():
             exec(compile(ast.Module(body=[node], type_ignores=[]), path, "exec", flags=flags), ns)
         elif isinstance(node, ast.ClassDef):
             for sub in node.body:
-                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name in METHODS:
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name in METHODS + CLASS_ONLY:
                     sub.decorator_list = []
                     exec(compile(ast.Module(body=[sub], type_ignores=[]), path, "exec", flags=flags), ns)
+    # The LIVE methods reach back through the class name (run_shutdown.py:228
+    # `GatewayShutdownMixin._cron_fire_admissions()`, :1411 `._restart_watcher_env()`, :1653 `._quiet_step(...)`).
+    # Extracting each method as a free function left the class name unbound, so every one of those call sites raised
+    # NameError at run time -- which the surrounding try/except reported as a *value* (0 jobs, empty drain counts)
+    # rather than as an error: 12 "port differences" that were all one missing binding.
+    ns["GatewayShutdownMixin"] = type(
+        "GatewayShutdownMixin", (), {m: staticmethod(ns[m]) for m in METHODS + CLASS_ONLY if m in ns})
     missing = PORTED - set(ns)
     if missing:
         raise RuntimeError("extraction missing: %s" % sorted(missing))

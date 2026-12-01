@@ -79,7 +79,7 @@
  * the import before any attribute read); on success the stub module's
  * recorder fires as the named seam. Gates:
  *   config_import_fail    hermes_cli.config (is_managed / _secure_dir)
- *   audio_import_fail     tools.audio_container (sniff_audio_ext)
+ *   audio_import_fail     speech.audio_container (sniff_audio_ext)
  *   cred_import_fail      tools.credential_files (get_cache_directory_mounts)
  *   policy_import_fail    gateway.media_policy (trust_recent / seconds)
  *   chunking_import_fail  gateway.platforms.base_chunking (chunk_markdown_message)
@@ -99,7 +99,7 @@
  *   write_bytes              Path.write_bytes {path,data}; null (may raise)
  *   validate_inbound_media_size  claimed sibling {size,media_type}; null
  *   looks_like_image         base_image_sniff._looks_like_image {data}; bool
- *   sniff_audio_ext          tools.audio_container.sniff_audio_ext
+ *   sniff_audio_ext          speech.audio_container.sniff_audio_ext
  *                            {data,ext}; str
  *   get_image_cache_dir / get_audio_cache_dir / get_video_cache_dir /
  *   get_document_cache_dir   module cache-dir getters {}; str (RecPath)
@@ -971,7 +971,7 @@ static json_t *pb2_cache_image_from_bytes_async(const char *data, const char *ex
 /* PoP: pb2_cache_audio_from_bytes @ gateway/platforms/base.py:cache_audio_from_bytes */
 static json_t *pb2_cache_audio_from_bytes(const char *data, const char *ext, bool audio_fail,
                                           const pb2_seams_t *s, json_t **exc) {
-    if (audio_fail) { *exc = pb2_import_exc("tools.audio_container"); return NULL; }
+    if (audio_fail) { *exc = pb2_import_exc("speech.audio_container"); return NULL; }
     json_t *va = json_object();
     json_set(va, "size", json_number((double)strlen(data ? data : "")));
     pb2_arg_str(va, "media_type", "audio");

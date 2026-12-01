@@ -351,7 +351,10 @@ IMPORT_GATES = {
         "is_managed": rec_fn("is_managed", lambda: {}),
         "_secure_dir": rec_fn("secure_dir", lambda path: {"path": str(path)}),
     }),
-    "tools.audio_container": ("audio_import_fail", {
+    # base.py:692 `from speech.audio_container import sniff_audio_ext` -- the gate was on tools.audio_container,
+    # a path the reference no longer imports, so the import raised ModuleNotFoundError('speech') instead of being
+    # scripted and every cache_audio/cache_media case died before its first seam (7 mismatches).
+    "speech.audio_container": ("audio_import_fail", {
         "sniff_audio_ext": rec_fn("sniff_audio_ext",
                                   lambda data, fallback_ext=".ogg": {"data": proj_bytes(data), "ext": fallback_ext}),
     }),

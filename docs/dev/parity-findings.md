@@ -2261,3 +2261,30 @@ scripted as one object (`{"message": ..., "own_home": ...}`), never as `[msg, ow
 
 Mutation: forcing `own_home=false` in the port yields 1 mismatch; restored, **416 cases, 0 mismatches**, recorded,
 swept MATCH.
+
+
+## F98 — the same moved-module trap twice more, and an evaluation ORDER defect that hid behind correct values
+
+**`platforms_base_flow2` 7 -> 0 of 192.** `cache_audio_from_bytes` (base.py:689-694) imports
+`from speech.audio_container import sniff_audio_ext`; both the oracle's import gate and the port's failure message
+still named `tools.audio_container`. The oracle died with `ModuleNotFoundError: No module named 'speech'` before its
+first seam on 7 cases; after renaming the gate the only residual was the port's own message string, which names the
+module it models.
+
+**`run_shutdown_flow2` 12 -> 0 of 185.** Three layers, each of which converted an error into a *value*:
+
+1. The ported methods call back through the class name (`run_shutdown.py:228` `GatewayShutdownMixin._cron_fire_admissions()`,
+   `:1411` `._restart_watcher_env()`, `:827`). Extracting each method as a free function left that name unbound, so the
+   call raised `NameError` **inside a `try/except` or a `suppress(Exception)`** and the driver reported 0 jobs where the
+   port had 2. Fix: build a real class object holding every extracted method (`CLASS_ONLY` adds the five class members the
+   ported ones reach for).
+2. `_drain_work_counts` wraps its probes in `with suppress(Exception)`, and `suppress` itself was missing from the
+   extraction namespace -- every probe raised `NameError`, the counts collapsed to zeros, and the values still *looked*
+   plausible.
+3. With the namespace whole, the residual was real: `_drain_work_counts` computes `cron = self._active_cron_job_count()`
+   as its **first statement** (:823) and only then the `(agents, cron, api, deferred, delegations)` tuple. The port
+   returned the right numbers in the wrong seam order -- and would also have survived a cron exception it should have
+   raised. Seam order is observable; it is part of the contract, not an implementation detail.
+
+Generalises F96/F97: **a stub or an extraction on a path the reference no longer imports is silent in both directions**
+(it neither binds nor fails) and a helper the extraction forgets turns a raise into a value the driver happily reports.

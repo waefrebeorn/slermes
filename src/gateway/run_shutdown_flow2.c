@@ -631,24 +631,37 @@ static json_t *rs2_active_work_count(const json_t *self, const rs2_seams_t *s) {
 
 /* PoP: rs2_drain_work_counts @ gateway/run_shutdown.py:_drain_work_counts */
 static json_t *rs2_drain_work_counts(const json_t *self, const rs2_seams_t *s) {
+    /* run_shutdown.py:823-832:
+     *     cron = self._active_cron_job_count()          <- FIRST statement
+     *     with suppress(Exception): ...restart override...
+     *     return (self._running_agent_count() + managed_turn_count(self), cron,
+     *             self._active_api_run_count(), self._active_deferred_agent_worker_count(),
+     *             _active_async_delegation_count())
+     * The port evaluated the agent counters first and cron third, so the VALUES matched while the seam order (and,
+     * when cron raises, the whole early-raise behaviour) did not. Evaluation order is observable here: it is the
+     * order the seams are called in.
+     */
+    json_t *cron = rs2_active_cron_job_count(self, s);
+    if (rs2_raised(cron)) return cron;
+    json_t *agents = rs2_call(s, "running_agent_count", rs2_args());
+    if (rs2_raised(agents)) { json_free(cron); return agents; }
+    json_t *e = rs2_acc_add(&agents, rs2_call(s, "managed_turn_count", rs2_args()));
+    if (e) { json_free(cron); return e; }
+    json_t *api = rs2_active_api_run_count(self, s);
+    if (rs2_raised(api)) { json_free(cron); json_free(agents); return api; }
+    json_t *deferred = rs2_call(s, "active_deferred_agent_worker_count", rs2_args());
+    if (rs2_raised(deferred)) { json_free(cron); json_free(agents); json_free(api); return deferred; }
+    json_t *deleg = rs2_active_async_delegation_count(s);
+    if (rs2_raised(deleg)) {
+        json_free(cron); json_free(agents); json_free(api); json_free(deferred);
+        return deleg;
+    }
     json_t *arr = json_array();
-    json_t *acc = rs2_call(s, "running_agent_count", rs2_args());
-    if (rs2_raised(acc)) return acc;
-    json_t *e = rs2_acc_add(&acc, rs2_call(s, "managed_turn_count", rs2_args()));
-    if (e) { json_free(arr); return e; }
-    json_append(arr, acc);
-    json_t *op = rs2_active_cron_job_count(self, s);
-    if (rs2_raised(op)) { json_free(arr); return op; }
-    json_append(arr, op);
-    op = rs2_active_api_run_count(self, s);
-    if (rs2_raised(op)) { json_free(arr); return op; }
-    json_append(arr, op);
-    op = rs2_call(s, "active_deferred_agent_worker_count", rs2_args());
-    if (rs2_raised(op)) { json_free(arr); return op; }
-    json_append(arr, op);
-    op = rs2_active_async_delegation_count(s);
-    if (rs2_raised(op)) { json_free(arr); return op; }
-    json_append(arr, op);
+    json_append(arr, agents);      /* (agents, cron, api, deferred, delegations) */
+    json_append(arr, cron);
+    json_append(arr, api);
+    json_append(arr, deferred);
+    json_append(arr, deleg);
     return arr;
 }
 
