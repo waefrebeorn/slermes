@@ -140,9 +140,15 @@ def _install_stubs():
             scope_to_launch_profile=lambda v: v)
     _module("hermes_cli.version_info",
             get_version_info=lambda: NS(base_version="0.9.0", display_version="0.9.0", commit="abc"))
+    # PROFILE_ID_RE is the profile-id pattern (hermes_constants.py:415:
+    # ^[a-z0-9][a-z0-9_-]{0,63}$) and the status route validates names with it; the stub answered an empty module, so
+    # `from hermes_constants import PROFILE_ID_RE` failed with "(unknown location)" and every is_key case died. Taken
+    # from the REAL module rather than retyped, so the pattern cannot drift from the reference.
+    import re as _re
     _module("hermes_constants",
             get_process_hermes_home=lambda: Path("."),
-            profile_name_for_home=lambda h: "default")
+            profile_name_for_home=lambda h: "default",
+            PROFILE_ID_RE=_re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$"))
     _module("hermes_cli.web_models", CuratorPause=object, LearningNodeRef=object,
             LearningNodeEdit=object, DebugShareRequest=object)
     _module("hermes_cli.web_routers")

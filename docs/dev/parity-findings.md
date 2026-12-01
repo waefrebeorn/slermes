@@ -1220,3 +1220,31 @@ port models as a seam:
 The generalisation: when the reference swallows exceptions into a PHASE or a fallback answer, an unbound name inside that
 try block is indistinguishable from the code under test failing -- the trace shows the fallback, not the NameError. Binding
 every name the block can touch is the only way to see the real behaviour.
+
+
+## F48 — three ways an oracle stops seeing the code it claims to measure
+
+**`w15_pluginsset_b71c40` (14 -> 0 of 22).** `hermes_cli/plugins_settings.py` became a PACKAGE
+(`plugins_settings/{__init__,fields,cli}.py`). The oracle still loaded the path, the package's `__init__` re-exported the
+public names, and everything looked fine -- but `save_plugin_settings.__globals__` is **fields.py's** dict, so patching
+`live._manifest_config_schema` on the `__init__` module changed nothing and the real manifest reader ran: the case whose
+schema the fixture supplies answered `ValueError: 'a' is not declared in the plugin's config_schema`. Then the 9
+`field_type` cases died on `module 'plugins_settings_live' has no attribute '_field_type'`, because a private helper is
+not re-exported either. Fix: take the seams AND the privates from the defining module's namespace
+(`FG = live.<public>.__globals__`), not from the loaded entry point. A package split is invisible to a `spec_from_file_location`
+oracle until a private or a seam is involved.
+
+**`w25_auth_b05ad0` (14 -> 0 of 18).** `_nas_request` does `import httpx` **inside the function**
+(`plugins/model-providers/google/account_auth.py:31`), so the oracle's `hc.httpx = <recorder>` attribute was never
+consulted: real httpx answered, the real portal returned 4xx, and all 14 cases recorded `solstice_broker_failed` whatever
+the fixture said. An attribute stub only reaches code that does `from x import y` at module import time; an in-function
+`import x` reads `sys.modules`. The recorder now goes into `sys.modules["httpx"]` behind a proxy that falls through to the
+real module for every other attribute -- and it imports httpx first, because a `sys.modules.get()` guard that is `None`
+skips the installation silently. With the transport recording, the residual diff was the projection: the oracle stripped
+`BASE` (a long prefix) from the URL, so it compared a full URL against the port's host-relative path. Strip the **origin**
+(`urlsplit(url).path`), not a prefix that merely contains it.
+
+**`w29_status_6b0cd0_p1` (14 -> 0 of 44).** The `hermes_constants` stub exported two functions and the reference imports
+`PROFILE_ID_RE` from it; `from hermes_constants import PROFILE_ID_RE` then failed with `(unknown location)` -- the stub
+answered, not a missing module -- and every `is_key` case died. The pattern is copied from the reference
+(`hermes_constants.py:415`, `^[a-z0-9][a-z0-9_-]{0,63}$`) rather than retyped from memory.

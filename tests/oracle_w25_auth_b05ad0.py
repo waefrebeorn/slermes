@@ -73,7 +73,12 @@ class _HTTP:
         self.calls = []
 
     def request(self, method, url, json=None, timeout=None, headers=None, verify=None):
-        path = url[len(BASE):] if url.startswith(BASE) else url
+        # The port projects only the PATH part of the request (its HTTP seam is host-relative, e.g.
+        # "/api/oauth/gemini-auth/config"); this stripped BASE, which is a longer prefix than the origin, so every case
+        # compared a full URL against a path. Strip the origin instead.
+        from urllib.parse import urlsplit as _urlsplit
+        _parts = _urlsplit(url)
+        path = (_parts.path or "/") + (("?" + _parts.query) if _parts.query else "")
         self.calls.append({"method": method, "path": path, "body": json})
         raise_name = self.nas.get("raise")
         if raise_name:
@@ -83,6 +88,21 @@ class _HTTP:
         else:
             payload = self.default_payload
         return _Resp(int(self.nas.get("status", 200)), payload)
+
+
+class _HTTPProxy:
+    """sys.modules["httpx"] stand-in: the recorder for request(), the real module for everything else."""
+
+    def __init__(self, rec):
+        self._rec = rec
+
+    def __getattr__(self, name):
+        if name == "request":
+            return self._rec.request
+        real = getattr(self._rec, "_real_httpx", None)
+        if real is None:
+            raise AttributeError(name)
+        return getattr(real, name)
 
 
 def _token_getter(boom):
@@ -129,6 +149,21 @@ def broker(req):
 
 def _install(http, boom):
     hc.httpx = http
+    # _nas_request does `import httpx` INSIDE the function (plugins/model-providers/google/account_auth.py:31), so an
+    # attribute on a stub module is never consulted: the real httpx answered, the real portal returned 4xx, and all 14
+    # cases recorded solstice_broker_failed no matter what the fixture scripted. Put the recorder in sys.modules; unknown
+    # attributes fall through to the real module so a lazily-imported httpx feature elsewhere still works.
+    import sys as _sys
+    _cur = _sys.modules.get("httpx")
+    if isinstance(_cur, _HTTPProxy):
+        _cur._rec = http            # same process, new case: point the proxy at this case's recorder
+    else:
+        try:
+            import httpx as _real_httpx  # import it NOW: sys.modules may hold nothing yet, and the guard below would
+        except Exception:                # then skip the proxy and the real request goes out.
+            _real_httpx = None
+        http._real_httpx = _real_httpx
+        _sys.modules["httpx"] = _HTTPProxy(http)
     ha.resolve_nous_access_token = _token_getter(boom)
     ha._nous_portal_base_url = lambda state: BASE
     ha.get_provider_auth_state = lambda provider: {}

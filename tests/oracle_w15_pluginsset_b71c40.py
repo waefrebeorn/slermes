@@ -41,10 +41,23 @@ live = importlib.util.module_from_spec(_spec)
 sys.modules["plugins_settings_live"] = live
 _spec.loader.exec_module(live)
 
-# injected seams: schema from the fixture, writer is a no-op
-live._manifest_config_schema = lambda plugin_dir: {}
-live.save_plugin_setting = lambda pid, segs, value: None
-live._plugin_relative_segments = lambda key: [key]
+# injected seams: schema from the fixture, writer is a no-op.
+#
+# hermes_cli/plugins_settings is a PACKAGE now (__init__ re-exports from .fields), so the functions this area drives are
+# defined in fields.py and their __globals__ is THAT dict -- patching attributes on the loaded __init__ module changed
+# nothing, the real _manifest_config_schema read the plugin dir, and save_plugin_settings answered
+# "ValueError: 'a' is not declared in the plugin's config_schema" on the case whose schema the fixture supplies.
+FG = live.save_plugin_settings.__globals__ if hasattr(live, "save_plugin_settings") else live.__dict__
+FG["_manifest_config_schema"] = lambda plugin_dir: {}
+FG["save_plugin_setting"] = lambda pid, segs, value: None
+FG["_plugin_relative_segments"] = lambda key: [key]
+live._manifest_config_schema = FG["_manifest_config_schema"]
+# _field_type is a PRIVATE helper of fields.py and the package __init__ does not re-export it either, so the 9
+# field_type cases died with "module 'plugins_settings_live' has no attribute '_field_type'". Same fix as the seams above:
+# take it from the defining module's own namespace, through whichever public function that module defines.
+live._field_type = FG["_field_type"]
+live.save_plugin_setting = FG["save_plugin_setting"]
+live._plugin_relative_segments = FG["_plugin_relative_segments"]
 
 
 def live_out(rec):
@@ -54,7 +67,7 @@ def live_out(rec):
     if func == "field_type":
         return live._field_type(rec.get("spec") or {})
     if func == "save_plugin_settings":
-        live._manifest_config_schema = lambda plugin_dir: rec.get("schema") or {}
+        FG["_manifest_config_schema"] = lambda plugin_dir: rec.get("schema") or {}
         return live.save_plugin_settings(rec.get("plugin_id", ""), None, rec.get("values") or {})
     return None
 
