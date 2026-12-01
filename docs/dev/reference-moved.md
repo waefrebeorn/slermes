@@ -76,3 +76,32 @@ Green after that: `w16_delegateto_e7d732` and `w16_delegateto_dd6882` (bake gree
 **Still open:** `w16_delegateto_2d04d4` — its `child_run` stub replaces the module, but `spawn.py` imports `_ChildRun` (a
 class) from it, so the stub has to carry a real stand-in with the same behaviour. A synthetic class would change what the
 gate measures, so it is left red with the reason rather than patched into a false green.
+
+## Class D — the reference module was DELETED, and nothing replaced it in the quarry
+
+Three areas point at files that no longer exist anywhere in the quarry:
+
+| area | oracle `SRC` | removed by |
+|---|---|---|
+| `gemini_native_adapter` | `agent/gemini_native_adapter.py` | `5829608b49` (2026-11-25) |
+| `gemini_transport_flow` | `agent/gemini_native_adapter.py` | `5829608b49` (2026-11-25) |
+| `w10_geminilong_ef98e5` | `agent/gemini_long_decode.py` | `5829608b49` (2026-11-25) |
+
+`5829608b49` folded the Gemini and Solstice providers into a bundled `plugins/model-providers/google/` package. That
+package is **not in this checkout** (`plugins/model_providers/` does not exist here), so unlike Class B there is no second
+path to re-point at: the reference is simply gone. Upstream keeps the old names only as `sys.modules[...] = None`
+blockers in `tests/providers/test_google_cutover_surface.py`, which proves the intent — they must not be importable.
+
+Consequence: these three areas are **out of parity scope**, not red. No amount of C work turns them green, and stubbing
+the target would measure the stub. The ported C stays where it is (it is exercised indirectly through `auxiliary_client`
+and the transport areas, whose `SRC` files still exist); what is withdrawn is the *claim* of a gate.
+
+Repairing them requires the google plugin source to land in the quarry (or a second checkout of it). When it does, add the
+path to `RENAMES` and the areas become measurable again with no oracle edits beyond the `SRC` line — which is why the
+resolver, not the oracle, is the place the mapping lives.
+
+**Method note.** The distinction that matters when triaging a missing reference is *moved* (Class A/B: the file exists
+somewhere in the quarry, so a resolver fix revives the area) versus *removed* (Class D: nothing to resolve to, so the area
+leaves the parity set and the removal commit goes in this table). Both look identical from a `FileNotFoundError`. Tell
+them apart with `git log --diff-filter=D -1 -- <path>` and then a `find` for the basename anywhere under the quarry; if the
+removal commit's message names a destination package that is absent from the checkout, it is Class D.

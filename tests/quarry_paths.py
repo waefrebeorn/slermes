@@ -19,6 +19,49 @@ QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 
 # Explicit renames: old relative path -> new relative path. Add a line when upstream moves something;
 # do not guess at these, the git history is the source of truth (`git log --oneline --diff-filter=D -- <path>`).
+def _moves_map() -> dict:
+    """The quarry's OWN move table: hermes_agent/compat/moves.py -> {"tools.x": "tools.y", ...}.
+
+    Parsed with ast, not imported: the file is deliberately plain dicts so that a process from an older
+    release can read it, and importing it would pull the whole compat package into every oracle.
+    Read once (lru_cache) and preferred over the hand-kept table below, because a hand-kept table is
+    always a release behind -- which is exactly how 90 areas went SILENT on missing files.
+    """
+    import ast
+
+    path = os.path.join(QUARRY, "hermes_agent", "compat", "moves.py")
+    if not os.path.isfile(path):
+        return {}
+    try:
+        tree = ast.parse(open(path, encoding="utf-8").read())
+    except Exception:
+        return {}
+    out = {}
+    for node in ast.walk(tree):
+        # `MOVES: dict[str, str] = {...}` is an AnnAssign, not an Assign -- matching only Assign
+        # silently returned an empty table and every moved module kept grading SILENT.
+        targets = []
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign):
+            targets = [node.target]
+        if targets and any(isinstance(t, ast.Name) and t.id == "MOVES" for t in targets):
+            try:
+                out = ast.literal_eval(node.value)
+            except Exception:
+                out = {}
+            break
+    return {k: v for k, v in out.items() if isinstance(k, str) and isinstance(v, str)}
+
+
+def _moves_paths() -> dict:
+    """Same table, in path form: "tools/x.py" -> "tools/y.py" (dotted -> file, dots meant "/")."""
+    paths = {}
+    for old, new in _moves_map().items():
+        paths[old.replace(".", "/") + ".py"] = new.replace(".", "/") + ".py"
+    return paths
+
+
 RENAMES = {
     # tools/mcp_tool_*.py  ->  tools/mcp/*.py   (module became a package)
     "tools/mcp_tool_common.py": "tools/mcp/common.py",
@@ -95,10 +138,46 @@ RENAMES = {
 
 
 @functools.lru_cache(maxsize=1)
+@functools.lru_cache(maxsize=1)
 def _tracked() -> tuple[str, ...]:
-    out = subprocess.run(["git", "-C", QUARRY, "ls-files", "*.py"],
-                         capture_output=True, text=True).stdout
-    return tuple(out.split())
+    """Every tracked .py under the quarry, relative, forward slashes.
+
+    Spawns the PORTABLE git with a NATIVE -C path. Two traps cost a lot of time here: the sparse
+    `git` on PATH is reached through a WindowsApps shim that raises PermissionError [WinError 5]
+    (which made six areas fail for no reason of their own), and an os.walk fallback over the whole
+    checked-out tree takes >120 s, which would slow every oracle down. The result is cached per
+    process, so the cost is paid once.
+    """
+    import subprocess as _sp
+
+    native_root = os.path.abspath(QUARRY).replace(os.sep, "/")
+    portables = [
+        r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\bin\git.exe",
+        r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\cmd\git.exe",
+    ]
+    exec_path = r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\libexec\git-core"
+    env = dict(os.environ)
+    if os.path.isdir(exec_path):
+        env["GIT_EXEC_PATH"] = exec_path
+    env.pop("GIT_CONFIG_GLOBAL", None)
+    env.pop("GIT_CONFIG_SYSTEM", None)
+    for exe in portables + ["git"]:
+        try:
+            out = _sp.run([exe, "-C", native_root, "ls-files", "*.py"],
+                          capture_output=True, text=True, timeout=120, env=env)
+            if out.returncode == 0 and out.stdout.strip():
+                return tuple(out.stdout.split())
+        except Exception:
+            continue
+    found = []
+    skip = {".git", "__pycache__", ".venv", "node_modules", ".mypy_cache", ".pytest_cache", "dist", "build"}
+    for root, dirs, files in os.walk(QUARRY):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for f in files:
+            if f.endswith(".py"):
+                rel = os.path.relpath(os.path.join(root, f), QUARRY)
+                found.append(rel.replace(os.sep, "/"))
+    return tuple(sorted(found))
 
 
 @functools.lru_cache(maxsize=1)
@@ -156,7 +235,8 @@ def quarry_src(rel: str) -> str:
     """Absolute path of *rel* (a path relative to the quarry root) in its CURRENT location."""
     ensure_packages()
     rel = rel.replace("\\", "/").lstrip("/")
-    for cand in (RENAMES.get(rel), rel):
+    # The quarry's own table wins: it is maintained upstream, in release order, and cannot lag.
+    for cand in (_moves_paths().get(rel), RENAMES.get(rel), rel):
         if not cand:
             continue
         full = os.path.join(QUARRY, cand)
