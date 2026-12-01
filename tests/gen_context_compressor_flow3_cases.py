@@ -23,19 +23,22 @@ def common(args=None, content="", content_len=0, line_count=0, name="tool", io=N
     return d
 
 
-# ── _sum_terminal (seam _str_arg x1) ──────────────────────────────────────
+# ── _sum_terminal (seams _str_arg x1, _json_dict x1) ──────────────────────
+# terminal_stub (agent/context_compressor_prune.py:32) decodes the envelope with _json_dict: the LINE COUNT comes from
+# `output` when it is a string, and a FAILED command appends "| last: <last non-empty line>". Cases below exercise both
+# halves: a multi-line failed output keeps its last line, a clean exit does not.
 case("_sum_terminal", **common({"command": "ls -la"}, '{"exit_code":0}', 12, 3,
-      io={"_str_arg": "ls -la"}))
+      io={"_str_arg": "ls -la", "_json_dict": {"exit_code": 0, "output": "a\nb\nc\n"}}))
 case("_sum_terminal", **common({"command": "x" * 90}, '{"exit_code": 2}', 90, 1,
-      io={"_str_arg": "x" * 90}))
+      io={"_str_arg": "x" * 90, "_json_dict": {"exit_code": 2, "output": "first\n\n  last line here  \n"}}))
 case("_sum_terminal", **common({"command": "echo hi"}, "no status here", 6, 1,
-      io={"_str_arg": "echo hi"}))
+      io={"_str_arg": "echo hi", "_json_dict": {}}))
 case("_sum_terminal", **common({"command": "false"}, '{"exit_code"  :  -1}', 4, 0,
-      io={"_str_arg": "false"}))
+      io={"_str_arg": "false", "_json_dict": {"exit_code": -1, "output": "boom"}}))
 case("_sum_terminal", **common({"command": "echo spaced"}, '{"exit_code" : 42}', 11, 2,
-      io={"_str_arg": "echo spaced"}))
+      io={"_str_arg": "echo spaced", "_json_dict": {"exit_code": 42, "output": "x" * 200}}))
 case("_sum_terminal", **common({"command": ""}, '{"exit_code":0}', 0, 0,
-      io={"_str_arg": ""}))
+      io={"_str_arg": "", "_json_dict": {"exit_code": 0}}))
 
 # ── _sum_write_file (seams _result_failure_suffix, _str_arg(conditional)) ──
 case("_sum_write_file", **common({"path": "/a/b.py", "content": "a\nb\nc"}, "ok", 6, 3,

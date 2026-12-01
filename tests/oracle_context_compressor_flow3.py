@@ -190,6 +190,29 @@ def build_ns():
             pass
     # constants imported from session_rules.turns / declared locally
     ns["_PRUNE_MIN_CHARS"] = 200
+    # terminal_stub moved to agent/context_compressor_prune.py (imported at module level, so the node-exec pass never
+    # runs the import). Take the LIVE body and hand it a _cc() that resolves to the same seeded seams the module uses --
+    # a hand-copied stub drifts the moment the reference formats its line differently.
+    class _CcShim:
+        """`_cc()` returns the ORIGIN MODULE (agent.context_compressor) so the helpers are read at CALL time. In this
+        oracle the module is the ns dict itself, and the prune stubs reach for several helpers
+        (_str_arg, _json_dict, _result_failure_suffix, _PRUNE_MIN_CHARS). A fixed SimpleNamespace pinned only the ones
+        known when it was written, so delegate_stub raised AttributeError for _result_failure_suffix."""
+        def __getattr__(self, k):
+            try:
+                return ns[k]
+            except KeyError:
+                raise AttributeError(k)
+    ns["_cc"] = lambda: _CcShim()
+    _prune_path = str(QUARRY / "agent" / "context_compressor_prune.py")
+    try:
+        _prune_src = open(_prune_path, encoding="utf-8").read()
+        for _node in ast.parse(_prune_src).body:
+            if isinstance(_node, ast.FunctionDef) and _node.name in ("terminal_stub", "delegate_stub", "tool_output_text"):
+                exec(compile(ast.get_source_segment(_prune_src, _node), _prune_path, "exec",
+                             flags=ANN_FLAG, dont_inherit=True), ns)
+    except OSError:
+        pass
     ns["_IMAGE_PART_TYPES"] = {"image", "image_url", "input_image"}
     # AST-extract the LIVE target defs in source order
     by_name = {}

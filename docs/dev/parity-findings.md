@@ -1504,3 +1504,33 @@ reason the installer can act on. The same gate is used by `pm install --check`, 
 The method reads HOST facts, so the fixture must script it (`native_abi_reason: null` means "host is new enough"), and the
 new case `host_glibc_below_floor` asserts the reason is returned BEFORE the probe -- an implementation that skips the gate
 runs the probe and answers "" or an exec error.
+
+
+## F59 — a failed command compressed with no hint of what failed, and three harness traps (CLOSED, 13 -> 0 of 98)
+
+`terminal_stub` moved to `agent/context_compressor_prune.py:32` and `_sum_terminal` is now a one-line delegation to it.
+The stub does three things the port's transcription did not:
+
+1. **re-counts the lines from the decoded `output`** (`_json_dict(content)["output"].splitlines()`), because the JSON
+   envelope has no literal newlines -- the passed `line_count` is only the fallback;
+2. pluralises (`1 line` vs `N lines`);
+3. appends **` | last: <last non-empty output line>`** for a failed command, truncated to
+   `min(120, _PRUNE_MIN_CHARS - 1 - len(stub) - len(" | last: "))`, only when the exit code is neither `?` nor `0`.
+
+So the port turned a failed command into "exit 1, 1 lines output" and dropped the one thing the post-compaction agent
+needs -- which command output it was. `_sum_delegate_task` had the same shape (`delegate_stub` calls `_cc()` helpers).
+
+Three traps, all worth remembering:
+
+- **The fixture is GENERATED.** `tests/gen_context_compressor_flow3_cases.py` writes the jsonl, so an io script added by
+  hand to the fixture is lost on the next regen and the case stops exercising the seam. Fix the generator, regenerate.
+- **`cc3_s()` frees its argument** (`{ json_string(buf); free(buf); }`), so `ret = cc3_s(stub); free(stub);` is a DOUBLE
+  FREE. The harness died with `rc=0xC0000374` and *zero output*; the bake driver reports that as "harness produced
+  nothing", which reads like a build failure. Bisect by printing a marker to stderr per step -- stdout is buffered and
+  lost on the crash.
+- **`json_string_value(v)` does not check the node type** (`((v) ? (v)->str_val : NULL)`); use
+  `json_string_value_safe()` for a value that may be a JSON null, or `strlen` walks a garbage pointer.
+
+The harness-side gap: `_result_failure_suffix` was missing from the `_cc()` shim, which pinned a fixed
+SimpleNamespace. `_cc()` returns the origin MODULE in the reference precisely so attributes are read at call time; the
+shim must proxy the whole namespace, not a snapshot.

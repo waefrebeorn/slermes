@@ -421,8 +421,53 @@ static json_t *cc3_sum_terminal(cc3_io_t *io, const json_t *in, json_t *st)
 
     char *code = cc3_extract_num(cc3_str(content), "exit_code", 1);
     if (!code[0]) { free(code); code = cc3_xfmt("?"); }   /* `else "?"` in live */
-    json_t *ret = cc3_s(cc3_xfmt("[terminal] ran `%s` -> exit %s, %lld lines output", cmd2, code, lc));
-    free(cmd2); free(code);
+
+    /* `output = _json_dict(content).get("output")` -- the LINES ARE RE-COUNTED from the decoded output (the JSON
+       envelope has no literal newlines, so the passed line_count is only the fallback) and a FAILED command keeps its
+       last non-empty line. The port printed the raw line_count and dropped the "| last:" tail entirely, so a failed
+       command compressed to "exit 1, 1 lines output" with no hint of what broke. */
+    long long lines_n = lc;
+    char *last_line = NULL;   /* already stripped, may be "" */
+    json_t *dj = cc3_seam_json_dict(io, content);
+    if (cc3_is_raise(dj)) { free(cmd2); free(code); return dj; }
+    /* json_string_value() does NOT check the node type: a JSON null (or any non-string) yields a garbage str_val. */
+    const char *os = (dj && dj->type == JSON_OBJECT) ? json_string_value_safe(json_obj_get(dj, "output")) : NULL;
+    if (os) {
+        /* output.splitlines(): walk once for the count, once backwards for the last non-empty line. */
+        long long n = 0;
+        size_t len = strlen(os), last_end = 0, last_start = 0;
+        if (len) {
+            const char *p = os;
+            while (*p) {
+                const char *q = p;
+                while (*q && *q != '\n' && *q != '\r') q++;
+                n++;
+                /* strip this line, keep the last non-empty one */
+                const char *a = p, *b = q;
+                while (a < b && isspace((unsigned char)*a)) a++;
+                while (b > a && isspace((unsigned char)b[-1])) b--;
+                if (b > a) { last_start = (size_t)(a - os); last_end = (size_t)(b - os); }
+                if (*q == '\r' && q[1] == '\n') q++;
+                p = *q ? q + 1 : q;
+            }
+        }
+        lines_n = n;
+        last_line = cc3_xfmt("%.*s", (int)(last_end - last_start), os + last_start);
+    }
+    /* dj is the harness's scripted object for this case -- NOT owned here (freeing it corrupts the seam store). */
+    if (!last_line) last_line = cc3_xfmt("");
+    char *stub = cc3_xfmt("[terminal] ran `%s` -> exit %s, %lld %s output", cmd2, code, lines_n,
+                          lines_n == 1 ? "line" : "lines");
+    long long room = 200 - 1 - (long long)strlen(stub) - (long long)strlen(" | last: ");
+    if (room > 120) room = 120;
+    if (strcmp(code, "?") != 0 && strcmp(code, "0") != 0 && last_line[0] && room >= 20) {
+        char *tail = cc3_xfmt("%.*s", (int)room, last_line);
+        char *joined = cc3_xfmt("%s | last: %s", stub, tail);
+        free(tail); free(stub);
+        stub = joined;
+    }
+    json_t *ret = cc3_s(stub)   /* cc3_s frees its argument */;
+    free(last_line); free(cmd2); free(code);
     return ret;
 }
 
