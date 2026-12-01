@@ -2600,3 +2600,27 @@ get this wrong, both silent-ish:
 Stub every submodule an in-function import names AND keep the reference package unimportable. And give each recorder
 name an ARGMAP entry: a missing entry raises KeyError inside the recorder, which serialises as
 `{"__raise__": "KeyError"}` and reads exactly like a port defect.
+
+## F122 — a mutation test that stays green may be measuring a stale OBJECT
+Trying to prove the new `credential_pool_model_cooldowns` gate is live, `CPMC_LIVE_RETRY_WAIT_CAP_S` was changed
+60.0 -> 59.0 and the area was re-baked. It came back **61 cases, 0 mismatches** -- i.e. "the gate is blind".
+It was not: `src/agent/credential_pool_model_cooldowns.o` was still the 05:16 object because the header changed and
+nothing made the object stale. The exe was relinked (fresh timestamp) around a stale `.o`, and the bake's object
+cache had no entry to invalidate because I had deleted only the area's `_objcache` json, not the `.o` itself.
+
+    rm -f src/agent/credential_pool_model_cooldowns.o && make src/...o   # then the mutation bites: 61 cases, 2 mismatches
+    restore the constant, rebuild, re-bake                            # 61 cases, 0 mismatches
+
+Two rules follow:
+  * before concluding "the gate cannot see this", check the OBJECT's mtime, not the exe's. A relink of an unchanged
+    object looks exactly like a rebuild.
+  * a mutation test must force the object: delete the `.o`, or touch the `.c`. This tree does not track header
+    dependencies for these sources, so editing an included header rebuilds nothing.
+
+## F123 — PROTECTED_PREFIXES, and why a prefix list is a gate's immune system
+The same area's first bake "measured" `return 0` on all 61 cases: the linker stub pass (for symbols the port cannot
+resolve) stubbed `cpmc_first_429_rotates` and its four helpers -- the gate's own subject -- because the symbol index
+was one build behind. Adding `"cpmc_"` to `PROTECTED_PREFIXES` (tests/bake_all_oracles.py) fixed it, the same way
+`regex_`, `json_` and crypto prefixes are already protected. A stub pass that can stub the thing under test measures
+the stubber, not the port.
+

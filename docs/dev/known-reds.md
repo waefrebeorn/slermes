@@ -80,3 +80,24 @@ of unverified assertion this file exists to catch.
 
 Three of these arrived as `<no output>` / `rc=2` rather than as mismatches. An area that cannot run is not an area that
 passes, and the sweep cannot see the difference -- only a re-bake of the queue can.
+
+## Unmeasurable by construction (not red, not green)
+
+`agent_runtime_helpers_flow2` measures **270 cases, 0 mismatches**, recorded, `MATCH`. It used to carry five more,
+all `_gemini_native_client`, and they were removed from the fixture and the generator together.
+
+Why: the reference DELETED the function -- upstream `68337f292c` ("route Gemini client ... through ProviderProfile")
+took `_gemini_native_client` out of `agent/agent_runtime_helpers.py`. A differential gate needs two implementations;
+with no live def there is nothing on the Python side to differ from, so the oracle now raises if a case names it
+(`oracle_agent_runtime_helpers_flow2.py:1000-1001`) and the generator says `# _gemini_native_client: NO CASES
+(quarantined)`.
+
+What stays behind, on purpose: the C port (`src/agent/agent_runtime_helpers_flow2.c:1869-1900`, `PoP: ... (removed
+upstream)`) is intact and unreachable from any case. Deleting a ported function needs an explicit decision, and there
+are two: repoint the call site at the ProviderProfile path that replaced it (then the area measures the new shape), or
+delete it. Until one is taken, this is a named open item rather than a silent gap -- and the 270 measured cases are
+what the sweep's `MATCH` actually covers.
+
+The distinction matters: a removed case is not a passing case. `2461 MATCH` counts areas, and this area's `MATCH`
+covers 270 of the 275 behaviours it once did.
+

@@ -131,7 +131,12 @@ else
   $(error unknown PROFILE '$(PROFILE)' -- use release, dev, strict, analyzer or sanitize)
 endif
 
-CFLAGS = $(PROFILE_OPT) -Wall -Werror=implicit-function-declaration -Wno-pedantic -Wno-attributes -Wno-unused-result -Wno-format-truncation -Wstringop-truncation -Wno-misleading-indentation -Wno-discarded-qualifiers -Wno-unused-parameter -Wno-missing-field-initializers -Wno-format-extra-args -Wno-comment -Wno-format-zero-length -Wno-address -Wno-maybe-uninitialized -Wno-unused-function -include hermes_win32.h -D_GNU_SOURCE -I include/compat -I include -I src -I src/cli -I src/hermes_cli -I src/cron -I src/gateway -I src/tools -I lib -I lib/libwubuoffice/src $(SSL_CFLAGS) $(OS_DEF) $(CFLAGS_EXTRA)
+# -MMD -MP: emit a .d file per object listing the headers it actually included, so editing a header rebuilds the
+# objects that include it. Without it every object was rebuilt only when its own .c changed, which does not just cost
+# rebuilds -- it silently measures stale code. Measured cost of not having it: mutating CPMC_LIVE_RETRY_WAIT_CAP_S in
+# include/hermes_credential_pool_model_cooldowns.h and re-baking produced "61 cases, 0 mismatches", because the object
+# was a build older than the header and the exe was relinked around it. The gate looked blind; the build was.
+CFLAGS = -MMD -MP $(PROFILE_OPT) -Wall -Werror=implicit-function-declaration -Wno-pedantic -Wno-attributes -Wno-unused-result -Wno-format-truncation -Wstringop-truncation -Wno-misleading-indentation -Wno-discarded-qualifiers -Wno-unused-parameter -Wno-missing-field-initializers -Wno-format-extra-args -Wno-comment -Wno-format-zero-length -Wno-address -Wno-maybe-uninitialized -Wno-unused-function -include hermes_win32.h -D_GNU_SOURCE -I include/compat -I include -I src -I src/cli -I src/hermes_cli -I src/cron -I src/gateway -I src/tools -I lib -I lib/libwubuoffice/src $(SSL_CFLAGS) $(OS_DEF) $(CFLAGS_EXTRA)
 # PGO (Profile-Guided Optimization) support — two-phase build for max runtime speed.
 # PGO typically yields 5-15% runtime speedup on C codebases (GCC docs: up to 2×).
 # Slermes is heavy on JSON + DB + string processing hot paths — good PGO candidates.

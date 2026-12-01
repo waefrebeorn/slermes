@@ -177,4 +177,7 @@ parity-rebase-drift:
 
 # Legacy alias / backward compatibility ───────────────────────────
 parity-walkway: parity
-
+# Dependency files produced by -MMD above. `-include` ignores the ones that do not exist yet, and -MP keeps a deleted
+# header from becoming "No rule to make target" the next time something includes it. Without this line the -MMD files
+# are written and never read, which is worse than not emitting them at all: it looks like tracking.
+-include $(shell find src lib -name '*.d' 2>/dev/null)
