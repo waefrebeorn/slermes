@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import suppress
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake_lock import bake_lock  # noqa: E402  (one baker at a time; see tests/bake_lock.py)
@@ -566,6 +567,22 @@ def main() -> int:
             continue
         _oenv, _odir = _isolated_env(os.path.join(TESTS, "oracle_" + n + ".py"))
         out = subprocess.run([exe], input=cases, capture_output=True, env=_oenv)
+        # Two harness shapes exist. One reads cases on stdin; the other takes the fixture PATH as argv[1]
+        # and says so on stderr ("usage: <exe> <cases.in>") when it has no argument. Feeding the second
+        # shape on stdin measures nothing, and the census then reports a harness that is never graded.
+        # Retry with the fixture as argv[1] -- written to a temp file, since the fixture itself is the
+        # caller's bytes and an argv-mode fixture is one JSON array, not JSONL.
+        _argv_mode = False
+        if out.returncode != 0 and not out.stdout.strip() and b"usage:" in (out.stderr or b"").lower():
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".json") as _tf:
+                _tf.write(cases)
+                _case_path = _tf.name
+            try:
+                out = subprocess.run([exe, _case_path], capture_output=True, env=_oenv)
+                _argv_mode = True
+            finally:
+                with suppress(OSError):
+                    os.unlink(_case_path)
         if out.returncode != 0 or not out.stdout.strip():
             build_failed += 1
             failures.append((n, f"harness produced nothing (rc={out.returncode})"))
@@ -585,7 +602,7 @@ def main() -> int:
             build_failed += 1
             failures.append((n, f"harness emitted {_out_bad} unparseable line(s); refusing to write the fixture"))
             continue
-        if cases.count(b"\n") != out.stdout.count(b"\n"):
+        if not _argv_mode and cases.count(b"\n") != out.stdout.count(b"\n"):
             # A count change is usually a genuine case-table change and must fail. But it can also be the ONE case where
             # the fixture is the broken side: a harness that wrote raw control characters inside JSON strings split a
             # single case across several physical lines, and every consumer then silently skipped those lines. There is
@@ -647,7 +664,9 @@ def main() -> int:
                                  % (cases.count(b"\n"), out.stdout.count(b"\n"))))
                 continue
         baked += 1
-        if write:
+        # argv-mode fixtures are ONE JSON array (the harness's input shape), never the harness's JSONL
+        # output; rewriting them here would destroy every case the area is supposed to measure.
+        if write and not _argv_mode:
             with open(fixture, "wb") as fh:
                 fh.write(out.stdout)
         oracle = os.path.join(TESTS, f"oracle_{n}.py")

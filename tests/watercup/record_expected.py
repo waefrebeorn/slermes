@@ -21,7 +21,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import suppress
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Keys that never carry an answer: the selector, and the container the input echo lives in.
@@ -81,6 +83,17 @@ def record(area: str, force: bool) -> tuple[str, str]:
     sandbox = 1 if env else 0
 
     run = ledger.run_bounded([exe], cases, env, 120)
+    # argv-mode harnesses (the ones that print "usage: <exe> <cases.in>") take the fixture as argv[1];
+    # fed on stdin they answer nothing and every one of them recorded as HARNESS_FAILED.
+    if (run.returncode is None or not run.stdout.strip()) and b"usage:" in (run.stderr or b"").lower():
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".json") as _tf:
+            _tf.write(cases)
+            _case_path = _tf.name
+        try:
+            run = ledger.run_bounded([exe, _case_path], b"", env, 120)
+        finally:
+            with suppress(OSError):
+                os.unlink(_case_path)
     if run.returncode is None or not run.stdout.strip():
         return area, "HARNESS_FAILED"
 
