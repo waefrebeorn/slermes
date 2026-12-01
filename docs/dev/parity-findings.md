@@ -2340,3 +2340,19 @@ Two things this does **not** claim, and both are recorded rather than glossed:
 - `persistent_sync_store` (needs `mautrix.client.state_store`) and `initial_sync`/`_since_sync` (async + live client) are
   **not ported**; they sit behind the `persistent_sync_store` seam and a numbered TODO block.
 - `build/objects.mk` was left alone, so nothing links the object into the product binary yet. Green ≠ shipped.
+
+
+## F102 — slack_adapter_flow 8 -> 0 of 295: the command registry renamed, and the "prefix short-circuit"
+
+`plugins/platforms/slack/adapter.py:410-422` rewrites a leading `!cmd` to `/cmd` only when
+`hermes_cli.commands.is_command_on_input(cmd_name)` says the command exists, and it skips the lookup entirely when the
+token contains `/`. The port called a seam named `is_gateway_known_command`; the oracle, the fixture generator and the
+port header comment all repeated that dead name, so on the reference side the real `is_command_on_input` ran untraced
+(the stub bound nothing) and every `!help` case disagreed in the direction "port rewrote, reference did not". Renaming
+the seam end to end (`is_command_on_input`, `{"name": cmd}`) closed all 8 with no change to the rewrite logic itself.
+
+The lesson is F96-F99's, again: **a stub on a name the reference no longer imports is worse than a missing stub** -- it
+compiles, it looks thorough, and it guarantees the comparison runs against the wrong function. The renames so far:
+`tools.tts_text_normalize` -> `speech.synthesis.text_normalize`, `tools.audio_container` -> `speech.audio_container`,
+`hermes_cli._subprocess_compat.bounded_git_probe`, `hermes_cli.model_retirement.warn_retired_models_at_startup`,
+`hermes_cli.commands.is_gateway_known_command` -> `is_command_on_input`.

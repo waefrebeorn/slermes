@@ -4,7 +4,7 @@
 
 Drives the LIVE plugins/platforms/slack/adapter.py module-level helpers and
 decision chains with SCRIPTED seams: every injected callable (t,
-is_gateway_known_command, get_scoped_secret, resolve_proxy_url,
+is_command_on_input, get_scoped_secret, resolve_proxy_url,
 safe_proxy_url_for_log, is_host_excluded_by_no_proxy, get_hermes_home,
 tokens_file.exists / read_text, warn_if_credential_file_broadly_readable) and
 the logger are recording stubs fed the same scripts the C harness feeds its
@@ -316,14 +316,16 @@ def install_stubs(ctx):
     NS["is_host_excluded_by_no_proxy"] = rec(
         ctx, "is_host_excluded_by_no_proxy", lambda host: {"host": host})
     NS["logger"] = LoggerDouble(ctx)
-    # in-function import: hermes_cli.commands.is_gateway_known_command
+    # in-function import: hermes_cli.commands.is_command_on_input (adapter.py:415; renamed from
+    # is_gateway_known_command, which no longer exists -- the stub silently bound a dead name and the real
+    # is_command_on_input ran untraced)
     pkg = sys.modules.get("hermes_cli")
     if pkg is None:
         pkg = new_module("hermes_cli")
         pkg.__path__ = []
     cmds = new_module("hermes_cli.commands")
-    cmds.is_gateway_known_command = rec(
-        ctx, "is_gateway_known_command", lambda name: {"name": name})
+    cmds.is_command_on_input = rec(
+        ctx, "is_command_on_input", lambda name: {"name": name})
     pkg.commands = cmds
     # in-function import: hermes_constants.get_hermes_home
     hc = new_module("hermes_constants")
@@ -417,7 +419,7 @@ def drive(func, inp):
 
 # ── three-way seam-name cross-check (C port <-> oracle stubs <-> fixture io) ──
 SEAM_NAMES = [
-    "t", "is_gateway_known_command", "get_scoped_secret",
+    "t", "is_command_on_input", "get_scoped_secret",
     "logger.warning", "logger.info",
     "resolve_proxy_url", "safe_proxy_url_for_log", "is_host_excluded_by_no_proxy",
     "get_hermes_home", "tokens_file.exists", "tokens_file.read_text",

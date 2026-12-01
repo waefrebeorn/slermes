@@ -280,27 +280,27 @@ case("_model_picker_expired_notice", {},
      expect_raise="SystemExit")
 case("_model_picker_expired_notice", {}, io={}, expect_raise="RuntimeError")
 
-# ── _rewrite_known_bang_command (seam: is_gateway_known_command) ──
+# ── _rewrite_known_bang_command (seam: hermes_cli.commands.is_command_on_input) ──
 case("_rewrite_known_bang_command", {"text": "hello"})
 case("_rewrite_known_bang_command", {"text": "!help"},
-     io={"is_gateway_known_command": True})
+     io={"is_command_on_input": True})
 case("_rewrite_known_bang_command", {"text": "!help"},
-     io={"is_gateway_known_command": False})
+     io={"is_command_on_input": False})
 case("_rewrite_known_bang_command", {"text": "!Help@bot arg"},
-     io={"is_gateway_known_command": True})
+     io={"is_command_on_input": True})
 case("_rewrite_known_bang_command", {"text": "!"})
 case("_rewrite_known_bang_command", {"text": "! cmd"},
-     io={"is_gateway_known_command": True})
+     io={"is_command_on_input": True})
 case("_rewrite_known_bang_command", {"text": "!a/b"})
 case("_rewrite_known_bang_command", {"text": "!help"}, io={})  # fail-closed swallowed
 case("_rewrite_known_bang_command", {"text": "!help"},
-     io={"is_gateway_known_command": script(raise_spec=raise_spec("SystemExit", "x"))},
+     io={"is_command_on_input": script(raise_spec=raise_spec("SystemExit", "x"))},
      expect_raise="SystemExit")
 case("_rewrite_known_bang_command", {"text": "!help"},
-     io={"is_gateway_known_command": script(raise_spec=raise_spec("ImportError", "no mod"))})
+     io={"is_command_on_input": script(raise_spec=raise_spec("ImportError", "no mod"))})
 case("_rewrite_known_bang_command", {"text": "!   "})
 case("_rewrite_known_bang_command", {"text": "!HELP"},
-     io={"is_gateway_known_command": [False, True]})
+     io={"is_command_on_input": [False, True]})
 
 # ── _slack_dedup_ttl_seconds (seams: get_scoped_secret, logger.warning) ──
 case("_slack_dedup_ttl_seconds", {}, io={"get_scoped_secret": "12.5"})

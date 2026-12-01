@@ -9,7 +9,7 @@
  * saved bot-token loading).
  *
  * Decision sequences only: every live I/O / injected callable (t,
- * is_gateway_known_command, get_scoped_secret, resolve_proxy_url,
+ * is_command_on_input, get_scoped_secret, resolve_proxy_url,
  * safe_proxy_url_for_log, is_host_excluded_by_no_proxy, get_hermes_home,
  * tokens_file.exists / read_text, warn_if_credential_file_broadly_readable,
  * logger.info / logger.warning) enters through ONE universal seam:
@@ -1253,6 +1253,8 @@ static json_t *sa_model_picker_expired_notice(sa_ctx_t *ctx, const json_t *args)
 }
 
 /* PoP: sa_rewrite_known_bang_command @ plugins/platforms/slack/adapter.py:_rewrite_known_bang_command */
+/* adapter.py:414-419 -- `from hermes_cli.commands import is_command_on_input`; cmd_name is looked up there (the old
+ * hermes_cli.commands.is_gateway_known_command name is gone), and a name containing "/" short-circuits before it. */
 static json_t *sa_rewrite_known_bang_command(sa_ctx_t *ctx, const json_t *args) {
     const json_t *textn = json_obj_get(args, "text");
     const char *text = sa_str(textn);
@@ -1281,7 +1283,7 @@ static json_t *sa_rewrite_known_bang_command(sa_ctx_t *ctx, const json_t *args) 
     if (cmd[0] && !strchr(cmd, '/')) {
         json_t *a = json_object();
         json_set(a, "name", json_string(cmd));
-        json_t *known = sa_call(ctx, "is_gateway_known_command", a);
+        json_t *known = sa_call(ctx, "is_command_on_input", a);
         if (sa_is_raise(known)) {
             if (sa_raise_passes(known)) { free(cmd); return known; }
             json_free(known); /* except Exception: pass */
