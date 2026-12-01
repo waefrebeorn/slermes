@@ -2519,3 +2519,20 @@ old home, so all four cases died `ModuleNotFoundError: No module named 'agent.co
 ran: unmeasured, not red (F103). Other gates read a `SimpleNamespace` double that gained a required attribute
 (`.host`) and a module double that gained a function (`os.urandom`) the same way — a package/symbol move upstream is a
 gate edit, and the gate must be re-generated from the live import site, not patched from memory.
+
+
+## F113 — a gated port that nothing calls is a library, and the ledger must say so
+
+`plugins/platforms/matrix/adapter_catch_up.py` (238 lines) is ported to
+`src/plugins/platforms/matrix/adapter_catch_up.c` and gated at 171 cases / 0 mismatches, but `grep -rn 'hmcu_' src/`
+returns **one** file: itself. The live `MatrixAdapter` that drives it (`adapter.py:680, 1139-1144, 1177-1187, 1203, 1705,
+1882-1888`) has no C counterpart — `src/plugins/platforms/matrix/adapter.c` is a table of pure `w27_adapter_*` helpers
+keyed to individual methods, not a stateful adapter with a sync loop. So the object was, until now, outside the product
+binary entirely: `build/objects.mk` listed `matrix/adapter_crypto.o` and nothing else for that directory.
+
+Wired in (2026-12-01): `src/plugins/platforms/matrix/adapter_catch_up.o` added to `build/objects.mk` beside the other
+matrix objects; `nm -g` on the object shows only libc/libjson undefined symbols, so the link is clean. That makes the
+catch-up machine part of the shipped library — it does **not** make it run, because the loop that would call
+`take_exemption` / `count_skip` / `flush_backlog` does not exist in C yet. State that distinction in any parity claim:
+"gated" (oracle green) and "reached by the product" (a call site in `src/`) are two different verdicts, and the second
+one is the one a release needs.

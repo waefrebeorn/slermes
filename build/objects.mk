@@ -665,6 +665,7 @@ CUPBOARD_ORPHANS = src/port_missing_impl.o src/acp/acp_protocol.o \
     src/plugins/platforms/line/__init__.o \
     src/plugins/platforms/line/adapter.o \
     src/plugins/platforms/matrix/__init__.o \
+    src/plugins/platforms/matrix/adapter_catch_up.o \
     src/plugins/platforms/matrix/adapter_crypto.o \
     src/plugins/platforms/mattermost/__init__.o \
     src/plugins/platforms/ntfy/__init__.o \
