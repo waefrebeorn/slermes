@@ -441,8 +441,11 @@ def install_stubs(ns):
     ns["_route"] = route_stub
     ns["get_config_backend"] = lambda: _backend(seam("get_config_backend", {}))
     ns["_backend_for"] = lambda kind: _backend(seam("backend_for", {"kind": kind}))
-    ns["_bootstrap"] = lambda home, project_env, *, once: seam(
-        "bootstrap", {"home": posix(home), "project_env": posix(project_env), "once": once})
+    # config_backend.py:337-338 passes `home_elsewhere=` through to _bootstrap; a stub without it raised TypeError
+    # before the function under test ran (6 cases, trace empty on the PY side).
+    ns["_bootstrap"] = lambda home, project_env, *, once, home_elsewhere=None: seam(
+        "bootstrap", {"home": posix(home), "project_env": posix(project_env), "once": once,
+                      "home_elsewhere": home_elsewhere})
     ns["_ensure_bootstrap_env"] = lambda: seam("ensure_bootstrap_env", {})
     ns["read_config_doc"] = lambda config_path: seam("read_config_doc", {"config_path": config_path})
     ns["write_config_keys"] = lambda config_path, updates: seam(
@@ -503,7 +506,10 @@ def drive(ns, func, inp):
             elif func == "bootstrap_names":
                 ret = ns[name](inp.get("kind", ""))
             elif func == "bootstrap_deployment":
-                ret = ns[name](inp.get("home"), inp.get("project_env"))
+                # keyword-only `home_elsewhere` (config_backend.py:330): drive the absence too, so the three states
+                # (omitted / null / explicit) are distinguishable -- passing None for a missing key models them as one.
+                _kw = {"home_elsewhere": inp["home_elsewhere"]} if "home_elsewhere" in inp else {}
+                ret = ns[name](inp.get("home"), inp.get("project_env"), **_kw)
             elif func == "local_file_layer":
                 ret = ns[name](inp.get("config_path"))
             elif func in ("read_config_doc_readonly", "config_version", "config_cache_version",

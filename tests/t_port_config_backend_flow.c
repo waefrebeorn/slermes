@@ -90,7 +90,8 @@ static void run_case(const char *func, const json_t *in, json_t *out) {
     } else if (!strcmp(func, "bootstrap_names")) {
         r = cb_bootstrap_names(sp, S("kind"));
     } else if (!strcmp(func, "bootstrap_deployment")) {
-        r = cb_bootstrap_deployment(sp, S("home"), S("project_env"));
+        r = cb_bootstrap_deployment(sp, S("home"), S("project_env"),
+                                   J("home_elsewhere") != NULL, json_get_bool(in, "home_elsewhere", false));
     } else if (!strcmp(func, "local_file_layer")) {
         r = cb_local_file_layer(S("config_path"));
     } else if (!strcmp(func, "read_config_doc_readonly")) {

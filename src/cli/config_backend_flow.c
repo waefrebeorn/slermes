@@ -525,13 +525,18 @@ json_t *cb_bootstrap_names(const cb_seams_t *s, const char *kind) {
 }
 
 /* PoP: cb_bootstrap_deployment @ hermes_cli/config_backend.py:bootstrap_deployment */
-json_t *cb_bootstrap_deployment(const cb_seams_t *s, const char *home, const char *project_env) {
+json_t *cb_bootstrap_deployment(const cb_seams_t *s, const char *home, const char *project_env,
+                               int home_elsewhere_set, int home_elsewhere) {
     json_t *args = json_object();
     if (home) { char *p = cb_path_posix(home); cb_set_str(args, "home", p); free(p); }
     else json_set(args, "home", json_null());
     if (project_env) { char *p = cb_path_posix(project_env); cb_set_str(args, "project_env", p); free(p); }
     else json_set(args, "project_env", json_null());
     json_set(args, "once", json_bool(false));
+    /* config_backend.py:330-338 -- `home_elsewhere: Optional[bool] = None`, keyword-only, passed straight to
+       _bootstrap (:338). The port dropped it, so the reference's stub raised TypeError on every case and the C's
+       call recorded no such argument: 6 bootstrap_deployment mismatches, none of them a value difference. */
+    json_set(args, "home_elsewhere", home_elsewhere_set ? json_bool(home_elsewhere) : json_null());
     json_t *r = cb_call(s, "bootstrap", args);
     if (cb_is_raise(r)) return r;
     json_free(r);

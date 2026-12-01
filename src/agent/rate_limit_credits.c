@@ -42,7 +42,9 @@ static char *py_upper(const char *s) {
     r[n] = '\0'; return r;
 }
 
-/* PoP: w10_ratelimit_e741d9_is_nous_agent @ agent/rate_limit_credits.py:_is_nous_agent */
+/* QUARANTINED (2026-12-01): agent/rate_limit_credits.py no longer defines `_is_nous_agent` -- the live module's
+   remaining defs are _response_headers/_pct/_adopt_credits_state/..., so the 5 fixture cases were removed rather than
+   compared against a NameError. Kept, not deleted: the body is the record of what core shipped. */
 json_t *w10_ratelimit_e741d9_is_nous_agent(json_t *a)
 {
     const char *provider = json_get_str(a, "provider", "");

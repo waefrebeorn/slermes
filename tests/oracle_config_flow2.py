@@ -240,6 +240,11 @@ def install_stubs(ctx, inp):
 
     sys.modules["agent.secret_scope"] = _import_guard_module(
         "agent.secret_scope", "get_secret", {"get_secret"})
+    # config.py:3420 `from hermes_cli.gateway_platform_live import set_config_value_live` is an in-function import, so it
+    # reads sys.modules, never the extraction namespace: without this stub the REAL writer ran and died inside
+    # recording_raw_config_write ("unscripted seam") -- 3 cmd_config_set cases that looked like a missing port step.
+    # The double carries the seam NAME the fixture scripts (`set_config_value`), so the trace still compares.
+    mod("hermes_cli.gateway_platform_live", set_config_value_live=rec("set_config_value"))
     sys.modules["hermes_cli.observability.shared_metrics_disabled"] = _import_guard_module(
         "hermes_cli.observability.shared_metrics_disabled",
         "recording_raw_config_write", {"recording_raw_config_write"})

@@ -2431,3 +2431,36 @@ rebuilt it. Deleting `.testbin/bake_all/<area>.exe*` and the `_objcache/<area>.j
 
 `context_compressor_flow8` closed at 107/0 (the `min_prune_chars` guard now short-circuits before `_is_summary_stub`,
 matching context_compressor.py:770-776) and `slack_adapter_flow` re-measured at 295/0.
+
+
+## F107 — the census RED label is not a work queue, and one real keyword was dropped
+
+Sweeping all 117 RED areas from `areas.exe --scan`: **MATCH 95, NEEDS_PYTHON 22, DIVERGE 0**. So the census's RED is
+mostly an artefact (a stale oracle signature or a stale expectation key), and acting on it by eyeball would have sent
+seventeen people after sixteen non-defects. `sweep` decides; the census only nominates candidates -- but see below, a
+MATCH there was still not proof.
+
+`config_backend_flow` is the warning: sweep said MATCH, bake said **6 mismatches**. Its recorded goldens had been written
+from a red run (`RECORDED_RED`), so the sweep was matching a wrong baseline. **Only a bake (oracle vs live) can promote a
+census RED to green.**
+
+The six were one dropped keyword: `bootstrap_deployment(..., *, home_elsewhere: Optional[bool] = None)` (config_backend.py:330,
+forwarded to `_bootstrap` at :338). The port ignored it, the oracle's `_bootstrap` stub did not accept it, so the
+reference raised `TypeError` before the function under test ran. Fixed on all four layers -- C signature + projection,
+harness call, oracle stub, and the oracle DRIVER (which passed `inp.get(...)` positionally and so modelled "absent" and
+"explicit None" as the same call). Two fixture cases (`home_elsewhere: true/false`) now prove the C propagates it; they
+were added in `tests/gen_config_backend_flow_cases.py`, never by hand. 264 cases, 0 mismatches.
+
+`plugins_cmd_flow2` 5 -> 0: `_set_plugin_enabled` ends `return True` (plugins_cmd.py:675); the port returned nothing, so
+five cases differed on `ret` alone with identical traces. **Known unported branch, listed not hidden:** the
+`unless_disabled` early return (:668-669) that vetoes an unattended install when `plugins.disabled` names the plugin. No
+fixture reaches it and only `plugins_cmd_install` passes the flag, so porting it needs a `plugin_aliases` seam plus a veto
+case; the C carries that as a TODO with the reference line numbers.
+
+`config_flow2` 3 -> 0: `_cmd_config_set` now writes through `set_config_value_live` (config.py:3420, an in-function
+import), so the oracle's `ns["set_config_value"]` recorder was never reached and the REAL writer ran into an unscripted
+`recording_raw_config_write`. Ninth-plus instance of F96/F105: the stub must sit at the path the body imports from.
+
+`w10_ratelimit_e741d9` 5 cases removed: `agent/rate_limit_credits.py` no longer defines `_is_nous_agent` (its remaining
+defs are `_response_headers`, `_pct`, `_adopt_credits_state`, ...). The C entry point is marked QUARANTINED, not deleted;
+18 cases remain and match.

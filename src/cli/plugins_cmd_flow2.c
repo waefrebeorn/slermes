@@ -743,7 +743,13 @@ static json_t *pc2_set_plugin_enabled(pc2_io_t *io, const char *name, int enable
     pc2_ss_free(&en); pc2_ss_free(&dis);
     if (pc2_is_raise(r)) return r;
     json_free(r);
-    return NULL;
+    /* plugins_cmd.py:675 `return True` -- the port answered None, so every set_plugin_enabled case
+       (5 of them) differed on `ret` alone while the trace matched exactly.
+       NOT PORTED: the `unless_disabled` early return (:668-669, an unattended-install veto that reads
+       _plugin_aliases(name) against plugins.disabled). No fixture drives it and the reference only reaches it
+       from plugins_cmd_install; porting it needs a plugin_aliases seam plus a veto case, so it is listed as a
+       known unported branch in docs/dev/parity-findings.md F107 rather than half-wired here. */
+    return json_bool(1);
 }
 
 /* ── name resolvers ── */

@@ -201,6 +201,12 @@ add("bootstrap_deployment", {"home": HOME, "project_env": None}, {"bootstrap": R
 add("bootstrap_deployment", {"home": HOME, "project_env": "/p/.env"}, {"bootstrap": R("SystemExit", "bye")})
 add("bootstrap_deployment", {"home": None, "project_env": "/p/.env"}, {"bootstrap": None})
 add("bootstrap_deployment", {"home": HOME, "project_env": "/h/u/.env"})
+# config_backend.py:330 `home_elsewhere: Optional[bool] = None` -- absent, null and an explicit True are three
+# different calls the seam must see, and only the key's presence tells them apart.
+add("bootstrap_deployment", {"home": HOME, "project_env": "/h/u/.env", "home_elsewhere": True},
+    {"bootstrap": None})
+add("bootstrap_deployment", {"home": HOME, "project_env": "/h/u/.env", "home_elsewhere": False},
+    {"bootstrap": None})
 
 # ── local_file_layer (pure) ──
 add("local_file_layer", {"config_path": CP})
