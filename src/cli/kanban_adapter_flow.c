@@ -2034,6 +2034,9 @@ json_t *ka_git_out(ka_io_t *io, const char *cwd, json_t *args_list, long long ti
     json_t *rargs = json_object();
     json_set(rargs, "args", argv);
     json_set(rargs, "capture_output", json_bool(true));
+    /* stdin=subprocess.DEVNULL (-3), kanban_db.py:97. Not cosmetic: without it a git invocation can block on an
+     * inherited stdin, and the recorded kwargs are exactly what the differential gate compares. */
+    json_set(rargs, "stdin", json_number(-3.0));
     json_set(rargs, "text", json_bool(true));
     json_set(rargs, "encoding", json_string("utf-8"));
     json_set(rargs, "errors", json_string("replace"));

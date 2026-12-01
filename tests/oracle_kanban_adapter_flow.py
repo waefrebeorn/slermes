@@ -554,7 +554,12 @@ def seed_case(ctx, inp):
     NS["_verify_created_cards"] = verify_cards
     NS["_append_event"] = append_event
     NS["_scan_prose_for_phantom_ids"] = scan_prose
-    NS["subprocess"] = types.SimpleNamespace(run=subprocess_run)
+    # subprocess.DEVNULL/PIPE/STDOUT are ordinary module attributes, and `_git_out` now passes stdin=subprocess.DEVNULL
+    # (hermes_cli/kanban_db.py:97). A namespace with only `run` raised AttributeError there, the function's own
+    # `except Exception: return None` swallowed it, and the case measured "returned None without calling anything" --
+    # which looked like the C inventing a git call instead of the gate never letting the reference make one.
+    NS["subprocess"] = types.SimpleNamespace(
+        run=subprocess_run, DEVNULL=-3, PIPE=-1, STDOUT=-2)
     _install_imports(ctx, inp)
     return conn
 

@@ -359,6 +359,12 @@ class SelfDouble:
             (as_sig(e[0]), e[1], e[2]) for e in (state.get("_call_history") or [])
         ]
         self._persisted_result_paths = dict(state.get("_persisted_result_paths") or {})
+        # The successful-replay streak (agent/tool_guardrails.py:342, 470-475): after_call keeps (sig, result, count)
+        # and observe_call reads them to decide whether a fresh identical success is a duplicated EFFECT. Without
+        # these three the double raised AttributeError and the whole observation was unmeasured, not red.
+        self._successful_streak_sig = as_sig(state.get("_successful_streak_sig"))
+        self._successful_streak_result = state.get("_successful_streak_result", "") or ""
+        self._successful_streak_count = state.get("_successful_streak_count", 0) or 0
         # stateful helpers that are ported here run REAL
         for m in ("_decide", "observe_call", "_detect_identical_cycle", "record_persisted_result"):
             setattr(self, m, types.MethodType(sd_ns[m], self))
