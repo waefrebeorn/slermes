@@ -75,6 +75,7 @@ KINDS = {
 
 # EXACTLY the C ma7_call seam names (set-equality enforced in cross_check).
 SEAM_NAMES = [
+    "catch_up.take_exemption", "catch_up.count_skip", "catch_up.flush_backlog",
     "named_profile_home", "mkdir_under_hermes_home",
     "_background_read_receipt", "_content_mentions_bot", "_extract_server_ed25519",
     "_get_display_name", "_get_hermes_dir", "_get_room_member_count",
@@ -173,6 +174,20 @@ def extract():
 
 
 NS, _FOUND = extract()
+
+# CatchUpRateLimited -- the reference's `except CatchUpRateLimited` clause (plugins/platforms/matrix/adapter.py:84,
+# raised at adapter_catch_up.py:231). Without the live class in the namespace every connect case answered NameError,
+# which reads as a port defect while nothing was measured.
+_CU_SRC = os.path.join(Q, "plugins", "platforms", "matrix", "adapter_catch_up.py")
+_CU_TEXT = open(_CU_SRC, encoding="utf-8").read()
+for _n in ast.parse(_CU_TEXT).body:
+    if isinstance(_n, ast.ClassDef) and _n.name == "CatchUpRateLimited":
+        exec_node(_CU_TEXT, _n, NS, _CU_SRC)
+        break
+else:
+    print("FATAL: CatchUpRateLimited not found in adapter_catch_up.py")
+    sys.exit(2)
+
 # `mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)` (adapter.py:530):
 # both are module-level imports the node-exec pass never runs, so they must be seamed or the function dies with NameError
 # and every case reads "unusable: name 'named_profile_home' is not defined".
@@ -360,6 +375,9 @@ def build_seams():
     st["_is_duplicate_event"] = rec("_is_duplicate_event", lambda event_id: {"event_id": event_id})
     st["_matrix_event_timestamp_seconds"] = rec("_matrix_event_timestamp_seconds",
         lambda event: {"event": proj(event)})
+    st["catch_up.take_exemption"] = rec("catch_up.take_exemption", lambda event_id: {"event_id": event_id})
+    st["catch_up.count_skip"] = rec("catch_up.count_skip", lambda seconds: {"seconds": seconds})
+    st["catch_up.flush_backlog"] = rec("catch_up.flush_backlog", lambda: {})
     st["_note_late_grace_drop"] = rec("_note_late_grace_drop", lambda event_ts: {"event_ts": event_ts})
     st["_handle_media_message"] = arec("_handle_media_message",
         lambda room_id, sender, event_id, event_ts, source_content, relates_to, msgtype: {
@@ -506,10 +524,20 @@ def make_task(spec):
     return o
 
 
+def make_catch_up(stubs):
+    """`self._catch_up` -- the MatrixCatchUp the message path consults (adapter.py:1882-1888)."""
+    return type("MatrixCatchUp", (), {
+        "take_exemption": staticmethod(stubs["catch_up.take_exemption"]),
+        "count_skip": staticmethod(stubs["catch_up.count_skip"]),
+        "flush_backlog": staticmethod(stubs["catch_up.flush_backlog"]),
+    })()
+
+
 def make_self(state, stubs):
     attrs = {n: staticmethod(stubs[n]) for n in SELF_SEAMS if n in stubs}
     D = type("MatrixAdapter", (), attrs)
     inst = D()
+    inst._catch_up = make_catch_up(stubs)
     for k, v in (state or {}).items():
         if k == "_client":
             setattr(inst, k, make_client(v, stubs) if v is not None else None)

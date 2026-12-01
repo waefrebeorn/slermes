@@ -325,15 +325,27 @@ static json_t *ma6_cis_except(ma6_ctx_t *ctx, json_t *self, const json_t *exc) {
 }
 
 /* PoP: ma6_connect_initial_sync @ plugins/platforms/matrix/adapter.py:_connect_initial_sync */
-/* _connect_initial_sync(self, client) -> None */
+/* _connect_initial_sync(self, client) -> None
+ *
+ * The sync itself belongs to the catch-up machine now (adapter.py:1139-1144): `self._catch_up.initial_sync(client,
+ * store_dir=..., user_id=..., startup_ts=..., joined_rooms=...)`, then `_absorb_sync`, then
+ * `self._catch_up.report_initial_sync(bool(self._encryption))`. A CatchUpRateLimited is RE-RAISED (:1147-1148) so the
+ * reconnect retries from the kept cursor; every other Exception is logged through the proxy describer. The port used
+ * to call `client.sync(timeout=10000, full_state=True)` and to clear `_joined_rooms` -- both are the old shape.
+ */
 static json_t *ma6_connect_initial_sync(ma6_ctx_t *ctx, const json_t *args) {
     json_t *self = ctx->state;
     const json_t *client = json_obj_get(args, "client");
     json_t *a = json_object();
-    json_set(a, "timeout", json_number(10000));
-    json_set(a, "full_state", json_bool(true));
-    json_t *sync = ma6_call(ctx, "sync", a);
+    json_set(a, "client", ma6_copy_or_null(client));
+    json_set(a, "store_dir", ma6_copy_or_null(ma6_attr_node(self, "_store_dir")));
+    json_set(a, "user_id", ma6_copy_or_null(ma6_attr_node(self, "_user_id")));
+    json_set(a, "startup_ts", ma6_copy_or_null(ma6_attr_node(self, "_startup_ts")));
+    json_set(a, "joined_rooms", ma6_copy_or_null(ma6_attr_node(self, "_joined_rooms")));
+    json_t *sync = ma6_call(ctx, "catch_up.initial_sync", a);
     if (ma6_is_raise(sync)) {
+        /* except CatchUpRateLimited: raise -- the connect fails so the reconnect keeps the cursor */
+        if (strcmp(json_get_str(sync, "__raise__", ""), "CatchUpRateLimited") == 0) return sync;
         if (!ma6_exc_is_exception(sync)) return sync;
         json_t *r = ma6_cis_except(ctx, self, sync);
         json_free(sync);
@@ -342,8 +354,6 @@ static json_t *ma6_connect_initial_sync(ma6_ctx_t *ctx, const json_t *args) {
         return json_null();
     }
     if (sync && sync->type == JSON_OBJECT) {
-        json_t *jr = json_obj_get(self, "_joined_rooms");
-        if (jr && jr->type == JSON_ARRAY) json_set(self, "_joined_rooms", json_array());
         json_t *aa = json_object();
         json_set(aa, "client", ma6_copy_or_null(client));
         json_set(aa, "sync_data", json_copy(sync));
@@ -359,6 +369,19 @@ static json_t *ma6_connect_initial_sync(ma6_ctx_t *ctx, const json_t *args) {
             return json_null();
         }
         json_free(r);
+        /* self._catch_up.report_initial_sync(bool(self._encryption)) */
+        json_t *ra = json_object();
+        json_set(ra, "encrypted", json_bool(ma6_truthy(ma6_attr_node(self, "_encryption"))));
+        json_t *rr = ma6_call(ctx, "catch_up.report_initial_sync", ra);
+        if (ma6_is_raise(rr)) {
+            if (!ma6_exc_is_exception(rr)) return rr;
+            json_t *er = ma6_cis_except(ctx, self, rr);
+            json_free(rr);
+            if (ma6_is_raise(er)) return er;
+            json_free(er);
+            return json_null();
+        }
+        json_free(rr);
     } else {
         const char *tn = "NoneType";
         if (sync) {

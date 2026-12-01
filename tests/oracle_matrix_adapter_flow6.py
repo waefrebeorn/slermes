@@ -77,7 +77,8 @@ KINDS = {
 # EXACTLY the C ma6_call seam names (set-equality enforced in cross_check).
 SEAM_NAMES = [
     "_get_hermes_dir", "crypto_db.stop", "session.close", "logger.warning",
-    "logger.error", "_abort_connect", "sync", "_absorb_sync",
+    "logger.error", "_abort_connect", "_absorb_sync",
+    "catch_up.initial_sync", "catch_up.report_initial_sync",
     "matrix_redaction_proxy", "describe_proxy_error", "_extract_reply_fallback",
     "_strip_reply_fallback", "_get_display_name", "gateway_trust_env",
     "ClientSession", "ProxyConnector.from_url", "safe_proxy_url_for_log",
@@ -178,6 +179,20 @@ def extract():
 
 NS, _FOUND = extract()
 
+# CatchUpRateLimited -- the reference's `except CatchUpRateLimited` clause (plugins/platforms/matrix/adapter.py:84,
+# raised at adapter_catch_up.py:231). Without the live class in the namespace every connect case answered NameError,
+# which reads as a port defect while nothing was measured.
+_CU_SRC = os.path.join(Q, "plugins", "platforms", "matrix", "adapter_catch_up.py")
+_CU_TEXT = open(_CU_SRC, encoding="utf-8").read()
+for _n in ast.parse(_CU_TEXT).body:
+    if isinstance(_n, ast.ClassDef) and _n.name == "CatchUpRateLimited":
+        exec_node(_CU_TEXT, _n, NS, _CU_SRC)
+        break
+else:
+    print("FATAL: CatchUpRateLimited not found in adapter_catch_up.py")
+    sys.exit(2)
+
+
 
 def canon(v):
     def conv(x):
@@ -226,6 +241,11 @@ def attr_double(raw):
 def make_exc(spec):
     kind = spec.get("type", "RuntimeError")
     cls = getattr(builtins, kind, None)
+    if cls is None:
+        # A class the REFERENCE defines (CatchUpRateLimited) has to be that class, not a look-alike: the reference's
+        # `except CatchUpRateLimited` clause compares identity, and a fresh `type(kind, (Exception,), {})` fell through
+        # to `except Exception`, i.e. the re-raise the port must perform was never measured.
+        cls = NS.get(kind) if isinstance(globals().get("NS"), dict) else None
     if not (isinstance(cls, type) and issubclass(cls, BaseException)):
         cls = type(kind, (Exception,), {})
     return cls(spec.get("message", ""))
@@ -314,7 +334,12 @@ def build_seams():
     st["logger.error"] = rec("logger.error", _logger_args)
     st["logger.info"] = rec("logger.info", _logger_args)
     st["_abort_connect"] = arec("_abort_connect", lambda api: {"api": proj(api)})
-    st["sync"] = arec("sync", lambda timeout, full_state: {"timeout": timeout, "full_state": full_state})
+    st["catch_up.initial_sync"] = arec("catch_up.initial_sync",
+        lambda client, store_dir, user_id, startup_ts, joined_rooms: {
+            "client": proj(client), "store_dir": proj(store_dir), "user_id": user_id,
+            "startup_ts": startup_ts, "joined_rooms": proj(joined_rooms)})
+    st["catch_up.report_initial_sync"] = rec("catch_up.report_initial_sync",
+        lambda encrypted: {"encrypted": encrypted})
     st["_absorb_sync"] = arec("_absorb_sync",
         lambda client, sync_data, initial: {"client": proj(client), "sync_data": proj(sync_data), "initial": initial})
     st["matrix_redaction_proxy"] = rec("matrix_redaction_proxy",
@@ -487,10 +512,19 @@ def install_module_seams(stubs, inp):
     stubmod("aiosqlite", {}, blocked="aiosqlite" in blocked)
 
 
+def make_catch_up(stubs):
+    """`self._catch_up` -- the MatrixCatchUp the connect drives (adapter.py:1139-1144)."""
+    return type("MatrixCatchUp", (), {
+        "initial_sync": staticmethod(stubs["catch_up.initial_sync"]),
+        "report_initial_sync": staticmethod(stubs["catch_up.report_initial_sync"]),
+    })()
+
+
 def make_self(state, stubs):
     attrs = {n: staticmethod(stubs[n]) for n in SELF_SEAMS}
     D = type("MatrixAdapter", (), attrs)
     inst = D()
+    inst._catch_up = make_catch_up(stubs)
     for k, v in (state or {}).items():
         if k == "_parked_voices":
             setattr(inst, k, make_parked(v, stubs))
@@ -521,7 +555,7 @@ def make_parked(spec, stubs):
 def make_client(spec, stubs):
     inner = spec.get("__attr__", spec) if isinstance(spec, dict) else {}
     D = type("MatrixClient", (SimpleNamespace,), {
-        "sync": staticmethod(stubs["sync"]), "handle_sync": staticmethod(stubs["handle_sync"]),
+        "handle_sync": staticmethod(stubs["handle_sync"]),
         "sync_store": SimpleNamespace(put_next_batch=stubs["put_next_batch"])})
     c = D()
     for k, v in inner.items():

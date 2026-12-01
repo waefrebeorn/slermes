@@ -39,47 +39,89 @@ int _mb(const json_t *kib, long long *out)
     return 1;
 }
 
-/* PoP: parse_iso @ gateway/memory_status.py:_parse_iso */
+/* PoP: parse_iso @ gateway/memory_status.py:_parse_iso
+ *
+ * The reference is `datetime.fromisoformat(value)` with a naive result pinned to UTC, and None on ValueError. That
+ * means the port must REJECT what fromisoformat rejects -- a month of 13, a day past the end of its month, an hour of
+ * 24, trailing garbage -- instead of letting timegm normalise it (measured: '2026-13-02T03:04:05Z' came back as
+ * 2027-01-02 here and as None there), and it must SUBTRACT the offset with its sign (measured: '-05:00' ignored the
+ * sign because the scanner skipped the '-' it was looking for).
+ */
+static int ms_days_in_month(int y, int mo)
+{
+    static const int d[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (mo < 1 || mo > 12) return 0;
+    int leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    return (mo == 2 && leap) ? 29 : d[mo - 1];
+}
+
 int parse_iso(const char *value, long long *epoch_s, int *usec)
 {
     if (!value || !*value)
         return 0;
-    int y = 0, mo = 0, d = 0, hh = 0, mm = 0;
-    double sec = 0.0;
-    int n = sscanf(value, "%d-%d-%dT%d:%d:%lf", &y, &mo, &d, &hh, &mm, &sec);
-    int has_time = 0;
-    if (n >= 3) {
-        has_time = (n >= 6);
-        if (!has_time) { sec = 0.0; }
-    } else {
-        return 0;
-    }
     const char *p = value;
-    /* advance past the time portion to the timezone suffix */
-    while (*p && *p != 'Z' && *p != '+' && *p != '-'
-           && !(*p >= '0' && *p <= '9') && *p != '.')
+    /* date: YYYY-MM-DD */
+    int y = 0, mo = 0, d = 0, used = 0;
+    if (sscanf(p, "%d-%d-%d%n", &y, &mo, &d, &used) != 3)
+        return 0;
+    if (y < 1 || y > 9999 || ms_days_in_month(y, mo) == 0 || d < 1 || d > ms_days_in_month(y, mo))
+        return 0;
+    p += used;
+    int hh = 0, mm = 0, ss = 0;
+    long long us = 0;
+    if (*p == 'T' || *p == 't' || *p == ' ') {
         p++;
-    /* skip the date/time digits themselves */
-    while (*p && ((*p >= '0' && *p <= '9') || *p == '-' || *p == 'T'
-                  || *p == ':' || *p == '.'))
-        p++;
+        if (sscanf(p, "%d:%d%n", &hh, &mm, &used) != 2)
+            return 0;
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59)
+            return 0;
+        p += used;
+        if (*p == ':') {
+            p++;
+            if (sscanf(p, "%d%n", &ss, &used) != 1)
+                return 0;
+            if (ss < 0 || ss > 59)
+                return 0;
+            p += used;
+            if (*p == '.' || *p == ',') {
+                p++;
+                const char *fs = p;
+                while (*p >= '0' && *p <= '9') p++;
+                if (p == fs)
+                    return 0;
+                int digits = (int)(p - fs);
+                long long frac = 0;
+                for (const char *q = fs; q < p && (q - fs) < 6; q++)
+                    frac = frac * 10 + (*q - '0');
+                for (int k = digits < 6 ? digits : 6; k < 6; k++)
+                    frac *= 10;
+                us = frac;
+            }
+        }
+    }
     long tz_offset_s = 0;
     if (*p == 'Z' || *p == 'z') {
-        tz_offset_s = 0;
+        p++;
     } else if (*p == '+' || *p == '-') {
         int sign = (*p == '-') ? -1 : 1;
         p++;
         int th = 0, tm = 0;
-        int got = sscanf(p, "%2d:%2d", &th, &tm);
-        if (got < 1)
-            return 0;
-        if (got == 1)
+        if (sscanf(p, "%2d:%2d%n", &th, &tm, &used) == 2) {
+            p += used;
+        } else if (sscanf(p, "%2d%2d%n", &th, &tm, &used) == 2) {
+            p += used;
+        } else if (sscanf(p, "%2d%n", &th, &used) == 1) {
+            p += used;
             tm = 0;
-        tz_offset_s = sign * ((long)th * 3600 + (long)tm * 60);
+        } else {
+            return 0;
+        }
+        if (th < 0 || th > 23 || tm < 0 || tm > 59)
+            return 0;
+        tz_offset_s = (long)sign * ((long)th * 3600L + (long)tm * 60L);
     }
-    /* else: naive — Python replaces tzinfo with UTC */
-    double whole = floor(sec);
-    int us = (int)llround((sec - whole) * 1e6);
+    if (*p != '\0')  /* fromisoformat rejects trailing characters */
+        return 0;
     struct tm tmv;
     memset(&tmv, 0, sizeof(tmv));
     tmv.tm_year = y - 1900;
@@ -87,14 +129,14 @@ int parse_iso(const char *value, long long *epoch_s, int *usec)
     tmv.tm_mday = d;
     tmv.tm_hour = hh;
     tmv.tm_min = mm;
-    tmv.tm_sec = (int)whole;
+    tmv.tm_sec = ss;
     time_t e = timegm(&tmv);
     if (e == (time_t)-1)
         return 0;
     if (epoch_s)
-        *epoch_s = (long long)e - tz_offset_s;
+        *epoch_s = (long long)e - (long long)tz_offset_s;
     if (usec)
-        *usec = us;
+        *usec = (int)us;
     return 1;
 }
 

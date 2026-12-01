@@ -779,12 +779,28 @@ static json_t *ma7_on_room_message(ma7_ctx_t *ctx, const json_t *args) {
     if (ma7_is_raise(ts)) return ts;
     double event_ts = ma7_num(ts);
     double startup = json_get_num(self, "_startup_ts", 0);
-    if (event_ts != 0.0 && event_ts < startup - 5.0) {
+    /* catch_up = self._catch_up.take_exemption(event_id) -- a message the catch-up pass already accounted for is
+     * delivered even though its timestamp predates the grace window (adapter.py:1882). */
+    json_t *exa = json_object(); ma7_set_str(exa, "event_id", eid);
+    json_t *ex = ma7_call(ctx, "catch_up.take_exemption", exa);
+    if (ma7_is_raise(ex)) { json_free(ts); return ex; }
+    bool exempt = ma7_truthy(ex);
+    json_free(ex);
+    if (event_ts != 0.0 && event_ts < startup - 5.0 && !exempt) {
+        json_t *ca = json_object(); json_set(ca, "seconds", json_number(startup - event_ts));
+        json_t *cr = ma7_call(ctx, "catch_up.count_skip", ca);
+        if (ma7_is_raise(cr)) { json_free(ts); return cr; }
+        json_free(cr);
         json_t *na = json_object(); json_set(na, "event_ts", json_number(event_ts));
         json_t *nr = ma7_call(ctx, "_note_late_grace_drop", na);
         if (ma7_is_raise(nr)) { json_free(ts); return nr; }
         json_free(nr); json_free(ts);
         return json_null();
+    }
+    if (!exempt) {  /* first live message closes the E2EE backlog window (adapter.py:1887-1888) */
+        json_t *fr = ma7_call(ctx, "catch_up.flush_backlog", json_object());
+        if (ma7_is_raise(fr)) { json_free(ts); return fr; }
+        json_free(fr);
     }
     const json_t *content = ma7_attr_node(ev, "content");
     if (ma7_is_null(content) || !content) { json_free(ts); return json_null(); }

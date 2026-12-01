@@ -61,6 +61,15 @@ add("_get_matrix_recovery_key_output_target", {},
 add("_get_matrix_recovery_key_output_target", {},
     {"_recovery_key_output_path": "/k", "path.exists": False,
      "path.parent.mkdir": rs("SystemExit", "bye")})
+# The recovery-key path asks whether the parent is a profile home it may create itself (adapter.py:530):
+# `mkdir_under_hermes_home(parent) if named_profile_home(parent) else parent.mkdir(parents=True)`.
+add("_get_matrix_recovery_key_output_target", {},
+    {"_recovery_key_output_path": "/k", "path.exists": False,
+     "named_profile_home": True, "path.parent.mkdir": None, "mkdir_under_hermes_home": None})
+add("_get_matrix_recovery_key_output_target", {},
+    {"_recovery_key_output_path": "/k", "path.exists": False,
+     "named_profile_home": True, "path.parent.mkdir": None,
+     "mkdir_under_hermes_home": rs("PermissionError", "read-only home")})
 add("_get_matrix_recovery_key_output_target", {}, fc=True)
 
 # ── _room_needs_encrypted_upload ──
@@ -262,6 +271,11 @@ add("_on_room_message", {"event": EV},
 add("_on_room_message", {"event": EV},
     {"logger.debug": None, "_is_self_sender": False, "_is_system_or_bridge_sender": False,
      "_is_allowed_matrix_room_event": True, "_is_duplicate_event": False,
+     "_matrix_event_timestamp_seconds": 10, "catch_up.take_exemption": True,
+     "_handle_text_message": None}, state=ON_STATE)
+add("_on_room_message", {"event": EV},
+    {"logger.debug": None, "_is_self_sender": False, "_is_system_or_bridge_sender": False,
+     "_is_allowed_matrix_room_event": True, "_is_duplicate_event": False,
      "_matrix_event_timestamp_seconds": 10, "_note_late_grace_drop": None}, state=ON_STATE)
 add("_on_room_message", {"event": ad({"room_id": "!r:s", "sender": "@u:s", "event_id": "$e"})},
     {"logger.debug": None, "_is_self_sender": False, "_is_system_or_bridge_sender": False,
@@ -338,6 +352,25 @@ add("_resolve_message_context",
 add("_resolve_message_context",
     {"room_id": "!r:s", "sender": "@u:s", "event_id": "$e", "body": "hi",
      "source_content": {"msgtype": "m.text"}, "relates_to": {}}, fc=True, state=dict(MC_STATE))
+
+
+# The message path consults the catch-up machine (adapter.py:1882-1888): every case gets an exemption answer, and
+# the seconds/flush seams it reaches depending on the branch. An unused script entry costs nothing; a missing one
+# aborts the case with "no script for ...".
+for _c in CASES:
+    if _c.get("func") == "_get_matrix_recovery_key_output_target":
+        _io = _c.setdefault("in", {}).setdefault("io", {})
+        _io.setdefault("named_profile_home", False)
+        _io.setdefault("mkdir_under_hermes_home", None)
+        continue
+    if _c.get("func") != "_on_room_message":
+        continue
+    _io = _c.setdefault("in", {}).setdefault("io", {})
+    _io.setdefault("catch_up.take_exemption", False)
+    if "_note_late_grace_drop" in _io:
+        _io.setdefault("catch_up.count_skip", None)
+    else:
+        _io.setdefault("catch_up.flush_backlog", None)
 
 
 def main():

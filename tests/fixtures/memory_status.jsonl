@@ -1,0 +1,44 @@
+{"func":"classify","case":"null avail","in":{"a":null,"t":null}}
+{"func":"classify","case":"missing avail (absent)","in":{"t":1048576}}
+{"func":"classify","case":"string avail","in":{"a":"123","t":1048576}}
+{"func":"classify","case":"bool avail","in":{"a":true,"t":1048576}}
+{"func":"classify","case":"negative avail","in":{"a":-1,"t":1048576}}
+{"func":"classify","case":"avail 0","in":{"a":0,"t":1048576}}
+{"func":"classify","case":"just under 64 MiB","in":{"a":65535,"t":1048576}}
+{"func":"classify","case":"exactly 64 MiB","in":{"a":65536,"t":1048576}}
+{"func":"classify","case":"64 MiB of a huge box (frac under 5%)","in":{"a":65536,"t":4194304}}
+{"func":"classify","case":"just under 128 MiB","in":{"a":131071,"t":16777216}}
+{"func":"classify","case":"exactly 128 MiB","in":{"a":131072,"t":16777216}}
+{"func":"classify","case":"128 MiB of a huge box (frac under 15%)","in":{"a":131072,"t":1677721}}
+{"func":"classify","case":"healthy","in":{"a":1048576,"t":16777216}}
+{"func":"classify","case":"fraction just under 5%","in":{"a":52428,"t":1048576}}
+{"func":"classify","case":"fraction exactly 5%","in":{"a":52429,"t":1048576}}
+{"func":"classify","case":"fraction just under 15%","in":{"a":157286,"t":1048576}}
+{"func":"classify","case":"fraction exactly 15%","in":{"a":157287,"t":1048576}}
+{"func":"classify","case":"total zero (no fraction)","in":{"a":100000,"t":0}}
+{"func":"classify","case":"total negative (no fraction)","in":{"a":100000,"t":-1}}
+{"func":"classify","case":"total bool (no fraction)","in":{"a":100000,"t":true}}
+{"func":"classify","case":"total string (no fraction)","in":{"a":100000,"t":"1048576"}}
+{"func":"mb","case":"null","in":null}
+{"func":"mb","case":"string","in":"2048"}
+{"func":"mb","case":"bool true","in":true}
+{"func":"mb","case":"bool false","in":false}
+{"func":"mb","case":"negative","in":-2048}
+{"func":"mb","case":"zero","in":0}
+{"func":"mb","case":"exact kib","in":2048}
+{"func":"mb","case":"one kib","in":1}
+{"func":"mb","case":"fractional kib","in":1536}
+{"func":"mb","case":"large","in":34359738368}
+{"func":"mb","case":"array","in":[2048]}
+{"func":"mb","case":"object","in":{"rss_kib":2048}}
+{"func":"parse","case":"Zulu","in":"2026-01-02T03:04:05Z"}
+{"func":"parse","case":"naive","in":"2026-01-02T03:04:05"}
+{"func":"parse","case":"offset +0000","in":"2026-01-02T03:04:05+00:00"}
+{"func":"parse","case":"offset -0500","in":"2026-01-02T03:04:05-05:00"}
+{"func":"parse","case":"fractional","in":"2026-01-02T03:04:05.250Z"}
+{"func":"parse","case":"date only","in":"2026-01-02"}
+{"func":"parse","case":"empty","in":""}
+{"func":"parse","case":"garbage","in":"not-a-timestamp"}
+{"func":"parse","case":"null","in":null}
+{"func":"parse","case":"number","in":1700000000}
+{"func":"parse","case":"month 13","in":"2026-13-02T03:04:05Z"}

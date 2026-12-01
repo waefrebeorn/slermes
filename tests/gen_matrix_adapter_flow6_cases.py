@@ -71,15 +71,28 @@ add("_e2ee_setup_failed", {"what": "open", "exc": "boom", "api": ad({})}, fc=Tru
 
 # ── _connect_initial_sync (seams: sync, _absorb_sync, matrix_redaction_proxy,
 #    describe_proxy_error, logger.warning) ──
-CIS = {"_joined_rooms": ["!a:s"], "_proxy_url": "p", "_homeserver": "h"}
+# _connect_initial_sync reads self._store_dir/_user_id/_startup_ts directly when it hands them to the catch-up
+# machine (adapter.py:1139-1141), so they are part of the object the case builds.
+CIS = {"_joined_rooms": ["!a:s"], "_proxy_url": "p", "_homeserver": "h",
+       "_store_dir": "/store", "_user_id": "@u:s", "_startup_ts": 1700, "_encryption": False}
+# The sync belongs to the catch-up machine now (adapter.py:1139-1144), so the scripted seam is
+# catch_up.initial_sync(...) and the absorb path reports back through catch_up.report_initial_sync(bool(_encryption)).
 add("_connect_initial_sync", {"client": ad({})},
-    {"sync": {"rooms": {"join": {}}}, "_absorb_sync": None}, state=CIS)
-add("_connect_initial_sync", {"client": ad({})}, {"sync": None}, state=CIS)
-add("_connect_initial_sync", {"client": ad({})}, {"sync": ["x"]}, state=CIS)
+    {"catch_up.initial_sync": {"rooms": {"join": {}}}, "_absorb_sync": None,
+     "catch_up.report_initial_sync": None}, state=CIS)
 add("_connect_initial_sync", {"client": ad({})},
-    {"sync": rs("ValueError", "bad"), "matrix_redaction_proxy": "redacted",
+    {"catch_up.initial_sync": {"rooms": {"join": {}}}, "_absorb_sync": None,
+     "catch_up.report_initial_sync": None},
+    state={**CIS, "_encryption": True})
+add("_connect_initial_sync", {"client": ad({})}, {"catch_up.initial_sync": None}, state=CIS)
+add("_connect_initial_sync", {"client": ad({})}, {"catch_up.initial_sync": ["x"]}, state=CIS)
+add("_connect_initial_sync", {"client": ad({})},
+    {"catch_up.initial_sync": rs("ValueError", "bad"), "matrix_redaction_proxy": "redacted",
      "describe_proxy_error": "described"}, state=CIS)
-add("_connect_initial_sync", {"client": ad({})}, {"sync": rs("SystemExit", "bye")}, state=CIS)
+# except CatchUpRateLimited: raise -- the connect must FAIL so the reconnect keeps the throttled cursor.
+add("_connect_initial_sync", {"client": ad({})},
+    {"catch_up.initial_sync": rs("CatchUpRateLimited", "still rate-limited")}, state=CIS)
+add("_connect_initial_sync", {"client": ad({})}, {"catch_up.initial_sync": rs("SystemExit", "bye")}, state=CIS)
 add("_connect_initial_sync", {"client": ad({})}, fc=True, state=CIS)
 
 # ── _extract_reply_context ──
