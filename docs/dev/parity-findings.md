@@ -1345,3 +1345,33 @@ first-time branch now builds its menu from `setup_quick.first_run_power_rows(con
 still prompts the older **"How would you like to set up Hermes?"** with the pre-`power` label list. That is a restructured
 first-run flow, not a string fix: it needs the power-rows table, the `_FIRST_TIME_MODES` tail, the index split
 (`pick < len(power)` selects a power row, otherwise a mode), and fixture cases for both halves. Left red on purpose.
+
+
+## F53 — handoff: the spawn registry moved, and an empty dict read as "not a subagent" (CLOSED, 13 -> 0 of 17)
+
+`w20_processreg_37cba9`'s oracle stubbed `tools.delegate_tool_registry`, but `handoff_process` imports
+`from agent.subagents.registry import _active_subagents, _active_subagents_lock`
+(`tools/process_registry_handoff.py:16`). The real (empty) quarry registry answered instead, `record` was None on every
+case, and the reference returned **"handoff is only available to a running subagent with a live parent; you are not one."**
+while the port -- reading the scripted world -- handed the process off. The stub now registers the same objects under both
+names (alias, never a copy: the recorded seam names and the shared dict have to stay identical).
+
+The lesson is the same one that keeps recurring: a stub is keyed by the module path that existed when it was written, and
+a moved module keeps grading `DIFF` because the real module answers with believable defaults.
+
+## F5 (CLOSED) — account_usage_nous: the failure classification the port never had
+
+`account_usage_nous_flow2` 14 -> 0 of 144. Two gaps, both in `build_credits_view`:
+
+- The `except Exception` path returned the clean `not_logged_in` view. The reference returns
+  `CreditsView(logged_in=False, failure=classify_billing_lookup_failure(exc))` (`agent/account_usage_nous.py:415-417`) --
+  an outage is not a logout, which is the entire reason the field exists. Ported the classifier by TYPE and status only
+  (`hermes_cli/nous_billing.py:105`: AuthError -> its `retryable` flag; BillingAuthError -> recurse into an AuthError
+  cause else rejected; HTTPError 401/403 -> rejected; BillingError/HTTPError -> retryable; terminal answer retryable),
+  walking `__cause__` rather than reading any message text.
+- The `account.source == "error"` branch was missing entirely (`agent/account_usage_nous.py:422-424`): a failed lookup
+  keeps `logged_in` but carries no balance, so the port answered with a clean logout and a `$0`-shaped view.
+
+Then the residue was the `CreditsView` dataclass itself: `__init__` and `__repr__` both dropped the `failure` field. A
+projection that omits a field the dataclass declares is a missing key on EVERY case -- 13 of them here -- and the file
+already carried a "not ported yet -- see F5" comment where the field was set to null unconditionally.

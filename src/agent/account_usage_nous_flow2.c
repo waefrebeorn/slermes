@@ -670,6 +670,45 @@ static double aun2_clamp_pct(double p)
     return p;
 }
 
+/* classify_billing_lookup_failure (hermes_cli/nous_billing.py:105): classify by TYPE and status, walking the __cause__
+ * chain, never by message text. Order matters -- AuthError first (its retryable flag decides), then BillingAuthError
+ * (recurse into an AuthError cause, else rejected), then HTTPError 401/403 (rejected), then BillingError/HTTPError
+ * (retryable), and RETRYABLE as the terminal answer. */
+static json_t *aun2_classify_lookup_failure(const json_t *exc)
+{
+    const json_t *link = exc;
+    while (link && link->type == JSON_OBJECT) {
+        const json_t *ty = json_obj_get(link, "__raise__");
+        if (!ty || ty->type != JSON_STRING) ty = json_obj_get(link, "type");
+        const char *t = (ty && ty->type == JSON_STRING) ? ty->str_val : NULL;
+        if (t && strcmp(t, "AuthError") == 0) {
+            const json_t *rt = json_obj_get(link, "retryable");
+            return json_string((rt && rt->type == JSON_BOOL && rt->bool_val) ? "retryable" : "auth_rejected");
+        }
+        if (t && strcmp(t, "BillingAuthError") == 0) {
+            const json_t *cause = json_obj_get(link, "__cause__");
+            if (!cause) cause = json_obj_get(link, "cause");
+            if (cause && cause->type == JSON_OBJECT) {
+                const json_t *ct = json_obj_get(cause, "__raise__");
+                if (!ct || ct->type != JSON_STRING) ct = json_obj_get(cause, "type");
+                if (ct && ct->type == JSON_STRING && strcmp(ct->str_val, "AuthError") == 0) { link = cause; continue; }
+            }
+            return json_string("auth_rejected");
+        }
+        if (t && (strcmp(t, "HTTPError") == 0 || strcmp(t, "urllib.error.HTTPError") == 0)) {
+            const json_t *code = json_obj_get(link, "code");
+            long c = (code && code->type == JSON_NUMBER) ? (long)code->num_val : 0;
+            if (c == 401 || c == 403) return json_string("auth_rejected");
+            return json_string("retryable");
+        }
+        if (t && strcmp(t, "BillingError") == 0) return json_string("retryable");
+        const json_t *cause = json_obj_get(link, "__cause__");
+        if (!cause) cause = json_obj_get(link, "cause");
+        link = (cause && cause->type == JSON_OBJECT) ? cause : NULL;
+    }
+    return json_string("retryable");
+}
+
 /* ---- CreditsView carrier (full field set) ---- */
 static json_t *aun2_cv_carrier(int logged_in, json_t *balance_lines,
                                const json_t *identity_line, const json_t *topup_url,
@@ -1067,14 +1106,29 @@ static json_t *aun2_build_credits_view_core(aun2_io_t *io, int markdown, double 
     json_t *account = aun2_seam_fetch_portal(io, timeout);
     if (aun2_is_raise(account)) {
         if (!aun2_is_exception(aun2_kind(account))) { json_free(not_logged_in); return account; }
+        json_t *exc_spec = json_copy(account);
         json_free(account);
         json_t *lg = aun2_log_exc(io, AUN2_LOG_TOPUP);
         if (aun2_is_raise(lg)) { json_free(not_logged_in); return lg; }
         json_free(lg);
-        return not_logged_in;
+        /* except Exception -> CreditsView(logged_in=False, failure=classify_billing_lookup_failure(exc)): a failed lookup
+           is NOT the same as a clean logout, which is why the field exists. Returning not_logged_in here lost the
+           distinction and every outage case came back with failure=None. */
+        json_free(not_logged_in);
+        return aun2_cv_carrier(0, NULL, NULL, NULL, 0, aun2_classify_lookup_failure(exc_spec));
     }
     if (!aun2_present(account) || !aun2_truth(aun2_getattr(account, "logged_in", NULL))) {
         json_free(account); return not_logged_in;
+    }
+    /* A failed lookup keeps logged_in (the token is held) but carries no balance: not a $0 view. The reference returns
+       CreditsView(logged_in=False, failure=account.failure) for source == "error" -- a branch the port lacked entirely,
+       so that shape came back as a clean logout. */
+    const json_t *src = aun2_getattr(account, "source", NULL);
+    if (src && src->type == JSON_STRING && strcmp(src->str_val, "error") == 0) {
+        const json_t *af = aun2_getattr(account, "failure", NULL);
+        json_t *fail = (af && af->type != JSON_NULL) ? json_copy(af) : json_string("retryable");
+        json_free(account); json_free(not_logged_in);
+        return aun2_cv_carrier(0, NULL, NULL, NULL, 0, fail);
     }
     /* build_nous_credits_snapshot REAL (cta defaults True); raises propagate. */
     json_t *snapshot = aun2_build_snapshot_core(io, account, 1);
@@ -1203,6 +1257,11 @@ json_t *aun2_cv_init(aun2_io_t *io, const json_t *in, json_t *st)
     json_set(o, "topup_url", tu ? json_copy(tu) : json_null());
     const json_t *dp = aun2_get(kw, "depleted");
     json_set(o, "depleted", dp ? json_copy(dp) : json_bool(false));
+    /* failure: added upstream with the classification work -- the dataclass ALWAYS carries it (None on a clean lookup),
+       and a projection that omits a field the dataclass declares reads as a missing key on every case. Stored verbatim
+       when present, so a BillingLookupFailure passes through unchanged. */
+    const json_t *fl = aun2_get(kw, "failure");
+    json_set(o, "failure", fl ? json_copy(fl) : json_null());
     return o;
 }
 
@@ -1221,10 +1280,13 @@ json_t *aun2_cv_repr(aun2_io_t *io, const json_t *in, json_t *st)
     char *ril = aun2_cv_field_repr(il, 0);
     char *rtu = aun2_cv_field_repr(tu, 0);
     char *rdp = aun2_cv_field_repr(dp, 0);
-    char *s = aun2_xfmt("CreditsView(logged_in=%s, balance_lines=%s, identity_line=%s, topup_url=%s, depleted=%s)",
+    const json_t *fl = aun2_get(self, "failure");
+    char *rfl = aun2_cv_field_repr(fl, 0);
+    char *s = aun2_xfmt("CreditsView(logged_in=%s, balance_lines=%s, identity_line=%s, topup_url=%s, depleted=%s, "
+                        "failure=%s)",
                         rli ? rli : "None", rbl ? rbl : "()", ril ? ril : "None",
-                        rtu ? rtu : "None", rdp ? rdp : "False");
-    free(rli); free(rbl); free(ril); free(rtu); free(rdp);
+                        rtu ? rtu : "None", rdp ? rdp : "False", rfl ? rfl : "None");
+    free(rli); free(rbl); free(ril); free(rtu); free(rdp); free(rfl);
     json_t *r = json_string(s ? s : "");
     free(s);
     return r;

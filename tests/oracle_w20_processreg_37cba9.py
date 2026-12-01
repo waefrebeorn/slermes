@@ -45,8 +45,17 @@ REGISTRY = _Registry({})
 SUBAGENTS = {}
 _mk("tools")
 _mk("tools.process_registry", process_registry=REGISTRY)
-_mk("tools.delegate_tool_registry", _active_subagents=SUBAGENTS,
-    _active_subagents_lock=__import__("threading").Lock())
+# The spawn registry MOVED: tools/delegate_tool_registry.py -> agent/subagents/registry.py, and handoff_process imports
+# `from agent.subagents.registry import _active_subagents, _active_subagents_lock`
+# (tools/process_registry_handoff.py:16). Only the old path was stubbed, so the real quarry module answered with an EMPTY
+# registry, `record` was None on every case, and the reference returned its "you are not one" error while the port --
+# which reads the scripted world -- handed the process off. ALIAS the same objects, do not duplicate them: the recorded
+# seam names and the shared dict must stay identical.
+_LOCK = __import__("threading").Lock()
+_mk("tools.delegate_tool_registry", _active_subagents=SUBAGENTS, _active_subagents_lock=_LOCK)
+_mk("agent")
+_mk("agent.subagents", __path__=[])
+_mk("agent.subagents.registry", _active_subagents=SUBAGENTS, _active_subagents_lock=_LOCK)
 _mk("tools.terminal_tool", _resolve_container_task_id=lambda owner: owner)
 
 NAME = "w20_processreg_37cba9_live"
