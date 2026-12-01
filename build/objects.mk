@@ -1896,3 +1896,13 @@ CUPBOARD_UNBUILT_MODS = \
 # symbol and has no callers yet: a real port awaiting wiring, NOT a dead duplicate, so it goes into the
 # build rather than into superseded_port_files.txt (which would be a false excuse).
 CUPBOARD_PORT_AGENT += src/agent/error_surface_ports.o
+
+# ── Orphan ports wired 2026-12-01 ─────────────────────────────────────────────
+# Four modules were written, compile clean, and appeared in NO jar in any makefile (their stems occur zero times
+# across Makefile + build/*.mk), so the product linked without them and scripts/verify_objects.py failed the link
+# gate on "4 source(s) have no object" -- the same class as error_surface_ports above: a real port awaiting wiring,
+# not a dead duplicate. Verified before wiring: 16 exported symbols, 0 already present in slermes.exe.
+CUPBOARD_AGENT += src/agent/turn_tool_tally.o
+CUPBOARD_CRON += src/cron/scheduler_turn_verdict.o
+CUPBOARD_GATEWAY += src/gateway/run_turn_context_overflow.o
+CUPBOARD_HERMES_CLI += src/hermes_cli/model_retirement.o
