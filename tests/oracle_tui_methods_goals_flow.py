@@ -135,11 +135,14 @@ def extract():
     for node in tree.body:
         if isinstance(node, ast.Assign) and all(
                 isinstance(t, ast.Name) and t.id in (
-                    "_GATE_HANDLERS", "_EXACT_HANDLERS",
+                    # _SUBGOAL_HANDLERS is at goal_command.py:130 and _CONTROL_FIRST_WORDS (:143) is built from it:
+                    # extracting the second without the first raised NameError at exec time and killed the whole
+                    # oracle before a single case ran (area reported "<no output>").
+                    "_SUBGOAL_HANDLERS", "_GATE_HANDLERS", "_EXACT_HANDLERS",
                     "_BARE_CONTROL_VERBS", "_CONTROL_FIRST_WORDS")
                 for t in node.targets):
             exec_node(src, node, ns, SRC_GC)
-    required = PORTED_GC + ["GoalCommandResult", "_GATE_HANDLERS",
+    required = PORTED_GC + ["GoalCommandResult", "_SUBGOAL_HANDLERS", "_GATE_HANDLERS",
                             "_EXACT_HANDLERS", "_BARE_CONTROL_VERBS",
                             "_CONTROL_FIRST_WORDS"]
     missing = [k for k in required if k not in ns]

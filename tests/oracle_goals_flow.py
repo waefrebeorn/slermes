@@ -338,9 +338,14 @@ def install_stubs(ctx, inp):
     ns["save_goal"] = save_goal_stub
 
     # ── in-function import guards (one import token on first access) ──
-    _pkg("tools")
-    sys.modules["tools.async_delegation"] = make_import_mod(
-        "tools.async_delegation", "async_delegation_import",
+    # hermes_cli/goals.py:953 `from agent.subagents.background import _LIVE_STATES, _session_records` -- the old
+    # tools.async_delegation path is gone, so the import raised, the bare `except Exception: return 0` swallowed it,
+    # and count_active_delegations answered 0 with an EMPTY trace on all 8 cases (8 "port differences" that were one
+    # stale stub). The seam token keeps its name so the C harness and fixtures are unchanged.
+    _pkg("agent")
+    _pkg("agent.subagents")
+    sys.modules["agent.subagents.background"] = make_import_mod(
+        "agent.subagents.background", "async_delegation_import",
         {"_LIVE_STATES": inp.get("live_states", ["running"]),
          "_session_records": rec("_session_records")})
     _pkg("persistence")

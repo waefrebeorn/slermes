@@ -2356,3 +2356,18 @@ compiles, it looks thorough, and it guarantees the comparison runs against the w
 `tools.tts_text_normalize` -> `speech.synthesis.text_normalize`, `tools.audio_container` -> `speech.audio_container`,
 `hermes_cli._subprocess_compat.bounded_git_probe`, `hermes_cli.model_retirement.warn_retired_models_at_startup`,
 `hermes_cli.commands.is_gateway_known_command` -> `is_command_on_input`.
+
+
+## F103 — goals_flow 8 -> 0, and a dead oracle that had been reporting nothing at all
+
+`count_active_delegations` (hermes_cli/goals.py:948-956) imports `agent.subagents.background._LIVE_STATES` and
+`_session_records`; the oracle stubbed the old `tools.async_delegation` path. The import raised, the function's own
+`except Exception: return 0` swallowed it, and all 8 cases answered 0 with an **empty trace** -- which is exactly what
+a "the port invented these calls" bug looks like from the C side. Renaming the stub module closed all 8 with no port
+change.
+
+`tui_methods_goals_flow` was worse: its oracle died at import with `NameError: _SUBGOAL_HANDLERS` (goal_command.py:130
+is the table `_CONTROL_FIRST_WORDS` at :143 is built from; the Assign list extracted the second without the first).
+The area reported `ORACLE ... <no output>` and was still counted as an area. Fixed, it reads **198 cases, 0
+mismatches** -- i.e. it was green all along and nobody could see it. **An oracle that fails to load is not a red area,
+it is an unmeasured one, and the census cannot tell the difference.**
