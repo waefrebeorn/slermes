@@ -196,8 +196,18 @@ int main(int argc, char **argv) {
             mism = atol(q);
         }
         first_raise(verdict, detail, sizeof detail);
-        const char *cause = mism < 0 ? "SILENT" : (detail[0] ? "RAISE" : "DIFF");
-        if (!detail[0]) snprintf(detail, sizeof detail, "%s", mism >= 0 ? "answer differs" : "");
+        /* A stale index keeps badging a fixed area RED; grade used to call that "DIFF" ("answer differs")
+         * with 0 mismatches, which reads as a real answer change and sent reruns chasing nothing. 0
+         * mismatches is a match: name the cause for what it is. */
+        const char *cause = mism < 0 ? "SILENT"
+                          : (detail[0] ? "RAISE" : (mism == 0 ? "OK" : "DIFF"));
+        if (!detail[0]) {
+            if (mism < 0) detail[0] = '\0';
+            else if (mism == 0)
+                snprintf(detail, sizeof detail,
+                         "answer matches (index is stale: areas --scan --write-index .testbin/areas.tsv)");
+            else snprintf(detail, sizeof detail, "answer differs");
+        }
         if (mism < 0) {
             /* First non-empty stderr line carries the real reason. */
             FILE *e = fopen(errfile, "rb");
