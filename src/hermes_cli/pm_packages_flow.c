@@ -1067,6 +1067,18 @@ static json_t *pp_bp_verify(pp_ctx_t *ctx, const json_t *self, const json_t *arg
     if (pp_is_raise(reason)) { json_free(binary); return reason; }
     if (pp_truthy(reason)) { json_free(binary); return reason; }
     json_free(reason);
+    /* `self._binary_reason(...) or self.native_abi_reason(target)` (pm/packages.py:102): a binary that verifies by
+       bytes is still UNUSABLE when the host glibc is below the package's floor. The port checked bytes and then ran the
+       smoke probe, so a native package built for a newer libc installed on an old host and failed at exec time instead
+       of being refused with a reason up front. */
+    {
+        json_t *aa = json_object();
+        pp_arg_str(aa, "target", target);
+        json_t *abi = pp_call(ctx, "native_abi_reason", aa);
+        if (pp_is_raise(abi)) { json_free(binary); return abi; }
+        if (pp_truthy(abi)) { json_free(binary); return abi; }
+        json_free(abi);
+    }
     json_t *pv = pp_self_attr(self, "probe_version", &err);
     if (err) { json_free(binary); return err; }
     if (!pp_truthy(pv)) { json_free(binary); return json_string(""); }

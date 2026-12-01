@@ -1483,3 +1483,24 @@ The oracle-side half: `_drop_routes_locked` and `_route_keys_for_sessions_locked
 mixin, not seams -- the reference calls them on `self` and they record nothing, so the double must implement them
 faithfully (pop from both dicts) instead of raising `AttributeError`. Adding them turned 14 `RAISE` cases into
 `changed=0`: every recorded expectation was already correct; only the harness could not run the reference.
+
+
+## F58 — bytes that verify are not a runnable binary: the host-glibc gate (CLOSED, 13 -> 0 of 328)
+
+`BinaryPackage.verify` (pm/packages.py:102) is
+
+```
+reason = self._binary_reason(binary, entry, target) or self.native_abi_reason(target)
+```
+
+The port checked bytes and went straight to the smoke probe. `native_abi_reason` (pm/package.py:106) is the *execution
+eligibility* half: it compares the package's `minimum_glibc[target]` floor against `os.confstr("CS_GNU_LIBC_VERSION")` on
+the native target only, and answers "cannot determine host glibc version: ..." when the libc is not glibc or the version
+does not parse. `grep -rn glibc src/pm` was empty -- the port had no such concept anywhere, so a native package built for
+a newer libc installed on an old host and only failed at exec time (or hung on the probe) instead of being refused with a
+reason the installer can act on. The same gate is used by `pm install --check`, `pm doctor` and the update driver
+(pm/install.py:144/225/492/648, pm/client.py:35, pm/cli.py:473), so it was missing from six call sites, not one.
+
+The method reads HOST facts, so the fixture must script it (`native_abi_reason: null` means "host is new enough"), and the
+new case `host_glibc_below_floor` asserts the reason is returned BEFORE the probe -- an implementation that skips the gate
+runs the probe and answers "" or an exec error.

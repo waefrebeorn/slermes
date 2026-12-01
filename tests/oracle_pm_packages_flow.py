@@ -407,6 +407,9 @@ def make_self(cls, spec, ctx):
     if cls in ("BinaryPackage", "Dmgbuild"):
         slf._binary_reason = rec(ctx, "_binary_reason", lambda binary, entry, target: drop_none(
             {"binary": posix(binary), "entry": posix(entry), "target": target}))
+        # `self._binary_reason(...) or self.native_abi_reason(target)` (pm/packages.py:102). The method reads
+        # `minimum_glibc` AND os.confstr("CS_GNU_LIBC_VERSION") -- host facts, so it must be scripted per case.
+        slf.native_abi_reason = rec(ctx, "native_abi_reason", lambda target: {"target": target})
     if cls == "Nodejs":
         slf.verify = rec(ctx, "self_verify",
                          lambda entry, target: drop_none({"entry": posix(entry), "target": target}))
@@ -486,7 +489,7 @@ def drive(func, inp):
 
 # -- three-way seam-name cross-check (C port <-> oracle stubs <-> fixture io) --
 SEAM_NAMES = [
-    "flatten_single_dir", "_binary_reason", "current_target", "native", "subprocess_run",
+    "flatten_single_dir", "_binary_reason", "native_abi_reason", "current_target", "native", "subprocess_run",
     "_probe_reason", "os_environ", "env_for", "super_verify", "deb_verify", "bp_verify",
     "self_verify", "missing_reason", "github_release_tags", "node_latest_versions",
     "npm_dist_tags", "pbs_versions", "btbn_index", "btbn_versions", "martin_riedl_index",
