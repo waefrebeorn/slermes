@@ -62,7 +62,10 @@ class Process:
 psutil.Process = Process
 sys.modules["psutil"] = psutil
 
-SRC = Q + "/tools/mcp_tool_lifecycle.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_lifecycle.py")
 spec = importlib.util.spec_from_file_location("lifecyc_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["lifecyc_live"] = live

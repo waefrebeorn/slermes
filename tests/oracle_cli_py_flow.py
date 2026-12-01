@@ -59,6 +59,11 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 _REPO = Path(__file__).resolve().parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
+# stub-hunt: hermes_cli.commands must resolve to the QUARRY, not an installed hermes -- the installed copy
+# predates registered_command_key/resolve_command, so the reference raised ImportError for symbols the
+# quarry has and every affected case was graded as a port defect.
+if str(QUARRY) not in sys.path:
+    sys.path.insert(0, str(QUARRY))
 if not QUARRY.is_dir():
     print("ORACLE cli_py_flow: quarry not found at %s" % QUARRY, file=sys.stderr)
     sys.exit(2)

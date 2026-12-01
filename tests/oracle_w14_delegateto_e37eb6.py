@@ -13,7 +13,10 @@ except (ValueError, OSError):
 QUARRY = "C:/Users/eman5/hermes-agent"
 G = "w14_delegateto_e37eb6"
 sys.path.insert(0, QUARRY)
-SRC = QUARRY + "/tools/delegate_tool_tuning.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/delegate_tool_tuning.py")
 _spec = importlib.util.spec_from_file_location("delegate_tool_tuning_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["delegate_tool_tuning_live"] = live

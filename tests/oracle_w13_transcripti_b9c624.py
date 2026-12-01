@@ -69,7 +69,10 @@ _mod("tools.transcription_common",
      _lazy_ensure_quietly=lambda extra: None,
      _process_error_detail=lambda exc: str(exc))
 
-SRC = Q + "/tools/transcription_audio.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/transcription_audio.py")
 spec = importlib.util.spec_from_file_location("tools.audio_w13_b9c624_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

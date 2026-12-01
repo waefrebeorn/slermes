@@ -46,7 +46,10 @@ _mod("tools.delegation_output_schema",
      extract_json_candidate=lambda s: "",
      validate_output=lambda summary, schema: (True, []))
 
-SRC = QUARRY + "/tools/delegation_redaction.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/delegation_redaction.py")
 _spec = importlib.util.spec_from_file_location("delegation_redaction_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["delegation_redaction_live"] = live

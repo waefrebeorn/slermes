@@ -21,7 +21,10 @@ _mod("mcp.shared.auth", OAuthMetadata=object, OAuthClientInformationFull=object)
 _mod("pydantic", AnyHttpUrl=str)
 
 NAME = "w9_mcpoauthde_c3e807_live"
-spec = importlib.util.spec_from_file_location(NAME, Q + "/tools/mcp_oauth_device.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+spec = importlib.util.spec_from_file_location(NAME, _quarry_src("/tools/mcp_oauth_device.py"))
 live = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = live
 spec.loader.exec_module(live)

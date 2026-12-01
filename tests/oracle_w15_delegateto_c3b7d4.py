@@ -27,7 +27,10 @@ for _n in ("parent_copy", "redact_child_result", "redact_child_text", "redact_ch
     setattr(_dr, _n, lambda *a, **k: None)
 sys.modules["tools.delegation_redaction"] = _dr
 
-SRC = QUARRY + "/tools/delegate_tool_results.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/delegate_tool_results.py")
 _spec = importlib.util.spec_from_file_location("delegate_tool_results_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["delegate_tool_results_live"] = live

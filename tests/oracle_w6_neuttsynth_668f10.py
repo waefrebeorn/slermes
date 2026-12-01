@@ -56,7 +56,10 @@ _fake.array = lambda x, dtype=None: _Arr([_f32(v) for v in x])
 _fake.clip = lambda a, lo, hi: _Arr([min(max(v, lo), hi) for v in a.vals])
 sys.modules["numpy"] = _fake
 
-SRC = QUARRY + "/tools/neutts_synth.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/neutts_synth.py")
 spec = importlib.util.spec_from_file_location("w6_neuttsynth_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

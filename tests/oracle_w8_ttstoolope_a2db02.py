@@ -59,7 +59,10 @@ def load(name, path):
     return m
 
 
-live = load("w8_ttstoolope_a2db02_live", QUARRY + "/tools/tts_tool_openai.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+live = load("w8_ttstoolope_a2db02_live", _quarry_src("/tools/tts_tool_openai.py"))
 
 
 class _Exc(Exception):

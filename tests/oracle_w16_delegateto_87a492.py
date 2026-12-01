@@ -18,9 +18,12 @@ sys.path.insert(0, QUARRY)
 _pkg = types.ModuleType("tools")
 _pkg.__path__ = [QUARRY + "/tools"]
 sys.modules["tools"] = _pkg
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
 
 _spec = importlib.util.spec_from_file_location(
-    "tools.delegate_tool_sessions", QUARRY + "/tools/delegate_tool_sessions.py")
+    "tools.delegate_tool_sessions", _quarry_src("/tools/delegate_tool_sessions.py"))
 live = importlib.util.module_from_spec(_spec)
 sys.modules["tools.delegate_tool_sessions"] = live
 _spec.loader.exec_module(live)

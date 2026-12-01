@@ -16,7 +16,10 @@ QUARRY = "C:/Users/eman5/hermes-agent"
 G = "w10_mcptoolno_477ad2"
 sys.path.insert(0, QUARRY)
 
-SRC = QUARRY + "/tools/mcp_tool_node_abi.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_node_abi.py")
 _spec = importlib.util.spec_from_file_location("mcp_tool_node_abi_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["mcp_tool_node_abi_live"] = live

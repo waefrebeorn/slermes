@@ -33,7 +33,10 @@ lifecycle._kill_orphaned_mcp_children = lambda *a, **k: None
 sys.modules["tools.mcp_tool_lifecycle"] = lifecycle
 tools_pkg.mcp_tool_lifecycle = lifecycle
 
-SRC = Q + "/tools/mcp_tool_loop.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_loop.py")
 spec = importlib.util.spec_from_file_location("w7_mcptoolloo_e73207_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w7_mcptoolloo_e73207_live"] = live

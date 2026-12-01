@@ -32,7 +32,10 @@ _mod("hermes_cli.plugins_state",
      _plugin_settings_entry=lambda cfg, pid: {},
      save_plugin_setting=lambda pid, segs, value: None)
 
-SRC = QUARRY + "/hermes_cli/plugins_settings.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/hermes_cli/plugins_settings.py")
 _spec = importlib.util.spec_from_file_location("plugins_settings_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["plugins_settings_live"] = live

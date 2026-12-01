@@ -32,7 +32,10 @@ _mod("tools.tts_tool_delivery",
      _section=lambda cfg, name: (cfg or {}).get(name) or {},
      _wav_sidecar_path=lambda p: p)
 
-SRC = Q + "/tools/tts_tool_local.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/tts_tool_local.py")
 spec = importlib.util.spec_from_file_location("tools.tts_tool_local", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["tools.tts_tool_local"] = live

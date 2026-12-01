@@ -35,7 +35,10 @@ _mod("hermes_cli.process_identity",
      release_process_group_once_empty=lambda *a, **k: None)
 _mod("utils", is_truthy_value=lambda v, default=False: bool(v) if v is not None else default)
 
-SRC = Q + "/tools/tts_command_provider.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/tts_command_provider.py")
 spec = importlib.util.spec_from_file_location("w14_ttscommand_bd97e2_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w14_ttscommand_bd97e2_live"] = live

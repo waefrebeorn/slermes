@@ -47,7 +47,10 @@ _ut = _mod("utils")
 _ut.__path__ = []
 _ut.is_truthy_value = lambda v, default=False: bool(v) if v is not None else default
 
-SRC = QUARRY + "/tools/transcription_command.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/transcription_command.py")
 _spec = importlib.util.spec_from_file_location("transcription_command_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["transcription_command_live"] = live

@@ -27,7 +27,10 @@ for nm in ("hermes_yaml", "ruamel"):
     mod.__getattr__ = lambda n: _Any(nm + "." + n)
     sys.modules[nm] = mod
 
-spec = importlib.util.spec_from_file_location("w11_ttstoolpr_live", QUARRY + "/tools/tts_tool_providers.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+spec = importlib.util.spec_from_file_location("w11_ttstoolpr_live", _quarry_src("/tools/tts_tool_providers.py"))
 live = importlib.util.module_from_spec(spec)
 sys.modules["w11_ttstoolpr_live"] = live
 spec.loader.exec_module(live)

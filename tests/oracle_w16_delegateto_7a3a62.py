@@ -49,7 +49,10 @@ class _Reg:
 _mod("tools.registry", registry=_Reg())
 
 NAME = "w16dtt_live"
-spec = importlib.util.spec_from_file_location(NAME, Q + "/tools/delegate_tool_toolsets.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+spec = importlib.util.spec_from_file_location(NAME, _quarry_src("/tools/delegate_tool_toolsets.py"))
 live = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = live
 spec.loader.exec_module(live)

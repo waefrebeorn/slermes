@@ -79,7 +79,10 @@ _mod("tools.transcription_common",
      _ok_result=lambda text, provider: {"success": True, "transcript": text, "provider": provider},
      _process_error_detail=lambda exc: str(exc))
 
-SRC = Q + "/tools/transcription_local.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/transcription_local.py")
 spec = importlib.util.spec_from_file_location("tools.local_w13_f10ae7_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

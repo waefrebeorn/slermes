@@ -34,7 +34,10 @@ _stub("agent.memory_provider", ctx_bound=lambda f: f, spawn_context_thread=lambd
 _stub("tools.tts_text_normalize", _strip_markdown_for_tts=lambda s: s)
 _stub("tools.tts_tool_delivery", _origin=lambda: None, _remove_quietly=lambda p: None)
 
-SRC = Q + "/tools/tts_tool_speaker.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/tts_tool_speaker.py")
 spec = importlib.util.spec_from_file_location("w9_ttstoolspe_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

@@ -33,9 +33,12 @@ _mod("tools.transcription_audio", _find_ffmpeg_binary=lambda: None,
      _probe_audio_duration=lambda p: None, _run_quiet=lambda *a, **k: None,
      _transcode_audio_for_stt=lambda *a: (None, ""))
 _mod("tools.voice_mode_transcript", is_whisper_hallucination=lambda t: False)
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
 
 cspec = importlib.util.spec_from_file_location(
-    "tools.transcription_common", Q + "/tools/transcription_common.py")
+    "tools.transcription_common", _quarry_src("/tools/transcription_common.py"))
 common = importlib.util.module_from_spec(cspec)
 sys.modules["tools.transcription_common"] = common
 cspec.loader.exec_module(common)

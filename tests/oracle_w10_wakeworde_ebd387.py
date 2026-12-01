@@ -15,7 +15,10 @@ Q = "C:/Users/eman5/hermes-agent"
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
-SRC = Q + "/tools/wake_word_engines.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/wake_word_engines.py")
 spec = importlib.util.spec_from_file_location("w10wwe_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

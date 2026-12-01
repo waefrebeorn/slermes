@@ -18,9 +18,12 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
 
 _spec = importlib.util.spec_from_file_location(
-    "vm_live", QUARRY + "/tools/voice_mode_transcript.py")
+    "vm_live", _quarry_src("/tools/voice_mode_transcript.py"))
 live = importlib.util.module_from_spec(_spec)
 sys.modules["vm_live"] = live
 _spec.loader.exec_module(live)

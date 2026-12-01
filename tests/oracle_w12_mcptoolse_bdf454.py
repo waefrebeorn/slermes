@@ -48,7 +48,10 @@ _seed("tools.mcp_tool_errors")
 _seed("tools.mcp_tool_registration")
 _seed("tools.mcp_tool_sampling")
 
-SRC = QUARRY + "/tools/mcp_tool_server_run.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_server_run.py")
 _spec = importlib.util.spec_from_file_location("mcp_tool_server_run_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["mcp_tool_server_run_live"] = live

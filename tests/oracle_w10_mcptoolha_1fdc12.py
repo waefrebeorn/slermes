@@ -52,7 +52,10 @@ _seed("tools.mcp_tool_loop")
 _seed("tools.mcp_tool_content", _MCP_HARD_RESULT_CAP_CHARS=20000)
 _seed("tools.mcp_tool_errors")
 
-SRC = QUARRY + "/tools/mcp_tool_handlers.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_handlers.py")
 _spec = importlib.util.spec_from_file_location("mcp_tool_handlers_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["mcp_tool_handlers_live"] = live

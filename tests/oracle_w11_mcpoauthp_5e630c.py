@@ -26,7 +26,10 @@ sys.modules["hermes_cli"] = hcli
 sys.modules["hermes_cli.version_info"] = vi
 hcli.version_info = vi
 
-SRC = Q + "/tools/mcp_oauth_provider.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_oauth_provider.py")
 spec = importlib.util.spec_from_file_location("oauth_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["oauth_live"] = live

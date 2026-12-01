@@ -51,7 +51,10 @@ _mod("tools.mcp_tool_schema",
 _mod("tools.mcp_tool_scope",
      _key_name=_noop, _key_scope=_noop, _resolve_server_key=_noop, _server_key=_noop)
 
-SRC = QUARRY + "/tools/mcp_tool_registration.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/mcp_tool_registration.py")
 _spec = importlib.util.spec_from_file_location("mcp_tool_registration_live", SRC)
 live = importlib.util.module_from_spec(_spec)
 sys.modules["mcp_tool_registration_live"] = live
