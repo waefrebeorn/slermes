@@ -2624,3 +2624,30 @@ was one build behind. Adding `"cpmc_"` to `PROTECTED_PREFIXES` (tests/bake_all_o
 `regex_`, `json_` and crypto prefixes are already protected. A stub pass that can stub the thing under test measures
 the stubber, not the port.
 
+## F124 — a green expectation outlives the reference that produced it
+Every oracle was run with EMPTY stdin, and any that did not print its own `ORACLE <area>:` line was listed. Out of
+~250 oracles, six were anomalous; two were the interesting ones:
+
+    async_delegation_flow2   ModuleNotFoundError: No module named 'tools.async_delegation'
+    discord_adapter_flow7    FATAL oracle_discord_adapter_flow7: missing free def _standalone_close_response
+
+Both had a recorded expectation with `graded=green` and the native sweep reported `MATCH` for them. The sweep compares
+the HARNESS's output to bytes recorded when the oracle last ran -- it never runs Python, so it cannot notice that the
+Python side has since stopped working. An area can therefore grade MATCH for months while nothing is being compared.
+That is the same failure as an assertion nobody executes, one layer up.
+
+What each turned out to be:
+  * async_delegation_flow2 -- MOVED. upstream `4ae91d1a13` ("the delegation runtime moves to agent/subagents/") renamed
+    `tools/async_delegation.py` -> `agent/subagents/background.py` (R098). Resolved through `quarry_paths.quarry_src`
+    and loaded by path; the area came back at **154 cases, 0 mismatches**.
+  * discord_adapter_flow7 -- REPLACED, not moved. `676987453d` turned the close path into
+    `_standalone_read_response_bytes_limited(resp, limit_bytes)` in `plugins/platforms/discord/standalone_rest.py`: a
+    different signature and a bounded-read contract. Not a rename an oracle can follow, so its seven cases were
+    removed and the area now measures **115 cases, 0 mismatches** instead of being unmeasurable at 122.
+  * the other four: `hermes_state_keys` and `kanban_schemas` were false positives (their oracles answer "0 cases" to
+    empty input by design -- both bake green at 40 and 8); `conversation_compression` and
+    `conversation_compression_flow` were oracles with NO fixture at all, now quarantined with a manifest row.
+
+Run the audit again after any upstream pull: `printf '' | python tests/oracle_<area>.py` must print an ORACLE line, and
+the fastest way to see the whole fleet is the empty-stdin loop that produced this list.
+

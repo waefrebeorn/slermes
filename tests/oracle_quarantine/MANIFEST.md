@@ -196,3 +196,6 @@ Their `.testbin/expected/<area>.expected` files are *pre-fix* verdicts, so the c
 `RED` until the next grading pass re-bakes the harness; the numbers above are what the oracles actually answer today.
 Hand-writing a verdict to flip a badge would be the same lie as the empty `0 cases` greens, so the badges are left to
 the grader.
+| `conversation_compression` | never had a fixture — the oracle existed with no cases to feed it | n/a | 2026-12-01 | nothing to measure: kept as the record of the intended coverage |
+| `conversation_compression_flow` | same | n/a | 2026-12-01 | same |
+

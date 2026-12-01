@@ -51,7 +51,11 @@ MODNAME = "discord_adapter_flow7_oracle"
 
 # The 18 UNCLAIMED defs ported here.
 FREE_FUNCS = [
-    "_standalone_response_encoding", "_standalone_close_response",
+    # _standalone_close_response was REPLACED upstream (676987453d, "a rate-limited standalone POST reads at most
+    # 8 KiB of the 429 body"): the close path became _standalone_read_response_bytes_limited(resp, limit_bytes) in
+    # plugins/platforms/discord/standalone_rest.py -- a different signature and a bounded-read contract, so it is not a
+    # rename this oracle can follow. The function is unmeasurable; the other 115 cases in this area still are.
+    "_standalone_response_encoding",
     "_remember_channel_is_forum", "_probe_is_forum_cached",
     "_build_allowed_mentions",
 ]

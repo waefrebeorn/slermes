@@ -150,6 +150,13 @@ RENAMES = {
     "tools/delegate_tool_toolsets.py": "agent/subagents/toolsets.py",
     "tools/delegate_tool_tuning.py": "agent/subagents/tuning.py",
     "tools/delegation_redaction.py": "agent/subagents/redaction.py",
+    # upstream 4ae91d1a13 "the delegation runtime moves to agent/subagents/" (R098/R095/R098):
+    #   tools/async_delegation.py        -> agent/subagents/background.py
+    #   tools/delegate_tool_dispatch.py  -> agent/subagents/batch.py
+    #   tools/delegate_tool_child_run.py -> agent/subagents/child_run.py
+    "tools/async_delegation.py": "agent/subagents/background.py",
+    "tools/delegate_tool_dispatch.py": "agent/subagents/batch.py",
+    "tools/delegate_tool_child_run.py": "agent/subagents/child_run.py",
     "tools/async_delegation_recovery_hints.py": "agent/subagents/recovery_hints.py",
     "tools/async_delegation_worker.py": "agent/subagents/worker_ledger.py",
     # R099 in 4ae91d1a13: the notice renderer followed the completion-notice package, not the CLI.

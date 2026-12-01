@@ -101,3 +101,15 @@ what the sweep's `MATCH` actually covers.
 The distinction matters: a removed case is not a passing case. `2461 MATCH` counts areas, and this area's `MATCH`
 covers 270 of the 275 behaviours it once did.
 
+## Areas whose reference went away: what they measure now
+
+| area | measured now | used to be | what happened |
+| --- | --- | --- | --- |
+| `agent_runtime_helpers_flow2` | 270 / 0 | 275 | `_gemini_native_client` deleted upstream (`68337f292c`) |
+| `discord_adapter_flow7` | 115 / 0 | 122 | `_standalone_close_response` replaced by `_standalone_read_response_bytes_limited(resp, limit_bytes)` (`676987453d`) |
+| `async_delegation_flow2` | 154 / 0 | — | module moved to `agent/subagents/background.py`; restored, nothing lost |
+
+The first two are reductions, and the reductions are the point: seven cases that named a function upstream no longer has
+were measuring an oracle that could not start. Their C ports stay in place (`docstring`'d as removed upstream) until a
+decision is taken -- repoint at the replacement, or delete.
+

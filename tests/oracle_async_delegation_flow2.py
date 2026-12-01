@@ -22,6 +22,7 @@ import ast
 import builtins
 import collections
 import copy
+import importlib.util
 import json
 import math
 import os
@@ -41,13 +42,23 @@ _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
 if not (QUARRY / "tools" / "async_delegation.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
+# upstream 4ae91d1a13 "the delegation runtime moves to agent/subagents/" renamed this module to
+# agent/subagents/background.py (R098). Resolve it through the shared table instead of hardcoding either path; the area
+# was previously UNMEASURABLE (ModuleNotFoundError at import) while its old expectation still graded green.
+sys.path.insert(0, str(_REPO / "tests"))
+import quarry_paths  # noqa: E402
+
+_DELEG_SRC = quarry_paths.quarry_src("tools/async_delegation.py")
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 sys.path.insert(0, str(QUARRY))
 
-import tools.async_delegation as MOD  # noqa: E402
+_spec = importlib.util.spec_from_file_location("async_delegation_live", _DELEG_SRC)
+MOD = importlib.util.module_from_spec(_spec)  # noqa: E402
+sys.modules["async_delegation_live"] = MOD
+_spec.loader.exec_module(MOD)
 
 FUNCS = [
     "_single_crash", "_batch_crash", "_batch_status", "_stalled_error_text",
