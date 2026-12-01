@@ -668,6 +668,11 @@ static json_t *ws_host_header_middleware(const ws_seams_t *s, const json_t *req,
         json_set(a, "host", json_string(ws_header_get(req, "host", "")));
         json_set(a, "bound_host", json_string(bound ? bound : ""));
         json_set(a, "trusted_public_hosts", trusted ? trusted : json_null());
+        /* `bool(getattr(app.state, "loopback_companion", None))` (web_server.py:394): the listener that also binds a
+           loopback socket beside a specific address (the Webapp) accepts loopback Host headers. The port never passed it,
+           so a Webapp deployment rejected every loopback request with a DNS-rebinding 400. */
+        const json_t *lcp = ws_state_get(app_state, "loopback_companion");
+        json_set(a, "loopback_companion", json_bool(ws_jtruth(lcp)));
         json_t *accepted = ws_call(s, "is_accepted_host", a);
         json_free(a);
         if (ws_is_raise(accepted)) return accepted;
@@ -1539,11 +1544,22 @@ static json_t *ws_run_serve_system_exit(const ws_seams_t *s, json_t *exc,
             json_t *rep = ws_call(s, "report_port_in_use", rpa);
             json_free(rpa);
             if (ws_is_raise(rep)) { json_free(exc); return rep; }
-            json_free(rep);
+            /* `raise SystemExit(_report_port_in_use(host, port, headless=headless))` (web_server.py:1419,1509): the seam's
+               RETURN is the exit code. The port hardcoded 75 and threw the answer away, so the documented exit status --
+               what a supervisor or a script reads -- never came from the function that decides it. */
             json_free(exc);
-            char *m = ws_xsf("%d", WS_PORT_IN_USE_EXIT_CODE);
-            json_t *se = ws_raise_spec_code("SystemExit", m, WS_PORT_IN_USE_EXIT_CODE);
-            free(m);
+            /* str(SystemExit(code)): "None" for a null answer, the bare number otherwise. */
+            char msg[64] = "None";
+            if (rep && rep->type == JSON_NUMBER) {
+                if (rep->num_val == (double)(long long)rep->num_val)
+                    snprintf(msg, sizeof msg, "%lld", (long long)rep->num_val);
+                else snprintf(msg, sizeof msg, "%g", rep->num_val);
+            } else if (rep && rep->type == JSON_STRING) {
+                snprintf(msg, sizeof msg, "%s", rep->str_val ? rep->str_val : "");
+            }
+            json_t *se = ws_raise_spec("SystemExit", msg);
+            json_set(se, "code", rep ? json_copy(rep) : json_null());
+            json_free(rep);
             return se;
         }
     }

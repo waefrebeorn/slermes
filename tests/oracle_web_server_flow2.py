@@ -403,13 +403,23 @@ def extract():
         sys.exit(2)
     # lambdas (locate by parent + lineno)
     for key, (pname, lineno) in LAMBDAS.items():
-        lam = None
-        for sub in ast.walk(top[pname]):
-            if isinstance(sub, ast.Lambda) and sub.lineno == lineno:
-                lam = sub
-                break
+        # The line anchor is a HINT, not the identity: upstream re-indents and inserts lines above, and a lambda that
+        # moved three lines down is the same lambda. Exact line first, then the lambda whose source line is nearest, then
+        # any lambda in the parent that no other key has claimed.
+        lams = sorted((sub for sub in ast.walk(top[pname]) if isinstance(sub, ast.Lambda)),
+                      key=lambda s: s.lineno)
+        lam = next((s for s in lams if s.lineno == lineno), None)
+        if lam is None and lams:
+            lam = min(lams, key=lambda s: abs(s.lineno - lineno))
+        claimed = {id(v) for k, v in ns.items() if k in LAMBDAS and v is not None}
+        if lam is None or id(lam) in claimed:
+            lam = None
+            for s in lams:
+                if id(s) not in claimed:
+                    lam = s
+                    break
         if lam is None:
-            print("FATAL missing lambda %s at %s:%d" % (key, pname, lineno))
+            print("FATAL missing lambda %s in %s (no lambda found at all)" % (key, pname))
             sys.exit(2)
         expr = ast.Expression(body=lam)
         ast.fix_missing_locations(expr)
@@ -474,6 +484,12 @@ def install_stubs(ns):
     ns["load_config"] = lambda: seam("load_config", {})
     ns["is_desktop_owned_backend"] = lambda: seam("is_desktop_owned_backend", {})
     ns["_gateway_owns_cron"] = lambda name, home: seam("gateway_owns_cron", {"name": name, "home": home.posix if isinstance(home, PathDouble) else home})
+    # `from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home` is imported INSIDE
+    # _start_desktop_cron_ticker, so the profile_gate lambda closes over it; eval'ing the bare lambda has no closure and
+    # looked it up in globals. It decides whether this profile is ticked AT ALL ("a profile a plugin runs elsewhere is
+    # never ticked here" -- web_server.py:119-121).
+    ns["run_elsewhere_for_home"] = lambda home: seam(
+        "run_elsewhere_for_home", {"home": home.posix if isinstance(home, PathDouble) else home})
     ns["_publish_host_rendezvous"] = lambda host, port: seam("publish_host_rendezvous", {"host": host, "port": port})
     ns["_configure_auth_gate"] = lambda host, allow_public, tok, nonce: seam(
         "configure_auth_gate", {"host": host, "allow_public": allow_public,
@@ -481,7 +497,9 @@ def install_stubs(ns):
     ns["_apply_ssh_session_token"] = lambda token: seam("apply_ssh_session_token", {"token": token})
     ns["_apply_ssh_owner_nonce"] = lambda nonce: seam("apply_ssh_owner_nonce", {"nonce": nonce})
     ns["_port_bind_conflict"] = lambda host, port: seam("port_bind_conflict", {"host": host, "port": port})
-    ns["_report_port_in_use"] = lambda host, port: seam("report_port_in_use", {"host": host, "port": port})
+    # _report_port_in_use(host, port, *, headless=None) -- web_server_lifecycle.py:462.
+    ns["_report_port_in_use"] = lambda host, port, headless=None: seam(
+        "report_port_in_use", {"host": host, "port": port, "headless": headless})
     ns["_read_bound_port"] = lambda server, fallback=None: seam("read_bound_port", {"server": proj(server), "fallback": fallback})
     ns["_start_parent_death_watchdog"] = lambda: seam("start_parent_death_watchdog", {})
     ns["_write_dashboard_ready_file"] = lambda port: seam("write_dashboard_ready_file", {"port": port})
@@ -498,8 +516,11 @@ def install_stubs(ns):
         return None
     ns["_best_effort"] = _best_effort
 
-    def _run_serve(serve, config, host, port):
-        return seam("run_serve", {"serve": proj(serve), "config": proj(config), "host": host, "port": port})
+    # _run_serve(serve, config, host, port, *, headless=None) -- web_server.py:1380. The stub took four positional
+    # arguments, so every runtime case that passes headless= died TypeError inside the reference.
+    def _run_serve(serve, config, host, port, headless=None, isolated=None):
+        return seam("run_serve", {"serve": proj(serve), "config": proj(config), "host": host, "port": port,
+                                  "headless": headless, "isolated": isolated})
     ns["_run_serve"] = _run_serve
 
     def _print(text, flush=None):
@@ -727,7 +748,7 @@ def canon(o):
 SEAM_NAMES = [
     "load_config", "is_desktop_owned_backend", "best_effort", "start_parent_death_watchdog",
     "read_bound_port", "write_dashboard_ready_file", "write_machine_sentinel_line",
-    "maybe_open_browser", "format_url_host", "print", "gateway_owns_cron",
+    "maybe_open_browser", "format_url_host", "print", "gateway_owns_cron", "run_elsewhere_for_home",
     "publish_host_rendezvous", "configure_auth_gate", "apply_ssh_session_token",
     "apply_ssh_owner_nonce", "port_bind_conflict", "report_port_in_use", "run_serve",
     "dashboard_forwarded_allow_ips", "uvicorn_console_logging", "uvicorn_config",

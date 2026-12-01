@@ -553,10 +553,17 @@ def install_stubs(ns):
     ns["should_require_auth"] = lambda host: seam("should_require_auth", {"host": host})
     ns["_desktop_loopback_auth_exempt"] = lambda host, tok, nonce: seam(
         "desktop_loopback_auth_exempt", {"host": host, "ssh_session_token": tok, "ssh_owner_nonce": nonce})
-    ns["_is_accepted_host"] = lambda host, bound, trusted: seam(
-        "is_accepted_host", {"host": host, "bound_host": bound, "trusted_public_hosts": trusted})
+    # _is_accepted_host(host_header, bound_host, trusted_public_hosts, loopback_companion) -- web_server_boundary.py:84-89.
+    # The stub took three and the reference passes four wherever the listener also binds a loopback socket (the Webapp),
+    # so every such call raised "lambda() takes 3 positional arguments but 4 were given".
+    ns["_is_accepted_host"] = lambda host, bound, trusted, loopback_companion=False: seam(
+        "is_accepted_host", {"host": host, "bound_host": bound, "trusted_public_hosts": trusted,
+                             "loopback_companion": loopback_companion})
     ns["_port_bind_conflict"] = lambda host, port: seam("port_bind_conflict", {"host": host, "port": port})
-    ns["_report_port_in_use"] = lambda host, port: seam("report_port_in_use", {"host": host, "port": port})
+    # _report_port_in_use(host, port, *, headless=None) -- web_server_lifecycle.py:462; the server raises SystemExit with
+    # its answer, so a stub without `headless` turned the shutdown path into a TypeError.
+    ns["_report_port_in_use"] = lambda host, port, headless=None: seam(
+        "report_port_in_use", {"host": host, "port": port, "headless": headless})
     ns["is_desktop_owned_backend"] = lambda: seam("is_desktop_owned_backend", {})
     ns["_plugin_api_name"] = lambda scope: seam("plugin_api_name", {"scope": scope})
 

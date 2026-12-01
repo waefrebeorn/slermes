@@ -1747,3 +1747,32 @@ cases graded `NameError` and looked like a port crash.
 `old_string`: the rule is "a region char old_string never mentioned ... leaves new_string's `C:\reports` verbatim", i.e. the
 decision depends on which escapes the OLD string carried. The port passed three arguments (the oracle's stub did too, so the
 TypeError surfaced on the reference side first); every strategy-chain case then compared a trace missing `old_string`.
+
+
+## F71 — Webapp loopback requests were refused, and the port-in-use exit code was a constant (CLOSED: web_server_flow 9 -> 0 of 195, flow2 9 -> 0 of 110)
+
+`host_header_middleware` calls `_is_accepted_host(host, bound, trusted, bool(getattr(app.state,
+"loopback_companion", None)))` (web_server.py:392-394) and `start_server_runtime` sets
+`app.state.loopback_companion = None` (1482-1483). Neither existed in the port:
+
+- the middleware never passed the 4th argument, so a deployment whose listener also binds a loopback socket beside a
+  specific address (the gateway's Webapp) rejected **every** loopback request with the DNS-rebinding 400;
+- `start_server_runtime` never set the attribute at all, so even the reference's `getattr(..., None)` default was absent
+  from the port's own state window.
+
+`raise SystemExit(_report_port_in_use(host, port, headless=headless))` (1419, 1509, lifecycle:462) hands the seam's
+**return** to SystemExit. Both ports hardcoded 75 and discarded the answer, so the exit status a supervisor reads never
+came from the function that decides it (and `str(SystemExit(None))` is `"None"`, not `"75"`).
+
+Harness gaps in the same areas: `_is_accepted_host` and `_report_port_in_use` stubs were missing their last parameter
+(`loopback_companion`, `headless`), so the reference raised TypeError on the very paths under test; and `web_server_flow2`'s
+lambda extraction anchored on **exact line numbers** (120/132/153/1294), which upstream had shifted -- the area could not
+even bake (`FATAL missing lambda __lam_profile_gate`). Anchors are now hints: exact line, else nearest, else the next
+unclaimed lambda in the parent.
+
+## F72 — A profile served elsewhere was ticked here too: every cron job in it ran twice (CLOSED, same area)
+
+`profile_gate = lambda name, home: not _gateway_owns_cron(name, home) and run_elsewhere_for_home(home) is None`
+(web_server.py:120-121): "A profile a plugin runs elsewhere is never ticked here, even through the single-store fallback
+below." The port asked only who owned cron, so a profile another process serves was also ticked by this one -- duplicate
+executions of every job in it. Ported, with two cases (`run_elsewhere_for_home` null -> tick, and a dict -> skip).

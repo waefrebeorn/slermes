@@ -603,9 +603,21 @@ static json_t *ws2_cron_profile_gate(const ws2_seams_t *s, const char *name,
     json_t *r = ws2_call(s, "gateway_owns_cron", a);
     json_free(a);
     if (ws2_is_raise(r)) return r;
-    bool t = ws2_jtruth(r);
+    bool owned = ws2_jtruth(r);
     json_free(r);
-    return json_bool(!t);
+    if (owned) return json_bool(false);
+    /* `profile_gate = lambda name, home: not _gateway_owns_cron(name, home) and run_elsewhere_for_home(home) is None`
+       (web_server.py:120-121): "A profile a plugin runs elsewhere is never ticked here, even through the single-store
+       fallback below." The port only asked who owns cron, so a profile served by another process was ticked HERE as
+       well -- every job in it ran twice. */
+    json_t *ha = json_object();
+    json_set(ha, "home", json_string(home ? home : ""));
+    json_t *eh = ws2_call(s, "run_elsewhere_for_home", ha);
+    json_free(ha);
+    if (ws2_is_raise(eh)) return eh;
+    bool elsewhere = !(eh == NULL || eh->type == JSON_NULL);
+    json_free(eh);
+    return json_bool(!elsewhere);
 }
 
 /* ── _owned (closure in _start_desktop_cron_ticker) ── */
@@ -1354,8 +1366,14 @@ static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
         if (ws2_is_raise(r)) { ret = r; goto cleanup; }
         json_free(r);
     }
-    /* app.state.bound_host = host; app.state.initial_profile = str(initial_profile or "") */
+    /* app.state.bound_host = host
+       app.state.loopback_companion = None      (web_server.py:1482-1483 -- the Host-header middleware reads it, and only
+                                                 the gateway's Webapp listener ever sets a companion; the port left the
+                                                 attribute absent, so the middleware judged every Webapp request as
+                                                 "not a companion" and refused loopback Host headers.)
+       app.state.initial_profile = str(initial_profile or "") */
     json_set(appstate, "bound_host", json_string(host ? host : ""));
+    json_set(appstate, "loopback_companion", json_null());
     json_set(appstate, "initial_profile",
              json_string(initial_profile && initial_profile[0] ? initial_profile : ""));
     /* record_launch_scope(isolated=, desktop_owned=is_desktop_owned_backend()) */
@@ -1406,10 +1424,21 @@ static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
             json_t *a2 = json_object();
             json_set(a2, "host", json_string(host ? host : ""));
             json_set(a2, "port", json_number(port));
+            json_set(a2, "headless", json_bool(headless));
             json_t *r = ws2_fire(s, "report_port_in_use", a2);
             if (ws2_is_raise(r)) { ret = r; goto cleanup; }
+            /* `raise SystemExit(_report_port_in_use(...))` -- the seam's RETURN is the exit status (web_server.py:1419).
+               The port hardcoded 75, so the code a supervisor reads never came from the function that decides it. */
+            char msg[64] = "None";
+            if (r && r->type == JSON_NUMBER) {
+                if (r->num_val == (double)(long long)r->num_val) snprintf(msg, sizeof msg, "%lld", (long long)r->num_val);
+                else snprintf(msg, sizeof msg, "%g", r->num_val);
+            } else if (r && r->type == JSON_STRING) {
+                snprintf(msg, sizeof msg, "%s", r->str_val ? r->str_val : "");
+            }
+            ret = ws2_raise_spec("SystemExit", msg);
+            json_set(ret, "code", r ? json_copy(r) : json_null());
             json_free(r);
-            ret = ws2_raise_spec_code("SystemExit", "75", WS2_PORT_IN_USE_EXIT_CODE);
             goto cleanup;
         }
     }
@@ -1428,13 +1457,16 @@ static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
             } else json_free(r);
         }
     }
-    /* _run_serve(_serve, config, host, port) — claimed sibling SEAMED */
+    /* _run_serve(_serve, config, host, port, headless=headless) — claimed sibling SEAMED. The kwarg decides the event
+       loop uvicorn is driven on (web_server.py:1380-1390); dropping it made the port's own runtime path indistinguishable
+       from a headless one. */
     {
         json_t *a = json_object();
         json_set(a, "serve", ws2_callable_marker("_serve"));
         json_set(a, "config", config ? json_copy(config) : json_null());
         json_set(a, "host", json_string(host ? host : ""));
         json_set(a, "port", json_number(port));
+        json_set(a, "headless", json_bool(headless));
         json_t *r = ws2_fire(s, "run_serve", a);
         if (ws2_is_raise(r)) { ret = r; goto cleanup; }
         json_free(r);
