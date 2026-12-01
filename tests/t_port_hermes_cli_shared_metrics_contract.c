@@ -105,6 +105,9 @@ static char *h_json_obj(const char *keyvals) {
 /* ═══════════════════════════════════════════════════════════════════
  * Main
  * ═══════════════════════════════════════════════════════════════════ */
+/* Declared in src/hermes_cli/shared_metrics_contract.h, which this harness does not include. */
+const char *smce_tool_category(const char *toolset);
+
 int main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(stderr, "usage: %s <fixture_file>\n", argv[0]);
@@ -263,7 +266,10 @@ int main(int argc, char **argv) {
 
         } else if (strcmp(op, "tool_category") == 0) {
             const char *toolset = (argc > 1) ? argv[1] : "";
-            const char *result = smc_tool_category(toolset);
+            /* smc_tool_category takes json_t *kwargs; the string entry point is smce_tool_category
+             * (src/hermes_cli/shared_metrics_contract.h:253). Binding the string to the json_t*
+             * signature is the exact trap that source documents. */
+            const char *result = smce_tool_category(toolset);
             emit_json(json_esc(op), json_esc(toolset), json_esc(result));
 
         } else if (strcmp(op, "tool_approval_outcome") == 0) {

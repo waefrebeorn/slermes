@@ -19,7 +19,9 @@
 
 /* The function under test lives in credential_pool_persistence.c (linked via
  * the full slermes object set). json_node_t == json_t. */
-json_t *sanitize_borrowed_credential_payload(const json_t *payload, const char *provider_id);
+/* The port returns the sanitised payload already serialised (keys sorted) as a char*, not a
+ * json_t -- the harness declared json_t* and so could not even compile against it. */
+char *sanitize_borrowed_credential_payload(const json_t *payload, const char *provider_id);
 
 /* Compact JSON string emit. */
 static void emit_json_string(const char *s) {
@@ -74,8 +76,7 @@ int main(void) {
             continue;
         }
 
-        json_t *result = sanitize_borrowed_credential_payload(payload, provider[0] ? provider : NULL);
-        char *ser = result ? json_serialize(result) : NULL;
+        char *ser = sanitize_borrowed_credential_payload(payload, provider[0] ? provider : NULL);
 
         printf("{\"provider\":");
         emit_json_string(provider);
@@ -87,7 +88,6 @@ int main(void) {
         printf("}\n");
 
         free(ser);
-        json_free(result);
         json_free(payload);
     }
     return 0;

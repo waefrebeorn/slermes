@@ -40,19 +40,19 @@
 #define MAXA 4096
 #define NAMELEN 256
 #define PATHLEN 2048
-#define NLABELS 11
+#define NLABELS 12
 
 /* TOOLING: an oracle that measures the measurement itself (drift, health, stubkit, load_audit,
  * drift_allowlist), listed in tests/tool_oracles.txt. It has no port to compare and never will, so
  * counting it as ORACLE_ONLY made the census read like five missing ports that nobody could name. */
 static const char *LABELS[NLABELS] = {"STALE", "GREEN", "RED", "NOPY", "UNGRADED",
                                       "HARNESS", "NOORACLE", "ORPHAN", "ORACLE_ONLY",
-                                      "QUARANTINED", "TOOLING"};
+                                      "QUARANTINED", "TOOLING", "STUBHARNESS"};
 
 typedef struct {
     char name[NAMELEN];
     char graded[64];
-    int has_fixture, has_harness, has_oracle, has_expected, quarantined, is_tool;
+    int has_fixture, has_harness, has_oracle, has_expected, quarantined, is_tool, is_stub;
     long cases, rows;
     long long fixture_mtime, expected_mtime;
     const char *badge;
@@ -140,6 +140,10 @@ static const char *badge_for(const area_t *a) {
         if (!strcmp(a->graded, "nopy")) return "NOPY";
         return "UNGRADED";
     }
+    /* A harness whose first line says "AUTO-GENERATED oracle harness" (tests/gen_oracle.py) prints constants:
+     * its printf has no conversion for the value it "reports", so it says ret=0 whatever the port does.
+     * Counting those as NOORACLE made 60 areas look one fixture away from being measured. */
+    if (a->is_stub) return "STUBHARNESS";
     if (a->has_harness) return a->has_oracle ? "HARNESS" : "NOORACLE";
     if (a->has_fixture) return "ORPHAN";
     if (a->is_tool) return "TOOLING";
@@ -191,7 +195,18 @@ static void scan(const char *root) {
         while ((e = readdir(d))) {
             if (strip_name(e->d_name, "t_port_", ".c", name, sizeof name)) {
                 area_t *a = slot(name);
-                if (a) a->has_harness = 1;
+                if (a) {
+                    a->has_harness = 1;
+                    snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+                    FILE *hf = fopen(path, "r");
+                    if (hf) {
+                        char head[256];
+                        size_t got = fread(head, 1, sizeof head - 1, hf);
+                        head[got] = 0;
+                        fclose(hf);
+                        if (strstr(head, "AUTO-GENERATED oracle harness")) a->is_stub = 1;
+                    }
+                }
             } else if (strip_name(e->d_name, "oracle_", ".py", name, sizeof name)) {
                 area_t *a = slot(name);
                 if (a) a->has_oracle = 1;

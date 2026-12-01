@@ -40,7 +40,10 @@
 #define SMC_MODEL_CALL_METRIC  "hermes.model_call.count"
 #define SMC_TASK_STARTED_METRIC  "hermes.task_run.started"
 #define SMC_TASK_FINISHED_METRIC "hermes.task_run.finished"
-#define SMC_RUNTIME_INSTANCE_KEY "hermes.runtime.instance_id"
+/* SMC_RUNTIME_INSTANCE_KEY is defined once, above, as "hermes.relay.runtime_instance" (agent/relay_runtime.py:33).
+   A second #define here used to override it with "hermes.runtime.instance_id", a key that appears nowhere in the
+   reference and nowhere else in this tree, so every reader of this header compared against the wrong metadata
+   key -- smc_event_extractors.c had already worked around it by re-defining the correct value locally. */
 
 /* ── Allowlisted value sets (frozensets) ───────────────────────── */
 
