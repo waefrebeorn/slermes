@@ -203,6 +203,7 @@ native/fts5_cjk/*.so
 
 # build artifacts
 *.o
+*.d
 
 # built binary
 /slermes
