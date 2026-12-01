@@ -47,7 +47,10 @@ except (ValueError, OSError):
 
 _HERE = Path(__file__).resolve()
 QUARRY = _HERE.parents[2] / "hermes-agent"
-if not (QUARRY / "tools" / "browser_launcher.py").is_file():
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+if not Path(_quarry_src("/tools/browser_launcher.py")).is_file():
     QUARRY = Path.home() / "hermes-agent"
 SRC = str(QUARRY / "tools" / "browser_launcher.py")
 NAME = "browser_launcher_flow2"

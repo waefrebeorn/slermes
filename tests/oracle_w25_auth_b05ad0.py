@@ -31,9 +31,12 @@ if str(QUARRY) not in sys.path:
 
 import hermes_cli.auth as ha  # noqa: E402
 import hermes_cli.auth_constants as hc  # noqa: E402
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
 
 _spec = importlib.util.spec_from_file_location(
-    "solstice_auth_live", QUARRY / "plugins" / "model-providers" / "solstice" / "auth.py")
+    "solstice_auth_live", QUARRY / Path(_quarry_src("/plugins/model-providers/solstice/auth.py")))
 live = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(live)
 

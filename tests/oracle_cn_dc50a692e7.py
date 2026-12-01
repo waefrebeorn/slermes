@@ -5,7 +5,10 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 Q = "C:/Users/eman5/hermes-agent"
 sys.path.insert(0, Q)
-SRC = os.path.join(Q, 'tools/browser_supervisor_frames' + ".py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/browser_supervisor_frames.py")
 def _load_live():
     parts = 'tools/browser_supervisor_frames'.split("/")
     for i in range(1, len(parts)):

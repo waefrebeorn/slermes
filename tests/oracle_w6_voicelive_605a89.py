@@ -3,8 +3,11 @@
 import importlib.util, json, sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
 
-SRC = "C:/Users/eman5/hermes-agent/tools/voice_live.py"
+SRC = _quarry_src("/tools/voice_live.py")
 spec = importlib.util.spec_from_file_location("w6_voicelive_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w6_voicelive_live"] = live

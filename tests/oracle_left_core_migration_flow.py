@@ -60,7 +60,10 @@ os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "lcm_home"))
 
 QUARRY = r"C:\Users\eman5\hermes-agent"
-SRC = os.path.join(QUARRY, "hermes_cli", "left_core_migration.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/hermes_cli/left_core_migration.py")
 
 # func key == live python name (module-level).
 PY = {

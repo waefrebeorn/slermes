@@ -19,7 +19,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = Path(__file__).resolve().parent.parent
 QUARRY = REPO.parent / "hermes-agent"
-CLIENT = QUARRY / "plugins" / "model-providers" / "gemini" / "client.py"
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+CLIENT = QUARRY / Path(_quarry_src("/plugins/model-providers/gemini/client.py"))
 ADAPTER = QUARRY / "agent" / "gemini_native_adapter.py"
 GATE = "w19_client_ead47a"
 _ANN = __future__.annotations.compiler_flag

@@ -51,7 +51,10 @@ os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 
 QUARRY = r"C:\Users\eman5\hermes-agent"
-SRC = os.path.join(QUARRY, "tools", "process_registry_notifications.py")
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src
+SRC = _quarry_src("/tools/process_registry_notifications.py")
 SRC_TEXT = open(SRC, encoding="utf-8").read()
 ANN_FLAG = __import__("__future__").annotations.compiler_flag
 
