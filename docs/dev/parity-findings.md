@@ -1066,3 +1066,24 @@ Fixture correction: one case scripted `{"plugin": 1}` as resolve's answer. `reso
 never a dict, and the reference's `f"/{plugin}"` turned it into `"/{'plugin': 1}"`. It only looked right because the port
 ignores the returned value and reuses the typed base command -- a divergence worth closing with a case where the resolved
 spelling differs from the typed one (e.g. `report_now` vs `report-now`).
+
+
+## F42 — mixin reporters and the moved interrupt probe (`w32_clituirunt_1dc8f7` 20->0, `w20_provider_9c3993` 20->0)
+
+**`w32_clituirunt_1dc8f7`.** Every slash case died with
+`AttributeError("'Fake' object has no attribute '_sync_program_resume'")`. The bodies under test are real (the Fake is a
+plain attribute bag over the TUI mixin), and that mixin calls three **other mixins'** reporters unguarded:
+`_sync_program_resume` (`cli_tui_runtime_mixin.py:189`), `_sync_program_status` and `_clear_program_status` (`:196/:197`).
+Each early-returns for a non-interactive stdout -- which is every case here -- and the port models none of them, so they
+are declared as no-ops **on the Fake class** (not per case, which lets a case silently opt out), together with the
+`_program_resume` reporter object they touch (`clear`/`keep`/`sync`, `active = False`). 20 -> 0 of 46.
+
+**`w20_provider_9c3993`.** The oracle stubbed `tools.interrupt.is_interrupted`; the shared web helper now does
+`from tools.context import is_interrupted` (`plugins/web/_common.py:33`). The import raised inside `_guarded`, the outer
+`except` logged "Keenable search error: No module named 'tools.context'", and every case compared a failure dict against a
+real result. Same module move as `run_shutdown_flow2` / `run_notifications_flow2`, third occurrence this session.
+
+`is_interrupted` is pinned **False**, and that is a documented hole rather than a silent choice: the port
+(`src/plugins/web/keenable/provider.c`) has no interruption concept at all -- there is no seam to script and no branch to
+compare. Pinning it keeps the comparable surface (request/response shapes) honest; closing it means porting `_guarded`'s
+interrupted return, which is a separate piece of work.

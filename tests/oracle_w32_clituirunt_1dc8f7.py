@@ -107,6 +107,22 @@ class Patched:
 class Fake(MIXIN):
     """The mixin with a plain attribute bag: the bodies under test are real."""
 
+    # The pane's status/resume REPORTERS live in other mixins (cli_chat_turn_mixin, cli_status_bar_mixin) and are
+    # called unguarded from this one: _sync_program_resume (cli_tui_runtime_mixin.py:189), _sync_program_status and
+    # _clear_program_status (:196/:197). Each early-returns for a non-interactive stdout, which is every case here, and
+    # the port models none of them -- so they are no-ops rather than missing attributes. Declaring them on the class
+    # (not per case) keeps a case from silently opting out.
+    # The OSC 7577 reporter object itself. _clear_program_resume calls self._program_resume.clear() and
+    # _sync_program_resume reads .active then .sync(...) -- all quiet bookkeeping the port does not model, and none of
+    # it reaches this area's observable answers (seed / should_exit / app_exit / pending). `active = False` keeps the
+    # sync path on its early return, exactly like a non-tty pane.
+    _program_resume = types.SimpleNamespace(active=False, clear=lambda *a, **k: None,
+                                            keep=lambda *a, **k: None,
+                                            sync=lambda *a, **k: None)
+    _sync_program_resume = staticmethod(lambda *a, **k: None)
+    _sync_program_status = staticmethod(lambda *a, **k: None)
+    _clear_program_status = staticmethod(lambda *a, **k: None)
+
     def __init__(self, **kw):
         self.__dict__.update(kw)
 
@@ -271,11 +287,18 @@ def slash_input(req):
 
     app = types.SimpleNamespace(is_running=bool(req.get("app_running")),
                                 exit=lambda: exits.append(1))
+    # _tui_run_slash_input calls self._sync_program_resume() unguarded when the pane is not exiting
+    # (hermes_cli/cli_tui_runtime_mixin.py:189). It is a MIXIN method on the real class, so a Fake built from this
+    # area's fields alone raised AttributeError and every slash case died before the port was reached. Its own first
+    # guard is `not self._program_resume_interactive ... or not sys.stdout.isatty()` -- a silent early return for a
+    # non-interactive pane, which is what every case here is -- and the port models no call at all, so a no-op is the
+    # faithful binding rather than a convenience.
     self_ = Fake(
         process_command=process_command,
         _pending_agent_seed=req.get("pending_seed"),
         _should_exit=bool(req.get("should_exit")),
         _app=app,
+        _sync_program_resume=lambda *a, **k: None,
     )
     with Patched([(climod, "_cprint", lambda *a, **k: calls.append("cprint"))]), _quiet():
         seed = self_._tui_run_slash_input(req.get("input") or "")

@@ -52,6 +52,13 @@ _mk("agent.web_search_provider", WebSearchProvider=WebSearchProvider,
     get_provider_env=_provider_env)
 _mk("tools")
 _mk("tools.interrupt", is_interrupted=lambda: False)
+# The interrupt probe moved: plugins/web/_common.py:33 does `from tools.context import is_interrupted`. With only the
+# old tools.interrupt stubbed the import raised inside _guarded, the outer except logged
+# "Keenable search error: No module named 'tools.context'", and every case compared a failure dict against a real
+# result -- the same module move that hid run_shutdown_flow2 and run_notifications_flow2.
+# Pinned False on purpose: the C port (src/plugins/web/keenable/provider.c) has no interruption concept at all, so the
+# interrupted branch is a documented hole; pinning False keeps the comparable surface (request/result shapes) honest.
+_mk("tools.context", is_interrupted=lambda: False)
 _mk("plugins.web.keyless_mcp", use_keyless=lambda name, key: KEYLESS["on"],
     search_with_failover=lambda *a, **k: {"success": True, "data": {"web": []}},
     extract_with_failover=lambda *a, **k: [])
