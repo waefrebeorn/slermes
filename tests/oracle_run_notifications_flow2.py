@@ -508,13 +508,26 @@ def install_globals():
             session_owned_by_profile=seam("session_owned_by_profile", ARGMAPS["session_owned_by_profile"]))
     stubmod("tools.ansi_strip", strip_ansi=seam("strip_ansi", ARGMAPS["strip_ansi"]))
     stubmod("tools.process_registry",
+            # gateway/run_notifications.py:1761 imports COMPLETION_OUTPUT_CHARS alongside transform_process_output;
+            # the stub defined only the function, so every completion-event case died with a bare ImportError naming
+            # no module while the port answered. The real value is tools/process_registry.py:57 = 2000, which is the
+            # number the port's own tail-trim uses.
+            COMPLETION_OUTPUT_CHARS=2000,
             transform_process_output=seam("transform_process_output", ARGMAPS["transform_process_output"]),
             process_registry=types.SimpleNamespace(completion_queue=types.SimpleNamespace(id="completion_queue")))
     stubmod("agent.redact", redact_terminal_output=seam("redact_terminal_output", ARGMAPS["redact_terminal_output"]))
-    stubmod("tools.async_delegation",
-            claim_completion_delivery=seam("claim_completion_delivery", ARGMAPS["claim_completion_delivery"]),
-            restore_undelivered_completions=seam("restore_undelivered_completions", ARGMAPS["restore_undelivered_completions"]),
-            sweep_orphaned_completions=seam("sweep_orphaned_completions", ARGMAPS["sweep_orphaned_completions"]))
+    _async_delegation_stub = dict(
+        claim_completion_delivery=seam("claim_completion_delivery", ARGMAPS["claim_completion_delivery"]),
+        restore_undelivered_completions=seam("restore_undelivered_completions", ARGMAPS["restore_undelivered_completions"]),
+        sweep_orphaned_completions=seam("sweep_orphaned_completions", ARGMAPS["sweep_orphaned_completions"]))
+    stubmod("tools.async_delegation", **_async_delegation_stub)
+    # The module moved: gateway/run_notifications.py:1608/1617 imports these from agent.subagents.background now
+    # (`from agent.subagents.background import restore_undelivered_completions`). With only the old path stubbed the
+    # import raised ModuleNotFoundError 'agent.subagents', the case recorded no trace at all, and 11 cases read as port
+    # defects -- the identical rename that hid run_shutdown_flow2's count. The first attempt used
+    # agent.subagents.async_delegation, a name that does not exist, so the import still failed.
+    pkg("agent"); pkg("agent.subagents")
+    stubmod("agent.subagents.background", **_async_delegation_stub)
     stubmod("agent.i18n", t=NS["t"])
     stubmod("uuid", uuid4=lambda: types.SimpleNamespace(hex=materialize(script("uuid4_hex", {}))))
 

@@ -782,7 +782,7 @@ static json_t *tmv_release_wake_for_transport(tmv_ctx_t *ctx, const json_t *args
     tmv_state_set_null(ctx, "wake_owner_transport");
     tmv_state_set_str(ctx, "wake_owner_surface", "");
     const char *const NAMES[] = {"stop_listening"};
-    json_t *imp = tmv_import(ctx, "tools.wake_word", NAMES, 1);
+    json_t *imp = tmv_import(ctx, "speech.wake_word.listener", NAMES, 1);
     if (tmv_is_raise(imp)) {
         if (tmv_caught_by_exception(imp)) json_free(imp);
         else return imp;
@@ -858,7 +858,7 @@ static json_t *tmv_deliver_fd_transcript(tmv_ctx_t *ctx, const json_t *args) {
     const char *tx = tmv_str(text) ? tmv_str(text) : "";
     const char *const NAMES[] = {"is_voice_stop_phrase"};
     bool is_stop = false;
-    json_t *imp = tmv_import(ctx, "tools.voice_mode_transcript", NAMES, 1);
+    json_t *imp = tmv_import(ctx, "speech.voice_mode_transcript", NAMES, 1);
     if (tmv_is_raise(imp)) {
         if (tmv_caught_by_exception(imp)) json_free(imp);
         else return imp;
@@ -903,7 +903,7 @@ static json_t *tmv_voice_toggle_status(tmv_ctx_t *ctx, const json_t *args) {
     json_t *payload = tmv_voice_status_payload(ctx, tmv_args0());
     if (tmv_is_raise(payload)) return payload;
     const char *const NAMES[] = {"check_voice_requirements"};
-    json_t *imp = tmv_import(ctx, "tools.voice_mode", NAMES, 1);
+    json_t *imp = tmv_import(ctx, "speech.voice.mode", NAMES, 1);
     if (tmv_is_raise(imp)) {
         if (tmv_caught_by_exception(imp)) json_free(imp);
         else { json_free(payload); return imp; }

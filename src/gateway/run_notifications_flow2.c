@@ -574,6 +574,19 @@ static json_t *rn2_build_process_completion_event(const json_t *watcher, const j
         raw = rn2_pystr(r);
         json_free(r);
     }
+    /* Mask BEFORE cutting: the reference redacts the assembled text here and again on the truncated tail
+     * (gateway/run_notifications.py:1768, "a window that starts inside a credential hides its prefix from the
+     * masker"). The port redacted only the command and the final output, so this call never happened and the
+     * recorded trace was one redaction short of the reference's three. */
+    {
+        json_t *a = rn2_args();
+        rn2_s(a, "text", raw);
+        json_t *r = rn2_call(s, "_redact_gateway_user_facing_secrets", a);
+        if (rn2_raised(r)) { free(raw); free(cmd); return r; }
+        free(raw);
+        raw = rn2_pystr(r);
+        json_free(r);
+    }
     /* keep the last ~2000 chars snapped to a line boundary, with a marker */
     char *out;
     if (rn2_cplen(raw) > 2000) {

@@ -966,3 +966,33 @@ Two are genuinely the port and are **not** closed:
 
 Left red on purpose: `record_expected.py` would have captured the harness's answers and produced a `MATCH` that means
 nothing (F36). The area stays RED with the two causes above written down.
+
+
+## F38 — three moved modules, one dropped redaction, and a `--only` that matches by PREFIX
+
+**`run_notifications_flow2` (22 -> 0 of 137).** Two causes, both reference-side then port-side:
+
+- `gateway/run_notifications.py:1761` imports `COMPLETION_OUTPUT_CHARS` alongside `transform_process_output`; the stub
+  defined only the function, so completion-event cases died with a bare ImportError naming no module. The real value is
+  `tools/process_registry.py:57` = 2000, the same number the port's own tail-trim uses.
+- `gateway/run_notifications.py:1608/1617` import `restore_undelivered_completions` and `sweep_orphaned_completions` from
+  **`agent.subagents.background`**, while the oracle stubbed `tools.async_delegation`. Same rename that hid
+  `run_shutdown_flow2`. My first attempt stubbed `agent.subagents.async_delegation` -- a name that does not exist -- and
+  the count did not move, which is the check that catches a guessed module home.
+- Then the port: `_build_process_completion_event` redacted the command and the final output but **never the assembled
+  text**, so the trace was one `_redact_gateway_user_facing_secrets` call short of the reference's three. The reference
+  masks BEFORE cutting (`:1768`, "a window that starts inside a credential hides its prefix from the masker"), so the
+  missing call was a redaction hole, not just a trace-order difference.
+
+**`tui_methods_voice_flow` (20 -> 0 of 174).** The port imported `stop_listening` from `tools.wake_word`,
+`is_voice_stop_phrase` from `tools.voice_mode_transcript` and `check_voice_requirements` from `tools.voice_mode`. The
+reference imports `speech.wake_word.listener`, `speech.voice_mode_transcript` and `speech.voice.mode`
+(`tui_gateway/methods_voice.py:333/414/740`). Three renames, one file, all visible in a single trace index.
+
+### `--only` is a PREFIX
+
+`bake_all_oracles.py --only tui_methods_voice_flow` also bakes `tui_methods_voice_flow2`, and
+`record_expected.py --only` likewise recorded `tui_methods_voice_flow2` as `RECORDED_RED` while I was working its
+neighbour. That writes a baseline captured from the RED side, which turns the next sweep into a meaningless `MATCH`.
+The baseline was deleted (`.testbin/expected/tui_methods_voice_flow2.expected`) and the area is back to being honestly
+unmeasured. When two areas share a prefix, bake and record BOTH and check the second's status before trusting either.
