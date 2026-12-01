@@ -17,12 +17,26 @@ import argparse
 import concurrent.futures as cf
 import glob
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+
+
+def _isolated_env() -> dict:
+    """Mirror the runner: HOME and SLERMES_HOME point at ONE temp dir.
+
+    Several oracles assert that isolation and exit 2 without it (`HARNESS-ENV not isolated`), so auditing them with
+    the real HOME reported four perfect-good areas as UNMEASURED. The audit must reproduce the runner's environment or
+    it measures its own harness instead of the oracle.
+    """
+    home = tempfile.mkdtemp(prefix="oracle_load_")
+    return {**os.environ, "PYTHONUTF8": "1", "HOME": home, "SLERMES_HOME": home,
+            "USERPROFILE": home, "HERMES_HOME": home}
 
 
 def classify(name: str, timeout: float) -> tuple[str, str]:
@@ -31,17 +45,23 @@ def classify(name: str, timeout: float) -> tuple[str, str]:
     try:
         p = subprocess.run([sys.executable, path], stdin=subprocess.DEVNULL,
                            capture_output=True, text=True, timeout=timeout, cwd=ROOT,
-                           env={**os.environ, "PYTHONUTF8": "1"})
+                           env=_isolated_env())
     except subprocess.TimeoutExpired:
         return ("TIMEOUT", "%.0fs" % (time.time() - started))
     out = (p.stdout or "") + (p.stderr or "")
-    if "ORACLE " in p.stdout or p.returncode in (0, 1) and "Traceback" not in out:
-        return ("LOADS_OK", out.strip().splitlines()[-1][:160] if out.strip() else "no output")
     tail = [ln for ln in out.strip().splitlines() if ln.strip()]
     why = tail[-1][:160] if tail else "rc=%d, no output" % p.returncode
-    if p.returncode in (0, 1) and "Traceback" not in out:
+    # A dead gate LOADS by raising (traceback) or by its own fail-closed FATAL/VACUOUS guard. Everything else -- a
+    # summary line, an honest "0 cases", a case-count refusal -- proves the module imported and the code ran, which is
+    # all this audit is for. Judging by exit code alone mislabels every stdin-driven oracle that refuses an empty
+    # fixture (5 w27 areas) and every oracle that asserts the runner's HOME isolation (4 w22 areas).
+    if "Traceback (most recent call last)" in out:
+        return ("UNMEASURED", "rc=%d %s" % (p.returncode, why))
+    if "FATAL" in out:
+        return ("UNMEASURED", "rc=%d %s" % (p.returncode, why))
+    if "ORACLE " in out or "VACUOUS" in out or "no cases" in out.lower():
         return ("LOADS_OK", why)
-    return ("UNMEASURED", "rc=%d %s" % (p.returncode, why))
+    return ("LOADS_OK" if p.returncode in (0, 1) else "UNMEASURED", why)
 
 
 def main() -> int:

@@ -2396,3 +2396,16 @@ Two closed with the "drive the real module" fix and are the first areas in this 
 measuring nothing.
 
 **Rule going forward: a new oracle must load bare before it gets cases.** `oracle_load_audit.py` is the gate.
+
+
+## F105 — auxiliary_client_flow3 8 -> 0: a swallowed ImportError is a best-effort guard doing its job
+
+`check_cancelled` (agent/auxiliary_client.py:1286-1300) imports `is_interrupted` from `tools.context` inside a
+`try` whose `except Exception: pass` is deliberate ("Interrupt state is best-effort UX; never a new failure mode"). The
+oracle stubbed `tools.interrupt`, so the real import raised, the guard swallowed it, and the trace stopped one seam
+early -- which reads exactly like the port calling something the reference does not. Stubbing the live import site
+closed all 8 cases of `check_cancelled`/`on_event`/`start` with no port change.
+
+This is the ninth instance of the same class (F96-F103, F105). The generalisation that finally needs to be mechanical:
+**an oracle stub is only valid at the exact path the reference imports from, inside the function body.** A grep for the
+name in the reference is not enough -- grep for the `import` statement.

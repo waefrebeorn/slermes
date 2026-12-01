@@ -285,6 +285,11 @@ def install_stubs():
     tools = _mod("tools")
     tools.__path__ = []
     ti = _mod("tools.interrupt", is_interrupted=SeamFn("is_interrupted"))
+    # auxiliary_client.py:1287 `from tools.context import is_interrupted` -- the import site moved off
+    # tools.interrupt, so the stub bound a name the reference never reads: the ImportError was swallowed by
+    # `except Exception: pass` (a best-effort UX guard) and the trace stopped after the cancel probe. Three
+    # check_cancelled/on_event/start cases were 'C-only events' caused by that, not by the port.
+    _mod("tools.context", is_interrupted=SeamFn("is_interrupted"))
     tools.interrupt = ti
 
 
