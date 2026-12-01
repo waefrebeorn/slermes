@@ -35,6 +35,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bake_lock import bake_lock  # noqa: E402  (one baker at a time; see tests/bake_lock.py)
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CC = r"C:\winlibs\mingw64\bin\gcc.exe"
 _CCACHE = r"C:\msys64\mingw64\bin\ccache.exe"
@@ -552,7 +555,11 @@ def main() -> int:
         fixture = os.path.join(FX, n + ".jsonl")
         with open(fixture, "rb") as fh:
             cases = fh.read()
-        exe, why = build(n)
+        # Two bakers at once corrupt each other: shared objects, shared objcache, a half-written exe. The symptom is
+        # indistinguishable from a dead area (FATAL missing defs / FileNotFoundError / <no output>) and it does not
+        # reproduce alone. Hold the advisory lock across build+run; it is fail-open, so a stuck holder cannot wedge this.
+        with bake_lock(wait_s=120.0):
+            exe, why = build(n)
         if not exe:
             build_failed += 1
             failures.append((n, why))
