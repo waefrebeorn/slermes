@@ -1592,18 +1592,18 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return m2;
     }
-    json_t *m3 = tmp_tools_mod_seam(ctx, "tools.mcp_liveness");
+    json_t *m3 = tmp_tools_mod_seam(ctx, "tools.mcp.liveness");
     if (tmp_is_raise(m3)) {
         json_free(m2); json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return m3;
     }
-    json_t *m4 = tmp_tools_mod_seam(ctx, "tools.mcp_tool_common");
+    json_t *m4 = tmp_tools_mod_seam(ctx, "tools.mcp.common");
     if (tmp_is_raise(m4)) {
         json_free(m3); json_free(m2);
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return m4;
     }
-    json_t *m5 = tmp_tools_mod_seam(ctx, "tools.mcp_tool_scope");
+    json_t *m5 = tmp_tools_mod_seam(ctx, "tools.mcp.scope");
     if (tmp_is_raise(m5)) {
         json_free(m4); json_free(m3); json_free(m2);
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
@@ -1682,7 +1682,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
         tmp_asets(na, "server", name);
         json_t *internal = tmp_call(ctx, "plugins_manifest.portable_mcp_server_name", na);
         if (tmp_is_raise(internal)) { bad = internal; goto fail; }
-        bad = tmp_mod_check(m5, "tools.mcp_tool_scope", "_resolve_server_key");
+        bad = tmp_mod_check(m5, "tools.mcp.scope", "_resolve_server_key");
         if (bad) { json_free(internal); goto fail; }
         json_t *rka = tmp_args0();
         tmp_aset(rka, "server", internal);
@@ -1730,7 +1730,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
         tmp_aset(dla, "internal_name", internal);
         json_t *decl = tmp_call(ctx, "declaration.lookup", dla);
         if (tmp_is_raise(decl)) { json_free(internal); bad = decl; goto fail; }
-        bad = tmp_mod_check(m3, "tools.mcp_liveness", "status");
+        bad = tmp_mod_check(m3, "tools.mcp.liveness", "status");
         if (bad) { json_free(decl); json_free(internal); goto fail; }
         json_t *sta = tmp_args0();
         tmp_aset(sta, "internal_name", internal);
@@ -1751,7 +1751,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
         bad = tmp_ns_attr(status, "state", &state_v);
         if (!bad) bad = tmp_ns_attr(status, "availability", &avail_v);
         if (bad) { json_free(decl); json_free(status); goto fail; }
-        bad = tmp_mod_check(m3, "tools.mcp_liveness", "describe");
+        bad = tmp_mod_check(m3, "tools.mcp.liveness", "describe");
         if (bad) { json_free(decl); json_free(status); goto fail; }
         json_t *dsa = tmp_args0();
         tmp_aset(dsa, "decl", decl);
@@ -1787,9 +1787,9 @@ fail:
 /* PoP: tmp_portable_server_tools @ tui_gateway/methods_tools_plugin_servers.py:_portable_server_tools */
 static json_t *tmp_portable_server_tools(tmp_ctx_t *ctx, const json_t *args) {
     const json_t *native = json_obj_get(args, "native");
-    json_t *m1 = tmp_tools_mod_seam(ctx, "tools.mcp_tool_common");
+    json_t *m1 = tmp_tools_mod_seam(ctx, "tools.mcp.common");
     if (tmp_is_raise(m1)) return m1;
-    json_t *m2 = tmp_tools_mod_seam(ctx, "tools.mcp_tool_scope");
+    json_t *m2 = tmp_tools_mod_seam(ctx, "tools.mcp.scope");
     if (tmp_is_raise(m2)) { json_free(m1); return m2; }
     json_t *declared = tmp_call(ctx, "manager.get_portable_mcp_servers", tmp_args0());
     if (tmp_is_raise(declared)) { json_free(m2); json_free(m1); return declared; }
@@ -1824,7 +1824,7 @@ static json_t *tmp_portable_server_tools(tmp_ctx_t *ctx, const json_t *args) {
                 json_free(id2);
                 if (differ) continue;
             }
-            json_t *bad = tmp_mod_check(m2, "tools.mcp_tool_scope", "_resolve_server_key");
+            json_t *bad = tmp_mod_check(m2, "tools.mcp.scope", "_resolve_server_key");
             if (bad) { raise = bad; break; }
             json_t *rka = tmp_args0();
             tmp_asets(rka, "server", server_name);

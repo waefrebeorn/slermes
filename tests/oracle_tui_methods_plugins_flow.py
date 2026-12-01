@@ -441,7 +441,6 @@ MODULE_ATTRS = {
     "tools.mcp.config": {
         "_interpolate_env_vars": "mcp_tool_config._interpolate_env_vars"},
     "tools.mcp.scope": {"_resolve_server_key": "mcp_tool_scope._resolve_server_key"},
-    "tools.mcp.common": {"_core": "mcp_tool_scope._core"},
     "tools.mcp.liveness": {
         "status": "mcp_liveness.status", "describe": "mcp_liveness.describe"},
     "hermes_cli.config": {"load_config": "config.load_config"},
@@ -600,7 +599,7 @@ SEAM_BUILD = {
 
 
 def module_double(name, ctx):
-    if name == "tools.mcp_tool_common":
+    if name in ("tools.mcp_tool_common", "tools.mcp.common"):
         return types.SimpleNamespace(__tmp_module__=name, _core=core_double(ctx))
     if name == "toolsets":
         data = ctx.io.get("toolsets.data")
