@@ -113,6 +113,14 @@ class Stubs(contextlib.AbstractContextManager):
             cmp=lambda a, b, shallow=False: bool(w.get("same")))  # noqa: ARG005
         consts = types.ModuleType("hermes_constants")
         consts.get_hermes_home = lambda: FakePath(w.get("hermes_home") or "")
+        # hermes_constants.py:495 `mkdir_under_hermes_home(path)` -- the readonly path in the reference calls it, and
+        # the stub without it raised ImportError("cannot import name ... (unknown location)") on 8 cases. It creates
+        # the dir unless a named profile is missing; the fixture's FakePath is the filesystem here, so route through it.
+        def _mkdir_under(path):
+            target = path if isinstance(path, FakePath) else FakePath(path)
+            target.mkdir(parents=True, exist_ok=True)
+            return target
+        consts.mkdir_under_hermes_home = _mkdir_under
         sys.modules["hermes_constants"] = consts
         live._dir_writable = lambda p: bool(w.get("writable"))  # noqa: ARG005
         live._lock_newer_than_install = lambda p: bool(w.get("lock_newer"))  # noqa: ARG005

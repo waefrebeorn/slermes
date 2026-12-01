@@ -56,10 +56,21 @@ def compute(r):
     tt._get_idle_unload_seconds = lambda cfg: 1
     tt._start_idle_unload_watcher = lambda n: None
     sys.modules["tools.transcription_tools"] = tt
+    # speech/transcription/lease.py:44 imports the SAME objects from the moved path, so the double has to answer
+    # there too: with only tools.* registered the reference reached the real transcriber, whose _HAS_FASTER_WHISPER is
+    # False in this venv, and answered "faster-whisper not installed" while the C answered from the script -- 8
+    # 'port defects' that were one stale stub path.
+    for _pkg in ("speech", "speech.transcription"):
+        if _pkg not in sys.modules:
+            _m = types.ModuleType(_pkg)
+            _m.__path__ = [QUARRY + "/" + _pkg.replace(".", "/")]
+            sys.modules[_pkg] = _m
+    sys.modules["speech.transcription.transcriber"] = tt
 
     tl = types.ModuleType("tools.transcription_local")
     tl._normalize_local_model = lambda x: model_name
     sys.modules["tools.transcription_local"] = tl
+    sys.modules["speech.transcription.local"] = tl
 
     seq = iter([0.0, elapsed / 1000.0])
 

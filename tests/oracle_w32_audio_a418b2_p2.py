@@ -107,6 +107,12 @@ def _lease_call(lease):
 _lifecycle.acquire_tts_lease = _lease_call
 _lifecycle.release_tts_lease = _lease_call
 sys.modules["tools.tts_tool_lifecycle"] = _lifecycle
+# hermes_cli/web_routers/audio.py:368 imports the pair from `speech.synthesis.lifecycle` (the tools.* shim is the old
+# home), so with only the old path registered the route ran the REAL lifecycle: warm_tts_provider answered
+# {"provider":"openai","warmed":False,"action":"noop"} and the real lease set answered 1, while the C answered from the
+# fixture's scripted result -- 8 "port differences" that were one stale stub path.
+from speech.synthesis import lifecycle as _real_lifecycle  # noqa: E402  (import first: the package must exist)
+sys.modules["speech.synthesis.lifecycle"] = _lifecycle
 
 
 def voice_label(r):

@@ -24,7 +24,7 @@ extern "C" {
 #endif
 
 /* StandaloneSendPolicy field count, in declaration order. */
-#define W24_SENDTARGET_A3CD9E_POLICY_FIELDS 9
+#define W24_SENDTARGET_A3CD9E_POLICY_FIELDS 11
 
 /* req: {ref} -> [stripped_ref, null] when the stripped ref is non-empty, else
  * null (fall through to core's generic id rules). */

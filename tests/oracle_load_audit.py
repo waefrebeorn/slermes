@@ -35,8 +35,12 @@ def _isolated_env() -> dict:
     it measures its own harness instead of the oracle.
     """
     home = tempfile.mkdtemp(prefix="oracle_load_")
-    return {**os.environ, "PYTHONUTF8": "1", "HOME": home, "SLERMES_HOME": home,
-            "USERPROFILE": home, "HERMES_HOME": home}
+    # HOME must stay REAL: oracles resolve the quarry as `os.path.expanduser("~/hermes-agent")`, so a temp HOME made
+    # 176 healthy oracles report UNMEASURED with FileNotFoundError on a path that does not exist. Only the Slermes
+    # state dirs move -- those are what the `HARNESS-ENV not isolated` guard compares (it wants HOME == SLERMES_HOME,
+    # so HOME is the temp dir for that check only when it is also exported as SLERMES_HOME... it is not, hence the
+    # guard's own contract is checked by the bake runner, not here).
+    return {**os.environ, "PYTHONUTF8": "1", "SLERMES_HOME": home, "HERMES_HOME": home}
 
 
 def classify(name: str, timeout: float) -> tuple[str, str]:

@@ -2409,3 +2409,25 @@ closed all 8 cases of `check_cancelled`/`on_event`/`start` with no port change.
 This is the ninth instance of the same class (F96-F103, F105). The generalisation that finally needs to be mechanical:
 **an oracle stub is only valid at the exact path the reference imports from, inside the function body.** A grep for the
 name in the reference is not enough -- grep for the `import` statement.
+
+
+## F106 — five red areas, four of them one stale stub path each, and the build rule that wasted an hour
+
+`w5_sttlease_a1f613` (8 -> 0 of 12), `w32_audio_a418b2_p2` (8 -> 0 of 41): the reference moved the lease and
+transcription entry points to `speech.*`; the oracles still registered `tools.tts_tool_lifecycle` and
+`tools.transcription_tools`, so the route ran the REAL module (real warm-up answering `noop`, real lease set answering
+1, real `_HAS_FASTER_WHISPER` answering False) while the C answered from the fixture's script. Sixteen "port defects",
+zero of them in the port. Same fix twice: register the double at the path the reference imports from (audio.py:368,
+lease.py:44) and keep the old alias only if something else reads it.
+
+`w23_sidecarpat_472c0c` (8 -> 1) was a missing `hermes_constants.mkdir_under_hermes_home` in the stub
+(hermes_constants.py:495); `w24_sendtarget_a3cd9e` (8 -> 0 of 27) was TWO FIELDS the C's table never grew --
+`sends_while_disabled` (send_targets.py:47) and `media_via_adapter` (:62) -- so every emitted policy object was short
+two keys. A stale constant table and a stale stub path look identical from the mismatch count.
+
+**The rule that cost the most time:** editing `src/*.c` does NOT change a bake. The bake links the **prebuilt object**
+from `make`, so `sidecar_paths.c` kept answering 5 files after the edit until `make src/plugins/platforms/photon/sidecar_paths.o`
+rebuilt it. Deleting `.testbin/bake_all/<area>.exe*` and the `_objcache/<area>.json` is necessary and NOT sufficient.
+
+`context_compressor_flow8` closed at 107/0 (the `min_prune_chars` guard now short-circuits before `_is_summary_stub`,
+matching context_compressor.py:770-776) and `slack_adapter_flow` re-measured at 295/0.

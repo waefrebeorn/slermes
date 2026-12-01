@@ -24,6 +24,10 @@ static const char *const k_mirror_files[] = {
     "package.json",
     "package-lock.json",
     "patch-spectrum-mixed-attachments.mjs",
+    /* plugins/platforms/photon/sidecar_paths.py:33-34 -- two sidecars added upstream that this table never picked
+       up, so `mirror_files` reported 5 where the reference reports 7 (w23_sidecarpat_472c0c case "constant"). */
+    "send-format.mjs",
+    "stream-staleness.mjs",
     ".npmrc"
 };
 #define SP_MIRROR_N (sizeof(k_mirror_files) / sizeof(k_mirror_files[0]))

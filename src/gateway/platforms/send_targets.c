@@ -21,9 +21,12 @@
 #include "noc_w24_sendtarget_a3cd9e.h"
 
 /* StandaloneSendPolicy fields, in declaration order. */
+/* gateway/platforms/send_targets.py:41-62 declaration order. Two fields added upstream were missing here
+   (`sends_while_disabled` :47 and `media_via_adapter` :62), so the emitted policy object was short two keys on
+   every case -- w24_sendtarget_a3cd9e counted 8 "port differences" for one stale table. */
 static const char *const ST_FIELDS[W24_SENDTARGET_A3CD9E_POLICY_FIELDS] = {
-    "label", "media", "all_sends", "captionable", "empty_list_between_chunks",
-    "forward_force_document", "mentions", "text_direct", "reply_file_over",
+    "label", "media", "all_sends", "sends_while_disabled", "captionable", "empty_list_between_chunks",
+    "forward_force_document", "mentions", "text_direct", "reply_file_over", "media_via_adapter",
 };
 
 static const json_t *st_arg(const json_t *req, const char *key) {
@@ -118,7 +121,7 @@ json_t *w24_sendtarget_a3cd9e_regex_groups(const json_t *req) {
 static json_t *st_default(size_t index) {
     switch (index) {
     case 0:  return json_string("");        /* label */
-    case 8:  return json_number(0);         /* reply_file_over */
+    case 9:  return json_number(0);         /* reply_file_over */
     default: return json_bool(false);
     }
 }
