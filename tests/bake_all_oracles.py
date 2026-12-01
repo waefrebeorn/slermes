@@ -37,7 +37,9 @@ import time
 from contextlib import suppress
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake_lock import bake_lock  # noqa: E402  (one baker at a time; see tests/bake_lock.py)
+from bake_lock import bake_lock  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "watercup"))
+import oracle_client  # noqa: E402  (one baker at a time; see tests/bake_lock.py)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CC = r"C:\winlibs\mingw64\bin\gcc.exe"
@@ -677,8 +679,8 @@ def main() -> int:
         # case that echoes a non-ASCII character made the oracle die with UnicodeEncodeError printing its own verdict --
         # and the area was reported as "<no output>" while the identical pair ran green from a shell that had
         # PYTHONUTF8 set. Two areas sat in that state.
-        grade = subprocess.run([PYBIN, oracle], input=out.stdout, capture_output=True,
-                               env=(_oenv or dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")))
+        grade = oracle_client.grade(oracle, out.stdout, python=PYBIN, env=_oenv,
+                                    argv=[PYBIN, oracle], timeout=180)
         if _odir:
             shutil.rmtree(_odir, ignore_errors=True)
         tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])

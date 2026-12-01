@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from contextlib import suppress
 
@@ -37,8 +38,29 @@ sys.path.insert(0, os.path.join(TESTS, "watercup"))
 
 import bake_all_oracles as bake          # noqa: E402
 import ledger                            # noqa: E402
+import oracle_client                     # noqa: E402
 
 PY = bake.PYBIN
+_NO_DAEMON = os.environ.get("SLERMES_NO_ORACLE_DAEMON") == "1"
+
+
+def _oracle_run(oracle: str, payload: bytes, oracle_env: dict, sandboxed: bool) -> subprocess.CompletedProcess:
+    """Grade one area's output through the shared oracle daemon (see watercup/oracle_client.py)."""
+    return oracle_client.grade(
+        oracle, payload, python=PY, env=(oracle_env if sandboxed else None),
+        argv=ledger._oracle_argv(oracle), runner=ledger.run_bounded,
+    )
+    with _DAEMON_LOCK:
+        for _attempt in (0, 1):
+            try:
+                if _DAEMON is None:
+                    _DAEMON = _OracleDaemon()
+                return _DAEMON.run(oracle, payload)
+            except Exception:            # noqa: BLE001 -- a dead daemon must not lose the area
+                if _DAEMON is not None:
+                    _DAEMON.close()
+                _DAEMON = None
+    return ledger.run_bounded(ledger._oracle_argv(oracle), payload, oracle_env, 180)
 
 
 _EPOCH_DELTA = 11644473600        # seconds from 1601-01-01 (FILETIME) to 1970-01-01 (Unix)
@@ -125,7 +147,7 @@ def record(area: str, force: bool) -> tuple[str, str]:
     if rows and not any(isinstance(d, dict) and _answered(d) for d in rows):
         return area, "NO_ANSWERS"
 
-    grade = ledger.run_bounded(ledger._oracle_argv(oracle), run.stdout, oracle_env, 180)
+    grade = _oracle_run(oracle, run.stdout, oracle_env, sandboxed=bool(env))
     green = grade.returncode == 0
     body = run.stdout.replace(b"\r\n", b"\n")
     exe_sig = _sig(exe)
