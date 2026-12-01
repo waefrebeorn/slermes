@@ -959,15 +959,11 @@ static json_t *oar_validation_error_json(const oar_verr *err, const char *param)
     json_set(body, "error", e);
     json_t *out = json_object();
     json_set(out, "status", json_number(400));
-    /* The observable artefact is the RESPONSE BODY, which aiohttp's web.json_response serialises with json.dumps:
-     * text with ", " / ": " separators and ensure_ascii. Emitting the object itself made every validation-error case
-     * incomparable with Python (measured: py a JSON string, c a JSON object). */
-    {
-        char *text = json_dumps_default(body);
-        json_set(out, "body", text ? json_string(text) : json_null());
-        free(text);
-        json_free(body);
-    }
+    /* The observable artefact is the response CONTENT, and the reference hands the handler a dict:
+     * {"error": {"message":…, "type":"invalid_request_error", "param":…, "code":…}} (api_server_openai_routes.py
+     * _multimodal_validation_error). Re-measured 2026-12-01: py body is an object, so the pre-serialised string this
+     * used to emit was the older shape and every case in the bucket read as a mismatch. */
+    json_set(out, "body", body);
     return out;
 }
 
@@ -982,12 +978,8 @@ static json_t *oar_error_json(const char *message) {
     json_set(body, "error", e);
     json_t *out = json_object();
     json_set(out, "status", json_number(400));
-    {
-        char *text = json_dumps_default(body);
-        json_set(out, "body", text ? json_string(text) : json_null());
-        free(text);
-        json_free(body);
-    }
+    /* Object, not a pre-serialised string -- same measurement as above (_error_response, param/code None). */
+    json_set(out, "body", body);
     return out;
 }
 

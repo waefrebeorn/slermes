@@ -8,9 +8,6 @@ behind, the entry says so and the red stays.
 
 | area | cases | why it is red | what clears it |
 | --- | --- | --- | --- |
-| `w27_apiservero_1a4ac2_p3` | 14 of 48 | exposed 2026-12-01 by `tests/oracle_drift.py` + a re-bake: the recorded answer was older than the quarry file the oracle reads, so the sweep said MATCH against a stale expectation. Buckets not yet read. | bucket the 14 and port |
-| `ms_providers_flow` | 4 of 154 | all four are `_finalize_picker_rows` with a model missing from the row. The C calls the `model_requires_account_discovery` seam; the reference resolves it through an in-function `from hermes_cli.models import _model_requires_account_discovery` (`model_switch_providers.py:1343-1349`) which reaches the module the oracle DOES stub, yet the PY trace stays empty -- the call is not reaching the recorder, so the branch is decided by the real function and the row is left alone. Making in-function imports use the seam is a gate fix, not a port fix. | route the in-function import through the recorder (or exec the function with its globals rebound) |
-| `relay_protocol_flow` | 4 of 207 | same exposure. | bucket the 4 |
 | `w21_context_1bf504` | 2 of 28 | gate defect, not a port defect: both failing cases carry a `$SLERMES_HOME` path; the bake runs the harness with `SLERMES_HOME` set to the isolated dir while the oracle process inherits it unset, so `expand()` produces `/prof` -> `C:\prof` in py and the isolated path in C. The two processes are comparing different directories. | run the oracle in the same env as the harness (or stop deriving case paths from ambient env) |
 | `w5_recovery_15f063` | cleared | the C's embedded startup script was missing upstream's `('pydantic-core', ...), ('pydantic', ...)` checks. Regenerated the literal from the live `pm/recovery.py` expression; 16/0. | done |
 
@@ -45,3 +42,20 @@ re-bake and a re-record return to `155 cases, 0 mismatches`.
   `AttributeError` INSIDE `_git_out`, whose own `except Exception: return None` swallowed it — the reference
   "returned None without calling anything" and the C looked like it was inventing a git call. With `DEVNULL`
   restored, one real port gap remained: the C's recorded kwargs omitted `stdin`. Added; 10 -> 0.
+
+## Cleared 2026-12-01 (third pass): the last three, each with its measurement
+
+- `w27_apiservero_1a4ac2_p3` 48/0 (was 14). One shape, two functions: `_multimodal_validation_error` and
+  `_error_response` pre-serialised the error body with `json_dumps_default` behind a comment claiming a past
+  measurement said py emits a string. The live reference hands back the dict; emitting the object closed all 14.
+  `w27_apiservero_1a4ac2_p1` 43/0 and `_p2` 43/0 re-baked to confirm nothing else used the string form.
+- `relay_protocol_flow` 207/0 (was 4). `_dialed_without_credentials` (`gateway/relay/ws_transport.py:466`), a
+  `False` the port never initialised. Two rounds: adding it near `_handshake_succeeded` changed nothing and produced an
+  EMPTY key diff; upstream sets it last, after `_auth_retry_pending`, and the state compare is order-sensitive.
+- `ms_providers_flow` 154/0 (was 4). `_finalize_picker_rows` imports `model_retirement` inside the branch
+  (`hermes_cli/model_switch_providers.py:1343-1344`). The oracle stubbed `hermes_cli` with `__path__=[]` but not
+  `hermes_cli.model_retirement`, so the first in-function import raised and the branch was never measured; adding the
+  quarry root to `sys.path` "fixed" the ImportError by letting the REAL module load, which silenced the recorder
+  instead. Stub the submodule, keep the reference package unimportable, give the recorder an ARGMAP entry (a missing
+  one surfaces as `{"__raise__": "KeyError"}`, indistinguishable from a port defect), and add the short-circuited
+  `model_retirement` seam to the C. 2 -> 0.

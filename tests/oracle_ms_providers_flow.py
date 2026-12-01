@@ -61,11 +61,11 @@ SRC = str(QUARRY / "hermes_cli" / "model_switch_providers.py")
 CP_SRC = str(QUARRY / "hermes_cli" / "config_providers.py")
 AA_SRC = str(QUARRY / "hermes_cli" / "anon_auth.py")
 
-# Functions imported INSIDE a ported function (`from hermes_cli.codex_models import
-# codex_model_requires_account_discovery`, used by _finalize_picker_rows) resolve only if the quarry root is
-# importable. Without it the reference raises ImportError for those cases and they are unmeasured, not red.
-if str(QUARRY) not in sys.path:
-    sys.path.insert(0, str(QUARRY))
+# The reference imports two helpers INSIDE _finalize_picker_rows (model_switch_providers.py:1343-1344):
+#   from hermes_cli.model_retirement import model_retirement
+#   from hermes_cli.models import _model_requires_account_discovery
+# `hermes_cli` is stubbed with __path__=[] below, so an unstubbed submodule is an ImportError at call time. Both are
+# stubbed with recorders; without the retirement stub the first import dies and the branch is never measured.
 
 NAME = "ms_providers_flow"
 
@@ -223,6 +223,10 @@ ARGMAP = {
                                              "headers": k.get("headers"), "api_mode": k.get("api_mode")},
     "is_provider_enabled": lambda a, k: {"cfg": a[0]},
     "model_requires_account_discovery": lambda a, k: {"slug": a[0], "model": a[1]},
+    # model_switch_providers.py:1344 -- model_retirement(slug, current_model); the KeyError from a missing ARGMAP
+    # entry surfaced as "PY raised KeyError" and read like a port defect.
+    "model_retirement": lambda a, k: {"provider": a[0], "model": a[1]},
+    "codex_model_requires_account_discovery": lambda a, k: {"slug": a[0], "model": a[1]},
     "load_config": lambda a, k: {},
     "same_base_url_origin": lambda a, k: {"url": a[0], "base_url": a[1]},
 }
@@ -295,6 +299,11 @@ def install_module_stubs(scripts, env):
                  union_with_portal_paid_recommendations=recorder("union_with_portal_paid_recommendations", scripts),
                  cached_fetch_api_models=recorder("cached_fetch_api_models", scripts),
                  _model_requires_account_discovery=recorder("model_requires_account_discovery", scripts))
+    mod("hermes_cli.model_retirement",
+        model_retirement=recorder("model_retirement", scripts))
+    mod("hermes_cli.codex_models",
+        codex_model_requires_account_discovery=recorder("codex_model_requires_account_discovery", scripts),
+        codex_model_requires_account_discovery_or_none=recorder("codex_model_requires_account_discovery", scripts))
     cc = mod("hermes_cli.chat_catalog",
              without_generation_models=recorder("without_generation_models", scripts))
     mp = mod("hermes_cli.models_pricing",

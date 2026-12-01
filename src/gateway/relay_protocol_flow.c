@@ -647,6 +647,9 @@ static json_t *rp_wst_init(rp_io_t *io, const json_t *in, json_t *st)
     json_set(st, "_dial_generation", json_number(0));
     json_set(st, "_auth_retry_generation", json_null());
     json_set(st, "_auth_retry_pending", json_bool(false));
+    /* ws_transport.py:466 -- LAST in upstream's __init__, after _auth_retry_pending. Position matters: the state
+     * compare is order-sensitive, so a key set in the wrong place reports as a mismatch with an empty key diff. */
+    json_set(st, "_dialed_without_credentials", json_bool(false));
     return json_null();
 }
 

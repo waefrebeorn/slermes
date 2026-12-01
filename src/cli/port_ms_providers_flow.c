@@ -1000,6 +1000,19 @@ json_t *msp_finalize_picker_rows(msp_ctx *ctx, json_t *results, const json_t *us
                 bool needs = msp_truthy(r);
                 json_free(r);
                 if (needs) break;
+                /* ... or model_retirement(str(row.get("slug") or ""), current_model) (model_switch_providers.py:1349).
+                 * Short-circuit: only reached when the discovery probe said no, which is why the seam order in the
+                 * trace is part of the contract. */
+                {
+                    json_t *a2 = json_object();
+                    msp_arg_copy(a2, "provider", json_obj_get(row, "slug"));
+                    msp_arg_str(a2, "model", current_model);
+                    json_t *r2 = msp_call(ctx, "model_retirement", a2);
+                    if (msp_exc_pending(ctx)) { json_free(r2); free(kept); return NULL; }
+                    bool retired = msp_truthy(r2);
+                    json_free(r2);
+                    if (retired) break;
+                }
                 json_t *nm = json_array();
                 json_append(nm, json_string(current_model));
                 if (msp_is_arr(models))

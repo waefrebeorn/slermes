@@ -822,8 +822,19 @@ def main():
                 print("MISMATCH [%s] case %d" % (func, n))
                 for key in ("ret", "trace", "st"):
                     if canon(got.get(key)) != canon(want.get(key)):
-                        print("  %s GOT : %s" % (key, json.dumps(got.get(key), ensure_ascii=False)[:700]))
-                        print("  %s WANT: %s" % (key, json.dumps(want.get(key), ensure_ascii=False)[:700]))
+                        # A fixed 700-char slice hid this class of mismatch entirely: the dicts agreed for the
+                        # first 700 bytes and diverged after it, so every print looked identical. Name the keys
+                        # that actually differ and show only those values.
+                        g, w = got.get(key), want.get(key)
+                        if isinstance(g, dict) and isinstance(w, dict) and key == "st":
+                            diff = [k for k in sorted(set(g) | set(w)) if canon(g.get(k)) != canon(w.get(k))]
+                            print("  st DIFFERS at %s" % (", ".join(diff),))
+                            for k in diff:
+                                print("    %s GOT : %s" % (k, json.dumps(g.get(k), ensure_ascii=False)[:400]))
+                                print("    %s WANT: %s" % (k, json.dumps(w.get(k), ensure_ascii=False)[:400]))
+                        else:
+                            print("  %s GOT : %s" % (key, json.dumps(g, ensure_ascii=False)[:700]))
+                            print("  %s WANT: %s" % (key, json.dumps(w, ensure_ascii=False)[:700]))
     print("ORACLE %s: %d cases, %d mismatches" % (NAME, n, mism))
     if n == 0:
         return 1

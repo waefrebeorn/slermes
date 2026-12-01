@@ -632,6 +632,14 @@ def main() -> int:
                                env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
         tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])
         tail = tail[-1] if isinstance(tail, list) else tail
+        if not tail.startswith("ORACLE "):
+            # The verdict is the product, not the stream it was printed on. An oracle that writes its ORACLE line to
+            # stderr (a stray print, a warning handler) reported "<no output> [rc=0 ... err=ORACLE ...]" -- the number
+            # was right there and the console showed it as missing, which is how a future red would go unread.
+            for _ln in reversed(grade.stderr.decode("utf-8", "replace").strip().splitlines()):
+                if _ln.startswith("ORACLE "):
+                    tail = _ln
+                    break
         if grade.returncode != 0 or tail == "<no output>":
             # "<no output>" alone says nothing: it hid an oracle that had printed to stderr and exited non-zero, and two
             # areas sat "failing" while the identical harness-and-oracle pair ran green by hand. Report the bytes.

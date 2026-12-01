@@ -2572,3 +2572,31 @@ a look-alike class turns a specific contract into a generic one and the gate can
 wrote. Regenerating from the generator dropped them and the oracle's own seam-vs-fixture check caught it — which is the
 only reason the gap was visible: the check existed, the fixture had drifted, and nothing else compared the two. When a
 fixture is derived, regenerate before editing it, and treat "fixture key set != registry" as a red gate, not noise.
+
+## F119 — a field set in the wrong ORDER is indistinguishable from a missing field
+`relay_protocol_flow` reported four `__init__` cases differing at `_dialed_without_credentials` (null vs false):
+the port never set `ws_transport.py:466`. After adding it next to `_handshake_succeeded` the area still failed, and the
+key-level diff came back **empty** — every key equal. The compare is order-sensitive, so a key inserted at the wrong
+position is reported as "differs at <nothing>", which reads like a phantom.
+Place the field where upstream sets it (`ws_transport.py:466`, last, after `_auth_retry_pending`) and the empty-diff
+state disappears. Corollary for gate authors: when a key diff is empty but the value compare failed, the difference is
+ORDER — sort both sides or say so, never print nothing.
+
+## F120 — "measured once" is the weakest kind of comment
+`api_server_openai_routes.c` carried a comment asserting the observable error body was a serialised STRING ("measured:
+py a JSON string, c a JSON object"), so the port dumped the body through `json_dumps_default`. Re-measured against the
+live reference: py's body is an OBJECT (`_multimodal_validation_error` returns the content dict). All 14 mismatches in
+`w27_apiservero_1a4ac2_p3` were that one shape. A comment that records a past measurement without the command that
+repeats it will outlive its truth; state the reference file:line instead.
+
+## F121 — an in-function import can walk past the seam recorder
+`_finalize_picker_rows` imports its two helpers inside the branch (`model_switch_providers.py:1343-1344`). Two ways to
+get this wrong, both silent-ish:
+  * if the reference package is importable, the import resolves to the REAL function and the recorder never fires --
+    the C shows a seam call, py shows none, and the branch is decided by live code (this is what adding the quarry root
+    to `sys.path` did: it converted a loud ImportError into a quiet semantic drift);
+  * if the parent package is stubbed with `__path__=[]` but the submodule is not, the import raises ImportError at call
+    time and the case is unmeasured, not red.
+Stub every submodule an in-function import names AND keep the reference package unimportable. And give each recorder
+name an ARGMAP entry: a missing entry raises KeyError inside the recorder, which serialises as
+`{"__raise__": "KeyError"}` and reads exactly like a port defect.
