@@ -75,6 +75,10 @@ for _d in _header_dirs():
 # `void *sm_validate_profile_name(void) { return 0; }`), so the harness called a function that returned 0 and never
 # wrote `err`, and every case printed stack garbage. A gate must never stub its own subject.
 PROTECTED_PREFIXES = ("sm_", "regex_", "json_", "mm_", "cc_", "antr_", "acv2_", "hc_", "w8_",
+                      # cpmc_ happened too: the first credential_pool_model_cooldowns bake stubbed
+                      # cpmc_first_429_rotates and its four helpers (the gate's own subject) because the
+                      # symbol index was one build behind, and every case then "measured" `return 0`.
+                      "cpmc_",
                       # NEVER stub crypto. Stubbing EVP_sha256 made every digest silently "" (a fingerprint and a
                       # session id became empty strings) while the harness still exited 0 -- measured here.
                       "EVP_", "HMAC", "OPENSSL_", "BN_", "RSA_", "EC_", "SHA256_", "MD5_", "BIO_", "X509_")

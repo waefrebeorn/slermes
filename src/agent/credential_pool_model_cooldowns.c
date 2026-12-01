@@ -15,8 +15,21 @@
  * clock, _exhausted_ttl, _normalize_error_context's reset_at and
  * _exhausted_until are injected: they are the only impure readers the policy
  * has.
+ *
+ * Two areas share this translation unit because they are two halves of one
+ * module (agent/credential_pool_model_cooldowns.py):
+ *   - w20_credential_86c0f9 -- the COOLDOWN WRITERS and readers of the stored
+ *     model_cooldowns maps (pool_failure_reason, model_cooldown_until,
+ *     merge_model_cooldowns, the mixin methods), below;
+ *   - credential_pool_model_cooldowns -- the FIRST-429 ROTATION DECISION
+ *     (account_window_spent, usage_allowance_spent, _reset_outlasts_live_wait,
+ *     _idle_sibling, first_429_rotates), at the end of the file.
+ * _idle_sibling calls w20_credential_86c0f9_model_cooldown_until: the module's
+ * own model_cooldown_until, ported once and reused, never restated.
  */
 #include "hermes_json.h"
+#include "hermes_credential_pool_model_cooldowns.h"
+#include "noc_credtstamp.h"
 #include "noc_w20_credential_86c0f9.h"
 
 #include <math.h>
@@ -360,4 +373,170 @@ json_t *w20_credential_86c0f9_limit_state(const json_t *entries, const json_t *m
     json_free(benched);
     json_free(usable);
     return out;
+}
+
+/* ======================================================================
+ * credential_pool_model_cooldowns area -- the FIRST-429 ROTATION DECISION
+ * agent/credential_pool_model_cooldowns.py:49-87 (account_window_spent,
+ * usage_allowance_spent, _reset_outlasts_live_wait, _idle_sibling,
+ * first_429_rotates). The writer half of the module is above (w20_*).
+ * ====================================================================== */
+
+const char *const cpmc_account_wide_plan_windows[CPMC_ACCOUNT_WIDE_PLAN_WINDOWS_LEN] = {
+    "five_hour", "seven_day",
+};
+const char *const cpmc_usage_limit_reason_tokens[CPMC_USAGE_LIMIT_REASON_TOKENS_LEN] = {
+    "usage_limit_reached", "gousagelimit",
+};
+const char *const cpmc_usage_limit_message_tokens[CPMC_USAGE_LIMIT_MESSAGE_TOKENS_LEN] = {
+    "usage limit reached", "usage limit has been reached",
+};
+
+/* (error_context or {}).get(key): a falsy/absent context reads as {} and any
+ * non-dict value is outside the live domain (upstream would AttributeError). */
+static const json_t *cpmc_ctx_get(const json_t *error_context, const char *key) {
+    if (!error_context || error_context->type != JSON_OBJECT) return NULL;
+    return json_obj_get(error_context, key);
+}
+
+/* `bool((error_context or {}).get(key))` -- raw Python truthiness. */
+static int cpmc_ctx_truthy(const json_t *error_context, const char *key) {
+    return cp86c0_truthy(cpmc_ctx_get(error_context, key));
+}
+
+/* `str(value or "")` for the two string comparisons downstream. Only a JSON
+ * string can ever equal a window name or carry a usage token: str(5) == "5",
+ * str(["five_hour"]) == "['five_hour']", str(True) == "True", and every falsy
+ * value reads as "" -- none of them matches. So the non-string cases collapse to
+ * "absent" without changing an answer. */
+static const char *cpmc_ctx_str(const json_t *error_context, const char *key) {
+    const json_t *v = cpmc_ctx_get(error_context, key);
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+/* ASCII str.lower(); the fixture domain is ASCII (header). */
+static char *cpmc_lower_dup(const char *s) {
+    size_t n = s ? strlen(s) : 0, i;
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    for (i = 0; i < n; i++) out[i] = (char)tolower((unsigned char)s[i]);
+    out[n] = 0;
+    return out;
+}
+
+/* `any(t in hay for t in tokens)` -- substring search; tokens are non-empty so an
+ * empty haystack can never match. */
+static int cpmc_token_hit(const char *hay, const char *const *tokens, size_t n) {
+    size_t i;
+    if (!hay || !hay[0]) return 0;
+    for (i = 0; i < n; i++) if (tokens[i] && tokens[i][0] && strstr(hay, tokens[i])) return 1;
+    return 0;
+}
+
+/* --- account_window_spent (:49-51) ---------------------------------------- */
+
+bool cpmc_account_window_spent(const json_t *error_context) {
+    /* str(... .get("subscription_window") or "") in ACCOUNT_WIDE_PLAN_WINDOWS:
+     * exact membership, NO strip/lower (:50 -- record_plan_window (:40) is the
+     * one that normalises, this reader does not). */
+    const char *window = cpmc_ctx_str(error_context, "subscription_window");
+    size_t i;
+    if (!window) return false;
+    for (i = 0; i < CPMC_ACCOUNT_WIDE_PLAN_WINDOWS_LEN; i++)
+        if (!strcmp(window, cpmc_account_wide_plan_windows[i])) return true;
+    return false;
+}
+
+/* --- usage_allowance_spent (:54-61) --------------------------------------- */
+
+bool cpmc_usage_allowance_spent(const json_t *error_context) {
+    bool hit;
+    char *reason, *message;
+    /* `bool(... .get("subscription_window"))` -- ANY rejected window, account-wide
+     * or a single family (:60). */
+    if (cpmc_ctx_truthy(error_context, "subscription_window")) return true;
+    reason = cpmc_lower_dup(cpmc_ctx_str(error_context, "reason"));
+    message = cpmc_lower_dup(cpmc_ctx_str(error_context, "message"));
+    hit = cpmc_token_hit(reason, cpmc_usage_limit_reason_tokens, CPMC_USAGE_LIMIT_REASON_TOKENS_LEN) ||
+          cpmc_token_hit(message, cpmc_usage_limit_message_tokens, CPMC_USAGE_LIMIT_MESSAGE_TOKENS_LEN);
+    free(reason);
+    free(message);
+    return hit;
+}
+
+/* --- _reset_outlasts_live_wait (:82-87) ----------------------------------- */
+
+bool cpmc_reset_outlasts_live_wait(const json_t *error_context, double now) {
+    double reset_at;
+    /* _parse_absolute_timestamp is the repo's measured credtstamp port (header). */
+    if (!credtstamp_parse_absolute_timestamp(cpmc_ctx_get(error_context, "reset_at"), &reset_at))
+        return false;
+    /* `reset_at is not None and reset_at - time.time() > LIVE_RETRY_WAIT_CAP_S`:
+     * strictly greater -- a reset exactly one cap away still leaves the retry
+     * worth making. */
+    return reset_at - now > CPMC_LIVE_RETRY_WAIT_CAP_S;
+}
+
+/* --- _idle_sibling (:72-79) ----------------------------------------------- */
+
+/* attr equality for `e.id != failed_id` / `e.runtime_api_key != failed_key`,
+ * where failed may be None (getattr(failed, "id", None) -> None). */
+static bool cpmc_attr_eq(json_t *entry, const char *key, const char *want) {
+    const char *got = json_get_str(entry, key, NULL);
+    if (!got || !want) return got == want;   /* both absent, or exactly one */
+    return strcmp(got, want) == 0;
+}
+
+bool cpmc_idle_sibling(const cpmc_pool_t *pool, const json_t *failed,
+                       const json_t *model, double now) {
+    const char *failed_id = NULL, *failed_key = NULL;
+    json_t *entries;
+    bool found = false;
+    size_t i;
+
+    if (!pool || !pool->entries) return false;
+    if (failed && failed->type == JSON_OBJECT) {
+        failed_id = json_get_str(failed, "id", NULL);
+        failed_key = json_get_str(failed, "runtime_api_key", NULL);
+    }
+    /* pool.entries() -- the seam, called exactly here (:79), inside any(). */
+    entries = pool->entries(pool->self);
+    if (entries && entries->type == JSON_ARRAY) {
+        for (i = 0; i < entries->c.count && !found; i++) {
+            json_t *e = entries->c.items[i];
+            const char *status;
+            json_t *until;
+            bool cooling;
+            if (!e || e->type != JSON_OBJECT) continue;
+            if (cpmc_attr_eq(e, "id", failed_id)) continue;                /* e.id != failed_id */
+            if (cpmc_attr_eq(e, "runtime_api_key", failed_key)) continue;  /* different key */
+            /* e.last_status not in (STATUS_DEAD, STATUS_EXHAUSTED) */
+            status = json_get_str(e, "last_status", NULL);
+            if (status && (!strcmp(status, CPMC_STATUS_DEAD) || !strcmp(status, CPMC_STATUS_EXHAUSTED)))
+                continue;
+            /* model_cooldown_until(e, model) is None -- the same module's port. */
+            until = w20_credential_86c0f9_model_cooldown_until(
+                json_obj_get(e, "model_cooldowns"), model, now);
+            cooling = until && until->type != JSON_NULL;
+            json_free(until);
+            if (cooling) continue;
+            found = true;
+        }
+    }
+    json_free(entries);
+    return found;
+}
+
+/* --- first_429_rotates (:64-69) ------------------------------------------- */
+
+bool cpmc_first_429_rotates(const json_t *error_context, const cpmc_pool_t *pool,
+                            const json_t *failed, const json_t *model, double now) {
+    /* `usage_allowance_spent(ec) or (_reset_outlasts_live_wait(ec) and
+     * _idle_sibling(pool, failed, model))` -- the or/and short-circuit is load
+     * bearing: pool.entries() is not consulted unless both earlier disjuncts
+     * fail, and a sole credential keeps its one retry for the long wait
+     * (#147070). */
+    if (cpmc_usage_allowance_spent(error_context)) return true;
+    if (!cpmc_reset_outlasts_live_wait(error_context, now)) return false;
+    return cpmc_idle_sibling(pool, failed, model, now);
 }

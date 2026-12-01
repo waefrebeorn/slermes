@@ -783,7 +783,7 @@ static const cmf_feature_t CMF_LEFT_CORE[] = {
     CMF_FEATURE("wecom", "WeCom",
         "WECOM_* settings, platforms.wecom and WECOM_HOME_CHANNEL are unchanged",
         NULL, 0, NULL, 0, NULL, 0, NULL, 0, 55),
-    CMF_FEATURE("wecom", "WeCom callback",
+    CMF_FEATURE("wecom_callback", "WeCom callback",
         "WECOM_CALLBACK_* settings and platforms.wecom_callback are unchanged",
         NULL, 0, NULL, 0, NULL, 0, NULL, 0, 55),
     CMF_FEATURE("weixin", "Weixin",
@@ -1358,9 +1358,42 @@ char *cmf_first_cause(const char *error) {
 }
 
 /* ── _install_one ──────────────────────────────────────────────────────── */
+
+/* LeftCoreFeature.platform (hermes_cli/left_core_migration/rows.py:78) — the gateway platform the plugin
+ * ships. Read by the refused-install notice (migrate.py:484) and the installer-lock timeout notice (migrate.py:437). */
+static const char *cmf_feature_platform(const cmf_feature_t *f) {
+    static const struct { const char *plugin; const char *platform; } rows[] = {
+        { "homeassistant", "homeassistant" }, { "yuanbao", "yuanbao" },
+        { "dingtalk", "dingtalk" }, { "wecom", "wecom" },
+        { "wecom_callback", "wecom_callback" }, { "weixin", "weixin" },
+        { "qqbot", "qqbot" }, { "feishu", "feishu" },
+    };
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; i++)
+        if (strcmp(rows[i].plugin, f->plugin) == 0) return rows[i].platform;
+    return "";
+}
+
+/* _ships_by_default (migrate.py:394-399): *feature*'s catalog entry is a default plugin of the official/verified
+ * tier, so every home gets it and its arrival is no news of a move. Pinned from the live catalog
+ * (hermes_cli.plugin_catalog.get_live_catalog_entry + DEFAULT_TIERS) for the rows in CMF_LEFT_CORE: only these
+ * two are `default` there. */
+static bool cmf_ships_by_default(const cmf_feature_t *f) {
+    return strcmp(f->plugin, "weixin") == 0 || strcmp(f->plugin, "qqbot") == 0;
+}
+
 static char *cmf_install_ok_msg(const cmf_feature_t *f) {
     cmf_buf_t b; cmf_binit(&b);
     cmf_bput(&b, "  \xe2" "\x9c" "\x93" " ");
+    if (cmf_ships_by_default(f)) {   /* migrate.py:472-473 */
+        cmf_bput(&b, "Installed the '");
+        cmf_bput(&b, f->plugin);
+        cmf_bput(&b, "' plugin from the catalog for ");
+        cmf_bput(&b, f->label);
+        cmf_bput(&b, ", which this profile is set up for (");
+        cmf_bput(&b, f->unchanged);
+        cmf_bput(&b, ").");
+        return b.s;
+    }
     cmf_bput(&b, f->label);
     cmf_bput(&b, " moved out of core \xe2" "\x80" "\x94" " installed the '");
     cmf_bput(&b, f->plugin);
@@ -1370,17 +1403,28 @@ static char *cmf_install_ok_msg(const cmf_feature_t *f) {
     return b.s;
 }
 
+/* The refused-install notice (migrate.py:479-486): the subject depends on whether the plugin ships by default,
+ * and a row with a gateway platform promises the retry at the next gateway start instead of "run it now".
+ * Not modelled: the `kept_disabled` variant above it (migrate.py:467-471), which needs kept_off_sentence(). */
 static char *cmf_install_fail_msg(const cmf_feature_t *f, const char *cause, const char *cmd) {
     cmf_buf_t b; cmf_binit(&b);
     cmf_bput(&b, "  \xe2" "\x9a" "\xa0" " ");
     cmf_bput(&b, f->label);
-    cmf_bput(&b, " moved out of core and its '");
+    cmf_bput(&b, cmf_ships_by_default(f) ? " is set up in this profile, but its"
+                                         : " moved out of core and its");
+    cmf_bput(&b, " '");
     cmf_bput(&b, f->plugin);
     cmf_bput(&b, "' plugin could not be installed automatically: ");
     cmf_bput(&b, cause);
-    cmf_bput(&b, ". Run `");
-    cmf_bput(&b, cmd);
-    cmf_bput(&b, "`.");
+    if (cmf_feature_platform(f)[0]) {
+        cmf_bput(&b, ". Hermes retries at the next gateway start; `");
+        cmf_bput(&b, cmd);
+        cmf_bput(&b, "` installs it now.");
+    } else {
+        cmf_bput(&b, ". Run `");
+        cmf_bput(&b, cmd);
+        cmf_bput(&b, "`.");
+    }
     return b.s;
 }
 
@@ -1407,16 +1451,47 @@ static json_t *cmf_noticed(cmf_io_t *io, const char *home_posix, const cmf_featu
     return NULL;
 }
 
-/* PoP: cmf_install_one @ hermes_cli/left_core_migration.py:_install_one */
-json_t *cmf_install_one(cmf_io_t *io, const char *home, const cmf_feature_t *f, bool process_env) {
-    char *home_posix = cmf_path_posix(home);
+/* `except TimeoutError` (migrate.py:434). */
+static bool cmf_is_timeout(const json_t *spec) {
+    return spec && strcmp(json_get_str((json_t *)spec, "type", ""), "TimeoutError") == 0;
+}
+
+/* _record_installed (migrate.py:402-408): a provider plugin resolves in this same call, then the install
+ * marker is written; an unreadable/unwritable config only logs. NULL when it returned, else a raise. */
+static json_t *cmf_record_installed(cmf_io_t *io, const char *home, const char *home_posix,
+                                    const cmf_feature_t *f) {
+    json_t *r = cmf_seam(io, "refresh_bound_home", json_object());
+    if (cmf_raised(r)) return r;
+    json_free(r);
+    json_t *r2 = cmf_record_migration(io, home, f);
+    if (!cmf_raised(r2)) { json_free(r2); return NULL; }
+    json_t *spec = cmf_raise_spec(r2);
+    if (!cmf_exc_is_exception(spec)) return r2;   /* SystemExit escapes except Exception */
+    cmf_buf_t db; cmf_binit(&db);
+    cmf_bput(&db, "left-core install marker not written for ");
+    cmf_bput(&db, home_posix);
+    cmf_bput(&db, ": ");
+    cmf_bput(&db, json_get_str(spec, "message", ""));
+    json_t *args = json_object();
+    json_set(args, "message", json_string(db.s ? db.s : ""));
+    free(db.s);
+    json_free(r2);
+    json_t *r3 = cmf_seam(io, "logger_debug", args);
+    if (cmf_raised(r3)) return r3;
+    json_free(r3);
+    return NULL;
+}
+
+/* _install_locked (migrate.py:448-487): the install itself, under the lock. */
+static json_t *cmf_install_locked_c(cmf_io_t *io, const char *home, const char *home_posix,
+                                    const cmf_feature_t *f, bool process_env) {
     json_t *args = json_object();
     json_set(args, "plugin", json_string(f->plugin));
     json_t *r = cmf_seam(io, "install", args);
     json_t *result = NULL;
     if (cmf_raised(r)) {
         json_t *spec = cmf_raise_spec(r);
-        if (!cmf_exc_is_exception(spec)) { free(home_posix); return r; }
+        if (!cmf_exc_is_exception(spec)) return r;
         result = json_object();
         json_set(result, "ok", json_bool(false));
         json_set(result, "error", json_string(json_get_str(spec, "message", "")));
@@ -1428,54 +1503,47 @@ json_t *cmf_install_one(cmf_io_t *io, const char *home, const cmf_feature_t *f, 
         char msg[128];
         snprintf(msg, sizeof msg, "'%s' object has no attribute 'get'", cmf_py_typename(result));
         json_free(result);
-        free(home_posix);
         return cmf_make_raise("AttributeError", msg);
     }
-    if (cmf_truthy(json_obj_get(result, "ok"))) {
-        r = cmf_seam(io, "refresh_bound_home", json_object());
-        if (cmf_raised(r)) { json_free(result); free(home_posix); return r; }
+    bool ok = cmf_truthy(json_obj_get(result, "ok"));
+    /* if not result.get("ok") and plugin_present(feature.plugin, home): owed, not installed -- the tree is on
+     * disk but the enable was refused, so the placed marker enables it in this tree (migrate.py:457-459). The
+     * marker write is filesystem-only (see the _placed double), so only the probe is observable. */
+    if (!ok) {
+        args = json_object();
+        json_set(args, "plugin", json_string(f->plugin));
+        json_set(args, "home", json_string(home_posix));
+        r = cmf_seam(io, "plugin_present", args);
+        if (cmf_raised(r)) { json_free(result); return r; }
         json_free(r);
-        json_t *r2 = cmf_record_migration(io, home, f);
-        if (cmf_raised(r2)) {
-            json_t *spec = cmf_raise_spec(r2);
-            if (!cmf_exc_is_exception(spec)) {
-                json_free(result); free(home_posix);
-                return r2;   /* SystemExit escapes except Exception */
-            }
-            cmf_buf_t db; cmf_binit(&db);
-            cmf_bput(&db, "left-core install marker not written for ");
-            cmf_bput(&db, home_posix);
-            cmf_bput(&db, ": ");
-            cmf_bput(&db, json_get_str(spec, "message", ""));
-            args = json_object();
-            json_set(args, "message", json_string(db.s ? db.s : ""));
-            free(db.s);
-            json_free(r2);
-            json_t *r3 = cmf_seam(io, "logger_debug", args);
-            if (cmf_raised(r3)) { json_free(result); free(home_posix); return r3; }
-            json_free(r3);
-        } else {
-            json_free(r2);
-        }
+    }
+    if (ok) {
+        json_t *ri = cmf_record_installed(io, home, home_posix, f);
+        if (ri) { json_free(result); return ri; }
         char *msg = cmf_install_ok_msg(f);
         json_t *nr = cmf_noticed(io, home_posix, f, process_env, &msg);
-        if (nr) { free(msg); json_free(result); free(home_posix); return nr; }
+        if (nr) { free(msg); json_free(result); return nr; }
         args = json_object();
         json_set(args, "message", json_string(msg));
         free(msg);
         r = cmf_seam(io, "say", args);
         json_free(result);
-        free(home_posix);
         if (cmf_raised(r)) return r;
         json_free(r);
         return json_bool(true);
     }
+    /* if not result.get("raced"): an enable that only lost to other selection writers waits out no backoff
+     * (migrate.py:477). */
     args = json_object();
-    json_set(args, "home", json_string(home_posix));
-    json_set(args, "plugin", json_string(f->plugin));
-    r = cmf_seam(io, "note_failure", args);
-    if (cmf_raised(r)) { json_free(result); free(home_posix); return r; }
-    json_free(r);
+    if (!cmf_truthy(json_obj_get(result, "raced"))) {
+        json_set(args, "home", json_string(home_posix));
+        json_set(args, "plugin", json_string(f->plugin));
+        r = cmf_seam(io, "note_failure", args);
+        if (cmf_raised(r)) { json_free(result); return r; }
+        json_free(r);
+    } else {
+        json_free(args);
+    }
     json_t *errval = json_obj_get(result, "error");
     char *errstr = cmf_truthy(errval) ? cmf_py_str(errval) : strdup("");
     char *cause = cmf_first_cause(errstr);
@@ -1484,23 +1552,138 @@ json_t *cmf_install_one(cmf_io_t *io, const char *home, const cmf_feature_t *f, 
     json_set(args, "plugin", json_string(f->plugin));
     json_set(args, "home", json_string(home_posix));
     r = cmf_seam(io, "install_command", args);
-    if (cmf_raised(r)) { free(cause); json_free(result); free(home_posix); return r; }
+    if (cmf_raised(r)) { free(cause); json_free(result); return r; }
     char *cmd = cmf_py_str(r);
     json_free(r);
     char *msg = cmf_install_fail_msg(f, cause ? cause : "", cmd ? cmd : "");
     free(cause);
     free(cmd);
     json_t *nr = cmf_noticed(io, home_posix, f, process_env, &msg);
-    if (nr) { free(msg); json_free(result); free(home_posix); return nr; }
+    if (nr) { free(msg); json_free(result); return nr; }
     args = json_object();
     json_set(args, "message", json_string(msg));
     free(msg);
     r = cmf_seam(io, "say", args);
     json_free(result);
-    free(home_posix);
     if (cmf_raised(r)) return r;
     json_free(r);
     return json_bool(false);
+}
+
+/* _install_one's `except TimeoutError` handler (migrate.py:434-445): another Hermes process holds the
+ * installer lock. Nothing was tried, so no failure is stamped: say what is happening and report False. */
+static json_t *cmf_install_one_timeout(cmf_io_t *io, const char *home_posix, const cmf_feature_t *f,
+                                       bool process_env) {
+    json_t *args = json_object();
+    json_set(args, "home", json_string(home_posix));
+    json_set(args, "plugin", json_string(f->plugin));
+    json_t *r = cmf_seam(io, "installing_in_background", args);
+    if (cmf_raised(r)) return r;
+    bool background = cmf_truthy(r);
+    json_free(r);
+    cmf_buf_t b; cmf_binit(&b);
+    char *msg = NULL;
+    if (background) {
+        cmf_bput(&b, "  \xe2" "\x84" "\xb9" " ");            /* U+2139 ℹ */
+        cmf_bput(&b, f->label);
+        cmf_bput(&b, ": the '");
+        cmf_bput(&b, f->plugin);
+        cmf_bput(&b, "' plugin is being installed in the background now; ");
+        cmf_bput(&b, cmf_feature_platform(f)[0]
+            ? "a running gateway connects it once it is ready (no restart needed)"
+            : "new sessions pick it up once it lands");
+        cmf_bput(&b, ".");
+        msg = b.s;
+    } else {
+        args = json_object();
+        json_set(args, "plugin", json_string(f->plugin));
+        json_set(args, "home", json_string(home_posix));
+        r = cmf_seam(io, "install_command", args);
+        if (cmf_raised(r)) { free(b.s); return r; }
+        char *cmd = cmf_py_str(r);
+        json_free(r);
+        cmf_binit(&b);
+        cmf_bput(&b, "  \xe2" "\x9a" "\xa0" " ");            /* U+26A0 ⚠ */
+        cmf_bput(&b, f->label);
+        cmf_bput(&b, ": another Hermes process is still installing plugins, so the '");
+        cmf_bput(&b, f->plugin);
+        cmf_bput(&b, "' plugin was not installed now. Hermes retries at the next start; `");
+        cmf_bput(&b, cmd ? cmd : "");
+        cmf_bput(&b, "` installs it now.");
+        free(cmd);
+        msg = b.s;
+    }
+    json_t *nr = cmf_noticed(io, home_posix, f, process_env, &msg);
+    if (nr) { free(msg); return nr; }
+    args = json_object();
+    json_set(args, "message", json_string(msg));
+    free(msg);
+    r = cmf_seam(io, "say", args);
+    if (cmf_raised(r)) return r;
+    json_free(r);
+    return json_bool(false);
+}
+
+/* Inside `with installer_lock(wait)` (migrate.py:418-433). */
+static json_t *cmf_install_one_locked(cmf_io_t *io, const char *home, const char *home_posix,
+                                      const cmf_feature_t *f, bool process_env) {
+    /* if _installed_for_good(home, feature.plugin): another Hermes process placed it while this one waited
+     * (migrate.py:419-426). _installed_for_good's markers never exist here (see the seam contract), so it is
+     * the plugin_present seam -- the same call homes.py:211 makes. */
+    json_t *args = json_object();
+    json_set(args, "plugin", json_string(f->plugin));
+    json_set(args, "home", json_string(home_posix));
+    json_t *r = cmf_seam(io, "plugin_present", args);
+    if (cmf_raised(r)) return r;
+    bool present = cmf_truthy(r);
+    json_free(r);
+    if (present) {
+        /* logger.info(...) migrate.py:420 — output only, nothing observable */
+        json_t *ri = cmf_record_installed(io, home, home_posix, f);
+        if (ri) return ri;
+        /* Loaded here as this process's own install would load it (migrate.py:423-425). */
+        args = json_object();
+        json_set(args, "plugin", json_string(f->plugin));
+        r = cmf_seam(io, "activate_plugin_now", args);
+        if (cmf_raised(r)) return r;
+        json_free(r);
+        return json_bool(true);
+    }
+    /* Rechecked under the lock: the default installer may have placed this plugin while we waited and the
+     * user removed it since; its one automatic install is spent (migrate.py:427-432). */
+    json_t *config = cmf_read_config(io, home);
+    if (cmf_raised(config)) return config;
+    bool spent = cmf_marked(config, "_default_plugins_installed", f);
+    json_free(config);
+    if (spent) return json_bool(false);   /* logger.info, no output */
+    return cmf_install_locked_c(io, home, home_posix, f, process_env);   /* migrate.py:433 */
+}
+
+/* PoP: cmf_install_one @ hermes_cli/left_core_migration/migrate.py:_install_one */
+json_t *cmf_install_one(cmf_io_t *io, const char *home, const cmf_feature_t *f, bool process_env) {
+    char *home_posix = cmf_path_posix(home);
+    /* with installer_lock(wait): migrate.py:416-418. A machine-wide lock: TimeoutError when another process
+     * holds it past `wait` (the reference's default, 900.0 s). */
+    json_t *args = json_object();
+    json_set(args, "wait", json_number(900.0));
+    json_t *r = cmf_seam(io, "installer_lock", args);
+    if (cmf_raised(r)) {
+        if (!cmf_is_timeout(cmf_raise_spec(r))) { free(home_posix); return r; }
+        json_free(r);
+        r = cmf_install_one_timeout(io, home_posix, f, process_env);
+        free(home_posix);
+        return r;
+    }
+    json_free(r);
+    r = cmf_install_one_locked(io, home, home_posix, f, process_env);
+    /* except TimeoutError: migrate.py:434 — the handler wraps the whole with-block, so a TimeoutError raised
+     * anywhere inside it (plugin_present, a marker touch, say) ends here too. */
+    if (cmf_raised(r) && cmf_is_timeout(cmf_raise_spec(r))) {
+        json_free(r);
+        r = cmf_install_one_timeout(io, home_posix, f, process_env);
+    }
+    free(home_posix);
+    return r;
 }
 
 /* ── migrate_home ──────────────────────────────────────────────────────── */
@@ -1724,7 +1907,8 @@ json_t *cmf_backend_for(cmf_io_t *io, const char *kind) {
 /* ── _bootstrap / _ensure_bootstrap_env ────────────────────────────────── */
 
 /* PoP: cmf_bootstrap @ hermes_cli/config_backend.py:_bootstrap */
-json_t *cmf_bootstrap(cmf_io_t *io, const char *home, const char *project_env, bool once) {
+json_t *cmf_bootstrap(cmf_io_t *io, const char *home, const char *project_env, bool once, bool home_elsewhere_set,
+                      bool home_elsewhere) {
     /* (once and _BOOTSTRAPPED) short-circuits BEFORE the ident read. */
     if (once && cmf_state_bootstrapped(io)) return json_null();
     json_t *owner = cmf_state_owner(io);   /* borrowed */
@@ -1737,21 +1921,27 @@ json_t *cmf_bootstrap(cmf_io_t *io, const char *home, const char *project_env, b
     if (io && io->state) json_set(io->state, "_BOOTSTRAP_OWNER", json_copy(r));
     json_free(r);
 
+    /* hermes_cli/config_backend.py:349-351: apply_config_bootstrap_env(_bootstrap_names, home, project_env,
+     * home_elsewhere=home_elsewhere) — two POSITIONAL paths plus the keyword-only home_elsewhere, which no case
+     * passes (the oracle's run_case and this harness both leave it None). */
     json_t *args = json_object();
+    json_t *pos = json_array();
     if (home) {
         char *hp = cmf_path_posix(home);
-        json_set(args, "home", json_string(hp));
+        json_append(pos, json_string(hp));
         free(hp);
     } else {
-        json_set(args, "home", json_null());
+        json_append(pos, json_null());
     }
     if (project_env) {
         char *pp = cmf_path_posix(project_env);
-        json_set(args, "project_env", json_string(pp));
+        json_append(pos, json_string(pp));
         free(pp);
     } else {
-        json_set(args, "project_env", json_null());
+        json_append(pos, json_null());
     }
+    json_set(args, "args", pos);
+    json_set(args, "home_elsewhere", home_elsewhere_set ? json_bool(home_elsewhere) : json_null());
     r = cmf_seam(io, "apply_config_bootstrap_env", args);
     bool propagate = false;
     if (cmf_raised(r)) {
@@ -1774,7 +1964,7 @@ json_t *cmf_bootstrap(cmf_io_t *io, const char *home, const char *project_env, b
 /* PoP: cmf_ensure_bootstrap_env @ hermes_cli/config_backend.py:_ensure_bootstrap_env */
 json_t *cmf_ensure_bootstrap_env(cmf_io_t *io) {
     if (!cmf_state_bootstrapped(io))
-        return cmf_bootstrap(io, NULL, NULL, true);
+        return cmf_bootstrap(io, NULL, NULL, true, false, false);
     return json_null();
 }
 

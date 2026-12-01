@@ -187,7 +187,7 @@ static json_t *arh2_harness_run(arh2_ctx *ctx, const char *func, json_t *in, jso
     if (strcmp(func, "_recover_rate_limit") == 0)
         return arh2_recover_rate_limit(ctx, arh2_get(in, "pool"), arh2_bdef(in, "has_retried_429", false),
                 arh2_get(in, "error_context"), arh2_get(in, "api_key_hint"), arh2_get(in, "credential_id"),
-                arh2_bdef(in, "rotate_and_swap", false));
+                arh2_bdef(in, "rotate_and_swap", false), arh2_get(in, "model"));
     if (strcmp(func, "_build_anthropic_client_from_runtime") == 0) {
         json_t *agent = arh2_h_agent(in);
         json_t *r = arh2_build_anthropic_client_from_runtime(ctx, agent, arh2_get(in, "rt"));

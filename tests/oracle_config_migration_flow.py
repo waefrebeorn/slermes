@@ -36,14 +36,18 @@ Representation contract (both sides):
 - str(Path) in logger formatting is normalized to as_posix on both sides.
 """
 import ast
+import atexit
 import copy
 import dataclasses
 import importlib
+import importlib.util
 import json
 import logging
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import types
 import contextlib
@@ -69,6 +73,14 @@ os.environ.setdefault("HOME", str(QUARRY.parent))
 os.environ.setdefault("USERPROFILE", str(QUARRY.parent))
 os.environ.setdefault("LOCALAPPDATA", str(QUARRY.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_HERE.parent / ".testbin" / "cmf_home"))
+
+# Hermetic CWD. Cases name their home as the relative string "h", and the live reference mkdir()s/touch()es
+# marker files under it (homes.py:190-196, used by migrate.py:450-464), which created a real
+# <repo>/h/cache/left-core.installing-<plugin> directory inside the repo. Run in a private temp dir instead and
+# drop it at exit. Everything the oracle reads is absolute (QUARRY, LCM_SRC, CB_SRC, HERMES_HOME).
+_WORKDIR = tempfile.mkdtemp(prefix="cmf_oracle_")
+os.chdir(_WORKDIR)
+atexit.register(shutil.rmtree, _WORKDIR, ignore_errors=True)
 
 OSERROR_FAMILY = {
     "OSError", "PermissionError", "FileNotFoundError", "FileExistsError",
@@ -263,6 +275,21 @@ def extract():
 
 
 LCM_NS, CB_NS = extract()
+
+# Every submodule of the package reads the table as `from . import rows as table` (hints.py:27, provider_use.py,
+# feature_use.py ...), so the extracted defs need `table` in their globals or they die with
+# "name 'table' is not defined" -- 7 of the record_core_use mismatches were exactly that. It is a LIVE view over the
+# namespace, because line ~476 above replaces LEFT_CORE with per-case notices; a snapshot would silently go stale.
+class _TableView:
+    @property
+    def LEFT_CORE(self):
+        return LCM_NS["LEFT_CORE"]
+
+    def __getattr__(self, name):
+        raise AttributeError(f"oracle table view has no {name!r} (add it to _TableView if rows.py exports it)")
+
+
+LCM_NS.setdefault("table", _TableView())
 LCM_BASE_LEFT_CORE = LCM_NS["LEFT_CORE"]
 CB_REAL = {name: CB_NS[name] for name in
            ("read_config_doc", "config_exists", "write_config_keys",
@@ -468,6 +495,34 @@ def install_stubs(ctx, inp):
                                              warning=lambda *a, **k: None,
                                              info=lambda *a, **k: None)
 
+    # ── filesystem marker doubles ──
+    # homes.py:190 _placed / homes.py:194 _installing hand back a marker Path under ``home/cache`` that
+    # _install_locked mkdir/touch/unlink-es (migrate.py:450-464). Handing out a REAL Path wrote
+    # tests/h/cache/left-core.installing-spotify into the CWD, and the next case's _installed_for_good marker
+    # probe then read it back ("owed"), which sent homes.py:213 into the live gateway.config_loader.
+    # The C never touches the disk for a marker, so the writes are modelled as no-ops.
+    class _MarkerPath:
+        def __init__(self, p):
+            self.path = p
+            self.parent = self
+
+        def mkdir(self, *a, **k):
+            return None
+
+        def touch(self, *a, **k):
+            return None
+
+        def unlink(self, *a, **k):
+            return None
+
+    LCM_NS["_placed"] = lambda home, plugin: _MarkerPath(home / "cache" / f"left-core.placed-{plugin}")
+    LCM_NS["_installing"] = lambda home, plugin: _MarkerPath(home / "cache" / f"left-core.installing-{plugin}")
+    # homes.py:206 _installed_for_good = plugin_present(plugin, home) minus the markers an unfinished
+    # automatic install left. With the marker writes above the home never has one, so the live body's answer
+    # is exactly the plugin_present seam -- called with the same (plugin, home) the live body passes.
+    LCM_NS["_installed_for_good"] = lambda home, plugin: record_call(
+        "plugin_present", {"plugin": plugin, "home": home})
+
     def notice_rec(plugin):
         def call(home, *, process_env=False):
             return record_call("feature_notice",
@@ -480,6 +535,29 @@ def install_stubs(ctx, inp):
     stub_mod("hermes_cli.config",
              atomic_config_write=seam("atomic_config_write", lambda path, config: {"path": path, "config": config}),
              read_user_config_raw=seam("read_user_config_raw", lambda path: {"path": path}))
+    # hermes_cli.auth imports `from hermes_cli.config import atomic_config_replace, config_exists, get_hermes_home,
+    # get_config_path, read_raw_config, require_readable_config_before_write` at MODULE scope (auth.py:253-255), so all
+    # six names must exist or the install path dies with ImportError before a single seam fires. Cloning the real config
+    # module is not an option -- it imports the whole tree (config_defaults, config_version_stamp, ...) -- and quietly
+    # stubbing them is worse. These are import-site satisfiers that raise LOUD if anything actually calls them: no case
+    # may rely on behaviour this oracle has not modelled as a seam.
+    def _config_boundary(name):
+        def _f(*a, **k):
+            raise AssertionError(
+                f"oracle: hermes_cli.config.{name} was CALLED; model it as a seam (and in the C) before relying on this")
+        _f.__name__ = name
+        return _f
+
+    _cfg_stub = sys.modules["hermes_cli.config"]
+    # the same seam the backend stub answers, so the C's single config_exists call decides both
+    _cfg_stub.config_exists = seam("config_exists", lambda path: {"path": path})
+    # hermes_cli.config re-exports the DEFAULT table (it is `from hermes_cli.config_defaults import DEFAULT_CONFIG`);
+    # the gate compares that table, and the stub for config_defaults already carries the double.
+    _cfg_stub.DEFAULT_CONFIG = sys.modules["hermes_cli.config_defaults"].DEFAULT_CONFIG
+    for _n in ("atomic_config_replace", "get_hermes_home", "get_config_path", "read_raw_config",
+               "require_readable_config_before_write"):
+        if _n not in vars(_cfg_stub):
+            setattr(_cfg_stub, _n, _config_boundary(_n))
     CB_MOD.config_exists = seam("config_exists", lambda path: {"path": path})
     CB_MOD.read_config_doc = seam("read_config_doc", lambda path: {"path": path})
     stub_mod("hermes_cli.toolset_validation",
@@ -488,6 +566,29 @@ def install_stubs(ctx, inp):
              parse_config_string_list=seam("parse_config_string_list", lambda value: {"value": value}))
     stub_mod("hermes_cli.config_defaults", DEFAULT_CONFIG=DefaultConfigDouble())
     stub_mod("hermes_cli.config_version_stamp", note_first_stamp=_note_first_stamp)
+    # hermes_cli.default_plugins / hermes_cli.plugins_activation are IN-FUNCTION imports of the install path
+    # (left_core_migration/migrate.py:416 installer_lock, :424 activate_plugin_now, :435
+    # installing_in_background, :463 forget_unfinished, :719 installing_marker). Left real, the oracle took a
+    # live file lock and ran the live plugin activator. They are true boundaries -- a machine lock, the
+    # running process's plugin registry -- so each one the reference calls is a seam the C models too.
+    def _installer_lock(wait):
+        record_call("installer_lock", {"wait": wait})
+        return contextlib.nullcontext()
+
+    stub_mod("hermes_cli.default_plugins",
+             installer_lock=_installer_lock,
+             installing_in_background=seam("installing_in_background",
+                                           lambda home, plugin: {"home": home, "plugin": plugin}),
+             # migrate.py:463 unlinks a marker file under the lock: filesystem, unobserved by a case.
+             forget_unfinished=lambda home, plugin: None,
+             # homes.py:210 left_unfinished: the same marker probe as _installed_for_good, always false here.
+             left_unfinished=lambda home, plugin: False,
+             installing_marker=lambda home, plugin: home / "cache" / f"left-core.installing-{plugin}",
+             placed_marker=lambda home, plugin: home / "cache" / f"left-core.placed-{plugin}",
+             _pass_in_flight=lambda: False)
+    stub_mod("hermes_cli.plugins_activation",
+             activate_plugin_now=seam("activate_plugin_now", lambda plugin: {"plugin": plugin}),
+             reload_running_gateway=lambda *a, **k: None)
     stub_mod("providers", refresh_bound_home=seam("refresh_bound_home", lambda: {}))
     stub_mod("utils",
              atomic_roundtrip_yaml_save=seam("atomic_roundtrip_yaml_save",
@@ -504,11 +605,20 @@ def install_stubs(ctx, inp):
     # Do not enumerate utils' surface by hand (env_float, file_signature, fast_safe_load, default_new_file_mode, ...):
     # the install path imports it lazily and every missing name is a fresh ImportError. Start from the REAL module.
     try:
-        import utils as _real_utils
+        # `import utils` would return the STUB we just installed (sys.modules wins), so the loop copied the stub onto
+        # itself and env_float / file_signature stayed missing. Load the real file by path instead.
+        _uspec = importlib.util.spec_from_file_location(
+            "_real_utils", os.path.join(QUARRY, "utils", "__init__.py"))
+        _real_utils = importlib.util.module_from_spec(_uspec)
+        sys.modules["_real_utils"] = _real_utils
+        _uspec.loader.exec_module(_real_utils)
         _stub = sys.modules["utils"]
         for _k, _v in vars(_real_utils).items():
             if not _k.startswith("__") and _k not in vars(_stub):
-                setattr(_stub, _k, _v)
+                try:
+                    setattr(_stub, _k, _v)
+                except Exception:
+                    pass
     except Exception as _e:  # pragma: no cover - report, do not hide
         print("WARN oracle: could not clone real utils:", _e)
 
@@ -637,7 +747,8 @@ def run_case(func, inp):
         elif func == "bootstrap":
             h = Path(inp["home"]) if inp.get("home") is not None else None
             pe = Path(inp["project_env"]) if inp.get("project_env") is not None else None
-            CB_REAL["_bootstrap"](h, pe, once=inp.get("once", False))
+            CB_REAL["_bootstrap"](h, pe, once=inp.get("once", False),
+                                  home_elsewhere=inp.get("home_elsewhere"))
         elif func == "ensure_bootstrap_env":
             CB_REAL["_ensure_bootstrap_env"]()
         elif func == "route":

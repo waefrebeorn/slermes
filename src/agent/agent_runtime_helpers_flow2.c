@@ -42,7 +42,7 @@
  * by the claimed ports; this port uses arh2_.
  */
 #include "hermes_json.h"
-
+#include "hermes_credential_pool_model_cooldowns.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1345,14 +1345,6 @@ static json_t *arh2_entry_for(const json_t *entries, const char *key, const json
         if (arh2_json_eq(arh2_get(entries->c.items[i], key), val)) return entries->c.items[i];
     return NULL;
 }
-static bool arh2_contains_tok(const char *hay, const json_t *toks) {
-    if (!hay || !arh2_is_arr(toks)) return false;
-    for (size_t i = 0; i < toks->c.count; i++) {
-        const char *t = arh2_jstr(toks->c.items[i]);
-        if (t[0] && strstr(hay, t)) return true;
-    }
-    return false;
-}
 static json_t *arh2_rotate_swap(arh2_ctx *ctx, const char *reason) {
     json_t *a = json_object();
     json_set(a, "code", json_number(429));
@@ -1363,9 +1355,16 @@ static json_t *arh2_rotate_swap(arh2_ctx *ctx, const char *reason) {
     return arh2_pair_bool(ok, !ok);
 }
 /* PoP: arh2_recover_rate_limit @ agent/agent_runtime_helpers.py:_recover_rate_limit */
+/* `pool.entries()` for the rotation decision, as a lazily CALLED seam: the port
+ * below must not read the pool unless first_429_rotates reaches _idle_sibling,
+ * exactly as the live `and` short-circuit does (credential_pool_model_cooldowns.py:69). */
+typedef struct arh2_pool_src { arh2_ctx *ctx; } arh2_pool_src;
+static json_t *arh2_pool_entries_seam(void *self) {
+    return arh2_pool_entries(((arh2_pool_src *)self)->ctx);
+}
 static json_t *arh2_recover_rate_limit(arh2_ctx *ctx, json_t *pool,
         bool has_retried_429, json_t *error_context, json_t *api_key_hint,
-        json_t *credential_id, bool rotate_unused) {
+        json_t *credential_id, bool rotate_unused, json_t *model) {
     (void)pool; (void)rotate_unused;
     json_t *current = NULL;
     if (!arh2_is_none(credential_id)) {
@@ -1397,15 +1396,20 @@ static json_t *arh2_recover_rate_limit(arh2_ctx *ctx, json_t *pool,
                  a, false);
         return arh2_rotate_swap(ctx, "rate limit, pre-exhausted");
     }
-    bool usage = false;
-    if (arh2_is_obj(error_context)) {
-        char *reason = arh2_lower_dup(arh2_sdef(error_context, "reason", ""));
-        char *msg = arh2_lower_dup(arh2_sdef(error_context, "message", ""));
-        usage = arh2_contains_tok(reason, arh2_get(ctx->env, "usage_limit_reason_tokens")) ||
-                arh2_contains_tok(msg, arh2_get(ctx->env, "usage_limit_message_tokens"));
-        free(reason); free(msg);
-    }
-    if (!has_retried_429 && !usage) return arh2_pair_bool(false, true);
+    /* `if not has_retried_429 and not first_429_rotates(error_context, pool, current_entry, model)`
+     * (agent/agent_runtime_helpers.py:545-546). The decision is the REAL port of
+     * agent/credential_pool_model_cooldowns.py:64 -- the spent-allowance test AND the
+     * reset-outlasts-a-live-wait + idle-sibling test. This port used to inline only the
+     * usage-token predicate (an approximation of usage_allowance_spent that dropped the
+     * subscription_window clause), so `model` was never read and 7 fixture cases differed. */
+    arh2_pool_src src = { ctx };
+    cpmc_pool_t pool_view;
+    pool_view.entries = arh2_pool_entries_seam;
+    pool_view.self = &src;
+    if (!has_retried_429 &&
+        !cpmc_first_429_rotates(error_context, &pool_view, current, model,
+                                arh2_ndef(ctx->env, "now", 0.0)))
+        return arh2_pair_bool(false, true);
     return arh2_rotate_swap(ctx, "rate limit");
 }
 
@@ -1863,7 +1867,12 @@ static json_t *arh2_ensure_route_client_headers(arh2_ctx *ctx, json_t *client_kw
 }
 
 /* ── _gemini_native_client ───────────────────────────────────────────────── */
-/* PoP: arh2_gemini_native_client @ agent/agent_runtime_helpers.py:_gemini_native_client */
+/* QUARANTINED: the reference def was deleted in 68337f292c (ProviderProfile now owns the Gemini client); unmeasured, kept for provenance. */
+/* QUARANTINED (not dead code, not deleted): the reference def is GONE -- upstream 68337f292c "route the Gemini client
+ * through ProviderProfile" removed _gemini_native_client from agent/agent_runtime_helpers.py entirely (grep of the
+ * quarry finds no occurrence). The port keeps the implementation and its seams so it can be re-measured if the def
+ * returns; it has no oracle cases because there is nothing live to differ from.
+ * PoP: arh2_gemini_native_client @ agent/agent_runtime_helpers.py:_gemini_native_client (removed upstream) */
 static json_t *arh2_gemini_native_client(arh2_ctx *ctx, json_t *agent, json_t *client_kwargs,
         json_t *httpx_verify, const char *reason, bool shared) {
     const char *base = arh2_sdef(client_kwargs, "base_url", "");

@@ -175,9 +175,13 @@ static json_t *cmf_run_case(const char *func, json_t *in) {
     } else if (strcmp(func, "get_config_backend") == 0) {
         ret = cmf_get_config_backend(&io);
     } else if (strcmp(func, "bootstrap") == 0) {
+        /* home_elsewhere is Optional[bool] in the reference (config_backend.py:341-342): absent means None. */
+        json_t *he = json_obj_get(in, "home_elsewhere");
         ret = cmf_bootstrap(&io, cmf_str_or_null(in, "home"),
                             cmf_str_or_null(in, "project_env"),
-                            json_get_bool(in, "once", false));
+                            json_get_bool(in, "once", false),
+                            he && he->type == JSON_BOOL,
+                            he && he->type == JSON_BOOL && he->bool_val);
     } else if (strcmp(func, "ensure_bootstrap_env") == 0) {
         ret = cmf_ensure_bootstrap_env(&io);
     } else if (strcmp(func, "route") == 0) {

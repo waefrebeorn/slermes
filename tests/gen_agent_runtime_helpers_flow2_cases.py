@@ -497,23 +497,11 @@ case("_ensure_route_client_headers", client_kwargs={"base_url": "b", "api_key": 
 case("_ensure_route_client_headers", client_kwargs={"base_url": "b", "api_key": "a"}, provider="q",
      io={"route_answer": raise_("ValueError", "bad")})
 
-# ── _gemini_native_client ──
-case("_gemini_native_client", agent={}, client_kwargs={"base_url": "https://other", "api_key": "k"},
-     httpx_verify=True, reason="r", shared=False, io={"is_native_gemini_base_url": False})
-case("_gemini_native_client", agent={}, client_kwargs={"base_url": "https://gemini", "api_key": "k",
-     "http_client": {"id": "hc"}}, httpx_verify=True, reason="r", shared=True,
-     io={"is_native_gemini_base_url": True, "GeminiNativeClient": {"id": "cli"},
-         "agent._client_log_context": "ctx", "ra.logger.info": None})
-case("_gemini_native_client", agent={}, client_kwargs={"base_url": "https://gemini", "api_key": "k"},
-     httpx_verify=False, reason="r", shared=False,
-     io={"is_native_gemini_base_url": True, "agent._build_keepalive_http_client": {"id": "hc"},
-         "GeminiNativeClient": {"id": "cli"}, "agent._client_log_context": "ctx", "ra.logger.info": None})
-case("_gemini_native_client", agent={}, client_kwargs={"base_url": "https://gemini"},
-     httpx_verify=True, reason="r2", shared=True,
-     io={"is_native_gemini_base_url": True, "agent._build_keepalive_http_client": None,
-         "GeminiNativeClient": {"id": "cli2"}, "agent._client_log_context": "", "ra.logger.info": None})
-case("_gemini_native_client", agent={}, client_kwargs={"base_url": "", "timeout": 5},
-     httpx_verify=True, reason="r3", shared=False, io={"is_native_gemini_base_url": False})
+# ── _gemini_native_client: NO CASES (quarantined) ──
+# The def is gone upstream: 68337f292c routed the Gemini client through ProviderProfile. Keeping cases here would
+# measure the port against a function the reference no longer has -- the driver has no live target, so each case
+# reported as a mismatch (5 of them) for a reason that is not a port defect. The C implementation is marked
+# QUARANTINED and left in place; it becomes measurable again if the def returns.
 
 # ── _apply_switched_provider_request_overrides ──
 case("_apply_switched_provider_request_overrides", agent={"_custom_providers": [{"name": "x"}], "model": "m",

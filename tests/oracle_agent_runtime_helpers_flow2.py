@@ -41,6 +41,7 @@ import ast
 import builtins
 import contextlib
 import copy
+import datetime as _datetime
 import json
 import logging
 import math
@@ -83,7 +84,9 @@ PORTED = [
     "_cursor_skip_prefix", "_recover_rate_limit", "_build_anthropic_client_from_runtime",
     "_rebuild_primary_client", "_primary_reset_gate_blocks", "_rebind_primary_credential_pool",
     "_primary_quota_reopened_early", "_moa_aggregator_cache_policy", "_route_may_be_custom",
-    "_provider_supplied_client", "_ensure_route_client_headers", "_gemini_native_client",
+    "_provider_supplied_client", "_ensure_route_client_headers",
+    # _gemini_native_client is GONE upstream: 68337f292c "route Gemini client ... through ProviderProfile". The C
+    # function is quarantined, not measured -- a case for it would be testing a def the reference no longer has.
     "_apply_switched_provider_request_overrides", "_resolve_switch_destination",
     "_build_switched_client", "_swap_switch_runtime", "_resolve_switch_context_length",
     "_update_switch_compressor", "_finish_switch", "_persist_switch_billing_route",
@@ -92,14 +95,22 @@ PORTED = [
     "_socket_from_response", "_shutdown_socket",
 ]
 HELPERS = ["_ra"]
+# exec'd later, into their own globals: _parse_absolute_timestamp must see the REAL datetime
+# (its ISO branch is datetime.fromisoformat, credential_pool_timestamps.py:26), not the
+# recording _FakeDatetimeMod the flow namespace installs for _empty_heal bookkeeping.
+MOVED_HELPERS = ["_parse_absolute_timestamp"]
+# the live first-429 rotation decision and its helpers (agent/credential_pool_model_cooldowns.py)
+CPMC_DEFS = ["first_429_rotates", "usage_allowance_spent", "account_window_spent",
+             "_reset_outlasts_live_wait", "_idle_sibling", "model_cooldown_until"]
 CONSTANTS = [
     "_SWITCH_SNAPSHOT_FIELDS", "_MISSING",
     "_USAGE_LIMIT_REASON_TOKENS", "_USAGE_LIMIT_MESSAGE_TOKENS",
+    "ACCOUNT_WIDE_PLAN_WINDOWS", "LIVE_RETRY_WAIT_CAP_S",
     "_DEGENERATE_FINAL_MAX_CHARS", "_SENTENCE_TERMINALS", "_DEGENERATE_LEADING_PUNCT",
     "_PROMOTED_REASONING_PLAN_TAIL_RE", "_EMPTY_HEAL_WINDOW_S", "_EMPTY_HEAL_MAX_SESSIONS",
 ]
 RV_CONSTANTS = ["ROUTE_REJECTION_FIELDS", "ROUTE_VERDICT_FIELDS"]
-WANTED = set(PORTED) | set(HELPERS)
+WANTED = set(PORTED) | set(HELPERS) | set(MOVED_HELPERS) | set(CPMC_DEFS)
 
 logging.disable(logging.CRITICAL)
 
@@ -120,15 +131,47 @@ def _compile_node(node, src):
                    flags=_FLAGS, dont_inherit=True)
 
 
+# Names that MOVED upstream. A def or constant is not permanent at its old path:
+#  - `_revert_credential_rotation` lives in agent/agent_runtime_credentials.py:8 now and helpers only imports it
+#    lazily inside _recover_auth_failure (:949);
+#  - `_USAGE_LIMIT_{REASON,MESSAGE}_TOKENS` live in agent/credential_pool_model_cooldowns.py.
+# Searching only agent_runtime_helpers.py reported them as "missing live defs" (a FATAL, so the whole gate was blind).
+MOVED_SRC = {
+    "_revert_credential_rotation": str(QUARRY / "agent" / "agent_runtime_credentials.py"),
+    "_USAGE_LIMIT_REASON_TOKENS": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "_USAGE_LIMIT_MESSAGE_TOKENS": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    # _recover_rate_limit's last gate is `first_429_rotates(error_context, pool, current_entry, model)`
+    # (agent_runtime_helpers.py:545-546), imported at module scope from
+    # agent/credential_pool_model_cooldowns.py:34. Its helpers are exec'd here too so the gate is the LIVE
+    # decision -- not the usage-token approximation the C port used to inline.
+    "first_429_rotates": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "usage_allowance_spent": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "account_window_spent": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "_reset_outlasts_live_wait": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "_idle_sibling": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "model_cooldown_until": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "ACCOUNT_WIDE_PLAN_WINDOWS": str(QUARRY / "agent" / "credential_pool_model_cooldowns.py"),
+    "_parse_absolute_timestamp": str(QUARRY / "agent" / "credential_pool_timestamps.py"),
+    "LIVE_RETRY_WAIT_CAP_S": str(QUARRY / "agent" / "retry_utils.py"),
+}
+_SRC_TREES = {SRC: _TREE}
+for _moved_path in sorted(set(MOVED_SRC.values())):
+    _SRC_TREES[_moved_path] = ast.parse(Path(_moved_path).read_text(encoding="utf-8"))
+
 DEF_CODE = {}
 CONST_CODE = {}
-for _node in _TREE.body:
-    if isinstance(_node, ast.FunctionDef) and _node.name in WANTED:
-        DEF_CODE[_node.name] = _compile_node(_node, SRC)
-    elif isinstance(_node, (ast.Assign, ast.AnnAssign)):
-        tg = _node.targets[0] if isinstance(_node, ast.Assign) else _node.target
-        if isinstance(tg, ast.Name) and tg.id in CONSTANTS:
-            CONST_CODE[tg.id] = _compile_node(_node, SRC)
+for _src_path, _tree in _SRC_TREES.items():
+    for _node in _tree.body:
+        if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _node.name in WANTED:
+            if _node.name in DEF_CODE and _src_path != SRC:
+                continue  # the home module wins over a moved alias
+            DEF_CODE[_node.name] = _compile_node(_node, _src_path)
+        elif isinstance(_node, (ast.Assign, ast.AnnAssign)):
+            _tg = _node.targets[0] if isinstance(_node, ast.Assign) else _node.target
+            if isinstance(_tg, ast.Name) and _tg.id in CONSTANTS:
+                if _tg.id in CONST_CODE and _src_path != SRC:
+                    continue
+                CONST_CODE[_tg.id] = _compile_node(_node, _src_path)
 RV_CODE = {}
 for _node in _RV_TREE.body:
     if isinstance(_node, (ast.Assign, ast.AnnAssign)):
@@ -188,9 +231,15 @@ for _nm in RV_CONSTANTS:
     exec(RV_CODE[_nm], _BASE_NS)
 for _nm in CONSTANTS:
     exec(CONST_CODE[_nm], _BASE_NS)
-for _nm in HELPERS + PORTED:
+for _nm in HELPERS + CPMC_DEFS + PORTED:
     exec(DEF_CODE[_nm], _BASE_NS)
 _MISSING_OBJ = _BASE_NS["_MISSING"]
+
+# _parse_absolute_timestamp gets its own globals so the ISO branch can use the REAL
+# datetime.fromisoformat; the flow namespace's `datetime` is the recording double.
+_TS_NS = {"__builtins__": builtins, "datetime": _datetime}
+exec(DEF_CODE["_parse_absolute_timestamp"], _TS_NS)
+_BASE_NS["_parse_absolute_timestamp"] = _TS_NS["_parse_absolute_timestamp"]
 
 
 # ── canonical projection ────────────────────────────────────────────────────
@@ -546,6 +595,26 @@ install_stubs2()
 install_stubs()
 
 
+# _idle_sibling imports its bench statuses INSIDE the body:
+#   `from agent.credential_pool import STATUS_DEAD, STATUS_EXHAUSTED`   (credential_pool_model_cooldowns.py:74)
+# so that exact path must answer. The two values are read from the reference source (never restated),
+# and registered raw -- _smod would wrap them in a SeamFn, which is not a str.
+def _live_assign(path, name):
+    for _node in ast.parse(Path(path).read_text(encoding="utf-8")).body:
+        if isinstance(_node, ast.Assign) and any(
+                isinstance(_t, ast.Name) and _t.id == name for _t in _node.targets):
+            return ast.literal_eval(_node.value)
+    print(f"ORACLE {NAME}: FATAL missing live constant {name} in {path}", file=sys.stderr)
+    sys.exit(1)
+
+
+_CP_DOUBLE = types.ModuleType("agent.credential_pool")
+_CP_DOUBLE.STATUS_DEAD = _live_assign(str(QUARRY / "agent" / "credential_pool.py"), "STATUS_DEAD")
+_CP_DOUBLE.STATUS_EXHAUSTED = _live_assign(str(QUARRY / "agent" / "credential_pool.py"), "STATUS_EXHAUSTED")
+sys.modules["agent.credential_pool"] = _CP_DOUBLE
+if "agent" in sys.modules:
+    setattr(sys.modules["agent"], "credential_pool", _CP_DOUBLE)
+
 
 # ── time / datetime / recording-container doubles ──────────────────────────
 class _FakeTime:
@@ -878,7 +947,8 @@ def drive(rec, ns, scripts, holder):
         pool = types.SimpleNamespace(entries=SeamFn("pool.entries"), current=SeamFn("pool.current"))
         return ns[func](pool, has_retried_429=inp.get("has_retried_429", False),
                         error_context=inp.get("error_context"), api_key_hint=inp.get("api_key_hint"),
-                        credential_id=inp.get("credential_id"), rotate_and_swap=SeamFn("rotate_and_swap"))
+                        credential_id=inp.get("credential_id"), rotate_and_swap=SeamFn("rotate_and_swap"),
+                        model=inp.get("model"))
     if func == "_build_anthropic_client_from_runtime":
         agent = mk_agent_full(inp.get("agent"))
         ns[func](agent, inp.get("rt") or {})
@@ -927,9 +997,8 @@ def drive(rec, ns, scripts, holder):
         ns[func](ck, inp.get("provider", ""))
         holder["state"] = {"client_kwargs": norm(ck)}
         return None
-    if func == "_gemini_native_client":
-        return ns[func](mk_agent_full(inp.get("agent")), copy.deepcopy(inp.get("client_kwargs") or {}),
-                        inp.get("httpx_verify"), reason=inp.get("reason", ""), shared=inp.get("shared", False))
+    if func == "_gemini_native_client":  # quarantined: the def is gone upstream (68337f292c)
+        raise AssertionError("_gemini_native_client has no live def -- it must not have cases")
     if func == "_apply_switched_provider_request_overrides":
         agent = plain_agent(inp.get("agent"))
         ns[func](agent, inp.get("new_provider", ""))

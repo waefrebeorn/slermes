@@ -2309,3 +2309,20 @@ Generalises F96/F97: **a stub or an extraction on a path the reference no longer
   seam looked like it never fired (PY trace n=1, C n=2). Projection is `a[0]`.
 
 165 cases, 0 mismatches, recorded, MATCH.
+
+
+## F100 — a missing helper is not a mismatch, and a deleted def is not a defect
+
+- **`credential_pool_model_cooldowns` (new area, 61/0).** `first_429_rotates`
+  (agent/credential_pool_model_cooldowns.py:64) decides whether a 429 rotates immediately or only after the cooldown
+  window; `_recover_rate_limit` (agent_runtime_helpers.py:546-547) gates on it
+  (`if not has_retried_429 and not first_429_rotates(error_context, pool, current_entry, model)`). The port inlined a
+  partial copy that ignored `model` and the subscription-window clause, and the oracle never threaded `model` into the
+  call. Both halves are now real: the module is ported once and called, and the driver passes `model`.
+- **`config_migration_flow` 25 -> 0 of 202.** Fake-stack drift, not port logic: each stub repair moved the count
+  (30 -> 23 -> 25) before the shape of the reference's `default_config_version` path was reproduced.
+- **`agent_runtime_helpers_flow2` 11 -> 0 of 270.** 7 cases were the cooldowns seam above; the other 5 were
+  `_gemini_native_client`, whose **def the reference deleted** (68337f292c routed the Gemini client through
+  ProviderProfile -- a grep of the quarry finds no occurrence). A case for a def that no longer exists can only ever
+  report a mismatch, so the cases are gone, the C implementation is marked `QUARANTINED` in place (not deleted), and
+  the oracle now *asserts* it has no cases rather than silently dispatching a missing name.
