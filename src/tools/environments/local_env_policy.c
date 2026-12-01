@@ -91,6 +91,11 @@ static const char *const LV_STATIC_PROVIDER_BLOCKLIST[] = {
     "HERMES_ANON_API_SECRET", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
     "HERMES_DASHBOARD_BASIC_AUTH_SECRET", "HERMES_DASHBOARD_DRAIN_SECRET",
     "HERMES_DASHBOARD_OIDC_CLIENT_SECRET", "HERMES_MEET_REALTIME_KEY",
+
+    /* Eight entries the static set gained upstream (BRV/DAYTONA-era providers plus the gateway relay/status URLs and
+       the two Gemini aliases); the C list stopped at 77 and the constants case counted them. */
+    "BRV_API_KEY", "GATEWAY_RELAY_SLEEP_URL", "GATEWAY_STATUS_REPORT_URL",
+    "GEMINI_API_KEY", "GEMINI_BASE_URL", "OSC7577_TOKEN", "RETAINDB_API_KEY", "RETAINDB_BASE_URL",
 };
 #define LV_STATIC_PROVIDER_BLOCKLIST_N \
     (sizeof LV_STATIC_PROVIDER_BLOCKLIST / sizeof *LV_STATIC_PROVIDER_BLOCKLIST)

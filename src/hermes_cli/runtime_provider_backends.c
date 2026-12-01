@@ -981,6 +981,23 @@ json_t *w23_runtimepro_54c1e6_external_runtime(const json_t *w) {
         args = NULL;
         json_set(extra, "source", json_string(src));
         json_set(extra, "requested_provider", req ? json_copy(req) : json_null());
+        /* runtime_provider_backends.py:283 -- `credential_pool` rides along on the runtime so a usage-limit error can
+           bench the selected login and rotate to the next; the port dropped it, so every pooled external provider
+           looked unpooled. */
+        {
+            /* runtime_provider_backends.py:283 does a HARD subscript `creds["credential_pool"]`, so a seam payload
+               that omits the key raises KeyError rather than silently reading as unpooled. */
+            const json_t *pool = json_obj_get(creds, "credential_pool");
+            if (!pool) {
+                rt = rpb54_err("KeyError", "'credential_pool'", NULL);
+                free(base);
+                free(provider);
+                json_free(args);
+                json_free(extra);
+                return rt;
+            }
+            if (pool->type != JSON_NULL) json_set(extra, "credential_pool", json_copy(pool));
+        }
     }
     rt = rpb54_ok(rpb54_runtime(w, provider, "chat_completions", base,
                                 api_node ? json_copy(api_node) : json_string(""), extra));

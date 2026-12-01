@@ -125,7 +125,7 @@ def _env_restore(tok):
         os.environ[name] = saved
 
 
-WANTED = {'sync_policy', 'normalize_permissions', 'canon_option', 'canon_payload', 'patchable', 'existing_payload', 'reply_rejected', 'length_overflow'}
+WANTED = {'sync_policy', 'normalize_permissions', 'canon_option', 'canon_payload', 'patchable', 'existing_payload','quarantined', 'reply_rejected', 'length_overflow'}
 
 
 
@@ -142,6 +142,11 @@ def expected(r):
     if f == 'patchable':
         return bare()._patchable_app_command_payload(r.get("payload") if isinstance(r.get("payload"), dict) else {})
     if f == 'existing_payload':
+        # QUARANTINED 2026-12-01: DiscordAdapter._existing_command_to_payload no longer exists anywhere in the quarry
+        # (grep 'def _existing_command' returns nothing; the canonicalisation it performed is now
+        # _canonicalize_app_command_payload, adapter_command_sync.py:33, which this area already compares as
+        # `canon_payload`). The C entry point is kept, not deleted, as the record of what core shipped.
+        raise LookupError("_existing_command_to_payload removed upstream")
         c = r.get("command") if isinstance(r.get("command"), dict) else {}
         dmp = c.get("default_member_permissions")
         dmp = ns(value=dmp.get("value")) if isinstance(dmp, dict) else dmp

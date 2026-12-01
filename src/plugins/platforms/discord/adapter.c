@@ -1434,6 +1434,9 @@ json_t *w27_adapter_1f12c3_p5_patchable_app_command_payload(const json_t *payloa
     return o;
 }
 
+/* QUARANTINED (2026-12-01): DiscordAdapter._existing_command_to_payload no longer exists in the quarry -- the
+   canonicalisation it did moved to _canonicalize_app_command_payload (adapter_command_sync.py:33), which this file
+   ports separately. Kept, not deleted: the body records what core shipped. Its 3 fixture cases were removed. */
 json_t *w27_adapter_1f12c3_p5_existing_command_to_payload(const json_t *command)
 {
     json_t *payload;

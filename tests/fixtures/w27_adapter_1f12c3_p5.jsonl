@@ -12,9 +12,6 @@
 {"func":"canon_payload","out":{"type":1,"name":"","description":"","default_member_permissions":null,"dm_permission":true,"nsfw":false,"contexts":null,"integration_types":null,"options":[]},"case":"empty","payload":{}}
 {"func":"canon_payload","out":{"type":1,"name":"x","description":"","default_member_permissions":null,"dm_permission":false,"nsfw":false,"contexts":null,"integration_types":null,"options":[]},"case":"dm-null","payload":{"name":"x","dm_permission":null}}
 {"func":"patchable","out":{"name":"cmd","description":"d","options":[{"type":3,"name":"a","description":"","required":false,"autocomplete":false,"choices":[],"channel_types":[],"min_value":null,"max_value":null,"min_length":null,"max_length":null,"options":[]}]},"case":"full","payload":{"type":1,"name":"cmd","description":"d","options":[{"type":3,"name":"a"}],"nsfw":true}}
-{"func":"existing_payload","out":{"name":"old","description":"d","nsfw":true,"dm_permission":false,"default_member_permissions":"8"},"case":"overrides","command":{"to_dict":{"name":"old","description":"d"},"nsfw":true,"guild_only":true,"default_member_permissions":{"value":"8"}}}
-{"func":"existing_payload","out":{"name":"only"},"case":"no-attrs","command":{"to_dict":{"name":"only"}}}
-{"func":"existing_payload","out":{},"case":"falsy-null","command":{}}
 {"func":"reply_rejected","out":true,"case":"system-message","text":"error code: 50035: Cannot reply to a system message"}
 {"func":"reply_rejected","out":true,"case":"unknown-message","text":"error code: 10008"}
 {"func":"reply_rejected","out":false,"case":"plain","text":"boom"}

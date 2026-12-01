@@ -81,8 +81,10 @@ class FakeRp(types.ModuleType):
         self.has_usable_secret = has_usable_secret
         self.looks_like_openrouter_key = looks_like_openrouter_key
         self._runtime = real_rp._runtime
+        # runtime_provider_backends.py:282 calls this as (provider, login="select"); the pool selection is what the
+        # seam returns, so the double must accept the keyword or every case dies with TypeError.
         self.resolve_external_process_provider_credentials = (
-            lambda provider: dict(world.get("creds") or {}))
+            lambda provider, login=None: dict(world.get("creds") or {}))
         table = {
             str(k).strip().lower(): types.SimpleNamespace(
                 auth_type=str(v.get("auth_type", "")),

@@ -1032,11 +1032,15 @@ json_t *msg_fetch_conversation_rows(const json_t *session_ids, const json_t *act
     sb_puts(&sql, "SELECT ");
     if (py_truthy(with_session_id)) sb_puts(&sql, "session_id, ");
     sb_puts(&sql, MSG_CONVERSATION_ROW_COLUMNS);
-    sb_puts(&sql, " FROM messages WHERE session_id IN (");
+    /* messages_sql.py:56-66 -- the rows are selected through an id subquery, not a flat scan:
+         SELECT <cols> FROM messages WHERE id IN (SELECT id FROM messages WHERE session_id IN (?<filter>)) ORDER BY id
+       The flat form made SQLite copy every selected column of every segment into a temp b-tree (~170 MB per 120-row
+       page of a 15-segment lineage, spilling to TMPDIR). */
+    sb_puts(&sql, " FROM messages WHERE id IN (SELECT id FROM messages WHERE session_id IN (");
     sb_puts(&sql, marks);
     sb_puts(&sql, ")");
     sb_puts(&sql, ac ? ac : "");
-    sb_puts(&sql, " ORDER BY id");
+    sb_puts(&sql, ") ORDER BY id");
     char *text = sb_take(&sql);
     json_t *params = json_array();
     for (size_t i = 0; i < n; i++) json_append(params, json_copy(json_get(session_ids, i)));

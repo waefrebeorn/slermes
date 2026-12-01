@@ -118,3 +118,8 @@
 {"func":"splice_index","out":0,"case":"empty","routes":[]}
 {"func":"splice_index","out":0,"case":"fallback_first","routes":[{"hot":true}]}
 {"func":"constants","out":{"hub_cache_ttl_seconds":5,"skip_reason_disabled":"explicitly disabled","skip_reason_not_enabled":"not in plugins.enabled","isolation_host":"host","default_entry":"dist/index.js","default_icon":"Puzzle","default_version":"0.0.0","default_tab_position":"end","auth_command_prefix":"hermes auth "},"case":"all"}
+{"func":"mount_skip_reason","case":"project_disabled_by_spelling","plugin":{"name":"p","source":"project","_spellings":["proj-dir","alias"]},"enabled":[],"disabled":["proj-dir"]}
+{"func":"mount_skip_reason","case":"user_disabled_by_spelling","plugin":{"name":"p","source":"user","_spellings":["dir-name"]},"enabled":["p"],"disabled":["dir-name"]}
+{"func":"mount_skip_reason","case":"bundled_ignores_spelling","plugin":{"name":"p","source":"bundled","_spellings":["dir-name"]},"enabled":[],"disabled":["dir-name"]}
+{"func":"mount_skip_reason","case":"user_enabled_via_owned","plugin":{"name":"p","source":"user","_owned":["other"]},"enabled":["other"],"disabled":[]}
+{"func":"mount_skip_reason","case":"user_owned_empty","plugin":{"name":"p","source":"user","_owned":[]},"enabled":["p"],"disabled":[]}

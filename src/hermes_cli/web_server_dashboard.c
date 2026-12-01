@@ -856,14 +856,53 @@ static int dash_set_has(const json_t *arr, const char *name) {
     return 0;
 }
 
-/* _plugin_api_mount_skip_reason over array-shaped sets. */
+/* one declared spelling matches a set */
+static int dash_spelling_in(const json_t *plugin, const char *name, const json_t *set, int with_spellings) {
+    size_t i;
+    if (dash_set_has(set, name)) return 1;
+    if (!with_spellings) return 0;
+    {
+        const json_t *sp = dash_get(plugin, "_spellings");
+        if (!sp) return 0;
+        for (i = 0; i < json_len(sp); i++) {
+            json_t *v = json_get(sp, i);
+            if (v && v->type == JSON_STRING && dash_set_has(set, v->str_val)) return 1;
+        }
+    }
+    return 0;
+}
+
+/* _plugin_api_mount_skip_reason over array-shaped sets.
+ *
+ * web_server_dashboard.py:1014-1021 (GHSA-5qr3-c538-wm9j, GHSA-mcfc-hp25-cjv7):
+ *   names = {name, *_spellings} for source in (user, project), else {name}
+ *   source in (user, bundled, project) and names & disabled -> "explicitly disabled"
+ *   source == user and not set(plugin.get("_owned", (name,))) & enabled -> "not in plugins.enabled"
+ * The port matched the bare name only and never looked at "project", so a project plugin the user had explicitly
+ * disabled mounted its API anyway -- the exact hole the advisory closes. */
 static const char *dash_skip_reason(const json_t *plugin, const json_t *enabled, const json_t *disabled) {
     const char *source = dash_str(dash_get(plugin, "source"), NULL);
     const char *name = dash_str(dash_get(plugin, "name"), "");
     int is_user = source && !strcmp(source, "user");
     int is_bundled = source && !strcmp(source, "bundled");
-    if ((is_user || is_bundled) && dash_set_has(disabled, name)) return "explicitly disabled";
-    if (is_user && !dash_set_has(enabled, name)) return "not in plugins.enabled";
+    int is_project = source && !strcmp(source, "project");
+    int spellings = is_user || is_project;
+    if ((is_user || is_bundled || is_project) && dash_spelling_in(plugin, name, disabled, spellings))
+        return "explicitly disabled";
+    if (is_user) {
+        const json_t *owned = dash_get(plugin, "_owned");
+        int hit = 0;
+        if (!owned) {
+            hit = dash_set_has(enabled, name);
+        } else {
+            size_t i;
+            for (i = 0; i < json_len(owned); i++) {
+                json_t *v = json_get(owned, i);
+                if (v && v->type == JSON_STRING && dash_set_has(enabled, v->str_val)) { hit = 1; break; }
+            }
+        }
+        if (!hit) return "not in plugins.enabled";
+    }
     return NULL;
 }
 
