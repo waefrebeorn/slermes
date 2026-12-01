@@ -36,6 +36,15 @@ static json_t *args_count_join(int n, const char *joined) {
     json_append(x, json_string(joined ? joined : ""));
     return x;
 }
+/* (count, joined list, suffix) — the parked-local message's third %s is the
+ * retry posture, which lives in its own state flag in the live core. */
+static json_t *args_count_join_suffix(int n, const char *joined, const char *suffix) {
+    json_t *x = json_array();
+    json_append(x, json_number(n));
+    json_append(x, json_string(joined ? joined : ""));
+    json_append(x, json_string(suffix ? suffix : ""));
+    return x;
+}
 static json_t *args_int(int n) {
     json_t *x = json_array();
     json_append(x, json_number(n));
@@ -70,10 +79,17 @@ const char *gsu_flow_serving_state(const json_t *st) {
     return gflow_truth(gflow_obj_get(st, "_startup_parked_platforms")) ? "degraded" : "running";
 }
 
-/* ── 2. _startup_should_abort ── */
+/* ── 2. _startup_should_abort ──
+ * Mirrors gateway/run_common.py:startup_should_abort in evaluation order: an
+ * installed _stop_task is "not None" (present and non-null) and aborts before
+ * any flag is read; the shutdown-event seam is consulted LAST and only when
+ * every flag above it is falsy. */
 bool gsu_flow_startup_should_abort(const json_t *st, const gsu_abort_seams_t *s) {
+    if (!gflow_is_null(gflow_obj_get(st, "_stop_task"))) return true;
     if (gflow_truth(gflow_obj_get(st, "_restart_requested"))) return true;
     if (gflow_truth(gflow_obj_get(st, "_draining"))) return true;
+    if (gflow_truth(gflow_obj_get(st, "_stop_requested_by_signal"))) return true;
+    if (gflow_truth(gflow_obj_get(st, "_planned_takeover_shutdown"))) return true;
     return s && s->shutdown_event_is_set ? s->shutdown_event_is_set(s->ctx) : false;
 }
 
@@ -140,7 +156,7 @@ bool gsu_flow_park_last_fatal_platform(json_t *st, const json_t *adapter,
 #define NOCONN_PARKED_LOCAL_FMT \
     "%d configured platform(s) failed to start and are parked (fix the reported error, " \
     "then `hermes gateway restart`): %s. The gateway is DEGRADED — it serves " \
-    "local clients and cron with no messaging platform."
+    "local clients and cron %s."
 #define NOCONN_MIXED_FMT \
     "%d platform(s) fatally misconfigured and parked: %s. Staying alive so retryable " \
     "platforms can recover."
@@ -162,6 +178,7 @@ bool gsu_flow_start_handle_no_connections(json_t *st, int connected_count,
     gsu_log_fn log = s ? s->log : NULL;
     int n_non = arr_len(nonretryable);
     int n_ret = arr_len(retryable);
+    bool secondary_retry = gflow_truth(gflow_obj_get(st, "_startup_secondary_retry_queued"));
     char *non_join = join_semicolon(nonretryable);
     char *ret_join = join_semicolon(retryable);
 
@@ -175,7 +192,7 @@ bool gsu_flow_start_handle_no_connections(json_t *st, int connected_count,
         return false;
     }
     if (n_non > 0 && n_ret == 0) {
-        if (gflow_truth(gflow_obj_get(st, "_startup_ownership_conflict"))) {
+        if (gflow_truth(gflow_obj_get(st, "_startup_ownership_conflict")) && !secondary_retry) {
             emit_log(log, ctx, 40, NOCONN_CONFLICT_FMT, args_str(non_join));
             if (s && s->startup_fail_fatal_config)
                 s->startup_fail_fatal_config(ctx, non_join);
@@ -183,7 +200,11 @@ bool gsu_flow_start_handle_no_connections(json_t *st, int connected_count,
             return true;
         }
         json_set(st, "_startup_parked_platforms", json_bool(true));
-        emit_log(log, ctx, 40, NOCONN_PARKED_LOCAL_FMT, args_count_join(n_non, non_join));
+        emit_log(log, ctx, 40, NOCONN_PARKED_LOCAL_FMT,
+                 args_count_join_suffix(n_non, non_join,
+                                        secondary_retry
+                                            ? "while secondary-profile platforms retry"
+                                            : "with no messaging platform"));
         free(non_join); free(ret_join);
         return false;
     }

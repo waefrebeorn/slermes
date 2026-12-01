@@ -76,6 +76,10 @@ os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 Q = os.path.expanduser("~/hermes-agent")
 A_SRC = os.path.join(Q, "plugins", "platforms", "discord", "adapter.py")
 
+sys.path.insert(0, str(_REPO / "tests"))
+os.environ.setdefault("SLERMES_QUARRY", Q)   # quarry_paths resolves against the SAME root as A_SRC
+from quarry_paths import quarry_def_src as _quarry_def_src  # noqa: E402
+
 _FLAGS = _fut.annotations.compiler_flag
 MODNAME = "discord_adapter_flow2_oracle"
 
@@ -110,7 +114,9 @@ def seed_constants(src, ns, path):
                 pass
 
 
-# All 36 ported defs are DiscordAdapter methods (4 staticmethods).
+# All 35 ported defs are DiscordAdapter methods (4 staticmethods). `_existing_command_to_payload` is
+# NOT here any more: upstream 4bd86568d0 deleted the def and its only call site (the C symbol
+# da2_existing_command_to_payload stays, marked QUARANTINED, with no cases left to measure).
 METHOD_FUNCS = [
     "_extra_or_env_flag", "_discord_require_mention",
     "_discord_free_response_auto_thread", "_discord_thread_require_mention",
@@ -128,7 +134,7 @@ METHOD_FUNCS = [
     "_discord_channel_keys_from_channel", "_discord_history_backfill_limit",
     "_get_discord_command_sync_policy", "_normalize_permissions",
     "_canonicalize_app_command_option", "_canonicalize_app_command_payload",
-    "_existing_command_to_payload", "_patchable_app_command_payload",
+    "_patchable_app_command_payload",
 ]
 STATIC_METHODS = {
     "_is_discord_voice_message_attachment", "_gate_csv_set",
@@ -148,11 +154,37 @@ def extract():
     tree = ast.parse(src)
     cls = next(n for n in tree.body
                if isinstance(n, ast.ClassDef) and n.name == "DiscordAdapter")
+    found = set()
     for sub in cls.body:
         if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name in METHOD_FUNCS:
             sub = copy.copy(sub)
             sub.decorator_list = []
             exec_node(src, sub, ns, A_SRC)
+            found.add(sub.name)
+    # Defs can move to a SIBLING module while this one still exists: upstream c1a3cb0e83 moved the
+    # slash-command canonicalizers into DiscordCommandSyncMixin (plugins/platforms/discord/
+    # adapter_command_sync.py, "code is moved unchanged"). Resolve the stragglers by name via
+    # quarry_def_src and exec the node from the file that defines it -- same body, correct file.
+    for name in METHOD_FUNCS:
+        if name in found:
+            continue
+        try:
+            other = _quarry_def_src("plugins/platforms/discord/adapter.py", name)
+        except FileNotFoundError:
+            continue  # reported by the `missing` check below
+        if os.path.abspath(other) == os.path.abspath(A_SRC):
+            continue
+        osrc = open(other, encoding="utf-8").read()
+        node = None
+        for n in ast.walk(ast.parse(osrc)):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:
+                node = n
+                break
+        if node is None:
+            continue
+        node = copy.copy(node)
+        node.decorator_list = []
+        exec_node(osrc, node, ns, other)
     ns["logger"] = _SilentLogger()
     required = METHOD_FUNCS + ["_GATE_ENV_KEYS", "_DISCORD_COMMAND_SYNC_POLICIES"]
     missing = [k for k in required if k not in ns]
@@ -484,6 +516,9 @@ def drive(func, inp):
                       "_patchable_app_command_payload"):
             ret = getattr(slf, func)(args.get("payload") or {})
         elif func == "_existing_command_to_payload":
+            # QUARANTINED: upstream 4bd86568d0 deleted this def and its only call site. No fixture
+            # case asks for it any more, so this branch is unreachable; it is kept (like the C
+            # symbol) so the port's provenance stays readable instead of vanishing with the def.
             spec = args.get("command") or {}
             cmd = types.SimpleNamespace()
             cmd.to_dict = rec(ctx, "to_dict", lambda: {})

@@ -3,14 +3,19 @@
 """LIVE oracle for hermes_constants.py:get_hermes_home_override."""
 import ast
 import json
+import os
 import sys
 import types
+from pathlib import Path
 
 SRC = "C:/Users/eman5/hermes-agent/hermes_constants.py"
 t = ast.parse(open(SRC, encoding="utf-8").read())
+# _expand_hermes_home is called by set_hermes_home_override (hermes_constants.py:41) and must be
+# EXTRACTED, not just left out: it is a module-level def, so the extracted body resolves it as a
+# global and raises NameError in a namespace that never ran the module.
 fns = [n for n in t.body if isinstance(n, ast.FunctionDef)
        and n.name in ("get_hermes_home_override", "set_hermes_home_override",
-                      "reset_hermes_home_override")]
+                      "reset_hermes_home_override", "_expand_hermes_home")]
 for fn in fns: fn.decorator_list = []
 
 modsys = types.ModuleType("sys")
@@ -28,7 +33,7 @@ def push_state(home):
 scope.push_state = push_state
 modsys.modules = {"hermes_scope": scope}
 sys.modules["hermes_scope"] = scope
-NS = {"sys": modsys}
+NS = {"sys": modsys, "os": os, "Path": Path}
 exec(compile(ast.Module(body=fns, type_ignores=[]), SRC, "exec"), NS)
 
 cases = mism = 0

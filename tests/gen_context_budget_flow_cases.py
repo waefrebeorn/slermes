@@ -122,7 +122,7 @@ add("_plan_compaction_window", messages=MSGS, state=PCW_ST,
 
 # ── _commit_window ──
 CW_ST = {"_session_id": "sess1", "tail_mode": "lean"}
-OW_IO = {"import_const": 200, "_backend_reads_host_files": False}
+OW_IO = {"import_const": 200, "_backend_reads_host_files": False, "_archive_backend": {"kind": "file"}}
 add("_commit_window", originals=O1, plan=P1, pruned_count=0, start=2, end=2, state=CW_ST,
     io={"_demote_stale_tail_tools": sc(P1)})                            # lean demote only
 add("_commit_window", originals=O1, plan=P1, pruned_count=2, start=2, end=2, state=CW_ST,
@@ -130,7 +130,10 @@ add("_commit_window", originals=O1, plan=P1, pruned_count=2, start=2, end=2, sta
 add("_commit_window", originals=O1, plan=P1, pruned_count=0, start=0, end=1, state=CW_ST,
     io={**OW_IO, "_demote_stale_tail_tools": sc(P1)})                   # composed offload (backend false)
 add("_commit_window", originals=O1, plan=P1, pruned_count=0, start=0, end=1, state=CW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": False, "_archive_backend": None,
+        "_demote_stale_tail_tools": sc(P1)})                            # _archive_backend None -> early return
+add("_commit_window", originals=O1, plan=P1, pruned_count=0, start=0, end=1, state=CW_ST,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": {"ret": True, "row": tool("t1", "stub")},
         "archive_pruned_originals": sc([P1, ["w"], 1]),
         "logger.warning": None,
@@ -145,59 +148,120 @@ add("_commit_window", originals=O1, plan=P1, pruned_count=1, start=2, end=2, sta
     io={"archive_compaction_drops": raises("OSError", "disk"), "_demote_stale_tail_tools": sc(P1)})
 
 # ── _assemble_with_archive_list ──
-AW_MSGS = [tool("t1", "see cache/pruned/a.json"), msg("user", content="u")]
-AW_IO = {"pruned_archive_refs": sc(["cache/pruned/a.json"]), "archive_list_for_summary": "",
-         "_assemble_compressed": sc(AW_MSGS)}
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=1),
-    summary="SUMMARY", state={}, io=dict(AW_IO))
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=1),
-    summary="SUMMARY", state={}, io={**AW_IO, "archive_list_for_summary": "\n\n- ref"})
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=5),
-    summary="S", state={}, io=dict(AW_IO))                          # max(end, tail_start)
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(),
-    summary="S", state={}, io=dict(AW_IO))                          # tail_start absent
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=1),
-    summary="S", state={}, io={"archive_list_for_summary": "", "_assemble_compressed": sc(AW_MSGS)})  # fail-closed refs
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=1),
+# Live (agent/context_compressor_window.py:145-170) reads _DB_PERSISTED_MARKER through an in-function
+# import (import_const seam), filters the rows with the summary_indices/marker/_row_id test (strip seam
+# for unstored handoffs), then splices kept = head + {"content": summary} + tail. head/tail/strip are
+# ContextCompressor methods the mixin reaches by MRO, so they are scripted seams on both sides.
+AW_MSGS = [msg("system", content="sys"), asst(tc("t1", "read_file")),
+           tool("t1", "see cache/pruned/a.json"), msg("user", content="u")]
+AW_HEAD = [msg("system", content="sys\n\nNOTE")]
+AW_TAIL = [msg("user", content="u")]
+AW_IO = {"import_const": "_db_persisted", "pruned_archive_refs": sc(["cache/pruned/a.json"]),
+         "_assemble_head": sc(AW_HEAD), "_assemble_tail": sc(AW_TAIL),
+         "archive_list_for_summary": "", "_assemble_compressed": sc(AW_MSGS)}
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="SUMMARY", state={}, io=dict(AW_IO))                       # no summary idx -> every row whole
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="SUMMARY", state={}, io={**AW_IO, "archive_list_for_summary": "\n\n- ref"})  # summary + list
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]),
+    summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": None})  # unstored handoff at idx 2 -> whole, NO strip
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_db_persisted": True}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": sc(tool("t1", "prior tail text"))})  # stored -> unwrap
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_db_persisted": True}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": None})   # stored -> strip None -> row dropped
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_row_id": 7}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": sc(tool("t1", "prior"))})  # stored _row_id int
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_row_id": True}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": sc(tool("t1", "prior"))})  # bool is an int
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_row_id": "7"}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io=dict(AW_IO))                                                    # str _row_id: unstored -> no strip
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_db_persisted": 0}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io=dict(AW_IO))                                                    # falsy marker -> unstored -> no strip
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], AW_MSGS[2], {**tool("t2", "x"), "_row_id": 9}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=4, summary_indices=[2, 3]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": sc(tool("t2", "prior"))})  # mixed: whole + strip
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(summary_indices=[]),
+    summary="S", state={}, io=dict(AW_IO))                             # tail_start absent (after head ran)
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3),
+    summary="S", state={}, io=dict(AW_IO))                             # summary_indices absent (rows phase)
+add("_assemble_with_archive_list", messages=[], start=0, end=0, scan=attr(tail_start=0),
+    summary="S", state={}, io=dict(AW_IO))                             # empty: lazy read -> tail arg raises
+add("_assemble_with_archive_list", messages=[5, msg("user", content="u")], start=0, end=1,
+    scan=attr(tail_start=1, summary_indices=[]), summary="S", state={},
+    io=dict(AW_IO))                                                    # non-dict row not a summary idx
+add("_assemble_with_archive_list", messages=[5, msg("user", content="u")], start=0, end=1,
+    scan=attr(tail_start=1, summary_indices=[0]), summary="S", state={},
+    io=dict(AW_IO))                                                    # non-dict row .get -> AttributeError
+add("_assemble_with_archive_list", messages=AW_MSGS, start=-1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io=dict(AW_IO))                             # negative start passthrough
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={**AW_IO, "_assemble_head": sc(5)})      # head not iterable -> before tail
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={**AW_IO, "_assemble_tail": sc(7)})      # tail not iterable
+add("_assemble_with_archive_list",
+    messages=[AW_MSGS[0], AW_MSGS[1], {**AW_MSGS[2], "_row_id": 4}, AW_MSGS[3]],
+    start=1, end=3, scan=attr(tail_start=3, summary_indices=[2]), summary="S", state={},
+    io={**AW_IO, "_strip_context_summary_handoff_message": raises("GeneratorExit")})  # strip raises, no refs
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={**AW_IO, "_assemble_head": raises("KeyboardInterrupt")})  # head raises
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={**AW_IO, "pruned_archive_refs": raises("OSError", "disk")})  # refs raise
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
     summary="S", state={}, io={**AW_IO, "archive_list_for_summary": raises("GeneratorExit")})
-add("_assemble_with_archive_list", messages=AW_MSGS, start=0, end=1, scan=attr(tail_start=1),
-    summary=5, state={}, io=dict(AW_IO))                            # summary non-str concat
-add("_assemble_with_archive_list", messages=AW_MSGS, start=-1, end=1, scan=attr(tail_start=1),
-    summary="S", state={}, io=dict(AW_IO))                          # negative start slice
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary=5, state={}, io=dict(AW_IO))                               # summary non-str concat
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={k: v for k, v in AW_IO.items() if k != "import_const"})  # const fail-closed
+add("_assemble_with_archive_list", messages=AW_MSGS, start=1, end=3, scan=attr(tail_start=3, summary_indices=[]),
+    summary="S", state={}, io={**AW_IO, "pruned_archive_refs": None})  # None refs -> empty list
 
 # ── _offload_window_results ──
 OW_PLAN = [asst(tc("t1", "read_file")), tool("t1", "a long result body here")]
 OW_ST = {"_session_id": "sess1"}
 add("_offload_window_results", plan=OW_PLAN, start=0, end=2, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": False})   # early return
+    io={"import_const": 200, "_backend_reads_host_files": False, "_archive_backend": {"kind": "file"}})   # early return
 add("_offload_window_results", plan=OW_PLAN, start=0, end=2, state=OW_ST,
-    io={"_backend_reads_host_files": False})                        # import_const fail-closed
+    io={"_backend_reads_host_files": False, "_archive_backend": {"kind": "file"}})                        # import_const fail-closed
 add("_offload_window_results", plan=OW_PLAN, start=1, end=2, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": {"ret": True, "row": tool("t1", "stub")},
         "archive_pruned_originals": sc([OW_PLAN, ["w"], 0])})       # demote seam true+row
 add("_offload_window_results", plan=[tool("t1", "short")], start=0, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": False, "has_archive_pointer": False,
         "drop_stale_api_content": None,
         "archive_pruned_originals": sc([[tool("t1", "[Tool output archived]")], ["w"], 0])})  # elif str
 add("_offload_window_results", plan=[tool("t1", "short")], start=0, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": False, "has_archive_pointer": True})  # pointer -> no demote
 add("_offload_window_results", plan=[tool("t1", ["block"])], start=0, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": False, "drop_stale_api_content": None,
         "archive_pruned_originals": sc([[tool("t1", "[Tool output archived]")], [], 0])})  # content list
 add("_offload_window_results", plan=[msg("user", content="x")], start=0, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True, "_demote_tool_result_at": False})  # non-tool
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"}, "_demote_tool_result_at": False})  # non-tool
 add("_offload_window_results", plan=OW_PLAN, start=1, end=2, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True,
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"},
         "_demote_tool_result_at": {"ret": True, "row": tool("t1", "stub")},
         "archive_pruned_originals": sc([OW_PLAN, ["w"], 1])})       # kept 1 -> stubbed 0
 add("_offload_window_results", plan=[5], start=0, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True})    # non-dict -> calls_by_id raise
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"}})    # non-dict -> calls_by_id raise
 add("_offload_window_results", plan=OW_PLAN, start=2, end=1, state=OW_ST,
-    io={"import_const": 200, "_backend_reads_host_files": True})    # start>end empty loop
+    io={"import_const": 200, "_backend_reads_host_files": True, "_archive_backend": {"kind": "file"}})    # start>end empty loop
 
 # ── _take_prepared_summary ──
 TP_ST = {"prepared_compaction": {"_taken": "x"}, "_session_id": "sess1"}

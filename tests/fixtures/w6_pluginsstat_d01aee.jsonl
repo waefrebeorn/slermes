@@ -1,15 +1,62 @@
-{"func":"enabled","out":[],"config":{}}
-{"func":"enabled","out":[],"config":{"plugins":{}}}
-{"func":"enabled","out":[],"config":{"plugins":{"enabled":"not-a-list"}}}
-{"func":"enabled","out":["a","c"],"config":{"plugins":{"enabled":["a","b","c"],"disabled":["b"]}}}
-{"func":"enabled","out":["ns/b","plain"],"config":{"plugins":{"enabled":["ns/a","ns/b","plain"],"disabled":["a"]}}}
-{"func":"enabled","out":["a","b"],"config":{"plugins":{"enabled":["a","a","b","a"],"disabled":[]}}}
-{"func":"enabled","out":["a","b"],"config":{"plugins":{"enabled":["","a",null,5,true,"b"],"disabled":null}}}
-{"func":"enabled","out":["x","y"],"config":{"plugins":{"enabled":["x","y"],"disabled":"x"}}}
-{"func":"enabled","out":["p","q"],"config":{"plugins":{"enabled":["p/q","p","q"],"disabled":["p/q"]}}}
-{"func":"spellings","out":["b"],"dir_name":"a/b","key":null,"manifest_name":null}
-{"func":"spellings","out":["ns/plug","plug"],"dir_name":"C:\\x\\plug","key":"ns/plug","manifest_name":null}
-{"func":"spellings","out":["d","manifest-name"],"dir_name":"d","key":"d","manifest_name":"manifest-name"}
-{"func":"spellings","out":["x"],"dir_name":"x","key":"","manifest_name":""}
-{"func":"spellings","out":["a/b/c","c","q","z"],"dir_name":"p/q","key":"a/b/c","manifest_name":"z"}
-{"func":"spellings","out":["same","solo"],"dir_name":"solo","key":"same","manifest_name":"same"}
+{"func": "enabled", "config": {}}
+{"func": "enabled", "config": {"plugins": {}}}
+{"func": "enabled", "config": {"plugins": {"enabled": "not-a-list"}}}
+{"func": "enabled", "config": {"plugins": {"enabled": null}}}
+{"func": "enabled", "config": {"plugins": {"enabled": []}}}
+{"func": "enabled", "config": {"plugins": ["not-a-mapping"]}}
+{"func": "enabled", "config": {"plugins": {"enabled": [null, 5, true, "", "   ", "\t"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["", "a", null, 5, true, "b"], "disabled": null}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["  spaced  ", "spaced"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "b"], "disabled": []}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "a", "b", "a"], "disabled": []}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["b", "a", "c"], "disabled": ["zzz"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "b", "c"], "disabled": ["b"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["ns/a", "ns/b", "plain"], "disabled": ["a"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["p/q", "p", "q"], "disabled": ["p/q"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["x", "y"], "disabled": "x"}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["x", "y"], "disabled": [7, null, true, "y"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["langfuse"], "disabled": ["observability/langfuse"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["observability/langfuse"], "disabled": ["langfuse"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["observability/langfuse"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["google_meet"], "disabled": ["google-meet"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["google_meet"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["teams_pipeline"], "disabled": ["teams-pipeline"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["yuanbao-platform"], "disabled": ["platforms/yuanbao"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["yuanbao"], "disabled": ["yuanbao-platform"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["weixin"], "disabled": ["weixin-platform"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["platforms/qqbot"], "disabled": ["qqbot"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["feishu"], "disabled": ["platforms/feishu", "other"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["dingtalk"], "disabled": ["dingtalk-platform"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["wecom"], "disabled": ["wecom-callback"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["spotify"], "disabled": ["homeassistant"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["langfuse", "spotify"], "disabled": ["langfuse"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "b"]}}, "trees": [["/pl/tools/a", ["a"]], ["/pl/tools/b", ["b", "b-alias"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["b-alias", "a"]}}, "trees": [["/pl/tools/a", ["a"]], ["/pl/tools/b", ["b", "b-alias"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["bundled"]}}, "trees": [["/pl/tools/a", ["a"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a"], "disabled": ["fork"]}}, "trees": [["/pl/tools/a", ["a", "fork"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a"], "disabled": ["zzz"]}}, "trees": [["/pl/tools/a", ["a", "fork"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["x", "y"]}}, "trees": [["/pl/tools/both", ["x", "y"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a"]}}, "trees": [["/pl/one", ["a"]], ["/pl/two", ["a"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["b", "a"]}}, "trees": [["/pl/a", ["a"]], ["/pl/b", ["b"]]], "path_trees": {}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a"], "disabled": ["observability/langfuse"]}}, "trees": [["/pl/x", ["observability/langfuse"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": []}}, "trees": []}
+{"func": "enabled", "config": {"plugins": {"enabled": ["only-fallback"]}}, "trees": []}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"]}}, "trees": [], "path_trees": {"m": ["/pl/m", ["m"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"]}}, "trees": [], "path_trees": {"m": null}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"]}}, "trees": [], "path_trees": {}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"], "disabled": ["mm"]}}, "trees": [], "path_trees": {"m": ["/pl/m", ["m", "mm"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"]}}, "trees": [["/pl/m", ["m"]]], "path_trees": {"m": ["/pl/m", ["m"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m", "n"]}}, "trees": [["/pl/m", ["m"]]], "path_trees": {"n": ["/pl/n", ["n"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"]}}, "path_trees": {"m": ["/pl/m", ["m"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["google_meet"]}}, "trees": [], "path_trees": {"google_meet": ["/pl/google-meet", ["google_meet", "google-meet"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "b"], "disabled": ["f"]}}, "trees": [["/pl/one", ["a", "f"]], ["/pl/two", ["a"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["m"], "disabled": ["off"]}}, "trees": [], "path_trees": {"m": ["/pl/m", ["m", "off"]]}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["a", "a "]}}, "trees": [["/pl/a", ["a"]]]}
+{"func": "enabled", "config": {"plugins": {"enabled": ["google-meet"], "disabled": ["google_meet"]}}}
+{"func": "enabled", "config": {"plugins": {"enabled": ["langfuse", "observability/langfuse"], "disabled": []}}}
+{"func": "spellings", "dir_name": "a/b", "key": null, "manifest_name": null}
+{"func": "spellings", "dir_name": "C:\\x\\plug", "key": "ns/plug", "manifest_name": null}
+{"func": "spellings", "dir_name": "d", "key": "d", "manifest_name": "manifest-name"}
+{"func": "spellings", "dir_name": "x", "key": "", "manifest_name": ""}
+{"func": "spellings", "dir_name": "p/q", "key": "a/b/c", "manifest_name": "z"}
+{"func": "spellings", "dir_name": "solo", "key": "same", "manifest_name": "same"}

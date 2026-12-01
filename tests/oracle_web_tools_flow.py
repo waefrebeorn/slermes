@@ -369,8 +369,14 @@ def _install_module_stubs(seams):
               peek_nous_access_token=R("peek_nous_access_token"),
               resolve_free_search_gateway=R("resolve_free_search_gateway"))
     sys.modules["tools"].managed_tool_gateway = mtg
-    xai = mod("tools.xai_http", has_xai_credentials=R("has_xai_credentials"))
-    sys.modules["tools"].xai_http = xai
+    # _xai_available (quarry tools/web_tools.py:206) imports
+    # `from hermes_cli.auth_xai import has_xai_credentials` INSIDE the try:, so the
+    # double must be a registered MODULE at that path — a bare name in the exec
+    # namespace, or a stub at a moved path (the old tools.xai_http), is never
+    # consulted and the import failure silently reads as "False, no trace".
+    pkg("hermes_cli")
+    sys.modules["hermes_cli"].auth_xai = mod(
+        "hermes_cli.auth_xai", has_xai_credentials=R("has_xai_credentials"))
     wrc = mod("tools.web_result_cache",
               bucket_limit=R("bucket_limit"),
               search_memo=types.SimpleNamespace(

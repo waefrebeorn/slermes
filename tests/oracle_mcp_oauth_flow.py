@@ -43,7 +43,12 @@ _REPO = _HERE.parents[1]
 QUARRY = _HERE.parents[2] / "hermes-agent"
 if not (QUARRY / "tools" / "mcp_oauth.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
-SRC = str(QUARRY / "tools" / "mcp_oauth.py")
+# tools/mcp_oauth.py is now a generated compat shim (scripts/move/generate_shims.py:1-2) that
+# forwards to tools.mcp.oauth but defines nothing, so AST extraction found no defs at all.
+# Resolve through the quarry's own move table instead of pinning either path.
+sys.path.insert(0, str(_HERE.parent))
+from quarry_paths import quarry_src
+SRC = quarry_src("tools/mcp_oauth.py")
 
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
@@ -455,12 +460,23 @@ def seed_case(ctx, inp, func):
     sys.modules["mcp"] = mcp
     sys.modules["mcp.client"] = client
     sys.modules["mcp.shared"] = shared
-    # device-metadata import double
+    # device-metadata import double. Upstream moved tools/mcp_oauth_device.py -> tools/mcp/oauth_device.py
+    # (no shim left behind, and it is absent from hermes_agent/compat/moves.py), while _load_model
+    # imports it in-body at tools/mcp/oauth.py:445. Register the moved path against the SAME stub so the
+    # recorded seam name (`import_device_metadata`) still compares; both intermediate packages need
+    # __path__ or `from tools.mcp.oauth_device import ...` never resolves.
     tools = types.ModuleType("tools")
     tools.__path__ = []
+    tools_mcp = types.ModuleType("tools.mcp")
+    tools_mcp.__path__ = []
+    tools_mcp.mcp_oauth = sys.modules["tools.mcp_oauth"]
     dev = _ImportMod("tools.mcp_oauth_device", ctx, "import_device_metadata", attr="DeviceOAuthMetadata")
+    tools.mcp = tools_mcp
+    tools_mcp.oauth_device = dev
     sys.modules["tools"] = tools
+    sys.modules["tools.mcp"] = tools_mcp
     sys.modules["tools.mcp_oauth_device"] = dev
+    sys.modules["tools.mcp.oauth_device"] = dev
 
     state = ctx.state
     if func == "sdk_class":

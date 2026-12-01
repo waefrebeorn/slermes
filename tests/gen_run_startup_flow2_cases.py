@@ -446,7 +446,7 @@ C("_start_check_access_policy", state={"config": {"platforms": {}}},
       "run._own_policy_open_startup_violation": None})
 C("_start_check_access_policy",
   state={"config": {"platforms": {"telegram": {"enabled": True}}}},
-  io={"platform_registry.loaded_entries": sc([]), "os.getenv": [None] * 21 + [""] * 18,
+  io={"platform_registry.loaded_entries": sc([]), "os.getenv": [None] * 15 + [""] * 12,
       "logger.warning": None, "run._own_policy_open_startup_violation": None})
 C("_start_check_access_policy",
   state={"config": {"platforms": {"telegram": {"enabled": True}}}},
@@ -455,7 +455,7 @@ C("_start_check_access_policy",
 C("_start_check_access_policy",
   state={"config": {"platforms": {"telegram": {"enabled": True}}}},
   io={"platform_registry.loaded_entries": sc([]),
-      "os.getenv": [None] * 21 + ["true"],
+      "os.getenv": [None] * 15 + ["true"],
       "run._own_policy_open_startup_violation": None})
 C("_start_check_access_policy",
   state={"config": {"platforms": {"telegram": {"enabled": True}}}},
@@ -480,7 +480,7 @@ C("_start_check_access_policy",
   io={"platform_registry.loaded_entries":
       sc([{"source": "plugin", "allowed_users_env": "X_ALLOWED_USERS",
            "allow_all_env": "X_ALLOW_ALL"}]),
-      "os.getenv": [None] * 22 + ["1"],
+      "os.getenv": [None] * 16 + ["1"],
       "run._own_policy_open_startup_violation": None})
 C("_start_check_access_policy", state={"config": {"platforms": {}}},
   io={"platform_registry.loaded_entries": sc([]),
@@ -560,18 +560,18 @@ C("_start_aggregate_connect_results",
 C("_start_aggregate_connect_results",
   raw=[["telegram", FATAL_AD, {}, "failed", None]],
   io={"logger.warning": None, "self._safe_adapter_disconnect": None,
-      "restart.is_global_startup_conflict": False,
+      "restart.is_foreign_startup_conflict": False,
       "self._update_platform_runtime_status": None,
       "self._reconnect_queue_entry": sc(ENTRY)})
 C("_start_aggregate_connect_results",
   raw=[["telegram", {**FATAL_AD, "fatal_error_retryable": False}, {}, "failed", None]],
   io={"logger.warning": None, "self._safe_adapter_disconnect": None,
-      "restart.is_global_startup_conflict": False,
+      "restart.is_foreign_startup_conflict": False,
       "self._update_platform_runtime_status": None})
 C("_start_aggregate_connect_results",
   raw=[["telegram", FATAL_AD, {}, "failed", None]],
   io={"logger.warning": None, "self._safe_adapter_disconnect": None,
-      "restart.is_global_startup_conflict": True,
+      "restart.is_foreign_startup_conflict": True,
       "self._update_platform_runtime_status": None})
 C("_start_aggregate_connect_results", raw=[rs("RuntimeError", "escape")],
   io={"logger.error": None})

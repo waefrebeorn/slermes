@@ -324,8 +324,34 @@ class _NoopLock:
         return False
 
 
+class _NoopAsyncCM(_NoopLock):
+    """gateway.session_authorities.async_owner_scope: an async CM that does nothing."""
+
+
+class _Scheduled:
+    """asyncio.ensure_future's handle: the coroutine is driven by asyncio.shield below.
+
+    close() builds `teardown = asyncio.ensure_future(self._teardown())`, registers it in
+    _TEARDOWNS, then `await asyncio.shield(teardown)` (gateway/session_controls.py:1049-1053).
+    Scheduling without running would skip the whole detach/release teardown; a plain
+    add_done_callback no-op keeps _TEARDOWNS.discard silent.
+    """
+
+    def __init__(self, coro):
+        self.coro = coro
+
+    def add_done_callback(self, cb):
+        return None
+
+
 async def _to_thread(fn, *a, **k):
     return fn(*a, **k)
+
+
+async def _shield(task):
+    # asyncio.shield(teardown): the teardown coroutine runs to completion here (a raise propagates,
+    # exactly as the real shield re-raises the task's exception).
+    return await task.coro
 
 
 class TaskDouble:
@@ -545,7 +571,9 @@ def setup_case(args, state, ctx):
     loop = types.SimpleNamespace(
         create_task=lambda coro: TaskDouble(ctx.call("create_task", coro.args)))
     NS["asyncio"] = types.SimpleNamespace(to_thread=_to_thread, Lock=_NoopLock,
-                                          get_running_loop=lambda: loop)
+                                          get_running_loop=lambda: loop,
+                                          ensure_future=_Scheduled, shield=_shield,
+                                          CancelledError=_asyncio.CancelledError)
     NS["uuid"] = types.SimpleNamespace(uuid4=lambda: types.SimpleNamespace(hex=ctx.call("uuid4_hex", {})))
 
     stub_modules({
@@ -621,7 +649,11 @@ def setup_case(args, state, ctx):
                                                                build=lambda raw: None)},
         "gateway.session_llm_oneshot": {
             "forget": rec(ctx, "forget", args_fn=lambda conn: {})},
-        "gateway.session_authorities": {"owner_scope": lambda a: NoopCM()},
+        "gateway.session_authorities": {"owner_scope": lambda a: NoopCM(),
+                                        # _teardown enters `async with async_owner_scope(self.authority)`
+                                        # (gateway/session_controls.py:1070-1071); without it every close
+                                        # died with AttributeError before the detach loop ran.
+                                        "async_owner_scope": lambda a: _NoopAsyncCM()},
         "gateway.session_viewer_close": {
             "arm_detached_orphan_close": arec(ctx, "arm_detached_orphan_close",
                                               args_fn=lambda a, sid: {

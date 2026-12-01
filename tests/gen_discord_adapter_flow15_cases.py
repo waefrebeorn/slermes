@@ -31,7 +31,7 @@ SEAM_NAMES = [
     # _safe_sync_slash_commands
     "tree_get_commands", "tree_fetch_commands", "delete_global_command",
     "upsert_global_command", "edit_global_command", "sleep_between_mutations",
-    "existing_command_to_payload", "canonicalize_payload", "patchable_payload",
+    "canonicalize_payload", "patchable_payload",
     # _run_post_connect_initialization
     "command_sync_policy", "tree_sync", "desired_sync_fingerprint",
     "command_sync_skip_reason", "record_command_sync_attempt", "wait_for",
@@ -101,7 +101,6 @@ BASE_IO = {
     "upsert_global_command": None,
     "edit_global_command": None,
     "sleep_between_mutations": None,
-    "existing_command_to_payload": {},
     "canonicalize_payload": {},
     "patchable_payload": {},
     "command_sync_policy": "normal",
@@ -349,13 +348,11 @@ add("_safe_sync_slash_commands", args={}, state={"_client": CLIENT},
 add("_safe_sync_slash_commands", args={}, state={"_client": CLIENT},
     io={"tree_get_commands": sc([{"name": "a", "payload": {"type": 1, "name": "a"}}]),
         "tree_fetch_commands": sc([{"id": 9, "name": "a", "type": 1}]),
-        "existing_command_to_payload": {"type": 1, "name": "a"},
         "canonicalize_payload": [{"type": 1, "name": "a"}, {"type": 1, "name": "a"}],
         "patchable_payload": [{"x": 1}, {"x": 1}]})
 add("_safe_sync_slash_commands", args={}, state={"_client": CLIENT},
     io={"tree_get_commands": sc([{"name": "a", "payload": {"type": 1, "name": "a"}}]),
         "tree_fetch_commands": sc([{"id": 9, "name": "a", "type": 1}]),
-        "existing_command_to_payload": {"type": 1, "name": "a", "description": "d"},
         "canonicalize_payload": [{"type": 1, "name": "a", "description": "d"}, {"type": 1, "name": "a"}],
         "patchable_payload": [{"x": 1}, {"x": 2}]})
 add("_safe_sync_slash_commands", args={}, state={"_client": CLIENT},

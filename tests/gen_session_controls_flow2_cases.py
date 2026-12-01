@@ -347,6 +347,8 @@ add("_resolve_response", {"frame": FRAME},
                                                        {"session_id": "s2", "events": {}}]}})
 
 # ── close ──
+# Live order: forget() FIRST (before any await), then the early return when nothing is attached,
+# then _teardown (siblings -> detach -> handed_back) with _release() in a finally.
 add("close", {}, {"forget": None, "authority.detach": None, "unbind_native_transport": None})
 add("close", {}, {"sibling.close": None, "forget": None, "authority.detach": None,
                   "unbind_native_transport": None},
@@ -356,13 +358,20 @@ add("close", {}, {"sibling.close": None, "forget": None, "authority.detach": Non
 add("close", {}, {"forget": None, "unbind_native_transport": None},
     sessions={"s1": {"subscribers": ["other"]}})
 add("close", {}, {"forget": None, "unbind_native_transport": None}, sessions={})
+# Nothing attached at all: `if not (siblings or subscriptions or handed_back)` releases and returns
+# without a teardown (no detach, no arm).
+add("close", {}, {"forget": None, "unbind_native_transport": None},
+    subscriptions={}, sessions={})
 add("close", {}, {"forget": None, "authority.detach": None,
                   "arm_detached_orphan_close": None, "unbind_native_transport": None},
     handed_back=["s2"])
-add("close", {}, {"sibling.close": refusal("runtime_draining")},
+# A sibling's teardown refusal is an Exception: _teardown logs it, swallows it and keeps going.
+add("close", {}, {"sibling.close": refusal("runtime_draining"), "forget": None,
+                  "authority.detach": None, "unbind_native_transport": None},
     siblings={"p2": {"authority": "a2", "actor": actor(tid="tx2", pid="p2")}},
     authorities={"a1": {"profile_id": "p1", "instance_id": "i1", "epoch": 7},
                  "a2": {"profile_id": "p2", "instance_id": "i2", "epoch": 7}})
+# A detach refusal still runs the finally: release (unbind, clear, evict) before it propagates.
 add("close", {}, {"forget": None, "authority.detach": refusal("not_found"),
                   "unbind_native_transport": None})
 add("close", {}, {"forget": raise_spec("RuntimeError", "x")})

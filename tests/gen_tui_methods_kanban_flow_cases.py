@@ -121,8 +121,19 @@ case("build_kanban_policy",
                              reasoning_effort="high", skills=["s1", "s2"]),
          "kb._retry_status_for_run": "review",
          "build_policy": dict(POLICY, model=None),
-         "policy.config": {"cfg": 1},
-         "resolve_gateway_model": "gm1",
+         # kanban_launch_policy: model, unresolved = task_model(task, config)
+         # (hermes_cli/kanban_worker_preflight.py:7; the pre-44af047a88 body
+         # resolved via _profile_model(policy.config())/_resolve_gateway_model).
+         "task_model": script(["gm1", False]),
+     }))
+case("build_kanban_policy",
+     {"connection": CONN, "params": dict(PARAMS, db="/custom/b1.db"), "config": {"k": 1}},
+     bkp_io(**{
+         "path.resolve": ["/custom/b1.db", "/h/p1", "/h/p1", "/ws"],
+         "build_policy": dict(POLICY, model=None),
+         "task_model": script(["", True]),
+         "get_hermes_home": "/home/u/.hermes",
+         "missing_model_detail": "No model configured for profile /h/p1",
      }))
 case("build_kanban_policy",
      {"connection": dict(CONN, native_owner=False), "params": PARAMS, "config": {}})

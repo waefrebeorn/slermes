@@ -19,25 +19,35 @@ sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import types as _t                                          # noqa: E402
-for _name in ("ruamel", "ruamel.yaml"):
-    if _name not in sys.modules:
-        sys.modules[_name] = _t.ModuleType(_name)
-sys.modules["ruamel"].yaml = sys.modules["ruamel.yaml"]
-sys.modules["ruamel.yaml"].YAML = type("YAML", (), {
-    "__init__": lambda self, *a, **k: None})
-_err = _t.ModuleType("ruamel.yaml.error")
-_err.YAMLError = type("YAMLError", (Exception,), {})
-sys.modules["ruamel.yaml"].error = _err
-sys.modules["ruamel.yaml.error"] = _err
-for _sub in ("resolver", "parser", "composer", "constructor", "loader",
-             "dumper", "main", "comments", "cyaml", "reader", "writer"):
-    _full = "ruamel.yaml." + _sub
-    if _full not in sys.modules:
-        _sm = _t.ModuleType(_full)
-        setattr(sys.modules["ruamel.yaml"], _sub, _sm)
-        sys.modules[_full] = _sm
-sys.modules["ruamel.yaml.resolver"].VersionedResolver = type(
-    "VersionedResolver", (), {})
+# ruamel.yaml is a REAL dependency of the quarry's YAML facade (hermes_yaml._load:
+# `YAML(typ="safe", pure=pure).load(document)`, hermes_yaml.py:25) and the venv ships it.
+# The unconditional stub this replaces bound YAML to a class with only __init__, so the
+# provider-registry scan raised AttributeError: 'YAML' object has no attribute 'load'
+# while LOADING. Bind the real module when it imports; stub only when it cannot.
+try:
+    import ruamel.yaml as _ruy                              # noqa: F401,E402
+    import ruamel.yaml.error as _ruerr                      # noqa: F401,E402
+    import ruamel.yaml.resolver as _rures                   # noqa: F401,E402
+except Exception:                                           # pragma: no cover - no ruamel host
+    for _name in ("ruamel", "ruamel.yaml"):
+        if _name not in sys.modules:
+            sys.modules[_name] = _t.ModuleType(_name)
+    sys.modules["ruamel"].yaml = sys.modules["ruamel.yaml"]
+    sys.modules["ruamel.yaml"].YAML = type("YAML", (), {
+        "__init__": lambda self, *a, **k: None})
+    _err = _t.ModuleType("ruamel.yaml.error")
+    _err.YAMLError = type("YAMLError", (Exception,), {})
+    sys.modules["ruamel.yaml"].error = _err
+    sys.modules["ruamel.yaml.error"] = _err
+    for _sub in ("resolver", "parser", "composer", "constructor", "loader",
+                 "dumper", "main", "comments", "cyaml", "reader", "writer"):
+        _full = "ruamel.yaml." + _sub
+        if _full not in sys.modules:
+            _sm = _t.ModuleType(_full)
+            setattr(sys.modules["ruamel.yaml"], _sub, _sm)
+            sys.modules[_full] = _sm
+    sys.modules["ruamel.yaml.resolver"].VersionedResolver = type(
+        "VersionedResolver", (), {})
 if "httpx" not in sys.modules:
     _hx = _t.ModuleType("httpx")
     _hx.ConnectTimeout = type("ConnectTimeout", (Exception,), {})

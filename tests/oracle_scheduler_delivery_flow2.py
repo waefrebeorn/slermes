@@ -295,6 +295,85 @@ def extract():
 NS = extract()
 LIVE = {v: NS[v] for v in PY.values()}  # originals; SIB overrides are recorders
 
+# ── cron.scheduler_delivery_unloaded: the late-bound module ``_unloaded`` ─────────────────────────────
+# The reference imports it as `from cron import scheduler_delivery_unloaded as _unloaded`
+# (cron/scheduler_delivery.py:1999) and every call site goes through it. Without this binding the oracle
+# graded C-vs-NameError. It is extracted from the LIVE quarry the same way (no vendored copy), and its own
+# lazy imports are the same seam recorders, so one recorder answers both modules.
+SRC_UNLOADED = str(_QUARRY / "cron" / "scheduler_delivery_unloaded.py")
+PY_UNLOADED = {
+    "_saved_home_channel": "_saved_home_channel",
+    "_unloaded_home_platforms": "_unloaded_home_platforms",
+    "_unloaded_home_error": "_unloaded_home_error",
+    "_note_unloaded_homes": "_note_unloaded_homes",
+    "moved_platform_hint": "moved_platform_hint",
+    "_primary_registration": "_primary_registration",
+    "_moved_platform_ref": "_moved_platform_ref",
+}
+
+
+class DeliveryConstantsShim:
+    """What cron.scheduler_delivery_unloaded reads off ``_delivery`` (cron.scheduler_delivery)."""
+
+    _KNOWN_DELIVERY_PLATFORMS = frozenset({"webhook"})          # cron/scheduler_delivery.py:33
+    _NON_PUSH_ORIGIN_PLATFORMS = frozenset({"api_server"})      # cron/scheduler_delivery.py:38
+
+    @staticmethod
+    def _iter_home_target_platforms():
+        v = CURRENT["ctx"].rec("iter_home_target_platforms")()
+        return v if isinstance(v, list) else []
+
+
+class LeftCoreSeam:
+    """hermes_cli.left_core_migration.LEFT_CORE: iterating it is the seam (``f for f in LEFT_CORE``)."""
+
+    def __iter__(self):
+        v = CURRENT["ctx"].rec("LEFT_CORE")()
+        return iter(v or [])
+
+
+class RegistryStub:
+    """gateway.platform_registry.platform_registry: get() / snapshot_registration() are seams."""
+
+    def get(self, name):
+        return mat(CURRENT["ctx"].rec("platform_registry_get")(name))
+
+    def snapshot_registration(self, platform_key, scope=None):
+        return mat(CURRENT["ctx"].rec("snapshot_registration")(platform_key, scope=scope))
+
+
+def extract_unloaded():
+    mod = types.ModuleType("cron.scheduler_delivery_unloaded")
+    sys.modules["cron.scheduler_delivery_unloaded"] = mod
+    ns = mod.__dict__
+    ns.update({
+        "__name__": "cron.scheduler_delivery_unloaded",
+        "Optional": object,
+        "logger": logging.getLogger("cron.scheduler"),
+        "_delivery": DeliveryConstantsShim(),
+    })
+    tree = ast.parse(open(SRC_UNLOADED, encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            try:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), SRC_UNLOADED, "exec", flags=_ANN), ns)
+            except Exception:
+                pass
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in PY_UNLOADED:
+            try:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), SRC_UNLOADED, "exec", flags=_ANN), ns)
+            except Exception:
+                pass
+    missing = [v for v in PY_UNLOADED if not callable(ns.get(v))]
+    if missing:
+        print("FATAL scheduler_delivery_flow2: unloaded extraction missing:", sorted(missing)); sys.exit(2)
+    return mod
+
+
+UNLOADED = extract_unloaded()
+NS["_unloaded"] = UNLOADED
+
 def install_import_stubs(ctx):
     """Stub every in-function import module; attributes bind case recorders."""
     recs = {
@@ -319,7 +398,19 @@ def install_import_stubs(ctx):
         "hermes_cli.config_effective": {"load_user_config_effective": "load_user_config_effective"},
         "hermes_cli.profiles": {"get_profile_dir": "get_profile_dir",
             "normalize_profile_name": "normalize_profile_name", "profile_exists": "profile_exists"},
-        "hermes_constants": {"get_hermes_home": "get_hermes_home"},
+        # ── every lazy import of cron.scheduler_delivery_unloaded (the late-bound ``_unloaded``) ──
+        # LEFT_CORE / platform_registry are attribute objects, bound after the loop.
+        "hermes_cli.left_core_migration": {"platform_install_hint": "platform_install_hint",
+                                           "platform_home_env_var": "platform_home_env_var"},
+        "hermes_cli.left_core_migration.homes": {"_merged_platform_block": "merged_platform_block"},
+        "gateway.config_loader": {"platform_blocks": "platform_blocks"},
+        "gateway.platform_registry": {},
+        "gateway.outbound.targets": {"entry_parsed_target": "entry_parsed_target",
+                                     "validated_target": "validated_target",
+                                     "unknown_platform_error": "unknown_platform_error"},
+        "hermes_constants": {"get_hermes_home": "get_hermes_home",
+                             "get_default_hermes_root": "get_default_hermes_root",
+                             "hermes_home_key": "hermes_home_key"},
         "tools.bot_live_delivery": {"deliver_to_live_owner": "deliver_to_live_owner",
             "find_canonical_live_owner": "find_canonical_live_owner",
             "read_delivery_result": "read_delivery_result"},
@@ -335,6 +426,7 @@ def install_import_stubs(ctx):
     parts = ("agent", "gateway", "hermes_cli", "tools", "cron")
     for p in parts: sys.modules.setdefault(p, _pkg(p))
     sys.modules.setdefault("gateway.platforms", _pkg("gateway.platforms"))
+    sys.modules.setdefault("gateway.outbound", _pkg("gateway.outbound"))
     for name, attrs in recs.items():
         m = types.ModuleType(name); m.__path__ = []
         for a, sn in attrs.items():
@@ -347,6 +439,9 @@ def install_import_stubs(ctx):
             par, leaf = name.rsplit(".", 1)
             try: setattr(sys.modules[par], leaf, m)
             except Exception: pass
+    # attribute objects (not calls) of the unloaded module's imports
+    sys.modules["hermes_cli.left_core_migration"].LEFT_CORE = LeftCoreSeam()
+    sys.modules["gateway.platform_registry"].platform_registry = RegistryStub()
 
 class PlatformConfigStub:
     def __init__(self, enabled=True): self.enabled = enabled
@@ -428,6 +523,7 @@ def seed_case(ctx, func):
     CURRENT["ctx"] = ctx
     install_import_stubs(ctx)
     NS["logger"] = RecLogger(ctx)
+    NS["_unloaded"] = UNLOADED
     for name in BARE:
         NS[name] = rec(name)
     for live, seam in SIB.items():
@@ -760,7 +856,8 @@ def run_case(func, inp):
             if out["ret"] is not None:
                 out["ret"]["loop"] = canon(inp.get("loop"))
         elif func == "_unresolved_delivery_outcome":
-            out["ret"] = LIVE[py](g(inp,"job"), bool(g(inp,"for_failure",False)))
+            out["ret"] = LIVE[py](g(inp,"job"), bool(g(inp,"for_failure",False)),
+                                 [str(x) for x in (inp.get("skipped") or [])])
         elif func == "_should_wrap_cron_response":
             out["ret"] = LIVE[py](g(inp,"job"), g(inp,"user_cfg"))
         else:

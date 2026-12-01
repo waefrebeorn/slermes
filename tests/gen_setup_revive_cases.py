@@ -244,27 +244,50 @@ C(F, config={"keep": 1}, io=dict(PO_BASE, _model_flow_nous=None,
 C(F, config={"keep": 1}, io=dict(PO_BASE, _model_flow_nous=None, load_config=None))
 
 # ── run_first_time_quick_setup ──
+# Live (hermes_cli/setup_quick.py:219-228): _POWER_FLOWS[power](config) -> defaults -> save ->
+# primer. `power` is the 4th parameter, defaulting to "portal"; an unknown key is a KeyError.
 F = "run_first_time_quick_setup"
-FT_BASE = {"setup_terminal_backend": None, "remove_env_value": None, "save_config": None,
-           "print_success": None, "_info": None, "print": None,
-           "_print_setup_summary": None, "print_info": None, "setup_gateway": None,
-           "ensure_gateway_service": None, "print_header": None,
-           "logger.debug": None, "print_warning": None}
-C(F, config={}, io=dict(FT_BASE, _keep_imported_model=True, prompt_choice=0))
-C(F, config={"old": 1},
-  io=dict(FT_BASE, _keep_imported_model=False, _model_flow_nous=None,
-          load_config={"p": 1}, prompt_choice=1))
-C(F, config={}, args={"imported_from": "openclaw"},
-  io=dict(FT_BASE, _keep_imported_model=True, prompt_choice=0))
-C(F, config={},
-  io=dict(FT_BASE, _keep_imported_model=False, _model_flow_nous=R("ValueError", "x"),
-          provider_setup_failure_lines=[["L", "r"]], load_config={}, prompt_choice=0))
-C(F, config={}, io=dict(FT_BASE, _keep_imported_model=True, prompt_choice=0,
-                        setup_gateway=R("RuntimeError", "gw")))
-C(F, config={}, args={"hermes_home": "/Users/d"},
+FT_BASE = {"remove_env_value": None, "save_config": None, "print_success": None,
+           "print": None, "print_warning": None, "print_info": None, "print_header": None,
+           "logger.debug": None, "_info": None, "print_error": None,
+           "resolve_provider": "openai", "trial_model": None}
+# imported: the flow is `lambda config: None`, so only defaults + primer run.
+C(F, config={}, args={"power": "imported"}, io=dict(FT_BASE))
+C(F, config={"model": {"default": "gpt-5"}, "old": 1}, args={"power": "imported"},
+  io=dict(FT_BASE))
+# no `power` argument at all: the live default is "portal", which runs the portal flow first.
+C(F, config={"old": 1}, io=dict(FT_BASE, _model_flow_nous=None, load_config={"p": 1}))
+# portal flow raising: the raise propagates before the defaults are applied.
+C(F, config={}, args={"power": "portal"},
+  io=dict(FT_BASE, _model_flow_nous=R("ValueError", "x"),
+          provider_setup_failure_lines=[["L", "r"]], load_config={}))
+# free: a claimed trial prints the free-tier line and stops there.
+C(F, config={}, args={"power": "free"}, io=dict(FT_BASE, claim_desktop_free_tier=True))
+# free, claim unavailable: warning + picker -> portal flow.
+C(F, config={}, args={"power": "free"},
+  io=dict(FT_BASE, claim_desktop_free_tier=False, prompt_choice=0,
+          _model_flow_nous=None, load_config={}))
+# free, claim raising AuthError: str(exc) becomes the warning, picker -> own (model picker).
+C(F, config={}, args={"power": "free"},
+  io=dict(FT_BASE, claim_desktop_free_tier=R("AuthError", "trial already claimed"),
+          prompt_choice=1, save_config=None, select_provider_and_model=None,
+          load_config={"model": {"provider": "nous"}}))
+# own: setup_model_provider(config) runs before the defaults.
+C(F, config={}, args={"power": "own"},
+  io=dict(FT_BASE, select_provider_and_model=None, load_config={"m": 1}))
+# unknown power key -> KeyError before anything else runs.
+C(F, config={}, args={"power": "nope"}, io=dict(FT_BASE))
+# primer: a nous provider on the guest model reports the free tier (trial_model read twice).
+C(F, config={"model": {"default": "gpt-5"}}, args={"power": "imported"},
+  io=dict(FT_BASE, resolve_provider="nous",
+          trial_model=["nous/welcome", "nous/welcome"]))
+# primer: no provider -> AuthError is caught and the "no model" warning printed.
+C(F, config={}, args={"power": "imported"},
+  io=dict(FT_BASE, resolve_provider=R("AuthError", "no credentials")))
+# primer: the macOS FDA tip runs from inside the primer (darwin + denied listing).
+C(F, config={}, args={"power": "imported", "hermes_home": "/Users/d"},
   env={"platform": "darwin", "home": "/Users/d"},
-  io=dict(FT_BASE, _keep_imported_model=True, prompt_choice=1,
-          **{"os.listdir": R("PermissionError", "denied")}))
+  io=dict(FT_BASE, **{"os.listdir": R("PermissionError", "denied")}))
 
 # ── run_blank_slate_setup ──
 F = "run_blank_slate_setup"

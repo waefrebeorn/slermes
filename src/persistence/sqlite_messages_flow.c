@@ -2620,6 +2620,13 @@ static json_t *sm_latest_row_id(const json_t *in, sm_io_t *io, json_t **raise_ou
 }
 
 /* PoP: sm_message_storage_state @ persistence/sqlite/conversation/messages.py:message_storage_state */
+/* SUPERSEDED_ORIGINAL_SQL @ persistence/sqlite/conversation/_store/search.py:185 — a rewound row
+ * whose text survives nowhere else (compaction replaced it with a rewritten copy). */
+#define SM_SUPERSEDED_ORIGINAL_SQL \
+    "(m.active = 0 AND m.compacted = 0 AND m.message_uid IS NOT NULL AND EXISTS (" \
+    "SELECT 1 FROM messages twin WHERE twin.session_id = m.session_id AND twin.message_uid = m.message_uid " \
+    "AND twin.id <> m.id AND (twin.active = 1 OR twin.compacted = 1) AND twin.content IS NOT m.content))"
+
 static json_t *sm_message_storage_state(const json_t *in, sm_io_t *io, json_t **raise_out) {
     const json_t *mid = json_obj_get(in, "message_id");
     if (!sm_truth(mid)) return NULL; /* before holder()/refusals */
@@ -2627,7 +2634,8 @@ static json_t *sm_message_storage_state(const json_t *in, sm_io_t *io, json_t **
     if (*raise_out) return NULL;
     json_t *a = json_object();
     json_set(a, "sql", json_string(
-        "SELECT session_id, active, compacted FROM messages WHERE id = ?"));
+        "SELECT m.session_id, m.active, m.compacted, " SM_SUPERSEDED_ORIGINAL_SQL " AS superseded"
+        " FROM messages m WHERE m.id = ?"));
     json_t *params = json_array();
     json_append(params, json_copy(mid));
     json_set(a, "params", params);
@@ -2643,10 +2651,12 @@ static json_t *sm_message_storage_state(const json_t *in, sm_io_t *io, json_t **
     if (!json_has(row, "session_id")) { sm_raise_key(raise_out, "session_id"); json_free(row); return NULL; }
     if (!json_has(row, "active")) { sm_raise_key(raise_out, "active"); json_free(row); return NULL; }
     if (!json_has(row, "compacted")) { sm_raise_key(raise_out, "compacted"); json_free(row); return NULL; }
+    if (!json_has(row, "superseded")) { sm_raise_key(raise_out, "superseded"); json_free(row); return NULL; }
     json_t *out = json_object();
     json_set(out, "session_id", sm_cp(json_obj_get(row, "session_id")));
     json_set(out, "visibility",
              sm_visibility(json_obj_get(row, "active"), json_obj_get(row, "compacted")));
+    json_set(out, "superseded", json_bool(sm_truth(json_obj_get(row, "superseded"))));
     json_free(row);
     return out;
 }

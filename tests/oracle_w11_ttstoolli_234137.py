@@ -88,6 +88,19 @@ for line in sys.stdin:
             seed_caches(r.get("cache_sizes", {}))
             STATE["keep"] = r.get("keep_warm", 60.0)
             live._reset_tts_leases_for_tests()
+            # speech/synthesis/lifecycle.py:190-227: the keep-warm window now comes from the
+            # ACQUIRING profile's context (_tts_owners), not the caller's config; with no owner the
+            # window is the 60s default and an inline unload can never happen. A lease exists only
+            # because some profile acquired it, so seed that owner: copy().run(fn) == fn() here.
+            class _Owner:
+                def copy(self):
+                    return self
+
+                def run(self, fn):
+                    return fn()
+
+            live._tts_owners["oracle-home"] = _Owner()
+            live._tts_owner_generations["oracle-home"] = live._keep_warm_generation
             for x in (r.get("leases") or []):
                 live._tts_leases.add(x)
             if op == "acquire":

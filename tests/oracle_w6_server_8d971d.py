@@ -102,6 +102,16 @@ live = importlib.util.module_from_spec(spec)
 sys.modules["tui_gateway.server"] = live
 spec.loader.exec_module(live)
 
+# The split handler modules are `Any()` stubs here, so their `register(sys.modules[__name__])`
+# rebinds never happen and the exit-path names server.py:263 closes over
+# (_flush_sessions_before_exit / _release_gateway_wake_owner / _stop_turns_before_exit, all
+# DEFINED in tui_gateway/session_reaper.py and tui_gateway/methods_voice.py) stay unbound.
+# `atexit.register(_shutdown_sessions)` (:1478-ish) then fires at interpreter exit and raises
+# NameError -- an rc=1 with a traceback that made the whole gate look unmeasured. Nothing in
+# this oracle exercises teardown, so drop the handler instead of stubbing session teardown.
+import atexit as _atexit
+_atexit.unregister(live._shutdown_sessions)
+
 cases = mism = 0
 for line in sys.stdin:
     line = line.strip()

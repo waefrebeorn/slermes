@@ -498,24 +498,12 @@ case("_canonicalize_app_command_payload", {"payload": {"contexts": 5}},
      io={"_normalize_permissions": None})
 case("_canonicalize_app_command_payload", {"payload": {}}, fc=True)
 
-# 35. _existing_command_to_payload
-case("_existing_command_to_payload", {"command": {}}, io={"to_dict": {"name": "n"}})
-case("_existing_command_to_payload", {"command": {"nsfw": True}}, io={"to_dict": {"name": "n"}})
-case("_existing_command_to_payload", {"command": {"guild_only": True}}, io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {"guild_only": False}}, io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {"default_member_permissions": {"value": 8}}},
-     io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {"default_member_permissions": 8}}, io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {"default_member_permissions": {"novalue": 1}}},
-     io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {"nsfw": None, "guild_only": None}},
-     io={"to_dict": {"x": 1}})
-case("_existing_command_to_payload", {"command": {"nsfw": 1, "guild_only": 0,
-                                                   "default_member_permissions": {"value": "0"}}},
-     io={"to_dict": {}})
-case("_existing_command_to_payload", {"command": {}}, io={"to_dict": rz("ValueError", "boom")})
-case("_existing_command_to_payload", {"command": {}}, io={"to_dict": 5})
-case("_existing_command_to_payload", {"command": {}}, fc=True)
+# 35. _existing_command_to_payload -- QUARANTINED, no cases.
+# Upstream 4bd86568d0 ("fix(discord): diff slash commands against the raw registry") deleted the def
+# together with its only call site (`current_existing_payload = self._existing_command_to_payload(current)`,
+# replaced by `self._canonicalize_app_command_payload(current)` + `_without_unmanaged_install_fields`).
+# `grep -rn "def _existing_command_to_payload"` over the whole quarry finds nothing at HEAD, so there is
+# no reference left to measure these cases against. The C symbol stays in place, marked QUARANTINED.
 
 # 36. _patchable_app_command_payload
 case("_patchable_app_command_payload", {"payload": {}},

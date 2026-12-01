@@ -44,7 +44,7 @@ sys.modules["tools.transcription_common"] = common
 cspec.loader.exec_module(common)
 
 NAME = "w16tck_live"
-spec = importlib.util.spec_from_file_location(NAME, Q + "/tools/transcription_chunking.py")
+spec = importlib.util.spec_from_file_location(NAME, _quarry_src("/tools/transcription_chunking.py"))
 live = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = live
 spec.loader.exec_module(live)

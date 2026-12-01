@@ -178,6 +178,13 @@ def _wrap_result(seam, value):
         return None if value is None else ns_obj(value)
     if seam == "_stored_clock":
         return None if value is None else recorder(value, _SCRIPTS)
+    if seam == "cache_touch_snapshot":
+        # (window, in_flight): the live prompt_cache_is_cold reads `window.reason` /
+        # `window.confidence` off the CacheEvent, so the scripted window must be the dataclass.
+        if value is None:
+            return None
+        win, in_flight = value
+        return mk_event_opt(win), in_flight
     return value
 
 
@@ -225,6 +232,11 @@ def install_module_stubs(scripts, env):
              prompt_cache_warming_disabled=recorder("prompt_cache_warming_disabled", scripts))
     lc.__path__ = []
     mod("agent.prompt_cache_lifecycle.tier", tier_pending=recorder("tier_pending", scripts))
+    # prompt_cache_is_cold reads its window through `from agent.prompt_cache_lifecycle.warmer
+    # import cache_touch_snapshot` (agent/prompt_cache_clock.py:839); the module was not stubbed,
+    # so the live import either failed or bound the real implementation.
+    mod("agent.prompt_cache_lifecycle.warmer",
+        cache_touch_snapshot=recorder("cache_touch_snapshot", scripts))
     mod("agent.i18n", t=recorder("t", scripts))
     mod("agent.runtime_session_store", WorkerPersistenceError=WorkerPersistenceError)
 

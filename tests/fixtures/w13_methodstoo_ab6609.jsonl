@@ -12,11 +12,12 @@
 {"func":"joined_output","out":"","stdout":"","stderr":"","case":"both empty"}
 {"func":"joined_output","out":"a  \n  b","stdout":"  a  ","stderr":"  b  ","case":"outer whitespace stripped only"}
 {"func":"joined_output","out":"","stdout":null,"stderr":null,"case":"null parts"}
-{"func":"is_snapshot_restore","out":true,"arg":"restore","case":"exact"}
-{"func":"is_snapshot_restore","out":true,"arg":"REWIND now","case":"case-insensitive first token"}
-{"func":"is_snapshot_restore","out":true,"arg":"  restore  ","case":"padded"}
-{"func":"is_snapshot_restore","out":false,"arg":"restorex","case":"not a word"}
-{"func":"is_snapshot_restore","out":false,"arg":"","case":"empty"}
-{"func":"is_snapshot_restore","out":false,"arg":null,"case":"null"}
-{"func":"is_snapshot_restore","out":false,"arg":"compress","case":"other command"}
-{"func":"is_snapshot_restore","out":true,"arg":"rewind","case":"rewind alias"}
+{"func": "is_snapshot_restore", "out": true, "arg": "snapshot restore", "case": "snapshot-restore"}
+{"func": "is_snapshot_restore", "out": true, "arg": "SNAPSHOT REWIND now", "case": "case-insensitive first token"}
+{"func": "is_snapshot_restore", "out": true, "arg": "  snapshot   restore  ", "case": "padded"}
+{"func": "is_snapshot_restore", "out": false, "arg": "snapshot restorex", "case": "not a word"}
+{"func": "is_snapshot_restore", "out": false, "arg": "", "case": "empty"}
+{"func": "is_snapshot_restore", "out": false, "arg": null, "case": "null"}
+{"func": "is_snapshot_restore", "out": false, "arg": "snapshot compress", "case": "other snapshot op"}
+{"func": "is_snapshot_restore", "out": false, "arg": "rewind", "case": "rewind alias needs the snapshot word"}
+{"func": "is_snapshot_restore", "out": false, "arg": "restore", "case": "bare restore is not a snapshot restore"}

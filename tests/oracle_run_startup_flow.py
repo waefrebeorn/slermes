@@ -3,17 +3,22 @@
 (run_startup_flow.c).
 
 AST-extracts the live GatewayStartupMixin methods (no heavy gateway import),
-seeds the module constants they read (GATEWAY_FATAL_CONFIG_EXIT_CODE, the
-imported is_global_startup_conflict), and replaces every live I/O (allowlist
+seeds the module constants they read (GATEWAY_FATAL_CONFIG_EXIT_CODE), stands in
+a package-shaped `gateway` whose `run_common` is the LIVE helper module (the
+abort predicate now delegates there), and replaces every live I/O (allowlist
 probe, runtime-status writes, conflict classification, clean-exit request, the
 fatal-config helper on the no-connections path, logging) with recording stubs
-returning the same scripted results the C harness feeds its seams. Compares the
-ordered seam-call trace plus the return value / mutated runner state.
+returning the same scripted results the C harness feeds its seams. The runner's
+shutdown event is a scripted asyncio.Event subclass because the live predicate
+gates on isinstance(..., asyncio.Event). Compares the ordered seam-call trace
+plus the return value / mutated runner state.
 
 Input: stdin JSON lines from t_port_run_startup_flow.
 Summary: ORACLE run_startup_flow: N cases, M mismatches. Fail-closed on 0 cases.
 """
 import ast
+import asyncio
+import importlib.util
 import json
 import os
 import sys
@@ -105,9 +110,21 @@ def install_stubs(ns):
     run_mod = types.ModuleType("gateway.run")
     run_mod._write_runtime_status_quiet = write_status_stub
     gateway_pkg = types.ModuleType("gateway")
+    # A real package marker, not a bare module: _startup_should_abort's live
+    # body is `from gateway.run_common import startup_should_abort`, and without
+    # __path__ that import dies with "'gateway' is not a package" (the whole
+    # predicate then reads as a port defect). Load the live helper from the
+    # quarry so its evaluation order is the one under test, not a re-implementation.
+    gateway_pkg.__path__ = []
     gateway_pkg.run = run_mod
+    spec = importlib.util.spec_from_file_location(
+        "gateway.run_common", os.path.join(QUARRY, "gateway", "run_common.py"))
+    common = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(common)
+    gateway_pkg.run_common = common
     sys.modules["gateway"] = gateway_pkg
     sys.modules["gateway.run"] = run_mod
+    sys.modules["gateway.run_common"] = common
 
 
 def make_runner(inp, ns):
@@ -122,11 +139,19 @@ def make_runner(inp, ns):
     runner._exit_code = st.get("_exit_code", None)
     runner._startup_restore_in_progress = st.get("_startup_restore_in_progress", True)
 
-    def shutdown_stub():
-        r = cin("shutdown_event_set", False)
-        rec({"ev": "shutdown_event_is_set", "ret": r})
-        return r
-    runner._shutdown_event = types.SimpleNamespace(is_set=shutdown_stub)
+    class ScriptedEvent(asyncio.Event):
+        # Must BE an asyncio.Event: gateway.run_common gates the seam behind
+        # isinstance(shutdown_event, asyncio.Event), so a SimpleNamespace double
+        # silently short-circuits the predicate instead of exercising it.
+        def is_set(self):
+            r = cin("shutdown_event_set", False)
+            rec({"ev": "shutdown_event_is_set", "ret": r})
+            return r
+    runner._shutdown_event = ScriptedEvent()
+    runner._stop_task = st.get("_stop_task")
+    runner._stop_requested_by_signal = st.get("_stop_requested_by_signal", False)
+    runner._planned_takeover_shutdown = st.get("_planned_takeover_shutdown", False)
+    runner._startup_secondary_retry_queued = st.get("_startup_secondary_retry_queued", False)
 
     def authorized_stub(source):
         if cin("authorize_raises", False):

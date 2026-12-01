@@ -99,7 +99,8 @@ WANTED = {
     "_apply_ssh_session_token", "_apply_ssh_owner_nonce", "_require_token",
     "host_header_middleware", "_plugin_api_runtime_gate", "_dashboard_auth_gate",
     "auth_middleware", "_token_auth_seam", "_dashboard_health_middleware",
-    "_is_trusted_local_origin", "_no_auth_provider_message", "_configure_auth_gate",
+    "_is_trusted_local_origin", "_no_auth_provider_message", "_sign_in_plugin_load_gaps",
+    "_configure_auth_gate",
     "_best_effort", "_reclaim_host_from_orphaned_owner", "_publish_host_rendezvous",
     "_windows_serve_loop_factory", "_run_serve", "start_server",
 }
@@ -178,6 +179,8 @@ def maybe_raise(r):
             raise HTTPException(r.get("status_code", 500), r.get("detail", r.get("msg", "")))
         if name == "SystemExit":
             raise SystemExit(r.get("code", r.get("msg", "")))
+        if name == "DashboardAuthRefusal" and "DashboardAuthRefusal" in NS:
+            raise NS["DashboardAuthRefusal"](r.get("msg", ""), retryable=bool(r.get("retryable", False)))
         cls = EXC_MAP.get(name)
         if cls is None:
             cls = type(name, (Exception,), {})
@@ -246,6 +249,16 @@ def _seed_constant(ns, path, name):
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             tgt = node.target.id
         if tgt == name:
+            exec(compile(ast.Module(body=[node], type_ignores=[]), path, "exec"), ns)
+            return True
+    return False
+
+
+def _seed_class(ns, path, name):
+    """exec one ClassDef from a sibling module (import-light by design)."""
+    tree = ast.parse(open(path, encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name == name:
             exec(compile(ast.Module(body=[node], type_ignores=[]), path, "exec"), ns)
             return True
     return False
@@ -321,6 +334,11 @@ def extract():
     missing = WANTED - set(ns)
     if missing:
         print("FATAL missing defs: %s" % sorted(missing))
+        sys.exit(2)
+    # DashboardAuthRefusal (web_server_boundary.py:29) — a SystemExit subclass with retryable=;
+    # _configure_auth_gate raises it, so the live type must be the real one, not a bare SystemExit.
+    if not _seed_class(ns, SRC_BOUNDARY, "DashboardAuthRefusal"):
+        print("FATAL missing class: DashboardAuthRefusal")
         sys.exit(2)
     for k in ("DashboardHealth", "is_allowed_origin", "_PUBLIC_API_PATHS",
               "_LOOPBACK_HOST_VALUES", "PORT_IN_USE_EXIT_CODE",
@@ -598,7 +616,7 @@ def install_stubs(ns):
     ns["_start_server_runtime"] = _start_server_runtime
 
     # stub packages (parents carry __path__; from-target leaves do NOT)
-    for pkg in ("hermes_cli", "plugins", "uvicorn", "pm"):
+    for pkg in ("hermes_cli", "plugins", "uvicorn", "pm", "agent"):
         if pkg not in sys.modules or not isinstance(sys.modules[pkg], types.ModuleType):
             m = types.ModuleType(pkg)
             m.__path__ = []
@@ -650,6 +668,16 @@ def install_stubs(ns):
     make_import_module("hermes_cli.dashboard_auth", {
         "list_providers": ("import_list_providers", _list_providers),
     })
+    # _sign_in_plugin_load_gaps (web_server.py:982) imports these three at call time.
+    make_import_module("agent.redact", {
+        "redact_sensitive_text": ("import_redact_sensitive_text", _redact_sensitive_text),
+    })
+    make_import_module("hermes_cli.plugins", {
+        "failed_plugin_loads_nowait": ("import_failed_plugin_loads_nowait", _failed_plugin_loads_nowait),
+    })
+    make_import_module("hermes_cli.plugins_manifest", {
+        "manifest_key": ("import_manifest_key", _manifest_key),
+    })
     make_import_module("gateway", {
         "host_rendezvous": ("import_host_rendezvous", HrDouble()),
     })
@@ -693,6 +721,26 @@ def _list_providers():
     if isinstance(r, list):
         return [types.SimpleNamespace(**d) for d in r]
     return r
+
+
+def _failed_plugin_loads_nowait():
+    """agent.redact/plugins doubles: the scripted rows materialize as the load records
+    _sign_in_plugin_load_gaps reads (.manifest / .error)."""
+    r = seam("failed_plugin_loads_nowait", {})
+    if isinstance(r, list):
+        return [types.SimpleNamespace(manifest=types.SimpleNamespace(**(d.get("manifest") or {})),
+                                      error=d.get("error")) for d in r]
+    return r
+
+
+def _manifest_key(manifest):
+    m = vars(manifest) if isinstance(manifest, types.SimpleNamespace) else manifest
+    return seam("manifest_key", {"manifest": m})
+
+
+def _redact_sensitive_text(text, force=False, redact_url_credentials=False):
+    return seam("redact_sensitive_text", {"text": text, "force": force,
+                                          "redact_url_credentials": redact_url_credentials})
 
 
 def _suppress_prompts():

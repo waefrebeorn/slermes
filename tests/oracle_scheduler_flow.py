@@ -381,6 +381,19 @@ def extract():
     for nm in ("_elapsed_seconds", "_ensure_aware"):
         if nm in ns:
             setattr(JOBS_MOD, nm, ns[nm])
+    # MOVED: `_cron_failure_marker_error` + `CRON_FAILURE_MARKER` live in
+    # cron/scheduler_turn_verdict.py (:5, :8) now; scheduler.py only imports them (line 537-538).
+    # Reading scheduler.py alone reported it as a missing name and fail-closed the whole gate.
+    TV_SRC = str(QUARRY / "cron" / "scheduler_turn_verdict.py")
+    tv_src = open(TV_SRC, encoding="utf-8").read()
+    for node in ast.parse(tv_src).body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "CRON_FAILURE_MARKER" for t in node.targets):
+            if "CRON_FAILURE_MARKER" not in ns:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), TV_SRC, "exec"), ns)
+        elif isinstance(node, ast.FunctionDef) and node.name == "_cron_failure_marker_error":
+            if node.name not in ns:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), TV_SRC, "exec"), ns)
     missing = [v for v in PY.values() if "." not in v and v not in ns]
     if missing:
         print("FATAL scheduler_flow: extraction missing names:", sorted(missing))

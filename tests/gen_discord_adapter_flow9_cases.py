@@ -35,33 +35,38 @@ for v in ["  <@123>  ", "user:Alice", "  USER:Bob  ", "<@!456>", "plain", "", "u
     add(F, {"entry": v})
 
 # ---- 2 _command_sync_state_path ----
+# adapter.py:2160-2164 -- the def is `get_hermes_home() / SUBDIR / FILENAME`, with an explicit
+# "No mkdir here" comment: the write path's atomic_json_write creates the dir. No mkdir seam.
 F = "_command_sync_state_path"
-add(F, io={"get_hermes_home": "/home/u/.hermes", "mkdir": None})
-add(F, io={"get_hermes_home": "", "mkdir": None})
-add(F, io={"get_hermes_home": "C:/h", "mkdir": rv("RuntimeError", "nope")})
-add(F, io={"get_hermes_home": "C:/h", "mkdir": rv("ValueError", "bad")})
-add(F, io={"get_hermes_home": None, "mkdir": None})
-add(F, io={"get_hermes_home": "C:/h", "mkdir": rv("SystemExit", "bye")}, fc=True)
-add(F, io={"mkdir": None}, fc=True, tag="fail-closed: no home script")
+add(F, io={"get_hermes_home": "/home/u/.hermes"})
+add(F, io={"get_hermes_home": ""})
+add(F, io={"get_hermes_home": "C:/h"})
+add(F, io={"get_hermes_home": "C:/h/"}, tag="trailing slash on the home")
+add(F, io={"get_hermes_home": None})
+add(F, io={"get_hermes_home": rv("RuntimeError", "nope")}, tag="seam raise propagates")
+add(F, io={"get_hermes_home": rv("SystemExit", "bye")}, fc=True)
+add(F, io={}, fc=True, tag="fail-closed: no home script")
 
 # ---- 3 _cancel_bot_task ----
+# adapter.py:1879-1886 calls gateway.platforms.helpers.cancel_task(task, timeout=timeout) and
+# logs "ignored cancel ... detached it" when it answers falsy. One seam, at the reference's
+# boundary; the helper's own done/cancel/wait body is not this adapter's business.
 F = "_cancel_bot_task"
 T = {"id": "1"}
-add(F, state={})
-add(F, state={"_bot_task": False})
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": True})
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": False, "bot_task.cancel": None, "bot_task.await": None})
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": False, "bot_task.cancel": None, "bot_task.await": rv("CancelledError", "c")})
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": False, "bot_task.cancel": None, "bot_task.await": rv("RuntimeError", "boom")})
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": False, "bot_task.cancel": None, "bot_task.await": rv("SystemExit", "bye")}, fc=True)
-add(F, state={"_bot_task": T}, fc=True, tag="fail-closed: no done script")
-add(F, state={"_bot_task": T},
-    io={"bot_task.done": False, "bot_task.cancel": rv("SystemExit", "bye")}, fc=True)
+add(F, state={}, io={"cancel_task": True})
+add(F, state={"_bot_task": False}, io={"cancel_task": True})
+add(F, state={"_bot_task": T}, io={"cancel_task": True})
+add(F, state={"_bot_task": T, "name": "Discord"},
+    io={"cancel_task": sl(False), "logger.warning": None}, tag="detached -> warning")
+add(F, state={"_bot_task": T}, io={"cancel_task": sl(False), "logger.warning": None})
+add(F, state={"_bot_task": T}, io={"cancel_task": sl(0), "logger.warning": None},
+    tag="non-bool falsy -> warning")
+add(F, state={"_bot_task": T}, io={"cancel_task": rv("RuntimeError", "boom")})
+add(F, state={"_bot_task": T}, io={"cancel_task": rv("CancelledError", "c")})
+add(F, state={"_bot_task": T}, io={"cancel_task": rv("SystemExit", "bye")}, fc=True)
+add(F, state={"_bot_task": T}, fc=True, tag="fail-closed: no cancel_task script")
+add(F, state={"_bot_task": T}, io={"cancel_task": sl(False)},
+    fc=True, tag="fail-closed: no logger script")
 
 # ---- 4 _cancel_liveness_task ----
 F = "_cancel_liveness_task"

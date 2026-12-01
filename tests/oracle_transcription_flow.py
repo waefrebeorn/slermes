@@ -114,7 +114,7 @@ DEF_CODE = {}
 CLASS_CODE = {}
 CONST_CODE = []  # (name, code) in exec order
 for _rel, _funcs in SOURCES:
-    _src = str(QUARRY / _rel)
+    _src = _quarry_src(_rel)
     _tree = ast.parse(Path(_src).read_text(encoding="utf-8"))
     _want = set(_funcs)
     _consts = set(CONSTS[_rel])
@@ -364,6 +364,9 @@ _DL = _mod("pm.downloader",
            Download=SeamFn("Download"), Source=SeamFn("Source"))
 _VMT = _mod("tools.voice_mode_transcript",
             is_whisper_hallucination=SeamFn("is_whisper_hallucination"))
+# 42866787a1: tools/voice_mode_transcript.py -> speech/voice_mode_transcript.py. chunking.py
+# imports the seam by its NEW name (inside the function), so the same stub answers both.
+sys.modules["speech.voice_mode_transcript"] = _VMT
 
 
 def install_path_patches():

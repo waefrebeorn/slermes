@@ -345,20 +345,25 @@ for i in range(6):
             "localtime": [2026, 1, 1, 0, 0, 0, 0, 0, 0], "strftime": "12:00", "_duration": "2m"})
 
 # ── prompt_cache_is_cold ────────────────────────────────────────────────────
-for i, (conf, reason, cold) in enumerate([
-    ("proven", "r", True), ("declared", "r", False), ("assumed", "r", True),
-    ("proven", "route_changed", False), ("unknown", "r", True), ("proven", "r", False),
+# Live shape (agent/prompt_cache_clock.py:839-845): the window and the keep-alive in-flight stamp
+# both come from cache_touch_snapshot(agent); the cold check only runs for a proven/declared window
+# with nothing in flight.
+for i, (conf, reason, in_flight, cold) in enumerate([
+    ("proven", "r", None, True),          # proven + nothing in flight + cold -> True
+    ("declared", "r", None, False),       # declared window, warm -> False
+    ("assumed", "r", None, True),         # assumed confidence never counts -> False, no cold call
+    ("proven", "route_changed", None, False),   # route switch is cold outright -> True
+    ("unknown", "r", None, True),         # unknown confidence -> False
+    (None, None, None, True),             # no window at all -> False, no cold call
+    ("proven", "r", 12.0, True),          # a keep-alive awaiting its reply -> False
 ]):
+    win = None if conf is None else EV(confidence=conf, reason=reason, estimated_until=500,
+                                       guaranteed_until=400)
     add("prompt_cache_is_cold",
-        agent={"_prompt_cache_clock": EV(confidence=conf, reason=reason, estimated_until=500,
-                                         guaranteed_until=400),
-               "session_id": "s", "_session_db": {"db": 1}, "provider": "anthropic",
-               "base_url": "http://x", "model": "m", "context_compressor": {"compression_count": 0}},
+        agent={"_prompt_cache_clock": EV(confidence=conf or "proven", reason=reason or "r"),
+               "session_id": "s", "provider": "anthropic", "base_url": "http://x", "model": "m"},
         now=600,
-        env={"restored_flag": True, "normalize_route_base_url": "http://x"},
-        io={"agent_interface": None, "current_generation": 0,
-            "normalize_route_base_url": "http://x", "_invalid_reason": None,
-            "cache_certainly_cold": cold})
+        io={"cache_touch_snapshot": [win, in_flight], "cache_certainly_cold": cold})
 
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

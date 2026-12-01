@@ -74,12 +74,19 @@ for _node in _TREE.body:
     if isinstance(_node, ast.FunctionDef) and _node.name in WANTED:
         DEF_CODE[_node.name] = compile(
             ast.Module(body=[_node], type_ignores=[]), SRC, "exec", flags=_FLAGS, dont_inherit=True)
+# static_catalog_providers moved out of models.py: it is defined in hermes_cli/models_catalog_static.py:677
+# and only IMPORTED into models.py (hermes_cli/models.py:54), so extracting DEF_CODE from models.py alone
+# finds no def at all and the whole area dies as "FATAL missing live defs" before measuring anything.
+_STATIC_TREE = ast.parse(Path(STATIC_SRC).read_text(encoding="utf-8"))
+for _node in _STATIC_TREE.body:
+    if isinstance(_node, ast.FunctionDef) and _node.name in WANTED and _node.name not in DEF_CODE:
+        DEF_CODE[_node.name] = compile(
+            ast.Module(body=[_node], type_ignores=[]), STATIC_SRC, "exec", flags=_FLAGS, dont_inherit=True)
 _missing = WANTED - set(DEF_CODE)
 if _missing:
     print(f"ORACLE {NAME}: FATAL missing live defs: {sorted(_missing)}", file=sys.stderr)
     sys.exit(1)
 
-_STATIC_TREE = ast.parse(Path(STATIC_SRC).read_text(encoding="utf-8"))
 _CURATED_NODE = next(n for n in _STATIC_TREE.body
                      if isinstance(n, ast.ClassDef) and n.name == "CuratedFallbackModels")
 
@@ -268,6 +275,12 @@ def build_ns(rec):
     ns = dict(_BASE_NS)
     ns["_PROVIDER_ALIASES"] = dict(env.get("aliases") or {})
     ns["_PROVIDER_MODELS"] = {k: list(v) for k, v in (env.get("provider_models") or {}).items()}
+    # static_catalog_providers (models_catalog_static.py:677) places a plugin profile ahead of the first
+    # built-in that follows it in CANONICAL_PROVIDERS (models_catalog_static.py:375, rows carry .slug).
+    # The fixture's env carries no separate canonical list, so the env's built-in row order is the
+    # canonical order modelled here; every fixture case names a plugin that is either already a row or
+    # absent from canonical (pos is None -> append), which is exactly what the C port does.
+    ns["CANONICAL_PROVIDERS"] = [types.SimpleNamespace(slug=p) for p in ns["_PROVIDER_MODELS"]]
     ns["_AGGREGATOR_PROVIDERS"] = set(env.get("aggregators") or [])
     # ordered model of the live frozenset iteration (hash order is random)
     ns["_BORROWED_MODEL_PROVIDERS"] = tuple(env.get("borrowed") or [])

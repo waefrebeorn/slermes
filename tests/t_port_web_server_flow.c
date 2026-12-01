@@ -87,7 +87,10 @@ static json_t *ws_norm_raise(json_t *r) {
      * string of a numeric code, NOT the scripted "msg". Mirror that so a
      * scripted msg that disagrees with code does not leak into the envelope. */
     const json_t *code = json_obj_get(r, "code");
-    if (code && !strcmp(ws_raise_class(r), "SystemExit")) {
+    /* DashboardAuthRefusal is a SystemExit subclass (web_server_boundary.py:29): its code IS
+     * its message, so str(exc) renders the code exactly as SystemExit does. */
+    if (code && (!strcmp(ws_raise_class(r), "SystemExit") ||
+                 !strcmp(ws_raise_class(r), "DashboardAuthRefusal"))) {
         char num[64];
         const char *cs = NULL;
         if (code->type == JSON_NUMBER) {

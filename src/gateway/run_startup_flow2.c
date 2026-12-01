@@ -96,6 +96,7 @@
  *          {drain_timeout, cron_drain_timeout}
  *      status.flush_runtime_status_async -> {timeout}
  *      process_registry.recover_from_checkpoint / restore_completions -> {}
+ *      restart.is_foreign_startup_conflict -> {adapter}
  *      restart.is_global_startup_conflict -> {code}
  *  - Projections: Platform enum -> its .value string; attribute doubles ->
  *    field dicts (Platform dict keys -> value strings); exceptions ->
@@ -164,10 +165,13 @@ static const char *RSU2_PLATFORM_VALUES[] = {
     "bluebubbles", "qqbot", "relay",
 };
 /* _ALLOWLIST_ENV_PLATFORMS (order is part of the var tuples). */
+/* gateway/run_startup.py:1017-1021 _ALLOWLIST_ENV_PLATFORMS -- the LIVE tuple. The port carried
+ * DINGTALK/FEISHU/WECOM/WECOM_CALLBACK/WEIXIN/QQ, which upstream removed from the builtin list
+ * (those platforms declare their own *_ALLOWED_USERS via the plugin registry entries appended
+ * below), so every access-policy case measured six extra os.getenv probes. */
 static const char *RSU2_ALLOWLIST_ENV_PLATFORMS[] = {
     "TELEGRAM", "DISCORD", "WHATSAPP", "WHATSAPP_CLOUD", "SLACK", "SIGNAL",
-    "EMAIL", "SMS", "MATTERMOST", "MATRIX", "DINGTALK", "FEISHU", "WECOM",
-    "WECOM_CALLBACK", "WEIXIN", "BLUEBUBBLES", "QQ",
+    "EMAIL", "SMS", "MATTERMOST", "MATRIX", "BLUEBUBBLES",
 };
 /* _HANDOFF_SHARED_CHAT_TYPES (membership only). */
 static const char *RSU2_HANDOFF_SHARED_CHAT_TYPES[] = {
@@ -1416,6 +1420,21 @@ static json_t *rsu2_start_flush_runtime_status(rsu2_env *e) {
 #define RSU2_REFUSE_FMT \
     "Refusing to start: %s has dm_policy/group_policy set to 'open' " \
     "but neither GATEWAY_ALLOW_ALL_USERS nor %s is enabled."
+/* os.getenv(name[, default]) through the seam. A scripted null means the variable is UNSET, and
+ * CPython then answers the DEFAULT (`os.getenv(v, "")` -> ""). Without that, the allow-all loop's
+ * `os.getenv(v, "").lower()` raised AttributeError on every case that scripts an unset env. */
+static json_t *rsu2_getenv(rsu2_env *e, const char *name, bool has_default, const char *dflt) {
+    json_t *a = rsu2_args();
+    rsu2_s(a, "name", name);
+    if (has_default) rsu2_s(a, "default", dflt ? dflt : "");
+    json_t *r = rsu2_call(e, "os.getenv", a);
+    if (has_default && !rsu2_raised(r) && (!r || r->type == JSON_NULL)) {
+        if (r) json_free(r);
+        return json_string(dflt ? dflt : "");   /* unset -> the default, as CPython's environ.get */
+    }
+    return r;
+}
+
 /* PoP: rsu2_start_check_access_policy @ gateway/run_startup.py:_start_check_access_policy */
 static json_t *rsu2_start_check_access_policy(rsu2_env *e) {
     json_t *allowed = json_array();
@@ -1537,9 +1556,7 @@ static json_t *rsu2_start_check_access_policy(rsu2_env *e) {
         if (has_messaging) {
             bool any_allowed = false;
             for (size_t i = 0; i < json_len(allowed) && !any_allowed; i++) {
-                json_t *a = rsu2_args();
-                rsu2_s(a, "name", rsu2_sval(json_get(allowed, i)));
-                json_t *r = rsu2_call(e, "os.getenv", a);
+                json_t *r = rsu2_getenv(e, rsu2_sval(json_get(allowed, i)), false, NULL);
                 if (rsu2_raised(r)) { fail = r; goto out; }
                 any_allowed = rsu2_truth(r);
                 json_free(r);
@@ -1547,10 +1564,7 @@ static json_t *rsu2_start_check_access_policy(rsu2_env *e) {
             if (!any_allowed) {
                 bool any_all = false;
                 for (size_t i = 0; i < json_len(allow_all) && !any_all; i++) {
-                    json_t *a = rsu2_args();
-                    rsu2_s(a, "name", rsu2_sval(json_get(allow_all, i)));
-                    rsu2_s(a, "default", "");
-                    json_t *r = rsu2_call(e, "os.getenv", a);
+                    json_t *r = rsu2_getenv(e, rsu2_sval(json_get(allow_all, i)), true, "");
                     if (rsu2_raised(r)) { fail = r; goto out; }
                     if (!rsu2_is_str(r)) {
                         char buf[192];
@@ -1899,9 +1913,13 @@ static json_t *rsu2_start_aggregate_connect_results(rsu2_env *e, const json_t *r
         }
         const json_t *fec = rsu2_attr(adapter, "fatal_error_code", &err);
         if (err) return err;
+        /* _conflict = is_foreign_startup_conflict(adapter)  (gateway/run_startup.py:1369).
+         * The gate takes the ADAPTER, not the bare code: gateway/restart.py:242-254 excludes a
+         * fatal stamped as a lock held on this launch home, so an own-home restart race keeps its
+         * retry. The port still asked is_global_startup_conflict(code), which cannot see the stamp. */
         json_t *a3 = rsu2_args();
-        rsu2_j(a3, "code", fec);
-        json_t *cr = rsu2_call(e, "restart.is_global_startup_conflict", a3);
+        rsu2_j(a3, "adapter", adapter);
+        json_t *cr = rsu2_call(e, "restart.is_foreign_startup_conflict", a3);
         if (rsu2_raised(cr)) return cr;
         bool conflict = rsu2_truth(cr);
         json_free(cr);

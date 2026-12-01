@@ -13,9 +13,13 @@ providers registry, the memory_provider_migration collaborators, logger.warning,
 the injected say sink and the CLAIMED siblings (_toolset_listed, _at_host,
 _marked) plus unported collaborators (_merged_platform_block, routes_at_hosts,
 _queue_notice) are replaced by recording stubs returning the SAME scripted
-results the C harness feeds its universal seam. Internal composition between
-PORTED functions runs REAL on both sides. Compares the ordered DECISION SEQUENCE
-+ return value (+ mutated config for _mark) with ordered-dict comparison.
+results the C harness feeds its universal seam. MACHINE BOUNDARIES are seamed
+whole too: _install_in_flight (the running Hermes's installer lock) and
+_installed_for_good (a live walk of the home's plugin trees), because neither
+can be scripted from a fixture and left real they answered from this host.
+Internal composition between PORTED functions runs REAL on both sides. Compares
+the ordered DECISION SEQUENCE + return value (+ mutated config for _mark) with
+ordered-dict comparison.
 
 Per-case BaseException catch: SystemExit / KeyboardInterrupt / GeneratorExit /
 CancelledError escape every `except Exception` site and are compared as raise
@@ -498,6 +502,17 @@ def install_stubs(ns):
     ns["_note_failure"] = lambda home, plugin: seam(
         "note_failure", {"home": posix(home), "plugin": plugin})
 
+    # ── machine boundaries: the running install and live plugin trees ──
+    # hints.py:30-34 `_install_in_flight()` reads the installer lock of the RUNNING Hermes through
+    # pm.environments.dependency_home_root(); homes.py:206-212 `_installed_for_good()` asks
+    # plugin_identity.installed_trees(), a live walk of the home's plugins/. Left real, the first answered
+    # from this machine's ~/AppData/Local -- an absolute HOST path landed in the trace, so no port could
+    # ever record it -- and the second walked the real tree. Each is ONE recorded decision here, so the
+    # in-flight branch is drivable on both sides.
+    ns["_install_in_flight"] = lambda: seam("install_in_flight", {})
+    ns["_installed_for_good"] = lambda home, plugin: seam(
+        "installed_for_good", {"home": posix(home), "plugin": plugin})
+
     # ── in-function imports via sys.modules stubs ──
     utils = types.ModuleType("utils")
     utils.read_json_or_empty = lambda path: seam("read_json_or_empty", {"path": posix(path)})
@@ -537,6 +552,17 @@ def install_stubs(ns):
     cb.read_config_doc = lambda path: seam("read_config_doc", {"path": posix(path)})
     el = _submod(hcli, "hermes_cli.env_loader")
     el.resolve_home_dotenv = lambda home: seam("resolve_home_dotenv", {"home": posix(home)})
+    # homes.py:16-26 `_host_isolated` / :29-34 `_isolation_remedy` read the ADMINISTRATOR's managed
+    # config (a machine file). Real, a case's verdict depended on this box's managed overlay; a case
+    # scripts the overlay and the pin instead. Everything else in the module is cloned so no other
+    # in-function import of it breaks.
+    import hermes_cli.managed_scope as _real_ms
+    ms = _submod(hcli, "hermes_cli.managed_scope")
+    for _k, _v in vars(_real_ms).items():
+        if not _k.startswith("__"):
+            setattr(ms, _k, _v)
+    ms.apply_managed_overlay = lambda config: seam("apply_managed_overlay", {"config": config})
+    ms.is_key_managed = lambda key: seam("is_key_managed", {"key": key})
 
     gw = _pkg("gateway")
     cl = _submod(gw, "gateway.config_loader")

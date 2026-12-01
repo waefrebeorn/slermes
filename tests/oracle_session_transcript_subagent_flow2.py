@@ -362,6 +362,18 @@ def install_modules():
     sys.modules["tools.delegate_tool_sessions"] = dts
     t.delegate_tool_sessions = dts
 
+    # `_child` imports it from agent.subagents.sessions now (gateway/session_transcript_subagent.py:39);
+    # the old tools.delegate_tool_sessions alias is kept for any sibling that still names it. Stubbing only
+    # the old path let the import resolve to the REAL function, which read `store.sessions` off the
+    # fixture's store double and raised AttributeError -- which read as a port failure on six cases.
+    ag = pkg("agent")
+    sub = pkg("agent.subagents")
+    ag.subagents = sub
+    ses = types.ModuleType("agent.subagents.sessions")
+    ses.stored_child_session = stored_child_session
+    sys.modules["agent.subagents.sessions"] = ses
+    sub.sessions = ses
+
     authmod = types.ModuleType("gateway.session_authorities")
     authmod.owner_scope = owner_scope
     sys.modules["gateway.session_authorities"] = authmod

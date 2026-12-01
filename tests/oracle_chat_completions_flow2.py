@@ -84,6 +84,12 @@ if not (QUARRY / "agent" / "transports" / "chat_completions.py").is_file():
 SRC = str(QUARRY / "agent" / "transports" / "chat_completions.py")
 RE_SRC = str(QUARRY / "agent" / "reasoning_effort.py")
 TYPES_SRC = str(QUARRY / "agent" / "transports" / "types.py")
+# Commit 231617ea5a ("refactor(gemini): extract neutral model-family, URL, and output-budget timeout
+# helpers") split the Gemini helpers out of chat_completions.py, which now only imports them under the
+# _-prefixed aliases (chat_completions.py:170-179). Extraction from SRC alone therefore finds none of
+# them; take each def from the module that now DEFINES it and bind it under the alias the transport uses.
+GMF_SRC = str(QUARRY / "agent" / "gemini_model_family.py")
+GURL_SRC = str(QUARRY / "agent" / "gemini_urls.py")
 PORT_SRC = str(_REPO / "src" / "agent" / "transports" / "chat_completions_flow2.c")
 
 NAME = "chat_completions_flow2"
@@ -121,6 +127,13 @@ METHOD_CODE = {}
 CONST_CODE = {}
 RE_CONST_CODE = {}
 TYPE_CODE = {}
+# live def name in its new module -> the name chat_completions.py imports it as
+MOVED_DEFS = {
+    "build_gemini_thinking_config": "_build_gemini_thinking_config",
+    "snake_case_gemini_thinking_config": "_snake_case_gemini_thinking_config",
+    "is_gemini_openai_compat_base_url": "_is_gemini_openai_compat_base_url",
+}
+GMF_CONSTANTS = ["_HIGH_EFFORTS"]
 for _node in _TREE.body:
     if isinstance(_node, ast.FunctionDef) and _node.name in WANTED:
         DEF_CODE[_node.name] = _compile_node(_node, SRC)
@@ -133,6 +146,15 @@ for _node in _TREE.body:
         tg = _node.targets[0] if isinstance(_node, ast.Assign) else _node.target
         if isinstance(tg, ast.Name) and tg.id in CC_CONSTANTS:
             CONST_CODE[tg.id] = _compile_node(_node, SRC)
+for _src in (GMF_SRC, GURL_SRC):
+    for _node in ast.parse(Path(_src).read_text(encoding="utf-8")).body:
+        if isinstance(_node, ast.FunctionDef) and _node.name in MOVED_DEFS:
+            _node.name = MOVED_DEFS[_node.name]     # bind under the alias the transport imports
+            DEF_CODE[_node.name] = _compile_node(_node, _src, flags=_FLAGS)
+        elif isinstance(_node, (ast.Assign, ast.AnnAssign)):
+            tg = _node.targets[0] if isinstance(_node, ast.Assign) else _node.target
+            if isinstance(tg, ast.Name) and tg.id in GMF_CONSTANTS:
+                CONST_CODE[tg.id] = _compile_node(_node, _src, flags=_FLAGS)
 for _node in ast.parse(Path(RE_SRC).read_text(encoding="utf-8")).body:
     if isinstance(_node, (ast.Assign, ast.AnnAssign)):
         tg = _node.targets[0] if isinstance(_node, ast.Assign) else _node.target
@@ -347,9 +369,21 @@ _SEAMED_GLOBALS = [
     "is_router_timeout_shim",
     "clamp_effort", "requested_effort", "kimi_supported_efforts", "tokenhub_effort",
     "data_use_requirement", "_normalize_finish_reason",
+    # Sibling def in agent/gemini_model_family.py (line 46) that _build_gemini_thinking_config calls as a
+    # bare global; the C port seams it, so it must be a recorder here, not a module-stub attribute.
+    "gemini_uses_thinking_level",
+    # agent/gemini_urls.py:62 / :70, imported unaliased at chat_completions.py:178 and called bare by
+    # _build_kwargs_from_profile (chat_completions.py:625); the pre-move body had it in another module.
+    "is_native_gemini_base_url",
+    # agent/gemini_model_family.py:88 effective_gemini_max_output_tokens, RENAMED from
+    # _effective_gemini_max_output_tokens by 231617ea5a and now a module-top import (chat_completions.py:171);
+    # the port's seam label (and the fixture's script key) keeps the old name, so the recorder is aliased
+    # below rather than renaming the C/fixture protocol.
+    "_effective_gemini_max_output_tokens",
 ]
 for _nm in _SEAMED_GLOBALS:
     _BASE_NS[_nm] = SeamFn(_nm)
+_BASE_NS["effective_gemini_max_output_tokens"] = _BASE_NS["_effective_gemini_max_output_tokens"]
 # Usage.from_openai is a flow1-claimed types.py leaf -> seam the classmethod.
 _BASE_NS["Usage"].from_openai = staticmethod(SeamFn("usage_from_openai"))
 

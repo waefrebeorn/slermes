@@ -223,6 +223,23 @@ case("_resolve_target_transport", job={}, platform="discord", platform_name="dis
 case("_resolve_target_transport", job={}, platform="discord", platform_name="discord", target={},
      adapters={"__shared__":True}, config={"platforms":{}},
      io={"shared_get":[R(None)],"resolve_delivery_transport":[R(TR({"enabled":True},"a"))]})
+# A platform that left core with no route: the error names the install (cron/scheduler_delivery.py:1258).
+case("_resolve_target_transport", job={}, platform="slack", platform_name="slack", target={},
+     adapters={}, config={"platforms":{}},
+     io={"resolve_delivery_transport":[R(None)],"relay_fronted_platforms":[R([])],
+         "platforms_get":[R(None)],"platform_registry_get":[R(None)],
+         "platform_install_hint":[R(". Slack moved out of core into the 'slack' plugin: install it with `hermes plugins install slack`")]})
+# Same platform, its plugin loaded here: moved_platform_hint is "" and the error is unchanged.
+case("_resolve_target_transport", job={}, platform="slack", platform_name="slack", target={},
+     adapters={}, config={"platforms":{}},
+     io={"resolve_delivery_transport":[R(None)],"relay_fronted_platforms":[R([])],
+         "platforms_get":[R(None)],"platform_registry_get":[R({"source":"plugin"})]})
+# Disabled connector on a moved platform: the enabled:false arm carries the hint too.
+case("_resolve_target_transport", job={}, platform="slack", platform_name="slack", target={},
+     adapters={}, config={"platforms":{}},
+     io={"resolve_delivery_transport":[R(None)],"relay_fronted_platforms":[R([])],
+         "platforms_get":[R({"enabled":False})],"platform_registry_get":[R(None)],
+         "platform_install_hint":[R(". Slack moved out of core into the 'slack' plugin: install it with `hermes plugins install slack`")]})
 
 # ---- 20 _inchannel_surface_supported ----
 case("_inchannel_surface_supported", adapter={"supports":True}, platform_name="telegram", io={})
@@ -390,6 +407,7 @@ case("_deliver_standalone", t=T(), content="c", media_files=[], target_errors=[]
 def pdi(**kw):
     d = {"resolve_origin":[R({})], "target_matches_origin":[R(False)],
          "Platform":[R("telegram")],
+         "unknown_platform_error":[R("unknown platform 'bogus'")],
          "resolve_target_transport":[R({"ok":True,"error":None,"transport":None,
              "pconfig":{"enabled":True},"runtime_adapter":None,"target_adapters":{}})],
          "resolve_cron_surface_mode":[R("thread")]}
@@ -423,16 +441,25 @@ case("_prepare_target_delivery", job={"id":"j1"}, target={"platform":"telegram",
              "pconfig":{"enabled":True},"runtime_adapter":"ad1","target_adapters":{}})]))
 
 # ---- 30 _unresolved_delivery_outcome ----
-case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False,
+case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False, skipped=[],
      io={"delivery_lane_value":[R("local")],"normalize_deliver_value":[R("local")]})
-case("_unresolved_delivery_outcome", job={"name":"n"}, for_failure=False,
+case("_unresolved_delivery_outcome", job={"name":"n"}, for_failure=False, skipped=[],
      io={"delivery_lane_value":[R("origin")],"normalize_deliver_value":[R("origin")],"logger.info":R()})
-case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=True,
+case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=True, skipped=[],
      io={"delivery_lane_value":[R("telegram")],"normalize_deliver_value":[R("telegram")],"logger.warning":R()})
-case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False,
+case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False, skipped=[],
      io={"delivery_lane_value":[R("")],"normalize_deliver_value":[R("")],"logger.warning":R()})
 case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False,
      io={"delivery_lane_value":[E("RuntimeError","x")]})
+# skipped carries the destinations whose platform plugin is not loaded ("; ".join, cron/scheduler_delivery.py:1797).
+SK1 = "slack home channel skipped: no loaded plugin provides the platform. Install or enable the plugin that provides 'slack' (`hermes plugins list`), or remove platforms.slack.home_channel from config.yaml"
+case("_unresolved_delivery_outcome", job={"id":"j1"}, for_failure=False, skipped=[SK1],
+     io={"delivery_lane_value":[R("telegram")],"normalize_deliver_value":[R("telegram")],"logger.warning":R()})
+case("_unresolved_delivery_outcome", job={"id":"j2"}, for_failure=True, skipped=[SK1, "delivery target 'slack:C1' skipped: no loaded plugin provides it"],
+     io={"delivery_lane_value":[R("slack")],"normalize_deliver_value":[R("slack")],"logger.warning":R()})
+# deliver=origin with a skipped home is NOT the silent local fallback: it reports.
+case("_unresolved_delivery_outcome", job={"id":"j1","name":"n"}, for_failure=False, skipped=[SK1],
+     io={"delivery_lane_value":[R("origin")],"normalize_deliver_value":[R("origin")],"logger.warning":R()})
 
 # ---- 31 _should_wrap_cron_response ----
 case("_should_wrap_cron_response", job={"wrap_response":True}, user_cfg={"cron":{"wrap_response":False}})

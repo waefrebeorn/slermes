@@ -62,22 +62,20 @@ SEAM_NAMES = [
     "_format_thread_chat_name", "_get_effective_topic", "_get_parent_channel_id",
     "_interaction_guild_id", "_is_sender_authorized", "_read_attachment_bytes",
     "_resolve_channel_prompt", "_resolve_channel_skills", "_slash_role_grant",
-    "_utc_now_iso", "asyncio.current_task", "bot_task.await", "bot_task.cancel",
-    "bot_task.done", "build_source", "cache_bytes", "cache_doc_bytes",
+    "_utc_now_iso", "asyncio.current_task", "build_source", "cache_bytes", "cache_doc_bytes",
     "cache_document", "cache_media", "cache_simple", "cache_url",
-    "channel.send", "component_chat_context", "conn.execute", "create_thread",
+    "cancel_task", "channel.send", "component_chat_context", "conn.execute", "create_thread",
     "discord.Permissions", "env.set", "get_hermes_home", "get_profile_dir",
     "is_safe_url", "liveness.await", "liveness.cancel", "liveness.done",
     "load_gateway_config", "logger.debug", "logger.info", "logger.warning",
-    "max_doc_bytes", "mkdir", "print", "proxy_kwargs", "re.sub",
+    "max_doc_bytes", "print", "proxy_kwargs", "re.sub",
     "resolve_proxy_url", "resp.read", "seed.create_thread", "session.get",
     "set.default_permissions", "sleep", "stamp", "t", "tree.get_commands",
 ]
 # Seam names wired through custom classes / dynamic names (not the rec helper).
 EXPLICIT_SEAMS = {
-    "bot_task.done", "bot_task.cancel", "bot_task.await",
     "liveness.done", "liveness.cancel", "liveness.await",
-    "set.default_permissions", "mkdir", "resp.read", "session.get",
+    "set.default_permissions", "resp.read", "session.get",
 }
 
 # Fixed constants shared with the C port.
@@ -329,10 +327,6 @@ class PathDouble:
             base = base.rstrip("/")
         return PathDouble(self._ctx, base + "/" + str(other))
 
-    def mkdir(self, **kw):
-        return self._ctx.call("mkdir", {"parents": kw.get("parents"),
-                                        "exist_ok": kw.get("exist_ok")})
-
     def __str__(self):
         return self.p
 
@@ -548,7 +542,15 @@ def setup_case(func, inp, state):
         slf._command_sync_state_path = REAL[func]
 
     if func == "_cancel_bot_task":
+        # adapter.py:1883-1884: `task, self._bot_task = self._bot_task, None` then
+        # `await cancel_task(task, timeout=timeout)` -- the helper lives in
+        # gateway/platforms/helpers.py:109 (`async def`), so it is ONE awaited seam at the
+        # reference's own boundary.
         slf._bot_task = LiveTask(ctx, state["_bot_task"], "bot_task") if state.get("_bot_task") else None
+
+        async def _cancel_task(task, timeout=None):
+            return ctx.call("cancel_task", {"task": proj(task), "timeout": timeout})
+        NS["cancel_task"] = _cancel_task
 
     if func == "_cancel_liveness_task":
         tasks = {}

@@ -333,6 +333,7 @@ class GateStateDouble:
 # ── extraction ──
 ALIASES = {
     ("m", "_redact_for_provider"): "_redact_for_provider",
+    ("m", "_without_provider_invisible_display_data"): "_without_provider_invisible_display_data",
     ("m", "_redact_messages_for_egress"): "_redact_messages_for_egress",
     ("_StuckCallGate", "__init__"): "gate_init",
     ("_StuckCallGate", "enter"): "gate_enter",

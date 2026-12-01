@@ -69,6 +69,25 @@ add("redact_messages", {"messages": [{"role": "user"}]},
     {"without_withheld_prompts": [[{"role": "user"}]],
      "redact_for_egress": R("SystemExit", "bye")})
 add("redact_messages", {"messages": [{"role": "user"}]})  # fail-closed
+# _without_provider_invisible_display_data: display-only metadata keys (display_text,
+# plugin_card) must not reach a provider; every other display key survives, and a row whose
+# display_metadata is not a dict passes through untouched (agent/memory_manager.py:140).
+add("redact_messages",
+    {"messages": [{"role": "assistant", "content": "hi",
+                   "display_metadata": {"display_text": "shown", "plugin_card": {"k": 1},
+                                        "trace": "t"}}]},
+    {"without_withheld_prompts": [[{"role": "assistant", "content": "hi",
+                                    "display_metadata": {"display_text": "shown",
+                                                         "plugin_card": {"k": 1},
+                                                         "trace": "t"}}]],
+     "redact_for_egress": ["assistant", "hi", "t"]})
+add("redact_messages",
+    {"messages": [{"role": "tool", "display_metadata": "raw"}]},
+    {"without_withheld_prompts": [[{"role": "tool", "display_metadata": "raw"}]],
+     "redact_for_egress": ["tool", "raw"]})
+add("redact_messages",
+    {"messages": [{"role": "user"}]},
+    {"without_withheld_prompts": [{"role": "user"}]})
 
 # ── _StuckCallGate.__init__ ──
 add("gate_init")

@@ -117,6 +117,7 @@ struct json_t *w12_authconsta_eaa516_constants(void) {
     json_set(o, "MINIMAX_OAUTH_GRANT_TYPE", json_string("urn:ietf:params:oauth:grant-type:user_code"));
     json_set(o, "MINIMAX_OAUTH_REFRESH_SKEW_SECONDS", json_number(60.0));
     json_set(o, "MINIMAX_OAUTH_SCOPE", json_string("group_id profile model.completion"));
+    json_set(o, "MODEL_RATE_LIMITED_CODE", json_string("model_rate_limited"));
     json_set(o, "NOUS_AUTH_PATH_INVOKE_JWT", json_string("invoke_jwt"));
     json_set(o, "NOUS_BILLING_MANAGE_SCOPE", json_string("billing:manage"));
     json_set(o, "NOUS_DEVICE_CODE_SOURCE", json_string("device_code"));

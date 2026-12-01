@@ -29,7 +29,7 @@ if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
 from tui_gateway import session_notifications as live  # noqa: E402
-import tools.process_registry_notifications as prn  # noqa: E402
+from agent.completion_notices import rendering as prn  # noqa: E402
 
 WANTED = {"first_line", "kb_completed", "kb_timed_out", "kanban_text",
           "delegation_meta", "prepend_note"}

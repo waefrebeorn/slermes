@@ -73,10 +73,39 @@ add("_install_sentence", {"feature": "spotify"}, {"get_hermes_home": H, "install
 add("_install_sentence", {"feature": "zzz"})  # StopIteration
 
 # ── platform_install_hint ──
+# hints.py:37: get_hermes_home -> _install_in_flight -> (_installed_for_good) -> plugin_present
+# (path_is_dir) -> install_command -> _plugin_lists (read_yaml_layers). Four outcomes.
 for pl in ("homeassistant", "yuanbao", "unknown", "", "webhook"):
     add("platform_install_hint", {"platform": pl},
-        {"get_hermes_home": H, "install_command": "hermes plugins install " + pl})
+        {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": False,
+         "install_command": "hermes plugins install " + pl})
 add("platform_install_hint", {"platform": "homeassistant"}, {"get_hermes_home": R("KeyboardInterrupt", "int")})
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": True,
+     "install_command": "hermes plugins install homeassistant",
+     "read_yaml_layers": {"plugins": {"enabled": ["homeassistant"]}}})  # enabled, never loaded
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": True,
+     "install_command": "hermes -p x plugins install homeassistant",
+     "read_yaml_layers": {"plugins": {"enabled": ["homeassistant"], "disabled": []}}})  # logs pointer
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": True,
+     "install_command": "hermes plugins install homeassistant",
+     "read_yaml_layers": {"plugins": {"disabled": ["homeassistant"]}}})  # installed but off
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": True,
+     "install_command": "hermes plugins install homeassistant", "read_yaml_layers": {}})  # present, no lists
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": True, "installed_for_good": False})  # retry sentence
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": True, "installed_for_good": True,
+     "path_is_dir": False, "install_command": "hermes plugins install homeassistant"})
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": R("SystemExit", "bye")})
+add("platform_install_hint", {"platform": "homeassistant"},
+    {"get_hermes_home": H, "install_in_flight": False, "path_is_dir": True,
+     "install_command": "hermes plugins install homeassistant",
+     "read_yaml_layers": R("ValueError", "bad yaml")})  # swallowed -> (False, False)
 
 # ── terminal_backend_install_hint ──
 for bk in ("singularity", "unknown", "", "local", "docker"):
@@ -155,10 +184,14 @@ add("host_install_hint", {"base_url": "https://models.github.ai/x"},
      "path_is_dir": False, "install_command": GC})
 
 # ── moved_command_hint ──
+# hints.py:173: get_hermes_home -> install_command -> plugin_present (path_is_dir) -> [hermes auth returns
+# here] -> plugin_present AGAIN -> _host_isolated (read_yaml_layers, else the managed overlay) ->
+# _isolation_remedy (is_key_managed).
 add("moved_command_hint", {"prog": "hermes", "value": "mcp-serve"},
     {"get_hermes_home": H, "install_command": "hermes plugins install mcp-serve", "path_is_dir": False})
 add("moved_command_hint", {"prog": "hermes", "value": "mcp-serve"},
-    {"get_hermes_home": H, "install_command": "hermes plugins install mcp-serve", "path_is_dir": True})
+    {"get_hermes_home": H, "install_command": "hermes plugins install mcp-serve", "path_is_dir": True,
+     "read_yaml_layers": {}})  # present, in_process
 add("moved_command_hint", {"prog": "hermes auth", "value": "spotify", "action": "login"},
     {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": False})
 add("moved_command_hint", {"prog": "hermes auth", "value": "spotify", "action": ""},
@@ -166,7 +199,20 @@ add("moved_command_hint", {"prog": "hermes auth", "value": "spotify", "action": 
 add("moved_command_hint", {"prog": "hermes auth", "value": "spotify", "action": "status"},
     {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": False})
 add("moved_command_hint", {"prog": "hermes", "value": "spotify"},
-    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": True})
+    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": True,
+     "read_yaml_layers": {"plugins": {"isolation": "host"}}, "is_key_managed": False})  # host, user may fix
+add("moved_command_hint", {"prog": "hermes", "value": "spotify"},
+    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": True,
+     "read_yaml_layers": {"plugins": {"isolation": "host"}}, "is_key_managed": True})  # admin pinned
+add("moved_command_hint", {"prog": "hermes", "value": "spotify"},
+    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": True,
+     "read_yaml_layers": R("ValueError", "bad yaml"),
+     "apply_managed_overlay": {"plugins": {"isolation": "host"}}, "is_key_managed": False})
+add("moved_command_hint", {"prog": "hermes", "value": "spotify"},
+    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": True,
+     "read_yaml_layers": R("SystemExit", "bye")})  # BaseException escapes _host_isolated
+add("moved_command_hint", {"prog": "hermes", "value": "spotify"},
+    {"get_hermes_home": H, "install_command": "hermes plugins install spotify", "path_is_dir": [True, False]})
 add("moved_command_hint", {"prog": "hermes", "value": "claw"},
     {"get_hermes_home": H, "install_command": "hermes plugins install agent-importers", "path_is_dir": False})
 add("moved_command_hint", {"prog": "hermes", "value": "import-agent"},
@@ -235,7 +281,9 @@ add("_plugin_lists", {"home": H, "plugin": "spotify"},
     {"read_yaml_layers": {"plugins": {"enabled": ["spotify"]}}})
 add("_plugin_lists", {"home": H, "plugin": "langfuse", "also": ["extra"]},
     {"read_yaml_layers": {"plugins": {"enabled": ["extra"]}}})
-add("_plugin_lists", {"home": H, "plugin": "zzz"})  # StopIteration
+add("_plugin_lists", {"home": H, "plugin": "zzz"},
+    {"read_yaml_layers": {"plugins": {"enabled": ["zzz"]}}})  # unknown name is its own identity
+add("_plugin_lists", {"home": H, "plugin": "zzz"}, {"read_yaml_layers": {}})
 add("_plugin_lists", {"home": H, "plugin": "langfuse"}, {"read_yaml_layers": R("OSError", "io")})
 
 # ── _bundled_plugin_selected ──
@@ -247,7 +295,8 @@ add("_bundled_plugin_selected", {"home": H, "plugin": "langfuse"},
     {"read_yaml_layers": {"plugins": {"enabled": []}}})
 add("_bundled_plugin_selected", {"home": H, "plugin": "langfuse"},
     {"read_yaml_layers": {"plugins": {"enabled": ["observability/langfuse"]}}})
-add("_bundled_plugin_selected", {"home": H, "plugin": "zzz"})  # StopIteration
+add("_bundled_plugin_selected", {"home": H, "plugin": "zzz"},
+    {"read_yaml_layers": {"plugins": {"enabled": ["zzz"]}}})
 
 # ── langfuse_in_use ──
 add("langfuse_in_use", {"home": H},
@@ -393,13 +442,14 @@ add("_platform_config", {"block": {}}, {"platform_config_from_dict": R("ValueErr
 add("_platform_config", {"block": {"enabled": True}}, {"platform_config_from_dict": {"enabled": True}})
 
 # ── _yuanbao_notice ──
-add("_yuanbao_notice", {"home": H},
-    {"path_is_dir": True, "read_yaml_layers": {"plugins": {"disabled": ["yuanbao"]}}})
-add("_yuanbao_notice", {"home": H},
-    {"path_is_dir": True, "read_yaml_layers": {"plugins": {"enabled": ["yuanbao"]}}})
-add("_yuanbao_notice", {"home": H}, {"path_is_dir": False})
-add("_yuanbao_notice", {"home": H}, {"path_is_dir": True, "read_yaml_layers": {}})
-add("_yuanbao_notice", {"home": H}, {"path_is_dir": R("SystemExit", "bye")})
+# platform_use.py:228-232: the official-row notice is the constant (the plugins.disabled wording moved to
+# the installer's kept-off notice), so no seam fires whatever the home holds.
+for pe in (False, True):
+    add("_yuanbao_notice", {"home": H, "process_env": pe})
+add("_yuanbao_notice", {"home": "/a/b"})
+add("_yuanbao_notice", {"home": "", "process_env": True})
+add("_yuanbao_notice", {})
+add("_yuanbao_notice", {"home": H}, {"path_is_dir": R("SystemExit", "bye")})  # never probed now
 
 # ── _scope_kept ──
 add("_scope_kept", {"config": {}, "feature": "spotify"})  # no toolsets -> True

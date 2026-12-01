@@ -30,9 +30,11 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <ctype.h>
 #include <math.h>
 #include "hermes_json.h"
+#include "hermes_scheduler_delivery_unloaded.h"
 
 typedef struct sd2_io_t {
     json_t *(*call)(struct sd2_io_t *io, const char *name, json_t *args);
@@ -40,6 +42,18 @@ typedef struct sd2_io_t {
     json_t *state;
     void   *ctx;
 } sd2_io_t;
+
+/* ONE seam recorder per area: cron.scheduler_delivery_unloaded is ported in its own module
+ * (src/cron/scheduler_delivery_unloaded.c) and called directly from here, so the two io structs must be
+ * the same recorder by layout. Asserted rather than assumed. */
+_Static_assert(sizeof(sd2_io_t) == sizeof(sdu_io_t), "sdu_io_t must match sd2_io_t");
+_Static_assert(offsetof(sd2_io_t, call)  == offsetof(sdu_io_t, call),  "seam call slot");
+_Static_assert(offsetof(sd2_io_t, trace) == offsetof(sdu_io_t, trace), "seam trace slot");
+_Static_assert(offsetof(sd2_io_t, state) == offsetof(sdu_io_t, state), "seam state slot");
+_Static_assert(offsetof(sd2_io_t, ctx)   == offsetof(sdu_io_t, ctx),   "seam ctx slot");
+
+/* The unloaded module shares this area's recorder: pass the same io through the compatible struct. */
+static sdu_io_t *sd2_sdu(sd2_io_t *io) { return (sdu_io_t *)(void *)io; }
 
 /* ── trace / seam plumbing ─────────────────────────────────────────────────── */
 static void sd2_trace(sd2_io_t *io, const char *tok) {
@@ -972,17 +986,25 @@ static json_t *sd2_resolve_target_transport(sd2_io_t *io, json_t *job, json_t *p
             }
         }
     } else if (!sd2_truthy(pconfig)) {
+        json_t *hint = sdu_moved_platform_hint(sd2_sdu(io), sd2_sval(platform_name));
+        json_t *htxt = sd2_pystr(hint);   /* f-string interpolation: None -> "None" */
         json_t *out = json_object();
         json_set(out, "ok", json_bool(false));
-        json_set(out, "error", sd2_fmt("platform '%s' not configured/enabled", sd2_sval(platform_name)));
+        json_set(out, "error", sd2_fmt("platform '%s' not configured/enabled%s",
+                                       sd2_sval(platform_name), sd2_sval(htxt)));
+        json_free(htxt); json_free(hint);
         json_free(transport); json_free(target_adapters);
         return out;
     } else {
         json_t *en = json_obj_get(pconfig, "enabled");
         if (!en || en->type != JSON_BOOL || !en->bool_val) {
+            json_t *hint = sdu_moved_platform_hint(sd2_sdu(io), sd2_sval(platform_name));
+            json_t *htxt = sd2_pystr(hint);
             json_t *out = json_object();
             json_set(out, "ok", json_bool(false));
-            json_set(out, "error", sd2_fmt("platform '%s' not configured/enabled", sd2_sval(platform_name)));
+            json_set(out, "error", sd2_fmt("platform '%s' not configured/enabled%s",
+                                           sd2_sval(platform_name), sd2_sval(htxt)));
+            json_free(htxt); json_free(hint);
             json_free(transport); json_free(target_adapters);
             return out;
         }
@@ -1737,11 +1759,14 @@ static json_t *sd2_prepare_target_delivery(sd2_io_t *io, json_t *job, json_t *ta
     if (sd2_is_raise(platform)) {
         const char *k = sd2_exc_kind(platform);
         if (sd2_exc_is(k, "ValueError", "KeyError", NULL)) {
+            json_t *ua = sd2_args(); json_set(ua, "platform_name", json_string(pname));
+            json_t *umsg = sd2_seam(io, "unknown_platform_error", ua);
+            const char *um = sd2_sval(umsg);
             json_t *w = sd2_args(); json_set(w, "job_id", json_string(jid));
-            json_set(w, "msg", sd2_fmt("unknown platform '%s'", pname));
+            json_set(w, "msg", json_copy(umsg));
             json_free(sd2_seam(io, "note_target_error", w));
-            char ebuf[256]; snprintf(ebuf, sizeof ebuf, "unknown platform '%s'", pname);
-            sd2_append_str(delivery_errors, ebuf);
+            sd2_append_str(delivery_errors, um);
+            json_free(umsg);
         }
         json_free(platform); json_free(r);
         return json_null();
@@ -1853,7 +1878,7 @@ static json_t *sd2_prepare_target_delivery(sd2_io_t *io, json_t *job, json_t *ta
 
 /* 30. _unresolved_delivery_outcome */
 /* PoP: sd2_unresolved_delivery_outcome @ cron/scheduler_delivery.py:_unresolved_delivery_outcome */
-static json_t *sd2_unresolved_delivery_outcome(sd2_io_t *io, json_t *job, bool for_failure) {
+static json_t *sd2_unresolved_delivery_outcome(sd2_io_t *io, json_t *job, bool for_failure, json_t *skipped) {
     json_t *a1 = sd2_args(); json_set(a1, "job", json_copy(job)); json_set(a1, "for_failure", json_bool(for_failure));
     json_t *lane = sd2_seam(io, "delivery_lane_value", a1);
     if (sd2_is_raise(lane)) return lane;
@@ -1861,18 +1886,35 @@ static json_t *sd2_unresolved_delivery_outcome(sd2_io_t *io, json_t *job, bool f
     json_t *dv = sd2_seam(io, "normalize_deliver_value", a2);
     if (sd2_is_raise(dv)) { json_free(lane); return dv; }
     const char *v = sd2_sval(dv);
+    bool has_skipped = skipped && skipped->type == JSON_ARRAY && skipped->c.count > 0;
     if (strcmp(v, "local") == 0) { json_free(lane); json_free(dv); return json_null(); }
-    if (strcmp(v, "origin") == 0) {
+    if (strcmp(v, "origin") == 0 && !has_skipped) {
         json_t *w = sd2_args();
         json_set(w, "name", sd2_copy_or_null(json_obj_get(job, "name")));
         json_set(w, "id", sd2_copy_or_null(json_obj_get(job, "id")));
         json_free(sd2_seam(io, "logger.info", w));
         json_free(lane); json_free(dv); return json_null();
     }
-    char buf[512]; snprintf(buf, sizeof buf, "no delivery target resolved for deliver=%s", v);
+    /* msg = "; ".join([f"no delivery target resolved for deliver={deliver_value}", *skipped]) */
+    size_t cap = 64 + strlen(v);
+    if (skipped && skipped->type == JSON_ARRAY) {
+        for (size_t i = 0; i < skipped->c.count; i++)
+            cap += strlen(sd2_sval(json_get(skipped, i))) + 2;
+    }
+    char *buf = (char *)malloc(cap);
+    if (!buf) { json_free(lane); json_free(dv); return json_null(); }
+    snprintf(buf, cap, "no delivery target resolved for deliver=%s", v);
+    if (skipped && skipped->type == JSON_ARRAY) {
+        for (size_t i = 0; i < skipped->c.count; i++) {
+            size_t n = strlen(buf);
+            snprintf(buf + n, cap - n, "; %s", sd2_sval(json_get(skipped, i)));
+        }
+    }
     json_t *w = sd2_args(); json_set(w, "job_id", sd2_copy_or_null(json_obj_get(job, "id")));
     json_set(w, "msg", json_string(buf));
     json_free(sd2_seam(io, "logger.warning", w));
+    json_t *out = json_string(buf);
+    free(buf);
     json_free(lane); json_free(dv);
-    return json_string(buf);
+    return out;
 }

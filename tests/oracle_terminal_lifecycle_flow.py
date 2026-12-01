@@ -159,8 +159,16 @@ def install_stubs(ns):
     fake_module("tools.approval_provenance",
                 preapproval_note=lambda pa: rec({"ev": "preapproval_note", "pre_approved": pa,
                                                   "ret": cin("preapproval_note_ret", "")}) or cin("preapproval_note_ret", ""))
-    fake_module("tools.interrupt",
-                clear_current_thread_interrupt=lambda: rec({"ev": "clear_current_thread_interrupt"}))
+    # 9c5fe135c6 moved the interrupt/policy/thread-context helpers out of tools/interrupt.py
+    # into tools/context.py; _run_foreground imports clear_current_thread_interrupt from the
+    # NEW home (tools/terminal_tool.py:1441) and _handle_terminal imports acting_for_tid
+    # (tools/terminal_tool.py:1651). Register both module homes so the from-import resolves.
+    _clear_interrupt = lambda: rec({"ev": "clear_current_thread_interrupt"})
+    fake_module("tools.interrupt", clear_current_thread_interrupt=_clear_interrupt)
+    fake_module("tools.context",
+                clear_current_thread_interrupt=_clear_interrupt,
+                acting_for_tid=types.SimpleNamespace(set=lambda tid: None,
+                                                     reset=lambda token: None))
 
     def enforce():
         if cin("refusal_raises", False):

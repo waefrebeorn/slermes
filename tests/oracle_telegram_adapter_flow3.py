@@ -80,11 +80,17 @@ class MessageType(enum.Enum):
 
 def _send_result(success=False, message_id=None, error=None, raw_response=None,
                  retryable=False, retry_after=None, continuation_message_ids=(),
-                 error_kind=None):
-    """Projection of gateway.platforms.base.SendResult as a field dict."""
+                 link_fallback=False, error_kind=None):
+    """Projection of gateway.platforms.base.SendResult as a field dict.
+
+    Field order/names mirror the LIVE dataclass (base.py:1571 `@dataclass SendResult`): the
+    `link_fallback` flag participates in asdict() like every other field, so a projection that
+    omits it reports a mismatch against every result that carries the default.
+    """
     return dict(success=success, message_id=message_id, error=error,
                 raw_response=raw_response, retryable=retryable, retry_after=retry_after,
-                continuation_message_ids=list(continuation_message_ids), error_kind=error_kind)
+                continuation_message_ids=list(continuation_message_ids),
+                link_fallback=link_fallback, error_kind=error_kind)
 
 
 def seg(src, node):

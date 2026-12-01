@@ -31,11 +31,9 @@ static void py_strip(const char *s, char *buf, size_t cap) {
     buf[e - b] = '\0';  /* NUL at the NEW length after shortening */
 }
 
-/* v<major>.<minor>.<patch> with Python's digit rules. */
-static int parse_stable_core(const char *s, const char **end_out) {
+/* _VERSION_CORE without the leading 'v' (update_channel.py:58 _VERSION_CORE). */
+static int parse_core_no_v(const char *s, const char **end_out) {
     const char *p = s;
-    if (*p != 'v') return 0;
-    p++;
     /* (?:0|[1-9]\d{0,2}) */
     if (*p == '0') p++;
     else if (*p >= '1' && *p <= '9') {
@@ -44,7 +42,6 @@ static int parse_stable_core(const char *s, const char **end_out) {
     } else return 0;
     if (*p != '.') return 0;
     p++;
-    /* (?:0|[1-9]\d*) */
     if (*p == '0') p++;
     else if (*p >= '1' && *p <= '9') { p++; while (isdigit((unsigned char)*p)) p++; }
     else return 0;
@@ -55,6 +52,11 @@ static int parse_stable_core(const char *s, const char **end_out) {
     else return 0;
     *end_out = p;
     return 1;
+}
+
+/* v<major>.<minor>.<patch> with Python's digit rules. */
+static int parse_stable_core(const char *s, const char **end_out) {
+    return s[0] == 'v' && parse_core_no_v(s + 1, end_out);
 }
 
 static int fullmatch_stable(const char *s) {
@@ -68,17 +70,22 @@ static int take_digits(const char *p, int n, const char **end_out) {
     return 1;
 }
 
+/* update_channel.py:59 _CANARY_TAG_RE — ``canary.<YYYYMMDDTHHMMSSZ>-v<core>``. The retired
+ * ``v<core>+canary.<stamp>`` shape is NOT canonical (is_canary_tag/canary_timestamp reject it;
+ * only published_canary_timestamp still reads it, update_channel.py:80-88). */
 static int fullmatch_canary(const char *s) {
-    const char *e = NULL;
-    if (!parse_stable_core(s, &e)) return 0;
-    if (strncmp(e, "+canary.20", 10) != 0) return 0;
-    e += 10;
+    const char *e = s;
+    if (strncmp(e, "canary.20", 9) != 0) return 0;
+    e += 9;
     if (!take_digits(e, 6, &e)) return 0;
     if (*e != 'T') return 0;
     e++;
     if (!take_digits(e, 6, &e)) return 0;
     if (*e != 'Z') return 0;
     e++;
+    if (e[0] != '-' || e[1] != 'v') return 0;
+    e += 2;
+    if (!parse_core_no_v(e, &e)) return 0;
     return *e == '\0';
 }
 
@@ -106,9 +113,11 @@ json_t *w12_updatechan_790d05_canary_timestamp(const char *tag) {
     char buf[4096];
     py_strip(tag, buf, sizeof(buf));
     if (!fullmatch_canary(buf)) return json_null();
-    const char *p = strstr(buf, "+canary.");
-    if (!p) return json_null();
-    return json_string(p + 8);
+    /* the stamp is ``canary.`` (7) then 16 chars: YYYYMMDD (8) T HHMMSS (6) Z */
+    char stamp[17];
+    memcpy(stamp, buf + 7, 16);
+    stamp[16] = '\0';
+    return json_string(stamp);
 }
 
 json_t *w12_updatechan_790d05_canary_tag_for_date(const char *version, const char *date_utc) {
@@ -124,7 +133,8 @@ json_t *w12_updatechan_790d05_canary_tag_for_date(const char *version, const cha
     if (!ok) return json_null();
     char *out = (char *)malloc(need);
     if (!out) return json_null();
-    snprintf(out, need, "v%s+canary.%s", core, date_utc ? date_utc : "");
+    /* update_channel.py:173 -> f"canary.{date_utc}-v{core}" */
+    snprintf(out, need, "canary.%s-v%s", date_utc ? date_utc : "", core);
     json_t *res = json_string(out);
     free(out);
     return res;

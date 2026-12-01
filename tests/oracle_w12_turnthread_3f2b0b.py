@@ -76,7 +76,10 @@ for line in sys.stdin:
             if "interrupt" in r and isinstance(r["interrupt"], dict):
                 intr_state = dict(r["interrupt"])
                 intr_state["last_tid"] = None
-                intr_mod = _module("tools.interrupt")
+                # gateway/turn_thread_reset.py:51 looks the interrupt up in ``tools.context``
+                # (``sys.modules.get("tools.context").set_interrupt(False, tid)``); the seam sat on
+                # tools.interrupt, so the live reset found nothing and left every bit set.
+                intr_mod = _module("tools.context")
 
                 def set_interrupt(flag, who, _s=intr_state):
                     _s["set"] = flag

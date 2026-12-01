@@ -105,3 +105,27 @@ somewhere in the quarry, so a resolver fix revives the area) versus *removed* (C
 leaves the parity set and the removal commit goes in this table). Both look identical from a `FileNotFoundError`. Tell
 them apart with `git log --diff-filter=D -1 -- <path>` and then a `find` for the basename anywhere under the quarry; if the
 removal commit's message names a destination package that is absent from the checkout, it is Class D.
+
+## Second pass, 2026-12-01 — classifying by evidence instead of by list membership
+
+The `oracle_load_audit` run found **100 of 2514 oracles dying while loading**. Class A/B was already written down; what was
+missing was the *application* of it, so those areas kept a `RED` badge that read as port debt. Both halves were done:
+
+- **Class A/D, now applied — 38 areas quarantined** (`tests/oracle_quarantine/`): every `feishu_adapter_flow{,2..15}`,
+  the seven `cn_*` gateway/card areas, `w19_adapter_5d2c00`, `w20_{models,server,store}`, `w21_{gatewayenv,register,
+  registry}`, `w22_{crypto,runtime}`, all four `w24_*`, `w26_subscripti_920391` and `w29_adapter_91f75f_p{1,2}`.
+  Evidence per area, removal commit and destination repo are in `tests/oracle_quarantine/MANIFEST.md`; each row's sha and
+  date come from `git log --diff-filter=D -1 --date=short -- <path>`, and the destinations are quoted from the quarry's own
+  `plugin-catalog/*.yaml`. The stale `.testbin/expected/<area>.*` verdicts were deleted with the move (762 files), because a
+  recorded verdict for a reference nobody can re-derive is what makes such an area grade GREEN or RED forever.
+- **Class B/C, now applied — 18 areas re-pointed, none quarantined**: the `tools/*` families that moved to `speech/`,
+  `browser/`, `agent/subagents/` and `tools/mcp/` were repaired in the resolver (nine `RENAMES` rows added or corrected)
+  and, where the oracle named the module rather than the path, in the oracle's import and stub targets. One correction is
+  worth calling out because it was invisible: `tools/transcription_common.py` mapped to `speech/transcription/__init__.py`,
+  a docstring-only file, so every STT oracle loaded a module with none of the names it needed and printed a clean
+  "0 cases, 0 mismatches" — a green badge over zero measurements. It maps to `settings.py` now.
+
+Census before/after the pass: `RED 168 -> 122`, `QUARANTINED 16 -> 54`, `GREEN 2323 -> 2331` (eight of those greens are
+outside this list: they share the `transcription_common` resolver row). `oracle_load.tsv` no longer lists any of the 56
+areas as `UNMEASURED`. What this pass did **not** do is re-bake the C harnesses, so the 18 re-pointed areas keep their
+previously recorded verdict until the next grading run; the case counts they now measure are listed in the MANIFEST.

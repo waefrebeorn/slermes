@@ -15,6 +15,9 @@ except (ValueError, OSError):
 QUARRY = "C:/Users/eman5/hermes-agent"
 G = "w16_delegateto_f07f8d"
 sys.path.insert(0, QUARRY)
+import os as _qos
+sys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src  # noqa: E402
 
 
 def pkg(name):
@@ -33,7 +36,8 @@ def stub(name, **attrs):
 
 
 def load(name, rel):
-    spec = importlib.util.spec_from_file_location(name, QUARRY + "/" + rel)
+    path = rel if _qos.path.isabs(rel) else QUARRY + "/" + rel
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
@@ -43,13 +47,17 @@ def load(name, rel):
 # Parent-package bootstrap + dependency stubs. Only deterministic decision logic is live.
 tools_pkg = pkg("tools")
 agent_pkg = pkg("agent")
+# 4ae91d1a13 moved the delegation runtime into agent/subagents/: the module now imports its
+# siblings by their NEW dotted names, so the package and every stub target follow it.
+subagents_pkg = pkg("agent.subagents")
+agent_pkg.subagents = subagents_pkg
 FLAGS = {"worker": False, "paused": False, "max_spawn": 2}
 
-cfg = stub("tools.delegate_tool_config",
+cfg = stub("agent.subagents.config",
            _get_max_concurrent_children=lambda: 0,
            _get_max_spawn_depth=lambda: FLAGS["max_spawn"],
            _load_config=lambda: {})
-tools_pkg.delegate_tool_config = cfg
+subagents_pkg.config = cfg
 stub("tools.registry", tool_error=lambda msg, **kw: str(msg))
 stub("agent.oneshot_footprint", agent_is_oneshot=lambda pa: bool(getattr(pa, "oneshot", False)))
 
@@ -60,14 +68,14 @@ class RuntimeSessionStore:
 
 stub("agent.runtime_session_store", RuntimeSessionStore=RuntimeSessionStore,
      is_worker_process=lambda: FLAGS["worker"])
-registry = stub("tools.delegate_tool_registry",
+registry = stub("agent.subagents.registry",
                 _active_subagents={}, _recent_subagents={},
                 _active_subagents_lock=threading.Lock(),
                 _owns_subagent_record=lambda rec, pa: False,
                 is_spawn_paused=lambda: FLAGS["paused"])
-tools_pkg.delegate_tool_registry = registry
+subagents_pkg.registry = registry
 
-live = load("tools.delegate_tool_continue", "tools/delegate_tool_continue.py")
+live = load("agent.subagents.continuation", _quarry_src("/tools/delegate_tool_continue.py"))
 _orig_refusal = live._refusal
 
 

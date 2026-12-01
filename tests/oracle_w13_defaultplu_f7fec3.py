@@ -51,7 +51,9 @@ def canon(v):
 def compute(r):
     f = r.get("func")
     if f == "attempt":
-        return live._attempt(_Entry(r.get("name", "")))
+        # hermes_cli/default_plugins.py:223 _attempt(name: str) takes the catalog NAME now, not an
+        # entry object; passing _Entry made Python format the object's repr ('default-<..._Entry ...>').
+        return live._attempt(r.get("name", ""))
     env = r.get("env", "")
     sec = r.get("security")
     readable = bool(r.get("readable", True))

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Oracle for gateway/memory_status.py pure read-side core.
 
-Harness families (memory_status):
-  nonneg   {family,case,in:<json>,ret:int,mb:int}  -> _nonneg_int(in), _mb(in)
-             (ret/mb are -1 when the live returns None)
-  classify {family,case,a:<json>,t:<json>,out:str} -> classify_pressure(a,t)
-  parse    {family,case,in:<ts str>,epoch:float}   -> _parse_iso(in) epoch-UTC, -1 when absent
-The `collect` family (col_*: ms_collect_memory_status) is NOT oracleable from
-this harness: it emits {family,case,out} with no hb/sn input, so there is no
-input to replay the live collect_memory_status on. That family is left to a
-harness rewrite that emits the heartbeat+sentinel JSON.
+Harness families (memory_status), one JSON line per case, the case echoed back:
+  classify {func:"classify",case,in:{a:<avail>,t:<total>},out:str} -> classify_pressure(a,t)
+  mb       {func:"mb",case,in:<kib>,mb:int}  -> _mb(in); -1 when the live returns None
+  parse    {func:"parse",case,in:<ts str>,epoch:float} -> _parse_iso(in) epoch-UTC, -1 when absent
+The harness (tests/t_port_memory_status.c) reads these from stdin when it is given no fixture
+argument; the fixture-file mode it kept is for the collect/heartbeat trees.
+Known device limit: json_dumps echoes a double without a fractional part (2048.0 -> 2048), so a
+float-typed input cannot be carried through the echo; only int/bool/str/null/aggregate shapes are
+distinguishable here.
+The `collect` family (ms_collect_memory_status) is NOT oracleable from this harness: it emits
+{family,case,out} with no hb/sn input, so there is no input to replay the live
+collect_memory_status on. That family is left to a harness rewrite that emits the
+heartbeat+sentinel JSON.
 
 Seeds: datetime.fromisoformat + UTC (from datetime.timezone.utc), and the
 tier/threshold constants (_PRESSURE_TIERS, _CRITICAL/_ELEVATED kib+frac,
@@ -32,6 +36,7 @@ def main() -> int:
     for n in ast.parse(src).body:
         if isinstance(n, ast.Assign) and any(
             isinstance(t, ast.Name) and t.id in (
+                "PRESSURE_CRITICAL",
                 "_CRITICAL_AVAILABLE_KIB", "_CRITICAL_AVAILABLE_FRACTION",
                 "_ELEVATED_AVAILABLE_KIB", "_ELEVATED_AVAILABLE_FRACTION",
                 "_HEARTBEAT_FRESH_TTL_S")
@@ -69,35 +74,35 @@ def main() -> int:
     mism = 0
     total = 0
     for c in cases:
-        fam = c.get("family")
-        if fam == "collect":
-            continue  # no input emitted; not oracleable here
+        fn = c.get("func")
+        if fn == "collect":
+            continue  # the heartbeat/sentinel trees are not replayed here (see module note)
         total += 1
-        if fam == "nonneg":
-            v = c.get("in")
-            want_r = nonneg(v)
-            want_m = mb(v)
-            have_r = c.get("ret")
+        inp = c.get("in")
+        if fn == "mb":
+            want_m = mb(inp)
             have_m = c.get("mb")
-            if (want_r is None and have_r != -1) or \
-               (want_r is not None and have_r != want_r) or \
-               (want_m is None and have_m != -1) or \
-               (want_m is not None and have_m != want_m):
+            have_m = None if have_m == -1 else have_m
+            if want_m != have_m:
                 mism += 1
-                print(f"MISMATCH nonneg {c.get('case')} in={v!r} "
-                      f"C=({have_r},{have_m}) PY=({want_r},{want_m})")
-        elif fam == "classify":
-            want = classify(c.get("a"), c.get("t"))
+                print(f"MISMATCH mb {c.get('case')} in={inp!r} "
+                      f"C={have_m!r} PY={want_m!r}")
+        elif fn == "classify":
+            want = classify((inp or {}).get("a"), (inp or {}).get("t"))
             if c.get("out") != want:
                 mism += 1
-                print(f"MISMATCH classify {c.get('case')} a={c.get('a')!r} t={c.get('t')!r} "
-                      f"C={c.get('out')!r} PY={want!r}")
-        elif fam == "parse":
-            want = epoch(c.get("in"))
-            if abs(c.get("epoch") - want) > 1e-3:
+                print(f"MISMATCH classify {c.get('case')} a={(inp or {}).get('a')!r} "
+                      f"t={(inp or {}).get('t')!r} C={c.get('out')!r} PY={want!r}")
+        elif fn == "parse":
+            want = epoch(inp)
+            have = c.get("epoch")
+            if abs(float(have) - want) > 1e-3:
                 mism += 1
-                print(f"MISMATCH parse {c.get('case')} in={c.get('in')!r} "
-                      f"C={c.get('epoch'):.17g} PY={want:.17g}")
+                print(f"MISMATCH parse {c.get('case')} in={inp!r} "
+                      f"C={float(have):.17g} PY={want:.17g}")
+        else:
+            mism += 1
+            print(f"PYERR unknown func {fn!r}")
     print(f"ORACLE memory_status: {total} cases, {mism} mismatches")
     return 1 if mism else 0
 

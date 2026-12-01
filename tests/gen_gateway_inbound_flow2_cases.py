@@ -58,17 +58,11 @@ KEY = "telegram:c1"
 for i, k in enumerate(["k1", "k2", "", "telegram:c9", "slack:C2"]):
     case("_hm_cmd_start", {"event": ev(text=f"ping{i}"), "source": SRC, "key": k})
 
-# ── _hm_cmd_egress ──
-case("_hm_cmd_egress", {"event": EV, "source": SRC, "key": KEY},
-     io={"format_status_text": "proxy up"})
-case("_hm_cmd_egress", {"event": EV, "source": SRC, "key": KEY},
-     io={"format_status_text": ""})
-case("_hm_cmd_egress", {"event": EV, "source": SRC, "key": KEY},
-     io={"format_status_text": None})
-case("_hm_cmd_egress", {"event": EV, "source": SRC, "key": KEY},
-     io={"format_status_text": rs(raise_=rais("RuntimeError"))})
-case("_hm_cmd_egress", {"event": EV, "source": SRC, "key": KEY},
-     io={"format_status_text": rs(raise_=rais("SystemExit", "1"))})
+# ── _hm_cmd_egress -- QUARANTINED, no cases ──
+# Upstream f2b19fd37c ("refactor(slash): retire the folded command names") deleted the handler, took
+# "egress" out of _HM_CANONICAL_COMMANDS and folded /egress into /status's egress block; typing
+# /egress now answers "`/egress` is now `/status-egress`." with no handler at all. grep of the whole
+# quarry finds no `def _hm_cmd_egress`, so these 5 cases had no reference left to measure.
 
 # ── _hm_cmd_queue / _hm_cmd_steer ──
 for fn, tkey in (("_hm_cmd_queue", "gateway.queue.usage"),

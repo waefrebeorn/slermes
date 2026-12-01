@@ -353,7 +353,11 @@ static void rbf_enqueue(rbf_env *e, const char *key, const char *eid, const char
         json_set(slot, key, json_string(eid));
     }
     json_t *ev = rbf_event(e, eid);
-    if (ev) json_set(ev, "_gateway_accepted", json_bool(true));
+    if (ev) {
+        json_set(ev, "_gateway_accepted", json_bool(true));
+        /* accepted: a later /mute never drops it on replay (run_busy.py:_enqueue_fifo) */
+        json_set(ev, "_mute_exempt", json_bool(true));
+    }
 }
 
 /* _promote_queued_event: overflow head becomes pending (None) or is staged. */

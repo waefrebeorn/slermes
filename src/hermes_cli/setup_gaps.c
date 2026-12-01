@@ -1313,69 +1313,169 @@ json_t *run_portal_one_shot(sg_io_t *io, json_t *config) {
     return NULL;
 }
 
+/* PoP: claim_free_tier @ hermes_cli/setup_quick.py:_claim_free_tier */
+/* Live (:126-145):
+ *   try: claimed = claim_desktop_free_tier(surface="cli_setup"); reason = "" if claimed
+ *        else "The free tier is not available on this machine."
+ *   except AuthError as exc: claimed, reason = None, str(exc)
+ *   if claimed: print_success(f"Free tier ready: {anon_auth.GUEST_MODEL}. ..."); return
+ *   print_warning(reason); pick = prompt_choice("Set up a model another way:", <_POWER_ROWS[2:] labels>, 0)
+ *   _POWER_FLOWS[rest[pick]](config)          rest = ["portal", "own"] */
+static json_t *sg_claim_free_tier(sg_io_t *io, json_t *config) {
+    int claimed = 0;
+    char *reason = NULL;
+    json_t *a = json_object();
+    json_set(a, "surface", json_string("cli_setup"));
+    json_t *r = sg_call(io, "claim_desktop_free_tier", a);
+    if (sg_is_raise(r)) {
+        /* only AuthError is caught: anything else propagates */
+        if (strcmp(sg_raise_kind(r), "AuthError") != 0) return r;
+        reason = strdup(sg_raise_msg(r));
+        json_free(r);
+    } else {
+        claimed = sg_truthy(r);
+        json_free(r);
+        reason = strdup(claimed ? "" : "The free tier is not available on this machine.");
+    }
+    if (claimed) {
+        char *m = sg_fmt("Free tier ready: %s. No account or API key needed.", "nous/welcome");
+        sg_print_success(io, m ? m : "");
+        free(m);
+        free(reason);
+        return NULL;
+    }
+    sg_print_warning(io, reason ? reason : "");
+    free(reason);
+
+    static const char *const SG_REST[] = {"portal", "own"};
+    static const char *const SG_REST_LABELS[] = {
+        "Sign in to Nous Portal — 300+ models + web, image, browser tools",
+        "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)",
+    };
+    json_t *choices = json_array();
+    for (size_t i = 0; i < 2; i++) json_append(choices, json_string(SG_REST_LABELS[i]));
+    json_t *pick = sg_call(io, "prompt_choice",
+                           sg_choice_args("Set up a model another way:", choices, 0, NULL));
+    json_free(choices);
+    if (sg_is_raise(pick)) return pick;
+    int idx = (int)json_number_value(pick);
+    json_free(pick);
+    if (idx < 0) idx += 2;                       /* Python negative indexing */
+    if (idx == 0) {
+        json_t *q = sg_quick_setup_nous_portal(io, config);
+        if (sg_is_raise(q)) return q;
+        json_free(q);
+        return NULL;
+    }
+    if (idx == 1) {
+        json_t *q = setup_model_provider(io, config);
+        if (sg_is_raise(q)) return q;
+        json_free(q);
+        return NULL;
+    }
+    (void)SG_REST;
+    return sg_raise("IndexError", "list index out of range");
+}
+
+/* PoP: print_first_run_primer @ hermes_cli/setup_quick.py:_print_first_run_primer */
+/* Live (:190-216): model/configured -> print() -> try provider=resolve_provider();
+ * name = trial_model() if provider=="nous" and trial_model() else configured (TWO trial_model
+ * calls, both trace-visible); free = " (free)" when name == GUEST_MODEL; print_success(...)
+ * except AuthError -> print_warning("No model is set up yet, ..."); then the _PRIMER_ROWS block,
+ * _print_macos_fda_tip(), and the "Start chatting" line. */
+static json_t *sg_print_first_run_primer(sg_io_t *io, const json_t *config) {
+    const json_t *model = config ? json_obj_get(config, "model") : NULL;
+    const char *configured = "";
+    if (model && model->type == JSON_OBJECT) {
+        const json_t *d = json_obj_get(model, "default");
+        configured = (d && d->type == JSON_STRING) ? d->str_val : "";
+    } else if (model && model->type == JSON_STRING) {
+        configured = model->str_val;
+    }
+    sg_print(io);
+    json_t *pr = sg_call(io, "resolve_provider", json_object());
+    if (sg_is_raise(pr)) {
+        if (strcmp(sg_raise_kind(pr), "AuthError") != 0) return pr;
+        json_free(pr);
+        sg_print_warning(io, "No model is set up yet, so Hermes cannot chat. Pick one with: hermes model");
+    } else {
+        int nous = (pr && pr->type == JSON_STRING && strcmp(pr->str_val, "nous") == 0);
+        json_free(pr);
+        const char *name = configured;
+        if (nous) {
+            json_t *t1 = sg_call(io, "trial_model", json_object());
+            if (sg_is_raise(t1)) return t1;
+            int t1_ok = sg_truthy(t1);
+            json_free(t1);
+            if (t1_ok) {
+                json_t *t2 = sg_call(io, "trial_model", json_object());
+                if (sg_is_raise(t2)) return t2;
+                if (t2 && t2->type == JSON_STRING) name = t2->str_val;
+                json_free(t2);
+            }
+        }
+        const char *free_suffix = strcmp(name, "nous/welcome") == 0 ? " (free)" : "";
+        if (*name) {
+            char *m = sg_fmt("Hermes is ready. Model: %s%s", name, free_suffix);
+            sg_print_success(io, m ? m : "");
+            free(m);
+        } else {
+            sg_print_success(io, "Hermes is ready.");
+        }
+    }
+    sg_print(io);
+    sg_print(io);   /* print(color("  When you want more:", ...)) */
+    for (size_t i = 0; i < 5; i++) sg_print(io);   /* one per _PRIMER_ROWS entry */
+    json_t *tr = print_macos_fda_tip(io);
+    if (sg_is_raise(tr)) return tr;
+    json_free(tr);
+    sg_print(io);
+    sg_print(io);   /* print(f"  Start chatting:  hermes") */
+    sg_print(io);
+    return NULL;
+}
+
 /* PoP: run_first_time_quick_setup @ hermes_cli/setup_quick.py:_run_first_time_quick_setup */
+/* Live (:219-228) — four lines, and the 4th parameter is *power* (a _POWER_ROWS key):
+ *     _POWER_FLOWS[power](config)
+ *     _apply_default_agent_settings(config)
+ *     save_config(config)
+ *     _print_first_run_primer(config)
+ * The port still modelled the pre-power body (_keep_imported_model -> portal -> terminal ->
+ * prompt_choice -> gateway -> summary), so every fixture case raised KeyError('') on the
+ * reference side and lost the whole primer. */
 json_t *run_first_time_quick_setup(sg_io_t *io, json_t *config, const char *hermes_home,
-                                   int is_existing, const char *imported_from) {
-    (void)is_existing;   /* accepted by the live signature, unused in the body */
-    json_t *ka = json_object();
-    json_set(ka, "config", json_copy(config));
-    json_set(ka, "imported_from", json_string(imported_from ? imported_from : ""));
-    json_t *keep = sg_call(io, "_keep_imported_model", ka);
-    if (sg_is_raise(keep)) return keep;
-    int kept = sg_truthy(keep);
-    json_free(keep);
-    if (!kept) {
-        json_t *r = sg_quick_setup_nous_portal(io, config);
+                                   int is_existing, const char *power) {
+    (void)hermes_home;   /* accepted by the live signature, unused in the body */
+    (void)is_existing;
+    const char *pw = (power && *power) ? power : "portal";
+    json_t *r;
+    if (strcmp(pw, "imported") == 0) {
+        /* _POWER_FLOWS["imported"] = lambda config: None */
+    } else if (strcmp(pw, "free") == 0) {
+        r = sg_claim_free_tier(io, config);
         if (sg_is_raise(r)) return r;
         json_free(r);
+    } else if (strcmp(pw, "portal") == 0) {
+        r = sg_quick_setup_nous_portal(io, config);
+        if (sg_is_raise(r)) return r;
+        json_free(r);
+    } else if (strcmp(pw, "own") == 0) {
+        r = setup_model_provider(io, config);
+        if (sg_is_raise(r)) return r;
+        json_free(r);
+    } else {
+        /* _POWER_FLOWS[power] -> KeyError with the repr'd key */
+        char *m = sg_fmt("'%s'", pw);
+        json_t *e = sg_raise("KeyError", m ? m : "");
+        free(m);
+        return e;
     }
-    json_t *r = sg_call(io, "setup_terminal_backend", sg_config_args(config));
-    if (sg_is_raise(r)) return r;
-    json_free(r);
     r = sg_apply_default_agent_settings(io, config);
     if (sg_is_raise(r)) return r;
     json_free(r);
     sg_save_config(io, config);
-    sg_print(io);
-    json_t *choices = json_array();
-    json_append(choices, json_string("Set up messaging now (recommended)"));
-    json_append(choices, json_string("Skip \xe2\x80\x94 set up later with 'hermes setup gateway'"));
-    r = sg_call(io, "prompt_choice", sg_choice_args("Connect a messaging platform? (Telegram, Discord, etc.)", choices, 0, NULL));
-    json_free(choices);
-    if (sg_is_raise(r)) return r;
-    int gateway_choice = (int)json_number_value(r);
-    json_free(r);
-    if (gateway_choice == 0) {
-        r = sg_call(io, "setup_gateway", sg_config_args(config));
-        if (sg_is_raise(r)) return r;
-        json_free(r);
-        sg_save_config(io, config);
-    } else {
-        json_t *ga = json_object();
-        json_set(ga, "context", json_string("setup"));
-        json_set(ga, "interactive", json_bool(true));
-        json_set(ga, "config", json_copy(config));
-        r = sg_call(io, "ensure_gateway_service", ga);
-        if (sg_is_raise(r)) return r;
-        json_free(r);
-    }
-    sg_print(io);
-    sg_print_success(io, "Setup complete! You're ready to go.");
-    const char *done_lines[2] = { NULL, "  Configure all settings:    hermes setup" };
-    sg_info_lines(io, done_lines, 2);
-    if (gateway_choice != 0)
-        sg_print_info(io, "  Connect Telegram/Discord:  hermes setup gateway");
-    r = print_macos_fda_tip(io);
-    if (sg_is_raise(r)) return r;
-    json_free(r);
-    sg_print(io);
-    json_t *sa = json_object();
-    json_set(sa, "config", json_copy(config));
-    json_set(sa, "hermes_home", json_string(hermes_home ? hermes_home : ""));
-    r = sg_call(io, "_print_setup_summary", sa);
-    if (sg_is_raise(r)) return r;
-    json_free(r);
-    return NULL;
+    return sg_print_first_run_primer(io, config);
 }
 
 /* forward declaration: the fork below calls the walkthrough port */

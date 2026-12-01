@@ -32,7 +32,7 @@ if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
 from hermes_cli import browser_preview_signins as live  # noqa: E402
-import tools.browser_session_real_profile as real_profile  # noqa: E402
+from browser import session_real_profile as real_profile  # noqa: E402
 
 WANTED = {"portable", "export", "run_code", "constants"}
 

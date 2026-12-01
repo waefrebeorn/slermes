@@ -29,9 +29,12 @@ typedef void (*gsu_log_fn)(void *ctx, int level, const char *fmt, const json_t *
 /* PoP: gsu_flow_serving_state @ gateway/run_startup.py:_serving_state */
 const char *gsu_flow_serving_state(const json_t *st);
 
-/* ── 2. _startup_should_abort: restart OR draining OR shutdown-event set ────
- * Short-circuit: the shutdown_event.is_set seam is called only when both
- * _restart_requested and _draining are falsy. st borrowed. */
+/* ── 2. _startup_should_abort: delegated to gateway.run_common ──────────────
+ * st holds _stop_task (any non-null value aborts), _restart_requested,
+ * _draining, _stop_requested_by_signal and _planned_takeover_shutdown. The
+ * precedence is the live helper's: _stop_task, then each flag in that order,
+ * then the shutdown-event seam (called only when every earlier test is
+ * falsy). st borrowed. */
 typedef struct gsu_abort_seams {
     void *ctx;
     bool (*shutdown_event_is_set)(void *ctx);
@@ -82,7 +85,10 @@ bool gsu_flow_park_last_fatal_platform(json_t *st, const json_t *adapter,
  *   write_runtime_status_quiet-> gateway.run._write_runtime_status_quiet(state, reason)
  *   startup_fail_fatal_config -> runner._startup_fail_fatal_config(reason)
  *                                (scripted helper on this path; records one event).
- * st holds _startup_ownership_conflict/_startup_parked_platforms (last mutated).
+ * st holds _startup_ownership_conflict/_startup_secondary_retry_queued (a
+ * queued secondary retry vetoes the exit-78 conflict abort and selects the
+ * "while secondary-profile platforms retry" posture in the parked-local
+ * message) and _startup_parked_platforms (mutated to true when parked).
  * retryable/nonretryable borrowed arrays of error strings. Returns true when
  * startup must exit. */
 typedef struct gsu_noconn_seams {

@@ -47,7 +47,7 @@ from tools.bot_desktop import runtime as live  # noqa: E402
 from tools.bot_desktop import placement as live_placement  # noqa: E402
 from tools.bot_desktop import lease as live_lease  # noqa: E402
 from tools.bot_desktop import sandbox_host as live_sandbox  # noqa: E402
-from tools.bot_desktop import browser as live_browser  # noqa: E402
+from browser import desktop_profile as live_browser  # noqa: E402
 from tools.bot_desktop import resources as live_resources  # noqa: E402
 from hermes_cli import config as live_config  # noqa: E402
 from hermes_cli import sandbox_image_switch as live_switch  # noqa: E402

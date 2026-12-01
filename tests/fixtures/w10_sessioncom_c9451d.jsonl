@@ -20,8 +20,17 @@
 {"func":"command_verdict","out":"control","name":"title","arg":"x"}
 {"func":"command_verdict","out":"refused","name":"bogus","arg":""}
 {"func":"command_verdict","out":"read","name":"memory","arg":"pending it's"}
-{"func":"refusal_hint","out":"Run `hermes profile export [name] -o <file>` in a terminal.","name":"export"}
-{"func":"refusal_hint","out":null,"name":"status"}
+{"func": "refusal_hint", "out": "Run `hermes profile export [name] -o <file>` in a terminal.", "name": "backup export"}
+{"func": "refusal_hint", "out": null, "name": "export"}
+{"func": "refusal_hint", "out": "Run `hermes backup --quick` or `hermes profile export|import` in a terminal.", "name": "backup"}
+{"func": "refusal_hint", "out": "Run `hermes backup --quick` in a terminal (restore: `hermes --cli`, then /backup snapshot restore).", "name": "backup snapshot"}
+{"func": "refusal_hint", "out": "Generate a pet from the classic CLI (`hermes --cli`, then /pet hatch), or use /pet to pick one.", "name": "pet hatch"}
+{"func": "refusal_hint", "out": "Send `/platforms pause <name>` from a messaging chat: it acts on the running gateway.", "name": "platforms pause"}
+{"func": "refusal_hint", "out": "Send `/platforms resume <name>` from a messaging chat: it acts on the running gateway.", "name": "platforms resume"}
+{"func": "refusal_hint", "out": "Hand off from the classic CLI: `hermes --cli --resume <session>`, then /handoff <platform>.", "name": "handoff"}
+{"func": "refusal_hint", "out": "Start in a fresh worktree with `hermes -w`, or use the classic CLI (`hermes --cli`).", "name": "worktree"}
+{"func": "refusal_hint", "out": "Type / to search commands (the composer completes and filters them).", "name": "palette"}
+{"func": "refusal_hint", "out": null, "name": "status"}
 {"func":"text","out":"hello","output":{"text":"hello"}}
 {"func":"text","out":"","output":""}
 {"func":"text","out":"","output":null}

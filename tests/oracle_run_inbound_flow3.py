@@ -857,6 +857,19 @@ def setup(args, state, ctx):
         ctx, "self._enrich_message_with_vision",
         args_fn=lambda text, image_paths: {"text": text, "image_paths": image_paths})
 
+    async def _stop_chat_processes(ids):
+        # gateway/stop_processes.py:40 — off-loop kill of a FIXED id set; the harness registers no
+        # processes, so the set is empty and nothing stops.
+        return 0
+
+    def _stopped_reply(key, killed):
+        # gateway/stop_processes.py:46 — the translated key plus, only when something was killed,
+        # a second translated suffix. killed is always 0 here, so the reply IS the `t` seam.
+        text = NS_RI["t"](key)
+        if killed:
+            text += "\n" + NS_RI["t"]("gateway.stop.processes_stopped", count=killed)
+        return NS_RI["EphemeralReply"](text)
+
     stub_modules({
         "gateway.run": {
             "_AGENT_PENDING_SENTINEL": SENTINEL,
@@ -935,6 +948,18 @@ def setup(args, state, ctx):
         },
         "gateway.session": {
             "_discord_tools_loaded": rec(ctx, "_discord_tools_loaded", args_fn=lambda: {}),
+        },
+        # `_hm_handle_running_session_message` imports this module IN-FUNCTION for the pending-setup
+        # /stop sweep: `from gateway.stop_processes import chat_process_ids, stop_chat_processes,
+        # stopped_reply` (run_inbound.py:880). An in-function import reads sys.modules, never the
+        # exec namespace, so the names must live on a MODULE at that exact path or every such case
+        # reports ImportError instead of measuring the decision. Nothing is registered in the
+        # harness's process registry, so chat_process_ids names no process and killed is 0: the
+        # reply is exactly the (seamed) translated key, which is what the port models.
+        "gateway.stop_processes": {
+            "chat_process_ids": lambda session_keys, conversation_ids=(): frozenset(),
+            "stop_chat_processes": _stop_chat_processes,
+            "stopped_reply": _stopped_reply,
         },
         "gateway.session_context_refs": {
             "inbound_references": arec(

@@ -2,6 +2,7 @@
 """Oracle for gate w18_transcripti_9f815d (tools/transcription_streaming.py)."""
 import importlib.util
 import json
+import os
 import sys
 import types
 import contextlib
@@ -22,17 +23,7 @@ def _load(dotted, rel):
             pkg = types.ModuleType(pn)
             pkg.__path__ = [QUARRY + "/" + "/".join(parts[:i])]
             sys.modules[pn] = pkg
-    # module-level imports: agent.memory_provider.spawn_context_thread, utils.is_truthy_value
-    agent_mod = sys.modules.get("agent") or types.ModuleType("agent")
-    agent_mod.__path__ = [QUARRY + "/agent"]
-    sys.modules["agent"] = agent_mod
-    mp = types.ModuleType("agent.memory_provider")
-    mp.spawn_context_thread = lambda *a, **k: types.SimpleNamespace(start=lambda: None)
-    sys.modules["agent.memory_provider"] = mp
-    utils = types.ModuleType("utils")
-    utils.is_truthy_value = lambda v, default=False: bool(v) if v is not None else default
-    sys.modules["utils"] = utils
-    spec = importlib.util.spec_from_file_location(dotted, QUARRY + "/" + rel)
+    spec = importlib.util.spec_from_file_location(dotted, rel)
     m = importlib.util.module_from_spec(spec)
     sys.modules[dotted] = m
     with contextlib.redirect_stderr(io.StringIO()):
@@ -40,7 +31,10 @@ def _load(dotted, rel):
     return m
 
 
-live = _load("tools.transcription_streaming", "tools/transcription_streaming.py")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src  # noqa: E402
+
+live = _load("tools.transcription_streaming", _quarry_src("/tools/transcription_streaming.py"))
 
 cases = mism = 0
 for line in sys.stdin:

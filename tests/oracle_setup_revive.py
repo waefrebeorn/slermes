@@ -121,7 +121,8 @@ for _n in ("cfg_get", "DEFAULT_CONFIG", "get_hermes_home", "get_config_path", "g
     NS_S.setdefault(_n, None)
 NS_S["project_root_str"] = lambda: str(_REPO)
 NS_S["color"] = lambda s, *a: s
-NS_S["Colors"] = types.SimpleNamespace(CYAN="", BOLD="", YELLOW="", MAGENTA="")
+NS_S["Colors"] = types.SimpleNamespace(CYAN="", BOLD="", YELLOW="", MAGENTA="", GREEN="",
+                                       DIM="", RESET="")
 NS_S["DEFAULT_CONFIG"] = {}
 
 # Fail closed if the extraction missed anything the ports rely on.
@@ -197,10 +198,26 @@ MOD_OBS.__path__ = []
 MOD_SURFACE = types.ModuleType("hermes_cli.observability.shared_metrics_setup")
 MOD_CONSENT = types.ModuleType("hermes_cli.observability.shared_metrics_consent")
 MOD_ERRCOPY = types.ModuleType("hermes_cli.auth_error_copy")
+class AuthError(Exception):
+    """hermes_cli.auth_constants.AuthError as a REAL class, so `except AuthError` in the extracted
+    bodies matches a scripted {"__raise__": "AuthError"} (a per-raise type(name, (Exception,)) class
+    never matches)."""
+
+
 MOD_AUTH = _FlagModule("hermes_cli.auth",
                        ["_is_remote_session", "_save_xai_oauth_tokens",
                         "_xai_oauth_device_code_login", "unsuppress_credential_source"])
 MOD_TELEGRAM = _FlagModule("hermes_cli.telegram_managed_bot", ["auto_setup_telegram_bot_result"])
+# _claim_free_tier / _print_first_run_primer import these inside the function.
+MOD_AUTHCONST = types.ModuleType("hermes_cli.auth_constants")
+MOD_AUTHCONST.AuthError = AuthError
+MOD_AA = types.ModuleType("hermes_cli.anon_auth")
+MOD_AA.GUEST_MODEL = "nous/welcome"
+MOD_AA.trial_model = lambda: call("trial_model", {})
+MOD_WELCOME = types.ModuleType("hermes_cli.welcome_trial")
+MOD_WELCOME.claim_desktop_free_tier = lambda surface="cli_setup": call(
+    "claim_desktop_free_tier", {"surface": surface})
+MOD_AUTH.resolve_provider = lambda: call("resolve_provider", {})
 MOD_TOOLSCFG = types.ModuleType("hermes_cli.tools_config")
 MOD_TOOLSETS = _FlagModule("toolsets", ["TOOLSETS", "resolve_toolset"])
 MOD_FLOWS = types.ModuleType("hermes_cli.model_setup_flows")
@@ -212,6 +229,7 @@ MOD_TOOLS.__path__ = []
 MOD_SYNC = types.ModuleType("tools.skills_sync")
 MOD_BUNDLED = types.ModuleType("tools.skills_sync_bundled_ops")
 for _m in (MOD_CONFIG, MOD_MAIN, MOD_OBS, MOD_SURFACE, MOD_CONSENT, MOD_ERRCOPY, MOD_AUTH,
+           MOD_AUTHCONST, MOD_AA, MOD_WELCOME,
            MOD_TELEGRAM, MOD_TOOLSCFG, MOD_TOOLSETS, MOD_FLOWS, MOD_GWSVC, MOD_NOUSSUB,
            MOD_CURSES, MOD_TOOLS, MOD_SYNC, MOD_BUNDLED):
     sys.modules[_m.__name__] = _m
@@ -219,6 +237,9 @@ _pkg.config = MOD_CONFIG
 _pkg.main = MOD_MAIN
 _pkg.observability = MOD_OBS
 _pkg.auth = MOD_AUTH
+_pkg.auth_constants = MOD_AUTHCONST
+_pkg.anon_auth = MOD_AA
+_pkg.welcome_trial = MOD_WELCOME
 _pkg.telegram_managed_bot = MOD_TELEGRAM
 _pkg.tools_config = MOD_TOOLSCFG
 _pkg.model_setup_flows = MOD_FLOWS
@@ -266,6 +287,8 @@ def _exc(marker):
         return NS_S["_SetupCancelled"]()
     if kind == "_SetupControlFlow":
         return NS_S["_SetupControlFlow"](msg)
+    if kind == "AuthError":
+        return AuthError(msg)
     cls = getattr(builtins, kind, None)
     if not (isinstance(cls, type) and issubclass(cls, BaseException)):
         cls = type(kind, (Exception,), {})
@@ -698,7 +721,7 @@ def run_live(func, case, config):
         return NS_Q["_run_portal_one_shot"](config)
     if func == "run_first_time_quick_setup":
         return NS_Q["_run_first_time_quick_setup"](config, hh, args.get("is_existing", False),
-                                                   args.get("imported_from", ""))
+                                                   args.get("power", "portal"))
     if func == "run_blank_slate_setup":
         return NS_Q["_run_blank_slate_setup"](config, hh, args.get("is_existing", False))
     if func == "blank_slate_walkthrough":

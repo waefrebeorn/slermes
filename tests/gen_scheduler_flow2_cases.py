@@ -418,6 +418,7 @@ case("_init_cron_mcp_tools", job_id="j1", io={"discover_mcp_tools": sc(None)})
 case("_init_cron_mcp_tools", job_id="j1", io={"discover_mcp_tools": sc([])})
 case("_init_cron_mcp_tools", job_id="j1", io={"discover_mcp_tools": rz("RuntimeError", "mcp boom")})
 case("_init_cron_mcp_tools", job_id="j1", io={}, import_fail=["tools.mcp_tool_discovery"])
+case("_init_cron_mcp_tools", job_id="j1", io={}, import_fail=["tools.mcp.discovery"])
 case("_init_cron_mcp_tools", job_id="j1", io={"discover_mcp_tools": rz("SystemExit", "bye")})
 
 # ── _raise_inactivity_timeout ─────────────────────────────────────────────
@@ -440,6 +441,17 @@ case("_raise_inactivity_timeout", agent={"id": "a1", "has_activity": True},
 case("_raise_inactivity_timeout", agent={"id": "a1", "has_activity": True},
      job_name="Job", limit_s=300.0, io={"agent.get_activity_summary": sc({"current_tool": None}),
                                         "request_hard_interrupt": sc(None)})
+# tripped_idle (4th positional, cron/scheduler_liveness.py:68): the sample the watchdog crossed the
+# limit on is what the log and the TimeoutError report; seconds_since_activity is the re-read value.
+case("_raise_inactivity_timeout", agent={"id": "a1", "has_activity": True},
+     job_name="Job", limit_s=300.0, tripped_idle=305.0,
+     io={"agent.get_activity_summary": sc(SUMM), "request_hard_interrupt": sc(None)})
+case("_raise_inactivity_timeout", agent={"id": "a1", "has_activity": True},
+     job_name="Job", limit_s=300.0, tripped_idle=None,
+     io={"agent.get_activity_summary": sc(SUMM), "request_hard_interrupt": sc(None)})
+case("_raise_inactivity_timeout", agent={"id": "a1", "has_activity": False},
+     job_name="Job", limit_s=300.0, tripped_idle=301.5,
+     io={"request_hard_interrupt": sc(None)})
 
 # ── _run_doc_header ───────────────────────────────────────────────────────
 case("_run_doc_header", job={"schedule_display": "every hour"}, title="T", job_id="j1",

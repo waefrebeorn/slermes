@@ -1454,10 +1454,14 @@ static json_t *sc2_load_credential_pool(sc2_io_t *io, json_t *in) {
 /* PoP: sc2_init_cron_mcp_tools @ cron/scheduler.py:_init_cron_mcp_tools */
 static json_t *sc2_init_cron_mcp_tools(sc2_io_t *io, json_t *in) {
     const char *job_id = json_get_str(in, "job_id", "");
-    if (sc2_import_fail(in, "tools.mcp_tool_discovery")) {
+    /* cron/scheduler.py:1781 imports `from tools.mcp.discovery import discover_mcp_tools`. The module
+     * moved from tools.mcp_tool_discovery: a gate written against the old path still halts the
+     * import (the harness/oracle alias it), but the ImportError text names the LIVE path, which is
+     * what the oracle prints. */
+    if (sc2_import_fail(in, "tools.mcp.discovery") || sc2_import_fail(in, "tools.mcp_tool_discovery")) {
         json_t *args = json_array();
         json_append(args, json_string(job_id));
-        json_append(args, json_string("import of tools.mcp_tool_discovery halted; None in sys.modules"));
+        json_append(args, json_string("import of tools.mcp.discovery halted; None in sys.modules"));
         sc2_log(io, "warning", "Job '%s': MCP initialization failed (non-fatal): %s", args, 0);
         return json_null();
     }
@@ -1483,11 +1487,23 @@ static json_t *sc2_init_cron_mcp_tools(sc2_io_t *io, json_t *in) {
     return json_null();
 }
 
-/* PoP: sc2_raise_inactivity_timeout @ cron/scheduler.py:_raise_inactivity_timeout */
+/* PoP: sc2_raise_inactivity_timeout @ cron/scheduler.py:_raise_inactivity_timeout
+ *
+ * Live (cron/scheduler_liveness.py:68-99; scheduler.py imports it at :537):
+ *     raise_inactivity_timeout(agent, job_name, limit_s, tripped_idle=None)
+ *   _reported = _secs_ago if tripped_idle is None else float(tripped_idle)
+ *   logger.error("Job '%s' idle for %.0fs (inactivity limit %.0fs; activity re-read at raise:
+ *                 %.0fs) | last_activity=%s | iteration=%s/%s | tool=%s",
+ *                job_name, _reported, limit_s, _secs_ago, ...)
+ * The tripped sample is the fourth positional parameter: the port had no such parameter and logged
+ * the old three-placeholder message. */
 static json_t *sc2_raise_inactivity_timeout(sc2_io_t *io, json_t *in) {
     json_t *agent = json_obj_get(in, "agent");
     const char *job_name = json_get_str(in, "job_name", "");
     double limit_s = jnum(json_obj_get(in, "limit_s"));
+    /* tripped_idle: absent/null == None -> report the re-read sample instead */
+    json_t *tripped_v = json_obj_get(in, "tripped_idle");
+    bool has_tripped = tripped_v != NULL && tripped_v->type != JSON_NULL;
     const char *agent_id = jstr(agent ? json_obj_get(agent, "id") : NULL);
     /* _activity = {}; if hasattr(agent,"get_activity_summary"): suppress call */
     json_t *activity = json_object();
@@ -1516,21 +1532,24 @@ static json_t *sc2_raise_inactivity_timeout(sc2_io_t *io, json_t *in) {
     char *last_desc_owned = strdup(last_desc);
     json_t *secs_v = json_obj_get(activity, "seconds_since_activity");
     double secs_ago = secs_v ? jnum(secs_v) : 0.0;
+    /* _reported = _secs_ago if tripped_idle is None else float(tripped_idle) */
+    double reported = has_tripped ? jnum(tripped_v) : secs_ago;
     json_t *api_v = json_obj_get(activity, "api_call_count");
     json_t *max_v = json_obj_get(activity, "max_iterations");
     json_t *tool_v = json_obj_get(activity, "current_tool");
-    /* logger.error(msg, job_name, secs_ago, limit_s, last_desc, api, max, tool or "none") */
+    /* logger.error(msg, job_name, _reported, limit_s, secs_ago, last_desc, api, max, tool or "none") */
     {
         json_t *args = json_array();
         json_append(args, json_string(job_name));
-        json_append(args, json_number(secs_ago));
+        json_append(args, json_number(reported));
         json_append(args, json_number(limit_s));
+        json_append(args, json_number(secs_ago));
         json_append(args, json_string(last_desc));
         json_append(args, api_v ? json_copy(api_v) : json_number(0));
         json_append(args, max_v ? json_copy(max_v) : json_number(0));
         json_append(args, jtruth(tool_v) ? json_copy(tool_v) : json_string("none"));
         sc2_log(io, "error",
-                "Job '%s' idle for %.0fs (inactivity limit %.0fs) "
+                "Job '%s' idle for %.0fs (inactivity limit %.0fs; activity re-read at raise: %.0fs) "
                 "| last_activity=%s | iteration=%s/%s | tool=%s", args, 0);
     }
     json_free(activity);
@@ -1542,9 +1561,9 @@ static json_t *sc2_raise_inactivity_timeout(sc2_io_t *io, json_t *in) {
     json_t *hr = sc2_seam(io, "request_hard_interrupt", ha);
     if (sc2_raised(hr)) return hr;
     json_free(hr);
-    /* raise TimeoutError(f"Cron job '{job_name}' idle for {int(secs)}s (limit {int(limit)}s)
+    /* raise TimeoutError(f"Cron job '{job_name}' idle for {int(_reported)}s (limit {int(limit_s)}s)
      *                    — last activity: {last_desc}") */
-    long long isecs = (long long)secs_ago;
+    long long isecs = (long long)reported;
     long long ilimit = (long long)limit_s;
     sc2_sb b; sb_init(&b);
     char t[64];

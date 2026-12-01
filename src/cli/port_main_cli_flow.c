@@ -752,7 +752,22 @@ json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
     if (jtruth(token) && (status || stop))
         return exit_str_node("--ssh-session-token-file cannot be used with --status or --stop");
     if (status) {
-        json_t *r = mcl_call(io, "_report_dashboard_status", NULL);
+        /* _report_dashboard_status(args.host, args.port) — the reference reads
+           the Namespace attributes directly (hermes_cli/main.py:2264), so a
+           missing one is an AttributeError, not a silently-empty default. */
+        json_t *host = json_obj_get(args, "host");
+        if (!host)
+            return raise_desc("AttributeError",
+                              "'types.SimpleNamespace' object has no attribute 'host'");
+        json_t *port = json_obj_get(args, "port");
+        if (!port)
+            return raise_desc("AttributeError",
+                              "'types.SimpleNamespace' object has no attribute 'port'");
+        json_t *a = json_object();
+        json_set(a, "host", json_copy(host));
+        json_set(a, "port", json_copy(port));
+        json_t *r = mcl_call(io, "_report_dashboard_status", a);
+        json_free(a);
         if (mcl_raised(r)) return propagate(r);
         json_free(r);
         return exit_node(0);   /* status is informational, always 0 */

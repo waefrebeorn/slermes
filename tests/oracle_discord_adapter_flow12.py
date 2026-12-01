@@ -32,6 +32,10 @@ if not os.path.exists(os.path.join(Q, "plugins", "platforms", "discord", "adapte
             break
 A_SRC = os.path.join(Q, "plugins", "platforms", "discord", "adapter.py")
 
+sys.path.insert(0, str(_REPO / "tests"))
+os.environ.setdefault("SLERMES_QUARRY", Q)   # quarry_paths resolves against the SAME root as A_SRC
+from quarry_paths import quarry_def_src as _quarry_def_src  # noqa: E402
+
 PORTED = [
     "_is_forum_parent", "_iter_channel_and_thread_messages",
     "_iter_missed_message_backfill_candidates", "_lead_silence_bytes",
@@ -137,7 +141,13 @@ SEAMS = [
 ]
 
 def _verify_upstream_defs():
-    """Fail-closed: each PoP target must exist in the live quarry source."""
+    """Fail-closed: each PoP target must exist in the live quarry source.
+
+    "In adapter.py" is not the same as "exists": upstream c1a3cb0e83 moved the slash-command
+    helpers into the sibling adapter_command_sync.py (code unchanged), so `_normalize_permissions`
+    lives a file over. Ask quarry_def_src per def instead of pinning one file -- it searches the
+    declaring module then its package siblings, and raises only when a def is GONE.
+    """
     try:
         tree = ast.parse(open(A_SRC, encoding="utf-8").read())
     except OSError:
@@ -147,7 +157,14 @@ def _verify_upstream_defs():
     for n in ast.walk(tree):
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
             names.add(n.name)
-    missing = [k for k in PORTED if k not in names]
+    missing = []
+    for k in PORTED:
+        if k in names:
+            continue
+        try:
+            _quarry_def_src("plugins/platforms/discord/adapter.py", k)
+        except FileNotFoundError:
+            missing.append(k)
     if missing:
         print(f"FATAL oracle_discord_adapter_flow12: missing defs: {missing}")
         sys.exit(2)

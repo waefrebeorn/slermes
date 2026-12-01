@@ -21,7 +21,9 @@ int main(void) {
         const char *func = json_get_str(in, "func", "");
         json_t *out = NULL;
         if (!strcmp(func, "enabled")) {
-            out = w6_pluginsstat_enabled_from_config(json_obj_get(in, "config"));
+            out = w6_pluginsstat_enabled_from_config(json_obj_get(in, "config"),
+                                                     json_obj_get(in, "trees"),
+                                                     json_obj_get(in, "path_trees"));
         } else if (!strcmp(func, "spellings")) {
             out = w6_pluginsstat_plugin_spellings_sorted(
                 json_get_str(in, "dir_name", ""),

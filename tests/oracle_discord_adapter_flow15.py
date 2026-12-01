@@ -34,6 +34,11 @@ os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 
 Q = os.path.expanduser("~/hermes-agent")
 A_SRC = os.path.join(Q, "plugins", "platforms", "discord", "adapter.py")
+_A_REL = "plugins/platforms/discord/adapter.py"
+
+sys.path.insert(0, str(_REPO / "tests"))
+os.environ.setdefault("SLERMES_QUARRY", Q)   # quarry_paths resolves against the SAME root as A_SRC
+from quarry_paths import quarry_def_src as _quarry_def_src  # noqa: E402
 _FLAGS = _fut.annotations.compiler_flag
 
 # method funcs hosted on the synthetic class; module-level funcs stay in NS.
@@ -48,6 +53,12 @@ METHODS = [
 MODULE_FUNCS = ["_standalone_read_json_limited", "_standalone_is_forum"]
 KINDS = METHODS + MODULE_FUNCS
 ORDER = list(METHODS)
+
+# Collaborators the ported methods call that sit in the SAME mixin and moved with them. They are
+# extracted but never measured as KINDS: the fixture has no cases for them, and requiring them would
+# change the fixture's func set. Missing one surfaces as `'DA15Double' object has no attribute ...`
+# inside a measured method, which reads as a port defect and is not one.
+AUX_METHODS = ["_without_unmanaged_install_fields"]
 
 # EXACTLY the C da15_call seam names (set-equality enforced in cross_check).
 SEAM_NAMES = [
@@ -66,7 +77,7 @@ SEAM_NAMES = [
     "delete_original_response",
     "tree_get_commands", "tree_fetch_commands", "delete_global_command",
     "upsert_global_command", "edit_global_command", "sleep_between_mutations",
-    "existing_command_to_payload", "canonicalize_payload", "patchable_payload",
+    "canonicalize_payload", "patchable_payload",
     "command_sync_policy", "tree_sync", "desired_sync_fingerprint",
     "command_sync_skip_reason", "record_command_sync_attempt", "wait_for",
     "safe_sync", "is_discord_rate_limit", "extract_retry_after",
@@ -115,6 +126,25 @@ def extract():
                     method_nodes[n.name] = n
     top = {n.name: n for n in tree.body
            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in MODULE_FUNCS}
+    # A method can move to a SIBLING module while adapter.py still exists. Upstream c1a3cb0e83 moved
+    # the slash-command registry diff (with `_safe_sync_slash_commands`) into
+    # plugins/platforms/discord/adapter_command_sync.py and said "code is moved unchanged", so the
+    # node body is byte-identical to the one this oracle used before the move: pulling it from the
+    # file that defines it now measures the same reference, not a copy of it.
+    for name in METHODS + AUX_METHODS:
+        if name in method_nodes:
+            continue
+        try:
+            other = _quarry_def_src(_A_REL, name)
+        except FileNotFoundError:
+            continue
+        if os.path.abspath(other) == os.path.abspath(A_SRC):
+            continue
+        osrc = open(other, encoding="utf-8").read()
+        for n in ast.walk(ast.parse(osrc)):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:
+                method_nodes[name] = n
+                break
     nodes = {**top, **method_nodes}
     missing = [k for k in KINDS if k not in nodes]
     if missing:
@@ -260,10 +290,24 @@ class _Cmd:
 
 
 class _Existing:
+    """One entry of Discord's RAW global-command registry (a dict from `get_global_commands`)."""
+
     def __init__(self, d):
-        self.id = d.get("id")
-        self.name = d.get("name", "")
-        self.type = d.get("type", 1)
+        self._raw = dict(d) if isinstance(d, dict) else {}
+        self.id = self._raw.get("id")
+        self.name = self._raw.get("name", "")
+        self.type = self._raw.get("type", 1)
+
+    def get(self, key, default=None):
+        # The reference indexes the registry dict-style (`command.get("type", 1)`), so an
+        # attribute-only double raised AttributeError on every existing-command path instead of
+        # letting the comparison run. _proj() stays the 3-key form so recorded traces are unchanged.
+        return self._raw.get(key, default)
+
+    def __getitem__(self, key):
+        # `await http.delete_global_command(app_id, current["id"])` -- the obsolete-command path
+        # subscripts the same registry entry.
+        return self._raw[key]
 
     def _proj(self):
         return {"id": self.id, "name": self.name, "type": self.type}
@@ -434,8 +478,6 @@ def build_seams():
         lambda app_id, command_id, desired: {"app_id": app_id, "command_id": command_id,
                                              "desired": _proj(desired)})
     st["sleep_between_mutations"] = arec("sleep_between_mutations", lambda: {})
-    st["existing_command_to_payload"] = rec("existing_command_to_payload",
-        lambda command: {"command": _proj(command)})
     st["canonicalize_payload"] = rec("canonicalize_payload", lambda payload: {"payload": _proj(payload)})
     st["patchable_payload"] = rec("patchable_payload", lambda payload: {"payload": _proj(payload)})
 
@@ -497,11 +539,15 @@ class BaseDouble:
     VOICE_TIMEOUT = 300
     PLAYBACK_TIMEOUT = 120
     MAX_MESSAGE_LENGTH = MAX_MESSAGE_LENGTH
+    # _run_post_connect_initialization does `self._app_info = fresh or self._app_info`; a class
+    # without it raised AttributeError and measured a missing double instead of the decision.
+    _app_info = None
 
 
 NS["BaseDouble"] = BaseDouble
 _syn = ast.ClassDef(name="DA15Double", bases=[ast.Name(id="BaseDouble", ctx=ast.Load())],
-                    keywords=[], body=[_NODES[n] for n in ORDER], decorator_list=[])
+                    keywords=[], body=[_NODES[n] for n in ORDER]
+                    + [_NODES[n] for n in AUX_METHODS if n in _NODES], decorator_list=[])
 ast.fix_missing_locations(_syn)
 _mod_node = ast.Module(body=[_syn], type_ignores=[])
 ast.fix_missing_locations(_mod_node)
@@ -549,6 +595,16 @@ def seed(st, cur_func):
             describe=lambda **kw: identity_deco, autocomplete=lambda **kw: identity_deco,
             Choice=lambda **kw: SimpleNamespace(**kw)))
 
+    # adapter_command_sync.py:8 `app_command_scopes(app_info)`: None unless the app enables a guild
+    # or user install config. The client double carries no `application`, so app_info is always None
+    # here and the tree keeps its current scopes. A real app_info would need the discord-derived
+    # tuple; fail loudly rather than invent one.
+    def _app_command_scopes(app_info):
+        if app_info is None:
+            return None
+        raise RuntimeError("oracle_discord_adapter_flow15: app_command_scopes reached with a live app_info")
+    NS["app_command_scopes"] = _app_command_scopes
+
     for m in NESTED_STUBS:
         if m in ORIG:
             setattr(DA15Double, m, ORIG[m])
@@ -571,7 +627,6 @@ def seed(st, cur_func):
     DA15Double._build_slash_event = _NoBind(st["build_slash_event"])
     DA15Double.handle_message = _NoBind(st["handle_message"])
     DA15Double._sleep_between_command_sync_mutations = _NoBind(st["sleep_between_mutations"])
-    DA15Double._existing_command_to_payload = _NoBind(st["existing_command_to_payload"])
     DA15Double._canonicalize_app_command_payload = _NoBind(st["canonicalize_payload"])
     DA15Double._patchable_app_command_payload = _NoBind(st["patchable_payload"])
     DA15Double._get_discord_command_sync_policy = _NoBind(st["command_sync_policy"])
@@ -802,12 +857,34 @@ def _client_session(st, kw, args):
 
 def _client_obj(st, cl):
     tree = _Tree(st)
+    # `_safe_sync_slash_commands` reads the RAW registry with `await http.get_global_commands(app_id)`;
+    # the C port models that call as the ``tree_fetch_commands`` seam (discord_adapter_flow15.c:784),
+    # so the double must expose it or the reference raises AttributeError and this oracle measures a
+    # missing attribute instead of the comparison. A distinct stub, not st["tree_fetch_commands"]:
+    # that one is `lambda: {}` and would TypeError on the app_id argument.
     http = SimpleNamespace(delete_global_command=st["delete_global_command"],
                            upsert_global_command=st["upsert_global_command"],
                            edit_global_command=st["edit_global_command"],
+                           get_global_commands=arec("tree_fetch_commands", lambda *a, **k: {},
+                                                    build=lambda raw: [_Existing(x) for x in (raw or [])]),
                            max_ratelimit_timeout=cl.get("max_ratelimit_timeout"))
     user = SimpleNamespace(id=cl.get("user", {}).get("id")) if isinstance(cl.get("user"), dict) else None
-    return SimpleNamespace(tree=tree, http=http, application_id=cl.get("application_id"), user=user)
+
+    # `_run_post_connect_initialization` awaits `client.application_info()` inside
+    # `asyncio.wait_for(..., timeout=15)`; an attribute-only double raised AttributeError, which the
+    # reference's `except Exception` reports as "Could not refresh Discord application info" and the
+    # oracle then measured as a port defect. The fleet's app info is unavailable in the harness, so
+    # the stub resolves None (the same `fresh = None` the except path produces). A plain awaitable,
+    # not `async def`: when the wait_for seam raises before awaiting, an unawaited coroutine would
+    # emit a RuntimeWarning on every such case.
+    class _Immediate:
+        def __await__(self):
+            if False:  # pragma: no cover - makes this a generator; nothing is yielded
+                yield None
+            return None
+
+    return SimpleNamespace(tree=tree, http=http, application_id=cl.get("application_id"), user=user,
+                           application_info=lambda: _Immediate())
 
 
 # ── cross-checks ──

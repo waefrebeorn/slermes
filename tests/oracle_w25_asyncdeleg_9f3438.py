@@ -32,7 +32,7 @@ GATE = "w25_asyncdeleg_9f3438"
 if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
-from tools import async_delegation_recovery_hints as live  # noqa: E402
+from agent.subagents import recovery_hints as live  # noqa: E402
 
 WANTED = {"tail_text", "tails", "git_hint", "constants"}
 TMP = Path(tempfile.mkdtemp(prefix="w25asyncdeleg-"))

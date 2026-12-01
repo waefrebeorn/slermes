@@ -395,7 +395,8 @@ _stub_module("hermes_cli.main_dep_hints",
 NS["_resolve_last_session"] = lambda source="cli": _ctx().call("_resolve_last_session", {"source": source})
 NS["cmd_setup"] = lambda args: _ctx().call("cmd_setup", {"args": vars(args)})
 NS["_resolve_update_branch"] = lambda args: _ctx().call("_resolve_update_branch", {"args": vars(args)})
-NS["_report_dashboard_status"] = lambda: _ctx().call("_report_dashboard_status", {})
+NS["_report_dashboard_status"] = lambda host, port: _ctx().call(
+    "_report_dashboard_status", {"host": host, "port": port})
 NS["_find_stale_dashboard_pids"] = lambda **kw: _ctx().call("_find_stale_dashboard_pids", dict(kw))
 NS["_is_desktop_owned_backend"] = lambda: _ctx().call("_is_desktop_owned_backend", {})
 NS["_is_electron_packaged_web_dist"] = lambda value: _ctx().call("_is_electron_packaged_web_dist", {"value": value})

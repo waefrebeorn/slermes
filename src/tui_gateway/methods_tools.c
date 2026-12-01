@@ -77,13 +77,24 @@ struct json_t *w13_methodstoo_ab6609_joined_output(const struct json_t *stdout_v
 int w13_methodstoo_ab6609_is_snapshot_restore(const struct json_t *arg) {
     if (!py_bool(arg)) return 0;
     const char *s = (arg->type == JSON_STRING) ? arg->str_val : "";
-    while (*s && isspace((unsigned char)*s)) s++;
-    char tok[64];
-    size_t n = 0;
-    while (*s && !isspace((unsigned char)*s) && n + 1 < sizeof tok) {
-        tok[n++] = (char)tolower((unsigned char)*s);
-        s++;
+    /* methods_tools.py:868-871: words = arg.lower().split(maxsplit=2);
+     * len(words) > 1 and words[0] == "snapshot" and words[1] in {"restore", "rewind"}.
+     * arg is the text AFTER "/backup", so "restore" alone is NOT a snapshot restore. */
+    char w[2][64];
+    size_t got = 0;
+    while (*s && got < 2) {
+        while (*s && isspace((unsigned char)*s)) s++;
+        if (!*s) break;
+        size_t n = 0;
+        while (*s && !isspace((unsigned char)*s)) {
+            if (n + 1 < sizeof w[0]) w[got][n] = (char)tolower((unsigned char)*s);
+            n++;
+            s++;
+        }
+        w[got][n < sizeof w[0] ? n : sizeof w[0] - 1] = '\0';
+        got++;
     }
-    tok[n] = '\0';
-    return (!strcmp(tok, "restore") || !strcmp(tok, "rewind")) ? 1 : 0;
+    if (got < 2) return 0;
+    if (strcmp(w[0], "snapshot")) return 0;
+    return (!strcmp(w[1], "restore") || !strcmp(w[1], "rewind")) ? 1 : 0;
 }

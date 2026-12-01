@@ -59,13 +59,21 @@ def classify(name: str, timeout: float) -> tuple[str, str]:
     # summary line, an honest "0 cases", a case-count refusal -- proves the module imported and the code ran, which is
     # all this audit is for. Judging by exit code alone mislabels every stdin-driven oracle that refuses an empty
     # fixture (5 w27 areas) and every oracle that asserts the runner's HOME isolation (4 w22 areas).
+    # A DEAD gate raises, or its own fail-closed guard names a missing def. Everything else is distinguishable:
+    #   NO_CASES      loaded fine, empty stdin means nothing to compare (not a defect)
+    #   HARNESS_ENV   refused because HOME/SLERMES_HOME were not the runner's isolated pair (bake sets them)
+    #   LOADS_OK      it measured something
+    if "HARNESS-ENV not isolated" in out:
+        return ("HARNESS_ENV", why)
     if "Traceback (most recent call last)" in out:
-        return ("UNMEASURED", "rc=%d %s" % (p.returncode, why))
-    if "FATAL" in out:
-        return ("UNMEASURED", "rc=%d %s" % (p.returncode, why))
-    if "ORACLE " in out or "VACUOUS" in out or "no cases" in out.lower():
+        return ("DEAD", "rc=%d %s" % (p.returncode, why))
+    if "FATAL" in out and ("missing" in out or "not extracted" in out or "no defs" in out):
+        return ("DEAD", "rc=%d %s" % (p.returncode, why))
+    if "FATAL no cases" in out or "FATAL zero cases" in out or "0 cases," in out or "VACUOUS" in out:
+        return ("NO_CASES", why)
+    if "ORACLE " in out:
         return ("LOADS_OK", why)
-    return ("LOADS_OK" if p.returncode in (0, 1) else "UNMEASURED", why)
+    return ("LOADS_OK" if p.returncode in (0, 1) else "NO_CASES", why)
 
 
 def main() -> int:

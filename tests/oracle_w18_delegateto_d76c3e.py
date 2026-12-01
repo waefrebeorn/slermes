@@ -22,7 +22,7 @@ def _load(dotted, rel):
             pkg = types.ModuleType(pn)
             pkg.__path__ = [QUARRY + "/" + "/".join(parts[:i])]
             sys.modules[pn] = pkg
-    spec = importlib.util.spec_from_file_location(dotted, QUARRY + "/" + rel)
+    spec = importlib.util.spec_from_file_location(dotted, rel)
     m = importlib.util.module_from_spec(spec)
     sys.modules[dotted] = m
     with contextlib.redirect_stderr(io.StringIO()):
@@ -30,7 +30,11 @@ def _load(dotted, rel):
     return m
 
 
-live = _load("tools.delegate_tool_resumable", "tools/delegate_tool_resumable.py")
+import os as _qos
+sys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+from quarry_paths import quarry_src as _quarry_src  # noqa: E402
+
+live = _load("tools.delegate_tool_resumable", _quarry_src("/tools/delegate_tool_resumable.py"))
 
 cases = mism = 0
 for line in sys.stdin:

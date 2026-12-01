@@ -9,6 +9,7 @@ compares parsed JSON.
 """
 import ast
 import json
+import os
 import sys
 from types import SimpleNamespace
 
@@ -27,6 +28,35 @@ KEEP_CONSTS = {
     "_COMMIT_MODES", "_MICRO_OUTCOMES", "_FIELDS", "_ATTEMPT_INTS",
     "COMPACTION_MARK", "ATTEMPT_MARK",
 }
+
+
+def _context_pressure_reason_values():
+    """The live ``CONTEXT_PRESSURE_REASON_VALUES`` (agent/error_classifier.py:899).
+
+    Extracted by AST from the *defining* module rather than imported, so a heavy import
+    chain in the classifier can never blind this gate: the set is
+    ``frozenset(r.value for r in CONTEXT_PRESSURE_REASONS)`` and every reason is a
+    ``FailoverReason`` member, so the member VALUES are read from the enum's own Assigns.
+    """
+    import re as _re
+    path = os.path.join(HERMES, "agent", "error_classifier.py")
+    tree = ast.parse(open(path, encoding="utf-8").read())
+    wanted = {"CONTEXT_PRESSURE_REASONS"}
+    consts, enum_vals = {}, {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name):
+            if n.targets[0].id in wanted:
+                consts[n.targets[0].id] = ast.unparse(n.value)
+        elif isinstance(n, ast.ClassDef) and n.name == "FailoverReason":
+            for sub in n.body:
+                if isinstance(sub, ast.Assign) and len(sub.targets) == 1 \
+                        and isinstance(sub.targets[0], ast.Name) \
+                        and isinstance(sub.value, ast.Constant):
+                    enum_vals[sub.targets[0].id] = sub.value.value
+    names = _re.findall(r"FailoverReason\.(\w+)", consts.get("CONTEXT_PRESSURE_REASONS", ""))
+    if not names:
+        raise SystemExit("ORACLE compaction_events: FATAL cannot derive CONTEXT_PRESSURE_REASON_VALUES")
+    return frozenset(enum_vals[nm] for nm in names if nm in enum_vals)
 
 
 def build_ns():
@@ -53,6 +83,11 @@ def build_ns():
             "summary_overload_failure", "summary_truncated_failure", "unknown",
             "would_grow"})
     tree = ast.parse(open(SRC, encoding="utf-8").read())
+    # `_OVERFLOW_REASONS = CONTEXT_PRESSURE_REASON_VALUES` (:49) is an imported name, not a literal:
+    # `from agent.error_classifier import CONTEXT_PRESSURE_REASON_VALUES` at compaction_events.py:21,
+    # computed at agent/error_classifier.py:899 from the FailoverReason enum. Bind the LIVE value
+    # instead of leaving the name undefined (a NameError here blinded the whole gate).
+    ns["CONTEXT_PRESSURE_REASON_VALUES"] = _context_pressure_reason_values()
     nodes = []
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name in KEEP_FUNCS:

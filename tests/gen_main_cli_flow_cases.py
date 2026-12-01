@@ -246,12 +246,16 @@ C("_update_preflight_handled", args={}, project_root="/repo",
           managed_error=script(raise_spec=raise_spec("SystemExit", code=1))))
 
 # ── _dashboard_lifecycle_flags ────────────────────────────────────────────
+# args is the argparse Namespace: the --status branch reads args.host/args.port
+# (hermes_cli/main.py:2264 `_report_dashboard_status(args.host, args.port)`),
+# so the status cases must carry both or the live reference AttributeErrors.
 DL_IO = {"get_hermes_home": "/home/u/.hermes", "_report_dashboard_status": None,
          "print": None}
-C("_dashboard_lifecycle_flags", args={"status": True}, token_file="/t", io=dict(DL_IO))
+DL_STATUS_ARGS = {"status": True, "host": "127.0.0.1", "port": 8642}
+C("_dashboard_lifecycle_flags", args=dict(DL_STATUS_ARGS), token_file="/t", io=dict(DL_IO))
 C("_dashboard_lifecycle_flags", args={"stop": True}, token_file="/t", io=dict(DL_IO))
 C("_dashboard_lifecycle_flags", args={}, token_file="/t", io=dict(DL_IO))
-C("_dashboard_lifecycle_flags", args={"status": True}, token_file=None, io=dict(DL_IO))
+C("_dashboard_lifecycle_flags", args=dict(DL_STATUS_ARGS), token_file=None, io=dict(DL_IO))
 C("_dashboard_lifecycle_flags", args={"stop": True}, token_file=None,
   io=dict(DL_IO, _find_stale_dashboard_pids=[]))
 C("_dashboard_lifecycle_flags", args={"stop": True}, token_file=None,

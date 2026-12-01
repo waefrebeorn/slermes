@@ -715,12 +715,14 @@ static json_t *gc2_sr_new(bool success, const json_t *message_id, const json_t *
 /* normalize a scripted seam dict into the full SendResult shape (defaults). */
 static json_t *gc2_sr_norm(const json_t *raw) {
     static const char *keys[] = {"success", "message_id", "error", "raw_response",
-                                 "retryable", "retry_after", "continuation_message_ids", "error_kind"};
+                                 "retryable", "retry_after", "continuation_message_ids",
+                                 "link_fallback", "error_kind"};
     json_t *r = json_object();
-    for (size_t i = 0; i < 8; i++) {
+    for (size_t i = 0; i < 9; i++) {
         const json_t *v = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, keys[i]) : NULL;
         if (v) { json_set(r, keys[i], json_copy(v)); continue; }
-        if (strcmp(keys[i], "success") == 0 || strcmp(keys[i], "retryable") == 0)
+        if (strcmp(keys[i], "success") == 0 || strcmp(keys[i], "retryable") == 0
+            || strcmp(keys[i], "link_fallback") == 0)
             json_set(r, keys[i], json_bool(false));
         else if (strcmp(keys[i], "continuation_message_ids") == 0)
             json_set(r, keys[i], json_array());

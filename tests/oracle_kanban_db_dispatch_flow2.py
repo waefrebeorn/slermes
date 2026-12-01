@@ -342,6 +342,19 @@ def extract(src, ns, path, names):
 
 
 REAL_DISP = extract(DISP_SRC, NS_DISP, DISP_SRC_PATH, PORTED_FUNCS)
+# MOVED: `_is_handoff_event` lives in hermes_cli/kanban_db_respawn_guard.py:202 now (called there
+# from :156 for the respawn guard); kanban_db_dispatch.py no longer defines it, so requiring it
+# from the home module fail-closed the entire gate on a name that still exists.
+MOVED_SRC = {
+    "_is_handoff_event": _os_real.path.join(Q, "hermes_cli", "kanban_db_respawn_guard.py"),
+}
+for _nm in [n for n in PORTED_FUNCS if n not in REAL_DISP]:
+    _mpath = MOVED_SRC.get(_nm)
+    if not _mpath:
+        continue
+    _msrc = open(_mpath, encoding="utf-8").read()
+    _got = extract(_msrc, NS_DISP, _mpath, [_nm])
+    REAL_DISP.update(_got)
 _missing_defs = [nm for nm in PORTED_FUNCS if nm not in REAL_DISP]
 if not hasattr(_DeadWorker, "run_outcome"):
     _missing_defs.append("run_outcome")

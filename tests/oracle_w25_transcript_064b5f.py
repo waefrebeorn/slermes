@@ -27,7 +27,7 @@ GATE = "w25_transcript_064b5f"
 if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
-from tools import transcription_whisper_cpp as live  # noqa: E402
+from speech.transcription import whisper_cpp as live  # noqa: E402
 
 WANTED = {"quote", "model_dir", "command", "validate_model", "model_files"}
 _PM_KEYS = ("pm", "pm.downloader")

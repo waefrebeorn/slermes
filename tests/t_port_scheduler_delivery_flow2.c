@@ -199,7 +199,8 @@ static json_t *run_case(const char *func, json_t *in) {
                   json_obj_get(in,"mirror_text"), delivery_errors);
     }
     else if (!strcmp(func,"_unresolved_delivery_outcome"))
-        ret = sd2_unresolved_delivery_outcome(&io, json_obj_get(in,"job"), json_get_bool(in,"for_failure",false));
+        ret = sd2_unresolved_delivery_outcome(&io, json_obj_get(in,"job"),
+                  json_get_bool(in,"for_failure",false), json_obj_get(in,"skipped"));
     else if (!strcmp(func,"_should_wrap_cron_response"))
         ret = sd2_should_wrap_cron_response(&io, json_obj_get(in,"job"), json_obj_get(in,"user_cfg"));
     else {

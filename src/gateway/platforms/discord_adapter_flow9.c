@@ -556,23 +556,18 @@ static json_t *da9_clean_discord_id(da9_ctx_t *ctx, const json_t *args) {
 /* PoP: da9_command_sync_state_path @ plugins/platforms/discord/adapter.py:DiscordAdapter._command_sync_state_path */
 static json_t *da9_command_sync_state_path(da9_ctx_t *ctx, const json_t *args) {
     (void)args;
+    /* adapter.py:2160-2164: "No mkdir here: reads run before every sync, and the write's
+     * atomic_json_write creates the dir through mkdir_under_hermes_home, so a deleted or
+     * renamed profile home is never recreated." */
     json_t *home = da9_call(ctx, "get_hermes_home", json_object());
     if (da9_is_raise(home)) return home;
     char *h = da9_pystr_full(home);
-    char *d = da9_path_join(h, "gateway");
-    json_t *a = json_object();
-    json_set(a, "parents", json_bool(true));
-    json_set(a, "exist_ok", json_bool(true));
-    json_t *mk = da9_call(ctx, "mkdir", a);
-    if (da9_is_raise(mk)) {
-        const char *k = da9_raise_kind(mk);
-        if (da9_is_base_exc(k)) { free(h); free(d); return mk; } /* except Exception: pass */
-        json_free(mk);
-    } else json_free(mk);
-    char *p = da9_path_join(d, "discord_command_sync_state.json");
+    char *d = da9_path_join(h, "gateway");                                   /* _DISCORD_COMMAND_SYNC_STATE_SUBDIR */
+    char *p = da9_path_join(d, "discord_command_sync_state.json");           /* _DISCORD_COMMAND_SYNC_STATE_FILENAME */
     free(h); free(d);
     json_t *r = json_string(p);
     free(p);
+    json_free(home);
     return r;
 }
 
@@ -580,25 +575,34 @@ static json_t *da9_command_sync_state_path(da9_ctx_t *ctx, const json_t *args) {
 /* PoP: da9_cancel_bot_task @ plugins/platforms/discord/adapter.py:DiscordAdapter._cancel_bot_task */
 static json_t *da9_cancel_bot_task(da9_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *task = da9_get(ctx->state, "_bot_task");
-    if (da9_truthy(task)) {
-        json_t *d = da9_call(ctx, "bot_task.done", json_object());
-        if (da9_is_raise(d)) return d;
-        bool done = da9_truthy(d); json_free(d);
-        if (!done) {
-            json_t *c = da9_call(ctx, "bot_task.cancel", json_object());
-            if (da9_is_raise(c)) return c;
-            json_free(c);
-            json_t *aw = da9_call(ctx, "bot_task.await", json_object());
-            if (da9_is_raise(aw)) {
-                const char *k = da9_raise_kind(aw);
-                if (!(da9_exc_extends(k, "Exception") || da9_exc_extends(k, "CancelledError")))
-                    return aw;
-                json_free(aw);
-            } else json_free(aw);
-        }
-    }
+    /* adapter.py:1883-1885
+     *     task, self._bot_task = self._bot_task, None
+     *     if not await cancel_task(task, timeout=timeout):
+     *         logger.warning("[%s] client.start() task ignored cancel for %.1fs; detached it", self.name, timeout)
+     * cancel_task lives in gateway/platforms/helpers.py:109 -- one cross-module seam, not its
+     * inlined body (the helper's timeout branch waits then re-reads task.done()). */
+    json_t *raw = da9_get(ctx->state, "_bot_task");
+    json_t *task = da9_attr_truthy(raw) ? json_copy(raw) : json_null();
     if (da9_has(ctx->state, "_bot_task")) json_set(ctx->state, "_bot_task", json_null());
+    json_t *ca = json_object();
+    json_set(ca, "task", task);
+    json_set(ca, "timeout", json_number(2.0));
+    json_t *cr = da9_call(ctx, "cancel_task", ca);
+    if (da9_is_raise(cr)) return cr;
+    bool cancelled = da9_truthy(cr);
+    json_free(cr);
+    if (!cancelled) {
+        json_t *wargs = json_array();
+        json_append(wargs, json_string(json_get_str(ctx->state, "name", "")));
+        json_append(wargs, json_number(2.0));
+        json_t *la = json_object();
+        json_set_hdr(la, "fmt", "[%s] client.start() task ignored cancel for %.1fs; detached it");
+        json_set(la, "args", wargs);
+        json_set(la, "kw", json_object());
+        json_t *lr = da9_call(ctx, "logger.warning", la);
+        if (da9_is_raise(lr)) return lr;
+        json_free(lr);
+    }
     return json_null();
 }
 

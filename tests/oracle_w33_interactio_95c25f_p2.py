@@ -24,6 +24,7 @@ import importlib.util
 import json
 import re
 import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -46,7 +47,17 @@ from hermes_seam_stubs import install as _install_seams  # noqa: E402
 
 _install_seams()
 
-_spec = importlib.util.spec_from_file_location("gemini_interactions_live_p2", LIVE)
+# MOVED + now package-relative: plugins/model-providers/google/interactions.py opens with
+# `from .native_adapter import (...)` / `from .schema import ...` (:25-42). A bare file-path
+# module name has no __package__, so those imports raised "attempted relative import with no known
+# parent package" before any case ran. Load it as a submodule of a synthetic package whose __path__
+# is the plugin directory.
+_PKG = "quarry_gemini_provider"
+if _PKG not in sys.modules:
+    _pkg = types.ModuleType(_PKG)
+    _pkg.__path__ = [str(LIVE.parent)]
+    sys.modules[_PKG] = _pkg
+_spec = importlib.util.spec_from_file_location(_PKG + ".interactions_p2", LIVE)
 live = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = live
 _spec.loader.exec_module(live)

@@ -1410,18 +1410,53 @@ static json_t *pcc2_render_line(pcc2_ctx *ctx, const json_t *window, const json_
 }
 
 /* @ agent/prompt_cache_clock.py:prompt_cache_is_cold */
+/* Live (agent/prompt_cache_clock.py:823-845):
+ *
+ *     window, in_flight = cache_touch_snapshot(agent)      # agent.prompt_cache_lifecycle.warmer
+ *     if window is not None and window.reason == "route_changed":
+ *         return True
+ *     return (in_flight is None and window is not None and window.confidence in (PROVEN, DECLARED)
+ *             and cache_certainly_cold(window, now=now))
+ *
+ * The window now arrives through the warmer's cache_touch_snapshot (the keep-alive's in-flight
+ * stamp included), not through a direct cache_window() call: the port modelled the old shape and
+ * its trace/return diverged on every case. */
 static json_t *pcc2_prompt_cache_is_cold(pcc2_ctx *ctx, json_t *agent, const json_t *now) {
-    json_t *window = pcc2_cache_window(ctx, agent);
-    if (pcc2_exc_pending(ctx)) { json_free(window); return NULL; }
-    if (pcc2_is_none(window)) { json_free(window); return json_bool(false); }
-    if (pcc2_str_eq(json_get_str(window, "reason", ""), "route_changed")) { json_free(window); return json_bool(true); }
+    json_t *sa = json_object();
+    json_set(sa, "agent", json_copy(agent));
+    json_t *snap = pcc2_call(ctx, "cache_touch_snapshot", sa);
+    if (pcc2_exc_pending(ctx)) return NULL;
+    if (!pcc2_is_arr(snap) || snap->c.count < 2) {
+        json_free(snap);
+        /* window, in_flight = <non-pair>  ->  TypeError (fail closed; unmeasured shape) */
+        if (ctx->exc) json_free(ctx->exc);
+        ctx->exc = json_object();
+        json_set(ctx->exc, "__raise__", json_string("TypeError"));
+        json_set(ctx->exc, "message", json_string("cannot unpack non-iterable NoneType object"));
+        return NULL;
+    }
+    const json_t *window = snap->c.items[0];
+    const json_t *in_flight = snap->c.items[1];
+    /* if window is not None and window.reason == "route_changed": return True */
+    if (!pcc2_is_none(window) &&
+        pcc2_str_eq(json_get_str(window, "reason", ""), "route_changed")) {
+        json_free(snap);
+        return json_bool(true);
+    }
+    /* in_flight is None and window is not None and window.confidence in (PROVEN, DECLARED) */
     const char *conf = json_get_str(window, "confidence", "");
-    bool ok = pcc2_str_eq(conf, "proven") || pcc2_str_eq(conf, "declared");
-    if (!ok) { json_free(window); return json_bool(false); }
+    bool ok = pcc2_is_none(in_flight) && !pcc2_is_none(window) &&
+              (pcc2_str_eq(conf, "proven") || pcc2_str_eq(conf, "declared"));
+    if (!ok) {
+        json_free(snap);
+        return json_bool(false);
+    }
+    /* `and cache_certainly_cold(window, now=now)`: the call's VALUE is the return (a None result
+     * stays None; the old port coerced it to False). */
     json_t *cold = pcc2_certainly_cold_seam(ctx, window, now);
-    json_free(window);
-    if (pcc2_exc_pending(ctx)) { json_free(cold); return NULL; }
-    return cold ? cold : json_bool(false);
+    json_free(snap);
+    if (pcc2_exc_pending(ctx)) return NULL;
+    return cold ? cold : json_null();
 }
 
 /* @ agent/prompt_cache_clock.py:_valid_previous */

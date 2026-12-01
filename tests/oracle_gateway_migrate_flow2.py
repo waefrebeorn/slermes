@@ -111,6 +111,15 @@ def maybe_raise(r):
     return r
 
 
+def _json_default(o):
+    """Project seam arg values exactly as the C harness's JSON writer does."""
+    if isinstance(o, (Path, PathDouble)):
+        return o.as_posix()
+    if isinstance(o, Platform):
+        return o.value
+    return str(o)
+
+
 def seam(name, args):
     args = {k: v for k, v in args.items() if v is not None}
     sc = CUR["scripts"].get(name)
@@ -126,6 +135,11 @@ def seam(name, args):
     # Snapshot ret at call time: the live caller may mutate the returned object
     # afterwards (e.g. _write_multiplex_flag pops/sets the config dict), and the
     # C harness records a json_copy snapshot — the trace must not alias it.
+    # Args get the SAME JSON projection the C seam emits (a Path arg is written
+    # as its POSIX string, a Platform as its value); without this the trace
+    # holds a PathDouble whose __eq__ against a str is NotImplemented, so canon
+    # tagged it "str" yet compared unequal while both dumps printed identically.
+    args = json.loads(json.dumps(args, default=_json_default))
     CUR["trace"].append({"ev": name, "args": args, "ret": json.loads(json.dumps(r))})
     return maybe_raise(r)
 

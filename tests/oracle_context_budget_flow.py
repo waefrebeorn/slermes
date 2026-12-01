@@ -14,9 +14,21 @@ _restart_handoff_probe_bounds, _align_boundary_forward/_backward,
 _find_tail_cut_by_tokens, _find_last_user_message_idx, _is_context_summary_message,
 _prune_old_tool_results, drop_stale_api_content) and heavy/foreign collaborators
 (_drop_blank_echoes, _demote_tool_result_at, _demote_stale_tail_tools,
-_assemble_compressed, the tool_result_storage archive/backend functions,
-prepared_compaction adopt/take/stop, logger) are recording seams fed the SAME
-scripts the C harness feeds.
+_assemble_compressed, _assemble_head, _assemble_tail,
+_strip_context_summary_handoff_message, the tool_result_storage archive/backend
+functions, prepared_compaction adopt/take/stop, logger) are recording seams fed
+the SAME scripts the C harness feeds.
+
+_assemble_head / _assemble_tail / _strip_context_summary_handoff_message are NOT
+mixin methods: the mixin reaches them through MRO onto ContextCompressor
+(agent/context_compressor.py:4798 / 4843 / 4080, the last a forwarder to
+session_rules/turns.py:641), a class this oracle deliberately never execs.
+Running them "live" would mean importing the whole compressor class plus the
+handoff-classification policy it forwards to, so they are seamed exactly like
+_assemble_compressed (whose own body calls the same two at
+agent/context_compressor.py:5094-5095) and scripted identically on both sides.
+Their results only ever feed other seams (archive_list_for_summary,
+_assemble_compressed), so scripting them is exact, not lossy.
 
 The mixin ClassDef is exec'd live (annotations lazy under __future__), so the
 self double is a REAL CompactionWindowMixin instance: direct attribute reads
@@ -106,6 +118,8 @@ SEAMED_METHODS = [
     "_find_last_user_message_idx", "_is_context_summary_message",
     "_prune_old_tool_results", "_drop_blank_echoes", "_demote_tool_result_at",
     "_demote_stale_tail_tools", "_assemble_compressed",
+    # reached through MRO onto ContextCompressor (never exec'd here); see header
+    "_assemble_head", "_assemble_tail", "_strip_context_summary_handoff_message",
 ]
 # module-level seamed functions (in-function imports bind these recorders)
 SEAM_GLOBALS = [
@@ -279,6 +293,13 @@ def proj(name, a, k):
     if name == "_assemble_compressed":
         return {"messages": a[0], "start": a[1], "end": a[2],
                 "scan": double_proj(a[3]), "summary": a[4]}
+    if name == "_assemble_head":
+        return {"messages": a[0], "start": a[1]}
+    if name == "_assemble_tail":
+        return {"messages": a[0], "compress_end": a[1], "tail_start": a[2],
+                "summary_indices": a[3]}
+    if name == "_strip_context_summary_handoff_message":
+        return {"msg": a[0]}
     if name == "stop_for_provider_context":
         return {}
     if name == "take":
@@ -299,7 +320,11 @@ def proj(name, a, k):
     if name == "has_archive_pointer":
         return {"content": a[0]}
     if name == "pruned_archive_refs":
-        return {"rows": a[0]}
+        # The live call receives a GENERATOR (context_compressor_window.py:157-162). Materialize it in
+        # the projection: that is what runs the row-filter/strip path (otherwise the seam would ignore
+        # its argument and the strip branch would stay unexercised), and it keeps the recorded rows
+        # JSON-exact with the C harness, which passes the list it built.
+        return {"rows": list(a[0])}
     if name == "archive_list_for_summary":
         return {"named": sorted(a[0]), "kept": a[1]}
     if name == "import_const":

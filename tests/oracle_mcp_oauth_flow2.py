@@ -56,7 +56,12 @@ _REPO = _HERE.parents[1]
 QUARRY = _HERE.parents[2] / "hermes-agent"
 if not (QUARRY / "tools" / "mcp_oauth.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
-SRC = str(QUARRY / "tools" / "mcp_oauth.py")
+# tools/mcp_oauth.py is now a generated compat shim (scripts/move/generate_shims.py:1-2) that
+# forwards to tools.mcp.oauth but defines nothing, so AST extraction found no defs at all.
+# Resolve through the quarry's own move table instead of pinning either path.
+sys.path.insert(0, str(_HERE.parent))
+from quarry_paths import quarry_src
+SRC = quarry_src("tools/mcp_oauth.py")
 
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))

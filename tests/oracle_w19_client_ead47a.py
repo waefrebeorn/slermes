@@ -2,7 +2,8 @@
 """Differential oracle for plugins/model-providers/gemini/client.py (gate w19_client_ead47a).
 
 Extracts the live routing helpers from the Python AST into stub-filled globals: the two
-adapter predicates from agent/gemini_native_adapter.py, the module's own constants, and
+adapter predicates (agent/gemini_model_family.py + agent/reasoning_effort.py, which the google
+native adapter re-imports), the module's own constants, and
 the GeminiClient._continues staticmethod. The config load is the seam: the fixture states
 whether load_config_readonly() answered a mapping or raised.
 """
@@ -23,7 +24,13 @@ import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
 from quarry_paths import quarry_src as _quarry_src
 CLIENT = QUARRY / Path(_quarry_src("/plugins/model-providers/gemini/client.py"))
-ADAPTER = QUARRY / "agent" / "gemini_native_adapter.py"
+# agent/gemini_native_adapter.py became plugins/model-providers/google/native_adapter.py, and the
+# predicates this gate drives were then split out of it: gemini_version + gemini_uses_thinking_level
+# live in agent/gemini_model_family.py, bare_gemini_model_id in agent/reasoning_effort.py. The
+# native adapter only re-imports them (``gemini_version as _gemini_version``), so extracting from
+# there would take an alias for a def.
+MODEL_FAMILY = Path(_quarry_src("/agent/gemini_model_family.py"))
+REASONING = Path(_quarry_src("/agent/reasoning_effort.py"))
 GATE = "w19_client_ead47a"
 _ANN = __future__.annotations.compiler_flag
 
@@ -77,7 +84,8 @@ def _exec_functions(path, names, into):
 
 
 _exec_functions(CLIENT, {"_configured_api", "uses_interactions", "_continues"}, G)
-_exec_functions(ADAPTER, {"bare_gemini_model_id", "gemini_uses_thinking_level", "_gemini_version"}, G)
+_exec_functions(MODEL_FAMILY, {"gemini_version", "gemini_uses_thinking_level"}, G)
+_exec_functions(REASONING, {"bare_gemini_model_id"}, G)
 
 
 def run_case(r):

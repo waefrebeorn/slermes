@@ -132,7 +132,29 @@ def seed_constants(src, ns, path):
 
 # ── exception classes (shared identity between make_exc and except sites) ──
 PersistenceError = type("PersistenceError", (Exception,), {})
-AuthorityRefusal = type("AuthorityRefusal", (PersistenceError, ValueError), {})
+
+
+def _one_line(value, limit):
+    """persistence/core/errors.py:_one_line — whitespace collapse, printable
+    only, bounded; None passes through."""
+    if value is None:
+        return None
+    text = "".join(ch for ch in " ".join(str(value).split()) if ch.isprintable())
+    return text[:limit] or None
+
+
+class AuthorityRefusal(PersistenceError, ValueError):
+    """persistence/core/errors.py:314 — ``field``/``detail`` are keyword-only and
+    ``str(exc)`` is the reason alone (the port raises with field='model',
+    detail=missing_model_detail(...), so the double must accept them)."""
+
+    def __init__(self, reason, *, field=None, detail=None):
+        self.reason = reason
+        self.field = _one_line(field, 80)
+        self.detail = _one_line(detail, 160)
+        super().__init__(reason)
+
+
 SqliteError = type("sqlite3.Error", (Exception,), {})
 JSONDecodeError = type("JSONDecodeError", (ValueError,), {})
 
@@ -533,6 +555,7 @@ PROFILES_MOD = new_module("hermes_cli.profiles")
 TURN_EXIT_MOD = new_module("hermes_cli.turn_exit")
 GOALS_MOD = new_module("hermes_cli.goals")
 PROC_ID_MOD = new_module("hermes_cli.process_identity")
+KWP_MOD = new_module("hermes_cli.kanban_worker_preflight")
 SESS_POLICY_MOD = new_module("gateway.session_policy")
 GW_RUN_MOD = new_module("gateway.run")
 SESS_LOCAL_MOD = new_module("gateway.session_local")
@@ -555,6 +578,7 @@ AIS_MOD = new_module("agent.agent_init_session")
 SKILL_MOD = new_module("agent.skill_commands")
 PSUTIL_MOD = new_module("psutil")
 LOGGING_MOD = new_module("logging")
+HC_MOD = new_module("hermes_constants")
 
 sys.modules["hermes_cli"].kanban_db = KB_MOD
 sys.modules["hermes_cli"].kanban_db_connect = KBC_MOD
@@ -563,6 +587,7 @@ sys.modules["hermes_cli"].profiles = PROFILES_MOD
 sys.modules["hermes_cli"].turn_exit = TURN_EXIT_MOD
 sys.modules["hermes_cli"].goals = GOALS_MOD
 sys.modules["hermes_cli"].process_identity = PROC_ID_MOD
+sys.modules["hermes_cli"].kanban_worker_preflight = KWP_MOD
 sys.modules["gateway"].session_policy = SESS_POLICY_MOD
 sys.modules["gateway"].run = GW_RUN_MOD
 sys.modules["gateway"].session_local = SESS_LOCAL_MOD
@@ -680,6 +705,19 @@ def install_stubs(ctx, state_in):
                                    lambda process: {"process": "process"})
 
     # gateway family
+    # hermes_cli.kanban_worker_preflight — the card-model resolver is another
+    # port area (no C port yet), so kanban_launch_policy reaches it through the
+    # universal seam: the whole Task + the profile-effective config go in and
+    # (model, unresolved) comes back, exactly as the live body returns it.
+    KWP_MOD.task_model = rec(
+        ctx, "task_model",
+        lambda task, config: {"task": vars(task), "config": config})
+    # the refusal text is log-only (str(exc) is the reason alone) but the call
+    # and its (profile, home) args are part of the live decision sequence.
+    KWP_MOD.missing_model_detail = rec(
+        ctx, "missing_model_detail",
+        lambda profile, home: {"profile": str(profile), "home": str(home)})
+    HC_MOD.get_hermes_home = rec(ctx, "get_hermes_home", lambda: {})
     SESS_POLICY_MOD.build_policy = rec(
         ctx, "build_policy",
         lambda params, config, private_secrets=None:
@@ -691,8 +729,6 @@ def install_stubs(ctx, state_in):
     SESS_POLICY_MOD.bind_turn_workspace = rec(
         ctx, "bind_turn_workspace",
         lambda policy, session_id: {"policy": policy, "session_id": session_id})
-    GW_RUN_MOD._resolve_gateway_model = rec(ctx, "resolve_gateway_model",
-                                            lambda config: {"config": config})
     GW_RUN_MOD._load_gateway_config = rec(ctx, "load_gateway_config", lambda: {})
     SESS_LOCAL_MOD.create_local_session = rec(
         ctx, "create_local_session",
@@ -791,10 +827,29 @@ def install_stubs(ctx, state_in):
         ctx.call("os._exit", {"code": code})
         raise SystemExit(code)
 
-    os_double = types.SimpleNamespace(
+    class _OsDouble(types.SimpleNamespace):
+        """os shim: the members set below are the recorded/deterministic ones;
+        every other attribute falls through to the real os module. The live
+        import chain (kanban_worker_preflight -> hermes_cli.models ->
+        urllib.request -> tempfile -> shutil) executes module bodies that read
+        os.name / os.path / os.stat at import time, so a bare namespace dies
+        with "AttributeError: 'types.SimpleNamespace' object has no attribute
+        'name'" (shutil.py:42 `_WINDOWS = os.name == 'nt'`)."""
+        __name__ = "os"
+
+        def __getattr__(self, name):
+            return getattr(_os_real, name)
+
+    os_double = _OsDouble(
         getpid=rec(ctx, "os.getpid", lambda: {}),
         environ=env_dict,
         chdir=rec(ctx, "os.chdir", lambda path: {"path": path}),
+        # random.py does `from os import urandom as _urandom` at import time; the
+        # live call chain reaches it, so the double must carry it or the import
+        # dies with "cannot import name 'urandom' from '<unknown module name>'".
+        # Deterministic by length, so seeding random() stays reproducible; not
+        # traced because the C never calls it on any comparison path.
+        urandom=lambda n: bytes(((i * 73 + 41) & 0xFF) for i in range(int(n))),
         _exit=_os_exit)
     return os_double, td_box, sqlite3_double
 
@@ -994,8 +1049,9 @@ SEAM_NAMES = [
     "kb._retry_status_for_run", "kb.workspaces_root", "kb.write_txn",
     "kb._append_event", "kb.redact_review_value", "kb.goal_run_status", "kb.block_task",
     "kbc.connect_closing", "sqlite3.connect", "conn.execute", "conn.close",
-    "path.resolve", "path.as_uri", "resolve_profile_env", "build_policy",
-    "policy.config", "resolve_gateway_model", "load_gateway_config", "restore_policy",
+    "path.resolve", "path.as_uri", "resolve_profile_env", "build_policy", "task_model",
+    "missing_model_detail", "get_hermes_home",
+    "load_gateway_config", "restore_policy",
     "authority_persistence", "store_location", "store.bindings.receipt",
     "asyncio.to_thread", "local_session_id", "create_local_session",
     "restore_local_session", "tracked_write", "connection.resume", "authority.submit",

@@ -54,6 +54,9 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path, PurePosixPath, PurePath
 from typing import Any, Optional, Callable, Dict, List, Union
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quarry_paths import quarry_stub  # noqa: E402
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
@@ -119,6 +122,16 @@ SPLIT_CONSTS = {
     "BLOCKED_CONFIG_SILENT_MARKER": "[blocked_config:silent]",
 }
 
+# MOVED (and de-underscored): `_raise_inactivity_timeout` is `raise_inactivity_timeout` in
+# cron/scheduler_liveness.py:68 now -- scheduler.py imports it at :537, so it is no longer a def in
+# the module this oracle reads. Exec the moved definition under the harness's name.
+MOVED_DEFS = {
+    "_raise_inactivity_timeout": (str(Path(Q) / "cron" / "scheduler_liveness.py"),
+                                  "raise_inactivity_timeout"),
+}
+# Module paths that MOVED: an import gate written against the old path must also gate the new one.
+IMPORT_MOVES = {"tools.mcp_tool_discovery": "tools.mcp.discovery"}
+
 
 def extract():
     src = open(SRC, encoding="utf-8").read()
@@ -154,6 +167,19 @@ def extract():
             with contextlib.suppress(Exception):
                 exec_text(seg(src, node), ns, SRC)
     seed_consts()
+    # Defs that MOVED into a split module: exec under the harness's name.
+    for _alias, (_mpath, _mname) in MOVED_DEFS.items():
+        if _alias in ns:
+            continue
+        _msrc = open(_mpath, encoding="utf-8").read()
+        for _node in ast.parse(_msrc).body:
+            if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _node.name == _mname:
+                exec_text(seg(_msrc, _node), ns, _mpath)
+                ns[_alias] = ns[_mname]
+                break
+        else:
+            print(f"FATAL oracle_scheduler_flow2: moved def {_mname} absent from {_mpath}")
+            sys.exit(2)
     ns.update(SPLIT_CONSTS)
     # Imported bare globals / claimed siblings: placeholder until install_globals.
     for nm in IMPORTED_SEAMS + BARE_GLOBALS:
@@ -473,7 +499,12 @@ def install_stub_modules(ctx):
     # packages
     for p in ("cron", "hermes_cli", "agent", "tools", "gateway", "tui_gateway"):
         reg(p, _pkg(p))
-    reg("hermes_constants", types.ModuleType("hermes_constants"))
+    # hermes_constants keeps every REAL attribute (quarry_stub copies them; the two lookups this
+    # area seams are overridden below at :58x). An EMPTY ModuleType shadowed the module, so
+    # _init_cron_mcp_tools' MCP discovery died with
+    # `cannot import name 'normalize_scope' from 'hermes_constants'` and logged a warning where the
+    # C port discovers tools -- 6 false divergences.
+    reg("hermes_constants", quarry_stub("hermes_constants"))
     reg("gc", types.ModuleType("gc"))
 
     cs = leaf("gateway.code_skew",
@@ -545,6 +576,17 @@ def install_stub_modules(ctx):
     md = leaf("tools.mcp_tool_discovery",
               discover_mcp_tools=lambda: ctx.call("discover_mcp_tools", {}))
     mods["tools"].mcp_tool_discovery = md
+    # MOVED: cron/scheduler.py:1781 imports `from tools.mcp.discovery import discover_mcp_tools`.
+    # Only the OLD module name (tools.mcp_tool_discovery) was stubbed, so the real
+    # tools/mcp/discovery.py was imported instead, its own imports failed
+    # (`cannot import name 'serves_routed_profile' from 'agent.secret_scope'`), the function's
+    # except branch logged a warning and 6 cases diverged on a seam the C port never crosses.
+    mcp_pkg = types.ModuleType("tools.mcp")
+    mcp_pkg.__path__ = []
+    reg("tools.mcp", mcp_pkg)
+    mods["tools"].mcp = mcp_pkg
+    mcp_pkg.discovery = leaf("tools.mcp.discovery",
+                             discover_mcp_tools=lambda: ctx.call("discover_mcp_tools", {}))
 
     sc = leaf("gateway.session_context",
               _VAR_MAP={n: VarDouble(n, ctx) for n in (
@@ -709,7 +751,13 @@ def run_case(func, inp):
     install_globals(ctx)
     saved = install_stub_modules(ctx)
     # import-failure gates (None halts the import before any finder runs)
-    gated = inp.get("import_fail") or []
+    # The fixture/C port still name `tools.mcp_tool_discovery`; the LIVE import in
+    # cron/scheduler.py:1781 is `tools.mcp.discovery` (the module moved). Gate the live path too,
+    # otherwise the gate does nothing and the case measures an import that no longer happens.
+    gated = list(inp.get("import_fail") or [])
+    for _old, _new in IMPORT_MOVES.items():
+        if _old in gated and _new not in gated:
+            gated.append(_new)
     gated_saved = {}
     for mod in gated:
         gated_saved[mod] = sys.modules.get(mod)
@@ -784,7 +832,9 @@ def run_case(func, inp):
             ret = None
         elif func == "_raise_inactivity_timeout":
             agent = AgentDouble(inp.get("agent") or {}, ctx)
-            NS["_raise_inactivity_timeout"](agent, inp["job_name"], inp.get("limit_s"))
+            # 4th positional: tripped_idle (cron/scheduler_liveness.py:68). Absent == None.
+            NS["_raise_inactivity_timeout"](agent, inp["job_name"], inp.get("limit_s"),
+                                            inp.get("tripped_idle"))
             ret = None
         elif func == "_run_doc_header":
             ret = NS["_run_doc_header"](inp.get("job"), inp["title"], inp["job_id"],

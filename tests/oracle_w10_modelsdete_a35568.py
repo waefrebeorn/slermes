@@ -51,9 +51,17 @@ def _seed_models(rec):
             raise RuntimeError("catalog fetch failed")
         return list(rec.get("catalog", []))
 
+    # hermes_cli/models.py:568-576 static_catalog: `if provider in _PROVIDER_MODELS: return
+    # _PROVIDER_MODELS[provider]`. quarry_stub copies the REAL function, whose globals are the real
+    # module's dict, so seeding _PROVIDER_MODELS alone left it inert and every owns_vendor case read
+    # an empty native set. Rebind the seam over the seeded table.
+    def static_catalog(p):
+        return list(rec.get("provider_models", {}).get(p, []))
+
     _install("hermes_cli.models",
              normalize_provider=normalize_provider,
              cached_provider_model_ids=cached_provider_model_ids,
+             static_catalog=static_catalog,
              _AGGREGATOR_PROVIDERS=set(rec.get("aggregator_providers", [])),
              _PROVIDER_MODELS=rec.get("provider_models", {}))
 

@@ -107,7 +107,10 @@ PORTED = [
 ]
 METHODS = ["_normalize_tool_call"]
 CC_CONSTANTS = [
-    "_XAI_TOOL_SEARCH_ALIAS", "_STRIP_MSG_KEYS", "_STRIP_TC_KEYS",
+    # _STRIP_TC_KEYS was REPLACED (not merely moved) by RESPONSES_TOOL_CALL_FIELDS in commit f46b4d16fe
+    # ("fix(agent): replay Responses output in order with exact assistant output"), which also added the
+    # third stripped key: agent/transports/chat_completions.py:47.
+    "_XAI_TOOL_SEARCH_ALIAS", "_STRIP_MSG_KEYS", "RESPONSES_TOOL_CALL_FIELDS",
     "_MISTRAL_TOOL_ID_RE", "_MISTRAL_ID_ALPHABET", "_MISTRAL_MODEL_MARKERS",
 ]
 MM_CONSTANTS = ["MESSAGE_UID", "DATA_USE"]
@@ -548,7 +551,10 @@ def cross_check(fixtures):
         ("MESSAGE_UID", _BASE_NS["MESSAGE_UID"], "message_uid"),
         ("DATA_USE", _BASE_NS["DATA_USE"], "data_use"),
         ("_XAI_TOOL_SEARCH_ALIAS", _BASE_NS["_XAI_TOOL_SEARCH_ALIAS"], "hermes_tool_search"),
-        ("_STRIP_TC_KEYS", _BASE_NS["_STRIP_TC_KEYS"], ("call_id", "response_item_id")),
+        # frozenset (chat_completions.py:47): iteration order is hash-randomized, so compare as a set; the
+        # third member `_codex_output_index` is new with f46b4d16fe.
+        ("RESPONSES_TOOL_CALL_FIELDS", sorted(_BASE_NS["RESPONSES_TOOL_CALL_FIELDS"]),
+         ["_codex_output_index", "call_id", "response_item_id"]),
         ("_MISTRAL_MODEL_MARKERS", _BASE_NS["_MISTRAL_MODEL_MARKERS"],
          ("mistral", "magistral", "mixtral", "devstral", "codestral", "ministral", "pixtral", "voxtral")),
         ("_MISTRAL_ID_ALPHABET", _BASE_NS["_MISTRAL_ID_ALPHABET"],

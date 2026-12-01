@@ -208,15 +208,30 @@ struct json_t *w10_sessioncom_c9451d_command_verdict(const char *name, const cha
     return json_string(verdict);
 }
 
+/* gateway/session_commands.py:125-136 — REFUSAL_HINTS, keyed by the CANONICAL command name
+ * ('backup export', 'pet hatch'), not by its first word. */
+static const char *const REFUSAL_HINT_KEYS[] = {
+    "backup export", "backup import", "backup snapshot", "backup",
+    "platforms pause", "platforms resume", "handoff", "pet hatch",
+    "worktree", "palette",
+};
+static const char *const REFUSAL_HINT_TEXT[] = {
+    "Run `hermes profile export [name] -o <file>` in a terminal.",
+    "Run `hermes profile import <archive> [--name <name>]` in a terminal.",
+    "Run `hermes backup --quick` in a terminal (restore: `hermes --cli`, then /backup snapshot restore).",
+    "Run `hermes backup --quick` or `hermes profile export|import` in a terminal.",
+    "Send `/platforms pause <name>` from a messaging chat: it acts on the running gateway.",
+    "Send `/platforms resume <name>` from a messaging chat: it acts on the running gateway.",
+    "Hand off from the classic CLI: `hermes --cli --resume <session>`, then /handoff <platform>.",
+    "Generate a pet from the classic CLI (`hermes --cli`, then /pet hatch), or use /pet to pick one.",
+    "Start in a fresh worktree with `hermes -w`, or use the classic CLI (`hermes --cli`).",
+    "Type / to search commands (the composer completes and filters them).",
+};
+
 struct json_t *w10_sessioncom_c9451d_refusal_hint(const char *name) {
     if (!name) return json_null();
-    if (!strcmp(name,"export")) return json_string("Run `hermes profile export [name] -o <file>` in a terminal.");
-    if (!strcmp(name,"import")) return json_string("Run `hermes profile import <archive> [--name <name>]` in a terminal.");
-    if (!strcmp(name,"snapshot")) return json_string("Run `hermes backup --quick` in a terminal (restore: `hermes --cli`, then /snapshot restore).");
-    if (!strcmp(name,"handoff")) return json_string("Hand off from the classic CLI: `hermes --cli --resume <session>`, then /handoff <platform>.");
-    if (!strcmp(name,"hatch")) return json_string("Generate a pet from the classic CLI (`hermes --cli`, then /hatch), or use /pet to pick one.");
-    if (!strcmp(name,"worktree")) return json_string("Start in a fresh worktree with `hermes -w`, or use the classic CLI (`hermes --cli`).");
-    if (!strcmp(name,"palette")) return json_string("Type / to search commands (the composer completes and filters them).");
+    for (size_t i = 0; i < sizeof REFUSAL_HINT_KEYS / sizeof REFUSAL_HINT_KEYS[0]; i++)
+        if (!strcmp(name, REFUSAL_HINT_KEYS[i])) return json_string(REFUSAL_HINT_TEXT[i]);
     return json_null();
 }
 

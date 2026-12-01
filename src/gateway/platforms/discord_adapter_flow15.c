@@ -847,34 +847,56 @@ static json_t *da15_safe_sync_slash_commands(da15_ctx_t *ctx, const json_t *args
             continue;
         }
         json_array_set(used_existing, found, json_bool(true));
-        json_t *a = json_object(); json_set(a, "command", da15_copyv(existing->c.items[found]));
-        json_t *ce = da15_call(ctx, "existing_command_to_payload", a);
-        if (da15_is_raise(ce)) { json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return ce; }
-        a = json_object(); json_set(a, "payload", json_copy(ce));
-        json_t *cp = da15_call(ctx, "canonicalize_payload", a);
-        if (da15_is_raise(cp)) { json_free(ce); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return cp; }
-        a = json_object(); json_set(a, "payload", da15_copyv(pl));
+        /* QUARANTINED (2026-12-01): the C used to call the `existing_command_to_payload` seam here
+         * (`json_set(a, "command", existing->c.items[found])`). Upstream 4bd86568d0 "fix(discord):
+         * diff slash commands against the raw registry" DELETED `_existing_command_to_payload` from
+         * plugins/platforms/discord/adapter.py and its only call site; the raw registry entry is now
+         * canonicalised directly (`self._canonicalize_app_command_payload(current)`), the same call
+         * the port already makes for the desired payload. The seam and its fixture io key were
+         * dropped from the gate (tests/oracle_discord_adapter_flow15.py, tests/gen_..._cases.py)
+         * rather than compared against a name the reference no longer defines.
+         * Reference def (quarantined, removed upstream): plugins/platforms/discord/adapter.py:_existing_command_to_payload */
+        json_t *a = json_object(); json_set(a, "payload", da15_copyv(pl));
         json_t *dp = da15_call(ctx, "canonicalize_payload", a);
-        if (da15_is_raise(dp)) { json_free(ce); json_free(cp); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return dp; }
+        if (da15_is_raise(dp)) { json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return dp; }
+        a = json_object(); json_set(a, "payload", da15_copyv(existing->c.items[found]));
+        json_t *cp = da15_call(ctx, "canonicalize_payload", a);
+        if (da15_is_raise(cp)) { json_free(dp); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return cp; }
+        /* _without_unmanaged_install_fields(canonicalize(current), desired_payload): an install
+         * field the desired payload does not set is cleared on the current one (adapter_command_sync.py:91). */
+        static const char *unmanaged[] = {"contexts", "integration_types"};
+        for (size_t u = 0; u < 2; u++) {
+            const json_t *want_f = (dp && dp->type == JSON_OBJECT) ? json_obj_get(dp, unmanaged[u]) : NULL;
+            if (want_f == NULL || want_f->type == JSON_NULL) {
+                if (cp && cp->type == JSON_OBJECT) json_set(cp, unmanaged[u], json_null());
+            }
+        }
         if (da15_json_eq(cp, dp)) {
-            json_free(ce); json_free(cp); json_free(dp);
+            json_free(cp); json_free(dp);
             unchanged++; continue;
         }
-        a = json_object(); json_set(a, "payload", json_copy(ce));
-        json_t *pa = da15_call(ctx, "patchable_payload", a);
-        if (da15_is_raise(pa)) { json_free(ce); json_free(cp); json_free(dp); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return pa; }
+        /* patched = {**current_payload, **patchable(desired)} — the PATCH route carries
+         * only name/description/options, so anything else that differs needs the full upsert. */
         a = json_object(); json_set(a, "payload", da15_copyv(pl));
         json_t *pb = da15_call(ctx, "patchable_payload", a);
-        if (da15_is_raise(pb)) { json_free(ce); json_free(cp); json_free(dp); json_free(pa); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return pb; }
-        bool patch_eq = da15_json_eq(pa, pb);
-        json_free(ce); json_free(cp); json_free(dp); json_free(pa); json_free(pb);
+        if (da15_is_raise(pb)) { json_free(cp); json_free(dp); json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return pb; }
+        json_t *patched = json_copy(cp);
+        if (pb && pb->type == JSON_OBJECT && patched && patched->type == JSON_OBJECT) {
+            for (size_t k = 0; k < pb->c.count; k++)
+                json_set(patched, pb->c.keys[k], json_copy(pb->c.items[k]));
+        }
+        bool patch_eq = da15_json_eq(patched, dp);
+        json_free(patched); json_free(cp); json_free(dp); json_free(pb);
+        /* `if patched != desired_payload:` → the PATCH route cannot carry the difference, so the
+         * full upsert recreates the command; only an exact patched match takes the edit route. */
+        bool recreate = !patch_eq;
         if (mutcount > 0) {
             json_t *s = da15_call(ctx, "sleep_between_mutations", json_object());
             if (da15_is_raise(s)) { json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return s; }
             json_free(s);
         }
         a = json_object(); json_set(a, "app_id", da15_copyv(appv));
-        if (patch_eq) {
+        if (recreate) {
             json_set(a, "desired", da15_copyv(pl));
             json_t *x = da15_call(ctx, "upsert_global_command", a);
             if (da15_is_raise(x)) { json_free(desired); json_free(existing); json_free(used_existing); json_free(summary); return x; }
@@ -937,6 +959,32 @@ static json_t *da15_run_post_connect_initialization(da15_ctx_t *ctx, const json_
         json_append(ar, json_string("[%s] Skipping Discord slash command sync (policy=off)"));
         json_append(ar, json_string(name));
         return da15_logcall(ctx, "logger_info", ar, false);
+    }
+    /* fresh = await asyncio.wait_for(client.application_info(), timeout=15); a failed refresh is
+     * non-fatal — log once and keep the previous app info (adapter.py:2330-2334). Only
+     * `except Exception` catches it, so a BaseException kind (CancelledError/SystemExit) reaches the
+     * outer handler instead. The following `self._app_info = fresh or self._app_info` /
+     * app_command_scopes / tree-scope assignment emits no seam and the tree projects opaque, so that
+     * remainder has no observable effect on this harness. */
+    {
+        json_t *fa = json_object(); json_set(fa, "timeout", json_number(15));
+        json_t *fresh = da15_call(ctx, "wait_for", fa);
+        bool fresh_ok = !da15_is_raise(fresh);
+        if (!fresh_ok) {
+            if (!da15_is_exception(da15_raise_kind(fresh))) return da15_pc_outer(ctx, fresh, name);
+            json_t *ar = json_array();
+            json_append(ar, json_string("[%s] Could not refresh Discord application info"));
+            json_append(ar, json_string(name));
+            json_t *lr = da15_logcall(ctx, "logger_warning", ar, true);
+            if (da15_is_raise(lr)) return da15_pc_outer(ctx, lr, name);
+            json_free(lr);
+        }
+        /* self._app_info = fresh or self._app_info — assigned on every path that gets this far, so
+         * the attribute exists (as null) even when the refresh failed and nothing was cached. */
+        json_t *stored = (fresh_ok && da15_truthy(fresh))
+                             ? json_copy(fresh) : json_copy(da15_state_get(ctx, "_app_info"));
+        da15_state_set(ctx, "_app_info", stored ? stored : json_null());
+        json_free(fresh);
     }
     if (bulk) {
         json_t *a = json_object(); json_set(a, "timeout", json_number(30));

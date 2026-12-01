@@ -552,6 +552,12 @@ def install_stubs(ns):
     fake_module("hermes_constants", set_hermes_home_override=set_home_override,
                 reset_hermes_home_override=reset_home_override)
     fake_module("tools.async_delegation", restore_undelivered_completions=restore_undelivered)
+    # 4ae91d1a13 moved the delegation runtime to agent/subagents/; restore_completions now imports
+    # restore_undelivered_completions from agent.subagents.background (tools/process_registry.py:1403).
+    # Without the double the REAL module loads and dies on its module-level
+    # `from hermes_constants import get_hermes_home, hermes_home_key` (agent/subagents/background.py:23),
+    # which the hermes_constants double does not carry.
+    fake_module("agent.subagents.background", restore_undelivered_completions=restore_undelivered)
     fake_module("tools.environments.sandbox_scope", hosted_scope=hosted_scope,
                 producer_fields=producer_fields)
 

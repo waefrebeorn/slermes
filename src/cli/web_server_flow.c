@@ -297,6 +297,8 @@ static const char *ws_exc_parent(const char *k) {
     if (!strcmp(k, "BaseException")) return NULL;
     if (!strcmp(k, "SystemExit") || !strcmp(k, "KeyboardInterrupt") ||
         !strcmp(k, "GeneratorExit")) return "BaseException";
+    /* web_server_boundary.py:29 — the auth gate's refusal IS a SystemExit. */
+    if (!strcmp(k, "DashboardAuthRefusal")) return "SystemExit";
     if (!strcmp(k, "Exception")) return "BaseException";
     static const char *const EXC_CHILDREN[] = {
         "StopIteration", "StopAsyncIteration", "ArithmeticError", "AssertionError",
@@ -1202,6 +1204,85 @@ static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *ap
     return ret;
 }
 
+/* ── _sign_in_plugin_load_gaps ── */
+/* PoP: ws_sign_in_plugin_load_gaps @ hermes_cli/web_server.py:_sign_in_plugin_load_gaps */
+/* Why a sign-in provider may be missing for a reason a restart can clear: each failed
+ * load of a plugin that could register one (any non-bundled plugin; bundled ones only
+ * under dashboard_auth/), or plugin loading not finished in this process (None). */
+static json_t *ws_sign_in_plugin_load_gaps(const ws_seams_t *s) {
+    json_t *i1 = ws_call0(s, "import_redact_sensitive_text");
+    if (ws_is_raise(i1)) return i1;
+    json_free(i1);
+    json_t *i2 = ws_call0(s, "import_failed_plugin_loads_nowait");
+    if (ws_is_raise(i2)) return i2;
+    json_free(i2);
+    json_t *i3 = ws_call0(s, "import_manifest_key");
+    if (ws_is_raise(i3)) return i3;
+    json_free(i3);
+    json_t *failed = ws_call0(s, "failed_plugin_loads_nowait");
+    if (ws_is_raise(failed)) return failed;
+    if (ws_is_null(failed)) {
+        json_free(failed);
+        json_t *out = json_array();
+        json_append(out, json_string("plugin loading has not finished in this process"));
+        return out;
+    }
+    if (!ws_is_arr(failed)) {
+        json_free(failed);
+        return ws_raise_spec("AttributeError",
+                             "'types.SimpleNamespace' object has no attribute 'manifest'");
+    }
+    json_t *gaps = json_array();
+    for (size_t i = 0; i < failed->c.count; i++) {
+        const json_t *p = json_get(failed, i);
+        /* p.manifest — a SimpleNamespace row without it is an AttributeError */
+        const json_t *manifest = ws_is_obj(p) ? json_obj_get(p, "manifest") : NULL;
+        if (!ws_is_obj(manifest)) {
+            json_free(gaps); json_free(failed);
+            return ws_raise_spec("AttributeError",
+                                 "'types.SimpleNamespace' object has no attribute 'manifest'");
+        }
+        /* p.manifest.name / p.manifest.source exist on every real PluginManifest */
+        if (!json_has(manifest, "name") || !json_has(manifest, "source")) {
+            json_free(gaps); json_free(failed);
+            return ws_raise_spec("AttributeError",
+                                 "'types.SimpleNamespace' object has no attribute 'name'");
+        }
+        const char *source = ws_jstr(json_obj_get(manifest, "source"));
+        bool keep;
+        if (!source || strcmp(source, "bundled") != 0) {
+            keep = true;   /* any non-bundled plugin may register a provider */
+        } else {
+            /* manifest_key(p.manifest).startswith("dashboard_auth/") */
+            json_t *ma = json_object();
+            json_set(ma, "manifest", json_copy(manifest));
+            json_t *mk = ws_call(s, "manifest_key", ma);
+            json_free(ma);
+            if (ws_is_raise(mk)) { json_free(gaps); json_free(failed); return mk; }
+            const char *key = ws_jstr(mk);
+            keep = key && !strncmp(key, "dashboard_auth/", 15);
+            json_free(mk);
+        }
+        if (!keep) continue;
+        /* f"{name} failed to load: {error or '(no error message)'}" — then redacted */
+        const json_t *err = ws_is_obj(p) ? json_obj_get(p, "error") : NULL;
+        const char *msg = (err && ws_jtruth(err)) ? ws_jstr(err) : NULL;
+        char *text = ws_xsf("%s failed to load: %s", ws_jstr(json_obj_get(manifest, "name")),
+                            msg ? msg : "(no error message)");
+        json_t *ra = json_object();
+        json_set(ra, "text", json_string(text));
+        json_set(ra, "force", json_bool(true));
+        json_set(ra, "redact_url_credentials", json_bool(true));
+        json_t *red = ws_call(s, "redact_sensitive_text", ra);
+        json_free(ra);
+        free(text);
+        if (ws_is_raise(red)) { json_free(gaps); json_free(failed); return red; }
+        json_append(gaps, red ? red : json_null());
+    }
+    json_free(failed);
+    return gaps;
+}
+
 /* ── _configure_auth_gate ── */
 /* PoP: ws_configure_auth_gate @ hermes_cli/web_server.py:_configure_auth_gate */
 static json_t *ws_configure_auth_gate(const ws_seams_t *s, json_t *state, const char *host,
@@ -1283,14 +1364,34 @@ static json_t *ws_configure_auth_gate(const ws_seams_t *s, json_t *state, const 
         if (ws_is_raise(providers)) return providers;
         if (!ws_jtruth(providers)) {
             json_free(providers);
-            /* raise SystemExit(_no_auth_provider_message(host)) */
+            /* gaps = _sign_in_plugin_load_gaps(); message = _no_auth_provider_message(host) */
+            json_t *gaps = ws_sign_in_plugin_load_gaps(s);
+            if (ws_is_raise(gaps)) return gaps;
             json_t *m = ws_no_auth_provider_message(s, state, host);
-            if (ws_is_raise(m)) return m;
+            if (ws_is_raise(m)) { json_free(gaps); return m; }
             const char *ms = ws_jstr(m);
-            json_t *se = ws_raise_spec("SystemExit", ms ? ms : "");
-            /* SystemExit(msg).code == msg — the oracle envelope carries code */
-            json_set(se, "code", json_string(ms ? ms : ""));
+            bool retryable = ws_is_arr(gaps) && gaps->c.count > 0;
+            ws_buf full_msg; ws_binit(&full_msg);
+            ws_bputs(&full_msg, ms ? ms : "");
+            if (retryable) {
+                /* "\n\nA restart may register a provider:\n" + "\n".join(f"  • {gap}") */
+                ws_bputs(&full_msg, "\n\nA restart may register a provider:\n");
+                for (size_t i = 0; i < gaps->c.count; i++) {
+                    const char *gap = ws_jstr(json_get(gaps, i));
+                    ws_bputs(&full_msg, "  \xe2\x80\xa2 ");
+                    ws_bputs(&full_msg, gap ? gap : "");
+                    if (i + 1 < gaps->c.count) ws_bputs(&full_msg, "\n");
+                }
+            }
+            json_free(gaps);
             json_free(m);
+            char *out_msg = ws_btake(&full_msg);
+            /* raise DashboardAuthRefusal(message, retryable=bool(gaps)) — a SystemExit
+             * subclass whose code is the message (web_server_boundary.py:40-41). */
+            json_t *se = ws_raise_spec("DashboardAuthRefusal", out_msg);
+            json_set(se, "code", json_string(out_msg));
+            json_set(se, "retryable", json_bool(retryable));
+            free(out_msg);
             return se;
         }
         json_free(providers);

@@ -56,7 +56,7 @@ json_t *blank_slate_minimal_toolsets(sg_io_t *io, json_t *config);
 json_t *blank_slate_minimize_config(sg_io_t *io, json_t *config);
 json_t *run_portal_one_shot(sg_io_t *io, json_t *config);
 json_t *run_first_time_quick_setup(sg_io_t *io, json_t *config, const char *hermes_home,
-                                   int is_existing, const char *imported_from);
+                                   int is_existing, const char *power);
 json_t *run_blank_slate_setup(sg_io_t *io, json_t *config, const char *hermes_home, int is_existing);
 json_t *blank_slate_walkthrough(sg_io_t *io, json_t *config, const char *hermes_home);
 json_t *setup_tts_provider(sg_io_t *io, json_t *config);
@@ -206,7 +206,7 @@ static json_t *sgr_run_case(const char *func, json_t *in) {
     } else if (strcmp(func, "run_first_time_quick_setup") == 0) {
         ret = run_first_time_quick_setup(&io, config, json_get_str(args, "hermes_home", "/h"),
                                          json_get_bool(args, "is_existing", false),
-                                         json_get_str(args, "imported_from", ""));
+                                         json_get_str(args, "power", "portal"));
     } else if (strcmp(func, "run_blank_slate_setup") == 0) {
         ret = run_blank_slate_setup(&io, config, json_get_str(args, "hermes_home", "/h"),
                                     json_get_bool(args, "is_existing", false));

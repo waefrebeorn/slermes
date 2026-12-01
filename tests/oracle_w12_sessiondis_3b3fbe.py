@@ -70,7 +70,10 @@ class _Mgr:
 _seed("hermes_cli.plugins",
       discover_plugins=lambda: None,
       get_plugin_manager=lambda: _Mgr(),
-      get_plugin_toolsets=lambda: [])
+      get_plugin_toolsets=lambda: [],
+      # gateway/session_discovery.py:49 imports this beside get_plugin_toolsets for the
+      # default_platforms column; without the seam every list_plugins case died ImportError.
+      get_plugin_toolset_default_platforms=lambda: {})
 _seed("tui_gateway.command_discovery",
       command_catalog=lambda scope=None: ["catalog"],
       slash_completions=lambda text="", scope=None: ["completion:" + text])

@@ -705,7 +705,7 @@ json_t *raf_request_clean_exit(json_t *self, const char *reason, const raf_seams
 #define RAF_FLAG_FMT \
     "%s has been failing/reconnecting continuously for %.1f hours (%d attempts) — flagging " \
     "NEEDS_ATTENTION. Retries continue, but this usually means a permanent problem (revoked " \
-    "credentials, missing intents, broken sidecar). Check `hermes status` / `/platform list`."
+    "credentials, missing intents, broken sidecar). Check `hermes status` / `/platforms list`."
 
 /* PoP: raf_flag_reconnect_needs_attention @ gateway/run_adapters.py:_flag_reconnect_needs_attention */
 json_t *raf_flag_reconnect_needs_attention(const json_t *self, const json_t *platform,

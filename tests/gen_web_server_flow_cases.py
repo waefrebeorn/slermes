@@ -67,6 +67,15 @@ def noauth_seams(host_loopback=True, **over):
     return s
 
 
+# _sign_in_plugin_load_gaps (web_server.py:982) fires three imports, then asks how the
+# plugin loading failed. [[]] is a one-element queue holding an empty gap list (a bare []
+# would be an empty queue -> None, i.e. "loading has not finished").
+GAPS_SEAMS = {"import_redact_sensitive_text": None,
+              "import_failed_plugin_loads_nowait": None,
+              "import_manifest_key": None,
+              "failed_plugin_loads_nowait": [[]]}
+
+
 # ── _gateway_owns_cron ──
 G_IMP = {"import_check_gateway_running": None, "import_served_by_running_multiplexer": None}
 add("gateway_owns_cron", {"name": "default", "home": "/h/.hermes"},
@@ -183,6 +192,17 @@ add("host_header_middleware", {"request": req(), "app_state": {"bound_host": ""}
 add("host_header_middleware", {"request": req(), "app_state": {"bound_host": "127.0.0.1"}},
     {"is_accepted_host": rs("RuntimeError", "boom")})
 add("host_header_middleware", {"request": req(), "app_state": {"bound_host": "127.0.0.1", "trusted_public_hosts": None}},
+    {"is_accepted_host": True, "call_next": {"status_code": 200}})
+# The listener also binds a loopback companion socket (the Webapp): a loopback Host is
+# accepted there, and is_accepted_host gets the fourth loopback_companion flag
+# (web_server_boundary.py:84-89).
+add("host_header_middleware", {"request": req(headers={"host": "127.0.0.1"}),
+                               "app_state": {"bound_host": "10.0.0.5", "loopback_companion": True,
+                                             "trusted_public_hosts": []}},
+    {"is_accepted_host": True, "call_next": {"status_code": 200}})
+add("host_header_middleware", {"request": req(headers={"host": "127.0.0.1"}),
+                               "app_state": {"bound_host": "10.0.0.5", "loopback_companion": False,
+                                             "trusted_public_hosts": []}},
     {"is_accepted_host": True, "call_next": {"status_code": 200}})
 
 # ── _plugin_api_runtime_gate ──
@@ -376,7 +396,22 @@ add("configure_auth_gate", {"state": {}, "host": "0.0.0.0"},
     {"dashboard_public_hosts": [[]], "dashboard_public_origins": [[]],
      "desktop_loopback_auth_exempt": False, "should_require_dashboard_auth": True,
      "import_list_providers": None, "list_providers": [[]],
-     **noauth_seams(host_loopback=False)})
+     **noauth_seams(host_loopback=False), **GAPS_SEAMS})
+# A plugin that could register a provider failed to load -> the refusal lists the gap and
+# is retryable; a bundled plugin only counts under dashboard_auth/ (web_server.py:997-1000).
+add("configure_auth_gate", {"state": {}, "host": "0.0.0.0"},
+    {"dashboard_public_hosts": [[]], "dashboard_public_origins": [[]],
+     "desktop_loopback_auth_exempt": False, "should_require_dashboard_auth": True,
+     "import_list_providers": None, "list_providers": [[]],
+     **noauth_seams(host_loopback=False), **GAPS_SEAMS,
+     "failed_plugin_loads_nowait": [[
+         {"manifest": {"name": "acme", "source": "user", "key": "acme"}, "error": "boom"},
+         {"manifest": {"name": "builtin", "source": "bundled", "key": "x/builtin"}},
+         {"manifest": {"name": "dashprov", "source": "bundled",
+                       "key": "dashboard_auth/dashprov"}, "error": None}]],
+     "manifest_key": ["x/builtin", "dashboard_auth/dashprov"],
+     "redact_sensitive_text": ["acme failed to load: boom",
+                               "dashprov failed to load: (no error message)"]})
 add("configure_auth_gate", {"state": {"listener_public_url": "https://own.example"}, "host": "127.0.0.1"},
     {"public_url_hosts": [["own.example"]], "public_url_origins": [["https://own.example"]],
      "should_require_dashboard_auth": False})

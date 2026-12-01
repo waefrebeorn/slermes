@@ -1566,7 +1566,14 @@ static json_t *da2_canonicalize_app_command_payload(da2_ctx_t *ctx, const json_t
     return out;
 }
 
-/* PoP: da2_existing_command_to_payload @ plugins/platforms/discord/adapter.py:_existing_command_to_payload */
+/* QUARANTINED (2026-12-01): the reference def is GONE -- upstream 4bd86568d0 "fix(discord): diff slash commands
+ * against the raw registry" deleted `_existing_command_to_payload` from plugins/platforms/discord/adapter.py
+ * together with its only call site (`current_existing_payload = self._existing_command_to_payload(current)`,
+ * replaced by `self._canonicalize_app_command_payload(current)` + `_without_unmanaged_install_fields`). A grep
+ * of the whole quarry finds no occurrence, and the class moved the remaining canonicalizers to
+ * adapter_command_sync.py without it. Kept, not deleted: the body is the record of what core shipped, and the
+ * 12 fixture cases were removed by tests/gen_discord_adapter_flow2_cases.py rather than compared against nothing.
+ * PoP: da2_existing_command_to_payload @ plugins/platforms/discord/adapter.py:_existing_command_to_payload (removed upstream) */
 static json_t *da2_existing_command_to_payload(da2_ctx_t *ctx, const json_t *args) {
     const json_t *command = json_obj_get(args, "command");
     json_t *r = da2_call(ctx, "to_dict", json_object());

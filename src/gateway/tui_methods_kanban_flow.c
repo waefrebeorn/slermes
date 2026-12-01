@@ -74,8 +74,9 @@
  *   resolve_profile_env      hermes_cli.profiles.resolve_profile_env(profile)
  *   build_policy             gateway.session_policy.build_policy(params,
  *                            config, private_secrets=private) -> policy double
- *   policy.config            policy.config() on the policy double
- *   resolve_gateway_model    gateway.run._resolve_gateway_model(config)
+ *   task_model               hermes_cli.kanban_worker_preflight.task_model(
+ *                            task, config) -> [model, unresolved]  [the live
+ *                            body's card-model resolver; unported, so seamed]
  *   load_gateway_config      gateway.run._load_gateway_config()
  *   restore_policy           gateway.session_policy.restore_policy(data)
  *   authority_persistence    gateway.session_persistence.authority_persistence(
@@ -2188,22 +2189,50 @@ try_end:
         json_t *policy = tmk_call(ctx, "build_policy", bpa);
         json_free(pp);
         if (tmk_is_raise(policy)) { json_free(private); ret = policy; goto cleanup; }
-        /* if policy.model is None: replace(model=_resolve_gateway_model(policy.config())) */
+        /* if policy.model is None: model, unresolved = task_model(task, config)
+           (hermes_cli/kanban_worker_preflight.py:7 — the pre-44af047a88 body
+           resolved through _profile_model(policy.config()) / _resolve_gateway_model,
+           which no longer exists upstream). The resolver lives in another module
+           and is unported here, so it rides the universal seam: Task + config in,
+           (model, unresolved) out. */
         const json_t *model = tmk_attr(policy, "model", "Policy", &err);
         if (err) { json_free(policy); json_free(private); ret = err; goto cleanup; }
         if (!model || model->type == JSON_NULL) {
-            json_t *cfg = tmk_call(ctx, "policy.config", tmk_args0());
-            if (tmk_is_raise(cfg)) {
-                json_free(policy); json_free(private); ret = cfg; goto cleanup;
+            json_t *tma = tmk_args0();
+            tmk_aset(tma, "task", task);
+            tmk_aset(tma, "config", config);
+            json_t *tm = tmk_call(ctx, "task_model", tma);   /* takes tma */
+            if (tmk_is_raise(tm)) { json_free(policy); json_free(private); ret = tm; goto cleanup; }
+            const json_t *resolved = json_get(tm, 0);
+            const json_t *unresolved = json_get(tm, 1);
+            if (unresolved && tmk_truthy(unresolved)) {
+                /* raise AuthorityRefusal('invalid_params', field='model',
+                   detail=missing_model_detail(task.assignee, get_hermes_home())):
+                   str(exc) is the reason alone, so the detail rides the seam
+                   trace rather than the raise spec. */
+                const json_t *assignee = tmk_attr(task, "assignee", TMK_NS, &err);
+                if (err) { json_free(tm); json_free(policy); json_free(private); ret = err; goto cleanup; }
+                json_t *home = tmk_call(ctx, "get_hermes_home", tmk_args0());
+                if (tmk_is_raise(home)) {
+                    json_free(tm); json_free(policy); json_free(private); ret = home; goto cleanup;
+                }
+                json_t *mda = tmk_args0();
+                tmk_aset(mda, "profile", assignee);
+                tmk_asets(mda, "home", tmk_str(home));
+                json_t *detail = tmk_call(ctx, "missing_model_detail", mda);
+                json_free(home);
+                if (tmk_is_raise(detail)) {
+                    json_free(tm); json_free(policy); json_free(private); ret = detail; goto cleanup;
+                }
+                json_free(detail);
+                json_free(tm);
+                json_free(policy);
+                json_free(private);
+                ret = tmk_err_spec("AuthorityRefusal", "invalid_params");
+                goto cleanup;
             }
-            json_t *rma = tmk_args0();
-            tmk_aset(rma, "config", cfg);
-            json_t *gm = tmk_call(ctx, "resolve_gateway_model", rma);
-            json_free(cfg);
-            if (tmk_is_raise(gm)) {
-                json_free(policy); json_free(private); ret = gm; goto cleanup;
-            }
-            json_set(policy, "model", gm);
+            json_set(policy, "model", resolved ? json_copy(resolved) : json_null());
+            json_free(tm);
         }
         /* context = dict(params, workspace=..., ...) */
         json_t *kctx = params ? json_copy(params) : json_object();

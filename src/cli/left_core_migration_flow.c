@@ -79,6 +79,16 @@
  *   failed_recently        _failed_recently(home, plugin)          args{home,plugin} ret bool
  *   note_failure           _note_failure(home, plugin)             args{home,plugin} ret null
  *   say                    say(message)  (injected sink)           args{message} ret null
+ *   install_in_flight      _install_in_flight()  [machine boundary] args{} ret bool
+ *   installed_for_good     _installed_for_good(home, plugin) [machine boundary]
+ *                          args{home,plugin} ret bool
+ *   apply_managed_overlay  managed_scope.apply_managed_overlay({}) [administrator config]
+ *                          args{config} ret dict
+ *   is_key_managed         managed_scope.is_key_managed(key) [administrator pin] args{key} ret bool
+ *
+ * _install_in_flight / _installed_for_good are machine boundaries (the RUNNING Hermes's installer lock,
+ * PM's dependency root, a live walk of plugins/ for tree identity) and are seamed whole, like the other
+ * unported collaborators: each answers ONE recorded decision so both branches are drivable.
  *
  * Representation contract (fixture domain, identical on both sides):
  *  - ASCII text; POSIX lexical paths (home non-empty; backslash->slash,
@@ -650,6 +660,27 @@ static json_t *lcm_provider_feature(const lcm_seams_t *s, const json_t *name) {
     return found ? json_string(found->plugin) : NULL;
 }
 
+/* PoP: lcm_install_sentence @ hermes_cli/left_core_migration.py:hints.py:_install_sentence */
+/* hints.py:20-24 `_install_command(feature.plugin, Path(home or get_hermes_home()))`: with an explicit
+ * *home* the live code never probes the active home, so platform_install_hint passes the home it already
+ * resolved instead of paying a second get_hermes_home event. */
+static json_t *lcm_install_sentence_at(const lcm_seams_t *s, const lcm_feature_t *f,
+                                       const char *home) {
+    json_t *a = json_object();
+    lcm_set_str(a, "plugin", f->plugin);
+    lcm_set_str(a, "home", home);
+    json_t *cmd = lcm_call(s, "install_command", a);
+    if (lcm_is_raise(cmd)) return cmd;
+    char *cs = lcm_py_str(cmd);
+    json_free(cmd);
+    char *out = xsf("%s moved out of core into the '%s' plugin: install it with `%s`",
+                    f->label, f->plugin, cs);
+    free(cs);
+    json_t *r = json_string(out);
+    free(out);
+    return r;
+}
+
 /* PoP: lcm_install_sentence @ hermes_cli/left_core_migration.py:_install_sentence */
 static json_t *lcm_install_sentence(const lcm_seams_t *s, const char *feature_plugin) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
@@ -658,21 +689,21 @@ static json_t *lcm_install_sentence(const lcm_seams_t *s, const char *feature_pl
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
-    json_t *a = json_object();
-    lcm_set_str(a, "plugin", f->plugin);
-    lcm_set_str(a, "home", home);
-    json_t *cmd = lcm_call(s, "install_command", a);
+    json_t *r = lcm_install_sentence_at(s, f, home);
     free(home);
-    if (lcm_is_raise(cmd)) return cmd;
-    char *cs = lcm_py_str(cmd);
-    json_free(cmd);
-    char *out = xsf("%s moved out of core into the '%s' plugin: install it with `%s`",
-                    f->label, f->plugin, cs);
-    free(cs);
-    return json_string(out);
+    return r;
 }
 
+static json_t *lcm_plugin_present(const lcm_seams_t *s, const char *plugin, const char *home);
+static json_t *lcm_plugin_lists(const lcm_seams_t *s, const char *home, const char *plugin,
+                                const char *const *also, size_t n_also);
+static json_t *lcm_host_isolated(const lcm_seams_t *s, const char *home);
+static json_t *lcm_isolation_remedy(const lcm_seams_t *s);
+
 /* PoP: lcm_platform_install_hint @ hermes_cli/left_core_migration.py:platform_install_hint */
+/* hints.py:37-63. Four outcomes, in this order: an install another process is running now (retry, no
+ * command that would race it), not installed (the install sentence), installed but enabled and never
+ * loaded (the logs pointer), installed but off (the enable command). */
 static json_t *lcm_platform_install_hint(const lcm_seams_t *s, const char *platform) {
     const char *pl = platform ? platform : "";
     const lcm_feature_t *found = NULL;
@@ -681,12 +712,79 @@ static json_t *lcm_platform_install_hint(const lcm_seams_t *s, const char *platf
         if (f->platform[0] && strcmp(f->platform, pl) == 0) { found = f; break; }
     }
     if (!found) return json_string("");
-    json_t *sent = lcm_install_sentence(s, found->plugin);
-    if (lcm_is_raise(sent)) return sent;
-    char *ss = lcm_py_str(sent);
-    json_free(sent);
-    char *out = xsf(". %s", ss);
-    free(ss);
+    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    if (lcm_is_raise(hr)) return hr;
+    char *home = lcm_path_posix(jstr(hr));
+    json_free(hr);
+    /* hints.py:57-60, before the installed-but-off branch: a tree a still-running install placed is not
+     * yet enabled, so naming `enable` (or `install`) there would be wrong. */
+    json_t *fl = lcm_call(s, "install_in_flight", lcm_args0());
+    if (lcm_is_raise(fl)) { free(home); return fl; }
+    bool in_flight = jtruth(fl);
+    json_free(fl);
+    if (in_flight) {
+        json_t *ga = json_object();
+        lcm_set_str(ga, "home", home);
+        lcm_set_str(ga, "plugin", found->plugin);
+        json_t *good = lcm_call(s, "installed_for_good", ga);
+        if (lcm_is_raise(good)) { free(home); return good; }
+        bool installed = jtruth(good);
+        json_free(good);
+        if (!installed) {
+            char *out = xsf(". %s moved out of core into the '%s' plugin; another Hermes process "
+                            "is installing plugins right now: retry in a minute, once it finishes",
+                            found->label, found->plugin);
+            free(home);
+            json_t *r = json_string(out);
+            free(out);
+            return r;
+        }
+    }
+    json_t *pres = lcm_plugin_present(s, found->plugin, home);
+    if (lcm_is_raise(pres)) { free(home); return pres; }
+    bool present = jtruth(pres);
+    json_free(pres);
+    if (!present) {
+        json_t *sent = lcm_install_sentence_at(s, found, home);
+        free(home);
+        if (lcm_is_raise(sent)) return sent;
+        char *ss = lcm_py_str(sent);
+        json_free(sent);
+        char *out = xsf(". %s", ss);
+        free(ss);
+        json_t *r = json_string(out);
+        free(out);
+        return r;
+    }
+    json_t *ia = json_object();
+    lcm_set_str(ia, "plugin", found->plugin);
+    lcm_set_str(ia, "home", home);
+    json_t *inst = lcm_call(s, "install_command", ia);
+    if (lcm_is_raise(inst)) { free(home); return inst; }
+    char *is = lcm_py_str(inst);
+    json_free(inst);
+    json_t *lists = lcm_plugin_lists(s, home, found->plugin, NULL, 0);
+    free(home);
+    if (lcm_is_raise(lists)) { free(is); return lists; }
+    bool enabled = jtruth(json_get(lists, 0));
+    bool disabled = jtruth(json_get(lists, 1));
+    json_free(lists);
+    char *out;
+    if (enabled && !disabled) {
+        /* hints.py:61-63: the command's own ` plugins install <plugin>` becomes the log pointer. */
+        char *pat = xsf(" plugins install %s", found->plugin);
+        char *logs = lcm_replace(is, pat, " logs");
+        free(pat);
+        out = xsf(". %s moved out of core into the '%s' plugin, which is enabled but did not "
+                  "load: see `%s` for the cause", found->label, found->plugin, logs);
+        free(logs);
+    } else {
+        char *en = lcm_replace(is, " install ", " enable ");
+        out = xsf(". %s moved out of core into the '%s' plugin, which is installed but off: "
+                  "run `%s`", found->label, found->plugin, en);
+        free(en);
+    }
+    free(is);
     json_t *r = json_string(out);
     free(out);
     return r;
@@ -967,7 +1065,6 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     if (lcm_is_raise(pres)) { free(home); free(is); return pres; }
     bool present = jtruth(pres);
     json_free(pres);
-    free(home);
     char *get;
     if (!present) {
         get = xsf(" Install it with: `%s`.", is);
@@ -981,6 +1078,7 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     free(is);
     char *out;
     if (strcmp(pg, "hermes auth") == 0) {
+        free(home);
         lcm_buf_t ob; lcm_binit(&ob);
         lcm_bput(&ob, "hermes auth");
         if (ac[0]) { lcm_bputc(&ob, ' '); lcm_bput(&ob, ac); }
@@ -993,6 +1091,33 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     } else {
         char *label = lcm_str_in(vl, feature->old_cli, feature->n_old_cli)
                           ? xsf("`hermes %s`", vl) : strdup(feature->label);
+        /* hints.py:205-208: the plugin is present AND the profile loads plugins in the host, where a
+         * plugin registers no CLI commands: enabling it changes nothing, say that instead. */
+        json_t *p2 = lcm_plugin_present(s, feature->plugin, home);
+        if (lcm_is_raise(p2)) { free(home); free(get); free(label); return p2; }
+        bool present2 = jtruth(p2);
+        json_free(p2);
+        if (present2) {
+            json_t *hi = lcm_host_isolated(s, home);
+            if (lcm_is_raise(hi)) { free(home); free(get); free(label); return hi; }
+            bool isolated = jtruth(hi);
+            json_free(hi);
+            if (isolated) {
+                json_t *rem = lcm_isolation_remedy(s);
+                if (lcm_is_raise(rem)) { free(home); free(get); free(label); return rem; }
+                char *rs = lcm_py_str(rem);
+                json_free(rem);
+                out = xsf("%s moved out of core into the '%s' plugin, whose commands are not "
+                          "available with plugins.isolation: host; %s.",
+                          label, feature->plugin, rs);
+                free(rs);
+                free(home); free(get); free(label);
+                json_t *r = json_string(out);
+                free(out);
+                return r;
+            }
+        }
+        free(home);
         out = xsf("%s moved out of core into the '%s' plugin, which is not loaded.%s",
                   label, feature->plugin, get);
         free(label);
@@ -1076,6 +1201,56 @@ static json_t *lcm_plugin_present(const lcm_seams_t *s, const char *plugin, cons
     return lcm_call(s, "path_is_dir", a);
 }
 
+/* PoP: lcm_host_isolated @ hermes_cli/left_core_migration/homes.py:_host_isolated */
+/* homes.py:16-26: the layered config, else (malformed/unreadable) the administrator's overlay applied to
+ * {}, then `isolation_mode(config) == "host"`. The mode itself is the ported pure helper
+ * (src/hermes_cli/plugin_isolation.c); HOST_PROCESS_ENV is a process-env read the fixture domain leaves
+ * unset, as the bake and oracle processes have it. */
+extern const char *w15_pluginisol_0cd954_isolation_mode(const char *cfg_isolation,
+                                                       const char *host_env);
+static json_t *lcm_host_isolated(const lcm_seams_t *s, const char *home) {
+    char *hp = lcm_path_posix(home);
+    json_t *a = json_object();
+    lcm_set_str(a, "home", hp);
+    free(hp);
+    json_t *cfg = lcm_call(s, "read_yaml_layers", a);
+    json_t *own = cfg;                               /* the one node this call owns */
+    const json_t *conf = cfg;
+    if (lcm_is_raise(cfg)) {
+        if (lcm_is_base_exc(lcm_raise_class(cfg))) return cfg;
+        json_free(cfg);
+        json_t *oa = json_object();
+        json_set(oa, "config", json_object());      /* apply_managed_overlay({}) */
+        own = lcm_call(s, "apply_managed_overlay", oa);
+        if (lcm_is_raise(own)) return own;
+        conf = own;
+    }
+    const char *raw = NULL;
+    json_t *plugins = is_obj(conf) ? json_obj_get(conf, "plugins") : NULL;
+    if (is_obj(plugins)) {
+        json_t *iso = json_obj_get(plugins, "isolation");
+        raw = is_str(iso) ? iso->str_val : NULL;    /* _plugins_config: a non-mapping section is {} */
+    }
+    bool host = !strcmp(w15_pluginisol_0cd954_isolation_mode(raw, NULL), "host");
+    json_free(own);
+    return json_bool(host);
+}
+
+/* PoP: lcm_isolation_remedy @ hermes_cli/left_core_migration/homes.py:_isolation_remedy */
+/* homes.py:29-34: the administrator's pin wins over the user's own setting. */
+static json_t *lcm_isolation_remedy(const lcm_seams_t *s) {
+    json_t *a = json_object();
+    lcm_set_str(a, "key", "plugins.isolation");
+    json_t *m = lcm_call(s, "is_key_managed", a);
+    if (lcm_is_raise(m)) return m;
+    bool managed = jtruth(m);
+    json_free(m);
+    return json_string(managed
+        ? "your administrator pins plugins.isolation: host (managed config), so ask them to "
+          "allow in_process"
+        : "set plugins.isolation: in_process to keep it");
+}
+
 /* PoP: lcm_agent_imports_in_use @ hermes_cli/left_core_migration.py:agent_imports_in_use */
 static json_t *lcm_agent_imports_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     (void)process_env;
@@ -1137,14 +1312,20 @@ static json_t *lcm_plugins_listed(const lcm_seams_t *s, const char *home,
 }
 
 /* PoP: lcm_plugin_lists @ hermes_cli/left_core_migration.py:_plugin_lists */
+/* homes.py:140-145: `_plugins_listed(home, plugin_identity(plugin) | set(also))`. plugin_identity
+ * (plugin_identity.py:53) is {key} plus the core-era keys of a row that left core; a name no row carries
+ * is simply its own identity -- the read still happens and the lists do not name it. Only a row WITH a
+ * plugin_key contributes keys (hints.py:168 `if f.plugin_key and ...`). */
 static json_t *lcm_plugin_lists(const lcm_seams_t *s, const char *home, const char *plugin,
                                 const char *const *also, size_t n_also) {
-    const lcm_feature_t *f = lcm_feature(plugin);
-    if (!f) return lcm_stop_iteration();
+    const char *nm = plugin ? plugin : "";
+    const lcm_feature_t *f = lcm_feature(nm);
     lcm_sv_t sv; lcm_sv_init(&sv);
-    lcm_sv_push(&sv, f->plugin_key);
-    for (size_t i = 0; i < f->n_plugin_names; i++) lcm_sv_push(&sv, f->plugin_names[i]);
-    lcm_sv_push(&sv, f->plugin);
+    if (nm[0]) lcm_sv_push(&sv, nm);
+    if (f && f->plugin_key[0]) {
+        lcm_sv_push(&sv, f->plugin_key);
+        for (size_t i = 0; i < f->n_plugin_names; i++) lcm_sv_push(&sv, f->plugin_names[i]);
+    }
     for (size_t i = 0; i < n_also; i++) lcm_sv_push(&sv, also[i]);
     json_t *r = lcm_plugins_listed(s, home, (const char *const *)sv.v, sv.n);
     lcm_sv_free(&sv);
@@ -1523,23 +1704,11 @@ static json_t *lcm_platform_configured_on(const lcm_seams_t *s, const char *home
 }
 
 /* PoP: lcm_yuanbao_notice @ hermes_cli/left_core_migration.py:_yuanbao_notice */
+/* platform_use.py:228-232: the official row's notice is the constant, full stop -- the plugins.disabled
+ * wording moved out of this leaf (a bare `yuanbao` entry is named by the kept-off notice the installer
+ * emits, migrate.py `_install_locked`), so this leaf reads no config and probes no tree. */
 static json_t *lcm_yuanbao_notice(const lcm_seams_t *s, const char *home, bool process_env) {
-    (void)process_env;
-    json_t *pres = lcm_plugin_present(s, "yuanbao", home);
-    if (lcm_is_raise(pres)) return pres;
-    bool present = jtruth(pres);
-    json_free(pres);
-    if (present) {
-        const char *names[] = {"yuanbao"};
-        json_t *lists = lcm_plugins_listed(s, home, names, 1);
-        if (lcm_is_raise(lists)) return lists;
-        bool disabled = jtruth(json_get(lists, 1));
-        json_free(lists);
-        if (disabled)
-            return json_string(LCM_YUANBAO_NOTICE
-                " plugins.disabled lists 'yuanbao', which now turns Yuanbao off; "
-                "remove it to keep using Yuanbao.");
-    }
+    (void)s; (void)home; (void)process_env;
     return json_string(LCM_YUANBAO_NOTICE);
 }
 

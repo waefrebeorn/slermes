@@ -115,6 +115,9 @@ class Raise:
         self.exc = make_exc(spec)
 
 
+_MISSING_SENTINEL = object()
+
+
 # ── script access (mirrors the harness stub semantics, fail-closed) ──────────
 def next_script(name):
     io = CUR["io"]
@@ -151,6 +154,23 @@ def recorder(name, argfn):
     def f(*a, **kw):
         return seam(name, argfn(a, kw))
     return f
+
+
+def _os_getenv(name, default=_MISSING_SENTINEL):
+    """os.getenv(name[, default]) against the scripted env.
+
+    A scripted null means the variable is UNSET, and CPython's os.getenv then answers the default
+    (``os.getenv(v, "")`` -> ``""``): without this, `_start_check_access_policy`'s
+    ``os.getenv(v, "").lower()`` hit ``None.lower()`` and every access-policy case died on the
+    reference side (gateway/run_startup.py:1051-1052).
+    """
+    args = {"name": name}
+    if default is not _MISSING_SENTINEL:
+        args["default"] = default
+    val = seam("os.getenv", args)
+    if val is None and default is not _MISSING_SENTINEL:
+        return default
+    return val
 
 
 def arecorder(name, argfn):
@@ -478,9 +498,7 @@ def extract():
                               makedirs=recorder("os.makedirs",
                                   lambda a, k: {"path": proj(a[0]),
                                                 "exist_ok": k.get("exist_ok")}),
-                              getenv=recorder("os.getenv",
-                                  lambda a, k: {"name": a[0],
-                                                **({"default": a[1]} if len(a) > 1 else {})})),
+                              getenv=_os_getenv),
         "signal": SignalDouble(), "time": __import__("time"),
         "open": recorder("open", lambda a, k: {"path": proj(a[0]), "mode": a[1],
                                                "encoding": k.get("encoding")}),
@@ -488,6 +506,8 @@ def extract():
         "Optional": object, "Any": object, "Dict": object, "Tuple": object,
         "DEFAULT_GATEWAY_CRON_DRAIN_TIMEOUT": 30.0,
         "GATEWAY_FATAL_CONFIG_EXIT_CODE": 78,
+        "is_foreign_startup_conflict": recorder("restart.is_foreign_startup_conflict",
+            lambda a, k: {"adapter": proj(a[0])}),
         "is_global_startup_conflict": recorder("restart.is_global_startup_conflict",
             lambda a, k: {"code": proj(a[0])}),
         "_log_suppressed": _log_suppressed_factory,

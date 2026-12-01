@@ -25,16 +25,33 @@ def _mod(name, **attrs):
     return m
 
 
+# MOVED: tools/transcription_common.py was split into the `speech/transcription/` package and
+# every def measured here now lives in speech/transcription/settings.py (the constants + result
+# envelopes + tiny config readers: _error_result:71, normalize_xai_stt_model:85, _ok_result:94,
+# _process_error_detail:108, _config_number:124). The old module-scope seam
+# `tools.tts_command_provider._get_provider_section` is `speech.command_provider` now
+# (settings.py:11 imports it as _get_stt_section), so both spellings are stubbed.
 tools = _mod("tools")
 tools.__path__ = []
 _mod("tools.tts_command_provider",
+     _get_provider_section=lambda config, name:
+         config.get(name) if isinstance(config, dict) and isinstance(config.get(name), dict) else {})
+speech = _mod("speech")
+speech.__path__ = []
+_mod("speech.command_provider",
      _get_provider_section=lambda config, name:
          config.get(name) if isinstance(config, dict) and isinstance(config.get(name), dict) else {})
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
 from quarry_paths import quarry_src as _quarry_src
-SRC = _quarry_src("/tools/transcription_common.py")
+# The quarry's moves table resolves /tools/transcription_common.py to
+# speech/transcription/__init__.py, which is a docstring-only package __init__. The leaves this
+# oracle measures moved one level further, into speech/transcription/settings.py.
+_SETTINGS = _qos.path.join(_qos.path.dirname(_qos.path.dirname(_qos.path.abspath(__file__))),
+                           "hermes-agent", "speech", "transcription", "settings.py")
+SRC = _SETTINGS.replace("\\", "/") if _qos.path.isfile(_SETTINGS) \
+    else _quarry_src("/tools/transcription_common.py")
 spec = importlib.util.spec_from_file_location("w14_transcripti_1ec31e_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w14_transcripti_1ec31e_live"] = live

@@ -1343,63 +1343,22 @@ static json_t *sct2_resolve_response(sct2_ctx_t *c, const json_t *args) {
 }
 
 /* ── 16. close ───────────────────────────────────────────────────────────── */
-/* PoP: sct2_close @ gateway/session_controls.py:close */
-static json_t *sct2_close(sct2_ctx_t *c, const json_t *args) {
-    (void)args;
-    const char *aid = sct2_aid(c);
-    const json_t *actor = json_obj_get(c->state, "actor");
-    /* for sibling in self._siblings.values(): await sibling.close() */
-    const json_t *siblings = json_obj_get(c->state, "siblings");
-    if (sct2_is_obj(siblings)) {
-        for (size_t i = 0; i < siblings->c.count; i++) {
-            const json_t *sib = siblings->c.items[i];
-            json_t *a = json_object();
-            json_set_hdr(a, "authority", json_get_str(sib, "authority", ""));
-            json_t *r = sct2_call(c, "sibling.close", a);
-            if (sct2_is_raise(r)) return r;   /* siblings NOT cleared on raise */
-            json_free(r);
-        }
-    }
-    json_set(c->state, "siblings", json_object());   /* self._siblings.clear() */
-    json_t *fr = sct2_call(c, "forget", json_object());
-    if (sct2_is_raise(fr)) return fr;
-    json_free(fr);
-    /* with owner_scope(self.authority): — silent no-op CM */
-    const json_t *subs = json_obj_get(c->state, "subscriptions");
-    if (sct2_is_obj(subs)) {
-        for (size_t i = 0; i < subs->c.count; i++) {
-            const char *sid = subs->c.keys[i];
-            const json_t *sub = subs->c.items[i];
-            const json_t *live = json_obj_get(sct2_sub(c, "sessions"), sid);
-            if (sct2_is_null(live)) continue;
-            json_t *err = NULL;
-            const json_t *subscribers = sct2_attr(live, "subscribers", &err);
-            if (err) return err;
-            if (!sct2_set_has(subscribers, sct2_str(sub))) continue;
-            json_t *da = json_object();
-            json_set(da, "actor", sct2_actor_arg(actor));
-            json_set(da, "subscription_id", json_copy(sub));
-            json_set(da, "orphaned", json_bool(true));
-            json_t *dr = sct2_call(c, "authority.detach", da);
-            if (sct2_is_raise(dr)) return dr;
-            json_free(dr);
-        }
-    }
-    /* for session_id in self.handed_back: arm_detached_orphan_close.
-     * SORTED iteration; fixtures keep <=1 id (live set hash order). */
-    const json_t *hb = json_obj_get(c->state, "handed_back");
-    if (sct2_is_arr(hb)) {
-        for (size_t i = 0; i < json_len(hb); i++) {
-            const char *sid = sct2_str(json_get(hb, i));
-            if (!sid) continue;
-            json_t *aa = json_object();
-            json_set_hdr(aa, "authority", aid);
-            json_set_hdr(aa, "session_id", sid);
-            json_t *ar = sct2_call(c, "arm_detached_orphan_close", aa);
-            if (sct2_is_raise(ar)) return ar;
-            json_free(ar);
-        }
-    }
+/* PoP: sct2_close @ gateway/session_controls.py:close
+
+   Live body (gateway/session_controls.py:1041-1087), in this exact order:
+
+       forget(self)                          # before ANY await
+       if not (siblings or subscriptions or handed_back): _release(); return
+       teardown = asyncio.ensure_future(self._teardown()); await asyncio.shield(teardown)
+
+   and _teardown swallows each sibling.close() Exception (logs it), clears siblings, detaches
+   only subscriptions the live session still lists in .subscribers, arms handed_back, then runs
+   _release() in a `finally` -- so a detach raise still unbinds/clears/evicts before it propagates.
+   The port used to run sibling.close first, forget after, and return on a detach raise without
+   releasing; every one of those orderings is measured by the close cases. */
+
+/* _release(): unbind the transport, drop this connection's subscriptions and its events entry. */
+static json_t *sct2_release(sct2_ctx_t *c, const char *aid, const json_t *actor) {
     json_t *ua = json_object();
     json_set_hdr(ua, "authority", aid);
     json_set(ua, "actor", sct2_actor_arg(actor));
@@ -1411,6 +1370,105 @@ static json_t *sct2_close(sct2_ctx_t *c, const json_t *args) {
     if (sct2_is_obj(events))
         json_obj_del(events, json_get_str(actor, "transport_id", ""));
     return json_null();
+}
+
+/* _teardown(): the body of `asyncio.ensure_future(self._teardown())`. */
+static json_t *sct2_teardown(sct2_ctx_t *c, const char *aid, const json_t *actor) {
+    json_t *pending = NULL;   /* a detach/arm raise, re-raised AFTER the finally: _release() */
+    /* for sibling in list(self._siblings.values()):
+     *     try: await sibling.close()
+     *     except Exception: logger.warning('sibling connection teardown failed', exc_info=True) */
+    const json_t *siblings = json_obj_get(c->state, "siblings");
+    if (sct2_is_obj(siblings)) {
+        for (size_t i = 0; i < siblings->c.count; i++) {
+            const json_t *sib = siblings->c.items[i];
+            json_t *a = json_object();
+            json_set_hdr(a, "authority", json_get_str(sib, "authority", ""));
+            json_t *r = sct2_call(c, "sibling.close", a);
+            if (sct2_is_raise(r)) {
+                static const char *const EXC[] = {"Exception"};
+                const char *kind = json_get_str(r, "__raise__", "");
+                if (!sct2_caught_by(kind, EXC, 1)) return r;   /* BaseException propagates */
+                json_free(r);                                   /* logged, then swallowed */
+            } else {
+                json_free(r);
+            }
+        }
+    }
+    json_set(c->state, "siblings", json_object());   /* self._siblings.clear() */
+    /* if self.subscriptions or self.handed_back:  (owner_scope is a no-op CM) */
+    const json_t *subs = json_obj_get(c->state, "subscriptions");
+    const json_t *hb = json_obj_get(c->state, "handed_back");
+    bool any_sub = sct2_is_obj(subs) && subs->c.count > 0;
+    bool any_hb = sct2_is_arr(hb) && json_len(hb) > 0;
+    if (any_sub || any_hb) {
+        if (any_sub) {
+            for (size_t i = 0; i < subs->c.count; i++) {
+                const char *sid = subs->c.keys[i];
+                const json_t *sub = subs->c.items[i];
+                const json_t *live = json_obj_get(sct2_sub(c, "sessions"), sid);
+                if (sct2_is_null(live)) continue;
+                json_t *err = NULL;
+                const json_t *subscribers = sct2_attr(live, "subscribers", &err);
+                if (err) { pending = err; break; }
+                if (!sct2_set_has(subscribers, sct2_str(sub))) continue;
+                json_t *da = json_object();
+                json_set(da, "actor", sct2_actor_arg(actor));
+                json_set(da, "subscription_id", json_copy(sub));
+                json_set(da, "orphaned", json_bool(true));
+                json_t *dr = sct2_call(c, "authority.detach", da);
+                if (sct2_is_raise(dr)) { pending = dr; break; }
+                json_free(dr);
+            }
+        }
+        /* for session_id in self.handed_back: await arm_detached_orphan_close(...)
+         * SORTED iteration; fixtures keep <=1 id (live set hash order). */
+        if (!pending && any_hb) {
+            for (size_t i = 0; i < json_len(hb); i++) {
+                const char *sid = sct2_str(json_get(hb, i));
+                if (!sid) continue;
+                json_t *aa = json_object();
+                json_set_hdr(aa, "authority", aid);
+                json_set_hdr(aa, "session_id", sid);
+                json_t *ar = sct2_call(c, "arm_detached_orphan_close", aa);
+                if (sct2_is_raise(ar)) { pending = ar; break; }
+                json_free(ar);
+            }
+        }
+    }
+    /* finally: self._release() -- a raise here REPLACES the pending one (raised inside finally). */
+    json_t *rel = sct2_release(c, aid, actor);
+    if (sct2_is_raise(rel)) {
+        if (pending) json_free(pending);
+        return rel;
+    }
+    json_free(rel);
+    return pending ? pending : json_null();
+}
+
+static json_t *sct2_close(sct2_ctx_t *c, const json_t *args) {
+    (void)args;
+    const char *aid = sct2_aid(c);
+    const json_t *actor = json_obj_get(c->state, "actor");
+    /* from gateway.session_llm_oneshot import forget; forget(self) */
+    json_t *fr = sct2_call(c, "forget", json_object());
+    if (sct2_is_raise(fr)) return fr;
+    json_free(fr);
+    /* if not (self._siblings or self.subscriptions or self.handed_back): _release(); return */
+    const json_t *siblings = json_obj_get(c->state, "siblings");
+    const json_t *subs = json_obj_get(c->state, "subscriptions");
+    const json_t *hb = json_obj_get(c->state, "handed_back");
+    bool has_sib = sct2_is_obj(siblings) && siblings->c.count > 0;
+    bool has_sub = sct2_is_obj(subs) && subs->c.count > 0;
+    bool has_hb = sct2_is_arr(hb) && json_len(hb) > 0;
+    if (!has_sib && !has_sub && !has_hb) {
+        json_t *rel = sct2_release(c, aid, actor);
+        if (sct2_is_raise(rel)) return rel;
+        json_free(rel);
+        return json_null();
+    }
+    /* teardown = asyncio.ensure_future(self._teardown()); await asyncio.shield(teardown) */
+    return sct2_teardown(c, aid, actor);
 }
 
 /* ── 17. _spawn_notice ───────────────────────────────────────────────────── */

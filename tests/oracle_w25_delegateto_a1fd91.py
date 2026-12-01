@@ -23,7 +23,7 @@ GATE = "w25_delegateto_a1fd91"
 if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
-from tools import delegate_tool_prefix_gate as live  # noqa: E402
+from agent.subagents import prefix_gate as live  # noqa: E402
 
 WANTED = {"route_key", "caches_prompts", "first_response_started",
           "for_children", "follows", "constants"}

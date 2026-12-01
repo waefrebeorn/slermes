@@ -75,6 +75,7 @@ SRC_TEXT = open(SRC, encoding="utf-8").read()
 ANN_FLAG = __future__.annotations.compiler_flag
 
 # Leaf imported constants (real quarry values) needed to seed the module Assigns.
+from quarry_paths import quarry_stub
 from hermes_constants import PROFILE_ID_RE
 from agent.file_safety import HOME_CREDENTIAL_DIRS
 from hermes_cli.home_data_layout import CREDENTIAL_STORE_DIRS, HOME_ENV_FILES, SECRET_CACHE_STORES
@@ -120,6 +121,22 @@ PY = {
     "strip_multiplex_flag": "_strip_multiplex_flag",
 }
 TOP_TARGETS = list(PY.values())
+
+# Names that MOVED upstream. `_seed_file_if_missing` is DEFINED in
+# hermes_cli/profiles_initialization.py:75 now (profiles.py only calls it, through
+# finish_profile_layout), so AST-reading profiles.py alone reports it as a missing def and the
+# whole gate fail-closes with FATAL missing defs. The home module still wins for every name it
+# really defines; this map is consulted only for names it does not.
+MOVED_SRC = {
+    "_seed_file_if_missing": str(QUARRY / "hermes_cli" / "profiles_initialization.py"),
+}
+# Collaborators the extracted bodies CALL but profiles.py only IMPORTS
+# (profiles.py:24 `from hermes_cli.profiles_remove import ... delete_incomplete_message`).
+# Unbound, every error-builder case raised NameError instead of the live refusal, and the
+# `or <plain message>` branch of _missing/_profile_exists_error could never be reached.
+IMPORTED_DEFS = {
+    "delete_incomplete_message": str(QUARRY / "hermes_cli" / "profiles_remove.py"),
+}
 
 CUR = {"scripts": {}, "idx": {}, "trace": []}
 
@@ -433,9 +450,16 @@ def install_module_stubs():
               launch_model_seed=mk("launch_model_seed", lambda a, k: {"config": copy.deepcopy(a[0])}))
     hcli.profile_model_seed = pms
 
-    mod("hermes_constants",
+    # `hermes_constants` keeps every REAL attribute (quarry_stub copies them first) with only the
+    # two lookups this area seams overridden. A bare 2-attribute stub shadowed the module, so
+    # profiles_remove.delete_incomplete_message's in-function
+    # `from hermes_constants import named_profile_delete_incomplete` died with ImportError and every
+    # error-builder case came out as a raise instead of the live message.
+    mod("hermes_constants", **{k: v for k, v in vars(quarry_stub(
+        "hermes_constants",
         get_hermes_home_override=mk("get_hermes_home_override", lambda a, k: {}),
-        get_hermes_home=path_rec("get_hermes_home", lambda a, k: {}))
+        get_hermes_home=path_rec("get_hermes_home", lambda a, k: {})),
+    ).items() if k not in ("__name__", "__spec__", "__loader__", "__package__")})
     mod("hermes_yaml", safe_load=mk("safe_load", lambda a, k: {"text": a[0]}))
 
 
@@ -484,6 +508,19 @@ def extract():
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name in TOP_TARGETS:
             exec_node(node)
+    # Defs that MOVED to another quarry module, and the imported collaborators the bodies call:
+    # exec from the defining module. Only names the home module does not itself define.
+    for _name, _path in list(MOVED_SRC.items()) + list(IMPORTED_DEFS.items()):
+        if _name in ns:
+            continue
+        if _name in MOVED_SRC and _name not in TOP_TARGETS:
+            continue
+        _mtree = ast.parse(open(_path, encoding="utf-8").read())
+        for _node in _mtree.body:
+            if isinstance(_node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _node.name == _name:
+                exec(compile(ast.Module(body=[_node], type_ignores=[]), _path, "exec",
+                             flags=ANN_FLAG), ns)
+                break
     ns["logger"] = RecLogger()   # logger = logging.getLogger(...) is an Assign
 
     missing = [n for n in TOP_TARGETS if n not in ns]

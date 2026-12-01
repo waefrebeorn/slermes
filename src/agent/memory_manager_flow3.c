@@ -378,6 +378,41 @@ static json_t *mm3_redact_for_provider(mm3_seams_t *sp, const json_t *values, bo
     return scrubbed;  /* tuple -> JSON array */
 }
 
+/* PoP: mm3_without_provider_invisible_display_data @ agent/memory_manager.py:_without_provider_invisible_display_data */
+/* Takes ownership of `rows`; returns the list with each transcript row's display-only
+ * metadata keys (display_text, plugin_card) removed, or `rows` unchanged when it is not
+ * a list.  `{**row, "display_metadata": ...}` keeps display_metadata's slot, so the
+ * rebuilt row preserves key order. */
+static json_t *mm3_without_provider_invisible_display_data(json_t *rows) {
+    if (!mm3_is_arr(rows)) return rows;
+    json_t *out = json_array();
+    for (size_t i = 0; i < rows->c.count; i++) {
+        const json_t *row = rows->c.items[i];
+        const json_t *dm = mm3_is_obj(row) ? json_obj_get(row, "display_metadata") : NULL;
+        if (!mm3_is_obj(row) || !mm3_is_obj(dm)) {
+            json_append(out, row ? json_copy(row) : json_null());
+            continue;
+        }
+        json_t *nr = json_object();
+        for (size_t k = 0; k < row->c.count; k++) {
+            if (!strcmp(row->c.keys[k], "display_metadata")) {
+                json_t *nd = json_object();
+                for (size_t j = 0; j < dm->c.count; j++) {
+                    const char *dk = dm->c.keys[j];
+                    if (!strcmp(dk, "display_text") || !strcmp(dk, "plugin_card")) continue;
+                    json_set(nd, dk, json_copy(dm->c.items[j]));
+                }
+                json_set(nr, "display_metadata", nd);
+            } else {
+                json_set(nr, row->c.keys[k], json_copy(row->c.items[k]));
+            }
+        }
+        json_append(out, nr);
+    }
+    json_free(rows);
+    return out;
+}
+
 /* PoP: mm3_redact_messages @ agent/memory_manager.py:_redact_messages_for_egress */
 static json_t *mm3_redact_messages(mm3_seams_t *sp, const json_t *messages) {
     if (!messages || messages->type == JSON_NULL) return NULL;
@@ -385,8 +420,10 @@ static json_t *mm3_redact_messages(mm3_seams_t *sp, const json_t *messages) {
     mm3_set_node(a, "messages", messages);
     json_t *r = mm3_call(sp, "without_withheld_prompts", a);
     if (mm3_is_raise(r)) return r;
+    /* rows = _without_provider_invisible_display_data(messages) */
+    json_t *rows = mm3_without_provider_invisible_display_data(r);
     json_t *one = json_array();
-    json_append(one, r ? r : json_null());
+    json_append(one, rows ? rows : json_null());
     json_t *out = mm3_redact_for_provider(sp, one, true);
     json_free(one);
     return out;

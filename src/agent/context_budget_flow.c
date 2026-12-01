@@ -44,6 +44,17 @@
  *     A plain bool/null result is also accepted (no mutation).
  *   pruned_archive_refs -> array of ref strings (live set; the trace carries
  *     the script order, the consumer sorts+uniques before archive_list_for_summary)
+ *   _assemble_head -> array of rows (live: (messages, start))
+ *   _assemble_tail -> array of rows (live: (messages, compress_end, tail_start,
+ *     summary_indices))
+ *   _strip_context_summary_handoff_message -> a row, or null to drop the row
+ *     (live: (msg), the row-level handoff unwrap/drop policy in
+ *     session_rules/turns.py:641). These three are ContextCompressor methods the
+ *     window mixin reaches by MRO, so the oracle scripts them on the same self
+ *     double; kept = head + {"content": summary} + tail, summary IN THE MIDDLE.
+ *     Domain: summary_indices is an array of integral indices; the
+ *     _DB_PERSISTED_MARKER const is a str key; _row_id is an int (bools fold into
+ *     int as in Python; a JSON 1.0 is not distinguishable from 1 on the wire).
  *   take / _assemble_compressed / _drop_blank_echoes / _demote_stale_tail_tools
  *     -> plain records/arrays (no __attr__ wrappers in seam RESULTS)
  *   drop_stale_api_content -> null; the stub pops api_content from the passed
@@ -1120,6 +1131,99 @@ static json_t *cbg_commit_window(cbg_io_t *io, const json_t *in, json_t *st)
     return out;
 }
 
+/* ── _assemble_with_archive_list row filter (agent/context_compressor_window.py:157-162) ── */
+
+/* isinstance(x, int): bools count (Python folds bool into int), integral numbers count,
+ * everything else does not. The JSON wire cannot spell 1 apart from 1.0, so only integral
+ * values are in domain here. */
+static int cbg_is_int_like(const json_t *v)
+{
+    if (cbg_is_bool(v)) return 1;
+    if (cbg_is_num(v)) {
+        double d = v->num_val;
+        return d == (double)(long long)d && fabs(d) < 9.2e18;
+    }
+    return 0;
+}
+
+/* `idx in scan.summary_indices` for the integral index-set domain. */
+static int cbg_idx_member(const json_t *set, double idx)
+{
+    if (!cbg_is_arr(set)) return 0;
+    for (size_t i = 0; i < set->c.count; i++)
+        if (cbg_is_num(set->c.items[i]) && set->c.items[i]->num_val == idx) return 1;
+    return 0;
+}
+
+/* msg.get(<imported const>): the key is the scripted _DB_PERSISTED_MARKER value. A non-dict row
+ * raises AttributeError on the attribute lookup (Python resolves .get before the argument), an
+ * unhashable key raises TypeError, and any other scalar key cannot name a row key. */
+static const json_t *cbg_row_get_key(const json_t *msg, const json_t *key, json_t **err)
+{
+    *err = NULL;
+    if (!cbg_is_plain_dict(msg)) { *err = cbg_attr_raise(msg, "get"); return NULL; }
+    if (cbg_is_arr(key) || cbg_is_obj(key)) {
+        char *m = cbg_xfmt("unhashable type: '%s'", cbg_typename(key));
+        *err = cbg_mkraise("TypeError", m ? m : "");
+        free(m);
+        return NULL;
+    }
+    const char *k = cbg_str(key);
+    return k ? json_obj_get(msg, k) : NULL;
+}
+
+/* The rows the live genexp hands pruned_archive_refs:
+ *     row := msg if (idx not in scan.summary_indices
+ *                    or not (msg.get(_DB_PERSISTED_MARKER) or isinstance(msg.get("_row_id"), int)))
+ *            else self._strip_context_summary_handoff_message(msg)
+ * so a STORED handoff at a summary index contributes only its unwrapped prior-tail content (its
+ * own archive list stays on the stored row the sweep reads, and lists never re-stack), while an
+ * UNSTORED one is the list's only copy and carries over whole. A None strip result is dropped.
+ * Returns the array (owned) or NULL with *err set. scan.summary_indices is read on the first row
+ * only, exactly as the generator body reads it. */
+static json_t *cbg_named_rows(cbg_io_t *io, const json_t *messages, const json_t *scan,
+                              const json_t *marker, json_t **err)
+{
+    *err = NULL;
+    if (!cbg_is_arr(messages)) {
+        *err = cbg_type_raise("TypeError", "'%s' object is not iterable", messages);
+        return NULL;
+    }
+    json_t *rows = json_array();
+    const json_t *si = NULL;
+    for (size_t i = 0; i < messages->c.count; i++) {
+        const json_t *msg = messages->c.items[i];
+        if (!si) {
+            si = cbg_getattr(scan, "summary_indices");
+            if (!si) { json_free(rows); *err = cbg_attr_raise(scan, "summary_indices"); return NULL; }
+        }
+        if (!cbg_idx_member(si, (double)i)) {
+            json_append(rows, json_copy(msg));   /* not a summary index: row := msg */
+            continue;
+        }
+        json_t *ge = NULL;
+        const json_t *mv = cbg_row_get_key(msg, marker, &ge);
+        if (ge) { json_free(rows); *err = ge; return NULL; }
+        int stored = cbg_truth(mv);
+        if (!stored) {
+            const json_t *rid = cbg_row_get(msg, "_row_id", &ge);
+            if (ge) { json_free(rows); *err = ge; return NULL; }
+            stored = cbg_is_int_like(rid);
+        }
+        if (!stored) {
+            json_append(rows, json_copy(msg));   /* unstored handoff: carries over whole */
+            continue;
+        }
+        json_t *sa = cbg_args();
+        cbg_arg_j(sa, "msg", msg);
+        json_t *stripped = cbg_call(io, "_strip_context_summary_handoff_message", sa);
+        if (cbg_is_raise(stripped)) { json_free(rows); *err = stripped; return NULL; }
+        if (cbg_is_null(stripped)) json_free(stripped);   /* None -> row dropped */
+        else json_append(rows, stripped);
+    }
+    return rows;
+}
+
 /* PoP: _assemble_with_archive_list @ agent/context_compressor_window.py:_assemble_with_archive_list */
 static json_t *cbg_assemble_with_archive_list(cbg_io_t *io, const json_t *in, json_t *st)
 {
@@ -1129,31 +1233,71 @@ static json_t *cbg_assemble_with_archive_list(cbg_io_t *io, const json_t *in, js
     double end = cbg_num(cbg_get(in, "end"));
     const json_t *scan = cbg_get(in, "scan");
     const json_t *summary = cbg_get(in, "summary");
-    json_t *a = cbg_args();
-    cbg_arg_j(a, "rows", messages);
-    json_t *named_r = cbg_call(io, "pruned_archive_refs", a);
+    /* from agent.context_compressor import _DB_PERSISTED_MARKER   -> import_const seam
+     * from tools.results import archive_list_for_summary, pruned_archive_refs -> silent binds
+     * (their CALLS fire the seams). IMPORT_FROM runs before any row work. */
+    json_t *ac = cbg_args();
+    cbg_arg_s(ac, "module", "agent.context_compressor");
+    cbg_arg_s(ac, "name", "_DB_PERSISTED_MARKER");
+    json_t *marker = cbg_call(io, "import_const", ac);
+    if (cbg_is_raise(marker)) return marker;
+    json_t *err = NULL;
+    json_t *rows = cbg_named_rows(io, messages, scan, marker, &err);
+    json_free(marker);
+    if (err) return err;
+    /* named = pruned_archive_refs(<rows>) */
+    json_t *a1 = cbg_args();
+    cbg_arg_j(a1, "rows", rows);
+    json_free(rows);
+    json_t *named_r = cbg_call(io, "pruned_archive_refs", a1);
     if (cbg_is_raise(named_r)) return named_r;
-    /* scan.tail_start (attribute double read) */
-    const json_t *tsv = cbg_getattr(scan, "tail_start");
-    if (!tsv) {
+    /* kept = [*self._assemble_head(messages, start), {"content": summary},
+     *         *self._assemble_tail(messages, end, scan.tail_start, scan.summary_indices)]
+     * head/tail are ContextCompressor methods the mixin reaches by MRO; the oracle scripts them
+     * identically. The summary row sits BETWEEN them. */
+    json_t *ha = cbg_args();
+    cbg_arg_j(ha, "messages", messages);
+    cbg_arg_n(ha, "start", start);
+    json_t *head = cbg_call(io, "_assemble_head", ha);
+    if (cbg_is_raise(head)) { json_free(named_r); return head; }
+    if (!cbg_is_arr(head)) {
+        char *m = cbg_xfmt("Value after * must be an iterable, not %s", cbg_typename(head));
+        json_t *r = cbg_mkraise("TypeError", m ? m : "");
+        free(m);
+        json_free(head);
         json_free(named_r);
-        return cbg_attr_raise(scan, "tail_start");
+        return r;
     }
-    double tail_start = cbg_num(tsv);
-    /* kept = [*messages[:start], *messages[max(end, scan.tail_start):],
-     *         {"content": summary}] */
-    size_t n = cbg_is_arr(messages) ? messages->c.count : 0;
+    /* scan.tail_start then scan.summary_indices: both are tail's ARGUMENTS, so they read AFTER
+     * the head ran and before the tail is called. */
+    const json_t *tsv = cbg_getattr(scan, "tail_start");
+    if (!tsv) { json_free(head); json_free(named_r); return cbg_attr_raise(scan, "tail_start"); }
+    const json_t *siv = cbg_getattr(scan, "summary_indices");
+    if (!siv) { json_free(head); json_free(named_r); return cbg_attr_raise(scan, "summary_indices"); }
+    json_t *ta = cbg_args();
+    cbg_arg_j(ta, "messages", messages);
+    cbg_arg_n(ta, "compress_end", end);
+    cbg_arg_j(ta, "tail_start", tsv);
+    cbg_arg_j(ta, "summary_indices", siv);
+    json_t *tail = cbg_call(io, "_assemble_tail", ta);
+    if (cbg_is_raise(tail)) { json_free(head); json_free(named_r); return tail; }
+    if (!cbg_is_arr(tail)) {
+        char *m = cbg_xfmt("Value after * must be an iterable, not %s", cbg_typename(tail));
+        json_t *r = cbg_mkraise("TypeError", m ? m : "");
+        free(m);
+        json_free(tail);
+        json_free(head);
+        json_free(named_r);
+        return r;
+    }
     json_t *kept = json_array();
-    size_t a1, b1;
-    cbg_slice_bounds((double)n, 0, start, &a1, &b1);
-    for (size_t i = a1; i < b1; i++) json_append(kept, json_copy(messages->c.items[i]));
-    double cut = end > tail_start ? end : tail_start;
-    cbg_slice_bounds((double)n, cut, (double)n, &a1, &b1);
-    for (size_t i = a1; i < b1; i++) json_append(kept, json_copy(messages->c.items[i]));
+    for (size_t i = 0; i < head->c.count; i++) json_append(kept, json_copy(head->c.items[i]));
+    json_free(head);
     json_t *srow = json_object();
     json_set(srow, "content", summary ? json_copy(summary) : json_null());
     json_append(kept, srow);
-    json_t *err = NULL;
+    for (size_t i = 0; i < tail->c.count; i++) json_append(kept, json_copy(tail->c.items[i]));
+    json_free(tail);
     json_t *named = cbg_sorted_unique(named_r, &err);
     json_free(named_r);
     if (err) { json_free(kept); return err; }

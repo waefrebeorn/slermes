@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Oracle for tools/url_safety.py:_allows_private_ip_resolution.
+"""Oracle for utils/url_safety.py:_allows_private_ip_resolution.
 
-Harness family (url_safety_helpers):
-  {scheme, host, out:int} -> _allows_private_ip_resolution(host, scheme)
+MOVED: `tools/url_safety.py` is now a shim (scripts/move/generate_shims.py) forwarding to
+`utils/url_safety.py`; the def lives at utils/url_safety.py:415 and its only input,
+`_TRUSTED_PRIVATE_IP_HOSTS`, at utils/url_safety.py:91. Reading the shim found neither name,
+which surfaced as KeyError: '_allows_private_ip_resolution' before any case ran.
+
+Harness family (url_safety_helpers), one case per line, the case echoed back:
+  {func:"allows_private_ip",case,in:{host, scheme},out:int} -> _allows_private_ip_resolution(host, scheme)
 pure HTTPS-trust check against the _TRUSTED_PRIVATE_IP_HOSTS frozenset.
 """
 import ast
@@ -12,7 +17,7 @@ import sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/tools/url_safety.py"
+SRC = "C:/Users/eman5/hermes-agent/utils/url_safety.py"
 
 
 def main() -> int:
@@ -42,9 +47,12 @@ def main() -> int:
     mism = 0
     total = 0
     for c in cases:
+        if c.get("func") not in (None, "allows_private_ip"):
+            continue
         total += 1
-        host = c.get("host")
-        scheme = c.get("scheme")
+        inp = c.get("in") if isinstance(c.get("in"), dict) else c
+        host = inp.get("host", c.get("host"))
+        scheme = inp.get("scheme", c.get("scheme"))
         want = fn(host, scheme) if host is not None else False
         if bool(c.get("out")) != want:
             mism += 1

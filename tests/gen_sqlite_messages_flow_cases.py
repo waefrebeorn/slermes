@@ -692,17 +692,27 @@ add("latest_row_id", session_id="s1", io={"latest_message_row_id": rs("RuntimeEr
 add("latest_row_id", session_id="s1", io={})
 
 # ── message_storage_state ──
+# The row also selects SUPERSEDED_ORIGINAL_SQL AS superseded (_store/search.py:185) and the
+# contract record carries superseded=bool(row["superseded"]) (messages.py:633).
 add("message_storage_state", message_id=0, io={})
 add("message_storage_state", message_id=None, io={})
 add("message_storage_state", message_id=5, io={"conn.execute": script(None)})
 add("message_storage_state", message_id=5,
-    io={"conn.execute": script({"session_id": "s1", "active": 1, "compacted": 0})})
+    io={"conn.execute": script({"session_id": "s1", "active": 1, "compacted": 0,
+                                "superseded": 0})})
 add("message_storage_state", message_id=5,
-    io={"conn.execute": script({"session_id": "s1", "active": 0, "compacted": 1})})
+    io={"conn.execute": script({"session_id": "s1", "active": 0, "compacted": 1,
+                                "superseded": 1})})
 add("message_storage_state", message_id=5,
-    io={"conn.execute": script({"session_id": "s1", "active": 0, "compacted": 0})})
+    io={"conn.execute": script({"session_id": "s1", "active": 0, "compacted": 0,
+                                "superseded": 1})})
+add("message_storage_state", message_id=5,
+    io={"conn.execute": script({"session_id": "s1", "active": 0, "compacted": 0,
+                                "superseded": None})})
 add("message_storage_state", message_id=5,
     io={"conn.execute": script({"session_id": "s1", "compacted": 0})})
+add("message_storage_state", message_id=5,
+    io={"conn.execute": script({"session_id": "s1", "active": 1, "compacted": 0})})
 add("message_storage_state", message_id=5, io={"conn.execute": rs("RuntimeError", "boom")})
 add("message_storage_state", message_id=5, io={})
 

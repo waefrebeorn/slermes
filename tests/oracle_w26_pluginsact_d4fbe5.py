@@ -22,7 +22,7 @@ if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
 from hermes_cli import plugins_activation_live as live  # noqa: E402
-from tools.mcp_tool_schema import MCP_TOOL_NAME_PREFIX  # noqa: E402
+from tools.mcp.schema import MCP_TOOL_NAME_PREFIX  # noqa: E402
 
 WANTED = {"live_notice", "tool_prefix", "constants"}
 
