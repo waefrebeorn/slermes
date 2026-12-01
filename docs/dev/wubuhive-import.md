@@ -1,0 +1,66 @@
+# The hive memory substrate, imported
+
+`lib/wubuhive/` is a verbatim copy of [WuBuHIVE](https://github.com/waefrebeorn/WuBuHIVE) — the ~WuBu~ hive memory
+substrate, extracted from this engine and now maintained upstream. Pinned at commit `5987eac573c8`
+(2026-12-01, "OOM shim gains persistent failure; the map gate proves its retry budget").
+
+## What is in it
+
+| module | what it gives you |
+|---|---|
+| `wb_hive` | linked fixed blocks + skipfield + freelist; elements stored **inline**, address stable until drop, O(1) erase |
+| `wb_tagheap` | tagged-lifetime heaps over hive memory, one per thread |
+| `wb_pool` | worker pool whose job queue is hive memory; per-thread heaps die with their threads |
+| `wb_budget` | named byte budgets that fail the build when exceeded |
+| `wb_frame` | bump allocator reset once per frame |
+| `wb_tls` | one pointer per thread, portably |
+| `wb_atomic` | the small atomic subset used above |
+
+C11, no dependencies, no global state. Verified here, not quoted:
+
+```
+make -C lib/wubuhive test        # 23620 checks, 0 failed
+```
+
+That is upstream's own suite, running from the vendored bytes, built with the vendored `src/` — the same number the
+project README claims, produced on this machine.
+
+## Why it is vendored rather than referenced
+
+The repo's `docs/CONSUMERS.md` records the alternative: a copy in another tree drifted **194 lines** behind canonical
+with every test green, because nothing compared the two. A submodule or a build-time fetch would be structurally
+better, but both change how the tree builds for anyone who clones it. So: verbatim copy + a gate that fails on drift.
+
+## The gate
+
+```
+make check-hive-vendored                       # vendored bytes == UPSTREAM.json
+python tests/check_hive_vendored.py --online   # ... and == upstream at the pinned commit, and is the pin the tip?
+python tests/check_hive_vendored.py --refresh  # re-pin from a clone (WUBU_HIVE_SRC, default ~/WuBuHIVE)
+```
+
+- `LOCAL_DRIFT` — a vendored file was edited in place. The edit is real but invisible upstream, so the next import
+  deletes it. Re-import instead of patching here.
+- `UPSTREAM_NEW` — the pin is no longer `main`. Not a failure of this tree; a work item with a compare link.
+- Exit code is 1 on drift, so it can be a pre-push gate.
+
+`--refresh` reads `.git/HEAD` directly instead of shelling out to `git`: the `git` on PATH on this box is the
+WindowsApps shim and dies with "Access is denied", and a gate that needs a working git to check a vendored copy is a
+gate that reports "unknown" on the machine that needs it most.
+
+## Relationship to `lib/libhive`
+
+They are **different designs**, not the same module at different ages:
+
+| | `lib/libhive/hive.[ch]` (this tree) | `lib/wubuhive` → `wb_hive` (canonical) |
+|---|---|---|
+| slot contents | `void *ptr` — a hive of references | elements stored inline, `elem_size` at init |
+| handle | `hive_handle_t` from `hive_insert` | `wb_hive_emit` returns the element address; optional validated handles |
+| growth | fixed block cap | `wb_hive_init_growing`, `max_block_cap` |
+| teardown | `hive_clear` | `wb_hive_clear_with(dtor)` |
+| validation | none | `wb_hive_validate` (0 = consistent) |
+
+17 files under `src/` use the pointer hive. Rewriting them onto `wb_hive` is a design change per call site (the
+element becomes inline, so `void*` payloads move into the element), not a rename — it is queued as consumer work, not
+done by this import. The canonical module is available to new code today: `#include "wb_hive.h"` resolves via
+`-Ilib/wubuhive/include` (build/libs-config.mk).

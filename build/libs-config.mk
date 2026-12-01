@@ -11,6 +11,12 @@ LIB_A    = lib/libbinary.a lib/libbrowser.a lib/libdebug.a lib/libosv.a lib/libw
 # Include standalone library headers in build
 CFLAGS += $(LIB_INCS)
 
+# The ~WuBu~ hive memory substrate (https://github.com/waefrebeorn/WuBuHIVE), vendored verbatim under
+# lib/wubuhive and pinned by lib/wubuhive/UPSTREAM.json. It ships its own include/ tree, so it needs its own -I
+# rather than an entry in LIB_DIRS (that list is for in-tree single-directory libraries built into the archive).
+# `python tests/check_hive_vendored.py` fails if a vendored byte changes; `--online` compares against upstream main.
+CFLAGS += -Ilib/wubuhive/include
+
 # Vendored third-party headers (openssl, tre, pcre2, SDL2, zlib) live under C:/winlibs/extra-inc. Without
 # them on the GLOBAL path a clean build fails in every file that includes one: lib/libhash/hash.c wants
 # <openssl/evp.h>, src/plugins/platforms/qqbot/shell_hooks.c wants <tre/regex.h>. Both errors stayed hidden

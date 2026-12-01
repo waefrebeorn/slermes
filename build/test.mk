@@ -2,11 +2,22 @@
 # test, test-libs, check, asan, valgrind, coverage, coverage-gate, perf-gate
 # Included by top-level Makefile
 
-.PHONY: test test-libs check asan asan-test valgrind coverage coverage-gate perf-gate
+.PHONY: test test-libs check asan asan-test valgrind coverage coverage-gate perf-gate check-hive-vendored
+
+# Interpreter for the small python gates. `python` on this box is a real 3.14 (the Hermes toolchain), and the venv is
+# preferred when present so a gate never depends on which python PATH happens to win.
+PY ?= $(firstword $(wildcard C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null) python)
 
 # Test — run the full test suite
 test: slermes
 	bash tests/run_mission8_tests.sh
+
+# Drift gate for the vendored ~WuBu~ hive memory substrate (lib/wubuhive).
+# Local mode proves the vendored bytes are the ones pinned in UPSTREAM.json; --online also compares against upstream
+# main, so "upstream moved" surfaces as a work item instead of as a silent fork. Upstream's own test suite is the
+# heavier proof: make -C lib/wubuhive test (23620 checks).
+check-hive-vendored:
+	$(PY) tests/check_hive_vendored.py
 
 # Test all standalone libraries
 test-libs:

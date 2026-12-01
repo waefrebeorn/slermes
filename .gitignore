@@ -284,3 +284,7 @@ $HOME/
 *.exe
 *.dll
 *.a
+
+# Vendored WuBuHIVE build output and run log (the sources are tracked, the artifacts are not)
+lib/wubuhive/build/
+lib/wubuhive/.test.log
