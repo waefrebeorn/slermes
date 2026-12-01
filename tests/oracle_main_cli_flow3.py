@@ -549,7 +549,13 @@ def install_stubs():
     _link("hermes_cli.boot_bootstrap", boot, hc, "boot_bootstrap")
     venv = _mod("hermes_cli.venv_sync", check_runtime=SeamFn("check_runtime"))
     _link("hermes_cli.venv_sync", venv, hc, "venv_sync")
-    cont = _mod("hermes_cli.main_container", exec_in_container=SeamFn("exec_in_container"))
+    # hermes_cli/main_container.py:container_exec_info is what the entry point calls before exec_in_container.
+    # The C models that helper as ONE seam call named get_container_exec_info (it takes no arguments and returns the
+    # info dict or None), so the stub answers under that name. Without it the in-function import raised ImportError at
+    # trace[90] and 25 of 79 cases died before the port was reached.
+    cont = _mod("hermes_cli.main_container",
+                exec_in_container=SeamFn("exec_in_container"),
+                container_exec_info=SeamFn("get_container_exec_info"))
     _link("hermes_cli.main_container", cont, hc, "main_container")
     obs = _mod("hermes_cli.observability")
     obs.__path__ = []
