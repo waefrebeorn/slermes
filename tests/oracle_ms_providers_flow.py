@@ -61,6 +61,12 @@ SRC = str(QUARRY / "hermes_cli" / "model_switch_providers.py")
 CP_SRC = str(QUARRY / "hermes_cli" / "config_providers.py")
 AA_SRC = str(QUARRY / "hermes_cli" / "anon_auth.py")
 
+# Functions imported INSIDE a ported function (`from hermes_cli.codex_models import
+# codex_model_requires_account_discovery`, used by _finalize_picker_rows) resolve only if the quarry root is
+# importable. Without it the reference raises ImportError for those cases and they are unmeasured, not red.
+if str(QUARRY) not in sys.path:
+    sys.path.insert(0, str(QUARRY))
+
 NAME = "ms_providers_flow"
 
 PORTED = [
