@@ -577,3 +577,25 @@ user row, a prompt queued behind the turn. The port walked back only over rows w
 So after a background notice or a queued prompt, the port reported "no pending tool round" and the caller compressed a round
 the model still had to answer. The fix replaces the marker test with the role test -- the docstring lists three kinds of
 interleaved row and the port only knew one of them.
+
+## F23: dead agent-CLI logins were pruned, and the CLI would fall back to its default login
+
+`credential_pool_flow` 2 -> **0 of 7**, sweep MATCH.
+
+`agent/credential_pool.py:2010`:
+
+    if _is_manual_source(entry.source) and not auth_mod.pool_is_per_profile(self.provider):
+
+The comment above it states the stake: *"Agent-CLI logins stay: an emptied pool reads as 'none configured' and the CLI
+would quietly run on its default login."* A DEAD manual entry is pruned after a 24h quiet window **unless** the provider's
+pool is per-profile (`external_process`, i.e. the claude-code / codex CLI logins). The port had no `pool_is_per_profile`
+anywhere in `src/` -- it pruned every manual DEAD entry.
+
+Consequence: after a day an expired CLI login was deleted from the pool, the pool read as empty, and the CLI silently ran on
+whatever default login the machine had -- a credential *substitution*, not just a missing feature.
+
+Fixed in `src/agent/port_credential_pool_flow.c` (seam call in the DEAD branch). The reference side needed the same symbol:
+`hermes_cli/auth_plugin_providers.py:326` defines it and `hermes_cli/auth.py:259` re-imports it into the auth namespace, so
+`auth_mod.pool_is_per_profile` resolves in production but was absent from the stub module. Fixture: 3 cases now script
+`pool_is_per_profile`, one of them with `true`, and `state.provider` was added to all 7 `available_entries` cases -- they had
+only `_entries`, so no case had ever reached the guard.

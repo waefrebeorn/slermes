@@ -235,7 +235,11 @@ def install_module_stubs():
                _auth_store_lock=_stub_fn("_auth_store_lock"),
                _load_auth_store=_stub_fn("_load_auth_store"),
                _save_auth_store=_stub_fn("_save_auth_store"),
-               NOUS_DEVICE_CODE_SOURCE="device_code")
+               NOUS_DEVICE_CODE_SOURCE="device_code",
+               # agent/credential_pool.py:2010 calls auth_mod.pool_is_per_profile(self.provider); the
+               # real one lives in hermes_cli/auth_plugin_providers.py:326 and auth.py:259 re-imports
+               # it into its own namespace. Without it every DEAD-manual case died with AttributeError (F23).
+               pool_is_per_profile=_stub_fn("pool_is_per_profile"))
     mod("hermes_cli.env_loader", get_secret_source=_stub_fn("get_secret_source"))
     mod("agent.secret_scope", get_secret=_stub_fn("_get_secret"))
     hc = mod("hermes_cli.config", load_env=_stub_fn("load_env"))

@@ -939,7 +939,17 @@ json_t *cp_available_entries(cp_flow_io_t *io, bool clear_expired, bool refresh,
         }
         const char *last_status = cp_get_str(entry, "last_status", NULL);
         if (last_status && strcmp(last_status, CP_STATUS_DEAD) == 0) {
-            if (cp_is_manual_source(cp_get_str(entry, "source", ""))) {
+            /* agent/credential_pool.py:2010 -- "Agent-CLI logins stay: an emptied pool reads as
+             * 'none configured' and the CLI would quietly run on its default login":
+             *     if _is_manual_source(entry.source) and not auth_mod.pool_is_per_profile(self.provider):
+             * The port pruned every manual DEAD entry, so an expired agent-CLI login was deleted
+             * after 24h and the CLI silently fell back to its default login (F23). */
+            json_t *pp_args = json_object();
+            json_set(pp_args, "provider_id", json_string(provider ? provider : ""));
+            json_t *pp = seam(io, "pool_is_per_profile", pp_args);
+            bool per_profile = cp_truthy(pp);
+            json_free(pp);
+            if (cp_is_manual_source(cp_get_str(entry, "source", "")) && !per_profile) {
                 json_t *da = cp_get(entry, "last_status_at");
                 double dead_at = cp_truthy(da) && da->type == JSON_NUMBER ? da->num_val : 0.0;
                 if (dead_at && now - dead_at > CP_DEAD_MANUAL_PRUNE_TTL_SECONDS) {
