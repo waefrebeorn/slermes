@@ -8,7 +8,6 @@ behind, the entry says so and the red stays.
 
 | area | cases | why it is red | what clears it |
 | --- | --- | --- | --- |
-| `w21_context_1bf504` | 2 of 28 | gate defect, not a port defect: both failing cases carry a `$SLERMES_HOME` path; the bake runs the harness with `SLERMES_HOME` set to the isolated dir while the oracle process inherits it unset, so `expand()` produces `/prof` -> `C:\prof` in py and the isolated path in C. The two processes are comparing different directories. | run the oracle in the same env as the harness (or stop deriving case paths from ambient env) |
 | `w5_recovery_15f063` | cleared | the C's embedded startup script was missing upstream's `('pydantic-core', ...), ('pydantic', ...)` checks. Regenerated the literal from the live `pm/recovery.py` expression; 16/0. | done |
 
 ## ws_revive1 -- CLOSED 2026-12-01
@@ -59,3 +58,25 @@ re-bake and a re-record return to `155 cases, 0 mismatches`.
   instead. Stub the submodule, keep the reference package unimportable, give the recorder an ARGMAP entry (a missing
   one surfaces as `{"__raise__": "KeyError"}`, indistinguishable from a port defect), and add the short-circuited
   `model_retirement` seam to the C. 2 -> 0.
+
+## Cleared 2026-12-01 (fourth pass): the three the drift queue still named
+
+The queue was NOT empty when the previous batch was pushed -- it named three areas, and `tests/oracle_drift.py` says
+`0 area(s)` now. Recording the correction here because a commit message that claims an empty queue is exactly the kind
+of unverified assertion this file exists to catch.
+
+- `w21_context_1bf504` 28/0 (was 2). Never a port defect. The harness and the oracle expanded `$SLERMES_HOME` from
+  DIFFERENT environments, so the same case asked two different directory questions. `bake_all_oracles.py` now runs
+  both sides under one fresh temp dir for areas that opt in (`# ISOLATED_ENV`), so the expansion is identical.
+- `w22_basepostde_1b117c` 20/0 -- and it had never been measured at all. Its oracle refuses to run without isolation
+  (`check_isolation`: HOME must equal SLERMES_HOME and be a real dir) and the bake never provided it, so every run
+  exited 2. The same opt-in isolation turned an unmeasurable area into a green one.
+- `w21_statuspubl_e796de` 25/0 -- unmeasurable for a different reason: upstream MOVED the module
+  (`hermes_cli/web_routers/status_public.py` -> `gateway/status_report/public.py`) and renamed
+  `_anonymous_platform_entry` -> `public_platform_entry`. The oracle read the stale path, found one of its four names
+  and exited with "oracle setup failed, missing [...]" -- which the bake reported as `<no output>`, not as a failure of
+  anything. The oracle now resolves across both paths, maps the rename, and pulls `public_exit_reason` in as the live
+  dependency the surviving function calls. The C needed no change.
+
+Three of these arrived as `<no output>` / `rc=2` rather than as mismatches. An area that cannot run is not an area that
+passes, and the sweep cannot see the difference -- only a re-bake of the queue can.

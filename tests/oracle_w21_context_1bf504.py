@@ -1,3 +1,6 @@
+# ISOLATED_ENV: this area's cases carry $HOME/$SLERMES_HOME paths, so the bake must run the harness and this oracle
+# under one fresh temp dir. Without it the C expands the isolated path and Python expands the parent's (or ""), and the
+# two cases read as port defects when they are the same directory question asked of two different environments.
 #!/usr/bin/env python3
 """Differential oracle for persistence/core/context.py (gate w21_context_1bf504).
 

@@ -29,8 +29,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -499,6 +501,26 @@ def build(name: str) -> tuple[str | None, str]:
     return None, "link rounds did not converge"
 
 
+def _isolated_env(oracle_path):
+    """Per-area isolation, opt-in.
+
+    Several oracles refuse to run without it (`check_isolation`: HOME must equal SLERMES_HOME and be a real dir) and
+    several fixtures derive case paths from $HOME/$SLERMES_HOME. Running the harness and the oracle under the SAME
+    fresh temp dir makes the expansion identical on both sides -- the mismatch was never the port, it was two
+    processes expanding different directories. Opt-in via a `# ISOLATED_ENV` marker (or the guard's own error
+    string), because a global change would rewrite every expectation that embeds a real home path.
+    """
+    try:
+        src = open(oracle_path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None, None
+    if "# ISOLATED_ENV" not in src and "HARNESS-ENV not isolated" not in src:
+        return None, None
+    d = tempfile.mkdtemp(prefix="bakeenv_")
+    env = dict(os.environ, HOME=d, SLERMES_HOME=d, USERPROFILE=d, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    return env, d
+
+
 def main() -> int:
     args = sys.argv[1:]
     write = "--write" in args
@@ -535,7 +557,8 @@ def main() -> int:
             build_failed += 1
             failures.append((n, why))
             continue
-        out = subprocess.run([exe], input=cases, capture_output=True)
+        _oenv, _odir = _isolated_env(os.path.join(TESTS, "oracle_" + n + ".py"))
+        out = subprocess.run([exe], input=cases, capture_output=True, env=_oenv)
         if out.returncode != 0 or not out.stdout.strip():
             build_failed += 1
             failures.append((n, f"harness produced nothing (rc={out.returncode})"))
@@ -629,7 +652,9 @@ def main() -> int:
         # and the area was reported as "<no output>" while the identical pair ran green from a shell that had
         # PYTHONUTF8 set. Two areas sat in that state.
         grade = subprocess.run([PYBIN, oracle], input=out.stdout, capture_output=True,
-                               env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
+                               env=(_oenv or dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")))
+        if _odir:
+            shutil.rmtree(_odir, ignore_errors=True)
         tail = (grade.stdout.decode("utf-8", "replace").strip().splitlines() or ["<no output>"])
         tail = tail[-1] if isinstance(tail, list) else tail
         if not tail.startswith("ORACLE "):
