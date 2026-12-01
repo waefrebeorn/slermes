@@ -336,6 +336,10 @@ def install_import_stubs(ctx):
         "hermes_cli.runtime_provider_custom", "hermes_cli.providers",
         "agent.fallback_cooldown", "agent.backend_identity", "agent.context_compressor",
         "agent.conversation_loop", "tools.browser_session_cloud", "agent",
+        # tools/browser_session_cloud.py is a MOVE SHIM to browser.session_cloud, and `_headed()` imports
+        # `from browser.session_cloud import is_headed_mode` (chat_completion_helpers.py:2258-2260): without the owning
+        # package every _headed case answered ModuleNotFoundError('browser').
+        "browser", "browser.session_cloud",
         "agent.plugin_stream_hooks", "agent.anthropic_adapter",
         "agent.agent_runtime_helpers", "agent.relay_llm", "copy", "time",
         "threading", "uuid", "httpx",
@@ -361,7 +365,7 @@ def install_import_stubs(ctx):
     NS["threading"] = sys.modules["threading"]
     NS["uuid"] = sys.modules["uuid"]
     # package parents so 'from agent.x import y' resolves
-    for parent in ["agent", "hermes_cli", "tools", "providers"]:
+    for parent in ["agent", "hermes_cli", "tools", "providers", "browser"]:
         if parent not in sys.modules:
             _seed_module(parent, ctx)
     for parent, child in [
@@ -373,7 +377,7 @@ def install_import_stubs(ctx):
         ("agent", "anthropic_adapter"), ("agent", "agent_runtime_helpers"),
         ("hermes_cli", "models"), ("hermes_cli", "runtime_provider_custom"),
         ("hermes_cli", "providers"), ("tools", "schema_sanitizer"),
-        ("tools", "browser_session_cloud"),
+        ("tools", "browser_session_cloud"), ("browser", "session_cloud"),
     ]:
         p = sys.modules.get(parent)
         if p is not None:

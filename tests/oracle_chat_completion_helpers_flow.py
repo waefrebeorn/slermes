@@ -337,7 +337,11 @@ def load_ns():
     ns.update({
         "__name__": "cch2_live", "contextlib": contextlib, "re": _re, "enum": enum,
         "os": SimpleNamespace(environ=EnvironDouble()),
+        # `import hermes_time` -- hermes_time.deadline_clock() is the suspend-aware deadline clock the cooldown is
+        # stamped with and compared against (hermes_time.py:44-52); time.monotonic() never advances across a suspend.
+        "hermes_time": SimpleNamespace(deadline_clock=_stub_fn("deadline_clock")),
         "time": SimpleNamespace(time=_stub_fn("time.time"), monotonic=_stub_fn("time.monotonic"),
+
                                 sleep=_stub_fn("time.sleep")),
         "logging": SimpleNamespace(debug=lambda *a, **k: None),
         "logger": RecLogger(), "SimpleNamespace": SimpleNamespace, "json": json,
@@ -383,15 +387,35 @@ def load_ns():
             if "_RATE_LIMIT_FAILOVER_REASONS" in names:
                 seg = ast.get_source_segment(fc_src, node)
                 exec(compile(seg, "fallback_cooldown.py", "exec"), ns)
-    # target defs
+    # target defs. A def MOVES: _fallback_chain_exhausted was relocated to agent/fallback_cooldown.py, and a single-SRC
+    # look-up then reports it "missing" while it exists one module over -- take each target from the module that owns it.
     found = set()
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name in FUNCS:
             _exec_seg(src, node, ns)
             found.add(node.name)
+    for node in fc_tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name in FUNCS and node.name not in found:
+            _exec_seg(fc_src, node, ns)
+            found.add(node.name)
     missing = set(FUNCS) - found
     if missing:
         raise RuntimeError("missing target defs: %s" % sorted(missing))
+    # module-global constants can move with their function: seed any the targets read from the module that defines them.
+    for _tree, _txt, _name in ((tree, src, "chat_completion_helpers.py"), (fc_tree, fc_src, "fallback_cooldown.py")):
+        for node in _tree.body:
+            if isinstance(node, ast.Assign):
+                names = {t.id for t in node.targets if isinstance(t, ast.Name)}
+                if any(n.startswith("_") and n.isupper() or n == "_FALLBACK_EXHAUSTED_COOLDOWN_S" for n in names):
+                    for n in names:
+                        if n not in ns:
+                            seg = ast.get_source_segment(_txt, node)
+                            if seg:
+                                try:
+                                    exec(compile(seg, _name, "exec"), ns)
+                                except Exception:
+                                    pass
+                            break
     # claimed siblings + module-global I/O recorders
     for live, seam in {**SEAM_SIBLINGS, **SEAM_GLOBALS}.items():
         ns[live] = _stub_fn(seam)

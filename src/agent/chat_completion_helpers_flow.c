@@ -3075,7 +3075,11 @@ json_t *cch2_fallback_chain_exhausted(cch2_io_t *io, const json_t *in, json_t *s
     double old_eff = cch2_truth(old) ? cch2_num(old) : 0.0;
     double final = old_eff;
     if (cch2_truth(chain) && !cch2_reason_in_set(reason)) {
-        json_t *mono = cch2_call(io, "time.monotonic", cch2_args());
+        /* `hermes_time.deadline_clock()` (agent/chat_completion_helpers.py:2010 and fallback_cooldown.py:26-28): the
+           cooldown deadline is a suspend-aware process clock, compared against the same function. time.monotonic() does
+           not advance during suspend, so a laptop that slept through the cooldown would still be gated -- and every
+           `_rate_limited_until` written by the arm path is stamped by deadline_clock, never monotonic. */
+        json_t *mono = cch2_call(io, "deadline_clock", cch2_args());
         if (cch2_is_raise(mono)) return mono;
         double cand = cch2_num(mono) + 5.0;
         json_free(mono);

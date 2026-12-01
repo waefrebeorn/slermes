@@ -1776,3 +1776,24 @@ unclaimed lambda in the parent.
 (web_server.py:120-121): "A profile a plugin runs elsewhere is never ticked here, even through the single-store fallback
 below." The port asked only who owned cron, so a profile another process serves was also ticked by this one -- duplicate
 executions of every job in it. Ported, with two cases (`run_elsewhere_for_home` null -> tick, and a dict -> skip).
+
+
+## F73 — `deadline_clock` vs `time.monotonic`: a cooldown that expires while the machine sleeps (CLOSED, fallback_cooldown 9 -> 0 of 215, chat_completion_helpers 1 -> 0)
+
+The rate-limit cooldown is stamped and compared with **`hermes_time.deadline_clock()`**
+(agent/fallback_cooldown.py:103, chat_completion_helpers.py:2010, agent_runtime_helpers.py:976), a process-local expiry
+clock that *includes suspend* on Linux/macOS/Windows (hermes_time.py:44-52). The port used `time.monotonic()`, which does
+not advance while the machine sleeps: a laptop that slept through a 30-minute cooldown woke with the deadline
+**unexpired-equivalent** on one side and **expired** on the other depending on which path wrote `_rate_limited_until`. The
+seam is now `deadline_clock` on both sides (fixtures renamed, 13 keys).
+
+Two harness faults surfaced with it:
+- `_fallback_chain_exhausted` **moved** from agent/chat_completion_helpers.py to agent/fallback_cooldown.py; the oracle
+  looked for it in one file and reported `missing target defs` for an area that exists one module over. Target defs and
+  their module-global constants are now looked up in both, from the module that defines them.
+- `_headed()` imports `from browser.session_cloud import is_headed_mode` (2258-2260); the oracle stubbed only the legacy
+  `tools.browser_session_cloud`, so all six `_headed` cases answered `ModuleNotFoundError('browser')` (the F68 shim class).
+
+`tests/watercup/record_expected.py --only X` is a **substring** match: recording `chat_completion_helpers_flow` also
+recorded `_flow2` and `_flow3`, and a red sibling turned the run into `RECORDED_RED` while the area meant was green (the
+reverse of the danger: it hides which area is red). `--exact` was added; use it.

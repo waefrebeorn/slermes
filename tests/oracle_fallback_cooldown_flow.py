@@ -203,7 +203,7 @@ def norm_args(v):
 
 def proj(name, a, k):
     if name == "parse_absolute_timestamp": return {"reset_at": a[0]}
-    if name in ("time.time", "time.monotonic", "load_config"): return {}
+    if name in ("time.time", "time.monotonic", "deadline_clock", "load_config"): return {}
     if name == "normalize_route_base_url": return {"base_url": a[0]}
     if name in ("logging.info", "logger.warning"): return {"fmt": a[0], "args": list(a[1:])}
     if name == "pool.has_available": return {"model": k.get("model")}
@@ -343,6 +343,10 @@ def load_ns():
         "__name__": "fc_live", "enum": enum, "math": math, "json": json,
         "time": SimpleNamespace(time=_stub_fn("time.time"),
                                 monotonic=_stub_fn("time.monotonic")),
+        # `import hermes_time` at module level (agent/fallback_cooldown.py:...): the cooldown deadline is
+        # hermes_time.deadline_clock(), a suspend-aware process clock (hermes_time.py:44-52), never time.monotonic for the
+        # comparison either -- mixing the two would expire a cooldown early across a suspend.
+        "hermes_time": SimpleNamespace(deadline_clock=_stub_fn("deadline_clock")),
         "logging": SimpleNamespace(info=_stub_fn("logging.info"),
                                    getLogger=lambda name: RecLogger()),
         "logger": RecLogger(),

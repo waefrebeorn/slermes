@@ -165,12 +165,17 @@ def main() -> int:
     only = []
     jobs = 8
     force = "--force" in args
+    exact = "--exact" in args
     for i, a in enumerate(args):
         if a == "--only" and i + 1 < len(args):
             only.append(args[i + 1])   # repeatable: 23 areas were recorded one at a time because this overwrote
         if a == "--jobs" and i + 1 < len(args):
             jobs = int(args[i + 1])
-    areas = [a for a in sorted(bake.discover()) if any(a == o or o in a for o in only)] if only else sorted(bake.discover())
+    # `--only` is a SUBSTRING match by default (historic behaviour): "x_flow" also records x_flow2 and x_flow3, and a
+    # sibling that is red makes the run answer RECORDED_RED while the area you meant is green. `--exact` records only the
+    # areas named.
+    pick = (lambda a: a in only) if exact else (lambda a: any(a == o or o in a for o in only))
+    areas = [a for a in sorted(bake.discover()) if pick(a)] if only else sorted(bake.discover())
     counts = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
         for area, status in pool.map(lambda a: record(a, force), areas):

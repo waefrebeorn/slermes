@@ -949,7 +949,11 @@ json_t *fc_arm_rate_limit_cooldown(fc_io_t *io, const json_t *in, json_t *st)
         source = "exponential fallback";
     }
     json_free(pd);
-    json_t *mono = fc_call(io, "time.monotonic", fc_args());
+    /* `hermes_time.deadline_clock()` (agent/fallback_cooldown.py:103), NOT time.monotonic(): deadline_clock is a
+       process-local expiry clock that INCLUDES suspend (BOOTTIME-like), and _rate_limited_until is compared against the
+       same function (hermes_time.py:44-52). With monotonic a laptop that sleeps through its cooldown wakes with the
+       deadline already expired and immediately retries the provider that rate-limited it. */
+    json_t *mono = fc_call(io, "deadline_clock", fc_args());
     if (fc_is_raise(mono)) { json_free(agent); return mono; }
     double until = fc_num(mono) + bs;
     json_free(mono);
