@@ -75,13 +75,24 @@ except (AttributeError, ValueError, OSError):
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
-if not (QUARRY / "tools" / "delegate_tool_dispatch.py").is_file():
+if not (QUARRY / "agent" / "subagents" / "spawn.py").is_file() and not (QUARRY / "tools" / "delegate_tool_dispatch.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
-SRC = str(QUARRY / "tools" / "delegate_tool_dispatch.py")
+# upstream moved tools/delegate_tool_dispatch.py -> agent/subagents/spawn.py; resolve through the shared table
+# instead of hardcoding a path that disappears (a dead path here grades the whole area SILENT, not red).
+sys.path.insert(0, str(_HERE.parent))
+try:
+    import quarry_paths
+    SRC = quarry_paths.quarry_src("tools/delegate_tool_dispatch.py")
+    _quarry_src = quarry_paths.quarry_src
+except Exception:  # pragma: no cover - resolver unavailable: fall back to the new home, never the old one
+    SRC = str(QUARRY / "agent" / "subagents" / "spawn.py")
+
+    def _quarry_src(rel):
+        return str(QUARRY / rel)
 
 ANN_FLAG = __future__.annotations.compiler_flag
 
@@ -658,16 +669,107 @@ def load_ns():
         if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id in CONST_ASSIGNS:
             _exec_seg(src, n, ns, SRC)
     # the _Batch dataclass (WITH decorator) and the 19 ported defs
+    _saw_batch = False
     for n in tree.body:
         if isinstance(n, ast.ClassDef) and n.name == "_Batch":
             _exec_class_seg(src, n, ns, SRC)
+            _saw_batch = True
+    if not _saw_batch:
+        # upstream split the batch record out of the dispatch module: agent/subagents/batch.py:31 owns the
+        # @dataclass now, so the dispatch file no longer defines it and every _Batch.* case died KeyError.
+        _bsrc = _quarry_src("agent/subagents/batch.py")
+        _btree = ast.parse(Path(_bsrc).read_text(encoding="utf-8"))
+        for n in _btree.body:
+            if isinstance(n, ast.ClassDef) and n.name == "_Batch":
+                _exec_class_seg(Path(_bsrc).read_text(encoding="utf-8"), n, ns, _bsrc)
+                _saw_batch = True
+    if not _saw_batch:
+        raise SystemExit("oracle_tool_dispatch_flow: _Batch class not found in the dispatch module or "
+                         "agent/subagents/batch.py")
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name in PY_FUNCS:
             _exec_seg(src, n, ns, SRC)
+    # Upstream split the delegate family across agent/subagents/*; a def that moved out of the dispatch module is
+    # simply absent from the namespace, and every case for it answers KeyError('<name>') -- a gate hole that looks
+    # like a port defect. Sweep the siblings for any wanted def the dispatch module no longer defines.
+    _missing = [f for f in PY_FUNCS if f not in ns]
+    if _missing:
+        for _rel in ("agent/subagents/spawn.py", "agent/subagents/batch.py", "agent/subagents/results.py",
+                     "agent/subagents/child_run.py", "agent/subagents/progress.py",
+                     "agent/subagents/prefix_gate.py", "agent/subagents/config.py",
+                     "agent/subagents/auto_resume.py", "agent/subagents/recovery_hints.py",
+                     "agent/subagents/toolsets.py"):
+            if not _missing:
+                break
+            try:
+                _p = _quarry_src(_rel)
+            except Exception:
+                continue
+            if not Path(_p).is_file():
+                continue
+            _s = Path(_p).read_text(encoding="utf-8")
+            for n in ast.parse(_s).body:
+                # module constants moved with the defs (batch.py:274 owns _SYNC_FALLBACK_NOTES now)
+                if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in CONST_ASSIGNS
+                                                    and t.id not in ns for t in n.targets):
+                    _exec_seg(_s, n, ns, _p)
+                if isinstance(n, ast.FunctionDef) and n.name in _missing:
+                    _exec_seg(_s, n, ns, _p)
+                    _missing.remove(n.name)
     # in-function import stubs (recorders resolve CURRENT["rec"] at call time)
     _install_stub("tools.delegate_tool", {
         "_run_single_child": _stub_fn("run_single_child"),
         "session_joins_delegation": _stub_fn("session_joins_delegation")})
+    # agent/subagents/batch.py:70 imports `_run_single_child` from agent.subagents.spawn INSIDE run_child (it used
+    # to be imported from tools.delegate_tool). Without the new home the real child agent boots, reaches
+    # agent/inline_tool_executors.py's `from tools.registry import registry`, and every run_child case answers an
+    # ImportError that looks like a port defect. Same seam name, so the recorded trace is unchanged.
+    _install_stub("agent.subagents.spawn", {"_run_single_child": _stub_fn("run_single_child")})
+    # the same split moved these lazy imports from tools.async_delegation / tools.delegate_tool into the
+    # agent.subagents package; the seam NAMES stay identical so every recorded trace is unchanged.
+    _install_stub("agent.subagents.background", {
+        "_current_origin_session_id": _stub_fn("current_origin_session_id"),
+        "push_task_failure_notice": _stub_fn("push_task_failure_notice"),
+        "dispatch_async_delegation_batch": _stub_fn("dispatch_async"),
+        "_new_delegation_id": _stub_fn("new_delegation_id"),
+        "record_unit_child": _stub_fn("record_unit_child"),
+        "completion_event": _stub_fn("completion_event"),
+        "redact_child_result": _stub_fn("redact_child_result"),
+        "redact_completion_event": _stub_fn("redact_completion_event"),
+        "_ROUTING_KEYS": ()})
+    _install_stub("agent.subagents.child_run", {
+        "_attach_child": _stub_fn("attach_child"), "_close_child": _stub_fn("close_child"),
+        "_detach_child": _stub_fn("detach_child"), "_fabricated_entry": _stub_fn("fabricated_entry"),
+        "_signal_child_stop": _stub_fn("signal_child_stop")})
+    _install_stub("agent.subagents.config", {
+        "_get_max_async_children": _stub_fn("get_max_async_children"),
+        "_get_prefix_stagger_seconds": _stub_fn("get_prefix_stagger_seconds"),
+        "_get_independent_completions": _stub_fn("get_independent_completions"),
+        "_load_config": _stub_fn("load_config")})
+    _install_stub("agent.subagents.resumable", {
+        "release_unstarted": _stub_fn("release_unstarted"),
+        "stamp_entry": _stub_fn("stamp_entry"),
+        "keeps_worktree": _stub_fn("keeps_worktree"),
+        "checkpoint": _stub_fn("checkpoint"),
+        "record_start": _stub_fn("record_start"),
+        "record_stop": _stub_fn("record_stop"),
+        "endpoint_identity": _stub_fn("endpoint_identity"),
+        "retry_hand_backs": _stub_fn("retry_hand_backs"),
+        "_db_path_for": _stub_fn("db_path_for"),
+        "_owner_identity": _stub_fn("owner_identity"),
+        "_as_record": _stub_fn("as_record"),
+        "_row": _stub_fn("row"),
+        "_write": _stub_fn("write"),
+        "_CAS_TRIES": 3,
+        "AUTO_AT": (), "AUTO_ON_BOOT": ()})
+    # `_waiting_on_resume` is a one-line delegate to `waiting_on_resume` (agent/subagents/batch.py:129-130) -- a
+    # SEAM on both sides (the C calls td_call(io, "waiting_on_resume", ...)), so bind it as a recording stub: exec'ing
+    # the real predicate makes the reference answer without recording and every case reads as a port defect.
+    _install_stub("agent.subagents.auto_resume", {
+        "waiting_on_resume": _stub_fn("waiting_on_resume"),
+        "boot_notice": _stub_fn("boot_notice"),
+        "supersede_for_session": _stub_fn("supersede_for_session"),
+        "transcript_tails": _stub_fn("transcript_tails")})
     _install_stub("tools.async_delegation", {
         "_current_origin_session_id": _stub_fn("current_origin_session_id"),
         "push_task_failure_notice": _stub_fn("push_task_failure_notice"),
@@ -688,7 +790,14 @@ def load_ns():
         "_get_max_async_children": _stub_fn("get_max_async_children")})
     _install_stub("tools.delegate_tool_prefix_gate", {"PrefixCacheGate": PrefixCacheGateDouble})
     _install_stub("tools.delegation_live_log", {"update_manifest_statuses": _stub_fn("update_manifest_statuses")})
+    # aliases for the split-out package: the SAME stub objects, so the recorded seam names do not change
+    _install_stub("agent.subagents.live_log", {"update_manifest_statuses": _stub_fn("update_manifest_statuses")})
+    _install_stub("agent.subagents.prefix_gate", {"PrefixCacheGate": PrefixCacheGateDouble})
     _install_stub("tools.process_registry_notifications", {"_process_accounting_lines": _stub_fn("process_accounting_lines")})
+    # batch.py:263 imports it from the agent.completion_notices PACKAGE now; without this the import inside the
+    # exec'd body fails and the reference never records the seam the port calls.
+    _install_stub("agent.completion_notices.rendering",
+                  {"_process_accounting_lines": _stub_fn("process_accounting_lines")})
     _install_stub("tools.approval_context", {"get_current_session_key": _stub_fn("get_current_session_key")})
     _install_stub("tools.registry", {"tool_error": _stub_fn("tool_error")})
     return ns
@@ -910,8 +1019,14 @@ def main():
                 print("MISMATCH [%s] case %d" % (func, n))
                 for key in ("ret", "trace", "st"):
                     if got.get(key) != want.get(key):
-                        print("  %s GOT : %s" % (key, json.dumps(got.get(key), ensure_ascii=False)[:600]))
-                        print("  %s WANT: %s" % (key, json.dumps(want.get(key), ensure_ascii=False)[:600]))
+                        _g = json.dumps(got.get(key), ensure_ascii=False)
+                        _w = json.dumps(want.get(key), ensure_ascii=False)
+                        # print the FIRST DIVERGING CHARACTER with a window: two long traces share a long prefix,
+                        # and a fixed [:600] slice prints two identical-looking lines for a one-value difference.
+                        _d = next((i for i in range(min(len(_g), len(_w))) if _g[i] != _w[i]), min(len(_g), len(_w)))
+                        print("  %s differs at %d (got %dB want %dB)" % (key, _d, len(_g), len(_w)))
+                        print("  %s GOT : ...%s" % (key, _g[max(0, _d - 120):_d + 200]))
+                        print("  %s WANT: ...%s" % (key, _w[max(0, _d - 120):_d + 200]))
     print("ORACLE tool_dispatch_flow: %d cases, %d mismatches" % (n, mism))
     if n == 0:
         return 1

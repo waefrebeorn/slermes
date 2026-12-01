@@ -94,7 +94,7 @@
 
 /* _SYNC_FALLBACK_NOTES / _BACKGROUND_NOTES (byte-pinned). */
 #define TD_NOTE_NO_ASYNC \
-    "background=true is not available in this session " TD_EMDASH " it cannot " \
+    "Background delegation is not available in this session " TD_EMDASH " it cannot " \
     "receive a detached subagent result after the turn ends (a " \
     "finite chat using -Q, --oneshot, or non-TTY stdio, `hermes -z`, a /bg background task, a cron " \
     "job, a Kanban worker, or a stateless HTTP endpoint). The subagent(s) ran SYNCHRONOUSLY and the result is included above."

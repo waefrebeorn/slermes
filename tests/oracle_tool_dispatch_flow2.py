@@ -66,7 +66,8 @@ except (AttributeError, ValueError, OSError):
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
-if not (QUARRY / "tools" / "delegate_tool_child_run.py").is_file():
+if not (QUARRY / "agent" / "subagents" / "child_run.py").is_file() \
+        and not (QUARRY / "tools" / "delegate_tool_child_run.py").is_file():
     QUARRY = Path.home() / "hermes-agent"
 os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
@@ -74,6 +75,16 @@ os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 
 ANN_FLAG = __future__.annotations.compiler_flag
+
+def _qsrc(rel: str) -> str:
+    """Quarry path for *rel*, following upstream's own moves (tools/delegate_* -> agent/subagents/*)."""
+    try:
+        sys.path.insert(0, str(_HERE.parent))
+        import quarry_paths
+        return quarry_paths.quarry_src(rel)
+    except Exception:
+        return str(QUARRY / rel)
+
 
 # drive keys == live names (gate methods carry the PrefixCacheGate. prefix)
 FUNCS = [
@@ -557,7 +568,9 @@ def load_ns():
         "failure_cause_gloss": _stub_fn("failure_cause_gloss"),
     })
     for rel, fns, classes, assigns in EXTRACT:
-        path = str(QUARRY / rel)
+        # upstream moved the delegate_* family into agent/subagents/; a hardcoded quarry path grades the area
+        # SILENT (no case runs) instead of red, so resolve through the shared old->new table.
+        path = _qsrc(rel)
         src = Path(path).read_text(encoding="utf-8")
         tree = ast.parse(src)
         for n in tree.body:

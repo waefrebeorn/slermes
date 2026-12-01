@@ -103,7 +103,11 @@ RENAMES = {
     "tools/transcription_audio.py": "speech/transcription/audio.py",
     "tools/transcription_cloud.py": "speech/transcription/cloud.py",
     "tools/transcription_command.py": "speech/transcription/command.py",
-    "tools/transcription_common.py": "speech/transcription/__init__.py",
+    # 42866787a1 renamed it: the constants/envelopes module became ``settings`` (the package
+    # __init__ is a docstring only, so the old row resolved to a file with none of the names).
+    "tools/transcription_common.py": "speech/transcription/settings.py",
+    "tools/transcription_chunking.py": "speech/transcription/chunking.py",
+    "tools/transcription_whisper_cpp.py": "speech/transcription/whisper_cpp.py",
     "tools/transcription_local.py": "speech/transcription/local.py",
     "tools/transcription_streaming.py": "speech/transcription/streaming.py",
     "tools/stt_lease.py": "speech/transcription/lease.py",
@@ -126,12 +130,17 @@ RENAMES = {
     "tools/browser_lightpanda.py": "browser/lightpanda.py",
     "tools/browser_session_cdp.py": "browser/session_cdp.py",
     "tools/browser_session_sandbox.py": "browser/session_sandbox.py",
+    "tools/browser_session_real_profile.py": "browser/session_real_profile.py",
     "tools/browser_supervisor_frames.py": "browser/supervisor_frames.py",
+    # 55866ee0fb also lifted the Bot Desktop's browser out of tools/bot_desktop/ (R093 rename).
+    "tools/bot_desktop/browser.py": "browser/desktop_profile.py",
     # refactor(agent) 4ae91d1a13: the delegation runtime -> agent/subagents/
     "tools/delegate_tool_child_run.py": "agent/subagents/child_run.py",
     "tools/delegate_tool_config.py": "agent/subagents/config.py",
     "tools/delegate_tool_continue.py": "agent/subagents/continuation.py",
     "tools/delegate_tool_dispatch.py": "agent/subagents/spawn.py",
+    "tools/delegate_tool_auto_resume.py": "agent/subagents/auto_resume.py",
+    "tools/delegate_tool_prefix_gate.py": "agent/subagents/prefix_gate.py",
     "tools/delegate_tool_progress.py": "agent/subagents/progress.py",
     "tools/delegate_tool_registry.py": "agent/subagents/registry.py",
     "tools/delegate_tool_results.py": "agent/subagents/results.py",
@@ -141,8 +150,10 @@ RENAMES = {
     "tools/delegate_tool_toolsets.py": "agent/subagents/toolsets.py",
     "tools/delegate_tool_tuning.py": "agent/subagents/tuning.py",
     "tools/delegation_redaction.py": "agent/subagents/redaction.py",
-    "tools/async_delegation_worker.py": "agent/subagents/background.py",
-    "tools/process_registry_notifications.py": "hermes_cli/cli_process_notifications.py",
+    "tools/async_delegation_recovery_hints.py": "agent/subagents/recovery_hints.py",
+    "tools/async_delegation_worker.py": "agent/subagents/worker_ledger.py",
+    # R099 in 4ae91d1a13: the notice renderer followed the completion-notice package, not the CLI.
+    "tools/process_registry_notifications.py": "agent/completion_notices/rendering.py",
     # merged into a neighbouring module
     "tools/tool_output_truncate.py": "tools/tool_output_limits.py",
     # refactor(providers) 5829608b49: gemini + solstice -> the bundled google plugin
@@ -264,6 +275,50 @@ def quarry_src(rel: str) -> str:
     raise FileNotFoundError(
         f"quarry_src: {rel} is gone from {QUARRY}; add a RENAMES entry. "
         f"candidates by basename: {matches[:6] or '<none>'} (see: git log --diff-filter=D -- {rel})")
+
+def _defines(path: str, name: str) -> bool:
+    """True when *path* declares a function/class named *name* at any nesting level."""
+    import ast
+
+    try:
+        tree = ast.parse(open(path, encoding="utf-8").read())
+    except (OSError, SyntaxError):
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == name:
+            return True
+    return False
+
+
+def quarry_def_src(rel: str, name: str) -> str:
+    """Absolute path of the quarry file that currently DEFINES *name*.
+
+    `quarry_src()` answers "where is this MODULE", which is a different question: `edit_message()`
+    stayed in the discord adapter while the slash-command helpers moved into a sibling module
+    (`adapter.py` -> `adapter_command_sync.py`, upstream c1a3cb0e83 "move slash-command registry
+    diff into adapter_command_sync", code moved unchanged). The path still resolves, so the oracle
+    loads fine and then dies with `missing defs: ['_normalize_permissions']` -- a def move wearing
+    the costume of a port defect. Same for `_hm_cmd_egress`, which did not move at all: f2b19fd37c
+    retired the folded `/egress` command and deleted its handler.
+
+    Search order: the declaring module, then every sibling file in its package directory (the module
+    was split, not deleted). Raise with the searched set when nothing declares it, so a deletion is
+    distinguishable from a move without reading git.
+    """
+    import glob
+
+    first = quarry_src(rel)
+    if _defines(first, name):
+        return first
+    pkg = os.path.dirname(first)
+    siblings = sorted(p for p in glob.glob(os.path.join(pkg, "*.py")) if p != first)
+    for path in siblings:
+        if _defines(path, name):
+            return path.replace("\\", "/")
+    raise FileNotFoundError(
+        f"quarry_def_src: no def {name!r} in {rel} or its {len(siblings)} package sibling(s) "
+        f"under {pkg}; it was deleted, not moved (check: git log -S'def {name}' -- {rel})")
+
 
 def quarry_stub(name: str, **overrides):
     """A module stub that STARTS with the real quarry module's attributes.

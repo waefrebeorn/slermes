@@ -70,7 +70,7 @@ struct json_t *w16_delegateto_2d04d4_batch_progress(const struct json_t *child_a
 struct json_t *w16_delegateto_2d04d4_sync_note(const char *reason) {
     if (!reason) return json_null();
     if (!strcmp(reason, "no_async"))
-        return json_string("background=true is not available in this session — it cannot "
+        return json_string("Background delegation is not available in this session — it cannot "
             "receive a detached subagent result after the turn ends (a finite chat using -Q, "
             "--oneshot, or non-TTY stdio, `hermes -z`, a /bg background task, a cron job, a "
             "Kanban worker, or a stateless HTTP endpoint). The subagent(s) ran SYNCHRONOUSLY "
