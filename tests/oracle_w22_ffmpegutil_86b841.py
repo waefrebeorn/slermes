@@ -1,3 +1,9 @@
+
+
+# ISOLATED_ENV -- tests/bake_all_oracles.py reads this marker and runs the harness AND this oracle under one
+# fresh temp HOME/SLERMES_HOME. Without it the two processes expand $SLERMES_HOME in the same case to
+# different directories, which reads as a port defect (measured 2026-12-01: 11/21 cases in
+# w22_ffmpegutil_86b841 were exactly that).
 #!/usr/bin/env python3
 """Differential oracle for plugins/platforms/discord/ffmpeg_utils.py
 (gate w22_ffmpegutil_86b841).
@@ -42,7 +48,15 @@ WANTED = {"expand", "resolve"}
 # The fixtures that name $SLERMES_HOME (and the seeded winget trees under it)
 # only mean anything when the harness runs with the runner's isolated temp home.
 if not os.environ.get("SLERMES_HOME") or not os.environ.get("HOME"):
-    raise SystemExit("w22_ffmpegutil_86b841 needs SLERMES_HOME/HOME from the runner")
+    # Stand alone instead of refusing: the bake never sets these, so refusing made the area print nothing while its
+    # old expectation graded MATCH (the fake-green class, measured 2026-12-01).
+    import tempfile as _tf
+    _tmp = _tf.mkdtemp(prefix="w22_home_")
+    os.environ["HOME"] = _tmp
+    os.environ["USERPROFILE"] = _tmp
+    os.environ["SLERMES_HOME"] = _tmp
+    os.environ["LOCALAPPDATA"] = os.path.join(_tmp, "AppData", "Local")
+    os.makedirs(os.environ["LOCALAPPDATA"], exist_ok=True)
 
 
 def seed_trees(local_appdata, seed):

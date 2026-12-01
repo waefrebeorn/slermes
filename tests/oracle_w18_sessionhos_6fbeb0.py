@@ -31,11 +31,11 @@ def _pkg(name):
 
 
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    # A plain ModuleType cannot answer a name upstream added since this oracle was written; the stubkit
+    # delegates unknown names to the real quarry module, so a rename keeps the area measurable.
+    import oracle_stubkit as _kit
+    m = _kit.stubber(Q)(name, **attrs)
     m.__path__ = []
-    for k, v in attrs.items():
-        setattr(m, k, v)
-    sys.modules[name] = m
     return m
 
 

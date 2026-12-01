@@ -29,14 +29,17 @@ _mod("ruamel.yaml.error", YAMLError=_YAMLError)
 _mod("ruamel.yaml.resolver", VersionedResolver=_VersionedResolver)
 
 import hermes_cli  # parent-package bootstrap
-from hermes_cli import left_core_migration as live
+# hermes_cli.left_core_migration became a PACKAGE and _first_cause moved into its .migrate submodule; importing the
+# package and reaching for the name gave "has no attribute '_first_cause'" and graded the area SILENT.
+from hermes_cli.left_core_migration import migrate as live
+from hermes_cli.left_core_migration import provider_use as _provider_use
 
 def compute(r):
     fn = r.get("func")
     if fn == "first_cause":
         return live._first_cause(r.get("error", ""))
     if fn == "delegation_routes":
-        return live._delegation_backend_routes(r.get("delegation") or {})
+        return _provider_use._delegation_backend_routes(r.get("delegation") or {})
     return None
 
 total = mism = 0

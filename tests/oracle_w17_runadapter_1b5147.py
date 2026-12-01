@@ -12,8 +12,23 @@ if Q not in sys.path:
     sys.path.insert(0, Q)
 
 
+class _StubModule(types.ModuleType):
+    """Answers any missing attribute with a noop. These areas stub ~10 collaborators whose import surface is renamed
+    upstream without notice; a plain ModuleType turns one renamed name into ImportError and the area grades SILENT
+    (measured 2026-12-01: gateway.restart gained is_foreign_startup_conflict and this oracle stopped starting).
+    Dunders still raise, or the import machinery breaks."""
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return _noop
+
+
+_noop = lambda *a, **k: None
+
+
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    m = _StubModule(name)
     for k, v in attrs.items():
         setattr(m, k, v)
     sys.modules[name] = m
@@ -21,7 +36,16 @@ def _mod(name, **attrs):
 
 
 gateway = _mod("gateway"); gateway.__path__ = []
-class Platform:
+class _PlatformMeta(type):
+    # run_adapters_recovery keeps growing references to Platform.X (WHATSAPP appeared upstream); the enum is only used
+    # for identity comparisons here, so any name resolves to its own string.
+    def __getattr__(cls, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return name
+
+
+class Platform(metaclass=_PlatformMeta):
     LOCAL = "local"; RELAY = "relay"
     def __init__(self, value): self.value = value
 _mod("gateway.config", Platform=Platform)

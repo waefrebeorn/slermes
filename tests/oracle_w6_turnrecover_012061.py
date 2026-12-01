@@ -26,9 +26,10 @@ def _stub(name, **attrs):
             pm = types.ModuleType(pn)
             pm.__path__ = [Q + "/" + "/".join(parts[:i])]
             sys.modules[pn] = pm
-    m = types.ModuleType(name)
-    for k, v in attrs.items():
-        setattr(m, k, v)
+    # Permissive: an upstream rename (CONTEXT_PRESSURE_REASONS arrived in agent.error_classifier) must not turn a
+    # missing stub attribute into ImportError inside the reference -- that graded this area green while nothing ran.
+    import oracle_stubkit as _kit
+    m = _kit.stubber(Q)(name, **attrs)
     sys.modules[name] = m
     return m
 

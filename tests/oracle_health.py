@@ -80,16 +80,56 @@ def _stamp(path: str) -> str:
     return "%d:%d" % (st.st_size, int(st.st_mtime))
 
 
+def sample_input(area: str, n: int = 12) -> bytes:
+    """One real case beats an empty stdin.
+
+    Empty stdin proves only that the oracle survives import. An oracle that answers "0 cases" to empty input (a
+    deliberate guard, e.g. `VACUOUS ...: 0 cases reached the oracle`) is indistinguishable from one that died, which is
+    why the first version of this gate flagged w27_adapter_878564_p1..p5 as FAKE_GREEN when those areas were baked at
+    45/54 cases, 0 mismatches. Feeding one recorded case asks the question that matters: does the reference still load
+    AND answer?
+    """
+    path = os.path.join(REPO, "tests", "fixtures", area + ".jsonl")
+    # A sample, not one case: several oracles refuse fewer than 10 ("a gate needs real coverage", w27_adapter_878564_p*).
+    try:
+        with open(path, "rb") as fh:
+            out = []
+            for line in fh:
+                if line.strip():
+                    out.append(line if line.endswith(b"\n") else line + b"\n")
+                    if len(out) >= n:
+                        break
+            return b"".join(out)
+    except OSError:
+        return b""
+
+
 def check(path: str) -> tuple[str, str, str]:
     area = os.path.basename(path)[len("oracle_"):-len(".py")]
     try:
-        run = subprocess.run([PY, path], input=b"", capture_output=True, timeout=180,
+        run = subprocess.run([PY, path], input=sample_input(area), capture_output=True, timeout=180,
                              env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8"))
     except subprocess.TimeoutExpired:
         return area, "NO_VERDICT", "timed out after 180s"
     out = (run.stdout + b"\n" + run.stderr).decode("utf-8", "replace")
-    if re.search(r"^ORACLE ", out, re.M):
-        return area, "OK", ""
+    m = re.search(r"^ORACLE .*?: (\d+) cases", out, re.M)
+    if m:
+        if int(m.group(1)) > 0:
+            return area, "OK", ""
+        return area, "NO_VERDICT", "verdict line reports 0 cases (fixture empty or unreadable)"
+    # JSON-mode oracles (turn_retry_state) answer per case and print no summary line: their verdict IS the corrected
+    # case stream. One parseable object is a verdict; zero is not.
+    json_lines = 0
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith("{") and s.endswith("}"):
+            try:
+                json.loads(s)
+                json_lines += 1
+            except ValueError:
+                pass
+    if json_lines:
+        return area, "OK", "json-mode (%d lines)" % json_lines
     tail = [l for l in out.strip().splitlines() if l.strip()]
     last = tail[-1][:160] if tail else "<no output>"
     verdict = "SETUP_FAILED" if any(m in out for m in SETUP_MARKERS) else "NO_VERDICT"
@@ -129,14 +169,25 @@ def main(argv: list[str]) -> int:
     if todo:
         _save_cache(cache)
 
+    # An oracle with neither a fixture nor a recorded expectation is a tool (tests/oracle_drift.py, oracle_health.py
+    # itself), not an area: it has no C harness and the sweep never grades it. Counting it as broken would bury the real
+    # findings in noise.
+    def _is_area(a: str) -> bool:
+        return (os.path.isfile(os.path.join(TESTS, "fixtures", a + ".jsonl"))
+                or os.path.isfile(os.path.join(EXPECTED, a + ".expected")))
+
+    nonarea = [(a, d) for a, v, d, g in rows if v != "OK" and not _is_area(a)]
+    rows = [r for r in rows if _is_area(r[0]) or r[1] == "OK"]
     fake = [(a, d) for a, v, d, green in rows if v != "OK" and green]
     broken = [(a, v, d) for a, v, d, green in rows if v != "OK"]
 
     for area, verdict, detail in broken:
         flag = "FAKE_GREEN" if any(a == area for a, _ in fake) else verdict
         print("%-14s %-42s %s" % (flag, area, detail))
-    print("\n%d oracles, %d reached a verdict, %d did not, %d FAKE_GREEN"
-          % (len(rows), len(rows) - len(broken), len(broken), len(fake)))
+    print("\n%d oracles, %d reached a verdict, %d did not, %d FAKE_GREEN%s"
+          % (len(rows), len(rows) - len(broken), len(broken), len(fake),
+             ("  (%d non-area oracles skipped: %s)" % (len(nonarea), ", ".join(a for a, _ in nonarea)))
+             if nonarea else ""))
     if verbose:
         for area, verdict, detail, green in rows:
             if verdict == "OK":

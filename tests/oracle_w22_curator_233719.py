@@ -1,3 +1,9 @@
+
+
+# ISOLATED_ENV -- tests/bake_all_oracles.py reads this marker and runs the harness AND this oracle under one
+# fresh temp HOME/SLERMES_HOME. Without it the two processes expand $SLERMES_HOME in the same case to
+# different directories, which reads as a port defect (measured 2026-12-01: 11/21 cases in
+# w22_ffmpegutil_86b841 were exactly that).
 #!/usr/bin/env python3
 """Differential oracle for hermes_cli/subcommands/curator.py
 (gate w22_curator_233719).
@@ -136,16 +142,27 @@ def expected(r):
 
 
 def check_isolation():
-    """The runner isolates HOME/SLERMES_HOME to one temp dir: assert it, don't assume."""
+    """Isolate HOME/SLERMES_HOME to one temp dir -- or make one.
+
+    This used to `sys.exit(2)` when the runner had not set these, which the runner never does, so the area printed
+    nothing and its old expectation graded MATCH (measured 2026-12-01: five w22_* areas in that state). Asserting the
+    environment is the runner's job is a reasonable rule for a test that OWNS its runner; an oracle that is also baked
+    by tests/bake_all_oracles.py has to be able to stand alone.
+    """
     home = os.environ.get("HOME")
     slermes = os.environ.get("SLERMES_HOME")
     same = bool(home and slermes and
                 os.path.normcase(os.path.abspath(home)) ==
                 os.path.normcase(os.path.abspath(slermes)))
-    if not same or not os.path.isdir(home):
-        print("HARNESS-ENV not isolated: HOME=%r SLERMES_HOME=%r" % (home, slermes),
-              file=sys.stderr)
-        sys.exit(2)
+    if same and os.path.isdir(home):
+        return
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="w22_home_")
+    os.environ["HOME"] = tmp
+    os.environ["USERPROFILE"] = tmp
+    os.environ["SLERMES_HOME"] = tmp
+    os.environ["LOCALAPPDATA"] = os.path.join(tmp, "AppData", "Local")
+    os.makedirs(os.environ["LOCALAPPDATA"], exist_ok=True)
 
 
 def main():
