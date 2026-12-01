@@ -1299,7 +1299,10 @@ static json_t *da2_get_discord_command_sync_policy(da2_ctx_t *ctx, const json_t 
     return json_string("safe");
 }
 
-/* PoP: da2_normalize_permissions @ plugins/platforms/discord/adapter.py:_normalize_permissions */
+/* Moved with the command-sync mixin upstream (c1a3cb0e83, "code is moved unchanged"): the def now
+ * lives in plugins/platforms/discord/adapter_command_sync.py (DiscordCommandSyncMixin, def at :58).
+ * The PoP line stays on ONE line so check_dead_ports' single-line claim scan still sees it. */
+/* PoP: da2_normalize_permissions @ plugins/platforms/discord/adapter_command_sync.py:_normalize_permissions */
 static json_t *da2_normalize_permissions(da2_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     const json_t *value = json_obj_get(args, "value");
@@ -1413,7 +1416,9 @@ static json_t *da2_list_field(const json_t *payload, const char *key, json_t **e
     return NULL;
 }
 
-/* PoP: da2_canonicalize_app_command_option @ plugins/platforms/discord/adapter.py:_canonicalize_app_command_option */
+/* Moved with the command-sync mixin upstream (c1a3cb0e83): def at :64 of
+ * plugins/platforms/discord/adapter_command_sync.py (DiscordCommandSyncMixin). */
+/* PoP: da2_canonicalize_app_command_option @ plugins/platforms/discord/adapter_command_sync.py:_canonicalize_app_command_option */
 static json_t *da2_canonicalize_app_command_option(da2_ctx_t *ctx, const json_t *args) {
     const json_t *payload = json_obj_get(args, "payload");
     json_t *err = NULL;
@@ -1497,7 +1502,9 @@ static json_t *da2_canonicalize_app_command_option(da2_ctx_t *ctx, const json_t 
     return out;
 }
 
-/* PoP: da2_canonicalize_app_command_payload @ plugins/platforms/discord/adapter.py:_canonicalize_app_command_payload */
+/* Moved with the command-sync mixin upstream (c1a3cb0e83): def at :33 of
+ * plugins/platforms/discord/adapter_command_sync.py (DiscordCommandSyncMixin). */
+/* PoP: da2_canonicalize_app_command_payload @ plugins/platforms/discord/adapter_command_sync.py:_canonicalize_app_command_payload */
 static json_t *da2_canonicalize_app_command_payload(da2_ctx_t *ctx, const json_t *args) {
     const json_t *payload = json_obj_get(args, "payload");
     json_t *err = NULL;

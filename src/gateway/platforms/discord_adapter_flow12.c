@@ -433,7 +433,9 @@ static json_t *da12_is_length_overflow_error(da12_ctx_t *ctx, const json_t *args
     return json_bool(c1 && c2);
 }
 
-/* PoP: da12_normalize_permissions @ plugins/platforms/discord/adapter.py:DiscordAdapter._normalize_permissions */
+/* Moved with the command-sync mixin upstream (c1a3cb0e83): @staticmethod at :58 of
+ * plugins/platforms/discord/adapter_command_sync.py (DiscordCommandSyncMixin). */
+/* PoP: da12_normalize_permissions @ plugins/platforms/discord/adapter_command_sync.py:_normalize_permissions */
 static json_t *da12_normalize_permissions(da12_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     const json_t *v = json_obj_get(args, "value");
