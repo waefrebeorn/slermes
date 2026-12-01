@@ -1877,18 +1877,17 @@ bool gwb_accepts_kwarg(const json_t *params, const char *name, bool var_kw, bool
 }
 
 /* PoP: gwb_prepare_tts_text @ gateway/platforms/base.py:prepare_tts_text */
-char *gwb_prepare_tts_text(const char *text, const gwb_seams_t *s) {
+/* Returns the normalizer's value verbatim: `return prepare_spoken_text(...)` can be None, and None != "". */
+json_t *gwb_prepare_tts_text(const char *text, const gwb_seams_t *s) {
     const char *t = text ? text : "";
     json_t *a = args0();
     asets(a, "text", t);
     json_set(a, "max_chars", json_null());
-    json_t *r = gwb_call(s, "spoken", a);
+    /* base.py:3009 `from speech.synthesis.text_normalize import prepare_spoken_text` -- name the seam after the
+       function that is actually called, not the module that used to hold it. */
+    json_t *r = gwb_call(s, "prepare_spoken_text", a);
     json_free(a);
-    if (!gwb_raise_class(r)) {
-        char *out = jstr(r) ? strdup(jstr(r)) : strdup("");
-        json_free(r);
-        return out;
-    }
+    if (!gwb_raise_class(r)) return r;
     json_free(r);
     /* Fallback: re.sub(r'<think[\s>].*?</think>', ' ', text, DOTALL) then
      * re.sub(r'[*_`\[\]()]', '', ...).strip(). */
@@ -1917,7 +1916,9 @@ char *gwb_prepare_tts_text(const char *text, const gwb_seams_t *s) {
         stage2[o2++] = c;
     }
     stage2[o2] = '\0';
-    char *out = str_strip(stage2);
+    char *trimmed = str_strip(stage2);
+    json_t *out = json_string(trimmed ? trimmed : "");
+    free(trimmed);
     free(stage1); free(stage2);
     return out;
 }
@@ -3091,44 +3092,44 @@ bool gwb_acquire_platform_lock(json_t *st, const char *scope, const char *identi
         }
         json_free(pidr);
     }
-    const json_t *pidv = (existing && existing->type == JSON_OBJECT)
-                         ? json_obj_get(existing, "pid") : NULL;
+    /* base.py:2155-2158 -- the refusal text and the "this is my own home" verdict come from
+     * gateway.status_scoped_locks.scoped_lock_conflict(existing, resource_desc), NOT from base.py. The port
+     * rebuilt the sentence locally from owner_label, which produced a different message and dropped
+     * `_platform_lock_own_home_code` (own_home = whether a `hermes --profile ... gateway stop` can fix it).
+     */
     a = args0();
     aset(a, "existing", existing);
-    json_t *labelr = gwb_call(s, "owner_label", a);
+    asets(a, "resource_desc", resource_desc);
+    json_t *conflict = gwb_call(s, "scoped_lock_conflict", a);
     json_free(a);
-    const char *owner_profile = jstr(labelr);
-    char pid_part[64] = "";
-    if (jtruth(pidv)) snprintf(pid_part, sizeof(pid_part), " (PID %lld)", (long long)pidv->num_val);
-    char holder[256];
-    if (owner_profile && owner_profile[0])
-        snprintf(holder, sizeof(holder), " by the '%s' profile gateway%s", owner_profile, pid_part);
-    else
-        snprintf(holder, sizeof(holder), "%s", pid_part);
-    char remedy[256];
-    if (owner_profile && owner_profile[0])
-        snprintf(remedy, sizeof(remedy),
-                 " Stop that gateway first (hermes --profile %s gateway stop).", owner_profile);
-    else
-        snprintf(remedy, sizeof(remedy), " Stop the other gateway first.");
-    char msg[1024];
-    snprintf(msg, sizeof(msg), "%s already in use%s.%s",
-             resource_desc ? resource_desc : "", holder, remedy);
-    char *name = adapter_name(st);
+    if (gwb_raise_class(conflict)) {
+        json_free(conflict); json_free(r); json_free(existing); json_free(lock_meta);
+        return false;
+    }
+    const char *message = "";
+    bool own_home = false;
+    if (conflict && conflict->type == JSON_OBJECT) {
+        const json_t *m = json_obj_get(conflict, "message");
+        const json_t *oh = json_obj_get(conflict, "own_home");
+        message = jstr(m) ? jstr(m) : "";
+        own_home = jtruth(oh);
+    }
+    char *aname = adapter_name(st);
     char logmsg[1200];
-    snprintf(logmsg, sizeof(logmsg), "[%s] %s", name, msg);
-    seam_log(s, "error", logmsg);
-    free(name);
+    snprintf(logmsg, sizeof(logmsg), "[%s] %s", aname, message);
+    seam_log(s, own_home ? "warning" : "error", logmsg);
+    free(aname);
     char code[128];
     snprintf(code, sizeof(code), "%s_lock", scope ? scope : "");
+    json_set(st, "_platform_lock_own_home_code", own_home ? json_string(code) : json_null());
     a = args0();
     asets(a, "code", code);
-    asets(a, "message", msg);
+    asets(a, "message", message);
     asetb(a, "retryable", true);
     json_t *rf = gwb_call(s, "set_fatal_error", a);
     json_free(a);
     json_free(rf);
-    json_free(labelr);
+    json_free(conflict);
     json_free(r);
     json_free(existing);
     json_free(lock_meta);
@@ -3357,7 +3358,15 @@ void gwb_flush_text_batch_now(json_t *st, const char *key, const gwb_seams_t *s)
     if (event) {
         gwb_dispatch_text_batch(st, event, s);
         json_free(event);
+        return;
     }
+    /* No pending batch: the reference returns `asyncio.sleep(0)` (base.py:2478) and the caller awaits it, so the
+     * yield is observable. The port returned nothing, which removed the await point. */
+    json_t *sa = args0();
+    asetn(sa, "delay", 0);
+    json_t *sr = gwb_call(s, "sleep", sa);
+    json_free(sa);
+    json_free(sr);
 }
 
 /* PoP: gwb_spawn_drain_task @ gateway/platforms/base.py:_spawn_drain_task */

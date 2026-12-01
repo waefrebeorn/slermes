@@ -275,7 +275,7 @@ static void run_case(const char *func, const json_t *in, json_t *out) {
     } else if (!strcmp(func, "accepts_kwarg")) {
         ret_bool(out, gwb_accepts_kwarg(J("params"), S("name"), B("var_kw", false), B("unknown", false)));
     } else if (!strcmp(func, "prepare_tts_text")) {
-        ret_str(out, gwb_prepare_tts_text(S("text"), sp));
+        ret_json(out, gwb_prepare_tts_text(S("text"), sp));
     } else if (!strcmp(func, "media_delivery_scope")) {
         ret_json(out, gwb_media_delivery_scope(st, J("source"), sp));
     } else if (!strcmp(func, "pending_recovery_owners")) {

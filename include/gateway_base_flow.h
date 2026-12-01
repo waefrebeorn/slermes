@@ -351,7 +351,7 @@ bool gwb_accepts_kwarg(const json_t *params, const char *name, bool var_kw, bool
 /* prepare_tts_text: seam "spoken" (tools.tts_text_normalize.prepare_spoken_text;
  * result string or {"__raise__": ...}); fallback regex path ported directly. */
 /* PoP: gwb_prepare_tts_text @ gateway/platforms/base.py:prepare_tts_text */
-char *gwb_prepare_tts_text(const char *text, const gwb_seams_t *s);
+json_t *gwb_prepare_tts_text(const char *text, const gwb_seams_t *s);
 
 /* _media_delivery_scope: seam "scope_resolve" (runner._media_delivery_scope_for_source;
  * context object or raise). Returns NEW {"noop": true} or the resolved context. */

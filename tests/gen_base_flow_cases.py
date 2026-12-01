@@ -459,9 +459,22 @@ add("deliver_media_attachments", st=st(), event=event(), media_files=[["/x.mp3",
 add("acquire_platform_lock", st=st(_platform_lock_takeover_allowed=False, _platform_lock_takeover_attempted=False),
     scope="telegram", identity="id1", resource_desc="Telegram bot",
     seams={"acquire_lock": {"acquired": True, "existing": None}, "set_fatal_error": None})
+# base.py:2155 delegates the refusal text to gateway.status_scoped_locks.scoped_lock_conflict; the port used to
+# rebuild the sentence from owner_label, so the seam here IS the contract.
+_LOCK_MSG_OTHER = ("Telegram bot already in use by the 'p2' profile gateway (PID 99). "
+                   "Stop that gateway first (hermes --profile p2 gateway stop).")
 add("acquire_platform_lock", st=st(_platform_lock_takeover_allowed=False, _platform_lock_takeover_attempted=False),
     scope="telegram", identity="id1", resource_desc="Telegram bot",
-    seams={"acquire_lock": {"acquired": False, "existing": {"pid": 99}}, "owner_label": "p2", "set_fatal_error": None, "log": None})
+    seams={"acquire_lock": {"acquired": False, "existing": {"pid": 99}},
+           "scoped_lock_conflict": {"message": _LOCK_MSG_OTHER, "own_home": False},
+           "set_fatal_error": None, "log": None})
+# own_home=True: the reference logs a WARNING (not an error) and records _platform_lock_own_home_code
+add("acquire_platform_lock", st=st(_platform_lock_takeover_allowed=False, _platform_lock_takeover_attempted=False),
+    scope="telegram", identity="id1", resource_desc="Telegram bot",
+    seams={"acquire_lock": {"acquired": False, "existing": {"pid": 99}},
+           "scoped_lock_conflict": {"message": "Telegram bot already in use by this profile's own gateway "
+                                              "(PID 99). Stop it first.", "own_home": True},
+           "set_fatal_error": None, "log": None})
 add("acquire_platform_lock", st=st(_platform_lock_takeover_allowed=True, _platform_lock_takeover_attempted=False),
     scope="telegram", identity="id1", resource_desc="Telegram bot",
     seams={"acquire_lock": [{"acquired": False, "existing": {"pid": 99}}, {"acquired": True, "existing": None}], "takeover": 99, "set_fatal_error": None, "log": None})

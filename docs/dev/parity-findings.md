@@ -2230,3 +2230,34 @@ defects, all found only after the gate was unblocked:
 Six cases added for the profile branch (reservation returned, `None` reservation falls through, lookup raising, reserve
 raising, explicit `max_tokens` short-circuit, argument threading). A `return reserved` mutation produces 2 mismatches;
 restored, **185 cases, 0 mismatches**, recorded, swept MATCH.
+
+
+## F97 — base_flow: 15 -> 0 of 416, and three of them were not port bugs
+
+`base_flow` (gateway/platforms/base.py) carried 15 recorded mismatches that decomposed into four unrelated classes:
+
+1. **`prepare_tts_text` (3).** The reference (:3000-3011) is now
+   `try: from speech.synthesis.text_normalize import prepare_spoken_text; return prepare_spoken_text(text,
+   max_chars=None) except Exception: <old regex path>`. Two defects: the oracle stubbed
+   `tools.tts_text_normalize` -- a path the reference no longer imports, so the *real* normalizer ran untraced -- and
+   the port returned `""` for a `None` normalizer result when the reference returns `None` verbatim (the signature had
+   to become `json_t *`; a str-returning C port cannot represent the difference).
+2. **`_flush_text_batch_now` (1).** With no pending batch the reference returns `asyncio.sleep(0)` (:2478) and the
+   caller awaits it; the port returned nothing, deleting an observable await point.
+3. **`_acquire_platform_lock` (3 inheriting PYERRs + 1).** The refusal text moved out of base.py into
+   `gateway.status_scoped_locks.scoped_lock_conflict(existing, resource_desc)` (:2155), which also returns
+   `own_home` -- the port rebuilt the sentence locally from `owner_label` and never set
+   `_platform_lock_own_home_code`. `own_home=True` also flips the log from `error` to `warning` (:2156), which the
+   port could not express at all.
+4. **Oracle fake-stack (11 PYERRs, 3 classes).** `KeyError('TextDebounceState')` -- the dataclass exec failed inside a
+   silent `except: pass`, so the name was simply unbound; `AttributeError: BasePlatformAdapter has no attribute
+   'send_image'` -- `send_animation` awaits it (:2903); `ImportError: scoped_lock_conflict` -- the stub listed only
+   `release_scoped_lock`. **A silent skip and a silent stub both read as "port differences".**
+
+Two encoding rules learnt the hard way: the fixture generator (`tests/gen_base_flow_cases.py`) is the source of truth
+for `tests/base_flow_fixture` cases (editing the .jsonl is pointless -- it is regenerated and the harness embeds it as
+`tests/base_flow_cases.h`), and an oracle seam scripted as a LIST is a per-call SEQUENCE, so a 2-tuple must be
+scripted as one object (`{"message": ..., "own_home": ...}`), never as `[msg, own_home]`.
+
+Mutation: forcing `own_home=false` in the port yields 1 mismatch; restored, **416 cases, 0 mismatches**, recorded,
+swept MATCH.

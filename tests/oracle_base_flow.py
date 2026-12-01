@@ -473,6 +473,24 @@ def extract():
                 exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec"), ns)
             except Exception:
                 pass
+    # A silently-skipped class is worse than a loud one: text_debounce_cancel_timer fell over with
+    # KeyError('TextDebounceState') for 4 cases because exec of the dataclass raised and was swallowed above.
+    if "TextDebounceState" not in ns:
+        import dataclasses as _dc
+
+        @_dc.dataclass
+        class _TextDebounceStateFallback:
+            event: object = None
+            task: object = None
+            first_ts: float = 0.0
+            last_ts: float = 0.0
+            queued: list = _dc.field(default_factory=list)
+
+            def cancel_timer(self, *, unless=None):
+                if self.task is not None and self.task is not unless and not self.task.done():
+                    self.task.cancel()
+
+        ns["TextDebounceState"] = _TextDebounceStateFallback
     # Module-level functions.
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in ALL_DEFS:
@@ -702,7 +720,7 @@ ARGSPEC = {
                                   "error_code": k.get("error_code"),
                                   "error_message": k.get("error_message")},
     "factory": lambda a, k: {"name": ga(a, k, 0, ["name"])},
-    "spoken": lambda a, k: {"text": ga(a, k, 0, ["text"]), "max_chars": k.get("max_chars")},
+    "prepare_spoken_text": lambda a, k: {"text": ga(a, k, 0, ["text"]), "max_chars": k.get("max_chars")},
     "scope_resolve": _src,
     "delivery_adapter": _src,
     "stop_typing_meta": lambda a, k: {"chat_id": ga(a, k, 0, ["chat_id"]), "metadata": ga(a, k, 1, ["metadata"])},
@@ -922,6 +940,11 @@ def install_base_stubs(ns):
     })
     _mkmod("gateway.status_scoped_locks", {
         "release_scoped_lock": modstub("release_lock", ARGSPEC["release_lock"]),
+        # base.py's acquire_platform_lock imports this from the same module (:status_scoped_locks:47); the stub
+        # listing only release_scoped_lock made the import raise ImportError on 4 cases.
+        # (_acquire_platform_lock does `message, own_home = scoped_lock_conflict(...)`: the stub must return a
+        # 2-tuple, not None, or the caller dies with "cannot unpack non-iterable NoneType object")
+        "scoped_lock_conflict": _scoped_lock_conflict_stub,
     })
     _mkmod("gateway.status_lock_dir", {"ScopedLockDirUnusable": ScopedLockDirUnusable})
     _mkmod("hermes_dir_acl", {"unusable_dir_remedy": ns["unusable_dir_remedy"],
@@ -993,7 +1016,12 @@ def install_base_stubs(ns):
     })
     _mkmod("aiohttp_socks", {"ProxyConnector": types.SimpleNamespace(
         from_url=modstub("import_connector", ARGSPEC["import_connector"], "ns"))})
-    _mkmod("tools.tts_text_normalize", {"prepare_spoken_text": modstub("spoken", ARGSPEC["spoken"])})
+    # base.py:3009 imports `speech.synthesis.text_normalize.prepare_spoken_text`; the old stub was on
+    # tools.tts_text_normalize, a path the reference no longer imports, so the REAL normalizer ran untraced and the
+    # port's recorded call looked like an extra event (and its answer came from the live module).
+    _mkmod("speech.synthesis", {})
+    _mkmod("speech.synthesis.text_normalize",
+           {"prepare_spoken_text": modstub("prepare_spoken_text", ARGSPEC["prepare_spoken_text"])})
     _mkmod("gateway.platforms.docker_media_paths", {"hand_back_unreadable_media": lambda paths: _async_none()})
     # asyncio stub module
     ns["asyncio"] = _asyncio_stub()
@@ -1001,7 +1029,20 @@ def install_base_stubs(ns):
     base = type("BasePlatformAdapter", (), {})
     base._send_exec_approval_prompt = ns.get("_send_exec_approval_prompt")
     base.delete_message = ns.get("delete_message")
+    # send_animation (:2903) awaits self.send_image(...); without it the double raises AttributeError on 3 cases.
+    base.send_image = ns.get("send_image")
     ns["BasePlatformAdapter"] = base
+
+
+def _scoped_lock_conflict_stub(existing=None, resource_desc=None):
+    # NB: `script()` reads a LIST as a per-call SEQUENCE, so a 2-tuple cannot be scripted as [msg, own_home]
+    # (the caller would receive "msg" on call 1 and own_home on call 2). The seam is scripted as one object.
+    r = script("scoped_lock_conflict")
+    r = maybe_raise(r)
+    if r is None:
+        r = {"message": "", "own_home": False}
+    rec("scoped_lock_conflict", na({"existing": existing, "resource_desc": resource_desc}), r)
+    return (r.get("message", ""), bool(r.get("own_home")))
 
 
 def _mkmod(name, attrs):
