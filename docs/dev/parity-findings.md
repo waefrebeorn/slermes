@@ -1375,3 +1375,20 @@ a moved module keeps grading `DIFF` because the real module answers with believa
 Then the residue was the `CreditsView` dataclass itself: `__init__` and `__repr__` both dropped the `failure` field. A
 projection that omits a field the dataclass declares is a missing key on EVERY case -- 13 of them here -- and the file
 already carried a "not ported yet -- see F5" comment where the field was set to null unconditionally.
+
+
+## F54 — two more `DIFF`s that were the reference moving, not the port failing (CLOSED)
+
+**`cli_gaps_revive1` 14 -> 0 of 186.** `KeyError('is_valid')` -- from *inside* the oracle -- is the signature of a table
+entry pointing at a file that no longer defines the symbol. `tools/browser_supervisor_capture.py` became
+`browser/supervisor_capture.py` (commit `55866ee0fb`, "browser sessions, launcher and supervisor move from tools/ to
+browser/"), where `is_valid` and `_invalid` are METHODS on the capture object (`browser/supervisor_capture.py:46/52`).
+The stale path made the extractor skip both and every case died before it ran. A `KeyError` naming a symbol is not
+"the oracle crashed": it is the move table being out of date.
+
+**`w28_webserverd_919ecc_p1` 13 -> 0 of 82.** `normalise_theme` differed in exactly one string:
+`"Mona Sans", system-ui, ...` vs `system-ui, ...`. The reference keeps ONE constant,
+`_THEME_DEFAULT_TYPOGRAPHY["fontSans"]` (`hermes_cli/web_server_dashboard.py:363`); the port carried **four copies** of the
+default stack -- three literals in `web_server_dashboard.c` (lines 429, 621, 825) and a macro in `web_server_themes.c` --
+and they drifted from the reference independently. The macro now lives in `include/web_server_themes.h` and all four sites
+use it, so the next upstream change to that stack lands in one place.

@@ -49,6 +49,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "web_server_themes.h"
 
 #include "hermes_json.h"
 #include "noc_w28_webserverd_919ecc_p1.h"
@@ -426,7 +427,7 @@ json_t *w28_webserverd_919ecc_p1_normalise_theme(const json_t *data) {
 
     typography = json_object();
     json_set(typography, "fontSans",
-             json_string("system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"));
+             json_string(THEME_DEFAULT_FONT_SANS));
     json_set(typography, "fontMono",
              json_string("ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"));
     json_set(typography, "baseSize", json_string("15px"));
@@ -618,7 +619,7 @@ json_t *w28_webserverd_919ecc_p1_bootstrap_css(const json_t *req) {
         bs = dash_get(typo, "baseSize");
         if (!dash_truthy(bs)) bs = NULL;
         font_sans = fs ? dash_pystr(fs) : dash_dup(
-            "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif");
+            THEME_DEFAULT_FONT_SANS);
         base_size = bs ? dash_pystr(bs) : dash_dup("15px");
 
         hex_bg_node = dash_get(palette, "background");
@@ -822,7 +823,7 @@ json_t *w28_webserverd_919ecc_p1_constants(void) {
     json_set(o, "bootstrap_background_fallback", json_string("#0a0a0a"));
     json_set(o, "bootstrap_midground_fallback", json_string("#e5e5e5"));
     json_set(o, "theme_default_font_sans",
-             json_string("system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"));
+             json_string(THEME_DEFAULT_FONT_SANS));
     json_set(o, "theme_default_font_mono",
              json_string("ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"));
     json_set(o, "theme_default_base_size", json_string("15px"));

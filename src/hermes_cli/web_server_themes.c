@@ -65,8 +65,7 @@ static const char *K_FONT_CHOICES[] = {
     "jetbrains-mono", "ibm-plex-mono", "space-mono", NULL,
 };
 
-#define THEME_DEFAULT_FONT_SANS \
-    "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+
 #define THEME_DEFAULT_FONT_MONO \
     "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"
 #define THEME_DEFAULT_BASE_SIZE "15px"

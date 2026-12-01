@@ -52,8 +52,12 @@ TARGETS = {
     "pairing_command": ("hermes_cli/pairing.py", "pairing_command", False),
     "extract_compress_flags": ("hermes_cli/partial_compress.py", "extract_compress_flags", False),
     "summarize_compress_preview": ("hermes_cli/partial_compress.py", "summarize_compress_preview", False),
-    "is_valid": ("tools/browser_supervisor_capture.py", "is_valid", True),
-    "_invalid": ("tools/browser_supervisor_capture.py", "_invalid", True),
+    # MOVED: tools/browser_supervisor_capture.py -> browser/supervisor_capture.py (55866ee0fb, "browser sessions, launcher
+    # and supervisor move from tools/ to browser/"), where is_valid is a METHOD on the capture object
+    # (browser/supervisor_capture.py:46). The stale path made the extractor miss it and every case died with
+    # KeyError('is_valid') -- which reads as "the oracle crashed", not as "the reference moved".
+    "is_valid": ("browser/supervisor_capture.py", "is_valid", True),
+    "_invalid": ("browser/supervisor_capture.py", "_invalid", True),
     "_own_launcher": ("tools/bot_desktop/idle_watch.py", "_own_launcher", False),
     "kanban_toolset_requested": ("tools/kanban_toolset_context.py", "kanban_toolset_requested", False),
     "publish": ("gateway/session_control_actions.py", "publish", False),

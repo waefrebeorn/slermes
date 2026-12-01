@@ -8,6 +8,12 @@
 #include <stdbool.h>
 #include "hermes_json.h"
 
+/* _THEME_DEFAULT_TYPOGRAPHY["fontSans"] (hermes_cli/web_server_dashboard.py:363). ONE definition: the port carried four
+   copies (three literals in web_server_dashboard.c, one macro here) and they drifted from the reference independently --
+   the design system's "Mona Sans" display face was missing from all of them. */
+#define THEME_DEFAULT_FONT_SANS \
+    "\"Mona Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
