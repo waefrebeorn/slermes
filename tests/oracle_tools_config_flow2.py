@@ -176,6 +176,27 @@ def extract():
                 exec(compile(ast.Module(body=[node], type_ignores=[]), SRC, "exec"), ns)
             except Exception:
                 pass
+    # Helper callees the reference COMPOSES rather than seams the port: close over every module-level def the claimed
+    # functions LOAD but do not claim, transitively, and extract those as real. Naming them by hand is what left
+    # _resolve_preset (and then _left_core_core_bundles) unbound: each fix exposed the next NameError, one round trip per
+    # helper. The port models these bodies inline and seams the foreign calls inside them (e.g. toolsets.resolve_toolset).
+    _defs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    _todo = [ns[v] for v in PY.values() if v in ns]
+    _seen = set()
+    while _todo:
+        _fn = _todo.pop()
+        _code = getattr(_fn, "__code__", None)
+        if _code is None or _code.co_name in _seen:
+            continue
+        _seen.add(_code.co_name)
+        for _nm in _code.co_names:
+            if _nm in ns or _nm not in _defs:
+                continue
+            try:
+                exec(compile(ast.Module(body=[_defs[_nm]], type_ignores=[]), SRC, "exec"), ns)
+            except Exception:
+                continue
+            _todo.append(ns[_nm])
     missing = [v for v in PY.values() if v not in ns]
     if missing:
         print("FATAL tools_config_flow2: extraction missing names:", sorted(set(missing)))
@@ -196,6 +217,15 @@ def install_stubs(ctx, inp):
         return m
 
     _ensure_pkg("hermes_cli")
+    # _plugin_toolset_default_platforms() falls back to
+    # `from hermes_cli.plugins import get_plugin_toolset_default_platforms_nowait` (tools_config.py:191) whenever
+    # _projected_plugin_toolsets() is None. Nothing stubbed hermes_cli.plugins, so the import resolved the INSTALLED
+    # hermes (AppData/Local/hermes/installs/...) whose plugins.py lacks the symbol -- the import-order trap, not a
+    # missing function: the quarry has it at hermes_cli/plugins.py:1089.
+    _pl = types.ModuleType("hermes_cli.plugins")
+    _pl.get_plugin_toolset_default_platforms_nowait = rec("get_plugin_toolset_default_platforms_nowait")
+    sys.modules["hermes_cli.plugins"] = _pl
+    sys.modules["hermes_cli"].plugins = _pl
     _ensure_pkg("agent")
 
     # AUTO cosmetic seams.
@@ -253,9 +283,13 @@ def install_stubs(ctx, inp):
 
     sys.modules["model_tools"] = mod("model_tools", _apply_toolset_selection=apply_selection)
     c = inp.get("constants") or {}
+    # RETIRED_CORE_BUNDLES: `from toolsets import RETIRED_CORE_BUNDLES, resolve_toolset` inside _resolve_preset
+    # (tools_config.py:519). Empty here on purpose -- no case names a left-core bundle, so the resolve seam is what the
+    # traces exercise; when a case does, the map has to be scripted from the fixture instead of left empty.
     sys.modules["toolsets"] = mod("toolsets",
         resolve_toolset=rec("resolve_toolset"),
         validate_toolset=rec("validate_toolset"),
+        RETIRED_CORE_BUNDLES={},
         TOOLSETS={t[0]: {} for t in c.get("configurable_toolsets", [])})
 
 

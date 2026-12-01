@@ -1274,3 +1274,32 @@ answered, not a missing module -- and every `is_key` case died. The pattern is c
 Also closed by measurement, not by code: `w32_clituirunt_1dc8f7` (20), `w30_base_0c99d4_p2` (20) and `w20_provider_9c3993`
 (20) were green at the oracle level and red only against stale expectations — re-recorded, swept MATCH. Their reds were
 instrument ageing, not port defects, and saying which is which is the point.
+
+
+## F50 — tools_config: the plugin-toolset fallback branch is unmodelled in C (OPEN, 5 of 114)
+
+**`tools_config_flow2` 14 -> 5.** The oracle was blind twice: `_resolve_preset` (tools_config.py:515) was extracted
+nowhere, so `_composite_toolsets` died on a NameError, and fixing that exposed the next helper (`_left_core_core_bundles`)
+and then a `toolsets` stub registered twice -- the second `mod("toolsets", ...)` silently replaced the first and dropped
+`RETIRED_CORE_BUNDLES`, which is why the import kept failing after the attribute was "added".
+
+The oracle now closes over every module-level def the claimed functions **load** but do not claim, transitively
+(`co_names` against the module's `def` table). Naming helpers by hand cost one round trip per helper here — three in a row.
+
+What remains is a **port gap**, not an instrument fault. `_plugin_toolset_default_platforms` (tools_config.py:186) falls
+back to
+
+```
+from hermes_cli.plugins import get_plugin_toolset_default_platforms_nowait
+return get_plugin_toolset_default_platforms_nowait()
+```
+
+whenever `_projected_plugin_toolsets()` is None, and `_plugin_toolset_view` (tools_config.py:195) does the same with
+`get_plugin_toolset_view_nowait` (line 203). `grep -rn 'plugin_toolset_default_platforms' src/cli/tools_config_flow2.c`
+returns **zero hits**: the port inlines a default-platforms map instead of calling the registry, so on the five cases that
+take the fallback branch the port answers from its own table and records nothing while the reference calls the seam.
+
+Clearing it needs all three layers, in this order: (1) port the branch in C with the seam, (2) script
+`get_plugin_toolset_default_platforms_nowait` / `get_plugin_toolset_view_nowait` in the fixture for every case that
+reaches it, (3) a case whose `_projected_plugin_toolsets()` is None AND whose registry answer differs from the inlined map,
+so an implementation that ignores the seam cannot pass.
