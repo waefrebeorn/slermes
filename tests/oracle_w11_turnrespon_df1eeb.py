@@ -10,6 +10,7 @@ import os
 import sys
 import types
 
+from quarry_paths import quarry_stub as _quarry_stub
 QUARRY = "C:/Users/eman5/hermes-agent"
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
@@ -22,8 +23,11 @@ if QUARRY not in sys.path:
 R = {}
 
 
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    m = _quarry_stub(name)
     for k, v in attrs.items():
         setattr(m, k, v)
     sys.modules[name] = m
@@ -31,7 +35,7 @@ def _mod(name, **attrs):
 
 
 agent_pkg = _mod("agent")
-agent_pkg.__path__ = []
+agent_pkg.__path__ = [QUARRY + "/agent"]  # the reference imports agent.credential_auth_recovery; [] made it unreachable (F30)
 _mod("agent.error_classifier", FailoverReason=types.SimpleNamespace(rate_limit="rate_limit"))
 _mod("agent.prompt_cache_lifecycle", start_prompt_cache_warming=lambda *a, **k: None)
 _mod("agent.turn_api_call", stop_thinking_spinner=lambda a, s: s)

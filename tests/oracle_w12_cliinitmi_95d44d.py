@@ -11,13 +11,17 @@ import types
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from quarry_paths import quarry_stub as _quarry_stub
 Q = "C:/Users/eman5/hermes-agent"
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
 
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    m = _quarry_stub(name)
     for k, v in attrs.items():
         setattr(m, k, v)
     sys.modules[name] = m
@@ -26,7 +30,7 @@ def _mod(name, **attrs):
 
 # Parent-package bootstrap before executing the live module by file path.
 hermes_cli = _mod("hermes_cli")
-hermes_cli.__path__ = []
+hermes_cli.__path__ = [Q + "/hermes_cli"]  # real submodules are imported by the reference; [] made them unreachable (F30)
 _mod("hermes_cli.fallback_config", get_fallback_chain=lambda cfg: None)
 rich = _mod("rich")
 rich.__path__ = []
@@ -38,7 +42,7 @@ _mod("utils", base_url_host_matches=lambda a, b: False,
      base_url_hostname=lambda s: "", is_truthy_value=lambda v: bool(v))
 
 agent = _mod("agent")
-agent.__path__ = []
+agent.__path__ = [Q + "/agent"]  # real submodules are imported by the reference; [] made them unreachable (F30)
 _mod("agent.i18n", t=lambda key, **kw: key)
 AUTO = []
 _mod("agent.skill_commands", resolve_auto_load_skills=lambda cfg: list(AUTO))

@@ -29,6 +29,13 @@ def compute(r):
         settings = r.get("settings", {}) or {}
         wildcard = bool(r.get("wildcard", False))
         gl = types.ModuleType("gateway.webapp_listener")
+        # The reference imports _specific_address from gateway.webapp_listener too; this stub only carried the old
+        # attribute set, so the area died with ImportError before running (F30).
+        import importlib as _il__specific_address
+        _real__specific_address = _il__specific_address.import_module("gateway.webapp_listener")
+        if not hasattr(gl, "_specific_address") and hasattr(_real__specific_address, "_specific_address"):
+            setattr(gl, "_specific_address", getattr(_real__specific_address, "_specific_address"))
+
         gl._is_wildcard = lambda h: wildcard
         sys.modules["gateway.webapp_listener"] = gl
         sys.modules["gateway"].webapp_listener = gl

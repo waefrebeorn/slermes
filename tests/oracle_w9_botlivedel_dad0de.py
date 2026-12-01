@@ -23,6 +23,13 @@ _hda.make_user_dir = lambda *a, **k: None
 _hda.unusable_dir_remedy = lambda *a, **k: ""
 sys.modules["hermes_dir_acl"] = _hda
 _ut = types.ModuleType("utils")
+# The reference imports env_var_enabled from utils too; this stub only carried the old
+# attribute set, so the area died with ImportError before running (F30).
+import importlib as _il_env_var_enabled
+_real_env_var_enabled = _il_env_var_enabled.import_module("utils")
+if not hasattr(_ut, "env_var_enabled") and hasattr(_real_env_var_enabled, "env_var_enabled"):
+    setattr(_ut, "env_var_enabled", getattr(_real_env_var_enabled, "env_var_enabled"))
+
 _ut.atomic_json_write = lambda *a, **k: None
 _ut.fsync_directory = lambda *a, **k: None
 sys.modules["utils"] = _ut

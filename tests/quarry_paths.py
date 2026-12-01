@@ -169,3 +169,38 @@ def quarry_src(rel: str) -> str:
     raise FileNotFoundError(
         f"quarry_src: {rel} is gone from {QUARRY}; add a RENAMES entry. "
         f"candidates by basename: {matches[:6] or '<none>'} (see: git log --diff-filter=D -- {rel})")
+
+def quarry_stub(name: str, **overrides):
+    """A module stub that STARTS with the real quarry module's attributes.
+
+    Oracles hand-build stubs (`m = types.ModuleType("utils")`) and populate only the seams they knew
+    about. When upstream adds `from utils import publish_new_file` to the reference, the stub is one
+    attribute short and the area dies with ImportError before any case runs -- 38 areas in one census.
+    Copying the real attribute set first, then applying the oracle's overrides, keeps the seam
+    behaviour while making every symbol the reference imports resolvable.
+    """
+    import importlib
+    import types
+
+    ensure_packages()
+    mod = types.ModuleType(name)
+    try:
+        real = importlib.import_module(name)
+        # Copy dunders too: `__release_date__` / `__version__` are real module attributes the
+        # reference imports (`from hermes_cli import __release_date__`), and skipping them left the
+        # stub one short exactly as before. Only the import machinery's own slots are excluded.
+        _skip = {"__name__", "__file__", "__loader__", "__spec__", "__path__",
+                 "__builtins__", "__cached__", "__package__", "__doc__"}
+        for k, v in vars(real).items():
+            if k in _skip:
+                continue
+            try:
+                setattr(mod, k, v)
+            except Exception:
+                pass
+        mod.__path__ = getattr(real, "__path__", [])
+    except Exception:
+        pass
+    for k, v in overrides.items():
+        setattr(mod, k, v)
+    return mod

@@ -4,13 +4,17 @@ import importlib.util, json, sys, types
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from quarry_paths import quarry_stub as _quarry_stub
 Q = "C:/Users/eman5/hermes-agent"
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
 
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+
 def _mod(name, path=None, **attrs):
-    m = types.ModuleType(name)
+    m = _quarry_stub(name)
     if path is not None:
         m.__path__ = [path]
     for k, v in attrs.items():

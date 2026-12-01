@@ -41,6 +41,19 @@ def _install_stubs() -> None:
         sys.modules[pkg] = m
 
     utils = types.ModuleType("utils")
+
+    # The reference imports publish_new_file from utils too; this stub only carried the old
+
+    # attribute set, so the area died with ImportError before running (F30).
+
+    import importlib as _il_publish_new_file
+
+    _real_publish_new_file = _il_publish_new_file.import_module("utils")
+
+    if not hasattr(utils, "publish_new_file") and hasattr(_real_publish_new_file, "publish_new_file"):
+
+        setattr(utils, "publish_new_file", getattr(_real_publish_new_file, "publish_new_file"))
+
     utils.atomic_json_write = lambda *a, **k: None
     utils.is_truthy_value = lambda v, default=False: default
     sys.modules["utils"] = utils

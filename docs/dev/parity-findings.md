@@ -697,3 +697,30 @@ undone**: the ledger recreated the profile directory and then wrote into it.
 Also fixed in the port: the import is hoisted above the `try` (adapter.py:557) so it fires before `_bot_id_cache_path`, and
 one helper still looped `i < 8` over a `keys[]` array that now has nine entries -- a hardcoded bound over a growing table
 drops the last field silently.
+
+## F30 — a stub that carries only the seams known when it was written
+
+**Measured before:** 38 areas graded SILENT with `ImportError: cannot import name '<sym>' from '<mod>'`
+(`utils.publish_new_file` 5, `utils.atomic_json_write` 4, `hermes_cli.__release_date__` 2, then singletons).
+**After:** 19 areas green (bake green, record green, sweep MATCH); 2 more now measure real mismatches.
+
+Two distinct defects, one symptom.
+
+1. **The stub is frozen in time.** Oracles build `m = types.ModuleType("utils")` and populate the seams they needed
+   when they were authored. Upstream later added `from utils import publish_new_file` to the reference, so the stub is
+   one attribute short and the area dies before any case runs. `quarry_paths.quarry_stub()` now copies the REAL module's
+   attribute set first and applies the oracle's overrides second — seam behaviour preserved, every imported symbol
+   resolvable. Dunders are copied too: `__release_date__` is a dunder, and skipping dunders is how the first attempt
+   reproduced the same ImportError.
+
+2. **`__path__ = []` is a trap.** Two oracles set it to signal "stub package, no real submodules". That is exactly the
+   condition that breaks `from agent.credential_auth_recovery import end_auth_episodes` and
+   `from hermes_cli.clarify import ClarifyLine`: the package is real, only some seams are stubbed, so `__path__` must
+   point at the quarry directory. `w11_turnrespon_df1eeb` and `w12_cliinitmi_95d44d` went green on that one line.
+
+Also fixed here: the batch driver read a CRLF task list with `$(cat …)`, so every area name carried a trailing `\r`,
+matched nothing, and reported `baked=0 oracle_ok=0` — a silent no-op that looks like a clean run. `tr -d '\r'` is now
+part of the loop.
+
+**Left red on purpose:** `w20_search_de6deb` (5 real mismatches in `store_call`) and `w10_modelsdete_a35568`
+(6 mismatches) now *measure* instead of grading SILENT; neither is patched to green.

@@ -7,14 +7,18 @@ import types
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from quarry_paths import quarry_stub as _quarry_stub
 QUARRY = "C:/Users/eman5/hermes-agent"
 G = "w13_sessionaut_846c76"
 sys.path.insert(0, QUARRY)
 NS = types.SimpleNamespace
 
 
+import os as _qos, sys as _qsys
+_qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
+
 def _seed(name, **attrs):
-    mod = types.ModuleType(name)
+    mod = _quarry_stub(name)
     mod.__path__ = []
     for k, v in attrs.items():
         setattr(mod, k, v)

@@ -23,6 +23,13 @@ if "hermes_cli" not in sys.modules:
     _pkg.__path__ = [QUARRY + "/hermes_cli"]
     sys.modules["hermes_cli"] = _pkg
 _wsc = types.ModuleType("hermes_cli._subprocess_compat")
+# The reference imports _git_argv0_unusable from hermes_cli._subprocess_compat too; this stub only carried the old
+# attribute set, so the area died with ImportError before running (F30).
+import importlib as _il__git_argv0_unusable
+_real__git_argv0_unusable = _il__git_argv0_unusable.import_module("hermes_cli._subprocess_compat")
+if not hasattr(_wsc, "_git_argv0_unusable") and hasattr(_real__git_argv0_unusable, "_git_argv0_unusable"):
+    setattr(_wsc, "_git_argv0_unusable", getattr(_real__git_argv0_unusable, "_git_argv0_unusable"))
+
 _wsc.noninteractive_git_env = lambda *a, **k: {}
 sys.modules["hermes_cli._subprocess_compat"] = _wsc
 _ggc = types.ModuleType("hermes_cli.git_commit_graph")

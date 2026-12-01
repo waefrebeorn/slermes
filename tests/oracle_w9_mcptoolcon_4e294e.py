@@ -4,12 +4,13 @@ import importlib.util, json, sys, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from quarry_paths import quarry_src as _quarry_src, quarry_stub as _quarry_stub
 Q = "C:/Users/eman5/hermes-agent"
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    m = _quarry_stub(name)
     for k, v in attrs.items():
         setattr(m, k, v)
     sys.modules[name] = m
@@ -24,7 +25,6 @@ _mod("tools.tool_output_truncate", truncate_head_tail=lambda *a, **k: (a[0] if a
 NAME = "w9_mcptoolcon_4e294e_live"
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
-from quarry_paths import quarry_src as _quarry_src
 spec = importlib.util.spec_from_file_location(NAME, _quarry_src("/tools/mcp_tool_content.py"))
 live = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = live

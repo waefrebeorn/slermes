@@ -11,13 +11,14 @@ try:
 except (ValueError, OSError):
     pass
 
+from quarry_paths import quarry_src as _quarry_src, quarry_stub as _quarry_stub
 QUARRY = "C:/Users/eman5/hermes-agent"
 G = "w15_transcripti_57b86b"
 sys.path.insert(0, QUARRY)
 
 
 def _mod(name, **attrs):
-    m = types.ModuleType(name)
+    m = _quarry_stub(name)
     for k, v in attrs.items():
         setattr(m, k, v)
     sys.modules[name] = m
@@ -49,7 +50,6 @@ _ut.is_truthy_value = lambda v, default=False: bool(v) if v is not None else def
 
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))
-from quarry_paths import quarry_src as _quarry_src
 SRC = _quarry_src("/tools/transcription_command.py")
 _spec = importlib.util.spec_from_file_location("transcription_command_live", SRC)
 live = importlib.util.module_from_spec(_spec)
