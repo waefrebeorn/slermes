@@ -24,7 +24,9 @@ tools = _mod("tools")
 tools.__path__ = [Q + "/tools"]
 _mod("tools.clarify_tool", MAX_CHOICES=5, MAX_QUESTIONS=8)
 
-SRC = Q + "/tools/mcp_elicitation_form.py"
+# tools/mcp_elicitation_form.py is a MOVE SHIM (hermes_agent.compat) forwarding to tools.mcp.elicitation_form: its
+# globals are the shim's, so seams patched here are invisible to the code that actually runs.
+SRC = Q + "/tools/mcp/elicitation_form.py"
 spec = importlib.util.spec_from_file_location("tools.mcp_elicitation_form_w14_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live

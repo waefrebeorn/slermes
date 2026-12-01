@@ -1,12 +1,17 @@
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[]}
-{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":1,"type":"data"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","type":"cancel"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":"a","cancel":true,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":true,"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":"a","type":"data"},{"id":"b","type":"data"}]}
-{"func":"controls","out":{"messages":[],"paused":true,"error":"KeyError: 'id'"},"messages":[{"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a"}],"paused":true,"error":null},"messages":[{"id":"a"},{"id":"a","cancel":false,"type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"}],"paused":true,"error":null},"messages":[{"id":"a","type":"x"},{"id":"a","type":"y"},{"id":"a","type":"cancel"}]}
-{"func":"controls","out":{"messages":[{"id":1,"type":"data"}],"paused":true,"error":"ValueError: unexpected PM control request id"},"messages":[{"id":1,"type":"data"},{"id":"1","type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","cancel":1,"type":"data"}],"paused":true,"error":null},"messages":[{"id":"a","cancel":1,"type":"data"}]}
-{"func":"controls","out":{"messages":[{"id":"a","type":"data","payload":{"k":"v"}}],"paused":true,"error":null},"messages":[{"id":"a","type":"data","payload":{"k":"v"}}]}
+{"func": "controls", "messages": [], "out": {"error": null, "messages": [], "paused": true}}
+{"func": "controls", "messages": [{"id": 1, "type": "data"}], "out": {"error": null, "messages": [{"id": 1, "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"id": "a", "type": "cancel"}], "out": {"error": null, "messages": [], "paused": true}}
+{"func": "controls", "messages": [{"cancel": true, "id": "a", "type": "cancel"}], "out": {"error": null, "messages": [], "paused": true}}
+{"func": "controls", "messages": [{"cancel": true, "id": "a", "type": "data"}], "out": {"error": null, "messages": [{"cancel": true, "id": "a", "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"id": "a", "type": "data"}, {"id": "b", "type": "data"}], "out": {"error": "ValueError: unexpected PM control request id", "messages": [{"id": "a", "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"type": "data"}], "out": {"error": "KeyError: 'id'", "messages": [], "paused": true}}
+{"func": "controls", "messages": [{"id": "a"}, {"cancel": false, "id": "a", "type": "cancel"}], "out": {"error": null, "messages": [{"id": "a"}], "paused": true}}
+{"func": "controls", "messages": [{"id": "a", "type": "x"}, {"id": "a", "type": "y"}, {"id": "a", "type": "cancel"}], "out": {"error": null, "messages": [{"id": "a", "type": "x"}, {"id": "a", "type": "y"}], "paused": true}}
+{"func": "controls", "messages": [{"id": 1, "type": "data"}, {"id": "1", "type": "data"}], "out": {"error": "ValueError: unexpected PM control request id", "messages": [{"id": 1, "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"cancel": 1, "id": "a", "type": "data"}], "out": {"error": null, "messages": [{"cancel": 1, "id": "a", "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"id": "a", "payload": {"k": "v"}, "type": "data"}], "out": {"error": null, "messages": [{"id": "a", "payload": {"k": "v"}, "type": "data"}], "paused": true}}
+{"func": "controls", "messages": [{"id": 1, "operation": "install"}, {"id": 1, "type": "data"}], "out": null}
+{"func": "controls", "messages": [{"id": 1, "operation": "install"}, {"id": 2, "type": "data"}], "out": null}
+{"func": "controls", "messages": [{"id": 1, "operation": "install"}, {"cancel": true, "id": 1, "type": "cancel"}], "out": null}
+{"func": "controls", "messages": [{"id": null, "type": "data"}], "out": null}
+{"func": "controls", "messages": [{"id": 1, "operation": "install"}, {"id": 1, "operation": "status"}, {"id": 1, "type": "data"}], "out": null}

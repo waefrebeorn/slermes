@@ -1693,3 +1693,36 @@ byte-identical across runs.
 Harness notes: `setup_flow2` scripts live under `in.seams` (not `in.io`), a bare list in `seams` is a SEQUENCE of returns,
 so a seam whose return really is a list needs `{"__script__": true, "ret": [...]}` (now supported on both sides), and
 `proj_action` projects a power-row lambda to `first_time_quick:<key>`.
+
+
+## F67 — A PM control line meant for another request was forwarded, not refused (CLOSED, 10 -> 0 of 17)
+
+`_read_controls` (pm/worker.py:26-31). A line carrying `"operation"` starts the next request and sets `request_id`;
+**every** line must otherwise match that id or the reader raises `ValueError("unexpected PM control request id")` and
+stops. The port adopted the FIRST line's id as the request id and only rejected subsequent *different* ids, so a control
+line addressed to another request was queued and acted on -- the worker would serve a cancel/pause meant for someone else.
+Ported verbatim, including the Python edge `message["id"] != None` (a null id matches an unset request_id). Five new cases:
+matching operation+data, mismatched id (refused), a cancel line (pause set, not queued), a null id, and two operations in a
+row (the second re-arms the id).
+
+## F68 — Five oracles were grading MOVE SHIMS, not the code (CLOSED: w19 7 -> 0 of 24; w11/w14/w15 re-grounded; w8 re-verified)
+
+`scripts/move/generate_shims.py` leaves a `try: ... hermes_agent.compat.install()` file at the old path. An oracle that
+does `spec_from_file_location(Q + "/tools/<old>.py")` executes that SHIM: `live` holds the shim's globals, so a seam patched
+on it (`live.browser_section = lambda: section`) is read by nobody and every case silently grades the real default. Three
+concrete outcomes in this tree:
+
+- `w15_browserses_71b99f` (11 red): every `browser.command_timeout` case graded 30, the real config, no matter what
+  `section` the fixture supplied. Patching `browser.session_cloud` (the owner of `browser_cfg`) cleared all 11; the port's
+  values (45 for `"45"`, 5 for `"2"`) were right the whole time.
+- `w19_browsersup_1c8a2d` (7 red): the shim's owning module imports `from browser.supervisor import ...`, so stubbing only
+  `tools.browser_supervisor` made all 24 cases answer `No module named 'browser'` -- an oracle that cannot build its
+  subject and reports a Python error the port never produces.
+- `w11_mcptooldi_fd99f7` (10 red): `tools/mcp_tool_discovery.py` forwards to `tools/mcp/discovery.py`, and the `scope` stub
+  was registered only under the legacy name, so `_resolve_server_key` (the identity the reference resolves every wanted
+  server through) was the REAL resolver. 10 mismatches cleared by loading the owner and aliasing `tools.mcp.*`.
+
+`w8_browsersess_acacf0` and `w14_mcpelicita_0beae8` were also shim-loaded; re-pointed at their owners, both stay 0
+mismatches, which is now evidence rather than luck. `tests/check_no_shim_oracles.py` walks every oracle's absolute quarry
+paths and fails when one points at a shim (exit 1, lists the oracle and the owning module): run it before trusting any
+green from a newly added oracle.

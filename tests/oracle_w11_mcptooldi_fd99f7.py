@@ -53,16 +53,27 @@ common._parse_boolish = parse_boolish
 common.mcp_server_enabled = lambda cfg: (parse_boolish(cfg.get("enabled", True)) and
                                           not parse_boolish(cfg.get("disabled", False), default=False))
 sys.modules["tools.mcp_tool_common"] = common
+sys.modules["tools.mcp.common"] = common
 tools.mcp_tool_common = common
+
+_mcp_pkg = types.ModuleType("tools.mcp")
+_mcp_pkg.__path__ = []
+sys.modules.setdefault("tools.mcp", _mcp_pkg)
+setattr(tools, "mcp", sys.modules["tools.mcp"])
 
 for name in ("mcp_tool_config", "mcp_tool_errors", "mcp_tool_lifecycle", "mcp_tool_loop", "mcp_tool_registration"):
     m = types.ModuleType("tools." + name)
     sys.modules["tools." + name] = m
     setattr(tools, name, m)
+    # the OWNING package spells the same modules tools.mcp.<short>: register both names so the real discovery module's
+    # relative imports resolve against these stubs.
+    _short = name[len("mcp_tool_"):] if name.startswith("mcp_tool_") else name
+    sys.modules["tools.mcp." + _short] = m
 
 schema = types.ModuleType("tools.mcp_tool_schema")
 schema.MCP_TOOL_NAME_PREFIX = "mcp__"
 sys.modules["tools.mcp_tool_schema"] = schema
+sys.modules["tools.mcp.schema"] = schema
 tools.mcp_tool_schema = schema
 
 scope = types.ModuleType("tools.mcp_tool_scope")
@@ -73,8 +84,23 @@ scope._resolve_server_key = lambda n, scope=None, current=True: n
 scope._server_key = lambda n, scope=None, current=True: n
 sys.modules["tools.mcp_tool_scope"] = scope
 tools.mcp_tool_scope = scope
+# ...and under the OWNING package name too: the live module does `from tools.mcp import scope as _scope`.
+try:
+    import types as _t2
+    _pkg = sys.modules.get("tools.mcp")
+    if _pkg is None:
+        _pkg = _t2.ModuleType("tools.mcp"); _pkg.__path__ = []
+        sys.modules["tools.mcp"] = _pkg
+        setattr(tools, "mcp", _pkg)
+    sys.modules["tools.mcp.scope"] = scope
+    setattr(_pkg, "scope", scope)
+except Exception:
+    pass
 
-SRC = Q + "/tools/mcp_tool_discovery.py"
+# tools/mcp_tool_discovery.py is a MOVE SHIM (hermes_agent.compat): exec'ing it by path grades whatever the shim
+# re-exported, and every seam patched on it (scope._resolve_server_key above all) is invisible to the real module that
+# actually runs. Load the module that OWNS _unregistered.
+SRC = Q + "/tools/mcp/discovery.py"
 spec = importlib.util.spec_from_file_location("disc_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["disc_live"] = live

@@ -52,8 +52,14 @@ json_t *w5_worker_9c3898_read_controls(json_t *messages) {
         }
         json_t *idv = json_obj_get(msg, "id");
         if (!idv) { error = "KeyError: 'id'"; break; }
-        if (!request_id) request_id = idv;
-        else if (!same_id(idv, request_id)) {
+        /* `if "operation" in message: request_id = message["id"]; pause.clear()`
+           `if message["id"] != request_id: raise ValueError("unexpected PM control request id")`
+           (pm/worker.py:26-31). The port adopted the FIRST message's id as the request id, so a control line carrying a
+           different id was silently forwarded into the queue instead of refused: the worker would act on a control meant
+           for another request. */
+        if (json_obj_get(msg, "operation")) { request_id = idv; paused = 0; }
+        /* request_id starts as Python None: `message["id"] != None` is False only for a JSON null id. */
+        else if (request_id == NULL ? (idv->type != JSON_NULL) : !same_id(idv, request_id)) {
             error = "ValueError: unexpected PM control request id";
             break;
         }

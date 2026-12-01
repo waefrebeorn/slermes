@@ -20,7 +20,7 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 Q = "C:/Users/eman5/hermes-agent"
-SRC = Q + "/tools/browser_supervisor_capture.py"
+SRC = Q + "/browser/supervisor_capture.py"
 GATE = "w19_browsersup_1c8a2d"
 _ANN = __future__.annotations.compiler_flag
 
@@ -69,6 +69,11 @@ _mk("agent")
 _mk("agent.async_utils", safe_schedule_threadsafe=_safe_schedule)
 _mk("tools")
 _mk("tools.browser_supervisor", _LoopUnavailable=_LoopUnavailable, _schedule=_schedule)
+# The OWNING module (browser/supervisor_capture.py) does `from browser.supervisor import ...`; stubbing only the legacy
+# tools.browser_supervisor name left every case answering "No module named 'browser'".
+_mk("browser")
+_mk("browser.supervisor", _LoopUnavailable=_LoopUnavailable, _schedule=_schedule,
+    CDPSupervisor=object, _SupervisorRegistry=object)
 
 
 def extract():

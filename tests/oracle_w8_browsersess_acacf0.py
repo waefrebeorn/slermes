@@ -7,7 +7,9 @@ sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 Q = "C:/Users/eman5/hermes-agent"
 sys.path.insert(0, Q)
 NAME = "w8_browser_session_live"
-spec = importlib.util.spec_from_file_location(NAME, Q + "/tools/browser_session.py")
+# tools/browser_session.py is a MOVE SHIM (hermes_agent.compat): exec'ing it by path grades the shim's globals, so a
+# patched seam the owning module never reads still looks like agreement. Load the module that OWNS these names.
+spec = importlib.util.spec_from_file_location(NAME, Q + "/browser/session.py")
 live = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = live
 spec.loader.exec_module(live)
