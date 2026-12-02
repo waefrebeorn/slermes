@@ -13,7 +13,15 @@ pass=0; fail=0; skip=0
 targets=$(grep -oE '^test-[A-Za-z0-9_.-]+:' build/test.mk | tr -d ':' | sort -u)
 for t in $targets; do
     case "$t" in
-        test|test-libs|test-lib-audit|test-coverage|test-performance) skip=$((skip+1)); continue;;
+        test|test-coverage|test-performance) skip=$((skip+1)); continue;;
+        test-lib-audit)
+            # NOT a silent skip: this target compiles POSIX-only libraries
+            # (libregex calls regcomp/regfree, libglob includes fnmatch.h) and
+            # neither header exists in mingw64, so it cannot build here at all.
+            # Naming it in the report is the difference between "2 skipped" and
+            # a gate nobody knows is not running.
+            echo "SKIP $t (POSIX regex.h/fnmatch.h unavailable in mingw64)" >> "$OUT"
+            skip=$((skip+1)); continue;;
     esac
     log=$(make -f build/test.mk "$t" 2>&1)
     # The test's OWN verdict wins. A suite that prints "62 passed, 0 failed" has

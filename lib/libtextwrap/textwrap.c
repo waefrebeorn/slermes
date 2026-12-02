@@ -10,6 +10,20 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+
+/* tw_ndup() is POSIX, not C11: under -std=c11 (which build/test.mk uses for the
+ * library audit) glibc/mingw hide the declaration, and the call compiles as an
+ * implicit int -- "assignment to 'char *' from 'int'". A six-line local copy
+ * removes the dependency instead of depending on a feature-test macro. */
+static char *tw_ndup(const char *s, size_t n) {
+    size_t len = 0;
+    while (len < n && s[len]) len++;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    memcpy(out, s, len);
+    out[len] = '\0';
+    return out;
+}
 #include <stdbool.h>
 
 /* ================================================================
@@ -48,7 +62,7 @@ static int tokenize(const char *text, word_t *words, int max_words) {
         if (*p == '\n') {
             /* Flush current word if any */
             if (start) {
-                words[count].text = strndup(start, word_len);
+                words[count].text = tw_ndup(start, word_len);
                 words[count].width = word_len;
                 words[count].is_newline = false;
                 count++;
@@ -68,7 +82,7 @@ static int tokenize(const char *text, word_t *words, int max_words) {
         if (isspace((unsigned char)*p)) {
             if (state == WS_WORD) {
                 /* End of word */
-                words[count].text = strndup(start, word_len);
+                words[count].text = tw_ndup(start, word_len);
                 words[count].width = word_len;
                 words[count].is_newline = false;
                 count++;
@@ -90,7 +104,7 @@ static int tokenize(const char *text, word_t *words, int max_words) {
 
     /* Flush last word */
     if (start && word_len > 0 && count < max_words) {
-        words[count].text = strndup(start, word_len);
+        words[count].text = tw_ndup(start, word_len);
         words[count].width = word_len;
         words[count].is_newline = false;
         count++;
