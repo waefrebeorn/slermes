@@ -111,6 +111,22 @@ def _dotted(mod, path: str):
     return obj
 
 
+class PyTargetGone(Exception):
+    """The quarry no longer has the function this gate names.
+
+    Without this, resolve_fn returns None, call_fn(None) raises TypeError and every
+    input answers the same ERROR:TypeError cup -- which reads as a port defect and
+    sends you looking for a bug in C. The Python target being deleted is not a port
+    defect: the gate is obsolete. The twin says so and the runners report it as
+    PY TARGET GONE instead of a mismatch.
+    """
+
+    def __init__(self, module, fn):
+        super().__init__("%s has no %s" % (module, fn))
+        self.module = module
+        self.fn = fn
+
+
 def resolve_fn(mod, py_fn: str):
     """Module-level fn, dotted attribute path, else a method on a class in the module.
 
@@ -251,6 +267,13 @@ class TwinBase:
     def __init__(self):
         self._mod = load_live(self.PY_MODULE)
         self._fn = resolve_fn(self._mod, self.PY_FN)
+        # Only a twin that relies on the shared walker needs a resolved function.
+        # A twin that overrides call() reaches its target its own way (building the
+        # receiver from the input text); for those, resolve_fn returning None is not
+        # evidence of anything, and claiming PY TARGET GONE would retire a gate that
+        # was matching perfectly.
+        if self._fn is None and type(self).call is TwinBase.call:
+            raise PyTargetGone(self.PY_MODULE, self.PY_FN)
         # (idx, exception-name, message) for every input the LIVE function raised
         # on. The cup is the hash of "ERROR:<name>", so the runner cannot tell a
         # raise from an answer once the hash is computed -- and a fixture that does

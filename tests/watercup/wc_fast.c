@@ -80,6 +80,7 @@ static char g_twin_server[MAX_PATH_LEN];
 static gate_t  g_gate[MAX_GATES];
 static result_t g_result[MAX_GATES];
 static char    g_answer[MAX_GATES][4096];
+static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target */;
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
 
 /* ---------------------------------------------------------------- helpers */
@@ -337,6 +338,7 @@ static void collect_answers(chunk_t *c) {
             /* {"error": ...}: the LIVE function raised, or the twin is stale.
              * That is a gate defect, not a port defect, and it must not be
              * reported as a mismatch -- 97 of the informative gates are this. */
+            if (strstr(tab + 1, "\"gone\"")) { g_gone[gi] = 1; continue; }
             if (strstr(tab + 1, "\"error\"")) g_twin_error[gi] = 1;
             continue;
         }
@@ -395,6 +397,16 @@ static void compare_gate(gate_t *g, result_t *r) {
     char py_cups[MAX_INPUTS][MAX_CUP];
     int np = 0;
     const char *csv = g_answer[(int)(g - g_gate)];
+    if (g_gone[(int)(g - g_gate)]) {
+        /* The quarry deleted the function this gate names. That is neither a port
+         * defect nor a gate defect -- the gate is obsolete, and calling it MISMATCH
+         * sends you hunting a bug in C that cannot exist. Checked before the empty
+         * answer, because a gone target produces no cups by design. */
+        snprintf(r->verdict, sizeof r->verdict, "PY TARGET GONE");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
     if (!*csv) {
         /* No twin answer: the chunk's Python process was killed at the deadline
          * before it reached this gate. Saying TIMEOUT is honest; calling it a

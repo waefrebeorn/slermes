@@ -54,6 +54,13 @@ except Exception:
 _MOD_CACHE = {}
 
 
+try:
+    from watercup_twin_runtime import PyTargetGone
+except Exception:  # pragma: no cover - the runtime is always beside this file
+    class PyTargetGone(Exception):
+        pass
+
+
 def _load_twin(path):
     mod = _MOD_CACHE.get(path)
     if mod is not None:
@@ -84,6 +91,9 @@ def _answer(gate, twin_path, inputs_json):
         return {"error": "bad inputs: %s" % exc}
     try:
         return {"cups": _cups(_load_twin(twin_path), inputs)}
+    except PyTargetGone as exc:
+        # Not a port defect and not a gate defect: the quarry deleted the target.
+        return {"gone": str(exc)}
     except Exception as exc:
         return {"error": "%s: %s" % (type(exc).__name__, exc)}
 

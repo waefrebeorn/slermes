@@ -1472,6 +1472,11 @@ def _run_twin_isolated(g, inputs, timeout=None):
             payload = json.loads(out.splitlines()[-1])
         except ValueError:
             return None, "isolated twin emitted non-JSON: %s" % out[:200]
+        if "gone" in payload:
+            # The quarry deleted the target. Not a port defect, not a gate defect:
+            # the gate is obsolete. The marker keeps the runner from reporting a
+            # mismatch for a function that no longer exists to compare against.
+            return None, "PY TARGET GONE: %s" % payload["gone"]
         if "error" in payload:
             return None, payload["error"]
         global _LAST_TWIN_ERRORS
