@@ -100,12 +100,28 @@ int main(void) {
     cr = skill_val_containing_skills_root("/elsewhere/x", rroots, 2);
     CHECK(cr == NULL, "no containing root -> NULL");
 
-    char rt[] = "/tmp/sm_redir_XXXXXX";
+    char rt[] = ".testbin/sm_redir_XXXXXX";
     char *d = mkdtemp(rt);
     char link[512]; snprintf(link, sizeof(link), "%s/lnk", d);
-    symlink("/tmp", link);
-
-    CHECK(skill_val_is_path_redirect(link), "symlink detected");
+    /* mingw's symlink() is unimplemented (ENOSYS), so a Windows link has to be a
+     * JUNCTION -- which needs no privilege -- and the check has to be the reparse
+     * attribute, not S_ISLNK (lstat reports a junction as a plain directory).
+     * If neither can be created the case is reported as skipped, never as a pass. */
+    int linked = 0;
+#ifdef _WIN32
+    {
+        char cmd[1024];
+        snprintf(cmd, sizeof(cmd), "cmd /c mklink /J \"%s\" \"%s\" >NUL 2>&1", link, d);
+        linked = (system(cmd) == 0);
+    }
+#else
+    linked = (symlink("/tmp", link) == 0);
+#endif
+    if (!linked) {
+        printf("SKIP: cannot create a link on this host -- redirect check unproven\n");
+    } else {
+        CHECK(skill_val_is_path_redirect(link), "link/junction detected as a redirect");
+    }
     CHECK(!skill_val_is_path_redirect(d), "real dir not a redirect");
     unlink(link); rmdir(d);
 

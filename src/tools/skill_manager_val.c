@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 const char *SKILL_VAL_ALLOWED_SUBDIRS[SKILL_VAL_NUM_ALLOWED_SUBDIRS] = {
     "references", "templates", "scripts", "assets"
@@ -133,6 +136,20 @@ char *skill_val_validate_frontmatter(const char *content) {
 
 bool skill_val_is_path_redirect(const char *path) {
     if (!path) return false;
+#ifdef _WIN32
+    /* On Windows a link (symlink OR junction) is a REPARSE POINT, and mingw's
+     * lstat does not report one as S_ISLNK: a junction is simply a directory.
+     * So the guard that refuses to delete a redirected skill silently never
+     * fired here -- "rm -rf" would have followed a junction out of the skills
+     * tree. GetFileAttributes is the check that actually answers the question,
+     * and mingw's own symlink() is unimplemented (ENOSYS), so creating one is
+     * also a junction (mklink /J, no privilege needed). */
+    {
+        DWORD attrs = GetFileAttributesA(path);
+        if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT))
+            return true;
+    }
+#endif
     struct stat st;
     /* lstat follows no symlinks; S_ISLNK true => redirect */
     if (lstat(path, &st) == 0 && S_ISLNK(st.st_mode)) return true;
