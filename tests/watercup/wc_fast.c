@@ -80,6 +80,7 @@ static char g_twin_server[MAX_PATH_LEN];
 static gate_t  g_gate[MAX_GATES];
 static result_t g_result[MAX_GATES];
 static char    g_answer[MAX_GATES][4096];
+static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -332,7 +333,13 @@ static void collect_answers(chunk_t *c) {
         }
         if (gi < 0) continue;
         char *cups = strstr(tab + 1, "\"cups\": [");
-        if (!cups) continue;
+        if (!cups) {
+            /* {"error": ...}: the LIVE function raised, or the twin is stale.
+             * That is a gate defect, not a port defect, and it must not be
+             * reported as a mismatch -- 97 of the informative gates are this. */
+            if (strstr(tab + 1, "\"error\"")) g_twin_error[gi] = 1;
+            continue;
+        }
         cups += 9;
         char *end = strchr(cups, ']');
         if (!end) continue;
@@ -409,6 +416,12 @@ static void compare_gate(gate_t *g, result_t *r) {
     }
 
     r->mismatches = 0;
+    if (g_twin_error[(int)(g - g_gate)]) {
+        snprintf(r->verdict, sizeof r->verdict, "TWIN ERROR");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
     if (np != nc) {
         r->ok = 0;
         snprintf(r->verdict, sizeof r->verdict, "ARITY");
@@ -417,8 +430,22 @@ static void compare_gate(gate_t *g, result_t *r) {
     }
     for (int i = 0; i < nc; i++)
         if (strcmp(c_cups[i], py_cups[i]) != 0) r->mismatches++;
-    r->ok = (r->mismatches == 0);
-    snprintf(r->verdict, sizeof r->verdict, "%s", r->ok ? "MATCH" : "MISMATCH");
+    if (r->mismatches == 0) {
+        /* Equal cups are only EVIDENCE when the fixture moves the answer. A gate
+         * whose five inputs all produce one cup agrees no matter what the port
+         * does; calling that MATCH overstates parity, which is the failure mode
+         * this whole harness exists to avoid. Same bucket as the Python runner. */
+        int varies = 0;
+        for (int i = 1; i < nc; i++)
+            if (strcmp(c_cups[i], c_cups[0]) != 0) { varies = 1; break; }
+        r->ok = 0;
+        snprintf(r->verdict, sizeof r->verdict, "%s",
+                 varies ? "MATCH" : "NON-DISCRIMINATING");
+        if (varies) r->ok = 1;
+    } else {
+        r->ok = 0;
+        snprintf(r->verdict, sizeof r->verdict, "MISMATCH");
+    }
     r->elapsed = now_s() - t0;
 }
 

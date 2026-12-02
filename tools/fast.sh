@@ -98,7 +98,7 @@ cmd_sweep() {
     [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
     rm -f "$BUILD/_wcfast_res_"*.tsv
     WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$(winpath "$REPO")" --gates "$(winpath "$list")" \
-        --workers 12 --timeout 60
+        --workers 12 --timeout 60 --out "$(winpath "$BUILD/_fast_out.jsonl")"
 }
 
 cmd_suite() {
