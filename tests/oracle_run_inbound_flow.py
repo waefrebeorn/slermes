@@ -190,6 +190,15 @@ def extract_ri():
     for name in ("note_busy_admitting", "note_busy_outcome", "settle_busy_arrival",
                  "stamp_busy_arrival"):
         ns[name] = lambda *a, **k: None
+    # gateway/run_inbound_reaped.py belongs to this mixin's eviction path (#99106). The C port inlines both
+    # helpers behind ri_evict_reaped_agent, so the model must have them too or every eviction case grades a
+    # NameError against a port that is actually doing the right thing.
+    _rip = os.path.join(Q, "gateway", "run_inbound_reaped.py")
+    _ripns = {"__name__": "gateway.run_inbound_reaped", "logger": _SilentLogger()}
+    with open(_rip, encoding="utf-8") as _rfh:
+        exec(compile(_rfh.read(), _rip, "exec"), _ripns)  # noqa: S102
+    ns["evict_if_reaped"] = _ripns["evict_if_reaped"]
+    ns["reaped_session_id"] = _ripns["reaped_session_id"]
     src = open(RI_SRC, encoding="utf-8").read()
     seed_constants(src, ns, RI_SRC)
     for node in class_nodes(src, ["GatewayInboundMixin"]):
