@@ -61,6 +61,18 @@ For an area whose reference symbol is `MODULE_GONE`, "unmeasured" is not lazines
 writing an oracle: the honest badge is **DEAD_REFERENCE** — the Python it ports no longer exists. Chasing those
 areas against the live tree produces a harness that cannot be graded against anything.
 
+`tools/areas.c` now carries that badge, fed by markers from `tests/mark_dead_reference.py` (which reads this
+audit's `--json` and marks an area only when it is unmeasured AND every PoP comment in its sources cites an
+absent module — one surviving citation leaves it NOORACLE, because then there is something to grade). Markers
+live in `.testbin/dead_reference/`, which is gitignored, so regenerate them after a clone:
+
+```
+python tests/audit_phantom_pop.py --json /tmp/pop.json
+python tests/mark_dead_reference.py --pop /tmp/pop.json
+```
+
+An area already QUARANTINED or measured keeps its stronger badge.
+
 The judgement this audit does *not* make (and should not): whether the port should track upstream deletions at
 all, or whether the C implementation should be kept as a superset. That is a product decision, not an
 instrument decision.

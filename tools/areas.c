@@ -40,19 +40,20 @@
 #define MAXA 4096
 #define NAMELEN 256
 #define PATHLEN 2048
-#define NLABELS 12
+#define NLABELS 13
 
 /* TOOLING: an oracle that measures the measurement itself (drift, health, stubkit, load_audit,
  * drift_allowlist), listed in tests/tool_oracles.txt. It has no port to compare and never will, so
  * counting it as ORACLE_ONLY made the census read like five missing ports that nobody could name. */
 static const char *LABELS[NLABELS] = {"STALE", "GREEN", "RED", "NOPY", "UNGRADED",
                                       "HARNESS", "NOORACLE", "ORPHAN", "ORACLE_ONLY",
-                                      "QUARANTINED", "TOOLING", "STUBHARNESS"};
+                                      "QUARANTINED", "TOOLING", "STUBHARNESS", "DEAD_REFERENCE"};
 
 typedef struct {
     char name[NAMELEN];
     char graded[64];
     int has_fixture, has_harness, has_oracle, has_expected, quarantined, is_tool, is_stub;
+    int dead_reference;
     long cases, rows;
     long long fixture_mtime, expected_mtime;
     const char *badge;
@@ -144,6 +145,10 @@ static const char *badge_for(const area_t *a) {
      * its printf has no conversion for the value it "reports", so it says ret=0 whatever the port does.
      * Counting those as NOORACLE made 60 areas look one fixture away from being measured. */
     if (a->is_stub) return "STUBHARNESS";
+    /* The Python this area ports is not in the reference at all (tests/mark_dead_reference.py writes the
+     * marker from the PoP audit). NOORACLE implies "one fixture away from measured", which is false here:
+     * there is nothing to grade against, so writing an oracle is not the missing step. */
+    if (a->dead_reference) return "DEAD_REFERENCE";
     if (a->has_harness) return a->has_oracle ? "HARNESS" : "NOORACLE";
     if (a->has_fixture) return "ORPHAN";
     if (a->is_tool) return "TOOLING";
@@ -188,6 +193,16 @@ static void scan(const char *root) {
             }
             fclose(tf);
         }
+    }
+
+    snprintf(dir, sizeof dir, "%s/.testbin/dead_reference", root);
+    if ((d = opendir(dir))) {
+        while ((e = readdir(d))) {
+            if (e->d_name[0] == '.') continue;
+            area_t *a = slot(e->d_name);
+            if (a) a->dead_reference = 1;
+        }
+        closedir(d);
     }
 
     snprintf(dir, sizeof dir, "%s/tests", root);
