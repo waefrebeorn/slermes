@@ -455,6 +455,7 @@ def _load_verdicts():
 
 
 _VERDICT_CODES = (
+    ("PY TARGET GONE:", "PY_TARGET_GONE"),
     ("GATE DEFECT:", "GATE_DEFECT"),
     ("NON-DISCRIMINATING:", "NON_DISCRIMINATING"),
     ("TWIN BLIND:", "TWIN_BLIND"),

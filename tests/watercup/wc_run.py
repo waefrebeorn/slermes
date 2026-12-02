@@ -1634,6 +1634,16 @@ def run_cup_gate(gd, g, verbose=False):
     # measuring the port and saying so is the honest verdict.
     _ce = list(globals().get("_LAST_TWIN_ERRORS") or [])
     if _ce and len(_ce) >= len(g["inputs"]):
+        # A raise from a MISSING function is a different fact from a raise from a
+        # function whose signature the fixture does not fit: the quarry no longer
+        # has this name, so the C implementation of it is dead code and the gate
+        # measures nothing. Report them apart -- 87 of 149 "GATE DEFECT" gates
+        # were this, and calling them defects hid a dead-code census.
+        if _ce[0][1] == "TypeError" and "NoneType" in str(_ce[0][2]):
+            return 1, ["  PY TARGET GONE: %s.%s does not exist in the live tree "
+                       "(the twin called None on all %d input(s)) -- this gate "
+                       "measures a function Python has removed"
+                       % (g.get("py_module", "?"), g.get("py_fn", "?"), len(g["inputs"]))]
         return 1, ["  GATE DEFECT: the LIVE function raised on all %d input(s) -- "
                    "%s: %s -- so the fixture does not fit the signature and this "
                    "gate cannot measure the port"
