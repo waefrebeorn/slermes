@@ -17,6 +17,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <dirent.h>
 #include <sys/types.h>
 #include <errno.h>
 
@@ -28,10 +29,26 @@ static int g_pass = 0;
     else { g_fail++; printf("FAIL: %s (%s:%d)\n", msg, __FILE__, __LINE__); } \
 } while (0)
 
+/* Pure-C recursive delete. The old helper ran system("rm -rf '<path>'"), and on
+ * Windows system() goes through cmd.exe, where both the MSYS spelling "/c/..."
+ * and the C spelling "/tmp/..." are invalid -- cmd answered "The system cannot
+ * find the path specified." and deleted nothing. */
 static void rmrf(const char *p) {
-    char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", p);
-    system(cmd);
+    struct stat st;
+    if (stat(p, &st) != 0) return;
+    if (!S_ISDIR(st.st_mode)) { remove(p); return; }
+    DIR *d = opendir(p);
+    if (d) {
+        struct dirent *e;
+        while ((e = readdir(d)) != NULL) {
+            if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
+            char child[4096];
+            snprintf(child, sizeof(child), "%s/%s", p, e->d_name);
+            rmrf(child);
+        }
+        closedir(d);
+    }
+    rmdir(p);
 }
 
 /* Recursively create a directory (like mkdir -p). */
@@ -275,10 +292,30 @@ int main(void) {
     /* Build a tiny tar.gz via the system tar for a deterministic check. */
     char arc[4096];
     snprintf(arc, sizeof(arc), "%s/test_profile_archive.tar.gz", home);
-    char tarbuild[8192];
-    snprintf(tarbuild, sizeof(tarbuild),
-             "cd '%s' && mkdir -p _arcroot/sub && echo hi > _arcroot/file.txt && "
-             "tar -czf '%s' _arcroot && rm -rf _arcroot", home, arc);
+    /* Build the tree in C and hand tar a WINDOWS path: the old one-liner did
+     * "cd '<C:/tmp/...>'" through cmd.exe, which cannot change to that path, so
+     * the archive was never built and the check silently depended on whatever
+     * was left over. */
+    char arcroot[4096], subdir[4096], txt[4096], tarwin[4096], homewin[4096];
+    snprintf(arcroot, sizeof arcroot, "%s/_arcroot", home);
+    snprintf(subdir, sizeof subdir, "%s/sub", arcroot);
+    snprintf(txt, sizeof txt, "%s/file.txt", arcroot);
+    mkdir(arcroot, 0700);
+    mkdir(subdir, 0700);
+    FILE *tf = fopen(txt, "w");
+    if (tf) { fputs("hi\n", tf); fclose(tf); }
+    /* Forward slashes: MSYS tar and Windows bsdtar both accept C:/x, neither
+     * accepts a quoted C:\x reliably (tar's compressor child died with
+     * "Child returned status 128"). */
+    _fullpath(tarwin, arc, sizeof tarwin);
+    _fullpath(homewin, home, sizeof homewin);
+    for (char *q = tarwin; *q; q++) if (*q == '\\') *q = '/';
+    for (char *q = homewin; *q; q++) if (*q == '\\') *q = '/';
+    char tarbuild[16384];
+    /* --force-local: GNU tar reads "C:/x" in -f as the remote host "C", so the
+     * archive was never written ("Cannot connect to C: resolve failed"). */
+    snprintf(tarbuild, sizeof(tarbuild), "tar --force-local -czf \"%s\" -C \"%s\" _arcroot",
+             tarwin, homewin);
     if (system(tarbuild) == 0) {
         char *roots = profile_inspect_archive_roots(arc);
         CHECK(roots && strstr(roots, "arcroot") != NULL, "inspect found top dir");

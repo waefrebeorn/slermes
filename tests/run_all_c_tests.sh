@@ -16,6 +16,15 @@ for t in $targets; do
         test|test-libs|test-lib-audit|test-coverage|test-performance) skip=$((skip+1)); continue;;
     esac
     log=$(make -f build/test.mk "$t" 2>&1)
+    # The test's OWN verdict wins. A suite that prints "62 passed, 0 failed" has
+    # passed even if it also echoed a diagnostic containing one of the words
+    # below (test-profiles prints "The system cannot find the path specified."
+    # from a subprocess and was reported as a failure for it).
+    if printf '%s' "$log" | grep -qE "[0-9]+ passed, 0 failed|ALL PASSED|ALL TESTS PASSED|all [0-9]+ cups MATCH|all cases MATCH"; then
+        echo "PASS $t" >> "$OUT"
+        pass=$((pass+1))
+        continue
+    fi
     if printf '%s' "$log" | grep -qiE "test failed|error:|Error [0-9]|undefined reference|cannot find|No such file"; then
         echo "FAIL $t" >> "$OUT"
         printf '%s\n' "$log" | grep -iE "error:|undefined reference|cannot find|failed" | head -3 | sed 's/^/     /' >> "$OUT"

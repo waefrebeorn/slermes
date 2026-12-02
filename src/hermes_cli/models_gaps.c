@@ -2247,7 +2247,9 @@ char *models_load_ollama_cloud_cache(int ignore_ttl) {
 
     json_t *models = json_obj_get(parsed, "models");
     if (!models || models->type != JSON_ARRAY || json_len(models) == 0) {
-        if (models) json_free(models);
+        /* models is OWNED BY parsed: freeing it here and parsed right after is a
+         * double free, and the process died with STATUS_HEAP_CORRUPTION
+         * (0xC0000374) instead of reporting a test failure. */
         json_free(parsed);
         return NULL;
     }
@@ -2257,7 +2259,6 @@ char *models_load_ollama_cloud_cache(int ignore_ttl) {
         if (cached_at && cached_at->type == JSON_NUMBER) {
             double at = cached_at->num_val;
             if ((time(NULL) - (time_t)at) > _OLLAMA_CLOUD_CACHE_TTL) {
-                json_free(models);
                 json_free(parsed);
                 return NULL;
             }

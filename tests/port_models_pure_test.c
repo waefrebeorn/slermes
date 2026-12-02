@@ -218,18 +218,30 @@ static void test_probe_api(void) {
 
 /* ── Config / base-url / api-key resolvers ─────────────────────────────── */
 static void test_config_resolvers(void) {
+    /* Python's _get_custom_base_url reads config.yaml model.base_url, NOT an
+     * environment variable (hermes_cli/models.py:871). Capture the config answer,
+     * set the env var, and require the answer to be UNCHANGED. */
+    char *cb_before = models_get_custom_base_url();
     setenv("HERMES_CUSTOM_BASE_URL", "https://my.host/v1", 1);
     char *cb = models_get_custom_base_url();
-    CHECK(cb && strcmp(cb, "https://my.host/v1") == 0, "custom base url from env");
+    CHECK(cb_before && cb && strcmp(cb, cb_before) == 0,
+          "custom base url is config, not env");
     free(cb);
+    free(cb_before);
     unsetenv("HERMES_CUSTOM_BASE_URL");
 
     char *nb = models_resolve_nous_portal_url();
     CHECK(nb && strcmp(nb, "https://portal.nousresearch.com") == 0, "nous portal default");
     free(nb);
-    setenv("NOUS_PORTAL_URL", "https://portal.test", 1);
+    /* _resolve_nous_portal_url (hermes_cli/models.py:426) reads the auth state's
+     * portal_base_url, else the default. The HERMES_PORTAL_BASE_URL escape hatch
+     * lives in anon_auth/_nous_portal_env_override and does NOT apply here, so an
+     * env var must not move this answer. */
+    setenv("HERMES_PORTAL_BASE_URL", "https://portal.test", 1);
     nb = models_resolve_nous_portal_url();
-    CHECK(nb && strcmp(nb, "https://portal.test") == 0, "nous portal from env");
+    CHECK(nb && strcmp(nb, "https://portal.nousresearch.com") == 0,
+          "nous portal ignores the anon-auth override");
+    unsetenv("HERMES_PORTAL_BASE_URL");
     free(nb);
     unsetenv("NOUS_PORTAL_URL");
 
