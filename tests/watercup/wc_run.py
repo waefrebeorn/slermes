@@ -102,6 +102,7 @@ ensure_sys_path()  # quarry + watercup dir by cross-OS rules
 # An operator can still force the real home (e.g. to debug a sentinel-path
 # gate) with WATERCUP_REAL_HERMES_HOME=1 — documented in README.md.
 _WC_SANDBOX_HOME = os.path.join(BUILD, "home_watercup")
+
 if not os.environ.get("WATERCUP_REAL_HERMES_HOME"):
     os.makedirs(_WC_SANDBOX_HOME, exist_ok=True)
     os.environ["SLERMES_HOME"] = _WC_SANDBOX_HOME
