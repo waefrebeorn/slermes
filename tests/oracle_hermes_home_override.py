@@ -12,6 +12,14 @@ import ntpath as _ntpath
 # "~user" (absent here, so it leaves the path alone) while ntpath builds it from USERPROFILE. Force the
 # Windows implementation so the comparison is about the port's platform, not the oracle's os.name.
 _os.path.expanduser = _ntpath.expanduser
+# ntpath expands the tilde-user form only when basename(USERPROFILE) is the current USERNAME, and it bails
+# otherwise. An MSYS login shell exports USER and HOME but not USERNAME, so the model refuses to expand
+# where a real Windows run (and the port) does. Give it the pair a Windows process always has; HOME is left
+# exactly as inherited because the harness reads its caller's environment too.
+_win_home = _os.environ.get("USERPROFILE", "").replace("/", chr(92))
+if _win_home:
+    _os.environ["USERPROFILE"] = _win_home
+    _os.environ.setdefault("USERNAME", _os.path.basename(_win_home))
 _os.path.expandvars = _ntpath.expandvars
 import os
 import sys
