@@ -24,15 +24,8 @@
  * (synthetic_model, template_models...) - a synthetic slug is surfaced when any
  * one of its templates is present. NULL-terminated. */
 static const char *const CM_FORWARD_COMPAT[][4] = {
-    { "gpt-6-sol",           "gpt-5.6-sol", "gpt-5.5",      NULL },
-    { "gpt-6-luna",          "gpt-5.6-luna", "gpt-5.5",     NULL },
-    { "gpt-5.6-sol",         "gpt-5.5", "gpt-5.4",          NULL },
-    { "gpt-5.6-terra",       "gpt-5.5", "gpt-5.4",          NULL },
-    { "gpt-5.6-luna",        "gpt-5.5", "gpt-5.4",          NULL },
-    { "gpt-5.5",             "gpt-5.4", "gpt-5.4-mini",     NULL },
-    /* Spark surfaces whenever a compatible template is present; the backend
-     * (not Hermes) gates real availability by ChatGPT Pro entitlement. */
-    { "gpt-5.3-codex-spark", "gpt-5.4", "gpt-5.5",          NULL },
+    { "gpt-6-sol",           "gpt-5.6-sol",  NULL },
+    { "gpt-6-luna",          "gpt-5.6-luna", NULL },
     { NULL, NULL, NULL, NULL }
 };
 
