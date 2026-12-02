@@ -1,20 +1,25 @@
 /*
- * t_port_gateway_command_errors.c — Oracle harness for
- * hermes_cli/gateway_command_errors.py (ported to
- * src/hermes_cli/port_gateway_command_errors.c).
+ * t_port_gateway_command_errors.c — oracle harness for
+ * hermes_cli/gateway_command_errors.py (ported to src/hermes_cli/gateway_command_errors.c).
  *
- * Emits one JSON line per case with the extracted verb or the guidance
- * lines (plus the argv/returncode that produced them), so the Python
- * oracle can replay the LIVE module and diff.
+ * The previous version of this file was written against an API the port does not have
+ * (port_gateway_command_errors.h / gce_explain_service_failure), so it could never build and the area
+ * never reached a measurement. This one drives the functions the port actually exports:
+ *   w22_gatewaycom_7a0702_verb_for(json cmd)
+ *   w22_gatewaycom_7a0702_explain(kind, json cmd, json returncode)
+ *
+ * The table is fixed, so the fixture is the list of case names in the same order. Every case is a real
+ * exception shape the reference explains, including negative return codes, where str(exc) goes through
+ * CPython's signal table.
  */
-#include "port_gateway_command_errors.h"
+#include "noc_w22_gatewaycom_7a0702.h"
 #include "hermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static void emit_json_str(const char *s)
+static void emit_str(const char *s)
 {
     if (!s) { fputs("null", stdout); return; }
     fputc('"', stdout);
@@ -33,72 +38,79 @@ static void emit_json_str(const char *s)
     fputc('"', stdout);
 }
 
-static void emit_verb(const char *name, const char *cmd)
+static void emit_verb(const char *name, json_t *cmd)
 {
-    printf("{\"case\":\"%s\",\"cmd\":", name);
-    emit_json_str(cmd);
-    printf(",\"verb\":");
-    emit_json_str(gce_verb_for(cmd));
-    printf("}\n");
+    printf("{\"case\":\"%s\",\"verb\":", name);
+    emit_str(w22_gatewaycom_7a0702_verb_for(cmd));
+    fputs("}\n", stdout);
 }
 
-static void emit_argv(const char *const *argv, int argc)
+static void emit_explain(const char *name, const char *kind, json_t *cmd, json_t *rc)
 {
-    fputc('[', stdout);
-    for (int i = 0; i < argc; i++) {
-        if (i) fputs(", ", stdout);
-        emit_json_str(argv[i]);
-    }
-    fputc(']', stdout);
-}
-
-static void emit_explain(const char *name, int kind, const char *verb,
-                         const char *const *argv, int argc, int rc)
-{
-    char *details = (argv && argc) ? gce_called_process_error_text(argv, argc, rc) : NULL;
-    json_t *arr = gce_explain_service_failure(kind, verb, details);
-
-    printf("{\"case\":\"%s\",\"kind\":%d,\"verb\":", name, kind);
-    emit_json_str(verb);
-    printf(",\"argv\":");
-    if (argv) emit_argv(argv, argc); else fputs("null", stdout);
-    printf(",\"rc\":%d,\"details\":", rc);
-    emit_json_str(details);
-    printf(",\"lines\":");
-    if (!arr) {
+    json_t *lines = w22_gatewaycom_7a0702_explain(kind, cmd, rc);
+    printf("{\"case\":\"%s\",\"lines\":", name);
+    if (!lines) {
         fputs("null", stdout);
     } else {
-        char *ser = json_serialize(arr);
+        char *ser = json_serialize(lines);
         fputs(ser ? ser : "null", stdout);
         free(ser);
-        json_free(arr);
+        json_free(lines);
     }
-    printf("}\n");
-    free(details);
+    fputs("}\n", stdout);
+}
+
+static json_t *str_arr(const char *const *items, int n)
+{
+    json_t *a = json_array();
+    for (int i = 0; i < n; i++) json_append(a, json_string(items[i]));
+    return a;
 }
 
 int main(void)
 {
-    static const char *ARGV_START[]   = { "systemctl", "--user", "start", "hermes-gateway" };
-    static const char *ARGV_STOP[]    = { "systemctl", "--user", "stop", "hermes-gateway" };
-    static const char *ARGV_RESTART[] = { "systemctl", "--user", "restart", "hermes-gateway" };
-    static const char *ARGV_NOVERB[]  = { "systemctl", "--user", "status", "hermes-gateway" };
+    static const char *SYS_START[]   = { "systemctl", "--user", "start", "hermes-gateway" };
+    static const char *SYS_STOP[]    = { "systemctl", "--user", "stop", "hermes-gateway" };
+    static const char *SYS_RESTART[] = { "systemctl", "--user", "restart", "hermes-gateway" };
+    static const char *SYS_STATUS[]  = { "systemctl", "--user", "status", "hermes-gateway" };
 
     setvbuf(stdout, NULL, _IOFBF, 1u << 20);
 
-    emit_verb("verb_start", "systemctl --user start hermes-gateway");
-    emit_verb("verb_stop", "systemctl --user stop hermes-gateway");
-    emit_verb("verb_restart", "systemctl --user restart hermes-gateway");
-    emit_verb("verb_none", "systemctl --user status hermes-gateway");
-    emit_verb("verb_substring", "restarting-gateway");
+    /* verb_for over the shapes the reference can see: a list, a string, None. */
+    { json_t *c = str_arr(SYS_START, 4);   emit_verb("verb_list_start", c);   json_free(c); }
+    { json_t *c = str_arr(SYS_STOP, 4);    emit_verb("verb_list_stop", c);    json_free(c); }
+    { json_t *c = str_arr(SYS_RESTART, 4); emit_verb("verb_list_restart", c); json_free(c); }
+    { json_t *c = str_arr(SYS_STATUS, 4);  emit_verb("verb_list_none", c);    json_free(c); }
+    { json_t *c = json_string("systemctl --user restart hermes-gateway");
+      emit_verb("verb_str_restart", c); json_free(c); }
+    { json_t *c = json_string("  systemctl\t--user\nstop  hermes-gateway");
+      emit_verb("verb_str_whitespace", c); json_free(c); }
+    { json_t *c = json_string("restarting-gateway");
+      emit_verb("verb_str_substring", c); json_free(c); }
+    { json_t *c = json_string("");
+      emit_verb("verb_str_empty", c); json_free(c); }
     emit_verb("verb_null", NULL);
 
-    emit_explain("no_systemctl", GCE_FAULT_NO_SYSTEMCTL, "start", NULL, 0, 0);
-    emit_explain("unknown_fault", GCE_FAULT_NONE, "start", NULL, 0, 0);
+    /* explain: the no-systemctl copy, the null answer, and the non-zero exits. */
+    emit_explain("no_systemctl", "unavailable", NULL, NULL);
+    emit_explain("unexplained", "other", NULL, NULL);
 
-    emit_explain("failed_start", GCE_FAULT_SYSTEMCTL_FAILED, "start", ARGV_START, 4, 1);
-    emit_explain("failed_stop", GCE_FAULT_SYSTEMCTL_FAILED, "stop", ARGV_STOP, 4, 3);
-    emit_explain("failed_restart", GCE_FAULT_SYSTEMCTL_FAILED, "restart", ARGV_RESTART, 4, 1);
-    emit_explain("failed_noverb", GCE_FAULT_SYSTEMCTL_FAILED, "start", ARGV_NOVERB, 4, 5);
+    { json_t *c = str_arr(SYS_START, 4);   json_t *rc = json_number(1);
+      emit_explain("failed_start", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_STOP, 4);    json_t *rc = json_number(3);
+      emit_explain("failed_stop", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_RESTART, 4); json_t *rc = json_number(1);
+      emit_explain("failed_restart", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_STATUS, 4);  json_t *rc = json_number(5);
+      emit_explain("failed_noverb", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = json_string("systemctl --user stop hermes-gateway");
+      json_t *rc = json_number(2);
+      emit_explain("failed_str_cmd", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_START, 4);   json_t *rc = json_number(-15);
+      emit_explain("failed_signal_term", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_START, 4);   json_t *rc = json_number(-9);
+      emit_explain("failed_signal_kill", "cpe", c, rc); json_free(c); json_free(rc); }
+    { json_t *c = str_arr(SYS_START, 4);   json_t *rc = json_string("7");
+      emit_explain("failed_rc_string", "cpe", c, rc); json_free(c); json_free(rc); }
     return 0;
 }
