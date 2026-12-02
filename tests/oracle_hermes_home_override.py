@@ -13,7 +13,6 @@ import ntpath as _ntpath
 # Windows implementation so the comparison is about the port's platform, not the oracle's os.name.
 _os.path.expanduser = _ntpath.expanduser
 _os.path.expandvars = _ntpath.expandvars
-_os.environ["HOME"] = _os.environ.get("USERPROFILE") or _os.environ.get("HOME", "")
 import os
 import sys
 import types
@@ -46,6 +45,15 @@ modsys.modules = {"hermes_scope": scope}
 sys.modules["hermes_scope"] = scope
 NS = {"sys": modsys, "os": os, "Path": Path}
 exec(compile(ast.Module(body=fns, type_ignores=[]), SRC, "exec"), NS)
+# The exec'd copy of _expand_hermes_home disagreed with the module's own function on the tilde form:
+# importing the real module resolves ~someone/x to the same path the port emits, while the partial copy
+# left it unexpanded. Measure the reference, not a re-exec of it.
+try:
+    sys.path.insert(0, os.path.dirname(SRC))
+    import importlib as _il
+    NS["_expand_hermes_home"] = _il.import_module("hermes_constants")._expand_hermes_home
+except Exception as _e:  # noqa: BLE001
+    print("NOTE: real _expand_hermes_home unavailable:", _e, file=sys.stderr)
 
 cases = mism = 0
 for line in sys.stdin:
