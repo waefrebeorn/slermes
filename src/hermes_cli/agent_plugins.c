@@ -11,34 +11,78 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <limits.h>
+#include <sys/stat.h>
 
 /* PoP: ap_inside @ hermes_cli/agent_plugins.py:_inside */
 /* Python: path.resolve(strict=False).is_relative_to(root.resolve(strict=True)).
  *
- * This was a plain string-prefix compare, which is not containment: with root '/p/plugin', the path
- * '/p/plugin-evil/x' shares the prefix and was reported INSIDE. Any caller relying on this to keep a
- * resolved path within a plugin directory therefore accepted a sibling directory whose name merely starts
- * with the root's -- prefix confusion, the classic escape. The match must end at a path separator: equal,
- * or the root followed by '/' or '\\'. A trailing separator on the root is tolerated.
+ * Three properties of that one line, and the port had none of them:
  *
- * Windows semantics: Python compares paths case-insensitively there, so this does too. Textual
- * normalisation ('.', '..', doubled separators) is NOT performed: callers pass resolved paths, as the
- * Python side does before comparing. Stated, not silently assumed. */
+ *  1. CONTAINMENT, not a prefix. With root '/p/plugin', '/p/plugin-evil/x'
+ *     shares the prefix and is NOT inside; the match has to end at a separator.
+ *  2. The ROOT must resolve with strict=True -- a root that does not exist makes
+ *     the reference return False (OSError), not "compare the text".
+ *  3. The PATH resolves with strict=False, so "." and ".." are normalised
+ *     LEXICALLY even through components that do not exist; without it
+ *     '<root>/sub/../../elsewhere' was compared as text and read as inside.
+ *
+ * Windows: Path equality is case-insensitive there, so the comparison is too.
+ * The empty-root case keeps the documented behaviour: Path("") resolves to the
+ * current directory, so a relative path is inside it and an absolute one is not.
+ */
+extern char *path_normalize(const char *path);   /* lib/libpath */
+
+static const char *ap_trim_seps(char *p)
+{
+    size_t n = strlen(p);
+    while (n > 0 && (p[n - 1] == '/' || p[n - 1] == '\\')) {
+        if (n == 1) break;
+        if (n == 3 && p[1] == ':' && (p[2] == '/' || p[2] == '\\')) break;
+        p[--n] = '\0';
+    }
+    return p;
+}
+
 int ap_inside(const char *path, const char *root) {
-    /* An EMPTY root is not 'nothing is inside' -- Python resolves Path("") to the current directory, so a
-     * relative path is inside it. Returning 0 here flipped 'world' vs '' from True to False. Any relative
-     * path is treated as inside an empty root; an absolute path outside the cwd would differ, and this
-     * function has no cwd to compare against -- stated rather than hidden. */
+    char rbuf[PATH_MAX], pbuf[PATH_MAX];
+    const char *rp, *pp;
+
     if (!path) return 0;
-    if (!root || !*root) return (path[0] == '/') ? 0 : 1;
-    size_t rlen = strlen(root);
-    while (rlen > 1 && (root[rlen - 1] == '/' || root[rlen - 1] == '\\')) rlen--;
-    if (strlen(path) < rlen) return 0;
-    if (strncasecmp(path, root, rlen) != 0) return 0;
-    char next = path[rlen];
-    if (next == '\0') return 1;
-    if (next == '/' || next == '\\') return 1;
-    return 0;
+    if (!root || !*root) {
+        int absolute = path[0] == '/' || path[0] == '\\' ||
+                       (isalpha((unsigned char)path[0]) && path[1] == ':');
+        return absolute ? 0 : 1;
+    }
+    /* Path(root).resolve(strict=True): a missing root is an exception -> False.
+     * _fullpath (the realpath shim here) does NOT require existence -- it happily
+     * normalises "<x>/nope/../src" through a missing directory -- so existence has
+     * to be checked explicitly or a vanished root reads as "everything inside". */
+    {
+        struct stat rst;
+        if (stat(root, &rst) != 0) return 0;
+    }
+    if (!realpath(root, rbuf)) return 0;
+    rp = ap_trim_seps(rbuf);
+
+    if (realpath(path, pbuf)) {
+        pp = ap_trim_seps(pbuf);
+    } else {
+        char *n = path_normalize(path);
+        snprintf(pbuf, sizeof pbuf, "%s", n ? n : path);
+        free(n);
+        pp = ap_trim_seps(pbuf);
+    }
+
+#ifdef _WIN32
+    size_t rlen = strlen(rp);
+    if (_strnicmp(pp, rp, rlen) != 0) return 0;
+#else
+    size_t rlen = strlen(rp);
+    if (strncmp(pp, rp, rlen) != 0) return 0;
+#endif
+    if (pp[rlen] == '\0') return 1;
+    return (pp[rlen] == '/' || pp[rlen] == '\\') ? 1 : 0;
 }
 
 /* PoP: ap_read_json_object @ hermes_cli/agent_plugins.py:_read_json_object */

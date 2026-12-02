@@ -7,18 +7,24 @@
   "py_module": "hermes_cli/agent_plugins.py",
   "py_fn": "_inside",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_tum93636.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_l95me66i.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_q0z0x2r8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_2xe8y3sz.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_pnl5nczr.txt"
+    "C:/Users/eman5/slermes/src/agent",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/src2",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/src/agent/../..",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/nope/x",
+    "C:/Users/eman5/slermes/nope",
+    "C:/Users/eman5/slermes/src/agent",
+    "C:/Users/eman5/slermes/src/"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/agent_plugins.c"
+    "src/hermes_cli/agent_plugins.c",
+    "lib/libpath/path.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +39,6 @@
   "classification": "PORTED",
   "supersedes": [
     "hermes_cli_agent_plugins_py___inside"
-  ]
+  ],
+  "fixture_note": "pairs are (path, root): equal, a sibling that only shares the prefix, a path whose '..' resolves OUT through a missing component, a root that does not exist (the reference returns False), and a trailing separator on the root"
 }
