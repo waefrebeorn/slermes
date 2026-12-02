@@ -174,8 +174,9 @@ scheduler_media_kind_t scheduler_route_media(const char *platform,
 
     static const char *video_exts[] = {".mp4",".mov",".avi",".mkv",".webm",".3gp", NULL};
     static const char *image_exts[] = {".jpg",".jpeg",".png",".webp",".gif", NULL};
-    static const char *audio_exts[] = {".ogg",".opus",".mp3",".wav",".m4a",".flac", NULL};
-    static const char *telegram_voice_exts[] = {".ogg",".opus", NULL};
+    /* _AUDIO_MIME_TYPES in gateway/platforms/base.py:41-50 -- .m2a is audio to Hermes even though
+     * sendAudio does not take it, and leaving it out made every .m2a a document. */
+    static const char *audio_exts[] = {".ogg",".opus",".mp3",".m2a",".wav",".m4a",".flac", NULL};
     static const char *telegram_audio_exts[] = {".mp3",".m4a", NULL};
 
     int is_video = 0, is_image = 0, is_audio = 0;
@@ -185,11 +186,14 @@ scheduler_media_kind_t scheduler_route_media(const char *platform,
 
     bool as_audio = false;
     if (is_audio) {
-        if (platform && strcmp(platform, "telegram") == 0) {
-            for (int i = 0; telegram_voice_exts[i]; i++)
-                if (!strcmp(ext, telegram_voice_exts[i])) as_audio = is_voice;
+        if (platform && strcasecmp(platform, "telegram") == 0) {
+            /* base.py:208 -- explicit is_voice routes ANY audio format to the voice sender (the adapter
+             * transcodes non-Opus); otherwise only sendAudio's MP3/M4A qualify. Gating is_voice on
+             * .ogg/.opus alone sent .wav/.flac/.m2a to the document sender. */
+            bool attachment = false;
             for (int i = 0; telegram_audio_exts[i]; i++)
-                if (!strcmp(ext, telegram_audio_exts[i])) as_audio = true;
+                if (!strcmp(ext, telegram_audio_exts[i])) attachment = true;
+            as_audio = is_voice || attachment;
         } else {
             as_audio = true;
         }
