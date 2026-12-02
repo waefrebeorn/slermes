@@ -198,8 +198,10 @@ char *cua_wsl_windows_path_to_posix(const char *path, int is_wsl) {
         pos += slen;
         *pos++ = '/';
     }
-    /* Remove trailing slash if we added segments */
-    if (nparts > 0 && pos > result + 7 && *(pos - 1) == '/') pos--;
+    /* Drop the trailing slash of the last segment. This used to be guarded with `nparts > 0`, so the bare
+     * drive-root path "C:\\" came back as "/mnt/c/" where PureWindowsPath joins to "/mnt/c" -- the reference
+     * never leaves a trailing separator. */
+    if (pos >= result + 7 && *(pos - 1) == '/') pos--;
     *pos = '\0';
 
     for (int i = 0; i < nparts; i++) free(parts[i]);

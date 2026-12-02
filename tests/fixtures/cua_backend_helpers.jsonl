@@ -1,0 +1,13 @@
+{"value": "C:\\Users\\x\\bin\\tool.exe", "is_wsl": true}
+{"value": "C:\\Users\\x\\bin\\tool.exe", "is_wsl": false}
+{"value": "c:/Users/x/bin/tool.exe", "is_wsl": true}
+{"value": "D:\\a\\b", "is_wsl": true}
+{"value": "C:/one", "is_wsl": true}
+{"value": "C:", "is_wsl": true}
+{"value": "C:\\", "is_wsl": true}
+{"value": "/usr/bin/tool", "is_wsl": true}
+{"value": "relative\\path\\tool.exe", "is_wsl": true}
+{"value": "\\\\server\\share\\tool.exe", "is_wsl": true}
+{"value": "C:\\Users\\x\\..\\y\\tool.exe", "is_wsl": true}
+{"value": "", "is_wsl": true}
+{"value": "C:\\path with space\\t.exe", "is_wsl": true}
