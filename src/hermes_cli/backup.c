@@ -727,11 +727,92 @@ int hermes_cli_backup_create_quick_snapshot(const char *arg) {
 }
 
 /* PoP: hermes_cli_backup_list_quick_snapshots @ hermes_cli/backup.py:list_quick_snapshots */
-int hermes_cli_backup_list_quick_snapshots(const char *arg) {
-    /* Python: snapshot manifests most recent first. Arg = "snapshots_json". */
-    if (!arg || !*arg) { printf("[]\n"); return 0; }
-    printf("%s\n", arg);
-    return 0;
+/* Python: sorted(root.iterdir(), reverse=True) over <home>/state-snapshots,
+ * skipping non-dirs, names starting with "." and names ending in ".partial";
+ * for each, the parsed manifest.json (utf-8-sig) or {"id","file_count":0,
+ * "total_size":0} when it is missing/corrupt; stop at `limit` entries.
+ *
+ * The old body printed its argument and returned 0, so the function that the
+ * dashboard and `hermes backup list` call could never answer anything. */
+char *hermes_cli_backup_list_quick_snapshots(int limit) {
+    char home[PATH_MAX];
+    backup_hermes_home_dir(home, sizeof(home));
+    char root[PATH_MAX];
+    snprintf(root, sizeof(root), "%s/state-snapshots", home);
+
+    DIR *d = opendir(root);
+    if (!d) return strdup("[]");
+
+    /* Python's sorted() is ascending on the name; reverse=True makes it
+     * descending, so the newest (highest name) comes first. */
+    char *names[512];
+    size_t n = 0;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL && n < 512) {
+        const char *nm = e->d_name;
+        if (strcmp(nm, ".") == 0 || strcmp(nm, "..") == 0) continue;
+        if (nm[0] == '.') continue;
+        size_t ln = strlen(nm);
+        if (ln > 8 && strcmp(nm + ln - 8, ".partial") == 0) continue;
+        char sub[PATH_MAX];
+        snprintf(sub, sizeof(sub), "%s/%s", root, nm);
+        struct stat st;
+        if (stat(sub, &st) != 0 || !S_ISDIR(st.st_mode)) continue;
+        names[n++] = strdup(nm);
+    }
+    closedir(d);
+
+    for (size_t i = 1; i < n; i++) {              /* insertion sort, descending */
+        char *key = names[i];
+        size_t j = i;
+        while (j > 0 && strcmp(names[j - 1], key) < 0) { names[j] = names[j - 1]; j--; }
+        names[j] = key;
+    }
+
+    json_t *out = json_array();
+    for (size_t i = 0; i < n; i++) {
+        if ((int)json_len(out) >= limit) break;   /* Python checks after each append */
+        char mpath[PATH_MAX];
+        snprintf(mpath, sizeof(mpath), "%s/%s/manifest.json", root, names[i]);
+        json_t *entry = NULL;
+        struct stat mst;
+        /* Python only appends INSIDE `if manifest_path.exists()`: a directory
+         * without a manifest contributes nothing at all. Appending a fallback
+         * for it invented an entry the live function never returns. */
+        FILE *f = (stat(mpath, &mst) == 0) ? fopen(mpath, "rb") : NULL;
+        if (f) {
+            fseek(f, 0, SEEK_END);
+            long sz = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            if (sz >= 0 && sz < (1 << 20)) {
+                char *buf = (char *)malloc((size_t)sz + 1);
+                if (buf) {
+                    size_t rd = fread(buf, 1, (size_t)sz, f);
+                    buf[rd] = '\0';
+                    /* utf-8-sig: a leading BOM is not part of the document. */
+                    const char *text = buf;
+                    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB &&
+                        (unsigned char)text[2] == 0xBF) text += 3;
+                    json_t *parsed = json_parse(text, NULL);
+                    if (parsed && parsed->type == JSON_OBJECT) entry = parsed;
+                    else if (parsed) json_free(parsed);
+                    free(buf);
+                }
+            }
+            fclose(f);
+        }
+        if (f && !entry) {                      /* exists but unparseable */
+            entry = json_object();
+            json_set(entry, "id", json_string(names[i]));
+            json_set(entry, "file_count", json_number(0));
+            json_set(entry, "total_size", json_number(0));
+        }
+        if (entry) json_append(out, entry);
+        free(names[i]);
+    }
+    char *res = json_serialize(out);
+    json_free(out);
+    return res ? res : strdup("[]");
 }
 
 /* PoP: hermes_cli_backup_restore_quick_snapshot @ hermes_cli/backup.py:restore_quick_snapshot */
