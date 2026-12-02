@@ -124,6 +124,32 @@ from watercup_py import Cup  # noqa: E402
 RESULT_FILE = os.path.join(HERE, "build", "results.jsonl")
 
 
+def _py_name_absent(py_module, py_fn):
+    """True only when the quarry FILE does not declare the name at all.
+
+    The old test was "the first case error is TypeError/NoneType", i.e. the twin
+    called None -- but a twin whose call() override could not build a receiver
+    returns None for the same reason, and seven live functions (_bar_chart,
+    detect_server, _run_bootstrap, ...) were declared removed while sitting in the
+    file. Absence has to be proved, not inferred from an exception.
+    """
+    import ast as _ast
+    import os as _os
+    quarry = _os.environ.get("HERMES_QUARRY", r"C:\Users\eman5\hermes-agent")
+    path = _os.path.join(quarry, str(py_module).replace("/", _os.sep))
+    if not _os.path.exists(path):
+        return True
+    try:
+        tree = _ast.parse(open(path, encoding="utf-8", errors="replace").read())
+    except (OSError, SyntaxError):
+        return False          # unreadable is not evidence of absence
+    for node in _ast.walk(tree):
+        if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef, _ast.ClassDef)):
+            if node.name == py_fn:
+                return False
+    return True
+
+
 def _check_interpreter_deps():
     """Fail loudly when the interpreter is missing a dependency the twins need.
 
@@ -1645,7 +1671,8 @@ def run_cup_gate(gd, g, verbose=False):
         # has this name, so the C implementation of it is dead code and the gate
         # measures nothing. Report them apart -- 87 of 149 "GATE DEFECT" gates
         # were this, and calling them defects hid a dead-code census.
-        if _ce[0][1] == "TypeError" and "NoneType" in str(_ce[0][2]):
+        if (_ce[0][1] == "TypeError" and "NoneType" in str(_ce[0][2])
+                and _py_name_absent(g.get("py_module"), g.get("py_fn"))):
             return 1, ["  PY TARGET GONE: %s.%s does not exist in the live tree "
                        "(the twin called None on all %d input(s)) -- this gate "
                        "measures a function Python has removed"
