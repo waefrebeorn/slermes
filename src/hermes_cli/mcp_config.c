@@ -3,10 +3,12 @@
  */
 
 #include "hermes_json.h"
+#include "hermes_core_types.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <ctype.h>
 #include <time.h>
 
@@ -261,15 +263,37 @@ int hermes_cli_mcp_config_u_probe_single_server(const char *arg) {
 }
 
 /* PoP: hermes_cli_mcp_config_u_oauth_tokens_present @ hermes_cli/mcp_config.py:_oauth_tokens_present */
-int hermes_cli_mcp_config_u_oauth_tokens_present(const char *arg) {
-    /* Python: token file exists (permissive on error). Arg =
-     * "has_tokens\terror". */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    if (arg[0] == '1') { printf("1\n"); return 0; }
-    if (tab && tab[1] == '1') { printf("1\n"); return 0; }
-    printf("0\n");
-    return 0;
+/* Python: HermesTokenStorage(name).has_cached_tokens() -> the token file exists;
+ * permissive (True) on any error, so a real success is never blocked. The token
+ * path is <hermes_home>/mcp-tokens/<safe_filename(name)>.json with
+ * _safe_filename = re.sub(r"[^\w\-]", "_", name).strip("_")[:128] or "default".
+ *
+ * The old body decoded a "has_tokens\terror" tab protocol nobody calls and
+ * printed, so it could never agree with the live function. */
+int hermes_cli_mcp_config_u_oauth_tokens_present(const char *name) {
+    char home[1024];
+    hermes_get_home(home, sizeof home);
+    if (!home[0] || !name) return 1;              /* permissive on error */
+
+    char safe[160];
+    size_t j = 0;
+    for (const char *q = name; *q && j < sizeof(safe) - 1; q++) {
+        unsigned char ch = (unsigned char)*q;
+        safe[j++] = (isalnum(ch) || ch == '_' || ch == '-') ? (char)ch : '_';
+    }
+    safe[j] = '\0';
+    size_t a = 0, b = j;
+    while (a < b && safe[a] == '_') a++;
+    while (b > a && safe[b - 1] == '_') b--;
+    safe[b] = '\0';
+    const char *fname = (b > a) ? safe + a : "default";
+    size_t flen = strlen(fname);
+    if (flen > 128) fname = "default";
+
+    char path[1400];
+    snprintf(path, sizeof path, "%s/mcp-tokens/%s.json", home, fname);
+    struct stat st;
+    return (stat(path, &st) == 0) ? 1 : 0;
 }
 
 /* PoP: hermes_cli_mcp_config_u_unwrap_exception_group @ hermes_cli/mcp_config.py:_unwrap_exception_group */

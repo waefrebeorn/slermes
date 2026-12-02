@@ -46,12 +46,19 @@ def main():
     args = ap.parse_args()
 
     sys.path.insert(0, QUARRY)
+    # Importing a quarantine module can print (plugin dependency warnings); the
+    # census must stay readable, so those imports are muted.
+    import contextlib
+    import io
     rows, cache = [], {}
     for name, module, fn in gate_names():
+        if not module:
+            continue
         modname = re.sub(r"\.py$", "", module).replace("/", ".")
         if modname not in cache:
             try:
-                cache[modname] = importlib.import_module(modname)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cache[modname] = importlib.import_module(modname)
             except Exception as exc:                       # module itself is gone
                 cache[modname] = exc
         m = cache[modname]
