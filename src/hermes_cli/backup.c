@@ -414,9 +414,22 @@ char *backup_quick_snapshot_root(const char *hermes_home)
     char home[PATH_MAX];
     if (hermes_home && hermes_home[0]) snprintf(home, sizeof(home), "%s", hermes_home);
     else backup_hermes_home_dir(home, sizeof(home));
+    /* Python: str(Path(home) / "state-snapshots"). Path appends the PLATFORM
+     * separator, so on Windows the answer is "<home>\state-snapshots" even when
+     * <home> itself uses forward slashes. Joining with '/' produced a different
+     * string for every fixture and the cup could never match. */
+#ifdef _WIN32
+    /* The argument is a Path, so Python renders it with platform separators
+     * BEFORE joining: Path("/home/wubu/x") prints as "\\home\\wubu\\x". */
+    for (char *q = home; *q; q++) if (*q == '/') *q = '\\';
+    char out[PATH_MAX];
+    snprintf(out, sizeof(out), "%s\\state-snapshots", home);
+    return strdup(out);
+#else
     char out[PATH_MAX];
     snprintf(out, sizeof(out), "%s/state-snapshots", home);
     return strdup(out);
+#endif
 }
 
 /*
