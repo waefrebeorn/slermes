@@ -99,13 +99,13 @@ int main(void) {
     }
 
     /* toolset alias subsystem */
-    registry_register_toolset_alias("web", "browser");
-    registry_register_toolset_alias("ui", "browser");
+    register_toolset_alias("web", "browser");
+    register_toolset_alias("ui", "browser");
     TEST(!strcmp(registry_get_toolset_alias_target("web"), "browser"), "alias web->browser");
     TEST(!strcmp(registry_get_toolset_alias_target("ui"),  "browser"), "alias ui->browser");
     TEST(registry_get_toolset_alias_target("zzz") == NULL, "unknown alias -> NULL");
     /* overwrite */
-    registry_register_toolset_alias("web", "net");
+    register_toolset_alias("web", "net");
     TEST(!strcmp(registry_get_toolset_alias_target("web"), "net"), "alias web overwritten -> net");
 
     {
@@ -125,11 +125,11 @@ int main(void) {
         const char *envs[2] = { "HERMES_DESKTOP", "SOME_TOKEN" };
         registry_register_ex_full("enum_req", "needs env", "{}", "alpha", dummy_handler,
                                   envs, 2, 12345);
-        TEST(registry_get_max_result_size("enum_req", 0) == 12345, "per-tool max result size honored");
-        TEST(registry_get_max_result_size("enum_a1", 0) == REGISTRY_DEFAULT_RESULT_SIZE_CHARS,
+        TEST(get_max_result_size("enum_req", 0) == 12345, "per-tool max result size honored");
+        TEST(get_max_result_size("enum_a1", 0) == REGISTRY_DEFAULT_RESULT_SIZE_CHARS,
              "no per-tool size -> global default");
-        TEST(registry_get_max_result_size("enum_a1", 555) == 555, "no per-tool size -> default arg");
-        TEST(registry_get_max_result_size("nope", 0) == REGISTRY_DEFAULT_RESULT_SIZE_CHARS,
+        TEST(get_max_result_size("enum_a1", 555) == 555, "no per-tool size -> default arg");
+        TEST(get_max_result_size("nope", 0) == REGISTRY_DEFAULT_RESULT_SIZE_CHARS,
              "unknown tool -> global default");
 
         /* toolset requirements JSON */

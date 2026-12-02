@@ -26,6 +26,13 @@ static char active_profile[64] = "";
 void hermes_user_home(char *buf, size_t sz);  /* public: see below */
 
 static void resolve_slermes_home(char *buf, size_t sz) {
+    /* hermes_get_home(NULL, 0) is a documented no-op (config_py_io.c:279 asks
+     * for "ensure home"). Without this guard the function fell through to
+     * hermes_user_home (which returns immediately for a NULL buffer) and then
+     * called strlen(NULL): SIGSEGV inside _load_config_impl, i.e. the port
+     * could not read its own config in a process whose caller used the no-op
+     * form. */
+    if (!buf || sz == 0) return;
     extern const char *hc_get_hermes_home_override(void);
     const char *ov = hc_get_hermes_home_override();
     if (ov && *ov) { snprintf(buf, sz, "%s", ov); return; }

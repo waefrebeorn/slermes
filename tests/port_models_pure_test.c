@@ -294,7 +294,10 @@ static void test_merge_union(void) {
 
     /* check_nous_free_tier: empty pricing => free tier */
     mock_t mp = { .url_substr = "never", .body = "{}", .called = 0 };
-    int ft = models_check_nous_free_tier(mock_fetch, &mp, NULL, NULL);
+    /* Signature is (int force_fresh): the four-argument call was written against
+     * an older design and could never compile. */
+    (void)mock_fetch; (void)mp;
+    int ft = models_check_nous_free_tier(0);
     CHECK(ft == 1, "empty pricing => free tier");
 }
 

@@ -158,8 +158,12 @@ int main(void) {
         cmd_entry_t in[2];
         memset(&in[0], 0, sizeof(in[0]));
         memset(&in[1], 0, sizeof(in[1]));
-        strncpy(in[0].name, raw0, CMD_NAME_LIMIT); in[0].name[CMD_NAME_LIMIT] = '\0';
-        strncpy(in[1].name, raw1, CMD_NAME_LIMIT); in[1].name[CMD_NAME_LIMIT] = '\0';
+        /* The struct holds CMD_NAME_RAW_LIMIT bytes; CMD_NAME_LIMIT (32) is the
+         * PLATFORM clamp applied on output. Copying only 32 bytes here threw the
+         * truncation away before the function could see it, so a 40-char name
+         * looked like a legal 32-char one and was dropped instead of renamed. */
+        strncpy(in[0].name, raw0, CMD_NAME_RAW_LIMIT - 1); in[0].name[CMD_NAME_RAW_LIMIT - 1] = '\0';
+        strncpy(in[1].name, raw1, CMD_NAME_RAW_LIMIT - 1); in[1].name[CMD_NAME_RAW_LIMIT - 1] = '\0';
         in[0].description = strdup("d0"); in[0].key = strdup("k0");
         in[1].description = strdup("d1"); in[1].key = strdup("k1");
         cmd_entry_t out[2];

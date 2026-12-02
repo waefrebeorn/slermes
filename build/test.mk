@@ -121,7 +121,7 @@ test-lib-audit:
 # Cron job store (port of cron/jobs.py) — disk-backed real-behavior test.
 test-cronjobs:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/cron_jobs_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_cronjobs $(TEST_SYSLIBS) 2>&1 \
@@ -132,7 +132,7 @@ test-cronjobs:
 # helpers that model_catalog.c delegates to).
 test-models:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/model_catalog_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_models $(TEST_SYSLIBS) 2>&1 \
@@ -142,7 +142,7 @@ test-models:
 # HTTP transport exercised with a mock (no real network).
 test-models-net:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/port_models_net_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_models_net $(TEST_SYSLIBS) 2>&1 \
@@ -153,7 +153,7 @@ test-models-net:
 # config-resolver behavior. Depends on port_models_net.o + port_models_helpers.o.
 test-models-pure:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/port_models_pure_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_models_pure $(TEST_SYSLIBS) 2>&1 \
@@ -163,7 +163,7 @@ test-models-pure:
 # Injectable HTTP transport + MoA/catalog resolvers, no real network.
 test-models-validate:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/port_models_validate_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_models_validate $(TEST_SYSLIBS) 2>&1 \
@@ -191,7 +191,7 @@ test-profiles:
 # Gateway command sanitize (pure helpers ported from hermes_cli/commands.py)
 test-commands-sanitize:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/gateway_command_sanitize_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_cmdsanitize $(TEST_SYSLIBS) 2>&1 \
@@ -199,7 +199,7 @@ test-commands-sanitize:
 
 test-blueprint-cmd:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/blueprint_cmd_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_blueprint $(TEST_SYSLIBS) 2>&1 \
@@ -209,7 +209,7 @@ test-blueprint-cmd:
 # GoalContract, parse_contract, GoalState serialize/render).
 test-goals-data:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/goal_data_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_goalsdata $(TEST_SYSLIBS) 2>&1 \
@@ -229,7 +229,7 @@ test-cli-command-registry:
 # Tools-config pure helpers (display/config slice of tools_config.py).
 test-tools-config-helpers:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/tools_config_helpers_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_tch $(TEST_SYSLIBS) 2>&1 \
@@ -238,7 +238,7 @@ test-tools-config-helpers:
 # Plugin manifest (pure data-model port of plugins.py:PluginManifest).
 test-plugin-manifest:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/plugin_manifest_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_pm $(TEST_SYSLIBS) 2>&1 \
@@ -256,7 +256,7 @@ test-goals-manager: src/cli/port_goals_data.o src/cli/port_goals_manager.o src/c
 # build_keepalive_http_client).
 test-process-bootstrap:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/process_bootstrap_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_pb $(TEST_SYSLIBS) 2>&1 \
@@ -264,7 +264,7 @@ test-process-bootstrap:
 
 test-provider-meta:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/provider_meta_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_provmeta $(TEST_SYSLIBS) 2>&1 \
@@ -295,7 +295,7 @@ test-learning-mutations: src/cli/port_learning_mutations.o src/cli/port_learning
 # Shell completion generation (pure slice of hermes_cli/completion.py).
 test-completion:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/completion_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_completion $(TEST_SYSLIBS) 2>&1 \
@@ -303,7 +303,7 @@ test-completion:
 
 test-model-normalize:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/model_normalize_test.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_modelnorm $(TEST_SYSLIBS) 2>&1 \
@@ -375,7 +375,7 @@ test-close-terminal-tool: src/tools/port_close_terminal_tool.o src/tools/process
 # Registry enumeration + toolset-alias API (tools/registry.py ToolRegistry).
 test-registry-enum:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src $(LIB_INCS) \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
 	    tests/test_registry_enum.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_reg_enum $(TEST_SYSLIBS) 2>&1 \
@@ -464,7 +464,7 @@ test-atlas: src/pet/atlas.o
 # Verification evidence ledger (faithful port of agent/verification_evidence.py).
 test-verification:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
 	    tests/test_verification_evidence.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_ve $(TEST_SYSLIBS) 2>&1 \
@@ -473,7 +473,7 @@ test-verification:
 # Per-profile Project store (faithful port of hermes_cli/projects_db.py).
 test-projects-db:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
 	    tests/test_projects_db.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_pdb $(TEST_SYSLIBS) 2>&1 \
@@ -839,7 +839,7 @@ test-cron-delivery:
 # hermes debug helpers (faithful port of hermes_cli/debug.py pure logic).
 test-debug:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
 	    tests/test_debug_cli.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_dbg $(TEST_SYSLIBS) 2>&1 \
@@ -848,7 +848,7 @@ test-debug:
 # hermes_cli/auth.py pure helpers (faithful port of testable core).
 test-auth:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson/libdb \
 	    tests/test_auth_helpers.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_auth.exe $(TEST_SYSLIBS) \
@@ -863,7 +863,7 @@ test-cron-helpers: src/cron/port_cron_scheduler_helpers.o
 
 # hermes_cli/commands.py file_size_label (reused existing gateway_command_sanitize).
 test-gateway-cmd-sanitize: src/cli/gateway_command_sanitize.o
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libjson \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson/libjson \
 	    tests/test_gateway_command_sanitize.c src/cli/gateway_command_sanitize.o lib/libjson/json.o -o $(TEST_BIN)/t_gwsan 2>&1 \
 	    && $(TEST_BIN)/t_gwsan 2>&1 || echo "(gateway cmd sanitize test failed)"
 
@@ -899,50 +899,50 @@ test-pet-prompts: src/pet/port_pet_prompts.o
 
 # cron/scripts/classify_items.py pure helpers (item id / prompt / score parse).
 test-classify-items: src/cron/port_classify_items.o lib/libjson/json.o
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_classify_items.c src/cron/port_classify_items.o lib/libjson/json.o -o $(TEST_BIN)/t_cls 2>&1 \
 	    && $(TEST_BIN)/t_cls 2>&1 || echo "(classify items test failed)"
 
 # hermes_cli/fallback_config.py pure helpers (fallback chain merge/dedup).
 test-fallback-config: src/cli/port_fallback_config.o lib/libjson/json.o
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_fallback_config.c src/cli/port_fallback_config.o lib/libjson/json.o -o $(TEST_BIN)/t_fb 2>&1 \
 	    && $(TEST_BIN)/t_fb 2>&1 || echo "(fallback config test failed)"
 
 # hermes_cli/timeouts.py pure helpers (provider/stale request timeout lookup).
 test-timeouts: src/cli/port_timeouts.o lib/libjson/json.o
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_timeouts.c src/cli/port_timeouts.o lib/libjson/json.o -o $(TEST_BIN)/t_to 2>&1 \
 	    && $(TEST_BIN)/t_to 2>&1 || echo "(timeouts test failed)"
 
 # hermes_cli/session_listing.py pure helpers (arg parse + gateway format).
 test-session-listing: src/cli/port_session_listing.o lib/libjson/json.o
-	    @mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    @mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	        tests/test_session_listing.c src/cli/port_session_listing.o lib/libjson/json.o -o $(TEST_BIN)/t_sl 2>&1 \
 	        && $(TEST_BIN)/t_sl 2>&1 || echo "(session listing test failed)"
 
 
 	    # tui_gateway/project_tree.py pure path/lane-id helpers.
 test-project-tree: src/cli/port_project_tree.o
-	    @mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    @mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	        tests/test_project_tree.c src/cli/port_project_tree.o -o $(TEST_BIN)/t_pt 2>&1 \
 	        && $(TEST_BIN)/t_pt 2>&1 || echo "(project tree test failed)"
 
 	    # agent/lsp/range_shift.py pure helpers (diff-aware LSP line-shift map).
 test-lsp-range-shift: src/agent/port_lsp_range_shift.o lib/libjson/json.o
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_lsp_range_shift.c src/agent/port_lsp_range_shift.o lib/libjson/json.o -o $(TEST_BIN)/t_rs 2>&1 \
 	    && $(TEST_BIN)/t_rs 2>&1 || echo "(lsp range shift test failed)"
 
 # DM pairing store (faithful port of gateway/pairing.py).
-	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson/libdb \
 	    tests/test_pairing.c src/gateway/pairing.o lib/libcrypto/crypto.o src/gateway/helpers.o lib/libjson/json.o -lcrypto -o $(TEST_BIN)/t_pair 2>&1 \
 	    && $(TEST_BIN)/t_pair 2>&1 || echo "(pairing test failed)"
 
 # Kanban CLI pure formatting/parsing helpers (faithful port of hermes_cli/kanban.py).
 test-kanban-format:
 	@mkdir -p $(TEST_BIN)
-	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src \
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
 	    tests/test_kanban_format.c \
 	    -Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
 	    -o $(TEST_BIN)/t_kanban $(TEST_SYSLIBS) 2>&1 \
