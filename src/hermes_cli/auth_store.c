@@ -138,14 +138,64 @@ char *authstore_lock_path(void)
     return out;
 }
 
+/* ---- same-path comparison (Python: hermes_cli/auth.py:_same_path) ----------
+ * Python resolves BOTH sides with Path.resolve(strict=False) and then compares
+ * Path objects. Two consequences the old strcmp dropped:
+ *
+ *  1. A TRAILING SEPARATOR is not part of a path. Path("x/y/") == Path("x/y");
+ *     the Windows realpath shim (_fullpath) returns "C:\...\x\y\" for an input
+ *     that ended in "/" or "/.", so a raw compare called two names of one place
+ *     "different". Strip trailing separators on BOTH sides (never the root).
+ *  2. Path equality is case-insensitive on Windows. Use _stricmp there; keep
+ *     strcmp elsewhere, where the reference is case-sensitive.
+ *
+ * _fullpath already collapses "." and ".." (measured: "<x>/nope/../src" and
+ * "<x>/src" both resolve to "<x>\src"), so no lexical normaliser is needed; the
+ * path_normalize fallback only covers inputs _fullpath rejects outright.
+ */
+extern char *path_normalize(const char *path);   /* lib/libpath */
+
+static const char *authstore_trim_seps(char *p)
+{
+    size_t n = strlen(p);
+    /* keep a drive root ("C:\") and a bare separator */
+    while (n > 0 && (p[n - 1] == '\\' || p[n - 1] == '/')) {
+        if (n == 1) break;
+        if (n == 3 && p[1] == ':' && (p[2] == '\\' || p[2] == '/')) break;
+        p[--n] = '\0';
+    }
+    return p;
+}
+
 /* PoP: authstore_same_path @ hermes_cli/auth.py:_same_path */
 bool authstore_same_path(const char *a, const char *b)
 {
-    if (!a || !b) return a == b;
     char ra[PATH_MAX], rb[PATH_MAX];
-    const char *pa = realpath(a, ra) ? ra : a;
-    const char *pb = realpath(b, rb) ? rb : b;
+    char na[PATH_MAX], nb[PATH_MAX];
+    const char *pa, *pb;
+
+    if (!a || !b) return a == b;
+    if (realpath(a, ra)) {
+        pa = authstore_trim_seps(ra);
+    } else {
+        char *n = path_normalize(a);
+        snprintf(na, sizeof na, "%s", n ? n : a);
+        free(n);
+        pa = authstore_trim_seps(na);
+    }
+    if (realpath(b, rb)) {
+        pb = authstore_trim_seps(rb);
+    } else {
+        char *n = path_normalize(b);
+        snprintf(nb, sizeof nb, "%s", n ? n : b);
+        free(n);
+        pb = authstore_trim_seps(nb);
+    }
+#ifdef _WIN32
+    return _stricmp(pa, pb) == 0;
+#else
     return strcmp(pa, pb) == 0;
+#endif
 }
 
 static char *lock_path_for(const char *auth_path)

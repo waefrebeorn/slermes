@@ -7,11 +7,16 @@
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_same_path",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_zvvtfsg6.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_m78quw95.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_z2rup2e8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_fyq7q0d9.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_xa2z21bk.txt"
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/src2",
+    "C:/Users/eman5/slermes/src/./",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/nope/../src",
+    "C:/Users/eman5/slermes/nope/../evil",
+    "C:/Users/eman5/slermes/SRC",
+    "C:/Users/eman5/slermes/src",
+    "C:/Users/eman5/slermes/nope/../src/"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,7 +29,8 @@
     "src/hermes_cli/config_py_io.c",
     "src/skills/skills_parser.c",
     "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "src/agent/credential_pool_persistence.c",
+    "lib/libpath/path.c"
   ],
   "cflags": [
     "-I",
@@ -39,5 +45,6 @@
   "classification": "PORTED",
   "supersedes": [
     "hermes_cli_auth_py___same_path"
-  ]
+  ],
+  "fixture_note": "pairs are (i, i+1) and alternate true/false: equal, sibling that only shares the prefix, '.' component, '..' through a MISSING directory (the case realpath() cannot normalise), case on Windows, and a trailing separator"
 }
