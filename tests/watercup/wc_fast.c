@@ -89,6 +89,16 @@ static void path_join(char *out, size_t sz, const char *a, const char *b) {
     snprintf(out, sz, "%s%c%s", a, PATHSEP, b);
 }
 
+static bool dir_exists(const char *p) {
+#ifdef _WIN32
+    DWORD a = GetFileAttributesA(p);
+    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
+#else
+    struct stat st;
+    return stat(p, &st) == 0 && S_ISDIR(st.st_mode);
+#endif
+}
+
 static bool file_exists(const char *p) {
 #ifdef _WIN32
     DWORD a = GetFileAttributesA(p);
@@ -474,6 +484,21 @@ int main(int argc, char **argv) {
     path_join(g_twin_server, sizeof g_twin_server, g_repo, "tests/watercup/twin_server.py");
     if (!gates_file) die("--gates is required");
 
+#ifdef _WIN32
+    /* Hand every child the SAME sandbox home the twin server uses. Without this
+     * the harness reads the operator's real home while the twin reads the
+     * sandbox, and a gate whose fixture is "this file exists" diverges for a
+     * reason that has nothing to do with the port (measured on the mcp_config
+     * OAuth gate: 3 of 5 cups differed). */
+    {
+        char home[MAX_PATH_LEN];
+        snprintf(home, sizeof home, "%s%chome_watercup", g_build, PATHSEP);
+        SetEnvironmentVariableA("SLERMES_HOME", home);
+        SetEnvironmentVariableA("HERMES_HOME", home);
+        SetEnvironmentVariableA("WATERCUP_NO_BROWSER", "1");
+    }
+#endif
+
     static char names[MAX_GATES][160];
     int n = load_gate_list(gates_file, names, MAX_GATES);
     if (informative) {
@@ -483,12 +508,25 @@ int main(int argc, char **argv) {
         n = k;
     }
     if (n == 0) die("no gates selected");
+    if (!g_gates[0] || !dir_exists(g_gates)) {
+        fprintf(stderr, "wc_fast: gate dir not found: %s\n"
+                        "  (a native exe cannot open an MSYS path like /c/Users/...;\n"
+                        "   pass a C:/... path)\n", g_gates);
+        return 2;
+    }
 
     double t_all = now_s();
     int kept = 0;
     for (int i = 0; i < n; i++)
         if (load_gate(names[i], &g_gate[kept])) kept++;
     double t_load = now_s() - t_all;
+    if (kept == 0) {
+        /* Never report "0 gates in 0.00s" as if it were a result: an unreadable
+         * gate.json and a gate that does not exist look identical downstream. */
+        fprintf(stderr, "wc_fast: loaded 0 of %d gate(s) from %s -- first one: %s\n",
+                n, gates_file, names[0]);
+        return 2;
+    }
     n = kept;
 
     int nchunks = workers < 1 ? 1 : workers;

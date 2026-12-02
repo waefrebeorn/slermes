@@ -38,6 +38,11 @@ BUILD=tests/watercup/build
 ARCHIVE="$BUILD/_all_objects.a"
 WCFAST="$BUILD/wc_fast.exe"
 
+# A native Windows exe cannot open an MSYS path (/c/Users/...). Every path handed
+# to wc_fast goes through this. Measured the hard way: --repo /c/Users/... made
+# wc_fast load 0 gates and report "0 gates in 0.00s", which reads like a result.
+winpath() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
+
 _wrap() {  # any command that needs the toolchain runs inside the MSYS2 child
     /c/msys64/usr/bin/bash -lc "source /c/Users/eman5/slermes/build/winlibs-env.sh; cd '$REPO'; $*"
 }
@@ -81,8 +86,8 @@ cmd_gate() {
     cmd_harness "$@" || return 1
     local list="$BUILD/_fast_list.txt"
     printf '%s\n' "$@" > "$list"
-    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$REPO" --gates "$list" \
-        --workers "$#" --timeout 60 --out "$BUILD/_fast_out.jsonl"
+    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$(winpath "$REPO")" --gates "$(winpath "$list")" \
+        --workers "$#" --timeout 60 --out "$(winpath "$BUILD/_fast_out.jsonl")"
     local rc=$?
     tail -n "$#" "$BUILD/_fast_out.jsonl" 2>/dev/null | sed 's/^/  /'
     return $rc
@@ -92,7 +97,7 @@ cmd_sweep() {
     local list="$BUILD/_gate_list_529.txt"
     [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
     rm -f "$BUILD/_wcfast_res_"*.tsv
-    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$REPO" --gates "$list" \
+    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$(winpath "$REPO")" --gates "$(winpath "$list")" \
         --workers 12 --timeout 60
 }
 
