@@ -175,6 +175,23 @@ bool authstore_same_path(const char *a, const char *b)
     const char *pa, *pb;
 
     if (!a || !b) return a == b;
+    /* Fast path: two identical strings name the same place whatever the file
+     * system says, so the realpath() pair (4 syscalls: 2 resolve + 2 stats inside
+     * _fullpath) is only worth paying when the text differs. Trimmed copies are
+     * compared, because "x/y" and "x/y/" must take the slow path's answer. */
+    {
+        char fa[PATH_MAX], fb[PATH_MAX];
+        if (strlen(a) < PATH_MAX && strlen(b) < PATH_MAX) {
+            snprintf(fa, sizeof fa, "%s", a);
+            snprintf(fb, sizeof fb, "%s", b);
+#ifdef _WIN32
+            int same = _stricmp(authstore_trim_seps(fa), authstore_trim_seps(fb)) == 0;
+#else
+            int same = strcmp(authstore_trim_seps(fa), authstore_trim_seps(fb)) == 0;
+#endif
+            if (same) return true;
+        }
+    }
     if (realpath(a, ra)) {
         pa = authstore_trim_seps(ra);
     } else {
