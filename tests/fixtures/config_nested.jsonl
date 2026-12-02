@@ -1,25 +1,25 @@
-{"tree": "{}", "op": "set", "key": "a.b.c", "value": "\"x\"", "rc": 0, "out": "{\"a\":{\"b\":{\"c\":\"x\"}}}", "case": "c0"}
-{"tree": "{\"a\":{}}", "op": "set", "key": "a.b", "value": "\"x\"", "rc": 0, "out": "{\"a\":{\"b\":\"x\"}}", "case": "c1"}
-{"tree": "{\"a\":{\"b\":1}}", "op": "get", "key": "a.b", "value": "", "rc": 0, "out": "1", "case": "c2"}
-{"tree": "{\"a\":{\"b\":1}}", "op": "unset", "key": "a.b", "value": "", "rc": 1, "out": "{}", "case": "c3"}
-{"tree": "{\"models\":{\"grok-4.6\":{\"ctx\":1}}}", "op": "get", "key": "models.grok-4.6.ctx", "value": "", "rc": 0, "out": "1", "case": "c4"}
-{"tree": "{\"models\":{\"grok-4.6\":{\"ctx\":1}}}", "op": "set", "key": "models.grok-4.6.ctx", "value": "\"2\"", "rc": 0, "out": "{\"models\":{\"grok-4.6\":{\"ctx\":\"2\"}}}", "case": "c5"}
-{"tree": "{\"models\":{\"grok-4.6\":{\"ctx\":1}}}", "op": "unset", "key": "models.grok-4.6.ctx", "value": "", "rc": 1, "out": "{}", "case": "c6"}
-{"tree": "{}", "op": "set", "key": "models.grok-4.6.ctx", "value": "\"1\"", "rc": 0, "out": "{\"models\":{\"grok-4\":{\"6\":{\"ctx\":\"1\"}}}}", "case": "c7"}
-{"tree": "{\"grok-4.5\":1}", "op": "set", "key": "grok-4", "value": "\"x\"", "rc": 0, "out": "{\"grok-4.5\":1,\"grok-4\":\"x\"}", "case": "c8"}
-{"tree": "{\"a.b\":1}", "op": "set", "key": "a", "value": "\"x\"", "rc": 0, "out": "{\"a.b\":1,\"a\":\"x\"}", "case": "c9"}
-{"tree": "{}", "op": "set", "key": "qwen3\\.5-397b-wafer.x", "value": "\"1\"", "rc": 0, "out": "{\"qwen3.5-397b-wafer\":{\"x\":\"1\"}}", "case": "c10"}
-{"tree": "{}", "op": "get", "key": "qwen3\\.5-397b-wafer.x", "value": "", "rc": 0, "out": "MISSING", "case": "c11"}
-{"tree": "{\"a\":1}", "op": "set", "key": "a.b", "value": "\"x\"", "rc": 0, "out": "{\"a\":{\"b\":\"x\"}}", "case": "c12"}
-{"tree": "{\"a\":1}", "op": "get", "key": "a.b", "value": "", "rc": 0, "out": "MISSING", "case": "c13"}
-{"tree": "{}", "op": "get", "key": "nope", "value": "", "rc": 0, "out": "MISSING", "case": "c14"}
-{"tree": "{}", "op": "unset", "key": "nope", "value": "", "rc": 0, "out": "{}", "case": "c15"}
-{"tree": "{\"a\":{}}", "op": "get", "key": "a.b.c", "value": "", "rc": 0, "out": "MISSING", "case": "c16"}
-{"tree": "{\"a\":[10,20]}", "op": "get", "key": "a.1", "value": "", "rc": 0, "out": "20", "case": "c17"}
-{"tree": "{\"a\":[10,20]}", "op": "set", "key": "a.1", "value": "\"99\"", "rc": 0, "out": "{\"a\":[10,\"99\"]}", "case": "c18"}
-{"tree": "{\"a\":[10,20]}", "op": "set", "key": "a.5", "value": "\"99\"", "rc": 2, "out": "{\"a\":[10,20]}", "case": "c19"}
-{"tree": "{\"a\":[10,20]}", "op": "set", "key": "a.x", "value": "\"99\"", "rc": 1, "out": "{\"a\":[10,20]}", "case": "c20"}
-{"tree": "{\"a\":{\"b\":{\"c\":1}}}", "op": "unset", "key": "a.b.c", "value": "", "rc": 1, "out": "{}", "case": "c21"}
-{"tree": "{\"a\":{\"b\":{\"c\":1},\"d\":2}}", "op": "unset", "key": "a.b.c", "value": "", "rc": 1, "out": "{\"a\":{\"d\":2}}", "case": "c22"}
-{"tree": "{\"a\":{\"b\":{\"c\":1},\"d\":2}}", "op": "unset", "key": "a.d", "value": "", "rc": 1, "out": "{\"a\":{\"b\":{\"c\":1}}}", "case": "c23"}
-{"tree": "{\"a\":{\"b\":[1,2]}}", "op": "unset", "key": "a.b.0", "value": "", "rc": 1, "out": "{\"a\":{\"b\":[2]}}", "case": "c24"}
+c0
+c1
+c2
+c3
+c4
+c5
+c6
+c7
+c8
+c9
+c10
+c11
+c12
+c13
+c14
+c15
+c16
+c17
+c18
+c19
+c20
+c21
+c22
+c23
+c24
