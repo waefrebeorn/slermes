@@ -209,6 +209,16 @@ static void parse_menu_config(const char *menu_cfg_json, int *out_max,
                         priority[npri++] = strdup(it->str_val);
                     }
                 }
+            } else if (pr && pr->type == JSON_STRING && pr->str_val) {
+                /* A bare string is a one-item priority list in the reference
+                 * (`[raw] if isinstance(raw, str) and raw.strip() else []`). Ignoring it left the configured
+                 * rank empty, so a config that names one command reordered nothing. */
+                const char *s = pr->str_val;
+                while (*s == ' ' || *s == '\t') s++;
+                if (*s) {
+                    priority = malloc(sizeof(char *));
+                    priority[npri++] = strdup(s);
+                }
             }
         }
         if (menu) json_free(menu);

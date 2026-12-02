@@ -1,0 +1,15 @@
+{"cfg": null, "entries": [["zeta", "zeta desc", "zeta"], ["alpha", "alpha desc", "alpha"], ["mu", "mu desc", "mu"]]}
+{"cfg": {"priority": ["mu", "alpha"]}, "entries": [["zeta", "zeta desc", "zeta"], ["alpha", "alpha desc", "alpha"], ["mu", "mu desc", "mu"]]}
+{"cfg": {"priority": ["zeta"]}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"], ["zzz", "zzz desc", "zzz"]]}
+{"cfg": {"priority": ["zeta"], "priority_mode": "append"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"]]}
+{"cfg": {"priority": ["zeta"], "priority_mode": "replace"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"]]}
+{"cfg": {"priority": ["zeta"], "priority_mode": "sideways"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"]]}
+{"cfg": {"priority": ["Mu", "mu!", "mu"]}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
+{"cfg": {"priority": "mu"}, "entries": [["status", "status desc", "status"], ["mu", "mu desc", "mu"]]}
+{"cfg": {"priority": ["", "  ", "mu"]}, "entries": [["mu", "mu desc", "mu"]]}
+{"cfg": {"priority": ["mu"], "max_commands": 0}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
+{"cfg": {"priority": ["mu"], "max_commands": 999}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
+{"cfg": {"priority": ["mu"], "max_commands": "nonsense"}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
+{"cfg": {"priority": []}, "entries": [["bbb", "bbb desc", "bbb"], ["aaa", "aaa desc", "aaa"], ["ccc", "ccc desc", "ccc"]]}
+{"cfg": null, "entries": [["whoami", "whoami desc", "whoami"], ["profile", "profile desc", "profile"], ["platforms", "platforms desc", "platforms"], ["usage", "usage desc", "usage"], ["help", "help desc", "help"]]}
+{"cfg": {"priority": ["mu"]}, "entries": []}
