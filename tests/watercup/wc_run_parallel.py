@@ -17,6 +17,7 @@ Usage:
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import subprocess
@@ -42,6 +43,136 @@ REPO = os.path.dirname(HERE)
 GATES = os.path.join(HERE, "gates")
 BUILD = os.path.join(HERE, "build")
 RESULT_FILE = os.path.join(BUILD, "results.jsonl")
+
+# -- Content-keyed verdict cache -------------------------------------------
+# A gate's verdict is a pure function of its own inputs (gate.json, harness.c,
+# twin.py, extra_src), of the Python reference it twins (upstream drift counts),
+# and of the compiled C tree it links. Measured at 7-20 s per gate (per-gate
+# subprocess isolation, cold compile), 6,231 port gates cannot finish inside
+# `make parity`'s stage timeout -- so the sentinel said "Watercup: unavailable"
+# for eleven days and the port's strongest instrument was dead weight. Cache
+# the verdict against
+# that key: any edit to the gate, its extra sources, any .c/.h in src//lib/, or
+# the quarry module changes the key, so a hit can only return a verdict measured
+# against the tree that exists NOW. Only GREEN verdicts are cached -- a red or a
+# crash is re-measured every time, because a cached "did not run" is not a pass.
+# --no-cache forces the full sweep; --single (worker mode) never touches it.
+CACHE_FILE = os.path.join(BUILD, "verdict_cache.jsonl")
+
+
+def _tree_digest():
+    """sha256 over (relpath, size, mtime_ns) of every .c/.h under src/ and lib/."""
+    h = hashlib.sha256()
+    n = 0
+    for root in ("src", "lib"):
+        for dirpath, dirnames, filenames in os.walk(os.path.join(REPO, root)):
+            dirnames[:] = sorted(d for d in dirnames
+                                 if d not in (".git", "__pycache__"))
+            for fn in sorted(filenames):
+                if not fn.endswith((".c", ".h")):
+                    continue
+                fp = os.path.join(dirpath, fn)
+                try:
+                    st = os.stat(fp)
+                except OSError:
+                    continue
+                rel = os.path.relpath(fp, REPO).replace(os.sep, "/")
+                h.update(("%s|%d|%d" % (rel, st.st_size, st.st_mtime_ns)).encode("utf-8"))
+                n += 1
+    return "%s:%d" % (h.hexdigest(), n)
+
+
+_TREE_DIGEST = None
+
+
+def tree_digest():
+    global _TREE_DIGEST
+    if _TREE_DIGEST is None:
+        _TREE_DIGEST = _tree_digest()
+    return _TREE_DIGEST
+
+
+def gate_key(name, digest=None):
+    """Content key for one gate (digest defaults to the process-wide tree digest)."""
+    h = hashlib.sha256()
+    gd = os.path.join(GATES, name)
+    g = {}
+    try:
+        with open(os.path.join(gd, "gate.json"), "rb") as f:
+            raw = f.read()
+        h.update(b"gate.json")
+        h.update(raw)
+        g = json.loads(raw.decode("utf-8", "replace"))
+    except Exception:
+        pass
+    for rel in ("harness.c", "twin.py"):
+        fp = os.path.join(gd, rel)
+        if os.path.isfile(fp):
+            h.update(rel.encode("utf-8"))
+            with open(fp, "rb") as f:
+                h.update(f.read())
+    for rel in g.get("extra_src") or []:
+        fp = os.path.join(REPO, rel)
+        if os.path.isfile(fp):
+            h.update(rel.encode("utf-8"))
+            with open(fp, "rb") as f:
+                h.update(f.read())
+    qmod = g.get("py_module")
+    if qmod:
+        qp = os.path.join(os.path.dirname(REPO), "hermes-agent", qmod)
+        if os.path.isfile(qp):
+            h.update(("PY=" + qmod).encode("utf-8"))
+            with open(qp, "rb") as f:
+                h.update(f.read())
+    h.update(("TREE=" + (digest or tree_digest())).encode("utf-8"))
+    return h.hexdigest()
+
+
+def _load_cache():
+    """Last-wins map gate -> entry from the append-only cache file."""
+    out = {}
+    if not os.path.isfile(CACHE_FILE):
+        return out
+    try:
+        with open(CACHE_FILE, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if r.get("gate"):
+                    out[r["gate"]] = r
+    except Exception:
+        return {}
+    return out
+
+
+def _cache_append(entry):
+    """Append one verdict. Crash-safe: a killed sweep keeps every green so far."""
+    try:
+        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
+        with open(CACHE_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception as e:
+        print("WARNING: verdict cache append failed: %s" % e, file=sys.stderr)
+
+
+def _cache_compact(cache):
+    """Rewrite the append log as one line per gate (bounded file size)."""
+    try:
+        os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
+        tmp = CACHE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            for g in sorted(cache):
+                f.write(json.dumps(cache[g]) + "\n")
+        os.replace(tmp, CACHE_FILE)
+    except Exception as e:
+        print("WARNING: verdict cache compact failed: %s" % e, file=sys.stderr)
+
+
 
 
 # Operator-state isolation — see the long note in wc_run.py. Must happen here
@@ -143,7 +274,7 @@ def run_single_gate(gate_name):
     return result
 
 
-def run_parallel(selected, max_workers=None, on_result=None):
+def run_parallel(selected, max_workers=None, on_result=None, use_cache=True):
     """Run gates in parallel using ProcessPoolExecutor.
 
     on_result(dict), when given, is called in the MAIN process for every
@@ -175,6 +306,27 @@ def run_parallel(selected, max_workers=None, on_result=None):
     except ValueError:
         per_gate_timeout = 120.0
 
+    # Content-keyed verdict cache (see the note beside CACHE_FILE): a green
+    # verdict whose key still matches THIS tree is reused instead of re-run.
+    cache = _load_cache() if use_cache else {}
+    gate_keys = {}
+    cached = []
+    if use_cache and selected:
+        digest = tree_digest()
+        fresh = []
+        for g in selected:
+            k = gate_key(g, digest)
+            gate_keys[g] = k
+            ent = cache.get(g) or {}
+            if ent.get("ok") and ent.get("key") == k:
+                cached.append(ent)
+            else:
+                fresh.append(g)
+        if cached:
+            print("  verdict cache: %d gate(s) unchanged and green, %d to run"
+                  % (len(cached), len(fresh)), file=sys.stderr, flush=True)
+        selected = fresh
+
     results = []
     total = len(selected)
     done = 0
@@ -188,6 +340,26 @@ def run_parallel(selected, max_workers=None, on_result=None):
                 on_result(r)
             except Exception:
                 pass  # a broken sink must never kill the fleet
+        # Record greens against the key they were measured under. Appended one
+        # line at a time so a killed sweep keeps every verdict it earned.
+        if use_cache and r.get("ok") and not r.get("cached"):
+            k = gate_keys.get(r.get("gate"))
+            if k:
+                ent = {"gate": r["gate"], "key": k, "ok": True,
+                       "mismatches": r.get("mismatches", 0),
+                       "classification": r.get("classification", "legacy"),
+                       "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                cache[r["gate"]] = ent
+                _cache_append(ent)
+
+    # A cached verdict is still a verdict for THIS run: emit it so
+    # results.jsonl describes the whole selected set, and mark it so nobody
+    # mistakes a reuse for a fresh measurement.
+    for ent in cached:
+        _record({"gate": ent["gate"], "ok": True,
+                 "mismatches": ent.get("mismatches", 0),
+                 "classification": ent.get("classification", "legacy"),
+                 "cached": True})
 
     # Managed manually rather than via `with`: the context manager calls
     # shutdown(wait=True) on exit, which blocks until every in-flight gate
@@ -258,6 +430,8 @@ def run_parallel(selected, max_workers=None, on_result=None):
     elapsed = time.time() - start
     rate = (len(results) / elapsed) if elapsed > 0 else 0
     print(f"  completed {len(results)} gates in {elapsed:.1f}s ({rate:.0f} gates/s)", file=sys.stderr)
+    if use_cache:
+        _cache_compact(cache)
     return results
 
 
@@ -300,6 +474,8 @@ def main():
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-write", action="store_true", help="don't write results.jsonl")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="ignore the content-keyed verdict cache and re-run every selected gate")
     parser.add_argument("--resume", action="store_true",
                         help="skip gates that already have a verdict in results.jsonl")
     parser.add_argument("--retry-failed", action="store_true",
@@ -443,7 +619,7 @@ def main():
 
     try:
         results = run_parallel(selected, max_workers=args.max_workers,
-                               on_result=_sink)
+                               on_result=_sink, use_cache=not args.no_cache)
     finally:
         if sink is not None:
             sink.close()
@@ -462,6 +638,7 @@ def main():
     total = len(results)
     passing = sum(1 for r in results if r["ok"])
     failing = total - passing
+    n_cached = sum(1 for r in results if r.get("cached"))
 
     # By classification
     by_class = {}
@@ -484,6 +661,8 @@ def main():
     else:
         print("=" * 60)
         print(f"TOTAL: {total}  PASS: {passing}  FAIL: {failing}")
+        if n_cached:
+            print(f"  (reused from the content-keyed verdict cache: {n_cached})")
         print("By classification:")
         for cls in sorted(by_class):
             b = by_class[cls]

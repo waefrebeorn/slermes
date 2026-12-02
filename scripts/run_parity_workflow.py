@@ -40,10 +40,42 @@ WALKWAY = os.path.join(SCRIPTS, "gen_parity_walkway.py")
 WATERCUP_RUN = os.path.join(REPO, "tests", "watercup", "wc_run_parallel.py")
 RESULT_FILE = os.path.join(REPO, "tests", "watercup", "build", "results.jsonl")
 
+
+def watercup_python():
+    """Interpreter that can actually run the watercup fleet (it needs PyYAML).
+
+    sys.executable is whatever invoked `make parity`; on this box that is the
+    Hermes-bundled Python, which has no PyYAML, so wc_run aborts on its
+    dependency check (rc=2) before running a single gate. That is why the
+    sentinel carried "Watercup: unavailable" for eleven days even before the
+    120 s stage timeout is considered. Probe, in order: an explicit override,
+    this repo's .venv, the quarry's .venv, then sys.executable.
+    """
+    cands = []
+    env = os.environ.get("SLERMES_WATERCUP_PYTHON")
+    if env:
+        cands.append(env)
+    for root in (REPO, os.path.join(os.path.dirname(REPO), "hermes-agent")):
+        cands.append(os.path.join(root, ".venv", "Scripts", "python.exe"))
+        cands.append(os.path.join(root, ".venv", "bin", "python3"))
+    seen = set()
+    for cand in cands:
+        if cand in seen or not os.path.isfile(cand):
+            continue
+        seen.add(cand)
+        try:
+            r = subprocess.run([cand, "-c", "import yaml, json"],
+                               capture_output=True, timeout=60)
+        except Exception:
+            continue
+        if r.returncode == 0:
+            return cand
+    return sys.executable
+
 STAGES = ["scan", "watercup", "walkway"]
 
 
-def run(cmd, cwd=REPO, check=True, capture=True, timeout=None):
+def run(cmd, cwd=REPO, check=True, capture=True, timeout=None, interpreter=None):
     """Run a command; fail-closed on non-zero exit.
 
     timeout (seconds) lets a long-running stage (e.g. the watercup oracle,
@@ -53,7 +85,7 @@ def run(cmd, cwd=REPO, check=True, capture=True, timeout=None):
     argv = [sys.executable if os.path.isabs(cmd[0]) and cmd[0].endswith(".py")
             else cmd[0]] + list(cmd[1:]) if not cmd[0].endswith(".py") else cmd
     if cmd[0].endswith(".py"):
-        argv = [sys.executable, cmd[0]] + list(cmd[1:])
+        argv = [interpreter or sys.executable, cmd[0]] + list(cmd[1:])
     full = argv if isinstance(argv, list) else [argv]
     print("+ " + " ".join(full), flush=True)
     proc = subprocess.Popen(full, cwd=cwd, stdout=subprocess.PIPE if capture else None,
@@ -131,13 +163,19 @@ def stage_watercup(full=False):
     with open(RESULT_FILE, "w") as f:
         f.write("")
 
+    # The fleet runs under an interpreter that has the project deps, and its
+    # stage budget is configurable: the content-keyed verdict cache makes a
+    # warm sweep cheap, while a cold sweep of thousands of gates needs minutes.
+    py = watercup_python()
+    budget = int(os.environ.get("SLERMES_WATERCUP_TIMEOUT", "300"))
+    print("watercup interpreter: %s (budget %ss)" % (py, budget), flush=True)
     watercup_error = None
     try:
         if full:
-            run([sys.executable, WATERCUP_RUN], check=False, timeout=120)
+            run([WATERCUP_RUN], check=False, timeout=budget, interpreter=py)
         else:
-            run([sys.executable, WATERCUP_RUN, "--port-only",
-                 "--max-workers", "4"], check=False, timeout=120)
+            run([WATERCUP_RUN, "--port-only",
+                 "--max-workers", "4"], check=False, timeout=budget, interpreter=py)
     except subprocess.TimeoutExpired:
         watercup_error = ("interactive hermes CLI flows (approvals/kanban/"
                           "curator/hello) block the oracle; sync counts below "

@@ -26,9 +26,24 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TESTS = os.path.join(REPO, "tests")
 BAKE = os.path.join(REPO, ".testbin", "bake_all")
 FIXTURES = os.path.join(TESTS, "fixtures")
-PYBIN = os.path.join(os.path.dirname(os.path.dirname(REPO)), "hermes-agent", ".venv", "Scripts", "python.exe")
-if not os.path.isfile(PYBIN):
+# The quarry (live Python reference) is a SIBLING of this repo: dirname(REPO)
+# is C:/Users/eman5, so dirname(dirname(REPO)) pointed at C:/Users/hermes-agent,
+# which never exists. Every oracle then ran on the FALLBACK interpreter, which
+# lacks the quarry's own deps (ruamel, fastapi), so hundreds of areas reported
+# NO_COUNT (ModuleNotFoundError) and read as ungradeable. Probe every venv
+# layout and say so out loud when the fallback is taken.
+_QUARRY = os.path.join(os.path.dirname(REPO), "hermes-agent")
+_PYBIN_CANDIDATES = (
+    os.path.join(_QUARRY, ".venv", "Scripts", "python.exe"),
+    os.path.join(_QUARRY, ".venv", "bin", "python3"),
+    os.path.join(_QUARRY, ".venv", "bin", "python"),
+)
+PYBIN = next((p for p in _PYBIN_CANDIDATES if os.path.isfile(p)), None)
+if not PYBIN:
     PYBIN = sys.executable
+    print("WARNING: quarry venv interpreter not found under %s; using %s -- oracles that import "
+          "quarry-only dependencies will report NO_COUNT instead of a verdict." % (_QUARRY, PYBIN),
+          file=sys.stderr)
 
 MUTANT = "__MUTANT_ANSWER__"
 
