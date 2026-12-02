@@ -48,12 +48,50 @@ static char *jesc(const char *s) {
     return base;
 }
 
+static char *read_stream(FILE *f) {
+    size_t cap = 65536, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    for (;;) {
+        if (len + 4096 + 1 > cap) {
+            cap *= 2;
+            char *nb = realloc(buf, cap);
+            if (!nb) { free(buf); return NULL; }
+            buf = nb;
+        }
+        size_t rd = fread(buf + len, 1, 4096, f);
+        len += rd;
+        if (rd < 4096) break;
+    }
+    buf[len] = 0;
+    return buf;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: t_port_dashboard_pure <cases.in>\n"); return 1; }
-    char *text = read_file(argv[1]);
-    if (!text) { fprintf(stderr, "cannot read %s\n", argv[1]); return 1; }
+    /* A fixture PATH or stdin: sweep feeds cases on stdin while bake/record pass the file, and a
+     * harness that only accepted argv answered the sweep with a usage line and rc 1 -- which reads
+     * as a DIVERGE on cases that never changed. */
+    char *text = (argc >= 2) ? read_file(argv[1]) : read_stream(stdin);
+    if (!text) { fprintf(stderr, "cannot read cases"); return 1; }
     char *err = NULL;
     json_t *cases = json_parse(text, &err);
+    /* Two fixture shapes, one grader: a single JSON array (the argv form this harness shipped with) or one
+     * case per line (the framework's default, which is what bake/record/sweep feed). Lines are collected
+     * into an array so the loop below stays the only dispatch. */
+    if (cases && cases->type != JSON_ARRAY) { json_free(cases); cases = NULL; }
+    if (!cases) {
+        static const char NL[2] = {10, 0};
+        json_t *arr = json_array();
+        char *copy = strdup(text), *save = NULL;
+        for (char *ln = strtok_r(copy, NL, &save); ln; ln = strtok_r(NULL, NL, &save)) {
+            while (*ln == 32 || *ln == 9 || *ln == 13) ln++;   /* space, tab, CR */
+            if (!*ln || *ln == '#') continue;
+            json_t *one = json_parse(ln, NULL);
+            if (one) json_append(arr, one);
+        }
+        free(copy);
+        cases = arr;
+    }
     free(text);
     if (err || !cases || cases->type != JSON_ARRAY) { if (err) free(err); fprintf(stderr, "bad fixture\n"); return 1; }
 

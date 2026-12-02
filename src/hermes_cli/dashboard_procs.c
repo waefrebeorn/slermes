@@ -49,32 +49,134 @@ char *hermes_cli_dashboard_procs_u_detect_concurrent_hermes_instances(const char
 /* ── Pure helpers (oracle-verified) ──────────────────────────────── */
 
 /* PoP: shape @ hermes_cli/dashboard_procs.py:_is_desktop_local_serve_cmdline */
-/* True for the Desktop-local serve spawn shape (loopback + ephemeral port). */
-int dashboard_procs_is_desktop_local_serve_cmdline(const char *command) {
-    if (!command) return 0;
-    const char *cmd = command;
-    /* case-insensitive search for "serve" and "hermes" */
-    int has_serve = 0, has_hermes = 0;
-    const char *p = cmd;
-    while (*p) {
-        if (!has_serve && (p == cmd || *(p-1) == ' ') &&
-            (strncasecmp(p, "serve", 5) == 0 && (p[5] == ' ' || p[5] == '\0' || p[5] == '\t')))
-            has_serve = 1;
-        /* Canonical entry tokens are hermes / hermes.exe only; bare
-         * "hermes_cli" is NOT an entry (upstream _hermes_holder_subcommand). */
-        if (!has_hermes && strncasecmp(p, "hermes", 6) == 0 &&
-            (p[6] == ' ' || p[6] == '\0' || p[6] == '\t' ||
-             (p[6] == '.' && strncasecmp(p + 6, ".exe", 4) == 0)))
-            has_hermes = 1;
-        p++;
+/* True for the Desktop-local serve spawn shape: entry token -> subcommand "serve", --host loopback,
+ * --port 0. TOKEN BASED, never substring: this predicate decides a kill, and "vim notes about hermes serve"
+ * or "kanban --preserve-cache" contain the markers as text while running something else entirely.
+ * Mirrors hermes_cli/update_cmd_windows.py:_hermes_holder_subcommand (entry-token rule, value-flag skipping)
+ * with _holder_value_flags()'s 20 top-level value flags taken from the real argparse parser. */
+
+static const char *const DP_VALUE_FLAGS[] = {
+    "--config", "--continue", "--cpu-profile", "--in", "--model", "--oneshot", "--profile",
+    "--provider", "--reasoning", "--resume", "--skills", "--toolsets", "--usage-file",
+    "-c", "-m", "-p", "-r", "-s", "-t", "-z", NULL,
+};
+
+static int dp_is_value_flag(const char *tok) {
+    char head[64];
+    const char *eq = strchr(tok, '=');
+    size_t n = eq ? (size_t)(eq - tok) : strlen(tok);
+    if (n >= sizeof head) return 0;
+    memcpy(head, tok, n); head[n] = '\0';
+    for (int i = 0; DP_VALUE_FLAGS[i]; i++)
+        if (strcmp(head, DP_VALUE_FLAGS[i]) == 0) return 1;
+    return 0;
+}
+
+static int dp_has_eq(const char *tok) { return strchr(tok, '=') != NULL; }
+
+/* Lowercase, strip surrounding quotes, backslashes -> slashes: the reference's normalisation. */
+static void dp_norm(const char *tok, char *out, size_t cap) {
+    const int QUOTE = 39, DQUOTE = 34, BACKSLASH = 92;   /* numeric: keeps the literals unambiguous */
+    size_t o = 0;
+    const char *b = tok, *e = tok + strlen(tok);
+    while (*b == QUOTE || *b == DQUOTE) b++;
+    while (e > b && (e[-1] == QUOTE || e[-1] == DQUOTE)) e--;
+    for (const char *p = b; p < e && o + 1 < cap; p++) {
+        char ch = (*p == BACKSLASH) ? '/' : *p;
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[o++] = ch;
     }
-    if (!has_serve) return 0;
-    if (!has_hermes) return 0;
-    /* check loopback + ephemeral port tokens */
-    int has_loopback = (strstr(cmd, "--host 127.0.0.1") || strstr(cmd, "--host=127.0.0.1") ||
-                        strstr(cmd, "--host localhost") || strstr(cmd, "--host=localhost"));
-    int has_ephemeral = (strstr(cmd, "--port 0") || strstr(cmd, "--port=0"));
-    return has_loopback && has_ephemeral;
+    out[o] = 0;
+}
+
+static int dp_endswith(const char *s, const char *suf) {
+    size_t a = strlen(s), b = strlen(suf);
+    return a >= b && strcmp(s + a - b, suf) == 0;
+}
+
+static int dp_is_entry(char **toks, int i) {
+    char low[1024];
+    dp_norm(toks[i], low, sizeof low);
+    if (dp_endswith(low, "hermes_cli.main") && i > 0 && strcmp(toks[i - 1], "-m") == 0) return 1;
+    const char *base = strrchr(low, '/');
+    base = base ? base + 1 : low;
+    if (strcmp(base, "hermes") == 0 || strcmp(base, "hermes.exe") == 0) return 1;
+    return dp_endswith(low, "hermes_cli/main.py");
+}
+
+/* --flag value / --flag=value over already-lowercased tokens; NULL when absent. */
+static const char *dp_flag_value(char **toks, int n, const char *flag) {
+    size_t fl = strlen(flag);
+    for (int i = 0; i < n; i++) {
+        if (strcmp(toks[i], flag) == 0 && i + 1 < n) return toks[i + 1];
+        if (strncmp(toks[i], flag, fl) == 0 && toks[i][fl] == '=') return toks[i] + fl + 1;
+    }
+    return NULL;
+}
+
+int dashboard_procs_is_desktop_local_serve_cmdline(const char *command) {
+    if (!command || !*command) return 0;
+
+    char *toks[256];
+    int n = 0;
+    const char *p = command;
+    while (*p && n < 256) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+        const char *start = p;
+        int quote = 0;
+        while (*p) {
+            if (*p == '"' || *p == '\'') quote = !quote;
+            if (!quote && (*p == ' ' || *p == '\t')) break;
+            p++;
+        }
+        size_t len = (size_t)(p - start);
+        char *t = malloc(len + 1);
+        if (!t) break;
+        memcpy(t, start, len); t[len] = '\0';
+        toks[n++] = t;
+    }
+
+    /* #107002: ``python -c <src> ... -m hermes_cli.main <sub>`` keeps that argv as DATA for a later spawn --
+     * the holder is the inline program, not a serve. Only a Hermes bootstrap source (runpy/exec handing the
+     * entry point control in this process) makes it this process's identity. Counting it made a one-liner
+     * that merely MENTIONS the serve argv look killable. */
+    if (n >= 3 && strstr(toks[0], "python") && strcmp(toks[1], "-c") == 0) {
+        if (!strstr(toks[2], "runpy.") && !strstr(toks[2], "exec(")) {
+            for (int i = 0; i < n; i++) free(toks[i]);
+            return 0;
+        }
+    }
+
+    int rc = 0;
+    int entry = -1;
+    for (int i = 0; i < n; i++)
+        if (dp_is_entry(toks, i)) { entry = i; break; }
+    if (entry < 0) goto done;
+
+    /* First non-flag token after the entry is the subcommand; value flags swallow their values. */
+    int sub = -1;
+    for (int i = entry + 1; i < n; ) {
+        if (dp_is_value_flag(toks[i])) i += (dp_has_eq(toks[i]) ? 1 : 2);
+        else if (toks[i][0] == '-') i += 1;
+        else { sub = i; break; }
+    }
+    if (sub < 0) goto done;
+
+    char subcmd[256];
+    dp_norm(toks[sub], subcmd, sizeof subcmd);
+    if (strcmp(subcmd, "serve") != 0) goto done;
+
+    /* The reference lowercases the whole argv before reading the flags. */
+    for (int i = 0; i < n; i++) dp_norm(toks[i], toks[i], strlen(toks[i]) + 1);
+    const char *host = dp_flag_value(toks, n, "--host");
+    const char *port = dp_flag_value(toks, n, "--port");
+    rc = host && (strcmp(host, "127.0.0.1") == 0 || strcmp(host, "localhost") == 0)
+         && port && strcmp(port, "0") == 0;
+
+done:
+    for (int i = 0; i < n; i++) free(toks[i]);
+    return rc;
 }
 
 /* PoP: home @ hermes_cli/dashboard_procs.py:_hermes_home_dir */
