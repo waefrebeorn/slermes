@@ -63,15 +63,56 @@ int hermes_cli_gui_uninstall_desktop_userdata_dir(const char *arg) {
 }
 
 /* PoP: hermes_cli_gui_uninstall_source_built_gui_artifacts @ hermes_cli/gui_uninstall.py:source_built_gui_artifacts */
-int hermes_cli_gui_uninstall_source_built_gui_artifacts(const char *arg) {
-    /* Python: 5 GUI artifact paths. Arg = "agent_root\thermes_home". */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    const char *agent_root = arg;
-    const char *home = tab ? tab + 1 : arg;
-    printf("%s/apps/desktop/dist\n%s/apps/desktop/release\n%s/apps/desktop/node_modules\n%s/node_modules\n%s/desktop-build-stamp.json\n",
-           agent_root, agent_root, agent_root, agent_root, home);
-    return 0;
+static void gu_push_repr(char *dst, size_t cap, size_t *used, const char *s) {
+    /* repr() of a str doubles backslashes; the cup is str(list). */
+    for (const char *q = s; q && *q && *used + 3 < cap; q++) {
+        if (*q == '\\' || *q == '\'') dst[(*used)++] = '\\';
+        dst[(*used)++] = *q;
+    }
+    dst[*used] = '\0';
+}
+
+char *hermes_cli_gui_uninstall_source_built_gui_artifacts(const char *hermes_home) {
+    /* Python takes ONE argument (hermes_home: Path) and derives
+     * agent_root = hermes_home / "hermes-agent", returning FOUR paths:
+     *   agent_root/apps/desktop/{dist,release,node_modules}, hermes_home/desktop-build-stamp.json
+     * The old body printed five lines (inventing "<agent_root>/node_modules") and
+     * took the agent root from its argument. */
+    if (!hermes_home) return NULL;
+    char home[PATH_MAX];
+    snprintf(home, sizeof(home), "%s", hermes_home);
+    /* str(Path) always renders the PLATFORM separator, whatever the caller typed:
+     * str(Path("C:/a/b")) is "C:\\a\\b" on Windows. Path("") and Path(".") are the
+     * same object and / "hermes-agent" renders "hermes-agent" -- no "./" prefix. */
+    char agent_root[PATH_MAX], item[4][PATH_MAX];
+#ifdef _WIN32
+    const char sep = '\\';
+    for (char *q = home; *q; q++) if (*q == '/') *q = '\\';
+#endif
+#ifndef _WIN32
+    const char sep = '/';
+#endif
+    const char *anchor = home;
+    if (strcmp(anchor, ".") == 0) anchor = "";
+    snprintf(agent_root, sizeof agent_root, "%s%s%s", anchor, *anchor ? (const char[]){sep, 0} : "", "hermes-agent");
+    snprintf(item[0], PATH_MAX, "%s%capps%cdesktop%cdist", agent_root, sep, sep, sep);
+    snprintf(item[1], PATH_MAX, "%s%capps%cdesktop%crelease", agent_root, sep, sep, sep);
+    snprintf(item[2], PATH_MAX, "%s%capps%cdesktop%cnode_modules", agent_root, sep, sep, sep);
+    snprintf(item[3], PATH_MAX, "%s%s%s", anchor, *anchor ? (const char[]){sep, 0} : "", "desktop-build-stamp.json");
+
+    char *out = (char *)malloc(PATH_MAX * 4 + 64);
+    if (!out) return NULL;
+    size_t used = 0;
+    out[used++] = '[';
+    for (int i = 0; i < 4; i++) {
+        if (i) { out[used++] = ','; out[used++] = ' '; }
+        out[used++] = '\'';
+        gu_push_repr(out, PATH_MAX * 4 + 64, &used, item[i]);
+        out[used++] = '\'';
+    }
+    out[used++] = ']';
+    out[used] = '\0';
+    return out;
 }
 
 /* PoP: hermes_cli_gui_uninstall_packaged_gui_app_paths @ hermes_cli/gui_uninstall.py:packaged_gui_app_paths */
