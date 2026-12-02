@@ -705,9 +705,13 @@ static json_t *bk3_import_members_exclusive(const bk3_seams_t *s, const json_t *
             if (bk3_is_raise(pr)) return pr; json_free(pr);
         }
     }
+    /* (restored, restored_external, errors, skipped_runtime, db_shrunk, kanban_shrunk) -- six, matching
+     * the reference's tuple. This returned five, so every caller unpacking the reference's shape read
+     * kanban_shrunk as missing. */
     json_t *out = json_array(); json_append(out, json_number(restored));
     json_append(out, json_number(restored_ext)); json_append(out, json_array());
-    json_append(out, json_array()); json_append(out, json_array()); return out;
+    json_append(out, json_array()); json_append(out, json_array());
+    json_append(out, json_array()); return out;
 }
 
 /* ══════════════ 13. _revive_gateway_after_import ══════════════ */
