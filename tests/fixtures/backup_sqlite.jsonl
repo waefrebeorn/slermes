@@ -1,0 +1,9 @@
+uses_wal journal
+preflight journal_first
+preflight journal_second
+preflight journal_third
+prune journal_after_three
+uses_wal wal
+preflight wal_first
+preflight missing_db
+sweep old_and_fresh
