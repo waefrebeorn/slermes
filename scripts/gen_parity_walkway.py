@@ -232,6 +232,19 @@ def compute_parity(scan_file=None):
                 "unavailable": False, "reason": ""}
     wc_results = os.path.join(REPO, "tests", "watercup", "build", "results.jsonl")
     meta_path = os.path.join(REPO, "tests", "watercup", "build", "wc_meta.json")
+    # A gate whose whole fixture is the generator's placeholder vocabulary
+    # ("hello"/"world"/""/"test123"/"NULL") cannot tell a correct port from a
+    # wrong one. Measured 2026-12-02: 5,702 of 6,231 port gates are
+    # placeholder-only, so a raw ported-pass count is 91% noise. Read the
+    # classification from the gate files (verdict-independent) and report the
+    # informative subset beside the raw count.
+    wc_quality = None
+    try:
+        sys.path.insert(0, os.path.join(REPO, "tests", "watercup"))
+        import fixture_quality as _fq
+        wc_quality = _fq.classify_all()
+    except Exception:
+        wc_quality = None
     # A stale wc_meta.json from an earlier blocked run must NOT mask fresh
     # verdicts: the meta marker is only authoritative when there are no
     # verdicts to read. Check results first, fall back to the marker.
@@ -263,13 +276,21 @@ def compute_parity(scan_file=None):
                 wc_gates[gname] = r.get("ok", False)
         wc_total = len(wc_gates)
         wc_pass = sum(1 for v in wc_gates.values() if v)
+        _port = [g for g in wc_gates if g.startswith("port__")]
+        _sub = [g for g in _port
+                if (wc_quality or {}).get(g, {}).get("quality") == "substantive"]
+        _ph = [g for g in _port
+               if (wc_quality or {}).get(g, {}).get("quality") == "placeholder"]
         watercup = {
             "total": wc_total,
             "pass": wc_pass,
             "fail": wc_total - wc_pass,
             "pass_pct": (100.0 * wc_pass / wc_total) if wc_total else 0.0,
-            "ported_pass": sum(1 for g, ok in wc_gates.items() if g.startswith("port__") and ok),
-            "ported_total": sum(1 for g in wc_gates if g.startswith("port__")),
+            "ported_pass": sum(1 for g in _port if wc_gates[g]),
+            "ported_total": len(_port),
+            "ported_sub_pass": sum(1 for g in _sub if wc_gates[g]),
+            "ported_sub_total": len(_sub),
+            "ported_ph_total": len(_ph),
             "gap_mismatch": sum(1 for g, ok in wc_gates.items() if g.startswith("real__") and not ok),
             "gap_total": sum(1 for g in wc_gates if g.startswith("real__")),
         }
@@ -303,7 +324,12 @@ def build_count_block(d):
     if wc.get('unavailable'):
         wc_line = f"| **Watercup** | unavailable — {wc.get('reason','oracle blocked')} |\n"
     elif wc.get('total', 0) > 0:
-        wc_line = f"| **Watercup** | {wc['pass']:,} PASS / {wc['total']:,} ({wc['pass_pct']:.1f}%) · {wc['ported_pass']}/{wc['ported_total']} ported match · {wc['gap_mismatch']}/{wc['gap_total']} gap mismatch |\n"
+        wc_line = (f"| **Watercup** | {wc['pass']:,} PASS / {wc['total']:,} "
+                   f"({wc['pass_pct']:.1f}%) · {wc['ported_pass']}/{wc['ported_total']} "
+                   f"ported match · INFORMATIVE {wc.get('ported_sub_pass', 0)}/"
+                   f"{wc.get('ported_sub_total', 0)} · {wc.get('ported_ph_total', 0):,} "
+                   f"placeholder-only gates are not evidence · "
+                   f"{wc['gap_mismatch']}/{wc['gap_total']} gap mismatch |\n")
     else:
         # Say so rather than dropping the row: a silent omission reads as
         # "the oracle passed with nothing to report".

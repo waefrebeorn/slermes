@@ -455,12 +455,21 @@ def _load_verdicts():
 
 
 def _write_verdict_line(f, r):
-    f.write(json.dumps({
+    # Keep the REASON a gate is red. Without it, a harness that cannot compile
+    # (mismatches 0, no verdict) and a port that answers wrong (mismatches N)
+    # both persist as "ok": false and no reader can tell a device defect from a
+    # divergence -- the census then re-debugs builds that simply needed a fix.
+    rec = {
         "ok": r["ok"],
         "gate": r["gate"],
         "mismatches": r.get("mismatches", 0),
         "classification": r.get("classification", "legacy"),
-    }) + "\n")
+    }
+    if r.get("error"):
+        rec["error"] = str(r["error"])[:300]
+    if r.get("cached"):
+        rec["cached"] = True
+    f.write(json.dumps(rec) + "\n")
     f.flush()
 
 
