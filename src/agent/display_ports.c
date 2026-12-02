@@ -9,6 +9,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#endif
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
@@ -123,10 +127,32 @@ char *disp_snapshot_text(const char *path) {
 
 /* PoP: disp_display_diff_path @ agent/display.py:_display_diff_path */
 char *disp_display_diff_path(const char *path) {
-    /* Python: cwd-relative when possible. */
+    /* Python: str(path.resolve().relative_to(Path.cwd().resolve())), else
+     * str(path) -- the ORIGINAL text, not the resolved one. The old body
+     * printed an announcement to stdout and returned its argument, so the port
+     * could never disagree with anybody. */
     if (!path) return NULL;
-    printf("diff path displayed (cwd-relative preferred)\n");
-    return strdup(path);
+    char full[PATH_MAX], cwd[PATH_MAX];
+    if (!_fullpath(full, path, sizeof full)) return strdup(path);
+    if (!_getcwd(cwd, sizeof cwd)) return strdup(path);
+
+    size_t n = strlen(cwd);
+    while (n > 1 && (cwd[n - 1] == '\\' || cwd[n - 1] == '/')) cwd[--n] = '\0';
+
+    if (_strnicmp(full, cwd, n) == 0) {
+        char sep = full[n];
+        if (sep == '\0') return strdup(".");
+        if (sep == '\\' || sep == '/') return strdup(full + n + 1);
+    }
+    /* Python's argument is a Path, so even the fallback renders Path(text):
+     * "C:/Windows/win.ini" comes back as "C:\\Windows\\win.ini". The old body
+     * returned the raw argv text, which cannot match. */
+    char *orig = strdup(path);
+    if (orig) {
+        for (char *q = orig; *q; q++)
+            if (*q == '/') *q = '\\';
+    }
+    return orig;
 }
 
 /* PoP: disp_resolve_skill_manage_paths @ agent/display.py:_resolve_skill_manage_paths */

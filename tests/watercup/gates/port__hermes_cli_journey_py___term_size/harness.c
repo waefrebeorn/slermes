@@ -17,7 +17,13 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_cap = tmpfile();
     if (_cap) dup2(fileno(_cap), 1);
-    int result = hermes_cli_journey_u_term_size(argv[i]);
+    /* The runner crosses arguments: parameter j of row i is
+     * argv[2 + (i - 2 + j) % n], and _coerce_param does the same for the twin.
+     * Passing only argv[i] gave the port no height at all. */
+    char _pair[512];
+    int _idx = i - 2, _n = argc - 2;
+    snprintf(_pair, sizeof _pair, "%s\t%s", argv[i], argv[2 + (_idx + 1) % (_n > 0 ? _n : 1)]);
+    int result = hermes_cli_journey_u_term_size(_pair);
     fflush(stdout);
     if (_cap) {
         dup2(_sv, 1); close(_sv);

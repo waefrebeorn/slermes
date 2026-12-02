@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "hermes_core_types.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,27 +12,58 @@
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: hermes_cli_browser_connect_chrome_debug_data_dir @ hermes_cli/browser_connect.py:chrome_debug_data_dir */
-int hermes_cli_browser_connect_chrome_debug_data_dir(const char *arg) {
-    /* Python: str(get_hermes_home() / "chrome-debug"). */
-    (void)arg;
-    const char *hh = getenv("HERMES_HOME");
-    char base[1024];
-    if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
-    printf("%s/chrome-debug\n", base);
-    return 0;
+char *bcd_chrome_debug_data_dir(void) {
+    /* Python: str(get_hermes_home() / "chrome-debug"). Path renders the joined
+     * name with the platform separator (backslash on Windows). */
+    char home[1024];
+    hermes_get_home(home, sizeof home);
+    if (!home[0]) return NULL;
+    size_t n = strlen(home);
+    while (n > 1 && (home[n - 1] == '/' || home[n - 1] == '\\')) home[--n] = '\0';
+    char *out = malloc(n + 32);
+    if (!out) return NULL;
+    snprintf(out, n + 32, "%s\\chrome-debug", home);
+    return out;
+}
+
+/* Python's repr() of a str doubles backslashes: str(list) of a Windows path
+ * carries "\\" where the path has "\". Writing the raw path produced a cup no
+ * Python answer could ever equal. */
+static void bcd_push_repr(char *dst, size_t cap, size_t *used, const char *s) {
+    for (const char *q = s; q && *q && *used + 3 < cap; q++) {
+        if (*q == '\\' || *q == '\'') dst[(*used)++] = '\\';
+        dst[(*used)++] = *q;
+    }
+    dst[*used] = '\0';
 }
 
 /* PoP: hermes_cli_browser_connect_u_chrome_debug_args @ hermes_cli/browser_connect.py:_chrome_debug_args */
 int hermes_cli_browser_connect_u_chrome_debug_args(const char *arg) {
-    /* Python: [--remote-debugging-port=<port>,
-     * --user-data-dir=<dir>, --no-first-run, --no-default-browser-check].
-     * Arg = "port\tdir". */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    if (!tab) { printf("--remote-debugging-port=%s\n", arg); return 0; }
-    printf("--remote-debugging-port=%.*s\n--user-data-dir=%s\n--no-first-run\n--no-default-browser-check\n",
-           (int)(tab - arg), arg, tab + 1);
+    /* Python: [f"--remote-debugging-port={port}",
+     *          f"--user-data-dir={chrome_debug_data_dir()}",
+     *          "--no-first-run", "--no-default-browser-check"]
+     * The cup is str(list): "[\'a\', \'b\', ...]". This used to print one flag
+     * per line and take the directory from its argument instead of computing it. */
+    long port = arg ? strtol(arg, NULL, 10) : 0;
+    char *dir = bcd_chrome_debug_data_dir();
+    char flag0[64], flag1[1200];
+    snprintf(flag0, sizeof flag0, "--remote-debugging-port=%ld", port);
+    snprintf(flag1, sizeof flag1, "--user-data-dir=%s", dir ? dir : "");
+    free(dir);
+
+    char out[2048];
+    size_t used = 0;
+    out[used++] = '[';
+    const char *items[4] = { flag0, flag1, "--no-first-run", "--no-default-browser-check" };
+    for (int i = 0; i < 4; i++) {
+        if (i) { out[used++] = ','; out[used++] = ' '; }
+        out[used++] = '\'';
+        bcd_push_repr(out, sizeof out, &used, items[i]);
+        out[used++] = '\'';
+    }
+    out[used++] = ']';
+    out[used] = '\0';
+    printf("%s\n", out);
     return 0;
 }
 

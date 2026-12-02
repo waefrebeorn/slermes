@@ -107,11 +107,15 @@ int hermes_cli_journey_u_term_size(const char *arg) {
         cols = ws.ws_col; rows = ws.ws_row;
     }
 #endif
-    if (want_w > 0) cols = want_w;
-    if (want_h > 0) rows = want_h;
+    /* `width or size.columns`: 0 is falsy (fall back to the terminal size) and
+     * a NEGATIVE width is truthy (kept, then clamped to 40). Testing want_w > 0
+     * here let -7 fall back to the terminal width instead. */
+    if (want_w != 0) cols = want_w;
+    if (want_h != 0) rows = want_h;
     if (cols < 40) cols = 40;
     if (rows < 10) rows = 10;
-    printf("%ld\t%ld\n", cols, rows);
+    /* Python returns tuple[int, int]; the cup is str(tuple). */
+    printf("(%ld, %ld)\n", cols, rows);
     return 0;
 }
 
