@@ -207,10 +207,64 @@ def extract():
 
 # ---- doubles ----
 import time as _REAL_TIME   # captured before any stub replaces sys.modules["time"]
+from pathlib import Path as _Path   # real pathlib Path: the reference divides these paths
+
+
+class _StrictStub(types.ModuleType):
+    """Import-permissive, call-strict.
+
+    `from gateway.status import terminate_pid` resolves at import time, so a stub missing the name makes
+    the whole reference function unloadable -- and fixing that one name only reveals the next. Any name
+    nobody modelled now resolves to a callable that fails with its own name if it is ever actually used,
+    so an unused import costs nothing and a used one says exactly which dependency is missing.
+    """
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def _unmodelled(*a, **k):
+            raise RuntimeError("unmodelled dependency: %s.%s" % (self.__name__, name))
+
+        _unmodelled.__name__ = name
+        return _unmodelled
+
+
+_GW_FINDER_INSTALLED = []
+
+
+class _GatewayLoader:
+    def create_module(self, spec):
+        return _StrictStub(spec.name)
+
+    def exec_module(self, module):
+        sys.modules[module.__name__] = module
+
+
+class _GatewayFinder:
+    """Every `gateway.*` submodule the reference imports becomes a strict stub on demand.
+
+    Registering them one at a time turned into whack-a-mole (config, status, restart, ...), and each
+    missing name made the whole function unimportable. A finder answers any of them; the stub then fails
+    with its own name only if a name is actually called.
+    """
+
+    def find_spec(self, fullname, path=None, target=None):
+        if not (fullname.startswith("gateway.") or fullname.startswith("hermes_cli.")):
+            return None
+        import importlib.machinery as _mach
+        return _mach.ModuleSpec(fullname, _GatewayLoader(), is_package=True)
+
+
+def _install_gateway_finder():
+    if _GW_FINDER_INSTALLED:
+        return
+    sys.meta_path.insert(0, _GatewayFinder())
+    _GW_FINDER_INSTALLED.append(True)
 
 
 def _mod(name):
-    m = types.ModuleType(name)
+    m = _StrictStub(name) if (name.startswith("gateway.") or name.startswith("hermes_cli.")) else types.ModuleType(name)
     sys.modules[name] = m
     return m
 
@@ -329,12 +383,15 @@ def install_stubs(ns):
     def _glv_target_home(home_dir):
         return seam("target_home", {"home_dir": home_dir})
 
+    # The reference divides these paths (root / ".hermes" / "bin"), so the seams' string answers have to
+    # come back as Path objects -- handing back the raw fixture strings made the model raise TypeError on
+    # an operator the port performs happily.
     _glv_bindings = {
-        "PROJECT_ROOT": "/proj",
-        "get_hermes_home": lambda: seam("get_hermes_home", {}),
+        "PROJECT_ROOT": _Path("/proj"),
+        "get_hermes_home": lambda: _Path(seam("get_hermes_home", {})),
         "_system_service_identity": _glv_identity,
-        "_remap_path_for_user": _glv_remap,
-        "_hermes_home_for_target_user": _glv_target_home,
+        "_remap_path_for_user": lambda path, home_dir: _Path(seam("remap_path", {"root": str(path), "home_dir": home_dir})),
+        "_hermes_home_for_target_user": lambda home_dir: _Path(seam("target_home", {"home_dir": home_dir})),
     }
     _real_scope = glv.service_launcher_scope
 
@@ -342,7 +399,7 @@ def install_stubs(ns):
         # The reference body imports `hermes_cli.gateway` at CALL time, and install_stubs keeps replacing
         # that module as it walks the ports -- so the bindings are applied here, on whatever module is
         # live, instead of once on a module that may be discarded a few lines later.
-        live = sys.modules.get("hermes_cli.gateway")
+        live = sys.modules.get("hermes_cli.gateway") or _mod("hermes_cli.gateway")
         if live is not None:
             for key, val in _glv_bindings.items():
                 setattr(live, key, val)
@@ -383,8 +440,16 @@ def install_stubs(ns):
     hc.reset_hermes_home_override = lambda token: seam("reset_override", {"token": token})
     # --- gateway package + submodules ---
     gp = _mod("gateway") if "gateway" not in sys.modules else sys.modules["gateway"]
+    if not hasattr(gp, "__path__"):
+        gp.__path__ = []
+    _install_gateway_finder()
     gcfg = _mod("gateway.config")
     gcfg.Platform = types.SimpleNamespace(API_SERVER="api_server")
+    # gateway.py:34 imports these at module scope, so loading the real _prepare_service_launcher needs
+    # them present. Neither is called by the flow's cases (the port emits no seam for them); if one is
+    # ever reached the C side must seam it too, and the mismatch will say so.
+    gcfg.coerce_systemd_watchdog_seconds = lambda value=0: value
+    gcfg.load_gateway_config = lambda *a, **k: None
     gp.config = gcfg
     gplat = _mod("gateway.platforms")
     gas = _mod("gateway.platforms.api_server")
@@ -812,7 +877,11 @@ def _numnorm(o):
     return o
 
 def canon(o):
-    return json.loads(json.dumps(_numnorm(o), sort_keys=True, ensure_ascii=False, default=str))
+    # The reference runs on POSIX: its Path objects render "/home/bob/.hermes", while this host's pathlib
+    # renders "\home\bob\.hermes" from the same value. Normalise separators before comparing so the diff
+    # is about behaviour, not about which OS the oracle happens to run on.
+    return json.loads(json.dumps(_numnorm(o), sort_keys=True, ensure_ascii=False, default=str)
+                      .replace(chr(92) + chr(92), "/"))
 
 def _fixtures():
     p = _REPO / "tests" / "fixtures" / "gateway_flow4.jsonl"
