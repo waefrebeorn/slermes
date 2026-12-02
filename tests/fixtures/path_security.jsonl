@@ -1,0 +1,22 @@
+traversal a/b/c
+traversal ../x
+traversal a/../b
+traversal ..
+traversal a..b
+traversal .hidden/../x
+traversal a/./b
+traversal a/..
+traversal …/x
+traversal a//b
+unsafe plain/path.txt
+unsafe dir	name.txt
+unsafe dirname.txt
+unsafe dirname.txt
+unsafe dir name.txt
+unsafe dir name.txt
+unsafe café/naïve.txt
+within .testbin/psec/c1 | a/b.txt
+within .testbin/psec/c2 | ../escape.txt
+within .testbin/psec/c3 | a/../../x.txt
+within .testbin/psec/c4 | ..
+within .testbin/psec/c5 | sub/./file.txt

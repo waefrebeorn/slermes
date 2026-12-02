@@ -133,10 +133,8 @@ char *cli_tools_path_security_validate_within_dir(const char *path_str, const ch
         return strdup("Path or root is NULL");
     }
 
-    /* Quick check for traversal components */
-    if (cli_tools_path_security_has_traversal_component(path_str)) {
-        return strdup("Path escapes allowed directory: traversal component detected");
-    }
+    /* No traversal pre-check: the reference resolves the path and asks whether the RESULT is inside the
+     * root, so "sub/../inside.txt" is legal. Rejecting any ".." outright refused paths that never leave. */
 
     /* Resolve paths using realpath */
     char resolved_path[PATH_MAX];
@@ -167,17 +165,45 @@ char *cli_tools_path_security_validate_within_dir(const char *path_str, const ch
         return strdup("Path escapes allowed directory: cannot resolve root");
     }
 
-    /* Check that resolved_path starts with resolved_root */
+    /* Check that resolved_path starts with resolved_root. realpath on Windows hands back backslashes, so a
+     * prefix test that only tolerated '/' after the root reported every inside path as a partial match --
+     * which is how this returned "unsafe" for <root>/a/b.txt. Windows paths also compare case-insensitively,
+     * matching Path.resolve().relative_to() in the reference. */
     size_t root_len = strlen(resolved_root);
+#ifdef _WIN32
+    if (_strnicmp(resolved_path, resolved_root, root_len) != 0) {
+        return strdup("Path escapes allowed directory: path is outside root");
+    }
+#else
     if (strncmp(resolved_path, resolved_root, root_len) != 0) {
         return strdup("Path escapes allowed directory: path is outside root");
     }
+#endif
 
     /* Ensure the match is at a path boundary (not a partial directory name) */
-    if (resolved_path[root_len] != '\0' && resolved_path[root_len] != '/') {
+    if (resolved_path[root_len] != '\0' && resolved_path[root_len] != '/' &&
+        resolved_path[root_len] != '\\') {
         return strdup("Path escapes allowed directory: partial directory match");
     }
 
     return NULL; /* path is safe */
 }
 
+/* PoP: cli_tools_path_security_has_unsafe_path_chars @ tools/path_security.py:has_unsafe_path_chars
+ *
+ * The duplicate file that used to hold this had `int tools_path_security_has_unsafe_path_chars(void)
+ * { return 0; }` -- a different name, no argument, constant "safe". Python's _UNSAFE_PATH_CHARS is
+ * [\x00-\x1f\x7f\x85\u2028\u2029] over code points, so the UTF-8 forms of NEL (C2 85), LS (E2 80 A8)
+ * and PS (E2 80 A9) are matched as sequences. */
+int cli_tools_path_security_has_unsafe_path_chars(const char *path_str)
+{
+    if (!path_str) return 0;
+    const unsigned char *p = (const unsigned char *)path_str;
+    while (*p) {
+        if (*p < 0x20 || *p == 0x7F) return 1;
+        if (p[0] == 0xC2 && p[1] == 0x85) return 1;
+        if (p[0] == 0xE2 && p[1] == 0x80 && (p[2] == 0xA8 || p[2] == 0xA9)) return 1;
+        p++;
+    }
+    return 0;
+}

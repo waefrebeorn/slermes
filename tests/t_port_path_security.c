@@ -79,6 +79,12 @@ int main(void) {
             printf("{\"op\":\"traversal\",\"in\":");
             emit_json_string(v);
             printf(",\"has\":%s}\n", r ? "true" : "false");
+        } else if (strcmp(op, "unsafe") == 0) {
+            const char *v = rest[0] ? rest : "";
+            int r = cli_tools_path_security_has_unsafe_path_chars(v);
+            printf("{\"op\":\"unsafe\",\"in\":");
+            emit_json_string(v);
+            printf(",\"has\":%s}\n", r ? "true" : "false");
         } else if (strcmp(op, "within") == 0) {
             /* split on ' | ' */
             char buf[8192];

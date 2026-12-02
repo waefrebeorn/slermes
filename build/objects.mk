@@ -858,7 +858,6 @@ CUPBOARD_ORPHANS = src/port_missing_impl.o src/acp/acp_protocol.o \
     src/tools/managed_tool_gateway.o \
     src/tools/microsoft_graph_auth.o \
     src/tools/port_lazy_deps.o \
-    src/tools/port_tools_path_security.o \
     src/tools/process_registry_checkpoint.o \
     src/tools/process_registry_env_log.o \
     src/tools/process_registry_gaps.o \
