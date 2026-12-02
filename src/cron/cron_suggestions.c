@@ -31,6 +31,7 @@
  * MIT License — WuBu Slermes Project
  */
 
+#include "cron_suggestions.h"   /* own prototypes: an implicit declaration is -Werror here */
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "uuid.h"
@@ -218,6 +219,10 @@ static bool sugg_valid_source(const char *source)
 }
 
 /* PoP: cron_sugg_add @ cron/suggestions.py:add_suggestion */
+/* The reference RAISES ValueError for an unknown source; a C caller gets NULL, the same answer as a dedup
+ * skip, so the distinction is logged (hermes_log LOG_ERROR) rather than encoded in the return value. A second
+ * entry point that carried the outcome as an out-param was tried and removed: bake compiles this area's source
+ * into the harness as a seed AND would pull the rebuilt .o for the new symbol, which is a duplicate definition. */
 json_t *cron_sugg_add(const char *title, const char *description,
                        const char *source, json_t *job_spec,
                        const char *dedup_key)
@@ -265,18 +270,28 @@ json_t *cron_sugg_add(const char *title, const char *description,
 
     /* build record */
     json_t *rec = json_object();
-    char *id = uuid_v4();
+    /* Python: uuid.uuid4().hex[:12] -- twelve hex characters, no dashes. The 36-char dashed form was a
+     * different shape from the reference's, and uuid_v4() was empty on Windows anyway (no /dev/urandom). */
+    char id_hex[13] = "";
+    uint8_t ub[16];
+    if (uuid_v4_bytes(ub)) {
+        static const char *H = "0123456789abcdef";
+        for (int i = 0; i < 6; i++) {
+            id_hex[2 * i] = H[(ub[i] >> 4) & 15];
+            id_hex[2 * i + 1] = H[ub[i] & 15];
+        }
+        id_hex[12] = 0;
+    }
     char now[64];
     now_iso(now, sizeof(now));
-    json_set(rec, "id", json_string(id ? id : ""));
+    json_set(rec, "id", json_string(id_hex));
     json_set(rec, "title", json_string(title));
     json_set(rec, "description", json_string(description ? description : ""));
     json_set(rec, "source", json_string(source));
-    json_set(rec, "job_spec", job_spec ? json_copy(job_spec) : json_object());
+    json_set(rec, "job_spec", job_spec ? json_copy((json_t *)job_spec) : json_object());
     json_set(rec, "dedup_key", json_string(dedup_key));
     json_set(rec, "status", json_string(CRON_SUGG_STATUS_PENDING));
     json_set(rec, "created_at", json_string(now));
-    free(id);
 
     json_append(list, rec); /* list now owns rec */
     bool saved = cron_sugg_save_raw(list);

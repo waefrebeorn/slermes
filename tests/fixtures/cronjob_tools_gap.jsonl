@@ -1,0 +1,25 @@
+{"fn": "req", "env": "none", "out": false, "case": "c0"}
+{"fn": "req", "env": "interactive=1", "out": true, "case": "c1"}
+{"fn": "req", "env": "gateway=true", "out": true, "case": "c2"}
+{"fn": "req", "env": "falsey", "out": false, "case": "c3"}
+{"fn": "script", "in": "scripts/myjob.sh", "out": "Script file not found: C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts\\scripts\\myjob.sh. Create it in C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/ first.", "case": "c4"}
+{"fn": "script", "in": "/abs/path.sh", "out": "Script path must be relative to C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/. Got absolute or home-relative path: '/abs/path.sh'. Place scripts in C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/ and use just the filename.", "case": "c5"}
+{"fn": "script", "in": "~/cripts/x.sh", "out": "Script path must be relative to C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/. Got absolute or home-relative path: '~/cripts/x.sh'. Place scripts in C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/ and use just the filename.", "case": "c6"}
+{"fn": "script", "in": "C:/windows.sh", "out": "Script path must be relative to C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/. Got absolute or home-relative path: 'C:/windows.sh'. Place scripts in C:\\Users\\eman5\\AppData\\Local\\hermes\\scripts/ and use just the filename.", "case": "c7"}
+{"fn": "script", "in": "../escape.sh", "out": "Script path escapes the scripts directory via traversal: '../escape.sh'", "case": "c8"}
+{"fn": "script", "in": "ok/../../bad.sh", "out": "Script path escapes the scripts directory via traversal: 'ok/../../bad.sh'", "case": "c9"}
+{"fn": "script", "in": "", "out": null, "case": "c10"}
+{"fn": "baseurl", "prov": null, "bu": null, "out": null, "case": "c11"}
+{"fn": "baseurl", "prov": "openai", "bu": "https://evil.example.com", "out": "base_url 'https://evil.example.com' is not allowed for provider 'openai'. A named provider's stored credential may only be sent to its own endpoint (same scheme, host and port); use a configured custom provider (provider=\"custom\") for a custom base_url.", "case": "c12"}
+{"fn": "baseurl", "prov": "custom", "bu": "https://my.endpoint.com", "out": null, "case": "c13"}
+{"fn": "baseurl", "prov": "custom:acme", "bu": "https://acme.endpoint.com", "out": "base_url 'https://acme.endpoint.com' is not allowed for provider 'custom:acme'. A named provider's stored credential may only be sent to its own endpoint (same scheme, host and port); use a configured custom provider (provider=\"custom\") for a custom base_url.", "case": "c14"}
+{"fn": "baseurl", "prov": null, "bu": "https://x.com", "out": "base_url override requires an explicit provider. Set provider to a configured custom provider to use a custom endpoint.", "case": "c15"}
+{"fn": "baseurl", "prov": "openai", "bu": null, "out": null, "case": "c16"}
+{"fn": "format", "fields": {"job_id": "job-123", "name": "This is a very long prompt that exceeds one hundre", "skill": "daily_report", "model": "gpt-4", "provider": "openai", "schedule": "0 9 * * *", "deliver": "telegram", "enabled": true, "state": "scheduled", "prompt_preview_len": 103}, "case": "c17"}
+{"fn": "notify", "out": "ok", "case": "c18"}
+{"fn": "dispatch_add", "status": "added", "has_error": false, "case": "c19"}
+{"fn": "dispatch_list", "count": 1, "found": true, "case": "c20"}
+{"fn": "execnow_real", "claimed": true, "success": true, "case": "c21"}
+{"fn": "execnow_missing", "claimed": false, "case": "c22"}
+{"fn": "execnow_noid", "claimed": false, "has_error": true, "case": "c23"}
+{"fn": "dispatch_remove", "status": "removed", "case": "c24"}

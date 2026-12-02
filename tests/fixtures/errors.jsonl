@@ -1,0 +1,2 @@
+{"name": "EmptyStreamError", "base": 1, "case": "c0"}
+{"name": "MoAPresetNotFoundError", "base": 2, "case": "c1"}

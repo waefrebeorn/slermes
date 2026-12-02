@@ -45,6 +45,19 @@ static void emit_case(const char *name, json_t *store, json_t *ret,
 
 int main(void)
 {
+    /* Deterministic entry: this harness walks a lifecycle that assumes an EMPTY store, but the store is
+     * a file under HERMES_HOME and survives between runs. A stale record offset every later index
+     * (dismiss("2") hit the wrong row), so clear it here the way agent_estop clears its sentinel. */
+    {
+        const char *home = getenv("HERMES_HOME");
+        if (home && *home) {
+            char dir[1024], file[1200];
+            snprintf(dir, sizeof dir, "%s/cron", home);
+            snprintf(file, sizeof file, "%s/suggestions.json", dir);
+            remove(file);
+        }
+    }
+
     setvbuf(stdout, NULL, _IOFBF, 1u << 20); /* unbuffered so we see output before hang */
     /* Use a fresh temp HERMES_HOME (set by runner via env). */
     json_t *store;

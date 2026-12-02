@@ -1,0 +1,11 @@
+{"fn": "looks_like_linter_unusable", "base_cmd": "npx", "out": "this is not the tsc command you are looking for", "res": true, "case": "c0"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "npx", "out": "real lint error in file.ts:1:1", "res": false, "case": "c1"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "eslint", "out": "any output", "res": false, "case": "c2"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "", "out": "anything", "res": false, "case": "c3"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "rustfmt", "out": "error: not a workspace", "res": true, "case": "c4"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "go", "out": "go: cannot find main module", "res": true, "case": "c5"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "go", "out": "real compile error", "res": false, "case": "c6"}
+{"fn": "looks_like_linter_unusable", "base_cmd": "npx", "out": "NOT FOUND IN NPM REGISTRY", "res": true, "case": "c7"}
+{"fn": "delete_path_denied", "base_cmd": "/etc/passwd", "out": "", "res": true, "case": "c8"}
+{"fn": "delete_path_denied", "base_cmd": "~/.ssh/id_rsa", "out": "", "res": true, "case": "c9"}
+{"fn": "delete_path_ok", "base_cmd": "/tmp/hermes-lint-test-home/del-18924.txt", "out": "", "res": false, "case": "c10"}

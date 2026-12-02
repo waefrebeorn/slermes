@@ -1,0 +1,4 @@
+{"fn": "skills_sync_fs_dir_hash", "in": "/tmp/ssfs_test", "out": "7633f19ea5f815bc973798d2bc47ed77", "case": "c0"}
+{"fn": "safe_rel_ok", "in": "/base/foo/bar", "out": "foo/bar", "case": "c1"}
+{"fn": "safe_rel_traversal", "in": "/base/foo/../etc", "out": "NULL", "case": "c2"}
+{"fn": "safe_rel_absolute", "in": "/etc/passwd", "out": "NULL", "case": "c3"}

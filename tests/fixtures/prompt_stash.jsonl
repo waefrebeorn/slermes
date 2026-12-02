@@ -1,0 +1,8 @@
+{"case": "build_preview", "p1": "hello world", "p2": "line1 ⏎ line2 end", "p3": "a very long draft t…"}
+{"case": "stash_basic", "s1": true, "s2": true, "len": 2, "top_is_second": true}
+{"case": "pop", "popped": true, "text": true, "len_after": 1}
+{"case": "stash_blank", "noop": true, "len": 0}
+{"case": "cap", "len": 3, "top": true}
+{"case": "panel", "opened": true, "c1": 1, "c2_clamped": 2, "c3_clamped": 0, "del": true, "before": 3, "after": 2}
+{"case": "indicator", "ind0": true, "hint0": true, "ind1": true, "hint1_has_restore": true, "hint2_has_browse": true}
+{"case": "gesture", "a1": "noop", "a2": "stashed", "a3": "restored", "a3_text": true, "a4": "open_panel", "panel_open": true, "a5": "close_panel"}

@@ -1,0 +1,16 @@
+{"func": "credits_is_free_tier_model", "model": "nvidia/nemotron-3-ultra:free", "base_url": "", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c0"}
+{"func": "credits_is_free_tier_model", "model": "stealth/preview-x", "base_url": "", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c1"}
+{"func": "credits_is_free_tier_model", "model": "gpt-4o", "base_url": "", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c2"}
+{"func": "credits_is_free_tier_model", "model": "", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c3"}
+{"func": "credits_is_free_tier_model", "model": "gpt-4o", "base_url": "https://welcome-api.nousresearch.com/v1", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c4"}
+{"func": "credits_is_free_tier_model", "model": "m1", "base_url": "https://api.example.com/v1", "seed_key": "https://api.example.com", "seed_catalog": {"m1": {"prompt": "0", "completion": "0"}, "m3": {"prompt": "0.5", "completion": "0"}}, "ret": 1, "case": "c5"}
+{"func": "credits_is_free_tier_model", "model": "m3", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c6"}
+{"func": "credits_is_free_tier_model", "model": "absent", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c7"}
+{"func": "credits_is_free_tier_model", "model": "m1", "base_url": "https://other.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c8"}
+{"func": "credits_is_free_tier_model", "model": "paid:free", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c9"}
+{"func": "credits_is_free_tier_model", "model": "x", "base_url": "https://empty.example.com", "seed_key": "https://empty.example.com", "seed_catalog": {}, "ret": 0, "case": "c10"}
+{"func": "credits_is_free_tier_model", "model": "sub-model", "base_url": "https://api.example.com", "seed_key": "https://api.example.com", "seed_catalog": {"m1": {"prompt": "0", "completion": "0"}, "m3": {"prompt": "0.5", "completion": "0"}, "sub-model": {"prompt": "9", "completion": "9", "billing_mode": "subscription"}, "num-zero": {"prompt": 0, "completion": 0}, "half-priced": {"prompt": "0"}, "junk-priced": {"prompt": "abc", "completion": "0"}}, "ret": 1, "case": "c11"}
+{"func": "credits_is_free_tier_model", "model": "num-zero", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c12"}
+{"func": "credits_is_free_tier_model", "model": "half-priced", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c13"}
+{"func": "credits_is_free_tier_model", "model": "junk-priced", "base_url": "https://api.example.com", "seed_key": null, "seed_catalog": null, "ret": 0, "case": "c14"}
+{"func": "credits_is_free_tier_model", "model": "m1", "base_url": "https://api.example.com/v1///", "seed_key": null, "seed_catalog": null, "ret": 1, "case": "c15"}

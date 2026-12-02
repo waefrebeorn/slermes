@@ -1,0 +1,30 @@
+{"fn": "flag", "cmd": "python -c src.py", "tok": ["python", "-c", "src.py"], "out": 1, "case": "c0"}
+{"fn": "flag", "cmd": "python -c src.py a b", "tok": ["python", "-c", "src.py", "a", "b"], "out": 1, "case": "c1"}
+{"fn": "flag", "cmd": "python -X utf8 -c src.py", "tok": ["python", "-X", "utf8", "-c", "src.py"], "out": 3, "case": "c2"}
+{"fn": "flag", "cmd": "python -Xutf8 -c src.py", "tok": ["python", "-Xutf8", "-c", "src.py"], "out": 2, "case": "c3"}
+{"fn": "flag", "cmd": "python -Xc src.py", "tok": ["python", "-Xc", "src.py"], "out": -1, "case": "c4"}
+{"fn": "flag", "cmd": "python -uc", "tok": ["python", "-uc"], "out": 1, "case": "c5"}
+{"fn": "flag", "cmd": "python -IsB -c src.py", "tok": ["python", "-IsB", "-c", "src.py"], "out": 2, "case": "c6"}
+{"fn": "flag", "cmd": "python -q -c src.py", "tok": ["python", "-q", "-c", "src.py"], "out": 2, "case": "c7"}
+{"fn": "flag", "cmd": "python -Q -c src.py", "tok": ["python", "-Q", "-c", "src.py"], "out": -1, "case": "c8"}
+{"fn": "flag", "cmd": "python -m hermes_cli.main gateway run", "tok": ["python", "-m", "hermes_cli.main", "gateway", "run"], "out": -1, "case": "c9"}
+{"fn": "flag", "cmd": "python -m gateway.run", "tok": ["python", "-m", "gateway.run"], "out": -1, "case": "c10"}
+{"fn": "flag", "cmd": "python --jit -c src.py", "tok": ["python", "--jit", "-c", "src.py"], "out": -1, "case": "c11"}
+{"fn": "flag", "cmd": "python --check-hash-based-pycs always -c src.py", "tok": ["python", "--check-hash-based-pycs", "always", "-c", "src.py"], "out": 3, "case": "c12"}
+{"fn": "flag", "cmd": "python --check-hash-based-pycs -c src.py", "tok": ["python", "--check-hash-based-pycs", "-c", "src.py"], "out": -1, "case": "c13"}
+{"fn": "flag", "cmd": "python --jit=always -c src.py", "tok": ["python", "--jit=always", "-c", "src.py"], "out": 2, "case": "c14"}
+{"fn": "flag", "cmd": "python -- -c src.py", "tok": ["python", "--", "-c", "src.py"], "out": -1, "case": "c15"}
+{"fn": "flag", "cmd": "python -c", "tok": ["python", "-c"], "out": 1, "case": "c16"}
+{"fn": "flag", "cmd": "python", "tok": ["python"], "out": -1, "case": "c17"}
+{"fn": "flag", "cmd": "-c src.py", "tok": ["-c", "src.py"], "out": -1, "case": "c18"}
+{"fn": "flag", "cmd": "python -b -B -c src.py", "tok": ["python", "-b", "-B", "-c", "src.py"], "out": 3, "case": "c19"}
+{"fn": "flag", "cmd": "python -W ignore -c src.py", "tok": ["python", "-W", "ignore", "-c", "src.py"], "out": 3, "case": "c20"}
+{"fn": "flag", "cmd": "python -Wignore -c src.py", "tok": ["python", "-Wignore", "-c", "src.py"], "out": 2, "case": "c21"}
+{"fn": "flag", "cmd": "python -X utf8 -X dev -c src.py", "tok": ["python", "-X", "utf8", "-X", "dev", "-c", "src.py"], "out": 5, "case": "c22"}
+{"fn": "flag", "cmd": "python -c src.py -m hermes_cli.main gateway run", "tok": ["python", "-c", "src.py", "-m", "hermes_cli.main", "gateway", "run"], "out": 1, "case": "c23"}
+{"fn": "flag", "cmd": "", "tok": [], "out": -1, "case": "c24"}
+{"fn": "flag", "cmd": "python -qq -c x", "tok": ["python", "-qq", "-c", "x"], "out": 2, "case": "c25"}
+{"fn": "flag", "cmd": "python -c  src.py", "tok": ["python", "-c", "src.py"], "out": 1, "case": "c26"}
+{"fn": "flag", "cmd": "python -m -c src.py", "tok": ["python", "-m", "-c", "src.py"], "out": 2, "case": "c27"}
+{"fn": "flag", "cmd": "python -W -c src.py", "tok": ["python", "-W", "-c", "src.py"], "out": -1, "case": "c28"}
+{"fn": "flag", "cmd": "python -Xdev -c x", "tok": ["python", "-Xdev", "-c", "x"], "out": 2, "case": "c29"}

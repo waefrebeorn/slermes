@@ -10,6 +10,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#if defined(_WIN32)
+#include <windows.h>   /* LoadLibraryA/GetProcAddress: the OS CSPRNG lives in bcrypt.dll */
+#include <time.h>
+#include <process.h>
+#define getpid _getpid
+#endif
 
 /* For UUID v5 we need SHA-1 — include libhash if available */
 #ifdef HERMES_HASH_H
@@ -26,11 +32,30 @@ extern unsigned char *hash_sha1(const unsigned char *data, size_t len);
 /* Read random bytes from /dev/urandom */
 static bool get_random_bytes(uint8_t *buf, size_t len) {
     if (!buf || len == 0) return false;
+#if defined(_WIN32)
+    /* /dev/urandom does not exist for a native Windows binary, so this returned false and EVERY uuid_v4()
+     * was NULL: ported code stored empty "id" fields (cron suggestions kept {"id": ""}). Use the OS CSPRNG
+     * when it can be resolved and only fall back to a time/pid-seeded rand() for identifiers. */
+    typedef long (__stdcall *bcrypt_gen_t)(void *, unsigned char *, unsigned long, unsigned long);
+    HMODULE bcrypt = LoadLibraryA("bcrypt.dll");
+    if (bcrypt) {
+        bcrypt_gen_t gen = (bcrypt_gen_t)(void *)GetProcAddress(bcrypt, "BCryptGenRandom");
+        if (gen && gen(NULL, buf, (unsigned long)len, 0x00000002UL) == 0) return true;
+    }
+    static int seeded = 0;
+    if (!seeded) {
+        srand((unsigned)(time(NULL) ^ ((unsigned)getpid() << 16)));
+        seeded = 1;
+    }
+    for (size_t i = 0; i < len; i++) buf[i] = (uint8_t)(rand() & 0xff);
+    return true;
+#else
     FILE *f = fopen("/dev/urandom", "rb");
     if (!f) return false;
     size_t n = fread(buf, 1, len, f);
     fclose(f);
     return n == len;
+#endif
 }
 
 /* Set UUID version (4 or 5) and variant bits */

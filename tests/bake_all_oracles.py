@@ -499,8 +499,22 @@ def build(name: str) -> tuple[str | None, str]:
                     and m not in idx
                     and not any(m.startswith(p) for p in PROTECTED_PREFIXES)]
         if not stubable:
-            first = (res.stderr.strip().splitlines() or ["?"])[-1]
-            return None, "link: " + first[:60] + (" | missing=" + ",".join(missing[:4]) if missing else "")
+            # The last line of a failed link is always "collect2.exe: error: ld returned 1 exit status",
+            # which says nothing. Report the line that carries the reason (multiple definition, duplicate,
+            # relocation) instead, so a link failure is diagnosable from the bake summary alone.
+            lines = [l for l in res.stderr.strip().splitlines() if l.strip()]
+            reason = ""
+            for l in lines:
+                low = l.lower()
+                if ("multiple definition" in low or "duplicate" in low or "relocation" in low
+                        or "cannot find" in low or "incompatible" in low):
+                    reason = l
+                    break
+            if not reason:
+                reason = lines[0] if lines else "?"
+            other = [l for l in lines if l != reason and "collect2.exe" not in l]
+            tail = (" | also=" + other[0][:90]) if other else ""
+            return None, ("link: " + reason.replace(str("C:/winlibs"),"")[:260] + (" | missing=" + ",".join(missing[:4]) if missing else "") + tail)
         stubs += stubable
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))

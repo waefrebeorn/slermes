@@ -1,0 +1,15 @@
+init_empty
+add_catalog
+add_blueprint
+dedup_skip
+list_pending
+get_by_id
+get_by_index
+get_by_title
+dismiss
+dismiss_ret
+relist_after_dismiss
+accept
+clear_resolved
+clear_removed
+invalid_source

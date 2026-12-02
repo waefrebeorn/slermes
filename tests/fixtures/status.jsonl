@@ -1,0 +1,182 @@
+{"fn": "assign", "arg": "", "out": [], "case": "c0"}
+{"fn": "assign", "arg": " ", "out": [], "case": "c1"}
+{"fn": "assign", "arg": "HERMES_HOME=/root/.hermes", "out": [], "case": "c2"}
+{"fn": "assign", "arg": "HERMES_HOME=/root/.hermes ", "out": [], "case": "c3"}
+{"fn": "assign", "arg": " HERMES_HOME=/x", "out": [], "case": "c4"}
+{"fn": "assign", "arg": "a HERMES_HOME=/x b", "out": [], "case": "c5"}
+{"fn": "assign", "arg": "FOO=hermes_home=/x", "out": [], "case": "c6"}
+{"fn": "assign", "arg": "hermes_home=/x", "out": ["/x"], "case": "c7"}
+{"fn": "assign", "arg": "HERMES_HOME=", "out": [], "case": "c8"}
+{"fn": "assign", "arg": "HERMES_HOME=\"/root/.hermes\"", "out": [], "case": "c9"}
+{"fn": "assign", "arg": "HERMES_HOME='/root/.hermes'", "out": [], "case": "c10"}
+{"fn": "assign", "arg": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "out": [], "case": "c11"}
+{"fn": "assign", "arg": "x HERMES_HOME=/root/.hermes/ y", "out": [], "case": "c12"}
+{"fn": "assign", "arg": "HERMES_HOME=/root/.hermes//", "out": [], "case": "c13"}
+{"fn": "assign", "arg": "env HERMES_HOME=C:/Users/John Doe/.hermes", "out": [], "case": "c14"}
+{"fn": "assign", "arg": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "out": [], "case": "c15"}
+{"fn": "assign", "arg": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "out": [], "case": "c16"}
+{"fn": "assign", "arg": "HERMES_HOME = /x", "out": [], "case": "c17"}
+{"fn": "assign", "arg": "hermes_home=/x HERMES_HOME=/y", "out": ["/x"], "case": "c18"}
+{"fn": "names", "cmd": "", "home": "/root/.hermes", "out": 0, "case": "c19"}
+{"fn": "names", "cmd": "", "home": "/root/.hermes/", "out": 0, "case": "c20"}
+{"fn": "names", "cmd": "", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c21"}
+{"fn": "names", "cmd": "", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c22"}
+{"fn": "names", "cmd": "", "home": "/root/profiles/ops", "out": 0, "case": "c23"}
+{"fn": "names", "cmd": "", "home": "/x", "out": 0, "case": "c24"}
+{"fn": "names", "cmd": "", "home": "", "out": 0, "case": "c25"}
+{"fn": "names", "cmd": "", "home": "/", "out": 0, "case": "c26"}
+{"fn": "names", "cmd": " ", "home": "/root/.hermes", "out": 0, "case": "c27"}
+{"fn": "names", "cmd": " ", "home": "/root/.hermes/", "out": 0, "case": "c28"}
+{"fn": "names", "cmd": " ", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c29"}
+{"fn": "names", "cmd": " ", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c30"}
+{"fn": "names", "cmd": " ", "home": "/root/profiles/ops", "out": 0, "case": "c31"}
+{"fn": "names", "cmd": " ", "home": "/x", "out": 0, "case": "c32"}
+{"fn": "names", "cmd": " ", "home": "", "out": 0, "case": "c33"}
+{"fn": "names", "cmd": " ", "home": "/", "out": 0, "case": "c34"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "/root/.hermes", "out": 0, "case": "c35"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "/root/.hermes/", "out": 0, "case": "c36"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c37"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c38"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "/root/profiles/ops", "out": 0, "case": "c39"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "/x", "out": 0, "case": "c40"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "", "out": 0, "case": "c41"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes", "home": "/", "out": 0, "case": "c42"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "/root/.hermes", "out": 0, "case": "c43"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "/root/.hermes/", "out": 0, "case": "c44"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c45"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c46"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "/root/profiles/ops", "out": 0, "case": "c47"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "/x", "out": 0, "case": "c48"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "", "out": 0, "case": "c49"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes ", "home": "/", "out": 0, "case": "c50"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "/root/.hermes", "out": 0, "case": "c51"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "/root/.hermes/", "out": 0, "case": "c52"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c53"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c54"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "/root/profiles/ops", "out": 0, "case": "c55"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "/x", "out": 0, "case": "c56"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "", "out": 0, "case": "c57"}
+{"fn": "names", "cmd": " HERMES_HOME=/x", "home": "/", "out": 0, "case": "c58"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "/root/.hermes", "out": 0, "case": "c59"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "/root/.hermes/", "out": 0, "case": "c60"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c61"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c62"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "/root/profiles/ops", "out": 0, "case": "c63"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "/x", "out": 0, "case": "c64"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "", "out": 0, "case": "c65"}
+{"fn": "names", "cmd": "a HERMES_HOME=/x b", "home": "/", "out": 0, "case": "c66"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "/root/.hermes", "out": 0, "case": "c67"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "/root/.hermes/", "out": 0, "case": "c68"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c69"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c70"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "/root/profiles/ops", "out": 0, "case": "c71"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "/x", "out": 0, "case": "c72"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "", "out": 0, "case": "c73"}
+{"fn": "names", "cmd": "FOO=hermes_home=/x", "home": "/", "out": 0, "case": "c74"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "/root/.hermes", "out": 0, "case": "c75"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "/root/.hermes/", "out": 0, "case": "c76"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c77"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c78"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "/root/profiles/ops", "out": 0, "case": "c79"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "/x", "out": 1, "case": "c80"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "", "out": 0, "case": "c81"}
+{"fn": "names", "cmd": "hermes_home=/x", "home": "/", "out": 0, "case": "c82"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "/root/.hermes", "out": 0, "case": "c83"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "/root/.hermes/", "out": 0, "case": "c84"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c85"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c86"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "/root/profiles/ops", "out": 0, "case": "c87"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "/x", "out": 0, "case": "c88"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "", "out": 0, "case": "c89"}
+{"fn": "names", "cmd": "HERMES_HOME=", "home": "/", "out": 0, "case": "c90"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "/root/.hermes", "out": 0, "case": "c91"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "/root/.hermes/", "out": 0, "case": "c92"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c93"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c94"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "/root/profiles/ops", "out": 0, "case": "c95"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "/x", "out": 0, "case": "c96"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "", "out": 0, "case": "c97"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\"", "home": "/", "out": 0, "case": "c98"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "/root/.hermes", "out": 0, "case": "c99"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "/root/.hermes/", "out": 0, "case": "c100"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c101"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c102"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "/root/profiles/ops", "out": 0, "case": "c103"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "/x", "out": 0, "case": "c104"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "", "out": 0, "case": "c105"}
+{"fn": "names", "cmd": "HERMES_HOME='/root/.hermes'", "home": "/", "out": 0, "case": "c106"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "/root/.hermes", "out": 0, "case": "c107"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "/root/.hermes/", "out": 0, "case": "c108"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c109"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c110"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "/root/profiles/ops", "out": 0, "case": "c111"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "/x", "out": 0, "case": "c112"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "", "out": 0, "case": "c113"}
+{"fn": "names", "cmd": "HERMES_HOME=\"/root/.hermes\" HERMES_HOME=/y", "home": "/", "out": 0, "case": "c114"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "/root/.hermes", "out": 0, "case": "c115"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "/root/.hermes/", "out": 0, "case": "c116"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c117"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c118"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "/root/profiles/ops", "out": 0, "case": "c119"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "/x", "out": 0, "case": "c120"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "", "out": 0, "case": "c121"}
+{"fn": "names", "cmd": "x HERMES_HOME=/root/.hermes/ y", "home": "/", "out": 0, "case": "c122"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "/root/.hermes", "out": 0, "case": "c123"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "/root/.hermes/", "out": 0, "case": "c124"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c125"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c126"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "/root/profiles/ops", "out": 0, "case": "c127"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "/x", "out": 0, "case": "c128"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "", "out": 0, "case": "c129"}
+{"fn": "names", "cmd": "HERMES_HOME=/root/.hermes//", "home": "/", "out": 0, "case": "c130"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "/root/.hermes", "out": 0, "case": "c131"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "/root/.hermes/", "out": 0, "case": "c132"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c133"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c134"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "/root/profiles/ops", "out": 0, "case": "c135"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "/x", "out": 0, "case": "c136"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "", "out": 0, "case": "c137"}
+{"fn": "names", "cmd": "env HERMES_HOME=C:/Users/John Doe/.hermes", "home": "/", "out": 0, "case": "c138"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "/root/.hermes", "out": 0, "case": "c139"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "/root/.hermes/", "out": 0, "case": "c140"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c141"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c142"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "/root/profiles/ops", "out": 0, "case": "c143"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "/x", "out": 0, "case": "c144"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "", "out": 0, "case": "c145"}
+{"fn": "names", "cmd": "env HERMES_HOME=\"C:/Users/John Doe/.hermes\"", "home": "/", "out": 0, "case": "c146"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "/root/.hermes", "out": 0, "case": "c147"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "/root/.hermes/", "out": 0, "case": "c148"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c149"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c150"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "/root/profiles/ops", "out": 0, "case": "c151"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "/x", "out": 0, "case": "c152"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "", "out": 0, "case": "c153"}
+{"fn": "names", "cmd": "HERMES_HOME=/a HERMES_HOME=/b HERMES_HOME=/c", "home": "/", "out": 0, "case": "c154"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "/root/.hermes", "out": 0, "case": "c155"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "/root/.hermes/", "out": 0, "case": "c156"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c157"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c158"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "/root/profiles/ops", "out": 0, "case": "c159"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "/x", "out": 0, "case": "c160"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "", "out": 0, "case": "c161"}
+{"fn": "names", "cmd": "HERMES_HOME = /x", "home": "/", "out": 0, "case": "c162"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "/root/.hermes", "out": 0, "case": "c163"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "/root/.hermes/", "out": 0, "case": "c164"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "C:/Users/John Doe/.hermes", "out": 0, "case": "c165"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "C:/Users/John Doe/.hermes/", "out": 0, "case": "c166"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "/root/profiles/ops", "out": 0, "case": "c167"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "/x", "out": 1, "case": "c168"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "", "out": 0, "case": "c169"}
+{"fn": "names", "cmd": "hermes_home=/x HERMES_HOME=/y", "home": "/", "out": 0, "case": "c170"}
+{"fn": "profile", "arg": "", "out": null, "case": "c171"}
+{"fn": "profile", "arg": "/", "out": null, "case": "c172"}
+{"fn": "profile", "arg": "/root/.hermes", "out": null, "case": "c173"}
+{"fn": "profile", "arg": "/root/profiles/ops", "out": "ops", "case": "c174"}
+{"fn": "profile", "arg": "/root/profiles/ops/", "out": "ops", "case": "c175"}
+{"fn": "profile", "arg": "/root/profiles/ops/nested", "out": null, "case": "c176"}
+{"fn": "profile", "arg": "/root/other/ops", "out": null, "case": "c177"}
+{"fn": "profile", "arg": "profiles/ops", "out": "ops", "case": "c178"}
+{"fn": "profile", "arg": "/root/profiles/", "out": null, "case": "c179"}
+{"fn": "profile", "arg": "/root/profiles/default", "out": "default", "case": "c180"}
+{"fn": "profile", "arg": "relative/profiles/x", "out": "x", "case": "c181"}

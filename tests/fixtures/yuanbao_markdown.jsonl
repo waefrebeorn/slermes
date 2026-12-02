@@ -1,0 +1,18 @@
+{"fn": "unclosed", "in": "```\ncode", "out": true, "case": "c0"}
+{"fn": "unclosed", "in": "```\ncode\n```", "out": false, "case": "c1"}
+{"fn": "unclosed", "in": "plain text", "out": false, "case": "c2"}
+{"fn": "unclosed", "in": "```a\nx\n```\n```b\ny", "out": true, "case": "c3"}
+{"fn": "ends_table", "in": "| a | b |\n| --- | --- |", "out": true, "case": "c4"}
+{"fn": "ends_table", "in": "hello world", "out": false, "case": "c5"}
+{"fn": "ends_table", "in": "| a | b |\n\npara", "out": false, "case": "c6"}
+{"fn": "is_fence_atom", "in": "```python\nx=1\n```", "out": true, "case": "c7"}
+{"fn": "is_fence_atom", "in": "| a | b |", "out": false, "case": "c8"}
+{"fn": "is_table_atom", "in": "| a | b |\n| --- | --- |", "out": true, "case": "c9"}
+{"fn": "is_table_atom", "in": "```code```", "out": false, "case": "c10"}
+{"fn": "split_atoms", "in": "para one\n\n```python\nx=1\n```\n\n| a | b |\n| --- | --- |\nlast para", "count": 4, "atoms": ["para one", "```python\nx=1\n```", "| a | b |\n| --- | --- |", "last para"], "case": "c11"}
+{"fn": "split_para_head", "in": "First sentence. Second sentence.\n\nThird paragraph here.", "out": "First sentence. Seco", "case": "c12"}
+{"fn": "split_para_tail", "in": "First sentence. Second sentence.\n\nThird paragraph here.", "out": "nd sentence.\n\nThird paragraph here.", "case": "c13"}
+{"fn": "strip_fence", "in": "```markdown\n# Title\ncode here\n```", "out": "# Title\ncode here", "case": "c14"}
+{"fn": "strip_fence_noop", "in": "# Title\ncode here", "out": "# Title\ncode here", "case": "c15"}
+{"fn": "sanitize_tbl", "in": "| a | b |  \n| --- | --- |  \n| 1 | 2 |\n\npara", "out": "| a | b |\n|---|---|\n| 1 | 2 |\n\npara", "case": "c16"}
+{"fn": "hint", "in": null, "out": "The current platform supports Markdown rendering. You can use the following formats:\n- Code blocks: ```language\\ncode\\n```\n- Tables: | col1 | col2 |\\n|---|---|\\n| val1 | val2 |\n- Bold: **text** / Italic: *text*\nPlease use Markdown formatting when appropriate to improve readability.", "case": "c17"}

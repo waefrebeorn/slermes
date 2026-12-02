@@ -1,0 +1,6 @@
+{"case": "no_buckets", "ret": false}
+{"case": "all_remaining", "ret": false}
+{"case": "zero_limit", "ret": false}
+{"case": "exhausted_ok", "ret": true}
+{"case": "exhausted_short_reset", "ret": false}
+{"case": "remaining_seconds_now", "ret": true}
