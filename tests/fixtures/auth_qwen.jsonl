@@ -1,21 +1,21 @@
-{"family": "path", "out": "/home/u/.qwen/oauth_creds.json", "case": "c0"}
-{"family": "base_url", "case": "null", "env": null, "out": "https://portal.qwen.ai/v1"}
-{"family": "base_url", "case": "empty", "env": "", "out": "https://portal.qwen.ai/v1"}
-{"family": "base_url", "case": "spaces", "env": "   ", "out": "https://portal.qwen.ai/v1"}
-{"family": "base_url", "case": "trailing_slash", "env": "https://x.test/v1/", "out": "https://x.test/v1"}
-{"family": "base_url", "case": "trim_and_slashes", "env": " https://x.test/v1// ", "out": "https://x.test/v1"}
-{"family": "base_url", "case": "plain", "env": "https://x.test", "out": "https://x.test"}
-{"family": "expiring", "case": "exact_boundary", "expiry": "1000000", "skew": 120, "now": 760, "ret": 0}
-{"family": "expiring", "case": "equal", "expiry": "880000", "skew": 120, "now": 760, "ret": 1}
-{"family": "expiring", "case": "just_after", "expiry": "880001", "skew": 120, "now": 760, "ret": 0}
-{"family": "expiring", "case": "long_past", "expiry": "1000", "skew": 120, "now": 760, "ret": 1}
-{"family": "expiring", "case": "not_a_number", "expiry": "abc", "skew": 120, "now": 760, "ret": 1}
-{"family": "expiring", "case": "empty_string", "expiry": "", "skew": 120, "now": 760, "ret": 1}
-{"family": "expiring", "case": "negative_skew", "expiry": "9999999999999", "skew": -50, "now": 760, "ret": 0}
-{"family": "expiring", "case": "scientific", "expiry": "1e12", "skew": 0, "now": 760, "ret": 1}
-{"family": "expiring", "case": "padded", "expiry": "  900000  ", "skew": 0, "now": 760, "ret": 0}
-{"family": "read", "case": "bom", "ok": 1, "fields": {"access_token": "tok", "expiry_date": 123}, "err_class": "none"}
-{"family": "read", "case": "bad_json", "ok": 0, "fields": null, "err_class": "read_failed"}
-{"family": "read", "case": "not_object", "ok": 0, "fields": null, "err_class": "invalid"}
-{"family": "read", "case": "missing", "ok": 0, "fields": null, "err_class": "not_found"}
-{"family": "save", "case": "round_trip", "ok": 1, "read_ok": 1, "access_token": "a"}
+path
+null
+empty
+spaces
+trailing_slash
+trim_and_slashes
+plain
+exact_boundary
+equal
+just_after
+long_past
+not_a_number
+empty_string
+negative_skew
+scientific
+padded
+bom
+bad_json
+not_object
+missing
+round_trip
