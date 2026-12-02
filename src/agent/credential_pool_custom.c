@@ -83,11 +83,15 @@ bool is_manual_source(const char *source) {
     return (strcasecmp(source, "manual") == 0 || strncasecmp(source, "manual:", 7) == 0);
 }
 
-/* Port of Python agent/credential_pool.py:_exhausted_ttl(). */
+/* Port of Python agent/credential_pool.py:_exhausted_ttl().
+ * Delegates to the single faithful copy (port_credential_pool_flow.c): this
+ * one dropped the sole-credential cap and the billing exemptions, so a 403 on a
+ * spent account cooled down for an hour instead of the 60 s the reference
+ * returns. Callers here have no pool context, which is exactly the default
+ * branch of the reference. */
+extern long cp_exhausted_ttl(long error_code, bool sole_credential, const char *failure_reason);
 int _exhausted_ttl(int error_code) {
-    if (error_code == 401) return 5 * 60;      /* 5 minutes */
-    if (error_code == 429) return 60 * 60;     /* 1 hour */
-    return 60 * 60;                            /* 1 hour default */
+    return (int)cp_exhausted_ttl(error_code, false, NULL);
 }
 
 /* Port of Python agent/credential_pool.py:parse_absolute_timestamp(). */

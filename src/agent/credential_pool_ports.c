@@ -177,14 +177,17 @@ bool cpl_is_manual_source(const char *source) {
     return r;
 }
 
-/* superseded by flow port (PoP credit moved there; wave13 DUP fix) */
+/* superseeded by flow port (PoP credit moved there; wave13 DUP fix) */
+/* CORRECTED 2026-12-02: this copy invented its own bench lengths (403→600,
+ * 5xx→1800, anything else→120). agent/credential_pool.py:_exhausted_ttl
+ * returns 5 min for 401 and ONE HOUR for everything else, then caps at 60 s for
+ * a sole credential and exempts billing (402 / failure_reason "billing"); the
+ * numbers here disagreed with all of it. Delegate to the faithful port in
+ * port_credential_pool_flow.c so one definition decides the bench length -- a
+ * second, wrong copy of a policy constant is worse than a missing one. */
+extern long cp_exhausted_ttl(long error_code, bool sole_credential, const char *failure_reason);
 long cpl_exhausted_ttl(long error_code) {
-    /* Python: 401/403 → short; 429 → medium; 5xx → longer. */
-    if (error_code == 401) return 300;
-    if (error_code == 403) return 600;
-    if (error_code == 429) return 900;
-    if (error_code >= 500) return 1800;
-    return 120;
+    return cp_exhausted_ttl(error_code, false, NULL);
 }
 
 /* PoP: cpl_parse_absolute_timestamp @ agent/credential_pool_timestamps.py:_parse_absolute_timestamp */
