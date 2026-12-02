@@ -122,12 +122,51 @@ static int all_baks_ok(const char *dir)
     return total > 0 && ok == total;
 }
 
+
+/* The result object carries the snapshot path, which holds a mkdtemp directory and a timestamp+pid
+ * filename. Both change every run, so the recorded expectation could never survive a sweep (the area was
+ * stuck at NEEDS_PYTHON "volatile output"). Mask them: the SHAPE is what the reference guarantees, not the
+ * bytes of a clock reading.
+ *   .testbin/bsq_AbC123/journal/state.db.pre-update-emergency-2026-12-02T05-28-25-837000Z-10708.bak
+ *   -> <TMP>/journal/state.db.pre-update-emergency-<TS>.bak
+ */
+static void mask_volatile(char *buf)
+{
+    if (!buf) return;
+
+    /* 1. the mkdtemp directory: ".testbin/bsq_<random>" up to the next separator */
+    char *hit;
+    while ((hit = strstr(buf, ".testbin/bsq_")) != NULL) {
+        char *slash = strchr(hit + 13, '/');
+        if (!slash) break;
+        size_t tail = strlen(slash);
+        memcpy(hit, "<TMP>", 5);
+        memmove(hit + 5, slash, tail + 1);
+    }
+
+    /* 2. the timestamp+pid segment of the emergency snapshot name */
+    static const char marker[] = "emergency-";
+    char *m = strstr(buf, marker);
+    if (m) {
+        char *start = m + sizeof(marker) - 1;
+        char *end = strstr(start, ".bak");
+        char *endp = strstr(start, ".partial");
+        if (endp && (!end || endp < end)) end = endp;
+        if (end && end > start) {
+            size_t tail = strlen(end);
+            memcpy(start, "<TS>", 4);
+            memmove(start + 4, end, tail + 1);
+        }
+    }
+}
+
 static void emit_preflight(const char *case_name, const char *mode,
                            const char *dir, json_t *result, int extra_field)
 {
     printf("{\"family\":\"preflight\",\"case\":\"%s\",\"mode\":\"%s\",\"result\":",
            case_name, mode);
     char *s = result ? json_serialize(result) : NULL;
+    mask_volatile(s);
     fputs(s ? s : "null", stdout);
     free(s);
     printf(",\"path_set\":%d", result && json_obj_get(result, "path") &&
