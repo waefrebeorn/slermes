@@ -43,13 +43,13 @@ int main(void) {
     CHECK(eq(l3, "http://127.0.0.1:1234/v1"), "empty -> default /v1");
 
     /* token fingerprint */
-    char *f1 = auth_token_fingerprint("my-secret-token");
+    char *f1 = _token_fingerprint("my-secret-token");
     CHECK(f1 && strlen(f1)==12, "fingerprint is 12 hex chars");
-    char *f1b = auth_token_fingerprint("my-secret-token");
+    char *f1b = _token_fingerprint("my-secret-token");
     CHECK(f1 && f1b && strcmp(f1,f1b)==0, "fingerprint deterministic");
     free(f1); free(f1b);
-    CHECK(is_null(auth_token_fingerprint("")), "empty token -> null fingerprint");
-    CHECK(is_null(auth_token_fingerprint(NULL)), "null token -> null fingerprint");
+    CHECK(is_null(_token_fingerprint("")), "empty token -> null fingerprint");
+    CHECK(is_null(_token_fingerprint(NULL)), "null token -> null fingerprint");
 
     /* retry-after */
     CHECK(auth_parse_retry_after("120")==120, "retry-after 120");
@@ -68,9 +68,9 @@ int main(void) {
     CHECK(auth_parse_iso_timestamp(NULL) < 0, "null -> -1");
     /* expiring */
     char buf[64]; snprintf(buf,sizeof(buf),"%s", "2030-01-01T00:00:00Z");
-    CHECK(!auth_is_expiring(buf, 60), "far-future not expiring");
+    CHECK(!_is_expiring(buf, 60), "far-future not expiring");
     snprintf(buf,sizeof(buf),"%s","2000-01-01T00:00:00Z");
-    CHECK(auth_is_expiring(buf, 60), "past is expiring");
+    CHECK(_is_expiring(buf, 60), "past is expiring");
 
     /* ttl */
     CHECK(auth_coerce_ttl_seconds("3600")==3600, "ttl 3600");
@@ -78,10 +78,10 @@ int main(void) {
     CHECK(auth_coerce_ttl_seconds("garbage")==0, "garbage ttl -> 0");
 
     /* optional base url */
-    char *o1 = auth_optional_base_url("https://x.com/path/");
+    char *o1 = _optional_base_url("https://x.com/path/");
     CHECK(eq(o1, "https://x.com/path"), "trailing slash stripped");
-    CHECK(is_null(auth_optional_base_url("")), "empty -> null");
-    CHECK(is_null(auth_optional_base_url(NULL)), "null -> null");
+    CHECK(is_null(_optional_base_url("")), "empty -> null");
+    CHECK(is_null(_optional_base_url(NULL)), "null -> null");
 
     /* scope values */
     int ns; char **sc = auth_scope_values("a b,c  d", &ns);
