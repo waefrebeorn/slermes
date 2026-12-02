@@ -3,6 +3,11 @@
 """LIVE oracle for hermes_constants.py:get_hermes_home_override."""
 import ast
 import json
+import os as _os
+#  expansion is an environment fact, and the harness records a real home path: an MSYS shell
+# exports HOME=/c/msys64/home/<user> while USERPROFILE holds the Windows home the fixture was recorded
+# with, so pin HOME to USERPROFILE and the comparison is about expansion, not about the caller's shell.
+_os.environ["HOME"] = _os.environ.get("USERPROFILE") or _os.environ.get("HOME", "")
 import os
 import sys
 import types
