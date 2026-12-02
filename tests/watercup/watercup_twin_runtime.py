@@ -179,7 +179,17 @@ def _coerce_param(p, v):
         if isinstance(v, str) and v.strip().lower() in ("true", "false"):
             return v.strip().lower() == "true"
         return _strtol(v) != 0
-    if ("int" in al and "point" not in al and "print" not in al):
+    # Container annotations FIRST: "list[int]" contains "int", so the int branch
+    # below turned every list/dict/tuple parameter into _strtol(text) -- for a
+    # JSON fixture that is 0 (or the first number in it). _move_filtered_cursor
+    # received 0 instead of the list for every row and answered the same cup.
+    if any(k in al for k in ("dict", "list", "map", "seq", "tuple", "set", "json")):
+        try:
+            return json.loads(v)
+        except Exception:
+            return None
+    if ("int" in al and "point" not in al and "print" not in al
+            and not any(k in al for k in ("dict", "list", "tuple", "set"))):
         # strtol semantics, which is what the C harness does with the same text: "hello" is 0, not
         # None. Answering None made one side read "$0.00" and the other "".
         return _strtol(v)

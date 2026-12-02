@@ -9,6 +9,7 @@
  */
 
 #include <string.h>
+#include "libjson/json.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -311,20 +312,29 @@ int hermes_cli_curses_ui_u_draw_radio_item(const char *arg) {
 }
 
 /* PoP: hermes_cli_curses_ui_u_move_filtered_cursor @ hermes_cli/curses_ui.py:_move_filtered_cursor */
-int hermes_cli_curses_ui_u_move_filtered_cursor(const char *arg) {
-    /* Python: filtered[(cursor_pos + delta) % len(filtered)]; cursor if
-     * empty. Arg = "cursor_pos\tdelta\tsize". */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    long cursor = strtol(arg, NULL, 10);
-    const char *p = strchr(arg, '\t');
-    long delta = p ? strtol(p + 1, NULL, 10) : 0;
-    long size = 0;
-    if (p) { const char *p2 = strchr(p + 1, '\t'); if (p2) size = strtol(p2 + 1, NULL, 10); }
-    if (size <= 0) { printf("%ld\n", cursor); return 0; }
-    long idx = (cursor + delta) % size;
-    if (idx < 0) idx += size;
-    printf("%ld\n", idx);
-    return 0;
+char *hermes_cli_curses_ui_u_move_filtered_cursor(const char *filtered_json, long cursor,
+                                                 long cursor_pos, long delta) {
+    /* Python: filtered[(cursor_pos + delta) % len(filtered)] if filtered else
+     * cursor -- the VALUE from the list, not an index into it, and an empty
+     * list keeps the caller's cursor. The old body decoded a
+     * "cursor_pos\tdelta\tsize" string nobody calls and returned an index, so
+     * both the arguments and the answer were a different function. */
+    json_t *arr = filtered_json ? json_parse(filtered_json, NULL) : NULL;
+    long out = cursor;
+    if (arr && json_is_array(arr)) {
+        long n = (long)json_array_size(arr);
+        if (n > 0) {
+            long idx = (cursor_pos + delta) % n;
+            if (idx < 0) idx += n;
+            json_t *v = json_array_get(arr, (size_t)idx);
+            if (v && json_is_number(v)) out = (long)json_number_value(v);
+            else if (v && json_is_string(v)) { json_free(arr); return strdup(json_string_value(v)); }
+        }
+    }
+    json_free(arr);
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", out);
+    return strdup(buf);
 }
 
 /* PoP: hermes_cli_curses_ui_u_scroll_for_cursor @ hermes_cli/curses_ui.py:_scroll_for_cursor */
