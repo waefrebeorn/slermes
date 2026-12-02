@@ -356,6 +356,15 @@ class StubSelf:
         for m in REAL_METHODS:
             if m in NS:
                 object.__setattr__(self, m, types.MethodType(NS[m], self))
+    def _clear_fallback_latch_after_access_error(self):
+        """agent/context_compressor_summary.py:53 -- the body lives in the summary MIXIN, which this
+        oracle does not extract, so it is mirrored here verbatim: an auth/quota error on the pinned
+        main route drops the latch so the next attempt re-reads auxiliary.compression (#138469).
+        Missing, the real _on_summary_failure raised AttributeError at this call and the model never
+        reached the one-shot fallback gate -- which is why `on_summary_failure` case 91 read
+        summary_model="aux" instead of the fallback's ""."""
+        if getattr(self, "_summary_model_fallen_back", False):
+            self._summary_model_fallen_back = False
     def __getattr__(self, name):
         ctx = object.__getattribute__(self, "_ctx")
         if name in ctx.state:
