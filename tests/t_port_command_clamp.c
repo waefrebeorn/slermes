@@ -1,127 +1,147 @@
 /*
- * t_port_command_clamp.c — oracle harness for the PURE command-name clamp
- * helper commands_clamp_names in src/cli/gateway_command_sanitize.c (faithful
- * port of hermes_cli/commands.py:_clamp_command_names). Deterministic
- * length-clamp + collision avoidance over name/desc/key entries.
+ * t_port_command_clamp.c — Oracle harness for hermes_cli/commands_platforms.py:_clamp_command_names
+ * (ported as commands_clamp_names in src/cli/gateway_command_sanitize.c).
+ *
+ * One case per fixture line: {"entries": [[name, desc, key], ...], "reserved": [name, ...]}. The block format
+ * this harness used to read could not be discovered by the baker (it joins on *.jsonl), so no expectation could
+ * ever be recorded and the area sat in NOORACLE. Answers are named ({"i": n, "kept": [...]}) for the same
+ * reason. stdin or argv[1].
  */
-
-#include "gateway_command_sanitize.h"
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAXN 64
+#include "libjson/json.h"
+#include "gateway_command_sanitize.h"
 
-static void emit_json_string(const char *s) {
-    if (!s) { printf("null"); return; }
-    putchar('"');
-    for (const char *p = s; *p; p++) {
-        unsigned char c = (unsigned char)*p;
-        switch (c) {
-            case '"':  printf("\\\""); break;
-            case '\\': printf("\\\\"); break;
-            case '\n': printf("\\n"); break;
-            default:
-                if (c < 0x20) printf("\\u%04x", c);
-                else putchar((int)c);
+#define MAXN 128
+
+static char *read_all(FILE *f)
+{
+    size_t cap = 1 << 16, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    size_t n;
+    while ((n = fread(buf + len, 1, cap - len - 1, f)) > 0) {
+        len += n;
+        if (len + 1 >= cap) {
+            char *grow = realloc(buf, cap * 2);
+            if (!grow) { free(buf); return NULL; }
+            buf = grow;
+            cap *= 2;
         }
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+static void emit_json_string(const char *s)
+{
+    if (!s) { fputs("null", stdout); return; }
+    putchar('"');
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        if (*p == '"' || *p == '\\') printf("\\%c", *p);
+        else if (*p < 0x20) printf("\\u%04x", *p);
+        else putchar(*p);
     }
     putchar('"');
 }
 
-int main(void) {
-    /* Free-form: read a block of lines; entries are "name|desc|key".
-     * A line "RESERVED:" begins a reserved-name list. A blank line between
-     * blocks starts a new case. */
-    char line[2048];
-    cmd_entry_t *entries = malloc(sizeof(cmd_entry_t) * MAXN);
-    int n = 0;
-    char **reserved = malloc(sizeof(char *) * MAXN);
-    int nr = 0;
-    int case_no = 0;
+static void run_case(json_t *row, size_t idx)
+{
+    json_t *ej = json_obj_get(row, "entries");
+    json_t *rj = json_obj_get(row, "reserved");
+    size_t ne = (ej && ej->type == JSON_ARRAY) ? ej->c.count : 0;
+    size_t nr = (rj && rj->type == JSON_ARRAY) ? rj->c.count : 0;
+    if (ne > MAXN) ne = MAXN;
+    if (nr > MAXN) nr = MAXN;
 
-    /* flush a case */
-    char *block_entries[MAXN];
-    int block_n = 0;
+    cmd_entry_t *entries = calloc(ne ? ne : 1, sizeof(cmd_entry_t));
+    const char **reserved = calloc(nr ? nr : 1, sizeof(char *));
+    if (!entries || !reserved) { free(entries); free(reserved); return; }
 
-    /* We'll accumulate into a single case per blank-line-separated group. */
-    /* Simpler: each non-blank line is an entry; "reserved:" sets reserved.
-       Cases are separated by a line "===". */
-    while (fgets(line, sizeof(line), stdin)) {
-        size_t L = strlen(line);
-        while (L > 0 && (line[L-1] == '\n' || line[L-1] == '\r')) line[--L] = '\0';
-
-        if (strncmp(line, "===", 3) == 0) {
-            /* run the case */
-            cmd_entry_t *out = malloc(sizeof(cmd_entry_t) * (size_t)(block_n + nr + 1));
-            int dropped = 0;
-            int written = commands_clamp_names((const cmd_entry_t *)entries, block_n,
-                                               (const char *const *)reserved, nr,
-                                               out, block_n + nr + 1, &dropped);
-            printf("{\"case\":%d,\"dropped\":%d,\"kept\":[", case_no, dropped);
-            for (int i = 0; i < written; i++) {
-                if (i) printf(",");
-                printf("{");
-                printf("\"name\":"); emit_json_string(out[i].name);
-                printf(",\"desc\":"); emit_json_string(out[i].description);
-                printf(",\"key\":"); emit_json_string(out[i].key);
-                printf("}");
-                free(out[i].description); free(out[i].key);
-            }
-            printf("]}\n");
-            free(out);
-            /* reset */
-            for (int i = 0; i < block_n; i++) { free(entries[i].description); free(entries[i].key); }
-            block_n = 0; nr = 0; case_no++;
-            continue;
+    for (size_t i = 0; i < ne; i++) {
+        json_t *t = json_get(ej, i);
+        const char *name = "";
+        const char *desc = NULL;
+        const char *key = NULL;
+        if (t && t->type == JSON_ARRAY) {
+            json_t *v;
+            if ((v = json_get(t, 0)) && v->type == JSON_STRING && v->str_val) name = v->str_val;
+            if ((v = json_get(t, 1)) && v->type == JSON_STRING && v->str_val) desc = v->str_val;
+            if ((v = json_get(t, 2)) && v->type == JSON_STRING && v->str_val) key = v->str_val;
+        } else if (t && t->type == JSON_STRING && t->str_val) {
+            name = t->str_val;
         }
-        if (!*line) continue;
-
-        if (strncmp(line, "reserved:", 9) == 0) {
-            char *r = line + 9;
-            while (*r == ' ') r++;
-            reserved[nr++] = strdup(r);
-            continue;
-        }
-        /* entry: name|desc|key (desc/key optional) */
-        char *name = line;
-        char *bar = strchr(line, '|');
-        char *desc = "", *key = "";
-        if (bar) {
-            *bar = '\0';
-            char *rest = bar + 1;
-            char *bar2 = strchr(rest, '|');
-            if (bar2) { *bar2 = '\0'; desc = rest; key = bar2 + 1; }
-            else desc = rest;
-        }
-        entries[block_n].name[0] = '\0';
-        strncpy(entries[block_n].name, name, CMD_NAME_LIMIT);
-        entries[block_n].name[CMD_NAME_LIMIT] = '\0';
-        entries[block_n].description = *desc ? strdup(desc) : NULL;
-        entries[block_n].key = *key ? strdup(key) : NULL;
-        block_n++;
+        snprintf(entries[i].name, CMD_NAME_RAW_LIMIT, "%s", name);
+        entries[i].description = desc ? strdup(desc) : NULL;
+        entries[i].key = key ? strdup(key) : NULL;
     }
-    /* flush trailing case if any */
-    if (block_n > 0 || nr > 0) {
-        cmd_entry_t *out = malloc(sizeof(cmd_entry_t) * (size_t)(block_n + nr + 1));
-        int dropped = 0;
-        int written = commands_clamp_names((const cmd_entry_t *)entries, block_n,
-                                           (const char *const *)reserved, nr,
-                                           out, block_n + nr + 1, &dropped);
-        printf("{\"case\":%d,\"dropped\":%d,\"kept\":[", case_no, dropped);
+    for (size_t i = 0; i < nr; i++) {
+        json_t *v = json_get(rj, i);
+        reserved[i] = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    }
+
+    cmd_entry_t *out = calloc(ne + nr + 2, sizeof(cmd_entry_t));
+    int dropped = 0;
+    int written = 0;
+    if (out) {
+        written = commands_clamp_names(entries, (int)ne, reserved, (int)nr, out, (int)(ne + nr + 2), &dropped);
+        printf("{\"i\":%zu,\"dropped\":%d,\"kept\":[", idx, dropped);
         for (int i = 0; i < written; i++) {
-            if (i) printf(",");
-            printf("{");
-            printf("\"name\":"); emit_json_string(out[i].name);
-            printf(",\"desc\":"); emit_json_string(out[i].description);
-            printf(",\"key\":"); emit_json_string(out[i].key);
-            printf("}");
-            free(out[i].description); free(out[i].key);
+            if (i) putchar(',');
+            fputs("{\"name\":", stdout);
+            emit_json_string(out[i].name);
+            fputs(",\"desc\":", stdout);
+            emit_json_string(out[i].description);
+            fputs(",\"key\":", stdout);
+            emit_json_string(out[i].key);
+            putchar('}');
+            free(out[i].description);
+            free(out[i].key);
         }
-        printf("]}\n");
+        puts("]}");
         free(out);
-        for (int i = 0; i < block_n; i++) { free(entries[i].description); free(entries[i].key); }
     }
-    free(entries); free(reserved);
+    for (size_t i = 0; i < ne; i++) {
+        free(entries[i].description);
+        free(entries[i].key);
+    }
+    free(entries);
+    free(reserved);
+}
+
+int main(int argc, char **argv)
+{
+    setvbuf(stdout, NULL, _IOFBF, 1u << 20);
+    char *src = NULL;
+    if (argc >= 2) {
+        FILE *f = fopen(argv[1], "rb");
+        if (!f) { fprintf(stderr, "cannot read %s\n", argv[1]); return 1; }
+        src = read_all(f);
+        fclose(f);
+    } else {
+        src = read_all(stdin);
+    }
+    if (!src) return 1;
+
+    size_t idx = 0;
+    char *line = src;
+    while (line && *line) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = '\0';
+        size_t l = strlen(line);
+        if (l && line[l - 1] == '\r') line[l - 1] = '\0';
+        if (*line) {
+            json_t *row = json_parse(line, NULL);
+            if (row && row->type == JSON_OBJECT) {
+                run_case(row, idx++);
+                json_free(row);
+            }
+        }
+        line = nl ? nl + 1 : NULL;
+    }
+    free(src);
     return 0;
 }

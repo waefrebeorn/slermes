@@ -38,7 +38,9 @@ cmd_entry_t *cmd_entry_make(const char *name, const char *desc, const char *key)
     cmd_entry_t *e = calloc(1, sizeof(*e));
     if (!e) return NULL;
     size_t nlen = name ? strlen(name) : 0;
-    if (nlen > CMD_NAME_LIMIT) nlen = CMD_NAME_LIMIT;
+    /* Bound by the INPUT capacity, not the output clamp: truncating here would hide the
+     * truncate-and-rename path from commands_clamp_names. */
+    if (nlen > CMD_NAME_RAW_LIMIT - 1) nlen = CMD_NAME_RAW_LIMIT - 1;
     if (nlen) memcpy(e->name, name, nlen);
     e->name[nlen] = '\0';
     if (desc) e->description = strdup(desc);

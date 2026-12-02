@@ -43,8 +43,17 @@ def resolve(module: str, c_file: Path) -> Path | None:
     if "/" in module:
         return None
     if not _INDEX:
-        for py in REF.rglob("*.py"):
-            _INDEX.setdefault(py.name, []).append(py)
+        # os.walk with pruning, not rglob: the reference carries a .venv and node_modules, and an unpruned
+        # rglob over them takes over ten minutes and finds nothing but third-party modules.
+        import os
+
+        skip = {".git", ".venv", "venv", "node_modules", "__pycache__", "site-packages", ".tox", "dist", "build"}
+        for root, dirs, files in os.walk(REF):
+            dirs[:] = [d for d in dirs if d not in skip]
+            for f in files:
+                if f.endswith(".py"):
+                    full = Path(root) / f
+                    _INDEX.setdefault(f, []).append(full)
     cands = _INDEX.get(module, [])
     if not cands:
         return None

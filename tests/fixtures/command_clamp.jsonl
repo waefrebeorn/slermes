@@ -1,0 +1,11 @@
+{"entries": [["alpha", "first command", "a"], ["beta", "second command", "b"]], "reserved": []}
+{"entries": [["alpha", "first command", "a"], ["alpha", "duplicate", "a2"], ["beta", "second command", "b"]], "reserved": []}
+{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": []}
+{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": ["a_very_long_command_name_that_ex"]}
+{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"], ["a_very_long_command_name_that_exceeds_here_too", "desc two", "k2"]], "reserved": []}
+{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": ["a_very_long_command_name_that_ex", "a_very_long_command_name_that_e0", "a_very_long_command_name_that_e1", "a_very_long_command_name_that_e2", "a_very_long_command_name_that_e3", "a_very_long_command_name_that_e4", "a_very_long_command_name_that_e5", "a_very_long_command_name_that_e6", "a_very_long_command_name_that_e7", "a_very_long_command_name_that_e8", "a_very_long_command_name_that_e9"]}
+{"entries": [["help", "show help", "h"], ["status", "show status", "s"]], "reserved": ["help"]}
+{"entries": [["", "empty name", "k"], ["x", "desc", "x"]], "reserved": []}
+{"entries": [["a", "d1", "k1"], ["b", "d2", "k2"], ["c", "d3", "k3"]], "reserved": ["b"]}
+{"entries": "not-a-list", "reserved": []}
+{"entries": [], "reserved": []}

@@ -28,19 +28,24 @@
 extern "C" {
 #endif
 
-/* Max command name length shared by Telegram and Discord (Slack too). */
+/* Max command name length shared by Telegram and Discord (Slack too). This is the OUTPUT clamp. */
 #define CMD_NAME_LIMIT 32
 
-/* A single gateway command entry: a clamped name plus optional description
- * and an opaque key (e.g. the original /skill-name used by the dispatcher).
- * name is always NUL-terminated and at most CMD_NAME_LIMIT bytes. */
+/* Input capacity for a name. The reference reads arbitrary-length names out of plugin metadata and then
+ * truncates + renames them on collision, so a struct that can only hold the clamped 32 bytes makes the whole
+ * rename path unreachable: every over-long name arrives pre-truncated, collides, and is dropped. */
+#define CMD_NAME_RAW_LIMIT 96
+
+/* A single gateway command entry: a name plus optional description and an opaque key (e.g. the original
+ * /skill-name used by the dispatcher). `name` may hold the raw name on input; anything this module returns is
+ * clamped to CMD_NAME_LIMIT bytes and NUL-terminated. */
 typedef struct cmd_entry {
-    char name[CMD_NAME_LIMIT + 1];
+    char name[CMD_NAME_RAW_LIMIT];
     char *description; /* malloc'd, may be NULL */
     char *key;         /* malloc'd metadata (cmd_key), may be NULL */
 } cmd_entry_t;
 
-/* Construct an entry (copies name/desc/key; name is clamped to CMD_NAME_LIMIT).
+/* Construct an entry (copies name/desc/key; name is bounded by CMD_NAME_RAW_LIMIT, not by the output clamp).
  * Returns a heap entry the caller must free with cmd_entry_free(). */
 cmd_entry_t *cmd_entry_make(const char *name, const char *desc, const char *key);
 
