@@ -9,240 +9,414 @@ gate says MATCH.
 
 | status | modules | meaning |
 |---|---|---|
-| MIRRORED | 2280 | PoP home == `src/<same path>.c` |
-| MISFILED | 227 | ported, but not under the mirrored path |
+| MIRRORED | 1392 | PoP home == `src/<same path>.c` |
+| HOMELESS | 71 | ported elsewhere, no file at the mirrored path (rename) |
+| SPLIT | 1044 | ported in 2+ files (move code, not a rename) |
 | EMPTY_MIRROR | 467 | a C file exists at the mirrored path and claims nothing |
 | NO_POP | 13 | no PoP claim anywhere in src/ |
 
-## Misfiled (the organizing work)
+## Not at their mirrored path
 
 - `agent/account_usage_nous.py` -> expected `src/agent/account_usage_nous.c`, annotated in `src/agent/account_usage_flow2.c, src/agent/account_usage_nous_flow2.c, src/agent/usage_tracking_flow.c`
 - `agent/anthropic_credentials.py` -> expected `src/agent/anthropic_credentials.c`, annotated in `src/agent/anthropic_adapter.c, src/agent/anthropic_adapter_ports.c, src/agent/anthropic_credentials_gaps.c, src/agent/provider_anthropic.c, src/cli/port_anthropic_credentials.c, src/hermes_cli/anthropic_adapter.c`
-- `agent/chat_completion_helpers_tool_calls.py` -> expected `src/agent/chat_completion_helpers_tool_calls.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_relay.c`
-- `agent/chat_completion_stream_monitor.py` -> expected `src/agent/chat_completion_stream_monitor.c`, annotated in `src/tools/flux3_video_tool.c`
-- `agent/checkpoints/maintenance.py` -> expected `src/agent/checkpoints/maintenance.c`, annotated in `src/agent/checkpoints/checkpoint_manager_ports.c`
 - `agent/context_compressor_tail.py` -> expected `src/agent/context_compressor_tail.c`, annotated in `src/agent/context_budget_flow.c, src/agent/context_compressor_pure.c, src/agent/context_compressor_tail_flow2.c`
-- `agent/conversation_compression.py` -> expected `src/agent/conversation_compression.c`, annotated in `src/agent/conversation_compression_flow2.c, src/agent/conversation_compression_gaps.c, src/agent/conversation_compression_gaps2.c, src/agent/conversation_compression_helpers.c, src/agent/conversation_compression_ports.c, src/agent/llm_client.c, src/agent/port_conversation_compression.c, src/agent/port_conversation_compression_flow.c`
-- `agent/conversation_compression_checkpoint.py` -> expected `src/agent/conversation_compression_checkpoint.c`, annotated in `src/agent/conversation_compression_gaps2.c`
-- `agent/conversation_compression_telemetry.py` -> expected `src/agent/conversation_compression_telemetry.c`, annotated in `src/agent/conversation_compression_helpers.c`
-- `agent/delegation_provider.py` -> expected `src/agent/delegation_provider.c`, annotated in `src/agent/agent_gaps.c`
 - `agent/fallback_cooldown.py` -> expected `src/agent/fallback_cooldown.c`, annotated in `src/agent/fallback_cooldown_flow.c`
 - `agent/fast_mode.py` -> expected `src/agent/fast_mode.c`, annotated in `src/tui_gateway/methods_config_set.c, src/tui_gateway/methods_session_model_guard.c`
-- `agent/gemini_native_adapter.py` -> expected `src/agent/gemini_native_adapter.c`, annotated in `src/agent/chat_completions_ports.c, src/agent/gemini_cloudcode_adapter_methods.c, src/agent/gemini_native_adapter_gaps.c, src/agent/gemini_native_adapter_ports.c, src/agent/gemini_native_helpers2.c, src/agent/port_gemini_native_adapter.c, src/agent/provider_google.c, src/agent/transports/gemini_transport_flow.c, src/plugins/model-providers/gemini/client.c, src/plugins/model-providers/gemini/interactions.c`
-- `agent/i18n.py` -> expected `src/agent/i18n.c`, annotated in `src/agent/i18n_flow2.c, src/agent/i18n_ports.c, src/cli/cli_output_flow.c`
 - `agent/kanban_turn_recovery.py` -> expected `src/agent/kanban_turn_recovery.c`, annotated in `src/gateway/session_kanban_flow2.c`
-- `agent/learn_prompt.py` -> expected `src/agent/learn_prompt.c`, annotated in `src/agent/core_helpers.c`
-- `agent/lmstudio_reasoning.py` -> expected `src/agent/lmstudio_reasoning.c`, annotated in `src/agent/core_helpers.c`
-- `agent/lsp/__init__.py` -> expected `src/agent/lsp/__init__.c`, annotated in `src/agent/lsp/lsp_init_ports.c`
-- `agent/lsp/cli.py` -> expected `src/agent/lsp/cli.c`, annotated in `src/agent/lsp/lsp_cli_ports.c`
-- `agent/lsp/deferred.py` -> expected `src/agent/lsp/deferred.c`, annotated in `src/tools/lsp_tools_flow.c`
-- `agent/lsp/eventlog.py` -> expected `src/agent/lsp/eventlog.c`, annotated in `src/agent/lsp/lsp_eventlog.c, src/agent/lsp/lsp_eventlog_ports.c`
-- `agent/lsp/install.py` -> expected `src/agent/lsp/install.c`, annotated in `src/agent/lsp/lsp_install_ports.c`
-- `agent/lsp/workspace.py` -> expected `src/agent/lsp/workspace.c`, annotated in `src/agent/lsp/lsp_workspace_ports.c`
-- `agent/manual_compression_feedback.py` -> expected `src/agent/manual_compression_feedback.c`, annotated in `src/agent/core_helpers.c`
-- `agent/markdown_tables.py` -> expected `src/agent/markdown_tables.c`, annotated in `src/agent/markdown_tables_ports.c, src/agent/port_markdown_tables.c, src/hermes_cli/helpers2.c`
-- `agent/memory_manager.py` -> expected `src/agent/memory_manager.c`, annotated in `src/agent/gw_dispatch.c, src/agent/memory_manager_flow2.c, src/agent/memory_manager_flow3.c, src/agent/memory_manager_gaps.c, src/agent/memory_manager_ports.c, src/agent/memory_manager_wrappers.c, src/cli/cli_cmd_config.c`
 - `agent/moa_loop.py` -> expected `src/agent/moa_loop.c`, annotated in `src/agent/gw_dispatch.c, src/agent/moa_loop_flow.c, src/agent/moa_loop_flow2.c, src/agent/moa_loop_gaps3.c, src/agent/moa_loop_ports.c, src/agent/moa_loop_wrappers.c, src/hermes_cli/session_export_md_wrappers.c`
-- `agent/monitoring/events.py` -> expected `src/agent/monitoring/events.c`, annotated in `src/agent/monitoring/monitoring_events.c, src/agent/monitoring/monitoring_events_flow3.c`
 - `agent/pet/render.py` -> expected `src/agent/pet/render.c`, annotated in `src/agent/core_helpers.c, src/agent/pet/pet_render.c, src/agent/pet/render_gaps3.c, src/hermes_cli/tui_json_rpc.c, src/pet/pet_render.c`
-- `agent/pet/store.py` -> expected `src/agent/pet/store.c`, annotated in `src/agent/coding_context.c, src/agent/pet/pet_store.c, src/hermes_cli/tui_json_rpc.c, src/pet/pet_commands.c, src/pet/pet_render.c`
-- `agent/reasoning_summaries.py` -> expected `src/agent/reasoning_summaries.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_relay.c`
-- `agent/secret_sources/base.py` -> expected `src/agent/secret_sources/base.c`, annotated in `src/agent/secret_sources/bitwarden_ports.c, src/agent/secret_sources/onepassword_ports.c, src/agent/secret_sources/secret_common.c, src/agent/secret_sources/secret_sources_base_ports.c, src/agent/secret_sources/secret_sources_command_ports.c, src/agent/secret_sources_helpers.c`
 - `agent/secret_sources/registry.py` -> expected `src/agent/secret_sources/registry.c`, annotated in `src/agent/file_safety.c, src/agent/secret_sources/secret_common.c, src/agent/secret_sources/secret_sources_registry_ports.c`
-- `agent/skill_preprocessing.py` -> expected `src/agent/skill_preprocessing.c`, annotated in `src/agent/skill_preprocessing_ports.c`
-- `agent/subdirectory_hints.py` -> expected `src/agent/subdirectory_hints.c`, annotated in `src/agent/subdir_hints.c, src/agent/subdirectory_hints_ports.c`
-- `agent/trajectory.py` -> expected `src/agent/trajectory.c`, annotated in `src/agent/trajectory_ports.c`
-- `agent/transports/__init__.py` -> expected `src/agent/transports/__init__.c`, annotated in `src/agent/transports/transports_init_ports.c`
 - `agent/transports/anthropic.py` -> expected `src/agent/transports/anthropic.c`, annotated in `src/agent/provider_anthropic.c, src/agent/transports/anthropic_transport_flow.c, src/agent/transports/anthropic_transport_flow2.c, src/agent/transports/transports_anthropic_ports.c`
-- `agent/transports/base.py` -> expected `src/agent/transports/base.c`, annotated in `src/agent/transports/transport_common.c, src/agent/transports/transports_base_ports.c`
 - `agent/transports/chat_completions.py` -> expected `src/agent/transports/chat_completions.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completions_ports.c, src/agent/provider_profile.c, src/agent/transports/openai_transport_flow.c`
 - `agent/transports/codex_app_server.py` -> expected `src/agent/transports/codex_app_server.c`, annotated in `src/agent/core_helpers.c, src/agent/transports/codex_app_server_ports.c`
 - `agent/transports/types.py` -> expected `src/agent/transports/types.c`, annotated in `src/agent/transports/openai_transport_flow.c, src/agent/transports/transport_common.c, src/agent/transports/transport_types_flow2.c, src/agent/transports/transports_types_ports.c, src/agent/transports/types_gaps3.c`
-- `agent/vault_backends/unlock.py` -> expected `src/agent/vault_backends/unlock.c`, annotated in `src/agent/web_deps.c`
 - `apps/desktop/electron/native/hud-modifier-x11.test.py` -> expected `src/apps/desktop/electron/native/hud-modifier-x11.test.c`, annotated in `src/tools/browser.c`
 - `cron/suggestions.py` -> expected `src/cron/suggestions.c`, annotated in `src/cron/cron_suggestions.c`
-- `gateway/code_skew.py` -> expected `src/gateway/code_skew.c`, annotated in `src/gateway/code_skew_ports.c`
 - `gateway/hosted_room_driver.py` -> expected `src/gateway/hosted_room_driver.c`, annotated in `src/cli/port_hosted_room_driver.c, src/gateway/hosted_room_driver_gaps.c, src/hermes_cli/stderr_timestamp_pure.c`
 - `gateway/hosted_rooms.py` -> expected `src/gateway/hosted_rooms.c`, annotated in `src/cli/port_hosted_rooms.c, src/gateway/hosted_rooms_flow.c, src/gateway/hosted_rooms_gaps2.c, src/gateway/hosted_rooms_gaps3.c, src/hermes_cli/kanban_tasks.c`
-- `gateway/message_timestamps.py` -> expected `src/gateway/message_timestamps.c`, annotated in `src/gateway/message_timestamps_ports.c`
-- `gateway/outbound/senders.py` -> expected `src/gateway/outbound/senders.c`, annotated in `src/tools/send_message_tool.c, src/tools/util_helpers.c`
-- `gateway/platforms/access_policy_mixin.py` -> expected `src/gateway/platforms/access_policy_mixin.c`, annotated in `src/cli/cli_gaps.c, src/cli/port_micro_env.c, src/gateway/authz_mixin.c`
 - `gateway/platforms/api_server.py` -> expected `src/gateway/platforms/api_server.c`, annotated in `src/agent/portal_tags_ports.c, src/gateway/platforms/api_server_adapter_chat.c, src/gateway/platforms/api_server_adapter_cron.c, src/gateway/platforms/api_server_adapter_gaps.c, src/gateway/platforms/api_server_adapter_runs.c, src/gateway/platforms/api_server_adapter_sessions.c, src/gateway/platforms/api_server_flow.c, src/gateway/platforms/api_server_flow2.c, src/gateway/platforms/api_server_gaps.c, src/gateway/platforms/api_server_ports.c, src/gateway/platforms/api_server_request_options.c, src/gateway/platforms/api_server_runs_flow2.c, src/hermes_cli/web_server.c, src/web_dashboard.c`
-- `gateway/platforms/api_server_memory_sessions.py` -> expected `src/gateway/platforms/api_server_memory_sessions.c`, annotated in `src/cli/cli_gaps.c`
-- `gateway/platforms/api_server_openai_routes.py` -> expected `src/gateway/platforms/api_server_openai_routes.c`, annotated in `src/gateway/platforms/api_server_adapter_chat.c, src/gateway/platforms/api_server_adapter_responses.c, src/gateway/platforms/openai_routes_flow.c, src/gateway/platforms/openai_routes_flow2.c`
 - `gateway/platforms/api_server_room_grants.py` -> expected `src/gateway/platforms/api_server_room_grants.c`, annotated in `src/gateway/platforms/api_server_gaps.c`
 - `gateway/platforms/api_server_runs.py` -> expected `src/gateway/platforms/api_server_runs.c`, annotated in `src/gateway/platforms/api_server_adapter_runs.c, src/gateway/platforms/api_server_runs_flow.c, src/gateway/platforms/api_server_runs_gaps.c`
 - `gateway/platforms/base.py` -> expected `src/gateway/platforms/base.c`, annotated in `src/agent/display_helpers.c, src/gateway/gateway_escape.c, src/gateway/platforms/base_flow.c, src/gateway/platforms/base_gaps.c, src/gateway/platforms/platforms_base_flow2.c, src/gateway/platforms/platforms_base_flow3.c, src/gateway/platforms/platforms_base_helpers.c, src/gateway/platforms/platforms_base_helpers2.c, src/gateway/platforms/platforms_base_helpers3.c, src/gateway/platforms/platforms_base_media.c, src/gateway/run_ports.c, src/gateway/streaming_tts_consumer.c, src/hermes_cli/display_tool_preview.c, src/plugins/platforms/discord/adapter_vault_code.c`
-- `gateway/platforms/base_exec_approval.py` -> expected `src/gateway/platforms/base_exec_approval.c`, annotated in `src/gateway/run_turn_runner_approval_settle.c, src/gateway/run_turn_runner_approval_text.c`
-- `gateway/platforms/docker_media_paths.py` -> expected `src/gateway/platforms/docker_media_paths.c`, annotated in `src/gateway/platforms/base_gaps.c`
-- `gateway/platforms/msgraph_webhook.py` -> expected `src/gateway/platforms/msgraph_webhook.c`, annotated in `src/gateway/platforms/msgraph_webhook_helpers.c, src/gateway/platforms/msgraph_webhook_ports.c, src/gateway/platforms/msgraph_webhook_security.c`
-- `gateway/platforms/shared_ingress.py` -> expected `src/gateway/platforms/shared_ingress.c`, annotated in `src/gateway/platforms/tcp_site.c`
-- `gateway/relay/__init__.py` -> expected `src/gateway/relay/__init__.c`, annotated in `src/gateway/relay/relay_init_ports.c`
-- `gateway/relay/adapter_discord_interaction.py` -> expected `src/gateway/relay/adapter_discord_interaction.c`, annotated in `src/gateway/relay/adapter.c, src/gateway/relay/relay_adapter_helpers.c`
-- `gateway/relay/descriptor.py` -> expected `src/gateway/relay/descriptor.c`, annotated in `src/gateway/relay/relay_descriptor.c, src/gateway/relay/relay_descriptor_flow3.c, src/gateway/relay/relay_descriptor_flow4.c`
-- `gateway/relay/transport.py` -> expected `src/gateway/relay/transport.c`, annotated in `src/gateway/relay/relay_transport.c, src/gateway/relay/relay_transport_ports.c, src/gateway/relay/relay_ws_transport.c`
 - `gateway/run_adapters.py` -> expected `src/gateway/run_adapters.c`, annotated in `src/gateway/run.c, src/gateway/run_adapters_flow.c, src/gateway/run_gaps.c, src/gateway/run_pure2.c, src/gateway/run_wrappers.c`
 - `gateway/run_busy.py` -> expected `src/gateway/run_busy.c`, annotated in `src/gateway/run.c, src/gateway/run_busy_flow.c, src/gateway/run_busy_flow2.c, src/gateway/run_deps.c, src/gateway/run_gaps.c, src/gateway/run_wrappers.c, src/hermes_cli/cli_cmd_parity.c`
-- `gateway/run_inbound_transcription.py` -> expected `src/gateway/run_inbound_transcription.c`, annotated in `src/gateway/run_wrappers.c`
 - `gateway/run_notifications.py` -> expected `src/gateway/run_notifications.c`, annotated in `src/gateway/run.c, src/gateway/run_notifications_flow.c, src/gateway/run_notifications_flow2.c, src/gateway/run_notifications_flow3.c, src/gateway/run_wrappers.c`
 - `gateway/run_shutdown.py` -> expected `src/gateway/run_shutdown.c`, annotated in `src/gateway/gateway_runtime.c, src/gateway/run.c, src/gateway/run_deps.c, src/gateway/run_gaps.c, src/gateway/run_shutdown_flow2.c, src/gateway/run_wrappers.c, src/gateway/scale_to_zero_helpers.c`
 - `gateway/run_startup.py` -> expected `src/gateway/run_startup.c`, annotated in `src/gateway/run.c, src/gateway/run_gaps.c, src/gateway/run_startup_flow2.c, src/gateway/run_wrappers.c`
-- `gateway/run_turn_runner_clarify_delivery.py` -> expected `src/gateway/run_turn_runner_clarify_delivery.c`, annotated in `src/gateway/run_wrappers.c`
 - `gateway/session_authority.py` -> expected `src/gateway/session_authority.c`, annotated in `src/gateway/gateway_inbound_flow.c, src/gateway/session_authority_flow.c, src/gateway/session_authority_flow2.c`
 - `gateway/session_db_recovery.py` -> expected `src/gateway/session_db_recovery.c`, annotated in `src/cli/cli_gaps.c, src/gateway/session_db_recovery_gaps3.c`
 - `gateway/session_finite.py` -> expected `src/gateway/session_finite.c`, annotated in `src/agent/tool_dispatch_flow2.c, src/gateway/session_finite_flow2.c`
 - `gateway/session_kanban.py` -> expected `src/gateway/session_kanban.c`, annotated in `src/gateway/tui_methods_kanban_flow.c`
-- `gateway/session_producer_lifecycle.py` -> expected `src/gateway/session_producer_lifecycle.c`, annotated in `src/cli/cli_gaps.c`
-- `gateway/session_server_requests.py` -> expected `src/gateway/session_server_requests.c`, annotated in `src/cli/port_session_server_requests.c`
 - `gateway/session_transcript.py` -> expected `src/gateway/session_transcript.c`, annotated in `src/gateway/gw_session.c, src/gateway/session.c, src/gateway/session_gaps.c, src/gateway/session_transcript_flow.c`
-- `gateway/whatsapp_identity.py` -> expected `src/gateway/whatsapp_identity.c`, annotated in `src/gateway/whatsapp_identity_ports.c, src/hermes_cli/whatsapp_identity.c`
 - `hermes_cli/_install_repair.py` -> expected `src/hermes_cli/_install_repair.c`, annotated in `src/agent/lsp/lsp_install_ports.c, src/hermes_cli/_install_repair_gaps.c, src/hermes_cli/install_repair.c`
 - `hermes_cli/_scan_venv_blockers.py` -> expected `src/hermes_cli/_scan_venv_blockers.c`, annotated in `src/cli/cli_gaps.c, src/cli/port_update_windows.c, src/hermes_cli/_scan_venv_blockers_gaps.c, src/hermes_cli/scan_venv_blockers.c`
 - `hermes_cli/approvals_test.py` -> expected `src/hermes_cli/approvals_test.c`, annotated in `src/hermes_cli/approvals_suggest.c, src/hermes_cli/approvals_test_gaps3.c`
 - `hermes_cli/build_info.py` -> expected `src/hermes_cli/build_info.c`, annotated in `src/hermes_cli/banner_pure.c, src/hermes_cli/commands.c`
 - `hermes_cli/cli_commands_mixin.py` -> expected `src/hermes_cli/cli_commands_mixin.c`, annotated in `src/hermes_cli/cli_cmd_parity.c, src/hermes_cli/cli_commands_mixin_gaps.c, src/hermes_cli/commands_mixin_wrappers.c`
-- `hermes_cli/cli_commands_session_tools.py` -> expected `src/hermes_cli/cli_commands_session_tools.c`, annotated in `src/hermes_cli/cli_cmd_parity.c, src/hermes_cli/commands_mixin_wrappers.c`
-- `hermes_cli/cli_process_notifications.py` -> expected `src/hermes_cli/cli_process_notifications.c`, annotated in `src/cli/cli_hermes_cli_methods.c`
-- `hermes_cli/clipboard.py` -> expected `src/hermes_cli/clipboard.c`, annotated in `src/hermes_cli/clipboard_gaps3.c, src/hermes_cli/clipboard_helpers.c, src/hermes_cli/commands.c, src/hermes_cli/partial_compress.c, src/hermes_cli/port_clipboard.c`
-- `hermes_cli/config_migrations_browser.py` -> expected `src/hermes_cli/config_migrations_browser.c`, annotated in `src/cli/config_migration_flow2.c`
-- `hermes_cli/dashboard_auth/native_flow.py` -> expected `src/hermes_cli/dashboard_auth/native_flow.c`, annotated in `src/hermes_cli/util_helpers.c`
-- `hermes_cli/dashboard_auth/public_paths.py` -> expected `src/hermes_cli/dashboard_auth/public_paths.c`, annotated in `src/hermes_cli/dashboard_auth/dashboard_auth_public_paths.c`
-- `hermes_cli/dashboard_auth/registry.py` -> expected `src/hermes_cli/dashboard_auth/registry.c`, annotated in `src/hermes_cli/dashboard_auth/dashboard_auth_registry.c`
-- `hermes_cli/gateway_connections_normalize.py` -> expected `src/hermes_cli/gateway_connections_normalize.c`, annotated in `src/cli/gw_conn_normalize_flow2.c, src/hermes_cli/web_host_terminal_ssh.c`
-- `hermes_cli/gateway_connections_ssh.py` -> expected `src/hermes_cli/gateway_connections_ssh.c`, annotated in `src/cli/gw_conn_ssh_local_flow2.c`
-- `hermes_cli/gateway_connections_ssh_remote.py` -> expected `src/hermes_cli/gateway_connections_ssh_remote.c`, annotated in `src/cli/gw_conn_ssh_flow2.c`
-- `hermes_cli/gateway_multiplex_mode.py` -> expected `src/hermes_cli/gateway_multiplex_mode.c`, annotated in `src/cli/gateway_enroll_flow.c, src/hermes_cli/gateway_runtime_multiplex.c`
-- `hermes_cli/gateway_runtime_discovery.py` -> expected `src/hermes_cli/gateway_runtime_discovery.c`, annotated in `src/hermes_cli/gateway_runtime_attach.c`
-- `hermes_cli/gateway_setup_wizard.py` -> expected `src/hermes_cli/gateway_setup_wizard.c`, annotated in `src/hermes_cli/gateway_wrappers.c`
 - `hermes_cli/kanban.py` -> expected `src/hermes_cli/kanban.c`, annotated in `src/cli/cli_cmd_session.c, src/cli/kanban_cli_flow.c, src/hermes_cli/commands.c, src/hermes_cli/kanban_cmd_gaps.c, src/hermes_cli/kanban_format.c, src/hermes_cli/util_helpers.c`
-- `hermes_cli/kanban_boards.py` -> expected `src/hermes_cli/kanban_boards.c`, annotated in `src/hermes_cli/kanban_cmd_gaps.c, src/hermes_cli/kanban_format.c`
 - `hermes_cli/local_runtime/detect.py` -> expected `src/hermes_cli/local_runtime/detect.c`, annotated in `src/cli/cli_gaps.c, src/hermes_cli/local_runtime/detect_gaps3.c`
 - `hermes_cli/main.py` -> expected `src/hermes_cli/main.c`, annotated in `src/agent/backend_identity.c, src/cli/cli_cmd_security.c, src/cli/cli_cmd_session.c, src/cli/main_cli_flow2.c, src/cli/main_cli_flow3.c, src/cli/port_main_cli_flow.c, src/hermes_cli/cli_cmd_kanban.c, src/hermes_cli/cli_cmd_mcp.c, src/hermes_cli/gateway_platform.c, src/hermes_cli/main_cmds.c, src/hermes_cli/main_gaps.c, src/hermes_cli/main_helpers.c, src/hermes_cli/main_ports.c, src/hermes_cli/main_wrappers.c, src/hermes_cli/write_approval_commands.c, src/tools/file.c, src/tools/file_tools.c`
 - `hermes_cli/managed_uv.py` -> expected `src/hermes_cli/managed_uv.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/managed_uv_gaps3.c, src/hermes_cli/managed_uv_wrappers.c`
-- `hermes_cli/model_setup_flows_common.py` -> expected `src/hermes_cli/model_setup_flows_common.c`, annotated in `src/hermes_cli/model_setup_wrappers.c`
-- `hermes_cli/model_setup_flows_custom.py` -> expected `src/hermes_cli/model_setup_flows_custom.c`, annotated in `src/hermes_cli/model_setup_wrappers.c`
-- `hermes_cli/model_switch.py` -> expected `src/hermes_cli/model_switch.c`, annotated in `src/cli/port_model_switch_flow.c, src/hermes_cli/commands.c, src/hermes_cli/model_switch_gaps.c, src/hermes_cli/model_switch_helpers.c, src/hermes_cli/model_switch_wrappers.c, src/hermes_cli/port_model_switch.c, src/hermes_cli/util_helpers.c`
-- `hermes_cli/models_reasoning_caps.py` -> expected `src/hermes_cli/models_reasoning_caps.c`, annotated in `src/hermes_cli/models_gaps.c, src/hermes_cli/models_net.c`
 - `hermes_cli/nous_account.py` -> expected `src/hermes_cli/nous_account.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/nous_account_gaps3.c, src/hermes_cli/nous_account_ports.c, src/hermes_cli/nous_account_wrappers.c, src/hermes_cli/port_nous_account.c`
 - `hermes_cli/nous_subscription.py` -> expected `src/hermes_cli/nous_subscription.c`, annotated in `src/cli/cli_cmd_config.c, src/hermes_cli/commands.c, src/hermes_cli/nous_sub_wrappers.c, src/hermes_cli/nous_subscription_ports.c, src/hermes_cli/port_nous_subscription.c`
-- `hermes_cli/observability/__init__.py` -> expected `src/hermes_cli/observability/__init__.c`, annotated in `src/hermes_cli/util_helpers.c`
-- `hermes_cli/observability/shared_metrics_consent.py` -> expected `src/hermes_cli/observability/shared_metrics_consent.c`, annotated in `src/hermes_cli/web_routers/shared_metrics.c`
-- `hermes_cli/observability/shared_metrics_contract.py` -> expected `src/hermes_cli/observability/shared_metrics_contract.c`, annotated in `src/hermes_cli/observability/port_shared_metrics_contract.c, src/hermes_cli/observability/shared_metrics_drift.c, src/hermes_cli/observability/smc_event_extractors.c, src/hermes_cli/shared_metrics.c, src/hermes_cli/shared_metrics_contract.c, src/hermes_cli/shared_metrics_contract_tables.c`
-- `hermes_cli/observability/shared_metrics_fields.py` -> expected `src/hermes_cli/observability/shared_metrics_fields.c`, annotated in `src/cli/observability_metrics_flow.c`
 - `hermes_cli/platforms.py` -> expected `src/hermes_cli/platforms.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/platforms_gaps3.c`
 - `hermes_cli/plugin_capabilities.py` -> expected `src/hermes_cli/plugin_capabilities.c`, annotated in `src/hermes_cli/plugin_capabilities_pure.c, src/hermes_cli/plugins_cmd_capabilities.c`
 - `hermes_cli/plugins.py` -> expected `src/hermes_cli/plugins.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/plugin_manifest.c, src/hermes_cli/plugins_core.c, src/hermes_cli/plugins_gaps.c, src/hermes_cli/plugins_ports.c, src/hermes_cli/plugins_wrappers.c, src/hermes_cli/profiles_helpers.c`
-- `hermes_cli/process_identity.py` -> expected `src/hermes_cli/process_identity.c`, annotated in `src/cli/process_identity_flow2.c, src/gateway/session_kanban_flow3.c, src/hermes_cli/process_identity_gaps3.c`
-- `hermes_cli/proxy/adapters/__init__.py` -> expected `src/hermes_cli/proxy/adapters/__init__.c`, annotated in `src/hermes_cli/util_helpers.c`
-- `hermes_cli/proxy/adapters/base.py` -> expected `src/hermes_cli/proxy/adapters/base.c`, annotated in `src/hermes_cli/proxy/adapters/proxy_adapters_base.c, src/hermes_cli/proxy/adapters/proxy_adapters_base_ports.c`
-- `hermes_cli/proxy/adapters/xai.py` -> expected `src/hermes_cli/proxy/adapters/xai.c`, annotated in `src/agent/credential_pool_engine.c, src/hermes_cli/proxy/adapters/proxy_adapters_xai.c, src/hermes_cli/proxy/adapters/proxy_xai_ports.c`
 - `hermes_cli/pt_input_extras.py` -> expected `src/hermes_cli/pt_input_extras.c`, annotated in `src/cli/cli_cmd_session.c, src/hermes_cli/commands.c, src/hermes_cli/partial_compress.c, src/hermes_cli/port_pt_input_extras.c`
 - `hermes_cli/pty_bridge.py` -> expected `src/hermes_cli/pty_bridge.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/pty.c, src/hermes_cli/pty_bridge_gaps3.c, src/hermes_cli/pty_bridge_ports.c, src/hermes_cli/pty_clamp_helpers.c, src/tools/file.c`
 - `hermes_cli/resource_limits.py` -> expected `src/hermes_cli/resource_limits.c`, annotated in `src/hermes_cli/main_cmds.c, src/hermes_cli/resource_limits_gaps3.c`
 - `hermes_cli/session_export.py` -> expected `src/hermes_cli/session_export.c`, annotated in `src/hermes_cli/session_export_wrappers.c, src/hermes_cli/util_helpers.c`
 - `hermes_cli/session_export_md.py` -> expected `src/hermes_cli/session_export_md.c`, annotated in `src/hermes_cli/session_export_md_wrappers.c`
 - `hermes_cli/session_recovery.py` -> expected `src/hermes_cli/session_recovery.c`, annotated in `src/hermes_cli/session_recovery/session_recovery_verify.c, src/hermes_cli/session_recovery_copy.c, src/hermes_cli/session_recovery_gaps.c, src/hermes_cli/session_recovery_main.c, src/hermes_cli/session_recovery_meta.c, src/hermes_cli/session_recovery_orphans.c, src/hermes_cli/session_recovery_paths.c, src/hermes_cli/session_recovery_preflight.c, src/hermes_cli/session_recovery_salvage.c`
-- `hermes_cli/setup.py` -> expected `src/hermes_cli/setup.c`, annotated in `src/cli/setup_flow2.c, src/hermes_cli/commands.c, src/hermes_cli/main_helpers.c, src/hermes_cli/main_wrappers.c, src/hermes_cli/setup_gaps.c, src/hermes_cli/setup_ports.c, src/hermes_cli/setup_pure.c`
 - `hermes_cli/status.py` -> expected `src/hermes_cli/status.c`, annotated in `src/gateway/pairing.c, src/hermes_cli/commands.c, src/hermes_cli/status_helpers.c, src/hermes_cli/util_helpers.c`
 - `hermes_cli/stderr_timestamp.py` -> expected `src/hermes_cli/stderr_timestamp.c`, annotated in `src/hermes_cli/stderr_timestamp_pure.c`
 - `hermes_cli/tools_config.py` -> expected `src/hermes_cli/tools_config.c`, annotated in `src/agent/coding_context.c, src/cli/tools_config_flow2.c, src/hermes_cli/commands.c, src/hermes_cli/config_helpers.c, src/hermes_cli/config_setup.c, src/hermes_cli/platform_tools.c, src/hermes_cli/tools_config_cua.c, src/hermes_cli/tools_config_gaps.c, src/hermes_cli/tools_config_install.c, src/hermes_cli/tools_config_more.c, src/hermes_cli/tools_config_providers.c, src/hermes_cli/tools_config_reconfig.c, src/hermes_cli/tools_config_toolsets.c`
-- `hermes_cli/tools_config_post_setup.py` -> expected `src/hermes_cli/tools_config_post_setup.c`, annotated in `src/hermes_cli/config_setup.c, src/hermes_cli/tools_config_cua.c, src/hermes_cli/tools_config_install.c, src/hermes_cli/tools_config_toolsets.c, src/tools/browser_tool_install.c`
 - `hermes_cli/uninstall.py` -> expected `src/hermes_cli/uninstall.c`, annotated in `src/hermes_cli/gateway_platform.c, src/hermes_cli/uninstall_ports.c, src/hermes_cli/uninstall_wrappers.c`
-- `hermes_cli/update_cmd_drain_report.py` -> expected `src/hermes_cli/update_cmd_drain_report.c`, annotated in `src/hermes_cli/gateway_lifecycle_guards.c`
-- `hermes_cli/update_inventory.py` -> expected `src/hermes_cli/update_inventory.c`, annotated in `src/hermes_cli/update_cmd_gaps.c`
-- `hermes_cli/update_receipt.py` -> expected `src/hermes_cli/update_receipt.c`, annotated in `src/hermes_cli/port_update_receipt.c, src/hermes_cli/update_cmd_fleet_verify.c`
-- `hermes_cli/web_models.py` -> expected `src/hermes_cli/web_models.c`, annotated in `src/hermes_cli/ws_revive2.c`
-- `hermes_cli/web_routers/actions.py` -> expected `src/hermes_cli/web_routers/actions.c`, annotated in `src/hermes_cli/web_server_gaps.c, src/hermes_cli/web_server_simple.c, src/web_dashboard.c`
-- `hermes_cli/web_routers/analytics.py` -> expected `src/hermes_cli/web_routers/analytics.c`, annotated in `src/hermes_cli/ws_revive1.c`
-- `hermes_cli/web_routers/dashboard_ui.py` -> expected `src/hermes_cli/web_routers/dashboard_ui.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/web_server_themes.c`
-- `hermes_cli/web_routers/models.py` -> expected `src/hermes_cli/web_routers/models.c`, annotated in `src/hermes_cli/ws_revive1.c`
 - `hermes_cli/web_routers/skills.py` -> expected `src/hermes_cli/web_routers/skills.c`, annotated in `src/hermes_cli/ws_revive4.c`
 - `hermes_cli/web_server_chat.py` -> expected `src/hermes_cli/web_server_chat.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/web_server_chat_argv.c, src/hermes_cli/web_server_events.c, src/hermes_cli/web_server_ws_auth.c`
 - `hermes_cli/web_server_cron.py` -> expected `src/hermes_cli/web_server_cron.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/web_server_cron_dash.c, src/hermes_cli/web_server_gaps.c, src/hermes_cli/web_server_wrappers.c, src/hermes_cli/ws_revive3.c`
-- `hermes_cli/web_server_messaging.py` -> expected `src/hermes_cli/web_server_messaging.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/ws_revive1.c, src/hermes_cli/ws_revive3.c, src/hermes_cli/ws_revive4.c`
-- `hermes_cli/web_server_profiles.py` -> expected `src/hermes_cli/web_server_profiles.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/web_server_chat_argv.c, src/hermes_cli/web_server_gaps.c, src/hermes_cli/web_server_helpers2.c, src/hermes_cli/web_server_wrappers.c, src/hermes_cli/ws_revive2.c, src/hermes_cli/ws_revive3.c, src/hermes_cli/ws_revive4.c`
 - `hermes_cli/web_server_sessions.py` -> expected `src/hermes_cli/web_server_sessions.c`, annotated in `src/hermes_cli/web_server.c, src/hermes_cli/web_server_chat_argv.c, src/hermes_cli/web_server_session_endpoints.c, src/hermes_cli/ws_revive1.c`
 - `hermes_cli/win_pty_bridge.py` -> expected `src/hermes_cli/win_pty_bridge.c`, annotated in `src/hermes_cli/commands.c, src/hermes_cli/pty.c, src/hermes_cli/pty_clamp_helpers.c, src/hermes_cli/win_pty_bridge_gaps3.c, src/hermes_cli/win_pty_bridge_ports.c, src/tools/file.c`
-- `hermes_platform/host/facts.py` -> expected `src/hermes_platform/host/facts.c`, annotated in `src/hermes_platform/__init__.c`
-- `persistence/conversation/messages.py` -> expected `src/persistence/conversation/messages.c`, annotated in `src/persistence/conversation_messages_flow.c`
-- `persistence/conversation/sessions.py` -> expected `src/persistence/conversation/sessions.c`, annotated in `src/persistence/conversation_sessions_flow.c`
-- `persistence/sqlite/_schema_ddl.py` -> expected `src/persistence/sqlite/_schema_ddl.c`, annotated in `src/persistence/sqlite/conversation/_store/model_config.c, src/persistence/sqlite/conversation/_store/search.c, src/persistence/sqlite/conversation/sessions.c`
-- `persistence/sqlite/_state/common.py` -> expected `src/persistence/sqlite/_state/common.c`, annotated in `src/persistence/store_identity_flow.c`
-- `persistence/sqlite/_state/guard.py` -> expected `src/persistence/sqlite/_state/guard.c`, annotated in `src/persistence/sqlite/_state/port_state_guard.c`
-- `persistence/sqlite/_state/keys.py` -> expected `src/persistence/sqlite/_state/keys.c`, annotated in `src/persistence/sqlite/_state/port_hermes_state_keys.c`
-- `persistence/sqlite/admin/_lost_and_found.py` -> expected `src/persistence/sqlite/admin/_lost_and_found.c`, annotated in `src/persistence/sqlite/admin/session_lost_and_found_pure.c`
-- `persistence/sqlite/authority/_binding_history.py` -> expected `src/persistence/sqlite/authority/_binding_history.c`, annotated in `src/persistence/sqlite/authority/_local_migration.c`
-- `persistence/sqlite/authority/_runtime.py` -> expected `src/persistence/sqlite/authority/_runtime.c`, annotated in `src/persistence/sqlite/_state/port_hermes_state_keys.c`
-- `persistence/sqlite/conversation/_store/identity.py` -> expected `src/persistence/sqlite/conversation/_store/identity.c`, annotated in `src/persistence/store_identity_flow.c`
-- `persistence/sqlite/conversation/_store/portability.py` -> expected `src/persistence/sqlite/conversation/_store/portability.c`, annotated in `src/persistence/sqlite/_state/hermes_state_ports.c`
-- `persistence/sqlite/conversation/_store/rules.py` -> expected `src/persistence/sqlite/conversation/_store/rules.c`, annotated in `src/persistence/sqlite/conversation/messages.c, src/persistence/store_rules_flow.c`
-- `persistence/sqlite/conversation/_store/sessions.py` -> expected `src/persistence/sqlite/conversation/_store/sessions.c`, annotated in `src/hermes_cli/state_usage_db.c, src/hermes_cli/web_server_chat_argv.c, src/hermes_cli/web_server_session_detail.c, src/hermes_cli/web_server_sessions_admin.c, src/persistence/sqlite/_state/hermes_state_archive.c, src/persistence/sqlite/_state/hermes_state_db_identity.c, src/persistence/sqlite/_state/hermes_state_gaps.c, src/persistence/sqlite/_state/hermes_state_misc.c, src/persistence/sqlite/_state/hermes_state_ops.c, src/persistence/sqlite/_state/hermes_state_ports.c, src/persistence/sqlite/_state/hermes_state_session2.c, src/persistence/sqlite/_state/hermes_state_tokens.c, src/persistence/sqlite/conversation/sessions.c`
-- `persistence/sqlite/conversation/_store/sql_common.py` -> expected `src/persistence/sqlite/conversation/_store/sql_common.c`, annotated in `src/persistence/sqlite/conversation/_store/mutation_transcript.c, src/persistence/sqlite/conversation/_store/search.c, src/persistence/sqlite/conversation/sessions.c`
-- `persistence/sqlite/conversation/_store/terminal.py` -> expected `src/persistence/sqlite/conversation/_store/terminal.c`, annotated in `src/persistence/sqlite/housekeeping/_retirement.c`
-- `persistence/sqlite/conversation/_store/titles.py` -> expected `src/persistence/sqlite/conversation/_store/titles.c`, annotated in `src/hermes_cli/session_title.c, src/hermes_cli/web_server_session_detail.c, src/persistence/sqlite/_state/hermes_state_ports.c`
-- `persistence/sqlite/conversation/_store/usage.py` -> expected `src/persistence/sqlite/conversation/_store/usage.c`, annotated in `src/hermes_cli/state_usage_db.c`
-- `persistence/sqlite/conversation/lineage.py` -> expected `src/persistence/sqlite/conversation/lineage.c`, annotated in `src/persistence/sqlite/_state/hermes_state_db_identity.c`
-- `persistence/sqlite/housekeeping/maintenance.py` -> expected `src/persistence/sqlite/housekeeping/maintenance.c`, annotated in `src/hermes_cli/web_server_prune.c, src/persistence/sqlite/_state/hermes_state_archive.c, src/persistence/sqlite/_state/hermes_state_gaps.c, src/persistence/sqlite/_state/hermes_state_ops.c, src/persistence/sqlite/_state/hermes_state_session2.c`
-- `plugins/dashboard_auth/basic/__init__.py` -> expected `src/plugins/dashboard_auth/basic/__init__.c`, annotated in `src/agent/outbound_webhooks.c`
-- `plugins/google_meet/meet_bot.py` -> expected `src/plugins/google_meet/meet_bot.c`, annotated in `src/tools/process.c`
-- `plugins/hermes-achievements/dashboard/plugin_api.py` -> expected `src/plugins/hermes-achievements/dashboard/plugin_api.c`, annotated in `src/plugins/plugin_achievements_api.c`
-- `plugins/platforms/a2a/tools.py` -> expected `src/plugins/platforms/a2a/tools.c`, annotated in `src/hermes_cli/security_audit.c`
-- `plugins/platforms/bluebubbles/adapter.py` -> expected `src/plugins/platforms/bluebubbles/adapter.c`, annotated in `src/plugins/platforms/bluebubbles/bluebubbles.c, src/plugins/platforms/bluebubbles/bluebubbles_ports.c, src/plugins/platforms/bluebubbles/bluebubbles_wrappers.c, src/plugins/platforms/bluebubbles/redact.c, src/plugins/platforms/bluebubbles/run_pure.c`
-- `plugins/platforms/feishu/adapter.py` -> expected `src/plugins/platforms/feishu/adapter.c`, annotated in `src/gateway/platforms/feishu_adapter_flow.c, src/gateway/platforms/feishu_adapter_flow10.c, src/gateway/platforms/feishu_adapter_flow11.c, src/gateway/platforms/feishu_adapter_flow12.c, src/gateway/platforms/feishu_adapter_flow13.c, src/gateway/platforms/feishu_adapter_flow14.c, src/gateway/platforms/feishu_adapter_flow15.c, src/gateway/platforms/feishu_adapter_flow2.c, src/gateway/platforms/feishu_adapter_flow3.c, src/gateway/platforms/feishu_adapter_flow4.c, src/gateway/platforms/feishu_adapter_flow5.c, src/gateway/platforms/feishu_adapter_flow6.c, src/gateway/platforms/feishu_adapter_flow7.c, src/gateway/platforms/feishu_adapter_flow8.c, src/gateway/platforms/feishu_adapter_flow9.c, src/gateway/platforms/webhook.c, src/hermes_cli/platforms_helpers.c, src/plugins/platforms/feishu/feishu.c`
-- `plugins/platforms/feishu/feishu_meeting_invite.py` -> expected `src/plugins/platforms/feishu/feishu_meeting_invite.c`, annotated in `src/plugins/platforms/feishu/platforms_feishu_meeting_invite.c`
-- `plugins/platforms/ntfy/adapter.py` -> expected `src/plugins/platforms/ntfy/adapter.c`, annotated in `src/tools/mixture_of_agents_tool.c, src/tools/moa_performance.c`
-- `plugins/platforms/photon/auth.py` -> expected `src/plugins/platforms/photon/auth.c`, annotated in `src/gateway/platforms/photon_auth_flow2.c, src/hermes_cli/telegram_managed_bot.c`
-- `plugins/platforms/qqbot/constants.py` -> expected `src/plugins/platforms/qqbot/constants.c`, annotated in `src/plugins/platforms/qqbot/qqbot_constants.c`
-- `plugins/platforms/qqbot/keyboards.py` -> expected `src/plugins/platforms/qqbot/keyboards.c`, annotated in `src/plugins/platforms/qqbot/platforms_qqbot_keyboards.c, src/plugins/platforms/qqbot/qqbot_keyboards_ports.c`
-- `plugins/platforms/sms/adapter.py` -> expected `src/plugins/platforms/sms/adapter.c`, annotated in `src/plugins/platforms/sms/platforms_sms.c, src/plugins/platforms/sms/sms.c`
-- `plugins/platforms/telegram/adapter.py` -> expected `src/plugins/platforms/telegram/adapter.c`, annotated in `src/gateway/platforms/telegram_adapter_flow.c, src/gateway/platforms/telegram_adapter_flow10.c, src/gateway/platforms/telegram_adapter_flow11.c, src/gateway/platforms/telegram_adapter_flow12.c, src/gateway/platforms/telegram_adapter_flow13.c, src/gateway/platforms/telegram_adapter_flow14.c, src/gateway/platforms/telegram_adapter_flow15.c, src/gateway/platforms/telegram_adapter_flow16.c, src/gateway/platforms/telegram_adapter_flow2.c, src/gateway/platforms/telegram_adapter_flow3.c, src/gateway/platforms/telegram_adapter_flow6.c, src/gateway/platforms/telegram_adapter_flow7.c, src/gateway/platforms/telegram_adapter_flow8.c, src/gateway/platforms/telegram_adapter_flow9.c, src/plugins/platforms/telegram/telegram.c`
-- `plugins/platforms/wecom/adapter.py` -> expected `src/plugins/platforms/wecom/adapter.c`, annotated in `src/plugins/platforms/wecom/wecom.c`
-- `plugins/platforms/wecom/callback_adapter.py` -> expected `src/plugins/platforms/wecom/callback_adapter.c`, annotated in `src/plugins/platforms/wecom/wecom_callback.c`
-- `plugins/platforms/weixin/adapter.py` -> expected `src/plugins/platforms/weixin/adapter.c`, annotated in `src/gateway/gw_session.c, src/plugins/platforms/weixin/tirith.c, src/plugins/platforms/weixin/util_helpers.c, src/plugins/platforms/weixin/vision_wrappers.c, src/plugins/platforms/weixin/weixin.c, src/plugins/platforms/weixin/weixin_crypto.c, src/plugins/platforms/weixin/weixin_http.c, src/plugins/platforms/weixin/weixin_markdown.c, src/plugins/platforms/weixin/weixin_ports.c, src/plugins/platforms/weixin/weixin_wrappers.c, src/tools/skills.c`
-- `plugins/platforms/whatsapp/adapter.py` -> expected `src/plugins/platforms/whatsapp/adapter.c`, annotated in `src/gateway/platforms/whatsapp_adapter_flow.c, src/gateway/platforms/whatsapp_adapter_flow2.c`
-- `plugins/platforms/whatsapp_cloud/adapter.py` -> expected `src/plugins/platforms/whatsapp_cloud/adapter.c`, annotated in `src/plugins/platforms/whatsapp_cloud/checkpoint_fs.c, src/plugins/platforms/whatsapp_cloud/checkpoint_manager.c, src/plugins/platforms/whatsapp_cloud/platforms_wecom_callback.c, src/plugins/platforms/whatsapp_cloud/whatsapp_cloud.c`
-- `plugins/platforms/whatsapp_cloud/setup_wizard.py` -> expected `src/plugins/platforms/whatsapp_cloud/setup_wizard.c`, annotated in `src/hermes_cli/setup_whatsapp_cloud.c`
-- `plugins/teams_pipeline/graph_client.py` -> expected `src/plugins/teams_pipeline/graph_client.c`, annotated in `src/plugins/teams_pipeline/microsoft_graph_client.c, src/plugins/teams_pipeline/microsoft_graph_client_ports.c, src/plugins/teams_pipeline/port_tools_microsoft_graph_client.c, src/tools/browser.c`
-- `plugins/teams_pipeline/meetings.py` -> expected `src/plugins/teams_pipeline/meetings.c`, annotated in `src/plugins/teams_pipeline/pipeline.c`
-- `plugins/web/_common.py` -> expected `src/plugins/web/_common.c`, annotated in `src/plugins/web/exa/provider.c, src/plugins/web/port_web_common.c`
-- `plugins/web/keyless_mcp.py` -> expected `src/plugins/web/keyless_mcp.c`, annotated in `src/plugins/web/exa/provider.c`
-- `session_rules/hosted_attachments.py` -> expected `src/session_rules/hosted_attachments.c`, annotated in `src/persistence/sqlite/gateway/hosted_room_attachments.c`
 - `session_rules/turns.py` -> expected `src/session_rules/turns.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_relay.c, src/agent/context_compressor_pure.c, src/persistence/sqlite/conversation/_store/rewind.c, src/persistence/store_identity_flow.c, src/persistence/store_rules_flow.c, src/persistence/store_rules_flow2.c, src/session_rules/turns_flow2.c, src/session_rules/turns_flow3.c, src/session_rules/turns_flow4.c, src/session_rules/turns_flow5.c`
-- `tools/bot_desktop/rfb_filter.py` -> expected `src/tools/bot_desktop/rfb_filter.c`, annotated in `src/cli/port_rfb_filter.c`
-- `tools/browser_session_lifecycle.py` -> expected `src/tools/browser_session_lifecycle.c`, annotated in `src/tools/browser.c, src/tools/util_helpers.c`
-- `tools/browser_supervisor_dialogs.py` -> expected `src/tools/browser_supervisor_dialogs.c`, annotated in `src/tools/browser_supervisor.c, src/tools/browser_supervisor_redact.c`
-- `tools/browser_supervisor_frames.py` -> expected `src/tools/browser_supervisor_frames.c`, annotated in `src/tools/browser_supervisor.c`
 - `tools/computer_use/cua_backend.py` -> expected `src/tools/computer_use/cua_backend.c`, annotated in `src/hermes_cli/tools_config_cua.c, src/tools/browser.c, src/tools/computer_use.c, src/tools/computer_use/computer_use_backend.c, src/tools/computer_use/computer_use_noop.c, src/tools/computer_use/computer_use_wayland.c, src/tools/computer_use/computer_use_x11.c, src/tools/computer_use/cua_backend_methods.c, src/tools/computer_use/cua_backend_ports.c, src/tools/computer_use_windows.c, src/tools/cua_backend_wrappers.c`
-- `tools/computer_use/cua_backend_driver.py` -> expected `src/tools/computer_use/cua_backend_driver.c`, annotated in `src/hermes_cli/tools_config_cua.c, src/tools/computer_use.c, src/tools/cua_backend_helpers.c, src/tools/cua_backend_wrappers.c`
-- `tools/computer_use/cua_backend_parse.py` -> expected `src/tools/computer_use/cua_backend_parse.c`, annotated in `src/tools/computer_use.c, src/tools/computer_use/computer_use_backend.c, src/tools/computer_use/cua_backend_helpers.c, src/tools/computer_use/cua_backend_input.c, src/tools/computer_use/cua_backend_methods.c, src/tools/computer_use/cua_backend_session.c, src/tools/cua_backend_wrappers.c`
-- `tools/computer_use/schema.py` -> expected `src/tools/computer_use/schema.c`, annotated in `src/tools/computer_use/computer_use_schema.c`
-- `tools/connectors/gateway/config.py` -> expected `src/tools/connectors/gateway/config.c`, annotated in `src/tools/connectors/dispatch.c`
-- `tools/connectors/gateway/files.py` -> expected `src/tools/connectors/gateway/files.c`, annotated in `src/tools/connectors/search.c`
-- `tools/connectors/gateway/merge.py` -> expected `src/tools/connectors/gateway/merge.c`, annotated in `src/tools/connectors/dispatch.c`
-- `tools/connectors/operation.py` -> expected `src/tools/connectors/operation.c`, annotated in `src/tools/connectors/mcp.c`
-- `tools/connectors/targets.py` -> expected `src/tools/connectors/targets.c`, annotated in `src/tools/connectors/tool.c`
-- `tools/delegate_tool_auto_resume.py` -> expected `src/tools/delegate_tool_auto_resume.c`, annotated in `src/agent/tool_dispatch_flow2.c`
 - `tools/delegation_output_schema.py` -> expected `src/tools/delegation_output_schema.c`, annotated in `src/tools/delegate_tool.c, src/tools/delegation_output_schema_gaps3.c`
-- `tools/environments/base_output.py` -> expected `src/tools/environments/base_output.c`, annotated in `src/agent/conversation_loop_ports.c, src/tools/environments/env_base_wrappers.c, src/tools/environments/environments_base_ports.c`
-- `tools/environments/base_session_env.py` -> expected `src/tools/environments/base_session_env.c`, annotated in `src/tools/environments/env_base_wrappers.c, src/tools/environments/environments_base_ports.c`
-- `tools/environments/docker_egress.py` -> expected `src/tools/environments/docker_egress.c`, annotated in `src/tools/environments/env_docker_wrappers.c`
 - `tools/environments/local.py` -> expected `src/tools/environments/local.c`, annotated in `src/cron/scheduler_script.c, src/tools/env_local_wrappers.c, src/tools/environments/env_local_ports.c, src/tools/environments/local_env_flow.c, src/tools/environments/local_gaps.c`
-- `tools/environments/sandbox_scope.py` -> expected `src/tools/environments/sandbox_scope.c`, annotated in `src/tools/sandbox_flow.c`
-- `tools/feishu_doc_tool.py` -> expected `src/tools/feishu_doc_tool.c`, annotated in `src/tools/feishu_doc_tool_ports.c`
-- `tools/file_tools_read_tracking.py` -> expected `src/tools/file_tools_read_tracking.c`, annotated in `src/tools/file_tools_helpers.c, src/tools/file_tools_helpers2.c`
-- `tools/managed_tool_gateway.py` -> expected `src/tools/managed_tool_gateway.c`, annotated in `src/hermes_cli/managed_tool_gateway.c`
 - `tools/mcp_oauth_manager.py` -> expected `src/tools/mcp_oauth_manager.c`, annotated in `src/hermes_cli/mcp_oauth_manager.c, src/tools/mcp_oauth_manager_ports.c`
-- `tools/mcp_tool_health.py` -> expected `src/tools/mcp_tool_health.c`, annotated in `src/tools/mcp_tool.c, src/tools/mcp_tool_ports.c`
 - `tools/preview_tool.py` -> expected `src/tools/preview_tool.c`, annotated in `src/tools/desktop_tools.c, src/tools/preview_tool_gaps3.c`
 - `tools/process_registry_notifications.py` -> expected `src/tools/process_registry_notifications.c`, annotated in `src/agent/tool_dispatch_flow2.c, src/tools/process_registry.c, src/tools/process_registry_gaps.c, src/tools/process_registry_notifications_flow2.c`
 - `tools/react_to_message_tool.py` -> expected `src/tools/react_to_message_tool.c`, annotated in `src/hermes_cli/util_helpers.c, src/tools/desktop_tools.c`
-- `tools/skill_usage.py` -> expected `src/tools/skill_usage.c`, annotated in `src/agent/tool_guardrails_ports.c, src/cli/skill_usage_flow.c, src/cron/cron_jobs_time2.c, src/cron/cron_suggestions.c, src/cron/jobs.c, src/tools/skill_usage_ports.c, src/tools/skill_usage_wrappers.c, src/tools/skills_sync.c`
 - `tools/terminal_tool_lifecycle.py` -> expected `src/tools/terminal_tool_lifecycle.c`, annotated in `src/tools/terminal.c, src/tools/terminal_env_registry.c, src/tools/terminal_tool.c`
 - `tools/tip_tool.py` -> expected `src/tools/tip_tool.c`, annotated in `src/tools/desktop_tools.c`
 - `tools/transcription_tools.py` -> expected `src/tools/transcription_tools.c`, annotated in `src/tools/transcribe_helpers.c, src/tools/transcription_tools_ports.c, src/tools/transcription_tools_pure.c, src/tools/transcription_wrappers.c`
-- `tui_gateway/contracts/base.py` -> expected `src/tui_gateway/contracts/base.c`, annotated in `src/tui_gateway/contracts/tools_mcp_plugins.c`
-- `tui_gateway/contracts/registry.py` -> expected `src/tui_gateway/contracts/registry.c`, annotated in `src/tui_gateway/contracts/events.c, src/tui_gateway/contracts/sessions.c, src/tui_gateway/contracts/tools_mcp_plugins.c`
-- `tui_gateway/methods_session_control.py` -> expected `src/tui_gateway/methods_session_control.c`, annotated in `src/gateway/tui_methods_audit_flow.c`
+- `acp_adapter/content.py` -> expected `src/acp_adapter/content.c`, annotated in `src/acp_adapter/acp_adapter_server.c, src/acp_adapter/content.c`
+- `acp_adapter/entry.py` -> expected `src/acp_adapter/entry.c`, annotated in `src/acp_adapter/acp_adapter_entry.c, src/acp_adapter/entry.c`
+- `acp_adapter/gateway_server.py` -> expected `src/acp_adapter/gateway_server.c`, annotated in `src/acp_adapter/acp_gateway_server_flow.c, src/acp_adapter/acp_gateway_server_flow2.c, src/acp_adapter/gateway_server.c`
+- `acp_adapter/permissions.py` -> expected `src/acp_adapter/permissions.c`, annotated in `src/acp_adapter/acp_adapter_permissions.c, src/acp_adapter/permissions.c`
+- `acp_adapter/server.py` -> expected `src/acp_adapter/server.c`, annotated in `src/acp_adapter/acp_adapter_server.c, src/acp_adapter/server.c`
+- `acp_adapter/session.py` -> expected `src/acp_adapter/session.c`, annotated in `src/acp_adapter/acp_adapter_session.c, src/acp_adapter/session.c`
+- `acp_adapter/tools.py` -> expected `src/acp_adapter/tools.c`, annotated in `src/acp_adapter/acp_adapter_tools.c, src/acp_adapter/acp_tools_flow2.c, src/acp_adapter/tools.c`
+- `agent/account_usage.py` -> expected `src/agent/account_usage.c`, annotated in `src/agent/account_usage.c, src/agent/account_usage_flow2.c, src/agent/account_usage_ports.c, src/agent/usage_tracking_flow.c, src/tools/account_usage.c`
+- `agent/account_usage_cache.py` -> expected `src/agent/account_usage_cache.c`, annotated in `src/agent/account_usage_cache.c, src/agent/account_usage_flow2.c`
+- `agent/acp_client.py` -> expected `src/agent/acp_client.c`, annotated in `src/agent/acp_client.c, src/agent/copilot_acp_client.c, src/agent/copilot_acp_client_ports.c, src/agent/port_acp_client.c`
+- `agent/agent_init.py` -> expected `src/agent/agent_init.c`, annotated in `src/agent/agent_init.c, src/agent/agent_init_flow.c, src/agent/core_helpers.c, src/agent/init_ports.c, src/hermes_cli/config_py_pure.c`
+- `agent/agent_init_compression_notice.py` -> expected `src/agent/agent_init_compression_notice.c`, annotated in `src/agent/agent_init.c, src/agent/agent_init_compression_notice.c`
+- `agent/agent_init_memory_provider.py` -> expected `src/agent/agent_init_memory_provider.c`, annotated in `src/agent/agent_init.c, src/agent/agent_init_memory_provider.c`
+- `agent/agent_runtime_helpers.py` -> expected `src/agent/agent_runtime_helpers.c`, annotated in `src/agent/agent_message_payload.c, src/agent/agent_runtime_helpers.c, src/agent/agent_runtime_helpers_flow2.c, src/agent/agent_runtime_helpers_gaps.c, src/agent/agent_runtime_pure.c, src/agent/intent_ack.c, src/agent/prompt_caching_plan.c, src/agent/runtime_helpers_ports.c, src/cli/port_agent_runtime_helpers_flow.c, src/persistence/sqlite/_state/hermes_state_repair.c`
+- `agent/agent_runtime_helpers_dead_connections.py` -> expected `src/agent/agent_runtime_helpers_dead_connections.c`, annotated in `src/agent/agent_runtime_helpers_dead_connections.c, src/agent/runtime_helpers_ports.c`
+- `agent/anthropic_adapter.py` -> expected `src/agent/anthropic_adapter.c`, annotated in `src/agent/anthropic_adapter.c, src/agent/anthropic_adapter_flow2.c, src/agent/anthropic_adapter_ports.c, src/agent/prompt_cache_lifecycle/replay.c, src/agent/provider_anthropic.c, src/agent/provider_endpoint_detect.c, src/hermes_cli/anthropic_adapter.c`
+- `agent/anthropic_endpoints.py` -> expected `src/agent/anthropic_endpoints.c`, annotated in `src/agent/anthropic_adapter.c, src/agent/anthropic_adapter_ports.c, src/agent/anthropic_endpoints.c`
+- `agent/anthropic_message_convert.py` -> expected `src/agent/anthropic_message_convert.c`, annotated in `src/agent/anthropic_adapter.c, src/agent/anthropic_adapter_ports.c, src/agent/anthropic_message_convert.c, src/agent/port_anthropic_message_convert.c, src/agent/provider_anthropic.c, src/agent/transports/anthropic_transport_flow.c, src/hermes_cli/anthropic_adapter.c`
+- `agent/anthropic_thinking_policy.py` -> expected `src/agent/anthropic_thinking_policy.c`, annotated in `src/agent/anthropic_message_convert.c, src/agent/anthropic_thinking_policy.c`
+- `agent/aux_accounting.py` -> expected `src/agent/aux_accounting.c`, annotated in `src/agent/aux_accounting.c, src/cli/cli_gaps.c`
+- `agent/auxiliary_call_outcome.py` -> expected `src/agent/auxiliary_call_outcome.c`, annotated in `src/agent/auxiliary_call_outcome.c, src/cli/cli_gaps.c`
+- `agent/auxiliary_client.py` -> expected `src/agent/auxiliary_client.c`, annotated in `src/agent/agent_runtime_helpers.c, src/agent/auxiliary_client.c, src/agent/auxiliary_client_flow.c, src/agent/auxiliary_client_flow2.c, src/agent/auxiliary_client_flow3.c, src/agent/auxiliary_client_flow4.c, src/agent/auxiliary_client_gaps.c, src/agent/auxiliary_client_helpers.c, src/agent/auxiliary_client_helpers2.c, src/agent/auxiliary_client_runtime.c, src/agent/port_auxiliary_client.c, src/agent/process_bootstrap.c`
+- `agent/auxiliary_managed_local.py` -> expected `src/agent/auxiliary_managed_local.c`, annotated in `src/agent/auxiliary_client_gaps.c, src/agent/auxiliary_managed_local.c`
+- `agent/auxiliary_profile_gates.py` -> expected `src/agent/auxiliary_profile_gates.c`, annotated in `src/agent/auxiliary_fallback_recovery.c, src/agent/auxiliary_profile_gates.c`
+- `agent/auxiliary_task_config.py` -> expected `src/agent/auxiliary_task_config.c`, annotated in `src/agent/auxiliary_client.c, src/agent/auxiliary_task_config.c`
+- `agent/azure_identity_adapter.py` -> expected `src/agent/azure_identity_adapter.c`, annotated in `src/agent/azure_identity_adapter.c, src/agent/azure_identity_adapter_ports.c`
+- `agent/background_review.py` -> expected `src/agent/background_review.c`, annotated in `src/agent/background_review.c, src/agent/background_review_gaps3.c, src/agent/background_review_ports.c`
+- `agent/battery.py` -> expected `src/agent/battery.c`, annotated in `src/agent/battery.c, src/battery.c`
+- `agent/bedrock_adapter.py` -> expected `src/agent/bedrock_adapter.c`, annotated in `src/agent/anthropic_message_convert.c, src/agent/bedrock_adapter.c, src/agent/bedrock_adapter_flow.c, src/agent/bedrock_adapter_gaps.c, src/agent/bedrock_adapter_ports.c, src/agent/provider_bedrock.c, src/agent/transports/bedrock_transport_flow.c, src/agent/transports/bedrock_transport_flow2.c, src/hermes_cli/bedrock_adapter.c`
+- `agent/billing_view.py` -> expected `src/agent/billing_view.c`, annotated in `src/agent/billing_pure.c, src/agent/billing_view.c, src/agent/billing_view_ports.c, src/agent/subscription_view.c`
+- `agent/browser_provider.py` -> expected `src/agent/browser_provider.c`, annotated in `src/agent/browser_provider.c, src/agent/browser_provider_ports.c`
+- `agent/browser_registry.py` -> expected `src/agent/browser_registry.c`, annotated in `src/agent/browser_registry.c, src/agent/browser_registry_ports.c`
+- `agent/chat_completion_helpers.py` -> expected `src/agent/chat_completion_helpers.c`, annotated in `src/agent/chat_completion_helpers.c, src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_flow2.c, src/agent/chat_completion_helpers_flow3.c, src/agent/chat_completion_helpers_gaps.c, src/agent/chat_completion_helpers_ports.c, src/agent/chat_completion_helpers_pure.c, src/agent/port_chat_completion_helpers.c`
+- `agent/chat_completion_helpers_relay.py` -> expected `src/agent/chat_completion_helpers_relay.c`, annotated in `src/agent/chat_completion_helpers.c, src/agent/chat_completion_helpers_relay.c`
+- `agent/chat_completion_helpers_tool_calls.py` -> expected `src/agent/chat_completion_helpers_tool_calls.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_relay.c`
+- `agent/chat_completion_stream_monitor.py` -> expected `src/agent/chat_completion_stream_monitor.c`, annotated in `src/tools/flux3_video_tool.c`
+- `agent/checkpoints/maintenance.py` -> expected `src/agent/checkpoints/maintenance.c`, annotated in `src/agent/checkpoints/checkpoint_manager_ports.c`
+- `agent/checkpoints/manager.py` -> expected `src/agent/checkpoints/manager.c`, annotated in `src/agent/checkpoints/checkpoint_manager_gaps.c, src/agent/checkpoints/checkpoint_manager_ports.c, src/agent/checkpoints/checkpoint_store.c, src/agent/checkpoints/manager.c`
+- `agent/codex_responses_adapter.py` -> expected `src/agent/codex_responses_adapter.c`, annotated in `src/agent/codex_responses_adapter.c, src/agent/codex_responses_adapter_gaps.c, src/agent/codex_responses_adapter_ports.c`
+- `agent/codex_runtime.py` -> expected `src/agent/codex_runtime.c`, annotated in `src/agent/auxiliary_client_gaps.c, src/agent/codex_runtime.c, src/agent/codex_runtime_gaps.c, src/agent/transports/codex_app_server_session.c`
+- `agent/compaction_events.py` -> expected `src/agent/compaction_events.c`, annotated in `src/agent/compaction_events.c, src/agent/port_compaction_events.c`
+- `agent/compression_facade.py` -> expected `src/agent/compression_facade.c`, annotated in `src/agent/compression_facade.c, src/agent/port_compression_facade.c`
+- `agent/context_breakdown.py` -> expected `src/agent/context_breakdown.c`, annotated in `src/agent/context_breakdown.c, src/agent/context_breakdown_helpers.c`
+- `agent/context_compressor.py` -> expected `src/agent/context_compressor.c`, annotated in `src/agent/agent_runtime_helpers.c, src/agent/context.c, src/agent/context_budget_flow.c, src/agent/context_compressor.c, src/agent/context_compressor_flow.c, src/agent/context_compressor_flow2.c, src/agent/context_compressor_flow3.c, src/agent/context_compressor_flow4.c, src/agent/context_compressor_flow5.c, src/agent/context_compressor_flow6.c, src/agent/context_compressor_flow7.c, src/agent/context_compressor_flow8.c, src/agent/context_compressor_gaps.c, src/agent/context_compressor_micro.c, src/agent/context_compressor_ports.c, src/agent/context_compressor_pure.c, src/agent/context_compressor_wrappers.c, src/hermes_cli/context_compressor.c`
+- `agent/context_compressor_telemetry.py` -> expected `src/agent/context_compressor_telemetry.c`, annotated in `src/agent/context_compressor_telemetry.c, src/agent/context_compressor_wrappers.c, src/cli/cli_gaps.c, src/cli/port_context_compressor_telemetry.c, src/cli/port_hermes_cli_misc.c`
+- `agent/context_compressor_window.py` -> expected `src/agent/context_compressor_window.c`, annotated in `src/agent/context_budget_flow.c, src/agent/context_compressor_window.c`
+- `agent/context_engine.py` -> expected `src/agent/context_engine.c`, annotated in `src/agent/context_engine.c, src/agent/context_engine_ports.c`
+- `agent/context_references.py` -> expected `src/agent/context_references.c`, annotated in `src/agent/context_references.c, src/agent/context_references_flow.c, src/agent/context_references_flow2.c, src/agent/context_references_flow3.c, src/agent/context_references_gaps3.c, src/agent/context_references_ports.c`
+- `agent/conversation_compression.py` -> expected `src/agent/conversation_compression.c`, annotated in `src/agent/conversation_compression_flow2.c, src/agent/conversation_compression_gaps.c, src/agent/conversation_compression_gaps2.c, src/agent/conversation_compression_helpers.c, src/agent/conversation_compression_ports.c, src/agent/llm_client.c, src/agent/port_conversation_compression.c, src/agent/port_conversation_compression_flow.c`
+- `agent/conversation_compression_checkpoint.py` -> expected `src/agent/conversation_compression_checkpoint.c`, annotated in `src/agent/conversation_compression_gaps2.c`
+- `agent/conversation_compression_codex.py` -> expected `src/agent/conversation_compression_codex.c`, annotated in `src/agent/conversation_compression_codex.c, src/agent/conversation_compression_gaps2.c, src/agent/conversation_compression_helpers.c`
+- `agent/conversation_compression_deadline.py` -> expected `src/agent/conversation_compression_deadline.c`, annotated in `src/agent/conversation_compression_deadline.c, src/agent/conversation_compression_helpers.c`
+- `agent/conversation_compression_telemetry.py` -> expected `src/agent/conversation_compression_telemetry.c`, annotated in `src/agent/conversation_compression_helpers.c`
+- `agent/conversation_loop.py` -> expected `src/agent/conversation_loop.c`, annotated in `src/agent/conversation_loop.c, src/agent/conversation_loop_flow.c, src/agent/conversation_loop_flow2.c, src/agent/conversation_loop_gaps.c, src/agent/conversation_loop_ports.c, src/agent/conversation_loop_py_parity.c`
+- `agent/copilot_acp_client.py` -> expected `src/agent/copilot_acp_client.c`, annotated in `src/agent/copilot_acp_client.c, src/agent/copilot_acp_client_helpers2.c, src/agent/copilot_acp_client_ports.c`
+- `agent/credential_persistence.py` -> expected `src/agent/credential_persistence.c`, annotated in `src/agent/credential_persistence.c, src/agent/model_metadata_memo_keys.c`
+- `agent/credential_pool.py` -> expected `src/agent/credential_pool.c`, annotated in `src/agent/credential_pool.c, src/agent/credential_pool_custom.c, src/agent/credential_pool_engine.c, src/agent/credential_pool_gaps.c, src/agent/credential_pool_ports.c, src/agent/credential_pool_sync.c, src/agent/port_credential_pool_flow.c`
+- `agent/credential_pool_admin.py` -> expected `src/agent/credential_pool_admin.c`, annotated in `src/agent/credential_pool_admin.c, src/agent/credential_pool_ports.c`
+- `agent/credential_pool_timestamps.py` -> expected `src/agent/credential_pool_timestamps.c`, annotated in `src/agent/credential_pool_ports.c, src/agent/credential_pool_timestamps.c`
+- `agent/credential_sources.py` -> expected `src/agent/credential_sources.c`, annotated in `src/agent/credential_sources.c, src/agent/credential_sources_ports.c`
+- `agent/credits_tracker.py` -> expected `src/agent/credits_tracker.c`, annotated in `src/agent/billing_usage.c, src/agent/credits_tracker.c, src/agent/credits_tracker_ports.c`
+- `agent/curator.py` -> expected `src/agent/curator.c`, annotated in `src/agent/curator.c, src/agent/curator_ports.c`
+- `agent/curator_backup.py` -> expected `src/agent/curator_backup.c`, annotated in `src/agent/curator_backup.c, src/agent/curator_backup_ports.c`
+- `agent/custom_entry_pool.py` -> expected `src/agent/custom_entry_pool.c`, annotated in `src/agent/auxiliary_custom_credentials.c, src/agent/custom_entry_pool.c, src/hermes_cli/runtime_provider_custom.c`
+- `agent/delegation_context.py` -> expected `src/agent/delegation_context.c`, annotated in `src/agent/delegation_context.c, src/agent/delegation_context_gaps3.c`
+- `agent/delegation_provider.py` -> expected `src/agent/delegation_provider.c`, annotated in `src/agent/agent_gaps.c`
+- `agent/delegation_registry.py` -> expected `src/agent/delegation_registry.c`, annotated in `src/agent/delegation_registry.c, src/cli/port_hermes_cli_misc.c`
+- `agent/display.py` -> expected `src/agent/display.c`, annotated in `src/agent/display.c, src/agent/display_core.c, src/agent/display_flow.c, src/agent/display_flow2.c, src/agent/display_helpers.c, src/agent/display_ports.c, src/agent/port_display.c, src/cli/display_diff.c, src/hermes_cli/display.c, src/hermes_cli/display_diff.c, src/hermes_cli/display_tool_preview.c`
+- `agent/empty_response_guard.py` -> expected `src/agent/empty_response_guard.c`, annotated in `src/agent/empty_response_guard.c, src/tools/clarify_gateway.c`
+- `agent/error_classifier.py` -> expected `src/agent/error_classifier.c`, annotated in `src/agent/error_classifier.c, src/agent/error_classifier_flow.c, src/agent/error_classifier_flow2.c, src/agent/fallback_cooldown_flow.c`
+- `agent/error_surface.py` -> expected `src/agent/error_surface.c`, annotated in `src/agent/error_surface.c, src/agent/error_surface_ports.c, src/agent/port_error_surface.c`
+- `agent/file_safety.py` -> expected `src/agent/file_safety.c`, annotated in `src/agent/file_safety.c, src/agent/file_safety_ports.c, src/hermes_cli/web_routers/files.c`
+- `agent/gemini_native_adapter.py` -> expected `src/agent/gemini_native_adapter.c`, annotated in `src/agent/chat_completions_ports.c, src/agent/gemini_cloudcode_adapter_methods.c, src/agent/gemini_native_adapter_gaps.c, src/agent/gemini_native_adapter_ports.c, src/agent/gemini_native_helpers2.c, src/agent/port_gemini_native_adapter.c, src/agent/provider_google.c, src/agent/transports/gemini_transport_flow.c, src/plugins/model-providers/gemini/client.c, src/plugins/model-providers/gemini/interactions.c`
+- `agent/gemini_schema.py` -> expected `src/agent/gemini_schema.c`, annotated in `src/agent/gemini_schema.c, src/plugins/model-providers/gemini/interactions.c`
+- `agent/i18n.py` -> expected `src/agent/i18n.c`, annotated in `src/agent/i18n_flow2.c, src/agent/i18n_ports.c, src/cli/cli_output_flow.c`
+- `agent/i18n_layers.py` -> expected `src/agent/i18n_layers.c`, annotated in `src/agent/i18n_flow2.c, src/agent/i18n_layers.c, src/cli/cli_output_flow.c`
+- `agent/image_eviction_policy.py` -> expected `src/agent/image_eviction_policy.c`, annotated in `src/agent/image_eviction_policy.c, src/agent/port_image_eviction_policy.c`
+- `agent/image_gen_provider.py` -> expected `src/agent/image_gen_provider.c`, annotated in `src/agent/image_gen_provider.c, src/agent/image_gen_provider_ports.c, src/agent/image_gen_provider_py_final.c`
+- `agent/image_routing.py` -> expected `src/agent/image_routing.c`, annotated in `src/agent/image_routing.c, src/agent/image_routing_ports.c, src/tools/util_helpers.c`
+- `agent/image_token_cost.py` -> expected `src/agent/image_token_cost.c`, annotated in `src/agent/image_token_cost.c, src/agent/port_image_token_cost.c, src/tools/skills_hub.c`
+- `agent/insights.py` -> expected `src/agent/insights.c`, annotated in `src/agent/insights.c, src/agent/insights_ports.c`
+- `agent/learn_prompt.py` -> expected `src/agent/learn_prompt.c`, annotated in `src/agent/core_helpers.c`
+- `agent/learning_graph.py` -> expected `src/agent/learning_graph.c`, annotated in `src/agent/learning_graph.c, src/agent/learning_graph_flow.c, src/hermes_cli/learning_graph_helpers.c`
+- `agent/learning_graph_render.py` -> expected `src/agent/learning_graph_render.c`, annotated in `src/agent/core_helpers.c, src/agent/learning_graph_render.c, src/agent/learning_graph_render_helpers.c, src/tools/todo.c`
+- `agent/lmstudio_reasoning.py` -> expected `src/agent/lmstudio_reasoning.c`, annotated in `src/agent/core_helpers.c`
+- `agent/local_prompt_progress.py` -> expected `src/agent/local_prompt_progress.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/local_prompt_progress.c`
+- `agent/lsp/__init__.py` -> expected `src/agent/lsp/__init__.c`, annotated in `src/agent/lsp/lsp_init_ports.c`
+- `agent/lsp/cli.py` -> expected `src/agent/lsp/cli.c`, annotated in `src/agent/lsp/lsp_cli_ports.c`
+- `agent/lsp/client.py` -> expected `src/agent/lsp/client.c`, annotated in `src/agent/lsp/client.c, src/agent/lsp/edit_check.c, src/agent/lsp/lsp_client.c, src/agent/lsp/lsp_client_gaps.c, src/agent/lsp/lsp_client_ports.c`
+- `agent/lsp/deferred.py` -> expected `src/agent/lsp/deferred.c`, annotated in `src/tools/lsp_tools_flow.c`
+- `agent/lsp/eventlog.py` -> expected `src/agent/lsp/eventlog.c`, annotated in `src/agent/lsp/lsp_eventlog.c, src/agent/lsp/lsp_eventlog_ports.c`
+- `agent/lsp/install.py` -> expected `src/agent/lsp/install.c`, annotated in `src/agent/lsp/lsp_install_ports.c`
+- `agent/lsp/manager.py` -> expected `src/agent/lsp/manager.c`, annotated in `src/agent/lsp/lsp_manager_ports.c, src/agent/lsp/manager.c`
+- `agent/lsp/protocol.py` -> expected `src/agent/lsp/protocol.c`, annotated in `src/agent/core_helpers.c, src/agent/lsp/lsp_protocol.c, src/agent/lsp/protocol.c`
+- `agent/lsp/range_shift.py` -> expected `src/agent/lsp/range_shift.c`, annotated in `src/agent/lsp/lsp_range_shift.c, src/agent/lsp/range_shift.c`
+- `agent/lsp/reporter.py` -> expected `src/agent/lsp/reporter.c`, annotated in `src/agent/lsp/lsp_reporter_ports.c, src/agent/lsp/reporter.c`
+- `agent/lsp/servers.py` -> expected `src/agent/lsp/servers.c`, annotated in `src/agent/lsp/lsp_servers.c, src/agent/lsp/lsp_servers_ports.c, src/agent/lsp/servers.c`
+- `agent/lsp/sync_diagnostics.py` -> expected `src/agent/lsp/sync_diagnostics.c`, annotated in `src/agent/lsp/sync_diagnostics.c, src/tools/lsp_tools_flow.c`
+- `agent/lsp/workspace.py` -> expected `src/agent/lsp/workspace.c`, annotated in `src/agent/lsp/lsp_workspace_ports.c`
+- `agent/manual_compression_feedback.py` -> expected `src/agent/manual_compression_feedback.c`, annotated in `src/agent/core_helpers.c`
+- `agent/markdown_tables.py` -> expected `src/agent/markdown_tables.c`, annotated in `src/agent/markdown_tables_ports.c, src/agent/port_markdown_tables.c, src/hermes_cli/helpers2.c`
+- `agent/memory_context.py` -> expected `src/agent/memory_context.c`, annotated in `src/agent/memory_context.c, src/agent/memory_manager_helpers.c, src/agent/memory_manager_wrappers.c, src/persistence/sqlite/_state/hermes_state_session2.c`
+- `agent/memory_manager.py` -> expected `src/agent/memory_manager.c`, annotated in `src/agent/gw_dispatch.c, src/agent/memory_manager_flow2.c, src/agent/memory_manager_flow3.c, src/agent/memory_manager_gaps.c, src/agent/memory_manager_ports.c, src/agent/memory_manager_wrappers.c, src/cli/cli_cmd_config.c`
+- `agent/memory_manager_tools.py` -> expected `src/agent/memory_manager_tools.c`, annotated in `src/agent/memory_manager_gaps.c, src/agent/memory_manager_helpers.c, src/agent/memory_manager_tools.c, src/agent/memory_manager_wrappers.c`
+- `agent/memory_provider.py` -> expected `src/agent/memory_provider.c`, annotated in `src/agent/conversation_loop.c, src/agent/memory_provider.c, src/agent/memory_provider_gaps3.c, src/agent/memory_provider_ports.c`
+- `agent/message_sanitization.py` -> expected `src/agent/message_sanitization.c`, annotated in `src/agent/agent_message_sanitize.c, src/agent/anthropic_adapter_ports.c, src/agent/anthropic_message_convert.c, src/agent/chat_completion_helpers_flow.c, src/agent/message_sanitization.c, src/agent/message_sanitization_gaps.c, src/agent/message_sanitization_ports.c, src/agent/message_sanitization_pure.c`
+- `agent/micro_compaction.py` -> expected `src/agent/micro_compaction.c`, annotated in `src/agent/context_compressor.c, src/agent/context_compressor_micro.c, src/agent/context_compressor_pure.c, src/agent/micro_compaction.c`
+- `agent/moa_trace.py` -> expected `src/agent/moa_trace.c`, annotated in `src/agent/moa_trace.c, src/agent/moa_trace_helpers.c`
+- `agent/model_metadata.py` -> expected `src/agent/model_metadata.c`, annotated in `src/agent/model_metadata.c, src/agent/model_metadata_flow2.c, src/agent/model_metadata_gaps.c, src/agent/model_metadata_ports.c, src/agent/port_image_token_cost.c, src/agent/port_model_metadata.c, src/agent/provider_metadata.c, src/cli/model_metadata_flow.c`
+- `agent/models_dev.py` -> expected `src/agent/models_dev.c`, annotated in `src/agent/models_dev.c, src/agent/models_dev_flow2.c, src/agent/models_dev_info.c, src/agent/models_dev_ports.c, src/agent/provider_metadata.c`
+- `agent/monitoring/emitter.py` -> expected `src/agent/monitoring/emitter.c`, annotated in `src/agent/monitoring/emitter.c, src/agent/monitoring/monitoring_emitter.c`
+- `agent/monitoring/events.py` -> expected `src/agent/monitoring/events.c`, annotated in `src/agent/monitoring/monitoring_events.c, src/agent/monitoring/monitoring_events_flow3.c`
+- `agent/monitoring/gateway_health.py` -> expected `src/agent/monitoring/gateway_health.c`, annotated in `src/agent/monitoring/gateway_health.c, src/agent/monitoring/health.c`
+- `agent/monitoring/gateway_health_export.py` -> expected `src/agent/monitoring/gateway_health_export.c`, annotated in `src/agent/monitoring/gateway_health_export.c, src/agent/monitoring/monitoring_health_export.c, src/agent/monitoring/monitoring_health_export_pure.c`
+- `agent/monitoring/otlp_exporter.py` -> expected `src/agent/monitoring/otlp_exporter.c`, annotated in `src/agent/monitoring/monitoring_health_export.c, src/agent/monitoring/monitoring_health_export_pure.c, src/agent/monitoring/otlp_exporter.c`
+- `agent/monitoring/policy.py` -> expected `src/agent/monitoring/policy.c`, annotated in `src/agent/monitoring/monitoring_policy.c, src/agent/monitoring/policy.c`
+- `agent/moonshot_schema.py` -> expected `src/agent/moonshot_schema.c`, annotated in `src/agent/moonshot_schema.c, src/agent/moonshot_schema_ports.c`
+- `agent/native_compaction.py` -> expected `src/agent/native_compaction.c`, annotated in `src/agent/native_compaction.c, src/agent/native_compaction_gaps.c`
+- `agent/nous_rate_guard.py` -> expected `src/agent/nous_rate_guard.c`, annotated in `src/agent/nous_rate_guard.c, src/agent/nous_rate_guard_flow2.c, src/agent/nous_rate_guard_ports.c`
+- `agent/onboarding.py` -> expected `src/agent/onboarding.c`, annotated in `src/agent/onboarding.c, src/agent/onboarding_ports.c`
+- `agent/oneshot.py` -> expected `src/agent/oneshot.c`, annotated in `src/agent/core_helpers.c, src/agent/oneshot.c, src/agent/port_agent_oneshot.c, src/hermes_cli/oneshot.c`
+- `agent/outbound_webhooks.py` -> expected `src/agent/outbound_webhooks.c`, annotated in `src/agent/outbound_webhooks.c, src/cli/cli_gaps.c`
+- `agent/pet/constants.py` -> expected `src/agent/pet/constants.c`, annotated in `src/agent/pet/constants.c, src/agent/pet/pet_constants.c, src/pet/pet_commands.c`
+- `agent/pet/generate/atlas.py` -> expected `src/agent/pet/generate/atlas.c`, annotated in `src/agent/pet/generate/atlas.c, src/agent/pet/generate/pet_atlas_flow2.c, src/pet/atlas.c`
+- `agent/pet/generate/imagegen.py` -> expected `src/agent/pet/generate/imagegen.c`, annotated in `src/agent/core_helpers.c, src/agent/pet/generate/imagegen.c, src/web_server.c`
+- `agent/pet/generate/prompts.py` -> expected `src/agent/pet/generate/prompts.c`, annotated in `src/agent/pet/generate/pet_prompts.c, src/agent/pet/generate/prompts.c`
+- `agent/pet/manifest.py` -> expected `src/agent/pet/manifest.c`, annotated in `src/agent/core_helpers.c, src/agent/pet/manifest.c, src/pet/pet_manifest.c`
+- `agent/pet/state.py` -> expected `src/agent/pet/state.c`, annotated in `src/agent/pet/pet_state.c, src/agent/pet/state.c`
+- `agent/pet/store.py` -> expected `src/agent/pet/store.c`, annotated in `src/agent/coding_context.c, src/agent/pet/pet_store.c, src/hermes_cli/tui_json_rpc.c, src/pet/pet_commands.c, src/pet/pet_render.c`
+- `agent/plugin_stream_hooks.py` -> expected `src/agent/plugin_stream_hooks.c`, annotated in `src/agent/outbound_webhooks.c, src/agent/plugin_stream_hooks.c`
+- `agent/portal_tags.py` -> expected `src/agent/portal_tags.c`, annotated in `src/agent/portal_tags.c, src/agent/portal_tags_gaps.c, src/agent/portal_tags_ports.c`
+- `agent/process_bootstrap.py` -> expected `src/agent/process_bootstrap.c`, annotated in `src/agent/core_helpers.c, src/agent/process_bootstrap.c, src/agent/process_bootstrap_gaps.c, src/agent/proxy_utils.c, src/tools/file.c`
+- `agent/prompt_builder.py` -> expected `src/agent/prompt_builder.c`, annotated in `src/agent/port_prompt_builder.c, src/agent/prompt_builder.c, src/agent/prompt_builder_gaps.c, src/agent/prompt_builder_guidance.c, src/agent/prompt_builder_ports.c`
+- `agent/prompt_cache_clock.py` -> expected `src/agent/prompt_cache_clock.c`, annotated in `src/agent/prompt_cache_clock.c, src/agent/prompt_cache_clock_flow2.c`
+- `agent/prompt_cache_scope.py` -> expected `src/agent/prompt_cache_scope.c`, annotated in `src/agent/prompt_cache_scope.c, src/agent/prompt_cache_scope_gaps.c`
+- `agent/prompt_caching.py` -> expected `src/agent/prompt_caching.c`, annotated in `src/agent/prompt_caching.c, src/agent/prompt_caching_flow.c, src/agent/prompt_caching_gaps.c, src/agent/prompt_caching_plan.c, src/agent/prompt_caching_ports.c, src/agent/prompt_caching_strip.c`
+- `agent/provider_registry.py` -> expected `src/agent/provider_registry.c`, annotated in `src/agent/delegation_registry.c, src/agent/provider_registry.c`
+- `agent/proxy_sources/iron_proxy.py` -> expected `src/agent/proxy_sources/iron_proxy.c`, annotated in `src/agent/proxy_sources/iron_proxy.c, src/agent/proxy_sources/iron_proxy_ports.c, src/hermes_cli/environments_file_sync.c`
+- `agent/rate_limit_tracker.py` -> expected `src/agent/rate_limit_tracker.c`, annotated in `src/agent/core_helpers.c, src/agent/rate_limit_tracker.c`
+- `agent/reasoning_summaries.py` -> expected `src/agent/reasoning_summaries.c`, annotated in `src/agent/chat_completion_helpers_flow.c, src/agent/chat_completion_helpers_relay.c`
+- `agent/redact.py` -> expected `src/agent/redact.c`, annotated in `src/agent/redact.c, src/agent/redact_flow.c, src/agent/redact_flow2.c, src/agent/redact_gaps.c, src/agent/redact_helpers.c, src/agent/redact_ports.c, src/plugins/platforms/bluebubbles/redact.c`
+- `agent/relay_llm.py` -> expected `src/agent/relay_llm.c`, annotated in `src/agent/relay_llm.c, src/agent/relay_llm_gaps.c`
+- `agent/repetition_guard.py` -> expected `src/agent/repetition_guard.c`, annotated in `src/agent/port_repetition_guard.c, src/agent/repetition_guard.c`
+- `agent/replayed_reasoning.py` -> expected `src/agent/replayed_reasoning.c`, annotated in `src/agent/anthropic_message_convert.c, src/agent/provider_metadata.c, src/agent/replayed_reasoning.c`
+- `agent/retry_utils.py` -> expected `src/agent/retry_utils.c`, annotated in `src/agent/retry_utils.c, src/agent/retry_utils_ports.c`
+- `agent/review_engine.py` -> expected `src/agent/review_engine.c`, annotated in `src/agent/review_engine.c, src/agent/review_engine_gaps3.c`
+- `agent/runtime_cwd.py` -> expected `src/agent/runtime_cwd.c`, annotated in `src/agent/runtime_cwd.c, src/agent/runtime_cwd_gaps3.c, src/agent/runtime_cwd_ports.c`
+- `agent/runtime_session_child.py` -> expected `src/agent/runtime_session_child.c`, annotated in `src/agent/agent_gaps.c, src/agent/runtime_session_child.c`
+- `agent/sdk_transform_bypass.py` -> expected `src/agent/sdk_transform_bypass.c`, annotated in `src/agent/codex_runtime.c, src/agent/sdk_transform_bypass.c`
+- `agent/secret_scope.py` -> expected `src/agent/secret_scope.c`, annotated in `src/agent/port_agent_secret_scope.c, src/agent/secret_scope.c`
+- `agent/secret_sources/_cache.py` -> expected `src/agent/secret_sources/_cache.c`, annotated in `src/agent/secret_sources/_cache.c, src/agent/secret_sources/secret_sources_cache_ports.c`
+- `agent/secret_sources/base.py` -> expected `src/agent/secret_sources/base.c`, annotated in `src/agent/secret_sources/bitwarden_ports.c, src/agent/secret_sources/onepassword_ports.c, src/agent/secret_sources/secret_common.c, src/agent/secret_sources/secret_sources_base_ports.c, src/agent/secret_sources/secret_sources_command_ports.c, src/agent/secret_sources_helpers.c`
+- `agent/secret_sources/bitwarden.py` -> expected `src/agent/secret_sources/bitwarden.c`, annotated in `src/agent/secret_sources/bitwarden.c, src/agent/secret_sources/bitwarden_ports.c, src/agent/secret_sources_helpers.c, src/hermes_cli/environments_file_sync.c, src/secrets.c`
+- `agent/secret_sources/command.py` -> expected `src/agent/secret_sources/command.c`, annotated in `src/agent/secret_sources/command.c, src/agent/secret_sources/secret_common.c, src/agent/secret_sources/secret_sources_command_ports.c`
+- `agent/secret_sources/onepassword.py` -> expected `src/agent/secret_sources/onepassword.c`, annotated in `src/agent/secret_sources/onepassword.c, src/agent/secret_sources/onepassword_ports.c, src/agent/secret_sources_helpers.c`
+- `agent/session_activity.py` -> expected `src/agent/session_activity.c`, annotated in `src/agent/port_session_activity.c, src/agent/session_activity.c`
+- `agent/session_persistence.py` -> expected `src/agent/session_persistence.c`, annotated in `src/agent/session_persistence.c, src/cli/cli_hermes_cli_methods.c`
+- `agent/side_question_request.py` -> expected `src/agent/side_question_request.c`, annotated in `src/agent/port_side_question_request.c, src/agent/side_question_request.c`
+- `agent/skill_bundles.py` -> expected `src/agent/skill_bundles.c`, annotated in `src/agent/port_skill_bundles.c, src/agent/skill_bundles.c, src/agent/skill_bundles_ports.c, src/hermes_cli/helpers2.c`
+- `agent/skill_commands.py` -> expected `src/agent/skill_commands.c`, annotated in `src/agent/port_skill_commands.c, src/agent/skill_commands.c, src/agent/skill_commands_ports.c, src/hermes_cli/helpers2.c`
+- `agent/skill_preprocessing.py` -> expected `src/agent/skill_preprocessing.c`, annotated in `src/agent/skill_preprocessing_ports.c`
+- `agent/skill_utils.py` -> expected `src/agent/skill_utils.c`, annotated in `src/agent/core_helpers.c, src/agent/port_agent_skill_utils.c, src/agent/skill_utils.c, src/agent/skill_utils_wrappers.c, src/tools/skills_tool.c`
+- `agent/sleep_clock.py` -> expected `src/agent/sleep_clock.c`, annotated in `src/agent/agent_gaps.c, src/agent/sleep_clock.c`
+- `agent/stream_diag.py` -> expected `src/agent/stream_diag.c`, annotated in `src/agent/stream_diag.c, src/agent/stream_diag_ports.c`
+- `agent/stream_max_lifetime.py` -> expected `src/agent/stream_max_lifetime.c`, annotated in `src/agent/agent_gaps.c, src/agent/stream_max_lifetime.c`
+- `agent/subdirectory_hints.py` -> expected `src/agent/subdirectory_hints.c`, annotated in `src/agent/subdir_hints.c, src/agent/subdirectory_hints_ports.c`
+- `agent/subscription_view.py` -> expected `src/agent/subscription_view.c`, annotated in `src/agent/core_helpers.c, src/agent/subscription_view.c`
+- `agent/system_prompt.py` -> expected `src/agent/system_prompt.c`, annotated in `src/agent/system_prompt.c, src/agent/system_prompt_gaps.c, src/agent/system_prompt_ports.c`
+- `agent/terminal_env_provider.py` -> expected `src/agent/terminal_env_provider.c`, annotated in `src/agent/terminal_env_provider.c, src/cli/cli_gaps.c, src/cli/port_micro_env.c`
+- `agent/terminal_image.py` -> expected `src/agent/terminal_image.c`, annotated in `src/agent/pet/pet_render.c, src/agent/terminal_image.c`
+- `agent/think_scrubber.py` -> expected `src/agent/think_scrubber.c`, annotated in `src/agent/memory_manager_ports.c, src/agent/think_scrubber.c, src/agent/think_scrubber_helpers2.c, src/agent/think_scrubber_tags.c`
+- `agent/thread_scoped_output.py` -> expected `src/agent/thread_scoped_output.c`, annotated in `src/agent/thread_scoped_output.c, src/agent/thread_scoped_output_ports.c, src/cli/cli.c`
+- `agent/title_generator.py` -> expected `src/agent/title_generator.c`, annotated in `src/agent/title.c, src/agent/title_generator.c, src/agent/title_generator_ports.c`
+- `agent/tool_dispatch_helpers.py` -> expected `src/agent/tool_dispatch_helpers.c`, annotated in `src/agent/core_helpers.c, src/agent/tool_dispatch_helpers.c, src/agent/tool_dispatch_helpers_gaps.c`
+- `agent/tool_executor.py` -> expected `src/agent/tool_executor.c`, annotated in `src/agent/tool_executor.c, src/agent/tool_executor_flow.c, src/agent/tool_executor_gaps.c, src/agent/tool_executor_ports.c, src/agent/tool_result_processing_flow.c, src/tools/tool_result.c`
+- `agent/tool_guardrails.py` -> expected `src/agent/tool_guardrails.c`, annotated in `src/agent/tool_guardrails.c, src/agent/tool_guardrails_flow3.c, src/agent/tool_guardrails_gaps.c, src/agent/tool_guardrails_ports.c`
+- `agent/tool_result_classification.py` -> expected `src/agent/tool_result_classification.c`, annotated in `src/agent/core_helpers.c, src/agent/tool_result_classification.c`
+- `agent/trace_upload.py` -> expected `src/agent/trace_upload.c`, annotated in `src/agent/core_helpers.c, src/agent/trace_upload.c`
+- `agent/trajectory.py` -> expected `src/agent/trajectory.c`, annotated in `src/agent/trajectory_ports.c`
+- `agent/transcription_provider.py` -> expected `src/agent/transcription_provider.c`, annotated in `src/agent/transcription_provider.c, src/agent/transcription_provider_ports.c, src/tools/voice_mode.c`
+- `agent/transcription_registry.py` -> expected `src/agent/transcription_registry.c`, annotated in `src/agent/transcription_registry.c, src/tools/transcribe.c`
+- `agent/transports/__init__.py` -> expected `src/agent/transports/__init__.c`, annotated in `src/agent/transports/transports_init_ports.c`
+- `agent/transports/base.py` -> expected `src/agent/transports/base.c`, annotated in `src/agent/transports/transport_common.c, src/agent/transports/transports_base_ports.c`
+- `agent/transports/codex.py` -> expected `src/agent/transports/codex.c`, annotated in `src/agent/transports/codex.c, src/agent/transports/codex_app_server_session.c, src/agent/transports/codex_gaps.c, src/agent/transports/codex_transport_flow.c, src/agent/transports/transports_codex_ports.c`
+- `agent/transports/codex_app_server_session.py` -> expected `src/agent/transports/codex_app_server_session.c`, annotated in `src/agent/transports/codex_app_server_session.c, src/agent/transports/codex_app_server_session_ports.c`
+- `agent/transports/codex_event_projector.py` -> expected `src/agent/transports/codex_event_projector.c`, annotated in `src/agent/codex_responses_adapter_ports.c, src/agent/transports/codex_event_projector.c, src/agent/transports/codex_event_projector_ports.c`
+- `agent/tts_provider.py` -> expected `src/agent/tts_provider.c`, annotated in `src/agent/tts_provider.c, src/agent/tts_provider_ports.c`
+- `agent/turn_context.py` -> expected `src/agent/turn_context.c`, annotated in `src/agent/core_helpers.c, src/agent/port_agent_turn_context.c, src/agent/turn_context.c, src/agent/turn_context_gaps.c, src/gateway/platforms/api_server_turn_boundary.c, src/gateway/run_pure2.c`
+- `agent/turn_finalizer.py` -> expected `src/agent/turn_finalizer.c`, annotated in `src/agent/turn_finalizer.c, src/agent/turn_finalizer_gaps.c`
+- `agent/turn_liveness.py` -> expected `src/agent/turn_liveness.c`, annotated in `src/agent/turn_liveness.c, src/agent/turn_liveness_gaps.c`
+- `agent/turn_recovery.py` -> expected `src/agent/turn_recovery.c`, annotated in `src/agent/auxiliary_client_helpers.c, src/agent/conversation_loop_ports.c, src/agent/turn_recovery.c`
+- `agent/turn_summary.py` -> expected `src/agent/turn_summary.c`, annotated in `src/agent/port_turn_summary.c, src/agent/turn_summary.c`
+- `agent/usage_anchor.py` -> expected `src/agent/usage_anchor.c`, annotated in `src/agent/model_metadata_gaps.c, src/agent/usage_anchor.c`
+- `agent/usage_pricing.py` -> expected `src/agent/usage_pricing.c`, annotated in `src/agent/usage_pricing.c, src/agent/usage_pricing_flow.c, src/agent/usage_pricing_ports.c, src/hermes_cli/helpers2.c`
+- `agent/vault_backends/unlock.py` -> expected `src/agent/vault_backends/unlock.c`, annotated in `src/agent/web_deps.c`
+- `agent/vault_login_classifier.py` -> expected `src/agent/vault_login_classifier.c`, annotated in `src/agent/port_vault_login_classifier.c, src/agent/port_vault_login_js.c, src/agent/vault_login_classifier.c, src/cli/vault_login_tokens.c`
+- `agent/verification_evidence.py` -> expected `src/agent/verification_evidence.c`, annotated in `src/agent/coding_context.c, src/agent/core_helpers.c, src/agent/verif_evidence_flow2.c, src/agent/verif_evidence_wrappers.c, src/agent/verification_evidence.c`
+- `agent/verification_stop.py` -> expected `src/agent/verification_stop.c`, annotated in `src/agent/verification_stop.c, src/gateway/run.c, src/hermes_cli/verification_stop_helpers.c`
+- `agent/verify/environment.py` -> expected `src/agent/verify/environment.c`, annotated in `src/agent/verify/environment.c, src/agent/verify/verify_environment.c`
+- `agent/verify/recipes.py` -> expected `src/agent/verify/recipes.c`, annotated in `src/agent/verify/recipes.c, src/agent/verify/verify_recipes.c`
+- `agent/verify/runner.py` -> expected `src/agent/verify/runner.c`, annotated in `src/agent/verify/runner.c, src/agent/verify/verify_runner.c`
+- `agent/vertex_adapter.py` -> expected `src/agent/vertex_adapter.c`, annotated in `src/agent/vertex_adapter.c, src/agent/vertex_adapter_helpers.c`
+- `agent/video_gen_provider.py` -> expected `src/agent/video_gen_provider.c`, annotated in `src/agent/auxiliary_client.c, src/agent/video_gen_provider.c, src/agent/video_gen_provider_ports.c, src/tools/video_gen.c, src/tools/video_gen_provider.c`
+- `agent/web_search_provider.py` -> expected `src/agent/web_search_provider.c`, annotated in `src/agent/web_search_provider.c, src/agent/web_search_provider_ports.c`
+- `agent/web_search_registry.py` -> expected `src/agent/web_search_registry.c`, annotated in `src/agent/web_search_registry.c, src/agent/web_search_registry_ports.c, src/tools/web_search_registry.c`
+- `cron/blueprint_catalog.py` -> expected `src/cron/blueprint_catalog.c`, annotated in `src/cron/blueprint_catalog.c, src/cron/blueprint_catalog_helpers.c`
+- `cron/blueprint_plugins.py` -> expected `src/cron/blueprint_plugins.c`, annotated in `src/cli/cli_gaps.c, src/cron/blueprint_plugins.c`
+- `cron/executions.py` -> expected `src/cron/executions.c`, annotated in `src/agent/monitoring/cron_health.c, src/agent/nous_rate_guard.c, src/cron/executions.c`
+- `cron/incidents.py` -> expected `src/cron/incidents.c`, annotated in `src/cron/cron_incidents_flow2.c, src/cron/incidents.c, src/cron/incidents_gaps.c`
+- `cron/job_args.py` -> expected `src/cron/job_args.c`, annotated in `src/cron/job_args.c, src/tools/cronjob_tools.c, src/tools/cronjob_tools_gaps.c, src/tools/util_helpers.c`
+- `cron/jobs.py` -> expected `src/cron/jobs.c`, annotated in `src/cron/cron_jobs_axes.c, src/cron/cron_jobs_fields.c, src/cron/cron_jobs_flow.c, src/cron/cron_jobs_flow2.c, src/cron/cron_jobs_paths.c, src/cron/cron_jobs_sched.c, src/cron/cron_jobs_time2.c, src/cron/jobs.c, src/cron/jobs_gaps.c, src/cron/jobs_helpers.c, src/cron/port_cron_jobs.c, src/cron/port_cron_jobs_helpers.c, src/cron/port_jobs_pure.c, src/cron/scheduler.c, src/hermes_cli/cli.c`
+- `cron/jobs_invariants.py` -> expected `src/cron/jobs_invariants.c`, annotated in `src/cron/jobs.c, src/cron/jobs_invariants.c`
+- `cron/lifecycle_guard.py` -> expected `src/cron/lifecycle_guard.c`, annotated in `src/cron/lifecycle_guard.c, src/cron/lifecycle_guard_flow2.c, src/cron/lifecycle_guard_gaps.c`
+- `cron/notepad.py` -> expected `src/cron/notepad.c`, annotated in `src/cron/notepad.c, src/cron/port_cron_notepad.c`
+- `cron/occurrences.py` -> expected `src/cron/occurrences.c`, annotated in `src/cron/jobs_helpers.c, src/cron/occurrences.c`
+- `cron/prompt_scan.py` -> expected `src/cron/prompt_scan.c`, annotated in `src/cli/port_cronjob_prompt_scan.c, src/cron/prompt_scan.c, src/tools/cron_prompt_sanitize.c, src/tools/cronjob_tools.c`
+- `cron/scheduler.py` -> expected `src/cron/scheduler.c`, annotated in `src/agent/scheduler_flow2.c, src/cron/port_scheduler_flow.c, src/cron/scheduler.c, src/cron/scheduler_delivery.c, src/cron/scheduler_gaps.c, src/cron/scheduler_helpers.c, src/cron/scheduler_ports.c, src/cron/scheduler_runtime.c, src/cron/scheduler_runtime_impl.c, src/cron/scheduler_toolsets.c, src/hermes_cli/web_server_paths.c`
+- `cron/scheduler_delivery.py` -> expected `src/cron/scheduler_delivery.c`, annotated in `src/cron/scheduler.c, src/cron/scheduler_delivery.c, src/cron/scheduler_delivery_flow2.c, src/cron/scheduler_gaps.c, src/cron/scheduler_helpers.c, src/cron/scheduler_ports.c, src/cron/scheduler_prompt.c, src/cron/scheduler_runtime.c, src/cron/scheduler_runtime_impl.c`
+- `cron/scheduler_liveness.py` -> expected `src/cron/scheduler_liveness.c`, annotated in `src/cron/scheduler_gaps.c, src/cron/scheduler_liveness.c`
+- `cron/scheduler_preflight.py` -> expected `src/cron/scheduler_preflight.c`, annotated in `src/cron/scheduler.c, src/cron/scheduler_delivery.c, src/cron/scheduler_gaps.c, src/cron/scheduler_preflight.c`
+- `cron/scheduler_prompt.py` -> expected `src/cron/scheduler_prompt.c`, annotated in `src/cron/scheduler_prompt.c, src/cron/scheduler_script.c`
+- `cron/scheduler_provider.py` -> expected `src/cron/scheduler_provider.c`, annotated in `src/cron/scheduler_provider.c, src/cron/scheduler_provider_ports.c`
+- `cron/scheduler_script.py` -> expected `src/cron/scheduler_script.c`, annotated in `src/cron/scheduler.c, src/cron/scheduler_gaps.c, src/cron/scheduler_script.c`
+- `cron/scheduler_tick.py` -> expected `src/cron/scheduler_tick.c`, annotated in `src/cli/port_scheduler_tick.c, src/cron/scheduler_tick.c`
+- `cron/scripts/classify_items.py` -> expected `src/cron/scripts/classify_items.c`, annotated in `src/cron/jobs.c, src/cron/scripts/classify_items.c, src/hermes_cli/models_net.c`
+- `cron/skill_blueprints.py` -> expected `src/cron/skill_blueprints.c`, annotated in `src/cron/blueprints.c, src/cron/skill_blueprints.c`
+- `gateway/authz_mixin.py` -> expected `src/gateway/authz_mixin.c`, annotated in `src/gateway/authz_mixin.c, src/gateway/authz_mixin_gaps.c`
+- `gateway/bot_loop_guard.py` -> expected `src/gateway/bot_loop_guard.c`, annotated in `src/cli/cli_gaps.c, src/gateway/bot_loop_guard.c`
+- `gateway/channel_directory.py` -> expected `src/gateway/channel_directory.c`, annotated in `src/cli/cli_cmd_gateway.c, src/gateway/channel_directory.c, src/hermes_cli/channel_directory.c`
+- `gateway/code_skew.py` -> expected `src/gateway/code_skew.c`, annotated in `src/gateway/code_skew_ports.c`
+- `gateway/config.py` -> expected `src/gateway/config.c`, annotated in `src/gateway/config.c, src/gateway/config_helpers2.c, src/gateway/config_ports.c`
+- `gateway/cwd_placeholder.py` -> expected `src/gateway/cwd_placeholder.c`, annotated in `src/agent/auxiliary_client.c, src/gateway/cwd_placeholder.c`
+- `gateway/drain_control.py` -> expected `src/gateway/drain_control.c`, annotated in `src/gateway/drain_control.c, src/hermes_cli/drain_control_helpers.c`
+- `gateway/host_topology.py` -> expected `src/gateway/host_topology.c`, annotated in `src/cli/port_micro_env.c, src/gateway/host_topology.c`
+- `gateway/hosted_room_execution_policy.py` -> expected `src/gateway/hosted_room_execution_policy.c`, annotated in `src/gateway/hosted_room_execution_policy.c, src/gateway/port_hosted_room_execution_policy.c`
+- `gateway/hosted_room_peer.py` -> expected `src/gateway/hosted_room_peer.c`, annotated in `src/gateway/hosted_room_peer.c, src/gateway/hosted_room_peer_gaps.c`
+- `gateway/hosted_rooms_common.py` -> expected `src/gateway/hosted_rooms_common.c`, annotated in `src/cli/port_hosted_rooms.c, src/gateway/hosted_room_authority_history.c, src/gateway/hosted_rooms_common.c, src/gateway/port_hosted_rooms_common.c`
+- `gateway/kanban_watchers_common.py` -> expected `src/gateway/kanban_watchers_common.c`, annotated in `src/gateway/kanban_watchers.c, src/gateway/kanban_watchers_common.c`
+- `gateway/kanban_watchers_notifier.py` -> expected `src/gateway/kanban_watchers_notifier.c`, annotated in `src/gateway/kanban_watchers_gaps.c, src/gateway/kanban_watchers_notifier.c`
+- `gateway/lifecycle_ledger.py` -> expected `src/gateway/lifecycle_ledger.c`, annotated in `src/gateway/lifecycle_ledger.c, src/gateway/lifecycle_ledger_gaps3.c`
+- `gateway/memory_status.py` -> expected `src/gateway/memory_status.c`, annotated in `src/gateway/memory_status.c, src/gateway/port_memory_status.c`
+- `gateway/message_timestamps.py` -> expected `src/gateway/message_timestamps.c`, annotated in `src/gateway/message_timestamps_ports.c`
+- `gateway/mirror.py` -> expected `src/gateway/mirror.c`, annotated in `src/gateway/mirror.c, src/hermes_cli/mirror.c`
+- `gateway/outbound/send.py` -> expected `src/gateway/outbound/send.c`, annotated in `src/gateway/outbound/send.c, src/tools/send_message.c, src/tools/send_message_tool.c`
+- `gateway/outbound/senders.py` -> expected `src/gateway/outbound/senders.c`, annotated in `src/tools/send_message_tool.c, src/tools/util_helpers.c`
+- `gateway/outbound/targets.py` -> expected `src/gateway/outbound/targets.c`, annotated in `src/gateway/outbound/targets.c, src/tools/send_message_target.c, src/tools/send_message_tool.c`
+- `gateway/pairing.py` -> expected `src/gateway/pairing.c`, annotated in `src/gateway/pairing.c, src/gateway/pairing_helpers.c, src/gateway/pairing_util.c, src/gateway/run_inbound_unauthorized.c, src/plugins/plugin_google_meet.c`
+- `gateway/platform_activation.py` -> expected `src/gateway/platform_activation.c`, annotated in `src/gateway/platform_activation.c, src/gateway/port_gateway_platform_activation.c`
+- `gateway/platform_registry.py` -> expected `src/gateway/platform_registry.c`, annotated in `src/gateway/platform_registry.c, src/gateway/platform_registry_ports.c, src/gateway/platforms/platform_registry_flow.c`
+- `gateway/platforms/_http_client_limits.py` -> expected `src/gateway/platforms/_http_client_limits.c`, annotated in `src/gateway/platforms/_http_client_limits.c, src/gateway/platforms/http_client_limits.c`
+- `gateway/platforms/access_policy_mixin.py` -> expected `src/gateway/platforms/access_policy_mixin.c`, annotated in `src/cli/cli_gaps.c, src/cli/port_micro_env.c, src/gateway/authz_mixin.c`
+- `gateway/platforms/api_server_memory_sessions.py` -> expected `src/gateway/platforms/api_server_memory_sessions.c`, annotated in `src/cli/cli_gaps.c`
+- `gateway/platforms/api_server_openai_routes.py` -> expected `src/gateway/platforms/api_server_openai_routes.c`, annotated in `src/gateway/platforms/api_server_adapter_chat.c, src/gateway/platforms/api_server_adapter_responses.c, src/gateway/platforms/openai_routes_flow.c, src/gateway/platforms/openai_routes_flow2.c`
+- `gateway/platforms/api_server_request_options.py` -> expected `src/gateway/platforms/api_server_request_options.c`, annotated in `src/gateway/platforms/api_server_ports.c, src/gateway/platforms/api_server_request_options.c`
+- `gateway/platforms/api_server_turn_boundary.py` -> expected `src/gateway/platforms/api_server_turn_boundary.c`, annotated in `src/gateway/api_server_turn_boundary.c, src/gateway/platforms/api_server_turn_boundary.c`
+- `gateway/platforms/base_exec_approval.py` -> expected `src/gateway/platforms/base_exec_approval.c`, annotated in `src/gateway/run_turn_runner_approval_settle.c, src/gateway/run_turn_runner_approval_text.c`
+- `gateway/platforms/base_media_flags.py` -> expected `src/gateway/platforms/base_media_flags.c`, annotated in `src/gateway/platforms/base_media_flags.c, src/gateway/relay/adapter_inbound_media.c`
+- `gateway/platforms/base_streaming_tts.py` -> expected `src/gateway/platforms/base_streaming_tts.c`, annotated in `src/gateway/platforms/base_streaming_tts.c, src/gateway/streaming_tts_consumer.c`
+- `gateway/platforms/docker_media_paths.py` -> expected `src/gateway/platforms/docker_media_paths.c`, annotated in `src/gateway/platforms/base_gaps.c`
+- `gateway/platforms/event.py` -> expected `src/gateway/platforms/event.c`, annotated in `src/gateway/platforms/event.c, src/gateway/platforms/platforms_base_helpers.c, src/gateway/relay/media.c`
+- `gateway/platforms/helpers.py` -> expected `src/gateway/platforms/helpers.c`, annotated in `src/cli/cli_cmd_session.c, src/gateway/platforms/base_chunking.c, src/gateway/platforms/helpers.c, src/gateway/platforms/platforms_helpers.c, src/gateway/platforms/platforms_helpers_flow.c, src/gateway/platforms/platforms_helpers_md.c, src/gateway/platforms/platforms_helpers_ports.c, src/hermes_cli/platforms_helpers.c, src/plugins/platforms/photon/adapter.c, src/plugins/platforms/telegram/telegram_batching.c, src/plugins/platforms/telegram/telegram_media_budget.c`
+- `gateway/platforms/media_cache.py` -> expected `src/gateway/platforms/media_cache.c`, annotated in `src/gateway/platforms/media_cache.c, src/plugins/platforms/signal/adapter.c`
+- `gateway/platforms/msgraph_webhook.py` -> expected `src/gateway/platforms/msgraph_webhook.c`, annotated in `src/gateway/platforms/msgraph_webhook_helpers.c, src/gateway/platforms/msgraph_webhook_ports.c, src/gateway/platforms/msgraph_webhook_security.c`
+- `gateway/platforms/shared_ingress.py` -> expected `src/gateway/platforms/shared_ingress.c`, annotated in `src/gateway/platforms/tcp_site.c`
+- `gateway/platforms/webhook.py` -> expected `src/gateway/platforms/webhook.c`, annotated in `src/gateway/platforms/webhook.c, src/gateway/platforms/webhook_helpers.c, src/gateway/platforms/webhook_ports.c, src/hermes_cli/web_server_ws_auth.c`
+- `gateway/platforms/webhook_coalesce.py` -> expected `src/gateway/platforms/webhook_coalesce.c`, annotated in `src/cli/cli_gaps.c, src/gateway/platforms/webhook_coalesce.c`
+- `gateway/plugin_keyless_inject.py` -> expected `src/gateway/plugin_keyless_inject.c`, annotated in `src/gateway/gateway_gaps.c, src/gateway/plugin_keyless_inject.c`
+- `gateway/profile_routing.py` -> expected `src/gateway/profile_routing.c`, annotated in `src/gateway/port_gateway_profile_routing.c, src/gateway/profile_routing.c`
+- `gateway/relay/__init__.py` -> expected `src/gateway/relay/__init__.c`, annotated in `src/gateway/relay/relay_init_ports.c`
+- `gateway/relay/adapter.py` -> expected `src/gateway/relay/adapter.c`, annotated in `src/gateway/relay/adapter.c, src/gateway/relay/inbound_admission.c, src/gateway/relay/relay_adapter.c, src/gateway/relay/relay_adapter_flow.c, src/gateway/relay/relay_adapter_helpers.c, src/gateway/relay/relay_adapter_ops.c, src/gateway/relay/relay_adapter_ports.c, src/gateway/relay_adapter_flow2.c`
+- `gateway/relay/adapter_discord_interaction.py` -> expected `src/gateway/relay/adapter_discord_interaction.c`, annotated in `src/gateway/relay/adapter.c, src/gateway/relay/relay_adapter_helpers.c`
+- `gateway/relay/auth.py` -> expected `src/gateway/relay/auth.c`, annotated in `src/gateway/relay/auth.c, src/gateway/relay/relay_auth.c, src/gateway/relay/relay_auth_helpers2.c`
+- `gateway/relay/descriptor.py` -> expected `src/gateway/relay/descriptor.c`, annotated in `src/gateway/relay/relay_descriptor.c, src/gateway/relay/relay_descriptor_flow3.c, src/gateway/relay/relay_descriptor_flow4.c`
+- `gateway/relay/media.py` -> expected `src/gateway/relay/media.c`, annotated in `src/cli/cli_gaps.c, src/gateway/relay/media.c, src/gateway/relay/port_media_labels.c, src/gateway/relay/relay_media.c`
+- `gateway/relay/transport.py` -> expected `src/gateway/relay/transport.c`, annotated in `src/gateway/relay/relay_transport.c, src/gateway/relay/relay_transport_ports.c, src/gateway/relay/relay_ws_transport.c`
+- `gateway/relay/ws_transport.py` -> expected `src/gateway/relay/ws_transport.c`, annotated in `src/gateway/relay/relay_ws_transport.c, src/gateway/relay/relay_ws_transport_ports.c, src/gateway/relay/relay_ws_transport_py_parity.c, src/gateway/relay/ws_transport.c, src/gateway/relay_protocol_flow.c`
+- `gateway/restart.py` -> expected `src/gateway/restart.c`, annotated in `src/gateway/restart.c, src/gateway/restart_gaps.c`
+- `gateway/run.py` -> expected `src/gateway/run.c`, annotated in `src/gateway/authz_mixin.c, src/gateway/gateway_run_flow2.c, src/gateway/gateway_run_flow3.c, src/gateway/gateway_run_flow4.c, src/gateway/gateway_runner.c, src/gateway/gateway_runtime.c, src/gateway/platforms/helpers.c, src/gateway/port_gateway_run.c, src/gateway/run.c, src/gateway/run_deps.c, src/gateway/run_flow.c, src/gateway/run_gaps.c, src/gateway/run_helpers.c, src/gateway/run_ports.c, src/gateway/run_pure2.c, src/gateway/run_wrappers.c, src/hermes_cli/commands_mixin_wrappers.c`
+- `gateway/run_agent_cache.py` -> expected `src/gateway/run_agent_cache.c`, annotated in `src/gateway/run.c, src/gateway/run_agent.c, src/gateway/run_agent_cache.c, src/gateway/run_wrappers.c`
+- `gateway/run_common.py` -> expected `src/gateway/run_common.c`, annotated in `src/gateway/run.c, src/gateway/run_common.c, src/gateway/run_helpers.c`
+- `gateway/run_config_loaders.py` -> expected `src/gateway/run_config_loaders.c`, annotated in `src/gateway/gateway_runtime.c, src/gateway/run.c, src/gateway/run_config_loaders.c, src/gateway/run_gaps.c, src/gateway/run_wrappers.c`
+- `gateway/run_goals.py` -> expected `src/gateway/run_goals.c`, annotated in `src/gateway/run.c, src/gateway/run_goals.c, src/gateway/run_wrappers.c`
+- `gateway/run_inbound.py` -> expected `src/gateway/run_inbound.c`, annotated in `src/gateway/gateway_inbound_flow.c, src/gateway/run.c, src/gateway/run_inbound.c, src/gateway/run_inbound_flow.c, src/gateway/run_inbound_flow3.c, src/gateway/run_ports.c, src/gateway/run_wrappers.c`
+- `gateway/run_inbound_transcription.py` -> expected `src/gateway/run_inbound_transcription.c`, annotated in `src/gateway/run_wrappers.c`
+- `gateway/run_inbound_unauthorized.py` -> expected `src/gateway/run_inbound_unauthorized.c`, annotated in `src/cli/port_run_inbound_unauthorized.c, src/gateway/run_inbound_unauthorized.c`
+- `gateway/run_notifications_ownership.py` -> expected `src/gateway/run_notifications_ownership.c`, annotated in `src/gateway/run_notifications_ownership.c, src/gateway/run_wrappers.c`
+- `gateway/run_notifications_update.py` -> expected `src/gateway/run_notifications_update.c`, annotated in `src/gateway/run_notifications_update.c, src/gateway/run_wrappers.c`
+- `gateway/run_topics.py` -> expected `src/gateway/run_topics.c`, annotated in `src/gateway/run.c, src/gateway/run_gaps.c, src/gateway/run_pure2.c, src/gateway/run_topics.c, src/gateway/run_wrappers.c`
+- `gateway/run_turn.py` -> expected `src/gateway/run_turn.c`, annotated in `src/gateway/run_agent.c, src/gateway/run_pure2.c, src/gateway/run_turn.c, src/gateway/run_wrappers.c`
+- `gateway/run_turn_prepare.py` -> expected `src/gateway/run_turn_prepare.c`, annotated in `src/gateway/run_turn_prepare.c, src/gateway/run_wrappers.c`
+- `gateway/run_turn_progress.py` -> expected `src/gateway/run_turn_progress.c`, annotated in `src/gateway/run.c, src/gateway/run_turn_progress.c, src/gateway/turn_progress_flow.c`
+- `gateway/run_turn_runner_clarify_delivery.py` -> expected `src/gateway/run_turn_runner_clarify_delivery.c`, annotated in `src/gateway/run_wrappers.c`
+- `gateway/run_voice.py` -> expected `src/gateway/run_voice.c`, annotated in `src/gateway/run_gaps.c, src/gateway/run_pure2.c, src/gateway/run_voice.c, src/gateway/run_wrappers.c`
+- `gateway/run_watchers.py` -> expected `src/gateway/run_watchers.c`, annotated in `src/gateway/run_gaps.c, src/gateway/run_watchers.c`
+- `gateway/scale_to_zero.py` -> expected `src/gateway/scale_to_zero.c`, annotated in `src/gateway/scale_to_zero.c, src/gateway/scale_to_zero_gaps3.c, src/gateway/scale_to_zero_helpers.c, src/hermes_cli/scale_to_zero.c`
+- `gateway/session.py` -> expected `src/gateway/session.c`, annotated in `src/cli/cli_cmd_session.c, src/gateway/gateway_session_flow.c, src/gateway/gw_session.c, src/gateway/session.c, src/gateway/session_gaps.c, src/gateway/session_gaps3.c, src/gateway/session_helpers2.c, src/gateway/session_ports.c, src/hermes_cli/verification_stop_helpers.c, src/tools/cronjob_tools.c`
+- `gateway/session_automation.py` -> expected `src/gateway/session_automation.c`, annotated in `src/gateway/relay/relay_ws_transport.c, src/gateway/session_automation.c`
+- `gateway/session_command_sink.py` -> expected `src/gateway/session_command_sink.c`, annotated in `src/gateway/gateway_gaps.c, src/gateway/session_command_sink.c`
+- `gateway/session_connections.py` -> expected `src/gateway/session_connections.c`, annotated in `src/cli/port_session_owned.c, src/gateway/session_connections.c`
+- `gateway/session_context.py` -> expected `src/gateway/session_context.c`, annotated in `src/gateway/session_context.c, src/gateway/session_context_flow2.c, src/gateway/session_context_ports.c`
+- `gateway/session_control_actions.py` -> expected `src/gateway/session_control_actions.c`, annotated in `src/cli/cli_gaps.c, src/gateway/session_control_actions.c`
+- `gateway/session_controls.py` -> expected `src/gateway/session_controls.c`, annotated in `src/gateway/session_controls.c, src/gateway/session_controls_flow2.c, src/gateway/tui_methods_kanban_flow.c`
+- `gateway/session_identity.py` -> expected `src/gateway/session_identity.c`, annotated in `src/gateway/session_identity.c, src/tools/skills_sync_client.c`
+- `gateway/session_lifecycle.py` -> expected `src/gateway/session_lifecycle.c`, annotated in `src/gateway/gw_session.c, src/gateway/session.c, src/gateway/session_lifecycle.c`
+- `gateway/session_managed_worker_log.py` -> expected `src/gateway/session_managed_worker_log.c`, annotated in `src/cli/cli_gaps.c, src/cli/port_session_managed_worker_log.c, src/gateway/session_managed_worker_log.c`
+- `gateway/session_persistence.py` -> expected `src/gateway/session_persistence.c`, annotated in `src/gateway/gw_session.c, src/gateway/session_gaps.c, src/gateway/session_persistence.c`
+- `gateway/session_policy.py` -> expected `src/gateway/session_policy.c`, annotated in `src/gateway/session_policy.c, src/gateway/session_policy_flow3.c, src/gateway/session_policy_flow4.c`
+- `gateway/session_producer_lifecycle.py` -> expected `src/gateway/session_producer_lifecycle.c`, annotated in `src/cli/cli_gaps.c`
+- `gateway/session_recovery.py` -> expected `src/gateway/session_recovery.c`, annotated in `src/gateway/gw_session.c, src/gateway/session_recovery.c`
+- `gateway/session_retry_admission.py` -> expected `src/gateway/session_retry_admission.c`, annotated in `src/cli/cli_gaps.c, src/gateway/session_retry_admission.c`
+- `gateway/session_server_requests.py` -> expected `src/gateway/session_server_requests.c`, annotated in `src/cli/port_session_server_requests.c`
+- `gateway/session_skin.py` -> expected `src/gateway/session_skin.c`, annotated in `src/gateway/gateway_gaps.c, src/gateway/session_skin.c`
+- `gateway/shutdown_forensics.py` -> expected `src/gateway/shutdown_forensics.c`, annotated in `src/gateway/shutdown_forensics.c, src/hermes_cli/shutdown_forensics.c`
+- `gateway/shutdown_watchdog.py` -> expected `src/gateway/shutdown_watchdog.c`, annotated in `src/file_ops.c, src/gateway/shutdown_watchdog.c, src/gateway/shutdown_watchdog_gaps3.c, src/gateway/shutdown_watchdog_ports.c`
+- `gateway/slash_access.py` -> expected `src/gateway/slash_access.c`, annotated in `src/gateway/slash_access.c, src/plugins/platforms/discord/adapter_config_readers.c`
+- `gateway/slash_commands.py` -> expected `src/gateway/slash_commands.c`, annotated in `src/gateway/gateway_runner.c, src/gateway/slash_command_guards.c, src/gateway/slash_commands.c, src/gateway/slash_commands_gaps.c`
+- `gateway/slash_commands_model.py` -> expected `src/gateway/slash_commands_model.c`, annotated in `src/gateway/slash_commands.c, src/gateway/slash_commands_model.c`
+- `gateway/slash_commands_session.py` -> expected `src/gateway/slash_commands_session.c`, annotated in `src/gateway/slash_command_guards.c, src/gateway/slash_commands.c, src/gateway/slash_commands_gaps.c, src/gateway/slash_commands_session.c`
+- `gateway/slash_commands_status.py` -> expected `src/gateway/slash_commands_status.c`, annotated in `src/gateway/slash_commands.c, src/gateway/slash_commands_status.c`
+- `gateway/status.py` -> expected `src/gateway/status.c`, annotated in `src/cli/port_gateway_status_flow.c, src/cli/port_update_windows.c, src/cron/cron_locking.c, src/gateway/gateway_status_io.c, src/gateway/gateway_status_paths.c, src/gateway/gateway_status_proc.c, src/gateway/port_gateway_status.c, src/gateway/port_status.c, src/gateway/status.c, src/gateway/status_gaps.c, src/gateway/status_ports.c, src/gateway/status_wrappers.c`
+- `gateway/status_inline_source.py` -> expected `src/gateway/status_inline_source.c`, annotated in `src/gateway/port_inline_source.c, src/gateway/status_inline_source.c`
+- `gateway/status_phrases.py` -> expected `src/gateway/status_phrases.c`, annotated in `src/gateway/status_phrases.c, src/gateway/status_phrases_flow.c`
+- `gateway/status_scoped_locks.py` -> expected `src/gateway/status_scoped_locks.c`, annotated in `src/gateway/gateway_gaps.c, src/gateway/status.c, src/gateway/status_scoped_locks.c`
+- `gateway/stream_consumer.py` -> expected `src/gateway/stream_consumer.c`, annotated in `src/agent/think_scrubber.c, src/cli/port_stream_consumer_flow.c, src/gateway/stream_consumer.c, src/gateway/stream_consumer_gaps.c`
+- `gateway/stream_consumer_fallback.py` -> expected `src/gateway/stream_consumer_fallback.c`, annotated in `src/gateway/stream_consumer.c, src/gateway/stream_consumer_fallback.c, src/gateway/stream_consumer_gaps.c`
+- `gateway/stream_consumer_fences.py` -> expected `src/gateway/stream_consumer_fences.c`, annotated in `src/gateway/stream_consumer.c, src/gateway/stream_consumer_fallback.c, src/gateway/stream_consumer_fences.c`
+- `gateway/stream_consumer_think.py` -> expected `src/gateway/stream_consumer_think.c`, annotated in `src/cli/cli_gaps.c, src/gateway/port_stream_consumer_think.c, src/gateway/stream_consumer.c, src/gateway/stream_consumer_think.c`
+- `gateway/stream_consumer_transport.py` -> expected `src/gateway/stream_consumer_transport.c`, annotated in `src/gateway/stream_consumer.c, src/gateway/stream_consumer_gaps.c, src/gateway/stream_consumer_transport.c`
+- `gateway/stream_dispatch.py` -> expected `src/gateway/stream_dispatch.c`, annotated in `src/gateway/stream_dispatch.c, src/gateway/stream_dispatch_ports.c`
 
 ## Verified by a gate
 

@@ -139,7 +139,21 @@ def main():
         gates = gates_for_module(mod, tiers)
         if claimed:
             home = sorted(claimed)[0]
-            status = "MIRRORED" if mirrored in claimed else "MISFILED"
+            if mirrored in claimed:
+                # The port is in the canonical file. If ANOTHER file also claims
+                # this module the ports are split, which is worth knowing and is
+                # NOT a naming problem: one of the two does not belong to it.
+                status = "MIRRORED" if len(claimed) == 1 else "SPLIT"
+            elif has_mirror:
+                # The canonical file exists and claims nothing, while the port
+                # lives elsewhere. Two files for one module: a real duplicate
+                # home. Merging is only safe when the other file is not itself
+                # some module's canonical home -- flux3_video_tool.c correctly
+                # lives at tools/flux3_video_tool.c, so its single stream-monitor
+                # function does not make that file misfiled.
+                status = "SPLIT"
+            else:
+                status = "HOMELESS"       # no file at the mirrored path: rename
         else:
             home = None
             status = "NO_POP"
@@ -184,11 +198,12 @@ def main():
              "gate says MATCH.", "",
              "| status | modules | meaning |", "|---|---|---|",
              "| MIRRORED | %d | PoP home == `src/<same path>.c` |" % len(by.get("MIRRORED", [])),
-             "| MISFILED | %d | ported, but not under the mirrored path |" % len(by.get("MISFILED", [])),
+             "| HOMELESS | %d | ported elsewhere, no file at the mirrored path (rename) |" % len(by.get("HOMELESS", [])),
+             "| SPLIT | %d | ported in 2+ files (move code, not a rename) |" % len(by.get("SPLIT", [])),
              "| EMPTY_MIRROR | %d | a C file exists at the mirrored path and claims nothing |" % len(by.get("EMPTY_MIRROR", [])),
              "| NO_POP | %d | no PoP claim anywhere in src/ |" % len(by.get("NO_POP", [])),
-             "", "## Misfiled (the organizing work)", ""]
-    for r in by.get("MISFILED", [])[:400]:
+             "", "## Not at their mirrored path", ""]
+    for r in (by.get("HOMELESS", []) + by.get("SPLIT", []))[:400]:
         others = ", ".join(r["all_annotated_homes"])
         lines.append("- `%s` -> expected `%s`, annotated in `%s`"
                      % (r["python"], r["mirrored_path"], others))
@@ -204,12 +219,12 @@ def main():
         fh.write("\n".join(lines) + "\n")
 
     print("modules %d | C files %d" % (len(mods), len(files)))
-    for status in ("MIRRORED", "MISFILED", "EMPTY_MIRROR", "NO_POP"):
+    for status in ("MIRRORED", "SPLIT", "HOMELESS", "EMPTY_MIRROR", "NO_POP"):
         print("  %-13s %d" % (status, len(by.get(status, []))))
     print("written: parity/manifest.json, parity/MODULE_MAP.md")
 
-    if args.check and by.get("MISFILED"):
-        print("\nMISFILED modules exist -- organize them before claiming the tree matches.")
+    if args.check and by.get("HOMELESS"):
+        print("\nHOMELESS modules exist -- rename them before claiming the tree matches.")
         return 1
     return 0
 

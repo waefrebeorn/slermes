@@ -52,10 +52,42 @@ the whole harness exists to enforce; do not let a new report quietly break it.
   an empty stub or a file whose ports are annotated elsewhere.
 - `NO_POP` — nothing anywhere in `src/` claims this module.
 
-## Why the first pass was 91 renames, not 318
+## Why the naming pass stopped at 91 renames
 
-Of the 318 misfiled modules, 91 were the only module claimed by their file and
-had no other module pointing at the same target, so the rename is unambiguous:
-move the file to the mirrored path, regenerate `build/objects.mk`, build. The
-remaining 227 share files (`cli_gaps.c`, `web_server.c`, `run.c`) and need the
-code split before they can be named — that is a port task, not a rename.
+Every remaining candidate was measured before it was moved: how much of the file
+is actually the target module? (annotated functions / all top-level functions)
+
+    dominance 0.88   src/agent/file_safety_ports.c   -> agent/file_safety.py
+    dominance 0.75   src/gateway/pairing_helpers.c   -> gateway/pairing.py
+    dominance 0.60   src/agent/anthropic_adapter_flow2.c -> agent/anthropic_adapter.py
+    dominance 0.14   src/gateway/gw_session.c        -> gateway/session_transcript.py
+
+**Zero of 41 candidates reach 0.9.** A file that is 60% module A, 25% module B and
+15% un-annotated helpers cannot be renamed to A's path without lying about what it
+contains, and moving it would leave B's ports in a file named after A.
+
+Two attempts made this concrete, both reverted:
+
+  - merging `tools/flux3_video_tool.c` into
+    `agent/chat_completion_stream_monitor.c` because the former carries one
+    annotation for the latter. flux3_video_tool.c is its own module's canonical
+    file -- the merge would have buried a whole tool in a 13-line constants file.
+  - renaming `src/hermes_cli/main.c` to `backend_identity.c` because main.c carries
+    one annotation for that module. The file is the CLI entry point.
+
+The rule that survives: **rename only a file that is not itself a module's
+canonical file, whose only claimed module is the target, and whose content is
+dominated by it.** That is what the 91 satisfied and what the rest fail.
+
+The remaining work is not naming. `SPLIT` (1,044 modules) means the ports are
+spread across several files: closing it means moving functions into the canonical
+file, carrying their static helpers, and re-gating -- a port task, one function at
+a time, with a watercup verdict on each.
+
+## The first pass (kept for the record)
+
+Of the 318 modules flagged misfiled in the first scan, 91 were the only module
+claimed by their file and had no other module pointing at the same target, so the
+rename was unambiguous: move the file to the mirrored path, regenerate
+`build/objects.mk`, build. Those 91 stand -- verified after the fact that none of
+them moved a file which was itself some module's canonical home.
