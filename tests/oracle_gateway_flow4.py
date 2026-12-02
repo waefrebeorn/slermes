@@ -206,6 +206,9 @@ def extract():
 
 
 # ---- doubles ----
+import time as _REAL_TIME   # captured before any stub replaces sys.modules["time"]
+
+
 def _mod(name):
     m = types.ModuleType(name)
     sys.modules[name] = m
@@ -424,13 +427,18 @@ def install_stubs(ns):
     dtmod.datetime = _DT
     dtmod.timezone = types.SimpleNamespace(utc="UTC")
     dtmod.UTC = "UTC"
-    timemod = _mod("time")
-    # A stub module with only `sleep` breaks any `from time import monotonic` (pathlib reaches for it),
-    # which surfaced as ImportError the moment a real reference module was loaded on top of these stubs.
-    import time as _realtime
-    for _k in dir(_realtime):
-        if not hasattr(timemod, _k):
-            setattr(timemod, _k, getattr(_realtime, _k))
+    # `time` is stubbed so a case can script sleep, but everything else it offers must keep working:
+    # copying attributes once was not enough (from time import monotonic, then time.time_ns, then
+    # whatever the reference's import graph reaches for next). Delegate every name to the real module.
+    class _TimeStub(types.ModuleType):
+        def __getattr__(self, name):
+            if name == "sleep":
+                return lambda s: seam("sleep", {"seconds": s})
+            import time as _rt
+            return getattr(_REAL_TIME, name)
+
+    timemod = _TimeStub("time")
+    sys.modules["time"] = timemod
     timemod.sleep = lambda s: seam("sleep", {"seconds": s})
     # --- namespace globals ---
     ns["contextlib"] = __import__("contextlib")
