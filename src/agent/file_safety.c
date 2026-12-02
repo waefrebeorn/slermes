@@ -44,17 +44,33 @@ static void resolve_path(const char *in, char *out, size_t out_sz)
 {
     if (!in || !*in) { out[0] = '\0'; return; }
     char *expanded = NULL;
-    /* Expand ~/ */
-    if (in[0] == '~' && (in[1] == '/' || in[1] == '\0')) {
-        const char *home = getenv("HOME");
-        if (!home) home = "/root";
+    /* Expand "~" and "~/..." the way Python's os.path.expanduser does ON THIS PLATFORM: Windows prefers
+     * USERPROFILE, then HOMEDRIVE+HOMEPATH (ntpath.expanduser), and only then falls back to HOME -- where
+     * POSIX uses HOME. This used HOME first and "/root" as the last resort, so on a Windows runner with no
+     * HOME every "~" entry resolved to /root and the port disagreed with the reference about three cases. */
+    if (in[0] == '~' && (in[1] == '/' || in[1] == '\\' || in[1] == '\0')) {
+        const char *home = NULL;
+#if defined(_WIN32)
+        home = getenv("USERPROFILE");
+        char drvhome[PATH_MAX];
+        if (!home || !*home) {
+            const char *drv = getenv("HOMEDRIVE");
+            const char *hp = getenv("HOMEPATH");
+            if (drv && hp) {
+                snprintf(drvhome, sizeof(drvhome), "%s%s", drv, hp);
+                home = drvhome;
+            }
+        }
+#endif
+        if (!home || !*home) home = getenv("HOME");
+        if (!home || !*home) home = "/root";
         size_t hlen = strlen(home);
         size_t ilen = strlen(in);
         expanded = malloc(hlen + ilen + 1); /* +1 for / separator */
         if (expanded) {
             memcpy(expanded, home, hlen);
             expanded[hlen] = '/';
-            if (in[1] == '/')
+            if (in[1] == '/' || in[1] == '\\')
                 memcpy(expanded + hlen + 1, in + 2, ilen - 1); /* includes \0 */
             else
                 expanded[hlen + 1] = '\0';
@@ -70,6 +86,16 @@ static void resolve_path(const char *in, char *out, size_t out_sz)
         snprintf(out, out_sz, "%s", to_resolve);
     }
     free(expanded);
+
+    /* Python's os.path.realpath has no trailing separator ("~" -> C:\Users\eman5), while resolving
+     * "<home>/" on Windows hands one back. Strip it, but never from a filesystem root: "C:\" and "/" keep
+     * their separator. */
+    size_t ol = strlen(out);
+    while (ol > 1 && (out[ol - 1] == '/' || out[ol - 1] == '\\')) {
+        int is_root = (ol == 3 && out[1] == ':') || (ol == 1);
+        if (is_root) break;
+        out[--ol] = '\0';
+    }
 }
 
 /* Get the user's home directory. */
@@ -295,10 +321,17 @@ char *file_safety_get_safe_write_roots(void)
     char resolved[64][PATH_MAX];
     int n = 0;
     if (env && *env) {
-        /* split on ':' (Unix pathsep); mirrors os.pathsep split */
+        /* os.pathsep is ';' on Windows and ':' elsewhere. Splitting a Windows path on ':' takes "C:\\one"
+         * apart into "C" and "\\one" -- and "C" then resolves against the CWD, so the area looked fine on
+         * POSIX and produced a phantom <cwd>/C root on Windows. */
+#if defined(_WIN32)
+        const char *fsr_sep = ";";
+#else
+        const char *fsr_sep = ":";
+#endif
         char *buf = strdup(env);
         char *save = NULL;
-        char *tok = strtok_r(buf, ":", &save);
+        char *tok = strtok_r(buf, fsr_sep, &save);
         while (tok && n < 64) {
             if (*tok) {
                 char out[PATH_MAX];
@@ -315,7 +348,7 @@ char *file_safety_get_safe_write_roots(void)
                     }
                 }
             }
-            tok = strtok_r(NULL, ":", &save);
+            tok = strtok_r(NULL, fsr_sep, &save);
         }
         free(buf);
     }
@@ -329,14 +362,24 @@ char *file_safety_get_safe_write_roots(void)
         }
     /* build JSON array */
     size_t cap = 4;
-    for (int i = 0; i < n; i++) cap += strlen(resolved[i]) + 4;
+    /* 2*len: the worst case once '\\' and '"' are escaped; +3 for quotes and a comma. */
+    for (int i = 0; i < n; i++) cap += 2 * strlen(resolved[i]) + 4;
     char *out = malloc(cap);
     if (!out) return strdup("[]");
     int off = 0;
     off += snprintf(out + off, cap - off, "[");
     for (int i = 0; i < n; i++) {
-        off += snprintf(out + off, cap - off, "%s\"%s\"", (i ? "," : ""),
-                        resolved[i]);
+        /* Escape the separator before emitting: a Windows path in a JSON string is "C:\\Users\\x", not
+         * "C:\Users\x", and the unescaped form is not JSON at all -- it made this area's own output
+         * unparseable rather than merely wrong. */
+        char esc[PATH_MAX * 2];
+        size_t e = 0;
+        for (const char *q = resolved[i]; *q && e + 2 < sizeof(esc); q++) {
+            if (*q == '\\' || *q == '"') esc[e++] = '\\';
+            esc[e++] = *q;
+        }
+        esc[e] = '\0';
+        off += snprintf(out + off, cap - off, "%s\"%s\"", (i ? "," : ""), esc);
     }
     snprintf(out + off, cap - off, "]");
     return out;

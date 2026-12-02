@@ -1,0 +1,12 @@
+roots C:/Users/eman5/AppData/Local/Temp
+roots ~
+roots ~/projects
+roots C:/one;C:/two
+roots C:/one:C:/two
+roots ;;;
+roots 
+roots C:/Users/eman5/./AppData/../AppData/Local/Temp
+roots C:/does/not/exist/zzz
+roots ~/nonexistent/sub
+roots C:/a; C:/b
+roots /tmp/x
