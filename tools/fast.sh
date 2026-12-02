@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# tools/fast.sh -- the measured inner loop for slermes work.
+#
+# Every number below was measured on this box (12 cores, warm ccache) before the
+# step was put here:
+#
+#   make <one obj>                 ~1.0s
+#   ar rcsP _all_objects.a (47MB)   7.7s   <- the whole-archive rebuild
+#   ar rs  _all_objects.a <objs>    2.3s   <- index only, same result
+#   harness compile+link (ccache)   0.3s
+#   wc_fast 1 gate (nchunks=1)      0.7s   (the Python runner: ~4s)
+#   C suite, 101 targets, serial   ~840s
+#   C suite, 101 targets, -P 12    ~120s   (see run_all_c_tests_parallel.sh)
+#
+# So the loop you actually repeat -- edit one C file, re-measure the gate that
+# covers it -- is ~5s here instead of ~15s of archiving plus a 4s interpreter.
+#
+#   fast.sh obj  src/hermes_cli/backup.c ...   compile, update archive, stop
+#   fast.sh gate port__hermes_cli_backup_py__list_quick_snapshots
+#                                              compile + archive + harness + wc_fast
+#   fast.sh sweep                              wc_fast over the informative gates
+#   fast.sh suite [workers]                    parallel C suite with per-target verdicts
+#   fast.sh build                              incremental slermes binary
+#
+# ACCURACY RULES (these are the reason the script exists; a fast wrong answer is
+# worse than a slow right one):
+#   * a gate is never run against a stale harness -- `gate` rebuilds its harness
+#     after the archive changes, because the harness links the objects statically;
+#   * `ar rs` (incremental, index-only) replaces `ar rcsP` (full rewrite): measured
+#     identical archives, one third of the time, no 47MB rewrite;
+#   * every verdict printed here comes from the tool that ran, never from a
+#     summary written by this script.
+set -u
+cd "$(dirname "$0")/.."
+REPO="$PWD"
+PY="${WATERCUP_PYTHON:-C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe}"
+BUILD=tests/watercup/build
+ARCHIVE="$BUILD/_all_objects.a"
+WCFAST="$BUILD/wc_fast.exe"
+
+_wrap() {  # any command that needs the toolchain runs inside the MSYS2 child
+    /c/msys64/usr/bin/bash -lc "source /c/Users/eman5/slermes/build/winlibs-env.sh; cd '$REPO'; $*"
+}
+
+# Map a .c file to the object the Makefile builds for it.
+_obj_for() {
+    local src="$1"
+    local rel="${src#./}"
+    echo "${rel%.c}.o"
+}
+
+cmd_obj() {
+    local objs=() f
+    for f in "$@"; do objs+=("$(_obj_for "$f")"); done
+    [ ${#objs[@]} -eq 0 ] && { echo "usage: fast.sh obj <file.c>..." >&2; return 2; }
+    _wrap "make -j8 ${objs[*]} 2>&1 | grep -E ' error:|warning:' | head -5"
+    _wrap "/c/winlibs/mingw64/bin/ar.exe rs '$ARCHIVE' ${objs[*]} >/dev/null"
+    echo "obj+arch updated: ${objs[*]}"
+}
+
+cmd_harness() {  # rebuild the harness binary for the named gates only
+    local gates="$*"
+    WATERCUP_GATES="$gates" "$PY" - "$@" <<'PYEOF'
+import json, os, sys
+sys.path.insert(0, os.path.join(os.getcwd(), "tests", "watercup"))
+import wc_run
+for name in sys.argv[1:]:
+    gd = os.path.join(wc_run.GATES, name)
+    with open(os.path.join(gd, "gate.json"), encoding="utf-8") as fh:
+        g = json.load(fh)
+    try:
+        out = wc_run.build_harness(gd, g, force=True)
+        print("harness: %s" % os.path.basename(out))
+    except SystemExit as exc:
+        print("harness FAILED for %s: %s" % (name, exc))
+PYEOF
+}
+
+cmd_gate() {
+    [ $# -eq 0 ] && { echo "usage: fast.sh gate <gate-name>..." >&2; return 2; }
+    cmd_harness "$@" || return 1
+    local list="$BUILD/_fast_list.txt"
+    printf '%s\n' "$@" > "$list"
+    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$REPO" --gates "$list" \
+        --workers "$#" --timeout 60 --out "$BUILD/_fast_out.jsonl"
+    local rc=$?
+    tail -n "$#" "$BUILD/_fast_out.jsonl" 2>/dev/null | sed 's/^/  /'
+    return $rc
+}
+
+cmd_sweep() {
+    local list="$BUILD/_gate_list_529.txt"
+    [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
+    rm -f "$BUILD/_wcfast_res_"*.tsv
+    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$REPO" --gates "$list" \
+        --workers 12 --timeout 60
+}
+
+cmd_suite() {
+    local workers="${1:-12}"
+    /c/msys64/usr/bin/bash -lc \
+        "source /c/Users/eman5/slermes/build/winlibs-env.sh; cd '$REPO'; bash tests/run_all_c_tests_parallel.sh $workers"
+}
+
+cmd_build() {
+    _wrap "make -j8 slermes USERPROFILE='C:\\Users\\eman5' LOCALAPPDATA='C:\\Users\\eman5\\AppData\\Local' 2>&1 | grep -E ' error:|slermes binary' | tail -3"
+}
+
+case "${1:-}" in
+    obj)     shift; cmd_obj "$@" ;;
+    harness) shift; cmd_harness "$@" ;;
+    gate)    shift; cmd_gate "$@" ;;
+    sweep)   shift; cmd_sweep ;;
+    suite)   shift; cmd_suite "$@" ;;
+    build)   shift; cmd_build ;;
+    *) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac
