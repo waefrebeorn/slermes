@@ -68,14 +68,40 @@ for area in areas:
     except OSError:
         out[area] = ("no-harness", [])
         continue
-    used = sorted({s for s in annot if re.search(r"\b%s\s*\(" % re.escape(s), src)})
+    idents = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", src))
+    # Only symbols whose annotation points at the module this harness claims to test. Testing every
+    # annotation against every harness is 36k regex searches, and intersecting *all* identifiers
+    # matched C keywords and libc names ("if", "free", "dir") that happen to exist as port symbol
+    # names in unrelated modules -- which made all 243 areas read "partial" on nonsense evidence.
+    head = "\n".join(src.splitlines()[:20])
+    claimed = re.findall(r"([A-Za-z0-9_./]+\.py)", head)
+    used = []
+    for sym in sorted(idents.intersection(annot.keys())):
+        mod = annot[sym][0].replace("\\", "/")
+        if claimed and not any(c.endswith(mod) or mod.endswith(c) for c in claimed):
+            continue
+        used.append(sym)
     if not used:
         out[area] = ("no-annotation", [])
         continue
     ok = [s for s in used if ref_has(*annot[s])]
     bad = [s for s in used if s not in ok]
+    # A symbol the harness calls that carries NO annotation is invisible to the check above -- which is
+    # exactly how `auth` looked measurable while driving nonempty/placeholder/usable, none of which
+    # exists in hermes_cli/auth.py. Count the port header's own declarations that the map does not know.
+    declared = set()
+    for hdr in ("include/port_%s.h" % area, "src/%s.h" % area):
+        hp = os.path.join(REPO, hdr)
+        if not os.path.isfile(hp):
+            continue
+        htxt = open(hp, encoding="utf-8", errors="replace").read()
+        declared |= set(re.findall(r"\b([a-z_][a-z0-9_]{3,})\s*\(", htxt))
+    unannot = sorted(declared - annot.keys() - {""})
     kind = "measurable" if not bad else ("partial" if ok else "fictional")
-    out[area] = (kind, [f"{s}->{annot[s][0]}:{annot[s][1]}" for s in bad][:3])
+    if kind == "measurable" and unannot:
+        kind = "partial"
+    out[area] = (kind, [f"{s}->{annot[s][0]}:{annot[s][1]}" for s in bad][:3]
+                 + [f"UNANNOTATED {len(unannot)}: " + ", ".join(unannot[:4])] * bool(unannot))
 
 counts = {}
 for a, (k, _d) in out.items():
