@@ -1263,11 +1263,16 @@ static char punycode_digit(int d)
 
 /* RFC 3492 Punycode encoding of a U-label (UTF-8 internationalized hostname
  * label) into its ASCII xn-- representation. out must hold >= 64 bytes.
- * Returns 0 on success, -1 on overflow/error. */
+ *
+ * This is a port of CPython's encodings/punycode.py, which is the ruler the oracle compares against:
+ * segregate the basic code points, encode the extended ones by insertion-unsort, then emit each delta as a
+ * generalized variable-length integer with bias adaptation. The earlier hand-rolled loop took the next m from
+ * "code points >= n", so on 例え it re-selected the value it had just encoded and stopped after four digits
+ * ("xn--r8ja" where the reference is "xn--r8jz45g"). Following the reference structure removes that class of
+ * bug instead of patching one instance of it. */
 static int punycode_encode_label(const char *label, size_t label_len,
                                  char *out, size_t out_cap)
 {
-    /* Decode UTF-8 label into array of code points */
     uint32_t cp[256];
     int ncp = 0;
     size_t i = 0;
@@ -1282,64 +1287,88 @@ static int punycode_encode_label(const char *label, size_t label_len,
         cp[ncp++] = ch;
     }
 
-    int basic = 0;
-    for (int k = 0; k < ncp; k++) if (cp[k] < 0x80) basic++;
+    /* basic code points, in order */
+    int nbase = 0;
+    for (int k = 0; k < ncp; k++) if (cp[k] < 0x80) nbase++;
 
-    /* If entirely ASCII, nothing to encode */
-    if (basic == ncp) {
-        if (label_len + 1 > out_cap) return -1;
-        memcpy(out, label, label_len);
-        out[label_len] = '\0';
-        return 0;
+    /* extended code points, unique and sorted (segregate()) */
+    uint32_t ext[256];
+    int next = 0;
+    for (int k = 0; k < ncp; k++) {
+        if (cp[k] < 0x80) continue;
+        int seen = 0;
+        for (int e = 0; e < next; e++) if (ext[e] == cp[k]) { seen = 1; break; }
+        if (seen) continue;
+        int pos = next;
+        while (pos > 0 && ext[pos - 1] > cp[k]) { ext[pos] = ext[pos - 1]; pos--; }
+        ext[pos] = cp[k];
+        next++;
     }
 
-    size_t pos = 0;
-    if (pos + 4 >= out_cap) return -1;
-    out[pos++] = 'x'; out[pos++] = 'n'; out[pos++] = '-'; out[pos++] = '-';
+    /* deltas, in the order insertion_unsort() builds them */
+    static uint32_t deltas[256];
+    int ndelta = 0;
+    uint32_t oldchar = 0x80;
+    int oldindex = -1;
+    for (int e = 0; e < next; e++) {
+        uint32_t c = ext[e];
+        int curlen = 0;
+        for (int k = 0; k < ncp; k++) if (cp[k] < c) curlen++;
+        uint32_t delta = (uint32_t)(curlen + 1) * (c - oldchar);
+        int index = -1, pos = -1;
+        for (;;) {
+            /* selective_find(): next occurrence of c, with index counting only code points <= c */
+            int found = 0;
+            while (1) {
+                pos += 1;
+                if (pos == ncp) break;
+                if (cp[pos] == c) { index += 1; found = 1; break; }
+                if (cp[pos] < c) index += 1;
+            }
+            if (!found) break;
+            delta += (uint32_t)(index - oldindex);
+            if (ndelta >= (int)(sizeof(deltas) / sizeof(deltas[0]))) return -1;
+            deltas[ndelta++] = delta - 1;
+            oldindex = index;
+            delta = 0;
+        }
+        oldchar = c;
+    }
 
-    uint32_t n = 0x80, delta = 0, bias = 72;
-    int h = basic;
-    /* copy existing basic code points */
+    size_t p = 0;
+    if (p + 4 >= out_cap) return -1;
+    out[p++] = 'x'; out[p++] = 'n'; out[p++] = '-'; out[p++] = '-';
     for (int k = 0; k < ncp; k++) {
         if (cp[k] < 0x80) {
-            if (pos + 1 >= out_cap) return -1;
-            out[pos++] = (char)cp[k];
+            if (p + 1 >= out_cap) return -1;
+            out[p++] = (char)cp[k];
         }
     }
-    if (basic > 0) {
-        if (pos + 1 >= out_cap) return -1;
-        out[pos++] = '-';
+    if (nbase > 0) {
+        if (p + 1 >= out_cap) return -1;
+        out[p++] = '-';
     }
-    int b = basic;
 
-    while (h < ncp) {
-        uint32_t m = 0xFFFFFFFF;
-        for (int k = 0; k < ncp; k++) if (cp[k] >= n && cp[k] < m) m = cp[k];
-        if ((m - n) > (0xFFFFFFFF - delta) / (uint32_t)(h + 1)) return -1;
-        delta += (m - n) * (uint32_t)(h + 1);
-        n = m;
-        for (int k = 0; k < ncp; k++) {
-            if (cp[k] < n) { if (++delta == 0) return -1; }
-            else if (cp[k] == n) {
-                uint32_t q = delta;
-                for (uint32_t t = 36; ; t += 36) {
-                    uint32_t tq = (t <= bias) ? 1 : (t >= bias + 26 ? 26 : t - bias);
-                    if (q < tq) break;
-                    if (pos + 1 >= out_cap) return -1;
-                    out[pos++] = punycode_digit((int)(tq + (q - tq) % (36 - tq)));
-                    q = (q - tq) / (36 - tq);
-                }
-                if (pos + 1 >= out_cap) return -1;
-                out[pos++] = punycode_digit((int)q);
+    /* generate_generalized_integer() per delta, adapting the bias like generate_integers() */
+    uint32_t bias = 72;
+    for (int d = 0; d < ndelta; d++) {
+        uint32_t N = deltas[d];
+        for (uint32_t j = 0; ; j++) {
+            uint32_t kk = 36 * (j + 1);   /* T(j, bias) = 36 * (j + 1) - bias, clamped to [1, 26] */
+            uint32_t t = (kk <= bias) ? 1 : (kk >= bias + 26 ? 26 : kk - bias);
+            if (N < t) {
+                if (p + 1 >= out_cap) return -1;
+                out[p++] = punycode_digit((int)N);
+                break;
             }
+            if (p + 1 >= out_cap) return -1;
+            out[p++] = punycode_digit((int)(t + ((N - t) % (36 - t))));
+            N = (N - t) / (36 - t);
         }
-        bias = punycode_adapt(delta, (uint32_t)(h + 1), b == 0);
-        b = 0;
-        delta = 0;
-        h++;
+        bias = punycode_adapt(deltas[d], (uint32_t)(nbase + d + 1), d == 0);
     }
-    if (pos >= out_cap) return -1;
-    out[pos] = '\0';
+    if (p >= out_cap) return -1;
+    out[p] = '\0';
     return 0;
 }
 
@@ -1378,19 +1407,23 @@ int cli_tools_url_safety_normalize_url_for_request(
     size_t len = strlen(url);
     while (len > 0 && isspace((unsigned char)url[len - 1])) len--;
 
-    /* Validate scheme (Python: only http/https) */
-    if (strncmp(url, "http://", 7) != 0 && strncmp(url, "https://", 8) != 0) {
+    /* Scheme: urlsplit lowercases it, and the reference normalises only http/https -- but it decides that
+     * on parsed.scheme.lower(), so "HtTpS://Host/Path" is a valid URL that comes back with "https". */
+    const char *auth_end = strstr(url, "://");
+    if (!auth_end) { normalized_out[0] = '\0'; return -1; }
+    const char *rest = auth_end + 3;
+    char scheme[9];
+    size_t sl = (size_t)(auth_end - url);
+    if (sl == 0 || sl >= sizeof(scheme)) { normalized_out[0] = '\0'; return -1; }
+    for (size_t k = 0; k < sl; k++) scheme[k] = (char)tolower((unsigned char)url[k]);
+    scheme[sl] = '\0';
+    if (strcmp(scheme, "http") != 0 && strcmp(scheme, "https") != 0) {
         normalized_out[0] = '\0';
         return -1;
     }
-
-    /* Split scheme://netloc/path?query#fragment */
-    const char *auth_end = strstr(url, "://");
-    const char *rest = auth_end + 3;
-    char scheme[9];
-    size_t sl = auth_end - url;
-    if (sl >= sizeof(scheme)) { normalized_out[0] = '\0'; return -1; }
-    memcpy(scheme, url, sl); scheme[sl] = '\0';
+    /* re.sub(r"^([A-Za-z][A-Za-z0-9+.-]*://)\s+", r"\1", raw): whitespace between the separator and the
+     * authority is never meaningful in an HTTP URL. */
+    while (*rest && isspace((unsigned char)*rest)) rest++;
 
     /* Find end of netloc (first / ? #) */
     size_t netloc_len = 0;
@@ -1474,16 +1507,23 @@ int cli_tools_url_safety_normalize_url_for_request(
     char path_only[2048];
     memcpy(path_only, path_part, path_only_len); path_only[path_only_len] = '\0';
     percent_encode(path_only, enc_path, sizeof(enc_path), "/%:@!$&'()*+,;=");
-    const char *qpart = (qstart || frag) ? strchr(after, '?') : NULL;
+    const char *fpart = frag;                 /* first '#' after the netloc, or NULL */
+    const char *qpart = NULL;
+    if (qstart && (!fpart || qstart < fpart)) qpart = qstart;
     if (qpart) {
-        percent_encode(qpart + 1, enc_query, sizeof(enc_query), "/%:@!$&'()*+,;=?");
+        const char *qend = fpart ? fpart : qpart + strlen(qpart);
+        size_t qlen = (size_t)(qend - (qpart + 1));
+        char qbuf[2048];
+        if (qlen >= sizeof(qbuf)) qlen = sizeof(qbuf) - 1;
+        memcpy(qbuf, qpart + 1, qlen);
+        qbuf[qlen] = '\0';
+        percent_encode(qbuf, enc_query, sizeof(enc_query), "/%:@!$&'()*+,;=?");
     } else enc_query[0] = '\0';
-    const char *fpart = strchr(after, '#');
     if (fpart) {
         percent_encode(fpart + 1, enc_frag, sizeof(enc_frag), "/%:@!$'()*+,;=?");
     } else enc_frag[0] = '\0';
 
-    int w = snprintf(normalized_out, norm_size, "%s://%s%s%s%s%s",
+    int w = snprintf(normalized_out, norm_size, "%s://%s%s%s%s%s%s",
                      scheme, final_netloc,
                      enc_path,
                      qpart ? "?" : "", qpart ? enc_query : "",
@@ -1668,9 +1708,17 @@ int cli_tools_url_safety_is_always_blocked_url(const char *url)
 
     char hostname[256];
     size_t i = 0;
-    while (*host_start && *host_start != '/' && *host_start != ':' &&
-           *host_start != '?' && *host_start != '#' && i < sizeof(hostname) - 1) {
-        hostname[i++] = tolower((unsigned char)*host_start++);
+    if (*host_start == '[') {
+        /* IPv6 literal: the ':' inside the brackets is not a port separator, and the brackets are not part
+         * of the address. Without this the hostname collapsed to "[" and the floor never saw the IP. */
+        const char *p = host_start + 1;
+        while (*p && *p != ']' && i < sizeof(hostname) - 1)
+            hostname[i++] = tolower((unsigned char)*p++);
+    } else {
+        while (*host_start && *host_start != '/' && *host_start != ':' &&
+               *host_start != '?' && *host_start != '#' && i < sizeof(hostname) - 1) {
+            hostname[i++] = tolower((unsigned char)*host_start++);
+        }
     }
     hostname[i] = '\0';
 
@@ -1702,6 +1750,23 @@ int cli_tools_url_safety_is_always_blocked_url(const char *url)
             /* 100.100.100.200 (Alibaba) */
             if (ip == 0x646464C8) return 1;
         }
+    }
+
+    /* IPv6 literals never reach DNS here, and the reference decodes an IPv4-mapped address before applying
+     * the same metadata floor (_ALWAYS_BLOCKED_NETWORKS carries ::ffff:169.254.0.0/112). */
+    if (strchr(hostname, ':')) {
+        struct in6_addr a6;
+        if (inet_pton(AF_INET6, hostname, &a6) == 1) {
+            int mapped = 1;
+            for (int k = 0; k < 10; k++) if (a6.s6_addr[k] != 0) mapped = 0;
+            if (a6.s6_addr[10] != 0xFF || a6.s6_addr[11] != 0xFF) mapped = 0;
+            if (mapped) {
+                uint32_t v4 = ((uint32_t)a6.s6_addr[12] << 24) | ((uint32_t)a6.s6_addr[13] << 16) |
+                              ((uint32_t)a6.s6_addr[14] << 8) | (uint32_t)a6.s6_addr[15];
+                if ((v4 >> 16) == 0xA9FE) return 1;   /* 169.254.0.0/16 */
+            }
+        }
+        return 0;
     }
 
     /* Try DNS resolution and check answers */

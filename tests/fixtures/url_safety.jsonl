@@ -1,0 +1,39 @@
+normalize https://example.com/a/b?x=1&y=2#frag
+normalize https://wttr.in/Köln
+normalize https://例え.jp/パス?q=検索
+normalize https://docs.example/path with space
+normalize https:// docs.example/x
+normalize    https://padded.example/x
+normalize http://example.com:8080/x
+normalize ftp://example.com/file
+normalize mailto:someone@example.com
+normalize /just/a/path
+normalize HtTpS://MiXeD.Example.COM/Path
+normalize https://example.com/%E2%9C%93?q=%20
+normalize https://example.com/emoji/😀?x=😀
+normalize 
+always_blocked http://169.254.169.254/latest/meta-data/
+always_blocked http://metadata.google.internal/computeMetadata/v1/
+always_blocked http://metadata.goog/
+always_blocked https://169.254.169.254/
+always_blocked http://127.0.0.1:8080/admin
+always_blocked http://10.0.0.5/
+always_blocked https://example.com/ok
+always_blocked http://[::ffff:169.254.169.254]/
+always_blocked http://0.0.0.0/
+always_blocked not-a-url
+blocked_ip 169.254.169.254
+blocked_ip 127.0.0.1
+blocked_ip 10.1.2.3
+blocked_ip 172.16.0.1
+blocked_ip 192.168.1.1
+blocked_ip 100.64.0.1
+blocked_ip 0.0.0.0
+blocked_ip 8.8.8.8
+blocked_ip 1.1.1.1
+blocked_ip 93.184.216.34
+blocked_ip 169.254.1.1
+blocked_ip ::1
+blocked_ip ::ffff:169.254.169.254
+blocked_ip fd00::1
+blocked_ip 2001:4860:4860::8888
