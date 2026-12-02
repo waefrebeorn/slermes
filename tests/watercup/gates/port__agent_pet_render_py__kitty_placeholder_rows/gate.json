@@ -7,11 +7,13 @@
   "py_module": "agent/pet/render.py",
   "py_fn": "kitty_placeholder_rows",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "1,1",
+    "1,5",
+    "4,2",
+    "8,3",
+    "0,0",
+    "-3,4",
+    "2,300"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,5 +35,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "fixture_note": "kitty_placeholder_rows takes (cols, rows) and returns list[str]; the fixture feeds 'cols,rows' pairs, including the max(1,...) clamps (0,0 and -3) and a row index past the end of the 297-entry diacritic table (300 rows -> the last diacritic repeats)."
 }

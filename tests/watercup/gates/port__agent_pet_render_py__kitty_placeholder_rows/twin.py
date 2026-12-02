@@ -43,6 +43,17 @@ class _Twin(TwinBase):
     PY_FN = "kitty_placeholder_rows"
     C_FN = "pet_kitty_placeholder_rows"
 
+    def call(self, inp, inputs, idx=0):
+        """kitty_placeholder_rows(cols, rows) returns a LIST of rows; the harness
+        renders the newline-joined text, so join it here."""
+        txt = str(inp)
+        if "," in txt:
+            a, b = txt.split(",", 1)
+            cols, rows = int(a or 0), int(b or 0)
+        else:
+            cols = rows = int(txt or 0)
+        return "\n".join(self._fn(cols, rows))
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

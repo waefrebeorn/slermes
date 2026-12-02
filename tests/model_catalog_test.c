@@ -56,14 +56,14 @@ int main(void) {
 
     /* ── parse model input ───────────────────────────────────────── */
     char pv[128], mv[256];
-    model_parse_model_input("nous:hermes-3", "openrouter", pv, sizeof(pv), mv, sizeof(mv));
+    model_parse_model_input("nous:hermes-3", "openrouter", NULL, pv, sizeof(pv), mv, sizeof(mv));
     CHECK(strcmp(pv, "nous") == 0 && strcmp(mv, "hermes-3") == 0, "provider:model parse");
-    model_parse_model_input("gpt-5.4", "openrouter", pv, sizeof(pv), mv, sizeof(mv));
+    model_parse_model_input("gpt-5.4", "openrouter", NULL, pv, sizeof(pv), mv, sizeof(mv));
     CHECK(strcmp(pv, "openrouter") == 0 && strcmp(mv, "gpt-5.4") == 0, "bare model keeps current provider");
-    model_parse_model_input("custom:local:qwen", "openrouter", pv, sizeof(pv), mv, sizeof(mv));
+    model_parse_model_input("custom:local:qwen", "openrouter", "custom:local", pv, sizeof(pv), mv, sizeof(mv));
     CHECK(strcmp(pv, "custom:local") == 0 && strcmp(mv, "qwen") == 0, "custom:name:model triple");
     /* model name with colon that isn't a provider -> treated as model */
-    model_parse_model_input("anthropic/claude-3.5-sonnet:beta", "openrouter", pv, sizeof(pv), mv, sizeof(mv));
+    model_parse_model_input("anthropic/claude-3.5-sonnet:beta", "openrouter", NULL, pv, sizeof(pv), mv, sizeof(mv));
     CHECK(strcmp(pv, "openrouter") == 0 && strcmp(mv, "anthropic/claude-3.5-sonnet:beta") == 0,
           "colon-in-model-name not split");
 
@@ -129,24 +129,24 @@ int main(void) {
     /* ── parse_model_input (mirrors models.py:parse_model_input) ──── */
     {
         char prov[64], mod[256];
-        model_parse_model_input("openrouter:anthropic/claude-sonnet-4.5", "nous", prov, sizeof(prov), mod, sizeof(mod));
+        model_parse_model_input("openrouter:anthropic/claude-sonnet-4.5", "nous", NULL, prov, sizeof(prov), mod, sizeof(mod));
         CHECK(strcmp(prov, "openrouter") == 0, "explicit provider switch");
         CHECK(strcmp(mod, "anthropic/claude-sonnet-4.5") == 0, "explicit model kept");
 
-        model_parse_model_input("anthropic/claude-sonnet-4.5", "nous", prov, sizeof(prov), mod, sizeof(mod));
+        model_parse_model_input("anthropic/claude-sonnet-4.5", "nous", NULL, prov, sizeof(prov), mod, sizeof(mod));
         CHECK(strcmp(prov, "nous") == 0, "no provider -> current_provider");
         CHECK(strcmp(mod, "anthropic/claude-sonnet-4.5") == 0, "model kept when no provider");
 
-        model_parse_model_input("gpt-5.4", "openai", prov, sizeof(prov), mod, sizeof(mod));
+        model_parse_model_input("gpt-5.4", "openai", NULL, prov, sizeof(prov), mod, sizeof(mod));
         CHECK(strcmp(prov, "openai") == 0, "bare model -> current_provider");
 
         /* colon is NOT a delimiter when left side isn't a known provider */
-        model_parse_model_input("anthropic/claude-3.5-sonnet:beta", "nous", prov, sizeof(prov), mod, sizeof(mod));
+        model_parse_model_input("anthropic/claude-3.5-sonnet:beta", "nous", NULL, prov, sizeof(prov), mod, sizeof(mod));
         CHECK(strcmp(prov, "nous") == 0, "model-with-colon not split");
         CHECK(strcmp(mod, "anthropic/claude-3.5-sonnet:beta") == 0, "full model with colon kept");
 
         /* custom triple syntax */
-        model_parse_model_input("custom:local:qwen", "nous", prov, sizeof(prov), mod, sizeof(mod));
+        model_parse_model_input("custom:local:qwen", "nous", "custom:local", prov, sizeof(prov), mod, sizeof(mod));
         CHECK(strcmp(prov, "custom:local") == 0, "custom triple provider");
         CHECK(strcmp(mod, "qwen") == 0, "custom triple model");
     }

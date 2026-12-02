@@ -7,7 +7,7 @@
 #include "watercup.h"
 
 
-extern char * pet_kitty_placeholder_rows(int rows);
+extern char * pet_kitty_placeholder_rows(int cols, int rows);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s pet_kitty_placeholder_rows <input>...\n", argv[0]); return 2; }
@@ -17,7 +17,10 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    char * result = pet_kitty_placeholder_rows(argv[i]);
+    /* input is "cols,rows"; a bare number means square (cols == rows). */
+    int _c = atoi(argv[i]), _r = _c;
+    { const char *_cm = strchr(argv[i], ','); if (_cm) _r = atoi(_cm + 1); }
+    char * result = pet_kitty_placeholder_rows(_c, _r);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR(result ? result : "");
