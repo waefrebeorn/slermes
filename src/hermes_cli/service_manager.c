@@ -57,10 +57,15 @@ int sm_is_running(const char *name) {
 }
 
 /* PoP: sm_supports_runtime_registration @ hermes_cli/service_manager.py:supports_runtime_registration */
-int sm_supports_runtime_registration(void) {
-    /* s6 supports runtime registration. Check if s6-svscan is available. */
-    return (access("/bin/s6-svscan", X_OK) == 0 ||
-            access("/usr/bin/s6-svscan", X_OK) == 0) ? 1 : 0;
+int sm_supports_runtime_registration(const char *kind) {
+    /* Python: a METHOD on the manager class. S6ServiceManager returns True,
+     * UnsupportedServiceManager / launchd / systemd / windows return False. It is
+     * a property of WHICH manager was detected, not of what happens to be on
+     * PATH -- probing for s6-svscan answered 0 on every host that does not have
+     * s6 installed, and the same question would be answered 1 for a systemd
+     * manager on a box that happens to have s6 in /usr/bin. */
+    if (!kind) return 0;
+    return strcmp(kind, "s6") == 0;
 }
 
 /* PoP: sm_register_profile_gateway @ hermes_cli/service_manager.py:register_profile_gateway */

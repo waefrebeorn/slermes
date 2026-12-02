@@ -49,10 +49,11 @@ def load_module(rel):
     """Import the module named by a quarry-relative path, package or file."""
     modname = rel[:-3] if rel.endswith(".py") else rel
     modname = modname.replace("/", ".").replace("\\", ".")
+    import_err = None
     try:
         return importlib.import_module(modname), None
     except Exception as exc:
-        pass
+        import_err = type(exc).__name__     # `exc` is unbound once the block ends
     path = os.path.join(QUARRY, rel.replace("\\", "/"))
     if os.path.exists(path):
         spec = importlib.util.spec_from_file_location("_quarry_target", path)
@@ -63,7 +64,7 @@ def load_module(rel):
                 return mod, None
             except Exception as exc2:
                 return None, type(exc2).__name__
-    return None, type(exc).__name__
+    return None, import_err or "ImportFailed"
 
 
 def resolves(mod, dotted):

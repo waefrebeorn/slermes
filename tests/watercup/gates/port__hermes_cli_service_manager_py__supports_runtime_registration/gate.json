@@ -7,7 +7,11 @@
   "py_module": "hermes_cli/service_manager.py",
   "py_fn": "supports_runtime_registration",
   "inputs": [
-    "0"
+    "s6",
+    "systemd",
+    "launchd",
+    "windows",
+    "none"
   ],
   "extra_src": [],
   "cflags": [
