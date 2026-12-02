@@ -361,9 +361,17 @@ bool db_save(db_t *db, const char *session_id, const char *json_data) {
         return false;
     }
 
+    /* os.replace semantics. Windows rename() REFUSES an existing destination,
+     * so the second save of any key failed here and the file silently kept its
+     * first value: verification status re-read the oldest event forever, and
+     * any ledger that is written more than once is write-once. POSIX rename()
+     * replaces, so the fallback only ever runs on Windows. */
     if (rename(tmp_path, path) != 0) {
-        unlink(tmp_path);
-        return false;
+        remove(path);
+        if (rename(tmp_path, path) != 0) {
+            unlink(tmp_path);
+            return false;
+        }
     }
 
     db->dirty = true;

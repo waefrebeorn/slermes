@@ -46,7 +46,14 @@ int main(void) {
     CHECK(strcmp(p->name, "Alpha") == 0, "name preserved");
     CHECK(strcmp(p->slug, "alpha") == 0, "slug derived from name");
     CHECK(p->n_folders == 2, "two folders recorded");
-    CHECK(p->primary_path && strcmp(p->primary_path, folders[0]) == 0, "primary_path set");
+    /* primary_path is stored NORMALIZED (Python: _normalize_path = abspath), so
+     * comparing it to the raw literal only holds where abspath() is the
+     * identity -- not on Windows, where "/tmp/x" becomes "C:\tmp\x". The
+     * contract under test is "the first folder, normalized, became primary". */
+    char *expect_primary = projects_db_normalize_path(folders[0]);
+    CHECK(p->primary_path && expect_primary && strcmp(p->primary_path, expect_primary) == 0,
+          "primary_path set");
+    free(expect_primary);
     CHECK(p->description && strcmp(p->description, "desc") == 0, "description stored");
     projects_db_free_project(p);
 

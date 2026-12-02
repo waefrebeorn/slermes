@@ -134,6 +134,7 @@ int main(void) {
         /* record a failing run -> failed */
         verification_record_result(dbdir, "npm run test", "/repo", "sess1", 1, "boom", cmds, 1, "/repo", &ev);
         char *status3 = verification_status_json(dbdir, "sess1", "/repo", cmds, 1, "/repo");
+        if (getenv("VERIF_DUMP")) fprintf(stderr, "[status3] %s\n", status3 ? status3 : "(null)");
         TEST(strstr(status3, "\"status\":\"failed\"")!=NULL, "status_json failed after failing run");
         free(status3);
     }

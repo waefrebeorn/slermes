@@ -527,6 +527,27 @@ void verification_classify(const char *command, const char *cwd,
 
 #include "db.h"
 
+/* Python's _utc_now() is datetime.now(UTC).isoformat(): ISO-8601 WITH
+ * microseconds and a +00:00 offset, e.g. "2026-12-02T06:40:05.123456+00:00".
+ * The port emitted second granularity, so "did this edit come after that
+ * event?" -- the whole staleness rule -- could not be answered for anything
+ * that happened inside one second. */
+static void ve_utc_now(char *out, size_t outsz) {
+    if (!out || outsz == 0) return;
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    struct tm tm;
+    gmtime_r(&ts.tv_sec, &tm);
+    char base[32];
+    strftime(base, sizeof base, "%Y-%m-%dT%H:%M:%S", &tm);
+    long usec = (long)(ts.tv_nsec / 1000);
+    if (usec)
+        snprintf(out, outsz, "%s.%06ld+00:00", base, usec);
+    else
+        snprintf(out, outsz, "%s+00:00", base);
+}
+
+
 /* json_escape_string provided by libjson (hermes_json.h) — shared by all ports. */
 
 static const char *kind_str(verify_kind_t k) {
@@ -562,9 +583,7 @@ bool verification_record_result(const char *db_dir, const char *command,
     db_t *db = db_open(db_dir, &err);
     if (!db) { free(err); return false; }
 
-    char now[64]; time_t t = time(NULL);
-    struct tm tm; gmtime_r(&t, &tm);
-    strftime(now, sizeof(now), "%Y-%m-%dT%H:%M:%SZ", &tm);
+    char now[64]; ve_utc_now(now, sizeof now);
 
     char *k = db_key(session_id ? session_id : "default", out->root);
     char *existing = db_load(db, k, &err);
@@ -583,22 +602,31 @@ bool verification_record_result(const char *db_dir, const char *command,
     char *esc_sid = json_escape_string(out->session_id);
     char *esc_out = json_escape_string(out->output_summary);
 
-    size_t cap = strlen(events_json) + 2048;
+    /* Build "[<existing objects>,<new object>]" explicitly. The printf form mixed
+     * a precision-truncated copy of the previous array with a separator chosen
+     * by looking at events_json[1], and the empty case ("[]") came out as "[[,":
+     * a file no reader can parse. Object framing is now literal. */
+    size_t cap = strlen(events_json) + 4096;
     char *new_events = (char*)malloc(cap);
-    int off = snprintf(new_events, cap,
-        "[%.*s%s{\"created_at\":%s,\"command\":%s,\"canonical_command\":%s,"
+    size_t w = 0;
+    new_events[w++] = '[';
+    if (strlen(events_json) > 2) {                  /* "[{..},{..}]" -> "{..},{..}" */
+        size_t inner = strlen(events_json) - 2;
+        memcpy(new_events + w, events_json + 1, inner);
+        w += inner;
+        new_events[w++] = ',';
+    }
+    w += (size_t)snprintf(new_events + w, cap - w,
+        "{\"created_at\":%s,\"command\":%s,\"canonical_command\":%s,"
         "\"kind\":%s,\"scope\":%s,\"status\":%s,\"exit_code\":%d,\"cwd\":%s,"
-        "\"root\":%s,\"session_id\":%s,\"output_summary\":%s}]",
-        (int)strlen(events_json)-1, events_json,
-        (events_json[1]=='{' || events_json[1]=='\0') ? "" : ",",
+        "\"root\":%s,\"session_id\":%s,\"output_summary\":%s}",
         json_escape_string(now), esc_cmd, esc_can,
         json_escape_string(kind_str(out->kind)), json_escape_string(scope_str(out->scope)),
         json_escape_string(status_str(out->status)), out->exit_code, esc_cwd,
         esc_root, esc_sid, esc_out);
-    (void)off;
-    free(esc_cmd); free(esc_can); free(esc_cwd); free(esc_root);
-    free(esc_sid); free(esc_out); free(events_json);
-
+    new_events[w++] = ']';
+    new_events[w] = '\0';
+    if (getenv("VERIF_DUMP")) fprintf(stderr, "[save] key=%s evj_len=%zu evj_first=%c%c new=%s\n", k, strlen(events_json), events_json[0], events_json[1]?events_json[1]:'?', new_events);
     bool ok = db_save(db, k, new_events);
     free(new_events);
     free(k);
@@ -618,8 +646,7 @@ bool verification_mark_edited(const char *db_dir, const char *session_id,
     char *ek = (char*)malloc(strlen(k)+16);
     sprintf(ek, "%s:edited", k);
 
-    time_t t = time(NULL); struct tm tm; gmtime_r(&t, &tm);
-    char now[64]; strftime(now, sizeof(now), "%Y-%m-%dT%H:%M:%SZ", &tm);
+    char now[64]; ve_utc_now(now, sizeof now);
 
     char *paths_json;
     if (npaths > 0) {
@@ -640,6 +667,31 @@ bool verification_mark_edited(const char *db_dir, const char *session_id,
     free(rec); free(paths_json); free(ek); free(k);
     db_close(db);
     return ok;
+}
+
+/* Read a JSON string field ("key": "value") into out. Returns false when the
+ * key is absent or not a string. Small and local on purpose: this file already
+ * scans JSON text by hand rather than parsing it. */
+static bool ve_json_str_field(const char *json, const char *key, char *out, size_t outsz) {
+    if (!json || !key || !out || outsz == 0) return false;
+    out[0] = '\0';
+    char pat[96];
+    snprintf(pat, sizeof pat, "\"%s\"", key);
+    const char *k = strstr(json, pat);
+    if (!k) return false;
+    const char *q = strchr(k + strlen(pat), ':');
+    if (!q) return false;
+    q++;
+    while (*q == ' ' || *q == '\t') q++;
+    if (*q != '"') return false;
+    q++;
+    size_t w = 0;
+    while (*q && *q != '"' && w + 1 < outsz) {
+        if (*q == '\\' && q[1]) q++;
+        out[w++] = *q++;
+    }
+    out[w] = '\0';
+    return true;
 }
 
 char *verification_status_json(const char *db_dir, const char *session_id,
@@ -673,25 +725,38 @@ char *verification_status_json(const char *db_dir, const char *session_id,
             e2, s2);
         free(e2); free(s2);
     } else {
-        /* last event = last element of the array */
-        char *last = strrchr(events, '}');
-        char *last_start = last;
-        int depth = 0;
-        while (last_start > events && depth >= 0) {
-            last_start--;
-            if (*last_start == '}') depth++;
-            else if (*last_start == '{') { depth--; if (depth < 0) { last_start++; break; } }
+        /* last event = the LAST object in the array. The previous walk
+         * (strrchr '}' then a depth loop) produced a mangled slice that began
+         * mid-key, so the evidence the caller received was not valid JSON and
+         * the status scan could not find the event's own "status". */
+        const char *last_start = NULL;
+        for (const char *q = events; (q = strstr(q, "{\"created_at\"")) != NULL; q++)
+            last_start = q;
+        if (!last_start) last_start = events + (events[0] == '[' ? 1 : 0);
+        char *ev_copy = xstrdup(last_start);
+        {   /* trim the array's closing bracket and anything after it */
+            char *close = strrchr(ev_copy, ']');
+            if (close) *close = '\0';
         }
-        char *ev_copy = (char*)malloc(strlen(last_start)+1);
-        strcpy(ev_copy, last_start);
+
         /* decide stale vs status */
         const char *status = "unverified";
+        bool is_stale = false;
         if (edited && edited[0]=='{') {
-            /* if edited_at > event created_at → stale */
-            char *ea = strstr(edited, "\"edited_at\"");
-            char *ca = strstr(ev_copy, "\"created_at\"");
-            if (ea && ca) status = "stale";
-            else status = "unverified";
+            /* Python: stale = bool(event and last_edit_at and last_edit_at >
+             * event["created_at"]). The port marked stale whenever BOTH keys
+             * were PRESENT and never compared them, so once a session had any
+             * recorded edit every later verification read as "stale" -- a
+             * passing run could never clear it, and the guard reported work as
+             * unverified forever. */
+            char edit_ts[64] = "", ev_ts[64] = "";
+            if (!ve_json_str_field(edited, "edited_at", edit_ts, sizeof edit_ts)) edit_ts[0] = 0;
+            if (!ve_json_str_field(ev_copy, "created_at", ev_ts, sizeof ev_ts)) ev_ts[0] = 0;
+            /* ISO-8601 timestamps compare correctly as strings. */
+            is_stale = (edit_ts[0] && ev_ts[0] && strcmp(edit_ts, ev_ts) > 0);
+        }
+        if (is_stale) {
+            status = "stale";
         } else {
             /* pull status from event */
             char *st = strstr(ev_copy, "\"status\"");
