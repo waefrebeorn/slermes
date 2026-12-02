@@ -411,7 +411,9 @@ static json_t *gse_make_entry(const json_t *p) {
     return e;
 }
 
-/* _RouteDecision: 7 fields. entry -> full entry dict or null. */
+/* _RouteDecision: 9 fields. entry -> full entry dict or null. restore_owner/restore_from carry the
+ * delegate-captured route handback (gateway/session.py:807-808); the port had seven fields, so every
+ * decision it produced was missing the two the reference added. */
 static json_t *gse_make_decision(const json_t *p) {
     json_t *d = json_object();
     json_t *ev = p ? json_obj_get(p, "entry") : NULL;
@@ -422,6 +424,8 @@ static json_t *gse_make_decision(const json_t *p) {
     gse_fill(d, p, "reset_reason", json_null());
     gse_fill(d, p, "reset_had_activity", json_bool(false));
     gse_fill(d, p, "prev_session_id", json_null());
+    gse_fill(d, p, "restore_owner", json_null());
+    gse_fill(d, p, "restore_from", json_null());
     return d;
 }
 

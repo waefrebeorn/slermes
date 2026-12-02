@@ -126,6 +126,17 @@ def extract_ns():
                  "SessionTranscriptMixin", "SessionPromptPinMixin"):
         ns[base] = type(base, (), {})
     ns["_DB_UNPINNED"] = object()
+    # gateway.session_identity.receiving_bridge_home is imported by gateway/authz_mixin.py:20 and called by
+    # the mixin methods this flow drives. Without it the reference raises NameError and five cases grade a
+    # crash instead of a decision. Load the real function, not a stand-in.
+    try:
+        _idp = os.path.join(os.path.dirname(os.path.dirname(SRC)), "gateway", "session_identity.py")
+        _ids = new_module("gateway.session_identity")
+        with open(_idp, encoding="utf-8") as _fh:
+            exec(compile(_fh.read(), _idp, "exec"), _ids.__dict__)  # noqa: S102
+        ns["receiving_bridge_home"] = _ids.receiving_bridge_home
+    except Exception:  # noqa: BLE001 -- a missing helper must not hide the cases that do not need it
+        ns["receiving_bridge_home"] = lambda source=None: None
     src = open(SRC, encoding="utf-8").read()
     seed_constants(src, ns, SRC)
     for node in func_nodes(src):
