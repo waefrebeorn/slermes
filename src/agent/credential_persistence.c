@@ -154,6 +154,79 @@ char *fingerprint_value(const char *value) {
  *  pass through an existing "sha256:..." fingerprint. Caller frees.
  * =============================================================== */
 
+/* =============================================================== *
+ *  Python value rendering for fingerprints. The reference hashes str(value), so a field holding a number,
+ *  a bool, a dict or a list is fingerprinted from its PYTHON TEXT ("12345", "True", "{'a': 1}"), never
+ *  skipped. The port only ever fingerprinted JSON strings, so a borrowed row whose only secret sat in
+ *  {"tokens": {...}} was persisted with no fingerprint at all -- while its neighbour key was hashed.
+ * =============================================================== */
+typedef struct { char *p; size_t len, cap; } cps_buf;
+
+static void cps_add(cps_buf *b, const char *s, size_t n) {
+    if (b->len + n + 1 > b->cap) {
+        size_t cap = b->cap ? b->cap : 64;
+        while (cap < b->len + n + 1) cap *= 2;
+        char *np = realloc(b->p, cap);
+        if (!np) return;
+        b->p = np; b->cap = cap;
+    }
+    memcpy(b->p + b->len, s, n);
+    b->len += n;
+    b->p[b->len] = '\0';
+}
+
+static void cps_s(cps_buf *b, const char *s) { if (s) cps_add(b, s, strlen(s)); }
+
+static void cps_repr(cps_buf *b, const json_t *v);
+
+static void cps_quoted(cps_buf *b, const char *s) {
+    cps_add(b, "'", 1);
+    for (const char *p = s; *p; p++) {
+        if (*p == '\'' || *p == '\\') cps_add(b, "\\", 1);
+        cps_add(b, p, 1);
+    }
+    cps_add(b, "'", 1);
+}
+
+static void cps_repr(cps_buf *b, const json_t *v) {
+    char num[64];
+    if (!v) { cps_s(b, "None"); return; }
+    switch (v->type) {
+    case JSON_STRING: cps_quoted(b, v->str_val ? v->str_val : ""); break;
+    case JSON_NUMBER: snprintf(num, sizeof num, "%.17g", v->num_val); cps_s(b, num); break;
+    case JSON_BOOL:   cps_s(b, v->bool_val ? "True" : "False"); break;
+    case JSON_NULL:   cps_s(b, "None"); break;
+    case JSON_OBJECT:
+        cps_add(b, "{", 1);
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cps_add(b, ", ", 2);
+            cps_quoted(b, (v->c.keys && v->c.keys[i]) ? v->c.keys[i] : "");
+            cps_add(b, ": ", 2);
+            cps_repr(b, v->c.items[i]);
+        }
+        cps_add(b, "}", 1);
+        break;
+    case JSON_ARRAY:
+        cps_add(b, "[", 1);
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cps_add(b, ", ", 2);
+            cps_repr(b, v->c.items[i]);
+        }
+        cps_add(b, "]", 1);
+        break;
+    default: break;
+    }
+}
+
+/* str(value): strings render bare, None renders empty (the reference maps None to ""), the rest as repr. */
+static char *cps_pystr(const json_t *v) {
+    cps_buf b = {0};
+    if (v && v->type == JSON_STRING) cps_s(&b, v->str_val ? v->str_val : "");
+    else if (!v || v->type == JSON_NULL) cps_s(&b, "");
+    else cps_repr(&b, v);
+    return b.p ? b.p : strdup("");
+}
+
 /* PoP: credential_secret_fingerprint @ agent/credential_persistence.py:_credential_secret_fingerprint */
 char *credential_secret_fingerprint(const json_t *payload) {
     if (!payload || payload->type != JSON_OBJECT) return NULL;
@@ -162,21 +235,22 @@ char *credential_secret_fingerprint(const json_t *payload) {
     const char *well_known[] = {"agent_key", "access_token", "refresh_token",
                                  "api_key", "token", "secret", NULL};
     for (int i = 0; well_known[i]; i++) {
-        const char *val = json_get_str(payload, well_known[i], NULL);
-        if (val && val[0]) {
-            char *fp = fingerprint_value(val);
-            if (fp) return fp;
-        }
+        const json_t *val = json_obj_get(payload, well_known[i]);
+        if (!val) continue;
+        char *text = cps_pystr(val);
+        char *fp = text ? fingerprint_value(text) : NULL;
+        free(text);
+        if (fp) return fp;
     }
 
-    /* Walk all keys for secret-like names. */
+    /* Walk all keys for secret-like names, whatever the value's JSON type. */
     for (size_t i = 0; i < payload->c.count; i++) {
         const char *key = payload->c.keys[i];
         if (!key) continue;
         if (!is_secret_payload_key(key)) continue;
-        const json_t *val = payload->c.items[i];
-        if (!val || val->type != JSON_STRING) continue;
-        char *fp = fingerprint_value(val->str_val);
+        char *text = cps_pystr(payload->c.items[i]);
+        char *fp = text ? fingerprint_value(text) : NULL;
+        free(text);
         if (fp) return fp;
     }
 
