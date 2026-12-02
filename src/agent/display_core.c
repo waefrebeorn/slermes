@@ -2156,22 +2156,66 @@ char *display_resolved_path(const char *path, char *resolved_buf, size_t buf_sz)
 
 /* Port of Python display.py:_snapshot_text().
  * Read a file's UTF-8 content. Returns malloc'd string or NULL on error. */
+/* Strict UTF-8 validation, like Python's utf-8 decoder: an invalid byte makes
+ * read_text raise UnicodeDecodeError, which the reference turns into None. */
+static int display_utf8_valid(const unsigned char *b, size_t n) {
+    size_t i = 0;
+    while (i < n) {
+        unsigned char c = b[i];
+        size_t extra;
+        if (c < 0x80) { i++; continue; }
+        else if ((c & 0xE0) == 0xC0) { extra = 1; if (c < 0xC2) return 0; }
+        else if ((c & 0xF0) == 0xE0) { extra = 2; }
+        else if ((c & 0xF8) == 0xF0) { extra = 3; if (c > 0xF4) return 0; }
+        else return 0;
+        if (i + extra >= n) return 0;
+        for (size_t k = 1; k <= extra; k++)
+            if ((b[i + k] & 0xC0) != 0x80) return 0;
+        i += extra + 1;
+    }
+    return 1;
+}
+
 char *display_snapshot_text(const char *path) {
     if (!path) return NULL;
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
     fseek(f, 0, SEEK_END);
     long fsize = ftell(f);
-    if (fsize < 0 || fsize > 1024 * 1024) { /* cap at 1MB */
+    /* Python reads the whole file. A guard this high only stops an absurd file
+     * from exhausting memory; it is not a behavioural limit of the reference. */
+    if (fsize < 0 || fsize > 64L * 1024 * 1024) {
         fclose(f);
         return NULL;
     }
     rewind(f);
-    char *content = (char *)malloc((size_t)fsize + 1);
-    if (!content) { fclose(f); return NULL; }
-    size_t nread = fread(content, 1, (size_t)fsize, f);
+    unsigned char *raw = (unsigned char *)malloc((size_t)fsize + 1);
+    if (!raw) { fclose(f); return NULL; }
+    size_t nread = fread(raw, 1, (size_t)fsize, f);
     fclose(f);
-    content[nread] = '\0';
+    raw[nread] = '\0';
+
+    /* utf-8-sig: a BOM is stripped, not returned as text. */
+    size_t off = 0;
+    if (nread >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF) off = 3;
+    if (!display_utf8_valid(raw + off, nread - off)) { free(raw); return NULL; }
+
+    /* Universal newlines: the reference opens in TEXT mode, so CRLF and a lone
+     * CR arrive as '\n'. Returning raw bytes made every Windows-edited file look
+     * changed against its own snapshot (the diff showed the whole file). */
+    char *content = (char *)malloc((size_t)(nread - off) + 1);
+    if (!content) { free(raw); return NULL; }
+    size_t w = 0;
+    for (size_t i = off; i < nread; i++) {
+        if (raw[i] == '\r') {
+            if (i + 1 < nread && raw[i + 1] == '\n') i++;
+            content[w++] = '\n';
+        } else {
+            content[w++] = (char)raw[i];
+        }
+    }
+    content[w] = '\0';
+    free(raw);
     return content;
 }
 

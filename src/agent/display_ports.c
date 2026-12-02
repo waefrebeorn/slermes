@@ -111,21 +111,14 @@ char *disp_resolved_path(const char *path) {
 }
 
 /* PoP: disp_snapshot_text @ agent/display.py:_snapshot_text */
+/* ONE implementation. display_core.c's display_snapshot_text already models the
+ * reference's text-mode read (BOM stripped, CRLF/CR -> LF, invalid UTF-8 -> NULL);
+ * this copy returned RAW BYTES, so every Windows-edited file hashed differently
+ * from the same file read by Python and the diff showed the whole file as changed. */
+extern char *display_snapshot_text(const char *path);
+
 char *disp_snapshot_text(const char *path) {
-    /* Python: UTF-8 file content or NULL. */
-    if (!path) return NULL;
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    if (n < 0) { fclose(f); return NULL; }
-    char *buf = malloc((size_t)n + 1);
-    if (!buf) { fclose(f); return NULL; }
-    size_t r = fread(buf, 1, (size_t)n, f);
-    buf[r] = '\0';
-    fclose(f);
-    return buf;
+    return display_snapshot_text(path);
 }
 
 /* PoP: disp_display_diff_path @ agent/display.py:_display_diff_path */

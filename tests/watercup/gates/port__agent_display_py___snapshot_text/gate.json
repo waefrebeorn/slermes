@@ -7,11 +7,11 @@
   "py_module": "agent/display.py",
   "py_fn": "_snapshot_text",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_cpszryz0.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_ebv3rna6.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_jfxe8wi7.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_ifeuy5po.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_mjzsh7pq.txt"
+    "C:/Windows/win.ini",
+    "C:/Windows/System32/drivers/etc/hosts",
+    "C:/Windows",
+    "C:/definitely/not/here/x.txt",
+    "C:/Windows/win.ini"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,5 +33,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "fixture_note": "absolute paths both sides can read: a text file (content), a second text file, a DIRECTORY (IsADirectoryError -> None), a missing path (None). Relative paths cannot work: the gate runs each side in its own sandbox cwd."
 }
