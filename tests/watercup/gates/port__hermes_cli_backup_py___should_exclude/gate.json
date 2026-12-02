@@ -7,11 +7,26 @@
   "py_module": "hermes_cli/backup.py",
   "py_fn": "_should_exclude",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_0_2g12ku.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_j1g3o6yp.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_fiay20hb.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_lg6k2udv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_hj3r0x0p.txt"
+    "src/main.c",
+    "models/llama/model.gguf",
+    "runtimes/py/bin/python",
+    "skills/foo/models/x.bin",
+    "browser_profiles/default/Cookies",
+    "browser-profile/Default/Login Data",
+    "cache/images/a.png",
+    "cache/model_catalog.json",
+    "platforms/whatsapp/bridge.log",
+    "profiles/work/cache/stamps/x",
+    "profiles/work/skills/s/models/q",
+    "state.db.pre-update-emergency-1750000000.bak",
+    "state.db.retired-wal-1750000000-42/manifest.json",
+    "runtime/provider-plugins/p1/x.py",
+    ".venv/lib/python3.11/site-packages/x.py",
+    "skills/s/.venv/x.py",
+    "lost+found/x",
+    "backups/slermes.zip",
+    "notes.bak",
+    "sessions/abc.jsonl"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,5 +49,6 @@
   "supersedes": [
     "backup_should_exclude",
     "hermes_cli_backup_py___should_exclude"
-  ]
+  ],
+  "fixture_note": "root-scoped rules are the discrimination: models/ at a home root is a download cache but a skill's models/ is user data; cache/ is excluded except the media subdirs; the bridge log, provider-plugin snapshots, host-managed roots and the state.db emergency/retired-wal prefixes are all excluded, while a plain '.bak' name is not"
 }

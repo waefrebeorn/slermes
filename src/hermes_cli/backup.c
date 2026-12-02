@@ -37,7 +37,7 @@ static const char *EXCLUDED_DIRS[] = {
     "hermes-agent", "__pycache__", ".git", "node_modules", "backups",
     "checkpoints", ".venv", "venv", "site-packages", ".cache", ".tox",
     ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache",
-    "browser-profiles", "state-snapshots", NULL,
+    "browser-profiles", "browser-profile", "state-snapshots", NULL,
 };
 /* --- Excluded file basenames --- */
 static const char *EXCLUDED_NAMES[] = {
@@ -76,28 +76,119 @@ static void path_part_at(const char *p, int idx, char *out, size_t sz)
     out[len] = '\0';
 }
 
+/* ---- path-component helpers (both separators; Windows callers pass '\') ---- */
+#define BP_MAX_PARTS 32
+#define BP_PART_LEN  128
+
+static int bp_split_parts(const char *p, char parts[][BP_PART_LEN])
+{
+    int n = 0;
+    const char *c = p;
+    while (*c && n < BP_MAX_PARTS) {
+        while (*c == '/' || *c == '\\') c++;
+        if (!*c) break;
+        const char *start = c;
+        while (*c && *c != '/' && *c != '\\') c++;
+        size_t len = (size_t)(c - start);
+        if (len >= BP_PART_LEN) len = BP_PART_LEN - 1;
+        memcpy(parts[n], start, len);
+        parts[n][len] = '\0';
+        n++;
+    }
+    return n;
+}
+
+static int bp_in_list(const char *name, const char *const *list)
+{
+    for (int k = 0; list[k]; k++)
+        if (strcmp(name, list[k]) == 0) return 1;
+    return 0;
+}
+
+static int bp_has_prefix(const char *name, const char *const *list)
+{
+    for (int k = 0; list[k]; k++) {
+        size_t pl = strlen(list[k]);
+        if (strncmp(name, list[k], pl) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: backup_in_excluded_root_dir @ hermes_cli/backup.py:_in_excluded_root_dir
+ *
+ * Regenerable trees are excluded only at a HOME ROOT: "models/" at the hermes
+ * root is a download cache, while a skill's own models/ is user data. The port
+ * had none of these rules, so a backup built by it carried the downloaded
+ * model trees, the browser_profiles/ credential store, the cache/ directory
+ * (with its locked SQLite), the provider-plugin snapshots and the WhatsApp
+ * bridge log -- every one of them either regenerable or a secret.
+ */
+static int backup_in_excluded_root_dir(const char *rel_path)
+{
+    static const char *ROOT_DIRS[] = {"models", "runtimes", "node", "installs", "tools", NULL};
+    static const char *BACKUP_ROOT_DIRS[] = {
+        "browser_profiles", "bws_cache.json", "bws_cache.enc.json",
+        "op_cache.json", "photon-sidecar.json", NULL};
+    static const char *HOST_MANAGED[] = {"portal-recovery", "lost+found", NULL};
+    static const char *KEPT_CACHE[] = {
+        "images", "audio", "videos", "documents", "screenshots", "citations", "generated", NULL};
+    static const char *BRIDGE_LEAVES[] = {"bridge.log", "bridge.log.1", NULL};
+
+    char parts[BP_MAX_PARTS][BP_PART_LEN];
+    int n = bp_split_parts(rel_path, parts);
+    if (n == 0) return 0;
+
+    /* profile_root_entry: profiles/<name>/<entry> counts as a home root entry. */
+    int is_profile = (n >= 3 && strcmp(parts[0], "profiles") == 0);
+    const char *root_entry = is_profile ? parts[2] : parts[0];
+    if (bp_in_list(root_entry, ROOT_DIRS)) return 1;
+    if (bp_in_list(root_entry, BACKUP_ROOT_DIRS)) return 1;
+    if (bp_in_list(parts[0], HOST_MANAGED)) return 1;
+
+    int off = is_profile ? 2 : 0;
+    int m = n - off;
+    /* The WhatsApp bridge log and its rotated generation. */
+    if (m == 3 && strcmp(parts[off], "platforms") == 0 &&
+        strcmp(parts[off + 1], "whatsapp") == 0 &&
+        bp_in_list(parts[off + 2], BRIDGE_LEAVES)) return 1;
+    if (m == 2 && strcmp(parts[off], "whatsapp") == 0 &&
+        bp_in_list(parts[off + 1], BRIDGE_LEAVES)) return 1;
+    /* Frozen provider-plugin snapshots, rebuilt from plugins/. */
+    if (m >= 2 && strcmp(parts[off], "runtime") == 0 &&
+        strcmp(parts[off + 1], "provider-plugins") == 0) return 1;
+    /* cache/: regenerable except the media delivered to or from the user and
+     * the grounded-citations evidence ledger. */
+    if (m >= 2 && strcmp(parts[off], "cache") == 0) {
+        if (bp_in_list(parts[off + 1], KEPT_CACHE)) return 0;
+        return 1;
+    }
+    return 0;
+}
+
 /*
  * Returns 1 if rel_path (relative to hermes root) should be skipped. */
-/* PoP: backup_should_exclude @ hermes_cli/backup.py:_should_exclude */
 int backup_should_exclude(const char *rel_path)
 {
+    static const char *PREFIXES[] = {
+        "state.db.pre-update-emergency-", "state.db.retired-wal-", NULL};
+
     if (!rel_path) return 0;
-    int nparts = path_part_count(rel_path);
+    if (backup_in_excluded_root_dir(rel_path)) return 1;
+
+    char parts[BP_MAX_PARTS][BP_PART_LEN];
+    int nparts = bp_split_parts(rel_path, parts);
     for (int i = 0; i < nparts; i++) {
-        char part[256];
-        path_part_at(rel_path, i, part, sizeof(part));
         for (int k = 0; EXCLUDED_DIRS[k]; k++) {
-            if (strcmp(part, EXCLUDED_DIRS[k]) != 0) continue;
+            if (strcmp(parts[i], EXCLUDED_DIRS[k]) != 0) continue;
             /* "hermes-agent" only matches at the root level (first component). */
-            if (strcmp(part, "hermes-agent") == 0 && i != 0) continue;
+            if (strcmp(parts[i], "hermes-agent") == 0 && i != 0) continue;
             return 1;
         }
     }
     /* basename */
-    const char *slash = strrchr(rel_path, '/');
-    const char *name = slash ? slash + 1 : rel_path;
-    for (int k = 0; EXCLUDED_NAMES[k]; k++)
-        if (strcmp(name, EXCLUDED_NAMES[k]) == 0) return 1;
+    const char *name = nparts ? parts[nparts - 1] : rel_path;
+    if (bp_in_list(name, EXCLUDED_NAMES)) return 1;
+    if (bp_has_prefix(name, PREFIXES)) return 1;
     for (int k = 0; EXCLUDED_SUFFIXES[k]; k++) {
         size_t nl = strlen(name), sl = strlen(EXCLUDED_SUFFIXES[k]);
         if (nl >= sl && strcmp(name + nl - sl, EXCLUDED_SUFFIXES[k]) == 0) return 1;

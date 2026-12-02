@@ -637,7 +637,13 @@ def build_harness(gate_dir, g, force=False):
     # The incremental attempts below resolve one port unit at a time, and a port unit's real
     # closure (config_py_io.c -> yaml_*, util_rename_replace, hermes_get_home, ...) is most of
     # the program -- chasing it round after round both times out and leaves the gate unbuilt.
-    if os.environ.get("WATERCUP_LINK", "").strip() == "full":
+    # DEFAULT: full. Measured on port__hermes_cli_auth_py___same_path -- the
+    # incremental walk below spends its time on FAILED link attempts (4 links,
+    # 1.45 s each, 5.8 s of a 12.1 s gate) rediscovering a dependency closure the
+    # archive already has: one archive link runs the same gate in 2.3 s. The walk
+    # is kept as the fallback for a gate the archive cannot satisfy, and
+    # WATERCUP_LINK=incremental forces it.
+    if os.environ.get("WATERCUP_LINK", "full").strip() != "incremental":
         # One archive of every prebuilt object, built once per fleet run: linking ~4,900 loose
         # objects takes ~40s per gate (the driver honours --gc-sections inside a member), while an
         # archive pulls only the members the harness needs.
@@ -652,8 +658,11 @@ def build_harness(gate_dir, g, force=False):
         _rf = _run_link(_vl)
         if _rf.returncode == 0:
             return out
-        raise RuntimeError("BUILD FAIL (link, full tier) for %s:\n%s"
-                           % (g["name"], (_rf.stderr or "").strip()[:1500]))
+        # Not fatal: some gates need a source outside the archive, and the
+        # incremental walk is exactly the search for it. Record why the archive
+        # was not enough and let the walk decide.
+        globals().setdefault("_FULL_TIER_MISSES", []).append(
+            (g["name"], (_rf.stderr or "").strip()[:300]))
 
     lcmd = [_linker()] + objs + ["-o", out] + _GC_LINK + ["-lm"] + libs
     r = _run_link(lcmd)
