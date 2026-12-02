@@ -38,9 +38,19 @@ char *cli_status_goal_segment(const char *snapshot_json)
         return strdup("");
     }
 
-    /* if not snapshot.get("goal_active"): return "" */
+    /* if not snapshot.get("goal_active"): return "" -- Python truthiness, so a nonzero number or a non-empty
+     * string counts as active. Testing only for a JSON bool made an integer 1 (a snapshot nested through
+     * json.loads of a serialised state file) report no goal at all. */
     json_t *ga = json_obj_get(snap, "goal_active");
-    bool active = ga && ga->type == JSON_BOOL && ga->bool_val;
+    bool active = false;
+    if (ga) {
+        switch (ga->type) {
+        case JSON_BOOL:   active = ga->bool_val; break;
+        case JSON_NUMBER: active = ga->num_val != 0.0; break;
+        case JSON_STRING: active = ga->str_val && *ga->str_val; break;
+        default:          active = ga->type != JSON_NULL; break;
+        }
+    }
     if (!active) {
         json_free(snap);
         return strdup("");

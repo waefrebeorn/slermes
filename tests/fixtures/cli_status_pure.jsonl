@@ -1,0 +1,21 @@
+{"op": "goal", "snapshot": {}}
+{"op": "goal", "snapshot": {"goal_active": false, "goal_turns_used": 3, "goal_max_turns": 20}}
+{"op": "goal", "snapshot": {"goal_active": true}}
+{"op": "goal", "snapshot": {"goal_active": true, "goal_turns_used": 0, "goal_max_turns": 0}}
+{"op": "goal", "snapshot": {"goal_active": true, "goal_turns_used": 3, "goal_max_turns": 20}}
+{"op": "goal", "snapshot": {"goal_active": true, "goal_turns_used": null, "goal_max_turns": 20}}
+{"op": "goal", "snapshot": {"goal_active": true, "goal_turns_used": 5, "goal_max_turns": null}}
+{"op": "goal", "snapshot": {"goal_active": true, "goal_max_turns": -1}}
+{"op": "goal", "snapshot": {"goal_active": 1, "goal_turns_used": 12, "goal_max_turns": 100}}
+{"op": "age", "delta_secs": 0}
+{"op": "age", "delta_secs": 5}
+{"op": "age", "delta_secs": 9}
+{"op": "age", "delta_secs": 10}
+{"op": "age", "delta_secs": 30}
+{"op": "age", "delta_secs": 89}
+{"op": "age", "delta_secs": 90}
+{"op": "age", "delta_secs": 150}
+{"op": "age", "delta_secs": 3599}
+{"op": "age", "delta_secs": 3600}
+{"op": "age", "delta_secs": 7200}
+{"op": "age", "delta_secs": 86400}
