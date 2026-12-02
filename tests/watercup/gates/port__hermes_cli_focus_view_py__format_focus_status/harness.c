@@ -23,12 +23,22 @@ int main(int argc, char **argv) {
      * literal argv text as the string and 0/0 for the bool pair -- strtol("True") and strtol("False")
      * are both 0 -- so the normaliser fell through to its "all" default on EVERY fixture and the two
      * cups collapsed to one. Model the fixture as the bool it is. */
+    /* The runner CROSSES arguments: parameter j of fixture i is taken from
+     * argv[2 + (i - 2 + j) % n], and watercup_twin_runtime._coerce_param applies
+     * the same rule on the Python side. So the mode for this row is the NEXT
+     * fixture entry, not this one -- passing this one agreed with nothing.
+     * Comparisons are case-insensitive because the fixtures come straight from
+     * JSON ("true"), which strcmp("True") rejected: the parameter read as false
+     * while the twin's _coerce_param read it as true. */
     int idx = i - 2;
-    bool enabled = (strcmp(argv[i], "True") == 0) || (strtol(argv[i], NULL, 10) != 0);
-    const char *mode_txt = argv[2 + (idx + 1) % 2];
-    bool mode_is_bool = (strcmp(mode_txt, "True") == 0 || strcmp(mode_txt, "False") == 0);
-    bool mode_bool_val = (strcmp(mode_txt, "True") == 0);
-    char * result = fv_format_focus_status(enabled, mode_is_bool ? "" : mode_txt,
+    int n_in = argc - 2;
+    const char *mode_txt = argv[2 + (idx + 1) % (n_in > 0 ? n_in : 1)];
+    bool enabled = (strcmp(argv[i], "True") == 0) || (strcmp(argv[i], "true") == 0) ||
+                   (strtol(argv[i], NULL, 10) != 0);
+    bool mode_is_bool = (strcmp(mode_txt, "True") == 0) || (strcmp(mode_txt, "true") == 0) ||
+                        (strcmp(mode_txt, "False") == 0) || (strcmp(mode_txt, "false") == 0);
+    bool mode_bool_val = (strcmp(mode_txt, "True") == 0) || (strcmp(mode_txt, "true") == 0);
+    char * result = fv_format_focus_status(enabled, mode_is_bool ? "" : argv[i],
                                            mode_is_bool, mode_bool_val);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }

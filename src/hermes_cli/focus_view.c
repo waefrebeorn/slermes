@@ -174,11 +174,11 @@ char *fv_format_hidden_line(int count)
     if (count <= 0) return NULL;
 
     const char *noun = (count == 1) ? "tool line" : "tool lines";
-    int needed = snprintf(NULL, 0, "\xe2\x8b\xaf %d %s hidden \xc2\xb7 /focus off to show",
+    int needed = snprintf(NULL, 0, "\xe2\x8b\xaf %d %s hidden \xc2\xb7 /verbose focus off to show",
                           count, noun);
     char *result = malloc((size_t)needed + 1);
     if (!result) return NULL;
-    snprintf(result, (size_t)needed + 1, "\xe2\x8b\xaf %d %s hidden \xc2\xb7 /focus off to show",
+    snprintf(result, (size_t)needed + 1, "\xe2\x8b\xaf %d %s hidden \xc2\xb7 /verbose focus off to show",
              count, noun);
     return result;
 }
@@ -205,13 +205,13 @@ char *fv_format_focus_status(bool enabled, const char *configured_mode_str,
     if (enabled) {
         int needed = snprintf(NULL, 0,
             "Focus view: %s \xe2\x80\x94 only your prompt and the final response.\n"
-            "  /focus off restores tool progress: %s",
+            "  /verbose focus off restores tool progress: %s",
             state, restore_upper ? restore_upper : restore);
         result = malloc((size_t)needed + 1);
         if (result) {
             snprintf(result, (size_t)needed + 1,
                 "Focus view: %s \xe2\x80\x94 only your prompt and the final response.\n"
-                "  /focus off restores tool progress: %s",
+                "  /verbose focus off restores tool progress: %s",
                 state, restore_upper ? restore_upper : restore);
         }
     } else {

@@ -169,6 +169,13 @@ def _coerce_param(p, v):
     if "bytes" in al and "str" not in al:
         return v.encode("utf-8", "surrogateescape") if isinstance(v, str) else v
     if al.endswith("bool") or al == "bool":
+        # A fixture bool arrives as a real bool (JSON true/false). str(True) is
+        # "True", which _strtol does not match, so every boolean parameter was
+        # coerced to False -- the C side was told "True" and the twin answered
+        # False, and on gates where the C also mis-read the text both sides
+        # agreed on "false": agreement for the wrong reason.
+        if isinstance(v, bool):
+            return v
         if isinstance(v, str) and v.strip().lower() in ("true", "false"):
             return v.strip().lower() == "true"
         return _strtol(v) != 0

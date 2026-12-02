@@ -22,6 +22,17 @@ def _cvt(p, v):
         return (v.encode('utf-8', 'surrogateescape')
                 if isinstance(v, str) else v)
     if 'bool' in al and 'str' not in al:
+        # A fixture bool arrives as a real bool (JSON true/false), and
+        # str(True) == "True" does not match _strtol's number pattern, so this
+        # returned 0: EVERY boolean parameter was False. The C side was told
+        # "True" and the twin answered False, and for gates where the C also
+        # mis-read the text both sides agreed on "false" -- agreement for the
+        # wrong reason, which no cup can detect.
+        if isinstance(v, bool):
+            return v
+        _t = str(v).strip().lower()
+        if _t in ('true', 'false'):
+            return _t == 'true'
         return _strtol(v) != 0
     if ('int' in al and 'point' not in al and 'print' not in al
             and 'interface' not in al):
