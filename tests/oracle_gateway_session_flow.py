@@ -142,8 +142,13 @@ def extract_ns():
     # The port answers this through a seam (the C harness records the call), so the oracle has to record
     # the same call rather than execute the helper: executing it produced no trace entry and the two
     # sides disagreed on a call both actually make.
-    ns["canonical_whatsapp_identifier"] = (
-        lambda value=None: seam("canonical_whatsapp_identifier", {"value": value}))
+    def _canon_wa(*a, **k):
+        # The reference calls it with the value and the receiving bridge home; the port's seam records the
+        # value alone, so take the first positional and ignore the rest.
+        value = a[0] if a else k.get("value")
+        return seam("canonical_whatsapp_identifier", {"value": value})
+
+    ns["canonical_whatsapp_identifier"] = _canon_wa
     src = open(SRC, encoding="utf-8").read()
     seed_constants(src, ns, SRC)
     for node in func_nodes(src):
@@ -507,7 +512,9 @@ def setup_store(state, ctx):
 
 def install_globals(ctx):
     NS["canonical_whatsapp_identifier"] = rec(ctx, "canonical_whatsapp_identifier",
-                                              lambda value: {"value": value})
+                                              # the reference passes the receiving bridge home too; the
+                                              # port's seam records the value alone
+                                              lambda value, *rest: {"value": value})
     NS["transport_profile_of"] = rec(ctx, "transport_profile_of",
                                      lambda source: {"source": proj_source(source)})
     NS["_new_session_id"] = rec(ctx, "_new_session_id", lambda now: {"now": now.isoformat()})
