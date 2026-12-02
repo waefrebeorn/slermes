@@ -1,27 +1,25 @@
-[
-  {"op": "is_local", "arg": null},
-  {"op": "is_local", "arg": ""},
-  {"op": "is_local", "arg": "http://localhost:8000"},
-  {"op": "is_local", "arg": "http://127.0.0.1:1234/v1"},
-  {"op": "is_local", "arg": "https://api.actual.inc"},
-  {"op": "is_local", "arg": "http://[::1]:9000"},
-  {"op": "is_local", "arg": "http://0.0.0.0:1"},
-  {"op": "is_local", "arg": "http://LOCALHOST:80"},
-  {"op": "is_local", "arg": "http://localhost.:80"},
-  {"op": "is_local", "arg": "http://localhost.evil.com"},
-  {"op": "is_local", "arg": "not a url"},
-  {"op": "is_local", "arg": "http://192.168.1.5:8000"},
-  {"op": "normalize", "arg": null},
-  {"op": "normalize", "arg": ""},
-  {"op": "normalize", "arg": "/"},
-  {"op": "normalize", "arg": "http://localhost:8000"},
-  {"op": "normalize", "arg": "http://localhost:8000/"},
-  {"op": "normalize", "arg": "http://localhost:8000/v1"},
-  {"op": "normalize", "arg": "https://api.actual.inc"},
-  {"op": "normalize", "arg": "https://api.actual.inc/"},
-  {"op": "normalize", "arg": "https://api.actual.inc/v1"},
-  {"op": "normalize", "arg": "https://api.actual.inc/other"},
-  {"op": "normalize", "arg": "http://127.0.0.1:1234"},
-  {"op": "normalize", "arg": "  https://example.com/v1/  "},
-  {"op": "normalize", "arg": "localhost:8080"}
-]
+{"op": "is_local", "arg": null}
+{"op": "is_local", "arg": ""}
+{"op": "is_local", "arg": "http://localhost:8000"}
+{"op": "is_local", "arg": "http://127.0.0.1:1234/v1"}
+{"op": "is_local", "arg": "https://api.actual.inc"}
+{"op": "is_local", "arg": "http://[::1]:9000"}
+{"op": "is_local", "arg": "http://0.0.0.0:1"}
+{"op": "is_local", "arg": "http://LOCALHOST:80"}
+{"op": "is_local", "arg": "http://localhost.:80"}
+{"op": "is_local", "arg": "http://localhost.evil.com"}
+{"op": "is_local", "arg": "not a url"}
+{"op": "is_local", "arg": "http://192.168.1.5:8000"}
+{"op": "normalize", "arg": null}
+{"op": "normalize", "arg": ""}
+{"op": "normalize", "arg": "/"}
+{"op": "normalize", "arg": "http://localhost:8000"}
+{"op": "normalize", "arg": "http://localhost:8000/"}
+{"op": "normalize", "arg": "http://localhost:8000/v1"}
+{"op": "normalize", "arg": "https://api.actual.inc"}
+{"op": "normalize", "arg": "https://api.actual.inc/"}
+{"op": "normalize", "arg": "https://api.actual.inc/v1"}
+{"op": "normalize", "arg": "https://api.actual.inc/other"}
+{"op": "normalize", "arg": "http://127.0.0.1:1234"}
+{"op": "normalize", "arg": "  https://example.com/v1/  "}
+{"op": "normalize", "arg": "localhost:8080"}
