@@ -1,0 +1,29 @@
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "set", "origin": "background_review"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "set", "origin": "foreground"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "reset"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "reset"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "reset"}
+{"op": "get"}
+{"op": "set", "origin": ""}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "set", "origin": "background_review"}
+{"op": "set", "origin": "custom-origin"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "reset"}
+{"op": "get"}
+{"op": "is_bg"}
+{"op": "reset"}
+{"op": "get"}
+{"op": "is_bg"}

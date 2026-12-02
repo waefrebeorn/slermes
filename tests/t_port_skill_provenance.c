@@ -6,8 +6,9 @@
  * while Python's ContextVar is per-context. For a single sequential op stream
  * the semantics are identical, which is what this oracle exercises.
  *
- * Emits a compact JSON array of results (set/reset -> null, get -> string,
- * is_bg -> bool) byte-diffed against the Python oracle.
+ * Emits one JSONL row per op ({"i":n,"op":"...","out":...}); set/reset answer null, get answers the origin,
+ * is_bg answers a bool. Per-op rows, not one array, so record_expected.py can record the answers and bake
+ * can count cases the same way it does for every other area.
  */
 #include "skill_provenance.h"
 #include "hermes_json.h"
@@ -24,42 +25,83 @@ static char *read_file(const char *path) {
     return buf;
 }
 
-int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: %s <fixture>\n", argv[0]); return 1; }
-    char *src = read_file(argv[1]);
-    if (!src) return 1;
-    json_t *root = json_parse(src, NULL);
-    if (!root || root->type != JSON_OBJECT) { free(src); return 1; }
+static char *read_stdin(void) {
+    size_t cap = 1 << 16, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    size_t n;
+    while ((n = fread(buf + len, 1, cap - len - 1, stdin)) > 0) {
+        len += n;
+        if (len + 1 >= cap) {
+            char *grow = realloc(buf, cap * 2);
+            if (!grow) { free(buf); return NULL; }
+            buf = grow;
+            cap *= 2;
+        }
+    }
+    buf[len] = '\0';
+    return buf;
+}
 
-    json_t *results = json_new_array();
+int main(int argc, char **argv) {
+    /* argv[1] when the baker passes a path, stdin when the sweep pipes the fixture. */
+    char *src = (argc >= 2) ? read_file(argv[1]) : read_stdin();
+    if (!src) { fprintf(stderr, "usage: %s <fixture>\n", argv[0]); return 1; }
     skill_provenance_token_t stack[64];
     int sp = 0;
+    size_t i = 0;
 
-    json_t *ops = json_object_get(root, "ops");
-    if (ops && ops->type == JSON_ARRAY) {
-        for (size_t i = 0; i < ops->c.count; i++) {
-            json_t *o = ops->c.items[i];
-            const char *op = json_string_value(json_object_get(o, "op"));
-            const char *origin = json_string_value(json_object_get(o, "origin"));
+    {
+        char *line = src;
+        while (line && *line) {
+            char *nl = strchr(line, '\n');
+            if (nl) *nl = '\0';
+            char *opk = strstr(line, "\"op\"");
+            if (opk) {
+                opk = strchr(opk + 4, ':');
+                if (!opk) { line = nl ? nl + 1 : NULL; continue; }
+                opk++;
+                while (*opk == ' ' || *opk == '\t') opk++;
+                char opbuf[32];
+                size_t n = 0;
+                if (*opk == '"') opk++;
+                while (*opk && *opk != '"' && n < sizeof(opbuf) - 1) opbuf[n++] = *opk++;
+                opbuf[n] = '\0';
+                const char *op = opbuf;
+
+                char originbuf[128];
+                originbuf[0] = '\0';
+                char *ok = strstr(line, "\"origin\"");
+                if (ok) {
+                    ok = strchr(ok + 8, ':');
+                    if (ok) {
+                        ok++;
+                        while (*ok == ' ' || *ok == '\t') ok++;
+                        if (*ok == '"') ok++;
+                        size_t m = 0;
+                        while (*ok && *ok != '"' && m < sizeof(originbuf) - 1) originbuf[m++] = *ok++;
+                        originbuf[m] = '\0';
+                    }
+                }
+                const char *origin = originbuf;
             if (strcmp(op, "set") == 0) {
                 skill_provenance_token_t t = skill_provenance_set(origin);
                 if (sp < 64) stack[sp++] = t;
-                json_array_append(results, json_new_null());
+                printf("{\"i\":%zu,\"op\":\"set\",\"out\":null}\n", i);
             } else if (strcmp(op, "reset") == 0) {
                 if (sp > 0) skill_provenance_reset(stack[--sp]);
-                json_array_append(results, json_new_null());
+                printf("{\"i\":%zu,\"op\":\"reset\",\"out\":null}\n", i);
             } else if (strcmp(op, "get") == 0) {
-                json_array_append(results, json_new_string(skill_provenance_get()));
+                printf("{\"i\":%zu,\"op\":\"get\",\"out\":\"%s\"}\n", i, skill_provenance_get());
             } else if (strcmp(op, "is_bg") == 0) {
-                json_array_append(results, json_new_bool(skill_provenance_is_background_review()));
+                printf("{\"i\":%zu,\"op\":\"is_bg\",\"out\":%s}\n", i,
+                       skill_provenance_is_background_review() ? "true" : "false");
             }
+                i++;
+            }
+            line = nl ? nl + 1 : NULL;
         }
     }
-    char *out = json_serialize(results);
-    printf("%s", out ? out : "[]");
-    free(out);
-    json_free(results);
-    json_free(root);
     free(src);
     return 0;
 }
