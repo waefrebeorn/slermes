@@ -1,0 +1,17 @@
+{"value": [{"id": "a", "name": "A", "type": "channel"}]}
+{"value": [{"id": " a ", "name": "  A  "}]}
+{"value": [{"id": "a"}, {"id": "a", "name": "dup"}]}
+{"value": [{"id": "a", "name": "  "}, {"id": "b", "name": "B"}]}
+{"value": [{"name": "no id"}]}
+{"value": [{"id": "x", "name": "X", "type": ""}]}
+{"value": [{"id": "x", "name": "X", "type": 0}]}
+{"value": [{"id": "x", "name": "X", "thread_id": 5, "guild": 7}]}
+{"value": [{"id": "x", "name": "X", "thread_id": "", "guild": 0}]}
+{"value": [{"id": 7, "name": 9}]}
+{"value": ["not-a-dict", 5, null, {"id": "ok", "name": "OK"}]}
+{"value": null}
+{"value": {"id": "x", "name": "dict not list"}}
+{"value": "string"}
+{"value": []}
+{"value": [{"id": "", "name": "empty id"}]}
+{"value": [{"id": "p", "name": "P", "extra": "ignored"}]}

@@ -111,6 +111,41 @@ static char *read_file_text(const char *path)
     json_free(aliases);
 }
 
+
+/* Python truthiness for the values json can carry: a falsy value is dropped by the reference's
+ * ``if raw.get(key)`` filters, and an empty string / 0 / False / null are all falsy. */
+static int cd_truthy(const json_t *v)
+{
+    if (!v) return 0;
+    switch (v->type) {
+    case JSON_NULL:   return 0;
+    case JSON_BOOL:   return v->bool_val ? 1 : 0;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && *v->str_val;
+    default:          return 1;
+    }
+}
+
+/* str(value) for the types that can appear in an adapter's channel entry. Integral doubles render without a
+ * trailing ".0", which is the one place this can disagree with Python: json cannot tell 5 from 5.0 after
+ * parsing, so a literal 5.0 would render here as "5". */
+static void cd_str(const json_t *v, char *buf, size_t n)
+{
+    buf[0] = '\0';
+    if (!v) return;
+    switch (v->type) {
+    case JSON_STRING: snprintf(buf, n, "%s", v->str_val ? v->str_val : ""); break;
+    case JSON_BOOL:   snprintf(buf, n, "%s", v->bool_val ? "True" : "False"); break;
+    case JSON_NUMBER: {
+        double d = v->num_val;
+        if (d == (double)(long long)d) snprintf(buf, n, "%lld", (long long)d);
+        else snprintf(buf, n, "%g", d);
+        break;
+    }
+    default: break;
+    }
+}
+
 /* PoP: list_channels @ gateway/channel_directory.py:_normalize_adapter_channels */
 /* Validate and dedupe channel entries from an adapter's list_channels().
  * Input: JSON array of channel objects. Output: malloc'd JSON array of
@@ -134,10 +169,9 @@ json_t *normalize_adapter_channels(const char *raw_json)
         /* id = str(raw.get("id") or "").strip() */
         json_t *vid = json_obj_get(c, "id");
         char id_buf[256] = "";
-        if (vid && vid->type == JSON_STRING) {
-            strncpy(id_buf, vid->str_val, sizeof(id_buf) - 1);
-            id_buf[sizeof(id_buf)-1] = '\0';
-        }
+        /* str(raw.get("id") or ""): a numeric id is a perfectly ordinary channel id (7 -> "7"), and the
+         * reference stringifies it; rejecting non-strings dropped the whole entry. */
+        if (cd_truthy(vid)) cd_str(vid, id_buf, sizeof(id_buf));
         /* strip whitespace */
         char *id_s = id_buf;
         while (*id_s == ' ' || *id_s == '\t' || *id_s == '\n' || *id_s == '\r') id_s++;
@@ -149,19 +183,10 @@ json_t *normalize_adapter_channels(const char *raw_json)
         /* name = str(raw.get("name") or channel_id).strip() */
         json_t *vnm = json_obj_get(c, "name");
         char nm_buf[256] = "";
-        if (vnm) {
-            if (vnm->type == JSON_STRING && vnm->str_val) {
-                strncpy(nm_buf, vnm->str_val, sizeof(nm_buf) - 1);
-                nm_buf[sizeof(nm_buf)-1] = '\0';
-            } else if (vnm->type == JSON_NUMBER) {
-                snprintf(nm_buf, sizeof(nm_buf), "%g", vnm->num_val);
-            }
-        }
-        /* If name key is absent/null and we didn't fill anything, default
-         * to channel_id (Python: raw.get("name") or channel_id). */
-        if (!vnm || (vnm->type == JSON_NULL)) {
-            snprintf(nm_buf, sizeof(nm_buf), "%.*s", (int)id_len, id_s);
-        }
+        /* name = str(raw.get("name") or channel_id): ANY falsy name ("" / 0 / null / missing) falls back to
+         * the id, and a non-string truthy value is stringified rather than ignored. */
+        if (cd_truthy(vnm)) cd_str(vnm, nm_buf, sizeof(nm_buf));
+        else snprintf(nm_buf, sizeof(nm_buf), "%.*s", (int)id_len, id_s);
         char *nm_s = nm_buf;
         while (*nm_s == ' ' || *nm_s == '\t' || *nm_s == '\n' || *nm_s == '\r') nm_s++;
         char *nm_e = nm_s + strlen(nm_s);
@@ -195,32 +220,21 @@ json_t *normalize_adapter_channels(const char *raw_json)
 
         json_set(e, "type", json_string(type_val));
 
-        /* thread_id (optional): str(raw.get("thread_id")) */
+        /* thread_id / guild: str(raw[key]) for the keys in ("thread_id", "guild") -- but only when the value
+         * is TRUTHY. The port kept an empty thread_id ("" ) and dropped guild entirely, and only accepted
+         * string guilds, so a numeric guild vanished from an entry the reference keeps. */
         json_t *vth = json_obj_get(c, "thread_id");
-        if (vth) {
-            if (vth->type == JSON_STRING && vth->str_val)
-                json_set(e, "thread_id", json_string(vth->str_val));
-            else if (vth->type == JSON_NUMBER) {
-                /* str(number) in Python: int without trailing .0 */
-                double d = vth->num_val;
-                if (d == (double)(long long)d) {
-                    char buf[64];
-                    snprintf(buf, sizeof(buf), "%lld", (long long)d);
-                    json_set(e, "thread_id", json_string(buf));
-                } else {
-                    json_set(e, "thread_id", json_string(json_dumps(vth, 0)));
-                }
-            } else if (vth->type == JSON_BOOL)
-                json_set(e, "thread_id", json_string(vth->bool_val ? "True" : "False"));
-            else if (vth->type == JSON_NULL)
-                ; /* skip */
-            else
-                json_set(e, "thread_id", json_copy(vth));
+        if (cd_truthy(vth)) {
+            char tbuf[256];
+            cd_str(vth, tbuf, sizeof(tbuf));
+            json_set(e, "thread_id", json_string(tbuf));
         }
-        /* guild (optional) */
         json_t *vg = json_obj_get(c, "guild");
-        if (vg && vg->type == JSON_STRING && vg->str_val)
-            json_set(e, "guild", json_string(vg->str_val));
+        if (cd_truthy(vg)) {
+            char gbuf[256];
+            cd_str(vg, gbuf, sizeof(gbuf));
+            json_set(e, "guild", json_string(gbuf));
+        }
 
         json_append(out, e);
     }

@@ -26,6 +26,33 @@ REF = Path("C:/Users/eman5/hermes-agent")
 SRC = Path("src")
 
 POP = re.compile(r"PoP:\s*([A-Za-z0-9_]+)\s*@\s*([A-Za-z0-9_./]+\.py)\s*:\s*([A-Za-z0-9_]+)")
+_INDEX: dict[str, list[Path]] = {}
+
+
+def resolve(module: str, c_file: Path) -> Path | None:
+    """Find the cited .py in the reference.
+
+    PoP comments cite either a full repo-relative path (agent/file_safety.py) or a BARE filename
+    (adapter.py), which is what most of the platform wrappers do. A bare name resolves against the
+    reference directory mirroring the C file's own location (src/plugins/platforms/telegram/adapter.c ->
+    plugins/platforms/telegram/adapter.py), so the citation is read in the context it was written.
+    """
+    direct = REF / module
+    if direct.exists():
+        return direct
+    if "/" in module:
+        return None
+    if not _INDEX:
+        for py in REF.rglob("*.py"):
+            _INDEX.setdefault(py.name, []).append(py)
+    cands = _INDEX.get(module, [])
+    if not cands:
+        return None
+    mirror = c_file.relative_to(SRC).with_suffix("").parent
+    best = [c for c in cands if c.parent.as_posix().endswith(mirror.as_posix())]
+    return best[0] if best else None
+
+
 def defined(text: str, name: str) -> bool:
     """True when the reference defines the name -- anchored, so a mention in a call or a docstring does not
     count as a definition."""
@@ -37,6 +64,11 @@ def defined(text: str, name: str) -> bool:
     )
     for p in pats:
         if re.search(p, text, re.MULTILINE):
+            return True
+    # A citation may name a method: Class._method. The definition is just `def _method(`.
+    if "." in name:
+        leaf = name.rsplit(".", 1)[1]
+        if re.search(rf"(^|\s)def {re.escape(leaf)}\(", text, re.MULTILINE):
             return True
     return False
 
@@ -60,8 +92,8 @@ def main() -> int:
             continue
         for m in POP.finditer(text):
             c_sym, mod, fn = m.groups()
-            target = REF / mod
-            if not target.exists():
+            target = resolve(mod, cfile)
+            if target is None:
                 status = "MODULE_GONE"
             else:
                 try:
