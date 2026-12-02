@@ -26,10 +26,12 @@ ROOT = "C:/Users/eman5/hermes-agent"
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-_spec = importlib.util.spec_from_file_location(
-    "gateway_dead_targets_live", ROOT + "/gateway/dead_targets.py")
-live = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(live)
+# Import it as a PACKAGE module, not through a file-path spec: classify_dead_error imports
+# .platforms.base inside a try/except and returns None when that import fails, so a synthetic module name
+# makes the reference answer None for every error string and the oracle would grade an import failure as if
+# it were the logic. Verified against the reference directly: forbidden -> forbidden, chat not found ->
+# not_found, message/thread not found -> None.
+import gateway.dead_targets as live  # noqa: E402
 
 
 def _rm(path: Path) -> None:
@@ -63,7 +65,9 @@ def replay(case):
         reason = op.get("reason")
         if reason is None:
             reason = ""
-        if kind == "is_dead_error_kind":
+        if kind == "classify_dead_error":
+            results.append(live.classify_dead_error(op.get("text") or ""))
+        elif kind == "is_dead_error_kind":
             results.append(bool(cid) and cid in live._DEAD_ERROR_KINDS)
         elif kind == "mark":
             results.append(reg.mark_dead(plat, cid, reason))

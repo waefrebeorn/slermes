@@ -1,6 +1,9 @@
 /* Slermes C11 port of gateway/dead_targets.py — implementation.
  * PoP: exact port. Semantic source of truth = gateway/dead_targets.py. */
 #include "port_utils_ports.h"
+#include "gateway_base_flow.h"
+/* base_platform_is_chat_level_not_found is exported by src/gateway/delivery.c */
+bool base_platform_is_chat_level_not_found(const char *exc, const char *platform, const char *error_text);
 #include "dead_targets.h"
 #include "hermes_gateway_core.h"
 #include "slermes_home.h"
@@ -225,4 +228,22 @@ json_t *dead_target_all_dead(dead_target_registry_t *r) {
     return snap;
 }
 
-int gateway_dead_targets_classify_dead_error(const char *err) { (void)err; return 0; }
+/* PoP: gateway_dead_targets_classify_dead_error @ gateway/dead_targets.py:classify_dead_error
+ *
+ * This was `int f(const char *err) { (void)err; return 0; }` -- a constant answer under a real name, with a
+ * PoP comment, which the scanner counted as ported. The reference maps the error text through
+ * classify_send_error, keeps only forbidden/not_found, and for not_found requires the failure to be
+ * chat-level, because a deleted forum topic or an edited-away message must not mark the whole chat dead.
+ * Returns a static kind string, or NULL when the target is not provably dead. */
+const char *gateway_dead_targets_classify_dead_error(const char *error_text)
+{
+    if (!error_text || !*error_text) return NULL;
+    const char *kind = gwb_classify_send_error(NULL, error_text);
+    if (!kind) return NULL;
+    if (strcmp(kind, "forbidden") == 0) return kind;
+    if (strcmp(kind, "not_found") == 0) {
+        if (base_platform_is_chat_level_not_found(NULL, NULL, error_text)) return kind;
+        return NULL;
+    }
+    return NULL;
+}

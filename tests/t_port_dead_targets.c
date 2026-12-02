@@ -29,6 +29,8 @@
  * and sufficient out of tree: the same fixture grades 11 cases / 0 mismatches
  * once only that call is swapped. Do not record .testbin/expected until fixed.
  */
+extern const char *gateway_dead_targets_classify_dead_error(const char *error_text);
+
 #include "gateway/dead_targets.h"
 #include "hermes_json.h"
 #include <stdio.h>
@@ -119,6 +121,14 @@ static void run_case(json_t *root, FILE *out) {
             const char *cid = json_string_value(json_object_get(o, "chat_id"));
             const char *reason = json_string_value(json_object_get(o, "reason"));
             bool res = false;
+            if (op && strcmp(op, "classify_dead_error") == 0) {
+                /* Dead-target classification from an error string; the reference decides this in
+                 * classify_dead_error(), so the answer is a kind or null, not a bool. */
+                const char *text = json_string_value(json_object_get(o, "text"));
+                const char *kd = gateway_dead_targets_classify_dead_error(text);
+                json_array_append(results, kd ? json_new_string(kd) : json_new_null());
+                continue;
+            }
             if (!op) {
                 res = false;
             } else if (strcmp(op, "is_dead_error_kind") == 0) {
