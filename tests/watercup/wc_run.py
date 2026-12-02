@@ -1659,6 +1659,16 @@ def run_cup_gate(gd, g, verbose=False):
                    "(dotted/property fn, or it needs a real receiver object)."
                    % (py_cups[0][:12], len(g["inputs"]))] + ([note] if note else [])
 
+    # Mirror of TWIN BLIND: the twin moves with the input, the C side answers ONE
+    # cup. Either the port ignores its argument or the fixture never reaches it.
+    # Both are worth a report of their own -- as five "cup mismatches" this reads
+    # as five divergences in the port when the gate only ever exercised one path.
+    if len(g["inputs"]) >= 2 and len(set(c_cups)) == 1 and len(set(py_cups)) > 1:
+        return 1, ["  PORT BLIND: the twin answered %d distinct cups but the C side answered "
+                   "ONE (%s) for all %d inputs -- the port ignores its argument or the fixture "
+                   "never reaches it; the cups cannot be compared."
+                   % (len(set(py_cups)), c_cups[0][:12], len(g["inputs"]))] + ([note] if note else [])
+
     # Typed, re-verified exclusions. "NULL" is a C null pointer; Python None is a
     # different value and a fn may legitimately RAISE on it. That divergence is real
     # but unrepresentable in a bool/str cup, so a gate may declare the input out of

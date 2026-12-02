@@ -146,7 +146,12 @@ int models_ensure_lmstudio_model_loaded(http_fetch_fn fetch, void *fetch_ctx,
     json_t *raw = models_lmstudio_fetch_raw_models(fetch, fetch_ctx, api_key, base_url);
     if (!raw) { free(root); return -1; }
 
-    json_t *models = json_obj_get(raw, "models");
+    /* _lmstudio_fetch_raw_models returns the ARRAY (Python: data["models"]),
+     * but this looked for a "models" key inside it -- json_obj_get on an array
+     * is always NULL, so ensure_lmstudio_model_loaded returned -1 for every
+     * model that existed and never POSTed /models/load. A model could never be
+     * loaded, whatever LM Studio reported. */
+    json_t *models = raw;
     json_t *target_entry = NULL;
     if (models && models->type == JSON_ARRAY) {
         for (size_t i = 0; i < models->c.count; i++) {
