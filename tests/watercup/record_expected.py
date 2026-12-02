@@ -206,11 +206,21 @@ def main() -> int:
             only.append(args[i + 1])   # repeatable: 23 areas were recorded one at a time because this overwrote
         if a == "--jobs" and i + 1 < len(args):
             jobs = int(args[i + 1])
+        if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--only", "--jobs")):
+            only.append(a)             # a bare name is an area name, not a no-op: passing `auth_pool` used to
+                                       # fall through to "no --only given" and re-record the ENTIRE tree
     # `--only` is a SUBSTRING match by default (historic behaviour): "x_flow" also records x_flow2 and x_flow3, and a
     # sibling that is red makes the run answer RECORDED_RED while the area you meant is green. `--exact` records only the
     # areas named.
     pick = (lambda a: a in only) if exact else (lambda a: any(a == o or o in a for o in only))
     areas = [a for a in sorted(bake.discover()) if pick(a)] if only else sorted(bake.discover())
+    if not only and "--all" not in args:
+        # Re-recording every expectation re-signs 2,472 areas from whatever the harness answered this
+        # minute. Nondeterministic areas then freeze one sample and read RED on the next run, and any
+        # area whose oracle is not green gets a `.expected` it never earned. A full sweep is a decision,
+        # so it must be asked for by name.
+        print("refusing to record the whole tree: name the areas, or pass --all")
+        return 2
     counts = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
         for area, status in pool.map(lambda a: record(a, force), areas):

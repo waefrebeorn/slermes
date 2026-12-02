@@ -344,8 +344,32 @@ static void jstr_or_empty(json_t *obj, const char *key, char *out, size_t cap)
     if (out && cap)
         out[0] = '\0';
     json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
-    if (v && v->type == JSON_STRING && out && cap)
+    if (!v || !out || !cap)
+        return;
+    switch (v->type) {
+    case JSON_STRING:
         snprintf(out, cap, "%s", v->str_val);
+        break;
+    /* _credential_token_pair returns whatever the row held, and the pool compares generations by
+     * value: dropping a non-string token to "" made "present but not a string" indistinguishable
+     * from "absent", which _token_pairs_by_id deliberately keeps apart (a blank base is a KNOWN
+     * generation). Render the scalars the way the reference's own JSON would. A number is lossy:
+     * json_t keeps only a double, so 123.0 and 123 arrive indistinguishable and integral values are
+     * rendered as integers. */
+    case JSON_NUMBER: {
+        double d = v->num_val;
+        if (d == (double)(long long)d && d > -1e15 && d < 1e15)
+            snprintf(out, cap, "%lld", (long long)d);
+        else
+            snprintf(out, cap, "%.17g", d);
+        break;
+    }
+    case JSON_BOOL:
+        snprintf(out, cap, "%s", v->bool_val ? "true" : "false");
+        break;
+    default:
+        break;
+    }
 }
 
 /* _credential_token_pair: (access_token, refresh_token) for a row; both empty
