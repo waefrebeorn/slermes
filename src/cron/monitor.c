@@ -163,25 +163,30 @@ char *cron_monitor_build_diff(const char *old, const char *new_out) {
     }
 
     size_t blen = strlen(body);
-    size_t need = strlen(from) + strlen(to) + blen + 32;
-    char *out = malloc(need);
-    if (!out) { free(diff); return NULL; }
-    size_t o = 0;
-    memcpy(out + o, from, strlen(from)); o += strlen(from);
-    memcpy(out + o, to,   strlen(to));   o += strlen(to);
-    if (blen <= CRON_MONITOR_MAX_DIFF_CHARS) {
-        memcpy(out + o, body, blen); o += blen;
-    } else {
-        size_t keep = CRON_MONITOR_MAX_DIFF_CHARS;
-        memcpy(out + o, body, keep); o += keep;
-        const char *trunc = "\n... [diff truncated]";
-        memcpy(out + o, trunc, strlen(trunc)); o += strlen(trunc);
-    }
+    size_t full = strlen(from) + strlen(to) + blen;
+    char *joined = malloc(full + 1);
+    if (!joined) { free(diff); return NULL; }
+    size_t j = 0;
+    memcpy(joined + j, from, strlen(from)); j += strlen(from);
+    memcpy(joined + j, to,   strlen(to));   j += strlen(to);
+    memcpy(joined + j, body, blen); j += blen;
+    joined[j] = 0;
+    /* Python joins the lines (no trailing newline) and THEN caps the whole string at 4000 chars.
+     * Capping the body alone and prepending the 26-char header pair produced 4047-char output where
+     * Python produced 4021 -- a different cut, so the visible tail of a truncated diff disagreed. */
+    while (j > 0 && joined[j-1] == '\n') j--;
+    joined[j] = 0;
+    size_t cap_len = strlen(joined);
+    const char *trunc = "\n... [diff truncated]";
+    int cut = cap_len > CRON_MONITOR_MAX_DIFF_CHARS;
+    size_t out_len = (cut ? CRON_MONITOR_MAX_DIFF_CHARS : cap_len) + (cut ? strlen(trunc) : 0);
+    char *out = malloc(out_len + 1);
+    if (!out) { free(joined); free(diff); return NULL; }
+    memcpy(out, joined, cut ? CRON_MONITOR_MAX_DIFF_CHARS : cap_len);
+    if (cut) memcpy(out + CRON_MONITOR_MAX_DIFF_CHARS, trunc, strlen(trunc));
+    out[out_len] = 0;
+    free(joined);
     free(diff);
-    /* Python: "\n".join(unified_diff(..., lineterm="")) — joins lines WITHOUT
-     * a trailing newline. difflib_unified_diff emits a trailing "\n"; strip it. */
-    while (o > 0 && out[o-1] == '\n') o--;
-    out[o] = '\0';
     return out;
 }
 

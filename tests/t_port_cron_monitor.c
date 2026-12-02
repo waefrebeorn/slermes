@@ -41,8 +41,10 @@ static char *js(const char *s) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: t_port_cron_monitor <fixture>\n"); return 2; }
-    FILE *f = fopen(argv[1], "rb");
+    /* A fixture PATH or stdin: the sweep feeds cases on stdin, and an argv-only harness
+     * answers it with a usage line and rc 2 -- which reads as a DIVERGE on unchanged cases. */
+    FILE *in_f = (argc >= 2) ? NULL : stdin;
+    FILE *f = in_f ? in_f : fopen(argv[1], "rb");
     if (!f) { fprintf(stderr, "cannot open %s\n", argv[1]); return 2; }
 
     char line[65536];

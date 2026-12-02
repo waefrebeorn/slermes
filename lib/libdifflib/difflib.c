@@ -15,23 +15,31 @@
  *  Line splitting
  * ================================================================ */
 
-#define MAX_LINES 2048
+/* Python difflib has no line cap; a silent truncation turns a long file into a wrong diff. */
+#define MAX_LINES 65536
 
 /* Split text into lines. Returns count. Lines point into malloc'd copy. */
 static int split_lines(const char *text, char **lines, int max) {
-    if (!text || !text[0]) return 0;
-    char *copy = strdup(text);
-    if (!copy) return 0;
+    /* Python str.splitlines() semantics, NOT strtok: a blank line is a line. strtok_r collapses
+     * consecutive delimiters, so "a
 
+b" compared equal to "a
+b" and the diff reported no change for a
+     * real one. A trailing newline does not start a new line, same as splitlines. */
+    if (!text || !text[0]) return 0;
     int count = 0;
-    char *save = NULL;
-    char *line = strtok_r(copy, "\n", &save);
-    while (line && count < max) {
-        lines[count] = strdup(line);
-        count++;
-        line = strtok_r(NULL, "\n", &save);
+    const char *p = text;
+    while (*p && count < max) {
+        const char *nl = strchr(p, '\n');
+        size_t len = nl ? (size_t)(nl - p) : strlen(p);
+        char *line = malloc(len + 1);
+        if (!line) break;
+        memcpy(line, p, len);
+        line[len] = '\0';
+        lines[count++] = line;
+        if (!nl) break;
+        p = nl + 1;
     }
-    free(copy);
     return count;
 }
 
@@ -44,7 +52,8 @@ static void free_lines(char **lines, int count) {
  * ================================================================ */
 
 /* LCS table size */
-#define LCS_MAX 256
+/* Two-row DP is O(n) in space, so the old 256-line cap bought nothing and mangled long diffs. */
+#define LCS_MAX 8192
 
 /* Compute LCS table for two line arrays */
 static int lcs_length(char **a, int na, char **b, int nb) {
