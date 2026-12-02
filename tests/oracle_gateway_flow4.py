@@ -289,6 +289,17 @@ def install_stubs(ns):
     ns["print"] = _print_stub
     # --- hermes_cli package + submodules ---
     hp = _mod("hermes_cli") if "hermes_cli" not in sys.modules else sys.modules["hermes_cli"]
+    # `from hermes_cli.x import y` needs "hermes_cli" to be a PACKAGE: installed as a plain module the
+    # import died with "'hermes_cli' is not a package", which is what made all 8 gateway_flow4 cases
+    # answer ModuleNotFoundError instead of the module's own behaviour.
+    if not hasattr(hp, "__path__"):
+        hp.__path__ = []
+    # gateway_launcher_viability: imported by gateway_service_owner / gateway_launchd / gateway.py:3061.
+    glv = _mod("hermes_cli.gateway_launcher_viability")
+    glv.service_launcher_scope = lambda *a, **k: seam("service_launcher_scope", {"args": [str(x) for x in a]})
+    glv.definition_launcher_failure = lambda *a, **k: seam("definition_launcher_failure", {"args": [str(x) for x in a]})
+    glv.refuse_unbootable_launcher_write = lambda *a, **k: seam("refuse_unbootable_launcher_write", {"args": [str(x) for x in a]})
+    hp.gateway_launcher_viability = glv
     # _subprocess_compat
     sc = _mod("hermes_cli._subprocess_compat")
     def _bpr(cmd, timeout=None, errors=None):
