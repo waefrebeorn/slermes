@@ -153,11 +153,11 @@ def stage_watercup(full=False):
     different gate set) would poison the walkway stats. Truncate it first so
     the walkway generator always reads a single, fresh run's verdicts.
 
-    The watercup oracle over all 22,604 gates is expensive (per-gate forkserver
-    subprocesses leak memory and are slow on this host). Run a STRUCTURAL
-    subset by default — the ported functions that drive the parity score —
-    which reflects port-fidelity in ~6 seconds. Pass --full for the
-    exhaustive sweep (all classifications); that is the documented batch op.
+    A gate costs a compile, a link and a live-Python run, so the default stage
+    runs only the gates whose fixtures can discriminate (measured: 529 of
+    6,231 port gates; the other 5,702 feed placeholder values and answer the
+    same cup whatever the port does). Pass --full for the exhaustive smoke
+    sweep over every gate and classification.
     """
     os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
     with open(RESULT_FILE, "w") as f:
@@ -174,8 +174,13 @@ def stage_watercup(full=False):
         if full:
             run([WATERCUP_RUN], check=False, timeout=budget, interpreter=py)
         else:
-            run([WATERCUP_RUN, "--port-only",
-                 "--max-workers", "4"], check=False, timeout=budget, interpreter=py)
+            # --informative: 5,702 of 6,231 port gates carry placeholder-only
+            # fixtures (every cup answers the same), so they cannot discriminate
+            # a translation and a stage that runs them measures the fixture, not
+            # the port. The default stage runs the 529 gates that CAN fail.
+            # --full remains the exhaustive smoke sweep.
+            run([WATERCUP_RUN, "--port-only", "--informative",
+                 "--max-workers", "6"], check=False, timeout=budget, interpreter=py)
     except subprocess.TimeoutExpired:
         watercup_error = ("interactive hermes CLI flows (approvals/kanban/"
                           "curator/hello) block the oracle; sync counts below "

@@ -1274,6 +1274,12 @@ def _neutral_argv():
         sys.argv = saved_argv
 
 
+# Cases on which the LIVE function raised, for the gate currently being judged.
+# Set by both twin paths; read by the comparison below. Each gate runs in its own
+# process (ProcessPoolExecutor), so a module global cannot leak between gates.
+_LAST_TWIN_ERRORS = []
+
+
 def _run_twin_inputs(twin, inputs):
     """Invoke a twin's input walk, absorbing escapes that would kill the fleet.
 
@@ -1287,8 +1293,20 @@ def _run_twin_inputs(twin, inputs):
     traces it as an ordinary ``ERROR:...`` cup and the divergence stays
     visible in the report.
     """
+    global _LAST_TWIN_ERRORS
     try:
-        return twin.run(inputs)
+        cups = twin.run(inputs)
+        # `twin` is the imported MODULE; the raising-cases list lives on the
+        # TwinBase instance it exports.
+        inst = None
+        try:
+            from watercup_twin_runtime import TwinBase as _TB
+            inst = next((v for v in vars(twin).values() if isinstance(v, _TB)), None)
+        except Exception:
+            inst = None
+        _LAST_TWIN_ERRORS = list(getattr(inst, "last_case_errors", None)
+                                 or getattr(twin, "last_case_errors", []) or [])
+        return cups
     except SystemExit as e:
         raise ValueError("SystemExit(%s)" % (e.code,))
 
@@ -1455,6 +1473,8 @@ def _run_twin_isolated(g, inputs, timeout=None):
             return None, "isolated twin emitted non-JSON: %s" % out[:200]
         if "error" in payload:
             return None, payload["error"]
+        global _LAST_TWIN_ERRORS
+        _LAST_TWIN_ERRORS = list(payload.get("case_errors") or [])
         return list(payload.get("cups") or []), None
     except subprocess.TimeoutExpired:
         return None, "TIMEOUT after %.0fs (entry-point gate isolated)" % timeout
@@ -1605,6 +1625,19 @@ def run_cup_gate(gd, g, verbose=False):
     if len(c_cups) != len(py_cups):
         return 1, ["MISMATCH count: C=%d Py=%d  <<< harness/twin arity differs"
                    % (len(c_cups), len(py_cups))]
+
+    # The LIVE function raised on EVERY input. The twin hashes "ERROR:<name>", so
+    # the cups look like ordinary answers and the gate reported one divergence per
+    # case -- 5 "port bugs" for a fixture that never reached the function at all
+    # (an int list handed to a fn whose first argument is a blueprint object). The
+    # twin now says which cases raised; when it is all of them, this gate is not
+    # measuring the port and saying so is the honest verdict.
+    _ce = list(globals().get("_LAST_TWIN_ERRORS") or [])
+    if _ce and len(_ce) >= len(g["inputs"]):
+        return 1, ["  GATE DEFECT: the LIVE function raised on all %d input(s) -- "
+                   "%s: %s -- so the fixture does not fit the signature and this "
+                   "gate cannot measure the port"
+                   % (len(g["inputs"]), _ce[0][1], _ce[0][2])]
 
     # A gate whose cups do not move with the input proves nothing: both sides answer one constant
     # (junk fixtures like "hello"/"test123" never reach the branch under test). Reporting five

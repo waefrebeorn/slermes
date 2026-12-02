@@ -97,7 +97,17 @@ def main(argv):
         cups = twin.run(inputs)
         if isinstance(cups, str):
             cups = [cups] * len(inputs)
-        _emit({"cups": list(cups)})
+        # Which inputs the LIVE function raised on. Without this the parent sees
+        # only hashed cups, and a fixture that does not fit the signature (every
+        # case raises) reads as one port divergence per case.
+        _inst = None
+        try:
+            from watercup_twin_runtime import TwinBase
+            _inst = next((v for v in vars(twin).values() if isinstance(v, TwinBase)), None)
+        except Exception:
+            pass
+        _emit({"cups": list(cups),
+               "case_errors": list(getattr(_inst, "last_case_errors", []) or [])})
         return 0
     except SystemExit as e:
         _emit({"error": "SystemExit(%s)" % (e.code,)})

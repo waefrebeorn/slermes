@@ -489,6 +489,8 @@ def main():
                         help="skip gates that already have a verdict in results.jsonl")
     parser.add_argument("--retry-failed", action="store_true",
                         help="re-run only gates whose latest verdict failed; new verdicts supersede old ones")
+    parser.add_argument("--informative", action="store_true",
+                        help="only gates whose fixture can discriminate (fixture_quality: substantive inputs)")
     parser.add_argument("--single", metavar="GATE", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
@@ -554,6 +556,26 @@ def main():
         selected = [g for g in selected if g.startswith("port__")]
     elif args.legacy_only:
         selected = [g for g in selected if not g.startswith(("port__", "real__", "part__"))]
+
+    # --informative: 5,702 of the 6,231 port gates feed placeholder values
+    # ("hello", "", "test123"), so every cup answers the same and a PASS proves
+    # only that the binary ran. Measured with tests/watercup/fixture_quality.py.
+    # Those gates are still worth a smoke run now and then (a crash or a link
+    # break shows up), but they cannot discriminate a translation, so they are
+    # not what a parity stage should spend its minutes on.
+    if args.informative:
+        try:
+            import fixture_quality as _fq
+        except ImportError:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import fixture_quality as _fq
+        classes = _fq.classify_all() if hasattr(_fq, "classify_all") else {}
+        keep = {name for name, info in classes.items()
+                if str(info.get("class", info.get("quality", ""))).lower().startswith("subst")}
+        before = len(selected)
+        selected = [g for g in selected if g in keep]
+        print("  informative filter: %d of %d selected gate(s) can discriminate"
+              % (len(selected), before), file=sys.stderr)
 
     # Resume / retry-failed selection. Verdicts stream to results.jsonl as
     # they land, so an interrupted fleet continues instead of restarting.

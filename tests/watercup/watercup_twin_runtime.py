@@ -234,6 +234,12 @@ class TwinBase:
     def __init__(self):
         self._mod = load_live(self.PY_MODULE)
         self._fn = resolve_fn(self._mod, self.PY_FN)
+        # (idx, exception-name, message) for every input the LIVE function raised
+        # on. The cup is the hash of "ERROR:<name>", so the runner cannot tell a
+        # raise from an answer once the hash is computed -- and a fixture that does
+        # not fit the signature raises on EVERY input, which used to be reported as
+        # N port divergences. The driver ships this list alongside the cups.
+        self.last_case_errors = []
 
     def norm(self, c, result):
         c.valstr(str(result))
@@ -271,6 +277,7 @@ class TwinBase:
             else:
                 self.norm(c, result)
         except Exception as e:
+            self.last_case_errors.append((idx, type(e).__name__, str(e)[:160]))
             # A twin may render a raise itself when the C side models the failure as a value (a port that returns
             # NULL and prints "ERR"). Without the hook every such gate mismatches on the error cases alone, no
             # matter what the port does -- which is how _b64decode reported 2 mismatches over the one case where
@@ -283,6 +290,7 @@ class TwinBase:
         return c.finalize()
 
     def run(self, inputs):
+        self.last_case_errors = []
         return [self.trace(inp, inputs, i) for i, inp in enumerate(inputs)]
 
 
