@@ -1,6 +1,6 @@
-{"step": "initial_not_engaged", "arg": "", "engaged": 0, "rc": 0, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c0"}
-{"step": "after_engage", "arg": "test reason", "engaged": 1, "rc": 1, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c1"}
-{"step": "after_disengage", "arg": "off", "engaged": 0, "rc": 1, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c2"}
-{"step": "disengage_not_engaged", "arg": "off", "engaged": 0, "rc": 0, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c3"}
-{"step": "engage_no_reason", "arg": "", "engaged": 1, "rc": 1, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c4"}
-{"step": "engage_again_updates", "arg": "second reason", "engaged": 1, "rc": 1, "sentinel": "C:\\Users\\eman5\\AppData\\Local\\hermes/ESTOP", "case": "c5"}
+initial_not_engaged
+after_engage
+after_disengage
+disengage_not_engaged
+engage_no_reason
+engage_again_updates
