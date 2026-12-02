@@ -137,6 +137,13 @@ def extract_ns():
         ns["receiving_bridge_home"] = _ids.receiving_bridge_home
     except Exception:  # noqa: BLE001 -- a missing helper must not hide the cases that do not need it
         ns["receiving_bridge_home"] = lambda source=None: None
+    # Same shape one layer out: _canonical_participant reaches canonical_whatsapp_identifier
+    # (gateway/whatsapp_identity.py), which the port answers through its own implementation.
+    # The port answers this through a seam (the C harness records the call), so the oracle has to record
+    # the same call rather than execute the helper: executing it produced no trace entry and the two
+    # sides disagreed on a call both actually make.
+    ns["canonical_whatsapp_identifier"] = (
+        lambda value=None: seam("canonical_whatsapp_identifier", {"value": value}))
     src = open(SRC, encoding="utf-8").read()
     seed_constants(src, ns, SRC)
     for node in func_nodes(src):
