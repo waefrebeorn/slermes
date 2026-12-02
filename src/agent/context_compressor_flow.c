@@ -753,7 +753,10 @@ json_t *cc_flow_on_summary_failure(cc_flow_io_t *io, json_t *state,
         return json_null();
     }
     free(low);
-    /* verdict = classify_api_error(e) — injected; record the call. */
+    /* verdict = classify_api_error(e) -- the reference ASSIGNS the seam's answer and feeds it to both
+     * _classify_summary_failure and _is_summary_access_or_quota_error. This records the seam but still
+     * classifies from the caller's verdict: the seam answers in json_t and the classifiers take a
+     * cc_flow_verdict_t, so wiring it needs a json->verdict bridge first. */
     {
         json_t *args = json_object();
         json_set(args, "message", json_string(e->message ? e->message : ""));
