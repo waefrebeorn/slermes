@@ -289,3 +289,6 @@ $HOME/
 # Vendored WuBuHIVE build output and run log (the sources are tracked, the artifacts are not)
 lib/wubuhive/build/
 lib/wubuhive/.test.log
+
+# Scratch emitted by an organizing pass; manifest.json IS committed (compact).
+parity/_renamed.json

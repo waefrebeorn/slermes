@@ -182,6 +182,27 @@ def main() -> int:
         print(f"  {target}: {len(objs)} jars in "
               f"{len({cupboard_for(o) for o in objs})} cupboards")
 
+    # Every listed object must have a source. This file is EDITED BY HAND and
+    # reorganised from its own text, so a renamed .c leaves the old path behind
+    # and the build dies with "No rule to make target" -- 91 of those were
+    # produced in one rename pass and only surfaced at link time. Checked in both
+    # modes: writing a list that cannot build is worse than refusing.
+    missing = []
+    for target in TARGETS:
+        for o in expand(defs[target], defs):
+            if not o.endswith(".o"):
+                continue
+            src = REPO / (o[:-2] + ".c")
+            if not src.exists() and not (REPO / (o[:-2] + ".S")).exists():
+                missing.append(o)
+    if missing:
+        print("REFUSING: %d object(s) have no source on disk:" % len(missing))
+        for o in missing[:10]:
+            print("  %s  (expected %s.c)" % (o, o[:-2]))
+        print("  A renamed .c must be renamed here too, or run the rename through")
+        print("  tools/parity_map.py so the object list follows the file.")
+        return 1
+
     if check_only:
         print("check: OK (file not written)")
         return 0
