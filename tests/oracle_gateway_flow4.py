@@ -286,6 +286,15 @@ def _print_stub(*a, **k):
 
 
 def install_stubs(ns):
+    # The `time` module is replaced by a stub further down, and anything importing pathlib afterwards
+    # does `from time import monotonic` into that stub. Repair it at entry so the order inside this
+    # function cannot decide whether a real reference module can be loaded.
+    _t = sys.modules.get("time")
+    if _t is not None and not hasattr(_t, "monotonic"):
+        import time as _rt
+        for _k in dir(_rt):
+            if not hasattr(_t, _k):
+                setattr(_t, _k, getattr(_rt, _k))
     ns["print"] = _print_stub
     # --- hermes_cli package + submodules ---
     hp = _mod("hermes_cli") if "hermes_cli" not in sys.modules else sys.modules["hermes_cli"]
@@ -295,10 +304,48 @@ def install_stubs(ns):
     if not hasattr(hp, "__path__"):
         hp.__path__ = []
     # gateway_launcher_viability: imported by gateway_service_owner / gateway_launchd / gateway.py:3061.
+    # The REFERENCE module is loaded, not a stand-in: _prepare_service_launcher calls
+    # service_launcher_scope, and a lambda answering a seam named after it would model a call the port
+    # never makes (the port inlines the same three steps). With hermes_cli.gateway bound to the recorded
+    # seams, the real helper issues exactly the trace the port's inline equivalent produces.
     glv = _mod("hermes_cli.gateway_launcher_viability")
-    glv.service_launcher_scope = lambda *a, **k: seam("service_launcher_scope", {"args": [str(x) for x in a]})
-    glv.definition_launcher_failure = lambda *a, **k: seam("definition_launcher_failure", {"args": [str(x) for x in a]})
-    glv.refuse_unbootable_launcher_write = lambda *a, **k: seam("refuse_unbootable_launcher_write", {"args": [str(x) for x in a]})
+    _glv_src = open(os.path.join(QUARRY, "hermes_cli", "gateway_launcher_viability.py"),
+                    encoding="utf-8").read()
+    exec(compile(_glv_src, "gateway_launcher_viability.py", "exec"), glv.__dict__)  # noqa: S102
+
+    def _glv_identity(run_as_user=None):
+        got = seam("sys_identity", {"run_as_user": run_as_user})
+        vals = list(got.get("values", []) if isinstance(got, dict) else [])
+        while len(vals) < 4:
+            vals.append(None)
+        return vals[0], vals[1], vals[2], vals[3]
+
+    def _glv_remap(path, home_dir):
+        return seam("remap_path", {"root": str(path), "home_dir": home_dir})
+
+    def _glv_target_home(home_dir):
+        return seam("target_home", {"home_dir": home_dir})
+
+    _glv_bindings = {
+        "PROJECT_ROOT": "/proj",
+        "get_hermes_home": lambda: seam("get_hermes_home", {}),
+        "_system_service_identity": _glv_identity,
+        "_remap_path_for_user": _glv_remap,
+        "_hermes_home_for_target_user": _glv_target_home,
+    }
+    _real_scope = glv.service_launcher_scope
+
+    def _bound_scope(*a, **k):
+        # The reference body imports `hermes_cli.gateway` at CALL time, and install_stubs keeps replacing
+        # that module as it walks the ports -- so the bindings are applied here, on whatever module is
+        # live, instead of once on a module that may be discarded a few lines later.
+        live = sys.modules.get("hermes_cli.gateway")
+        if live is not None:
+            for key, val in _glv_bindings.items():
+                setattr(live, key, val)
+        return _real_scope(*a, **k)
+
+    glv.service_launcher_scope = _bound_scope
     hp.gateway_launcher_viability = glv
     # _subprocess_compat
     sc = _mod("hermes_cli._subprocess_compat")
@@ -378,6 +425,12 @@ def install_stubs(ns):
     dtmod.timezone = types.SimpleNamespace(utc="UTC")
     dtmod.UTC = "UTC"
     timemod = _mod("time")
+    # A stub module with only `sleep` breaks any `from time import monotonic` (pathlib reaches for it),
+    # which surfaced as ImportError the moment a real reference module was loaded on top of these stubs.
+    import time as _realtime
+    for _k in dir(_realtime):
+        if not hasattr(timemod, _k):
+            setattr(timemod, _k, getattr(_realtime, _k))
     timemod.sleep = lambda s: seam("sleep", {"seconds": s})
     # --- namespace globals ---
     ns["contextlib"] = __import__("contextlib")
