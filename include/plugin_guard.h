@@ -40,6 +40,7 @@ typedef struct {
 int  plugin_guard__is_excluded(const char *rel_parts[], size_t n);
 void plugin_guard__filter_findings(const pg_finding_list_t *in,
                                    const char *rel_path,
+                                   const char *file_path,
                                    pg_finding_list_t *out);
 pg_finding_list_t *plugin_guard__check_plugin_structure(const char *dir);
 const char *plugin_guard_determine_verdict(const pg_finding_list_t *findings);
