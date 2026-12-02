@@ -205,20 +205,62 @@ char *profile_dir_for(const char *name) {
 /* PoP: profile_dir_exists @ hermes_cli/profiles.py:profile_exists */
 /* Hermes-profile-dir existence (default always true). Distinct from
  * kanban_db.c's profile_exists, which lists *kanban* profiles.
- * Returns -1 on empty/whitespace-only name — Python's
- * normalize_profile_name raises ValueError("profile name cannot be
- * empty") there; the C port signals it as a negative result so the
- * integration harness can emit the same error string. */
+ *
+ * Returns 0 for a name that cannot be normalised. It used to return -1 so an
+ * integration harness could render the ValueError text, but every caller in this
+ * tree treats the result as a boolean (`if (!profile_dir_exists(name))`), and -1
+ * is TRUTHY -- an empty profile name passed the wrapper/permission checks and
+ * produced a path, where the reference returns False. */
+/* A directory under profiles/ is a profile only when something identifies it as
+ * one. Runtime side-effects (cron heartbeats, log rotation, caches) create dirs
+ * that carry none of these markers, and a pre-tombstone ghost shell must never be
+ * listed, served or started as a backend -- its ensure_hermes_home would rebuild
+ * the whole tree the delete was removing. */
+static const char *PROFILE_IDENTITY_MARKERS[] = {
+    "config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db", NULL};
+
+static int profile_has_identity(const char *dir)
+{
+    char p[PATH_MAX];
+    for (int i = 0; PROFILE_IDENTITY_MARKERS[i]; i++) {
+        struct stat st;
+        snprintf(p, sizeof p, "%s/%s", dir, PROFILE_IDENTITY_MARKERS[i]);
+        /* is_file() follows links, so a DANGLING symlinked marker (a clone or
+         * migration leftover) still counts as an identity claim. */
+        if (lstat(p, &st) == 0 && (S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
+            return 1;
+    }
+    return 0;
+}
+
+/* A delete leaves a record beside the home, in profiles/.deleted/<name>. Its
+ * presence is what makes a profile tombstoned; the directory itself may still be
+ * there while the delete is under way. */
+static int profile_is_deleted(const char *dir)
+{
+    const char *base = strrchr(dir, '/');
+    char buf[PATH_MAX];
+    struct stat st;
+    if (!base) return 0;
+    /* <profiles root>/.deleted/<name> */
+    snprintf(buf, sizeof buf, "%.*s/.deleted/%s", (int)(base - dir), dir, base + 1);
+    return stat(buf, &st) == 0;   /* Path.exists(): false for a dangling link */
+}
+
 int profile_dir_exists(const char *name) {
     char *canon = profile_normalize_name(name);
-    if (!canon) return -1;
+    if (!canon) return 0;
     int exists;
     if (strcmp(canon, "default") == 0) {
         exists = 1;
     } else {
         char *dir = profile_dir_for(canon);
         struct stat st;
-        exists = dir && stat(dir, &st) == 0 && S_ISDIR(st.st_mode);
+        /* Python: home.is_dir() and named_profile_has_identity(home) and not
+         * named_profile_is_deleted(home). The port only asked is_dir(), so a
+         * tombstoned profile and an empty ghost shell both read as live. */
+        exists = dir && stat(dir, &st) == 0 && S_ISDIR(st.st_mode)
+                 && profile_has_identity(dir) && !profile_is_deleted(dir);
         free(dir);
     }
     free(canon);
