@@ -50,7 +50,7 @@ json_t *models_cached_catalog(const char *cache_key);
  * NULL when nothing cached. Caller must NOT free the returned json_t. */
 json_t *models_peek_cached_pricing(const char *base_url);
 json_t *models_cache_catalog(const char *cache_key, json_t *result); /* takes ownership of result */
-char *models_fetch_novita_pricing(int force_refresh);   /* malloc'd JSON object */
+/* models_fetch_novita_pricing: declared in port_models_pure.h, one signature only. */
 char *models_get_pricing_for_provider(const char *provider, int force_refresh);
 
 /* ── provider listing ───────────────────────────────────────────────────── */

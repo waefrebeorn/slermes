@@ -572,88 +572,14 @@ json_t *models_peek_cached_pricing(const char *base_url) {
     return found;
 }
 
-/* PoP: models_fetch_novita_pricing @ hermes_cli/models_pricing.py:_fetch_novita_pricing */
-char *models_fetch_novita_pricing(int force_refresh) {
-    const char *raw_key = getenv("NOVITA_API_KEY");
-    char *api_key = mg_strip_dup(raw_key);
-    if (!api_key || !*api_key) { free(api_key); return strdup("{}"); }
+/* models_fetch_novita_pricing lives in port_models_pure.c (injectable transport).
+ *
+ * This file carried a SECOND definition with a different signature -- one
+ * argument here, three there. Both objects are linked into every test with
+ * -Wl,--allow-multiple-definition, so the linker picked one: the test's
+ * three-argument call then ran this function, which read the transport pointer
+ * as `force_refresh` (non-zero), skipped its cache and answered {} offline. */
 
-    const char *raw_base = getenv("NOVITA_BASE_URL");
-    char *base_url = (raw_base && *raw_base) ? mg_strip_dup(raw_base)
-                                             : strdup("https://api.novita.ai/openai/v1");
-    mg_rstrip_slashes(base_url);
-    const char *cache_key = base_url;
-
-    json_t *result = NULL;
-    if (!force_refresh) {
-        json_t *cached = models_cached_catalog(cache_key);
-        if (cached) {
-            char *out = json_serialize(cached);
-            free(api_key); free(base_url);
-            return out ? out : strdup("{}");
-        }
-    }
-
-    size_t urln = strlen(cache_key) + strlen("/models") + 1;
-    char *url = malloc(urln);
-    if (!url) { free(api_key); free(base_url); return strdup("{}"); }
-    snprintf(url, urln, "%s/models", cache_key);
-
-    size_t hn = strlen(api_key) + 64;
-    char *auth = malloc(hn);
-    char *headers = NULL;
-    if (auth) {
-        snprintf(auth, hn, "{\"Authorization\":\"Bearer %s\",\"Accept\":\"application/json\","
-                           "\"User-Agent\":\"hermes-cli/0.20.5-slermes\"}", api_key);
-        headers = auth;
-    }
-
-    char *body = NULL; size_t blen2 = 0;
-    int rc = headers ? models_live_http_fetch(url, headers, &body, &blen2, NULL) : -1;
-    free(auth); free(url);
-    if (rc != 0 || !body) {
-        free(body);
-        result = json_object();
-        models_cache_catalog(cache_key, result);
-        char *out = json_serialize(result);
-        free(api_key); free(base_url);
-        return out ? out : strdup("{}");
-    }
-    json_t *payload = json_parse(body, NULL);
-    free(body);
-    result = json_object();
-    if (payload) {
-        json_t *data = json_obj_get(payload, "data");
-        if (data && data->type == JSON_ARRAY) {
-            for (size_t i = 0; i < data->c.count; i++) {
-                json_t *item = data->c.items[i];
-                if (!item || item->type != JSON_OBJECT) continue;
-                json_t *mid = json_obj_get(item, "id");
-                if (!mid || mid->type != JSON_STRING || !mid->str_val) continue;
-                json_t *inp = json_obj_get(item, "input_token_price_per_m");
-                json_t *outp = json_obj_get(item, "output_token_price_per_m");
-                if ((!inp || inp->type != JSON_NUMBER) && (!outp || outp->type != JSON_NUMBER))
-                    continue;
-                double in_v = (inp && inp->type == JSON_NUMBER) ? inp->num_val : 0.0;
-                double out_v = (outp && outp->type == JSON_NUMBER) ? outp->num_val : 0.0;
-                /* Novita prices are USD per million tokens in 1e-4 units;
-                 * convert to per-token strings like Python's str(float(...)). */
-                char pin[64], pout[64];
-                snprintf(pin, sizeof pin, "%.17g", in_v / 10000.0 / 1000000.0);
-                snprintf(pout, sizeof pout, "%.17g", out_v / 10000.0 / 1000000.0);
-                json_t *row = json_object();
-                json_set(row, "prompt", json_string(pin));
-                json_set(row, "completion", json_string(pout));
-                json_set(result, mid->str_val, row);
-            }
-        }
-        json_free(payload);
-    }
-    models_cache_catalog(cache_key, result);
-    char *out = json_serialize(result);
-    free(api_key); free(base_url);
-    return out ? out : strdup("{}");
-}
 
 /* PoP: models_get_pricing_for_provider @ hermes_cli/models_pricing.py:get_pricing_for_provider */
 char *models_get_pricing_for_provider(const char *provider, int force_refresh) {
@@ -671,7 +597,14 @@ char *models_get_pricing_for_provider(const char *provider, int force_refresh) {
         return out ? out : strdup("{}");
     }
     if (strcmp(normalized, "novita") == 0) {
-        return models_fetch_novita_pricing(force_refresh);
+        /* The injectable-transport implementation lives in port_models_pure.c.
+         * Declared here rather than by including that header: this file defines
+         * several of the same names with older signatures, and including it
+         * produces a wall of conflicting-type errors -- itself a symptom of the
+         * duplication this change removes. */
+        extern char *models_fetch_novita_pricing(http_fetch_fn fetch, void *ctx,
+                                                 int force_refresh);
+        return models_fetch_novita_pricing(models_live_http_fetch, NULL, force_refresh);
     }
     if (strcmp(normalized, "deepinfra") == 0) {
         /* _fetch_deepinfra_pricing: chat-tagged catalog items -> picker

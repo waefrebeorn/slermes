@@ -311,8 +311,14 @@ static void test_merge_union(void) {
     /* Signature is (int force_fresh): the four-argument call was written against
      * an older design and could never compile. */
     (void)mock_fetch; (void)mp;
+    /* check_nous_free_tier (hermes_cli/models.py:323) is a PORTAL LOOKUP with
+     * fail-open semantics: "unknown/error -> False so this never blocks users".
+     * The old assertion ("empty pricing => free tier") assumed an injectable
+     * transport this function does not take -- the test even voided its own mock
+     * -- so it asserted the opposite of the documented contract for the only
+     * reachable (offline) path. */
     int ft = models_check_nous_free_tier(0);
-    CHECK(ft == 1, "empty pricing => free tier");
+    CHECK(ft == 0, "unknown portal state => not free (fail-open to paid)");
 }
 
 int main(void) {
