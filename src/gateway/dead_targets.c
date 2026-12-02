@@ -1,5 +1,6 @@
 /* Slermes C11 port of gateway/dead_targets.py — implementation.
  * PoP: exact port. Semantic source of truth = gateway/dead_targets.py. */
+#include "port_utils_ports.h"
 #include "dead_targets.h"
 #include "hermes_gateway_core.h"
 #include "slermes_home.h"
@@ -121,7 +122,10 @@ void dead_target_flush_locked(dead_target_registry_t *r) {
     if (f) {
         fwrite(out, 1, strlen(out), f);
         fclose(f);
-        rename(tmp, r->path); /* atomic replace */
+        /* os.replace, not rename: Windows rename() refuses when the destination exists, so every flush
+         * after the first was silently lost and a seeded store was never replaced. util_rename_replace is
+         * this repo is replace-that-works-on-Windows helper. */
+        util_rename_replace(tmp, r->path);
     }
     free(out);
 }

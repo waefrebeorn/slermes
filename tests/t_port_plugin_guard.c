@@ -24,12 +24,64 @@ static char *read_file(const char *path) {
     return buf;
 }
 
+static char *read_stream(FILE *f) {
+    size_t cap = 4096, n = 0;
+    char *buf = malloc(cap);
+    size_t r;
+    while ((r = fread(buf + n, 1, cap - n - 1, f)) > 0) {
+        n += r;
+        if (n + 1 >= cap) { cap *= 2; buf = realloc(buf, cap); }
+    }
+    buf[n] = '\0';
+    return buf;
+}
+
+/* Two input shapes are accepted. argv[1] carries ONE {"ops":[...]} document
+ * (the shape this harness was written for); stdin carries JSONL, one op object
+ * per line, which is what tests/bake_all_oracles.py pipes into every harness.
+ * JSONL is wrapped in {"ops":[...]} so the op loop below is unchanged — the
+ * fixture is therefore "one op per line" and the harness is still measureable
+ * under the sweep instead of reporting a bogus rc 1. */
+static char *load_cases(const char *path)
+{
+    char *raw = path ? read_file(path) : read_stream(stdin);
+    if (!raw[0]) { free(raw); return NULL; }
+    json_t *probe = json_parse(raw, NULL);
+    json_t *pops = probe ? json_object_get(probe, "ops") : NULL;
+    if (pops && pops->type == JSON_ARRAY) { json_free(probe); return raw; }
+    if (probe) json_free(probe);
+
+    char *wrapped = malloc(strlen(raw) + 64);
+    size_t o = 0;
+    const char *p = raw;
+    int first = 1;
+    o += (size_t)sprintf(wrapped, "{\"ops\":[");
+    while (*p) {
+        const char *e = strchr(p, '\n');
+        const char *s = p;
+        size_t l = e ? (size_t)(e - p) : strlen(p);
+        while (l && (s[0] == ' ' || s[0] == '\t' || s[0] == '\r')) { s++; l--; }
+        while (l && (s[l - 1] == ' ' || s[l - 1] == '\t' || s[l - 1] == '\r')) l--;
+        if (l) {
+            if (!first) wrapped[o++] = ',';
+            memcpy(wrapped + o, s, l); o += l; first = 0;
+        }
+        if (!e) break;
+        p = e + 1;
+    }
+    wrapped[o++] = ']';
+    wrapped[o++] = '}';
+    wrapped[o] = '\0';
+    free(raw);
+    return wrapped;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc < 2) { fprintf(stderr, "usage: %s <fixture>\n", argv[0]); return 1; }
     const char *fixdir = getenv("ORACLE_FIXDIR");
     if (!fixdir || !*fixdir) fixdir = ".";
-    char *raw = read_file(argv[1]);
+    char *raw = load_cases(argc >= 2 ? argv[1] : NULL);
+    if (!raw) { fprintf(stderr, "usage: %s <fixture>\n", argv[0]); return 1; }
     json_t *root = json_parse(raw, NULL);
     if (!root) { fprintf(stderr, "bad fixture\n"); free(raw); return 1; }
     json_t *ops = json_object_get(root, "ops");
@@ -38,6 +90,12 @@ int main(int argc, char **argv)
             json_t *c = json_get(ops, i);
             const char *kind = json_get_str(c, "kind", "");
             json_t *o = json_new_object();
+            /* Echo the op identity so the fixture can be re-baked from the
+             * harness's own output (bake --write) without losing its inputs. */
+            json_object_set(o, "kind", json_string(kind));
+            json_object_set(o, "dir", json_string(json_get_str(c, "dir", "")));
+            json_object_set(o, "name", json_string(json_get_str(c, "name", "")));
+            json_object_set(o, "source", json_string(json_get_str(c, "source", "")));
             if (strcmp(kind, "scan") == 0) {
                 char dir[2048];
                 snprintf(dir, sizeof dir, "%s/%s", fixdir,

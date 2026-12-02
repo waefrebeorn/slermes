@@ -197,7 +197,10 @@ void pg_scan_file(const char *filepath, const char *rel_path,
     /* regex patterns: one finding max per (pattern, line) */
     for (int t = 0; PG_THREAT_PATTERNS[t].pattern; t++) {
         if (PG_THREAT_PATTERNS[t].flags == PG_PATTERN_FLAGS_SKIP) continue;
-        hregex_t *re = regex_compile(PG_THREAT_PATTERNS[t].pattern, 0);
+        /* re.IGNORECASE, as the reference compiles every threat pattern: a case-sensitive match misses
+         * PASSWORD="..." and GITHUB_TOKEN = "ghp_..." entirely, so the port installed plugins the
+         * reference blocks. */
+        hregex_t *re = regex_compile(PG_THREAT_PATTERNS[t].pattern, REGEX_FLAG_ICASE);
         if (!re) continue;
         for (size_t i = 0; i < ln; i++) {
             regex_match_t *m = regex_search(re, lines[i]);
