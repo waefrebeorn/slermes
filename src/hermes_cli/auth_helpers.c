@@ -94,11 +94,18 @@ int auth_parse_retry_after(const char *raw_value) {
 double auth_parse_iso_timestamp(const char *value) {
     if (!value || !*value) return -1;
     while (*value==' '||*value=='\t') value++;
-    char *buf = strdup(value);
-    size_t L = strlen(buf);
+    /* Space for the '+00:00' expansion: "2024-01-01T00:00:00Z" grows by five
+     * bytes, and the old code wrote them PAST a strdup() of exactly strlen+1.
+     * That is a five-byte heap overflow on every ISO timestamp ending in 'Z' --
+     * i.e. every auth expiry this tree parses -- and it surfaced as
+     * STATUS_HEAP_CORRUPTION (0xC0000374) at the next free(). */
+    size_t L = strlen(value);
+    char *buf = (char *)malloc(L + 8);
+    if (!buf) return -1;
+    memcpy(buf, value, L + 1);
     while (L>0 && (buf[L-1]==' '||buf[L-1]=='\t'||buf[L-1]=='\r'||buf[L-1]=='\n')) buf[--L]='\0';
     /* normalize trailing Z -> +00:00 */
-    if (L>0 && buf[L-1]=='Z') { buf[L-1]='+'; buf[L]='0'; buf[L+1]='0'; buf[L+2]=':'; buf[L+3]='0'; buf[L+4]='0'; buf[L+5]='\0'; }
+    if (L>0 && buf[L-1]=='Z') snprintf(buf + L - 1, 7, "+00:00");
     /* parse: YYYY-MM-DDTHH:MM:SS[.fff][+HH:MM|-HH:MM|Z] */
     int Y,M,D,Hh,Mm,Ss=0; int tzsign=0, tzh=0, tzm=0;
     char sep;
