@@ -259,7 +259,7 @@ def run_single_gate(gate_name):
                 line = l[len("@@RESULT@@"):]
         if line:
             res = json.loads(line)
-            for k in ("ok", "mismatches", "error"):
+            for k in ("ok", "mismatches", "error", "verdict"):
                 if k in res:
                     result[k] = res[k]
             result["lines"] = None
@@ -454,6 +454,33 @@ def _load_verdicts():
     return out
 
 
+_VERDICT_CODES = (
+    ("GATE DEFECT:", "GATE_DEFECT"),
+    ("NON-DISCRIMINATING:", "NON_DISCRIMINATING"),
+    ("TWIN BLIND:", "TWIN_BLIND"),
+    ("PORT BLIND:", "PORT_BLIND"),
+    ("TIMEOUT:", "TIMEOUT"),
+    ("BUILD FAIL", "BUILD_FAIL"),
+    ("cup mismatch", "MISMATCH"),
+    ("CUP MISMATCH", "MISMATCH"),
+)
+
+
+def _verdict_code(lines):
+    """Short machine-readable reason a gate is red.
+
+    The full sentence lives in the runner output; what the results file keeps is
+    this code, so a census can tell a device defect from a port divergence
+    without re-running 6,000 gates. Before this, every red gate persisted as
+    "ok": false and nothing else.
+    """
+    for line in (lines or []):
+        for prefix, code in _VERDICT_CODES:
+            if prefix in line:
+                return code
+    return None
+
+
 def _write_verdict_line(f, r):
     # Keep the REASON a gate is red. Without it, a harness that cannot compile
     # (mismatches 0, no verdict) and a port that answers wrong (mismatches N)
@@ -465,6 +492,8 @@ def _write_verdict_line(f, r):
         "mismatches": r.get("mismatches", 0),
         "classification": r.get("classification", "legacy"),
     }
+    if r.get("verdict"):
+        rec["verdict"] = r["verdict"]
     if r.get("error"):
         rec["error"] = str(r["error"])[:300]
     if r.get("cached"):
@@ -524,6 +553,7 @@ def main():
                 fail, lines = wc_run.run_cup_gate(gd, g, verbose=False)
             res["ok"] = (fail == 0)
             res["mismatches"] = fail
+            res["verdict"] = _verdict_code(lines)
         except SystemExit as e:
             res["error"] = "SystemExit(%s)" % (e.code,)
         except BaseException:
@@ -694,6 +724,18 @@ def main():
         print(f"TOTAL: {total}  PASS: {passing}  FAIL: {failing}")
         if n_cached:
             print(f"  (reused from the content-keyed verdict cache: {n_cached})")
+        # Why the reds are red. A gate that could not compile, one whose fixture
+        # never reaches the port, and one whose port answers wrong all used to
+        # read as the same thing.
+        _vb = {}
+        for r in results:
+            if r.get("ok"):
+                continue
+            _vb[r.get("verdict") or "UNREPORTED"] = _vb.get(r.get("verdict") or "UNREPORTED", 0) + 1
+        if _vb:
+            print("By verdict (failing gates):")
+            for k, v in sorted(_vb.items(), key=lambda kv: -kv[1]):
+                print("  %s: %d" % (k, v))
         print("By classification:")
         for cls in sorted(by_class):
             b = by_class[cls]

@@ -1009,7 +1009,20 @@ json_t *cronjobs_load_jobs(char **err) {
 
 /* PoP: cronjobs_save_jobs @ cron/jobs.py:_save_jobs_unlocked */
 /* PoP: cronjobs_save_jobs @ cron/jobs.py:save_jobs */
+/* Save with an explicit "these ids were removed on purpose" list.
+
+ * The shrink-merge guard rescues jobs that appeared on disk since we loaded.
+ * With no removal list it cannot tell a concurrent writer's new job from a job
+ * this caller just DELETED, so it re-added every deletion: remove_job returned
+ * true and the job was still there, and a job that reached its repeat limit
+ * came back on the next save. */
+static bool cronjobs_save_jobs_removed(const json_t *jobs, const json_t *removed_ids);
+
 bool cronjobs_save_jobs(const json_t *jobs) {
+    return cronjobs_save_jobs_removed(jobs, NULL);
+}
+
+static bool cronjobs_save_jobs_removed(const json_t *jobs, const json_t *removed_ids) {
     cronjobs_ensure_dirs();
     char *path = cronjobs_jobs_file();
     if (!path) return false;
@@ -1017,7 +1030,7 @@ bool cronjobs_save_jobs(const json_t *jobs) {
     /* Shrink-merge guard (#80624): rescue on-disk jobs a concurrent writer
      * created since this section loaded. Fast-paths to one stat() when the load
      * stamp still matches (healthy no-race save). */
-    json_t *merged = cronjobs_merge_unexpected_disk_jobs(jobs, NULL);
+    json_t *merged = cronjobs_merge_unexpected_disk_jobs(jobs, removed_ids);
     json_t *payload = merged ? merged : json_copy(jobs);
 
     json_t *wrapper = json_object();
@@ -1701,7 +1714,10 @@ bool cronjobs_remove_job(const char *job_id) {
         }
         if (json_array_size(kept) < orig) {
             char *odir = cronjobs_job_output_dir(canonical, NULL);
-            cronjobs_save_jobs(kept);
+            json_t *rm_ids = json_array();
+            json_append(rm_ids, json_string(canonical));
+            cronjobs_save_jobs_removed(kept, rm_ids);
+            json_free(rm_ids);
             if (odir) {
                 struct stat st;
                 if (stat(odir, &st) == 0) rmtree(odir);
@@ -1822,7 +1838,15 @@ bool cronjobs_claim_dispatch(const char *job_id) {
                         size_t n = json_array_size(jobs);
                         for (size_t i = 0; i < n; i++)
                             if ((long)i != idx) json_append(kept, json_copy(json_array_get(jobs, i)));
-                        cronjobs_save_jobs(kept);
+                        /* Say WHICH job was dropped: without the removal list the
+                         * shrink-merge guard saw a job on disk that was missing
+                         * from the payload and put it back, so a job that reached
+                         * its repeat limit was never actually removed. */
+                        json_t *rm_ids = json_array();
+                        const char *gone_id = json_object_get_string(job, "id", NULL);
+                        if (gone_id && *gone_id) json_append(rm_ids, json_string(gone_id));
+                        cronjobs_save_jobs_removed(kept, rm_ids);
+                        json_free(rm_ids);
                         json_free(kept);
                         ret = false;
                     } else {
@@ -2284,7 +2308,9 @@ json_t *cronjobs_rewrite_skill_refs(const json_t *consolidated, const json_t *pr
         const json_t *rw = json_obj_get(res, "rewrites");
         const json_t *up = json_obj_get(res, "jobs_updated");
         const json_t *sc = json_obj_get(res, "jobs_scanned");
-        json_free(json_obj_get(report, "rewrites"));
+        /* json_set() frees the value it replaces (lib/libjson/json.c:499), so
+         * freeing it here as well was a DOUBLE FREE: the process died with
+         * STATUS_HEAP_CORRUPTION (0xC0000374) on every skill rewrite. */
         json_set(report, "rewrites", rw ? json_copy(rw) : json_array());
         json_set(report, "jobs_updated", up ? json_copy(up) : json_number(0));
         json_set(report, "jobs_scanned", sc ? json_copy(sc) : json_number(0));

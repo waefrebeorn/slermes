@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "path.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -274,9 +275,9 @@ static int bk_zip_cd(FILE *fp, long fsz, uint32_t *cd_off, uint16_t *cd_cnt) {
  * refuses to overwrite). Mirrors os.replace / util_rename_replace closely
  * enough for the same-directory staging this function performs. */
 static int bk_replace(const char *tmp, const char *dst) {
-    if (rename(tmp, dst) == 0) return 1;
+    if (path_rename_replace(tmp, dst) == 0) return 1;
     if (remove(dst) != 0) return 0;
-    return rename(tmp, dst) == 0;
+    return path_rename_replace(tmp, dst) == 0;
 }
 
 int extract_member_atomically(const char *zip, const char *member, const char *dst) {

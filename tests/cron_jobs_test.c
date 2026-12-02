@@ -14,6 +14,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <dirent.h>
 #include <sys/types.h>
 #include <time.h>
 
@@ -41,10 +42,29 @@ static char *skills_csv(const json_t *job) {
     return buf;
 }
 
+/* Pure-C recursive delete.
+ *
+ * The old helper ran `system("rm -rf '<path>'")`. The test's home is a
+ * C-level mkdtemp("/tmp/...") path, i.e. C:\tmp\... on Windows, while the
+ * `rm` that system() invoked is an MSYS program whose /tmp is a DIFFERENT
+ * directory. The delete therefore hit nothing, the store survived, and
+ * "empty load when no store" failed against a correct port. */
 static void rmrf(const char *p) {
-    char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", p);
-    system(cmd);
+    struct stat st;
+    if (stat(p, &st) != 0) return;
+    if (!S_ISDIR(st.st_mode)) { remove(p); return; }
+    DIR *d = opendir(p);
+    if (d) {
+        struct dirent *e;
+        while ((e = readdir(d)) != NULL) {
+            if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
+            char child[4096];
+            snprintf(child, sizeof(child), "%s/%s", p, e->d_name);
+            rmrf(child);
+        }
+        closedir(d);
+    }
+    rmdir(p);
 }
 
 int main(void) {
@@ -188,9 +208,18 @@ int main(void) {
     json_free(after1);
     cronjobs_claim_dispatch(jid2c);
     cronjobs_mark_job_run(jid2c, true, NULL, NULL);
+    /* Python RETAINS the record: "retire the record as a terminal completion
+     * when the repeat limit is reached" (cron/jobs.py:mark_job_run docstring).
+     * The test asserted the older pop-it behaviour, so it failed against a
+     * faithful port. */
     json_t *gone = cronjobs_get_job(jid2c);
-    CHECK(gone == NULL, "job2 removed after reaching repeat limit");
-    if (gone) json_free(gone);
+    CHECK(gone != NULL, "job2 retained as a terminal completion");
+    if (gone) {
+        CHECK(!json_get_bool(gone, "enabled", true), "completed one-shot disabled");
+        const char *st = json_object_get_string(gone, "state", "");
+        CHECK(st && strcmp(st, "completed") == 0, "completed one-shot state=completed");
+        json_free(gone);
+    }
 
     /* --- mark_job_run failure on recurring advances next_run + keeps job --- */
     cronjobs_create_opts o3;

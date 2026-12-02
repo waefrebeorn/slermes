@@ -12,13 +12,12 @@
 #include <stdio.h>
 
 #include "port_utils_ports.h"
+#include "path.h"
 
 int util_rename_replace(const char *src, const char *dst) {
-    if (!src || !dst) return -1;
-    if (rename(src, dst) == 0) return 0;
-    /* Destination exists (or the move is cross-volume): clear it and retry.
-     * The window is not atomic; content correctness is what matters here. */
-    if (remove(dst) != 0) return -1;
-    if (rename(src, dst) != 0) return -1;
-    return 0;
+    /* ONE implementation: lib/libpath/path.c:path_rename_replace does the real
+     * work (POSIX rename, MoveFileExA(REPLACE_EXISTING) on Windows). The old
+     * remove-then-rename here also served as a second, subtly different copy of
+     * the same idea. */
+    return path_rename_replace(src, dst);
 }

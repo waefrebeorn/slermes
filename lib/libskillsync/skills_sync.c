@@ -8,6 +8,7 @@
  */
 
 #include "skills_sync.h"
+#include "path.h"
 #include "hash.h"
 #include "json.h"
 
@@ -517,7 +518,7 @@ int skills_sync(const char *hermes_home,
                     /* Move old to backup */
                     char backup[SKILLS_SYNC_MAX_PATH];
                     snprintf(backup, sizeof(backup), "%s.bak", dest);
-                    rename(dest, backup);
+                    path_rename_replace(dest, backup);
 
                     if (skills_sync_copy_tree(skill_src, dest) == 0) {
                         strncpy(manifest.entries[m_idx].hash, bundled_hash,
@@ -531,7 +532,7 @@ int skills_sync(const char *hermes_home,
                     } else {
                         /* Restore from backup */
                         if (stat(dest, &dest_st) != 0)
-                            rename(backup, dest);
+                            path_rename_replace(backup, dest);
                         if (!quiet)
                             printf("  ! Failed to update %s\n", skill_name);
                     }

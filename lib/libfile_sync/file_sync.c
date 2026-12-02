@@ -11,6 +11,7 @@
  */
 
 #include "file_sync.h"
+#include "path.h"
 #include <dirent.h>
 #include <errno.h>
 #include <pthread.h>
@@ -699,7 +700,7 @@ static int apply_staged(file_sync_manager_t *m, const char *staging) {
         snprintf(dirbuf, sizeof(dirbuf), "%s", host_path);
         char *ls = strrchr(dirbuf, '/');
         if (ls) { *ls = '\0'; mkdir_p(dirbuf); }
-        if (rename(full, host_path) == 0) {
+        if (path_rename_replace(full, host_path) == 0) {
             applied++;
         } else if (errno == EXDEV) {
             /* cross-device: copy instead. */

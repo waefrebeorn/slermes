@@ -76,7 +76,7 @@ void rate_guard_record(const char *name,
     if (f) {
         fputs(serialized, f);
         fclose(f);
-        rename(tmp_path, path);
+        path_rename_replace(tmp_path, path);
     }
     free(serialized);
 

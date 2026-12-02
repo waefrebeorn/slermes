@@ -8,6 +8,7 @@
  * imports beyond libtoml (the tomllib analog).
  */
 #include "install_repair.h"
+#include "path.h"
 #include "hermes_json.h"
 
 #include <dirent.h>
@@ -274,7 +275,7 @@ void install_repair_restore_quarantined_exes(install_repair_move_t *moved,
     for (size_t i = 0; i < n; i++) {
         struct stat st;
         if (stat(moved[i].original, &st) == 0) continue; /* fresh shim written */
-        rename(moved[i].quarantined, moved[i].original); /* best-effort */
+        path_rename_replace(moved[i].quarantined, moved[i].original); /* best-effort */
     }
 }
 

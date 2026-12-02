@@ -4,6 +4,7 @@
  */
 
 #include <stdio.h>
+#include "path.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -126,7 +127,7 @@ bool desktop_profile_rename(const char *old_name, const char *new_name) {
     snprintf(new_path, sizeof(new_path), "%s/%s", desktop_profiles_dir(), new_name);
 
     /* Rename directory */
-    rename(p->path, new_path);
+    path_rename_replace(p->path, new_path);
 
     strncpy(p->name, new_name, sizeof(p->name) - 1);
     strncpy(p->path, new_path, sizeof(p->path) - 1);

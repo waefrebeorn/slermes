@@ -7,6 +7,9 @@
 
 #define _GNU_SOURCE
 #include "path.h"
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -427,4 +430,17 @@ bool path_has_traversal(const char *path) {
 
     free(copy);
     return found;
+}
+
+/* os.replace semantics. On POSIX rename() already replaces; on Windows it
+ * refuses an existing destination, which is why every atomic-write path in this
+ * tree kept its FIRST value forever. MoveFileEx with REPLACE_EXISTING is the
+ * platform's replace. */
+int path_rename_replace(const char *src, const char *dst) {
+    if (!src || !dst) return -1;
+    if (rename(src, dst) == 0) return 0;
+#ifdef _WIN32
+    if (MoveFileExA(src, dst, MOVEFILE_REPLACE_EXISTING)) return 0;
+#endif
+    return -1;
 }

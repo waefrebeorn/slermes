@@ -1,4 +1,5 @@
 #include "hermes_core_types.h"
+#include "path.h"
 /*
  * port_hermes_cli_update_cmd.c — C11 port of pure helpers from
  * hermes_cli/update_cmd.py.
@@ -1721,7 +1722,7 @@ rollback:
         }
         /* Restore backup if there was one. */
         if (backups[j][0] && stat(backups[j], &st) == 0) {
-            rename(backups[j], swapped[j]);
+            path_rename_replace(backups[j], swapped[j]);
         }
     }
     free(swapped);

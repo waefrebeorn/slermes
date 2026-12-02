@@ -9,6 +9,7 @@
 /* PoP: cron SQLite storage (port of cron/scheduler) */
 
 #include "hermes_core_types.h"
+#include "path.h"
 #include "hermes_cron.h"
 #include "hermes_skills.h"
 #include "hermes_json.h"
@@ -152,7 +153,7 @@ static bool store_save(cron_sqlite_store_t *store) {
     fputs(json_str, f);
     fclose(f);
 
-    rename(tmp_path, store->path);
+    path_rename_replace(tmp_path, store->path);
     chmod(store->path, 0600);
 
     free(json_str);

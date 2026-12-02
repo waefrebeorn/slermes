@@ -95,6 +95,12 @@ bool path_fnmatch(const char *pattern, const char *path);
  *  Caller free(). */
 char *path_normalize(const char *path);
 
+/** path_rename_replace(src, dst) -- os.replace: overwrite an existing
+ *  destination. POSIX rename() already does; Windows rename() fails with EEXIST,
+ *  which silently turned every temp-file+rename save into a write-once file
+ *  (cron stores, ledgers, caches). Returns 0 on success, -1 on failure. */
+int path_rename_replace(const char *src, const char *dst);
+
 /* ─── Security ───────────────────────────────────────────── */
 
 /** path_within_dir(path, root) — Check if resolved path is within root.
