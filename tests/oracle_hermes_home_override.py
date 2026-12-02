@@ -7,6 +7,12 @@ import os as _os
 #  expansion is an environment fact, and the harness records a real home path: an MSYS shell
 # exports HOME=/c/msys64/home/<user> while USERPROFILE holds the Windows home the fixture was recorded
 # with, so pin HOME to USERPROFILE and the comparison is about expansion, not about the caller's shell.
+import ntpath as _ntpath
+# The port targets Windows, and the reference's expansion is platform-defined: posixpath needs pwd for
+# "~user" (absent here, so it leaves the path alone) while ntpath builds it from USERPROFILE. Force the
+# Windows implementation so the comparison is about the port's platform, not the oracle's os.name.
+_os.path.expanduser = _ntpath.expanduser
+_os.path.expandvars = _ntpath.expandvars
 _os.environ["HOME"] = _os.environ.get("USERPROFILE") or _os.environ.get("HOME", "")
 import os
 import sys
