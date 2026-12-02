@@ -380,7 +380,12 @@ static inline int getentropy(void *buf, size_t len)
     return 0;
 }
 static inline int kill(pid_t pid, int sig) { (void)pid; (void)sig; errno = ENOSYS; return -1; }
-static inline int pipe(int fds[2]) { (void)fds; errno = ENOSYS; return -1; }
+/* pipe() is _pipe() on Windows. The shim returned ENOSYS, so every caller --
+ * subprocess capture, the safe writer, the npm/uv engines -- took the "no
+ * pipe available" branch and the feature silently did nothing. _pipe gives a
+ * real anonymous pipe pair; O_BINARY keeps CRLF translation out of binary
+ * payloads. */
+static inline int pipe(int fds[2]) { return _pipe(fds, 65536, _O_BINARY); }
 /* MinGW spells it _kill; the POSIX name is mapped above. */
 static inline int _kill(int pid, int sig) { return kill((pid_t)pid, sig); }
 /* Windows has no POSIX symlinks. Fail closed rather than silently

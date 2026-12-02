@@ -135,6 +135,40 @@ static int url_hostname_is(const char *url, const char *host) {
            (p[strlen(host)] == '/' || p[strlen(host)] == '\0');
 }
 
+/* ["id1","id2",...] from an OpenAI-style [{"id": ...}, ...] array (plain
+ * strings are accepted too). Returns the string "null" for a missing array. */
+static char *models_json_id_list(json_t *arr) {
+    if (!arr || arr->type != JSON_ARRAY) return strdup("null");
+    size_t cap = 16;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *it = arr->c.items[i];
+        const char *id = (it && it->type == JSON_OBJECT) ? json_get_str(it, "id", "")
+                        : (it && it->type == JSON_STRING ? it->str_val : "");
+        cap += (id ? strlen(id) * 2 : 0) + 8;
+    }
+    char *out = (char *)malloc(cap);
+    size_t w = 0;
+    out[w++] = '[';
+    int first = 1;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *it = arr->c.items[i];
+        const char *id = (it && it->type == JSON_OBJECT) ? json_get_str(it, "id", "")
+                        : (it && it->type == JSON_STRING ? it->str_val : "");
+        if (!id || !*id) continue;
+        if (!first) out[w++] = ',';
+        first = 0;
+        out[w++] = '"';
+        for (const char *q = id; *q; q++) {
+            if (*q == '"' || *q == '\\') out[w++] = '\\';
+            out[w++] = *q;
+        }
+        out[w++] = '"';
+    }
+    out[w++] = ']';
+    out[w] = '\0';
+    return out;
+}
+
 char *models_probe_api_models(http_fetch_fn fetch, void *ctx,
                               const char *api_key, const char *base_url,
                               const char *api_mode) {
@@ -232,7 +266,12 @@ char *models_probe_api_models(http_fetch_fn fetch, void *ctx,
             free(body);
             if (data && data->type == JSON_OBJECT) {
                 json_t *darr = json_object_get(data, "data");
-                char *models_json = darr ? json_serialize(darr) : strdup("null");
+                /* Python's probe_api_models returns the model IDs as a list of
+                 * STRINGS. Serializing the raw "data" array handed the callers
+                 * an array of OBJECTS ({"id": ...}), which they filter on
+                 * JSON_STRING -- so every custom-endpoint validation saw an
+                 * empty model list and rejected perfectly good model names. */
+                char *models_json = models_json_id_list(darr);
                 const char *sugg = (has_alt && strcmp(candidates[ci], alternate_base) != 0)
                                   ? alternate_base : normalized;
                 size_t rcap = strlen(models_json) + strlen(url) + strlen(candidates[ci]) +
