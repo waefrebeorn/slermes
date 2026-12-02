@@ -116,6 +116,10 @@ def run_batch(req_path, res_path):
     with open(res_path, "w", encoding="utf-8", newline="\n") as out:
         for gate, twin_path, inputs_json in requests:
             out.write("%s\t%s\n" % (gate, json.dumps(_answer_guarded(gate, twin_path, inputs_json))))
+            # Flush PER ANSWER. The caller kills this process at its deadline, and
+            # an unflushed buffer means the whole chunk is lost -- measured: a
+            # single wedged twin turned 57 of 60 gates into "no answer".
+            out.flush()
 
 
 def _answer_guarded(gate, twin_path, inputs_json):

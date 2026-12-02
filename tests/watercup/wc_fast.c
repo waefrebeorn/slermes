@@ -419,8 +419,29 @@ static void run_chunk_harnesses(chunk_t *c) {
     }
 }
 
+/* Twin work is cut into SMALL chunks and pulled from a shared cursor: a chunk is
+ * one Python process, so a wedged twin blocks only the handful of gates queued
+ * behind it in that chunk, and the other pool threads keep moving. Chunking by
+ * `workers` alone meant one hung gateway twin cost a whole 1/12 of the fleet. */
+#define TWIN_CHUNK 8
+static chunk_t g_task[MAX_GATES];
+static int g_ntasks;
+static volatile LONG g_cursor;
+
+static void twin_pool(void) {
+    for (;;) {
 #ifdef _WIN32
-static DWORD WINAPI twins_thread(LPVOID p) { run_chunk_twins((chunk_t *)p); return 0; }
+        LONG i = InterlockedIncrement(&g_cursor) - 1;
+#else
+        static long _c; long i = _c++;
+#endif
+        if (i >= g_ntasks) return;
+        run_chunk_twins(&g_task[i]);
+    }
+}
+
+#ifdef _WIN32
+static DWORD WINAPI twins_thread(LPVOID p) { (void)p; twin_pool(); return 0; }
 static DWORD WINAPI harness_thread(LPVOID p) { run_chunk_harnesses((chunk_t *)p); return 0; }
 #endif
 
@@ -481,24 +502,38 @@ int main(int argc, char **argv) {
     }
 
     double t1 = now_s();
+    g_ntasks = 0;
+    for (int start = 0; start < n; start += TWIN_CHUNK) {
+        int count = n - start;
+        if (count > TWIN_CHUNK) count = TWIN_CHUNK;
+        g_task[g_ntasks].idx = g_ntasks;
+        g_task[g_ntasks].start = start;
+        g_task[g_ntasks].count = count;
+        g_ntasks++;
+    }
+    g_cursor = 0;
 #ifdef _WIN32
-    HANDLE th[MAX_CHUNKS];
-    for (int c = 0; c < nchunks; c++)
-        th[c] = CreateThread(NULL, 0, twins_thread, &chunks[c], 0, NULL);
-    for (int c = 0; c < nchunks; c++)
-        if (th[c]) { WaitForSingleObject(th[c], INFINITE); CloseHandle(th[c]); }
+    {
+        HANDLE th[MAX_CHUNKS];
+        int nt = nchunks < g_ntasks ? nchunks : g_ntasks;
+        for (int c = 0; c < nt; c++)
+            th[c] = CreateThread(NULL, 0, twins_thread, NULL, 0, NULL);
+        for (int c = 0; c < nt; c++)
+            if (th[c]) { WaitForSingleObject(th[c], INFINITE); CloseHandle(th[c]); }
+    }
 #else
-    for (int c = 0; c < nchunks; c++) run_chunk_twins(&chunks[c]);
+    twin_pool();
 #endif
-    for (int c = 0; c < nchunks; c++) collect_answers(&chunks[c]);
+    for (int t = 0; t < g_ntasks; t++) collect_answers(&g_task[t]);
     double t_twins = now_s() - t1;
 
     double t2 = now_s();
 #ifdef _WIN32
+    HANDLE hth[MAX_CHUNKS];
     for (int c = 0; c < nchunks; c++)
-        th[c] = CreateThread(NULL, 0, harness_thread, &chunks[c], 0, NULL);
+        hth[c] = CreateThread(NULL, 0, harness_thread, &chunks[c], 0, NULL);
     for (int c = 0; c < nchunks; c++)
-        if (th[c]) { WaitForSingleObject(th[c], INFINITE); CloseHandle(th[c]); }
+        if (hth[c]) { WaitForSingleObject(hth[c], INFINITE); CloseHandle(hth[c]); }
 #else
     for (int c = 0; c < nchunks; c++) run_chunk_harnesses(&chunks[c]);
 #endif
