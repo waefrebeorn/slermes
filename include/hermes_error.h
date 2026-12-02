@@ -133,6 +133,9 @@ typedef enum {
     HERMES_ERR_SSL_CONFIG,      /* SSLConfigurationError */
     HERMES_ERR_EMPTY_STREAM,    /* EmptyStreamError */
     HERMES_ERR_MOA_PRESET_NOT_FOUND, /* MoAPresetNotFoundError */
+    HERMES_ERR_INVALID_PROVIDER_RESPONSE, /* InvalidProviderResponseError: agent/errors.py:9, and
+                                           * already named by error_classifier_flow, but the code was
+                                           * never added here, so the harness could not emit it */
 } hermes_error_code_t;
 
 /* Human-readable error code names */

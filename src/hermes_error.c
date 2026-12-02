@@ -75,6 +75,7 @@ const char *hermes_error_name(hermes_error_code_t code) {
         case HERMES_ERR_SSL_CONFIG:   return "SSLConfigurationError";
         case HERMES_ERR_EMPTY_STREAM: return "EmptyStreamError";
         case HERMES_ERR_MOA_PRESET_NOT_FOUND: return "MoAPresetNotFoundError";
+        case HERMES_ERR_INVALID_PROVIDER_RESPONSE: return "InvalidProviderResponseError";
         default:                      return "UnknownError";
     }
 }

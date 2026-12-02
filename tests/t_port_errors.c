@@ -26,10 +26,11 @@ typedef struct {
 } errors_entry_t;
 
 static const errors_entry_t ENTRIES[] = {
-    /* SSLConfigurationError was removed upstream (agent/errors.py now
-     * defines only these two domain errors). */
-    { HERMES_ERR_EMPTY_STREAM,         "EmptyStreamError",      1 }, /* RuntimeError */
-    { HERMES_ERR_MOA_PRESET_NOT_FOUND, "MoAPresetNotFoundError", 2 }, /* ValueError */
+    /* agent/errors.py defines THREE domain errors. SSLConfigurationError is gone upstream; the port's
+     * HERMES_ERR_SSL_CONFIG enum member is retained but not emitted, because the reference emits nothing. */
+    { HERMES_ERR_EMPTY_STREAM,               "EmptyStreamError",               1 }, /* RuntimeError */
+    { HERMES_ERR_MOA_PRESET_NOT_FOUND,       "MoAPresetNotFoundError",         2 }, /* ValueError */
+    { HERMES_ERR_INVALID_PROVIDER_RESPONSE,  "InvalidProviderResponseError",   1 }, /* RuntimeError */
 };
 
 static const char *esc(const char *s) {
