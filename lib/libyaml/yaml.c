@@ -89,11 +89,21 @@ static bool lex_next(yaml_lexer_t *lx, yaml_line_t *line) {
 
     const char *start = lx->text + lx->pos;
     const char *end = start;
-    while (lx->pos < lx->len && lx->text[lx->pos] != '\n') {
+    /* CRLF: '\r' ends a line just like '\n', and the pair is consumed together.
+     * Without this a value kept the CR ("claude-3\r"), so every config.yaml the
+     * user touched in a Windows editor read back with a trailing carriage return
+     * -- model ids, provider names and profile descriptions all came out one
+     * byte longer than they were written, and every equality check failed. */
+    while (lx->pos < lx->len && lx->text[lx->pos] != '\n' && lx->text[lx->pos] != '\r') {
         lx->pos++;
         end = lx->text + lx->pos;
     }
-    if (lx->pos < lx->len) lx->pos++;
+    if (lx->pos < lx->len) {
+        if (lx->text[lx->pos] == '\r' && lx->pos + 1 < lx->len && lx->text[lx->pos + 1] == '\n')
+            lx->pos += 2;
+        else
+            lx->pos++;
+    }
 
     size_t raw_len = (size_t)(end - start);
     line->raw = (char *)xmalloc(raw_len + 1);
@@ -124,7 +134,8 @@ static bool lex_next(yaml_lexer_t *lx, yaml_line_t *line) {
         }
     }
     size_t content_end = comment ? (size_t)(comment - line->raw) : raw_len;
-    while (content_end > 0 && (line->raw[content_end-1] == ' ' || line->raw[content_end-1] == '\t'))
+    while (content_end > 0 && (line->raw[content_end-1] == ' ' || line->raw[content_end-1] == '\t'
+                               || line->raw[content_end-1] == '\r'))
         content_end--;
 
     size_t clen = content_end - (size_t)line->indent;

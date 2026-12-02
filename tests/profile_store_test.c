@@ -130,6 +130,15 @@ int main(void) {
     char pdir[4096];
     snprintf(pdir, sizeof(pdir), "%s/profiles/team-a", home);
     CHECK(mkdir_p_ok(pdir), "created profiles/team-a");
+    /* set_active refuses a name profile_exists() rejects, and a profile is only
+     * live with an IDENTITY marker (config.yaml/.env/SOUL.md/profile.yaml/
+     * auth.json/state.db) that is not tombstoned. A bare directory is a ghost
+     * shell the reference also refuses -- this fixture used to pass only because
+     * the port's profile_exists() asked nothing but is_dir(). */
+    char ident[4096];
+    snprintf(ident, sizeof(ident), "%s/profile.yaml", pdir);
+    FILE *idf = fopen(ident, "w");
+    if (idf) { fputs("name: team-a\n", idf); fclose(idf); }
     CHECK(profile_set_active("team-a") == true, "set_active('team-a') succeeds");
     act = profile_get_active();
     CHECK(act && strcmp(act, "team-a") == 0, "get_active now 'team-a'");

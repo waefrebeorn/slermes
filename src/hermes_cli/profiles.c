@@ -1,3 +1,9 @@
+/* os.replace semantics: rename() on Windows REFUSES an existing destination, so
+ * every "write tmp then swap in" here silently did nothing the second time -- a
+ * profile.yaml rewritten with a new description kept the old bytes, and
+ * set_active left the previous profile sticky. */
+extern int util_rename_replace(const char *src, const char *dst);
+
 /*
  * port_cli_profiles.c — C11 port of hermes_cli/profiles.py
  *
@@ -563,7 +569,7 @@ bool profile_set_active(const char *name) {
                 if (f) {
                     fprintf(f, "%s\n", canon);
                     fclose(f);
-                    ok = (rename(tmp, path) == 0);
+                    ok = (util_rename_replace(tmp, path) == 0);
                 }
                 free(tmp);
             }
@@ -715,7 +721,7 @@ bool profile_write_profile_meta(const char *profile_dir, const char *description
         fprintf(f, "description: %s\n", final_desc ? final_desc : "");
         fprintf(f, "description_auto: %s\n", final_auto ? "true" : "false");
         fclose(f);
-        ok = (rename(tmp, path) == 0);
+        ok = (util_rename_replace(tmp, path) == 0);
     }
     if (!ok) unlink(tmp);
     free(path);
@@ -1231,7 +1237,7 @@ void profile_migrate_honcho_profile_host(const char *old_name,
             fputs(out, w);
             fputc('\n', w);
             fclose(w);
-            rename(tmp, cand[i]);
+            util_rename_replace(tmp, cand[i]);
         } else {
             remove(tmp);
         }
@@ -1541,7 +1547,7 @@ static bool profile_write_display_name_meta(const char *dir, const char *dn,
         char *path = malloc(nlen);
         if (path) {
             snprintf(path, nlen, "%s/profile.yaml", dir);
-            ok = (rename(tmp, path) == 0);
+            ok = (util_rename_replace(tmp, path) == 0);
             if (!ok) unlink(tmp);
             free(path);
         }

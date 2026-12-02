@@ -8,6 +8,28 @@
 # preferred when present so a gate never depends on which python PATH happens to win.
 PY ?= $(firstword $(wildcard C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null) python)
 
+# --- Standalone C test recipes -------------------------------------------------
+# These were written for POSIX and could not run on this host: 66 of 67 compiled
+# with a bare `gcc`, so `mkdir(path, 0755)` and the other POSIX shims were
+# missing (mingw declares mkdir(const char*)), and every binary was written to
+# /tmp -- a path a NATIVE gcc resolves to C:/tmp, which does not exist. A recipe
+# that fails to compile prints "(<name> test failed)" through `|| echo`, so the
+# suite looked like a column of soft warnings instead of broken tests.
+#
+# One definition now: the same Windows shim include and feature macro the
+# product build uses, and a repo-local output dir that a native compiler can
+# actually create.
+# $(CC) comes from the product Makefile when this file is INCLUDED there; run
+# standalone (`make -f build/test.mk test-profiles`) it expanded to nothing and
+# the recipe started with -O2, which reads as "the test is broken".
+CC          ?= gcc
+TEST_BIN    ?= .testbin
+# -DHERMES_NO_STRNDUP_SHIM: winlibs' <string.h> now DECLARES strndup (C23), so the
+# shim's static body in hermes_win32.h is a "static declaration follows non-static
+# declaration" error here. The shim documents this flag for exactly this case; the
+# product objects keep their own definition either way.
+TEST_CFLAGS ?= -D_GNU_SOURCE -DHERMES_NO_STRNDUP_SHIM -include hermes_win32.h -I include/compat -I include
+
 # Test — run the full test suite
 test: slermes
 	bash tests/run_mission8_tests.sh
@@ -47,133 +69,143 @@ check-constants:
 # Test all standalone libraries
 test-libs:
 	@echo "=== Testing libjson ==="
-	@gcc -O2 -Wall -Wextra -I lib/libjson lib/libjson/json.c tests/test_json.c -o /tmp/t_json -lm 2>/dev/null; /tmp/t_json 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libjson lib/libjson/json.c tests/test_json.c -o $(TEST_BIN)/t_json -lm 2>/dev/null; $(TEST_BIN)/t_json 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libhttp ==="
-	@gcc -O2 -Wall -Wextra -I lib/libhttp lib/libhttp/http.c tests/test_http.c -o /tmp/t_http -lssl -lcrypto -lz 2>/dev/null; /tmp/t_http 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libhttp lib/libhttp/http.c tests/test_http.c -o $(TEST_BIN)/t_http -lssl -lcrypto -lz 2>/dev/null; $(TEST_BIN)/t_http 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libyaml ==="
-	@gcc -O2 -Wall -Wextra -I lib/libyaml lib/libyaml/yaml.c tests/test_yaml.c -o /tmp/t_yaml -lm 2>/dev/null; /tmp/t_yaml 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libyaml lib/libyaml/yaml.c tests/test_yaml.c -o $(TEST_BIN)/t_yaml -lm 2>/dev/null; $(TEST_BIN)/t_yaml 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libcrypto ==="
-	@gcc -O2 -Wall -Wextra -I lib/libcrypto lib/libcrypto/crypto.c tests/test_crypto.c -o /tmp/t_crypto -lssl -lcrypto 2>/dev/null; /tmp/t_crypto 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libcrypto lib/libcrypto/crypto.c tests/test_crypto.c -o $(TEST_BIN)/t_crypto -lssl -lcrypto 2>/dev/null; $(TEST_BIN)/t_crypto 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libdotenv ==="
-	@gcc -O2 -Wall -Wextra -I lib/libdotenv lib/libdotenv/dotenv.c tests/test_dotenv.c -o /tmp/t_dotenv -lm 2>/dev/null; /tmp/t_dotenv 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libdotenv lib/libdotenv/dotenv.c tests/test_dotenv.c -o $(TEST_BIN)/t_dotenv -lm 2>/dev/null; $(TEST_BIN)/t_dotenv 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libcron ==="
-	@gcc -O2 -Wall -Wextra -I lib/libcron lib/libcron/cron.c tests/test_cron.c -o /tmp/t_cron -lm 2>/dev/null; /tmp/t_cron 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libcron lib/libcron/cron.c tests/test_cron.c -o $(TEST_BIN)/t_cron -lm 2>/dev/null; $(TEST_BIN)/t_cron 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libproc ==="
-	@gcc -O2 -Wall -Wextra -I lib/libproc lib/libproc/proc.c tests/test_proc.c -o /tmp/t_proc -lm 2>/dev/null; /tmp/t_proc 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libproc lib/libproc/proc.c tests/test_proc.c -o $(TEST_BIN)/t_proc -lm 2>/dev/null; $(TEST_BIN)/t_proc 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libtemplate ==="
-	@gcc -O2 -Wall -Wextra -I lib/libtemplate -I lib/libjson lib/libtemplate/template.c lib/libjson/json.c tests/test_template.c -o /tmp/t_tmpl -lm 2>/dev/null; /tmp/t_tmpl 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libtemplate -I lib/libjson lib/libtemplate/template.c lib/libjson/json.c tests/test_template.c -o $(TEST_BIN)/t_tmpl -lm 2>/dev/null; $(TEST_BIN)/t_tmpl 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libtui ==="
-	@gcc -O2 -Wall -Wextra -I lib/libtui lib/libtui/tui.c tests/test_tui.c -o /tmp/t_tui -lm 2>/dev/null; /tmp/t_tui 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libtui lib/libtui/tui.c tests/test_tui.c -o $(TEST_BIN)/t_tui -lm 2>/dev/null; $(TEST_BIN)/t_tui 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libdb ==="
-	@gcc -O2 -Wall -Wextra -I lib/libdb lib/libdb/db.c tests/test_db.c -o /tmp/t_db -lm 2>/dev/null; /tmp/t_db 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libdb lib/libdb/db.c tests/test_db.c -o $(TEST_BIN)/t_db -lm 2>/dev/null; $(TEST_BIN)/t_db 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libpath ==="
-	@gcc -O2 -Wall -Wextra -I lib/libpath lib/libpath/path.c tests/test_path.c -o /tmp/t_path -lm 2>/dev/null; /tmp/t_path 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -Wall -Wextra -I lib/libpath lib/libpath/path.c tests/test_path.c -o $(TEST_BIN)/t_path -lm 2>/dev/null; $(TEST_BIN)/t_path 2>&1 || echo "(no test runner)"
 	@echo "=== Testing libhive (skipfield + freelist) ==="
-	@gcc -std=c11 -O2 -Wall -Wextra -I lib/libhive lib/libhive/hive.c lib/libhive/hive_test.c -o /tmp/t_hive 2>/dev/null; /tmp/t_hive 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -std=c11 -O2 -Wall -Wextra -I lib/libhive lib/libhive/hive.c lib/libhive/hive_test.c -o $(TEST_BIN)/t_hive 2>/dev/null; $(TEST_BIN)/t_hive 2>&1 || echo "(no test runner)"
 	@echo "=== Testing plugin_llm ==="
-	@gcc -O2 -g -Wall -Wextra -I include -I lib/libjson -I lib/libplugin tests/test_plugin_llm.c src/plugins/platforms/qqbot/plugin_llm.o lib/libjson/json.o -o /tmp/t_plugin_llm -lm 2>/dev/null && /tmp/t_plugin_llm 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I lib/libjson -I lib/libplugin tests/test_plugin_llm.c src/plugins/platforms/qqbot/plugin_llm.o lib/libjson/json.o -o $(TEST_BIN)/t_plugin_llm -lm 2>/dev/null && $(TEST_BIN)/t_plugin_llm 2>&1 || echo "(no test runner)"
 	@echo "=== Testing auxiliary_client ==="
-	@gcc -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/test_auxiliary_client.c src/agent/auxiliary_client.o src/tools/url_safety.o -o /tmp/t_aux_client -lm 2>/dev/null && /tmp/t_aux_client 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/test_auxiliary_client.c src/agent/auxiliary_client.o src/tools/url_safety.o -o $(TEST_BIN)/t_aux_client -lm 2>/dev/null && $(TEST_BIN)/t_aux_client 2>&1 || echo "(no test runner)"
 	@echo "=== Testing iteration_budget ==="
-	@gcc -O2 -g -Wall -Wextra -I include -I lib/libjson -I lib/libplugin tests/test_iteration_budget.c src/agent/budget_tracker.o lib/libjson/json.o -o /tmp/t_iter_budget -lm 2>/dev/null && /tmp/t_iter_budget 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I lib/libjson -I lib/libplugin tests/test_iteration_budget.c src/agent/budget_tracker.o lib/libjson/json.o -o $(TEST_BIN)/t_iter_budget -lm 2>/dev/null && $(TEST_BIN)/t_iter_budget 2>&1 || echo "(no test runner)"
 	@echo "=== Testing checkpoint_persist ==="
-	@gcc -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/test_checkpoint_persist.c src/agent/checkpoint.c src/agent/context.c lib/libjson/json.o -o /tmp/t_chkpersist -lm 2>/dev/null && /tmp/t_chkpersist 2>&1 || echo "(no test runner)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/test_checkpoint_persist.c src/agent/checkpoint.c src/agent/context.c lib/libjson/json.o -o $(TEST_BIN)/t_chkpersist -lm 2>/dev/null && $(TEST_BIN)/t_chkpersist 2>&1 || echo "(no test runner)"
 
 # Dependency-library audit oracle (2026-08-22): regex/difflib/csv/glob/
 # textwrap Python-parity surface, diffed against live stdlib twins by
 # tests/sta_oracle_libaudit.py. Fail-closed: nonzero on any mismatch.
 test-lib-audit:
-	@gcc -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
 		-I lib/libcsv -I lib/libglob -I lib/libtextwrap \
 		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.o \
-		-o /tmp/t_lib_audit -lm 2>/dev/null || \
+		-o $(TEST_BIN)/t_lib_audit -lm 2>/dev/null || \
 		gcc -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
 		-I lib/libcsv -I lib/libglob -I lib/libtextwrap \
 		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.c \
-		-o /tmp/t_lib_audit -lm
-	@/tmp/t_lib_audit > /tmp/t_lib_audit.out
-	@python3 tests/sta_oracle_libaudit.py /tmp/t_lib_audit.out
+		-o $(TEST_BIN)/t_lib_audit -lm
+	@$(TEST_BIN)/t_lib_audit > $(TEST_BIN)/t_lib_audit.out
+	@python3 tests/sta_oracle_libaudit.py $(TEST_BIN)/t_lib_audit.out
 
 # Cron job store (port of cron/jobs.py) — disk-backed real-behavior test.
 test-cronjobs:
-	@gcc -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/cron_jobs_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include $(LIB_INCS) tests/cron_jobs_test.c \
 		src/cron/port_cron_jobs.o src/cron/port_lifecycle_guard.o src/slermes_home.o \
 		lib/libjson/json.o lib/libhash/hash.o lib/libcron/cron.o \
 		lib/libdatetime/datetime.o lib/libuuid/uuid.o \
-		$(SSL_LDFLAGS) -o /tmp/t_cronjobs -lssl -lcrypto -lpcre2-8 2>/dev/null \
-		&& /tmp/t_cronjobs 2>&1 || echo "(cronjobs test failed)"
+		$(SSL_LDFLAGS) -o $(TEST_BIN)/t_cronjobs -lssl -lcrypto -lpcre2-8 2>/dev/null \
+		&& $(TEST_BIN)/t_cronjobs 2>&1 || echo "(cronjobs test failed)"
 
 # Model catalog (port of hermes_cli/models.py catalog + static resolution)
 # Links model_catalog.o + port_models_helpers.o (owns fast-mode/cache-path
 # helpers that model_catalog.c delegates to).
 test-models:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/model_catalog_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/model_catalog_test.c \
 		src/cli/model_catalog.o src/cli/port_models_helpers.o \
 		lib/libjson/json.o lib/libcrypto/crypto.o lib/libcredentialfiles/credential_files.o \
-		$(SSL_LDFLAGS) -o /tmp/t_models 2>/dev/null \
-		&& /tmp/t_models 2>&1 || echo "(model catalog test failed)"
+		$(SSL_LDFLAGS) -o $(TEST_BIN)/t_models 2>/dev/null \
+		&& $(TEST_BIN)/t_models 2>&1 || echo "(model catalog test failed)"
 
 # Network-backed + pure model-catalog helpers (port_models_net.c). Injectable
 # HTTP transport exercised with a mock (no real network).
 test-models-net:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_net_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_net_test.c \
 		src/cli/port_models_net.o src/cli/port_models_helpers.o src/cli/port_hermes_cli_models.o src/cli/model_catalog.o \
 		lib/libjson/json.o lib/libcrypto/crypto.o lib/libcredentialfiles/credential_files.o \
-		$(SSL_LDFLAGS) -o /tmp/t_models_net 2>/dev/null \
-		&& /tmp/t_models_net 2>&1 || echo "(models net test failed)"
+		$(SSL_LDFLAGS) -o $(TEST_BIN)/t_models_net 2>/dev/null \
+		&& $(TEST_BIN)/t_models_net 2>&1 || echo "(models net test failed)"
 
 # Pure + network-wrapped model-catalog helpers (port_models_pure.c). Injectable
 # HTTP transport exercised with a mock (no real network), plus disk-cache and
 # config-resolver behavior. Depends on port_models_net.o + port_models_helpers.o.
 test-models-pure:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_pure_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_pure_test.c \
 		src/hermes_cli/port_models_pure.o src/cli/port_models_net.o src/cli/port_models_helpers.o \
 		src/cli/port_hermes_cli_models.o src/cli/model_catalog.o src/cli/port_model_normalize.o \
 		src/slermes_home.o lib/libjson/json.o lib/libcrypto/crypto.o lib/libcredentialfiles/credential_files.o \
-		$(SSL_LDFLAGS) -o /tmp/t_models_pure 2>/dev/null \
-		&& /tmp/t_models_pure 2>&1 || echo "(models pure test failed)"
+		$(SSL_LDFLAGS) -o $(TEST_BIN)/t_models_pure 2>/dev/null \
+		&& $(TEST_BIN)/t_models_pure 2>&1 || echo "(models pure test failed)"
 
 # validate_requested_model + ensure_lmstudio_model_loaded (port_models_validate.c).
 # Injectable HTTP transport + MoA/catalog resolvers, no real network.
 test-models-validate:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_validate_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/port_models_validate_test.c \
 		src/cli/port_models_validate.o src/hermes_cli/port_models_pure.o src/cli/port_models_net.o src/cli/port_models_helpers.o \
 		src/cli/port_hermes_cli_models.o src/cli/model_catalog.o src/cli/port_model_normalize.o \
 		src/slermes_home.o lib/libjson/json.o lib/libcrypto/crypto.o lib/libcredentialfiles/credential_files.o lib/libfuzzymatch/fuzzy_match.o \
-		$(SSL_LDFLAGS) -lm -o /tmp/t_models_validate 2>/dev/null \
-		&& /tmp/t_models_validate 2>&1 || echo "(models validate test failed)"
+		$(SSL_LDFLAGS) -lm -o $(TEST_BIN)/t_models_validate 2>/dev/null \
+		&& $(TEST_BIN)/t_models_validate 2>&1 || echo "(models validate test failed)"
 
 # Profile store (port of hermes_cli/profiles.py) — disk-backed real-behavior test.
+#
+# Links the shared object ARCHIVE rather than a hand-written dependency list.
+# The list had rotted (src/cli/port_cli_profiles.o no longer exists) and, even
+# with the right path, every new call inside profiles.c broke the link with
+# "undefined reference" -- the recipe then printed "(profiles test failed)" and
+# nothing else. One archive + the product's system library set is stable.
+WATERCUP_ARCHIVE ?= tests/watercup/build/_all_objects.a
+# No -ldl/-lpthread: winlibs has no libdl, and libpthread is implicit in mingw-w64.
+TEST_SYSLIBS ?= -lssl -lcrypto -lz -lpcre2-8 -ltre -lws2_32 -lstdc++ -lm \
+                -lcomctl32 -lgdi32 -luser32 -lole32 -luuid -lshell32 -ladvapi32 -LC:/winlibs/extra-libs
 test-profiles:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/profile_store_test.c \
-		src/cli/port_cli_profiles.o src/gateway/status.o src/slermes_home.o \
-		lib/libjson/json.o lib/libyaml/yaml.o lib/libhash/hash.o \
-		lib/libdatetime/datetime.o lib/libpath/path.o lib/libuuid/uuid.o \
-		$(SSL_LDFLAGS) -o /tmp/t_profiles -lssl -lcrypto -lz 2>/dev/null \
-		&& /tmp/t_profiles 2>&1 || echo "(profiles test failed)"
+	@mkdir -p $(TEST_BIN)
+	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I lib -I lib/libjson -I lib/libyaml -I lib/libpath \
+		tests/profile_store_test.c \
+		-Wl,--allow-multiple-definition -Wl,--start-group $(WATERCUP_ARCHIVE) -Wl,--end-group \
+		-o $(TEST_BIN)/t_profiles.exe $(TEST_SYSLIBS) \
+		&& $(TEST_BIN)/t_profiles.exe 2>&1 || echo "(profiles test failed)"
 
 # Gateway command sanitize (pure helpers ported from hermes_cli/commands.py)
 test-commands-sanitize:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/gateway_command_sanitize_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/gateway_command_sanitize_test.c \
 		src/cli/gateway_command_sanitize.o lib/libjson/json.o \
-		-o /tmp/t_cmdsanitize 2>/dev/null \
-		&& /tmp/t_cmdsanitize 2>&1 || echo "(gateway command sanitize test failed)"
+		-o $(TEST_BIN)/t_cmdsanitize 2>/dev/null \
+		&& $(TEST_BIN)/t_cmdsanitize 2>&1 || echo "(gateway command sanitize test failed)"
 
 test-blueprint-cmd:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/blueprint_cmd_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/blueprint_cmd_test.c \
 		src/cli/blueprint_cmd.o src/cli/port_blueprint_catalog_helpers.o lib/libjson/json.o lib/libdifflib/difflib.o \
-		-o /tmp/t_blueprint 2>/dev/null \
-		&& /tmp/t_blueprint 2>&1 || echo "(blueprint command test failed)"
+		-o $(TEST_BIN)/t_blueprint 2>/dev/null \
+		&& $(TEST_BIN)/t_blueprint 2>&1 || echo "(blueprint command test failed)"
 
 # Goal data-model (pure data layer ported from hermes_cli/goals.py:
 # GoalContract, parse_contract, GoalState serialize/render).
 test-goals-data:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/goal_data_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/goal_data_test.c \
 		src/cli/port_goals_data.o lib/libjson/json.o \
-		-o /tmp/t_goalsdata 2>/dev/null \
-		&& /tmp/t_goalsdata 2>&1 || echo "(goal data test failed)"
+		-o $(TEST_BIN)/t_goalsdata 2>/dev/null \
+		&& $(TEST_BIN)/t_goalsdata 2>&1 || echo "(goal data test failed)"
 
 # CLI command registry + completion walk (commands.py registry + completion.py:_walk).
 # The registry port lives at src/hermes_cli/command_registry.c (the old
@@ -188,93 +220,93 @@ test-cli-command-registry:
 
 # Tools-config pure helpers (display/config slice of tools_config.py).
 test-tools-config-helpers:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/tools_config_helpers_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/tools_config_helpers_test.c \
 		src/cli/port_tools_config_helpers.o \
-		-o /tmp/t_tch 2>/dev/null \
-		&& /tmp/t_tch 2>&1 || echo "(tools config helpers test failed)"
+		-o $(TEST_BIN)/t_tch 2>/dev/null \
+		&& $(TEST_BIN)/t_tch 2>&1 || echo "(tools config helpers test failed)"
 
 # Plugin manifest (pure data-model port of plugins.py:PluginManifest).
 test-plugin-manifest:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/plugin_manifest_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/plugin_manifest_test.c \
 		src/cli/port_plugin_manifest.o lib/libjson/json.o \
-		-o /tmp/t_pm 2>/dev/null \
-		&& /tmp/t_pm 2>&1 || echo "(plugin manifest test failed)"
+		-o $(TEST_BIN)/t_pm 2>/dev/null \
+		&& $(TEST_BIN)/t_pm 2>&1 || echo "(plugin manifest test failed)"
 
 # Goal manager (orchestration + judge-prompt helpers, pure layer of goals.py).
 test-goals-manager: src/cli/port_goals_data.o src/cli/port_goals_manager.o src/cli/port_goals_helpers.o lib/libjson/json.o lib/libcredentialfiles/credential_files.o src/tools/process_registry.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libcredentialfiles -I src $(LIB_INCS) tests/goal_manager_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libcredentialfiles -I src $(LIB_INCS) tests/goal_manager_test.c \
 		src/cli/port_goals_data.o src/cli/port_goals_manager.o src/cli/port_goals_helpers.o lib/libjson/json.o lib/libcredentialfiles/credential_files.o \
 		src/tools/process_registry.o -lpthread \
-		-o /tmp/t_gm 2>/dev/null \
-		&& /tmp/t_gm 2>&1 || echo "(goals manager test failed)"
+		-o $(TEST_BIN)/t_gm 2>/dev/null \
+		&& $(TEST_BIN)/t_gm 2>&1 || echo "(goals manager test failed)"
 
 # Process bootstrap (agent/process_bootstrap.py _SafeWriter / _OpenAIProxy /
 # build_keepalive_http_client).
 test-process-bootstrap: src/agent/process_bootstrap.o src/agent/proxy_utils.o src/agent/logger.o src/tools/url_safety.o lib/libjson/json.o lib/libhttp/http.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libcredentialfiles -I src $(LIB_INCS) tests/process_bootstrap_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libcredentialfiles -I src $(LIB_INCS) tests/process_bootstrap_test.c \
 		src/agent/process_bootstrap.o src/agent/proxy_utils.o src/agent/logger.o src/tools/url_safety.o lib/libjson/json.o lib/libhttp/http.o \
-		-lpthread -lssl -lcrypto -lz -o /tmp/t_pb 2>/dev/null \
-		&& /tmp/t_pb 2>&1 || echo "(process bootstrap test failed)"
+		-lpthread -lssl -lcrypto -lz -o $(TEST_BIN)/t_pb 2>/dev/null \
+		&& $(TEST_BIN)/t_pb 2>&1 || echo "(process bootstrap test failed)"
 
 test-provider-meta:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/provider_meta_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/provider_meta_test.c \
 		src/cli/port_provider_meta.o src/cli/port_config_pure.o lib/libjson/json.o \
-		-o /tmp/t_provmeta 2>/dev/null \
-		&& /tmp/t_provmeta 2>&1 || echo "(provider meta test failed)"
+		-o $(TEST_BIN)/t_provmeta 2>/dev/null \
+		&& $(TEST_BIN)/t_provmeta 2>&1 || echo "(provider meta test failed)"
 
 # Learning graph (agent/learning_graph.py: frontmatter / skill scan / usage /
 # build_skill_nodes / memory_cards / skill_roots / build_learning_graph).
 test-learning-graph: src/cli/port_learning_graph.o src/cli/port_learning_graph_helpers.o lib/libjson/json.o lib/libyaml/yaml.o lib/libskillusage/skill_usage.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib/libyaml -I lib/libskillusage -I lib $(LIB_INCS) tests/learning_graph_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib/libyaml -I lib/libskillusage -I lib $(LIB_INCS) tests/learning_graph_test.c \
 		src/cli/port_learning_graph.o src/cli/port_learning_graph_helpers.o lib/libjson/json.o lib/libyaml/yaml.o lib/libskillusage/skill_usage.o \
-		-lpthread -o /tmp/t_lg 2>/dev/null \
-		&& /tmp/t_lg 2>&1 || echo "(learning graph test failed)"
+		-lpthread -o $(TEST_BIN)/t_lg 2>/dev/null \
+		&& $(TEST_BIN)/t_lg 2>&1 || echo "(learning graph test failed)"
 
 # Learning graph render (agent/learning_graph_render.py: 18 functions).
 test-learning-graph-render: src/cli/port_learning_graph_render.o src/cli/port_learning_graph_render_helpers.o lib/libjson/json.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/learning_graph_render_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/learning_graph_render_test.c \
 		src/cli/port_learning_graph_render.o src/cli/port_learning_graph_render_helpers.o lib/libjson/json.o \
-		-lm -o /tmp/t_lgr 2>/dev/null \
-		&& /tmp/t_lgr 2>&1 || echo "(learning graph render test failed)"
+		-lm -o $(TEST_BIN)/t_lgr 2>/dev/null \
+		&& $(TEST_BIN)/t_lgr 2>&1 || echo "(learning graph render test failed)"
 
 # Learning mutations (agent/learning_mutations.py: 15 features).
 test-learning-mutations: src/cli/port_learning_mutations.o src/cli/port_learning_graph.o src/cli/port_learning_graph_helpers.o lib/libjson/json.o lib/libyaml/yaml.o lib/libskillusage/skill_usage.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib/libyaml -I lib/libskillusage -I lib $(LIB_INCS) tests/learning_mutations_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib/libyaml -I lib/libskillusage -I lib $(LIB_INCS) tests/learning_mutations_test.c \
 		src/cli/port_learning_mutations.o src/cli/port_learning_graph.o src/cli/port_learning_graph_helpers.o lib/libjson/json.o lib/libyaml/yaml.o lib/libskillusage/skill_usage.o \
-		-lpthread -o /tmp/t_lm 2>/dev/null \
-		&& /tmp/t_lm 2>&1 || echo "(learning mutations test failed)"
+		-lpthread -o $(TEST_BIN)/t_lm 2>/dev/null \
+		&& $(TEST_BIN)/t_lm 2>&1 || echo "(learning mutations test failed)"
 
 # Shell completion generation (pure slice of hermes_cli/completion.py).
 test-completion:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/completion_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/completion_test.c \
 		src/cli/port_completion.o \
-		-o /tmp/t_completion 2>/dev/null \
-		&& /tmp/t_completion 2>&1 || echo "(completion test failed)"
+		-o $(TEST_BIN)/t_completion 2>/dev/null \
+		&& $(TEST_BIN)/t_completion 2>&1 || echo "(completion test failed)"
 
 test-model-normalize:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/model_normalize_test.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include $(LIB_INCS) tests/model_normalize_test.c \
 		src/cli/port_model_normalize.o src/cli/model_catalog.o src/cli/port_models_helpers.o \
 		lib/libjson/json.o lib/libcrypto/crypto.o lib/libcredentialfiles/credential_files.o \
-		-lcrypto -lssl -o /tmp/t_modelnorm 2>/dev/null \
-		&& /tmp/t_modelnorm 2>&1 || echo "(model normalize test failed)"
+		-lcrypto -lssl -o $(TEST_BIN)/t_modelnorm 2>/dev/null \
+		&& $(TEST_BIN)/t_modelnorm 2>&1 || echo "(model normalize test failed)"
 
 # Write-approval pending store (faithful port of tools/write_approval.py).
 # Exercises the previously-stubbed file-backed store: stage_write / pending_count
 # / list_pending / get_pending / discard_pending / write_approval_enabled / skill_gist.
 test-write-approval: src/cli/port_tools_write_approval.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libyaml $(LIB_INCS) tests/test_write_approval.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I lib/libyaml $(LIB_INCS) tests/test_write_approval.c \
 		src/cli/port_tools_write_approval.o \
 		lib/libjson/json.o lib/libyaml/yaml.o lib/libuuid/uuid.o lib/libhash/hash.o lib/libcredentialfiles/credential_files.o \
-		-lcrypto -lssl -o /tmp/t_write_approval 2>/dev/null \
-		&& /tmp/t_write_approval 2>&1 || echo "(write approval test failed)"
+		-lcrypto -lssl -o $(TEST_BIN)/t_write_approval 2>/dev/null \
+		&& $(TEST_BIN)/t_write_approval 2>&1 || echo "(write approval test failed)"
 
 # Skill write-origin provenance (existing port in lib/libskillusage/skill_provenance.c,
 # faithful port of tools/skill_provenance.py — token-based set/reset, is_background_review).
 test-skill-provenance:
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libskillusage $(LIB_INCS) tests/test_skill_provenance.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libskillusage $(LIB_INCS) tests/test_skill_provenance.c \
 		lib/libskillusage/skill_provenance.o \
-		-o /tmp/t_prov 2>/dev/null \
-		&& /tmp/t_prov 2>&1 || echo "(skill provenance test failed)"
+		-o $(TEST_BIN)/t_prov 2>/dev/null \
+		&& $(TEST_BIN)/t_prov 2>&1 || echo "(skill provenance test failed)"
 
 # Async (background) delegation registry (faithful port of tools/async_delegation.py).
 # Exercises the registry: dispatch runs a worker, completion event delivered via
@@ -282,56 +314,56 @@ test-skill-provenance:
 # occupies one slot and emits an is_batch event with results. Replaces the prior
 # stub in src/tools/port_tools_async_delegation.c.
 test-async-delegation: src/tools/port_tools_async_delegation.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -pthread -I include -I lib/libjson -I lib -I lib/libyaml $(LIB_INCS) tests/test_async_delegation.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -pthread -I include -I lib/libjson -I lib -I lib/libyaml $(LIB_INCS) tests/test_async_delegation.c \
 		src/tools/port_tools_async_delegation.o \
 		lib/libjson/json.o lib/libuuid/uuid.o lib/libhash/hash.o \
-		-lcrypto -lssl -o /tmp/t_async 2>/dev/null \
-		&& /tmp/t_async 2>&1 || echo "(async delegation test failed)"
+		-lcrypto -lssl -o $(TEST_BIN)/t_async 2>/dev/null \
+		&& $(TEST_BIN)/t_async 2>&1 || echo "(async delegation test failed)"
 
 # Memory tool store (tools/memory_tool.py: MemoryStore + load_on_disk_store).
 # Exercises the file-backed bounded memory: add/replace/remove/apply_batch,
 # dedupe, char-limit gate, frozen snapshot, atomic persistence, injectable
 # threat scanner, and E2E parity vs the real Python module.
 test-memory-tool: src/tools/port_memory_tool.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_memory_tool.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_memory_tool.c \
 		src/tools/port_memory_tool.o \
 		src/tools/registry.o \
 		lib/libjson/json.o \
-		-o /tmp/t_mem 2>/dev/null \
-		&& /tmp/t_mem 2>&1 || echo "(memory tool test failed)"
+		-o $(TEST_BIN)/t_mem 2>/dev/null \
+		&& $(TEST_BIN)/t_mem 2>&1 || echo "(memory tool test failed)"
 
 # Memory tool handler (tools/memory_tool.py: memory_tool / write gate /
 # missing-old_text / apply_memory_pending). Exercises the dispatch layer,
 # gate integration (block/stage/allow), and E2E parity vs Python.
 test-memory-tool-handler: src/tools/port_memory_tool.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I src/tools $(LIB_INCS) tests/test_memory_tool_handler.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I src/tools $(LIB_INCS) tests/test_memory_tool_handler.c \
 		src/tools/port_memory_tool.o \
 		src/tools/registry.o \
 		lib/libjson/json.o \
-		-o /tmp/t_mem_h 2>/dev/null \
-		&& /tmp/t_mem_h 2>&1 || echo "(memory tool handler test failed)"
+		-o $(TEST_BIN)/t_mem_h 2>/dev/null \
+		&& $(TEST_BIN)/t_mem_h 2>&1 || echo "(memory tool handler test failed)"
 
 # close_terminal tool (tools/close_terminal_tool.py) + process_registry.request_close_terminal sink.
 test-close-terminal-tool: src/tools/port_close_terminal_tool.o src/tools/process_registry.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I src/tools $(LIB_INCS) tests/test_close_terminal_tool.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib -I src/tools $(LIB_INCS) tests/test_close_terminal_tool.c \
 		src/tools/port_close_terminal_tool.o \
 		src/tools/process_registry.o \
 		src/tools/registry.o \
 		lib/libjson/json.o \
-		-o /tmp/t_close_terminal 2>/dev/null \
-		&& /tmp/t_close_terminal 2>&1 || echo "(close terminal tool test failed)"
+		-o $(TEST_BIN)/t_close_terminal 2>/dev/null \
+		&& $(TEST_BIN)/t_close_terminal 2>&1 || echo "(close terminal tool test failed)"
 
 # Registry enumeration + toolset-alias API (tools/registry.py ToolRegistry).
 test-registry-enum: src/tools/registry.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_registry_enum.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_registry_enum.c \
 		src/tools/registry.o \
 		lib/libjson/json.o \
-		-o /tmp/t_reg_enum 2>/dev/null \
-		&& /tmp/t_reg_enum 2>&1 || echo "(registry enum test failed)"
+		-o $(TEST_BIN)/t_reg_enum 2>/dev/null \
+		&& $(TEST_BIN)/t_reg_enum 2>&1 || echo "(registry enum test failed)"
 
 # Live wiring: the faithful memory_tool.py port registered as the "memory" tool.
 test-memory-tool-live: src/tools/port_memory_tool.o src/cli/port_tools_write_approval.o
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_memory_tool_live.c \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I lib/libjson -I lib $(LIB_INCS) tests/test_memory_tool_live.c \
 		src/tools/port_memory_tool.o \
 		src/cli/port_tools_write_approval.o \
 		src/tools/registry.o \
@@ -340,8 +372,8 @@ test-memory-tool-live: src/tools/port_memory_tool.o src/cli/port_tools_write_app
 		lib/libuuid/uuid.o \
 		lib/libhash/hash.o \
 		lib/libcredentialfiles/credential_files.o \
-		-o /tmp/t_mem_live 2>/dev/null \
-		&& /tmp/t_mem_live 2>&1 || echo "(memory tool live test failed)"
+		-o $(TEST_BIN)/t_mem_live 2>/dev/null \
+		&& $(TEST_BIN)/t_mem_live 2>&1 || echo "(memory tool live test failed)"
 
 # Make a combined list of all phony targets for the check/ci workflow
 TEST_PHONIES := test test-libs check
@@ -399,29 +431,29 @@ perf-gate: slermes
 
 # Skill manager validation/security core (faithful port of tools/skill_manager_tool.py).
 test-skill-val: src/tools/skill_manager_val.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_skill_manager_val.c src/tools/skill_manager_val.o -o /tmp/t_skill_val 2>&1 \
-	    && /tmp/t_skill_val 2>&1 || echo "(skill-val test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_skill_manager_val.c src/tools/skill_manager_val.o -o $(TEST_BIN)/t_skill_val 2>&1 \
+	    && $(TEST_BIN)/t_skill_val 2>&1 || echo "(skill-val test failed)"
 
 # Pet atlas pixel-ops (faithful port of agent/pet/generate/atlas.py).
 test-atlas: src/pet/atlas.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_atlas.c src/pet/atlas.o -o /tmp/t_atlas -lm 2>&1 \
-	    && /tmp/t_atlas 2>&1 || echo "(atlas test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_atlas.c src/pet/atlas.o -o $(TEST_BIN)/t_atlas -lm 2>&1 \
+	    && $(TEST_BIN)/t_atlas 2>&1 || echo "(atlas test failed)"
 
 # Verification evidence ledger (faithful port of agent/verification_evidence.py).
 test-verification: src/agent/verification_evidence.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
 	    tests/test_verification_evidence.c src/agent/verification_evidence.o lib/libdb/db.o lib/libdb/sqlite3.o \
-	    -o /tmp/t_ve -lpthread -ldl -lm 2>&1 \
-	    && /tmp/t_ve 2>&1 || echo "(verification test failed)"
+	    -o $(TEST_BIN)/t_ve -lpthread -ldl -lm 2>&1 \
+	    && $(TEST_BIN)/t_ve 2>&1 || echo "(verification test failed)"
 
 # Per-profile Project store (faithful port of hermes_cli/projects_db.py).
 test-projects-db: src/hermes_cli/projects_db.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
 	    tests/test_projects_db.c src/hermes_cli/projects_db.o lib/libdb/sqlite3.o \
-	    -o /tmp/t_pdb -lpthread -ldl -lm 2>&1 \
-	    && /tmp/t_pdb 2>&1 || echo "(projects-db test failed)"
+	    -o $(TEST_BIN)/t_pdb -lpthread -ldl -lm 2>&1 \
+	    && $(TEST_BIN)/t_pdb 2>&1 || echo "(projects-db test failed)"
 
 # Replay-history sanitization (faithful port of agent/replay_cleanup.py).
 # Oracle-verified: C helpers vs LIVE Python across interrupted/dangling/
@@ -786,105 +818,105 @@ test-cron-delivery:
 
 # hermes debug helpers (faithful port of hermes_cli/debug.py pure logic).
 test-debug: src/hermes_cli/debug_cli.o src/plugins/platforms/bluebubbles/redact.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
-	    tests/test_debug_cli.c src/hermes_cli/debug_cli.o src/plugins/platforms/bluebubbles/redact.o -o /tmp/t_dbg 2>&1 \
-	    && /tmp/t_dbg 2>&1 || echo "(debug test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	    tests/test_debug_cli.c src/hermes_cli/debug_cli.o src/plugins/platforms/bluebubbles/redact.o -o $(TEST_BIN)/t_dbg 2>&1 \
+	    && $(TEST_BIN)/t_dbg 2>&1 || echo "(debug test failed)"
 
 # hermes_cli/auth.py pure helpers (faithful port of testable core).
 test-auth: src/hermes_cli/auth_helpers.o lib/libcrypto/crypto.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
-	    tests/test_auth_helpers.c src/hermes_cli/auth_helpers.o lib/libcrypto/crypto.o -lcrypto -o /tmp/t_auth 2>&1 \
-	    && /tmp/t_auth 2>&1 || echo "(auth test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	    tests/test_auth_helpers.c src/hermes_cli/auth_helpers.o lib/libcrypto/crypto.o -lcrypto -o $(TEST_BIN)/t_auth 2>&1 \
+	    && $(TEST_BIN)/t_auth 2>&1 || echo "(auth test failed)"
 
 # cron/scheduler.py pure string helpers (_summarize_cron_failure_for_delivery,
 # _is_cron_silence_response, _normalize_deliver_value).
 test-cron-helpers: src/cron/port_cron_scheduler_helpers.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_cron_scheduler_helpers.c src/cron/port_cron_scheduler_helpers.o -o /tmp/t_cron_h 2>&1 \
-	    && /tmp/t_cron_h 2>&1 || echo "(cron helpers test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_cron_scheduler_helpers.c src/cron/port_cron_scheduler_helpers.o -o $(TEST_BIN)/t_cron_h 2>&1 \
+	    && $(TEST_BIN)/t_cron_h 2>&1 || echo "(cron helpers test failed)"
 
 # hermes_cli/commands.py file_size_label (reused existing gateway_command_sanitize).
 test-gateway-cmd-sanitize: src/cli/gateway_command_sanitize.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libjson \
-	    tests/test_gateway_command_sanitize.c src/cli/gateway_command_sanitize.o lib/libjson/json.o -o /tmp/t_gwsan 2>&1 \
-	    && /tmp/t_gwsan 2>&1 || echo "(gateway cmd sanitize test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libjson \
+	    tests/test_gateway_command_sanitize.c src/cli/gateway_command_sanitize.o lib/libjson/json.o -o $(TEST_BIN)/t_gwsan 2>&1 \
+	    && $(TEST_BIN)/t_gwsan 2>&1 || echo "(gateway cmd sanitize test failed)"
 
 # cua_backend.py pure parse helpers (image dims, tree split, key combo).
 test-cua-helpers: src/tools/port_cua_backend_helpers.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_cua_backend_helpers.c src/tools/port_cua_backend_helpers.o -o /tmp/t_cua 2>&1 \
-	    && /tmp/t_cua 2>&1 || echo "(cua helpers test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_cua_backend_helpers.c src/tools/port_cua_backend_helpers.o -o $(TEST_BIN)/t_cua 2>&1 \
+	    && $(TEST_BIN)/t_cua 2>&1 || echo "(cua helpers test failed)"
 
 # hermes_cli/checkpoints.py pure format helpers (bytes/age/timestamp).
 test-checkpoints-format: src/cli/port_checkpoints_format.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_checkpoints_format.c src/cli/port_checkpoints_format.o -o /tmp/t_ckfmt 2>&1 \
-	    && /tmp/t_ckfmt 2>&1 || echo "(checkpoints format test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_checkpoints_format.c src/cli/port_checkpoints_format.o -o $(TEST_BIN)/t_ckfmt 2>&1 \
+	    && $(TEST_BIN)/t_ckfmt 2>&1 || echo "(checkpoints format test failed)"
 
 # tools/url_safety.py pure helpers (sensitive query params, private-IP gate).
 test-url-safety-helpers: src/tools/port_url_safety_helpers.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_url_safety_helpers.c src/tools/port_url_safety_helpers.o -o /tmp/t_urlsafe 2>&1 \
-	    && /tmp/t_urlsafe 2>&1 || echo "(url safety helpers test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_url_safety_helpers.c src/tools/port_url_safety_helpers.o -o $(TEST_BIN)/t_urlsafe 2>&1 \
+	    && $(TEST_BIN)/t_urlsafe 2>&1 || echo "(url safety helpers test failed)"
 
 # agent/moa_trace.py pure helper (session-id filename sanitization).
 test-moa-trace-helpers: src/agent/port_moa_trace_helpers.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_moa_trace_helpers.c src/agent/port_moa_trace_helpers.o -o /tmp/t_moa 2>&1 \
-	    && /tmp/t_moa 2>&1 || echo "(moa trace helpers test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_moa_trace_helpers.c src/agent/port_moa_trace_helpers.o -o $(TEST_BIN)/t_moa 2>&1 \
+	    && $(TEST_BIN)/t_moa 2>&1 || echo "(moa trace helpers test failed)"
 
 # agent/pet/generate/prompts.py pure prompt builders (style/spacing/base/row).
 test-pet-prompts: src/pet/port_pet_prompts.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src \
-	    tests/test_pet_prompts.c src/pet/port_pet_prompts.o -o /tmp/t_petprompts 2>&1 \
-	    && /tmp/t_petprompts 2>&1 || echo "(pet prompts test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
+	    tests/test_pet_prompts.c src/pet/port_pet_prompts.o -o $(TEST_BIN)/t_petprompts 2>&1 \
+	    && $(TEST_BIN)/t_petprompts 2>&1 || echo "(pet prompts test failed)"
 
 # cron/scripts/classify_items.py pure helpers (item id / prompt / score parse).
 test-classify-items: src/cron/port_classify_items.o lib/libjson/json.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	    tests/test_classify_items.c src/cron/port_classify_items.o lib/libjson/json.o -o /tmp/t_cls 2>&1 \
-	    && /tmp/t_cls 2>&1 || echo "(classify items test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    tests/test_classify_items.c src/cron/port_classify_items.o lib/libjson/json.o -o $(TEST_BIN)/t_cls 2>&1 \
+	    && $(TEST_BIN)/t_cls 2>&1 || echo "(classify items test failed)"
 
 # hermes_cli/fallback_config.py pure helpers (fallback chain merge/dedup).
 test-fallback-config: src/cli/port_fallback_config.o lib/libjson/json.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	    tests/test_fallback_config.c src/cli/port_fallback_config.o lib/libjson/json.o -o /tmp/t_fb 2>&1 \
-	    && /tmp/t_fb 2>&1 || echo "(fallback config test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    tests/test_fallback_config.c src/cli/port_fallback_config.o lib/libjson/json.o -o $(TEST_BIN)/t_fb 2>&1 \
+	    && $(TEST_BIN)/t_fb 2>&1 || echo "(fallback config test failed)"
 
 # hermes_cli/timeouts.py pure helpers (provider/stale request timeout lookup).
 test-timeouts: src/cli/port_timeouts.o lib/libjson/json.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	    tests/test_timeouts.c src/cli/port_timeouts.o lib/libjson/json.o -o /tmp/t_to 2>&1 \
-	    && /tmp/t_to 2>&1 || echo "(timeouts test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    tests/test_timeouts.c src/cli/port_timeouts.o lib/libjson/json.o -o $(TEST_BIN)/t_to 2>&1 \
+	    && $(TEST_BIN)/t_to 2>&1 || echo "(timeouts test failed)"
 
 # hermes_cli/session_listing.py pure helpers (arg parse + gateway format).
 test-session-listing: src/cli/port_session_listing.o lib/libjson/json.o
-	    @gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	        tests/test_session_listing.c src/cli/port_session_listing.o lib/libjson/json.o -o /tmp/t_sl 2>&1 \
-	        && /tmp/t_sl 2>&1 || echo "(session listing test failed)"
+	    @mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	        tests/test_session_listing.c src/cli/port_session_listing.o lib/libjson/json.o -o $(TEST_BIN)/t_sl 2>&1 \
+	        && $(TEST_BIN)/t_sl 2>&1 || echo "(session listing test failed)"
 
 
 	    # tui_gateway/project_tree.py pure path/lane-id helpers.
 test-project-tree: src/cli/port_project_tree.o
-	    @gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	        tests/test_project_tree.c src/cli/port_project_tree.o -o /tmp/t_pt 2>&1 \
-	        && /tmp/t_pt 2>&1 || echo "(project tree test failed)"
+	    @mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	        tests/test_project_tree.c src/cli/port_project_tree.o -o $(TEST_BIN)/t_pt 2>&1 \
+	        && $(TEST_BIN)/t_pt 2>&1 || echo "(project tree test failed)"
 
 	    # agent/lsp/range_shift.py pure helpers (diff-aware LSP line-shift map).
 test-lsp-range-shift: src/agent/port_lsp_range_shift.o lib/libjson/json.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
-	    tests/test_lsp_range_shift.c src/agent/port_lsp_range_shift.o lib/libjson/json.o -o /tmp/t_rs 2>&1 \
-	    && /tmp/t_rs 2>&1 || echo "(lsp range shift test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson \
+	    tests/test_lsp_range_shift.c src/agent/port_lsp_range_shift.o lib/libjson/json.o -o $(TEST_BIN)/t_rs 2>&1 \
+	    && $(TEST_BIN)/t_rs 2>&1 || echo "(lsp range shift test failed)"
 
 # DM pairing store (faithful port of gateway/pairing.py).
-	@gcc -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
-	    tests/test_pairing.c src/gateway/pairing.o lib/libcrypto/crypto.o src/gateway/helpers.o lib/libjson/json.o -lcrypto -o /tmp/t_pair 2>&1 \
-	    && /tmp/t_pair 2>&1 || echo "(pairing test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib/libdb \
+	    tests/test_pairing.c src/gateway/pairing.o lib/libcrypto/crypto.o src/gateway/helpers.o lib/libjson/json.o -lcrypto -o $(TEST_BIN)/t_pair 2>&1 \
+	    && $(TEST_BIN)/t_pair 2>&1 || echo "(pairing test failed)"
 
 # Kanban CLI pure formatting/parsing helpers (faithful port of hermes_cli/kanban.py).
 test-kanban-format: src/hermes_cli/kanban_format.o
-	@gcc -O2 -g -Wall -Wextra -I include -I src tests/test_kanban_format.c src/hermes_cli/kanban_format.o -o /tmp/t_kanban 2>&1 \
-	    && /tmp/t_kanban 2>&1 || echo "(kanban-format test failed)"
+	@mkdir -p $(TEST_BIN); @$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src tests/test_kanban_format.c src/hermes_cli/kanban_format.o -o $(TEST_BIN)/t_kanban 2>&1 \
+	    && $(TEST_BIN)/t_kanban 2>&1 || echo "(kanban-format test failed)"
 
 # TTS text normalization pure helpers (faithful port of tools/tts_text_normalize.py).
 # Oracle-verified: strip_markdown_for_tts, normalize_symbols_for_tts,
