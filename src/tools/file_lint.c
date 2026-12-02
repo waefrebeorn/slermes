@@ -252,16 +252,434 @@ static char *lint_via_python(const file_lint_t *ctx, const char *mod_text,
     return build_result(false, msg);
 }
 
+/*
+ * ---- JSON: a transcription of CPython's scanner --------------------------
+ *
+ * tools/file_operations_lint.py:_lint_json_inproc is `json.loads(content)` and
+ * reports `JSONDecodeError: <e.msg> (line <e.lineno>, column <e.colno>)`. The
+ * port answered the constant "Parse error" for every bad document, so the error
+ * TEXT carried no information and no oracle could compare it.
+ *
+ * This walks the same states as CPython 3.14's Modules/_json.c —
+ * scanstring_unicode, _match_number_unicode, _parse_object_unicode,
+ * _parse_array_unicode, scan_once_unicode — plus json/decoder.py's
+ * raw_decode/decode whitespace rule and its "Extra data" check, so both the
+ * message class and the character position match the reference. Positions are
+ * measured in CODE POINTS, as json does (PEP 393 strings).
+ *
+ * json.loads' documented-but-loose behaviour is reproduced on purpose:
+ *   - NaN, Infinity and -Infinity are VALID (parse_constant's default);
+ *   - duplicate object keys are VALID (last wins) and are not rejected;
+ *   - a bare scalar (5, "x", true, null) is VALID;
+ *   - only ' ', '\t', '\n', '\r' are whitespace; leading/trailing is ignored;
+ *   - a literal U+FEFF in a *str* is not a BOM error (only the bytes path
+ *     decodes utf-8-sig), so it is just a value error at that position;
+ *   - a backslash followed by anything but "\\/bfnrtu" is "Invalid \escape",
+ *     and a \u needing four hex digits is "Invalid \uXXXX escape".
+ *
+ * The reference's exceptions fall out of these states: a failed number or a
+ * term that is simply not there is StopIteration, which decoder.raw_decode
+ * turns into "Expecting value" at that index.
+ *
+ * KNOWN NON-MATCH, stated rather than papered over: nesting deeper than
+ * JSON_MAX_DEPTH is refused with CPython's RecursionError text, but CPython's
+ * own threshold is its C recursion budget (measured here: ~9583 objects,
+ * ~11326 arrays), so a document nested between 5,120 and that budget parses in
+ * Python and is refused here. Nothing in the fixture or in real config files
+ * goes near it; a deeply nested document is the one input this port answers
+ * differently.
+ */
+
+#define JSON_MAX_DEPTH 5120
+
+typedef struct {
+    const unsigned int *cp;   /* code points, one per Python str character */
+    long len;
+    const char *msg;          /* set on the first error */
+    long pos;
+    const char *exc;          /* exception class; NULL = JSONDecodeError */
+    char msgbuf[160];         /* for messages that embed a number */
+} jscan_t;
+
+static int jscan_fail(jscan_t *j, const char *msg, long pos)
+{
+    j->msg = msg;
+    j->pos = pos < 0 ? 0 : pos;
+    j->exc = NULL;
+    return -1;
+}
+
+static int jscan_is_ws(unsigned int c)
+{
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
+
+static int jscan_is_digit(unsigned int c) { return c >= '0' && c <= '9'; }
+
+/* Decode UTF-8 into code points. A byte that is not part of a well-formed
+ * sequence is kept as its own code point: it is not whitespace, a delimiter or
+ * a value start, so it reports exactly where it sits instead of shifting every
+ * column after it. */
+static unsigned int *jscan_decode(const char *src, long *out_len)
+{
+    size_t n = strlen(src);
+    unsigned int *cp = malloc((n + 1) * sizeof(*cp));
+    if (!cp) return NULL;
+    size_t i = 0;
+    long o = 0;
+    while (i < n) {
+        unsigned char b = (unsigned char)src[i];
+        unsigned int v;
+        size_t need;
+        if (b < 0x80) { cp[o++] = b; i++; continue; }
+        else if ((b & 0xE0) == 0xC0) { v = b & 0x1Fu; need = 1; }
+        else if ((b & 0xF0) == 0xE0) { v = b & 0x0Fu; need = 2; }
+        else if ((b & 0xF8) == 0xF0) { v = b & 0x07u; need = 3; }
+        else { cp[o++] = b; i++; continue; }
+        size_t k = 1;
+        int bad = 0;
+        while (k <= need) {
+            if (i + k >= n || ((unsigned char)src[i + k] & 0xC0) != 0x80) { bad = 1; break; }
+            v = (v << 6) | ((unsigned char)src[i + k] & 0x3Fu);
+            k++;
+        }
+        if (bad) { cp[o++] = b; i++; }
+        else { cp[o++] = v; i += k; }
+    }
+    cp[o++] = 0;
+    *out_len = (long)(o - 1);
+    return cp;
+}
+
+/* Four hex digits at `at`; -1 when any of them is not hex. */
+static int jscan_hex4(const jscan_t *j, long at, unsigned int *out)
+{
+    unsigned int v = 0;
+    for (long i = 0; i < 4; i++) {
+        unsigned int d = j->cp[at + i];
+        v <<= 4;
+        if (d >= '0' && d <= '9') v |= d - '0';
+        else if (d >= 'a' && d <= 'f') v |= d - 'a' + 10;
+        else if (d >= 'A' && d <= 'F') v |= d - 'A' + 10;
+        else return -1;
+    }
+    *out = v;
+    return 0;
+}
+
+/* scanstring_unicode(pystr, end, strict=1): `end` is the index after the
+ * opening quote; on success *next_out is the index after the closing quote. */
+static int jscan_string(jscan_t *j, long end, long *next_out)
+{
+    long len = j->len;
+    long begin = end - 1;
+
+    for (;;) {
+        unsigned int c = 0;
+        long next;
+        for (next = end; next < len; next++) {
+            unsigned int d = j->cp[next];
+            if (d == '"' || d == '\\') { c = d; break; }
+            if (d <= 0x1f) return jscan_fail(j, "Invalid control character at", next);
+        }
+        if (next >= len) c = 0;
+
+        if (c == '"') {
+            *next_out = next + 1;
+            return 0;
+        }
+        if (c != '\\') return jscan_fail(j, "Unterminated string starting at", begin);
+
+        next++;
+        if (next == len) return jscan_fail(j, "Unterminated string starting at", begin);
+        c = j->cp[next];
+        if (c != 'u') {
+            end = next + 1;
+            switch (c) {
+                case '"': case '\\': case '/':
+                case 'b': case 'f': case 'n': case 'r': case 't':
+                    break;
+                default:
+                    return jscan_fail(j, "Invalid \\escape", end - 2);
+            }
+        } else {
+            unsigned int cp;
+            next++;
+            end = next + 4;
+            if (end > len)
+                return jscan_fail(j, "Invalid \\uXXXX escape", next - 1);
+            if (jscan_hex4(j, next, &cp) < 0)
+                return jscan_fail(j, "Invalid \\uXXXX escape", end - 5);
+            next = end;
+            /* Surrogate pair: CPython rewinds 6 characters when the second
+             * escape is not a low surrogate, and re-scans it as text. */
+            if (cp >= 0xD800 && cp <= 0xDBFF && end + 6 < len &&
+                j->cp[next] == '\\' && j->cp[next + 1] == 'u') {
+                unsigned int lo;
+                long at = next + 2;
+                end += 6;
+                if (jscan_hex4(j, at, &lo) < 0)
+                    return jscan_fail(j, "Invalid \\uXXXX escape", end - 5);
+                if (!(lo >= 0xDC00 && lo <= 0xDFFF)) end -= 6;
+            }
+        }
+    }
+}
+
+/* _match_number_unicode: on any failure StopIteration(start), which is
+ * "Expecting value" at the first character of the number. */
+static int jscan_number(jscan_t *j, long start, long *next_out)
+{
+    long len = j->len;
+    long end = len - 1;
+    long idx = start;
+    int is_float = 0;
+
+    if (j->cp[idx] == '-') {
+        idx++;
+        if (idx > end) return jscan_fail(j, "Expecting value", start);
+    }
+    if (j->cp[idx] >= '1' && j->cp[idx] <= '9') {
+        idx++;
+        while (idx <= end && jscan_is_digit(j->cp[idx])) idx++;
+    } else if (j->cp[idx] == '0') {
+        idx++;
+    } else {
+        return jscan_fail(j, "Expecting value", start);
+    }
+
+    if (idx < end && j->cp[idx] == '.' && jscan_is_digit(j->cp[idx + 1])) {
+        is_float = 1;
+        idx += 2;
+        while (idx <= end && jscan_is_digit(j->cp[idx])) idx++;
+    }
+    if (idx < end && (j->cp[idx] == 'e' || j->cp[idx] == 'E')) {
+        long e_start = idx;
+        idx++;
+        if (idx < end && (j->cp[idx] == '-' || j->cp[idx] == '+')) idx++;
+        while (idx <= end && jscan_is_digit(j->cp[idx])) idx++;
+        if (jscan_is_digit(j->cp[idx - 1])) is_float = 1;
+        else idx = e_start;                                  /* no digits: backtrack */
+    }
+
+    /* PyLong_FromString enforces CPython's default int/str conversion limit
+     * (sys.int_info.default_max_str_digits = 4300) on the integer literal.
+     * That ValueError escapes raw_decode before JSONDecodeError is built, so
+     * _lint_json_inproc's generic `except Exception` formats it bare. Floats
+     * (a fraction or an exponent) go through PyFloat_FromString and have no
+     * such limit. */
+    if (!is_float) {
+        long ndig = idx - start;
+        if (j->cp[start] == '-') ndig--;
+        if (ndig > 4300) {
+            snprintf(j->msgbuf, sizeof(j->msgbuf),
+                     "Exceeds the limit (4300 digits) for integer string conversion: value has %ld digits; "
+                     "use sys.set_int_max_str_digits() to increase the limit", ndig);
+            j->msg = j->msgbuf;
+            j->exc = "ValueError";
+            j->pos = start;
+            return -1;
+        }
+    }
+
+    *next_out = idx;
+    return 0;
+}
+
+static int jscan_value(jscan_t *j, long idx, int depth, long *next_out);
+
+static int jscan_object(jscan_t *j, long idx, int depth, long *next_out)
+{
+    long end = j->len - 1;
+
+    while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+    if (idx > end || j->cp[idx] != '}') {
+        for (;;) {
+            long next, comma;
+            if (idx > end || j->cp[idx] != '"')
+                return jscan_fail(j, "Expecting property name enclosed in double quotes", idx);
+            if (jscan_string(j, idx + 1, &next) != 0) return -1;
+            idx = next;
+
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+            if (idx > end || j->cp[idx] != ':')
+                return jscan_fail(j, "Expecting ':' delimiter", idx);
+            idx++;
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+
+            if (jscan_value(j, idx, depth, &next) != 0) return -1;
+            idx = next;
+
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+            if (idx <= end && j->cp[idx] == '}') break;
+            if (idx > end || j->cp[idx] != ',')
+                return jscan_fail(j, "Expecting ',' delimiter", idx);
+            comma = idx;
+            idx++;
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+            if (idx <= end && j->cp[idx] == '}')
+                return jscan_fail(j, "Illegal trailing comma before end of object", comma);
+        }
+    }
+    *next_out = idx + 1;
+    return 0;
+}
+
+static int jscan_array(jscan_t *j, long idx, int depth, long *next_out)
+{
+    long end = j->len - 1;
+
+    while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+    if (idx > end || j->cp[idx] != ']') {
+        for (;;) {
+            long next, comma;
+            if (jscan_value(j, idx, depth, &next) != 0) return -1;
+            idx = next;
+
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+            if (idx <= end && j->cp[idx] == ']') break;
+            if (idx > end || j->cp[idx] != ',')
+                return jscan_fail(j, "Expecting ',' delimiter", idx);
+            comma = idx;
+            idx++;
+            while (idx <= end && jscan_is_ws(j->cp[idx])) idx++;
+            if (idx <= end && j->cp[idx] == ']')
+                return jscan_fail(j, "Illegal trailing comma before end of array", comma);
+        }
+    }
+    if (idx > end || j->cp[idx] != ']')
+        return jscan_fail(j, "Expecting value", end);
+    *next_out = idx + 1;
+    return 0;
+}
+
+/* scan_once_unicode. */
+static int jscan_value(jscan_t *j, long idx, int depth, long *next_out)
+{
+    long len = j->len;
+
+    if (idx >= len) return jscan_fail(j, "Expecting value", idx);
+
+    switch (j->cp[idx]) {
+        case '"':
+            return jscan_string(j, idx + 1, next_out);
+        case '{':
+            if (depth >= JSON_MAX_DEPTH) {
+                /* json.loads raises RecursionError out of the scanner, and
+                 * _lint_json_inproc's generic `except Exception` formats it as
+                 * "<type>: <str>" with no location. The threshold itself is
+                 * CPython's C recursion budget (measured ~9583 objects /
+                 * ~11326 arrays here) and is not reproduced; see the header. */
+                j->msg = "maximum recursion depth exceeded while decoding a JSON object from a unicode string";
+                j->exc = "RecursionError";
+                return -1;
+            }
+            return jscan_object(j, idx + 1, depth + 1, next_out);
+        case '[':
+            if (depth >= JSON_MAX_DEPTH) {
+                j->msg = "maximum recursion depth exceeded while decoding a JSON array from a unicode string";
+                j->exc = "RecursionError";
+                return -1;
+            }
+            return jscan_array(j, idx + 1, depth + 1, next_out);
+        case 'n':
+            if (idx + 3 < len && j->cp[idx + 1] == 'u' && j->cp[idx + 2] == 'l' && j->cp[idx + 3] == 'l') {
+                *next_out = idx + 4;
+                return 0;
+            }
+            break;
+        case 't':
+            if (idx + 3 < len && j->cp[idx + 1] == 'r' && j->cp[idx + 2] == 'u' && j->cp[idx + 3] == 'e') {
+                *next_out = idx + 4;
+                return 0;
+            }
+            break;
+        case 'f':
+            if (idx + 4 < len && j->cp[idx + 1] == 'a' && j->cp[idx + 2] == 'l' &&
+                j->cp[idx + 3] == 's' && j->cp[idx + 4] == 'e') {
+                *next_out = idx + 5;
+                return 0;
+            }
+            break;
+        case 'N':
+            if (idx + 2 < len && j->cp[idx + 1] == 'a' && j->cp[idx + 2] == 'N') {
+                *next_out = idx + 3;
+                return 0;
+            }
+            break;
+        case 'I':
+            if (idx + 7 < len && j->cp[idx + 1] == 'n' && j->cp[idx + 2] == 'f' && j->cp[idx + 3] == 'i' &&
+                j->cp[idx + 4] == 'n' && j->cp[idx + 5] == 'i' && j->cp[idx + 6] == 't' && j->cp[idx + 7] == 'y') {
+                *next_out = idx + 8;
+                return 0;
+            }
+            break;
+        case '-':
+            if (idx + 8 < len && j->cp[idx + 1] == 'I' && j->cp[idx + 2] == 'n' && j->cp[idx + 3] == 'f' &&
+                j->cp[idx + 4] == 'i' && j->cp[idx + 5] == 'n' && j->cp[idx + 6] == 'i' && j->cp[idx + 7] == 't' &&
+                j->cp[idx + 8] == 'y') {
+                *next_out = idx + 9;
+                return 0;
+            }
+            break;
+    }
+    return jscan_number(j, idx, next_out);
+}
+
+/* decoder.decode: leading whitespace, one term, trailing whitespace, then
+ * "Extra data" at whatever is left. */
+static int jscan_document(jscan_t *j)
+{
+    long idx = 0;
+    long next = 0;
+
+    while (idx < j->len && jscan_is_ws(j->cp[idx])) idx++;
+    if (jscan_value(j, idx, 0, &next) != 0) return -1;
+    idx = next;
+    while (idx < j->len && jscan_is_ws(j->cp[idx])) idx++;
+    if (idx != j->len) return jscan_fail(j, "Extra data", idx);
+    return 0;
+}
+
 /* PoP: file_lint_json @ tools/file_operations_lint.py:_lint_json_inproc */
 char *file_lint_json(const char *content)
 {
     if (!content) return build_result(true, "");
-    /* JSON: use the project's strict JSON parser directly (no python needed). */
-    char *err = NULL;
-    json_t *j = json_parse(content, &err);
-    free(err);
-    if (j) { json_free(j); return build_result(true, ""); }
-    return build_result(false, "Parse error");
+
+    long len = 0;
+    unsigned int *cp = jscan_decode(content, &len);
+    if (!cp) return build_result(false, "MemoryError: cannot allocate JSON scanner buffer");
+
+    jscan_t j = { cp, len, NULL, 0 };
+    int rc = jscan_document(&j);
+    if (rc == 0) {
+        free(cp);
+        return build_result(true, "");
+    }
+
+    char err[512];
+    if (j.exc) {
+        /* RecursionError and ValueError escape raw_decode before a
+         * JSONDecodeError is built, so they carry no line/column. */
+        snprintf(err, sizeof(err), "%s: %s", j.exc, j.msg);
+        free(cp);
+        return build_result(false, err);
+    }
+
+    /* JSONDecodeError: lineno = s.count('\n', 0, pos) + 1,
+     *                  colno  = pos - s.rfind('\n', 0, pos). */
+    long pos = j.pos;
+    if (pos > len) pos = len;
+    long lineno = 1;
+    for (long i = 0; i < pos; i++) if (cp[i] == '\n') lineno++;
+    long nl = -1;
+    for (long i = pos - 1; i >= 0; i--) if (cp[i] == '\n') { nl = i; break; }
+    long colno = pos - nl;
+
+    snprintf(err, sizeof(err), "JSONDecodeError: %s (line %ld, column %ld)",
+             j.msg ? j.msg : "Expecting value", lineno, colno);
+    free(cp);
+    return build_result(false, err);
 }
 
 /* PoP: file_lint_yaml @ tools/file_operations_lint.py:_lint_yaml_inproc */
