@@ -42,9 +42,20 @@ class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/banner.py"
     PY_FN = "get_update_result"
     C_FN = "banner_get_update_result"
+    # TwinBase renders a None answer as "" before norm() runs; this gate needs
+    # None spelled out so it can be compared with the port's -2 sentinel.
+    NORM_NONE = True
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        # The C side documents -2 as "not yet run / Python None" (banner_pure.c).
+        # Mapping None to "0" made the two sides differ on a value that is
+        # actually identical, so the gate reported a divergence that was not one.
+        if result is None:
+            c.valstr("None")
+        elif isinstance(result, bool):
+            c.valstr(str(int(result)))
+        else:
+            c.valstr(str(int(result)) if isinstance(result, int) else str(result))
 
 
 _t = _Twin()

@@ -116,6 +116,7 @@ char *banner_snapshot_path(void) {
 #include "hermes_json.h"
 #include "hash.h"
 #include <unistd.h>
+#include <poll.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <pthread.h>
@@ -131,8 +132,11 @@ static char *banner_git_short_hash_in(const char *repo_dir, const char *rev);
 /* git -C <repo> ... helper: run argv[0..n] with cwd=repo, capture stdout.
  * Returns malloc'd stripped stdout or NULL on failure. */
 static char *banner_git_stdout_in(const char *repo, char *const argv[], int timeout_secs) {
-    (void)timeout_secs;   /* bounded via the caller's use; git has no direct
-                             timeout flag without spawn plumbing */
+    /* The timeout was DECLARED AND DISCARDED. `read()` blocked until the child
+     * closed its stdout, so `git ls-remote https://...` with no route to the
+     * network held the caller for minutes -- and the caller is the startup
+     * banner. A gate over get_update_result never finished. The deadline is now
+     * enforced here and the child is killed when it passes. */
     int out_pipe[2];
     if (pipe(out_pipe) != 0) return NULL;
     pid_t pid = fork();
@@ -149,12 +153,27 @@ static char *banner_git_stdout_in(const char *repo, char *const argv[], int time
     size_t cap = 1024, len = 0;
     char *out = malloc(cap);
     if (!out) { close(out_pipe[0]); waitpid(pid, NULL, 0); return NULL; }
-    ssize_t r;
-    while ((r = read(out_pipe[0], buf, sizeof(buf))) > 0) {
+    int budget = timeout_secs > 0 ? timeout_secs : 20;
+    time_t deadline = time(NULL) + budget;
+    int timed_out = 0;
+    while (1) {
+        struct pollfd pfd;
+        pfd.fd = out_pipe[0];
+        pfd.events = POLLIN;
+        pfd.revents = 0;
+        int pr = poll(&pfd, 1, 200);
+        if (pr < 0) break;
+        if (pr == 0) {
+            if (time(NULL) >= deadline) { timed_out = 1; break; }
+            continue;
+        }
+        ssize_t r = read(out_pipe[0], buf, sizeof(buf));
+        if (r <= 0) break;
         if (len + (size_t)r + 1 > cap) { cap *= 2; char *tmp = realloc(out, cap); if (!tmp) break; out = tmp; }
         memcpy(out + len, buf, (size_t)r); len += (size_t)r;
     }
     close(out_pipe[0]);
+    if (timed_out) kill(pid, SIGKILL);
     int status = 0;
     waitpid(pid, &status, 0);
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) { free(out); return NULL; }
@@ -312,6 +331,18 @@ int banner_check_for_updates(void) {
     return result;
 }
 
+/* The prefetch thread body: run the check, publish the result, then mark the
+ * event. Python's thread target sets _update_result and calls
+ * _update_check_done.set(); the port discarded the thread's return value and
+ * left the -3 marker in place forever. */
+static void *banner_prefetch_thread(void *arg) {
+    (void)arg;
+    int r = banner_check_for_updates();
+    banner_update_result = r;
+    banner_update_check_done = true;
+    return NULL;
+}
+
 /* PoP: banner_prefetch_update_check @ hermes_cli/banner.py:prefetch_update_check */
 void banner_prefetch_update_check(void) {
     /* Kick off the update check in a background daemon thread. */
@@ -319,25 +350,25 @@ void banner_prefetch_update_check(void) {
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-    if (pthread_create(&t, &attr,
-            (void *(*)(void *))(void *)banner_check_for_updates, NULL) == 0)
+    if (pthread_create(&t, &attr, banner_prefetch_thread, NULL) == 0)
         banner_update_result = -3;   /* in-flight marker (thread owns result) */
     pthread_attr_destroy(&attr);
 }
 
 /* PoP: banner_get_update_result @ hermes_cli/banner.py:get_update_result */
 int banner_get_update_result(double timeout_seconds) {
-    /* Wait up to timeout for the prefetched check; returns -2 (None) if the
-     * prefetch never started. The synchronous fallback runs the check now. */
-    if (banner_update_result == -3) {
-        banner_update_result = banner_check_for_updates();
-        banner_update_check_done = true;
-        return banner_update_result;
-    }
-    if (banner_update_result != -2) return banner_update_result;
-    if (timeout_seconds > 0.0) {
-        banner_update_result = banner_check_for_updates();
-        banner_update_check_done = true;
+    /* Python: _update_check_done.wait(timeout=timeout); return _update_result.
+     * This function NEVER runs the check -- the prefetch thread owns it. The
+     * port ran banner_check_for_updates() synchronously on the -3 marker, i.e.
+     * a network `git ls-remote` inside the "wait" call, so the startup banner
+     * blocked on the network and a gate fed a 1024-second timeout hung. */
+    double waited = 0.0;
+    while (!banner_update_check_done && waited < timeout_seconds) {
+        struct timespec ts;
+        ts.tv_sec = 0;
+        ts.tv_nsec = 10L * 1000L * 1000L;   /* 10 ms tick */
+        nanosleep(&ts, NULL);
+        waited += 0.01;
     }
     return banner_update_result;
 }

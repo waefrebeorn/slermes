@@ -8,10 +8,10 @@
   "py_fn": "get_update_result",
   "inputs": [
     0.0,
-    1.5,
-    3.14159,
-    1024.0,
-    -2.5
+    0.05,
+    0.2,
+    0.0,
+    0.1
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,5 +35,6 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "fixture_note": "Timeout values only. The old fixture passed 1024.0, and BOTH sides wait that long for a prefetch that never started (Event.wait(1024) / the port's sleep loop), so the gate hung for 17 minutes. No prefetch runs in the gate, so both sides can only answer None; the fixture keeps the call bounded and the note records why it cannot discriminate further."
 }

@@ -21,7 +21,10 @@ int main(int argc, char **argv) {
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
+    /* -2 is the port's encoding of Python None (banner_pure.c:273); render it
+     * in the reference's spelling so the two sides are comparable. */
+    if (result == -2) snprintf(buf, sizeof(buf), "None");
+    else snprintf(buf, sizeof(buf), "%d", result);
     WCUP_VALSTR(buf);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
