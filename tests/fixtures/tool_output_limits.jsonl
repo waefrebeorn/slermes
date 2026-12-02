@@ -1,0 +1,8 @@
+coerce 5 10
+coerce 0 10
+coerce -3 10
+coerce 1 10
+coerce 7 7
+coerce 100 10
+coerce 2 1
+limits
