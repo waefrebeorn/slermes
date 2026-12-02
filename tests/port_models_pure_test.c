@@ -80,6 +80,7 @@ static void test_pricing(void) {
     if (np) {
         json_t *r = json_parse(np, NULL);
         json_t *e = r ? json_obj_get(r, "meta/llama-3.1-8b") : NULL;
+        if (!(e && e->type == JSON_OBJECT)) printf("  novita -> %.300s\n", np);
         CHECK(e && e->type == JSON_OBJECT, "novita entry");
         if (e) {
             /* 25 / 10000 / 1e6 = 2.5e-9 */
@@ -192,6 +193,7 @@ static void test_probe_api(void) {
     if (p) {
         json_t *r = json_parse(p, NULL);
         json_t *mods = r ? json_obj_get(r, "models") : NULL;
+        if (!(mods && mods->type == JSON_ARRAY && mods->c.count == 2)) printf("  github probe -> %.300s\n", p);
         CHECK(mods && mods->type == JSON_ARRAY && mods->c.count == 2, "github 2 models");
         CHECK(r && json_obj_get(r, "used_fallback") && json_obj_get(r, "used_fallback")->type == JSON_BOOL
               && json_obj_get(r, "used_fallback")->bool_val == 0, "used_fallback false");

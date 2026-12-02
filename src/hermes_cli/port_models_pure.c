@@ -650,8 +650,11 @@ char *models_probe_api_models(http_fetch_fn fetch, void *ctx,
         if (fetch && fetch(url, hdr, &body, &blen, ctx) == 0 && body) {
             json_t *data = json_parse(body, NULL);
             free(body);
-            if (data && data->type == JSON_OBJECT) {
-                json_t *d = json_obj_get(data, "data");
+            /* A /models endpoint answers either {"data":[...]} or a bare [...].
+             * Only the wrapped form was handled, so a bare array read as "no
+             * models" and a perfectly good endpoint was rejected. */
+            if (data && (data->type == JSON_OBJECT || data->type == JSON_ARRAY)) {
+                json_t *d = (data->type == JSON_ARRAY) ? data : json_obj_get(data, "data");
                 if (d && d->type == JSON_ARRAY) {
                     arr = json_array();
                     for (size_t i = 0; i < d->c.count; i++) {
