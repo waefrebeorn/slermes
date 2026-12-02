@@ -198,6 +198,7 @@ def run_single_gate(gate_name):
     gd = os.path.join(GATES, gate_name)
     gj = os.path.join(gd, "gate.json")
 
+    _t_start = time.time()
     result = {"gate": gate_name, "ok": False, "mismatches": 0}
 
     try:
@@ -271,6 +272,10 @@ def run_single_gate(gate_name):
     except Exception as e:
         result["error"] = "spawn-fail: %s" % (e,)
 
+    # Wall time for THIS gate. Without it a fleet run reports one aggregate
+    # number and there is no way to tell a 40s gateway-booting gate from a 0.5s
+    # pure function -- so "make it faster" degenerates into guessing.
+    result["elapsed"] = round(time.time() - _t_start, 3)
     return result
 
 

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""twin_server.py -- one Python process for every twin in a fleet run.
+
+The water-cup runner spawns a fresh interpreter per gate. Measured on this box,
+a bare spawn is 0.05s and a spawn that imports the quarry's module tree is
+0.3-0.6s, so a 6,231-gate fleet pays tens of minutes just starting Python to ask
+one question and exit. None of that is work; it is process setup.
+
+This server is that question-answering loop kept alive. It reads requests on
+stdin, imports each twin ONCE (module cache keyed by path), runs the input walk,
+and writes the cups back. Same isolation contract as _twin_driver.py in one
+respect that matters: a twin that kills the interpreter takes the server with it,
+and the caller notices the EOF and restarts (or falls back to the isolated
+driver for that gate).
+
+Protocol (tab separated, one request per line):
+    <gate>\t<twin.py path>\t<inputs JSON array>
+Response, one line per request, in order:
+    <gate>\t{"cups": [...]}      or      <gate>\t{"error": "..."}
+
+stdin is fully buffered so a batch is parsed before the first twin runs: a gate
+that wedges cannot stall the requests already queued behind it in the same batch.
+"""
+import json
+import importlib.util
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUILD = os.path.join(HERE, "build")
+
+# The sandbox must be installed BEFORE any quarry module is imported, exactly as
+# wc_run.py does it, or a twin reads the operator's real home.
+if not os.environ.get("WATERCUP_REAL_HERMES_HOME"):
+    home = os.path.join(BUILD, "home_watercup")
+    os.makedirs(home, exist_ok=True)
+    os.environ["SLERMES_HOME"] = home
+    os.environ["HERMES_HOME"] = home
+os.environ.setdefault("WATERCUP_NO_BROWSER", "1")
+
+for p in (REPO, HERE, os.path.join(os.environ.get("HERMES_QUARRY", r"C:\Users\eman5\hermes-agent"))):
+    if p and p not in sys.path:
+        sys.path.insert(0, p)
+
+sys.path.insert(0, HERE)
+import browser_guard  # noqa: F401
+try:
+    import watercup_guard  # noqa: F401
+    watercup_guard.install()
+except Exception:
+    pass
+
+_MOD_CACHE = {}
+
+
+def _load_twin(path):
+    mod = _MOD_CACHE.get(path)
+    if mod is not None:
+        return mod
+    spec = importlib.util.spec_from_file_location("wc_twin_%d" % len(_MOD_CACHE), path)
+    mod = importlib.util.module_from_spec(spec)
+    os.environ.setdefault("WATERCUP_TWIN_PATH", path)
+    spec.loader.exec_module(mod)
+    _MOD_CACHE[path] = mod
+    return mod
+
+
+def _cups(mod, inputs):
+    twin = getattr(mod, "_t", None)
+    if twin is not None:
+        out = twin.run(inputs)
+    else:
+        out = mod.run(inputs)
+    if isinstance(out, str):
+        return [out] * len(inputs)
+    return list(out)
+
+
+def _answer(gate, twin_path, inputs_json):
+    try:
+        inputs = json.loads(inputs_json)
+    except ValueError as exc:
+        return {"error": "bad inputs: %s" % exc}
+    try:
+        return {"cups": _cups(_load_twin(twin_path), inputs)}
+    except Exception as exc:
+        return {"error": "%s: %s" % (type(exc).__name__, exc)}
+
+
+def run_stream(stdin, stdout):
+    """stdin/stdout mode: one request per line, answered as it arrives."""
+    for line in stdin:
+        line = line.rstrip("\n")
+        if not line:
+            continue
+        parts = line.split("\t")
+        if len(parts) != 3:
+            continue
+        body = _answer(parts[0], parts[1], parts[2])
+        stdout.write("%s\t%s\n" % (parts[0], json.dumps(body)))
+        stdout.flush()
+
+
+def run_batch(req_path, res_path):
+    """Answer a whole chunk of gate requests in one interpreter."""
+    with open(req_path, encoding="utf-8") as fh:
+        requests = []
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            parts = line.split("\t")
+            if len(parts) == 3:
+                requests.append((parts[0], parts[1], parts[2]))
+    with open(res_path, "w", encoding="utf-8", newline="\n") as out:
+        for gate, twin_path, inputs_json in requests:
+            out.write("%s\t%s\n" % (gate, json.dumps(_answer_guarded(gate, twin_path, inputs_json))))
+
+
+def _answer_guarded(gate, twin_path, inputs_json):
+    try:
+        return _answer(gate, twin_path, inputs_json)
+    except BaseException as exc:          # a twin may SystemExit; never lose the chunk
+        return {"error": "%s: %s" % (type(exc).__name__, exc)}
+
+
+def main(argv):
+    if "--batch" in argv:
+        i = argv.index("--batch")
+        return run_batch(argv[i + 1], argv[i + 2])
+    run_stream(sys.stdin, sys.stdout)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

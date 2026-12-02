@@ -1,0 +1,531 @@
+/* tests/watercup/wc_fast.c — the water-cup fleet runner in C11.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The Python runner spawns one interpreter per gate (wc_run.py --single) and
+ * another for the twin. Measured on this box: 0.26s to import the runner's
+ * prelude and 0.3-0.6s to spawn a twin, per gate, for 6,231 gates. Nearly all of
+ * that is process setup, not measurement.
+ *
+ * This runner does the same job with the interpreter count reduced to ONE PER
+ * CHUNK of gates. It parses gate.json with libjson, executes the prebuilt
+ * harness binaries in parallel worker threads, asks a single long-lived Python
+ * process for every twin answer in that chunk, and compares the cups. The only
+ * Python left in the loop is the LIVE function itself, which is the reference
+ * the port is measured against -- it cannot be anything else.
+ *
+ * USAGE
+ *   WATERCUP_PYTHON=<quarry venv python> wc_fast --repo <checkout> \
+ *       --gates <file: one gate name per line> [--workers N] [--out results.jsonl]
+ *
+ * Gate directories must already have a built harness at tests/watercup/build/<name>
+ * -- byte-identical to what wc_run.py builds. --build is deliberately absent so
+ * this tool never invents a different compile than the reference runner.
+ */
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <time.h>
+#include <ctype.h>
+
+#include "json.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#define PATHSEP '\\'
+#else
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#define PATHSEP '/'
+#endif
+
+#define MAX_GATES 24000
+#define MAX_INPUTS 16
+#define MAX_CUP 64
+#define MAX_PATH_LEN 1024
+#define MAX_CHUNKS 64
+
+typedef struct {
+    char name[160];
+    char c_fn[96];
+    char twin[MAX_PATH_LEN];
+    char cls[32];
+    char inputs_json[8192];
+    char argv[MAX_INPUTS][512];
+    int  ninputs;
+} gate_t;
+
+typedef struct {
+    int  ok;
+    int  mismatches;
+    char verdict[40];
+    double elapsed;
+} result_t;
+
+typedef struct {
+    int idx;
+    int start;
+    int count;
+} chunk_t;
+
+static char g_repo[MAX_PATH_LEN];
+static char g_build[MAX_PATH_LEN];
+static char g_gates[MAX_PATH_LEN];
+static char g_python[MAX_PATH_LEN];
+static char g_twin_server[MAX_PATH_LEN];
+
+static gate_t  g_gate[MAX_GATES];
+static result_t g_result[MAX_GATES];
+static char    g_answer[MAX_GATES][4096];
+
+/* ---------------------------------------------------------------- helpers */
+
+static void die(const char *msg) { fprintf(stderr, "wc_fast: %s\n", msg); exit(2); }
+
+static void path_join(char *out, size_t sz, const char *a, const char *b) {
+    snprintf(out, sz, "%s%c%s", a, PATHSEP, b);
+}
+
+static bool file_exists(const char *p) {
+#ifdef _WIN32
+    DWORD a = GetFileAttributesA(p);
+    return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+#else
+    struct stat st;
+    return stat(p, &st) == 0 && S_ISREG(st.st_mode);
+#endif
+}
+
+static double now_s(void) {
+    struct timespec ts;
+    timespec_get(&ts, TIME_UTC);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+/* Run a command, capture stdout into `out`. CreateProcess directly on Windows:
+ * _popen would put cmd.exe between us and every harness (~20ms per gate). */
+static int g_timeout_s = 120;
+
+static int run_capture(char *const argv[], char *out, size_t outsz) {
+#ifdef _WIN32
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    HANDLE rd = NULL, wr = NULL;
+    if (!CreatePipe(&rd, &wr, &sa, 0)) return -1;
+    SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+
+    char cmdline[16384];
+    size_t off = 0;
+    cmdline[0] = '\0';
+    for (int i = 0; argv[i] && off < sizeof cmdline - 8; i++) {
+        int n = snprintf(cmdline + off, sizeof cmdline - off, "\"%s\" ", argv[i]);
+        if (n <= 0) break;
+        off += (size_t)n;
+    }
+
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof si);
+    memset(&pi, 0, sizeof pi);
+    si.cb = sizeof si;
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdOutput = wr;
+    si.hStdError = wr;
+    si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+
+    if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, CREATE_NO_WINDOW,
+                        NULL, NULL, &si, &pi)) {
+        CloseHandle(rd);
+        CloseHandle(wr);
+        return -1;
+    }
+    CloseHandle(wr);
+    size_t used = 0;
+    DWORD got = 0;
+    while (used + 1 < outsz &&
+           ReadFile(rd, out + used, (DWORD)(outsz - 1 - used), &got, NULL) && got > 0) {
+        used += got;
+    }
+    out[used] = '\0';
+    /* A twin that boots a gateway or supervises a child never returns on its
+     * own; the Python runner isolates every gate for exactly this reason. Here a
+     * chunk is one process, so a hang costs the gates still queued behind it --
+     * bounded by this deadline instead of the whole fleet. */
+    bool timed_out = (WaitForSingleObject(pi.hProcess, (DWORD)g_timeout_s * 1000) == WAIT_TIMEOUT);
+    if (timed_out) {
+        TerminateProcess(pi.hProcess, 124);
+        WaitForSingleObject(pi.hProcess, 5000);
+    }
+    DWORD rc = 0;
+    GetExitCodeProcess(pi.hProcess, &rc);
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+    CloseHandle(rd);
+    return timed_out ? -2 : (int)rc;
+#else
+    (void)argv; (void)out; (void)outsz;
+    return -1;
+#endif
+}
+
+static bool cup_from_line(const char *line, char *cup, size_t cz) {
+    const char *p = line;
+    while (*p && !isxdigit((unsigned char)*p)) p++;
+    size_t n = 0;
+    while (isxdigit((unsigned char)p[n]) && n < cz - 1) n++;
+    if (n != 16) return false;
+    memcpy(cup, p, n);
+    cup[n] = '\0';
+    return true;
+}
+
+/* ------------------------------------------------------------ gate loading */
+
+static void json_to_argv(json_t *inputs, gate_t *g) {
+    size_t n = json_len(inputs);
+    g->ninputs = 0;
+    for (size_t i = 0; i < n && g->ninputs < MAX_INPUTS; i++) {
+        json_t *v = json_get(inputs, i);
+        char *slot = g->argv[g->ninputs];
+        size_t sz = sizeof g->argv[0];
+        if (!v) snprintf(slot, sz, "%s", "");
+        else if (v->type == JSON_STRING) snprintf(slot, sz, "%s", v->str_val);
+        else if (v->type == JSON_BOOL)   snprintf(slot, sz, "%s", v->bool_val ? "True" : "False");
+        else if (v->type == JSON_NUMBER) {
+            double d = v->num_val;
+            /* Python's str(): an integral value prints without a fraction. */
+            if (d == (double)(long long)d && d > -1e15 && d < 1e15)
+                snprintf(slot, sz, "%lld", (long long)d);
+            else
+                snprintf(slot, sz, "%.17g", d);
+        } else if (v->type == JSON_NULL) snprintf(slot, sz, "%s", "None");
+        else snprintf(slot, sz, "%s", "");
+        g->ninputs++;
+    }
+}
+
+static bool load_gate(const char *name, gate_t *g) {
+    char dir[MAX_PATH_LEN], gj[MAX_PATH_LEN];
+    path_join(dir, sizeof dir, g_gates, name);
+    path_join(gj, sizeof gj, dir, "gate.json");
+    FILE *f = fopen(gj, "rb");
+    if (!f) return false;
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (sz <= 0 || sz > (4 << 20)) { fclose(f); return false; }
+    char *buf = (char *)malloc((size_t)sz + 1);
+    if (!buf) { fclose(f); return false; }
+    size_t rd = fread(buf, 1, (size_t)sz, f);
+    buf[rd] = '\0';
+    fclose(f);
+
+    json_t *root = json_parse(buf, NULL);
+    free(buf);
+    if (!root || root->type != JSON_OBJECT) { if (root) json_free(root); return false; }
+
+    snprintf(g->name, sizeof g->name, "%s", name);
+    json_t *c_fn = json_obj_get(root, "c_fn");
+    json_t *twin = json_obj_get(root, "twin");
+    json_t *cls = json_obj_get(root, "classification");
+    json_t *inputs = json_obj_get(root, "inputs");
+    if (!c_fn || c_fn->type != JSON_STRING || !inputs || inputs->type != JSON_ARRAY) {
+        json_free(root);
+        return false;
+    }
+    snprintf(g->c_fn, sizeof g->c_fn, "%s", c_fn->str_val);
+    snprintf(g->cls, sizeof g->cls, "%s",
+             (cls && cls->type == JSON_STRING) ? cls->str_val : "legacy");
+
+    if (twin && twin->type == JSON_STRING)
+        snprintf(g->twin, sizeof g->twin, "%s", twin->str_val);
+    else
+        path_join(g->twin, sizeof g->twin, dir, "twin.py");
+
+    json_to_argv(inputs, g);
+    char *ser = json_serialize(inputs);
+    snprintf(g->inputs_json, sizeof g->inputs_json, "%s", ser ? ser : "[]");
+    if (ser) free(ser);
+    json_free(root);
+    return true;
+}
+
+static bool is_informative(const char *name) {
+    char dir[MAX_PATH_LEN], gj[MAX_PATH_LEN];
+    path_join(dir, sizeof dir, g_gates, name);
+    path_join(gj, sizeof gj, dir, "gate.json");
+    FILE *f = fopen(gj, "rb");
+    if (!f) return false;
+    char buf[8192];
+    size_t n = fread(buf, 1, sizeof buf - 1, f);
+    buf[n] = '\0';
+    fclose(f);
+    return strstr(buf, "\"informative\": false") == NULL;
+}
+
+static int load_gate_list(const char *file, char names[][160], int cap) {
+    FILE *f = fopen(file, "rb");
+    if (!f) return 0;
+    int n = 0;
+    char line[256];
+    while (fgets(line, sizeof line, f) && n < cap) {
+        size_t L = strlen(line);
+        while (L && (line[L - 1] == '\n' || line[L - 1] == '\r')) line[--L] = '\0';
+        if (!L || line[0] == '#') continue;
+        snprintf(names[n], 160, "%s", line);
+        n++;
+    }
+    fclose(f);
+    return n;
+}
+
+/* ---------------------------------------------------------------- phases */
+
+static void run_chunk_twins(chunk_t *c) {
+    char req[MAX_PATH_LEN], res[MAX_PATH_LEN];
+    snprintf(req, sizeof req, "%s%c_wcfast_req_%d.tsv", g_build, PATHSEP, c->idx);
+    snprintf(res, sizeof res, "%s%c_wcfast_res_%d.tsv", g_build, PATHSEP, c->idx);
+    FILE *rf = fopen(req, "wb");
+    if (!rf) return;
+    for (int i = 0; i < c->count; i++) {
+        gate_t *g = &g_gate[c->start + i];
+        fprintf(rf, "%s\t%s\t%s\n", g->name, g->twin, g->inputs_json);
+    }
+    fclose(rf);
+    char *argv[6];
+    argv[0] = g_python;
+    argv[1] = g_twin_server;
+    argv[2] = "--batch";
+    argv[3] = req;
+    argv[4] = res;
+    argv[5] = NULL;
+    char sink[512];
+    run_capture(argv, sink, sizeof sink);
+    remove(req);
+}
+
+static void collect_answers(chunk_t *c) {
+    char res[MAX_PATH_LEN];
+    snprintf(res, sizeof res, "%s%c_wcfast_res_%d.tsv", g_build, PATHSEP, c->idx);
+    FILE *rf = fopen(res, "rb");
+    if (!rf) return;
+    char line[16384];
+    while (fgets(line, sizeof line, rf)) {
+        char *tab = strchr(line, '\t');
+        if (!tab) continue;
+        *tab = '\0';
+        int gi = -1;
+        for (int i = 0; i < c->count; i++) {
+            if (!strcmp(g_gate[c->start + i].name, line)) { gi = c->start + i; break; }
+        }
+        if (gi < 0) continue;
+        char *cups = strstr(tab + 1, "\"cups\": [");
+        if (!cups) continue;
+        cups += 9;
+        char *end = strchr(cups, ']');
+        if (!end) continue;
+        *end = '\0';
+        size_t k = 0;
+        for (char *q = cups; *q && k < sizeof g_answer[0] - 1; q++)
+            if (*q != '"' && *q != ' ' && *q != '\r' && *q != '\n')
+                g_answer[gi][k++] = *q;
+        g_answer[gi][k] = '\0';
+    }
+    fclose(rf);
+    remove(res);
+}
+
+static _Thread_local char g_out[262144];
+
+static void compare_gate(gate_t *g, result_t *r) {
+    double t0 = now_s();
+    char exe[MAX_PATH_LEN];
+    path_join(exe, sizeof exe, g_build, g->name);
+    if (!file_exists(exe)) {
+        /* wc_run.py writes <name>.exe on Windows; accept either spelling. */
+        snprintf(exe, sizeof exe, "%s%c%s.exe", g_build, PATHSEP, g->name);
+    }
+    if (!file_exists(exe)) {
+        snprintf(r->verdict, sizeof r->verdict, "NO HARNESS");
+        r->ok = 0;
+        return;
+    }
+    char *argv[MAX_INPUTS + 4];
+    int n = 0;
+    argv[n++] = exe;
+    argv[n++] = g->c_fn;
+    for (int i = 0; i < g->ninputs; i++) argv[n++] = g->argv[i];
+    argv[n] = NULL;
+
+    g_out[0] = '\0';
+    if (run_capture(argv, g_out, sizeof g_out) != 0) {
+        snprintf(r->verdict, sizeof r->verdict, "HARNESS FAIL");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
+
+    char c_cups[MAX_INPUTS][MAX_CUP];
+    int nc = 0;
+    char *save = NULL;
+    for (char *line = strtok_r(g_out, "\r\n", &save); line && nc < MAX_INPUTS;
+         line = strtok_r(NULL, "\r\n", &save)) {
+        if (cup_from_line(line, c_cups[nc], MAX_CUP)) nc++;
+    }
+
+    char py_cups[MAX_INPUTS][MAX_CUP];
+    int np = 0;
+    const char *csv = g_answer[(int)(g - g_gate)];
+    if (!*csv) {
+        /* No twin answer: the chunk's Python process was killed at the deadline
+         * before it reached this gate. Saying TIMEOUT is honest; calling it a
+         * mismatch would blame the port for a hung neighbour. */
+        snprintf(r->verdict, sizeof r->verdict, "TWIN TIMEOUT");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
+    if (*csv) {
+        const char *p = csv;
+        while (*p && np < MAX_INPUTS) {
+            size_t k = 0;
+            while (*p && *p != ',' && k < MAX_CUP - 1) py_cups[np][k++] = *p++;
+            py_cups[np][k] = '\0';
+            np++;
+            if (*p == ',') p++;
+        }
+    }
+
+    r->mismatches = 0;
+    if (np != nc) {
+        r->ok = 0;
+        snprintf(r->verdict, sizeof r->verdict, "ARITY");
+        r->elapsed = now_s() - t0;
+        return;
+    }
+    for (int i = 0; i < nc; i++)
+        if (strcmp(c_cups[i], py_cups[i]) != 0) r->mismatches++;
+    r->ok = (r->mismatches == 0);
+    snprintf(r->verdict, sizeof r->verdict, "%s", r->ok ? "MATCH" : "MISMATCH");
+    r->elapsed = now_s() - t0;
+}
+
+static void run_chunk_harnesses(chunk_t *c) {
+    for (int i = 0; i < c->count; i++) {
+        int gi = c->start + i;
+        compare_gate(&g_gate[gi], &g_result[gi]);
+    }
+}
+
+#ifdef _WIN32
+static DWORD WINAPI twins_thread(LPVOID p) { run_chunk_twins((chunk_t *)p); return 0; }
+static DWORD WINAPI harness_thread(LPVOID p) { run_chunk_harnesses((chunk_t *)p); return 0; }
+#endif
+
+int main(int argc, char **argv) {
+    const char *gates_file = NULL;
+    const char *out_path = NULL;
+    int workers = 8;
+    bool informative = false;
+
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--gates") && i + 1 < argc) gates_file = argv[++i];
+        else if (!strcmp(argv[i], "--workers") && i + 1 < argc) workers = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--out") && i + 1 < argc) out_path = argv[++i];
+        else if (!strcmp(argv[i], "--informative")) informative = true;
+        else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) g_timeout_s = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--repo") && i + 1 < argc) snprintf(g_repo, sizeof g_repo, "%s", argv[++i]);
+    }
+    if (!g_repo[0]) {
+        const char *env = getenv("SLERMES_REPO");
+        if (!env) die("pass --repo <slermes checkout>");
+        snprintf(g_repo, sizeof g_repo, "%s", env);
+    }
+    {
+        const char *py = getenv("WATERCUP_PYTHON");
+        if (!py) die("set WATERCUP_PYTHON to the quarry venv python");
+        snprintf(g_python, sizeof g_python, "%s", py);
+    }
+    path_join(g_gates, sizeof g_gates, g_repo, "tests/watercup/gates");
+    path_join(g_build, sizeof g_build, g_repo, "tests/watercup/build");
+    path_join(g_twin_server, sizeof g_twin_server, g_repo, "tests/watercup/twin_server.py");
+    if (!gates_file) die("--gates is required");
+
+    static char names[MAX_GATES][160];
+    int n = load_gate_list(gates_file, names, MAX_GATES);
+    if (informative) {
+        int k = 0;
+        for (int i = 0; i < n; i++)
+            if (is_informative(names[i])) memcpy(names[k++], names[i], 160);
+        n = k;
+    }
+    if (n == 0) die("no gates selected");
+
+    double t_all = now_s();
+    int kept = 0;
+    for (int i = 0; i < n; i++)
+        if (load_gate(names[i], &g_gate[kept])) kept++;
+    double t_load = now_s() - t_all;
+    n = kept;
+
+    int nchunks = workers < 1 ? 1 : workers;
+    if (nchunks > n) nchunks = n;
+    if (nchunks > MAX_CHUNKS) nchunks = MAX_CHUNKS;
+    chunk_t chunks[MAX_CHUNKS];
+    for (int c = 0; c < nchunks; c++) {
+        chunks[c].idx = c;
+        chunks[c].start = (int)((long long)c * n / nchunks);
+        chunks[c].count = (int)((long long)(c + 1) * n / nchunks) - chunks[c].start;
+    }
+
+    double t1 = now_s();
+#ifdef _WIN32
+    HANDLE th[MAX_CHUNKS];
+    for (int c = 0; c < nchunks; c++)
+        th[c] = CreateThread(NULL, 0, twins_thread, &chunks[c], 0, NULL);
+    for (int c = 0; c < nchunks; c++)
+        if (th[c]) { WaitForSingleObject(th[c], INFINITE); CloseHandle(th[c]); }
+#else
+    for (int c = 0; c < nchunks; c++) run_chunk_twins(&chunks[c]);
+#endif
+    for (int c = 0; c < nchunks; c++) collect_answers(&chunks[c]);
+    double t_twins = now_s() - t1;
+
+    double t2 = now_s();
+#ifdef _WIN32
+    for (int c = 0; c < nchunks; c++)
+        th[c] = CreateThread(NULL, 0, harness_thread, &chunks[c], 0, NULL);
+    for (int c = 0; c < nchunks; c++)
+        if (th[c]) { WaitForSingleObject(th[c], INFINITE); CloseHandle(th[c]); }
+#else
+    for (int c = 0; c < nchunks; c++) run_chunk_harnesses(&chunks[c]);
+#endif
+    double t_harness = now_s() - t2;
+
+    int pass = 0, fail = 0;
+    for (int i = 0; i < n; i++) { if (g_result[i].ok) pass++; else fail++; }
+
+    double total = now_s() - t_all;
+    printf("wc_fast: %d gates in %.2fs (%.1f gates/s, %d chunks)\n",
+           n, total, n / (total > 0 ? total : 1), nchunks);
+    printf("  load %.2fs | twins %.2fs | harnesses %.2fs\n", t_load, t_twins, t_harness);
+    printf("  MATCH %d  FAILING %d\n", pass, fail);
+
+    if (out_path) {
+        FILE *of = fopen(out_path, "a");
+        if (of) {
+            for (int i = 0; i < n; i++) {
+                fprintf(of, "{\"gate\": \"%s\", \"ok\": %s, \"mismatches\": %d, "
+                            "\"classification\": \"%s\", \"verdict\": \"%s\", "
+                            "\"elapsed\": %.3f}\n",
+                        g_gate[i].name, g_result[i].ok ? "true" : "false",
+                        g_result[i].mismatches, g_gate[i].cls,
+                        g_result[i].verdict, g_result[i].elapsed);
+            }
+            fclose(of);
+        }
+    }
+    return fail == 0 ? 0 : 1;
+}
