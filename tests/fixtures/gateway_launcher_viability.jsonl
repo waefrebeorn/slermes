@@ -1,0 +1,14 @@
+{"case":"c1","fn":"scope","system":false}
+{"case":"c2","fn":"scope","system":true,"run_as_user":"bob"}
+{"case":"c3","fn":"scope","system":true}
+{"case":"c4","fn":"activation","publishes":"no"}
+{"case":"c5","fn":"activation","venv":"none"}
+{"case":"c6","fn":"activation","venv":"ok","site_is_dir":true}
+{"case":"c7","fn":"activation","venv":"ok","site_is_dir":false,"facts":true}
+{"case":"c8","fn":"activation","venv":"ok","site_is_dir":false,"facts":false}
+{"case":"c9","fn":"activation","venv":"raise_perm","named_state":"/n"}
+{"case":"c10","fn":"activation","venv":"raise_other"}
+{"case":"c11","fn":"definition","definition":"/usr/bin/hermes-gateway"}
+{"case":"c12","fn":"definition","definition":"/x/.hermes/bin/hermes","venv":"none"}
+{"case":"c13","fn":"refuse","definition":"/x/.hermes/bin/hermes","venv":"none","kind":"unit"}
+{"case":"c14","fn":"refuse","definition":"/usr/bin/hermes-gateway","venv":"none","kind":"unit"}
