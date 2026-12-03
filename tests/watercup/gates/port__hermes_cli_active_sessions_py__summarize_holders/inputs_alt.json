@@ -1,0 +1,8 @@
+[
+  "{\"entries\": [], \"now\": 1700000000}",
+  "{\"entries\": [{\"surface\": \"cli\"}], \"now\": 1700000000}",
+  "{\"entries\": [{\"surface\": \"desktop\"}, {\"surface\": \"desktop\"}, {\"surface\": \"desktop\"}, {\"surface\": \"desktop\"}, {\"surface\": \"cli\"}], \"now\": 1700000000}",
+  "{\"entries\": [{}, {\"surface\": \"\"}, {\"surface\": null}], \"now\": 1700000000}",
+  "{\"entries\": [{\"surface\": \"cli\", \"started_at\": 1699999700}], \"now\": 1700000000}",
+  "{\"entries\": [{\"surface\": \"gateway\", \"started_at\": 1699996400}, {\"surface\": \"gateway\", \"started_at\": 1699999900}], \"now\": 1700000000}"
+]

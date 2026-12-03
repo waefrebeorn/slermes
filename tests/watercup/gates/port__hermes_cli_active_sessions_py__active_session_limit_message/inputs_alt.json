@@ -1,0 +1,7 @@
+[
+  "{\"active\": 4, \"max\": 4, \"entries\": [], \"now\": 1700000000}",
+  "{\"active\": 3, \"max\": 4, \"entries\": [{\"surface\": \"cli\"}], \"now\": 1700000000}",
+  "{\"active\": 5, \"max\": 5, \"entries\": [{\"surface\": \"desktop\"}, {\"surface\": \"desktop\"}, {\"surface\": \"cli\"}], \"now\": 1700000000}",
+  "{\"active\": 2, \"max\": 2, \"entries\": [{\"surface\": \"gateway\", \"started_at\": 1699999400}], \"now\": 1700000000}",
+  "{\"active\": 1, \"max\": 8, \"entries\": [{}, {\"surface\": null}], \"now\": 1700000000}"
+]

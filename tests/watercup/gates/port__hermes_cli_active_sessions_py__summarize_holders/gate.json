@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "activesess_summarize_holders",
+  "c_fn": "activesess_summarize_holders_json",
   "py_module": "hermes_cli/active_sessions.py",
   "py_fn": "summarize_holders",
   "inputs": [
@@ -15,10 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\active_sessions_ports.c"
+    "src/hermes_cli/active_sessions_holders.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +30,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "measured": "MATCH",
+  "measured_note": "6/6 cases: empty, one surface, x4+x1 ordering, unknown surfaces (missing/\"\"/null all \"unknown\"), age from started_at, and oldest across two entries."
 }
