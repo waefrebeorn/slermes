@@ -43,6 +43,7 @@
 
 static const char *g_repo = ".";
 static int g_limit = 0;
+static int g_why = 0;
 
 static char *slurp(const char *path, size_t *out_len) {
     FILE *f = fopen(path, "rb");
@@ -138,6 +139,56 @@ static const char *lstrip_underscore(const char *s) {
 typedef struct { char area[128]; char fns[MAXFNS][96]; int n; } row_t;
 static row_t *g_rows;
 
+/* --why: for names absent from the binary, is the port at least DEFINED somewhere in src/?
+ * "exists but nothing calls it" and "was never ported" are different work, and the binary alone
+ * cannot tell them apart -- botnotice_automatic_notices_allowed is a complete two-line port that no
+ * call site reaches, while other absences have no C body at all. */
+static char *g_srcblob;
+static size_t g_srcblob_n;
+
+static void load_src(const char *dir) {
+    DIR *d = opendir(dir);
+    if (!d) return;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        if (e->d_name[0] == '.') continue;
+        char path[MAXPATH];
+        path_join(path, sizeof path, dir, e->d_name);
+        struct stat st;
+        if (stat(path, &st) != 0) continue;
+        if (st.st_mode & S_IFDIR) { load_src(path); continue; }
+        size_t l = strlen(e->d_name);
+        if (l < 3 || (strcmp(e->d_name + l - 2, ".c") && strcmp(e->d_name + l - 2, ".h"))) continue;
+        size_t n = 0;
+        char *b = slurp(path, &n);
+        if (!b) continue;
+        char *nb = (char *)realloc(g_srcblob, g_srcblob_n + n + 2);
+        if (!nb) { free(b); continue; }
+        g_srcblob = nb;
+        memcpy(g_srcblob + g_srcblob_n, b, n);
+        g_srcblob_n += n;
+        g_srcblob[g_srcblob_n++] = 10;
+        free(b);
+    }
+    closedir(d);
+}
+
+static int defined_in_src(const char *name) {
+    if (!g_srcblob) return 0;
+    size_t nl = strlen(name);
+    const char *p = g_srcblob;
+    while ((p = strstr(p, name)) != NULL) {
+        /* Suffix matching, same rule as the binary: the port prefixes its python name, so
+         * `bedrock_fast_mode_overrides` lives in `bedtier_bedrock_fast_mode_overrides`. */
+        int left_ok = 1;
+        const char *after = p + nl;
+        int right_ok = *after == '(';
+        if (left_ok && right_ok) return 1;
+        p = after;
+    }
+    return 0;
+}
+
 static int cmp_row(const void *a, const void *b) {
     return strcmp(((const row_t *)a)->area, ((const row_t *)b)->area);
 }
@@ -146,6 +197,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--repo") && i + 1 < argc) g_repo = argv[++i];
         else if (!strcmp(argv[i], "--limit") && i + 1 < argc) g_limit = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--why")) g_why = 1;
         else { fprintf(stderr, "usage: %s [--repo DIR] [--limit N]\n", argv[0]); return 2; }
     }
 
@@ -248,11 +300,22 @@ int main(int argc, char **argv) {
     }
     closedir(d);
 
+    if (g_why) {
+        char srcdir[MAXPATH];
+        path_join(srcdir, sizeof srcdir, g_repo, "src");
+        load_src(srcdir);
+    }
     qsort(g_rows, (size_t)nrows, sizeof(row_t), cmp_row);
     int shown = (g_limit && g_limit < nrows) ? g_limit : nrows;
     for (int i = 0; i < shown; i++) {
         printf("NOT IN BINARY  %-46s ", g_rows[i].area);
         for (int k = 0; k < g_rows[i].n && k < 3; k++) printf("%s%s", k ? ", " : "", g_rows[i].fns[k]);
+        if (g_why) {
+            int def = 0;
+            for (int k = 0; k < g_rows[i].n; k++)
+                if (defined_in_src(lstrip_underscore(g_rows[i].fns[k]))) { def = 1; break; }
+            printf("   [%s]", def ? "C port exists, nothing calls it" : "no C body found");
+        }
         printf("\n");
     }
     printf("\n%d area(s) name at least one function the product ships\n", present);

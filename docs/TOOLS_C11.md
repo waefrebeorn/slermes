@@ -321,3 +321,19 @@ shipping and a miss is a question.
 Matching is by SUFFIX (up to 24 characters per identifier) because the port prefixes its python
 names -- `_normalize_git_bash_path` ships as `wo_normalize_git_bash_path`. Bare-name matching had
 reported 769 areas absent that had shipped all along.
+
+#### `wc_links --why`: the 87 absences are two different problems
+
+| verdict | count |
+| --- | --- |
+| `C port exists, nothing calls it` | **9** |
+| `no C body found` | **78** |
+
+`bedtier` is the clearest of the nine: `bedtier_bedrock_fast_mode_overrides` is a complete port
+(`src/agent/bedrock_service_tiers.c`) that no call site reaches, so the linker drops it and the
+product never ships it. The other eight are the same shape.
+
+The 78 are not "unported" in the usual sense -- those functions are called through flow seams
+(`ri3_call(c, "automatic_notices_allowed", ...)` hands the call to a scripted io map by name), so the
+logic may be inline in the flow port while no symbol of that name exists. That is a composition
+question, not a stubbing question, and the two must not be conflated in a progress number.
