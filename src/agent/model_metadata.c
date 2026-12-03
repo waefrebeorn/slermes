@@ -146,50 +146,16 @@ int cli_agent_model_metadata__save_model_metadata_disk_cache(
 
 /* Port of Python agent/model_metadata.py:is_output_cap_error.
  * Returns 1 if a 400 is about the OUTPUT cap (max_tokens) being too large. */
+/* The wording set moved twice upstream: the ad-hoc substring list below was written against an
+ * older set of provider messages ("max_tokens" + one of eight phrases), and it truncated the message
+ * at 4096 bytes and at the first newline -- neither of which lower() does. The current logic lives in
+ * model_metadata_cap.c (phrase GROUPS, the OpenAI-style parenthesised split, SGLang's explicit
+ * window/input figures); this function delegates so the product and both harnesses share one answer. */
+int mm_cap_is_output_cap_error(const char *error_msg);
+
 int cli_agent_model_metadata_is_output_cap_error(const char *error_msg)
 {
-    if (!error_msg) return 0;
-    /* error_lower = error_msg.lower() — build a lower-cased copy. */
-    char lower[4096];
-    size_t n = 0;
-    for (const char *s = error_msg; *s && n + 1 < sizeof(lower); s++) {
-        unsigned char c = (unsigned char)*s;
-        lower[n++] = (char)tolower(c);
-        if (c == '\n') break; /* safety: bound length */
-    }
-    lower[n] = '\0';
-
-    /* mentions_output_param */
-    int mentions_output_param =
-        (strstr(lower, "max_tokens") != NULL) ||
-        (strstr(lower, "max_output_tokens") != NULL) ||
-        (strstr(lower, "max_completion_tokens") != NULL);
-    if (!mentions_output_param) return 0;
-
-    /* output_cap_signal — any of these substrings present. */
-    int output_cap_signal =
-        (strstr(lower, "range of max_tokens should be") != NULL) ||
-        (strstr(lower, "available_tokens") != NULL) ||
-        (strstr(lower, "available tokens") != NULL) ||
-        ((strstr(lower, "in the output") != NULL) &&
-         (strstr(lower, "maximum context length") != NULL)) ||
-        ((strstr(lower, "requested") != NULL) &&
-         (strstr(lower, "output tokens") != NULL)) ||
-        (strstr(lower, "should be") != NULL) ||
-        (strstr(lower, "less than or equal") != NULL) ||
-        (strstr(lower, "must be") != NULL);
-    if (!output_cap_signal) return 0;
-
-    /* input_overflow_signal — if present, it's a real context overflow. */
-    int input_overflow_signal =
-        (strstr(lower, "prompt is too long") != NULL) ||
-        (strstr(lower, "prompt too long") != NULL) ||
-        (strstr(lower, "input is too long") != NULL) ||
-        (strstr(lower, "input token") != NULL) ||
-        (strstr(lower, "prompt length") != NULL) ||
-        (strstr(lower, "prompt contains") != NULL) ||
-        (strstr(lower, "reduce the length") != NULL);
-    return input_overflow_signal ? 0 : 1;
+    return mm_cap_is_output_cap_error(error_msg);
 }
 
 /* ---- helpers mirroring Python module-internal helpers ---- */

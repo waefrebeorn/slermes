@@ -1,21 +1,20 @@
-/* gate: real__agent_model_metadata_py__is_output_cap_error — GAP sentinel for is_output_cap_error */
+/* gate: real__agent_model_metadata_py__is_output_cap_error — the output-cap predicate.
+ * Fixture: a plain string (the provider's error message).
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_output_cap_error";
-}
+extern int mm_cap_is_output_cap_error(const char *error_msg);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_output_cap_error <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s is_output_cap_error <message>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_output_cap_error");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char res[16];
+        snprintf(res, sizeof res, "%s", mm_cap_is_output_cap_error(argv[i]) ? "True" : "False");
+        WCUP_VALSTR(res);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

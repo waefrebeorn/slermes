@@ -1845,6 +1845,7 @@ CUPBOARD_UNBUILT_MODS = \
  src/agent/monitoring/health.o \
  src/agent/message_sanitization_pure.o \
  src/agent/model_metadata.o \
+ src/agent/model_metadata_cap.o \
  src/agent/monitoring/monitoring_emitter.o \
  src/agent/monitoring/monitoring_health_export.o \
  src/agent/monitoring/monitoring_health_export_pure.o \

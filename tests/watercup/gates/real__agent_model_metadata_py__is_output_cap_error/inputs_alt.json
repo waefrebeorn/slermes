@@ -1,0 +1,15 @@
+[
+  "This model's maximum context length is 16385 tokens. However, you requested 20480 tokens (8000 in the messages, 12480 in the completion). Please reduce the length of the messages or completion.",
+  "This model's maximum context length is 16385 tokens. However, you requested 20480 tokens (16384 in the messages, 4096 in the completion). Please reduce the length of the messages or completion.",
+  "This model's maximum context length is 16385 tokens. However, you requested 20480 tokens (19712 in the messages, 768 in the completion). Please reduce the length of the messages or completion.",
+  "This model's maximum context length is 16385 tokens. However, you requested 20480 tokens (16385 in the messages, 4095 in the completion). Please reduce the length of the messages or completion.",
+  "This model's maximum context length is 65536 tokens. However, you requested 40000 in the completion)",
+  "max_tokens is too large: 200000. This model supports at most 131072 completion tokens.",
+  "max_completion_tokens is limited to 16384 for glm-5.2",
+  "Range of max_tokens should be [1, 65536]",
+  "max_tokens must be less than or equal to 4096, but you asked for 8192",
+  "max_tokens: 8192 exceeds model's maximum output tokens (4096)",
+  "The input is too long and max_tokens requested exceeds the model's maximum output tokens",
+  "max_tokens: 100000 > 64000, which is the maximum allowed number of output tokens",
+  "max_tokens is too large: 200000; maximum context length of 131072 tokens; 200000 tokens from the input messages"
+]
