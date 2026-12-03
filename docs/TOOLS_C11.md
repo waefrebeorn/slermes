@@ -30,6 +30,20 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_harness_buffers.py` | `wc_buffers` |
 | `tests/watercup/audit_descriptive_printf_stubs.py` | `wc_printf_stubs` |
 | `tests/watercup/detect_nondeterminism.py` | `wc_nondet` |
+| `tests/watercup/audit_dispatch_keys.py` | `wc_dispatch` |
+
+`wc_dispatch` runs a harness, collects every JSON key in the emitted lines at every depth, and
+compares them with the keys its oracle reads — the class where `turn_summary`'s oracle dispatched
+on `family` that no line carried, so no branch ran and it printed "8 cases, 0 mismatches" while
+the ledger called it MEASURED_MATCH. Same counts as the Python tool on the first 40 areas:
+
+```
+DEAD_DISPATCH=0, ECHO_GAP=0, INERT_BRANCH=0, MISSING_KEYS=9, OK=21, SKIP=10
+```
+
+One difference, by design: when an area has no built exe, the Python tool rebuilt it through
+`bake_all_oracles` and graded it; `wc_dispatch` reports SKIP. On a fully built tree the two agree,
+as above.
 
 `wc_nondet` runs each baked area's exe against its own fixture three times and reports the areas
 that answer differently. Same verdicts on the first 30 areas:
