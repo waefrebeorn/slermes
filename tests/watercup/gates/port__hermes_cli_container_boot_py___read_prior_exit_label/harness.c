@@ -4,22 +4,24 @@
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_read_prior_exit_label";
+/* The port exists: llg_read_prior_exit_label(const char *) in src/gateway/lifecycle_ledger.c. This gate was a GAP sentinel that
+ * echoed the function name, so it measured nothing. One string per case: the
+ * argument is handed over untouched, exactly as the C caller receives it. */
+char *llg_read_prior_exit_label(const char *input);
+
+static void trace_one(const char *input) {
+    WCUP_BEGIN("_read_prior_exit_label");
+    char *out = llg_read_prior_exit_label(input);
+    WCUP_VALSTR(out ? out : "(null)");
+    free(out);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("_read_prior_exit_label");
 }
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _read_prior_exit_label <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_read_prior_exit_label");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_read_prior_exit_label");
-    }
+    for (int i = 2; i < argc; i++) trace_one(argv[i]);
     return 0;
 }

@@ -184,9 +184,33 @@ void sta_effective_provider_label(char out[256])
  * from the rebase merge (sibling commit) was removed here. */
 
 /* PoP: check_mark @ hermes_cli/status.py:check_mark */
+
+/* stdout is a terminal? Colour is a display concern: when the output is redirected
+ * (pipes, files, the water-cup harness) the Python side emits plain text. */
+static int sh_stdout_is_tty(void) {
+#if defined(_WIN32)
+    extern int _isatty(int);
+    return _isatty(1);
+#else
+    extern int isatty(int);
+    return isatty(1);
+#endif
+}
+
 char *hermes_cli_status_check_mark(int ok) {
-    /* Python: if ok: return color("√", Colors.GREEN); return color("✗", Colors.RED) */
-    return ok ? strdup("\033[32m\u2713\033[0m") : strdup("\033[31m\u2717\033[0m");
+    /* Python: color("✓", GREEN) / color("✗", RED) -- and color() honours NO_COLOR
+     * and the stdout-tty test. Returning the escape sequences unconditionally made
+     * this function answer the same bytes whether or not colour was enabled, which
+     * is how a status glyph ends up with ANSI codes embedded in a log file or a
+     * piped report. */
+    const char *mark = ok ? "\u2713" : "\u2717";
+    const char *no_color = getenv("NO_COLOR");
+    int colored = (no_color == NULL || *no_color == '\0') && sh_stdout_is_tty();
+    if (!colored)
+        return strdup(mark);
+    char buf[32];
+    snprintf(buf, sizeof buf, "\033[%dm%s\033[0m", ok ? 32 : 31, mark);
+    return strdup(buf);
 }
 
 /* PoP: redact_key @ hermes_cli/config.py:redact_key */

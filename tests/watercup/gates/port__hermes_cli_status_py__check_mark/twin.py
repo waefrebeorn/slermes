@@ -52,7 +52,12 @@ def _cvt(p, v):
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/status.py"
     PY_FN = "check_mark"
-    C_FN = "hermes_cli_status_check_mark"
+    C_FN = "check_mark"
+
+    # int() mirrors the C int parameter; Python's body is truthiness, so 0 vs
+    # anything-else is the whole contract.
+    def call(self, inp, inputs, idx=0):
+        return self._fn(int(float(inp)))
 
     def norm(self, c, result):
         import inspect as _ic

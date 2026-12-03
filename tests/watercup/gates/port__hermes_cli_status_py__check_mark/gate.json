@@ -11,7 +11,8 @@
     false
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/status_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness calls hermes_cli_status_check_mark() (was gap_sentinel)"
 }

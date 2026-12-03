@@ -14,7 +14,8 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_0eqgotx1.txt"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/skills_ast_audit.c"
   ],
   "cflags": [
     "-I",

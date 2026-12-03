@@ -2,27 +2,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+/* The port exists: cli_tools_skills_ast_audit_ast_scan_path(const char *) in src/tools/skills_ast_audit.c. This gate was a GAP sentinel that
+ * echoed the function name, so it measured nothing. One string per case: the
+ * argument is handed over untouched, exactly as the C caller receives it. */
+char *cli_tools_skills_ast_audit_ast_scan_path(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("ast_scan_path");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "ast_scan_path");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
+    char *out = cli_tools_skills_ast_audit_ast_scan_path(input);
+    WCUP_VALSTR(out ? out : "(null)");
+    free(out);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
@@ -31,8 +22,6 @@ static void trace_one(const char *input) {
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s ast_scan_path <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    for (int i = 2; i < argc; i++) trace_one(argv[i]);
     return 0;
 }
