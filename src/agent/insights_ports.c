@@ -41,7 +41,17 @@ char *ins_bar_chart(const long *values, long count, long max_bar) {
     strcpy(out, "[");
     for (long i = 0; i < count; i++) {
         if (i) strcat(out, ",");
-        long bars = peak > 0 ? (values[i] * max_bar) / peak : 0;
+        /* Python: "█" * max(1, int(v / peak * max_width)) if v > 0 else "".
+         * Two things the integer version got wrong: the division is FLOAT and then
+         * truncated (int() truncates toward zero), and max(1, ...) means a positive
+         * value always draws at least one block -- (v * max_bar) / peak gave 0 for
+         * v=1, peak=100, width=20 while Python draws one. */
+        long bars = 0;
+        if (peak > 0 && values[i] > 0) {
+            double x = (double)values[i] / (double)peak * (double)max_bar;
+            bars = (long)x;                 /* int(): truncate toward zero */
+            if (bars < 1) bars = 1;         /* max(1, ...) */
+        }
         strcat(out, "\"");
         for (long b = 0; b < bars; b++) strcat(out, "█");
         strcat(out, "\"");

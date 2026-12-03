@@ -7,14 +7,15 @@
   "py_module": "agent/insights.py",
   "py_fn": "_bar_chart",
   "inputs": [
-    "True",
-    "{}",
-    "True",
-    "{}",
-    "True"
+    "[1,2,3]",
+    "20",
+    "[100,1,50]",
+    "20",
+    "[]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -31,6 +32,5 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
-  "measured": "NON-DISCRIMINATING"
+  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all"
 }
