@@ -90,6 +90,10 @@ class _Twin(TwinBase):
     PY_FN = "get_missing_env_vars"
     C_FN = "cfg_get_missing_env_vars"
 
+    def call(self, inp, inputs, idx=0):
+        # required_only is a bool; both sides must agree on its value.
+        return self._fn(bool(int(float(inp))))
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):
