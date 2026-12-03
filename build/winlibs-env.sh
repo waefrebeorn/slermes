@@ -37,7 +37,12 @@ export WINLIBS=/c/winlibs/mingw64
 # invisible until one file trips it. Always clear it here.
 unset GCC_EXEC_PREFIX
 unset COMPILER_PATH
-export PATH="/c/winlibs/mingw64/bin:/c/msys64/usr/bin:/c/msys64/mingw64/bin:/usr/bin:/bin:/c/Windows/System32/downlevel:$PATH"
+# NOTE (2026-12-03): /c/msys64/mingw64/bin is NOT on this PATH. It was, and it shadowed coreutils:
+# `ls`, `which` and `rm` resolved to MSYS2 binaries and every one of them died with SIGBUS
+# ("Bus error", rc=138) the moment this file was sourced -- which reads as a broken filesystem rather
+# than a broken PATH entry. Nothing here needs that directory: its headers and archives are reached
+# through -I / -L, never through PATH.
+export PATH="/c/winlibs/mingw64/bin:/c/msys64/usr/bin:/usr/bin:/bin:/c/Windows/System32/downlevel:$PATH"
 
 # Headers and libraries are deliberately separated, and BOTH are isolated from
 # MSYS2's trees. MSYS2's <string.h> declares strndup() under _GNU_SOURCE (which

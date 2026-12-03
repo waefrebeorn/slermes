@@ -304,3 +304,20 @@ comments before asking; a comment is not code.
 
 So the `cron_delivery_preds` class — 19 rows whose `in` keys were read at the top level — is not
 present today. That is a measurement, not an assumption.
+
+### `tools/wc_links.c` replaces `audit_links_product.py`
+
+The Python one dies on the first `null` fixture line (`rec.get(key)` on None) and prints nothing at
+all, so it has never answered its question here. `wc_links` answers it in **2.5 s** over all 2,548
+areas: **2,300 areas name at least one function the product ships, 87 name functions absent from
+slermes.exe, 161 name no function at all**.
+
+The 87 are the worklist that matters -- gated ports that are not in the binary. Several look
+convincing (`bedtier: bedrock_fast_mode_overrides`, `botnotice: automatic_notices_allowed`,
+`auth_flow2: resolve_nous_access_token`), and the caveat is stated in the source: a static function
+the compiler inlined has no name in the binary even though its code is there, so a hit proves
+shipping and a miss is a question.
+
+Matching is by SUFFIX (up to 24 characters per identifier) because the port prefixes its python
+names -- `_normalize_git_bash_path` ships as `wo_normalize_git_bash_path`. Bare-name matching had
+reported 769 areas absent that had shipped all along.
