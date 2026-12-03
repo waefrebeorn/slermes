@@ -492,6 +492,25 @@ static chunk_t g_task[MAX_GATES];
 static int g_ntasks;
 static volatile LONG g_cursor;
 
+/* A chunk is killed at the deadline, so ONE slow twin costs the whole chunk its
+ * answers and every gate in it reports TWIN TIMEOUT -- measured: eight gates whose
+ * twins take 6-8s each (they import lsp/models/gateway-health) vanished from a
+ * 60s-chunk run and answered fine when given their own process. Retry the gates a
+ * killed chunk never answered, one per process, so a single slow twin gets the full
+ * budget instead of starving its neighbours. */
+static void retry_missing(chunk_t *c) {
+    for (int i = 0; i < c->count; i++) {
+        int gi = c->start + i;
+        if (g_answer[gi][0] || g_gone[gi] || g_twin_error[gi]) continue;
+        chunk_t one;
+        one.idx = 100000 + c->idx * 16 + i;
+        one.start = gi;
+        one.count = 1;
+        run_chunk_twins(&one);
+        collect_answers(&one);
+    }
+}
+
 static void twin_pool(void) {
     for (;;) {
 #ifdef _WIN32
@@ -501,6 +520,8 @@ static void twin_pool(void) {
 #endif
         if (i >= g_ntasks) return;
         run_chunk_twins(&g_task[i]);
+        collect_answers(&g_task[i]);
+        retry_missing(&g_task[i]);
     }
 }
 

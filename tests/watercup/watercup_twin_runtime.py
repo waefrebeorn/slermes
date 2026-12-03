@@ -49,6 +49,19 @@ def load_live(py_module: str):
     registered; prefer the REAL package (__init__.py exports) and fall back
     to a namespace-style module only when the real import fails.
     """
+    # The quarry deleted the file. Without this check the twin dies with
+    # FileNotFoundError, the server answers {"error": ...}, and the runner prints a
+    # twin failure for a gate whose target no longer exists at all -- measured on
+    # hermes_cli/claw.py and tools/browser_camofox.py, which are gone from the tree.
+    # .../<repo>/tests/watercup/this file -> four levels up is the repo's parent,
+    # where the quarry sits beside slermes.
+    _q = os.environ.get("HERMES_QUARRY") or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))))),
+        "hermes-agent")
+    if py_module.endswith(".py") and not os.path.exists(os.path.join(_q, py_module.replace("/", os.sep))):
+        raise PyTargetGone(py_module, None)
+
     # A BARE name ("croniter") is a third-party module, not a path inside the
     # quarry: spec_from_file_location then looked for <quarry>/croniter.py and died
     # with FileNotFoundError. Import it by name first.
@@ -122,7 +135,10 @@ class PyTargetGone(Exception):
     """
 
     def __init__(self, module, fn):
-        super().__init__("%s has no %s" % (module, fn))
+        if fn in (None, "<module>"):
+            super().__init__("%s is gone from the quarry" % module)
+        else:
+            super().__init__("%s has no %s" % (module, fn))
         self.module = module
         self.fn = fn
 
