@@ -27,6 +27,17 @@ Deleting those deletes the reference, not the tool.
 | `tools/rewire_sentinels.py` | retired; harness rewiring now runs off the census TSV |
 | `tests/watercup/audit_harness_arity.py` | `wc_census --arity --prefix port__` |
 | `tests/watercup/audit_stub_shadow.py` | `wc_stub_shadow` |
+| `tests/watercup/audit_harness_buffers.py` | `wc_buffers` |
+
+`wc_buffers` compares each `t_port_*.c` harness's `fgets` buffer with the longest line in its
+own fixture. Identical output on this tree (2026-12-03):
+
+```
+harnesses with fgets+literal buffer: 2075
+TRUNCATING now: 0
+thin margins (< 2048 bytes): 1
+  gateway_own_policy: headroom=485 (buffer=512, longest=27)
+```
 
 `wc_stub_shadow` reads the COFF symbol tables itself instead of spawning `nm.exe` once per
 object. Same answer, measured on both on this tree (2026-12-03):
