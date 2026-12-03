@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_period_key",
+  "c_fn": "learning_graph_render_period_key",
   "py_module": "agent/learning_graph_render.py",
   "py_fn": "_period_key",
   "inputs": [
@@ -14,7 +14,8 @@
     -2.5
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/learning_graph_render_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/learning_graph_render.py does not expose _period_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "PY TARGET GONE"
 }

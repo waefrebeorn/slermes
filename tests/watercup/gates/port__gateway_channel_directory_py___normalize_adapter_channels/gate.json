@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_adapter_channels",
+  "c_fn": "cli_gateway_channel_directory__normalize_adapter_channels",
   "py_module": "gateway/channel_directory.py",
   "py_fn": "_normalize_adapter_channels",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/channel_directory.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "RETURN SHAPE"
 }

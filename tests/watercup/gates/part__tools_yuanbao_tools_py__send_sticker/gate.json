@@ -31,5 +31,5 @@
   "dead_python_path": "tools/yuanbao_tools.py",
   "relabel_note": "python module tools/yuanbao_tools.py does not import, so send_sticker can never be reached; the gate is a dead path, not a port gap",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
-  "measured": "BUILD FAIL rror: multiple storage classes in declaration specifiers 13 | extern static char * yb_send_sticker_handler"
+  "measured": "SKIP not linkable "
 }

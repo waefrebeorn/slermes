@@ -32,5 +32,5 @@
   "supersedes": [
     "port__hermes_cli_model_data_policy_guard_py___is_meta_contributor"
   ],
-  "measured": "BUILD FAIL ntributor\\harness.c:13:1: error: multiple storage classes in declaration specifiers 13 | extern static int is_meta_contributor"
+  "measured": "SKIP not linkable "
 }

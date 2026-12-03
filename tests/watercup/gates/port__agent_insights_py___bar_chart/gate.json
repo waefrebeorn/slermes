@@ -31,5 +31,6 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all"
+  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
+  "measured": "NON-DISCRIMINATING"
 }

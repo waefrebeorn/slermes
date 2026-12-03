@@ -1,38 +1,31 @@
-/* gate: port__gateway_channel_directory_py___normalize_adapter_channels — GAP sentinel for gateway/channel_directory.py:_normalize_adapter_channels */
+/* gate: port__gateway_channel_directory_py___normalize_adapter_channels
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_normalize_adapter_channels" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/hermes_cli/channel_directory.c, int)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_normalize_adapter_channels");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_normalize_adapter_channels");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_normalize_adapter_channels");
-}
+extern int cli_gateway_channel_directory__normalize_adapter_channels(const char *raw_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _normalize_adapter_channels <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        WCUP_BEGIN("_normalize_adapter_channels");
+        WCUP_VALINT(cli_gateway_channel_directory__normalize_adapter_channels(a0));
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_normalize_adapter_channels");
     }
     return 0;
 }

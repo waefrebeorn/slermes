@@ -1,25 +1,33 @@
-/* gate: port__gateway_authz_mixin_py___authorization_adapter — GAP sentinel for _authorization_adapter */
+/* gate: port__gateway_authz_mixin_py___authorization_adapter
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "authz_authorization_adapter" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/gateway/authz_mixin.c, int)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_authorization_adapter";
-}
+extern int authz_authorization_adapter(const char *platform,
+                                                        const char *profile);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _authorization_adapter <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s authz_authorization_adapter <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_authorization_adapter");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        const char *a1 = strcmp(argv[2 + (idx + 1) % n], "NULL") ? argv[2 + (idx + 1) % n] : NULL;
+        WCUP_BEGIN("authz_authorization_adapter");
+        WCUP_VALINT(authz_authorization_adapter(a0, a1));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("_authorization_adapter");
+        WCUP_END("authz_authorization_adapter");
     }
     return 0;
 }

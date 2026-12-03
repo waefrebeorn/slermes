@@ -112,9 +112,24 @@ def find_def(src_path: str, sym: str):
             return None
         m = hits[len(hits) - 1 - skip_decls]
         # the return type is the code just before the symbol, on the same or an earlier line
-        head = txt[max(0, m.start() - 400):m.start()]
-        decl_start = max(head.rfind(";"), head.rfind("}"), head.rfind("{"))
-        head = head[decl_start + 1:]
+        # The return type is written on the line(s) immediately before the symbol, but a
+        # punctuation window (';' '}' '{') walks back through #includes and whole comments
+        # when a file has no statement near the function. Walk the LINES instead: drop
+        # trailing blank/comment lines, then take at most three code lines, stopping at a
+        # preprocessor line, a brace, or a statement end.
+        lines = txt[:m.start()].splitlines()
+        while lines and (not lines[-1].strip()
+                         or lines[-1].strip().startswith(("*", "/*", "//"))):
+            lines.pop()
+        buf = [lines.pop().strip()] if lines else [""]
+        while len(buf) < 3 and lines:
+            prev = lines[-1].strip()
+            if (not prev or prev.startswith(("#", "}", "{"))
+                    or prev.endswith(";") or prev.endswith("}")):
+                break
+            buf.insert(0, prev)
+            lines.pop()
+        head = " ".join(buf)
         ret = clean_ret(head) or "int"
         # A block comment whose opening fell outside the window survives the strip and
         # pollutes the type ("do not require a static int"). The word is still the answer
@@ -122,7 +137,8 @@ def find_def(src_path: str, sym: str):
         # than emit "extern static int f(...)" and call the build failure a parse failure.
         tail = head[-160:]
         for kw in ("static", "inline"):
-            if re.search(r"\b" + kw + r"\b", tail) and not re.search(r"\b" + kw + r"\b", ret):
+            if (re.search(r"(^|[^A-Za-z_])" + kw + r"([^A-Za-z_]|$)", tail)
+                    and not re.search(r"(^|[^A-Za-z_])" + kw + r"([^A-Za-z_]|$)", ret)):
                 ret = kw + " " + ret
                 break
         return (ret, m.group(1))
@@ -207,6 +223,44 @@ def py_arity(mod: str, fn: str):
     return None
 
 
+def resolve_symbol(port_file: str, sym: str, pyfn: str, want_arity):
+    """The PoP annotation is not always the function's name: tools/file_state_helpers.c
+    carries "/* PoP: epoch @ tools/file_state.py:_fmt_ts */" while the port is
+    file_state_fmt_ts. Try the annotated symbol first, then any definition in the same file
+    whose name contains the Python name (leading underscores stripped) and whose arity
+    matches -- a port is usually named <prefix>_<py_fn>."""
+    path = os.path.join(REPO, port_file)
+    got = find_def(path, sym)
+    if got:
+        if want_arity is None:
+            return sym, got
+        n = len([p for p in split_params(got[1]) if p.strip() and p.strip() != "void"])
+        if n == want_arity:
+            return sym, got
+    base = pyfn.lstrip("_")
+    if not base:
+        return (sym, got) if got else (None, None)
+    try:
+        txt = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return (sym, got) if got else (None, None)
+    best = None
+    for m in re.finditer(r"\b([A-Za-z_]\w*" + re.escape(base) + r"\w*)\s*\(", txt):
+        cand = m.group(1)
+        if cand == sym:
+            continue
+        d = find_def(path, cand)
+        if not d:
+            continue
+        n = len([p for p in split_params(d[1]) if p.strip() and p.strip() != "void"])
+        if want_arity is None or n == want_arity:
+            best = (cand, d)
+            break
+    if best:
+        return best
+    return (sym, got) if got else (None, None)
+
+
 def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn="",
                 pass_null_token=True):
     ptypes = [param_info(p) for p in split_params(params)]
@@ -218,7 +272,7 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
     if pa is not None and pa != len(ptypes):
         return None, "arity mismatch py=%d c=%d" % (pa, len(ptypes))
     for _c, _n, k in ptypes:
-        if k in ("opaque", "double"):
+        if k == "opaque":
             return None, "param %s" % k
     r = norm_type(ret)
     if re.search(r"(^|[^A-Za-z_])(static|inline)([^A-Za-z_]|$)", r):
@@ -252,6 +306,10 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
             arglist.append("a%d" % j)
         elif kind == "bool":
             arglist.append("(strtol(%s, NULL, 10) != 0)" % src)
+        elif kind == "double":
+            # A double ARGUMENT converts exactly (strtod); only a double RETURN is
+            # unrenderable, because Python prints the shortest round-trip repr.
+            arglist.append("strtod(%s, NULL)" % src)
         else:
             arglist.append("(%s)strtol(%s, NULL, 10)" % (ctype, src))
     call = "%s(%s)" % (sym, ", ".join(arglist))
@@ -405,10 +463,14 @@ def main():
         harness = os.path.join(gd, "harness.c")
         orig = open(harness, encoding="utf-8", errors="replace").read()
         gorig = open(os.path.join(gd, "gate.json"), encoding="utf-8").read()
-        d = find_def(os.path.join(REPO, port_file), sym)
+        want = py_arity(g.get("py_module", ""), g.get("py_fn", ""))
+        real, d = resolve_symbol(port_file, sym, g.get("py_fn", ""), want)
         if not d:
             rows.append((name, "DEF NOT FOUND", "", ""))
             continue
+        if real and real != sym:
+            print("resolved %s -> %s" % (sym, real), flush=True)
+            sym = real
         ret, params = d
         text, why = gen_harness(name, g.get("c_fn") or g.get("py_fn"), sym, ret, params, port_file,
                                 g.get("inputs") or [], g.get("py_module", ""), g.get("py_fn", ""))
@@ -418,7 +480,8 @@ def main():
         if not a.apply:
             rows.append((name, "GENERATED", sym, port_file))
             continue
-        shutil.copyfile(harness, os.path.join(gd, "harness.sentinel.c"))
+        # The original stays in git history; a harness.sentinel.c beside it only
+        # adds a file the next sweep has to explain. `orig` (in memory) restores on failure.
         open(harness, "w", encoding="utf-8", newline="\n").write(text)
         g2 = dict(g)
         g2["c_fn"] = sym
@@ -461,7 +524,10 @@ def main():
             for name, gd, sym, port_file, g in cands:
                 if name not in crashed:
                     continue
-                d = find_def(os.path.join(REPO, port_file), sym)
+                want = py_arity(g.get("py_module", ""), g.get("py_fn", ""))
+                real, d = resolve_symbol(port_file, sym, g.get("py_fn", ""), want)
+                if real and real != sym:
+                    sym = real
                 if not d:
                     continue
                 text, why = gen_harness(name, g.get("c_fn") or g.get("py_fn"), sym, d[0], d[1],
