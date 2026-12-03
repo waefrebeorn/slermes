@@ -3,22 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_id_for",
+  "c_fn": "model_id_for",
   "py_module": "hermes_cli/web_routers/local_models.py",
   "py_fn": "_model_id_for",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_z_rmgy9i.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_45sbepdr.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_zjprc5cu.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_eq2k6dst.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_a4m_qlpj.txt"
+    "qwen2.5-7b-00002-of-00003.gguf",
+    "/models/qwen2.5-7b.gguf",
+    "llama-3.1-8b-00001-of-00004.gguf",
+    "notes",
+    "model-12345-of-00007"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_routers/local_models_gaps.c"
+    "src/hermes_cli/web_routers/local_models.c"
   ],
   "cflags": [
     "-I",
@@ -33,6 +30,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "MATCH"
 }

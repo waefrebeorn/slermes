@@ -31,9 +31,42 @@ int probe_range_support(const char *url) {
 }
 
 /* PoP: model_id_for @ hermes_cli/web_routers/local_models.py:_model_id_for */
+/* python: re.sub(r"-\d{5}-of-\d{5}$", "", gguf.stem)
+ *
+ *   stem = the file name without its final extension, so
+ *   "qwen2.5-7b-00002-of-00003.gguf" -> "qwen2.5-7b", and a name without the split
+ *   suffix keeps its stem ("qwen2.5-7b.gguf" -> "qwen2.5-7b", "notes" -> "notes").
+ *
+ * The previous body returned the argument untouched -- a stub that the gate could only
+ * ever report as PORT BLIND. Caller frees. */
 char *model_id_for(const char *gguf) {
     if (!gguf) return strdup("");
-    return strdup(gguf);
+    const char *base = gguf;
+    for (const char *p = gguf; *p; p++)
+        if (*p == '/' || *p == '\\') base = p + 1;
+    size_t n = strlen(base);
+    /* Path.stem: drop the last extension when there is one ('x.gguf' -> 'x'). */
+    const char *dot = NULL;
+    for (size_t i = n; i > 0; i--) {
+        if (base[i - 1] == '.') { dot = base + i - 1; break; }
+    }
+    size_t stem_n = (dot && dot != base) ? (size_t)(dot - base) : n;
+    /* Trailing "-NNNNN-of-NNNNN": 15 characters ('-', 5 digits, "-of-", 5 digits). */
+    if (stem_n >= 15) {
+        const char *tail = base + stem_n - 15;
+        int ok = tail[0] == '-'
+              && tail[6] == '-' && tail[7] == 'o' && tail[8] == 'f' && tail[9] == '-';
+        for (int i = 1; ok && i <= 5; i++)
+            if (tail[i] < '0' || tail[i] > '9') ok = 0;
+        for (int i = 10; ok && i <= 14; i++)
+            if (tail[i] < '0' || tail[i] > '9') ok = 0;
+        if (ok) stem_n -= 15;
+    }
+    char *out = (char *)malloc(stem_n + 1);
+    if (!out) return strdup("");
+    memcpy(out, base, stem_n);
+    out[stem_n] = '\0';
+    return out;
 }
 
 /* PoP: variant_files_on_disk @ hermes_cli/web_routers/local_models.py:_variant_files_on_disk */
