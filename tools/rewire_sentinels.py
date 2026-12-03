@@ -223,6 +223,28 @@ def py_arity(mod: str, fn: str):
     return None
 
 
+def py_is_method(mod: str, fn: str):
+    """Is the live function a method (first parameter self/cls)? The twin cannot build a
+    receiver from the fixture text: it passes the text as `self`, so a property answers
+    the same cup for every input while the C port -- wired to a bool or a field -- varies.
+    Measured on hermes_cli/gateway.py:running: C varied, the twin answered True five times,
+    and the gate read TWIN BLIND (blaming the twin for a shape the fixture cannot express)."""
+    import ast
+    p = os.path.join(os.path.expanduser("~/hermes-agent"), mod.replace("/", os.sep))
+    if not os.path.exists(p):
+        return False
+    try:
+        tree = ast.parse(open(p, encoding="utf-8", errors="replace").read())
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
+            a = node.args
+            first = (a.posonlyargs + a.args)[0].arg if (a.posonlyargs + a.args) else ""
+            return first in ("self", "cls")
+    return False
+
+
 def resolve_symbol(port_file: str, sym: str, pyfn: str, want_arity):
     """The PoP annotation is not always the function's name: tools/file_state_helpers.c
     carries "/* PoP: epoch @ tools/file_state.py:_fmt_ts */" while the port is
@@ -268,6 +290,8 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
         ptypes = [p for p in ptypes if p is not None]
     if len(ptypes) == 0:
         return None, "arity 0"
+    if pymod and pyfn and py_is_method(pymod, pyfn):
+        return None, "method receiver"
     pa = py_arity(pymod, pyfn) if pymod and pyfn else None
     if pa is not None and pa != len(ptypes):
         return None, "arity mismatch py=%d c=%d" % (pa, len(ptypes))

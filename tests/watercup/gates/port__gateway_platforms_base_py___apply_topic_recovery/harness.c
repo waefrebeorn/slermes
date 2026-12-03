@@ -1,32 +1,38 @@
-/* gate: port__gateway_platforms_base_py___apply_topic_recovery
- *
- * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
- * string "_apply_topic_recovery" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src/gateway/platforms/platforms_base_helpers.c, char *)
- * and is called below.
- */
+/* gate: port__gateway_platforms_base_py___apply_topic_recovery — GAP sentinel for gateway/platforms/base.py:_apply_topic_recovery */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-extern char * gw_base__apply_topic_recovery(const char *thread_id);
+/* No C port exists — this is a REAL_GAP function */
+static int gap_sentinel(const char *input) {
+    (void)input;
+    return 0;
+}
+
+static void trace_one(const char *input) {
+    WCUP_BEGIN("_apply_topic_recovery");
+    int result = gap_sentinel(input);
+#if 1
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%s", "_apply_topic_recovery");
+    WCUP_VALSTR(buf);
+#else
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%d", (int)result);
+    WCUP_VALSTR(buf);
+#endif
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("_apply_topic_recovery");
+}
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _apply_topic_recovery <input>...\n", argv[0]); return 2; }
-    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        int idx = i - 2;
-        (void)idx;
-        (void)n;
-        WCUP_BEGIN("_apply_topic_recovery");
-        char *r = gw_base__apply_topic_recovery(argv[i]);
-        WCUP_VALSTR(r ? r : "");
-        free(r);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_apply_topic_recovery");
+        trace_one(argv[i]);
     }
     return 0;
 }

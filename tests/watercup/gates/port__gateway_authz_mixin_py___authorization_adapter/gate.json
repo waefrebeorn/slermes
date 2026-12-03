@@ -14,8 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/gateway/authz_mixin.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,6 +27,5 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "GATE DEFECT"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

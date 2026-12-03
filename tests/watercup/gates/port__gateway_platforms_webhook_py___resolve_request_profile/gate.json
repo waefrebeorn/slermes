@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "whk_resolve_request_profile",
+  "c_fn": "_resolve_request_profile",
   "py_module": "gateway/platforms/webhook.py",
   "py_fn": "_resolve_request_profile",
   "inputs": [
@@ -14,8 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/gateway/platforms/webhook_ports.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,6 +27,5 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "FIXTURE UNFIT"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

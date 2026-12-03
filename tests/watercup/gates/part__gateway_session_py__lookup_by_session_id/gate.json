@@ -14,8 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/gateway/gw_session.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
