@@ -251,7 +251,18 @@ def py_is_method(mod: str, fn: str):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
             a = node.args
             first = (a.posonlyargs + a.args)[0].arg if (a.posonlyargs + a.args) else ""
-            return first in ("self", "cls")
+            if first not in ("self", "cls"):
+                return False
+            # A method that IGNORES its receiver is still measurable: call_fn passes the
+            # input as `self` and the neighbouring inputs as the real parameters, and the
+            # body never looks at `self`. Only a receiver the body reads (a property, or a
+            # method over state) cannot be built from text.
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Name) and sub.id == first:
+                    return True
+                if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)                         and sub.value.id == first:
+                    return True
+            return False
     return False
 
 

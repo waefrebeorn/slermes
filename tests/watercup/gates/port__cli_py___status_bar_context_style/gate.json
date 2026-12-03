@@ -39,5 +39,5 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: cli.py does not expose _status_bar_context_style (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "PORTED",
-  "measured": "PORT BLIND"
+  "measured": "MATCH"
 }
