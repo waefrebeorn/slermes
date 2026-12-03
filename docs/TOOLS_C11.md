@@ -337,3 +337,22 @@ The 78 are not "unported" in the usual sense -- those functions are called throu
 (`ri3_call(c, "automatic_notices_allowed", ...)` hands the call to a scripted io map by name), so the
 logic may be inline in the flow port while no symbol of that name exists. That is a composition
 question, not a stubbing question, and the two must not be conflated in a progress number.
+
+### The fleet census (34 scripts, 240 s cap) and what TIMEOUT means
+
+Measured with `wc_audits`: **23 OK, 3 CRASH, 5 TIMEOUT, 3 other**, `tree: 0 tracked path(s) changed`.
+
+The 3 CRASHes are one bug: a `null` fixture line, `json.loads` returns `None`, `rec.get(...)` raises.
+(`audit_input_reach.py` is replaced by `wc_reach`; `audit_input_dependence.py` and
+`audit_links_product.py` — the latter now `wc_links` — are the others.)
+
+**TIMEOUT is a budget, not a death certificate.** Measured directly:
+
+| script | evidence |
+| --- | --- |
+| `audit_oracle_fields.py` | `--limit 40` = 12.5 s, `--limit 200 --jobs 6` = 76 s, 197/197 areas clean. 0.38 s/area ⇒ the full 2,548-area walk is ~16 min, so a 240 s cap *cannot* see it |
+| `audit_oracle_coverage.py`, `audit_oracle_discrimination.py`, `poison_sweep.py` | same shape: 439 / 400+ line walkers with `--jobs` defaults of 6/8/4 and `--limit 0` |
+| `audit_goto_skips.py` | different cause: no CLI at all, and it runs `cc -fsyntax-only -Wjump-misses-init` **once per .c file** across ~4,850 files |
+
+So "5 dead instruments" was my inference from a 240 s cap, not a measurement. The next step for
+`audit_goto_skips` is batching compiler invocations (20 files per call), not deleting the audit.
