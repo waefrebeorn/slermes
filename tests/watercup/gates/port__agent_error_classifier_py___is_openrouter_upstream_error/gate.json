@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_error_classifier__is_openrouter_upstream_error",
+  "c_fn": "ec_is_openrouter_upstream_error",
   "py_module": "agent/error_classifier.py",
   "py_fn": "_is_openrouter_upstream_error",
   "inputs": [
@@ -15,11 +15,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/agent/error_classifier.c",
-    "src/hermes_cli/model_catalog.c"
+    "src/agent/error_classifier_message.c",
+    "src/agent/error_classifier.c"
   ],
   "cflags": [
     "-I",
@@ -34,9 +31,11 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "duplicate binding: this directory and agent_error_classifier_py___is_openrouter_upstream_error both point at agent/error_classifier.py:_is_openrouter_upstream_error. Only one claim per function may be counted, and agent_error_classifier_py___is_openrouter_upstream_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "superseded_by": "agent_error_classifier_py___is_openrouter_upstream_error"
+  "superseded_by": "agent_error_classifier_py___is_openrouter_upstream_error",
+  "measured": "MATCH",
+  "measured_note": "8 cases: provider name, metadata.provider_name, metadata.raw, stripped+case-folded message and provider, near-miss message, error not a dict, uppercase message with empty metadata."
 }

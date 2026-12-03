@@ -86,3 +86,43 @@ char *ec_extract_message(const char *error_str, const char *body_json) {
     if (n > EC_MSG_MAX) { msg[EC_MSG_MAX] = 0; }
     return msg;
 }
+
+/* _is_openrouter_upstream_error(body, provider): OpenRouter's "Provider returned error" wrapper.
+ * The strstr version in error_classifier.c compares the raw message without .strip() and decides the
+ * metadata branch by looking for substrings anywhere in the body; a provider literally named
+ * "openrouter" is the only case it gets right. */
+int ec_is_openrouter_upstream_error(const char *body_json, const char *provider) {
+    char *perr = NULL;
+    json_t *body = body_json ? json_parse(body_json, &perr) : NULL;
+    free(perr);
+    if (!body || body->type != JSON_OBJECT) { if (body) json_free(body); return 0; }
+
+    json_t *err = json_obj_get(body, "error");
+    if (!err || err->type != JSON_OBJECT) { json_free(body); return 0; }
+
+    json_t *msg = json_obj_get(err, "message");
+    const char *mtext = (msg && msg->type == JSON_STRING) ? msg->str_val : "";
+    char *mt = trim_dup(mtext);
+    int match = 0;
+    if (mt) {
+        for (char *p = mt; *p; p++) *p = (char)tolower((unsigned char)*p);
+        match = !strcmp(mt, "provider returned error");
+        free(mt);
+    }
+    if (!match) { json_free(body); return 0; }
+
+    char *pt = trim_dup(provider ? provider : "");
+    int by_name = 0;
+    if (pt) {
+        for (char *p = pt; *p; p++) *p = (char)tolower((unsigned char)*p);
+        by_name = !strcmp(pt, "openrouter");
+        free(pt);
+    }
+    if (by_name) { json_free(body); return 1; }
+
+    json_t *meta = json_obj_get(err, "metadata");
+    int shaped = (meta && meta->type == JSON_OBJECT) &&
+                 (json_obj_get(meta, "raw") != NULL || json_obj_get(meta, "provider_name") != NULL);
+    json_free(body);
+    return shaped ? 1 : 0;
+}

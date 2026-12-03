@@ -140,85 +140,12 @@ char *cli_agent_error_classifier__extract_message(const char *error_json)
 /* Port of Python agent/error_classifier.py:_is_openrouter_upstream_error */
 /* Detect OpenRouter's aggregator-wrapped upstream provider errors.
  * body is a JSON object string; provider is the configured provider slug. */
-int cli_agent_error_classifier__is_openrouter_upstream_error(
-    const char *body_json, const char *provider)
+int ec_is_openrouter_upstream_error(const char *body_json, const char *provider);
+
+int cli_agent_error_classifier__is_openrouter_upstream_error(const char *body_json,
+                                                             const char *provider)
 {
-    if (!body_json) return 0;
-
-    /* Cheap prefix check: body must contain an "error" object. */
-    const char *err = strstr(body_json, "\"error\"");
-    if (!err) return 0;
-    /* The "error" we want must be an object (followed by '{'). A bare
-     * "error_code"/"error_message" key would be a false positive, but the
-     * Python check requires err to be a dict, so we require a '{'. */
-    const char *p = err + 7; /* skip '"error"' */
-    while (*p == ' ' || *p == '\t' || *p == ':') p++;
-    if (*p != '{') return 0;
-
-    /* Walk to the error object's "message" field. */
-    const char *msg = strstr(p, "\"message\"");
-    if (!msg) return 0;
-    msg += 9; /* skip '"message"' */
-    while (*msg == ' ' || *msg == '\t' || *msg == ':') msg++;
-    if (*msg != '"') return 0;
-    msg++; /* skip opening quote */
-
-    /* Extract the outer message, lower-cased for comparison. */
-    char buf[512];
-    size_t i = 0;
-    while (*msg && *msg != '"' && i + 1 < sizeof(buf)) {
-        buf[i++] = (char)tolower((unsigned char)*msg);
-        msg++;
-    }
-    buf[i] = '\0';
-    if (strcmp(buf, "provider returned error") != 0) {
-        return 0;
-    }
-
-    /* Require either the explicit OpenRouter provider OR the metadata shape. */
-    const char *provider_lower = provider ? provider : "";
-    /* lower-case the provider slug */
-    char pl[128];
-    size_t j = 0;
-    for (; provider_lower[j] && j + 1 < sizeof(pl); j++) {
-        pl[j] = (char)tolower((unsigned char)provider_lower[j]);
-    }
-    pl[j] = '\0';
-    if (strcmp(pl, "openrouter") == 0) {
-        return 1;
-    }
-
-    /* Look for metadata with "raw" or "provider_name". */
-    const char *metadata = strstr(p, "\"metadata\"");
-    if (metadata) {
-        metadata += 10; /* skip '"metadata"' */
-        while (*metadata == ' ' || *metadata == '\t' || *metadata == ':') metadata++;
-        if (*metadata == '{') {
-            const char *end = metadata;
-            int depth = 0;
-            for (; *end; end++) {
-                if (*end == '{') depth++;
-                else if (*end == '}') {
-                    depth--;
-                    if (depth == 0) { end++; break; }
-                }
-            }
-            size_t meta_len = (size_t)(end - metadata);
-            /* Check for "raw" or "provider_name" inside the metadata object. */
-            if (meta_len > 0) {
-                char *meta = (char *)malloc(meta_len + 1);
-                if (meta) {
-                    memcpy(meta, metadata, meta_len);
-                    meta[meta_len] = '\0';
-                    int found = (strstr(meta, "\"raw\"") != NULL)
-                                || (strstr(meta, "\"provider_name\"") != NULL);
-                    free(meta);
-                    if (found) return 1;
-                }
-            }
-        }
-    }
-    return 0;
+    return ec_is_openrouter_upstream_error(body_json, provider);
 }
 
 /* PoP: string @ agent/error_classifier.py:_extract_upstream_provider_name */

@@ -1,0 +1,10 @@
+[
+  "{\"body\": {\"error\": {\"message\": \"Provider returned error\"}}, \"provider\": \"openrouter\"}",
+  "{\"body\": {\"error\": {\"message\": \"Provider returned error\"}}, \"provider\": \"anthropic\"}",
+  "{\"body\": {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"provider_name\": \"deepseek\"}}}, \"provider\": \"anthropic\"}",
+  "{\"body\": {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"raw\": {\"x\": 1}}}}, \"provider\": \"custom\"}",
+  "{\"body\": {\"error\": {\"message\": \"  Provider returned error  \"}}, \"provider\": \"  OpenRouter  \"}",
+  "{\"body\": {\"error\": {\"message\": \"Provider returned error!\"}}, \"provider\": \"openrouter\"}",
+  "{\"body\": {\"error\": \"plain string\"}, \"provider\": \"openrouter\"}",
+  "{\"body\": {\"error\": {\"message\": \"PROVIDER RETURNED ERROR\", \"metadata\": {}}}, \"provider\": \"nous\"}"
+]
