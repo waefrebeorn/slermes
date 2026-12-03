@@ -65,50 +65,90 @@ static void quote_win(const char *s, char *dst, size_t cap) {
     dst[o] = '\0';
 }
 
+/* CreateProcess, not _popen. Three separate cmd.exe quoting rules (inner quotes
+ * doubled, no forward slashes, an extra wrapping pair) each silently truncated the
+ * command line: the harness printed "usage:" with the correct label, meaning argc
+ * came up short and not one candidate was ever actually measured. wc_fast has spawned
+ * these same harnesses correctly for thousands of gates with the code below. */
 static int run_harness(const char *exe, const char *label, char *const argv[], int n,
                        char *out, size_t cap) {
-    /* cmd /c strips the outer quotes when the command line starts with one, so the
-     * whole thing is wrapped in an extra pair: ""prog" "arg" "arg"" */
-    static char cmd[65536]; size_t off = 0; char one[16384];
-    cmd[off++] = '"';
-    /* cmd.exe treats a forward slash as a switch delimiter, so a path like
-     * C:/Users/... is rejected outright. */
-    char exe_b[MAX_PATH * 2];
-    snprintf(exe_b, sizeof exe_b, "%s", exe);
-    for (char *q = exe_b; *q; q++) if (*q == '/') *q = '\\';
-    quote_cmd(exe_b, one, sizeof one);
-    off += (size_t)snprintf(cmd + off, sizeof cmd - off, "%s ", one);
-    quote_cmd(label, one, sizeof one);
-    off += (size_t)snprintf(cmd + off, sizeof cmd - off, "%s ", one);
-    for (int i = 0; i < n && off < sizeof cmd - 32; i++) {
-        quote_cmd(argv[i], one, sizeof one);
-        off += (size_t)snprintf(cmd + off, sizeof cmd - off, "%s ", one);
+    char *args[64];
+    int k = 0;
+    args[k++] = (char *)exe;
+    args[k++] = (char *)label;
+    for (int i = 0; i < n && k < 63; i++) args[k++] = argv[i];
+    args[k] = NULL;
+
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    HANDLE rd = NULL, wr = NULL;
+    if (!CreatePipe(&rd, &wr, &sa, 0)) return -1;
+    SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+
+    static char cmdline[65536];
+    size_t off = 0;
+    cmdline[0] = '\0';
+    for (int i = 0; args[i] && off + 2 < sizeof cmdline; i++) {
+        cmdline[off++] = '"';
+        for (const char *q = args[i]; *q && off + 3 < sizeof cmdline; q++) {
+            int bs = 0;
+            while (*q == '\\') { bs++; q++; if (!*q) break; }
+            if (!*q) { while (bs-- > 0 && off + 3 < sizeof cmdline) cmdline[off++] = '\\'; break; }
+            if (*q == '"') {
+                for (int b = 0; b <= bs && off + 3 < sizeof cmdline; b++) cmdline[off++] = '\\';
+                if (off + 2 < sizeof cmdline) cmdline[off++] = '"';
+            } else {
+                for (int b = 0; b < bs && off + 3 < sizeof cmdline; b++) cmdline[off++] = '\\';
+                cmdline[off++] = *q;
+            }
+        }
+        if (off + 2 < sizeof cmdline) { cmdline[off++] = '"'; cmdline[off++] = ' '; }
+        cmdline[off] = '\0';
     }
-    if (off + 2 < sizeof cmd) { cmd[off++] = '"'; cmd[off] = '\0'; }
-    FILE *p = _popen(cmd, "rb");
-    if (!p) return -1;
-    size_t got = fread(out, 1, cap - 1, p);
-    out[got] = '\0';
-    return _pclose(p);
+
+    STARTUPINFOA si; PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof si); memset(&pi, 0, sizeof pi);
+    si.cb = sizeof si;
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdOutput = wr; si.hStdError = wr; si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+
+    if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+        CloseHandle(rd); CloseHandle(wr);
+        return -1;
+    }
+    CloseHandle(wr);
+    size_t used = 0; DWORD got = 0;
+    while (used + 1 < cap &&
+           ReadFile(rd, out + used, (DWORD)(cap - 1 - used), &got, NULL) && got > 0) used += got;
+    out[used] = '\0';
+    bool to = (WaitForSingleObject(pi.hProcess, 20000) == WAIT_TIMEOUT);
+    if (to) { TerminateProcess(pi.hProcess, 124); WaitForSingleObject(pi.hProcess, 3000); }
+    DWORD rc = 0;
+    GetExitCodeProcess(pi.hProcess, &rc);
+    CloseHandle(pi.hProcess); CloseHandle(pi.hThread); CloseHandle(rd);
+    return to ? -2 : (int)rc;
 }
 
-static int cups_of(const char *out, char cups[][64], int cap) {
+static int cups_of(const char *out, char cups[][160], int cap) {
     int n = 0;
     const char *p = out;
     while (*p && n < cap) {
         const char *e = p;
         while (*e && *e != '\n') e++;
         size_t len = (size_t)(e - p);
+        if (len > 159) len = 159;   /* keep the head of a long JSON answer */
         /* A cup is a hex token; "usage: ..." and any other chatter must not count,
          * or a harness that refuses its arguments looks like a varying answer.
          * Measured: the singleton "0" set was accepted as 2 cups, and the gate then
          * reported NON-DISCRIMINATING when the real runner judged it. */
-        int hexish = len >= 8 && len < 64;
-        for (size_t k = 0; hexish && k < len; k++) {
-            char c = p[k];
-            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) hexish = 0;
-        }
-        if (hexish) {
+        /* A cup is whatever the harness printed -- a hex digest for most gates, a
+         * JSON blob for others (measured: format_profile_label's answer starts with
+         * "{"). Requiring hex threw those away and reported a live gate as CONSTANT.
+         * Only the harness's own diagnostics are excluded, because a "usage:" line is
+         * argument trouble rather than an answer. */
+        int hexish = !(len >= 6 && (strncmp(p, "usage:", 6) == 0 ||
+                                    strncmp(p, "error:", 6) == 0 ||
+                                    strncmp(p, "ERROR", 5) == 0));
+        if (hexish && len > 0) {
             memcpy(cups[n], p, len);
             cups[n][len] = '\0';
             /* trim a trailing CR */
@@ -121,7 +161,7 @@ static int cups_of(const char *out, char cups[][64], int cap) {
     return n;
 }
 
-static int distinct(const char cups[][64], int n) {
+static int distinct(const char cups[][160], int n) {
     int d = 0;
     for (int i = 0; i < n; i++) {
         int seen = 0;
@@ -186,14 +226,19 @@ int main(int argc, char **argv) {
                 nb++;
             }
 
-        char cups[MAX_IN][64];
+        char cups[MAX_IN][160];
         char *argp[MAX_IN];
-        int rc = run_harness(exe, label, argp, 0, buf, sizeof buf);   /* existence probe */
+        /* No zero-argument probe here: it made the harness print usage and exit 2,
+         * and that exit code then gated the real base probe out of existence, so no
+         * gate was ever measured against its own inputs. */
+        int rc = 0;
         int best = -1, bestn = 0, bestd = 0;
         char chosen[MAX_IN][1024];
 
         /* base first */
         for (int i = 0; i < nb; i++) argp[i] = base[i];
+        if (getenv("WCREF_DEBUG"))
+            fprintf(stderr, "  BASE rc=%d nb=%d out=%.120s\n", rc, nb, buf);
         if (nb >= 2 && rc == 0) {
             if (run_harness(exe, label, argp, nb, buf, sizeof buf) == 0) {
                 int nc = cups_of(buf, cups, MAX_IN);
