@@ -266,3 +266,25 @@ in **0.8 s**.
 A tool is not ported by rewriting it in C11 syntax: it is ported when its output
 matches the Python tool's output on the same inputs, recorded, and the Python file
 is deleted in the same commit. Otherwise there are two tools and no truth.
+
+### `tools/wc_symbols.c` — and why the Python audit it resembles is NOT replaced
+
+`wc_symbols` asks whether each object still defines the symbols `build/.dupes_symbols.json` records
+for it. On this tree: **35,785 indexed symbols, 3 absent** — and all three are my own moves this
+session (`event_from_row`, `room_from_row`, `user_event_id` left `hosted_rooms_gaps2.o` /
+`hosted_rooms_gaps3.o` for `hosted_rooms_rows.c`). 80 indexed objects no longer exist.
+
+`audit_object_symbols.py` asks a different question — it scans the SOURCE for definitions and checks
+the object — and its verdicts carry a wrong label. Its worst line is:
+
+```
+STALE lib\libdb\sqlite3.c: 1337 defined-but-absent, e.g. ['corruptPageError', 'disable_simulated_io_errors', ...]
+```
+
+`corruptPageError` sits under `#ifdef SQLITE_DEBUG` (sqlite3.c line ~70268); `enable_simulated_io_errors`
+is `SQLITE_TEST`. A release build cannot contain them and no rebuild will add them. "STALE" sends you
+to rebuild a 9 MB amalgamation to fix nothing — 1,337 of its 89 candidates are this.
+
+So the Python audit stays until a C replacement does the source-side scan AND can say `#IFDEF`
+instead of `STALE`. `wc_symbols` is the compiled-truth half, not a replacement: it answers "did the
+object keep what the index says", which the source scan cannot answer at all.
