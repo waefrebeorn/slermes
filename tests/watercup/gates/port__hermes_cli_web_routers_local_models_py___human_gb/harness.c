@@ -4,18 +4,19 @@
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_human_gb";
-}
+/* WIRED TO THE PORT. This file used to be a GAP SENTINEL: it returned the literal string
+ * "_human_gb" without calling anything, so the gate reported PORT BLIND on every input
+ * whatever the port did. The port exists (src/hermes_cli/web_routers/port_local_models.c,
+ * lm_human_gb: double -> "%.1f GB" of n/2^30) and was simply never called. */
+extern char *lm_human_gb(double n);   /* caller frees */
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _human_gb <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_human_gb");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = lm_human_gb(strtod(argv[i], NULL));
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

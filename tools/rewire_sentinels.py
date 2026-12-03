@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""Wire gap-sentinel gates to the port that already exists.
+
+A gate whose harness contains gap_sentinel() returns a literal string without calling
+anything: it reports PORT BLIND on every input, and no C change can ever turn it green.
+13,877 harnesses in this tree are like that; 8,646 of them name a Python origin whose
+port exists (the port files carry "/* PoP: sym @ module.py:fn */").
+
+This tool rewrites such a harness to CALL the port, keeping the watercup contract
+(WCUP_BEGIN / call / WCUP_VAL* / WCUP_FINALIZE / print / WCUP_END, one cup per input).
+It only touches signatures it can generate exactly:
+
+    return:  int/long/short/unsigned/size_t/int64_t/uint32_t/bool   -> WCUP_VALINT (or True/False)
+             char * / const char *                                  -> WCUP_VALSTR
+    params:  const char */char * -> argv[i];  int family -> strtol;  bool -> strtol != 0
+
+Anything else (double, float, struct pointers, >1 param) is left alone and reported,
+because a guessed conversion would produce a believable wrong answer.
+
+Every harness is rebuilt with wc_run.build_harness (the same path fast.sh uses) and
+measured with wc_fast; a build failure restores the sentinel verbatim. Nothing is
+declared fixed here -- the verdict comes from the tool that ran.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GATES = os.path.join(REPO, "tests", "watercup", "gates")
+BUILD = os.path.join(REPO, "tests", "watercup", "build")
+PY = os.environ.get("WATERCUP_PYTHON", r"C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe")
+WCFAST = os.path.join(BUILD, "wc_fast.exe")
+
+POP = re.compile(r"PoP:\s*(\w+)\s*@\s*([\w/.]+\.py):(\w+)")
+INT_T = re.compile(r"\b(int|long|short|unsigned|size_t|int64_t|uint64_t|int32_t|uint32_t|intptr_t|ssize_t)\b")
+STR_T = re.compile(r"\bchar\s*\*|\bchar\s+const\s*\*")
+DBL_T = re.compile(r"\b(double|float)\b")
+
+
+def norm_type(t: str) -> str:
+    t = re.sub(r"\s+", " ", t.strip())
+    return t
+
+
+def split_params(s: str):
+    out, depth, cur = [], 0, ""
+    for ch in s:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
+def param_info(decl: str):
+    """-> (C type text, name, kind) or None when the type is not safely convertible."""
+    d = re.sub(r"/\*.*?\*/", " ", decl.strip(), flags=re.S).strip()
+    if d in ("void", ""):
+        return None
+    if "(*" in d or "struct " in d or "union " in d or re.search(r"\*\s*\*", d):
+        return ("", "", "opaque")
+    m = re.search(r"([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*$", d)
+    name = m.group(1) if m else ""
+    ctype = d[: m.start(1)].strip() if m else d
+    if STR_T.search(ctype):
+        return (ctype, name, "str")
+    if DBL_T.search(ctype):
+        return (ctype, name, "double")
+    if "bool" in ctype or "_Bool" in ctype:
+        return (ctype, name, "bool")
+    if INT_T.search(ctype):
+        return (ctype, name, "int")
+    return (ctype, name, "opaque")
+
+
+def find_def(src_path: str, sym: str):
+    try:
+        txt = open(src_path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+    # definition whose body opens after the parameter list; take the LAST match so a
+    # prototype earlier in the file cannot win.
+    pat = re.compile(r"^([A-Za-z_][A-Za-z0-9_ \t\*]*?)\b" + re.escape(sym) + r"\s*\(([^;{]*)\)\s*\{",
+                     re.M | re.S)
+    last = None
+    for m in pat.finditer(txt):
+        last = m
+    if not last:
+        # allow a definition split as "ret\nsym(...)" with the return on its own line
+        pat2 = re.compile(r"\b" + re.escape(sym) + r"\s*\(([^;{]*)\)\s*\{", re.S)
+        for m in pat2.finditer(txt):
+            last = m
+        if not last:
+            return None
+        start = txt.rfind("\n", 0, last.start())
+        prev = txt[txt.rfind("\n", 0, start) + 1:start].strip()
+        return (prev or "int", last.group(1))
+    return (last.group(1).strip(), last.group(2))
+
+
+def py_returns_bool(mod: str, fn: str):
+    """Does the PYTHON side answer a bool? Then str(result) is "True"/"False" and a C int
+    must be printed that way, or every case mismatches on the representation alone."""
+    import ast
+    p = os.path.join(os.path.expanduser("~/hermes-agent"), mod.replace("/", os.sep))
+    if not os.path.exists(p):
+        return False
+    try:
+        tree = ast.parse(open(p, encoding="utf-8", errors="replace").read())
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
+            if node.returns is not None:
+                ann = ast.unparse(node.returns)
+                if "bool" in ann:
+                    return True
+            vals = [r.value for r in ast.walk(node) if isinstance(r, ast.Return) and r.value is not None]
+            if vals and all(
+                isinstance(v, ast.Constant) and isinstance(v.value, bool)
+                or isinstance(v, (ast.Compare, ast.UnaryOp, ast.BoolOp))
+                for v in vals
+            ):
+                return True
+            return False
+    return False
+
+
+def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn=""):
+    ptypes = [param_info(p) for p in split_params(params)]
+    if any(p is None for p in ptypes):
+        ptypes = [p for p in ptypes if p is not None]
+    if len(ptypes) == 0:
+        return None, "arity 0"
+    for _c, _n, k in ptypes:
+        if k in ("opaque", "double"):
+            return None, "param %s" % k
+    r = norm_type(ret)
+    if re.match(r"^(static|inline|extern)", r):
+        # A static function cannot be linked from the harness TU: wiring it would only
+        # produce "multiple storage classes" at build time.
+        return None, "not linkable (%s)" % r.split()[0]
+    if STR_T.search(r):
+        rkind, rtype = "str", r
+    elif INT_T.search(r) or "bool" in r or "_Bool" in r:
+        rkind, rtype = ("bool" if ("bool" in r or "_Bool" in r) else "int"), r
+    else:
+        return None, "return %s" % (r or "?")
+
+    # Argument convention, copied from the harnesses that were written by hand:
+    #   param 0 is argv[i]; param j>=1 is argv[2 + (idx + j) % n].
+    # The refixture's window trick relies on exactly this pairing, and the twin crosses
+    # its arguments the same way, so an N-parameter function is testable from a flat list.
+    def conv(kind, ctype, src):
+        if kind == "str":
+            return src
+        if kind == "bool":
+            return "(strtol(%s, NULL, 10) != 0)" % src
+        return "(%s)strtol(%s, NULL, 10)" % (ctype, src)
+
+    decl_lines, arglist = [], []
+    for j, (ctype, _pname, kind) in enumerate(ptypes):
+        if j == 0:
+            arglist.append(conv(kind, ctype, "argv[i]"))
+        else:
+            decl_lines.append("        const char *row%d = argv[2 + (idx + %d) %% n];\n" % (j, j))
+            arglist.append(conv(kind, ctype, "row%d" % j))
+    call = "%s(%s)" % (sym, ", ".join(arglist))
+
+    if rkind == "int" and py_returns_bool(pymod, pyfn):
+        rkind = "bool"
+
+    if rkind == "str":
+        body = ('''        char *r = %s;\n''' % call
+                + '''        WCUP_VALSTR(r ? r : "");\n''')
+        if "const" not in r:
+            body += "        free(r);\n"
+    elif rkind == "bool":
+        body = ('''        int r = (int)%s;\n''' % call
+                + '''        WCUP_VALSTR(r ? "True" : "False");\n''')
+    else:
+        body = '''        WCUP_VALINT(%s);\n''' % call
+
+    hdr = (
+        "/* gate: " + name + "\n"
+        " *\n"
+        " * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal\n"
+        " * string \"" + label + "\" without calling anything, so the gate reported PORT BLIND on\n"
+        " * every input whatever the port did. The port exists (" + port_file + ", " + rtype + ")\n"
+        " * and is called below.\n"
+        " */\n"
+        "#include <stdio.h>\n"
+        "#include <stdlib.h>\n"
+        "#include <string.h>\n"
+        "#include \"watercup.h\"\n\n"
+        "extern " + rtype + " " + sym + "(" + (params or "void") + ");\n\n"
+        "int main(int argc, char **argv) {\n"
+        "    if (argc < 3) { fprintf(stderr, \"usage: %s " + label + " <input>...\\n\", argv[0]); return 2; }\n"
+        "    int n = argc - 2;\n"
+        "    for (int i = 2; i < argc; i++) {\n"
+        "        int idx = i - 2;\n"
+        "        (void)idx;\n"
+        "        (void)n;\n"
+        + "".join(decl_lines)
+        + "        WCUP_BEGIN(\"" + label + "\");\n"
+    )
+    ftr = (
+        "        char cup[32];\n"
+        "        WCUP_FINALIZE(cup, sizeof cup);\n"
+        "        printf(\"%s\\n\", cup);\n"
+        "        WCUP_END(\"" + label + "\");\n"
+        "    }\n"
+        "    return 0;\n"
+        "}\n"
+    )
+    return hdr + body + ftr, None
+
+
+def build_index():
+    ports = {}
+    for root, _d, files in os.walk(os.path.join(REPO, "src")):
+        for f in files:
+            if not f.endswith(".c"):
+                continue
+            p = os.path.join(root, f)
+            try:
+                txt = open(p, encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            if "PoP:" not in txt:
+                continue
+            for m in POP.finditer(txt):
+                sym, mod, fn = m.group(1), m.group(2), m.group(3)
+                ports.setdefault((mod, fn), []).append(
+                    (sym, os.path.relpath(p, REPO).replace("\\", "/")))
+    return ports
+
+
+def candidates(limit=None, only=None):
+    ports = build_index()
+    out = []
+    for name in sorted(os.listdir(GATES)):
+        if only and name not in only:
+            continue
+        gd = os.path.join(GATES, name)
+        h, gj = os.path.join(gd, "harness.c"), os.path.join(gd, "gate.json")
+        if not (os.path.exists(h) and os.path.exists(gj)):
+            continue
+        try:
+            htxt = open(h, encoding="utf-8", errors="replace").read()
+            g = json.load(open(gj, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if "gap_sentinel" not in htxt:
+            continue
+        ent = ports.get((g.get("py_module"), g.get("py_fn")))
+        if not ent:
+            continue
+        syms = {s for s, _ in ent}
+        if len(syms) > 1:
+            continue          # ambiguous: two ports claim the same origin
+        out.append((name, gd, ent[0][0], ent[0][1], g))
+        if limit and len(out) >= limit:
+            break
+    return out
+
+
+def build_one(gd, g):
+    code = r'''
+import json, os, sys
+sys.path.insert(0, os.path.join(os.getcwd(), "tests", "watercup"))
+import wc_run
+gd = sys.argv[1]
+g = json.load(open(os.path.join(gd, "gate.json"), encoding="utf-8"))
+out = wc_run.build_harness(gd, g, force=True)
+print("OK", out)
+'''
+    r = subprocess.run([PY, "-c", code, gd], cwd=REPO, capture_output=True, text=True)
+    return (r.returncode == 0 and "OK" in r.stdout), (r.stdout + r.stderr)[-2000:]
+
+
+def measure(names, workers):
+    lst = os.path.join(BUILD, "_rewire_list.txt")
+    outj = os.path.join(BUILD, "_rewire_out.jsonl")
+    with open(lst, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(names) + "\n")
+    env = dict(os.environ, WATERCUP_PYTHON=PY)
+    r = subprocess.run([WCFAST, "--repo", REPO, "--gates", lst, "--workers", str(workers),
+                        "--timeout", "60", "--out", outj], capture_output=True, text=True, env=env)
+    verdicts = {}
+    if os.path.exists(outj):
+        for line in open(outj, encoding="utf-8"):
+            line = line.strip()
+            if line:
+                d = json.loads(line)
+                verdicts[d["gate"]] = d
+    return verdicts, (r.stdout + r.stderr)[-1500:]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--gate", action="append")
+    ap.add_argument("--report", default="")
+    a = ap.parse_args()
+
+    cands = candidates(a.limit or None, set(a.gate) if a.gate else None)
+    print("candidates: %d" % len(cands), flush=True)
+    rows, applied = [], []
+    for name, gd, sym, port_file, g in cands:
+        harness = os.path.join(gd, "harness.c")
+        orig = open(harness, encoding="utf-8", errors="replace").read()
+        gorig = open(os.path.join(gd, "gate.json"), encoding="utf-8").read()
+        d = find_def(os.path.join(REPO, port_file), sym)
+        if not d:
+            rows.append((name, "DEF NOT FOUND", "", ""))
+            continue
+        ret, params = d
+        text, why = gen_harness(name, g.get("c_fn") or g.get("py_fn"), sym, ret, params, port_file,
+                                g.get("inputs") or [], g.get("py_module", ""), g.get("py_fn", ""))
+        if text is None:
+            rows.append((name, "SKIP " + why, sym, port_file))
+            continue
+        if not a.apply:
+            rows.append((name, "GENERATED", sym, port_file))
+            continue
+        shutil.copyfile(harness, os.path.join(gd, "harness.sentinel.c"))
+        open(harness, "w", encoding="utf-8", newline="\n").write(text)
+        g2 = dict(g)
+        g2["c_fn"] = sym
+        if port_file not in g2.get("extra_src", []):
+            g2["extra_src"] = list(g2.get("extra_src", [])) + [port_file]
+        open(os.path.join(gd, "gate.json"), "w", encoding="utf-8", newline="\n").write(
+            json.dumps(g2, indent=2) + "\n")
+        ok, log = build_one(gd, g2)
+        if not ok:
+            open(harness, "w", encoding="utf-8", newline="\n").write(orig)
+            open(os.path.join(gd, "gate.json"), "w", encoding="utf-8").write(gorig)
+            tail = " ".join(log.split())[-160:]
+            rows.append((name, "BUILD FAIL " + tail, sym, port_file))
+            print("BUILD FAIL", name, flush=True)
+            continue
+        rows.append((name, "BUILT", sym, port_file))
+        applied.append(name)
+        print("built", name, flush=True)
+
+    if applied:
+        verdicts, log = measure(applied, a.workers)
+        for name, gd, sym, port_file, g in cands:
+            if name not in verdicts:
+                continue
+            d = verdicts[name]
+            rows = [r for r in rows if r[0] != name]
+            rows.append((name, "%s(%s)" % (d["verdict"], d["classification"]), sym, port_file))
+        print(log)
+        hist = {}
+        for r in rows:
+            k = r[1].split("(")[0]
+            hist[k] = hist.get(k, 0) + 1
+        for k, v in sorted(hist.items(), key=lambda kv: -kv[1]):
+            print("%5d  %s" % (v, k))
+
+    if a.report:
+        with open(a.report, "w", encoding="utf-8", newline="\n") as fh:
+            for r in rows:
+                fh.write("\t".join(r) + "\n")
+        print("wrote", a.report)
+
+
+if __name__ == "__main__":
+    main()
