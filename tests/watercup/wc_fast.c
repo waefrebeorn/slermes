@@ -534,8 +534,24 @@ static void compare_gate(gate_t *g, result_t *r) {
                  varies ? "MATCH" : "NON-DISCRIMINATING");
         if (varies) r->ok = 1;
     } else {
+        /* The Python runner separates three ways a red gate is red for reasons that
+         * are not the port; wc_fast reported all of them as MISMATCH:
+         *   both sides constant     -> the fixture never varies the answer
+         *   C constant, twin varies -> the port ignores its argument
+         *   C varies, twin constant -> the twin never saw the input
+         * Each sends you somewhere different, and none of them is "the port
+         * disagrees", which is exactly what MISMATCH claims. */
+        int c_varies = 0, py_varies = 0;
+        for (int i = 1; i < nc; i++) {
+            if (strcmp(c_cups[i], c_cups[0]) != 0) c_varies = 1;
+            if (strcmp(py_cups[i], py_cups[0]) != 0) py_varies = 1;
+        }
+        const char *v = "MISMATCH";
+        if (!c_varies && !py_varies) v = "NON-DISCRIMINATING";
+        else if (!c_varies)          v = "PORT BLIND";
+        else if (!py_varies)         v = "TWIN BLIND";
         r->ok = 0;
-        snprintf(r->verdict, sizeof r->verdict, "MISMATCH");
+        snprintf(r->verdict, sizeof r->verdict, "%s", v);
     }
     r->elapsed = now_s() - t0;
 }
