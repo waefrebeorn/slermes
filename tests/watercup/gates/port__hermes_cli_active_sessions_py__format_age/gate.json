@@ -38,7 +38,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
+  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done.",
+  "measured": "MATCH",
+  "measured_note": "12 inputs incl. 59/60, 3599/3600/3660, 5400, 86400, negatives and fractional seconds; the harness drives the real function."
 }

@@ -123,80 +123,16 @@ char *cli_agent_error_classifier__extract_error_body(const char *error_json)
 
 /* PoP: cli_agent_error_classifier__extract_message @ agent/error_classifier.py:_extract_message */
 
-/* Port of Python agent/error_classifier.py:_extract_message */
-/* Extract the most informative error message. */
+/* The strstr scanner that used to live here saw only `error.message` and a top-level `message`: it
+ * never looked at errorMessage, errorArgs.reason or detail (string or object), never stripped the
+ * candidate, never skipped a blank one, and never fell back to str(error). The real candidate walk is
+ * in error_classifier_message.c; this keeps the old symbol for anything that links it and treats its
+ * argument as the body. */
+char *ec_extract_message(const char *error_str, const char *body_json);
+
 char *cli_agent_error_classifier__extract_message(const char *error_json)
 {
-    if (!error_json) {
-        return strdup("Unknown error");
-    }
-
-    /* Try structured body->error->message first */
-    char *body = cli_agent_error_classifier__extract_error_body(error_json);
-    if (body) {
-        const char *err = strstr(body, "\"error\"");
-        if (err) {
-            err += 7;
-            while (*err == ' ' || *err == '\t' || *err == ':') err++;
-            if (*err == '{') {
-                const char *msg = strstr(err, "\"message\"");
-                if (msg) {
-                    msg += 9;
-                    while (*msg == ' ' || *msg == '\t' || *msg == ':') msg++;
-                    if (*msg == '"') {
-                        msg++;
-                        /* Find closing quote */
-                        const char *end = msg;
-                        while (*end && *end != '"') end++;
-                        size_t len = (size_t)(end - msg);
-                        if (len > 500) len = 500;
-                        char *result = (char *)malloc(len + 1);
-                        if (result) {
-                            memcpy(result, msg, len);
-                            result[len] = '\0';
-                            free(body);
-                            return result;
-                        }
-                    }
-                }
-            }
-        }
-
-        /* Try body->message */
-        const char *msg = strstr(body, "\"message\"");
-        if (msg) {
-            msg += 9;
-            while (*msg == ' ' || *msg == '\t' || *msg == ':') msg++;
-            if (*msg == '"') {
-                msg++;
-                const char *end = msg;
-                while (*end && *end != '"') end++;
-                size_t len = (size_t)(end - msg);
-                if (len > 500) len = 500;
-                char *result = (char *)malloc(len + 1);
-                if (result) {
-                    memcpy(result, msg, len);
-                    result[len] = '\0';
-                    free(body);
-                    return result;
-                }
-            }
-        }
-
-        free(body);
-    }
-
-    /* Fallback: return first 500 chars of error_json */
-    size_t len = strlen(error_json);
-    if (len > 500) len = 500;
-    char *result = (char *)malloc(len + 1);
-    if (result) {
-        memcpy(result, error_json, len);
-        result[len] = '\0';
-        return result;
-    }
-
-    return strdup("Unknown error");
+    return ec_extract_message("", error_json ? error_json : "{}");
 }
 
 /* PoP: cli_agent_error_classifier__is_openrouter_upstream_error @ agent/error_classifier.py:_is_openrouter_upstream_error */

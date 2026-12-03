@@ -1,0 +1,11 @@
+[
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"error\": {\"message\": \"  Provider returned error  \"}, \"message\": \"outer\"}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"message\": \"flat msg\"}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"errorMessage\": \"litellm says no\"}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"errorArgs\": {\"reason\": \"bad reason\"}}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"detail\": \"FastAPI detail\"}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"detail\": {\"message\": \"nested detail\"}}}",
+  "{\"error\": \"ValueError: boom\", \"body\": {}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"error\": {\"message\": \"   \"}, \"message\": \"second wins\"}}",
+  "{\"error\": \"HTTPError: 400\", \"body\": {\"error\": \"not a dict\", \"message\": \"flat wins\"}}"
+]

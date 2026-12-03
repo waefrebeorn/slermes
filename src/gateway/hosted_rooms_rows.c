@@ -1,11 +1,9 @@
-/* hosted_rooms_rows.c -- the row-to-record transforms of gateway/hosted_rooms.py.
- *
- * Ported from:
- *   _room_from_row(row, *, idempotent=False) -> dict
- *   _event_from_row(row, *, idempotent=False) -> dict
- *
- * Both take a sqlite3.Row in Python and a JSON object here, because the C side reads rows through
- * libjson. The output has to be byte-identical to json.dumps() of the Python dict: key order is
+
+/* ---------------------------------------------------------------- actor --- */
+
+/* compact_json(): json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=False).
+ * Keys sorted, no whitespace, UTF-8 kept as written -- the storage/digest canonical form. */
+ byte-identical to json.dumps() of the Python dict: key order is
  * the dict's insertion order, separators are ", " and ": ", strings are ensure_ascii, and floats
  * are written with repr() -- which is why py_float_repr exists rather than a printf("%g").
  */

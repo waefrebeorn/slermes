@@ -356,3 +356,16 @@ The 3 CRASHes are one bug: a `null` fixture line, `json.loads` returns `None`, `
 
 So "5 dead instruments" was my inference from a 240 s cap, not a measurement. The next step for
 `audit_goto_skips` is batching compiler invocations (20 files per call), not deleting the audit.
+
+### A port compiled only by its gate does not ship
+
+`extra_src` in a gate.json compiles the source straight into the harness, so a green gate says
+nothing about whether the object is in the product link. Two ports written this way --
+`src/gateway/hosted_rooms_actor.c` and `src/hermes_cli/active_sessions_holders.c` -- produced MATCH
+verdicts while their `.o` files did not exist at all; the object gate found them as "source(s) have no
+object" only because `make slermes` ran after them.
+
+Rule: after adding a source, add its object to the right `CUPBOARD_*` in `build/objects.mk` in the
+same commit, then confirm `.o` exists and `wc_links` no longer lists the area. `wc_links --why`
+already names this state ("C port exists, nothing calls it" / absent from the binary), which is why it
+is worth running after every port rather than trusting the gate alone.
