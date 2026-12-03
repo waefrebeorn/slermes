@@ -29,6 +29,23 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_stub_shadow.py` | `wc_stub_shadow` |
 | `tests/watercup/audit_harness_buffers.py` | `wc_buffers` |
 | `tests/watercup/audit_descriptive_printf_stubs.py` | `wc_printf_stubs` |
+| `tests/watercup/detect_nondeterminism.py` | `wc_nondet` |
+
+`wc_nondet` runs each baked area's exe against its own fixture three times and reports the areas
+that answer differently. Same verdicts on the first 30 areas:
+
+```
+checked 30 area(s): 30 stable, 0 tolerated (all variants grade clean), 0 UNSTABLE (a variant grades red)
+```
+
+It needed one thing the Python tool got for free: `subprocess.run(input=...)` feeds stdin on a
+thread. Writing stdin first deadlocks the moment a fixture is bigger than the 64 KB pipe buffer
+(`account_usage_flow2`, 94 KB) — the parent blocks writing while the child blocks writing the
+answer nobody is reading yet. The C runner writes on its own thread.
+
+One deliberate improvement: a `--limit`/`--offset` run now writes
+`.testbin/nondeterminism.partial.json` instead of overwriting the full-tree record, which the
+Python tool did — that is how the 2,489-area artifact was destroyed mid-investigation.
 
 `wc_printf_stubs` is byte-identical to the Python census in both modes (`--list` included,
 148 lines): **81 hits in 63 files**. Two fidelity details had to be reproduced rather than
