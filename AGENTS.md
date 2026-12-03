@@ -57,3 +57,20 @@ A gate is not green because a count moved. A gate is green because the tool that
    `UNPROVEN` to `CONSTANT`, `GATE DEFECT` to `MISMATCH` over an address.
 5. Commit to `main`, push with the portable git at
    `~/AppData/Local/hermes/tools/git-2.53.0-win32-x64`, and state what was measured.
+
+## 60-second rule (standing order)
+
+No single command, gate or tool invocation may run longer than **60 seconds**. If a job cannot finish in
+60 s, it is not one job: chunk it, sample it, or bound it (`--limit`, `--jobs`, a batch file) so every
+step reports inside the budget. A run that exceeds the budget is a design defect, not a reason to wait.
+
+Corollary — the timeout is evidence. Before calling an audit broken because it exceeded the budget,
+re-measure it with a bound (`--limit`, `--jobs`) inside 60 s; a cap that fires says the instrument was
+unbounded, not that it cannot answer.
+
+## Disk hygiene
+
+`tests/watercup/build` held **48.3 GB**: 16,018 per-gate harness `.exe` files at 2.8 MB each = 44.9 GB,
+all regenerable. `tools/fast.sh clean` deletes them (keeping the `wc_*` tools) and reports before/after;
+it takes seconds and leaves ~3.3 GB. Run it after any fleet sweep. Harnesses are rebuilt on demand by
+`fast.sh gate`, and a single rebuild is well inside the 60 s budget.

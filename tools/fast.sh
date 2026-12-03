@@ -112,6 +112,33 @@ cmd_file() {  # rebuild + run every gate named in a file; the whole list at once
     WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$(winpath "$REPO")" --gates "$(winpath "$BUILD/_fast_list.txt")"         --workers 12 --timeout 60 --out "$(winpath "$BUILD/_fast_out.jsonl")"
 }
 
+
+cmd_clean() {  # reclaim the harness binaries: 16,018 .exe held 44.9 GB of 48.3 GB
+    local before
+    before=$(/c/Users/eman5/hermes-agent/.venv/Scripts/python.exe -c "
+import os
+r=r'C:/Users/eman5/slermes-repo/tests/watercup/build'; t=n=0
+for dp,dn,fn in os.walk(r):
+    for f in fn:
+        try: t+=os.path.getsize(os.path.join(dp,f)); n+=1
+        except OSError: pass
+print('%.1f GB, %d files' % (t/1e9, n))")
+    echo "before: $before"
+    /c/Users/eman5/hermes-agent/.venv/Scripts/python.exe -c "
+import os,fnmatch
+r=r'C:/Users/eman5/slermes-repo/tests/watercup/build'
+freed=k=0
+for dp,dn,fn in os.walk(r):
+    for f in fn:
+        low=f.lower()
+        drop = (low.endswith('.exe') and not fnmatch.fnmatch(low,'wc_*.exe')) or                low.endswith('.pdb') or low.endswith('.tsv') or low.endswith('.ilk')
+        if not drop: continue
+        p=os.path.join(dp,f)
+        try: s=os.path.getsize(p); os.remove(p); freed+=s; k+=1
+        except OSError: pass
+print('deleted %d files, %.1f GB' % (k, freed/1e9))"
+}
+
 cmd_sweep() {
     local list="$BUILD/_gate_list_529.txt"
     [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
@@ -134,6 +161,7 @@ case "${1:-}" in
     obj)     shift; cmd_obj "$@" ;;
     harness) shift; cmd_harness "$@" ;;
     gate)    shift; cmd_gate "$@" ;;
+    clean)   shift; cmd_clean ;;
     file)    shift; cmd_file "$@" ;;
     sweep)   shift; cmd_sweep ;;
     suite)   shift; cmd_suite "$@" ;;

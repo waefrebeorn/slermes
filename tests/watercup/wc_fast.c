@@ -127,7 +127,7 @@ static double now_s(void) {
 
 /* Run a command, capture stdout into `out`. CreateProcess directly on Windows:
  * _popen would put cmd.exe between us and every harness (~20ms per gate). */
-static int g_timeout_s = 120;
+static int g_timeout_s = 60;   /* 60-second rule: no gate may run longer */
 
 static int run_capture(char *const argv[], char *out, size_t outsz) {
 #ifdef _WIN32
@@ -808,7 +808,13 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--out") && i + 1 < argc) out_path = argv[++i];
         else if (!strcmp(argv[i], "--informative")) informative = true;
         else if (!strcmp(argv[i], "--trial-alts")) g_trial_alts = 1;
-        else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) g_timeout_s = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) {
+            g_timeout_s = atoi(argv[++i]);
+            /* The 60-second rule is a ceiling, not a default: a longer request is a
+             * design defect, so cap it rather than honour it. */
+            if (g_timeout_s > 60) { fprintf(stderr, "wc_fast: --timeout %d capped to 60s\n", g_timeout_s); g_timeout_s = 60; }
+            if (g_timeout_s < 1) g_timeout_s = 1;
+        }
         else if (!strcmp(argv[i], "--repo") && i + 1 < argc) snprintf(g_repo, sizeof g_repo, "%s", argv[++i]);
         else if (!strcmp(argv[i], "--python") && i + 1 < argc) g_python_arg = argv[++i];
     }
