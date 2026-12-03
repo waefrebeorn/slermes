@@ -32,6 +32,26 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/detect_nondeterminism.py` | `wc_nondet` |
 | `tests/watercup/audit_dispatch_keys.py` | `wc_dispatch` |
 | `tests/watercup/audit_stale_objects.py` | `wc_stale` |
+| `tests/watercup/audit_case_breadth.py` | `wc_breadth` |
+
+`wc_breadth` asks how many DISTINCT inputs each fixture really contains — 40 cases over one input
+grades one behaviour 40 times. The Python audit could not answer it on this tree at all: it died
+with `AttributeError: 'NoneType' object has no attribute 'get'` on the first fixture line that is
+`null`, so it has never produced a census here. The C version counts those lines and carries on.
+
+First real census (2026-12-03):
+
+```
+billing_pure           30 cases, 1 distinct input, 0 funcs
+skill_provenance       29        7                0
+w10_promptturn_a4cf0e  23        8                3
+cron_delivery_preds    19        7                0
+4 area(s) where fewer than half the cases are distinct inputs
+227 fixture line(s) were not JSON objects and were skipped
+```
+
+`billing_pure` is the pure case: thirty cases, one input, no `func` — the fixture grades the same
+question thirty times and any verdict from it is one datum wearing thirty hats.
 
 `wc_stale` compares each `.o` with its `.c` mtime and lists sources newer than the object a
 harness links — the case where a fix looks inert because bake_all keeps grading the old code.
