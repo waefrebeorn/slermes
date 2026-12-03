@@ -1,6 +1,7 @@
 /*
  * port_cron_scheduler_provider.c — Port of Python cron/scheduler_provider.py
  */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -394,4 +395,25 @@ cron_scheduler_provider *scheduler_for_profile_mode(
                "using built-in ticker",
                provider->name ? provider->name : "?");
     return cron_scheduler_builtin_provider();
+}
+
+
+/* ---------------------------------------------------------------------- */
+/* PoP: cron_scheduler_provider_backoff_wait_seconds @ cron/scheduler_provider.py:_backoff_wait_seconds */
+/* Plain `interval` while healthy; doubles per consecutive fd-exhaustion
+ * failure, capped at 15 minutes so an exhausted-but-alive gateway never sleeps
+ * longer than that between recovery attempts. consecutive_failures <= 0 means
+ * "healthy" and returns the interval untouched -- that branch is the one the
+ * ticker takes on every normal tick, so it must not run through pow(). */
+#define CRON_EMFILE_BACKOFF_MAX_SECONDS (15.0 * 60.0)
+
+double cron_scheduler_provider_backoff_wait_seconds(double interval,
+                                                    int consecutive_failures)
+{
+    if (consecutive_failures <= 0)
+        return interval;
+    double wait = interval * ldexp(1.0, consecutive_failures - 1);
+    if (!isfinite(wait) || wait > CRON_EMFILE_BACKOFF_MAX_SECONDS)
+        return CRON_EMFILE_BACKOFF_MAX_SECONDS;
+    return wait;
 }

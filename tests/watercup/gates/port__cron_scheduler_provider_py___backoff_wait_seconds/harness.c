@@ -4,22 +4,35 @@
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_backoff_wait_seconds";
+/* The port now exists: cron_scheduler_provider_backoff_wait_seconds(double, int)
+ * in src/cron/scheduler_provider.c. This gate was a GAP sentinel.
+ *
+ * One scalar per case drives the CONSECUTIVE-FAILURE count with the tick interval
+ * held at the 60s default, so the five cases walk the healthy branch (cf<=0), the
+ * plain first failure, a doubling, and the 15-minute cap:
+ *   0 -> 60   1 -> 60   3 -> 240   1024 -> 900   -2 -> 60
+ */
+double cron_scheduler_provider_backoff_wait_seconds(double interval, int consecutive_failures);
+
+#define GATE_INTERVAL 60.0
+
+static void trace_one(const char *input) {
+    int cf = (int)strtod(input, NULL);
+    WCUP_BEGIN("_backoff_wait_seconds");
+    double wait = cron_scheduler_provider_backoff_wait_seconds(GATE_INTERVAL, cf);
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%g", wait);
+    WCUP_VALSTR(buf);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("_backoff_wait_seconds");
 }
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _backoff_wait_seconds <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_backoff_wait_seconds");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_backoff_wait_seconds");
+        trace_one(argv[i]);
     }
     return 0;
 }

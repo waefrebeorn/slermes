@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/cron/scheduler_provider_gaps3.c"
+    "src/cron/scheduler_provider_gaps3.c",
+    "src/cron/scheduler_provider.c"
   ],
   "cflags": [
     "-I",
@@ -30,6 +31,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "port written in src/cron/scheduler_provider.c; harness calls it"
 }
