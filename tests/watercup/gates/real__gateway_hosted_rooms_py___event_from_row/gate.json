@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/hosted_rooms_rows.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "measured": "MATCH",
+  "measured_note": "5/5 cups identical after the port landed in src/gateway/hosted_rooms_rows.c. The gate previously held a GAP sentinel, so nothing measured this function at all. Also recorded: the fixture carries actor_json/payload_json as objects, not escaped text, because a Windows command line ate the escapes and the port answered \"actor\": null -- both sides build the TEXT column from the object. wc_fast reports TWIN TIMEOUT for this gate when it is the only gate in the chunk; in a two-gate chunk it measures MATCH."
 }

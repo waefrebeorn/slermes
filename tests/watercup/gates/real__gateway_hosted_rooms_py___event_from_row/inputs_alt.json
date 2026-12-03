@@ -1,0 +1,7 @@
+[
+  "{\"row\": {\"room_id\": \"room-1\", \"seq\": 3, \"event_id\": \"evt-1\", \"kind\": \"message\", \"actor_json\": {\"gateway_id\": \"gw-1\", \"kind\": \"user\"}, \"authority_epoch\": 2, \"payload_json\": {\"text\": \"hi\"}, \"created_at\": 1700000000.0}, \"idempotent\": false}",
+  "{\"row\": {\"room_id\": \"room-2\", \"seq\": 0, \"event_id\": \"evt-2\", \"kind\": \"join\", \"actor_json\": {\"gateway_id\": \"gw-2\", \"kind\": \"gateway\"}, \"authority_epoch\": null, \"payload_json\": {}, \"created_at\": 1700000001.5}, \"idempotent\": false}",
+  "{\"row\": {\"room_id\": \"room-3\", \"seq\": 41, \"event_id\": \"evt-3\", \"kind\": \"disband\", \"actor_json\": {\"gateway_id\": \"gw-3\"}, \"authority_epoch\": 7, \"payload_json\": {\"members\": [\"a\", \"b\"], \"nested\": {\"k\": 1}}, \"created_at\": 12.5}, \"idempotent\": true}",
+  "{\"row\": {\"room_id\": \"room-4\", \"seq\": 1, \"event_id\": \"evt-4\", \"kind\": \"rename\", \"actor_json\": {}, \"authority_epoch\": 0, \"payload_json\": {\"name\": \"caf\\u00e9\"}, \"created_at\": 1700000002.0}, \"idempotent\": false}",
+  "{\"row\": {\"room_id\": \"room-5\", \"seq\": 2, \"event_id\": \"evt-5\", \"kind\": \"message\", \"actor_json\": {\"gateway_id\": \"gw-5\", \"kind\": \"system\"}, \"authority_epoch\": 1, \"payload_json\": {\"ok\": true, \"n\": null}, \"created_at\": 1700000003.25}, \"idempotent\": false}"
+]

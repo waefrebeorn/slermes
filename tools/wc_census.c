@@ -27,6 +27,7 @@
 #define NAMELEN 96
 
 static const char *g_repo = ".";
+static const char *g_prefix = NULL;
 
 /* ------------------------------------------------------------------ files */
 
@@ -531,6 +532,121 @@ static int pop_report(void) {
     return 0;
 }
 
+/* ------------------------------------------------- harness arity audit */
+
+typedef struct {
+    int with_extern;
+    int zero_call;
+    int matches;
+    int never_called;
+    int no_extern;
+} arity_tally_t;
+
+static arity_tally_t g_a;
+
+static int slice_nargs(const char *s, size_t n) {
+    size_t a = 0, b = n;
+    while (a < b && isspace((unsigned char)s[a])) a++;
+    while (b > a && isspace((unsigned char)s[b - 1])) b--;
+    size_t len = b - a;
+    if (len == 0) return 0;
+    if (len == 4 && strncmp(s + a, "void", 4) == 0) return 0;
+    int commas = 0;
+    for (size_t i = a; i < b; i++) if (s[i] == ',') commas++;
+    return commas + 1;
+}
+
+/* Reproduce the Python audit's reading exactly: first `extern` prototype, then every
+ * `name(...)` call in the rest of the file, counting top-level commas up to the first ')'. */
+static void audit_arity_text(const char *src, const char *gate, int limit, int *shown) {
+    const char *ext = src;
+    const char *lp = NULL, *rp = NULL;
+    /* Find an `extern` that really is a prototype: params without ';', and a ')' followed by
+     * ';' -- Python's regex requires both, and without it a stray "extern" in a comment or a
+     * definition makes the whole file unreadable. */
+    while ((ext = strstr(ext, "extern")) != NULL) {
+        const char *l = strchr(ext, '(');
+        if (!l) break;
+        const char *semi = strchr(ext, ';');
+        if (semi && semi < l) { ext = semi; continue; }
+        int depth = 1;
+        const char *r = l + 1;
+        for (; *r; r++) {
+            if (*r == '(') depth++;
+            else if (*r == ')') { depth--; if (depth == 0) break; }
+        }
+        if (!*r) break;
+        const char *after = r + 1;
+        while (*after && isspace((unsigned char)*after)) after++;
+        if (*after != ';') { ext = r; continue; }
+        lp = l; rp = r;
+        break;
+    }
+    if (!lp || !rp) { g_a.no_extern++; return; }
+    const char *ids = lp;
+    while (ids > ext && (isspace((unsigned char)ids[-1]))) ids--;
+    const char *ide = ids;
+    while (ids > ext && (isalnum((unsigned char)ids[-1]) || ids[-1] == '_')) ids--;
+    if (ids == ide) { g_a.no_extern++; return; }
+    char fn[128];
+    size_t fl = (size_t)(ide - ids);
+    if (fl >= sizeof fn) fl = sizeof fn - 1;
+    memcpy(fn, ids, fl);
+    fn[fl] = 0;
+
+    int need = slice_nargs(lp + 1, (size_t)(rp - lp - 1));
+
+    g_a.with_extern++;
+    /* Python searches the file with the prototype cut out, so a call written ABOVE the
+     * extern still counts. Both sides of the cut are scanned. */
+    int calls = 0, all_zero = 1, ok = 0;
+    const char *seg_from[2] = { src, rp + 1 };
+    const char *seg_to[2] = { ext, NULL };
+    for (int s = 0; s < 2; s++) {
+        const char *p = seg_from[s];
+        while (*p) {
+            if (seg_to[s] && p >= seg_to[s]) break;
+            if (strncmp(p, fn, fl) == 0 &&
+                (p == src || !(isalnum((unsigned char)p[-1]) || p[-1] == '_'))) {
+                const char *q = p + fl;
+                while (*q == ' ' || *q == '\t') q++;
+                if (*q == '(') {
+                    if (seg_to[s] && q >= seg_to[s]) break;
+                    const char *close = strchr(q, ')');
+                    if (!close) break;
+                    int got = slice_nargs(q + 1, (size_t)(close - q - 1));
+                    calls++;
+                    if (got != 0) all_zero = 0;
+                    if (got == need) ok = 1;
+                    p = close + 1;
+                    continue;
+                }
+            }
+            p++;
+        }
+    }
+    if (calls == 0) { g_a.never_called++; return; }
+    if (all_zero && need > 0) {
+        g_a.zero_call++;
+        if (limit < 0 || *shown < limit) {
+            printf("  needs %2d args  %s  (%s)\n", need, gate, fn);
+            (*shown)++;
+        }
+    } else if (ok) {
+        g_a.matches++;
+    }
+}
+
+static void audit_arity_gate(const char *gates_dir, const char *name, int limit, int *shown) {
+    char dir[MAXPATH], path[MAXPATH];
+    path_join(dir, sizeof dir, gates_dir, name);
+    path_join(path, sizeof path, dir, "harness.c");
+    char *src = slurp(path, NULL);
+    if (!src) return;
+    audit_arity_text(src, name, limit, shown);
+    free(src);
+}
+
 /* ------------------------------------------------------------- reporting */
 
 typedef struct {
@@ -710,6 +826,8 @@ int main(int argc, char **argv) {
     const char *tsv_path = NULL, *only = NULL;
     const char *quarry = NULL;
     int pop_mode = 0;
+    int arity_mode = 0;
+    int arity_limit = -1;
 
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--repo") && i + 1 < argc) g_repo = argv[++i];
@@ -718,6 +836,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--gate") && i + 1 < argc) only = argv[++i];
         else if (!strcmp(argv[i], "--quarry") && i + 1 < argc) quarry = argv[++i];
         else if (!strcmp(argv[i], "--pop")) pop_mode = 1;
+        else if (!strcmp(argv[i], "--arity")) arity_mode = 1;
+        else if (!strcmp(argv[i], "--prefix") && i + 1 < argc) g_prefix = argv[++i];
+        else if (!strcmp(argv[i], "--limit") && i + 1 < argc) arity_limit = atoi(argv[++i]);
         else {
             fprintf(stderr,
                 "usage: %s [--repo DIR] [--gates DIR] [--tsv FILE] [--gate NAME]\n", argv[0]);
@@ -764,6 +885,19 @@ int main(int argc, char **argv) {
     }
     closedir(d);
     qsort(names, (size_t)n, sizeof(char *), cmp_str);
+
+    if (arity_mode) {
+        int shown = 0;
+        size_t plen = g_prefix ? strlen(g_prefix) : 0;
+        for (int i = 0; i < n; i++) {
+            if (plen && strncmp(names[i], g_prefix, plen) != 0) continue;
+            audit_arity_gate(gates_dir, names[i], arity_limit, &shown);
+        }
+        printf("harness arity: %d with extern | %d zero-arg calls | %d match | "
+               "%d never called | %d no extern\n",
+               g_a.with_extern, g_a.zero_call, g_a.matches, g_a.never_called, g_a.no_extern);
+        return 0;
+    }
 
     for (int i = 0; i < n; i++) census_gate(gates_dir, names[i], tsv);
     if (tsv) fclose(tsv);

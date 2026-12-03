@@ -7,6 +7,7 @@
 #include <math.h>
 #include <sqlite3.h>
 #include "hermes_json.h"
+#include "hosted_rooms_rows.h"
 #include "hermes_logger.h"
 
 /* ── gateway/hosted_rooms.py: room + peer + event + reservation cluster ── */
@@ -72,11 +73,8 @@ int table_exists(void *conn, const char *table) {
     return 1;
 }
 
-/* PoP: room_from_row @ gateway/hosted_rooms.py:_room_from_row */
-char *room_from_row(const char *row, int idempotent) {
-    (void)row; (void)idempotent;
-    return strdup("{}");
-}
+/* room_from_row: moved to src/gateway/hosted_rooms_rows.c (same reason as
+ * event_from_row). */
 
 /* PoP: event_storage_bytes @ gateway/hosted_rooms.py:event_storage_bytes */
 int event_storage_bytes(const char *event_id, const char *kind, const char *actor_json, const char *payload_json) {
@@ -210,11 +208,8 @@ void prune_disbanded_rooms(const char *db_path) {
     (void)db_path;
 }
 
-/* PoP: event_from_row @ gateway/hosted_rooms.py:_event_from_row */
-char *event_from_row(const char *row) {
-    (void)row;
-    return strdup("{}");
-}
+/* event_from_row: moved to src/gateway/hosted_rooms_rows.c -- it renders a row and needs
+ * only libjson, so its gate no longer has to link SQLite. */
 
 /* PoP: rename_room @ gateway/hosted_rooms.py:rename_room */
 void rename_room(const char *db_path, const char *room_id, const char *name) {
