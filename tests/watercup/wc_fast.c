@@ -204,7 +204,15 @@ static void json_to_argv(json_t *inputs, gate_t *g) {
         size_t sz = sizeof g->argv[0];
         if (!v) snprintf(slot, sz, "%s", "");
         else if (v->type == JSON_STRING) snprintf(slot, sz, "%s", v->str_val);
-        else if (v->type == JSON_BOOL)   snprintf(slot, sz, "%s", v->bool_val ? "True" : "False");
+        else if (v->type == JSON_BOOL) {
+            /* A JSON bool is a boolean, not the word "True". The C harness parses
+             * its argv with strtod/strtol, and BOTH give 0 for "True" and "False" --
+             * so every boolean fixture reached the port as false while the twin
+             * received a real bool. That is why gates whose parameter is a bool
+             * could never agree: measured on status.check_mark, where C answered
+             * the false glyph for both inputs. */
+            snprintf(slot, sz, "%s", v->bool_val ? "1" : "0");
+        }
         else if (v->type == JSON_NUMBER) {
             double d = v->num_val;
             /* Python's str(): an integral value prints without a fraction. */
@@ -442,6 +450,13 @@ static void compare_gate(gate_t *g, result_t *r) {
     }
     for (int i = 0; i < nc; i++)
         if (strcmp(c_cups[i], py_cups[i]) != 0) r->mismatches++;
+    if (getenv("WCFAST_DEBUG")) {
+        /* Positional dump: which input disagreed, and what each side said. */
+        for (int i = 0; i < nc; i++)
+            fprintf(stderr, "  [%d] in=%s C=%s Py=%s%s\n", i, i < g->ninputs ? g->argv[i] : "?",
+                    c_cups[i], py_cups[i],
+                    strcmp(c_cups[i], py_cups[i]) ? "  <-- DIFF" : "");
+    }
     if (r->mismatches == 0) {
         /* Equal cups are only EVIDENCE when the fixture moves the answer. A gate
          * whose five inputs all produce one cup agrees no matter what the port

@@ -192,7 +192,12 @@ def enc_double(v):
 
 
 def enc_bool(v):
-    return "True" if v else "False"
+    # A JSON bool is a boolean, not the word "True". The harness parses its argv
+    # with strtod/strtol and BOTH give 0 for "True" and for "False", so every
+    # boolean fixture reached the port as false while the twin received a real
+    # bool -- a whole class of gates that could never agree. "1"/"0" is the same
+    # value the C int parameter would hold if it were declared bool.
+    return "1" if v else "0"
 
 
 def enc_str(v):
