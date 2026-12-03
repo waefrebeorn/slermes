@@ -36,6 +36,25 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_noc_headers.py` | `wc_noc` |
 | `tests/watercup/audit_double_encoded.py` | `wc_double` |
 
+`wc_audits` runs the whole audit fleet with a wall-clock cap and reports `OK` / `CRASH` /
+`TIMEOUT` / `RC<n>` per script. It exists because nothing was watching the instruments: two of the
+three audits replaced above had never once produced a census on this tree, their `AttributeError` on
+a `null` fixture line having been mistaken for a finding nobody had asked for.
+
+Two things it learned the hard way, both now in its header and its output:
+
+- **The audits are not read-only.** A full fleet run rewrote 380 files under `tests/fixtures` — 180
+  insertions and 180 deletions in a single `.jsonl` — because several audits refixture the areas
+  they examine. `git checkout -- tests/fixtures` restored them; the run now prints
+  `tree: N tracked path(s) changed by this run` so the damage is never silent.
+- **`system()` is not a safe way to spawn here.** cmd.exe rejected a perfectly well-formed command
+  line with "The filename, directory name, or volume label syntax is incorrect." on every script;
+  the child is now spawned with `CreateProcess` and its stdout handle is the log file.
+
+`lib/libdb/` does hold the SQLite amalgamation (`sqlite3.h` + 9 MB `sqlite3.c`), so a gate that must
+link a SQLite-using source needs `-I lib/libdb`; the `hosted_rooms` gate avoided that entirely by
+splitting the row transforms into a file that needs only libjson.
+
 `wc_double` finds fields whose value is a STRING that itself parses to an object or array — the
 case where a fixture hands the port JSON *text* and both sides silently answer a default.
 `cron_delivery_preds` carried `"cfg": "{\"cron\":...}"`, so `notify: false` graded as enabled and

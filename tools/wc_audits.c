@@ -22,6 +22,11 @@
  *   wc_audits --python C:/path/to/python.exe [--repo DIR] [--cap SECONDS] [--logs DIR]
  *             [--only PREFIX] [--dry]
  *
+ * THE AUDITS ARE NOT READ-ONLY. Measured: a full fleet run rewrote 380 files under
+ * tests/fixtures -- 180 insertions and 180 deletions in a single .jsonl -- because several audits
+ * refixture the areas they examine. Run the fleet with a clean tree and read the git-diff line this
+ * tool prints at the end; if it is not zero, the run changed something and you decide what to keep.
+ *
  * Exit 0 unless something CRASHed or TIMEOUTed (exit 1), so a gate can watch the fleet.
  *
  * Build (winlibs, from the repo root):
@@ -191,6 +196,49 @@ static void extract_detail(const char *log, char *out, size_t cap) {
     free(text);
 }
 
+/* `git status --porcelain` for the repo, or NULL when git is unavailable. The audits write to the
+ * tree (see the header), so the fleet run has to be able to say whether it did. */
+static char *git_status(const char *repo) {
+    char cmd[MAXPATH + 64];
+    snprintf(cmd, sizeof cmd, "git -C \"%s\" status --porcelain 2>NUL", repo);
+    FILE *p = _popen(cmd, "r");
+    if (!p) return NULL;
+    size_t cap = 1 << 16, n = 0;
+    char *buf = (char *)malloc(cap);
+    if (!buf) { _pclose(p); return NULL; }
+    size_t got;
+    while ((got = fread(buf + n, 1, cap - n - 1, p)) > 0) {
+        n += got;
+        if (n + 1 >= cap) {
+            cap *= 2;
+            char *nb = (char *)realloc(buf, cap);
+            if (!nb) break;
+            buf = nb;
+        }
+    }
+    _pclose(p);
+    buf[n] = 0;
+    return buf;
+}
+
+static int count_lines(const char *s) {
+    int n = 0;
+    for (; *s; s++) if (*s == '\n') n++;
+    return n;
+}
+
+/* lines present now that were not present before */
+static int new_lines(const char *before, const char *after) {
+    char *copy = strdup(after ? after : "");
+    int added = 0;
+    char *save = NULL;
+    for (char *line = strtok_r(copy, "\r\n", &save); line; line = strtok_r(NULL, "\r\n", &save)) {
+        if (!before || !strstr(before, line)) added++;
+    }
+    free(copy);
+    return added;
+}
+
 static int cmp_row(const void *a, const void *b) {
     const row_t *x = (const row_t *)a, *y = (const row_t *)b;
     int rx = strcmp(x->verdict, "OK") == 0 ? 2 : (strcmp(x->verdict, "RC1") == 0 ? 1 : 0);
@@ -229,6 +277,7 @@ int main(int argc, char **argv) {
     DIR *d = opendir(wc);
     if (!d) { fprintf(stderr, "cannot open %s\n", wc); return 2; }
     struct dirent *e;
+    char *before = g_dry ? NULL : git_status(g_repo);
     printf("%-34s %4s %5s  %s\n", "script", "rc", "secs", "verdict");
     int ncrash = 0, ntimeout = 0, nok = 0, nother = 0;
     while ((e = readdir(d)) != NULL) {
@@ -282,5 +331,17 @@ int main(int argc, char **argv) {
     }
     printf("\n%d script(s): %d OK, %d CRASH, %d TIMEOUT, %d other\n",
            g_nrows, nok, ncrash, ntimeout, nother);
+
+    if (!g_dry) {
+        char *after = git_status(g_repo);
+        if (after) {
+            int added = new_lines(before, after);
+            printf("tree: %d tracked path(s) changed by this run%s\n", added,
+                   added ? " -- REVIEW before committing" : "");
+            free(after);
+        }
+        free(before);
+    }
+
     return (ncrash || ntimeout) ? 1 : 0;
 }
