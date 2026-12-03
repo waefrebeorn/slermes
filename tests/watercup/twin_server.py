@@ -55,9 +55,12 @@ _MOD_CACHE = {}
 
 
 try:
-    from watercup_twin_runtime import PyTargetGone
+    from watercup_twin_runtime import PyTargetGone, PyNotComparable
 except Exception:  # pragma: no cover - the runtime is always beside this file
     class PyTargetGone(Exception):
+        pass
+
+    class PyNotComparable(Exception):
         pass
 
 
@@ -99,6 +102,9 @@ def _answer(gate, twin_path, inputs_json, cup_label=None):
             if inst is not None:
                 inst._cup_label = cup_label
         return {"cups": _cups(tw, inputs)}
+    except PyNotComparable as exc:
+        # The gate cannot measure a value here; that is a gate defect.
+        return {"defect": str(exc)}
     except PyTargetGone as exc:
         # Not a port defect and not a gate defect: the quarry deleted the target.
         return {"gone": str(exc)}

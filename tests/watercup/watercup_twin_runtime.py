@@ -143,6 +143,16 @@ class PyTargetGone(Exception):
         self.fn = fn
 
 
+class PyNotComparable(Exception):
+    """The target returns something a cup cannot describe.
+
+    `connect_closing` is a contextmanager: calling it yields a generator, and
+    comparing `str(generator)` against the C stub's printed text measures nothing --
+    the cups only varied because the input path appeared in both. A gate like that is
+    broken, not red, and MISMATCH sends you to the port.
+    """
+
+
 def resolve_fn(mod, py_fn: str):
     """Module-level fn, dotted attribute path, else a method on a class in the module.
 
@@ -290,6 +300,17 @@ class TwinBase:
         # was matching perfectly.
         if self._fn is None and type(self).call is TwinBase.call:
             raise PyTargetGone(self.PY_MODULE, self.PY_FN)
+        if self._fn is not None and type(self).call is TwinBase.call:
+            import inspect as _ic
+            # @contextlib.contextmanager wraps the generator and returns a plain
+            # function, so isgeneratorfunction() is False on the object the module
+            # exports -- follow __wrapped__ to the real one.
+            _probe = getattr(self._fn, "__wrapped__", self._fn)
+            if (_ic.isgeneratorfunction(self._fn) or _ic.isasyncgenfunction(self._fn)
+                    or _ic.isgeneratorfunction(_probe) or _ic.isasyncgenfunction(_probe)):
+                raise PyNotComparable(
+                    "%s.%s is a generator/contextmanager; its value cannot be compared"
+                    % (self.PY_MODULE, self.PY_FN))
         # (idx, exception-name, message) for every input the LIVE function raised
         # on. The cup is the hash of "ERROR:<name>", so the runner cannot tell a
         # raise from an answer once the hash is computed -- and a fixture that does

@@ -81,6 +81,7 @@ static char g_twin_server[MAX_PATH_LEN];
 static gate_t  g_gate[MAX_GATES];
 static result_t g_result[MAX_GATES];
 static char    g_answer[MAX_GATES][4096];
+static unsigned char g_defect[MAX_GATES]     /* the gate cannot measure a value */;
 static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target */;
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
 
@@ -399,6 +400,7 @@ static void collect_answers(chunk_t *c) {
             /* {"error": ...}: the LIVE function raised, or the twin is stale.
              * That is a gate defect, not a port defect, and it must not be
              * reported as a mismatch -- 97 of the informative gates are this. */
+            if (strstr(tab + 1, "\"defect\"")) { g_defect[gi] = 1; continue; }
             if (strstr(tab + 1, "\"gone\"")) { g_gone[gi] = 1; continue; }
             if (strstr(tab + 1, "\"error\"")) g_twin_error[gi] = 1;
             continue;
@@ -466,6 +468,15 @@ static void compare_gate(gate_t *g, result_t *r) {
     char py_cups[MAX_INPUTS][MAX_CUP];
     int np = 0;
     const char *csv = g_answer[(int)(g - g_gate)];
+    if (g_defect[(int)(g - g_gate)]) {
+        /* The Python side handed back something a cup cannot describe (a generator
+         * or contextmanager). Reporting MISMATCH would send someone to the port for
+         * a gate that cannot measure anything. */
+        snprintf(r->verdict, sizeof r->verdict, "GATE DEFECT");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
     if (g_gone[(int)(g - g_gate)]) {
         /* The quarry deleted the function this gate names. That is neither a port
          * defect nor a gate defect -- the gate is obsolete, and calling it MISMATCH
