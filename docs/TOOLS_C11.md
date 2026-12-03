@@ -288,3 +288,19 @@ to rebuild a 9 MB amalgamation to fix nothing — 1,337 of its 89 candidates are
 So the Python audit stays until a C replacement does the source-side scan AND can say `#IFDEF`
 instead of `STALE`. `wc_symbols` is the compiled-truth half, not a replacement: it answers "did the
 object keep what the index says", which the source scan cannot answer at all.
+
+### `tools/wc_reach.c` replaces `audit_input_reach.py`
+
+The Python one cannot run on this tree: a fixture line that is `null` makes `json.loads` return
+`None`, and `d.get("in")` raises. `wc_reach` skips those lines, counts them (**227**), and asks the
+same question.
+
+First census: **481 harnesses carry an `in` object, 2,067 do not, 0 are blind**, and **15** forward the
+whole object (`json_t *in = json_obj_get(rec, "in")` then hand it to the port, so the port reads the
+fields and the harness never needs to name them). That distinction cost two wrong readings of my own
+tool: the raw test flagged 15 harnesses as blind, and "does the file contain `\"in\"`" then flagged
+*all* of them as forwarding because every harness header comment describes the line format. Strip
+comments before asking; a comment is not code.
+
+So the `cron_delivery_preds` class — 19 rows whose `in` keys were read at the top level — is not
+present today. That is a measurement, not an assumption.
