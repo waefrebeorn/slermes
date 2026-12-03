@@ -84,13 +84,21 @@ def _cups(mod, inputs):
     return list(out)
 
 
-def _answer(gate, twin_path, inputs_json):
+def _answer(gate, twin_path, inputs_json, cup_label=None):
     try:
         inputs = json.loads(inputs_json)
     except ValueError as exc:
         return {"error": "bad inputs: %s" % exc}
     try:
-        return {"cups": _cups(_load_twin(twin_path), inputs)}
+        tw = _load_twin(twin_path)
+        # The cup seed is the harness's WCUP_BEGIN label. wc_run sets it from the
+        # harness source; this server did not, so 6,185 gates compared cups seeded
+        # with different labels and could only ever answer MISMATCH.
+        if cup_label:
+            inst = getattr(tw, "_t", None)
+            if inst is not None:
+                inst._cup_label = cup_label
+        return {"cups": _cups(tw, inputs)}
     except PyTargetGone as exc:
         # Not a port defect and not a gate defect: the quarry deleted the target.
         return {"gone": str(exc)}
@@ -122,19 +130,23 @@ def run_batch(req_path, res_path):
                 continue
             parts = line.split("\t")
             if len(parts) == 3:
-                requests.append((parts[0], parts[1], parts[2]))
+                requests.append((parts[0], parts[1], None, parts[2]))
+            elif len(parts) == 4:
+                # gate, twin, cup label (WCUP_BEGIN from the harness), inputs json
+                requests.append((parts[0], parts[1], parts[2], parts[3]))
     with open(res_path, "w", encoding="utf-8", newline="\n") as out:
-        for gate, twin_path, inputs_json in requests:
-            out.write("%s\t%s\n" % (gate, json.dumps(_answer_guarded(gate, twin_path, inputs_json))))
+        for gate, twin_path, cup_label, inputs_json in requests:
+            out.write("%s\t%s\n" % (gate, json.dumps(
+                _answer_guarded(gate, twin_path, inputs_json, cup_label))))
             # Flush PER ANSWER. The caller kills this process at its deadline, and
             # an unflushed buffer means the whole chunk is lost -- measured: a
             # single wedged twin turned 57 of 60 gates into "no answer".
             out.flush()
 
 
-def _answer_guarded(gate, twin_path, inputs_json):
+def _answer_guarded(gate, twin_path, inputs_json, cup_label=None):
     try:
-        return _answer(gate, twin_path, inputs_json)
+        return _answer(gate, twin_path, inputs_json, cup_label)
     except BaseException as exc:          # a twin may SystemExit; never lose the chunk
         return {"error": "%s: %s" % (type(exc).__name__, exc)}
 

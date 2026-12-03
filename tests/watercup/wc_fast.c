@@ -55,6 +55,7 @@ typedef struct {
     char cls[32];
     char inputs_json[8192];
     char argv[MAX_INPUTS][512];
+    char cup_label[128];   /* WCUP_BEGIN("...") from the harness: the cup seed */
     int  ninputs;
 } gate_t;
 
@@ -226,6 +227,34 @@ static void json_to_argv(json_t *inputs, gate_t *g) {
     }
 }
 
+
+/* The cup is seeded with the label the HARNESS passes to WCUP_BEGIN, not with the
+ * twin's C_FN -- they differ in 6,185 of the 22,623 gates (a generated twin often
+ * carries a mangled name, or "numeric", or "gate"). wc_run.py already reads the
+ * label out of the harness; wc_fast did not, so every one of those gates could only
+ * ever answer MISMATCH whatever the port did. */
+static void read_cup_label(const char *gate_dir, gate_t *g) {
+    g->cup_label[0] = '\0';
+    char hc[MAX_PATH_LEN];
+    path_join(hc, sizeof hc, gate_dir, "harness.c");
+    FILE *hf = fopen(hc, "rb");
+    if (!hf) return;
+    char line[1024];
+    while (fgets(line, sizeof line, hf)) {
+        char *p = strstr(line, "WCUP_BEGIN(\"");
+        if (!p) continue;
+        p += strlen("WCUP_BEGIN(\"");
+        char *q = strchr(p, '"');
+        if (!q) continue;
+        size_t n = (size_t)(q - p);
+        if (n >= sizeof g->cup_label) n = sizeof g->cup_label - 1;
+        memcpy(g->cup_label, p, n);
+        g->cup_label[n] = '\0';
+        break;
+    }
+    fclose(hf);
+}
+
 static bool load_gate(const char *name, gate_t *g) {
     char dir[MAX_PATH_LEN], gj[MAX_PATH_LEN];
     path_join(dir, sizeof dir, g_gates, name);
@@ -268,6 +297,7 @@ static bool load_gate(const char *name, gate_t *g) {
     char *ser = json_serialize(inputs);
     snprintf(g->inputs_json, sizeof g->inputs_json, "%s", ser ? ser : "[]");
     if (ser) free(ser);
+    read_cup_label(dir, g);
     json_free(root);
     return true;
 }
@@ -311,7 +341,8 @@ static void run_chunk_twins(chunk_t *c) {
     if (!rf) return;
     for (int i = 0; i < c->count; i++) {
         gate_t *g = &g_gate[c->start + i];
-        fprintf(rf, "%s\t%s\t%s\n", g->name, g->twin, g->inputs_json);
+        fprintf(rf, "%s\t%s\t%s\t%s\n", g->name, g->twin,
+                g->cup_label[0] ? g->cup_label : g->c_fn, g->inputs_json);
     }
     fclose(rf);
     char *argv[6];

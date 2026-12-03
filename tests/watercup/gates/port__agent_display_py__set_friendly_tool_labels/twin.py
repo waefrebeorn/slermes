@@ -52,10 +52,15 @@ def _cvt(p, v):
 class _Twin(TwinBase):
     PY_MODULE = "agent/display.py"
     PY_FN = "set_friendly_tool_labels"
-    C_FN = "cli_agent_display__set_friendly_tool_labels"
+    C_FN = "set_friendly_tool_labels"
+
+    def call(self, inp, inputs, idx=0):
+        # The setter returns None; the state it writes is what can be compared.
+        self._fn(bool(int(float(inp))))
+        return getattr(self._mod, "_friendly_tool_labels", None)
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr("1" if result else "0")
 
 
 _t = _Twin()

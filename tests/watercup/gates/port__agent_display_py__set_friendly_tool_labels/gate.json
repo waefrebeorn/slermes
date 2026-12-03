@@ -11,7 +11,8 @@
     false
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/display_tool_preview.c"
   ],
   "cflags": [
     "-I",
@@ -23,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "setter+getter pair; was a gap_sentinel, then a void-vs-None comparison"
 }
