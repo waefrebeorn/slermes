@@ -5,24 +5,18 @@
 #include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+/* The port exists: hb_format_interval(int seconds) in src/hermes_cli/heartbeat.c.
+ * This gate was a GAP sentinel. One scalar per case -> the interval table:
+ *   0 -> "0d" (0 % 86400 == 0)   1 -> "1s"   3 -> "3s"   1024 -> "1024s"   -2 -> "-2s"
+ */
+char *hb_format_interval(int seconds);
 
 static void trace_one(const char *input) {
+    int seconds = (int)strtod(input, NULL);
     WCUP_BEGIN("format_interval");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "format_interval");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
+    char *out = hb_format_interval(seconds);
+    WCUP_VALSTR(out ? out : "(null)");
+    free(out);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

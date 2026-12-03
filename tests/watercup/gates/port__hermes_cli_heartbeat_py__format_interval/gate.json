@@ -14,7 +14,8 @@
     -7
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/heartbeat.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness calls hb_format_interval() (was gap_sentinel)"
 }
