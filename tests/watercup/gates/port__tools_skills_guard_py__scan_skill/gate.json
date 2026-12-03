@@ -32,5 +32,6 @@
   ],
   "classification": "REAL_GAP",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
+  "relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
+  "gap_note": "The C side is a stub: it writes {\"path\":...,\"source\":...,\"findings\":0} without opening the skill tree, while Python runs _check_structure + scan_file over every file and returns a ScanResult. The gate is red for the right reason and cannot go green until the port scans; its fixture also feeds the next input as `source`, which is why the cups varied only with the path."
 }
