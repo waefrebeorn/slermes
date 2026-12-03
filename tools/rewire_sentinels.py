@@ -86,16 +86,14 @@ def param_info(decl: str):
 
 def clean_ret(t: str) -> str:
     """The text before the symbol often carries the block comment that documents the port.
-    Strip comments and keep the last code line, which is the actual return type."""
+    Strip comments and keep the CODE lines: joining only the last line dropped a leading
+    `static` written on its own line, and the harness then emitted
+    "extern static int f(...)" -- a build failure that looked like a parse failure."""
     t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
     t = re.sub(r"//[^\n]*", " ", t)
     lines = [l.strip() for l in t.splitlines() if l.strip()]
-    if not lines:
-        return ""
-    last = lines[-1]
-    if last.startswith("*") or last.startswith("/"):
-        return ""
-    return last
+    lines = [l for l in lines if not (l.startswith("*") or l.startswith("/"))]
+    return " ".join(lines)
 
 
 def find_def(src_path: str, sym: str):
@@ -117,7 +115,17 @@ def find_def(src_path: str, sym: str):
         head = txt[max(0, m.start() - 400):m.start()]
         decl_start = max(head.rfind(";"), head.rfind("}"), head.rfind("{"))
         head = head[decl_start + 1:]
-        return (clean_ret(head) or "int", m.group(1))
+        ret = clean_ret(head) or "int"
+        # A block comment whose opening fell outside the window survives the strip and
+        # pollutes the type ("do not require a static int"). The word is still the answer
+        # that matters: if `static`/`inline` appears in the tail, refuse the gate rather
+        # than emit "extern static int f(...)" and call the build failure a parse failure.
+        tail = head[-160:]
+        for kw in ("static", "inline"):
+            if re.search(r"\b" + kw + r"\b", tail) and not re.search(r"\b" + kw + r"\b", ret):
+                ret = kw + " " + ret
+                break
+        return (ret, m.group(1))
 
     for skip in range(0, 3):
         got = search(skip)
@@ -213,7 +221,7 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
         if k in ("opaque", "double"):
             return None, "param %s" % k
     r = norm_type(ret)
-    if re.search(r"(static|inline)", r):
+    if re.search(r"(^|[^A-Za-z_])(static|inline)([^A-Za-z_]|$)", r):
         # A static function cannot be linked from the harness TU: wiring it would only
         # produce "multiple storage classes" at build time.
         return None, "not linkable (%s)" % r.split()[0]
