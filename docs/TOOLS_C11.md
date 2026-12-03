@@ -28,6 +28,12 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_harness_arity.py` | `wc_census --arity --prefix port__` |
 | `tests/watercup/audit_stub_shadow.py` | `wc_stub_shadow` |
 | `tests/watercup/audit_harness_buffers.py` | `wc_buffers` |
+| `tests/watercup/audit_descriptive_printf_stubs.py` | `wc_printf_stubs` |
+
+`wc_printf_stubs` is byte-identical to the Python census in both modes (`--list` included,
+148 lines): **81 hits in 63 files**. Two fidelity details had to be reproduced rather than
+approximated — Python read the sources as UTF-8 *text*, so body lengths count characters (an
+arrow is 1, not 3), and its `body.count("printf")` also counts `snprintf`/`fprintf`.
 
 `wc_buffers` compares each `t_port_*.c` harness's `fgets` buffer with the longest line in its
 own fixture. Identical output on this tree (2026-12-03):
