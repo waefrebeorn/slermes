@@ -34,6 +34,30 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_stale_objects.py` | `wc_stale` |
 | `tests/watercup/audit_case_breadth.py` | `wc_breadth` |
 | `tests/watercup/audit_noc_headers.py` | `wc_noc` |
+| `tests/watercup/audit_double_encoded.py` | `wc_double` |
+
+`wc_double` finds fields whose value is a STRING that itself parses to an object or array — the
+case where a fixture hands the port JSON *text* and both sides silently answer a default.
+`cron_delivery_preds` carried `"cfg": "{\"cron\":...}"`, so `notify: false` graded as enabled and
+the predicate was never tested.
+
+Like `wc_breadth`, the Python version crashes on this tree (`rec.items()` on a `null` line) and
+had never run. First real census:
+
+```
+kanban_cli_flow             184/203 rows  in.seams.json.dumps x184, in.raw x1
+discord_adapter_flow14      106/106 rows  in.io.json_dumps x106
+commands_flow3               38/ 91 rows  in.registry[0].args_hint x38, ...
+241 area(s) hold JSON text inside a field
+227 fixture line(s) were not JSON objects and were skipped
+```
+
+The top hits are seam scripts (`in.seams.json.dumps`), which are deliberate text payloads rather
+than mistakes — the tool reports for review and does not judge, because it cannot tell the two
+apart. It is the density that matters: 184 of 203 rows in one area is worth a look.
+
+The JSON reader it needed is now `tools/wc_json.h` — one parser, individually allocated nodes,
+strings kept verbatim — instead of a third private copy.
 
 `wc_noc` reads `build/.dupes_symbols.json` and asks which `include/noc_*.h` prototypes nothing in
 the tree defines (not `static inline`, not supplied by a `#define`). Identical finding, including
