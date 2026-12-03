@@ -87,6 +87,7 @@ static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target *
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
 static int g_case_errors[MAX_GATES];            /* inputs the LIVE fn raised on */
 static unsigned char g_structural[MAX_GATES];   /* 1 = the live fn returns a container */
+static unsigned long long g_raised[MAX_GATES];  /* bit i = the reference raised on input i */
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -475,7 +476,20 @@ static void collect_answers(chunk_t *c) {
         json_t *env = json_parse(tab + 1, NULL);
         if (env) {
             json_t *ce = json_obj_get(env, "case_errors");
-            if (ce && ce->type == JSON_ARRAY) g_case_errors[gi] = (int)json_len(ce);
+            if (ce && ce->type == JSON_ARRAY) {
+                g_case_errors[gi] = (int)json_len(ce);
+                /* Which inputs, not just how many: a case the reference REFUSED cannot be
+                 * compared (C converts "" to 0.0 where Python raises), and counting it as a
+                 * mismatch reports the harness's conversion as a port divergence. */
+                for (size_t k = 0; k < json_len(ce); k++) {
+                    json_t *e = json_get(ce, k);
+                    json_t *ix = (e && e->type == JSON_ARRAY) ? json_get(e, 0) : NULL;
+                    if (ix && ix->type == JSON_NUMBER) {
+                        int idx = (int)ix->num_val;
+                        if (idx >= 0 && idx < 64) g_raised[gi] |= (1ULL << idx);
+                    }
+                }
+            }
             const char *shape = json_get_str(env, "shape", "");
             if (!strcmp(shape, "tuple") || !strcmp(shape, "list") ||
                 !strcmp(shape, "dict") || !strcmp(shape, "set"))
@@ -616,13 +630,16 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
         r->elapsed = now_s() - t0;
         return;
     }
-    for (int i = 0; i < nc; i++)
+    int gi_ce = (int)(g - g_gate);
+    int refused = 0;
+    for (int i = 0; i < nc; i++) {
+        if (i < 64 && ((g_raised[gi_ce] >> i) & 1ULL)) { refused++; continue; }
         if (strcmp(c_cups[i], py_cups[i]) != 0) r->mismatches++;
+    }
 
     /* Every case raised in the LIVE function: the fixture never reached an answer, so
      * no comparison here means anything. Calling it MISMATCH sends someone to the port;
      * calling it TWIN BLIND blames the twin; both are wrong and both were happening. */
-    int gi_ce = (int)(g - g_gate);
     if (nc > 0 && g_case_errors[gi_ce] >= nc) {
         r->ok = 0;
         snprintf(r->verdict, sizeof r->verdict, "FIXTURE UNFIT");
@@ -645,9 +662,17 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
         for (int i = 1; i < nc; i++)
             if (strcmp(c_cups[i], c_cups[0]) != 0) { varies = 1; break; }
         r->ok = 0;
-        snprintf(r->verdict, sizeof r->verdict, "%s",
-                 varies ? "MATCH" : "NON-DISCRIMINATING");
-        if (varies) r->ok = 1;
+        if (refused > 0 && varies) {
+            /* Every case the reference answered agrees; the rest are inputs it REFUSED
+             * (a raise), where C's conversion still produced a value. That is agreement on
+             * what could be compared, and the count says how much was left out. */
+            snprintf(r->verdict, sizeof r->verdict, "MATCH REFUSED%d", refused);
+            r->ok = 1;
+        } else {
+            snprintf(r->verdict, sizeof r->verdict, "%s",
+                     varies ? "MATCH" : "NON-DISCRIMINATING");
+            if (varies) r->ok = 1;
+        }
     } else {
         /* The Python runner separates three ways a red gate is red for reasons that
          * are not the port; wc_fast reported all of them as MISMATCH:
