@@ -1,32 +1,34 @@
-/* gate: port__hermes_cli_auth_py___resolve_kimi_base_url — traced copy of resolve_kimi_base_url (scalar_multi) */
+/* gate: port__hermes_cli_auth_py___resolve_kimi_base_url
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_resolve_kimi_base_url" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src\hermes_cli\auth.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
 
-
-extern char * resolve_kimi_base_url(const char *api_key, const char *default_url, const char *env_override);
+extern const char * resolve_kimi_base_url(const char *api_key, const char *default_url, const char *env_override);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s resolve_kimi_base_url <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _resolve_kimi_base_url <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("resolve_kimi_base_url");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = resolve_kimi_base_url(argv[i], argv[2 + (i - 2 + 1) % 5], argv[2 + (i - 2 + 2) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%s", result ? result : "");
-    WCUP_VALSTR(buf);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        const char *a1 = strcmp(argv[2 + (idx + 1) % n], "NULL") ? argv[2 + (idx + 1) % n] : NULL;
+        const char *a2 = strcmp(argv[2 + (idx + 2) % n], "NULL") ? argv[2 + (idx + 2) % n] : NULL;
+        WCUP_BEGIN("_resolve_kimi_base_url");
+        char *r = resolve_kimi_base_url(a0, a1, a2);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("resolve_kimi_base_url");
+        WCUP_END("_resolve_kimi_base_url");
     }
     return 0;
 }

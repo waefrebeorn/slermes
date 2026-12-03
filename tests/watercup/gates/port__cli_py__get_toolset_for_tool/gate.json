@@ -21,7 +21,8 @@
     "src/hermes_cli/cli.c",
     "src/hermes_cli/voice.c",
     "src/hermes_cli/browser_connect.c",
-    "src/hermes_cli/plugins_wrappers.c"
+    "src/hermes_cli/plugins_wrappers.c",
+    "src\\hermes_cli\\cli.c"
   ],
   "cflags": [
     "-I",
@@ -38,5 +39,6 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: cli.py does not expose get_toolset_for_tool (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "previous_classification": "PORTED",
+  "measured": "HARNESS FAIL"
 }

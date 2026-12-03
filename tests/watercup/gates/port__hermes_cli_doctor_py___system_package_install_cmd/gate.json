@@ -19,7 +19,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/hermes_cli/doctor_helpers.c",
-    "src/plugins/plugin_disk_cleanup.c"
+    "src/plugins/plugin_disk_cleanup.c",
+    "src\\hermes_cli\\doctor_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -36,5 +37,6 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/doctor.py does not expose _system_package_install_cmd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "previous_classification": "PORTED",
+  "measured": "PY TARGET GONE"
 }

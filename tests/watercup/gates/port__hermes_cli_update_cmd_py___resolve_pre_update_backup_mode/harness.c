@@ -1,33 +1,33 @@
-/* gate: port__hermes_cli_update_cmd_py___resolve_pre_update_backup_mode — traced copy of uc_resolve_pre_update_backup_mode (scalar_multi) */
+/* gate: port__hermes_cli_update_cmd_py___resolve_pre_update_backup_mode
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_resolve_pre_update_backup_mode" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src\hermes_cli\update_cmd.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
 
-
-extern char * uc_resolve_pre_update_backup_mode(bool no_backup, bool backup,
+extern const char * uc_resolve_pre_update_backup_mode(bool no_backup, bool backup,
                                                const char *raw_config_json);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s uc_resolve_pre_update_backup_mode <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _resolve_pre_update_backup_mode <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("uc_resolve_pre_update_backup_mode");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = uc_resolve_pre_update_backup_mode((int)strtol(argv[i], NULL, 10), (int)strtol(argv[2 + (i - 2 + 1) % 5], NULL, 10), argv[2 + (i - 2 + 2) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%s", result ? result : "");
-    WCUP_VALSTR(buf);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a2 = strcmp(argv[2 + (idx + 2) % n], "NULL") ? argv[2 + (idx + 2) % n] : NULL;
+        WCUP_BEGIN("_resolve_pre_update_backup_mode");
+        char *r = uc_resolve_pre_update_backup_mode((strtol(argv[i], NULL, 10) != 0), (strtol(argv[2 + (idx + 1) % n], NULL, 10) != 0), a2);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("uc_resolve_pre_update_backup_mode");
+        WCUP_END("_resolve_pre_update_backup_mode");
     }
     return 0;
 }

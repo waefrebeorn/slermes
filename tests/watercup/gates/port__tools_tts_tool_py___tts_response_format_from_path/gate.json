@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/tools/tts_tool.c"
+    "src/tools/tts_tool.c",
+    "src\\tools\\tts_tool.c"
   ],
   "cflags": [
     "-I",
@@ -35,5 +36,6 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/tts_tool.py does not expose _tts_response_format_from_path (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "previous_classification": "PORTED",
+  "measured": "PY TARGET GONE"
 }

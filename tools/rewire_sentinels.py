@@ -124,8 +124,12 @@ def find_def(src_path: str, sym: str):
         buf = [lines.pop().strip()] if lines else [""]
         while len(buf) < 3 and lines:
             prev = lines[-1].strip()
-            if (not prev or prev.startswith(("#", "}", "{"))
-                    or prev.endswith(";") or prev.endswith("}")):
+            # A declaration line never contains a parenthesis or a brace; the tail of the
+            # previous function does ("if (!", "} else if (...)"). Stopping there is what
+            # keeps the type from swallowing a neighbouring body.
+            if (not prev or prev.startswith(("#", "}", "{", "*", "/"))
+                    or prev.endswith(";") or prev.endswith("}")
+                    or re.search(r"[(){};]", prev)):
                 break
             buf.insert(0, prev)
             lines.pop()

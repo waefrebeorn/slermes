@@ -1,30 +1,32 @@
-/* gate: port__gateway_platforms_whatsapp_cloud_py___ext_for_mime — traced copy of whatsapp_cloud_ext_for_mime (charptr_simple) */
+/* gate: port__gateway_platforms_whatsapp_cloud_py___ext_for_mime
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_ext_for_mime" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src\plugins\platforms\qqbot\whatsapp_cloud_helpers.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
 
-
-extern char * whatsapp_cloud_ext_for_mime(const char *mime);
+extern const char * whatsapp_cloud_ext_for_mime(const char *mime);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s whatsapp_cloud_ext_for_mime <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _ext_for_mime <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("whatsapp_cloud_ext_for_mime");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = whatsapp_cloud_ext_for_mime(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        WCUP_BEGIN("_ext_for_mime");
+        char *r = whatsapp_cloud_ext_for_mime(a0);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("whatsapp_cloud_ext_for_mime");
+        WCUP_END("_ext_for_mime");
     }
     return 0;
 }

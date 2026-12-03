@@ -20,7 +20,8 @@
     "src/hermes_cli/fs_replace.c",
     "src/hermes_cli/update_cmd.c",
     "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "src/hermes_cli/config_migrate.c",
+    "src\\hermes_cli\\update_cmd.c"
   ],
   "cflags": [
     "-I",
@@ -40,5 +41,6 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "supersedes": [
     "update_cmd_resolve_pre_update_backup_mode"
-  ]
+  ],
+  "measured": "NON-DISCRIMINATING"
 }

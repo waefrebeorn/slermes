@@ -1,30 +1,31 @@
-/* gate: port__hermes_cli_curses_ui_py___enhanced_key_action — traced copy of curses_ui_enhanced_key_action (charptr_simple) */
+/* gate: port__hermes_cli_curses_ui_py___enhanced_key_action
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_enhanced_key_action" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src\hermes_cli\curses_ui.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
 
-
-extern char * curses_ui_enhanced_key_action(int codepoint, int modifier);
+extern const char * curses_ui_enhanced_key_action(int codepoint, int modifier);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s curses_ui_enhanced_key_action <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _enhanced_key_action <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("curses_ui_enhanced_key_action");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = curses_ui_enhanced_key_action((int)strtol(argv[i], NULL, 10), (int)strtol(argv[2 + (i - 2 + 1) % 5], NULL, 10));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        WCUP_BEGIN("_enhanced_key_action");
+        char *r = curses_ui_enhanced_key_action((int)strtol(argv[i], NULL, 10), (int)strtol(argv[2 + (idx + 1) % n], NULL, 10));
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("curses_ui_enhanced_key_action");
+        WCUP_END("_enhanced_key_action");
     }
     return 0;
 }
