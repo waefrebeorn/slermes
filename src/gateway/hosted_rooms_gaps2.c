@@ -73,12 +73,8 @@ char *validate_identifier(const char *value) {
 }
 
 /* PoP: user_event_id @ gateway/hosted_rooms.py:user_event_id */
-char *user_event_id(const char *client_event_id) {
-    if (!client_event_id) return strdup("");
-    char *normalized = validate_identifier(client_event_id);
-    free(normalized);
-    return strdup("user:sha256hash"); /* simplified */
-}
+/* moved to src/gateway/hosted_rooms_rows.c: the real transform is "user:" + sha256 hex of the
+ * validated event id, and it needs only libcrypto, not SQLite. */
 
 /* PoP: validate_room_name @ gateway/hosted_rooms.py:validate_room_name */
 char *validate_room_name(const char *value) {

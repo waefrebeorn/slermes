@@ -15,6 +15,7 @@
 #include <string.h>
 #include <math.h>
 #include "json.h"
+#include "libcrypto/crypto.h"
 #include "hosted_rooms_rows.h"
 
 /* Python's repr(float). json.dumps writes floats with repr(), so the text has to match CPython's
@@ -179,6 +180,53 @@ char *room_from_row(const char *row, int idempotent) {
     hr_sb_add(&b, "}");
     json_free(r);
     return b.p ? b.p : strdup("{}");
+}
+
+/* user_event_id(client_event_id) -> "user:<sha256 hex>"
+ *
+ * Python: `_event_id = _validate_identifier(..., max_chars=128)` (strip, non-empty, <= 128 chars,
+ * fullmatch ^[A-Za-z0-9][A-Za-z0-9._:-]*$), then "user:" + sha256(utf-8).hexdigest().
+ *
+ * A refused id raises HostedRoomError in Python, so the port answers the same marker the twin's
+ * on_error hook writes. The stub this replaces returned "user:sha256hash" -- a string that looks
+ * like the real answer and is a constant.
+ */
+char *user_event_id(const char *client_event_id) {
+    const char *err_marker = "ERROR:HostedRoomError";
+    if (!client_event_id) return strdup(err_marker);
+
+    /* str.strip(): leading/trailing ASCII whitespace, which is what Python's str.strip() removes
+     * for the inputs the fixtures carry. */
+    const char *s = client_event_id;
+    while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    const char *e = s + strlen(s);
+    while (e > s) {
+        char c = e[-1];
+        if (c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) e--;
+        else break;
+    }
+    size_t len = (size_t)(e - s);
+    if (len == 0 || len > 128) return strdup(err_marker);
+
+    /* IDENTIFIER_RE.fullmatch: first char alnum, then alnum or . _ : - */
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        int alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+        if (i == 0) { if (!alnum) return strdup(err_marker); continue; }
+        if (!alnum && c != '.' && c != '_' && c != ':' && c != '-') return strdup(err_marker);
+    }
+
+    unsigned char digest[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)s, len, digest);
+    static const char hex[] = "0123456789abcdef";
+    char out[7 + 64 + 1];
+    memcpy(out, "user:", 5);
+    for (int i = 0; i < 32; i++) {
+        out[5 + i * 2] = hex[digest[i] >> 4];
+        out[6 + i * 2] = hex[digest[i] & 15];
+    }
+    out[69] = 0;
+    return strdup(out);
 }
 
 /* _event_from_row: room_id, seq, event_id, kind, actor, authority_epoch, payload, created_at,

@@ -14,7 +14,9 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libcrypto/crypto.c",
+    "src/gateway/hosted_rooms_rows.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "measured": "MATCH",
+  "measured_note": "7/7 cups identical. The stub returned the constant \"user:sha256hash\"; the port validates (strip, 1..128 chars, ^[A-Za-z0-9][A-Za-z0-9._:-]*$) and hashes the utf-8 with libcrypto sha256. Refusals answer ERROR:HostedRoomError, the marker the twin on_error hook writes."
 }

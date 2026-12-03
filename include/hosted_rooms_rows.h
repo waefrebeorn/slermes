@@ -13,6 +13,10 @@
  * text is not a JSON object (Python would raise; a NULL here means "refused"). */
 char *room_from_row(const char *row, int idempotent);
 
+/* user_event_id(client_event_id): "user:" + sha256 hex of the validated event id, or the
+ * ERROR:HostedRoomError marker Python raises with. */
+char *user_event_id(const char *client_event_id);
+
 /* _event_from_row(row, *, idempotent=False): same, for the event table. */
 char *event_from_row(const char *row, int idempotent);
 
