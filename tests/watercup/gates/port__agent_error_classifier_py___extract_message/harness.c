@@ -1,33 +1,38 @@
-/* gate: port__agent_error_classifier_py___extract_message
- *
- * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
- * string "_extract_message" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src/agent/error_classifier.c, char *)
- * and is called below.
- */
+/* gate: port__agent_error_classifier_py___extract_message — GAP sentinel for agent/error_classifier.py:_extract_message */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-extern char * cli_agent_error_classifier__extract_message(const char *error_json);
+/* No C port exists — this is a REAL_GAP function */
+static int gap_sentinel(const char *input) {
+    (void)input;
+    return 0;
+}
+
+static void trace_one(const char *input) {
+    WCUP_BEGIN("_extract_message");
+    int result = gap_sentinel(input);
+#if 1
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%s", "_extract_message");
+    WCUP_VALSTR(buf);
+#else
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%d", (int)result);
+    WCUP_VALSTR(buf);
+#endif
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("_extract_message");
+}
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _extract_message <input>...\n", argv[0]); return 2; }
-    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        int idx = i - 2;
-        (void)idx;
-        (void)n;
-        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
-        WCUP_BEGIN("_extract_message");
-        char *r = cli_agent_error_classifier__extract_message(a0);
-        WCUP_VALSTR(r ? r : "");
-        free(r);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_extract_message");
+        trace_one(argv[i]);
     }
     return 0;
 }

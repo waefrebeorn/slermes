@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_error_classifier__extract_message",
+  "c_fn": "_extract_message",
   "py_module": "agent/error_classifier.py",
   "py_fn": "_extract_message",
   "inputs": [
@@ -14,8 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/error_classifier.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",

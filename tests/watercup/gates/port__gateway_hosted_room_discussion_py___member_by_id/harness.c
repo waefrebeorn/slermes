@@ -1,21 +1,30 @@
-/* gate: {'name': 'port__gateway_hosted_room_discussion_py___member_by_id', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_member_by_id', 'py_module': 'gateway/hosted_room_discussion.py', 'py_fn': '_member_by_id', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/gateway/hosted_room_discussion_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _member_by_id */
+/* gate: port__gateway_hosted_room_discussion_py___member_by_id
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_member_by_id" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/gateway/hosted_room_discussion.c, char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_member_by_id";
-}
+extern char * member_by_id(const char *room_json, const char *member_id);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _member_by_id <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        const char *a1 = strcmp(argv[2 + (idx + 1) % n], "NULL") ? argv[2 + (idx + 1) % n] : NULL;
         WCUP_BEGIN("_member_by_id");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = member_by_id(a0, a1);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

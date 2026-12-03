@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "load_yaml_file",
+  "c_fn": "ai_load_yaml_from_string",
   "py_module": "hermes_cli/agent_import.py",
   "py_fn": "load_yaml_file",
   "inputs": [
@@ -14,7 +14,8 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_y3lmqny5.txt"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/agent_import.c"
   ],
   "cflags": [
     "-I",

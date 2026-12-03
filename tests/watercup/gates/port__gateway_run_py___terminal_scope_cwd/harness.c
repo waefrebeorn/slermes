@@ -1,21 +1,29 @@
-/* gate: {'name': 'port__gateway_run_py___terminal_scope_cwd', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_terminal_scope_cwd', 'py_module': 'gateway/run.py', 'py_fn': '_terminal_scope_cwd', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/gateway/run_gaps.c', 'src/persistence/sqlite/_state/hermes_state_fd_budget.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _terminal_scope_cwd */
+/* gate: port__gateway_run_py___terminal_scope_cwd
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_terminal_scope_cwd" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/gateway/run_gaps.c, char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_terminal_scope_cwd";
-}
+extern char * terminal_scope_cwd(const char *default_val);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _terminal_scope_cwd <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("_terminal_scope_cwd");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = terminal_scope_cwd(a0);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

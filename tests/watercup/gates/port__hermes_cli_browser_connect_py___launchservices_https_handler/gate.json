@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_launchservices_https_handler",
+  "c_fn": "launchservices_https_handler",
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_launchservices_https_handler",
   "inputs": [

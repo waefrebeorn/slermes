@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_member_by_id",
+  "c_fn": "member_by_id",
   "py_module": "gateway/hosted_room_discussion.py",
   "py_fn": "_member_by_id",
   "inputs": [
@@ -18,7 +18,7 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/hosted_room_discussion_gaps.c"
+    "src/gateway/hosted_room_discussion.c"
   ],
   "cflags": [
     "-I",

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_terminal_scope_cwd",
+  "c_fn": "terminal_scope_cwd",
   "py_module": "gateway/run.py",
   "py_fn": "_terminal_scope_cwd",
   "inputs": [

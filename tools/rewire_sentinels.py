@@ -213,7 +213,7 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
         if k in ("opaque", "double"):
             return None, "param %s" % k
     r = norm_type(ret)
-    if re.match(r"^(static|inline|extern)", r):
+    if re.search(r"(static|inline)", r):
         # A static function cannot be linked from the harness TU: wiring it would only
         # produce "multiple storage classes" at build time.
         return None, "not linkable (%s)" % r.split()[0]

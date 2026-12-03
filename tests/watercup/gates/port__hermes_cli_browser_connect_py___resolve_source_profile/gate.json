@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_source_profile",
+  "c_fn": "resolve_source_profile",
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_resolve_source_profile",
   "inputs": [

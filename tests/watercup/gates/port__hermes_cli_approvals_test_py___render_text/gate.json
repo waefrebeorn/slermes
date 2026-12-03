@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_render_text",
+  "c_fn": "approvals_test_render_text",
   "py_module": "hermes_cli/approvals_test.py",
   "py_fn": "_render_text",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/approvals_suggest.c"
   ],
   "cflags": [
     "-I",

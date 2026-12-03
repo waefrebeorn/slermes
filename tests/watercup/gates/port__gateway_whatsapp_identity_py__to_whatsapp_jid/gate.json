@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_whatsapp_to_jid",
+  "c_fn": "wi_to_jid",
   "py_module": "gateway/whatsapp_identity.py",
   "py_fn": "to_whatsapp_jid",
   "inputs": [
