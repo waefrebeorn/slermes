@@ -103,25 +103,30 @@ static bool deepseek_has_reasoner_kw(const char *b) {
 /* PoP: model_normalize_for_deepseek @ hermes_cli/model_normalize.py:_normalize_for_deepseek */
 const char *model_normalize_for_deepseek(const char *model_name)
 {
-    /* returns a static string; caller must not free */
-    static char buf[128];
-    if (!model_name || !model_name[0]) return "deepseek-chat";
-    /* lower-case a working copy */
-    char low[256];
-    size_t n = strlen(model_name);
-    if (n >= sizeof(low)) n = sizeof(low) - 1;
-    for (size_t i = 0; i < n; i++) low[i] = (char)tolower((unsigned char)model_name[i]);
-    low[n] = '\0';
-    /* strip a vendor/ prefix if present (Python: bare = _strip_vendor_prefix(...).lower()) */
-    const char *bare = low;
-    char *slash = strchr(low, '/');
+    /* Python (_normalize_for_deepseek):
+     *     bare = _strip_vendor_prefix(model_name).lower()
+     *     return _DEEPSEEK_RETIRED_ALIASES.get(bare, bare)
+     * with _DEEPSEEK_RETIRED_ALIASES = {"deepseek-chat": "deepseek-flash",
+     *                                   "deepseek-reasoner": "deepseek-flash"}.
+     *
+     * The old body was a different policy, not a port of this function: it mapped EVERY
+     * unknown name onto "deepseek-chat", kept both retired aliases unchanged, and answered
+     * "deepseek-chat" for the empty string (Python answers ""). The gate read PORT BLIND
+     * over it -- the C answered one constant whatever it was given.
+     *
+     * Returns a static buffer; caller must not free. */
+    static char buf[1024];
+    if (!model_name) return "";                  /* unreachable from Python: None.split raises */
+    const char *bare = model_name;
+    const char *slash = strchr(model_name, '/');
     if (slash) bare = slash + 1;
-
-    if (deepseek_is_canonical(bare)) return bare;
-    if (deepseek_is_vseries(bare)) return bare;
-    if (deepseek_has_reasoner_kw(bare)) return "deepseek-reasoner";
-    (void)buf;
-    return "deepseek-chat";
+    size_t n = strlen(bare);
+    if (n >= sizeof buf) n = sizeof buf - 1;
+    for (size_t i = 0; i < n; i++) buf[i] = (char)tolower((unsigned char)bare[i]);
+    buf[n] = '\0';
+    if (strcmp(buf, "deepseek-chat") == 0 || strcmp(buf, "deepseek-reasoner") == 0)
+        return "deepseek-flash";
+    return buf;
 }
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
