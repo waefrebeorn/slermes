@@ -17,7 +17,15 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_cap = tmpfile();
     if (_cap) dup2(fileno(_cap), 1);
-    int result = hermes_cli_active_sessions_active_session_limit_message(argv[i]);
+    /* Python: active_session_limit_message(active_count, max_sessions, entries=None).
+     * The port takes the pair as one "active\tmax" string, so build it from this input and
+     * the neighbour the twin also pairs it with -- passing argv[i] raw sent "0" with no tab
+     * and the port answered its generic message for every case. */
+    char argbuf[128];
+    snprintf(argbuf, sizeof argbuf, "%d\t%s",
+             (int)strtol(argv[i], NULL, 10),
+             argv[2 + (i - 2 + 1) % (argc - 2)]);
+    int result = hermes_cli_active_sessions_active_session_limit_message(argbuf);
     fflush(stdout);
     if (_cap) {
         dup2(_sv, 1); close(_sv);
