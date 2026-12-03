@@ -25,6 +25,29 @@ Deleting those deletes the reference, not the tool.
 | `tools/parity_map.py` | `tools/wc_census.c --pop` |
 | `tools/parity_triage.py` | folded into the census: `--pop` classes plus the gate TSV |
 | `tools/rewire_sentinels.py` | retired; harness rewiring now runs off the census TSV |
+| `tests/watercup/audit_harness_arity.py` | `wc_census --arity --prefix port__` |
+| `tests/watercup/audit_stub_shadow.py` | `wc_stub_shadow` |
+
+`wc_stub_shadow` reads the COFF symbol tables itself instead of spawning `nm.exe` once per
+object. Same answer, measured on both on this tree (2026-12-03):
+
+```
+indexed 36027 defined symbols
+0 area(s) link a stub for a symbol the tree defines
+```
+
+The Python version needed **~430 s** of `nm` subprocesses; the C tool does it in **3.7 s** and
+returns the same two lines and the same exit code.
+
+The arity audit was the first one replaced *to equal output*, as the rule demands:
+
+```
+harness arity: 3920 with extern | 174 zero-arg calls | 3414 match | 5 never called | 2311 no extern
+```
+
+That line is identical from the Python audit and from `wc_census --arity --prefix port__` on
+this tree (2026-12-03). The 174 harnesses call a prototype that needs arguments with none and
+can never compile; every one of them was a permanent red that read like a port divergence.
 
 ## Already C11
 
@@ -33,8 +56,14 @@ Deleting those deletes the reference, not the tool.
   - port parameters against the Python def's arity (`--quarry` supplies the `.py` sources)
   - stub bodies (`(void)x; return "literal";` and nothing else)
   - `--pop`: the module→file map (MIRRORED / HOMELESS / SPLIT / EMPTY_MIRROR / NO_POP)
+  - `--arity [--prefix port__]`: harnesses whose call can never compile (zero args for a
+    prototype that needs some)
   - build: `source build/winlibs-env.sh && gcc -std=c11 -O2 -o tests/watercup/build/wc_census.exe tools/wc_census.c`
 - `tools/areas.c`, `tools/claims.c`, `tools/grade.c`, `tools/pop_targets.c`
+- `tools/wc_stub_shadow.c` — parses COFF symbol tables out of every `.o` under `src/` and
+  `lib/` and cross-checks the `.testbin/bake_all/_objcache` link records for stubs that
+  shadow a defined symbol (the class that prints stack garbage and still reports zero
+  mismatches). 36,027 symbols in 3.7 s, no subprocesses.
 - `tests/watercup/wc_fast.c` — the runner (twins in bulk, harnesses, verdicts)
 - `tests/watercup/wc_refixture.c` — finds inputs that make a gate's answer move
 - `tests/watercup/wc_fast.c` also owns the classifiers: `PY TARGET GONE`,
