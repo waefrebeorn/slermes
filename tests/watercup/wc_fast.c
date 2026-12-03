@@ -86,6 +86,7 @@ static unsigned char g_defect[MAX_GATES]     /* the gate cannot measure a value 
 static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target */;
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
 static int g_case_errors[MAX_GATES];            /* inputs the LIVE fn raised on */
+static unsigned char g_structural[MAX_GATES];   /* 1 = the live fn returns a container */
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -475,6 +476,10 @@ static void collect_answers(chunk_t *c) {
         if (env) {
             json_t *ce = json_obj_get(env, "case_errors");
             if (ce && ce->type == JSON_ARRAY) g_case_errors[gi] = (int)json_len(ce);
+            const char *shape = json_get_str(env, "shape", "");
+            if (!strcmp(shape, "tuple") || !strcmp(shape, "list") ||
+                !strcmp(shape, "dict") || !strcmp(shape, "set"))
+                g_structural[gi] = 1;
             json_free(env);
         }
     }
@@ -660,6 +665,11 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
         if (!c_varies && !py_varies) v = "NON-DISCRIMINATING";
         else if (!c_varies)          v = "PORT BLIND";
         else if (!py_varies)         v = "TWIN BLIND";
+        /* Every input disagreed AND the live function returns a container: the two sides
+         * are not even the same shape (Python's (scale, error) against a C int), so
+         * reading the C body for a value bug starts in the wrong place. Label it. */
+        if (g_structural[(int)(g - g_gate)] && r->mismatches == nc)
+            v = "RETURN SHAPE";
         r->ok = 0;
         snprintf(r->verdict, sizeof r->verdict, "%s", v);
     }

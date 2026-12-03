@@ -34,6 +34,14 @@ def _fnv(data: bytes) -> int:
     return h
 
 
+class UnstableRender(ValueError):
+    """A value rendered with a process-specific address cannot be a cup.
+
+    The twin runtime turns this into PyNotComparable (GATE DEFECT); anything else that
+    catches ValueError gets the message and the string, which is what a caller wants.
+    """
+
+
 class Cup:
     def __init__(self, fn: str):
         # Chain fn then "|" into ONE running FNV-1a hash — must match
@@ -74,7 +82,14 @@ class Cup:
 
         true/false (any case) fold to 1/0: str(True) and a C 1 are the same boolean, and the
         generated twins spell it "true" while the harnesses write "1". Same rule as wcup_valstr.
+
+        A rendering that carries a memory address ("<sqlite3.Connection object at 0x1f2...>")
+        is refused: no C port can reproduce an address, so such a cup compares allocators, not
+        behaviour. Raised as its own type so the runtime can report a GATE DEFECT instead of
+        folding it into an ERROR cup.
         """
+        if isinstance(s, str) and " at 0x" in s:
+            raise UnstableRender(s)
         if isinstance(s, str):
             low = s.lower()
             if low == "true":

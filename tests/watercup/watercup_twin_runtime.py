@@ -19,7 +19,7 @@ import types
 from pathlib import Path
 
 from watercup_paths import ensure_sys_path, quarry_root
-from watercup_py import Cup
+from watercup_py import Cup, UnstableRender
 
 QUARRY = ensure_sys_path()
 
@@ -279,6 +279,22 @@ def call_fn(fn, inp, inputs, idx=0):
         return fn()
 
 
+def stable_render(text: str) -> str:
+    """Reject a rendering that cannot be a cup.
+
+    A value printed by Python's default object repr ("<sqlite3.Connection object at
+    0x000001F2...>") carries a memory address: the address differs between the twin's
+    process and every other run, so no C port can ever agree and the gate would report
+    MISMATCH forever -- a comparison of memory layouts dressed up as a behaviour test.
+    The honest verdict is GATE DEFECT (PyNotComparable), not a port divergence.
+    """
+    if " at 0x" in text:
+        head = text.split(" at 0x")[0].lstrip("<")
+        raise PyNotComparable(
+            "value has no stable rendering (default object repr with an address): %s" % head)
+    return text
+
+
 class TwinBase:
     """Subclass declares PY_MODULE / PY_FN / C_FN and overrides norm(c, result).
 
@@ -317,9 +333,14 @@ class TwinBase:
         # not fit the signature raises on EVERY input, which used to be reported as
         # N port divergences. The driver ships this list alongside the cups.
         self.last_case_errors = []
+        # Type of the first answer, so the runner can tell "the port returns a different
+        # SHAPE" (a tuple in Python, a scalar in C) from "the port computes a different
+        # value". 690 gates in this tree are the former and were reported as plain
+        # MISMATCH, sending readers into the C body for a structural difference.
+        self.last_value_type = None
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(stable_render(str(result)))
 
     def call(self, inp, inputs, idx=0):
         """Override when the fn needs a real receiver/argument objects.
@@ -365,6 +386,8 @@ class TwinBase:
             c.branch(bool(_b))
         try:
             result = self.call(inp, inputs, idx)
+            if idx == 0 and self.last_value_type is None:
+                self.last_value_type = type(result).__name__
             if result is None and not getattr(self, "NORM_NONE", False):
                 # C writes `result ? result : ""`, so a None answer is the empty string on that
                 # side. Rendering None as the four letters "None" mismatched every gate that can
@@ -372,6 +395,13 @@ class TwinBase:
                 c.valstr("")
             else:
                 self.norm(c, result)
+        except PyNotComparable:
+            # A rendering that cannot be a cup is a defect of the GATE, and it must not be
+            # laundered into an ERROR cup (which reads as a port divergence or as a fixture
+            # that does not fit). Let it reach the driver, which answers {"defect": ...}.
+            raise
+        except UnstableRender as u:
+            raise PyNotComparable(str(u))
         except Exception as e:
             self.last_case_errors.append((idx, type(e).__name__, str(e)[:160]))
             # A twin may render a raise itself when the C side models the failure as a value (a port that returns
@@ -401,9 +431,9 @@ class Twin(TwinBase):
         super().__init__()
 
     def norm(self, c, result):
-        c.valstr(eval(self.valstr_expr, {"__builtins__": {}},
+        c.valstr(stable_render(eval(self.valstr_expr, {"__builtins__": {}},
                       {"result": result, "str": str, "int": int,
-                       "isinstance": isinstance, "bool": bool}))
+                       "isinstance": isinstance, "bool": bool})))
 
 
 def make_twin(py_module: str, py_fn: str, c_fn: str, valstr_expr: str) -> Twin:

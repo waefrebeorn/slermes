@@ -108,6 +108,7 @@ def _answer(gate, twin_path, inputs_json, cup_label=None):
         # NON-DISCRIMINATING. _twin_driver.py already ships it; this path did not.
         inst = getattr(tw, "_t", None)
         return {"cups": cups,
+                "shape": getattr(inst, "last_value_type", None) if inst is not None else None,
                 "case_errors": list(getattr(inst, "last_case_errors", []) or [])}
     except PyNotComparable as exc:
         # The gate cannot measure a value here; that is a gate defect.
