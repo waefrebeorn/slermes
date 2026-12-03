@@ -91,6 +91,12 @@ def clean_ret(t: str) -> str:
     "extern static int f(...)" -- a build failure that looked like a parse failure."""
     t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
     t = re.sub(r"//[^\n]*", " ", t)
+    # A block comment whose OPENING fell outside the captured text is left as its closing
+    # fragment ("... . */ bool"). Drop everything up to the last */ -- without this the
+    # return type became ". */ bool" and the harness failed to compile with
+    # "expected identifier or '(' before ')'".
+    if "*/" in t:
+        t = t.rsplit("*/", 1)[1]
     lines = [l.strip() for l in t.splitlines() if l.strip()]
     lines = [l for l in lines if not (l.startswith("*") or l.startswith("/"))]
     return " ".join(lines)

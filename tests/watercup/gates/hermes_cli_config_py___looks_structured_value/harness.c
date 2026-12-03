@@ -14,9 +14,14 @@ extern bool config_py_looks_structured_value(const char *value);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _looks_structured_value <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("_looks_structured_value");
-        int r = (int)config_py_looks_structured_value(argv[i]);
+        int r = (int)config_py_looks_structured_value(a0);
         WCUP_VALSTR(r ? "True" : "False");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);

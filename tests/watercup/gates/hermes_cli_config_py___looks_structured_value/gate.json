@@ -28,8 +28,9 @@
     "src"
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "relabel_note": "duplicate binding: this directory and real__hermes_cli_config_py___looks_structured_value both point at hermes_cli/config.py:_looks_structured_value. Only one claim per function may be counted, and real__hermes_cli_config_py___looks_structured_value is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
-  "superseded_by": "real__hermes_cli_config_py___looks_structured_value"
+  "superseded_by": "real__hermes_cli_config_py___looks_structured_value",
+  "measured": "MATCH"
 }
