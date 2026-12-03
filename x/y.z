@@ -1,0 +1,4 @@
+onboarding:
+  seen:
+    x/y.z: true
+    '0': true
