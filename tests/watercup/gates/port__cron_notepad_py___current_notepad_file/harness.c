@@ -1,29 +1,21 @@
-/* gate: port__cron_notepad_py___current_notepad_file
- *
- * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
- * string "_current_notepad_file" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src/cron/port_cron_notepad.c, char *)
- * and is called below.
- */
+/* gate: {'name': 'port__cron_notepad_py___current_notepad_file', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_current_notepad_file', 'py_module': 'cron/notepad.py', 'py_fn': '_current_notepad_file', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/cron/notepad_gaps3.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _current_notepad_file */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-extern char * cn_notepad_file(const char *home, const char *override_path);
+/* No C port exists — this is a REAL_GAP function */
+static const char *gap_sentinel(const char *input) {
+    (void)input;
+    return "_current_notepad_file";
+}
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _current_notepad_file <input>...\n", argv[0]); return 2; }
-    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        int idx = i - 2;
-        (void)idx;
-        (void)n;
-        const char *row1 = argv[2 + (idx + 1) % n];
         WCUP_BEGIN("_current_notepad_file");
-        char *r = cn_notepad_file(argv[i], row1);
-        WCUP_VALSTR(r ? r : "");
-        free(r);
+        const char *result = gap_sentinel(argv[i]);
+        WCUP_VALSTR(result);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

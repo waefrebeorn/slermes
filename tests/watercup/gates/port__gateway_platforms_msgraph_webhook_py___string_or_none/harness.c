@@ -19,8 +19,9 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("_string_or_none");
-        char *r = msgraph_string_or_none(argv[i]);
+        char *r = msgraph_string_or_none(a0);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];

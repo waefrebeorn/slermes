@@ -154,12 +154,61 @@ def py_returns_bool(mod: str, fn: str):
     return False
 
 
-def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn=""):
+def py_nullish(mod: str, fn: str):
+    """Can the PYTHON side answer None? Then a NULL from C is "None", not "": the twin cups
+    str(result), so rendering NULL as "" mismatches a correct port on the empty case."""
+    import ast
+    p = os.path.join(os.path.expanduser("~/hermes-agent"), mod.replace("/", os.sep))
+    if not os.path.exists(p):
+        return False
+    try:
+        tree = ast.parse(open(p, encoding="utf-8", errors="replace").read())
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
+            if node.returns is not None and ("None" in ast.unparse(node.returns)
+                                             or "Optional" in ast.unparse(node.returns)):
+                return True
+            for r in ast.walk(node):
+                if isinstance(r, ast.Return) and (r.value is None or
+                                                  (isinstance(r.value, ast.Constant) and r.value.value is None)):
+                    return True
+            return False
+    return False
+
+
+def py_arity(mod: str, fn: str):
+    """How many positional parameters does the LIVE function take (self/cls excluded)?
+    A 1-argument C port wired to a 2-argument Python function compares two different
+    things -- it can even "match" on inputs where the second argument never mattered."""
+    import ast
+    p = os.path.join(os.path.expanduser("~/hermes-agent"), mod.replace("/", os.sep))
+    if not os.path.exists(p):
+        return None
+    try:
+        tree = ast.parse(open(p, encoding="utf-8", errors="replace").read())
+    except SyntaxError:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
+            a = node.args
+            n = len(a.posonlyargs) + len(a.args) - (1 if a.args and a.args[0].arg in ("self", "cls") else 0)
+            n += len(a.kwonlyargs)
+            return n
+    return None
+
+
+def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn="",
+                pass_null_token=True):
     ptypes = [param_info(p) for p in split_params(params)]
     if any(p is None for p in ptypes):
         ptypes = [p for p in ptypes if p is not None]
     if len(ptypes) == 0:
         return None, "arity 0"
+    pa = py_arity(pymod, pyfn) if pymod and pyfn else None
+    if pa is not None and pa != len(ptypes):
+        return None, "arity mismatch py=%d c=%d" % (pa, len(ptypes))
     for _c, _n, k in ptypes:
         if k in ("opaque", "double"):
             return None, "param %s" % k
@@ -179,28 +228,35 @@ def gen_harness(name, label, sym, ret, params, port_file, inputs, pymod="", pyfn
     #   param 0 is argv[i]; param j>=1 is argv[2 + (idx + j) % n].
     # The refixture's window trick relies on exactly this pairing, and the twin crosses
     # its arguments the same way, so an N-parameter function is testable from a flat list.
-    def conv(kind, ctype, src):
-        if kind == "str":
-            return src
-        if kind == "bool":
-            return "(strtol(%s, NULL, 10) != 0)" % src
-        return "(%s)strtol(%s, NULL, 10)" % (ctype, src)
-
     decl_lines, arglist = [], []
     for j, (ctype, _pname, kind) in enumerate(ptypes):
-        if j == 0:
-            arglist.append(conv(kind, ctype, "argv[i]"))
+        src = "argv[i]" if j == 0 else "argv[2 + (idx + " + str(j) + ") % n]"
+        if kind == "str":
+            # "NULL" is the harness convention for the null pointer (the twin maps the same
+            # token to None), so it must not arrive as the four characters -- unless the port
+            # dereferences it, where one such input would abort the run and the rest could not
+            # be measured at all (pass_null_token=False).
+            if pass_null_token:
+                decl_lines.append('        const char *a%d = strcmp(%s, "NULL") ? %s : NULL;\n'
+                                  % (j, src, src))
+            else:
+                decl_lines.append('        const char *a%d = %s;\n' % (j, src))
+            arglist.append("a%d" % j)
+        elif kind == "bool":
+            arglist.append("(strtol(%s, NULL, 10) != 0)" % src)
         else:
-            decl_lines.append("        const char *row%d = argv[2 + (idx + %d) %% n];\n" % (j, j))
-            arglist.append(conv(kind, ctype, "row%d" % j))
+            arglist.append("(%s)strtol(%s, NULL, 10)" % (ctype, src))
     call = "%s(%s)" % (sym, ", ".join(arglist))
 
     if rkind == "int" and py_returns_bool(pymod, pyfn):
         rkind = "bool"
 
     if rkind == "str":
+        # The twin renders a None answer as "" (WatercupTwinRuntime.trace), so a NULL from
+        # C is "" too; only the ARGUMENT token "NULL" means the null pointer.
+        null = ""
         body = ('''        char *r = %s;\n''' % call
-                + '''        WCUP_VALSTR(r ? r : "");\n''')
+                + '''        WCUP_VALSTR(r ? r : "%s");\n''' % null)
         if "const" not in r:
             body += "        free(r);\n"
     elif rkind == "bool":
@@ -386,6 +442,35 @@ def main():
 
     if applied:
         verdicts, log = measure(applied, a.workers)
+
+        # A port that dereferences the "NULL" token kills the harness process, and then no
+        # input is measured -- not even the ones that would have matched. Rebuild those with
+        # the literal text instead, so the remaining cases answer; the twin raises on None and
+        # wc_fast skips the refused case, so the verdict stays about the port.
+        crashed = [n for n in applied if verdicts.get(n, {}).get("verdict") == "HARNESS FAIL"]
+        if crashed:
+            again = []
+            for name, gd, sym, port_file, g in cands:
+                if name not in crashed:
+                    continue
+                d = find_def(os.path.join(REPO, port_file), sym)
+                if not d:
+                    continue
+                text, why = gen_harness(name, g.get("c_fn") or g.get("py_fn"), sym, d[0], d[1],
+                                        port_file, g.get("inputs") or [], g.get("py_module", ""),
+                                        g.get("py_fn", ""), pass_null_token=False)
+                if text is None:
+                    continue
+                open(os.path.join(gd, "harness.c"), "w", encoding="utf-8", newline="\n").write(text)
+                ok, _log = build_one(gd, json.load(open(os.path.join(gd, "gate.json"), encoding="utf-8")))
+                if ok:
+                    again.append(name)
+                    print("rebuilt without NULL token:", name, flush=True)
+            if again:
+                v2, log2 = measure(again, a.workers)
+                verdicts.update(v2)
+                print(log2)
+
         for name, gd, sym, port_file, g in cands:
             if name not in verdicts:
                 continue

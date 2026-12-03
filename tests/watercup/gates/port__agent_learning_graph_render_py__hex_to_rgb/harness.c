@@ -19,8 +19,9 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
+        const char *a0 = argv[i];
         WCUP_BEGIN("hex_to_rgb");
-        char *r = learning_graph_render_hex_to_rgb(argv[i]);
+        char *r = learning_graph_render_hex_to_rgb(a0);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];

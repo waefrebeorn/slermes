@@ -693,7 +693,7 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
         /* Every input disagreed AND the live function returns a container: the two sides
          * are not even the same shape (Python's (scale, error) against a C int), so
          * reading the C body for a value bug starts in the wrong place. Label it. */
-        if (g_structural[(int)(g - g_gate)] && r->mismatches == nc)
+        if (g_structural[(int)(g - g_gate)] && r->mismatches == nc - refused)
             v = "RETURN SHAPE";
         r->ok = 0;
         snprintf(r->verdict, sizeof r->verdict, "%s", v);

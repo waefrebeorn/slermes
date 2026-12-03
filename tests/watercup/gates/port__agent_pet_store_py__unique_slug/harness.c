@@ -19,8 +19,9 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("unique_slug");
-        char *r = pet_unique_slug(argv[i]);
+        char *r = pet_unique_slug(a0);
         WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);

@@ -28,6 +28,5 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "MISMATCH"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

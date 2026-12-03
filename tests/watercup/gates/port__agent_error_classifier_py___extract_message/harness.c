@@ -19,8 +19,9 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
+        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("_extract_message");
-        char *r = cli_agent_error_classifier__extract_message(argv[i]);
+        char *r = cli_agent_error_classifier__extract_message(a0);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];

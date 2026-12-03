@@ -14,8 +14,7 @@
     "True"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/insights_ports.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -32,6 +31,5 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
-  "measured": "NON-DISCRIMINATING"
+  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all"
 }

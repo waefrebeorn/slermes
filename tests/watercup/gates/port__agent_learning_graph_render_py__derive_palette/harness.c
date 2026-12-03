@@ -19,9 +19,9 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
-        const char *row1 = argv[2 + (idx + 1) % n];
+        const char *a0 = argv[i];
         WCUP_BEGIN("derive_palette");
-        char *r = learning_graph_render_derive_palette(argv[i], (int)strtol(row1, NULL, 10));
+        char *r = learning_graph_render_derive_palette(a0, (int)strtol(argv[2 + (idx + 1) % n], NULL, 10));
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];

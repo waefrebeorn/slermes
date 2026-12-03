@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__context_note",
+  "c_fn": "context_note",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "context_note",
   "inputs": [
@@ -14,8 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,6 +27,5 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "GATE DEFECT"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }
