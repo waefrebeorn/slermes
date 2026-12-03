@@ -153,39 +153,11 @@ int cli_agent_error_classifier__is_openrouter_upstream_error(const char *body_js
 /* Port of Python agent/error_classifier.py:_extract_upstream_provider_name */
 /* Pull the upstream provider name out of OpenRouter's error metadata.
  * Returns a malloc'd string (caller frees) or NULL. */
-char *cli_agent_error_classifier__extract_upstream_provider_name(
-    const char *body_json)
+char *ec_extract_upstream_provider_name(const char *body_json);
+
+char *cli_agent_error_classifier__extract_upstream_provider_name(const char *body_json)
 {
-    if (!body_json) return NULL;
-    const char *err = strstr(body_json, "\"error\"");
-    if (!err) return NULL;
-    err += 7;
-    while (*err == ' ' || *err == '\t' || *err == ':') err++;
-    if (*err != '{') return NULL;
-
-    /* Find metadata object. */
-    const char *metadata = strstr(err, "\"metadata\"");
-    if (!metadata) return NULL;
-    metadata += 10;
-    while (*metadata == ' ' || *metadata == '\t' || *metadata == ':') metadata++;
-    if (*metadata != '{') return NULL;
-
-    /* Find provider_name inside metadata. */
-    const char *pn = strstr(metadata, "\"provider_name\"");
-    if (!pn) return NULL;
-    pn += 15;
-    while (*pn == ' ' || *pn == '\t' || *pn == ':') pn++;
-    if (*pn != '"') return NULL;
-    pn++; /* skip opening quote */
-    char buf[256];
-    size_t i = 0;
-    while (*pn && *pn != '"' && i + 1 < sizeof(buf)) {
-        buf[i++] = *pn;
-        pn++;
-    }
-    buf[i] = '\0';
-    if (buf[0] == '\0') return NULL;
-    return strdup(buf);
+    return ec_extract_upstream_provider_name(body_json);
 }
 
 /* PoP: cli_agent_error_classifier_model_id_missing_known_prefix @ agent/error_classifier.py:_model_id_missing_known_prefix */

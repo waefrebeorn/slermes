@@ -126,3 +126,28 @@ int ec_is_openrouter_upstream_error(const char *body_json, const char *provider)
     json_free(body);
     return shaped ? 1 : 0;
 }
+
+/* _extract_upstream_provider_name(body): metadata.provider_name, stripped, or None.
+ * The strstr version searched for `"provider_name"` in the remainder of the JSON after the word
+ * "metadata", so a nested or later sibling key answered for it, and it returned the value unstripped. */
+char *ec_extract_upstream_provider_name(const char *body_json) {
+    char *perr = NULL;
+    json_t *body = body_json ? json_parse(body_json, &perr) : NULL;
+    free(perr);
+    if (!body || body->type != JSON_OBJECT) { if (body) json_free(body); return NULL; }
+
+    json_t *err = json_obj_get(body, "error");
+    char *out = NULL;
+    if (err && err->type == JSON_OBJECT) {
+        json_t *meta = json_obj_get(err, "metadata");
+        if (meta && meta->type == JSON_OBJECT) {
+            json_t *name = json_obj_get(meta, "provider_name");
+            if (name && name->type == JSON_STRING) {
+                char *t = trim_dup(name->str_val);
+                if (t && t[0]) out = t; else free(t);
+            }
+        }
+    }
+    json_free(body);
+    return out;
+}

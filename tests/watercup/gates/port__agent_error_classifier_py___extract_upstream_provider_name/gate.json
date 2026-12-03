@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_upstream_provider_name",
+  "c_fn": "ec_extract_upstream_provider_name",
   "py_module": "agent/error_classifier.py",
   "py_fn": "_extract_upstream_provider_name",
   "inputs": [
@@ -14,7 +14,9 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/error_classifier_message.c",
+    "src/agent/error_classifier.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "MATCH",
+  "measured_note": "8 cases: name, padded name stripped, blank name, non-string name, metadata not a dict, provider_name outside metadata, provider_name nested one level deeper (the strstr version answered with it), empty body."
 }

@@ -1,0 +1,10 @@
+[
+  "{\"body\": {\"error\": {\"metadata\": {\"provider_name\": \"DeepSeek\"}}}}",
+  "{\"body\": {\"error\": {\"metadata\": {\"provider_name\": \"  spaced name  \"}}}}",
+  "{\"body\": {\"error\": {\"metadata\": {\"provider_name\": \"   \"}}}}",
+  "{\"body\": {\"error\": {\"metadata\": {\"provider_name\": 5}}}}",
+  "{\"body\": {\"error\": {\"metadata\": \"just a string\"}}}",
+  "{\"body\": {\"error\": {\"provider_name\": \"outside metadata\"}}}",
+  "{\"body\": {\"error\": {\"metadata\": {\"raw\": {\"provider_name\": \"nested deeper\"}}}}}",
+  "{\"body\": {}}"
+]
