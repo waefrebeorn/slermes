@@ -85,6 +85,7 @@ static char    g_answer[MAX_GATES][4096];
 static unsigned char g_defect[MAX_GATES]     /* the gate cannot measure a value */;
 static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target */;
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
+static int g_case_errors[MAX_GATES];            /* inputs the LIVE fn raised on */
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -180,17 +181,43 @@ static int run_capture(char *const argv[], char *out, size_t outsz) {
     }
     CloseHandle(wr);
     size_t used = 0;
-    DWORD got = 0;
-    while (used + 1 < outsz &&
-           ReadFile(rd, out + used, (DWORD)(outsz - 1 - used), &got, NULL) && got > 0) {
-        used += got;
+    /* Read with a deadline instead of blocking on ReadFile. A child that never writes
+     * and never exits (a harness doing a network call, a twin booting a server) made
+     * ReadFile wait forever, so the timeout below was never reached: one gate could
+     * hang the whole sweep -- measured, 75 gates, 600 s, zero verdicts written. */
+    DWORD deadline = GetTickCount() + (DWORD)g_timeout_s * 1000;
+    int why = 0;
+    for (;;) {
+        DWORD avail = 0;
+        if (!PeekNamedPipe(rd, NULL, 0, NULL, &avail, NULL)) { why = 1; break; }
+        if (avail) {
+            char discard[4096];
+            DWORD got_n = 0;
+            size_t space = outsz - 1 - used;
+            if (space) {
+                DWORD want = (DWORD)(avail < space ? avail : space);
+                if (!ReadFile(rd, out + used, want, &got_n, NULL) || got_n == 0) { why = 1; break; }
+                used += got_n;
+            } else {
+                DWORD want = avail < sizeof discard ? avail : (DWORD)sizeof discard;
+                if (!ReadFile(rd, discard, want, &got_n, NULL) || got_n == 0) { why = 1; break; }
+            }
+            continue;
+        }
+        if (WaitForSingleObject(pi.hProcess, 25) == WAIT_OBJECT_0) {
+            if (!PeekNamedPipe(rd, NULL, 0, NULL, &avail, NULL) || avail == 0) { why = 0; break; }
+            continue;
+        }
+        if (GetTickCount() > deadline) { why = 2; break; }
     }
     out[used] = '\0';
     /* A twin that boots a gateway or supervises a child never returns on its
      * own; the Python runner isolates every gate for exactly this reason. Here a
      * chunk is one process, so a hang costs the gates still queued behind it --
      * bounded by this deadline instead of the whole fleet. */
-    bool timed_out = (WaitForSingleObject(pi.hProcess, (DWORD)g_timeout_s * 1000) == WAIT_TIMEOUT);
+    bool timed_out = (why == 2);
+    if (!timed_out)
+        timed_out = (WaitForSingleObject(pi.hProcess, (DWORD)g_timeout_s * 1000) == WAIT_TIMEOUT);
     if (timed_out) {
         TerminateProcess(pi.hProcess, 124);
         WaitForSingleObject(pi.hProcess, 5000);
@@ -430,12 +457,26 @@ static void collect_answers(chunk_t *c) {
         cups += 9;
         char *end = strchr(cups, ']');
         if (!end) continue;
+        char saved_end = *end;
         *end = '\0';
         size_t k = 0;
         for (char *q = cups; *q && k < sizeof g_answer[0] - 1; q++)
             if (*q != '"' && *q != ' ' && *q != '\r' && *q != '\n')
                 g_answer[gi][k++] = *q;
         g_answer[gi][k] = '\0';
+        /* The driver also ships which inputs the LIVE function raised on. Without it a
+         * fixture that raises on EVERY input hashes to one constant cup, and that reads
+         * as "the twin is blind" -- or worse, as NON-DISCRIMINATING. The truth is the
+         * fixture cannot drive the Python side at all (object-typed parameters, a
+         * receiver that must be built, a signature of three). The closing bracket was
+         * temporarily NULled to cut the cup list out, so put it back before parsing. */
+        *end = saved_end;
+        json_t *env = json_parse(tab + 1, NULL);
+        if (env) {
+            json_t *ce = json_obj_get(env, "case_errors");
+            if (ce && ce->type == JSON_ARRAY) g_case_errors[gi] = (int)json_len(ce);
+            json_free(env);
+        }
     }
     fclose(rf);
     remove(res);
@@ -443,7 +484,32 @@ static void collect_answers(chunk_t *c) {
 
 static _Thread_local char g_out[262144];
 
+static void compare_gate_impl(gate_t *g, result_t *r);   /* forward */
+
+/* A refixture is only worth keeping if it made the gate able to say something. An
+ * inputs_alt.json whose verdict is still TWIN BLIND / ARITY / PY TARGET GONE changed
+ * the fixture without changing what can be measured -- and because wc_fast prefers the
+ * alt file over gate.json, keeping it silently rewrites what every later run tests.
+ * --trial-alts is the accept gate: write the file, run it, delete it unless the answer
+ * became informative. */
+static int g_trial_alts = 0;
+
+static bool verdict_is_informative(const char *v) {
+    return !strcmp(v, "MATCH") || !strcmp(v, "MISMATCH");
+}
+
 static void compare_gate(gate_t *g, result_t *r) {
+    compare_gate_impl(g, r);
+    if (!g_trial_alts || !g->refixtured || verdict_is_informative(r->verdict)) return;
+    char dir[MAX_PATH_LEN], altp[MAX_PATH_LEN];
+    path_join(dir, sizeof dir, g_gates, g->name);
+    path_join(altp, sizeof altp, dir, "inputs_alt.json");
+    if (remove(altp) == 0)
+        fprintf(stderr, "  alt REJECTED %s (verdict %s: the fixture moved the gate off gate.json without making it comparable)\n",
+                g->name, r->verdict);
+}
+
+static void compare_gate_impl(gate_t *g, result_t *r) {
     double t0 = now_s();
     char exe[MAX_PATH_LEN];
     path_join(exe, sizeof exe, g_build, g->name);
@@ -547,6 +613,17 @@ static void compare_gate(gate_t *g, result_t *r) {
     }
     for (int i = 0; i < nc; i++)
         if (strcmp(c_cups[i], py_cups[i]) != 0) r->mismatches++;
+
+    /* Every case raised in the LIVE function: the fixture never reached an answer, so
+     * no comparison here means anything. Calling it MISMATCH sends someone to the port;
+     * calling it TWIN BLIND blames the twin; both are wrong and both were happening. */
+    int gi_ce = (int)(g - g_gate);
+    if (nc > 0 && g_case_errors[gi_ce] >= nc) {
+        r->ok = 0;
+        snprintf(r->verdict, sizeof r->verdict, "FIXTURE UNFIT");
+        r->elapsed = now_s() - t0;
+        return;
+    }
     if (getenv("WCFAST_DEBUG")) {
         /* Positional dump: which input disagreed, and what each side said. */
         for (int i = 0; i < nc; i++)
@@ -654,6 +731,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--workers") && i + 1 < argc) workers = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--out") && i + 1 < argc) out_path = argv[++i];
         else if (!strcmp(argv[i], "--informative")) informative = true;
+        else if (!strcmp(argv[i], "--trial-alts")) g_trial_alts = 1;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) g_timeout_s = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--repo") && i + 1 < argc) snprintf(g_repo, sizeof g_repo, "%s", argv[++i]);
     }

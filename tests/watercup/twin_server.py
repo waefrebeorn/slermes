@@ -101,7 +101,14 @@ def _answer(gate, twin_path, inputs_json, cup_label=None):
             inst = getattr(tw, "_t", None)
             if inst is not None:
                 inst._cup_label = cup_label
-        return {"cups": _cups(tw, inputs)}
+        cups = _cups(tw, inputs)
+        # Ship which inputs the LIVE function raised on. A fixture that raises on every
+        # input hashes to one constant cup, and without this the caller cannot tell that
+        # from "the twin never saw the input" -- it reports TWIN BLIND or, worse,
+        # NON-DISCRIMINATING. _twin_driver.py already ships it; this path did not.
+        inst = getattr(tw, "_t", None)
+        return {"cups": cups,
+                "case_errors": list(getattr(inst, "last_case_errors", []) or [])}
     except PyNotComparable as exc:
         # The gate cannot measure a value here; that is a gate defect.
         return {"defect": str(exc)}
