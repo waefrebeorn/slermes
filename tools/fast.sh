@@ -93,6 +93,25 @@ cmd_gate() {
     return $rc
 }
 
+
+cmd_file() {  # rebuild + run every gate named in a file; the whole list at once overflows argv
+    local list="${1:-$BUILD/_gate_list_529.txt}"
+    [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
+    local n; n=$(wc -l < "$list")
+    echo "fast.sh file: $n gate(s) from $list"
+    # Harnesses first, in chunks: cmd_harness takes names as arguments.
+    local chunk="$BUILD/_chunk.txt"
+    split -l 120 "$list" "$BUILD/_chunkpart_" 2>/dev/null || true
+    for part in "$BUILD"/_chunkpart_*; do
+        [ -f "$part" ] || continue
+        mapfile -t names < "$part"
+        cmd_harness "${names[@]}" >/dev/null 2>&1 || echo "  some harnesses failed in $(basename "$part")"
+        rm -f "$part"
+    done
+    cp "$list" "$BUILD/_fast_list.txt"
+    WATERCUP_PYTHON="$PY" "$WCFAST" --repo "$(winpath "$REPO")" --gates "$(winpath "$BUILD/_fast_list.txt")"         --workers 12 --timeout 60 --out "$(winpath "$BUILD/_fast_out.jsonl")"
+}
+
 cmd_sweep() {
     local list="$BUILD/_gate_list_529.txt"
     [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
@@ -115,6 +134,7 @@ case "${1:-}" in
     obj)     shift; cmd_obj "$@" ;;
     harness) shift; cmd_harness "$@" ;;
     gate)    shift; cmd_gate "$@" ;;
+    file)    shift; cmd_file "$@" ;;
     sweep)   shift; cmd_sweep ;;
     suite)   shift; cmd_suite "$@" ;;
     build)   shift; cmd_build ;;
