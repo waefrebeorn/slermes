@@ -31,6 +31,22 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_descriptive_printf_stubs.py` | `wc_printf_stubs` |
 | `tests/watercup/detect_nondeterminism.py` | `wc_nondet` |
 | `tests/watercup/audit_dispatch_keys.py` | `wc_dispatch` |
+| `tests/watercup/audit_stale_objects.py` | `wc_stale` |
+
+`wc_stale` compares each `.o` with its `.c` mtime and lists sources newer than the object a
+harness links — the case where a fix looks inert because bake_all keeps grading the old code.
+Its first run found one, and rebuilt it:
+
+```
+src\agent\insights_ports.c   301024 s stale
+```
+
+After `fast.sh obj src/agent/insights_ports.c`: `0 object(s) older than their source`.
+
+That rebuild also produced a lesson worth keeping: touching a gate's `inputs_alt.json` shifts the
+neighbour pairing the generated harnesses rely on, and `_bar_chart` — green at `MATCH REFUSED2`
+with its own fixture — went red under my replacement fixture. Restoring the file restored the
+verdict. A fixture is not a free parameter.
 
 `wc_dispatch` runs a harness, collects every JSON key in the emitted lines at every depth, and
 compares them with the keys its oracle reads — the class where `turn_summary`'s oracle dispatched
