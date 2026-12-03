@@ -133,6 +133,72 @@ static int run_harness(const char *exe, const char *label, char *const argv[], i
  * ignores the line otherwise -- which is why a harness that prints a label line
  * ("lsp server list") and then its cup is read correctly there and was misread here:
  * counting every line made two identical answers look like a varying one. */
+typedef struct { HANDLE rd, proc; } probe_t;
+
+static void make_cmd(char *cmdline, size_t cap, const char *exe, const char *label,
+                     char *const argv[], int n) {
+    char *args[64]; int k = 0;
+    args[k++] = (char *)exe; args[k++] = (char *)label;
+    for (int i = 0; i < n && k < 63; i++) args[k++] = argv[i];
+    args[k] = NULL;
+    size_t off = 0; cmdline[0] = '\0';
+    for (int i = 0; args[i] && off + 2 < cap; i++) {
+        cmdline[off++] = '"';
+        for (const char *q = args[i]; *q && off + 4 < cap; q++) {
+            int bs = 0;
+            while (*q == '\\') { bs++; q++; if (!*q) break; }
+            if (!*q) { while (bs-- > 0 && off + 4 < cap) cmdline[off++] = '\\'; break; }
+            if (*q == '"') {
+                for (int b = 0; b <= bs && off + 4 < cap; b++) cmdline[off++] = '\\';
+                if (off + 3 < cap) cmdline[off++] = '"';
+            } else {
+                for (int b = 0; b < bs && off + 4 < cap; b++) cmdline[off++] = '\\';
+                cmdline[off++] = *q;
+            }
+        }
+        if (off + 3 < cap) { cmdline[off++] = '"'; cmdline[off++] = ' '; }
+        cmdline[off] = '\0';
+    }
+}
+
+/* Probes are independent, so they run at once: a gate that never varies is the worst
+ * case (every candidate), and doing that serially put 197 gates at nine minutes.
+ * Launched together, a gate costs one process lifetime instead of forty-six. */
+static int spawn_probe(const char *exe, const char *label, char *const argv[], int n,
+                       probe_t *pr, char *cmdline, size_t cap) {
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    HANDLE wr = NULL;
+    if (!CreatePipe(&pr->rd, &wr, &sa, 0)) return -1;
+    SetHandleInformation(pr->rd, HANDLE_FLAG_INHERIT, 0);
+    make_cmd(cmdline, cap, exe, label, argv, n);
+    STARTUPINFOA si; PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof si); memset(&pi, 0, sizeof pi);
+    si.cb = sizeof si; si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdOutput = wr; si.hStdError = wr; si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    BOOL ok = CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
+    CloseHandle(wr);
+    if (!ok) { CloseHandle(pr->rd); pr->proc = NULL; return -1; }
+    pr->proc = pi.hProcess;
+    CloseHandle(pi.hThread);
+    return 0;
+}
+
+static void reap_probe(probe_t *pr, char *out, size_t cap, int *rc) {
+    size_t used = 0; DWORD got = 0;
+    while (pr->proc && used + 1 < cap &&
+           ReadFile(pr->rd, out + used, (DWORD)(cap - 1 - used), &got, NULL) && got > 0) used += got;
+    out[used] = '\0';
+    if (pr->proc) {
+        DWORD code = 0;
+        WaitForSingleObject(pr->proc, 20000);
+        GetExitCodeProcess(pr->proc, &code);
+        CloseHandle(pr->proc);
+        *rc = (int)code;
+    } else *rc = -1;
+    if (pr->rd) CloseHandle(pr->rd);
+    pr->rd = NULL; pr->proc = NULL;
+}
+
 static int cups_of(const char *out, char cups[][160], int cap) {
     int n = 0;
     const char *p = out;
@@ -178,6 +244,7 @@ int main(int argc, char **argv) {
     FILE *lf = fopen(list, "rb");
     if (!lf) { fprintf(stderr, "no list: %s\n", list); return 2; }
     FILE *out = outpath ? fopen(outpath, "wb") : stdout;
+    if (!out) { fprintf(stderr, "cannot write %s\n", outpath ? outpath : "(stdout)"); return 2; }
 
     char line[512];
     int done = 0, improved = 0, constant = 0, kept = 0;
@@ -241,25 +308,41 @@ int main(int argc, char **argv) {
             }
         }
         if (best < 0) {
-            /* singletons, then mirrored pairs */
-            for (int a = 0; a < NPOOL && best < 0; a++) {
-                for (int i = 0; i < 5; i++) argp[i] = (char *)POOL[a];
-                if (run_harness(exe, label, argp, 5, buf, sizeof buf) != 0) continue;
-                int nc = cups_of(buf, cups, MAX_IN);
-                if (distinct(cups, nc) > 1) {
-                    best = 1; bestn = 5; bestd = distinct(cups, nc);
-                    for (int i = 0; i < 5; i++) snprintf(chosen[i], sizeof chosen[i], "%s", POOL[a]);
+            /* singletons, then mirrored pairs -- launched together, reaped in order */
+            static probe_t pr[2 * NPOOL];
+            static char cand[2 * NPOOL][5][1024];
+            static char *cargv[2 * NPOOL][5];
+            static char linebuf[2 * NPOOL][65536];
+            int ncand = 0;
+            for (int a = 0; a < NPOOL; a++, ncand++) {
+                for (int i = 0; i < 5; i++) {
+                    snprintf(cand[ncand][i], 1024, "%s", POOL[a]);
+                    cargv[ncand][i] = cand[ncand][i];
                 }
             }
-            for (int a = 0; a < NPOOL && best < 0; a++) {
+            for (int a = 0; a < NPOOL; a++, ncand++) {
                 int b = NPOOL - 1 - a;
-                argp[0] = (char *)POOL[a]; argp[1] = (char *)POOL[b];
-                argp[2] = (char *)POOL[a]; argp[3] = (char *)POOL[b]; argp[4] = (char *)POOL[a];
-                if (run_harness(exe, label, argp, 5, buf, sizeof buf) != 0) continue;
-                int nc = cups_of(buf, cups, MAX_IN);
-                if (distinct(cups, nc) > 1) {
-                    best = 1; bestn = 5; bestd = distinct(cups, nc);
-                    for (int i = 0; i < 5; i++) snprintf(chosen[i], sizeof chosen[i], "%s", argp[i]);
+                cargv[ncand][0] = cand[ncand][0]; snprintf(cand[ncand][0], 1024, "%s", POOL[a]);
+                snprintf(cand[ncand][1], 1024, "%s", POOL[b]);
+                snprintf(cand[ncand][2], 1024, "%s", POOL[a]);
+                snprintf(cand[ncand][3], 1024, "%s", POOL[b]);
+                snprintf(cand[ncand][4], 1024, "%s", POOL[a]);
+                for (int i = 0; i < 5; i++) cargv[ncand][i] = cand[ncand][i];
+            }
+            for (int c = 0; c < ncand; c++) spawn_probe(exe, label, cargv[c], 5, &pr[c], linebuf[c], sizeof linebuf[c]);
+            for (int c = 0; c < ncand; c++) {
+                int prc = -1;
+                reap_probe(&pr[c], linebuf[c], sizeof linebuf[c], &prc);
+                if (best >= 0 || prc != 0) continue;
+                int ncc = cups_of(linebuf[c], cups, MAX_IN);
+                int d = distinct(cups, ncc);
+                if (d > 1) {
+                    best = 1; bestn = 5; bestd = d;
+                    for (int i = 0; i < 5; i++) snprintf(chosen[i], sizeof chosen[i], "%s", cargv[c][i]);
+                    for (int k = c + 1; k < ncand; k++) {
+                        int junk = 0;
+                        reap_probe(&pr[k], linebuf[k], sizeof linebuf[k], &junk);
+                    }
                 }
             }
         }
