@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/learning_graph_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/learning_graph.py does not expose _usage_timestamp (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "HARNESS FAIL"
 }

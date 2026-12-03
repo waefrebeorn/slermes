@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_node_kind",
+  "c_fn": "learning_mutations_parse_node_kind",
   "py_module": "agent/learning_mutations.py",
   "py_fn": "parse_node_kind",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/learning_mutations.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,6 @@
   "relabel_note": "duplicate binding: this directory and real__agent_learning_mutations_py__parse_node_kind both point at agent/learning_mutations.py:parse_node_kind. Only one claim per function may be counted, and real__agent_learning_mutations_py__parse_node_kind is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "real__agent_learning_mutations_py__parse_node_kind"
+  "superseded_by": "real__agent_learning_mutations_py__parse_node_kind",
+  "measured": "NON-DISCRIMINATING"
 }

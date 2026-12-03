@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_unwrap_ephemeral",
+  "c_fn": "gw_base__unwrap_ephemeral",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_unwrap_ephemeral",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/platforms_base_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "HARNESS FAIL"
 }

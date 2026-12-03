@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "SKIP return /* Port of Python gateway/hooks.py:loaded_hooks"
 }

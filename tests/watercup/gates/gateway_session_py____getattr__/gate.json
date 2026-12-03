@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_session_dunder_getattr",
+  "c_fn": "session_dunder_getattr",
   "py_module": "gateway/session.py",
   "py_fn": "__getattr__",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/gw_session.c"
   ],
   "cflags": [
     "-I",

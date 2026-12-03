@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "display_name",
+  "c_fn": "cli_agent_transcription_provider_display_name",
   "py_module": "agent/transcription_provider.py",
   "py_fn": "display_name",
   "inputs": [
@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/web_app.c"
+    "src/web_app.c",
+    "src/agent/transcription_provider.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/transcription_provider.py does not expose display_name (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "GATE DEFECT"
 }

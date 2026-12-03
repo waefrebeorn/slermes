@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "chat",
+  "c_fn": "cl2_chat",
   "py_module": "cli.py",
   "py_fn": "chat",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/helpers2.c"
   ],
   "cflags": [
     "-I",

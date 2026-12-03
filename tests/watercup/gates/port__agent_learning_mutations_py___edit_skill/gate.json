@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_edit_skill",
+  "c_fn": "learning_mutations_edit_node",
   "py_module": "agent/learning_mutations.py",
   "py_fn": "_edit_skill",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/learning_mutations.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "filesystem-bound: reads tools.skill_usage records and rewrites the skill's SKILL.md; not a pure argv call."
+  "relabel_note": "filesystem-bound: reads tools.skill_usage records and rewrites the skill's SKILL.md; not a pure argv call.",
+  "measured": "PORT BLIND"
 }

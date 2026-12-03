@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_canonical_silence_candidate",
+  "c_fn": "cli_gateway_response_filters__canonical_silence_candidate",
   "py_module": "gateway/response_filters.py",
   "py_fn": "_canonical_silence_candidate",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/response_filters.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "MATCH REFUSED1"
 }

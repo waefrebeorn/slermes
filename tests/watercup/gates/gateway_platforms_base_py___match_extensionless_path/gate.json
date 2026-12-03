@@ -13,7 +13,9 @@
     "test123",
     "NULL"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/gateway/streaming_tts_consumer.c"
+  ],
   "cflags": [
     "-I",
     "include",

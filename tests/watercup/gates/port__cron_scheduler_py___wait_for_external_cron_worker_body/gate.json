@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_wait_for_external_cron_worker_body",
+  "c_fn": "wait_for_external_cron_worker_body",
   "py_module": "cron/scheduler.py",
   "py_fn": "_wait_for_external_cron_worker_body",
   "inputs": [
@@ -34,5 +34,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "FIXTURE UNFIT"
 }

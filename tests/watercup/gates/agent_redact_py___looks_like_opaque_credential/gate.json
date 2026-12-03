@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_like_opaque_credential",
+  "c_fn": "looks_like_opaque_credential",
   "py_module": "agent/redact.py",
   "py_fn": "_looks_like_opaque_credential",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/redact_gaps.c"
   ],
   "cflags": [
     "-I",

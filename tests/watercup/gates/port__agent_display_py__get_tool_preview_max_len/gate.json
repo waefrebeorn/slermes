@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "SKIP return /* Port of Python display.py:get_tool_preview_max_len"
 }

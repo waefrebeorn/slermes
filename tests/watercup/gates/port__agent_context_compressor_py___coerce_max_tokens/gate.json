@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "BUILD FAIL  'WCUP_VALINT' 120 | #define WCUP_VALINT"
 }

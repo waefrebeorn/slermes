@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "running",
+  "c_fn": "gwc2_running",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "running",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/cli_ports.c"
   ],
   "cflags": [
     "-I",

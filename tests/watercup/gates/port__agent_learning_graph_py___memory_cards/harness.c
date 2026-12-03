@@ -1,38 +1,32 @@
-/* gate: port__agent_learning_graph_py___memory_cards — GAP sentinel for agent/learning_graph.py:_memory_cards */
+/* gate: port__agent_learning_graph_py___memory_cards
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_memory_cards" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/agent/learning_graph.c, char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_memory_cards");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_memory_cards");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_memory_cards");
-}
+extern char * learning_graph_memory_cards(const char *hermes_home);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _memory_cards <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        WCUP_BEGIN("_memory_cards");
+        char *r = learning_graph_memory_cards(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_memory_cards");
     }
     return 0;
 }

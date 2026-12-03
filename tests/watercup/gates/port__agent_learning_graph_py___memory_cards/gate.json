@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_memory_cards",
+  "c_fn": "learning_graph_memory_cards",
   "py_module": "agent/learning_graph.py",
   "py_fn": "_memory_cards",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/learning_graph.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "NON-DISCRIMINATING"
 }

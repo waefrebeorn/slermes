@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_enable_multiplex_log_routing",
+  "c_fn": "enable_multiplex_log_routing",
   "py_module": "gateway/run.py",
   "py_fn": "_enable_multiplex_log_routing",
   "inputs": [
@@ -35,5 +35,6 @@
   "relabel_note": "duplicate binding: this directory and gateway_run_py___enable_multiplex_log_routing both point at gateway/run.py:_enable_multiplex_log_routing. Only one claim per function may be counted, and gateway_run_py___enable_multiplex_log_routing is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "gateway_run_py___enable_multiplex_log_routing"
+  "superseded_by": "gateway_run_py___enable_multiplex_log_routing",
+  "measured": "NON-DISCRIMINATING"
 }

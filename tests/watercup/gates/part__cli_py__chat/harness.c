@@ -1,38 +1,31 @@
-/* gate: part__cli_py__chat — GAP sentinel for cli.py:chat */
+/* gate: part__cli_py__chat
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "chat" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/hermes_cli/helpers2.c, int)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("chat");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "chat");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("chat");
-}
+extern int cl2_chat(const char *message, const char *session_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s chat <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *row1 = argv[2 + (idx + 1) % n];
+        WCUP_BEGIN("chat");
+        WCUP_VALINT(cl2_chat(argv[i], row1));
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("chat");
     }
     return 0;
 }

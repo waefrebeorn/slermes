@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_build_receipt_key",
+  "c_fn": "msgraph_build_receipt_key",
   "py_module": "gateway/platforms/msgraph_webhook.py",
   "py_fn": "_build_receipt_key",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/msgraph_webhook_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: gateway/platforms/msgraph_webhook.py does not expose _build_receipt_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "PY TARGET GONE"
 }

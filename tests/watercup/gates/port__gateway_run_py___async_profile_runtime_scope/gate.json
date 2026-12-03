@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_async_profile_runtime_scope",
+  "c_fn": "async_profile_runtime_scope",
   "py_module": "gateway/run.py",
   "py_fn": "_async_profile_runtime_scope",
   "inputs": [
@@ -35,5 +35,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "GATE DEFECT"
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_sha256_file",
+  "c_fn": "cli_tools_environments_file_sync__sha256_file",
   "py_module": "agent/secret_sources/bitwarden.py",
   "py_fn": "_sha256_file",
   "inputs": [
@@ -14,7 +14,8 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_y96kmvh7.txt"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/environments_file_sync.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/secret_sources/bitwarden.py does not expose _sha256_file (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "PY TARGET GONE"
 }

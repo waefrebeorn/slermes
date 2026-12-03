@@ -1,38 +1,31 @@
-/* gate: port__agent_learning_graph_py___usage_timestamp — GAP sentinel for agent/learning_graph.py:_usage_timestamp */
+/* gate: port__agent_learning_graph_py___usage_timestamp
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "learning_graph_usage_timestamp" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/hermes_cli/learning_graph_helpers.c, long long)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_usage_timestamp");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_usage_timestamp");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_usage_timestamp");
-}
+extern long long learning_graph_usage_timestamp(const char *rec_json, int *found);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _usage_timestamp <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s learning_graph_usage_timestamp <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        const char *row1 = argv[2 + (idx + 1) % n];
+        WCUP_BEGIN("learning_graph_usage_timestamp");
+        WCUP_VALINT(learning_graph_usage_timestamp(argv[i], (int *)strtol(row1, NULL, 10)));
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("learning_graph_usage_timestamp");
     }
     return 0;
 }

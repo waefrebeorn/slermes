@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_orphan_close_tags",
+  "c_fn": "think_scrubber_strip_orphan_close_tags",
   "py_module": "gateway/stream_consumer.py",
   "py_fn": "_strip_orphan_close_tags",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/think_scrubber.c"
   ],
   "cflags": [
     "-I",

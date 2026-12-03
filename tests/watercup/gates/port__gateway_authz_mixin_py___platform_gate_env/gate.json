@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_platform_gate_env",
+  "c_fn": "gateway_authz_mixin_u_platform_gate_env",
   "py_module": "gateway/authz_mixin.py",
   "py_fn": "_platform_gate_env",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/authz_mixin.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,6 @@
   "relabel_note": "duplicate binding: this directory and gateway_authz_mixin_py___platform_gate_env both point at gateway/authz_mixin.py:_platform_gate_env. Only one claim per function may be counted, and gateway_authz_mixin_py___platform_gate_env is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: gateway/authz_mixin.py does not expose _platform_gate_env (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "gateway_authz_mixin_py___platform_gate_env"
+  "superseded_by": "gateway_authz_mixin_py___platform_gate_env",
+  "measured": "PY TARGET GONE"
 }

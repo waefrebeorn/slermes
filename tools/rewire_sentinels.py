@@ -84,29 +84,46 @@ def param_info(decl: str):
     return (ctype, name, "opaque")
 
 
+def clean_ret(t: str) -> str:
+    """The text before the symbol often carries the block comment that documents the port.
+    Strip comments and keep the last code line, which is the actual return type."""
+    t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
+    t = re.sub(r"//[^\n]*", " ", t)
+    lines = [l.strip() for l in t.splitlines() if l.strip()]
+    if not lines:
+        return ""
+    last = lines[-1]
+    if last.startswith("*") or last.startswith("/"):
+        return ""
+    return last
+
+
 def find_def(src_path: str, sym: str):
     try:
         txt = open(src_path, encoding="utf-8", errors="replace").read()
     except OSError:
         return None
-    # definition whose body opens after the parameter list; take the LAST match so a
-    # prototype earlier in the file cannot win.
-    pat = re.compile(r"^([A-Za-z_][A-Za-z0-9_ \t\*]*?)\b" + re.escape(sym) + r"\s*\(([^;{]*)\)\s*\{",
-                     re.M | re.S)
-    last = None
-    for m in pat.finditer(txt):
-        last = m
-    if not last:
-        # allow a definition split as "ret\nsym(...)" with the return on its own line
-        pat2 = re.compile(r"\b" + re.escape(sym) + r"\s*\(([^;{]*)\)\s*\{", re.S)
-        for m in pat2.finditer(txt):
-            last = m
-        if not last:
+
+    def search(skip_decls: int):
+        # The k-th definition whose body opens after the parameter list. Definitions are
+        # tried from the LAST backwards: a prototype earlier in the file cannot win, and a
+        # function whose parameters do not parse can fall back to an earlier definition.
+        pat = re.compile(r"\b" + re.escape(sym) + r"\s*\(([^;{]*)\)\s*\{", re.S)
+        hits = [m for m in pat.finditer(txt)]
+        if len(hits) <= skip_decls:
             return None
-        start = txt.rfind("\n", 0, last.start())
-        prev = txt[txt.rfind("\n", 0, start) + 1:start].strip()
-        return (prev or "int", last.group(1))
-    return (last.group(1).strip(), last.group(2))
+        m = hits[len(hits) - 1 - skip_decls]
+        # the return type is the code just before the symbol, on the same or an earlier line
+        head = txt[max(0, m.start() - 400):m.start()]
+        decl_start = max(head.rfind(";"), head.rfind("}"), head.rfind("{"))
+        head = head[decl_start + 1:]
+        return (clean_ret(head) or "int", m.group(1))
+
+    for skip in range(0, 3):
+        got = search(skip)
+        if got:
+            return got
+    return None
 
 
 def py_returns_bool(mod: str, fn: str):
@@ -341,8 +358,18 @@ def main():
         open(harness, "w", encoding="utf-8", newline="\n").write(text)
         g2 = dict(g)
         g2["c_fn"] = sym
-        if port_file not in g2.get("extra_src", []):
-            g2["extra_src"] = list(g2.get("extra_src", [])) + [port_file]
+        # A gate.json can name sources that were deleted or moved (local_models_gaps.c was
+        # how _human_gb's harness became unbuildable in the first place). Drop what is not
+        # on disk, then add the file the port actually lives in.
+        keep = []
+        for s in g2.get("extra_src", []):
+            if os.path.exists(os.path.join(REPO, s.replace("/", os.sep))):
+                keep.append(s)
+            else:
+                print("pruned missing extra_src: %s (%s)" % (s, name), flush=True)
+        if port_file not in keep:
+            keep.append(port_file)
+        g2["extra_src"] = keep
         open(os.path.join(gd, "gate.json"), "w", encoding="utf-8", newline="\n").write(
             json.dumps(g2, indent=2) + "\n")
         ok, log = build_one(gd, g2)

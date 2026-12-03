@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_enable_multiplex_log_routing",
+  "c_fn": "enable_multiplex_log_routing",
   "py_module": "gateway/run.py",
   "py_fn": "_enable_multiplex_log_routing",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/run_gaps.c"
   ],
   "cflags": [
     "-I",

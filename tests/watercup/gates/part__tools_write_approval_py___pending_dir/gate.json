@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_pending_dir",
+  "c_fn": "tools_write_approval_pending_dir",
   "py_module": "tools/write_approval.py",
   "py_fn": "_pending_dir",
   "inputs": [
@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/util_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "previous_classification": "PARTIAL",
   "relabel_note": "phantom py_fn: tools/write_approval.py does not expose _pending_dir (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "measured": "PY TARGET GONE"
 }

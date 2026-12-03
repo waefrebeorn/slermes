@@ -1,38 +1,31 @@
-/* gate: port__agent_display_py__get_tool_verb — GAP sentinel for agent/display.py:get_tool_verb */
+/* gate: port__agent_display_py__get_tool_verb
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "get_tool_verb" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/hermes_cli/display_tool_preview.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("get_tool_verb");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "get_tool_verb");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("get_tool_verb");
-}
+extern const char * cli_agent_display__get_tool_verb(const char *tool_name);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s get_tool_verb <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        WCUP_BEGIN("get_tool_verb");
+        char *r = cli_agent_display__get_tool_verb(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("get_tool_verb");
     }
     return 0;
 }

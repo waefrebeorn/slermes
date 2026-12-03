@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_iter_skill_files",
+  "c_fn": "learning_graph_iter_skill_files",
   "py_module": "agent/learning_graph.py",
   "py_fn": "_iter_skill_files",
   "inputs": [
@@ -14,7 +14,8 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_g_78i305.txt"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/learning_graph.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/learning_graph.py does not expose _iter_skill_files (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "PY TARGET GONE"
 }

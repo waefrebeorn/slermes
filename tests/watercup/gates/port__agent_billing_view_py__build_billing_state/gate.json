@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "measured": "BUILD FAIL ss.c:13:1: error: multiple storage classes in declaration specifiers 13 | extern static char * billing_fetch"
 }

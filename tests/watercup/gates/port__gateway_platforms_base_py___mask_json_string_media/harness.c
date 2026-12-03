@@ -1,38 +1,32 @@
-/* gate: port__gateway_platforms_base_py___mask_json_string_media — GAP sentinel for gateway/platforms/base.py:_mask_json_string_media */
+/* gate: port__gateway_platforms_base_py___mask_json_string_media
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "_mask_json_string_media" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/gateway/platforms/platforms_base_helpers.c, char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_mask_json_string_media");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_mask_json_string_media");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_mask_json_string_media");
-}
+extern char * gw_base__mask_json_string_media(const char *content);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _mask_json_string_media <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
+        WCUP_BEGIN("_mask_json_string_media");
+        char *r = gw_base__mask_json_string_media(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_mask_json_string_media");
     }
     return 0;
 }

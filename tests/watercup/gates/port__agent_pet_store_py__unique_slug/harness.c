@@ -1,21 +1,27 @@
-/* gate: port__agent_pet_store_py__unique_slug — GAP sentinel for unique_slug */
+/* gate: port__agent_pet_store_py__unique_slug
+ *
+ * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
+ * string "unique_slug" without calling anything, so the gate reported PORT BLIND on
+ * every input whatever the port did. The port exists (src/agent/pet/pet_store.c, const char *)
+ * and is called below.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "unique_slug";
-}
+extern const char * pet_unique_slug(const char *name);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s unique_slug <input>...\n", argv[0]); return 2; }
+    int n = argc - 2;
     for (int i = 2; i < argc; i++) {
+        int idx = i - 2;
+        (void)idx;
+        (void)n;
         WCUP_BEGIN("unique_slug");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = pet_unique_slug(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
