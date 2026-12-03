@@ -1,0 +1,6 @@
+[
+  "{\"row\": {\"room_id\": \"room-1\", \"name\": \"ops\", \"members_json\": [{\"profile\": \"a\", \"role\": \"owner\"}], \"authority_gateway_id\": \"gw-1\", \"authority_epoch\": 2, \"revision\": 5, \"created_at\": 1700000000.0, \"updated_at\": 1700000005.5}, \"idempotent\": false}",
+  "{\"row\": {\"room_id\": \"room-2\", \"name\": \"empty\", \"members_json\": [], \"authority_gateway_id\": \"gw-2\", \"authority_epoch\": 0, \"revision\": 0, \"created_at\": 12.5, \"updated_at\": 12.5, \"disbanded_at\": 1700000100.25, \"next_seq\": 8}, \"idempotent\": true}",
+  "{\"row\": {\"room_id\": \"room-3\", \"name\": \"legacy\", \"members_json\": [{\"profile\": \"a\"}, {\"profile\": \"b\"}], \"authority_gateway_id\": \"gw-3\", \"authority_epoch\": 7, \"revision\": 2, \"created_at\": 1e-05, \"updated_at\": 1700000200.0, \"disbanded_at\": null, \"next_seq\": 1}, \"idempotent\": false}",
+  "{\"row\": {\"room_id\": \"room-4\", \"name\": \"caf\u00e9\", \"members_json\": [{\"profile\": \"z\", \"meta\": {\"k\": [1, 2]}}], \"authority_gateway_id\": \"gw-4\", \"authority_epoch\": 3, \"revision\": 41, \"created_at\": 1700000300.0, \"updated_at\": 1700000301.0}, \"idempotent\": true}"
+]

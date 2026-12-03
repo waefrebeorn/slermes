@@ -77,6 +77,7 @@ static char g_repo[MAX_PATH_LEN];
 static char g_build[MAX_PATH_LEN];
 static char g_gates[MAX_PATH_LEN];
 static char g_python[MAX_PATH_LEN];
+static const char *g_python_arg = NULL;
 static char g_twin_server[MAX_PATH_LEN];
 
 static gate_t  g_gate[MAX_GATES];
@@ -85,6 +86,7 @@ static char    g_answer[MAX_GATES][4096];
 static unsigned char g_defect[MAX_GATES]     /* the gate cannot measure a value */;
 static unsigned char g_gone[MAX_GATES]       /* the quarry deleted this target */;
 static unsigned char g_twin_error[MAX_GATES];   /* 1 = the twin itself raised */
+static char    g_twin_msg[MAX_GATES][192];      /* the raise text, so the verdict can name it */
 static int g_case_errors[MAX_GATES];            /* inputs the LIVE fn raised on */
 static unsigned char g_structural[MAX_GATES];   /* 1 = the live fn returns a container */
 static unsigned long long g_raised[MAX_GATES];  /* bit i = the reference raised on input i */
@@ -427,7 +429,29 @@ static void run_chunk_twins(chunk_t *c) {
     argv[4] = res;
     argv[5] = NULL;
     char sink[512];
-    run_capture(argv, sink, sizeof sink);
+    int rrc = run_capture(argv, sink, sizeof sink);
+    if (getenv("WCFAST_DEBUG")) {
+        /* The whole point of this dump: with one gate in the chunk the twin answers never arrive,
+         * and every single-gate run -- which is what `fast.sh gate NAME` does -- reported TWIN
+         * TIMEOUT for gates that measure MATCH in a two-gate chunk. The sink is where the reason
+         * shows up. */
+        fprintf(stderr, "  TWIN rc=%d py=%s res=%s sink=%.300s\n", rrc, g_python, res, sink);
+        FILE *chk = fopen(res, "rb");
+        long sz = -1;
+        if (chk) { fseek(chk, 0, SEEK_END); sz = ftell(chk); fclose(chk); }
+        fprintf(stderr, "  TWIN res_present=%d size=%ld\n", chk != NULL, sz);
+        fprintf(stderr, "  TWIN first_gate=[%s] count=%d\n", g_gate[c->start].name, c->count);
+        if (1) {
+            FILE *rf2 = fopen(res, "rb");
+            if (rf2) {
+                char head[256] = {0};
+                size_t got = fread(head, 1, sizeof head - 1, rf2);
+                head[got] = 0;
+                fclose(rf2);
+                fprintf(stderr, "  TWIN res_head=%.200s\n", head);
+            }
+        }
+    }
     remove(req);
 }
 
@@ -453,7 +477,18 @@ static void collect_answers(chunk_t *c) {
              * reported as a mismatch -- 97 of the informative gates are this. */
             if (strstr(tab + 1, "\"defect\"")) { g_defect[gi] = 1; continue; }
             if (strstr(tab + 1, "\"gone\"")) { g_gone[gi] = 1; continue; }
-            if (strstr(tab + 1, "\"error\"")) g_twin_error[gi] = 1;
+            if (strstr(tab + 1, "\"error\"")) {
+                g_twin_error[gi] = 1;
+                /* {"error": "RuntimeError: ..."} -- keep the text. "TWIN TIMEOUT" for a twin that
+                 * answered instantly with a raise is a lie that sends you to the wrong file. */
+                const char *q = strstr(tab + 1, "\"error\": \"");
+                if (q) {
+                    q += 10;
+                    size_t k = 0;
+                    while (*q && *q != '"' && k + 1 < sizeof g_twin_msg[0]) g_twin_msg[gi][k++] = *q++;
+                    g_twin_msg[gi][k] = 0;
+                }
+            }
             continue;
         }
         cups += 9;
@@ -594,6 +629,18 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
         r->elapsed = now_s() - t0;
         return;
     }
+    if (g_twin_error[(int)(g - g_gate)]) {
+        /* Checked before the empty-answer case: a twin that answers {"error": ...} immediately
+         * has run, and reporting TWIN TIMEOUT blames the clock for an exception. */
+        int gi_te = (int)(g - g_gate);
+        if (g_twin_msg[gi_te][0])
+            snprintf(r->verdict, sizeof r->verdict, "TWIN ERROR %.22s", g_twin_msg[gi_te]);
+        else
+            snprintf(r->verdict, sizeof r->verdict, "TWIN ERROR");
+        r->ok = 0;
+        r->elapsed = now_s() - t0;
+        return;
+    }
     if (!*csv) {
         /* No twin answer: the chunk's Python process was killed at the deadline
          * before it reached this gate. Saying TIMEOUT is honest; calling it a
@@ -615,12 +662,6 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
     }
 
     r->mismatches = 0;
-    if (g_twin_error[(int)(g - g_gate)]) {
-        snprintf(r->verdict, sizeof r->verdict, "TWIN ERROR");
-        r->ok = 0;
-        r->elapsed = now_s() - t0;
-        return;
-    }
     if (np != nc) {
         if (getenv("WCFAST_DEBUG"))
             fprintf(stderr, "  ARITY gate=%s ninputs=%d c_cups=%d py_cups=%d answer=\"%s\"\n",
@@ -769,6 +810,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--trial-alts")) g_trial_alts = 1;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) g_timeout_s = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--repo") && i + 1 < argc) snprintf(g_repo, sizeof g_repo, "%s", argv[++i]);
+        else if (!strcmp(argv[i], "--python") && i + 1 < argc) g_python_arg = argv[++i];
     }
     if (!g_repo[0]) {
         const char *env = getenv("SLERMES_REPO");
@@ -776,10 +818,37 @@ int main(int argc, char **argv) {
         snprintf(g_repo, sizeof g_repo, "%s", env);
     }
     {
-        const char *py = getenv("WATERCUP_PYTHON");
-        if (!py) die("set WATERCUP_PYTHON to the quarry venv python");
+        /* --python wins over the environment, and an EMPTY value is not a value. Measured: run
+         * through tools/fast.sh the assignment never reached the child, WATERCUP_PYTHON arrived
+         * set-but-empty, CreateProcess failed for every twin chunk, and every gate reported
+         * TWIN TIMEOUT -- which reads as "the twin is slow", not "no interpreter was named". */
+        const char *py = g_python_arg ? g_python_arg : getenv("WATERCUP_PYTHON");
+        if (!py || !py[0]) die("pass --python <quarry venv python> (or set WATERCUP_PYTHON)");
         snprintf(g_python, sizeof g_python, "%s", py);
     }
+#ifdef _WIN32
+    /* The twin imports the quarry, whose Path.home() needs USERPROFILE/HOME. tools/fast.sh does
+     * not always hand those to us (measured: every gate reported TWIN TIMEOUT while the twin was
+     * actually raising "Could not determine home directory"). wc_run.py defaults the same three
+     * variables; do it here too, deriving the home from the checkout's parent. */
+    {
+        char home[MAX_PATH_LEN];
+        snprintf(home, sizeof home, "%s", g_repo);
+        char *slash = strrchr(home, '/');
+        if (!slash) slash = strrchr(home, 92);
+        if (slash) *slash = 0;
+        char buf[8];
+        if (!GetEnvironmentVariableA("USERPROFILE", buf, sizeof buf))
+            SetEnvironmentVariableA("USERPROFILE", home);
+        if (!GetEnvironmentVariableA("HOME", buf, sizeof buf))
+            SetEnvironmentVariableA("HOME", home);
+        if (!GetEnvironmentVariableA("LOCALAPPDATA", buf, sizeof buf)) {
+            char la[MAX_PATH_LEN];
+            snprintf(la, sizeof la, "%s/AppData/Local", home);
+            SetEnvironmentVariableA("LOCALAPPDATA", la);
+        }
+    }
+#endif
     path_join(g_gates, sizeof g_gates, g_repo, "tests/watercup/gates");
     path_join(g_build, sizeof g_build, g_repo, "tests/watercup/build");
     path_join(g_twin_server, sizeof g_twin_server, g_repo, "tests/watercup/twin_server.py");
