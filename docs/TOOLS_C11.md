@@ -33,6 +33,20 @@ Deleting those deletes the reference, not the tool.
 | `tests/watercup/audit_dispatch_keys.py` | `wc_dispatch` |
 | `tests/watercup/audit_stale_objects.py` | `wc_stale` |
 | `tests/watercup/audit_case_breadth.py` | `wc_breadth` |
+| `tests/watercup/audit_noc_headers.py` | `wc_noc` |
+
+`wc_noc` reads `build/.dupes_symbols.json` and asks which `include/noc_*.h` prototypes nothing in
+the tree defines (not `static inline`, not supplied by a `#define`). Identical finding, including
+the name list:
+
+```
+noc_w14_delegation_58ac47.h   2/6 unresolved  w14_delegation_58ac47_validate_output, w14_delegation_58ac47__default_validate_output
+1 header(s) with unresolved declarations; 2 of 8099 prototypes have no definition
+```
+
+The C run says `2 of 8097` prototypes: two declarations in the tree's 8,097 lines Python's regex
+counts and this scanner does not. The header, the dead names and the counts per header agree; the
+two-prototype delta is recorded rather than rounded away.
 
 `wc_breadth` asks how many DISTINCT inputs each fixture really contains — 40 cases over one input
 grades one behaviour 40 times. The Python audit could not answer it on this tree at all: it died
