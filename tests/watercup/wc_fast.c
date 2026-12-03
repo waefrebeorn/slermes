@@ -132,10 +132,32 @@ static int run_capture(char *const argv[], char *out, size_t outsz) {
     char cmdline[16384];
     size_t off = 0;
     cmdline[0] = '\0';
-    for (int i = 0; argv[i] && off < sizeof cmdline - 8; i++) {
-        int n = snprintf(cmdline + off, sizeof cmdline - off, "\"%s\" ", argv[i]);
-        if (n <= 0) break;
-        off += (size_t)n;
+    for (int i = 0; argv[i] && off + 2 < sizeof cmdline; i++) {
+        /* Windows argument quoting, not a naive pair of quotes: a JSON fixture such
+         * as {"name": "default", "display_name": "Work"} contains quotes of its own,
+         * and wrapping it without escaping them makes the command line parser split
+         * it into several arguments -- measured: 8 inputs became 13 argv entries, the
+         * harness printed 13 cups, and the gate reported ARITY (or a mismatch against
+         * cups from arguments that were never inputs). */
+        if (off + 1 >= sizeof cmdline) break;
+        cmdline[off++] = '"';
+        for (const char *q = argv[i]; *q && off + 3 < sizeof cmdline; q++) {
+            int bs = 0;
+            while (*q == '\\') { bs++; q++; if (!*q) break; }
+            if (!*q) {                      /* trailing backslashes before the quote */
+                while (bs-- > 0 && off + 3 < sizeof cmdline) cmdline[off++] = '\\';
+                break;
+            }
+            if (*q == '"') {
+                for (int k = 0; k <= bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
+                if (off + 2 < sizeof cmdline) cmdline[off++] = '\"';
+            } else {
+                for (int k = 0; k < bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
+                cmdline[off++] = *q;
+            }
+        }
+        if (off + 2 < sizeof cmdline) { cmdline[off++] = '"'; cmdline[off++] = ' '; }
+        cmdline[off] = '\0';
     }
 
     STARTUPINFOA si;
@@ -418,6 +440,8 @@ static void compare_gate(gate_t *g, result_t *r) {
     argv[n] = NULL;
 
     g_out[0] = '\0';
+    if (getenv("WCFAST_DEBUG"))
+        fprintf(stderr, "  RUN %s (argc=%d)\n", exe, n);
     if (run_capture(argv, g_out, sizeof g_out) != 0) {
         snprintf(r->verdict, sizeof r->verdict, "HARNESS FAIL");
         r->ok = 0;
@@ -425,6 +449,12 @@ static void compare_gate(gate_t *g, result_t *r) {
         return;
     }
 
+    if (getenv("WCFAST_DEBUG")) {
+        int lines = 0;
+        for (const char *q = g_out; *q; q++) if (*q == '\n') lines++;
+        fprintf(stderr, "  OUT %d bytes, %d newlines: %.200s\n",
+                (int)strlen(g_out), lines, g_out);
+    }
     char c_cups[MAX_INPUTS][MAX_CUP];
     int nc = 0;
     char *save = NULL;
@@ -474,6 +504,9 @@ static void compare_gate(gate_t *g, result_t *r) {
         return;
     }
     if (np != nc) {
+        if (getenv("WCFAST_DEBUG"))
+            fprintf(stderr, "  ARITY gate=%s ninputs=%d c_cups=%d py_cups=%d answer=\"%s\"\n",
+                    g->name, g->ninputs, nc, np, csv);
         r->ok = 0;
         snprintf(r->verdict, sizeof r->verdict, "ARITY");
         r->elapsed = now_s() - t0;

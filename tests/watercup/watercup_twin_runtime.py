@@ -309,6 +309,25 @@ class TwinBase:
         and every input answers the same cup. Gates whose twin overrides this build
         the receiver with the SAME parse the C harness uses.
         """
+        # A fixture that is a JSON OBJECT carries one value per parameter, keyed by
+        # name -- the harnesses parse those fixtures with json_obj_get(field). The
+        # shared walker instead hands the fn the raw text and pads further parameters
+        # from neighbouring inputs, which is why ARITY gates could never line up.
+        fn = self._fn
+        if isinstance(inp, str) and inp.lstrip().startswith("{"):
+            try:
+                import inspect as _ic
+                import json as _json
+                sig = _ic.signature(fn)
+                params = [x for x in sig.parameters.values()
+                          if x.kind in (_ic.Parameter.POSITIONAL_OR_KEYWORD,
+                                        _ic.Parameter.KEYWORD_ONLY)]
+                if len(params) >= 2:
+                    obj = _json.loads(inp)
+                    if isinstance(obj, dict) and all(x.name in obj for x in params):
+                        return fn(**{x.name: obj[x.name] for x in params})
+            except (TypeError, ValueError):
+                pass
         return call_fn(self._fn, inp, inputs, idx)
 
     def trace(self, inp, inputs, idx=0):
