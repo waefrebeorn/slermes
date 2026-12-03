@@ -128,31 +128,24 @@ static int run_harness(const char *exe, const char *label, char *const argv[], i
     return to ? -2 : (int)rc;
 }
 
+/* The cup rule has to be wc_fast's rule exactly, or the two tools disagree about the
+ * same gate. wc_fast takes the first run of exactly 16 hex digits in a line and
+ * ignores the line otherwise -- which is why a harness that prints a label line
+ * ("lsp server list") and then its cup is read correctly there and was misread here:
+ * counting every line made two identical answers look like a varying one. */
 static int cups_of(const char *out, char cups[][160], int cap) {
     int n = 0;
     const char *p = out;
     while (*p && n < cap) {
         const char *e = p;
         while (*e && *e != '\n') e++;
-        size_t len = (size_t)(e - p);
-        if (len > 159) len = 159;   /* keep the head of a long JSON answer */
-        /* A cup is a hex token; "usage: ..." and any other chatter must not count,
-         * or a harness that refuses its arguments looks like a varying answer.
-         * Measured: the singleton "0" set was accepted as 2 cups, and the gate then
-         * reported NON-DISCRIMINATING when the real runner judged it. */
-        /* A cup is whatever the harness printed -- a hex digest for most gates, a
-         * JSON blob for others (measured: format_profile_label's answer starts with
-         * "{"). Requiring hex threw those away and reported a live gate as CONSTANT.
-         * Only the harness's own diagnostics are excluded, because a "usage:" line is
-         * argument trouble rather than an answer. */
-        int hexish = !(len >= 6 && (strncmp(p, "usage:", 6) == 0 ||
-                                    strncmp(p, "error:", 6) == 0 ||
-                                    strncmp(p, "ERROR", 5) == 0));
-        if (hexish && len > 0) {
-            memcpy(cups[n], p, len);
-            cups[n][len] = '\0';
-            /* trim a trailing CR */
-            if (len && cups[n][len - 1] == '\r') cups[n][len - 1] = '\0';
+        const char *h = p;
+        while (h < e && !isxdigit((unsigned char)*h)) h++;
+        int run = 0;
+        while (h + run < e && isxdigit((unsigned char)h[run])) run++;
+        if (run == 16 && h + run <= e) {
+            memcpy(cups[n], h, 16);
+            cups[n][16] = '\0';
             n++;
         }
         if (!*e) break;
