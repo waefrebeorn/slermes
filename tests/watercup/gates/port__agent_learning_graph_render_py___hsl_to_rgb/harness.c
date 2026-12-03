@@ -5,24 +5,25 @@
 #include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+/* The port exists: learning_graph_render_hsl_to_rgb(double, double, double) in
+ * src/agent/learning_graph_render_helpers.c. This gate was still a GAP sentinel
+ * ("No C port exists") echoing the function name, so it measured nothing and read
+ * as a permanent mismatch.
+ *
+ * One scalar per case drives the HUE (the sextant branches); s and l are held at
+ * values that exercise the chroma term. The twin calls the same three numbers and
+ * both sides render "r,g,b". */
+char *learning_graph_render_hsl_to_rgb(double h, double s, double l);
+
+#define GATE_S 0.55
+#define GATE_L 0.5
 
 static void trace_one(const char *input) {
+    double hue = strtod(input, NULL);
     WCUP_BEGIN("_hsl_to_rgb");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_hsl_to_rgb");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
+    char *out = learning_graph_render_hsl_to_rgb(hue, GATE_S, GATE_L);
+    WCUP_VALSTR(out ? out : "(null)");
+    free(out);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

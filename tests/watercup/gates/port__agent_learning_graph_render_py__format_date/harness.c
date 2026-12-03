@@ -5,24 +5,17 @@
 #include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+/* The port exists: learning_graph_render_format_date(double) in
+ * src/agent/learning_graph_render_helpers.c -- UTC "%-d %b %Y", "unknown" for
+ * falsy/unrepresentable input. This gate was a GAP sentinel that echoed the name. */
+char *learning_graph_render_format_date(double ts);
 
 static void trace_one(const char *input) {
+    double ts = strtod(input, NULL);
     WCUP_BEGIN("format_date");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "format_date");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
+    char *out = learning_graph_render_format_date(ts);
+    WCUP_VALSTR(out ? out : "(null)");
+    free(out);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing)"
 }
