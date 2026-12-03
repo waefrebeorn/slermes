@@ -2,7 +2,7 @@
  *
  * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
  * string "build_edges" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src/hermes_cli/learning_graph_helpers.c, int)
+ * every input whatever the port did. The port exists (src\hermes_cli\learning_graph_helpers.c, char *)
  * and is called below.
  */
 #include <stdio.h>
@@ -10,7 +10,7 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int learning_graph_build_edges(const char *nodes_json);
+extern char * learning_graph_build_edges(const char *nodes_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s build_edges <input>...\n", argv[0]); return 2; }
@@ -21,7 +21,9 @@ int main(int argc, char **argv) {
         (void)n;
         const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
         WCUP_BEGIN("build_edges");
-        WCUP_VALINT(learning_graph_build_edges(a0));
+        char *r = learning_graph_build_edges(a0);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
