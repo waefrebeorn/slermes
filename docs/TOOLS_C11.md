@@ -10,26 +10,69 @@ This file is the measured inventory and the port order, not a wish list.
 and return its answer. They are the interface to Python, not tooling written in it.
 Everything else on this page can and should be C11.
 
-## Measured inventory (lines of Python)
+## The quarantine ports (products, not tools)
 
-| area | files | lines | what it is |
-|---|---|---|---|
-| `tests/watercup/` | 78 | ~16,000 | gates tooling: runners, audits, repairers |
-| `tools/` | 9 | ~4,000 | parity map/triage, plus quarantine ports (`wake_word`, `tts_text_normalize`, `skills_sync_client`) that are *products*, not tools |
-| `scripts/` | 229 | 40,667 | build/release; most are not on the parity path |
+Python files with a C counterpart and an oracle that compares the two are the *reference
+under test*, exactly like the twins: `tools/tts_text_normalize.py` → `src/tools/tts_text_normalize.c`,
+`wake_word.py`, `skills_sync_client.py`, `working_diff.py`, `approval.py`,
+`audio_container.py`, `computer_use/browser_route.py`, `environments/vercel_sandbox.py`.
+Deleting those deletes the reference, not the tool.
 
-The parity path proper is `tests/watercup/` plus `tools/parity_map.py` and
-`tools/parity_triage.py`.
+## Removed (2026-12-03)
+
+| file | replaced by |
+|---|---|
+| `tools/parity_map.py` | `tools/wc_census.c --pop` |
+| `tools/parity_triage.py` | folded into the census: `--pop` classes plus the gate TSV |
+| `tools/rewire_sentinels.py` | retired; harness rewiring now runs off the census TSV |
 
 ## Already C11
 
+- `tools/wc_census.c` — **one** program for the fleet census:
+  - gate state: `SENTINEL` / `WIRED` / `NO_HARNESS`
+  - port parameters against the Python def's arity (`--quarry` supplies the `.py` sources)
+  - stub bodies (`(void)x; return "literal";` and nothing else)
+  - `--pop`: the module→file map (MIRRORED / HOMELESS / SPLIT / EMPTY_MIRROR / NO_POP)
+  - build: `source build/winlibs-env.sh && gcc -std=c11 -O2 -o tests/watercup/build/wc_census.exe tools/wc_census.c`
+- `tools/areas.c`, `tools/claims.c`, `tools/grade.c`, `tools/pop_targets.c`
 - `tests/watercup/wc_fast.c` — the runner (twins in bulk, harnesses, verdicts)
 - `tests/watercup/wc_refixture.c` — finds inputs that make a gate's answer move
 - `tests/watercup/wc_fast.c` also owns the classifiers: `PY TARGET GONE`,
   `GATE DEFECT`, `NON-DISCRIMINATING`, `PORT BLIND`, `TWIN BLIND`
 
+## Measured (this tree, 2026-12-03)
+
+`wc_census --repo . --quarry <quarry>` — 4,852 `.c` files, 22,623 gates:
+
+```
+sentinel        13796
+wired            8826
+no harness           1
+  arity ok       2656
+  arity drift    2103
+  opaque params   123
+  stub body         3
+unknown symbol    193
+```
+
+The three stub bodies it names (`discord_make_handler`,
+`file_tools_get_container_mirror_prefix_for_task`, `file_tools_registered_task_cwd_override`)
+are templates no gate ever exercised. `create_with_progress_once` is a stub too, but its gate
+is still a sentinel, so the wired-only count does not see it.
+
+`--pop` with the same quarry — 5,497 modules: MIRRORED 1482, HOMELESS 28, SPLIT 878,
+EMPTY_MIRROR 479, NO_POP 2630. The universe is wider than the last Python run: `tests/`,
+hidden directories and any nested checkout are skipped (the quarry holds a full `slermes/`
+clone that alone would add 51k modules), and `NO_POP` counts every `.py` the map never claims.
+
+Speed, measured: 4,852 `.c` files and 66,799 Python defs indexed in **2.5 s**; the `--pop` map
+in **0.8 s**.
+
 ## Port order (highest value first)
 
+0. **Harness generation in C11** — the job `rewire_sentinels.py` did, driven off the census
+   TSV: take a `SENTINEL` row whose `py_arity == params`, emit the harness, build, measure,
+   restore on failure.
 1. **`wc_run.py` (2,131)** — the last Python on the hot path. `wc_fast` already
    covers its bulk use; the residue is `--gate-file` single-gate runs and the
    report formatting. Port the reporting first, then retire the rest.
