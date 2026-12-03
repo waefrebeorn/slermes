@@ -57,6 +57,7 @@ typedef struct {
     char argv[MAX_INPUTS][512];
     char cup_label[128];   /* WCUP_BEGIN("...") from the harness: the cup seed */
     int  ninputs;
+    int  refixtured;       /* inputs came from inputs_alt.json */
 } gate_t;
 
 typedef struct {
@@ -316,11 +317,32 @@ static bool load_gate(const char *name, gate_t *g) {
     else
         path_join(g->twin, sizeof g->twin, dir, "twin.py");
 
+    /* A refixtured gate carries inputs_alt.json beside gate.json: the original five
+     * generic scalars produced one cup for every input, so the gate could not say
+     * anything. wc_refixture writes the alternative; gate.json stays as authored
+     * until someone accepts it by moving the file over. */
+    char altp[MAX_PATH_LEN];
+    path_join(altp, sizeof altp, dir, "inputs_alt.json");
+    FILE *altf = fopen(altp, "rb");
+    if (altf) {
+        char raw[8192];
+        size_t got = fread(raw, 1, sizeof raw - 1, altf);
+        raw[got] = '\0';
+        fclose(altf);
+        json_t *alt = json_parse(raw, NULL);
+        if (alt && alt->type == JSON_ARRAY && json_len(alt) >= 2) {
+            inputs = alt;
+            g->refixtured = 1;
+        } else if (alt) {
+            json_free(alt);
+        }
+    }
     json_to_argv(inputs, g);
     char *ser = json_serialize(inputs);
     snprintf(g->inputs_json, sizeof g->inputs_json, "%s", ser ? ser : "[]");
     if (ser) free(ser);
     read_cup_label(dir, g);
+    if (g->refixtured) json_free((json_t *)inputs);
     json_free(root);
     return true;
 }
