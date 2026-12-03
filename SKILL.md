@@ -1,4 +1,4 @@
 
 onboarding:
   seen:
-    SKILL.md: true
+    3.14159: true

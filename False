@@ -1,4 +1,4 @@
 
 onboarding:
   seen:
-    False: true
+    []: true

@@ -99,7 +99,16 @@ static int cups_of(const char *out, char cups[][64], int cap) {
         const char *e = p;
         while (*e && *e != '\n') e++;
         size_t len = (size_t)(e - p);
-        if (len > 0 && len < 64) {
+        /* A cup is a hex token; "usage: ..." and any other chatter must not count,
+         * or a harness that refuses its arguments looks like a varying answer.
+         * Measured: the singleton "0" set was accepted as 2 cups, and the gate then
+         * reported NON-DISCRIMINATING when the real runner judged it. */
+        int hexish = len >= 8 && len < 64;
+        for (size_t k = 0; hexish && k < len; k++) {
+            char c = p[k];
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) hexish = 0;
+        }
+        if (hexish) {
             memcpy(cups[n], p, len);
             cups[n][len] = '\0';
             /* trim a trailing CR */
@@ -160,7 +169,12 @@ int main(int argc, char **argv) {
         json_t *root = json_parse(buf, NULL);
         if (!root) continue;
         json_t *ins = json_obj_get(root, "inputs");
-        const char *label = json_get_str(root, "c_name", "");
+        /* gate.json spells it c_fn. Reading the wrong key handed the harness its
+         * py_fn instead, the harness printed "usage:" and exited 2, and all 39 gates
+         * came back CONSTANT -- a tool reporting a dead fixture when it had simply
+         * failed to call the harness. */
+        const char *label = json_get_str(root, "c_fn", "");
+        if (label[0] == '\0') label = json_get_str(root, "c_name", "");
         if (label[0] == '\0') label = json_get_str(root, "py_fn", "gate");
 
         char base[MAX_IN][1024]; int nb = 0;
