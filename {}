@@ -1,3 +1,4 @@
+
 onboarding:
   seen:
-    '{}': true
+    {}: true

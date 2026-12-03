@@ -7,11 +7,11 @@
   "py_module": "agent/onboarding.py",
   "py_fn": "mark_seen",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_7cavltu_.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_fzt1ib_i.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_dr5h06x9.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3__eg_d6ss.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_e5wt492z.txt"
+    "-1",
+    "2024-01-01T00:00:00Z",
+    "-1",
+    "2024-01-01T00:00:00Z",
+    "-1"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "supersedes": [
     "agent_onboarding_py__mark_seen"
-  ]
+  ],
+  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all"
 }
