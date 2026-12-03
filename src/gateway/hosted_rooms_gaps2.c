@@ -105,10 +105,8 @@ char *optional_actor_field(const char *actor_json, const char *field) {
 }
 
 /* PoP: validate_actor @ gateway/hosted_rooms.py:_validate_actor */
-char *validate_actor(const char *value, const char *kind) {
-    (void)kind;
-    return _canonical_json(value);
-}
+/* moved to src/gateway/hosted_rooms_actor.c: it needs only libjson, and the stub here ignored the
+ * kind argument entirely. */
 
 /* PoP: schema_is_current @ gateway/hosted_rooms.py:_schema_is_current */
 bool schema_is_current(sqlite3 *conn) {

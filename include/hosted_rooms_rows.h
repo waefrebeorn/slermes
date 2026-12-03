@@ -17,6 +17,9 @@ char *room_from_row(const char *row, int idempotent);
  * ERROR:HostedRoomError marker Python raises with. */
 char *user_event_id(const char *client_event_id);
 
+/* _validate_actor(value, kind): the canonical actor JSON, or the ERROR:HostedRoomError marker. */
+char *validate_actor(const char *value, const char *kind);
+
 /* _event_from_row(row, *, idempotent=False): same, for the event table. */
 char *event_from_row(const char *row, int idempotent);
 

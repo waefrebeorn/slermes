@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/hosted_rooms_actor.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "measured": "MATCH REFUSED3",
+  "measured_note": "3 of 6 cases compare and agree (display_name trimmed, profile+connection_id carried, empty-after-strip display_name dropped); the other 3 are refusals both sides make (unknown field, \"bad id\", and a user actor appending turn.started -- the case the old stub could not see because it ignored the kind argument)."
 }

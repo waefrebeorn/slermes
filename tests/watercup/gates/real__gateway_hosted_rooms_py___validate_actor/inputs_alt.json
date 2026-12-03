@@ -1,0 +1,8 @@
+[
+  "{\"value\": {\"kind\": \"user\", \"id\": \"gw-1\", \"display_name\": \"  Ana  \"}, \"kind\": \"message.user\"}",
+  "{\"value\": {\"kind\": \"gateway\", \"id\": \"gw-2\", \"profile\": \"p1\", \"connection_id\": \"c9\"}, \"kind\": \"turn.started\"}",
+  "{\"value\": {\"kind\": \"user\", \"id\": \"gw-3\"}, \"kind\": \"turn.started\"}",
+  "{\"value\": {\"kind\": \"system\", \"id\": \"sys\", \"bogus\": 1}, \"kind\": \"room.created\"}",
+  "{\"value\": {\"kind\": \"system\", \"id\": \"bad id\"}, \"kind\": \"room.created\"}",
+  "{\"value\": {\"kind\": \"system\", \"id\": \"sys\", \"display_name\": \"   \"}, \"kind\": \"room.renamed\"}"
+]
