@@ -234,6 +234,12 @@ char *http_cookie_build_header(http_t *h, const char *url);
  * Returns -1 on parse failure or NULL/empty input. */
 double http_parse_retry_after(const char *header_value);
 
+
+/* Dechunk and validate a response body in place. Returns 0 when the body is complete, -1 when the
+ * transfer was truncated (a chunk cut short, no terminating chunk, or a Content-Length that does not
+ * match). On -1 the response has status -1 and a reason in headers; the body is freed. */
+int http_body_finalize(http_resp_t *resp);
+
 #ifdef __cplusplus
 }
 #endif

@@ -210,6 +210,82 @@ static bool socket_send_all(int fd, const char *data, size_t len, int timeout_se
  *  SSL
  * ================================================================ */
 
+/* Dechunk (when the response says so) and check the declared length.
+ *
+ * Exposed rather than static because these are the rules that decide whether a short response is an
+ * error: a chunk cut in half, or a Content-Length larger than the bytes present, must be refused. A
+ * test that had to stand up a hostile server to reach this would be run rarely enough to rot.
+ */
+int http_body_finalize(http_resp_t *resp) {
+    if (!resp || !resp->headers) return -1;
+    /* Handle chunked transfer encoding.
+     *
+     * Every chunk length is checked against the bytes actually received: a stream cut mid-chunk is
+     * a truncated response, and returning the short body as if it were whole is how a truncation
+     * attack succeeds against a client that looks careful everywhere else. */
+    int truncated = 0;
+    if (strstr(resp->headers, "Transfer-Encoding: chunked") ||
+        strstr(resp->headers, "transfer-encoding: chunked")) {
+        char *dechunked = NULL;
+        size_t dechunked_len = 0;
+        const char *src = resp->body;
+        const char *end = resp->body + resp->body_len;
+        int saw_last = 0;
+        while (src < end) {
+            char *num_end = NULL;
+            long chunk_sz = strtol(src, &num_end, 16);
+            if (num_end == src || chunk_sz < 0) { truncated = 1; break; }
+            src = num_end;
+            if (chunk_sz == 0) { saw_last = 1; break; }
+            while (src < end && (*src == '\r' || *src == '\n')) src++;
+            if (src + chunk_sz > end) { truncated = 1; break; }
+            char *newbuf = realloc(dechunked, dechunked_len + (size_t)chunk_sz + 1);
+            if (!newbuf) { free(dechunked); dechunked = NULL; truncated = 1; break; }
+            dechunked = newbuf;
+            memcpy(dechunked + dechunked_len, src, (size_t)chunk_sz);
+            dechunked_len += (size_t)chunk_sz;
+            src += chunk_sz;
+            while (src < end && (*src == '\r' || *src == '\n')) src++;
+        }
+        if (!saw_last) truncated = 1;
+        if (truncated) {
+            free(dechunked);
+            resp->status = -1;
+            free(resp->headers);
+            resp->headers = xstrdup("truncated chunked response");
+            free(resp->body);
+            resp->body = NULL;
+            resp->body_len = 0;
+        } else if (dechunked) {
+            dechunked[dechunked_len] = '\0';
+            free(resp->body);
+            resp->body = dechunked;
+            resp->body_len = dechunked_len;
+        }
+    }
+
+    /* Content-Length: what arrived must equal what was promised. */
+    if (!truncated) {
+        const char *cl = strstr(resp->headers, "Content-Length:");
+        if (!cl) cl = strstr(resp->headers, "content-length:");
+        if (cl) {
+            const char *v = cl + 15;
+            while (*v == ' ' || *v == '\t') v++;
+            long long declared = atoll(v);
+            if (declared > 0 && (long long)resp->body_len != declared) {
+                truncated = 1;
+                resp->status = -1;
+                free(resp->headers);
+                resp->headers = xstrdup("Content-Length does not match the body received");
+                free(resp->body);
+                resp->body = NULL;
+                resp->body_len = 0;
+            }
+        }
+    }
+    return truncated ? -1 : 0;
+}
+
 static SSL *ssl_connect_wrap(SSL_CTX *ctx, int fd, const char *hostname) {
     SSL *ssl = SSL_new(ctx);
     if (!ssl) return NULL;
@@ -974,31 +1050,8 @@ static http_resp_t *do_request(http_t *h, http_method_t method,
             }
         }
 
-        /* Handle chunked transfer encoding */
-        if (strstr(resp->headers, "Transfer-Encoding: chunked") ||
-            strstr(resp->headers, "transfer-encoding: chunked")) {
-            char *dechunked = NULL;
-            size_t dechunked_len = 0;
-            const char *src = resp->body;
-            while (*src) {
-                long chunk_sz = strtol(src, (char**)&src, 16);
-                if (chunk_sz == 0) break;
-                while (*src == '\r' || *src == '\n') src++;
-                char *newbuf = realloc(dechunked, dechunked_len + (size_t)chunk_sz + 1);
-                if (!newbuf) { free(dechunked); dechunked = NULL; break; }
-                dechunked = newbuf;
-                memcpy(dechunked + dechunked_len, src, (size_t)chunk_sz);
-                dechunked_len += (size_t)chunk_sz;
-                src += chunk_sz;
-                while (*src == '\r' || *src == '\n') src++;
-            }
-            if (dechunked) {
-                dechunked[dechunked_len] = '\0';
-                free(resp->body);
-                resp->body = dechunked;
-                resp->body_len = dechunked_len;
-            }
-        }
+        http_body_finalize(resp);
+
         free(resp_buf);
 
         /* L07: Auto-decompress gzip/deflate body if enabled */
