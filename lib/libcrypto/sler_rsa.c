@@ -342,3 +342,112 @@ int sler_rsa_verify_pkcs1(const uint8_t *n_be, size_t n_len, const uint8_t *e_be
     if (memcmp(t + digest_info_len, hash, hash_len) != 0) return -1;
     return 0;
 }
+
+/* ---------------------------------------------------------------- PSS */
+
+/* MGF1 with SHA-256 (RFC 8017 B.2.1): T = Hash(seed || counter) for counter = 0, 1, ... */
+static void mgf1_sha256(const uint8_t *seed, size_t seed_len, uint8_t *out, size_t out_len) {
+    uint8_t block[64 + 4];
+    if (seed_len > 64) return;
+    memcpy(block, seed, seed_len);
+    size_t done = 0;
+    for (uint32_t counter = 0; done < out_len; counter++) {
+        block[seed_len + 0] = (uint8_t)(counter >> 24);
+        block[seed_len + 1] = (uint8_t)(counter >> 16);
+        block[seed_len + 2] = (uint8_t)(counter >> 8);
+        block[seed_len + 3] = (uint8_t)counter;
+        uint8_t digest[32];
+        sler_sha256(block, seed_len + 4, digest);
+        size_t take = out_len - done < 32 ? out_len - done : 32;
+        memcpy(out + done, digest, take);
+        done += take;
+    }
+}
+
+/* RSASSA-PSS verification with SHA-256 (RFC 8017 8.1.2 and 9.1.2), which is what a TLS 1.3
+ * CertificateVerify carries for rsa_pss_rsae_sha256. `salt_len` is the intended salt length; RFC 8446
+ * requires it to equal the hash length.
+ *
+ * Steps 6 and 10 of 9.1.2 are the ones that matter for security: the leading bits of maskedDB must be
+ * zero (emBits is one bit shorter than the modulus), and everything between the left edge of DB and
+ * the 0x01 separator must be zero. Checking only the separator would let a signature with junk in the
+ * padding through. */
+int sler_rsa_pss_verify(const uint8_t *n_be, size_t n_len, const uint8_t *e_be, size_t e_len,
+                        const uint8_t *hash, size_t hash_len, size_t salt_len,
+                        const uint8_t *sig, size_t sig_len) {
+    if (!n_be || !e_be || !hash || !sig) return -1;
+    if (hash_len != 32) return -1;                  /* SHA-256 only, this is the only one TLS needs */
+
+    while (n_len > 1 && n_be[0] == 0) { n_be++; n_len--; }
+    while (e_len > 1 && e_be[0] == 0) { e_be++; e_len--; }
+    if (sig_len != n_len) return -1;
+
+    /* modBits and emBits = modBits - 1 */
+    size_t mod_bits = n_len * 8;
+    {
+        uint8_t top = n_be[0];
+        int lead = 0;
+        while (lead < 8 && (top & (0x80 >> lead)) == 0) lead++;
+        mod_bits -= (size_t)lead;
+    }
+    size_t em_bits = mod_bits - 1;
+    size_t em_len = (em_bits + 7) / 8;
+    if (em_len > n_len) return -1;
+
+    bn n, e, s;
+    bn_from_be(&n, n_be, n_len);
+    bn_from_be(&e, e_be, e_len);
+    bn_from_be(&s, sig, sig_len);
+    if (bn_cmp(&s, &n) >= 0) return -1;
+
+    bn m;
+    bn_modexp(&s, &e, &n, &m);
+
+    uint8_t full[RSA_MAX_BYTES];
+    if (n_len > sizeof full) return -1;
+    bn_to_be(&m, full, n_len);
+    const uint8_t *em = full + (n_len - em_len);    /* I2OSP to emLen drops the leading zero */
+
+    /* 3. length sanity */
+    if (em_len < hash_len + salt_len + 2) return -1;
+    /* 4. trailer */
+    if (em[em_len - 1] != 0xbc) return -1;
+
+    const uint8_t *masked_db = em;
+    const uint8_t *h = em + (em_len - hash_len - 1);
+    size_t db_len = em_len - hash_len - 1;
+
+    /* 6. the unused high bits of the leftmost octet must be zero */
+    size_t unused_bits = 8 * em_len - em_bits;
+    uint8_t high_mask = unused_bits ? (uint8_t)(0xffu << (8 - unused_bits)) : 0;
+    if (unused_bits && (masked_db[0] & high_mask) != 0) return -1;
+
+    /* 7-9. unmask and clear those bits */
+    uint8_t db[RSA_MAX_BYTES];
+    mgf1_sha256(h, hash_len, db, db_len);
+    for (size_t i = 0; i < db_len; i++) db[i] ^= masked_db[i];
+    if (unused_bits) db[0] &= (uint8_t)~high_mask;
+
+    /* 10. zeros, then 0x01 */
+    size_t ps_len = em_len - hash_len - salt_len - 2;
+    for (size_t i = 0; i < ps_len; i++)
+        if (db[i] != 0) return -1;
+    if (db[ps_len] != 0x01) return -1;
+
+    /* 11-14 */
+    const uint8_t *salt = db + ps_len + 1;
+    uint8_t msg[8 + 32 + 64];
+    if (salt_len > 64) return -1;
+    memset(msg, 0, 8);
+    memcpy(msg + 8, hash, hash_len);
+    memcpy(msg + 8 + hash_len, salt, salt_len);
+
+    uint8_t h2[32];
+    sler_sha256(msg, 8 + hash_len + salt_len, h2);
+
+    /* constant-time compare: a difference here is a forgery attempt, and where it differed is not
+     * something to reveal through an early return */
+    unsigned diff = 0;
+    for (size_t i = 0; i < hash_len; i++) diff |= (unsigned)(h[i] ^ h2[i]);
+    return diff == 0 ? 0 : -1;
+}

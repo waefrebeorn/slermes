@@ -20,4 +20,11 @@ int sler_rsa_verify_pkcs1(const uint8_t *n_be, size_t n_len, const uint8_t *e_be
                           const uint8_t *hash, size_t hash_len, const uint8_t *digest_info,
                           size_t digest_info_len, const uint8_t *sig, size_t sig_len);
 
+/* RSASSA-PSS verification with SHA-256 (RFC 8017 8.1.2), for TLS 1.3's rsa_pss_rsae_sha256
+ * CertificateVerify. `hash` is the digest of the message that was signed, `salt_len` the salt length
+ * the scheme requires (32 for SHA-256). Returns 0 when the signature is valid, -1 otherwise. */
+int sler_rsa_pss_verify(const uint8_t *n_be, size_t n_len, const uint8_t *e_be, size_t e_len,
+                        const uint8_t *hash, size_t hash_len, size_t salt_len,
+                        const uint8_t *sig, size_t sig_len);
+
 #endif
