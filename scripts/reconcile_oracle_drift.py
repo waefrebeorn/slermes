@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 ALLOW = REPO / "tests" / "oracle_drift_allowlist.py"
 GATE = REPO / "tests" / "verify_oracle_drift.py"
 REASON = "upstream helper deleted; the C port still implements it"

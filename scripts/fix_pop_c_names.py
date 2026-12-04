@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 POP = re.compile(r"PoP:\s+([A-Za-z_]\w*)\s+@\s+([\w./]+):([A-Za-z_]\w*)")
 DEF = re.compile(r"^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;]*?\)\s*\{", re.M)
 

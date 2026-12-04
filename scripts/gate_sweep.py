@@ -23,8 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
-
+REPO = Path(__file__).resolve().parent.parent
 # (label, argv, quick?)
 GATES = [
     ("c-standards",   ["tests/verify_c_standards.py"],          True),

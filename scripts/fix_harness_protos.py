@@ -12,8 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
-
+REPO = Path(__file__).resolve().parent.parent
 # A definition line: return type + name + parameter list, ending in ')'.
 DEF = re.compile(
     r"^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\(([^;{]*)\)\s*\{",

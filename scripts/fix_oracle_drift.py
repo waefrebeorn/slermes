@@ -22,7 +22,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 TESTS = REPO / "tests"
 # The quarry (upstream hermes-agent) is enormous and its rglob alone exceeds a
 # minute; the repo carries its own Python tree and the oracles resolve against

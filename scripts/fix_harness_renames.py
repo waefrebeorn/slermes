@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 SUGGEST = re.compile(
     r"implicit declaration of function '(_?\w+)'; did you mean '(\w+)'?")
 

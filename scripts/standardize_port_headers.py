@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 GIT = "C:/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/mingw64/bin/git.exe"
 GIT_ENV = ("C:/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/"
            "mingw64/libexec/git-core")

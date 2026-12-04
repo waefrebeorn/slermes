@@ -16,9 +16,7 @@ import ast
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
-
-
+REPO = Path(__file__).resolve().parent.parent
 def docstring_end(lines):
     if not lines:
         return 0

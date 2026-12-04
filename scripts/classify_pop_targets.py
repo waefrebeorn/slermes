@@ -11,7 +11,7 @@ Distinguishing them needs a search for the PYTHON FUNCTION NAME, not the file.
 import re
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 ROOTS = [REPO, Path("C:/Users/eman5/hermes-agent")]
 POP = re.compile(r"PoP:\s*(\S+)\s*@\s*([A-Za-z0-9_./-]+\.py)\s*:\s*(\S+)")
 

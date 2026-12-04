@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 BAD = "os.path.dirname(os.path.dirname(os.path.dirname(here)))"
 GOOD = 'os.environ.get("SLERMES_DEV_ROOT") or os.path.dirname(os.path.dirname(here))'
 

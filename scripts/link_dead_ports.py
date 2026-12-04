@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 MK = REPO / "build" / "objects.mk"
 OUT = REPO / "build" / "ports_linked.mk"
 BIN = REPO / "slermes.exe"

@@ -7,7 +7,7 @@ Dry-run by default; --apply rewrites annotations in src/ and include/.
 import ast, collections, json, os, re, sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 QUARRY = Path("C:/Users/eman5/hermes-agent")
 APPLY = "--apply" in sys.argv
 

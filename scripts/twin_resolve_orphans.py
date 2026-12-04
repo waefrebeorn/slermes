@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 QUARRY = Path("C:/Users/eman5/hermes-agent")
 GATES = REPO / "tests" / "watercup" / "gates"
 POP = re.compile(r"PoP:\s*(\S+)\s*@\s*([A-Za-z0-9_./-]+\.py)\s*:\s*(\S+)")

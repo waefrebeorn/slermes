@@ -28,10 +28,11 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from collections import defaultdict
 
 HERMES = "C:/Users/eman5/hermes-agent"
-REPO = "C:/Users/eman5/slermes"
+REPO = str(Path(__file__).resolve().parent.parent)
 SKIP = ("tests/", "optional-skills/", "skills/", "scripts/")
 ANN = re.compile(r"(PoP:\s*)(\S+)(\s*@\s*)([\w\./]+)(:)(\w+)")
 IDENT = re.compile(r"[A-Za-z_]\w*$")

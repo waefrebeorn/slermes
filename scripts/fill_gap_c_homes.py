@@ -8,7 +8,7 @@ wires and gates real ports separately. PoP annotations are provenance, not parit
 """
 import json, os, re, sys
 
-REPO = r'C:/Users/eman5/slermes'
+REPO = str(Path(__file__).resolve().parent.parent)
 QUARRY = r'C:/Users/eman5/hermes-agent'
 GAPJSON = os.path.join(REPO, 'docs/organization-parity.json')
 

@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 SPEC = re.compile(r"(\w+)\s*=\s*[\w.]*spec_from_file_location\(\s*(['\"])([\w.]+)\2")
 EXEC = re.compile(r"^(\s*)(\w+)\.loader\.exec_module\((\w+)\)", re.M)
 

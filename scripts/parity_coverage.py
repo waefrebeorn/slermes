@@ -27,10 +27,11 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from collections import defaultdict
 
 HERMES = "C:/Users/eman5/hermes-agent"
-REPO = "C:/Users/eman5/slermes"
+REPO = str(Path(__file__).resolve().parent.parent)
 SKIP = ("tests/", "optional-skills/", "skills/", "scripts/")
 PREFIXES = ("agent", "tools", "gateway", "cron", "hermes_cli", "cli",
             "hermes_state", "pm", "plugins", "tui_gateway", "hermes_platform",

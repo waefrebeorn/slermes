@@ -34,7 +34,7 @@ import json
 import re
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / "src"
 INC = REPO / "include"
 TST = REPO / "tests"

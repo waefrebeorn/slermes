@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 QUARRY = Path("C:/Users/eman5/hermes-agent")
 
 # Substrings that mark a function as not portable in a clean unit.

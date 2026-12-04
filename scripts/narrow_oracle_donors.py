@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 _spec = importlib.util.spec_from_file_location(
     "fx", REPO / "scripts" / "fix_oracle_moved_attrs.py")

@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 CALL = re.compile(r'\[\s*"/tmp/(t_port_[A-Za-z0-9_]+)"\s*\]')
 HELPER = (
     '_harness_dir = os.environ.get("SLERMES_HARNESS_DIR") or str(\n'

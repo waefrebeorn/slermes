@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 VEND = ("whisper_cpp", "ctranslate2_src", "stb_truetype", "libncurses",
         "libwubuoffice")
 DEF = re.compile(r"^[A-Za-z_][\w\s\*]*\b(_[A-Za-z]\w*)\s*\(", re.M)

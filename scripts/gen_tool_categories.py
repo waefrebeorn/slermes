@@ -17,7 +17,7 @@ import os
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 QUARRY = Path("C:/Users/eman5/hermes-agent")
 OUT = REPO / "src" / "hermes_cli" / "tool_categories_data.c"
 

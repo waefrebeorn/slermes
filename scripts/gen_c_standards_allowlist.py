@@ -18,7 +18,7 @@ import importlib.util
 import re
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
     "vcs", REPO / "tests/verify_c_standards.py")
 m = importlib.util.module_from_spec(_spec)

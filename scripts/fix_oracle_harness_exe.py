@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent
 MARK = "_harness_dir = os.environ.get"
 
 HELPER = '''_harness_dir = os.environ.get("SLERMES_HARNESS_DIR") or str(

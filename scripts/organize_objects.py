@@ -21,7 +21,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parent.parent   # derived, so a moved checkout still works
 MK = REPO / "build" / "objects.mk"
 
 # The lists that get cupboarded, in emission order.
