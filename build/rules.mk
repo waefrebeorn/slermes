@@ -14,10 +14,10 @@ src/skills/skills_parser.o: src/skills/skills_parser.c include/skills_parser.h
 
 # Desktop GUI custom rules (need sdl2 flags)
 src/gui_core.o: src/gui_core.c include/gui_core.h
-	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -I include -c -o $@ $<
+	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -I include -I lib/libwin32ui -c -o $@ $<
 
 src/desktop_gui.o: src/desktop_gui.c include/gui_core.h
-	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -I include -I lib -c -o $@ $<
+	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -I include -I lib -I lib/libwin32ui -c -o $@ $<
 
 # Pattern rule for .c files — NOTE: hermes.h omitted as explicit dependency
 # to work around GitHub Actions Make 4.3 pattern-rule resolution issue

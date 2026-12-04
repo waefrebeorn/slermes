@@ -14,7 +14,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <SDL2/SDL.h>
 
 #define SWITCHER_MAX_SLOTS 9
 

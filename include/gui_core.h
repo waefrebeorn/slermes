@@ -12,8 +12,6 @@
 #ifndef GUI_CORE_H
 #define GUI_CORE_H
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -21,6 +19,95 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Key and modifier codes
+ *
+ * These were SDL's, and call sites in the tree compare against them (event_handling.c switches on
+ * SDLK_ESCAPE, SDLK_t, SDLK_UP, KMOD_CTRL, ...). The values are SDL2's, kept exactly, so the port is
+ * a backend change and not a rewrite of every key handler. Printable keys are their ASCII code;
+ * special keys live in SDL's 0x40000000 scancode space.
+ * ══════════════════════════════════════════════════════════════════════ */
+#define SDLK_BACKSPACE 8
+#define SDLK_TAB       9
+#define SDLK_RETURN    13
+#define SDLK_ESCAPE    27
+
+/* Printable keys are their ASCII code in SDL, and the key handlers in event_handling.c rely on that
+ * (case SDLK_t: ...). The full alphabets are spelled out rather than left implicit because "SDLK_t
+ * is 116" is exactly the kind of fact a reader should not have to look up. */
+#define SDLK_0 48
+#define SDLK_1 49
+#define SDLK_2 50
+#define SDLK_3 51
+#define SDLK_4 52
+#define SDLK_5 53
+#define SDLK_6 54
+#define SDLK_7 55
+#define SDLK_8 56
+#define SDLK_9 57
+
+#define SDLK_a 97
+#define SDLK_b 98
+#define SDLK_c 99
+#define SDLK_d 100
+#define SDLK_e 101
+#define SDLK_f 102
+#define SDLK_g 103
+#define SDLK_h 104
+#define SDLK_i 105
+#define SDLK_j 106
+#define SDLK_k 107
+#define SDLK_l 108
+#define SDLK_m 109
+#define SDLK_n 110
+#define SDLK_o 111
+#define SDLK_p 112
+#define SDLK_q 113
+#define SDLK_r 114
+#define SDLK_s 115
+#define SDLK_t 116
+#define SDLK_u 117
+#define SDLK_v 118
+#define SDLK_w 119
+#define SDLK_x 120
+#define SDLK_y 121
+#define SDLK_z 122
+
+#define SDLK_RIGHT     0x4000004Fu
+#define SDLK_LEFT      0x40000050u
+#define SDLK_DOWN      0x40000051u
+#define SDLK_UP        0x40000052u
+#define SDLK_HOME      0x4000004Au
+#define SDLK_END       0x4000004Du
+#define SDLK_PAGEUP    0x4000004Bu
+#define SDLK_PAGEDOWN  0x4000004Eu
+#define SDLK_INSERT    0x40000049u
+#define SDLK_DELETE    0x4000004Cu
+#define SDLK_KP_ENTER  0x40000058u
+#define SDLK_F1        0x4000003Au
+#define SDLK_F2        0x4000003Bu
+#define SDLK_F3        0x4000003Cu
+#define SDLK_F4        0x4000003Du
+#define SDLK_F5        0x4000003Eu
+#define SDLK_F6        0x4000003Fu
+#define SDLK_F7        0x40000040u
+#define SDLK_F8        0x40000041u
+#define SDLK_F9        0x40000042u
+#define SDLK_F10       0x40000043u
+#define SDLK_F11       0x40000044u
+#define SDLK_F12       0x40000045u
+
+#define KMOD_NONE   0x0000
+#define KMOD_LSHIFT 0x0001
+#define KMOD_RSHIFT 0x0002
+#define KMOD_SHIFT  0x0003
+#define KMOD_LCTRL  0x0040
+#define KMOD_RCTRL  0x0080
+#define KMOD_CTRL   0x00C0
+#define KMOD_LALT   0x0100
+#define KMOD_RALT   0x0200
+#define KMOD_ALT    0x0300
 
 /* ══════════════════════════════════════════════════════════════════════
  * Color
@@ -65,8 +152,11 @@ extern gc_theme_t gc_theme_nord;
 
 /* ══════════════════════════════════════════════════════════════════════
  * Font
+ *
+ * Opaque: the platform backend owns the face. It was TTF_Font; nothing outside gui_core.c ever
+ * dereferenced it, only passed it back in, so the handle was never part of the API.
  * ══════════════════════════════════════════════════════════════════════ */
-typedef TTF_Font gc_font_t;
+typedef struct gc_font gc_font_t;
 
 int  gc_font_height(gc_font_t *font);
 int  gc_text_width(gc_font_t *font, const char *text);
