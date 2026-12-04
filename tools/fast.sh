@@ -78,6 +78,8 @@ for name in sys.argv[1:]:
         print("harness: %s" % os.path.basename(out))
     except SystemExit as exc:
         print("harness FAILED for %s: %s" % (name, exc))
+    except Exception as exc:   # one broken gate must not abandon the rest of the chunk
+        print("harness FAILED for %s: %s: %s" % (name, type(exc).__name__, exc))
 PYEOF
 }
 
@@ -97,6 +99,12 @@ cmd_gate() {
 cmd_file() {  # rebuild + run every gate named in a file; the whole list at once overflows argv
     local list="${1:-$BUILD/_gate_list_529.txt}"
     [ -f "$list" ] || { echo "no gate list at $list" >&2; return 2; }
+    # CRLF poisoning: a gate list written on Windows carries CR, mapfile keeps it, and every
+    # path becomes "<gate>CR/gate.json" -- build_harness then fails for all of them and the whole
+    # run reports NO HARNESS. Strip it once, here.
+    local clean="$BUILD/_fast_list_clean.txt"
+    tr -d '\r' < "$list" | grep -v '^[[:space:]]*$' > "$clean" 2>/dev/null || cp "$list" "$clean"
+    list="$clean"
     local n; n=$(wc -l < "$list")
     echo "fast.sh file: $n gate(s) from $list"
     # Harnesses first, in chunks: cmd_harness takes names as arguments.
@@ -105,7 +113,7 @@ cmd_file() {  # rebuild + run every gate named in a file; the whole list at once
     for part in "$BUILD"/_chunkpart_*; do
         [ -f "$part" ] || continue
         mapfile -t names < "$part"
-        cmd_harness "${names[@]}" >/dev/null 2>&1 || echo "  some harnesses failed in $(basename "$part")"
+        cmd_harness "${names[@]}" >> "$BUILD/_harness.log" 2>&1 || echo "  some harnesses failed in $(basename "$part")"
         rm -f "$part"
     done
     cp "$list" "$BUILD/_fast_list.txt"

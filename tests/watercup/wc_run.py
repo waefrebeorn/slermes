@@ -679,13 +679,15 @@ def build_harness(gate_dir, g, force=False):
         # One archive of every prebuilt object, built once per fleet run: linking ~4,900 loose
         # objects takes ~40s per gate (the driver honours --gc-sections inside a member), while an
         # archive pulls only the members the harness needs.
-        _sysf = _plat_syslibs(["-lm", "-lssl", "-lcrypto", "-lz", "-lpcre2-8", "-ltre", "-lstdc++"])
+        _sysf = _plat_syslibs(["-lm", "-lssl", "-lcrypto", "-lz", "-lpcre2-8", "-ltre", "-lstdc++",
+                               "-lws2_32", "-lcrypt32", "-lbcrypt"])
         _ar = _watercup_object_archive()
+        _objs = list(objs) + [_msvcrt_compat_obj()]
         # The archive must come AFTER the gate's own objects: ld pulls archive members only for
         # symbols it has already seen, so a port object listed later leaves its own deps (logger.c
         # -> util_rename_replace) unresolved. Group both so order stops mattering.
         _vl = ([_linker(), "-Wl,--allow-multiple-definition", "-Wl,--start-group"]
-               + objs + [_ar] + ["-Wl,--end-group"]
+               + _objs + [_ar] + ["-Wl,--end-group"]
                + ["-o", out] + _GC_LINK + _EXTRA_LIBDIR + _sysf + libs)
         _rf = _run_link(_vl)
         if _rf.returncode == 0:
@@ -2129,3 +2131,14 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+def _msvcrt_compat_obj():
+    """The prebuilt OpenSSL references the msvcrt import pointer __imp__vsnprintf, which a
+    mingw-w64 ucrt runtime does not export; every gate whose archive members reach libcrypto
+    failed to link on that one symbol. The shim defines it."""
+    obj = os.path.join(BUILD, "_compat_msvcrt.o")
+    src = os.path.join(HERE, "compat_msvcrt.c")
+    if not (os.path.exists(obj) and os.path.getmtime(obj) >= os.path.getmtime(src)):
+        subprocess.run(_compiler() + ["-c", src, "-o", obj], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return obj
