@@ -1148,9 +1148,41 @@ def _resolve_missing_symbols(missing, gate_name):
     return out
 
 
+def _harness_sandbox(name):
+    """A throwaway CWD for one harness run.
+
+    The harness used to run with cwd=REPO, so any port that opens a path
+    relative to the process wrote into the repo root. The generic cup fixture
+    list is (hello, world, "", test123, NULL), and ports of _save_disk_cache /
+    _get_lock / lock helpers treat that argument as a filename -- so the root
+    grew hello, world, test123, NULL, an empty-named file, .lock files and
+    .corrupt sidecars, and a later snapshot committed 47 of them next to
+    AGENTS.md. Nothing a harness writes belongs in the tree: give it a scratch
+    dir under build/, emptied before each run.
+    """
+    d = os.path.join(BUILD, "_cwd", name)
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        p = os.path.join(d, f)
+        try:
+            if os.path.isfile(p) or os.path.islink(p):
+                os.remove(p)
+            else:
+                shutil.rmtree(p, ignore_errors=True)
+        except OSError:
+            pass
+    return d
+
+
 def run_harness(out, g):
     args = [out, g["c_fn"]] + [str(x) for x in g["inputs"]]
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=REPO)
+    sandbox = _harness_sandbox(g["name"])
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=sandbox)
+    if r.returncode != 0:
+        # Fall back to the old CWD before declaring a crash: a harness that
+        # resolves a fixture by repo-relative path must keep working, and the
+        # fallback keeps that behaviour rather than turning a green gate red.
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=REPO)
     if r.returncode != 0:
         raise RuntimeError(
             "HARNESS CRASH for %s (exit %d): %s"
@@ -1841,7 +1873,8 @@ def run_unit_gate(gd, g, verbose=False):
             if _v:
                 return 1, ["  " + _v]
     out = build_harness(gd, g)
-    rh = subprocess.run([out], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    rh = subprocess.run([out], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                        cwd=_harness_sandbox(g["name"]))
     if rh.returncode != 0:
         lines.append("  HARNESS FAIL (exit %d):\n%s"
                      % (rh.returncode, rh.stdout.strip()))

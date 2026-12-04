@@ -177,23 +177,41 @@ fi
 # `set -e` would abort the script on the 126/127 Smart App Control block
 # before HRC is captured, so the -O1 retry below could never run.
 HRC=0
-if [ -n "$FIXTURE" ]; then
-  SLERMES_HOME="$TMPH" HOME="$TMPH" "$OUT" < "$FIXTURE" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
-else
-  SLERMES_HOME="$TMPH" HOME="$TMPH" "$OUT" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
-fi
+# Run the harness in a throwaway CWD. A port that opens a path relative to the
+# process (a lock named after its argument, a cache file, a .corrupt sidecar)
+# then writes into $SANDBOX instead of the repo root. That leak is what put 47
+# fixture-named files (-1, -2.5, 0.0, 3.14159, {}, [], True, null, hello.lock,
+# NULL.lock ...) in the root next to AGENTS.md, where a later snapshot committed
+# them. A harness that genuinely needs the repo root as its CWD produces no
+# output and is retried by the fallback below, so no gate regresses.
+ROOT="$(pwd)"
+SANDBOX="$TMPH/cwd"
+mkdir -p "$SANDBOX"
+run_h() {   # run_h <exe>  -> sets HRC
+  local exe="$1"
+  HRC=0
+  if [ -n "$FIXTURE" ]; then
+    ( cd "$SANDBOX" && SLERMES_HOME="$TMPH" HOME="$TMPH" "$exe" < "$ROOT/$FIXTURE" > "$TMPH/harness.out" 2> "$TMPH/harness.err" ) || HRC=$?
+  else
+    ( cd "$SANDBOX" && SLERMES_HOME="$TMPH" HOME="$TMPH" "$exe" > "$TMPH/harness.out" 2> "$TMPH/harness.err" ) || HRC=$?
+  fi
+  if [ "$HRC" -ne 0 ] && [ ! -s "$TMPH/harness.out" ]; then
+    # No output at all: the sandbox CWD, not the port, is the likely cause.
+    if [ -n "$FIXTURE" ]; then
+      SLERMES_HOME="$TMPH" HOME="$TMPH" "$exe" < "$ROOT/$FIXTURE" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
+    else
+      SLERMES_HOME="$TMPH" HOME="$TMPH" "$exe" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
+    fi
+  fi
+}
+run_h "$ROOT/$OUT"
 if [ "$HRC" -eq 126 ] || [ "$HRC" -eq 127 ]; then
   if [ "$prebuilt_fresh" = "1" ]; then
     cp ".testbin/harnesses/$NAME.exe" "${OUT}_alt"
   else
     build "${OUT}_alt" -O1
   fi
-  HRC=0
-  if [ -n "$FIXTURE" ]; then
-    SLERMES_HOME="$TMPH" HOME="$TMPH" "${OUT}_alt" < "$FIXTURE" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
-  else
-    SLERMES_HOME="$TMPH" HOME="$TMPH" "${OUT}_alt" > "$TMPH/harness.out" 2> "$TMPH/harness.err" || HRC=$?
-  fi
+  run_h "$ROOT/${OUT}_alt"
 fi
 if [ "$HRC" -ne 0 ]; then
   # Fail closed: a crashed harness with partial output is NOT a pass — it
