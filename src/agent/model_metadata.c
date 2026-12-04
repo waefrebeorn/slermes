@@ -1597,17 +1597,132 @@ json_t *mm_list_providers(void)
 
 
 /* === dissolved from ports_wrappers.c === */
+/* PoP: mm_endpoint_scoped_context_length @ agent/model_metadata.py:_endpoint_scoped_context_length */
+/* Context confirmed for ONE provider endpoint, or -1 for "no claim".
+ *
+ * Two entries only, both because the same model id means different things on different hosts:
+ *   api.kimi.com/coding[/v1]   k3, kimi-k3, kimi-k3-cot -> 1 Mi   (legacy Moonshot keys do NOT)
+ *   integrate.api.nvidia.com/v1  deepseek-ai/deepseek-v4-pro -> 262,144 (native DeepSeek is 1M)
+ *
+ * The guards are the point: the claim is trusted only for a CANONICAL url -- https, port absent or
+ * 443, no credentials, no query, no fragment -- because "https://api.kimi.com/coding" and
+ * "http://proxy.internal/coding?k=1" are not the same entitlement, and a cached 1 Mi window built
+ * from the second would be wrong for the first. urlparse raises on an unparseable port
+ * (non-numeric or outside 0..65535); the reference swallows that as None, not as "no port".
+ *
+ * The body that used to carry this name read a "state" and a "result" field out of its own
+ * argument and printed them, so it could never disagree with its input. */
+struct mm_scoped_rule { const char *host; const char *const *paths; size_t n_paths;
+                        const char *const *models; size_t n_models; long ctx; };
+
+static const char *const MM_SCOPED_KIMI_PATHS[] = { "/coding", "/coding/v1" };
+static const char *const MM_SCOPED_KIMI_MODELS[] = { "k3", "kimi-k3", "kimi-k3-cot" };
+static const char *const MM_SCOPED_NV_PATHS[] = { "/v1" };
+static const char *const MM_SCOPED_NV_MODELS[] = { "deepseek-ai/deepseek-v4-pro" };
+
+static const struct mm_scoped_rule MM_SCOPED_RULES[] = {
+    { "api.kimi.com", MM_SCOPED_KIMI_PATHS, 2, MM_SCOPED_KIMI_MODELS, 3, 1048576L },
+    { "integrate.api.nvidia.com", MM_SCOPED_NV_PATHS, 1, MM_SCOPED_NV_MODELS, 1, 262144L },
+};
+
+long mm_endpoint_scoped_context_length(const char *model, const char *base_url)
+{
+    if (!base_url) return -1;
+    /* _normalize_base_url: strip() then rstrip("/") */
+    const char *b = base_url;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r') b++;
+    size_t blen = strlen(b);
+    while (blen > 0 && (b[blen-1] == ' ' || b[blen-1] == '\t' || b[blen-1] == '\n' ||
+                        b[blen-1] == '\r' || b[blen-1] == '/')) blen--;
+    char url[1024];
+    if (blen >= sizeof url) return -1;
+    memcpy(url, b, blen);
+    url[blen] = '\0';
+
+    /* scheme */
+    const char *sep = strstr(url, "://");
+    if (!sep) return -1;                       /* urlparse: scheme "" != https */
+    size_t sl = (size_t)(sep - url);
+    if (sl != 5 || strncasecmp(url, "https", 5) != 0) return -1;
+
+    const char *rest = sep + 3;
+    const char *auth_end = rest;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    /* query/fragment present at all => reject (the reference checks the parsed parts) */
+    if (strchr(rest, '?') || strchr(rest, '#')) return -1;
+
+    /* userinfo: urlparse splits on the LAST '@' inside the netloc */
+    const char *at = NULL;
+    for (const char *q = rest; q < auth_end; q++) if (*q == '@') at = q;
+    if (at) return -1;                         /* username/password is not None */
+
+    /* port */
+    const char *port_colon = NULL;
+    for (const char *q = rest; q < auth_end; q++) if (*q == ':') port_colon = q;
+    long port = -1;                            /* -1 == absent */
+    if (port_colon) {
+        const char *pp = port_colon + 1;
+        if (pp == auth_end) {
+            port = -1;                         /* "host:" -> parsed.port is None */
+        } else {
+            long v = 0;
+            for (const char *q = pp; q < auth_end; q++) {
+                if (*q < '0' || *q > '9') return -1;   /* ValueError -> None */
+                v = v * 10 + (*q - '0');
+                if (v > 65535) return -1;              /* out of range -> ValueError */
+            }
+            port = v;
+        }
+    }
+    if (!(port == -1 || port == 443)) return -1;
+
+    size_t host_len = (size_t)((port_colon ? port_colon : auth_end) - rest);
+    if (host_len == 0 || host_len >= 256) return -1;
+    char host[256];
+    for (size_t i = 0; i < host_len; i++) host[i] = (char)tolower((unsigned char)rest[i]);
+    host[host_len] = '\0';
+
+    /* path: up to '?' or '#', then rstrip("/") */
+    char path[512];
+    size_t pl = 0;
+    for (const char *q = auth_end; *q && *q != '?' && *q != '#' && pl < sizeof path - 1; q++) path[pl++] = *q;
+    path[pl] = '\0';
+    while (pl > 0 && path[pl-1] == '/') path[--pl] = '\0';
+
+    char mkey[256];
+    const char *m = model ? model : "";
+    while (*m == ' ' || *m == '\t') m++;
+    size_t ml = strlen(m);
+    while (ml > 0 && (m[ml-1] == ' ' || m[ml-1] == '\t')) ml--;
+    if (ml >= sizeof mkey) return -1;
+    for (size_t i = 0; i < ml; i++) mkey[i] = (char)tolower((unsigned char)m[i]);
+    mkey[ml] = '\0';
+
+    for (size_t r = 0; r < sizeof MM_SCOPED_RULES / sizeof MM_SCOPED_RULES[0]; r++) {
+        const struct mm_scoped_rule *rule = &MM_SCOPED_RULES[r];
+        if (strcmp(host, rule->host) != 0) continue;
+        int path_ok = 0;
+        for (size_t i = 0; i < rule->n_paths; i++) if (strcmp(path, rule->paths[i]) == 0) { path_ok = 1; break; }
+        if (!path_ok) continue;
+        for (size_t i = 0; i < rule->n_models; i++)
+            if (strcmp(mkey, rule->models[i]) == 0) return rule->ctx;
+    }
+    return -1;
+}
+
 /* PoP: agent_model_metadata_u_endpoint_scoped_context_length @ agent/model_metadata.py:_endpoint_scoped_context_length */
 int agent_model_metadata_u_endpoint_scoped_context_length(const char *arg) {
-    /* Python: Kimi coding endpoint gate. Arg =
-     * "base_url\tmodel\tstate\tresult". */
+    /* Arg = "base_url\tmodel". The old body read a "state" and a "result" field out of its own
+     * argument and printed them -- it could never disagree with its input. */
     if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *t1 = strchr(arg, '\t');
-    const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-    const char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
-    int state = t2 && t2[1] == '1';
-    if (!state) { printf("\n"); return 0; }
-    printf("%s\n", t3 ? t3 + 1 : "1048576");
+    const char *tab = strchr(arg, '\t');
+    char url[512];
+    size_t n = tab ? (size_t)(tab - arg) : strlen(arg);
+    if (n >= sizeof url) n = sizeof url - 1;
+    memcpy(url, arg, n);
+    url[n] = '\0';
+    long ctx = mm_endpoint_scoped_context_length(tab ? tab + 1 : "", url);
+    if (ctx > 0) printf("%ld\n", ctx); else printf("\n");
     return 0;
 }
 
