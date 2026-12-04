@@ -1,25 +1,31 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___anthropic_event_has_content', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_anthropic_event_has_content', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_anthropic_event_has_content', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _anthropic_event_has_content */
+/* gate: port__agent_auxiliary_client_py___anthropic_event_has_content
+ *
+ * WIRED TO THE PORT. The harness returned its own name, so the gate was PORT BLIND while
+ * src/agent/port_auxiliary_client.c already answered: a delta counts when text/thinking/
+ * partial_json/signature/citation is truthy, a start counts only for tool_use with id or name.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_anthropic_event_has_content";
-}
+extern int ac_anthropic_event_has_content(const json_t *event);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _anthropic_event_has_content <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _anthropic_event_has_content <json>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
+        char *err = NULL;
+        json_t *o = json_parse(argv[i], &err);
+        free(err);
+        int r = ac_anthropic_event_has_content(o);
         WCUP_BEGIN("_anthropic_event_has_content");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        WCUP_VALSTR(r ? "1" : "0");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
         WCUP_END("_anthropic_event_has_content");
+        json_free(o);
     }
     return 0;
 }

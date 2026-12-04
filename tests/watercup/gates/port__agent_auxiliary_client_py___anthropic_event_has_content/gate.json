@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_anthropic_event_has_content",
+  "c_fn": "ac_anthropic_event_has_content",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_anthropic_event_has_content",
   "inputs": [
@@ -15,10 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/agent/auxiliary_client_gaps.c"
+    "src/agent/port_auxiliary_client.c"
   ],
   "cflags": [
     "-I",
