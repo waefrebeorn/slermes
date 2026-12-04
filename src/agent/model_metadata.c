@@ -1056,6 +1056,48 @@ int mm_reconcile_local_cached_context_length(const char *model, const char *base
     return live_ctx;
 }
 
+/* PoP: mm_skip_persistent_context_cache @ agent/model_metadata.py:_skip_persistent_context_cache */
+/* Two providers must never be short-circuited by the DISK cache:
+ *   - lmstudio:      the loaded context is transient; what is loaded today is not what the
+ *                    server will have after a restart.
+ *   - openai-codex:  the window is entitlement-specific, so a persisted fallback would
+ *                    suppress revalidation of the account's live entitlement.
+ * base_url plays no part (the Python signature keeps it for symmetry with the other
+ * helpers). The comparison is strip().lower() on the provider name, so " LMStudio " skips. */
+int mm_skip_persistent_context_cache(const char *base_url, const char *provider)
+{
+    (void)base_url;
+    if (!provider) return 0;
+    while (*provider == ' ' || *provider == '\t' || *provider == '\n' || *provider == '\r' ||
+           *provider == '\v' || *provider == '\f')
+        provider++;
+    size_t n = strlen(provider);
+    while (n > 0 && (provider[n - 1] == ' ' || provider[n - 1] == '\t' || provider[n - 1] == '\n' ||
+                     provider[n - 1] == '\r' || provider[n - 1] == '\v' || provider[n - 1] == '\f'))
+        n--;
+    if (n == strlen("lmstudio") && strncasecmp(provider, "lmstudio", n) == 0) return 1;
+    if (n == strlen("openai-codex") && strncasecmp(provider, "openai-codex", n) == 0) return 1;
+    return 0;
+}
+
+/* PoP: mm_tool_name_for_cache @ agent/model_metadata.py:_tool_name_for_cache */
+/* The name a tool is cached under. `fn = tool.get("function")` is consulted ONLY when it is a
+ * dict with a STRING name; otherwise the top-level "name" wins. A malformed shape (fn is a
+ * string, name is a number, fn is an empty dict) falls through rather than returning junk, and
+ * a non-dict tool yields "" -- never a hash of the whole object, which would make the cache key
+ * change on every parameter edit. */
+const char *mm_tool_name_for_cache(const json_t *tool)
+{
+    if (!tool || tool->type != JSON_OBJECT) return "";
+    const json_t *fn = json_obj_get(tool, "function");
+    if (fn && fn->type == JSON_OBJECT) {
+        const json_t *nm = json_obj_get(fn, "name");
+        if (nm && nm->type == JSON_STRING) return nm->str_val;
+    }
+    const json_t *nm = json_obj_get(tool, "name");
+    return (nm && nm->type == JSON_STRING) ? nm->str_val : "";
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0

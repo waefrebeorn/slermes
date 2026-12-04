@@ -2271,16 +2271,11 @@ static long pm_utf8_len(const char *s)
 
 /* Port of _tool_name_for_cache(): function.name when function is a dict and its name is
  * a string, else tool.name when that is a string, else "". */
+extern const char *mm_tool_name_for_cache(const json_t *tool);
+
 static const char *pm_tool_name_for_cache(const json_t *tool)
 {
-    if (!tool || tool->type != JSON_OBJECT) return "";
-    const json_t *fn = json_obj_get(tool, "function");
-    if (fn && fn->type == JSON_OBJECT) {
-        const json_t *nm = json_obj_get(fn, "name");
-        if (nm && nm->type == JSON_STRING) return nm->str_val;
-    }
-    const json_t *nm = json_obj_get(tool, "name");
-    return (nm && nm->type == JSON_STRING) ? nm->str_val : "";
+    return mm_tool_name_for_cache(tool);
 }
 
 static int pm_estimate_tools_tokens(const json_t *tools) {

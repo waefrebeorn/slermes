@@ -3,31 +3,31 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_tool_name_for_cache",
+  "c_fn": "mm_tool_name_for_cache",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_tool_name_for_cache",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___tool_name_for_cache"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"function\":{\"name\":\"search\"}}",
+    "{\"function\":{\"name\":123},\"name\":\"fallback\"}",
+    "{\"function\":\"notadict\",\"name\":\"fallback\"}",
+    "{\"name\":\"toplevel\"}",
+    "{}",
+    "[]",
+    "{\"function\":{\"name\":null},\"name\":\"fallback\"}",
+    "{\"function\":{},\"name\":\"fallback\"}",
+    "{\"function\":{\"name\":\"a\"},\"name\":\"b\"}",
+    "\"just a string\""
+  ],
+  "note": "function.name wins only for a dict with a STRING name; every other shape falls back to top-level name; non-dict yields empty",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 10/10 against LIVE Python. function.name wins ONLY when function is a dict carrying a STRING name; a numeric name, a non-dict function, an empty dict or a null name all fall back to the top-level name, and a non-dict tool yields '' -- never a hash of the whole object, which would change the cache key on every parameter edit. provider_metadata.c now delegates its static copy to this one implementation."
 }

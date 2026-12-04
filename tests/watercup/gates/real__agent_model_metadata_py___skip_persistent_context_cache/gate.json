@@ -3,31 +3,32 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_skip_persistent_context_cache",
+  "c_fn": "mm_skip_persistent_context_cache",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_skip_persistent_context_cache",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___skip_persistent_context_cache"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"base_url\": \"http://h:1\", \"provider\": \"lmstudio\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"LMStudio\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \" lmstudio \"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"lmstudio\\t\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"openai-codex\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"OpenAI-Codex \"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"lmstudio-x\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"opencode\"}",
+    "{\"base_url\": \"http://h:1\", \"provider\": null}",
+    "{\"base_url\": \"http://h:1\", \"provider\": \"LM Studio\"}"
+  ],
+  "note": "strip().lower() comparison: LM Studio (with a space) is NOT lmstudio; a null provider is empty",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 11/11 against LIVE Python. Two providers must never be short-circuited by the DISK cache: lmstudio (the loaded context is transient) and openai-codex (the window is entitlement-specific, so a persisted fallback would suppress revalidation). The comparison is strip().lower(), so ' LMStudio ' and 'OpenAI-Codex ' skip while 'LM Studio' (with a space) and 'lmstudio-x' do not, and a null provider is empty."
 }

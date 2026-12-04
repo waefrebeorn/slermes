@@ -1,24 +1,32 @@
-/* gate: real__agent_model_metadata_py___tool_name_for_cache — GAP sentinel for _tool_name_for_cache */
+/* gate: real__agent_model_metadata_py___tool_name_for_cache
+ *
+ * Fixture: a JSON tool object. Prints the cache name: function.name wins only when function is a
+ * dict carrying a STRING name; every other shape falls back to the top-level name, and a
+ * non-dict tool yields "".
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_tool_name_for_cache";
-}
+extern const char *mm_tool_name_for_cache(const json_t *tool);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _tool_name_for_cache <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _tool_name_for_cache <tool-json>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_tool_name_for_cache");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        json_t *tool = json_parse(argv[i], NULL);
+        WCUP_VALSTR(mm_tool_name_for_cache(tool));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
+        json_free(tool);
         WCUP_END("_tool_name_for_cache");
     }
     return 0;
