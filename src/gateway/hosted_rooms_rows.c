@@ -2,8 +2,8 @@
 /* ---------------------------------------------------------------- actor --- */
 
 /* compact_json(): json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=False).
- * Keys sorted, no whitespace, UTF-8 kept as written -- the storage/digest canonical form. */
- byte-identical to json.dumps() of the Python dict: key order is
+ * Keys sorted, no whitespace, UTF-8 kept as written -- the storage/digest canonical form.
+ * byte-identical to json.dumps() of the Python dict: key order is
  * the dict's insertion order, separators are ", " and ": ", strings are ensure_ascii, and floats
  * are written with repr() -- which is why py_float_repr exists rather than a printf("%g").
  */
