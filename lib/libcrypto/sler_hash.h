@@ -40,6 +40,22 @@ void sler_sha1_update(sler_sha1_ctx *st, const void *data, size_t len);
 void sler_sha1_final(sler_sha1_ctx *st, uint8_t out[20]);
 void sler_sha1(const void *data, size_t len, uint8_t out[20]);
 
+/* SHA-512 and SHA-384 share the compression function and differ in their initial values and how
+ * many bytes of the state are emitted. */
+typedef struct {
+    uint64_t h[8];
+    uint64_t len;         /* bytes consumed; buffered bytes are len % 128 */
+    uint8_t buf[128];
+} sler_sha512_ctx;
+
+void sler_sha512_init(sler_sha512_ctx *st);
+void sler_sha384_init(sler_sha512_ctx *st);
+void sler_sha512_update(sler_sha512_ctx *st, const void *data, size_t len);
+void sler_sha512_final(sler_sha512_ctx *st, uint8_t out[64]);
+void sler_sha384_final(sler_sha512_ctx *st, uint8_t out[48]);
+void sler_sha512(const void *data, size_t len, uint8_t out[64]);
+void sler_sha384(const void *data, size_t len, uint8_t out[48]);
+
 void sler_md5_init(sler_md5_ctx *st);
 void sler_md5_update(sler_md5_ctx *st, const void *data, size_t len);
 void sler_md5_final(sler_md5_ctx *st, uint8_t out[16]);

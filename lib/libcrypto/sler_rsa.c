@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "sler_b64.h"
+#include "sler_der.h"
 #ifdef SLER_RSA_TRACE
 #include <stdio.h>
 #define TRACE(...) fprintf(stderr, __VA_ARGS__)
@@ -195,44 +196,7 @@ static void bn_modexp(const bn *base, const bn *exp, const bn *mod, bn *out) {
     bn_trim(out);
 }
 
-/* ---------------------------------------------------------------- DER */
-
-typedef struct {
-    const uint8_t *p;
-    size_t len;
-} der;
-
-static int der_read_tlv(der *d, uint8_t *tag, const uint8_t **body, size_t *body_len) {
-    if (d->len < 2) return -1;
-    uint8_t t = d->p[0];
-    size_t i = 1;
-    size_t len = 0;
-    if (d->p[i] & 0x80) {
-        int n = d->p[i] & 0x7f;
-        if (n == 0 || n > 4 || d->len < (size_t)(2 + n)) return -1;
-        i++;
-        for (int j = 0; j < n; j++) len = (len << 8) | d->p[i++];
-    } else {
-        len = d->p[i++];
-    }
-    if (d->len < i + len) return -1;
-    *tag = t;
-    *body = d->p + i;
-    *body_len = len;
-    d->p += i + len;
-    d->len -= i + len;
-    return 0;
-}
-
-static int der_expect(der *d, uint8_t want, const uint8_t **body, size_t *body_len) {
-    uint8_t tag;
-    if (der_read_tlv(d, &tag, body, body_len) != 0) return -1;
-    return tag == want ? 0 : -1;
-}
-
-#define DER_INTEGER 0x02
-#define DER_SEQUENCE 0x30
-#define DER_OCTET_STRING 0x04
+/* DER walking lives in sler_der.c so certificates and keys share one parser. */
 
 /* Parse either a PKCS#1 RSAPrivateKey or a PKCS#8 PrivateKeyInfo holding one.
  *
@@ -333,3 +297,48 @@ int sler_rs256_sign(const char *pem_key, const uint8_t *msg, size_t msg_len,
     return 0;
 }
 
+/* ---------------------------------------------------------------- verification */
+
+/* RSASSA-PKCS1-v1_5 verification: s = sig^e mod n, then check the encoded message byte for byte
+ * against EMSA-PKCS1-v1_5 of the hash. Only the padding bytes are compared loosely -- the DigestInfo
+ * prefix, the hash and the leading 00 01 are exact, because a loose comparison here is how signature
+ * forgeries get in. */
+int sler_rsa_verify_pkcs1(const uint8_t *n_be, size_t n_len, const uint8_t *e_be, size_t e_len,
+                          const uint8_t *hash, size_t hash_len, const uint8_t *digest_info,
+                          size_t digest_info_len, const uint8_t *sig, size_t sig_len) {
+    if (!n_be || !e_be || !hash || !digest_info || !sig) return -1;
+
+    /* DER INTEGERs carry a leading zero when the top bit is set; the modulus size for comparison is
+     * the value's own size, not the encoding's. */
+    while (n_len > 1 && n_be[0] == 0) { n_be++; n_len--; }
+    while (e_len > 1 && e_be[0] == 0) { e_be++; e_len--; }
+
+    if (sig_len != n_len) return -1;
+
+    bn n, e, s;
+    bn_from_be(&n, n_be, n_len);
+    bn_from_be(&e, e_be, e_len);
+    bn_from_be(&s, sig, sig_len);
+    if (bn_cmp(&s, &n) >= 0) return -1;      /* not reduced: not a signature */
+
+    bn m;
+    bn_modexp(&s, &e, &n, &m);
+
+    uint8_t em[RSA_MAX_BYTES];
+    if (n_len > sizeof em) return -1;
+    bn_to_be(&m, em, n_len);
+
+    /* 0x00 0x01 0xff..0xff 0x00 T */
+    if (em[0] != 0x00 || em[1] != 0x01) return -1;
+    size_t pad_end = 2;
+    while (pad_end < n_len && em[pad_end] == 0xff) pad_end++;
+    if (pad_end < 10 || pad_end >= n_len) return -1;   /* at least 8 bytes of padding */
+    if (em[pad_end] != 0x00) return -1;
+
+    const uint8_t *t = em + pad_end + 1;
+    size_t t_len = n_len - pad_end - 1;
+    if (t_len != digest_info_len + hash_len) return -1;
+    if (memcmp(t, digest_info, digest_info_len) != 0) return -1;
+    if (memcmp(t + digest_info_len, hash, hash_len) != 0) return -1;
+    return 0;
+}

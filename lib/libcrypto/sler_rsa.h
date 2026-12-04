@@ -13,4 +13,11 @@
 int sler_rs256_sign(const char *pem_key, const uint8_t *msg, size_t msg_len,
                     uint8_t *sig, size_t *sig_len);
 
+/* RSASSA-PKCS1-v1_5 verification against a raw public key. `digest_info` is the DER DigestInfo prefix
+ * for the hash in use (RFC 8017 A.2), `hash` is the digest itself. Returns 0 when the signature is
+ * valid, -1 otherwise. */
+int sler_rsa_verify_pkcs1(const uint8_t *n_be, size_t n_len, const uint8_t *e_be, size_t e_len,
+                          const uint8_t *hash, size_t hash_len, const uint8_t *digest_info,
+                          size_t digest_info_len, const uint8_t *sig, size_t sig_len);
+
 #endif

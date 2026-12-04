@@ -294,6 +294,34 @@ int main(void) {
         check_flag("a zero-length draw is allowed", sler_random_bytes(NULL, 0) == 0);
     }
 
+    /* SHA-512 and SHA-384: the 128-byte block and 16-byte length are their own padding trap, so the
+     * 112-byte case (exactly one byte short of needing a second block) is included. */
+    {
+        uint8_t out[64];
+        char big[113];
+        memset(big, 'a', sizeof big - 1);
+        big[sizeof big - 1] = 0;
+
+        sler_sha512("", 0, out);
+        check("sha512 empty", out, 64,
+              "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce"
+              "47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e");
+        sler_sha512("abc", 3, out);
+        check("sha512 abc", out, 64,
+              "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a"
+              "2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
+        sler_sha512(big, sizeof big - 1, out);
+        check("sha512 112 bytes", out, 64,
+              "c01d080efd492776a1c43bd23dd99d0a2e626d481e16782e75d54c2503b5dc32"
+              "bd05f0f1ba33e568b88fd2d970929b719ecbb152f58f130a407c8830604b70ca");
+
+        uint8_t out384[48];
+        sler_sha384("abc", 3, out384);
+        check("sha384 abc", out384, 48,
+              "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed"
+              "8086072ba1e7cc2358baeca134c825a7");
+    }
+
     printf(failures ? "FAILURES %d\n" : "ALL PASS\n", failures);
     return failures ? 1 : 0;
 }
