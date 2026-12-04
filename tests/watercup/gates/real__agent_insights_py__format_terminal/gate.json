@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "format_terminal",
+  "c_fn": "ins_format_terminal",
   "py_module": "agent/insights.py",
   "py_fn": "format_terminal",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"days\":30,\"source_filter\":\"telegram\",\"overview\":{\"total_sessions\":42,\"total_messages\":12345,\"total_tool_calls\":678,\"total_input_tokens\":900001,\"total_output_tokens\":334566,\"total_tokens\":1234567,\"total_hours\":12.75,\"avg_session_duration\":1092.857,\"avg_messages_per_session\":293.93,\"estimated_cost\":0.00458,\"actual_cost\":0.0,\"included_cost_sessions\":3,\"unknown_cost_sessions\":2,\"user_messages\":500,\"assistant_messages\":11800,\"tool_messages\":45,\"date_range_start\":1795000000,\"date_range_end\":1796100000},\"models\":[{\"model\":\"deepseek/deepseek-v4.1-flash-1017\",\"sessions\":20,\"total_tokens\":500000},{\"model\":\"m2\",\"sessions\":10,\"total_tokens\":400000}],\"platforms\":[{\"platform\":\"telegram\",\"sessions\":30,\"messages\":11000,\"total_tokens\":900000},{\"platform\":\"cli\",\"sessions\":12,\"messages\":1345,\"total_tokens\":334567}],\"tools\":[{\"tool\":\"terminal\",\"count\":3000000,\"percentage\":44.2477876106},{\"tool\":\"read_file\",\"count\":200,\"percentage\":29.4985250737},{\"tool\":\"write_file\",\"count\":100,\"percentage\":14.7492625368},{\"tool\":\"web_search\",\"count\":40,\"percentage\":5.8997050147},{\"tool\":\"patch\",\"count\":20,\"percentage\":2.9498525074},{\"tool\":\"browser_exec\",\"count\":10,\"percentage\":1.4749262537},{\"tool\":\"vision\",\"count\":5,\"percentage\":0.7374631269},{\"tool\":\"voice\",\"count\":2,\"percentage\":0.2949852507},{\"tool\":\"t9\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t10\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t11\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t12\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t13\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t14\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t15\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t16\",\"count\":1,\"percentage\":0.1},{\"tool\":\"t17\",\"count\":1,\"percentage\":0.1}],\"skills\":{\"top_skills\":[{\"skill\":\"pdf\",\"view_count\":1200,\"manage_count\":3,\"last_used_at\":1796000000},{\"skill\":\"xlsx\",\"view_count\":400,\"manage_count\":0,\"last_used_at\":null},{\"skill\":\"docx\",\"view_count\":30,\"manage_count\":1,\"last_used_at\":0}],\"summary\":{\"distinct_skills_used\":3,\"total_skill_loads\":1630,\"total_skill_edits\":4}},\"activity\":{\"by_day\":[{\"day\":\"Monday\",\"count\":3},{\"day\":\"Tuesday\",\"count\":9},{\"day\":\"Wednesday\",\"count\":5},{\"day\":\"Thursday\",\"count\":0},{\"day\":\"Friday\",\"count\":12},{\"day\":\"Saturday\",\"count\":1},{\"day\":\"Sunday\",\"count\":4}],\"by_hour\":[{\"hour\":0,\"count\":2},{\"hour\":1,\"count\":0},{\"hour\":2,\"count\":0},{\"hour\":3,\"count\":0},{\"hour\":4,\"count\":0},{\"hour\":5,\"count\":0},{\"hour\":6,\"count\":0},{\"hour\":7,\"count\":0},{\"hour\":8,\"count\":0},{\"hour\":9,\"count\":1},{\"hour\":10,\"count\":3},{\"hour\":11,\"count\":0},{\"hour\":12,\"count\":5},{\"hour\":13,\"count\":4},{\"hour\":14,\"count\":6},{\"hour\":15,\"count\":0},{\"hour\":16,\"count\":0},{\"hour\":17,\"count\":0},{\"hour\":18,\"count\":0},{\"hour\":19,\"count\":0},{\"hour\":20,\"count\":0},{\"hour\":21,\"count\":0},{\"hour\":22,\"count\":1},{\"hour\":23,\"count\":0}],\"busiest_day\":{\"day\":\"Friday\",\"count\":12},\"busiest_hour\":{\"hour\":14,\"count\":6},\"active_days\":6,\"max_streak\":3},\"top_sessions\":[{\"label\":\"Longest session\",\"session_id\":\"20261201_101010_aa\",\"value\":\"2h 5m\",\"date\":\"Dec 01\"},{\"label\":\"Most tokens\",\"session_id\":\"20261201_111111_bb\",\"value\":\"1,234,367 tokens\",\"date\":\"Dec 01\"}]}",
+    "{\"empty\":true,\"days\":14,\"source_filter\":\"telegram\"}",
+    "{\"empty\":true}",
+    "{\"days\":7,\"overview\":{\"total_sessions\":1,\"total_messages\":2,\"total_tool_calls\":0,\"total_input_tokens\":0,\"total_output_tokens\":0,\"total_tokens\":0,\"total_hours\":0,\"avg_session_duration\":0,\"avg_messages_per_session\":2.0,\"estimated_cost\":0.0,\"included_cost_sessions\":0,\"unknown_cost_sessions\":0,\"user_messages\":1,\"assistant_messages\":1,\"tool_messages\":0,\"date_range_start\":null,\"date_range_end\":null},\"models\":[],\"platforms\":[{\"platform\":\"cli\",\"sessions\":1,\"messages\":2,\"total_tokens\":0}],\"tools\":[],\"skills\":{},\"activity\":{}}",
+    "{\"days\":90,\"overview\":{\"total_sessions\":3,\"total_messages\":10,\"total_tool_calls\":4,\"total_input_tokens\":4000,\"total_output_tokens\":1000,\"total_tokens\":5000,\"total_hours\":0.05,\"avg_session_duration\":60.0,\"avg_messages_per_session\":3.33,\"estimated_cost\":1.2345,\"included_cost_sessions\":0,\"unknown_cost_sessions\":1,\"user_messages\":5,\"assistant_messages\":5,\"tool_messages\":0,\"date_range_start\":1795000000,\"date_range_end\":1796100000},\"models\":[{\"model\":\"solo\",\"sessions\":3,\"total_tokens\":5000}],\"platforms\":[{\"platform\":\"telegram\",\"sessions\":3,\"messages\":10,\"total_tokens\":5000}],\"tools\":[{\"tool\":\"t\",\"count\":4,\"percentage\":100.0}],\"skills\":{},\"activity\":{}}",
+    "{\"days\":1,\"source_filter\":\"a-very-long-source-filter-name-here\",\"overview\":{\"total_sessions\":1,\"total_messages\":1,\"total_tool_calls\":0,\"total_input_tokens\":0,\"total_output_tokens\":0,\"total_tokens\":0,\"total_hours\":0,\"avg_session_duration\":0,\"avg_messages_per_session\":1.0,\"estimated_cost\":0.0,\"included_cost_sessions\":0,\"unknown_cost_sessions\":0,\"user_messages\":1,\"assistant_messages\":0,\"tool_messages\":0},\"models\":[],\"platforms\":[],\"tools\":[],\"skills\":{},\"activity\":{}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "insights_format_terminal"
-  ]
+  ],
+  "relabel_note": "measured: 6/6 cups MATCH LIVE Python (the 6th byte-exact on a 4.3 KB report with every section populated). First run failed 1 case: an empty report WITHOUT \"days\" -- Python's empty branch is report.get('days', 30) while the populated branch indexes report['days'], and the port had one value.",
+  "notes": "Byte-exact layout: box header centres the label with padding = 58 - len(label) - 2 (floor-divided), column widths are CHARACTER counts (a bar block is 3 UTF-8 bytes), cost label is 4dp under a cent, tools cut at 15 with '... and N more', skills at 10 with '\u2014' for a falsy last_used_at.",
+  "previous_classification": "REAL_GAP"
 }

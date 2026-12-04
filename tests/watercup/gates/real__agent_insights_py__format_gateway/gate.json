@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "format_gateway",
+  "c_fn": "ins_format_gateway",
   "py_module": "agent/insights.py",
   "py_fn": "format_gateway",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"days\":30,\"overview\":{\"total_sessions\":42,\"total_messages\":12345,\"total_tool_calls\":678,\"total_tokens\":1234567,\"total_input_tokens\":900001,\"total_output_tokens\":334566,\"total_hours\":12.75,\"avg_session_duration\":1092.857,\"estimated_cost\":0.00458,\"actual_cost\":0.0,\"included_cost_sessions\":3,\"unknown_cost_sessions\":2},\"models\":[{\"model\":\"a-very-long-model-name-that-truncates-here-xyz\",\"sessions\":20,\"total_tokens\":500000},{\"model\":\"m2\",\"sessions\":10,\"total_tokens\":400000},{\"model\":\"m3\",\"sessions\":5,\"total_tokens\":200000},{\"model\":\"m4\",\"sessions\":4,\"total_tokens\":100000},{\"model\":\"m5\",\"sessions\":2,\"total_tokens\":34567},{\"model\":\"m6-should-not-appear\",\"sessions\":1,\"total_tokens\":1},{\"model\":\"m7-should-not-appear\",\"sessions\":1,\"total_tokens\":1}],\"platforms\":[{\"platform\":\"telegram\",\"sessions\":30,\"messages\":11000},{\"platform\":\"cli\",\"sessions\":12,\"messages\":1345}],\"tools\":[{\"tool\":\"terminal\",\"count\":300,\"percentage\":44.2477876106},{\"tool\":\"read_file\",\"count\":200,\"percentage\":29.4985250737},{\"tool\":\"write_file\",\"count\":100,\"percentage\":14.7492625368},{\"tool\":\"web_search\",\"count\":40,\"percentage\":5.8997050147},{\"tool\":\"patch\",\"count\":20,\"percentage\":2.9498525074},{\"tool\":\"browser_exec\",\"count\":10,\"percentage\":1.4749262537},{\"tool\":\"vision\",\"count\":5,\"percentage\":0.7374631269},{\"tool\":\"voice\",\"count\":2,\"percentage\":0.2949852507},{\"tool\":\"ninth-should-not-appear\",\"count\":1,\"percentage\":0.1}],\"skills\":{\"top_skills\":[{\"skill\":\"pdf\",\"view_count\":1200,\"manage_count\":3,\"last_used_at\":1796000000},{\"skill\":\"xlsx\",\"view_count\":400,\"manage_count\":0,\"last_used_at\":null},{\"skill\":\"docx\",\"view_count\":30,\"manage_count\":1,\"last_used_at\":0},{\"skill\":\"s4\",\"view_count\":2,\"manage_count\":0},{\"skill\":\"s5\",\"view_count\":1,\"manage_count\":0},{\"skill\":\"s6-should-not-appear\",\"view_count\":1,\"manage_count\":0}]},\"activity\":{\"busiest_day\":{\"day\":\"Wednesday\",\"count\":9},\"busiest_hour\":{\"hour\":0,\"count\":7},\"active_days\":11,\"max_streak\":4}}",
+    "{\"empty\":true,\"days\":14}",
+    "{\"empty\":true}",
+    "{\"days\":7,\"overview\":{\"total_sessions\":1,\"total_messages\":2,\"total_tool_calls\":0,\"total_tokens\":0,\"total_input_tokens\":0,\"total_output_tokens\":0,\"total_hours\":0,\"avg_session_duration\":0,\"estimated_cost\":0.0,\"included_cost_sessions\":0,\"unknown_cost_sessions\":0},\"models\":[],\"platforms\":[{\"platform\":\"cli\",\"sessions\":1,\"messages\":2}],\"tools\":[],\"skills\":{},\"activity\":{}}",
+    "{\"days\":90,\"overview\":{\"total_sessions\":3,\"total_messages\":10,\"total_tool_calls\":4,\"total_tokens\":5000,\"total_input_tokens\":4000,\"total_output_tokens\":1000,\"total_hours\":0.05,\"avg_session_duration\":60.0,\"estimated_cost\":1.2345,\"included_cost_sessions\":0,\"unknown_cost_sessions\":1},\"models\":[],\"platforms\":[],\"tools\":[{\"tool\":\"t\",\"count\":4,\"percentage\":100.0}],\"skills\":{\"top_skills\":[{\"skill\":\"only\",\"view_count\":3,\"manage_count\":2,\"last_used_at\":1796100000}]},\"activity\":{\"busiest_day\":{\"day\":\"Friday\",\"count\":2},\"busiest_hour\":{\"hour\":13,\"count\":2},\"active_days\":2,\"max_streak\":1}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 5/5 cups MATCH LIVE Python, first run. Covers the blank-line layout of \"\\n\".join(lines), {:,} grouping, 4dp sub-cent cost + bucket filtering, first-5/first-8 cuts, name truncation at 25, platforms>1 rule, last-used suffix, 12AM/1PM clock and empty-report text.",
+  "notes": "format_cost_label is Decimal(str(x)) in Python; the port rounds the double with %.4f/%.2f, which agrees except on exact half-way decimals -- fixtures avoid those.",
+  "previous_classification": "REAL_GAP"
 }

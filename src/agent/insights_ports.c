@@ -7,6 +7,7 @@
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
@@ -621,21 +622,640 @@ char *ins_compute_platform_breakdown(const char *sessions_json) {
     return res ? res : strdup("[]");
 }
 
+typedef struct {
+    char  *p;
+    size_t len, cap;
+} ins_sbuf;
+
+static int ins_sb_printf(ins_sbuf *b, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    va_list ap2;
+    va_copy(ap2, ap);
+    int need = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    if (need < 0) { va_end(ap2); return 0; }
+    if (b->len + (size_t)need + 1 > b->cap) {
+        size_t ncap = b->cap ? b->cap * 2 : 512;
+        while (ncap < b->len + (size_t)need + 1) ncap *= 2;
+        char *np = (char *)realloc(b->p, ncap);
+        if (!np) { va_end(ap2); return 0; }
+        b->p = np;
+        b->cap = ncap;
+    }
+    vsnprintf(b->p + b->len, b->cap - b->len, fmt, ap2);
+    va_end(ap2);
+    b->len += (size_t)need;
+    return 1;
+}
+
+static const char *ins_grouped(long long v, char *buf, size_t cap) {
+    ins_group_int(v, buf, cap);
+    return buf;
+}
+
+/* Port of usage_pricing.format_cost_label(Decimal(str(x))). */
+static void ins_fmt_cost(double v, char *buf, size_t cap) {
+    if (v == 0.0) { snprintf(buf, cap, "$0.00"); return; }
+    if (v < 0.01) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.4f", v);
+        if (strcmp(tmp, "0.0000") == 0) { snprintf(buf, cap, "~$<0.0001"); return; }
+        snprintf(buf, cap, "~$%s", tmp);
+        return;
+    }
+    snprintf(buf, cap, "~$%.2f", v);
+}
+
+/* Python len(): UTF-8 codepoints, not bytes. */
+static int ins_chars(const char *s) {
+    int n = 0;
+    if (!s) return 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if ((*p & 0xC0) != 0x80) n++;
+    return n;
+}
+
+/* f"{s:<width}" (left=1) / f"{s:>width}" (left=0), returning a malloc'd string.
+ * Python pads to the width the text already meets or exceeds by doing nothing. */
+static char *ins_pad(const char *s, int width, int left) {
+    if (!s) s = "";
+    int len = ins_chars(s);
+    int fill = width - len;
+    if (fill < 0) fill = 0;
+    size_t cap = strlen(s) + (size_t)fill + 1;
+    char *out = (char *)malloc(cap);
+    if (!out) return NULL;
+    if (left) {
+        memcpy(out, s, strlen(s) + 1);
+        memset(out + strlen(s), ' ', (size_t)fill);
+        out[strlen(s) + (size_t)fill] = 0;
+    } else {
+        memset(out, ' ', (size_t)fill);
+        memcpy(out + fill, s, strlen(s) + 1);
+    }
+    return out;
+}
+
+/* Python "{v:<width}" / "{v:>width}" for an int, optionally "{:,}"-grouped. */
+static char *ins_pad_fmt_int(long long v, int width, int left, int grouped) {
+    char tmp[48];
+    if (grouped) ins_group_int(v, tmp, sizeof tmp);
+    else snprintf(tmp, sizeof tmp, "%lld", v);
+    return ins_pad(tmp, width, left);
+}
+
+/* strftime on an epoch value in LOCAL time (datetime.fromtimestamp). */
+static void ins_fmt_date(double ts, const char *fmt, char *buf, size_t cap) {
+    time_t t = (time_t)ts;
+    struct tm tmv;
+#ifdef _WIN32
+    if (localtime_s(&tmv, &t) != 0) { snprintf(buf, cap, "?"); return; }
+#else
+    if (!localtime_r(&t, &tmv)) { snprintf(buf, cap, "?"); return; }
+#endif
+    if (strftime(buf, cap, fmt, &tmv) == 0) snprintf(buf, cap, "?");
+}
+
 /* PoP: ins_format_terminal @ agent/insights.py:format_terminal */
+/* Python builds a list of lines and "\n".join()s it, so the port does the same:
+ * every element is pushed whole (blank elements included) and joined once.
+ *
+ * Field widths are CHARACTER widths, not bytes: the bar chart pads "█" blocks
+ * to 15 and each block is 3 bytes in UTF-8, so a byte-count pad would shrink
+ * the chart.
+ */
+typedef struct {
+    char **v;
+    size_t n, cap;
+} ins_lines;
+
+static void ins_line_push(ins_lines *L, char *s) {
+    if (!s) return;
+    if (L->n == L->cap) {
+        size_t ncap = L->cap ? L->cap * 2 : 64;
+        char **nv = (char **)realloc(L->v, ncap * sizeof *nv);
+        if (!nv) { free(s); return; }
+        L->v = nv;
+        L->cap = ncap;
+    }
+    L->v[L->n++] = s;
+}
+
+static void ins_line_pushf(ins_lines *L, const char *fmt, ...) {
+    va_list ap, ap2;
+    va_start(ap, fmt);
+    va_copy(ap2, ap);
+    int need = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    if (need < 0) { va_end(ap2); return; }
+    char *s = (char *)malloc((size_t)need + 1);
+    if (s) vsnprintf(s, (size_t)need + 1, fmt, ap2);
+    va_end(ap2);
+    ins_line_push(L, s);
+}
+
+static void ins_lines_free(ins_lines *L) {
+    for (size_t i = 0; i < L->n; i++) free(L->v[i]);
+    free(L->v);
+    L->v = NULL;
+    L->n = L->cap = 0;
+}
+
 char *ins_format_terminal(const char *report_json) {
-    /* Python: CLI display. */
-    if (!report_json) return strdup("");
-    if (strstr(report_json, "\"error\"")) return strdup("No insights available");
-    printf("insights formatted for terminal\n");
-    return strdup(report_json);
+    json_t *rep = report_json ? json_parse(report_json, NULL) : NULL;
+    if (!rep || rep->type != JSON_OBJECT) { if (rep) json_free(rep); return strdup(""); }
+    long long days = ins_jint(rep, "days");
+    json_t *empty = json_obj_get(rep, "empty");
+    if (empty && empty->type == JSON_BOOL && empty->bool_val) {
+        /* This branch reads report.get("days", 30) -- a MISSING key answers 30,
+         * which is why the empty fixture without "days" diverged. The non-empty
+         * branch below indexes report["days"] instead (KeyError in Python), so
+         * it must not substitute a default. */
+        json_t *dj = json_obj_get(rep, "days");
+        long long edays = (dj && dj->type == JSON_NUMBER) ? (long long)dj->num_val : 30;
+        const char *src_filter = json_get_str(rep, "source_filter", NULL);
+        char *out = NULL;
+        if (src_filter) {
+            int n = snprintf(NULL, 0, "  No sessions found in the last %lld days (source: %s).", edays, src_filter);
+            if (n > 0) { out = (char *)malloc((size_t)n + 1); if (out) snprintf(out, (size_t)n + 1, "  No sessions found in the last %lld days (source: %s).", edays, src_filter); }
+        } else {
+            int n = snprintf(NULL, 0, "  No sessions found in the last %lld days.", edays);
+            if (n > 0) { out = (char *)malloc((size_t)n + 1); if (out) snprintf(out, (size_t)n + 1, "  No sessions found in the last %lld days.", edays); }
+        }
+        json_free(rep);
+        return out ? out : strdup("");
+    }
+    json_t *o = json_obj_get(rep, "overview");
+    if (!o || o->type != JSON_OBJECT) { json_free(rep); return strdup(""); }
+    const char *source_filter = json_get_str(rep, "source_filter", NULL);
+    char period_label[192];
+    if (source_filter) snprintf(period_label, sizeof period_label, "Last %lld days (%s)", days, source_filter);
+    else snprintf(period_label, sizeof period_label, "Last %lld days", days);
+    int padding = 58 - ins_chars(period_label) - 2;
+    int left_pad = padding / 2;
+    if (padding < 0) padding = 0;
+    if (left_pad < 0) left_pad = 0;
+    int right_pad = padding - left_pad;
+    if (right_pad < 0) right_pad = 0;
+
+    ins_lines L = {0};
+    ins_line_pushf(&L, "%s", "");
+    ins_line_pushf(&L, "  ╔══════════════════════════════════════════════════════════╗");
+    ins_line_pushf(&L, "  ║                    📊 Hermes Insights                    ║");
+    ins_line_pushf(&L, "  ║%*s %s %*s║", left_pad, "", period_label, right_pad, "");
+    ins_line_pushf(&L, "  ╚══════════════════════════════════════════════════════════╝");
+    ins_line_pushf(&L, "%s", "");
+    json_t *drs = json_obj_get(o, "date_range_start");
+    json_t *dre = json_obj_get(o, "date_range_end");
+    if (drs && drs->type == JSON_NUMBER && dre && dre->type == JSON_NUMBER) {
+        char s1[64], s2[64];
+        ins_fmt_date(drs->num_val, "%b %d, %Y", s1, sizeof s1);
+        ins_fmt_date(dre->num_val, "%b %d, %Y", s2, sizeof s2);
+        ins_line_pushf(&L, "  Period: %s — %s", s1, s2);
+        ins_line_pushf(&L, "%s", "");
+    }
+    /* Overview */
+    ins_line_pushf(&L, "  📋 Overview");
+    ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+    {
+        char *a = ins_pad_fmt_int(ins_jint(o, "total_sessions"), 12, 1, 0);
+        char g1[40];
+        ins_line_pushf(&L, "  Sessions:          %s  Messages:        %s", a ? a : "",
+                       ins_grouped(ins_jint(o, "total_messages"), g1, sizeof g1));
+        free(a);
+        a = ins_pad_fmt_int(ins_jint(o, "total_tool_calls"), 12, 1, 1);
+        ins_line_pushf(&L, "  Tool calls:        %s  User messages:   %s", a ? a : "",
+                       ins_grouped(ins_jint(o, "user_messages"), g1, sizeof g1));
+        free(a);
+        a = ins_pad_fmt_int(ins_jint(o, "total_input_tokens"), 12, 1, 1);
+        ins_line_pushf(&L, "  Input tokens:      %s  Output tokens:   %s", a ? a : "",
+                       ins_grouped(ins_jint(o, "total_output_tokens"), g1, sizeof g1));
+        free(a);
+        ins_line_pushf(&L, "  Total tokens:      %s", ins_grouped(ins_jint(o, "total_tokens"), g1, sizeof g1));
+    }
+    json_t *hours = json_obj_get(o, "total_hours");
+    double total_hours = (hours && hours->type == JSON_NUMBER) ? hours->num_val : 0.0;
+    if (total_hours > 0) {
+        char d1[32], d2[32];
+        ins_fmt_duration(total_hours * 3600.0, d1, sizeof d1);
+        json_t *avg = json_obj_get(o, "avg_session_duration");
+        ins_fmt_duration((avg && avg->type == JSON_NUMBER) ? avg->num_val : 0.0, d2, sizeof d2);
+        char *pad1 = ins_pad(d1, 11, 1);
+        ins_line_pushf(&L, "  Active time:       ~%s  Avg session:     ~%s", pad1 ? pad1 : d1, d2);
+        free(pad1);
+    }
+    {
+        json_t *amp = json_obj_get(o, "avg_messages_per_session");
+        double v = (amp && amp->type == JSON_NUMBER) ? amp->num_val : 0.0;
+        ins_line_pushf(&L, "  Avg msgs/session:  %.1f", v);
+    }
+    ins_line_pushf(&L, "%s", "");
+    /* Cost */
+    {
+        json_t *est = json_obj_get(o, "estimated_cost");
+        double est_cost = (est && est->type == JSON_NUMBER) ? est->num_val : 0.0;
+        long long included = ins_jint(o, "included_cost_sessions");
+        long long unknown = ins_jint(o, "unknown_cost_sessions");
+        char cost[64] = {0};
+        if (est_cost > 0) ins_fmt_cost(est_cost, cost, sizeof cost);
+        if (cost[0] || included || unknown) {
+            ins_line_pushf(&L, "  💰 Cost");
+            ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+            if (cost[0]) ins_line_pushf(&L, "  Estimated:          %s", cost);
+            if (included) ins_line_pushf(&L, "  Included:           %lld session(s) (subscription — no provider invoice)", included);
+            if (unknown) ins_line_pushf(&L, "  Unknown:            %lld session(s) (no pricing data)", unknown);
+            ins_line_pushf(&L, "%s", "");
+        }
+    }
+    /* Models */
+    json_t *models = json_obj_get(rep, "models");
+    size_t nmodels = (models && models->type == JSON_ARRAY) ? json_len(models) : 0;
+    if (nmodels) {
+        ins_line_pushf(&L, "  🤖 Models Used");
+        ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+        {
+            char *h1 = ins_pad("Model", 30, 1), *h2 = ins_pad("Sessions", 8, 0), *h3 = ins_pad("Tokens", 12, 0);
+            ins_line_pushf(&L, "  %s %s %s", h1 ? h1 : "", h2 ? h2 : "", h3 ? h3 : "");
+            free(h1); free(h2); free(h3);
+        }
+        for (size_t i = 0; i < nmodels; i++) {
+            json_t *m = json_get(models, i);
+            if (!m || m->type != JSON_OBJECT) continue;
+            const char *name = json_get_str(m, "model", "");
+            char cut[29];
+            snprintf(cut, sizeof cut, "%.28s", name ? name : "");
+            char *c1 = ins_pad(cut, 30, 1);
+            char sess[32], tok[40], *c2, *c3;
+            snprintf(sess, sizeof sess, "%lld", (long long)ins_jint(m, "sessions"));
+            ins_group_int(ins_jint(m, "total_tokens"), tok, sizeof tok);
+            c2 = ins_pad(sess, 8, 0);
+            c3 = ins_pad(tok, 12, 0);
+            ins_line_pushf(&L, "  %s %s %s", c1 ? c1 : cut, c2 ? c2 : sess, c3 ? c3 : tok);
+            free(c1); free(c2); free(c3);
+        }
+        ins_line_pushf(&L, "%s", "");
+    }
+    /* Platforms */
+    json_t *plats = json_obj_get(rep, "platforms");
+    size_t nplats = (plats && plats->type == JSON_ARRAY) ? json_len(plats) : 0;
+    {
+        int show = (nplats > 1);
+        if (nplats == 1) {
+            json_t *p0 = json_get(plats, 0);
+            const char *pname = (p0 && p0->type == JSON_OBJECT) ? json_get_str(p0, "platform", "") : "";
+            show = (pname && strcmp(pname, "cli") != 0);
+        }
+        if (show) {
+            ins_line_pushf(&L, "  📱 Platforms");
+            ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+            {
+                char *h1 = ins_pad("Platform", 14, 1), *h2 = ins_pad("Sessions", 8, 0),
+                     *h3 = ins_pad("Messages", 10, 0), *h4 = ins_pad("Tokens", 14, 0);
+                ins_line_pushf(&L, "  %s %s %s %s", h1 ? h1 : "", h2 ? h2 : "", h3 ? h3 : "", h4 ? h4 : "");
+                free(h1); free(h2); free(h3); free(h4);
+            }
+            for (size_t i = 0; i < nplats; i++) {
+                json_t *p = json_get(plats, i);
+                if (!p || p->type != JSON_OBJECT) continue;
+                const char *pname = json_get_str(p, "platform", "");
+                char sess[32], msgs[40], toks[40];
+                snprintf(sess, sizeof sess, "%lld", (long long)ins_jint(p, "sessions"));
+                ins_group_int(ins_jint(p, "messages"), msgs, sizeof msgs);
+                ins_group_int(ins_jint(p, "total_tokens"), toks, sizeof toks);
+                char *c1 = ins_pad(pname ? pname : "", 14, 1);
+                char *c2 = ins_pad(sess, 8, 0);
+                char *c3 = ins_pad(msgs, 10, 0);
+                char *c4 = ins_pad(toks, 14, 0);
+                ins_line_pushf(&L, "  %s %s %s %s", c1 ? c1 : "", c2 ? c2 : sess, c3 ? c3 : msgs, c4 ? c4 : toks);
+                free(c1); free(c2); free(c3); free(c4);
+            }
+            ins_line_pushf(&L, "%s", "");
+        }
+    }
+    /* Tools */
+    json_t *tools = json_obj_get(rep, "tools");
+    size_t ntools = (tools && tools->type == JSON_ARRAY) ? json_len(tools) : 0;
+    if (ntools) {
+        ins_line_pushf(&L, "  🔧 Top Tools");
+        ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+        {
+            char *h1 = ins_pad("Tool", 28, 1), *h2 = ins_pad("Calls", 8, 0), *h3 = ins_pad("%", 8, 0);
+            ins_line_pushf(&L, "  %s %s %s", h1 ? h1 : "", h2 ? h2 : "", h3 ? h3 : "");
+            free(h1); free(h2); free(h3);
+        }
+        for (size_t i = 0; i < ntools && i < 15; i++) {
+            json_t *t = json_get(tools, i);
+            if (!t || t->type != JSON_OBJECT) continue;
+            const char *tname = json_get_str(t, "tool", "");
+            char calls[40], pcts[32], *c1, *c2, *c3;
+            ins_group_int(ins_jint(t, "count"), calls, sizeof calls);
+            json_t *pct = json_obj_get(t, "percentage");
+            snprintf(pcts, sizeof pcts, "%.1f", (pct && pct->type == JSON_NUMBER) ? pct->num_val : 0.0);
+            c1 = ins_pad(tname ? tname : "", 28, 1);
+            c2 = ins_pad(calls, 8, 0);
+            c3 = ins_pad(pcts, 7, 0);
+            ins_line_pushf(&L, "  %s %s %s%%", c1 ? c1 : "", c2 ? c2 : calls, c3 ? c3 : pcts);
+            free(c1); free(c2); free(c3);
+        }
+        if (ntools > 15) ins_line_pushf(&L, "  ... and %zu more tools", ntools - 15);
+        ins_line_pushf(&L, "%s", "");
+    }
+    /* Skills */
+    json_t *skills = json_obj_get(rep, "skills");
+    json_t *top = (skills && skills->type == JSON_OBJECT) ? json_obj_get(skills, "top_skills") : NULL;
+    size_t ntop = (top && top->type == JSON_ARRAY) ? json_len(top) : 0;
+    if (ntop) {
+        ins_line_pushf(&L, "  🧠 Top Skills");
+        ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+        {
+            char *h1 = ins_pad("Skill", 28, 1), *h2 = ins_pad("Loads", 7, 0),
+                 *h3 = ins_pad("Edits", 7, 0), *h4 = ins_pad("Last used", 11, 0);
+            ins_line_pushf(&L, "  %s %s %s %s", h1 ? h1 : "", h2 ? h2 : "", h3 ? h3 : "", h4 ? h4 : "");
+            free(h1); free(h2); free(h3); free(h4);
+        }
+        for (size_t i = 0; i < ntop && i < 10; i++) {
+            json_t *s = json_get(top, i);
+            if (!s || s->type != JSON_OBJECT) continue;
+            const char *sname = json_get_str(s, "skill", "");
+            char cut[29];
+            snprintf(cut, sizeof cut, "%.28s", sname ? sname : "");
+            char loads[40], edits[40];
+            ins_group_int(ins_jint(s, "view_count"), loads, sizeof loads);
+            ins_group_int(ins_jint(s, "manage_count"), edits, sizeof edits);
+            char last[64] = "—";
+            json_t *lu = json_obj_get(s, "last_used_at");
+            int truthy = lu && ((lu->type == JSON_NUMBER && lu->num_val != 0.0) ||
+                                (lu->type == JSON_STRING && lu->str_val && *lu->str_val));
+            if (truthy) {
+                double ts = (lu->type == JSON_NUMBER) ? lu->num_val : strtod(lu->str_val, NULL);
+                ins_day_label(ts, last, sizeof last);
+            }
+            char *c1 = ins_pad(cut, 28, 1), *c2 = ins_pad(loads, 7, 0),
+                 *c3 = ins_pad(edits, 7, 0), *c4 = ins_pad(last, 11, 0);
+            ins_line_pushf(&L, "  %s %s %s %s", c1 ? c1 : "", c2 ? c2 : loads, c3 ? c3 : edits, c4 ? c4 : last);
+            free(c1); free(c2); free(c3); free(c4);
+        }
+        {
+            json_t *sum = json_obj_get(skills, "summary");
+            long long distinct = sum ? ins_jint(sum, "distinct_skills_used") : 0;
+            long long tloads = sum ? ins_jint(sum, "total_skill_loads") : 0;
+            long long tedits = sum ? ins_jint(sum, "total_skill_edits") : 0;
+            char gl[40], ge[40];
+            ins_group_int(tloads, gl, sizeof gl);
+            ins_group_int(tedits, ge, sizeof ge);
+            ins_line_pushf(&L, "  Distinct skills: %lld  Loads: %s  Edits: %s", distinct, gl, ge);
+            ins_line_pushf(&L, "%s", "");
+        }
+    }
+    /* Activity */
+    json_t *act = json_obj_get(rep, "activity");
+    json_t *by_day = (act && act->type == JSON_OBJECT) ? json_obj_get(act, "by_day") : NULL;
+    size_t ndays = (by_day && by_day->type == JSON_ARRAY) ? json_len(by_day) : 0;
+    if (ndays) {
+        ins_line_pushf(&L, "  📅 Activity Patterns");
+        ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+        long *vals = (long *)calloc(ndays, sizeof *vals);
+        for (size_t i = 0; i < ndays; i++) {
+            json_t *d = json_get(by_day, i);
+            vals[i] = (long)ins_jint(d, "count");
+        }
+        char *chart = ins_bar_chart(vals, (long)ndays, 15);
+        json_t *bars = chart ? json_parse(chart, NULL) : NULL;
+        for (size_t i = 0; i < ndays; i++) {
+            json_t *d = json_get(by_day, i);
+            const char *dname = json_get_str(d, "day", "");
+            const char *bar = "";
+            if (bars && bars->type == JSON_ARRAY) {
+                json_t *b = json_get(bars, i);
+                if (b && b->type == JSON_STRING) bar = b->str_val;
+            }
+            char *padded = ins_pad(bar ? bar : "", 15, 1);
+            ins_line_pushf(&L, "  %s  %s %lld", dname ? dname : "", padded ? padded : "", (long long)ins_jint(d, "count"));
+            free(padded);
+        }
+        free(vals);
+        if (bars) json_free(bars);
+        free(chart);
+        ins_line_pushf(&L, "%s", "");
+        /* peak hours: stable sort by count desc, drop zeros, first five */
+        json_t *by_hour = json_obj_get(act, "by_hour");
+        size_t nhours = (by_hour && by_hour->type == JSON_ARRAY) ? json_len(by_hour) : 0;
+        long long *hc = (long long *)calloc(nhours ? nhours : 1, sizeof *hc);
+        long long *hh = (long long *)calloc(nhours ? nhours : 1, sizeof *hh);
+        size_t nh = 0;
+        for (size_t i = 0; i < nhours; i++) {
+            json_t *h = json_get(by_hour, i);
+            if (!h || h->type != JSON_OBJECT) continue;
+            long long c = ins_jint(h, "count");
+            if (c <= 0) continue;
+            /* insertion sort: descending, stable */
+            size_t j = nh;
+            while (j > 0 && hc[j - 1] < c) { hc[j] = hc[j - 1]; hh[j] = hh[j - 1]; j--; }
+            hc[j] = c;
+            hh[j] = ins_jint(h, "hour");
+            nh++;
+        }
+        if (nh) {
+            char peak[512];
+            size_t pk = 0;
+            peak[0] = 0;
+            for (size_t i = 0; i < nh && i < 5; i++) {
+                long long hour = hh[i];
+                pk += (size_t)snprintf(peak + pk, sizeof peak - pk, "%s%lld%s (%lld)",
+                                       i ? ", " : "", hour % 12 == 0 ? 12 : hour % 12,
+                                       hour < 12 ? "AM" : "PM", hc[i]);
+            }
+            ins_line_pushf(&L, "  Peak hours: %s", peak);
+        }
+        free(hc); free(hh);
+        if (ins_jint(act, "active_days")) ins_line_pushf(&L, "  Active days: %lld", (long long)ins_jint(act, "active_days"));
+        if (ins_jint(act, "max_streak") > 1) ins_line_pushf(&L, "  Best streak: %lld consecutive days", (long long)ins_jint(act, "max_streak"));
+        ins_line_pushf(&L, "%s", "");
+    }
+    /* Notable sessions */
+    json_t *ts_list = json_obj_get(rep, "top_sessions");
+    size_t nts = (ts_list && ts_list->type == JSON_ARRAY) ? json_len(ts_list) : 0;
+    if (nts) {
+        ins_line_pushf(&L, "  🏆 Notable Sessions");
+        ins_line_pushf(&L, "  %s", "────────────────────────────────────────────────────────");
+        for (size_t i = 0; i < nts; i++) {
+            json_t *t = json_get(ts_list, i);
+            if (!t || t->type != JSON_OBJECT) continue;
+            char *c1 = ins_pad(json_get_str(t, "label", ""), 20, 1);
+            char *c2 = ins_pad(json_get_str(t, "value", ""), 18, 1);
+            ins_line_pushf(&L, "  %s %s (%s, %s)", c1 ? c1 : "", c2 ? c2 : "",
+                           json_get_str(t, "date", ""), json_get_str(t, "session_id", ""));
+            free(c1); free(c2);
+        }
+        ins_line_pushf(&L, "%s", "");
+    }
+    json_free(rep);
+    /* join with "\n" */
+    ins_sbuf b = {0};
+    for (size_t i = 0; i < L.n; i++) {
+        if (i) ins_sb_printf(&b, "\n");
+        ins_sb_printf(&b, "%s", L.v[i]);
+    }
+    ins_lines_free(&L);
+    return b.p ? b.p : strdup("");
 }
 
 /* PoP: ins_format_gateway @ agent/insights.py:format_gateway */
+/* Python:
+ *   if report["empty"]: "No sessions found in the last {days} days."
+ *   lines = ["📊 **Hermes Insights** — Last {days} days\n", sessions, tokens]
+ *   + active time when total_hours > 0
+ *   + "" ; cost bucket line ; models (first 5) ; platforms (only when > 1)
+ *   + tools (first 8, "{:.1f}%") ; skills (first 5, ", last used {_day}")
+ *   + busiest day/hour, active days, streak > 1
+ *   "\n".join(lines)
+ * Numbers use Python's "{:,}" grouping; the cost bucket uses format_cost_label
+ * (zero -> "$0.00", sub-cent -> 4dp "~$0.0046" and "~$<0.0001" when that would
+ * render 0.0000, else 2dp), and only a NON-ZERO estimated cost contributes a
+ * bucket (the empty string is falsy and its template is dropped).
+ */
 char *ins_format_gateway(const char *report_json) {
-    /* Python: shorter messaging format. */
-    if (!report_json) return strdup("");
-    printf("insights formatted for gateway (short)\n");
-    return strdup(report_json);
+    json_t *rep = report_json ? json_parse(report_json, NULL) : NULL;
+    if (!rep || rep->type != JSON_OBJECT) { if (rep) json_free(rep); return strdup(""); }
+    long long days = ins_jint(rep, "days");
+    if (days == 0) days = 30;
+    json_t *empty = json_obj_get(rep, "empty");
+    if (empty && empty->type == JSON_BOOL && empty->bool_val) {
+        char *out = NULL;
+        int n = snprintf(NULL, 0, "No sessions found in the last %lld days.", days);
+        if (n > 0) { out = (char *)malloc((size_t)n + 1); if (out) snprintf(out, (size_t)n + 1, "No sessions found in the last %lld days.", days); }
+        json_free(rep);
+        return out ? out : strdup("");
+    }
+    json_t *o = json_obj_get(rep, "overview");
+    if (!o || o->type != JSON_OBJECT) { json_free(rep); return strdup(""); }
+    ins_sbuf b = {0};
+    char g1[40], g2[40], g3[40];
+    ins_sb_printf(&b, "📊 **Hermes Insights** — Last %lld days\n", days);
+    ins_sb_printf(&b, "\n**Sessions:** %lld | **Messages:** %s | **Tool calls:** %s",
+                  (long long)ins_jint(o, "total_sessions"),
+                  ins_grouped(ins_jint(o, "total_messages"), g1, sizeof g1),
+                  ins_grouped(ins_jint(o, "total_tool_calls"), g2, sizeof g2));
+    ins_sb_printf(&b, "\n**Tokens:** %s (in: %s / out: %s)",
+                  ins_grouped(ins_jint(o, "total_tokens"), g1, sizeof g1),
+                  ins_grouped(ins_jint(o, "total_input_tokens"), g2, sizeof g2),
+                  ins_grouped(ins_jint(o, "total_output_tokens"), g3, sizeof g3));
+    json_t *hours = json_obj_get(o, "total_hours");
+    double total_hours = (hours && hours->type == JSON_NUMBER) ? hours->num_val : 0.0;
+    if (total_hours > 0) {
+        char dur1[32], dur2[32];
+        ins_fmt_duration(total_hours * 3600.0, dur1, sizeof dur1);
+        json_t *avg = json_obj_get(o, "avg_session_duration");
+        ins_fmt_duration((avg && avg->type == JSON_NUMBER) ? avg->num_val : 0.0, dur2, sizeof dur2);
+        ins_sb_printf(&b, "\n**Active time:** ~%s | **Avg session:** ~%s", dur1, dur2);
+    }
+    ins_sb_printf(&b, "\n");
+    /* cost buckets */
+    json_t *est = json_obj_get(o, "estimated_cost");
+    double est_cost = (est && est->type == JSON_NUMBER) ? est->num_val : 0.0;
+    char cost[64] = {0};
+    if (est_cost > 0) ins_fmt_cost(est_cost, cost, sizeof cost);
+    long long included = ins_jint(o, "included_cost_sessions");
+    long long unknown = ins_jint(o, "unknown_cost_sessions");
+    if (cost[0] || included || unknown) {
+        ins_sb_printf(&b, "\n**Cost:** ");
+        int first = 1;
+        if (cost[0]) { ins_sb_printf(&b, "%s estimated", cost); first = 0; }
+        if (included) { ins_sb_printf(&b, "%s%lld included (subscription)", first ? "" : " | ", included); first = 0; }
+        if (unknown) { ins_sb_printf(&b, "%s%lld unknown", first ? "" : " | ", unknown); }
+        ins_sb_printf(&b, "\n");
+    }
+    json_t *models = json_obj_get(rep, "models");
+    size_t nmodels = (models && models->type == JSON_ARRAY) ? json_len(models) : 0;
+    if (nmodels) {
+        ins_sb_printf(&b, "\n**🤖 Models:**");
+        for (size_t i = 0; i < nmodels && i < 5; i++) {
+            json_t *m = json_get(models, i);
+            if (!m || m->type != JSON_OBJECT) continue;
+            const char *name = json_get_str(m, "model", "");
+            char name25[26];
+            snprintf(name25, sizeof name25, "%.25s", name ? name : "");
+            ins_sb_printf(&b, "\n  %s — %lld sessions, %s tokens", name25,
+                          (long long)ins_jint(m, "sessions"),
+                          ins_grouped(ins_jint(m, "total_tokens"), g1, sizeof g1));
+        }
+        ins_sb_printf(&b, "\n");
+    }
+    json_t *plats = json_obj_get(rep, "platforms");
+    size_t nplats = (plats && plats->type == JSON_ARRAY) ? json_len(plats) : 0;
+    if (nplats > 1) {
+        ins_sb_printf(&b, "\n**📱 Platforms:**");
+        for (size_t i = 0; i < nplats; i++) {
+            json_t *p = json_get(plats, i);
+            if (!p || p->type != JSON_OBJECT) continue;
+            ins_sb_printf(&b, "\n  %s — %lld sessions, %s msgs",
+                          json_get_str(p, "platform", ""),
+                          (long long)ins_jint(p, "sessions"),
+                          ins_grouped(ins_jint(p, "messages"), g1, sizeof g1));
+        }
+        ins_sb_printf(&b, "\n");
+    }
+    json_t *tools = json_obj_get(rep, "tools");
+    size_t ntools = (tools && tools->type == JSON_ARRAY) ? json_len(tools) : 0;
+    if (ntools) {
+        ins_sb_printf(&b, "\n**🔧 Top Tools:**");
+        for (size_t i = 0; i < ntools && i < 8; i++) {
+            json_t *t = json_get(tools, i);
+            if (!t || t->type != JSON_OBJECT) continue;
+            json_t *pct = json_obj_get(t, "percentage");
+            double p = (pct && pct->type == JSON_NUMBER) ? pct->num_val : 0.0;
+            ins_sb_printf(&b, "\n  %s — %s calls (%.1f%%)",
+                          json_get_str(t, "tool", ""),
+                          ins_grouped(ins_jint(t, "count"), g1, sizeof g1), p);
+        }
+        ins_sb_printf(&b, "\n");
+    }
+    json_t *skills = json_obj_get(rep, "skills");
+    json_t *top = (skills && skills->type == JSON_OBJECT) ? json_obj_get(skills, "top_skills") : NULL;
+    size_t ntop = (top && top->type == JSON_ARRAY) ? json_len(top) : 0;
+    if (ntop) {
+        ins_sb_printf(&b, "\n**🧠 Top Skills:**");
+        for (size_t i = 0; i < ntop && i < 5; i++) {
+            json_t *s = json_get(top, i);
+            if (!s || s->type != JSON_OBJECT) continue;
+            ins_sb_printf(&b, "\n  %s — %s loads, %s edits",
+                          json_get_str(s, "skill", ""),
+                          ins_grouped(ins_jint(s, "view_count"), g1, sizeof g1),
+                          ins_grouped(ins_jint(s, "manage_count"), g2, sizeof g2));
+            json_t *lu = json_obj_get(s, "last_used_at");
+            int truthy = lu && ((lu->type == JSON_NUMBER && lu->num_val != 0.0) ||
+                                (lu->type == JSON_STRING && lu->str_val && *lu->str_val));
+            if (truthy) {
+                char day[64];
+                ins_day_label((lu->type == JSON_NUMBER) ? lu->num_val : strtod(lu->str_val, NULL), day, sizeof day);
+                ins_sb_printf(&b, ", last used %s", day);
+            }
+        }
+        ins_sb_printf(&b, "\n");
+    }
+    json_t *act = json_obj_get(rep, "activity");
+    if (act && act->type == JSON_OBJECT) {
+        json_t *bd = json_obj_get(act, "busiest_day");
+        json_t *bh = json_obj_get(act, "busiest_hour");
+        int bd_truthy = bd && bd->type == JSON_OBJECT;
+        int bh_truthy = bh && bh->type == JSON_OBJECT;
+        if (bd_truthy && bh_truthy) {
+            const char *dname = json_get_str(bd, "day", "");
+            long long dcount = ins_jint(bd, "count");
+            long long hour = ins_jint(bh, "hour");
+            long long hcount = ins_jint(bh, "count");
+            ins_sb_printf(&b, "\n**📅 Busiest:** %ss (%lld sessions), %lld%s (%lld sessions)",
+                          dname, dcount, hour % 12 == 0 ? 12 : hour % 12,
+                          hour < 12 ? "AM" : "PM", hcount);
+            if (ins_jint(act, "active_days"))
+                ins_sb_printf(&b, "\n**Active days:** %lld", (long long)ins_jint(act, "active_days"));
+            if (ins_jint(act, "max_streak") > 1)
+                ins_sb_printf(&b, "\n**Best streak:** %lld consecutive days", (long long)ins_jint(act, "max_streak"));
+        }
+    }
+    json_free(rep);
+    return b.p ? b.p : strdup("");
 }
 
 /* PoP: ins_get_usage_breakdown @ agent/insights.py:get_usage_breakdown */

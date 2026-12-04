@@ -1,24 +1,35 @@
-/* gate: real__agent_insights_py__format_gateway — GAP sentinel for format_gateway */
+/* gate: real__agent_insights_py__format_gateway
+ *
+ * WIRED TO THE PORT (was a gap sentinel returning the function's name).
+ * Port: src/agent/insights_ports.c::ins_format_gateway.
+ *
+ * Fixture: one full report dict per case. Covers the blank-line layout of the
+ * "\n".join(lines) assembly, "{:,}" grouping, the cost bucket filter (a
+ * sub-cent estimate renders 4dp; zero buckets are dropped, and the whole cost
+ * line disappears when all three are empty), the first-5/first-8 cuts, the
+ * platforms>1 rule, the ", last used %b %d" suffix and the busiest 12-hour clock.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "format_gateway";
-}
+extern char *ins_format_gateway(const char *report_json);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s format_gateway <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness format_gateway <report-json>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("format_gateway");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *result = ins_format_gateway(argv[i]);
+        WCUP_VALSTR(result ? result : "");
+        free(result);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("format_gateway");
     }
     return 0;
