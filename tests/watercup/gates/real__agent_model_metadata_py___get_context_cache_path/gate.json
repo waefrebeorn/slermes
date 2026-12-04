@@ -1,30 +1,33 @@
 {
+  "c_fn": "mm_get_context_cache_path",
+  "inputs": [
+    "C:/home/user",
+    "C:/home/user/",
+    "C:/home/user//",
+    "/tmp/x",
+    "/tmp/x/",
+    "C:\\Users\\x\\hermes",
+    "relative/dir",
+    "C:/home/user",
+    "/",
+    "C:/a b/c"
+  ],
+  "classification": "PORTED",
+  "note": "new port: home dir -> <home>/context_length_cache.yaml; trailing separators collapse to one",
   "name": "real__agent_model_metadata_py___get_context_cache_path",
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_context_cache_path",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_get_context_cache_path",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 10/10 against LIVE Python. The fixture IS the home directory: the harness sets HERMES_HOME before calling, exactly as the product reads it, and both sides publish the path with '/' separators. Two join rules are pinned: trailing separators collapse to exactly one between home and filename, and the filesystem root keeps its own ('/context_length_cache.yaml', never '//context_...'). Before this the function did not exist in C at all (no 'context_length_cache.yaml' anywhere in src/)."
 }

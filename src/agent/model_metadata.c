@@ -731,6 +731,28 @@ bool mm_is_connect_timeout(const char *exc_type) {
 }
 
 
+/* PoP: mm_get_context_cache_path @ agent/model_metadata.py:_get_context_cache_path */
+/* Python: get_hermes_home() / "context_length_cache.yaml". Path() drops a trailing
+ * separator and joins with exactly one, so "C:/x/" and "C:/x" both give
+ * "C:/x/context_length_cache.yaml" -- naive "%s/%s" produced "C:/x//context_...". */
+char *mm_get_context_cache_path(void)
+{
+    const char *home = get_hermes_home();
+    if (!home) return NULL;
+    size_t n = strlen(home);
+    while (n > 1 && (home[n - 1] == '/' || home[n - 1] == '\\')) n--;
+    size_t need = n + strlen("/context_length_cache.yaml") + 1;
+    char *path = malloc(need);
+    if (!path) return NULL;
+    memcpy(path, home, n);
+    path[n] = '\0';
+    /* The filesystem ROOT keeps its separator: Path("/") / "x" is "/x", not "//x". */
+    if (!(n == 1 && path[0] == '/'))
+        strcat(path, "/");
+    strcat(path, "context_length_cache.yaml");
+    return path;
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0
