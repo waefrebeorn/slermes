@@ -1,0 +1,24 @@
+{
+  "name": "real__agent_model_metadata_py__DEFAULT_CONTEXT_LENGTHS",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "gaps_dcl_dump",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "DEFAULT_CONTEXT_LENGTHS",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    ""
+  ],
+  "note": "data parity for the context catalogue (132 entries)",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "data-parity gate, 1/1 against LIVE Python. A catalogue snapshot drifts silently: a stale table still answers CONSISTENTLY, so no behavioural fixture can catch it -- only a comparison of the data itself. This gate is what found the three missing keys and three wrong windows. It also pins the ORDER rule: sort by KEY, not by the rendered \"key=value\" string, because '=' (0x3D) sorts after '-' (0x2D) and puts 'claude-fable-5=...' ahead of 'claude=...'."
+}

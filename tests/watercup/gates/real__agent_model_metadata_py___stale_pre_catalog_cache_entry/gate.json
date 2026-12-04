@@ -3,28 +3,41 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_stale_pre_catalog_cache_entry",
+  "c_fn": "stale_pre_catalog_cache_entry",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_stale_pre_catalog_cache_entry",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"model\": \"gpt-5.6\", \"cached\": 8192}",
+    "{\"model\": \"gpt-5.6\", \"cached\": 1000000}",
+    "{\"model\": \"gpt-5.6\", \"cached\": 999999}",
+    "{\"model\": \"GPT-5.6\", \"cached\": 32000}",
+    "{\"model\": \"openai/gpt-5.6\", \"cached\": 8192}",
+    "{\"model\": \"claude-haiku-5\", \"cached\": 64000}",
+    "{\"model\": \"claude-haiku-5\", \"cached\": 1000000}",
+    "{\"model\": \"grok-4.7\", \"cached\": 8192}",
+    "{\"model\": \"grok-4.20\", \"cached\": 8192}",
+    "{\"model\": \"grok-4.20\", \"cached\": 1999999}",
+    "{\"model\": \"grok-4.20\", \"cached\": 2000000}",
+    "{\"model\": \"deepseek-chat\", \"cached\": 8192}",
+    "{\"model\": \"deepseek-chat\", \"cached\": 128000}",
+    "{\"model\": \"qwen3.6-plus\", \"cached\": 8192}",
+    "{\"model\": \"qwen3.6-plus\", \"cached\": 1048576}",
+    "{\"model\": \"totally-unknown-model\", \"cached\": 8192}",
+    "{\"model\": \"claude-opus-5\", \"cached\": 8192}",
+    "{\"model\": \"grok-4\", \"cached\": 8192}",
+    "{\"model\": \"\", \"cached\": 8192}",
+    "{\"model\": \"gpt-5.6\", \"cached\": 0}"
+  ],
+  "note": "longest-key-first resolution + pre-catalog stale key + <= max shorter catch-all (or 256K fallback)",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 20/20 against LIVE Python. The algorithm in C was already faithful (longest-key-first resolution, pre-catalog stale key membership, <= max shorter catch-all with the 256K fallback), but it was running on a STALE TABLE: GAPS_DCL was missing claude-haiku-5, gpt-5.6 and grok-4.7 and carried older windows for glm-5.3/glm-5.3-flash (1048576 vs 1310720) and grok-4.20 (1000000 vs 2000000). The three missing keys were all PRE-CATALOG STALE keys -- exactly the models whose leftover entries must be refused -- so the guard silently answered 0 for them. Tables regenerated from the live dict."
 }
