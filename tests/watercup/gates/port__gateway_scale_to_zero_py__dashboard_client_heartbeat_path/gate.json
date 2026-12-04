@@ -33,5 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "REAL_GAP",
+  "previous_classification": "PORTED",
+  "relabel_note": "DEMOTED after a sweep, not ported. Two independent defects: (1) the harness redirects fd 1 to /dev/null around the call and then reports snprintf(\"%p\", &result) -- a STACK ADDRESS, so the cup can never be stable and the comparison is meaningless; (2) the product path crashes before that: dashboard_client_heartbeat_path() dereferences a NULL sz_io_t (gdb: dashboard_client_heartbeat_path -> sz_seam -> SIGSEGV), because the port needs a seam context it has no way to receive with a no-argument signature. Re-measured this run: HARNESS CRASH 0xC0000005."
 }

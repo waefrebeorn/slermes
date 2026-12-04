@@ -33,5 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED"
+  "classification": "REAL_GAP",
+  "previous_classification": "PORTED",
+  "relabel_note": "DEMOTED: the harness prints snprintf(\"%p\", &result) -- the ADDRESS of the local result variable, not the function value -- and it does so with fd 1 redirected to /dev/null, so the cup cannot represent the answer and is not stable across runs (running the binary twice gives no useful output at all). Nothing about this call is measured; the port may still be correct, but this gate cannot say so. Audit found 310 harnesses with this generator artifact (232 STUB_GATE, 67 DEAD_PATH already honest; these 6 plus a few REAL_GAP ones were labelled as if measured)."
 }
