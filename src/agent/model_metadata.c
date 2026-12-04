@@ -1430,9 +1430,29 @@ void mm_endpoint_disk_cache_put(const char *normalized, const json_t *models) {
 
 static json_t *g_fallback_warned = NULL;
 
+/* Test seams for the warning dedupe set (the reference's _FALLBACK_WARNED is module state). */
+size_t mm_fallback_warned_size(void) { return g_fallback_warned ? g_fallback_warned->c.count : 0; }
+void mm_fallback_warned_clear(void) {
+    if (g_fallback_warned) { json_free(g_fallback_warned); g_fallback_warned = NULL; }
+}
+
+/* PoP: mm_mark_context_defaulted @ agent/context_default_record.py:mark_context_defaulted */
+/* The reference keeps this flag in a ContextVar that only exists while records_context_defaults()
+ * is running; outside a recorded resolution it is None and marking is a no-op. The C model is the
+ * same single-slot stack: a resolver wrapper pushes its flag, every defaulting branch flips it,
+ * and the wrapper pops it. Nested lookups share the OUTERMOST flag, as in the reference. */
+static int *g_defaulted_flag = NULL;
+
+void mm_context_push_defaulted(int *flag) { g_defaulted_flag = flag; if (flag) *flag = 0; }
+void mm_context_pop_defaulted(void) { g_defaulted_flag = NULL; }
+void mm_mark_context_defaulted(void) { if (g_defaulted_flag) *g_defaulted_flag = 1; }
+int mm_context_defaulted_active(void) { return g_defaulted_flag != NULL; }
+
 /* PoP: mm_warn_context_length_fallback @ agent/model_metadata.py:_warn_context_length_fallback */
 void mm_warn_context_length_fallback(const char *model, const char *base_url) {
-    /* Python: warn once per (model, base_url) about context length fallback. */
+    /* The "fallback" label reads this record instead of re-deriving the answer, so the mark
+     * happens FIRST and unconditionally -- even when the warning itself is deduped away. */
+    mm_mark_context_defaulted();
     char key[512];
     snprintf(key, sizeof(key), "%s\x01%s", model ? model : "", base_url ? base_url : "");
     if (!g_fallback_warned) g_fallback_warned = json_object();

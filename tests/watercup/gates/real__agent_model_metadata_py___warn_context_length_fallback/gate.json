@@ -3,28 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_warn_context_length_fallback",
+  "c_fn": "mm_warn_context_length_fallback",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_warn_context_length_fallback",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"recording\": true, \"calls\": [[\"m\", \"http://h:1\"], [\"m\", \"http://h:1\"]]}",
+    "{\"recording\": true, \"calls\": [[\"m\", \"http://h:1\"], [\"m\", \"http://h:1\"], [\"m\", \"http://h:2\"]]}",
+    "{\"recording\": true, \"calls\": [[\"m\", \"\"]]}",
+    "{\"recording\": true, \"calls\": [[\"m\", null]]}",
+    "{\"recording\": true, \"calls\": []}",
+    "{\"recording\": false, \"calls\": [[\"m\", \"http://h:1\"]]}",
+    "{\"recording\": true, \"calls\": [[\"M\", \"HTTP://H:1\"], [\"m\", \"http://h:1\"]]}"
+  ],
+  "note": "dedupe per (model, base_url) with case sensitivity; the defaulted flag is marked even on a deduped call, and NOT marked when no recorder is active",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 7/7 against LIVE Python. Two side effects, both observable: the DEDUPE set keyed by (model, base_url) -- case-sensitive, '' and None being the same key -- and mark_context_defaulted(), which the reference calls FIRST and unconditionally, so a DEDUPED call still marks the resolution as defaulted (the 'fallback' label must fire on every defaulted resolution, not only the first). The flag itself lives in a ContextVar that only exists while records_context_defaults() is running; the C model is a single-slot stack (push/pop/mark) and the gate pins that marking is a NO-OP when no recorder is active. The twin sets the real contextvar, so the reference flips its own flag rather than a patched stand-in."
 }
