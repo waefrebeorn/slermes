@@ -16,6 +16,9 @@
 
 #include "sler_der.h"
 #include "sler_hash.h"
+#include <stdio.h>
+
+#include "sler_ecc.h"
 #include "sler_rsa.h"
 
 /* DigestInfo prefixes (RFC 8017 A.2.4 / A.2.2). */
@@ -83,6 +86,10 @@ int sler_cert_parse(const uint8_t *der_bytes, size_t len, sler_cert *out) {
         else if (der_oid_equals(oid, oid_len, "1.2.840.113549.1.1.12")) out->sig_alg = "sha384WithRSAEncryption";
         else if (der_oid_equals(oid, oid_len, "1.2.840.113549.1.1.13")) out->sig_alg = "sha512WithRSAEncryption";
         else if (der_oid_equals(oid, oid_len, "1.2.840.113549.1.1.5")) out->sig_alg = "sha1WithRSAEncryption";
+        else if (der_oid_equals(oid, oid_len, "1.2.840.10045.4.1")) out->sig_alg = "ecdsa-with-SHA1";
+        else if (der_oid_equals(oid, oid_len, "1.2.840.10045.4.3.2")) out->sig_alg = "ecdsa-with-SHA256";
+        else if (der_oid_equals(oid, oid_len, "1.2.840.10045.4.3.3")) out->sig_alg = "ecdsa-with-SHA384";
+        else if (der_oid_equals(oid, oid_len, "1.2.840.10045.4.3.4")) out->sig_alg = "ecdsa-with-SHA512";
         else out->sig_alg = NULL;
     }
 
@@ -135,6 +142,21 @@ int sler_cert_parse(const uint8_t *der_bytes, size_t len, sler_cert *out) {
         size_t oid_len;
         if (der_expect(&alg_d, DER_OID, &oid, &oid_len) != 0) return -1;
         int rsa = der_oid_equals(oid, oid_len, "1.2.840.113549.1.1.1");
+        int ec = der_oid_equals(oid, oid_len, "1.2.840.10045.2.1");
+
+        out->ec_curve_oid[0] = 0;
+        if (ec) {
+            /* parameters: namedCurve OID. An explicit curve (SEQUENCE) is not handled, and saying so
+             * is better than guessing at parameters someone chose. */
+            uint8_t ptag = 0;
+            if (der_peek_tag(&alg_d, &ptag) != 0) return -1;
+            if (ptag != DER_OID) return 0;      /* parsed, key unusable */
+            const uint8_t *curve_oid;
+            size_t curve_oid_len;
+            if (der_expect(&alg_d, DER_OID, &curve_oid, &curve_oid_len) != 0) return -1;
+            if (der_oid_to_string(curve_oid, curve_oid_len, out->ec_curve_oid,
+                                  sizeof out->ec_curve_oid) < 0) return -1;
+        }
         const uint8_t *bits;
         size_t bits_len;
         if (der_expect(&spki, DER_BIT_STRING, &bits, &bits_len) != 0) return -1;
@@ -148,6 +170,10 @@ int sler_cert_parse(const uint8_t *der_bytes, size_t len, sler_cert *out) {
             if (der_read_tlv(&rsa_seq, &tag, &out->rsa_e, &out->rsa_e_len) != 0) return -1;
             if (tag != DER_INTEGER) return -1;
             out->is_rsa = 1;
+        } else if (ec) {
+            out->ec_point = bits + 1;
+            out->ec_point_len = bits_len - 1;
+            out->is_ec = 1;
         }
     }
     return 0;
@@ -193,4 +219,39 @@ int sler_cert_verify_with(const sler_cert *cert, const uint8_t *n_be, size_t n_l
 
     return sler_rsa_verify_pkcs1(n_be, n_len, e_be, e_len, hash, hash_len, di, di_len,
                                  cert->sig, cert->sig_len);
+}
+
+int sler_cert_verify_self(const sler_cert *cert) {
+    if (!cert) return -1;
+
+    if (cert->is_rsa) {
+        int ok = sler_cert_verify_with(cert, cert->rsa_n, cert->rsa_n_len,
+                                       cert->rsa_e, cert->rsa_e_len);
+        return ok == 0 ? 1 : 0;
+    }
+    if (!cert->is_ec) return -1;
+
+    sler_ec_curve curve = sler_ec_curve_from_oid(cert->ec_curve_oid);
+    if (curve == SLER_EC_UNKNOWN) return -1;
+
+    uint8_t hash[64];
+    size_t hash_len;
+    if (cert->sig_alg && strcmp(cert->sig_alg, "ecdsa-with-SHA256") == 0) {
+        sler_sha256(cert->tbs, cert->tbs_len, hash);
+        hash_len = 32;
+    } else if (cert->sig_alg && strcmp(cert->sig_alg, "ecdsa-with-SHA384") == 0) {
+        sler_sha384(cert->tbs, cert->tbs_len, hash);
+        hash_len = 48;
+    } else if (cert->sig_alg && strcmp(cert->sig_alg, "ecdsa-with-SHA512") == 0) {
+        sler_sha512(cert->tbs, cert->tbs_len, hash);
+        hash_len = 64;
+    } else if (cert->sig_alg && strcmp(cert->sig_alg, "ecdsa-with-SHA1") == 0) {
+        sler_sha1(cert->tbs, cert->tbs_len, hash);
+        hash_len = 20;
+    } else {
+        return -1;
+    }
+
+    return sler_ecdsa_verify_point(curve, cert->ec_point, cert->ec_point_len,
+                                   hash, hash_len, cert->sig, cert->sig_len);
 }

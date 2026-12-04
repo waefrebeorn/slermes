@@ -37,4 +37,7 @@ int der_peek_tag(const der *d, uint8_t *tag);
 /* Compares an OID body against a dotted string, e.g. "1.2.840.113549.1.1.11". */
 int der_oid_equals(const uint8_t *oid, size_t oid_len, const char *dotted);
 
+/* Renders an OID body as a dotted string; returns the length written or -1. */
+int der_oid_to_string(const uint8_t *oid, size_t oid_len, char *out, size_t cap);
+
 #endif

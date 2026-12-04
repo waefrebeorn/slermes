@@ -1,5 +1,8 @@
 #include "sler_der.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #include <string.h>
 
 int der_read_tlv(der *d, uint8_t *tag, const uint8_t **body, size_t *body_len) {
@@ -78,4 +81,41 @@ int der_oid_equals(const uint8_t *oid, size_t oid_len, const char *dotted) {
         if (v != arcs[a]) return 0;
     }
     return i == oid_len;
+}
+
+/* Renders an OID body as a dotted string. Only the arcs that fit in 32 bits are decoded, which is
+ * every arc X.509 uses in practice; anything larger makes the whole call fail rather than wrap. */
+int der_oid_to_string(const uint8_t *oid, size_t oid_len, char *out, size_t cap) {
+    if (!oid || oid_len == 0 || !out || cap == 0) return -1;
+
+    size_t used = 0;
+    int first = 1;
+    size_t i = 0;
+    while (i < oid_len) {
+        uint64_t arc = 0;
+        int bits = 0;
+        uint8_t b;
+        do {
+            if (i >= oid_len) return -1;
+            b = oid[i++];
+            if (bits > 56) return -1;          /* an arc beyond 64 bits is not a real OID here */
+            arc = (arc << 7) | (b & 0x7f);
+            bits += 7;
+        } while (b & 0x80);
+
+        if (first) {
+            uint64_t a0 = arc < 40 ? 0 : (arc < 80 ? 1 : 2);
+            uint64_t a1 = arc - a0 * 40;
+            int n = snprintf(out + used, cap - used, "%llu.%llu",
+                             (unsigned long long)a0, (unsigned long long)a1);
+            if (n < 0 || (size_t)n >= cap - used) return -1;
+            used += (size_t)n;
+            first = 0;
+        } else {
+            int n = snprintf(out + used, cap - used, ".%llu", (unsigned long long)arc);
+            if (n < 0 || (size_t)n >= cap - used) return -1;
+            used += (size_t)n;
+        }
+    }
+    return (int)used;
 }

@@ -39,6 +39,7 @@ int main(int argc, char **argv) {
     fclose(f);
 
     int parsed = 0, self_issued = 0, verified = 0, unmapped_alg = 0;
+    int verified_rsa = 0, verified_ec = 0, unsupported = 0;
     const char *cursor = pem;
 
     for (;;) {
@@ -77,23 +78,31 @@ int main(int argc, char **argv) {
         }
         if (sler_cert_is_self_issued(&cert)) {
             self_issued++;
-            if (cert.is_rsa && cert.sig_alg) {
-                if (sler_cert_verify_with(&cert, cert.rsa_n, cert.rsa_n_len,
-                                          cert.rsa_e, cert.rsa_e_len) == 0) {
-                    verified++;
-                } else {
-                    printf("FAIL self-signature did not verify (%.*s)\n",
-                           (int)(cert.subject_len > 40 ? 40 : cert.subject_len), (const char *)cert.subject);
-                    failures++;
-                }
+            int ok = sler_cert_verify_self(&cert);
+            if (ok == 1) {
+                verified++;
+                if (cert.is_rsa) verified_rsa++;
+                else verified_ec++;
+            } else if (ok < 0) {
+                unsupported++;
+                printf("SKIP unsupported: alg=%s key=%s curve=%s len=%zu\n",
+                       cert.sig_alg ? cert.sig_alg : "(none)",
+                       cert.is_rsa ? "rsa" : (cert.is_ec ? "ec" : "other"),
+                       cert.ec_curve_oid, cert.raw_len);
+            } else {
+                printf("FAIL self-signature did not verify: alg=%s key=%s curve=%s\n",
+                       cert.sig_alg ? cert.sig_alg : "(none)",
+                       cert.is_rsa ? "rsa" : (cert.is_ec ? "ec" : "other"),
+                       cert.ec_curve_oid);
+                failures++;
             }
         }
         free(der);
         cursor = end + strlen("-----END CERTIFICATE-----");
     }
 
-    printf("parsed=%d self_issued=%d verified=%d unmapped_sig_alg=%d failures=%d\n",
-           parsed, self_issued, verified, unmapped_alg, failures);
+    printf("parsed=%d self_issued=%d verified=%d (rsa=%d ec=%d) unsupported=%d unmapped_sig_alg=%d failures=%d\n",
+           parsed, self_issued, verified, verified_rsa, verified_ec, unsupported, unmapped_alg, failures);
     free(pem);
     return failures ? 1 : 0;
 }
