@@ -90,8 +90,13 @@ void sler_tls13_mem_io_init(sler_tls13_io *io, sler_tls13_mem_io *mem) {
     io->ctx = mem;
 }
 
-/* Parse the certificate list in a Certificate message and keep the leaf DER. */
-static int leaf_from_certificate(const uint8_t *msg, size_t len, const uint8_t **der, size_t *der_len) {
+/* Walk the certificate list in a Certificate message, copying every entry out.
+ *
+ * The whole chain matters, not just the leaf: verification is "does this leaf reach a trusted anchor",
+ * and the intermediates that make that path are in this message. */
+static int certs_from_certificate(const uint8_t *msg, size_t len,
+                                  const uint8_t *dsts[], size_t caps[], size_t lens[], size_t *count,
+                                  size_t max_certs) {
     if (len < 4 + 4) return -1;
     size_t p = 4;
     size_t ctx_len = msg[p++];
@@ -100,11 +105,30 @@ static int leaf_from_certificate(const uint8_t *msg, size_t len, const uint8_t *
     size_t list_len = ((size_t)msg[p] << 16) | ((size_t)msg[p + 1] << 8) | msg[p + 2];
     p += 3;
     if (p + list_len != len) return -1;
-    size_t clen = ((size_t)msg[p] << 16) | ((size_t)msg[p + 1] << 8) | msg[p + 2];
-    p += 3;
-    if (p + clen > len) return -1;
-    *der = msg + p;
-    *der_len = clen;
+
+    size_t list_end = p + list_len;
+    size_t n = 0;
+    while (p < list_end) {
+        if (p + 3 > list_end) return -1;
+        size_t clen = ((size_t)msg[p] << 16) | ((size_t)msg[p + 1] << 8) | msg[p + 2];
+        p += 3;
+        if (p + clen > list_end) return -1;
+        /* Each entry may carry an extension block after the DER; skip it by its own length. */
+        size_t entry_end = p + clen;
+        if (n < max_certs) {
+            if (clen > caps[n]) return -4;
+            memcpy((void *)dsts[n], msg + p, clen);
+            lens[n] = clen;
+            n++;
+        }
+        p = entry_end;
+        if (p + 2 <= list_end) {
+            size_t ext_len = ((size_t)msg[p] << 8) | msg[p + 1];
+            if (p + 2 + ext_len > list_end) return -1;
+            p += 2 + ext_len;
+        }
+    }
+    *count = n;
     return 0;
 }
 
@@ -243,12 +267,22 @@ int sler_tls13_client_handshake(sler_tls13_io *io,
             if (mtype == 8) {
                 tr_add(&tr, msg, total);
             } else if (mtype == 11) {
-                if (leaf_from_certificate(msg, total, &leaf, &leaf_len) != 0) return -1;
-                if (leaf_len > sizeof sess->cert_der_store) return -4;
-                memcpy(sess->cert_der_store, leaf, leaf_len);
-                sess->cert_der = sess->cert_der_store;
-                sess->cert_der_len = leaf_len;
+                const uint8_t *dsts[SLER_TLS13_MAX_CHAIN];
+                size_t caps[SLER_TLS13_MAX_CHAIN];
+                for (size_t i = 0; i < SLER_TLS13_MAX_CHAIN; i++) {
+                    dsts[i] = sess->cert_store[i];
+                    caps[i] = sizeof sess->cert_store[i];
+                }
+                if (certs_from_certificate(msg, total, dsts, caps, sess->cert_lens, &sess->cert_count,
+                                           SLER_TLS13_MAX_CHAIN) != 0)
+                    return -1;
+                if (sess->cert_count == 0) return -1;
+                for (size_t i = 0; i < sess->cert_count; i++)
+                    sess->certs[i] = sess->cert_store[i];
+                sess->cert_der = sess->certs[0];
+                sess->cert_der_len = sess->cert_lens[0];
                 leaf = sess->cert_der;
+                leaf_len = sess->cert_der_len;
                 tr_add(&tr, msg, total);
             } else if (mtype == 15) {
                 if (!leaf || leaf_len == 0) return -2;

@@ -13,10 +13,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
 #include "sler_rand.h"
+#include "sler_chain.h"
+#include "sler_names.h"
 #include "sler_tls13_handshake.h"
 #include "sler_tls13_record.h"
 #include "sler_x509.h"
@@ -166,6 +169,41 @@ int main(int argc, char **argv) {
         printf("  first bytes: ");
         hexdump_short(cert.subject, cert.subject_len);
         printf("\n  key: %s\n", cert.is_rsa ? "RSA" : (cert.is_ec ? "EC" : "unknown"));
+    }
+
+    /* Is this certificate for the host we dialled, and does its chain reach a trusted root?
+     * The handshake proved possession of the key; these two questions are what make that key ours. */
+    {
+        const char *bundle = argc > 3 ? argv[3] : getenv("SLER_CA_BUNDLE");
+        int host_ok = 0;
+        if (sess.cert_der && sler_cert_parse(sess.cert_der, sess.cert_der_len, &cert) == 0)
+            host_ok = sler_cert_matches_host(&cert, host);
+        printf("hostname: %s\n", host_ok ? "certificate names this host" : "MISMATCH");
+
+        printf("chain: %zu certificate(s) sent\n", sess.cert_count);
+        if (bundle) {
+            uint8_t *arena = NULL;
+            size_t arena_len = 0, anchors_n = 0;
+            sler_chain_cert anchors[400];
+            if (sler_chain_load_pem(bundle, &arena, &arena_len, anchors, 400, &anchors_n) == 0) {
+                sler_chain_cert chain[SLER_TLS13_MAX_CHAIN];
+                for (size_t i = 0; i < sess.cert_count; i++) {
+                    chain[i].der = sess.certs[i];
+                    chain[i].len = sess.cert_lens[i];
+                }
+                char why[160];
+                long long now = (long long)time(NULL);
+                int vrc = sler_chain_verify(chain, sess.cert_count, anchors, anchors_n,
+                                            (int64_t)now, why, sizeof why);
+                printf("chain verification: %s (%s), %zu anchors\n", vrc == 0 ? "trusted" : "REFUSED",
+                       why[0] ? why : "ok", anchors_n);
+                free(arena);
+            } else {
+                printf("chain verification: bundle %s did not load\n", bundle);
+            }
+        } else {
+            printf("chain verification: skipped (pass a PEM bundle as argv[3] or SLER_CA_BUNDLE)\n");
+        }
     }
 
     /* One HTTP/1.1 request over the negotiated application keys. */

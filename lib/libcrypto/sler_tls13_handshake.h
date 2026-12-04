@@ -31,6 +31,8 @@ typedef struct {
 
 #define SLER_TLS13_MAX_HASH 48
 #define SLER_TLS13_MAX_KEY 32
+#define SLER_TLS13_MAX_CHAIN 4
+#define SLER_TLS13_CERT_MAX 4096
 
 typedef struct {
     uint16_t cipher_suite;
@@ -48,9 +50,13 @@ typedef struct {
     uint8_t client_key[SLER_TLS13_MAX_KEY];
     uint8_t client_iv[12];
 
-    /* The leaf certificate, copied out of the record buffer: that buffer is reorganised as messages
-     * are consumed, so a pointer into it does not survive the next record. */
-    uint8_t cert_der_store[4096];
+    /* The peer's chain, copied out of the record buffer: that buffer is reorganised as messages are
+     * consumed, so a pointer into it does not survive the next record. cert_der is certs[0], kept
+     * under its old name for callers that only want the leaf. */
+    uint8_t cert_store[SLER_TLS13_MAX_CHAIN][SLER_TLS13_CERT_MAX];
+    const uint8_t *certs[SLER_TLS13_MAX_CHAIN];
+    size_t cert_lens[SLER_TLS13_MAX_CHAIN];
+    size_t cert_count;
     const uint8_t *cert_der;
     size_t cert_der_len;
 } sler_tls13_session;
