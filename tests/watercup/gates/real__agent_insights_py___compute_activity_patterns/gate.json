@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compute_activity_patterns",
+  "c_fn": "ins_compute_activity_patterns",
   "py_module": "agent/insights.py",
   "py_fn": "_compute_activity_patterns",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"started_at\":1796048100.0},{\"started_at\":1796094300.0},{\"started_at\":1796135400.0},{\"started_at\":1796238000.0},{\"started_at\":1796450520.0}]",
+    "[]",
+    "[{\"started_at\":0},{\"started_at\":null},{\"message_count\":3},{\"started_at\":1796187540.0},{\"started_at\":1796187660.0}]",
+    "[{\"started_at\":1796198400.0},{\"started_at\":1796200200.0}]",
+    "[{\"started_at\":1767286800.0},{\"started_at\":1767459600.0},{\"started_at\":1767546000.0},{\"started_at\":1767632400.0}]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 5/5 cups MATCH LIVE Python; compared the payload with json.dumps of the live method on a 4-day fixture (815 bytes identical, max_streak 3, active_days 4, busiest_day Mon).",
+  "notes": "Covers the two things a naive port gets wrong: Python weekday() is Monday==0 while struct tm wday is Sunday==0, and max(breakdown, key=count) keeps the FIRST maximum, so ties resolve to the earliest day/hour rather than the last. Zero and missing started_at are skipped (`if not ts`).",
+  "previous_classification": "REAL_GAP"
 }

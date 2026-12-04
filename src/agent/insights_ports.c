@@ -83,11 +83,118 @@ char *ins_generate(long days) {
 }
 
 /* PoP: ins_compute_activity_patterns @ agent/insights.py:_compute_activity_patterns */
+/* Python:
+ *   dt = datetime.fromtimestamp(ts)          -- LOCAL time
+ *   day_counts[dt.weekday()] (+= 1)          -- 0 = Monday
+ *   hour_counts[dt.hour]
+ *   daily_counts[dt.strftime("%Y-%m-%d")]
+ *   busiest_day  = max(day_breakdown, key=count)   -- first maximum wins
+ *   busiest_hour = max(hour_breakdown, key=count)
+ *   max_streak over the SORTED distinct dates, consecutive days only
+ * Key order in the returned dict is by_day, by_hour, busiest_day,
+ * busiest_hour, active_days, max_streak (json.dumps preserves it).
+ */
+static int ins_days_from_civil(int y, int m, int d) {
+    /* Howard Hinnant's days_from_civil: exact for any Gregorian date, no
+     * mktime/DST involvement (mktime on a DST boundary shifts by an hour and
+     * can round a midnight date to the previous day). */
+    y -= m <= 2;
+    int era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (unsigned)((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1);
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (int)doe - 719468;
+}
+
+static int ins_cmp_str(const void *a, const void *b) {
+    return strcmp(*(const char *const *)a, *(const char *const *)b);
+}
+
 char *ins_compute_activity_patterns(const char *sessions_json) {
-    /* Python: day-of-week + hour counts. */
-    if (!sessions_json) return strdup("{}");
-    printf("activity patterns computed (dow + hour)\n");
-    return strdup(sessions_json);
+    static const char *day_names[7] = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    long day_counts[7] = {0};
+    long hour_counts[24] = {0};
+    char *days[512];
+    int ndays = 0;
+    json_t *arr = sessions_json ? json_parse(sessions_json, NULL) : NULL;
+    if (arr && arr->type == JSON_ARRAY) {
+        size_t n = json_len(arr);
+        for (size_t i = 0; i < n; i++) {
+            json_t *s = json_get(arr, i);
+            if (!s || s->type != JSON_OBJECT) continue;
+            json_t *tsv = json_obj_get(s, "started_at");
+            if (!tsv || tsv->type != JSON_NUMBER || tsv->num_val == 0) continue;  /* `if not ts` */
+            time_t t = (time_t)tsv->num_val;
+            struct tm tmv;
+#ifdef _WIN32
+            if (localtime_s(&tmv, &t) != 0) continue;
+#else
+            if (!localtime_r(&t, &tmv)) continue;
+#endif
+            int wd = tmv.tm_wday == 0 ? 6 : tmv.tm_wday - 1;   /* Python: Monday == 0 */
+            day_counts[wd] += 1;
+            hour_counts[tmv.tm_hour] += 1;
+            if (ndays < 512) {
+                char buf[16];
+                snprintf(buf, sizeof buf, "%04d-%02d-%02d",
+                         tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday);
+                int found = 0;
+                for (int k = 0; k < ndays; k++)
+                    if (strcmp(days[k], buf) == 0) { found = 1; break; }
+                if (!found) days[ndays++] = strdup(buf);
+            }
+        }
+        json_free(arr);
+    }
+    qsort(days, (size_t)ndays, sizeof days[0], ins_cmp_str);
+    long max_streak = 0;
+    if (ndays > 0) {
+        long current = 1;
+        max_streak = 1;
+        for (int i = 1; i < ndays; i++) {
+            int y1, m1, d1, y2, m2, d2;
+            sscanf(days[i - 1], "%d-%d-%d", &y1, &m1, &d1);
+            sscanf(days[i], "%d-%d-%d", &y2, &m2, &d2);
+            long delta = (long)ins_days_from_civil(y2, m2, d2) - ins_days_from_civil(y1, m1, d1);
+            current = (delta == 1) ? current + 1 : 1;
+            if (current > max_streak) max_streak = current;
+        }
+    }
+    int busiest_day = 0, busiest_hour = 0;
+    for (int i = 1; i < 7; i++) if (day_counts[i] > day_counts[busiest_day]) busiest_day = i;
+    for (int i = 1; i < 24; i++) if (hour_counts[i] > hour_counts[busiest_hour]) busiest_hour = i;
+
+    json_t *out = json_object();
+    json_t *by_day = json_array();
+    for (int i = 0; i < 7; i++) {
+        json_t *o = json_object();
+        json_object_set(o, "day", json_string(day_names[i]));
+        json_object_set(o, "count", json_number((double)day_counts[i]));
+        json_array_append(by_day, o);
+    }
+    json_object_set(out, "by_day", by_day);
+    json_t *by_hour = json_array();
+    for (int i = 0; i < 24; i++) {
+        json_t *o = json_object();
+        json_object_set(o, "hour", json_number((double)i));
+        json_object_set(o, "count", json_number((double)hour_counts[i]));
+        json_array_append(by_hour, o);
+    }
+    json_object_set(out, "by_hour", by_hour);
+    json_t *bd = json_object();
+    json_object_set(bd, "day", json_string(day_names[busiest_day]));
+    json_object_set(bd, "count", json_number((double)day_counts[busiest_day]));
+    json_object_set(out, "busiest_day", bd);
+    json_t *bh = json_object();
+    json_object_set(bh, "hour", json_number((double)busiest_hour));
+    json_object_set(bh, "count", json_number((double)hour_counts[busiest_hour]));
+    json_object_set(out, "busiest_hour", bh);
+    json_object_set(out, "active_days", json_number((double)ndays));
+    json_object_set(out, "max_streak", json_number((double)max_streak));
+    char *res = json_serialize(out);
+    json_free(out);
+    for (int i = 0; i < ndays; i++) free(days[i]);
+    return res ? res : strdup("{}");
 }
 
 /* PoP: ins_compute_top_sessions @ agent/insights.py:_compute_top_sessions */

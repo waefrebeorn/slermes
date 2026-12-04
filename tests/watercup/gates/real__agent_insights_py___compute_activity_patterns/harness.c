@@ -1,24 +1,34 @@
-/* gate: real__agent_insights_py___compute_activity_patterns — GAP sentinel for _compute_activity_patterns */
+/* gate: real__agent_insights_py___compute_activity_patterns
+ *
+ * WIRED TO THE PORT (was a gap sentinel that returned the function's name).
+ * Port: src/agent/insights_ports.c::ins_compute_activity_patterns.
+ *
+ * Fixture: a JSON ARRAY of session rows carrying `started_at` epoch seconds.
+ * The counts are LOCAL-time derived on both sides (datetime.fromtimestamp vs
+ * localtime), so the fixture pins times inside one day rather than near
+ * midnight where a TZ mismatch would look like a port bug.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_compute_activity_patterns";
-}
+extern char *ins_compute_activity_patterns(const char *sessions_json);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _compute_activity_patterns <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _compute_activity_patterns <sessions-json>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_compute_activity_patterns");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *result = ins_compute_activity_patterns(argv[i]);
+        WCUP_VALSTR(result ? result : "{}");
+        free(result);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("_compute_activity_patterns");
     }
     return 0;
