@@ -3,18 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_provider_prefix",
+  "c_fn": "mm_strip_provider_prefix",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_strip_provider_prefix",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "local:m",
+    "qwen:0.5b",
+    "ollama:latest",
+    "http://localhost:11434",
+    "openrouter:anthropic/claude-3.5-sonnet",
+    "meta-llama/Llama-3-8B",
+    "unknown:foo",
+    " local : m ",
+    "deepseek:deepseek-chat",
+    "no-colon-here"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c",
+    "src/agent/provider_profile.c",
+    "src/agent/provider_profiles_builtin.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 10/10 cups MATCH LIVE Python. The C body stripped at the first SLASH; Python strips a COLON prefix, only when the prefix is a REGISTERED provider and the tail is not an Ollama tag. So the old code left \"local:m\" untouched and truncated \"meta-llama/Llama-3-8B\" to \"Llama-3-8B\" -- wrong in both directions. Fixtures pin the colon rule, the provider-registry test, the _OLLAMA_TAG_PATTERN exception (0.5b/latest), the \"http\" escape, and that the return value is the UNSTRIPPED tail."
 }

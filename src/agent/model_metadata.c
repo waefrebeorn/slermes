@@ -16,6 +16,7 @@
 #include "provider_metadata.h"   /* model_metadata_lookup(), model_estimate_cost(),
                                     hermes_token_context_size(), model_metadata_list_json() */
 #include "hermes_core_types.h"
+#include "provider_profile.h"   /* provider_profile_get(): _strip_provider_prefix */
 #include <string.h>
 #include <ctype.h>
 
@@ -160,12 +161,79 @@ int cli_agent_model_metadata_is_output_cap_error(const char *error_msg)
 
 /* ---- helpers mirroring Python module-internal helpers ---- */
 
-/* Strip a leading "provider/" prefix from a model id, mirroring _strip_provider_prefix. */
-static const char *mm_strip_provider_prefix(const char *model)
+/* Python: _OLLAMA_TAG_PATTERN = re.compile(r"^(\d+\.?\d*b|latest|stable|q\d|fp?\d|"
+ *   "instruct|chat|coder|vision|text)", re.IGNORECASE) and only `.match()`, i.e. ANCHORED
+ * at the start. "0.5b", "128b", "latest", "q4", "fp16", "coder" all look like Ollama TAGS
+ * rather than a provider-prefixed model, so the prefix must be left alone. */
+static int mm_ollama_tag_match(const char *s)
+{
+    if (!s) return 0;
+    const char *p = s;
+    if (isdigit((unsigned char)*p)) {                 /* \d+\.?\d*b */
+        while (isdigit((unsigned char)*p)) p++;
+        if (*p == '.') p++;
+        while (isdigit((unsigned char)*p)) p++;
+        if (*p == 'b' || *p == 'B') return 1;
+    }
+    if ((p[0] == 'q' || p[0] == 'Q') && isdigit((unsigned char)p[1])) return 1;  /* q\d */
+    if (p[0] == 'f' || p[0] == 'F') {                 /* fp?\d */
+        const char *q = p + 1;
+        if (*q == 'p' || *q == 'P') q++;
+        if (isdigit((unsigned char)*q)) return 1;
+    }
+    static const char *const words[] =
+        { "latest", "stable", "instruct", "chat", "coder", "vision", "text", NULL };
+    for (int i = 0; words[i]; i++) {
+        size_t n = strlen(words[i]), j = 0;
+        for (; j < n; j++) {
+            if (!p[j]) break;
+            if (tolower((unsigned char)p[j]) != words[i][j]) break;
+        }
+        if (j == n) return 1;
+    }
+    return 0;
+}
+
+/* Port of Python agent/model_metadata.py:_strip_provider_prefix.
+ *
+ * Python strips a COLON provider prefix ("local:m" -> "m"), and only when the prefix is a
+ * REGISTERED provider and the tail does not look like an Ollama tag -- Ollama's
+ * "model:tag" ids must survive ("qwen:0.5b" stays whole). Anything starting with "http"
+ * is a URL, not a model id. The C body used to strip at the first SLASH instead, which got
+ * both directions wrong: "local:m" came back untouched and "meta-llama/Llama-3" was
+ * truncated to "Llama-3" even though Python keeps it.
+ *
+ * Returns a pointer into `model` (the unstripped suffix, exactly as Python returns
+ * split(":", 1)[1]); the stripped/lowercased forms are used only for the two tests. */
+const char *mm_strip_provider_prefix(const char *model)
 {
     if (!model) return "";
-    const char *slash = strchr(model, '/');
-    return slash ? slash + 1 : model;
+    const char *colon = strchr(model, ':');
+    if (!colon) return model;
+    if (strncmp(model, "http", 4) == 0) return model;     /* startswith("http") */
+
+    char prefix[256];
+    size_t n = 0;
+    const char *s = model;
+    while (s < colon && (unsigned char)*s <= ' ') s++;
+    const char *e = colon;
+    while (e > s && (unsigned char)e[-1] <= ' ') e--;
+    while (s < e && n + 1 < sizeof prefix) prefix[n++] = (char)tolower((unsigned char)*s++);
+    prefix[n] = '\0';
+
+    const char *suffix = colon + 1;
+    char tail[256];
+    size_t tn = 0;
+    const char *ts = suffix;
+    const char *te = suffix + strlen(suffix);
+    while (*ts && (unsigned char)*ts <= ' ') ts++;
+    while (te > ts && (unsigned char)te[-1] <= ' ') te--;
+    while (ts < te && tn + 1 < sizeof tail) tail[tn++] = (char)*ts++;
+    tail[tn] = '\0';
+
+    if (n > 0 && provider_profile_get(prefix) != NULL && !mm_ollama_tag_match(tail))
+        return suffix;
+    return model;
 }
 
 /* Detect whether base_url points at an Ollama server, mirroring
