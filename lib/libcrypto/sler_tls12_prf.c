@@ -12,16 +12,18 @@
 
 #include <string.h>
 
-#define PRF_HASH_LEN 32
 #define PRF_LABEL_MAX 64
 
-int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
-                   const char *label,
-                   const uint8_t *seed, size_t seed_len,
-                   uint8_t *out, size_t out_len) {
+int sler_tls12_prf_h(const uint8_t *secret, size_t secret_len,
+                     const char *label,
+                     const uint8_t *seed, size_t seed_len,
+                     uint8_t *out, size_t out_len, int hash384) {
     if (!secret || !label || !out) return -1;
     if (seed_len && !seed) return -1;
 
+    /* RFC 5289: the AES-256-GCM suites are *_SHA384, so their PRF and Finished hash are SHA-384. Using
+     * SHA-256 there gives a key schedule that is internally consistent and wrong for the peer. */
+    const size_t PRF_HASH_LEN = hash384 ? 48 : 32;
     size_t label_len = strlen(label);
     if (label_len > PRF_LABEL_MAX) return -1;
 
@@ -39,7 +41,8 @@ int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
     size_t full_len = label_len + seed_len;
 
     /* A(1) = HMAC(secret, label || seed) */
-    sler_hmac_sha256(secret, secret_len, full, full_len, a);
+    if (hash384) sler_hmac_sha384(secret, secret_len, full, full_len, a);
+    else sler_hmac_sha256(secret, secret_len, full, full_len, a);
 
     size_t done = 0;
     while (done < out_len) {
@@ -49,7 +52,8 @@ int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
         size_t pos = PRF_HASH_LEN + full_len;
 
         uint8_t block[PRF_HASH_LEN];
-        sler_hmac_sha256(secret, secret_len, msg, pos, block);
+        if (hash384) sler_hmac_sha384(secret, secret_len, msg, pos, block);
+        else sler_hmac_sha256(secret, secret_len, msg, pos, block);
 
         size_t take = out_len - done;
         if (take > PRF_HASH_LEN) take = PRF_HASH_LEN;
@@ -59,8 +63,16 @@ int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
         if (done >= out_len) break;
 
         /* A(i+1) = HMAC(secret, A(i)) */
-        sler_hmac_sha256(secret, secret_len, a, PRF_HASH_LEN, a);
+        if (hash384) sler_hmac_sha384(secret, secret_len, a, PRF_HASH_LEN, a);
+        else sler_hmac_sha256(secret, secret_len, a, PRF_HASH_LEN, a);
     }
 
     return 0;
+}
+
+int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
+                   const char *label,
+                   const uint8_t *seed, size_t seed_len,
+                   uint8_t *out, size_t out_len) {
+    return sler_tls12_prf_h(secret, secret_len, label, seed, seed_len, out, out_len, 0);
 }

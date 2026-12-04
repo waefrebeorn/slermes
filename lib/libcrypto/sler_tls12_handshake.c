@@ -68,8 +68,11 @@ static void tr_add(tr_t *t, const uint8_t *msg, size_t len) {
     t->len += len;
 }
 
-static void tr_hash(const tr_t *t, uint8_t out[32]) {
-    sler_sha256(t->buf, t->len, out);
+static int g_hash384;   /* set once the suite is known; the transcript hash follows it */
+
+static void tr_hash(const tr_t *t, uint8_t out[64]) {
+    if (g_hash384) sler_sha384(t->buf, t->len, out);
+    else sler_sha256(t->buf, t->len, out);
 }
 
 /* ------------------------------------------------------------------ record crypto */
@@ -170,13 +173,16 @@ typedef struct {
     int is_chacha;
     size_t key_len;
     int needs_ecdsa_cert;   /* 1 = ECDHE-ECDSA, 0 = ECDHE-RSA */
+    int hash384;            /* AES-256-GCM suites are *_SHA384: PRF and Finished hash are SHA-384 */
 } suite_t;
 
 static const suite_t k_suites[] = {
-    { 0xCCA9, 1, 32, 1 },   /* ECDHE-ECDSA-CHACHA20-POLY1305 */
-    { 0xCCA8, 1, 32, 0 },   /* ECDHE-RSA-CHACHA20-POLY1305   */
-    { 0xC02B, 0, 16, 1 },   /* ECDHE-ECDSA-AES128-GCM-SHA256 */
-    { 0xC02F, 0, 16, 0 },   /* ECDHE-RSA-AES128-GCM-SHA256   */
+    { 0xCCA9, 1, 32, 1, 0 },   /* ECDHE-ECDSA-CHACHA20-POLY1305 */
+    { 0xCCA8, 1, 32, 0, 0 },   /* ECDHE-RSA-CHACHA20-POLY1305   */
+    { 0xC02B, 0, 16, 1, 0 },   /* ECDHE-ECDSA-AES128-GCM-SHA256 */
+    { 0xC02F, 0, 16, 0, 0 },   /* ECDHE-RSA-AES128-GCM-SHA256   */
+    { 0xC02C, 0, 32, 1, 1 },   /* ECDHE-ECDSA-AES256-GCM-SHA384 */
+    { 0xC030, 0, 32, 0, 1 },   /* ECDHE-RSA-AES256-GCM-SHA384   */
 };
 
 static const suite_t *suite_find(uint16_t id) {
@@ -280,6 +286,7 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
         return fail_at(__LINE__, -1);
     memset(sess, 0, sizeof *sess);
 
+    g_hash384 = 0;   /* until the suite says otherwise */
     tr_t tr;
     memset(&tr, 0, sizeof tr);
 
@@ -353,6 +360,8 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
                 sess->suite = suite;
                 sess->is_chacha = suite_find(suite)->is_chacha;
                 sess->key_len = suite_find(suite)->key_len;
+                sess->hash384 = suite_find(suite)->hash384;
+                g_hash384 = sess->hash384;
 
                 /* extensions */
                 if (q + 2 <= mlen) {
@@ -514,8 +523,8 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
          * ClientKeyExchange, so the transcript is hashed after it is appended below. */
         TRACE("extended_master_secret negotiated");
     } else {
-        if (sler_tls12_prf(pre_master, sizeof pre_master, "master secret", seed, sizeof seed,
-                           sess->master, 48) != 0) return fail_at(__LINE__, -1);
+        if (sler_tls12_prf_h(pre_master, sizeof pre_master, "master secret", seed, sizeof seed,
+                             sess->master, 48, g_hash384) != 0) return fail_at(__LINE__, -1);
     }
 
     /* ---- ClientKeyExchange */
@@ -528,19 +537,21 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
     tr_add(&tr, msg, cke_len);
 
     if (ems) {
-        uint8_t session_hash[32];
+        uint8_t session_hash[64];
         tr_hash(&tr, session_hash);
-        if (sler_tls12_prf(pre_master, sizeof pre_master, "extended master secret",
-                           session_hash, sizeof session_hash, sess->master, 48) != 0) return fail_at(__LINE__, -1);
+        if (sler_tls12_prf_h(pre_master, sizeof pre_master, "extended master secret",
+                             session_hash, g_hash384 ? 48u : 32u, sess->master, 48,
+                             g_hash384) != 0) return fail_at(__LINE__, -1);
     }
 
     /* ---- key block */
     uint8_t key_seed[64], block[128];
     memcpy(key_seed, server_random, 32);
     memcpy(key_seed + 32, random, 32);
-    size_t need = sess->is_chacha ? (2 * 32 + 2 * 12) : (2 * 16 + 2 * 4);
-    if (sler_tls12_prf(sess->master, sizeof sess->master, "key expansion", key_seed, sizeof key_seed,
-                       block, need) != 0) return fail_at(__LINE__, -1);
+    size_t need = sess->is_chacha ? (2 * 32 + 2 * 12) : (2 * sess->key_len + 2 * 4);
+    if (sler_tls12_prf_h(sess->master, sizeof sess->master, "key expansion", key_seed,
+                         sizeof key_seed, block, need, g_hash384) != 0)
+        return fail_at(__LINE__, -1);
 
     size_t o = 0;
     memcpy(sess->client_key, block + o, sess->key_len); o += sess->key_len;
@@ -566,10 +577,11 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
     sler_tls12_rw_init(&cr, sess, 0);
 
     {
-        uint8_t h[32], verify[12], fin[16];
+        uint8_t h[64], verify[12], fin[16];
         tr_hash(&tr, h);
-        if (sler_tls12_prf(sess->master, sizeof sess->master, "client finished", h, 32,
-                           verify, sizeof verify) != 0) return fail_at(__LINE__, -1);
+        if (sler_tls12_prf_h(sess->master, sizeof sess->master, "client finished", h,
+                             g_hash384 ? 48 : 32, verify, sizeof verify, g_hash384) != 0)
+            return fail_at(__LINE__, -1);
         fin[0] = 20; fin[1] = 0; fin[2] = 0; fin[3] = 12;
         memcpy(fin + 4, verify, 12);
         tr_add(&tr, fin, sizeof fin);
@@ -624,10 +636,11 @@ static int sler_tls12_handshake_core(sler_tls12_io *io,
         size_t body_len = ((size_t)pt[1] << 16) | ((size_t)pt[2] << 8) | pt[3];
         if (body_len != pt_len - 4) return fail_at(__LINE__, -1);
 
-        uint8_t h[32], expect[12];
+        uint8_t h[64], expect[12];
         tr_hash(&tr, h);
-        if (sler_tls12_prf(sess->master, sizeof sess->master, "server finished", h, 32,
-                           expect, sizeof expect) != 0) return fail_at(__LINE__, -1);
+        if (sler_tls12_prf_h(sess->master, sizeof sess->master, "server finished", h,
+                             g_hash384 ? 48 : 32, expect, sizeof expect, g_hash384) != 0)
+            return fail_at(__LINE__, -1);
         if (memcmp(expect, pt + 4, 12) != 0) {
             TRACE("server Finished mismatch");
             /* Dump what we hashed and what the peer sent, so the disagreement can be located rather

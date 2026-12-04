@@ -41,7 +41,8 @@ typedef struct {
 
 typedef struct {
     uint16_t suite;
-    int is_chacha;                       /* 1 = ChaCha20-Poly1305, 0 = AES-128-GCM */
+    int is_chacha;                       /* 1 = ChaCha20-Poly1305, 0 = AES-GCM */
+    int hash384;                         /* AES-256-GCM suites are *_SHA384 */
     uint8_t master[48];
     uint8_t client_key[SLER_TLS12_MAX_KEY];
     uint8_t server_key[SLER_TLS12_MAX_KEY];
@@ -111,6 +112,14 @@ int sler_tls12_prf(const uint8_t *secret, size_t secret_len,
                    const char *label,
                    const uint8_t *seed, size_t seed_len,
                    uint8_t *out, size_t out_len);
+
+/* Same PRF with SHA-384 as the hash, which is what the *_SHA384 suites require (RFC 5289). Choosing
+ * SHA-256 for those still produces a self-consistent key schedule -- and every handshake fails with a
+ * tag error that reads like a broken cipher. */
+int sler_tls12_prf_h(const uint8_t *secret, size_t secret_len,
+                     const char *label,
+                     const uint8_t *seed, size_t seed_len,
+                     uint8_t *out, size_t out_len, int hash384);
 
 /* ------------------------------------------------------------------ memory io, for tests */
 

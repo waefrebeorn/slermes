@@ -123,6 +123,8 @@ int sler_tls13_build_clienthello(const sler_tls13_clienthello *ch,
     put_u16(&w, 0xCCA8);                    /* TLS 1.2: ECDHE-RSA-CHACHA20-POLY1305   */
     put_u16(&w, 0xC02B);                    /* TLS 1.2: ECDHE-ECDSA-AES128-GCM-SHA256 */
     put_u16(&w, 0xC02F);                    /* TLS 1.2: ECDHE-RSA-AES128-GCM-SHA256   */
+    put_u16(&w, 0xC02C);                    /* TLS 1.2: ECDHE-ECDSA-AES256-GCM-SHA384 */
+    put_u16(&w, 0xC030);                    /* TLS 1.2: ECDHE-RSA-AES256-GCM-SHA384   */
     patch_len16(&w, cs);
 
     size_t comp = put_len8(&w);
