@@ -90,3 +90,40 @@ changing the contract.
 
 Neither is a dependency slermes may take on speculatively: the SDL2 window has to be replaced by a
 host regardless, and that work is useful whether or not the WET leg ever lands.
+
+## Measured on this machine (not read off the README)
+
+Cloned `waefrebeorn/WET` with `--recurse-submodules` (WUA at `bf39a263`) into scratch and built it
+with the winlibs gcc on Windows:
+
+| Suite | Result |
+|---|---|
+| `build/test_wet.exe` (framework only, stubbed VBE) | **76 checks, 0 failed** |
+| `build/test_wet_lua.exe` (framework + WUA) | **45 checks, 0 failed** |
+
+So both suites are green on Windows, not only under WuBuOS's build.
+
+A language probe (`lua_probe.c`, throwaway) ran 27 separate chunks through WET's own
+`wet_lua_new` / `wet_lua_run`: arithmetic and concatenation, `//`, all bitwise operators,
+`string.format`/`gsub`/`gmatch`/`byte`/`char`/`rep`/`find`/`pack`, `table.sort`/`unpack`/`concat`,
+`pcall` + `error`, metatables (`__index`, `__add`), closures with upvalues, varargs, multiple
+returns, `goto`, **coroutines**, `pairs`/`ipairs`, `math`, `os.time`, `load`, `select('#', ...)` and
+the `utf8` library. **All 27 pass.** The interpreter is not the weak part.
+
+The widget surface answers the question that matters for hosting:
+
+- Constructors: `label button textbox checkbox listbox progress slider separator groupbox image
+  stack dock canvas grid` — as `wet.<name>{...}` and as bare names.
+- Functions: `wet.applet create attach detach find messagebox theme themes`.
+- `wet.applet{...}` is a **statement**: it returns nil, so the applet is reached through `wet.find`
+  afterwards, not from a return value.
+- `wet.theme(name)` is a **setter with no getter** — `wet.theme()` raises "wet.theme needs a name".
+  Five themes exist: light, win98, xp, wubu, dark. An unknown name is refused and the theme is
+  unchanged.
+- There is **no** `wet.width()` / `wet.height()`; the applet's size lives on the `WetApp`, which the
+  host owns.
+
+The gaps that matter for slermes are therefore not in the language or the widget framework. They are
+the three things neither repo supplies: a window, an input source and glyphs — which is exactly the
+host layer this document already says has to be written either way.
+
