@@ -49,6 +49,11 @@ static float read_f32(FILE *f) {
     return v;
 }
 
+static uint8_t read_u8(FILE *f) { uint8_t v = 0; if (fread(&v, 1, 1, f) != 1) return 0; return v; }
+static uint16_t read_u16(FILE *f) { uint16_t v = 0; if (fread(&v, sizeof v, 1, f) != 1) return 0; return v; }
+static uint16_t read_i16(FILE *f) { int16_t v = 0; if (fread(&v, sizeof v, 1, f) != 1) return 0; return (uint16_t)v; }
+static int8_t  read_i8(FILE *f)  { int8_t  v = 0; if (fread(&v, 1, 1, f) != 1) return 0; return v; }
+
 static bool read_bool(FILE *f) {
     uint8_t v;
     if (fread(&v, sizeof(v), 1, f) != 1) return false;
@@ -77,6 +82,7 @@ int gguf_open(gguf_file_t *gf, const char *path) {
     /* Magic */
     gf->magic = read_u32(gf->file);
     if (gf->magic != 0x46554747) { /* "GGUF" */
+        fprintf(stderr, "gguf: bad magic 0x%08x\n", gf->magic);
         fclose(gf->file);
         return -1;
     }
@@ -85,9 +91,10 @@ int gguf_open(gguf_file_t *gf, const char *path) {
     gf->version = read_u32(gf->file);
 
     /* Tensor count + KV count */
-    gf->n_tensors = read_u32(gf->file);
+    gf->n_tensors = (uint32_t)read_u64(gf->file);   /* spec: tensor_count is uint64, not uint32 */
     gf->n_kv = read_u64(gf->file);
 
+    fprintf(stderr, "gguf: version=%u tensors=%u kv=%llu\n", gf->version, gf->n_tensors, (unsigned long long)gf->n_kv);
     if (gf->n_tensors > 10000 || gf->n_kv > 10000) {
         fclose(gf->file);
         return -1;
@@ -107,10 +114,14 @@ int gguf_open(gguf_file_t *gf, const char *path) {
         gf->kvs[i].type = (gguf_type_t)type;
 
         switch ((gguf_type_t)type) {
-            case GGUF_TYPE_UINT8:  read_u32(gf->file); break;
-            case GGUF_TYPE_INT8:   read_i32(gf->file); break;
-            case GGUF_TYPE_UINT16: read_u32(gf->file); break;
-            case GGUF_TYPE_INT16:  read_i32(gf->file); break;
+            /* The value width comes from the type. Reading a UINT8 as four bytes (or a UINT16 as
+             * four) desynchronises the stream at the first scalar and every field after it is
+             * garbage -- which is why a real model failed to load and the failure looked like a
+             * magic-number problem. */
+            case GGUF_TYPE_UINT8:  read_u8(gf->file); break;
+            case GGUF_TYPE_INT8:   read_i8(gf->file); break;
+            case GGUF_TYPE_UINT16: read_u16(gf->file); break;
+            case GGUF_TYPE_INT16:  read_i16(gf->file); break;
             case GGUF_TYPE_UINT32: read_u32(gf->file); break;
             case GGUF_TYPE_INT32:  read_i32(gf->file); break;
             case GGUF_TYPE_FLOAT32: read_f32(gf->file); break;
@@ -127,10 +138,12 @@ int gguf_open(gguf_file_t *gf, const char *path) {
                 /* Skip array data */
                 for (uint64_t j = 0; j < n_elem; j++) {
                     switch ((gguf_type_t)elem_type) {
-                        case GGUF_TYPE_UINT8: case GGUF_TYPE_INT8:
-                        case GGUF_TYPE_UINT16: case GGUF_TYPE_INT16:
-                        case GGUF_TYPE_UINT32: case GGUF_TYPE_INT32:
-                            read_u32(gf->file); break;
+                        case GGUF_TYPE_UINT8:  read_u8(gf->file); break;
+                        case GGUF_TYPE_INT8:   read_i8(gf->file); break;
+                        case GGUF_TYPE_UINT16: read_u16(gf->file); break;
+                        case GGUF_TYPE_INT16:  read_i16(gf->file); break;
+                        case GGUF_TYPE_UINT32: read_u32(gf->file); break;
+                        case GGUF_TYPE_INT32:  read_i32(gf->file); break;
                         case GGUF_TYPE_FLOAT32: read_f32(gf->file); break;
                         case GGUF_TYPE_BOOL: read_bool(gf->file); break;
                         case GGUF_TYPE_STRING: { char *s = read_string(gf->file); free(s); break; }
