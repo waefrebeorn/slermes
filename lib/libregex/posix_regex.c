@@ -43,6 +43,9 @@ struct rex_prog {
     int icase;
     int newline;
     int nosub;
+    int anchored;
+    int pcre_dot;   /* PCRE: '.' excludes newline unless DOTALL. POSIX: '.' matches it. */
+    int dotall;
     int error;
 };
 
@@ -216,7 +219,13 @@ static void compile_atom(struct rex_prog *p, const char *pat, int begin, int end
         return;
     }
 
-    if (ch == '.') { emit(p, OP_ANY, 0, 0, 0); return; }
+    if (ch == '.') {
+        /* Whether '.' may cross a newline is decided here, once, from the dialect and its
+         * flags: POSIX matches it unless REG_NEWLINE; PCRE does not unless DOTALL. */
+        int exclude_newline = p->pcre_dot ? !p->dotall : p->newline;
+        emit(p, OP_ANY, 0, 0, exclude_newline ? 1 : 0);
+        return;
+    }
     if (ch == '^') { emit(p, OP_BOL, 0, 0, 0); return; }
     if (ch == '$') { emit(p, OP_EOL, 0, 0, 0); return; }
 
@@ -389,7 +398,7 @@ static int match_here(const struct rex_prog *p, const char *s, int len, int pc, 
         }
         case OP_ANY:
             if (pos >= len) return 0;
-            if (p->newline && s[pos] == 10) return 0;
+            if (in->c && s[pos] == 10) return 0;
             pos++;
             pc++;
             break;
@@ -465,6 +474,9 @@ int regcomp(regex_t *re, const char *pattern, int flags) {
     struct rex_prog *p = calloc(1, sizeof *p);
     if (!p) return REG_ESPACE;
     p->icase = (flags & REG_ICASE) ? 1 : 0;
+    p->anchored = (flags & REX_ANCHORED) ? 1 : 0;
+    p->pcre_dot = (flags & REX_PCRE_DOT) ? 1 : 0;
+    p->dotall = (flags & REX_DOTALL) ? 1 : 0;
     p->newline = (flags & REG_NEWLINE) ? 1 : 0;
     p->nosub = (flags & REG_NOSUB) ? 1 : 0;
 
@@ -482,16 +494,19 @@ int regcomp(regex_t *re, const char *pattern, int flags) {
     return 0;
 }
 
-int regexec(const regex_t *re, const char *str, size_t nmatch, regmatch_t pmatch[], int eflags) {
-    (void)eflags;
+/* The one search loop. regexec and regexec_from differ only in where the search may begin. */
+static int rex_search(const regex_t *re, const char *str, size_t len, size_t from,
+                      size_t nmatch, regmatch_t pmatch[]) {
     if (!re || !re->priv || !str) return REG_NOMATCH;
     const struct rex_prog *p = re->priv;
-    int len = (int)strlen(str);
+    int slen = (int)len;
+    int first = p->anchored ? 0 : (int)from;
     int slots[2 * REX_MAX_GROUPS];
 
-    for (int start = 0; start <= len; start++) {
+    if (first > slen) return REG_NOMATCH;
+    for (int start = first; start <= slen; start++) {
         for (int i = 0; i < 2 * REX_MAX_GROUPS; i++) slots[i] = -1;
-        if (match_here(p, str, len, 0, start, slots)) {
+        if (match_here(p, str, slen, 0, start, slots)) {
             if (pmatch && nmatch > 0 && !p->nosub) {
                 for (size_t g = 0; g < nmatch; g++) {
                     pmatch[g].rm_so = -1;
@@ -506,8 +521,20 @@ int regexec(const regex_t *re, const char *str, size_t nmatch, regmatch_t pmatch
             }
             return 0;
         }
+        if (p->anchored) break;
     }
     return REG_NOMATCH;
+}
+
+int regexec(const regex_t *re, const char *str, size_t nmatch, regmatch_t pmatch[], int eflags) {
+    (void)eflags;
+    if (!re || !str) return REG_NOMATCH;
+    return rex_search(re, str, strlen(str), 0, nmatch, pmatch);
+}
+
+int regexec_from(const regex_t *re, const char *str, size_t len, size_t from,
+                 size_t nmatch, regmatch_t pmatch[]) {
+    return rex_search(re, str, len, from, nmatch, pmatch);
 }
 
 size_t regerror(int errcode, const regex_t *re, char *buf, size_t size) {

@@ -32,6 +32,12 @@ typedef struct {
 #define REG_NEWLINE  4
 #define REG_NOSUB    8
 
+/* Private bits the regex layer uses internally (a PCRE-compatible shim needs DOTALL and anchored
+ * matching; POSIX has no flags for either). Callers of regcomp never pass these. */
+#define REX_DOTALL   16
+#define REX_ANCHORED 32
+#define REX_PCRE_DOT 64
+
 #define REG_NOTBOL 1
 #define REG_NOTEOL 2
 
@@ -42,5 +48,10 @@ int    regcomp(regex_t *re, const char *pattern, int flags);
 int    regexec(const regex_t *re, const char *str, size_t nmatch, regmatch_t pmatch[], int eflags);
 size_t regerror(int errcode, const regex_t *re, char *buf, size_t size);
 void   regfree(regex_t *re);
+
+/* Search starting at  while keeping the whole string as context, so ^ still means the start of
+ * the string. Used by the PCRE2-compatible layer, which passes a start offset. */
+int    regexec_from(const regex_t *re, const char *str, size_t len, size_t from,
+                    size_t nmatch, regmatch_t pmatch[]);
 
 #endif

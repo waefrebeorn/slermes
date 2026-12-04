@@ -103,7 +103,7 @@ slermes: $(SLERMES_OBJS) build/targets.mk build/objects.mk
 	@: > slermes.link.rsp; for o in $^; do case "$$o" in *.mk) continue;; esac; echo $$o >> slermes.link.rsp; done
 	$(DEDUP_CMD)
 	$(ENTRY_FIX)
-	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lmoldname -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lpcre2-8 -lSDL2 -lSDL2_ttf -lSDL2main -lgdi32 -lopengl32 \
+	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lmoldname -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lSDL2 -lSDL2_ttf -lSDL2main -lgdi32 -lopengl32 \
 		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS)) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@rm -f slermes.link.rsp
