@@ -7,14 +7,27 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "parse_context_limit_from_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "max_model_len: 32768",
+    "max_model_len 131072",
+    "maximum model length is 131072",
+    "This model's maximum context length is 32768 tokens",
+    "context length is 8192",
+    "Requested 40000 tokens, limit 32768",
+    "limit of 65536 tokens exceeded",
+    "maximum output tokens is 4096",
+    "model output limit of 16384",
+    "250000 tokens > 200000 maximum",
+    "200000 maximum",
+    "input token count is 32825 but model only supports up to 32768",
+    "context_length_exceeded: 5000",
+    "maximum context length is 500 tokens",
+    ""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libregex/hermes_regex.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +39,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__parse_context_limit_from_error"
-  ]
+  ],
+  "ldflags": [
+    "-lbcrypt"
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 15/15 cups MATCH LIVE Python. The C body was a keyword-window scan whose own header admitted 7/10 with three documented misses (max_model_len: 32768, 'limit of 65536 tokens exceeded', 'Requested 40000 tokens, limit 32768'). It is now Python's ORDERED pattern list, one row per regex, through lib/libregex, with the group number recorded per row (POSIX ERE has no (?:...)). First plausible window (1024..10M) wins; a match outside that range falls through to the next pattern. Found while wiring it: the regex wrapper translated \\s to [[:space:]], which this engine's bracket parser does not implement -- EVERY pattern containing \\s silently never matched, with no compile error. Fixed to emit the six whitespace characters. Also found: nested capture groups inside an alternation segfault the engine ((a(b)?|c)), so the alternation is spelled flat."
 }

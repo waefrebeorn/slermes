@@ -93,11 +93,17 @@ hregex_t *regex_compile(const char *pattern, int flags) {
                 i += 2; continue;
             }
             if (c2 == 's' || c2 == 'S') {
+                /* NOT [[:space:]]: the POSIX engine behind this wrapper
+                 * (lib/libregex/posix_regex.c) does not implement POSIX
+                 * bracket-class syntax, so "[[:space:]]" compiled to a class of the
+                 * literal characters [ : s p a c e and matched almost nothing --
+                 * which made EVERY ported pattern containing \s (the overwhelmingly
+                 * common case) silently never match, with no compile error to warn
+                 * anyone. Emit the six characters explicitly; that is exactly the
+                 * set \s means. */
                 clean[o++] = '[';
                 if (c2 == 'S') clean[o++] = '^';
-                clean[o++] = '['; clean[o++] = ':'; clean[o++] = 's';
-                clean[o++] = 'p'; clean[o++] = 'a'; clean[o++] = 'c';
-                clean[o++] = 'e'; clean[o++] = ':'; clean[o++] = ']';
+                clean[o++] = ' '; clean[o++] = 9; clean[o++] = 10; clean[o++] = 13; clean[o++] = 12; clean[o++] = 11;
                 clean[o++] = ']';
                 i += 2; continue;
             }

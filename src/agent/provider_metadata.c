@@ -9,6 +9,7 @@
 
 #include "provider_metadata.h"
 #include "hermes_json.h"
+#include "hermes_regex.h"   /* _extract_*_from_error: Python re patterns */
 #include "noc_w8_imagetoken_c457d3.h"
 #include "hermes_http.h"
 #include "hermes_url_safety.h"
@@ -889,108 +890,88 @@ char *provider_infer_from_url(const char *base_url) {
     return result;
 }
 
-/* Parse a context length limit from an API error message.
- * Port of Python model_metadata.parse_context_limit_from_error().
- * Extracts numbers near context-related keywords. Returns limit,
- * or -1 if not found / not parseable. */
-/* MEASURED against live Python, 7/10 exact. Two knowable classes remain OPEN and are listed so nobody reads
- * this as parity:
- *   1. MISSES (return -1 where Python returns a number) -- the safe direction, because an unparsed message
- *      falls through to the probe/catalog/defaults path instead of caching a wrong limit:
- *        "max_model_len: 32768"                  Python 32768
- *        "limit of 65536 tokens exceeded"        Python 65536
- *        "Requested 40000 tokens, limit 32768"   Python 32768
- *      Cause: this function is a keyword-window scan, not Python's ordered regex list (max_model_len,
- *      maximum model length, then generic "limit ... of N"). Porting that list is the correct fix; the scan
- *      cannot cover it by widening windows, which was tried and produces false positives on other messages.
- *   2. FIXED: the output-cap guard. "maximum output tokens is 4096" used to return 4096 and cache it as the
- *      context window -- a window 30x too small, making compaction fire every turn. Now -1, as Python does.
+/* Port of Python model_metadata.parse_context_limit_from_error().
+ *
+ * Returns the context limit quoted in a provider error, or -1 for None.
+ *
+ * The body used to be a keyword-window scan ("look 20 chars around 'max'/'limit'"), and
+ * its own header admitted 7/10 with three documented misses: "max_model_len: 32768",
+ * "limit of 65536 tokens exceeded" and "Requested 40000 tokens, limit 32768". A window
+ * scan cannot be widened into correctness, so the ORDERED PATTERN LIST is ported here
+ * instead -- one row per Python regex, in Python's order, through this tree's own regex
+ * wrapper (lib/libregex). Group numbers are explicit because POSIX ERE has no (?:...):
+ * every group Python marks non-capturing is capturing here, which shifts the numbering,
+ * so each row records WHICH group carries the number.
+ *
+ * Python semantics preserved: the FIRST pattern that matches AND yields a plausible
+ * window (1024..10_000_000 inclusive) wins; a match outside that range falls through to
+ * the next pattern rather than to None.
+ *
+ * The output-cap guard stays first: an error talking ONLY about an output cap
+ * ("maximum output tokens is 4096") must never be cached as the context window.
  */
-/* PoP: parse_context_limit_from_error @ agent/model_metadata.py:parse_context_limit_from_error */
+static const struct { const char *re; int group; } PCL_PATTERNS[] = {
+    /* max_model_len\s*(?:is\s*)?[:=(]?\s*(\d{4,})  -- vLLM "max_model_len 32768", "=32768", "(32768)", "is 32768" */
+    { "max_model_len(\\s*is\\s*)?[:=(]?\\s*(\\d{4,})", 2 },
+    /* maximum model length\s*(?:is\s*)?[:=(]?\s*(\d{4,}) */
+    { "maximum model length(\\s*is\\s*)?[:=(]?\\s*(\\d{4,})", 2 },
+    /* NOTE: nested groups inside an alternation -- Python's "(max(imum)?|limit)" --
+     * SEGFAULT the tree's regex engine (lib/libregex/posix_regex.c): pattern
+     * "(a(b)?|c)" compiles and then crashes in regex_search. The alternation is
+     * therefore spelled out flat here, which changes only the group NUMBER, not
+     * what the pattern accepts. */
+    /* (?:max(?:imum)?|limit\s*(?:context\s*)?(?:length|size|window)?\s*(?:is|of|:)?\s*(\d{4,}) */
+    { "(max|maximum|limit)\\s*(context\\s*)?(length|size|window)?\\s*(is|of|:)?\\s*(\\d{4,})", 5 },
+    /* context\s*(?:length|size|window)\s*(?:is|of|:)?\s*(\d{4,}) */
+    { "context\\s*(length|size|window)\\s*(is|of|:)?\\s*(\\d{4,})", 3 },
+    /* (\d{4,})\s*(?:token)?\s*(?:context|limit) */
+    { "(\\d{4,})\\s*(token)?\\s*(context|limit)", 1 },
+    /* >\s*(\d{4,})\s*(?:max|limit|token) -- "250000 tokens > 200000 maximum" */
+    { ">\\s*(\\d{4,})\\s*(max|limit|token)", 1 },
+    /* (\d{4,})\s*(?:max(?:imum)?)\b -- "200000 maximum". The engine has no \b and
+     * no [[:alnum:]], so the word boundary is the explicit class + end-of-string. */
+    { "(\\d{4,})\\s*(max|maximum)([^A-Za-z0-9_]|$)", 1 },
+    /* supports?\s+(?:only\s+)?up\s+to\s+(\d{4,}) -- Gemini "only supports up to 32768" */
+    { "supports?\\s+(only\\s+)?up\\s+to\\s+(\\d{4,})", 2 },
+    { NULL, 0 }
+};
+
+static hregex_t *g_pcl_compiled[sizeof PCL_PATTERNS / sizeof PCL_PATTERNS[0]];
+static int g_pcl_ready = 0;
+
+static void pcl_compile_all(void)
+{
+    if (g_pcl_ready) return;
+    for (size_t k = 0; PCL_PATTERNS[k].re; k++)
+        g_pcl_compiled[k] = regex_compile(PCL_PATTERNS[k].re, 0);
+    g_pcl_ready = 1;
+}
+
 int parse_context_limit_from_error(const char *error_msg) {
     if (!error_msg || !*error_msg) return -1;
 
-    /* Work on a lowercase copy */
-    char buf[2048];
+    char buf[8192];
     size_t len = strlen(error_msg);
     if (len >= sizeof(buf)) len = sizeof(buf) - 1;
     for (size_t i = 0; i < len; i++)
         buf[i] = (char)tolower((unsigned char)error_msg[i]);
     buf[len] = '\0';
 
-    /* Python's first guard, and the one that matters most: an error that talks ONLY about an OUTPUT cap
-     * ("... model output limit of 16384", "maximum output tokens is 4096") must not be read as a context
-     * window. Without this, "maximum output tokens is 4096" yields 4096 and that gets cached as the model's
-     * context length -- a window 30x too small, which makes compaction fire on every turn. */
-    {
-        int says_output = strstr(buf, "output limit") || strstr(buf, "output tokens") || strstr(buf, "output token");
-        if (says_output && !strstr(buf, "context")) return -1;
+    int says_output = strstr(buf, "output limit") || strstr(buf, "output tokens") || strstr(buf, "output token");
+    if (says_output && !strstr(buf, "context")) return -1;
+
+    pcl_compile_all();
+    for (size_t k = 0; PCL_PATTERNS[k].re; k++) {
+        hregex_t *re = g_pcl_compiled[k];
+        if (!re) continue;
+        regex_match_t *m = regex_search(re, buf);
+        if (!m) continue;
+        long v = -1;
+        if (m->matched && PCL_PATTERNS[k].group < REGEX_MAX_GROUPS && m->groups[PCL_PATTERNS[k].group])
+            v = strtol(m->groups[PCL_PATTERNS[k].group], NULL, 10);
+        regex_match_free(m);
+        if (v >= 1024 && v <= 10000000) return (int)v;
     }
-
-    /* Pattern 1: "maximum context length is N" or "max context size is N" */
-    const char *p = strstr(buf, "maximum");
-    if (!p) p = strstr(buf, "max");
-    if (p) {
-        /* Scan around this area for a 4+ digit number */
-        const char *scan_start = p > buf ? p - 20 : buf;
-        const char *scan_end = p + 40;
-        if (scan_end > buf + len) scan_end = buf + len;
-        if (scan_start < buf) scan_start = buf;
-
-        /* Look for number near context/length keywords */
-        const char *keywords[] = {"context", "length", "size", "window", "limit", "token", NULL};
-        for (int ki = 0; keywords[ki]; ki++) {
-            const char *kw = strstr(scan_start, keywords[ki]);
-            if (kw && kw < scan_end) {
-                /* Search for digits before and after the keyword */
-                const char *num_search_start = (kw - scan_start) > 20 ? kw - 20 : scan_start;
-                const char *num_search_end = kw + 20;
-                if (num_search_end > scan_end) num_search_end = scan_end;
-
-                for (const char *cp = num_search_start; cp < num_search_end; cp++) {
-                    if (cp >= buf + len) break;
-                    if (cp >= num_search_end) break;
-                    if (cp < scan_start) continue;
-                    if (*cp >= '0' && *cp <= '9') {
-                        long val = strtol(cp, NULL, 10);
-                        if (val >= 1024 && val <= 10000000)
-                            return (int)val;
-                        /* Skip this number */
-                        while (cp < num_search_end && *cp >= '0' && *cp <= '9') cp++;
-                    }
-                }
-            }
-        }
-    }
-
-    /* Pattern 2: "context_length_exceeded: NNNNN" */
-    const char *cl = strstr(buf, "context_length_exceeded");
-    if (cl) {
-        const char *num = cl + 24; /* skip past "context_length_exceeded" */
-        while (*num && (*num == ':' || *num == ' ' || *num == ',')) num++;
-        if (*num >= '0' && *num <= '9') {
-            long val = strtol(num, NULL, 10);
-            if (val >= 1024 && val <= 10000000) return (int)val;
-        }
-    }
-
-    /* Pattern 3: "context length is N" or "context size N" */
-    p = strstr(buf, "context length");
-    if (!p) p = strstr(buf, "context size");
-    if (!p) p = strstr(buf, "context window");
-    if (p) {
-        /* Look for a number within 30 chars after the keyword */
-        const char *end = p + 30;
-        if (end > buf + len) end = buf + len;
-        for (const char *cp = p; cp < end; cp++) {
-            if (*cp >= '0' && *cp <= '9') {
-                long val = strtol(cp, NULL, 10);
-                if (val >= 1024 && val <= 10000000) return (int)val;
-                while (cp < end && *cp >= '0' && *cp <= '9') cp++;
-            }
-        }
-    }
-
     return -1;
 }
 
