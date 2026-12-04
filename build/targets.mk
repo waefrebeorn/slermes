@@ -104,7 +104,8 @@ slermes: $(SLERMES_OBJS) build/targets.mk build/objects.mk
 	$(DEDUP_CMD)
 	$(ENTRY_FIX)
 	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp $(filter-out -lz -lpthread,$(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS)) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lmoldname -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lSDL2 -lSDL2_ttf -lSDL2main -lgdi32 -lopengl32 \
-		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS)) \
+		# curses is our own now (lib/libcurses); the filter keeps only a stray -L path.
+		$(filter-out -lncursesw -lncurses -lpanelw -lpanel -ltinfo,$(NCURSES_LIBS) $(PANEL_LIBS) $(TINFO_LIBS)) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@rm -f slermes.link.rsp
 	@$(PYTHON_FOR_DEDUP) scripts/verify_objects.py --fail-on-drift >build/.objgate.log 2>&1 || \
