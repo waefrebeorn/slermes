@@ -1,0 +1,33 @@
+{
+  "name": "real__agent_model_metadata_py___note_if_connect_timeout",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_note_if_connect_timeout",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "_note_if_connect_timeout",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"exc\": \"httpx.ConnectTimeout\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"httpx.ReadTimeout\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"httpx.ConnectError\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"requests.exceptions.ConnectTimeout\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"urllib3.exceptions.ConnectTimeoutError\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"builtins.TimeoutError\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"httpx.PoolTimeout\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"httpx.WriteTimeout\", \"url\": \"https://api.kimi.com/coding\"}",
+    "{\"exc\": \"httpx.ConnectTimeout\", \"url\": \"\"}"
+  ],
+  "note": "notes ONLY on httpx.ConnectTimeout; ReadTimeout/ConnectError/requests' class must leave the cache empty",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 10/10 against LIVE Python. The composition is the function: _is_connect_timeout decides, _note_endpoint_blackholed records. Pinned that ONLY httpx.ConnectTimeout blackholes an endpoint -- ReadTimeout (the server answered, slowly), ConnectError, PoolTimeout, WriteTimeout, TimeoutError and requests' ConnectTimeout all leave the cache EMPTY (len=0), so a healthy provider is never written off. The twin builds REAL exception objects of each class and the reference runs an actual isinstance()."
+}

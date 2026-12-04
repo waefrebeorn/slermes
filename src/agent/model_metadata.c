@@ -774,6 +774,20 @@ bool mm_endpoint_blackholed(const char *base_url) {
     return true;
 }
 
+bool mm_is_connect_timeout(const char *exc_type);
+
+/* PoP: mm_note_if_connect_timeout @ agent/model_metadata.py:_note_if_connect_timeout */
+/* Blackhole an endpoint when the exception is a CONNECT-phase timeout, and only then.
+ *
+ * The composition is the whole function: _is_connect_timeout decides, _note_endpoint_blackholed
+ * records. A read timeout must NOT be recorded -- the server accepted the connection and answered
+ * slowly, so writing it off for 30s would skip a perfectly healthy endpoint. */
+void mm_note_if_connect_timeout(const char *exc_type, const char *base_url)
+{
+    if (mm_is_connect_timeout(exc_type))
+        mm_note_endpoint_blackholed(base_url);
+}
+
 /* PoP: mm_is_connect_timeout @ agent/model_metadata.py:_is_connect_timeout */
 bool mm_is_connect_timeout(const char *exc_type) {
     /* Python: `return isinstance(exc, httpx.ConnectTimeout)` -- ONE exact class, and

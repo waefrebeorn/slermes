@@ -38,5 +38,5 @@
   ],
   "note": "sentinel replaced; exact-class semantics measured, including the false positives the old body accepted",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 11/11 against LIVE Python. The gate was a sentinel over junk. The C body was a WIDENING: it accepted any name containing 'ConnectTimeout' and any name containing both 'connect' and 'timeout', so requests.exceptions.ConnectTimeout (False in Python) and invented names like ConnectTimeoutError came back True. Python is isinstance(exc, httpx.ConnectTimeout) and nothing else; the port now compares the TERMINAL class component exactly and rejects names qualified with another HTTP library's module (requests/aiohttp/urllib3), which the reference rejects too. ReadTimeout stays False: a read timeout means the server accepted the connection, not a blackhole."
+  "relabel_note": "measured 11/11 against LIVE Python through real exception objects (the twin constructs the class and lets the reference isinstance() it, rather than comparing names). The old C widened the test twice: any name containing 'ConnectTimeout' (accepting requests' and urllib3's classes) and any name containing both 'connect' and 'timeout'. A read timeout is not a blackhole either. Only httpx.ConnectTimeout, optionally module-qualified, is accepted."
 }
