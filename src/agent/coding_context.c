@@ -42,6 +42,7 @@
 #include "hermes_json.h"
 #include <string.h>
 #include <stdlib.h>
+#include "path_compat.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <unistd.h>
@@ -263,7 +264,7 @@ static void path_dirname(const char *path, char *out, size_t out_size) {
     if (!path || !out || out_size == 0) return;
     char *copy = strdup(path);
     if (!copy) { out[0] = '\0'; return; }
-    char *d = dirname(copy);
+    char *d = hermes_dirname(copy);
     snprintf(out, out_size, "%s", d);
     free(copy);
 }
@@ -1853,7 +1854,7 @@ json_t *project_facts_for(const char *cwd) {
         }
         if (has_marker) break;
         
-        char *parent = dirname(p);
+        char *parent = hermes_dirname(p);
         if (strcmp(parent, p) == 0) {
             free(root);
             return NULL;

@@ -13,6 +13,7 @@
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "path_compat.h"
 #include <string.h>
 #include <math.h>
 #include <time.h>
@@ -205,10 +206,10 @@ char *context_find_git_root(const char *start_dir) {
             break;
         }
 
-        /* Walk up to parent — use a COPY because dirname() modifies arg on glibc */
+        /* Walk up to parent. hermes_dirname cuts in place, both separators, no CRT call */
         char *current_copy = strdup(current);
         if (!current_copy) break;
-        char *parent = dirname(current_copy);
+        char *parent = hermes_dirname(current_copy);
         char *parent_copy = strdup(parent);
         free(current_copy);
         if (!parent_copy) break;
@@ -338,10 +339,10 @@ char *context_load_hermes_md(const char *cwd) {
             }
         }
 
-        /* Walk up to parent — use a COPY because dirname() modifies arg on glibc */
+        /* Walk up to parent. hermes_dirname cuts in place, both separators, no CRT call */
         char *current_copy = strdup(current);
         if (!current_copy) break;
-        char *parent = dirname(current_copy);
+        char *parent = hermes_dirname(current_copy);
         char *parent_copy = strdup(parent);
         free(current_copy);
         if (!parent_copy) break;

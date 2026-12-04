@@ -17,6 +17,10 @@
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 
+/* In-tree TLS: anchors parsed from an explicit bundle, and whether a system store can be read. */
+extern int sler_ssl_ctx_anchor_count(const void *ctx);
+extern size_t sler_ca_load_system_roots(void *out, size_t max, void **owner);
+
 /* Environment variables that may point to CA bundles */
 static const char *const CA_BUNDLE_ENV_VARS[] = {
     "HERMES_CA_BUNDLE",
@@ -108,7 +112,9 @@ static hermes_error_t validate_bundle_path(const char *label, const char *value,
 
     /* Check if any certs were loaded */
     STACK_OF(X509_NAME) *certs = SSL_CTX_get_client_CA_list(ctx);
-    if (!certs || sk_X509_NAME_num(certs) == 0) {
+    /* Did the bundle actually yield certificates? A client-CA list stays empty on this side,
+     * so the honest question is how many anchors were parsed. */
+    if (sler_ssl_ctx_anchor_count(ctx) <= 0) {
         SSL_CTX_free(ctx);
         return ssl_err(HERMES_ERR_CONFIG, label);
     }
@@ -147,13 +153,19 @@ hermes_error_t verify_ca_bundle(void)
     if (!ctx)
         return ssl_err(HERMES_ERR_RUNTIME, "Failed to create SSL context for certifi check");
 
-    /* OpenSSL uses SSL_CTX_set_default_verify_paths() for system certs */
+    /* The default paths are searched lazily by the handshake, so ask the platform question
+     * directly: can a trust store be read at all? Without one every request fails. */
     SSL_CTX_set_default_verify_paths(ctx);
 
-    STACK_OF(X509_NAME) *certs = SSL_CTX_get_client_CA_list(ctx);
-    if (!certs || sk_X509_NAME_num(certs) == 0) {
+    {
+        struct { const unsigned char *der; size_t len; } roots[4];
+        void *owner = NULL;
+        size_t n = sler_ca_load_system_roots(roots, 4, &owner);
+        free(owner);
         SSL_CTX_free(ctx);
-        return ssl_err(HERMES_ERR_CONFIG, "System CA bundle did not load any certificates");
+        if (n == 0)
+            return ssl_err(HERMES_ERR_CONFIG, "System CA bundle did not load any certificates");
+        return (hermes_error_t){HERMES_OK, {0}, {0}};
     }
 
     SSL_CTX_free(ctx);
