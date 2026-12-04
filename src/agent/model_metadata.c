@@ -705,16 +705,31 @@ bool mm_endpoint_blackholed(const char *base_url) {
 
 /* PoP: mm_is_connect_timeout @ agent/model_metadata.py:_is_connect_timeout */
 bool mm_is_connect_timeout(const char *exc_type) {
-    /* Python: checks isinstance(exc, httpx.ConnectTimeout) or
-     * requests.exceptions.ConnectTimeout. In C, we match by exception
-     * type name string. */
-    if (!exc_type) return false;
-    if (strstr(exc_type, "ConnectTimeout") != NULL)
-        return true;
-    if (strstr(exc_type, "connect") != NULL && strstr(exc_type, "timeout") != NULL)
-        return true;
-    return false;
+    /* Python: `return isinstance(exc, httpx.ConnectTimeout)` -- ONE exact class, and
+     * nothing else. The old body accepted any name containing "ConnectTimeout" and,
+     * worse, any name containing both "connect" and "timeout", which is True for
+     * requests.exceptions.ConnectTimeout -- a class the reference does NOT accept --
+     * and for invented names like "ConnectTimeoutError". A read timeout is not a
+     * blackhole either (the server accepted the connection), so ReadTimeout must stay
+     * False. Compare the TERMINAL class component: "httpx.ConnectTimeout" is the same
+     * class spelled with its module. */
+    if (!exc_type || !*exc_type) return false;
+    const char *dot = strrchr(exc_type, '.');
+    const char *cls = dot ? dot + 1 : exc_type;
+    if (strcmp(cls, "ConnectTimeout") != 0) return false;
+    /* A name qualified with another HTTP library's module is NOT an httpx class:
+     * requests.exceptions.ConnectTimeout fails the reference's isinstance() too. The C
+     * only sees a name, so the modules are rejected explicitly. */
+    size_t modlen = (size_t)(cls - exc_type);
+    char mod[64];
+    size_t n = modlen < sizeof mod - 1 ? modlen : sizeof mod - 1;
+    memcpy(mod, exc_type, n);
+    mod[n] = '\0';
+    for (size_t i = 0; i < n; i++) mod[i] = (char)tolower((unsigned char)mod[i]);
+    if (strstr(mod, "aiohttp") || strstr(mod, "requests") || strstr(mod, "urllib3")) return false;
+    return true;
 }
+
 
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 

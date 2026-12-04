@@ -32,8 +32,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__has_codex_context_variant"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 8/8 against LIVE Python. Inputs cover eligible bases, a dated snapshot, the -900k suffixed form (which must be False here: the bare base is what qualifies) and non-codex ids."
 }

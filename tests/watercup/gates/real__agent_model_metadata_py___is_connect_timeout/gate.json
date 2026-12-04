@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_connect_timeout",
+  "c_fn": "mm_is_connect_timeout",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_is_connect_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "ConnectTimeout",
+    "httpx.ConnectTimeout",
+    "ReadTimeout",
+    "httpx.ReadTimeout",
+    "ConnectError",
+    "TimeoutException",
+    "PoolTimeout",
+    "WriteTimeout",
+    "ConnectTimeoutError",
+    "requests.exceptions.ConnectTimeout",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +32,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___is_connect_timeout"
-  ]
+  ],
+  "note": "sentinel replaced; exact-class semantics measured, including the false positives the old body accepted",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 11/11 against LIVE Python. The gate was a sentinel over junk. The C body was a WIDENING: it accepted any name containing 'ConnectTimeout' and any name containing both 'connect' and 'timeout', so requests.exceptions.ConnectTimeout (False in Python) and invented names like ConnectTimeoutError came back True. Python is isinstance(exc, httpx.ConnectTimeout) and nothing else; the port now compares the TERMINAL class component exactly and rejects names qualified with another HTTP library's module (requests/aiohttp/urllib3), which the reference rejects too. ReadTimeout stays False: a read timeout means the server accepted the connection, not a blackhole."
 }
