@@ -199,6 +199,15 @@ char *insights_format_gateway(const insights_report_t *r);
  */
 char *insights_quick_stats(db_t *db, int days);
 
+/**
+ * Per-platform session/token aggregation: port of
+ * InsightsEngine._compute_platform_breakdown. Takes a JSON array of session
+ * rows and returns a JSON array ordered by session count (descending, stable
+ * for ties, i.e. first appearance). Key order matches the Python dict literal
+ * so a json.dumps of either side is byte-identical.
+ */
+char *ins_compute_platform_breakdown(const char *sessions_json);
+
 #ifdef __cplusplus
 }
 #endif

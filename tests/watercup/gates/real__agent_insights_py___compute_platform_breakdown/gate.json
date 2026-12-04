@@ -7,14 +7,15 @@
   "py_module": "agent/insights.py",
   "py_fn": "_compute_platform_breakdown",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"source\":\"cli\",\"message_count\":10,\"input_tokens\":100,\"output_tokens\":50,\"tool_call_count\":3},{\"source\":\"telegram\",\"message_count\":5}]",
+    "[{\"source\":\"cli\",\"message_count\":1},{\"source\":\"cli\",\"message_count\":2},{\"source\":\"telegram\",\"message_count\":3},{\"message_count\":4},{\"source\":\"\",\"message_count\":5}]",
+    "[{\"source\":\"discord\"},{\"source\":\"slack\"},{\"source\":\"discord\"},{\"source\":\"slack\"},{\"source\":\"discord\",\"input_tokens\":7,\"cache_read_tokens\":11}]",
+    "[]",
+    "[{\"source\":\"cli\",\"message_count\":2,\"input_tokens\":5,\"output_tokens\":6,\"cache_read_tokens\":7,\"cache_write_tokens\":8,\"tool_call_count\":9}]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 5/5 cups MATCH LIVE Python, and the payload is byte-identical (compared ins_compute_platform_breakdown against json.dumps of the live method on the same fixtures, including the missing-source and empty-string-source cases).",
+  "notes": "Fixtures are arrays of session rows with missing/empty source and a tie in session count: Python's sorted(reverse=True) is stable, so ties must keep first-appearance order, which a qsort would not reproduce.",
+  "previous_classification": "REAL_GAP"
 }

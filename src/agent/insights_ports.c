@@ -98,6 +98,101 @@ char *ins_compute_top_sessions(const char *sessions_json) {
     return strdup(sessions_json);
 }
 
+/* ── platform breakdown ────────────────────────────────────────────────────
+ * Python: defaultdict with a fixed key order, then
+ *   sorted(..., key=sessions, reverse=True)
+ * sorted() is STABLE, so platforms with equal session counts keep the order in
+ * which they first appeared in the session list -- a plain qsort is not stable
+ * and would reorder them by address. The output key order also matters: it is
+ * the insertion order of the dict literal ({platform} + sessions, messages,
+ * the four token keys, total_tokens, tool_calls) and json.dumps preserves it.
+ */
+#define INS_MAX_PLATFORMS 64
+
+typedef struct {
+    char      *platform;
+    long long  sessions;
+    long long  messages;
+    long long  tok[4];
+    long long  total_tokens;
+    long long  tool_calls;
+} ins_platform_row_t;
+
+static long long ins_jint(const json_t *obj, const char *key) {
+    json_t *v = json_obj_get(obj, key);
+    if (!v || v->type != JSON_NUMBER) return 0;
+    return (long long)v->num_val;
+}
+
+/* PoP: ins_compute_platform_breakdown @ agent/insights.py:_compute_platform_breakdown */
+char *ins_compute_platform_breakdown(const char *sessions_json) {
+    static const char *tok_keys[4] = {
+        "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"
+    };
+    if (!sessions_json) return strdup("[]");
+    json_t *arr = json_parse(sessions_json, NULL);
+    if (!arr || arr->type != JSON_ARRAY) {
+        if (arr) json_free(arr);
+        return strdup("[]");
+    }
+    ins_platform_row_t rows[INS_MAX_PLATFORMS];
+    memset(rows, 0, sizeof rows);
+    int nrows = 0;
+    size_t n = json_len(arr);
+    for (size_t i = 0; i < n; i++) {
+        json_t *s = json_get(arr, i);
+        if (!s || s->type != JSON_OBJECT) continue;
+        /* Python: s.get("source") or "unknown" -- an empty string is falsy. */
+        const char *src = json_get_str(s, "source", NULL);
+        if (!src || !*src) src = "unknown";
+        int idx = -1;
+        for (int k = 0; k < nrows; k++) {
+            if (strcmp(rows[k].platform, src) == 0) { idx = k; break; }
+        }
+        if (idx < 0) {
+            if (nrows >= INS_MAX_PLATFORMS) continue;
+            idx = nrows++;
+            rows[idx].platform = strdup(src);
+        }
+        rows[idx].sessions += 1;
+        rows[idx].messages += ins_jint(s, "message_count");
+        for (int t = 0; t < 4; t++) {
+            long long v = ins_jint(s, tok_keys[t]);
+            rows[idx].tok[t] += v;
+            rows[idx].total_tokens += v;
+        }
+        rows[idx].tool_calls += ins_jint(s, "tool_call_count");
+    }
+    /* Stable insertion sort, descending: only a strictly smaller count moves a
+     * later row ahead, so equal counts keep first-appearance order. */
+    for (int i = 1; i < nrows; i++) {
+        ins_platform_row_t key = rows[i];
+        int j = i - 1;
+        while (j >= 0 && rows[j].sessions < key.sessions) {
+            rows[j + 1] = rows[j];
+            j--;
+        }
+        rows[j + 1] = key;
+    }
+    json_t *out = json_array();
+    for (int k = 0; k < nrows; k++) {
+        json_t *o = json_object();
+        json_object_set(o, "platform", json_string(rows[k].platform));
+        json_object_set(o, "sessions", json_number((double)rows[k].sessions));
+        json_object_set(o, "messages", json_number((double)rows[k].messages));
+        for (int t = 0; t < 4; t++)
+            json_object_set(o, tok_keys[t], json_number((double)rows[k].tok[t]));
+        json_object_set(o, "total_tokens", json_number((double)rows[k].total_tokens));
+        json_object_set(o, "tool_calls", json_number((double)rows[k].tool_calls));
+        json_array_append(out, o);
+    }
+    char *res = json_serialize(out);
+    json_free(out);
+    json_free(arr);
+    for (int k = 0; k < nrows; k++) free(rows[k].platform);
+    return res ? res : strdup("[]");
+}
+
 /* PoP: ins_format_terminal @ agent/insights.py:format_terminal */
 char *ins_format_terminal(const char *report_json) {
     /* Python: CLI display. */
