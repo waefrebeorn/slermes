@@ -15,7 +15,10 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/error_classifier.c"
+    "src/agent/error_classifier.c",
+    "src/agent/error_classifier_message.c",
+    "src/hermes_cli/model_catalog.c",
+    "src/hermes_cli/models_helpers.c"
   ],
   "cflags": [
     "-I",

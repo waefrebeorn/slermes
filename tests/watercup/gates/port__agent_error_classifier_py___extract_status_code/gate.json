@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_error_classifier__extract_status_code",
+  "c_fn": "ec_extract_status_code",
   "py_module": "agent/error_classifier.py",
   "py_fn": "_extract_status_code",
   "inputs": [
@@ -15,11 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\agent\\error_classifier.c",
-    "src\\hermes_cli\\model_catalog.c"
+    "src/agent/error_classifier_bits.c"
   ],
   "cflags": [
     "-I",

@@ -14,14 +14,11 @@
 /* Port of Python agent/error_classifier.py:is_auth */
 /* Check if the error reason is an authentication error.
  * Note: The PoP annotation maps to error_is_auth in the header. */
+int ec_is_auth(const char *reason);
+
 int cli_agent_error_classifier_is_auth(const char *reason)
 {
-    if (!reason) return 0;
-    /* Check for auth-related failover reasons */
-    if (strcmp(reason, "auth") == 0 || strcmp(reason, "auth_permanent") == 0) {
-        return 1;
-    }
-    return 0;
+    return ec_is_auth(reason);
 }
 
 /* PoP: cli_agent_error_classifier__extract_status_code @ agent/error_classifier.py:_extract_status_code */
@@ -29,96 +26,22 @@ int cli_agent_error_classifier_is_auth(const char *reason)
 /* Port of Python agent/error_classifier.py:_extract_status_code */
 /* Walk the error and its cause chain to find an HTTP status code. */
 /* In C, we extract from a JSON error representation. */
+int ec_extract_status_code(const char *exc_json);
+
 int cli_agent_error_classifier__extract_status_code(const char *error_json)
 {
-    if (!error_json) return 0;
-
-    /* Look for "status_code" or "status" in the JSON error */
-    const char *key;
-
-    key = strstr(error_json, "\"status_code\"");
-    if (key) {
-        key += 13; /* skip '"status_code"' */
-        while (*key == ' ' || *key == '\t' || *key == ':') key++;
-        int code = atoi(key);
-        if (code >= 100 && code < 600) return code;
-    }
-
-    key = strstr(error_json, "\"status\"");
-    if (key) {
-        key += 8; /* skip '"status"' */
-        while (*key == ' ' || *key == '\t' || *key == ':') key++;
-        int code = atoi(key);
-        if (code >= 100 && code < 600) return code;
-    }
-
-    return 0; /* not found */
+    return ec_extract_status_code(error_json);
 }
 
 /* PoP: cli_agent_error_classifier__extract_error_body @ agent/error_classifier.py:_extract_error_body */
 
 /* Port of Python agent/error_classifier.py:_extract_error_body */
 /* Extract the structured error body from an SDK exception. */
+char *ec_extract_error_body(const char *exc_json);
+
 char *cli_agent_error_classifier__extract_error_body(const char *error_json)
 {
-    if (!error_json) {
-        return strdup("{}");
-    }
-
-    /* Try to extract the "body" field from JSON */
-    const char *body = strstr(error_json, "\"body\"");
-    if (body) {
-        body += 6; /* skip '"body"' */
-        while (*body == ' ' || *body == '\t' || *body == ':') body++;
-        if (*body == '{') {
-            /* Find matching closing brace */
-            int depth = 0;
-            const char *end = body;
-            for (; *end; end++) {
-                if (*end == '{') depth++;
-                else if (*end == '}') {
-                    depth--;
-                    if (depth == 0) { end++; break; }
-                }
-            }
-            size_t len = (size_t)(end - body);
-            char *result = (char *)malloc(len + 1);
-            if (result) {
-                memcpy(result, body, len);
-                result[len] = '\0';
-                return result;
-            }
-        }
-    }
-
-    /* Try response.json() equivalent: look for "error" field */
-    const char *err = strstr(error_json, "\"error\"");
-    if (err) {
-        err += 7; /* skip '"error"' */
-        while (*err == ' ' || *err == '\t' || *err == ':') err++;
-        if (*err == '{') {
-            int depth = 0;
-            const char *end = err;
-            for (; *end; end++) {
-                if (*end == '{') depth++;
-                else if (*end == '}') {
-                    depth--;
-                    if (depth == 0) { end++; break; }
-                }
-            }
-            size_t len = (size_t)(end - err);
-            char *result = (char *)malloc(len + 3);
-            if (result) {
-                result[0] = '{';
-                memcpy(result + 1, err, len);
-                result[len + 1] = '}';
-                result[len + 2] = '\0';
-                return result;
-            }
-        }
-    }
-
-    return strdup("{}");
+    return ec_extract_error_body(error_json);
 }
 
 /* PoP: cli_agent_error_classifier__extract_message @ agent/error_classifier.py:_extract_message */

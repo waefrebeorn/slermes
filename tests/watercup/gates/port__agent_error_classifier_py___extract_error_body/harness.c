@@ -10,7 +10,7 @@
 #include <string.h>
 #include "watercup.h"
 
-extern char * cli_agent_error_classifier__extract_error_body(const char *error_json);
+extern char * ec_extract_error_body(const char *error_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _extract_error_body <input>...\n", argv[0]); return 2; }
@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
         (void)idx;
         (void)n;
         WCUP_BEGIN("_extract_error_body");
-        char *r = cli_agent_error_classifier__extract_error_body(argv[i]);
+        char *r = ec_extract_error_body(argv[i]);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];
