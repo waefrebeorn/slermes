@@ -1,0 +1,33 @@
+{
+  "name": "real__agent_model_metadata_py___longest_key_match",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_longest_key_match",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "_longest_key_match",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"table\": [[\"gpt-5\", 128000], [\"gpt-5.4-mini\", 256000]], \"model\": \"gpt-5.4-mini\"}",
+    "{\"table\": [[\"gpt-5.4-mini\", 256000], [\"gpt-5\", 128000]], \"model\": \"gpt-5.4-mini\"}",
+    "{\"table\": [[\"ai-glm\", 111], [\"glm-5\", 222]], \"model\": \"z-ai-glm-5-3\"}",
+    "{\"table\": [[\"glm-5\", 222], [\"ai-glm\", 111]], \"model\": \"z-ai-glm-5-3\"}",
+    "{\"table\": [[\"glm\", 1], [\"glm-5.3\", 2]], \"model\": \"glm-5.3\"}",
+    "{\"table\": [[\"glm\", 1], [\"glm-5.3\", 2]], \"model\": \"nothing-here\"}",
+    "{\"table\": [[\"solar-pro\", 5], [\"solar-pro-\", 6]], \"model\": \"vendor/solar-pro-x\"}",
+    "{\"table\": [[\"solar-pro\", 5], [\"solar-pro-\", 6]], \"model\": \"solar-pro-5\"}",
+    "{\"table\": [], \"model\": \"anything\"}",
+    "{\"table\": [[\"a\", 1]], \"model\": \"\"}"
+  ],
+  "note": "longest key first; ties keep TABLE order (stable reverse sort); family-default keys and the solar fold both exercised",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 10/10 against LIVE Python. Two ordering facts are pinned: longest key first, so gpt-5.4-mini beats its gpt-5 catch-all regardless of table position; and -- because Python's sorted(..., reverse=True) is STABLE -- equal-length keys keep TABLE ORDER, so the fixture pair ('ai-glm' before 'glm-5') must answer 'ai-glm' and the reversed table must answer 'glm-5'. A non-stable sort would pass the first and fail the second. Also covers the solar family-default key ('solar-pro-' as the last path segment) and the empty-string model."
+}
