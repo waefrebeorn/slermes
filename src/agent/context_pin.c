@@ -38,29 +38,34 @@ const char *w6_contextpin_633375_context_pin_suffix(int ck, const char *cv, int 
     return cp_pinned(ck, cv, pk, pv) ? " (pinned)" : "";
 }
 
-/* Python is_fallback_context_length early-guards on type/positivity/model; when the
- * model is empty (all fixtures here) it returns False without consulting the DB. */
-static int cp_fallback(int ck, const char *cv, const char *model) {
+/* is_fallback_context_length: an int, positive, and a non-empty model name, then the recorded-
+ * defaults store decides. The store is the same one the resolver writes through
+ * mm_recorded_resolution, so this agrees with every source the resolver consults instead of
+ * re-deriving the answer from the number. */
+extern int mm_was_context_defaulted(long ctx, const char *profile_home, const char *model,
+                                    const char *base_url);
+
+static int cp_fallback(int ck, const char *cv, const char *model, const char *base_url) {
     long long n;
-    if (ck != W6_CP_INT) return 0;
+    if (ck != W6_CP_INT) return 0;              /* type(x) is int (not bool, not float) */
     n = strtoll(cv ? cv : "0", NULL, 10);
     if (n <= 0) return 0;
     if (!model || !*model) return 0;
-    /* Live DB lookup (agent.context_default_record.was_context_defaulted) is not
-     * available in the C side; fixtures keep model empty, so this is unreachable. */
-    return 0;
+    return mm_was_context_defaulted((long)n, "", model, base_url ? base_url : "");
 }
 
 const char *w6_contextpin_633375_context_window_marker(int ck, const char *cv, int pk,
-                                                       const char *pv, const char *model) {
+                                                       const char *pv, const char *model,
+                                                       const char *base_url) {
     if (cp_pinned(ck, cv, pk, pv)) return "pinned";
-    if (cp_fallback(ck, cv, model)) return "fallback";
+    if (cp_fallback(ck, cv, model, base_url)) return "fallback";
     return "";
 }
 
 const char *w6_contextpin_633375_context_window_suffix(int ck, const char *cv, int pk,
-                                                       const char *pv, const char *model) {
-    const char *m = w6_contextpin_633375_context_window_marker(ck, cv, pk, pv, model);
+                                                       const char *pv, const char *model,
+                                                       const char *base_url) {
+    const char *m = w6_contextpin_633375_context_window_marker(ck, cv, pk, pv, model, base_url);
     if (!strcmp(m, "pinned")) return " (pinned)";
     if (!strcmp(m, "fallback")) return " (fallback)";
     return "";

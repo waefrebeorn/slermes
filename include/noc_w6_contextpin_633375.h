@@ -28,16 +28,16 @@ const char *w6_contextpin_633375_context_pin_suffix(int context_kind, const char
                                                     int config_kind, const char *config_value);
 
 /* PoP: w6_contextpin_633375_context_window_marker @ agent/context_pin.py:context_window_marker
- * Fallback needs the live agent.context_default_record DB; fixtures use an empty model
- * so the fallback branch is False by the function's own early guard. */
+ * The fallback branch reads the recorded-defaults store (mm_was_context_defaulted), so base_url
+ * is part of the question -- the reference keys records by (model, base_url). */
 const char *w6_contextpin_633375_context_window_marker(int context_kind, const char *context_value,
                                                        int config_kind, const char *config_value,
-                                                       const char *model);
+                                                       const char *model, const char *base_url);
 
 /* PoP: w6_contextpin_633375_context_window_suffix @ agent/context_pin.py:context_window_suffix */
 const char *w6_contextpin_633375_context_window_suffix(int context_kind, const char *context_value,
                                                        int config_kind, const char *config_value,
-                                                       const char *model);
+                                                       const char *model, const char *base_url);
 
 #ifdef __cplusplus
 }

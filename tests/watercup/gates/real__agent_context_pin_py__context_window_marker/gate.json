@@ -1,0 +1,34 @@
+{
+  "name": "real__agent_context_pin_py__context_window_marker",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "w6_contextpin_633375_context_window_marker",
+  "py_module": "agent/context_pin.py",
+  "py_fn": "context_window_marker",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"ctx\": 128000, \"cfg\": null, \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": null, \"model\": \"m\", \"base_url\": \"http://h\"}",
+    "{\"ctx\": 64000, \"cfg\": null, \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": 128000, \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": 0, \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": null, \"model\": \"\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": null, \"model\": \"other\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": null, \"model\": \"m\", \"base_url\": \"http://h/\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 0, \"cfg\": null, \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 0, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": null, \"ctx_kind\": \"bool\", \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"ctx\": 128000, \"cfg\": 128000, \"ctx_kind\": \"float\", \"model\": \"m\", \"base_url\": \"http://h\", \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}"
+  ],
+  "note": "pinned wins over fallback; fallback reads the recorded store keyed by model+base_url; bool/float/str ctx are not ints",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 11/11 against LIVE Python. The C port shipped a stub here: cp_fallback() returned 0 unconditionally, with the comment 'live DB lookup is not available in the C side; fixtures keep model empty, so this is unreachable' -- i.e. the fallback label could NEVER appear no matter what the resolver recorded. It now reads the real recorded-defaults store, so the label agrees with every source the resolver consulted instead of re-deriving the answer from the number.\n\nPinned: 'pinned' WINS over 'fallback' (a configured model.context_length is a pin even if the value was also recorded as a default); the fallback branch needs an int -- bool, float and str are not ints, exactly as type(x) is int says; a zero/negative window is not a fallback; an empty model is not a fallback; records are keyed by model AND base_url, so another model's record and a trailing-slash base_url behave differently.\n\nThe record is written through the real recorded-resolution path on both sides (the resolver marks itself as defaulting), never by poking the store directly."
+}
