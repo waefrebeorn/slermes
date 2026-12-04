@@ -107,12 +107,17 @@ SLERMES_OBJS = $(PHASE5_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_PORT
 # The recipes below decide the entry point and the duplicate resolution, so a change to this
 # makefile must force a relink -- otherwise an edit to ENTRY_FIX/DEDUP is silently ignored because
 # every object is already newer than the binary.
+# curses is our own now (lib/libcurses); the filter keeps only a stray -L path.
+# NOTE: this comment sits on its OWN line. It used to be spliced into the middle
+# of the $(CC) continuation below, so the shell saw a `#` that swallowed the rest
+# of that logical line and then tried to RUN the following continuation as a
+# command -- `make: *** [build/targets.mk:115: slermes] Error 127 (ignored)` --
+# which meant the curses/panel/whisper flags never reached the link at all.
 slermes: $(SLERMES_OBJS) build/targets.mk build/objects.mk
 	@: > slermes.link.rsp; for o in $^; do case "$$o" in *.mk) continue;; esac; echo $$o >> slermes.link.rsp; done
 	$(DEDUP_CMD)
 	$(ENTRY_FIX)
 	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp -lucrtbase $(filter-out -lz -lpthread,$(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS)) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lbcrypt -lcrypt32 -lmoldname -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lgdi32 -lopengl32 \
-		# curses is our own now (lib/libcurses); the filter keeps only a stray -L path.
 		$(filter-out -lncursesw -lncurses -lpanelw -lpanel -ltinfo,$(NCURSES_LIBS) $(PANEL_LIBS) $(TINFO_LIBS)) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@rm -f slermes.link.rsp

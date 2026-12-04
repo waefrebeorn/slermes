@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_name_suggests_minimax_m3",
+  "c_fn": "mmd_model_name_suggests_minimax_m3",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_name_suggests_minimax_m3",
   "inputs": [
-    "hello",
-    "world",
+    "minimax-m3",
+    "MiniMax-M3",
+    "minimax/minimax-m3",
+    "x-minimax-m3-y",
+    "minimax_m3",
+    "minimax-m2",
     "",
-    "test123",
-    "NULL"
+    "MINIMAX-M3-TURBO"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___model_name_suggests_minimax_m3"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is exactly `\"minimax-m3\" in model.lower()`; the old port also accepted the UNDERSCORE form minimax_m3, answering true for an id live Python treats as a different model."
 }

@@ -1,6 +1,7 @@
-"""twin for agent/model_metadata.py:_model_name_suggests_minimax_m3 (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/model_metadata.py:_model_name_suggests_minimax_m3."""
+import json
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):

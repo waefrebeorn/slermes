@@ -12,6 +12,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include "hermes_json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -71,12 +72,34 @@ bool mmd_is_known_provider_base_url(const char *base_url) {
 }
 
 /* PoP: mmd_iter_nested_dicts @ agent/model_metadata.py:_iter_nested_dicts */
-long mmd_iter_nested_dicts(const char *json) {
-    /* Python: count nested dicts. */
-    if (!json) return 0;
-    long count = 0;
-    for (const char *p = json; *p; p++) if (*p == '{') count++;
-    return count;
+/* Python is a DFS GENERATOR: a dict yields ITSELF, then recurses into its values
+ * in insertion order; a list recurses into its items; anything else yields
+ * nothing. The old body counted '{' characters -- wrong on three counts: it
+ * ignored order (which decides _extract_first_int's first match), counted braces
+ * inside strings, and counted objects that are never yielded as dicts.
+ *
+ * Returns the yielded dicts as a JSON array, in yield order. */
+static void mmd_collect_dicts(const json_t *node, json_t *out) {
+    if (!node) return;
+    if (node->type == JSON_OBJECT) {
+        json_append(out, json_copy(node));
+        size_t n = json_object_size(node);
+        for (size_t i = 0; i < n; i++) mmd_collect_dicts(json_object_get_at(node, i), out);
+    } else if (node->type == JSON_ARRAY) {
+        size_t n = json_len(node);
+        for (size_t i = 0; i < n; i++) mmd_collect_dicts(json_get(node, i), out);
+    }
+}
+
+char *mmd_iter_nested_dicts(const char *json) {
+    json_t *root = json ? json_parse(json, NULL) : NULL;
+    json_t *out = json_array();
+    if (!out) { if (root) json_free(root); return NULL; }
+    mmd_collect_dicts(root, out);
+    char *s = json_serialize(out);
+    json_free(out);
+    if (root) json_free(root);
+    return s ? s : strdup("[]");
 }
 
 /* PoP: mmd_get_context_cache_path @ agent/model_metadata.py:_get_context_cache_path */
@@ -133,26 +156,71 @@ bool mmd_model_name_suggests_kimi(const char *model) {
 }
 
 /* PoP: mmd_model_name_suggests_minimax_m3 @ agent/model_metadata.py:_model_name_suggests_minimax_m3 */
+/* Python is exactly `"minimax-m3" in model.lower()`. The old body also accepted
+ * "minimax_m3" (underscore), which Python does NOT -- it answered true for an
+ * id the live code treats as a different model. */
 bool mmd_model_name_suggests_minimax_m3(const char *model) {
-    /* Python: MiniMax-M3 family. */
     if (!model) return false;
     char *l = lowerdup(model);
     if (!l) return false;
-    bool r = strstr(l, "minimax-m3") != NULL || strstr(l, "minimax_m3") != NULL;
+    bool r = strstr(l, "minimax-m3") != NULL;
     free(l);
     return r;
 }
 
 /* PoP: mmd_count_image_tokens @ agent/model_metadata.py:_count_image_tokens */
-long mmd_count_image_tokens(const char *content_json) {
-    /* Python: count image parts; token cost. */
-    if (!content_json) return 0;
-    long count = 0;
-    const char *p = content_json;
-    while ((p = strstr(p, "image_url")) != NULL) {
-        count++;
-        p += 9;
+/* Python counts image-like content PARTS of a message and multiplies by the
+ * per-image token cost:
+ *   count  = parts(msg["content"],              {image, image_url, input_image})
+ *   count += parts(msg["_anthropic_content_blocks"], {image})
+ *   if isinstance(content, dict) and content.get("_multimodal"):
+ *       count += parts(content["content"], {image, image_url})
+ *   count += parts(msg["output"],               {image, image_url, input_image})
+ *   return count * cost_per_image
+ * The old body strstr'd "image_url" anywhere in the text and returned a made-up
+ * "85 base + 170 per tile" heuristic: wrong counter, wrong multiplier, and it
+ * counted the key even when the part's type was not an image part. */
+static long mmd_count_parts(const json_t *parts, const char *const *types, size_t ntypes) {
+    if (!parts || parts->type != JSON_ARRAY) return 0;
+    long c = 0;
+    size_t n = json_len(parts);
+    for (size_t i = 0; i < n; i++) {
+        json_t *part = json_get(parts, i);
+        if (!part || part->type != JSON_OBJECT) continue;
+        json_t *t = json_obj_get(part, "type");
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        for (size_t k = 0; k < ntypes; k++)
+            if (strcmp(t->str_val, types[k]) == 0) { c++; break; }
     }
-    /* 85 base + 170 per 512px tile heuristic */
-    return count > 0 ? 85 + 170 * (count - 1) : 0;
+    return c;
+}
+
+static int mmd_truthy(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+    case JSON_NULL:   return 0;
+    case JSON_BOOL:   return v->bool_val ? 1 : 0;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && *v->str_val;
+    case JSON_ARRAY:  return json_len(v) != 0;
+    case JSON_OBJECT: return json_object_size(v) != 0;
+    }
+    return 0;
+}
+
+long mmd_count_image_tokens(const char *msg_json, long cost_per_image) {
+    json_t *msg = msg_json ? json_parse(msg_json, NULL) : NULL;
+    if (!msg || msg->type != JSON_OBJECT) { if (msg) json_free(msg); return 0; }
+    static const char *IMG[] = { "image", "image_url", "input_image" };
+    static const char *ONE[] = { "image" };
+    static const char *TWO[] = { "image", "image_url" };
+    json_t *content = json_obj_get(msg, "content");
+    long count = mmd_count_parts(content, IMG, 3);
+    count += mmd_count_parts(json_obj_get(msg, "_anthropic_content_blocks"), ONE, 1);
+    if (content && content->type == JSON_OBJECT &&
+        mmd_truthy(json_obj_get(content, "_multimodal")))
+        count += mmd_count_parts(json_obj_get(content, "content"), TWO, 2);
+    count += mmd_count_parts(json_obj_get(msg, "output"), IMG, 3);
+    json_free(msg);
+    return count * cost_per_image;
 }

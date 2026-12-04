@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_count_image_tokens",
+  "c_fn": "mmd_count_image_tokens",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_count_image_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"msg\":{\"content\":[{\"type\":\"image\"},{\"type\":\"image_url\"},{\"type\":\"text\"}]},\"cost_per_image\":85}",
+    "{\"msg\":{\"content\":[{\"type\":\"image\"}],\"output\":[{\"type\":\"input_image\"},{\"type\":\"image_url\"}]},\"cost_per_image\":3}",
+    "{\"msg\":{\"content\":{\"_multimodal\":true,\"content\":[{\"type\":\"image\"},{\"type\":\"image_url\"},{\"type\":\"text\"}]}},\"cost_per_image\":10}",
+    "{\"msg\":{\"content\":{\"_multimodal\":{\"any\":\"truthy\"},\"content\":[{\"type\":\"image\"}]}},\"cost_per_image\":7}",
+    "{\"msg\":{\"_anthropic_content_blocks\":[{\"type\":\"image\"},{\"type\":\"image\"}]},\"cost_per_image\":7}",
+    "{\"msg\":{\"content\":\"plain string, mentions image_url\"},\"cost_per_image\":85}",
+    "{\"msg\":{\"content\":{\"_multimodal\":false,\"content\":[{\"type\":\"image\"}]}},\"cost_per_image\":5}",
+    "{\"msg\":{\"content\":[{\"type\":\"TEXT\"}],\"output\":[{\"type\":\"Image\"}]},\"cost_per_image\":4}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python with five distinct non-zero results (170, 9, 20, 7, 14) plus three zeros. The old port strstr'd \"image_url\" in the raw text and returned an invented '85 base + 170 per tile' number: wrong counter, wrong multiplier."
 }

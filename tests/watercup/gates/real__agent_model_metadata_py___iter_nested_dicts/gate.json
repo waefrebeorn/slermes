@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_iter_nested_dicts",
+  "c_fn": "mmd_iter_nested_dicts",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_iter_nested_dicts",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":1,\"b\":{\"c\":2,\"d\":[{\"e\":3},4,{\"f\":{\"g\":5}}]},\"h\":[{\"i\":6}]}",
+    "{\"x\":{\"y\":{\"z\":{\"w\":1}}}}",
+    "[{\"a\":1},[{\"b\":2},[{\"c\":3}]]]",
+    "{\"k\":[1,2,\"3\",{\"deep\":true}]}",
+    "{\"only\":1}",
+    "[]",
+    "{\"list_of_scalars\":[1,\"two\",false,null]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 7/7 cups MATCH LIVE Python, all seven distinct. Python is a DFS generator (dict yields itself, then values in insertion order; list recurses into items; other types yield nothing). The old port counted '{' characters -- wrong order, wrong set, and fooled by braces inside strings."
 }
