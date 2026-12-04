@@ -191,6 +191,13 @@ static void req_pump(req_t *r) {
                 r->ssl = SSL_new(ssl_ctx_get());
                 SSL_set_fd(r->ssl, r->fd);
                 SSL_set_connect_state(r->ssl);
+                /* SNI must be sent before the handshake, and it must be the *name*, not the vetted IP
+                 * we dialled: a server behind a shared address picks its certificate by SNI, and
+                 * certificate verification compares the certificate to the name the user asked for.
+                 * Without this, example.com's handshake fails while github.com's happens to pass --
+                 * which is exactly how this bug looked. */
+                SSL_ctrl(r->ssl, SSL_CTRL_SET_TLSEXT_HOSTNAME, TLSEXT_NAMETYPE_host_name,
+                         (void *)r->url.host);
                 r->state = ST_HANDSHAKE;
             } else {
                 r->state = ST_WRITE;
