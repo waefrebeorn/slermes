@@ -2129,9 +2129,6 @@ def main():
     return 1 if overall_fail else 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 def _msvcrt_compat_obj():
     """The prebuilt OpenSSL references the msvcrt import pointer __imp__vsnprintf, which a
     mingw-w64 ucrt runtime does not export; every gate whose archive members reach libcrypto
@@ -2142,3 +2139,7 @@ def _msvcrt_compat_obj():
         subprocess.run(_compiler() + ["-c", src, "-o", obj], capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
     return obj
+
+
+if __name__ == "__main__":
+    sys.exit(main())

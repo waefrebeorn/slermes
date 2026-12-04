@@ -21,7 +21,11 @@ static void trace_one(const char *input) {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s <string_or_NULL>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        /* "NULL" is the gate's sentinel for a null pointer, not a five-letter string. The twin converts
+         * it to Python None; passing the literal made the C side title-case "NULL" into "Null" and
+         * diverge on the one cup that was supposed to test the null path. */
+        const char *arg = strcmp(argv[i], "NULL") == 0 ? NULL : argv[i];
+        trace_one(arg);
     }
     return 0;
 }
