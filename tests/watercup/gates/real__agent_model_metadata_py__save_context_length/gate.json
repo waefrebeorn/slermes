@@ -3,28 +3,31 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "save_context_length",
+  "c_fn": "mm_save_context_length",
   "py_module": "agent/model_metadata.py",
   "py_fn": "save_context_length",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}",
+    "{\"file\": \"context_lengths:\\n  m@http://h:1: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 0, \"source\": \"\"}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": -5, \"source\": \"\"}",
+    "{\"file\": \"context_lengths:\\n  m@http://h:1: 8192\\nbedrock_confirmed_v1:\\n  m@http://h:1: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"bedrock-confirmed-v1\"}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1///\", \"length\": 128000, \"source\": \"\"}",
+    "{\"file\": \"context_lengths:\\n  m@http://h:1: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 4096, \"source\": \"\"}",
+    "{\"file\": \"bedrock_confirmed_v1:\\n  m@http://h:1/: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}"
+  ],
+  "note": "non-positive guard, trailing-slash canonical key, provenance revocation for the alias triple, no-op skip, YAML write",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 9/9 against LIVE Python on the first run. The C body that existed was a DIFFERENT function wearing the name: no non-positive guard, no source parameter, no provenance revocation, key built from the RAW base_url (so /v1 and /v1/ were two entries), and it serialised JSON into a .yaml path. The port is now: length <= 0 returns without touching the file; key = model@base_url with trailing slashes stripped; the alias triple (key, model@base_url, key/) is popped from bedrock_confirmed_v1 on EVERY generic write so an older writer cannot leave mismatched evidence, then re-asserted only for source == bedrock-confirmed-v1; and the write is skipped when both the value and the confirmed map are unchanged."
 }

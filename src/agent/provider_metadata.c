@@ -2393,62 +2393,17 @@ json_t *provider_context_cache_load(void) {
 }
 
 /* ---- save_context_length (name parity) ---- */
-/* Port of Python model_metadata.save_context_length().
- * Saves model@base_url -> length entry to the cache file.
- * Creates the file if it doesn't exist. */
+/* Thin wrapper over mm_save_context_length (model_metadata.c), which is the faithful port:
+ * non-positive guard, trailing-slash-canonical key, provenance revocation for the alias
+ * triple, no-op skip, YAML write. The old body here had NONE of that -- it keyed on the raw
+ * base_url, wrote JSON to a .yaml path, and ignored the source. */
+extern void mm_save_context_length(const char *model, const char *base_url, long length,
+                                   const char *source);
+
 /* PoP: save_context_length @ agent/model_metadata.py:save_context_length */
 int save_context_length(const char *model, const char *base_url, int length) {
     if (!model || !base_url) return 0;
-
-    /* Build cache key: model@base_url */
-    size_t key_len = strlen(model) + 1 + strlen(base_url) + 1;
-    char *key = malloc(key_len);
-    if (!key) return 0;
-    snprintf(key, key_len, "%s@%s", model, base_url);
-
-    /* Load existing cache or create new */
-    json_t *cache = provider_context_cache_load();
-    if (!cache)
-        cache = json_object();
-
-    /* Check if already stored with same value */
-    json_t *existing = json_obj_get(cache, key);
-    if (existing && existing->type == JSON_NUMBER) {
-        int existing_val = (int)existing->num_val;
-        if (existing_val == length) {
-            free(key);
-            json_free(cache);
-            return 1; /* Already stored */
-        }
-    }
-
-    /* Update or add entry */
-    json_set(cache, key, json_number((double)length));
-
-    /* Serialize and write */
-    char *json_str = json_serialize(cache);
-    if (!json_str) {
-        free(key);
-        json_free(cache);
-        return 0;
-    }
-
-    char path[HERMES_PATH_MAX];
-    provider_context_cache_path(path, sizeof(path));
-
-    FILE *f = fopen(path, "w");
-    if (!f) {
-        free(key);
-        free(json_str);
-        json_free(cache);
-        return 0;
-    }
-    fwrite(json_str, 1, strlen(json_str), f);
-    fclose(f);
-
-    free(key);
-    free(json_str);
-    json_free(cache);
+    mm_save_context_length(model, base_url, (long)length, "");
     return 1;
 }
 

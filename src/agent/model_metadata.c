@@ -828,6 +828,50 @@ json_t *mm_load_context_cache(void)
     return out;
 }
 
+/* Shallow equality for the flat string->number maps the cache stores. */
+static int mm_jobj_eq(const json_t *a, const json_t *b)
+{
+    if (!a || !b) return a == b;
+    if (a->type != JSON_OBJECT || b->type != JSON_OBJECT) {
+        char *x = json_serialize(a), *y = json_serialize(b);
+        int same = x && y && strcmp(x, y) == 0;
+        free(x); free(y);
+        return same;
+    }
+    if (a->c.count != b->c.count) return 0;
+    for (size_t i = 0; i < a->c.count; i++) {
+        json_t *bv = json_obj_get(b, a->c.keys[i]);
+        if (bv == NULL) return 0;
+        char *x = json_serialize(a->c.items[i]), *y = json_serialize(bv);
+        int same = x && y && strcmp(x, y) == 0;
+        free(x); free(y);
+        if (!same) return 0;
+    }
+    return 1;
+}
+
+static void mm_jobj_pop(json_t *o, const char *key)
+{
+    if (!o || o->type != JSON_OBJECT || !key) return;
+    if (!json_obj_get(o, key)) return;
+    json_t *nb = json_object();
+    if (!nb) return;
+    for (size_t i = 0; i < o->c.count; i++)
+        if (strcmp(o->c.keys[i], key) != 0)
+            json_set(nb, o->c.keys[i], json_copy(o->c.items[i]));
+    /* swap the storage into `o` and free the OLD arrays through nb */
+    char **old_keys = o->c.keys;
+    json_t **old_items = o->c.items;
+    size_t old_count = o->c.count;
+    o->c.keys = nb->c.keys;
+    o->c.items = nb->c.items;
+    o->c.count = nb->c.count;
+    nb->c.keys = old_keys;
+    nb->c.items = old_items;
+    nb->c.count = old_count;
+    json_free(nb);
+}
+
 /* PoP: mm_write_context_cache @ agent/model_metadata_cache.py:_write_context_cache */
 /* Python: document = {"context_lengths": cache}; if bedrock_confirmed: add
  * "bedrock_confirmed_v1"; then atomic_yaml_write(path, document). The atomic part is the
@@ -855,6 +899,68 @@ int mm_write_context_cache(const json_t *cache, const json_t *bedrock_confirmed)
     json_free(doc);
     free(path);
     return rc;
+}
+
+char *mm_context_cache_key(const char *model, const char *base_url);
+
+/* PoP: mm_save_context_length @ agent/model_metadata.py:save_context_length */
+/* Persist a discovered context length under model@base_url.
+ *
+ * Python, in order:
+ *   1. length <= 0 is always a bug (get_model_context_length would return 0 because
+ *      `0 is not None`) -> warn and return WITHOUT touching the file.
+ *   2. key = model@base_url with trailing slashes stripped (_context_cache_key).
+ *   3. Reload the document; cache = context_lengths or {}; confirmed =
+ *      bedrock_confirmed_v1 or {} (only if it is a dict).
+ *   4. GENERIC WRITES REVOKE PROVENANCE: pop the key, "model@base_url" and "key/" from
+ *      confirmed even when the number is unchanged, so an older writer cannot leave
+ *      mismatched evidence behind. `source == "bedrock-confirmed-v1"` then re-asserts it.
+ *   5. Skip the write when the value AND the confirmed map are unchanged.
+ *      (The old body had no source, no guard, no revocation, used the raw base_url as the
+ *      key and wrote JSON instead of YAML.) */
+void mm_save_context_length(const char *model, const char *base_url, long length,
+                            const char *source)
+{
+    if (length <= 0) return;
+
+    char *key = mm_context_cache_key(model, base_url);
+    if (!key) return;
+
+    json_t *doc = mm_load_context_cache_document();
+    json_t *cache_src = json_obj_get(doc, "context_lengths");
+    json_t *cache = (cache_src && cache_src->type == JSON_OBJECT) ? json_copy(cache_src)
+                                                                 : json_object();
+    json_t *conf_src = json_obj_get(doc, "bedrock_confirmed_v1");
+    json_t *confirmed = (conf_src && conf_src->type == JSON_OBJECT) ? json_copy(conf_src)
+                                                                    : json_object();
+    json_t *old_confirmed = json_copy(confirmed);
+
+    /* alias triple: key, "model@base_url", "key/" */
+    char *legacy = NULL;
+    if (asprintf(&legacy, "%s@%s", model ? model : "", base_url ? base_url : "") < 0) legacy = NULL;
+    char *slash = NULL;
+    if (asprintf(&slash, "%s/", key) < 0) slash = NULL;
+    mm_jobj_pop(confirmed, key);
+    if (legacy) mm_jobj_pop(confirmed, legacy);
+    if (slash) mm_jobj_pop(confirmed, slash);
+
+    if (source && strcmp(source, "bedrock-confirmed-v1") == 0)
+        json_set(confirmed, key, json_number((double)length));
+
+    json_t *existing = json_obj_get(cache, key);
+    int same_value = existing && existing->type == JSON_NUMBER &&
+                     (long)existing->num_val == length;
+    if (same_value && mm_jobj_eq(confirmed, old_confirmed)) {
+        json_free(cache); json_free(confirmed); json_free(old_confirmed); json_free(doc);
+        free(legacy); free(slash); free(key);
+        return;
+    }
+
+    json_set(cache, key, json_number((double)length));
+    mm_write_context_cache(cache, confirmed);
+
+    json_free(cache); json_free(confirmed); json_free(old_confirmed); json_free(doc);
+    free(legacy); free(slash); free(key);
 }
 
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
