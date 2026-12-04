@@ -3,6 +3,39 @@
 
 struct json_t;
 
+/* PoP: w6_contextpin_633375_agent_context_marker @ agent/context_pin.py:agent_context_marker
+ *
+ * The reference reads an agent and its compressor with getattr(), so "attribute present" and
+ * "attribute set to None" are different answers. W6_CP_MISSING says the attribute does not exist
+ * (the getattr default applies); a W6_CP_NONE kind says it exists and is None. */
+#define W6_CP_MISSING (-1)
+
+typedef struct {
+    int pin_kind;               /* compressor._config_context_length; W6_CP_MISSING == absent */
+    const char *pin;
+    int window_kind;            /* compressor.context_length; W6_CP_MISSING == absent */
+    const char *window;
+    const char *model;          /* raw attributes, NULL == absent (compared against own[]) */
+    const char *provider;
+    const char *base_url;
+    int own_present;            /* compressor._context_default exists */
+    const char *own_model;      /* own[0], NULL == None */
+    const char *own_base_url;   /* own[1], NULL == None */
+    int own_window_kind;        /* type(own[2]); W6_CP_MISSING == None */
+    const char *own_window;
+} w6_cp_compressor;
+
+typedef struct {
+    const w6_cp_compressor *compressor;   /* NULL == no context_compressor */
+    int pin_kind;               /* agent._config_context_length */
+    const char *pin;
+    const char *model;
+    const char *provider;
+    const char *base_url;
+} w6_cp_agent;
+
+const char *w6_contextpin_633375_agent_context_marker(const w6_cp_agent *agent);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
