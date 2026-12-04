@@ -2396,9 +2396,12 @@ void add_model_aliases(json_t *cache, const char *model_id, json_t *entry) {
     /* Add primary entry */
     json_set(cache, model_id, json_copy(entry));
 
-    /* Add alias for bare model name (after first "/") */
+    /* Python: if "/" in model_id: cache.setdefault(model_id.split("/", 1)[1], entry).
+     * split("/", 1)[1] of "a/" is the EMPTY string, and setdefault creates that
+     * key -- this used to require a non-empty tail, so "a/" produced no alias at
+     * all. setdefault semantics: only when the key is absent. */
     const char *slash = strchr(model_id, '/');
-    if (slash && *(slash + 1)) {
+    if (slash) {
         const char *bare_model = slash + 1;
         json_t *existing = json_obj_get(cache, bare_model);
         if (!existing) {
