@@ -105,7 +105,15 @@ int main(int argc, char **argv) {
 
     pem_set anchors;
     memset(&anchors, 0, sizeof anchors);
-    if (load_pem(argv[1], &anchors) != 0) {
+    void *store_owner = NULL;
+    if (strcmp(argv[1], "STORE") == 0) {
+        extern size_t sler_ca_load_system_roots(sler_chain_cert *out, size_t max, void **owner);
+        anchors.count = sler_ca_load_system_roots(anchors.certs, MAX_CERTS, &store_owner);
+        if (anchors.count == 0) {
+            printf("FAIL cannot read the system ROOT store\n");
+            return 1;
+        }
+    } else if (load_pem(argv[1], &anchors) != 0) {
         printf("FAIL cannot load trust bundle %s\n", argv[1]);
         return 1;
     }
@@ -129,8 +137,10 @@ int main(int argc, char **argv) {
                                    sizeof why);
         check("chain verifies to a trusted anchor", rc == 0, why);
 
-        /* Removing an intermediate must break the path: the leaf alone cannot reach a root. */
-        if (chain.count > 1) {
+        /* Removing an intermediate must break the path -- unless the trust store itself carries
+         * intermediates (the Windows CA store does), in which case the leaf can still reach a root and
+         * the comparison would be measuring the store, not the verifier. */
+        if (chain.count > 1 && strcmp(argv[1], "STORE") != 0) {
             why[0] = 0;
             int rc2 = sler_chain_verify(chain.certs, 1, anchors.certs, anchors.count, now, why,
                                         sizeof why);
@@ -211,6 +221,7 @@ int main(int argc, char **argv) {
     }
 
     free(anchors.arena);
+    free(store_owner);
     printf(failures ? "FAILURES %d\n" : "ALL PASS\n", failures);
     return failures ? 1 : 0;
 }

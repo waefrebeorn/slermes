@@ -219,3 +219,126 @@ int sler_cert_matches_host(const sler_cert *cert, const char *host) {
     if (subject_cn(cert, &cn, &cn_len) != 0) return 0;
     return name_matches(cn, cn_len, host);
 }
+
+/* ------------------------------------------------------------------ X.501 name comparison */
+
+/* Attribute values may be PrintableString in one certificate and UTF8String in another; they are the
+ * same name. Compare decoded text, case-insensitively, with runs of spaces collapsed -- which is what
+ * RFC 5280 section 7.1 asks for and what comparing raw DER gets wrong. */
+static int decode_value(uint8_t tag, const uint8_t *v, size_t len, char *out, size_t cap) {
+    size_t o = 0;
+    if (tag == 0x1e) {                      /* BMPString: big-endian UTF-16 */
+        for (size_t i = 0; i + 1 < len; i += 2) {
+            unsigned cp = ((unsigned)v[i] << 8) | v[i + 1];
+            if (cp < 0x80) {
+                if (o + 1 < cap) out[o++] = (char)cp;
+            } else if (cp < 0x800) {
+                if (o + 2 < cap) {
+                    out[o++] = (char)(0xc0 | (cp >> 6));
+                    out[o++] = (char)(0x80 | (cp & 0x3f));
+                }
+            } else {
+                if (o + 3 < cap) {
+                    out[o++] = (char)(0xe0 | (cp >> 12));
+                    out[o++] = (char)(0x80 | ((cp >> 6) & 0x3f));
+                    out[o++] = (char)(0x80 | (cp & 0x3f));
+                }
+            }
+        }
+    } else {                                /* UTF8String, PrintableString, IA5String, T61String */
+        for (size_t i = 0; i < len && o + 1 < cap; i++) out[o++] = (char)v[i];
+    }
+    out[o] = 0;
+    return 0;
+}
+
+static int text_equal(const char *a, const char *b) {
+    /* case-insensitive, space runs collapsed, leading/trailing spaces ignored */
+    for (;;) {
+        while (*a == ' ') a++;
+        while (*b == ' ') b++;
+        if (!*a || !*b) return !*a && !*b;
+        char x = *a, y = *b;
+        if (x >= 'A' && x <= 'Z') x = (char)(x - 'A' + 'a');
+        if (y >= 'A' && y <= 'Z') y = (char)(y - 'A' + 'a');
+        if (x != y) return 0;
+        a++;
+        b++;
+    }
+}
+
+/* One RelativeDistinguishedName: a SET of AttributeTypeAndValue. Return 0 when the two sets hold the
+ * same OIDs with equal values, in any order. */
+static int rdn_equal(const uint8_t *a, size_t alen, const uint8_t *b, size_t blen) {
+    size_t count = 0;
+    const uint8_t *p = a, *end = a + alen;
+    while (p < end) {
+        uint8_t tag;
+        const uint8_t *body, *next;
+        size_t len;
+        if (tlv(p, end, &tag, &body, &len, &next) != 0 || tag != TAG_SEQUENCE) return 0;
+        p = next;
+        const uint8_t *q = body, *qend = body + len;
+        uint8_t t2;
+        const uint8_t *oid, *on;
+        size_t oid_len;
+        if (tlv(q, qend, &t2, &oid, &oid_len, &on) != 0 || t2 != TAG_OID) return 0;
+        uint8_t t3;
+        const uint8_t *val, *vn;
+        size_t val_len;
+        if (tlv(on, qend, &t3, &val, &val_len, &vn) != 0) return 0;
+
+        /* find the same OID in b */
+        int found = 0;
+        const uint8_t *r = b, *rend = b + blen;
+        while (r < rend && !found) {
+            uint8_t t4;
+            const uint8_t *rbody, *rnext;
+            size_t rlen;
+            if (tlv(r, rend, &t4, &rbody, &rlen, &rnext) != 0 || t4 != TAG_SEQUENCE) return 0;
+            r = rnext;
+            uint8_t t5;
+            const uint8_t *roid, *ron;
+            size_t roid_len;
+            if (tlv(rbody, rbody + rlen, &t5, &roid, &roid_len, &ron) != 0 || t5 != TAG_OID) continue;
+            if (roid_len != oid_len || memcmp(roid, oid, oid_len) != 0) continue;
+            uint8_t t6;
+            const uint8_t *rval, *rvn;
+            size_t rval_len;
+            if (tlv(ron, rbody + rlen, &t6, &rval, &rval_len, &rvn) != 0) continue;
+            char va[512], vb[512];
+            decode_value(t3, val, val_len, va, sizeof va);
+            decode_value(t6, rval, rval_len, vb, sizeof vb);
+            found = text_equal(va, vb);
+        }
+        if (!found) return 0;
+        count++;
+    }
+    return count > 0;
+}
+
+int sler_x509_name_eq(const uint8_t *a, size_t alen, const uint8_t *b, size_t blen) {
+    if (!a || !b) return 0;
+    if (alen == blen && memcmp(a, b, alen) == 0) return 1;      /* the common case, exactly equal DER */
+
+    uint8_t tag;
+    const uint8_t *ab, *an, *bb, *bn2;
+    size_t al, bl;
+    if (tlv(a, a + alen, &tag, &ab, &al, &an) != 0 || tag != TAG_SEQUENCE) return 0;
+    if (tlv(b, b + blen, &tag, &bb, &bl, &bn2) != 0 || tag != TAG_SEQUENCE) return 0;
+
+    const uint8_t *p = ab, *pend = ab + al;
+    const uint8_t *q = bb, *qend = bb + bl;
+    while (p < pend || q < qend) {
+        if (p >= pend || q >= qend) return 0;
+        uint8_t t1, t2;
+        const uint8_t *rb, *rn, *sb, *sn;
+        size_t rl, sl;
+        if (tlv(p, pend, &t1, &rb, &rl, &rn) != 0 || t1 != TAG_SET) return 0;
+        if (tlv(q, qend, &t2, &sb, &sl, &sn) != 0 || t2 != TAG_SET) return 0;
+        if (!rdn_equal(rb, rl, sb, sl)) return 0;
+        p = rn;
+        q = sn;
+    }
+    return 1;
+}

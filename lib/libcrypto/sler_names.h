@@ -20,6 +20,10 @@ extern "C" {
 
 int sler_cert_matches_host(const sler_cert *cert, const char *host);
 
+/* X.501 name equality: same RDNs, same attribute values, whatever string encoding each
+ * certificate happened to use. Raw DER comparison is not enough across issuers. */
+int sler_x509_name_eq(const uint8_t *a, size_t alen, const uint8_t *b, size_t blen);
+
 #ifdef __cplusplus
 }
 #endif

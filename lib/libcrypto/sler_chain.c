@@ -9,6 +9,7 @@
 #include "sler_ecc.h"
 #include "sler_hash.h"
 #include "sler_rsa.h"
+#include "sler_names.h"
 #include "sler_x509.h"
 
 #define CHAIN_MAX_DEPTH 8
@@ -145,7 +146,8 @@ int sler_chain_verify(const sler_chain_cert *chain, size_t chain_len,
 
         for (size_t i = 1; i < chain_len; i++) {
             if (same_bytes(current_der, current_der_len, chain[i].der, chain[i].len)) continue;
-            if (!same_bytes(current->issuer, current->issuer_len, certs[i].subject, certs[i].subject_len))
+            if (!sler_x509_name_eq(current->issuer, current->issuer_len, certs[i].subject,
+                                   certs[i].subject_len))
                 continue;
             if (verify_signed_by(current, &certs[i]) != 0) continue;
             next = &certs[i];
@@ -162,7 +164,8 @@ int sler_chain_verify(const sler_chain_cert *chain, size_t chain_len,
         for (size_t a = 0; a < anchor_len; a++) {
             sler_cert anchor;
             if (sler_cert_parse(anchors[a].der, anchors[a].len, &anchor) != 0) continue;
-            if (!same_bytes(current->issuer, current->issuer_len, anchor.subject, anchor.subject_len))
+            if (!sler_x509_name_eq(current->issuer, current->issuer_len, anchor.subject,
+                                   anchor.subject_len))
                 continue;
             if (verify_signed_by(current, &anchor) != 0) continue;
             return 0;
