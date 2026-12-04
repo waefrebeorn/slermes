@@ -975,52 +975,192 @@ int parse_context_limit_from_error(const char *error_msg) {
     return -1;
 }
 
-/* Parse available output tokens from a max_tokens-too-large error message.
- * Port of Python model_metadata.parse_available_output_tokens_from_error().
- * Returns available tokens, or -1 if not a max_tokens-too-large error. */
-/* PoP: parse_available_output_tokens_from_error @ agent/model_metadata.py:parse_available_output_tokens_from_error */
+/* Port of Python model_metadata.parse_available_output_tokens_from_error().
+ *
+ * Available OUTPUT tokens from a "max_tokens too large" error, or -1 for None. Distinct
+ * from "prompt too long" (which means compress): here input + requested_output exceeds
+ * the window, so the fix is a smaller max_tokens for THIS call and the context length
+ * must not be touched.
+ *
+ * Structure copied from Python, in Python's order:
+ *   0. phrase-GROUP gate -- _PARSEABLE_OUTPUT_CAP_SIGNALS, where a group matches only
+ *      when ALL of its phrases appear. "requested" alone is not enough.
+ *   1. the nine direct-cap patterns, most specific first, each requiring value >= 1.
+ *   2. OpenRouter/Nous parenthetical: maximum context length - text input - tool input.
+ *   3. _completion_split_budget: (N in the messages; M in the completion) -> ctx - N.
+ *   4. LM Studio / llama.cpp: window in TOKENS, prompt in CHARACTERS -> ctx - (chars+2)/3.
+ *   5. SGLang: explicit window AND input.
+ *   6. vLLM: window - input tokens; when max_tokens is the binding constraint ("at least
+ *      N input tokens") the budget is DERIVED, so halve the requested cap instead of
+ *      walking it down by the safety margin forever.
+ *
+ * Group numbers are explicit because POSIX ERE has no (?:...).
+ */
+static const char *const PAOC_SIGNALS[][4] = {
+    { "max_tokens", "available_tokens", NULL },
+    { "max_tokens", "available tokens", NULL },
+    { "in the output", "maximum context length", NULL },
+    { "maximum context length", "requested", "output tokens", NULL },
+    { "maximum context length", "in the completion", NULL },
+    { "maximum context length", "for the completion", NULL },
+    { "range of max_tokens should be", NULL },
+    { "exceeds model", "maximum output tokens", NULL },
+    { "output limit", NULL },
+    { "max_tokens", "maximum allowed number of output tokens", NULL },
+    { "max_tokens is too large", "supports at most", NULL },
+    { "tokens from the input messages", "tokens for the completion", NULL },
+    { "limited to", NULL },
+    { NULL, NULL, NULL, NULL }
+};
+
+static int paoc_any_group(const char *text)
+{
+    for (size_t g = 0; PAOC_SIGNALS[g][0]; g++) {
+        int all = 1;
+        for (size_t k = 0; PAOC_SIGNALS[g][k] && all; k++)
+            if (!strstr(text, PAOC_SIGNALS[g][k])) all = 0;
+        if (all) return 1;
+    }
+    return 0;
+}
+
+static const struct { const char *re; int group; } PAOC_PATTERNS[] = {
+    /* exceeds model(?:'s)? maximum output tokens\s*\(?\s*(\d+)\s*\)? */
+    { "exceeds model('s)? maximum output tokens\\s*\\(?\\s*(\\d+)\\s*\\)?", 2 },
+    /* max_tokens\s*:\s*\d+\s*>\s*(\d+)\s*,?\s*which is the maximum allowed number of output tokens */
+    { "max_tokens\\s*:\\s*[0-9]+\\s*>\\s*(\\d+)\\s*,?\\s*which is the maximum allowed number of output tokens", 1 },
+    /* range of max_tokens should be\s*\[\s*\d+\s*,\s*(\d+)\s*\] */
+    { "range of max_tokens should be\\s*\\[\\s*[0-9]+\\s*,\\s*(\\d+)\\s*\\]", 1 },
+    /* available_tokens[:\s]+(\d+) */
+    { "available_tokens[:\\s]+(\\d+)", 1 },
+    /* available\s+tokens[:\s]+(\d+) */
+    { "available\\s+tokens[:\\s]+(\\d+)", 1 },
+    /* output limit (?:of|is)\s*(\d+)  -- Switchyard */
+    { "output limit (of|is)\\s*(\\d+)", 2 },
+    /* supports at most\s+(\d+)\s*(?:completion\s+)?tokens  -- Azure OpenAI */
+    { "supports at most\\s+(\\d+)\\s*(completion\\s+)?tokens", 1 },
+    /* (?:max_tokens|max_completion_tokens) is limited to\s*(\d+)  -- Scaleway */
+    { "(max_tokens|max_completion_tokens) is limited to\\s*(\\d+)", 2 },
+    /* =\s*(\d+)\s*$ */
+    { "=\\s*(\\d+)\\s*$", 1 },
+    { NULL, 0 }
+};
+
+static hregex_t *g_paoc[16];
+static hregex_t *g_paoc_ctx, *g_paoc_parts, *g_paoc_split, *g_paoc_ctx_tok,
+                *g_paoc_chars, *g_paoc_sg_ctx, *g_paoc_sg_in, *g_paoc_vllm_in, *g_paoc_req_out;
+static int g_paoc_ready = 0;
+
+static void paoc_compile_all(void)
+{
+    if (g_paoc_ready) return;
+    size_t k = 0;
+    for (; PAOC_PATTERNS[k].re && k < 15; k++) g_paoc[k] = regex_compile(PAOC_PATTERNS[k].re, 0);
+    g_paoc_ctx      = regex_compile("maximum context length is (\\d+)", 0);
+    g_paoc_parts    = regex_compile("\\((\\d+)\\s+of text input,\\s*(\\d+)\\s+of tool input,\\s*(\\d+)\\s+in the output\\)", 0);
+    /* _COMPLETION_SPLIT_RE: \((d+)\s+(?:tokens\s+)?in (the messages|your prompt|the prompt)\s*[;,]\s*
+     *                      (d+)\s+(?:tokens\s+)?(?:in|for) the completion\) */
+    g_paoc_split    = regex_compile("\\((\\d+)\\s+(tokens\\s+)?in (the messages|your prompt|the prompt)\\s*[;,]\\s*(\\d+)\\s+(tokens\\s+)?(in|for) the completion\\)", 0);
+    g_paoc_ctx_tok  = regex_compile("maximum context length is (\\d+)\\s*token", 0);
+    g_paoc_chars    = regex_compile("prompt contains (\\d+)\\s*character", 0);
+    g_paoc_sg_ctx   = regex_compile("maximum context length of (\\d+)\\s*token", 0);
+    g_paoc_sg_in    = regex_compile("(\\d+)\\s*tokens from the input messages", 0);
+    g_paoc_vllm_in  = regex_compile("prompt contains (at least )?(\\d+)\\s*input tokens", 0);
+    g_paoc_req_out  = regex_compile("requested (\\d+)\\s*output tokens", 0);
+    g_paoc_ready = 1;
+}
+
+/* First group of the first match, or -1. */
+static long paoc_num(hregex_t *re, const char *txt, int group)
+{
+    if (!re) return -1;
+    regex_match_t *m = regex_search(re, txt);
+    long v = -1;
+    if (m && m->matched && group >= 0 && group < REGEX_MAX_GROUPS && m->groups[group])
+        v = strtol(m->groups[group], NULL, 10);
+    if (m) regex_match_free(m);
+    return v;
+}
+
 int parse_available_output_tokens_from_error(const char *error_msg) {
     if (!error_msg || !*error_msg) return -1;
 
-    /* Work on a lowercase copy */
-    char buf[2048];
+    char buf[8192];
     size_t len = strlen(error_msg);
     if (len >= sizeof(buf)) len = sizeof(buf) - 1;
     for (size_t i = 0; i < len; i++)
         buf[i] = (char)tolower((unsigned char)error_msg[i]);
     buf[len] = '\0';
 
-    /* Must contain "max_tokens" and "available_(output_)?tokens" */
-    if (!strstr(buf, "max_tokens")) return -1;
-    if (!strstr(buf, "available_tokens") && !strstr(buf, "available tokens")
-        && !strstr(buf, "available_output_tokens")) return -1;
+    if (!paoc_any_group(buf)) return -1;
 
-    /* Extract the available tokens figure */
-    const char *at = strstr(buf, "available_output_tokens");
-    if (!at) at = strstr(buf, "available_tokens");
-    if (!at) at = strstr(buf, "available tokens");
-    if (at) {
-        const char *num = at;
-        /* Skip past the keyword */
-        while (*num && *num != ':' && *num != '=' && *num != ' ') num++;
-        while (*num && (*num == ':' || *num == ' ' || *num == '=')) num++;
-        if (*num >= '0' && *num <= '9') {
-            long val = strtol(num, NULL, 10);
-            if (val >= 1) return (int)val;
+    paoc_compile_all();
+    for (size_t k = 0; PAOC_PATTERNS[k].re; k++) {
+        long v = paoc_num(g_paoc[k], buf, PAOC_PATTERNS[k].group);
+        if (v >= 1) return (int)v;
+    }
+
+    /* 2. OpenRouter/Nous: ctx - text input - tool input. */
+    {
+        long ctx = paoc_num(g_paoc_ctx, buf, 1);
+        regex_match_t *m = g_paoc_parts ? regex_search(g_paoc_parts, buf) : NULL;
+        if (ctx >= 0 && m && m->matched && m->groups[1] && m->groups[2]) {
+            long avail = ctx - strtol(m->groups[1], NULL, 10) - strtol(m->groups[2], NULL, 10);
+            regex_match_free(m);
+            if (avail >= 1) return (int)avail;
+        } else if (m) {
+            regex_match_free(m);
         }
     }
 
-    /* Fallback: look for "= N" at the end of the error */
-    const char *eq = strrchr(buf, '=');
-    if (eq) {
-        const char *num = eq + 1;
-        while (*num && *num == ' ') num++;
-        if (*num >= '0' && *num <= '9') {
-            long val = strtol(num, NULL, 10);
-            if (val >= 1) return (int)val;
+    /* 3. _completion_split_budget: ctx - messages. */
+    {
+        long ctx = paoc_num(g_paoc_ctx, buf, 1);
+        long msg = paoc_num(g_paoc_split, buf, 1);
+        if (ctx >= 0 && msg >= 0) {
+            long avail = ctx - msg;
+            if (avail >= 1) return (int)avail;
         }
     }
 
+    /* 4. LM Studio / llama.cpp: window in tokens, prompt in CHARACTERS. */
+    {
+        long ctx_tok = paoc_num(g_paoc_ctx_tok, buf, 1);
+        long chars = paoc_num(g_paoc_chars, buf, 1);
+        if (ctx_tok >= 0 && chars >= 0) {
+            long avail = ctx_tok - (chars + 2) / 3;
+            if (avail >= 1) return (int)avail;
+        }
+    }
+
+    /* 5. SGLang: explicit window and input. */
+    {
+        long win = paoc_num(g_paoc_sg_ctx, buf, 1);
+        long in = paoc_num(g_paoc_sg_in, buf, 1);
+        if (win >= 0 && in >= 0 && win - in >= 1) return (int)(win - in);
+    }
+
+    /* 6. vLLM: window - input tokens, with the "at least" halving rule. */
+    {
+        long ctx_tok = paoc_num(g_paoc_ctx_tok, buf, 1);
+        regex_match_t *m = g_paoc_vllm_in ? regex_search(g_paoc_vllm_in, buf) : NULL;
+        if (ctx_tok >= 0 && m && m->matched && m->groups[2]) {
+            long in = strtol(m->groups[2], NULL, 10);
+            int at_least = m->groups[1] != NULL;
+            regex_match_free(m);
+            long avail = ctx_tok - in;
+            if (at_least && strstr(buf, "at least")) {
+                long req = paoc_num(g_paoc_req_out, buf, 1);
+                if (req >= 0 && avail >= req - 1) {
+                    long half = req / 2;
+                    return (int)(half < 1 ? 1 : half);
+                }
+            }
+            if (avail >= 1) return (int)avail;
+        } else if (m) {
+            regex_match_free(m);
+        }
+    }
     return -1;
 }
 

@@ -7,11 +7,22 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "parse_available_output_tokens_from_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "This model's maximum context length is 128000 tokens. However, you requested 129000 tokens (100000 in the messages, 29000 in the completion).",
+    "exceeds model's maximum output tokens (65536)",
+    "Range of max_tokens should be [1, 65536]",
+    "max_tokens: 100000 > 64000, which is the maximum allowed number of output tokens",
+    "max_tokens cannot exceed the configured model output limit of 16384",
+    "max_tokens is too large: 65536. This model supports at most 32768 completion tokens.",
+    "max_completion_tokens is limited to 16384 for glm-5.2",
+    "maximum context length of 131072 tokens. You requested a total of 132528 tokens: 66992 tokens from the input messages and 65536 tokens for the completion",
+    "maximum context length is 8192 tokens; requested 500 output tokens; the prompt contains 6000 characters",
+    "maximum context length is 4096 tokens; prompt contains at least 3600 input tokens; requested 400 output tokens",
+    "maximum context length is 4096 tokens; prompt contains 1000 input tokens; requested 400 output tokens",
+    "maximum context length is 200000 tokens (100000 of text input, 50000 of tool input, 50000 in the output)",
+    "max_tokens: 10000 exceeds available_tokens: 8192",
+    "max_tokens is above available tokens: 4096",
+    "connection refused",
+    "requested 500 output tokens"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +37,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__parse_available_output_tokens_from_error",
     "model_metadata_parse_available_output_tokens"
-  ]
+  ],
+  "note": "was a gap sentinel over junk inputs; harness now calls the port",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 16/16 against LIVE Python. The gate was a gap sentinel over five junk inputs ('hello','world',''). The C body is now Python's structure: the _PARSEABLE_OUTPUT_CAP_SIGNALS phrase-GROUP gate (a group matches only when ALL its phrases appear), then the nine direct-cap patterns in order, then the OpenRouter parenthetical (ctx - text - tool), the OpenAI completion split, LM Studio's characters/3 estimate, SGLang's explicit window+input, and vLLM's 'at least N input tokens' HALVING rule (the budget there is derived from the constraint, so walking it down never fits). Fixtures include two that must not fire."
 }

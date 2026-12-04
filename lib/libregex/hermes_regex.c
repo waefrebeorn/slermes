@@ -76,6 +76,7 @@ hregex_t *regex_compile(const char *pattern, int flags) {
     char *clean = (char *)malloc(plen * 12 + 16);
     if (!clean) { free(re); return NULL; }
     size_t o = 0;
+    int in_class = 0;   /* inside a bracket expression: \d \s \w emit members bare */
     /* NOTE: no i++ clause — every path advances `i` itself (a continue
      * after consuming an escape pair would otherwise skip the char that
      * follows, e.g. the "*" in "\s*"). */
@@ -85,35 +86,32 @@ hregex_t *regex_compile(const char *pattern, int flags) {
              * \s \S \w \W) so patterns ported from Python re actually match
              * — regcomp accepts them silently but they don't mean classes. */
             char c2 = pattern[i + 1];
+            /* \d \s \w expand to a whole CLASS, which cannot be nested. Inside an
+             * existing class (e.g. the ported "available_tokens[:\s]+(\d+)") the
+             * members have to be emitted BARE, otherwise the pattern becomes
+             * "[:[ ...]]" and matches nothing at all. */
             if (c2 == 'd' || c2 == 'D') {
-                clean[o++] = '[';
-                if (c2 == 'D') clean[o++] = '^';
+                if (!in_class) { clean[o++] = '['; if (c2 == 'D') clean[o++] = '^'; }
                 clean[o++] = '0'; clean[o++] = '-'; clean[o++] = '9';
-                clean[o++] = ']';
+                if (!in_class) clean[o++] = ']';
                 i += 2; continue;
             }
             if (c2 == 's' || c2 == 'S') {
-                /* NOT [[:space:]]: the POSIX engine behind this wrapper
-                 * (lib/libregex/posix_regex.c) does not implement POSIX
-                 * bracket-class syntax, so "[[:space:]]" compiled to a class of the
-                 * literal characters [ : s p a c e and matched almost nothing --
-                 * which made EVERY ported pattern containing \s (the overwhelmingly
-                 * common case) silently never match, with no compile error to warn
-                 * anyone. Emit the six characters explicitly; that is exactly the
-                 * set \s means. */
-                clean[o++] = '[';
-                if (c2 == 'S') clean[o++] = '^';
+                /* NOT [[:space:]]: see the note in posix_regex.c -- that parser had no
+                 * POSIX-class support, so "[[:space:]]" meant the literal characters
+                 * [ : s p a c e. Emit the six whitespace characters explicitly. */
+                if (!in_class) { clean[o++] = '['; if (c2 == 'S') clean[o++] = '^'; }
                 clean[o++] = ' '; clean[o++] = 9; clean[o++] = 10; clean[o++] = 13; clean[o++] = 12; clean[o++] = 11;
-                clean[o++] = ']';
+                if (!in_class) clean[o++] = ']';
                 i += 2; continue;
             }
             if (c2 == 'w' || c2 == 'W') {
-                clean[o++] = '[';
-                if (c2 == 'W') clean[o++] = '^';
+                if (!in_class) { clean[o++] = '['; if (c2 == 'W') clean[o++] = '^'; }
                 clean[o++] = 'A'; clean[o++] = '-'; clean[o++] = 'Z';
                 clean[o++] = 'a'; clean[o++] = '-'; clean[o++] = 'z';
                 clean[o++] = '0'; clean[o++] = '-'; clean[o++] = '9';
-                clean[o++] = '_'; clean[o++] = ']';
+                clean[o++] = '_';
+                if (!in_class) clean[o++] = ']';
                 i += 2; continue;
             }
             /* copy the escape pair and advance PAST both chars — a bare
@@ -136,6 +134,8 @@ hregex_t *regex_compile(const char *pattern, int flags) {
                                              and matched nothing). */
             continue;
         }
+        if (pattern[i] == '[') in_class = 1;
+        else if (pattern[i] == ']') in_class = 0;
         clean[o++] = pattern[i];
         i++;
     }
