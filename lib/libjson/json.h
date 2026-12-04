@@ -101,6 +101,12 @@ static inline bool json_has(const json_t *obj, const char *key) {
 char   *json_serialize(const json_t *node);
 char   *json_serialize_pretty(const json_t *node, int indent);
 char   *json_dumps_default(const json_t *node);   /* json.dumps() default: ", " / ": " separators, ensure_ascii */
+/* CPython repr(float) text: shortest round-tripping digits, repr's fixed/exp
+ * switch (decpt <= -4 || decpt > 16) and ".0" on integral values. Use this
+ * whenever a double has to appear in JSON that a Python twin will render, since
+ * json_serialize's %.17g is not Python's text. Returns bytes written (0 on
+ * error/overflow), never more than cap. */
+int     json_float_repr(double v, char *buf, size_t cap);
 
 /* === String escaping === */
 /** Allocate a malloc'd JSON string literal (with surrounding double quotes)

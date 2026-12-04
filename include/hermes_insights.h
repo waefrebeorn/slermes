@@ -208,6 +208,15 @@ char *insights_quick_stats(db_t *db, int days);
  */
 char *ins_compute_platform_breakdown(const char *sessions_json);
 
+/**
+ * Ranked tool list with percentages: port of
+ * InsightsEngine._compute_tool_breakdown. Input is a JSON array of
+ * {"tool_name", "count"} rows. `percentage` is the INT 0 when the total is 0
+ * (Python's conditional), otherwise a float rendered with CPython repr rules
+ * via json_float_repr, so the text matches json.dumps exactly.
+ */
+char *ins_compute_tool_breakdown(const char *tool_usage_json);
+
 #ifdef __cplusplus
 }
 #endif

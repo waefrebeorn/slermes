@@ -21,6 +21,14 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
+/* JSON number -> long long, Python's `.get(key) or 0` for a numeric field:
+ * a missing key, a non-number, and 0 all answer 0. */
+static long long ins_jint(const json_t *obj, const char *key) {
+    json_t *v = json_obj_get(obj, key);
+    if (!v || v->type != JSON_NUMBER) return 0;
+    return (long long)v->num_val;
+}
+
 /* PoP: ins_estimate_cost @ agent/insights.py:_estimate_cost */
 double ins_estimate_cost(long input_tokens, long output_tokens) {
     /* Python: usd estimate from token tuple. */
@@ -80,6 +88,64 @@ char *ins_generate(long days) {
     if (days <= 0) days = 7;
     printf("insights report generated (last %ld days)\n", days);
     return strdup("{}");
+}
+
+/* PoP: ins_compute_tool_breakdown @ agent/insights.py:_compute_tool_breakdown */
+/* Python:
+ *   total = sum(t["count"] for t in tool_usage)
+ *   [{"tool": t["tool_name"], "count": t["count"],
+ *     "percentage": (t["count"] / total * 100) if total else 0}]
+ * Two faithfulness traps:
+ *   - when total == 0 the percentage is the INT 0, not 0.0; json.dumps writes
+ *     "0" for the former and "0.0" for the latter, and the cup sees the text.
+ *   - otherwise it is a float, and Python renders it with repr rules
+ *     (shortest round-trip), so it must go through json_float_repr -- the
+ *     library's %.17g default would print 33.333333333333336 where Python
+ *     prints 33.33333333333333.
+ */
+char *ins_compute_tool_breakdown(const char *tool_usage_json) {
+    if (!tool_usage_json) return strdup("[]");
+    json_t *arr = json_parse(tool_usage_json, NULL);
+    if (!arr || arr->type != JSON_ARRAY) {
+        if (arr) json_free(arr);
+        return strdup("[]");
+    }
+    size_t n = json_len(arr);
+    long long total = 0;
+    for (size_t i = 0; i < n; i++) {
+        json_t *t = json_get(arr, i);
+        if (t && t->type == JSON_OBJECT) total += ins_jint(t, "count");
+    }
+    size_t cap = 128 + n * 96 + strlen(tool_usage_json);
+    char *out = (char *)malloc(cap);
+    if (!out) { json_free(arr); return strdup("[]"); }
+    size_t k = 0;
+    out[k++] = '[';
+    for (size_t i = 0; i < n; i++) {
+        json_t *t = json_get(arr, i);
+        if (!t || t->type != JSON_OBJECT) continue;
+        const char *name = json_get_str(t, "tool_name", "");
+        long long count = ins_jint(t, "count");
+        json_t *quoted = json_string(name ? name : "");          /* owned node */
+        char *name_txt = quoted ? json_serialize(quoted) : NULL; /* owned text */
+        char pct[64];
+        if (total) {
+            json_float_repr((double)count / (double)total * 100.0, pct, sizeof pct);
+        } else {
+            snprintf(pct, sizeof pct, "0");
+        }
+        int wrote = snprintf(out + k, cap - k, "%s{\"tool\":%s,\"count\":%lld,\"percentage\":%s}",
+                             i ? "," : "", name_txt ? name_txt : "\"\"", count, pct);
+        if (wrote < 0 || (size_t)wrote >= cap - k) { free(out); free(name_txt); if (quoted) json_free(quoted); json_free(arr); return strdup("[]"); }
+        k += (size_t)wrote;
+        if (name_txt) free(name_txt);
+        if (quoted) json_free(quoted);
+    }
+    if (k + 2 > cap) { free(out); json_free(arr); return strdup("[]"); }
+    out[k++] = ']';
+    out[k] = 0;
+    json_free(arr);
+    return out;
 }
 
 /* PoP: ins_compute_activity_patterns @ agent/insights.py:_compute_activity_patterns */
@@ -224,12 +290,6 @@ typedef struct {
     long long  total_tokens;
     long long  tool_calls;
 } ins_platform_row_t;
-
-static long long ins_jint(const json_t *obj, const char *key) {
-    json_t *v = json_obj_get(obj, key);
-    if (!v || v->type != JSON_NUMBER) return 0;
-    return (long long)v->num_val;
-}
 
 /* PoP: ins_compute_platform_breakdown @ agent/insights.py:_compute_platform_breakdown */
 char *ins_compute_platform_breakdown(const char *sessions_json) {

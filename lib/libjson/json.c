@@ -194,6 +194,110 @@ static void json_double_text(char *buf, size_t cap, double v) {
     else snprintf(buf, cap, "%.17g", v);
 }
 
+/* CPython's repr() of a float, byte for byte.
+ *
+ * Python json.dumps() renders a float through float.__repr__, i.e. David Gay's
+ * shortest round-tripping digits (whatsnew/3.1), so `%.17g` is the WRONG text
+ * for almost every non-integral value: 0.1 becomes "0.10000000000000001" and a
+ * percentage like 100/3*100 becomes "33.333333333333336" instead of
+ * "33.33333333333333". Any port that writes a double into a gate-visible JSON
+ * payload diverges on the text even when the value is right.
+ *
+ * Rules taken from CPython's Python/pystrtod.c format_float_short(), case 'r':
+ *   decpt = position of the decimal point in the shortest digit string
+ *   use_exp = decpt <= -4 || decpt > 16
+ *   exp     = decpt - 1, printed with "%+.02d" ("e+16", "e-05")
+ *   add_dot_0_if_integer: a fixed-format integral value keeps one fractional
+ *   digit ("100.0", "1e+16" → exponential so no dot needed)
+ *
+ * Shortest digits: try %.*e for precision 1..17 and take the first that
+ * strtod() parses back to the same double -- exactly the property Gay's dtoa
+ * guarantees, at 17 attempts in the worst case.
+ */
+int json_float_repr(double v, char *buf, size_t cap) {
+    if (!buf || cap == 0) return 0;
+    if (isnan(v)) { snprintf(buf, cap, "NaN"); return (int)strlen(buf); }
+    if (isinf(v)) { snprintf(buf, cap, v < 0 ? "-Infinity" : "Infinity"); return (int)strlen(buf); }
+    if (v == 0.0) {
+        /* -0.0 keeps its sign in Python's repr. */
+        snprintf(buf, cap, signbit(v) ? "-0.0" : "0.0");
+        return (int)strlen(buf);
+    }
+    int neg = v < 0;
+    double a = neg ? -v : v;
+    char sci[64] = {0};
+    int exp10 = 0;
+    int found = 0;
+    for (int p = 1; p <= 17; p++) {
+        snprintf(sci, sizeof sci, "%.*e", p - 1, a);
+        if (strtod(sci, NULL) == a) { found = 1; break; }
+    }
+    if (!found) snprintf(sci, sizeof sci, "%.16e", a);
+    /* sci is "<d>[.<rest>]e[+-]<exp>" -- split into digits + exponent. */
+    char digits[32];
+    size_t nd = 0;
+    char *p = sci;
+    while (*p && *p != 'e' && *p != 'E') {
+        if (*p >= '0' && *p <= '9') {
+            /* skip a leading zero only when it is the lone integer digit (0.xxx) */
+            if (nd == 0 && *p == '0') { p++; continue; }
+            if (nd < sizeof(digits) - 1) digits[nd++] = *p;
+        }
+        p++;
+    }
+    digits[nd] = 0;
+    while (nd > 1 && digits[nd - 1] == '0') digits[--nd] = 0;   /* shortest form */
+    if (p && (*p == 'e' || *p == 'E')) exp10 = (int)strtol(p + 1, NULL, 10);
+    int decpt = exp10 + 1;
+
+    char *o = buf;
+    size_t left = cap;
+    if (neg) { if (left < 2) return 0; *o++ = '-'; left--; }
+    int use_exp = (decpt <= -4 || decpt > 16);
+    if (use_exp) {
+        /* "%.1s" would print ONE character and drop the rest of the digits --
+         * that turned 1.7976931348623157e+308 into "1e+308". Print the first
+         * digit, then the remainder after a point. */
+        char mant[40];
+        size_t dl = strlen(digits);
+        if (dl > 1) snprintf(mant, sizeof mant, "%c.%s", digits[0], digits + 1);
+        else snprintf(mant, sizeof mant, "%c", digits[0]);
+        int n = snprintf(o, left, "%se%+03d", mant, decpt - 1);
+        if (n < 0 || (size_t)n >= left) return 0;
+        return (int)(o - buf) + n;
+    }
+    if (decpt <= 0) {
+        int n = snprintf(o, left, "0.");
+        if (n < 0 || (size_t)n >= left) return 0;
+        o += n; left -= (size_t)n;
+        for (int i = 0; i < -decpt; i++) {
+            if (left < 2) return 0;
+            *o++ = '0'; left--;
+        }
+        n = snprintf(o, left, "%s", digits);
+        if (n < 0 || (size_t)n >= left) return 0;
+        return (int)(o - buf) + n;
+    }
+    size_t dlen = strlen(digits);
+    if ((size_t)decpt >= dlen) {
+        /* integral: digits, zero padding, then ".0" */
+        int n = snprintf(o, left, "%s", digits);
+        if (n < 0 || (size_t)n >= left) return 0;
+        o += n; left -= (size_t)n;
+        for (size_t i = dlen; i < (size_t)decpt; i++) {
+            if (left < 2) return 0;
+            *o++ = '0'; left--;
+        }
+        n = snprintf(o, left, ".0");
+        if (n < 0 || (size_t)n >= left) return 0;
+        return (int)(o - buf) + n;
+    }
+    int n = snprintf(o, left, "%.*s.%s", decpt, digits, digits + decpt);
+    if (n < 0 || (size_t)n >= left) return 0;
+    return (int)(o - buf) + n;
+}
+
+
 static json_t *parse_number(parse_ctx *ctx) {
     const char *start = ctx->pos;
     if (*ctx->pos == '-') ctx->pos++;
