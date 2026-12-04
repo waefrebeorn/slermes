@@ -217,6 +217,15 @@ char *ins_compute_platform_breakdown(const char *sessions_json);
  */
 char *ins_compute_tool_breakdown(const char *tool_usage_json);
 
+/**
+ * Per-skill usage summary + ranked list: port of
+ * InsightsEngine._compute_skill_breakdown. Input is a JSON array of
+ * {"skill", "view_count", "manage_count", "last_used_at"} rows. The sort key is
+ * Python's tuple (total, view, manage, last_used_at or 0, skill) with
+ * reverse=True, so the skill NAME sorts descending on a full tie.
+ */
+char *ins_compute_skill_breakdown(const char *skill_usage_json);
+
 #ifdef __cplusplus
 }
 #endif

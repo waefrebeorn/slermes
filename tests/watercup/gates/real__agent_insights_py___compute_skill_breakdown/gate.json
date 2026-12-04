@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compute_skill_breakdown",
+  "c_fn": "ins_compute_skill_breakdown",
   "py_module": "agent/insights.py",
   "py_fn": "_compute_skill_breakdown",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"skill\":\"pdf\",\"view_count\":3,\"manage_count\":1,\"last_used_at\":1700000000},{\"skill\":\"xlsx\",\"view_count\":2,\"manage_count\":2,\"last_used_at\":1700000500},{\"skill\":\"docx\",\"view_count\":0,\"manage_count\":0,\"last_used_at\":null}]",
+    "[]",
+    "[{\"skill\":\"a\",\"view_count\":1,\"manage_count\":1},{\"skill\":\"z\",\"view_count\":1,\"manage_count\":1},{\"skill\":\"m\",\"view_count\":0,\"manage_count\":2}]",
+    "[{\"skill\":\"only\",\"view_count\":0,\"manage_count\":0}]",
+    "[{\"skill\":\"b\",\"view_count\":5,\"manage_count\":0,\"last_used_at\":100},{\"skill\":\"a\",\"view_count\":5,\"manage_count\":0,\"last_used_at\":100}]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 5/5 cups MATCH LIVE Python. The first run failed 2 cases and the cause was real: the tuple sort is reverse=True, so a full tie is broken by the skill NAME DESCENDING ('z' before 'a'), not ascending. The fixture with three equal totals is what caught it.",
+  "notes": "percentage is float text via json_float_repr (int 0 when the action total is 0). last_used_at is copied through (number or null) and folds to 0 for sorting.",
+  "previous_classification": "REAL_GAP"
 }

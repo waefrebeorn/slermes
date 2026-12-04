@@ -148,6 +148,134 @@ char *ins_compute_tool_breakdown(const char *tool_usage_json) {
     return out;
 }
 
+/* PoP: ins_compute_skill_breakdown @ agent/insights.py:_compute_skill_breakdown */
+/* Python:
+ *   total_loads  = sum(s["view_count"]),  total_edits = sum(s["manage_count"])
+ *   total_actions = loads + edits
+ *   per skill: total_count = view + manage; percentage = total_count/actions*100
+ *              (int 0 when actions == 0), last_used_at = skill.get("last_used_at")
+ *   sort key = (total_count, view_count, manage_count, last_used_at or 0, skill)
+ *              with reverse=True  -- so skill itself sorts DESCENDING as text,
+ *              and `last_used_at or 0` folds None into 0
+ */
+typedef struct {
+    const char *skill;
+    long long   view_count;
+    long long   manage_count;
+    long long   total_count;
+    double      last_used;      /* Python: last_used_at or 0 */
+    int         has_last;       /* False when Python's value is None */
+    json_t     *last_node;      /* owned: number or null, copied from input */
+} ins_skill_row_t;
+
+static int ins_skill_cmp(const ins_skill_row_t *a, const ins_skill_row_t *b) {
+    /* returns >0 when a must come FIRST (i.e. a > b under reverse=True) */
+    if (a->total_count != b->total_count) return a->total_count > b->total_count;
+    if (a->view_count != b->view_count) return a->view_count > b->view_count;
+    if (a->manage_count != b->manage_count) return a->manage_count > b->manage_count;
+    if (a->last_used != b->last_used) return a->last_used > b->last_used;
+    int c = strcmp(a->skill, b->skill);
+    if (c == 0) return 0;
+    return c > 0;               /* reverse=True: the LARGER name sorts first */
+}
+
+char *ins_compute_skill_breakdown(const char *skill_usage_json) {
+    if (!skill_usage_json) skill_usage_json = "[]";
+    json_t *arr = json_parse(skill_usage_json, NULL);
+    if (!arr || arr->type != JSON_ARRAY) {
+        if (arr) json_free(arr);
+        arr = json_array();
+    }
+    size_t n = json_len(arr);
+    ins_skill_row_t *rows = (ins_skill_row_t *)calloc(n ? n : 1, sizeof *rows);
+    if (!rows) { json_free(arr); return strdup("{\"summary\":{},\"top_skills\":[]}"); }
+    long long loads = 0, edits = 0;
+    size_t nr = 0;
+    for (size_t i = 0; i < n; i++) {
+        json_t *s = json_get(arr, i);
+        if (!s || s->type != JSON_OBJECT) continue;
+        ins_skill_row_t *r = &rows[nr++];
+        r->skill = json_get_str(s, "skill", "");
+        r->view_count = ins_jint(s, "view_count");
+        r->manage_count = ins_jint(s, "manage_count");
+        r->total_count = r->view_count + r->manage_count;
+        loads += r->view_count;
+        edits += r->manage_count;
+        json_t *lu = json_obj_get(s, "last_used_at");
+        r->last_node = json_null();
+        if (lu && lu->type == JSON_NUMBER) {
+            r->has_last = 1;
+            r->last_used = lu->num_val;
+            json_free(r->last_node);
+            r->last_node = json_number(lu->num_val);
+        } else if (lu && lu->type == JSON_STRING) {
+            r->has_last = 1;
+            r->last_used = strtod(lu->str_val, NULL);
+            json_free(r->last_node);
+            r->last_node = json_string(lu->str_val);
+        }
+    }
+    long long actions = loads + edits;
+    /* stable insertion sort under the reversed tuple key */
+    for (size_t i = 1; i < nr; i++) {
+        ins_skill_row_t key = rows[i];
+        size_t j = i;
+        while (j > 0 && ins_skill_cmp(&key, &rows[j - 1]) > 0) {
+            rows[j] = rows[j - 1];
+            j--;
+        }
+        rows[j] = key;
+    }
+    /* Build the payload as text: `percentage` has to keep Python's float text,
+     * and json_t only stores a double (re-serialising it would print %.17g and
+     * undo json_float_repr). */
+    size_t cap = 256 + (n ? n : 1) * 192 + strlen(skill_usage_json);
+    char *buf = (char *)malloc(cap);
+    if (!buf) { free(rows); json_free(arr); return strdup("{}"); }
+    int wrote = snprintf(buf, cap,
+                         "{\"summary\":{\"total_skill_loads\":%lld,\"total_skill_edits\":%lld,"
+                         "\"total_skill_actions\":%lld,\"distinct_skills_used\":%zu},\"top_skills\":[",
+                         loads, edits, actions, nr);
+    size_t k = wrote > 0 ? (size_t)wrote : 0;
+    for (size_t i = 0; i < nr; i++) {
+        json_t *qn = json_string(rows[i].skill ? rows[i].skill : "");
+        char *q = qn ? json_serialize(qn) : NULL;
+        char pct[64];
+        if (actions) json_float_repr((double)rows[i].total_count / (double)actions * 100.0, pct, sizeof pct);
+        else snprintf(pct, sizeof pct, "0");                     /* Python: int 0 */
+        char *last_txt = rows[i].last_node ? json_serialize(rows[i].last_node) : NULL;
+        wrote = snprintf(buf + k, cap - k,
+                         "%s{\"skill\":%s,\"view_count\":%lld,\"manage_count\":%lld,"
+                         "\"total_count\":%lld,\"percentage\":%s,\"last_used_at\":%s}",
+                         i ? "," : "", q ? q : "\"\"", rows[i].view_count,
+                         rows[i].manage_count, rows[i].total_count, pct,
+                         last_txt ? last_txt : "null");
+        if (q) free(q);
+        if (last_txt) free(last_txt);
+        if (qn) json_free(qn);
+        if (wrote < 0 || (size_t)wrote >= cap - k) {
+            free(buf);
+            for (size_t j = 0; j < nr; j++) if (rows[j].last_node) json_free(rows[j].last_node);
+            free(rows); json_free(arr);
+            return strdup("{}");
+        }
+        k += (size_t)wrote;
+    }
+    if (k + 3 > cap) {
+        free(buf);
+        for (size_t j = 0; j < nr; j++) if (rows[j].last_node) json_free(rows[j].last_node);
+        free(rows); json_free(arr);
+        return strdup("{}");
+    }
+    buf[k++] = ']';
+    buf[k++] = '}';
+    buf[k] = 0;
+    for (size_t i = 0; i < nr; i++) if (rows[i].last_node) json_free(rows[i].last_node);
+    free(rows);
+    json_free(arr);
+    return buf;
+}
+
 /* PoP: ins_compute_activity_patterns @ agent/insights.py:_compute_activity_patterns */
 /* Python:
  *   dt = datetime.fromtimestamp(ts)          -- LOCAL time
