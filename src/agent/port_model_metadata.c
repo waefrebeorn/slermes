@@ -278,41 +278,43 @@ static int contains(const char *hay, const char *needle)
 }
 
 /* PoP: mm_catalog_key_matches @ agent/model_metadata.py:_catalog_key_matches */
+/* mirror of _HYPHENATED_GENERATION_RE.sub over ((?:solar\-)[a-z]+)-(\d{1,2})(?=[-:.@]|$) :
+ * every "solar-<letters>-<1 or 2 digits><boundary|end>" loses the hyphen BEFORE the digits, so
+ * the aggregator slug "solar-pro-5" folds to the native "solar-pro5" and stops matching the
+ * plain "solar-pro" key. The previous loop only folded when "solar-" sat exactly six bytes
+ * before the dash, which never happens once the family name has letters in it. */
+static size_t mm_fold_solar_generation(const char *src, char *dst, size_t cap)
+{
+    size_t n = strlen(src), k = 0, i = 0;
+    if (cap == 0) return 0;
+    while (i < n && k + 1 < cap) {
+        if (strncmp(src + i, "solar-", 6) == 0 && i + 6 < n) {
+            size_t j = i + 6;
+            while (j < n && src[j] >= 'a' && src[j] <= 'z') j++;
+            if (j > i + 6 && j < n && src[j] == '-') {
+                size_t q = j + 1, d = 0;
+                while (q < n && src[q] >= '0' && src[q] <= '9' && d < 2) { q++; d++; }
+                if (d >= 1 && (q >= n || strchr("-:.@", src[q]))) {
+                    size_t len = j - i;               /* "solar-" + letters, dash excluded */
+                    if (k + len < cap - 1) { memcpy(dst + k, src + i, len); k += len; }
+                    i = j + 1;                        /* skip the dash */
+                    continue;
+                }
+            }
+        }
+        dst[k++] = src[i++];
+    }
+    dst[k] = '\0';
+    return k;
+}
+
 int mm_catalog_key_matches(const char *key, const char *model_lower)
 {
     if (!key || !model_lower)
         return 0;
     if (startswith_ci(key, "solar-")) {
-        /* ((solar-)[a-z]+)-(\d{1,2})(?=[-:.@]|$) -> \1\2 */
         char folded[512];
-        size_t k = 0;
-        size_t n = strlen(model_lower);
-        for (size_t i = 0; i < n && k < sizeof(folded) - 1; i++) {
-            folded[k++] = model_lower[i];
-            if (model_lower[i] == '-'
-                && i >= 7 && strncmp(model_lower + i - 6, "solar-", 6) == 0) {
-                /* count trailing [a-z] before this dash: the regex needs one */
-                size_t j = i - 1;
-                size_t letters = 0;
-                while (j > 0 && islower((unsigned char)model_lower[j])) {
-                    letters++;
-                    j--;
-                }
-                if (letters >= 1) {
-                    size_t d = 0;
-                    size_t q = i + 1;
-                    while (q < n && model_lower[q] >= '0' && model_lower[q] <= '9' && d < 2) {
-                        q++;
-                        d++;
-                    }
-                    if (d >= 1 && (q >= n || strchr("-:.@", model_lower[q]))) {
-                        /* drop the dash */
-                        k--;
-                    }
-                }
-            }
-        }
-        folded[k] = '\0';
+        mm_fold_solar_generation(model_lower, folded, sizeof folded);
 
         size_t kl = strlen(key);
         if (kl > 0 && key[kl - 1] == '-') {
@@ -333,6 +335,10 @@ int mm_catalog_key_matches(const char *key, const char *model_lower)
         return 0;
     }
 
+    /* Python: `key in model_lower` with an EMPTY key is True (the empty string is a
+     * substring of everything), and only the solar- branch is exempt. */
+    if (key[0] == '\0')
+        return 1;
     if (contains(model_lower, key))
         return 1;
     /* _normalize_model_version: dots -> dashes on both sides */

@@ -1,0 +1,45 @@
+{
+  "name": "real__agent_model_metadata_py___catalog_key_matches",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_catalog_key_matches",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "_catalog_key_matches",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"key\": \"glm-5.3\", \"model\": \"z-ai-glm-5-3\"}",
+    "{\"key\": \"glm\", \"model\": \"z-ai-glm-5-3\"}",
+    "{\"key\": \"glm-5.3\", \"model\": \"glm-5.3\"}",
+    "{\"key\": \"gpt-5\", \"model\": \"gpt-50\"}",
+    "{\"key\": \"gpt-5\", \"model\": \"gpt-5-mini\"}",
+    "{\"key\": \"gpt-5\", \"model\": \"gpt-5\"}",
+    "{\"key\": \"claude-3.5\", \"model\": \"claude-3-5-sonnet\"}",
+    "{\"key\": \"deepseek-v4.1-flash\", \"model\": \"deepseek-v4-1-flash\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"solar-pro-5\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"solar-pro5\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"solar-pro:free\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"vendor/solar-pro:free\"}",
+    "{\"key\": \"solar-pro-\", \"model\": \"vendor/solar-pro-x\"}",
+    "{\"key\": \"solar-pro-\", \"model\": \"vendor/solar-pro5\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"solar-pro-123\"}",
+    "{\"key\": \"solar-pro\", \"model\": \"solar-pro-12\"}",
+    "{\"key\": \"solar-\", \"model\": \"solar-flare-1\"}",
+    "{\"key\": \"solar-\", \"model\": \"solar-flare\"}",
+    "{\"key\": \"qwen3.6-plus\", \"model\": \"qwen3-6-plus\"}",
+    "{\"key\": \"minimax-m3\", \"model\": \"minimax-m3\"}",
+    "{\"key\": \"\", \"model\": \"anything\"}",
+    "{\"key\": \"anything\", \"model\": \"\"}"
+  ],
+  "note": "boundary-matched solar- family (hyphenated generation folding) vs substring/version-normalisation for everything else",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 22/22 against LIVE Python after two real fixes. (1) The solar- generation fold reproduced _HYPHENATED_GENERATION_RE.sub incorrectly: it only folded when \"solar-\" sat exactly six bytes before the dash, which never happens once the family name has letters, so 'solar-pro-5' was NOT folded to 'solar-pro5' and the plain 'solar-pro' key matched an aggregator slug it must not match. (2) An EMPTY key: Python's 'key in model_lower' is True for '', C answered False. The fixture set also pins that '-' is NOT a boundary character (\"solar-pro\" does not match \"solar-pro-5\" but DOES match \"solar-pro-123\", where the digit run is too long to fold), and that non-boundary keys fall back to substring + version normalisation ('glm-5.3' hits 'z-ai-glm-5-3')."
+}

@@ -147,31 +147,14 @@ static void gaps_fold_solar(const char *s, char *out, size_t cap)
 }
 
 /* _catalog_key_matches (live agent/model_metadata.py:555). */
+extern int mm_catalog_key_matches(const char *key, const char *model_lower);
+
+/* Delegates to the ONE implementation (port_model_metadata.c). This file used to carry a
+ * second, independent copy that special-cased "solar-" with a different fold -- two matchers
+ * that can drift apart while both look plausible. */
 static int gaps_catalog_key_matches(const char *key, const char *model_lower)
 {
-    if (!key || !model_lower) return 0;
-    if (strncmp(key, "solar-", 6) == 0) {
-        char folded[1024];
-        gaps_fold_solar(model_lower, folded, sizeof(folded));
-        size_t kl = strlen(key);
-        if (kl > 0 && key[kl - 1] == '-') {
-            const char *seg = gaps_last_segment(folded);
-            return strncmp(seg, key, kl) == 0 &&
-                   seg[kl] >= 'a' && seg[kl] <= 'z';
-        }
-        const char *p = folded;
-        while ((p = strstr(p, key)) != NULL) {
-            char nx = p[kl];
-            if (nx == '\0' || strchr("-:.@", nx)) return 1;
-            p += kl;
-        }
-        return 0;
-    }
-    if (gaps_contains(model_lower, key)) return 1;
-    char nk[512], nm[1024];
-    gaps_normalize_version(key, nk, sizeof(nk));
-    gaps_normalize_version(model_lower, nm, sizeof(nm));
-    return gaps_contains(nm, nk);
+    return mm_catalog_key_matches(key, model_lower);
 }
 
 /* _bare_codex_slug: (model or "").strip().lower().rsplit("/",1)[-1]. */
