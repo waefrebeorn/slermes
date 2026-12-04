@@ -201,45 +201,60 @@ ws_t *ws_connect(const char *url, int timeout_sec) {
 
     if (timeout_sec <= 0) timeout_sec = 30;
 
-    /* Create socket */
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) return NULL;
+    /* Resolve with getaddrinfo, not gethostbyname: the latter is IPv4-only, which silently makes an
+     * IPv6-only host unreachable (echo.websocket.events is one). The first address family that accepts
+     * a connection wins, which is what a dual-stack client wants. */
+    struct addrinfo hints, *res = NULL;
+    memset(&hints, 0, sizeof hints);
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    char portstr[16];
+    snprintf(portstr, sizeof portstr, "%d", port);
+    if (getaddrinfo(host, portstr, &hints, &res) != 0) return NULL;
 
-    /* Resolve host */
-    struct hostent *he = gethostbyname(host);
-    if (!he) { ws_io_close(fd); return NULL; }
+    int fd = -1;
+    for (struct addrinfo *ai = res; ai; ai = ai->ai_next) {
+        fd = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        if (fd < 0) continue;
 
-    struct sockaddr_in addr;
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons((uint16_t)port);
-    memcpy(&addr.sin_addr, he->h_addr_list[0], (size_t)he->h_length);
+        /* Set non-blocking for connect with timeout */
+        int flags = fcntl(fd, F_GETFL, 0);
+        fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 
-    /* Set non-blocking for connect with timeout */
-    int flags = fcntl(fd, F_GETFL, 0);
-    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+        int rc = connect(fd, ai->ai_addr, (socklen_t)ai->ai_addrlen);
+        if (rc < 0 && errno != EINPROGRESS && errno != WSAEWOULDBLOCK) {
+            ws_io_close(fd);
+            fd = -1;
+            continue;
+        }
 
-    int rc = connect(fd, (struct sockaddr *)&addr, sizeof(addr));
-    if (rc < 0 && errno != EINPROGRESS) { ws_io_close(fd); return NULL; }
+        /* Wait for connect with timeout */
+        fd_set wset;
+        FD_ZERO(&wset);
+        FD_SET(fd, &wset);
+        struct timeval tv = {timeout_sec, 0};
+        rc = select(fd + 1, NULL, &wset, NULL, &tv);
+        if (rc <= 0) {
+            ws_io_close(fd);
+            fd = -1;
+            continue;
+        }
 
-    /* Wait for connect with timeout */
-    fd_set wset;
-    FD_ZERO(&wset);
-    FD_SET(fd, &wset);
-    struct timeval tv = {timeout_sec, 0};
-    rc = select(fd + 1, NULL, &wset, NULL, &tv);
-    if (rc <= 0) { ws_io_close(fd); return NULL; }
+        /* Check socket error */
+        int so_error = 0;
+        socklen_t slen = sizeof(so_error);
+        if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &so_error, &slen) < 0 || so_error != 0) {
+            ws_io_close(fd);
+            fd = -1;
+            continue;
+        }
 
-    /* Check socket error */
-    int so_error = 0;
-    socklen_t len = sizeof(so_error);
-    if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &so_error, &len) < 0 || so_error != 0) {
-        ws_io_close(fd);
-        return NULL;
+        /* Restore blocking */
+        fcntl(fd, F_SETFL, flags);
+        break;
     }
-
-    /* Restore blocking */
-    fcntl(fd, F_SETFL, flags);
+    freeaddrinfo(res);
+    if (fd < 0) return NULL;
 
     /* Initialize SSL if needed */
     SSL_CTX *ctx = NULL;
@@ -248,11 +263,17 @@ ws_t *ws_connect(const char *url, int timeout_sec) {
     if (use_ssl) {
         ctx = SSL_CTX_new(TLS_client_method());
         if (!ctx) { ws_io_close(fd); return NULL; }
-        SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, NULL);
+        /* Verify: a WebSocket carrying commands or tokens is not a place to accept any certificate.
+         * The chain and the hostname are checked by the TLS layer; a failure closes the socket. */
+        SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);
+        SSL_CTX_set_default_verify_paths(ctx);
 
         ssl = SSL_new(ctx);
         if (!ssl) { SSL_CTX_free(ctx); ws_io_close(fd); return NULL; }
         SSL_set_fd(ssl, fd);
+        /* SNI: without it a server with several certificates picks its default one, and verification
+         * then fails (or, worse under no verification, succeeds for the wrong site). */
+        SSL_ctrl(ssl, SSL_CTRL_SET_TLSEXT_HOSTNAME, TLSEXT_NAMETYPE_host_name, (void *)host);
 
         if (SSL_connect(ssl) != 1) {
             SSL_free(ssl); SSL_CTX_free(ctx); ws_io_close(fd);
