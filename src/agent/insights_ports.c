@@ -31,7 +31,10 @@ double ins_estimate_cost(long input_tokens, long output_tokens) {
 char *ins_bar_chart(const long *values, long count, long max_bar) {
     /* Python: horizontal bar chart strings. */
     if (!values || count <= 0) return strdup("[]");
-    if (max_bar <= 0) max_bar = 20;
+    /* No default coercion here. Python's max_width=20 applies only when the
+     * argument is OMITTED; an explicit 0 still evaluates max(1, int(v/peak*0))
+     * and draws one block. Mapping every max_bar<=0 to 20 answered a different
+     * question than the one asked. */
     long peak = values[0];
     for (long i = 1; i < count; i++)
         if (values[i] > peak) peak = values[i];
@@ -45,9 +48,15 @@ char *ins_bar_chart(const long *values, long count, long max_bar) {
          * Two things the integer version got wrong: the division is FLOAT and then
          * truncated (int() truncates toward zero), and max(1, ...) means a positive
          * value always draws at least one block -- (v * max_bar) / peak gave 0 for
-         * v=1, peak=100, width=20 while Python draws one. */
+         * v=1, peak=100, width=20 while Python draws one.
+         *
+         * The `peak > 0` guard this used to carry was wrong for a NEGATIVE peak:
+         * max(values) is negative, peak != 0, and every positive v gives a negative
+         * ratio that int() truncates to <= -1, so Python still draws one block. The
+         * port drew nothing. peak == 0 is the only case that yields all-empty, and
+         * there max() cannot be positive, so `values[i] > 0` alone is the test. */
         long bars = 0;
-        if (peak > 0 && values[i] > 0) {
+        if (peak != 0 && values[i] > 0) {
             double x = (double)values[i] / (double)peak * (double)max_bar;
             bars = (long)x;                 /* int(): truncate toward zero */
             if (bars < 1) bars = 1;         /* max(1, ...) */

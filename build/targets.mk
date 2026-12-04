@@ -85,8 +85,16 @@ endif
 # Duplicate definitions are resolved after compilation, never by unlinking a file: the losing
 # copy of a symbol is made local to its own object with objcopy. Because a rebuild restores the
 # global symbol, this must run immediately before the link, every time.
-PYTHON_FOR_DEDUP ?= python
-DEDUP_CMD = -@$(PYTHON_FOR_DEDUP) scripts/localize_dupes.py --write >/dev/null 2>&1 || true
+#
+# `PYTHON_FOR_DEDUP ?= python` was a silent no-op here: the MSYS PATH the build runs under has no
+# bare `python`, and the Windows Store `python3` alias exists on PATH but exits 49. The recipe then
+# failed with 127, `|| true` swallowed it, and the link died with 50+ "multiple definition of
+# cronjobs_*" between jobs.o and the split cron_jobs_*.o files -- which reads like a source conflict
+# and is really a missing interpreter. Detection therefore RUNS each candidate (a `command -v` hit
+# can still be a stub), and the failure is no longer swallowed: without the localization the link
+# cannot succeed, so a broken dedup must be a hard error, not a quieter link error.
+PYTHON_FOR_DEDUP ?= $(shell for c in python3 python py /c/Users/*/hermes-agent/.venv/Scripts/python.exe "/c/Users/*/AppData/Local/hermes/tools/python-"*/python.exe /c/msys64/mingw64/bin/python3.exe; do "$$c" -c "import sys" >/dev/null 2>&1 && { echo "$$c"; break; }; done)
+DEDUP_CMD = @if [ -z "$(PYTHON_FOR_DEDUP)" ]; then echo "  DEDUP: no working python on PATH (set PYTHON_FOR_DEDUP=...)"; exit 1; fi; $(PYTHON_FOR_DEDUP) scripts/localize_dupes.py --write >build/.dedup.log 2>&1 || { echo "  DEDUP: FAIL -- see build/.dedup.log"; exit 1; }
 # The entry point is not a symbol to be decided by a heuristic: src/main.o owns main/WinMain and
 # the desktop launcher variants (main_desktop.c, desktop_gui.c, desktop_app.c) must not win.
 ENTRY_FIX = -@objcopy --globalize-symbol=main --globalize-symbol=WinMain --globalize-symbol=SDL_main src/main.o \
