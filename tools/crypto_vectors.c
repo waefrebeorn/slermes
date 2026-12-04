@@ -5,10 +5,13 @@
  * HMAC-MD5. If a vector fails, the implementation is wrong -- not the vector.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "sler_aes.h"
+#include "sler_b64.h"
 #include "sler_hash.h"
+#include "sler_rand.h"
 
 static int failures;
 
@@ -206,6 +209,89 @@ int main(void) {
         int untouched = 1;
         for (int i = 0; i < 16; i++) if (back[i] != 0xaa) untouched = 0;
         check_flag("gcm refuses a forged tag", refused != 0 && untouched);
+    }
+
+    /* ---------------------------------------------------------------- base64 / PEM */
+    {
+        struct { const char *in; const char *want; } cases[] = {
+            {"", ""}, {"f", "Zg=="}, {"fo", "Zm8="}, {"foo", "Zm9v"},
+            {"foob", "Zm9vYg=="}, {"fooba", "Zm9vYmE="}, {"foobar", "Zm9vYmFy"},
+        };
+        for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+            char out[64];
+            sler_b64_encode((const uint8_t *)cases[i].in, strlen(cases[i].in), out);
+            char label[64];
+            snprintf(label, sizeof label, "base64 %s", cases[i].in[0] ? cases[i].in : "empty");
+            check_flag(label, strcmp(out, cases[i].want) == 0);
+        }
+
+        uint8_t raw[48];
+        for (int i = 0; i < 48; i++) raw[i] = (uint8_t)i;
+        char enc[128];
+        sler_b64_encode(raw, sizeof raw, enc);
+        check_flag("base64 48 bytes",
+                   strcmp(enc, "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v") == 0);
+
+        uint8_t back[64];
+        size_t back_len = 0;
+        int rc = sler_b64_decode(enc, strlen(enc), back, &back_len);
+        check_flag("base64 round trip", rc == 0 && back_len == sizeof raw &&
+                                        memcmp(back, raw, sizeof raw) == 0);
+
+        /* the decoder must refuse what is not base64 */
+        size_t junk_len = 0;
+        check_flag("base64 rejects a bad character",
+                   sler_b64_decode("Zm9v!", 5, back, &junk_len) != 0);
+        check_flag("base64 rejects an impossible length",
+                   sler_b64_decode("Zm9", 3, back, &junk_len) != 0);
+        check_flag("base64 rejects data after padding",
+                   sler_b64_decode("Zg==Zm9v", 8, back, &junk_len) != 0);
+        check_flag("base64 rejects padding in the middle",
+                   sler_b64_decode("Z=g=", 4, back, &junk_len) != 0);
+
+        /* PEM: the same body with line breaks must decode identically */
+        const char *pem =
+            "-----BEGIN TEST KEY-----\n"
+            "AAECAwQFBgcICQoL\r\n"
+            "DA0ODxAREhMUFRYX\n"
+            "-----END TEST KEY-----\n";
+        uint8_t *der = NULL;
+        size_t der_len = 0;
+        int ok = sler_pem_extract(pem, "TEST KEY", &der, &der_len);
+        check_flag("pem extracts and joins lines",
+                   ok == 0 && der_len == 24 && memcmp(der, raw, 24) == 0);
+        free(der);
+        check_flag("pem rejects a missing block",
+                   sler_pem_extract(pem, "OTHER KEY", &der, &der_len) != 0);
+    }
+
+    /* ---------------------------------------------------------------- random */
+    {
+        uint8_t a[32], b[32];
+        int r1 = sler_random_bytes(a, sizeof a);
+        int r2 = sler_random_bytes(b, sizeof b);
+        check_flag("random bytes report success", r1 == 0 && r2 == 0);
+        check_flag("two draws differ", r1 == 0 && r2 == 0 && memcmp(a, b, sizeof a) != 0);
+
+        int zero = 1;
+        for (int i = 0; i < 32; i++) if (a[i]) zero = 0;
+        check_flag("a draw is not all zeroes", !zero);
+
+        /* single bytes should cover many values; 64 draws collapsing to a handful would mean the
+         * generator is returning a constant */
+        int seen[256] = {0};
+        int distinct = 0;
+        for (int i = 0; i < 256; i++) {
+            uint8_t one;
+            if (sler_random_bytes(&one, 1) != 0) break;
+            if (!seen[one]) { seen[one] = 1; distinct++; }
+        }
+        check_flag("single-byte draws spread over the range", distinct > 100);
+
+        int below_ok = 1;
+        for (int i = 0; i < 1000; i++) if (sler_random_below(10) >= 10) below_ok = 0;
+        check_flag("random_below stays under the bound", below_ok);
+        check_flag("a zero-length draw is allowed", sler_random_bytes(NULL, 0) == 0);
     }
 
     printf(failures ? "FAILURES %d\n" : "ALL PASS\n", failures);
