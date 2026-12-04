@@ -3,18 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_flat_context_length",
+  "c_fn": "mm_extract_flat_context_length",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_extract_flat_context_length",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"context_length\":131072}",
+    "{\"context_window\":8192,\"context_length\":4096}",
+    "{\"context_size\":\"128,000\"}",
+    "{\"max_position_embeddings\":2048.9}",
+    "{\"n_ctx\":1023}",
+    "{\"ctx_size\":10000000}",
+    "{\"max_seq_len\":10000001}",
+    "{\"max_input_tokens\":true}",
+    "{\"max_model_len\":\" 4096 \"}",
+    "{\"nested\":{\"context_length\":131072},\"max_tokens\":999}",
+    "{\"context_window\":\"abc\",\"ctx_size\":2000}",
+    "{}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 12/12 cups MATCH LIVE Python. Top-level only, _CONTEXT_LENGTH_KEYS order, first accepted coercion wins; bool rejected, floats truncated, comma strings stripped, 1024..10,000,000 inclusive, a nested context_length does not leak and max_tokens is not a window key."
 }
