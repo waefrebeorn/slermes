@@ -69,8 +69,15 @@ TINFO_LIBS   := $(wildcard /usr/lib/x86_64-linux-gnu/libtinfo.so /usr/lib/x86_64
 # and 68 friends. MSYS2's native Win32 ncurses is ABI-compatible with the winlibs toolchain.
 ifeq ($(NCURSES_LIBS),)
   ifneq ($(wildcard C:/msys64/mingw64/lib/libncursesw.a),)
-    NCURSES_LIBS := -LC:/msys64/mingw64/lib -lncursesw
-    PANEL_LIBS   := -LC:/msys64/mingw64/lib -lpanelw
+    # Absolute archive paths, NOT `-LC:/msys64/mingw64/lib -lncursesw`: that -L prepends
+    # MSYS2's msvcrt-flavoured library directory to the SEARCH PATH, so the toolchain's own
+    # `-lmingwex`, `-lucrtbase` and `-lstdc++` resolve to the MSYS2 copies, `libmsvcrt.a` gets
+    # pulled in, and the binary ends up importing msvcrt.dll alongside ucrtbase.dll. mingw's
+    # printf then locks a UCRT FILE* with msvcrt's _lock and dies in msvcrt!_lock: `slermes
+    # --version` segfaulted with every traceback bottoming out in `main`. Naming the archives
+    # keeps the search path clean.
+    NCURSES_LIBS := C:/msys64/mingw64/lib/libncursesw.a
+    PANEL_LIBS   := C:/msys64/mingw64/lib/libpanelw.a
   endif
 endif
 # The link line carries every object in the tree, which blows past the Windows
@@ -117,7 +124,7 @@ slermes: $(SLERMES_OBJS) build/targets.mk build/objects.mk
 	@: > slermes.link.rsp; for o in $^; do case "$$o" in *.mk) continue;; esac; echo $$o >> slermes.link.rsp; done
 	$(DEDUP_CMD)
 	$(ENTRY_FIX)
-	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp -lucrtbase $(filter-out -lz -lpthread,$(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS)) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lbcrypt -lcrypt32 -lmoldname -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lgdi32 -lopengl32 \
+	$(CC) $(CFLAGS) -o $@ @slermes.link.rsp -lucrtbase $(filter-out -lz -lpthread,$(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS)) -L C:/winlibs/extra-libs -lstdc++ -lcomctl32 -lbcrypt -lcrypt32 -lmingwex -lws2_32 C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingw32.a C:/winlibs/mingw64/x86_64-w64-mingw32/lib/libmingwex.a -lgdi32 -lopengl32 \
 		$(filter-out -lncursesw -lncurses -lpanelw -lpanel -ltinfo,$(NCURSES_LIBS) $(PANEL_LIBS) $(TINFO_LIBS)) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@rm -f slermes.link.rsp
