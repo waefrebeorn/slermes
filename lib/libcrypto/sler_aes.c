@@ -244,14 +244,46 @@ static void gcm_ctr(const sler_aes *a, uint8_t counter[16], const uint8_t *in, s
     }
 }
 
-void sler_aes_gcm_encrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t *aad, size_t aad_len,
-                          const uint8_t *pt, size_t len, uint8_t *ct, uint8_t tag[16]) {
+/* J0 for a general IV: the fast path (96 bits) is IV || 0^31 || 1; any other length is hashed, per
+ * the GCM specification, as GHASH over the padded IV and its bit length. Call sites in this tree use
+ * a 96-bit IV, but a platform plugin may not, and quietly assuming 12 bytes would produce a tag that
+ * verifies against nothing. */
+static void gcm_j0(const uint8_t h[16], const uint8_t *iv, size_t ivlen, uint8_t j0[16]) {
+    if (ivlen == 12) {
+        memcpy(j0, iv, 12);
+        j0[12] = 0; j0[13] = 0; j0[14] = 0; j0[15] = 1;
+        return;
+    }
+    uint8_t y[16] = {0};
+    uint8_t block[16];
+    size_t i = 0;
+    while (i + 16 <= ivlen) {
+        memcpy(block, iv + i, 16);
+        for (int j = 0; j < 16; j++) y[j] ^= block[j];
+        gf128_mul(y, h);
+        i += 16;
+    }
+    memset(block, 0, 16);
+    if (i < ivlen) memcpy(block, iv + i, ivlen - i);
+    for (int j = 0; j < 16; j++) y[j] ^= block[j];
+    gf128_mul(y, h);
+
+    uint64_t bits = (uint64_t)ivlen * 8;
+    memset(block, 0, 16);
+    for (int j = 0; j < 8; j++) block[8 + j] = (uint8_t)(bits >> (56 - 8 * j));
+    for (int j = 0; j < 16; j++) y[j] ^= block[j];
+    gf128_mul(y, h);
+    memcpy(j0, y, 16);
+}
+
+void sler_aes_gcm_encrypt_iv(const sler_aes *a, const uint8_t *iv, size_t ivlen,
+                             const uint8_t *aad, size_t aad_len,
+                             const uint8_t *pt, size_t len, uint8_t *ct, uint8_t tag[16]) {
     uint8_t h[16] = {0};
     sler_aes_encrypt_block(a, h, h);          /* H = E(K, 0^128) */
 
     uint8_t j0[16];
-    memcpy(j0, iv, 12);
-    j0[12] = 0; j0[13] = 0; j0[14] = 0; j0[15] = 1;   /* 96-bit IV: J0 = IV || 0^31 || 1 */
+    gcm_j0(h, iv, ivlen, j0);
 
     uint8_t counter[16];
     memcpy(counter, j0, 16);
@@ -267,16 +299,16 @@ void sler_aes_gcm_encrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t
     for (int j = 0; j < 16; j++) tag[j] = (uint8_t)(s[j] ^ ek[j]);
 }
 
-int sler_aes_gcm_decrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t *aad, size_t aad_len,
-                         const uint8_t *ct, size_t len, const uint8_t tag[16], uint8_t *pt) {
+int sler_aes_gcm_decrypt_iv(const sler_aes *a, const uint8_t *iv, size_t ivlen,
+                            const uint8_t *aad, size_t aad_len,
+                            const uint8_t *ct, size_t len, const uint8_t tag[16], uint8_t *pt) {
     uint8_t h[16] = {0};
     sler_aes_encrypt_block(a, h, h);
     uint8_t s[16];
     ghash(h, aad, aad_len, ct, len, s);
 
     uint8_t j0[16];
-    memcpy(j0, iv, 12);
-    j0[12] = 0; j0[13] = 0; j0[14] = 0; j0[15] = 1;
+    gcm_j0(h, iv, ivlen, j0);
     uint8_t ek[16];
     sler_aes_encrypt_block(a, j0, ek);
 
@@ -291,4 +323,14 @@ int sler_aes_gcm_decrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t 
     }
     gcm_ctr(a, counter, ct, len, pt);
     return 0;
+}
+
+void sler_aes_gcm_encrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t *aad, size_t aad_len,
+                          const uint8_t *pt, size_t len, uint8_t *ct, uint8_t tag[16]) {
+    sler_aes_gcm_encrypt_iv(a, iv, 12, aad, aad_len, pt, len, ct, tag);
+}
+
+int sler_aes_gcm_decrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t *aad, size_t aad_len,
+                         const uint8_t *ct, size_t len, const uint8_t tag[16], uint8_t *pt) {
+    return sler_aes_gcm_decrypt_iv(a, iv, 12, aad, aad_len, ct, len, tag, pt);
 }

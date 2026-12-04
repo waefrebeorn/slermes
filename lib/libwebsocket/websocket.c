@@ -20,7 +20,7 @@
 #include <openssl/err.h>
 #include <openssl/sha.h>
 #include <openssl/evp.h>
-#include <openssl/bio.h>
+#include "sler_b64.h"
 #include <openssl/buffer.h>
 
 /* Winsock: on Windows a socket is not a CRT file descriptor, so read()/write()/close() do not talk
@@ -110,20 +110,15 @@ static int read_raw(ws_t *ws, void *buf, int len) {
     return ws_io_recv_all(ws->fd, buf, (size_t)len);
 }
 
-/* Base64 encode */
+/* Base64 encode. The BIO chain that used to be here (BIO_f_base64 over BIO_s_mem) existed to reach
+ * OpenSSL's encoder; sler_b64_encode is the same RFC 4648 output without the plumbing. */
 static char *base64_encode(const unsigned char *input, int len) {
-    BIO *bio, *b64;
-    BUF_MEM *buffer;
-    b64 = BIO_new(BIO_f_base64());
-    bio = BIO_new(BIO_s_mem());
-    bio = BIO_push(b64, bio);
-    BIO_set_flags(bio, BIO_FLAGS_BASE64_NO_NL);
-    BIO_write(bio, input, len);
-    BIO_flush(bio);
-    BIO_get_mem_ptr(bio, &buffer);
-    char *result = strndup(buffer->data, buffer->length);
-    BIO_free_all(bio);
-    return result;
+    if (len < 0) return NULL;
+    size_t cap = sler_b64_encoded_len((size_t)len) + 1;
+    char *out = malloc(cap);
+    if (!out) return NULL;
+    sler_b64_encode(input, (size_t)len, out);
+    return out;
 }
 
 /* Generate WebSocket key */

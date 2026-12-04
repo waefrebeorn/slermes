@@ -62,22 +62,22 @@ void sler_sha256_init(sler_sha256_ctx *st) {
     st->h[0] = 0x6a09e667; st->h[1] = 0xbb67ae85; st->h[2] = 0x3c6ef372; st->h[3] = 0xa54ff53a;
     st->h[4] = 0x510e527f; st->h[5] = 0x9b05688c; st->h[6] = 0x1f83d9ab; st->h[7] = 0x5be0cd19;
     st->len = 0;
-    st->have = 0;
 }
 
 void sler_sha256_update(sler_sha256_ctx *st, const void *data, size_t len) {
     const uint8_t *p = data;
+    size_t have = (size_t)(st->len % 64);      /* buffered bytes, derived from the total */
     st->len += len;
     while (len > 0) {
-        size_t take = 64 - st->have;
+        size_t take = 64 - have;
         if (take > len) take = len;
-        memcpy(st->buf + st->have, p, take);
-        st->have += take;
+        memcpy(st->buf + have, p, take);
+        have += take;
         p += take;
         len -= take;
-        if (st->have == 64) {
+        if (have == 64) {
             sha256_block(st, st->buf);
-            st->have = 0;
+            have = 0;
         }
     }
 }
@@ -87,7 +87,7 @@ void sler_sha256_final(sler_sha256_ctx *st, uint8_t out[32]) {
     uint8_t pad = 0x80;
     sler_sha256_update(st, &pad, 1);
     uint8_t zero = 0;
-    while (st->have != 56) sler_sha256_update(st, &zero, 1);
+    while (st->len % 64 != 56) sler_sha256_update(st, &zero, 1);
     uint8_t lenbe[8];
     for (int i = 0; i < 8; i++) lenbe[i] = (uint8_t)(bits >> (56 - 8 * i));
     sler_sha256_update(st, lenbe, 8);
@@ -135,22 +135,22 @@ void sler_sha1_init(sler_sha1_ctx *st) {
     st->h[0] = 0x67452301; st->h[1] = 0xefcdab89; st->h[2] = 0x98badcfe;
     st->h[3] = 0x10325476; st->h[4] = 0xc3d2e1f0;
     st->len = 0;
-    st->have = 0;
 }
 
 void sler_sha1_update(sler_sha1_ctx *st, const void *data, size_t len) {
     const uint8_t *p = data;
+    size_t have = (size_t)(st->len % 64);      /* buffered bytes, derived from the total */
     st->len += len;
     while (len > 0) {
-        size_t take = 64 - st->have;
+        size_t take = 64 - have;
         if (take > len) take = len;
-        memcpy(st->buf + st->have, p, take);
-        st->have += take;
+        memcpy(st->buf + have, p, take);
+        have += take;
         p += take;
         len -= take;
-        if (st->have == 64) {
+        if (have == 64) {
             sha1_block(st, st->buf);
-            st->have = 0;
+            have = 0;
         }
     }
 }
@@ -160,7 +160,7 @@ void sler_sha1_final(sler_sha1_ctx *st, uint8_t out[20]) {
     uint8_t pad = 0x80;
     sler_sha1_update(st, &pad, 1);
     uint8_t zero = 0;
-    while (st->have != 56) sler_sha1_update(st, &zero, 1);
+    while (st->len % 64 != 56) sler_sha1_update(st, &zero, 1);
     uint8_t lenbe[8];
     for (int i = 0; i < 8; i++) lenbe[i] = (uint8_t)(bits >> (56 - 8 * i));
     sler_sha1_update(st, lenbe, 8);
@@ -225,22 +225,22 @@ static void md5_block(sler_md5_ctx *st, const uint8_t *p) {
 void sler_md5_init(sler_md5_ctx *st) {
     st->h[0] = 0x67452301; st->h[1] = 0xefcdab89; st->h[2] = 0x98badcfe; st->h[3] = 0x10325476;
     st->len = 0;
-    st->have = 0;
 }
 
 void sler_md5_update(sler_md5_ctx *st, const void *data, size_t len) {
     const uint8_t *p = data;
+    size_t have = (size_t)(st->len % 64);      /* buffered bytes, derived from the total */
     st->len += len;
     while (len > 0) {
-        size_t take = 64 - st->have;
+        size_t take = 64 - have;
         if (take > len) take = len;
-        memcpy(st->buf + st->have, p, take);
-        st->have += take;
+        memcpy(st->buf + have, p, take);
+        have += take;
         p += take;
         len -= take;
-        if (st->have == 64) {
+        if (have == 64) {
             md5_block(st, st->buf);
-            st->have = 0;
+            have = 0;
         }
     }
 }
@@ -250,7 +250,7 @@ void sler_md5_final(sler_md5_ctx *st, uint8_t out[16]) {
     uint8_t pad = 0x80;
     sler_md5_update(st, &pad, 1);
     uint8_t zero = 0;
-    while (st->have != 56) sler_md5_update(st, &zero, 1);
+    while (st->len % 64 != 56) sler_md5_update(st, &zero, 1);
     uint8_t lenle[8];
     for (int i = 0; i < 8; i++) lenle[i] = (uint8_t)(bits >> (8 * i));
     sler_md5_update(st, lenle, 8);

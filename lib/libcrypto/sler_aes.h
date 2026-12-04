@@ -30,4 +30,12 @@ void sler_aes_gcm_encrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t
 int sler_aes_gcm_decrypt(const sler_aes *a, const uint8_t iv[12], const uint8_t *aad, size_t aad_len,
                          const uint8_t *ct, size_t len, const uint8_t tag[16], uint8_t *pt);
 
+/* Arbitrary IV lengths, for callers whose IV is not the 96-bit fast path. */
+void sler_aes_gcm_encrypt_iv(const sler_aes *a, const uint8_t *iv, size_t ivlen,
+                             const uint8_t *aad, size_t aad_len,
+                             const uint8_t *pt, size_t len, uint8_t *ct, uint8_t tag[16]);
+int sler_aes_gcm_decrypt_iv(const sler_aes *a, const uint8_t *iv, size_t ivlen,
+                            const uint8_t *aad, size_t aad_len,
+                            const uint8_t *ct, size_t len, const uint8_t tag[16], uint8_t *pt);
+
 #endif
