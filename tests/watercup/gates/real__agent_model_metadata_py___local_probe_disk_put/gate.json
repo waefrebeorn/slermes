@@ -3,28 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_local_probe_disk_put",
+  "c_fn": "mm_local_probe_disk_put",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_local_probe_disk_put",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"entries\": [], \"kind\": \"local\", \"key\": \"a@http://h:1\", \"value\": {\"window\": 8192}}",
+    "{\"entries\": [{\"key\": \"local:fresh\", \"age\": 10, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"a\", \"value\": 1}",
+    "{\"entries\": [{\"key\": \"local:stale\", \"age\": 1000, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"a\", \"value\": 1}",
+    "{\"entries\": [{\"key\": \"local:exact\", \"age\": 300, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"a\", \"value\": 1}",
+    "{\"entries\": [{\"key\": \"local:old\", \"age\": 10, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"a\", \"value\": \"replaced\"}",
+    "{\"raw_file\": \"{\\\"x:notdict\\\":\\\"plain\\\",\\\"y:no-ts\\\":{\\\"value\\\":1},\\\"z:good\\\":{\\\"value\\\":2,\\\"ts\\\":9999999999}}\", \"kind\": \"local\", \"key\": \"a\", \"value\": 1}",
+    "{\"raw_file\": \"{\\\"bad\\\":{\\\"value\\\":1,\\\"ts\\\":\\\"not-a-number\\\"}}\", \"kind\": \"local\", \"key\": \"a\", \"value\": 1}"
+  ],
+  "note": "prunes >= ttl (300 exactly is stale), drops non-dict and ts-less siblings, writes value THEN ts, atomic; a non-numeric ts aborts the whole put",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture."
 }

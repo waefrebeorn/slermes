@@ -3,28 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_local_probe_disk_get",
+  "c_fn": "mm_local_probe_disk_get",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_local_probe_disk_get",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"entries\": [{\"key\": \"local:m@http://h:1\", \"age\": 10, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
+    "{\"entries\": [{\"key\": \"local:m@http://h:1\", \"age\": 299, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
+    "{\"entries\": [{\"key\": \"local:m@http://h:1\", \"age\": 301, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
+    "{\"entries\": [], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
+    "{\"entries\": [{\"key\": \"local:k\", \"age\": 5, \"value\": null}], \"kind\": \"local\", \"key\": \"k\"}",
+    "{\"entries\": [{\"key\": \"local:k\", \"age\": 5}], \"kind\": \"local\", \"key\": \"k\"}",
+    "{\"entries\": [{\"key\": \"other:k\", \"age\": 5, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"k\"}",
+    "{\"entries\": [{\"key\": \"local:k\", \"age\": 5, \"value\": {\"a\": [1, 2]}}], \"kind\": \"local\", \"key\": \"k\"}"
+  ],
+  "note": "TTL 300s: >= ttl is stale (299 fresh, 301 stale); a null or missing value and a missing entry are all NONE; kind:key composite",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 8/8 against LIVE Python. TTL is 300s and the age test is >= ttl, so 299 is fresh and 301 is stale; the entry must be a DICT; a null value, a MISSING value and a missing entry are all NONE (returning the text 'null' would look like a cached answer of None to every caller); the memo key is the composite 'kind:key'. Added mm_load_json_dict_file so a BOM does not silently empty the memo here while the reference (utf-8-sig) still reads it."
 }

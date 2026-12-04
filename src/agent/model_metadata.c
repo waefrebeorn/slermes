@@ -1131,22 +1131,61 @@ char *mm_get_endpoint_metadata_cache_path(void) {
     return mm_cache_file("endpoint_model_metadata.json");
 }
 
+extern int util_atomic_json_write(const char *path, const char *data_json);
+
+/* PoP: mm_load_json_dict_file @ agent/model_metadata.py:_load_json_dict */
+/* JSON object at path, or {} when missing/invalid.
+ *
+ * Python opens with encoding="utf-8-sig", so a BOM is SKIPPED. json_parse_file() does not
+ * skip one, so a memo written with a BOM (an editor, a Windows tool, a hand repair) would
+ * read as {} here and as data there -- silently emptying a cache the reference still sees.
+ * Every memo in this module loads through here for that reason. */
+static json_t *mm_load_json_dict_file(const char *path)
+{
+    json_t *out = json_object();
+    if (!path || !out) return out;
+    FILE *f = fopen(path, "rb");
+    if (!f) return out;
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (n <= 0 || n > (1L << 24)) { fclose(f); return out; }
+    char *buf = malloc((size_t)n + 1);
+    if (!buf) { fclose(f); return out; }
+    size_t got = fread(buf, 1, (size_t)n, f);
+    buf[got] = '\0';
+    fclose(f);
+    const char *body = buf;
+    if (got >= 3 && (unsigned char)buf[0] == 0xEF && (unsigned char)buf[1] == 0xBB &&
+        (unsigned char)buf[2] == 0xBF)
+        body = buf + 3;
+    json_t *data = json_parse(body, NULL);
+    free(buf);
+    if (data && data->type == JSON_OBJECT) {
+        json_free(out);
+        return data;
+    }
+    if (data) json_free(data);
+    return out;
+}
+
 /* PoP: mm_load_local_probe_disk_cache @ agent/model_metadata.py:_load_local_probe_disk_cache */
 json_t *mm_load_local_probe_disk_cache(void) {
     char *path = mm_local_probe_disk_cache_path();
     if (!path) return json_object();
-    json_t *data = json_parse_file(path, NULL);
+    json_t *data = mm_load_json_dict_file(path);
     free(path);
-    if (!data || data->type != JSON_OBJECT) {
-        if (data) json_free(data);
-        return json_object();
-    }
     return data;
 }
 
 /* PoP: mm_local_probe_disk_get @ agent/model_metadata.py:_local_probe_disk_get */
+/* Fresh (< 300s) "value" of the "kind:key" entry, else NULL.
+ *
+ * Python: the entry must be a DICT; the age test is `>= ttl`, so exactly 300s is already
+ * stale; and anything that makes float(entry["ts"]) or entry["value"] raise yields None. A
+ * JSON null value and a MISSING value are therefore both "no answer" -- returning the four
+ * characters "null" here would look to every caller like a cached answer of None. */
 char *mm_local_probe_disk_get(const char *kind, const char *key) {
-    /* Python: load cache, check f"{kind}:{key}" entry TTL, return value. */
     if (!kind || !key) return NULL;
     char entry_key[512];
     snprintf(entry_key, sizeof(entry_key), "%s:%s", kind, key);
@@ -1158,7 +1197,7 @@ char *mm_local_probe_disk_get(const char *kind, const char *key) {
     }
     json_t *ts = json_obj_get(entry, "ts");
     json_t *val = json_obj_get(entry, "value");
-    if (!ts || !val) {
+    if (!ts || ts->type != JSON_NUMBER || !val || val->type == JSON_NULL) {
         json_free(cache);
         return NULL;
     }
@@ -1173,45 +1212,52 @@ char *mm_local_probe_disk_get(const char *kind, const char *key) {
 }
 
 /* PoP: mm_local_probe_disk_put @ agent/model_metadata.py:_local_probe_disk_put */
+/* Prune EXPIRED siblings, write {value, ts} for this key, atomically.
+ *
+ * Three details that decide the behaviour:
+ *   - the age test keeps `< ttl`, so a sibling exactly 300s old is dropped;
+ *   - a sibling with NO ts counts as 0 (long expired), but one whose ts is PRESENT and not a
+ *     number raises inside the reference's try block and aborts the WHOLE put -- no write at
+ *     all. Pruning it and writing would "repair" a file the reference refuses to touch, and
+ *     the two would then disagree on a cache the rest of the process reads;
+ *   - the write goes through util_atomic_json_write, not fopen(path,"w"): this memo is read on
+ *     every cold start, and a truncated one reads as {} and silently disables the disk L2
+ *     until something deletes it. */
 void mm_local_probe_disk_put(const char *kind, const char *key, const char *value_json) {
-    /* Python: prune stale entries, add new {value, ts}, atomic JSON write. */
     if (!kind || !key || !value_json) return;
     char entry_key[512];
     snprintf(entry_key, sizeof(entry_key), "%s:%s", kind, key);
     double now = (double)time(NULL);
     json_t *cache = mm_load_local_probe_disk_cache();
-    /* Prune stale entries. */
     json_t *pruned = json_object();
     for (size_t i = 0; i < cache->c.count; i++) {
         json_t *v = cache->c.items[i];
-        if (v && v->type == JSON_OBJECT) {
-            json_t *ts = json_obj_get(v, "ts");
-            if (ts && ts->type == JSON_NUMBER &&
-                (now - ts->num_val) < LOCAL_PROBE_DISK_TTL_SECONDS) {
-                json_set(pruned, cache->c.keys[i], json_copy(v));
+        if (!v || v->type != JSON_OBJECT) continue;
+        json_t *ts = json_obj_get(v, "ts");
+        double stamp = 0.0;
+        if (ts) {
+            if (ts->type != JSON_NUMBER) {   /* reference raises -> skip the entire put */
+                json_free(pruned);
+                json_free(cache);
+                return;
             }
+            stamp = ts->num_val;
         }
+        if ((now - stamp) < LOCAL_PROBE_DISK_TTL_SECONDS)
+            json_set(pruned, cache->c.keys[i], json_copy(v));
     }
     json_free(cache);
-    /* Add new entry. */
     json_t *entry = json_object();
-    json_set(entry, "value", json_parse(value_json, NULL));
+    json_t *parsed = json_parse(value_json, NULL);
+    json_set(entry, "value", parsed ? parsed : json_null());
     json_set(entry, "ts", json_number(now));
     json_set(pruned, entry_key, entry);
-    /* Write to disk. */
+    char *serialized = json_serialize(pruned);
     char *path = mm_local_probe_disk_cache_path();
-    if (path) {
-        char *serialized = json_serialize(pruned);
-        if (serialized) {
-            FILE *f = fopen(path, "w");
-            if (f) {
-                fputs(serialized, f);
-                fclose(f);
-            }
-            free(serialized);
-        }
-        free(path);
-    }
+    if (serialized && path)
+        util_atomic_json_write(path, serialized);
+    free(serialized);
+    free(path);
     json_free(pruned);
 }
 
