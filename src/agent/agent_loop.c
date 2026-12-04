@@ -383,6 +383,30 @@ char *serialize_messages(const agent_state_t *state) {
         json_object_set(msg, "role", json_new_string(role_str));
         if (state->messages[i]->content)
             json_object_set(msg, "content", json_new_string(state->messages[i]->content));
+        /* Tool structure travels with the message. Without it a resumed session replays an assistant
+         * turn that asked for a tool as plain text, and the tool result arrives with no call to match
+         * -- a conversation shape the model APIs reject. */
+        if (state->messages[i]->tool_call_id && state->messages[i]->tool_call_id[0])
+            json_object_set(msg, "tool_call_id",
+                            json_new_string(state->messages[i]->tool_call_id));
+        if (state->messages[i]->tool_name && state->messages[i]->tool_name[0])
+            json_object_set(msg, "name", json_new_string(state->messages[i]->tool_name));
+        if (state->messages[i]->tool_calls_count > 0) {
+            json_node_t *calls = json_new_array();
+            for (int c = 0; c < state->messages[i]->tool_calls_count; c++) {
+                const tool_call_t *tc = &state->messages[i]->tool_calls[c];
+                if (!tc->id[0] && !tc->name[0]) continue;
+                json_node_t *call = json_new_object();
+                json_object_set(call, "id", json_new_string(tc->id));
+                json_object_set(call, "type", json_new_string("function"));
+                json_node_t *fn = json_new_object();
+                json_object_set(fn, "name", json_new_string(tc->name));
+                json_object_set(fn, "arguments", json_new_string(tc->arguments));
+                json_object_set(call, "function", fn);
+                json_array_append(calls, call);
+            }
+            json_object_set(msg, "tool_calls", calls);
+        }
         json_array_append(arr, msg);
     }
     char *json = json_serialize(arr);
@@ -410,7 +434,35 @@ static bool deserialize_messages(agent_state_t *state, const char *json_str) {
         else if (strcmp(role, "tool") == 0) r = MSG_TOOL;
 
         message_t *msg = message_new(r, content);
-        if (msg) context_push(state, msg);
+        if (msg) {
+            /* Restore the tool structure written by serialize_messages. A tool result without its
+             * call id, or an assistant turn with its tool_calls dropped, is a conversation the model
+             * APIs refuse to replay. */
+            const char *tcid = json_get_str(item, "tool_call_id", NULL);
+            if (tcid && *tcid) msg->tool_call_id = strdup(tcid);
+            const char *tname = json_get_str(item, "name", NULL);
+            if (tname && *tname) msg->tool_name = strdup(tname);
+
+            json_node_t *calls = json_obj_get(item, "tool_calls");
+            if (calls && calls->type == JSON_ARRAY) {
+                size_t nc = json_len(calls);
+                if (nc > 64) nc = 64;
+                for (size_t c = 0; c < nc; c++) {
+                    json_node_t *call = json_get(calls, c);
+                    if (!call) continue;
+                    tool_call_t *tc = &msg->tool_calls[msg->tool_calls_count];
+                    const char *cid = json_get_str(call, "id", "");
+                    json_node_t *fn = json_obj_get(call, "function");
+                    const char *fname = json_get_str(fn, "name", "");
+                    const char *fargs = json_get_str(fn, "arguments", "");
+                    snprintf(tc->id, sizeof tc->id, "%s", cid);
+                    snprintf(tc->name, sizeof tc->name, "%s", fname);
+                    snprintf(tc->arguments, sizeof tc->arguments, "%s", fargs);
+                    msg->tool_calls_count++;
+                }
+            }
+            context_push(state, msg);
+        }
     }
     json_free(arr);
     return state->message_count > 0;
