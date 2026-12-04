@@ -1,0 +1,32 @@
+{
+  "name": "real__agent_model_metadata_cache_py___write_context_cache",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_write_context_cache",
+  "py_module": "agent/model_metadata_cache.py",
+  "py_fn": "_write_context_cache",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"cache\":{\"a\":1}}",
+    "{\"cache\":{\"m@http://h:1\":8192}}",
+    "{\"cache\":{\"m1@http://h:1\":8192,\"m2@http://h:1\":4096}}",
+    "{\"cache\":{},\"confirmed\":null}",
+    "{\"cache\":{\"a\":1},\"confirmed\":{\"a\":1}}",
+    "{\"cache\":{\"a\":1},\"confirmed\":{}}",
+    "{\"cache\":{\"x y@http://h:1\":128000}}",
+    "{\"cache\":{\"a\":1,\"b\":2},\"confirmed\":{\"b\":2}}"
+  ],
+  "note": "new port: dict -> yaml_dump_json -> atomic replace, read back through the C reader; a fixture with an empty confirmed dict must NOT write the section (Python truthiness)",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 8/8 against LIVE Python. mm_write_context_cache builds {context_lengths, bedrock_confirmed_v1?}, dumps with yaml_dump_json (byte-compatible with safe_dump) and writes through util_atomic_yaml_write (temp + fsync + replace, so a kill mid-dump cannot truncate the cache into {}). The harness writes into a fresh temp home and reads the file BACK THROUGH THE C READER, so the cup covers dump + atomic replace + parse; the pairs are sorted ACROSS sections because the reference sorts the whole list (sorting per section matched by accident until a fixture had entries in both). Python truthiness is pinned: an empty confirmed dict must NOT write the section."
+}

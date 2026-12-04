@@ -828,6 +828,35 @@ json_t *mm_load_context_cache(void)
     return out;
 }
 
+/* PoP: mm_write_context_cache @ agent/model_metadata_cache.py:_write_context_cache */
+/* Python: document = {"context_lengths": cache}; if bedrock_confirmed: add
+ * "bedrock_confirmed_v1"; then atomic_yaml_write(path, document). The atomic part is the
+ * existing util_atomic_yaml_write (temp + fsync + replace); the DUMP is yaml_dump_json,
+ * which is byte-compatible with yaml.safe_dump. A truncating write killed mid-dump leaves
+ * a partial file that _load_context_cache() swallows as {}, wiping every cached length --
+ * hence temp+rename rather than fopen(path,"w"). */
+extern int util_atomic_yaml_write(const char *path, const char *yaml_text);
+
+int mm_write_context_cache(const json_t *cache, const json_t *bedrock_confirmed)
+{
+    char *path = mm_get_context_cache_path();
+    if (!path) return -1;
+
+    json_t *doc = json_object();
+    json_set(doc, "context_lengths", cache ? json_copy(cache) : json_object());
+    /* Python truthiness: an EMPTY dict is falsy, so it must not add the section. */
+    if (bedrock_confirmed && bedrock_confirmed->type == JSON_OBJECT &&
+        bedrock_confirmed->c.count > 0)
+        json_set(doc, "bedrock_confirmed_v1", json_copy(bedrock_confirmed));
+
+    char *yaml = yaml_dump_json(doc);
+    int rc = yaml ? util_atomic_yaml_write(path, yaml) : -1;
+    free(yaml);
+    json_free(doc);
+    free(path);
+    return rc;
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0

@@ -66,6 +66,11 @@ char **yaml_map_keys(const yaml_doc_t *doc, const char *path, size_t *count);
  * Returns malloc'd JSON string on success, NULL if path not found.
  * Caller must free the returned string. */
 char *yaml_to_json_string(const yaml_doc_t *doc, const char *path);
+/* Emit a document as YAML text that matches PyYAML's
+ * yaml.safe_dump(sort_keys=False, default_flow_style=False) byte for byte.
+ * Returns malloc'd text ending in a newline (caller frees), NULL on OOM. */
+struct json_t;
+char *yaml_dump_json(const struct json_t *doc);
 
 /* Free document */
 void yaml_free(yaml_doc_t *doc);
