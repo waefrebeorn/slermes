@@ -622,7 +622,28 @@ json_t *mm_msg_fingerprint_node(const json_t *val, mm_pinset *ps, json_t *pins)
  * monkeypatched in tests). C: static JSON object, monotonic-clock TTL. */
 
 static json_t *g_endpoint_blackhole_cache = NULL;
-static const double ENDPOINT_BLACKHOLE_TTL_SECONDS = 30.0;
+/* Python: _ENDPOINT_BLACKHOLE_TTL_SECONDS = 30.0, a module constant tests and callers may
+ * rebind; a `static const` here would make the <= 0 "disabled" branch unreachable. */
+static double g_blackhole_ttl = 30.0;
+static double g_blackhole_clock_ns = 0.0;   /* 0 == use the real monotonic clock */
+
+#define ENDPOINT_BLACKHOLE_TTL_SECONDS g_blackhole_ttl
+
+/* Test seams: the reference is driven by time.monotonic(), which the twin replaces. Without a
+ * clock seam the TTL boundary (>= 30s) is untestable without sleeping. */
+void mm_blackhole_set_ttl(double ttl) { g_blackhole_ttl = ttl; }
+void mm_blackhole_set_clock_ns(double ns) { g_blackhole_clock_ns = ns; }
+void mm_blackhole_clear(void) {
+    if (g_endpoint_blackhole_cache) { json_free(g_endpoint_blackhole_cache); g_endpoint_blackhole_cache = NULL; }
+}
+size_t mm_blackhole_size(void) { return g_endpoint_blackhole_cache ? g_endpoint_blackhole_cache->c.count : 0; }
+
+static double blackhole_now_ns(void) {
+    if (g_blackhole_clock_ns > 0) return g_blackhole_clock_ns;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1e9 + (double)ts.tv_nsec;
+}
 
 static json_t *blackhole_cache_get(void) {
     if (!g_endpoint_blackhole_cache)
@@ -724,9 +745,7 @@ void mm_note_endpoint_blackholed(const char *base_url) {
     char *key = mm_endpoint_host_key(base_url);
     if (!key) return;
     json_t *cache = blackhole_cache_get();
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    double now_ns = (double)ts.tv_sec * 1e9 + (double)ts.tv_nsec;
+    double now_ns = blackhole_now_ns();
     json_set(cache, key, json_number(now_ns));
     hermes_log(LOG_DEBUG, "model_metadata",
                "Endpoint %s timed out connecting — skipping further probes for %.0fs",
@@ -742,9 +761,7 @@ bool mm_endpoint_blackholed(const char *base_url) {
     json_t *cache = blackhole_cache_get();
     json_t *seen = json_obj_get(cache, key);
     if (!seen || seen->type != JSON_NUMBER) { free(key); return false; }
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    double now_ns = (double)ts.tv_sec * 1e9 + (double)ts.tv_nsec;
+    double now_ns = blackhole_now_ns();
     double elapsed = (now_ns - seen->num_val) / 1e9;
     if (elapsed >= ENDPOINT_BLACKHOLE_TTL_SECONDS) {
         /* `key` used to be freed ABOVE this call, so the delete read freed memory

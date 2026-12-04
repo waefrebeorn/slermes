@@ -3,31 +3,32 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_endpoint_blackholed",
+  "c_fn": "mm_endpoint_blackholed",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_endpoint_blackholed",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___endpoint_blackholed"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 29}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 30}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 31}",
+    "{\"ttl\": 0, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 0}",
+    "{\"ttl\": -5, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://api.kimi.com/coding\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [], \"check\": \"https://api.kimi.com/coding\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://api.kimi.com/coding\", \"age\": 0}], \"check\": \"https://other.example/v1\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://h.example:8443/v1\", \"age\": 0}], \"check\": \"https://h.example/v1\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"https://h.example/v1\", \"age\": 0}], \"check\": \"https://h.example:443/v1\", \"now\": 0}",
+    "{\"ttl\": 30, \"notes\": [{\"url\": \"http://h.example/v1\", \"age\": 0}], \"check\": \"http://h.example:80/v1\", \"now\": 0}"
+  ],
+  "note": "TTL >= boundary, expiry DELETES the entry, ttl<=0 disables without clearing, key includes the port with scheme defaults",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 11/11 against LIVE Python with the clock and TTL injected on both sides (a fake monotonic clock plus a rebound TTL constant in the twin; mm_blackhole_set_clock_ns / mm_blackhole_set_ttl in C). Pinned: the age test is >=, so exactly 30s is expired; EXPIRY DELETES the entry (the cup prints len= so a port that keeps the stale entry is caught even though its boolean answer is identical); ttl <= 0 disables the check WITHOUT clearing the cache (len stays 1); and the key includes the port with the scheme default applied, so https://h:8443 and https://h:443 are different endpoints while https://h and https://h:443 are the same one."
 }
