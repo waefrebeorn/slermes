@@ -1,24 +1,30 @@
-/* gate: real__agent_model_metadata_py___is_known_provider_base_url — GAP sentinel for _is_known_provider_base_url */
+/* gate: real__agent_model_metadata_py___is_known_provider_base_url
+ *
+ * WIRED TO THE PORT (was a gap sentinel returning the function's name).
+ * Python is one line: `return _infer_provider_from_url(base_url) is not None`, so the
+ * C is the same one line over mm_infer_provider_from_url -- the gate exists to keep a
+ * future "optimisation" from growing a second, divergent recogniser next to it.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_is_known_provider_base_url";
-}
+extern const char *mm_infer_provider_from_url(const char *base_url);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _is_known_provider_base_url <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _is_known_provider_base_url <base_url>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_is_known_provider_base_url");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = mm_infer_provider_from_url(argv[i]);
+        WCUP_VALSTR(r != NULL ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("_is_known_provider_base_url");
     }
     return 0;

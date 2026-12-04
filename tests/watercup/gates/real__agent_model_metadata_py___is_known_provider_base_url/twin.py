@@ -1,15 +1,17 @@
-"""twin for agent/model_metadata.py:_is_known_provider_base_url (thin: shared runtime, cross-OS)."""
+"""twin for agent/model_metadata.py:_is_known_provider_base_url (1 str arg)."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/model_metadata.py"
     PY_FN = "_is_known_provider_base_url"
-    C_FN = "mmd_is_known_provider_base_url"
+    C_FN = "mm_infer_provider_from_url"
+
+    def call(self, inp, inputs, idx=0):
+        return "true" if self._mod._is_known_provider_base_url(inp) else "false"
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

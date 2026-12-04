@@ -996,6 +996,11 @@ void provider_profiles_register_builtin(void)
         p->api_mode = xstrdup_("chat_completions");
         p->env_vars = STRVS("GOOGLE_API_KEY", "GEMINI_API_KEY");
         p->base_url = xstrdup_("https://generativelanguage.googleapis.com/v1beta");
+        /* Python providers/gemini.py: hostnames = ("generativelanguage.googleapis.com",).
+         * This is the ONLY bundled profile that declares a host claim, and it is what
+         * makes profile_for_host("https://generativelanguage.googleapis.com/...") answer
+         * gemini instead of falling through to the _URL_TO_PROVIDER table. */
+        p->hostnames = STRVS("generativelanguage.googleapis.com");
         p->auth_type = xstrdup_("api_key");
         p->default_aux_model = xstrdup_("gemini-3.5-flash");
         p->build_extra_body = pp_gemini_extra_body;

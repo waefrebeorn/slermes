@@ -109,6 +109,12 @@ struct provider_profile {
     /* ── Model catalog ────────────────────────────────────── */
     char **fallback_models;      /* NULL-terminated */
     char *hostname;              /* derived from base_url when empty */
+    /* Python ProviderProfile.hostnames / .metadata_hostnames: the host claims
+     * profile_for_host() resolves. Only a handful of bundled profiles declare
+     * any (gemini claims generativelanguage.googleapis.com), but the arrays
+     * must exist or profile_for_host cannot be ported at all. NULL-terminated. */
+    char **hostnames;
+    char **metadata_hostnames;
 
     /* ── Client-level quirks ──────────────────────────────── */
     char *default_headers_json;  /* JSON object string or NULL */
@@ -144,6 +150,10 @@ void provider_profile_register(provider_profile_t *p);
 
 /* Look up by name or alias; NULL when the provider has no profile. */
 provider_profile_t *provider_profile_get(const char *name);
+
+/* profile_for_host(url, metadata): first registered profile whose hostnames (or
+ * metadata_hostnames when metadata) claim the URL's host. NULL when none do. */
+provider_profile_t *provider_profile_for_host(const char *url, int metadata);
 
 /* All registered profiles (deduped). Returns malloc'd array of borrowed
  * pointers; caller frees the array only. *out_n receives the count. */

@@ -3,18 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_known_provider_base_url",
+  "c_fn": "mm_infer_provider_from_url",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_is_known_provider_base_url",
   "inputs": [
-    "hello",
-    "world",
+    "https://api.openai.com/v1",
+    "https://generativelanguage.googleapis.com/v1beta",
+    "https://us-central1-aiplatform.googleapis.com/v1",
+    "https://moonshot.ai.evil/v1",
+    "https://evil.com/moonshot.ai",
     "",
-    "test123",
-    "NULL"
+    "http://localhost:11434",
+    "https://api.novita.ai/v3/openai"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c",
+    "src/agent/provider_profile.c",
+    "src/agent/provider_profiles_builtin.c",
+    "src/providers/__init__.c",
+    "src/utils/__init__.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___is_known_provider_base_url"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is `_infer_provider_from_url(base_url) is not None`, so the C is the same one-liner over mm_infer_provider_from_url; the gate keeps a future \"optimisation\" from growing a second, divergent recogniser beside it."
 }

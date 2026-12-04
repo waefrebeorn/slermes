@@ -16,7 +16,9 @@
 #include "provider_metadata.h"   /* model_metadata_lookup(), model_estimate_cost(),
                                     hermes_token_context_size(), model_metadata_list_json() */
 #include "hermes_core_types.h"
-#include "provider_profile.h"   /* provider_profile_get(): _strip_provider_prefix */
+#include "provider_profile.h"
+#include "noc_w6_init_cd8903.h"    /* init_host_claims: _host_claims */
+#include "noc_w5_init_7d1849.h"     /* base_url_hostname */   /* provider_profile_get(): _strip_provider_prefix */
 #include <string.h>
 #include <ctype.h>
 
@@ -160,6 +162,96 @@ int cli_agent_model_metadata_is_output_cap_error(const char *error_msg)
 }
 
 /* ---- helpers mirroring Python module-internal helpers ---- */
+
+/* Port of Python agent/model_metadata.py:_infer_provider_from_url.
+ *
+ *   host = base_url_hostname(url)            -> None when empty
+ *   profile_for_host(url, metadata=True)     -> profile.name WINS (profile claims beat table rows)
+ *   for domain, provider in _URL_TO_PROVIDER (INSERTION ORDER -> first match wins)
+ *   host endswith "-aiplatform.googleapis.com" -> "vertex"
+ *
+ * The table is Python's, in Python's dict order: it is ordered so that a specific
+ * host (bedrock-runtime.us-east-1.amazonaws.com) is tested before a broader one.
+ * Matching is base_url_host_matches: host == domain or host ends with "." + domain,
+ * so "moonshot.ai.evil" and "evil.com/moonshot.ai" never match. */
+static const struct { const char *domain, *provider; } MM_URL_TO_PROVIDER[] = {
+    { "api.openai.com", "openai" },
+    { "chatgpt.com", "openai" },
+    { "api.anthropic.com", "anthropic" },
+    { "api.z.ai", "zai" },
+    { "open.bigmodel.cn", "zai" },
+    { "api.moonshot.ai", "kimi-coding" },
+    { "api.moonshot.cn", "kimi-coding-cn" },
+    { "api.kimi.com", "kimi-coding" },
+    { "api.stepfun.ai", "stepfun" },
+    { "api.stepfun.com", "stepfun" },
+    { "api.arcee.ai", "arcee" },
+    { "api.minimax.io", "minimax" },
+    { "api.minimaxi.com", "minimax" },
+    { "api.minimax.chat", "minimax" },
+    { "dashscope.aliyuncs.com", "alibaba" },
+    { "dashscope-intl.aliyuncs.com", "alibaba" },
+    { "portal.qwen.ai", "qwen-oauth" },
+    { "openrouter.ai", "openrouter" },
+    { "generativelanguage.googleapis.com", "gemini" },
+    { "inference-api.nousresearch.com", "nous" },
+    { "api.deepseek.com", "deepseek" },
+    { "api.fireworks.ai", "fireworks" },
+    { "opencode.ai", "opencode-go" },
+    { "api.x.ai", "xai" },
+    { "integrate.api.nvidia.com", "nvidia" },
+    { "api.xiaomimimo.com", "xiaomi" },
+    { "xiaomimimo.com", "xiaomi" },
+    { "api.gmi-serving.com", "gmi" },
+    { "api.novita.ai", "novita" },
+    { "tokenhub.tencentmaas.com", "tencent-tokenhub" },
+    { "api.lkeap.cloud.tencent.com", "tencent-tokenplan" },
+    { "ollama.com", "ollama-cloud" },
+    { "api.actual.inc", "actual" },
+    { "ai-gateway.vercel.sh", "ai-gateway" },
+    { "token-plan.ap-southeast-1.maas.aliyuncs.com", "alibaba-token-plan" },
+    { "token-plan.cn-beijing.maas.aliyuncs.com", "alibaba-token-plan-cn" },
+    { "coding-intl.dashscope.aliyuncs.com", "alibaba-coding-plan" },
+    { "coding.dashscope.aliyuncs.com", "alibaba-coding-plan-cn" },
+    { "bedrock-runtime.us-east-1.amazonaws.com", "bedrock" },
+    { "api.commandcode.ai", "commandcode" },
+    { "api.deepinfra.com", "deepinfra" },
+    { "router.huggingface.co", "huggingface" },
+    { "api.kilo.ai", "kilocode" },
+    { "api.meta.ai", "meta-ai" },
+    { "api.tokenfactory.nebius.com", "nebius-token-factory" },
+    { "api.router.com", "router" },
+    { "api.upstage.ai", "upstage" },
+    { "aiplatform.googleapis.com", "vertex" },
+    { NULL, NULL }
+};
+
+const char *mm_infer_provider_from_url(const char *base_url)
+{
+    if (!base_url || !*base_url) return NULL;
+    char *host = w5_init_7d1849_base_url_hostname(base_url);
+    if (!host || !*host) { free(host); return NULL; }
+
+    const char *answer = NULL;
+    provider_profile_t *p = provider_profile_for_host(base_url, 1);
+    if (p && p->name) {
+        answer = p->name;                       /* profile claims beat table rows */
+    } else {
+        for (size_t i = 0; MM_URL_TO_PROVIDER[i].domain; i++) {
+            json_t *hit = init_host_claims(host, MM_URL_TO_PROVIDER[i].domain);
+            int yes = (hit && hit->type == JSON_BOOL && hit->bool_val) ? 1 : 0;
+            if (hit) json_free(hit);
+            if (yes) { answer = MM_URL_TO_PROVIDER[i].provider; break; }
+        }
+        if (!answer) {
+            static const char VERTEX_SUFFIX[] = "-aiplatform.googleapis.com";
+            size_t hl = strlen(host), sl = sizeof VERTEX_SUFFIX - 1;
+            if (hl >= sl && !strcmp(host + hl - sl, VERTEX_SUFFIX)) answer = "vertex";
+        }
+    }
+    free(host);
+    return answer;
+}
 
 /* Python: _OLLAMA_TAG_PATTERN = re.compile(r"^(\d+\.?\d*b|latest|stable|q\d|fp?\d|"
  *   "instruct|chat|coder|vision|text)", re.IGNORECASE) and only `.match()`, i.e. ANCHORED

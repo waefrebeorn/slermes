@@ -16,6 +16,8 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "provider_profile.h"
+#include "noc_w6_init_cd8903.h"   /* init_host_claims: _host_claims */
+#include "noc_w5_init_7d1849.h"    /* base_url_hostname */
 #include "http.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,6 +71,45 @@ void provider_profile_register(provider_profile_t *p)
         }
     }
     registry_push(p);
+}
+
+/* Port of Python providers/__init__.py:profile_for_host(url, *, metadata=False).
+ *
+ * The registered profile whose declared hostnames match the URL's host (exact or
+ * subdomain). `metadata` also consults metadata_hostnames. Python returns None when the
+ * host is empty or safe_worker_mode is on; C has no worker mode, so only the empty-host
+ * arm applies. First match in registration order wins, exactly as list_providers() does
+ * in Python. The host claim itself is the ported _host_claims (init_host_claims), not a
+ * second implementation of the same rule.
+ *
+ * Python also memoises per (home, host, metadata); that is a cache over this answer,
+ * not part of it, so it is deliberately absent here. */
+provider_profile_t *provider_profile_for_host(const char *url, int metadata)
+{
+    if (!url || !*url) return NULL;
+    char *host = w5_init_7d1849_base_url_hostname(url);
+    if (!host || !*host) { free(host); return NULL; }
+
+    size_t n = 0;
+    provider_profile_t **all = provider_profile_list(&n);   /* auto-registers builtins */
+    provider_profile_t *found = NULL;
+    for (size_t i = 0; i < n && !found; i++) {
+        provider_profile_t *p = all[i];
+        if (!p) continue;
+        for (size_t k = 0; k < 2 && !found; k++) {
+            if (k == 1 && !metadata) break;
+            char **claimed = k == 0 ? p->hostnames : p->metadata_hostnames;
+            for (size_t j = 0; claimed && claimed[j]; j++) {
+                json_t *hit = init_host_claims(host, claimed[j]);
+                int yes = (hit && hit->type == JSON_BOOL && hit->bool_val) ? 1 : 0;
+                if (hit) json_free(hit);
+                if (yes) { found = p; break; }
+            }
+        }
+    }
+    free(all);
+    free(host);
+    return found;
 }
 
 provider_profile_t *provider_profile_get(const char *name)
@@ -144,6 +185,8 @@ void provider_profile_free(provider_profile_t *p)
     free_strv(p->env_vars);
     free(p->base_url); free(p->models_url); free(p->auth_type);
     free_strv(p->fallback_models);
+    free_strv(p->hostnames);
+    free_strv(p->metadata_hostnames);
     free(p->hostname);
     free(p->default_headers_json);
     free(p->default_aux_model);
