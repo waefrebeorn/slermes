@@ -39,7 +39,9 @@ static const char *py_str(json_t *v, char *buf, size_t cap) {
 }
 
 /* agent.model_metadata._model_id_matches, verbatim semantics. */
-static int model_id_matches(const char *candidate, const char *lookup) {
+/* Not static: the water-cup gate for _model_id_matches links this symbol.
+   Semantics are Python's exact-or-slug rule, unchanged. */
+int model_id_matches(const char *candidate, const char *lookup) {
     const char *slash;
     if (!candidate) candidate = "";
     if (!lookup) lookup = "";

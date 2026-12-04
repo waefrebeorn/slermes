@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_id_matches",
+  "c_fn": "model_id_matches",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_id_matches",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"candidate_id\":\"qwen2.5-7b-instruct\",\"lookup_model\":\"qwen2.5-7b-instruct\"}",
+    "{\"candidate_id\":\"lmstudio-community/qwen2.5-7b-instruct\",\"lookup_model\":\"qwen2.5-7b-instruct\"}",
+    "{\"candidate_id\":\"lmstudio-community/qwen2.5-7b-instruct\",\"lookup_model\":\"lmstudio-community/qwen2.5-7b-instruct\"}",
+    "{\"candidate_id\":\"a/b/c\",\"lookup_model\":\"c\"}",
+    "{\"candidate_id\":\"a/b/c\",\"lookup_model\":\"b/c\"}",
+    "{\"candidate_id\":\"a/\",\"lookup_model\":\"\"}",
+    "{\"candidate_id\":\"bare\",\"lookup_model\":\"other\"}",
+    "{\"candidate_id\":\"\",\"lookup_model\":\"\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata_llamacpp.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___model_id_matches"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Exact match, or the candidate's LAST slash segment equals the lookup (LM Studio 'publisher/slug' ids); a candidate without '/' never takes the slug branch. The C symbol was `static` inside model_metadata_llamacpp.c, so the gate could not link it -- made it a product symbol with the body untouched."
 }

@@ -1,24 +1,33 @@
-/* gate: real__agent_model_metadata_py___lmstudio_server_root — GAP sentinel for _lmstudio_server_root */
+/* gate: real__agent_model_metadata_py___lmstudio_server_root
+ *
+ * WIRED TO THE PORT (was a gap sentinel returning the function's name).
+ * Port: src/agent/port_model_metadata.c::mm_lmstudio_server_root.
+ *
+ * Python: normalize (strip + ALL trailing slashes), then strip ONE trailing
+ * suffix from ("/api/v1", "/api", "/v1") and rstrip("/") again; otherwise return
+ * the normalized value. So ".../v1/v1" loses only one suffix.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_lmstudio_server_root";
-}
+extern char *mm_lmstudio_server_root(const char *base_url);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _lmstudio_server_root <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _lmstudio_server_root <base_url>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_lmstudio_server_root");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = mm_lmstudio_server_root(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("_lmstudio_server_root");
     }
     return 0;

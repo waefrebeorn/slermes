@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_lmstudio_server_root",
+  "c_fn": "mm_lmstudio_server_root",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_lmstudio_server_root",
   "inputs": [
-    "hello",
-    "world",
+    "http://localhost:1234/api/v1",
+    "http://localhost:1234/api/v1/",
+    "http://x/api",
+    "http://x/v1",
+    "http://x/v1beta",
+    "http://x/",
     "",
-    "test123",
-    "NULL"
+    "  http://x//  ",
+    "http://x/v1/v1"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 9/9 cups MATCH LIVE Python. Normalize (strip + ALL trailing slashes), then strip ONE suffix among /api/v1, /api, /v1 and rstrip('/') again -- so .../v1/v1 loses exactly one suffix. Covers the trailing-slash, whitespace and non-matching-suffix cases."
 }
