@@ -74,7 +74,7 @@ BUILD = os.path.join(HERE, "build")
 # --gc-sections so the linker drops code unreachable from main. A gate whose
 # port file has heavy-dep siblings links using only the traced fn's call graph.
 _GC_FLAGS = ["-ffunction-sections", "-fdata-sections"]
-_GC_LINK = ["-Wl,--gc-sections", "-static"]   # static: a harness must not need runtime DLLs beside it
+_GC_LINK = ["-Wl,--gc-sections", "-static", "-lz"]   # static: a harness must not need runtime DLLs beside it
 # Repo root is two levels up: tests/watercup -> tests -> slermes.
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)

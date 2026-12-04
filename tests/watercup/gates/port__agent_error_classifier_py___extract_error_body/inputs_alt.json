@@ -1,0 +1,6 @@
+[
+  "{\"body\": {\"error\": {\"code\": 418, \"message\": \"teapot\"}}}",
+  "{\"cause\": {\"body\": {\"detail\": \"upstream\"}}}",
+  "{}",
+  "{\"body\": \"not a dict\"}"
+]
