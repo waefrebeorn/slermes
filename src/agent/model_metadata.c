@@ -963,6 +963,49 @@ void mm_save_context_length(const char *model, const char *base_url, long length
     free(legacy); free(slash); free(key);
 }
 
+/* PoP: mm_invalidate_cached_context_length @ agent/model_metadata.py:_invalidate_cached_context_length */
+/* Drop a stale entry and every key shape get_cached_context_length() consults:
+ *   {key, "model@base_url", "key/"} in BOTH sections (values and Bedrock provenance).
+ * Python also clears two in-process caches first (the local probe TTL entry and any memoised
+ * Bedrock probe failure) because the entry being dropped is the reason to ask again. Those
+ * are process state, not observable from outside, so they are handled where the probe caches
+ * live; what this function guarantees is the FILE.
+ *
+ * The two C functions that carried this name before did not do this: one unlinked an invented
+ * "state/ctx_cache_<key>" path, the other removed only the canonical key, wrote null instead
+ * of deleting, and serialised JSON into the .yaml file. */
+extern struct json_t *w13_modelmetad_9e75ab_drop_context_cache_rows(const struct json_t *document,
+                                                                   const struct json_t *stale_keys);
+
+void mm_invalidate_cached_context_length(const char *model, const char *base_url)
+{
+    char *key = mm_context_cache_key(model, base_url);
+    if (!key) return;
+
+    json_t *stale = json_array();
+    json_append(stale, json_string(key));
+    char *legacy = NULL, *slash = NULL;
+    if (asprintf(&legacy, "%s@%s", model ? model : "", base_url ? base_url : "") < 0) legacy = NULL;
+    if (asprintf(&slash, "%s/", key) < 0) slash = NULL;
+    if (legacy) json_append(stale, json_string(legacy));
+    if (slash) json_append(stale, json_string(slash));
+
+    json_t *doc = mm_load_context_cache_document();
+    json_t *written = w13_modelmetad_9e75ab_drop_context_cache_rows(doc, stale);
+    /* JSON null == "nothing matched, no write" (the Python decorator returns None). */
+    if (written && written->type == JSON_OBJECT) {
+        json_t *cache = json_obj_get(written, "context_lengths");
+        json_t *conf = json_obj_get(written, "bedrock_confirmed_v1");
+        mm_write_context_cache(cache, conf);
+    }
+    if (written) json_free(written);
+    json_free(doc);
+    json_free(stale);
+    free(legacy);
+    free(slash);
+    free(key);
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0

@@ -2437,55 +2437,14 @@ int get_cached_context_length(const char *model, const char *base_url) {
 
 /* ---- provider_context_cache_invalidate ---- */
 /* Port of Python model_metadata._invalidate_cached_context_length().
- * Removes a stale cache entry and rewrites the file. */
+ * Delegates to mm_invalidate_cached_context_length (model_metadata.c), which drops EVERY
+ * key shape in BOTH sections. This body used to drop only the canonical key, wrote null
+ * instead of removing the entry, and serialised JSON into the .yaml file. */
+extern void mm_invalidate_cached_context_length(const char *model, const char *base_url);
+
 int provider_context_cache_invalidate(const char *model, const char *base_url) {
     if (!model || !base_url) return 0;
-
-    size_t key_len = strlen(model) + 1 + strlen(base_url) + 1;
-    char *key = malloc(key_len);
-    if (!key) return 0;
-    snprintf(key, key_len, "%s@%s", model, base_url);
-
-    json_t *cache = provider_context_cache_load();
-    if (!cache) {
-        free(key);
-        return 0; /* No cache file to invalidate from */
-    }
-
-    /* Check if key exists */
-    json_t *existing = json_obj_get(cache, key);
-    if (!existing) {
-        free(key);
-        json_free(cache);
-        return 1; /* Already absent — success */
-    }
-
-    /* Remove by setting to null */
-    json_set(cache, key, json_null());
-
-    char *json_str = json_serialize(cache);
-    if (!json_str) {
-        free(key);
-        json_free(cache);
-        return 0;
-    }
-
-    char path[HERMES_PATH_MAX];
-    provider_context_cache_path(path, sizeof(path));
-
-    FILE *f = fopen(path, "w");
-    if (!f) {
-        free(key);
-        free(json_str);
-        json_free(cache);
-        return 0;
-    }
-    fwrite(json_str, 1, strlen(json_str), f);
-    fclose(f);
-
-    free(key);
-    free(json_str);
-    json_free(cache);
+    mm_invalidate_cached_context_length(model, base_url);
     return 1;
 }
 

@@ -1,15 +1,46 @@
-"""twin for agent/model_metadata.py:_invalidate_cached_context_length (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/model_metadata.py:_invalidate_cached_context_length (fixture has the file)."""
+import json
+import os
+import shutil
+import tempfile
 
+import yaml
+
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/model_metadata.py"
     PY_FN = "_invalidate_cached_context_length"
-    C_FN = "mmd_invalidate_cached_context_length"
+    C_FN = "mm_invalidate_cached_context_length"
+
+    def call(self, inp, inputs, idx=0):
+        spec = json.loads(inp)
+        home = tempfile.mkdtemp(prefix="wc_inv_")
+        try:
+            path = os.path.join(home, "context_length_cache.yaml")
+            if spec.get("file"):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(spec["file"])
+            os.environ["HERMES_HOME"] = home
+            self._mod._invalidate_cached_context_length(spec.get("model", ""), spec.get("base_url", ""))
+            if not os.path.exists(path):
+                return ""
+            with open(path, encoding="utf-8-sig") as f:
+                doc = yaml.safe_load(f) or {}
+            parts = []
+            for section in ("context_lengths", "bedrock_confirmed_v1"):
+                sec = doc.get(section)
+                if isinstance(sec, dict):
+                    for k, v in sec.items():
+                        parts.append(f"{section}.{k}={json.dumps(v, separators=(',', ':'))}")
+            parts.sort()
+            return ";".join(parts)
+        finally:
+            shutil.rmtree(home, ignore_errors=True)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

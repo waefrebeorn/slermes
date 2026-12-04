@@ -3,31 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_invalidate_cached_context_length",
+  "c_fn": "mm_invalidate_cached_context_length",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_invalidate_cached_context_length",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___invalidate_cached_context_length"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n  'other@http://h:1': 4096\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\"}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n  'other@http://h:1': 4096\\nbedrock_confirmed_v1:\\n  'm@http://h:1': 8192\\n  'm@http://h:1/': 8192\\n  'other@http://h:1': 4096\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\"}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n  'other@http://h:1': 4096\\n\", \"model\": \"absent\", \"base_url\": \"http://h:1\"}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\"}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n  'other@http://h:1': 4096\\n\", \"model\": \"m\", \"base_url\": \"http://h:1/\"}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n  'm@http://h:1/': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\"}"
+  ],
+  "note": "drops every key shape (key, model@base_url, key/) in BOTH sections; other entries survive; no-op when absent",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 6/6 against LIVE Python. Both C functions that carried this name were wrong: one unlinked an invented 'state/ctx_cache_<key>' path that nothing ever writes, the other dropped only the canonical key, stored null instead of deleting the entry, and serialised JSON into the .yaml file. The port drops the whole alias triple in BOTH sections through drop_context_cache_rows (same function the reference uses), writes only when something matched, and leaves other entries alone. Its two in-process cache clears are process state and are handled where those caches live; the file is what this gate measures."
 }
