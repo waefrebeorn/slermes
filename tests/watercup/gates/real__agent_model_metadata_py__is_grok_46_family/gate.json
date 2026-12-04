@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_grok_46_family",
+  "c_fn": "mm_is_grok_46_family",
   "py_module": "agent/model_metadata.py",
   "py_fn": "is_grok_46_family",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "grok-4.6",
+    "xai/grok-4.6",
+    "grok-4.6-mini",
+    "grok-4.6mini",
+    "GROK_4.6",
+    " grok-4.6 ",
+    "grok-4.7",
+    "grok-46",
+    "grok-4.6.1"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__is_grok_46_family"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 9/9 cups MATCH LIVE Python. strip().lower().replace('_','-').rsplit('/',1)[-1], then == 'grok-4.6' or startswith('grok-4.6-'); the trailing dash matters \u2014 'grok-4.6mini' and 'grok-4.6.1' are NOT the family, and 'GROK_4.6' IS."
 }

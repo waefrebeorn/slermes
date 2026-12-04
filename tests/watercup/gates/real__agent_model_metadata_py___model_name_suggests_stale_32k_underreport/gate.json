@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_name_suggests_stale_32k_underreport",
+  "c_fn": "mm_model_name_suggests_stale_32k_underreport",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_name_suggests_stale_32k_underreport",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "kimi-k2",
+    "moonshotai/kimi-k2",
+    "MiniMax-M2",
+    "minimaxai/minimax-m2",
+    "gpt-5",
+    "claude-opus-4.6",
+    "KIMI",
+    "x/moonshot",
+    "minimax-m3"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 9/9 cups MATCH LIVE Python. Python COMPOSES _model_name_suggests_kimi (startswith 'kimi' OR 'moonshot' in lower) with _model_name_suggests_minimax (startswith 'minimax' OR 'minimaxai/' in lower); the C inlines all four tests, and these fixtures are what keep the inline copy honest as the Python composes."
 }

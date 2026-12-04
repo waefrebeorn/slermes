@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_model_version",
+  "c_fn": "mm_normalize_model_version",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_normalize_model_version",
   "inputs": [
-    "hello",
-    "world",
+    "claude-opus-4.6",
+    "4.6",
+    "deepseek-v4.1-flash",
+    "v1.2.3.4",
+    "no-dots",
+    "...",
     "",
-    "test123",
-    "NULL"
+    "a.b_c/D.e"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is model.replace('.', '-') -- EVERY dot, no strip, no case folding; the fixtures include '...' (three dashes) and 'a.b_c/D.e' so a \"smart\" separator-only implementation would fail."
 }

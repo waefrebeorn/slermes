@@ -105,6 +105,9 @@ int mm_context_length_from_model_payload(const json_t *payload, long long *out);
  * returns the same pricing object. */
 json_t *mm_normalize_token_rates(json_t *pricing, const json_t *unit);
 
+/* _normalize_model_version -- dots to dashes, malloc'd. */
+char *mm_normalize_model_version(const char *model);
+
 /* _completion_split_budget -- window minus measured prompt from the OpenAI
  * parenthetical split; 1 + *out when >= 1, else 0 (None). */
 int mm_completion_split_budget(const char *error_lower, long long *out);

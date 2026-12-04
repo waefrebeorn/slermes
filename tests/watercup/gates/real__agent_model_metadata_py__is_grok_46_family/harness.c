@@ -1,24 +1,30 @@
-/* gate: real__agent_model_metadata_py__is_grok_46_family — GAP sentinel for is_grok_46_family */
+/* gate: real__agent_model_metadata_py__is_grok_46_family
+ *
+ * WIRED TO THE PORT. Port: src/agent/port_model_metadata.c::mm_is_grok_46_family.
+ * Python: (model or "").strip().lower().replace("_", "-").rsplit("/", 1)[-1], then
+ * name == "grok-4.6" or name.startswith("grok-4.6-") -- the dash matters: "grok-4.6mini"
+ * is NOT the family, and "grok-4.6.1" is not either.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_grok_46_family";
-}
+extern int mm_is_grok_46_family(const char *model);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_grok_46_family <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness is_grok_46_family <model>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_grok_46_family");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        int r = mm_is_grok_46_family(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("is_grok_46_family");
     }
     return 0;

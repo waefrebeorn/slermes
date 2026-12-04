@@ -1757,6 +1757,21 @@ int mm_model_name_suggests_minimax(const char *model)
     return hit;
 }
 
+/* PoP: mm_normalize_model_version @ agent/model_metadata.py:_normalize_model_version */
+/* Python: model.replace(".", "-") -- dots to dashes so Nous ids (claude-opus-4-6)
+ * compare with OpenRouter's (claude-opus-4.6). No stripping, no case folding, and
+ * EVERY dot is replaced (not just the version separator). */
+char *mm_normalize_model_version(const char *model)
+{
+    if (!model) model = "";
+    char *out = malloc(strlen(model) + 1);
+    if (!out) return NULL;
+    size_t i = 0;
+    for (; model[i]; i++) out[i] = model[i] == '.' ? '-' : model[i];
+    out[i] = '\0';
+    return out;
+}
+
 /* PoP: mm_model_name_suggests_stale_32k_underreport @ agent/model_metadata.py:_model_name_suggests_stale_32k_underreport */
 int mm_model_name_suggests_stale_32k_underreport(const char *model)
 {

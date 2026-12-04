@@ -1,24 +1,30 @@
-/* gate: real__agent_model_metadata_py___model_name_suggests_stale_32k_underreport — GAP sentinel for _model_name_suggests_stale_32k_underreport */
+/* gate: real__agent_model_metadata_py___model_name_suggests_stale_32k_underreport
+ *
+ * WIRED TO THE PORT. Port: src/agent/port_model_metadata.c::mm_model_name_suggests_stale_32k_underreport.
+ * Python composes _model_name_suggests_kimi (startswith "kimi" OR "moonshot" in lower) with
+ * _model_name_suggests_minimax (startswith "minimax" OR "minimaxai/" in lower). The C inlines
+ * both tests; these fixtures are what keep that inline copy honest as the Python composes.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_model_name_suggests_stale_32k_underreport";
-}
+extern int mm_model_name_suggests_stale_32k_underreport(const char *model);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _model_name_suggests_stale_32k_underreport <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _model_name_suggests_stale_32k_underreport <model>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_model_name_suggests_stale_32k_underreport");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        int r = mm_model_name_suggests_stale_32k_underreport(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("_model_name_suggests_stale_32k_underreport");
     }
     return 0;
