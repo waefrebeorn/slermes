@@ -3,28 +3,33 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_load_context_cache",
+  "c_fn": "mm_load_context_cache",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_load_context_cache",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "context_lengths:\n  a: 1\n",
+    "context_lengths:\n  'model@http://h:1': 8192\n",
+    "context_lengths:\n  'm1@http://h:1': 8192\n  'm2@http://h:1': 4096\n",
+    "context_lengths: {}\n",
+    "bedrock_confirmed_v1:\n  'k@http://h:1': 123\n",
+    "",
+    "not: [a, list]\n",
+    "context_lengths: notadict\n",
+    "context_lengths:\n  'm@http://h:1': 8192\nbedrock_confirmed_v1:\n  'm@http://h:1': 8192\n",
+    "@bom:context_lengths:\n  'bom': 5\n"
+  ],
+  "note": "new native port: reads <home>/context_length_cache.yaml (utf-8-sig, BOM stripped), yaml.safe_load equivalent, guarantees both sections, returns context_lengths or {}. Fixtures use the form yaml.safe_dump WRITES (quoted keys for model@url ids) plus empty file, empty section, wrong-typed section, list document and BOM. A fixture written '@bom:<yaml>' is materialised with the three UTF-8 BOM bytes, because the command line cannot carry a BOM (Windows converts it to '?').",
+  "known_divergences": "NOT covered, recorded instead: libyaml's port and PyYAML disagree on two inputs the product's own writer never emits -- an unquoted 'a@http://x:1234' (PyYAML reads a SCALAR string, the C parser reads a key with a null value) and an unquoted key containing ':' ('model@http://h:1: 8192', which the C parser fails to parse at all). yaml.safe_dump always quotes those keys, so the writer cannot produce them; fixing them belongs in lib/libyaml, not here.",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new native port, measured 10/10 against LIVE Python. Reads <home>/context_length_cache.yaml as utf-8-sig, requires a dict, guarantees both sections, returns context_lengths or {}. Building it exposed two libyaml defects that affected EVERY YAML consumer in the tree: a quoted key kept its quotes ('m' -> \"'m'\"), and the key/value separator was the FIRST ':' rather than the first one outside quotes followed by a space, so a quoted 'model@http://h:1' key was split mid-quote. Both fixed in lib/libyaml/yaml.c. A fixture written '@bom:<yaml>' is materialised with the three UTF-8 BOM bytes because the Windows command line converts a BOM to '?'."
 }

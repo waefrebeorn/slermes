@@ -174,6 +174,12 @@ static void free_entry(yaml_entry_t *e) {
     free(e);
 }
 
+/* PyYAML's separator rule: the key/value ':' is the first one OUTSIDE quotes that is
+ * followed by a space or end of line. strchr() took the first ':' unconditionally, so
+ * a quoted key containing ':' (the model@url keys yaml.safe_dump writes) was split in
+ * the middle of the quote. */
+static char *yaml_find_sep(char *line);
+
 static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
                                 int parent_indent, size_t *consumed, char **err);
 
@@ -249,6 +255,18 @@ static void parse_inline(yaml_entry_t *e, const char *val) {
     e->str_val = xstrdup(val);
 }
 
+/* See the declaration above. */
+static char *yaml_find_sep(char *line)
+{
+    char q = 0;
+    for (char *p = line; *p; p++) {
+        if (q) { if (*p == q) q = 0; continue; }
+        if (*p == '\'' || *p == '"') { q = *p; continue; }
+        if (*p == ':' && (p[1] == ' ' || p[1] == 0)) return p;
+    }
+    return NULL;
+}
+
 static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
                                 int parent_indent, size_t *consumed, char **err)
 {
@@ -272,7 +290,7 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
             continue;
         }
 
-        char *colon = strchr(ln->line, ':');
+        char *colon = yaml_find_sep(ln->line);
         if (!colon) {
             if (ln->line[0] == '-' && (ln->line[1] == ' ' || ln->line[1] == '\0')) {
                 /* A "- " sequence item at this level. PyYAML forbids mixing
@@ -320,6 +338,13 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
         key[key_len] = '\0';
         while (key_len > 0 && key[key_len-1] == ' ') key[--key_len] = '\0';
 
+        /* PyYAML strips matching quotes from a key: 'm@http://h:1' -> m@http://h:1. */
+        if (key_len >= 2 && ((key[0] == '\'' && key[key_len-1] == '\'') ||
+                             (key[0] == '"' && key[key_len-1] == '"'))) {
+            memmove(key, key + 1, key_len - 2);
+            key_len -= 2;
+            key[key_len] = 0;
+        }
         yaml_entry_t *child = new_entry(key);
         free(key);
         if (!child) { free_entry(map); return NULL; }

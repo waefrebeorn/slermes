@@ -52,6 +52,7 @@ char *model_metadata_list_models(void) {
 
 #include "hermes_logger.h"
 #include "hermes_json.h"
+#include "yaml.h"
 #include "hermes_http.h"
 #include "port_web_server_paths.h"
 #include "hermes_url_safety.h"
@@ -751,6 +752,80 @@ char *mm_get_context_cache_path(void)
         strcat(path, "/");
     strcat(path, "context_length_cache.yaml");
     return path;
+}
+
+/* PoP: mm_load_context_cache_document @ agent/model_metadata.py:_load_context_cache_document */
+/* Python: read <home>/context_length_cache.yaml with encoding="utf-8-sig" (a BOM is
+ * tolerated and stripped), yaml.safe_load it, require a dict, and GUARANTEE the two
+ * sections exist as dicts. Any failure -- missing file, parse error, non-dict document
+ * -- is {} and nothing else. */
+json_t *mm_load_context_cache_document(void)
+{
+    char *path = mm_get_context_cache_path();
+    if (!path) return json_object();
+
+    FILE *f = fopen(path, "rb");
+    free(path);
+    if (!f) return json_object();
+
+    size_t cap = 1 << 16, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) { fclose(f); return json_object(); }
+    size_t n;
+    while ((n = fread(buf + len, 1, cap - len - 1, f)) > 0) {
+        len += n;
+        if (len + 1 >= cap) {
+            size_t nc = cap * 2;
+            char *nb = realloc(buf, nc);
+            if (!nb) { free(buf); fclose(f); return json_object(); }
+            buf = nb;
+            cap = nc;
+        }
+    }
+    fclose(f);
+    buf[len] = '\0';
+    /* utf-8-sig: skip one leading BOM. */
+    char *text = buf;
+    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB &&
+        (unsigned char)text[2] == 0xBF)
+        text += 3;
+
+    json_t *out = json_object();
+    yaml_doc_t *doc = yaml_parse(text, NULL);
+    free(buf);
+    if (doc) {
+        char *js = yaml_to_json_string(doc, "");
+        if (js) {
+            json_t *data = json_parse(js, NULL);
+            free(js);
+            if (data && data->type == JSON_OBJECT) {
+                json_free(out);
+                out = data;
+                data = NULL;
+            }
+            if (data) json_free(data);
+        }
+        yaml_free(doc);
+    }
+    static const char *const sections[] = { "context_lengths", "bedrock_confirmed_v1" };
+    for (size_t i = 0; i < 2; i++) {
+        json_t *v = json_obj_get(out, sections[i]);
+        if (!v || v->type != JSON_OBJECT) json_set(out, sections[i], json_object());
+    }
+    return out;
+}
+
+/* PoP: mm_load_context_cache @ agent/model_metadata.py:_load_context_cache */
+/* Python: `_load_context_cache_document().get("context_lengths") or {}` -- an EMPTY dict
+ * is falsy, so a present-but-empty section and an absent one both give {}. */
+json_t *mm_load_context_cache(void)
+{
+    json_t *doc = mm_load_context_cache_document();
+    json_t *cache = json_obj_get(doc, "context_lengths");
+    json_t *out = (cache && cache->type == JSON_OBJECT && cache->c.count > 0)
+                      ? json_copy(cache) : json_object();
+    json_free(doc);
+    return out;
 }
 
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
