@@ -138,6 +138,15 @@ static int atom_end(const char *pat, int begin, int end) {
         int first = 1;
         while (i < end && (pat[i] != ']' || first)) {
             if (pat[i] == 92 && i + 1 < end) { i += 2; first = 0; continue; }
+            /* A POSIX class inside the bracket, [[:space:]], ends with ':]' -- the
+             * inner ']' is NOT the end of the bracket expression, so stopping there
+             * truncated the atom and left the class parser reading past it (every
+             * pattern using [[:...:]] failed to compile). */
+            if (pat[i] == '[' && i + 1 < end && pat[i + 1] == ':') {
+                int j = i + 2;
+                while (j + 1 < end && !(pat[j] == ':' && pat[j + 1] == ']')) j++;
+                if (j + 1 < end) { i = j + 2; first = 0; continue; }
+            }
             first = 0;
             i++;
         }
@@ -184,6 +193,40 @@ static void compile_atom(struct rex_prog *p, const char *pat, int begin, int end
         while (i < end && (pat[i] != ']' || first)) {
             first = 0;
             int c = (unsigned char)pat[i];
+            /* POSIX bracket classes: [[:space:]], [[:alnum:]], [[:digit:]], ...
+             * This parser had NO support for them, so a pattern written the POSIX way
+             * compiled into a class of the literal characters '[', ':', 's', 'p', ... and
+             * matched essentially nothing -- silently, with no compile error. Ports of
+             * Python re patterns hit it constantly because \s used to be translated to
+             * [[:space:]] (see hermes_regex.c) and because ported patterns copy POSIX
+             * classes verbatim from the Python source. */
+            if (c == '[' && i + 1 < end && pat[i + 1] == ':') {
+                int j = i + 2;
+                while (j + 1 < end && !(pat[j] == ':' && pat[j + 1] == ']')) j++;
+                if (j + 1 < end) {
+                    char name[16];
+                    int nl = j - (i + 2);
+                    if (nl > 15) nl = 15;
+                    memcpy(name, pat + i + 2, (size_t)nl);
+                    name[nl] = 0;
+                    if (!strcmp(name, "space")) cls_shorthand(cls, 's');
+                    else if (!strcmp(name, "digit")) cls_shorthand(cls, 'd');
+                    else if (!strcmp(name, "alnum")) { cls_range(cls, 'a', 'z'); cls_range(cls, 'A', 'Z'); cls_range(cls, '0', '9'); }
+                    else if (!strcmp(name, "alpha")) { cls_range(cls, 'a', 'z'); cls_range(cls, 'A', 'Z'); }
+                    else if (!strcmp(name, "upper")) cls_range(cls, 'A', 'Z');
+                    else if (!strcmp(name, "lower")) cls_range(cls, 'a', 'z');
+                    else if (!strcmp(name, "xdigit")) { cls_range(cls, '0', '9'); cls_range(cls, 'a', 'f'); cls_range(cls, 'A', 'F'); }
+                    else if (!strcmp(name, "punct")) { cls_range(cls, 33, 47); cls_range(cls, 58, 64); cls_range(cls, 91, 96); cls_range(cls, 123, 126); }
+                    else if (!strcmp(name, "blank")) { cls_set(cls, ' '); cls_set(cls, 9); }
+                    else if (!strcmp(name, "cntrl")) { cls_range(cls, 0, 31); cls_set(cls, 127); }
+                    else if (!strcmp(name, "print")) cls_range(cls, 32, 126);
+                    else if (!strcmp(name, "graph")) cls_range(cls, 33, 126);
+                    else if (!strcmp(name, "word")) cls_shorthand(cls, 'w');
+                    i = j + 2;
+                    first = 0;
+                    continue;
+                }
+            }
             if (c == 92 && i + 1 < end) {
                 int e = (unsigned char)pat[i + 1];
                 if (e == 'd' || e == 'w' || e == 's') { cls_shorthand(cls, e); i += 2; continue; }
