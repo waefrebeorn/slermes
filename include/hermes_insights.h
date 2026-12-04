@@ -226,6 +226,15 @@ char *ins_compute_tool_breakdown(const char *tool_usage_json);
  */
 char *ins_compute_skill_breakdown(const char *skill_usage_json);
 
+/**
+ * Notable sessions (longest, most messages, most tokens, most tool calls):
+ * port of InsightsEngine._compute_top_sessions. Input is a JSON array of
+ * session rows with id/started_at/ended_at/message_count/token counts/
+ * tool_call_count. Empty input raises ValueError in Python, so the port answers
+ * "[]" and the gate keeps at least one session per fixture.
+ */
+char *ins_compute_top_sessions(const char *sessions_json);
+
 #ifdef __cplusplus
 }
 #endif

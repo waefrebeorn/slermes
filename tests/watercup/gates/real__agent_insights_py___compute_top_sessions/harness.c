@@ -1,24 +1,33 @@
-/* gate: real__agent_insights_py___compute_top_sessions — GAP sentinel for _compute_top_sessions */
+/* gate: real__agent_insights_py___compute_top_sessions
+ *
+ * WIRED TO THE PORT (was a gap sentinel returning the function's name).
+ * Port: src/agent/insights_ports.c::ins_compute_top_sessions.
+ *
+ * Fixture: a JSON ARRAY of session rows. Covers the four labels, the
+ * "first maximum wins" rule for every metric, the "{:,}" token grouping, the
+ * duration ladder (s/m/h+min/d) and the "%b %d" date label.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_compute_top_sessions";
-}
+extern char *ins_compute_top_sessions(const char *sessions_json);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _compute_top_sessions <input>...\n", argv[0]); return 2; }
+    if (argc < 3) {
+        fputs("usage: harness _compute_top_sessions <sessions-json>...", stderr);
+        putchar(10);
+        return 2;
+    }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_compute_top_sessions");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *result = ins_compute_top_sessions(argv[i]);
+        WCUP_VALSTR(result ? result : "[]");
+        free(result);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        printf("%s", cup);
+        putchar(10);
         WCUP_END("_compute_top_sessions");
     }
     return 0;

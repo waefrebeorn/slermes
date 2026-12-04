@@ -392,11 +392,144 @@ char *ins_compute_activity_patterns(const char *sessions_json) {
 }
 
 /* PoP: ins_compute_top_sessions @ agent/insights.py:_compute_top_sessions */
+/* Python:
+ *   timed = [s for s in sessions if s.get("started_at") and s.get("ended_at")]
+ *   longest = max(timed, key=lambda s: ended - started)      -- FIRST maximum
+ *   {"label": "Longest session", "session_id": id[:16],
+ *    "value": format_duration_compact(secs), "date": _day(started_at)}
+ *   then, for (messages, "{} msgs"), (in+out, "{:,} tokens"), (tool calls, "{} calls"):
+ *     best = max(sessions, key=metric); only appended when metric(best) > 0
+ *   _day(ts) = safe_strftime(fromtimestamp(ts), "%b %d") when ts is truthy else "?"
+ *
+ * format_duration_compact (agent/usage_pricing.py) is `<60s -> "{}s"`,
+ * `<60m -> "{}m"`, `<24h -> "{}h {}m"` (minutes suffix only when non-zero),
+ * else `"{:.1f}d"`.
+ *
+ * Empty input raises ValueError in Python (max of an empty sequence); the port
+ * answers "[]" instead of pretending a value. That case is not gateable, so the
+ * gate's fixtures keep at least one session.
+ */
+static void ins_fmt_duration(double seconds, char *buf, size_t cap) {
+    if (seconds < 60.0) { snprintf(buf, cap, "%.0fs", seconds); return; }
+    double minutes = seconds / 60.0;
+    if (minutes < 60.0) { snprintf(buf, cap, "%.0fm", minutes); return; }
+    double hours = minutes / 60.0;
+    if (hours < 24.0) {
+        int whole = (int)hours;
+        int rem = (int)((long long)minutes % 60);
+        if (rem) snprintf(buf, cap, "%dh %dm", whole, rem);
+        else     snprintf(buf, cap, "%dh", whole);
+        return;
+    }
+    snprintf(buf, cap, "%.1fd", hours / 24.0);
+}
+
+static void ins_day_label(double ts, char *buf, size_t cap) {
+    if (ts == 0.0) { snprintf(buf, cap, "?"); return; }
+    time_t t = (time_t)ts;
+    struct tm tmv;
+#ifdef _WIN32
+    if (localtime_s(&tmv, &t) != 0) { snprintf(buf, cap, "?"); return; }
+#else
+    if (!localtime_r(&t, &tmv)) { snprintf(buf, cap, "?"); return; }
+#endif
+    if (strftime(buf, cap, "%b %d", &tmv) == 0) snprintf(buf, cap, "?");
+}
+
+/* Python "{:,}" -- thousands separators with commas, no locale. */
+static void ins_group_int(long long v, char *buf, size_t cap) {
+    char tmp[32];
+    snprintf(tmp, sizeof tmp, "%lld", v < 0 ? -v : v);
+    size_t len = strlen(tmp);
+    size_t out = 0;
+    if (v < 0) { if (out + 1 < cap) buf[out++] = '-'; }
+    for (size_t i = 0; i < len && out + 1 < cap; i++) {
+        if (i && (len - i) % 3 == 0 && out + 1 < cap) buf[out++] = ',';
+        buf[out++] = tmp[i];
+    }
+    buf[out < cap ? out : cap - 1] = 0;
+}
+
 char *ins_compute_top_sessions(const char *sessions_json) {
-    /* Python: longest / most messages / most tokens. */
     if (!sessions_json) return strdup("[]");
-    printf("top sessions computed\n");
-    return strdup(sessions_json);
+    json_t *arr = json_parse(sessions_json, NULL);
+    if (!arr || arr->type != JSON_ARRAY) {
+        if (arr) json_free(arr);
+        return strdup("[]");
+    }
+    size_t n = json_len(arr);
+    int longest = -1;
+    double longest_secs = 0.0;
+    for (size_t i = 0; i < n; i++) {
+        json_t *s = json_get(arr, i);
+        if (!s || s->type != JSON_OBJECT) continue;
+        json_t *st = json_obj_get(s, "started_at");
+        json_t *en = json_obj_get(s, "ended_at");
+        if (!st || st->type != JSON_NUMBER || st->num_val == 0) continue;
+        if (!en || en->type != JSON_NUMBER || en->num_val == 0) continue;
+        double secs = en->num_val - st->num_val;
+        if (longest < 0 || secs > longest_secs) { longest = (int)i; longest_secs = secs; }
+    }
+    size_t cap = 256 + n * 64 + strlen(sessions_json);
+    char *buf = (char *)malloc(cap);
+    if (!buf) { json_free(arr); return strdup("[]"); }
+    size_t k = 0;
+    buf[k++] = '[';
+    int written_any = 0;
+    if (longest >= 0) {
+        json_t *s = json_get(arr, (size_t)longest);
+        const char *sid = json_get_str(s, "id", "");
+        char sid16[17];
+        snprintf(sid16, sizeof sid16, "%.16s", sid ? sid : "");
+        char dur[32], day[64];
+        ins_fmt_duration(longest_secs, dur, sizeof dur);
+        ins_day_label((double)ins_jint(s, "started_at"), day, sizeof day);
+        int w = snprintf(buf + k, cap - k,
+                         "{\"label\":\"Longest session\",\"session_id\":\"%s\",\"value\":\"%s\",\"date\":\"%s\"}",
+                         sid16, dur, day);
+        if (w > 0 && (size_t)w < cap - k) { k += (size_t)w; written_any = 1; }
+    }
+    static const char *labels[3] = { "Most messages", "Most tokens", "Most tool calls" };
+    static const char *fmts[3]   = { "%lld msgs", "%lld tokens", "%lld calls" };
+    for (int m = 0; m < 3; m++) {
+        int best = -1;
+        long long best_val = 0;
+        for (size_t i = 0; i < n; i++) {
+            json_t *s = json_get(arr, i);
+            if (!s || s->type != JSON_OBJECT) continue;
+            long long v;
+            if (m == 0) v = ins_jint(s, "message_count");
+            else if (m == 1) v = ins_jint(s, "input_tokens") + ins_jint(s, "output_tokens");
+            else v = ins_jint(s, "tool_call_count");
+            /* Python max() keeps the FIRST maximum. */
+            if (best < 0 || v > best_val) { best = (int)i; best_val = v; }
+        }
+        if (best < 0 || best_val <= 0) continue;
+        json_t *s = json_get(arr, (size_t)best);
+        const char *sid = json_get_str(s, "id", "");
+        char sid16[17];
+        snprintf(sid16, sizeof sid16, "%.16s", sid ? sid : "");
+        char val[64], day[64];
+        if (m == 1) {
+            char grouped[40];
+            ins_group_int(best_val, grouped, sizeof grouped);
+            snprintf(val, sizeof val, "%s tokens", grouped);
+        } else {
+            snprintf(val, sizeof val, fmts[m], best_val);
+        }
+        ins_day_label((double)ins_jint(s, "started_at"), day, sizeof day);
+        int w = snprintf(buf + k, cap - k,
+                         "%s{\"label\":\"%s\",\"session_id\":\"%s\",\"value\":\"%s\",\"date\":\"%s\"}",
+                         written_any ? "," : "", labels[m], sid16, val, day);
+        if (w < 0 || (size_t)w >= cap - k) break;
+        k += (size_t)w;
+        written_any = 1;
+    }
+    if (k + 2 > cap) { free(buf); json_free(arr); return strdup("[]"); }
+    buf[k++] = ']';
+    buf[k] = 0;
+    json_free(arr);
+    return buf;
 }
 
 /* ── platform breakdown ────────────────────────────────────────────────────

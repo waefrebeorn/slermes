@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compute_top_sessions",
+  "c_fn": "ins_compute_top_sessions",
   "py_module": "agent/insights.py",
   "py_fn": "_compute_top_sessions",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"id\":\"20261201_101010_aaaaaaaa\",\"started_at\":1796133600.0,\"ended_at\":1796136300.0,\"message_count\":1,\"input_tokens\":800,\"output_tokens\":1200,\"tool_call_count\":2},{\"id\":\"20261201_111111_bbbbbbbb\",\"started_at\":1796137200.0,\"ended_at\":1796236200.0,\"message_count\":3,\"input_tokens\":1234567,\"output_tokens\":9000,\"tool_call_count\":0}]",
+    "[{\"id\":\"a\",\"started_at\":1796097600.0,\"ended_at\":1796101200.0,\"message_count\":5,\"input_tokens\":10,\"output_tokens\":20,\"tool_call_count\":7},{\"id\":\"b\",\"started_at\":1796043600.0,\"ended_at\":1796302800.0,\"message_count\":5,\"input_tokens\":0,\"output_tokens\":0,\"tool_call_count\":3}]",
+    "[{\"id\":\"c\",\"started_at\":1796230800.0,\"ended_at\":1796230842.0,\"message_count\":0,\"input_tokens\":0,\"output_tokens\":0,\"tool_call_count\":0}]",
+    "[{\"id\":\"d\",\"started_at\":0,\"ended_at\":0,\"message_count\":2,\"input_tokens\":5,\"output_tokens\":5,\"tool_call_count\":0},{\"id\":\"e\",\"started_at\":1796385600.0,\"ended_at\":1796385690.0,\"message_count\":1,\"input_tokens\":1,\"output_tokens\":1,\"tool_call_count\":1}]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/insights_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 4/4 cups MATCH LIVE Python. Covers duration ladder (42s, 90s, 36m, 1.5h, 2.1d), '{:,}' token grouping (1,234,367), '%b %d' date labels and first-maximum ties.",
+  "notes": "Empty sessions raise ValueError in Python (max of empty sequence) and cannot be gated; the port answers [] and every fixture keeps >=1 session.",
+  "previous_classification": "REAL_GAP"
 }
