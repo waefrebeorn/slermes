@@ -1179,6 +1179,19 @@ retry_done:
             /* Take snapshot for undo before finalizing */
             agent_snapshot_take(state);
             char *result = llm_resp->content ? strdup(llm_resp->content) : strdup("");
+            /* The final reply is part of the conversation. Without pushing it here, /history, the
+             * saved session file and the next turn's context all lose what the assistant just said --
+             * the session on disk held only system + user. Every path that finished without tool
+             * calls went through this branch and dropped the answer. */
+            {
+                message_t *final_msg = message_new_assistant(result, NULL, NULL,
+                                                            llm_resp->reasoning,
+                                                            llm_resp->encrypted_content);
+                if (final_msg) {
+                    hermes_message_sanitize(final_msg);
+                    context_push(state, final_msg);
+                }
+            }
             llm_response_free(llm_resp);
             /* ME01: Free prefetch result */
             if (state->prefetch_result) {

@@ -817,19 +817,17 @@ char *build_environment_hints(void) {
         }
     }
 
-    /* Detect OS */
+    /* The platform this binary was built for is a compile-time fact, not something to ask a
+     * subprocess. The old code ran `uname -s`, assigned NULL when it answered, and then printed
+     * "Linux" anyway -- so every Windows run told the model it was on Linux, and the failed spawn
+     * printed "The system cannot find the path specified" to stderr on every turn. */
+#if defined(_WIN32)
+    const char *os_name = "Windows";
+#elif defined(__APPLE__)
+    const char *os_name = "macOS";
+#else
     const char *os_name = "Linux";
-    {
-        FILE *f = popen("uname -s 2>/dev/null", "r");
-        if (f) {
-            char buf[64];
-            if (fgets(buf, sizeof(buf), f)) {
-                buf[strcspn(buf, "\n")] = '\0';
-                if (buf[0]) os_name = NULL; /* signal that we have a real name */
-            }
-            pclose(f);
-        }
-    }
+#endif
 
     /* Build environment hints */
     char hints[4096];
@@ -851,13 +849,25 @@ char *build_environment_hints(void) {
             getenv("HOME") ? getenv("HOME") : "/root",
             getenv("PWD") ? getenv("PWD") : ".");
     } else {
+#if defined(_WIN32)
+        const char *home = getenv("USERPROFILE");
+        if (!home) home = getenv("HOME");
+        char cwd[1024];
+        if (!getcwd(cwd, sizeof cwd)) snprintf(cwd, sizeof cwd, ".");
         pos += snprintf(hints + pos, sizeof(hints) - (size_t)pos,
             "Host: %s\n"
             "User home directory: %s\n"
             "Current working directory: %s\n",
-            os_name ? os_name : "Linux",
+            os_name, home ? home : "C:", cwd);
+#else
+        pos += snprintf(hints + pos, sizeof(hints) - (size_t)pos,
+            "Host: %s\n"
+            "User home directory: %s\n"
+            "Current working directory: %s\n",
+            os_name,
             getenv("HOME") ? getenv("HOME") : "/root",
             getenv("PWD") ? getenv("PWD") : ".");
+#endif
     }
 
     if (pos > 0 && (size_t)pos < sizeof(hints))
