@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include "hermes_insights.h"
 #include "hermes_json.h"
+#include "usage_pricing.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -654,17 +655,11 @@ static const char *ins_grouped(long long v, char *buf, size_t cap) {
     return buf;
 }
 
-/* Port of usage_pricing.format_cost_label(Decimal(str(x))). */
+/* usage_pricing.format_cost_label already exists as a port and carries the
+ * ROUND_HALF_EVEN sub-cent logic; delegate rather than keep a second, weaker
+ * copy that rounds half-away-from-zero. */
 static void ins_fmt_cost(double v, char *buf, size_t cap) {
-    if (v == 0.0) { snprintf(buf, cap, "$0.00"); return; }
-    if (v < 0.01) {
-        char tmp[64];
-        snprintf(tmp, sizeof tmp, "%.4f", v);
-        if (strcmp(tmp, "0.0000") == 0) { snprintf(buf, cap, "~$<0.0001"); return; }
-        snprintf(buf, cap, "~$%s", tmp);
-        return;
-    }
-    snprintf(buf, cap, "~$%.2f", v);
+    usage_pricing_format_cost_label(v, buf, cap);
 }
 
 /* Python len(): UTF-8 codepoints, not bytes. */

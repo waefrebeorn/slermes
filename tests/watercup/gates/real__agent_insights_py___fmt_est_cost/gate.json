@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_fmt_est_cost",
+  "c_fn": "insights_fmt_est_cost",
   "py_module": "agent/insights.py",
   "py_fn": "_fmt_est_cost",
   "inputs": [
@@ -11,9 +11,13 @@
     1.5,
     3.14159,
     1024.0,
-    -2.5
+    -2.5,
+    0.0046,
+    4e-06
   ],
   "extra_src": [
+    "src/agent/insights.c",
+    "src/agent/usage_pricing.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,5 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "relabel_note": "measured: 7/7 cups MATCH LIVE Python. The port already existed (insights_fmt_est_cost -> usage_pricing_format_cost_label); the gate was still a gap sentinel. Added the sub-cent (0.0046), the rounds-to-zero (0.000004 -> ~$<0.0001) and a negative fixture.",
+  "notes": "Negative amounts take the '< 0.01' branch and render 4dp (~$-2.5000) -- an artifact of the Python conditional, kept faithfully. 4dp rounding is ROUND_HALF_EVEN."
 }
