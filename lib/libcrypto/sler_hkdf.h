@@ -18,6 +18,12 @@ void sler_hkdf_extract(uint8_t out[32], const uint8_t *salt, size_t salt_len,
 int sler_hkdf_expand(uint8_t *out, size_t out_len, const uint8_t prk[32],
                      const uint8_t *info, size_t info_len);
 
+/* The same two operations with SHA-384, for the TLS_AES_256_GCM_SHA384 suite. */
+void sler_hkdf_extract_sha384(uint8_t out[48], const uint8_t *salt, size_t salt_len,
+                              const uint8_t *ikm, size_t ikm_len);
+int sler_hkdf_expand_sha384(uint8_t *out, size_t out_len, const uint8_t prk[48],
+                            const uint8_t *info, size_t info_len);
+
 int sler_hkdf(uint8_t *out, size_t out_len, const uint8_t *salt, size_t salt_len,
               const uint8_t *ikm, size_t ikm_len, const uint8_t *info, size_t info_len);
 

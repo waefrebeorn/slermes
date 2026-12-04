@@ -62,6 +62,8 @@ void sler_md5_final(sler_md5_ctx *st, uint8_t out[16]);
 void sler_md5(const void *data, size_t len, uint8_t out[16]);
 
 void sler_hmac_sha256(const void *key, size_t key_len, const void *data, size_t data_len, uint8_t out[32]);
+void sler_hmac_sha384(const void *key, size_t key_len, const void *data, size_t data_len,
+                      uint8_t out[48]);
 void sler_hmac_sha1(const void *key, size_t key_len, const void *data, size_t data_len, uint8_t out[20]);
 void sler_hmac_md5(const void *key, size_t key_len, const void *data, size_t data_len, uint8_t out[16]);
 

@@ -69,16 +69,18 @@ int main(void) {
     memcpy(input + sh_len, flight, flight_len);
     size_t input_len = sh_len + flight_len;
 
-    sler_tls13_in in = {input, input_len, 0};
-
     uint8_t random[32], priv[32];
     from_hex("cb34ecb1e78163ba1c38c6dacb196a6dffa21a8d9912ec18a2ef6283024dece7", random, 32);
     from_hex("49af42ba7f7994852d713ef2784bcbcaa7911de26adc5642cb634540e7ea5005", priv, 32);
 
     uint8_t out[1024];
-    size_t out_len = 0;
+    sler_tls13_mem_io mem = {out, sizeof out, 0, input, input_len, 0};
+    sler_tls13_io io;
+    sler_tls13_mem_io_init(&io, &mem);
+
     sler_tls13_session sess;
-    int rc = sler_tls13_client_handshake(&in, "server", random, priv, out, sizeof out, &out_len, &sess);
+    int rc = sler_tls13_client_handshake(&io, "server", random, priv, &sess);
+    size_t out_len = mem.out_len;
     check("the handshake completes", rc == 0);
     if (rc != 0) {
         printf("  result code %d\n", rc);
@@ -114,25 +116,25 @@ int main(void) {
         uint8_t broken[1024];
         memcpy(broken, input, input_len);
         broken[sh_len + 200] ^= 0x01;          /* inside the encrypted flight */
-        sler_tls13_in in2 = {broken, input_len, 0};
         uint8_t out2[1024];
-        size_t out2_len = 0;
+        sler_tls13_mem_io mem2 = {out2, sizeof out2, 0, broken, input_len, 0};
+        sler_tls13_io io2;
+        sler_tls13_mem_io_init(&io2, &mem2);
         sler_tls13_session s2;
         check("a corrupted server flight is rejected",
-              sler_tls13_client_handshake(&in2, "server", random, priv, out2, sizeof out2, &out2_len,
-                                          &s2) != 0);
+              sler_tls13_client_handshake(&io2, "server", random, priv, &s2) != 0);
     }
 
     /* A different server name changes the ClientHello, and therefore the transcript: the Finished
      * can no longer match, so the handshake must fail rather than continue with stale keys. */
     {
-        sler_tls13_in in3 = {input, input_len, 0};
         uint8_t out3[1024];
-        size_t out3_len = 0;
+        sler_tls13_mem_io mem3 = {out3, sizeof out3, 0, input, input_len, 0};
+        sler_tls13_io io3;
+        sler_tls13_mem_io_init(&io3, &mem3);
         sler_tls13_session s3;
         check("a different SNI cannot complete the same handshake",
-              sler_tls13_client_handshake(&in3, "example.com", random, priv, out3, sizeof out3,
-                                          &out3_len, &s3) != 0);
+              sler_tls13_client_handshake(&io3, "example.com", random, priv, &s3) != 0);
     }
 
     printf(failures ? "FAILURES %d\n" : "ALL PASS\n", failures);

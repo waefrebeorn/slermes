@@ -2,17 +2,32 @@
 
 #include <string.h>
 
+#include "sler_ecc.h"
 #include "sler_hash.h"
-#include "sler_hkdf.h"
 #include "sler_rsa.h"
 #include "sler_tls13_clienthello.h"
 #include "sler_tls13_keys.h"
 #include "sler_tls13_record.h"
 #include "sler_tls13_serverhello.h"
+#include "sler_tls13_suite.h"
 #include "sler_x25519.h"
 #include "sler_x509.h"
 
+#ifdef SLER_TLS_TRACE
+#include <stdio.h>
+#define TRACE(...) do { fprintf(stderr, __VA_ARGS__); fputc(10, stderr); } while (0)
+#else
+#define TRACE(...) ((void)0)
+#endif
+
 #define TRANSCRIPT_MAX 16384
+
+/* Finished is an HMAC with the suite's hash over the transcript hash. */
+static void hmac_suite(const sler_tls13_suite *s, const uint8_t *key, const uint8_t *msg,
+                       uint8_t *out) {
+    if (s->hash_len == 48) sler_hmac_sha384(key, s->hash_len, msg, s->hash_len, out);
+    else sler_hmac_sha256(key, s->hash_len, msg, s->hash_len, out);
+}
 
 typedef struct {
     uint8_t buf[TRANSCRIPT_MAX];
@@ -29,19 +44,8 @@ static void tr_add(transcript *t, const void *p, size_t n) {
     t->len += n;
 }
 
-static void tr_hash(const transcript *t, uint8_t out[32]) {
-    sler_sha256(t->buf, t->len, out);
-}
-
-/* Pull one record out of the caller's stream. Returns 0 on success. */
-static int next_record(sler_tls13_in *in, const uint8_t **rec, size_t *rec_len) {
-    if (in->pos + 5 > in->len) return -1;
-    size_t n = ((size_t)in->data[in->pos + 3] << 8) | in->data[in->pos + 4];
-    if (in->pos + 5 + n > in->len) return -1;
-    *rec = in->data + in->pos;
-    *rec_len = 5 + n;
-    in->pos += 5 + n;
-    return 0;
+static void tr_hash(const sler_tls13_suite *s, const transcript *t, uint8_t *out) {
+    s->hash(t->buf, t->len, out);
 }
 
 /* A plaintext handshake record, as the ClientHello travels in. */
@@ -56,6 +60,34 @@ static int put_plain_record(uint8_t *out, size_t cap, size_t *len,
     memcpy(out + *len + 5, body, body_len);
     *len += 5 + body_len;
     return 0;
+}
+
+/* ------------------------------------------------------------------ memory io */
+
+static int mem_read(void *ctx, uint8_t *buf, size_t cap, size_t *got) {
+    sler_tls13_mem_io *m = (sler_tls13_mem_io *)ctx;
+    if (m->in_pos + 5 > m->in_len) return -1;
+    size_t n = ((size_t)m->in[m->in_pos + 3] << 8) | m->in[m->in_pos + 4];
+    if (m->in_pos + 5 + n > m->in_len) return -1;
+    if (5 + n > cap) return -1;
+    memcpy(buf, m->in + m->in_pos, 5 + n);
+    m->in_pos += 5 + n;
+    *got = 5 + n;
+    return 0;
+}
+
+static int mem_write(void *ctx, const uint8_t *buf, size_t len) {
+    sler_tls13_mem_io *m = (sler_tls13_mem_io *)ctx;
+    if (m->out_len + len > m->out_cap) return -1;
+    memcpy(m->out + m->out_len, buf, len);
+    m->out_len += len;
+    return 0;
+}
+
+void sler_tls13_mem_io_init(sler_tls13_io *io, sler_tls13_mem_io *mem) {
+    io->read_record = mem_read;
+    io->write_all = mem_write;
+    io->ctx = mem;
 }
 
 /* Parse the certificate list in a Certificate message and keep the leaf DER. */
@@ -77,85 +109,94 @@ static int leaf_from_certificate(const uint8_t *msg, size_t len, const uint8_t *
 }
 
 /* The message a CertificateVerify signs (RFC 8446 4.4.3). */
-static void cv_message(const uint8_t transcript_hash[32], uint8_t *out, size_t *out_len) {
+static void cv_message(const uint8_t *transcript_hash, size_t th_len, uint8_t *out, size_t *out_len) {
     static const char context[] = "TLS 1.3, server CertificateVerify";
     memset(out, 0x20, 64);
-    memcpy(out + 64, context, sizeof context);   /* NUL included: it is the separator */
-    memcpy(out + 64 + sizeof context, transcript_hash, 32);
-    *out_len = 64 + sizeof context + 32;
+    memcpy(out + 64, context, sizeof context);   /* the NUL is the separator */
+    memcpy(out + 64 + sizeof context, transcript_hash, th_len);
+    *out_len = 64 + sizeof context + th_len;
 }
 
-int sler_tls13_client_handshake(sler_tls13_in *in,
+int sler_tls13_client_handshake(sler_tls13_io *io,
                                 const char *sni,
                                 const uint8_t random[32],
                                 const uint8_t client_private[32],
-                                uint8_t *client_bytes, size_t cap, size_t *client_len,
                                 sler_tls13_session *sess) {
-    if (!in || !random || !client_private || !client_bytes || !client_len || !sess) return -1;
+    if (!io || !io->read_record || !io->write_all || !random || !client_private || !sess) return -1;
     memset(sess, 0, sizeof *sess);
-    *client_len = 0;
 
     static const uint8_t basepoint[32] = {9};
     uint8_t client_public[32];
     sler_x25519(client_public, client_private, basepoint);
 
-    /* 1. ClientHello */
     sler_tls13_clienthello ch;
     memset(&ch, 0, sizeof ch);
     memcpy(ch.random, random, 32);
     memcpy((void *)ch.x25519_public, client_public, 32);
     ch.sni = sni;
 
-    uint8_t ch_msg[512];
-    size_t ch_len = 0;
+    uint8_t ch_msg[512], ch_rec[600];
+    size_t ch_len = 0, ch_rec_len = 0;
     if (sler_tls13_build_clienthello(&ch, ch_msg, sizeof ch_msg, &ch_len) != 0) return -4;
-    if (put_plain_record(client_bytes, cap, client_len, 22, ch_msg, ch_len) != 0) return -4;
+    if (put_plain_record(ch_rec, sizeof ch_rec, &ch_rec_len, 22, ch_msg, ch_len) != 0) return -4;
+    if (io->write_all(io->ctx, ch_rec, ch_rec_len) != 0) return -1;
 
     transcript tr;
     memset(&tr, 0, sizeof tr);
     tr_add(&tr, ch_msg, ch_len);
 
-    /* 2. ServerHello */
-    const uint8_t *rec;
-    size_t rec_len;
-    if (next_record(in, &rec, &rec_len) != 0) return -1;
-    if (rec[0] != 22) return -1;
+    /* ServerHello */
+    uint8_t rec[18432];
+    size_t rec_len = 0;
+    if (io->read_record(io->ctx, rec, sizeof rec, &rec_len) != 0) return -1;
+    if (rec_len < 5) return -1;
+    if (rec[0] != 22) {
+        TRACE("expected ServerHello, got record type %u (alert level %u description %u)",
+              rec[0], rec_len > 5 ? rec[5] : 0, rec_len > 6 ? rec[6] : 0);
+        return -1;
+    }
+
     sler_tls13_serverhello sh;
     if (sler_tls13_parse_serverhello(rec + 5, rec_len - 5, &sh) != 0) return -1;
-    if (sh.is_hello_retry_request) return -3;        /* not implemented, and not silently ignored */
-    if (sh.cipher_suite != 0x1301) return -3;
+    if (sh.is_hello_retry_request) return -3;
+    TRACE("negotiated suite 0x%04x, group 0x%04x", sh.cipher_suite, sh.key_share_group);
     if (sh.key_share_group != 0x001d || sh.key_share_len != 32) return -3;
-    tr_add(&tr, rec + 5, rec_len - 5);
-    sess->cipher_suite = sh.cipher_suite;
 
-    /* 3. key schedule up to the handshake keys */
+    const sler_tls13_suite *suite = sler_tls13_suite_for(sh.cipher_suite);
+    if (!suite) return -3;
+    sess->cipher_suite = sh.cipher_suite;
+    sess->hash_len = suite->hash_len;
+    sess->key_len = suite->key_len;
+    tr_add(&tr, rec + 5, rec_len - 5);
+
+    /* key schedule up to the handshake keys */
     uint8_t shared[32];
     sler_x25519(shared, client_private, sh.key_share);
     if (sler_x25519_is_zero(shared)) return -2;
 
-    uint8_t zeros[32] = {0};
-    uint8_t early[32], derived[32], hs[32];
-    sler_hkdf_extract(early, zeros, 32, zeros, 32);
-    /* Derive-Secret over an empty transcript is the hash of the empty string, not 32 zero bytes. */
-    {
-        uint8_t empty_hash[32];
-        sler_sha256("", 0, empty_hash);
-        sler_tls13_derive_secret(early, "derived", empty_hash, derived);
-    }
-    sler_hkdf_extract(hs, derived, 32, shared, 32);
+    uint8_t zeros[SLER_TLS13_MAX_HASH];
+    memset(zeros, 0, sizeof zeros);
+    uint8_t empty_hash[SLER_TLS13_MAX_HASH];
+    suite->hash("", 0, empty_hash);
 
-    uint8_t th[32];
-    tr_hash(&tr, th);
+    uint8_t early[SLER_TLS13_MAX_HASH], derived[SLER_TLS13_MAX_HASH], hs[SLER_TLS13_MAX_HASH];
+    suite->extract(early, zeros, suite->hash_len, zeros, suite->hash_len);
+    sler_tls13_derive_secret_s(suite, early, "derived", empty_hash, suite->hash_len, derived,
+                               suite->hash_len);
+    suite->extract(hs, derived, suite->hash_len, shared, 32);
 
-    uint8_t c_hs[32], s_hs[32];
-    sler_tls13_derive_secret(hs, "c hs traffic", th, c_hs);
-    sler_tls13_derive_secret(hs, "s hs traffic", th, s_hs);
+    uint8_t th[SLER_TLS13_MAX_HASH];
+    tr_hash(suite, &tr, th);
 
-    uint8_t s_key[16], s_iv[12], c_key[16], c_iv[12];
-    if (sler_tls13_traffic_keys(s_hs, 16, 12, s_key, s_iv) != 0) return -1;
-    if (sler_tls13_traffic_keys(c_hs, 16, 12, c_key, c_iv) != 0) return -1;
+    uint8_t c_hs[SLER_TLS13_MAX_HASH], s_hs[SLER_TLS13_MAX_HASH];
+    sler_tls13_derive_secret_s(suite, hs, "c hs traffic", th, suite->hash_len, c_hs, suite->hash_len);
+    sler_tls13_derive_secret_s(suite, hs, "s hs traffic", th, suite->hash_len, s_hs, suite->hash_len);
 
-    /* 4. the server's encrypted flight, message by message */
+    uint8_t s_key[SLER_TLS13_MAX_KEY], s_iv[12], c_key[SLER_TLS13_MAX_KEY], c_iv[12];
+    if (sler_tls13_traffic_keys_s(suite, s_hs, s_key, s_iv) != 0) return -1;
+    if (sler_tls13_traffic_keys_s(suite, c_hs, c_key, c_iv) != 0) return -1;
+
+    /* the server's encrypted flight, message by message */
     uint8_t pending[8192];
     size_t pending_len = 0;
     uint64_t seq = 0;
@@ -164,15 +205,25 @@ int sler_tls13_client_handshake(sler_tls13_in *in,
     size_t leaf_len = 0;
 
     while (!got_finished) {
-        if (next_record(in, &rec, &rec_len) != 0) return -1;
+        if (io->read_record(io->ctx, rec, sizeof rec, &rec_len) != 0) return -1;
+        if (rec_len < 5) return -1;
 
-        if (rec[0] == 21) return -2;                 /* alert */
+        /* Middlebox-compatibility ChangeCipherSpec (RFC 8446 section 5): a plaintext record of type
+         * 20 carrying the single byte 0x01, which "MUST simply drop ... without further processing".
+         * It is not part of the transcript and does not advance the record sequence number. */
+        if (rec[0] == 0x14 && rec_len == 6 && rec[5] == 0x01) continue;
+
+        if (rec[0] == 21) {
+            TRACE("alert: level %u description %u", rec_len > 5 ? rec[5] : 0,
+                  rec_len > 6 ? rec[6] : 0);
+            return -2;
+        }
 
         uint8_t type = 0;
         size_t body_len = 0;
         uint8_t body[8192];
-        if (sler_tls13_open_record(s_key, s_iv, seq++, rec, rec_len, &type, body, sizeof body,
-                                   &body_len) != 0)
+        if (sler_tls13_open_record_k(sh.cipher_suite, s_key, s_iv, seq++, rec, rec_len, &type, body,
+                                     sizeof body, &body_len) != 0)
             return -2;
         if (type != 22) return -1;
 
@@ -184,100 +235,121 @@ int sler_tls13_client_handshake(sler_tls13_in *in,
         while (pending_len - off >= 4) {
             size_t mlen = ((size_t)pending[off + 1] << 16) | ((size_t)pending[off + 2] << 8) |
                           pending[off + 3];
-            if (pending_len - off - 4 < mlen) break;   /* wait for the rest */
+            if (pending_len - off - 4 < mlen) break;
             const uint8_t *msg = pending + off;
             size_t total = 4 + mlen;
             uint8_t mtype = msg[0];
 
-            if (mtype == 8) {                          /* EncryptedExtensions */
+            if (mtype == 8) {
                 tr_add(&tr, msg, total);
-            } else if (mtype == 11) {                  /* Certificate */
+            } else if (mtype == 11) {
                 if (leaf_from_certificate(msg, total, &leaf, &leaf_len) != 0) return -1;
+                if (leaf_len > sizeof sess->cert_der_store) return -4;
+                memcpy(sess->cert_der_store, leaf, leaf_len);
+                sess->cert_der = sess->cert_der_store;
+                sess->cert_der_len = leaf_len;
+                leaf = sess->cert_der;
                 tr_add(&tr, msg, total);
-            } else if (mtype == 15) {                  /* CertificateVerify */
+            } else if (mtype == 15) {
                 if (!leaf || leaf_len == 0) return -2;
                 if (total < 8) return -1;
                 uint16_t alg = (uint16_t)((msg[4] << 8) | msg[5]);
                 size_t sig_len = ((size_t)msg[6] << 8) | msg[7];
                 if (8 + sig_len != total) return -1;
-                if (alg != 0x0804) return -3;          /* only rsa_pss_rsae_sha256 */
+
+                uint8_t cv_th[SLER_TLS13_MAX_HASH], cv_msg[192], cv_hash[64];
+                size_t cv_len = 0, cv_hash_len = 0;
+                tr_hash(suite, &tr, cv_th);
+                cv_message(cv_th, suite->hash_len, cv_msg, &cv_len);
 
                 sler_cert cert;
                 if (sler_cert_parse(leaf, leaf_len, &cert) != 0) return -1;
-                if (!cert.is_rsa || !cert.rsa_n || !cert.rsa_e) return -3;
 
-                uint8_t cv_th[32], cv_msg[160], cv_hash[32];
-                size_t cv_len = 0;
-                tr_hash(&tr, cv_th);
-                cv_message(cv_th, cv_msg, &cv_len);
-                sler_sha256(cv_msg, cv_len, cv_hash);
-                if (sler_rsa_pss_verify(cert.rsa_n, cert.rsa_n_len, cert.rsa_e, cert.rsa_e_len,
-                                        cv_hash, 32, 32, msg + 8, sig_len) != 0)
-                    return -2;
-                sess->cert_der = leaf;
-                sess->cert_der_len = leaf_len;
+                if (alg == 0x0804) {
+                    if (!cert.is_rsa || !cert.rsa_n || !cert.rsa_e) return -3;
+                    sler_sha256(cv_msg, cv_len, cv_hash);
+                    cv_hash_len = 32;
+                    if (sler_rsa_pss_verify(cert.rsa_n, cert.rsa_n_len, cert.rsa_e, cert.rsa_e_len,
+                                            cv_hash, 32, 32, msg + 8, sig_len) != 0)
+                        return -2;
+                } else if (alg == 0x0403 || alg == 0x0503 || alg == 0x0603) {
+                    if (!cert.is_ec || !cert.ec_point) return -3;
+                    sler_ec_curve curve = sler_ec_curve_from_oid(cert.ec_curve_oid);
+                    if (curve == SLER_EC_UNKNOWN) return -3;
+                    if (alg == 0x0503) { sler_sha384(cv_msg, cv_len, cv_hash); cv_hash_len = 48; }
+                    else if (alg == 0x0603) { sler_sha512(cv_msg, cv_len, cv_hash); cv_hash_len = 64; }
+                    else { sler_sha256(cv_msg, cv_len, cv_hash); cv_hash_len = 32; }
+                    if (sler_ecdsa_verify_point(curve, cert.ec_point, cert.ec_point_len, cv_hash,
+                                                cv_hash_len, msg + 8, sig_len) != 1)
+                        return -2;
+                } else {
+                    TRACE("unsupported CertificateVerify algorithm 0x%04x", alg);
+                    return -3;
+                }
+                (void)cv_hash_len;
                 tr_add(&tr, msg, total);
-            } else if (mtype == 20) {                  /* Finished */
-                if (total < 4 + 32) return -1;
-                uint8_t fk[32], th2[32], expect[32];
-                sler_tls13_finished_key(s_hs, fk);
-                tr_hash(&tr, th2);
-                sler_hmac_sha256(fk, 32, th2, 32, expect);
-                if (memcmp(expect, msg + 4, 32) != 0) return -2;
+            } else if (mtype == 20) {
+                if (mlen < 32) return -1;
+                uint8_t fk[SLER_TLS13_MAX_HASH], th2[SLER_TLS13_MAX_HASH], expect[SLER_TLS13_MAX_HASH];
+                sler_tls13_expand_label_s(suite, s_hs, "finished", NULL, 0, fk, suite->hash_len);
+                tr_hash(suite, &tr, th2);
+                hmac_suite(suite, fk, th2, expect);
+                if (memcmp(expect, msg + 4, suite->hash_len) != 0) return -2;
                 tr_add(&tr, msg, total);
                 got_finished = 1;
             } else {
-                return -1;                              /* unexpected message type */
+                TRACE("unexpected handshake message type %u", mtype);
+                return -1;
             }
 
             off += total;
             if (got_finished) break;
         }
 
-        /* keep whatever was not a complete message */
         if (off) {
             memmove(pending, pending + off, pending_len - off);
             pending_len -= off;
         }
     }
 
-    /* 5. application keys, from the transcript through the server's Finished */
-    uint8_t master[32], hs_derived[32], empty_hash[32];
-    sler_sha256("", 0, empty_hash);
-    sler_tls13_derive_secret(hs, "derived", empty_hash, hs_derived);
-    sler_hkdf_extract(master, hs_derived, 32, zeros, 32);
+    /* application keys, from the transcript through the server's Finished */
+    uint8_t master[SLER_TLS13_MAX_HASH], hs_derived[SLER_TLS13_MAX_HASH];
+    sler_tls13_derive_secret_s(suite, hs, "derived", empty_hash, suite->hash_len, hs_derived,
+                               suite->hash_len);
+    suite->extract(master, hs_derived, suite->hash_len, zeros, suite->hash_len);
 
-    uint8_t ap_th[32];
-    tr_hash(&tr, ap_th);
-    sler_tls13_derive_secret(master, "c ap traffic", ap_th, sess->client_app_secret);
-    sler_tls13_derive_secret(master, "s ap traffic", ap_th, sess->server_app_secret);
-    sler_tls13_derive_secret(master, "exp master", ap_th, sess->exporter_master);
-    if (sler_tls13_traffic_keys(sess->server_app_secret, 16, 12, sess->server_key, sess->server_iv) != 0)
+    uint8_t ap_th[SLER_TLS13_MAX_HASH];
+    tr_hash(suite, &tr, ap_th);
+    sler_tls13_derive_secret_s(suite, master, "c ap traffic", ap_th, suite->hash_len,
+                               sess->client_app_secret, suite->hash_len);
+    sler_tls13_derive_secret_s(suite, master, "s ap traffic", ap_th, suite->hash_len,
+                               sess->server_app_secret, suite->hash_len);
+    sler_tls13_derive_secret_s(suite, master, "exp master", ap_th, suite->hash_len,
+                               sess->exporter_master, suite->hash_len);
+    if (sler_tls13_traffic_keys_s(suite, sess->server_app_secret, sess->server_key, sess->server_iv) != 0)
         return -1;
-    if (sler_tls13_traffic_keys(sess->client_app_secret, 16, 12, sess->client_key, sess->client_iv) != 0)
+    if (sler_tls13_traffic_keys_s(suite, sess->client_app_secret, sess->client_key, sess->client_iv) != 0)
         return -1;
 
-    /* 6. the client's Finished, in a record sealed with the client handshake keys */
+    /* the client's Finished, sealed with the client handshake keys */
     {
-        uint8_t cfk[32], verify[32];
-        sler_tls13_finished_key(c_hs, cfk);
-        sler_hmac_sha256(cfk, 32, ap_th, 32, verify);
+        uint8_t cfk[SLER_TLS13_MAX_HASH], verify[SLER_TLS13_MAX_HASH];
+        sler_tls13_expand_label_s(suite, c_hs, "finished", NULL, 0, cfk, suite->hash_len);
+        hmac_suite(suite, cfk, ap_th, verify);
 
-        uint8_t msg[36];
+        uint8_t msg[4 + SLER_TLS13_MAX_HASH];
         msg[0] = 20;
         msg[1] = 0;
         msg[2] = 0;
-        msg[3] = 32;
-        memcpy(msg + 4, verify, 32);
+        msg[3] = (uint8_t)suite->hash_len;
+        memcpy(msg + 4, verify, suite->hash_len);
 
-        uint8_t sealed[64];
+        uint8_t sealed[128];
         size_t sealed_len = 0;
-        if (sler_tls13_seal_record(c_key, c_iv, 0, 22, msg, sizeof msg, sealed, sizeof sealed,
-                                   &sealed_len) != 0)
+        if (sler_tls13_seal_record_k(sh.cipher_suite, c_key, c_iv, 0, 22, msg, 4 + suite->hash_len,
+                                     sealed, sizeof sealed, &sealed_len) != 0)
             return -4;
-        if (*client_len + sealed_len > cap) return -4;
-        memcpy(client_bytes + *client_len, sealed, sealed_len);
-        *client_len += sealed_len;
+        if (io->write_all(io->ctx, sealed, sealed_len) != 0) return -1;
     }
 
     if (tr.overflow) return -4;
