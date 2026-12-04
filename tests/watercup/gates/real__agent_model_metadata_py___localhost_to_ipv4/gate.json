@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_localhost_to_ipv4",
+  "c_fn": "mm_localhost_to_ipv4",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_localhost_to_ipv4",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "http://localhost:11434",
+    "https://localhost/v1",
+    "http://localhost",
+    "http://localhost:11434?u=http://localhost",
+    "http://127.0.0.1:1234",
+    "HTTP://localhost:1",
+    "http://localhostfoo",
+    "http://localhost.localdomain",
+    "https://x/y?q=localhost",
+    "localhost:11434"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +32,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___localhost_to_ipv4"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 10/10 cups MATCH LIVE Python. re.sub(r'^(https?://)localhost(?=[:/]|$)') -- scheme-anchored, lowercase-only, boundary excludes 'localhostfoo' and 'localhost.localdomain', and a localhost inside a query string is untouched."
 }

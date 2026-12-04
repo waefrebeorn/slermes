@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_first_int",
+  "c_fn": "extract_first_int",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_extract_first_int",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"payload\":{\"context_length\":131072},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"Context_Length\":\"1,024\"},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"context_length\":true},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"context_length\":\"8192\"},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"context_length\":512},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"a\":{\"b\":{\"context_length\":200000}}},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"context_length\":2000.7},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{\"max_context\":4096,\"context_length\":8192},\"keys\":[\"context_length\",\"max_context\"]}",
+    "{\"payload\":{\"list\":[{\"context_length\":65536}]},\"keys\":[\"context_length\"]}",
+    "{\"payload\":{},\"keys\":[\"context_length\"]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 10/10 cups MATCH LIVE Python. Python walks _iter_nested_dicts and takes the first value whose key is in the lowercased keyset AND survives _coerce_reasonable_int. Found by this gate: the C recursion descended into nested OBJECTS only, so {'list': [{'context_length': 65536}]} was invisible -- arrays are now walked per item, matching the generator. Also pinned: bool rejected, 2000.7 truncates, dict ITEM order decides between two candidate keys."
 }

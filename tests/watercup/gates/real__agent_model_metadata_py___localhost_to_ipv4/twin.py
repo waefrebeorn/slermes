@@ -1,15 +1,18 @@
-"""twin for agent/model_metadata.py:_localhost_to_ipv4 (thin: shared runtime, cross-OS)."""
+"""twin for agent/model_metadata.py:_localhost_to_ipv4 (1 str arg)."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/model_metadata.py"
     PY_FN = "_localhost_to_ipv4"
-    C_FN = "agent_model_metadata_u_localhost_to_ipv4"
+    C_FN = "mm_localhost_to_ipv4"
+
+    def call(self, inp, inputs, idx=0):
+        r = self._mod._localhost_to_ipv4(inp)
+        return "" if r is None else str(r)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

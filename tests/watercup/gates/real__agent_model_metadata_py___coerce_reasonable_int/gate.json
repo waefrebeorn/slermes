@@ -3,18 +3,33 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_coerce_reasonable_int",
+  "c_fn": "coerce_reasonable_int",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_coerce_reasonable_int",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\":\"1024\"}",
+    "{\"value\":\" 1,024 \"}",
+    "{\"value\":\"1024\\n\"}",
+    "{\"value\":\"1_024\"}",
+    "{\"value\":\"_1024\"}",
+    "{\"value\":\"1024_\"}",
+    "{\"value\":\"10__24\"}",
+    "{\"value\":\"+1024\"}",
+    "{\"value\":\"-1024\"}",
+    "{\"value\":\"1023\"}",
+    "{\"value\":\"10000000\"}",
+    "{\"value\":\"10000001\"}",
+    "{\"value\":\"abc\"}",
+    "{\"value\":\"1024abc\"}",
+    "{\"value\":\"\"}",
+    "{\"value\":\"1024\",\"minimum\":0,\"maximum\":2000}",
+    "{\"value\":\"2048\",\"minimum\":3000}",
+    "{\"value\":\"1.5\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +41,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "model_metadata_coerce_reasonable_int"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 18/18 cups MATCH LIVE Python. Python rejects bool, does int(value.strip().replace(',', '')) inside try/except, then checks minimum <= result <= maximum (both BOUNDS configurable and inclusive). The C skipped only leading spaces/tabs, treated a trailing newline as a parse error, and rejected every underscore -- int('1_024') is 1024 in Python, and single underscores are legal only BETWEEN digits. All three are fixed and pinned; bounds are exercised as named args."
 }

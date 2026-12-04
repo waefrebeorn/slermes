@@ -1247,24 +1247,67 @@ json_t *provider_auth_headers(const char *api_key) {
 /* PoP: coerce_reasonable_int @ agent/model_metadata.py:_coerce_reasonable_int */
 int coerce_reasonable_int(const char *value, int minimum, int maximum) {
     if (!value) return -1;
-    while (*value == ' ' || *value == '\t') value++;
-    if (!*value) return -1;
-    size_t len = strlen(value);
-    char *buf = malloc(len + 1);
+
+    /* Python: int(value.strip().replace(",", "")) inside try/except.
+     * int() on a STRING accepts surrounding whitespace, an optional sign, decimal
+     * digits, and SINGLE underscores BETWEEN digits ("1_024" is 1024, "_1024" and
+     * "1024_" are not). The old body skipped only leading spaces/tabs, kept
+     * trailing "\n"/"\r" as a parse error, and rejected every underscore -- all
+     * three are visible differences for a provider that pretty-prints numbers. */
+    #define CR_WS(c) ((c) == ' ' || (c) == '\t' || (c) == '\n' || (c) == '\r' || (c) == '\f' || (c) == '\v')
+    const char *st = value;
+    while (*st && CR_WS(*st)) st++;
+    size_t n = strlen(st);
+    while (n > 0 && CR_WS(st[n - 1])) n--;
+    if (n == 0) return -1;
+
+    char *buf = (char *)malloc(n + 1);
     if (!buf) return -1;
     size_t j = 0;
-    for (size_t i = 0; i < len; i++) {
-        if (value[i] != ',') buf[j++] = value[i];
+    for (size_t i = 0; i < n; i++) {            /* strip() then replace(",", "") */
+        if (st[i] != ',') buf[j++] = st[i];
     }
     buf[j] = '\0';
-    char *endptr = NULL;
-    long val = strtol(buf, &endptr, 10);
-    /* Save whether endptr consumed all non-whitespace BEFORE freeing buf */
-    bool endptr_ok = (endptr && (*endptr == '\0' || *endptr == ' ' || *endptr == '\t'));
+
+    size_t blen = j;
+    if (blen == 0) { free(buf); return -1; }
+    size_t k = 0;
+    if (buf[k] == '+' || buf[k] == '-') k++;
+    int prev_digit = 0, digits = 0;
+    for (; k < blen; k++) {
+        unsigned char c = (unsigned char)buf[k];
+        if (c >= '0' && c <= '9') { prev_digit = 1; digits++; continue; }
+        if (c == '_') {
+            /* allowed only between digits: previous char a digit AND next char a digit */
+            if (!prev_digit || k + 1 >= blen || !(buf[k + 1] >= '0' && buf[k + 1] <= '9')) {
+                free(buf);
+                return -1;
+            }
+            prev_digit = 0;
+            continue;
+        }
+        free(buf);
+        return -1;                               /* int() would raise ValueError */
+    }
+    if (!digits) { free(buf); return -1; }
+
+    char *clean = (char *)malloc(blen + 1);
+    if (!clean) { free(buf); return -1; }
+    size_t m = 0;
+    for (size_t i = 0; i < blen; i++)
+        if (buf[i] != '_') clean[m++] = buf[i];
+    clean[m] = '\0';
     free(buf);
-    if (!endptr_ok) return -1;
+
+    char *endptr = NULL;
+    errno = 0;
+    long val = strtol(clean, &endptr, 10);
+    bool ok = (endptr && *endptr == '\0' && errno == 0);
+    free(clean);
+    if (!ok) return -1;
     if (val < (long)minimum || val > (long)maximum) return -1;
     return (int)val;
+    #undef CR_WS
 }
 
 /* ---- estimate_tokens_rough ---- */
@@ -1424,14 +1467,29 @@ int extract_first_int(const json_t *payload, const char **keys) {
                 }
             }
             /* Recursively check nested objects — Port of Python model_metadata._iter_nested_dicts() */
-            /* AG26: Port of Python agent/model_metadata.py:_iter_nested_dicts() */
-            if (payload->c.items[i]->type == JSON_OBJECT) {
-                int n = extract_first_int(payload->c.items[i], keys);
-                free(klower);
-                if (n >= 0) return n;
-            } else {
-                free(klower);
-            }
+            /* AG26: Port of Python agent/model_metadata.py:_iter_nested_dicts().
+                         * That generator yields the dict, then recurses each VALUE in order, and for a
+                         * list recurses each ITEM -- so {"list": [{"context_length": 65536}]} is reachable.
+                         * Only objects were descended into before, so anything inside an array was
+                         * invisible to this walk. */
+                        json_t *child = payload->c.items[i];
+                        if (child && child->type == JSON_OBJECT) {
+                            int n = extract_first_int(child, keys);
+                            free(klower);
+                            if (n >= 0) return n;
+                        } else if (child && child->type == JSON_ARRAY) {
+                            size_t cnt = json_len(child);
+                            int found = -1;
+                            for (size_t a = 0; a < cnt && found < 0; a++) {
+                                json_t *el = json_get(child, a);
+                                if (el && (el->type == JSON_OBJECT || el->type == JSON_ARRAY))
+                                    found = extract_first_int(el, keys);
+                            }
+                            free(klower);
+                            if (found >= 0) return found;
+                        } else {
+                            free(klower);
+                        }
             next_key_fi:;
         }
     }
