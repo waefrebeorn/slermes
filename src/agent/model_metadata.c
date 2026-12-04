@@ -1102,14 +1102,33 @@ const char *mm_tool_name_for_cache(const json_t *tool)
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0
 
+/* PoP: mm_cache_file @ agent/model_metadata.py:_cache_file */
+/* get_hermes_home() / "cache" / name, for every on-disk memo this module keeps.
+ *
+ * Path joining, not sprintf("%s/cache/%s"): a home of "/" would otherwise give "//cache/x",
+ * which is a DIFFERENT string from the reference's "/cache/x" and, on Windows, a path the
+ * rest of the tree does not look at. HERMES_HOME is honoured by get_hermes_home() itself, so
+ * this stays a pure function of the environment. */
+char *mm_cache_file(const char *name)
+{
+    const char *home = get_hermes_home();
+    if (!home || !*home || !name) return NULL;
+    size_t hl = strlen(home);
+    int need_sep = (home[hl - 1] != '/');
+    char *path = NULL;
+    if (asprintf(&path, "%s%scache/%s", home, need_sep ? "/" : "", name) < 0) return NULL;
+    return path;
+}
+
 /* PoP: mm_local_probe_disk_cache_path @ agent/model_metadata.py:_local_probe_disk_cache_path */
 char *mm_local_probe_disk_cache_path(void) {
-    /* Python: get_hermes_home() / "cache" / "local_endpoint_probes.json" */
-    const char *home = get_hermes_home();
-    if (!home) return NULL;
-    char *path = NULL;
-    asprintf(&path, "%s/cache/local_endpoint_probes.json", home);
-    return path;
+    return mm_cache_file("local_endpoint_probes.json");
+}
+
+/* PoP: mm_get_endpoint_metadata_cache_path @ agent/model_metadata.py:_get_endpoint_metadata_cache_path */
+/* On-disk memo of remote /models probes (see _endpoint_disk_cache_get). */
+char *mm_get_endpoint_metadata_cache_path(void) {
+    return mm_cache_file("endpoint_model_metadata.json");
 }
 
 /* PoP: mm_load_local_probe_disk_cache @ agent/model_metadata.py:_load_local_probe_disk_cache */

@@ -1,0 +1,27 @@
+{
+  "name": "real__agent_model_metadata_py___cache_file",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_cache_file",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "_cache_file",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"home\": \"/home/u\", \"name\": \"local_endpoint_probes.json\"}",
+    "{\"home\": \"/\", \"name\": \"local_endpoint_probes.json\"}",
+    "{\"home\": \"/home/u/\", \"name\": \"x.json\"}",
+    "{\"home\": \"C:/Users/eman5/.hermes\", \"name\": \"endpoint_model_metadata.json\"}"
+  ],
+  "note": "pure join of HERMES_HOME/cache/name; a root home gives one separator; trailing slash not doubled",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 4/4 against LIVE Python. This is the join every on-disk memo in the module goes through, so a separator bug here moves every cache at once: a home of '/' must yield '/cache/x', never '//cache/x', and a trailing slash must not double. HERMES_HOME is set from the fixture and honoured by get_hermes_home(), keeping the function pure w.r.t. the environment."
+}
