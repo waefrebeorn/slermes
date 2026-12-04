@@ -514,16 +514,19 @@ bool mm_endpoint_blackholed(const char *base_url) {
     if (!key) return false;
     json_t *cache = blackhole_cache_get();
     json_t *seen = json_obj_get(cache, key);
-    free(key);
-    if (!seen || seen->type != JSON_NUMBER) return false;
+    if (!seen || seen->type != JSON_NUMBER) { free(key); return false; }
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     double now_ns = (double)ts.tv_sec * 1e9 + (double)ts.tv_nsec;
     double elapsed = (now_ns - seen->num_val) / 1e9;
     if (elapsed >= ENDPOINT_BLACKHOLE_TTL_SECONDS) {
+        /* `key` used to be freed ABOVE this call, so the delete read freed memory
+         * (and json_obj_del hashes the key to find it). Free after the last use. */
         json_obj_del(cache, key);
+        free(key);
         return false;
     }
+    free(key);
     return true;
 }
 
