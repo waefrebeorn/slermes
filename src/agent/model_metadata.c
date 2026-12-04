@@ -457,18 +457,32 @@ int cli_agent_model_metadata_get_model_context_length_async(
  * json_free(*pins_out). */
 char *mm_msg_fingerprint(const char *value_json, json_t **pins_out);
 
-/* djb2 string hash — deterministic surrogate for Python's id() on strings.
- * Folded to 31 bits to survive double serialization losslessly (< 2^53). */
-static unsigned long mm_str_hash(const char *s) {
-    unsigned long h = 5381;
-    int c;
-    while ((c = (unsigned char)*s++))
-        h = ((h << 5) + h) + c;
-    return h & 0x7FFFFFFF;  /* fold to 31 bits */
+/* Python returns ("s", id(value)) -- a MEMORY ADDRESS, meaningful only inside one
+ * process. A hash of the content is not the same relation (two equal strings at
+ * different addresses are DIFFERENT in Python but hash the same here), so neither a
+ * raw pointer nor a hash can be compared against the reference. The canonical form
+ * both sides can produce is the string's FIRST-APPEARANCE INDEX in the pin list:
+ * equal text -> same index, different text -> different index, and the order is the
+ * pre-order visit order that Python's `pins` list also uses. */
+typedef struct { const char **v; size_t n, cap; } mm_pinset;
+
+static long mm_pin_index(mm_pinset *ps, const char *s)
+{
+    for (size_t i = 0; i < ps->n; i++)
+        if (strcmp(ps->v[i], s) == 0) return (long)i;
+    if (ps->n == ps->cap) {
+        size_t nc = ps->cap ? ps->cap * 2 : 8;
+        const char **nv = (const char **)realloc(ps->v, nc * sizeof *nv);
+        if (!nv) return 0;
+        ps->v = nv;
+        ps->cap = nc;
+    }
+    ps->v[ps->n++] = s;
+    return (long)(ps->n - 1);
 }
 
 /* Internal recursive fingerprint builder (mirrors Python _msg_fingerprint). */
-json_t *mm_msg_fingerprint_node(const json_t *val, json_t *pins);
+json_t *mm_msg_fingerprint_node(const json_t *val, mm_pinset *ps, json_t *pins);
 
 /* Implementation */
 char *mm_msg_fingerprint(const char *value_json, json_t **pins_out)
@@ -480,7 +494,9 @@ char *mm_msg_fingerprint(const char *value_json, json_t **pins_out)
     if (!val) return NULL;
 
     json_t *pins = json_array();
-    json_t *fp = mm_msg_fingerprint_node(val, pins);
+    mm_pinset ps = { NULL, 0, 0 };
+    json_t *fp = mm_msg_fingerprint_node(val, &ps, pins);
+    free(ps.v);
     char *out = fp ? json_serialize(fp) : NULL;
     if (fp) json_free(fp);
 
@@ -494,7 +510,7 @@ char *mm_msg_fingerprint(const char *value_json, json_t **pins_out)
 }
 
 /* Internal recursive fingerprint builder (mirrors Python _msg_fingerprint). */
-json_t *mm_msg_fingerprint_node(const json_t *val, json_t *pins)
+json_t *mm_msg_fingerprint_node(const json_t *val, mm_pinset *ps, json_t *pins)
 {
     if (!val) return json_null();
     switch (val->type) {
@@ -513,14 +529,11 @@ json_t *mm_msg_fingerprint_node(const json_t *val, json_t *pins)
             return arr;
         }
         case JSON_STRING: {
+            long pin_idx = mm_pin_index(ps, val->str_val);
             if (pins) json_append(pins, json_copy(val));
             json_t *arr = json_array();
             json_append(arr, json_string("s"));
-            /* Python returns ("s", id(value)). The id() is a memory address,
-             * stable only within one process — not comparable across C/Python.
-             * Use the string's hash (deterministic, stable across processes)
-             * as the surrogate — this is what d_hash() does in CPython anyway. */
-            json_append(arr, json_number((double)mm_str_hash(val->str_val)));
+            json_append(arr, json_number((double)pin_idx));
             return arr;
         }
         case JSON_OBJECT: {
@@ -529,8 +542,8 @@ json_t *mm_msg_fingerprint_node(const json_t *val, json_t *pins)
             json_t *pairs = json_array();
             for (size_t i = 0; i < val->c.count; i++) {
                 json_t *pair = json_array();
-                json_append(pair, mm_msg_fingerprint_node(json_string(val->c.keys[i]), pins));
-                json_append(pair, mm_msg_fingerprint_node(val->c.items[i], pins));
+                json_append(pair, mm_msg_fingerprint_node(json_string(val->c.keys[i]), ps, pins));
+                json_append(pair, mm_msg_fingerprint_node(val->c.items[i], ps, pins));
                 json_append(pairs, pair);
             }
             json_append(arr, pairs);
@@ -541,7 +554,7 @@ json_t *mm_msg_fingerprint_node(const json_t *val, json_t *pins)
             json_append(arr, json_string("l"));
             json_t *elems = json_array();
             for (size_t i = 0; i < val->c.count; i++) {
-                json_append(elems, mm_msg_fingerprint_node(val->c.items[i], pins));
+                json_append(elems, mm_msg_fingerprint_node(val->c.items[i], ps, pins));
             }
             json_append(arr, elems);
             return arr;

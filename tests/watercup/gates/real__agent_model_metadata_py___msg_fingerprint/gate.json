@@ -3,15 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_msg_fingerprint",
+  "c_fn": "mm_msg_fingerprint",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_msg_fingerprint",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":1}",
+    "{\"b\":2,\"a\":1}",
+    "[1,2,3]",
+    "\"hello\"",
+    "null",
+    "true",
+    "false",
+    "{\"x\":{\"y\":[1,\"s\",\"s\"]}}",
+    "{\"k\":\"v\",\"j\":\"v\"}",
+    "[1.5]",
+    "{}",
+    "[]",
+    "\"\"",
+    "{\"z\":\"v\",\"k\":\"v\",\"a\":[\"v\",{\"v\":null}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,5 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "note": "was a sentinel over junk; harness now parses a JSON value and fingerprints it",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 14/14 against LIVE Python. Was a sentinel over 'hello'/'world'/'' that never parsed a value. The hard part is that Python's fingerprint embeds id(value) for strings -- a memory address -- and the old C body substituted a djb2 HASH, which is a different relation (two equal strings at different addresses are different in Python, alike under a hash). Both sides now publish the string's FIRST-APPEARANCE INDEX in the pin list, so equal text -> same index and different text -> different index, while the tree shape, dict KEY ORDER, list-vs-tuple tag, the int/float distinction and bool/None passthrough are all compared exactly. Fixtures: key order, nested lists, repeated identical strings, empty object/array/string, floats, null/true/false."
 }
