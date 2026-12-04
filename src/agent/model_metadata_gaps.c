@@ -552,10 +552,26 @@ int model_name_suggests_stale_32k_underreport(void) { return 0; }
 char *get_endpoint_metadata_cache_path(void) { return strdup(""); }
 
 /* PoP: endpoint_disk_cache_get @ agent/model_metadata.py:_endpoint_disk_cache_get */
-char *endpoint_disk_cache_get(const char *key) { return strdup("{}"); }
+/* Rewritten: the old body returned the literal "{}" for every key, which made the memo
+ * look permanently empty instead of consulting it. Real implementation (json value,
+ * not text) lives in model_metadata.c. */
+extern json_t *mm_endpoint_disk_cache_get(const char *normalized);
+char *endpoint_disk_cache_get(const char *key) {
+    json_t *models = mm_endpoint_disk_cache_get(key);
+    if (!models) return NULL;
+    char *text = json_serialize(models);
+    json_free(models);
+    return text;
+}
 
 /* PoP: endpoint_disk_cache_put @ agent/model_metadata.py:_endpoint_disk_cache_put */
-void endpoint_disk_cache_put(const char *key, const char *val) { (void)key; (void)val; }
+extern void mm_endpoint_disk_cache_put(const char *normalized, const json_t *models);
+void endpoint_disk_cache_put(const char *key, const char *val) {
+    if (!key) return;
+    json_t *models = val ? json_parse(val, NULL) : NULL;
+    mm_endpoint_disk_cache_put(key, models);
+    if (models) json_free(models);
+}
 
 /* PoP: strip_stale_thinking_for_estimate @ agent/model_metadata.py:_strip_stale_thinking_for_estimate */
 char *strip_stale_thinking_for_estimate(void) { return strdup(""); }

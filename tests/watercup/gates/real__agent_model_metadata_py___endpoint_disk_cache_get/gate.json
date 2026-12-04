@@ -3,28 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_endpoint_disk_cache_get",
+  "c_fn": "mm_endpoint_disk_cache_get",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_endpoint_disk_cache_get",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 10, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 299, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 301, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"other\", \"age\": 5, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 5, \"models\": \"notadict\"}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 5, \"models\": null}], \"normalized\": \"http://h:1\"}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 5, \"models\": [1, 2]}], \"normalized\": \"http://h:1\"}"
+  ],
+  "note": "300s TTL on the 'at' stamp; a non-dict models value is a MISS; keyed by the normalized base url",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 8/8 against LIVE Python. The C function that carried this name returned the literal \"{}\" for every key, so the memo always looked empty -- it never consulted the file at all. Real semantics: a 300s TTL on the entry's 'at' stamp (>= stale), keyed by the NORMALIZED base url, and a non-dict 'models' value reads as a MISS rather than being handed to a caller that will subscript it."
 }

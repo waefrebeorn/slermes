@@ -1101,6 +1101,8 @@ const char *mm_tool_name_for_cache(const json_t *tool)
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0
+/* _ENDPOINT_MODEL_CACHE_TTL: same 300s as the local probe memo. */
+#define ENDPOINT_MODEL_CACHE_TTL 300.0
 
 /* PoP: mm_cache_file @ agent/model_metadata.py:_cache_file */
 /* get_hermes_home() / "cache" / name, for every on-disk memo this module keeps.
@@ -1178,6 +1180,92 @@ json_t *mm_load_local_probe_disk_cache(void) {
     return data;
 }
 
+/* PoP: mm_ttl_memo_get @ agent/model_metadata.py:_ttl_memo_get */
+/* Fresh (< ttl) value of `key` in a TTL memo file, else NULL.
+ *
+ * The single implementation behind every TTL memo this module keeps: the local-probe memo
+ * ("ts"/"value") and the endpoint /models memo ("at"/"models", ts written FIRST). Python's
+ * exceptions become "no answer": the entry must be a dict, the stamp must be a number, and
+ * the age test is `>= ttl`, so a stamp exactly ttl old is already stale. A JSON null value
+ * and a MISSING value are both NULL here -- returning the four characters "null" would look
+ * to every caller like a cached answer of None. */
+static json_t *mm_ttl_memo_get(const char *path, const char *key, double ttl,
+                               const char *ts_key, const char *value_key)
+{
+    if (!path || !key || !ts_key || !value_key) return NULL;
+    json_t *doc = mm_load_json_dict_file(path);
+    json_t *out = NULL;
+    json_t *entry = json_obj_get(doc, key);
+    if (entry && entry->type == JSON_OBJECT) {
+        json_t *ts = json_obj_get(entry, ts_key);
+        json_t *val = json_obj_get(entry, value_key);
+        if (ts && ts->type == JSON_NUMBER && val && val->type != JSON_NULL) {
+            double now = (double)time(NULL);
+            if ((now - ts->num_val) < ttl)
+                out = json_copy(val);
+        }
+    }
+    json_free(doc);
+    return out;
+}
+
+/* PoP: mm_ttl_memo_put @ agent/model_metadata.py:_ttl_memo_put */
+/* Write `key` into a TTL memo, dropping expired siblings. Returns 1 when the file was
+ * written, 0 when the reference would have refused.
+ *
+ *   - the age test keeps `< ttl`, so a sibling exactly ttl old is dropped;
+ *   - a sibling with NO stamp counts as 0 (long expired), but one whose stamp is PRESENT and
+ *     not a number raises inside the reference's try block and aborts the WHOLE put -- no
+ *     write at all. Pruning it and writing would "repair" a file the reference refuses to
+ *     touch, and the two would then disagree about a cache the rest of the process reads;
+ *   - ts_first mirrors Python's `{ts: now, value: v}` vs `{value: v, ts: now}`: field order is
+ *     observable in the file, and the two memos genuinely differ;
+ *   - the write is atomic. A truncated memo reads as {} on every cold start and silently
+ *     disables the L2 until something deletes the file. */
+static int mm_ttl_memo_put(const char *path, const char *key, const json_t *value, double ttl,
+                           const char *ts_key, const char *value_key, int ts_first)
+{
+    if (!path || !key || !ts_key || !value_key) return 0;
+    double now = (double)time(NULL);
+    json_t *doc = mm_load_json_dict_file(path);
+    json_t *pruned = json_object();
+    for (size_t i = 0; i < doc->c.count; i++) {
+        json_t *v = doc->c.items[i];
+        if (!v || v->type != JSON_OBJECT) continue;
+        json_t *ts = json_obj_get(v, ts_key);
+        double stamp = 0.0;
+        if (ts) {
+            if (ts->type != JSON_NUMBER) {   /* reference raises -> skip the entire put */
+                json_free(pruned);
+                json_free(doc);
+                return 0;
+            }
+            stamp = ts->num_val;
+        }
+        if ((now - stamp) < ttl)
+            json_set(pruned, doc->c.keys[i], json_copy(v));
+    }
+    json_free(doc);
+    json_t *entry = json_object();
+    if (ts_first) {   /* endpoint memo: Python builds {ts_key: now, value_key: value} */
+        json_set(entry, ts_key, json_number(now));
+        json_set(entry, value_key, value ? json_copy(value) : json_null());
+    } else {
+        json_set(entry, value_key, value ? json_copy(value) : json_null());
+        json_set(entry, ts_key, json_number(now));
+    }
+    json_set(pruned, key, entry);
+    char *serialized = json_serialize(pruned);
+    int wrote = 0;
+    if (serialized) {
+        util_atomic_json_write(path, serialized);
+        wrote = 1;
+    }
+    free(serialized);
+    json_free(pruned);
+    return wrote;
+}
+
 /* PoP: mm_local_probe_disk_get @ agent/model_metadata.py:_local_probe_disk_get */
 /* Fresh (< 300s) "value" of the "kind:key" entry, else NULL.
  *
@@ -1189,25 +1277,13 @@ char *mm_local_probe_disk_get(const char *kind, const char *key) {
     if (!kind || !key) return NULL;
     char entry_key[512];
     snprintf(entry_key, sizeof(entry_key), "%s:%s", kind, key);
-    json_t *cache = mm_load_local_probe_disk_cache();
-    json_t *entry = json_obj_get(cache, entry_key);
-    if (!entry || entry->type != JSON_OBJECT) {
-        json_free(cache);
-        return NULL;
-    }
-    json_t *ts = json_obj_get(entry, "ts");
-    json_t *val = json_obj_get(entry, "value");
-    if (!ts || ts->type != JSON_NUMBER || !val || val->type == JSON_NULL) {
-        json_free(cache);
-        return NULL;
-    }
-    double now = (double)time(NULL);
-    if ((now - ts->num_val) >= LOCAL_PROBE_DISK_TTL_SECONDS) {
-        json_free(cache);
-        return NULL;
-    }
+    char *path = mm_local_probe_disk_cache_path();
+    if (!path) return NULL;
+    json_t *val = mm_ttl_memo_get(path, entry_key, LOCAL_PROBE_DISK_TTL_SECONDS, "ts", "value");
+    free(path);
+    if (!val) return NULL;
     char *result = json_serialize(val);
-    json_free(cache);
+    json_free(val);
     return result;
 }
 
@@ -1227,38 +1303,43 @@ void mm_local_probe_disk_put(const char *kind, const char *key, const char *valu
     if (!kind || !key || !value_json) return;
     char entry_key[512];
     snprintf(entry_key, sizeof(entry_key), "%s:%s", kind, key);
-    double now = (double)time(NULL);
-    json_t *cache = mm_load_local_probe_disk_cache();
-    json_t *pruned = json_object();
-    for (size_t i = 0; i < cache->c.count; i++) {
-        json_t *v = cache->c.items[i];
-        if (!v || v->type != JSON_OBJECT) continue;
-        json_t *ts = json_obj_get(v, "ts");
-        double stamp = 0.0;
-        if (ts) {
-            if (ts->type != JSON_NUMBER) {   /* reference raises -> skip the entire put */
-                json_free(pruned);
-                json_free(cache);
-                return;
-            }
-            stamp = ts->num_val;
-        }
-        if ((now - stamp) < LOCAL_PROBE_DISK_TTL_SECONDS)
-            json_set(pruned, cache->c.keys[i], json_copy(v));
-    }
-    json_free(cache);
-    json_t *entry = json_object();
     json_t *parsed = json_parse(value_json, NULL);
-    json_set(entry, "value", parsed ? parsed : json_null());
-    json_set(entry, "ts", json_number(now));
-    json_set(pruned, entry_key, entry);
-    char *serialized = json_serialize(pruned);
     char *path = mm_local_probe_disk_cache_path();
-    if (serialized && path)
-        util_atomic_json_write(path, serialized);
-    free(serialized);
+    if (path)
+        mm_ttl_memo_put(path, entry_key, parsed, LOCAL_PROBE_DISK_TTL_SECONDS, "ts", "value", 0);
     free(path);
-    json_free(pruned);
+    if (parsed) json_free(parsed);
+}
+
+/* PoP: mm_endpoint_disk_cache_get @ agent/model_metadata.py:_endpoint_disk_cache_get */
+/* Fresh cross-process memo of a remote /models probe, or NULL.
+ *
+ * One-shot runs ("hermes -q", cron) start cold and Nous bypasses the persistent context
+ * cache, so without this every launch pays the live probe. Local endpoints are never
+ * memoized. The value must be a DICT -- anything else is treated as a miss rather than
+ * handed to a caller that will subscript it. */
+json_t *mm_endpoint_disk_cache_get(const char *normalized) {
+    if (!normalized) return NULL;
+    char *path = mm_get_endpoint_metadata_cache_path();
+    if (!path) return NULL;
+    json_t *models = mm_ttl_memo_get(path, normalized, ENDPOINT_MODEL_CACHE_TTL, "at", "models");
+    free(path);
+    if (models && models->type != JSON_OBJECT) {
+        json_free(models);
+        return NULL;
+    }
+    return models;
+}
+
+/* PoP: mm_endpoint_disk_cache_put @ agent/model_metadata.py:_endpoint_disk_cache_put */
+/* Memoize a successful remote /models probe; expired siblings are dropped. Note ts_first=1:
+ * this memo stores {at, models}, the opposite order from the local-probe memo. */
+void mm_endpoint_disk_cache_put(const char *normalized, const json_t *models) {
+    if (!normalized) return;
+    char *path = mm_get_endpoint_metadata_cache_path();
+    if (!path) return;
+    mm_ttl_memo_put(path, normalized, models, ENDPOINT_MODEL_CACHE_TTL, "at", "models", 1);
+    free(path);
 }
 
 /* ── Fallback warning cache ──────────────────────────────────────────────── */

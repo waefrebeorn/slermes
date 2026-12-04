@@ -3,28 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_endpoint_disk_cache_put",
+  "c_fn": "mm_endpoint_disk_cache_put",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_endpoint_disk_cache_put",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"entries\": [], \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}",
+    "{\"entries\": [{\"key\": \"http://h:2\", \"age\": 10, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}",
+    "{\"entries\": [{\"key\": \"http://h:2\", \"age\": 1000, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}",
+    "{\"entries\": [{\"key\": \"http://h:2\", \"age\": 300, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}",
+    "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 10, \"models\": {\"old\": {}}}], \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}",
+    "{\"raw_file\": \"{\\\"x\\\":\\\"plain\\\",\\\"y\\\":{\\\"models\\\":{}},\\\"z\\\":{\\\"models\\\":{},\\\"at\\\":9999999999}}\", \"normalized\": \"http://h:1\", \"models\": {\"gpt-x\": {\"context_length\": 128000}}}"
+  ],
+  "note": "writes {at, models} in THAT order (opposite of the probe memo), prunes >=300s siblings, drops non-dict and stamp-less entries",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 6/6 against LIVE Python. The old body was empty ((void)key; (void)val) -- nothing was ever written. Pinned here: the entry is written as {at, models} in THAT order (ts_first=True, the OPPOSITE of the local-probe memo's {value, ts}), expired siblings are pruned at >=300s, and non-dict or stamp-less siblings are dropped. The stamp VALUE is never compared (wall clock); its presence and the field order are."
 }
