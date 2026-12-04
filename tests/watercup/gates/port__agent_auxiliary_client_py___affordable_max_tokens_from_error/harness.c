@@ -1,21 +1,25 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___affordable_max_tokens_from_error', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_affordable_max_tokens_from_error', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_affordable_max_tokens_from_error', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _affordable_max_tokens_from_error */
+/* gate: port__agent_auxiliary_client_py___affordable_max_tokens_from_error
+ *
+ * WIRED TO THE PORT. The harness returned the function name for every input; the port
+ * (src/agent/auxiliary_client_gaps.c:affordable_max_tokens_from_error) reads the count out of
+ * the provider sentence, subtracts the 64-token margin and calls anything under 512 exhausted.
+ * Python answers None in that case, which the C side carries as 0.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_affordable_max_tokens_from_error";
-}
+extern int affordable_max_tokens_from_error(const char *error);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _affordable_max_tokens_from_error <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
+        char buf[32];
+        int r = affordable_max_tokens_from_error(argv[i]);
         WCUP_BEGIN("_affordable_max_tokens_from_error");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        if (r > 0) snprintf(buf, sizeof buf, "%d", r); else buf[0] = 0;
+        WCUP_VALSTR(buf);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

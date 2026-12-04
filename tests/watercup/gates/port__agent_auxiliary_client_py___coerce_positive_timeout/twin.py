@@ -49,10 +49,25 @@ def _cvt(p, v):
     return v
 
 
+def _num(s):
+    """The fixture is text; the function takes a number. '30' -> 30, '2.5' -> 2.5, '1e3' -> 1000.0,
+    and anything non-numeric stays a string so the rejection path is exercised too."""
+    t = (s or "").strip()
+    try:
+        v = float(t)
+    except ValueError:
+        return t
+    if v.is_integer() and "." not in t and "e" not in t.lower():
+        return int(v)
+    return v
+
 class _Twin(TwinBase):
     PY_MODULE = "agent/auxiliary_client.py"
     PY_FN = "_coerce_positive_timeout"
     C_FN = "_coerce_positive_timeout"
+
+    def call(self, inp, inputs, idx=0):
+        return self._fn(_num(inp))
 
     def norm(self, c, result):
         import inspect as _ic

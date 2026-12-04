@@ -49,10 +49,22 @@ def _cvt(p, v):
     return v
 
 
+def _num(s):
+    t = (s or "").strip()
+    try:
+        return float(t)
+    except ValueError:
+        return t
+
+
 class _Twin(TwinBase):
     PY_MODULE = "agent/anthropic_adapter.py"
     PY_FN = "_resolve_positive_anthropic_max_tokens"
     C_FN = "cli_agent_anthropic_adapter__resolve_positive_anthropic_max_tokens"
+    _cup_label = "anthropic_resolve_positive_max_tokens"   # must match the harness WCUP_BEGIN label
+
+    def call(self, inp, inputs, idx=0):
+        return self._fn(_num(inp))
 
     def norm(self, c, result):
         import inspect as _ic

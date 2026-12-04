@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
+    if (result > 0) snprintf(buf, sizeof(buf), "%d", result); else buf[0] = 0;   /* Python answers None */
     WCUP_VALSTR(buf);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);

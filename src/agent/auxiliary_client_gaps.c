@@ -98,7 +98,10 @@ int should_skip_same_provider_retry(void) {
 
 /* superseded by flow port (PoP credit moved there; wave13 DUP fix) */
 double coerce_positive_timeout(double timeout) {
-    return timeout > 0 ? timeout : 30.0;
+    /* Python returns float(raw) for a positive number and None otherwise -- there is no
+     * 30-second default in agent/auxiliary_client.py. The None answer is 0 here; the JSON
+     * port (acf_coerce_positive_timeout in auxiliary_client_flow.c) carries null. */
+    return timeout > 0 ? timeout : 0.0;
 }
 
 /* PoP: schedule_async_close @ agent/auxiliary_client.py:_schedule_async_close */
