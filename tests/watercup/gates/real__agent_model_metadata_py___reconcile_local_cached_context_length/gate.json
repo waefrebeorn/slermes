@@ -3,31 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reconcile_local_cached_context_length",
+  "c_fn": "mm_reconcile_local_cached_context_length",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_reconcile_local_cached_context_length",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___reconcile_local_cached_context_length"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": 8192}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": null}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": 32768}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": 131072}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": 0}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\nbedrock_confirmed_v1:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 8192, \"live\": 131072}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"cached\": 131072, \"live\": 64000}"
+  ],
+  "note": "live probe injected on both sides; policy: keep on failure/agreement, invalidate on disagreement, re-persist only >=64k, return the live number",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 7/7 against LIVE Python with the live probe INJECTED on both sides (mm_set_local_probe_hook in C, replacing the module function in the twin), so neither side touches a socket and both are asked the same question. Policy pinned: a failed probe (None / <=0) or an agreeing probe keeps the disk entry -- a server that is DOWN is not evidence the cached window is wrong; a disagreeing window invalidates all alias shapes in both sections; it is re-persisted only at/above 64_000; and the RETURN value is the live number even when it is below the floor, so agent_init can reject the endpoint."
 }

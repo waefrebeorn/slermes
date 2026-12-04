@@ -1019,6 +1019,43 @@ void mm_maybe_cache_local_context_length(const char *model, const char *base_url
         mm_save_context_length(model, base_url, length, "");
 }
 
+/* PoP: mm_reconcile_local_cached_context_length @ agent/model_metadata.py:_reconcile_local_cached_context_length */
+/* *cached* unless a LIVE local probe disagrees -- operators restart vLLM/Ollama with a new
+ * --max-model-len / num_ctx under the same model id, and the disk entry then lies.
+ *
+ *   1. A failed probe (Python None, C <= 0) or an agreeing probe keeps the disk entry: a
+ *      server that is DOWN is not evidence that the cached window is wrong.
+ *   2. A disagreeing live window invalidates the entry (all alias shapes, both sections).
+ *   3. It is re-persisted ONLY at/above 64_000; a sub-minimum live window is returned so
+ *      agent_init can reject the endpoint, but is never blessed into the cache.
+ *   4. The RETURN value is the live number, not the cached one, even when it is too small.
+ *
+ * The probe is reached through a hook so the policy is measurable without a live server;
+ * production has no hook installed and falls through to the real probe. */
+typedef int (*mm_local_probe_fn)(const char *model, const char *base_url, const char *api_key);
+
+extern int query_local_context_length(const char *model, const char *base_url, const char *api_key);
+
+static mm_local_probe_fn mm_local_probe_hook = NULL;
+
+void mm_set_local_probe_hook(mm_local_probe_fn fn) { mm_local_probe_hook = fn; }
+
+int mm_reconcile_local_cached_context_length(const char *model, const char *base_url, int cached,
+                                             const char *api_key)
+{
+    mm_local_probe_fn probe = mm_local_probe_hook ? mm_local_probe_hook : query_local_context_length;
+    int live_ctx = probe ? probe(model, base_url, api_key) : -1;
+
+    /* Python `if not (live_ctx and live_ctx > 0 and live_ctx != cached)` */
+    if (!(live_ctx > 0 && live_ctx != cached))
+        return cached;
+
+    mm_invalidate_cached_context_length(model, base_url);
+    if (live_ctx >= MM_MINIMUM_CONTEXT_LENGTH)
+        mm_maybe_cache_local_context_length(model, base_url, live_ctx);
+    return live_ctx;
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0
