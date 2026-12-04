@@ -1989,6 +1989,12 @@ def main():
     ap.add_argument("--shard", default="",
                     help="K/N: run only the K-th of N interleaved slices (drives a "
                          "parallel fleet run; each shard is an independent process)")
+    ap.add_argument("--classification", default="",
+                    help="comma-separated gate classifications to run (e.g. PORTED,REAL_GAP,"
+                         "UNMEASURED); empty runs everything, including the gate classes that "
+                         "cannot produce a parity signal")
+    ap.add_argument("--all-classifications", action="store_true",
+                    help="run every gate even when --classification is given")
     args = ap.parse_args()
 
     all_gates = discover_gates()
@@ -2005,6 +2011,32 @@ def main():
         names = [ln.strip() for ln in open(args.gate_file, encoding="utf-8")
                  if ln.strip() and not ln.startswith("#")]
         selected = [g for g in names if g in all_gates]
+    if args.classification and not args.all_classifications:
+        # Most of the corpus is not a parity signal: DEAD_PATH (the reference path is unreachable),
+        # DUPLICATE (superseded by another gate) and STUB_GATE (the harness never calls the real
+        # function) can all be run, and all inflate mismatch counts without saying anything about the
+        # port. Selecting by classification is what makes the total mean something.
+        wanted = {c.strip().upper() for c in args.classification.split(",") if c.strip()}
+        kept = []
+        by_class = {}
+        for g in selected:
+            cls = "UNMEASURED"
+            try:
+                with open(os.path.join(GATES, g, "gate.json"), encoding="utf-8") as fh:
+                    cls = (json.load(fh).get("classification") or "UNMEASURED").upper()
+            except (OSError, ValueError):
+                pass
+            by_class[cls] = by_class.get(cls, 0) + 1
+            if cls in wanted:
+                kept.append(g)
+        skipped = sum(n for c, n in by_class.items() if c not in wanted)
+        print("classification filter: keeping %d of %d gates (%s); skipped %s"
+              % (len(kept), len(selected), ",".join(sorted(wanted)),
+                 ", ".join("%s=%d" % (c, n) for c, n in sorted(by_class.items()) if c not in wanted)
+                 or "none"),
+              file=sys.stderr)
+        selected = kept
+
     if args.shard:
         try:
             k, n = (int(x) for x in args.shard.split("/"))
