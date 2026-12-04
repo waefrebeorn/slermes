@@ -1,0 +1,8 @@
+[
+  "{\"type\": \"response.output_text.delta\", \"delta\": \"hi\"}",
+  "{\"type\": \"response.output_text.delta\", \"delta\": \"\"}",
+  "{\"type\": \"response.output_item.added\", \"item\": {\"type\": \"function_call\", \"id\": \"fc_1\", \"call_id\": \"call_1\", \"name\": \"get_weather\", \"arguments\": \"\"}}",
+  "{\"type\": \"response.output_item.added\", \"item\": {\"type\": \"message\", \"id\": \"msg_1\"}}",
+  "{\"type\": \"response.reasoning_summary_text.delta\", \"delta\": \"thinking\"}",
+  "{\"type\": \"response.completed\"}"
+]
