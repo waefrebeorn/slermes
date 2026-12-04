@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_estimate_tools_tokens_rough",
+  "c_fn": "mm_estimate_tools_tokens_rough_json",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_estimate_tools_tokens_rough",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[]",
+    "[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"description\":\"Read a file from disk\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"}}}}}]",
+    "[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"description\":\"Read a file\",\"parameters\":{}}},{\"type\":\"function\",\"function\":{\"name\":\"write\",\"description\":\"Write a file\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"}}}}},{\"type\":\"function\",\"function\":{\"name\":\"glob\",\"description\":\"Find files\",\"parameters\":{\"type\":\"object\",\"properties\":{\"pattern\":{\"type\":\"string\"}}}}}]",
+    "[{\"type\":\"function\",\"function\":{\"name\":\"noparams\",\"description\":\"no parameters here\"}}]",
+    "[\"x\",{\"type\":\"function\",\"function\":{\"name\":\"a\",\"description\":\"b\",\"parameters\":{}}}]",
+    "[{\"name\":\"bare\",\"description\":\"unwrapped tool\",\"parameters\":{}}]",
+    "[{\"type\":\"function\",\"function\":{\"name\":\"x\",\"description\":\"\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435\",\"parameters\":{}}}]",
+    "[{}]",
+    "[{\"function\":\"notadict\",\"name\":\"fallback\",\"description\":\"fn is not a dict\"}]"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___estimate_tools_tokens_rough"
-  ]
+  ],
+  "note": "was a sentinel over prose; harness now passes the tool list as JSON to the real estimate",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 9/9 against LIVE Python. The gate was a sentinel over prose ('3\\t1\\tresult (chars/4, bounded cache)') that never reached the estimate. Now the tool list is passed as JSON and parsed by the C, so both sides answer the same question. Two real defects were found and fixed on the way: every schema length used strlen (UTF-8 BYTES) where Python len() counts CHARACTERS -- a Cyrillic description was charged double -- and the tool's parameters fallback was 0 chars where Python's `or {}` serialises to '{}' (2 chars). Fixtures cover the empty list, one wrapped tool, three tools, a tool with no parameters, a non-dict entry, an unwrapped tool, a non-ASCII description, an empty tool object, and function-not-a-dict."
 }

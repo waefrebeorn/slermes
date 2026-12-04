@@ -1,15 +1,20 @@
-"""twin for agent/model_metadata.py:_estimate_tools_tokens_rough (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/model_metadata.py:_estimate_tools_tokens_rough (tool list as JSON)."""
+import json
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/model_metadata.py"
     PY_FN = "_estimate_tools_tokens_rough"
-    C_FN = "agent_model_metadata_u_estimate_tools_tokens_rough"
+    C_FN = "mm_estimate_tools_tokens_rough_json"
+
+    def call(self, inp, inputs, idx=0):
+        tools = json.loads(inp) if inp else []
+        return str(self._mod._estimate_tools_tokens_rough(tools))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -2258,6 +2258,31 @@ int estimate_messages_tokens_rough(const json_t *messages) {
  * summed then ceil/4. The previous body serialised the WHOLE tools array and divided its length by 4, which
  * counts every "type"/"function" key, brace and quote of the envelope: measured 47 vs 28 on one wrapped tool
  * and 194 vs 146 on three. Python also treats a missing/empty parameters object as {} (2 chars), never 0. */
+/* Python's len() on a str counts CHARACTERS; strlen counts UTF-8 BYTES. Every schema
+ * length in _estimate_tools_tokens_rough is len(some_str), so a Cyrillic or CJK
+ * description was counted two or three times too large by the old body. */
+static long pm_utf8_len(const char *s)
+{
+    long n = 0;
+    for (const unsigned char *p = (const unsigned char *)s; p && *p; p++)
+        if ((*p & 0xC0) != 0x80) n++;
+    return n;
+}
+
+/* Port of _tool_name_for_cache(): function.name when function is a dict and its name is
+ * a string, else tool.name when that is a string, else "". */
+static const char *pm_tool_name_for_cache(const json_t *tool)
+{
+    if (!tool || tool->type != JSON_OBJECT) return "";
+    const json_t *fn = json_obj_get(tool, "function");
+    if (fn && fn->type == JSON_OBJECT) {
+        const json_t *nm = json_obj_get(fn, "name");
+        if (nm && nm->type == JSON_STRING) return nm->str_val;
+    }
+    const json_t *nm = json_obj_get(tool, "name");
+    return (nm && nm->type == JSON_STRING) ? nm->str_val : "";
+}
+
 static int pm_estimate_tools_tokens(const json_t *tools) {
     if (!tools || tools->type != JSON_ARRAY) return 0;
     long chars = 0;
@@ -2268,18 +2293,30 @@ static int pm_estimate_tools_tokens(const json_t *tools) {
         const json_t *src = (fn && fn->type == JSON_OBJECT) ? fn : tool;
         const char *name = json_get_str(src, "name", NULL);
         const char *desc = json_get_str(src, "description", NULL);
-        if (name) chars += (long)strlen(name);
-        if (desc) chars += (long)strlen(desc);
+        if (name) chars += pm_utf8_len(name);
+        if (desc) chars += pm_utf8_len(desc);
         json_t *params = json_obj_get(src, "parameters");
         if (params) {
             char *s = json_serialize(params);
-            if (s) { chars += (long)strlen(s); free(s); }
+            if (s) { chars += pm_utf8_len(s); free(s); }
             else chars += 2;
         } else {
             chars += 2;                      /* Python: `or {}` -> json.dumps({}) == "{}" */
         }
     }
     return (int)((chars + 3) / 4);
+}
+
+/* Public entry for the watercup gate: Python takes a list of tool dicts, the gate passes
+ * the JSON text of that list. Same function, same question. */
+int mm_estimate_tools_tokens_rough_json(const char *tools_json)
+{
+    if (!tools_json || !*tools_json) return 0;
+    json_t *tools = json_parse(tools_json, NULL);
+    if (!tools) return 0;
+    int r = pm_estimate_tools_tokens(tools);
+    json_free(tools);
+    return r;
 }
 
 int estimate_request_tokens_rough(const json_t *messages,
