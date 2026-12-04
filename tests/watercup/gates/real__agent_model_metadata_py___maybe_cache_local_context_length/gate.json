@@ -3,31 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_maybe_cache_local_context_length",
+  "c_fn": "mm_maybe_cache_local_context_length",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_maybe_cache_local_context_length",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___maybe_cache_local_context_length"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 63999}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 64000}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 128000}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 0}",
+    "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": -1}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 32768}",
+    "{\"file\": \"context_lengths:\\n  'm@http://h:1': 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 65536}"
+  ],
+  "note": "persist only at/above MINIMUM_CONTEXT_LENGTH=64000; below it the file must be untouched",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 7/7 against LIVE Python. Policy: a probed local window is persisted only at or above MINIMUM_CONTEXT_LENGTH (64_000); a sub-minimum window is still RETURNED to the caller so agent_init rejects it, but must never enter the disk cache, or a stale 32K entry would outlive every restart and suppress the rejection. The fixtures bracket the threshold from both sides (63999 untouched, 64000 written) plus replacement of an existing 8192 with 32768 (untouched) and 65536 (written)."
 }

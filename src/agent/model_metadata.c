@@ -1006,6 +1006,19 @@ void mm_invalidate_cached_context_length(const char *model, const char *base_url
     free(key);
 }
 
+/* PoP: mm_maybe_cache_local_context_length @ agent/model_metadata.py:_maybe_cache_local_context_length */
+/* Persist a probed LOCAL window only at/above MINIMUM_CONTEXT_LENGTH (64_000). A
+ * sub-minimum window is still returned to the caller so agent_init can REJECT it, but it
+ * must never be blessed into the disk cache -- a stale 32K entry would then outlive every
+ * restart and suppress the rejection. */
+#define MM_MINIMUM_CONTEXT_LENGTH 64000L
+
+void mm_maybe_cache_local_context_length(const char *model, const char *base_url, long length)
+{
+    if (length >= MM_MINIMUM_CONTEXT_LENGTH)
+        mm_save_context_length(model, base_url, length, "");
+}
+
 /* ── Local probe disk cache ──────────────────────────────────────────────── */
 
 #define LOCAL_PROBE_DISK_TTL_SECONDS 300.0
