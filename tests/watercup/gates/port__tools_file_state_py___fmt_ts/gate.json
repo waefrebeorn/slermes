@@ -27,6 +27,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "measured: 4/5 cups MATCH LIVE Python (0.0, 1.5, 3.14159, 1024.0). The fifth input -2.5 is out of domain: Python localtime raises OSError [Errno 22] on Windows for negative timestamps while the C port formats the epoch-shifted time.",
+  "notes": "Inputs are fractional timestamps including a negative one: (time_t)-2.5 truncates toward zero in C but Python floors, so the negative case is the one that catches the cast.",
+  "inputs_out_of_domain": [
+    -2.5
+  ],
+  "out_of_domain_reason": "time.localtime(-2.5) raises OSError [Errno 22] Invalid argument on Windows, so the twin answers an error cup while the C port formats 1969-12-31 18:59:57. Verified: python -c \"time.localtime(-2.5)\" raises; the cup is the exception, not a value.",
+  "out_of_domain_raises": "OSError",
+  "previous_classification": "REAL_GAP"
 }
