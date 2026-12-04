@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_context_cache_key",
+  "c_fn": "mm_context_cache_key",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_context_cache_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model\":\"deepseek/deepseek-v4.1-flash\",\"base_url\":\"https://api.deepseek.com/v1\"}",
+    "{\"model\":\"m\",\"base_url\":\"https://x//\"}",
+    "{\"model\":\"m\",\"base_url\":\"\"}",
+    "{\"model\":\"m\",\"base_url\":\"///\"}",
+    "{\"model\":\"m\",\"base_url\":\" http://x \"}",
+    "{\"model\":\"\",\"base_url\":\"https://x\"}",
+    "{\"model\":\"local:qwen\",\"base_url\":null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +29,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py___context_cache_key"
-  ]
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 7/7 cups MATCH LIVE Python. Port replaced a body that PRINTED the key and returned 0 (a CLI transcription, not a function) whose slash loop indexed past the string so it never stripped anything. rstrip('/') only -- no whitespace strip, unlike _normalize_base_url."
 }

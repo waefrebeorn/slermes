@@ -3,18 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_endpoint_host_key",
+  "c_fn": "mm_endpoint_host_key",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_endpoint_host_key",
   "inputs": [
-    "hello",
-    "world",
+    "https://api.x.com",
+    "https://api.x.com/",
+    "http://localhost:8080/v1",
+    "api.x.com",
     "",
-    "test123",
-    "NULL"
+    "http://user:pw@Host.Example:1234/x",
+    "https://[::1]:8443",
+    "http://host:abc",
+    "  HTTPS://API.X.COM// ",
+    "ftp://h",
+    "http://host:",
+    "http://host:70000",
+    "https://[fe80::822a%tESt]:1234/keys",
+    "http://host: 80 "
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,5 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 14/14 cups MATCH LIVE Python. Port replaced a body that returned the BARE host in both branches and never applied a port, so https://h:8443 and https://h:443 shared one cache key. Semantics grounded in CPython 3.13 urllib/parse.py: port must be ASCII digits (spaces/signs raise -> None), 0..65535 else None, an EMPTY port means 'no port' and takes the scheme default, hostname lowercases but a %zone keeps its case, IPv6 brackets are dropped from .hostname."
 }

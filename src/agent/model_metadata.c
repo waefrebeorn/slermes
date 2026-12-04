@@ -403,35 +403,94 @@ static json_t *blackhole_cache_get(void) {
     return g_endpoint_blackhole_cache;
 }
 
+
 /* PoP: mm_endpoint_host_key @ agent/model_metadata.py:_endpoint_host_key */
+/* Python:
+ *   parsed = _parse_base_url(base_url)          # normalize, then urlparse
+ *   if parsed is None or not parsed.hostname: return None
+ *   return f"{parsed.hostname}:{parsed.port or (443 if parsed.scheme == 'https' else 80)}"
+ * The old body returned the host WITHOUT a port at all (both branches were the
+ * same strdup) and had a no-op scheme lookup, so every probe path for one server
+ * got a key that ignored the port -- https://h:8443 and https://h:443 collided,
+ * and the default-port rule never applied.
+ *
+ * urlparse semantics reproduced here: host is lowercased, userinfo is dropped,
+ * IPv6 brackets are removed from .hostname, a non-numeric port raises (None
+ * here), and an empty port falls back to the scheme default. */
 char *mm_endpoint_host_key(const char *base_url) {
-    char *normalized = provider_normalize_base_url(base_url);
-    if (!normalized) return NULL;
-    char *url = NULL;
-    if (strstr(normalized, "://")) {
-        url = strdup(normalized);
+    extern char *agent_model_metadata_u_normalize_base_url(const char *arg);
+    char *norm = agent_model_metadata_u_normalize_base_url(base_url);
+    if (!norm || !*norm) { free(norm); return NULL; }
+    const char *sep = strstr(norm, "://");
+    char scheme[16];
+    const char *authority_src;
+    if (sep) {
+        size_t sl = (size_t)(sep - norm);
+        if (sl >= sizeof scheme) sl = sizeof scheme - 1;
+        for (size_t i = 0; i < sl; i++) scheme[i] = (char)tolower((unsigned char)norm[i]);
+        scheme[sl] = 0;
+        authority_src = sep + 3;
     } else {
-        asprintf(&url, "http://%s", normalized);
+        snprintf(scheme, sizeof scheme, "http");
+        authority_src = norm;
     }
-    free(normalized);
-    if (!url) return NULL;
-    char *host = url_extract_hostname(url);
-    free(url);
-    if (!host) return NULL;
-    /* Check for explicit port in host string */
-    char *colon = strrchr(host, ':');
-    char *result = NULL;
-    if (colon) {
-        result = strdup(host);
+    size_t alen = strcspn(authority_src, "/?#");
+    char *auth = (char *)malloc(alen + 1);
+    if (!auth) { free(norm); return NULL; }
+    memcpy(auth, authority_src, alen);
+    auth[alen] = 0;
+    free(norm);
+    if (!*auth) { free(auth); return NULL; }
+    char *at = strrchr(auth, '@');
+    char *hostpart = at ? at + 1 : auth;
+    char host[512];
+    long port = -1;
+    const char *portp = NULL;
+    if (*hostpart == '[') {
+        char *close = strchr(hostpart, ']');
+        if (!close) { free(auth); return NULL; }
+        size_t hl = (size_t)(close - hostpart - 1);
+        if (hl >= sizeof host) hl = sizeof host - 1;
+        memcpy(host, hostpart + 1, hl);
+        host[hl] = 0;
+        if (close[1] == ':') portp = close + 2;
+        else if (close[1] != 0) { free(auth); return NULL; }
     } else {
-        /* Default port: 443 for https, 80 for http */
-        const char *scheme = strstr(url, "://") ? "" : "";
-        (void)scheme;
-        result = strdup(host);
+        char *colon = strchr(hostpart, ':');
+        size_t hl = colon ? (size_t)(colon - hostpart) : strlen(hostpart);
+        if (hl >= sizeof host) hl = sizeof host - 1;
+        memcpy(host, hostpart, hl);
+        host[hl] = 0;
+        if (colon) portp = colon + 1;
     }
-    free(host);
-    return result;
+    /* CPython urllib/parse.py hostname: lowercases, but a %zone suffix keeps its
+     * case ("http://[fe80::822a%tESt]:1234" -> "fe80::822a%tESt"). */
+    for (char *q = host; *q && *q != '%'; q++) *q = (char)tolower((unsigned char)*q);
+    if (portp && *portp) {
+        /* CPython 3.13 urllib/parse.py port():
+         *     if port.isdigit() and port.isascii(): port = int(port)
+         *     else: raise ValueError("Port could not be cast to integer value ...")
+         *     if not (0 <= port <= 65535): raise ValueError("Port out of range")
+         * So "host: 80" and "host:+80" are ERRORS (not tolerant of sign/space),
+         * while "host:" means "no port" and falls through to the default. */
+        long v = 0;
+        for (const char *q = portp; *q; q++) {
+            if (*q < '0' || *q > '9') { free(auth); return NULL; }  /* not ASCII digits */
+            v = v * 10 + (*q - '0');
+            if (v > 65535) { free(auth); return NULL; }
+        }
+        port = v;
+    }
+    free(auth);
+    if (!host[0]) return NULL;
+    if (port < 0) port = (strcmp(scheme, "https") == 0) ? 443 : 80;
+    size_t need = strlen(host) + 24;
+    char *out = (char *)malloc(need);
+    if (!out) return NULL;
+    snprintf(out, need, "%s:%ld", host, port);
+    return out;
 }
+
 
 /* PoP: mm_note_endpoint_blackholed @ agent/model_metadata.py:_note_endpoint_blackholed */
 void mm_note_endpoint_blackholed(const char *base_url) {
@@ -847,23 +906,29 @@ int agent_model_metadata_u_localhost_to_ipv4(const char *arg) {
     return 0;
 }
 
-/* PoP: agent_model_metadata_u_context_cache_key @ agent/model_metadata.py:_context_cache_key */
-int agent_model_metadata_u_context_cache_key(const char *arg) {
-    /* Python: "model@base_url" with trailing slashes stripped. Arg =
-     * "model\tbase_url". */
-    if (!arg || !*arg) { printf("@\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    size_t mlen = tab ? (size_t)(tab - arg) : strlen(arg);
-    printf("%.*s@", (int)mlen, arg);
-    if (tab && tab[1]) {
-        size_t n = strlen(tab + 1);
-        while (n > 0 && tab[n] == '/') n--;
-        printf("%.*s\n", (int)n, tab + 1);
-    } else {
-        printf("\n");
-    }
-    return 0;
+
+/* PoP: mm_context_cache_key @ agent/model_metadata.py:_context_cache_key */
+/* Python: f"{model}@{(base_url or '').rstrip('/')}".
+ * The old body PRINTED this key to stdout and returned 0 (it was a CLI
+ * transcription, not a function), and its trailing-slash loop had an off-by-one
+ * (it indexed tab[n] while n was the length of tab+1, so it compared against the
+ * terminator and never stripped a slash). Note rstrip('/') only -- no whitespace
+ * strip, unlike _normalize_base_url. */
+char *mm_context_cache_key(const char *model, const char *base_url) {
+    const char *m = model ? model : "";
+    const char *b = base_url ? base_url : "";
+    size_t n = strlen(b);
+    while (n > 0 && b[n - 1] == '/') n--;
+    size_t ml = strlen(m);
+    char *out = (char *)malloc(ml + 1 + n + 1);
+    if (!out) return NULL;
+    memcpy(out, m, ml);
+    out[ml] = '@';
+    memcpy(out + ml + 1, b, n);
+    out[ml + 1 + n] = 0;
+    return out;
 }
+
 
 /* PoP: agent_model_metadata_u_query_ollama_api_show_uncached @ agent/model_metadata.py:_query_ollama_api_show_uncached */
 int agent_model_metadata_u_query_ollama_api_show_uncached(const char *arg) {
