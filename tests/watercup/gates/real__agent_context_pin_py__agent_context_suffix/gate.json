@@ -1,0 +1,34 @@
+{
+  "name": "real__agent_context_pin_py__agent_context_suffix",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "w6_contextpin_633375_agent_context_suffix",
+  "py_module": "agent/context_pin.py",
+  "py_fn": "agent_context_suffix",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {\"model\": \"\", \"provider\": \"\", \"base_url\": \"\"}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": 128000, \"pin_kind\": \"int\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m2\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {\"pin\": 128000, \"pin_kind\": \"int\"}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": null, \"agent\": {\"model\": \"m\", \"base_url\": \"http://h\"}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", null]}, \"agent\": {}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000.0], \"own_window_kind\": \"float\"}, \"agent\": {}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000.0, \"window_kind\": \"float\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": null}, \"agent\": {\"model\": \"m\", \"base_url\": \"http://h\"}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"pin_kind\": \"missing\"}, \"agent\": {\"model\": \"m\", \"base_url\": \"http://h\"}, \"record\": {\"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}}",
+    "{\"compressor\": {\"window\": 128000, \"window_kind\": \"int\", \"model\": \"m\", \"base_url\": \"http://h\", \"pin\": null, \"pin_kind\": \"missing\", \"own\": [\"m\", \"http://h\", 128000]}, \"agent\": {}, \"record\": null}"
+  ],
+  "note": "_MARKER_SUFFIX.get(marker, ''): 'pinned' -> ' (pinned)', 'fallback' -> ' (fallback)', anything else -> '' -- a .get with a default, so an unknown marker loses the parenthesis instead of raising. The leading space is part of the contract and the cup brackets the value to make it visible.",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 11/11 against LIVE Python. _MARKER_SUFFIX.get(marker, '') is a .get with a default: 'pinned' -> ' (pinned)', 'fallback' -> ' (fallback)', and anything else -- including '' -- yields '', so an unrecognised marker loses the parenthesis instead of raising. The LEADING SPACE is part of the contract: the cup brackets the value (s=[ (fallback)]) so a port that drops the space is caught, which a stripped comparison would not catch. Verified against the same 11 agent/compressor shapes as the marker gate and re-ran the marker gate in the same pass (11/11 both) to prove the suffix really delegates to it."
+}

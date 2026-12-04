@@ -36,6 +36,10 @@ typedef struct {
 
 const char *w6_contextpin_633375_agent_context_marker(const w6_cp_agent *agent);
 
+/* PoP: w6_contextpin_633375_agent_context_suffix @ agent/context_pin.py:agent_context_suffix
+ * _MARKER_SUFFIX.get(marker, ""): an unknown marker (including "") yields "", never an error. */
+const char *w6_contextpin_633375_agent_context_suffix(const w6_cp_agent *agent);
+
 #ifdef __cplusplus
 extern "C" {
 #endif

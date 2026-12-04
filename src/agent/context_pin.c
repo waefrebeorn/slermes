@@ -142,3 +142,12 @@ const char *w6_contextpin_633375_agent_context_marker(const w6_cp_agent *agent) 
     return w6_contextpin_633375_context_window_marker(win_kind, win, pin_kind, pin,
                                                       cp_route(c, agent, 0), cp_route(c, agent, 2));
 }
+
+/* _MARKER_SUFFIX = {"pinned": " (pinned)", "fallback": " (fallback)"} -- a .get() with "" as the
+ * default, so an unrecognised marker loses the parenthesis instead of raising. */
+const char *w6_contextpin_633375_agent_context_suffix(const w6_cp_agent *agent) {
+    const char *m = w6_contextpin_633375_agent_context_marker(agent);
+    if (!strcmp(m, "pinned")) return " (pinned)";
+    if (!strcmp(m, "fallback")) return " (fallback)";
+    return "";
+}
