@@ -43,6 +43,39 @@ def load_reality():
     return mod
 
 
+def claim_clusters(r):
+    """c_file -> [ {py, fn, c} ] for every PoP-claimed body that is a placeholder.
+
+    Scanned at the CLAIM SITE, not through c_definitions(). c_definitions() keeps
+    only the FIRST definition of each name across src/, so when a placeholder
+    shares a name with a real body in another file (exactly the duplicate-symbol
+    situation scripts/localize_dupes.py exists for) the placeholder is invisible
+    and the queue reported "0 placeholders in 0 clusters" while 184 PoP-claimed
+    bodies were still a single `return NULL;` / `return 0;` / empty block.
+    """
+    clusters = defaultdict(list)
+    for p in sorted(r.SLERMES.glob("src/**/*.c")):
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if "PoP:" not in text:
+            continue
+        for mo in r.POP_RE.finditer(text):
+            seg = text[mo.end():]
+            c = r.C_FUNC_RE.search(seg)
+            if not c:
+                continue
+            try:
+                brace = mo.end() + seg.index("{", c.end() - 1)
+            except ValueError:
+                continue
+            if r.is_placeholder(r.extract_body(text, brace)):
+                clusters[p.relative_to(r.SLERMES).as_posix()].append(
+                    {"py": mo.group(2), "fn": mo.group(3), "c": c.group(1)})
+    return clusters
+
+
 def reality_clusters():
     """c_file -> [ {py, fn, c} ] for every placeholder, plus module totals."""
     r = load_reality()
@@ -50,18 +83,13 @@ def reality_clusters():
     defs = r.c_definitions()
     pops = r.c_names_by_pop()
     by_name = {r.norm(n): n for n in defs}
-    clusters = defaultdict(list)
     missing = defaultdict(int)
     for mod, fn in sorted(feats):
         cname = (pops.get((mod, fn)) or by_name.get(r.norm(fn))
                  or by_name.get(r.norm(mod.split("/")[-1][:-3] + "_" + fn)))
         if cname is None or cname not in defs:
             missing[mod.split("/")[0]] += 1
-            continue
-        cfile, _body, is_ph = defs[cname]
-        if is_ph:
-            clusters[cfile].append({"py": mod, "fn": fn, "c": cname})
-    return clusters, dict(missing)
+    return claim_clusters(r), dict(missing)
 
 
 def read_queue():
@@ -109,9 +137,12 @@ def regen():
         if not eid.startswith("ph:"):
             out.append(e)
     write_queue(out)
-    tot = sum(e["count"] for e in out if e["kind"] == "placeholder-cluster")
+    # entries preserved from the old queue (false:*, dead:*, dbg:*) do not
+    # all carry "kind", so a direct index crashed --regen AFTER write_queue()
+    # had already truncated the file to the new rows. Read defensively.
+    tot = sum(e.get("count", 0) for e in out if e.get("kind") == "placeholder-cluster")
     print(f"queue: {len(out)} entries, {tot} placeholders in "
-          f"{sum(1 for e in out if e['kind'] == 'placeholder-cluster')} clusters")
+          f"{sum(1 for e in out if e.get('kind') == 'placeholder-cluster')} clusters")
     print("missing by area:", json.dumps(missing, sort_keys=True))
     return 0
 
@@ -121,7 +152,7 @@ def top(n):
                if e.get("status") == "queued"]
     entries.sort(key=lambda e: (-e.get("count", 0), e["id"]))
     for e in entries[:n]:
-        print(f"{e['id']}  count={e.get('count', '-')}  {e['kind']}")
+        print(f"{e['id']}  count={e.get('count', '-')}  {e.get('kind', '-')}")
     return 0
 
 

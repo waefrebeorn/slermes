@@ -20,13 +20,22 @@ Usage:
 """
 import argparse
 import ast
+import os
 import pathlib
 import re
 import sys
 from collections import defaultdict
 
-HERMES = pathlib.Path("C:/Users/eman5/hermes-agent")
-SLERMES = pathlib.Path("C:/Users/eman5/slermes")
+# Roots are DERIVED, never hardcoded. This file shipped pinned to
+# C:/Users/eman5/slermes, which is not this worktree (the work clone is
+# slermes-work): every consumer -- gap_queue, gap_triage, the parity scanners --
+# globbed `src/**/*.c` under a 55 MB corpse directory, found 0 files, and
+# therefore reported "0 placeholders in 0 clusters" while 184 PoP-claimed bodies
+# in the real tree were still `return NULL;`. tests/ lives inside the repo, so
+# parent.parent is the root; an env var can still point it elsewhere.
+_REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+HERMES = pathlib.Path(os.environ.get("HERMES_QUARRY") or "C:/Users/eman5/hermes-agent")
+SLERMES = pathlib.Path(os.environ.get("SLERMES_ROOT") or _REPO_ROOT)
 
 PY_DIRS = {
     "agent": HERMES / "agent",
