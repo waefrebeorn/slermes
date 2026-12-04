@@ -7,11 +7,21 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "is_codex_900k_base",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "gpt-5.4",
+    "gpt-5.4-900k",
+    "GPT-5.6-SOL",
+    "openai/gpt-5.6-sol",
+    "gpt-5.6-sol-2026-07-09",
+    "gpt-5.6-sol-2026-7-9",
+    "gpt-5.6-sol-900k",
+    "gpt-6-luna-2026-09-22",
+    "gpt-5.5-900k",
+    "gpt-daybreak-blue-latest",
+    "gpt-6-astra",
+    "gpt-5.4-2026-01-01",
+    "  gpt-5.4  ",
+    "openai/",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +36,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_py__is_codex_900k_base"
-  ]
+  ],
+  "note": "sentinel had junk inputs; now covers eligible bases, vendor-prefixed ids, dated snapshots (valid and malformed), the -900k suffix rejection, and a base that is eligible but NOT a snapshot carrier",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 15/15 against LIVE Python. Sentinel replaced. Covers eligible bases, vendor-prefixed ids (openai/...), dated snapshots of the snapshot-carrying bases, a malformed date (gpt-5.6-sol-2026-7-9), the -900k suffix rejection, a base that is eligible but not a snapshot carrier (gpt-5.4-2026-01-01 must be False), whitespace padding, and a bare 'openai/' that leaves an empty slug."
 }

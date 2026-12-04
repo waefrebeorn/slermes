@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_name_suggests_minimax",
+  "c_fn": "mm_model_name_suggests_minimax",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_name_suggests_minimax",
   "inputs": [
-    "hello",
-    "world",
+    "MiniMax-M2",
+    "minimax",
+    "MiniMaxAI/MiniMax-M2",
+    "vendor/minimaxai/MiniMax-Text-01",
+    "MINIMAX-TEXT-01",
+    "minimaxi",
+    "xminimax",
+    "claude-3",
+    "kimi-k2",
     "",
-    "test123",
-    "NULL"
+    "  minimax  "
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,5 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "note": "sentinel had junk inputs; now real model ids, including the prefix-vs-containment edge (xminimax)",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 11/11 against LIVE Python. Sentinel replaced with real model ids. The rule is PREFIX or NAMESPACE, not containment: 'minimaxi' and 'MINIMAX-TEXT-01' are hits while 'xminimax' is not, and 'vendor/minimaxai/...' is a hit through the namespace form."
 }
