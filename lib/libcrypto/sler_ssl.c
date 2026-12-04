@@ -23,6 +23,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #include <time.h>
 
 #ifdef _WIN32
@@ -44,6 +48,7 @@
 #include "sler_tls13_clienthello.h"
 #include "sler_tls13_keys.h"
 #include "sler_tls13_record.h"
+#include "sler_tls12.h"
 #include "sler_tls13_serverhello.h"
 #include "sler_tls13_suite.h"
 #include "sler_x25519.h"
@@ -136,6 +141,14 @@ typedef struct sler_ssl_st {
 
     int got_shutdown;
     int sent_shutdown;
+
+    /* ---- TLS 1.2 fallback.
+     * The hello offers both versions, so the answer decides which handshake runs. The 1.2 side keeps
+     * its own record layer: the nonce, the AAD and the sequence bookkeeping all differ from 1.3. */
+    int ver12;
+    uint8_t ch_msg[512];
+    size_t ch_msg_len;
+    struct sler_tls12_rw_tag rw_out, rw_in;
 } SSL;
 
 enum {
@@ -381,9 +394,170 @@ static int send_client_hello(SSL *s) {
     memcpy(rec + 5, msg, msg_len);
 
     tr_add(s, msg, msg_len);
+    /* Keep the exact hello: if the server answers with TLS 1.2 the 1.2 driver has to hash the same
+     * bytes, and it never sees this send. */
+    if (msg_len <= sizeof s->ch_msg) {
+        memcpy(s->ch_msg, msg, msg_len);
+        s->ch_msg_len = msg_len;
+    }
     if (queue_out(s, rec, 5 + msg_len) != 0)
         return fail(s, SLER_SSL_ERROR_SSL, "write buffer overflow");
     return 0;
+}
+
+/* ------------------------------------------------------------------ TLS 1.2, decided by the answer */
+
+/* Is the ServerHello in s->rec a TLS 1.2 one? A 1.3 server always echoes supported_versions (43);
+ * a 1.2 server cannot, because that extension did not exist for it. */
+static int serverhello_is_tls12(const SSL *s) {
+    const uint8_t *body = s->rec + 5;
+    size_t len = s->rec_have - 5;
+    if (len < 4 || body[0] != 2) return 0;
+    size_t mlen = ((size_t)body[1] << 16) | ((size_t)body[2] << 8) | body[3];
+    if (4 + mlen > len) return 0;
+    const uint8_t *p = body + 4;
+    if (mlen < 38) return 0;
+    if (p[0] != 0x03 || p[1] != 0x03) return 0;
+    size_t q = 35 + p[34];
+    if (q + 3 > mlen) return 0;
+    q += 3;                             /* cipher suite + compression */
+    if (q + 2 > mlen) return 1;         /* no extensions at all: definitely 1.2 */
+    size_t elen = ((size_t)p[q] << 8) | p[q + 1];
+    q += 2;
+    if (q + elen > mlen) return 0;
+    size_t end = q + elen;
+    while (q + 4 <= end) {
+        unsigned et = ((unsigned)p[q] << 8) | p[q + 1];
+        size_t sz = ((size_t)p[q + 2] << 8) | p[q + 3];
+        q += 4;
+        if (q + sz > end) return 0;
+        if (et == 0x002b) return 0;     /* supported_versions present: this is 1.3 */
+        q += sz;
+    }
+    return 1;
+}
+
+typedef struct {
+    SSL *s;
+    const uint8_t *first;
+    size_t first_len;
+    int first_used;
+} t12_io_ctx;
+
+static int t12_read(void *ctx, uint8_t *buf, size_t cap, size_t *got) {
+    t12_io_ctx *c = ctx;
+    if (!c->first_used) {
+        if (c->first_len > cap) return -1;
+        memcpy(buf, c->first, c->first_len);
+        *got = c->first_len;
+        c->first_used = 1;
+        return 0;
+    }
+    int rc = read_record(c->s);
+    if (rc != 1) return -1;
+    size_t n = c->s->rec_have;
+    if (n > cap) { record_consumed(c->s); return -1; }
+    memcpy(buf, c->s->rec, n);
+    *got = n;
+    record_consumed(c->s);
+    return 0;
+}
+
+static int t12_write(void *ctx, const uint8_t *buf, size_t len) {
+    t12_io_ctx *c = ctx;
+    size_t off = 0;
+    while (off < len) {
+        size_t sent = 0;
+        int rc = raw_send(c->s->fd, buf + off, len - off, &sent);
+        off += sent;
+        if (rc <= 0) return -1;
+    }
+    return 0;
+}
+
+/* Run the 1.2 handshake from the ServerHello we already read.
+ *
+ * The driver is written as a blocking state machine while this shim is resumable, so the socket is
+ * switched to blocking for the duration. A handshake is a handful of round trips; a caller on a
+ * non-blocking socket waits through it rather than never completing, which is the trade this code
+ * makes deliberately. */
+static int run_tls12(SSL *s) {
+    uint8_t first[REC_MAX];
+    size_t first_len = s->rec_have;
+    memcpy(first, s->rec, first_len);
+    /* Hand the ServerHello to the driver *and* clear it here: read_record() answers from the record
+     * that is already in s->rec, so leaving it in place delivered the ServerHello twice -- the driver
+     * hashed it twice, derived a different key schedule than the peer, and the server answered our
+     * Finished with a fatal decode_error. */
+    record_consumed(s);
+
+    u_long blocking = 0;
+#ifdef _WIN32
+    ioctlsocket((SOCKET)s->fd, FIONBIO, &blocking);
+#else
+    int fl = fcntl(s->fd, F_GETFL, 0);
+    fcntl(s->fd, F_SETFL, fl & ~O_NONBLOCK);
+#endif
+
+    t12_io_ctx ioctx = { s, first, first_len, 0 };
+    sler_tls12_io io = { t12_read, t12_write, &ioctx };
+    sler_tls12_session sess;
+    int rc = sler_tls12_client_handshake_after_hello(&io, s->ch_msg, s->ch_msg_len,
+                                                     s->sni[0] ? s->sni : "localhost",
+                                                     s->random, s->priv, &sess);
+    blocking = 1;
+#ifdef _WIN32
+    ioctlsocket((SOCKET)s->fd, FIONBIO, &blocking);
+#else
+    fcntl(s->fd, F_SETFL, fl);
+#endif
+    record_consumed(s);
+
+    if (rc != 0) {
+        char why[96];
+        snprintf(why, sizeof why, "TLS 1.2 handshake failed (%d)", rc);
+        return fail(s, SLER_SSL_ERROR_SSL, why);
+    }
+
+    /* The driver proved the ServerKeyExchange signature with the leaf's key; the chain and the name
+     * are checked here, with the same rules and the same anchors as the 1.3 path. */
+    if (s->ctx->verify_mode != SLER_SSL_VERIFY_NONE) {
+        sler_cert leaf;
+        if (sler_cert_parse(sess.cert_der, sess.cert_der_len, &leaf) != 0)
+            return fail(s, SLER_SSL_ERROR_SSL, "leaf certificate does not parse");
+        if (!sler_cert_matches_host(&leaf, s->sni))
+            return fail(s, SLER_SSL_ERROR_SSL, "certificate does not name this host");
+
+        sler_chain_cert chain[4];
+        size_t count = sess.cert_count > 4 ? 4 : sess.cert_count;
+        for (size_t i = 0; i < count; i++) {
+            chain[i].der = sess.certs[i];
+            chain[i].len = sess.cert_lens[i];
+        }
+        sler_chain_cert anchors[600];
+        void *owner = NULL;
+        size_t na = load_anchors(s->ctx, anchors, 600, &owner);
+        char why[128];
+        int vrc = na ? sler_chain_verify(chain, count, anchors, na, (int64_t)time(NULL), why,
+                                         sizeof why)
+                     : -1;
+        if (!na) snprintf(why, sizeof why, "no trust anchors available");
+        free(owner);
+        if (vrc != 0) return fail(s, SLER_SSL_ERROR_SSL, why);
+    }
+
+    s->ver12 = 1;
+    sler_tls12_rw_init(&s->rw_out, &sess, 1);
+    sler_tls12_rw_init(&s->rw_in, &sess, 0);
+    if (sess.cert_der_len <= sizeof s->leaf) {
+        memcpy(s->leaf, sess.cert_der, sess.cert_der_len);
+        s->leaf_len = sess.cert_der_len;
+    }
+    s->connected = 1;
+    s->state = HS_ESTABLISHED;
+    if (getenv("SLER_SSL_DEBUG"))
+        fprintf(stderr, "[sler_ssl] TLS 1.2 established, suite 0x%04x\n", sess.suite);
+    return 1;
 }
 
 static int handle_server_hello(SSL *s) {
@@ -639,10 +813,17 @@ static int hs_step(SSL *s) {
             int rc = read_record(s);
             if (rc <= 0) return rc;
             if (s->rec[0] != 22) {
-                if (s->rec[0] == 21)
+                if (s->rec[0] == 21) {
+                    if (getenv("SLER_SSL_DEBUG"))
+                        fprintf(stderr, "[sler_ssl] alert level %u description %u\n",
+                                s->rec_have > 5 ? s->rec[5] : 0, s->rec_have > 6 ? s->rec[6] : 0);
                     return fail(s, SLER_SSL_ERROR_SSL, "server refused the handshake with an alert");
+                }
                 return fail(s, SLER_SSL_ERROR_SSL, "expected ServerHello");
             }
+            /* One hello, two possible answers. A 1.2 server picks a 1.2 suite from the same list and
+             * has no supported_versions to send back; the 1.2 driver finishes from here. */
+            if (serverhello_is_tls12(s)) return run_tls12(s);
             int prc = handle_server_hello(s);
             record_consumed(s);
             if (prc != 0) return -1;
@@ -901,7 +1082,7 @@ int SSL_read(SSL *s, void *buf, int len) {
             return -1;
         }
 
-        if (s->rec[0] == 21) {
+        if (s->rec[0] == 21 && !s->ver12) {
             /* plaintext alert: level, description */
             uint8_t desc = s->rec_have > 6 ? s->rec[6] : 0;
             record_consumed(s);
@@ -911,6 +1092,35 @@ int SSL_read(SSL *s, void *buf, int len) {
                 return 0;
             }
             return fail(s, SLER_SSL_ERROR_SSL, "peer sent an alert");
+        }
+
+        /* TLS 1.2: the content type stays in the header, the payload is always encrypted -- alerts and
+         * handshake messages included -- and the sequence number advances for every record. */
+        if (s->ver12) {
+            uint8_t type = s->rec[0];
+            size_t body_len = 0;
+            if (sler_tls12_open(&s->rw_in, s->rec, s->rec_have, s->app, &body_len) != 0) {
+                record_consumed(s);
+                return fail(s, SLER_SSL_ERROR_SSL, "record did not authenticate");
+            }
+            record_consumed(s);
+            if (type == 21) {
+                if (body_len >= 2 && s->app[1] == 0) {
+                    s->got_shutdown = 1;
+                    set_error(s, SLER_SSL_ERROR_ZERO_RETURN, "close_notify");
+                    return 0;
+                }
+                return fail(s, SLER_SSL_ERROR_SSL, "peer sent an alert");
+            }
+            if (type != 23) continue;       /* decrypted for its sequence number, then ignored */
+            if (body_len == 0) continue;
+            s->app_len = body_len;
+            s->app_off = 0;
+            size_t n = body_len > (size_t)len ? (size_t)len : body_len;
+            memcpy(buf, s->app, n);
+            s->app_off = n;
+            if (s->app_off == s->app_len) s->app_off = s->app_len = 0;
+            return (int)n;
         }
 
         uint8_t type = 0;
@@ -944,6 +1154,28 @@ int SSL_read(SSL *s, void *buf, int len) {
 int SSL_write(SSL *s, const void *buf, int len) {
     if (!s || !s->connected || len <= 0) return -1;
     if (flush_out(s) < 0) return fail(s, SLER_SSL_ERROR_SYSCALL, "write failed");
+
+    if (s->ver12) {
+        if (s->out_len != s->out_off) {
+            set_error(s, SLER_SSL_ERROR_WANT_WRITE, "");
+            return -1;
+        }
+        s->out_len = 0;
+        s->out_off = 0;
+        /* Records are sealed straight into the queue; the queue buffer is a record wide, so a chunk
+         * larger than one record is refused rather than silently truncated. */
+        uint8_t sealed[APP_MAX + 64];
+        size_t sealed_len = sler_tls12_seal(&s->rw_out, 23, buf, (size_t)len, sealed);
+        if (sealed_len == 0) return fail(s, SLER_SSL_ERROR_SSL, "record could not be sealed");
+        if (queue_out(s, sealed, sealed_len) != 0) return fail(s, SLER_SSL_ERROR_SSL, "write queue overflow");
+        int wrc = flush_out(s);
+        if (wrc < 0) return fail(s, SLER_SSL_ERROR_SYSCALL, "write failed");
+        if (wrc == 0) {
+            set_error(s, SLER_SSL_ERROR_WANT_WRITE, "");
+            return -1;
+        }
+        return len;
+    }
 
     uint8_t sealed[APP_MAX + 64];
     size_t sealed_len = 0;

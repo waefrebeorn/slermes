@@ -188,7 +188,9 @@ static const suite_t *suite_find(uint16_t id) {
 /* ------------------------------------------------------------------ ClientHello */
 
 /* RFC 8422 section 5.1.1: x25519 (0x001D) and secp256r1 (0x0017) in preference order. */
-static size_t build_client_hello(uint8_t *out, const char *sni, const uint8_t random[32]) {
+size_t sler_tls12_build_client_hello(uint8_t *out, size_t cap, const char *sni,
+                                     const uint8_t random[32]) {
+    if (!out || cap < 512) return 0;
     uint8_t ext[512];
     size_t e = 0;
 
@@ -267,11 +269,13 @@ static size_t build_client_hello(uint8_t *out, const char *sni, const uint8_t ra
 
 /* ------------------------------------------------------------------ handshake */
 
-int sler_tls12_client_handshake(sler_tls12_io *io,
-                                const char *sni,
-                                const uint8_t random[32],
-                                const uint8_t client_private[32],
-                                sler_tls12_session *sess) {
+static int sler_tls12_handshake_core(sler_tls12_io *io,
+                                     const char *sni,
+                                     const uint8_t random[32],
+                                     const uint8_t client_private[32],
+                                     sler_tls12_session *sess,
+                                     const uint8_t *precomputed_hello, size_t precomputed_len,
+                                     int send_hello) {
     if (!io || !io->read_record || !io->write_all || !sni || !random || !client_private || !sess)
         return fail_at(__LINE__, -1);
     memset(sess, 0, sizeof *sess);
@@ -283,13 +287,25 @@ int sler_tls12_client_handshake(sler_tls12_io *io,
     uint8_t rec[REC_MAX];
     size_t rec_len = 0;
 
-    /* ---- ClientHello */
-    size_t hello_len = build_client_hello(msg, sni, random);
-    uint8_t flight[REC_MAX];
-    flight[0] = 22; flight[1] = 0x03; flight[2] = 0x01;
-    put16(flight + 3, (unsigned)hello_len);
-    memcpy(flight + 5, msg, hello_len);
-    if (io->write_all(io->ctx, flight, 5 + hello_len) != 0) return fail_at(__LINE__, -1);
+    /* ---- ClientHello
+     * The caller can supply the hello instead of having it built here: a client that offers TLS 1.3
+     * first needs the *same* hello to cover the 1.2 suites too, and only knows which version it got
+     * after the ServerHello arrives. In that case the hello was already sent and already hashed. */
+    size_t hello_len = 0;
+    if (precomputed_hello) {
+        hello_len = precomputed_len;
+        if (hello_len > sizeof msg || hello_len < 4) return fail_at(__LINE__, -4);
+        memcpy(msg, precomputed_hello, hello_len);
+    } else {
+        hello_len = sler_tls12_build_client_hello(msg, sizeof msg, sni, random);
+    }
+    if (send_hello) {
+        uint8_t flight[REC_MAX];
+        flight[0] = 22; flight[1] = 0x03; flight[2] = 0x01;
+        put16(flight + 3, (unsigned)hello_len);
+        memcpy(flight + 5, msg, hello_len);
+        if (io->write_all(io->ctx, flight, 5 + hello_len) != 0) return fail_at(__LINE__, -1);
+    }
     tr_add(&tr, msg, hello_len);
 
     /* ---- ServerHello, until ServerHelloDone (certificate and key exchange arrive in between) */
@@ -642,4 +658,25 @@ int sler_tls12_client_handshake(sler_tls12_io *io,
 
     if (tr.overflow) return fail_at(__LINE__, -4);
     return 0;
+}
+
+/* The public entry points. The first sends its own ClientHello; the second finishes a handshake whose
+ * ClientHello the caller already put on the wire -- which is what the SSL_* shim needs, because it
+ * sends one hello that offers TLS 1.3 and 1.2 together and only learns the answer afterwards. */
+int sler_tls12_client_handshake(sler_tls12_io *io,
+                                const char *sni,
+                                const uint8_t random[32],
+                                const uint8_t client_private[32],
+                                sler_tls12_session *sess) {
+    return sler_tls12_handshake_core(io, sni, random, client_private, sess, NULL, 0, 1);
+}
+
+int sler_tls12_client_handshake_after_hello(sler_tls12_io *io,
+                                            const uint8_t *client_hello, size_t client_hello_len,
+                                            const char *sni,
+                                            const uint8_t random[32],
+                                            const uint8_t client_private[32],
+                                            sler_tls12_session *sess) {
+    return sler_tls12_handshake_core(io, sni, random, client_private, sess,
+                                     client_hello, client_hello_len, 0);
 }

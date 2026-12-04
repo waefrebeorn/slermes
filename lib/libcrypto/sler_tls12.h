@@ -71,9 +71,23 @@ int sler_tls12_client_handshake(sler_tls12_io *io,
                                 const uint8_t client_private[32],
                                 sler_tls12_session *sess);
 
+/* Finish a handshake whose ClientHello is already on the wire and already in the transcript. The
+ * caller passes the exact bytes it sent (handshake message, not the record). */
+int sler_tls12_client_handshake_after_hello(sler_tls12_io *io,
+                                            const uint8_t *client_hello, size_t client_hello_len,
+                                            const char *sni,
+                                            const uint8_t random[32],
+                                            const uint8_t client_private[32],
+                                            sler_tls12_session *sess);
+
+/* Build the TLS 1.2 ClientHello into out (handshake message, type 1). Returns its length, 0 on
+ * overflow. Exposed so a client that offers both versions sends exactly one hello. */
+size_t sler_tls12_build_client_hello(uint8_t *out, size_t cap, const char *sni,
+                                     const uint8_t random[32]);
+
 /* Record layer, exposed so callers can protect application data with the negotiated keys.
  * One rw per direction; sequence numbers start at 0 and belong to the rw, not to the session. */
-typedef struct {
+typedef struct sler_tls12_rw_tag {
     uint8_t key[SLER_TLS12_MAX_KEY];
     uint8_t iv[12];
     size_t key_len;

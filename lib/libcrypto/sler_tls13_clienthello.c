@@ -111,11 +111,18 @@ int sler_tls13_build_clienthello(const sler_tls13_clienthello *ch,
     if (ch->session_id_len) put_bytes(&w, ch->session_id, ch->session_id_len);
     patch_len8(&w, sid_len);
 
-    /* Cipher suites, most preferred first: AES-128-GCM, ChaCha20-Poly1305, AES-256-GCM. */
+    /* Cipher suites, most preferred first: AES-128-GCM, ChaCha20-Poly1305, AES-256-GCM -- then the
+     * TLS 1.2 ECDHE suites. A server that only speaks 1.2 picks from this same list; without them it
+     * has nothing to choose and answers with a handshake_failure alert, which is exactly what
+     * registry.npmjs.org did before these four were added. */
     size_t cs = put_len16(&w);
     put_u16(&w, 0x1301);                    /* TLS_AES_128_GCM_SHA256 */
     put_u16(&w, 0x1303);                    /* TLS_CHACHA20_POLY1305_SHA256 */
     put_u16(&w, 0x1302);                    /* TLS_AES_256_GCM_SHA384 */
+    put_u16(&w, 0xCCA9);                    /* TLS 1.2: ECDHE-ECDSA-CHACHA20-POLY1305 */
+    put_u16(&w, 0xCCA8);                    /* TLS 1.2: ECDHE-RSA-CHACHA20-POLY1305   */
+    put_u16(&w, 0xC02B);                    /* TLS 1.2: ECDHE-ECDSA-AES128-GCM-SHA256 */
+    put_u16(&w, 0xC02F);                    /* TLS 1.2: ECDHE-RSA-AES128-GCM-SHA256   */
     patch_len16(&w, cs);
 
     size_t comp = put_len8(&w);
@@ -178,12 +185,15 @@ int sler_tls13_build_clienthello(const sler_tls13_clienthello *ch,
     patch_len16(&w, shares);
     patch_len16(&w, ks_ext);
 
-    /* supported_versions (43). Only 1.3 is listed: the legacy_version field already says 0303, so
-     * repeating it here would advertise a version this client cannot actually speak. */
+    /* supported_versions (43), most preferred first. TLS 1.2 has to be listed as well: a 1.2-only
+     * server reads this extension and, finding only 0x0304, answers with alert 70 (protocol_version)
+     * -- which is precisely what registry.npmjs.org did before 0x0303 was added. Now that the cipher
+     * list carries 1.2 suites, claiming 1.2 here is the truth. */
     ext_begin(&w, 0x002b);
     size_t sv_ext = w.len - 2;
     size_t versions = put_len8(&w);
     put_u16(&w, 0x0304);
+    put_u16(&w, 0x0303);
     patch_len8(&w, versions);
     patch_len16(&w, sv_ext);
 
