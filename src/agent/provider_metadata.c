@@ -18,6 +18,12 @@
 #include <strings.h>
 #include <ctype.h>
 #include <time.h>
+
+/* Python float()/str(float) and _normalize_token_rates live in
+ * port_model_metadata.c; the pricing extractor needs both. */
+extern int py_float_parse(const json_t *v, double *out);
+extern void py_float_str(double v, char *buf, size_t cap);
+extern json_t *mm_normalize_token_rates(json_t *pricing, const json_t *unit);
 #include <sys/stat.h>
 #include <unistd.h>
 #include <errno.h>
@@ -1457,134 +1463,173 @@ int extract_max_completion_tokens(const json_t *payload) {
     return extract_first_int(payload, keys);
 }
 /* ---- provider_extract_pricing ---- */
-/* Port of Python model_metadata._extract_pricing().
- * Extracts pricing from model metadata payload.
- * First checks for novita-specific keys, then iterates nested dicts
- * using alias maps for prompt/completion/request/cache_read/cache_write. */
-/* PoP: provider_extract_pricing @ agent/model_metadata.py:_extract_pricing */
+/* Port of Python agent/model_metadata.py:_extract_pricing().
+ *
+ * Python, in order:
+ *   1. Novita: if payload has any of input_token_price_per_m /
+ *      output_token_price_per_m (not None) -> per-token strings, scaled
+ *      v / 10_000 / 1_000_000 (TWO successive divisions -- not /1e10).
+ *   2. DeepInfra: payload.metadata.pricing (a dict with any of input_tokens /
+ *      output_tokens / cache_read_tokens) -> per-token strings, v / 1_000_000.
+ *   3. Alias walk: for EVERY dict in DFS order (dict, then its values, arrays
+ *      recursed), lowercase its keys; for each alias group in order take the
+ *      FIRST alias present whose value is neither None nor "" and copy the VALUE
+ *      AS-IS; if anything matched, return _normalize_token_rates(pricing, unit).
+ *
+ * The previous body diverged five ways: no DeepInfra branch; no cache_write_1h
+ * group; a TWO-LEVEL walk instead of a DFS (a deeper pricing block was never
+ * seen); numbers were stringified with "%.12g" here (Python leaves the value
+ * alone and only _normalize_token_rates may stringify); and non-string/number
+ * values were dropped (Python keeps them -- float(True) is 1.0).
+ */
+static const char *const PET_RATE_FIELDS[] = {
+    "prompt", "completion", "cache_read", "cache_write", "cache_write_1h", NULL
+};
+static const char *const PET_ALIASES[][6] = {
+    { "prompt",         "input",           "input_cost_per_token",    "prompt_token_cost",        NULL, NULL },
+    { "completion",     "output",          "output_cost_per_token",   "completion_token_cost",    NULL, NULL },
+    { "request",        "request_cost",    NULL, NULL, NULL, NULL },
+    { "cache_read",     "cached_prompt",   "input_cache_read",        "cache_read_cost_per_token", NULL, NULL },
+    { "cache_write",    "cache_creation",  "input_cache_write",       "cache_write_cost_per_token", NULL, NULL },
+    { "cache_write_1h", "input_cache_write_1h", NULL, NULL, NULL, NULL },
+};
+
+/* Python: str(scale(float(value))) -- the value goes through float() first, so a
+ * numeric STRING works too. Returns 0 when float() would raise. */
+static int pet_float(const json_t *v, double *out) {
+    if (!v) return 0;
+    switch (v->type) {
+    case JSON_NUMBER: *out = v->num_val; return 1;
+    case JSON_BOOL:   *out = v->bool_val ? 1.0 : 0.0; return 1;
+    case JSON_STRING: return py_float_parse(v, out);
+    default:          return 0;
+    }
+}
+
+static void pet_set_scaled(json_t *dst, const char *target, double v) {
+    char buf[64];
+    py_float_str(v, buf, sizeof buf);
+    json_set(dst, target, json_string(buf));
+}
+
+/* _iter_nested_dicts as a collection: dict -> yield, then values in order; array -> items. */
+static void pet_collect_dicts(const json_t *node, json_t ***out, size_t *n, size_t *cap) {
+    if (!node) return;
+    if (node->type == JSON_OBJECT) {
+        if (*n == *cap) {
+            size_t nc = *cap ? *cap * 2 : 16;
+            json_t **nv = (json_t **)realloc(*out, nc * sizeof *nv);
+            if (!nv) return;
+            *out = nv; *cap = nc;
+        }
+        (*out)[(*n)++] = (json_t *)node;
+        size_t cnt = json_object_size(node);
+        for (size_t i = 0; i < cnt; i++) pet_collect_dicts(json_object_get_at(node, i), out, n, cap);
+    } else if (node->type == JSON_ARRAY) {
+        size_t cnt = json_len(node);
+        for (size_t i = 0; i < cnt; i++) pet_collect_dicts(json_get(node, i), out, n, cap);
+    }
+}
+
+/* The value at the FIRST key of `mapping` whose lowercased name equals `alias`. */
+static json_t *pet_lookup(const json_t *mapping, const char *alias) {
+    size_t cnt = json_object_size(mapping);
+    for (size_t i = 0; i < cnt; i++) {
+        const char *k = json_object_get_key_at(mapping, i);
+        if (!k) continue;
+        size_t kl = strlen(k), al = strlen(alias);
+        if (kl != al) continue;
+        size_t j = 0;
+        for (; j < kl; j++)
+            if (tolower((unsigned char)k[j]) != alias[j]) break;
+        if (j == kl) return json_object_get_at(mapping, i);
+    }
+    return NULL;
+}
+
 json_t *provider_extract_pricing(const json_t *payload) {
     if (!payload || payload->type != JSON_OBJECT) return NULL;
 
-    /* First check for novita-specific pricing keys */
-    json_t *novita_input = json_obj_get(payload, "input_token_price_per_m");
-    json_t *novita_output = json_obj_get(payload, "output_token_price_per_m");
-    if (novita_input || novita_output) {
-        json_t *pricing = json_object();
-        if (novita_input && novita_input->type == JSON_NUMBER) {
-            /* Convert: input_token_price_per_m / 10_000 / 1_000_000 */
-            double val = novita_input->num_val / 10000000000.0;
-            char buf[64];
-            snprintf(buf, sizeof(buf), "%.12g", val);
-            json_set(pricing, "prompt", json_string(buf));
+    /* 1. Novita ($ per million, in 1/10_000 units) -> per token. */
+    {
+        static const char *const nk[] = { "input_token_price_per_m", "output_token_price_per_m" };
+        static const char *const nt[] = { "prompt", "completion" };
+        int present = 0;
+        for (int i = 0; i < 2; i++) {
+            json_t *v = pet_lookup(payload, nk[i]);
+            if (v && v->type != JSON_NULL) present = 1;
         }
-        if (novita_output && novita_output->type == JSON_NUMBER) {
-            double val = novita_output->num_val / 10000000000.0;
-            char buf[64];
-            snprintf(buf, sizeof(buf), "%.12g", val);
-            json_set(pricing, "completion", json_string(buf));
-        }
-        return pricing;
-    }
-
-    /* Alias maps for pricing keys */
-    typedef struct {
-        const char *target;
-        const char *aliases[6];
-    } pricing_alias_group_t;
-
-    pricing_alias_group_t groups[] = {
-        {"prompt",     {"prompt", "input", "input_cost_per_token", "prompt_token_cost", NULL}},
-        {"completion", {"completion", "output", "output_cost_per_token", "completion_token_cost", NULL}},
-        {"request",    {"request", "request_cost", NULL}},
-        {"cache_read", {"cache_read", "cached_prompt", "input_cache_read", "cache_read_cost_per_token", NULL}},
-        {"cache_write",{"cache_write", "cache_creation", "input_cache_write", "cache_write_cost_per_token", NULL}},
-    };
-    int num_groups = sizeof(groups) / sizeof(groups[0]);
-
-    /* Iterate over nested dicts in the payload recursively */
-    /* We use a simple 2-level recursion: payload and any immediate child dicts */
-    const json_t *dicts[32];
-    int num_dicts = 0;
-    dicts[num_dicts++] = payload;
-
-    /* Add first-level child dicts */
-    for (size_t i = 0; i < payload->c.count && num_dicts < 32; i++) {
-        if (payload->c.items[i]->type == JSON_OBJECT)
-            dicts[num_dicts++] = payload->c.items[i];
-    }
-
-    for (int d = 0; d < num_dicts; d++) {
-        const json_t *mapping = dicts[d];
-
-        /* Quick check: does this dict have ANY pricing-related keys? */
-        bool has_pricing_key = false;
-        for (size_t i = 0; i < mapping->c.count && !has_pricing_key; i++) {
-            const char *key = mapping->c.keys ? mapping->c.keys[i] : "";
-            if (!key) continue;
-            size_t klen = strlen(key);
-            char *klower = malloc(klen + 1);
-            if (!klower) continue;
-            for (size_t j = 0; j < klen; j++)
-                klower[j] = tolower((unsigned char)key[j]);
-            klower[klen] = '\0';
-            for (int g = 0; g < num_groups && !has_pricing_key; g++) {
-                for (int a = 0; groups[g].aliases[a]; a++) {
-                    if (strcmp(klower, groups[g].aliases[a]) == 0) {
-                        has_pricing_key = true;
-                        break;
-                    }
-                }
+        if (present) {
+            json_t *pricing = json_object();
+            for (int i = 0; i < 2; i++) {
+                json_t *v = pet_lookup(payload, nk[i]);
+                if (!v || v->type == JSON_NULL) continue;
+                double d;
+                if (!pet_float(v, &d)) { json_free(pricing); return NULL; }  /* float() raises */
+                pet_set_scaled(pricing, nt[i], d / 10000.0 / 1000000.0);
             }
-            free(klower);
+            return pricing;
         }
+    }
 
-        if (!has_pricing_key) continue;
+    /* 2. DeepInfra: metadata.pricing in $/MTok -> per token. */
+    {
+        json_t *meta = pet_lookup(payload, "metadata");
+        json_t *dp = (meta && meta->type == JSON_OBJECT) ? pet_lookup(meta, "pricing") : NULL;
+        if (dp && dp->type == JSON_OBJECT) {
+            static const char *const dk[] = { "input_tokens", "output_tokens", "cache_read_tokens" };
+            static const char *const dt[] = { "prompt", "completion", "cache_read" };
+            int any = 0;
+            for (int i = 0; i < 3; i++) if (pet_lookup(dp, dk[i])) any = 1;
+            if (any) {
+                json_t *pricing = json_object();
+                for (int i = 0; i < 3; i++) {
+                    json_t *v = pet_lookup(dp, dk[i]);
+                    if (!v || v->type == JSON_NULL) continue;
+                    double d;
+                    if (!pet_float(v, &d)) { json_free(pricing); return NULL; }
+                    pet_set_scaled(pricing, dt[i], d / 1000000.0);
+                }
+                return pricing;
+            }
+        }
+    }
 
-        /* Build pricing dict from this mapping */
+    /* 3. Alias walk in DFS order; first matching mapping wins. */
+    json_t **dicts = NULL;
+    size_t nd = 0, cap = 0;
+    pet_collect_dicts(payload, &dicts, &nd, &cap);
+    json_t *result = NULL;
+    for (size_t d = 0; d < nd && !result; d++) {
+        json_t *mapping = dicts[d];
         json_t *pricing = json_object();
         int found = 0;
-
-        for (int g = 0; g < num_groups; g++) {
-            for (int a = 0; groups[g].aliases[a]; a++) {
-                for (size_t i = 0; i < mapping->c.count; i++) {
-                    const char *key = mapping->c.keys ? mapping->c.keys[i] : "";
-                    if (!key) continue;
-                    size_t klen = strlen(key);
-                    char *klower = malloc(klen + 1);
-                    if (!klower) continue;
-                    for (size_t j = 0; j < klen; j++)
-                        klower[j] = tolower((unsigned char)key[j]);
-                    klower[klen] = '\0';
-                    bool match = (strcmp(klower, groups[g].aliases[a]) == 0);
-                    free(klower);
-                    if (!match) continue;
-
-                    json_t *val = mapping->c.items[i];
-                    if (val->type == JSON_NULL) continue;
-                    if (val->type == JSON_STRING && (!val->str_val || !*val->str_val))
-                        continue;
-                    if (val->type == JSON_NUMBER) {
-                        char buf[64];
-                        snprintf(buf, sizeof(buf), "%.12g", val->num_val);
-                        json_set(pricing, groups[g].target, json_string(buf));
-                    } else if (val->type == JSON_STRING) {
-                        json_set(pricing, groups[g].target, json_string(val->str_val));
-                    } else {
-                        /* Other types: skip */
-                        continue;
-                    }
-                    found++;
-                    break;
-                }
+        for (size_t g = 0; PET_ALIASES[g][0]; g++) {
+            /* Index 0 is the target name itself: Python's alias tuples start with
+             * it ("prompt": ("prompt", "input", ...)), so skipping it made a plain
+             * {"prompt": 0.001} payload match NOTHING. */
+            for (int a = 0; PET_ALIASES[g][a]; a++) {
+                json_t *v = pet_lookup(mapping, PET_ALIASES[g][a]);
+                if (!v) continue;
+                if (v->type == JSON_NULL) continue;
+                if (v->type == JSON_STRING && (!v->str_val || !*v->str_val)) continue;
+                json_set(pricing, PET_ALIASES[g][0], json_copy(v));   /* VALUE AS-IS */
+                found = 1;
+                break;
             }
         }
-
-        if (found > 0) return pricing;
-        json_free(pricing);
+        if (found) {
+            json_t *unit = pet_lookup(mapping, "unit");
+            result = mm_normalize_token_rates(pricing, unit);
+            if (result != pricing) json_free(pricing);
+        } else {
+            json_free(pricing);
+        }
     }
-
-    return NULL;
+    free(dicts);
+    return result;
 }
+
 
 /* ---- estimate_count_image_tokens ---- */
 /* Port of Python model_metadata._count_image_tokens().

@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_pricing",
+  "c_fn": "provider_extract_pricing",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_extract_pricing",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"input_token_price_per_m\":2.5,\"output_token_price_per_m\":\"1.5\"}",
+    "{\"metadata\":{\"pricing\":{\"input_tokens\":3,\"output_tokens\":15,\"cache_read_tokens\":0.3}}}",
+    "{\"pricing\":{\"prompt\":0.001,\"completion\":0.002}}",
+    "{\"prompt\":0.001,\"unit\":\"per_token\"}",
+    "{\"a\":{\"b\":{\"prompt\":5,\"unit\":\"per_1k_tokens\"}}}",
+    "{\"input_cache_write_1h\":2,\"unit\":\"per_million_tokens\"}",
+    "{\"prompt\":true}",
+    "{}",
+    "{\"metadata\":{\"pricing\":{}}}",
+    "{\"prompt\":\"9\",\"input\":\"8\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/provider_metadata.c",
+    "src/agent/port_model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +33,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "agent_model_metadata_extract_pricing"
-  ]
+  ],
+  "ldflags": [
+    "-lbcrypt"
+  ],
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured: 10/10 cups MATCH LIVE Python after a full rewrite of provider_extract_pricing. Fixed five divergences: (a) no DeepInfra metadata.pricing branch at all; (b) no cache_write_1h alias group; (c) a two-level walk instead of Python's DFS, so a pricing block three levels deep was invisible; (d) numbers were stringified with %.12g here while Python copies the value as-is and only _normalize_token_rates stringifies (str(float)); (e) non-string/number values were dropped although Python keeps them (float(True) is 1.0). Also: the alias tuples START with the target name, so a plain {\"prompt\": 0.001} payload matched nothing until index 0 was included; and the Novita scale is two successive divisions (v/10_000/1_000_000), not v/1e10."
 }

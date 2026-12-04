@@ -664,7 +664,8 @@ static int str_eq_ci(const char *a, const char *b)
 
 /* Python str(float): shortest round-trip digits; fixed notation for
  * -4 <= exp < 16, scientific otherwise; integral fixed values keep ".0". */
-static void py_float_str(double v, char *out, size_t cap)
+/* Non-static: provider_metadata.c's pricing extractor prints Python float text. */
+void py_float_str(double v, char *out, size_t cap)
 {
     if (isnan(v)) {
         snprintf(out, cap, "nan");
@@ -807,7 +808,8 @@ static int valid_float_body(const char *p)
 /* Python float(value) for JSON scalars: numbers and bools convert, strings
  * parse (whitespace, underscores, inf/infinity/nan); anything else raises
  * TypeError in Python and is reported as failure here. */
-static int py_float_parse(const json_t *v, double *out)
+/* Non-static: shared with provider_metadata.c (Python float()). */
+int py_float_parse(const json_t *v, double *out)
 {
     if (!v)
         return 0;
