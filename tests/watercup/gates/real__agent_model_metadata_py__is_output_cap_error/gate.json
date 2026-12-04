@@ -7,11 +7,18 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "is_output_cap_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "This model's maximum context length is 128000 tokens. However, you requested 129000 tokens (100000 in the messages, 29000 in the completion). Please reduce the length of the messages or completion.",
+    "This model's maximum context length is 1000 tokens. However, you requested 1500 tokens (1000 in the messages, 500 in the completion).",
+    "max_tokens is too large: 65536. This model supports at most 32768 completion tokens.",
+    "This model's maximum context length is 8192 tokens, but you requested 9000 tokens. Please reduce the length of the messages.",
+    "prompt is too long: 200000 tokens > 128000 maximum",
+    "max_tokens: 100000 > 64000, which is the maximum allowed number of output tokens",
+    "max_tokens is too large. Please reduce the length of the messages.",
+    "maximum context length of 131072 tokens. You requested a total of 132528 tokens: 66992 tokens from the input messages and 65536 tokens for the completion",
+    "maximum context length of 131072 tokens. You requested a total of 200000 tokens: 140000 tokens from the input messages and 60000 tokens for the completion",
+    "Range of max_tokens should be [1, 65536]",
+    "output limit of 16384",
+    "hello"
   ],
   "extra_src": [
     "src/agent/model_metadata_cap.c"
@@ -28,5 +35,6 @@
   ],
   "classification": "PORTED",
   "measured": "MATCH",
-  "measured_note": "13 cases: OpenAI parenthesised split with room left (True) and at the boundary (False), the same split with the prompt filling the window, DashScope range, Scaleway \"limited to\", Azure \"supports at most\", Anthropic ceiling, OpenRouter \"maximum allowed number\", generic \"must be less than or equal to\", and an input-overflow message that must stay False."
+  "measured_note": "13 cases: OpenAI parenthesised split with room left (True) and at the boundary (False), the same split with the prompt filling the window, DashScope range, Scaleway \"limited to\", Azure \"supports at most\", Anthropic ceiling, OpenRouter \"maximum allowed number\", generic \"must be less than or equal to\", and an input-overflow message that must stay False.",
+  "note": "fixtures replaced: the old set was 'hello','world','','test123' -- every one of them False for both sides, so the gate could not distinguish a correct port from 'return 0'. These cover the split-budget short-circuit, an unparseable split that falls through, an Azure 'supports at most' message, a plain input overflow, an input overflow phrase that vetoes an otherwise-positive match, Anthropic's ceiling, SGLang's two-figure form both ways, and two messages that must NOT be classified as output-cap."
 }
