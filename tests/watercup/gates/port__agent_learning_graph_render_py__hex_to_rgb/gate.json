@@ -7,10 +7,13 @@
   "py_module": "agent/learning_graph_render.py",
   "py_fn": "hex_to_rgb",
   "inputs": [
+    "#ff0000",
+    "#0f0",
+    "##aabbcc",
+    "ff8800",
+    "  #123  ",
+    "ff00",
     "hello",
-    "world",
-    "",
-    "test123",
     "NULL"
   ],
   "extra_src": [
@@ -27,6 +30,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "measured: 7/8 cups MATCH LIVE Python after fixing four port divergences (every leading # is stripped, trailing whitespace stripped, strict two-char hex parsing instead of sscanf %x prefix parsing, whole-result fallback), a twin rendering of the tuple as r,g,b, and replacing noise fixtures with real hex inputs. The NULL cup is declared out of domain with a re-checked reason.",
+  "inputs_out_of_domain": [
+    "NULL"
+  ],
+  "out_of_domain_reason": "Python hex_to_rgb(None) raises AttributeError (NoneType has no strip()); the C port returns its (255,215,0) fallback for a null pointer. A three-int cup cannot express raises.",
+  "out_of_domain_raises": "AttributeError",
+  "notes": "Fixtures now exercise the parse paths: 6-digit, 3-digit shorthand, double #, trailing whitespace, short string, and a non-hex string.",
+  "previous_classification": "REAL_GAP"
 }

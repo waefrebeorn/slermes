@@ -9,7 +9,12 @@ class _Twin(TwinBase):
     C_FN = "hex_to_rgb"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        # The C port renders "r,g,b"; str((255, 0, 0)) is "(255, 0, 0)" and every cup
+        # mismatched on punctuation alone.
+        if isinstance(result, (tuple, list)):
+            c.valstr(",".join(str(int(x)) for x in result))
+        else:
+            c.valstr(str(result))
 
 
 _t = _Twin()

@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <math.h>
 #include <time.h>
 #include "hermes_json.h"
@@ -45,28 +46,73 @@ static double smoothstep_impl(double p)
 /* ---- rgb triple helper ---- */
 typedef struct { int r, g, b; } rgb_t;
 
+/* Python int(text, 16) semantics for one two-character slice: surrounding whitespace ignored,
+ * optional sign, at least one hex digit, '_' allowed between digits. Anything else is a ValueError,
+ * and Python's caller turns any ValueError into the (255,215,0) fallback for ALL three channels. */
+static int hex_pair(const char *p, size_t len, int *out)
+{
+    size_t i = 0, end = len;
+    while (i < end && isspace((unsigned char)p[i])) i++;
+    while (end > i && isspace((unsigned char)p[end - 1])) end--;
+    int sign = 1;
+    if (i < end && (p[i] == '+' || p[i] == '-')) {
+        if (p[i] == '-') sign = -1;
+        i++;
+    }
+    long v = 0;
+    int digits = 0, prev_underscore = 0;
+    for (; i < end; i++) {
+        unsigned char ch = (unsigned char)p[i];
+        int d;
+        if (ch == '_') {
+            if (!digits || prev_underscore) return 0;   /* int() rejects leading/double '_' */
+            prev_underscore = 1;
+            continue;
+        }
+        if (ch >= '0' && ch <= '9') d = ch - '0';
+        else if (ch >= 'a' && ch <= 'f') d = ch - 'a' + 10;
+        else if (ch >= 'A' && ch <= 'F') d = ch - 'A' + 10;
+        else return 0;                                   /* any non-hex character is a ValueError */
+        v = v * 16 + d;
+        digits++;
+        prev_underscore = 0;
+    }
+    if (!digits || prev_underscore) return 0;
+    *out = (int)(sign * v);
+    return 1;
+}
+
 static rgb_t hex_to_rgb_impl(const char *s)
 {
-    char buf[16];
-    /* strip leading # and whitespace */
-    while (*s == ' ' || *s == '\t') s++;
-    if (*s == '#') s++;
-    size_t n = 0;
-    while (*s && n < 6) { buf[n++] = *s++; }
-    buf[n] = 0;
+    if (!s) return (rgb_t){255, 215, 0};
+
+    /* strip(): whitespace at both ends */
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+
+    /* lstrip("#"): every leading '#' */
+    while (n > 0 && *s == '#') { s++; n--; }
+
+    char buf[8] = {0};
+    if (n < 3) return (rgb_t){255, 215, 0};
+
     if (n == 3) {
-        char e[7];
-        e[0]=buf[0]; e[1]=buf[0]; e[2]=buf[1]; e[3]=buf[1];
-        e[4]=buf[2]; e[5]=buf[2]; e[6]=0;
-        memcpy(buf, e, 7);
+        buf[0] = buf[1] = s[0];
+        buf[2] = buf[3] = s[1];
+        buf[4] = buf[5] = s[2];
+        buf[6] = 0;
+        n = 6;
+    } else {
+        if (n < 6) return (rgb_t){255, 215, 0};          /* s[4:6] would be short: IndexError */
+        memcpy(buf, s, 6);
+        buf[6] = 0;
     }
-    if (n < 6) return (rgb_t){255,215,0};
-    char rh[3]={buf[0],buf[1],0}, gh[3]={buf[2],buf[3],0}, bh[3]={buf[4],buf[5],0};
-    unsigned int r=255,g=215,b=0;
-    if (sscanf(rh,"%x",&r)!=1) r=255;
-    if (sscanf(gh,"%x",&g)!=1) g=215;
-    if (sscanf(bh,"%x",&b)!=1) b=0;
-    return (rgb_t){(int)r,(int)g,(int)b};
+
+    int r, g, b;
+    if (!hex_pair(buf, 2, &r) || !hex_pair(buf + 2, 2, &g) || !hex_pair(buf + 4, 2, &b))
+        return (rgb_t){255, 215, 0};
+    return (rgb_t){r, g, b};
 }
 
 /* ---------------------------------------------------------------------- */
