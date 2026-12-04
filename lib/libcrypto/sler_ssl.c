@@ -70,6 +70,7 @@ typedef struct sler_ssl_ctx_st {
     int verify_mode;
     char bundle[512];                /* explicit CA bundle, when the caller gave one */
     int has_bundle;
+    int bundle_count;               /* anchors parsed from that bundle; 0 means it did not load */
     int refcount;
 } SSL_CTX;
 
@@ -739,9 +740,28 @@ void SSL_CTX_set_verify(SSL_CTX *ctx, int mode, void *cb) {
 int SSL_CTX_load_verify_locations(SSL_CTX *ctx, const char *file, const char *path) {
     (void)path;
     if (!ctx || !file) return 0;
+
+    /* Actually load it. OpenSSL returns 0 when a bundle cannot be read or holds no certificates, and a
+     * shim that returns 1 regardless turns every "the bundle is fine" check above it into a lie. */
+    sler_chain_cert probe[600];   /* count the whole bundle: a truncated count would be a new lie */
+    uint8_t *arena = NULL;
+    size_t arena_len = 0, n = 0;
+    if (sler_chain_load_pem(file, &arena, &arena_len, probe, 600, &n) != 0 || n == 0) {
+        free(arena);
+        return 0;
+    }
+    free(arena);
+
     snprintf(ctx->bundle, sizeof ctx->bundle, "%s", file);
     ctx->has_bundle = 1;
+    ctx->bundle_count = (int)n;
     return 1;
+}
+
+/* Not part of OpenSSL's surface: how many anchors an explicitly loaded bundle held. 0 means none, so
+ * a caller can tell "loaded and empty" from "loaded". */
+int sler_ssl_ctx_anchor_count(const SSL_CTX *ctx) {
+    return ctx ? ctx->bundle_count : 0;
 }
 
 int SSL_CTX_set_default_verify_paths(SSL_CTX *ctx) {
