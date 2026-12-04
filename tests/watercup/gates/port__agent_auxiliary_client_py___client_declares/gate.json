@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_client_declares",
+  "c_fn": "client_declares",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_client_declares",
   "inputs": [
@@ -15,10 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/agent/auxiliary_client_gaps.c"
+    "src/agent/client_declares.c"
   ],
   "cflags": [
     "-I",

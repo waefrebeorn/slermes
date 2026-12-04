@@ -1,25 +1,39 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___client_declares', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_client_declares', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_client_declares', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _client_declares */
+/* gate: port__agent_auxiliary_client_py___client_declares
+ *
+ * WIRED TO THE PORT. Python reads bool(getattr(client_obj, flag, False)) off the object; C
+ * clients have no attribute bag, so the fixture says which declaration to register and the port
+ * answers from the registry. The registry is process-wide, so it is reset before every row --
+ * otherwise fixture 1 would answer for fixture 4.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_client_declares";
-}
+extern int client_declare(const char *client_obj, const char *flag);
+extern int client_declares(const char *client_obj, const char *flag);
+extern void client_declare_reset(void);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _client_declares <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s _client_declares <json>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
+        char *err = NULL;
+        json_t *o = json_parse(argv[i], &err);
+        free(err);
+        const char *client = o ? json_get_str(o, "client", "") : "";
+        const char *flag = o ? json_get_str(o, "flag", "") : "";
+        int declares = o ? (json_get_bool(o, "declares", false) ? 1 : 0) : 0;
+        client_declare_reset();
+        if (declares && *client && *flag) client_declare(client, flag);
+        int r = client_declares(client, flag);
         WCUP_BEGIN("_client_declares");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        WCUP_VALSTR(r ? "1" : "0");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
         WCUP_END("_client_declares");
+        json_free(o);
     }
     return 0;
 }

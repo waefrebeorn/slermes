@@ -1,0 +1,6 @@
+[
+  "{\"client\": \"a\", \"flag\": \"supports_tools\", \"declares\": true}",
+  "{\"client\": \"a\", \"flag\": \"supports_tools\", \"declares\": false}",
+  "{\"client\": \"b\", \"flag\": \"other\", \"declares\": true}",
+  "{\"client\": \"a\", \"flag\": \"missing\", \"declares\": true}"
+]
