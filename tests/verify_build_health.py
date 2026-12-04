@@ -37,6 +37,40 @@ CACHE_VERSION = 1
 CFLAGS = None
 FLAGS_BY_FILE = {}
 
+# ── root debris: fixture strings that became filenames ─────────────────────
+# The cup harness used to run with the repo root as its CWD, and the generic
+# fixture list is (hello, world, "", test123, NULL). A port of a lock/cache
+# helper treats that argument as a path, so the root collected files literally
+# named after the fixtures -- plus the JSON-valued ones ({}, [], True, null),
+# the numeric fmt_ts fixtures (-1, 2.5, 3.14159, 1024.0), an empty-named file,
+# .lock files and .corrupt sidecars. 47 of them were committed in the snapshot
+# that rebuilt this tree, so the guard has to look at the WORKING root, not at
+# git: a fresh clone inherits whatever the snapshot carried.
+DEBRIS_RE = re.compile(
+    r"""^(?:
+        -?\d+(?:\.\d+)?          # -1, 0, 0.0, 1.5, 3.14159, 1024.0
+      | \[\] | \{\}              # a fixture whose value is an empty JSON literal
+      | True | False | None | null | NULL | builtin | community | default | file
+      | a | a{8,}                # fixture strings: "a", "aaaa...aaaa"
+    )$""",
+    re.X)
+DEBRIS_SUFFIXES = (".corrupt", ".lock")
+
+
+def root_debris() -> list:
+    """Root-level files whose NAME is a harness fixture, not source."""
+    out = []
+    for p in ROOT.iterdir():
+        if not p.is_file():
+            continue
+        n = p.name
+        if DEBRIS_RE.match(n) or n.endswith(DEBRIS_SUFFIXES):
+            out.append(n)
+        elif re.match(r"^(?:scan\d*|cluster)\.err$", n):
+            out.append(n)
+    return sorted(out)
+
+
 # ── one `make -n -B` probe, shared and cached ──────────────────────────────
 # The gate used to run `make -n -B` twice per invocation (once for the source
 # list, once for the flags) at ~2 minutes each, and two concurrent gate runs
@@ -196,7 +230,14 @@ def check_many(paths):
         for i in range(0, len(files), 64):
             chunk = files[i:i + 16]
             shell = r"C:\msys64\usr\bin\bash.exe" if os.name == "nt" else "sh"
-            argv = [shell, "-c", cmd + " -fsyntax-only " +
+            # -MF devnull: the census reuses the make probe's real flags, which
+            # carry -MMD -MP. With -fsyntax-only and no -o, gcc names the
+            # dependency file "a-<stem>.d" in the CURRENT directory -- run from
+            # the repo root that dropped ~1,170 a-*.d files into the tree beside
+            # AGENTS.md on every health run. The dependency file is useless here
+            # (nothing re-reads it), so point it at the null device instead of
+            # dropping the flags that decide the diagnostics.
+            argv = [shell, "-c", cmd + " -MF " + os.devnull + " -fsyntax-only " +
                     " ".join(f'"{f}"' for f in chunk)]
             r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
                                encoding="utf-8", errors="replace")
@@ -279,7 +320,22 @@ def main():
                     help="force a full syntax census even if the tree is unchanged")
     ap.add_argument("--no-link", action="store_true",
                     help="skip the link check (sources only)")
+    ap.add_argument("--root-only", action="store_true",
+                    help="only check the repo root for harness debris, then exit")
     args = ap.parse_args()
+
+    debris = root_debris()
+    if debris:
+        print("ROOT DEBRIS: %d file(s) in the repo root are harness fixture names, not source:" % len(debris))
+        for n in debris[:25]:
+            print("   " + n)
+        print("   A harness run with the repo root as CWD writes its fixtures there as filenames;")
+        print("   the runner now sandboxes the CWD (tests/watercup/wc_run.py:_harness_sandbox).")
+        print("   Delete them, and fix the harness that produced them rather than ignoring them.")
+    if args.root_only:
+        return 1 if debris else 0
+    if debris:
+        return 1
 
     per_file = build_sources()
     files = sorted(per_file)

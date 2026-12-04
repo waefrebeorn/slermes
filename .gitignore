@@ -254,6 +254,14 @@ tests/watercup/unresolved_paths.json
 /NULL
 /test123
 tests/win_semantics/probe.exe
+# Same debris family, previously untracked-but-visible: a port of a lock/cache
+# helper takes its fixture as a path, so the root also collected .lock files,
+# .corrupt sidecars and err logs. 47 of them were tracked and are now removed;
+# `verify_build_health.py --root-only` fails when one reappears. These patterns
+# only keep `git status` readable in the meantime.
+/*.lock
+/*.corrupt
+/*.err
 
 # Scratch: gate-run artefacts, audit dumps and the empty-named file the water-cup
 # fixtures drop in the repo root. None of it belongs in history.
