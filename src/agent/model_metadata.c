@@ -1441,12 +1441,97 @@ void mm_fallback_warned_clear(void) {
  * is running; outside a recorded resolution it is None and marking is a no-op. The C model is the
  * same single-slot stack: a resolver wrapper pushes its flag, every defaulting branch flips it,
  * and the wrapper pops it. Nested lookups share the OUTERMOST flag, as in the reference. */
-static int *g_defaulted_flag = NULL;
+/* A STACK, not a slot: the reference's mark_context_defaulted() flips the CURRENT ContextVar
+ * value, and a nested resolution sets its own value on top. With a single slot the inner push
+ * would silently replace the outer flag and the outer resolution would lose its label. */
+static int *g_defaulted_stack[64];
+static int g_defaulted_depth = 0;
 
-void mm_context_push_defaulted(int *flag) { g_defaulted_flag = flag; if (flag) *flag = 0; }
-void mm_context_pop_defaulted(void) { g_defaulted_flag = NULL; }
-void mm_mark_context_defaulted(void) { if (g_defaulted_flag) *g_defaulted_flag = 1; }
-int mm_context_defaulted_active(void) { return g_defaulted_flag != NULL; }
+int *mm_context_defaulted_current(void) {
+    return g_defaulted_depth > 0 ? g_defaulted_stack[g_defaulted_depth - 1] : NULL;
+}
+void mm_context_push_defaulted(int *flag) {
+    if (g_defaulted_depth < (int)(sizeof g_defaulted_stack / sizeof g_defaulted_stack[0]))
+        g_defaulted_stack[g_defaulted_depth++] = flag;
+    if (flag) *flag = 0;
+}
+void mm_context_pop_defaulted(void) { if (g_defaulted_depth > 0) g_defaulted_depth--; }
+void mm_mark_context_defaulted(void) { int *f = mm_context_defaulted_current(); if (f) *f = 1; }
+int mm_context_defaulted_active(void) { return g_defaulted_depth > 0; }
+
+/* PoP: mm_recorded_resolution @ agent/context_default_record.py:records_context_defaults */
+/* Run a resolver inside a recorded context.
+ *
+ * Python's decorator, in order:
+ *   outer, flag = _DEFAULTED.get(), [False]; token = set(flag)
+ *   ctx = resolve(...)                     # a defaulting branch calls mark_context_defaulted()
+ *   reset(token)
+ *   if flag and outer is not None: outer[0] = True   # a NESTED default propagates to the caller
+ *   _LAST_DEFAULTED.set(ctx if flag else None)
+ *   flag ? (clear at >= 512; _RECORDS[key] = ctx) : _RECORDS.pop(key, None)
+ *
+ * The nested propagation is the piece a straightforward port drops: an aggregator preset that
+ * defaults its answer must make the OUTER resolution read as defaulted too, or the compressor
+ * labels a window it has no source for as known. */
+extern json_t *w16_contextdef_baf639_record_resolution(const json_t *records, const char *profile_home,
+                                                       long long max_records, int outer_present, int flag,
+                                                       const char *context_length, const char *model,
+                                                       const char *base_url);
+extern json_t *w16_contextdef_baf639_was_context_defaulted(const json_t *records, const char *profile_home,
+                                                           const char *context_length, const char *model,
+                                                           const char *base_url);
+
+static json_t *g_ctx_records = NULL;    /* _RECORDS: array of {model, base_url, window} */
+static long g_last_defaulted = -1;      /* _LAST_DEFAULTED: -1 == None */
+
+long mm_recorded_resolution(int (*resolve)(void *), void *arg, const char *profile_home,
+                            const char *model, const char *base_url)
+{
+    int *outer = mm_context_defaulted_current();   /* _DEFAULTED.get() BEFORE pushing */
+    int flag = 0;
+    mm_context_push_defaulted(&flag);
+    long ctx = resolve(arg);
+    mm_context_pop_defaulted();
+
+    if (flag && outer) *outer = 1;                 /* a nested default propagates outward */
+
+    if (!g_ctx_records) g_ctx_records = json_array();
+    char win[32];
+    snprintf(win, sizeof win, "%ld", ctx);
+    json_t *nr = w16_contextdef_baf639_record_resolution(g_ctx_records, profile_home, 512,
+                                                         outer ? 1 : 0, flag, win, model, base_url);
+    /* record_resolution returns a WRAPPER {records, outer_set, last_defaulted}, not the bare
+     * record list: storing the wrapper made every lookup see a non-array and answer "not
+     * defaulted" while the label still printed. Take the list out of it. */
+    if (nr) {
+        json_t *recs = json_obj_get(nr, "records");
+        if (recs) {
+            if (g_ctx_records) json_free(g_ctx_records);
+            g_ctx_records = json_copy(recs);
+        }
+        json_t *lastd = json_obj_get(nr, "last_defaulted");
+        g_last_defaulted = (lastd && lastd->type == JSON_NUMBER) ? (long)lastd->num_val : -1;
+        json_free(nr);
+    }
+    return ctx;
+}
+
+long mm_last_defaulted_context_length(void) { return g_last_defaulted; }
+
+int mm_was_context_defaulted(long ctx, const char *profile_home, const char *model, const char *base_url)
+{
+    char win[32];
+    snprintf(win, sizeof win, "%ld", ctx);
+    json_t *r = w16_contextdef_baf639_was_context_defaulted(g_ctx_records, profile_home, win, model, base_url);
+    int out = r && r->type == JSON_BOOL && r->bool_val;
+    if (r) json_free(r);
+    return out;
+}
+
+void mm_ctx_records_clear(void) {
+    if (g_ctx_records) { json_free(g_ctx_records); g_ctx_records = NULL; }
+    g_last_defaulted = -1;
+}
 
 /* PoP: mm_warn_context_length_fallback @ agent/model_metadata.py:_warn_context_length_fallback */
 void mm_warn_context_length_fallback(const char *model, const char *base_url) {

@@ -91,7 +91,12 @@ json_t *w16_contextdef_baf639_was_context_defaulted(const json_t *records, const
         char *om = strip_dup(rm && rm->type == JSON_STRING ? rm->str_val : "");
         char *ob = strip_dup(rb && rb->type == JSON_STRING ? rb->str_val : "");
         rstrip_slashes(ob);
-        long long ow = strtoll(rw && rw->type == JSON_STRING ? rw->str_val : "0", NULL, 10);
+        /* record_resolution() stores the window as a NUMBER (json_number), so reading only
+         * JSON_STRING here made every lookup compare against 0: was_context_defaulted() could
+         * never agree with records the port itself wrote. Accept both shapes. */
+        long long ow = 0;
+        if (rw && rw->type == JSON_STRING) ow = strtoll(rw->str_val, NULL, 10);
+        else if (rw && rw->type == JSON_NUMBER) ow = (long long)rw->num_val;
         if (!strcmp(om, m) && !strcmp(ob, b) && ow == want) found = 1;
         free(om); free(ob);
         if (found) break;

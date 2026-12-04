@@ -1,0 +1,29 @@
+{
+  "name": "real__agent_context_default_record_py__records_context_defaults",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "mm_recorded_resolution",
+  "py_module": "agent/context_default_record.py",
+  "py_fn": "records_context_defaults",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"mode\": \"default\", \"window\": 256000, \"model\": \"m\", \"base_url\": \"http://h\"}",
+    "{\"mode\": \"known\", \"window\": 128000, \"model\": \"m\", \"base_url\": \"http://h\"}",
+    "{\"mode\": \"nested_default\", \"window\": 256000, \"inner_window\": 64000, \"model\": \"m\", \"base_url\": \"http://h\"}",
+    "{\"mode\": \"nested_known\", \"window\": 256000, \"inner_window\": 64000, \"model\": \"m\", \"base_url\": \"http://h\"}",
+    "{\"mode\": \"default\", \"window\": 256000, \"model\": \"m\", \"base_url\": \"http://h/\"}",
+    "{\"mode\": \"default\", \"window\": 0, \"model\": \"m\", \"base_url\": \"\"}"
+  ],
+  "note": "nested default propagates to the enclosing resolution; a known answer CLEARS the record and sets last=None",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 6/6 against LIVE Python. The resolver runs inside the REAL decorator on the Python side and the nested case really nests (the outer resolver calls the inner decorated one), so the propagation rule under test is the reference's own. Pinned: a defaulting branch makes the resolution read as defaulted AND sets last_defaulted; a KNOWN answer clears the record and sets last_defaulted to None; a nested default propagates to the ENCLOSING resolution (the piece a straightforward port drops, because the flag is per-context only by accident -- semantically it is a stack, and a single slot lets the inner push replace the outer flag); trailing slashes and blank base_url key the same record.\n\nFound and fixed a pre-existing bug in the pair this composes: record_resolution() writes the window as a JSON NUMBER while was_context_defaulted() only accepted a JSON STRING, so it compared against 0 and could NEVER agree with records the port itself wrote -- every C caller asking 'was this defaulted?' got false, which means the 'fallback' label could never appear. Both functions were already labelled PORTED; neither had a gate that ran them together."
+}
