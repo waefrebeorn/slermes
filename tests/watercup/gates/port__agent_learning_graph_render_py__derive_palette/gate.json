@@ -7,11 +7,11 @@
   "py_module": "agent/learning_graph_render.py",
   "py_fn": "derive_palette",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "#ff0000",
+    "#0f0",
+    "#3366cc",
+    "##aabbcc",
+    "#123456"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,6 +27,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "measured: all 5 cups MATCH LIVE Python. The port maths was already right; two instrument faults made it look otherwise (dict rendered as Python repr with spaces and quotes, and dark derived from the next fixture string so the C built the light palette while Python used its keyword default True). Fixtures replaced with real hex colours.",
+  "inputs_out_of_domain": [
+    "NULL"
+  ],
+  "out_of_domain_reason": "Python derive_palette(None) raises AttributeError in hex_to_rgb; the C port returns the palette of its literal fallback colour. A dict-of-strings cup cannot express raises.",
+  "out_of_domain_raises": "AttributeError",
+  "notes": "Fixtures are real hex colours so the palette maths is exercised, not just the fallback.",
+  "previous_classification": "REAL_GAP"
 }

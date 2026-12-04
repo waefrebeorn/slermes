@@ -21,7 +21,11 @@ int main(int argc, char **argv) {
         (void)n;
         const char *a0 = argv[i];
         WCUP_BEGIN("derive_palette");
-        char *r = learning_graph_render_derive_palette(a0, (int)strtol(argv[2 + (idx + 1) % n], NULL, 10));
+        /* dark is a keyword-only parameter with a Python default of True, and the twin calls the
+         * live function without it. Deriving it from the next fixture string (strtol("world") == 0)
+         * asked the C side for the LIGHT palette while Python answered the DARK one, so every cup
+         * differed by palette, not by maths. Pass the documented default. */
+        char *r = learning_graph_render_derive_palette(a0, 1);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];
