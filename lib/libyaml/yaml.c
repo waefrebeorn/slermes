@@ -5,6 +5,7 @@
  * MIT License — WuBu Hermes Project
  */
 
+#include "hermes_json.h"   /* yaml_dump_json emits from a json_t document */
 #include "yaml.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -962,4 +963,203 @@ yaml_doc_t **yaml_parse_multi(const char *input, size_t *count, char **error_msg
 
     if (count) *count = n;
     return docs;
+}
+
+/* ── Dumper ────────────────────────────────────────────────────────────────
+ * PyYAML-compatible emission for the document shapes the product writes
+ * (yaml.safe_dump(doc, sort_keys=False, default_flow_style=False)):
+ *
+ *   context_lengths:            <- mapping keys at column 0
+ *     a: 1                      <- nested mapping indented 2
+ *   a:                          <- a list under a key is INDENTLESS in PyYAML
+ *   - x
+ *
+ * Scalars are plain unless they would change meaning: "x: y", "#hash", "- dash",
+ * "123", "1.5", "true", "null", "" and anything with leading/trailing space are
+ * single-quoted (internal ' doubled), which is what safe_dump does. NOTE: libjson has no
+ * int/float distinction, so an integral double is emitted as an integer (1.0 -> 1); the
+ * context-length cache only stores integers, and the gate avoids integral floats.
+ */
+static int yd_plain_ok(const char *s)
+{
+    if (!s || !*s) return 0;
+    size_t n = strlen(s);
+    if (s[0] == ' ' || s[n-1] == ' ') return 0;
+    const char *bad_head = "-?:,[]{}#&*!|>'\"%@`";
+    if (strchr(bad_head, s[0])) {
+        /* "-dash" is fine; "- dash" and lone "-" are not. Same for "?" and ":". */
+        if (s[0] == '-' || s[0] == '?' || s[0] == ':') {
+            if (s[1] == '\0' || s[1] == ' ') return 0;
+        } else {
+            return 0;
+        }
+    }
+    if (strstr(s, ": ") || strstr(s, " #")) return 0;
+    if (s[n-1] == ':') return 0;
+    for (const char *q = s; *q; q++) {
+        unsigned char c = (unsigned char)*q;
+        if (c < 0x20 || c == 0x7f || c >= 0x80) return 0;   /* non-ASCII is double-quoted */
+    }
+    /* Words that would be read back as something other than a string. */
+    static const char *const reserved[] = {
+        "true", "false", "yes", "no", "on", "off", "null", "~", "True", "False",
+        "Yes", "No", "On", "Off", "Null", "NULL", "TRUE", "FALSE", NULL };
+    for (size_t i = 0; reserved[i]; i++) if (strcmp(s, reserved[i]) == 0) return 0;
+    /* Number-looking: leading digit/sign/dot with only numeric characters. */
+    const char *q = s;
+    if (*q == '-' || *q == '+') q++;
+    int digits = 0, numeric = 1;
+    for (const char *r = q; *r; r++) {
+        if (*r >= '0' && *r <= '9') { digits = 1; continue; }
+        if (*r == '.' || *r == 'e' || *r == 'E' || *r == 'x' || *r == '_' || *r == ':' ||
+            (*r >= 'a' && *r <= 'f') || (*r >= 'A' && *r <= 'F') ||
+            *r == '-' || *r == '+') continue;
+        numeric = 0; break;
+    }
+    if (numeric && digits) return 0;
+    return 1;
+}
+
+typedef struct { char *p; size_t n, cap; } yd_buf;
+
+static void yd_put(yd_buf *b, const char *s, size_t n)
+{
+    if (b->n + n + 1 > b->cap) {
+        size_t nc = b->cap ? b->cap : 256;
+        while (nc < b->n + n + 1) nc *= 2;
+        char *np = realloc(b->p, nc);
+        if (!np) return;
+        b->p = np; b->cap = nc;
+    }
+    memcpy(b->p + b->n, s, n);
+    b->n += n;
+    b->p[b->n] = '\0';
+}
+
+static void yd_indent(yd_buf *b, int n) { for (int i = 0; i < n; i++) yd_put(b, " ", 1); }
+
+static void yd_scalar(yd_buf *b, const json_t *v)
+{
+    char tmp[64];
+    switch (v->type) {
+        case JSON_NULL: yd_put(b, "null", 4); return;
+        case JSON_BOOL: yd_put(b, v->bool_val ? "true" : "false", v->bool_val ? 4 : 5); return;
+        case JSON_NUMBER: {
+            double d = v->num_val;
+            if (d == (double)(long long)d) snprintf(tmp, sizeof tmp, "%lld", (long long)d);
+            else snprintf(tmp, sizeof tmp, "%.17g", d);
+            yd_put(b, tmp, strlen(tmp));
+            return;
+        }
+        case JSON_STRING: {
+            const char *s = v->str_val ? v->str_val : "";
+            if (yd_plain_ok(s)) { yd_put(b, s, strlen(s)); return; }
+            int nonascii = 0;
+            for (const unsigned char *q = (const unsigned char *)s; *q; q++)
+                if (*q >= 0x80) { nonascii = 1; break; }
+            if (nonascii) {
+                /* safe_dump(allow_unicode=False): double-quoted with \xNN / \uNNNN escapes. */
+                yd_put(b, "\"", 1);
+                for (const unsigned char *q = (const unsigned char *)s; *q; ) {
+                    unsigned cp = 0;
+                    int len = 1;
+                    if (*q < 0x80) { cp = *q; }
+                    else if ((*q & 0xE0) == 0xC0) { cp = *q & 0x1F; len = 2; }
+                    else if ((*q & 0xF0) == 0xE0) { cp = *q & 0x0F; len = 3; }
+                    else { cp = *q & 0x07; len = 4; }
+                    for (int k = 1; k < len && q[k]; k++) cp = (cp << 6) | (q[k] & 0x3F);
+                    char esc[16];
+                    if (cp == '"' ) { yd_put(b, "\\\"", 2); q += len; continue; }
+                    if (cp == '\\') { yd_put(b, "\\\\", 2); q += len; continue; }
+                    if (cp < 0x80) { yd_put(b, (const char *)q, (size_t)len); q += len; continue; }
+                    if (cp < 0x100) snprintf(esc, sizeof esc, "\\x%02X", cp);
+                    else if (cp < 0x10000) snprintf(esc, sizeof esc, "\\u%04X", cp);
+                    else snprintf(esc, sizeof esc, "\\U%08X", cp);
+                    yd_put(b, esc, strlen(esc));
+                    q += len;
+                }
+                yd_put(b, "\"", 1);
+                return;
+            }
+            yd_put(b, "'", 1);
+            for (const char *q = s; *q; q++) {
+                if (*q == '\'') yd_put(b, "''", 2);
+                else yd_put(b, q, 1);
+            }
+            yd_put(b, "'", 1);
+            return;
+        }
+        default: yd_put(b, "null", 4); return;
+    }
+}
+
+static void yd_block(yd_buf *b, const json_t *v, int indent, int suppress_first);
+static void yd_sequence(yd_buf *b, const json_t *v, int indent, int suppress_first);
+
+/* Emit a mapping. `suppress_first` skips the indentation of the FIRST line, which is how a
+ * mapping becomes a sequence item ("- b: 1" with the remaining keys at indent+2). */
+static void yd_mapping(yd_buf *b, const json_t *v, int indent, int suppress_first)
+{
+    if (v->c.count == 0) { yd_put(b, "{}", 2); return; }
+    for (size_t i = 0; i < v->c.count; i++) {
+        if (i > 0 || !suppress_first) yd_indent(b, indent);
+        json_t key;
+        memset(&key, 0, sizeof key);
+        key.type = JSON_STRING;
+        key.str_val = (char *)v->c.keys[i];
+        yd_scalar(b, &key);
+        yd_put(b, ":", 1);
+        json_t *child = v->c.items[i];
+        if (child && child->type == JSON_OBJECT && child->c.count > 0) {
+            yd_put(b, "\n", 1);
+            yd_mapping(b, child, indent + 2, 0);
+        } else if (child && child->type == JSON_ARRAY && child->c.count > 0) {
+            /* PyYAML default_flow_style=False emits sequences INDENTLESS. */
+            yd_put(b, "\n", 1);
+            yd_sequence(b, child, indent, 0);
+        } else {
+            yd_put(b, " ", 1);
+            yd_block(b, child, indent + 2, 0);
+            yd_put(b, "\n", 1);
+        }
+    }
+}
+
+/* Emit a sequence. A nested container item starts ON the dash line ("- - 1", "- b: 1"). */
+static void yd_sequence(yd_buf *b, const json_t *v, int indent, int suppress_first)
+{
+    if (v->c.count == 0) { yd_put(b, "[]", 2); return; }
+    for (size_t i = 0; i < v->c.count; i++) {
+        if (i > 0 || !suppress_first) yd_indent(b, indent);
+        yd_put(b, "- ", 2);
+        json_t *child = v->c.items[i];
+        if (child && child->type == JSON_OBJECT && child->c.count > 0) {
+            yd_mapping(b, child, indent + 2, 1);
+        } else if (child && child->type == JSON_ARRAY && child->c.count > 0) {
+            yd_sequence(b, child, indent + 2, 1);
+        } else {
+            yd_block(b, child, indent + 2, 0);
+            yd_put(b, "\n", 1);
+        }
+    }
+}
+
+static void yd_block(yd_buf *b, const json_t *v, int indent, int suppress_first)
+{
+    if (!v) { yd_put(b, "null", 4); return; }
+    if (v->type == JSON_OBJECT) yd_mapping(b, v, indent, suppress_first);
+    else if (v->type == JSON_ARRAY) yd_sequence(b, v, indent, suppress_first);
+    else yd_scalar(b, v);
+}
+
+/* Returns malloc'd YAML text ("" when the document is null/undefined), or NULL on OOM. */
+char *yaml_dump_json(const json_t *doc)
+{
+    yd_buf b = { NULL, 0, 0 };
+    yd_put(&b, "", 0);
+    if (!b.p) return NULL;
+    if (!doc || doc->type == JSON_NULL) { return b.p; }
+    yd_block(&b, doc, 0, 0);
+    if (b.n == 0 || b.p[b.n-1] != '\n') yd_put(&b, "\n", 1);
+    return b.p;
 }

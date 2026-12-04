@@ -1,0 +1,35 @@
+{
+  "name": "real__utils_files_py__atomic_yaml_write_dump",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "yaml_dump_json",
+  "py_module": "utils/files.py",
+  "py_fn": "atomic_yaml_write",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"context_lengths\":{\"a\":1}}",
+    "{\"context_lengths\":{\"m@http://h:1\":8192}}",
+    "{\"context_lengths\":{\"m1@http://h:1\":8192,\"m2@http://h:1\":4096}}",
+    "{\"context_lengths\":{}}",
+    "{\"context_lengths\":{\"a\":1},\"bedrock_confirmed_v1\":{\"a\":1}}",
+    "{\"a\":\"x: y\",\"b\":\"x:y\",\"c\":\"\",\"d\":\"true\",\"e\":\"123\",\"f\":\"1.5\",\"g\":\"#hash\",\"h\":\"- dash\"}",
+    "{\"a\":[\"x\",1,true,null,\"y z\"]}",
+    "{\"a\":{\"b\":{\"c\":1}}}",
+    "{\"a\":[],\"b\":{}}",
+    "{\"key with space\":10,\"nested list\":[[1,2],[3]]}",
+    "{\"u\":\"caf\\u00e9 \\u00fcber\"}"
+  ],
+  "note": "the dump half of atomic_yaml_write: byte-exact against yaml.safe_dump(sort_keys=False, default_flow_style=False) Non-ASCII is carried as \\u escapes INSIDE the JSON fixture, not as raw bytes: the Windows command line re-encodes argv, so a raw UTF-8 fixture arrives as mojibake (and a BOM as '?').",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new component, measured 11/11 BYTE-EXACT against yaml.safe_dump(sort_keys=False, default_flow_style=False). yaml_dump_json() in lib/libyaml is the dumper half that utils.atomic_yaml_write needs (the C atomic write took pre-rendered text; Python hands it a dict). Rules pinned: 2-space nested mappings, INDENTLESS sequences under a key, a nested container starting ON the dash line ('- - 1', '- b: 1'), {} and [], single-quoted scalars for 'x: y' / '' / 'true' / '123' / '#hash' / '- dash' / leading or trailing space, and allow_unicode=False double-quoting with \\xNN escapes for non-ASCII. Known limit: libjson has no int/float distinction, so an integral double is emitted as an integer; the cache only stores ints and the fixtures avoid integral floats."
+}
