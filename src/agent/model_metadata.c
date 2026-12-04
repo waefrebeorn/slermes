@@ -65,6 +65,65 @@ char *model_metadata_list_models(void) {
 #include <ctype.h>
 #include "hash.h"
 
+/* Defined later in this file; the model-metadata memo helpers are declared here so the
+ * path/age/load trio above can use the one shared implementation. */
+char *mm_cache_file(const char *name);
+static json_t *mm_load_json_dict_file(const char *path);
+
+/* PoP: mm_get_model_metadata_cache_path @ agent/model_metadata.py:_get_model_metadata_cache_path */
+/* Path to the OpenRouter model metadata disk cache. The cli_ wrapper below used to build
+ * "<home>/model_metadata_cache.json" -- a different DIRECTORY (no cache/) and a different
+ * NAME ("model_metadata_cache" vs "openrouter_model_metadata") from the reference, so nothing
+ * the reference wrote was ever found here. */
+char *mm_get_model_metadata_cache_path(void)
+{
+    return mm_cache_file("openrouter_model_metadata.json");
+}
+
+/* PoP: mm_model_metadata_disk_cache_age_seconds @ agent/model_metadata.py:_model_metadata_disk_cache_age_seconds */
+/* Disk-cache age in seconds, or 0 (i.e. None) when freshness is UNKNOWN.
+ *
+ * "Unknown" covers: no file, unreadable file, and a NEGATIVE age. The negative case is not
+ * cosmetic -- a file stamped in the future (clock skew, a restored backup, a bad copy) would
+ * otherwise look fresher than fresh and suppress the refresh forever. */
+int mm_model_metadata_disk_cache_age_seconds(double *out)
+{
+    if (!out) return 0;
+    char *path = mm_get_model_metadata_cache_path();
+    if (!path) return 0;
+    struct stat st;
+    int have = (stat(path, &st) == 0);
+    free(path);
+    if (!have) return 0;
+    double age = (double)time(NULL) - (double)st.st_mtime;
+    if (age < 0) return 0;
+    *out = age;
+    return 1;
+}
+
+/* PoP: mm_load_model_metadata_disk_cache @ agent/model_metadata.py:_load_model_metadata_disk_cache */
+/* Processed OpenRouter metadata cache from disk: {} on ANY failure.
+ *
+ * The cli_ wrapper below read the file LINE BY LINE as strings; the reference parses JSON and
+ * keeps only entries whose value is an OBJECT, so a partially-written or hand-edited file
+ * degrades to "fewer models" rather than to garbage rows. Keys are stringified, which is what
+ * the reference's {str(key): value ...} does. */
+json_t *mm_load_model_metadata_disk_cache(void)
+{
+    char *path = mm_get_model_metadata_cache_path();
+    if (!path) return json_object();
+    json_t *raw = mm_load_json_dict_file(path);
+    free(path);
+    json_t *out = json_object();
+    for (size_t i = 0; i < raw->c.count; i++) {
+        json_t *v = raw->c.items[i];
+        if (v && v->type == JSON_OBJECT)
+            json_set(out, raw->c.keys[i], json_copy(v));
+    }
+    json_free(raw);
+    return out;
+}
+
 /* PoP: cli_agent_model_metadata__get_model_metadata_cache_path @ agent/model_metadata.py:_get_model_metadata_cache_path */
 
 /* Port of Python agent/model_metadata.py:_get_model_metadata_cache_path */
@@ -72,10 +131,12 @@ char *model_metadata_list_models(void) {
 int cli_agent_model_metadata__get_model_metadata_cache_path(
     const char *hermes_home, char *output, size_t output_size)
 {
-    if (!hermes_home || !output || output_size == 0) {
-        return -1;
-    }
-    snprintf(output, output_size, "%s/model_metadata_cache.json", hermes_home);
+    (void)hermes_home;   /* the path comes from HERMES_HOME via get_hermes_home() */
+    if (!output || output_size == 0) return -1;
+    char *path = mm_get_model_metadata_cache_path();
+    if (!path) return -1;
+    snprintf(output, output_size, "%s", path);
+    free(path);
     return 0;
 }
 
@@ -86,15 +147,11 @@ int cli_agent_model_metadata__get_model_metadata_cache_path(
 int cli_agent_model_metadata__model_metadata_disk_cache_age_seconds(
     const char *cache_path)
 {
-    if (!cache_path) {
-        return -1;
-    }
-    struct stat st;
-    if (stat(cache_path, &st) != 0) {
-        return -1;  /* file doesn't exist */
-    }
-    time_t now = time(NULL);
-    return (int)(now - st.st_mtime);
+    /* -1 == unknown (missing file or a negative age); otherwise whole seconds. */
+    (void)cache_path;   /* the memo path is derived, exactly as in the reference */
+    double age = 0;
+    if (!mm_model_metadata_disk_cache_age_seconds(&age)) return -1;
+    return (int)age;
 }
 
 /* PoP: cli_agent_model_metadata__load_model_metadata_disk_cache @ agent/model_metadata.py:_load_model_metadata_disk_cache */
@@ -104,22 +161,18 @@ int cli_agent_model_metadata__model_metadata_disk_cache_age_seconds(
 int cli_agent_model_metadata__load_model_metadata_disk_cache(
     const char *cache_path, char *entries[], int max_entries)
 {
-    if (!cache_path || !entries || max_entries <= 0) {
-        return 0;
-    }
-    FILE *f = fopen(cache_path, "r");
-    if (!f) {
-        return 0;
-    }
-    char line[1024];
+    /* The old body read the file LINE BY LINE as strings. The reference parses JSON and keeps
+     * only dict-valued entries; this wrapper returns those keys so callers that only need the
+     * names keep working, while mm_load_model_metadata_disk_cache() carries the real data. */
+    (void)cache_path;
+    if (!entries || max_entries <= 0) return 0;
+    json_t *doc = mm_load_model_metadata_disk_cache();
     int count = 0;
-    while (fgets(line, sizeof(line), f) && count < max_entries) {
-        size_t len = strlen(line);
-        if (len > 0 && line[len - 1] == '\n') line[len - 1] = '\0';
-        entries[count] = strdup(line);
+    for (size_t i = 0; i < doc->c.count && count < max_entries; i++) {
+        entries[count] = strdup(doc->c.keys[i]);
         if (entries[count]) count++;
     }
-    fclose(f);
+    json_free(doc);
     return count;
 }
 

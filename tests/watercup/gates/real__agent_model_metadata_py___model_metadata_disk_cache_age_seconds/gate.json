@@ -3,31 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_metadata_disk_cache_age_seconds",
+  "c_fn": "mm_model_metadata_disk_cache_age_seconds",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_metadata_disk_cache_age_seconds",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py___model_metadata_disk_cache_age_seconds"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"home\": \"/home/u\", \"mtime_offset\": -100}",
+    "{\"home\": \"/home/u\", \"mtime_offset\": -5}",
+    "{\"home\": \"/home/u\", \"mtime_offset\": 600}",
+    "{\"home\": \"/home/u\", \"mtime_offset\": null}"
+  ],
+  "note": "a file stamped in the FUTURE must read as unknown (None), not as a negative age that looks fresh forever",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 4/4 against LIVE Python. Two semantics the old int-returning C got wrong: the age is UNKNOWN (None) when the file is missing AND when the age is NEGATIVE -- a file stamped in the future (clock skew, restored backup) would otherwise look fresher than fresh and suppress the refresh forever. The gate utimes the memo into the future to pin that."
 }

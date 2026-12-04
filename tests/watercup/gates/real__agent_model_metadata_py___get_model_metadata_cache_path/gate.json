@@ -3,28 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_model_metadata_cache_path",
+  "c_fn": "mm_get_model_metadata_cache_path",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_get_model_metadata_cache_path",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP"
+  "classification": "PORTED",
+  "inputs": [
+    "{\"home\": \"/home/u\"}",
+    "{\"home\": \"/\"}",
+    "{\"home\": \"C:/Users/eman5/.hermes\"}"
+  ],
+  "note": "cache/openrouter_model_metadata.json under HERMES_HOME; the old C built model_metadata_cache.json in the wrong directory",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 3/3 against LIVE Python. The C built '<home>/model_metadata_cache.json' -- a different DIRECTORY (no cache/) and a different NAME ('model_metadata_cache' vs 'openrouter_model_metadata') -- so nothing the reference wrote was ever found here. Now _cache_file('openrouter_model_metadata.json')."
 }
