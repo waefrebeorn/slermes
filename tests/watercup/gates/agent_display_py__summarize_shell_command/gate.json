@@ -27,9 +27,10 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "REAL_GAP",
+  "classification": "UNMEASURED",
   "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__agent_display_py__summarize_shell_command"
-  ]
+  ],
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
 }
