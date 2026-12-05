@@ -28,5 +28,6 @@
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_fuzzy_match_py__fuzzy_find_and_replace"
-  ]
+  ],
+  "note": " ARITY DECODED: 'ValueError: arity:4' means the reference returns a 4-element tuple while the auto-twin's _SPECS expected a different count -- the twin is wrong, not the port. Fix the twin's _SPECS to the reference's real return shape before drawing any conclusion about the ladder, and check whether the harness folds its own branches (if it does, the twin needs trace() as well, per \u00a753)."
 }

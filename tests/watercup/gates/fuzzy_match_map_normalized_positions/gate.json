@@ -19,5 +19,6 @@
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_fuzzy_match_py___map_normalized_positions"
-  ]
+  ],
+  "note": " SIGNATURE DECODED: reference _map_normalized_positions(original, normalized, normalized_matches) with spans as (start,end) pairs; the gate raised 'TypeError: NoneType object is not iterable' because the auto-twin passed None for the third argument. Harness fixture format is 'orig|norm|s:e,s:e' (empty matches spec allowed) and the walk folds 17 WCUP_BRANCH/WCUP_LOOP sites, so this is another \u00a753 trace-mirroring twin -- do the twin and the fixtures together, not one first."
 }
