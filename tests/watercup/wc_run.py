@@ -1630,7 +1630,9 @@ def _evidence_note(gate_name: str) -> str:
 def run_cup_gate(gd, g, verbose=False):
     """Trace-cup diff: C cups vs LIVE-twin cups over the shared input walk.
     Returns (fail_count, detail_lines)."""
-    if (g.get("py_module") in UNTRACEABLE_MODULES
+    # A "source_exec" twin never imports the module: it execs only the named def blocks in a bare
+    # namespace, so the destructive module-level flows the denylist protects against cannot run.
+    if not g.get("twin_source_exec") and (g.get("py_module") in UNTRACEABLE_MODULES
             or g.get("py_fn") in UNTRACEABLE_FNS
             or (g.get("py_module"), g.get("py_fn")) in EXCLUDED_PAIRS):
         # Never build, never import this twin: either the live fn runs destructive flows, or it cannot be driven
