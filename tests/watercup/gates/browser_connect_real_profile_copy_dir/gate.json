@@ -1,0 +1,18 @@
+{
+  "name": "browser_connect_real_profile_copy_dir",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "real_profile_copy_dir",
+  "py_module": "hermes_cli/browser_connect.py",
+  "py_fn": "real_profile_copy_dir",
+  "inputs": [
+    "chrome",
+    "edge",
+    "brave",
+    "brave-origin",
+    "chromium"
+  ],
+  "classification": "REAL_GAP",
+  "note": "MEASURED, RED. The port is now real (returns <hermes home>/browser-profile/<browser> with the platform separator; the stub returned \"/tmp/hermes-profile-copy\" for every browser). The gate still mismatches because the runner gives the two sides DIFFERENT homes and the harness normalisation does not cover the C spelling: decoding the cups shows LIVE = \"b=brave;dir=<HOME>\\browser-profile\\brave\" while the C cup matches no candidate spelling tried (<HOME> with forward separator, the raw SLERMES home, the raw LOCALAPPDATA home). Next step is to print the C line itself from inside the harness rather than infer it from the cup. Fixing this also exposed a REAL port defect that is now fixed in src/cli/paths.c: hermes_get_home returned a mixed path (\"C:\\Users\\x/.slermes\") because the POSIX separator was appended to a home that already ended with one."
+}

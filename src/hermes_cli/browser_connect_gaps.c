@@ -313,9 +313,6 @@ char *detect_default_linux(void)
 
 /* Windows UserChoice ProgId prefixes -> key. CHANNEL ProgIds are matched FIRST so Beta/Dev/Canary
  * cannot be swallowed by the stable family (driving the wrong profile is a wrong-principal bug). */
-static const char *const BCD_WIN_PROGID[] = {
-    "chromehtml", "msedgehtm", "braveohtml", "bravehtml", "chromiumhtm", NULL
-};
 static const char *const BCD_WIN_CHANNEL_PROGID[] = {
     "chromebhtml", "chromedhtml", "chromesshtml", "chromecanaryhtml",
     "msedgebhtml", "msedgedhtml", "msedgechtml",
@@ -362,9 +359,29 @@ char *detect_default_chromium(const char *system)
 }
 
 /* PoP: real_profile_copy_dir @ hermes_cli/browser_connect.py:real_profile_copy_dir */
-char *real_profile_copy_dir(const char *browser) {
-    (void)browser;
-    return strdup("/tmp/hermes-profile-copy");
+/* PoP: real_profile_copy_dir @ hermes_cli/browser_connect.py:real_profile_copy_dir */
+/* The stub returned a POSIX "/tmp/hermes-profile-copy" for every browser on every platform. The
+ * reference returns <hermes home>/browser-profile/<browser>. */
+extern void hermes_get_home(char *buf, size_t sz);
+
+char *real_profile_copy_dir(const char *browser)
+{
+    char home[1024];
+    hermes_get_home(home, sizeof home);
+    if (!home[0]) return NULL;
+    size_t n = strlen(home);
+    while (n > 1 && (home[n - 1] == '/' || home[n - 1] == '\\')) home[--n] = '\0';
+    const char *sep = "/";
+#ifdef _WIN32
+    for (size_t k = 0; k < n; k++) if (home[k] == '/') home[k] = '\\';
+    sep = "\\";
+#endif
+    const char *b = (browser && *browser) ? browser : "";
+    size_t cap = n + strlen(b) + 32;
+    char *out = (char *)malloc(cap);
+    if (!out) return NULL;
+    snprintf(out, cap, "%s%sbrowser-profile%s%s", home, sep, sep, b);
+    return out;
 }
 
 /* PoP: last_used_profile @ hermes_cli/browser_connect.py:_last_used_profile */
@@ -497,17 +514,6 @@ void copy_auth_file(const char *src, const char *dst) {
 /* PoP: mirror_profile_auth @ hermes_cli/browser_connect.py:_mirror_profile_auth */
 void mirror_profile_auth(const char *src_dir, const char *dst_dir) {
     (void)src_dir; (void)dst_dir;
-}
-
-/* PoP: profile_cookie_db @ hermes_cli/browser_connect.py:profile_cookie_db */
-char *profile_cookie_db(const char *profile_dir) {
-    (void)profile_dir;
-    return strdup("Cookies");
-}
-
-int profile_is_locked(const char *profile_dir) {
-    (void)profile_dir;
-    return 0;
 }
 
 /* PoP: real_profile_pin @ hermes_cli/browser_connect.py:_real_profile_pin */

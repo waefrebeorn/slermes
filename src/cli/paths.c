@@ -43,7 +43,17 @@ static void resolve_slermes_home(char *buf, size_t sz) {
     }
     hermes_user_home(buf, sz);
     size_t n = strlen(buf);
+    /* Join with the platform separator and NORMALISE what is already there: hermes_user_home can
+     * hand back a POSIX-style home, and "%s/.slermes" then produced "C:\\Users\\x/.slermes" -- a
+     * mixed path that Windows APIs accept but that never compares equal to the same directory spelled
+     * with backslashes. Every consumer that builds or compares paths inherited the inconsistency. */
+    while (n > 1 && (buf[n - 1] == '/' || buf[n - 1] == '\\')) n--;
+#ifdef _WIN32
+    for (size_t k = 0; k < n; k++) if (buf[k] == '/') buf[k] = '\\';
+    snprintf(buf + n, sz > n ? sz - n : 0, "\\.slermes");
+#else
     snprintf(buf + n, sz > n ? sz - n : 0, "/.slermes");
+#endif
 }
 
 /* Where the Windows profile actually is.

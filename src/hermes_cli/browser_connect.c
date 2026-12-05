@@ -436,7 +436,6 @@ int hermes_cli_browser_connect_u_detach_kwargs(const char *arg) {
 int hermes_cli_browser_connect_u_wait_for_browser_debug_ready_or_it(const char *arg) {
     /* Python: ready/exited/starting classifier. Arg = "state\tport\ttimeout". */
     if (!arg || !*arg) { printf("starting\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
     const char *state = arg;
     if (strcmp(state, "ready") == 0 || strcmp(state, "exited") == 0 || strcmp(state, "starting") == 0) {
         printf("%s\n", state);
