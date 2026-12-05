@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "format_session_db_unavailable",
-  "py_module": "hermes_state.py",
+  "py_module": "storage_user_copy.py",
   "py_fn": "format_session_db_unavailable",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to storage_user_copy.py: the gate named a module that does not def format_session_db_unavailable (metadata lie, it could only ever report ERROR)."
 }

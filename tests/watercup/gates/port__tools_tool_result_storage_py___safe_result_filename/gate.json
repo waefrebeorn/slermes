@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_safe_result_filename",
-  "py_module": "tools/tool_result_storage.py",
+  "py_module": "tools/results.py",
   "py_fn": "_safe_result_filename",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to tools/results.py: the gate named a module that does not def _safe_result_filename (metadata lie, it could only ever report ERROR)."
 }

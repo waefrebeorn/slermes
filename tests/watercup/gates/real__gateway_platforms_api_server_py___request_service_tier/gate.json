@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_request_service_tier",
-  "py_module": "gateway/platforms/api_server.py",
+  "py_module": "gateway/platforms/api_server_request_options.py",
   "py_fn": "_request_service_tier",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/platforms/api_server_request_options.py: the gate named a module that does not def _request_service_tier (metadata lie, it could only ever report ERROR)."
 }

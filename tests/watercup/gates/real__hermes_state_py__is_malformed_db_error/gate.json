@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_malformed_db_error",
-  "py_module": "hermes_state.py",
+  "py_module": "storage_errors.py",
   "py_fn": "is_malformed_db_error",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to storage_errors.py: the gate named a module that does not def is_malformed_db_error (metadata lie, it could only ever report ERROR)."
 }

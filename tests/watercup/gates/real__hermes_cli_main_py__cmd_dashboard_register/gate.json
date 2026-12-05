@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cmd_dashboard_register",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/dashboard_register.py",
   "py_fn": "cmd_dashboard_register",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py__cmd_dashboard_register"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/dashboard_register.py: the gate named a module that does not def cmd_dashboard_register (metadata lie, it could only ever report ERROR)."
 }

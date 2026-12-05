@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_checkpoint_blocked",
-  "py_module": "agent/conversation_compression.py",
+  "py_module": "agent/conversation_compression_checkpoint.py",
   "py_fn": "_checkpoint_blocked",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/conversation_compression_checkpoint.py: the gate named a module that does not def _checkpoint_blocked (metadata lie, it could only ever report ERROR)."
 }

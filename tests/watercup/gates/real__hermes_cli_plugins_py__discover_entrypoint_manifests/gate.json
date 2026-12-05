@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "discover_entrypoint_manifests",
-  "py_module": "hermes_cli/plugins.py",
+  "py_module": "hermes_cli/plugins_discovery.py",
   "py_fn": "discover_entrypoint_manifests",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_cli/plugins_discovery.py: the gate named a module that does not def discover_entrypoint_manifests (metadata lie, it could only ever report ERROR)."
 }

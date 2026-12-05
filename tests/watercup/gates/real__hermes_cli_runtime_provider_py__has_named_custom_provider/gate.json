@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "has_named_custom_provider",
-  "py_module": "hermes_cli/runtime_provider.py",
+  "py_module": "hermes_cli/runtime_provider_custom.py",
   "py_fn": "has_named_custom_provider",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_cli/runtime_provider_custom.py: the gate named a module that does not def has_named_custom_provider (metadata lie, it could only ever report ERROR)."
 }

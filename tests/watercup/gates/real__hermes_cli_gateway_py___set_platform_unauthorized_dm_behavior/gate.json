@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_set_platform_unauthorized_dm_behavior",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_setup_wizard.py",
   "py_fn": "_set_platform_unauthorized_dm_behavior",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py___set_platform_unauthorized_dm_behavior"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_setup_wizard.py: the gate named a module that does not def _set_platform_unauthorized_dm_behavior (metadata lie, it could only ever report ERROR)."
 }

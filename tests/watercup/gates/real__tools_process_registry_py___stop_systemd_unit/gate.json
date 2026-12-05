@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_stop_systemd_unit",
-  "py_module": "tools/process_registry.py",
+  "py_module": "gateway/systemd_scope.py",
   "py_fn": "_stop_systemd_unit",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_process_registry_py___stop_systemd_unit"
-  ]
+  ],
+  "note": "py_module re-pointed to gateway/systemd_scope.py: the gate named a module that does not def _stop_systemd_unit (metadata lie, it could only ever report ERROR)."
 }

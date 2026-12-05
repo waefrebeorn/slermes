@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_determine_mime_type",
-  "py_module": "tools/vision_tools.py",
+  "py_module": "tools/vision_tools_image_prep.py",
   "py_fn": "_determine_mime_type",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/vision_tools_image_prep.py: the gate named a module that does not def _determine_mime_type (metadata lie, it could only ever report ERROR)."
 }

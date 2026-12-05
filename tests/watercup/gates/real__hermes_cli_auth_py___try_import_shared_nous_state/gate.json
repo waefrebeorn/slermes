@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_try_import_shared_nous_state",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_try_import_shared_nous_state",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py___try_import_shared_nous_state"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/auth_nous.py: the gate named a module that does not def _try_import_shared_nous_state (metadata lie, it could only ever report ERROR)."
 }

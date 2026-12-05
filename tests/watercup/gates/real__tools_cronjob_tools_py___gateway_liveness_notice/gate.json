@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_gateway_liveness_notice",
-  "py_module": "tools/cronjob_tools.py",
+  "py_module": "cron/job_args.py",
   "py_fn": "_gateway_liveness_notice",
   "inputs": [
     true,
@@ -23,5 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to cron/job_args.py: the gate named a module that does not def _gateway_liveness_notice (metadata lie, it could only ever report ERROR)."
 }

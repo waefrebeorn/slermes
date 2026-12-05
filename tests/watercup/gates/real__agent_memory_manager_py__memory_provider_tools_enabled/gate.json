@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "memory_provider_tools_enabled",
-  "py_module": "agent/memory_manager.py",
+  "py_module": "agent/memory_manager_tools.py",
   "py_fn": "memory_provider_tools_enabled",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "agent_memory_manager_py__memory_provider_tools_enabled"
-  ]
+  ],
+  "note": "py_module re-pointed to agent/memory_manager_tools.py: the gate named a module that does not def memory_provider_tools_enabled (metadata lie, it could only ever report ERROR)."
 }

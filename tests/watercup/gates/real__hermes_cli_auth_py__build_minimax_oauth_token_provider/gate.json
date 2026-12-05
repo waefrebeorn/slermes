@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "build_minimax_oauth_token_provider",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_minimax.py",
   "py_fn": "build_minimax_oauth_token_provider",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py__build_minimax_oauth_token_provider"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/auth_minimax.py: the gate named a module that does not def build_minimax_oauth_token_provider (metadata lie, it could only ever report ERROR)."
 }

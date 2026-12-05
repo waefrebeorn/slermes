@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "detect_zai_endpoint",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_zai_kimi.py",
   "py_fn": "detect_zai_endpoint",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py__detect_zai_endpoint"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/auth_zai_kimi.py: the gate named a module that does not def detect_zai_endpoint (metadata lie, it could only ever report ERROR)."
 }

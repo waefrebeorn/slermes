@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_install_target_python",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/old_updater_main.py",
   "py_fn": "_resolve_install_target_python",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py___resolve_install_target_python"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/old_updater_main.py: the gate named a module that does not def _resolve_install_target_python (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_compaction_summary_message",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "session_rules/turns.py",
   "py_fn": "is_compaction_summary_message",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to session_rules/turns.py: the gate named a module that does not def is_compaction_summary_message (metadata lie, it could only ever report ERROR)."
 }

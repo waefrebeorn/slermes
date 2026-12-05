@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_platform_status",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_setup_wizard.py",
   "py_fn": "_platform_status",
   "inputs": [
     "hello",
@@ -30,5 +30,6 @@
   "supersedes": [
     "hermes_cli_gateway_platform_status",
     "hermes_cli_gateway_py___platform_status"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_setup_wizard.py: the gate named a module that does not def _platform_status (metadata lie, it could only ever report ERROR)."
 }

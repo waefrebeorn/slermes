@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_safe_command_preview",
-  "py_module": "tools/terminal_tool.py",
+  "py_module": "tools/terminal_tool_guards.py",
   "py_fn": "_safe_command_preview",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/terminal_tool_guards.py: the gate named a module that does not def _safe_command_preview (metadata lie, it could only ever report ERROR)."
 }

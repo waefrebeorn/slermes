@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_refresh_minimax_oauth_state",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_minimax.py",
   "py_fn": "_refresh_minimax_oauth_state",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py___refresh_minimax_oauth_state"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/auth_minimax.py: the gate named a module that does not def _refresh_minimax_oauth_state (metadata lie, it could only ever report ERROR)."
 }

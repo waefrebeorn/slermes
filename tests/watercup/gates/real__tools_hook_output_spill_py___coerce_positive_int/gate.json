@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_coerce_positive_int",
-  "py_module": "tools/hook_output_spill.py",
+  "py_module": "tools/results.py",
   "py_fn": "_coerce_positive_int",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/results.py: the gate named a module that does not def _coerce_positive_int (metadata lie, it could only ever report ERROR)."
 }

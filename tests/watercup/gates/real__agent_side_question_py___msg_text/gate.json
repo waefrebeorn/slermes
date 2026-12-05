@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_msg_text",
-  "py_module": "agent/side_question.py",
+  "py_module": "agent/background_review.py",
   "py_fn": "_msg_text",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/background_review.py: the gate named a module that does not def _msg_text (metadata lie, it could only ever report ERROR)."
 }

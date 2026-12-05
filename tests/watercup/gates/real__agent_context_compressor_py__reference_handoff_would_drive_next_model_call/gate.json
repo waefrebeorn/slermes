@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "reference_handoff_would_drive_next_model_call",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/context_compressor_handoff_drive.py",
   "py_fn": "reference_handoff_would_drive_next_model_call",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/context_compressor_handoff_drive.py: the gate named a module that does not def reference_handoff_would_drive_next_model_call (metadata lie, it could only ever report ERROR)."
 }

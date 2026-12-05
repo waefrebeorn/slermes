@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_scan_cron_prompt",
-  "py_module": "tools/cronjob_tools.py",
+  "py_module": "cron/prompt_scan.py",
   "py_fn": "_scan_cron_prompt",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to cron/prompt_scan.py: the gate named a module that does not def _scan_cron_prompt (metadata lie, it could only ever report ERROR)."
 }

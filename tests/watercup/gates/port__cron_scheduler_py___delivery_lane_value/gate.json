@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_delivery_lane_value",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_delivery_lane_value",
   "inputs": [
     "hello",
@@ -34,5 +34,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to cron/scheduler_delivery.py: the gate named a module that does not def _delivery_lane_value (metadata lie, it could only ever report ERROR)."
 }

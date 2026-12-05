@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "load_cli_config",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_config_load.py",
   "py_fn": "load_cli_config",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/cli_config_load.py: the gate named a module that does not def load_cli_config (metadata lie, it could only ever report ERROR)."
 }

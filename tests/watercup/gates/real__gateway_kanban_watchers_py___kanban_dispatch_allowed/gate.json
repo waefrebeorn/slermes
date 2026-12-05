@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_kanban_dispatch_allowed",
-  "py_module": "gateway/kanban_watchers.py",
+  "py_module": "gateway/kanban_watchers_common.py",
   "py_fn": "_kanban_dispatch_allowed",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/kanban_watchers_common.py: the gate named a module that does not def _kanban_dispatch_allowed (metadata lie, it could only ever report ERROR)."
 }

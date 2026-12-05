@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_pinned_guard",
-  "py_module": "tools/skill_manager_tool.py",
+  "py_module": "tools/skill_manager_guards.py",
   "py_fn": "_pinned_guard",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_skill_manager_tool_py___pinned_guard"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/skill_manager_guards.py: the gate named a module that does not def _pinned_guard (metadata lie, it could only ever report ERROR)."
 }

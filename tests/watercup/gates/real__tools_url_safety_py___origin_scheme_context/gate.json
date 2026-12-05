@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_origin_scheme_context",
-  "py_module": "tools/url_safety.py",
+  "py_module": "utils/url_safety.py",
   "py_fn": "_origin_scheme_context",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to utils/url_safety.py: the gate named a module that does not def _origin_scheme_context (metadata lie, it could only ever report ERROR)."
 }

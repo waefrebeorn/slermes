@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "build_bundle_invocation_message",
-  "py_module": "cli.py",
+  "py_module": "agent/skill_bundles.py",
   "py_fn": "build_bundle_invocation_message",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/skill_bundles.py: the gate named a module that does not def build_bundle_invocation_message (metadata lie, it could only ever report ERROR)."
 }

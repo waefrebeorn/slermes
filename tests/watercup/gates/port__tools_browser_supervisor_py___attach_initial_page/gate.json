@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_attach_initial_page",
-  "py_module": "tools/browser_supervisor.py",
+  "py_module": "browser/supervisor.py",
   "py_fn": "_attach_initial_page",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to browser/supervisor.py: the gate named a module that does not def _attach_initial_page (metadata lie, it could only ever report ERROR)."
 }

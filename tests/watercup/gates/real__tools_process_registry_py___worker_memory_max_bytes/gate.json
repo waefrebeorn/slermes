@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_worker_memory_max_bytes",
-  "py_module": "tools/process_registry.py",
+  "py_module": "gateway/systemd_scope.py",
   "py_fn": "_worker_memory_max_bytes",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/systemd_scope.py: the gate named a module that does not def _worker_memory_max_bytes (metadata lie, it could only ever report ERROR)."
 }

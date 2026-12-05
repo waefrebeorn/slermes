@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_driver_binary_available",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_driver.py",
   "py_fn": "cua_driver_binary_available",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/computer_use/cua_backend_driver.py: the gate named a module that does not def cua_driver_binary_available (metadata lie, it could only ever report ERROR)."
 }

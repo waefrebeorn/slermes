@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "realign_markdown_tables",
-  "py_module": "cli.py",
+  "py_module": "agent/markdown_tables.py",
   "py_fn": "realign_markdown_tables",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/markdown_tables.py: the gate named a module that does not def realign_markdown_tables (metadata lie, it could only ever report ERROR)."
 }

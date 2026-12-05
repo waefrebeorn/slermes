@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_to_openai_base_url",
-  "py_module": "agent/auxiliary_client.py",
+  "py_module": "agent/auxiliary_openai_url.py",
   "py_fn": "_to_openai_base_url",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/auxiliary_openai_url.py: the gate named a module that does not def _to_openai_base_url (metadata lie, it could only ever report ERROR)."
 }

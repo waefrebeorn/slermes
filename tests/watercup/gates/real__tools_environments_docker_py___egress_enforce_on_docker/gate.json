@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_egress_enforce_on_docker",
-  "py_module": "tools/environments/docker.py",
+  "py_module": "tools/environments/docker_egress.py",
   "py_fn": "_egress_enforce_on_docker",
   "inputs": [
     true,
@@ -26,5 +26,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_environments_docker_py___egress_enforce_on_docker"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/environments/docker_egress.py: the gate named a module that does not def _egress_enforce_on_docker (metadata lie, it could only ever report ERROR)."
 }

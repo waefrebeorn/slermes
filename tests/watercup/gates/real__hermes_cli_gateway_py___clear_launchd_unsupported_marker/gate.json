@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_clear_launchd_unsupported_marker",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "_clear_launchd_unsupported_marker",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py___clear_launchd_unsupported_marker"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def _clear_launchd_unsupported_marker (metadata lie, it could only ever report ERROR)."
 }

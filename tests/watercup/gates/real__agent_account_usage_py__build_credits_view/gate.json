@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "build_credits_view",
-  "py_module": "agent/account_usage.py",
+  "py_module": "agent/account_usage_nous.py",
   "py_fn": "build_credits_view",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/account_usage_nous.py: the gate named a module that does not def build_credits_view (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_happy_eyeballs_create_connection",
-  "py_module": "agent/process_bootstrap.py",
+  "py_module": "hermes_bootstrap.py",
   "py_fn": "_happy_eyeballs_create_connection",
   "inputs": [
     0,
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_bootstrap.py: the gate named a module that does not def _happy_eyeballs_create_connection (metadata lie, it could only ever report ERROR)."
 }

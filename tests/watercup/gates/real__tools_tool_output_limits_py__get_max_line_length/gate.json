@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_max_line_length",
-  "py_module": "tools/tool_output_limits.py",
+  "py_module": "tools/results.py",
   "py_fn": "get_max_line_length",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/results.py: the gate named a module that does not def get_max_line_length (metadata lie, it could only ever report ERROR)."
 }

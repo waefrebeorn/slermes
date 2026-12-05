@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_handle_process",
-  "py_module": "tools/process_registry.py",
+  "py_module": "tools/process_manage_tool.py",
   "py_fn": "_handle_process",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/process_manage_tool.py: the gate named a module that does not def _handle_process (metadata lie, it could only ever report ERROR)."
 }

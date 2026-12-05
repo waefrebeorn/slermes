@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_install_skin_light_mode_hook",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_install_skin_light_mode_hook",
   "inputs": [
     "hello",
@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/cli_render.py: the gate named a module that does not def _install_skin_light_mode_hook (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_hermes_repo_root_aliases",
-  "py_module": "tools/environments/local.py",
+  "py_module": "tools/environments/local_pythonpath.py",
   "py_fn": "_build_hermes_repo_root_aliases",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/environments/local_pythonpath.py: the gate named a module that does not def _build_hermes_repo_root_aliases (metadata lie, it could only ever report ERROR)."
 }

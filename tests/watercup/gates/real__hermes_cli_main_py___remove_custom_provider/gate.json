@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_remove_custom_provider",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_provider_setup.py",
   "py_fn": "_remove_custom_provider",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py___remove_custom_provider"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/main_provider_setup.py: the gate named a module that does not def _remove_custom_provider (metadata lie, it could only ever report ERROR)."
 }

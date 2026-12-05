@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_normalize_job_optional_text",
-  "py_module": "cron/jobs.py",
+  "py_module": "cron/jobs_normalize.py",
   "py_fn": "_normalize_job_optional_text",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to cron/jobs_normalize.py: the gate named a module that does not def _normalize_job_optional_text (metadata lie, it could only ever report ERROR)."
 }

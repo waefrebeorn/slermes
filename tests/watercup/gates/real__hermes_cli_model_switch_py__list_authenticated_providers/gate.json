@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "list_authenticated_providers",
-  "py_module": "hermes_cli/model_switch.py",
+  "py_module": "hermes_cli/model_switch_providers.py",
   "py_fn": "list_authenticated_providers",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_cli/model_switch_providers.py: the gate named a module that does not def list_authenticated_providers (metadata lie, it could only ever report ERROR)."
 }

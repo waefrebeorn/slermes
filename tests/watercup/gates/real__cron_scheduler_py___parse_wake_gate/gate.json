@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_parse_wake_gate",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_prompt.py",
   "py_fn": "_parse_wake_gate",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "cron_scheduler_py___parse_wake_gate"
-  ]
+  ],
+  "note": "py_module re-pointed to cron/scheduler_prompt.py: the gate named a module that does not def _parse_wake_gate (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_reply_anchor_for_event",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/platforms/base.py",
   "py_fn": "_reply_anchor_for_event",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/platforms/base.py: the gate named a module that does not def _reply_anchor_for_event (metadata lie, it could only ever report ERROR)."
 }

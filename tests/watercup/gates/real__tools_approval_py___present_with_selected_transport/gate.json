@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_present_with_selected_transport",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_prompt.py",
   "py_fn": "_present_with_selected_transport",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/approval_prompt.py: the gate named a module that does not def _present_with_selected_transport (metadata lie, it could only ever report ERROR)."
 }

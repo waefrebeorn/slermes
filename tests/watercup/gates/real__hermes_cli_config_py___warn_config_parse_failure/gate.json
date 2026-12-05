@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_warn_config_parse_failure",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_read_errors.py",
   "py_fn": "_warn_config_parse_failure",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_cli/config_read_errors.py: the gate named a module that does not def _warn_config_parse_failure (metadata lie, it could only ever report ERROR)."
 }

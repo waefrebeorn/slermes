@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_background_review_preflight",
-  "py_module": "tools/skill_manager_tool.py",
+  "py_module": "tools/skill_manager_guards.py",
   "py_fn": "_background_review_preflight",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_skill_manager_tool_py___background_review_preflight"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/skill_manager_guards.py: the gate named a module that does not def _background_review_preflight (metadata lie, it could only ever report ERROR)."
 }

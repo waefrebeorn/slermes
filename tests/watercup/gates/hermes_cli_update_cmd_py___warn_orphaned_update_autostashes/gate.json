@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_warn_orphaned_update_autostashes",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_stash.py",
   "py_fn": "_warn_orphaned_update_autostashes",
   "inputs": [
     "hello",
@@ -31,5 +31,6 @@
   "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___warn_orphaned_update_autostashes"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/update_cmd_stash.py: the gate named a module that does not def _warn_orphaned_update_autostashes (metadata lie, it could only ever report ERROR)."
 }

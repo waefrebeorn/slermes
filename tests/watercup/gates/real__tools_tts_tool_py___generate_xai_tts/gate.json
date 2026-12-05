@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_generate_xai_tts",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/providers.py",
   "py_fn": "_generate_xai_tts",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to speech/synthesis/providers.py: the gate named a module that does not def _generate_xai_tts (metadata lie, it could only ever report ERROR)."
 }

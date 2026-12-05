@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_should_emit_cleanup_session_finalize",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_shutdown.py",
   "py_fn": "_should_emit_cleanup_session_finalize",
   "inputs": [
     "hello",
@@ -31,5 +31,6 @@
   "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__cli_py___should_emit_cleanup_session_finalize"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/cli_shutdown.py: the gate named a module that does not def _should_emit_cleanup_session_finalize (metadata lie, it could only ever report ERROR)."
 }

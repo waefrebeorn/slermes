@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "launchd_status",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "launchd_status",
   "inputs": [
     true,
@@ -26,5 +26,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py__launchd_status"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def launchd_status (metadata lie, it could only ever report ERROR)."
 }

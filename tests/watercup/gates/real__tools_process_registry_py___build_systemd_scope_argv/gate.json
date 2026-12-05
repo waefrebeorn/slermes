@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_systemd_scope_argv",
-  "py_module": "tools/process_registry.py",
+  "py_module": "gateway/systemd_scope.py",
   "py_fn": "_build_systemd_scope_argv",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/systemd_scope.py: the gate named a module that does not def _build_systemd_scope_argv (metadata lie, it could only ever report ERROR)."
 }

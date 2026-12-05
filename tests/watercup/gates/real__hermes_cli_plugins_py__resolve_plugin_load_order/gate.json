@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_plugin_load_order",
-  "py_module": "hermes_cli/plugins.py",
+  "py_module": "hermes_cli/plugins_manifest.py",
   "py_fn": "resolve_plugin_load_order",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_plugins_resolve_plugin_load_order"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/plugins_manifest.py: the gate named a module that does not def resolve_plugin_load_order (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validate_cron_script_path",
-  "py_module": "tools/cronjob_tools.py",
+  "py_module": "cron/job_args.py",
   "py_fn": "_validate_cron_script_path",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to cron/job_args.py: the gate named a module that does not def _validate_cron_script_path (metadata lie, it could only ever report ERROR)."
 }

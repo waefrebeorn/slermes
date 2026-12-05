@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_backfill_optional_provenance",
-  "py_module": "tools/skills_sync.py",
+  "py_module": "tools/skills_sync_optional.py",
   "py_fn": "_backfill_optional_provenance",
   "inputs": [
     true,
@@ -23,5 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/skills_sync_optional.py: the gate named a module that does not def _backfill_optional_provenance (metadata lie, it could only ever report ERROR)."
 }

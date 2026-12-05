@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "divert_session_transcript_jsonl",
-  "py_module": "hermes_state.py",
+  "py_module": "session_rescue.py",
   "py_fn": "divert_session_transcript_jsonl",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to session_rescue.py: the gate named a module that does not def divert_session_transcript_jsonl (metadata lie, it could only ever report ERROR)."
 }

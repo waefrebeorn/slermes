@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_preflight_job_config",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_preflight.py",
   "py_fn": "_preflight_job_config",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "cron_scheduler_py___preflight_job_config"
-  ]
+  ],
+  "note": "py_module re-pointed to cron/scheduler_preflight.py: the gate named a module that does not def _preflight_job_config (metadata lie, it could only ever report ERROR)."
 }

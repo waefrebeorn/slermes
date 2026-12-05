@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "skill_matches_platform",
-  "py_module": "tools/skills_tool.py",
+  "py_module": "agent/skill_utils.py",
   "py_fn": "skill_matches_platform",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_skills_tool_py__skill_matches_platform"
-  ]
+  ],
+  "note": "py_module re-pointed to agent/skill_utils.py: the gate named a module that does not def skill_matches_platform (metadata lie, it could only ever report ERROR)."
 }

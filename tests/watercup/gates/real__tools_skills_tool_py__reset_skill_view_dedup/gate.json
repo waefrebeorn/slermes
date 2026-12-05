@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "reset_skill_view_dedup",
-  "py_module": "tools/skills_tool.py",
+  "py_module": "tools/skills_tool_dedup.py",
   "py_fn": "reset_skill_view_dedup",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_skills_tool_py__reset_skill_view_dedup"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/skills_tool_dedup.py: the gate named a module that does not def reset_skill_view_dedup (metadata lie, it could only ever report ERROR)."
 }

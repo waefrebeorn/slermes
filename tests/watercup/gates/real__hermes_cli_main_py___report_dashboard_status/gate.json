@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_report_dashboard_status",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_dashboard.py",
   "py_fn": "_report_dashboard_status",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py___report_dashboard_status"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/main_dashboard.py: the gate named a module that does not def _report_dashboard_status (metadata lie, it could only ever report ERROR)."
 }

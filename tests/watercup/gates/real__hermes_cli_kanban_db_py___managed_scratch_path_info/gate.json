@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_managed_scratch_path_info",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_workspace.py",
   "py_fn": "_managed_scratch_path_info",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_kanban_db_py___managed_scratch_path_info"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/kanban_db_workspace.py: the gate named a module that does not def _managed_scratch_path_info (metadata lie, it could only ever report ERROR)."
 }

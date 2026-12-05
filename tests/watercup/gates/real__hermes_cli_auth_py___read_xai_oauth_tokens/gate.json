@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_read_xai_oauth_tokens",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_xai.py",
   "py_fn": "_read_xai_oauth_tokens",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py___read_xai_oauth_tokens"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/auth_xai.py: the gate named a module that does not def _read_xai_oauth_tokens (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_cua_driver_cmd",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_driver.py",
   "py_fn": "resolve_cua_driver_cmd",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_computer_use_cua_backend_py__resolve_cua_driver_cmd"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/computer_use/cua_backend_driver.py: the gate named a module that does not def resolve_cua_driver_cmd (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "heal_forked_single_use_oauth_grants",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_oauth_grants.py",
   "py_fn": "heal_forked_single_use_oauth_grants",
   "inputs": [
     "hello",
@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/auth_oauth_grants.py: the gate named a module that does not def heal_forked_single_use_oauth_grants (metadata lie, it could only ever report ERROR)."
 }

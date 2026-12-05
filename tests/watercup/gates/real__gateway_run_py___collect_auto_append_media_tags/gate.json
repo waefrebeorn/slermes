@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_collect_auto_append_media_tags",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_media_append.py",
   "py_fn": "_collect_auto_append_media_tags",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "gateway_run_collect_auto_append_media_tags"
-  ]
+  ],
+  "note": "py_module re-pointed to gateway/run_media_append.py: the gate named a module that does not def _collect_auto_append_media_tags (metadata lie, it could only ever report ERROR)."
 }

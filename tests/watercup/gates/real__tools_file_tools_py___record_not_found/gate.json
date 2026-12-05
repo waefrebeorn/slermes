@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_record_not_found",
-  "py_module": "tools/file_tools.py",
+  "py_module": "tools/file_tools_read_tracking.py",
   "py_fn": "_record_not_found",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_file_tools_py___record_not_found"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/file_tools_read_tracking.py: the gate named a module that does not def _record_not_found (metadata lie, it could only ever report ERROR)."
 }

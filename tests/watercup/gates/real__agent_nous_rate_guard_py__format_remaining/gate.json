@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "format_remaining",
-  "py_module": "agent/nous_rate_guard.py",
+  "py_module": "gateway/chat_mute.py",
   "py_fn": "format_remaining",
   "inputs": [
     0.0,
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/chat_mute.py: the gate named a module that does not def format_remaining (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_client_ip",
-  "py_module": "hermes_cli/dashboard_auth/routes.py",
+  "py_module": "plugins/platforms/a2a/adapter.py",
   "py_fn": "_client_ip",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to plugins/platforms/a2a/adapter.py: the gate named a module that does not def _client_ip (metadata lie, it could only ever report ERROR)."
 }

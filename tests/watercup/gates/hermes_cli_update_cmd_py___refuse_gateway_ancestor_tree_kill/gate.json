@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_refuse_gateway_ancestor_tree_kill",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_windows.py",
   "py_fn": "_refuse_gateway_ancestor_tree_kill",
   "inputs": [
     0,
@@ -31,5 +31,6 @@
   "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___refuse_gateway_ancestor_tree_kill"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/update_cmd_windows.py: the gate named a module that does not def _refuse_gateway_ancestor_tree_kill (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_skip_configured_section",
-  "py_module": "hermes_cli/setup.py",
+  "py_module": "hermes_cli/setup_migration.py",
   "py_fn": "_skip_configured_section",
   "inputs": [
     "hello",
@@ -31,5 +31,6 @@
   "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
   "supersedes": [
     "port__hermes_cli_setup_py___skip_configured_section"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/setup_migration.py: the gate named a module that does not def _skip_configured_section (metadata lie, it could only ever report ERROR)."
 }

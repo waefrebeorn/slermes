@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_todo_snapshot_is_only_content",
-  "py_module": "agent/conversation_compression.py",
+  "py_module": "agent/conversation_compression_scaffolding.py",
   "py_fn": "_todo_snapshot_is_only_content",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/conversation_compression_scaffolding.py: the gate named a module that does not def _todo_snapshot_is_only_content (metadata lie, it could only ever report ERROR)."
 }

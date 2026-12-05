@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "refresh_launchd_plist_if_needed",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "refresh_launchd_plist_if_needed",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py__refresh_launchd_plist_if_needed"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def refresh_launchd_plist_if_needed (metadata lie, it could only ever report ERROR)."
 }

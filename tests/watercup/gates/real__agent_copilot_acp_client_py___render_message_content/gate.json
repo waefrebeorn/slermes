@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_render_message_content",
-  "py_module": "agent/copilot_acp_client.py",
+  "py_module": "agent/acp_client.py",
   "py_fn": "_render_message_content",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/acp_client.py: the gate named a module that does not def _render_message_content (metadata lie, it could only ever report ERROR)."
 }

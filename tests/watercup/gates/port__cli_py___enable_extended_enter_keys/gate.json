@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_enable_extended_enter_keys",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_terminal_input.py",
   "py_fn": "_enable_extended_enter_keys",
   "inputs": [
     "hello",
@@ -33,5 +33,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/cli_terminal_input.py: the gate named a module that does not def _enable_extended_enter_keys (metadata lie, it could only ever report ERROR)."
 }

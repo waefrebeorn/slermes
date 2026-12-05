@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_find_stale_dashboard_pids",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_dashboard.py",
   "py_fn": "_find_stale_dashboard_pids",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py___find_stale_dashboard_pids"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/main_dashboard.py: the gate named a module that does not def _find_stale_dashboard_pids (metadata lie, it could only ever report ERROR)."
 }

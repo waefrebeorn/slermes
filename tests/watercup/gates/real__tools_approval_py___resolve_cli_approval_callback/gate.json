@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_cli_approval_callback",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_context.py",
   "py_fn": "_resolve_cli_approval_callback",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/approval_context.py: the gate named a module that does not def _resolve_cli_approval_callback (metadata lie, it could only ever report ERROR)."
 }

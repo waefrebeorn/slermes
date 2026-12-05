@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_headers",
-  "py_module": "agent/monitoring/gateway_health_export.py",
+  "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "_resolve_headers",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/monitoring/otlp_exporter.py: the gate named a module that does not def _resolve_headers (metadata lie, it could only ever report ERROR)."
 }

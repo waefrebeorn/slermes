@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dashboard_install_plugin",
-  "py_module": "hermes_cli/plugins_cmd.py",
+  "py_module": "hermes_cli/plugins_cmd_install.py",
   "py_fn": "dashboard_install_plugin",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_plugins_cmd_py__dashboard_install_plugin"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/plugins_cmd_install.py: the gate named a module that does not def dashboard_install_plugin (metadata lie, it could only ever report ERROR)."
 }

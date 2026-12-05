@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_job_script_with_claim_heartbeat",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_script.py",
   "py_fn": "_run_job_script_with_claim_heartbeat",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to cron/scheduler_script.py: the gate named a module that does not def _run_job_script_with_claim_heartbeat (metadata lie, it could only ever report ERROR)."
 }

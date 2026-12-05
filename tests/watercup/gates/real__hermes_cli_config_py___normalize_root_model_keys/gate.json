@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_normalize_root_model_keys",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_model_section.py",
   "py_fn": "_normalize_root_model_keys",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "config_normalize_root_model_keys"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/config_model_section.py: the gate named a module that does not def _normalize_root_model_keys (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_split_text_for_tts",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/delivery.py",
   "py_fn": "_split_text_for_tts",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to speech/synthesis/delivery.py: the gate named a module that does not def _split_text_for_tts (metadata lie, it could only ever report ERROR)."
 }

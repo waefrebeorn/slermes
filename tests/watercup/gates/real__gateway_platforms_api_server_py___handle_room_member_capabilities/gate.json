@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_handle_room_member_capabilities",
-  "py_module": "gateway/platforms/api_server.py",
+  "py_module": "gateway/platforms/api_server_room_grants.py",
   "py_fn": "_handle_room_member_capabilities",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/platforms/api_server_room_grants.py: the gate named a module that does not def _handle_room_member_capabilities (metadata lie, it could only ever report ERROR)."
 }

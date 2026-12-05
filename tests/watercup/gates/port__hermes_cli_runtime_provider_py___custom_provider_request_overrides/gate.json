@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_custom_provider_request_overrides",
-  "py_module": "hermes_cli/runtime_provider.py",
+  "py_module": "hermes_cli/runtime_provider_custom.py",
   "py_fn": "_custom_provider_request_overrides",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/runtime_provider_custom.py: the gate named a module that does not def _custom_provider_request_overrides (metadata lie, it could only ever report ERROR)."
 }

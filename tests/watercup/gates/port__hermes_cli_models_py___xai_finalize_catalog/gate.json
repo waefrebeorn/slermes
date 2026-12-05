@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_models_xai_finalize_catalog",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_catalog_static.py",
   "py_fn": "_xai_finalize_catalog",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/models_catalog_static.py: the gate named a module that does not def _xai_finalize_catalog (metadata lie, it could only ever report ERROR)."
 }

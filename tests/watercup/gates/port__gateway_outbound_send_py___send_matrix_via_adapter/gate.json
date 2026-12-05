@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_send_matrix_via_adapter",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "gateway/outbound/senders.py",
   "py_fn": "_send_matrix_via_adapter",
   "inputs": [
     "hello",
@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to gateway/outbound/senders.py: the gate named a module that does not def _send_matrix_via_adapter (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_prompt_auth_credentials_choice",
-  "py_module": "hermes_cli/model_setup_flows.py",
+  "py_module": "hermes_cli/model_setup_flows_common.py",
   "py_fn": "_prompt_auth_credentials_choice",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___prompt_auth_credentials_choice"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/model_setup_flows_common.py: the gate named a module that does not def _prompt_auth_credentials_choice (metadata lie, it could only ever report ERROR)."
 }

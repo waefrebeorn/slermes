@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_action_result_from",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_parse.py",
   "py_fn": "_action_result_from",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "tools_computer_use_cua_backend_py___action_result_from"
-  ]
+  ],
+  "note": "py_module re-pointed to tools/computer_use/cua_backend_parse.py: the gate named a module that does not def _action_result_from (metadata lie, it could only ever report ERROR)."
 }

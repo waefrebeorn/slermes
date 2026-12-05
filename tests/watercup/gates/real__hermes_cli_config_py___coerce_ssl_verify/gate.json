@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_coerce_ssl_verify",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_providers.py",
   "py_fn": "_coerce_ssl_verify",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_config_py___coerce_ssl_verify"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/config_providers.py: the gate named a module that does not def _coerce_ssl_verify (metadata lie, it could only ever report ERROR)."
 }

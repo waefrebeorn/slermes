@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_git_untracked_paths",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_stash.py",
   "py_fn": "_git_untracked_paths",
   "inputs": [
     "hello",
@@ -34,5 +34,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/update_cmd_stash.py: the gate named a module that does not def _git_untracked_paths (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_launchctl_domain_unsupported",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "_launchctl_domain_unsupported",
   "inputs": [
     0,
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py___launchctl_domain_unsupported"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def _launchctl_domain_unsupported (metadata lie, it could only ever report ERROR)."
 }

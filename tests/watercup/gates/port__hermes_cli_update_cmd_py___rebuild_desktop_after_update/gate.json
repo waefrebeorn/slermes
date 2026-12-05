@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_rebuild_desktop_after_update",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/old_updater_deps.py",
   "py_fn": "_rebuild_desktop_after_update",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_78it6eub.txt",
@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/old_updater_deps.py: the gate named a module that does not def _rebuild_desktop_after_update (metadata lie, it could only ever report ERROR)."
 }

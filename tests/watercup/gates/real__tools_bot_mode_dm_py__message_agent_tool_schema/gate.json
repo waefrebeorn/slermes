@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "message_agent_tool_schema",
-  "py_module": "tools/bot_mode_dm.py",
+  "py_module": "tools/message_agent_tool.py",
   "py_fn": "message_agent_tool_schema",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/message_agent_tool.py: the gate named a module that does not def message_agent_tool_schema (metadata lie, it could only ever report ERROR)."
 }

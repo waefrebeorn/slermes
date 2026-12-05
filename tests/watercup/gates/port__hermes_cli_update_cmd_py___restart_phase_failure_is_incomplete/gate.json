@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_restart_phase_failure_is_incomplete",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_restart_phase_failure_is_incomplete",
   "inputs": [
     "hello",
@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "py_module re-pointed to hermes_cli/update_cmd_fleet.py: the gate named a module that does not def _restart_phase_failure_is_incomplete (metadata lie, it could only ever report ERROR)."
 }

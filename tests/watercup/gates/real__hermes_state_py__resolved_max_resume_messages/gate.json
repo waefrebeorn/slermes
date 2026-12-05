@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolved_max_resume_messages",
-  "py_module": "hermes_state.py",
+  "py_module": "storage_limits.py",
   "py_fn": "resolved_max_resume_messages",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to storage_limits.py: the gate named a module that does not def resolved_max_resume_messages (metadata lie, it could only ever report ERROR)."
 }

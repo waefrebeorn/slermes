@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_invalidate_tokens_on_client_change",
-  "py_module": "tools/mcp_oauth.py",
+  "py_module": "tools/mcp/oauth.py",
   "py_fn": "_invalidate_tokens_on_client_change",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/mcp/oauth.py: the gate named a module that does not def _invalidate_tokens_on_client_change (metadata lie, it could only ever report ERROR)."
 }

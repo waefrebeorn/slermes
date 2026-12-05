@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_valid_system_prompt_section_id",
-  "py_module": "hermes_cli/plugins.py",
+  "py_module": "hermes_cli/plugins_dispatch.py",
   "py_fn": "is_valid_system_prompt_section_id",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_plugins_py__is_valid_system_prompt_section_id"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/plugins_dispatch.py: the gate named a module that does not def is_valid_system_prompt_section_id (metadata lie, it could only ever report ERROR)."
 }

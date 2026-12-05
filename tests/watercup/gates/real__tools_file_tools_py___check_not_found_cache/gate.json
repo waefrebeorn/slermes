@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_check_not_found_cache",
-  "py_module": "tools/file_tools.py",
+  "py_module": "tools/file_tools_read_tracking.py",
   "py_fn": "_check_not_found_cache",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/file_tools_read_tracking.py: the gate named a module that does not def _check_not_found_cache (metadata lie, it could only ever report ERROR)."
 }

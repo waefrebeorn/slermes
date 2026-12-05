@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "launchd_stop",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "launchd_stop",
   "inputs": [
     "hello",
@@ -29,5 +29,6 @@
   "classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_gateway_py__launchd_stop"
-  ]
+  ],
+  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def launchd_stop (metadata lie, it could only ever report ERROR)."
 }

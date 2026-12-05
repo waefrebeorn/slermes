@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_listing_group_label",
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/tool_search_catalog.py",
   "py_fn": "_listing_group_label",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/tool_search_catalog.py: the gate named a module that does not def _listing_group_label (metadata lie, it could only ever report ERROR)."
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_send_target",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "gateway/outbound/targets.py",
   "py_fn": "resolve_send_target",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to gateway/outbound/targets.py: the gate named a module that does not def resolve_send_target (metadata lie, it could only ever report ERROR)."
 }

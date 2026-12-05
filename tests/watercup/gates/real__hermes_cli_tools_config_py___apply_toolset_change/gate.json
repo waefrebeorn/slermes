@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_apply_toolset_change",
-  "py_module": "hermes_cli/tools_config.py",
+  "py_module": "hermes_cli/tools_config_mcp.py",
   "py_fn": "_apply_toolset_change",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to hermes_cli/tools_config_mcp.py: the gate named a module that does not def _apply_toolset_change (metadata lie, it could only ever report ERROR)."
 }

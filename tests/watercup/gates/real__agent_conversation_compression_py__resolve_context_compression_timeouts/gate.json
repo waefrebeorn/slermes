@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_context_compression_timeouts",
-  "py_module": "agent/conversation_compression.py",
+  "py_module": "agent/conversation_compression_deadline.py",
   "py_fn": "resolve_context_compression_timeouts",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to agent/conversation_compression_deadline.py: the gate named a module that does not def resolve_context_compression_timeouts (metadata lie, it could only ever report ERROR)."
 }

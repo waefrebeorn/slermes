@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_hermes_owned_pythonpath_and_runtime_markers",
-  "py_module": "tools/environments/local.py",
+  "py_module": "tools/environments/local_pythonpath.py",
   "py_fn": "_strip_hermes_owned_pythonpath_and_runtime_markers",
   "inputs": [
     "hello",
@@ -26,5 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP"
+  "classification": "REAL_GAP",
+  "note": "py_module re-pointed to tools/environments/local_pythonpath.py: the gate named a module that does not def _strip_hermes_owned_pythonpath_and_runtime_markers (metadata lie, it could only ever report ERROR)."
 }
