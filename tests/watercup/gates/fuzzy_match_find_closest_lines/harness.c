@@ -123,7 +123,6 @@ static void trace_find_closest(const char *old_string, const char *content,
     sel[0] = '\0';
 
     int empty_in = !old_string || !*old_string || !content || !*content;
-    WCUP_BRANCH(empty_in);                                     /* B1 */
     if (empty_in) {
         WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
         char cup[32];
@@ -138,7 +137,6 @@ static void trace_find_closest(const char *old_string, const char *content,
     size_t cn = split_lines(content, &cl);
 
     int no_lines = on == 0 || cn == 0;
-    WCUP_BRANCH(no_lines);                                     /* B2 */
     if (no_lines) {
         free_lines(ol, on); free_lines(cl, cn);
         WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
@@ -151,21 +149,18 @@ static void trace_find_closest(const char *old_string, const char *content,
 
     /* anchor: first line stripped; if blank, first non-blank line stripped */
     char *anchor = strip_dup(ol[0]);
-    WCUP_BRANCH(anchor[0] == '\0');                            /* B3 */
     if (anchor[0] == '\0') {
         free(anchor);
         anchor = NULL;
         for (size_t i = 0; i < on; i++) {
             char *st = strip_dup(ol[i]);
             int nonblank = st[0] != '\0';
-            WCUP_BRANCH(nonblank);                             /* B4 */
             if (nonblank && !anchor)
                 anchor = st;
             else
                 free(st);
         }
         int have_anchor = anchor != NULL;
-        WCUP_BRANCH(!have_anchor);                             /* B5 */
         if (!have_anchor) {
             free_lines(ol, on); free_lines(cl, cn);
             WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
@@ -185,12 +180,10 @@ static void trace_find_closest(const char *old_string, const char *content,
     for (size_t i = 0; i < cn; i++) {
         char *st = strip_dup(cl[i]);
         int blank = st[0] == '\0';
-        WCUP_BRANCH(blank);                                    /* B6 */
         double ratio = 0.0;
         if (!blank) {
             ratio = seq_ratio(anchor, alen, st, strlen(st));
             int hits = ratio > 0.3;
-            WCUP_BRANCH(hits);                                 /* B7 */
             if (hits) {
                 if (nsc >= scap) {
                     scap = scap ? scap * 2 : 8;
@@ -204,7 +197,6 @@ static void trace_find_closest(const char *old_string, const char *content,
         free(st);
     }
     int none_scored = nsc == 0;
-    WCUP_BRANCH(none_scored);                                  /* B8 */
     if (none_scored) {
         free(sc); free(anchor); free_lines(ol, on); free_lines(cl, cn);
         WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
@@ -234,7 +226,6 @@ static void trace_find_closest(const char *old_string, const char *content,
         int dup = 0;
         for (size_t s = 0; s < nseen; s++)
             if (seen_s[s] == start && seen_e[s] == end) { dup = 1; break; }
-        WCUP_BRANCH(dup);                                      /* B9 */
         if (dup) continue;
         if (nseen >= sccap2) {
             sccap2 = sccap2 ? sccap2 * 2 : 8;
@@ -250,7 +241,6 @@ static void trace_find_closest(const char *old_string, const char *content,
         nemitted++;
     }
     int nothing_emitted = nemitted == 0;
-    WCUP_BRANCH(nothing_emitted);                              /* B10 */
 
     free(seen_s); free(seen_e); free(sc); free(anchor);
     free_lines(ol, on); free_lines(cl, cn);
