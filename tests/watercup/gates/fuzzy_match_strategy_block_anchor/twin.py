@@ -1,88 +1,51 @@
-"""twin for tools/fuzzy_match.py:_strategy_block_anchor (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:_strategy_block_anchor.
+
+Cup = walk + value. The walk is reproduced branch-for-branch from the harness: branch(plines < 2); when
+plines>=2 the first/last pattern lines are compared against the window's first/last content lines with
+whitespace stripped (branch per window, a second branch only when the first line hits, ncand++ on both);
+branch(ncand == 1); then per candidate branch(plines <= 2) and branch(matches != NULL) -- which the harness
+reads off the C pointer, so the equivalent here is bool(spans) from the same call.
+
+Fixture format: "<pattern>\t<content>" with literal \n / \t escape pairs decoded exactly like the harness.
+"""
+import os
+import sys
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('out', 'size_t', 'nmatch')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
+from watercup_py import Cup
+
+QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
+_NS = None
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
+def _load():
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    from tools import fuzzy_match as m
+    return m
 
 
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
+def _decode(s):
+    out = []
+    i = 0
+    while i < len(s):
+        if s[i] == "\\" and i + 1 < len(s) and s[i + 1] in "nt":
+            out.append("\n" if s[i + 1] == "n" else "\t")
+            i += 2
+        else:
+            out.append(s[i])
+            i += 1
+    return "".join(out)
 
 
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
+def _strip(s):
+    return s.strip(" \t")
 
 
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _fmt(spans):
+    if not spans:
+        return "[]"
+    return ";".join("%d-%d" % (int(s[0]), int(s[1])) for s in spans)
 
 
 class _Twin(TwinBase):
@@ -90,9 +53,51 @@ class _Twin(TwinBase):
     PY_FN = "_strategy_block_anchor"
     C_FN = "fuzzy_match_strategy_block_anchor"
 
-    def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+    def _fields(self, idx, inputs):
+        raw = _decode(inputs[idx])
+        pattern, _, content = raw.partition("\t")
+        return pattern, content
+
+    def call(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        pattern, content = self._fields(idx, inputs)
+        return _fmt(_NS._strategy_block_anchor(content, pattern))
+
+    def trace(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        pattern, content = self._fields(idx, inputs)
+        c = Cup(getattr(self, "_cup_label", self.C_FN))
+        pl = pattern.split("\n")
+        plines = len(pl)
+        c.branch(plines < 2)
+        if plines >= 2:
+            first = _strip(pl[0])
+            last = _strip(pattern.split("\n", 1)[1])
+            clines = content.split("\n")
+            ncand = 0
+            if len(clines) >= plines:
+                for i in range(0, len(clines) - plines + 1):
+                    if _strip(clines[i]) == first:
+                        c.branch(True)
+                        if _strip(clines[i + plines - 1]) == last:
+                            c.branch(True)
+                            ncand += 1
+                        else:
+                            c.branch(False)
+                    else:
+                        c.branch(False)
+            c.branch(ncand == 1)
+            spans = _NS._strategy_block_anchor(content, pattern)
+            for _ in range(ncand):
+                c.branch(plines <= 2)
+                c.branch(bool(spans))
+        spans = _NS._strategy_block_anchor(content, pattern)
+        c.valstr(_fmt(spans))
+        return c.finalize()
 
 
 _t = _Twin()
