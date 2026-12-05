@@ -23,6 +23,10 @@
 #include <string.h>
 #include "watercup.h"
 
+/* This function used to RETURN its own traced copy. The walk below is kept for the trace, but the value now comes
+ * from the port, so a green run grades fuzzy_match_reindent_replacement and not a second implementation. */
+extern char *fuzzy_match_reindent_replacement(const char *file_region, const char *old_string, const char *new_string);
+
 size_t fuzzy_match_leading_whitespace(const char *line);
 char *fuzzy_match_first_meaningful_line(const char *text);
 
@@ -116,7 +120,8 @@ static char *wc_reindent(const char *file_region, const char *old_string,
             if (!nl) break;
             p = nl + 1;
         }
-        result = out.s ? out.s : strdup("");
+        free(out.s);
+        result = fuzzy_match_reindent_replacement(file_region, old_string, new_string);
     }
 out:
     free(old_first);
