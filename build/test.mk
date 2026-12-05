@@ -968,3 +968,44 @@ check:
 # What changed since last git pull (upstream Python diff)
 what-changed:
 	@cd .. && git log --oneline @{u}..HEAD --name-only -- '*.py' 2>/dev/null | head -40
+
+# ─── Water-cup workflow entry points (see docs/WORKFLOW.md) ───────────────────
+# One place for the three things that are done every cycle, so nobody re-invents
+# the flags and nobody debugs a stale archive again.
+
+WC_RUN      ?= tests/watercup/wc_run.py
+WC_ARCHIVE  ?= tests/watercup/build/_all_objects.a
+WC_PROBE_IN ?=
+WC_PROBE_OUT?= tests/watercup/build/wc_probe.exe
+WC_PROBE_OBJS ?= lib/libyaml/yaml.o lib/libjson/json.o
+
+# Doctor: the two failures that have silently invalidated results before.
+wc-doctor:
+	@ok=1; \
+	if [ ! -f "$(WC_ARCHIVE)" ]; then echo "DOCTOR: no archive yet (first gate run creates it)"; exit 0; fi; \
+	dup=$$($(AR) t "$(WC_ARCHIVE)" | sort | uniq -d); \
+	if [ -n "$$dup" ]; then \
+	  echo "DOCTOR FAIL: duplicate archive members (ld takes the FIRST = stale):"; \
+	  echo "$$dup" | sed 's/^/    /'; \
+	  echo "  fix: $(AR) d $(WC_ARCHIVE) <member>  then re-add with the ABSOLUTE path"; ok=0; \
+	fi; \
+	newer=$$(find src lib -name '*.o' -newer "$(WC_ARCHIVE)" 2>/dev/null | head -5); \
+	if [ -n "$$newer" ]; then \
+	  echo "DOCTOR WARN: object newer than the archive — gates will measure the OLD code:"; \
+	  echo "$$newer" | sed 's/^/    /'; \
+	  echo "  fix: $(AR) rcsP $(WC_ARCHIVE) \$$(cd . && pwd -W)/<each .o>  (absolute member names)"; ok=0; \
+	fi; \
+	[ $$ok -eq 1 ] && echo "DOCTOR: archive consistent"
+
+# Batch: many gates, one invocation, one verdict.
+wc-batch:
+	@test -n "$(GATES)" || { echo 'usage: make wc-batch GATES="gate_a gate_b"'; exit 2; }
+	$(PY) $(WC_RUN) $(GATES) -v
+
+# Probe: compile ONE fixture driver against loose objects (seconds, not minutes).
+wc-probe:
+	@test -n "$(WC_PROBE_IN)" || { echo 'usage: make wc-probe WC_PROBE_IN=probe.c [WC_PROBE_OBJS="x.o"]'; exit 2; }
+	$(CC) -std=c11 -O1 -Iinclude -Isrc -Ilib -Ilib/libyaml -Ilib/libjson \
+	  -o "$(WC_PROBE_OUT)" "$(WC_PROBE_IN)" $(WC_PROBE_OBJS) \
+	  -Wl,--allow-multiple-definition -lws2_32 -lcrypt32 -lbcrypt
+	@echo "probe built: $(WC_PROBE_OUT) — run it, compare RAW text against the live Python, then certify"

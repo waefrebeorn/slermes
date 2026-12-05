@@ -109,7 +109,9 @@ static int is_valid_snapshot_name(const char *name) {
 
 /* AG26: Port of Python agent/curator_backup.py:_read_manifest().
  * AG26: Port of Python tools/skills_sync.py:_read_manifest().
- * AG26: Port of Python hermes_cli/profile_distribution.py:read_manifest().
+ * NOT a port of hermes_cli/profile_distribution.py:read_manifest(): that one reads distribution.yaml
+ * through the YAML loader and builds a DistributionManifest, while this one reads manifest.json and
+ * returns the raw object. The old annotation claimed a parity that does not exist.
  */
 static json_node_t *read_manifest(const char *snap_dir) {
     if (!snap_dir) return NULL;

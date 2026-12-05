@@ -1,0 +1,38 @@
+{
+  "name": "hermes_cli_profile_distribution_py__read_manifest",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "hermes_cli_profile_distribution_read_manifest_json",
+  "py_module": "hermes_cli/profile_distribution.py",
+  "py_fn": "read_manifest",
+  "inputs": [
+    "bmFtZTogbmVvCg==",
+    "bmFtZTogbmVvCnZlcnNpb246IDEuMi4wCmRlc2NyaXB0aW9uOiBkCmhlcm1lc19yZXF1aXJlczogJz49MScKYXV0aG9yOiBtZQpsaWNlbnNlOiBNSVQK",
+    "dmVyc2lvbjogMS4wCg==",
+    "bmFtZTogJycK",
+    "LSBhCg==",
+    "bmFtZTogeApkaXN0cmlidXRpb25fb3duZWQ6IC8gYSAvICwgYgo=",
+    "bmFtZTogeApkaXN0cmlidXRpb25fb3duZWQ6CiAgLSAvYS8KICAtIGIKICAtICcgICcK",
+    "bmFtZTogICBzcGFjZWQgICAK",
+    "bmFtZTogeAp2ZXJzaW9uOiAnJwo="
+  ],
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "lib/libyaml",
+    "-I",
+    "src"
+  ],
+  "previous_classification": null,
+  "classification": "REAL_GAP",
+  "note": "Fixture is the content of <profile>/distribution.yaml; both sides make a temp DIRECTORY because the reference takes a profile dir. Cup is canonical JSON, \"null\" (no manifest) or \"error\" (from_dict rejects). Covers: defaults (version 0.1.0), name stripping, blank/missing name, non-mapping document, non-list distribution_owned, path stripping with empty entries dropped, and falsy optionals omitted.\n\nNot measured: env_requires items (EnvRequirement.from_dict is a separate, unported unit)."
+}
