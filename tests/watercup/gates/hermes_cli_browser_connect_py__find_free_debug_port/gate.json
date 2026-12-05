@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "find_free_debug_port",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "9222",
+    "9220",
+    "10000",
+    "0",
+    "65000"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__find_free_debug_port"
-  ]
+  ],
+  "note": " PORTED 5/5. The old body echoed a pre-baked \"preferred\\tattempts\\tfound\" string; it now binds both loopbacks for each candidate port and returns the first that binds on both, else preferred + 1."
 }

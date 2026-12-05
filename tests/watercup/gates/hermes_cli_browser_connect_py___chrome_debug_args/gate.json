@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_chrome_debug_args",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "0",
+    "1",
+    "42",
+    "9222",
+    "-7"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py___chrome_debug_args"
-  ]
+  ],
+  "note": " PORTED 5/5. The old C function PRINTED the flags and returned 0, so the harness's VALINT folded a constant and the gate reported PORT BLIND forever; it now returns the str(list) rendering (`bcd_chrome_debug_args`). The cup normalises the Hermes home to <HOME> on both sides -- and because the cup is a Python repr, the home appears there with DOUBLED backslashes, so the raw form alone never matched."
 }

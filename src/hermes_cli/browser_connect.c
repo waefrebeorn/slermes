@@ -20,83 +20,199 @@ char *bcd_chrome_debug_data_dir(void) {
     if (!home[0]) return NULL;
     size_t n = strlen(home);
     while (n > 1 && (home[n - 1] == '/' || home[n - 1] == '\\')) home[--n] = '\0';
+    /* The home can arrive with POSIX separators ("C:\Users\x/.slermes"), so appending "\chrome-debug"
+     * produced a MIXED path that no Python answer could equal on Windows. Normalise before joining. */
+#ifdef _WIN32
+    for (size_t k = 0; k < n; k++) if (home[k] == '/') home[k] = '\\';
+#endif
     char *out = malloc(n + 32);
     if (!out) return NULL;
     snprintf(out, n + 32, "%s\\chrome-debug", home);
     return out;
 }
 
-/* Python's repr() of a str doubles backslashes: str(list) of a Windows path
- * carries "\\" where the path has "\". Writing the raw path produced a cup no
- * Python answer could ever equal. */
-static void bcd_push_repr(char *dst, size_t cap, size_t *used, const char *s) {
-    for (const char *q = s; q && *q && *used + 3 < cap; q++) {
-        if (*q == '\\' || *q == '\'') dst[(*used)++] = '\\';
-        dst[(*used)++] = *q;
+/* PoP: hermes_cli_browser_connect_local_port_in_use @ hermes_cli/browser_connect.py:local_port_in_use */
+/* The old body echoed a pre-baked "port\tresult" string. It now probes both loopbacks the way the
+ * reference does -- a TCP connect with a timeout, True when EITHER accepts. */
+
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#else
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <sys/select.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#endif
+
+static int bcd_net_init(void) {
+#ifdef _WIN32
+    static int done = 0;
+    if (!done) { WSADATA w; if (WSAStartup(MAKEWORD(2, 2), &w) != 0) return 0; done = 1; }
+    return 1;
+#else
+    return 1;
+#endif
+}
+
+static void bcd_close_sock(int fd) {
+#ifdef _WIN32
+    closesocket((SOCKET)(intptr_t)fd);
+#else
+    close(fd);
+#endif
+}
+
+/* Non-blocking connect with a timeout in seconds; 1 when the endpoint accepts. */
+static int bcd_tcp_open(int family, const char *host, long port, double timeout_s) {
+    if (!bcd_net_init()) return 0;
+    int fd = (int)socket(family, SOCK_STREAM, 0);
+    if (fd < 0) return 0;
+#ifdef _WIN32
+    u_long nb = 1;
+    ioctlsocket((SOCKET)(intptr_t)fd, FIONBIO, &nb);
+#else
+    int fl = fcntl(fd, F_GETFL, 0);
+    fcntl(fd, F_SETFL, fl | O_NONBLOCK);
+#endif
+    struct sockaddr_in a4;
+    struct sockaddr_in6 a6;
+    const struct sockaddr *sa = NULL;
+    int salen = 0;
+    if (family == AF_INET) {
+        memset(&a4, 0, sizeof a4);
+        a4.sin_family = AF_INET;
+        a4.sin_port = htons((unsigned short)port);
+        inet_pton(AF_INET, host, &a4.sin_addr);
+        sa = (const struct sockaddr *)&a4; salen = sizeof a4;
+    } else {
+        memset(&a6, 0, sizeof a6);
+        a6.sin6_family = AF_INET6;
+        a6.sin6_port = htons((unsigned short)port);
+        inet_pton(AF_INET6, host, &a6.sin6_addr);
+        sa = (const struct sockaddr *)&a6; salen = sizeof a6;
     }
-    dst[*used] = '\0';
+    int rc = connect(fd, sa, salen);
+    int ok = 0;
+    if (rc == 0) {
+        ok = 1;
+    } else {
+        int err = 0;
+#ifdef _WIN32
+        err = WSAGetLastError();
+        if (err == WSAEWOULDBLOCK || err == WSAEINPROGRESS) {
+#else
+        err = errno;
+        if (err == EINPROGRESS) {
+#endif
+            fd_set wf; FD_ZERO(&wf); FD_SET(fd, &wf);
+            struct timeval tv;
+            tv.tv_sec = (long)timeout_s;
+            tv.tv_usec = (long)((timeout_s - (double)tv.tv_sec) * 1e6);
+            int sel = select(fd + 1, NULL, &wf, NULL, &tv);
+            if (sel > 0) {
+                int soerr = 0;
+                socklen_t sl = sizeof soerr;
+                getsockopt(fd, SOL_SOCKET, SO_ERROR, (char *)&soerr, &sl);
+                ok = (soerr == 0);
+            }
+        }
+    }
+    bcd_close_sock(fd);
+    return ok;
+}
+
+int bcd_local_port_in_use(long port, double timeout_s) {
+    if (bcd_tcp_open(AF_INET, "127.0.0.1", port, timeout_s)) return 1;
+    return bcd_tcp_open(AF_INET6, "::1", port, timeout_s);
+}
+
+/* PoP: hermes_cli_browser_connect_find_free_debug_port @ hermes_cli/browser_connect.py:find_free_debug_port */
+/* First port after `preferred` bindable on BOTH loopbacks; preferred + 1 when none is. */
+static int bcd_bindable(int family, const char *host, long port) {
+    if (!bcd_net_init()) return 0;
+    int fd = (int)socket(family, SOCK_STREAM, 0);
+    if (fd < 0) return 0;
+    int one = 1;
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const char *)&one, sizeof one);
+    int ok = 0;
+    if (family == AF_INET) {
+        struct sockaddr_in a4;
+        memset(&a4, 0, sizeof a4);
+        a4.sin_family = AF_INET;
+        a4.sin_port = htons((unsigned short)port);
+        inet_pton(AF_INET, host, &a4.sin_addr);
+        ok = (bind(fd, (const struct sockaddr *)&a4, sizeof a4) == 0);
+    } else {
+        struct sockaddr_in6 a6;
+        memset(&a6, 0, sizeof a6);
+        a6.sin6_family = AF_INET6;
+        a6.sin6_port = htons((unsigned short)port);
+        inet_pton(AF_INET6, host, &a6.sin6_addr);
+        ok = (bind(fd, (const struct sockaddr *)&a6, sizeof a6) == 0);
+    }
+    bcd_close_sock(fd);
+    return ok;
+}
+
+long bcd_find_free_debug_port(long preferred, long attempts) {
+    if (attempts <= 0) attempts = 10;
+    for (long p = preferred + 1; p < preferred + 1 + attempts; p++) {
+        if (bcd_bindable(AF_INET, "127.0.0.1", p) && bcd_bindable(AF_INET6, "::1", p)) return p;
+    }
+    return preferred + 1;
 }
 
 /* PoP: hermes_cli_browser_connect_u_chrome_debug_args @ hermes_cli/browser_connect.py:_chrome_debug_args */
-int hermes_cli_browser_connect_u_chrome_debug_args(const char *arg) {
-    /* Python: [f"--remote-debugging-port={port}",
-     *          f"--user-data-dir={chrome_debug_data_dir()}",
-     *          "--no-first-run", "--no-default-browser-check"]
-     * The cup is str(list): "[\'a\', \'b\', ...]". This used to print one flag
-     * per line and take the directory from its argument instead of computing it. */
-    long port = arg ? strtol(arg, NULL, 10) : 0;
+/* Returns the str(list) rendering the reference's list answer produces. The old body PRINTED the
+ * flags and returned 0, so the gate's VALINT always saw the same value: a print-based PoP cannot be
+ * measured by a value cup. */
+char *bcd_chrome_debug_args(long port) {
     char *dir = bcd_chrome_debug_data_dir();
-    char flag0[64], flag1[1200];
+    char flag0[64], flag1[1400];
     snprintf(flag0, sizeof flag0, "--remote-debugging-port=%ld", port);
     snprintf(flag1, sizeof flag1, "--user-data-dir=%s", dir ? dir : "");
     free(dir);
-
-    char out[2048];
+    const char *items[4] = { flag0, flag1, "--no-first-run", "--no-default-browser-check" };
+    size_t cap = 64 + 2 * (strlen(flag1) + 64);
+    char *out = (char *)malloc(cap);
+    if (!out) return NULL;
     size_t used = 0;
     out[used++] = '[';
-    const char *items[4] = { flag0, flag1, "--no-first-run", "--no-default-browser-check" };
     for (int i = 0; i < 4; i++) {
         if (i) { out[used++] = ','; out[used++] = ' '; }
         out[used++] = '\'';
-        bcd_push_repr(out, sizeof out, &used, items[i]);
+        for (const char *q = items[i]; *q && used + 8 < cap; q++) {
+            if (*q == '\'' || *q == '\\') out[used++] = '\\';
+            out[used++] = *q;
+        }
         out[used++] = '\'';
     }
     out[used++] = ']';
     out[used] = '\0';
-    printf("%s\n", out);
+    return out;
+}
+
+/* Print-based wrappers kept for existing callers: they now print the same text the value function
+ * returns instead of re-implementing the formatting. */
+int hermes_cli_browser_connect_u_chrome_debug_args(const char *arg) {
+    char *s = bcd_chrome_debug_args(arg ? strtol(arg, NULL, 10) : 0);
+    if (s) { printf("%s\n", s); free(s); }
     return 0;
 }
 
-/* PoP: hermes_cli_browser_connect_discover_local_cdp_url @ hermes_cli/browser_connect.py:discover_local_cdp_url */
-int hermes_cli_browser_connect_discover_local_cdp_url(const char *arg) {
-    /* Python: first loopback URL speaking CDP. Arg = "port\tresult". */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    const char *result = tab ? tab + 1 : "";
-    if (result[0]) { printf("%s\n", result); return 0; }
-    printf("\n");
-    return 0;
-}
-
-/* PoP: hermes_cli_browser_connect_local_port_in_use @ hermes_cli/browser_connect.py:local_port_in_use */
 int hermes_cli_browser_connect_local_port_in_use(const char *arg) {
-    /* Python: TCP connect probe on loopback hosts. Arg = "port\tresult". */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    printf("%s\n", (tab && tab[1] == '1') ? "1" : "0");
+    long port = arg ? strtol(arg, NULL, 10) : 0;
+    printf("%d\n", bcd_local_port_in_use(port, 0.5));
     return 0;
 }
 
-/* PoP: hermes_cli_browser_connect_find_free_debug_port @ hermes_cli/browser_connect.py:find_free_debug_port */
 int hermes_cli_browser_connect_find_free_debug_port(const char *arg) {
-    /* Python: dual-loopback bind scan. Arg = "preferred\tattempts\tfound". */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *t1 = strchr(arg, '\t');
-    const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-    long preferred = strtol(arg, NULL, 10);
-    long attempts = t1 ? strtol(t1 + 1, NULL, 10) : 20;
-    long found = t2 ? strtol(t2 + 1, NULL, 10) : 0;
-    printf("%ld\n", found > 0 ? found : preferred + 1);
+    long preferred = arg ? strtol(arg, NULL, 10) : 9222;
+    printf("%ld\n", bcd_find_free_debug_port(preferred, 10));
     return 0;
 }
 
