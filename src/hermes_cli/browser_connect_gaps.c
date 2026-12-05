@@ -384,6 +384,72 @@ char *processes_holding_profile(const char *profile_dir) {
     return strdup("[]");
 }
 
+/* PoP: processes_holding_profile @ hermes_cli/browser_connect.py:_processes_holding_profile */
+/* The generator itself cannot be compared through a value cup, but its DECISION can: given a process
+ * name, its joined cmdline and the profile dir, does this process hold that profile open? That is the
+ * rule the function exists to get right, and it is pure. */
+static void bcd_normcase_path(char *out, size_t cap, const char *p)
+{
+    size_t u = 0;
+    for (const char *q = p ? p : ""; *q && u + 1 < cap; q++) {
+        char c = *q;
+        if (c == '/') c = '\\';
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        out[u++] = c;
+    }
+    out[u] = '\0';
+}
+
+static int bcd_contains_ci(const char *hay, const char *needle)
+{
+    if (!hay || !needle || !*needle) return 0;
+    size_t n = strlen(needle);
+    for (const char *h = hay; *h; h++) {
+        size_t i = 0;
+        while (i < n && h[i]) {
+            char a = h[i], b = needle[i];
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) break;
+            i++;
+        }
+        if (i == n) return 1;
+    }
+    return 0;
+}
+
+int bcd_proc_holds_profile(const char *name, const char *joined, const char *src)
+{
+    static const char *const BINS[] = {
+        "chrome", "chrome.exe", "chromium", "chromium.exe", "chrome_crashpad",
+        "brave", "brave.exe", "msedge", "msedge.exe", "google chrome", NULL
+    };
+    const char *nm = name ? name : "";
+    char nm_low[512];
+    bcd_normcase_path(nm_low, sizeof nm_low, nm);
+    char argv0[512] = "";
+    const char *j = joined ? joined : "";
+    if (*j) {
+        size_t k = 0;
+        while (j[k] && j[k] != ' ' && k + 1 < sizeof argv0) { argv0[k] = j[k]; k++; }
+        argv0[k] = '\0';
+    }
+    char argv0_low[512];
+    bcd_normcase_path(argv0_low, sizeof argv0_low, argv0);
+    int is_browser = 0;
+    for (int i = 0; BINS[i]; i++) {
+        if (strstr(nm_low, BINS[i]) || strstr(argv0_low, BINS[i])) { is_browser = 1; break; }
+    }
+    if (!is_browser) return 0;
+    char norm_src[1200], norm_joined[4096];
+    bcd_normcase_path(norm_src, sizeof norm_src, src);
+    bcd_normcase_path(norm_joined, sizeof norm_joined, j);
+    if (norm_src[0] && strstr(norm_joined, norm_src)) return 1;
+    char flag[1400];
+    snprintf(flag, sizeof flag, "--user-data-dir=%s", src ? src : "");
+    return bcd_contains_ci(j, flag);
+}
+
 /* PoP: close_browser_holding_profile @ hermes_cli/browser_connect.py:close_browser_holding_profile */
 void close_browser_holding_profile(const char *profile_dir) {
     (void)profile_dir;

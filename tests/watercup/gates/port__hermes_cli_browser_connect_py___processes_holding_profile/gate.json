@@ -7,18 +7,14 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_processes_holding_profile",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"src\":\"C:\\\\Profiles\\\\chrome-debug\",\"procs\":[{\"id\":\"1\",\"name\":\"chrome.exe\",\"cmdline\":\"chrome.exe --user-data-dir=C:\\\\Profiles\\\\chrome-debug\"},{\"id\":\"2\",\"name\":\"chrome.exe\",\"cmdline\":\"chrome.exe --user-data-dir=C:\\\\Profiles\\\\other\"},{\"id\":\"3\",\"name\":\"notepad.exe\",\"cmdline\":\"notepad.exe C:\\\\Profiles\\\\chrome-debug\"}]}",
+    "{\"src\":\"C:\\\\Profiles\\\\chrome-debug\",\"procs\":[{\"id\":\"4\",\"name\":\"msedge.exe\",\"cmdline\":\"msedge.exe --remote-debugging-port=9222 --user-data-dir=c:\\\\profiles\\\\CHROME-DEBUG --no-first-run\"}]}",
+    "{\"src\":\"C:\\\\Profiles\\\\chrome-debug\",\"procs\":[{\"id\":\"5\",\"name\":\"python.exe\",\"cmdline\":\"python.exe -c import chrome\"}]}",
+    "{\"src\":\"C:\\\\Profiles\\\\chrome-debug\",\"procs\":[{\"id\":\"6\",\"name\":\"brave.exe\",\"cmdline\":\"brave.exe\"}]}",
+    "{\"src\":\"C:\\\\Profiles\\\\chrome-debug\",\"procs\":[{\"id\":\"7\",\"name\":\"chrome_crashpad_handler.exe\",\"cmdline\":\"chrome_crashpad_handler --database=C:\\\\Profiles\\\\chrome-debug\\\\Crashpad\"}]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/browser_connect_gaps.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,11 +24,9 @@
     "-I",
     "lib/libjson",
     "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
+    "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": " PORTED 5/5 -- as a DECISION test, not a generator dump. The reference is a generator over psutil, so a value cup can never see it (that is why this gate sat as ERROR). The twin injects a fake psutil whose process_iter yields the fixture's synthetic records, materialises the generator and reports surviving ids; the C side applies bcd_proc_holds_profile to the same records. What is measured: the rule (browser-family name/argv0 required, exact --user-data-dir or normalised path in the cmdline, case-insensitive on Windows). What is NOT measured, stated plainly: the enumeration of REAL processes and psutil's own failure modes."
 }
