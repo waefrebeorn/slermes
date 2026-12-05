@@ -584,7 +584,25 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
                                 free(tmp);
                             }
                         }
-                        if (!item) item = parse_value(item_text);
+                        if (!item) {
+                            /* A quoted SCALAR item keeps its quotes through parse_value ("'  '"
+                             * instead of "  "), while mapping values are unquoted by
+                             * parse_inline. Route quoted list items through the same unquoting so a
+                             * list entry behaves like a mapping value. Measured: distribution_owned
+                             * ["/a/", "b", "'  '"] vs the reference ["a", "b"]. */
+                            const char *it = item_text;
+                            if (*it == '\'' || *it == '"') {
+                                char qch = *it;
+                                const char *close = strchr(it + 1, qch);
+                                if (close && close[1] == '\0') {
+                                    size_t n = (size_t)(close - (it + 1));
+                                    char *ub = (char *)xmalloc(n + 1);
+                                    if (ub) { memcpy(ub, it + 1, n); ub[n] = '\0';
+                                        item = parse_value(ub); free(ub); }
+                                }
+                            }
+                            if (!item) item = parse_value(item_text);
+                        }
 
                         child->items = (yaml_entry_t **)xrealloc(child->items,
                             (child->item_count + 1) * sizeof(yaml_entry_t *));

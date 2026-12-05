@@ -101,23 +101,42 @@ static void trace_one(const char *b64) {
      * (the gate read that as PORT BLIND). */
     char path[1024];
     static unsigned long seq = 0;
-    snprintf(path, sizeof path, "watercup_pdm_%lu.yaml", ++seq);
     char dir[1024];
+    /* ONE sequence number per input. Incrementing twice left the dead path counter and the
+     * directory counter out of step, which is invisible until a stale directory survives a
+     * crashed run and the next input inherits it. */
     snprintf(dir, sizeof dir, "watercup_pdm_dir_%lu", ++seq);
     int mkdir_rc = mkdir(dir, 0777);
+    if (mkdir_rc != 0) {
+        /* A silent mkdir failure is how "the fixture was written" and "the port saw nothing" were
+         * true at the same time. Remove any stale directory and retry once, then give up loudly. */
+        remove(path); rmdir(dir);
+        mkdir_rc = mkdir(dir, 0777);
+        if (mkdir_rc != 0) { fprintf(stderr, "HARNESS DEFECT: cannot create %s\n", dir); exit(3); }
+    }
     snprintf(path, sizeof path, "%s/distribution.yaml", dir);
     FILE *f = fopen(path, "wb");
     if (getenv("PDM_DBG")) fprintf(stderr, "DBG dir=[%s] path=[%s] mkdir=%d f=%s\n", dir, path, mkdir_rc, f ? "ok" : "NULL");
     if (f) { fwrite(content, 1, strlen(content), f); fclose(f); }
 
     WCUP_BEGIN("hermes_cli_profile_distribution_read_manifest_json");
-    char *js = hermes_cli_profile_distribution_read_manifest_json(dir);
+    /* The cup machinery may chdir between the write and the call, which makes a RELATIVE fixture
+     * path invisible to the port even though the harness just wrote it (measured: "null" for every
+     * input while the same directory answers "error" from a shell). Resolve to an absolute path
+     * before the call -- same rule as the temp-path lesson. */
+    char absdir[2048];
+    if (!_fullpath(absdir, dir, sizeof absdir)) snprintf(absdir, sizeof absdir, "%s", dir);
+    char *js = hermes_cli_profile_distribution_read_manifest_json(absdir);
     size_t o = 0;
     if (!js) { snprintf(cupbuf, sizeof cupbuf, "null"); }
     else {
+        char cupbuf_src[256]; snprintf(cupbuf_src, sizeof cupbuf_src, "%s", js);
         json_t *j = json_parse(js, NULL);
         free(js);
-        if (!j) snprintf(cupbuf, sizeof cupbuf, "null");
+        /* "error" is NOT JSON. Parsing it failed, and reporting "null" for it made a faithful port
+         * look like a stub: four fixtures whose reference answer was "error" were all scored as
+         * null for a whole cycle. Any non-JSON sentinel is emitted as a quoted string. */
+        if (!j) snprintf(cupbuf, sizeof cupbuf, "%s", cupbuf_src);   /* bare sentinel: the twin answers the token, not a quoted string */
         else { emit(j, cupbuf, sizeof cupbuf, &o); json_free(j); }
     }
     if (getenv("SKIN_DBG")) fprintf(stderr, "TXT[%s]\n", cupbuf);
