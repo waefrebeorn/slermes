@@ -753,6 +753,149 @@ static char *json_escape_str(const char *s) {
 }
 
 /* Recursively serialize a YAML entry to a JSON string (malloc'd). */
+/* ================================================================
+ *  YAML 1.1 plain-scalar resolution
+ *
+ *  The reference loader is ruamel with version=(1,1), so a PLAIN scalar is typed by YAML 1.1
+ *  rules -- and they are not what people expect: bare y/Y/n/N are BOOLEANS, 007 is octal 7, 08 is
+ *  a STRING (invalid octal), 1:30 is sexagesimal 90, 1e3 is a float, 0o17 is a STRING. Only PLAIN
+ *  scalars resolve; a quoted scalar is always a string (see the `quoted` flag above).
+ *
+ *  Verified against the LIVE reference over: true/True/TRUE yes/Yes/YES on/On/ON
+ *  false/False/FALSE no/No/NO off/Off/OFF y/Y/n/N ~ null/Null/NULL "" 0 -0 +0 007 -07 08 0o7 0b101
+ *  0x1f 1_000 1:30 1:30:30 .5 5. 1e3 1e+3 1.5e3 1.5e+3 .inf -.inf .nan 1_0.5 0.0 1,000 0xZZ yEs
+ * ================================================================ */
+
+static int yres_ieq(const char *s, const char *a) { return strcmp(s, a) == 0; }
+
+/* bool: true|True|TRUE false|False|FALSE yes|Yes|YES no|No|NO on|On|ON off|Off|OFF y|Y|n|N */
+static int yres_bool(const char *s, int *out) {
+    static const char *T[] = {"true","True","TRUE","yes","Yes","YES","on","On","ON","y","Y",NULL};
+    static const char *F[] = {"false","False","FALSE","no","No","NO","off","Off","OFF","n","N",NULL};
+    for (int i = 0; T[i]; i++) if (yres_ieq(s, T[i])) { *out = 1; return 1; }
+    for (int i = 0; F[i]; i++) if (yres_ieq(s, F[i])) { *out = 0; return 1; }
+    return 0;
+}
+
+/* null: ~ null Null NULL "" */
+static int yres_null(const char *s) {
+    return *s == '\0' || yres_ieq(s, "~") || yres_ieq(s, "null") ||
+           yres_ieq(s, "Null") || yres_ieq(s, "NULL");
+}
+
+/* Strip '_' separators into dst (YAML allows 1_000 and 1_0.5). */
+static int yres_digits(const char *s, char *dst, size_t cap, int *had_us) {
+    size_t o = 0;
+    *had_us = 0;
+    for (const char *p = s; *p; p++) {
+        if (*p == '_') { *had_us = 1; continue; }
+        if (o + 1 >= cap) return 0;
+        dst[o++] = *p;
+    }
+    dst[o] = '\0';
+    return 1;
+}
+
+/* int: [-+]?0b[0-1_]+ | [-+]?0[0-7_]+ | [-+]?[0-9_]+ | [-+]?0x[0-9a-fA-F_]+ | sexagesimal d+:d+ */
+static int yres_int(const char *s, char *out, size_t cap) {
+    const char *p = s;
+    int neg = 0;
+    if (*p == '-' || *p == '+') { neg = (*p == '-'); p++; }
+    if (!*p) return 0;
+
+    /* sexagesimal: digits(:digits)+ with every part < 60 except the first */
+    if (strchr(p, ':')) {
+        long long total = 0;
+        const char *q = p;
+        int parts = 0;
+        while (*q) {
+            long long v = 0;
+            const char *ds = q;
+            while (*q >= '0' && *q <= '9') { v = v * 10 + (*q - '0'); q++; }
+            if (q == ds) return 0;
+            if (parts > 0 && v >= 60) return 0;
+            total = total * 60 + v;
+            parts++;
+            if (*q == ':') { q++; if (!*q) return 0; continue; }
+            if (*q) return 0;      /* trailing junk */
+            break;
+        }
+        if (parts < 2) return 0;
+        snprintf(out, cap, "%lld", neg ? -total : total);
+        return 1;
+    }
+
+    char buf[128];
+    int had_us = 0;
+    if (!yres_digits(p, buf, sizeof buf, &had_us)) return 0;
+    const char *b = buf;
+    int base = 10;
+    if (b[0] == '0' && (b[1] == 'b' || b[1] == 'B')) { base = 2; b += 2; }
+    else if (b[0] == '0' && (b[1] == 'x' || b[1] == 'X')) { base = 16; b += 2; }
+    else if (b[0] == '0' && b[1]) { base = 8; b += 1; }
+    if (!*b) {
+        if (base != 10) return 0;      /* "0b" alone is not a number */
+    }
+    unsigned long long acc = 0;
+    for (const char *q = b; *q; q++) {
+        int d;
+        if (*q >= '0' && *q <= '9') d = *q - '0';
+        else if (*q >= 'a' && *q <= 'f') d = *q - 'a' + 10;
+        else if (*q >= 'A' && *q <= 'F') d = *q - 'A' + 10;
+        else return 0;
+        if (d >= base) return 0;       /* 08: '8' is not an octal digit -> STRING */
+        acc = acc * (unsigned long long)base + (unsigned long long)d;
+    }
+    snprintf(out, cap, "%s%llu", neg ? "-" : "", acc);
+    return 1;
+}
+
+/* float: decimal with a dot, optional exponent; also [-+]?digits[eE][-+]?digits, .inf, .nan */
+static int yres_float(const char *s, char *out, size_t cap) {
+    const char *p = s;
+    if (*p == '-' || *p == '+') p++;
+    if (yres_ieq(p, ".inf") || yres_ieq(p, ".Inf") || yres_ieq(p, ".INF"))
+        { snprintf(out, cap, "%s", (s[0] == '-') ? "-1e999" : "1e999"); return 1; }
+    if (yres_ieq(p, ".nan") || yres_ieq(p, ".NaN") || yres_ieq(p, ".NAN"))
+        { snprintf(out, cap, "null"); return 2; }   /* JSON has no NaN: json.dumps gives NaN */
+
+    char buf[128];
+    int had_us = 0;
+    if (!yres_digits(p, buf, sizeof buf, &had_us)) return 0;
+    const char *b = buf;
+    int digits = 0, dots = 0;
+    for (const char *q = b; *q; q++) {
+        if (*q >= '0' && *q <= '9') digits++;
+        else if (*q == '.' && dots == 0) dots++;
+        else if (*q == 'e' || *q == 'E') {
+            const char *ex = q + 1;
+            if (*ex == '+' || *ex == '-') ex++;
+            if (!*ex) return 0;
+            for (const char *t = ex; *t; t++) if (*t < '0' || *t > '9') return 0;
+            if (!digits) return 0;
+            /* exponent with optional sign: 1e3 IS a float here (ruamel warns but accepts) */
+            snprintf(out, cap, "%s%s", (s[0] == '-') ? "-" : "", b);
+            return 1;
+        }
+        else return 0;
+    }
+    if (!digits) return 0;
+    if (!dots) return 0;               /* plain integer: not a float */
+    snprintf(out, cap, "%s%s", (s[0] == '-') ? "-" : "", b);
+    return 1;
+}
+
+/* Resolve a PLAIN scalar to its JSON literal. Returns 0 when it stays a string. */
+static int yres_plain(const char *s, char *out, size_t cap) {
+    int b;
+    if (!s) return 0;
+    if (yres_bool(s, &b)) { snprintf(out, cap, "%s", b ? "true" : "false"); return 1; }
+    if (yres_null(s)) { snprintf(out, cap, "null"); return 1; }
+    if (yres_int(s, out, cap)) return 1;
+    if (yres_float(s, out, cap)) return 1;
+    return 0;
+}
+
 static char *yaml_entry_to_json(const yaml_entry_t *e) {
     if (!e) return strdup("null");
 
@@ -767,37 +910,16 @@ static char *yaml_entry_to_json(const yaml_entry_t *e) {
         /* A QUOTED scalar is a string no matter what it looks like: PyYAML resolves
          * implicitly only on PLAIN scalars, so 'true', "96000" and 'null' stay str. */
         if (e->quoted) return json_escape_str(s);
+        {
+            char lit[160];
+            if (yres_plain(s, lit, sizeof lit)) return strdup(lit);
+        }
         if (strcmp(s, "true") == 0 || strcmp(s, "True") == 0)
             return strdup("true");
         if (strcmp(s, "false") == 0 || strcmp(s, "False") == 0)
             return strdup("false");
         if (strcmp(s, "null") == 0 || strcmp(s, "~") == 0 || s[0] == '\0')
             return strdup("null");
-        /* number? canonical decimal int or float only (no leading zeros
-         * except "0", optional sign, at most one dot, no trailing junk). */
-        {
-            const char *p = s;
-            if (*p == '-' || *p == '+') p++;
-            int digits = 0, dots = 0;
-            const char *q = p;
-            while (*q) {
-                if (*q >= '0' && *q <= '9') digits++;
-                else if (*q == '.' && dots == 0) dots++;
-                else { digits = 0; break; }
-                q++;
-            }
-            /* reject "007"-style (YAML treats as string in JSON contexts is
-             * debatable, but Python int("007") == 7 — PyYAML resolves it as
-             * int. Keep octal-looking values numeric-faithful to PyYAML. */
-            if (digits > 0) {
-                /* strip a leading '+' (JSON forbids it) */
-                if (s[0] == '+') {
-                    char *out = strdup(s + 1);
-                    return out;
-                }
-                return strdup(s);
-            }
-        }
         return json_escape_str(s);
     }
 
@@ -836,7 +958,18 @@ static char *yaml_entry_to_json(const yaml_entry_t *e) {
         out[pos++] = '{';
         for (size_t i = 0; i < e->child_count; i++) {
             if (i > 0) out[pos++] = ',';
-            char *key_str = json_escape_str(e->children[i]->key);
+            /* A plain KEY resolves too: "on:" is the boolean True in YAML 1.1, and json.dumps
+             * prints it as "true" -- so the canonical TEXT is the faithful key. */
+            char *key_str = NULL;
+            {
+                char lit[160];
+                const char *k = e->children[i]->key ? e->children[i]->key : "";
+                /* The JSON OBJECT needs a QUOTED key even when the YAML key resolved to a
+                 * boolean or an integer: json.dumps({True: 1}) is {"true": 1}. Emitting the bare
+                 * literal produced invalid JSON and every such document failed to load. */
+                if (yres_plain(k, lit, sizeof lit)) key_str = json_escape_str(lit);
+                else key_str = json_escape_str(k);
+            }
             char *val_str = yaml_entry_to_json(e->children[i]);
             size_t klen = key_str ? strlen(key_str) : 0;
             size_t vlen = val_str ? strlen(val_str) : 0;

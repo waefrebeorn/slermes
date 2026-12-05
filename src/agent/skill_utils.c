@@ -1012,3 +1012,31 @@ int agent_skill_utils_u_is_valid_namespace(const char *arg) {
     }
     return n >= 1 ? 1 : 0;
 }
+
+/* PoP: yaml_load @ agent/skill_utils.py:yaml_load */
+/* Parse YAML with the shared safe loader, imported lazily in the reference.
+ *
+ * yaml.safe_load returns Python objects; the C equivalent is the libyaml read side converted to a
+ * json_t document. The conversion is where TYPES are decided, so a quoted scalar must stay a string
+ * (see the `quoted` flag in lib/libyaml/yaml.c) -- otherwise '96000' arrives as a number here.
+ * Returns NULL for a document the reference would raise on. */
+#include "yaml.h"
+#include "hermes_json.h"
+
+/* The parse already exists in lib/libskillutils (skill_yaml_load -> yaml_doc_t*), so this is
+ * the JSON-projected view of THAT function rather than a second parser: two parsers would drift,
+ * and the reference returns a Python OBJECT, which is what json_t models. */
+yaml_doc_t *skill_yaml_load(const char *yaml_str);   /* lib/libskillutils */
+
+json_t *skill_yaml_load_json(const char *content)
+{
+    if (!content) return NULL;
+    yaml_doc_t *doc = skill_yaml_load(content);
+    if (!doc) return NULL;
+    char *js = yaml_to_json_string(doc, "");
+    yaml_free(doc);
+    if (!js) return NULL;
+    json_t *out = json_parse(js, NULL);
+    free(js);
+    return out;
+}
