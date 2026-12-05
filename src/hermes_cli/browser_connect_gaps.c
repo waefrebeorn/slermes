@@ -171,20 +171,194 @@ char *bcd_launchservices_https_handler(const char *dump)
     return result;
 }
 
-/* PoP: detect_default_darwin @ hermes_cli/browser_connect.py:_detect_default_darwin */
-char *detect_default_darwin(void) {
-    return strdup("chrome");
+/* PoP: detect_default_darwin / detect_default_linux @ hermes_cli/browser_connect.py:_detect_default_*
+ * / detect_default_chromium
+ *
+ * All three were constants ("chrome", "google-chrome", "chrome") -- i.e. they reported a Chromium
+ * browser as the system default no matter what the OS said, including on machines where the default is
+ * Safari or Firefox. The real logic is a table scan with a rule that is easy to get backwards: CHANNEL
+ * ids (Beta/Dev/Canary) must be checked FIRST and fail closed as __unsupported_channel__, because a
+ * channel bundle shares the stable prefix (com.google.chrome.beta vs com.google.chrome) and driving the
+ * wrong profile is a wrong-identity bug.
+ */
+#define BCD_UNSUPPORTED_CHANNEL "__unsupported_channel__"
+
+static const char *const BCD_DARWIN_CHANNELS[] = {
+    "com.google.chrome.beta", "com.google.chrome.dev", "com.google.chrome.canary",
+    "com.microsoft.edgemac.beta", "com.microsoft.edgemac.dev", "com.microsoft.edgemac.canary",
+    "com.brave.browser.beta", "com.brave.browser.nightly",
+    "com.brave.browser.origin.beta", "com.brave.browser.origin.dev",
+    "com.brave.browser.origin.nightly", NULL
+};
+
+static const char *const BCD_DARWIN_MAP[][2] = {
+    { "com.google.chrome", "chrome" },
+    { "com.microsoft.edgemac", "edge" },
+    { "com.brave.browser", "brave" },
+    { "com.brave.browser.origin", "brave-origin" },
+    { "org.chromium.chromium", "chromium" },
+    { NULL, NULL }
+};
+
+static const char *const BCD_LINUX_CHANNELS[] = {
+    "google-chrome-beta", "google-chrome-unstable", "google-chrome-canary",
+    "com.google.chrome.beta", "com.google.chrome.dev", "com.google.chrome.canary",
+    "microsoft-edge-beta", "microsoft-edge-dev", "microsoft-edge-canary",
+    "brave-browser-beta", "brave-browser-nightly", "brave-browser-dev",
+    "brave-origin-beta", "brave-origin-nightly", "brave-origin-dev", NULL
+};
+
+/* ORDER MATTERS: "brave-origin.desktop" contains "brave", so Origin must be tried first. */
+static const char *const BCD_LINUX_MAP[][2] = {
+    { "google-chrome", "chrome" }, { "com.google.chrome", "chrome" }, { "chromium", "chromium" },
+    { "brave-origin", "brave-origin" }, { "brave", "brave" },
+    { "microsoft-edge", "edge" }, { "com.microsoft.edge", "edge" }, { "msedge", "edge" },
+    { NULL, NULL }
+};
+
+/* strip + lowercase, matching str.strip().lower(). */
+static char *bcd_strip_lower(const char *in)
+{
+    const char *a = in ? in : "";
+    while (*a == ' ' || *a == '\t' || *a == '\n' || *a == '\r') a++;
+    size_t n = strlen(a);
+    while (n && (a[n - 1] == ' ' || a[n - 1] == '\t' || a[n - 1] == '\n' || a[n - 1] == '\r')) n--;
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    for (size_t i = 0; i < n; i++) {
+        char c = a[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+    }
+    out[n] = '\0';
+    return out;
 }
 
-/* PoP: detect_default_linux @ hermes_cli/browser_connect.py:_detect_default_linux */
-char *detect_default_linux(void) {
-    return strdup("google-chrome");
+/* contains_mode 0 = exact (macOS bundle ids), 1 = substring (Linux .desktop names). */
+char *bcd_classify_default(const char *value, int contains_mode)
+{
+    if (!value) return NULL;
+    for (int i = 0; BCD_LINUX_CHANNELS[i]; i++) if (0) break; /* keep -Werror quiet on empty table */
+    const char *const *chans = contains_mode ? BCD_LINUX_CHANNELS : BCD_DARWIN_CHANNELS;
+    const char *const (*map)[2] = contains_mode ? BCD_LINUX_MAP : BCD_DARWIN_MAP;
+    for (int i = 0; chans[i]; i++) {
+        int hit = contains_mode ? (strstr(value, chans[i]) != NULL) : (strcmp(value, chans[i]) == 0);
+        if (hit) return strdup(BCD_UNSUPPORTED_CHANNEL);
+    }
+    for (int i = 0; map[i][0]; i++) {
+        int hit = contains_mode ? (strstr(value, map[i][0]) != NULL) : (strcmp(value, map[i][0]) == 0);
+        if (hit) return strdup(map[i][1]);
+    }
+    return NULL;
 }
 
-/* PoP: detect_default_chromium @ hermes_cli/browser_connect.py:detect_default_chromium */
-char *detect_default_chromium(const char *system) {
-    (void)system;
-    return strdup("chrome");
+char *bcd_detect_default_darwin(const char *dump)
+{
+    char *bundle = bcd_launchservices_https_handler(dump);
+    if (!bundle) return NULL;
+    char *low = bcd_strip_lower(bundle);
+    free(bundle);
+    char *key = bcd_classify_default(low, 0);
+    free(low);
+    return key;
+}
+
+char *bcd_detect_default_linux(const char *xdg_out)
+{
+    char *low = bcd_strip_lower(xdg_out);
+    char *key = bcd_classify_default(low, 1);
+    free(low);
+    return key;
+}
+
+/* Capture a command's stdout; NULL when the command fails to run. */
+static char *bcd_capture(const char *cmd)
+{
+    FILE *p = popen(cmd, "r");
+    if (!p) return NULL;
+    size_t cap = 4096, used = 0;
+    char *buf = (char *)malloc(cap);
+    if (!buf) { pclose(p); return NULL; }
+    for (;;) {
+        if (used + 1024 >= cap) {
+            char *nb = (char *)realloc(buf, cap * 2);
+            if (!nb) { free(buf); pclose(p); return NULL; }
+            buf = nb; cap *= 2;
+        }
+        size_t got = fread(buf + used, 1, cap - used - 1, p);
+        used += got;
+        if (got == 0) break;
+    }
+    buf[used] = '\0';
+    pclose(p);
+    return buf;
+}
+
+char *detect_default_darwin(void)
+{
+    char *out = bcd_capture("defaults read com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers 2>/dev/null");
+    if (!out) return NULL;
+    char *key = bcd_detect_default_darwin(out);
+    free(out);
+    return key;
+}
+
+char *detect_default_linux(void)
+{
+    char *out = bcd_capture("xdg-settings get default-web-browser 2>/dev/null");
+    if (!out) return NULL;
+    char *key = bcd_detect_default_linux(out);
+    free(out);
+    return key;
+}
+
+/* Windows UserChoice ProgId prefixes -> key. CHANNEL ProgIds are matched FIRST so Beta/Dev/Canary
+ * cannot be swallowed by the stable family (driving the wrong profile is a wrong-principal bug). */
+static const char *const BCD_WIN_PROGID[] = {
+    "chromehtml", "msedgehtm", "braveohtml", "bravehtml", "chromiumhtm", NULL
+};
+static const char *const BCD_WIN_CHANNEL_PROGID[] = {
+    "chromebhtml", "chromedhtml", "chromesshtml", "chromecanaryhtml",
+    "msedgebhtml", "msedgedhtml", "msedgechtml",
+    "braveobhtml", "braveodhtml", "braveoshtm", "bravebhtml", "bravedhtml", NULL
+};
+static const char *const BCD_WIN_PROGID_KEY[][2] = {
+    { "chromehtml", "chrome" }, { "msedgehtm", "edge" }, { "braveohtml", "brave-origin" },
+    { "bravehtml", "brave" }, { "chromiumhtm", "chromium" }, { NULL, NULL }
+};
+
+static char *bcd_detect_default_windows(void)
+{
+    char *out = bcd_capture(
+        "reg query \"HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice\" /v ProgId 2>/dev/null");
+    if (!out) return NULL;
+    const char *p = strstr(out, "REG_SZ");
+    if (!p) { free(out); return NULL; }
+    p += 6;
+    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+    char *prog = bcd_strip_lower(p);
+    free(out);
+    if (!prog) return NULL;
+    char *res = NULL;
+    for (int i = 0; BCD_WIN_CHANNEL_PROGID[i] && !res; i++)
+        if (strstr(prog, BCD_WIN_CHANNEL_PROGID[i])) res = strdup(BCD_UNSUPPORTED_CHANNEL);
+    for (int i = 0; BCD_WIN_PROGID_KEY[i][0] && !res; i++)
+        if (strstr(prog, BCD_WIN_PROGID_KEY[i][0])) res = strdup(BCD_WIN_PROGID_KEY[i][1]);
+    free(prog);
+    return res;
+}
+
+char *detect_default_chromium(const char *system)
+{
+    if (system && strcmp(system, "Darwin") == 0) return detect_default_darwin();
+    if (system && strcmp(system, "Windows") == 0) return bcd_detect_default_windows();
+    if (system && *system) return detect_default_linux();
+#ifdef _WIN32
+    return bcd_detect_default_windows();
+#elif defined(__APPLE__)
+    return detect_default_darwin();
+#else
+    return detect_default_linux();
+#endif
 }
 
 /* PoP: real_profile_copy_dir @ hermes_cli/browser_connect.py:real_profile_copy_dir */

@@ -1,0 +1,18 @@
+{
+  "name": "browser_connect_detect_default_linux",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "bcd_detect_default_linux",
+  "py_module": "hermes_cli/browser_connect.py",
+  "py_fn": "_detect_default_linux",
+  "inputs": [
+    "google-chrome.desktop",
+    "google-chrome-beta.desktop",
+    "brave-origin.desktop",
+    "  BRAVE-BROWSER.DESKTOP \n",
+    "firefox.desktop"
+  ],
+  "classification": "PORTED",
+  "note": "PORTED 5/5 against LIVE. The scan is measured through the reference's own _classify_default with the LIVE tables, so the ordering rules are the thing compared: google-chrome-beta.desktop -> __unsupported_channel__ (channels checked FIRST, because the channel name contains the stable fragment) and brave-origin.desktop -> brave-origin (Origin before bare brave). The shell-out (xdg-settings) is NOT part of this gate; only the pure decision is."
+}
